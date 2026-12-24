@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { servedTitles, servedToolName } from "../src/cloud/served-names.js";
+import { Steps } from "../src/cloud/steps.js";
 import { TOOL_NAMES } from "../src/cloud/tool-names.js";
 import { baseLanguage, LANGUAGES } from "../src/cloud/words/index.js";
 // The generator is plain JavaScript, so the script and the test read the file the same way.
@@ -60,5 +61,13 @@ describe("a managed app's tool, named for the person", () => {
     const titles = servedTitles(new Map([[`${send}_ab12`, "Send Email"], ["stripe_refund_k3f9", "Create a refund"]]), "de");
     expect(titles.get(`${send}_ab12`)).toBe(TOOL_NAMES[send]!.de);
     expect(titles.get("stripe_refund_k3f9")).toBe("Create a refund");
+  });
+
+  // 24 Dec: "list charges kytn" stood in a finished job's steps: the gateway titles a tool with no title by its own name.
+  it("a name written out is no title: the step goes unnamed, as KIFF's Card takes it for none", () => {
+    const titles = servedTitles(new Map([["list_charges_kytn", "List charges kytn"], ["refund_charge_kytn", "refund_charge_kytn"], ["get_bill_aaa1", "Get a bill"]]), "en");
+    expect([...titles]).toEqual([["get_bill_aaa1", "Get a bill"]]);
+    expect(new Steps(titles, "en").call("list_charges_kytn", {})).toBeUndefined();
+    expect(new Steps(titles, "en").call("get_bill_aaa1", {})).toBe("Get a bill…");
   });
 });

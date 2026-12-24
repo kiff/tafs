@@ -304,6 +304,7 @@ export const ur: Partial<Words> = {
   doing_run: "taf کا رن چیک کر رہا ہے…",
   doing_check: "دیکھ رہا ہے کہ taf میں کیا خرابی ہے…",
   doing_estimate: "اندازہ لگا رہا ہے کہ یہ غالباً کتنا استعمال کرے گا…",
+  doing_work_out: "رقمیں جوڑ کر حساب لگا رہا ہے…",
   doing_offering: "پلان اور پیک پڑھ رہا ہے…",
   doing_web_read: "ایک عوامی صفحہ پڑھ رہا ہے…",
   doing_labels: "tafs پر لیبل لگا رہا ہے…",

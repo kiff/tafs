@@ -319,7 +319,8 @@ through KIFF, KIFF's title for it on the taf's Cards (`grants[].title`, read as 
 and kept a minute); for Coach's and the agents' own tools, what they do ("Drafting the
 Card…", "Showing you a card…"), in the person's language (`Accept-Language`), so a Polish chat
 reads "Przygotowuję Card…". KIFF's title stays the vendor's own words. A tool nothing names has
-no words, and the app shows the step without them.
+no words, and the app shows the step without them. So has one whose title is only its name written out ("List charges
+kytn", for a tool its app never titled, the mark of its connection included: `servedTitles`).
 
 A sign-in card's buttons are the app's chrome: tafs cloud writes `yes` and `no` in the app's
 language ("Se connecter", "Pas maintenant"), whatever language Coach wrote the card in. Its
@@ -760,8 +761,8 @@ run pauses on it, and the answer comes back to the run as data, never as text in
   kiff/agents' words (Android: `CoachWords.answered`); the app keeps no answer of its own. Words written instead also show as the owner's message,
   with `answers` naming the card, so they never vanish from the thread.
 - An approval's or a sign-in's **outcome** comes from the stored `answer` beside `words`, which is
-  in no language (tafs#1283): `approved`, `already approved` and `connected` (a connect step that
-  worked, its Card next) read as done; `declined`; `rules first` (Coach checked the approval before the owner
+  in no language (tafs#1283): `approved` (also where Coach is told `already approved: …`: to its person a yes is a yes) and
+  `connected` (a connect step that worked, its Card next) read as done; `declined`; `rules first` (Coach checked the approval before the owner
   agreed to the rules: nothing approved, nothing failed; an app draws it as a step still to come, never as a failure);
   `asked again` (the same for a connection of an earlier chat, and for an app signed in to whose tools come next);
   `failed: why`; or a sign-in's `signed in`. `words`

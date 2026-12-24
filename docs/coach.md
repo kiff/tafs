@@ -467,7 +467,7 @@ things (`runtime/src/cloud/approval.ts`):
   otherwise (no such connection, a connection planque failed, with its reason whole and that only a new one
   mends it, an app signed in to with no tools given yet, whose tools come next, a request whose digest isn't its
   hash, a connection already connected with no Card to confirm, a draft KIFF dropped). The
-  card shows tafs cloud's `note` ("Already approved", or why).
+  card shows tafs cloud's `note`: "Approved" where the yes stands, a second old or a week (`already approved` is for Coach), or why not.
   An app set up on demand (kiff/planque#87) opens as any other app's does: the owner may open any of its
   writes on the Card, and tafs cloud signs that draft. A managed app is never held for being new to tafs.
   Coach never writes a plain write's `opens`: KIFF fills what a write that can't be undone opens, from
@@ -612,10 +612,12 @@ things (`runtime/src/cloud/approval.ts`):
   typed them, KIFF is told the limit with them, as they typed them and at most 120 characters (`marksOn`). It then isn't
   called Coach's; KIFF shows the words beside the limit, and whether the two say the same is read by the person, never by
   tafs. Words they didn't type, or too many of them, leave it Coach's suggestion. A tool is marked by Coach
-  (`suggested` on its rule). It's a label only: signing it is a yes like any other, and nothing is refused for it. Each is a
-  line of its own after Coach's sentence, "Coach's suggestion: Refund charge: €50 a day" (`servedNotice`), in the notice's
-  own language, else the account's. A figure that can't be said truly (a count of 0, KIFF's own stop, an amount with no
-  currency) leaves the tool named alone.
+  (`suggested` on its rule). It's a label only: signing it is a yes like any other, and nothing is refused for it. Where
+  KIFF writes the Card from the rules, its own line on the approval says so, by the tool's title and in the person's language,
+  and it takes no yes on a Card before it was told: the notice stays Coach's sentence alone (`servedNotice`).
+  Rules in the shape from before that have no such line, so each is a line of its own after Coach's sentence, "Coach's
+  suggestion: Refund charge: €50 a day", in the notice's own language, else the account's. There, a figure that can't be
+  said truly (a count of 0, KIFF's own stop, an amount with no currency) leaves the tool named alone.
   **A version's Card.** KIFF takes no yes on a Card it wrote from the agreed rules until it's told which of them weren't the
   person's idea. Under an approval in this chat that's read from the chat, as they approve. A version is installed later and
   from anywhere, so what was agreed is kept with it when it's handed over (`agreedRules`, the record's `agreedBy`: whose
@@ -629,7 +631,9 @@ things (`runtime/src/cloud/approval.ts`):
   number, and was once taken for a limit nobody had set. The rules stay data: the Cards are held to them, and the notice is
   served without them and without any `lines` (`noticeAsServed`, `agreed-text.ts`), by one function for what the apps are
   sent and what Approve checks, so the two are the same bytes. An app that counts a notice's rows against its rules has no
-  rules to count.
+  rules to count. **One try's sentence, once.** Coach shows its rules at each try, under a new id. While nothing between two of
+  them was the person's to answer, and they wrote and said nothing, the earlier one came to nothing: the chat serves the last
+  alone (`conversation`), which is the only one an approval can hold to. Coach's record keeps them all.
   **A term with no line of KIFF's isn't put to a signature** (`card_unworded`, `unwordedCard`). KIFF says which of the lines
   drawn are each Card's terms (`terms`, by the Card's id: the words, as drawn). Each has to be among the lines of the limits,
   held string to string. A Card on the draft with no entry is one KIFF couldn't put into words, and is refused; an empty entry
@@ -777,8 +781,8 @@ Approve holds such a draft to the notice (`rulesMade` in `runtime/src/cloud/appr
   tool agreed to run is no difference. A tool agreed to run that KIFF asks about every time is one: Coach shows the rules again
   as they'll be.
 - **One total over several tools is held on each of them,** naming the others by their own names (`with: ["send_invoice_k3f9"]`).
-  Held on one alone, or as a total of its own for each, it isn't what they agreed. Where it was Coach's suggestion, the notice's
-  line names every tool it counts.
+  Held on one alone, or as a total of its own for each, it isn't what they agreed. KIFF's line on the approval
+  names every tool it counts.
 - **Where KIFF doesn't say what they hold, no yes is taken.**
 - **What wasn't the person's idea says so.** A figure is theirs when they typed its digits, a tool when the words in `asked`
   stand in something they typed. Coach's own `suggested` only adds a mark.

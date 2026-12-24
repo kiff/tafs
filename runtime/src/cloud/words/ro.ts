@@ -102,6 +102,7 @@ export const ro: Words = {
   doing_run: "Verific rularea tafului…",
   doing_check: "Verific ce nu merge cu taful…",
   doing_estimate: "Calculez ce va folosi probabil…",
+  doing_work_out: "Calculez sumele…",
   doing_offering: "Citesc planurile și pachetele…",
   doing_web_read: "Citesc o pagină publică…",
   doing_labels: "Etichetez tafurile…",

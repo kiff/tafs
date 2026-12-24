@@ -102,6 +102,7 @@ export const sl: Words = {
   doing_run: "Preverjam zagon tafa…",
   doing_check: "Ugotavljam, kaj je narobe s tafom…",
   doing_estimate: "Računam, kaj bo verjetno porabil…",
+  doing_work_out: "Računam zneske…",
   doing_offering: "Berem naročnine in pakete…",
   doing_web_read: "Berem javno stran…",
   doing_labels: "Označujem tafe…",

@@ -127,6 +127,7 @@ export const en = {
   doing_run: "Checking the taf's run…",
   doing_check: "Checking what's wrong with the taf…",
   doing_estimate: "Working out what it will likely use…",
+  doing_work_out: "Working out the figures…",
   doing_offering: "Reading the plans and packs…",
   doing_web_read: "Reading a public page…",
   doing_labels: "Labelling the tafs…",

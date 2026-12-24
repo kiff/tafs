@@ -17,7 +17,7 @@ import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
-import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
+import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState, servedSwitch, waitsForDraft } from "./agents.js";
 import { withoutRows } from "./notice-rows.js";
 import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
 import { onlyMember, actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, type DraftRead } from "./kiff.js";
@@ -4517,10 +4517,10 @@ export interface CardAnswer {
   /** A result's outcome, what came of handing the owner over: the app draws it, nothing more. A taf made with no plan has `plan_needed`. */
   outcome?: ResultOutcome & { plan_needed?: { words: string } };
   /**
-   * An approval card's answer, settled and free of any language (settledApprovalAnswer): `approved`, `already approved`,
+   * An approval card's answer, settled and free of any language (settledApprovalAnswer): `approved`,
    * `connected` (a connect step that worked, its Card next), `rules first` (Coach asked for the rules before any approval: nothing approved, nothing failed), `asked again` (a connection
    * from an earlier chat or another taf, not resumed here: Coach asks for the app again, nothing failed; or an app signed in to with no actions given yet, which come next), `declined` or `failed: <why>`. The apps draw "approved" only
-   * for the first three, and anything else, or none, as not approved.
+   * for the first two, and anything else, or none, as not approved.
    */
   answer?: string;
 }
@@ -4816,6 +4816,8 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     };
     // The run's connection calls, so a sign-in card names the app planque named in their answers.
     const steps = new Steps(titles, lang);
+    // The last rules notice of this chat, while nothing under it was the person's to answer (below).
+    let tried: ThreadComponent | undefined;
     for (const e of r.events) {
       if (e.kind === "tool_call") {
         const b = (e.body ?? {}) as { tool?: unknown; input?: unknown; call_id?: unknown };
@@ -4852,7 +4854,10 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         // (doors/phone-card.ts). Its state is read once, below, for every such card in the thread.
         if (b.tool === "taf_phone_line") {
           const card = phoneLineCardOf(b.text);
-          if (card) components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: card });
+          if (card) {
+            components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: card });
+            tried = undefined;
+          }
         }
         // A version Coach drafted (taf_dial, or results at an app): its install card, tafs cloud's own, so the owner can
         // approve it even when Coach only wrote about it (16 Dec: no card, nothing to approve). Coach's own card for that
@@ -4862,10 +4867,12 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
           if (card && !components.some((c) => sameKnob(c.component, card))) {
             components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: card });
             ownKnobs.add(card.id);
+            tried = undefined;
           }
         }
         // A step handed to the owner pauses the run the same way, but isn't a call KIFF holds: Needs you lists it.
         if (b.state === "held" && b.tool !== YOUR_STEP_TOOL && typeof b.hold?.exception === "string" && b.hold.exception) {
+          tried = undefined;
           held.push({ at: iso(e.time), session: r.session.id, run: e.run, exception: b.hold.exception, ...(typeof b.invocation === "string" ? { invocation: b.invocation } : {}) });
         }
         continue;
@@ -4882,10 +4889,20 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         servedNotes.push(noteServed(deps, me.tenantID, r.session.id, shown));
         // A separate Agree is taken nowhere (agreeChecks), and the confirm says so: no app draws one.
         const served = asksAgree(shown) ? { ...shown, agreeable: false } : shown;
-        components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: served });
+        const card: ThreadComponent = { at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: served };
+        // Coach shows its rules at each try, under an id of their own, and only a try that KIFF takes gets an approval under
+        // them. Rules that others follow, with nothing between them that the person could answer or wrote, are a try that came
+        // to nothing: they aren't served any more, so its sentence stands once. No yes could be given under them: an approval
+        // is held to the newest rules before it (rulesAgreement), and these stay, right above it.
+        if (rulesNotice(served)) {
+          if (tried) components.splice(components.indexOf(tried), 1);
+          tried = card;
+        } else if (waitsOf(served)) tried = undefined;
+        components.push(card);
         continue;
       }
       if (e.kind === "answered") {
+        tried = undefined;
         // The card's answer as kiff/agents recorded it: on the run's latest card with its id.
         const b = (e.body ?? {}) as { id?: unknown; type?: unknown; answer?: unknown; words?: unknown; wrote?: unknown; unanswered?: unknown; answered_by?: unknown };
         const card = components.findLast((c) => c.run === e.run && (c.component as { id?: unknown })?.id === b.id);
@@ -4909,10 +4926,12 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         const b = (e.body ?? {}) as { by?: unknown; text?: unknown };
         const text = typeof b.text === "string" ? b.text.trim() : "";
         if (!text || (b.by !== "person" && b.by !== "voice")) continue;
+        if (b.by === "person") tried = undefined;
         messages.push({ id: `spoken.${r.session.id}.${e.seq}`, at: iso(e.time), from: b.by === "voice" ? "voice" : "owner", kind: "message", text, session: r.session.id, spoken: true });
         continue;
       }
       if (e.kind !== "owner_message" && e.kind !== "agent_message" && e.kind !== "report") continue;
+      if (e.kind === "owner_message") tried = undefined;
       if (lines.has(`${e.run}.${e.seq}`)) continue;
       const text = typeof (e.body as { text?: unknown })?.text === "string" ? ((e.body as { text: string }).text).trim() : "";
       const attached = e.kind === "owner_message" ? attachmentsOf(e.body) : [];
@@ -5289,16 +5308,23 @@ function inputID(run: string): string {
  * request that approved (approval.ts). Undefined for any other card or answer: its words stay as recorded.
  */
 /**
- * An approval card's stored answer, settled for the apps so none repeats tafs cloud's rules: `approved`, `already approved`
- * (any "already approved: …"), `connected` (a connect step that worked by design, its Card next, stored as
+ * Whether an approval card's stored answer is a yes that holds: `approved`, or "already approved: …", which is what Coach
+ * hears when nothing was left to sign as the answer went in. To its person both are one: they said yes, on their phone a
+ * second ago or before, and the card says that and not when tafs cloud got to know.
+ */
+const approvedAnswer = (answer: string) => answer === "approved" || answer === "already approved" || answer.startsWith("already approved:");
+
+/**
+ * An approval card's stored answer, settled for the apps so none repeats tafs cloud's rules: `approved` (approvedAnswer),
+ * `connected` (a connect step that worked by design, its Card next, stored as
  * "failed: <vendor> is connected; <CARD_NEXT>"), `rules first` (Coach's re-ask for the rules, rulesFirstAnswer), `declined`, or
  * `failed: <why>` as stored. Undefined for anything else,
  * which the apps read as not approved (the owner's Reject read "Approved" on Windows, 17 Nov).
  */
 export function settledApprovalAnswer(answer: unknown): string | undefined {
   if (typeof answer !== "string") return undefined;
-  if (answer === "approved" || answer === "declined") return answer;
-  if (answer === "already approved" || answer.startsWith("already approved:")) return "already approved";
+  if (answer === "declined") return answer;
+  if (approvedAnswer(answer)) return "approved";
   if (answer.startsWith("failed: ")) {
     const why = answer.slice("failed: ".length);
     const next = why.endsWith(`; ${CARD_NEXT}`) && / is connected$/.test(why.slice(0, -`; ${CARD_NEXT}`.length));
@@ -5315,7 +5341,7 @@ export function settledApprovalAnswer(answer: unknown): string | undefined {
 export function approvalAnswerWords(b: { type?: unknown; answer?: unknown; note?: unknown }, lang: Lang): string | undefined {
   if (b.type !== "approval" || typeof b.answer !== "string") return undefined;
   const w = wordsIn(lang);
-  if (b.answer === "approved") return w.approval_answer_approved;
+  if (approvedAnswer(b.answer)) return w.approval_answer_approved;
   if (b.answer === "declined") return w.approval_answer_declined;
   if (b.answer.startsWith("failed: ")) {
     const why = b.answer.slice("failed: ".length);
@@ -9003,7 +9029,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       const built = builtOnOf(v.n, taf, listedNs, w);
       return { ...v, created, ...(v.n === 1 && !v.by ? { note: w.version_first_note } : { note: rewordNote(v.note, v.n, taf, w) }), ...(by ? { by_words: by } : {}), ...(built ? { built_on: built } : {}) };
     });
-    return { versions, ...(state.switching ? { switching: state.switching } : {}) };
+    return { versions, ...(state.switching ? { switching: servedSwitch(state.switching) } : {}) };
   }
   if (action === "versions" && parts.length === 4 && method === "POST") {
     await needTaf(event, me, taf, deps);
@@ -9079,9 +9105,10 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // Asked by a computer, the phone's one yes is for the whole act, and nothing sends a second request after it. With no
     // Card to confirm it goes on to live here, one that began earlier and stopped halfway (Finish) too.
     const asked = kiffAskOf(event) !== "";
-    if (sw && sw.n === n && !again && !(asked && !sw.draft)) {
-      if (sw.draft) await draftReady(event, me, taf, n, sw.draft, deps);
-      return { switching: sw, ...(await movedFor(sw.draft)) };
+    if (sw && sw.n === n && !again && !(asked && !waitsForDraft(sw))) {
+      const waits = waitsForDraft(sw);
+      if (waits) await draftReady(event, me, taf, n, waits, deps);
+      return { switching: servedSwitch(sw), ...(await movedFor(waits)) };
     }
     // The version it leaves keeps the Cards it ran under, for going back to it.
     await recordLiveCards(event, me, taf, state, deps);
@@ -9122,7 +9149,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     }
     // A task that waited on the owner's answer and was stopped to let the version in: said, so the apps tell the owner (and
     // offer to send its message again), never a silent stop (23 Nov, the owner's panel test).
-    return { ...(whole ? { live: n } : { switching: began.switching }), ...(began.stopped.length ? { stopped: began.stopped, words: wordsIn(langOf(event)).switch_stopped } : {}),
+    return { ...(whole ? { live: n } : { switching: servedSwitch(began.switching) }), ...(began.stopped.length ? { stopped: began.stopped, words: wordsIn(langOf(event)).switch_stopped } : {}),
       ...moved };
   }
   if (sub === "door") {
@@ -11234,13 +11261,14 @@ async function settleSwitch(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: 
   const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
   const sw = state.switching;
   if (!sw) return (await recordLiveCards(event, me, taf, state, deps)) ? agentsCall(() => deps.agents.versions(me.tenantID, taf.id)) : state;
-  if (!sw.draft) {
+  const waited = waitsForDraft(sw);
+  if (!waited) {
     if ((deps.now ?? (() => new Date()))().getTime() - Date.parse(sw.at) < SWITCH_HALFWAY_MS) return state;
     await agentsCall(() => deps.agents.cancelSwitch(me.tenantID, taf.id));
     console.log(JSON.stringify({ event: "switch_ended_halfway", taf: taf.id, n: sw.n }));
     return agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
   }
-  const status = await draftStatus(bearer(event), sw.draft, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))()).catch(() => "unknown");
+  const status = await draftStatus(bearer(event), waited, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))()).catch(() => "unknown");
   if (issued(status)) {
     // A version that can't go live yet (its check reads a connection that's gone, a place it may not write) stays
     // switching, as it is: reading the versions never fails for it (28 Nov: the list answered 409 at every read).
@@ -11277,7 +11305,8 @@ async function yesWaitedFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, sw: Sw
 async function cancelSwitch(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
   const { switching: sw } = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
   if (!sw) return { cancelled: false };
-  if (sw.draft && issued(await draftStatus(bearer(event), sw.draft, deps.fetch, deps.kiffBase))) {
+  const waited = waitsForDraft(sw);
+  if (waited && issued(await draftStatus(bearer(event), waited, deps.fetch, deps.kiffBase))) {
     // The Card is the owner's already: the switch ends by going live, when it can. When going live would be refused before
     // anything changes (its check reads a connection that's gone, a place it may not write), Cancel cancels (28 Nov: an
     // owner could neither finish nor cancel): the live version stays live, under the Card the owner confirmed, which stays,
@@ -16176,7 +16205,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
           versions: state.versions.filter((v) => !t.withdrawn?.includes(v.n))
             .map((v) => ({ n: v.n, note: v.note, live: v.live, created: zoned(v.created, zone), ...(trial?.n === v.n ? { trying: true } : {}) })),
           ...(trial && !t.withdrawn?.includes(trial.n) ? { trying: trial.n } : {}),
-          ...(state.switching ? { switching: { to: state.switching.n, waiting_for: state.switching.draft ? "the owner to confirm its Card in tafs" : "its runs to stop" } } : {}),
+          ...(state.switching ? { switching: { to: state.switching.n, waiting_for: waitsForDraft(state.switching) ? "the owner to confirm its Card in tafs" : "its runs to stop" } } : {}),
           // Another person's runs show only how they stand, never what they said or used.
           open_runs: runs.map((r) => readable(r, all ? all[t.kiffAgent]?.use === true : true) ? runSummary(r, zone) : runMeta(r, zone)),
           // How it stands only, for anyone: taf_run reads it, with what the reader may see.
@@ -16501,7 +16530,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     // Card first, with their own session. This only says where it stands.
     if (version.live) return { taf: taf.name, version: n, installed: true, ...(await afterInstall(call.tenant, taf, n, deps)) };
     if (state.switching?.n === n) {
-      return { taf: taf.name, version: n, installed: false, waiting_for: state.switching.draft ? "the owner to confirm its Card in tafs" : "its runs to stop" };
+      return { taf: taf.name, version: n, installed: false, waiting_for: waitsForDraft(state.switching) ? "the owner to confirm its Card in tafs" : "its runs to stop" };
     }
     return { taf: taf.name, version: n, installed: false, say: `Open ${taf.name} in tafs to finish installing version ${n}.` };
   }

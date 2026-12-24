@@ -733,7 +733,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     s.grants = [grant({ status: "connected" })];
     const w = await world(s);
     const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
-    expect(r.body).toMatchObject({ outcome: "answered", answer: "already approved: Stripe is connected", note: WORDS.alreadyApproved });
+    expect(r.body).toMatchObject({ outcome: "answered", answer: "already approved: Stripe is connected", note: "Approved" });
     expect(w.told()).toMatchObject({ answer: "already approved: Stripe is connected" });
     // tafs cloud notes it, so a later card naming this grant says only that it's connected (docs/secure-connection.md).
     expect(await w.coach.get(connectedKey("t_acme", "g_1"))).toEqual({ vendor: "Stripe", read_only: false });
@@ -773,7 +773,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     s.drafts.drf_1 = { status: "confirmed", version: "v3", agent_id: "refunds-x" };
     const w = await world(s, { draft: "drf_1" });
     const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
-    expect(r.body).toMatchObject({ outcome: "answered", answer: "already approved: Stripe is connected and its Card is confirmed", note: WORDS.alreadyApproved });
+    expect(r.body).toMatchObject({ outcome: "answered", answer: "already approved: Stripe is connected and its Card is confirmed", note: "Approved" });
     expect(w.told()).toMatchObject({ answer: "already approved: Stripe is connected and its Card is confirmed" });
   });
 
@@ -3380,12 +3380,16 @@ describe("a card with a grant and a draft, signed as the connection alone", () =
 
   // The owner's Reject read "Approved · signed in to Stripe" on Windows (17 Nov): an app read anything that wasn't the
   // English "Declined" as approved. tafs cloud sends the answer settled, in no language, so every app maps the same values.
-  it("settles an approval card's answer for the apps: approved, already approved, connected, declined or failed, nothing else", () => {
+  it("settles an approval card's answer for the apps: approved, connected, declined or failed, nothing else", () => {
     const next = "failed: Gmail is connected; its Card is next: show the approval again for its Card alone";
     expect(settledApprovalAnswer("approved")).toBe("approved");
     expect(settledApprovalAnswer("declined")).toBe("declined");
-    expect(settledApprovalAnswer("already approved: Stripe is connected and its Card is confirmed")).toBe("already approved");
-    expect(settledApprovalAnswer("already approved")).toBe("already approved");
+    // 24 Dec: a yes given a second ago read "Already approved". Which of two reports came first is Coach's to know: for the person
+    // it's one yes, and the card says so.
+    for (const stands of ["already approved: Stripe is connected and its Card is confirmed", "already approved"]) {
+      expect(settledApprovalAnswer(stands)).toBe("approved");
+      expect(approvalAnswerWords({ type: "approval", answer: stands }, "en")).toBe("Approved");
+    }
     expect(settledApprovalAnswer(next)).toBe("connected");
     const failed = "failed: Gmail is connected; KIFF didn't issue the taf's Cards: the draft is revoked; show the approval again for its Card alone";
     expect(settledApprovalAnswer(failed)).toBe(failed);
@@ -5250,6 +5254,16 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     });
   });
 
+  // 24 Dec: Coach shows its rules at each try, so the chat serves the last alone (chat.test.ts), and that's the one Approve holds to.
+  it("signs under the last of several tries, the only one the person was served", async () => {
+    const t = await setUp("refuse");
+    t.w.neverRead();
+    for (const id of ["rules-1", "rules-2", "rules-3"]) t.w.agents.show(t.w.stored, { type: "notice", id, tone: "info", text: "Handles your refunds.", rules: RULES });
+    const read = (await t.w.call("GET", `/v1/tafs/${COACH}/conversation`)).body.components as Array<{ component: { id?: string } }>;
+    expect(read.map((c) => c.component.id)).toEqual(["rules-3", "a1"]);
+    expect(await t.tap()).toMatchObject({ outcome: "sign" });
+  });
+
   // The approval is the one yes. A separate Agree over rules nobody can read above it is the empty Agree of 5 Dec, so one
   // shown before that is drawn nowhere, and taken by no path.
   it("takes no separate Agree, and says so on the confirm", async () => {
@@ -6975,7 +6989,7 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     issue();
     // The phone's report hasn't come when the tablet taps again: the job is approved, its apps are connected here.
     const second = await tap();
-    expect(second.body).toMatchObject({ outcome: "answered", answer: expect.stringMatching(/^already approved: /) });
+    expect(second.body).toMatchObject({ outcome: "answered", answer: expect.stringMatching(/^already approved: /), note: "Approved" });
     expect(second.body.ask).toBeUndefined();
     expect((s.grants as G[]).map((g) => g.status)).toEqual(["connected", "connected"]);
     const before = heard();

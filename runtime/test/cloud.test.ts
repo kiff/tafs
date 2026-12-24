@@ -7167,6 +7167,38 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((await read(60)).body.switching).toMatchObject({ n: 2 });
   });
 
+  // A version that once had a Card, confirmed long ago, names its draft on a switch that waits for nobody: kiff/agents says which.
+  it("takes a plain switch for one that waits for nobody, though it names the draft its version was made with", async () => {
+    const { w, post, liveN, sig, ask } = await wordsOnly();
+    const SWITCH = `/v1/tafs/${RAE}/versions/2/switch`;
+    Object.assign(w.agents.versions.get(`t_acme|${RAE}`)![1]!, { draft: "drf_v2" });
+    w.account.drafts = { drf_v2: "confirmed" };
+    const plain = () => void w.agents.switching.set(`t_acme|${RAE}`, { n: 2, draft: "drf_v2", plain: true, at: "2026-11-29T08:00:00Z" });
+    const read = (minutes: number) => call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", deps: { ...depsOf(w), now: () => new Date(Date.parse("2026-11-29T08:00:00Z") + minutes * 60_000) } });
+    // Read, it neither goes live by itself nor stands for ever. An app takes `draft` for a Card to confirm: it's served none,
+    // by the read or by the switch asked again from the phone itself.
+    plain();
+    const SERVED = { n: 2, plain: true, at: "2026-11-29T08:00:00Z" };
+    expect((await read(4)).body.switching).toEqual(SERVED);
+    const again = (await call(w, "POST", SWITCH, { token: "ana" })).body;
+    expect(again.switching).toEqual(SERVED);
+    expect((await read(5)).body.switching).toBeUndefined();
+    expect([liveN(), w.agents.switching.size]).toEqual([1, 0]);
+    // Begun by the phone itself, it's answered the same way.
+    const begun = await call(w, "POST", SWITCH, { token: "ana" });
+    expect(begun).toMatchObject({ status: 200, body: { switching: { n: 2, plain: true } } });
+    expect(again.change).toEqual(begun.body.change);
+    expect([begun.body.switching.draft, w.agents.switching.get(`t_acme|${RAE}`)!.draft]).toEqual([undefined, "drf_v2"]);
+    // Cancel cancels.
+    plain();
+    expect(await call(w, "DELETE", `/v1/tafs/${RAE}/switching`, { token: "ana" })).toMatchObject({ status: 200, body: { cancelled: true } });
+    expect(liveN()).toBe(1);
+    // "Finish", asked by a computer, finishes.
+    plain();
+    expect(await post(SWITCH, { ...sig, ...ask })).toMatchObject({ status: 200, body: { live: 2 } });
+    expect([liveN(), w.agents.switching.size]).toEqual([2, 0]);
+  });
+
   // kiff/agents tells a chat what a run nobody asked for held only where one person is on the account. KIFF's list is counted: an
   // account called personal can have a colleague invited into it.
   it("says that a person is alone on the account only when KIFF's list has nobody else", async () => {
@@ -9989,6 +10021,34 @@ describe("Coach's result, handed over by tafs cloud", () => {
       brings.w.agents.schedules.get(`t_acme|${RAE}`)!.check = { tool: "list_emails", arguments: {}, items: "data", cursor: "created" } as never;
       brings.w.agents.missingTools.set(`t_acme|${RAE}`, new Set(["list_emails"]));
       expect(await brings.go("POST", "/versions/2/switch")).toMatchObject({ status: 200, body: { switching: { n: 2 } } });
+
+      // One its Card in force allows already, and that can't be read all the same: the new Card naming it too changes nothing.
+      const gone = await handed({ draft: { cards: [{ id: "c_mail", subject: "rae", on_exceed: "owner", grants: [{ action: "list_emails" }], aggregates: [] }] } });
+      gone.w.agents.schedules.get(`t_acme|${RAE}`)!.check = { tool: "list_emails", arguments: {}, items: "data", cursor: "created" } as never;
+      gone.w.agents.missingTools.set(`t_acme|${RAE}`, new Set(["list_emails"]));
+      gone.w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "list_emails" }] } as Mandate];
+      expect(await gone.go("POST", "/versions/2/switch")).toMatchObject({ status: 409, body: { code: "no_tool" } });
+      expect(began(gone.w)).toEqual([]);
+    });
+
+    it("holds a place to the Cards as they'd stand after the yes: the version's own, and those in force that it neither replaces nor ends", async () => {
+      const counted = (unit?: string) => [{ quantity: unit ? "sum(amount)" : "count", limit: 5, window: "calendar_day", ...(unit ? { unit } : {}) }];
+      const card = (id: string, unit?: string, more: object = {}) => ({ id, subject: "rae", active: true, on_exceed: "refuse", grants: [{ action: "file_report" }], aggregates: counted(unit), ...more });
+      const cases: Array<[string, object, object[], number]> = [
+        ["its own Card counts the place in money", { cards: [card("c_new", "EUR")] }, [], 400],
+        ["a Card that stays counts it in money", { cards: [card("c_new")] }, [card("card_old", "EUR")], 400],
+        ["the Card it replaces did, and its own doesn't", { cards: [card("c_new", undefined, { revises: "card_old" })] }, [card("card_old", "EUR")], 200],
+        ["a Card it ends did, and its own doesn't", { cards: [card("c_new")], retires: [{ id: "card_old" }] }, [card("card_old", "EUR")], 200],
+      ];
+      for (const [why, draft, mandates, status] of cases) {
+        const t = await handed({ draft });
+        held(t.w).actionResults = [{ place: "action", grant: "grt_1", action: "file_report", args: {}, name: "Books · Reports" }];
+        t.w.account.mandates = mandates as Mandate[];
+        const r = await t.go("POST", "/versions/2/switch");
+        expect([why, r.status]).toEqual([why, status]);
+        expect([why, began(t.w).length]).toEqual([why, status === 200 ? 1 : 0]);
+        if (status === 400) expect(r.body, why).toMatchObject({ words: wordsIn("en").switch_refused(2), error: expect.stringContaining("moves money") });
+      }
     });
   });
 

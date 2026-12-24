@@ -108,6 +108,7 @@ export const pl: Words = {
   doing_run: "Sprawdzam uruchomienie tafa…",
   doing_check: "Sprawdzam, co jest nie tak z tafem…",
   doing_estimate: "Szacuję, ile prawdopodobnie zużyje…",
+  doing_work_out: "Obliczam kwoty…",
   doing_offering: "Czytam plany i pakiety…",
   doing_web_read: "Czytam publiczną stronę…",
   doing_labels: "Nadaję tafom etykiety…",

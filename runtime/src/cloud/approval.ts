@@ -185,7 +185,7 @@ async function cardsReady(ask: ApprovalAsk, draftID: string, grant: ApprovalGran
   const draft = job?.draft ?? await draftInfo(ctx.token, draftID, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
   if (!draft) return { outcome: "answered", answer: `failed: KIFF has no Card draft ${draftID} on this account`, note: `KIFF has no Card draft for this. Ask Coach for a new one.`, code: "no_draft" };
   // Its Card confirmed already: a real approval, signed earlier (another phone, or a tap before this one).
-  if (issued(draft.status)) return { outcome: "answered", answer: `already approved: ${vendor} is connected and its Card is confirmed`, note: W.alreadyApproved, code: "already_approved" };
+  if (issued(draft.status)) return { outcome: "answered", answer: `already approved: ${vendor} is connected and its Card is confirmed`, note: W.approved, code: "already_approved" };
   const past = draftPast(draft.status, W);
   if (past) return past;
   if (!draft.version || draft.version !== ask.shown_draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
@@ -1368,6 +1368,7 @@ export function approvalWords(lang: Lang = "en") {
   return {
     outOfDate: w.approval_out_of_date,
     wordsUnread: w.approval_words_unread,
+    approved: w.approval_answer_approved,
     alreadyApproved: w.approval_already,
     nothingToApprove: w.approval_nothing_new,
     digestMismatch: w.approval_digest_mismatch,
@@ -2187,7 +2188,7 @@ async function noAppChecks(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
   if (!draft) return { outcome: "answered", answer: `failed: KIFF has no draft ${ask.draft} on this account`, note: W.noDraft, code: "no_draft" };
   // One that names apps is never signed as a taf with none: its own checks are the job's (jobChecks).
   if (isJob(draft)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
-  if (issued(draft.status)) return { outcome: "answered", answer: "already approved: the taf is set up with no app", note: W.alreadyApproved, code: "already_approved" };
+  if (issued(draft.status)) return { outcome: "answered", answer: "already approved: the taf is set up with no app", note: W.approved, code: "already_approved" };
   if (draft.status !== "draft" && !dropped(draft.status)) return { outcome: "read_again", note: W.outOfDate, code: "draft_moving" };
   if (draft.status !== "draft") return { outcome: "answered", answer: `failed: the draft is ${draft.status}`, note: W.draftIs(draft.status), code: "draft_status" };
   if (!draft.version || draft.version !== ask.shown_draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
@@ -2312,7 +2313,7 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
     // draft. A connection already connected with no Cards left signs nothing, so it isn't approved.
     // The card showed exactly what is connected (its digest): an approval signed earlier whose
     // report was lost. Approve again answers what holds, already approved, as the report would have.
-    if (!ask.draft && ask.shown_digest && ask.shown_digest === grant.digest) return { outcome: "answered", answer: `already approved: ${vendor} is connected`, note: W.alreadyApproved, code: "already_approved" };
+    if (!ask.draft && ask.shown_digest && ask.shown_digest === grant.digest) return { outcome: "answered", answer: `already approved: ${vendor} is connected`, note: W.approved, code: "already_approved" };
     if (!ask.draft) return { outcome: "answered", answer: `failed: ${vendor} is already connected; nothing new to approve`, note: W.nothingToApprove(vendor), code: "nothing_to_approve" };
     const checked = await cardsReady(ask, ask.draft, grant, vendor, ctx, sameTaf);
     if ("outcome" in checked) return checked;
@@ -2488,7 +2489,7 @@ async function jobChecks(ask: ApprovalAsk, draft: JobDraft, grants: ApprovalGran
 /** jobChecks for a check that signs nothing (checkDraft, checkNoApp). */
 async function jobCheck(ask: ApprovalAsk, draft: JobDraft, grants: ApprovalGrant[], ctx: DecideContext): Promise<DraftCheck> {
   // Confirmed already: the read after it has planque connect its apps, so this check has nothing to say of it.
-  if (issued(draft.status)) return { outcome: "answered", answer: "already approved: the job's rules are approved", note: approvalWords(ctx.lang).alreadyApproved, code: "already_approved", job: true };
+  if (issued(draft.status)) return { outcome: "answered", answer: "already approved: the job's rules are approved", note: approvalWords(ctx.lang).approved, code: "already_approved", job: true };
   const checked = await jobChecks(ask, draft, grants, ctx);
   if (!("outcome" in checked)) return { outcome: "ok", version: checked.draft.version, job: true };
   if (checked.outcome === "answered") return { ...checked, code: checked.code ?? "refused", job: true };
@@ -2514,7 +2515,7 @@ async function decideJob(ask: ApprovalAsk, draft: JobDraft, ctx: DecideContext):
     if (got.state === "connecting") return { outcome: "read_again", note: got.note, code: "connecting" };
     const connection = got.connection ? { connection: got.connection } : {};
     if (got.state === "failed") return { outcome: "answered", answer: got.answer, note: got.note, code: "connect_failed", ...connection };
-    return { outcome: "answered", answer: "already approved: the job's rules are approved and its apps are connected", note: W.alreadyApproved, code: "already_approved", ...connection };
+    return { outcome: "answered", answer: "already approved: the job's rules are approved and its apps are connected", note: W.approved, code: "already_approved", ...connection };
   }
   const checked = await jobChecks(ask, draft, grants, ctx);
   if ("outcome" in checked) return checked;
