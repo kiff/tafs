@@ -2,3 +2,4 @@
 - Android: a taf with no app whose card has tafs cloud's "no Card" text beside KIFF's Cards offers no Approve; it says the card couldn't be read, with Try again.
 - Android: the sample's held call waits a day, as a new Card's question does.
 - Android: a held call's time left reads hours from an hour up ("23:59:59 left"), so a question that waits a day no longer reads "1439:59 left".
+- Google Play: no British English page or release notes; Google shows the English (US) page in the UK until a UK representative is named.
