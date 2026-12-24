@@ -19,6 +19,7 @@
   "approval.ask_no_answer": "Nessuna risposta da {device}. Non è stato approvato nulla.",
   "approval.ask_no_answer_unnamed": "Nessuna risposta dal tuo telefono. Non è stato approvato nulla.",
   "approval.ask_paused": "Questo computer per ora non può chiedere a {device}.",
+  "approval.ask_paused_how": "Perché possa chiedere di nuovo, apri «Dispositivi» in tafs sul tuo telefono e scegli «Consenti a questo computer di chiedere di nuovo».",
   "approval.ask_paused_row": "In pausa: in un'ora, tre sue richieste sono state rifiutate, sono rimaste senza risposta o sono state annullate.",
   "approval.ask_paused_unnamed": "Questo computer per ora non può chiedere al tuo telefono.",
   "approval.ask_stale": "La richiesta è cambiata mentre aspettava su {device}. Non è stato approvato nulla: chiedi di nuovo per vedere quella nuova.",

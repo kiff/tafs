@@ -92,6 +92,7 @@
     <string name="approval_ask_no_answer">Seadmest %1$s vastust ei tulnud. Midagi ei kinnitatud.</string>
     <string name="approval_ask_no_answer_unnamed">Sinu telefonist vastust ei tulnud. Midagi ei kinnitatud.</string>
     <string name="approval_ask_paused">See arvuti ei saa praegu seadmelt %1$s küsida.</string>
+    <string name="approval_ask_paused_how">Et see saaks uuesti küsida, ava oma telefoni tafsis „Seadmed“ ja vali „Luba sel arvutil uuesti küsida“.</string>
     <string name="approval_ask_paused_row">Peatatud: tunni jooksul lükati kolm selle küsimust tagasi, jäeti vastuseta või tühistati.</string>
     <string name="approval_ask_paused_unnamed">See arvuti ei saa praegu sinu telefonilt küsida.</string>
     <string name="approval_ask_stale">Päring muutus, kui see seadmes %1$s ootas. Midagi ei kinnitatud: küsi uuesti, et uut näha.</string>

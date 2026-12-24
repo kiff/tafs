@@ -93,6 +93,7 @@
     <string name="approval_ask_no_answer">אין תשובה מ-%1$s. שום דבר לא אושר.</string>
     <string name="approval_ask_no_answer_unnamed">אין תשובה מהטלפון שלך. שום דבר לא אושר.</string>
     <string name="approval_ask_paused">המחשב הזה לא יכול לבקש מ-%1$s כרגע.</string>
+    <string name="approval_ask_paused_how">כדי שיוכל לבקש שוב, יש לפתוח את „התקנים” ב-tafs בטלפון ולבחור „לאפשר למחשב הזה לבקש שוב”.</string>
     <string name="approval_ask_paused_row">מושהה: תוך שעה, שלוש מהבקשות שלו נדחו, לא נענו או בוטלו.</string>
     <string name="approval_ask_paused_unnamed">המחשב הזה לא יכול לבקש מהטלפון שלך כרגע.</string>
     <string name="approval_ask_stale">הבקשה השתנתה בזמן שחיכתה ב-%1$s. שום דבר לא אושר: אפשר לבקש שוב כדי לראות את החדשה.</string>

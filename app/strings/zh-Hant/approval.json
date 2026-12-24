@@ -19,6 +19,7 @@
   "approval.ask_no_answer": "{device} 沒有回應。未核准任何項目。",
   "approval.ask_no_answer_unnamed": "您的手機沒有回應。未核准任何項目。",
   "approval.ask_paused": "這部電腦暫時無法向 {device} 請求。",
+  "approval.ask_paused_how": "若要讓它能再次請求，請在手機的 tafs 中開啟「裝置」，然後選擇「允許這部電腦再次請求」。",
   "approval.ask_paused_row": "已暫停：一小時內，這部電腦有三次請求遭拒、未獲回應或被取消。",
   "approval.ask_paused_unnamed": "這部電腦暫時無法向您的手機請求。",
   "approval.ask_stale": "請求在 {device} 上等待時已變更。未核准任何項目：再次請求即可查看新的請求。",

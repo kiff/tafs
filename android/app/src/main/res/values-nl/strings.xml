@@ -92,6 +92,7 @@
     <string name="approval_ask_no_answer">Geen antwoord van %1$s. Er is niets goedgekeurd.</string>
     <string name="approval_ask_no_answer_unnamed">Geen antwoord van je telefoon. Er is niets goedgekeurd.</string>
     <string name="approval_ask_paused">Deze computer kan %1$s voorlopig niets vragen.</string>
+    <string name="approval_ask_paused_how">Om hem weer te laten vragen, open je „Apparaten” in tafs op je telefoon en kies je „Laat deze computer weer vragen”.</string>
     <string name="approval_ask_paused_row">Gepauzeerd: binnen een uur zijn drie van zijn verzoeken geweigerd, onbeantwoord gebleven of geannuleerd.</string>
     <string name="approval_ask_paused_unnamed">Deze computer kan je telefoon voorlopig niets vragen.</string>
     <string name="approval_ask_stale">Het verzoek is veranderd terwijl het op %1$s wachtte. Er is niets goedgekeurd: vraag opnieuw om het nieuwe te zien.</string>

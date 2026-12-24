@@ -19,6 +19,7 @@
   "approval.ask_no_answer": "Không có phản hồi từ {device}. Không có gì được phê duyệt.",
   "approval.ask_no_answer_unnamed": "Không có phản hồi từ điện thoại của bạn. Không có gì được phê duyệt.",
   "approval.ask_paused": "Máy tính này tạm thời không thể gửi yêu cầu đến {device}.",
+  "approval.ask_paused_how": "Để máy tính có thể yêu cầu lại, hãy mở “Thiết bị” trong tafs trên điện thoại và chọn “Cho phép máy tính này yêu cầu lại”.",
   "approval.ask_paused_row": "Đã tạm dừng: trong một giờ, ba yêu cầu của máy tính này bị từ chối, không được trả lời hoặc bị hủy.",
   "approval.ask_paused_unnamed": "Máy tính này tạm thời không thể gửi yêu cầu đến điện thoại của bạn.",
   "approval.ask_stale": "Yêu cầu đã thay đổi trong lúc chờ trên {device}. Không có gì được phê duyệt: hãy yêu cầu lại để xem yêu cầu mới.",

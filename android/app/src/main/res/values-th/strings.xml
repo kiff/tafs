@@ -91,6 +91,7 @@
     <string name="approval_ask_no_answer">ไม่มีการตอบกลับจาก %1$s ไม่มีอะไรถูกอนุมัติ</string>
     <string name="approval_ask_no_answer_unnamed">ไม่มีการตอบกลับจากโทรศัพท์ของคุณ ไม่มีอะไรถูกอนุมัติ</string>
     <string name="approval_ask_paused">ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจาก %1$s ไม่ได้</string>
+    <string name="approval_ask_paused_how">หากต้องการให้ขออีกครั้งได้ ให้เปิด “อุปกรณ์” ใน tafs บนโทรศัพท์ของคุณ แล้วเลือก “อนุญาตให้คอมพิวเตอร์เครื่องนี้ขออีกครั้ง”</string>
     <string name="approval_ask_paused_row">หยุดชั่วคราว: ภายในหนึ่งชั่วโมง คำขอสามครั้งของคอมพิวเตอร์เครื่องนี้ถูกปฏิเสธ ไม่ได้รับคำตอบ หรือถูกยกเลิก</string>
     <string name="approval_ask_paused_unnamed">ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจากโทรศัพท์ของคุณไม่ได้</string>
     <string name="approval_ask_stale">คำขอเปลี่ยนไประหว่างรออยู่บน %1$s ไม่มีอะไรถูกอนุมัติ: ขออีกครั้งเพื่อดูคำขอใหม่</string>

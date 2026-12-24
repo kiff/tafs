@@ -19,6 +19,7 @@
   "approval.ask_no_answer": "Ierīce {device} neatbildēja. Nekas netika apstiprināts.",
   "approval.ask_no_answer_unnamed": "Tavs tālrunis neatbildēja. Nekas netika apstiprināts.",
   "approval.ask_paused": "Šis dators pagaidām nevar lūgt ierīcei {device}.",
+  "approval.ask_paused_how": "Lai tas atkal varētu lūgt, tālruņa tafs atver “Ierīces” un izvēlies “Ļauj šim datoram atkal lūgt”.",
   "approval.ask_paused_row": "Apturēts: stundas laikā trīs tā lūgumi tika noraidīti, palika bez atbildes vai tika atcelti.",
   "approval.ask_paused_unnamed": "Šis dators pagaidām nevar lūgt tavam tālrunim.",
   "approval.ask_stale": "Pieprasījums mainījās, kamēr tas gaidīja ierīcē {device}. Nekas netika apstiprināts: lūdz vēlreiz, lai redzētu jauno.",

@@ -19,6 +19,7 @@
   "approval.ask_no_answer": "Seadmest {device} vastust ei tulnud. Midagi ei kinnitatud.",
   "approval.ask_no_answer_unnamed": "Sinu telefonist vastust ei tulnud. Midagi ei kinnitatud.",
   "approval.ask_paused": "See arvuti ei saa praegu seadmelt {device} küsida.",
+  "approval.ask_paused_how": "Et see saaks uuesti küsida, ava oma telefoni tafsis „Seadmed“ ja vali „Luba sel arvutil uuesti küsida“.",
   "approval.ask_paused_row": "Peatatud: tunni jooksul lükati kolm selle küsimust tagasi, jäeti vastuseta või tühistati.",
   "approval.ask_paused_unnamed": "See arvuti ei saa praegu sinu telefonilt küsida.",
   "approval.ask_stale": "Päring muutus, kui see seadmes {device} ootas. Midagi ei kinnitatud: küsi uuesti, et uut näha.",

@@ -19,6 +19,7 @@
   "approval.ask_no_answer": "Niciun răspuns de la {device}. Nu s-a aprobat nimic.",
   "approval.ask_no_answer_unnamed": "Niciun răspuns de la telefonul dumneavoastră. Nu s-a aprobat nimic.",
   "approval.ask_paused": "Deocamdată, acest computer nu poate cere nimic de la {device}.",
+  "approval.ask_paused_how": "Ca să poată cere din nou, deschideți „Dispozitive” în tafs pe telefon și alegeți „Permiteți acestui computer să ceară din nou”.",
   "approval.ask_paused_row": "În pauză: într-o oră, trei dintre cererile lui au fost refuzate, au rămas fără răspuns sau au fost anulate.",
   "approval.ask_paused_unnamed": "Deocamdată, acest computer nu poate cere nimic de la telefonul dumneavoastră.",
   "approval.ask_stale": "Solicitarea s-a schimbat cât timp a așteptat pe {device}. Nu s-a aprobat nimic: cereți din nou ca să o vedeți pe cea nouă.",

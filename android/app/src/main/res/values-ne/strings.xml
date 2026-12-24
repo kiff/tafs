@@ -92,6 +92,7 @@
     <string name="approval_ask_no_answer">%1$s बाट जवाफ आएन। केही स्वीकृत भएन।</string>
     <string name="approval_ask_no_answer_unnamed">तपाईंको फोनबाट जवाफ आएन। केही स्वीकृत भएन।</string>
     <string name="approval_ask_paused">यो कम्प्युटरले अहिलेलाई %1$s सँग माग्न सक्दैन।</string>
+    <string name="approval_ask_paused_how">फेरि माग्न दिन, आफ्नो फोनको tafs मा “उपकरणहरू” खोल्नुहोस् र “यो कम्प्युटरलाई फेरि माग्न दिनुहोस्” छान्नुहोस्।</string>
     <string name="approval_ask_paused_row">रोकिएको छ: एक घण्टाभित्र यसका तीन अनुरोध अस्वीकार भए, तिनको जवाफ आएन वा ती रद्द भए।</string>
     <string name="approval_ask_paused_unnamed">यो कम्प्युटरले अहिलेलाई तपाईंको फोनसँग माग्न सक्दैन।</string>
     <string name="approval_ask_stale">%1$s मा पर्खिरहँदा अनुरोध बदलियो। केही स्वीकृत भएन: नयाँ हेर्न फेरि माग्नुहोस्।</string>

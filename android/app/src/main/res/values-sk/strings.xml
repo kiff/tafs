@@ -94,6 +94,7 @@
     <string name="approval_ask_no_answer">Zariadenie %1$s neodpovedalo. Nič sa neschválilo.</string>
     <string name="approval_ask_no_answer_unnamed">Váš telefón neodpovedal. Nič sa neschválilo.</string>
     <string name="approval_ask_paused">Tento počítač zatiaľ nemôže žiadať zariadenie %1$s.</string>
+    <string name="approval_ask_paused_how">Aby mohol znova žiadať, otvorte v tafs v telefóne „Zariadenia“ a zvoľte „Povoľte tomuto počítaču znova žiadať“.</string>
     <string name="approval_ask_paused_row">Pozastavené: počas hodiny boli tri jeho žiadosti odmietnuté, zostali bez odpovede alebo boli zrušené.</string>
     <string name="approval_ask_paused_unnamed">Tento počítač zatiaľ nemôže žiadať váš telefón.</string>
     <string name="approval_ask_stale">Žiadosť sa počas čakania v zariadení %1$s zmenila. Nič sa neschválilo: požiadajte znova, aby ste videli novú.</string>

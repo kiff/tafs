@@ -19,6 +19,7 @@
   "approval.ask_no_answer": "Nema odgovora sa uređaja {device}. Ništa nije odobreno.",
   "approval.ask_no_answer_unnamed": "Nema odgovora sa vašeg telefona. Ništa nije odobreno.",
   "approval.ask_paused": "Ovaj računar zasad ne može da traži od uređaja {device}.",
+  "approval.ask_paused_how": "Da bi ponovo mogao da traži, na telefonu u tafs-u otvorite „Uređaji“ i izaberite „Dozvolite ovom računaru da ponovo traži“.",
   "approval.ask_paused_row": "Pauzirano: u roku od sat vremena tri njegova zahteva su odbijena, ostala su bez odgovora ili su otkazana.",
   "approval.ask_paused_unnamed": "Ovaj računar zasad ne može da traži od vašeg telefona.",
   "approval.ask_stale": "Zahtev se promenio dok je čekao na uređaju {device}. Ništa nije odobreno: zatražite ponovo da vidite novi.",

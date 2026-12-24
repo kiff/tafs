@@ -92,6 +92,7 @@
     <string name="approval_ask_no_answer">Sin respuesta de %1$s. No se aprobó nada.</string>
     <string name="approval_ask_no_answer_unnamed">Sin respuesta de tu teléfono. No se aprobó nada.</string>
     <string name="approval_ask_paused">Este ordenador no puede pedir nada a %1$s por ahora.</string>
+    <string name="approval_ask_paused_how">Para que vuelva a pedir, abre «Dispositivos» en tafs en tu teléfono y elige «Deja que este ordenador vuelva a pedir».</string>
     <string name="approval_ask_paused_row">En pausa: en una hora, tres de sus peticiones se rechazaron, quedaron sin respuesta o se cancelaron.</string>
     <string name="approval_ask_paused_unnamed">Este ordenador no puede pedir nada a tu teléfono por ahora.</string>
     <string name="approval_ask_stale">La solicitud cambió mientras esperaba en %1$s. No se aprobó nada: vuelve a pedirla para ver la nueva.</string>

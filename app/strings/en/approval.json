@@ -19,6 +19,7 @@
   "approval.ask_no_answer": "No answer from {device}. Nothing was approved.",
   "approval.ask_no_answer_unnamed": "No answer from your phone. Nothing was approved.",
   "approval.ask_paused": "This computer can't ask {device} for now.",
+  "approval.ask_paused_how": "To let it ask again, open Devices in tafs on your phone and choose “Let this computer ask again”.",
   "approval.ask_paused_row": "Paused: three of its asks in an hour were declined, went unanswered or were cancelled.",
   "approval.ask_paused_unnamed": "This computer can't ask your phone for now.",
   "approval.ask_stale": "The request changed while it waited on {device}. Nothing was approved: ask again to see the new one.",
