@@ -518,6 +518,7 @@ export const pl: Words = {
   version_by_you: "Przez Ciebie",
   version_by_someone: "Przez kogoś z Twojego konta",
   version_first_note: "Tak, jak został skonfigurowany",
+  version_rewords: "W tej wersji zmieniają się jego instrukcje.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Wersja ${n} nie może zostać uruchomiona na żywo, dopóki zadanie czeka na Twoją odpowiedź. Zatrzymaj je i zainstaluj albo poczekaj, aż się zakończy. Zatrzymanie go wycofa wywołanie, na które czeka, a jego wiadomość nie zostanie wykonana.`,
   version_blocked_one_scheduled: (n) => `Wersja ${n} nie może zostać uruchomiona na żywo, dopóki trwa zaplanowane uruchomienie. Zatrzymaj je i zainstaluj albo poczekaj, aż się zakończy.`,

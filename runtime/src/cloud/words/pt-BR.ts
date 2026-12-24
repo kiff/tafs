@@ -318,6 +318,7 @@ export const ptBR: Partial<Words> = {
   version_by_you: "Por você",
   version_by_someone: "Por alguém da sua conta",
   version_first_note: "Como foi configurado",
+  version_rewords: "As instruções dele mudam nesta versão.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `A versão ${n} não pode entrar em produção enquanto uma tarefa espera sua resposta. Pare a tarefa e instale, ou espere ela terminar. Parar a tarefa retira a chamada que ela está esperando, e a mensagem dela não será executada.`,
   version_blocked_one_scheduled: (n) => `A versão ${n} não pode entrar em produção enquanto uma execução agendada está em andamento. Pare a execução e instale, ou espere ela terminar.`,

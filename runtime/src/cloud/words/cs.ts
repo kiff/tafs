@@ -511,6 +511,7 @@ export const cs: Words = {
   version_by_you: "Od vás",
   version_by_someone: "Od někoho z vašeho účtu",
   version_first_note: "Jak byl nastaven",
+  version_rewords: "V této verzi se mění jeho pokyny.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Verzi ${n} nelze nainstalovat, dokud úkol čeká na vaši odpověď. Zastavte ho a nainstalujte, nebo počkejte, až skončí. Zastavením se stáhne volání, na které čeká, a jeho zpráva se neprovede.`,
   version_blocked_one_scheduled: (n) => `Verzi ${n} nelze nainstalovat, dokud probíhá naplánovaný běh. Zastavte ho a nainstalujte, nebo počkejte, až skončí.`,

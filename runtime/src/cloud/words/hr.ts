@@ -511,6 +511,7 @@ export const hr: Words = {
   version_by_you: "Od vas",
   version_by_someone: "Od nekoga s vašeg računa",
   version_first_note: "Kako je postavljen",
+  version_rewords: "U ovoj se verziji mijenjaju njegove upute.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Verzija ${n} ne može se instalirati dok zadatak čeka vaš odgovor. Zaustavite ga i instalirajte ili pričekajte da završi. Zaustavljanjem se povlači poziv koji čeka, a njegova poruka neće se izvršiti.`,
   version_blocked_one_scheduled: (n) => `Verzija ${n} ne može se instalirati dok traje zakazano izvođenje. Zaustavite ga i instalirajte ili pričekajte da završi.`,

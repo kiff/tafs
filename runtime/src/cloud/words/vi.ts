@@ -511,6 +511,7 @@ export const vi: Words = {
   version_by_you: "Bởi bạn",
   version_by_someone: "Bởi một người trong tài khoản của bạn",
   version_first_note: "Như lúc thiết lập",
+  version_rewords: "Chỉ dẫn của nó thay đổi trong phiên bản này.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Không thể cài đặt phiên bản ${n} khi một tác vụ đang chờ câu trả lời của bạn. Hãy dừng tác vụ đó rồi cài đặt, hoặc đợi đến khi nó xong. Dừng nó sẽ rút lại lệnh gọi mà nó đang chờ, và tin nhắn của nó sẽ không được thực hiện.`,
   version_blocked_one_scheduled: (n) => `Không thể cài đặt phiên bản ${n} khi một lần chạy theo lịch đang hoạt động. Hãy dừng lần chạy đó rồi cài đặt, hoặc đợi đến khi nó xong.`,

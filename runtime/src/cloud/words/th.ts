@@ -511,6 +511,7 @@ export const th: Words = {
   version_by_you: "โดยคุณ",
   version_by_someone: "โดยคนในบัญชีของคุณ",
   version_first_note: "ตามที่ตั้งค่าไว้",
+  version_rewords: "คำสั่งของมันเปลี่ยนไปในเวอร์ชันนี้",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `ยังติดตั้งเวอร์ชัน ${n} ไม่ได้ขณะที่มีงานหนึ่งรอคำตอบของคุณ หยุดงานนั้นแล้วติดตั้ง หรือรอจนกว่างานจะเสร็จ การหยุดงานจะถอนการเรียกที่งานนั้นรออยู่ และข้อความของงานจะไม่ถูกดำเนินการ`,
   version_blocked_one_scheduled: (n) => `ยังติดตั้งเวอร์ชัน ${n} ไม่ได้ขณะที่การทำงานตามกำหนดเวลากำลังทำงานอยู่ หยุดการทำงานนั้นแล้วติดตั้ง หรือรอจนกว่าจะเสร็จ`,

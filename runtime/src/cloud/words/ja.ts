@@ -519,6 +519,7 @@ export const ja: Words = {
   version_by_you: "あなたによる",
   version_by_someone: "アカウントの別のメンバーによる",
   version_first_note: "セットアップ時のまま",
+  version_rewords: "このバージョンでは指示が変わります。",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `タスクが回答を待っているため、バージョン${n}をインストールできません。停止してインストールするか、完了するまでお待ちください。停止すると、待っている呼び出しは取り下げられ、そのメッセージは実行されません。`,
   version_blocked_one_scheduled: (n) => `定期実行が作業中のため、バージョン${n}をインストールできません。停止してインストールするか、完了するまでお待ちください。`,

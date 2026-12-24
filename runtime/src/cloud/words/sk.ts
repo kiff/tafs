@@ -511,6 +511,7 @@ export const sk: Words = {
   version_by_you: "Od vás",
   version_by_someone: "Od niekoho z vášho účtu",
   version_first_note: "Ako bol nastavený",
+  version_rewords: "V tejto verzii sa menia jeho pokyny.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Verziu ${n} nemožno nainštalovať, kým úloha čaká na vašu odpoveď. Zastavte ju a nainštalujte, alebo počkajte, kým skončí. Jej zastavením sa stiahne volanie, na ktoré čaká, a jej správa sa nevykoná.`,
   version_blocked_one_scheduled: (n) => `Verziu ${n} nemožno nainštalovať, kým prebieha naplánovaný beh. Zastavte ho a nainštalujte, alebo počkajte, kým skončí.`,
