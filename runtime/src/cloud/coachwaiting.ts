@@ -10,6 +10,7 @@
  * sent, the chat's run ends, and a connection it asked for a taf that doesn't exist yet is withdrawn (handler.ts).
  */
 import type { Run } from "./agents.js";
+import { newestFirst } from "./newest-first.js";
 import type { Lang } from "./words/index.js";
 import { endSentence, wordsIn } from "./words/index.js";
 
@@ -95,7 +96,7 @@ export function waitingRuns(paused: Run[], coach: string, subject: string, now: 
 }
 
 /**
- * The chats of `coach` paused on a card `subject` answers, oldest first, one per chat. A card past its `expires` no
+ * The chats of `coach` paused on a card `subject` answers, newest first, one per chat. A card past its `expires` no
  * longer waits: kiff/agents ends it. Each row names what waits, in the card's own words (`waitingOn`); a card that says
  * nothing is named by its chat, as Coach's history does (`titles`, by session); with neither, the row says what it
  * waits for alone.
@@ -126,7 +127,7 @@ export function coachWaitingOf(paused: Run[], coach: string, subject: string, no
       : (approves ? w.coach_waiting_named_approval(t, when.day) : w.coach_waiting_named_answer(t, when.day));
     const line = title ? endSentence(named(title)) : (approves ? w.coach_waiting_approval : w.coach_waiting_answer);
     return { taf: coach, session: r.session, run: r.id, since, words: { line, open: w.coach_waiting_open, set_aside: w.coach_waiting_set_aside } };
-  }).sort((a, b) => a.since.localeCompare(b.since));
+  }).sort(newestFirst);
 }
 
 /** Home's "Set all aside", naming the count it ends, with the one ask: only for two or more. */

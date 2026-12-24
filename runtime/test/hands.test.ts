@@ -26,15 +26,15 @@ describe("hosted hand-overs (hands.ts)", () => {
     expect([...long.words!].length).toBe(200);
   });
 
-  it("draws only the person's own tafs' hand-overs not yet lapsed, oldest first, in their words and zone", () => {
+  it("draws only the person's own tafs' hand-overs not yet lapsed, newest first, in their words and zone", () => {
     const tafs = [{ id: "rae", name: "Rae", kiffAgent: "agent_rae" }];
     const hands = parseHands({ hands: [
       hand({ hand: "hd_2", since: "2026-11-28T05:29:00Z" }), hand(),
       hand({ hand: "hd_other", agent: "agent_someone_else" }), hand({ hand: "hd_lapsed", expires: "2026-11-28T05:29:59Z" }),
     ] });
     const views = handsOf(hands, tafs, "fr", "Europe/Paris", AT);
-    expect(views.map((v) => v.hand)).toEqual(["hd_1", "hd_2"]);
-    expect(views[0]).toEqual({
+    expect(views.map((v) => v.hand)).toEqual(["hd_2", "hd_1"]);
+    expect(views[1]).toEqual({
       grant: "g_web", hand: "hd_1", site: "shop.example.com", ask: "Accept the cookie wall, then tap Done",
       since: "2026-11-28T05:28:00.000Z", expires: "2026-11-28T05:38:00.000Z", taf: { id: "rae", name: "Rae" },
       words: { title: "À vous sur shop.example.com", ask: "« Accept the cookie wall, then tap Done »", until: "Ouvert jusqu’à 06:38", open: "Ouvrir", not_now: "Pas maintenant" },
@@ -65,14 +65,14 @@ describe("hosted hand-overs (hands.ts)", () => {
     expect(handsOf(hands, tafs, "en", "Europe/Paris", at).map((v) => v.hand)).toEqual(["hh_turn"]);
     const sends = heldSendsOf(hands, tafs, "en", "Europe/Paris", at);
     expect(sends).toEqual([
+      // The newest first. Nothing can be sent: OK alone.
+      { grant: "grt_fY6bRDEdVtJtdj_e", hand: "hh_unshown", kind: "send_not_shown", to: "forms.example.org", site: "shop.example",
+        since: "2026-12-08T04:12:26.000Z", expires: "2026-12-08T04:22:26.000Z", taf: { id: "rae", name: "Rae" },
+        words: { title: "Not sent to forms.example.org", line: "The page wanted to send something KIFF can't show you, so it wasn't sent. The taf is told.", ok: "OK" } },
       { grant: "grt_fY6bRDEdVtJtdj_e", hand: "hh_3NPRMX2HOFMZ4LSLNAW6AFYN4V", kind: "send", to: "api.shop.example", site: "shop.example",
         since: "2026-12-08T04:11:26.000Z", expires: "2026-12-08T04:21:26.000Z", taf: { id: "rae", name: "Rae" },
         words: { title: "Send this to api.shop.example?", line: "The page wanted to send something there. KIFF held it: nothing has left yet.",
           until: "Waiting until 05:21", open: "Open", not_now: "Not now" } },
-      // Nothing can be sent: OK alone.
-      { grant: "grt_fY6bRDEdVtJtdj_e", hand: "hh_unshown", kind: "send_not_shown", to: "forms.example.org", site: "shop.example",
-        since: "2026-12-08T04:12:26.000Z", expires: "2026-12-08T04:22:26.000Z", taf: { id: "rae", name: "Rae" },
-        words: { title: "Not sent to forms.example.org", line: "The page wanted to send something KIFF can't show you, so it wasn't sent. The taf is told.", ok: "OK" } },
     ]);
     // Another's taf, or one lapsed, isn't drawn.
     expect(heldSendsOf(hands, [{ id: "x", name: "X", kiffAgent: "agt_x" }], "en", "UTC", at)).toEqual([]);

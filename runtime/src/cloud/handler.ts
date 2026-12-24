@@ -40,6 +40,7 @@ import { isoIn, offsetIn, placeOfZone } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
 import { type RefusalView, refusalOf, refusalRun } from "./refusals.js";
 import { accountHands, handsOf, heldSendsOf } from "./hands.js";
+import { newestFirst } from "./newest-first.js";
 import { COACH_WAITING_KEPT_MS, coachWaitingClear, coachWaitingOf, waitingCards, waitingRuns } from "./coachwaiting.js";
 import { repliesWaitingOf } from "./replies.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
@@ -13934,7 +13935,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // The limits the apps check before sending: tafs cloud's, never a copy on the phone.
   const limits = { text: CHAT.maxText, trial_idle_days: TRIAL_IDLE_MS / (24 * 3600_000) };
   const unitExceptions = tafs.flatMap((taf) => cardUnitExceptions(taf, kiff.held, summary(cards.get(taf.kiffAgent) ?? [], langOf(event)).rules, me.timeZone ?? "UTC", now, langOf(event)));
-  // The steps tafs handed their owner, from the runs read above (yourstep.ts): Needs you lists each, oldest first.
+  // The steps tafs handed their owner, from the runs read above (yourstep.ts): Needs you lists each, newest first.
   // A step's link shows only for one of its taf's own vendors, from planque's list of the account's connections,
   // read only when a step waits; a list that can't be read shows no link (yourstep.ts).
   const stepping = tafs.some((_, i) => (recent[i] ?? []).some((r) => yourStepsOf(r).length > 0));
@@ -13947,7 +13948,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     const steps = yourStepsOf(r, langOf(event), vendorReach(conns, t.kiffAgent));
     if (!steps.length) return [];
     return [askingChat(me, t, r, deps).then((chat) => steps.map((s) => ({ ...s, ...(chat ? { session: chat.session } : {}), taf: { id: t.id, name: t.name } })))];
-  })))).flat().sort((a, b) => a.since.localeCompare(b.since));
+  })))).flat().sort(newestFirst);
   // "Your turn" in planque's hosted browser (hands.ts): the hand-overs still waiting, each under its taf, read from
   // planque; a list that can't be read shows none.
   const hands = deps.planqueBase
@@ -14738,7 +14739,7 @@ async function syncSignIn(me: KIFFIdentity, tafs: ReadonlyArray<Taf>, grants: Re
 }
 
 /**
- * Needs you's refusal cards (refusals.ts), oldest first: per taf, its newest run that used fill and click, read only when
+ * Needs you's refusal cards (refusals.ts), newest first: per taf, its newest run that used fill and click, read only when
  * every such call of it was refused. The run's session is read as this person (a job's or their own chat; another
  * person's chat answers none), or as the service for a door's. planque's list of the account's connections is the one
  * Home already read when it has one; read here only when a card may show.
@@ -14757,7 +14758,7 @@ async function homeRefusals(event: HTTPEvent, me: KIFFIdentity, tafs: Taf[], run
     const kept = await deps.agents.session(me.tenantID, p.run.session, reader).catch(() => undefined);
     return kept ? refusalOf(t, p.run, p.tool, kept.events, conns, lang) : undefined;
   }));
-  return cards.filter((c): c is RefusalView => c !== undefined).sort((a, b) => a.since.localeCompare(b.since));
+  return cards.filter((c): c is RefusalView => c !== undefined).sort(newestFirst);
 }
 
 /**

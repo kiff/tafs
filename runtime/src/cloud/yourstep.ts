@@ -115,7 +115,7 @@ function handedAt(q: Requirement, r: Run): string {
 }
 
 /**
- * The open steps a run waits on, oldest first. `reach` is what the taf's connections vouch for (vendorReach):
+ * The open steps one run waits on, in the run's order. `reach` is what the taf's connections vouch for (vendorReach):
  * a link shows only when its host is vouched for. Without it, no link shows.
  */
 export function yourStepsOf(r: Run, lang: Lang = "en", reach: readonly string[] = []): YourStepView[] {
