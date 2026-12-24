@@ -121,7 +121,7 @@ A taf's instructions hold Coach's version of the job and, beside it, what its pe
 
 - **Only for an account of one person,** as KIFF counts its people when the message is sent. Whether a Coach chat's person was alone on the account is kept beside the chat for 7 days (`chat-people`).
 - **When somebody else joins,** their first list of tafs, Home, or first request about a taf takes the words out before it's answered, and no run of theirs starts on a taf that still holds them. The writer's own message, and their list of tafs once an hour, count the people again and do the same. A version that holds somebody else's words can't be tried by anyone but who wrote them.
-- **What isn't closed yet:** a timetable's or a door's run between somebody's joining and that first request still runs with the words in its instructions. It shows them to nobody. KIFF telling tafs cloud of an accepted invitation will close it, and isn't built.
+- **What isn't closed yet:** a timetable's or a door's run between somebody's joining and that first request still runs with the words in its instructions. It shows them to nobody. tafs cloud takes KIFF's signed word that somebody joined (`member_joined`, [api.md](api.md)) and takes the words out at once, but KIFF doesn't send it yet. When it does, it reaches the accounts whose alerts tafs cloud holds, which a phone sets up: on the others the first request stays what takes them out.
 - **Kept until** the taf is removed, or the account. Removing the chat with Coach doesn't remove them. No answer of tafs cloud's shows a taf's instructions: only the writer's own copy of their data holds the words.
 
 ## Your own copy

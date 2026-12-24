@@ -316,6 +316,11 @@ export const CONNECTION_SIGNED_OUT = "connection_signed_out";
  */
 export const SESSION_ENDED = "session_ended";
 /**
+ * KIFF's event that somebody came into the account: they accepted an invitation, or an admin let them back in. It names
+ * them (`member.subject`), and no phone hears of it: what one person wrote to Coach leaves the account's tafs then.
+ */
+export const MEMBER_JOINED = "member_joined";
+/**
  * KIFF's event that a computer a phone paired asks it to approve an act (Add this Mac, design/add-this-mac.md): `ask`
  * names the ask's id, KIFF's id for the phone it waits on, and the person. Never the request: the phone reads the ask
  * with its own session (`GET /v1/me/asks?for=me`).

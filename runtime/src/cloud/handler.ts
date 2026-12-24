@@ -21,7 +21,7 @@ import { withoutRows } from "./notice-rows.js";
 import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
 import { onlyMember, actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, type DraftRead } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
-import { alertTarget, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
+import { alertTarget, MEMBER_JOINED, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
 import { setupDefinition } from "./setupdef.js";
 import { jobOf, SETUP_JOB, withDisclose } from "./definition-of.js";
@@ -1891,6 +1891,7 @@ async function alert(event: HTTPEvent, deps: Deps): Promise<unknown> {
   // phone with an older target, hasn't handed it yet.
   const signer = signature ? secrets.find((secret) => signedByKIFF(signature, raw, [secret], now)) : undefined;
   if (!signer) throw new HTTPError(401, "not signed by KIFF");
+  if (str(parsed.outcome) === MEMBER_JOINED) return memberJoined(tenant, now, deps);
 
   let handedOn = true;
   let early = false;
@@ -3181,6 +3182,25 @@ async function keepChatPeople(me: KIFFIdentity, session: unknown, deps: Deps): P
     .catch((err) => console.error(`chat people: ${errorKind(err)}`));
 }
 
+/** Where tafs cloud keeps when somebody last came into an account (memberJoined), for as long as chat-people is gone by. */
+const joinedKey = (tenant: string) => `${tenant}#member-joined`;
+
+/**
+ * Somebody came into the account, as KIFF says the minute they do: what a person wrote to Coach leaves every taf of it, a
+ * timetable's and a door's runs included, and a taf still being made in a chat gets none. Kept before anything's taken
+ * out, so a taf made meanwhile has none either. When one can't be done, 503: KIFF sends it again. Sent twice, or for an
+ * account whose tafs hold none, it changes nothing.
+ */
+async function memberJoined(tenant: string, now: Date, deps: Deps): Promise<unknown> {
+  const again = () => new HTTPError(503, "a taf still holds its person's own words; send it again");
+  await deps.coach?.put(joinedKey(tenant), { at: now.toISOString() }, new Date(now.getTime() + CHAT_PEOPLE_KEPT_MS)).catch(() => { throw again(); });
+  const holding = (await deps.tafs.list(tenant)).filter((t) => !t.removing && holdsOwnWords(t));
+  const out = await Promise.all(holding.map((t) => takeOutOwnWords(tenant, t.id, deps)));
+  console.log(JSON.stringify({ event: "member_joined", tenant, tafs: holding.length, failed: out.filter((ok) => !ok).length }));
+  if (out.includes(false)) throw again();
+  return { taken_out: holding.length };
+}
+
 /** What a person wrote to Coach for the taf or version being handed over, whose it is and when it's kept. */
 interface NewWords { by: string; at: string; words: OwnWord[] }
 
@@ -3190,8 +3210,11 @@ interface NewWords { by: string; at: string; words: OwnWord[] }
  */
 async function newWordsOf(tenant: string, session: string, subject: string, deps: Deps): Promise<NewWords | undefined> {
   try {
-    const people = await deps.coach?.get(chatPeopleKey(tenant, session)) as { one?: unknown; by?: unknown } | undefined;
+    const [people, joined] = await Promise.all([deps.coach?.get(chatPeopleKey(tenant, session)), deps.coach?.get(joinedKey(tenant))]) as
+      [{ one?: unknown; by?: unknown; at?: string } | undefined, { at: string } | undefined];
     if (people?.one !== true || people.by !== subject) return undefined;
+    // Somebody came in since they were counted.
+    if (joined && !(Date.parse(people.at ?? "") > Date.parse(joined.at))) return undefined;
     const { events } = await deps.agents.session(tenant, session);
     return { by: subject, at: (deps.now?.() ?? new Date()).toISOString(), words: wordsFromChat(events) };
   } catch (err) {

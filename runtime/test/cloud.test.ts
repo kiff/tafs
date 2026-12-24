@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { TAF_SKILLS } from "../src/taf-skills.js";
-import { createHash, generateKeyPairSync, sign } from "node:crypto";
+import { createHmac, createHash, generateKeyPairSync, sign } from "node:crypto";
 import { fcmMessage } from "../src/cloud/fcm.js";
 import { membersOf } from "../src/cloud/kiff.js";
 import { balanceView } from "../src/cloud/credits.js";
@@ -9763,6 +9763,43 @@ describe("Coach's result, handed over by tafs cloud", () => {
         expect(t.taf(RAE).ownWords, String(down)).toMatchObject({ by: "u_ana", out: true });
         expect(t.taf(RAE).definition, String(down)).toBe(digest(t.w.agents.agents.get(`t_acme|${RAE}`)!));
       }
+    });
+
+    // KIFF's own body and signature, the secret the account's phone handed in.
+    const joined = async (t: { deps: Deps; w: World }, signed = true) => {
+      const body = readFileSync(new URL("./fixtures/kiff-member-joined-alert.json", import.meta.url), "utf8"), at = Math.floor(t.w.now.getTime() / 1000);
+      t.deps.push = { ...t.deps.push, get: async () => ({ devices: [], secrets: ["whsec_1"] }) };
+      const sig = `t=${at},v1=${createHmac("sha256", signed ? "whsec_1" : "whsec_2").update(`${at}.${body}`).digest("hex")}`;
+      const r = await handle({ rawPath: "/v1/kiff/alerts", requestContext: { http: { method: "POST" } }, headers: { "KIFF-Signature": sig }, body }, t.deps);
+      return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, unknown> };
+    };
+
+    it("takes them out of every taf when KIFF says somebody joined, before that person asks for anything", async () => {
+      const t = await improved();
+      t.w.account.drafts = { drf_v9: "confirmed" };
+      expect(await t.go("POST", `/v1/tafs/${RAE}/versions/${t.n}/live`)).toMatchObject({ status: 200 });
+      expect((await joined(t, false)).status).toBe(401);
+      expect(t.instructions(RAE)).toContain("Rosa");
+      // One that can't be written now: KIFF is asked to send it again, and it does it then.
+      const agents = t.deps.agents;
+      t.deps.agents = { ...agents, putAgent: async () => { throw new Error("down"); } };
+      expect((await joined(t)).status).toBe(503);
+      t.deps.agents = agents;
+      expect(await joined(t)).toEqual({ status: 200, body: { taken_out: 1 } });
+      expect(t.instructions(RAE)).not.toContain("Rosa");
+      expect(t.taf(RAE).ownWords).toMatchObject({ by: "u_ana", out: true });
+      expect(t.taf(RAE).ownWordsBy?.[String(t.n)]).toMatchObject({ out: true });
+      expect(await joined(t)).toEqual({ status: 200, body: { taken_out: 0 } });
+      expect(t.w.pushed).toEqual([]);
+    });
+
+    it("gives a taf none when somebody joined after its person's last message", async () => {
+      const t = await told([ROSA], { people: [ANA] });
+      expect(await joined(t)).toEqual({ status: 200, body: { taken_out: 0 } });
+      await t.note();
+      expect(t.taf()).toMatchObject({ name: "Refunds" });
+      expect(t.instructions()).not.toContain("Rosa");
+      expect(t.taf().ownWords).toBeUndefined();
     });
 
     it("never gives Coach the first person's words in somebody else's Improve", async () => {
