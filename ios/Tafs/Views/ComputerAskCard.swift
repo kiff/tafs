@@ -121,8 +121,8 @@ struct ComputerAskCard: View {
         }
     }
 
-    /// The card's heading, or nil (Decline only). A draft is headed by KIFF's own title for it (`card_title`), never "a new
-    /// Card" and never a look in this phone's own list, which has no taf that nobody has approved yet; a taf with no app by its
+    /// The card's heading, or nil (Decline only). A draft is headed by KIFF's own title for it (`card_title`), else by the
+    /// name it was submitted with (`cardTitle`), never "a new Card" and never a look in this phone's own list, which has no taf that nobody has approved yet; a taf with no app by its
     /// own title, as the phone's own no-app card says it. A draft whose one approval connects apps is approved only with as
     /// many of KIFF's `connection` lines as it has connections, each naming its app: fewer, no Approve, since a yes that connects
     /// an app is given only on a card that names it (the one rule on both phones).
@@ -131,7 +131,9 @@ struct ComputerAskCard: View {
             // Whatever card it is, a no-app one included: each connection named, or no Approve.
             if !connectionsNamed(draft) { return nil }
             if noApp(draft) { return Words.Approval.NoApp.title }
-            if let kiff = draft.cardTitle.map(KIFFMapping.visible), !KIFFMapping.showsNothing(kiff) { return kiff }
+            if let kiff = draft.kiffCardTitle.map(KIFFMapping.visible), !KIFFMapping.showsNothing(kiff) { return kiff }
+            // Before KIFF served its own, or where it draws nothing: the Card by the name the draft was submitted with.
+            return draft.cardTitle
         }
         return act.flatMap(title(model: model))
     }

@@ -456,7 +456,7 @@ final class AsksModelTests: XCTestCase {
         XCTAssertEqual(ComputerAskCard.heading(.draft(try draft(titled)), act: .newCard, model: model),
                        "Morning charges total's Card", "it connects nothing: its title, with the Cards' own lines")
         XCTAssertEqual(ComputerAskCard.heading(.draft(try draft(#","card_title":"\u200B""# + line)), act: .newCard, model: model),
-                       Words.Version.newCard, "a title that draws nothing is none")
+                       Words.Card.theTafsCard, "a title that draws nothing is none: the draft's own, with no name, never \"a new Card\"")
     }
 
     func testANoAppDraftIsDrawnOnlyWithItsCardsReadAndNoneStillADraft() async throws {
