@@ -1425,6 +1425,8 @@ describe("tafs cloud", () => {
     expect(day).not.toHaveProperty("running");
     // The device's zone, where it says one: still the same day there, so never "tomorrow".
     expect((await say("ana_paris", { "x-time-zone": "America/New_York" })).words).toContain("until 20:00.");
+    // Nobody told us where they are: the hour names its clock.
+    expect((await say("ana")).words).toContain("until 00:00 UTC.");
     // Only other work holds what's left of the day: a short wait may be enough.
     expect(await say("ana_paris", { "accept-language": "de" }, true)).toMatchObject({ code: "making_paused", running: true,
       words: wordsIn("de").refusal_making_paused_running("01:00") });

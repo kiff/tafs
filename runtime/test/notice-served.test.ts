@@ -47,6 +47,16 @@ describe("a rules notice as the person is served it (servedNotice)", () => {
     expect(served([{ tool: "OUTLOOK_SEND_EMAIL", title: "Read an email", over: "ask", suggested: true }]).text).toBe("Pays suppliers.\nCoach's suggestion: Outlook send email");
   });
 
+  // A person read "OUTLOOK QUERY EMAILS hz35" on their set-up card: the last four are planque's mark for the connection.
+  it("never shows the mark planque puts after a tool for its connection, and never cuts a name of its own", () => {
+    const line = (tool: string) => String(served([{ tool, over: "ask", suggested: true }]).text).split("suggestion: ")[1];
+    for (const tool of ["OUTLOOK_QUERY_EMAILS_hz35", "OUTLOOK_QUERY_EMAILS_hzab", "OUTLOOK_QUERY_EMAILS_35hz2"]) expect(line(tool), tool).toBe("Outlook query emails");
+    expect(line("read_data")).toBe("Read data");
+    expect(line("GET_FORM_1099")).toBe("Get form 1099");
+    expect(line("GET_USER_INFO")).toBe("Get user info");
+    expect(line("listOrders_open")).toBe("ListOrders open");
+  });
+
   it("says what a figure kept per something is kept for, in every full language", () => {
     const perOrder = { quantity: "count", window: "lifetime", per: "order_id", limit: 1, suggested: true };
     expect(served([{ tool: "create_invoice", over: "refuse", limits: [perOrder] }]).text).toContain("Create invoice: 1 in total for each order");

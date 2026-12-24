@@ -332,6 +332,7 @@ export const en = {
   approval_no_code: (vendor: string) => `The sign-in at ${vendor} came back without its confirmation code. Nothing was connected.`,
   approval_came_back: (vendor: string) => `${vendor} didn't open a sign-in page, so nothing was connected. Try again.`,
   approval_came_back_signed_in: (vendor: string) => `You're already signed in to ${vendor}, so no sign-in page opened, and nothing new is connected yet. Its actions come next.`,
+  approval_signed_in_next: (vendor: string) => `You're signed in to ${vendor}. Next, what may be done there.`,
   approval_listed_already: (vendor: string) => `You're already signed in to ${vendor} on this connection, so there's nothing to sign in to here. To use another ${vendor} account, ask Coach to connect it.`,
   approval_not_approvable: (vendor: string) => `This ${vendor} connection can't be approved any more, so nothing was signed.`,
   apps_method_sign_in: "Sign in",
@@ -352,6 +353,8 @@ export const en = {
   approval_confirm_first: "Your sign-in went through, but it isn't confirmed yet. Approve again to confirm it.",
   approval_not_connected: (vendor: string) => `The sign-in at ${vendor} didn't finish, so nothing was connected. Try signing in again.`,
   approval_failed: (why: string) => `Not connected: ${why}`,
+  // A connection that failed at the app: the person reads this, and Coach the reason.
+  approval_connect_failed: (vendor: string) => `The connection to ${vendor} didn't work, so nothing was connected. You can try again, or ask Coach why.`,
   approval_failed_default: "it didn't go through",
   // A connection's status in those notes: planque's word, in the person's language.
   approval_status: (status: string) => status.replace(/_/g, " "),
