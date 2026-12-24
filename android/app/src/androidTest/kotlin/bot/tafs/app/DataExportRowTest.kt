@@ -105,6 +105,25 @@ class DataExportRowTest {
     assertEquals(emptyList<File>(), shared)
   }
 
+  /** Signed out, or another account, while the zip came: it's deleted, never handed on, and the row says it failed. */
+  @Test fun aDownloadThatEndsUnderAnotherAccountIsNeverHandedOn() {
+    val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+    val exports = File(context.cacheDir, "exports")
+    val ready = DataExportStatus(DataExportStatus.READY, at = "2026-12-08T17:00:00.000Z", size = 2048, url = "https://files.example/z.zip")
+    val shared = mutableListOf<File>()
+    var turn = 1
+    rule.setContent {
+      TafsTheme {
+        DataExportRow(ready, onRead = { ready }, onStart = { null }, fetch = { _, to -> to.writeText("zip"); turn++; Fetched.Saved },
+          share = { shared += it }, account = { turn })
+      }
+    }
+    rule.onNodeWithTag(DATA_EXPORT_SHARE).performClick()
+    rule.onNodeWithText(Words.Export.downloadFailed).assertIsDisplayed()
+    assertEquals(emptyList<File>(), shared)
+    assertEquals(emptyList<String>(), exports.list().orEmpty().filter { it.startsWith(bot.tafs.app.model.ExportWords.ZIP_PREFIX) })
+  }
+
   /** A whole download this device couldn't write: the not-saved line, naming this device, and nothing handed on. */
   @Test fun aFileThisDeviceCouldntWriteSaysNotSaved() {
     val ready = DataExportStatus(DataExportStatus.READY, at = "2026-12-08T17:00:00.000Z", size = 2048, url = "https://files.example/z.zip")

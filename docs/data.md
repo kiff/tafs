@@ -156,6 +156,9 @@ chats* first, with "Your chats and notes can't be exported once the account is d
   A part KIFF didn't answer, or one too large to keep there (about 300 KB gzipped for both), is left out whole, and
   README.txt says which and why. When KIFF stopped the person's answers at its cap (its `truncated`), README.txt says only
   the newest are in the download.
+- **A tap whose answer is lost** (a timeout, or a connection cut midway) may have reached tafs cloud: the app reads the state once,
+  and where it's `preparing` nothing failed; else it says offline. One that never left (no address, no route, refused) says
+  offline with no second read. iPhone and iPad (`exportStartWords`) and Android (`AppModel.startDataExport`, `DataExportTapTest`).
 - **The row says what tafs cloud says.** `preparing`: "Preparing your data…" and "You can leave this screen. It'll be here when
   it's ready.", read again every 5 seconds while the row is on screen. A read tafs cloud refuses (401 or 403, the session
   ended elsewhere or the right was taken) stops those reads and says why under the row ("You're signed out. Sign in again." on
@@ -171,7 +174,7 @@ chats* first, with "Your chats and notes can't be exported once the account is d
   cache (`exports/tafs-data-<day>.zip`, the day of tafs cloud's time for the tap in the phone's own time zone) with no token of the person's, https only and no
   redirect followed, so a large download never sits in the phone's memory. Save opens the system's save dialog; Share, the
   share sheet through the app's FileProvider. Only one download stays on the phone: an earlier one, or a stream that stopped
-  halfway, is deleted before each download and after a failed one (`clearDownloads`), and a saved one once it's copied.
+  halfway, is deleted before each download and after a failed one (`clearDownloads`), and a saved one once it's copied. One that comes in after a sign-out or a switch of account is deleted too, and never saved or shared under the next account: the row says the download failed (Android: `AppModel.accountTurn`, read at the tap and once the zip is here; `DataExportRowTest`; the iPhone checks `accountGeneration` the same way).
 - **When a download fails** (`fetchToFile`, `copyToFile`), the row says which way. A download that stops (an answer that
   isn't 2xx, a timeout, a dropped stream or a link that has run out) says "Your data didn't download. Check your connection
   and try again." A whole download this device couldn't write or put in place, a save to the picked place that failed, or a
