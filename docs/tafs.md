@@ -96,6 +96,9 @@ one already at work gets them at the Upgrade:
   looked and since when, and the place it left out where the app keeps the same things (junk mail, an archive). Where it
   looked is what its calls named, never what a tool says of itself; when they named no place, it says it searched, and
   names none.
+- **The junk is read only when its person says so.** Mail there can be made to deceive, and an invoice from it looks like a real
+  one in a total. The taf says it didn't look there and offers to. Once asked, for the junk or for everything, it says of
+  each thing found there that it came from the junk.
 - **Asked whether that's all,** it looks where it hasn't, as far as its Card lets it, and answers from that. It never says
   it's all of a place it didn't read.
 - **What failed earlier is tried again** when the person asks again, and never refused from what the chat says. A call whose
