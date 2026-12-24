@@ -2192,6 +2192,7 @@
     <string name="pair_check_code_lead">Il telefono ti chiede se il tuo %1$s mostra questo codice:</string>
     <string name="pair_code_expired">Questo codice è scaduto.</string>
     <string name="pair_device_name">tafs su questo %1$s</string>
+    <string name="pair_device_name_of">tafs su %1$s</string>
     <string name="pair_failed">Questo %1$s non è stato aggiunto: %2$s. Mostra un nuovo codice e riprova.</string>
     <string name="pair_from_sign_in">Usi già tafs sul telefono? Aggiungi questo %1$s con il telefono.</string>
     <string name="pair_keychain_refused">Questo Mac non è riuscito a salvare l\'accesso nel portachiavi (errore %1$s), quindi non è stato aggiunto. Mostra un nuovo codice e riprova.</string>

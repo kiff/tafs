@@ -5,6 +5,7 @@
   "pair.check_code_lead": "तपाईंको फोनले तपाईंको {device} ले यो कोड देखाइरहेको छ कि भनेर सोध्दैछ:",
   "pair.code_expired": "यो कोडको समय सकियो।",
   "pair.device_name": "यो {device} मा tafs",
+  "pair.device_name_of": "{name} मा tafs",
   "pair.failed": "यो {device} थपिएन: {why}। नयाँ कोड देखाएर फेरि प्रयास गर्नुहोस्।",
   "pair.from_sign_in": "तपाईंले आफ्नो फोनमा tafs पहिल्यै प्रयोग गर्नुहुन्छ? यो {device} त्यसैबाट थप्नुहोस्।",
   "pair.keychain_refused": "यो Mac ले आफ्नो साइन इन Keychain मा सुरक्षित गर्न सकेन (त्रुटि {code}), त्यसैले थपिएन। नयाँ कोड देखाएर फेरि प्रयास गर्नुहोस्।",

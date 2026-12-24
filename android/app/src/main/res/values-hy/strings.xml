@@ -2192,6 +2192,7 @@
     <string name="pair_check_code_lead">Ձեր հեռախոսը հարցնում է՝ ձեր սարքը (%1$s) ցույց տալիս է արդյոք այս կոդը․</string>
     <string name="pair_code_expired">Այս կոդի ժամկետը լրացավ։</string>
     <string name="pair_device_name">tafs այս սարքում (%1$s)</string>
+    <string name="pair_device_name_of">tafs (%1$s)</string>
     <string name="pair_failed">Այս սարքը (%1$s) չավելացվեց՝ %2$s։ Ցույց տվեք նոր կոդ և փորձեք նորից։</string>
     <string name="pair_from_sign_in">Արդեն օգտագործո՞ւմ եք tafs-ը ձեր հեռախոսում։ Ավելացրեք այս սարքը (%1$s) դրանով։</string>
     <string name="pair_keychain_refused">Այս Mac-ը չկարողացավ պահել իր մուտքը Keychain-ում (սխալ %1$s), ուստի չավելացվեց։ Ցույց տվեք նոր կոդ և փորձեք նորից։</string>

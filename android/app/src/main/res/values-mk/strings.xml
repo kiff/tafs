@@ -2192,6 +2192,7 @@
     <string name="pair_check_code_lead">Твојот телефон прашува дали твојот %1$s го покажува овој код:</string>
     <string name="pair_code_expired">Овој код истече.</string>
     <string name="pair_device_name">tafs на овој %1$s</string>
+    <string name="pair_device_name_of">tafs на %1$s</string>
     <string name="pair_failed">Овој %1$s не е додаден: %2$s. Прикажи нов код и обиди се повторно.</string>
     <string name="pair_from_sign_in">Веќе користиш tafs на телефонот? Додај го овој %1$s со него.</string>
     <string name="pair_keychain_refused">Овој Mac не можеше да ја зачува својата најава во Keychain (грешка %1$s), па не е додаден. Прикажи нов код и обиди се повторно.</string>

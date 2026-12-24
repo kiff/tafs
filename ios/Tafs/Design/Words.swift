@@ -4227,6 +4227,8 @@ enum Words {
         static var codeExpired: String { Words.line("pair.code_expired") }
         /// tafs on this {device}
         static func deviceName(device: String) -> String { Words.line("pair.device_name", device, Words.demonstrative(device)) }
+        /// tafs on {name}
+        static func deviceNameOf(name: String) -> String { Words.line("pair.device_name_of", name) }
         /// This {device} wasn't added: {why}. Show a new code and try again.
         static func failed(device: String, why: String) -> String { Words.line("pair.failed", device, why, Words.demonstrative(device, capital: true)) }
         /// Already use tafs on your phone? Add this {device} with it.

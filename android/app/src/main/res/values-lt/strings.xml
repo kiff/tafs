@@ -2340,6 +2340,7 @@
     <string name="pair_check_code_lead">Telefonas paklaus, ar jūsų įrenginys (%1$s) rodo šį kodą:</string>
     <string name="pair_code_expired">Šis kodas nebegalioja.</string>
     <string name="pair_device_name">tafs šiame įrenginyje (%1$s)</string>
+    <string name="pair_device_name_of">tafs (%1$s)</string>
     <string name="pair_failed">Šis įrenginys (%1$s) nepridėtas: %2$s. Parodykite naują kodą ir bandykite dar kartą.</string>
     <string name="pair_from_sign_in">Jau naudojate tafs telefone? Pridėkite šį įrenginį (%1$s) juo.</string>
     <string name="pair_keychain_refused">Šis Mac negalėjo išsaugoti prisijungimo Keychain (klaida %1$s), todėl nepridėtas. Parodykite naują kodą ir bandykite dar kartą.</string>

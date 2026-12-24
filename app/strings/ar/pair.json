@@ -5,6 +5,7 @@
   "pair.check_code_lead": "يسأل هاتفك هل يعرض جهازك ({device}) هذا الرمز:",
   "pair.code_expired": "انتهت صلاحية هذا الرمز.",
   "pair.device_name": "tafs على هذا الجهاز ({device})",
+  "pair.device_name_of": "tafs على {name}",
   "pair.failed": "لم تتم إضافة هذا الجهاز ({device}): {why}. اعرض رمزًا جديدًا وحاول مرة أخرى.",
   "pair.from_sign_in": "هل تستخدم tafs على هاتفك بالفعل؟ أضف هذا الجهاز ({device}) من خلاله.",
   "pair.keychain_refused": "تعذّر على هذا الـ Mac حفظ تسجيل دخوله في سلسلة المفاتيح (الخطأ {code}) فلم تتم إضافته. اعرض رمزًا جديدًا وحاول مرة أخرى.",

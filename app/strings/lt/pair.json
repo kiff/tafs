@@ -5,6 +5,7 @@
   "pair.check_code_lead": "Telefonas paklaus, ar jūsų įrenginys ({device}) rodo šį kodą:",
   "pair.code_expired": "Šis kodas nebegalioja.",
   "pair.device_name": "tafs šiame įrenginyje ({device})",
+  "pair.device_name_of": "tafs ({name})",
   "pair.failed": "Šis įrenginys ({device}) nepridėtas: {why}. Parodykite naują kodą ir bandykite dar kartą.",
   "pair.from_sign_in": "Jau naudojate tafs telefone? Pridėkite šį įrenginį ({device}) juo.",
   "pair.keychain_refused": "Šis Mac negalėjo išsaugoti prisijungimo Keychain (klaida {code}), todėl nepridėtas. Parodykite naują kodą ir bandykite dar kartą.",

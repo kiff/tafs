@@ -5,6 +5,7 @@
   "pair.check_code_lead": "ໂທລະສັບຂອງທ່ານຖາມວ່າ {device} ຂອງທ່ານສະແດງລະຫັດນີ້ບໍ:",
   "pair.code_expired": "ລະຫັດນີ້ໝົດອາຍຸແລ້ວ.",
   "pair.device_name": "tafs ໃນ {device} ນີ້",
+  "pair.device_name_of": "tafs ໃນ {name}",
   "pair.failed": "{device} ນີ້ບໍ່ໄດ້ຖືກເພີ່ມ: {why}. ສະແດງລະຫັດໃໝ່ ແລ້ວລອງໃໝ່.",
   "pair.from_sign_in": "ໃຊ້ tafs ໃນໂທລະສັບຂອງທ່ານແລ້ວບໍ? ເພີ່ມ {device} ນີ້ດ້ວຍມັນ.",
   "pair.keychain_refused": "Mac ນີ້ບັນທຶກການເຂົ້າສູ່ລະບົບຂອງມັນໃນ Keychain ບໍ່ໄດ້ (ຂໍ້ຜິດພາດ {code}) ສະນັ້ນມັນບໍ່ໄດ້ຖືກເພີ່ມ. ສະແດງລະຫັດໃໝ່ ແລ້ວລອງໃໝ່.",
