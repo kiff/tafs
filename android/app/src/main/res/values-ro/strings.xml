@@ -83,8 +83,14 @@
     <string name="approval_approving_needs_none_set_up">Aprobarea are nevoie de %1$s și niciuna nu este configurată. Configurați-o în %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Aprobarea are nevoie de un cod de acces și de %1$s. Setați un cod de acces în %2$s, apoi adăugați %3$s.</string>
     <string name="approval_ask_again">Cereți din nou</string>
+    <string name="approval_ask_approved_finishing">Aprobat pe %1$s. Se finalizează…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Aprobat pe telefonul dumneavoastră. Se finalizează…</string>
+    <string name="approval_ask_approved_not_done">Aprobat pe %1$s. Nu s-a făcut: deschideți pentru a vedea de ce.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Aprobat pe telefonul dumneavoastră. Nu s-a făcut: deschideți pentru a vedea de ce.</string>
     <string name="approval_ask_approved_on">Aprobat pe %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">Aprobat pe telefonul dumneavoastră.</string>
+    <string name="approval_ask_approved_unknown">Aprobat pe %1$s. Nu se știe dacă s-a făcut: verificați înainte să cereți din nou.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Aprobat pe telefonul dumneavoastră. Nu se știe dacă s-a făcut: verificați înainte să cereți din nou.</string>
     <string name="approval_ask_cant_approve_here">Această solicitare nu poate fi aprobată aici. O puteți refuza.</string>
     <string name="approval_ask_decline_sheet">Refuză solicitarea de pe %1$s. Nu se aprobă nimic.</string>
     <string name="approval_ask_declined_on">Refuzat pe %1$s. Nu s-a aprobat nimic.</string>

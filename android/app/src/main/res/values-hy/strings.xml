@@ -82,8 +82,14 @@
     <string name="approval_approving_needs_none_set_up">Հաստատումը պահանջում է՝ %1$s, և ոչինչ կարգավորված չէ։ Կարգավորեք՝ %2$s։</string>
     <string name="approval_approving_needs_passcode_set_passcode">Հաստատումը պահանջում է կոդ և՝ %1$s։ Կարգավորեք կոդը՝ %2$s, ապա ավելացրեք՝ %3$s։</string>
     <string name="approval_ask_again">Կրկին խնդրել</string>
+    <string name="approval_ask_approved_finishing">Հաստատվեց %1$s սարքում։ Ավարտվում է…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Հաստատվեց ձեր հեռախոսում։ Ավարտվում է…</string>
+    <string name="approval_ask_approved_not_done">Հաստատվեց %1$s սարքում։ Չի կատարվել. բացեք՝ պատճառը տեսնելու համար։</string>
+    <string name="approval_ask_approved_not_done_unnamed">Հաստատվեց ձեր հեռախոսում։ Չի կատարվել. բացեք՝ պատճառը տեսնելու համար։</string>
     <string name="approval_ask_approved_on">Հաստատվեց %1$s սարքում։</string>
     <string name="approval_ask_approved_on_unnamed">Հաստատվեց ձեր հեռախոսում։</string>
+    <string name="approval_ask_approved_unknown">Հաստատվեց %1$s սարքում։ Հայտնի չէ՝ կատարվել է, թե ոչ. ստուգեք՝ նախքան նորից խնդրելը։</string>
+    <string name="approval_ask_approved_unknown_unnamed">Հաստատվեց ձեր հեռախոսում։ Հայտնի չէ՝ կատարվել է, թե ոչ. ստուգեք՝ նախքան նորից խնդրելը։</string>
     <string name="approval_ask_cant_approve_here">Այս հարցումը այստեղ հնարավոր չէ հաստատել։ Կարող եք մերժել այն։</string>
     <string name="approval_ask_decline_sheet">Մերժում է %1$s սարքից եկած հարցումը։ Ոչինչ չի հաստատվում։</string>
     <string name="approval_ask_declined_on">Մերժվեց %1$s սարքում։ Ոչինչ չհաստատվեց։</string>

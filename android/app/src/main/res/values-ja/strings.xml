@@ -81,8 +81,14 @@
     <string name="approval_approving_needs_none_set_up">承認には%1$sが必要ですが、設定されていません。%2$sで設定してください。</string>
     <string name="approval_approving_needs_passcode_set_passcode">承認にはパスコードと%1$sが必要です。%2$sでパスコードを設定してから、%3$sを追加してください。</string>
     <string name="approval_ask_again">もう一度依頼</string>
+    <string name="approval_ask_approved_finishing">%1$s で承認されました。完了処理中…</string>
+    <string name="approval_ask_approved_finishing_unnamed">スマートフォンで承認されました。完了処理中…</string>
+    <string name="approval_ask_approved_not_done">%1$s で承認されました。実行されませんでした。開いて理由を確認してください。</string>
+    <string name="approval_ask_approved_not_done_unnamed">スマートフォンで承認されました。実行されませんでした。開いて理由を確認してください。</string>
     <string name="approval_ask_approved_on">%1$s で承認されました。</string>
     <string name="approval_ask_approved_on_unnamed">スマートフォンで承認されました。</string>
+    <string name="approval_ask_approved_unknown">%1$s で承認されました。実行されたかどうかわかりません。もう一度依頼する前に確認してください。</string>
+    <string name="approval_ask_approved_unknown_unnamed">スマートフォンで承認されました。実行されたかどうかわかりません。もう一度依頼する前に確認してください。</string>
     <string name="approval_ask_cant_approve_here">このリクエストはここでは承認できません。却下はできます。</string>
     <string name="approval_ask_decline_sheet">%1$s からのリクエストを拒否します。何も承認されません。</string>
     <string name="approval_ask_declined_on">%1$s で拒否されました。何も承認されていません。</string>

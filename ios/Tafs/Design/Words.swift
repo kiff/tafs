@@ -179,10 +179,22 @@ enum Words {
         static func approvingNeedsPasscodeSetPasscode(either: String, kind: String, either2: String) -> String { Words.line("approval.approving_needs_passcode_set_passcode", either, kind, either2) }
         /// Ask again
         static var askAgain: String { Words.line("approval.ask_again") }
+        /// Approved on {device}. Finishing…
+        static func askApprovedFinishing(device: String) -> String { Words.line("approval.ask_approved_finishing", device) }
+        /// Approved on your phone. Finishing…
+        static var askApprovedFinishingUnnamed: String { Words.line("approval.ask_approved_finishing_unnamed") }
+        /// Approved on {device}. It wasn't done: open it to see why.
+        static func askApprovedNotDone(device: String) -> String { Words.line("approval.ask_approved_not_done", device) }
+        /// Approved on your phone. It wasn't done: open it to see why.
+        static var askApprovedNotDoneUnnamed: String { Words.line("approval.ask_approved_not_done_unnamed") }
         /// Approved on {device}.
         static func askApprovedOn(device: String) -> String { Words.line("approval.ask_approved_on", device) }
         /// Approved on your phone.
         static var askApprovedOnUnnamed: String { Words.line("approval.ask_approved_on_unnamed") }
+        /// Approved on {device}. Whether it was done isn't known: look at it before you ask again.
+        static func askApprovedUnknown(device: String) -> String { Words.line("approval.ask_approved_unknown", device) }
+        /// Approved on your phone. Whether it was done isn't known: look at it before you ask again.
+        static var askApprovedUnknownUnnamed: String { Words.line("approval.ask_approved_unknown_unnamed") }
         /// This request can't be approved here. You can decline it.
         static var askCantApproveHere: String { Words.line("approval.ask_cant_approve_here") }
         /// Declines the request from {device}. Nothing is approved.

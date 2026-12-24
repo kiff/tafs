@@ -81,8 +81,14 @@
     <string name="approval_approving_needs_none_set_up">ការអនុម័តត្រូវការ %1$s ហើយគ្មានអ្វីត្រូវបានរៀបចំទេ។ រៀបចំវាក្នុង %2$s។</string>
     <string name="approval_approving_needs_passcode_set_passcode">ការអនុម័តត្រូវការលេខសម្ងាត់ និង %1$s។ កំណត់លេខសម្ងាត់ក្នុង %2$s បន្ទាប់មកបន្ថែម %3$s។</string>
     <string name="approval_ask_again">ស្នើម្តងទៀត</string>
+    <string name="approval_ask_approved_finishing">បានអនុម័តនៅលើ %1$s។ កំពុងបញ្ចប់…</string>
+    <string name="approval_ask_approved_finishing_unnamed">បានអនុម័តនៅលើទូរសព្ទរបស់អ្នក។ កំពុងបញ្ចប់…</string>
+    <string name="approval_ask_approved_not_done">បានអនុម័តនៅលើ %1$s។ មិនបានធ្វើទេ៖ បើកវាដើម្បីមើលមូលហេតុ។</string>
+    <string name="approval_ask_approved_not_done_unnamed">បានអនុម័តនៅលើទូរសព្ទរបស់អ្នក។ មិនបានធ្វើទេ៖ បើកវាដើម្បីមើលមូលហេតុ។</string>
     <string name="approval_ask_approved_on">បានអនុម័តនៅលើ %1$s។</string>
     <string name="approval_ask_approved_on_unnamed">បានអនុម័តនៅលើទូរសព្ទរបស់អ្នក។</string>
+    <string name="approval_ask_approved_unknown">បានអនុម័តនៅលើ %1$s។ មិនដឹងថាបានធ្វើឬនៅទេ៖ សូមពិនិត្យមុនពេលស្នើម្តងទៀត។</string>
+    <string name="approval_ask_approved_unknown_unnamed">បានអនុម័តនៅលើទូរសព្ទរបស់អ្នក។ មិនដឹងថាបានធ្វើឬនៅទេ៖ សូមពិនិត្យមុនពេលស្នើម្តងទៀត។</string>
     <string name="approval_ask_cant_approve_here">សំណើនេះមិនអាចយល់ព្រមនៅទីនេះបានទេ។ អ្នកអាចបដិសេធវាបាន។</string>
     <string name="approval_ask_decline_sheet">បដិសេធសំណើពី %1$s។ គ្មានអ្វីត្រូវបានអនុម័តទេ។</string>
     <string name="approval_ask_declined_on">បានបដិសេធនៅលើ %1$s។ គ្មានអ្វីត្រូវបានអនុម័តទេ។</string>

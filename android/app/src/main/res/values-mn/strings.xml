@@ -82,8 +82,14 @@
     <string name="approval_approving_needs_none_set_up">Зөвшөөрөхөд %1$s шаардлагатай бөгөөд аль нь ч тохируулагдаагүй байна. %2$s хэсэгт тохируулна уу.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Зөвшөөрөхөд нууц код болон %1$s шаардлагатай. %2$s хэсэгт нууц код тохируулаад, дараа нь %3$s-ийг нэмнэ үү.</string>
     <string name="approval_ask_again">Дахин хүсэх</string>
+    <string name="approval_ask_approved_finishing">%1$s дээр зөвшөөрсөн. Дуусгаж байна…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Таны утсан дээр зөвшөөрсөн. Дуусгаж байна…</string>
+    <string name="approval_ask_approved_not_done">%1$s дээр зөвшөөрсөн. Хийгдээгүй: шалтгааныг харахын тулд нээнэ үү.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Таны утсан дээр зөвшөөрсөн. Хийгдээгүй: шалтгааныг харахын тулд нээнэ үү.</string>
     <string name="approval_ask_approved_on">%1$s дээр зөвшөөрсөн.</string>
     <string name="approval_ask_approved_on_unnamed">Таны утсан дээр зөвшөөрсөн.</string>
+    <string name="approval_ask_approved_unknown">%1$s дээр зөвшөөрсөн. Хийгдсэн эсэх нь тодорхойгүй: дахин хүсэхээсээ өмнө шалгана уу.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Таны утсан дээр зөвшөөрсөн. Хийгдсэн эсэх нь тодорхойгүй: дахин хүсэхээсээ өмнө шалгана уу.</string>
     <string name="approval_ask_cant_approve_here">Энэ хүсэлтийг энд зөвшөөрөх боломжгүй. Та үүнээс татгалзаж болно.</string>
     <string name="approval_ask_decline_sheet">%1$s-ээс ирсэн хүсэлтийг татгалзана. Юу ч зөвшөөрөгдөхгүй.</string>
     <string name="approval_ask_declined_on">%1$s дээр татгалзсан. Юу ч зөвшөөрөгдөөгүй.</string>

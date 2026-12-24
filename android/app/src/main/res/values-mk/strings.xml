@@ -82,8 +82,14 @@
     <string name="approval_approving_needs_none_set_up">Одобрувањето бара %1$s, а ниту едно не е поставено. Постави го во %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Одобрувањето бара лозинка за уредот и %1$s. Постави лозинка во %2$s, па додај %3$s.</string>
     <string name="approval_ask_again">Побарај повторно</string>
+    <string name="approval_ask_approved_finishing">Одобрено на %1$s. Се завршува…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Одобрено на твојот телефон. Се завршува…</string>
+    <string name="approval_ask_approved_not_done">Одобрено на %1$s. Не е направено: отворете за да видите зошто.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Одобрено на твојот телефон. Не е направено: отворете за да видите зошто.</string>
     <string name="approval_ask_approved_on">Одобрено на %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">Одобрено на твојот телефон.</string>
+    <string name="approval_ask_approved_unknown">Одобрено на %1$s. Не се знае дали е направено: проверете пред повторно да побарате.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Одобрено на твојот телефон. Не се знае дали е направено: проверете пред повторно да побарате.</string>
     <string name="approval_ask_cant_approve_here">Ова барање не може да се одобри тука. Можеш да го одбиеш.</string>
     <string name="approval_ask_decline_sheet">Го одбива барањето од %1$s. Ништо не се одобрува.</string>
     <string name="approval_ask_declined_on">Одбиено на %1$s. Ништо не е одобрено.</string>

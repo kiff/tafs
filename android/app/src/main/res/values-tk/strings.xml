@@ -82,8 +82,14 @@
     <string name="approval_approving_needs_none_set_up">Tassyklamak üçin %1$s gerek, we hiç biri gurnalmandyr. Ony %2$s bölüminde guruň.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Tassyklamak üçin parol we %1$s gerek. %2$s bölüminde parol guruň, soňra %3$s goşuň.</string>
     <string name="approval_ask_again">Täzeden soraň</string>
+    <string name="approval_ask_approved_finishing">%1$s enjamynda tassyklandy. Tamamlanýar…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Telefonyňyzda tassyklandy. Tamamlanýar…</string>
+    <string name="approval_ask_approved_not_done">%1$s enjamynda tassyklandy. Ýerine ýetirilmedi: sebäbini görmek üçin açyň.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Telefonyňyzda tassyklandy. Ýerine ýetirilmedi: sebäbini görmek üçin açyň.</string>
     <string name="approval_ask_approved_on">%1$s enjamynda tassyklandy.</string>
     <string name="approval_ask_approved_on_unnamed">Telefonyňyzda tassyklandy.</string>
+    <string name="approval_ask_approved_unknown">%1$s enjamynda tassyklandy. Ýerine ýetirilendigi ýa-da ýetirilmändigi belli däl: täzeden soramazdan öň barlaň.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Telefonyňyzda tassyklandy. Ýerine ýetirilendigi ýa-da ýetirilmändigi belli däl: täzeden soramazdan öň barlaň.</string>
     <string name="approval_ask_cant_approve_here">Bu haýyşy şu ýerde tassyklap bolmaýar. Ony ret edip bilersiňiz.</string>
     <string name="approval_ask_decline_sheet">%1$s enjamyndan gelen haýyşy ret edýär. Hiç zat tassyklanmaýar.</string>
     <string name="approval_ask_declined_on">%1$s enjamynda ret edildi. Hiç zat tassyklanmady.</string>
