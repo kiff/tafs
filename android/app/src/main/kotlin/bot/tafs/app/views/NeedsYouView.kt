@@ -1180,8 +1180,16 @@ fun pendingOf(card: bot.tafs.app.model.TafCard): List<String> = listOfNotNull(ca
 private fun remaining(call: HeldCall, now: Instant): String {
   val seconds = Duration.between(now, call.expiresAt).seconds
   if (seconds < 1) return Words.NeedsYou.expired
-  return Words.NeedsYou.left("%d:%02d".format(seconds / 60, seconds % 60))
+  return Words.NeedsYou.left(leftClock(seconds))
 }
+
+/**
+ * A held call's time left as a clock: minutes and seconds under an hour ("9:59"), and hours from an hour up ("23:59:59"), so
+ * a question that waits a day, as a new Card's does, never reads "1439:59". Digits only, so no language has words to add.
+ */
+internal fun leftClock(seconds: Long): String =
+  if (seconds >= 3600) "%d:%02d:%02d".format(seconds / 3600, seconds % 3600 / 60, seconds % 60)
+  else "%d:%02d".format(seconds / 60, seconds % 60)
 
 /** The line where an approval can't be given here: a fingerprint to add, KIFF's view-only session, or the approval key renewed. */
 internal fun viewOnlyLine(viewOnly: Boolean, noApprovalKeyHere: Boolean): String = when {

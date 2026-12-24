@@ -3312,7 +3312,7 @@ money limit, and `CardCheckTest` plays each script. After its two opening rounds
 Deploys' migration (`AppModelTest`). Support replies opens with 12 of its 40 replies used today, 28 left: ten counted
 before the sample opens (`TafTemplate.countedEarlier`) and its two opening replies, so its Card, its Activity bar and the
 Overview show one number, the one the Store's frames show. Support replies' promise plays third on purpose: the sample's morning chat is that taf's,
-and a held call's card counts down every second, which a chat on a tablet's tests can't wait out. iOS plays the promise second,
+and a held call's card counts down every second (minutes and seconds under an hour, hours from an hour up: `leftClock`, `LeftClockTest`), which a chat on a tablet's tests can't wait out. iOS plays the promise second,
 so its sample loads with three waiting. Account's Alerts examples speak of the same samples (`alert.*_example`). The
 images are written only when asked:
 
