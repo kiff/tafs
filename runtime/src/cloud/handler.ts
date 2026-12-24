@@ -12532,7 +12532,9 @@ export function heldLine(text: string): boolean {
  *
  * A call is its `tool_call` while the run goes, and its `called` line once it ended: kiff/agents keeps a run's
  * `tool_call` events only until the run ends, and its `called` ones after. Either one follows a note, so a run read
- * after its end leaves its notes out too (24 Nov: "Follow the English link first." reached the chat).
+ * after its end leaves its notes out too (24 Nov: "Follow the English link first." reached the chat). A call to the agent's
+ * own tools leaves neither once the run ended, so a turn that wrote words and called says so itself, `before_calls`: that
+ * is as good as its call. The gap before a card, below, is read for what was recorded without it.
  */
 export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; kind: string; body?: unknown }>, going: ReadonlySet<string> = new Set()): Set<string> {
   const out = new Set<string>();
@@ -12562,7 +12564,9 @@ export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; k
     called.delete(e.run);
     pending.delete(e.run);
     const text = (e.body as { text?: unknown } | undefined)?.text;
-    if (e.kind === "agent_message" && typeof text === "string" && text.trim()) pending.set(e.run, `${e.run}.${e.seq}`);
+    if (e.kind !== "agent_message" || typeof text !== "string" || !text.trim()) continue;
+    if ((e.body as { before_calls?: unknown }).before_calls === true) called.set(e.run, [`${e.run}.${e.seq}`]);
+    else pending.set(e.run, `${e.run}.${e.seq}`);
   }
   // Nothing after the calls: the last note is the run's message (an earlier one was followed by that note, so it's out),
   // once the run has ended or waits on the person (paused on a held call, whose note says what it waits for). A run
