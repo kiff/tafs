@@ -5,6 +5,7 @@
   "pair.check_code_lead": "Telefonunuz, {device} cihazınızın şu kodu gösterip göstermediğini soruyor:",
   "pair.code_expired": "Bu kodun süresi doldu.",
   "pair.device_name": "tafs, bu {device} üzerinde",
+  "pair.device_name_of": "tafs, {name} üzerinde",
   "pair.failed": "Bu {device} eklenmedi: {why}. Yeni bir kod gösterip tekrar deneyin.",
   "pair.from_sign_in": "tafs'ı zaten telefonunuzda mı kullanıyorsunuz? Bu {device} cihazını onunla ekleyin.",
   "pair.keychain_refused": "Bu Mac oturum bilgisini Anahtar Zinciri'ne kaydedemedi (hata {code}), bu yüzden eklenmedi. Yeni bir kod gösterip tekrar deneyin.",

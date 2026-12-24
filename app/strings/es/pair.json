@@ -5,6 +5,7 @@
   "pair.check_code_lead": "Tu teléfono te pregunta si tu {device} muestra este código:",
   "pair.code_expired": "Este código ha caducado.",
   "pair.device_name": "tafs en este {device}",
+  "pair.device_name_of": "tafs en {name}",
   "pair.failed": "Este {device} no se añadió: {why}. Muestra un código nuevo y vuelve a intentarlo.",
   "pair.from_sign_in": "¿Ya usas tafs en tu teléfono? Añade este {device} con él.",
   "pair.keychain_refused": "Este Mac no pudo guardar su inicio de sesión en el llavero (error {code}), así que no se añadió. Muestra un código nuevo y vuelve a intentarlo.",

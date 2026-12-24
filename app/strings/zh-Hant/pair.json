@@ -5,6 +5,7 @@
   "pair.check_code_lead": "您的手機詢問，您的{device}是否顯示此代碼：",
   "pair.code_expired": "此代碼已過期。",
   "pair.device_name": "這部{device}上的 tafs",
+  "pair.device_name_of": "{name} 上的 tafs",
   "pair.failed": "這部{device}未能新增：{why}。請顯示新代碼後再試一次。",
   "pair.from_sign_in": "已在手機上使用 tafs？請用它來新增這部{device}。",
   "pair.keychain_refused": "這部 Mac 無法將登入資訊儲存到鑰匙圈（錯誤 {code}），因此未新增。請顯示新代碼後再試一次。",

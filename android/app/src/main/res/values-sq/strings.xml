@@ -2192,6 +2192,7 @@
     <string name="pair_check_code_lead">Telefoni juaj pyet nëse pajisja juaj (%1$s) shfaq këtë kod:</string>
     <string name="pair_code_expired">Ky kod skadoi.</string>
     <string name="pair_device_name">tafs në këtë pajisje (%1$s)</string>
+    <string name="pair_device_name_of">tafs (%1$s)</string>
     <string name="pair_failed">Kjo pajisje (%1$s) nuk u shtua: %2$s. Shfaqni një kod të ri dhe provoni sërish.</string>
     <string name="pair_from_sign_in">E përdorni tashmë tafs në telefonin tuaj? Shtojeni këtë pajisje (%1$s) me të.</string>
     <string name="pair_keychain_refused">Ky Mac nuk e ruajti dot hyrjen e vet në Keychain (gabimi %1$s), ndaj nuk u shtua. Shfaqni një kod të ri dhe provoni sërish.</string>

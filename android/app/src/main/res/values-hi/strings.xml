@@ -2192,6 +2192,7 @@
     <string name="pair_check_code_lead">आपका फ़ोन पूछता है कि क्या आपका %1$s यह कोड दिखाता है:</string>
     <string name="pair_code_expired">इस कोड की अवधि खत्म हो गई।</string>
     <string name="pair_device_name">इस %1$s पर tafs</string>
+    <string name="pair_device_name_of">%1$s पर tafs</string>
     <string name="pair_failed">यह %1$s जोड़ा नहीं गया: %2$s। नया कोड दिखाएँ और फिर कोशिश करें।</string>
     <string name="pair_from_sign_in">क्या आप tafs पहले से अपने फ़ोन पर उपयोग करते हैं? इस %1$s को उसके साथ जोड़ें।</string>
     <string name="pair_keychain_refused">यह Mac अपना साइन-इन Keychain में सहेज नहीं सका (त्रुटि %1$s), इसलिए जोड़ा नहीं गया। नया कोड दिखाएँ और फिर कोशिश करें।</string>

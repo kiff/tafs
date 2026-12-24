@@ -2118,6 +2118,7 @@
     <string name="pair_check_code_lead">ទូរសព្ទរបស់អ្នកសួរថា តើ %1$s របស់អ្នកបង្ហាញលេខកូដនេះឬទេ៖</string>
     <string name="pair_code_expired">លេខកូដនេះបានផុតកំណត់។</string>
     <string name="pair_device_name">tafs នៅលើ %1$s នេះ</string>
+    <string name="pair_device_name_of">tafs នៅលើ %1$s</string>
     <string name="pair_failed">%1$s នេះមិនត្រូវបានបន្ថែមទេ៖ %2$s។ បង្ហាញលេខកូដថ្មី រួចព្យាយាមម្តងទៀត។</string>
     <string name="pair_from_sign_in">ប្រើ tafs នៅលើទូរសព្ទរបស់អ្នករួចហើយឬ? បន្ថែម %1$s នេះដោយប្រើវា។</string>
     <string name="pair_keychain_refused">Mac នេះមិនអាចរក្សាទុកការចូលរបស់វាក្នុង Keychain បានទេ (កំហុស %1$s) ដូច្នេះវាមិនត្រូវបានបន្ថែមទេ។ បង្ហាញលេខកូដថ្មី រួចព្យាយាមម្តងទៀត។</string>

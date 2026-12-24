@@ -5,6 +5,7 @@
   "pair.check_code_lead": "آپ کا فون پوچھتا ہے کہ کیا آپ کا {device} یہ کوڈ دکھاتا ہے:",
   "pair.code_expired": "اس کوڈ کی مدت ختم ہو گئی۔",
   "pair.device_name": "اس {device} پر tafs",
+  "pair.device_name_of": "{name} پر tafs",
   "pair.failed": "یہ {device} شامل نہیں ہوا: {why}۔ نیا کوڈ دکھائیں اور دوبارہ کوشش کریں۔",
   "pair.from_sign_in": "کیا آپ کے فون پر پہلے ہی tafs ہے؟ اس کے ذریعے یہ {device} شامل کریں۔",
   "pair.keychain_refused": "یہ Mac اپنا سائن اِن Keychain میں محفوظ نہیں کر سکا (خرابی {code})، اس لیے یہ شامل نہیں ہوا۔ نیا کوڈ دکھائیں اور دوبارہ کوشش کریں۔",

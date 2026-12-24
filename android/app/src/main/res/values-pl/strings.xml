@@ -2340,6 +2340,7 @@
     <string name="pair_check_code_lead">Telefon zapyta, czy Twój %1$s pokazuje ten kod:</string>
     <string name="pair_code_expired">Ten kod wygasł.</string>
     <string name="pair_device_name">tafs – %1$s</string>
+    <string name="pair_device_name_of">tafs (%1$s)</string>
     <string name="pair_failed">Ten %1$s nie został dodany: %2$s. Pokaż nowy kod i spróbuj ponownie.</string>
     <string name="pair_from_sign_in">Używasz już tafs na telefonie? Dodaj ten %1$s za jego pomocą.</string>
     <string name="pair_keychain_refused">Ten Mac nie mógł zapisać logowania w pęku kluczy (błąd %1$s), więc nie został dodany. Pokaż nowy kod i spróbuj ponownie.</string>

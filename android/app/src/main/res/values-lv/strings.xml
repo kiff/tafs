@@ -2266,6 +2266,7 @@
     <string name="pair_check_code_lead">Tavs tālrunis jautā, vai tavs %1$s rāda šo kodu:</string>
     <string name="pair_code_expired">Šī koda derīgums beidzās.</string>
     <string name="pair_device_name">tafs šajā ierīcē (%1$s)</string>
+    <string name="pair_device_name_of">tafs (%1$s)</string>
     <string name="pair_failed">Šis %1$s netika pievienots: %2$s. Parādi jaunu kodu un mēģini vēlreiz.</string>
     <string name="pair_from_sign_in">Jau lieto tafs savā tālrunī? Pievieno šo ierīci (%1$s) ar to.</string>
     <string name="pair_keychain_refused">Šis Mac nevarēja saglabāt savu pierakstīšanos Keychain (kļūda %1$s), tāpēc tas netika pievienots. Parādi jaunu kodu un mēģini vēlreiz.</string>

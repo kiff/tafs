@@ -2192,6 +2192,7 @@
     <string name="pair_check_code_lead">Dein Handy fragt, ob dein %1$s diesen Code zeigt:</string>
     <string name="pair_code_expired">Dieser Code ist abgelaufen.</string>
     <string name="pair_device_name">tafs auf diesem %1$s</string>
+    <string name="pair_device_name_of">tafs auf %1$s</string>
     <string name="pair_failed">Dieser %1$s wurde nicht hinzugefügt: %2$s. Zeig einen neuen Code und versuch es noch einmal.</string>
     <string name="pair_from_sign_in">Nutzt du tafs schon auf deinem Handy? Füge diesen %1$s damit hinzu.</string>
     <string name="pair_keychain_refused">Dieser Mac konnte seine Anmeldung nicht im Schlüsselbund sichern (Fehler %1$s) und wurde nicht hinzugefügt. Zeig einen neuen Code und versuch es noch einmal.</string>
