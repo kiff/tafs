@@ -28,7 +28,7 @@
  */
 import { type MoneyMark, moneyAround } from "./currency.js";
 import type { ApprovalGrant } from "./approval.js";
-import { cardRulesOf, type CardRule, inCardShape, marksOn, type RuleLimit, type RuleMark, withMarks } from "./agreed-rules.js";
+import { BUYS_WINDOW, cardRulesOf, type CardRule, inCardShape, marksOn, type RuleLimit, type RuleMark, withMarks } from "./agreed-rules.js";
 import { HIDDEN } from "./brand.js";
 import { CARD_WINDOWS, defaultMeasure, isHoldExpiry, KIFF_GUARD, ON_EXCEED, ON_EXCEED_OWNER, QUANTITY } from "./card-grammar.js";
 import { type Way, WAYS } from "./buy-route.js";
@@ -742,6 +742,8 @@ export interface PayPurchase {
   mode: "ask_each_time" | "within_limits";
   per_purchase?: number;
   per_day?: number;
+  per_week?: number;
+  per_month?: number;
   purchases_per_day?: number;
   purchases_per_hour?: number;
   /** Where its purchases are delivered, as the owner agreed it: the drafted purchase rule carries exactly this, or none. */
@@ -759,12 +761,13 @@ export type PayOff =
   /** The agreed rule names no way to pay: Coach picks the ways the job needs, and shows the rules again with them. */
   | { kind: "ways"; tool: string };
 
-const PURCHASE_LIMITS = ["per_purchase", "per_day", "purchases_per_day", "purchases_per_hour"] as const;
+/** Every limit KIFF's purchase rule has. One that's missing here would pass on a draft with nobody having agreed it. */
+const PURCHASE_LIMITS = ["per_purchase", "per_day", "per_week", "per_month", "purchases_per_day", "purchases_per_hour"] as const;
 
 /**
  * A checkout pay's purchase rule from its agreed rule and the ways on it (Coach's pick), or why there is none: no rule, no
  * ways, or a figure a purchase rule can't hold. An amount for each call is per_purchase, a
- * day's amount per_day, a count a calendar day purchases_per_day, a count in a rolling hour purchases_per_hour; a figure
+ * day's amount per_day, seven days' per_week, thirty days' per_month, a count a calendar day purchases_per_day, a count in a rolling hour purchases_per_hour; a figure
  * that asks (or a count of 0 a day) makes it ask each time, and isn't on the purchase rule itself: KIFF refuses a purchase
  * over a figure there, and never asks. Read by payRulesOff.
  */
@@ -792,6 +795,8 @@ export function purchaseOf(rule: AgreedRule | undefined, tool: string): { want: 
     if (fold(l.per)) return { kind: "unheld", tool, limit: l };
     if (q.startsWith("sum(") && w === "call") want.per_purchase = l.limit;
     else if (q.startsWith("sum(") && w === "calendar_day") want.per_day = l.limit;
+    else if (q.startsWith("sum(") && w === "rolling_7d") want.per_week = l.limit;
+    else if (q.startsWith("sum(") && w === BUYS_WINDOW) want.per_month = l.limit;
     else if (q === "count" && w === "calendar_day" && l.limit === 0) continue;
     else if (q === "count" && w === "calendar_day" && l.limit === KIFF_COUNT_A_DAY) continue;
     else if (q === "count" && w === "calendar_day") want.purchases_per_day = l.limit;
@@ -805,9 +810,9 @@ export function purchaseOf(rule: AgreedRule | undefined, tool: string): { want: 
  * The first checkout pay whose drafted Cards aren't the purchase rule its agreed rules give, or undefined. An agreed
  * figure maps to the pay's purchase rule (30 Nov, a test purchase: the rules check built sum(amount) Cards for a pay, which KIFF
  * refused, and moved "3 purchases a day" into the taf's instructions): an amount for each call is per_purchase, a
- * day's amount per_day, a count a calendar day purchases_per_day, a count in a rolling hour purchases_per_hour. A figure
+ * day's amount per_day, seven days' per_week, thirty days' per_month, a count a calendar day purchases_per_day, a count in a rolling hour purchases_per_hour. A figure
  * that asks (or a count of 0 a day, every purchase asks) makes it ask each time, else it buys within its limits. Any
- * other figure (an item's total, a week's) is one a purchase rule can't hold: refused, never moved anywhere. The
+ * other figure (an item's total, an hour's) is one a purchase rule can't hold: refused, never moved anywhere. The
  * drafted purchase must be exactly that, with no other limit, no per_action_max on the pay, and no total on a Card
  * covering it but KIFF's own count. Its currency and categories are the owner's words (Coach's skill and KIFF hold
  * them), never a figure here.
@@ -845,6 +850,8 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
       for (const k of PURCHASE_LIMITS) {
         if (num(drafted[k]) !== (wanted[k] ?? 0)) return { kind: "purchase", tool, want: wanted };
       }
+      // A figure it buys alone up to is in no agreed rule yet, so a draft that has one was agreed by nobody.
+      if (num(drafted.alone_up_to) !== 0) return { kind: "purchase", tool, want: wanted };
       // Delivered only where the owner agreed: an address drafted from anything else (the taf's instructions, a page it
       // read), or one left off, isn't signed.
       const draftedTo = drafted.deliver_to === undefined ? undefined : addressOf(drafted.deliver_to);

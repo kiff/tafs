@@ -631,7 +631,7 @@ function payAnswer(off: PayOff, W: ReturnType<typeof approvalWords>): Unsigned {
     case "unheld": {
       const l = off.limit;
       const per = l.per ? ` for each ${l.per}` : "";
-      return { outcome: "answered", answer: `failed: the rules the owner agreed give "${off.tool}" ${l.limit} on ${l.quantity} per ${l.window || "no window"}${per}, which a pay's purchase rule can't hold: it holds each purchase's amount, a day's amount, and the purchases a day or in any hour. Ask the owner which of those they want instead, show the rules again with it, and draft with them. Never put it in the taf's instructions. ${MONEY_NEVER_CANT}`, note: W.rulesFigures(off.tool), code: "pay_rules_unheld" };
+      return { outcome: "answered", answer: `failed: the rules the owner agreed give "${off.tool}" ${l.limit} on ${l.quantity} per ${l.window || "no window"}${per}, which a pay's purchase rule can't hold: it holds each purchase's amount, an amount over a day, 7 days or 30 days, and the purchases a day or in any hour. Ask the owner which of those they want instead, show the rules again with it, and draft with them. Never put it in the taf's instructions. ${MONEY_NEVER_CANT}`, note: W.rulesFigures(off.tool), code: "pay_rules_unheld" };
     }
     case "total":
       return { outcome: "answered", answer: `failed: a Card covering "${off.tool}" has a total of ${off.limit} on ${off.quantity} per ${off.window}. A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchases_per_hour), and its Card has no total: KIFF adds its own count there. Draft it again that way, and change nothing else.`, note: W.rulesFigures(off.tool), code: "pay_total" };

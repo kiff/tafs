@@ -549,15 +549,15 @@ things (`runtime/src/cloud/approval.ts`):
   A browser's checkout pay (`browse_pay`, or KIFF's name for it with the grant's suffix)
   declares no amount argument, since KIFF counts the checkout's signed total, so its
   agreed figures are its grant's purchase rule, never sums or a count of its calls (`rules.ts`,
-  `payRulesOff`). Each call's amount is `per_purchase`, a day's amount `per_day`, a count a
-  calendar day `purchases_per_day`, a count in a rolling hour `purchases_per_hour`; a figure that
+  `payRulesOff`). Each call's amount is `per_purchase`, a day's amount `per_day`, one over
+  7 days `per_week`, one over 30 days `per_month`, a count a calendar day `purchases_per_day`, a count in a rolling hour `purchases_per_hour`; a figure that
   asks (or a count of 0 a day) makes it `ask_each_time`, else `within_limits`. Only a figure that refuses is
   on the purchase rule: KIFF refuses a purchase past each one and never asks, so one that asks ("up to €30 by
   yourself, above that ask me") is left off, whatever its window, and every purchase asks. A draft whose
-  purchase rule isn't exactly that, or that has a `per_action_max` on the pay or any total but
+  purchase rule isn't exactly that, or that has a figure it buys alone up to (`alone_up_to`), a `per_action_max` on the pay or any total but
   KIFF's count on a Card covering it, is answered `failed: …` with the purchase rule to draft
-  (`pay_purchase`, `pay_total`); a refusing figure a purchase rule can't hold (an item's total, a week's)
-  is refused as such (`pay_rules_unheld`), never moved into the taf's instructions. The money
+  (`pay_purchase`, `pay_total`); a refusing figure a purchase rule can't hold (an item's total, one over
+  24 hours) is refused as such (`pay_rules_unheld`), never moved into the taf's instructions. The money
   Cards, the count and the figure checks below leave a pay to it. A pay buys within its limits
   only where the owner's agreed rule does (no figure that asks): the drafted purchase rule's mode
   is the agreed one.

@@ -42,7 +42,7 @@ export function inCardShape(notice: Record<string, unknown>): boolean {
 }
 
 /** The longest time a total is over, on what a taf buys and on nothing else: KIFF has it for no other limit, so its grammar doesn't list it. */
-const BUYS_WINDOW = "rolling_30d";
+export const BUYS_WINDOW = "rolling_30d";
 
 function figureOf(l: Record<string, unknown>, buys: boolean): Figure | undefined {
   if (!only(l, "of", "most", "currency", "window", "past", "per", "suggested")) return undefined;
