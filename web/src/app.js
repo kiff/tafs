@@ -100,6 +100,9 @@ const name = browserName(navigator.userAgent);
 let keyPair = await deviceKey(store);
 const watch = sessionWatch({ store, onEnded: () => signIn(w("error.signed_out")) });
 const time = (iso) => new Intl.DateTimeFormat(lang, { weekday: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+// A time as the iPad's `shortTime` writes it on Home and in the sidebar ("6:17 PM", or "18:17" where the language counts 24
+// hours): a deadline, a next run, a last run. No weekday, as the iPad has none there.
+const shortTime = (iso) => new Intl.DateTimeFormat(lang, { hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 
 // The signed-in page is the iPad's: the sidebar, which stays, and the screen chosen in it beside (ui/shell.js). Before
 // sign-in, and on the words' failure, the page is the screen alone.
@@ -293,7 +296,7 @@ function drawSide() {
   side.haltAll = haltAllShown({ capabilities: side.capabilities, tafs: side.home?.tafs, state: all.halt?.state }) || all.open ? all : undefined;
   const a = document.activeElement, inSide = a && layout.aside.contains(a);
   const key = inSide ? ["id", "data-side-taf", "data-side-hold", "data-side-recipe"].map((k) => [k, a.getAttribute(k)]).find(([, v]) => v) : undefined;
-  layout.aside.replaceChildren(...sidebarView({ w, time, side, chosen, on: sideActions }));
+  layout.aside.replaceChildren(...sidebarView({ w, time: shortTime, side, chosen, on: sideActions }));
   // Focus inside the jobs' sheets stays where it was when the sidebar's reads draw them again.
   const inLayer = a && layout.layer.contains(a) ? (a.id ? `#${CSS.escape(a.id)}` : a.dataset.recipe ? `[data-recipe="${CSS.escape(a.dataset.recipe)}"]` : a.dataset.category ? `[data-category="${CSS.escape(a.dataset.category)}"]` : undefined) : undefined;
   layout.layer.replaceChildren(...sidebarLayer({ w, time, side, on: sideActions }), ...jobsLayer());
@@ -439,7 +442,7 @@ async function showHome() {
   let home = null;
   const redraw = () => {
     if (left) return;
-    refocus(() => draw(...[homeView({ w, home, time, held: heldRows(side.holds, home?.tafs ?? []), chosen: overview.chosen,
+    refocus(() => draw(...[homeView({ w, home, time: shortTime, held: heldRows(side.holds, home?.tafs ?? []), chosen: overview.chosen,
       lastResult: (t) => overview.lastResults[t.id],
       usedBy: (t) => (side.access[t.agent]?.manage ? usedBy(overview.grants[t.agent], overview.groups, overview.people, w) : undefined),
       onRetry: showHome, onOpen: (t) => showChat({ id: t.id, name: t.name }), onNeedsYou: showNeedsYou,
