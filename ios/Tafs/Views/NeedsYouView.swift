@@ -1,21 +1,17 @@
 import SwiftUI
 
-struct NeedsYouView: View {
+/// A computer this phone added asks it to sign an act (design/add-this-mac.md), as on Android; and, when they couldn't be read,
+/// that said with Try again, so a computer's request is never left unseen in silence. The first thing inside the scroll of
+/// whichever screen the Needs you tab shows (the brief, or Needs you's list, opened from the brief too), so a request runs
+/// out under no brief, and a tall one scrolls with its page, its Approve always within reach.
+struct ComputerAsks: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        ScrollViewReader { reader in
-        ScrollView {
+        // Nothing at all with no request, so a screen that starts with it keeps its own first line where it was.
+        if !model.asks.isEmpty || model.asksUnread {
             VStack(alignment: .leading, spacing: 14) {
-                Text(Words.NeedsYou.title).scaledFont(34, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
-                if model.mode == .kiff, model.sessionHasKey, model.canAnswerHolds != false, model.alertsReady != true {
-                    AlertsCard()
-                }
-                // A step a taf handed its owner comes first, oldest first (docs/api.md › Your step), as on Android.
-                ForEach(model.yourSteps) { step in YourStepCard(step: step).id(step.id) }
-                // A computer this phone added asks it to sign an act (design/add-this-mac.md), as on Android.
                 ForEach(model.asks) { ask in ComputerAskCard(ask: ask).id("ask|" + ask.id) }
-                // The asks couldn't be read: said, with Try again, so a computer's request is never left unseen in silence.
                 if model.asksUnread {
                     Panel(stroke: Theme.amber.opacity(0.4)) {
                         VStack(alignment: .leading, spacing: 8) {
@@ -27,6 +23,40 @@ struct NeedsYouView: View {
                     }
                     .accessibilityIdentifier("needs-you.asks-unread")
                 }
+            }
+            .accessibilityIdentifier("needs-you.asks")
+        }
+    }
+}
+
+extension View {
+    /// A computer's requests read as the screen opens, and every 30 seconds while it's open, as Android does: a request lives
+    /// five minutes, and somebody is looking at this page for it. On the screen, never on `ComputerAsks`, which draws nothing
+    /// with no request, and a view that draws nothing never starts its task.
+    func readsComputerAsks(_ model: AppModel) -> some View {
+        task {
+            while !Task.isCancelled {
+                await model.loadAsks()
+                try? await Task.sleep(nanoseconds: 30_000_000_000)
+            }
+        }
+    }
+}
+
+struct NeedsYouView: View {
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        ScrollViewReader { reader in
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                ComputerAsks()
+                Text(Words.NeedsYou.title).scaledFont(34, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
+                if model.mode == .kiff, model.sessionHasKey, model.canAnswerHolds != false, model.alertsReady != true {
+                    AlertsCard()
+                }
+                // A step a taf handed its owner comes first, oldest first (docs/api.md › Your step), as on Android.
+                ForEach(model.yourSteps) { step in YourStepCard(step: step).id(step.id) }
                 // Coach waits on the owner in a chat (an approval, a sign-in, an answer): tafs cloud's words, and its way in.
                 // "Set all aside", tafs cloud's, above them: only with two or more, and one ask that names the count.
                 if let clear = model.setAllAside { SetAllAsideButton(clear: clear) }
@@ -94,8 +124,8 @@ struct NeedsYouView: View {
         .task {
             await model.refresh()
             await model.loadUnproven()
-            await model.loadAsks()
         }
+        .readsComputerAsks(model)
         .screenBackground()
     }
 
