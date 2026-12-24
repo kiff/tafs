@@ -39,7 +39,7 @@ export const zhHant: Words = {
   held_send_not_shown_title: (site: string) => `未傳送到 ${site}`,
   held_send_not_shown_line: "此頁面想傳送 KIFF 無法向您顯示的內容，因此未傳送。taf 會收到通知。",
   held_send_ok: "確定",
-  window_words: { calendar_day: { each: "每天", now: "今天" }, rolling_24h: { each: "任意 24 小時內", now: "過去 24 小時內" }, rolling_1h: { each: "任意一小時內", now: "過去一小時內" }, rolling_7d: { each: "任意 7 天內", now: "過去 7 天內" }, lifetime: { each: "總共", now: "到目前為止" } },
+  window_words: { calendar_day: { each: "每天", now: "今天" }, rolling_24h: { each: "任意 24 小時內", now: "過去 24 小時內" }, rolling_1h: { each: "任意一小時內", now: "過去一小時內" }, rolling_7d: { each: "任意 7 天內", now: "過去 7 天內" }, rolling_30d: { each: "任意 30 天內", now: "過去 30 天內" }, lifetime: { each: "總共", now: "到目前為止" } },
   coach_waiting_approval: "Coach 正在等您核准。",
   coach_waiting_answer: "Coach 正在等您回覆。",
   coach_waiting_open: "開啟 Coach",

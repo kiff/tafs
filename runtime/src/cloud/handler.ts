@@ -50,6 +50,7 @@ import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-ou
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
 import { dayIn, DOES, doorFor, heardThrough, knobOf, type KnobSetting, recipeOf, settingWords, type WaitOnOwner, waitsOnOwner } from "./knob.js";
+import { goOnWith, wantsSignature } from "./go-on.js";
 import { fromOf, handedByOf, requestDetail } from "./request.js";
 import { cardsResult, checkedResult, countedLine, threadResult, type ThreadResult } from "./result.js";
 import { bundledPack, tagMatches, wordsLanguage, wordsTag, type WordsPack } from "./app-words.js";
@@ -4826,9 +4827,8 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     ? (await Promise.all(picked.filter((x) => x.kind === "chat").map((x) => driveRecaps(deps.coach!, me.tenantID, x.id).catch(() => [])))).flat().map((r) => ({ ...r, words: endSaid(r.why, lang) }))
     : [];
   drives.sort((a, b) => a.at.localeCompare(b.at));
-  const shown = components.slice(-CHAT.maxThread);
+  const shown = oneHandOver(components.slice(-CHAT.maxThread), deps.now?.() ?? new Date(), lang);
   await markConnected(me.tenantID, shown, deps, lang);
-  retriedResults(shown, deps.now?.() ?? new Date(), lang);
   waysQuestionWords(shown, lang);
   await markPlanNeeded(me.tenantID, shown, deps, lang);
   const last = messages.slice(-CHAT.maxThread);
@@ -5134,32 +5134,35 @@ export function approvalAnswerWords(b: { type?: unknown; answer?: unknown; note?
  */
 /**
  * The start of a result's failed answer that is Coach's to fix: a field it wrote that tafs cloud refused (the check, the
- * schedule, a disclosure). Coach reads it whole and shows the result again; the owner never reads it (retriedResults).
+ * schedule, a disclosure). Coach reads it whole and shows the result again; the owner never reads it (oneHandOver).
  */
 export const COACH_FIXES = "Fix this and show the result again: ";
 
 /**
- * A result's card whose hand-over failed on a field Coach wrote, as the apps read it (a demo, 26 Nov: "Order rows wasn't set
- * up: check.items is where the list is…" in red, then Coach's second result made it):
- * - once a later result in the thread made the same taf (or its version), it reads as that, set up;
- * - until the hand-over's hold is over, it reads as setting up (no outcome);
+ * The thread's cards as the apps read them, with one hand-over card for one taf. A result whose hand-over failed on a field
+ * Coach wrote is Coach's own try (a demo, 26 Nov: "Order rows wasn't set up: check.items is where the list is…" in red):
+ * - once Coach has shown a result for the same taf again, the try before it is left out, whatever the later one answered;
+ * - the last try reads as setting up (no outcome) until the hand-over's hold is over;
  * - past it, with no taf made, it says in the reader's language that it wasn't finished, and to ask Coach.
+ * A second result for a taf that's made already names the same taf, and is left out too. Two versions are two cards.
  * The owner's own failures (their role, no person, KIFF not answering) are left as they are.
  */
-export function retriedResults(components: ThreadComponent[], now: Date, lang: Lang): void {
+export function oneHandOver(components: ThreadComponent[], now: Date, lang: Lang): ThreadComponent[] {
   const agentOf = (c: ThreadComponent) => {
     const card = c.component as { type?: unknown; taf?: { agent?: unknown } } | undefined;
     return card?.type === "result" && typeof card.taf?.agent === "string" ? card.taf.agent : undefined;
   };
-  for (const [i, c] of components.entries()) {
-    const outcome = c.answer?.outcome;
-    if (!outcome || !("failed" in outcome) || !outcome.failed.startsWith(COACH_FIXES)) continue;
-    const agent = agentOf(c);
-    const made = agent ? components.slice(i + 1).find((later) => agentOf(later) === agent && later.answer?.outcome && !("failed" in later.answer.outcome)) : undefined;
-    if (made) c.answer!.outcome = "taf_id" in made.answer!.outcome! ? { taf_id: made.answer!.outcome.taf_id } : { ...made.answer!.outcome! };
-    else if (now.getTime() - Date.parse(c.answer!.at) < HANDOVER_HELD_MS) delete c.answer!.outcome;
+  const made = new Set<string>();
+  return components.filter((c, i) => {
+    const agent = agentOf(c), outcome = c.answer?.outcome;
+    if (!agent || !outcome) return true;
+    if ("taf_id" in outcome) return made.has(outcome.taf_id) ? false : !!made.add(outcome.taf_id);
+    if (!("failed" in outcome) || !outcome.failed.startsWith(COACH_FIXES)) return true;
+    if (components.slice(i + 1).some((later) => agentOf(later) === agent)) return false;
+    if (now.getTime() - Date.parse(c.answer!.at) < HANDOVER_HELD_MS) delete c.answer!.outcome;
     else c.answer!.outcome = { failed: wordsIn(lang).handover_not_finished };
-  }
+    return true;
+  });
 }
 
 /**
@@ -12323,6 +12326,8 @@ const CREDITS_CODES = ["credits_used_up", "limit_reached", "no_plan"];
  */
 async function withRefusalWords(event: HTTPEvent, err: HTTPError, deps: Deps): Promise<Record<string, unknown> | undefined> {
   const code = err.extra?.code;
+  // Nobody signed it: how they can, from here or from their phone (go-on.ts). Every signed request's refusal passes here.
+  if (wantsSignature(err.status, code)) return { ...err.extra, ...(await howToGoOn(event, deps)) };
   if (code === "halted") return { ...err.extra, ...(await haltedRefusal(event, deps)) };
   if (code === "switching") return { ...err.extra, words: wordsIn(langOf(event)).refusal_switching };
   if (code === "run_changed") return { ...err.extra, words: wordsIn(langOf(event)).refusal_run_changed };
@@ -12338,6 +12343,13 @@ async function withRefusalWords(event: HTTPEvent, err: HTTPError, deps: Deps): P
   } catch {
     return err.extra;
   }
+}
+
+/** KIFF's word for how to go on with this very request (`go_on`), or nothing: the refusal then says what it always did. */
+async function howToGoOn(event: HTTPEvent, deps: Deps): Promise<{ go_on?: string }> {
+  const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
+  const word = await goOnWith({ token: bearer(event), method: event.requestContext.http.method.toUpperCase(), uri, body: rawBody(event) }, deps.fetch ?? fetch, deps.kiffBase);
+  return word ? { go_on: word } : {};
 }
 
 /**
@@ -12532,7 +12544,9 @@ export function heldLine(text: string): boolean {
  *
  * A call is its `tool_call` while the run goes, and its `called` line once it ended: kiff/agents keeps a run's
  * `tool_call` events only until the run ends, and its `called` ones after. Either one follows a note, so a run read
- * after its end leaves its notes out too (24 Nov: "Follow the English link first." reached the chat).
+ * after its end leaves its notes out too (24 Nov: "Follow the English link first." reached the chat). A call to the agent's
+ * own tools leaves neither once the run ended, so a turn that wrote words and called says so itself, `before_calls`: that
+ * is as good as its call. The gap before a card, below, is read for what was recorded without it.
  */
 export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; kind: string; body?: unknown }>, going: ReadonlySet<string> = new Set()): Set<string> {
   const out = new Set<string>();
@@ -12562,7 +12576,9 @@ export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; k
     called.delete(e.run);
     pending.delete(e.run);
     const text = (e.body as { text?: unknown } | undefined)?.text;
-    if (e.kind === "agent_message" && typeof text === "string" && text.trim()) pending.set(e.run, `${e.run}.${e.seq}`);
+    if (e.kind !== "agent_message" || typeof text !== "string" || !text.trim()) continue;
+    if ((e.body as { before_calls?: unknown }).before_calls === true) called.set(e.run, [`${e.run}.${e.seq}`]);
+    else pending.set(e.run, `${e.run}.${e.seq}`);
   }
   // Nothing after the calls: the last note is the run's message (an earlier one was followed by that note, so it's out),
   // once the run has ended or waits on the person (paused on a held call, whose note says what it waits for). A run
@@ -17609,7 +17625,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
       // By its code, never its words: a reworded line still waits (#773).
       if (err.status === 409 && err.extra?.code === "draft_not_ready") throw new CardNotApproved();
       // A field Coach wrote that tafs cloud refused (a 400: the check, the schedule, the kickoff…) is Coach's to fix, and
-      // the owner never reads it (retriedResults).
+      // the owner never reads it (oneHandOver).
       return { failed: (err.status === 400 ? COACH_FIXES : "") + err.message };
     }
     throw err;

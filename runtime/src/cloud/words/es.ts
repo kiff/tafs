@@ -42,6 +42,7 @@ export const es: Words = {
     rolling_24h: { each: "en cualquier periodo de 24 horas", now: "en las últimas 24 horas" },
     rolling_1h: { each: "en cualquier hora", now: "en la última hora" },
     rolling_7d: { each: "en cualquier periodo de 7 días", now: "en los últimos 7 días" },
+    rolling_30d: { each: "en cualquier periodo de 30 días", now: "en los últimos 30 días" },
     lifetime: { each: "en total", now: "hasta ahora" },
   },
   coach_waiting_approval: "Coach espera tu aprobación.",

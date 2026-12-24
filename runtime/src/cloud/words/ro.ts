@@ -39,7 +39,7 @@ export const ro: Words = {
   held_send_not_shown_title: (site: string) => `Nu a fost trimis către ${site}`,
   held_send_not_shown_line: "Pagina voia să trimită ceva ce KIFF nu vă poate arăta, așa că nu a fost trimis. Taf este anunțat.",
   held_send_ok: "OK",
-  window_words: { calendar_day: { each: "pe zi", now: "azi" }, rolling_24h: { each: "în orice 24 de ore", now: "în ultimele 24 de ore" }, rolling_1h: { each: "în orice oră", now: "în ultima oră" }, rolling_7d: { each: "în orice 7 zile", now: "în ultimele 7 zile" }, lifetime: { each: "în total", now: "până acum" } },
+  window_words: { calendar_day: { each: "pe zi", now: "azi" }, rolling_24h: { each: "în orice 24 de ore", now: "în ultimele 24 de ore" }, rolling_1h: { each: "în orice oră", now: "în ultima oră" }, rolling_7d: { each: "în orice 7 zile", now: "în ultimele 7 zile" }, rolling_30d: { each: "în orice 30 de zile", now: "în ultimele 30 de zile" }, lifetime: { each: "în total", now: "până acum" } },
   coach_waiting_approval: "Coach așteaptă aprobarea dvs.",
   coach_waiting_answer: "Coach așteaptă răspunsul dvs.",
   coach_waiting_open: "Deschideți Coach",

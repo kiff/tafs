@@ -1,6 +1,7 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cardRulesOf, type CardRule, heldOff, heldTools, type HeldTool, inCardShape, marksOn, rulesDigest, theirWords } from "../src/cloud/agreed-rules.js";
+import { cardRulesOf, type CardRule, heldOff, heldTools, type HeldTool, inCardShape, marksIn, marksOn, type RuleLimit, rulesDigest, theirWords } from "../src/cloud/agreed-rules.js";
 
 const KIFF = JSON.parse(readFileSync(new URL("./fixtures/kiff-rules.json", import.meta.url), "utf8")) as { cases: Array<{ name: string; rules: CardRule[]; digest: string }> };
 const REFUND: CardRule = { tool: "refund_charge", each_call: "runs", limits: [
@@ -31,6 +32,15 @@ describe("the rules a person agreed, as KIFF has them", () => {
       { ...REFUND, limits: [{ ...REFUND.limits![0], window: "fortnight" }] }, { ...REFUND, limits: [{ ...REFUND.limits![0], most: 1.5 }] }, { ...READ, tool: " read_charge" }, { tool: "x", over: "ask" },
     ]) expect([bad, cardRulesOf(notice(READ, bad))]).toEqual([bad, undefined]);
     expect(cardRulesOf(notice(READ, READ))).toBeUndefined();
+    // Thirty days is a time KIFF has for what a taf buys and for nothing else: a rule that sends money over it is one KIFF refuses.
+    const month = { of: "sum(total)", most: 20000, currency: "EUR", window: "rolling_30d", past: "refused" };
+    const buys = { tool: "pay_checkout", each_call: "asks", purchase: { currency: "EUR", categories: ["office"] } };
+    expect(cardRulesOf(notice({ ...buys, limits: [month] }))?.[0]!.limits).toEqual([month]);
+    expect(cardRulesOf(notice({ ...buys, limits: [{ of: "count", most: 3, window: "rolling_30d", past: "refused" }] }))).toBeUndefined();
+    expect(cardRulesOf(notice({ ...REFUND, limits: [month] }))).toBeUndefined();
+    const { limits: _none, ...held } = { action: "pay_checkout_k3f9", each_call: "asks", limits: [] };
+    expect(heldTools([{ ...held, limits: [month], purchase: buys.purchase }])?.[0]!.limits).toEqual([month]);
+    expect(heldTools([{ ...held, limits: [month] }])).toBeUndefined();
     expect(inCardShape(notice({ tool: "read_charge", over: "ask" }))).toBe(false);
   });
 });
@@ -116,5 +126,83 @@ describe("what KIFF's Cards hold against what was agreed", () => {
     const raw = [{ action: "a", each_call: "runs", limits: [{ of: "count", most: 3, window: "calendar_day", past: "asks", wait_seconds: 86400 }], opens: [], ceiling: true }];
     expect(heldTools(raw)?.[0]?.limits).toEqual([{ of: "count", most: 3, window: "calendar_day", past: "asks" }]);
     for (const bad of [undefined, null, {}, [{ action: "a", each_call: "runs" }], [{ ...raw[0], limits: [{ of: "count" }] }], [...raw, 3], [...raw, { ...raw[0], action: "A" }], [{ ...raw[0], runs_under: 3000 }], [{ ...raw[0], purchase: { currency: "EUR", categories: ["book_stores"], alone: 3000 } }]]) expect(heldTools(bad)).toBeUndefined();
+  });
+});
+
+describe("one total over several tools", () => {
+  const ALL = { of: "sum(amount)", most: 41000, currency: "EUR", window: "calendar_day", past: "refused" as const };
+  const DEPOSIT: CardRule = { tool: "deposit", each_call: "runs", limits: [{ ...ALL, with: [{ tool: "invoice" }, { tool: "book", on: "Büro" }] }] };
+  const INVOICE: CardRule = { tool: "invoice", each_call: "runs" }, BOOK: CardRule = { tool: "book", on: "Büro", each_call: "runs" };
+  const over = (...names: unknown[]) => ({ ...DEPOSIT, limits: [{ ...ALL, with: names }] });
+
+  it("puts two totals that differ only in what they count in one order, whichever came first", () => {
+    const two = [{ ...ALL, with: [{ tool: "invoice" }] }, { ...ALL, with: [{ tool: "book", on: "Büro" }] }, { ...ALL, with: [{ tool: "book", on: "Büro" }, { tool: "invoice" }] }, ALL];
+    const digests = [two, [...two].reverse(), [two[2]!, two[0]!, two[3]!, two[1]!]].map((limits) => rulesDigest([{ ...DEPOSIT, limits }]));
+    expect(new Set(digests).size).toBe(1);
+  });
+
+  it("is a figure on one rule that names the others, in the digest in one order, and in no digest where there's none", () => {
+    const read = cardRulesOf(notice(DEPOSIT, INVOICE, BOOK))!;
+    expect(read).toEqual([DEPOSIT, INVOICE, BOOK]);
+    expect(rulesDigest([over({ on: "Büro", tool: "book" }, { tool: "invoice" }) as CardRule, BOOK, INVOICE])).toBe(rulesDigest(read));
+    expect(rulesDigest(read)).toBe(createHash("sha256").update('kiff.rules.v1\n[{"each_call":"runs","on":"Büro","tool":"book"},'
+      + '{"each_call":"runs","limits":[{"currency":"EUR","most":41000,"of":"sum(amount)","past":"refused","window":"calendar_day","with":[{"on":"Büro","tool":"book"},{"tool":"invoice"}]}],"tool":"deposit"},'
+      + '{"each_call":"runs","tool":"invoice"}]').digest("hex"));
+    expect(rulesDigest([{ ...DEPOSIT, limits: [ALL] }, INVOICE, BOOK])).not.toBe(rulesDigest(read));
+  });
+
+  it("counts other rules of the same notice over a time, each once, or the whole notice isn't read", () => {
+    const bad: unknown[] = [over(), over({ tool: "deposit" }), over({ tool: "invoice" }, { tool: "invoice" }), over({ tool: "refund" }), over({ tool: "book" }), over("invoice"), over({ tool: "invoice", most: 5 }),
+      { ...DEPOSIT, limits: [{ ...ALL, with: { tool: "invoice" } }] }, { ...DEPOSIT, limits: [{ ...ALL, window: "each", past: "asks", with: [{ tool: "invoice" }] }] }];
+    for (const b of bad) expect([b, cardRulesOf(notice(b, INVOICE, BOOK))]).toEqual([b, undefined]);
+  });
+
+  const rules = [{ rule: DEPOSIT, action: "deposit_k3f9" }, { rule: INVOICE, action: "INVOICE_k3f9" }, { rule: BOOK, action: "book_b2" }];
+  const names = rules.map((r) => r.action);
+  const holds = (change: (h: HeldTool[]) => void = () => {}, more = {}) => {
+    const h = heldTools(names.map((action) => ({ action, each_call: "runs", limits: [{ ...ALL, wait_seconds: 60, with: names.filter((n) => n !== action), ...more }] })))!;
+    change(h);
+    return h;
+  };
+  const off = (change: (h: HeldTool[]) => void) => heldOff(rules, holds(change), []).map((o) => `${o.tool} ${o.what}`);
+
+  it("is held on every tool it counts, naming the others, and on no other", () => {
+    expect(off(() => {})).toEqual([]);
+    expect(off((h) => { h[0]!.limits[0]!.with!.reverse(); h.reverse(); })).toEqual([]);
+    // On one tool alone, the others would run past the total they agreed.
+    expect(off((h) => { h[1]!.limits = []; })).toEqual(["invoice limit"]);
+    // A total of its own for each tool is as many times the total they agreed.
+    expect(off((h) => { for (const x of h) delete x.limits[0]!.with; })).toEqual(["deposit limit", "deposit extra_limit", "invoice limit", "invoice extra_limit", "book limit", "book extra_limit"]);
+    expect(off((h) => { h[2]!.limits[0]!.with = ["deposit_k3f9"]; })).toEqual(["book limit", "book extra_limit"]);
+    expect(off((h) => { h[2]!.limits[0]!.most = 82000; })).toEqual(["book limit", "book extra_limit"]);
+    // One total for each, agreed, and one over them all, held.
+    expect(heldOff(rules.map((r) => ({ ...r, rule: { ...r.rule, limits: [ALL] } })), holds(), []).map((o) => o.what)).toEqual(["limit", "extra_limit", "limit", "extra_limit", "limit", "extra_limit"]);
+  });
+
+  it("holds a rule for one tool on two connections to its figures on both, and a total over a time to one over the two", () => {
+    const two = (limit: RuleLimit, held: HeldTool["limits"][]) => {
+      const rule: CardRule = { ...DEPOSIT, limits: [limit] };
+      return heldOff([{ rule, action: "deposit_a1" }, { rule, action: "deposit_b2" }], held.map((limits, i) => ({ action: ["deposit_a1", "deposit_b2"][i]!, each_call: "runs", limits })), []).map((o) => `${o.tool} ${o.what}`);
+    };
+    const { with: _with, ...TOTAL } = DEPOSIT.limits![0]!, EACH: RuleLimit = { ...TOTAL, window: "each" };
+    expect(two(EACH, [[EACH], [EACH]])).toEqual([]);
+    // Held on either one of the two alone, the other would take any figure.
+    expect(two(EACH, [[], [EACH]])).toEqual(["deposit limit"]);
+    expect(two(EACH, [[EACH], []])).toEqual(["deposit limit"]);
+    // A count of its own on each lets through twice what they agreed.
+    expect(two(TOTAL, [[TOTAL], [TOTAL]])).toEqual(["deposit limit", "deposit extra_limit", "deposit limit", "deposit extra_limit"]);
+    expect(two(TOTAL, [[{ ...TOTAL, with: ["deposit_b2"] }], [{ ...TOTAL, with: ["deposit_a1"] }]])).toEqual([]);
+  });
+
+  it("was one person's or Coach's idea on each tool it counts, and keeps its place where KIFF has the figures in another order", () => {
+    const mark = [{ tool: "deposit", limit: 0 }];
+    expect(heldOff(rules, holds(() => {}, { suggested: true }), mark)).toEqual([]);
+    expect(heldOff(rules, holds(), mark).map((o) => `${o.tool} ${o.what}`)).toEqual(["deposit mark", "invoice mark", "book mark"]);
+    const own = { ...DEPOSIT, limits: [...DEPOSIT.limits!, ALL] }, kept = { ...DEPOSIT, limits: [ALL, { ...ALL, with: [...DEPOSIT.limits![0]!.with!].reverse() }] };
+    expect(marksIn([kept], { rules: [own], marks: mark })).toEqual([{ tool: "deposit", limit: 1 }]);
+  });
+
+  it("isn't read off a Card in a form this doesn't know", () => {
+    for (const other of [[], [""], [{ tool: "invoice" }], "invoice_k3f9"]) expect([other, heldTools([{ action: "deposit", each_call: "runs", limits: [{ ...ALL, with: other }] }])]).toEqual([other, undefined]);
   });
 });

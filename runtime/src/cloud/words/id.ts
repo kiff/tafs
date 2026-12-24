@@ -39,7 +39,7 @@ export const id: Words = {
   held_send_not_shown_title: (site: string) => `Tidak terkirim ke ${site}`,
   held_send_not_shown_line: "Halaman ini ingin mengirim sesuatu yang tidak bisa ditunjukkan KIFF kepada Anda, jadi tidak dikirim. Taf diberi tahu.",
   held_send_ok: "OK",
-  window_words: { calendar_day: { each: "per hari", now: "hari ini" }, rolling_24h: { each: "dalam 24 jam mana pun", now: "dalam 24 jam terakhir" }, rolling_1h: { each: "dalam satu jam mana pun", now: "dalam satu jam terakhir" }, rolling_7d: { each: "dalam 7 hari mana pun", now: "dalam 7 hari terakhir" }, lifetime: { each: "total", now: "sejauh ini" } },
+  window_words: { calendar_day: { each: "per hari", now: "hari ini" }, rolling_24h: { each: "dalam 24 jam mana pun", now: "dalam 24 jam terakhir" }, rolling_1h: { each: "dalam satu jam mana pun", now: "dalam satu jam terakhir" }, rolling_7d: { each: "dalam 7 hari mana pun", now: "dalam 7 hari terakhir" }, rolling_30d: { each: "dalam 30 hari mana pun", now: "dalam 30 hari terakhir" }, lifetime: { each: "total", now: "sejauh ini" } },
   coach_waiting_approval: "Coach menunggu persetujuan Anda.",
   coach_waiting_answer: "Coach menunggu jawaban Anda.",
   coach_waiting_open: "Buka Coach",

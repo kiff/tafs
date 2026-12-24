@@ -45,6 +45,7 @@ export const ja: Words = {
     rolling_24h: { each: "任意の24時間で", now: "過去24時間" },
     rolling_1h: { each: "任意の1時間で", now: "過去1時間" },
     rolling_7d: { each: "任意の7日間で", now: "過去7日間" },
+    rolling_30d: { each: "任意の30日間で", now: "過去30日間" },
     lifetime: { each: "合計", now: "これまで" },
   },
   coach_waiting_approval: "Coachがあなたの承認を待っています。",

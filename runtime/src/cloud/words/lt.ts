@@ -39,7 +39,7 @@ export const lt: Words = {
   held_send_not_shown_title: (site: string) => `Neišsiųsta į ${site}`,
   held_send_not_shown_line: "Puslapis norėjo išsiųsti tai, ko KIFF negali jums parodyti, todėl tai nebuvo išsiųsta. Taf apie tai pranešama.",
   held_send_ok: "Gerai",
-  window_words: { calendar_day: { each: "per dieną", now: "šiandien" }, rolling_24h: { each: "per bet kurias 24 valandas", now: "per pastarąsias 24 valandas" }, rolling_1h: { each: "per bet kurią valandą", now: "per pastarąją valandą" }, rolling_7d: { each: "per bet kurias 7 dienas", now: "per pastarąsias 7 dienas" }, lifetime: { each: "iš viso", now: "iki šiol" } },
+  window_words: { calendar_day: { each: "per dieną", now: "šiandien" }, rolling_24h: { each: "per bet kurias 24 valandas", now: "per pastarąsias 24 valandas" }, rolling_1h: { each: "per bet kurią valandą", now: "per pastarąją valandą" }, rolling_7d: { each: "per bet kurias 7 dienas", now: "per pastarąsias 7 dienas" }, rolling_30d: { each: "per bet kurias 30 dienų", now: "per pastarąsias 30 dienų" }, lifetime: { each: "iš viso", now: "iki šiol" } },
   coach_waiting_approval: "Coach laukia jūsų patvirtinimo.",
   coach_waiting_answer: "Coach laukia jūsų atsakymo.",
   coach_waiting_open: "Atidaryti Coach",

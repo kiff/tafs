@@ -77,6 +77,8 @@ interface Services {
   signed: true | number;
   /** KIFF's code with a refused signature (`error`), as its 400s and 403s send it. */
   signedCode?: string;
+  /** KIFF's word for how a refused request goes on, beside its refusal. */
+  goOn?: string;
   /** Which key KIFF says signed, and the window it named (kiff/tafs#494); none, as a KIFF from before. */
   signedKey?: string;
   signedWindow?: { id: string; open: boolean };
@@ -178,7 +180,7 @@ function net(s: Services) {
     if (url.endsWith("/v1/me")) return new Response(JSON.stringify({ ...me, ...(s.approvalMode ? { approval_mode: s.approvalMode } : {}) }), { status: 200 });
     if (url.endsWith("/v1/me/device-signature")) {
       s.checks.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
-      return s.signed === true ? new Response(JSON.stringify({ signed: true, grant: "dg_1", grant_until: "2026-10-16T12:01:30Z", ...(s.signedKey ? { key: s.signedKey } : {}), ...(s.signedWindow ? { window: s.signedWindow } : {}) }), { status: 200 }) : new Response(JSON.stringify({ error: s.signedCode ?? "no" }), { status: s.signed });
+      return s.signed === true ? new Response(JSON.stringify({ signed: true, grant: "dg_1", grant_until: "2026-10-16T12:01:30Z", ...(s.signedKey ? { key: s.signedKey } : {}), ...(s.signedWindow ? { window: s.signedWindow } : {}) }), { status: 200 }) : new Response(JSON.stringify({ error: s.signedCode ?? "no", ...(s.goOn ? { go_on: s.goOn } : {}) }), { status: s.signed });
     }
     if (url.endsWith("/v1/me/agents")) {
       if (s.agentsDown) return new Response("{}", { status: s.agentsDown });
@@ -2875,6 +2877,14 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     const w = await world(s);
     const id = ((await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) })).body.ask as { id: string }).id;
     expect((await w.call("POST", `${ASK}/${id}`, { result: "connected" }, {})).body).toEqual({ error: WORDS.signMissing, code: "signature_missing" });
+    // KIFF was asked how to go on with it, nothing signed, and its word stands beside the same code and words.
+    s.signed = 403;
+    s.signedCode = "signature_required";
+    s.goOn = "ask";
+    s.checks.length = 0;
+    expect((await w.call("POST", `${ASK}/${id}`, { result: "connected" }, {})).body).toEqual({ error: WORDS.signMissing, code: "signature_missing", go_on: "ask" });
+    expect(s.checks).toEqual([{ method: "POST", uri: `${ASK}/${id}`, body_sha256: createHash("sha256").update(JSON.stringify({ result: "connected" }), "utf8").digest("hex") }]);
+    s.goOn = undefined;
     s.signed = 403;
     s.signedCode = "view_only";
     const pl = await w.call("POST", `${ASK}/${id}`, { result: "connected" }, { ...SIG, "accept-language": "pl" });
@@ -7849,6 +7859,17 @@ describe("a no to an approval card ends the approval, not only its card", () => 
     expect(s.withdrawn).toEqual(["ana drf_1 draft"]);
     expect(s.drafts.drf_1!.status).toBe("discarded");
     expect(w.told()).toMatchObject({ answer: "declined" });
+  });
+
+  it("takes the no on a card whose rules were never shown: the rules are asked of a yes, never of a no", async () => {
+    const s = waits();
+    const w = await world(s, { draft: "drf_1" }, { rules: false });
+    expect((await w.call("POST", ANSWER, { answer: "declined" })).status).toBe(200);
+    expect(s.withdrawn).toEqual(["ana drf_1 draft"]);
+    expect(w.told()).toMatchObject({ answer: "declined" });
+    // The same card, answered yes, is where they're asked for.
+    const yes = await world(waits({ grants: [grant({ status: "connected" })] }), { draft: "drf_1" }, { rules: false });
+    expect((await yes.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v1" })).body).toMatchObject({ outcome: "answered", answer: expect.stringContaining("no rules the owner agreed") });
   });
 
   it("is drawn as declined at the next read while another card of the turn still waits, and that card stays open", async () => {

@@ -1,0 +1,6 @@
+- When your taf gives you a list, it says where it looked. Ask whether that's all and it looks in the places it left out, junk mail for one, instead of telling you nothing was missed. And when you ask again for something that didn't work before, it tries again ([tafs.md](docs/tafs.md)).
+- **No list of phrases holds back a card of Coach's:** Coach's definition no longer carries the wording rules that refused a card for how it was worded, a true "it changes nothing" among them. What a card does is on its own lines (`contracts/coach-wording.json` is gone, with what sent it).
+- **One total over several tools can be read:** "never more than €410 a day in all", over deposits and invoices, is one figure on the notice that names each tool it counts, and Approve takes a yes only where KIFF's Cards hold it on every one ([coach.md](docs/coach.md)). Nobody sends it yet.
+- **One "Set up" card for one taf:** when Coach put a hand-over right on its second try, the chat showed both cards, and they said the same. Now it has one ([coach.md](docs/coach.md)).
+- Coach's words beside a tool call no longer stand in the chat as its last message.
+- **A purchase's totals over 7 and 30 days are read** from the notice, shown in the person's language, and compared: a drafted purchase that carries one nobody agreed gets no Approve ([coach.md](docs/coach.md)).
