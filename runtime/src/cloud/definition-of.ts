@@ -16,7 +16,7 @@ export const SETUP_JOB = "setup";
 export function definitionOf(record: Taf): AgentDefinition {
   if (record.job === SETUP_JOB) return setupDefinition(record.id);
   return definition(record.id, jobOf(record), {
-    budgetCents: record.budgetCents, ownerNotes: record.ownerNotes, actionResults: record.actionResults, skills: tafSkills(factsOf(record.approvedTools)),
+    budgetCents: record.budgetCents, ownerNotes: record.ownerNotes, actionResults: record.actionResults, ownWords: record.ownWords?.out ? undefined : record.ownWords?.text, skills: tafSkills(factsOf(record.approvedTools)),
   });
 }
 

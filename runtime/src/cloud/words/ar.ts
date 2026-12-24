@@ -424,6 +424,7 @@ export const ar: Partial<Words> = {
   version_card_not_prepared: (n: number) => `لم تتمكن KIFF من إعداد Card للإصدار ${n}. اطلب من Coach أن يتحقق من ذلك.`,
   version_no_cards_to_try: (n: number) => `ليس لهذا الـ taf أي Card لتجربة الإصدار ${n} في ظلها.`,
   version_card_draft_gone: (n: number) => `لم تعد مسودة Card للإصدار ${n} موجودة. اطلب من Coach تحسين الـ taf مرة أخرى.`,
+  version_own_words: (n: number) => `يتضمن الإصدار ${n} ما كتبه شخص آخر إلى Coach، لذلك لا يمكن لغيره تجربته. اطلب من Coach التغيير نفسه بنفسك.`,
   cards_unread: "تعذّرت قراءة Card الخاصة بهذا الـ taf الآن. حاول مرة أخرى بعد لحظة.",
   apps_method_sign_in: "تسجيل الدخول",
   apps_method_key: "بمفتاح",
@@ -611,6 +612,7 @@ export const ar: Partial<Words> = {
   version_by_you: "منك",
   version_by_someone: "من شخص في حسابك",
   version_first_note: "كما أُعدّ",
+  version_rewords: "تتغيّر تعليماته في هذا الإصدار.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `لا يمكن تثبيت الإصدار ${n} ما دامت مهمة تنتظر ردّك. أوقفها ثم ثبّت، أو انتظر حتى تنتهي. إيقافها يسحب الاستدعاء الذي تنتظره، ولن تُنفَّذ رسالتها.`,
   version_blocked_one_scheduled: (n) => `لا يمكن تثبيت الإصدار ${n} ما دام تشغيل مجدول قيد العمل. أوقفه ثم ثبّت، أو انتظر حتى ينتهي.`,

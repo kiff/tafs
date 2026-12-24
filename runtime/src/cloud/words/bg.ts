@@ -267,6 +267,7 @@ export const bg: Words = {
   version_card_not_prepared: (n: number) => `KIFF не успя да подготви Card за версия ${n}. Помолете Coach да провери.`,
   version_no_cards_to_try: (n: number) => `Този taf няма Card, под която да се изпробва версия ${n}.`,
   version_card_draft_gone: (n: number) => `Черновата на Card за версия ${n} вече я няма. Помолете Coach отново да подобри taf-а.`,
+  version_own_words: (n: number) => `Версия ${n} съдържа написаното от друг човек до Coach, затова само той може да я изпробва. Поискайте сами същата промяна от Coach.`,
   cards_unread: "Card на този taf не можаха да бъдат прочетени в момента. Опитайте отново след малко.",
   approval_window_closed: "Прозорецът ви за одобрение приключи. Нищо не беше одобрено; одобрете отново с отпечатъка си.",
   approval_sign_missing: "Това не беше подписано на това устройство, затова нищо не беше направено. Опитайте отново тук.",
@@ -510,6 +511,7 @@ export const bg: Words = {
   version_by_you: "От вас",
   version_by_someone: "От човек във вашия акаунт",
   version_first_note: "Както е настроен",
+  version_rewords: "В тази версия инструкциите му се променят.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Версия ${n} не може да бъде инсталирана, докато задача чака вашия отговор. Спрете я и инсталирайте или изчакайте да приключи. Спирането ѝ оттегля извикването, което тя чака, и съобщението ѝ няма да бъде изпълнено.`,
   version_blocked_one_scheduled: (n) => `Версия ${n} не може да бъде инсталирана, докато тече планирано изпълнение. Спрете го и инсталирайте или изчакайте да приключи.`,

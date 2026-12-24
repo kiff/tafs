@@ -267,6 +267,7 @@ export const th: Words = {
   version_card_not_prepared: (n: number) => `KIFF เตรียม Card สำหรับเวอร์ชัน ${n} ไม่ได้ ขอให้ Coach ตรวจดู`,
   version_no_cards_to_try: (n: number) => `taf นี้ไม่มี Card สำหรับทดลองเวอร์ชัน ${n}`,
   version_card_draft_gone: (n: number) => `ร่าง Card ของเวอร์ชัน ${n} ไม่มีแล้ว ขอให้ Coach ปรับปรุง taf อีกครั้ง`,
+  version_own_words: (n: number) => `เวอร์ชัน ${n} มีสิ่งที่คนอื่นเขียนถึง Coach จึงมีเพียงคนนั้นที่ลองใช้ได้ ขอการเปลี่ยนแปลงเดียวกันจาก Coach ด้วยตัวคุณเอง`,
   cards_unread: "อ่าน Card ของ taf นี้ไม่ได้ในขณะนี้ ลองอีกครั้งในอีกสักครู่",
   approval_window_closed: "หน้าต่างการอนุมัติของคุณสิ้นสุดแล้ว ไม่มีสิ่งใดถูกอนุมัติ โปรดอนุมัติอีกครั้งด้วยลายนิ้วมือ",
   approval_sign_missing: "สิ่งนี้ไม่ได้ลงนามบนอุปกรณ์นี้ จึงไม่มีสิ่งใดถูกดำเนินการ ลองอีกครั้งที่นี่",
@@ -510,6 +511,7 @@ export const th: Words = {
   version_by_you: "โดยคุณ",
   version_by_someone: "โดยคนในบัญชีของคุณ",
   version_first_note: "ตามที่ตั้งค่าไว้",
+  version_rewords: "คำสั่งของมันเปลี่ยนไปในเวอร์ชันนี้",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `ยังติดตั้งเวอร์ชัน ${n} ไม่ได้ขณะที่มีงานหนึ่งรอคำตอบของคุณ หยุดงานนั้นแล้วติดตั้ง หรือรอจนกว่างานจะเสร็จ การหยุดงานจะถอนการเรียกที่งานนั้นรออยู่ และข้อความของงานจะไม่ถูกดำเนินการ`,
   version_blocked_one_scheduled: (n) => `ยังติดตั้งเวอร์ชัน ${n} ไม่ได้ขณะที่การทำงานตามกำหนดเวลากำลังทำงานอยู่ หยุดการทำงานนั้นแล้วติดตั้ง หรือรอจนกว่าจะเสร็จ`,

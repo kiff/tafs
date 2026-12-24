@@ -267,6 +267,7 @@ export const ro: Words = {
   version_card_not_prepared: (n: number) => `KIFF nu a putut pregăti o Card pentru versiunea ${n}. Cereți-i lui Coach să verifice.`,
   version_no_cards_to_try: (n: number) => `Acest taf nu are nicio Card sub care să încercați versiunea ${n}.`,
   version_card_draft_gone: (n: number) => `Ciorna Card a versiunii ${n} nu mai există. Cereți-i lui Coach să îmbunătățească din nou taful.`,
+  version_own_words: (n: number) => `Versiunea ${n} conține ce i-a scris altcineva lui Coach, așa că doar acea persoană o poate încerca. Cereți-i lui Coach aceeași modificare.`,
   cards_unread: "Cardurile acestui taf nu au putut fi citite acum. Încercați din nou peste câteva momente.",
   approval_window_closed: "Fereastra dvs. de aprobare s-a încheiat. Nu s-a aprobat nimic; aprobați din nou cu amprenta.",
   approval_sign_missing: "Acest lucru nu a fost semnat pe acest dispozitiv, așa că nu s-a făcut nimic. Încercați din nou aici.",
@@ -510,6 +511,7 @@ export const ro: Words = {
   version_by_you: "De dvs.",
   version_by_someone: "De cineva din contul dvs.",
   version_first_note: "Așa cum a fost configurat",
+  version_rewords: "Instrucțiunile lui se schimbă în această versiune.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Versiunea ${n} nu poate fi instalată cât timp o sarcină așteaptă răspunsul dvs. Opriți-o și instalați sau așteptați până se termină. Oprirea ei retrage apelul pe care îl așteaptă, iar mesajul ei nu va fi executat.`,
   version_blocked_one_scheduled: (n) => `Versiunea ${n} nu poate fi instalată cât timp o rulare programată este în curs. Opriți-o și instalați sau așteptați până se termină.`,

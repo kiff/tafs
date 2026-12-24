@@ -267,6 +267,7 @@ export const id: Words = {
   version_card_not_prepared: (n: number) => `KIFF tidak dapat menyiapkan Card untuk versi ${n}. Minta Coach untuk memeriksanya.`,
   version_no_cards_to_try: (n: number) => `Taf ini tidak punya Card untuk mencoba versi ${n}.`,
   version_card_draft_gone: (n: number) => `Draf Card versi ${n} sudah tidak ada. Minta Coach untuk memperbaiki taf ini lagi.`,
+  version_own_words: (n: number) => `Versi ${n} berisi hal yang ditulis orang lain kepada Coach, jadi hanya orang itu yang dapat mencobanya. Minta sendiri perubahan yang sama kepada Coach.`,
   cards_unread: "Card taf ini tidak dapat dibaca saat ini. Coba lagi sebentar lagi.",
   approval_window_closed: "Jendela persetujuan Anda telah berakhir. Tidak ada yang disetujui; setujui lagi dengan sidik jari Anda.",
   approval_sign_missing: "Ini tidak ditandatangani di perangkat ini, jadi tidak ada yang dilakukan. Coba lagi di sini.",
@@ -510,6 +511,7 @@ export const id: Words = {
   version_by_you: "Oleh Anda",
   version_by_someone: "Oleh seseorang di akun Anda",
   version_first_note: "Seperti saat disiapkan",
+  version_rewords: "Instruksinya berubah di versi ini.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Versi ${n} tidak bisa dipasang selama sebuah tugas menunggu jawaban Anda. Hentikan tugas itu lalu pasang, atau tunggu sampai selesai. Menghentikannya menarik kembali panggilan yang ditunggunya, dan pesannya tidak akan dijalankan.`,
   version_blocked_one_scheduled: (n) => `Versi ${n} tidak bisa dipasang selama proses terjadwal sedang berjalan. Hentikan proses itu lalu pasang, atau tunggu sampai selesai.`,

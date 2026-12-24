@@ -1089,6 +1089,14 @@ describe("Coach's tools (kiff/tafs#206)", () => {
 
   // A person's trial is their run, as their task is: it carries the run grant KIFF gave for this call, from which
   // kiff/agents names them. KIFF giving none for the call (a retried one) starts nothing.
+  it("version_try starts no trial of a version that holds what somebody else wrote to Coach", async () => {
+    const w = world();
+    const taf = w.tafs.held.get(`t_acme#${RAE}`)!;
+    // Taken out of the live version already: version 2's own definition holds them still.
+    w.tafs.held.set(`t_acme#${RAE}`, { ...taf, ownWordsBy: { 2: { by: "u_max", at: "2026-10-18T09:00:00Z", text: '"Never write to Rosa."', out: true } } });
+    expect(await w.tool("version_try", { taf: RAE, n: 2 }, { act: "u_ana" })).toMatchObject({ isError: true, text: expect.stringContaining("only they can try it") });
+  });
+
   it("version_try in a person's chat carries the run grant KIFF gave for the call", async () => {
     const w = world();
     const grants: Array<string | undefined> = [];

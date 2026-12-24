@@ -1,0 +1,14 @@
+{
+  "schema_version": "kiff.alert.v1",
+  "type": "kiff.member.joined",
+  "tenant_id": "t_acme",
+  "action": "",
+  "entity_id": "u_bo",
+  "entity_type": "member",
+  "outcome": "member_joined",
+  "member": {
+    "subject": "u_bo"
+  },
+  "decided_at": "2026-12-24T09:00:00Z",
+  "event_id": "member-joined:u_bo:1"
+}

@@ -267,6 +267,7 @@ export const hu: Words = {
   version_card_not_prepared: (n: number) => `A KIFF nem tudott Cardot előkészíteni a(z) ${n}. verzióhoz. Kérd meg Coachot, hogy nézze meg.`,
   version_no_cards_to_try: (n: number) => `Ennek a tafnak nincs Cardja, amely alatt kipróbálhatnád a(z) ${n}. verziót.`,
   version_card_draft_gone: (n: number) => `A(z) ${n}. verzió Card-tervezete már nincs meg. Kérd meg Coachot, hogy javítsa újra a tafot.`,
+  version_own_words: (n: number) => `A(z) ${n}. verzió azt tartalmazza, amit valaki más írt Coachnak, ezért csak ő próbálhatja ki. Kérd meg te is Coachot ugyanerre a változtatásra.`,
   cards_unread: "Ennek a tafnak a Cardjait most nem sikerült beolvasni. Próbáld újra egy pillanat múlva.",
   approval_window_closed: "A jóváhagyási időablakod lejárt. Semmi sem lett jóváhagyva; hagyd jóvá újra az ujjlenyomatoddal.",
   approval_sign_missing: "Ezt nem írták alá ezen az eszközön, így semmi sem történt. Próbáld újra itt.",
@@ -510,6 +511,7 @@ export const hu: Words = {
   version_by_you: "Tőled",
   version_by_someone: "Valakitől a fiókodban",
   version_first_note: "Ahogy beállították",
+  version_rewords: "Ebben a verzióban változnak az utasításai.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `A(z) ${n}. verzió nem telepíthető, amíg egy feladat a válaszodra vár. Állítsd le, és telepítsd, vagy várd meg, amíg befejeződik. A leállítása visszavonja a hívást, amire vár, és az üzenete nem fut le.`,
   version_blocked_one_scheduled: (n) => `A(z) ${n}. verzió nem telepíthető, amíg egy ütemezett futás dolgozik. Állítsd le, és telepítsd, vagy várd meg, amíg befejeződik.`,

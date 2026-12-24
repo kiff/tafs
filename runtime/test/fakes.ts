@@ -200,6 +200,35 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     return r;
   };
 
+  /** The keys whose start asked to join a run at work (kiff/agents' `joins`), in order. */
+  const joins: string[] = [];
+  /** Whose run it is, as kiff/agents compares it. */
+  const whose = (r?: Requester) => (r ? `${r.kind}:${r.id}` : "");
+  /**
+   * A message that joins the run at work in its chat (kiff/agents' server/inchat.go): the same person's, with no file and
+   * no page read beside it. It's the run's to read, and no run starts. Undefined when there's none to join.
+   */
+  const joining = (tenant: string, agent: string, session: string, input: string, at: RunAt): Run | undefined => {
+    if (!at.joins || !at.dedupKey) return undefined;
+    joins.push(at.dedupKey);
+    if (at.requester?.kind !== "member" || at.attachments?.length || at.aside) return undefined;
+    const r = runs.find((x) => x.tenant === tenant && x.agent === agent && x.session === session && ["PENDING", "RUNNING", "PAUSED"].includes(x.status) && whose(x.requester) === whose(at.requester));
+    if (!r) return undefined;
+    r.steering = [...(r.steering ?? []), { text: input, at: now().toISOString(), key: at.dedupKey, ...(at.said ? { said: at.said } : {}) }];
+    saids.push({ how: "steer", run: r.id, text: input, ...(at.said ? { said: at.said } : {}) });
+    steeredKeys.set(`${tenant}#${agent}#${at.dedupKey}`, { run: r.id, text: input });
+    return { ...r, joined: true };
+  };
+  /** A joined message sent again with its key: into the same run, unless that one ended without reading it. */
+  const joinedBefore = (tenant: string, agent: string, input: string, at: RunAt): Run | undefined => {
+    const before = at.joins && at.dedupKey ? steeredKeys.get(`${tenant}#${agent}#${at.dedupKey}`) : undefined;
+    const r = before ? runs.find((x) => x.id === before.run) : undefined;
+    if (!before || !r) return undefined;
+    if (["COMPLETED", "ERROR", "CANCELLED"].includes(r.status) && !r.steering?.some((m) => m.key === at.dedupKey && m.taken)) return undefined;
+    if (before.text !== input) throw new AgentsError(409, "this dedup_key already joined a run with another message", undefined, "dedup_key_conflict");
+    return { ...r, joined: true };
+  };
+
   /** Each schedule's firings, newest first, as kiff/agents keeps them. */
   const firings = new Map<string, Fired[]>();
   /** Each agent's versions (kiff/tafs#107), and each trial's writes, by run. */
@@ -528,9 +557,13 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       // A request with a key, sent before: the run it started, as kiff/agents answers it.
       const keyed = at.dedupKey ? requests.get(`${tenant}#${agent}#${at.dedupKey}`) ?? byKey.get(`${tenant}#${agent}#${at.dedupKey}`)?.run : undefined;
       if (keyed) return keyed;
+      const again = joinedBefore(tenant, agent, input, at);
+      if (again) return again;
       if (cardWaits.run) { const waiting = cardWaits.run; cardWaits.run = undefined; return waiting; }
       const attached = take(tenant, agent, at);
       const { session, opened, follows } = place(tenant, agent, at);
+      const into = joining(tenant, agent, session, input, at);
+      if (into) return into;
       const run = newRun(tenant, agent, session, "owner", input, undefined, attached);
       if (follows) run.follows = follows;
       if (at.requester) run.requester = { ...at.requester };
@@ -562,6 +595,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
         yield { event: "end", data: { ...first.run } };
         return;
       }
+      const again = joinedBefore(tenant, agent, input, at);
+      if (again) { yield { event: "run", data: { ...again } }; return; }
       fairUse(tenant, ai);
       if (cardWaits.run) {
         const waiting = cardWaits.run;
@@ -572,6 +607,15 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       }
       const attached = take(tenant, agent, at);
       const { session, opened, follows } = place(tenant, agent, at);
+      const into = joining(tenant, agent, session, input, at);
+      if (into) {
+        if (breakFirst.err) { const err = breakFirst.err; breakFirst.err = undefined; throw err; }
+        yield { event: "run", data: { ...into } };
+        // From here on, as kiff/agents follows it: what the run does next, then its end.
+        for (const e of streamed) { if (e instanceof Error) throw e; yield e; }
+        yield { event: "end", data: { ...into, status: "COMPLETED", stop: "answered" } };
+        return;
+      }
       const r = newRun(tenant, agent, session, "owner", input, undefined, attached);
       if (follows) r.follows = follows;
       if (at.requester) r.requester = { ...at.requester };
@@ -898,7 +942,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     run.status = "PAUSED";
     run.requirements = [...(run.requirements ?? []), { call_id: `call_${component.id}`, tool: "show", input: component, operation: "", expires: "2026-10-23T12:00:00Z", kind: "card" }];
   };
-  return { api, calls, deliver, delivered, breakFirst, asides, saids, cardWaits, steerLost, byKey, steeredKeys, spent, aiSent, notified, agents, schedules, runs, sessions, events, notes, fail, quiet, outcomes, old, credits, say, show, ask, setupDrafts, access, streamed, resumed, versions, trialWrites, switching, versionDefs, halts, trials, firings, skills, sessionSkills, missingTools, looks };
+  return { api, calls, joins, deliver, delivered, breakFirst, asides, saids, cardWaits, steerLost, byKey, steeredKeys, spent, aiSent, notified, agents, schedules, runs, sessions, events, notes, fail, quiet, outcomes, old, credits, say, show, ask, setupDrafts, access, streamed, resumed, versions, trialWrites, switching, versionDefs, halts, trials, firings, skills, sessionSkills, missingTools, looks };
 }
 
 /** Names claimed atomically for an owner; released only by that owner, or by anyone for a claim without one. */

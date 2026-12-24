@@ -267,6 +267,7 @@ export const et: Words = {
   version_card_not_prepared: (n: number) => `KIFF ei saanud versiooni ${n} jaoks Cardi ette valmistada. Palu Coachil seda vaadata.`,
   version_no_cards_to_try: (n: number) => `Sellel tafil pole Cardi, mille all versiooni ${n} proovida.`,
   version_card_draft_gone: (n: number) => `Versiooni ${n} Cardi mustand on kadunud. Palu Coachil tafi uuesti parandada.`,
+  version_own_words: (n: number) => `Versioon ${n} sisaldab seda, mida keegi teine Coachile kirjutas, seega saab seda proovida ainult tema. Palu Coachilt sama muudatust ise.`,
   cards_unread: "Selle tafi Carde ei saanud praegu lugeda. Proovi hetke pärast uuesti.",
   approval_window_closed: "Sinu kinnitusaken on lõppenud. Midagi ei kinnitatud; kinnita see uuesti oma sõrmejäljega.",
   approval_sign_missing: "Seda ei allkirjastatud selles seadmes, seega midagi ei tehtud. Proovi siin uuesti.",
@@ -510,6 +511,7 @@ export const et: Words = {
   version_by_you: "Sinult",
   version_by_someone: "Kelleltki sinu kontol",
   version_first_note: "Nagu see seadistati",
+  version_rewords: "Selles versioonis muutuvad selle juhised.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Versiooni ${n} ei saa kasutusele võtta, kuni üks ülesanne ootab sinu vastust. Lõpeta see ja paigalda või oota, kuni see lõpeb. Lõpetamine võtab tagasi kõne, mida see ootab, ja selle sõnumit ei täideta.`,
   version_blocked_one_scheduled: (n) => `Versiooni ${n} ei saa kasutusele võtta, kuni ajastatud käivitus töötab. Lõpeta see ja paigalda või oota, kuni see lõpeb.`,

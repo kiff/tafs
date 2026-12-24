@@ -267,6 +267,7 @@ export const vi: Words = {
   version_card_not_prepared: (n: number) => `KIFF không thể chuẩn bị Card cho phiên bản ${n}. Hãy nhờ Coach xem giúp.`,
   version_no_cards_to_try: (n: number) => `Taf này không có Card nào để thử phiên bản ${n}.`,
   version_card_draft_gone: (n: number) => `Bản nháp Card của phiên bản ${n} không còn nữa. Hãy nhờ Coach cải thiện taf lại.`,
+  version_own_words: (n: number) => `Phiên bản ${n} chứa những gì người khác đã viết cho Coach, nên chỉ người đó mới dùng thử được. Hãy tự yêu cầu Coach thực hiện thay đổi tương tự.`,
   cards_unread: "Hiện không đọc được các Card của taf này. Hãy thử lại sau giây lát.",
   approval_window_closed: "Thời gian phê duyệt của bạn đã hết. Chưa có gì được phê duyệt; hãy phê duyệt lại bằng vân tay.",
   approval_sign_missing: "Mục này không được ký trên thiết bị này, nên chưa có gì được thực hiện. Hãy thử lại tại đây.",
@@ -510,6 +511,7 @@ export const vi: Words = {
   version_by_you: "Bởi bạn",
   version_by_someone: "Bởi một người trong tài khoản của bạn",
   version_first_note: "Như lúc thiết lập",
+  version_rewords: "Chỉ dẫn của nó thay đổi trong phiên bản này.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Không thể cài đặt phiên bản ${n} khi một tác vụ đang chờ câu trả lời của bạn. Hãy dừng tác vụ đó rồi cài đặt, hoặc đợi đến khi nó xong. Dừng nó sẽ rút lại lệnh gọi mà nó đang chờ, và tin nhắn của nó sẽ không được thực hiện.`,
   version_blocked_one_scheduled: (n) => `Không thể cài đặt phiên bản ${n} khi một lần chạy theo lịch đang hoạt động. Hãy dừng lần chạy đó rồi cài đặt, hoặc đợi đến khi nó xong.`,

@@ -46,8 +46,8 @@ refusal, a 4xx, the message gives up its id and Retry is a new message (`Unsent.
 same id would only be refused again. A stream that reached tafs
 cloud before it failed, or a send that dropped with no answer, is then the same message, and
 tafs cloud answers a repeat with the run it already started, never a second one. A message
-written after it, or edited, is a new one with its own id. If tafs cloud ever refuses an id as
-already used for other words (409 `dedup_key_conflict`), the message is marked not sent with the
+written after it, or edited, is a new one with its own id, as it is for every app ([api.md](api.md)).
+If tafs cloud ever refuses an id as already used for other words (409 `dedup_key_conflict`), the message is marked not sent with the
 app's `error.sent_with_other_text` ("This message was already sent with different text…"),
 never "It changed in the meantime" (`ErrorWords`).
 
@@ -302,7 +302,7 @@ never reach the phone.
 
 | Event | Data | What the app does |
 |---|---|---|
-| `session` | `{session, new_session, run, message: {id, at}}`, first | Notes the chat and the run, for Stop and for steering. `message` is the owner's message as the thread names it, so the app matches its send by id; a message that steers a run already at work has none |
+| `session` | `{session, new_session, run, message: {id, at}}`, first | Notes the chat and the run, for Stop and for steering. `message` is the owner's message as the thread names it, so the app matches its send by id; a message that steers a run already at work, or joins it (`joined: true`), has none |
 | `thinking` | `{text}` | More of a summary of the model's thinking, for a definition that shows it. Neither app draws it; tafs' and Coach's definitions ask for progress notes instead (`thinking: "updates"`), which come as the live line's words |
 | `text` | `{text}` | Adds to the answer |
 | `activity` | `{tool, step?, call_id}` | A step begins, in words: "Asking KIFF: List payments…" |
@@ -496,6 +496,20 @@ measures check it.
 In Coach's chat, the message carries Coach's unread lines in front of the owner's words,
 as a new message does, and the thread shows only the owner's words. A message with files
 always waits: files go with a message of their own, never into a run.
+
+**One chat, one run at a time.** A message sent as a new one while the person's own run is at work in
+that chat goes into that run too, whichever app sends it and whether or not it knows of the run: two lines
+written two seconds apart are read by one Coach, who shows one card with both in it. tafs cloud asks for it on
+`POST …/messages` and `…/messages/stream`, for a message with a `client_message_id` (kiff/agents' `joins`):
+- **The answer names the run it went into,** with `joined: true` and no `message`. The stream sends that as its
+  `session` event, then `taken`, and ends: the run's answer comes on the stream it already has, or with the chat.
+  A line spoken in a call follows the run instead, as the call has no other stream.
+- **Only the person's own run.** Another person's, a door's and a schedule's go on beside it, as before. A message
+  with a file starts a run of its own once the one at work ends. The watch's requests have a chat each.
+- **A card isn't answered by it** beyond what words did already: a question takes a typed answer, and an approval
+  is given by its tap and its fingerprint alone.
+- **What the run never reads** goes as the person's next message, and what they stopped it before reading isn't
+  sent, both as below for a message written with `hold`.
 
 **tafs cloud holds what the run doesn't take.** It's one contract, for every app. An app
 opts in with `hold: true` on `steer`:

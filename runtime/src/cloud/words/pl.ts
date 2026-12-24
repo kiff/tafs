@@ -274,6 +274,7 @@ export const pl: Words = {
   version_card_not_prepared: (n: number) => `KIFF nie mógł przygotować Card dla wersji ${n}. Poproś Coacha, aby to sprawdził.`,
   version_no_cards_to_try: (n: number) => `Ten taf nie ma żadnej Card, w ramach której można wypróbować wersję ${n}.`,
   version_card_draft_gone: (n: number) => `Szkic Card dla wersji ${n} już nie istnieje. Poproś Coacha, aby ponownie ulepszył tafa.`,
+  version_own_words: (n: number) => `Wersja ${n} zawiera to, co ktoś inny napisał do Coacha, więc tylko ta osoba może ją wypróbować. Poproś Coacha o tę samą zmianę.`,
   cards_unread: "Nie udało się teraz odczytać Card tego tafa. Spróbuj ponownie za chwilę.",
   approval_window_closed: "Czas na zatwierdzenie minął. Nic nie zostało zatwierdzone; zatwierdź ponownie odciskiem palca.",
   approval_sign_missing: "To nie zostało podpisane na tym urządzeniu, więc nic nie zrobiono. Spróbuj ponownie tutaj.",
@@ -517,6 +518,7 @@ export const pl: Words = {
   version_by_you: "Przez Ciebie",
   version_by_someone: "Przez kogoś z Twojego konta",
   version_first_note: "Tak, jak został skonfigurowany",
+  version_rewords: "W tej wersji zmieniają się jego instrukcje.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Wersja ${n} nie może zostać uruchomiona na żywo, dopóki zadanie czeka na Twoją odpowiedź. Zatrzymaj je i zainstaluj albo poczekaj, aż się zakończy. Zatrzymanie go wycofa wywołanie, na które czeka, a jego wiadomość nie zostanie wykonana.`,
   version_blocked_one_scheduled: (n) => `Wersja ${n} nie może zostać uruchomiona na żywo, dopóki trwa zaplanowane uruchomienie. Zatrzymaj je i zainstaluj albo poczekaj, aż się zakończy.`,

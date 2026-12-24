@@ -267,6 +267,7 @@ export const sl: Words = {
   version_card_not_prepared: (n: number) => `KIFF ni mogel pripraviti Card za različico ${n}. Prosite Coacha, naj si to ogleda.`,
   version_no_cards_to_try: (n: number) => `Ta taf nima nobene Card, pod katero bi lahko preizkusili različico ${n}.`,
   version_card_draft_gone: (n: number) => `Osnutek Card za različico ${n} ne obstaja več. Prosite Coacha, naj taf znova izboljša.`,
+  version_own_words: (n: number) => `Različica ${n} vsebuje, kar je Coachu napisal nekdo drug, zato jo lahko preizkusi samo ta oseba. Sami prosite Coacha za isto spremembo.`,
   cards_unread: "Card tega tafa trenutno ni bilo mogoče prebrati. Poskusite znova čez trenutek.",
   approval_window_closed: "Vaše okno za odobritev se je končalo. Nič ni bilo odobreno; odobrite znova s prstnim odtisom.",
   approval_sign_missing: "To ni bilo podpisano na tej napravi, zato ni bilo nič storjeno. Poskusite znova tukaj.",
@@ -510,6 +511,7 @@ export const sl: Words = {
   version_by_you: "Ustvarili ste vi",
   version_by_someone: "Ustvaril nekdo v vašem računu",
   version_first_note: "Kot je bil nastavljen",
+  version_rewords: "V tej različici se spremenijo njegova navodila.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Različice ${n} ni mogoče namestiti, dokler opravilo čaka na vaš odgovor. Ustavite ga in namestite ali počakajte, da se konča. Če ga ustavite, se umakne klic, na katerega čaka, njegovo sporočilo pa se ne bo izvedlo.`,
   version_blocked_one_scheduled: (n) => `Različice ${n} ni mogoče namestiti, dokler teče načrtovano izvajanje. Ustavite ga in namestite ali počakajte, da se konča.`,

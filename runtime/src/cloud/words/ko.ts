@@ -272,6 +272,7 @@ export const ko: Words = {
   version_card_not_prepared: (n: number) => `KIFF가 버전 ${n}의 Card를 준비하지 못했습니다. Coach에게 확인해 달라고 요청하세요.`,
   version_no_cards_to_try: (n: number) => `이 taf에는 버전 ${n}을(를) 시험할 Card가 없습니다.`,
   version_card_draft_gone: (n: number) => `버전 ${n}의 Card 초안이 없어졌습니다. Coach에게 taf를 다시 개선해 달라고 요청하세요.`,
+  version_own_words: (n: number) => `버전 ${n}에는 다른 사람이 Coach에게 쓴 내용이 들어 있어 그 사람만 시험해 볼 수 있습니다. 같은 변경을 Coach에게 직접 요청하세요.`,
   cards_unread: "지금은 이 taf의 Card를 읽을 수 없습니다. 잠시 후 다시 시도하세요.",
   approval_window_closed: "승인 가능 시간이 끝났습니다. 승인된 것은 없습니다. 지문으로 다시 승인하세요.",
   approval_sign_missing: "이 기기에서 서명되지 않아 아무것도 하지 않았습니다. 여기서 다시 시도하세요.",
@@ -515,6 +516,7 @@ export const ko: Words = {
   version_by_you: "내가 만듦",
   version_by_someone: "계정의 다른 사람이 만듦",
   version_first_note: "설정했을 때 그대로",
+  version_rewords: "이 버전에서는 지침이 바뀝니다.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `작업이 답변을 기다리고 있어 버전 ${n}을(를) 설치할 수 없습니다. 작업을 중지하고 설치하거나 끝날 때까지 기다리세요. 중지하면 작업이 기다리는 호출이 철회되고 메시지는 실행되지 않습니다.`,
   version_blocked_one_scheduled: (n) => `예약 실행이 진행 중이어서 버전 ${n}을(를) 설치할 수 없습니다. 예약 실행을 중지하고 설치하거나 끝날 때까지 기다리세요.`,

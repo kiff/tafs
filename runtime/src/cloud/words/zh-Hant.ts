@@ -267,6 +267,7 @@ export const zhHant: Words = {
   version_card_not_prepared: (n: number) => `KIFF 無法為第 ${n} 版準備 Card。請 Coach 查看。`,
   version_no_cards_to_try: (n: number) => `這個 taf 沒有可用來試用第 ${n} 版的 Card。`,
   version_card_draft_gone: (n: number) => `第 ${n} 版的 Card 草稿已不存在。請 Coach 再次改進這個 taf。`,
+  version_own_words: (n: number) => `第 ${n} 版包含別人寫給 Coach 的內容，因此只有對方可以試用。請自行向 Coach 要求同樣的改動。`,
   cards_unread: "目前無法讀取這個 taf 的 Card。請稍後再試一次。",
   approval_window_closed: "您的核准時段已結束。未核准任何內容；請用指紋再次核准。",
   approval_sign_missing: "這份內容未在此裝置上簽署，因此未執行任何動作。請在這裡再試一次。",
@@ -510,6 +511,7 @@ export const zhHant: Words = {
   version_by_you: "由您建立",
   version_by_someone: "由您帳號中的成員建立",
   version_first_note: "設定時的樣子",
+  version_rewords: "這個版本會變更它的指示。",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `有任務正在等待您回覆，所以版本 ${n} 還無法上線。請停止它再安裝，或等它完成。停止後會撤回它正在等待的呼叫，它的訊息也不會執行。`,
   version_blocked_one_scheduled: (n) => `排程執行正在進行，所以版本 ${n} 還無法上線。請停止它再安裝，或等它完成。`,

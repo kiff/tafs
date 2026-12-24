@@ -267,6 +267,7 @@ export const cs: Words = {
   version_card_not_prepared: (n: number) => `KIFF nemohl připravit Card pro verzi ${n}. Požádejte Coache, aby se na to podíval.`,
   version_no_cards_to_try: (n: number) => `Tento taf nemá žádnou Card, pod kterou by šlo verzi ${n} vyzkoušet.`,
   version_card_draft_gone: (n: number) => `Koncept Card verze ${n} už neexistuje. Požádejte Coache, aby taf znovu vylepšil.`,
+  version_own_words: (n: number) => `Verze ${n} obsahuje, co Coachovi napsal někdo jiný, takže ji může vyzkoušet jen on. Požádejte Coache o stejnou změnu sami.`,
   cards_unread: "Cardy tohoto tafu se teď nepodařilo načíst. Zkuste to za chvíli znovu.",
   approval_window_closed: "Vaše okno pro schválení skončilo. Nic nebylo schváleno; schvalte znovu otiskem prstu.",
   approval_sign_missing: "Toto nebylo podepsáno na tomto zařízení, takže nic nebylo provedeno. Zkuste to znovu tady.",
@@ -510,6 +511,7 @@ export const cs: Words = {
   version_by_you: "Od vás",
   version_by_someone: "Od někoho z vašeho účtu",
   version_first_note: "Jak byl nastaven",
+  version_rewords: "V této verzi se mění jeho pokyny.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Verzi ${n} nelze nainstalovat, dokud úkol čeká na vaši odpověď. Zastavte ho a nainstalujte, nebo počkejte, až skončí. Zastavením se stáhne volání, na které čeká, a jeho zpráva se neprovede.`,
   version_blocked_one_scheduled: (n) => `Verzi ${n} nelze nainstalovat, dokud probíhá naplánovaný běh. Zastavte ho a nainstalujte, nebo počkejte, až skončí.`,

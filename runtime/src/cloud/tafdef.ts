@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { disclosureLine, disclosureLines, type Job, systemPrompt } from "../jobs.js";
 import { KIFF_SKILL } from "../kiff-skill.js";
+import { ownWordsPart } from "./own-words.js";
 import { ACTION_PLACES_INTRO, placesInstructions, type VendorPlace } from "./places.js";
 import { type AgentDefinition, type Effort, EVENT_KINDS, type EventKind, KEEP, type KeepRule } from "./agents.js";
 import { TAF_WORDING } from "./taf-wording.js";
@@ -220,9 +221,11 @@ const SKILL_TEXT = [
   ...SKILL_SECTIONS.map((heading) => skillSection(KIFF_SKILL.content, heading)),
 ].join("\n\n");
 
-/** What a taf's agent is: its job, how its notes work, what the owner said at the start, and KIFF's skill. */
-export function instructions(job: Job, ownerNotes?: string, actionResults: VendorPlace[] = []): string {
+/** What a taf's agent is: its job, how its notes work, its person's own words, what the owner said at the start, and KIFF's skill. */
+export function instructions(job: Job, ownerNotes?: string, actionResults: VendorPlace[] = [], ownWords?: string): string {
   const parts = [systemPrompt(job), NOTES_INSTRUCTIONS, CALL_INSTRUCTIONS, FIND_INSTRUCTIONS, CHECK_INSTRUCTIONS];
+  // Before the owner's notes, whose end is found by what follows them (ownerNotesIn).
+  if (ownWords) parts.push(ownWordsPart(ownWords));
   const notes = ownerNotes?.trim();
   if (notes) parts.push(`${OWNER_NOTES_INTRO}${notes}`);
   const places = placesInstructions(actionResults);
@@ -277,11 +280,11 @@ export function keepRules(): AgentDefinition["keep"] {
   return keep;
 }
 
-export function definition(tafID: string, job: Job, opts: { budgetCents?: number; ownerNotes?: string; actionResults?: VendorPlace[]; skills?: Array<{ name: string; version: string }> } = {}): AgentDefinition {
+export function definition(tafID: string, job: Job, opts: { budgetCents?: number; ownerNotes?: string; actionResults?: VendorPlace[]; ownWords?: string; skills?: Array<{ name: string; version: string }> } = {}): AgentDefinition {
   const budget = opts.budgetCents ?? DEFAULT_BUDGET_CENTS;
   if (!Number.isInteger(budget) || budget <= 0) throw new Error("the budget is a whole number of cents above zero");
   return {
-    instructions: instructions(job, opts.ownerNotes, opts.actionResults),
+    instructions: instructions(job, opts.ownerNotes, opts.actionResults, opts.ownWords),
     model: MODEL,
     price: { ...PRICE },
     max_tokens: MAX_TOKENS,

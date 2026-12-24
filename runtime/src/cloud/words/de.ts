@@ -274,6 +274,7 @@ export const de: Words = {
   version_card_not_prepared: (n: number) => `KIFF konnte keine Card für Version ${n} vorbereiten. Du kannst Coach fragen, sich das anzusehen.`,
   version_no_cards_to_try: (n: number) => `Dieser taf hat keine Card, unter der Version ${n} ausprobiert werden kann.`,
   version_card_draft_gone: (n: number) => `Der Card-Entwurf von Version ${n} ist weg. Du kannst Coach fragen, den taf noch einmal zu verbessern.`,
+  version_own_words: (n: number) => `Version ${n} enthält, was jemand anderes an Coach geschrieben hat, deshalb kann nur diese Person sie ausprobieren. Du kannst Coach selbst um dieselbe Änderung bitten.`,
   cards_unread: "Die Cards dieses tafs konnten gerade nicht gelesen werden. Versuche es gleich noch einmal.",
   approval_window_closed: "Das Zeitfenster für die Genehmigung ist abgelaufen. Es wurde nichts genehmigt; genehmige es erneut mit deinem Fingerabdruck.",
   approval_sign_missing: "Das wurde nicht auf diesem Gerät signiert, daher ist nichts passiert. Versuche es hier noch einmal.",
@@ -517,6 +518,7 @@ export const de: Words = {
   version_by_you: "Von dir",
   version_by_someone: "Von jemandem in deinem Konto",
   version_first_note: "Wie er eingerichtet wurde",
+  version_rewords: "In dieser Version ändern sich seine Anweisungen.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Version ${n} kann nicht live geschaltet werden, solange eine Aufgabe auf deine Antwort wartet. Stoppe sie und installiere, oder warte, bis sie fertig ist. Wenn du sie stoppst, wird der Aufruf zurückgezogen, auf den sie wartet, und ihre Nachricht wird nicht ausgeführt.`,
   version_blocked_one_scheduled: (n) => `Version ${n} kann nicht live geschaltet werden, solange ein geplanter Lauf arbeitet. Stoppe ihn und installiere, oder warte, bis er fertig ist.`,
