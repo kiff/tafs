@@ -1,0 +1,1 @@
+- When you decline an approval, it's over for every device: it can't be approved anywhere afterwards, and every app shows it as declined at once, also while another card waits. If your no couldn't be kept, you hear that instead. To change something, tell Coach and it makes a new one ([coach.md](docs/coach.md)).

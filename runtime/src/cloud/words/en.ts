@@ -361,6 +361,9 @@ export const en = {
   // An approval card's answer in the thread, as the app words it (coach.answer.approve_failed).
   approval_answer_approved: "Approved",
   approval_answer_declined: "Declined",
+  approval_no_not_kept: "Your no isn't kept yet, so this could still be approved. Try again in a moment.",
+  approval_said_no: "You said no to this one, so it can't be approved any more. Ask Coach for a new one.",
+  approval_not_waiting: "This isn't waiting for an answer any more. Read the chat again to see where it stands.",
   approval_answer_failed: (why?: string) => why ? `Approve · it didn't go through: ${why}` : `Approve · it didn't go through`,
   /** The phone's Face ID or Touch ID line for signing a connection, and a Card: the app and the taf by name, never a slug or an agent id. */
   approval_reason_connect: (vendor: string, taf: string) => `Connect ${vendor} to ${taf}`,
