@@ -46,6 +46,12 @@ struct BriefView: View {
                 .padding(.horizontal, 16).padding(.vertical, 12)
                 .pageColumn(PageWidth.brief)
             }
+            // Pulled, the brief and a computer's requests are read again; open, the requests every 30 seconds.
+            .refreshable {
+                await model.loadBrief()
+                await model.loadAsks()
+            }
+            .readsComputerAsks(model)
             .screenBackground()
             .navigationDestination(isPresented: $screenshotLog) {
                 if let group = brief.done.first(where: { $0.log != nil }), let log = group.log { MissionLogView(mission: log, title: group.mission ?? "") }

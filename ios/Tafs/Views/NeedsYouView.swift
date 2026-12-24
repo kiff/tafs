@@ -29,6 +29,20 @@ struct ComputerAsks: View {
     }
 }
 
+extension View {
+    /// A computer's requests read as the screen opens, and every 30 seconds while it's open, as Android does: a request lives
+    /// five minutes, and somebody is looking at this page for it. On the screen, never on `ComputerAsks`, which draws nothing
+    /// with no request, and a view that draws nothing never starts its task.
+    func readsComputerAsks(_ model: AppModel) -> some View {
+        task {
+            while !Task.isCancelled {
+                await model.loadAsks()
+                try? await Task.sleep(nanoseconds: 30_000_000_000)
+            }
+        }
+    }
+}
+
 struct NeedsYouView: View {
     @EnvironmentObject private var model: AppModel
 
@@ -110,8 +124,8 @@ struct NeedsYouView: View {
         .task {
             await model.refresh()
             await model.loadUnproven()
-            await model.loadAsks()
         }
+        .readsComputerAsks(model)
         .screenBackground()
     }
 

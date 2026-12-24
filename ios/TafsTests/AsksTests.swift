@@ -22,6 +22,11 @@ final class AsksTests: XCTestCase {
         }
         try first(in: "BriefView.swift", before: "header(brief)")
         try first(in: "NeedsYouView.swift", before: "Words.NeedsYou.title")
+        // Each screen reads them as it opens and while it's open, not only on a silent push.
+        for file in ["BriefView.swift", "NeedsYouView.swift"] {
+            let source = try String(contentsOf: views.appendingPathComponent(file), encoding: .utf8)
+            XCTAssertTrue(source.contains(".readsComputerAsks(model)"), "\(file) reads a computer's requests itself")
+        }
         let needsYou = try String(contentsOf: views.appendingPathComponent("NeedsYouView.swift"), encoding: .utf8)
         XCTAssertEqual(needsYou.components(separatedBy: "ComputerAskCard(").count, 2, "a request card drawn in one place, `ComputerAsks`")
         let list = try XCTUnwrap(needsYou.components(separatedBy: "struct NeedsYouView: View {").last)
@@ -242,6 +247,19 @@ final class AsksModelTests: XCTestCase {
     override func tearDown() {
         Keychain.delete(AppModel.tokenAccount)
         super.tearDown()
+    }
+
+    /// Over the brief nothing else reads the requests, and a silent push isn't promised: coming to the front reads them, so the
+    /// one KIFF has stands first on the tab. Fails without the read in `cameToForeground`.
+    func testComingToTheFrontReadsAComputersRequests() async throws {
+        let model = await kiffModel()
+        let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        let one = Self.ask("a1", url: "https://api.test/v1/me/card-exceptions/ce_1/approve-once", body: "", sha: empty)
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(one)]}"#)
+        XCTAssertTrue(model.asks.isEmpty, "no push came")
+        model.cameToForeground()
+        for _ in 0..<100 where model.asks.isEmpty { try await Task.sleep(nanoseconds: 20_000_000) }
+        XCTAssertEqual(model.asks.map(\.id), ["a1"], "read as the app came to the front")
     }
 
     private func kiffModel() async -> AppModel {
