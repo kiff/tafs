@@ -4816,6 +4816,8 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     };
     // The run's connection calls, so a sign-in card names the app planque named in their answers.
     const steps = new Steps(titles, lang);
+    // The last rules notice of this chat, while nothing under it was the person's to answer (below).
+    let tried: ThreadComponent | undefined;
     for (const e of r.events) {
       if (e.kind === "tool_call") {
         const b = (e.body ?? {}) as { tool?: unknown; input?: unknown; call_id?: unknown };
@@ -4852,7 +4854,10 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         // (doors/phone-card.ts). Its state is read once, below, for every such card in the thread.
         if (b.tool === "taf_phone_line") {
           const card = phoneLineCardOf(b.text);
-          if (card) components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: card });
+          if (card) {
+            components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: card });
+            tried = undefined;
+          }
         }
         // A version Coach drafted (taf_dial, or results at an app): its install card, tafs cloud's own, so the owner can
         // approve it even when Coach only wrote about it (16 Dec: no card, nothing to approve). Coach's own card for that
@@ -4862,10 +4867,12 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
           if (card && !components.some((c) => sameKnob(c.component, card))) {
             components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: card });
             ownKnobs.add(card.id);
+            tried = undefined;
           }
         }
         // A step handed to the owner pauses the run the same way, but isn't a call KIFF holds: Needs you lists it.
         if (b.state === "held" && b.tool !== YOUR_STEP_TOOL && typeof b.hold?.exception === "string" && b.hold.exception) {
+          tried = undefined;
           held.push({ at: iso(e.time), session: r.session.id, run: e.run, exception: b.hold.exception, ...(typeof b.invocation === "string" ? { invocation: b.invocation } : {}) });
         }
         continue;
@@ -4882,10 +4889,20 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         servedNotes.push(noteServed(deps, me.tenantID, r.session.id, shown));
         // A separate Agree is taken nowhere (agreeChecks), and the confirm says so: no app draws one.
         const served = asksAgree(shown) ? { ...shown, agreeable: false } : shown;
-        components.push({ at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: served });
+        const card: ThreadComponent = { at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: served };
+        // Coach shows its rules at each try, under an id of their own, and only a try that KIFF takes gets an approval under
+        // them. Rules that others follow, with nothing between them that the person could answer or wrote, are a try that came
+        // to nothing: they aren't served any more, so its sentence stands once. No yes could be given under them: an approval
+        // is held to the newest rules before it (rulesAgreement), and these stay, right above it.
+        if (rulesNotice(served)) {
+          if (tried) components.splice(components.indexOf(tried), 1);
+          tried = card;
+        } else if (waitsOf(served)) tried = undefined;
+        components.push(card);
         continue;
       }
       if (e.kind === "answered") {
+        tried = undefined;
         // The card's answer as kiff/agents recorded it: on the run's latest card with its id.
         const b = (e.body ?? {}) as { id?: unknown; type?: unknown; answer?: unknown; words?: unknown; wrote?: unknown; unanswered?: unknown; answered_by?: unknown };
         const card = components.findLast((c) => c.run === e.run && (c.component as { id?: unknown })?.id === b.id);
@@ -4909,10 +4926,12 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         const b = (e.body ?? {}) as { by?: unknown; text?: unknown };
         const text = typeof b.text === "string" ? b.text.trim() : "";
         if (!text || (b.by !== "person" && b.by !== "voice")) continue;
+        if (b.by === "person") tried = undefined;
         messages.push({ id: `spoken.${r.session.id}.${e.seq}`, at: iso(e.time), from: b.by === "voice" ? "voice" : "owner", kind: "message", text, session: r.session.id, spoken: true });
         continue;
       }
       if (e.kind !== "owner_message" && e.kind !== "agent_message" && e.kind !== "report") continue;
+      if (e.kind === "owner_message") tried = undefined;
       if (lines.has(`${e.run}.${e.seq}`)) continue;
       const text = typeof (e.body as { text?: unknown })?.text === "string" ? ((e.body as { text: string }).text).trim() : "";
       const attached = e.kind === "owner_message" ? attachmentsOf(e.body) : [];

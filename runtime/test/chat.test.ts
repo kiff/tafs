@@ -1691,6 +1691,51 @@ describe("a card answered as data (kiff/agents' cards wait for their answer)", (
     expect(runs.map((id) => cards.find((c) => c.run === id)?.answer?.answer)).toEqual(["approved", "declined", "failed: Nic nie zostało połączone.", "already approved"]);
   });
 
+  // 24 Dec: KIFF refused four tries of Coach's, each under its rules shown again, so the person read one sentence five times.
+  describe("Coach's rules shown again: a try that came to nothing isn't read twice", () => {
+    const chat = async () => {
+      const w = world();
+      const run = await w.agents.api.startRun("t_acme", RAE, "Refund what I tell you", ANA);
+      const push = (kind: string, body: unknown) => {
+        const list = w.agents.events.get(run.session)!;
+        list.push({ session: run.session, run: run.id, seq: list.length + 1, time: NOW.toISOString(), kind, body } as never);
+      };
+      const card = (c: object) => push("component", c);
+      const rules = (id: string) => card({ type: "notice", id, tone: "info", text: "Refunds what you tell it.", rules: [{ tool: "create_refund", each_call: "runs" }] });
+      const read = async () => ((await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" })).body.components as Array<{ component: { id?: string; type: string } }>).map((c) => c.component.type === "phone_line" ? "phone_line" : c.component.id);
+      return { push, card, rules, read };
+    };
+
+    it("keeps the earlier one where the person wrote, spoke or answered between, or something there waited for them", async () => {
+      const line = JSON.stringify({ taf: "Refunds", taf_id: RAE, line: { last4: "0142", credits_a_month: 200 }, until: "2099-10-17T12:00:00Z" });
+      const between: Array<[string, (c: Awaited<ReturnType<typeof chat>>) => void, string[]]> = [
+        ["they wrote", (c) => c.push("owner_message", { text: "At most 20 euros." }), ["r1", "r2"]],
+        ["they spoke", (c) => c.push("spoken_turn", { by: "person", text: "At most 20 euros." }), ["r1", "r2"]],
+        ["they answered", (c) => c.push("answered", { id: "before", type: "confirm", answer: "yes" }), ["r1", "r2"]],
+        ["a question", (c) => c.card({ type: "confirm", id: "between", text: "Which shop?", options: [{ value: "a", label: "A" }] }), ["r1", "between", "r2"]],
+        ["an approval", (c) => c.card({ type: "approval", id: "between", grant: "g_1", draft: "drf_1", text: "Approve" }), ["r1", "between", "r2"]],
+        ["a phone line", (c) => c.push("tool_result", { tool: "taf_phone_line", call_id: "c9", text: line }), ["r1", "phone_line", "r2"]],
+      ];
+      for (const [name, act, want] of between) {
+        const c = await chat();
+        c.rules("r1");
+        act(c);
+        c.rules("r2");
+        expect(await c.read(), name).toEqual(want);
+      }
+    });
+
+    it("serves the last alone, past what only tells and past the voice", async () => {
+      const c = await chat();
+      c.rules("r1");
+      c.card({ type: "notice", id: "between", tone: "info", text: "One more word is needed." });
+      c.rules("r2");
+      c.push("spoken_turn", { by: "voice", text: "One moment." });
+      c.rules("r3");
+      expect(await c.read()).toEqual(["between", "r3"]);
+    });
+  });
+
   it("shows each card's answer in the conversation: chosen, written instead, or none", async () => {
     const w = world();
     const run = await waiting(w);

@@ -5250,6 +5250,16 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     });
   });
 
+  // 24 Dec: Coach shows its rules at each try, so the chat serves the last alone (chat.test.ts), and that's the one Approve holds to.
+  it("signs under the last of several tries, the only one the person was served", async () => {
+    const t = await setUp("refuse");
+    t.w.neverRead();
+    for (const id of ["rules-1", "rules-2", "rules-3"]) t.w.agents.show(t.w.stored, { type: "notice", id, tone: "info", text: "Handles your refunds.", rules: RULES });
+    const read = (await t.w.call("GET", `/v1/tafs/${COACH}/conversation`)).body.components as Array<{ component: { id?: string } }>;
+    expect(read.map((c) => c.component.id)).toEqual(["rules-3", "a1"]);
+    expect(await t.tap()).toMatchObject({ outcome: "sign" });
+  });
+
   // The approval is the one yes. A separate Agree over rules nobody can read above it is the empty Agree of 5 Dec, so one
   // shown before that is drawn nowhere, and taken by no path.
   it("takes no separate Agree, and says so on the confirm", async () => {
