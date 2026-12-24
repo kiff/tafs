@@ -1,6 +1,7 @@
+import { type HeldOff, heldOff, marksIn, type RuleFor, type RuleMark, rulesDigest } from "./agreed-rules.js";
 import { ITEM_ACTIONS } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
-import { cardsFromRules, covers, grantSuffix, isCheckoutPay, isGuard, isKiffsGuard, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, ruleTitle, type RulesAgreement, unreadFields } from "./rules.js";
+import { addressOf, cardsFromRules, covers, grantSuffix, isCheckoutPay, isGuard, isKiffsGuard, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, ruleOf, ruleTitle, sameAddress, type RulesAgreement, unreadFields } from "./rules.js";
 import { readProfile } from "./buying.js";
 import type { CardAddress } from "./rules.js";
 import { noteSendingOutside, sendingProfileOf } from "./sends-outside.js";
@@ -30,7 +31,7 @@ import type { CoachStore } from "./coach.js";
 import { sha256 } from "./jcs.js";
 import { readsOnly, takesKey } from "./sheet.js";
 import { connectJob } from "./connections.js";
-import { actionsInForce, ask as askKIFF, cardsListed, draftInfo, type DraftRead, type DrawnLine, type Fetch, gatewayConnections, dropped, issued, type JobConnect, KIFF_API, KIFFError } from "./kiff.js";
+import { actionsInForce, ask as askKIFF, cardsListed, completeDraft, draftInfo, type DraftRead, type DrawnLine, type Fetch, gatewayConnections, dropped, issued, type JobConnect, KIFF_API, KIFFError } from "./kiff.js";
 import { vendorName } from "./steps.js";
 import { type Lang, wordsIn } from "./words/index.js";
 
@@ -277,6 +278,11 @@ async function cardsChecked(draftID: string, draft: DraftRead, grant: ApprovalGr
   // Coach drafts one rather than the card asking the same draft again (#1067).
   if (!draft.cards) return { outcome: "read_again", note: W.cardsUnread, code: "cards_unread" };
   if (!draft.cards.length) return { outcome: "answered", answer: `failed: the Card draft ${draftID} has no Card, so nothing in it covers the taf's tools and it isn't signed. Draft it again with a Card over each tool the taf's connections give it.`, note: W.noCard, code: "no_card" };
+  // Cards KIFF wrote from the rules, and Cards Coach wrote from its own reading of them: each is held to its own kind of notice.
+  if (draft.made || (await ctx.rulesAgreement?.().catch(() => undefined) as Extract<RulesAgreement, { state: "agreed" }> | undefined)?.given) {
+    const off = await rulesMade(draft, grant, others, ctx);
+    if (off) return off;
+  }
   // The approval is the one yes, over the lines KIFF draws from each Card, so a Card KIFF can't put into words is never put
   // to a tap: KIFF serves such a Card with no lines at all rather than one line short, and each term it holds is among the
   // lines drawn.
@@ -309,6 +315,8 @@ async function cardsChecked(draftID: string, draft: DraftRead, grant: ApprovalGr
   // owner read there holds. A Card here over a door tool, even one in force, isn't signed, whatever else it covers.
   const door = coveredDoorTool(draft.cards);
   if (door) return { outcome: "answered", answer: `failed: a Card in the draft covers "${door}", a door's own send. Its Cards are only the ones the owner gives on the taf's doors in tafs, never a draft's, so it isn't signed. Draft it again without "${door}".`, note: W.stray(door), code: "door_tool" };
+  // What follows holds Cards Coach wrote to what KIFF and the rules want of them. KIFF's own are held above, whole.
+  if (draft.made) return cardsCovered(draftID, draft, grant, ctx, others, named);
   // A browser's fill and click is irreversible to KIFF until its class is reviewed, so it runs only where its grant opens
   // that class, and KIFF still asks for each call: the Card says so (every call asks), so what the owner signs is what runs.
   const act = browseOpensOff(draft.cards);
@@ -339,92 +347,191 @@ async function cardsChecked(draftID: string, draft: DraftRead, grant: ApprovalGr
     }
     return withTheRest({ outcome: "answered" as const, answer: `failed: ${isCheckoutPay({ tool: refusedAsk.tool }) ? ASK_REFUSED_PAY(refusedAsk.tool) : ASK_REFUSED(refusedAsk.tool)} ${COVERING_SAID(askCovering(draft.cards, refusedAsk.tool))}Draft it again that way, and change nothing else. ${UNASKED_SAID}`, note: W.askRefused(refusedAsk.tool), code: "ask_refused" }, await alsoFailing(grant, others, draft, ctx));
   }
-  // Every tool the taf was given goes on a Card, the reads too: a draft that leaves one uncovered,
-  // with no Card in force covering it either, isn't signed, and Coach hears which. A draft read
-  // without its Cards, or Cards in force that can't be read, isn't signed on trust.
-  {
-    let inForce: Set<string>;
-    try {
-      inForce = await actionsInForce(ctx.token, draft.agent, ctx.fetch, ctx.kiffBase ?? KIFF_API);
-    } catch {
-      return { outcome: "read_again", note: W.cardsUnread, code: "in_force_unread" };
-    }
-    // And the other way (a review's negative 1 on #919): every action the draft's Cards allow is one of this connection's
-    // tools, one of the same taf's other connections', or allowed already. A Card signed under "Connect Stripe" never
-    // also lets the taf act on something no connection of its gives it here.
-    // A tool planque renamed for this taf (its vendor name was taken in KIFF) is covered by its registered name only
-    // (Eval 43681227913: the Card covered "list_charges", another connection's tool, and the taf was granted "list_charges_noyy").
-    // Coach hears the name to draft it with. Before the stray check: another grant's tool by that name would pass it.
-    const renamed = vendorNameOnCard(grant, others, draft.cards, inForce);
-    if (renamed) {
-      return { outcome: "answered", answer: `failed: the Card covers "${renamed.action}", but this taf's connection gives that tool as "${renamed.name}": "${renamed.action}" is another connection's name in KIFF, so it isn't signed. Draft it again with "${renamed.name}" in its place.`, note: W.registeredName(renamed.name), code: "vendor_name" };
-    }
-    const stray = strayAction(grant, others, draft.cards, inForce);
-    if (stray) {
-      return { outcome: "answered", answer: `failed: the Card covers "${stray}", which no connection of this taf gives it, so it isn't signed. ${ITEM_ACTIONS.includes(stray.trim().toLowerCase()) ? OWN_LIST_NO_CARD : "Draft it again over the taf's connected tools only."}`, note: W.stray(stray), code: "stray" };
-    }
-    // A Card over two apps waits for the other app's tools (P0, 14 Nov): one signature carries one connection's approve,
-    // so a Card signed while another app it covers is still waiting would be "approved" with that app's tools never
-    // approved. That app's own approval goes first; the Card comes with the last one.
-    // On a step that would carry this app's tools with the Card, it's this app's connect alone instead (`waitsFor`: the
-    // Card comes with the last app): refusing both would leave each card sending the person to the other.
-    // The apps the draft's own approval connects wait for nothing else. Any other app its Cards cover has no approval to
-    // go first, since the job has one yes: it's signed in and the job drafted again with it.
-    const waiting = appsWaiting(grant, others.filter((g) => !named.has(g.id)), draft.cards);
-    if (waiting.length && named.size) {
-      const first = waiting[0]!;
-      return { outcome: "answered", answer: `failed: the Card also covers ${first.name}'s tools (grant ${first.grant}), and ${first.name} isn't among the connections this draft's one approval makes, so it would stay closed. Once the owner is signed in to ${first.name}, draft the job again with that connection too.`, note: W.appNotYet(first.name), code: "app_unnamed" };
-    }
-    if (waiting.length) {
-      const first = waiting[0]!;
-      // Named so it differs from this app (Eval 18, intros: two key apps on one host were both "the host", and Coach put the
-      // Card on the waiting app's own approval): its tools when the names clash, and its grant id for Coach.
-      // The Card comes with the last app's approval, as the person reads it (approval_other_app_first): the waiting app's,
-      // with this same draft. Never this one again once it's connected (Eval 19, intros: told "then show this one again:
-      // it carries the Card", Coach showed the connected sheet's approval again after the mailbox's had confirmed the Card).
-      const own = `${ownName(grant, others)} (grant ${grant.id})`;
-      const next = grant.status === "connected"
-        ? `show ${first.name}'s approval with this same draft: it carries the Card. ${own} is connected already: never show its approval again`
-        : `show ${own}'s approval for its connection alone, with no draft, then ${first.name}'s with this same draft: the last one carries the Card. Show each approval once`;
-      // The waiting app's approval must carry this draft (Eval 20b, intros run 1: Coach showed the mailbox's key alone, then
-      // the Card on a third approval). Kept so the chat's read refuses that approval shown without it (splitApproval).
-      await ctx.store.put(waitingDraftKey(ctx.tenant, first.grant), { draft: draftID, name: first.name, at: ctx.now.toISOString() } satisfies WaitingDraft,
-        new Date(ctx.now.getTime() + WAITING_DRAFT_KEPT_MS)).catch(() => undefined);
-      return { outcome: "answered", answer: `failed: the Card also covers ${first.name}'s tools (grant ${first.grant}), which still wait for their own approval. The Card comes with the last app's approval: ${next}.`, note: W.otherAppFirst(first.name), code: "other_app_first", waitsFor: first.name };
-    }
-    const cards = draft.cards;
-    const left = [grant, ...others.filter((g) => named.has(g.id))].map((g) => uncoveredTool(g, cards, inForce)).find((tool) => tool);
-    if (left) {
-      return { outcome: "answered", answer: `failed: no Card covers "${left}", which the taf's connection gives it, so KIFF would refuse every call of it (no_mandate_issued). Draft it again with "${left}" on a Card (a read goes on the reads' Card, with no total: KIFF adds its own count there, never the owner's).`, note: W.uncovered(left), code: "uncovered" };
-    }
-    // Every tool the taf will hold, not only this connection's (Eval 43657637947): each of the same taf's other
-    // connected apps is covered too, by the draft or by a Card in force, or the taf would hold a tool KIFF refuses,
-    // and a refused read stops its session before the write that was allowed.
-    const elsewhere = uncoveredElsewhere(grant, others, draft.cards, inForce);
-    if (elsewhere) {
-      return { outcome: "answered", answer: `failed: no Card covers "${elsewhere.tool}", which the taf's ${elsewhere.vendor} connection gives it, so KIFF would refuse every call of it (no_mandate_issued). Draft it again with "${elsewhere.tool}" on a Card too (a read goes on the reads' Card, with no total: KIFF adds its own count there, never the owner's).`, note: W.uncovered(elsewhere.tool), code: "uncovered_elsewhere" };
-    }
-    // A money tool's Cards are the ones its agreed rules give (rules.ts, cardsFromRules), before the checks below, which
-    // each name one thing to change: Coach hears the whole Cards at once, to draft as they are.
-    const money = await moneyChecked(grant, others, draft, ctx);
-    // The rules check's refusal of the same draft, in the same answer (Setup alone 49801994722: money_cards, then
-    // rules_on_exceed on the next redraft).
-    if (money) {
-      if (money.outcome !== "answered") return money;
-      // Only what the rules check says of another tool: the money Cards it prescribes already fix their own tool's figures.
-      const tool = /^failed: "([^"]+)"/.exec(money.answer)?.[1];
-      // The rules check reads the draft as it will be once those Cards are in: the rules check names only its first
-      // failure, and the money tool's own figures, which its Cards fix, would otherwise hide another tool's behind them.
-      const { given, ...refused } = money;
-      const fixed = given ? [...(draft.cards ?? []).filter((raw) => !covers(raw, given.action)), ...given.cards] : draft.cards;
-      const rest = (await alsoFailing(grant, others, { ...draft, cards: fixed }, ctx, { money: false })).filter((r) => !tool || !r.includes(`"${tool}"`));
-      return withTheRest(refused, rest, { whole: true });
-    }
+  const uncovered = await cardsCovered(draftID, draft, grant, ctx, others, named);
+  if (uncovered) return uncovered;
+  // A money tool's Cards are the ones its agreed rules give (rules.ts, cardsFromRules), before the checks below, which
+  // each name one thing to change: Coach hears the whole Cards at once, to draft as they are.
+  const money = await moneyChecked(grant, others, draft, ctx);
+  // The rules check's refusal of the same draft, in the same answer (Setup alone 49801994722: money_cards, then
+  // rules_on_exceed on the next redraft).
+  if (money) {
+    if (money.outcome !== "answered") return money;
+    // Only what the rules check says of another tool: the money Cards it prescribes already fix their own tool's figures.
+    const tool = /^failed: "([^"]+)"/.exec(money.answer)?.[1];
+    // The rules check reads the draft as it will be once those Cards are in: the rules check names only its first
+    // failure, and the money tool's own figures, which its Cards fix, would otherwise hide another tool's behind them.
+    const { given, ...refused } = money;
+    const fixed = given ? [...(draft.cards ?? []).filter((raw) => !covers(raw, given.action)), ...given.cards] : draft.cards;
+    const rest = (await alsoFailing(grant, others, { ...draft, cards: fixed }, ctx, { money: false })).filter((r) => !tool || !r.includes(`"${tool}"`));
+    return withTheRest(refused, rest, { whole: true });
   }
   // What happens past each limit is what the owner agreed (rules.ts): the newest rules they agreed in this conversation,
   // as data on the rules notice, never Coach's words alone (Evals 5 to 9: a refused day's total drafted as held).
   const ruled = await rulesChecked(grant, others, draft.cards, ctx);
   return ruled;
+}
+
+/**
+ * Every tool the taf was given goes on a Card, the reads too: a draft that leaves one uncovered,
+ * with no Card in force covering it either, isn't signed, and Coach hears which. A draft read
+ * without its Cards, or Cards in force that can't be read, isn't signed on trust.
+ */
+async function cardsCovered(draftID: string, draft: { agent: string; cards?: unknown[] }, grant: ApprovalGrant, ctx: DecideContext, others: ApprovalGrant[], named: ReadonlySet<string>): Promise<Unsigned | undefined> {
+  const W = titledWords(ctx.lang, [grant, ...others]);
+  const cards = draft.cards ?? [];
+  let inForce: Set<string>;
+  try {
+    inForce = await actionsInForce(ctx.token, draft.agent, ctx.fetch, ctx.kiffBase ?? KIFF_API);
+  } catch {
+    return { outcome: "read_again", note: W.cardsUnread, code: "in_force_unread" };
+  }
+  // And the other way (a review's negative 1 on #919): every action the draft's Cards allow is one of this connection's
+  // tools, one of the same taf's other connections', or allowed already. A Card signed under "Connect Stripe" never
+  // also lets the taf act on something no connection of its gives it here.
+  // A tool planque renamed for this taf (its vendor name was taken in KIFF) is covered by its registered name only
+  // (Eval 43681227913: the Card covered "list_charges", another connection's tool, and the taf was granted "list_charges_noyy").
+  // Coach hears the name to draft it with. Before the stray check: another grant's tool by that name would pass it.
+  const renamed = vendorNameOnCard(grant, others, cards, inForce);
+  if (renamed) {
+    return { outcome: "answered", answer: `failed: the Card covers "${renamed.action}", but this taf's connection gives that tool as "${renamed.name}": "${renamed.action}" is another connection's name in KIFF, so it isn't signed. Draft it again with "${renamed.name}" in its place.`, note: W.registeredName(renamed.name), code: "vendor_name" };
+  }
+  const stray = strayAction(grant, others, cards, inForce);
+  if (stray) {
+    return { outcome: "answered", answer: `failed: the Card covers "${stray}", which no connection of this taf gives it, so it isn't signed. ${ITEM_ACTIONS.includes(stray.trim().toLowerCase()) ? OWN_LIST_NO_CARD : "Draft it again over the taf's connected tools only."}`, note: W.stray(stray), code: "stray" };
+  }
+  // A Card over two apps waits for the other app's tools (P0, 14 Nov): one signature carries one connection's approve,
+  // so a Card signed while another app it covers is still waiting would be "approved" with that app's tools never
+  // approved. That app's own approval goes first; the Card comes with the last one.
+  // On a step that would carry this app's tools with the Card, it's this app's connect alone instead (`waitsFor`: the
+  // Card comes with the last app): refusing both would leave each card sending the person to the other.
+  // The apps the draft's own approval connects wait for nothing else. Any other app its Cards cover has no approval to
+  // go first, since the job has one yes: it's signed in and the job drafted again with it.
+  const waiting = appsWaiting(grant, others.filter((g) => !named.has(g.id)), cards);
+  if (waiting.length && named.size) {
+    const first = waiting[0]!;
+    return { outcome: "answered", answer: `failed: the Card also covers ${first.name}'s tools (grant ${first.grant}), and ${first.name} isn't among the connections this draft's one approval makes, so it would stay closed. Once the owner is signed in to ${first.name}, draft the job again with that connection too.`, note: W.appNotYet(first.name), code: "app_unnamed" };
+  }
+  if (waiting.length) {
+    const first = waiting[0]!;
+    // Named so it differs from this app (Eval 18, intros: two key apps on one host were both "the host", and Coach put the
+    // Card on the waiting app's own approval): its tools when the names clash, and its grant id for Coach.
+    // The Card comes with the last app's approval, as the person reads it (approval_other_app_first): the waiting app's,
+    // with this same draft. Never this one again once it's connected (Eval 19, intros: told "then show this one again:
+    // it carries the Card", Coach showed the connected sheet's approval again after the mailbox's had confirmed the Card).
+    const own = `${ownName(grant, others)} (grant ${grant.id})`;
+    const next = grant.status === "connected"
+      ? `show ${first.name}'s approval with this same draft: it carries the Card. ${own} is connected already: never show its approval again`
+      : `show ${own}'s approval for its connection alone, with no draft, then ${first.name}'s with this same draft: the last one carries the Card. Show each approval once`;
+    // The waiting app's approval must carry this draft (Eval 20b, intros run 1: Coach showed the mailbox's key alone, then
+    // the Card on a third approval). Kept so the chat's read refuses that approval shown without it (splitApproval).
+    await ctx.store.put(waitingDraftKey(ctx.tenant, first.grant), { draft: draftID, name: first.name, at: ctx.now.toISOString() } satisfies WaitingDraft,
+      new Date(ctx.now.getTime() + WAITING_DRAFT_KEPT_MS)).catch(() => undefined);
+    return { outcome: "answered", answer: `failed: the Card also covers ${first.name}'s tools (grant ${first.grant}), which still wait for their own approval. The Card comes with the last app's approval: ${next}.`, note: W.otherAppFirst(first.name), code: "other_app_first", waitsFor: first.name };
+  }
+  const left = [grant, ...others.filter((g) => named.has(g.id))].map((g) => uncoveredTool(g, cards, inForce)).find((tool) => tool);
+  if (left) {
+    return { outcome: "answered", answer: `failed: no Card covers "${left}", which the taf's connection gives it, so KIFF would refuse every call of it (no_mandate_issued). Draft it again with "${left}" on a Card (a read goes on the reads' Card, with no total: KIFF adds its own count there, never the owner's).`, note: W.uncovered(left), code: "uncovered" };
+  }
+  // Every tool the taf will hold, not only this connection's (Eval 43657637947): each of the same taf's other
+  // connected apps is covered too, by the draft or by a Card in force, or the taf would hold a tool KIFF refuses,
+  // and a refused read stops its session before the write that was allowed.
+  const elsewhere = uncoveredElsewhere(grant, others, cards, inForce);
+  if (elsewhere) {
+    return { outcome: "answered", answer: `failed: no Card covers "${elsewhere.tool}", which the taf's ${elsewhere.vendor} connection gives it, so KIFF would refuse every call of it (no_mandate_issued). Draft it again with "${elsewhere.tool}" on a Card too (a read goes on the reads' Card, with no total: KIFF adds its own count there, never the owner's).`, note: W.uncovered(elsewhere.tool), code: "uncovered_elsewhere" };
+  }
+  return undefined;
+}
+
+/** Said to Coach where its notice's rules can't be read whole. */
+const RULES_UNREAD = `the newest rules notice has a rule tafs cloud can't read whole, so what the owner agreed isn't known. Show the notice again with each rule as KIFF takes it: {tool, each_call: "runs" | "asks", limits?: [{of, most, currency?, window, past: "asks" | "refused", per?}], wait?, purchase?}.`;
+
+/** What a Card KIFF wrote says otherwise than the rule agreed, said to Coach (heldOff). */
+const HELD_OFF: Record<HeldOff["what"], (o: HeldOff) => string> = {
+  no_rule: (o) => `KIFF's Cards hold "${o.tool}", and no rule on the notice is for it`,
+  no_card: (o) => `the rule for "${o.tool}" is on no Card`,
+  asks: (o) => `the rule says "${o.tool}" runs, and KIFF will ask before every call of it: money runs alone only inside a total over a time that the owner gave, and a tool KIFF doesn't know never does. Say so to the owner on the notice, with each_call "asks", or ask them for a total`,
+  each_call: (o) => `the rule for "${o.tool}" says how each call goes, and the Card says "${o.held ?? "nothing"}"`,
+  limit: (o) => `the rule for "${o.tool}" has a figure that no Card holds: ${JSON.stringify(o.figure)}`,
+  extra_limit: (o) => `the Card for "${o.tool}" has a figure the owner never agreed: ${JSON.stringify(o.figure)}`,
+  wait: (o) => `a question about "${o.tool}" waits for another time than its rule says`,
+  purchase: (o) => `what "${o.tool}" may buy, or how it's paid, isn't what its rule says`,
+  mark: (o) => `whose idea ${o.figure ? `a figure of "${o.tool}"` : `"${o.tool}"`} was isn't said as it is`,
+};
+
+/**
+ * A draft whose Cards KIFF wrote from rules, held to the rules the person's yes is for (agreed-rules.ts): made from those and
+ * no others, by their digest; each tool's Cards holding what its rule says, by KIFF's own reading of the Cards; no tool
+ * without a rule, and no rule without a tool; what wasn't the person's idea said so; and a purchase going to the address
+ * they saved. A draft of Cards under such a notice is refused too: Coach's own reading of the rules isn't what they agreed.
+ * Where KIFF couldn't say what the Cards hold, no yes is taken.
+ */
+async function rulesMade(draft: DraftRead, grant: ApprovalGrant, others: ApprovalGrant[], ctx: DecideContext): Promise<Unsigned | undefined> {
+  const W = titledWords(ctx.lang, [grant, ...others]);
+  const answered = (answer: string, note: string, code: string): Unsigned => ({ outcome: "answered", answer: `failed: ${answer}`, note, code });
+  const again = (code: string): Unsigned => ({ outcome: "read_again", note: W.cardsUnread, code });
+  const agreement = ctx.rulesAgreement && await ctx.rulesAgreement().catch(() => undefined);
+  if (!agreement) return again("rules_unread");
+  if (agreement.state === "unread") return answered(RULES_UNREAD, W.rulesRequired, "rules_unreadable");
+  const { made } = draft;
+  const given = agreement.state === "agreed" ? agreement.given : undefined;
+  if (!made) return answered("the owner agreed rules that KIFF writes the Cards from, and this draft has Cards written by hand. Draft it again from the notice.", W.rulesRequired, "rules_not_made");
+  if (!given) return answered("this draft was made from rules, and no notice in this conversation shows them. Show the rules as a notice, then draft from it and show the approval.", W.rulesRequired, "rules_required");
+  if (made.digest !== rulesDigest(given.rules)) return answered("this draft was made from other rules than the ones on the newest notice. Draft it again from that notice, and show its approval under a new id.", W.rulesRequired, "rules_differ");
+  const saved = made.rules.some((r) => r.purchase) ? await savedAddress(ctx) : undefined;
+  if (made.missing.length) {
+    if (made.missing.includes("deliver_to") && !saved) return answered("what this taf buys has nowhere to go: the owner has no one address saved. Ask them to save the one it's for in Settings, Buying, then show the approval again under a new id.", W.rulesFigures(made.rules.find((r) => r.purchase)!.tool), "deliver_to_unsaved");
+    return again("draft_incomplete");
+  }
+  if (!made.holds) return again("holds_unread");
+  const tools = [grant, ...others].flatMap((g) => (g.request.tools ?? []).map((t) => ({ g, t })));
+  // `on` is the connection by the name its person knows it by, where they said which.
+  const pairs = tools.flatMap(({ g, t }): RuleFor[] => {
+    const rule = ruleOf(t, grantSuffix(g.id), given.rules.filter((r) => !r.on || r.on === g.title));
+    const action = t.name || t.tool;
+    return rule && action ? [{ rule, action }] : [];
+  });
+  const bare = given.rules.find((r) => !pairs.some((p) => p.rule === r));
+  if (bare) return answered(`the rule for "${bare.tool}"${bare.on ? ` on "${bare.on}"` : ""} is for no tool this taf's connections give it. Show the rules again over the tools it has.`, W.rulesFigures(bare.tool), "rule_no_tool");
+  const off = heldOff(pairs, made.holds, given.marks);
+  if (off.length) {
+    const first = off[0]!;
+    const asks = off.some((o) => o.what === "asks");
+    return answered(`KIFF's Cards don't say what the owner agreed: ${off.map((o) => HELD_OFF[o.what](o)).join("; ")}. Nothing is signed. ${asks ? "Show the rules again as they will be, then draft from that notice." : "Draft it again from the notice; if it comes back the same, tell the owner which of their rules KIFF can't hold."}`,
+      ["asks", "each_call"].includes(first.what) ? W.rulesOnExceed(first.tool) : first.what === "no_rule" ? W.rulesMissing(first.tool) : W.rulesFigures(first.tool), `holds_${first.what}`);
+  }
+  const buys = made.holds.find((h) => h.purchase);
+  if (buys && !sameAddress(addressOf(buys.deliver_to), saved)) return answered(`what "${buys.action}" buys goes to another address than the one the owner saved. Draft it again from the notice.`, W.rulesFigures(buys.action), "deliver_to_differs");
+  const opened = opensUnneededOff(draft.cards ?? [], await servedClasses(ctx));
+  if (opened) return answered(`the Card opens "${opened.tool}" for ${opened.cls}, and KIFF classes it as a read. Draft it again from the notice.`, W.opensUnneeded(opened.tool), "opens_unneeded");
+  return undefined;
+}
+
+/**
+ * A draft of rules as its person's own session may finish it, before it's shown to them (KIFF's `missing`): whose idea each
+ * thing was, worked out from what they typed, and where what it buys goes, from the address they saved. Read as it was when
+ * nothing is missing, or this session may say neither: Approve then takes no yes on it. A mark that none of its Cards holds
+ * is said again without.
+ */
+export async function draftFinished(draft: DraftRead, draftID: string, ctx: Pick<DecideContext, "token" | "fetch" | "kiffBase" | "now" | "store" | "tenant" | "rulesAgreement">): Promise<DraftRead> {
+  const { made, version, status } = draft;
+  if (!made?.missing.length || !version || status !== "draft") return draft;
+  const agreement = await ctx.rulesAgreement?.().catch(() => undefined);
+  const given = agreement?.state === "agreed" ? agreement.given : undefined;
+  // Marks are said of the rules their person read, and of no others.
+  if (!given || rulesDigest(given.rules) !== made.digest) return draft;
+  const to = made.missing.includes("deliver_to") ? await savedAddress(ctx) : undefined;
+  if (made.missing.includes("deliver_to") && !to) return draft;
+  const base = ctx.kiffBase ?? KIFF_API;
+  const say = (marks: readonly RuleMark[]) => completeDraft(ctx.token, draftID, version, marks, to, ctx.fetch, base, ctx.now);
+  const marks = marksIn(made.rules, given);
+  let done = await say(marks);
+  if (done && "unheld" in done) {
+    const { unheld } = done;
+    done = await say(marks.filter((m) => !unheld.some((u) => u.tool === m.tool && (u.on ?? "") === (m.on ?? "") && u.limit === m.limit)));
+  }
+  if (done && !("unheld" in done)) return done;
+  // Another of their devices said it first: the draft is read again as it is now.
+  return (await draftInfo(ctx.token, draftID, ctx.fetch, base, ctx.now).catch(() => undefined)) ?? draft;
 }
 
 /**
@@ -1596,6 +1703,7 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
     agreement = undefined;
   }
   if (!agreement) return { outcome: "read_again", note: W.cardsUnread, code: "rules_unread" };
+  if (agreement.state === "unread") return { outcome: "answered", answer: `failed: ${RULES_UNREAD}`, note: W.rulesRequired, code: "rules_unreadable" };
   if (agreement.state === "none") {
     return { outcome: "answered", answer: `failed: no rules the owner agreed are in this conversation, so what happens past each limit isn't theirs. Show the rules as a notice with rules [{tool, over}], then draft and show the approval: the owner agrees to both with that one tap.`, note: W.rulesRequired, code: "rules_required" };
   }

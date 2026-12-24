@@ -731,6 +731,30 @@ message once it's over, as for any held message. The wait lasts as long as the a
 that comes in after the card stopped waiting anyway (a run that went on) still counts: the phone gets the
 outcome, never a conflict, and Coach reads "[approval …] The owner's approval was settled after their
 message: …" with the next message (go-to-market job 3, 13 Nov).
+### KIFF writes the Card, from the rules agreed
+
+**Read here, and sent by nobody yet.** A notice can carry its rules in the shape KIFF writes Cards from (kiff/cloud, "From
+rules, in place of Cards"): `{tool, on?, each_call: "runs" | "asks", limits?: [{of, most, currency?, window, past: "asks" |
+"refused", per?}], wait?, purchase?}`. Beside a rule, and no part of it, `asked` has the person's own words it's for. A draft
+made from those rules has no Card of Coach's: KIFF writes them, and says what they hold. A notice in the shape before this
+one, and a draft of Cards under it, go on as above.
+
+Approve holds such a draft to the notice (`rulesMade` in `runtime/src/cloud/approval.ts`, `agreed-rules.ts`):
+- **It was made from these rules:** tafs cloud makes their digest itself, from the notice the yes is for. KIFF's file of
+  examples (`runtime/test/fixtures/kiff-rules.json`) holds both to the same bytes.
+- **Its Cards hold what the rules say,** by `holds`, which KIFF reads from the Cards: each tool runs or asks, each figure with
+  its window and what happens past it, no tool without a rule and no rule without a tool. KIFF asking about some calls of a
+  tool agreed to run is no difference. A tool agreed to run that KIFF asks about every time is one: Coach shows the rules again
+  as they'll be.
+- **Where KIFF doesn't say what they hold, no yes is taken.**
+- **What wasn't the person's idea says so.** A figure is theirs when they typed its digits, a tool when the words in `asked`
+  stand in something they typed. Coach's own `suggested` only adds a mark.
+- **A purchase goes to the one address they saved.**
+
+The marks and the address reach KIFF on the person's own session alone, as their chat is read and before the card is drawn
+(`draftFinished`). KIFF answers the draft at a new version, and only that one signs. A Card written by hand under such a notice
+signs nothing.
+
 ## Connections
 
 Signed in, a taf's connections are tafs cloud's ring on its page (`ConnectedToolsRing`, both phones); the
