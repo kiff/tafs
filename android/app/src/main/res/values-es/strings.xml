@@ -82,8 +82,14 @@
     <string name="approval_approving_needs_none_set_up">Para aprobar se necesita %1$s, y no hay nada configurado. Configúralo en %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Para aprobar se necesita un código y %1$s. Establece un código en %2$s y luego añade %3$s.</string>
     <string name="approval_ask_again">Volver a pedir</string>
+    <string name="approval_ask_approved_finishing">Aprobado en %1$s. Finalizando…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Aprobado en tu teléfono. Finalizando…</string>
+    <string name="approval_ask_approved_not_done">Aprobado en %1$s. No se hizo: ábrelo para ver por qué.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Aprobado en tu teléfono. No se hizo: ábrelo para ver por qué.</string>
     <string name="approval_ask_approved_on">Aprobado en %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">Aprobado en tu teléfono.</string>
+    <string name="approval_ask_approved_unknown">Aprobado en %1$s. No se sabe si se hizo: revísalo antes de volver a pedirlo.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Aprobado en tu teléfono. No se sabe si se hizo: revísalo antes de volver a pedirlo.</string>
     <string name="approval_ask_cant_approve_here">Esta solicitud no se puede aprobar aquí. Puedes rechazarla.</string>
     <string name="approval_ask_decline_sheet">Rechaza la solicitud de %1$s. No se aprueba nada.</string>
     <string name="approval_ask_declined_on">Rechazado en %1$s. No se aprobó nada.</string>

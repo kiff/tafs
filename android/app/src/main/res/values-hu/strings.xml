@@ -82,8 +82,14 @@
     <string name="approval_approving_needs_none_set_up">A jóváhagyáshoz ez kell: %1$s, de egyik sincs beállítva. Állítsd be itt: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">A jóváhagyáshoz jelkód és ez kell: %1$s. Állíts be jelkódot itt: %2$s, majd add hozzá ezt: %3$s.</string>
     <string name="approval_ask_again">Kérd újra</string>
+    <string name="approval_ask_approved_finishing">Jóváhagyva ezen: %1$s. Befejezés…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Jóváhagyva a telefonodon. Befejezés…</string>
+    <string name="approval_ask_approved_not_done">Jóváhagyva ezen: %1$s. Nem történt meg: nyissa meg, hogy lássa, miért.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Jóváhagyva a telefonodon. Nem történt meg: nyissa meg, hogy lássa, miért.</string>
     <string name="approval_ask_approved_on">Jóváhagyva ezen: %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">Jóváhagyva a telefonodon.</string>
+    <string name="approval_ask_approved_unknown">Jóváhagyva ezen: %1$s. Nem tudni, megtörtént-e: nézze meg, mielőtt újra kéri.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Jóváhagyva a telefonodon. Nem tudni, megtörtént-e: nézze meg, mielőtt újra kéri.</string>
     <string name="approval_ask_cant_approve_here">Ez a kérés itt nem hagyható jóvá. Elutasíthatod.</string>
     <string name="approval_ask_decline_sheet">Elutasítja a kérést innen: %1$s. Semmi sem lesz jóváhagyva.</string>
     <string name="approval_ask_declined_on">Elutasítva ezen: %1$s. Semmi sem lett jóváhagyva.</string>

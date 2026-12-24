@@ -84,8 +84,14 @@
     <string name="approval_approving_needs_none_set_up">Schválení potřebuje %1$s a nic z toho není nastavené. Nastavte to v %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Schválení potřebuje kód a %1$s. Nastavte kód v %2$s a pak přidejte %3$s.</string>
     <string name="approval_ask_again">Požádat znovu</string>
+    <string name="approval_ask_approved_finishing">Schváleno v zařízení %1$s. Dokončuje se…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Schváleno ve vašem telefonu. Dokončuje se…</string>
+    <string name="approval_ask_approved_not_done">Schváleno v zařízení %1$s. Neprovedlo se to: otevřete to a uvidíte proč.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Schváleno ve vašem telefonu. Neprovedlo se to: otevřete to a uvidíte proč.</string>
     <string name="approval_ask_approved_on">Schváleno v zařízení %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">Schváleno ve vašem telefonu.</string>
+    <string name="approval_ask_approved_unknown">Schváleno v zařízení %1$s. Není známo, zda se to provedlo: podívejte se na to, než požádáte znovu.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Schváleno ve vašem telefonu. Není známo, zda se to provedlo: podívejte se na to, než požádáte znovu.</string>
     <string name="approval_ask_cant_approve_here">Tuto žádost tady schválit nejde. Můžete ji odmítnout.</string>
     <string name="approval_ask_decline_sheet">Odmítne žádost ze zařízení %1$s. Nic se neschválí.</string>
     <string name="approval_ask_declined_on">Odmítnuto v zařízení %1$s. Nic se neschválilo.</string>

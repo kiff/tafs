@@ -84,8 +84,14 @@
     <string name="approval_approving_needs_none_set_up">Tvirtinant reikia šio būdo: %1$s, bet jis nenustatytas. Nustatykite jį (%2$s).</string>
     <string name="approval_approving_needs_passcode_set_passcode">Tvirtinant reikia prieigos kodo ir šio būdo: %1$s. Nustatykite prieigos kodą (%2$s), tada pridėkite: %3$s.</string>
     <string name="approval_ask_again">Prašyti dar kartą</string>
+    <string name="approval_ask_approved_finishing">Patvirtinta įrenginyje %1$s. Baigiama…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Patvirtinta jūsų telefone. Baigiama…</string>
+    <string name="approval_ask_approved_not_done">Patvirtinta įrenginyje %1$s. Tai nebuvo atlikta: atidarykite, kad pamatytumėte kodėl.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Patvirtinta jūsų telefone. Tai nebuvo atlikta: atidarykite, kad pamatytumėte kodėl.</string>
     <string name="approval_ask_approved_on">Patvirtinta įrenginyje %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">Patvirtinta jūsų telefone.</string>
+    <string name="approval_ask_approved_unknown">Patvirtinta įrenginyje %1$s. Nežinoma, ar tai buvo atlikta: patikrinkite prieš prašydami dar kartą.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Patvirtinta jūsų telefone. Nežinoma, ar tai buvo atlikta: patikrinkite prieš prašydami dar kartą.</string>
     <string name="approval_ask_cant_approve_here">Šio prašymo čia patvirtinti negalima. Galite jo atsisakyti.</string>
     <string name="approval_ask_decline_sheet">Atmeta įrenginio %1$s užklausą. Niekas nepatvirtinama.</string>
     <string name="approval_ask_declined_on">Atmesta įrenginyje %1$s. Niekas nepatvirtinta.</string>

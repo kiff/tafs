@@ -82,8 +82,14 @@
     <string name="approval_approving_needs_none_set_up">मंज़ूर करने के लिए %1$s चाहिए, और कोई सेट नहीं है। उसे %2$s में सेट करें।</string>
     <string name="approval_approving_needs_passcode_set_passcode">मंज़ूर करने के लिए पासकोड और %1$s चाहिए। %2$s में पासकोड सेट करें, फिर %3$s जोड़ें।</string>
     <string name="approval_ask_again">फिर से माँगें</string>
+    <string name="approval_ask_approved_finishing">%1$s पर मंज़ूर किया गया। पूरा किया जा रहा है…</string>
+    <string name="approval_ask_approved_finishing_unnamed">आपके फ़ोन पर मंज़ूर किया गया। पूरा किया जा रहा है…</string>
+    <string name="approval_ask_approved_not_done">%1$s पर मंज़ूर किया गया। यह नहीं हुआ: वजह देखने के लिए इसे खोलें।</string>
+    <string name="approval_ask_approved_not_done_unnamed">आपके फ़ोन पर मंज़ूर किया गया। यह नहीं हुआ: वजह देखने के लिए इसे खोलें।</string>
     <string name="approval_ask_approved_on">%1$s पर मंज़ूर किया गया।</string>
     <string name="approval_ask_approved_on_unnamed">आपके फ़ोन पर मंज़ूर किया गया।</string>
+    <string name="approval_ask_approved_unknown">%1$s पर मंज़ूर किया गया। पता नहीं कि यह हुआ या नहीं: दोबारा कहने से पहले इसे देख लें।</string>
+    <string name="approval_ask_approved_unknown_unnamed">आपके फ़ोन पर मंज़ूर किया गया। पता नहीं कि यह हुआ या नहीं: दोबारा कहने से पहले इसे देख लें।</string>
     <string name="approval_ask_cant_approve_here">इस अनुरोध को यहाँ स्वीकृत नहीं किया जा सकता। आप इसे अस्वीकार कर सकते हैं।</string>
     <string name="approval_ask_decline_sheet">%1$s से आए अनुरोध को अस्वीकार करता है। कुछ भी मंज़ूर नहीं होता।</string>
     <string name="approval_ask_declined_on">%1$s पर अस्वीकार किया गया। कुछ मंज़ूर नहीं हुआ।</string>

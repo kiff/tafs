@@ -84,8 +84,14 @@
     <string name="approval_approving_needs_none_set_up">Zatwierdzenie wymaga %1$s, a nic takiego nie jest skonfigurowane. Skonfiguruj to w %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Zatwierdzenie wymaga kodu i %1$s. Ustaw kod w %2$s, a potem dodaj %3$s.</string>
     <string name="approval_ask_again">Poproś ponownie</string>
+    <string name="approval_ask_approved_finishing">Zatwierdzono na urządzeniu %1$s. Kończenie…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Zatwierdzono na Twoim telefonie. Kończenie…</string>
+    <string name="approval_ask_approved_not_done">Zatwierdzono na urządzeniu %1$s. Nie zostało wykonane: otwórz, aby zobaczyć dlaczego.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Zatwierdzono na Twoim telefonie. Nie zostało wykonane: otwórz, aby zobaczyć dlaczego.</string>
     <string name="approval_ask_approved_on">Zatwierdzono na urządzeniu %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">Zatwierdzono na Twoim telefonie.</string>
+    <string name="approval_ask_approved_unknown">Zatwierdzono na urządzeniu %1$s. Nie wiadomo, czy zostało wykonane: sprawdź to, zanim poprosisz ponownie.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Zatwierdzono na Twoim telefonie. Nie wiadomo, czy zostało wykonane: sprawdź to, zanim poprosisz ponownie.</string>
     <string name="approval_ask_cant_approve_here">Tej prośby nie można tu zatwierdzić. Możesz ją odrzucić.</string>
     <string name="approval_ask_decline_sheet">Odrzuca prośbę z urządzenia %1$s. Nic nie zostaje zatwierdzone.</string>
     <string name="approval_ask_declined_on">Odrzucono na urządzeniu %1$s. Nic nie zostało zatwierdzone.</string>
