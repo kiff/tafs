@@ -905,7 +905,9 @@ main.apps .group h2 { margin: 6px 0 8px 16px; font-size: 17px; font-weight: 500;
 .apps-table > * { grid-column: 1 / -1; }
 .apps-table .row { display: grid; grid-template-columns: subgrid; align-items: center; row-gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
 .apps-table .row:first-child, .apps-table .apps-make-one + .row { border-top: 0; }
-.apps-columns { font-size: 12px; font-weight: 600; color: var(--dim); padding: 10px 0 !important; white-space: nowrap; }
+.apps-columns { font-size: 12px; font-weight: 600; color: var(--dim); padding: 10px 0 !important; line-height: 1.25; }
+/* A heading wraps in its own column rather than running into the next ("How it connects" over "Whose" on a narrow page). */
+.apps-columns > * { min-width: 0; overflow-wrap: anywhere; }
 .app-name { display: grid; gap: 2px; min-width: 0; }
 .app-name strong { font-size: 16px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app-name .soft, .app-how, .app-whose { font-size: 13px; color: var(--soft); }
