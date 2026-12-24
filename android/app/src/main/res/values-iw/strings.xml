@@ -2266,6 +2266,7 @@
     <string name="pair_check_code_lead">הטלפון שלך שואל אם ההתקן שלך (%1$s) מציג את הקוד הזה:</string>
     <string name="pair_code_expired">תוקף הקוד הזה פג.</string>
     <string name="pair_device_name">tafs בהתקן הזה (%1$s)</string>
+    <string name="pair_device_name_of">tafs ב-%1$s</string>
     <string name="pair_failed">ההתקן הזה (%1$s) לא נוסף: %2$s. יש להציג קוד חדש ולנסות שוב.</string>
     <string name="pair_from_sign_in">כבר משתמש ב-tafs בטלפון? אפשר להוסיף איתו את ההתקן הזה (%1$s).</string>
     <string name="pair_keychain_refused">ה-Mac הזה לא הצליח לשמור את הכניסה שלו ב-Keychain (שגיאה %1$s), ולכן הוא לא נוסף. יש להציג קוד חדש ולנסות שוב.</string>

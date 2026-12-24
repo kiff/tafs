@@ -5,6 +5,7 @@
   "pair.check_code_lead": "Telefonunuz soruşur ki, {device} bu kodu göstərir?",
   "pair.code_expired": "Bu kodun vaxtı bitdi.",
   "pair.device_name": "bu {device} üzərində tafs",
+  "pair.device_name_of": "{name} üzərində tafs",
   "pair.failed": "Bu {device} əlavə edilmədi: {why}. Yeni kod göstərin və yenidən cəhd edin.",
   "pair.from_sign_in": "tafs-ı artıq telefonunuzda istifadə edirsiniz? Bu {device} onunla əlavə edin.",
   "pair.keychain_refused": "Bu Mac giriş məlumatını Keychain-də saxlaya bilmədi (xəta {code}), ona görə əlavə edilmədi. Yeni kod göstərin və yenidən cəhd edin.",

@@ -2118,6 +2118,7 @@
     <string name="pair_check_code_lead">Ponsel Anda bertanya apakah %1$s Anda menampilkan kode ini:</string>
     <string name="pair_code_expired">Kode ini sudah kedaluwarsa.</string>
     <string name="pair_device_name">tafs di %1$s ini</string>
+    <string name="pair_device_name_of">tafs di %1$s</string>
     <string name="pair_failed">%1$s ini tidak ditambahkan: %2$s. Tampilkan kode baru lalu coba lagi.</string>
     <string name="pair_from_sign_in">Sudah memakai tafs di ponsel Anda? Tambahkan %1$s ini dengannya.</string>
     <string name="pair_keychain_refused">Mac ini tidak dapat menyimpan informasi masuknya di Rantai Kunci (galat %1$s), jadi tidak ditambahkan. Tampilkan kode baru lalu coba lagi.</string>

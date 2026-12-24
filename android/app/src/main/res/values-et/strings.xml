@@ -2192,6 +2192,7 @@
     <string name="pair_check_code_lead">Telefon küsib, kas sinu %1$s näitab seda koodi:</string>
     <string name="pair_code_expired">See kood aegus.</string>
     <string name="pair_device_name">tafs (%1$s)</string>
+    <string name="pair_device_name_of">tafs (%1$s)</string>
     <string name="pair_failed">See %1$s jäi lisamata: %2$s. Näita uut koodi ja proovi uuesti.</string>
     <string name="pair_from_sign_in">Kasutad tafsi juba telefonis? Lisa see %1$s selle abil.</string>
     <string name="pair_keychain_refused">See Mac ei saanud oma sisselogimist võtmehoidjasse (Keychain) salvestada (viga %1$s), seega jäi see lisamata. Näita uut koodi ja proovi uuesti.</string>

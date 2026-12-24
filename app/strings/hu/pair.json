@@ -5,6 +5,7 @@
   "pair.check_code_lead": "A telefonod megkérdezi, hogy az eszközöd ({device}) ezt a kódot mutatja-e:",
   "pair.code_expired": "Ez a kód lejárt.",
   "pair.device_name": "tafs ezen az eszközön ({device})",
+  "pair.device_name_of": "tafs ({name})",
   "pair.failed": "Ez az eszköz ({device}) nem lett hozzáadva: {why}. Jeleníts meg új kódot, és próbáld újra.",
   "pair.from_sign_in": "Már használod a tafst a telefonodon? Add hozzá vele ezt az eszközt ({device}).",
   "pair.keychain_refused": "Ez a Mac nem tudta menteni a bejelentkezést a Kulcskarikába (hiba: {code}), ezért nem lett hozzáadva. Jeleníts meg új kódot, és próbáld újra.",

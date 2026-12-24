@@ -2192,6 +2192,7 @@
     <string name="pair_check_code_lead">Telefonunuz, %1$s cihazınızın şu kodu gösterip göstermediğini soruyor:</string>
     <string name="pair_code_expired">Bu kodun süresi doldu.</string>
     <string name="pair_device_name">tafs, bu %1$s üzerinde</string>
+    <string name="pair_device_name_of">tafs, %1$s üzerinde</string>
     <string name="pair_failed">Bu %1$s eklenmedi: %2$s. Yeni bir kod gösterip tekrar deneyin.</string>
     <string name="pair_from_sign_in">tafs\'ı zaten telefonunuzda mı kullanıyorsunuz? Bu %1$s cihazını onunla ekleyin.</string>
     <string name="pair_keychain_refused">Bu Mac oturum bilgisini Anahtar Zinciri\'ne kaydedemedi (hata %1$s), bu yüzden eklenmedi. Yeni bir kod gösterip tekrar deneyin.</string>
