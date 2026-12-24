@@ -20,9 +20,19 @@ export function servedToolName(action: string, lang: Lang = "en"): string | unde
   return names[lang] ?? names[baseLanguage(lang)] ?? names.en ?? names.catalog;
 }
 
-/** A taf's tool titles, as KIFF gives them by action, with each managed app's tool named for the person in their language. */
+/** A name as its letters and digits read: "list_charges_kytn" and "List charges kytn" are one. */
+const folded = (name: string) => name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/**
+ * A taf's tool titles, as KIFF gives them by action, with each managed app's tool named for the person in their language.
+ * A tool its app never titled has a title made of its name, code and all ("List charges kytn"). That's no title here,
+ * as KIFF's Card takes it for none: a step then goes unnamed, and a card says it another way, never by the name.
+ */
 export function servedTitles(titles: ReadonlyMap<string, string>, lang: Lang = "en"): Map<string, string> {
   const out = new Map<string, string>();
-  for (const [action, title] of titles) out.set(action, servedToolName(action, lang) ?? title);
+  for (const [action, title] of titles) {
+    const name = servedToolName(action, lang) ?? (folded(title) === folded(action) ? undefined : title);
+    if (name) out.set(action, name);
+  }
   return out;
 }

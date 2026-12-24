@@ -319,7 +319,8 @@ through KIFF, KIFF's title for it on the taf's Cards (`grants[].title`, read as 
 and kept a minute); for Coach's and the agents' own tools, what they do ("Drafting the
 Card…", "Showing you a card…"), in the person's language (`Accept-Language`), so a Polish chat
 reads "Przygotowuję Card…". KIFF's title stays the vendor's own words. A tool nothing names has
-no words, and the app shows the step without them.
+no words, and the app shows the step without them. So has one whose title is only its name written out ("List charges
+kytn", for a tool its app never titled, the mark of its connection included: `servedTitles`).
 
 A sign-in card's buttons are the app's chrome: tafs cloud writes `yes` and `no` in the app's
 language ("Se connecter", "Pas maintenant"), whatever language Coach wrote the card in. Its
