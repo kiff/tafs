@@ -157,6 +157,8 @@
     <string name="approval_nothing_approved_request_kept_approve">ไม่มีอะไรถูกอนุมัติ คำขอยังอยู่: อนุมัติอีกครั้งเมื่อคุณพร้อม</string>
     <string name="approval_on_my_phone">อนุมัติบนโทรศัพท์ของฉัน</string>
     <string name="approval_open_settings">เปิดการตั้งค่า</string>
+    <string name="approval_phone_signed_out">คุณออกจากระบบ tafs บน %1$s แล้ว ลงชื่อเข้าใช้ที่นั่นอีกครั้ง แล้วขออีกครั้ง</string>
+    <string name="approval_phone_signed_out_unnamed">คุณออกจากระบบ tafs บนโทรศัพท์ของคุณแล้ว ลงชื่อเข้าใช้ที่นั่นอีกครั้ง แล้วขออีกครั้ง</string>
     <string name="approval_prompt_approve_on_kiff">อนุมัติบน KIFF</string>
     <string name="approval_ready_approve">%1$sเครื่องนี้พร้อมอนุมัติด้วย %2$s</string>
     <string name="approval_request_kept">" คำขอยังอยู่"</string>

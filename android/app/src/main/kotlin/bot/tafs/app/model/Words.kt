@@ -189,6 +189,8 @@ object Words {
     val nothingApprovedRequestKeptApprove: String get() = Res.s(R.string.approval_nothing_approved_request_kept_approve)
     val onMyPhone: String get() = Res.s(R.string.approval_on_my_phone)
     val openSettings: String get() = Res.s(R.string.approval_open_settings)
+    fun phoneSignedOut(device: String): String = Res.s(R.string.approval_phone_signed_out, device)
+    val phoneSignedOutUnnamed: String get() = Res.s(R.string.approval_phone_signed_out_unnamed)
     object Prompt {
       val approveOnKiff: String get() = Res.s(R.string.approval_prompt_approve_on_kiff)
     }

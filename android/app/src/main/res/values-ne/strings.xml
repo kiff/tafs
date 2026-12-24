@@ -158,6 +158,8 @@
     <string name="approval_nothing_approved_request_kept_approve">केही स्वीकृत भएन। अनुरोध राखिएको छ: तयार हुँदा फेरि स्वीकृत गर्नुहोस्।</string>
     <string name="approval_on_my_phone">मेरो फोनमा स्वीकृत गर्नुहोस्</string>
     <string name="approval_open_settings">सेटिङ खोल्नुहोस्</string>
+    <string name="approval_phone_signed_out">%1$s मा तपाईं tafs बाट साइन आउट हुनुहुन्छ। त्यहाँ फेरि साइन इन गर्नुहोस्, अनि फेरि माग्नुहोस्।</string>
+    <string name="approval_phone_signed_out_unnamed">तपाईंको फोनमा तपाईं tafs बाट साइन आउट हुनुहुन्छ। त्यहाँ फेरि साइन इन गर्नुहोस्, अनि फेरि माग्नुहोस्।</string>
     <string name="approval_prompt_approve_on_kiff">KIFF मा स्वीकृत गर्नुहोस्</string>
     <string name="approval_ready_approve">यो %1$s %2$s ले स्वीकृत गर्न तयार छ।</string>
     <string name="approval_request_kept">" अनुरोध राखिएको छ।"</string>

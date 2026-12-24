@@ -339,6 +339,10 @@ enum Words {
         static var onMyPhone: String { Words.line("approval.on_my_phone") }
         /// Open settings
         static var openSettings: String { Words.line("approval.open_settings") }
+        /// You're signed out of tafs on {device}. Sign in there again, then ask again.
+        static func phoneSignedOut(device: String) -> String { Words.line("approval.phone_signed_out", device) }
+        /// You're signed out of tafs on your phone. Sign in there again, then ask again.
+        static var phoneSignedOutUnnamed: String { Words.line("approval.phone_signed_out_unnamed") }
         enum Prompt {
             /// Approve on KIFF
             static var approveOnKiff: String { Words.line("approval.prompt.approve_on_kiff") }

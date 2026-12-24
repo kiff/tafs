@@ -85,6 +85,8 @@
   "approval.nothing_approved_request_kept_approve": "Nic nie zostało zatwierdzone. Prośba zostaje zachowana: zatwierdź ją ponownie, kiedy zechcesz.",
   "approval.on_my_phone": "Zatwierdź na moim telefonie",
   "approval.open_settings": "Otwórz ustawienia",
+  "approval.phone_signed_out": "Sesja tafs na urządzeniu {device} została zakończona. Zaloguj się tam ponownie, a potem poproś ponownie.",
+  "approval.phone_signed_out_unnamed": "Sesja tafs na Twoim telefonie została zakończona. Zaloguj się tam ponownie, a potem poproś ponownie.",
   "approval.prompt.approve_on_kiff": "Zatwierdź w KIFF",
   "approval.ready_approve": "Ten {device} jest gotowy do zatwierdzania przez {either}.",
   "approval.request_kept": " Prośba zostaje zachowana.",

@@ -85,6 +85,8 @@
   "approval.nothing_approved_request_kept_approve": "Không có gì được phê duyệt. Yêu cầu vẫn được giữ: hãy phê duyệt lại khi bạn sẵn sàng.",
   "approval.on_my_phone": "Phê duyệt trên điện thoại của tôi",
   "approval.open_settings": "Mở cài đặt",
+  "approval.phone_signed_out": "Bạn đã đăng xuất khỏi tafs trên {device}. Hãy đăng nhập lại ở đó, rồi yêu cầu lại.",
+  "approval.phone_signed_out_unnamed": "Bạn đã đăng xuất khỏi tafs trên điện thoại của bạn. Hãy đăng nhập lại ở đó, rồi yêu cầu lại.",
   "approval.prompt.approve_on_kiff": "Phê duyệt trên KIFF",
   "approval.ready_approve": "{device} này sẵn sàng phê duyệt bằng {either}.",
   "approval.request_kept": " Yêu cầu vẫn được giữ.",

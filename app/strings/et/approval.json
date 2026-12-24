@@ -85,6 +85,8 @@
   "approval.nothing_approved_request_kept_approve": "Midagi ei kinnitatud. Päring jääb alles: kinnita uuesti, kui oled valmis.",
   "approval.on_my_phone": "Kinnita minu telefonis",
   "approval.open_settings": "Ava seaded",
+  "approval.phone_signed_out": "Oled seadmes {device} tafsist välja logitud. Logi seal uuesti sisse ja küsi siis uuesti.",
+  "approval.phone_signed_out_unnamed": "Oled oma telefonis tafsist välja logitud. Logi seal uuesti sisse ja küsi siis uuesti.",
   "approval.prompt.approve_on_kiff": "Kinnita KIFFis",
   "approval.ready_approve": "See {device} on valmis kinnitama ({either}).",
   "approval.request_kept": " Päring jääb alles.",

@@ -85,6 +85,8 @@
   "approval.nothing_approved_request_kept_approve": "Es wurde nichts genehmigt. Die Anfrage bleibt erhalten: Genehmige erneut, wenn du so weit bist.",
   "approval.on_my_phone": "Auf meinem Handy genehmigen",
   "approval.open_settings": "Einstellungen öffnen",
+  "approval.phone_signed_out": "Auf {device} bist du von tafs abgemeldet. Melde dich dort wieder an und frag dann erneut.",
+  "approval.phone_signed_out_unnamed": "Auf deinem Telefon bist du von tafs abgemeldet. Melde dich dort wieder an und frag dann erneut.",
   "approval.prompt.approve_on_kiff": "Bei KIFF genehmigen",
   "approval.ready_approve": "Dieses {device} ist bereit, mit {either} zu genehmigen.",
   "approval.request_kept": " Die Anfrage bleibt erhalten.",

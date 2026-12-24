@@ -159,6 +159,8 @@
     <string name="approval_nothing_approved_request_kept_approve">Nu s-a aprobat nimic. Solicitarea se păstrează: aprobați din nou când sunteți gata.</string>
     <string name="approval_on_my_phone">Aprobă pe telefonul meu</string>
     <string name="approval_open_settings">Deschideți Configurări</string>
+    <string name="approval_phone_signed_out">Sesiunea tafs de pe %1$s s-a încheiat. Conectați-vă din nou acolo, apoi cereți din nou.</string>
+    <string name="approval_phone_signed_out_unnamed">Sesiunea tafs de pe telefonul dumneavoastră s-a încheiat. Conectați-vă din nou acolo, apoi cereți din nou.</string>
     <string name="approval_prompt_approve_on_kiff">Aprobați în KIFF</string>
     <string name="approval_ready_approve">Acest dispozitiv (%1$s) este gata să aprobe cu %2$s.</string>
     <string name="approval_request_kept">" Solicitarea se păstrează."</string>

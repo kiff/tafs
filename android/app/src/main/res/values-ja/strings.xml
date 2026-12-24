@@ -157,6 +157,8 @@
     <string name="approval_nothing_approved_request_kept_approve">何も承認されていません。リクエストは保持されています。準備ができたらもう一度承認してください。</string>
     <string name="approval_on_my_phone">自分のスマートフォンで承認</string>
     <string name="approval_open_settings">設定を開く</string>
+    <string name="approval_phone_signed_out">%1$s で tafs からサインアウトしています。そこでもう一度サインインしてから、もう一度依頼してください。</string>
+    <string name="approval_phone_signed_out_unnamed">スマートフォンで tafs からサインアウトしています。そこでもう一度サインインしてから、もう一度依頼してください。</string>
     <string name="approval_prompt_approve_on_kiff">KIFFで承認</string>
     <string name="approval_ready_approve">この%1$sは%2$sで承認できます。</string>
     <string name="approval_request_kept">リクエストは保持されています。</string>

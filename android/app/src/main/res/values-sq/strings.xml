@@ -158,6 +158,8 @@
     <string name="approval_nothing_approved_request_kept_approve">Asgjë nuk u miratua. Kërkesa ruhet: miratoni sërish kur të jeni gati.</string>
     <string name="approval_on_my_phone">Mirato në telefonin tim</string>
     <string name="approval_open_settings">Hapni cilësimet</string>
+    <string name="approval_phone_signed_out">Keni dalë nga tafs te pajisja %1$s. Hyni përsëri atje, pastaj kërkoni përsëri.</string>
+    <string name="approval_phone_signed_out_unnamed">Keni dalë nga tafs te telefoni juaj. Hyni përsëri atje, pastaj kërkoni përsëri.</string>
     <string name="approval_prompt_approve_on_kiff">Miratoni në KIFF</string>
     <string name="approval_ready_approve">Kjo pajisje (%1$s) është gati të miratojë me: %2$s.</string>
     <string name="approval_request_kept">" Kërkesa ruhet."</string>

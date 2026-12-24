@@ -45,6 +45,7 @@
   "approval.not_recognized_biometry": "Tente novamente, ou entre novamente se o seu {biometry} mudou.",
   "approval.on_my_phone": "Aprovar no meu celular",
   "approval.open_settings": "Abrir configurações",
+  "approval.phone_signed_out_unnamed": "Você saiu do tafs no seu celular. Entre lá de novo e depois peça de novo.",
   "approval.security_key.add_enter_pin": "Digite o PIN da sua chave de segurança para adicioná-la. O tafs pede o PIN sempre e nunca o guarda.",
   "approval.security_key.add_later": "Você pode adicionar uma chave depois: pareie este computador de novo pelo celular, em Conta › Dispositivos.",
   "approval.security_key.add_not_password": "Este é o PIN da própria chave, não uma senha do tafs.",

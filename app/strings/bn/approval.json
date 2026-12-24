@@ -85,6 +85,8 @@
   "approval.nothing_approved_request_kept_approve": "কিছু অনুমোদিত হয়নি। অনুরোধটি রাখা আছে: প্রস্তুত হলে আবার অনুমোদন করুন।",
   "approval.on_my_phone": "আমার ফোনে অনুমোদন করুন",
   "approval.open_settings": "সেটিংস খুলুন",
+  "approval.phone_signed_out": "{device}-এ আপনি tafs থেকে সাইন আউট হয়ে গেছেন। সেখানে আবার সাইন ইন করুন, তারপর আবার চান।",
+  "approval.phone_signed_out_unnamed": "আপনার ফোনে আপনি tafs থেকে সাইন আউট হয়ে গেছেন। সেখানে আবার সাইন ইন করুন, তারপর আবার চান।",
   "approval.prompt.approve_on_kiff": "KIFF-এ অনুমোদন করুন",
   "approval.ready_approve": "এই {device} {either} দিয়ে অনুমোদন করতে প্রস্তুত।",
   "approval.request_kept": " অনুরোধটি রাখা আছে।",
