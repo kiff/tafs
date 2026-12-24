@@ -94,12 +94,13 @@ after(async () => {
   fake?.server.close();
 });
 
-async function signedIn(colorScheme) {
-  const ctx = await browser.newContext({ locale: "en-US", colorScheme, viewport: { width: 1032, height: 1376 }, deviceScaleFactor: 2 });
+// The iPad's capture size, a 13-inch iPad in portrait at 2×, unless a size is given (a laptop's, below).
+async function signedIn(colorScheme, size = { viewport: { width: 1032, height: 1376 }, deviceScaleFactor: 2 }) {
+  const ctx = await browser.newContext({ locale: "en-US", colorScheme, ...size });
   const p = await ctx.newPage();
   await p.goto(`${fake.url}/web/?fake`);
   // The welcome, before signing in: the iPad's first screen (`ipad-1-welcome`).
-  if (out) { await p.waitForSelector("#continue"); await p.screenshot({ path: join(out, `web-welcome-${colorScheme}.png`) }); }
+  if (out && !size.laptop) { await p.waitForSelector("#continue"); await p.screenshot({ path: join(out, `web-welcome-${colorScheme}.png`) }); }
   await p.check("#consent");
   await p.click("#continue");
   await p.click("#approve");
@@ -160,3 +161,16 @@ for (const scheme of ["light", "dark"]) {
     await ctx.close();
   });
 }
+
+// The web as a person reads it on a laptop's browser, 1440 × 900 at 1×, beside the iPad's frame above: the type at the size
+// it's drawn, not a tablet's frame doubled. Light only, the two screens shown to the owner first.
+test("the Overview and Connect apps at a laptop's size, as a person reads them", { skip: !out }, async () => {
+  mkdirSync(out, { recursive: true });
+  const { ctx, p } = await signedIn("light", { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, laptop: true });
+  if (await p.locator("#consent-not-now").count()) await p.click("#consent-not-now");
+  await p.screenshot({ path: join(out, "web-laptop-overview-light.png") });
+  await p.click("#side-connectApps");
+  await p.waitForTimeout(600);
+  await p.screenshot({ path: join(out, "web-laptop-connect-apps-light.png") });
+  await ctx.close();
+});
