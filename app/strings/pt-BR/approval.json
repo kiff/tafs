@@ -1,7 +1,13 @@
 {
   "approval.add_face_id_first": "Adicione primeiro o Face ID ou uma impressão digital nas Configurações: este {device} aprova com um deles.",
   "approval.approving": "Aprovando…",
+  "approval.ask_approved_finishing": "Aprovado em {device}. Concluindo…",
+  "approval.ask_approved_finishing_unnamed": "Aprovado no seu telefone. Concluindo…",
+  "approval.ask_approved_not_done": "Aprovado em {device}. Não foi feito: abra para ver por quê.",
+  "approval.ask_approved_not_done_unnamed": "Aprovado no seu telefone. Não foi feito: abra para ver por quê.",
   "approval.ask_approved_on_unnamed": "Aprovado no seu celular.",
+  "approval.ask_approved_unknown": "Aprovado em {device}. Não se sabe se foi feito: confira antes de pedir de novo.",
+  "approval.ask_approved_unknown_unnamed": "Aprovado no seu telefone. Não se sabe se foi feito: confira antes de pedir de novo.",
   "approval.ask_decline_sheet": "Recusa o pedido de {device}. Nada é aprovado.",
   "approval.ask_declined_on_unnamed": "Recusado no seu celular. Nada foi aprovado.",
   "approval.ask_for_taf": "Para {taf}.",

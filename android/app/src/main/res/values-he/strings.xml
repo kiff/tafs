@@ -83,8 +83,14 @@
     <string name="approval_approving_needs_none_set_up">האישור דורש %1$s, ולא הוגדר אף אחד מהם. יש להגדיר ב%2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">האישור דורש קוד גישה ו-%1$s. יש להגדיר קוד גישה ב%2$s ואז להוסיף %3$s.</string>
     <string name="approval_ask_again">לבקש שוב</string>
+    <string name="approval_ask_approved_finishing">אושר ב-%1$s. מסתיים…</string>
+    <string name="approval_ask_approved_finishing_unnamed">אושר בטלפון שלך. מסתיים…</string>
+    <string name="approval_ask_approved_not_done">אושר ב-%1$s. זה לא בוצע: אפשר לפתוח כדי לראות למה.</string>
+    <string name="approval_ask_approved_not_done_unnamed">אושר בטלפון שלך. זה לא בוצע: אפשר לפתוח כדי לראות למה.</string>
     <string name="approval_ask_approved_on">אושר ב-%1$s.</string>
     <string name="approval_ask_approved_on_unnamed">אושר בטלפון שלך.</string>
+    <string name="approval_ask_approved_unknown">אושר ב-%1$s. לא ידוע אם זה בוצע: כדאי לבדוק לפני שמבקשים שוב.</string>
+    <string name="approval_ask_approved_unknown_unnamed">אושר בטלפון שלך. לא ידוע אם זה בוצע: כדאי לבדוק לפני שמבקשים שוב.</string>
     <string name="approval_ask_cant_approve_here">אי אפשר לאשר כאן את הבקשה הזו. אפשר לדחות אותה.</string>
     <string name="approval_ask_decline_sheet">דוחה את הבקשה מ-%1$s. שום דבר לא מאושר.</string>
     <string name="approval_ask_declined_on">נדחה ב-%1$s. שום דבר לא אושר.</string>

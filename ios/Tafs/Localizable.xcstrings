@@ -21673,6 +21673,1058 @@
         }
       }
     },
+    "approval.ask_approved_finishing": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت الموافقة من %1$@. جارٍ الإنهاء…"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ cihazında təsdiqləndi. Tamamlanır…"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одобрено на %1$@. Завършва се…"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-এ অনুমোদিত। শেষ করা হচ্ছে…"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovat a %1$@. S'està acabant…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schváleno v zařízení %1$@. Dokončuje se…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genehmigt auf %1$@. Wird abgeschlossen …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approved on %1$@. Finishing…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobado en %1$@. Finalizando…"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kinnitatud seadmes %1$@. Lõpetamine…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approuvé sur l'appareil %1$@. Finalisation…"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אושר ב-%1$@. מסתיים…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ पर मंज़ूर किया गया। पूरा किया जा रहा है…"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobreno na uređaju %1$@. Završava se…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jóváhagyva ezen: %1$@. Befejezés…"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հաստատվեց %1$@ սարքում։ Ավարտվում է…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disetujui di %1$@. Menyelesaikan…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approvato su %1$@. Completamento in corso…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ で承認されました。完了処理中…"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დამტკიცდა მოწყობილობაზე: %1$@. სრულდება…"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បានអនុម័តនៅលើ %1$@។ កំពុងបញ្ចប់…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@에서 승인했습니다. 마무리하는 중…"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ອະນຸມັດໃນ %1$@ ແລ້ວ. ກຳລັງສຳເລັດ…"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patvirtinta įrenginyje %1$@. Baigiama…"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apstiprināts ierīcē %1$@. Tiek pabeigts…"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одобрено на %1$@. Се завршува…"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ дээр зөвшөөрсөн. Дуусгаж байна…"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ मा स्वीकृत गरियो। पूरा गरिँदै…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goedgekeurd op %1$@. Wordt afgerond…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatwierdzono na urządzeniu %1$@. Kończenie…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovado em %1$@. A concluir…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovado em %1$@. Concluindo…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobat pe %1$@. Se finalizează…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schválené v zariadení %1$@. Dokončuje sa…"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobreno v napravi %1$@. Zaključevanje …"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U miratua te pajisja %1$@. Po përfundohet…"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobreno na uređaju %1$@. Završava se…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อนุมัติบน %1$@ แล้ว กำลังดำเนินการให้เสร็จ…"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ enjamynda tassyklandy. Tamamlanýar…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ cihazında onaylandı. Tamamlanıyor…"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ پر منظور کیا گیا۔ مکمل کیا جا رہا ہے…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã phê duyệt trên %1$@. Đang hoàn tất…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在 %1$@ 上核准。正在完成…"
+          }
+        }
+      }
+    },
+    "approval.ask_approved_finishing_unnamed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت الموافقة من هاتفك. جارٍ الإنهاء…"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzda təsdiqləndi. Tamamlanır…"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одобрено на телефона ви. Завършва се…"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ফোনে অনুমোদিত। শেষ করা হচ্ছে…"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovat al teu telèfon. S'està acabant…"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schváleno ve vašem telefonu. Dokončuje se…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf deinem Telefon genehmigt. Wird abgeschlossen …"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approved on your phone. Finishing…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobado en tu teléfono. Finalizando…"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kinnitatud sinu telefonis. Lõpetamine…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approuvé sur votre téléphone. Finalisation…"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אושר בטלפון שלך. מסתיים…"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके फ़ोन पर मंज़ूर किया गया। पूरा किया जा रहा है…"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobreno na vašem telefonu. Završava se…"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jóváhagyva a telefonodon. Befejezés…"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հաստատվեց ձեր հեռախոսում։ Ավարտվում է…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disetujui di ponsel Anda. Menyelesaikan…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approvato sul tuo telefono. Completamento in corso…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートフォンで承認されました。完了処理中…"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დამტკიცდა თქვენს ტელეფონზე. სრულდება…"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បានអនុម័តនៅលើទូរសព្ទរបស់អ្នក។ កំពុងបញ្ចប់…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대폰에서 승인했습니다. 마무리하는 중…"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ອະນຸມັດໃນໂທລະສັບຂອງທ່ານແລ້ວ. ກຳລັງສຳເລັດ…"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patvirtinta jūsų telefone. Baigiama…"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apstiprināts tavā tālrunī. Tiek pabeigts…"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одобрено на твојот телефон. Се завршува…"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны утсан дээр зөвшөөрсөн. Дуусгаж байна…"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको फोनमा स्वीकृत गरियो। पूरा गरिँदै…"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goedgekeurd op je telefoon. Wordt afgerond…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatwierdzono na Twoim telefonie. Kończenie…"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovado no seu telefone. A concluir…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovado no seu telefone. Concluindo…"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobat pe telefonul dumneavoastră. Se finalizează…"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schválené vo vašom telefóne. Dokončuje sa…"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobreno v vašem telefonu. Zaključevanje …"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U miratua te telefoni juaj. Po përfundohet…"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobreno na vašem telefonu. Završava se…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อนุมัติบนโทรศัพท์ของคุณแล้ว กำลังดำเนินการให้เสร็จ…"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonyňyzda tassyklandy. Tamamlanýar…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzda onaylandı. Tamamlanıyor…"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کے فون پر منظور کیا گیا۔ مکمل کیا جا رہا ہے…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã phê duyệt trên điện thoại của bạn. Đang hoàn tất…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在您的手機上核准。正在完成…"
+          }
+        }
+      }
+    },
+    "approval.ask_approved_not_done": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت الموافقة من %1$@. لم يُنفَّذ: يمكن فتحه لمعرفة السبب."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ cihazında təsdiqləndi. Edilmədi: səbəbini görmək üçün açın."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одобрено на %1$@. Не беше изпълнено: отворете, за да видите защо."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-এ অনুমোদিত। এটি করা হয়নি: কারণ দেখতে এটি খুলুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovat a %1$@. No s'ha fet: obre-ho per veure per què."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schváleno v zařízení %1$@. Neprovedlo se to: otevřete to a uvidíte proč."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genehmigt auf %1$@. Es wurde nicht ausgeführt: Öffne es, um zu sehen, warum."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approved on %1$@. It wasn't done: open it to see why."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobado en %1$@. No se hizo: ábrelo para ver por qué."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kinnitatud seadmes %1$@. Seda ei tehtud: ava see, et näha, miks."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approuvé sur l'appareil %1$@. Cela n'a pas été fait : ouvrez-le pour voir pourquoi."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אושר ב-%1$@. זה לא בוצע: אפשר לפתוח כדי לראות למה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ पर मंज़ूर किया गया। यह नहीं हुआ: वजह देखने के लिए इसे खोलें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobreno na uređaju %1$@. Nije izvršeno: otvorite da vidite zašto."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jóváhagyva ezen: %1$@. Nem történt meg: nyissa meg, hogy lássa, miért."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հաստատվեց %1$@ սարքում։ Չի կատարվել. բացեք՝ պատճառը տեսնելու համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disetujui di %1$@. Tidak dilakukan: buka untuk melihat alasannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approvato su %1$@. Non è stato fatto: aprilo per vedere perché."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ で承認されました。実行されませんでした。開いて理由を確認してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დამტკიცდა მოწყობილობაზე: %1$@. არ შესრულდა: გახსენით მიზეზის სანახავად."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បានអនុម័តនៅលើ %1$@។ មិនបានធ្វើទេ៖ បើកវាដើម្បីមើលមូលហេតុ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@에서 승인했습니다. 완료되지 않았습니다. 열어서 이유를 확인하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ອະນຸມັດໃນ %1$@ ແລ້ວ. ບໍ່ໄດ້ເຮັດ: ເປີດເບິ່ງເພື່ອຮູ້ເຫດຜົນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patvirtinta įrenginyje %1$@. Tai nebuvo atlikta: atidarykite, kad pamatytumėte kodėl."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apstiprināts ierīcē %1$@. Tas netika izdarīts: atver, lai redzētu, kāpēc."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одобрено на %1$@. Не е направено: отворете за да видите зошто."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ дээр зөвшөөрсөн. Хийгдээгүй: шалтгааныг харахын тулд нээнэ үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ मा स्वीकृत गरियो। यो गरिएन: किन भनेर हेर्न यसलाई खोल्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goedgekeurd op %1$@. Het is niet gedaan: open het om te zien waarom."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatwierdzono na urządzeniu %1$@. Nie zostało wykonane: otwórz, aby zobaczyć dlaczego."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovado em %1$@. Não foi feito: abra para ver porquê."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovado em %1$@. Não foi feito: abra para ver por quê."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobat pe %1$@. Nu s-a făcut: deschideți pentru a vedea de ce."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schválené v zariadení %1$@. Nevykonalo sa to: otvorte to a uvidíte prečo."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobreno v napravi %1$@. Ni bilo izvedeno: odprite, da vidite zakaj."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U miratua te pajisja %1$@. Nuk u krye: hapeni për të parë pse."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobreno na uređaju %1$@. Nije izvršeno: otvorite da vidite zašto."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อนุมัติบน %1$@ แล้ว ไม่ได้ดำเนินการ: เปิดเพื่อดูเหตุผล"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ enjamynda tassyklandy. Ýerine ýetirilmedi: sebäbini görmek üçin açyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ cihazında onaylandı. Yapılmadı: nedenini görmek için açın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ پر منظور کیا گیا۔ یہ نہیں ہوا: وجہ دیکھنے کے لیے اسے کھولا جا سکتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã phê duyệt trên %1$@. Việc này chưa được thực hiện: mở ra để xem lý do."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在 %1$@ 上核准。未執行：請開啟查看原因。"
+          }
+        }
+      }
+    },
+    "approval.ask_approved_not_done_unnamed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت الموافقة من هاتفك. لم يُنفَّذ: يمكن فتحه لمعرفة السبب."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzda təsdiqləndi. Edilmədi: səbəbini görmək üçün açın."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одобрено на телефона ви. Не беше изпълнено: отворете, за да видите защо."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ফোনে অনুমোদিত। এটি করা হয়নি: কারণ দেখতে এটি খুলুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovat al teu telèfon. No s'ha fet: obre-ho per veure per què."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schváleno ve vašem telefonu. Neprovedlo se to: otevřete to a uvidíte proč."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf deinem Telefon genehmigt. Es wurde nicht ausgeführt: Öffne es, um zu sehen, warum."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approved on your phone. It wasn't done: open it to see why."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobado en tu teléfono. No se hizo: ábrelo para ver por qué."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kinnitatud sinu telefonis. Seda ei tehtud: ava see, et näha, miks."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approuvé sur votre téléphone. Cela n'a pas été fait : ouvrez-le pour voir pourquoi."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אושר בטלפון שלך. זה לא בוצע: אפשר לפתוח כדי לראות למה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके फ़ोन पर मंज़ूर किया गया। यह नहीं हुआ: वजह देखने के लिए इसे खोलें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobreno na vašem telefonu. Nije izvršeno: otvorite da vidite zašto."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jóváhagyva a telefonodon. Nem történt meg: nyissa meg, hogy lássa, miért."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հաստատվեց ձեր հեռախոսում։ Չի կատարվել. բացեք՝ պատճառը տեսնելու համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disetujui di ponsel Anda. Tidak dilakukan: buka untuk melihat alasannya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approvato sul tuo telefono. Non è stato fatto: aprilo per vedere perché."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートフォンで承認されました。実行されませんでした。開いて理由を確認してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დამტკიცდა თქვენს ტელეფონზე. არ შესრულდა: გახსენით მიზეზის სანახავად."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បានអនុម័តនៅលើទូរសព្ទរបស់អ្នក។ មិនបានធ្វើទេ៖ បើកវាដើម្បីមើលមូលហេតុ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대폰에서 승인했습니다. 완료되지 않았습니다. 열어서 이유를 확인하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ອະນຸມັດໃນໂທລະສັບຂອງທ່ານແລ້ວ. ບໍ່ໄດ້ເຮັດ: ເປີດເບິ່ງເພື່ອຮູ້ເຫດຜົນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patvirtinta jūsų telefone. Tai nebuvo atlikta: atidarykite, kad pamatytumėte kodėl."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apstiprināts tavā tālrunī. Tas netika izdarīts: atver, lai redzētu, kāpēc."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одобрено на твојот телефон. Не е направено: отворете за да видите зошто."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны утсан дээр зөвшөөрсөн. Хийгдээгүй: шалтгааныг харахын тулд нээнэ үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको फोनमा स्वीकृत गरियो। यो गरिएन: किन भनेर हेर्न यसलाई खोल्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goedgekeurd op je telefoon. Het is niet gedaan: open het om te zien waarom."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatwierdzono na Twoim telefonie. Nie zostało wykonane: otwórz, aby zobaczyć dlaczego."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovado no seu telefone. Não foi feito: abra para ver porquê."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovado no seu telefone. Não foi feito: abra para ver por quê."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobat pe telefonul dumneavoastră. Nu s-a făcut: deschideți pentru a vedea de ce."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schválené vo vašom telefóne. Nevykonalo sa to: otvorte to a uvidíte prečo."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobreno v vašem telefonu. Ni bilo izvedeno: odprite, da vidite zakaj."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U miratua te telefoni juaj. Nuk u krye: hapeni për të parë pse."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobreno na vašem telefonu. Nije izvršeno: otvorite da vidite zašto."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อนุมัติบนโทรศัพท์ของคุณแล้ว ไม่ได้ดำเนินการ: เปิดเพื่อดูเหตุผล"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonyňyzda tassyklandy. Ýerine ýetirilmedi: sebäbini görmek üçin açyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzda onaylandı. Yapılmadı: nedenini görmek için açın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کے فون پر منظور کیا گیا۔ یہ نہیں ہوا: وجہ دیکھنے کے لیے اسے کھولا جا سکتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã phê duyệt trên điện thoại của bạn. Việc này chưa được thực hiện: mở ra để xem lý do."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在您的手機上核准。未執行：請開啟查看原因。"
+          }
+        }
+      }
+    },
     "approval.ask_approved_on": {
       "extractionState": "manual",
       "localizations": {
@@ -22195,6 +23247,532 @@
           "stringUnit": {
             "state": "translated",
             "value": "已在您的手機上核准。"
+          }
+        }
+      }
+    },
+    "approval.ask_approved_unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت الموافقة من %1$@. لا يُعرف إن كان قد نُفِّذ: يُرجى التحقق منه قبل طلبه مرة أخرى."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ cihazında təsdiqləndi. Edilib-edilmədiyi məlum deyil: yenidən istəməzdən əvvəl yoxlayın."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одобрено на %1$@. Не е ясно дали е изпълнено: проверете, преди да поискате отново."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-এ অনুমোদিত। এটি করা হয়েছে কি না জানা নেই: আবার চাওয়ার আগে এটি দেখে নিন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovat a %1$@. No se sap si s'ha fet: revisa-ho abans de tornar-ho a demanar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schváleno v zařízení %1$@. Není známo, zda se to provedlo: podívejte se na to, než požádáte znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genehmigt auf %1$@. Ob es ausgeführt wurde, ist nicht bekannt: Sieh es dir an, bevor du erneut fragst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approved on %1$@. Whether it was done isn't known: look at it before you ask again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobado en %1$@. No se sabe si se hizo: revísalo antes de volver a pedirlo."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kinnitatud seadmes %1$@. Pole teada, kas see tehti: vaata see üle, enne kui uuesti küsid."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approuvé sur l'appareil %1$@. On ne sait pas si cela a été fait : vérifiez-le avant de redemander."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אושר ב-%1$@. לא ידוע אם זה בוצע: כדאי לבדוק לפני שמבקשים שוב."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ पर मंज़ूर किया गया। पता नहीं कि यह हुआ या नहीं: दोबारा कहने से पहले इसे देख लें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobreno na uređaju %1$@. Ne zna se je li izvršeno: provjerite prije nego što ponovno zatražite."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jóváhagyva ezen: %1$@. Nem tudni, megtörtént-e: nézze meg, mielőtt újra kéri."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հաստատվեց %1$@ սարքում։ Հայտնի չէ՝ կատարվել է, թե ոչ. ստուգեք՝ նախքան նորից խնդրելը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disetujui di %1$@. Tidak diketahui apakah sudah dilakukan: periksa sebelum meminta lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approvato su %1$@. Non si sa se è stato fatto: controllalo prima di chiederlo di nuovo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ で承認されました。実行されたかどうかわかりません。もう一度依頼する前に確認してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დამტკიცდა მოწყობილობაზე: %1$@. არ არის ცნობილი, შესრულდა თუ არა: შეამოწმეთ, სანამ ხელახლა ითხოვთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បានអនុម័តនៅលើ %1$@។ មិនដឹងថាបានធ្វើឬនៅទេ៖ សូមពិនិត្យមុនពេលស្នើម្តងទៀត។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@에서 승인했습니다. 완료되었는지 알 수 없습니다. 다시 요청하기 전에 확인하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ອະນຸມັດໃນ %1$@ ແລ້ວ. ບໍ່ຮູ້ວ່າໄດ້ເຮັດແລ້ວຫຼືບໍ່: ກະລຸນາກວດເບິ່ງກ່ອນຂໍອີກຄັ້ງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patvirtinta įrenginyje %1$@. Nežinoma, ar tai buvo atlikta: patikrinkite prieš prašydami dar kartą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apstiprināts ierīcē %1$@. Nav zināms, vai tas tika izdarīts: pārbaudi to, pirms lūdz vēlreiz."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одобрено на %1$@. Не се знае дали е направено: проверете пред повторно да побарате."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ дээр зөвшөөрсөн. Хийгдсэн эсэх нь тодорхойгүй: дахин хүсэхээсээ өмнө шалгана уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ मा स्वीकृत गरियो। यो गरियो कि गरिएन थाहा छैन: फेरि माग्नुअघि यसलाई हेर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goedgekeurd op %1$@. Of het gedaan is, is niet bekend: bekijk het voordat je het opnieuw vraagt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatwierdzono na urządzeniu %1$@. Nie wiadomo, czy zostało wykonane: sprawdź to, zanim poprosisz ponownie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovado em %1$@. Não se sabe se foi feito: verifique antes de pedir outra vez."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovado em %1$@. Não se sabe se foi feito: confira antes de pedir de novo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobat pe %1$@. Nu se știe dacă s-a făcut: verificați înainte să cereți din nou."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schválené v zariadení %1$@. Nie je známe, či sa to vykonalo: pozrite sa na to skôr, než požiadate znova."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobreno v napravi %1$@. Ni znano, ali je bilo izvedeno: preverite, preden znova prosite."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U miratua te pajisja %1$@. Nuk dihet nëse u krye: kontrollojeni para se ta kërkoni përsëri."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobreno na uređaju %1$@. Ne zna se da li je izvršeno: proverite pre nego što ponovo zatražite."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อนุมัติบน %1$@ แล้ว ไม่ทราบว่าดำเนินการแล้วหรือไม่: โปรดตรวจสอบก่อนขออีกครั้ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ enjamynda tassyklandy. Ýerine ýetirilendigi ýa-da ýetirilmändigi belli däl: täzeden soramazdan öň barlaň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ cihazında onaylandı. Yapılıp yapılmadığı bilinmiyor: yeniden istemeden önce kontrol edin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ پر منظور کیا گیا۔ معلوم نہیں کہ یہ ہوا یا نہیں: دوبارہ کہنے سے پہلے اسے دیکھ لیا جائے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã phê duyệt trên %1$@. Không rõ việc này đã được thực hiện chưa: hãy xem lại trước khi yêu cầu lần nữa."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在 %1$@ 上核准。無法得知是否已執行：再次要求前請先查看。"
+          }
+        }
+      }
+    },
+    "approval.ask_approved_unknown_unnamed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت الموافقة من هاتفك. لا يُعرف إن كان قد نُفِّذ: يُرجى التحقق منه قبل طلبه مرة أخرى."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzda təsdiqləndi. Edilib-edilmədiyi məlum deyil: yenidən istəməzdən əvvəl yoxlayın."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одобрено на телефона ви. Не е ясно дали е изпълнено: проверете, преди да поискате отново."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ফোনে অনুমোদিত। এটি করা হয়েছে কি না জানা নেই: আবার চাওয়ার আগে এটি দেখে নিন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovat al teu telèfon. No se sap si s'ha fet: revisa-ho abans de tornar-ho a demanar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schváleno ve vašem telefonu. Není známo, zda se to provedlo: podívejte se na to, než požádáte znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf deinem Telefon genehmigt. Ob es ausgeführt wurde, ist nicht bekannt: Sieh es dir an, bevor du erneut fragst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approved on your phone. Whether it was done isn't known: look at it before you ask again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobado en tu teléfono. No se sabe si se hizo: revísalo antes de volver a pedirlo."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kinnitatud sinu telefonis. Pole teada, kas see tehti: vaata see üle, enne kui uuesti küsid."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approuvé sur votre téléphone. On ne sait pas si cela a été fait : vérifiez-le avant de redemander."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אושר בטלפון שלך. לא ידוע אם זה בוצע: כדאי לבדוק לפני שמבקשים שוב."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके फ़ोन पर मंज़ूर किया गया। पता नहीं कि यह हुआ या नहीं: दोबारा कहने से पहले इसे देख लें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobreno na vašem telefonu. Ne zna se je li izvršeno: provjerite prije nego što ponovno zatražite."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jóváhagyva a telefonodon. Nem tudni, megtörtént-e: nézze meg, mielőtt újra kéri."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Հաստատվեց ձեր հեռախոսում։ Հայտնի չէ՝ կատարվել է, թե ոչ. ստուգեք՝ նախքան նորից խնդրելը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disetujui di ponsel Anda. Tidak diketahui apakah sudah dilakukan: periksa sebelum meminta lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approvato sul tuo telefono. Non si sa se è stato fatto: controllalo prima di chiederlo di nuovo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートフォンで承認されました。実行されたかどうかわかりません。もう一度依頼する前に確認してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დამტკიცდა თქვენს ტელეფონზე. არ არის ცნობილი, შესრულდა თუ არა: შეამოწმეთ, სანამ ხელახლა ითხოვთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បានអនុម័តនៅលើទូរសព្ទរបស់អ្នក។ មិនដឹងថាបានធ្វើឬនៅទេ៖ សូមពិនិត្យមុនពេលស្នើម្តងទៀត។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대폰에서 승인했습니다. 완료되었는지 알 수 없습니다. 다시 요청하기 전에 확인하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ອະນຸມັດໃນໂທລະສັບຂອງທ່ານແລ້ວ. ບໍ່ຮູ້ວ່າໄດ້ເຮັດແລ້ວຫຼືບໍ່: ກະລຸນາກວດເບິ່ງກ່ອນຂໍອີກຄັ້ງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patvirtinta jūsų telefone. Nežinoma, ar tai buvo atlikta: patikrinkite prieš prašydami dar kartą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apstiprināts tavā tālrunī. Nav zināms, vai tas tika izdarīts: pārbaudi to, pirms lūdz vēlreiz."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одобрено на твојот телефон. Не се знае дали е направено: проверете пред повторно да побарате."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны утсан дээр зөвшөөрсөн. Хийгдсэн эсэх нь тодорхойгүй: дахин хүсэхээсээ өмнө шалгана уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको फोनमा स्वीकृत गरियो। यो गरियो कि गरिएन थाहा छैन: फेरि माग्नुअघि यसलाई हेर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goedgekeurd op je telefoon. Of het gedaan is, is niet bekend: bekijk het voordat je het opnieuw vraagt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatwierdzono na Twoim telefonie. Nie wiadomo, czy zostało wykonane: sprawdź to, zanim poprosisz ponownie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovado no seu telefone. Não se sabe se foi feito: verifique antes de pedir outra vez."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprovado no seu telefone. Não se sabe se foi feito: confira antes de pedir de novo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprobat pe telefonul dumneavoastră. Nu se știe dacă s-a făcut: verificați înainte să cereți din nou."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schválené vo vašom telefóne. Nie je známe, či sa to vykonalo: pozrite sa na to skôr, než požiadate znova."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobreno v vašem telefonu. Ni znano, ali je bilo izvedeno: preverite, preden znova prosite."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "U miratua te telefoni juaj. Nuk dihet nëse u krye: kontrollojeni para se ta kërkoni përsëri."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odobreno na vašem telefonu. Ne zna se da li je izvršeno: proverite pre nego što ponovo zatražite."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อนุมัติบนโทรศัพท์ของคุณแล้ว ไม่ทราบว่าดำเนินการแล้วหรือไม่: โปรดตรวจสอบก่อนขออีกครั้ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonyňyzda tassyklandy. Ýerine ýetirilendigi ýa-da ýetirilmändigi belli däl: täzeden soramazdan öň barlaň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzda onaylandı. Yapılıp yapılmadığı bilinmiyor: yeniden istemeden önce kontrol edin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کے فون پر منظور کیا گیا۔ معلوم نہیں کہ یہ ہوا یا نہیں: دوبارہ کہنے سے پہلے اسے دیکھ لیا جائے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã phê duyệt trên điện thoại của bạn. Không rõ việc này đã được thực hiện chưa: hãy xem lại trước khi yêu cầu lần nữa."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在您的手機上核准。無法得知是否已執行：再次要求前請先查看。"
           }
         }
       }

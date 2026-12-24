@@ -82,8 +82,14 @@
     <string name="approval_approving_needs_none_set_up">Təsdiq tələb edir: %1$s, heç biri qurulmayıb. Burada qurun: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Təsdiq üçün parol və %1$s lazımdır. Parolu burada qurun: %2$s, sonra əlavə edin: %3$s.</string>
     <string name="approval_ask_again">Yenidən istəyin</string>
+    <string name="approval_ask_approved_finishing">%1$s cihazında təsdiqləndi. Tamamlanır…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Telefonunuzda təsdiqləndi. Tamamlanır…</string>
+    <string name="approval_ask_approved_not_done">%1$s cihazında təsdiqləndi. Edilmədi: səbəbini görmək üçün açın.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Telefonunuzda təsdiqləndi. Edilmədi: səbəbini görmək üçün açın.</string>
     <string name="approval_ask_approved_on">%1$s cihazında təsdiqləndi.</string>
     <string name="approval_ask_approved_on_unnamed">Telefonunuzda təsdiqləndi.</string>
+    <string name="approval_ask_approved_unknown">%1$s cihazında təsdiqləndi. Edilib-edilmədiyi məlum deyil: yenidən istəməzdən əvvəl yoxlayın.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Telefonunuzda təsdiqləndi. Edilib-edilmədiyi məlum deyil: yenidən istəməzdən əvvəl yoxlayın.</string>
     <string name="approval_ask_cant_approve_here">Bu sorğunu burada təsdiqləmək olmur. Onu rədd edə bilərsiniz.</string>
     <string name="approval_ask_decline_sheet">%1$s cihazından gələn sorğunu rədd edir. Heç nə təsdiqlənmir.</string>
     <string name="approval_ask_declined_on">%1$s cihazında rədd edildi. Heç nə təsdiqlənmədi.</string>

@@ -83,8 +83,14 @@
     <string name="approval_approving_needs_none_set_up">Odobravanje traži: %1$s, a ništa od toga nije podešeno. Podesite u: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Odobravanje traži šifru uređaja i: %1$s. Podesite šifru u: %2$s, pa dodajte: %3$s.</string>
     <string name="approval_ask_again">Zatražite ponovo</string>
+    <string name="approval_ask_approved_finishing">Odobreno na uređaju %1$s. Završava se…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Odobreno na vašem telefonu. Završava se…</string>
+    <string name="approval_ask_approved_not_done">Odobreno na uređaju %1$s. Nije izvršeno: otvorite da vidite zašto.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Odobreno na vašem telefonu. Nije izvršeno: otvorite da vidite zašto.</string>
     <string name="approval_ask_approved_on">Odobreno na uređaju %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">Odobreno na vašem telefonu.</string>
+    <string name="approval_ask_approved_unknown">Odobreno na uređaju %1$s. Ne zna se da li je izvršeno: proverite pre nego što ponovo zatražite.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Odobreno na vašem telefonu. Ne zna se da li je izvršeno: proverite pre nego što ponovo zatražite.</string>
     <string name="approval_ask_cant_approve_here">Ovaj zahtev ovde nije moguće odobriti. Možete ga odbiti.</string>
     <string name="approval_ask_decline_sheet">Odbija zahtev sa uređaja %1$s. Ništa se ne odobrava.</string>
     <string name="approval_ask_declined_on">Odbijeno na uređaju %1$s. Ništa nije odobreno.</string>

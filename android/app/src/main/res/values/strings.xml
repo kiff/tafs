@@ -82,8 +82,14 @@
     <string name="approval_approving_needs_none_set_up">Approving needs %1$s, and none is set up. Set it up in %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Approving needs a passcode and %1$s. Set a passcode in %2$s, then add %3$s.</string>
     <string name="approval_ask_again">Ask again</string>
+    <string name="approval_ask_approved_finishing">Approved on %1$s. Finishing…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Approved on your phone. Finishing…</string>
+    <string name="approval_ask_approved_not_done">Approved on %1$s. It wasn\'t done: open it to see why.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Approved on your phone. It wasn\'t done: open it to see why.</string>
     <string name="approval_ask_approved_on">Approved on %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">Approved on your phone.</string>
+    <string name="approval_ask_approved_unknown">Approved on %1$s. Whether it was done isn\'t known: look at it before you ask again.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Approved on your phone. Whether it was done isn\'t known: look at it before you ask again.</string>
     <string name="approval_ask_cant_approve_here">This request can\'t be approved here. You can decline it.</string>
     <string name="approval_ask_decline_sheet">Declines the request from %1$s. Nothing is approved.</string>
     <string name="approval_ask_declined_on">Declined on %1$s. Nothing was approved.</string>

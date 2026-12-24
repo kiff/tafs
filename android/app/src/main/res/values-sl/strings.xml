@@ -84,8 +84,14 @@
     <string name="approval_approving_needs_none_set_up">Odobritev potrebuje %1$s, a nič od tega ni nastavljeno. Nastavite to v %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Odobritev potrebuje geslo in %1$s. Nastavite geslo v %2$s, nato dodajte %3$s.</string>
     <string name="approval_ask_again">Prosite znova</string>
+    <string name="approval_ask_approved_finishing">Odobreno v napravi %1$s. Zaključevanje …</string>
+    <string name="approval_ask_approved_finishing_unnamed">Odobreno v vašem telefonu. Zaključevanje …</string>
+    <string name="approval_ask_approved_not_done">Odobreno v napravi %1$s. Ni bilo izvedeno: odprite, da vidite zakaj.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Odobreno v vašem telefonu. Ni bilo izvedeno: odprite, da vidite zakaj.</string>
     <string name="approval_ask_approved_on">Odobreno v napravi %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">Odobreno v vašem telefonu.</string>
+    <string name="approval_ask_approved_unknown">Odobreno v napravi %1$s. Ni znano, ali je bilo izvedeno: preverite, preden znova prosite.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Odobreno v vašem telefonu. Ni znano, ali je bilo izvedeno: preverite, preden znova prosite.</string>
     <string name="approval_ask_cant_approve_here">Te zahteve tukaj ni mogoče odobriti. Lahko jo zavrnete.</string>
     <string name="approval_ask_decline_sheet">Zavrne zahtevo iz naprave %1$s. Nič se ne odobri.</string>
     <string name="approval_ask_declined_on">Zavrnjeno v napravi %1$s. Nič ni bilo odobreno.</string>

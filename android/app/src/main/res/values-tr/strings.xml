@@ -82,8 +82,14 @@
     <string name="approval_approving_needs_none_set_up">Onaylamak için şu gerekir: %1$s. Hiçbiri kurulu değil. Şuradan kurun: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Onaylamak için bir parola ve şu gerekir: %1$s. Şuradan bir parola belirleyin: %2$s, sonra ekleyin: %3$s.</string>
     <string name="approval_ask_again">Yeniden iste</string>
+    <string name="approval_ask_approved_finishing">%1$s cihazında onaylandı. Tamamlanıyor…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Telefonunuzda onaylandı. Tamamlanıyor…</string>
+    <string name="approval_ask_approved_not_done">%1$s cihazında onaylandı. Yapılmadı: nedenini görmek için açın.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Telefonunuzda onaylandı. Yapılmadı: nedenini görmek için açın.</string>
     <string name="approval_ask_approved_on">%1$s cihazında onaylandı.</string>
     <string name="approval_ask_approved_on_unnamed">Telefonunuzda onaylandı.</string>
+    <string name="approval_ask_approved_unknown">%1$s cihazında onaylandı. Yapılıp yapılmadığı bilinmiyor: yeniden istemeden önce kontrol edin.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Telefonunuzda onaylandı. Yapılıp yapılmadığı bilinmiyor: yeniden istemeden önce kontrol edin.</string>
     <string name="approval_ask_cant_approve_here">Bu istek burada onaylanamaz. Reddedebilirsiniz.</string>
     <string name="approval_ask_decline_sheet">%1$s cihazından gelen isteği reddeder. Hiçbir şey onaylanmaz.</string>
     <string name="approval_ask_declined_on">%1$s cihazında reddedildi. Hiçbir şey onaylanmadı.</string>
