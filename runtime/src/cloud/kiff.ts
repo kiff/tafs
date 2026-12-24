@@ -459,14 +459,16 @@ export async function trialOf(token: string, draftID: string, doFetch: Fetch = f
 /**
  * Withdraws the draft a person said no to, so no card of it can be approved any more, on any device. Only one that still
  * waits is withdrawn: one approved meanwhile is left as it is (`approved`), since a no undoes nobody's yes, and one being
- * tried or confirmed is `moving`, where nothing is done. A draft another replaced is followed to the one that waits for it.
+ * tried or confirmed is `moving`, where nothing is done. One dropped before is `gone`. A draft another replaced is followed
+ * to the one that waits for it, for a card that still asks; with `own`, for one that asks no more, it's `gone` as well.
  */
-export async function withdrawDraft(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<"withdrawn" | "approved" | "moving"> {
+export async function withdrawDraft(token: string, draftID: string, own: boolean, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<"withdrawn" | "approved" | "moving" | "gone"> {
   for (let again = false; ; again = true) {
     const d = await draftInfo(token, draftID, doFetch, base, now);
+    if (own && d?.replacedBy) return "gone";
     if (issued(d?.status)) return "approved";
     // An expired draft can't be confirmed as it stands, but it can be submitted again (redraft): it's withdrawn too.
-    if (!d || (dropped(d.status) && d.status !== "expired")) return "withdrawn";
+    if (!d || (dropped(d.status) && d.status !== "expired")) return "gone";
     if (again || (d.status !== "draft" && d.status !== "expired")) return "moving";
     try {
       await ask(token, "DELETE", `/v1/me/agent-drafts/${encodeURIComponent(d.replacedBy ?? draftID)}`, undefined, doFetch, base);

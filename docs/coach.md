@@ -443,6 +443,9 @@ other card of that draft, in any chat or on any device, can be approved afterwar
 - **Who may approve it may end it** (`cards.manage`). Anybody else's no is their own answer, and the draft stays for those who can.
 - **A no that isn't kept is never drawn as one.** KIFF not reached, or the draft being tried or confirmed just then: 503
   `no_not_kept`, with `words`, and Coach hears nothing.
+- **A no to a card that's settled ends nothing:** 409 `card_not_waiting`, with `words`. Another device may draw the old card
+  still, and the new one that took its place waits as before. A card nobody answered whose run is over ends its own draft
+  (409 `said_no`), never one that replaced it.
 - **Approved meanwhile:** 409 `already_approved`, with `words`. A no undoes nobody's yes.
 - **A change to a taf at work:** the change is dropped, and the version people have goes on.
 - **Approve on a card they said no to** answers 409 `said_no`, with `words`, for a connection's approval with no draft too.

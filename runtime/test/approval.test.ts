@@ -7909,6 +7909,58 @@ describe("a no to an approval card ends the approval, not only its card", () => 
     expect(s.withdrawn).toEqual(["ana drf_2 draft"]);
   });
 
+  it("a no to a card that's settled ends nothing: the new card that took its place waits as before", async () => {
+    // The card's draft was replaced, its card closed for it, and Coach shows a new one: another device still draws the old.
+    for (const later of [undefined, "q1"]) {
+      const s = waits();
+      const w = await (later ? two(s) : world(s, { draft: "drf_1" }));
+      s.drafts.drf_1 = { status: "replaced", replaced_by: "drf_2" };
+      s.drafts.drf_2 = { status: "draft", version: "v2", cards: ONE_CARD };
+      await w.call("POST", ANSWER, { answer: "failed: the Card draft is replaced" });
+      // Settled in the chat, or in the run alone while the question beside it waits.
+      expect(w.agents.events.get(w.stored.session)!.some((e) => e.kind === "answered" && (e.body as { id?: string }).id === "a1")).toBe(!later);
+      w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_1", draft: "drf_2" });
+      const r = await w.call("POST", ANSWER, { answer: "declined" });
+      expect([r.status, r.body.code]).toEqual([409, "card_not_waiting"]);
+      await w.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[approval a1] declined" });
+      expect(s.withdrawn).toBeUndefined();
+      expect(s.drafts.drf_2!.status).toBe("draft");
+      expect((await drawn(w, "a2"))?.answer).toBeUndefined();
+    }
+  });
+
+  it("a card settled in the chat ends nothing by a later no either once its run is kept no more", async () => {
+    const s = waits();
+    const w = await world(s, { draft: "drf_1" });
+    await w.call("POST", ANSWER, { answer: "failed: the sign-in was closed" });
+    w.agents.runs.splice(w.agents.runs.findIndex((x) => x.id === w.stored.id), 1);
+    expect((await w.call("POST", ANSWER, { answer: "declined" })).status).toBeGreaterThanOrEqual(400);
+    expect(s.withdrawn).toBeUndefined();
+  });
+
+  it("a no to a card whose run is over ends its own draft, and never the one that took its place", async () => {
+    for (const replaced of [false, true]) {
+      const s = waits();
+      const w = await world(s, { draft: "drf_1" });
+      s.drafts.drf_2 = { status: "draft", version: "v2", cards: ONE_CARD };
+      if (replaced) s.drafts.drf_1 = { status: "replaced", replaced_by: "drf_2" };
+      w.agents.runs.find((x) => x.id === w.stored.id)!.status = "COMPLETED";
+      const r = await w.call("POST", ANSWER, { answer: "declined" });
+      expect([r.status, r.body.code]).toEqual([409, replaced ? "card_not_waiting" : "said_no"]);
+      expect(s.withdrawn).toEqual(replaced ? undefined : ["ana drf_1 draft"]);
+      expect(s.drafts.drf_2!.status).toBe("draft");
+    }
+  });
+
+  it("a card shown again under its id while the first one's answer is kept is drawn open, not as the first was answered", async () => {
+    const s = waits();
+    const w = await two(s);
+    await w.call("POST", ANSWER, { answer: "declined" });
+    s.drafts.drf_2 = { status: "draft", version: "v1", cards: ONE_CARD };
+    w.agents.ask(w.stored, { type: "approval", id: "a1", grant: "g_1", draft: "drf_2" });
+    expect((await drawn(w))?.answer).toBeUndefined();
+  });
+
   it("a no of somebody who can't approve it is their own answer alone: the draft stays for those who can", async () => {
     const s = waits();
     const w = await world(s, { draft: "drf_1" });
