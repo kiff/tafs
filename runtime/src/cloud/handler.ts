@@ -78,6 +78,8 @@ import { type AccountConnection, type AppGuide, accountConnections, answeredAgen
 import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
 import { maskSecrets } from "./page-secrets.js";
+import { boundWords, keptWordsIn, type OwnWord, readWords, withoutOwnWords } from "./own-words.js";
+import { COMPONENT_ANSWER, wordsFromChat } from "./own-words-chat.js";
 import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProfile } from "./buying.js";
 import { COACH_CARDS, COACH_LINES, coachCardHeld, coachCardsDraft, coachCardsOffered, coachConnect, coachOffers, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, freshNotes, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal, coachFirstConsent, coachListed, coachStoppedFor, type GatewayConnection } from "./coach.js";
 import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_WAIT_GRANT, driveWait, driveKeys, driveWaitKey, DriveError, drivePaused, type DriveRecap, driveRecaps, DriveRefusal, driveSteps, driveStream, type DriveTool, endDrive, endSaid, endWhyOf, END_WORDS, pauseDrive, putResult, resumeDrive, startDrive } from "./drive.js";
@@ -506,6 +508,9 @@ export interface Accounts {
   put(account: string, tenant: string, secret: string): Promise<void>;
 }
 
+/** A person's own words kept with a taf (Taf.ownWords). */
+export interface KeptWords { by: string; at: string; text: string; out?: true }
+
 /** A taf, as tafs cloud keeps it. Its agent, schedule, runs and notes are kiff/agents', under the same id. */
 export interface Taf {
   id: string;
@@ -525,6 +530,13 @@ export interface Taf {
    */
   budgetCents?: number;
   ownerNotes?: string;
+  /**
+   * What its person wrote to Coach themselves for the version live now, as its instructions hold it (own-words.ts), whose
+   * it is and when it was kept. `out`: the account has more people than that one, so its instructions hold none of it;
+   * kept here for its person's own copy of their data. `ownWordsBy`: each version's, as `howBy` is.
+   */
+  ownWords?: KeptWords;
+  ownWordsBy?: Record<string, KeptWords>;
   /** The digest of the definition kiff/agents holds for it, as last written (`digest`). */
   definition?: string;
   /**
@@ -1328,6 +1340,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     if (me.capabilities.includes("cards.manage")) await within(sweepLeftovers(me, bearer(event), deps), 2000).catch((err) => console.warn(`connections sweep: ${errorKind(err)}`));
     // The account's alert devices against its people now, at most hourly.
     await within(syncAlertDevices(me, bearer(event), deps), 1500).catch((err) => console.warn(`alert devices: ${errorKind(err)}`));
+    // A person's own words leave their tafs once somebody else is on the account, at most hourly.
+    await within(syncOwnWords(me, bearer(event), records, deps), 1500).catch((err) => console.warn(`own words: ${errorKind(err)}`));
     return { tafs: await Promise.all(tafs.map((t) => view(t, me, deps, undefined, undefined, langOf(event)))), removing: await deps.removals.list(me.tenantID) };
   }
   if (parts.length === 2 && method === "POST") {
@@ -2380,7 +2394,7 @@ async function start(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<un
 }
 
 /** POST /v1/tafs's work, for the person me: from their request, or from a result tafs cloud hands over for them. */
-async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: Deps, lang?: Lang, token?: string): Promise<{ taf: unknown; session: string | null; outcome?: string; words?: string; reason?: string; check_dropped?: boolean; plan_needed?: { words: string }; not_ready?: string }> {
+async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: Deps, lang?: Lang, token?: string, said?: NewWords): Promise<{ taf: unknown; session: string | null; outcome?: string; words?: string; reason?: string; check_dropped?: boolean; plan_needed?: { words: string }; not_ready?: string }> {
   // A name draws what it says: one with a character that draws nothing or can't be seen (HIDDEN, a byte-order mark or
   // a line break included) is refused as sent, before the trim, as every field of the buying profile is.
   if (HIDDEN.test(str(body.name))) throw new HTTPError(400, "give the taf a name of one line with no hidden characters");
@@ -2563,12 +2577,13 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // Its approved tools: the setup's connection, approved before the taf was made, kept by its agent until now.
   const approvedTools = await approvedForLater(me.tenantID, agentID, deps);
   const skills = tafSkills(factsOf(approvedTools));
-  const def = definition(tafID, job, { budgetCents: budget, ownerNotes: notesText, skills, ...(handsOff.length ? { actionResults: handsOff } : {}) });
+  const ownWords = versionWords(undefined, said, true);
+  const def = definition(tafID, job, { budgetCents: budget, ownerNotes: notesText, ownWords: ownWords?.text, skills, ...(handsOff.length ? { actionResults: handsOff } : {}) });
   // Its colour: the first no other taf of the account has (kiff/tafs#91).
   const color = freeColor((await deps.tafs.list(me.tenantID)).filter((t) => !t.removing && t.job !== SETUP_JOB && t.color !== undefined).map((t) => t.color!));
   const taf: Taf = {
     id: tafID, name, job: job.id, kiffAgent: agentID, nameClaim, created: (deps.now?.() ?? new Date()).toISOString(),
-    budgetCents: def.max_cost_micro_usd / 10_000, ...(notesText ? { ownerNotes: notesText } : {}), definition: digest(def), color,
+    budgetCents: def.max_cost_micro_usd / 10_000, ...(notesText ? { ownerNotes: notesText } : {}), ...(ownWords ? { ownWords } : {}), definition: digest(def), color,
     ...(waits ? { waits: true } : {}), ...(unscheduled ? { unscheduled: true } : {}), ...(timed ? { timed: true } : {}), ...(summary ? { summary } : {}), ...(work ? { work } : {}), ...(disclose?.length ? { disclose } : {}),
     ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ...(ownerLang !== "en" ? { ownerLang } : {}), ...(ownerLangFrom ? { ownerLangFrom } : {}), ...(workCheck ? { check: workCheck } : {}),
     ...(tools.length ? { tools } : {}), ...(approvedTools.length ? { approvedTools } : {}), ...(recipe ? { recipe } : {}), ...(browse ? { browse } : {}),
@@ -3150,6 +3165,51 @@ const chatZoneKey = (tenant: string, session: string) => `${tenant}#chat-zone#${
 /** The zone Coach was told in this request (coachZone), until its chat is known (keepChatZone). */
 const zoneTold = new WeakMap<KIFFIdentity, string>();
 
+/** Where tafs cloud keeps whether a Coach chat's person is the only one on their account, as KIFF said at their last message. */
+const chatPeopleKey = (tenant: string, session: string) => `${tenant}#chat-people#${session}`;
+/** That answer in this request (onePerson), until its chat is known (keepChatZone). */
+const peopleTold = new WeakMap<KIFFIdentity, boolean>();
+/** How long it's gone by: a taf handed over later than this after their last message holds none of their words. */
+const CHAT_PEOPLE_KEPT_MS = 7 * 24 * 3600_000;
+
+/** Keeps whether a Coach chat's person is alone on their account, for the taf handed over in it with no session of theirs. */
+async function keepChatPeople(me: KIFFIdentity, session: unknown, deps: Deps): Promise<void> {
+  const one = peopleTold.get(me);
+  if (one === undefined || !deps.coach || typeof session !== "string" || !session) return;
+  const now = deps.now?.() ?? new Date();
+  await deps.coach.put(chatPeopleKey(me.tenantID, session), { one, by: me.subject, at: now.toISOString() }, new Date(now.getTime() + CHAT_PEOPLE_KEPT_MS))
+    .catch((err) => console.error(`chat people: ${errorKind(err)}`));
+}
+
+/** What a person wrote to Coach for the taf or version being handed over, whose it is and when it's kept. */
+interface NewWords { by: string; at: string; words: OwnWord[] }
+
+/**
+ * What the person wrote to Coach in this chat for what's handed over now (own-words-chat.ts), when they're the only one on
+ * their account. Undefined when that isn't known, or the chat can't be read: the taf is made as it was before, never held.
+ */
+async function newWordsOf(tenant: string, session: string, subject: string, deps: Deps): Promise<NewWords | undefined> {
+  try {
+    const people = await deps.coach?.get(chatPeopleKey(tenant, session)) as { one?: unknown; by?: unknown } | undefined;
+    if (people?.one !== true || people.by !== subject) return undefined;
+    const { events } = await deps.agents.session(tenant, session);
+    return { by: subject, at: (deps.now?.() ?? new Date()).toISOString(), words: wordsFromChat(events) };
+  } catch (err) {
+    console.error(`own words of a chat: ${errorKind(err)}`);
+    return undefined;
+  }
+}
+
+/**
+ * The words a new version holds: those of the version it's built on, then the new ones. With none to add because they
+ * aren't known, a version that rewrites the job holds none: the earlier ones would count over the newer job.
+ */
+function versionWords(held: KeptWords | undefined, said: NewWords | undefined, rewrites: boolean): KeptWords | undefined {
+  if (!said) return held && !held.out && !rewrites ? held : undefined;
+  const text = boundWords([...(held?.by === said.by ? readWords(held.text) : []), ...said.words]);
+  return text ? { by: said.by, at: said.at, text } : undefined;
+}
+
 /**
  * The zone Coach is told for a person's message, kept for what's made of it with no session: the taf a result hands over,
  * and a change of when one runs. An hour is agreed where it was said ("every evening at 8" from Paris, on an account left on
@@ -3219,7 +3279,7 @@ async function keepChatLang(me: KIFFIdentity, session: unknown, deps: Deps): Pro
 
 /** Keeps the zone Coach was told with the chat it was told in: what the person agrees there stays there, wherever they write from next. */
 async function keepChatZone(me: KIFFIdentity, session: unknown, deps: Deps): Promise<void> {
-  await keepChatLang(me, session, deps);
+  await Promise.all([keepChatLang(me, session, deps), keepChatPeople(me, session, deps)]);
   const zone = zoneTold.get(me);
   if (!zone || !deps.coach || typeof session !== "string" || !session) return;
   const now = deps.now?.() ?? new Date();
@@ -3843,6 +3903,59 @@ async function syncAlertDevices(me: { tenantID: string; subject: string; capabil
   for (const token of remove) if (unchanged(token)) { await deps.push.removeDevice(me.tenantID, token); removed++; }
   for (const d of update) if (unchanged(d.token)) { await deps.push.addDevice(me.tenantID, d); updated++; }
   console.log(JSON.stringify({ event: "alert_devices_synced", tenant: me.tenantID, removed, updated, skipped: remove.length + update.length - removed - updated }));
+}
+
+/** Whether a taf's instructions, or a version's of it that may go live, hold what its person wrote to Coach (Taf.ownWords). */
+const holdsOwnWords = (taf: Taf) => [taf.ownWords, ...Object.values(taf.ownWordsBy ?? {})].some((w) => w && !w.out);
+
+/** How often an account's people are counted for the words its tafs hold, at most. */
+const OWN_WORDS_EVERY_MS = 3600_000;
+
+/**
+ * The tafs' own words (Taf.ownWords) against the account's people as KIFF lists them now: once there's more than one, they
+ * leave each taf's instructions. With the person's own session, on their read of the tafs list, at most once an hour, and
+ * only for an account with a taf that holds some. A list without its reader looks wrong: nothing changes, and the hour
+ * isn't taken.
+ */
+async function syncOwnWords(me: { tenantID: string; subject: string }, token: string, tafs: Taf[], deps: Deps): Promise<void> {
+  const holding = tafs.filter((t) => !t.removing && holdsOwnWords(t));
+  if (!holding.length || !deps.coach || !token) return;
+  const key = `own_words#${me.tenantID}`;
+  if (await deps.coach.get(key).catch(() => undefined)) return;
+  const people = await activeMembers(token, deps.fetch, deps.kiffBase);
+  if (!people.has(me.subject)) return;
+  if (!await deps.coach.once(key, new Date((deps.now?.() ?? new Date()).getTime() + OWN_WORDS_EVERY_MS))) return;
+  if (people.size > 1) for (const t of holding) await takeOutOwnWords(me.tenantID, t.id, deps);
+}
+
+/** A stored definition without its person's own words, written over it. As it was when it holds none. */
+async function putWithoutOwnWords(tenant: string, id: string, stored: AgentDefinition, deps: Deps): Promise<AgentDefinition> {
+  if (keptWordsIn(stored.instructions) === undefined) return stored;
+  const { tenant: _t, id: _i, ...rest } = stored as AgentDefinition & { tenant?: string; id?: string };
+  const next: AgentDefinition = { ...rest, instructions: withoutOwnWords(stored.instructions) };
+  await deps.agents.putAgent(tenant, id, next);
+  return next;
+}
+
+/**
+ * Takes what its person wrote to Coach out of a taf's instructions, for somebody else is on the account: every run reads
+ * the same instructions, whoever asks. Each version's is marked, so one that goes live later has it taken out too
+ * (keepNotes). Kept on the record for its person's own copy of their data. A failure leaves it for the next message or
+ * read of the list.
+ */
+async function takeOutOwnWords(tenant: string, id: string, deps: Deps): Promise<void> {
+  try {
+    const taf = await deps.tafs.get(tenant, id);
+    if (!taf || taf.removing || !holdsOwnWords(taf)) return;
+    const stored = await deps.agents.getAgent(tenant, id);
+    if (!stored) return;
+    const next = await putWithoutOwnWords(tenant, id, stored, deps);
+    const by = taf.ownWordsBy ? Object.fromEntries(Object.entries(taf.ownWordsBy).map(([n, w]) => [n, { ...w, out: true as const }])) : undefined;
+    // A record out of step with what was stored (a switch or an Upgrade under way) stays so, for the Upgrade to see.
+    await deps.tafs.putIf(tenant, { ...taf, ...(taf.ownWords ? { ownWords: { ...taf.ownWords, out: true as const } } : {}), ...(by ? { ownWordsBy: by } : {}), ...(taf.definition === digest(stored) ? { definition: digest(next) } : {}) }, taf);
+  } catch (err) {
+    console.error(`own words, ${id}:`, errorKind(err));
+  }
 }
 
 /** How often an account's leftover connections are looked for, at most. */
@@ -8620,11 +8733,17 @@ const PEOPLE_READ_MS = 1500;
 
 /**
  * Whether the person is the only one on the account (onlyMember), for their message to a taf (RunAt.onePerson). False when it
- * can't be counted. Never asked for Coach, whose chats hear nothing of it.
+ * can't be counted. Coach's chats hear nothing of it: there it's kept with the chat, for the words of theirs a taf made in
+ * it may hold (newWordsOf). A taf that holds somebody's words loses them before this run when the person isn't them, or isn't alone.
  */
 async function onePerson(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<boolean> {
-  if (taf.job === SETUP_JOB) return false;
-  return (await within(onlyMember(me.subject, bearer(event), deps.fetch, deps.kiffBase), PEOPLE_READ_MS).catch(() => undefined)) === true;
+  const one = await within(onlyMember(me.subject, bearer(event), deps.fetch, deps.kiffBase), PEOPLE_READ_MS).catch(() => undefined);
+  if (taf.job === SETUP_JOB) {
+    if (one !== undefined) peopleTold.set(me, one);
+    return false;
+  }
+  if (holdsOwnWords(taf) && (one === false || [taf.ownWords, ...Object.values(taf.ownWordsBy ?? {})].some((w) => w && w.by !== me.subject))) await takeOutOwnWords(me.tenantID, taf.id, deps);
+  return one === true;
 }
 
 async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: string, deps: Deps, key?: string, notify?: Notify, typed?: string): Promise<unknown> {
@@ -9252,7 +9371,7 @@ function keepBothOf(v: unknown): string[] | undefined {
   return apps.length ? apps : undefined;
 }
 
-async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf: Taf, deps: Deps, event?: HTTPEvent): Promise<{ version: number }> {
+async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf: Taf, deps: Deps, event?: HTTPEvent, said?: NewWords): Promise<{ version: number }> {
   const note = str(body.note).trim();
   if (!note || note.length > VERSION_NOTE) throw new HTTPError(400, `say what changed in 1 to ${VERSION_NOTE} characters`);
   const notesSent = body.notes === undefined || body.notes === null ? undefined : str(body.notes).trim();
@@ -9311,11 +9430,13 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   // How it browses under this version, when the improvement says (Coach's pick changed with the way): kept per version.
   let browse: Browse | undefined;
   try { browse = browseOf(body.browse) ?? base?.browse; } catch (err) { throw new HTTPError(400, (err as Error).message); }
+  const held = base && !base.live ? taf.ownWordsBy?.[String(base.n)] : taf.ownWords;
+  const ownWords = versionWords(held, said, body.how !== undefined || notesSent !== undefined || summarySent !== undefined);
   let def: AgentDefinition;
   try {
     // An improvement's sender name is this version's: the live taf takes it once it's installed (keepNotes).
     // A new version speaks the account's language as kept now; the live taf takes it once it's installed (keepNotes).
-    def = definition(taf.id, { ...jobOf({ ...built, ownerLang: saidLang(body.owner_lang) ?? await languageKept(me.tenantID, deps) }), ...(writesFor ? { writesFor } : {}) }, { budgetCents: taf.budgetCents, ownerNotes: notes === undefined ? taf.ownerNotes : notes || undefined, actionResults, skills: tafSkills(factsOf(taf.approvedTools)) });
+    def = definition(taf.id, { ...jobOf({ ...built, ownerLang: saidLang(body.owner_lang) ?? await languageKept(me.tenantID, deps) }), ...(writesFor ? { writesFor } : {}) }, { budgetCents: taf.budgetCents, ownerNotes: notes === undefined ? taf.ownerNotes : notes || undefined, actionResults, ownWords: ownWords?.text, skills: tafSkills(factsOf(taf.approvedTools)) });
   } catch (err) {
     throw new HTTPError(409, `its definition can't be built: ${(err as Error).message}`);
   }
@@ -9344,11 +9465,11 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   // A taf stored before versions has none listed: what's live then is version 1.
   // Every version of a taf with its own job records what it works from, so going back to any of them brings that back.
   const kept = sources ?? (taf.job === CUSTOM ? taf.work?.sources ?? [] : undefined);
-  const listed = (summary && !taf.summaries) || (kept && !taf.sourcesBy) || (how && !taf.howBy) ? (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions : undefined;
+  const listed = (summary && !taf.summaries) || (kept && !taf.sourcesBy) || (how && !taf.howBy) || taf.ownWords ? (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions : undefined;
   const live = listed ? listed.find((v) => v.live)?.n ?? (listed.length === 0 ? 1 : undefined) : undefined;
   await storeTafSkills(me.tenantID, def.skills ?? [], deps);
   const n = await agentsCall(() => deps.agents.createVersion(me.tenantID, taf.id, { definition: def, note, by: "setup", by_kind: "agent", ...(draft ? { draft } : {}) }));
-  if (from || tryWith || summary || kept || browse || keepBoth || how || base) {
+  if (from || tryWith || summary || kept || browse || keepBoth || how || base || ownWords) {
     // Kept so the same result hands over this version again, with what to
     // try it with and what it does. A record that changed meanwhile is read again once.
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -9362,7 +9483,9 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
       const browseBy = browse ? { ...(live !== undefined && cur.browse && cur.browseBy?.[String(live)] === undefined ? { [String(live)]: cur.browse } : {}), ...cur.browseBy, [String(n)]: browse } : undefined;
       // Its job's instructions too: the live version's own first ("" for none), so going back to it brings them back.
       const howBy = how ? { ...(live !== undefined && cur.howBy?.[String(live)] === undefined ? { [String(live)]: cur.work?.instructions ?? "" } : {}), ...cur.howBy, [String(n)]: how } : undefined;
-      const next = { ...cur, ...(base ? { builtOn: { ...cur.builtOn, [String(n)]: base.n } } : {}), ...(howBy ? { howBy } : {}), ...(from ? { versionsFrom: { ...cur.versionsFrom, [from]: n } } : {}), ...(tryWith ? { tries: { ...cur.tries, [String(n)]: tryWith } } : {}), ...(summaries ? { summaries } : {}), ...(sourcesBy ? { sourcesBy } : {}), ...(browseBy ? { browseBy } : {}), ...(keepBoth ? { keepBothBy: { ...cur.keepBothBy, [String(n)]: keepBoth } } : {}) };
+      // What its person wrote to Coach, with the live version's own kept too.
+      const ownWordsBy = ownWords || cur.ownWords ? { ...(live !== undefined && cur.ownWords ? { [String(live)]: cur.ownWords } : {}), ...cur.ownWordsBy, ...(ownWords ? { [String(n)]: ownWords } : {}) } : undefined;
+      const next = { ...cur, ...(ownWordsBy ? { ownWordsBy } : {}), ...(base ? { builtOn: { ...cur.builtOn, [String(n)]: base.n } } : {}), ...(howBy ? { howBy } : {}), ...(from ? { versionsFrom: { ...cur.versionsFrom, [from]: n } } : {}), ...(tryWith ? { tries: { ...cur.tries, [String(n)]: tryWith } } : {}), ...(summaries ? { summaries } : {}), ...(sourcesBy ? { sourcesBy } : {}), ...(browseBy ? { browseBy } : {}), ...(keepBoth ? { keepBothBy: { ...cur.keepBothBy, [String(n)]: keepBoth } } : {}) };
       if (await deps.tafs.putIf(me.tenantID, next, cur)) break;
     }
   }
@@ -10649,9 +10772,16 @@ async function draftFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, version: A
  * rebuilds a taf from this record, so it never reverts a version's
  * instructions. A record that changed meanwhile is left for the next switch.
  */
-async function keepNotes(me: Pick<KIFFIdentity, "tenantID">, taf: Taf, n: number, deps: Deps): Promise<void> {
+async function keepNotes(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf: Taf, n: number, deps: Deps): Promise<void> {
   try {
-    const { definition: live } = await deps.agents.getVersion(me.tenantID, taf.id, n);
+    let { definition: live } = await deps.agents.getVersion(me.tenantID, taf.id, n);
+    // Its person's own words are the live version's, as the record keeps them by version. Ones the record doesn't have, or
+    // has taken out for somebody else on the account, leave its instructions now.
+    const text = typeof live.instructions === "string" ? keptWordsIn(live.instructions) : undefined;
+    const theirs = text === undefined ? undefined : taf.ownWordsBy?.[String(n)] ?? [taf.ownWords, ...Object.values(taf.ownWordsBy ?? {})].find((w) => w?.text === text);
+    // Somebody else puts it live: there's more than one person on the account.
+    const ownWords = theirs && theirs.by !== me.subject ? { ...theirs, out: true as const } : theirs;
+    if (text !== undefined && (!ownWords || ownWords.out)) live = await putWithoutOwnWords(me.tenantID, taf.id, live, deps);
     const notes = typeof live.instructions === "string" ? ownerNotesIn(live.instructions) : undefined;
     const dial = taf.knobs?.[String(n)];
     const actionResults = dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults;
@@ -10685,10 +10815,11 @@ async function keepNotes(me: Pick<KIFFIdentity, "tenantID">, taf: Taf, n: number
     // made before its own summary reached its definition went live with the old line, and the record called it current).
     const next: Taf = { ...named, definition: digest(live) };
     if (notes) next.ownerNotes = notes; else delete next.ownerNotes;
+    if (ownWords) next.ownWords = ownWords; else delete next.ownWords;
     // What it does now is what the live version does, when Coach said so for it.
     const summary = taf.summaries?.[String(n)];
     if (summary) next.summary = summary; else if (summary === "") delete next.summary;
-    if (next.ownerNotes !== taf.ownerNotes || next.definition !== taf.definition || next.summary !== taf.summary || next.writesFor !== taf.writesFor || next.ownerLang !== taf.ownerLang || next.ownerLangFrom !== taf.ownerLangFrom ||
+    if (next.ownerNotes !== taf.ownerNotes || JSON.stringify(next.ownWords) !== JSON.stringify(taf.ownWords) || next.definition !== taf.definition || next.summary !== taf.summary || next.writesFor !== taf.writesFor || next.ownerLang !== taf.ownerLang || next.ownerLangFrom !== taf.ownerLangFrom ||
       JSON.stringify(next.work?.sources ?? []) !== JSON.stringify(taf.work?.sources ?? []) || JSON.stringify(next.browse) !== JSON.stringify(taf.browse) ||
       (next.work?.instructions ?? "") !== (taf.work?.instructions ?? "")) await deps.tafs.putIf(me.tenantID, next, taf);
   } catch (err) {
@@ -12011,12 +12142,6 @@ async function chats(me: KIFFIdentity, taf: Taf, deps: Deps, archivedOnly = fals
     return [{ session: s.id, started: iso(started), updated: iso(updated), title, ...(setAside[i] && !turns ? { set_aside: true as const } : {}) }];
   });
 }
-
-/**
- * The owner's answer to a component, as the app writes it (contract 1 on
- * kiff/agents#91): "[<type> <id>] <answer>", such as "[approval connect-stripe] declined".
- */
-const COMPONENT_ANSWER = /^\[(?:steps|notice|confirm|questions|approval|sign_in|result) ([^\]\s]+)\]/;
 
 /**
  * A chat's title (kiff/tafs#82): the owner's first message that isn't a component's
@@ -17537,6 +17662,7 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
   try {
     // The key the apps make it under, so a version an app makes for the same result is this one.
     const what = want.draft || createHash("sha256").update(want.note ?? "").digest("hex").slice(0, 16);
+    const words = await newWordsOf(tenant, r.session, me.subject, deps);
     const { version } = await makeVersion({
       note: want.note, notes: want.notes, draft: want.draft, try: want.try, agent: want.agent, from: `${cardID}|${what}`, ...(writesFor ? { writes_for: writesFor } : {}),
       ...(want.sources !== undefined ? { sources: want.sources } : {}),
@@ -17545,7 +17671,7 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
       ...(typeof want.summary === "string" ? { summary: want.summary } : {}),
       ...(typeof want.owner_lang === "string" ? { owner_lang: want.owner_lang } : {}),
       ...(want.keep_both !== undefined ? { keep_both: want.keep_both } : {}),
-    }, me, taf, deps);
+    }, me, taf, deps, undefined, words);
     return { version };
   } catch (err) {
     if (err instanceof HTTPError && err.status >= 400 && err.status < 500) return { failed: err.message };
@@ -17648,6 +17774,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
   const zone = await keptPersonZone(tenant, access.requester.id, deps, r.session);
   const me: KIFFIdentity = { tenantID: tenant, subject: access.requester.id, apiKey: false, agentID: "", capabilities: ["cards.manage"], ...(zone ? { timeZone: zone } : {}) };
   try {
+    const words = await newWordsOf(tenant, r.session, me.subject, deps);
     const out = await makeTaf({
       name: taf.name, from_setup: true, draft_id: taf.draft,
       // A hand-off the result names is held to the one the owner approved with this draft (handsOffAt).
@@ -17667,7 +17794,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
       ...(taf.tools ? { tools: taf.tools } : {}),
       // The recipe Coach built it from, when the result names one: kept for its estimate.
       ...(typeof taf.recipe === "string" ? { recipe: taf.recipe } : {}),
-    }, me, deps);
+    }, me, deps, undefined, undefined, words);
     const id = (out.taf as { id: string }).id;
     // The answer to a result carries only the taf's id, so a first check that couldn't read reaches Coach as a line
     // it reads with the owner's next message: Coach drafted that check, and fixes it.
