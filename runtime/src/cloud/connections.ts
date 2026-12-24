@@ -491,13 +491,22 @@ const TAF_NAME_MAX = 60;
 export const tafNameLine = (name: string): string => line(name, TAF_NAME_MAX);
 
 /**
+ * Coach may not have its own tools yet, and then it can't read what a taf is told: it asked a person to paste their taf's
+ * instructions, which nobody has seen, and Improve was named only after a refusal (24 Dec). Said to every Coach, and true
+ * with its tools or without.
+ */
+const CHANGE_READS_FIRST = "To change what one of them is told, read it first: taf_check's setup, or what this chat opened with. " +
+  "With neither (taf_check may not be among your tools), say so in your first answer: you can't change that from here, so they open the taf, press Improve and say it there. " +
+  "Write them the change in one sentence, ready to say. Never ask them for its instructions: they've never seen them. A figure or a tool alone needs no read.";
+
+/**
  * How many tafs the person may give work to, as Coach reads it, and no name: names in other languages, said ahead of the
  * person's first words, had Coach answer an English sentence in German and in French (23 Dec). A hand-off names a taf as
  * the person names it, and tafs cloud finds the one it is (handsOffIds). None: no line.
  */
 export function tafsCountLine(count: number): string | undefined {
   if (count < 1) return undefined;
-  return `This person can give work to ${count} ${count === 1 ? "taf" : "tafs"} (from tafs cloud). To hand a new taf's result to one, name it in hands_off as the person names it.`;
+  return `This person can give work to ${count} ${count === 1 ? "taf" : "tafs"} (from tafs cloud). To hand a new taf's result to one, name it in hands_off as the person names it. ${CHANGE_READS_FIRST}`;
 }
 
 /** A name as a person may write it: one form, spaces as one, case aside. */

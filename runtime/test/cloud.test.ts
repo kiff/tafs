@@ -12,7 +12,7 @@ import { ko } from "../src/cloud/words/ko.js";
 import { AgentsError, type Looked, type SessionEvent } from "../src/cloud/agents.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { jobOf, SETUP_JOB, withDisclose } from "../src/cloud/definition-of.js";
-import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
+import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
 import { runUpgrade, upgradeDefinitions, upgradeTenants } from "../src/cloud/upgrade.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
@@ -6476,13 +6476,14 @@ describe("a taf's versions (kiff/tafs#107)", () => {
   it("refuses a version whose Card has a tool with no line to read, at try, switch and going live, and switches one that says each", async () => {
     const w = twoVersions();
     w.account.connections = [{ name: "list_customers_aaa1", read_only: true, class: "read" }, { name: "list_orders_aaa1", read_only: true, class: "read" }];
-    const draft = (lines: unknown, status = "draft") => { w.account.drafts = { drf_v2: { status, agent_id: "rae", cards: [{ id: "reads", lines, on_exceed: "refuse",
+    const draft = (lines: unknown, status = "draft", drawn?: unknown) => { w.account.drafts = { drf_v2: { status, agent_id: "rae", ...(drawn ? { category_lines: drawn } : {}), cards: [{ id: "reads", lines, on_exceed: "refuse",
       grants: [{ action: "list_customers_aaa1" }, { action: "list_orders_aaa1" }], aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] }] } as never }; };
     const step = async (way: string) => (await call(w, "POST", `/v1/tafs/${RAE}/versions/2/${way}`, { token: "ana" })).body;
-    for (const lines of [null, ["Reads your customers"]]) {
-      draft(lines);
+    // KIFF has no words for the Card, or a term of it isn't among the lines its owner reads.
+    for (const [lines, drawn] of [[null], [["Reads your customers", "Reads your orders"], [{ group: "goes_ahead", category: "limit", words: "Reads your customers" }]]]) {
+      draft(lines, "draft", drawn);
       for (const way of ["try", "switch"]) expect(await step(way), `${way} ${JSON.stringify(lines)}`).toMatchObject({ code: "card_unworded", words: wordsIn("en").approval_card_unworded });
-      draft(lines, "confirmed");
+      draft(lines, "confirmed", drawn);
       expect(await step("live"), JSON.stringify(lines)).toMatchObject({ code: "card_unworded" });
     }
     expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
@@ -12501,7 +12502,10 @@ describe("the account's connections a Coach conversation starts with", () => {
   /** This describe's clock, for the time-zone line every message carries. */
   const AT_COACH = new Date("2026-10-29T10:00:00Z");
   // How many tafs this person may give work to, and no name (23 Dec: names before a person's words turned Coach's language).
-  const TAFS_SEEN = "This person can give work to 3 tafs (from tafs cloud). To hand a new taf's result to one, name it in hands_off as the person names it.";
+  const TAFS_SEEN = "This person can give work to 3 tafs (from tafs cloud). To hand a new taf's result to one, name it in hands_off as the person names it. " +
+    "To change what one of them is told, read it first: taf_check's setup, or what this chat opened with. " +
+    "With neither (taf_check may not be among your tools), say so in your first answer: you can't change that from here, so they open the taf, press Improve and say it there. " +
+    "Write them the change in one sentence, ready to say. Never ask them for its instructions: they've never seen them. A figure or a tool alone needs no read.";
   const setUp = () => {
     const w = world();
     // kiff/agents' live chat and tafs cloud's read of it keep the same time.
@@ -14104,37 +14108,37 @@ describe("a result whose hand-over failed on a field Coach wrote, as the apps re
   it("is one card for one taf: the try that was refused is left out once Coach shows it again", () => {
     const now = new Date("2026-11-26T02:35:00Z");
     const again = "2026-11-26T02:34:28Z";
-    const made = oneHandOver([result("result-1", 1, fixed), result("result-2", 2, { taf_id: "taf_1" }, again)], now, "en");
+    const made = oneHandOver([result("result-1", 1, fixed), result("result-2", 2, { taf_id: "taf_1" }, again)], now, "en", []);
     expect(ids(made)).toEqual(["result-2"]);
     expect(made[0]!.answer!.outcome).toEqual({ taf_id: "taf_1" });
     // Refused twice: the last try stands alone, as setting up.
-    const twice = oneHandOver([result("result-1", 1, fixed), result("result-2", 2, fixed, again)], now, "en");
+    const twice = oneHandOver([result("result-1", 1, fixed), result("result-2", 2, fixed, again)], now, "en", []);
     expect(ids(twice)).toEqual(["result-2"]);
     expect(twice[0]!.answer!.outcome).toBeUndefined();
     // Shown again and not answered yet: the one being handed over stands.
     const { answer: _none, ...open } = result("result-2", 2, undefined, again);
-    expect(ids(oneHandOver([result("result-1", 1, fixed), open], now, "en"))).toEqual(["result-2"]);
+    expect(ids(oneHandOver([result("result-1", 1, fixed), open], now, "en", []))).toEqual(["result-2"]);
     // Shown again, and refused for a reason that's the person's own: that reason stands, once.
     const role = { failed: "your role on this KIFF account can't manage Cards now" };
-    expect(oneHandOver([result("result-1", 1, fixed), result("result-2", 2, role, again)], now, "en").map((c) => c.answer!.outcome)).toEqual([role]);
+    expect(oneHandOver([result("result-1", 1, fixed), result("result-2", 2, role, again)], now, "en", []).map((c) => c.answer!.outcome)).toEqual([role]);
   });
 
   it("is one card when Coach hands over a taf that's made already, and one for each version", () => {
     const now = new Date("2026-11-26T02:35:00Z");
-    expect(ids(oneHandOver([result("result-1", 1, { taf_id: "taf_1" }), result("result-2", 2, { taf_id: "taf_1" })], now, "en"))).toEqual(["result-1"]);
-    expect(ids(oneHandOver([result("result-1", 1, { taf_id: "taf_1" }), result("result-2", 2, { version: 2 }), result("result-3", 3, { version: 3 })], now, "en"))).toEqual(["result-1", "result-2", "result-3"]);
+    expect(ids(oneHandOver([result("result-1", 1, { taf_id: "taf_1" }), result("result-2", 2, { taf_id: "taf_1" })], now, "en", []))).toEqual(["result-1"]);
+    expect(ids(oneHandOver([result("result-1", 1, { taf_id: "taf_1" }), result("result-2", 2, { version: 2 }), result("result-3", 3, { version: 3 })], now, "en", []))).toEqual(["result-1", "result-2", "result-3"]);
   });
 
   it("reads as setting up within the hand-over's hold, with nothing failed shown", () => {
     const shown = [result("result-1", 1, fixed)];
-    oneHandOver(shown, new Date("2026-11-26T02:40:00Z"), "en");
+    oneHandOver(shown, new Date("2026-11-26T02:40:00Z"), "en", []);
     expect(shown[0]!.answer!.outcome).toBeUndefined();
   });
 
   it("with no retry past the hold, says in the reader's language that Coach's hand-over wasn't finished", () => {
     for (const [lang, words] of [["en", "Coach's hand-over wasn't finished"], ["fr", "la transmission par Coach n'a pas été terminée"]] as const) {
       const shown = [result("result-1", 1, fixed)];
-      oneHandOver(shown, new Date("2026-11-26T02:45:00Z"), lang);
+      oneHandOver(shown, new Date("2026-11-26T02:45:00Z"), lang, []);
       expect(shown[0]!.answer!.outcome).toEqual({ failed: words });
       expect(JSON.stringify(shown)).not.toContain("check.items");
     }
@@ -14144,10 +14148,10 @@ describe("a result whose hand-over failed on a field Coach wrote, as the apps re
     const owner = { failed: "your role on this KIFF account can't manage Cards now" };
     const other: ThreadComponent = { ...result("result-2", 2, { taf_id: "taf_2" }), component: { type: "result", id: "result-2", taf: { agent: "other-x", name: "Other" } } };
     const shown = [result("result-1", 1, owner), other];
-    oneHandOver(shown, new Date("2026-11-26T03:00:00Z"), "en");
+    oneHandOver(shown, new Date("2026-11-26T03:00:00Z"), "en", []);
     expect(shown[0]!.answer!.outcome).toEqual(owner);
     const lone = [result("result-1", 1, fixed), other];
-    oneHandOver(lone, new Date("2026-11-26T03:00:00Z"), "en");
+    oneHandOver(lone, new Date("2026-11-26T03:00:00Z"), "en", []);
     expect(lone[0]!.answer!.outcome).toEqual({ failed: "Coach's hand-over wasn't finished" });
   });
 
@@ -14155,7 +14159,7 @@ describe("a result whose hand-over failed on a field Coach wrote, as the apps re
   // again." (coach.coach_knows), in builds that can't change: the line past the hold is a fact that reads right between them.
   it("past the hold, the line reads as a fact before the apps' fixed \"Coach knows, and hands it over again.\"", () => {
     const shown = [result("result-1", 1, fixed)];
-    oneHandOver(shown, new Date("2026-11-26T02:45:00Z"), "en");
+    oneHandOver(shown, new Date("2026-11-26T02:45:00Z"), "en", []);
     const why = (shown[0]!.answer!.outcome as { failed: string }).failed;
     expect(`Order rows wasn't set up: ${why}. Coach knows, and hands it over again.`).toBe(
       "Order rows wasn't set up: Coach's hand-over wasn't finished. Coach knows, and hands it over again.");
@@ -14170,15 +14174,41 @@ describe("a result whose hand-over failed on a field Coach wrote, as the apps re
       component: { type: "result", id, taf: { agent: "order-rows-x", name: "Order rows", improves: "taf_1" } },
       answer: { state: "answered", words: "", at: when, outcome: outcome as never },
     });
-    const made = oneHandOver([improves("result-1", 1, fixed), improves("result-2", 2, { version: 3 }, "2026-11-26T02:34:28Z")], new Date("2026-11-26T02:35:00Z"), "en");
+    const made = oneHandOver([improves("result-1", 1, fixed), improves("result-2", 2, { version: 3 }, "2026-11-26T02:34:28Z")], new Date("2026-11-26T02:35:00Z"), "en", []);
     expect(made.map((c) => c.answer!.outcome)).toEqual([{ version: 3 }]);
     const waiting = [improves("result-1", 1, fixed)];
-    oneHandOver(waiting, new Date("2026-11-26T02:40:00Z"), "en");
+    oneHandOver(waiting, new Date("2026-11-26T02:40:00Z"), "en", []);
     expect(waiting[0]!.answer!.outcome).toBeUndefined();
     const lapsed = [improves("result-1", 1, fixed)];
-    oneHandOver(lapsed, new Date("2026-11-26T02:45:00Z"), "de");
+    oneHandOver(lapsed, new Date("2026-11-26T02:45:00Z"), "de", []);
     expect(lapsed[0]!.answer!.outcome).toEqual({ failed: "die Übergabe von Coach wurde nicht abgeschlossen" });
     expect(JSON.stringify([made, waiting, lapsed])).not.toContain("check.items");
+  });
+
+  // 24 Dec: a change refused in a second kept a card headed as the taf's new version, under Coach's "that didn't go through".
+  it("an improvement sent back has no card once Coach has written after it in that chat, and nobody else's words take it away", () => {
+    const later = "2026-11-26T02:34:28Z";
+    const words = (o: Partial<ThreadMessage> = {}): ThreadMessage => ({ id: "r1.9", at: later, from: "taf", kind: "message", text: "It didn't go through.", session: "s1", ...o });
+    const improves = (outcome: unknown = fixed, taf: Record<string, unknown> = { agent: "order-rows-x" }): ThreadComponent => ({
+      at, session: "s1", run: "r1", seq: 1,
+      component: { type: "result", id: "result-1", taf: { name: "Order rows", improves: "taf_1", ...taf } },
+      answer: { state: "answered", words: "", at, outcome: outcome as never },
+    });
+    const shown = (c: ThreadComponent, said: ThreadMessage[], now = "2026-11-26T02:35:00Z") => oneHandOver([c], new Date(now), "en", said).map((x) => x.answer!.outcome);
+    expect(shown(improves(), [words()])).toEqual([]);
+    expect(shown(improves(), [words()], "2026-11-26T02:45:00Z")).toEqual([]);
+    for (const other of [words({ at }), words({ from: "owner" }), words({ session: "s2" }), words({ kind: "continued", note: true })]) {
+      expect(shown(improves(), [other])).toEqual([undefined]);
+      expect(shown(improves(), [other], "2026-11-26T02:45:00Z")).toEqual([{ failed: "Coach's hand-over wasn't finished" }]);
+    }
+    // A version that was made, the person's own reason and a new taf's try stand as they are.
+    const role = { failed: "your role on this KIFF account can't manage Cards now" };
+    expect(shown(improves({ version: 3 }), [words()])).toEqual([{ version: 3 }]);
+    expect(shown(improves(role), [words()])).toEqual([role]);
+    expect(shown(result("result-1", 1, fixed), [words()])).toEqual([undefined]);
+    // Named by `improves` alone, Coach's own words to fix are nobody's to read, and a later one takes its place.
+    expect(shown(improves(fixed, {}), [])).toEqual([undefined]);
+    expect(oneHandOver([improves(fixed, {}), { ...improves({ version: 3 }, {}), seq: 2 }], new Date(later), "en", []).map((x) => x.answer!.outcome)).toEqual([{ version: 3 }]);
   });
 });
 
@@ -15348,6 +15378,8 @@ describe("Coach's improve builds on the newest version", () => {
       expect(failed).toContain(`taf_check {taf: "${RAE}"}`);
       expect(failed).toContain("at version 2 (not installed yet)");
       expect(failed).not.toContain("Kiff Agents OÜ");
+      expect(failed).toContain("they open the taf, press Improve and say it there");
+      expect(failed).toContain("never ask them for its instructions");
       expect((await read()).setup).toEqual({ version: 2, live: false, notes: NEWEST });
       result(REWRITTEN);
       await note();
@@ -15356,6 +15388,25 @@ describe("Coach's improve builds on the newest version", () => {
       expect(w.tafs.held.get(`t_acme#${RAE}`)?.rewords).toEqual([v.n]);
       expect(await said(v.n)).toBe("Says who sent each one. Everything else stays the same. Its instructions change in this version.");
       expect(await said(v.n, "de")).toBe("Says who sent each one. Everything else stays the same. In dieser Version ändern sich seine Anweisungen.");
+    });
+
+    it("draws no card for one refused once Coach has said so, and the log says why it was sent back, with no words of it", async () => {
+      const { w, run, result, note, answer } = await withNewer();
+      result(REWRITTEN);
+      const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+      await note();
+      const back = log.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("handover_sent_back"));
+      log.mockRestore();
+      expect(back.map((l) => JSON.parse(l))).toEqual([{ event: "handover_sent_back", run: run.id, why: "setup_unread" }]);
+      const events = w.agents.events.get(run.session)!;
+      const push = (kind: string, body: unknown) => events.push({ session: run.session, run: run.id, seq: Math.max(...events.map((e) => e.seq)) + 1, time: new Date(w.now.getTime() + events.length * 1000).toISOString(), kind, body } as never);
+      push("component", { type: "result", id: "v", text: "Done.", taf: { agent: "rae", name: "Rae", improves: RAE, ...REWRITTEN } });
+      push("answered", { id: "v", type: "result", answer: answer()!.answer, answered_by: "tafs cloud" });
+      const cards = async () => (await call(w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana" })).body.components as ThreadComponent[];
+      expect((await cards()).map((c) => c.component.type)).toEqual(["result"]);
+      push("agent_message", { text: "I can't change that from here: open Rae, press Improve and say it there." });
+      Object.assign(w.agents.runs.find((r) => r.id === run.id)!, { status: "COMPLETED", requirements: [] });
+      expect(await cards()).toEqual([]);
     });
 
     it("refuses one read at version 1 when version 2 went live meanwhile, until it's read again", async () => {

@@ -64,7 +64,7 @@ interface Services {
   /** KIFF's gateway list can't be read (a 503): a check that needs the classes reads again. */
   connectionsDown?: boolean;
   grants: unknown[];
-  drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string; replaced_by?: string; connections?: unknown; category_lines?: unknown }>;
+  drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string; replaced_by?: string; connections?: unknown; category_lines?: unknown; terms?: unknown }>;
   /** Each time planque was asked to connect a job's apps, as asked: its path, session and proof. */
   connects?: Array<{ path: string; session: string; proof?: string }>;
   /** planque's connect fails with this status; -1 is a network that never answered. Unset, it connects as planque does. */
@@ -413,6 +413,14 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
 
 const ASK = `/v1/tafs/${COACH}/components/a1/approval`;
 
+
+/**
+ * Drafts as KIFF itself serves them for the rules both services read (kiff/cloud contract/testdata/rules.json), so that a new
+ * sentence of KIFF's fails here and not on a person. One total over two tools was refused so: the line drawn names the tools,
+ * and the Card's own line, read alone, doesn't.
+ */
+const SERVED = JSON.parse(readFileSync(new URL("./fixtures/kiff-drafts-served.json", import.meta.url), "utf8")) as Array<{ name: string; cards: Array<{ id: string; lines: string[]; grants: Array<{ action: string; title: string }> }>;
+  category_lines: Array<{ category: string; words: string }>; terms: Record<string, string[]>; rules: CardRule[]; rules_digest: string; holds: HeldTool[] }>;
 
 describe("an approval card: tafs cloud decides what needs signing", () => {
   it("a new connection: one message for the device's key, and planque's approve body as the phone must send it", async () => {
@@ -1658,7 +1666,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] };
     const kiffs = [{ group: "goes_ahead", category: "read", words: "Reads your customers" }, { group: "cant", category: "limit", words: "KIFF stops it if it runs away" }];
     const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [{ ...reads, lines: ["Look up customers", "KIFF stops it if it runs away"] }], category_lines: kiffs } as never;
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [{ ...reads, lines: ["Look up customers", "KIFF stops it if it runs away"] }], category_lines: kiffs, terms: { c1: ["KIFF stops it if it runs away"] } };
     expect(await ask()).toMatchObject({ outcome: "sign" });
   });
 
@@ -1677,43 +1685,56 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     }
   });
 
-  // The person signs KIFF's lines, and the apps draw them by kind in the place of each Card's own. So each term a Card holds is
-  // among the lines drawn, held as data, KIFF's string to KIFF's string: what isn't there is signed unread. On what KIFF
-  // really writes (kiff/cloud at 494e609, in English), since a check made on lines of ours missed KIFF's own stop.
-  it("puts a Card to a signature only where each thing it holds is a line the person reads", async () => {
-    const real = JSON.parse(readFileSync(new URL("./fixtures/kiff-card-lines.json", import.meta.url), "utf8")) as Array<{ name: string; card: { id: string; lines: string[] }; terms: string[] }>;
-    const kind = { category: "money", words: "Take payments: goes ahead" }, closed = { category: "closed", words: "Everything else: can't" };
-    const drawn = (...words: string[]) => [kind, ...words.map((w) => ({ category: "limit", words: w })), closed];
+  // The person signs KIFF's lines, and KIFF says which of them are each Card's terms. So every one is among the lines drawn, held
+  // as data, KIFF's string to KIFF's string: what isn't there is signed unread, and nothing here says which lines are terms.
+  it("puts a Card to a signature only where each term KIFF marks is a line the person reads", async () => {
+    const real = JSON.parse(readFileSync(new URL("./fixtures/kiff-card-lines.json", import.meta.url), "utf8")) as Array<{ name: string; card: { id: string }; terms: string[] }>;
+    const drawn = (...words: string[]) => [{ category: "money", words: "Take payments: goes ahead" }, ...words.map((w) => ({ category: "limit", words: w })), { category: "closed", words: "Everything else: can't" }];
     for (const { name, card, terms } of real) {
-      const once = [...new Set(terms)];
-      expect(unwordedCard([card], drawn(...once)), name).toBeUndefined();
+      const once = [...new Set(terms)], its = { [card.id]: terms };
+      expect(unwordedCard([card], drawn(...once), its), name).toBeUndefined();
       for (const gone of once) {
         const left = once.filter((w) => w !== gone);
-        expect(unwordedCard([card], drawn(...left)), `${name}, without: ${gone}`).toBe(card.id);
-        // Nothing stands in for it: not another term drawn twice, nor another Card's line.
-        expect(unwordedCard([card], drawn(...left, left[0] ?? "", "Reads up to 20 a day")), `${name}, without: ${gone}`).toBe(card.id);
+        expect(unwordedCard([card], drawn(...left), its), `${name}, without: ${gone}`).toBe(card.id);
+        // Nothing stands in for it: not another term drawn twice, another Card's line, nor the same words said of something else.
+        expect(unwordedCard([card], [...drawn(...left, left[0] ?? "", "Reads up to 20 a day"), { category: "connection", words: gone }], its), `${name}, without: ${gone}`).toBe(card.id);
       }
-      // One line for two Cards that say the same, true of each.
-      expect(unwordedCard([card, { ...card, id: "c9" }], drawn(...once)), name).toBeUndefined();
-      // What runs, asks or can't is said by the lines by kind: none, and none drawn at all.
-      expect(unwordedCard([card], drawn(...once).slice(1)), name).toBe(card.id);
-      expect(unwordedCard([card], undefined), name).toBe(card.id);
-      // Its own lines come whole: none, or one for some of its tools.
-      for (const lines of [undefined, [], ...((card as { grants?: unknown[] }).grants!.length > 1 ? [card.lines.slice(0, 1)] : [])]) expect(unwordedCard([{ ...card, lines }], drawn(...once)), `${name}: ${JSON.stringify(lines)}`).toBe(card.id);
+      // One line for two Cards that say the same, true of each. A Card KIFF gives no terms for is refused, whatever the others have.
+      const two = [card, { ...card, id: "c9" }];
+      expect(unwordedCard(two, drawn(...once), { ...its, c9: terms }), name).toBeUndefined();
+      expect(unwordedCard(two, drawn(...once), its), name).toBe("c9");
+      for (const none of [undefined, {}]) expect(unwordedCard([card], drawn(...once), none), name).toBe(card.id);
     }
-    // A tool the person said only looks: what KIFF says of that is a term, where another tool's opening is said by kind.
-    const said = "20 calls a day, on your word only: KIFF can't check that it only reads, and anything more it does may not be undone";
-    const looks = (more: object) => ({ id: "c1", on_exceed: "owner", grants: [{ action: "find", tool_class: "irreversible", opens: [{ class: "irreversible" }], ...more }], lines: ["find", said, "20 calls a day, then it asks you"], aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }] });
-    expect(unwordedCard([looks({ kind: "read" })], drawn("20 calls a day, then it asks you"))).toBe("c1");
-    expect(unwordedCard([looks({ kind: "read" })], drawn("20 calls a day, then it asks you", said))).toBeUndefined();
-    expect(unwordedCard([looks({})], drawn("20 calls a day, then it asks you"))).toBeUndefined();
-    // And on the card itself: Coach hears it, and nothing is signed.
+    // An empty list says a Card has no term; a name every object has is no entry.
+    expect(unwordedCard([{ id: "c1" }], drawn(), { c1: [] })).toBeUndefined();
+    expect(unwordedCard([{ id: "constructor" }], drawn(), {})).toBe("constructor");
+    // And on the card itself, with terms that aren't KIFF's shape too: Coach hears it, and nothing is signed.
     const s = services();
     s.grants = [grant({ status: "connected" }, { tools: [{ tool: "list_customers", name: "list_customers", title: "Look up customers", read_only: true }] })];
-    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [{ id: "c1", subject: "refunds-x", grants: [{ action: "list_customers", tool_class: "read" }], on_exceed: "refuse", aggregates: [], lines: ["Look up customers"] }], category_lines: [] };
-    const r = (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-    expect(r).toMatchObject({ outcome: "answered", note: WORDS.cardUnworded });
-    expect(s.checks).toEqual([]);
+    const line = "20 calls a day, then calls are refused", kiffs = [{ group: "goes_ahead", category: "read", words: "Reads your customers" }, { group: "goes_ahead", category: "limit", words: line }];
+    const draw = (terms: unknown, category_lines: unknown = kiffs) => { s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [{ id: "c1", subject: "refunds-x", grants: [{ action: "list_customers", tool_class: "read" }], on_exceed: "refuse", aggregates: [], lines: ["Look up customers", line] }], category_lines, terms }; };
+    const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    for (const [terms, lines] of [[{}], [[]], ["c1"], [{ c1: line }], [{ c1: [line, 7] }], [{ c1: [line], c2: null }], [{ c1: [line, " "] }], [{ c1: [line, "Only 5 a week"] }], [{ c1: [line] }, []], [{ c1: [line] }, kiffs.slice(0, 1)]] as unknown[][]) {
+      draw(terms, lines);
+      expect(await ask(), JSON.stringify([terms, lines])).toMatchObject({ outcome: "answered", note: WORDS.cardUnworded });
+      expect(s.checks).toEqual([]);
+    }
+    draw({ c1: [line] });
+    expect(await ask()).toMatchObject({ outcome: "sign" });
+  });
+
+  it("finds every term of what KIFF serves: a total over two tools, Coach's suggestion of one, a purchase inside a total", () => {
+    expect(SERVED).toHaveLength(3);
+    for (const { name, cards, category_lines, terms } of SERVED) {
+      const lines = category_lines.map(({ category, words }) => ({ category, words }));
+      expect(unwordedCard(cards, lines, terms), name).toBeUndefined();
+      for (const l of lines.filter((x) => x.category === "limit")) expect(unwordedCard(cards, lines.filter((x) => x !== l), terms), `${name}, without: ${l.words}`).toBe(cards[0]!.id);
+      if (name.startsWith("410")) {
+        const total = terms[cards[0]!.id]![0]!;
+        expect(total).toContain("Make deposit, Send invoice: €410");
+        expect(cards[0]!.lines).not.toContain(total);
+      }
+    }
   });
 
   // KIFF decides a kind against its tool's class (kiff/cloud card_kind_floor.go): every draft path refuses a drafted kind
@@ -6840,7 +6861,7 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
   const lineOf = (g: G) => ({ group: "goes_ahead", category: "connection", words: `Connects ${g.vendor}` });
   const cardsOver = (...actions: string[]) => [{ id: "c1", subject: "refunds-x", grants: actions.map((action) => ({ action, tool_class: "read" })), on_exceed: "refuse", aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }], lines: actions }];
   const draftOver = (grants: G[], actions: string[], over: Record<string, unknown> = {}) => ({ status: "draft", version: "v3", agent_id: "refunds-x", cards: cardsOver(...actions),
-    connections: grants.map(named) as unknown, category_lines: [{ category: "reads", words: "Reads your mail" }, ...grants.map(lineOf)] as unknown, ...over });
+    connections: grants.map(named) as unknown, category_lines: [{ category: "reads", words: "Reads your mail" }, ...grants.map(lineOf)] as unknown, terms: { c1: [] } as unknown, ...over });
 
   /** Coach's one card for a job over `grants`; `card` is what Coach put on it. */
   async function job(grants: G[] = [gmail(), sheets()], opts: { draft?: ReturnType<typeof draftOver>; card?: Record<string, unknown>; also?: G[]; set?: Partial<Services> } = {}) {
@@ -7707,6 +7728,18 @@ describe("a draft KIFF made from the rules", () => {
 
   it("signs the Cards KIFF wrote from the notice's own rules", async () => {
     expect(await (await opened()).tap()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+  });
+
+  it("signs one total over two tools as KIFF serves it, the person's own figure and Coach's suggestion", async () => {
+    for (const { name, ...draft } of SERVED.filter((d) => d.name.startsWith("410"))) {
+      const said = name.includes("suggestion") ? "Take deposits and send invoices" : "Take deposits and send invoices, never more than €410 a day in all.";
+      const { s, tap } = await opened(draft, { rules: draft.rules.map((r) => ({ ...r, asked: said.slice(0, 31) })), said });
+      s.grants = [grant({ status: "connected", title: "Stripe" }, { tools: ["make_deposit", "send_invoice"].map((n) => ({ tool: n.split("_")[1], name: n })) })];
+      s.connections = ["make_deposit", "send_invoice"].map((n) => ({ name: n, class: "money" }));
+      expect(await tap(), name).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+      s.drafts.drf_1 = { ...s.drafts.drf_1!, category_lines: draft.category_lines.filter((l) => l.category !== "limit") };
+      expect(await tap(), name).toMatchObject({ outcome: "answered", note: WORDS.cardUnworded });
+    }
   });
 
   it("signs nothing made from other rules than the newest notice's, whatever the Cards say", async () => {

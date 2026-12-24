@@ -403,9 +403,17 @@ describe("the account's app connections, for Settings → Buying", () => {
 // 23 Dec: Coach is told how many tafs, and no name; a hand-off names a taf as the person does, and tafs cloud finds it.
 describe("the tafs a Coach chat counts", () => {
   it("says how many, and no name; none, no line", () => {
-    expect(tafsCountLine(1)).toBe("This person can give work to 1 taf (from tafs cloud). To hand a new taf's result to one, name it in hands_off as the person names it.");
+    expect(tafsCountLine(1)).toContain("This person can give work to 1 taf (from tafs cloud). To hand a new taf's result to one, name it in hands_off as the person names it. ");
     expect(tafsCountLine(3)).toContain("give work to 3 tafs");
     expect(tafsCountLine(0)).toBeUndefined();
+  });
+
+  // 24 Dec: with none of its own tools, Coach asked a person to paste their taf's instructions, then again.
+  it("says where a change is made when Coach can't read the taf, and never to ask the person for its instructions", () => {
+    const said = tafsCountLine(2)!;
+    expect(said).toContain("read it first: taf_check's setup, or what this chat opened with");
+    expect(said).toContain("say so in your first answer: you can't change that from here, so they open the taf, press Improve and say it there");
+    expect(said).toContain("Never ask them for its instructions");
   });
 });
 
