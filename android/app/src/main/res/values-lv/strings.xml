@@ -93,6 +93,7 @@
     <string name="approval_ask_no_answer">Ierīce %1$s neatbildēja. Nekas netika apstiprināts.</string>
     <string name="approval_ask_no_answer_unnamed">Tavs tālrunis neatbildēja. Nekas netika apstiprināts.</string>
     <string name="approval_ask_paused">Šis dators pagaidām nevar lūgt ierīcei %1$s.</string>
+    <string name="approval_ask_paused_how">Lai tas atkal varētu lūgt, tālruņa tafs atver “Ierīces” un izvēlies “Ļauj šim datoram atkal lūgt”.</string>
     <string name="approval_ask_paused_row">Apturēts: stundas laikā trīs tā lūgumi tika noraidīti, palika bez atbildes vai tika atcelti.</string>
     <string name="approval_ask_paused_unnamed">Šis dators pagaidām nevar lūgt tavam tālrunim.</string>
     <string name="approval_ask_stale">Pieprasījums mainījās, kamēr tas gaidīja ierīcē %1$s. Nekas netika apstiprināts: lūdz vēlreiz, lai redzētu jauno.</string>

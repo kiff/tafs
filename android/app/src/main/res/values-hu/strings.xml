@@ -92,6 +92,7 @@
     <string name="approval_ask_no_answer">Nem jött válasz innen: %1$s. Semmi sem lett jóváhagyva.</string>
     <string name="approval_ask_no_answer_unnamed">Nem jött válasz a telefonodról. Semmi sem lett jóváhagyva.</string>
     <string name="approval_ask_paused">Ez a számítógép egyelőre nem kérhet ettől: %1$s.</string>
+    <string name="approval_ask_paused_how">Hogy újra kérhessen, nyisd meg a telefonodon a tafsban az „Eszközök” részt, és válaszd ezt: „Engedd, hogy ez a számítógép újra kérhessen”.</string>
     <string name="approval_ask_paused_row">Szüneteltetve: egy órán belül három kérését elutasították, nem kapott rájuk választ, vagy visszavonták őket.</string>
     <string name="approval_ask_paused_unnamed">Ez a számítógép egyelőre nem kérhet a telefonodtól.</string>
     <string name="approval_ask_stale">A kérés megváltozott, amíg ezen várt: %1$s. Semmi sem lett jóváhagyva: kérd újra, hogy lásd az újat.</string>

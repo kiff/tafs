@@ -19,6 +19,7 @@
   "approval.ask_no_answer": "Cap resposta de {device}. No s'ha aprovat res.",
   "approval.ask_no_answer_unnamed": "Cap resposta del teu telèfon. No s'ha aprovat res.",
   "approval.ask_paused": "Ara per ara, aquest ordinador no pot demanar res a {device}.",
+  "approval.ask_paused_how": "Perquè torni a demanar, obre «Dispositius» a tafs al teu telèfon i tria «Deixa que aquest ordinador torni a demanar».",
   "approval.ask_paused_row": "En pausa: en una hora, tres de les seves peticions s'han rebutjat, no han tingut resposta o s'han cancel·lat.",
   "approval.ask_paused_unnamed": "Ara per ara, aquest ordinador no pot demanar res al teu telèfon.",
   "approval.ask_stale": "La sol·licitud ha canviat mentre esperava a {device}. No s'ha aprovat res: torna a demanar per veure la nova.",

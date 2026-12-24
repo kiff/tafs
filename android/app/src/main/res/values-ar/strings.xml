@@ -96,6 +96,7 @@
     <string name="approval_ask_no_answer">لا رد من %1$s. لم تتم الموافقة على شيء.</string>
     <string name="approval_ask_no_answer_unnamed">لا رد من هاتفك. لم تتم الموافقة على شيء.</string>
     <string name="approval_ask_paused">لا يستطيع هذا الكمبيوتر أن يطلب من %1$s حاليًا.</string>
+    <string name="approval_ask_paused_how">ليتمكن من الطلب مرة أخرى، افتح «الأجهزة» في tafs على هاتفك واختر «اسمح لهذا الكمبيوتر بأن يطلب مرة أخرى».</string>
     <string name="approval_ask_paused_row">متوقف مؤقتًا: خلال ساعة، رُفضت ثلاثة من طلباته أو لم تتلقَّ ردًا أو أُلغيت.</string>
     <string name="approval_ask_paused_unnamed">لا يستطيع هذا الكمبيوتر أن يطلب من هاتفك حاليًا.</string>
     <string name="approval_ask_stale">تغيّر الطلب أثناء انتظاره على %1$s. لم تتم الموافقة على شيء: اطلب مرة أخرى لرؤية الطلب الجديد.</string>

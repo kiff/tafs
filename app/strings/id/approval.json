@@ -19,6 +19,7 @@
   "approval.ask_no_answer": "Tidak ada jawaban dari {device}. Tidak ada yang disetujui.",
   "approval.ask_no_answer_unnamed": "Tidak ada jawaban dari ponsel Anda. Tidak ada yang disetujui.",
   "approval.ask_paused": "Komputer ini untuk sementara tidak dapat meminta ke {device}.",
+  "approval.ask_paused_how": "Agar dapat meminta lagi, buka “Perangkat” di tafs pada ponsel Anda dan pilih “Izinkan komputer ini meminta lagi”.",
   "approval.ask_paused_row": "Dijeda: dalam satu jam, tiga permintaannya ditolak, tidak dijawab, atau dibatalkan.",
   "approval.ask_paused_unnamed": "Komputer ini untuk sementara tidak dapat meminta ke ponsel Anda.",
   "approval.ask_stale": "Permintaan berubah saat menunggu di {device}. Tidak ada yang disetujui: minta lagi untuk melihat yang baru.",

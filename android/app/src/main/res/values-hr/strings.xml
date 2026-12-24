@@ -93,6 +93,7 @@
     <string name="approval_ask_no_answer">Nema odgovora s uređaja %1$s. Ništa nije odobreno.</string>
     <string name="approval_ask_no_answer_unnamed">Nema odgovora s vašeg telefona. Ništa nije odobreno.</string>
     <string name="approval_ask_paused">Ovo računalo zasad ne može tražiti uređaj %1$s.</string>
+    <string name="approval_ask_paused_how">Da bi ponovno mogao tražiti, na telefonu u tafsu otvorite „Uređaji“ i odaberite „Dopustite ovom računalu da ponovno traži“.</string>
     <string name="approval_ask_paused_row">Pauzirano: u jednom satu tri su njegova zahtjeva odbijena, ostala bez odgovora ili otkazana.</string>
     <string name="approval_ask_paused_unnamed">Ovo računalo zasad ne može tražiti vaš telefon.</string>
     <string name="approval_ask_stale">Zahtjev se promijenio dok je čekao na uređaju %1$s. Ništa nije odobreno: zatražite ponovno da vidite novi.</string>

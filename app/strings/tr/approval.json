@@ -19,6 +19,7 @@
   "approval.ask_no_answer": "{device} cihazından yanıt yok. Hiçbir şey onaylanmadı.",
   "approval.ask_no_answer_unnamed": "Telefonunuzdan yanıt yok. Hiçbir şey onaylanmadı.",
   "approval.ask_paused": "Bu bilgisayar şimdilik {device} cihazından onay isteyemez.",
+  "approval.ask_paused_how": "Yeniden isteyebilmesi için telefonunuzdaki tafs'ta “Cihazlar” bölümünü açın ve “Bu bilgisayarın yeniden istemesine izin verin” seçeneğini seçin.",
   "approval.ask_paused_row": "Duraklatıldı: bir saat içinde üç isteği reddedildi, yanıtsız kaldı veya iptal edildi.",
   "approval.ask_paused_unnamed": "Bu bilgisayar şimdilik telefonunuzdan onay isteyemez.",
   "approval.ask_stale": "İstek {device} cihazında beklerken değişti. Hiçbir şey onaylanmadı: yenisini görmek için yeniden isteyin.",

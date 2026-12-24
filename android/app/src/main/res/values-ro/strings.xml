@@ -93,6 +93,7 @@
     <string name="approval_ask_no_answer">Niciun răspuns de la %1$s. Nu s-a aprobat nimic.</string>
     <string name="approval_ask_no_answer_unnamed">Niciun răspuns de la telefonul dumneavoastră. Nu s-a aprobat nimic.</string>
     <string name="approval_ask_paused">Deocamdată, acest computer nu poate cere nimic de la %1$s.</string>
+    <string name="approval_ask_paused_how">Ca să poată cere din nou, deschideți „Dispozitive” în tafs pe telefon și alegeți „Permiteți acestui computer să ceară din nou”.</string>
     <string name="approval_ask_paused_row">În pauză: într-o oră, trei dintre cererile lui au fost refuzate, au rămas fără răspuns sau au fost anulate.</string>
     <string name="approval_ask_paused_unnamed">Deocamdată, acest computer nu poate cere nimic de la telefonul dumneavoastră.</string>
     <string name="approval_ask_stale">Solicitarea s-a schimbat cât timp a așteptat pe %1$s. Nu s-a aprobat nimic: cereți din nou ca să o vedeți pe cea nouă.</string>

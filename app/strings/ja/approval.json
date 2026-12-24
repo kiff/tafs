@@ -19,6 +19,7 @@
   "approval.ask_no_answer": "{device} から応答がありません。何も承認されていません。",
   "approval.ask_no_answer_unnamed": "スマートフォンから応答がありません。何も承認されていません。",
   "approval.ask_paused": "このコンピュータは現在 {device} に依頼できません。",
+  "approval.ask_paused_how": "もう一度依頼できるようにするには、スマートフォンの tafs で「デバイス」を開き、「このコンピュータからの依頼をもう一度許可」を選んでください。",
   "approval.ask_paused_row": "一時停止中：1時間以内に、このコンピュータからの依頼が3回、拒否されたか、応答がなかったか、取り消されました。",
   "approval.ask_paused_unnamed": "このコンピュータは現在スマートフォンに依頼できません。",
   "approval.ask_stale": "{device} で待っている間にリクエストが変わりました。何も承認されていません。新しいリクエストを見るにはもう一度依頼してください。",

@@ -19,6 +19,7 @@
   "approval.ask_no_answer": "Asnjë përgjigje nga pajisja {device}. Asgjë nuk u miratua.",
   "approval.ask_no_answer_unnamed": "Asnjë përgjigje nga telefoni juaj. Asgjë nuk u miratua.",
   "approval.ask_paused": "Ky kompjuter nuk mund t'i kërkojë pajisjes {device} për momentin.",
+  "approval.ask_paused_how": "Që të mund të kërkojë përsëri, hapni “Pajisjet” në tafs në telefonin tuaj dhe zgjidhni “Lejojeni këtë kompjuter të kërkojë përsëri”.",
   "approval.ask_paused_row": "Në pauzë: brenda një ore, tri nga kërkesat e tij u refuzuan, mbetën pa përgjigje ose u anuluan.",
   "approval.ask_paused_unnamed": "Ky kompjuter nuk mund t'i kërkojë telefonit tuaj për momentin.",
   "approval.ask_stale": "Kërkesa ndryshoi ndërsa priste te pajisja {device}. Asgjë nuk u miratua: kërkoni përsëri për të parë të renë.",

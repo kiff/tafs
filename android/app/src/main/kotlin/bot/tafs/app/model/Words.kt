@@ -115,6 +115,7 @@ object Words {
     fun askNoAnswer(device: String): String = Res.s(R.string.approval_ask_no_answer, device)
     val askNoAnswerUnnamed: String get() = Res.s(R.string.approval_ask_no_answer_unnamed)
     fun askPaused(device: String): String = Res.s(R.string.approval_ask_paused, device)
+    val askPausedHow: String get() = Res.s(R.string.approval_ask_paused_how)
     val askPausedRow: String get() = Res.s(R.string.approval_ask_paused_row)
     val askPausedUnnamed: String get() = Res.s(R.string.approval_ask_paused_unnamed)
     fun askStale(device: String): String = Res.s(R.string.approval_ask_stale, device)

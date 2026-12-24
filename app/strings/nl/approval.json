@@ -19,6 +19,7 @@
   "approval.ask_no_answer": "Geen antwoord van {device}. Er is niets goedgekeurd.",
   "approval.ask_no_answer_unnamed": "Geen antwoord van je telefoon. Er is niets goedgekeurd.",
   "approval.ask_paused": "Deze computer kan {device} voorlopig niets vragen.",
+  "approval.ask_paused_how": "Om hem weer te laten vragen, open je „Apparaten” in tafs op je telefoon en kies je „Laat deze computer weer vragen”.",
   "approval.ask_paused_row": "Gepauzeerd: binnen een uur zijn drie van zijn verzoeken geweigerd, onbeantwoord gebleven of geannuleerd.",
   "approval.ask_paused_unnamed": "Deze computer kan je telefoon voorlopig niets vragen.",
   "approval.ask_stale": "Het verzoek is veranderd terwijl het op {device} wachtte. Er is niets goedgekeurd: vraag opnieuw om het nieuwe te zien.",

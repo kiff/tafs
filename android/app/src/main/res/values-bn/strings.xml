@@ -92,6 +92,7 @@
     <string name="approval_ask_no_answer">%1$s থেকে কোনো উত্তর আসেনি। কিছু অনুমোদিত হয়নি।</string>
     <string name="approval_ask_no_answer_unnamed">আপনার ফোন থেকে কোনো উত্তর আসেনি। কিছু অনুমোদিত হয়নি।</string>
     <string name="approval_ask_paused">এই কম্পিউটার এখন %1$s-এর কাছে চাইতে পারবে না।</string>
+    <string name="approval_ask_paused_how">আবার চাইতে দিতে, আপনার ফোনের tafs-এ “ডিভাইস” খুলুন এবং “এই কম্পিউটারকে আবার চাইতে দিন” বেছে নিন।</string>
     <string name="approval_ask_paused_row">থামানো আছে: এক ঘণ্টার মধ্যে এর তিনটি অনুরোধ প্রত্যাখ্যাত হয়েছে, কোনো উত্তর পায়নি বা বাতিল হয়েছে।</string>
     <string name="approval_ask_paused_unnamed">এই কম্পিউটার এখন আপনার ফোনের কাছে চাইতে পারবে না।</string>
     <string name="approval_ask_stale">%1$s-এ অপেক্ষার সময় অনুরোধটি বদলে গেছে। কিছু অনুমোদিত হয়নি: নতুনটি দেখতে আবার চান।</string>

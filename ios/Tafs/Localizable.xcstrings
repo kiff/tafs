@@ -24303,6 +24303,269 @@
         }
       }
     },
+    "approval.ask_paused_how": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليتمكن من الطلب مرة أخرى، افتح «الأجهزة» في tafs على هاتفك واختر «اسمح لهذا الكمبيوتر بأن يطلب مرة أخرى»."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yenidən istəyə bilməsi üçün telefonunuzdakı tafs-da “Cihazlar” bölməsini açın və “Bu kompüterə yenidən istəməyə icazə verin” seçin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За да може да иска отново, отворете „Устройства“ в tafs на телефона си и изберете „Разрешете на този компютър да иска отново“."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আবার চাইতে দিতে, আপনার ফোনের tafs-এ “ডিভাইস” খুলুন এবং “এই কম্পিউটারকে আবার চাইতে দিন” বেছে নিন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perquè torni a demanar, obre «Dispositius» a tafs al teu telèfon i tria «Deixa que aquest ordinador torni a demanar»."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby mohl znovu žádat, otevřete v tafs v telefonu „Zařízení“ a zvolte „Povolte tomuto počítači znovu žádat“."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Damit er wieder fragen kann, öffne in tafs auf deinem Telefon „Geräte“ und wähle „Erlaube diesem Computer, wieder zu fragen“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To let it ask again, open Devices in tafs on your phone and choose “Let this computer ask again”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para que vuelva a pedir, abre «Dispositivos» en tafs en tu teléfono y elige «Deja que este ordenador vuelva a pedir»."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Et see saaks uuesti küsida, ava oma telefoni tafsis „Seadmed“ ja vali „Luba sel arvutil uuesti küsida“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour qu'il puisse de nouveau demander, ouvrez « Appareils » dans tafs sur votre téléphone et choisissez « Autoriser cet ordinateur à demander à nouveau »."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כדי שיוכל לבקש שוב, יש לפתוח את „התקנים” ב-tafs בטלפון ולבחור „לאפשר למחשב הזה לבקש שוב”."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसे फिर से माँगने देने के लिए, अपने फ़ोन पर tafs में “डिवाइस” खोलें और “इस कंप्यूटर को फिर से माँगने दें” चुनें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da bi ponovno mogao tražiti, na telefonu u tafsu otvorite „Uređaji“ i odaberite „Dopustite ovom računalu da ponovno traži“."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hogy újra kérhessen, nyisd meg a telefonodon a tafsban az „Eszközök” részt, és válaszd ezt: „Engedd, hogy ez a számítógép újra kérhessen”."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Որպեսզի կրկին կարողանա խնդրել, ձեր հեռախոսի tafs-ում բացեք «Սարքեր» և ընտրեք «Թույլ տվեք այս համակարգչին կրկին խնդրել»։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agar dapat meminta lagi, buka “Perangkat” di tafs pada ponsel Anda dan pilih “Izinkan komputer ini meminta lagi”."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perché possa chiedere di nuovo, apri «Dispositivi» in tafs sul tuo telefono e scegli «Consenti a questo computer di chiedere di nuovo»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度依頼できるようにするには、スマートフォンの tafs で「デバイス」を開き、「このコンピュータからの依頼をもう一度許可」を選んでください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "რომ ისევ შეძლოს თხოვნა, ტელეფონის tafs-ში გახსენით „მოწყობილობები“ და აირჩიეთ „ნება დართეთ ამ კომპიუტერს, ისევ ითხოვოს“."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ដើម្បីឱ្យវាស្នើម្តងទៀតបាន សូមបើក “ឧបករណ៍” ក្នុង tafs លើទូរសព្ទរបស់អ្នក ហើយជ្រើស “អនុញ្ញាតឱ្យកុំព្យូទ័រនេះស្នើម្តងទៀត”។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 요청할 수 있게 하려면 휴대폰의 tafs에서 ‘기기’를 열고 ‘이 컴퓨터가 다시 요청하도록 허용’을 선택하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເພື່ອໃຫ້ມັນຂໍອີກຄັ້ງໄດ້, ເປີດ “ອຸປະກອນ” ໃນ tafs ເທິງໂທລະສັບຂອງທ່ານ ແລ້ວເລືອກ “ອະນຸຍາດໃຫ້ຄອມພິວເຕີນີ້ຂໍອີກຄັ້ງ”."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kad jis vėl galėtų prašyti, telefono tafs atidarykite „Įrenginiai“ ir pasirinkite „Leiskite šiam kompiuteriui vėl prašyti“."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lai tas atkal varētu lūgt, tālruņa tafs atver “Ierīces” un izvēlies “Ļauj šim datoram atkal lūgt”."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За повторно да може да бара, отвори „Уреди“ во tafs на твојот телефон и избери „Дозволи му на овој компјутер повторно да бара“."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дахин хүсэх боломжтой болгохын тулд утасныхаа tafs-д «Төхөөрөмжүүд»-г нээж, «Энэ компьютерт дахин хүсэхийг зөвшөөрөх»-г сонгоно уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फेरि माग्न दिन, आफ्नो फोनको tafs मा “उपकरणहरू” खोल्नुहोस् र “यो कम्प्युटरलाई फेरि माग्न दिनुहोस्” छान्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om hem weer te laten vragen, open je „Apparaten” in tafs op je telefoon en kies je „Laat deze computer weer vragen”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby znów mógł prosić, otwórz „Urządzenia” w tafs na telefonie i wybierz „Pozwól temu komputerowi znów prosić”."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para que volte a pedir, abra «Dispositivos» no tafs do seu telefone e escolha «Deixe este computador pedir de novo»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para que ele volte a pedir, abra “Dispositivos” no tafs do seu celular e escolha “Deixe este computador pedir de novo”."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ca să poată cere din nou, deschideți „Dispozitive” în tafs pe telefon și alegeți „Permiteți acestui computer să ceară din nou”."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby mohol znova žiadať, otvorte v tafs v telefóne „Zariadenia“ a zvoľte „Povoľte tomuto počítaču znova žiadať“."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da bo lahko spet prosil, v tafs v telefonu odprite »Naprave« in izberite »Temu računalniku znova dovolite prositi«."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Që të mund të kërkojë përsëri, hapni “Pajisjet” në tafs në telefonin tuaj dhe zgjidhni “Lejojeni këtë kompjuter të kërkojë përsëri”."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da bi ponovo mogao da traži, na telefonu u tafs-u otvorite „Uređaji“ i izaberite „Dozvolite ovom računaru da ponovo traži“."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หากต้องการให้ขออีกครั้งได้ ให้เปิด “อุปกรณ์” ใน tafs บนโทรศัพท์ของคุณ แล้วเลือก “อนุญาตให้คอมพิวเตอร์เครื่องนี้ขออีกครั้ง”"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Täzeden sorap bilmegi üçin, telefonyňyzdaky tafs-da “Enjamlar” bölümini açyň we “Bu kompýutere täzeden soramaga rugsat beriň” saýlaň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden isteyebilmesi için telefonunuzdaki tafs'ta “Cihazlar” bölümünü açın ve “Bu bilgisayarın yeniden istemesine izin verin” seçeneğini seçin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسے دوبارہ مانگنے دینے کے لیے، اپنے فون پر tafs میں “ڈیوائسز” کھولیں اور “اس کمپیوٹر کو دوبارہ مانگنے دیں” چنیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để máy tính có thể yêu cầu lại, hãy mở “Thiết bị” trong tafs trên điện thoại và chọn “Cho phép máy tính này yêu cầu lại”."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若要讓它能再次請求，請在手機的 tafs 中開啟「裝置」，然後選擇「允許這部電腦再次請求」。"
+          }
+        }
+      }
+    },
     "approval.ask_paused_row": {
       "extractionState": "manual",
       "localizations": {
