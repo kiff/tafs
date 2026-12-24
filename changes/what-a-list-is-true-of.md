@@ -1,0 +1,1 @@
+- When your taf gives you a list, it says where it looked. Ask whether that's all and it looks in the places it left out, junk mail for one, instead of telling you nothing was missed. And when you ask again for something that didn't work before, it tries again ([tafs.md](docs/tafs.md)).
