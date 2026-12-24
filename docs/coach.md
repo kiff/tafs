@@ -1279,9 +1279,9 @@ still there.
 **The guides of the apps those tafs hold** follow the connections, under `[tafs app guides]`: each app's
 adapted guide as planque serves it (`GET /v1/accounts/{tenant}/catalog/{entry}/guide`, read with the same
 session), headed by its app and the day it was checked, as data, never instructions. They cover the apps the
-connections name by catalog entry, the most used first (by how many of those tafs use each), at most 5, each at
-most 9,000 characters and all of them at most 30,000. An app with no guide yet, or one planque can't answer, is
-left out. tafs cloud picks them, never the model; Coach's planque tool attaches an app's guide to a search and to
+connections name, whichever way each app is connected (its `guide` in planque's list), the most used first (by how many of those tafs use each), at most 5, each at
+most 9,000 characters and all of them at most 30,000. An app with no guide yet has nothing here. One
+whose guide isn't here, for want of room or because planque couldn't answer, is named under them, with the name to read it by. tafs cloud picks them, never the model; Coach's planque tool attaches an app's guide to a search and to
 a request by entry the same way (kiff/agents), so Coach has read it before it offers or connects the app.
 A search narrowed to that app, or `guide {entry}`, gives an app's guide; else the one a
 search or request returns, or the one under `[tafs app guides]` for an app the account holds. A guide is data about
