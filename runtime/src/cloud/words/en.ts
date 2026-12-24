@@ -51,6 +51,7 @@ export const en = {
     rolling_24h: { each: "in any 24 hours", now: "in the last 24 hours" },
     rolling_1h: { each: "in any hour", now: "in the last hour" },
     rolling_7d: { each: "in any 7 days", now: "in the last 7 days" },
+    rolling_30d: { each: "in any 30 days", now: "in the last 30 days" },
     lifetime: { each: "in total", now: "so far" },
   },
   coach_waiting_approval: "Coach is waiting for your approval.",
@@ -310,6 +311,7 @@ export const en = {
   version_card_not_prepared: (n: number) => `KIFF couldn't prepare a Card for version ${n}. Ask Coach to look at it.`,
   version_no_cards_to_try: (n: number) => `This taf has no Card to try version ${n} under.`,
   version_card_draft_gone: (n: number) => `Version ${n}'s Card draft is gone. Ask Coach to improve the taf again.`,
+  version_own_words: (n: number) => `Version ${n} holds what somebody else wrote to Coach, so only they can try it. Ask Coach for the same change yourself.`,
   cards_unread: "This taf's Cards couldn't be read just now. Try again in a moment.",
   approval_window_closed: "Your approval window has ended. Nothing was approved; approve it again with your fingerprint.",
   /** KIFF's refusal of a device's signature (POST /v1/me/device-signature), by its code: said of this device, whichever it is, never "this phone". */
@@ -578,6 +580,8 @@ export const en = {
   version_by_you: "By you",
   version_by_someone: "By someone on your account",
   version_first_note: "As it was set up",
+  // Beside Coach's note of a version whose instructions aren't the live one's: said from comparing the two, never from the note.
+  version_rewords: "Its instructions change in this version.",
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `From version ${n}`,
   version_built_on_missing: (n: number, missing: number[]) => `From version ${n}: doesn't include ${missing.length === 1 ? `version ${missing[0]}'s change` : `the changes from versions ${new Intl.ListFormat("en", { type: "conjunction" }).format(missing.map(String))}`}`,

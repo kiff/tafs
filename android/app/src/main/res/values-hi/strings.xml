@@ -92,6 +92,7 @@
     <string name="approval_ask_no_answer">%1$s से कोई जवाब नहीं आया। कुछ मंज़ूर नहीं हुआ।</string>
     <string name="approval_ask_no_answer_unnamed">आपके फ़ोन से कोई जवाब नहीं आया। कुछ मंज़ूर नहीं हुआ।</string>
     <string name="approval_ask_paused">यह कंप्यूटर अभी %1$s से नहीं माँग सकता।</string>
+    <string name="approval_ask_paused_how">इसे फिर से माँगने देने के लिए, अपने फ़ोन पर tafs में “डिवाइस” खोलें और “इस कंप्यूटर को फिर से माँगने दें” चुनें।</string>
     <string name="approval_ask_paused_row">रोका गया: एक घंटे में इसके तीन अनुरोध अस्वीकार हुए, उनका कोई जवाब नहीं मिला या वे रद्द हुए।</string>
     <string name="approval_ask_paused_unnamed">यह कंप्यूटर अभी आपके फ़ोन से नहीं माँग सकता।</string>
     <string name="approval_ask_stale">%1$s पर प्रतीक्षा करते समय अनुरोध बदल गया। कुछ मंज़ूर नहीं हुआ: नया देखने के लिए फिर से माँगें।</string>
@@ -124,6 +125,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID या Touch ID</string>
     <string name="approval_first_taf">taf बनाने के लिए मंज़ूरियाँ चाहिए: Coach आपसे उसके टूल और taf के Card को मंज़ूर करने को कहता है।</string>
+    <string name="approval_go_on_not_yet">आपके फ़ोन का tafs ऐप इसे अभी नहीं दिखा सकता। इसे अपने फ़ोन पर करें, %1$s में।</string>
+    <string name="approval_go_on_on_phone">यह आपके फ़ोन पर किया जाता है, %1$s में।</string>
     <string name="approval_has_no_face_id_touch">इस %1$s में Face ID या Touch ID नहीं है, इसलिए यह मंज़ूर नहीं कर सकता। अपने खाते में साइन इन किसी और iPhone, iPad या Android फ़ोन पर मंज़ूर करें।</string>
     <string name="approval_has_no_passcode_needs_one">इस %1$s में पासकोड नहीं है, और %2$s को उसकी ज़रूरत है। %3$s में पासकोड सेट करें, फिर %4$s जोड़ें, फिर लौट आएँ।</string>
     <string name="approval_hello_before">मंज़ूर हो रहा है: %1$s। Windows Hello आपका PIN, चेहरा या फ़िंगरप्रिंट माँगता है।</string>

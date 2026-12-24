@@ -92,6 +92,7 @@
     <string name="approval_ask_no_answer">%1$s থেকে কোনো উত্তর আসেনি। কিছু অনুমোদিত হয়নি।</string>
     <string name="approval_ask_no_answer_unnamed">আপনার ফোন থেকে কোনো উত্তর আসেনি। কিছু অনুমোদিত হয়নি।</string>
     <string name="approval_ask_paused">এই কম্পিউটার এখন %1$s-এর কাছে চাইতে পারবে না।</string>
+    <string name="approval_ask_paused_how">আবার চাইতে দিতে, আপনার ফোনের tafs-এ “ডিভাইস” খুলুন এবং “এই কম্পিউটারকে আবার চাইতে দিন” বেছে নিন।</string>
     <string name="approval_ask_paused_row">থামানো আছে: এক ঘণ্টার মধ্যে এর তিনটি অনুরোধ প্রত্যাখ্যাত হয়েছে, কোনো উত্তর পায়নি বা বাতিল হয়েছে।</string>
     <string name="approval_ask_paused_unnamed">এই কম্পিউটার এখন আপনার ফোনের কাছে চাইতে পারবে না।</string>
     <string name="approval_ask_stale">%1$s-এ অপেক্ষার সময় অনুরোধটি বদলে গেছে। কিছু অনুমোদিত হয়নি: নতুনটি দেখতে আবার চান।</string>
@@ -124,6 +125,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID বা Touch ID</string>
     <string name="approval_first_taf">taf সেট আপ করতে অনুমোদন লাগে: Coach আপনাকে তার টুল ও taf-এর Card অনুমোদন করতে বলে।</string>
+    <string name="approval_go_on_not_yet">আপনার ফোনের tafs অ্যাপ এটি এখনো দেখাতে পারে না। এটি আপনার ফোনে করুন, %1$s-এ।</string>
+    <string name="approval_go_on_on_phone">এটি আপনার ফোনে করা হয়, %1$s-এ।</string>
     <string name="approval_has_no_face_id_touch">এই %1$s-এ Face ID বা Touch ID নেই, তাই এটি অনুমোদন করতে পারে না। আপনার অ্যাকাউন্টে সাইন ইন করা অন্য iPhone, iPad বা Android ফোনে অনুমোদন করুন।</string>
     <string name="approval_has_no_passcode_needs_one">এই %1$s-এ পাসকোড নেই, অথচ %2$s-এর জন্য তা লাগে। %3$s-এ পাসকোড সেট করুন, তারপর %4$s যোগ করুন, তারপর ফিরে আসুন।</string>
     <string name="approval_hello_before">অনুমোদন করা হচ্ছে: %1$s। Windows Hello আপনার PIN, মুখ বা আঙুলের ছাপ চাইবে।</string>

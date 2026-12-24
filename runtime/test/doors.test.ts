@@ -6107,7 +6107,7 @@ describe("a Slack door made at install (install-door.ts)", () => {
     expect((await plain.check()).body.code).toBe("door_not_checked");
   });
 
-  it("sets a door up again only from a session that approves: a view-only one is refused before planque or KIFF is asked", async () => {
+  it("sets a door up again only from a session that approves: a view-only one is refused before planque or KIFF is asked to take anything", async () => {
     const t = installWorld({ refuseOnce: true });
     await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, t.pairHeaders(body()));
     const forwarded = t.subscribes.length, asked = t.kiffAsked.length;
@@ -6118,7 +6118,8 @@ describe("a Slack door made at install (install-door.ts)", () => {
     expect(r.statusCode).toBe(403);
     expect(JSON.parse(r.body).code).toBe("view_only");
     expect(t.subscribes).toHaveLength(forwarded);
-    expect(t.kiffAsked).toHaveLength(asked);
+    // KIFF hears only how to go on with it, with nothing signed.
+    expect(t.kiffAsked.slice(asked)).toEqual([{ method: "POST", uri: `/v1/tafs/${REFUNDS}/versions/2/door`, body_sha256: expect.any(String) }]);
     const door = (await send(t.w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.find((d: { kind: string }) => d.kind === "slack");
     expect(door.link).toBe("subscription_missing");
   });

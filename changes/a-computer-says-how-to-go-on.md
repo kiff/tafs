@@ -1,0 +1,1 @@
+- **Two sentences for a computer that can't approve something itself,** in all 44 languages, for the computers' next versions: that the phone's app can't show this one yet, and that this is done on the phone, each with the place where it's done.

@@ -93,6 +93,7 @@
     <string name="approval_ask_no_answer">Nema odgovora sa uređaja %1$s. Ništa nije odobreno.</string>
     <string name="approval_ask_no_answer_unnamed">Nema odgovora sa vašeg telefona. Ništa nije odobreno.</string>
     <string name="approval_ask_paused">Ovaj računar zasad ne može da traži od uređaja %1$s.</string>
+    <string name="approval_ask_paused_how">Da bi ponovo mogao da traži, na telefonu u tafs-u otvorite „Uređaji“ i izaberite „Dozvolite ovom računaru da ponovo traži“.</string>
     <string name="approval_ask_paused_row">Pauzirano: u roku od sat vremena tri njegova zahteva su odbijena, ostala su bez odgovora ili su otkazana.</string>
     <string name="approval_ask_paused_unnamed">Ovaj računar zasad ne može da traži od vašeg telefona.</string>
     <string name="approval_ask_stale">Zahtev se promenio dok je čekao na uređaju %1$s. Ništa nije odobreno: zatražite ponovo da vidite novi.</string>
@@ -125,6 +126,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID ili Touch ID</string>
     <string name="approval_first_taf">Podešavanje tafa traži odobravanja: Coach traži da odobrite njegove alate i Card tafa.</string>
+    <string name="approval_go_on_not_yet">Aplikacija tafs na telefonu to još ne može da prikaže. Uradite to na telefonu: %1$s.</string>
+    <string name="approval_go_on_on_phone">To se radi na telefonu: %1$s.</string>
     <string name="approval_has_no_face_id_touch">Ovaj uređaj (%1$s) nema Face ID ni Touch ID, pa ne može da odobrava. Odobrite na drugom iPhone-u, iPad-u ili Android telefonu prijavljenom na vaš nalog.</string>
     <string name="approval_has_no_passcode_needs_one">Ovaj uređaj (%1$s) nema šifru, a %2$s je traži. Podesite šifru u: %3$s, zatim dodajte: %4$s, pa se vratite.</string>
     <string name="approval_hello_before">Odobravanje: %1$s. Windows Hello traži vaš PIN, lice ili otisak prsta.</string>

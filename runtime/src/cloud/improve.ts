@@ -315,10 +315,10 @@ function timetable(s: ImprovedTaf["schedule"], off: string): string[] {
  * one again under its id as it reads it; one left out is named, and Setup is told not to draft it again. The owner's words
  * and the taf's instructions are never cut. A Card an offer names (resign, figures) goes last, and once it goes the offer
  * no longer names it, since Coach can't draft a Card it can't see: the ids left out are put in `left`, for the caller to
- * give back an offer it claimed for them.
+ * give back an offer it claimed for them, and the versions whose texts it shows, for what a change may be written from.
  */
 export function improveContext(taf: ImprovedTaf, card: CardSummary, calls: ActivityCall[], ownerText: string, cards: HeldCard[] = [],
-  maxBytes = Number.POSITIVE_INFINITY, left?: { cards: string[] }): string {
+  maxBytes = Number.POSITIVE_INFINITY, left?: { cards: string[]; versions?: number[] }): string {
   const offered = new Set([...(taf.resign ?? []), ...(taf.figures ?? []).map((c) => c.id)]);
   const notes = taf.ownerNotes?.trim();
   const how = taf.how?.trim();
@@ -328,7 +328,7 @@ export function improveContext(taf: ImprovedTaf, card: CardSummary, calls: Activ
     // An offer names only the Cards Coach can see.
     const resign = (taf.resign ?? []).filter((id) => !cut.cards.includes(id));
     const figures = (taf.figures ?? []).filter((c) => !cut.cards.includes(c.id));
-    if (left) left.cards = [...cut.cards];
+    if (left) { left.cards = [...cut.cards]; left.versions = newer.map((v) => v.n); }
     const leftOut = [
       ...(cut.messages ? ["the vendor's messages on its calls are shortened"] : []),
       ...(cut.calls && shown.length ? [`its ${cut.calls} oldest calls are left out`] : []),

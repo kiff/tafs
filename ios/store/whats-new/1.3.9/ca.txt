@@ -18,6 +18,8 @@ QUÈ VEUS
 • Tu decideixes què ha passat de debò: quan una app no pot confirmar que una acció s'ha fet, tafs et pregunta «Ha passat això?». Res no es dona per fet per suposició.
 
 NOVETATS DE LA 1.3.9
+• Una sol·licitud d'aprovació d'un ordinador es mostra sencera en aquest dispositiu: una connexió o un taf, en l'idioma en què es va fer. Si ha caducat, o si un sí ha arribat massa tard, ho diu, i no s'ha aprovat res.
+• L'inici de sessió es fa des d'un sol lloc: la pantalla de benvinguda, un cop acceptades les condicions.
 • Una foto en un xat es mostra com a imatge. Amb un toc s'obre en gran, per ampliar-la, desar-la a les fotos o compartir-la.
 
 NOVETATS DE LA 1.3.8

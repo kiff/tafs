@@ -45,6 +45,7 @@ export const ja: Words = {
     rolling_24h: { each: "任意の24時間で", now: "過去24時間" },
     rolling_1h: { each: "任意の1時間で", now: "過去1時間" },
     rolling_7d: { each: "任意の7日間で", now: "過去7日間" },
+    rolling_30d: { each: "任意の30日間で", now: "過去30日間" },
     lifetime: { each: "合計", now: "これまで" },
   },
   coach_waiting_approval: "Coachがあなたの承認を待っています。",
@@ -274,6 +275,7 @@ export const ja: Words = {
   version_card_not_prepared: (n: number) => `KIFFはバージョン${n}のCardを用意できませんでした。Coachに確認を頼んでください。`,
   version_no_cards_to_try: (n: number) => `このtafには、バージョン${n}を試すためのCardがありません。`,
   version_card_draft_gone: (n: number) => `バージョン${n}のCard下書きはもうありません。Coachにもう一度tafの改善を頼んでください。`,
+  version_own_words: (n: number) => `バージョン${n}には別の人がCoachに書いた内容が含まれているため、試せるのはその人だけです。同じ変更をご自身でCoachに頼んでください。`,
   cards_unread: "このtafのCardを今は読み取れませんでした。少し待ってからもう一度お試しください。",
   approval_window_closed: "承認できる時間が終了しました。何も承認されていません。指紋でもう一度承認してください。",
   approval_sign_missing: "このデバイスで署名されていないため、何も実行されていません。ここでもう一度お試しください。",
@@ -517,6 +519,7 @@ export const ja: Words = {
   version_by_you: "あなたによる",
   version_by_someone: "アカウントの別のメンバーによる",
   version_first_note: "セットアップ時のまま",
+  version_rewords: "このバージョンでは指示が変わります。",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `タスクが回答を待っているため、バージョン${n}をインストールできません。停止してインストールするか、完了するまでお待ちください。停止すると、待っている呼び出しは取り下げられ、そのメッセージは実行されません。`,
   version_blocked_one_scheduled: (n) => `定期実行が作業中のため、バージョン${n}をインストールできません。停止してインストールするか、完了するまでお待ちください。`,

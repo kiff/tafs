@@ -199,6 +199,8 @@ enum Words {
         static var askNoAnswerUnnamed: String { Words.line("approval.ask_no_answer_unnamed") }
         /// This computer can't ask {device} for now.
         static func askPaused(device: String) -> String { Words.line("approval.ask_paused", device) }
+        /// To let it ask again, open Devices in tafs on your phone and choose “Let this computer ask again”.
+        static var askPausedHow: String { Words.line("approval.ask_paused_how") }
         /// Paused: three of its asks in an hour were declined, went unanswered or were cancelled.
         static var askPausedRow: String { Words.line("approval.ask_paused_row") }
         /// This computer can't ask your phone for now.
@@ -267,6 +269,10 @@ enum Words {
         static var faceIdTouchId: String { Words.line("approval.face_id_touch_id") }
         /// Setting up a taf needs approvals: Coach asks you to approve its tools and the taf's Card.
         static var firstTaf: String { Words.line("approval.first_taf") }
+        /// Your phone's tafs app can't show this one yet. Do it on your phone, in {place}.
+        static func goOnNotYet(place: String) -> String { Words.line("approval.go_on_not_yet", place) }
+        /// This is done on your phone, in {place}.
+        static func goOnOnPhone(place: String) -> String { Words.line("approval.go_on_on_phone", place) }
         /// This {device} has no Face ID or Touch ID, so it can't approve. Approve on another iPhone, iPad or Android phone signed in to your account.
         static func hasNoFaceIdTouch(device: String) -> String { Words.line("approval.has_no_face_id_touch", device, Words.demonstrative(device, capital: true)) }
         /// This {device} has no passcode, and {either} needs one. Set a passcode in {kind}, then add {either_2}, then come back.

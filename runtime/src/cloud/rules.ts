@@ -28,7 +28,7 @@
  */
 import { type MoneyMark, moneyAround } from "./currency.js";
 import type { ApprovalGrant } from "./approval.js";
-import { cardRulesOf, type CardRule, inCardShape, marksOn, type RuleLimit, type RuleMark, withMarks } from "./agreed-rules.js";
+import { BUYS_WINDOW, cardRulesOf, type CardRule, inCardShape, marksOn, type RuleLimit, type RuleMark, withMarks } from "./agreed-rules.js";
 import { HIDDEN } from "./brand.js";
 import { CARD_WINDOWS, defaultMeasure, isHoldExpiry, KIFF_GUARD, ON_EXCEED, ON_EXCEED_OWNER, QUANTITY } from "./card-grammar.js";
 import { type Way, WAYS } from "./buy-route.js";
@@ -742,6 +742,8 @@ export interface PayPurchase {
   mode: "ask_each_time" | "within_limits";
   per_purchase?: number;
   per_day?: number;
+  per_week?: number;
+  per_month?: number;
   purchases_per_day?: number;
   purchases_per_hour?: number;
   /** Where its purchases are delivered, as the owner agreed it: the drafted purchase rule carries exactly this, or none. */
@@ -759,12 +761,13 @@ export type PayOff =
   /** The agreed rule names no way to pay: Coach picks the ways the job needs, and shows the rules again with them. */
   | { kind: "ways"; tool: string };
 
-const PURCHASE_LIMITS = ["per_purchase", "per_day", "purchases_per_day", "purchases_per_hour"] as const;
+/** Every limit KIFF's purchase rule has. One that's missing here would pass on a draft with nobody having agreed it. */
+const PURCHASE_LIMITS = ["per_purchase", "per_day", "per_week", "per_month", "purchases_per_day", "purchases_per_hour"] as const;
 
 /**
  * A checkout pay's purchase rule from its agreed rule and the ways on it (Coach's pick), or why there is none: no rule, no
  * ways, or a figure a purchase rule can't hold. An amount for each call is per_purchase, a
- * day's amount per_day, a count a calendar day purchases_per_day, a count in a rolling hour purchases_per_hour; a figure
+ * day's amount per_day, seven days' per_week, thirty days' per_month, a count a calendar day purchases_per_day, a count in a rolling hour purchases_per_hour; a figure
  * that asks (or a count of 0 a day) makes it ask each time, and isn't on the purchase rule itself: KIFF refuses a purchase
  * over a figure there, and never asks. Read by payRulesOff.
  */
@@ -792,6 +795,8 @@ export function purchaseOf(rule: AgreedRule | undefined, tool: string): { want: 
     if (fold(l.per)) return { kind: "unheld", tool, limit: l };
     if (q.startsWith("sum(") && w === "call") want.per_purchase = l.limit;
     else if (q.startsWith("sum(") && w === "calendar_day") want.per_day = l.limit;
+    else if (q.startsWith("sum(") && w === "rolling_7d") want.per_week = l.limit;
+    else if (q.startsWith("sum(") && w === BUYS_WINDOW) want.per_month = l.limit;
     else if (q === "count" && w === "calendar_day" && l.limit === 0) continue;
     else if (q === "count" && w === "calendar_day" && l.limit === KIFF_COUNT_A_DAY) continue;
     else if (q === "count" && w === "calendar_day") want.purchases_per_day = l.limit;
@@ -805,9 +810,9 @@ export function purchaseOf(rule: AgreedRule | undefined, tool: string): { want: 
  * The first checkout pay whose drafted Cards aren't the purchase rule its agreed rules give, or undefined. An agreed
  * figure maps to the pay's purchase rule (30 Nov, a test purchase: the rules check built sum(amount) Cards for a pay, which KIFF
  * refused, and moved "3 purchases a day" into the taf's instructions): an amount for each call is per_purchase, a
- * day's amount per_day, a count a calendar day purchases_per_day, a count in a rolling hour purchases_per_hour. A figure
+ * day's amount per_day, seven days' per_week, thirty days' per_month, a count a calendar day purchases_per_day, a count in a rolling hour purchases_per_hour. A figure
  * that asks (or a count of 0 a day, every purchase asks) makes it ask each time, else it buys within its limits. Any
- * other figure (an item's total, a week's) is one a purchase rule can't hold: refused, never moved anywhere. The
+ * other figure (an item's total, an hour's) is one a purchase rule can't hold: refused, never moved anywhere. The
  * drafted purchase must be exactly that, with no other limit, no per_action_max on the pay, and no total on a Card
  * covering it but KIFF's own count. Its currency and categories are the owner's words (Coach's skill and KIFF hold
  * them), never a figure here.
@@ -845,6 +850,8 @@ export function payRulesOff(grants: readonly ApprovalGrant[], cards: readonly un
       for (const k of PURCHASE_LIMITS) {
         if (num(drafted[k]) !== (wanted[k] ?? 0)) return { kind: "purchase", tool, want: wanted };
       }
+      // A figure it buys alone up to is in no agreed rule yet, so a draft that has one was agreed by nobody.
+      if (num(drafted.alone_up_to) !== 0) return { kind: "purchase", tool, want: wanted };
       // Delivered only where the owner agreed: an address drafted from anything else (the taf's instructions, a page it
       // read), or one left off, isn't signed.
       const draftedTo = drafted.deliver_to === undefined ? undefined : addressOf(drafted.deliver_to);
@@ -1426,6 +1433,7 @@ export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: rea
 export interface SuggestWords {
   suggest_label: (term: string) => string; gate_each: string;
   each_item_amount: (amount: string, over: string, item: string) => string; each_item_name: (key: string) => string;
+  allow_total: (action: string, amount: string, window: string) => string; allow_window: (window: string) => string;
   window_words: Record<string, { each: string }>;
 }
 
@@ -1474,13 +1482,21 @@ function eachItem(per: string, words: Pick<SuggestWords, "each_item_name">): str
   return name === plain ? `${plain} (${key.replace(/[_.]+/g, " ").trim()})` : name;
 }
 
-/** A figure Coach suggested, with its window and what it's kept for ("€50 a day", "1 in total for each charge"); none where it can't be named. */
-function figureWords(l: AgreedLimit, words: SuggestWords, currency: string | undefined, money: (minor: number, unit: string | undefined) => string): string | undefined {
+/** A figure on a notice, and the other tools it counts too, where it's one total over several (`RuleLimit.with`). */
+type NoticeLimit = AgreedLimit & { with?: string[] };
+
+/** A figure Coach suggested for `tool`, with its window and what it's kept for ("Refund: €50 a day", "Send invoice: 1 in total
+ *  for each charge"), and each tool it counts ("Deposit + Invoice: €410 in total a day"); none where it can't be named. */
+function figureWords(tool: string, l: NoticeLimit, words: SuggestWords, currency: string | undefined, money: (minor: number, unit: string | undefined) => string): string | undefined {
   const when = l.window === "call" ? words.gate_each : words.window_words[l.window]?.each;
   const amount = l.quantity.startsWith("sum(");
   if (!when || (amount && !currency) || l.limit === 0 || isKiffsGuardFigure(l)) return undefined;
   const most = amount ? money(l.limit, currency) : String(l.limit);
-  return l.per === undefined ? `${most} ${when}` : words.each_item_amount(most, when, eachItem(l.per, words));
+  if (l.with) {
+    const over = words.allow_window(l.window);
+    return words.allow_total([tool, ...l.with].map(toolNamed).join(" + "), most, l.per === undefined ? over : words.each_item_amount("", over, eachItem(l.per, words)).replace(/\s+/gu, " ").trim());
+  }
+  return `${toolNamed(tool)}: ${l.per === undefined ? `${most} ${when}` : words.each_item_amount(most, when, eachItem(l.per, words))}`;
 }
 
 /**
@@ -1492,17 +1508,17 @@ function figureWords(l: AgreedLimit, words: SuggestWords, currency: string | und
 export function servedNotice(notice: Record<string, unknown>, words: SuggestWords, money: (minor: number, unit: string | undefined) => string): Record<string, unknown> {
   const { rules: given, lines: _lines, ...rest } = notice;
   // Rules in the shape KIFF has, said the same way: a figure's words are drawn from what it's of, its window and how much.
-  const kiffs = cardRulesOf(notice) && (given as Array<Omit<CardRule, "limits"> & { suggested?: true; limits?: Array<RuleLimit & { suggested?: true }> }>).map((r): AgreedRule => ({
+  const kiffs = cardRulesOf(notice) && (given as Array<Omit<CardRule, "limits"> & { suggested?: true; limits?: Array<RuleLimit & { suggested?: true }> }>).map((r): Omit<AgreedRule, "limits"> & { limits?: NoticeLimit[] } => ({
     tool: r.tool, over: "ask", ...(r.suggested ? { suggested: true } : {}),
-    ...(r.limits ? { limits: r.limits.map((l) => ({ quantity: l.of, window: l.window === "each" ? "call" : l.window, limit: l.most, ...(l.per ? { per: l.per } : {}), ...(l.suggested ? { suggested: true as const } : {}) })) } : {}) }));
+    ...(r.limits ? { limits: r.limits.map((l) => ({ quantity: l.of, window: l.window === "each" ? "call" : l.window, limit: l.most, ...(l.per ? { per: l.per } : {}), ...(l.with ? { with: l.with.map((w) => w.tool) } : {}), ...(l.suggested ? { suggested: true as const } : {}) })) } : {}) }));
   const ideas = (kiffs ?? rulesOf(notice) ?? []).flatMap((r) => {
     const own = (Array.isArray(given) ? (given as Array<{ tool?: unknown; currency?: unknown; limits?: unknown }>) : []).find((g) => fold(g.tool) === fold(r.tool));
     const cur = own?.currency ?? (Array.isArray(own?.limits) ? (own.limits as Array<{ currency?: unknown }>).find((l) => l.currency)?.currency : undefined);
-    const figures = (r.limits ?? []).filter((l) => l.suggested || r.suggested).map((l) => figureWords(l, words, typeof cur === "string" ? cur.toUpperCase() : undefined, money));
+    const figures = (r.limits ?? []).filter((l) => l.suggested || r.suggested).map((l) => figureWords(r.tool, l, words, typeof cur === "string" ? cur.toUpperCase() : undefined, money));
     const named = [...new Set(figures.filter((f) => f !== undefined))];
     // The tool itself was Coach's idea, or a figure of its can't be named: the tool's name alone.
     if (!named.length) return r.suggested || figures.length ? [words.suggest_label(toolNamed(r.tool))] : [];
-    return named.map((f) => words.suggest_label(`${toolNamed(r.tool)}: ${f}`));
+    return named.map((f) => words.suggest_label(f));
   });
   return ideas.length ? { ...rest, text: [rest.text, ...ideas].filter((t) => typeof t === "string" && t !== "").join("\n") } : rest;
 }

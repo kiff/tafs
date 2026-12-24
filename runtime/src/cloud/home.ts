@@ -38,7 +38,7 @@ export interface Rule {
   base_limit?: Money;
   room_window_end?: string;
   count_per_window: number | null;
-  /** KIFF's window, as KIFF names it: calendar_day, rolling_24h, rolling_1h, rolling_7d or lifetime. */
+  /** KIFF's window, as KIFF names it: calendar_day, rolling_24h, rolling_1h, rolling_7d, rolling_30d (a purchase's alone) or lifetime. */
   window: string;
   /** The window in the owner's words, for the app to show as it is. */
   window_words: WindowWords;
@@ -56,7 +56,7 @@ export interface WindowWords {
 }
 
 /** KIFF's windows tafs knows: their words are in each language (`window_words`, docs/languages.md). */
-const WINDOWS = ["calendar_day", "rolling_24h", "rolling_1h", "rolling_7d", "lifetime"] as const;
+const WINDOWS = ["calendar_day", "rolling_24h", "rolling_1h", "rolling_7d", "rolling_30d", "lifetime"] as const;
 
 /**
  * A window's words, in the person's language: KIFF's own, or the window as sent when tafs doesn't know it. Never English

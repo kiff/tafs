@@ -96,6 +96,7 @@
     <string name="approval_ask_no_answer">لا رد من %1$s. لم تتم الموافقة على شيء.</string>
     <string name="approval_ask_no_answer_unnamed">لا رد من هاتفك. لم تتم الموافقة على شيء.</string>
     <string name="approval_ask_paused">لا يستطيع هذا الكمبيوتر أن يطلب من %1$s حاليًا.</string>
+    <string name="approval_ask_paused_how">ليتمكن من الطلب مرة أخرى، افتح «الأجهزة» في tafs على هاتفك واختر «اسمح لهذا الكمبيوتر بأن يطلب مرة أخرى».</string>
     <string name="approval_ask_paused_row">متوقف مؤقتًا: خلال ساعة، رُفضت ثلاثة من طلباته أو لم تتلقَّ ردًا أو أُلغيت.</string>
     <string name="approval_ask_paused_unnamed">لا يستطيع هذا الكمبيوتر أن يطلب من هاتفك حاليًا.</string>
     <string name="approval_ask_stale">تغيّر الطلب أثناء انتظاره على %1$s. لم تتم الموافقة على شيء: اطلب مرة أخرى لرؤية الطلب الجديد.</string>
@@ -128,6 +129,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID أو Touch ID</string>
     <string name="approval_first_taf">يحتاج إعداد taf إلى موافقات: يطلب منك Coach الموافقة على أدواته وعلى Card الخاصة بالـ taf.</string>
+    <string name="approval_go_on_not_yet">لا يستطيع تطبيق tafs على هاتفك عرض هذا بعد. نفّذه من هاتفك، في %1$s.</string>
+    <string name="approval_go_on_on_phone">يتم هذا من هاتفك، في %1$s.</string>
     <string name="approval_has_no_face_id_touch">لا يحتوي هذا الجهاز (%1$s) على Face ID أو Touch ID فلا يستطيع الموافقة. وافق من iPhone أو iPad أو هاتف Android آخر مسجّل الدخول إلى حسابك.</string>
     <string name="approval_has_no_passcode_needs_one">لا يوجد رمز مرور على هذا الجهاز (%1$s)، و%2$s يحتاج إلى واحد. اضبط رمز مرور من %3$s، ثم أضف %4$s، ثم عُد.</string>
     <string name="approval_hello_before">الموافقة على: %1$s. سيطلب Windows Hello رمز PIN أو وجهك أو بصمتك.</string>

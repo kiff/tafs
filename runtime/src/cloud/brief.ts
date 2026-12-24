@@ -10,6 +10,8 @@
  * connection, Coach's signed change sheet).
  */
 
+import { newestFirst } from "./newest-first.js";
+
 /** The brief's times in the account's time zone (decision 1: 08:00 and 18:00, changeable in Account). */
 export const BRIEF_SLOTS = ["08:00", "18:00"] as const;
 
@@ -141,8 +143,9 @@ export function isUrgent(d: BriefDecisionIn, nextAt: Date): boolean {
 export type LaterSet = ReadonlyMap<string, string>;
 
 /**
- * The brief's decisions: the urgent ones first, then by deadline, then the oldest. One put off with Later stays out
- * until its brief comes, unless it has turned urgent. At most one answer is recommended, and none without a why.
+ * The brief's decisions: the urgent ones first, by the nearest deadline; after them, and where no deadline decides, the
+ * newest first, as Needs you lists them (newest-first.ts). One put off with Later stays out until its brief comes, unless
+ * it has turned urgent. At most one answer is recommended, and none without a why.
  */
 export function briefDecisions(all: readonly BriefDecisionIn[], now: Date, nextAt: Date, later: LaterSet, w: Pick<BriefWords, "later">): BriefDecision[] {
   return all
@@ -151,7 +154,7 @@ export function briefDecisions(all: readonly BriefDecisionIn[], now: Date, nextA
       return !until || Date.parse(until) <= now.getTime() || isUrgent(d, nextAt);
     })
     .map((d) => ({ d, urgent: isUrgent(d, nextAt) }))
-    .sort((a, b) => Number(b.urgent) - Number(a.urgent) || cmp(a.d.deadline, b.d.deadline) || cmp(a.d.since, b.d.since))
+    .sort((a, b) => Number(b.urgent) - Number(a.urgent) || (a.urgent ? cmp(a.d.deadline, b.d.deadline) : 0) || newestFirst(a.d, b.d))
     .map(({ d, urgent }) => {
       let recommended = d.why ? d.answers.findIndex((a) => a.recommended) : -1;
       if (recommended >= 0 && d.answers.filter((a) => a.recommended).length > 1) recommended = -1;

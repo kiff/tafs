@@ -91,6 +91,7 @@
     <string name="approval_ask_no_answer">ไม่มีการตอบกลับจาก %1$s ไม่มีอะไรถูกอนุมัติ</string>
     <string name="approval_ask_no_answer_unnamed">ไม่มีการตอบกลับจากโทรศัพท์ของคุณ ไม่มีอะไรถูกอนุมัติ</string>
     <string name="approval_ask_paused">ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจาก %1$s ไม่ได้</string>
+    <string name="approval_ask_paused_how">หากต้องการให้ขออีกครั้งได้ ให้เปิด “อุปกรณ์” ใน tafs บนโทรศัพท์ของคุณ แล้วเลือก “อนุญาตให้คอมพิวเตอร์เครื่องนี้ขออีกครั้ง”</string>
     <string name="approval_ask_paused_row">หยุดชั่วคราว: ภายในหนึ่งชั่วโมง คำขอสามครั้งของคอมพิวเตอร์เครื่องนี้ถูกปฏิเสธ ไม่ได้รับคำตอบ หรือถูกยกเลิก</string>
     <string name="approval_ask_paused_unnamed">ขณะนี้คอมพิวเตอร์เครื่องนี้ขอจากโทรศัพท์ของคุณไม่ได้</string>
     <string name="approval_ask_stale">คำขอเปลี่ยนไประหว่างรออยู่บน %1$s ไม่มีอะไรถูกอนุมัติ: ขออีกครั้งเพื่อดูคำขอใหม่</string>
@@ -123,6 +124,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID หรือ Touch ID</string>
     <string name="approval_first_taf">การตั้งค่า taf ต้องมีการอนุมัติ: Coach จะขอให้คุณอนุมัติเครื่องมือของมันและ Card ของ taf</string>
+    <string name="approval_go_on_not_yet">แอป tafs บนโทรศัพท์ของคุณยังแสดงรายการนี้ไม่ได้ ให้ทำบนโทรศัพท์ของคุณ ใน %1$s</string>
+    <string name="approval_go_on_on_phone">รายการนี้ทำบนโทรศัพท์ของคุณ ใน %1$s</string>
     <string name="approval_has_no_face_id_touch">%1$sเครื่องนี้ไม่มี Face ID หรือ Touch ID จึงอนุมัติไม่ได้ ให้อนุมัติบน iPhone, iPad หรือโทรศัพท์ Android เครื่องอื่นที่เข้าสู่ระบบบัญชีของคุณ</string>
     <string name="approval_has_no_passcode_needs_one">%1$sเครื่องนี้ไม่มีรหัสผ่าน และ %2$s ต้องมี ตั้งรหัสผ่านใน %3$s แล้วเพิ่ม %4$s จากนั้นกลับมา</string>
     <string name="approval_hello_before">กำลังอนุมัติ: %1$s Windows Hello จะขอ PIN ใบหน้า หรือลายนิ้วมือของคุณ</string>

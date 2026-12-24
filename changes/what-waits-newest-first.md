@@ -1,0 +1,1 @@
+- **What waits for you, newest first:** Needs you and Your brief put the request that just came on top, in every app: Coach's chats, a taf's question, your steps, your turns, sends held for you, calls and refusals. In Your brief what's urgent still comes first, by the nearest deadline ([missions.md](docs/missions.md), [api.md](docs/api.md)).

@@ -17,6 +17,7 @@ export const ur: Partial<Words> = {
     rolling_24h: { each: "کسی بھی 24 گھنٹوں میں", now: "پچھلے 24 گھنٹوں میں" },
     rolling_1h: { each: "کسی بھی گھنٹے میں", now: "پچھلے گھنٹے میں" },
     rolling_7d: { each: "کسی بھی 7 دنوں میں", now: "پچھلے 7 دنوں میں" },
+    rolling_30d: { each: "کسی بھی 30 دنوں میں", now: "پچھلے 30 دنوں میں" },
     lifetime: { each: "کُل", now: "اب تک" },
   },
   coach_waiting_approval: "Coach آپ کی منظوری کا منتظر ہے۔",
@@ -421,6 +422,7 @@ export const ur: Partial<Words> = {
   version_card_not_prepared: (n: number) => `KIFF ورژن ${n} کے لیے Card تیار نہیں کر سکا۔ Coach سے اسے دیکھنے کو کہیں۔`,
   version_no_cards_to_try: (n: number) => `اس taf کے پاس کوئی Card نہیں جس کے تحت ورژن ${n} آزمایا جا سکے۔`,
   version_card_draft_gone: (n: number) => `ورژن ${n} کا Card مسودہ اب موجود نہیں۔ Coach سے taf کو دوبارہ بہتر کرنے کو کہیں۔`,
+  version_own_words: (n: number) => `ورژن ${n} میں وہ بات ہے جو کسی اور نے Coach کو لکھی، اس لیے اسے صرف وہی آزما سکتا ہے۔ Coach سے یہی تبدیلی خود مانگیں۔`,
   cards_unread: "اس taf کے Card ابھی پڑھے نہیں جا سکے۔ تھوڑی دیر میں دوبارہ کوشش کریں۔",
   apps_method_sign_in: "سائن ان کریں",
   apps_method_key: "کلید کے ساتھ",
@@ -608,6 +610,7 @@ export const ur: Partial<Words> = {
   version_by_you: "آپ کی طرف سے",
   version_by_someone: "آپ کے اکاؤنٹ میں کسی کی طرف سے",
   version_first_note: "جیسا سیٹ اپ کیا گیا تھا",
+  version_rewords: "اس ورژن میں اس کی ہدایات بدلتی ہیں۔",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `جب تک کوئی کام آپ کے جواب کا منتظر ہے، ورژن ${n} انسٹال نہیں ہو سکتا۔ اسے روکیں اور انسٹال کریں، یا اس کے ختم ہونے کا انتظار کریں۔ اسے روکنے سے وہ کال واپس لے لی جاتی ہے جس کا یہ منتظر ہے، اور اس کا پیغام نہیں چلے گا۔`,
   version_blocked_one_scheduled: (n) => `جب تک طے شدہ رن کام کر رہا ہے، ورژن ${n} انسٹال نہیں ہو سکتا۔ اسے روکیں اور انسٹال کریں، یا اس کے ختم ہونے کا انتظار کریں۔`,

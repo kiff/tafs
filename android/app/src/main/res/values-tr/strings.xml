@@ -92,6 +92,7 @@
     <string name="approval_ask_no_answer">%1$s cihazından yanıt yok. Hiçbir şey onaylanmadı.</string>
     <string name="approval_ask_no_answer_unnamed">Telefonunuzdan yanıt yok. Hiçbir şey onaylanmadı.</string>
     <string name="approval_ask_paused">Bu bilgisayar şimdilik %1$s cihazından onay isteyemez.</string>
+    <string name="approval_ask_paused_how">Yeniden isteyebilmesi için telefonunuzdaki tafs\'ta “Cihazlar” bölümünü açın ve “Bu bilgisayarın yeniden istemesine izin verin” seçeneğini seçin.</string>
     <string name="approval_ask_paused_row">Duraklatıldı: bir saat içinde üç isteği reddedildi, yanıtsız kaldı veya iptal edildi.</string>
     <string name="approval_ask_paused_unnamed">Bu bilgisayar şimdilik telefonunuzdan onay isteyemez.</string>
     <string name="approval_ask_stale">İstek %1$s cihazında beklerken değişti. Hiçbir şey onaylanmadı: yenisini görmek için yeniden isteyin.</string>
@@ -124,6 +125,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID veya Touch ID</string>
     <string name="approval_first_taf">Bir taf kurmak onay gerektirir: Coach, araçlarını ve taf\'ın Card\'ını onaylamanızı ister.</string>
+    <string name="approval_go_on_not_yet">Telefonunuzdaki tafs uygulaması bunu henüz gösteremiyor. Bunu telefonunuzda yapın: %1$s.</string>
+    <string name="approval_go_on_on_phone">Bu, telefonunuzda yapılır: %1$s.</string>
     <string name="approval_has_no_face_id_touch">Bu %1$s cihazında Face ID veya Touch ID yok, bu yüzden onay veremez. Hesabınızda oturum açık olan başka bir iPhone, iPad veya Android telefondan onaylayın.</string>
     <string name="approval_has_no_passcode_needs_one">Bu %1$s cihazında parola yok, ve şunun için gerekir: %2$s. Şuradan bir parola belirleyin: %3$s, sonra ekleyin: %4$s, sonra geri dönün.</string>
     <string name="approval_hello_before">Onaylanıyor: %1$s. Windows Hello PIN\'inizi, yüzünüzü veya parmak izinizi ister.</string>

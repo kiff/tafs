@@ -5,6 +5,34 @@ import XCTest
 /// A computer's asks (design/add-this-mac.md): which ones the phone draws and signs, and as which act, as every phone does
 /// (vectors/asks-act.json, the cases Android's AsksTest reads too).
 final class AsksTests: XCTestCase {
+    /// A computer's open request stands first on the "Needs you" tab whatever the tab shows, the brief too: the one view of the
+    /// requests (`ComputerAsks`) is the first thing inside the scroll of each screen the tab shows, the brief and Needs you's
+    /// list (opened from the brief too), so a request runs out under no brief and a tall one scrolls with its page, Approve in
+    /// reach. Fails when a screen draws it later, outside its scroll, or draws a request card of its own.
+    func testAComputersRequestIsTheFirstThingInEachScreensScroll() throws {
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        func first(in file: String, before line: String) throws {
+            let source = try String(contentsOf: views.appendingPathComponent(file), encoding: .utf8)
+            let scroll = try XCTUnwrap(source.range(of: "ScrollView {"), "\(file): its scroll")
+            let asks = try XCTUnwrap(source.range(of: "ComputerAsks()"), "\(file): the requests")
+            let next = try XCTUnwrap(source.range(of: line), "\(file): its first line")
+            XCTAssertLessThan(scroll.lowerBound, asks.lowerBound, "\(file): the requests inside its scroll")
+            XCTAssertLessThan(asks.lowerBound, next.lowerBound, "\(file): the requests before \(line)")
+            XCTAssertFalse(source.contains("ComputerAskCard(") && file != "NeedsYouView.swift", "\(file): no request card of its own")
+        }
+        try first(in: "BriefView.swift", before: "header(brief)")
+        try first(in: "NeedsYouView.swift", before: "Words.NeedsYou.title")
+        // Each screen reads them as it opens and while it's open, not only on a silent push.
+        for file in ["BriefView.swift", "NeedsYouView.swift"] {
+            let source = try String(contentsOf: views.appendingPathComponent(file), encoding: .utf8)
+            XCTAssertTrue(source.contains(".readsComputerAsks(model)"), "\(file) reads a computer's requests itself")
+        }
+        let needsYou = try String(contentsOf: views.appendingPathComponent("NeedsYouView.swift"), encoding: .utf8)
+        XCTAssertEqual(needsYou.components(separatedBy: "ComputerAskCard(").count, 2, "a request card drawn in one place, `ComputerAsks`")
+        let list = try XCTUnwrap(needsYou.components(separatedBy: "struct NeedsYouView: View {").last)
+        XCTAssertFalse(list.contains("ComputerAskCard("), "Needs you's list draws no request card of its own")
+    }
+
     private func vector() throws -> [String: Any] {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let data = try Data(contentsOf: root.appendingPathComponent("vectors/asks-act.json"))
@@ -221,6 +249,19 @@ final class AsksModelTests: XCTestCase {
         super.tearDown()
     }
 
+    /// Over the brief nothing else reads the requests, and a silent push isn't promised: coming to the front reads them, so the
+    /// one KIFF has stands first on the tab. Fails without the read in `cameToForeground`.
+    func testComingToTheFrontReadsAComputersRequests() async throws {
+        let model = await kiffModel()
+        let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        let one = Self.ask("a1", url: "https://api.test/v1/me/card-exceptions/ce_1/approve-once", body: "", sha: empty)
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(one)]}"#)
+        XCTAssertTrue(model.asks.isEmpty, "no push came")
+        model.cameToForeground()
+        for _ in 0..<100 where model.asks.isEmpty { try await Task.sleep(nanoseconds: 20_000_000) }
+        XCTAssertEqual(model.asks.map(\.id), ["a1"], "read as the app came to the front")
+    }
+
     private func kiffModel() async -> AppModel {
         let session = stubbedSession()
         let model = AppModel(signer: StubSigner(),
@@ -385,6 +426,37 @@ final class AsksModelTests: XCTestCase {
         XCTAssertTrue(StubProtocol.sent.contains { $0.url?.path == "/v1/me/asks/a1/decline" }, "the decline was sent")
         XCTAssertNotNil(model.askError, "the refusal is said")
         XCTAssertTrue(model.asks.isEmpty, "and the asks are read again: the one that changed meanwhile is gone")
+    }
+
+    /// A computer's request for a new taf is headed by KIFF's own title of the draft, with the taf's name, though this phone
+    /// doesn't know the taf yet; and one that connects an app has no Approve without KIFF's lines, which name the app first.
+    func testARequestForANewTafIsHeadedByKIFFsTitleAndOneThatConnectsAnAppNeedsItsLines() async throws {
+        let model = await kiffModel()
+        func draft(_ extra: String) throws -> KIFFClient.AgentDraft {
+            let json = #"{"id":"d_1","agent_id":"morning-charges","status":"draft","version":"3""# + extra + "}"
+            return try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self, from: Data(json.utf8))
+        }
+        let line = #","category_lines":[{"group":"goes_ahead","category":"connection","words":"Connects Demo shop, to use: List the shop's charges"}]"#
+        let connects = #","connections":[{"toolkit":"demo-shop"}]"#
+        let titled = #","card_title":"Morning charges total's Card""#
+        XCTAssertNil(model.askTafName("morning-charges"), "a taf nobody has approved yet: not in this phone's list")
+        XCTAssertEqual(ComputerAskCard.heading(.draft(try draft(titled + connects + line)), act: .newCard, model: model),
+                       "Morning charges total's Card", "KIFF's own title, with the taf's name")
+        XCTAssertNil(ComputerAskCard.heading(.draft(try draft(titled + connects)), act: .newCard, model: model),
+                     "it connects an app and KIFF's lines aren't there: no Approve")
+        XCTAssertNil(ComputerAskCard.heading(.draft(try draft(titled + #","connections":[{"toolkit":"demo-shop"},{"toolkit":"mail"}]"# + line)),
+                                             act: .newCard, model: model), "two connections, one named: no Approve")
+        let other = #","category_lines":[{"group":"goes_ahead","category":"read","words":"Read the shop's charges"}]"#
+        XCTAssertNil(ComputerAskCard.heading(.draft(try draft(titled + connects + other)), act: .newCard, model: model),
+                     "KIFF's lines without a connection line: no Approve")
+        XCTAssertNil(ComputerAskCard.heading(.draft(try draft(#","cards":[]"# + connects)), act: .newCard, model: model),
+                     "a no-app draft that names a connection without its line: no Approve either")
+        XCTAssertEqual(ComputerAskCard.heading(.draft(try draft(#","cards":[]"#)), act: .newCard, model: model),
+                       Words.Approval.NoApp.title, "a no-app draft that connects nothing keeps its own title")
+        XCTAssertEqual(ComputerAskCard.heading(.draft(try draft(titled)), act: .newCard, model: model),
+                       "Morning charges total's Card", "it connects nothing: its title, with the Cards' own lines")
+        XCTAssertEqual(ComputerAskCard.heading(.draft(try draft(#","card_title":"\u200B""# + line)), act: .newCard, model: model),
+                       Words.Card.theTafsCard, "a title that draws nothing is none: the draft's own, with no name, never \"a new Card\"")
     }
 
     func testANoAppDraftIsDrawnOnlyWithItsCardsReadAndNoneStillADraft() async throws {

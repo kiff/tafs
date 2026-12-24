@@ -1821,7 +1821,7 @@ iPhone and iPad do the same ([ios-app.md](ios-app.md#coach-waiting)).
 ## Your step
 
 A step a taf may never take itself, such as approving a bank transfer, is handed to its owner
-([api.md](api.md#your-step)). Signed in, Home's `your_steps` come first in **Needs you**, oldest
+([api.md](api.md#your-step)). Signed in, Home's `your_steps` come first in **Needs you**, newest
 first, each a panel (`YourStepPanel`, `views/YourStepViews.kt`) in tafs cloud's words: its title and
 the taf's name, what to do, and why. Needs you counts each once, as tafs cloud does.
 
@@ -1975,7 +1975,7 @@ taf has it. The app decides nothing about it.
   answers it through the card answer route with the question's own chat (`AppModel.answerCard`, its `session`), so
   kiff/agents takes it only from there. With no choices it's the question alone: a message typed in that chat is the
   answer. Answered, it shows the answer and no buttons. It's words, never an approval: nothing is signed.
-- **In Needs you:** Home's `replies_waiting` (docs/api.md, A taf's question), oldest first, one per run, each a panel
+- **In Needs you:** Home's `replies_waiting` (docs/api.md, A taf's question), newest first, one per run, each a panel
   (`ReplyWaitingPanel`, `views/NeedsYouView.kt`) with tafs cloud's `words.line` and `words.open`. Open opens the taf
   on Chat (`openChat`), whatever section its screen kept from the last visit. A row with no taf, run, chat or words is left out, and a second for the same run too
   (`EachReplyWaiting`). A question alone still waits on the person, so Needs you never says nothing does.

@@ -42,6 +42,7 @@ export const es: Words = {
     rolling_24h: { each: "en cualquier periodo de 24 horas", now: "en las últimas 24 horas" },
     rolling_1h: { each: "en cualquier hora", now: "en la última hora" },
     rolling_7d: { each: "en cualquier periodo de 7 días", now: "en los últimos 7 días" },
+    rolling_30d: { each: "en cualquier periodo de 30 días", now: "en los últimos 30 días" },
     lifetime: { each: "en total", now: "hasta ahora" },
   },
   coach_waiting_approval: "Coach espera tu aprobación.",
@@ -273,6 +274,7 @@ export const es: Words = {
   version_card_not_prepared: (n: number) => `KIFF no pudo preparar una Card para la versión ${n}. Puedes preguntar a Coach qué ha pasado.`,
   version_no_cards_to_try: (n: number) => `Este taf no tiene ninguna Card bajo la que probar la versión ${n}.`,
   version_card_draft_gone: (n: number) => `El borrador de la Card de la versión ${n} ya no existe. Puedes preguntar a Coach cómo volver a mejorar el taf.`,
+  version_own_words: (n: number) => `La versión ${n} contiene lo que otra persona escribió a Coach, así que solo esa persona puede probarla. Puedes pedir tú el mismo cambio a Coach.`,
   cards_unread: "No se pudieron leer las Cards de este taf ahora mismo. Puedes reintentar en un momento.",
   approval_window_closed: "El plazo de aprobación terminó. No se aprobó nada; vuelve a aprobarlo con tu huella digital.",
   approval_sign_missing: "Esto no se firmó en este dispositivo, así que no se hizo nada. Vuelve a intentarlo aquí.",
@@ -516,6 +518,7 @@ export const es: Words = {
   version_by_you: "Tuya",
   version_by_someone: "De alguien de tu cuenta",
   version_first_note: "Tal como se configuró",
+  version_rewords: "Sus instrucciones cambian en esta versión.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `La versión ${n} no puede activarse mientras una tarea espera tu respuesta. Detenla e instala, o espera a que termine. Al detenerla se retira la llamada que espera, y su mensaje no se ejecutará.`,
   version_blocked_one_scheduled: (n) => `La versión ${n} no puede activarse mientras una ejecución programada está en marcha. Detenla e instala, o espera a que termine.`,

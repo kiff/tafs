@@ -1,0 +1,1 @@
+- iPhone and iPad 1.3.9: a taf with no app is approved only over its own agent's Cards, never with no agent named, and never over tafs cloud's text beside its Cards, as the computers; its What's New says what a computer's request shows and that the Terms box is the one way in.

@@ -91,6 +91,7 @@
     <string name="approval_ask_no_answer">%1$s 沒有回應。未核准任何項目。</string>
     <string name="approval_ask_no_answer_unnamed">您的手機沒有回應。未核准任何項目。</string>
     <string name="approval_ask_paused">這部電腦暫時無法向 %1$s 請求。</string>
+    <string name="approval_ask_paused_how">若要讓它能再次請求，請在手機的 tafs 中開啟「裝置」，然後選擇「允許這部電腦再次請求」。</string>
     <string name="approval_ask_paused_row">已暫停：一小時內，這部電腦有三次請求遭拒、未獲回應或被取消。</string>
     <string name="approval_ask_paused_unnamed">這部電腦暫時無法向您的手機請求。</string>
     <string name="approval_ask_stale">請求在 %1$s 上等待時已變更。未核准任何項目：再次請求即可查看新的請求。</string>
@@ -123,6 +124,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID 或 Touch ID</string>
     <string name="approval_first_taf">設定 taf 需要核准：Coach 會請您核准它的工具以及該 taf 的 Card。</string>
+    <string name="approval_go_on_not_yet">您手機上的 tafs App 還無法顯示此項目。請在手機的「%1$s」中進行。</string>
+    <string name="approval_go_on_on_phone">這要在手機的「%1$s」中進行。</string>
     <string name="approval_has_no_face_id_touch">這部%1$s沒有 Face ID 或 Touch ID，因此無法核准。請在另一部已登入您帳號的 iPhone、iPad 或 Android 手機上核准。</string>
     <string name="approval_has_no_passcode_needs_one">這部%1$s沒有設定密碼，而%2$s需要密碼。請在%3$s中設定密碼，再新增%4$s，然後回來。</string>
     <string name="approval_hello_before">核准中：%1$s。Windows Hello 會要求您的 PIN、臉部或指紋。</string>

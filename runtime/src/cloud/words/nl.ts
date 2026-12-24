@@ -42,6 +42,7 @@ export const nl: Words = {
     rolling_24h: { each: "in elke 24 uur", now: "in de afgelopen 24 uur" },
     rolling_1h: { each: "in elk uur", now: "in het afgelopen uur" },
     rolling_7d: { each: "in elke 7 dagen", now: "in de afgelopen 7 dagen" },
+    rolling_30d: { each: "in elke 30 dagen", now: "in de afgelopen 30 dagen" },
     lifetime: { each: "in totaal", now: "tot nu toe" },
   },
   coach_waiting_approval: "Coach wacht op je goedkeuring.",
@@ -273,6 +274,7 @@ export const nl: Words = {
   version_card_not_prepared: (n: number) => `KIFF kon geen Card voorbereiden voor versie ${n}. Je kunt Coach vragen ernaar te kijken.`,
   version_no_cards_to_try: (n: number) => `Dit taf heeft geen Card om versie ${n} onder te proberen.`,
   version_card_draft_gone: (n: number) => `Het Card-concept van versie ${n} bestaat niet meer. Je kunt Coach vragen het taf opnieuw te verbeteren.`,
+  version_own_words: (n: number) => `Versie ${n} bevat wat iemand anders aan Coach schreef, dus alleen die persoon kan hem proberen. Je kunt Coach zelf om dezelfde wijziging vragen.`,
   cards_unread: "De Cards van dit taf konden nu niet worden gelezen. Probeer het zo opnieuw.",
   approval_window_closed: "De tijd om goed te keuren is voorbij. Er is niets goedgekeurd; keur het opnieuw goed met je vingerafdruk.",
   approval_sign_missing: "Dit is niet op dit apparaat ondertekend, dus er is niets gedaan. Je kunt het hier opnieuw proberen.",
@@ -516,6 +518,7 @@ export const nl: Words = {
   version_by_you: "Door jou",
   version_by_someone: "Door iemand in je account",
   version_first_note: "Zoals hij werd ingesteld",
+  version_rewords: "In deze versie veranderen zijn instructies.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Versie ${n} kan niet live worden gezet zolang een taak op je antwoord wacht. Stop hem en installeer, of wacht tot hij klaar is. Stoppen trekt de oproep in waar hij op wacht, en zijn bericht wordt niet uitgevoerd.`,
   version_blocked_one_scheduled: (n) => `Versie ${n} kan niet live worden gezet zolang een geplande run bezig is. Stop hem en installeer, of wacht tot hij klaar is.`,

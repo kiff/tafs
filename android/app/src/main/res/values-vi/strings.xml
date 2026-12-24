@@ -91,6 +91,7 @@
     <string name="approval_ask_no_answer">Không có phản hồi từ %1$s. Không có gì được phê duyệt.</string>
     <string name="approval_ask_no_answer_unnamed">Không có phản hồi từ điện thoại của bạn. Không có gì được phê duyệt.</string>
     <string name="approval_ask_paused">Máy tính này tạm thời không thể gửi yêu cầu đến %1$s.</string>
+    <string name="approval_ask_paused_how">Để máy tính có thể yêu cầu lại, hãy mở “Thiết bị” trong tafs trên điện thoại và chọn “Cho phép máy tính này yêu cầu lại”.</string>
     <string name="approval_ask_paused_row">Đã tạm dừng: trong một giờ, ba yêu cầu của máy tính này bị từ chối, không được trả lời hoặc bị hủy.</string>
     <string name="approval_ask_paused_unnamed">Máy tính này tạm thời không thể gửi yêu cầu đến điện thoại của bạn.</string>
     <string name="approval_ask_stale">Yêu cầu đã thay đổi trong lúc chờ trên %1$s. Không có gì được phê duyệt: hãy yêu cầu lại để xem yêu cầu mới.</string>
@@ -123,6 +124,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID hoặc Touch ID</string>
     <string name="approval_first_taf">Thiết lập một taf cần phê duyệt: Coach nhờ bạn phê duyệt các công cụ của nó và Card của taf.</string>
+    <string name="approval_go_on_not_yet">Ứng dụng tafs trên điện thoại của bạn chưa thể hiển thị mục này. Hãy làm trên điện thoại của bạn, trong %1$s.</string>
+    <string name="approval_go_on_on_phone">Việc này được làm trên điện thoại của bạn, trong %1$s.</string>
     <string name="approval_has_no_face_id_touch">%1$s này không có Face ID hay Touch ID nên không thể phê duyệt. Hãy phê duyệt trên iPhone, iPad hoặc điện thoại Android khác đã đăng nhập vào tài khoản của bạn.</string>
     <string name="approval_has_no_passcode_needs_one">%1$s này chưa có mật mã, và %2$s cần một cái. Hãy đặt mật mã trong %3$s, rồi thêm %4$s, rồi quay lại.</string>
     <string name="approval_hello_before">Đang phê duyệt: %1$s. Windows Hello sẽ yêu cầu mã PIN, khuôn mặt hoặc vân tay của bạn.</string>

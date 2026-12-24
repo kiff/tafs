@@ -17,6 +17,7 @@
  * among the "Your turn" hand-overs, so an app that doesn't know them never draws one as a "Your turn".
  */
 import type { Fetch } from "./kiff.js";
+import { newestFirst } from "./newest-first.js";
 import { timeIn } from "./work.js";
 import { type Lang, wordsIn } from "./words/index.js";
 
@@ -127,7 +128,7 @@ export async function accountHands(fetchFn: Fetch, base: string, tenant: string,
 }
 
 /**
- * Needs you's hand-overs, oldest first: only one of the person's own tafs (by its KIFF agent) and only one not yet
+ * Needs you's hand-overs, newest first: only one of the person's own tafs (by its KIFF agent) and only one not yet
  * lapsed; another's, or one lapsed, isn't drawn.
  */
 export function handsOf(hands: Hand[], tafs: Array<{ id: string; name: string; kiffAgent?: string }>, lang: Lang, zone: string, now: Date): HandView[] {
@@ -143,11 +144,11 @@ export function handsOf(hands: Hand[], tafs: Array<{ id: string; name: string; k
         words: { title: w.your_turn_title(h.site), ask: w.your_turn_ask(h.words!), until: w.your_turn_until(timeIn(h.expires, zone, now, lang)), open: w.your_turn_open, not_now: w.your_turn_not_now },
       };
     })
-    .sort((a, b) => a.since.localeCompare(b.since));
+    .sort(newestFirst);
 }
 
 /**
- * Needs you's held sends, oldest first, on the same terms as "Your turn": only one of the person's own tafs, and only
+ * Needs you's held sends, newest first, on the same terms as "Your turn": only one of the person's own tafs, and only
  * one not lapsed. A send has Open and Not now; one that couldn't be shown has OK alone, since nothing can be sent.
  */
 export function heldSendsOf(hands: Hand[], tafs: Array<{ id: string; name: string; kiffAgent?: string }>, lang: Lang, zone: string, now: Date): HeldSendView[] {
@@ -162,5 +163,5 @@ export function heldSendsOf(hands: Hand[], tafs: Array<{ id: string; name: strin
         : { title: w.held_send_not_shown_title(h.to), line: w.held_send_not_shown_line, ok: w.held_send_ok };
       return { grant: h.grant, hand: h.hand, kind: h.kind, to: h.to, site: h.site, since: h.since, expires: h.expires, taf: { id: t.id, name: t.name }, words };
     })
-    .sort((a, b) => a.since.localeCompare(b.since));
+    .sort(newestFirst);
 }

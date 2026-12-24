@@ -42,6 +42,7 @@ export const pt: Words = {
     rolling_24h: { each: "em quaisquer 24 horas", now: "nas últimas 24 horas" },
     rolling_1h: { each: "em qualquer hora", now: "na última hora" },
     rolling_7d: { each: "em quaisquer 7 dias", now: "nos últimos 7 dias" },
+    rolling_30d: { each: "em quaisquer 30 dias", now: "nos últimos 30 dias" },
     lifetime: { each: "no total", now: "até agora" },
   },
   coach_waiting_approval: "O Coach está à espera da sua aprovação.",
@@ -273,6 +274,7 @@ export const pt: Words = {
   version_card_not_prepared: (n: number) => `A KIFF não conseguiu preparar um Card para a versão ${n}. Pode perguntar ao Coach o que aconteceu.`,
   version_no_cards_to_try: (n: number) => `Este taf não tem nenhum Card sob o qual experimentar a versão ${n}.`,
   version_card_draft_gone: (n: number) => `O rascunho do Card da versão ${n} já não existe. Pode perguntar ao Coach como melhorar o taf outra vez.`,
+  version_own_words: (n: number) => `A versão ${n} contém o que outra pessoa escreveu ao Coach, por isso só essa pessoa a pode experimentar. Pode pedir a mesma alteração ao Coach.`,
   cards_unread: "Não foi possível ler os Cards deste taf neste momento. Tente novamente daqui a pouco.",
   approval_window_closed: "O prazo de aprovação terminou. Nada foi aprovado; aprove novamente com a sua impressão digital.",
   approval_sign_missing: "Isto não foi assinado neste dispositivo, por isso nada foi feito. Tente novamente aqui.",
@@ -516,6 +518,7 @@ export const pt: Words = {
   version_by_you: "Por si",
   version_by_someone: "Por alguém da sua conta",
   version_first_note: "Tal como foi configurado",
+  version_rewords: "As suas instruções mudam nesta versão.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `A versão ${n} não pode ser posta em produção enquanto uma tarefa espera pela sua resposta. Pare-a e instale, ou espere que termine. Pará-la retira a chamada de que está à espera, e a mensagem dela não será executada.`,
   version_blocked_one_scheduled: (n) => `A versão ${n} não pode ser posta em produção enquanto uma execução agendada está em curso. Pare-a e instale, ou espere que termine.`,

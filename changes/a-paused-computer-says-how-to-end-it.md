@@ -1,0 +1,1 @@
+- **A paused computer says how to end the pause,** in all 43 languages: a second sentence after "This computer can't ask your phone for now" names the phone's own Devices screen and its "Let this computer ask again" button, for the computers' next versions.

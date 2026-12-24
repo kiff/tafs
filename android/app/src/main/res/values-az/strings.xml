@@ -92,6 +92,7 @@
     <string name="approval_ask_no_answer">%1$s cihazından cavab gəlmədi. Heç nə təsdiqlənmədi.</string>
     <string name="approval_ask_no_answer_unnamed">Telefonunuzdan cavab gəlmədi. Heç nə təsdiqlənmədi.</string>
     <string name="approval_ask_paused">Bu kompüter hələlik %1$s cihazından istəyə bilməz.</string>
+    <string name="approval_ask_paused_how">Yenidən istəyə bilməsi üçün telefonunuzdakı tafs-da “Cihazlar” bölməsini açın və “Bu kompüterə yenidən istəməyə icazə verin” seçin.</string>
     <string name="approval_ask_paused_row">Dayandırılıb: bir saat ərzində onun üç istəyi rədd edildi, cavabsız qaldı və ya ləğv edildi.</string>
     <string name="approval_ask_paused_unnamed">Bu kompüter hələlik telefonunuzdan istəyə bilməz.</string>
     <string name="approval_ask_stale">Sorğu %1$s cihazında gözləyərkən dəyişdi. Heç nə təsdiqlənmədi: yenisini görmək üçün yenidən istəyin.</string>
@@ -124,6 +125,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID və ya Touch ID</string>
     <string name="approval_first_taf">Taf-ın qurulması təsdiqlər tələb edir: Coach sizdən onun alətlərini və taf-ın Card-ını təsdiq etməyi xahiş edir.</string>
+    <string name="approval_go_on_not_yet">Telefonunuzdakı tafs tətbiqi bunu hələ göstərə bilmir. Bunu telefonunuzda edin: %1$s.</string>
+    <string name="approval_go_on_on_phone">Bu, telefonunuzda edilir: %1$s.</string>
     <string name="approval_has_no_face_id_touch">Bu cihazda (%1$s) Face ID və ya Touch ID yoxdur, ona görə təsdiq edə bilmir. Hesabınıza daxil olmuş başqa iPhone, iPad və ya Android telefonda təsdiq edin.</string>
     <string name="approval_has_no_passcode_needs_one">Bu cihazda (%1$s) parol yoxdur, %2$s isə ona ehtiyac duyur. Parolu burada qurun: %3$s, sonra əlavə edin: %4$s, sonra qayıdın.</string>
     <string name="approval_hello_before">Təsdiq edilir: %1$s. Windows Hello PIN-inizi, üzünüzü və ya barmaq izinizi istəyir.</string>

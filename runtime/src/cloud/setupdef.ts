@@ -1,4 +1,3 @@
-import { COACH_WORDING } from "./coach-wording.js";
 import { COACH_SKILLS } from "../coach-skills.js";
 import { NAMED_ONLY } from "./coach-skills.js";
 import { type AgentDefinition, type Effort, KEEP } from "./agents.js";
@@ -252,8 +251,6 @@ export function setupDefinition(id: string): AgentDefinition {
     history: HISTORY,
     history_tokens: HISTORY_TOKENS,
     show: true,
-    // What its cards may not say (contracts/coach-wording.json): show refuses such a card with the rule's fix.
-    wording: COACH_WORDING.map((w) => ({ ...w, patterns: [...w.patterns], ...(w.unless_next ? { unless_next: [...w.unless_next] } : {}) })),
     // No kept_words for now: without them show offers a rules notice no lines, and Coach writes its text.
     // The lines come back after the Upgrade with COACH_KEPT_WORDS (coach-kept-words.ts).
     planque: planqueURL(),

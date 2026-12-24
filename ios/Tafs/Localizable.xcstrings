@@ -24303,6 +24303,269 @@
         }
       }
     },
+    "approval.ask_paused_how": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليتمكن من الطلب مرة أخرى، افتح «الأجهزة» في tafs على هاتفك واختر «اسمح لهذا الكمبيوتر بأن يطلب مرة أخرى»."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yenidən istəyə bilməsi üçün telefonunuzdakı tafs-da “Cihazlar” bölməsini açın və “Bu kompüterə yenidən istəməyə icazə verin” seçin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За да може да иска отново, отворете „Устройства“ в tafs на телефона си и изберете „Разрешете на този компютър да иска отново“."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আবার চাইতে দিতে, আপনার ফোনের tafs-এ “ডিভাইস” খুলুন এবং “এই কম্পিউটারকে আবার চাইতে দিন” বেছে নিন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perquè torni a demanar, obre «Dispositius» a tafs al teu telèfon i tria «Deixa que aquest ordinador torni a demanar»."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby mohl znovu žádat, otevřete v tafs v telefonu „Zařízení“ a zvolte „Povolte tomuto počítači znovu žádat“."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Damit er wieder fragen kann, öffne in tafs auf deinem Telefon „Geräte“ und wähle „Erlaube diesem Computer, wieder zu fragen“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To let it ask again, open Devices in tafs on your phone and choose “Let this computer ask again”."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para que vuelva a pedir, abre «Dispositivos» en tafs en tu teléfono y elige «Deja que este ordenador vuelva a pedir»."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Et see saaks uuesti küsida, ava oma telefoni tafsis „Seadmed“ ja vali „Luba sel arvutil uuesti küsida“."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour qu'il puisse de nouveau demander, ouvrez « Appareils » dans tafs sur votre téléphone et choisissez « Autoriser cet ordinateur à demander à nouveau »."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כדי שיוכל לבקש שוב, יש לפתוח את „התקנים” ב-tafs בטלפון ולבחור „לאפשר למחשב הזה לבקש שוב”."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसे फिर से माँगने देने के लिए, अपने फ़ोन पर tafs में “डिवाइस” खोलें और “इस कंप्यूटर को फिर से माँगने दें” चुनें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da bi ponovno mogao tražiti, na telefonu u tafsu otvorite „Uređaji“ i odaberite „Dopustite ovom računalu da ponovno traži“."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hogy újra kérhessen, nyisd meg a telefonodon a tafsban az „Eszközök” részt, és válaszd ezt: „Engedd, hogy ez a számítógép újra kérhessen”."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Որպեսզի կրկին կարողանա խնդրել, ձեր հեռախոսի tafs-ում բացեք «Սարքեր» և ընտրեք «Թույլ տվեք այս համակարգչին կրկին խնդրել»։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agar dapat meminta lagi, buka “Perangkat” di tafs pada ponsel Anda dan pilih “Izinkan komputer ini meminta lagi”."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perché possa chiedere di nuovo, apri «Dispositivi» in tafs sul tuo telefono e scegli «Consenti a questo computer di chiedere di nuovo»."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度依頼できるようにするには、スマートフォンの tafs で「デバイス」を開き、「このコンピュータからの依頼をもう一度許可」を選んでください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "რომ ისევ შეძლოს თხოვნა, ტელეფონის tafs-ში გახსენით „მოწყობილობები“ და აირჩიეთ „ნება დართეთ ამ კომპიუტერს, ისევ ითხოვოს“."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ដើម្បីឱ្យវាស្នើម្តងទៀតបាន សូមបើក “ឧបករណ៍” ក្នុង tafs លើទូរសព្ទរបស់អ្នក ហើយជ្រើស “អនុញ្ញាតឱ្យកុំព្យូទ័រនេះស្នើម្តងទៀត”។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 요청할 수 있게 하려면 휴대폰의 tafs에서 ‘기기’를 열고 ‘이 컴퓨터가 다시 요청하도록 허용’을 선택하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເພື່ອໃຫ້ມັນຂໍອີກຄັ້ງໄດ້, ເປີດ “ອຸປະກອນ” ໃນ tafs ເທິງໂທລະສັບຂອງທ່ານ ແລ້ວເລືອກ “ອະນຸຍາດໃຫ້ຄອມພິວເຕີນີ້ຂໍອີກຄັ້ງ”."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kad jis vėl galėtų prašyti, telefono tafs atidarykite „Įrenginiai“ ir pasirinkite „Leiskite šiam kompiuteriui vėl prašyti“."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lai tas atkal varētu lūgt, tālruņa tafs atver “Ierīces” un izvēlies “Ļauj šim datoram atkal lūgt”."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За повторно да може да бара, отвори „Уреди“ во tafs на твојот телефон и избери „Дозволи му на овој компјутер повторно да бара“."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дахин хүсэх боломжтой болгохын тулд утасныхаа tafs-д «Төхөөрөмжүүд»-г нээж, «Энэ компьютерт дахин хүсэхийг зөвшөөрөх»-г сонгоно уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फेरि माग्न दिन, आफ्नो फोनको tafs मा “उपकरणहरू” खोल्नुहोस् र “यो कम्प्युटरलाई फेरि माग्न दिनुहोस्” छान्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Om hem weer te laten vragen, open je „Apparaten” in tafs op je telefoon en kies je „Laat deze computer weer vragen”."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby znów mógł prosić, otwórz „Urządzenia” w tafs na telefonie i wybierz „Pozwól temu komputerowi znów prosić”."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para que volte a pedir, abra «Dispositivos» no tafs do seu telefone e escolha «Deixe este computador pedir de novo»."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para que ele volte a pedir, abra “Dispositivos” no tafs do seu celular e escolha “Deixe este computador pedir de novo”."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ca să poată cere din nou, deschideți „Dispozitive” în tafs pe telefon și alegeți „Permiteți acestui computer să ceară din nou”."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aby mohol znova žiadať, otvorte v tafs v telefóne „Zariadenia“ a zvoľte „Povoľte tomuto počítaču znova žiadať“."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da bo lahko spet prosil, v tafs v telefonu odprite »Naprave« in izberite »Temu računalniku znova dovolite prositi«."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Që të mund të kërkojë përsëri, hapni “Pajisjet” në tafs në telefonin tuaj dhe zgjidhni “Lejojeni këtë kompjuter të kërkojë përsëri”."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da bi ponovo mogao da traži, na telefonu u tafs-u otvorite „Uređaji“ i izaberite „Dozvolite ovom računaru da ponovo traži“."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หากต้องการให้ขออีกครั้งได้ ให้เปิด “อุปกรณ์” ใน tafs บนโทรศัพท์ของคุณ แล้วเลือก “อนุญาตให้คอมพิวเตอร์เครื่องนี้ขออีกครั้ง”"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Täzeden sorap bilmegi üçin, telefonyňyzdaky tafs-da “Enjamlar” bölümini açyň we “Bu kompýutere täzeden soramaga rugsat beriň” saýlaň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeniden isteyebilmesi için telefonunuzdaki tafs'ta “Cihazlar” bölümünü açın ve “Bu bilgisayarın yeniden istemesine izin verin” seçeneğini seçin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسے دوبارہ مانگنے دینے کے لیے، اپنے فون پر tafs میں “ڈیوائسز” کھولیں اور “اس کمپیوٹر کو دوبارہ مانگنے دیں” چنیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để máy tính có thể yêu cầu lại, hãy mở “Thiết bị” trong tafs trên điện thoại và chọn “Cho phép máy tính này yêu cầu lại”."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若要讓它能再次請求，請在手機的 tafs 中開啟「裝置」，然後選擇「允許這部電腦再次請求」。"
+          }
+        }
+      }
+    },
     "approval.ask_paused_row": {
       "extractionState": "manual",
       "localizations": {
@@ -32715,6 +32978,532 @@
           "stringUnit": {
             "state": "translated",
             "value": "設定 taf 需要核准：Coach 會請您核准它的工具以及該 taf 的 Card。"
+          }
+        }
+      }
+    },
+    "approval.go_on_not_yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يستطيع تطبيق tafs على هاتفك عرض هذا بعد. نفّذه من هاتفك، في %1$@."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzdakı tafs tətbiqi bunu hələ göstərə bilmir. Bunu telefonunuzda edin: %1$@."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложението tafs на телефона ви още не може да покаже това. Направете го от телефона си, в %1$@."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ফোনের tafs অ্যাপ এটি এখনো দেখাতে পারে না। এটি আপনার ফোনে করুন, %1$@-এ।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'app tafs del telèfon encara no pot mostrar això. Fes-ho al telèfon, a %1$@."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikace tafs v telefonu to zatím nedokáže zobrazit. Udělejte to v telefonu: %1$@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die tafs-App auf deinem Telefon kann das noch nicht anzeigen. Erledige es auf deinem Telefon, unter %1$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your phone's tafs app can't show this one yet. Do it on your phone, in %1$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La app tafs de tu teléfono aún no puede mostrar esto. Hazlo en tu teléfono, en %1$@."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinu telefoni tafs-rakendus ei saa seda veel näidata. Tee see oma telefonis: %1$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'app tafs de votre téléphone ne peut pas encore afficher ceci. Faites-le sur votre téléphone, dans %1$@."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אפליקציית tafs בטלפון עדיין לא יכולה להציג את זה. יש לבצע זאת בטלפון, ב%1$@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके फ़ोन का tafs ऐप इसे अभी नहीं दिखा सकता। इसे अपने फ़ोन पर करें, %1$@ में।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikacija tafs na telefonu to još ne može prikazati. Učinite to na telefonu: %1$@."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A telefonodon lévő tafs alkalmazás ezt még nem tudja megjeleníteni. Intézd el a telefonodon: %1$@."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր հեռախոսի tafs հավելվածը դեռ չի կարող սա ցույց տալ։ Արեք դա ձեր հեռախոսով՝ %1$@։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikasi tafs di ponsel Anda belum dapat menampilkan ini. Lakukan di ponsel Anda, di %1$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'app tafs sul telefono non può ancora mostrarlo. Fallo sul telefono, in %1$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートフォンの tafs アプリでは、まだこれを表示できません。スマートフォンの %1$@ で行ってください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ტელეფონის tafs აპს ამის ჩვენება ჯერ არ შეუძლია. გააკეთეთ ეს ტელეფონზე: %1$@."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "កម្មវិធី tafs នៅលើទូរសព្ទរបស់អ្នកមិនទាន់អាចបង្ហាញការនេះបានទេ។ សូមធ្វើវានៅលើទូរសព្ទរបស់អ្នក ក្នុង %1$@។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대폰의 tafs 앱에서는 아직 이것을 표시할 수 없습니다. 휴대폰의 %1$@에서 하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ແອັບ tafs ໃນໂທລະສັບຂອງທ່ານຍັງສະແດງສິ່ງນີ້ບໍ່ໄດ້. ເຮັດມັນໃນໂທລະສັບຂອງທ່ານ, ໃນ %1$@."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefono programėlė tafs to dar negali parodyti. Atlikite tai telefone: %1$@."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tava tālruņa tafs lietotne to vēl nevar parādīt. Izdari to savā tālrunī: %1$@."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Апликацијата tafs на телефонот сè уште не може да го прикаже ова. Направи го на телефонот, во %1$@."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны утасны tafs апп үүнийг одоогоор харуулж чадахгүй. Үүнийг утсан дээрээ хийнэ үү: %1$@."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको फोनको tafs एपले यो अझै देखाउन सक्दैन। यो आफ्नो फोनमा गर्नुहोस्, %1$@ मा।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De tafs-app op je telefoon kan dit nog niet tonen. Doe het op je telefoon, in %1$@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikacja tafs na telefonie nie może jeszcze tego pokazać. Zrób to na telefonie: %1$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A app tafs do seu telefone ainda não consegue mostrar isto. Faça-o no seu telefone, em %1$@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O app tafs do celular ainda não consegue mostrar isto. Faça no celular, em %1$@."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplicația tafs de pe telefon nu poate afișa încă asta. Faceți-o pe telefon, în %1$@."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikácia tafs v telefóne to zatiaľ nedokáže zobraziť. Urobte to v telefóne: %1$@."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikacija tafs v telefonu tega še ne more prikazati. To naredite v telefonu: %1$@."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikacioni tafs në telefonin tuaj nuk mund ta shfaqë ende këtë. Bëjeni në telefonin tuaj, te %1$@."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplikacija tafs na telefonu to još ne može da prikaže. Uradite to na telefonu: %1$@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แอป tafs บนโทรศัพท์ของคุณยังแสดงรายการนี้ไม่ได้ ให้ทำบนโทรศัพท์ของคุณ ใน %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonyňyzdaky tafs programmasy muny entek görkezip bilmeýär. Muny telefonyňyzda ediň: %1$@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzdaki tafs uygulaması bunu henüz gösteremiyor. Bunu telefonunuzda yapın: %1$@."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کے فون کی tafs ایپ ابھی اسے نہیں دکھا سکتی۔ اسے اپنے فون پر کریں، %1$@ میں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng tafs trên điện thoại của bạn chưa thể hiển thị mục này. Hãy làm trên điện thoại của bạn, trong %1$@."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您手機上的 tafs App 還無法顯示此項目。請在手機的「%1$@」中進行。"
+          }
+        }
+      }
+    },
+    "approval.go_on_on_phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتم هذا من هاتفك، في %1$@."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu, telefonunuzda edilir: %1$@."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Това се прави от телефона ви, в %1$@."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এটি আপনার ফোনে করা হয়, %1$@-এ।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Això es fa al telèfon, a %1$@."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tohle se dělá v telefonu: %1$@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das erledigst du auf deinem Telefon, unter %1$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is done on your phone, in %1$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto se hace en tu teléfono, en %1$@."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seda tehakse sinu telefonis: %1$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cela se fait sur votre téléphone, dans %1$@."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "זה נעשה בטלפון, ב%1$@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह आपके फ़ोन पर किया जाता है, %1$@ में।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To se radi na telefonu: %1$@."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ezt a telefonodon intézed: %1$@."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Սա արվում է ձեր հեռախոսով՝ %1$@։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ini dilakukan di ponsel Anda, di %1$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo si fa sul telefono, in %1$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "これはスマートフォンの %1$@ で行います。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს ტელეფონზე კეთდება: %1$@."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការនេះត្រូវធ្វើនៅលើទូរសព្ទរបស់អ្នក ក្នុង %1$@។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이것은 휴대폰의 %1$@에서 합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ສິ່ງນີ້ເຮັດໃນໂທລະສັບຂອງທ່ານ, ໃນ %1$@."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tai atliekama telefone: %1$@."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To dara tavā tālrunī: %1$@."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ова се прави на телефонот, во %1$@."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үүнийг утсан дээрээ хийнэ: %1$@."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो तपाईंको फोनमा गरिन्छ, %1$@ मा।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit doe je op je telefoon, in %1$@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To robi się na telefonie: %1$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isto faz-se no seu telefone, em %1$@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isto é feito no celular, em %1$@."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asta se face pe telefon, în %1$@."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toto sa robí v telefóne: %1$@."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To se naredi v telefonu: %1$@."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo bëhet në telefonin tuaj, te %1$@."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To se radi na telefonu: %1$@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รายการนี้ทำบนโทรศัพท์ของคุณ ใน %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu telefonyňyzda edilýär: %1$@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu, telefonunuzda yapılır: %1$@."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ آپ کے فون پر کیا جاتا ہے، %1$@ میں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Việc này được làm trên điện thoại của bạn, trong %1$@."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這要在手機的「%1$@」中進行。"
           }
         }
       }

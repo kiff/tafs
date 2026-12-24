@@ -26,6 +26,14 @@ describe("a waiting Coach row names what waits", () => {
     expect(row!.words.line).toBe("Which day should it remind you: Coach has been waiting for your answer since 09:00.");
   });
 
+  it("the chat that waits since the latest first, whatever order the runs come in", () => {
+    const at = (session: string, updated: string) => ({ ...run({ type: "approval" }), id: `r_${session}`, session, updated }) as Run;
+    const runs = [at("nine", "2026-11-14T09:00:00Z"), at("half_past", "2026-11-14T09:30:00Z"), at("yesterday", "2026-11-13T18:00:00Z")];
+    for (const given of [runs, [...runs].reverse()]) {
+      expect(coachWaitingOf(given, "coach", "u_ana", now).map((r) => r.session)).toEqual(["half_past", "nine", "yesterday"]);
+    }
+  });
+
   it("falls back to the chat's title when the card says nothing, and to no name with neither", () => {
     const silent = run({ type: "approval" });
     expect(waitingOn(silent, now)).toBeUndefined();

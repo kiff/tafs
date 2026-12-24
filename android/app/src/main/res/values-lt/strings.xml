@@ -94,6 +94,7 @@
     <string name="approval_ask_no_answer">Įrenginys %1$s neatsakė. Niekas nepatvirtinta.</string>
     <string name="approval_ask_no_answer_unnamed">Jūsų telefonas neatsakė. Niekas nepatvirtinta.</string>
     <string name="approval_ask_paused">Šis kompiuteris kol kas negali prašyti įrenginio %1$s.</string>
+    <string name="approval_ask_paused_how">Kad jis vėl galėtų prašyti, telefono tafs atidarykite „Įrenginiai“ ir pasirinkite „Leiskite šiam kompiuteriui vėl prašyti“.</string>
     <string name="approval_ask_paused_row">Pristabdyta: per valandą trys jo prašymai buvo atmesti, liko neatsakyti arba buvo atšaukti.</string>
     <string name="approval_ask_paused_unnamed">Šis kompiuteris kol kas negali prašyti jūsų telefono.</string>
     <string name="approval_ask_stale">Užklausa pasikeitė, kol laukė įrenginyje %1$s. Niekas nepatvirtinta: prašykite dar kartą, kad pamatytumėte naują.</string>
@@ -126,6 +127,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID arba Touch ID</string>
     <string name="approval_first_taf">Nustatant taf reikia patvirtinimų: Coach paprašys patvirtinti jo įrankius ir taf Card.</string>
+    <string name="approval_go_on_not_yet">Telefono programėlė tafs to dar negali parodyti. Atlikite tai telefone: %1$s.</string>
+    <string name="approval_go_on_on_phone">Tai atliekama telefone: %1$s.</string>
     <string name="approval_has_no_face_id_touch">Šis įrenginys (%1$s) neturi Face ID ar Touch ID, todėl negali tvirtinti. Tvirtinkite kitame iPhone, iPad ar Android telefone, prisijungusiame prie jūsų paskyros.</string>
     <string name="approval_has_no_passcode_needs_one">Šis įrenginys (%1$s) neturi prieigos kodo, o jo reikia (%2$s). Nustatykite prieigos kodą (%3$s), tada pridėkite: %4$s, ir grįžkite.</string>
     <string name="approval_hello_before">Tvirtinama: %1$s. Windows Hello paprašys jūsų PIN, veido arba piršto antspaudo.</string>

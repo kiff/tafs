@@ -1,0 +1,1 @@
+- **Greek has the paused computer's way out too,** as the other languages do: "open Devices in tafs on your phone and choose Let this computer ask again", with Greek's own names for both.

@@ -42,6 +42,7 @@ export const it: Words = {
     rolling_24h: { each: "in qualsiasi arco di 24 ore", now: "nelle ultime 24 ore" },
     rolling_1h: { each: "in qualsiasi ora", now: "nell'ultima ora" },
     rolling_7d: { each: "in qualsiasi arco di 7 giorni", now: "negli ultimi 7 giorni" },
+    rolling_30d: { each: "in qualsiasi arco di 30 giorni", now: "negli ultimi 30 giorni" },
     lifetime: { each: "in totale", now: "finora" },
   },
   coach_waiting_approval: "Coach aspetta la tua approvazione.",
@@ -273,6 +274,7 @@ export const it: Words = {
   version_card_not_prepared: (n: number) => `KIFF non è riuscito a preparare una Card per la versione ${n}. Chiedi a Coach di dare un'occhiata.`,
   version_no_cards_to_try: (n: number) => `Questo taf non ha nessuna Card con cui provare la versione ${n}.`,
   version_card_draft_gone: (n: number) => `La bozza della Card della versione ${n} non c'è più. Chiedi a Coach di migliorare di nuovo il taf.`,
+  version_own_words: (n: number) => `La versione ${n} contiene ciò che un'altra persona ha scritto a Coach, quindi solo quella persona può provarla. Chiedi tu a Coach la stessa modifica.`,
   cards_unread: "Non è stato possibile leggere le Card di questo taf in questo momento. Riprova tra poco.",
   approval_window_closed: "Il tempo per l'approvazione è scaduto. Non è stato approvato nulla; approva di nuovo con la tua impronta.",
   approval_sign_missing: "Questo non è stato firmato su questo dispositivo, quindi non è stato fatto nulla. Riprova qui.",
@@ -516,6 +518,7 @@ export const it: Words = {
   version_by_you: "Da te",
   version_by_someone: "Da qualcuno del tuo account",
   version_first_note: "Com'era alla configurazione",
+  version_rewords: "In questa versione cambiano le sue istruzioni.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `La versione ${n} non può essere resa attiva mentre un compito attende la tua risposta. Fermalo e installa, oppure aspetta che finisca. Fermarlo ritira la chiamata che attende, e il suo messaggio non verrà eseguito.`,
   version_blocked_one_scheduled: (n) => `La versione ${n} non può essere resa attiva mentre è in corso un'esecuzione pianificata. Fermala e installa, oppure aspetta che finisca.`,

@@ -18,6 +18,8 @@ CO VIDÍTE
 • O tom, co se opravdu stalo, rozhodujete vy: když aplikace nemůže potvrdit, že akce proběhla, tafs se vás zeptá „Stalo se to?“ Nic se nepočítá jako hotové na základě odhadu.
 
 NOVÉ VE VERZI 1.3.9
+• Žádost o schválení z počítače se na tomto zařízení zobrazí celá: připojení nebo taf, v jazyce, ve kterém byla položena. Pokud vypršela nebo souhlas přišel pozdě, je to tam uvedeno a nic nebylo schváleno.
+• Přihlášení začíná na jednom místě: na uvítací obrazovce, po souhlasu s podmínkami.
 • Fotka v chatu se zobrazí jako obrázek. Klepnutím se otevře ve velkém, k přiblížení, uložení do Fotek nebo sdílení.
 
 NOVÉ VE VERZI 1.3.8

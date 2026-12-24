@@ -17,6 +17,7 @@ export const he: Partial<Words> = {
     rolling_24h: { each: "בכל 24 שעות", now: "ב-24 השעות האחרונות" },
     rolling_1h: { each: "בכל שעה", now: "בשעה האחרונה" },
     rolling_7d: { each: "בכל 7 ימים", now: "ב-7 הימים האחרונים" },
+    rolling_30d: { each: "בכל 30 יום", now: "ב-30 הימים האחרונים" },
     lifetime: { each: "בסך הכול", now: "עד עכשיו" },
   },
   coach_waiting_approval: "Coach ממתין לאישור שלך.",
@@ -421,6 +422,7 @@ export const he: Partial<Words> = {
   version_card_not_prepared: (n: number) => `KIFF לא הצליחה להכין Card לגרסה ${n}. אפשר לבקש מ-Coach לבדוק את זה.`,
   version_no_cards_to_try: (n: number) => `ל-taf הזה אין Card שאפשר לנסות תחתיה את גרסה ${n}.`,
   version_card_draft_gone: (n: number) => `טיוטת ה-Card של גרסה ${n} כבר לא קיימת. אפשר לבקש מ-Coach לשפר שוב את ה-taf.`,
+  version_own_words: (n: number) => `גרסה ${n} כוללת את מה שמישהו אחר כתב ל-Coach, ולכן רק מי שכתב יכול לנסות אותה. אפשר לבקש מ-Coach את אותו שינוי בעצמך.`,
   cards_unread: "לא ניתן היה לקרוא כרגע את ה-Card של ה-taf הזה. אפשר לנסות שוב בעוד רגע.",
   apps_method_sign_in: "התחברות",
   apps_method_key: "עם מפתח",
@@ -608,6 +610,7 @@ export const he: Partial<Words> = {
   version_by_you: "על ידך",
   version_by_someone: "על ידי מישהו בחשבון שלך",
   version_first_note: "כפי שהוגדר",
+  version_rewords: "ההוראות שלו משתנות בגרסה הזאת.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `אי אפשר להתקין את גרסה ${n} כל עוד משימה מחכה לתשובה שלך. אפשר לעצור אותה ולהתקין, או לחכות עד שתסתיים. עצירתה מושכת את הקריאה שהיא מחכה לה, וההודעה שלה לא תבוצע.`,
   version_blocked_one_scheduled: (n) => `אי אפשר להתקין את גרסה ${n} כל עוד הפעלה מתוזמנת פועלת. אפשר לעצור אותה ולהתקין, או לחכות עד שתסתיים.`,

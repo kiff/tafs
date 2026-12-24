@@ -92,6 +92,7 @@
     <string name="approval_ask_no_answer">Cap resposta de %1$s. No s\'ha aprovat res.</string>
     <string name="approval_ask_no_answer_unnamed">Cap resposta del teu telèfon. No s\'ha aprovat res.</string>
     <string name="approval_ask_paused">Ara per ara, aquest ordinador no pot demanar res a %1$s.</string>
+    <string name="approval_ask_paused_how">Perquè torni a demanar, obre «Dispositius» a tafs al teu telèfon i tria «Deixa que aquest ordinador torni a demanar».</string>
     <string name="approval_ask_paused_row">En pausa: en una hora, tres de les seves peticions s\'han rebutjat, no han tingut resposta o s\'han cancel·lat.</string>
     <string name="approval_ask_paused_unnamed">Ara per ara, aquest ordinador no pot demanar res al teu telèfon.</string>
     <string name="approval_ask_stale">La sol·licitud ha canviat mentre esperava a %1$s. No s\'ha aprovat res: torna a demanar per veure la nova.</string>
@@ -124,6 +125,8 @@
     <string name="approval_face_id">Face ID</string>
     <string name="approval_face_id_touch_id">Face ID o Touch ID</string>
     <string name="approval_first_taf">Configurar un taf necessita aprovacions: Coach et demana que n\'aprovis les eines i el Card del taf.</string>
+    <string name="approval_go_on_not_yet">L\'app tafs del telèfon encara no pot mostrar això. Fes-ho al telèfon, a %1$s.</string>
+    <string name="approval_go_on_on_phone">Això es fa al telèfon, a %1$s.</string>
     <string name="approval_has_no_face_id_touch">Aquest dispositiu (%1$s) no té Face ID ni Touch ID, així que no pot aprovar. Aprova en un altre iPhone, iPad o telèfon Android amb la sessió iniciada al teu compte.</string>
     <string name="approval_has_no_passcode_needs_one">Aquest dispositiu (%1$s) no té codi d\'accés, i %2$s en necessita un. Configura un codi d\'accés a %3$s, afegeix %4$s i torna.</string>
     <string name="approval_hello_before">Aprovant: %1$s. Windows Hello et demana el PIN, la cara o l\'empremta.</string>
