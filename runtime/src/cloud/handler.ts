@@ -17,7 +17,7 @@ import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
-import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
+import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState, waitsForDraft } from "./agents.js";
 import { withoutRows } from "./notice-rows.js";
 import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
 import { onlyMember, actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, type DraftRead } from "./kiff.js";
@@ -9105,8 +9105,9 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // Asked by a computer, the phone's one yes is for the whole act, and nothing sends a second request after it. With no
     // Card to confirm it goes on to live here, one that began earlier and stopped halfway (Finish) too.
     const asked = kiffAskOf(event) !== "";
-    if (sw && sw.n === n && !again && !(asked && !sw.draft)) {
-      if (sw.draft) await draftReady(event, me, taf, n, sw.draft, deps);
+    if (sw && sw.n === n && !again && !(asked && !waitsForDraft(sw))) {
+      const waits = waitsForDraft(sw);
+      if (waits) await draftReady(event, me, taf, n, waits, deps);
       return { switching: sw, ...(await movedFor(sw.draft)) };
     }
     // The version it leaves keeps the Cards it ran under, for going back to it.
@@ -11260,13 +11261,14 @@ async function settleSwitch(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: 
   const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
   const sw = state.switching;
   if (!sw) return (await recordLiveCards(event, me, taf, state, deps)) ? agentsCall(() => deps.agents.versions(me.tenantID, taf.id)) : state;
-  if (!sw.draft) {
+  const waited = waitsForDraft(sw);
+  if (!waited) {
     if ((deps.now ?? (() => new Date()))().getTime() - Date.parse(sw.at) < SWITCH_HALFWAY_MS) return state;
     await agentsCall(() => deps.agents.cancelSwitch(me.tenantID, taf.id));
     console.log(JSON.stringify({ event: "switch_ended_halfway", taf: taf.id, n: sw.n }));
     return agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
   }
-  const status = await draftStatus(bearer(event), sw.draft, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))()).catch(() => "unknown");
+  const status = await draftStatus(bearer(event), waited, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))()).catch(() => "unknown");
   if (issued(status)) {
     // A version that can't go live yet (its check reads a connection that's gone, a place it may not write) stays
     // switching, as it is: reading the versions never fails for it (28 Nov: the list answered 409 at every read).
@@ -11303,7 +11305,8 @@ async function yesWaitedFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, sw: Sw
 async function cancelSwitch(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<unknown> {
   const { switching: sw } = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
   if (!sw) return { cancelled: false };
-  if (sw.draft && issued(await draftStatus(bearer(event), sw.draft, deps.fetch, deps.kiffBase))) {
+  const waited = waitsForDraft(sw);
+  if (waited && issued(await draftStatus(bearer(event), waited, deps.fetch, deps.kiffBase))) {
     // The Card is the owner's already: the switch ends by going live, when it can. When going live would be refused before
     // anything changes (its check reads a connection that's gone, a place it may not write), Cancel cancels (28 Nov: an
     // owner could neither finish nor cancel): the live version stays live, under the Card the owner confirmed, which stays,
@@ -16202,7 +16205,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
           versions: state.versions.filter((v) => !t.withdrawn?.includes(v.n))
             .map((v) => ({ n: v.n, note: v.note, live: v.live, created: zoned(v.created, zone), ...(trial?.n === v.n ? { trying: true } : {}) })),
           ...(trial && !t.withdrawn?.includes(trial.n) ? { trying: trial.n } : {}),
-          ...(state.switching ? { switching: { to: state.switching.n, waiting_for: state.switching.draft ? "the owner to confirm its Card in tafs" : "its runs to stop" } } : {}),
+          ...(state.switching ? { switching: { to: state.switching.n, waiting_for: waitsForDraft(state.switching) ? "the owner to confirm its Card in tafs" : "its runs to stop" } } : {}),
           // Another person's runs show only how they stand, never what they said or used.
           open_runs: runs.map((r) => readable(r, all ? all[t.kiffAgent]?.use === true : true) ? runSummary(r, zone) : runMeta(r, zone)),
           // How it stands only, for anyone: taf_run reads it, with what the reader may see.
@@ -16527,7 +16530,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     // Card first, with their own session. This only says where it stands.
     if (version.live) return { taf: taf.name, version: n, installed: true, ...(await afterInstall(call.tenant, taf, n, deps)) };
     if (state.switching?.n === n) {
-      return { taf: taf.name, version: n, installed: false, waiting_for: state.switching.draft ? "the owner to confirm its Card in tafs" : "its runs to stop" };
+      return { taf: taf.name, version: n, installed: false, waiting_for: waitsForDraft(state.switching) ? "the owner to confirm its Card in tafs" : "its runs to stop" };
     }
     return { taf: taf.name, version: n, installed: false, say: `Open ${taf.name} in tafs to finish installing version ${n}.` };
   }

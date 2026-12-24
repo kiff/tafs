@@ -391,12 +391,17 @@ export interface CardRevision {
 /** A switch to version n under way (kiff/agents#137): nothing of the agent runs until it ends. */
 export interface Switching {
   n: number;
-  /** The KIFF draft the switch waits for. */
+  /** The KIFF draft the switch waits for; on a plain one, only the one the version was made with. */
   draft?: string;
+  /** Nothing has to be confirmed first, so it waits for nobody and ends by itself when left halfway. */
+  plain?: boolean;
   at: string;
   /** Why it hasn't ended, in the reader's words: tafs cloud's, on the read of the versions. */
   words?: string;
 }
+
+/** The KIFF draft a switch still waits for, if any. */
+export const waitsForDraft = (sw: Switching): string | undefined => (sw.plain ? undefined : sw.draft);
 
 /**
  * An agent's halt, or its account's, as kiff/agents keeps it: while

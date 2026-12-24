@@ -7167,6 +7167,29 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((await read(60)).body.switching).toMatchObject({ n: 2 });
   });
 
+  // A version that once had a Card, confirmed long ago, names its draft on a switch that waits for nobody: kiff/agents says which.
+  it("takes a plain switch for one that waits for nobody, though it names the draft its version was made with", async () => {
+    const { w, post, liveN, sig, ask } = await wordsOnly();
+    const SWITCH = `/v1/tafs/${RAE}/versions/2/switch`;
+    Object.assign(w.agents.versions.get(`t_acme|${RAE}`)![1]!, { draft: "drf_v2" });
+    w.account.drafts = { drf_v2: "confirmed" };
+    const plain = () => void w.agents.switching.set(`t_acme|${RAE}`, { n: 2, draft: "drf_v2", plain: true, at: "2026-11-29T08:00:00Z" });
+    const read = (minutes: number) => call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", deps: { ...depsOf(w), now: () => new Date(Date.parse("2026-11-29T08:00:00Z") + minutes * 60_000) } });
+    // Read, it neither goes live by itself nor stands for ever.
+    plain();
+    expect((await read(4)).body.switching).toMatchObject({ n: 2 });
+    expect((await read(5)).body.switching).toBeUndefined();
+    expect([liveN(), w.agents.switching.size]).toEqual([1, 0]);
+    // Cancel cancels.
+    plain();
+    expect(await call(w, "DELETE", `/v1/tafs/${RAE}/switching`, { token: "ana" })).toMatchObject({ status: 200, body: { cancelled: true } });
+    expect(liveN()).toBe(1);
+    // "Finish", asked by a computer, finishes.
+    plain();
+    expect(await post(SWITCH, { ...sig, ...ask })).toMatchObject({ status: 200, body: { live: 2 } });
+    expect([liveN(), w.agents.switching.size]).toEqual([2, 0]);
+  });
+
   // kiff/agents tells a chat what a run nobody asked for held only where one person is on the account. KIFF's list is counted: an
   // account called personal can have a colleague invited into it.
   it("says that a person is alone on the account only when KIFF's list has nobody else", async () => {
