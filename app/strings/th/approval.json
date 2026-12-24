@@ -85,6 +85,8 @@
   "approval.nothing_approved_request_kept_approve": "ไม่มีอะไรถูกอนุมัติ คำขอยังอยู่: อนุมัติอีกครั้งเมื่อคุณพร้อม",
   "approval.on_my_phone": "อนุมัติบนโทรศัพท์ของฉัน",
   "approval.open_settings": "เปิดการตั้งค่า",
+  "approval.phone_signed_out": "คุณออกจากระบบ tafs บน {device} แล้ว ลงชื่อเข้าใช้ที่นั่นอีกครั้ง แล้วขออีกครั้ง",
+  "approval.phone_signed_out_unnamed": "คุณออกจากระบบ tafs บนโทรศัพท์ของคุณแล้ว ลงชื่อเข้าใช้ที่นั่นอีกครั้ง แล้วขออีกครั้ง",
   "approval.prompt.approve_on_kiff": "อนุมัติบน KIFF",
   "approval.ready_approve": "{device}เครื่องนี้พร้อมอนุมัติด้วย {either}",
   "approval.request_kept": " คำขอยังอยู่",

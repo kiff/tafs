@@ -158,6 +158,8 @@
     <string name="approval_nothing_approved_request_kept_approve">Юу ч зөвшөөрөгдөөгүй. Хүсэлт хадгалагдсан: бэлэн болмогцоо дахин зөвшөөрнө үү.</string>
     <string name="approval_on_my_phone">Утсан дээрээ батлах</string>
     <string name="approval_open_settings">Тохиргоог нээх</string>
+    <string name="approval_phone_signed_out">%1$s дээр та tafs-аас гарсан байна. Тэнд дахин нэвтэрч, дараа нь дахин хүснэ үү.</string>
+    <string name="approval_phone_signed_out_unnamed">Таны утсан дээр та tafs-аас гарсан байна. Тэнд дахин нэвтэрч, дараа нь дахин хүснэ үү.</string>
     <string name="approval_prompt_approve_on_kiff">KIFF дээр зөвшөөрөх</string>
     <string name="approval_ready_approve">Энэ %1$s %2$s-ээр зөвшөөрөхөд бэлэн байна.</string>
     <string name="approval_request_kept">" Хүсэлт хадгалагдсан."</string>

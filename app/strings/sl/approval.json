@@ -85,6 +85,8 @@
   "approval.nothing_approved_request_kept_approve": "Nič ni bilo odobreno. Zahteva ostane: odobrite znova kadar koli.",
   "approval.on_my_phone": "Odobri v mojem telefonu",
   "approval.open_settings": "Odpri nastavitve",
+  "approval.phone_signed_out": "V napravi {device} ste odjavljeni iz tafs. Tam se znova prijavite in nato prosite znova.",
+  "approval.phone_signed_out_unnamed": "V vašem telefonu ste odjavljeni iz tafs. Tam se znova prijavite in nato prosite znova.",
   "approval.prompt.approve_on_kiff": "Odobri v KIFF",
   "approval.ready_approve": "Ta {device} je pripravljen za odobravanje z {either}.",
   "approval.request_kept": " Zahteva ostane.",

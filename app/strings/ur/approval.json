@@ -85,6 +85,8 @@
   "approval.nothing_approved_request_kept_approve": "کچھ منظور نہیں ہوا۔ درخواست رکھی ہے: تیار ہونے پر دوبارہ منظور کریں۔",
   "approval.on_my_phone": "میرے فون پر منظور کریں",
   "approval.open_settings": "سیٹنگز کھولیں",
+  "approval.phone_signed_out": "{device} پر آپ tafs سے سائن آؤٹ ہیں۔ وہاں دوبارہ سائن ان کریں، پھر دوبارہ مانگیں۔",
+  "approval.phone_signed_out_unnamed": "آپ کے فون پر آپ tafs سے سائن آؤٹ ہیں۔ وہاں دوبارہ سائن ان کریں، پھر دوبارہ مانگیں۔",
   "approval.prompt.approve_on_kiff": "KIFF پر منظور کریں",
   "approval.ready_approve": "یہ {device} {either} سے منظور کرنے کے لیے تیار ہے۔",
   "approval.request_kept": " درخواست رکھی ہے۔",

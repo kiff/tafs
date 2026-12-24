@@ -157,6 +157,8 @@
     <string name="approval_nothing_approved_request_kept_approve">Không có gì được phê duyệt. Yêu cầu vẫn được giữ: hãy phê duyệt lại khi bạn sẵn sàng.</string>
     <string name="approval_on_my_phone">Phê duyệt trên điện thoại của tôi</string>
     <string name="approval_open_settings">Mở cài đặt</string>
+    <string name="approval_phone_signed_out">Bạn đã đăng xuất khỏi tafs trên %1$s. Hãy đăng nhập lại ở đó, rồi yêu cầu lại.</string>
+    <string name="approval_phone_signed_out_unnamed">Bạn đã đăng xuất khỏi tafs trên điện thoại của bạn. Hãy đăng nhập lại ở đó, rồi yêu cầu lại.</string>
     <string name="approval_prompt_approve_on_kiff">Phê duyệt trên KIFF</string>
     <string name="approval_ready_approve">%1$s này sẵn sàng phê duyệt bằng %2$s.</string>
     <string name="approval_request_kept">" Yêu cầu vẫn được giữ."</string>

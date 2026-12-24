@@ -85,6 +85,8 @@
   "approval.nothing_approved_request_kept_approve": "Nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser.",
   "approval.on_my_phone": "Aprovar no meu telemóvel",
   "approval.open_settings": "Abrir definições",
+  "approval.phone_signed_out": "Terminou a sessão do tafs em {device}. Inicie sessão lá novamente e depois peça de novo.",
+  "approval.phone_signed_out_unnamed": "Terminou a sessão do tafs no seu telefone. Inicie sessão lá novamente e depois peça de novo.",
   "approval.prompt.approve_on_kiff": "Aprovar no KIFF",
   "approval.ready_approve": "Este {device} está pronto para aprovar com {either}.",
   "approval.request_kept": " O pedido fica guardado.",

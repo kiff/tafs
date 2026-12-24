@@ -158,6 +158,8 @@
     <string name="approval_nothing_approved_request_kept_approve">Ոչինչ չհաստատվեց։ Հարցումը պահպանվել է․ հաստատեք նորից, երբ պատրաստ լինեք։</string>
     <string name="approval_on_my_phone">Հաստատել իմ հեռախոսով</string>
     <string name="approval_open_settings">Բացեք կարգավորումները</string>
+    <string name="approval_phone_signed_out">%1$s սարքում դուք դուրս եք եկել tafs-ից։ Կրկին մուտք գործեք այնտեղ, ապա կրկին խնդրեք։</string>
+    <string name="approval_phone_signed_out_unnamed">Ձեր հեռախոսում դուք դուրս եք եկել tafs-ից։ Կրկին մուտք գործեք այնտեղ, ապա կրկին խնդրեք։</string>
     <string name="approval_prompt_approve_on_kiff">Հաստատեք KIFF-ում</string>
     <string name="approval_ready_approve">Այս սարքը (%1$s) պատրաստ է հաստատել՝ %2$s։</string>
     <string name="approval_request_kept">" Հարցումը պահպանվել է։"</string>

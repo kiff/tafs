@@ -159,6 +159,8 @@
     <string name="approval_nothing_approved_request_kept_approve">Ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad god želite.</string>
     <string name="approval_on_my_phone">Odobri na mom telefonu</string>
     <string name="approval_open_settings">Otvorite podešavanja</string>
+    <string name="approval_phone_signed_out">Na uređaju %1$s ste odjavljeni iz tafs-a. Tamo se ponovo prijavite, pa zatražite ponovo.</string>
+    <string name="approval_phone_signed_out_unnamed">Na vašem telefonu ste odjavljeni iz tafs-a. Tamo se ponovo prijavite, pa zatražite ponovo.</string>
     <string name="approval_prompt_approve_on_kiff">Odobrite na KIFF-u</string>
     <string name="approval_ready_approve">Ovaj uređaj (%1$s) je spreman da odobrava pomoću: %2$s.</string>
     <string name="approval_request_kept">" Zahtev je sačuvan."</string>

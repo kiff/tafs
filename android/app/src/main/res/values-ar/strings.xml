@@ -162,6 +162,8 @@
     <string name="approval_nothing_approved_request_kept_approve">لم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت.</string>
     <string name="approval_on_my_phone">الموافقة على هاتفي</string>
     <string name="approval_open_settings">فتح الإعدادات</string>
+    <string name="approval_phone_signed_out">تم تسجيل خروجك من tafs على %1$s. سجّل الدخول هناك مرة أخرى، ثم اطلب مرة أخرى.</string>
+    <string name="approval_phone_signed_out_unnamed">تم تسجيل خروجك من tafs على هاتفك. سجّل الدخول هناك مرة أخرى، ثم اطلب مرة أخرى.</string>
     <string name="approval_prompt_approve_on_kiff">الموافقة على KIFF</string>
     <string name="approval_ready_approve">هذا الجهاز (%1$s) جاهز للموافقة بـ %2$s.</string>
     <string name="approval_request_kept">" الطلب محفوظ."</string>

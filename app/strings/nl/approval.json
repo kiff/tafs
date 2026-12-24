@@ -85,6 +85,8 @@
   "approval.nothing_approved_request_kept_approve": "Er is niets goedgekeurd. Het verzoek blijft bewaard: keur het goed wanneer je klaar bent.",
   "approval.on_my_phone": "Goedkeuren op mijn telefoon",
   "approval.open_settings": "Instellingen openen",
+  "approval.phone_signed_out": "Je bent afgemeld bij tafs op {device}. Meld je daar opnieuw aan en vraag het dan opnieuw.",
+  "approval.phone_signed_out_unnamed": "Je bent afgemeld bij tafs op je telefoon. Meld je daar opnieuw aan en vraag het dan opnieuw.",
   "approval.prompt.approve_on_kiff": "Goedkeuren op KIFF",
   "approval.ready_approve": "Deze {device} is klaar om goed te keuren met {either}.",
   "approval.request_kept": " Het verzoek blijft bewaard.",

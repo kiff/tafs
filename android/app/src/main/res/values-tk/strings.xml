@@ -158,6 +158,8 @@
     <string name="approval_nothing_approved_request_kept_approve">Hiç zat tassyklanmady. Haýyş saklanýar: taýýar bolanyňyzda täzeden tassyklaň.</string>
     <string name="approval_on_my_phone">Telefonymda tassykla</string>
     <string name="approval_open_settings">Sazlamalary açyň</string>
+    <string name="approval_phone_signed_out">%1$s enjamynda tafs-dan çykdyňyz. Ol ýerde täzeden giriň, soňra täzeden soraň.</string>
+    <string name="approval_phone_signed_out_unnamed">Telefonyňyzda tafs-dan çykdyňyz. Ol ýerde täzeden giriň, soňra täzeden soraň.</string>
     <string name="approval_prompt_approve_on_kiff">KIFF-de tassyklaň</string>
     <string name="approval_ready_approve">Bu %1$s %2$s bilen tassyklamaga taýýar.</string>
     <string name="approval_request_kept">" Haýyş saklanýar."</string>

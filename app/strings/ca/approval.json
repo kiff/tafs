@@ -85,6 +85,8 @@
   "approval.nothing_approved_request_kept_approve": "No s'ha aprovat res. La sol·licitud es conserva: torna a aprovar quan estiguis a punt.",
   "approval.on_my_phone": "Aprova-ho al meu telèfon",
   "approval.open_settings": "Obre els ajustos",
+  "approval.phone_signed_out": "Has tancat la sessió de tafs a {device}. Torna-hi a iniciar la sessió i després torna a demanar.",
+  "approval.phone_signed_out_unnamed": "Has tancat la sessió de tafs al teu telèfon. Torna-hi a iniciar la sessió i després torna a demanar.",
   "approval.prompt.approve_on_kiff": "Aprova a KIFF",
   "approval.ready_approve": "Aquest dispositiu ({device}) està a punt per aprovar amb {either}.",
   "approval.request_kept": " La sol·licitud es conserva.",

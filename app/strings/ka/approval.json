@@ -85,6 +85,8 @@
   "approval.nothing_approved_request_kept_approve": "არაფერი დამტკიცებულა. მოთხოვნა შენახულია: დაამტკიცეთ ხელახლა, როცა მზად იქნებით.",
   "approval.on_my_phone": "დამტკიცება ჩემს ტელეფონზე",
   "approval.open_settings": "გახსენით პარამეტრები",
+  "approval.phone_signed_out": "მოწყობილობაზე {device} tafs-იდან გამოსული ხართ. იქ ხელახლა შედით, შემდეგ კვლავ ითხოვეთ.",
+  "approval.phone_signed_out_unnamed": "თქვენს ტელეფონზე tafs-იდან გამოსული ხართ. იქ ხელახლა შედით, შემდეგ კვლავ ითხოვეთ.",
   "approval.prompt.approve_on_kiff": "დაამტკიცეთ KIFF-ზე",
   "approval.ready_approve": "ეს მოწყობილობა ({device}) მზადაა დასამტკიცებლად: {either}.",
   "approval.request_kept": " მოთხოვნა შენახულია.",

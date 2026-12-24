@@ -85,6 +85,8 @@
   "approval.nothing_approved_request_kept_approve": "Tidak ada yang disetujui. Permintaan tetap disimpan: setujui lagi saat Anda siap.",
   "approval.on_my_phone": "Setujui di ponsel saya",
   "approval.open_settings": "Buka pengaturan",
+  "approval.phone_signed_out": "Anda sudah keluar dari tafs di {device}. Masuk lagi di sana, lalu minta lagi.",
+  "approval.phone_signed_out_unnamed": "Anda sudah keluar dari tafs di ponsel Anda. Masuk lagi di sana, lalu minta lagi.",
   "approval.prompt.approve_on_kiff": "Setujui di KIFF",
   "approval.ready_approve": "{device} ini siap menyetujui dengan {either}.",
   "approval.request_kept": " Permintaan tetap disimpan.",

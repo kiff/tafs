@@ -160,6 +160,8 @@
     <string name="approval_nothing_approved_request_kept_approve">Nič ni bilo odobreno. Zahteva ostane: odobrite znova kadar koli.</string>
     <string name="approval_on_my_phone">Odobri v mojem telefonu</string>
     <string name="approval_open_settings">Odpri nastavitve</string>
+    <string name="approval_phone_signed_out">V napravi %1$s ste odjavljeni iz tafs. Tam se znova prijavite in nato prosite znova.</string>
+    <string name="approval_phone_signed_out_unnamed">V vašem telefonu ste odjavljeni iz tafs. Tam se znova prijavite in nato prosite znova.</string>
     <string name="approval_prompt_approve_on_kiff">Odobri v KIFF</string>
     <string name="approval_ready_approve">Ta %1$s je pripravljen za odobravanje z %2$s.</string>
     <string name="approval_request_kept">" Zahteva ostane."</string>
