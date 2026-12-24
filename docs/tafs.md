@@ -93,7 +93,9 @@ tafs cloud stores one agent definition per taf in kiff/agents
 Every taf's shared instructions (`runtime/src/jobs.ts`) hold these, so a taf set up or changed from now on has them, and
 one already at work gets them at the Upgrade:
 - **What it finds is true only of where it looked.** With a list, a count or "nothing new", it says in one clause where it
-  looked and since when, and the place it left out where the app keeps the same things (junk mail, an archive).
+  looked and since when, and the place it left out where the app keeps the same things (junk mail, an archive). Where it
+  looked is what its calls named, never what a tool says of itself; when they named no place, it says it searched, and
+  names none.
 - **Asked whether that's all,** it looks where it hasn't, as far as its Card lets it, and answers from that. It never says
   it's all of a place it didn't read.
 - **What failed earlier is tried again** when the person asks again, and never refused from what the chat says. A call whose

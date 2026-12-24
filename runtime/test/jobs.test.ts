@@ -277,9 +277,12 @@ describe("jobs", () => {
       // What a taf didn't look at is the person's to know, once and in their words. Three lines here told every taf never
       // to say how much it read, and the answers left it out: a list of mails never said that it held the unread ones alone.
       // It was left to what the owner "would think": a list of the inbox's mails said "nothing was missed" with one in junk.
-      expect(flat).toContain("What you find is true only of where you looked. With a list, a count or \"nothing new\", say in one clause, in the owner's words, where you looked and since when, and which place the app keeps the same things in you didn't look in, if there's one");
+      expect(flat).toContain("What you find is true only of where you looked, and that's what your calls named, never how far a tool says it reaches or this chat says you looked. With a list, a count or \"nothing new\", say in one clause, in the owner's words, where you looked and since when, and which place the app keeps the same things in you didn't look in, if there's one");
       expect(flat).toContain("When the owner wants to know whether that's all of it, look in the places you haven't, as far as your Card lets you, and answer from that. Never say it's all, or that nothing was missed, of a place you didn't read.");
       expect(flat).not.toContain("than the owner would think");
+      // A mail tool says it searches the whole mailbox and leaves the junk out: four answers of six passed that on, and the
+      // next day's took it from the chat (24 Dec).
+      expect(flat).toContain("When no call named a place, say that you searched, name no place, and never say you looked everywhere.");
       // A file that couldn't be opened the day before was refused from the chat, with no try, once it could be.
       expect(flat).toContain("When the owner asks for it again, try it again and answer from what comes back, never from what this chat says about it. This is never a second try of a call whose result is unknown.");
       for (const line of ["how much of it you read", "what you read or checked", "what you checked and didn't change"]) expect(flat).not.toContain(line);
