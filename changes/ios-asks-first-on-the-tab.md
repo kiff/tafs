@@ -1,0 +1,1 @@
+- iPhone and iPad: a computer's open request stands first on the Needs you tab, above the brief too, with the line that requests couldn't be read; neither the brief nor the list draws them any more.

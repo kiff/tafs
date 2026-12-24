@@ -5,6 +5,22 @@ import XCTest
 /// A computer's asks (design/add-this-mac.md): which ones the phone draws and signs, and as which act, as every phone does
 /// (vectors/asks-act.json, the cases Android's AsksTest reads too).
 final class AsksTests: XCTestCase {
+    /// A computer's open request stands first on the "Needs you" tab whatever the tab shows, the brief too: the tab draws the
+    /// requests, and the line that they couldn't be read, once, above its screen; neither the brief nor the list draws them.
+    /// Fails when the screen comes first (plant: `parts` with `.screen` before `.asks`), or a list draws them again.
+    func testAComputersRequestIsTheFirstThingOnTheTabOverTheBriefToo() throws {
+        XCTAssertEqual(NeedsYouTab.parts(asks: 1, asksUnread: false), [.asks, .screen], "a request: first, above the brief or the list")
+        XCTAssertEqual(NeedsYouTab.parts(asks: 0, asksUnread: true), [.asks, .screen], "requests that couldn't be read: said first")
+        XCTAssertEqual(NeedsYouTab.parts(asks: 0, asksUnread: false), [.screen], "none: the screen alone")
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        let needsYou = try String(contentsOf: views.appendingPathComponent("NeedsYouView.swift"), encoding: .utf8)
+        let list = try XCTUnwrap(needsYou.components(separatedBy: "struct NeedsYouView: View {").last)
+        XCTAssertFalse(list.contains("ComputerAskCard("), "Needs you's list draws no request of its own")
+        let brief = try String(contentsOf: views.appendingPathComponent("BriefView.swift"), encoding: .utf8)
+        XCTAssertFalse(brief.contains("ComputerAskCard("), "nor does the brief")
+        XCTAssertEqual(needsYou.components(separatedBy: "ComputerAskCard(").count, 2, "drawn once, by the tab")
+    }
+
     private func vector() throws -> [String: Any] {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let data = try Data(contentsOf: root.appendingPathComponent("vectors/asks-act.json"))

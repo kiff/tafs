@@ -167,7 +167,7 @@ struct RootView: View {
         // A sidebar beside the open taf on a wide screen (kiff/tafs#85).
         case .tafs: TafsTab(tab: $tab)
         // "Your brief" in its place once there is one (Missions draft); Needs you, as today, otherwise.
-        case .needsYou: NavigationStack { BriefView() }
+        case .needsYou: NavigationStack { NeedsYouTab() }
         case .record: NavigationStack { RecordView() }
         case .account: SettingsView()
         }
