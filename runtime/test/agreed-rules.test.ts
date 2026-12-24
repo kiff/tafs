@@ -145,8 +145,8 @@ describe("what KIFF's Cards hold against what was agreed", () => {
     expect(heldOff(rules, holds((h) => { h[0]!.suggested = true; }), []).map((o) => o.what)).toEqual(["mark"]);
   });
 
-  it("holds a purchase to its ways in order, its kinds of shop and its currency; every purchase asks", () => {
-    const rule: CardRule = { tool: "browse_pay", each_call: "runs", purchase: { currency: "EUR", ways: ["card_on_page", "shop_system"], categories: ["book_stores", "toy_stores"] },
+  it("holds a purchase to its ways in order, its kinds of shop and its currency", () => {
+    const rule: CardRule = { tool: "browse_pay", each_call: "asks", purchase: { currency: "EUR", ways: ["card_on_page", "shop_system"], categories: ["book_stores", "toy_stores"] },
       limits: [{ of: "sum(total)", most: 3000, currency: "EUR", window: "each", past: "asks" }, { of: "sum(total)", most: 9000, currency: "EUR", window: "calendar_day", past: "refused" }] };
     const buys = (change: Partial<HeldTool> = {}): HeldTool => ({ action: "browse_pay", each_call: "asks", limits: [rule.limits![1]!], purchase: { ...rule.purchase!, categories: ["toy_stores", "book_stores"] }, ...change });
     const what = (h: HeldTool) => heldOff([{ rule, action: "browse_pay" }], [h], []).map((o) => o.what);
@@ -156,6 +156,27 @@ describe("what KIFF's Cards hold against what was agreed", () => {
     expect(what(buys({ purchase: { ...rule.purchase!, ways: ["shop_system", "card_on_page"] } }))).toEqual(["purchase"]);
     expect(what(buys({ purchase: { ...rule.purchase!, categories: ["book_stores"] } }))).toEqual(["purchase"]);
     expect(what(buys({ purchase: undefined }))).toEqual(["purchase"]);
+  });
+
+  // Category: money. Attack: a Card that buys by itself passes on a yes to "ask me each time", or up to another figure than
+  // theirs, or past one they said is never passed; or they agree to "by yourself up to €30" and sign a Card that always asks.
+  it("lets a purchase go by itself only up to the figure they agreed, past which it asks", () => {
+    const upTo = { of: "sum(total)", most: 3000, currency: "EUR", window: "each", past: "asks" } as const;
+    const month = { of: "sum(total)", most: 20000, currency: "EUR", window: "rolling_30d", past: "asks" } as const;
+    const purchase = { currency: "EUR", ways: ["card_on_page"], categories: ["book_stores"] };
+    const what = (agreed: Partial<CardRule>, held: Partial<HeldTool>) => heldOff([{ rule: { tool: "browse_pay", each_call: "runs", purchase, limits: [upTo, month], ...agreed }, action: "browse_pay" }],
+      [{ action: "browse_pay", each_call: "runs", purchase, limits: [upTo, month], ...held }], []).map((o) => o.what);
+    expect(what({}, {})).toEqual([]);
+    expect(what({}, { each_call: "some" })).toEqual([]);
+    expect(what({ each_call: "asks" }, {})).toEqual(["each_call"]);
+    expect(what({ limits: [month] }, { limits: [month] })).toEqual(["each_call"]);
+    expect(what({}, { limits: [{ ...upTo, most: 5000 }, month] })).toEqual(["limit", "extra_limit"]);
+    expect(what({}, { limits: [{ ...upTo, currency: "USD" }, month] })).toEqual(["limit", "extra_limit"]);
+    expect(what({}, { limits: [upTo] })).toEqual(["limit"]);
+    expect(what({ limits: [{ ...upTo, past: "refused" }, month] }, {})).toEqual(["each_call", "limit", "extra_limit"]);
+    // KIFF pays none by itself for this account: they hear that each asks, before they agree.
+    expect(what({}, { each_call: "asks", limits: [] })).toEqual(["asks"]);
+    expect(what({ each_call: "asks" }, { each_call: "asks", limits: [] })).toEqual([]);
   });
 
   it("reads KIFF's holds whole or not at all", () => {
