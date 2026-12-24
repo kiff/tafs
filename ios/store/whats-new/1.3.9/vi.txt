@@ -18,6 +18,8 @@ NHỮNG GÌ BẠN THẤY
 • Bạn quyết định điều gì thực sự đã xảy ra: khi một ứng dụng không thể xác nhận hành động đã thành công, tafs hỏi bạn “Việc này có xảy ra không?” Không có gì được tính là xong dựa trên phỏng đoán.
 
 CÓ GÌ MỚI TRONG 1.3.9
+• Yêu cầu phê duyệt từ máy tính hiển thị đầy đủ trên thiết bị này: một kết nối hoặc một taf, bằng ngôn ngữ đã dùng khi yêu cầu. Nếu yêu cầu đã hết hạn, hoặc lời đồng ý đến quá muộn, điều đó được ghi rõ và không có gì được phê duyệt.
+• Việc đăng nhập bắt đầu ở một nơi: màn hình chào mừng, sau khi đồng ý với các điều khoản.
 • Ảnh trong cuộc trò chuyện hiển thị thành hình. Chạm một lần để mở lớn, phóng to, lưu vào Ảnh hoặc chia sẻ.
 
 CÓ GÌ MỚI TRONG 1.3.8

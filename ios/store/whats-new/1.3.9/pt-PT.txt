@@ -18,6 +18,8 @@ O QUE VÊ
 • Decide o que aconteceu mesmo: quando uma app não consegue confirmar que uma ação foi feita, o tafs pergunta-lhe «Isto aconteceu?». Nada é dado como feito por palpite.
 
 NOVIDADES DA 1.3.9
+• Um pedido de aprovação vindo de um computador aparece completo neste dispositivo: uma ligação ou um taf, na língua em que foi feito. Se expirou, ou se um sim chegou tarde demais, isso é dito, e nada foi aprovado.
+• A sessão inicia-se num só sítio: o ecrã de boas-vindas, depois de aceitar os termos.
 • Uma foto numa conversa aparece como imagem. Com um toque, abre em grande para ampliar, guardar em Fotografias ou partilhar.
 
 NOVIDADES DA 1.3.8

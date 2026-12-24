@@ -18,6 +18,8 @@ CE QUE VOUS VOYEZ
 • Vous décidez de ce qui s'est vraiment passé : quand une app ne peut pas confirmer qu'une action est passée, tafs vous demande « Est-ce arrivé ? » Rien n'est compté comme fait sur une supposition.
 
 NOUVEAUTÉS DE LA 1.3.9
+• Une demande d'approbation venue d'un ordinateur s'affiche en entier sur cet appareil : une connexion ou un taf, dans la langue où elle a été faite. Si elle a expiré, ou si un oui est arrivé trop tard, c'est dit, et rien n'a été approuvé.
+• La connexion se fait à un seul endroit : l'écran d'accueil, une fois les conditions acceptées.
 • Une photo dans une conversation s'affiche en image. D'un toucher, elle s'ouvre en grand, pour zoomer, l'enregistrer dans Photos ou la partager.
 
 NOUVEAUTÉS DE LA 1.3.8
