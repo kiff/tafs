@@ -327,6 +327,15 @@ struct SetupComponent: Decodable, Equatable {
         lines(draft) != nil && !(draft.cards ?? []).isEmpty
     }
 
+    /// Whether a Card, as KIFF sent it, names a subject other than the draft's own agent: its `subject`, or any of its
+    /// `subjects`. Anything there that isn't the agent's id counts as another's.
+    static func forAnother(_ card: JSONValue, agent: String) -> Bool {
+        guard case .object(let fields) = card else { return false }
+        if let one = fields["subject"], one != .null, one != .string(agent) { return true }
+        if case .array(let many)? = fields["subjects"], many.contains(where: { $0 != .string(agent) }) { return true }
+        return false
+    }
+
     /// Which check refuses a no-app draft's Cards, by name, or nil when it holds no Card, or Cards with KIFF's lines for them
     /// read whole. For the diagnostics line (`notDrawnWhy`), never a word of the Cards.
     static func cardsRefusal(_ draft: KIFFClient.AgentDraft) -> String? {
@@ -334,6 +343,10 @@ struct SetupComponent: Decodable, Equatable {
         let raw = draft.rawCards ?? []
         if cards.isEmpty && raw.isEmpty { return nil }
         guard cards.count == raw.count else { return "cards_read_differently" }
+        // KIFF's lines don't say whose Card it is, so a Card for anyone but the draft's own agent is refused here, as a
+        // computer refuses it.
+        if !cards.isEmpty && draft.agentID.trimmingCharacters(in: .whitespaces).isEmpty { return "no_agent" }
+        if raw.contains(where: { forAnother($0, agent: draft.agentID) }) { return "subject" }
         // Cards: only with KIFF's lines for them, each in a group this phone draws, as any Card it signs.
         return lines(draft) == nil ? "lines_not_drawn" : nil
     }
