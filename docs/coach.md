@@ -467,7 +467,7 @@ things (`runtime/src/cloud/approval.ts`):
   otherwise (no such connection, a connection planque failed, with its reason whole and that only a new one
   mends it, an app signed in to with no tools given yet, whose tools come next, a request whose digest isn't its
   hash, a connection already connected with no Card to confirm, a draft KIFF dropped). The
-  card shows tafs cloud's `note` ("Already approved", or why).
+  card shows tafs cloud's `note`: "Approved" where the yes stands, a second old or a week (`already approved` is for Coach), or why not.
   An app set up on demand (kiff/planque#87) opens as any other app's does: the owner may open any of its
   writes on the Card, and tafs cloud signs that draft. A managed app is never held for being new to tafs.
   Coach never writes a plain write's `opens`: KIFF fills what a write that can't be undone opens, from

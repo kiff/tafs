@@ -4517,10 +4517,10 @@ export interface CardAnswer {
   /** A result's outcome, what came of handing the owner over: the app draws it, nothing more. A taf made with no plan has `plan_needed`. */
   outcome?: ResultOutcome & { plan_needed?: { words: string } };
   /**
-   * An approval card's answer, settled and free of any language (settledApprovalAnswer): `approved`, `already approved`,
+   * An approval card's answer, settled and free of any language (settledApprovalAnswer): `approved`,
    * `connected` (a connect step that worked, its Card next), `rules first` (Coach asked for the rules before any approval: nothing approved, nothing failed), `asked again` (a connection
    * from an earlier chat or another taf, not resumed here: Coach asks for the app again, nothing failed; or an app signed in to with no actions given yet, which come next), `declined` or `failed: <why>`. The apps draw "approved" only
-   * for the first three, and anything else, or none, as not approved.
+   * for the first two, and anything else, or none, as not approved.
    */
   answer?: string;
 }
@@ -5308,16 +5308,23 @@ function inputID(run: string): string {
  * request that approved (approval.ts). Undefined for any other card or answer: its words stay as recorded.
  */
 /**
- * An approval card's stored answer, settled for the apps so none repeats tafs cloud's rules: `approved`, `already approved`
- * (any "already approved: …"), `connected` (a connect step that worked by design, its Card next, stored as
+ * Whether an approval card's stored answer is a yes that holds: `approved`, or "already approved: …", which is what Coach
+ * hears when nothing was left to sign as the answer went in. To its person both are one: they said yes, on their phone a
+ * second ago or before, and the card says that and not when tafs cloud got to know.
+ */
+const approvedAnswer = (answer: string) => answer === "approved" || answer === "already approved" || answer.startsWith("already approved:");
+
+/**
+ * An approval card's stored answer, settled for the apps so none repeats tafs cloud's rules: `approved` (approvedAnswer),
+ * `connected` (a connect step that worked by design, its Card next, stored as
  * "failed: <vendor> is connected; <CARD_NEXT>"), `rules first` (Coach's re-ask for the rules, rulesFirstAnswer), `declined`, or
  * `failed: <why>` as stored. Undefined for anything else,
  * which the apps read as not approved (the owner's Reject read "Approved" on Windows, 17 Nov).
  */
 export function settledApprovalAnswer(answer: unknown): string | undefined {
   if (typeof answer !== "string") return undefined;
-  if (answer === "approved" || answer === "declined") return answer;
-  if (answer === "already approved" || answer.startsWith("already approved:")) return "already approved";
+  if (answer === "declined") return answer;
+  if (approvedAnswer(answer)) return "approved";
   if (answer.startsWith("failed: ")) {
     const why = answer.slice("failed: ".length);
     const next = why.endsWith(`; ${CARD_NEXT}`) && / is connected$/.test(why.slice(0, -`; ${CARD_NEXT}`.length));
@@ -5334,7 +5341,7 @@ export function settledApprovalAnswer(answer: unknown): string | undefined {
 export function approvalAnswerWords(b: { type?: unknown; answer?: unknown; note?: unknown }, lang: Lang): string | undefined {
   if (b.type !== "approval" || typeof b.answer !== "string") return undefined;
   const w = wordsIn(lang);
-  if (b.answer === "approved") return w.approval_answer_approved;
+  if (approvedAnswer(b.answer)) return w.approval_answer_approved;
   if (b.answer === "declined") return w.approval_answer_declined;
   if (b.answer.startsWith("failed: ")) {
     const why = b.answer.slice("failed: ".length);

@@ -1664,10 +1664,10 @@ describe("a card answered as data (kiff/agents' cards wait for their answer)", (
       ["approved", "Zatwierdzone"],
       ["declined", "Odrzucone"],
       ["failed: Nic nie zostało połączone.", "Zatwierdź · nie powiodło się"],
-      ["already approved: Stripe is connected", "Approve · already approved"],
+      ["already approved: Stripe is connected", "Zatwierdzone"],
     ];
     const runs: string[] = [];
-    // Only the three answers tafs cloud words are rewritten: any other keeps kiff/agents' words as recorded.
+    // Each is in tafs cloud's words, whatever kiff/agents recorded.
     for (const [answer] of answers) {
       const recorded = answer.startsWith("already") ? "Approve · already approved" : "as kiff/agents recorded it";
       const run = await w.agents.api.startRun("t_acme", RAE, "Connect Stripe", ANA);
@@ -1683,12 +1683,12 @@ describe("a card answered as data (kiff/agents' cards wait for their answer)", (
     };
     expect(await read("pl-PL")).toEqual(answers.map(([, want]) => want));
     // English reads as kiff/agents' words always read: tafs cloud's English is the same.
-    expect(await read()).toEqual(["Approved", "Declined", "Approve · it didn't go through", "Approve · already approved"]);
+    expect(await read()).toEqual(["Approved", "Declined", "Approve · it didn't go through", "Approved"]);
     // And each carries its answer settled, in no language, so the apps never read the words to decide (17 Nov: a French
     // owner's Reject read "Approved" on Windows).
     const settled = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana", headers: { "Accept-Language": "fr-FR" } });
     const cards = (settled.body.items as Array<{ type: string; card?: { run: string; answer?: { answer?: string } } }>).filter((i) => i.type === "card").map((i) => i.card!);
-    expect(runs.map((id) => cards.find((c) => c.run === id)?.answer?.answer)).toEqual(["approved", "declined", "failed: Nic nie zostało połączone.", "already approved"]);
+    expect(runs.map((id) => cards.find((c) => c.run === id)?.answer?.answer)).toEqual(["approved", "declined", "failed: Nic nie zostało połączone.", "approved"]);
   });
 
   // 24 Dec: KIFF refused four tries of Coach's, each under its rules shown again, so the person read one sentence five times.

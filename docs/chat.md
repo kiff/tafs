@@ -761,8 +761,8 @@ run pauses on it, and the answer comes back to the run as data, never as text in
   kiff/agents' words (Android: `CoachWords.answered`); the app keeps no answer of its own. Words written instead also show as the owner's message,
   with `answers` naming the card, so they never vanish from the thread.
 - An approval's or a sign-in's **outcome** comes from the stored `answer` beside `words`, which is
-  in no language (tafs#1283): `approved`, `already approved` and `connected` (a connect step that
-  worked, its Card next) read as done; `declined`; `rules first` (Coach checked the approval before the owner
+  in no language (tafs#1283): `approved` (also where Coach is told `already approved: …`: to its person a yes is a yes) and
+  `connected` (a connect step that worked, its Card next) read as done; `declined`; `rules first` (Coach checked the approval before the owner
   agreed to the rules: nothing approved, nothing failed; an app draws it as a step still to come, never as a failure);
   `asked again` (the same for a connection of an earlier chat, and for an app signed in to whose tools come next);
   `failed: why`; or a sign-in's `signed in`. `words`
