@@ -19,7 +19,7 @@ import { type BalanceView, balanceView, type CreditRun, CreditsError, runCredits
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState } from "./agents.js";
 import { withoutRows } from "./notice-rows.js";
 import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
-import { onlyMember, actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, type DraftRead } from "./kiff.js";
+import { onlyMember, actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, type DraftRead } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
@@ -4471,6 +4471,19 @@ function answeredCard(read: ReadonlyArray<{ events: ReadonlyArray<{ kind: string
   return read.some((r) => r?.events.some((e) => e.kind === "answered" && e.run === run && (e.body as { id?: unknown } | undefined)?.id === id));
 }
 
+/** How many runs one thread read asks for the answers it has and the chat doesn't yet: the newest with a card open. */
+const CARD_ANSWER_READS = 5;
+
+/** The runs with a card the chat has no answer for, newest first: at most CARD_ANSWER_READS, whatever the read holds. */
+function openCardRuns(read: ReadonlyArray<{ events: ReadonlyArray<{ kind: string; run: string; time?: string; body?: unknown }> } | undefined>): string[] {
+  const at = new Map<string, string>();
+  for (const e of read.flatMap((r) => r?.events ?? [])) {
+    const c = e.kind === "component" ? e.body as { id?: unknown; type?: unknown } | undefined : undefined;
+    if (c && ANSWERABLE.includes(String(c.type)) && !answeredCard(read, e.run, c.id)) at.set(e.run, e.time ?? "");
+  }
+  return [...at].sort((a, b) => b[1].localeCompare(a[1])).slice(0, CARD_ANSWER_READS).map(([run]) => run);
+}
+
 async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Session, doors = false, titles: ToolTitles = new Map(), lang: Lang = "en", runs?: ReadonlySet<string>, token?: string): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; usage?: ThreadUsage; results: ThreadResult[] }> {
   /** Each rules notice's served-text record, kept before the read answers (noteServed). */
   const servedNotes: Promise<void>[] = [];
@@ -4519,6 +4532,10 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     const got = await deps.agents.getRun(me.tenantID, taf.id, run).catch(() => undefined);
     if (got && (got.status === "RUNNING" || got.status === "PENDING")) going.add(run);
   }));
+  // A card the person answered beside another that still waits: the chat records it once the run goes on, so until then the
+  // run says it. Asked for at most CARD_ANSWER_READS runs, the newest, so a card reads the same on every device at once.
+  const kept = new Map((await Promise.all(openCardRuns(read).map(async (run) =>
+    [run, (await deps.agents.getRun(me.tenantID, taf.id, run).catch(() => undefined))?.requirements ?? []] as const))));
   // What each Start card here starts, read once a taf: whole for one that may still be tapped, by its name for one answered.
   const starts = new Map<string, boolean>();
   for (const e of read.flatMap((r) => r?.events ?? [])) {
@@ -4732,6 +4749,12 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         if (!part.first) part.first = said;
         if (!Number.isNaN(at)) part.last = at;
       }
+    }
+    for (const c of components) {
+      const shown = c.component as { id?: unknown; type?: unknown };
+      if (c.session !== r.session.id || c.answer) continue;
+      const q = kept.get(c.run)?.findLast((x) => x.kind === "card" && x.answered && (x.input as { id?: unknown } | undefined)?.id === shown.id);
+      if (q?.result && typeof q.result === "object") c.answer = cardAnswer({ ...q.result, type: shown.type }, iso(q.answered!), lang);
     }
     // The reasons the run's failed steps had, kept while it streamed (gap 9), each to the first
     // failed step of its tool in the run's order; a step with none says only that it failed.
@@ -5670,7 +5693,7 @@ async function connectOnRead(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Th
     // Kept before Coach is told, so the phone's own report of the same approval, landing now, isn't said to it twice.
     await deps.coach.put(toldKey, told, new Date(now.getTime() + PRECHECK_KEPT_MS));
     try {
-      await tellCoach(me, taf, { session: c.session, run: c.run }, component, answer, deps);
+      await tellCoach(event, me, taf, { session: c.session, run: c.run }, component, answer, deps);
     } catch (err) {
       await deps.coach.remove(toldKey).catch(() => undefined);
       throw err;
@@ -5878,7 +5901,7 @@ async function refuseSplitApprovals(event: HTTPEvent, me: KIFFIdentity, taf: Taf
     const release = () => deps.coach!.remove(claim).catch(() => undefined);
     try {
       await requireAIConsent(event, me, deps);
-      await tellCoach(me, taf, { session: c.session, run: c.run }, component, answer, deps);
+      await tellCoach(event, me, taf, { session: c.session, run: c.run }, component, answer, deps);
     } catch (err) {
       // The card stopped waiting (answered meanwhile, or its run went on): nothing to tell. Anything else, the next read tries again.
       if (!(err instanceof HTTPError && err.status === 409)) await release();
@@ -5999,7 +6022,7 @@ async function precheck(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadC
   console.log(`approval precheck: ${out.outcome === "ok" ? "ok" : out.code}`);
   if (!toldOnRead(out)) return undefined;
   try {
-    await tellCoach(me, taf, { session: c.session, run: c.run }, component, out.answer, deps);
+    await tellCoach(event, me, taf, { session: c.session, run: c.run }, component, out.answer, deps);
   } catch (err) {
     // The card stopped waiting (answered meanwhile, or its run went on): nothing to tell. Anything else, the next read tries again.
     if (!(err instanceof HTTPError && err.status === 409)) await release();
@@ -6060,7 +6083,7 @@ async function earlierFirst(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Thr
     return undefined;
   }
   try {
-    await tellCoach(me, taf, { session: c.session, run: c.run }, component, out.answer, deps);
+    await tellCoach(event, me, taf, { session: c.session, run: c.run }, component, out.answer, deps);
   } catch (err) {
     if (!(err instanceof HTTPError && err.status === 409)) await release();
     return undefined;
@@ -6121,7 +6144,7 @@ async function reaskNothingOpens(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c
     return undefined;
   }
   try {
-    await tellCoach(me, taf, { session: c.session, run: c.run }, component, out.answer, deps);
+    await tellCoach(event, me, taf, { session: c.session, run: c.run }, component, out.answer, deps);
   } catch (err) {
     if (!(err instanceof HTTPError && err.status === 409)) await release();
     return undefined;
@@ -6749,16 +6772,63 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
   const tapped = card.starts ? tappedStart(body.answer) : undefined;
   if (card.starts && tapped) return startTapped(event, me, taf, component, { ...card, starts: card.starts }, tapped.digest, deps);
   agreeChecks(card, body.answer);
+  if (body.answer === "declined") await withdrawRefused(event, me, card, deps);
   try {
     // A taf's question is answered only from the chat it waits in: kiff/agents checks the session it's sent from.
     const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, body.answer, member(me), card.type === "ask_owner" ? card.session : undefined);
     return { session: card.session, run: run.id, status: run.status };
   } catch (err) {
-    if (refused(err, "card_not_waiting")) throw new HTTPError(409, "the card doesn't wait for an answer any more: read the conversation", { code: "card_not_waiting" });
+    if (refused(err, "card_not_waiting")) {
+      // The same no, sent again (a second press, another device): it's kept already.
+      if (body.answer === "declined" && await saidNo(me, taf, component, card, deps)) {
+        const run = await agentsCall(() => deps.agents.getRun(me.tenantID, taf.id, card.run));
+        return { session: card.session, run: run.id, status: run.status };
+      }
+      throw notWaitingAnyMore(event);
+    }
     if (err instanceof AgentsError && err.status === 409) throw new HTTPError(409, err.message);
     if (err instanceof AgentsError && err.status === 404) throw new HTTPError(404, "no card of yours by that id");
     throw agentsFailure(err);
   }
+}
+
+/**
+ * A person's no to an approval card ends the approval itself, not only its card: KIFF withdraws the draft first, and only
+ * then does Coach hear it, so no other card of that draft, in any chat or on any device, can be approved afterwards. Only
+ * who may approve it can end it for everyone; anybody else's no is their own answer alone. A no that KIFF doesn't take is
+ * never shown as one: the person hears that it isn't kept, and Coach hears nothing. A draft approved meanwhile stays approved,
+ * and that's what they hear.
+ */
+async function withdrawRefused(event: HTTPEvent, me: KIFFIdentity, card: { type?: string; draft?: string }, deps: Deps): Promise<void> {
+  if (card.type !== "approval" || !card.draft || !me.capabilities.includes("cards.manage")) return;
+  const w = wordsIn(langOf(event));
+  const out = await withdrawDraft(bearer(event), card.draft, deps.fetch, deps.kiffBase, deps.now?.()).catch((err) => {
+    if (err instanceof KIFFError && (err.status === 401 || err.status === 403)) return approvalFailure(err);
+    console.error("a no's draft not withdrawn:", errorKind(err));
+    return "unread" as const;
+  });
+  if (out === "approved") throw new HTTPError(409, "this was approved already: read the conversation", { code: "already_approved", words: w.approval_already });
+  if (out !== "withdrawn") throw new HTTPError(503, "the no isn't kept: KIFF didn't withdraw the draft, try again", { code: "no_not_kept", words: w.approval_no_not_kept });
+}
+
+/**
+ * Whether the person's answer to this card is a no. The chat records an answer once its run goes on, and a run with
+ * another card still open waits: until then the run alone has it, so it's read there.
+ */
+async function saidNo(me: KIFFIdentity, taf: Taf, id: string, card: { run: string; answered?: true; declined?: true }, deps: Deps): Promise<boolean> {
+  if (card.answered) return card.declined === true;
+  const run = await agentsCall(() => deps.agents.getRun(me.tenantID, taf.id, card.run));
+  const asked = (run.requirements ?? []).findLast((q) => q.kind === "card" && (q.input as { id?: unknown } | undefined)?.id === id);
+  return Boolean(asked?.answered) && (asked?.result as { answer?: unknown } | undefined)?.answer === "declined";
+}
+
+function saidNoAlready(event: HTTPEvent): HTTPError {
+  return new HTTPError(409, "the person said no to this card: it can't be approved any more", { code: "said_no", words: wordsIn(langOf(event)).approval_said_no });
+}
+
+/** A card that waits for no answer any more, said so to the person: an app that draws no words of its own shows these. */
+function notWaitingAnyMore(event: HTTPEvent): HTTPError {
+  return new HTTPError(409, "the card doesn't wait for an answer any more: read the conversation", { code: "card_not_waiting", words: wordsIn(langOf(event)).approval_not_waiting });
 }
 
 /**
@@ -7049,7 +7119,7 @@ async function driveRoute(event: HTTPEvent, method: string, parts: string[], me:
     const drive = await startDrive(store, me.tenantID, me.subject, body.session, body.task, now).catch(fail);
     if (replaced && !replaced.ended) await releaseDrive(me.tenantID, replaced.id, { drive: "ended", why: "replaced", words: END_WORDS.replaced }, deps);
     await logEvent(deps.events, me.tenantID, { kind: "drive_started", title: "Coach started driving", detail: drive.task }, now);
-    const told = shown ? await tellCoach(me, shown.setup, shown.card, component, "approved: the drive is on", deps) : undefined;
+    const told = shown ? await tellCoach(event, me, shown.setup, shown.card, component, "approved: the drive is on", deps) : undefined;
     return { drive: { id: drive.id, session: drive.session, task: drive.task, started: drive.started }, ...(told ? { coach: told } : {}) };
   }
   if (parts.length === 4 && parts[3] === "pause" && method === "POST") {
@@ -7401,12 +7471,12 @@ function withShownRules(ctx: import("./approval.js").DecideContext, events: Read
 }
 
 /** Coach hears an approval's outcome from tafs cloud, as the person's answer to the card. */
-async function tellCoach(me: KIFFIdentity, taf: Taf, card: { session: string; run: string }, component: string, answer: string, deps: Deps) {
+async function tellCoach(event: HTTPEvent, me: KIFFIdentity, taf: Taf, card: { session: string; run: string }, component: string, answer: string, deps: Deps) {
   try {
     const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, answerWithin(answer), member(me));
     return { session: card.session, run: run.id, status: run.status };
   } catch (err) {
-    if (refused(err, "card_not_waiting")) throw new HTTPError(409, "the card doesn't wait for an answer any more: read the conversation", { code: "card_not_waiting" });
+    if (refused(err, "card_not_waiting")) throw notWaitingAnyMore(event);
     if (err instanceof AgentsError && err.status === 409) throw new HTTPError(409, err.message);
     if (err instanceof AgentsError && err.status === 404) throw new HTTPError(404, "no card of yours by that id");
     throw agentsFailure(err);
@@ -7452,6 +7522,7 @@ async function approvalAskRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, co
   // A hand-off as the person named it is held by the ids it names (handsOffIds); one that names none or two stays as said,
   // and Approve refuses it with the tafs listed (handsOffRefused).
   const handsOff = approval?.hands_off?.length ? handsOffIds(approval.hands_off, await handOffTafs(event, me, deps).catch(() => [])) ?? approval.hands_off : undefined;
+  if (approval && await saidNo(me, taf, component, approval, deps)) throw saidNoAlready(event);
   if (approval) ask.card = { ...(approval.draft ? { draft: approval.draft } : {}), ...(approval.grant ? { grant: approval.grant } : {}), ...(handsOff?.length ? { hands_off: handsOff } : {}) };
   const coded = await decideCoded(ask, withRules({ ...ctx, session: card.session }, me, card.session, deps)).catch((err) => {
     console.log(approvalAskLine(component, kind, ask, { outcome: "error", code: errorCode(err) }));
@@ -7465,7 +7536,7 @@ async function approvalAskRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, co
   if (decision.outcome === "answered") {
     // A sign-in card's answer is "signed in" or "failed: …": already approved means already signed in, and so does an app whose tools come next.
     const answer = signIn && (decision.answer.startsWith("already approved") || toolsNextAnswer(decision.answer)) ? "signed in" : decision.answer;
-    const told = await tellCoach(me, taf, card, component, answer, deps);
+    const told = await tellCoach(event, me, taf, card, component, answer, deps);
     await keepApprovalNote(deps, me.tenantID, card.session, component, answer, decision.note);
     return { outcome: "answered", answer, note: decision.note, ...told };
   }
@@ -7545,7 +7616,7 @@ async function approvalReportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf,
   let told: Awaited<ReturnType<typeof tellCoach>> | { session: string };
   try {
     // The answer alone, as kiff/agents takes it (contracts/card-answers.json): one word more and it's refused, and the yes is lost.
-    told = await tellCoach(me, taf, card, component, outcome.answer, deps);
+    told = await tellCoach(event, me, taf, card, component, outcome.answer, deps);
     await approvalTold(askID, ctx);
     await keepApprovalNote(deps, me.tenantID, card.session, component, outcome.answer, outcome.note);
   } catch (err) {
@@ -7782,16 +7853,18 @@ async function chatsToAnswer(me: KIFFIdentity, taf: Taf, session: string, deps: 
  * The card a person's chat showed with this id (and type, when given): the latest, in the
  * chat named, else in the chats the thread shows. Only their own chats are read.
  */
-async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; stop?: AppEventStop; starts?: string; answered?: true } | undefined> {
+async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; stop?: AppEventStop; starts?: string; answered?: true; declined?: true } | undefined> {
   if (!id) return undefined;
   const picked = await chatsToAnswer(me, taf, session, deps);
   let found: { session: string; run: string; time: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; stop?: AppEventStop; starts?: string } | undefined;
   // Each card's answer as kiff/agents recorded it (an answered event, by run and id), so a card already answered reads so.
-  const answeredAt = new Map<string, number>();
+  const answeredAt = new Map<string, { seq: number; no: boolean }>();
   for (const s of picked) {
     const read = await deps.agents.session(me.tenantID, s.id, ownerKey(me)).catch(() => undefined);
     for (const e of read?.events ?? []) {
-      if (e.kind === "answered" && (e.body as { id?: unknown } | undefined)?.id === id) answeredAt.set(e.run, Math.max(answeredAt.get(e.run) ?? -1, e.seq));
+      if (e.kind === "answered" && (e.body as { id?: unknown } | undefined)?.id === id) {
+        if (e.seq > (answeredAt.get(e.run)?.seq ?? -1)) answeredAt.set(e.run, { seq: e.seq, no: (e.body as { answer?: unknown }).answer === "declined" });
+      }
       const c = (e.kind === "component" ? e.body : undefined) as { id?: unknown; type?: unknown; agrees?: unknown; draft?: unknown; grant?: unknown; hands_off?: unknown } | undefined;
       if (c?.id !== id || (type && c.type !== type)) continue;
       // The latest showing; inside one chat, its order (seq) breaks a tie, so a re-read in another order picks the same one.
@@ -7807,10 +7880,10 @@ async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | 
   }
   // Answered after it was shown, in its run's order (seq; a run lives in one chat): a card shown again after an answer waits again.
   const last = found ? answeredAt.get(found.run) : undefined;
-  const answered = found && last !== undefined && last > found.seq;
+  const answered = found && last !== undefined && last.seq > found.seq;
   return found && { session: found.session, run: found.run, seq: found.seq, ...(found.type ? { type: found.type } : {}), ...(found.agrees ? { agrees: found.agrees } : {}),
     ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}), ...(found.hands_off?.length ? { hands_off: found.hands_off } : {}), ...(found.stop ? { stop: found.stop } : {}), ...(found.starts ? { starts: found.starts } : {}),
-    ...(answered ? { answered: true as const } : {}) };
+    ...(answered ? { answered: true as const, ...(last.no ? { declined: true as const } : {}) } : {}) };
 }
 
 /**
@@ -7948,6 +8021,7 @@ async function oldFormAnswer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text:
   logCardAnswer(shown, "message", drive);
   if (drive) throw answerIsYours();
   agreeChecks(shown, card.answer);
+  if (card.answer === "declined") await withdrawRefused(event, me, shown, deps);
   try {
     return await deps.agents.answerCard(me.tenantID, taf.id, shown.run, card.id, card.answer, member(me));
   } catch (err) {

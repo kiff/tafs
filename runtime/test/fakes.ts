@@ -792,7 +792,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       const r = runs.find((x) => x.tenant === tenant && x.agent === agent && x.id === id);
       if (!r || !r.requester || r.requester.kind !== requester.kind || r.requester.id !== requester.id) throw gone();
       const q = r.status === "PAUSED" ? (r.requirements ?? []).find((x) => x.kind === "card" && !x.answered && (x.input as { id?: string })?.id === card) : undefined;
-      if (!q) throw new AgentsError(409, "no card of this run waits for an answer by that id");
+      if (!q) throw new AgentsError(409, "no card of this run waits for an answer by that id", undefined, "card_not_waiting");
       const shown = q.input as { type?: string; options?: Array<{ value: string; label: string }> };
       // A taf's question is answered only from its run's own chat, as kiff/agents checks it (other_session).
       if (shown.type === "ask_owner" && session !== r.session) throw new AgentsError(409, "a question is answered from its own chat", undefined, "other_session");
@@ -802,8 +802,15 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       const words = option?.label ?? (typeof answer === "string" ? answer : JSON.stringify(answer));
       q.answered = now().toISOString();
       q.result = { answer, words };
+      // As kiff/agents keeps it: the run goes on once every card of the turn is answered, and the chat hears the answers then.
+      if (r.requirements!.some((x) => !x.answered)) return r;
       const list = events.get(r.session) ?? [];
-      list.push({ session: r.session, run: r.id, seq: list.length + 1, time: now().toISOString(), kind: "answered", body: { id: card, type: shown.type, answer, words } });
+      const heard = (id: unknown) => list.some((e) => e.kind === "answered" && e.run === r.id && (e.body as { id?: unknown }).id === id && e.seq > (list.findLast((x) => x.kind === "component" && x.run === r.id && (x.body as { id?: unknown }).id === id)?.seq ?? -1));
+      for (const x of r.requirements!) {
+        const { id, type } = x.input as { id?: unknown; type?: unknown };
+        if (x.kind !== "card" || heard(id)) continue;
+        list.push({ session: r.session, run: r.id, seq: list.length + 1, time: now().toISOString(), kind: "answered", body: { id, type, ...(x.result as object) } });
+      }
       events.set(r.session, list);
       r.status = "RUNNING";
       return r;

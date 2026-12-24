@@ -457,6 +457,28 @@ export async function trialOf(token: string, draftID: string, doFetch: Fetch = f
 }
 
 /**
+ * Withdraws the draft a person said no to, so no card of it can be approved any more, on any device. Only one that still
+ * waits is withdrawn: one approved meanwhile is left as it is (`approved`), since a no undoes nobody's yes, and one being
+ * tried or confirmed is `moving`, where nothing is done. A draft another replaced is followed to the one that waits for it.
+ */
+export async function withdrawDraft(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<"withdrawn" | "approved" | "moving"> {
+  for (let again = false; ; again = true) {
+    const d = await draftInfo(token, draftID, doFetch, base, now);
+    if (issued(d?.status)) return "approved";
+    // An expired draft can't be confirmed as it stands, but it can be submitted again (redraft): it's withdrawn too.
+    if (!d || (dropped(d.status) && d.status !== "expired")) return "withdrawn";
+    if (again || (d.status !== "draft" && d.status !== "expired")) return "moving";
+    try {
+      await ask(token, "DELETE", `/v1/me/agent-drafts/${encodeURIComponent(d.replacedBy ?? draftID)}`, undefined, doFetch, base);
+      return "withdrawn";
+    } catch (err) {
+      // It moved between the read and this: it's read once more, and said as it is then.
+      if (!(err instanceof KIFFError && (err.status === 404 || err.status === 409))) throw err;
+    }
+  }
+}
+
+/**
  * Go back (kiff/tafs#173): KIFF revokes the draft's trial Cards, refusing
  * its later and held calls, and answers its final counts. A trial that had
  * ended already is read instead, so asking again answers the same.
