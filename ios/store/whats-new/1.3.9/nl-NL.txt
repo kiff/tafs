@@ -18,6 +18,8 @@ WAT JE ZIET
 • Jij bepaalt wat er echt gebeurd is: als een app niet kan bevestigen dat een actie is gelukt, vraagt tafs je „Is dit gebeurd?” Niets telt op goed geluk als gedaan.
 
 NIEUW IN 1.3.9
+• Een verzoek om goedkeuring van een computer staat volledig op dit apparaat: een verbinding of een taf, in de taal waarin het gevraagd is. Is het verlopen, of kwam een ja te laat, dan staat dat erbij, en is er niets goedgekeurd.
+• Inloggen gebeurt op één plek: het welkomstscherm, zodra je met de voorwaarden akkoord bent gegaan.
 • Een foto in een chat verschijnt als afbeelding. Met een tik opent hij groot, om in te zoomen, in Foto's te bewaren of te delen.
 
 NIEUW IN 1.3.8

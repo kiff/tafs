@@ -18,6 +18,8 @@ COSA VEDI
 • Decidi tu cosa è successo davvero: quando un'app non riesce a confermare che un'azione è andata a buon fine, tafs ti chiede «È successo?». Niente viene considerato fatto per supposizione.
 
 NOVITÀ DELLA 1.3.9
+• Una richiesta di approvazione da un computer appare per intero su questo dispositivo: una connessione o un taf, nella lingua in cui è stata fatta. Se è scaduta, o se un sì è arrivato troppo tardi, lo dice, e non è stato approvato nulla.
+• L'accesso parte da un solo punto: la schermata di benvenuto, una volta accettate le condizioni.
 • Una foto in una chat appare come immagine. Con un tocco si apre in grande, per ingrandirla, salvarla in Foto o condividerla.
 
 NOVITÀ DELLA 1.3.8

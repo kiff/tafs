@@ -18,6 +18,8 @@ YANG ANDA LIHAT
 • Anda yang memutuskan apa yang benar-benar terjadi: saat aplikasi tidak dapat mengonfirmasi bahwa tindakan berhasil, tafs bertanya kepada Anda “Apakah ini terjadi?” Tidak ada yang dihitung selesai berdasarkan tebakan.
 
 BARU DI 1.3.9
+• Permintaan persetujuan dari komputer tampil utuh di perangkat ini: koneksi atau taf, dalam bahasa saat diminta. Jika sudah kedaluwarsa, atau persetujuan datang terlambat, hal itu disebutkan, dan tidak ada yang disetujui.
+• Masuk dimulai dari satu tempat: layar sambutan, setelah menyetujui ketentuan.
 • Foto di obrolan tampil sebagai gambar. Sekali ketuk, foto terbuka besar untuk diperbesar, disimpan ke Foto, atau dibagikan.
 
 BARU DI 1.3.8
