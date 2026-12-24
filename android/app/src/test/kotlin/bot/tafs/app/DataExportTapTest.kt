@@ -78,6 +78,32 @@ class DataExportTapTest {
     assertTrue("a refusal is said, never silent", m.startDataExport() != null)
   }
 
+  /** A start whose answer is lost on the way back may have reached tafs cloud: its state, read once, says it's preparing. */
+  @Test fun aStartWhoseAnswerIsLostIsPreparingOnceItsStateSaysSo() = runTest {
+    val m = model(""""members.manage"""")
+    transport.drop("POST $route")
+    transport.answer("GET $route", 200, """{"status":"preparing","at":"2026-12-08T17:00:00.000Z"}""")
+    assertNull("nothing failed: tafs cloud is preparing it", m.startDataExport())
+    assertTrue(m.dataExport.value!!.preparing)
+  }
+
+  /** The same, where nothing is preparing: said as offline, and never as started. */
+  @Test fun aStartWhoseAnswerIsLostAndNothingPreparesIsSaid() = runTest {
+    val m = model(""""members.manage"""")
+    transport.drop("POST $route")
+    transport.answer("GET $route", 200, """{"status":"none"}""")
+    assertEquals(bot.tafs.app.model.ErrorWords.of(java.io.IOException()), m.startDataExport())
+  }
+
+  /** A start that never left reads nothing again: it can't have reached tafs cloud. */
+  @Test fun aStartThatNeverLeftIsSaidWithNoSecondRead() = runTest {
+    val m = model(""""members.manage"""")
+    val reads = transport.requestsTo("GET $route").size
+    transport.fail("POST $route", java.net.ConnectException("refused"))
+    assertEquals(bot.tafs.app.model.ErrorWords.of(java.io.IOException()), m.startDataExport())
+    assertEquals(reads, transport.requestsTo("GET $route").size)
+  }
+
   /** A session that holds no device key signs nothing: the tap goes with no proof, and README.txt says planque's part wasn't read. */
   @Test fun aSessionWithNoDeviceKeySendsNoProof() = runTest {
     val m = model(""""account.export"""", keyed = false)
