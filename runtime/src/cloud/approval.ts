@@ -206,6 +206,14 @@ function draftPast(status: string, W: { outOfDate: string }): Unsigned | undefin
 }
 
 /**
+ * A draft somebody withdrew ends every card of it, the connection's step too: a no on one card, on any device, leaves
+ * nothing of that approval to sign on another. (An expired one is submitted again as it was, at its Cards' own step.)
+ */
+function draftWithdrawn(draft: { status: string } | undefined, W: { outOfDate: string }): Unsigned | undefined {
+  return draft?.status === "discarded" || draft?.status === "discarding" ? draftPast(draft.status, W) : undefined;
+}
+
+/**
  * A refusal of a draft's Cards, as Coach hears it: what it said, then that the approval is closed, what it would also have
  * carried (its tools or its key, on a grant not yet connected), and what Coach does next. `failed: …` stays first, as the
  * apps and the e2e read it.
@@ -2277,6 +2285,8 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
   const grant = grants.find((g) => g.id === ask.grant);
   if (!grant) return { outcome: "answered", answer: `failed: ${W.noGrant}`, note: W.noGrant, code: "no_grant" };
   if (!draftRead) return { outcome: "read_again", note: W.cardsUnread, code: "draft_unread" };
+  const withdrawn = draftWithdrawn(draft, W);
+  if (withdrawn) return withdrawn;
   // A card that names its draft alone, whose grant tafs cloud named on the chat's read (cardGrantOf): the tap is held to
   // that naming, from this same read of planque and KIFF's draft, never to the phone's word.
   if (ask.card && !ask.card.grant) {
