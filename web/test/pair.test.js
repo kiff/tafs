@@ -71,12 +71,17 @@ function handsOver(session, seen) {
   };
 }
 
+// Waits until ok() holds, up to two seconds, rather than a fixed time: on a slow machine 50 ms wasn't always enough.
+async function until(ok) {
+  for (let waited = 0; !ok() && waited < 2000; waited += 10) await new Promise((r) => setTimeout(r, 10));
+}
+
 test("a pairing stopped while its claim is on its way signs the session it got out at KIFF, and keeps nothing", async () => {
   const seen = [];
   let done = 0, stop;
   const fetch = async (url, init) => { if (url.endsWith("/v1/pair/claim")) stop(); return handsOver({ tenant: "t1", subject: "s1" }, seen)(url, init); };
   stop = startPairing({ fetch, base: "https://k", name: "x", expect: { tenant: "t1", subject: "s1" }, show: () => {}, done: () => done++, failed: () => assert.fail("no failure"), sleep: async () => {} });
-  await new Promise((r) => setTimeout(r, 50));
+  await until(() => seen.some((x) => x.url.endsWith("/logout")));
   assert.equal(done, 0);
   assert.deepEqual(seen.filter((s) => s.url.endsWith("/logout")).map((s) => s.auth), ["Bearer new"]);
 });
@@ -86,7 +91,7 @@ test("a phone on another account, or another person's, never switches this brows
     const seen = [];
     let done = 0, why;
     startPairing({ fetch: handsOver(other, seen), base: "https://k", name: "x", expect: { tenant: "t1", subject: "s1" }, show: () => {}, done: () => done++, failed: (w) => { why = w; }, sleep: async () => {} });
-    await new Promise((r) => setTimeout(r, 50));
+    await until(() => why && seen.some((x) => x.url.endsWith("/logout")));
     assert.equal(done, 0);
     assert.equal(why.kind, "another_account");
     assert.deepEqual(seen.filter((s) => s.url.endsWith("/logout")).map((s) => s.auth), ["Bearer new"]);
@@ -94,7 +99,7 @@ test("a phone on another account, or another person's, never switches this brows
   // Their own: kept.
   let kept;
   startPairing({ fetch: handsOver({ tenant: "t1", subject: "s1" }, []), base: "https://k", name: "x", expect: { tenant: "t1", subject: "s1" }, show: () => {}, done: (p, s) => { kept = s; }, failed: () => assert.fail("no failure"), sleep: async () => {} });
-  await new Promise((r) => setTimeout(r, 50));
+  await until(() => kept);
   assert.equal(kept.token, "new");
 });
 
@@ -113,7 +118,7 @@ test("with no account or person to compare, a pairing fails closed: the claimed 
     const seen = [];
     let done = 0, why;
     startPairing({ fetch: handsOver({ tenant: "t1", subject: "s1" }, seen), base: "https://k", name: "x", expect, show: () => {}, done: () => done++, failed: (w) => { why = w; }, sleep: async () => {} });
-    await new Promise((r) => setTimeout(r, 50));
+    await until(() => why && seen.some((x) => x.url.endsWith("/logout")));
     assert.equal(done, 0);
     assert.equal(why.kind, "another_account");
     assert.deepEqual(seen.filter((s) => s.url.endsWith("/logout")).map((s) => s.auth), ["Bearer new"]);
