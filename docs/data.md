@@ -156,6 +156,9 @@ chats* first, with "Your chats and notes can't be exported once the account is d
   A part KIFF didn't answer, or one too large to keep there (about 300 KB gzipped for both), is left out whole, and
   README.txt says which and why. When KIFF stopped the person's answers at its cap (its `truncated`), README.txt says only
   the newest are in the download.
+- **A tap whose answer is lost** (a timeout, or a connection cut midway) may have reached tafs cloud: the app reads the state once,
+  and where it's `preparing` nothing failed; else it says offline. One that never left (no address, no route, refused) says
+  offline with no second read. iPhone and iPad (`exportStartWords`) and Android (`AppModel.startDataExport`, `DataExportTapTest`).
 - **The row says what tafs cloud says.** `preparing`: "Preparing your data…" and "You can leave this screen. It'll be here when
   it's ready.", read again every 5 seconds while the row is on screen. A read tafs cloud refuses (401 or 403, the session
   ended elsewhere or the right was taken) stops those reads and says why under the row ("You're signed out. Sign in again." on

@@ -9088,6 +9088,13 @@ class AppModel(
       null
     } catch (e: CancellationException) {
       throw e
+    } catch (e: java.io.IOException) {
+      // One that never left (no address, no route, refused) is said as offline. One cut off midway or timed out may have reached
+      // tafs cloud, which then prepares it: its state, read once, says so, and nothing failed (as on the iPhone).
+      if (e is java.net.UnknownHostException || e is java.net.ConnectException || e is java.net.NoRouteToHostException) return ErrorWords.of(e)
+      readDataExport()
+      if (generation != accountGeneration) return ErrorWords.CHANGED
+      if (_dataExport.value?.preparing == true) null else ErrorWords.of(e)
     } catch (e: Exception) {
       ErrorWords.of(e)
     }
