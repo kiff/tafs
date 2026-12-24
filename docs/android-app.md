@@ -2664,7 +2664,11 @@ how many are open and how many are ready to draw (a frame was made for them, not
 - **What's signed is drawn first** ("The phone signs what it shows"): under the title, each act shows the frame the phone
   already has for it, read when the asks load (`AppModel.askFrame`, `AskFrame`). A new Card shows KIFF's own lines for the
   stored body (`POST /v1/me/mandates/preview`, which issues nothing). A drafted Card's confirm shows the draft read by its id,
-  as the version sheet does (`DraftCardsView`). A taf with no app's confirm (`AskFrame.NoApp`) is drawn when KIFF's draft
+  as the version sheet does (`DraftCardsView`), headed by KIFF's own title for it (`card_title`, in the reader's words,
+  naming its taf, `draftAskTitle`), whether this phone lists that taf or not: the phone's "A new Card" stands there only when
+  KIFF sends no title. A draft that connects an app (its `connections`) is drawn only with as many of KIFF's `connection`
+  lines as it has connections (`AgentDraft.connectsUnworded`): with fewer, or no lines at all, it says it can't be approved
+  here and offers only Decline, since a yes that connects an app is given only on a card that names it. A taf with no app's confirm (`AskFrame.NoApp`) is drawn when KIFF's draft
   was read holding no Card, unsigned, at the version the ask names, by the same draft check as the phone's own no-app card
   (`AppModel.noAppDraft`, the rows of `vectors/approve-offered.json`); its Cards unread (null or absent) is never none, so
   no frame. It's titled "Set up a taf with no app", with the phone's own line under it ("No app is connected and it has no

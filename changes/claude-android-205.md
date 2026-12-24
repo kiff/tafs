@@ -5,3 +5,4 @@
 - Google Play: no British English page or release notes; Google shows the English (US) page in the UK until a UK representative is named.
 - Android: a computer's request to approve stands first on the Needs you tab, also when the tab shows Your brief; before, the brief hid it.
 - Android: on the card a person signs, two tools whose calls that can give someone access differ, one asking and one closed, are drawn as two groups, each with its own line.
+- A computer's request for a new taf's Card is headed by KIFF's own title for it, which names the taf, even before the phone lists that taf; and a request that would connect an app is approved only when the card says which app, line by line.

@@ -128,8 +128,14 @@ fun ComputerAsks(
           val held = (frame as? bot.tafs.app.kiff.AskFrame.Held)?.let { f -> state.heldAskable(f.exception, java.time.Instant.now()) }
           val title = if (frame == null) null
             else if (act is bot.tafs.app.kiff.AskAct.ApproveOnce) held?.proposed?.summary?.takeIf { it.isNotBlank() }
+            // A draft that connects an app KIFF's lines don't name is never approved here, whatever else it is: Decline alone,
+            // nothing drawn.
+            else if ((frame as? bot.tafs.app.kiff.AskFrame.Draft)?.draft?.connectsUnworded == true ||
+              (frame as? bot.tafs.app.kiff.AskFrame.NoApp)?.draft?.connectsUnworded == true) null
             // A taf with no app's confirm isn't a new Card: titled as what it sets up.
             else if (frame is bot.tafs.app.kiff.AskFrame.NoApp) Words.Approval.NoApp.title
+            // A draft is headed by KIFF's own title for it, which names its taf, known to this phone or not.
+            else if (frame is bot.tafs.app.kiff.AskFrame.Draft) draftAskTitle(frame.draft)
             else act?.let { a -> askTitle(a) { cloudId -> state.tafs.firstOrNull { it.cloudId == cloudId }?.name } }
           AskPanel(ask, title, if (title == null) null else frame, askError, held = held, state = state, unchecked = askUnchecked(ask)) { approve, reason -> onAsk?.invoke(ask, approve, reason) }
         }
@@ -995,8 +1001,6 @@ internal fun AskPanel(
     if (heldFrame) Text(Words.Approval.askedFromDevice(device = askComputer(ask)), style = scaled(14, color = Theme.soft))
     if (title != null) Text(title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
     else Text(Words.Approval.askCantApproveHere, style = scaled(15, FontWeight.SemiBold, Theme.ink))
-    // An ask for a Card says whose it is, by the taf its draft is for, as this phone lists it; nothing when the phone doesn't list it.
-    askTafName(frame, state)?.let { Text(Words.Approval.askForTaf(it), style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(ASK_FOR_TAF + ask.id)) }
     // Its digest couldn't be worked out here over planque's own words: nothing is shown, and nothing approved.
     if (frame == null && unchecked) Text(Words.Approval.digestUnchecked, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(ASK_UNCHECKED + ask.id))
     // What's signed, drawn as the phone's own screen for that act draws it: never a title alone.
@@ -1063,12 +1067,13 @@ internal fun askComputer(ask: bot.tafs.app.kiff.Ask): String =
 /** The most of a computer's name an ask draws. */
 internal const val ASK_COMPUTER_MAX = 64
 
-/** The taf a computer's ask for a Card is for: its draft's agent, as this phone lists it; none for any other ask. */
-internal fun askTafName(frame: bot.tafs.app.kiff.AskFrame?, state: AppState?): String? =
-  (frame as? bot.tafs.app.kiff.AskFrame.Draft)?.draft?.agentId?.takeIf { it.isNotBlank() }?.let { agent -> state?.tafs?.firstOrNull { it.id == agent }?.name }
-    ?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }?.takeIf { it.isNotBlank() }
-
-internal const val ASK_FOR_TAF = "ask-for-taf-"
+/**
+ * A computer's ask for a draft, headed by KIFF's own title for it (`card_title`, in the reader's words, naming its taf), whole and
+ * cleaned as every served line is; the phone's own "A new Card" only where KIFF sends none. Never looked up in this phone's list,
+ * which a taf nobody has approved yet isn't in.
+ */
+internal fun draftAskTitle(draft: bot.tafs.app.kiff.AgentDraft): String =
+  draft.cardTitle?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }?.takeIf { bot.tafs.app.kiff.KiffMapping.shows(it) } ?: Words.Version.newCard
 
 /**
  * A held call as a computer's ask draws it: what Needs you's own card shows of it, from this phone's read of KIFF's record

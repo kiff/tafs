@@ -118,4 +118,58 @@ class ComputerAsksTest {
     tab(listOf(ask))
     compose.onNodeWithTag("the-scroll").onChildren().filterToOne(hasTestTag(COMPUTER_ASKS)).assertExists()
   }
+
+  /** A computer's ask for a draft, drawn as ComputerAsks draws it: confirming draft dr_1 at v1, its frame KIFF's draft. */
+  private fun draftAsk(draft: bot.tafs.app.kiff.AgentDraft) = compose.setContent {
+    TafsTheme {
+      ComputerAsks(
+        AppState(mode = Mode.kiff), listOf(ask), askAct = { bot.tafs.app.kiff.AskAct.ConfirmDraft("dr_1") }, askFrame = { AskFrame.Draft(draft) },
+        onAsk = { _, _, _ -> },
+      ) { first -> Column { first?.invoke() } }
+    }
+  }
+
+  private val readLine = bot.tafs.app.kiff.DraftLine(group = "goes_ahead", category = "read", words = "List the shop's charges: goes ahead")
+  private val connectsLine = bot.tafs.app.kiff.DraftLine(group = "goes_ahead", category = "connection", words = "Connects Demo shop (the shop's account), to use: List the shop's charges")
+  private val oneConnection = listOf(kotlinx.serialization.json.buildJsonObject { put("app", kotlinx.serialization.json.JsonPrimitive("demo_shop")) })
+
+  /** Headed by KIFF's own title for the draft, for a taf this phone doesn't list yet: never "A new Card" over it. */
+  @Test fun aDraftsAskIsHeadedByKiffsOwnTitleForATafThePhoneDoesntList() {
+    draftAsk(bot.tafs.app.kiff.AgentDraft(id = "dr_1", agentId = "a_new_one", status = "draft", version = "v1", lines = listOf(readLine), cardTitle = "Morning charges total"))
+    compose.onNodeWithText("Morning charges total").assertIsDisplayed()
+    compose.onNodeWithText(Words.Version.newCard).assertDoesNotExist()
+    compose.onNodeWithText(Words.Approval.askCantApproveHere).assertDoesNotExist()
+  }
+
+  /** A draft that connects an app with no line of KIFF's for it: nothing to approve here, Decline alone, its lines not drawn. */
+  @Test fun aDraftThatConnectsAnAppKiffDidntWordIsNeverApprovedHere() {
+    draftAsk(bot.tafs.app.kiff.AgentDraft(id = "dr_1", agentId = "a", status = "draft", version = "v1", lines = listOf(readLine), cardTitle = "Morning charges total", connections = oneConnection))
+    compose.onNodeWithText(Words.Approval.askCantApproveHere).assertIsDisplayed()
+    compose.onNodeWithText(Words.Coach.Approval.decline).assertIsDisplayed()
+    compose.onNodeWithTag(ASK_FRAME + "ask_1").assertDoesNotExist()
+    compose.onNodeWithText("Morning charges total").assertDoesNotExist()
+  }
+
+  /** With KIFF's line for its connection, the same draft is drawn whole, that line first, and headed by its title. */
+  @Test fun withItsConnectionsLineTheDraftIsDrawnAndTitled() {
+    draftAsk(bot.tafs.app.kiff.AgentDraft(id = "dr_1", agentId = "a", status = "draft", version = "v1", lines = listOf(connectsLine, readLine), cardTitle = "Morning charges total", connections = oneConnection))
+    compose.onNodeWithText("Morning charges total").assertIsDisplayed()
+    compose.onNodeWithText(connectsLine.words).assertIsDisplayed()
+    compose.onNodeWithText(Words.Approval.askCantApproveHere).assertDoesNotExist()
+  }
+
+  /** A taf with no app's confirm is held to the same rule: a connection it makes without KIFF's line for it, no Approve. */
+  @Test fun aNoAppConfirmThatConnectsAnAppUnwordedIsNeverApprovedHere() {
+    val draft = bot.tafs.app.kiff.AgentDraft(id = "dr_1", agentId = "a", status = "draft", version = "v1", cards = emptyList(), connections = oneConnection)
+    compose.setContent {
+      TafsTheme {
+        ComputerAsks(
+          AppState(mode = Mode.kiff), listOf(ask), askAct = { bot.tafs.app.kiff.AskAct.ConfirmDraft("dr_1") }, askFrame = { AskFrame.NoApp(draft) },
+          onAsk = { _, _, _ -> },
+        ) { first -> Column { first?.invoke() } }
+      }
+    }
+    compose.onNodeWithText(Words.Approval.askCantApproveHere).assertIsDisplayed()
+    compose.onNodeWithText(Words.Approval.NoApp.title).assertDoesNotExist()
+  }
 }
