@@ -2677,8 +2677,11 @@ export function signRefusal(status: number, code: string, W: ReturnType<typeof a
  * and `settle` reads what holds there. What's refused here is a report signed
  * inside a window for a critical ask, since that phone took the window path for
  * a critical call, and a window that has ended.
+ *
+ * With a computer's ask, KIFF closes it here, before anything is done, and hands back a slip for that one ask: whoever
+ * acts on this check says with it what the act came to (`sayWhatItCameTo`, handler.ts). It's never logged or kept.
  */
-export async function checkSigned(ctx: Pick<ReportContext, "signed" | "fetch" | "kiffBase" | "token" | "lang"> & Partial<ReportContext>, key: "window" | "critical" | "approval" = "window"): Promise<void> {
+export async function checkSigned(ctx: Pick<ReportContext, "signed" | "fetch" | "kiffBase" | "token" | "lang"> & Partial<ReportContext>, key: "window" | "critical" | "approval" = "window"): Promise<{ slip?: string }> {
   const W = approvalWords(ctx.lang);
   const { signed } = ctx;
   // A computer approves with its passkey (docs/computer-passkeys.md), sent as KIFF took it from the gateway: KIFF
@@ -2693,7 +2696,7 @@ export async function checkSigned(ctx: Pick<ReportContext, "signed" | "fetch" | 
       method: "POST",
       headers: { authorization: `Bearer ${ctx.token}`, accept: "application/json", "content-type": "application/json" },
       body: JSON.stringify({ method: signed.method, uri: signed.uri, body_sha256: createHash("sha256").update(signed.body, "utf8").digest("hex"),
-        ...(passkey ? { passkey } : { signature: signed.signature }), ...(signed.ask ? { ask: signed.ask } : {}) }),
+        ...(passkey ? { passkey } : { signature: signed.signature }), ...(signed.ask ? { ask: signed.ask, says: true } : {}) }),
     });
   } catch {
     throw new ApprovalError(502, W.signUnchecked, "signature_unchecked");
@@ -2704,14 +2707,16 @@ export async function checkSigned(ctx: Pick<ReportContext, "signed" | "fetch" | 
   if (!res.ok) throw new ApprovalError(502, W.signUnchecked, "signature_unchecked");
   // KIFF's answer also carries a one-minute device grant (`grant`, `grant_until`): the writes a
   // service like the gateway then makes for the phone. tafs cloud makes none and must not use
-  // it, so only `signed` is read; the grant is dropped here and never kept or passed on.
-  const out = (await res.json().catch(() => ({}))) as { signed?: unknown; key?: unknown; window?: { open?: unknown } };
+  // it, so it isn't read; the grant is dropped here and never kept or passed on.
+  const out = (await res.json().catch(() => ({}))) as { signed?: unknown; key?: unknown; window?: { open?: unknown }; slip?: unknown };
   if (out.signed !== true) throw new ApprovalError(403, W.signInvalid, "signature_invalid");
   // Only the approval key, behind the fingerprint: a Coach drive's start (kiff/tafs#544).
   if (key === "approval" && (out.key !== "critical" || out.window)) throw new ApprovalError(403, W.driveKey, "critical_key_required");
-  if (!out.window) return; // signed outside a window: as every report before (the device key's, v1)
+  const answer = signed.ask && typeof out.slip === "string" && out.slip ? { slip: out.slip } : {};
+  if (!out.window) return answer; // signed outside a window: as every report before (the device key's, v1)
   if (key === "critical") throw new ApprovalError(403, W.criticalKey, "critical_key_required");
   if (out.key === "device" && out.window.open !== true) throw new ApprovalError(403, W.windowClosed, "window_required");
+  return answer;
 }
 
 /**
