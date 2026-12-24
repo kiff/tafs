@@ -1,0 +1,1 @@
+- **A change to a taf keeps what you didn't ask to change, from any chat with Coach:** Coach reads what the taf is told before it writes that anew, and a version whose instructions change says so beside Coach's note, on its Versions page and on Coach's card. Before, a change asked for in a new chat could drop part of the job while its page said that everything else stays.

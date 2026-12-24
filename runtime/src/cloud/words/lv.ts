@@ -511,6 +511,7 @@ export const lv: Words = {
   version_by_you: "Izveidoji tu",
   version_by_someone: "Izveidoja kāds no tava konta",
   version_first_note: "Kā tika iestatīts",
+  version_rewords: "Šajā versijā mainās tā norādījumi.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Versiju ${n} nevar instalēt, kamēr kāds uzdevums gaida tavu atbildi. Pārtrauc to un instalē vai pagaidi, līdz tas beidzas. Pārtraucot to, tiek atsaukts zvans, ko tas gaida, un tā ziņa netiks izpildīta.`,
   version_blocked_one_scheduled: (n) => `Versiju ${n} nevar instalēt, kamēr darbojas ieplānota izpilde. Pārtrauc to un instalē vai pagaidi, līdz tā beidzas.`,

@@ -511,6 +511,7 @@ export const sl: Words = {
   version_by_you: "Ustvarili ste vi",
   version_by_someone: "Ustvaril nekdo v vašem računu",
   version_first_note: "Kot je bil nastavljen",
+  version_rewords: "V tej različici se spremenijo njegova navodila.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Različice ${n} ni mogoče namestiti, dokler opravilo čaka na vaš odgovor. Ustavite ga in namestite ali počakajte, da se konča. Če ga ustavite, se umakne klic, na katerega čaka, njegovo sporočilo pa se ne bo izvedlo.`,
   version_blocked_one_scheduled: (n) => `Različice ${n} ni mogoče namestiti, dokler teče načrtovano izvajanje. Ustavite ga in namestite ali počakajte, da se konča.`,

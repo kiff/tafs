@@ -518,6 +518,7 @@ export const es: Words = {
   version_by_you: "Tuya",
   version_by_someone: "De alguien de tu cuenta",
   version_first_note: "Tal como se configuró",
+  version_rewords: "Sus instrucciones cambian en esta versión.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `La versión ${n} no puede activarse mientras una tarea espera tu respuesta. Detenla e instala, o espera a que termine. Al detenerla se retira la llamada que espera, y su mensaje no se ejecutará.`,
   version_blocked_one_scheduled: (n) => `La versión ${n} no puede activarse mientras una ejecución programada está en marcha. Detenla e instala, o espera a que termine.`,

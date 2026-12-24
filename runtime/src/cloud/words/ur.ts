@@ -610,6 +610,7 @@ export const ur: Partial<Words> = {
   version_by_you: "آپ کی طرف سے",
   version_by_someone: "آپ کے اکاؤنٹ میں کسی کی طرف سے",
   version_first_note: "جیسا سیٹ اپ کیا گیا تھا",
+  version_rewords: "اس ورژن میں اس کی ہدایات بدلتی ہیں۔",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `جب تک کوئی کام آپ کے جواب کا منتظر ہے، ورژن ${n} انسٹال نہیں ہو سکتا۔ اسے روکیں اور انسٹال کریں، یا اس کے ختم ہونے کا انتظار کریں۔ اسے روکنے سے وہ کال واپس لے لی جاتی ہے جس کا یہ منتظر ہے، اور اس کا پیغام نہیں چلے گا۔`,
   version_blocked_one_scheduled: (n) => `جب تک طے شدہ رن کام کر رہا ہے، ورژن ${n} انسٹال نہیں ہو سکتا۔ اسے روکیں اور انسٹال کریں، یا اس کے ختم ہونے کا انتظار کریں۔`,

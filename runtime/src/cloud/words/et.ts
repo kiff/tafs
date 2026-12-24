@@ -511,6 +511,7 @@ export const et: Words = {
   version_by_you: "Sinult",
   version_by_someone: "Kelleltki sinu kontol",
   version_first_note: "Nagu see seadistati",
+  version_rewords: "Selles versioonis muutuvad selle juhised.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Versiooni ${n} ei saa kasutusele võtta, kuni üks ülesanne ootab sinu vastust. Lõpeta see ja paigalda või oota, kuni see lõpeb. Lõpetamine võtab tagasi kõne, mida see ootab, ja selle sõnumit ei täideta.`,
   version_blocked_one_scheduled: (n) => `Versiooni ${n} ei saa kasutusele võtta, kuni ajastatud käivitus töötab. Lõpeta see ja paigalda või oota, kuni see lõpeb.`,
