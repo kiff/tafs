@@ -113,6 +113,7 @@ describe("runs with no person in the moment take their taf's consent", () => {
     const refused = await call(w, "POST", `/v1/tafs/${RAE}/resume`, "ana");
     expect(refused.status).toBe(409);
     expect(refused.body.code).toBe("ai_consent_required");
+    expect(refused.body.words).toBe(refused.body.error);
     await allow(w, "ana");
     expect(await consentPauseOf(w.coach, "t_acme", RAE)).toBeUndefined();
     expect(await halted(w)).toBe(true);

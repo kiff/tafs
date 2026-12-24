@@ -185,16 +185,22 @@ enum Words {
         static var askApprovedOnUnnamed: String { Words.line("approval.ask_approved_on_unnamed") }
         /// This request can't be approved here. You can decline it.
         static var askCantApproveHere: String { Words.line("approval.ask_cant_approve_here") }
-        /// Declined on {device}. Nothing was sent.
+        /// Declines the request from {device}. Nothing is approved.
+        static func askDeclineSheet(device: String) -> String { Words.line("approval.ask_decline_sheet", device) }
+        /// Declined on {device}. Nothing was approved.
         static func askDeclinedOn(device: String) -> String { Words.line("approval.ask_declined_on", device) }
-        /// Declined on your phone. Nothing was sent.
+        /// Declined on your phone. Nothing was approved.
         static var askDeclinedOnUnnamed: String { Words.line("approval.ask_declined_on_unnamed") }
-        /// No answer from {device}. Nothing was sent.
+        /// For {taf}.
+        static func askForTaf(taf: String) -> String { Words.line("approval.ask_for_taf", taf) }
+        /// No answer from {device}. Nothing was approved.
         static func askNoAnswer(device: String) -> String { Words.line("approval.ask_no_answer", device) }
-        /// No answer from your phone. Nothing was sent.
+        /// No answer from your phone. Nothing was approved.
         static var askNoAnswerUnnamed: String { Words.line("approval.ask_no_answer_unnamed") }
         /// This computer can't ask {device} for now.
         static func askPaused(device: String) -> String { Words.line("approval.ask_paused", device) }
+        /// To let it ask again, open Devices in tafs on your phone and choose “Let this computer ask again”.
+        static var askPausedHow: String { Words.line("approval.ask_paused_how") }
         /// Paused: three of its asks in an hour were declined, went unanswered or were cancelled.
         static var askPausedRow: String { Words.line("approval.ask_paused_row") }
         /// This computer can't ask your phone for now.
@@ -205,8 +211,12 @@ enum Words {
         static func askStaleAsker(device: String) -> String { Words.line("approval.ask_stale_asker", device) }
         /// The request changed while it waited on your phone. Nothing was approved: ask again to see the new one.
         static var askStaleUnnamed: String { Words.line("approval.ask_stale_unnamed") }
+        /// Too late: the request from {device} had already run out. Nothing was approved: ask again from {device}.
+        static func askTooLate(device: String) -> String { Words.line("approval.ask_too_late", device) }
         /// Confirm it with your face or fingerprint. {time} left.
         static func askWaitLeft(time: String) -> String { Words.line("approval.ask_wait_left", time) }
+        /// {device} is waiting for your approval.
+        static func askWaitingHome(device: String) -> String { Words.line("approval.ask_waiting_home", device) }
         /// This comes from {device}.
         static func askedFromDevice(device: String) -> String { Words.line("approval.asked_from_device", device) }
         enum Biometry {
@@ -249,12 +259,20 @@ enum Words {
         static var deviceCanNotApprovePhone: String { Words.line("approval.device_can_not_approve_phone") }
         /// {either} didn't recognise you, so nothing was approved. The request is kept: approve again when you're ready.
         static func didNotRecogniseYouNothing(either: String) -> String { Words.line("approval.did_not_recognise_you_nothing", either) }
+        /// Shown in the language your computer asked in: {language}.
+        static func digestLang(language: String) -> String { Words.line("approval.digest_lang", language) }
+        /// This request couldn't be checked on this phone, so it isn't shown. Nothing was approved.
+        static var digestUnchecked: String { Words.line("approval.digest_unchecked") }
         /// Face ID
         static var faceId: String { Words.line("approval.face_id") }
         /// Face ID or Touch ID
         static var faceIdTouchId: String { Words.line("approval.face_id_touch_id") }
         /// Setting up a taf needs approvals: Coach asks you to approve its tools and the taf's Card.
         static var firstTaf: String { Words.line("approval.first_taf") }
+        /// Your phone's tafs app can't show this one yet. Do it on your phone, in {place}.
+        static func goOnNotYet(place: String) -> String { Words.line("approval.go_on_not_yet", place) }
+        /// This is done on your phone, in {place}.
+        static func goOnOnPhone(place: String) -> String { Words.line("approval.go_on_on_phone", place) }
         /// This {device} has no Face ID or Touch ID, so it can't approve. Approve on another iPhone, iPad or Android phone signed in to your account.
         static func hasNoFaceIdTouch(device: String) -> String { Words.line("approval.has_no_face_id_touch", device, Words.demonstrative(device, capital: true)) }
         /// This {device} has no passcode, and {either} needs one. Set a passcode in {kind}, then add {either_2}, then come back.
@@ -287,6 +305,12 @@ enum Words {
         static func lockedUnlockDevice(either: String) -> String { Words.line("approval.locked_unlock_device", either) }
         /// If you add another fingerprint later, approving on this phone stops until you approve it again.
         static var newFingerprint: String { Words.line("approval.new_fingerprint") }
+        enum NoApp {
+            /// No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.
+            static var text: String { Words.line("approval.no_app.text") }
+            /// Set up a taf with no app
+            static var title: String { Words.line("approval.no_app.title") }
+        }
         /// Add a fingerprint to this phone to approve from it. Refusing still works.
         static var noFingerprint: String { Words.line("approval.no_fingerprint") }
         /// No key to sign with
@@ -299,6 +323,8 @@ enum Words {
         static func notRecognizedBiometry(biometry: String) -> String { Words.line("approval.not_recognized_biometry", biometry) }
         /// Nothing was approved. The request is kept: approve again when you're ready.
         static var nothingApprovedRequestKeptApprove: String { Words.line("approval.nothing_approved_request_kept_approve") }
+        /// Approve on my phone
+        static var onMyPhone: String { Words.line("approval.on_my_phone") }
         /// Open settings
         static var openSettings: String { Words.line("approval.open_settings") }
         enum Prompt {
@@ -419,6 +445,18 @@ enum Words {
         static func turnedOffTafsOpenSettings(either: String, either2: String) -> String { Words.line("approval.turned_off_tafs_open_settings", either, either2) }
         /// {either} is turned off for tafs. Turn it on in tafs' settings to approve.
         static func turnedOffTafsTurnTafs(either: String) -> String { Words.line("approval.turned_off_tafs_turn_tafs", either) }
+        enum Unpaired {
+            /// Asked from a computer signed in to your account, and not paired with this phone.
+            static var asked: String { Words.line("approval.unpaired.asked") }
+            /// {computer} · signed in since {when}
+            static func computer(computer: String, when: String) -> String { Words.line("approval.unpaired.computer", computer, when) }
+            /// Declined, and that computer is signed out.
+            static var declined: String { Words.line("approval.unpaired.declined") }
+            /// Declined, but that computer is still signed in. Sign it out in Devices.
+            static var declinedStillSignedIn: String { Words.line("approval.unpaired.declined_still_signed_in") }
+            /// This wasn't me
+            static var notMe: String { Words.line("approval.unpaired.not_me") }
+        }
         /// Sign in again on this phone to approve, or approve from your other phone.
         static var viewOnly: String { Words.line("approval.view_only") }
         /// This Mac can only view. To approve here, add it from your phone: Account › Devices › Add a device.
@@ -435,8 +473,12 @@ enum Words {
         static func cantAttach(name: String) -> String { Words.line("attachment.cant_attach", name) }
         /// {size} KB
         static func kilobytes(size: String) -> String { Words.line("attachment.kilobytes", size) }
+        /// made by {taf}
+        static func madeBy(taf: String) -> String { Words.line("attachment.made_by", taf) }
         /// {size} MB
         static func megabytes(size: String) -> String { Words.line("attachment.megabytes", size) }
+        /// Next photo
+        static var nextPhoto: String { Words.line("attachment.next_photo") }
         /// tafs can't attach this file: it isn't a kind or size it takes. Pick another one.
         static var notTaken: String { Words.line("attachment.not_taken") }
         /// Photo
@@ -445,10 +487,24 @@ enum Words {
         static var photoCouldNotRead: String { Words.line("attachment.photo_could_not_read") }
         /// Photo {n}
         static func photoNumbered(n: String) -> String { Words.line("attachment.photo_numbered", n) }
+        /// Previous photo
+        static var previousPhoto: String { Words.line("attachment.previous_photo") }
+        /// Save to Photos
+        static var saveToPhotos: String { Words.line("attachment.save_to_photos") }
+        /// sent at {time}
+        static func sentAt(time: String) -> String { Words.line("attachment.sent_at", time) }
+        /// sent {date} at {time}
+        static func sentOn(date: String, time: String) -> String { Words.line("attachment.sent_on", date, time) }
         /// {name} is {size}; the most is {limit}.
         static func tooLarge(name: String, size: String, limit: String) -> String { Words.line("attachment.too_large", name, size, limit) }
         /// {name} can't be attached. Photos, PDFs, text, CSV, Markdown, Word and Excel files can.
         static func wrongKind(name: String) -> String { Words.line("attachment.wrong_kind", name) }
+        /// Zoom
+        static var zoom: String { Words.line("attachment.zoom") }
+        /// Actual size
+        static var zoomActual: String { Words.line("attachment.zoom_actual") }
+        /// Fit
+        static var zoomFit: String { Words.line("attachment.zoom_fit") }
     }
     enum Billing {
         /// Only the account's admin adds tasks.
@@ -1185,8 +1241,6 @@ enum Words {
         }
         /// within the Card
         static var withinCard: String { Words.line("card.within_card") }
-        /// KIFF's words for this Card couldn't be read.
-        static var wordsUnread: String { Words.line("card.words_unread") }
     }
     enum Chat {
         enum Answer {
@@ -1353,6 +1407,14 @@ enum Words {
         static var notSentShort: String { Words.line("chat.not_sent_short") }
         /// Not stopped. {why}
         static func notStopped(why: String) -> String { Words.line("chat.not_stopped", why) }
+        enum Offline {
+            /// Approve works again when the internet is back.
+            static var approve: String { Words.line("chat.offline.approve") }
+            /// No internet. You can keep writing.
+            static var line: String { Words.line("chat.offline.line") }
+            /// No internet. Your messages go by themselves when it's back.
+            static var waiting: String { Words.line("chat.offline.waiting") }
+        }
         enum Outcome {
             /// {title}: approved by you, done
             static func approved(title: String) -> String { Words.line("chat.outcome.approved", title) }
@@ -1374,6 +1436,8 @@ enum Words {
             static func sendsWhenDone(who: String) -> String { Words.line("chat.queued.sends_when_done", who) }
             /// this answer
             static var thisAnswer: String { Words.line("chat.queued.this_answer") }
+            /// Waiting to send
+            static var waiting: String { Words.line("chat.queued.waiting") }
         }
         /// Retry
         static var retry: String { Words.line("chat.retry") }
@@ -2273,6 +2337,8 @@ enum Words {
         static var nothingYet: String { Words.line("common.nothing_yet") }
         /// OK
         static var ok: String { Words.line("common.ok") }
+        /// Open
+        static var `open`: String { Words.line("common.open") }
         /// Opening…
         static var opening: String { Words.line("common.opening") }
         /// Save
@@ -2780,7 +2846,7 @@ enum Words {
         /// {others} of {cap} from anyone else today.
         static func anyoneElseToday(others: String, cap: String) -> String { Words.line("door.anyone_else_today", others, cap) }
         enum Api {
-            /// A door's key can only hand {taf} work. It can never pay or buy.
+            /// A door's key can only hand {taf} work. What {taf} may do is still up to its Card.
             static func boundary(taf: String) -> String { Words.line("door.api.boundary", taf) }
             /// Copied. It won't be shown again.
             static var copied: String { Words.line("door.api.copied") }
@@ -3416,6 +3482,36 @@ enum Words {
         /// Who sees it
         static var whoSees: String { Words.line("files.who_sees") }
     }
+    enum Guide {
+        /// Add my phone
+        static var addMyPhone: String { Words.line("guide.add_my_phone") }
+        /// Add your phone, once
+        static var addTitle: String { Words.line("guide.add_title") }
+        /// From now on, your phone buzzes when something needs you.
+        static var doneBody: String { Words.line("guide.done_body") }
+        /// All set
+        static var doneTitle: String { Words.line("guide.done_title") }
+        /// “{what}” is on your phone now.
+        static func goesOn(what: String) -> String { Words.line("guide.goes_on", what) }
+        /// Later
+        static var later: String { Words.line("guide.later") }
+        /// You keep working here. When something needs your yes, your phone buzzes, you confirm with your face or fingerprint, and this computer goes on. Like with your bank.
+        static var phoneBody: String { Words.line("guide.phone_body") }
+        /// This computer can't read it. Your phone can.
+        static var phoneTitle: String { Words.line("guide.phone_title") }
+        /// Confirm here with your face or fingerprint.
+        static var stepHere: String { Words.line("guide.step_here") }
+        /// Open tafs on your phone. No tafs yet? Get it from the App Store or Google Play.
+        static var stepOpen: String { Words.line("guide.step_open") }
+        /// Go to {account}, {devices}, {pair}.
+        static func stepPath(account: String, devices: String, pair: String) -> String { Words.line("guide.step_path", account, devices, pair) }
+        /// Scan this code, and confirm on your phone with your face or fingerprint.
+        static var stepScan: String { Words.line("guide.step_scan") }
+        /// Your tafs work for you, but only you decide what they may do. You say so with your fingerprint or your face. No taf can do it for you, and neither can tafs.
+        static var yesBody: String { Words.line("guide.yes_body") }
+        /// Your fingerprint is your yes
+        static var yesTitle: String { Words.line("guide.yes_title") }
+    }
     enum Halt {
         /// Halt again
         static var again: String { Words.line("halt.again") }
@@ -3857,6 +3953,8 @@ enum Words {
         static var askedInCoach: String { Words.line("needs_you.asked_in_coach") }
         /// {taf} asks: {what}. {reason}. It lapses at {time}. {nothing_sent}
         static func asksLapses(taf: String, what: String, reason: String, time: String, nothingSent: String) -> String { Words.line("needs_you.asks_lapses", taf, what, reason, time, nothingSent) }
+        /// Requests from your computers couldn't be read. Nothing they ask goes ahead without your approval.
+        static var asksUnread: String { Words.line("needs_you.asks_unread") }
         enum CardUnit {
             /// This request changed. Read it again before dismissing it.
             static var changed: String { Words.line("needs_you.card_unit.changed") }
@@ -3968,6 +4066,26 @@ enum Words {
             static func didNotHappen(title: String) -> String { Words.line("needs_you.prompt.did_not_happen", title) }
             /// Say it happened: {title}
             static func happened(title: String) -> String { Words.line("needs_you.prompt.happened", title) }
+        }
+        enum RanOut {
+            /// Asked {time}
+            static func asked(time: String) -> String { Words.line("needs_you.ran_out.asked", time) }
+            /// Do it now
+            static var doItNow: String { Words.line("needs_you.ran_out.do_it_now") }
+            /// Not answered in time
+            static var label: String { Words.line("needs_you.ran_out.label") }
+            /// Leave it
+            static var leaveIt: String { Words.line("needs_you.ran_out.leave_it") }
+            /// No money moved.
+            static var noMoneyMoved: String { Words.line("needs_you.ran_out.no_money_moved") }
+            /// Nothing was done.
+            static var nothingDone: String { Words.line("needs_you.ran_out.nothing_done") }
+            /// Nothing was paid.
+            static var nothingPaid: String { Words.line("needs_you.ran_out.nothing_paid") }
+            /// Nothing was sent.
+            static var nothingSent: String { Words.line("needs_you.ran_out.nothing_sent") }
+            /// Ran out {time}
+            static func ranOut(time: String) -> String { Words.line("needs_you.ran_out.ran_out", time) }
         }
         /// Refuse
         static var refuse: String { Words.line("needs_you.refuse") }
@@ -4790,8 +4908,6 @@ enum Words {
         enum Filter {
             /// All
             static var all: String { Words.line("record.filter.all") }
-            /// All activity
-            static var allActivity: String { Words.line("record.filter.all_activity") }
             /// Done
             static var done: String { Words.line("record.filter.done") }
             /// Held
@@ -6607,7 +6723,7 @@ enum Words {
         static func number(version: String) -> String { Words.line("version.number", version) }
         /// Version {version}: {note}
         static func numberNote(version: String, note: String) -> String { Words.line("version.number_note", version, note) }
-        /// What you're asked to approve changed since it was shown. Read it again, then approve.
+        /// What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve.
         static var outOfDateCard: String { Words.line("version.out_of_date_card") }
         enum Prompt {
             /// Install version {n} of {taf}, with its Card
@@ -7127,6 +7243,62 @@ enum Words {
         static var payment: String { Words.line("watch_run.payment") }
         /// The run, as it goes
         static var title: String { Words.line("watch_run.title") }
+    }
+    enum Welcome {
+        /// Saying yes to this is what we call approving.
+        static var cardApproving: String { Words.line("welcome.card_approving") }
+        /// Read it before I start. Anything that isn't here, I ask you first or don't do. You can change it.
+        static var cardBody: String { Words.line("welcome.card_body") }
+        /// This is what I may do
+        static var cardTitle: String { Words.line("welcome.card_title") }
+        /// Change something
+        static var change: String { Words.line("welcome.change") }
+        /// Tell Coach what you'd like done, in your own words. Coach asks a question or two and sets me up for that job.
+        static var coachBody: String { Words.line("welcome.coach_body") }
+        /// Coach prepares. I do the work.
+        static var coachSplit: String { Words.line("welcome.coach_split") }
+        /// Coach gets me ready
+        static var coachTitle: String { Words.line("welcome.coach_title") }
+        /// Yes, always.
+        static var exampleAnswer: String { Words.line("welcome.example_answer") }
+        /// Help me follow up on late deliveries.
+        static var exampleAsk: String { Words.line("welcome.example_ask") }
+        /// Of course. Should your taf ask you before it offers a refund?
+        static var exampleCoach: String { Words.line("welcome.example_coach") }
+        /// Looks right
+        static var looksRight: String { Words.line("welcome.looks_right") }
+        /// We never see your fingerprint or your face. We keep your yes: to what, when, and on which computer.
+        static var seenComputer: String { Words.line("welcome.seen_computer") }
+        /// We never see your key's secret. We keep your yes: to what, when, and with which key.
+        static var seenKey: String { Words.line("welcome.seen_key") }
+        /// We never see your fingerprint or your face. We keep your yes: to what, when, and on which phone.
+        static var seenPhone: String { Words.line("welcome.seen_phone") }
+        /// It stays on this computer.
+        static var staysComputer: String { Words.line("welcome.stays_computer") }
+        /// Its secret stays with you.
+        static var staysKey: String { Words.line("welcome.stays_key") }
+        /// It stays on your phone.
+        static var staysPhone: String { Words.line("welcome.stays_phone") }
+        /// In French, taf is an everyday word for work. Give me a job, and I'll get to work.
+        static var tafBody: String { Words.line("welcome.taf_body") }
+        /// Say a customer's parcel is late. I check what happened, and I write to them.
+        static var tafExample: String { Words.line("welcome.taf_example") }
+        /// Hi, I'm a taf
+        static var tafTitle: String { Words.line("welcome.taf_title") }
+        /// Talk to Coach
+        static var talkToCoach: String { Words.line("welcome.talk_to_coach") }
+        /// Why?
+        static var why: String { Words.line("welcome.why") }
+        /// With your finger, your face or the code that unlocks this computer, you show that it's really you who lets me start. No taf can do it for you, and neither can tafs.
+        static var yesBodyComputer: String { Words.line("welcome.yes_body_computer") }
+        /// With your passkey or security key, you show that it's really you who lets me start. No taf can do it for you, and neither can tafs.
+        static var yesBodyKey: String { Words.line("welcome.yes_body_key") }
+        /// With your finger or your face, you show that it's really you who lets me start. No taf can do it for you, and neither can tafs.
+        static var yesBodyPhone: String { Words.line("welcome.yes_body_phone") }
+        /// Your fingerprint is your yes
+        static var yesTitle: String { Words.line("welcome.yes_title") }
+        /// Your security key is your yes
+        static var yesTitleKey: String { Words.line("welcome.yes_title_key") }
     }
     enum Work {
         /// Answer within

@@ -1,0 +1,1 @@
+- **iPhone and iPad:** an approval card shows what tafs cloud says about the Card you sign now, such as what the taf hands its result to, above the Card and apart from it. See [docs/ios-app.md](docs/ios-app.md).

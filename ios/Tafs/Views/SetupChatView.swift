@@ -135,11 +135,6 @@ struct SetupChatView: View {
         }
         .setupChrome(wide: sizeClass == .regular)
         .sheet(item: $reporting) { ReportAnswerSheet(answer: $0).environmentObject(model) }
-        // tafs cloud's Cards built from what was agreed (`built_cards`): KIFF's preview after the card's Approve, signed only
-        // from its own Approve. Closed any other way, it's Cancel.
-        .sheet(item: Binding(get: { model.builtCards }, set: { if $0 == nil { model.answerBuiltCards(false) } })) {
-            BuiltCardsSheet(preview: $0).environmentObject(model)
-        }
         .sheet(isPresented: Binding(get: { toolsOpen || model.coachToolsAsked },
                                     set: { shown in if !shown { toolsOpen = false; model.notNowCoachTools() } })) {
             CoachToolsSheet(close: { toolsOpen = false; model.notNowCoachTools() }).environmentObject(model)
@@ -918,7 +913,8 @@ struct SetupChatView: View {
                 // While Coach isn't started, Send starts it: that's the person's, as the Start
                 // button was, so a drive's touch on it is refused (docs/drive.md).
                 .background { if !model.setupStarted { Color.clear.drivable(Words.Common.send).confirming() } }
-                .accessibilityLabel(held && uploading ? Words.Chat.sendOnceFilesUp : thinking ? Words.Coach.sendWhenAnswerDone : Words.Common.send)
+                .accessibilityLabel(held ? (model.failedFileWords(key) ?? (uploading ? Words.Chat.sendOnceFilesUp : thinking ? Words.Coach.sendWhenAnswerDone : Words.Common.send))
+                                    : thinking ? Words.Coach.sendWhenAnswerDone : Words.Common.send)
             }
         }
             }.padding(.horizontal, 8).padding(.bottom, 8)
@@ -963,10 +959,12 @@ struct SetupChatView: View {
         let key = AppModel.setupFiles
         // An improvement's first message goes without them: they stay in the tray for the next one.
         let files = model.improvementHoldsFiles ? [] : model.takeFiles(key)
+        // The conversation it's written in, taken now: words and files that don't go come back to its box and its tray,
+        // never another conversation's, even if that one is on screen by then.
+        let box = model.takeSetupBox()
         Task {
             if !(await model.submitSetup(text, files: files.compactMap(\.ref))) {
-                if model.setupDraft.isEmpty { model.setupDraft = text }
-                model.putBackFiles(files, key)
+                model.giveBackSetup(text, files: files, to: box)
             }
         }
     }
@@ -1840,6 +1838,19 @@ struct SetupApproval: View {
         return component.signs?.words
     }
 
+    /// tafs cloud's words for the Card this approval signs now (what the taf hands its result to, say), drawn above the
+    /// Card, outside it, so they're read before signing and never taken for one of KIFF's lines: only what tafs cloud sends,
+    /// on a card with a draft not marked next (that one's words stand in for its title), none that draws nothing, and cut at
+    /// `cardNowWordsCap` characters. Plain text: drawn verbatim, nothing in it is a link or an action. Nothing signed reads it.
+    static func cardNowWords(_ component: SetupComponent) -> String? {
+        guard component.draft != nil, component.signs?.cardNext != true, let words = component.signs?.words,
+              !KIFFMapping.showsNothing(words) else { return nil }
+        return String(words.prefix(cardNowWordsCap))
+    }
+
+    /// The most of tafs cloud's words drawn above a Card: past it they're cut, never wrapped into the Card.
+    static let cardNowWordsCap = 160
+
     /// The Card an approved card signed, as KIFF's own lines for the draft this phone read: what
     /// the folded line says was approved, never the connection's words for its key. None for a
     /// card with no Card, or one whose draft isn't read.
@@ -1970,16 +1981,23 @@ struct SetupApproval: View {
                             .scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
                     }
                 }
-            } else if let words = component.noAppWords {
+            } else if let words = component.noAppWords, words.text != nil || (kiffDraft.map(SetupComponent.cardsInLines) ?? false) {
                 // A taf with no app: nothing of planque's to draw, so tafs cloud's checked words say what this
                 // fingerprint approves ("Set up …", no app and no Card). Only these: never words the card came with.
                 VStack(alignment: .leading, spacing: 6) {
                     Text(words.title).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("approval.no-app-title")
-                    Text(words.text).scaledFont(15).foregroundColor(Theme.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("approval.no-app-text")
+                    if let text = words.text {
+                        Text(text).scaledFont(15).foregroundColor(Theme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("approval.no-app-text")
+                    }
+                    // Its Cards, in KIFF's own lines, drawn whole as on any card that signs one (a phone line's number,
+                    // price and callers' notice): what the fingerprint approves when no app is named.
+                    if let draft = kiffDraft, draft.id == component.draft, let lines = SetupComponent.lines(draft) {
+                        MayDoLinesView(lines: lines).accessibilityIdentifier("approval.no-app-lines")
+                    }
                     // Approve waits for KIFF's own draft to agree (`noAppApprovable`): said, never a silent missing button.
                     if component.noAppApprovable(draft: kiffDraft) == nil, let id = component.draft, !replaced, !answered {
                         if let why = model.setupDraftErrors[id] {
@@ -2021,6 +2039,12 @@ struct SetupApproval: View {
                         Text(Words.Connect.readingRequest).scaledFont(14).foregroundColor(Theme.dim)
                     }
                 }
+            }
+            // tafs cloud's words for the Card signed now, above it and outside it, read before Approve.
+            if let said = Self.cardNowWords(component) {
+                Text(verbatim: said).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.soft)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("approval.card-words")
             }
             // The taf's Card as this fingerprint signs it, or, by tafs cloud's mark (`signs`), as the one
             // approved next: under its words and dimmed, never as if signed now. Marked next with no

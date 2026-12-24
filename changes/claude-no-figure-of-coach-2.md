@@ -1,0 +1,1 @@
+- **Coach:** Coach no longer proposes or asks a daily total you didn't give. A tool with no limit of yours is held by KIFF's own count, and a limit is yours only where you wrote it.

@@ -1,17 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { AgentsError, type AIBound, type AttachmentRef, type DeliveredFile, type Notify, type AgentDefinition, type AgentVersion, type Fired, type Note, type Requester, type Run, type RunAt, type Schedule, type Session, type SessionEvent, type Switching, type Trial, type TrialSummary, type TrialWrite } from "../src/cloud/agents.js";
+import { AgentsError, type AIBound, type AttachmentRef, type DeliveredFile, type Notify, type AgentDefinition, type AgentVersion, type Fired, type Look, type Looked, type Note, type Requester, type Run, type RunAt, type Schedule, type Session, type SessionEvent, type Switching, type Trial, type TrialSummary, type TrialWrite } from "../src/cloud/agents.js";
 import type { CoachStore } from "../src/cloud/coach.js";
-import { gatesUnsaid } from "../src/cloud/rules.js";
-import { money } from "../src/cloud/allow.js";
-import { type Lang, LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
 
-/** A rules notice a test shows as it is, without the gate lines Coach's skill adds (the fake agents' `show`): `ungated({...})`. */
-const UNGATED = new WeakSet<object>();
-export function ungated<T extends object>(component: T): T {
-  UNGATED.add(component);
-  return component;
-}
 import type { DoorStore } from "../src/cloud/doors/model.js";
 import type { Accounts, AgentsAPI, Archived, Claim, Claims, Keys, Names, Removal, Removals, Slots, Taf, Tafs } from "../src/cloud/handler.js";
 
@@ -23,6 +14,18 @@ export const RUN_START = JSON.parse(readFileSync(new URL("../../vectors/agents-r
 /** Whether kiff/agents takes this as a run's source (its sourceName). */
 export function runSourceOK(source: string): boolean {
   return source.length >= 1 && source.length <= RUN_START.max_source && [...source].every((c) => RUN_START.source_chars.includes(c));
+}
+
+/** The answers kiff/agents takes to a card whose answer is a word (contracts/card-answers.json, the same file on its side). */
+const CARD_ANSWERS = JSON.parse(readFileSync(new URL("../../contracts/card-answers.json", import.meta.url), "utf8")) as Record<string, { alone: string[]; with_why: string[] }> & { why_max: number };
+
+/** Whether kiff/agents takes this answer to a card of this type. A type that isn't answered with a word has its own check. */
+export function takesAnswer(type: string | undefined, answer: unknown): boolean {
+  if (type !== "approval" && type !== "sign_in" && type !== "drive") return true;
+  if (typeof answer !== "string") return false;
+  const { alone, with_why } = CARD_ANSWERS[type]!;
+  const why = with_why.filter((w) => answer.startsWith(w)).map((w) => [...answer.slice(w.length).trim()].length)[0];
+  return alone.includes(answer) || (why !== undefined && why > 0 && why <= CARD_ANSWERS.why_max);
 }
 
 /**
@@ -45,6 +48,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   const aiSent: Array<AIBound | undefined> = [];
   /** Where each run asked to be announced (kiff/tafs#206), by run. */
   const notified = new Map<string, Notify>();
+  /** The run each key started, by schedule. */
+  const fired = new Map<string, Run>();
   /** The runs requests with a key started, by tenant, agent and key. */
   const requests = new Map<string, Run>();
   /** The runs keyed starts (stream or background) started, by tenant, agent and key, with the input each started with. */
@@ -80,7 +85,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   const events = new Map<string, SessionEvent[]>();
   const notes = new Map<string, Note[]>();
   /** Drafts Setup submitted (kiff/agents#94): draft id → its agent, and where its key was claimed. */
-  const setupDrafts = new Map<string, { tenant: string; agent: string; keyRef?: string; name?: string; requester?: Requester }>();
+  const setupDrafts = new Map<string, { tenant: string; agent: string; keyRef?: string; name?: string; requester?: Requester; waits?: boolean }>();
   const fail = new Map<string, AgentsError | Error>();
   /** Schedules whose check finds nothing new: firing one by hand starts no run, as a quiet firing in kiff/agents. */
   const quiet = new Set<string>();
@@ -89,7 +94,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
    * an outcome (`skipped_halted`…), or `failed_check` with the read's reason (a 409).
    */
   const outcomes = new Map<string, { outcome: string; reason?: string }>();
-  /** A kiff/agents from before a result's `check`: it refuses the field, as its strict decoder does. */
+  /** A kiff/agents from before a result's `check` and `waits_for_start`: it refuses the field, as its strict decoder does. */
   // refusesCards: kiff/agents before agents#465, which refused to cancel a run paused on a card (409 paused_run).
   const old = { rejectCheck: false, refusesCards: true };
   /** Accounts whose tafs wait for credits: every run they start is refused with this code, as kiff/agents does on KIFF's word. */
@@ -210,6 +215,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   const halts = new Map<string, { on: boolean; at: string }>();
   /** Reads an agent surely hasn't, as kiff/agents' check-tool answers them (no_tool), by agent; "*" for one it can't read. */
   const missingTools = new Map<string, Set<string>>();
+  /** The first looks made, and how the next ones go (an answered look when there is none). */
+  const looks: { made: Look[]; answers: Looked[] } = { made: [], answers: [] };
   const halted = (tenant: string, agent?: string) => {
     const own = agent ? halts.get(k(tenant, agent)) : undefined;
     const all = halts.get(k(tenant, ""));
@@ -231,6 +238,11 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (missing?.has("404")) throw new AgentsError(404, "not found");
       if (missing?.has(tool)) throw new AgentsError(409, `the check reads ${tool}, which none of the agent's connections has now: name a read it has`, undefined, "no_tool");
       return { tool, has: true };
+    },
+    async look(tenant, id, look) {
+      calls.push(`look ${id} ${look.tool}`);
+      looks.made.push(look);
+      return looks.answers.shift() ?? { tool: look.tool, looked: true };
     },
     async switchVersion(tenant, id, n, cards) {
       calls.push(`switchVersion ${id} ${n}`);
@@ -678,7 +690,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       schedules.set(k(tenant, id), out);
       return out;
     },
-    async trigger(tenant, id) {
+    async trigger(tenant, id, how) {
       calls.push(`trigger ${id}`);
       failing("trigger");
       const s = schedules.get(k(tenant, id));
@@ -687,7 +699,13 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       const o = s.check ? outcomes.get(id) : undefined;
       if (o?.outcome === "failed_check") throw new AgentsError(409, o.reason ?? "the check couldn't read", undefined, "failed_check");
       if (o) return { outcome: o.outcome };
-      return newRun(tenant, s.agent, openSession(tenant, s.agent, "run").id, "schedule", s.input, id);
+      // One key, one run: asked again with it, the answer is the run it started, as kiff/agents answers it.
+      const again = how?.key ? fired.get(`${k(tenant, id)}|${how.key}`) : undefined;
+      if (again) return again;
+      const run = newRun(tenant, s.agent, openSession(tenant, s.agent, "run").id, "schedule", s.input, id);
+      if (how?.key) fired.set(`${k(tenant, id)}|${how.key}`, run);
+      if (how?.notify) notified.set(run.id, how.notify);
+      return run;
     },
     async unclaimedDrafts(tenant) {
       calls.push("unclaimedDrafts");
@@ -709,7 +727,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (!d || d.tenant !== tenant) throw gone();
       if (d.keyRef && d.keyRef !== keyRef) throw new AgentsError(409, "this draft's key was already claimed into another key_ref");
       d.keyRef = keyRef;
-      return { agent_id: d.agent };
+      return { agent_id: d.agent, ...(d.waits ? { waits_for_start: true } : {}) };
     },
     async getRun(tenant, agent, id) {
       failing("getRun");
@@ -774,17 +792,25 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       const r = runs.find((x) => x.tenant === tenant && x.agent === agent && x.id === id);
       if (!r || !r.requester || r.requester.kind !== requester.kind || r.requester.id !== requester.id) throw gone();
       const q = r.status === "PAUSED" ? (r.requirements ?? []).find((x) => x.kind === "card" && !x.answered && (x.input as { id?: string })?.id === card) : undefined;
-      if (!q) throw new AgentsError(409, "no card of this run waits for an answer by that id");
+      if (!q) throw new AgentsError(409, "no card of this run waits for an answer by that id", undefined, "card_not_waiting");
       const shown = q.input as { type?: string; options?: Array<{ value: string; label: string }> };
       // A taf's question is answered only from its run's own chat, as kiff/agents checks it (other_session).
       if (shown.type === "ask_owner" && session !== r.session) throw new AgentsError(409, "a question is answered from its own chat", undefined, "other_session");
       const option = shown.options?.find((o) => o.value === answer);
       if (shown.type === "confirm" && !option) throw new AgentsError(400, `${JSON.stringify(answer)} isn't one of the card's options`);
+      if (!takesAnswer(shown.type, answer)) throw new AgentsError(400, `kiff/agents takes no such answer to a ${shown.type}: ${JSON.stringify(answer)}`);
       const words = option?.label ?? (typeof answer === "string" ? answer : JSON.stringify(answer));
       q.answered = now().toISOString();
       q.result = { answer, words };
+      // As kiff/agents keeps it: the run goes on once every card of the turn is answered, and the chat hears the answers then.
+      if (r.requirements!.some((x) => !x.answered)) return r;
       const list = events.get(r.session) ?? [];
-      list.push({ session: r.session, run: r.id, seq: list.length + 1, time: now().toISOString(), kind: "answered", body: { id: card, type: shown.type, answer, words } });
+      const heard = (id: unknown) => list.some((e) => e.kind === "answered" && e.run === r.id && (e.body as { id?: unknown }).id === id && e.seq > (list.findLast((x) => x.kind === "component" && x.run === r.id && (x.body as { id?: unknown }).id === id)?.seq ?? -1));
+      for (const x of r.requirements!) {
+        const { id, type } = x.input as { id?: unknown; type?: unknown };
+        if (x.kind !== "card" || heard(id)) continue;
+        list.push({ session: r.session, run: r.id, seq: list.length + 1, time: now().toISOString(), kind: "answered", body: { id, type, ...(x.result as object) } });
+      }
       events.set(r.session, list);
       r.status = "RUNNING";
       return r;
@@ -793,7 +819,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     async answerResult(tenant, agent, id, card, outcome) {
       calls.push(`answerResult ${agent} ${id} ${card} ${JSON.stringify(outcome)}`);
       failing("answerResult");
-      if (old.rejectCheck && "taf_id" in outcome && "check" in outcome) throw new AgentsError(400, "a result's answer is {\"taf_id\": \"…\"}, {\"version\": n} or {\"failed\": \"<why>\"}");
+      if (old.rejectCheck && "taf_id" in outcome && ("check" in outcome || "waits_for_start" in outcome)) throw new AgentsError(400, "a result's answer is {\"taf_id\": \"…\"}, {\"version\": n} or {\"failed\": \"<why>\"}");
       const r = runs.find((x) => x.tenant === tenant && x.agent === agent && x.id === id);
       const q = r?.status === "PAUSED" ? (r.requirements ?? []).find((x) => x.kind === "card" && !x.answered && (x.input as { id?: string; type?: string })?.id === card && (x.input as { type?: string }).type === "result") : undefined;
       if (!r || !q) throw new AgentsError(409, "no card of this run waits for an answer by that id", undefined, "card_not_waiting");
@@ -848,7 +874,6 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     },
   };
 
-  /** The tools a test's KIFF asks for on every call, by planque's name (a read it classes money): a rules notice's gate says so. */
   /** What the agent said in a run, as kiff/agents records it: a job run's last answer is its report. */
   const say = (run: Run, text: string, at?: string) => {
     const s = sessions.find((x) => x.id === run.session)!;
@@ -858,22 +883,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     events.set(run.session, list);
     s.updated = time;
   };
-  /**
-   * A component the agent showed in a run (kiff/agents#91), as kiff/agents records it. A rules notice is shown as Coach's skill
-   * writes it: with each rule's gate line, word for word as tafs cloud words it from the rules' data (rules.ts gatesUnsaid), in
-   * its language. A test
-   * of a notice without its gate pushes the event itself.
-   */
-  const show = (run: Run, given: object, at?: string) => {
-    const c = given as Record<string, unknown>;
-    let component = given;
-    if (c.type === "notice" && Array.isArray(c.rules) && typeof c.text === "string" && !UNGATED.has(given)) {
-      const lang: Lang = typeof c.lang === "string" && (LANGUAGES as readonly string[]).includes(c.lang) ? (c.lang as Lang) : "en";
-      // Option 3: the gate lines from the rules' data alone, as tafs cloud serves, records and checks them (agreed-text.ts):
-      // no grants and no KIFF classes; a read KIFF asks for each call is refused by its data (rules_kiff_asks), never said over.
-      const lines = gatesUnsaid(c, wordsIn(lang), (m, u) => money(m, u, lang));
-      if (lines.length) component = { ...c, text: `${c.text}\n${lines.join("\n")}` };
-    }
+  /** A component the agent showed in a run (kiff/agents#91), as kiff/agents records it. */
+  const show = (run: Run, component: object, at?: string) => {
     const s = sessions.find((x) => x.id === run.session)!;
     const list = events.get(run.session) ?? [];
     const time = at ?? now().toISOString();
@@ -887,7 +898,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     run.status = "PAUSED";
     run.requirements = [...(run.requirements ?? []), { call_id: `call_${component.id}`, tool: "show", input: component, operation: "", expires: "2026-10-23T12:00:00Z", kind: "card" }];
   };
-  return { api, calls, deliver, delivered, breakFirst, asides, saids, cardWaits, steerLost, byKey, steeredKeys, spent, aiSent, notified, agents, schedules, runs, sessions, events, notes, fail, quiet, outcomes, old, credits, say, show, ask, setupDrafts, access, streamed, resumed, versions, trialWrites, switching, versionDefs, halts, trials, firings, skills, sessionSkills, missingTools };
+  return { api, calls, deliver, delivered, breakFirst, asides, saids, cardWaits, steerLost, byKey, steeredKeys, spent, aiSent, notified, agents, schedules, runs, sessions, events, notes, fail, quiet, outcomes, old, credits, say, show, ask, setupDrafts, access, streamed, resumed, versions, trialWrites, switching, versionDefs, halts, trials, firings, skills, sessionSkills, missingTools, looks };
 }
 
 /** Names claimed atomically for an owner; released only by that owner, or by anyone for a claim without one. */
@@ -1093,4 +1104,37 @@ export function signsRemovals(f: typeof fetch): typeof fetch {
   return (async (url: string, init?: RequestInit) => String(url).endsWith("/v1/me/device-signature")
     ? new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 })
     : f(url as never, init)) as typeof fetch;
+}
+
+/**
+ * A draft with the lines KIFF draws on every read of one (kiff/cloud card_lines.go and card_terms.go): on each Card a line for
+ * each tool and one for each term, and `category_lines`, which the apps draw in their place, with what each kind of call does
+ * and every term once in the Card's own words. A test that sets a Card's `lines`, or the draft's `category_lines`, has its own: `[]` for a draft KIFF drew none for.
+ */
+export function asKIFFDraws<D extends { cards?: unknown; category_lines?: unknown }>(draft: D): D {
+  if (!Array.isArray(draft.cards) || !draft.cards.length) return draft;
+  type Rec = Record<string, unknown>;
+  const list = (v: unknown) => (Array.isArray(v) ? v : []) as Rec[];
+  const limits = new Set<string>();
+  const cards = (draft.cards as Rec[]).map((c) => {
+    if ("lines" in c) { for (const l of list(c.lines) as unknown[]) if (typeof l === "string" && l.trim()) limits.add(l); return c; }
+    // As kiff/cloud cardwords.Say has them: a term is drawn, and a bare tool, what it opens and a count of 0 are said by kind.
+    const lines: string[] = [], term = (l: string) => { lines.push(l); limits.add(l); };
+    for (const g of list(c.grants)) {
+      if (list(g.per_action_max).length || g.resources) term(`${String(g.action)}: ${JSON.stringify([g.per_action_max, g.resources])}`);
+      else lines.push(String(g.action));
+      for (const o of list(g.opens)) if (o.argument) term(`opens ${JSON.stringify(o)}`); else lines.push(`opens ${String(o.class)}`);
+      if (g.purchase) term(`buys: ${JSON.stringify(g.purchase)}`);
+    }
+    for (const a of list(c.aggregates)) {
+      if (a.origin === "guard") term("KIFF's own stop");
+      else if (a.quantity === "count" && a.limit === 0 && !a.per) lines.push("each call asks");
+      else term(`in total: ${JSON.stringify([a.quantity, a.limit, a.window, a.per, a.actions])}`);
+    }
+    if (c.on_exceed === "owner") term(`a question waits ${String(c.hold_expiry ?? "as KIFF has it")}`);
+    return { lines, ...c };
+  });
+  const category_lines = [{ group: "goes_ahead", category: "read", words: "Reads: goes ahead" }, ...[...limits].map((words) => ({ group: "asks_first", category: "limit", words })),
+    { group: "cant", category: "closed", words: "Everything else: can't" }];
+  return { ...draft, category_lines: draft.category_lines ?? category_lines, cards };
 }

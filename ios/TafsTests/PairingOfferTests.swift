@@ -73,6 +73,7 @@ final class PairingOfferTests: XCTestCase {
 
         let shown = PairingOffer.make(publicKey: g, approvalKey: twoG, name: "tafs on iPhone", platform: "ios", deviceKind: "iphone",
                                       nonce: Data(0..<32))
+        model.pairingTermsVersion = "2026-11-20"
         try await model.finishPairingSignIn(AppModel.PairingStart(offer: shown, proof: "proof"))
         XCTAssertEqual(model.kiffTenant, "t_01")
         let claims = StubProtocol.sent.filter { $0.url?.path == "/v1/pair/claim" }
@@ -147,12 +148,40 @@ final class PairingOfferTests: XCTestCase {
         XCTAssertNotEqual(model.mode, .kiff)
     }
 
-    /// With the new onboarding off, no version is sent and the claim is as it was.
-    func testWithoutATickTheClaimIsAsItWas() async throws {
+    /// The version cleared while a claim waits (the box unticked): no claim is made after it, and the pairing stops.
+    func testAVersionClearedPartwayStopsTheClaims() async throws {
         let model = pairingModel()
         defer { Keychain.delete(AppModel.tokenAccount) }
+        model.pairingTermsVersion = "2026-11-20"
+        StubProtocol.responses["POST /v1/pair/claim"] = (400, #"{"error":"authorization_pending"}"#)
+        StubProtocol.holdOnce = "POST /v1/pair/claim"
+        let pairing = Task { try await model.finishPairingSignIn(start) }
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            DispatchQueue.global().async { StubProtocol.arrived.wait(); done.resume() }
+        }
+        model.pairingClosed()
+        StubProtocol.release.signal()
+        do {
+            try await pairing.value
+            XCTFail("paired after the version was cleared")
+        } catch is CancellationError {
+        }
+        XCTAssertEqual(claimBodies().count, 1, "no claim after the untick")
+        XCTAssertNotEqual(model.mode, .kiff)
+    }
+
+    /// No ticked version (the sheet closed, the box unticked): nothing is claimed, and the pairing stops.
+    func testWithoutATickedVersionNothingIsClaimed() async throws {
+        let model = pairingModel()
+        defer { Keychain.delete(AppModel.tokenAccount) }
+        model.pairingTermsVersion = nil
         StubProtocol.responses["POST /v1/pair/claim"] = (200, #"{"access_token":"kiff_dev_paired","token_type":"Bearer","expires_in":3600,"tenant":"t_01","subject":"u_1"}"#)
-        try await model.finishPairingSignIn(start)
-        XCTAssertEqual(claimBodies().first.map { Set($0.keys) }, ["nonce", "pub", "proof"])
+        do {
+            try await model.finishPairingSignIn(start)
+            XCTFail("claimed with no ticked version")
+        } catch is CancellationError {
+        }
+        XCTAssertTrue(claimBodies().isEmpty, "no claim made")
+        XCTAssertNotEqual(model.mode, .kiff)
     }
 }

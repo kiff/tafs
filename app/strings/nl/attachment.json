@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "{name} kan niet worden bijgevoegd.",
   "attachment.kilobytes": "{size} kB",
+  "attachment.made_by": "gemaakt door {taf}",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "Volgende foto",
   "attachment.not_taken": "tafs kan dit bestand niet bijvoegen: het soort of de grootte wordt niet ondersteund. Kies een ander bestand.",
   "attachment.photo": "Foto",
   "attachment.photo_could_not_read": "Die foto kon niet worden gelezen.",
   "attachment.photo_numbered": "Foto {n}",
+  "attachment.previous_photo": "Vorige foto",
+  "attachment.save_to_photos": "Bewaren in Foto's",
+  "attachment.sent_at": "verstuurd om {time}",
+  "attachment.sent_on": "verstuurd op {date} om {time}",
   "attachment.too_large": "{name} is {size}; het maximum is {limit}.",
-  "attachment.wrong_kind": "{name} kan niet worden bijgevoegd. Foto's, pdf's, tekst, CSV, Markdown, Word- en Excel-bestanden wel."
+  "attachment.wrong_kind": "{name} kan niet worden bijgevoegd. Foto's, pdf's, tekst, CSV, Markdown, Word- en Excel-bestanden wel.",
+  "attachment.zoom": "Zoomen",
+  "attachment.zoom_actual": "Werkelijke grootte",
+  "attachment.zoom_fit": "Passend"
 }

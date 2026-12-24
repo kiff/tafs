@@ -108,17 +108,22 @@ object Words {
     fun askApprovedOn(device: String): String = Res.s(R.string.approval_ask_approved_on, device)
     val askApprovedOnUnnamed: String get() = Res.s(R.string.approval_ask_approved_on_unnamed)
     val askCantApproveHere: String get() = Res.s(R.string.approval_ask_cant_approve_here)
+    fun askDeclineSheet(device: String): String = Res.s(R.string.approval_ask_decline_sheet, device)
     fun askDeclinedOn(device: String): String = Res.s(R.string.approval_ask_declined_on, device)
     val askDeclinedOnUnnamed: String get() = Res.s(R.string.approval_ask_declined_on_unnamed)
+    fun askForTaf(taf: String): String = Res.s(R.string.approval_ask_for_taf, taf)
     fun askNoAnswer(device: String): String = Res.s(R.string.approval_ask_no_answer, device)
     val askNoAnswerUnnamed: String get() = Res.s(R.string.approval_ask_no_answer_unnamed)
     fun askPaused(device: String): String = Res.s(R.string.approval_ask_paused, device)
+    val askPausedHow: String get() = Res.s(R.string.approval_ask_paused_how)
     val askPausedRow: String get() = Res.s(R.string.approval_ask_paused_row)
     val askPausedUnnamed: String get() = Res.s(R.string.approval_ask_paused_unnamed)
     fun askStale(device: String): String = Res.s(R.string.approval_ask_stale, device)
     fun askStaleAsker(device: String): String = Res.s(R.string.approval_ask_stale_asker, device)
     val askStaleUnnamed: String get() = Res.s(R.string.approval_ask_stale_unnamed)
+    fun askTooLate(device: String): String = Res.s(R.string.approval_ask_too_late, device)
     fun askWaitLeft(time: String): String = Res.s(R.string.approval_ask_wait_left, time)
+    fun askWaitingHome(device: String): String = Res.s(R.string.approval_ask_waiting_home, device)
     fun askedFromDevice(device: String): String = Res.s(R.string.approval_asked_from_device, device)
     object Biometry {
       val face: String get() = Res.s(R.string.approval_biometry_face)
@@ -142,9 +147,13 @@ object Words {
     val deviceCanNotApproveApprove: String get() = Res.s(R.string.approval_device_can_not_approve_approve)
     val deviceCanNotApprovePhone: String get() = Res.s(R.string.approval_device_can_not_approve_phone)
     fun didNotRecogniseYouNothing(either: String): String = Res.s(R.string.approval_did_not_recognise_you_nothing, either)
+    fun digestLang(language: String): String = Res.s(R.string.approval_digest_lang, language)
+    val digestUnchecked: String get() = Res.s(R.string.approval_digest_unchecked)
     val faceId: String get() = Res.s(R.string.approval_face_id)
     val faceIdTouchId: String get() = Res.s(R.string.approval_face_id_touch_id)
     val firstTaf: String get() = Res.s(R.string.approval_first_taf)
+    fun goOnNotYet(place: String): String = Res.s(R.string.approval_go_on_not_yet, place)
+    fun goOnOnPhone(place: String): String = Res.s(R.string.approval_go_on_on_phone, place)
     fun hasNoFaceIdTouch(device: String): String = Res.s(R.string.approval_has_no_face_id_touch, device, Words.demonstrative(device, capital = true))
     fun hasNoPasscodeNeedsOne(device: String, either: String, kind: String, either2: String): String = Res.s(R.string.approval_has_no_passcode_needs_one, device, either, kind, either2, Words.demonstrative(device, capital = true))
     object Hello {
@@ -162,12 +171,17 @@ object Words {
     fun lockedAfterTooManyTries(either: String, device: String): String = Res.s(R.string.approval_locked_after_too_many_tries, either, device, Words.demonstrative(device))
     fun lockedUnlockDevice(either: String): String = Res.s(R.string.approval_locked_unlock_device, either)
     val newFingerprint: String get() = Res.s(R.string.approval_new_fingerprint)
+    object NoApp {
+      val text: String get() = Res.s(R.string.approval_no_app_text)
+      val title: String get() = Res.s(R.string.approval_no_app_title)
+    }
     val noFingerprint: String get() = Res.s(R.string.approval_no_fingerprint)
     val noKey: String get() = Res.s(R.string.approval_no_key)
     val notConfirmed: String get() = Res.s(R.string.approval_not_confirmed)
     val notRecognized: String get() = Res.s(R.string.approval_not_recognized)
     fun notRecognizedBiometry(biometry: String): String = Res.s(R.string.approval_not_recognized_biometry, biometry)
     val nothingApprovedRequestKeptApprove: String get() = Res.s(R.string.approval_nothing_approved_request_kept_approve)
+    val onMyPhone: String get() = Res.s(R.string.approval_on_my_phone)
     val openSettings: String get() = Res.s(R.string.approval_open_settings)
     object Prompt {
       val approveOnKiff: String get() = Res.s(R.string.approval_prompt_approve_on_kiff)
@@ -232,6 +246,13 @@ object Words {
     val touchId: String get() = Res.s(R.string.approval_touch_id)
     fun turnedOffTafsOpenSettings(either: String, either2: String): String = Res.s(R.string.approval_turned_off_tafs_open_settings, either, either2)
     fun turnedOffTafsTurnTafs(either: String): String = Res.s(R.string.approval_turned_off_tafs_turn_tafs, either)
+    object Unpaired {
+      val asked: String get() = Res.s(R.string.approval_unpaired_asked)
+      fun computer(computer: String, `when`: String): String = Res.s(R.string.approval_unpaired_computer, computer, `when`)
+      val declined: String get() = Res.s(R.string.approval_unpaired_declined)
+      val declinedStillSignedIn: String get() = Res.s(R.string.approval_unpaired_declined_still_signed_in)
+      val notMe: String get() = Res.s(R.string.approval_unpaired_not_me)
+    }
     val viewOnly: String get() = Res.s(R.string.approval_view_only)
     val viewOnlyMac: String get() = Res.s(R.string.approval_view_only_mac)
     val why: String get() = Res.s(R.string.approval_why)
@@ -241,13 +262,22 @@ object Words {
   object Attachment {
     fun cantAttach(name: String): String = Res.s(R.string.attachment_cant_attach, name)
     fun kilobytes(size: String): String = Res.s(R.string.attachment_kilobytes, size)
+    fun madeBy(taf: String): String = Res.s(R.string.attachment_made_by, taf)
     fun megabytes(size: String): String = Res.s(R.string.attachment_megabytes, size)
+    val nextPhoto: String get() = Res.s(R.string.attachment_next_photo)
     val notTaken: String get() = Res.s(R.string.attachment_not_taken)
     val photo: String get() = Res.s(R.string.attachment_photo)
     val photoCouldNotRead: String get() = Res.s(R.string.attachment_photo_could_not_read)
     fun photoNumbered(n: String): String = Res.s(R.string.attachment_photo_numbered, n)
+    val previousPhoto: String get() = Res.s(R.string.attachment_previous_photo)
+    val saveToPhotos: String get() = Res.s(R.string.attachment_save_to_photos)
+    fun sentAt(time: String): String = Res.s(R.string.attachment_sent_at, time)
+    fun sentOn(date: String, time: String): String = Res.s(R.string.attachment_sent_on, date, time)
     fun tooLarge(name: String, size: String, limit: String): String = Res.s(R.string.attachment_too_large, name, size, limit)
     fun wrongKind(name: String): String = Res.s(R.string.attachment_wrong_kind, name)
+    val zoom: String get() = Res.s(R.string.attachment_zoom)
+    val zoomActual: String get() = Res.s(R.string.attachment_zoom_actual)
+    val zoomFit: String get() = Res.s(R.string.attachment_zoom_fit)
   }
   object Billing {
     val adminAddsTasks: String get() = Res.s(R.string.billing_admin_adds_tasks)
@@ -640,7 +670,6 @@ object Words {
       val today: String get() = Res.s(R.string.card_window_today)
     }
     val withinCard: String get() = Res.s(R.string.card_within_card)
-    val wordsUnread: String get() = Res.s(R.string.card_words_unread)
   }
   object Chat {
     object Answer {
@@ -732,6 +761,11 @@ object Words {
     fun notSent(why: String): String = Res.s(R.string.chat_not_sent, why)
     val notSentShort: String get() = Res.s(R.string.chat_not_sent_short)
     fun notStopped(why: String): String = Res.s(R.string.chat_not_stopped, why)
+    object Offline {
+      val approve: String get() = Res.s(R.string.chat_offline_approve)
+      val line: String get() = Res.s(R.string.chat_offline_line)
+      val waiting: String get() = Res.s(R.string.chat_offline_waiting)
+    }
     object Outcome {
       fun approved(title: String): String = Res.s(R.string.chat_outcome_approved, title)
       fun approvedDone(title: String): String = Res.s(R.string.chat_outcome_approved_done, title)
@@ -744,6 +778,7 @@ object Words {
       val dontSend: String get() = Res.s(R.string.chat_queued_dont_send)
       fun sendsWhenDone(who: String): String = Res.s(R.string.chat_queued_sends_when_done, who)
       val thisAnswer: String get() = Res.s(R.string.chat_queued_this_answer)
+      val waiting: String get() = Res.s(R.string.chat_queued_waiting)
     }
     val retry: String get() = Res.s(R.string.chat_retry)
     fun runStarted(time: String): String = Res.s(R.string.chat_run_started, time)
@@ -1221,6 +1256,7 @@ object Words {
     val notSentUnconfirmed: String get() = Res.s(R.string.common_not_sent_unconfirmed)
     val nothingYet: String get() = Res.s(R.string.common_nothing_yet)
     val ok: String get() = Res.s(R.string.common_ok)
+    val open: String get() = Res.s(R.string.common_open)
     val opening: String get() = Res.s(R.string.common_opening)
     val save: String get() = Res.s(R.string.common_save)
     val send: String get() = Res.s(R.string.common_send)
@@ -1828,6 +1864,22 @@ object Words {
     val type: String get() = Res.s(R.string.files_type)
     val whoSees: String get() = Res.s(R.string.files_who_sees)
   }
+  object Guide {
+    val addMyPhone: String get() = Res.s(R.string.guide_add_my_phone)
+    val addTitle: String get() = Res.s(R.string.guide_add_title)
+    val doneBody: String get() = Res.s(R.string.guide_done_body)
+    val doneTitle: String get() = Res.s(R.string.guide_done_title)
+    fun goesOn(what: String): String = Res.s(R.string.guide_goes_on, what)
+    val later: String get() = Res.s(R.string.guide_later)
+    val phoneBody: String get() = Res.s(R.string.guide_phone_body)
+    val phoneTitle: String get() = Res.s(R.string.guide_phone_title)
+    val stepHere: String get() = Res.s(R.string.guide_step_here)
+    val stepOpen: String get() = Res.s(R.string.guide_step_open)
+    fun stepPath(account: String, devices: String, pair: String): String = Res.s(R.string.guide_step_path, account, devices, pair)
+    val stepScan: String get() = Res.s(R.string.guide_step_scan)
+    val yesBody: String get() = Res.s(R.string.guide_yes_body)
+    val yesTitle: String get() = Res.s(R.string.guide_yes_title)
+  }
   object Halt {
     val again: String get() = Res.s(R.string.halt_again)
     val allNow: String get() = Res.s(R.string.halt_all_now)
@@ -2063,6 +2115,7 @@ object Words {
     fun askedInChat(taf: String): String = Res.s(R.string.needs_you_asked_in_chat, taf, Words.possessive(taf))
     val askedInCoach: String get() = Res.s(R.string.needs_you_asked_in_coach)
     fun asksLapses(taf: String, what: String, reason: String, time: String, nothingSent: String): String = Res.s(R.string.needs_you_asks_lapses, taf, what, reason, time, nothingSent)
+    val asksUnread: String get() = Res.s(R.string.needs_you_asks_unread)
     object CardUnit {
       val changed: String get() = Res.s(R.string.needs_you_card_unit_changed)
       fun dismissPrompt(title: String): String = Res.s(R.string.needs_you_card_unit_dismiss_prompt, title)
@@ -2121,6 +2174,17 @@ object Words {
       fun answerMac(summary: String): String = Res.s(R.string.needs_you_prompt_answer_mac, summary)
       fun didNotHappen(title: String): String = Res.s(R.string.needs_you_prompt_did_not_happen, title)
       fun happened(title: String): String = Res.s(R.string.needs_you_prompt_happened, title)
+    }
+    object RanOut {
+      fun asked(time: String): String = Res.s(R.string.needs_you_ran_out_asked, time)
+      val doItNow: String get() = Res.s(R.string.needs_you_ran_out_do_it_now)
+      val label: String get() = Res.s(R.string.needs_you_ran_out_label)
+      val leaveIt: String get() = Res.s(R.string.needs_you_ran_out_leave_it)
+      val noMoneyMoved: String get() = Res.s(R.string.needs_you_ran_out_no_money_moved)
+      val nothingDone: String get() = Res.s(R.string.needs_you_ran_out_nothing_done)
+      val nothingPaid: String get() = Res.s(R.string.needs_you_ran_out_nothing_paid)
+      val nothingSent: String get() = Res.s(R.string.needs_you_ran_out_nothing_sent)
+      fun ranOut(time: String): String = Res.s(R.string.needs_you_ran_out_ran_out, time)
     }
     val refuse: String get() = Res.s(R.string.needs_you_refuse)
     object Refused {
@@ -2569,7 +2633,6 @@ object Words {
     val extraRoomDetail: String get() = Res.s(R.string.record_extra_room_detail)
     object Filter {
       val all: String get() = Res.s(R.string.record_filter_all)
-      val allActivity: String get() = Res.s(R.string.record_filter_all_activity)
       val done: String get() = Res.s(R.string.record_filter_done)
       val held: String get() = Res.s(R.string.record_filter_held)
       val moneyMoved: String get() = Res.s(R.string.record_filter_money_moved)
@@ -3828,6 +3891,35 @@ object Words {
     val open: String get() = Res.s(R.string.watch_run_open)
     val payment: String get() = Res.s(R.string.watch_run_payment)
     val title: String get() = Res.s(R.string.watch_run_title)
+  }
+  object Welcome {
+    val cardApproving: String get() = Res.s(R.string.welcome_card_approving)
+    val cardBody: String get() = Res.s(R.string.welcome_card_body)
+    val cardTitle: String get() = Res.s(R.string.welcome_card_title)
+    val change: String get() = Res.s(R.string.welcome_change)
+    val coachBody: String get() = Res.s(R.string.welcome_coach_body)
+    val coachSplit: String get() = Res.s(R.string.welcome_coach_split)
+    val coachTitle: String get() = Res.s(R.string.welcome_coach_title)
+    val exampleAnswer: String get() = Res.s(R.string.welcome_example_answer)
+    val exampleAsk: String get() = Res.s(R.string.welcome_example_ask)
+    val exampleCoach: String get() = Res.s(R.string.welcome_example_coach)
+    val looksRight: String get() = Res.s(R.string.welcome_looks_right)
+    val seenComputer: String get() = Res.s(R.string.welcome_seen_computer)
+    val seenKey: String get() = Res.s(R.string.welcome_seen_key)
+    val seenPhone: String get() = Res.s(R.string.welcome_seen_phone)
+    val staysComputer: String get() = Res.s(R.string.welcome_stays_computer)
+    val staysKey: String get() = Res.s(R.string.welcome_stays_key)
+    val staysPhone: String get() = Res.s(R.string.welcome_stays_phone)
+    val tafBody: String get() = Res.s(R.string.welcome_taf_body)
+    val tafExample: String get() = Res.s(R.string.welcome_taf_example)
+    val tafTitle: String get() = Res.s(R.string.welcome_taf_title)
+    val talkToCoach: String get() = Res.s(R.string.welcome_talk_to_coach)
+    val why: String get() = Res.s(R.string.welcome_why)
+    val yesBodyComputer: String get() = Res.s(R.string.welcome_yes_body_computer)
+    val yesBodyKey: String get() = Res.s(R.string.welcome_yes_body_key)
+    val yesBodyPhone: String get() = Res.s(R.string.welcome_yes_body_phone)
+    val yesTitle: String get() = Res.s(R.string.welcome_yes_title)
+    val yesTitleKey: String get() = Res.s(R.string.welcome_yes_title_key)
   }
   object Work {
     val answerWithin: String get() = Res.s(R.string.work_answer_within)

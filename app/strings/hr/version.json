@@ -49,7 +49,7 @@
   "version.now": "Sada",
   "version.number": "Verzija {version}",
   "version.number_note": "Verzija {version}: {note}",
-  "version.out_of_date_card": "Ono što se traži da odobrite promijenilo se otkako je prikazano. Pročitajte ponovno, pa odobrite.",
+  "version.out_of_date_card": "Ono što se traži da odobrite promijenilo se otkako je prikazano. Ništa nije odobreno. Pročitajte ponovno, pa odobrite.",
   "version.prompt.install": "Instalirajte verziju {n} tafa {taf}, s njezinim Cardom",
   "version.prompt.use": "Koristite verziju {n} tafa {taf}",
   "version.prompt.use_coach": "Koristite verziju {n} tafa {taf}, kako je Coach tražio",

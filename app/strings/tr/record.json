@@ -65,7 +65,6 @@
   "record.extra_room": "Sizden ek pay · {at} · {summary}",
   "record.extra_room_detail": "Card'ı bu toplam için payı sıfırlanana kadar aldı. Tek çağrı limitini de aşıyorsa çağrı bunun için tekrar tutulur",
   "record.filter.all": "Tümü",
-  "record.filter.all_activity": "Tüm etkinlikler",
   "record.filter.done": "Yapıldı",
   "record.filter.held": "Tutuldu",
   "record.filter.money_moved": "Para aktarıldı",

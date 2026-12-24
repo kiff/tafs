@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Añadir mi teléfono",
+  "guide.add_title": "Añade tu teléfono, una vez",
+  "guide.done_body": "A partir de ahora, tu teléfono vibra cuando algo te necesita.",
+  "guide.done_title": "Todo listo",
+  "guide.goes_on": "«{what}» ya está en tu teléfono.",
+  "guide.later": "Más tarde",
+  "guide.phone_body": "Sigues trabajando aquí. Cuando algo necesita tu sí, tu teléfono vibra, confirmas con tu cara o tu huella, y este ordenador sigue. Como con tu banco.",
+  "guide.phone_title": "Este ordenador no puede leerla. Tu teléfono sí.",
+  "guide.step_here": "Confirma aquí con tu cara o tu huella.",
+  "guide.step_open": "Abre tafs en tu teléfono. ¿Aún no tienes tafs? Descárgalo en App Store o Google Play.",
+  "guide.step_path": "Ve a {account}, {devices}, {pair}.",
+  "guide.step_scan": "Escanea este código y confirma en tu teléfono con tu cara o tu huella.",
+  "guide.yes_body": "Tus tafs trabajan para ti, pero solo tú decides lo que pueden hacer. Lo dices con tu huella o tu cara. Ningún taf puede hacerlo por ti, y tafs tampoco.",
+  "guide.yes_title": "Tu huella es tu sí"
+}

@@ -1,0 +1,6 @@
+Novidades desde a última versão no Google Play:
+• As fotos de um chat aparecem como imagens e abrem com um toque.
+• Inicia sessão a partir do ecrã de boas-vindas, assim que marca a caixa dos Termos.
+Correções:
+• O que escreve num chat do Coach fica lá, e uma foto que não foi enviada fica com a sua mensagem.
+• Num telefone com impressão digital, Aprovar já não fala de desbloqueio facial.

@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Dodaj moj telefon",
+  "guide.add_title": "Dodajte svoj telefon, enkrat",
+  "guide.done_body": "Odslej telefon zavibrira, ko vas nekaj potrebuje.",
+  "guide.done_title": "Vse je pripravljeno",
+  "guide.goes_on": "»{what}« je zdaj v vašem telefonu.",
+  "guide.later": "Pozneje",
+  "guide.phone_body": "Tukaj delate naprej. Ko nekaj potrebuje vaš da, telefon zavibrira, potrdite z obrazom ali prstnim odtisom in ta računalnik nadaljuje. Kot pri vaši banki.",
+  "guide.phone_title": "Ta računalnik ga ne more prebrati. Vaš telefon ga lahko.",
+  "guide.step_here": "Potrdite tukaj z obrazom ali prstnim odtisom.",
+  "guide.step_open": "Odprite tafs v telefonu. Še nimate tafs? Prenesite ga iz App Stora ali Google Playa.",
+  "guide.step_path": "Pojdite na {account}, {devices}, {pair}.",
+  "guide.step_scan": "Skenirajte to kodo in potrdite v telefonu z obrazom ali prstnim odtisom.",
+  "guide.yes_body": "Vaši tafs delajo za vas, a samo vi odločate, kaj smejo početi. To poveste s prstnim odtisom ali obrazom. Noben taf tega ne more storiti namesto vas, tudi tafs ne.",
+  "guide.yes_title": "Vaš prstni odtis je vaš da"
+}

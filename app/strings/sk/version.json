@@ -49,7 +49,7 @@
   "version.now": "Teraz",
   "version.number": "Verzia {version}",
   "version.number_note": "Verzia {version}: {note}",
-  "version.out_of_date_card": "To, čo máte schváliť, sa zmenilo od chvíle, keď sa to zobrazilo. Prečítajte si to znova a schváľte.",
+  "version.out_of_date_card": "To, čo máte schváliť, sa zmenilo od chvíle, keď sa to zobrazilo. Nič sa neschválilo. Prečítajte si to znova a schváľte.",
   "version.prompt.install": "Inštalovať verziu {n} tafu {taf} s jej Card",
   "version.prompt.use": "Použiť verziu {n} tafu {taf}",
   "version.prompt.use_coach": "Použiť verziu {n} tafu {taf}, ako žiadal Coach",

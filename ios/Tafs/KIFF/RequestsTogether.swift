@@ -12,16 +12,13 @@ enum RequestsTogether {
     static let keyAndCards = "key_and_cards"
     /// The approval step tafs cloud asks it for: tools added to a connected app and the taf's Card over them.
     static let toolsAndCards = "tools_and_cards"
-    /// The approval step tafs cloud asks it for: the Cards tafs cloud built from what the owner agreed, as one KIFF draft
-    /// request signed as given (`kiff.request.v1`, not two requests together), shown as KIFF's own preview of it first.
-    static let builtCards = "built_cards"
-    /// Not a step: the phone says it signs tafs cloud's built Cards on `tools_and_cards` too (E4 3a′): the ask then carries
-    /// KIFF's draft route (`request`) in place of Coach's draft (`kiff`), signed with planque's approve under one
-    /// `kiff.requests.v1`, and held to this phone's own KIFF preview first, as `built_cards` is.
-    static let builtCombined = "built_combined"
     /// Not a step: the phone draws tafs cloud's mark of what a fingerprint signs (`signs`). Only then is a held
     /// sign-in's first tools asked with their Card in one fingerprint; a phone without it keeps two steps.
     static let signs = "signs"
+    /// Not a step: the phone draws a card with no app whose draft holds Cards, from KIFF's own lines for them
+    /// (`category_lines`, `SetupComponent.noAppApprovable`). tafs cloud marks such a card signable only then; any other app
+    /// reads that it's to be updated (a phone line's card, kiff/tafs#4030).
+    static let noAppCards = "no_app_cards"
 
     /// A request message's hash, as both services write it: lowercase hex SHA-256.
     static func hash(_ message: Data) -> String {

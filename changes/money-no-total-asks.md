@@ -1,0 +1,1 @@
+- **Rules:** you can say "never above €5" and "ask me each time" together, with no daily total: the taf asks you for every payment, and one above your limit is refused. ([docs/coach.md](../docs/coach.md))

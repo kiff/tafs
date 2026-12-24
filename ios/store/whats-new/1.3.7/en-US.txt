@@ -1,0 +1,30 @@
+Every day the same jobs pile up. A ticket left overnight becomes an angry customer. A lead that waits a day buys elsewhere. A late parcel nobody mentions turns into a refund request.
+
+With tafs, you hand those jobs off. Tell Coach the job in your own words, or pick a ready-made one. Coach, the AI assistant in tafs, connects your apps and builds a taf: an AI agent, or AI teammate, that does that job every day, so you spend your time on the work you actually enjoy.
+
+WHY YOU CAN LET IT
+Every taf works within a Card you sign: what it does on its own, what it asks you first, and what it never does. Every action is checked against its Card by KIFF, outside the AI, before it reaches your apps. No email trick or clever prompt can push it past your limits. Anything big waits for your yes with Face ID or Touch ID. No answer means no.
+
+JOBS YOU CAN HAND OFF TODAY
+• No ticket waits: acknowledges every support ticket the same day, and passes anything that promises money to you.
+• Never lose a lead to a slow reply: turns each new form entry into a deal and sends a first reply within the hour.
+• Tell customers before they ask: warns them when a parcel runs late. Reships wait for your yes.
+• Keep customers who cancel: offers what your Card allows, and anything more waits for you.
+More are coming: answering order questions from your shop, giving new joiners their apps and removing leavers, bookings and receipts. Every limit is yours to change.
+
+WHAT YOU SEE
+• Needs you: what's waiting for your yes.
+• Record: everything your tafs did, newest first, with a receipt for each action that went through.
+• Chat: ask a taf what it did, or tell it what to do differently, and watch its work as it goes.
+• You decide what really happened: when an app can't confirm an action went through, tafs asks you "Did this happen?" Nothing is counted as done on a guess.
+
+NEW IN 1.3.7
+• Each conversation with Coach keeps its own box: what you've typed and attached waits there when you open another, and is still there when you come back.
+• A message to Coach goes only to the conversation you wrote it in, and only once. If it can't be sent, it stays in that conversation, to send again.
+
+NEW IN 1.3.6
+• Face ID or Touch ID no longer ends when you leave tafs for an app's sign-in page, the share sheet or a call, so connecting an app asks once, not twice. It ends about five minutes after your last touch.
+• A computer that can't approve on its own can ask this device to approve a Coach connection. This device shows it from its own read and approves it with Face ID or Touch ID, only when the request is the one it would send itself.
+• Approving the Cards built from what you agreed shows KIFF's own preview of each Card first, then asks for Face ID or Touch ID once more before they're made.
+• What's left on a Card is KIFF's own figure, so it can never read below zero.
+• Allow this from now on is offered only where KIFF says a Card change lets the call go on.

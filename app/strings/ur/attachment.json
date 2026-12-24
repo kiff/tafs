@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "{name} منسلک نہیں کی جا سکتی۔",
   "attachment.kilobytes": "{size} KB",
+  "attachment.made_by": "{taf} نے بنایا",
   "attachment.megabytes": "{size} MB",
+  "attachment.next_photo": "اگلی تصویر",
   "attachment.not_taken": "tafs یہ فائل منسلک نہیں کر سکتا: یہ اس کی قبول کردہ قسم یا سائز کی نہیں ہے۔ کوئی اور چنیں۔",
   "attachment.photo": "تصویر",
   "attachment.photo_could_not_read": "وہ تصویر پڑھی نہیں جا سکی۔",
   "attachment.photo_numbered": "تصویر {n}",
+  "attachment.previous_photo": "پچھلی تصویر",
+  "attachment.save_to_photos": "تصاویر میں محفوظ کریں",
+  "attachment.sent_at": "{time} بجے بھیجا گیا",
+  "attachment.sent_on": "{date} کو {time} بجے بھیجا گیا",
   "attachment.too_large": "{name} {size} کی ہے؛ زیادہ سے زیادہ {limit} ہے۔",
-  "attachment.wrong_kind": "{name} منسلک نہیں کی جا سکتی۔ تصاویر، PDF، ٹیکسٹ، CSV، Markdown، Word اور Excel فائلیں منسلک کی جا سکتی ہیں۔"
+  "attachment.wrong_kind": "{name} منسلک نہیں کی جا سکتی۔ تصاویر، PDF، ٹیکسٹ، CSV، Markdown، Word اور Excel فائلیں منسلک کی جا سکتی ہیں۔",
+  "attachment.zoom": "زوم",
+  "attachment.zoom_actual": "اصل سائز",
+  "attachment.zoom_fit": "فٹ کریں"
 }

@@ -1,0 +1,3 @@
+Fixes:
+• Each Coach conversation keeps what you typed in it when you open another.
+• A message sent while Coach starts, or one that can't be sent, stays with the conversation you wrote it in.

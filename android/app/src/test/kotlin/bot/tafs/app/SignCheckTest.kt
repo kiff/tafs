@@ -49,6 +49,13 @@ class SignCheckTest {
     refused(draftCheck(d = draft.replace(""","openings_digest":"op1","contract_digest":"ct1"""", "")), "digest")
   }
 
+  // A draft that names another to replace (`replaces`) signs nothing: no service sends one, and a key the phone doesn't know is
+  // never signed, whatever it names.
+  @Test fun aDraftThatNamesAnotherToReplaceSignsNothing() {
+    val with = draft.replace("""{"agent_id"""", """{"replaces":{"draft":"drf_coach","version":"v3"},"agent_id"""")
+    refused(SignCheck.draft(jcs(with), preview(), expect), "keys")
+  }
+
   // Condition 2, plant 2: every Card in the draft comes back worded; a Card KIFF didn't word signs nothing.
   @Test fun aCardKiffDidntWordSignsNothing() {
     val two = draft.replace("""}],"openings_digest""", """},{"id":"c2","subject":"$agent","domain":"gateway","grants":[{"action":"phone_number_release"}]}],"openings_digest""")

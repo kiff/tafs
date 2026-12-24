@@ -543,11 +543,12 @@ final class ApprovalKeyTests: XCTestCase {
     func testSignInSendsBothKeys() async throws {
         let signer = TwoKeySigner()
         let model = await signedIn(signer)
-        StubProtocol.responses["POST /v1/auth/device/start"] = (200, #"{"device_code":"dc","user_code":"ABCD-EFGH","verification_uri":"https://app.test/auth/device","verification_uri_complete":"https://app.test/auth/device?code=ABCD-EFGH","expires_in":600,"interval":5}"#)
-        _ = try await model.startSignIn()
-        let body = try JSONDecoder().decode([String: String].self, from: try XCTUnwrap(sent("POST", "/v1/auth/device/start").last?.httpBody))
+        StubProtocol.responses["POST /v1/auth/app/token"] = (200, #"{"access_token":"kiff_dev_new","token_type":"Bearer","expires_in":3600,"tenant":"t_01","subject":"u_1"}"#)
+        try await model.signInInApp(termsVersion: "2026-11-20", sheet: AppSignInTests.Sheet())
+        let body = try JSONDecoder().decode([String: String].self, from: try XCTUnwrap(sent("POST", "/v1/auth/app/token").last?.httpBody))
         XCTAssertEqual(body["public_key"], Data([0x30, 0x59, 0x01]).base64EncodedString())
         XCTAssertEqual(body["approval_public_key"], Data([0x30, 0x59, 0x02]).base64EncodedString())
+        XCTAssertEqual(body["terms_version"], "2026-11-20")
     }
 
     func testSigningOutForgetsIt() async {

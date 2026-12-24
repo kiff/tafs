@@ -1,5 +1,48 @@
 import SwiftUI
 
+/// A computer this phone added asks it to sign an act (design/add-this-mac.md), as on Android; and, when they couldn't be read,
+/// that said with Try again, so a computer's request is never left unseen in silence. The first thing inside the scroll of
+/// whichever screen the Needs you tab shows (the brief, or Needs you's list, opened from the brief too), so a request runs
+/// out under no brief, and a tall one scrolls with its page, its Approve always within reach.
+struct ComputerAsks: View {
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        // Nothing at all with no request, so a screen that starts with it keeps its own first line where it was.
+        if !model.asks.isEmpty || model.asksUnread {
+            VStack(alignment: .leading, spacing: 14) {
+                ForEach(model.asks) { ask in ComputerAskCard(ask: ask).id("ask|" + ask.id) }
+                if model.asksUnread {
+                    Panel(stroke: Theme.amber.opacity(0.4)) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(Words.NeedsYou.asksUnread).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                            Button(Words.Common.tryAgain) { Task { await model.loadAsks() } }
+                                .buttonStyle(OutlineButtonStyle())
+                                .accessibilityIdentifier("needs-you.asks-unread.again")
+                        }
+                    }
+                    .accessibilityIdentifier("needs-you.asks-unread")
+                }
+            }
+            .accessibilityIdentifier("needs-you.asks")
+        }
+    }
+}
+
+extension View {
+    /// A computer's requests read as the screen opens, and every 30 seconds while it's open, as Android does: a request lives
+    /// five minutes, and somebody is looking at this page for it. On the screen, never on `ComputerAsks`, which draws nothing
+    /// with no request, and a view that draws nothing never starts its task.
+    func readsComputerAsks(_ model: AppModel) -> some View {
+        task {
+            while !Task.isCancelled {
+                await model.loadAsks()
+                try? await Task.sleep(nanoseconds: 30_000_000_000)
+            }
+        }
+    }
+}
+
 struct NeedsYouView: View {
     @EnvironmentObject private var model: AppModel
 
@@ -7,14 +50,13 @@ struct NeedsYouView: View {
         ScrollViewReader { reader in
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
+                ComputerAsks()
                 Text(Words.NeedsYou.title).scaledFont(34, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
                 if model.mode == .kiff, model.sessionHasKey, model.canAnswerHolds != false, model.alertsReady != true {
                     AlertsCard()
                 }
                 // A step a taf handed its owner comes first, oldest first (docs/api.md › Your step), as on Android.
                 ForEach(model.yourSteps) { step in YourStepCard(step: step).id(step.id) }
-                // A computer this phone added asks it to sign an act (design/add-this-mac.md), as on Android.
-                ForEach(model.asks) { ask in ComputerAskCard(ask: ask).id("ask|" + ask.id) }
                 // Coach waits on the owner in a chat (an approval, a sign-in, an answer): tafs cloud's words, and its way in.
                 // "Set all aside", tafs cloud's, above them: only with two or more, and one ask that names the count.
                 if let clear = model.setAllAside { SetAllAsideButton(clear: clear) }
@@ -37,7 +79,7 @@ struct NeedsYouView: View {
                 ForEach(model.unproven) { call in DidThisHappenCard(call: call) }
                 ForEach(model.cardUnitExceptions) { ask in CardUnitExceptionPanel(ask: ask).id(ask.id) }
                 // A held call that couldn't be read still waits: never "Nothing is waiting" while one does.
-                if model.held.isEmpty && model.heldUnread == 0 && replying.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.asks.isEmpty && model.signInNeeds.isEmpty && model.reconnects.isEmpty && model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty {
+                if model.held.isEmpty && model.heldUnread == 0 && replying.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.asks.isEmpty && !model.asksUnread && model.signInNeeds.isEmpty && model.reconnects.isEmpty && model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty {
                     // Board 6, nothing waiting (docs/ios-app.md › Illustrations), above its words.
                     Illustration.nothingWaiting.frame(maxWidth: .infinity)
                     Panel {
@@ -82,8 +124,8 @@ struct NeedsYouView: View {
         .task {
             await model.refresh()
             await model.loadUnproven()
-            await model.loadAsks()
         }
+        .readsComputerAsks(model)
         .screenBackground()
     }
 
@@ -167,6 +209,17 @@ struct HeldCallCard: View {
     /// Change's sheet, on a held mail send.
     @State private var changing = false
     @Environment(\.openURL) private var openURL
+    /// At the accessibility text sizes the choices stack, so every one, Refuse included, stays in the card (book page 3).
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Whether the card leads with money: KIFF's amount, its "couldn't read the amount" line, or the proposed amount. Then the
+    /// summary under it names the action; without one, the summary leads, at an action's size (book page 3), so an
+    /// identifier never reads as supporting text. The same branches as the amount itself, below.
+    private var leadsWithMoney: Bool {
+        if let moves = call.moves, moves.read, moves.text != nil { return true }
+        if call.moves?.read == false { return true }
+        return call.proposed.amount != nil
+    }
 
     /// Approve, extra room, next steps and Refuse, while the call can still be answered.
     /// refuseOnly: KIFF takes this person's refusal but not their approval (they asked for
@@ -275,7 +328,8 @@ struct HeldCallCard: View {
 
             // A purchase is approved or refused, nothing else; one whose case can't be signed as sent isn't answered here.
             // A call read only in part is refused, nothing else (`HeldCall.offersRefuse`).
-            HStack(spacing: 8) {
+            // The other choices: side by side, stacked at the accessibility text sizes, so Refuse stays in the card.
+            (dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))) {
                 if call.offersNextSteps {
                     ForEach(call.nextSteps, id: \.self) { step in
                         Button(step) { send(.nextStep(step)) }
@@ -324,7 +378,9 @@ struct HeldCallCard: View {
                     Image(systemName: "sparkle").font(.system(size: 15, weight: .semibold)).foregroundColor(Theme.onFill)
                         .frame(width: 32, height: 32).background(Circle().fill(Theme.coach))
                 }
+                // A long name wraps, never shortened with an ellipsis (book page 3).
                 Text(model.holderName(call.tafID) ?? Words.NeedsYou.aTaf).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 // The system counts it down, every second, wherever the card is (kiff/tafs#236,
                 // item 8); the timeline only turns it to "expired" at the end.
@@ -352,20 +408,15 @@ struct HeldCallCard: View {
                 } else if let amount = call.proposed.amount {
                     Text(amount.formatted).scaledFont(44, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
                 }
-                Text(Words.shown(call.proposed.summary, direction)).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
+                // The whole summary, wrapped as long as it is: an identifier is exact and never shortened (book page 3).
+                Text(Words.shown(call.proposed.summary, direction))
+                    .scaledFont(leadsWithMoney ? 16 : 22, weight: leadsWithMoney ? .semibold : .bold, relativeTo: leadsWithMoney ? .body : .title2)
+                    .foregroundColor(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                 if !call.proposed.context.isEmpty {
                     Text(Words.shown(call.proposed.context, direction)).scaledFont(14).foregroundColor(Theme.soft)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                // KIFF's ask, every line of it: a pill for one line, a rounded box for several (a corner that large
-                // is a capsule on one line).
-                // A mail KIFF named whole is drawn below as it leaves, so its ask stays one line here.
-                Text(Words.shown(call.mail != nil ? call.reason : (call.reasonLines ?? call.reason), direction))
-                    .scaledFont(12, weight: .medium)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 10).padding(.vertical, 5)
-                    .foregroundColor(Theme.amberText)
-                    .background(Theme.amber.opacity(0.14))
-                    .clipShape(RoundedRectangle(cornerRadius: call.reasonLines != nil && call.mail == nil ? 10 : 100, style: .continuous))
             }
             }
             .accessibilityElement(children: .ignore)
@@ -414,6 +465,21 @@ struct HeldCallCard: View {
                 } label: {
                     Text(Words.Common.details).scaledFont(13, weight: .semibold, relativeTo: .footnote).foregroundColor(Theme.blue)
                 }
+            }
+
+            // KIFF's ask, every line of it, in its own amber band beside the answers (book page 3), not up with the amount.
+            // A mail KIFF named whole is drawn above as it leaves, so its ask stays one line here. The card's one sentence
+            // for VoiceOver already says it, so the band isn't read twice.
+            if call.purchase == nil, call.purchaseUnreadable != true {
+                Text(Words.shown(call.mail != nil ? call.reason : (call.reasonLines ?? call.reason), direction))
+                    .scaledFont(14, weight: .medium)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 12).padding(.vertical, 10)
+                    .foregroundColor(Theme.amberText)
+                    .background(Theme.amber.opacity(0.14))
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .accessibilityHidden(true)
             }
 
             // Expired, or KIFF says this person may not answer it: words, not buttons that can't

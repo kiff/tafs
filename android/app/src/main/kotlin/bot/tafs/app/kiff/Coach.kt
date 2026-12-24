@@ -6,7 +6,6 @@ import java.time.Instant
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
 
 // Coach, the account's Setup agent (docs/coach.md): it runs on tafs cloud like a taf, and its thread carries cards, which the
 // phone reads leniently: one it doesn't know is left out, never the thread with it.
@@ -305,21 +304,9 @@ data class ApprovalAsk(
   val key: String? = null,
   val planque: PlanqueAsk? = null,
   val kiff: KiffAsk? = null,
-  /**
-   * For `key_and_cards`: `kiff.requests.v1`, the message the phone builds itself from the two requests (`message` is empty). For
-   * `built_cards`: `kiff.request.v1`, over [request] alone.
-   */
+  /** For `key_and_cards`: `kiff.requests.v1`, the message the phone builds itself from the two requests (`message` is empty). */
   val scheme: String? = null,
-  /**
-   * For `built_cards` (3.2 step 4, docs/secure-connection.md): KIFF's draft route and the Cards tafs cloud built from the brief, which
-   * the phone signs with the approval key, as Coach's own start is signed. The phone holds it to KIFF's preview it asks for itself.
-   */
-  val request: BuiltRequest? = null,
 )
-
-/** The one request a `built_cards` step signs: KIFF's `POST /v1/me/agent-drafts`, and the draft tafs cloud built. */
-@Serializable
-data class BuiltRequest(val id: String, val method: String, val path: String, val body: JsonObject)
 
 /** planque's approve, its body as tafs cloud built it: the phone sends it as it is. */
 @Serializable
@@ -392,7 +379,7 @@ data class CoachStart(
   val taken: String? = null,
   /** Start's words, tafs cloud's in the person's language: the line before it, its button, and what it does. */
   val words: StartWords? = null,
-  /** Coach talks before its own Cards (tafs cloud's `TAFS_COACH_TALKS_FIRST`): its first start is its agent alone. */
+  /** Coach talks before its own Cards (tafs cloud's `talks_first` start): its first start is its agent alone. */
   @SerialName("talks_first") val talksFirst: Boolean = false,
 ) {
   /**
@@ -539,8 +526,6 @@ data class CoachTools(
   val card: CoachCardDraft? = null,
   /** The tools step's words, tafs cloud's in the person's language; null from a tafs cloud from before them. */
   @kotlinx.serialization.SerialName("coach_tools_step") val step: CoachToolsStep? = null,
-  /** Coach talks before its tools (tafs cloud's `talks_first`, while they're to give): its box stays open until they're given. */
-  @kotlinx.serialization.SerialName("talks_first") val talksFirst: Boolean = false,
 ) {
   val toGive: Boolean get() = state == "to_give"
 

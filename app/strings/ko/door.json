@@ -3,7 +3,7 @@
   "door.add_intro": "사람들이 연락할 수 있는 주소를 {taf}에게 주세요. 켜기 전까지는 주소가 없으며, 무엇을 할지는 여전히 Card가 정합니다.",
   "door.add_short": "추가",
   "door.anyone_else_today": "오늘 다른 사람에게서 {cap}건 중 {others}건.",
-  "door.api.boundary": "창구의 키로는 {taf}에게 작업을 맡기는 것만 할 수 있습니다. 결제나 구매는 절대 할 수 없습니다.",
+  "door.api.boundary": "창구의 키로는 {taf}에게 작업을 맡기는 것만 할 수 있습니다. {taf}이(가) 할 수 있는 일은 Card가 정합니다.",
   "door.api.copied": "복사했습니다. 다시 표시되지 않습니다.",
   "door.api.copy_key": "키 복사",
   "door.api.draft_back": "다음 중 하나와 호출 횟수를 돌려받습니다: {outcomes}.",

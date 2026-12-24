@@ -1,0 +1,1 @@
+- **A payment Coach asked for in the wrong currency no longer reads as an app that failed.** Coach corrects its own request and goes on: the person isn't told that the app couldn't be connected. ([docs/chat.md](../docs/chat.md))

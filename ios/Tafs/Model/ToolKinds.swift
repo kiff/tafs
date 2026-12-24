@@ -57,6 +57,18 @@ struct ToolKindRow: Equatable, Identifiable {
     var draftGate: Gate? = nil
     var id: String { action }
 
+    /// Whether the row is headed by the tool's ordinary calls: an access gate KIFF says asks or is closed, with what the other
+    /// calls get (`gate_else`). An access gate KIFF can't say yet heads the row itself, "not known", as the table has it.
+    var headedByOthers: Bool { access && gateElse != nil && (gate == .asks || gate == .closed) }
+    /// The gate the row is headed by: the ordinary calls' where `headedByOthers`, the access ask or refusal being the one
+    /// line under it (`ToolKinds.accessLines`); else its own.
+    var headGate: Gate { headedByOthers ? gateElse ?? gate : gate }
+    /// The kind a rule of `headGate` is said for: a tool's other calls that KIFF lets through as they come (`gate_else: none`)
+    /// are only ever a read or a plain change, whatever the tool's class (kiff/cloud card_gate.go), so they read as one.
+    func headKind(_ base: ToolKind) -> ToolKind {
+        headedByOthers && gateElse == ToolKindRow.Gate.none && base > .write ? .write : base
+    }
+
     /// What KIFF does with the grant's calls, served by KIFF (kiff/cloud handlers/card_gate.go) and never worked out here: none
     /// for a read or a change, closed where the Card doesn't open the call's class, asks, limits within a count of all the
     /// Card's calls, open for an opened delete nothing counts, and unknown while KIFF can't yet say whether a call hands out
@@ -150,11 +162,14 @@ enum ToolKinds {
         ToolKind.allCases.flatMap { kind -> [(kind: ToolKind, rows: [ToolKindRow])] in
             ToolKindRow.Gate.allCases.flatMap { gate -> [(kind: ToolKind, rows: [ToolKindRow])] in
                 // A read the person said, picked here or marked by KIFF, stays under its class, never under Reads.
-                let these = rows.filter { ($0.picked || $0.markedRead ? $0.toolClass : $0.kind) == kind && $0.gate == gate }
+                // Headed by what the tool's ordinary calls get, where KIFF says (`headGate`, `headKind`).
+                let these = rows.filter { $0.headKind($0.picked || $0.markedRead ? $0.toolClass : $0.kind) == kind && $0.headGate == gate }
                 var order: [String] = []
                 var byRule: [String: [ToolKindRow]] = [:]
                 for row in these {
-                    let key = [row.gateWhen ?? "", row.access ? "access" : "", row.gateElse?.rawValue ?? "", row.guardLimit ? "guard" : ""]
+                    // An access row keeps what its access calls get (`gate`) in the key: two tools headed alike by their ordinary
+                    // calls, one whose access calls ask and one whose are refused, are two headings, each with its own line.
+                    let key = [row.gateWhen ?? "", row.access ? "access:\(row.gate.rawValue)" : "", row.gateElse?.rawValue ?? "", row.guardLimit ? "guard" : ""]
                         .joined(separator: "\u{1F}")
                     if byRule[key] == nil { order.append(key) }
                     byRule[key, default: []].append(row)
@@ -168,7 +183,7 @@ enum ToolKinds {
     /// open is closed, never "asks you every time". With `gate_when`, the rule holds only for the values KIFF names in its own
     /// words, and every other call is closed. A gate KIFF didn't serve, or can't say yet, reads "not known".
     static func rule(_ row: ToolKindRow) -> String {
-        let rule = ruleOf(row.gate, kind: row.drafted ?? row.kind, guardLimit: row.guardLimit)
+        let rule = ruleOf(row.headGate, kind: row.headKind(row.drafted ?? row.kind), guardLimit: row.guardLimit)
         return row.gateWhen.map { Words.MayDo.Kind.ruleWhen(rule: rule, when: $0) } ?? rule
     }
 
@@ -189,14 +204,17 @@ enum ToolKinds {
         }
     }
 
-    /// For an access gate, the lines under the row: the calls that can give someone access ask, or are closed, then what the
-    /// tool's other calls get; or, when every call of the tool can give someone access, that alone. Empty otherwise.
+    /// For an access gate, the lines under the row: where it's headed by the tool's ordinary calls (`headedByOthers`), the
+    /// one line that the calls that can give someone access ask, or are closed; where every call can, that alone; where KIFF
+    /// can't say yet what the access calls get, what the other calls get.
     static func accessLines(_ row: ToolKindRow) -> [String] {
         guard row.access else { return [] }
         // Only a gate KIFF says asks or is closed names what the access calls do; one it can't say yet names nothing.
         let first: [String] = row.gate == .asks ? [Words.MayDo.Kind.accessAsks] : row.gate == .closed ? [Words.MayDo.Kind.accessClosed] : []
         guard let other = row.gateElse else { return first.isEmpty ? [] : [Words.MayDo.Kind.accessEvery] }
-        return first + [Words.MayDo.Kind.accessElse(rule: ruleOf(other, kind: row.drafted ?? row.kind, guardLimit: row.guardLimit))]
+        // Headed by the ordinary calls: the access line alone. Not (a gate KIFF can't say yet): what the others get, under it.
+        return row.headedByOthers ? first
+            : first + [Words.MayDo.Kind.accessElse(rule: ruleOf(other, kind: row.drafted ?? row.kind, guardLimit: row.guardLimit))]
     }
 
     /// Why a tool runs as its gate says, under a row KIFF doesn't know or whose gate isn't known: asks says it asks each time,
@@ -204,7 +222,8 @@ enum ToolKinds {
     /// isn't known. A Card that counts it (limits, open) needs no why line.
     static func unknownWhy(_ row: ToolKindRow, app: String) -> String? {
         // A pick said to only read is asked about from the draft's gate: the preview's `limits` for it says nothing of why.
-        switch row.saidReads ? row.draftGate ?? row.gate : row.gate {
+        // The gate the row is headed by: for one headed by its ordinary calls, theirs, never the access calls' (`headGate`).
+        switch row.saidReads ? row.draftGate ?? row.headGate : row.headGate {
         case .asks: return row.mayBeSaidToRead ? Words.MayDo.Kind.unknownWhy(app: app) : Words.MayDo.Kind.unknownWhyWrite
         case .closed: return Words.MayDo.Kind.unknownWhyClosedWrite
         case .unknown: return Words.MayDo.Kind.unknownWhyHandsOut

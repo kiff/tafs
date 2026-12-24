@@ -1,11 +1,13 @@
 import { randomBytes } from "node:crypto";
-import type { Notify } from "./agents.js";
+import type { Notify, SessionEvent } from "./agents.js";
 import { type Keys, PERMIT_HEADER, type Permit, PermitError, verifyPermit } from "./permit.js";
 import { LABEL_COLORS } from "./labels.js";
 import type { CardInForce, CardListed } from "./kiff.js";
-import { LANGUAGES, type Lang, wordsIn } from "./words/index.js";
+import { LANGUAGES, type Lang } from "./languages.js";
+import { wordsIn } from "./words/index.js";
 import listedFile from "./coach-listed.json" with { type: "json" };
 import { phoneLinesOn } from "./doors/phone-connect.js";
+import { HOLD_EXPIRY_DEFAULT } from "./card-grammar.js";
 
 /**
  * Coach's tools (kiff/tafs#206): one small MCP server, at POST /v1/mcp, that
@@ -59,8 +61,8 @@ const RUN = { type: "string", description: "The run's id, from tafs_state or an 
 /** The tools, each a whole job in one call (kiff/tafs#206). */
 export const TOOLS: ToolDef[] = [
   {
-    name: "tafs_state", session: true, line: "See your tafs, their versions and their runs", read: true, properties: {}, required: [],
-    description: "Everything about the account's tafs in one read: each taf, its live version and versions (trying: the one the owner is trying now), a switch under way, " +
+    name: "tafs_state", session: true, line: "See how your tafs are set up, their versions and their runs", read: true, properties: {}, required: [],
+    description: "Everything about the account's tafs in one read: each taf, what it's for (does), its live version and versions (trying: the one the owner is trying now), a switch under way, " +
       "its schedule or that it works from its chat, and its open runs with what each waits on (the held call, its arguments and deadline). " +
       "Each taf's kiff_agent is its KIFF agent: kiff_card {agent: kiff_agent} reads its live Cards, with what's used and left.",
   },
@@ -115,7 +117,7 @@ export const TOOLS: ToolDef[] = [
     },
     required: ["taf", "country", "type"],
     description: "Gets a taf its own phone number that callers reach it on (a local or toll-free number in Colombia, a local one in Ecuador), proposed as its phone door: tafs cloud picks the first number Amazon Connect offers for that line, and keeps it 30 minutes. " +
-      "It claims and charges nothing: the owner confirms the callers' notice and approves the taf's phone Card in tafs, then the claim asks them again. " +
+      "It claims and charges nothing: the owner approves the line in tafs, where it shows the callers' notice, the number and what it costs, and nothing is charged until the claim goes through. " +
       "Its answer gives the number's last four digits, the line's month in credits and where the owner approves it; never say the full number.",
   },
   {
@@ -126,7 +128,7 @@ export const TOOLS: ToolDef[] = [
         type: "object",
         description: "The door, as the owner asked for it: {name: the application's name, fields: [{name, type: string (with max, at most 4000) | number | boolean | " +
           "enum (with values)}], 1 to 20 flat fields of data the application sends, never one named like an instruction; job: what the taf does with each request, " +
-          "in the owner's words; outcomes: 1 to 10 lowercase names the taf answers with (\"refunded\", \"refused\", \"needs_review\"); text: true only when the owner " +
+          "in the owner's words; outcomes: 1 to 10 lowercase names the taf answers with (\"done\", \"refused\", \"needs_review\"); text: true only when the owner " +
           "wants the taf's own words sent back too, after hearing the risk}.",
       },
     },
@@ -166,9 +168,9 @@ export const TOOLS: ToolDef[] = [
       when: { type: "object", properties: { busy: { type: "string", enum: ["skip", "latest"] } }, description: "What it does when a trigger fires while it works." },
       what: {
         type: "array", items: { type: "object" },
-        description: "The taf's recipe, its steps in order, for the dial's What ring: [{label: 2 or 3 words (\"Check\", \"Refund\", \"Log\"), words: one line, tool?: its KIFF tool}]. Few steps, each with a purpose.",
+        description: "The taf's recipe, its steps in order, for the dial's What ring: [{label: 2 or 3 words (\"Check\", \"Act\", \"Log\"), words: one line, tool?: its KIFF tool}]. Few steps, each with a purpose.",
       },
-      why: { type: "string", description: "The taf's purpose in 2 to 4 words, for the dial's face (\"Refund double charges\")." },
+      why: { type: "string", description: "The taf's purpose in 2 to 4 words, for the dial's face, in the owner's words." },
       check: {
         type: "object",
         description: "The read every schedule of the taf makes first, without the AI: {tool: the read tool that lists its open work, arguments: {…}, " +
@@ -197,7 +199,7 @@ export const TOOLS: ToolDef[] = [
     properties: {
       taf: { type: "string", description: "An existing taf's id, from tafs_state, or its name. Omit it for a new taf." },
       recipe: { type: "string", description: "A new taf built from a recipe: the recipe's id." },
-      lang: { type: "string", enum: [...LANGUAGES], description: "The owner's language, from the [tafs language] line; omitted, the account's." },
+      lang: { type: "string", enum: [...LANGUAGES], description: "The language you're answering them in; omitted, the account's." },
     },
     required: [],
     description: "A taf's likely credits a month, in one line for the owner, from records only, in credits as KIFF counts them: its own runs, a trial's, or the same job's in our tests. " +
@@ -402,26 +404,25 @@ export interface CoachToolsStep {
   details: string;
   give: string;
   not_now: string;
-  /** The one row the Coach screen keeps while any tool is still to give: true with some given or none. */
+  /** The one row Coach's screen keeps while the step is asked for: the step's title, and what it's for. */
   row: string;
 }
 
 /**
- * The step that asks for Coach's tools at the end of a first Start, in the person's language. Each tool's line says what
+ * The step that asks for Coach's tools, at the end of a first Start and later, in the person's language. Each tool's line says what
  * it does and why, never a figure: every figure on the step is KIFF's own Card lines, so the screen has one source. Its
  * Card's figures go along only as data (`limit`, `asks`). It never names a biometric: the phone knows which it asks for.
  */
-export function coachToolsStep(lang: Lang = "en", opts: { cardsOnly?: boolean; drafted?: ReadonlySet<string>; newOnly?: boolean; offered?: (tool: string) => boolean } = {}): CoachToolsStep {
+export function coachToolsStep(lang: Lang = "en", opts: { drafted?: ReadonlySet<string>; neededFor?: string; offered?: (tool: string) => boolean } = {}): CoachToolsStep {
   const w = wordsIn(lang);
   const all = w as unknown as Record<string, string | undefined>;
   const word = (key: string) => all[key] ?? "";
-  // Coach's own tools all given, and only new ones (the item tools) to give: the step says what's new, and lists none of
-  // what was given before (7 Dec, account A: the whole step came back as a first ask for one new group).
-  if (opts.newOnly) {
-    return { title: w.cts_title_new, intro: w.cts_intro_new, details: w.cts_details, give: w.cts_give, not_now: w.cts_not_now, row: w.cts_row_new, groups: [] };
-  }
+  // What it's for: the tool whose call couldn't be made for want of it (`neededFor`), or looking after the person's tafs.
+  const needed = word(`cts_${opts.neededFor}`);
   return {
-    title: w.cts_title, intro: w.cts_intro, details: w.cts_details, give: w.cts_give, not_now: w.cts_not_now, row: opts.cardsOnly ? w.cts_row_cards : w.cts_row,
+    title: w.cts_title, intro: needed ? `${word(`cts_${opts.neededFor}_does`)} ${w.cts_intro}` : w.cts_intro,
+    details: w.cts_details, give: w.cts_give, not_now: w.cts_not_now,
+    row: `${w.cts_title} · ${needed || w.cts_intro}`,
     groups: COACH_TOOL_GROUPS.map((g) => ({
       name: word(`cts_g_${g.id}`),
       line: word(`cts_g_${g.id}_line`),
@@ -445,6 +446,24 @@ export interface GatewayConnection { name: string; url?: string; control?: boole
  * signature (`POST /v1/connections/coach`); any other stays the person's yes. Only KIFF's file changes it.
  */
 export const COACH_LISTED: ReadonlyMap<string, string> = new Map(listedFile.tools.map((t) => [t.name, t.kind]));
+
+/**
+ * The tool Coach's newest call couldn't be made for want of, in one chat, or undefined. A call counts when the person's
+ * own yes is what it lacked: KIFF refused it (`refused by KIFF, not sent`) while its Card isn't held as Coach's is now
+ * (`lacking`), or it failed on a tool that isn't there at all (`absent`: not connected, or on no Card in force), as
+ * kiff/agents records a call to a tool the run isn't offered. A tool Coach holds that failed is its own failure. Read
+ * from what was called, never from what anybody wrote (docs/coach.md, "When it's asked for").
+ */
+export function coachStoppedFor(events: readonly SessionEvent[], lacking: ReadonlySet<string>, absent: ReadonlySet<string>): string | undefined {
+  for (let i = events.length - 1; i >= 0; i--) {
+    const e = events[i]!;
+    if (e.kind !== "called") continue;
+    const { tool, outcome } = (e.body ?? {}) as { tool?: unknown; outcome?: unknown };
+    if (typeof tool !== "string") continue;
+    if (outcome === "refused by KIFF, not sent" ? lacking.has(tool) : outcome === "failed" && absent.has(tool)) return tool;
+  }
+  return undefined;
+}
 
 /**
  * The missing tools KIFF connects on its own (on its list, with the list's read mark: else the gateway refuses the whole
@@ -579,7 +598,7 @@ export function coachCardsDraft(agentID: string, only?: ReadonlySet<string>, off
     // Only the Cards Coach doesn't hold in force yet, when given: one added later (taf_results) is
     // drafted alone, so the draft never names a Card KIFF holds otherwise.
     cards: coachCardsOffered(offered).filter((c) => !only || only.has(c.id)).map((c) => ({
-      id: c.id, subject: agentID, domain: "gateway", on_exceed: c.asks ? "owner" : "refuse", ...(c.asks ? { hold_expiry: "10m" } : {}),
+      id: c.id, subject: agentID, domain: "gateway", on_exceed: c.asks ? "owner" : "refuse", ...(c.asks ? { hold_expiry: HOLD_EXPIRY_DEFAULT } : {}),
       grants: c.actions.map((action) => ({ action })), aggregates: [{ quantity: "count", limit: c.limit, window: "calendar_day" }],
     })),
   };

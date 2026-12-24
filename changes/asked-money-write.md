@@ -1,0 +1,1 @@
+- **tafs cloud:** a refund you agree asks you each time, with no amount, now gets its Card from tafs cloud, held for you on every call. See [docs/coach.md](docs/coach.md).

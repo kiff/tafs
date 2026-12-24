@@ -268,12 +268,13 @@ describe("the thread as one ordered list", () => {
   });
 
   // 30 Nov, a test purchase: Coach showed rules-1, then rules-1 again with other rules and the confirm that agrees to it.
-  // Folded into the first showing's place, the apps drew the new rules far above their Agree. A rules notice shown again
-  // with other words or rules is another notice to agree to: its own card, with its own key, at its own time.
+  // Folded into the first showing's place, the apps drew the new rules far above what they were for. A rules notice shown again
+  // with other words is another notice to read: its own card, with its own key, at its own time. It's served without its rules
+  // (withLine), and is still known for one.
   it("keeps a re-shown rules notice at its own time, just above the confirm that agrees to it", async () => {
-    const { threadItems } = await import("../src/cloud/handler.js");
+    const { threadItems, withLine } = await import("../src/cloud/handler.js");
     const msg = (id: string, at: string) => ({ id, at, from: "taf" as const, kind: "message" as const, text: id, session: "s" });
-    const notice = (at: string, text: string, seq: number) => ({ at, session: "s", run: "r", seq, component: { type: "notice", id: "rules-1", text, rules: [{ tool: "browse_pay", over: "ask" }] } });
+    const notice = (at: string, text: string, seq: number) => ({ at, session: "s", run: "r", seq, component: withLine({ type: "notice", id: "rules-1", text, rules: [{ tool: "browse_pay", over: "ask" }] }) });
     const confirm = { at: "2026-10-30T10:05:00Z", session: "s", run: "r", seq: 9, component: { type: "confirm", id: "agree-1", agrees: "rules-1" } };
     const items = threadItems([msg("m1", "2026-10-30T10:00:00Z"), msg("m2", "2026-10-30T10:03:00Z")],
       [notice("2026-10-30T10:01:00Z", "first rules", 1), notice("2026-10-30T10:04:00Z", "new rules", 5), confirm]);
@@ -284,6 +285,9 @@ describe("the thread as one ordered list", () => {
     // The same notice shown again unchanged still replaces itself in place.
     const same = threadItems([], [notice("2026-10-30T10:01:00Z", "first rules", 1), notice("2026-10-30T10:04:00Z", "first rules", 5)]);
     expect(same).toHaveLength(1);
+    // Any other notice shown again takes its place, whatever it says now.
+    const plain = (at: string, text: string, seq: number) => ({ ...notice(at, text, seq), component: withLine({ type: "notice", id: "n-1", text }) });
+    expect(threadItems([], [plain("2026-10-30T10:01:00Z", "Working", 1), plain("2026-10-30T10:04:00Z", "Done", 5)])).toHaveLength(1);
   });
 
   it("puts a held call where KIFF held it, by KIFF's keys only", async () => {

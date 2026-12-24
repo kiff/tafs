@@ -65,7 +65,6 @@
   "record.extra_room": "Marge supplémentaire par vous · {at} · {summary}",
   "record.extra_room_detail": "Sa Card a obtenu la marge pour ce total, jusqu'à sa remise à zéro. Si l'appel dépasse aussi une limite pour un appel, il est à nouveau retenu pour celle-ci",
   "record.filter.all": "Tout",
-  "record.filter.all_activity": "Toute l'activité",
   "record.filter.done": "Terminés",
   "record.filter.held": "Retenus",
   "record.filter.money_moved": "Argent transféré",

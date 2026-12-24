@@ -1,5 +1,6 @@
 import { createHash, createHmac, type Hash, type Hmac } from "node:crypto";
 import { SignatureV4 } from "@smithy/signature-v4";
+import type { CardAddress } from "./rules.js";
 import type { Check } from "./triggers.js";
 
 /**
@@ -32,8 +33,11 @@ export interface AgentsConfig {
 }
 
 export class AgentsError extends Error {
-  /** code is kiff/agents' typed code for the refusal (`halted`, `run_ended`, …): what to switch on, never the words. */
-  constructor(readonly status: number, message: string, readonly blocking?: BlockingRun[], readonly code?: string) {
+  /**
+   * code is kiff/agents' typed code for the refusal (`halted`, `run_ended`, …): what to switch on, never the words.
+   * running, beside `making_paused`: only other runs hold what's left of the day, so a short wait may be enough.
+   */
+  constructor(readonly status: number, message: string, readonly blocking?: BlockingRun[], readonly code?: string, readonly running?: boolean) {
     super(message);
   }
 }
@@ -51,8 +55,18 @@ export function refused(err: unknown, ...codes: string[]): err is AgentsError {
 export const ANSWERED_BY = "tafs cloud";
 
 /** What came of handing the owner over to a taf: exactly one is set. */
-/** A result's answer: the new taf (with `check`, why its first check couldn't read), its new version, or why neither. */
-export type ResultOutcome = { taf_id: string; check?: string } | { version: number } | { failed: string };
+/** A result's answer: the new taf (with `check`, why its first check couldn't read, or `waits_for_start`, when it works only from its person's Start), its new version, or why neither. */
+/** The read a new taf makes once when it's set up: the one its job begins with. A check's read has the check's `items` and `cursor`: its answer has to hold the check's list. */
+export interface Look { tool: string; arguments?: Record<string, unknown>; items?: string; cursor?: string }
+
+/**
+ * How a look went: the app answered; or not, with kiff/agents' reason, `refused` when the app's side answered with an error
+ * and `vendor` which ("400 FAILED_PRECONDITION"). `check`: the app answered, and what its answer lacks for the taf's check, in
+ * kiff/agents' own words. `checked: false`: the taf's tools couldn't be listed, so none was made.
+ */
+export interface Looked { looked?: boolean; reason?: string; refused?: true; vendor?: string; check?: string; checked?: false }
+
+export type ResultOutcome = { taf_id: string; check?: string; waits_for_start?: true } | { version: number } | { failed: string };
 
 /** A run that keeps a switch from beginning, as kiff/agents names it in the 409 (kiff/tafs#206). */
 export interface BlockingRun {
@@ -181,6 +195,12 @@ export interface Notify {
   url: string;
   /** tafs cloud's own value for the task: a note with a ref it doesn't hold is dropped. */
   ref: string;
+}
+
+/** How a schedule is fired by hand: `key` names the firing, so one asked twice starts one run; `notify` hears its end. */
+export interface Firing {
+  key?: string;
+  notify?: Notify;
 }
 
 export type RunStatus = "PENDING" | "RUNNING" | "PAUSED" | "COMPLETED" | "ERROR" | "CANCELLED";
@@ -456,12 +476,22 @@ export interface RunAt {
   aside?: string;
   asideTools?: readonly string[];
   /**
+   * The person is the only one on the account, counted from KIFF's list (kiff/agents' `one_person`): their chat with a taf then hears what a
+   * run nobody asked for held (a schedule's, a mail's). On a shared account, or where it can't be counted, it hears that it was done.
+   */
+  onePerson?: true;
+  /**
    * The words the person typed in this message, as the shared masker leaves them (kiff/agents' `said`): only a member's
    * own chat message carries them, never what tafs cloud adds to the input around them (Coach's lines, the reply's
    * language, skills, the page marker). kiff/agents counts a value a browser act types as the person's only when it's
    * in these words (the protect-the-job design, the provenance mark), so a message with none has no words that count.
    */
   said?: string;
+  /**
+   * The one address the person keeps for what they buy (approval.ts savedAddress), with their message to Coach alone
+   * (kiff/agents' `deliver_to`): its draft tool writes it on a purchase drafted with none, and the model never reads it.
+   */
+  deliverTo?: CardAddress;
   /**
    * The request's name at its origin (a door message's id) and where it came from (docs/reliability.md): one key
    * starts one run, however often it's sent, and a second send gets the first run.
@@ -525,6 +555,8 @@ export interface DeliveredFile {
   taf: string;
   run: string;
   chat?: string;
+  /** Set when a trial made it: nothing in it was done for real. */
+  trial?: true;
   name: string;
   media_type: string;
   size: number;
@@ -584,6 +616,8 @@ function runAt(at: RunAt): Record<string, unknown> {
     ...(at.attachments?.length ? { attachments: at.attachments } : {}),
     ...(at.aside ? { aside: at.aside, aside_tools: [...(at.asideTools ?? [])] } : {}),
     ...(at.said ? { said: at.said } : {}),
+    ...(at.onePerson ? { one_person: true } : {}),
+    ...(at.deliverTo ? { deliver_to: at.deliverTo } : {}),
     ...(at.dedupKey ? { dedup_key: at.dedupKey, ...(at.source ? { source: at.source } : {}) } : {}),
     ...(at.outcomes?.length ? { outcomes: at.outcomes } : {}),
     // A new session's skills (the Coach skills design, way 1); a session that exists keeps its own.
@@ -755,6 +789,15 @@ export class Agents {
    */
   async checkTool(tenant: string, id: string, tool: string): Promise<{ tool: string; has?: true; checked?: false }> {
     return this.call("POST", tenant, ["agents", id, "check-tool"], { tool });
+  }
+
+  /**
+   * Makes one read of the agent's now, through its own Card and without the model (check-tool with `look`): whether its app
+   * answers, never what. The same 409 as checkTool for a read it surely hasn't.
+   */
+  async look(tenant: string, id: string, look: Look): Promise<Looked> {
+    return this.call("POST", tenant, ["agents", id, "check-tool"], { tool: look.tool, look: true, ...(look.arguments ? { arguments: look.arguments } : {}),
+      ...(look.cursor ? { cursor: look.cursor, ...(look.items ? { items: look.items } : {}) } : {}) });
   }
 
   /** Makes version n live, forward or back, recording the KIFF Cards it runs under, if given. */
@@ -1099,9 +1142,10 @@ export class Agents {
    * Claims the key of a taf's draft that the setup agent submitted (kiff/agents#94):
    * kiff/agents takes it from KIFF with the claim secret it keeps sealed, and writes it
    * under keyRef, where the taf's definition will name it. The key never comes here.
-   * The same keyRef again answers the same; another is 409.
+   * The same keyRef again answers the same; another is 409. `waits_for_start` is the mark the person signed on the
+   * draft (kiff/cloud): the taf is made, and does no real work until their Start. A kiff/agents from before it says none.
    */
-  claimTafDraft(tenant: string, draftID: string, keyRef: string): Promise<{ agent_id: string }> {
+  claimTafDraft(tenant: string, draftID: string, keyRef: string): Promise<{ agent_id: string; waits_for_start?: boolean }> {
     return this.call("POST", tenant, ["drafts", draftID, "claim"], { key_ref: keyRef });
   }
 
@@ -1222,10 +1266,11 @@ export class Agents {
   /**
    * Fires the schedule now, by hand (`POST /schedules/{id}/trigger`): a background run of its agent. A schedule
    * with a check reads the app first, and one that finds nothing (`quiet`) starts no run: the answer then has no
-   * session.
+   * session. `key` names the firing: asked again with it, the answer is the run it started. `notify` has the run's end
+   * told to tafs cloud (`/v1/runs/ended`), as a run started with it. A kiff/agents from before them reads no body.
    */
-  trigger(tenant: string, id: string): Promise<Partial<Run> & { outcome?: string }> {
-    return this.call("POST", tenant, ["schedules", id, "trigger"]);
+  trigger(tenant: string, id: string, how?: Firing): Promise<Partial<Run> & { outcome?: string }> {
+    return this.call("POST", tenant, ["schedules", id, "trigger"], how);
   }
 
   /** The runs the schedule started, newest first. */
@@ -1303,14 +1348,15 @@ async function failure(res: Response): Promise<AgentsError> {
   let code: unknown;
   let msg: unknown;
   let blocking: unknown;
-  try { ({ error: code, message: msg, blocking } = JSON.parse(text) as { error?: unknown; message?: unknown; blocking?: unknown }); } catch { code = undefined; }
+  let running: unknown;
+  try { ({ error: code, message: msg, blocking, running } = JSON.parse(text) as { error?: unknown; message?: unknown; blocking?: unknown; running?: unknown }); } catch { code = undefined; }
   // Before typed codes, `error` was the words.
   if (typeof msg !== "string" || !msg) [msg, code] = [code, undefined];
   const runs = Array.isArray(blocking)
     ? blocking.filter((b): b is BlockingRun => typeof b?.id === "string" && typeof b?.session === "string")
       .map(({ id, session, status, trigger }) => ({ id, session, status, trigger }))
     : undefined;
-  return new AgentsError(res.status, typeof msg === "string" && msg ? msg : `kiff/agents answered ${res.status}`, runs, typeof code === "string" && code ? code : undefined);
+  return new AgentsError(res.status, typeof msg === "string" && msg ? msg : `kiff/agents answered ${res.status}`, runs, typeof code === "string" && code ? code : undefined, running === true);
 }
 
 /**

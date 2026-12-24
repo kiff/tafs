@@ -2,8 +2,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { coachTool, type Deps, handle, type Taf } from "../src/cloud/handler.js";
 import { type PhoneLines } from "../src/cloud/doors/phone.js";
 import { AgentsError } from "../src/cloud/agents.js";
-import { PHONE_LINE_CREDITS, phoneLinesOn, phoneCardDraft, phoneCardID, phoneLineConnect, phoneProposal, proposePhoneLine } from "../src/cloud/doors/phone-connect.js";
+import { confirmPhoneNotice, PHONE_LINE_CREDITS, phoneLinesOn, phoneCardDraft, phoneCardID, phoneLineConnect, phoneProposal, proposePhoneLine } from "../src/cloud/doors/phone-connect.js";
 import { doorKeys } from "../src/cloud/doors/model.js";
+import { en } from "../src/cloud/words/en.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryDoorStore, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
 // A phone line proposed, signed and claimed (design/2026-12-15-phone-door.md §0b, steps 1 to 3): tafs cloud picks the
@@ -67,7 +68,7 @@ describe("the taf's phone Card", () => {
     expect(d).toEqual({
       agent_id: "agt_desk", label: "Desk",
       cards: [{
-        id: "phone-line-dddd0000000000000000", subject: "agt_desk", domain: "gateway", on_exceed: "owner", hold_expiry: "10m",
+        id: "phone-line-dddd0000000000000000", subject: "agt_desk", domain: "gateway", on_exceed: "owner", hold_expiry: "24h",
         grants: [
           { action: "phone_number_claim", opens: [{ class: "money" }], resources: { parameter: "number", values: ["+5716011234"] },
             per_action_max: [{ quantity: "sum(credits)", max: 2000 }] },
@@ -118,7 +119,7 @@ describe("phone_connect's steps", () => {
   });
 });
 
-function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean; inForceFor?: string; inactive?: boolean; consent?: boolean; found?: string[] } = {}) {
+function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean; inForceFor?: string; inForceID?: string; inactive?: boolean; consent?: boolean; found?: string[] } = {}) {
   const l = lines(opts.found);
   const tafs = memoryTafs();
   tafs.held.set(`t_desk#${TAF}`, { id: TAF, name: "Desk", job: "custom", kiffAgent: "agt_desk", nameClaim: "c", created: "2026-12-15T09:00:00Z" } as Taf);
@@ -140,11 +141,15 @@ function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean; 
     }
     if (u.endsWith("/v1/me/mandates")) {
       const number = opts.inForceFor ?? "+5716011234";
-      return new Response(JSON.stringify({ mandates: opts.inForce ? [{ id: "phone-line-dddd0000000000000000", active: !opts.inactive,
+      return new Response(JSON.stringify({ mandates: opts.inForce ? [{ id: opts.inForceID ?? "phone-line-dddd0000000000000000", active: !opts.inactive,
         grants: [{ action: "phone_number_claim", resources: { parameter: "number", values: [number] } }, { action: "phone_number_release", resources: { parameter: "number", values: [number] } }] }] : [] }), { status: 200 });
     }
     if (u.includes("/v1/me/did-this-happen")) return new Response(JSON.stringify({ calls: [] }), { status: 200 });
     if (u.includes("/v1/me/card-exceptions")) return new Response(JSON.stringify({ exceptions: [] }), { status: 200 });
+    if (u.endsWith("/v1/connections/batch/preview")) {
+      previews.push(JSON.parse(String(init?.body)));
+      return new Response(JSON.stringify({ cards: [{ id: "phone-line-dddd0000000000000000", lines: ["KIFF's words"] }], contract_digest: "cd1", openings_digest: "od1" }), { status: 200 });
+    }
     if (u.endsWith("/v1/me/agent-drafts/preview")) {
       previews.push(JSON.parse(String(init?.body)));
       return new Response(JSON.stringify({ card_title: "Desk", cards: [{ id: "phone-line-dddd0000000000000000", lines: ["KIFF's words"] }] }), { status: 200 });
@@ -199,6 +204,17 @@ describe("the taf's doors read carries phone_connect while a line is proposed", 
     const ready = (await f.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect;
     expect(ready.claim).toBe(true);
     expect(ready.card).toBeUndefined();
+  });
+
+  it("claims no number for a taf that waits for its person's Start", async () => {
+    const w = world({ connected: true, inForce: true });
+    await w.propose();
+    await w.call("POST", `/v1/tafs/${TAF}/phone/notice`);
+    const taf = (await w.deps.tafs.get("t_desk", TAF))!;
+    await w.deps.tafs.put("t_desk", { ...taf, waits: true });
+    const r = await w.call("POST", `/v1/tafs/${TAF}/phone/claim`);
+    expect([r.status, r.body.code]).toEqual([409, "waits_for_start"]);
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
   });
 
   it("is for the people who manage the taf", async () => {
@@ -351,6 +367,20 @@ describe("Coach's taf_phone_line", () => {
     expect(w.l.calls).toEqual(["search CO local"]);
   });
 
+  it("says the next step as the account's flow has it: one approval where it's on, the notice, the Card and the claim elsewhere", async () => {
+    const steps = (await propose(world())).next as string;
+    expect(steps).toContain("then claim it; the claim asks them again");
+    process.env.TAFS_PHONE_ONE_APPROVAL = "t_desk";
+    try {
+      const one = (await propose(world())).next as string;
+      expect(one).toContain("one approval there confirms the callers' notice and claims the number for this month");
+      expect(one).not.toMatch(/asks them again|then claim/);
+      expect(one).toContain("nothing is charged until the claim goes through");
+    } finally {
+      delete process.env.TAFS_PHONE_ONE_APPROVAL;
+    }
+  });
+
   it("refuses where phone doors aren't served, a line KIFF doesn't price, a taf with a number, and an empty search", async () => {
     await expect(propose(world({ phone: false }))).rejects.toThrow(/aren't offered here/);
     await expect(propose(world(), { taf: TAF, country: "US", type: "local" })).rejects.toThrow(/no phone line/);
@@ -443,5 +473,100 @@ describe("a proposed line in Home's Needs you", () => {
     const viewer = world();
     await viewer.propose();
     expect((await viewer.call("GET", "/v1/home?can=phone_line", "vi")).body.phone_lines).toBeUndefined();
+  });
+});
+
+describe("one approval (TAFS_PHONE_ONE_APPROVAL): the sheet, then the claim tafs cloud starts", () => {
+  const ONE = "phone-claim-dddd0000000000000000";
+  beforeEach(() => { process.env.TAFS_PHONE_ONE_APPROVAL = "t_desk"; });
+  afterEach(() => { delete process.env.TAFS_PHONE_ONE_APPROVAL; });
+
+  it("serves the one approve step in place of today's four, with no notice press of its own", async () => {
+    const w = world();
+    await w.propose();
+    const step = (await w.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect;
+    expect(step.step).toBe("approve");
+    expect(step.line).toMatchObject({ number: "+5716011234", last4: "1234", credits: 2000 });
+    expect(step.connect.connections).toHaveLength(2);
+    expect(step.draft.cards.map((c: { id: string }) => c.id)).toEqual([ONE, "phone-release-dddd0000000000000000"]);
+    expect(step.sign.digest).toMatch(/^[0-9a-f]{64}$/);
+    // KIFF worded the Cards over this batch, and its digests are in what is signed.
+    expect(w.previews).toEqual([{ connections: step.connect.connections, draft: expect.objectContaining({ agent_id: "agt_desk" }) }]);
+    expect(step.cards).toEqual([{ id: "phone-line-dddd0000000000000000", lines: ["KIFF's words"] }]);
+    expect(JSON.parse(step.sign.request).draft).toMatchObject({ contract_digest: "cd1", openings_digest: "od1" });
+    expect((await w.call("POST", `/v1/tafs/${TAF}/phone/notice`)).status).toBe(409);
+  });
+
+  it("starts the claim once KIFF holds the connections and the claim Card for this number, once however often it's pressed", async () => {
+    const before = world();
+    await before.propose();
+    const r0 = await before.call("POST", `/v1/tafs/${TAF}/phone/claim`);
+    expect([r0.status, r0.body.code]).toEqual([409, "phone_not_approved"]);
+    const other = world({ connected: true, inForce: true, inForceFor: "+5716019999", inForceID: ONE });
+    await other.propose();
+    expect((await other.call("POST", `/v1/tafs/${TAF}/phone/claim`)).body.code).toBe("phone_not_approved");
+    // The claim Card alone isn't the approval: the relay's two connections are in it too.
+    const unconnected = world({ inForce: true, inForceID: ONE });
+    await unconnected.propose();
+    expect((await unconnected.call("POST", `/v1/tafs/${TAF}/phone/claim`)).body.code).toBe("phone_not_approved");
+    // A Card signed in the step-by-step flow, under its own id, confirmed no notice with it: never the one approval.
+    const stepByStep = world({ connected: true, inForce: true });
+    await stepByStep.propose();
+    expect((await stepByStep.call("POST", `/v1/tafs/${TAF}/phone/claim`)).body.code).toBe("phone_not_approved");
+    expect(await phoneProposal(stepByStep.coach, "t_desk", TAF, NOW)).not.toHaveProperty("notice_v");
+    expect([...before.agents.calls, ...other.agents.calls, ...unconnected.agents.calls, ...stepByStep.agents.calls].filter((c) => c.startsWith("startRun"))).toEqual([]);
+
+    const w = world({ connected: true, inForce: true, inForceID: ONE });
+    await w.propose();
+    const r = await w.call("POST", `/v1/tafs/${TAF}/phone/claim`);
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    expect(w.agents.saids.at(-1)?.text).toContain("number +5716011234, credits 2000");
+    // A re-sent approval (a flaky network) answers what was started, and never starts a second claim.
+    const again = await w.call("POST", `/v1/tafs/${TAF}/phone/claim`);
+    expect([again.status, again.body.run]).toEqual([200, r.body.run]);
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toHaveLength(1);
+    // The notice is recorded as confirmed by that approval, with the version the sheet showed.
+    expect(await phoneProposal(w.coach, "t_desk", TAF, NOW)).toMatchObject({ notice_v: 2 });
+    expect((await w.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect).toEqual({ step: "claimed", line: expect.objectContaining({ last4: "1234" }) });
+  });
+
+  it("records the notice as confirmed at the one approval, never at an earlier press of the step-by-step notice", async () => {
+    const w = world({ connected: true, inForce: true, inForceID: ONE });
+    await w.propose();
+    // Pressed in the step-by-step flow (the earlier notice) before the switch went on for this account.
+    await confirmPhoneNotice(w.coach, "t_desk", TAF, new Date("2026-12-16T09:58:00Z"));
+    expect((await w.call("POST", `/v1/tafs/${TAF}/phone/claim`)).status).toBe(200);
+    expect(await phoneProposal(w.coach, "t_desk", TAF, NOW)).toMatchObject({ notice_v: 2, notice_confirmed: NOW.toISOString() });
+  });
+
+  it("says claim_failed once the claim's run ended with no phone door, with no retry; while it runs or waits, claimed", async () => {
+    const w = world({ connected: true, inForce: true, inForceID: ONE });
+    await w.propose();
+    const r = await w.call("POST", `/v1/tafs/${TAF}/phone/claim`);
+    const run = w.agents.runs.find((x) => x.id === r.body.run)!;
+    for (const status of ["RUNNING", "PAUSED"] as const) {
+      run.status = status;
+      expect((await w.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect.step).toBe("claimed");
+    }
+    for (const status of ["COMPLETED", "ERROR", "CANCELLED"] as const) {
+      run.status = status;
+      const step = (await w.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect;
+      expect(step).toEqual({ step: "claim_failed", line: expect.objectContaining({ last4: "1234" }), words: { failed: en.pl_claim_failed } });
+    }
+    // Pressing the claim again starts nothing: the retry is a new proposal and a new approval.
+    await w.call("POST", `/v1/tafs/${TAF}/phone/claim`);
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toHaveLength(1);
+    // With the door claimed, phone_connect is gone.
+    await w.doors.put(`t_desk#doors#${TAF}`, { doors: [{ id: "d1", kind: "phone", route: "phone:+5716011234" }] });
+    expect((await w.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect).toBeUndefined();
+  });
+
+  it("leaves today's four steps to every account it doesn't name", async () => {
+    process.env.TAFS_PHONE_ONE_APPROVAL = "t_other";
+    const w = world();
+    await w.propose();
+    const step = (await w.call("GET", `/v1/tafs/${TAF}/doors`)).body.phone_connect;
+    expect(step.step).toBeUndefined();
+    expect(step.notice).toBeTruthy();
   });
 });

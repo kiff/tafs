@@ -1,0 +1,1 @@
+- **tafs cloud:** approving the Cards tafs cloud builds works again: KIFF's preview no longer refuses them. See [docs/coach.md](docs/coach.md).

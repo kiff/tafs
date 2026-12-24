@@ -130,17 +130,20 @@ class BiometricAuthenticator(private val context: Context) : Authenticator {
 
 /**
  * What this phone asks for before it signs, in the words the owner knows (kiff/tafs#87): for "Approve once with …". An
- * approval takes a strong biometric only. The fingerprint is named only when one is set up ([fingerprintEnrolled]), never
- * from the sensor alone: a phone with a fingerprint reader whose strong method is its face names face unlock. A strong
- * method that's neither is the screen lock's value here, so an approve button names no method (`approvingMethod`). With no
- * strong biometric enrolled it's the screen lock, which signs what takes authority away; approving then says to add one.
+ * approval takes a strong biometric only, and only a method this phone is known to have is named:
+ * - your fingerprint when the fingerprint service says one is set up ([fingerprintEnrolled] true);
+ * - face unlock only when it answered "none" and the phone has a face sensor;
+ * - "your face or fingerprint" when it gave no answer, or a strong method is set up that's neither: true when the service
+ *   gives no answer, and never an assumed fingerprint. A phone whose strong method is known to be neither (an iris) reads it
+ *   too, until a neutral line names that case. An approve button then names no method (`approvingMethod`).
+ * With no strong biometric enrolled it's the screen lock, which signs what takes authority away; approving says to add one.
  */
 object Biometry {
-  fun name(strongEnrolled: Boolean, face: Boolean, fingerprintEnrolled: Boolean): String = when {
+  fun name(strongEnrolled: Boolean, face: Boolean, fingerprintEnrolled: Boolean?): String = when {
     !strongEnrolled -> Words.Approval.Biometry.screenLock
-    fingerprintEnrolled -> Words.Approval.Biometry.fingerprint
-    face -> Words.Approval.Biometry.face
-    else -> Words.Approval.Biometry.screenLock
+    fingerprintEnrolled == true -> Words.Approval.Biometry.fingerprint
+    fingerprintEnrolled == false && face -> Words.Approval.Biometry.face
+    else -> Words.Approval.Biometry.faceOrFingerprint
   }
 
   /**
@@ -149,7 +152,8 @@ object Biometry {
    * none, the button names no method (the design book's page 4, "Name the actual method"). Words only: what `ApprovalGate`
    * lets through, and what the approval key signs with, are unchanged.
    */
-  fun approvingMethod(name: String): String? = name.takeIf { it != Words.Approval.Biometry.screenLock }
+  fun approvingMethod(name: String): String? =
+    name.takeIf { it != Words.Approval.Biometry.screenLock && it != Words.Approval.Biometry.faceOrFingerprint }
 
   fun of(context: Context): String {
     val strong = BiometricManager.from(context).canAuthenticate(BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS
@@ -158,14 +162,14 @@ object Biometry {
   }
 
   /**
-   * Whether a fingerprint is set up on this phone. Android's biometric library answers only "a strong method", not which, so
-   * this reads the fingerprint service (`USE_FINGERPRINT`, granted at install). No sensor, or no answer: not enrolled, so
-   * the fingerprint is never assumed.
+   * Whether a fingerprint is set up on this phone, as far as an app can know: false with no fingerprint sensor, and null with one,
+   * since which strong method is set up can't be asked. Android's biometric library answers only "a strong method", not which, and
+   * the platform's fingerprint service isn't in the SDK this app builds against (37): androidx's `FingerprintManagerCompat` now
+   * answers false whatever is set up, which named "face unlock" on a phone with a fingerprint set up and no face. So a phone with
+   * a fingerprint sensor reads "your face or fingerprint", and its approve button names no method.
    */
-  @Suppress("DEPRECATION")
-  private fun fingerprintEnrolled(context: Context): Boolean =
-    context.packageManager.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT) &&
-      runCatching { androidx.core.hardware.fingerprint.FingerprintManagerCompat.from(context).hasEnrolledFingerprints() }.getOrDefault(false)
+  internal fun fingerprintEnrolled(context: Context): Boolean? =
+    if (!context.packageManager.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT)) false else null
 }
 
 /**

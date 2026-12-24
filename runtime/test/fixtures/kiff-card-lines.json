@@ -1,0 +1,1049 @@
+[
+ {
+  "name": "each call asks",
+  "card": {
+   "id": "c1",
+   "on_exceed": "owner",
+   "hold_expiry": "24h",
+   "grants": [
+    {
+     "action": "send_mail",
+     "opens": [
+      {
+       "class": "irreversible"
+      }
+     ]
+    },
+    {
+     "action": "list_mail"
+    }
+   ],
+   "aggregates": [
+    {
+     "limit": 0,
+     "quantity": "count",
+     "window": "calendar_day"
+    },
+    {
+     "limit": 10000,
+     "origin": "guard",
+     "quantity": "count",
+     "window": "calendar_day"
+    }
+   ],
+   "lines": [
+    "send mail",
+    "May do what can't be undone",
+    "list mail",
+    "Each call asks you first",
+    "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
+    "A call that asks you is refused if you don't answer within 1 day"
+   ]
+  },
+  "terms": [
+   "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
+   "A call that asks you is refused if you don't answer within 1 day"
+  ]
+ },
+ {
+  "name": "no wait written",
+  "card": {
+   "id": "c1",
+   "on_exceed": "owner",
+   "grants": [
+    {
+     "action": "refund",
+     "opens": [
+      {
+       "class": "money"
+      }
+     ],
+     "per_action_max": [
+      {
+       "max": 15000,
+       "quantity": "sum(amount)",
+       "scale": 2,
+       "unit": "EUR"
+      }
+     ]
+    }
+   ],
+   "aggregates": [
+    {
+     "limit": 10000,
+     "origin": "guard",
+     "quantity": "count",
+     "window": "calendar_day"
+    }
+   ],
+   "lines": [
+    "refund: up to €150 each; more asks you first",
+    "May move money",
+    "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
+    "A call that asks you is refused if you don't answer within 10 minutes"
+   ]
+  },
+  "terms": [
+   "refund: up to €150 each; more asks you first",
+   "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
+   "A call that asks you is refused if you don't answer within 10 minutes"
+  ]
+ },
+ {
+  "name": "pay asks",
+  "card": {
+   "id": "c1",
+   "on_exceed": "owner",
+   "hold_expiry": "24h",
+   "grants": [
+    {
+     "action": "refund",
+     "amount": "amount",
+     "opens": [
+      {
+       "class": "money"
+      }
+     ],
+     "per_action_max": [
+      {
+       "max": 15000,
+       "quantity": "sum(amount)",
+       "scale": 2,
+       "unit": "EUR"
+      }
+     ]
+    }
+   ],
+   "aggregates": [
+    {
+     "limit": 200000,
+     "quantity": "sum(amount)",
+     "scale": 2,
+     "unit": "EUR",
+     "window": "calendar_day"
+    },
+    {
+     "limit": 10000,
+     "origin": "guard",
+     "quantity": "count",
+     "window": "calendar_day"
+    }
+   ],
+   "lines": [
+    "refund: up to €150 each; more asks you first",
+    "May move money",
+    "€2,000 in total a day, then it asks you",
+    "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
+    "A call that asks you is refused if you don't answer within 1 day"
+   ]
+  },
+  "terms": [
+   "refund: up to €150 each; more asks you first",
+   "€2,000 in total a day, then it asks you",
+   "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
+   "A call that asks you is refused if you don't answer within 1 day"
+  ]
+ },
+ {
+  "name": "pay, a count and a cap",
+  "card": {
+   "id": "c1",
+   "on_exceed": "owner",
+   "hold_expiry": "24h",
+   "grants": [
+    {
+     "action": "refund",
+     "amount": "amount",
+     "opens": [
+      {
+       "class": "money"
+      }
+     ],
+     "per_action_max": [
+      {
+       "max": 15000,
+       "quantity": "sum(amount)",
+       "scale": 2,
+       "unit": "EUR"
+      }
+     ]
+    }
+   ],
+   "aggregates": [
+    {
+     "limit": 10,
+     "quantity": "count",
+     "window": "calendar_day"
+    },
+    {
+     "limit": 10000,
+     "origin": "guard",
+     "quantity": "count",
+     "window": "calendar_day"
+    }
+   ],
+   "lines": [
+    "refund: up to €150 each; more asks you first",
+    "May move money",
+    "10 calls a day, then it asks you",
+    "so at most €1,500 in total a day",
+    "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
+    "A call that asks you is refused if you don't answer within 1 day"
+   ]
+  },
+  "terms": [
+   "refund: up to €150 each; more asks you first",
+   "10 calls a day, then it asks you",
+   "so at most €1,500 in total a day",
+   "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
+   "A call that asks you is refused if you don't answer within 1 day"
+  ]
+ },
+ {
+  "name": "reads",
+  "card": {
+   "id": "c1",
+   "on_exceed": "owner",
+   "hold_expiry": "24h",
+   "grants": [
+    {
+     "action": "list_mail"
+    },
+    {
+     "action": "get_mail"
+    }
+   ],
+   "aggregates": [
+    {
+     "limit": 10000,
+     "origin": "guard",
+     "quantity": "count",
+     "window": "calendar_day"
+    }
+   ],
+   "lines": [
+    "list mail",
+    "get mail",
+    "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
+    "A call that asks you is refused if you don't answer within 1 day"
+   ]
+  },
+  "terms": [
+   "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
+   "A call that asks you is refused if you don't answer within 1 day"
+  ]
+ },
+ {
+  "name": "refuses every call",
+  "card": {
+   "id": "c1",
+   "on_exceed": "refuse",
+   "grants": [
+    {
+     "action": "send_mail",
+     "opens": [
+      {
+       "class": "irreversible"
+      }
+     ]
+    }
+   ],
+   "aggregates": [
+    {
+     "limit": 0,
+     "quantity": "count",
+     "window": "calendar_day"
+    },
+    {
+     "limit": 10000,
+     "origin": "guard",
+     "quantity": "count",
+     "window": "calendar_day"
+    }
+   ],
+   "lines": [
+    "send mail",
+    "Each call is refused"
+   ]
+  },
+  "terms": []
+ },
+ {
+  "name": "refuses past",
+  "card": {
+   "id": "c1",
+   "on_exceed": "refuse",
+   "grants": [
+    {
+     "action": "send_mail",
+     "opens": [
+      {
+       "class": "irreversible"
+      }
+     ],
+     "resources": {
+      "parameter": "to",
+      "values": [
+       "ana@example.com"
+      ]
+     }
+    }
+   ],
+   "aggregates": [
+    {
+     "limit": 3,
+     "per": "to",
+     "quantity": "count",
+     "window": "calendar_day"
+    },
+    {
+     "limit": 10000,
+     "origin": "guard",
+     "quantity": "count",
+     "window": "calendar_day"
+    }
+   ],
+   "lines": [
+    "send mail · only to: ana@example.com",
+    "May do what can't be undone",
+    "3 calls a day for each to, then calls are refused",
+    "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that is refused."
+   ]
+  },
+  "terms": [
+   "send mail · only to: ana@example.com",
+   "3 calls a day for each to, then calls are refused",
+   "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that is refused."
+  ]
+ },
+ {
+  "name": "two buys",
+  "card": {
+   "id": "c1",
+   "on_exceed": "owner",
+   "hold_expiry": "24h",
+   "grants": [
+    {
+     "action": "browse_pay_a1b2",
+     "opens": [
+      {
+       "class": "money"
+      }
+     ],
+     "purchase": {
+      "currency": "eur",
+      "mode": "ask_each_time",
+      "ways": [
+       "shop_system"
+      ]
+     }
+    },
+    {
+     "action": "browse_pay_c3d4",
+     "opens": [
+      {
+       "class": "money"
+      }
+     ],
+     "purchase": {
+      "currency": "eur",
+      "mode": "ask_each_time",
+      "ways": [
+       "shop_system"
+      ]
+     }
+    }
+   ],
+   "aggregates": [
+    {
+     "limit": 10000,
+     "origin": "guard",
+     "quantity": "count",
+     "window": "calendar_day"
+    }
+   ],
+   "lines": [
+    "browse pay a1b2",
+    "May move money",
+    "Buys: asks you each time · pays only these ways, in this order: 1. a card made just for this order, through the shop's own system",
+    "browse pay c3d4",
+    "May move money",
+    "Buys: asks you each time · pays only these ways, in this order: 1. a card made just for this order, through the shop's own system",
+    "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
+    "A call that asks you is refused if you don't answer within 1 day"
+   ]
+  },
+  "terms": [
+   "Buys: asks you each time · pays only these ways, in this order: 1. a card made just for this order, through the shop's own system",
+   "Buys: asks you each time · pays only these ways, in this order: 1. a card made just for this order, through the shop's own system",
+   "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
+   "A call that asks you is refused if you don't answer within 1 day"
+  ]
+ },
+ {
+  "name": "a payment: each one's amount, a day's total and the wait",
+  "card": {
+   "aggregates": [
+    {
+     "limit": 200000,
+     "quantity": "sum(amount_cents)",
+     "quantity_of": {
+      "kind": "sum",
+      "parameter": "amount_cents"
+     },
+     "scale": 2,
+     "unit": "EUR",
+     "window": "calendar_day"
+    }
+   ],
+   "grants": [
+    {
+     "action": "refund",
+     "gate": "asks",
+     "gate_why": "signed_before_within",
+     "kind_choices": [
+      "money"
+     ],
+     "kind_floor": "money",
+     "kind_known": true,
+     "opens": [
+      {
+       "class": "money"
+      }
+     ],
+     "per_action_max": [
+      {
+       "max": 15000,
+       "quantity": "sum(amount_cents)",
+       "quantity_of": {
+        "kind": "sum",
+        "parameter": "amount_cents"
+       },
+       "scale": 2,
+       "unit": "EUR"
+      }
+     ],
+     "tool_class": "money"
+    }
+   ],
+   "hold_expiry": "24h",
+   "id": "rae-refund",
+   "lines": [
+    "refund: up to €150 each; more asks you first",
+    "May move money · Each call asks you first",
+    "€2,000 in total a day, then it asks you",
+    "A call that asks you is refused if you don't answer within 1 day"
+   ],
+   "on_exceed": "owner"
+  },
+  "terms": [
+   "refund: up to €150 each; more asks you first",
+   "€2,000 in total a day, then it asks you",
+   "A call that asks you is refused if you don't answer within 1 day"
+  ]
+ },
+ {
+  "name": "a payment with no wait written",
+  "card": {
+   "aggregates": [
+    {
+     "limit": 200000,
+     "quantity": "sum(amount_cents)",
+     "quantity_of": {
+      "kind": "sum",
+      "parameter": "amount_cents"
+     },
+     "scale": 2,
+     "unit": "EUR",
+     "window": "calendar_day"
+    }
+   ],
+   "grants": [
+    {
+     "action": "refund",
+     "gate": "asks",
+     "gate_why": "signed_before_within",
+     "kind_choices": [
+      "money"
+     ],
+     "kind_floor": "money",
+     "kind_known": true,
+     "opens": [
+      {
+       "class": "money"
+      }
+     ],
+     "per_action_max": [
+      {
+       "max": 15000,
+       "quantity": "sum(amount_cents)",
+       "quantity_of": {
+        "kind": "sum",
+        "parameter": "amount_cents"
+       },
+       "scale": 2,
+       "unit": "EUR"
+      }
+     ],
+     "tool_class": "money"
+    }
+   ],
+   "id": "rae-refund",
+   "lines": [
+    "refund: up to €150 each; more asks you first",
+    "May move money · Each call asks you first",
+    "€2,000 in total a day, then it asks you",
+    "A call that asks you is refused if you don't answer within 10 minutes"
+   ],
+   "on_exceed": "owner"
+  },
+  "terms": [
+   "refund: up to €150 each; more asks you first",
+   "€2,000 in total a day, then it asks you",
+   "A call that asks you is refused if you don't answer within 10 minutes"
+  ]
+ },
+ {
+  "name": "a payment that's refused past its limits",
+  "card": {
+   "aggregates": [
+    {
+     "limit": 200000,
+     "quantity": "sum(amount_cents)",
+     "quantity_of": {
+      "kind": "sum",
+      "parameter": "amount_cents"
+     },
+     "scale": 2,
+     "unit": "EUR",
+     "window": "calendar_day"
+    }
+   ],
+   "grants": [
+    {
+     "action": "refund",
+     "gate": "asks",
+     "gate_why": "signed_before_within",
+     "kind_choices": [
+      "money"
+     ],
+     "kind_floor": "money",
+     "kind_known": true,
+     "opens": [
+      {
+       "class": "money"
+      }
+     ],
+     "per_action_max": [
+      {
+       "max": 15000,
+       "quantity": "sum(amount_cents)",
+       "quantity_of": {
+        "kind": "sum",
+        "parameter": "amount_cents"
+       },
+       "scale": 2,
+       "unit": "EUR"
+      }
+     ],
+     "tool_class": "money"
+    }
+   ],
+   "id": "rae-refund",
+   "lines": [
+    "refund: up to €150 each; more is refused",
+    "May move money · Each call is refused",
+    "€2,000 in total a day, then calls are refused"
+   ],
+   "on_exceed": "refuse"
+  },
+  "terms": [
+   "refund: up to €150 each; more is refused",
+   "€2,000 in total a day, then calls are refused"
+  ]
+ },
+ {
+  "name": "a count beside a cap on the amount",
+  "card": {
+   "aggregates": [
+    {
+     "limit": 10,
+     "quantity": "count",
+     "quantity_of": {
+      "kind": "count"
+     },
+     "window": "calendar_day"
+    }
+   ],
+   "grants": [
+    {
+     "action": "refund",
+     "gate": "asks",
+     "gate_why": "signed_before_within",
+     "kind_choices": [
+      "money"
+     ],
+     "kind_floor": "money",
+     "kind_known": true,
+     "opens": [
+      {
+       "class": "money"
+      }
+     ],
+     "per_action_max": [
+      {
+       "max": 15000,
+       "quantity": "sum(amount_cents)",
+       "quantity_of": {
+        "kind": "sum",
+        "parameter": "amount_cents"
+       },
+       "scale": 2,
+       "unit": "EUR"
+      }
+     ],
+     "tool_class": "money"
+    }
+   ],
+   "id": "rae-refund",
+   "lines": [
+    "refund: up to €150 each; more asks you first",
+    "May move money · Each call asks you first",
+    "10 calls a day, then it asks you",
+    "so at most €1,500 in total a day",
+    "A call that asks you is refused if you don't answer within 10 minutes"
+   ],
+   "on_exceed": "owner"
+  },
+  "terms": [
+   "refund: up to €150 each; more asks you first",
+   "10 calls a day, then it asks you",
+   "so at most €1,500 in total a day",
+   "A call that asks you is refused if you don't answer within 10 minutes"
+  ]
+ },
+ {
+  "name": "a payment that asks each time",
+  "card": {
+   "aggregates": [
+    {
+     "limit": 0,
+     "quantity": "count",
+     "quantity_of": {
+      "kind": "count"
+     },
+     "window": "calendar_day"
+    }
+   ],
+   "grants": [
+    {
+     "action": "refund",
+     "gate": "asks",
+     "gate_limit": "both",
+     "gate_why": "no_owner_figures",
+     "kind_choices": [
+      "money"
+     ],
+     "kind_floor": "money",
+     "kind_known": true,
+     "opens": [
+      {
+       "class": "money"
+      }
+     ],
+     "tool_class": "money"
+    }
+   ],
+   "id": "rae-refund",
+   "lines": [
+    "refund",
+    "May move money",
+    "Each call asks you first",
+    "A call that asks you is refused if you don't answer within 10 minutes"
+   ],
+   "on_exceed": "owner"
+  },
+  "terms": [
+   "A call that asks you is refused if you don't answer within 10 minutes"
+  ]
+ },
+ {
+  "name": "an opening for some calls alone",
+  "card": {
+   "aggregates": [
+    {
+     "limit": 200000,
+     "quantity": "sum(amount_cents)",
+     "quantity_of": {
+      "kind": "sum",
+      "parameter": "amount_cents"
+     },
+     "scale": 2,
+     "unit": "EUR",
+     "window": "calendar_day"
+    }
+   ],
+   "grants": [
+    {
+     "action": "refund",
+     "gate": "asks",
+     "gate_when": "only when currency is eur",
+     "gate_why": "signed_before_within",
+     "kind_choices": [
+      "money"
+     ],
+     "kind_floor": "money",
+     "kind_known": true,
+     "opens": [
+      {
+       "argument": "currency",
+       "class": "money",
+       "value": "eur"
+      }
+     ],
+     "per_action_max": [
+      {
+       "max": 15000,
+       "quantity": "sum(amount_cents)",
+       "quantity_of": {
+        "kind": "sum",
+        "parameter": "amount_cents"
+       },
+       "scale": 2,
+       "unit": "EUR"
+      }
+     ],
+     "tool_class": "money"
+    }
+   ],
+   "id": "rae-refund",
+   "lines": [
+    "refund: up to €150 each; more asks you first",
+    "May move money · only when currency is eur · Each call asks you first",
+    "€2,000 in total a day, then it asks you",
+    "A call that asks you is refused if you don't answer within 10 minutes"
+   ],
+   "on_exceed": "owner"
+  },
+  "terms": [
+   "refund: up to €150 each; more asks you first",
+   "May move money · only when currency is eur · Each call asks you first",
+   "€2,000 in total a day, then it asks you",
+   "A call that asks you is refused if you don't answer within 10 minutes"
+  ]
+ },
+ {
+  "name": "a note to one address",
+  "card": {
+   "aggregates": [
+    {
+     "limit": 3,
+     "quantity": "count",
+     "quantity_of": {
+      "kind": "count"
+     },
+     "window": "calendar_day"
+    }
+   ],
+   "grants": [
+    {
+     "action": "update_note",
+     "gate": "none",
+     "kind_choices": [
+      "write",
+      "irreversible",
+      "delete"
+     ],
+     "kind_floor": "write",
+     "kind_known": true,
+     "resources": {
+      "parameter": "to",
+      "values": [
+       "ana@example.com"
+      ]
+     },
+     "tool_class": "write"
+    }
+   ],
+   "id": "rae-note",
+   "lines": [
+    "update note · only to: ana@example.com",
+    "3 calls a day, then calls are refused"
+   ],
+   "on_exceed": "refuse"
+  },
+  "terms": [
+   "update note · only to: ana@example.com",
+   "3 calls a day, then calls are refused"
+  ]
+ },
+ {
+  "name": "a Card that refuses every call",
+  "card": {
+   "aggregates": [
+    {
+     "limit": 0,
+     "quantity": "count",
+     "quantity_of": {
+      "kind": "count"
+     },
+     "window": "calendar_day"
+    }
+   ],
+   "grants": [
+    {
+     "action": "update_note",
+     "gate": "closed",
+     "kind_choices": [
+      "write",
+      "irreversible",
+      "delete"
+     ],
+     "kind_floor": "write",
+     "kind_known": true,
+     "tool_class": "write"
+    }
+   ],
+   "id": "rae-note",
+   "lines": [
+    "update note",
+    "Each call is refused"
+   ],
+   "on_exceed": "refuse"
+  },
+  "terms": []
+ },
+ {
+  "name": "a plain change, with KIFF's stop alone",
+  "card": {
+   "aggregates": [
+    {
+     "limit": 10000,
+     "origin": "guard",
+     "quantity": "count",
+     "quantity_of": {
+      "kind": "count"
+     },
+     "window": "calendar_day"
+    }
+   ],
+   "grants": [
+    {
+     "action": "update_note",
+     "gate": "none",
+     "kind_choices": [
+      "write",
+      "irreversible",
+      "delete"
+     ],
+     "kind_floor": "write",
+     "kind_known": true,
+     "tool_class": "write"
+    }
+   ],
+   "id": "rae-note",
+   "lines": [
+    "update note",
+    "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
+    "A call that asks you is refused if you don't answer within 10 minutes"
+   ],
+   "on_exceed": "owner"
+  },
+  "terms": [
+   "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
+   "A call that asks you is refused if you don't answer within 10 minutes"
+  ]
+ },
+ {
+  "name": "a tool whose kind the person lowered: irreversible",
+  "card": {
+   "aggregates": [
+    {
+     "limit": 200000,
+     "quantity": "sum(amount_cents)",
+     "quantity_of": {
+      "kind": "sum",
+      "parameter": "amount_cents"
+     },
+     "scale": 2,
+     "unit": "EUR",
+     "window": "calendar_day"
+    }
+   ],
+   "grants": [
+    {
+     "action": "refund",
+     "gate": "closed",
+     "kind": "irreversible",
+     "kind_choices": [
+      "irreversible",
+      "delete"
+     ],
+     "kind_floor": "irreversible",
+     "kind_from": "person",
+     "kind_known": false,
+     "per_action_max": [
+      {
+       "max": 15000,
+       "quantity": "sum(amount_cents)",
+       "quantity_of": {
+        "kind": "sum",
+        "parameter": "amount_cents"
+       },
+       "scale": 2,
+       "unit": "EUR"
+      }
+     ],
+     "tool_class": "delete"
+    }
+   ],
+   "id": "rae-refund",
+   "lines": [
+    "refund: up to €150 each; more asks you first",
+    "You said “refund” only changes, it doesn't delete. It asks you each time.",
+    "€2,000 in total a day, then it asks you",
+    "A call that asks you is refused if you don't answer within 10 minutes"
+   ],
+   "on_exceed": "owner"
+  },
+  "terms": [
+   "refund: up to €150 each; more asks you first",
+   "You said “refund” only changes, it doesn't delete. It asks you each time.",
+   "€2,000 in total a day, then it asks you",
+   "A call that asks you is refused if you don't answer within 10 minutes"
+  ]
+ },
+ {
+  "name": "a purchase, and where it's delivered",
+  "card": {
+   "aggregates": [
+    {
+     "limit": 10000,
+     "origin": "guard",
+     "quantity": "count",
+     "quantity_of": {
+      "kind": "count"
+     },
+     "window": "calendar_day"
+    }
+   ],
+   "grants": [
+    {
+     "action": "browse_pay_vqdf",
+     "opens": [
+      {
+       "class": "money"
+      }
+     ],
+     "purchase": {
+      "categories": [
+       "book_stores"
+      ],
+      "currency": "EUR",
+      "deliver_to": {
+       "city": "Paris",
+       "country": "FR",
+       "line1": "1 rue de la Paix",
+       "postal_code": "75002"
+      },
+      "mode": "ask_each_time",
+      "per_purchase": 500
+     }
+    }
+   ],
+   "id": "shop",
+   "lines": [
+    "browse pay vqdf",
+    "May move money",
+    "Buys: asks you each time · up to €5 a purchase · a purchase over a limit is refused · only these kinds of shop: bookshops · delivers only to: 1 rue de la Paix, 75002 Paris, FR",
+    "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
+    "A call that asks you is refused if you don't answer within 10 minutes"
+   ],
+   "on_exceed": "owner"
+  },
+  "terms": [
+   "Buys: asks you each time · up to €5 a purchase · a purchase over a limit is refused · only these kinds of shop: bookshops · delivers only to: 1 rue de la Paix, 75002 Paris, FR",
+   "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
+   "A call that asks you is refused if you don't answer within 10 minutes"
+  ]
+ },
+ {
+  "name": "two purchases under one rule",
+  "card": {
+   "aggregates": [
+    {
+     "limit": 10000,
+     "origin": "guard",
+     "quantity": "count",
+     "quantity_of": {
+      "kind": "count"
+     },
+     "window": "calendar_day"
+    }
+   ],
+   "grants": [
+    {
+     "action": "browse_pay_vqdf",
+     "opens": [
+      {
+       "class": "money"
+      }
+     ],
+     "purchase": {
+      "categories": [
+       "book_stores"
+      ],
+      "currency": "EUR",
+      "deliver_to": {
+       "city": "Paris",
+       "country": "FR",
+       "line1": "1 rue de la Paix",
+       "postal_code": "75002"
+      },
+      "mode": "ask_each_time",
+      "per_purchase": 500
+     }
+    },
+    {
+     "action": "browse_pay_k3zz",
+     "opens": [
+      {
+       "class": "money"
+      }
+     ],
+     "purchase": {
+      "categories": [
+       "book_stores"
+      ],
+      "currency": "EUR",
+      "deliver_to": {
+       "city": "Paris",
+       "country": "FR",
+       "line1": "1 rue de la Paix",
+       "postal_code": "75002"
+      },
+      "mode": "ask_each_time",
+      "per_purchase": 500
+     }
+    }
+   ],
+   "id": "shop",
+   "lines": [
+    "browse pay vqdf",
+    "May move money",
+    "Buys: asks you each time · up to €5 a purchase · a purchase over a limit is refused · only these kinds of shop: bookshops · delivers only to: 1 rue de la Paix, 75002 Paris, FR",
+    "browse pay k3zz",
+    "May move money",
+    "Buys: asks you each time · up to €5 a purchase · a purchase over a limit is refused · only these kinds of shop: bookshops · delivers only to: 1 rue de la Paix, 75002 Paris, FR",
+    "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
+    "A call that asks you is refused if you don't answer within 10 minutes"
+   ],
+   "on_exceed": "owner"
+  },
+  "terms": [
+   "Buys: asks you each time · up to €5 a purchase · a purchase over a limit is refused · only these kinds of shop: bookshops · delivers only to: 1 rue de la Paix, 75002 Paris, FR",
+   "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
+   "A call that asks you is refused if you don't answer within 10 minutes"
+  ]
+ }
+]

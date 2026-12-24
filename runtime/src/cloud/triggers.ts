@@ -4,6 +4,7 @@
  * exactly is refused with the nearest one in words, for Coach and the apps to offer before the owner
  * confirms. Nothing here reaches the scheduler: only a version made live does.
  */
+import { placeOfZone } from "./zonetime.js";
 import { everyWords, type Lang, midLine, wordsIn } from "./words/index.js";
 
 /**
@@ -280,6 +281,15 @@ export function triggerWords(t: Trigger, lang: Lang = "en"): string {
 }
 
 const DAY_NAMES = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+
+/** Whether a trigger names an hour, so where it's said matters: "every 2 hours" doesn't. */
+export const hasHour = (t: Trigger): boolean => t.kind === "schedule" && !!(t.at || t.times?.length || t.between || t.date);
+
+/** A trigger's words with where its hour is said, when it names one: "Every day at 20:00 \u00b7 Central European Time". */
+export function placedWords(t: Trigger, zone: string | undefined, lang: Lang = "en"): string {
+  const words = triggerWords(t, lang);
+  return zone && hasHour(t) ? `${words} \u00b7 ${placeOfZone(zone, lang)}` : words;
+}
 
 /**
  * The dial's form for a schedule kiff/agents keeps, exactly as PUT takes it, so an app can change

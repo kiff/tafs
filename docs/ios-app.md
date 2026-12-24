@@ -565,9 +565,11 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
   dimmed, never under its own title as if signed now, and not drawn at all without words. An app's first sign-in has
   no draft yet; its card still draws tafs cloud's words when it sends them (`SetupApproval.cardNextWords`), so the
   owner knows a second approval follows, as on Android. With `card: true`, or no
-  mark from an older tafs cloud, the card draws the Card as before. The mark comes on Setup's thread read with this
+  mark from an older tafs cloud, the card draws the Card as before, and tafs cloud's `words`, when it sends them (what
+  the taf hands its result to, say), are drawn above the Card and outside it (`SetupApproval.cardNowWords`): plain text,
+  cut at 160 characters, never one of KIFF's lines and never in what's signed. The mark comes on Setup's thread read with this
   phone's signed read of its connections (`Planque-Device-Signature`) and the steps it signs
-  (`?can=tools_and_cards,key_and_cards,built_cards,signs`, `AppModel.stepsSignedHere`); without the proof, the cards come unmarked.
+  (`?can=tools_and_cards,key_and_cards,signs`, `AppModel.stepsSignedHere`); without the proof, the cards come unmarked.
   `signs` says this phone draws the mark, on the read and on Approve: only then is a held sign-in's first tools asked
   with their Card in one fingerprint; a phone without it keeps two steps.
   At Approve, the step tafs cloud asks must sign the Card as the mark said (`AppModel.stepMatchesMark`): a Card drawn
@@ -643,39 +645,8 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
     any approval.
   - It reports what came of both, and tafs cloud answers "approved" only when the tools are in and the Card is
     issued. Tools in with a Card that didn't follow leave the card asking for the Card alone.
-  **The Cards tafs cloud built from what the owner agreed** (`built_cards`, [secure-connection.md](secure-connection.md);
-  `AppModel.approveBuiltCards`), from Approve on Coach's card for a connected app with the taf's Card drafted:
-  - The phone says it can sign the step (`can: ["built_cards"]`) on the same condition as `tools_and_cards` (`cardDrawn`),
-    and on Setup's thread read, so the card is marked as taking Face ID.
   - At Approve, a step the phone didn't offer on that tap (`can`) is never signed (`AppModel.stepWasOffered`), for
-    `tools_and_cards` and `key_and_cards` too.
-  - tafs cloud's ask is read from the answer's own bytes (`ApprovalDecision.Ask.Built.read`), strictly: no key beyond the
-    ask's own, `scheme` `kiff.request.v1`, an empty `message`, and a `request` of exactly `{id: "draft", method, path,
-    body}`, `POST /v1/me/agent-drafts` on KIFF's own API (`builtCardsRequest`). tafs cloud's relayed `preview` is never read.
-  - As Android's: the phone writes the body as its own canonical JSON (`JCS.canonical`), asks KIFF itself for its words
-    for exactly those bytes with its own session (`KIFFClient.previewDraft`), and holds them to that preview
-    (`builtCardsCheck`, `SignCheck.draft`): only a draft's keys, the agent of the draft this card shows as the phone read
-    it, at the top and as every Card's `subject` (a Card with none is refused), KIFF's digests, every Card worded, and
-    KIFF's `card_title`. Words missing are said in the "couldn't be read" words; anything else, or a preview that
-    failed, is said on the card as not this card's, and nothing is drawn, signed or reported (as Android: a refusal
-    before anything is signed reports nothing; a failure after the signature is reported `failed`).
-  - What the person reads is KIFF's title and lines from that preview, never Coach's draft and never tafs cloud's, on a
-    sheet of its own after the card's Approve (`BuiltCardsSheet`), blank lines dropped and no direction character.
-    Nothing is signed before that sheet's Approve, which asks for Face ID or Touch ID of its own. Cancel, the sheet
-    closed, or another account, sends and reports nothing; a second preview answers the first with Cancel.
-  - The approval key signs `kiff.request.v1` over the method, the path and those canonical bytes, and the KIFF client
-    sends them. The report names KIFF's new draft (`{result: "confirmed", draft}`); an answer with no draft id is
-    `failed`. tafs cloud answers "approved" only when KIFF's record says it's issued, for the same agent, with every
-    signed term.
-  **The built Cards with an app's tools** (`tools_and_cards` with `request`, E4 3a′; `AppModel.approveToolsAndBuilt`), as
-  Android's: Approve also says `built_combined` on the same condition (never for a grant on the owner's own Chrome).
-  tafs cloud may then ask `tools_and_cards` with KIFF's draft route (`request`) in place of Coach's draft (`kiff`).
-  - It's read as strictly (`ApprovalDecision.Ask.Built.readCombined`): the ask's own keys plus `planque`, `scheme`
-    `kiff.requests.v1`, an empty `message`, no `kiff`. The planque part must be this card's approve for the digest shown
-    (`toolsAndBuiltIsThisCards`); a tap that didn't say `built_combined` signs nothing.
-  - The Cards are held to this phone's own KIFF preview of its canonical bytes and drawn on `BuiltCardsSheet`, exactly as
-    `built_cards`. Then one Face ID signs `kiff.requests.v1` over planque's approve and the draft request. The tools go
-    first, and the draft only once planque says the app is connected. The report names KIFF's new draft.
+    `tools_and_cards` and `key_and_cards`.
 - **What a grant's digest covers** (`PlanqueClient.digestCovers`): the phone recomputes planque's
   digest before it shows or signs a grant, and refuses one that doesn't match. Without `digest_v`,
   it covers the request alone (v1). With `digest_v: 2`, it covers `{"lang", "request", "text"}`, so
@@ -702,7 +673,13 @@ rule is the shared one (`app/strings/served.py`, `vectors/served-words.json`), t
   (`TafsCloud.HaltResponse`). The ⓘ is drawn only from a whole sheet, and the line only as served, under Resume; with
   neither, nothing is drawn, never the app's own words.
 - **A held call's card** (`HeldCallCard`, in Needs you) has the decision on its face: KIFF's
-  amount, the action, and the Card rule it crossed, from KIFF's record. Under them, **The taf
+  amount, the action, and the Card rule it crossed, from KIFF's record. The action leads (the design book's page 3):
+  - With no amount, the summary is drawn at an action's size (`leadsWithMoney`), so an identifier never reads as supporting
+    text. The taf's name, the summary and its context wrap however long they are, never shortened with an ellipsis.
+  - KIFF's ask sits in its own amber band right above the answers, after Details, with "nothing is sent" right before the
+    buttons. The card's one VoiceOver sentence already says the ask, so the band isn't read twice.
+  - Only the eligible primary action takes the filled style. The other choices (next steps, Change, Refuse) sit side by
+    side, and stack at the accessibility text sizes, so each stays in the card (`HeldMovesTests`). Under them, **The taf
   says**: what the call is on and the customer's reason, in the taf's own words, as KIFF keeps
   them with the hold (`taf_about`, a business reference such as "Order 1042"; `taf_reason`).
   - They may come from a customer's text, so each is one plain line, drawn verbatim
@@ -854,7 +831,8 @@ person's language), and the hand-over card says them under its own words, above 
 opens the taf (`SetupThread.planNeeded`). Under them, **Choose a plan** (`usage.choose_plan`) opens
 Plan & usage on its own screen (`usageRequested`), where a plan is chosen, as on Android. tafs cloud
 sends only the words, no plan and no link, so the button names none. No words, or none that are
-text, add nothing: no line and no button.
+text, add nothing: no line and no button. A taf that waits for its person's Start has none of them:
+the plan is asked for at the tap ([The Start card](chat.md#the-start-card)).
 
 ## Connect apps
 
@@ -941,20 +919,20 @@ it, in tafs cloud's words.
   on the chip and the card's edge. One the app can't read is no colour, never a guess
   (`RecipeGalleryTests`).
 
-## A taf with no app that keeps items
+## A taf with no app, and its Cards
 
 Coach's approval card for a taf with no app (it names KIFF's draft and no grant) is approved only on two sources: tafs
 cloud's checked words, and this phone's own read of KIFF's draft, unsigned and at the words' version
-(`SetupComponent.noAppApprovable`). That draft may hold no Card, or **tafs cloud's two item Cards and nothing else**,
-judged on the phone with the terms held in the app (`KIFF/ItemCards.swift`, tafs cloud's `itemCardsRefusal`):
-`items-write` (`tafs_create_item`, `tafs_update_item`, 500 a calendar day) and `items-read` (`tafs_list_items`,
-`tafs_read_item`, 2,000 a calendar day), each once, by its id or that id under the draft's own agent; exactly those
-grants, each with no key but `action` and `title`; `on_exceed: "refuse"` and no `hold_expiry`; one count at that limit
-and window; no Card key outside KIFF's view (`subject` the draft's own agent, `domain` `gateway`, `revises` its own id).
-KIFF's `lines` and `current` are words and change nothing checked. The draft's Cards are read whole for this, every key
-(`AgentDraft.rawCards`, kept by `KIFFClient.draft(id:)`). A card that isn't approvable says which check refused in the
-diagnostics line, never a word of its Cards (`notDrawnWhy`). Tests: `ItemCardsTests`, fed KIFF's real view
-(`runtime/test/fixtures/kiff-item-draft-view.json`) and one refusal per broken term.
+(`SetupComponent.noAppApprovable`). That draft may hold no Card, or **Cards whose lines KIFF sent and this phone draws
+whole** (`category_lines`, read whole or not at all as `AgentDraft.mayDo`: one line in a group the phone doesn't draw and
+none is kept), as any Card it signs; a phone line's card is one. The lines are drawn on the card, under its title, and a
+card with no text of tafs cloud's is approved only over them, and only when the draft holds Cards: with none, they sign
+nothing. The draft's Cards are read whole for this
+(`AgentDraft.rawCards`, kept by `KIFFClient.draft(id:)`), so a Card that didn't read is never taken for none. The phone
+says it draws these with `no_app_cards` in the chat read's `can`; tafs cloud marks such a card signable only then. A card
+that isn't approvable says which check refused in the diagnostics line, never a word of its Cards (`notDrawnWhy`).
+Tests: `NoAppCardsTests`, on the no-app rows of the table every app reads (`vectors/cards-for-the-phone.json`, N1 to N7),
+and `ApproveOfferedVectorTests`. tafs cloud's two item Cards, which no taf gets any more, are no longer a shape approved.
 
 ## Coach's tools
 
@@ -1095,6 +1073,10 @@ description and a mark for which rows they fit.
 `handlers/card_gate.go`). Each grant carries `gate` (none, closed, asks, limits, open, unknown), and with it `gate_when` (the values
 an opening holds for, in KIFF's words), `gate_why: access` with `gate_else` (what the tool's other calls get), and `gate_limit: guard`
 (the only count is KIFF's daily safety limit). The rows group by kind and by that served rule, so one heading never holds two rules.
+Where only the calls that can give someone access are gated (`gate_why: access`) and KIFF says what the others get (`gate_else`), the
+row is headed by those ordinary calls (`ToolKindRow.headGate`, `headKind`: let through as they come, they read as a change, or a read
+for a read), and the access ask or refusal is the one line under it; where every call can give someone access, it stays headed by
+that gate.
 A grant with no gate, or one KIFF can't say yet, reads "not known" with `unknown_why_gate_missing` or `unknown_why_hands_out`; an
 unknown tool's why follows its gate (`unknown_why`, `unknown_why_write`, `unknown_why_closed_write`). A signed kind below KIFF's floor
 is drawn at its class. Every case of the shared `vectors/card-gate.json` is drawn as it says (`ToolKindsTests`), as on Android.
@@ -1550,20 +1532,31 @@ Account → Devices → **Add a device** pairs one of the person's computers, or
 
 A computer this phone added as `phone` (design/add-this-mac.md) approves nothing itself: it sends KIFF the exact request it would
 send, and this phone decides. Needs you lists the open asks (`GET /v1/me/asks?for=me`, `AppModel.loadAsks`), and a
-`computer_ask` push reads them again with the phone's own session, trusting nothing from the push.
+`computer_ask` push reads them again with the phone's own session, trusting nothing from the push. A read that fails is said on Needs you
+(`needs_you.asks_unread`, `AppModel.asksUnread`) with Try again, never drawn as nothing asked; a read that answers clears it.
 
 - **Which asks are drawn** (`Asks.act`, every case of the shared `vectors/asks-act.json` in `AsksTests`): a POST in plain https on
   port 443, with no user info, query or fragment, on the host of the one service that owns the route (KIFF's for a draft confirm, a
   new Card and extra room; tafs cloud's for a version's switch and live, and a trial's install). The path is read as
   written, never decoded, and its body must hash to the `body_sha256` KIFF stored. Anything else is no act.
 - **What's shown before it's signed** (`AppModel.AskFrame`): a draft confirm shows its draft, when the body names only the drawn
-  draft version; a switch or live shows the version's note and its draft's Cards, when the body asks for nothing more. Any other
+  draft version. A taf with no app, its draft unsigned at that version with its Cards read and none (never null or absent, the
+  shared table's N1 and N2, `vectors/cards-for-the-phone.json`), is titled `approval.no_app.title` and says
+  `approval.no_app.text` in place of the Card's lines. A switch or live shows the version's note and its draft's Cards, when the body asks for nothing more. Any other
   act, or one whose frame can't be read, says it can't be approved here (`approval.ask_cant_approve_here`) and offers Decline only.
+  A connection's approve is read by the ask's own digest (`PlanqueClient.grant(_:digest:)`, `GET …/grants?grant=&digest=`):
+  planque answers in the words that digest is of, which are the computer's language when it reads planque in another. The
+  phone works the digest out again over the words that came (`AppModel.askedGrant`), shows them as they are, never
+  translated, and says so above them when they aren't in the phone's language (`approval.digest_lang`). A digest planque
+  refuses (`404 digest_not_this`), or one that doesn't check here, is never drawn: the card says it couldn't be checked
+  (`approval.digest_unchecked`), and offers Decline only. Its Approve reads the grant by that same digest again
+  (`connect(…, ask:)`), never planque's list, which is in the phone's language, so what's signed is what was drawn.
   "This comes from {device}." (`approval.asked_from_device`) names the computer by the person's own name for it.
 - **Approving** (`AppModel.approveAsk`) sends the stored request byte for byte, behind Face ID or Touch ID, signed with the
   approval key (else the device key), never in an approval window, with the ask's id in `Kiff-Ask`: to KIFF for its routes
   (`KIFFClient.answerAsk`), to tafs cloud for a version's or a trial's (`TafsCloud.answerAsk`). **Declining** is
-  `POST /v1/me/asks/{id}/decline`, signed by the device key behind Face ID, as on Android.
+  `POST /v1/me/asks/{id}/decline`, signed by the device key behind Face ID, as on Android. A refused answer, approve or decline (most often an ask that changed or ended meanwhile), is said and the asks are read
+  again, so a row that's gone doesn't stay.
 
 ## Pairing a Chrome
 
@@ -1624,7 +1617,7 @@ Account › **Chrome** (`ChromesView`) lists the Chromes paired to the account, 
 
 ### The sign-in screen
 
-The approved redesign (`SignInView`, `PairSignInView`, `ConnectedView`, `SignInArt`). Every word is a shared
+The welcome (`OnboardingView`, with `PairSignInView`, `ConnectedView`, `SignInArt`) is the one way in. Every word is a shared
 key, and the drawings are shapes only, with no letter, number or word in them.
 
 **A session KIFF no longer accepts shows sign-in, never an error.** When a refresh hears that the session has
@@ -1633,19 +1626,18 @@ whichever read says so first, the kept session is forgotten (`forgetSession`) an
 "Signed out of KIFF". That's the case of a session left by an older build. Anything but a 401 (an outage, a 5xx)
 keeps the session and says it couldn't load, as before.
 
-- **On an iPad or a Mac, two halves** (`SignInView.offersPhone`): on the left, **Sign in with KIFF** with
-  **Continue**; on the right, **Sign in with your phone** with the pairing QR and "Scan with tafs"
-  (`sign_in.with_phone`, `sign_in.scan_with_tafs`). A regular width puts them side by side; a narrow window stacks
-  them.
-- **On an iPhone, only Sign in with KIFF.** Any phone can open KIFF's own sign-in, so a phone never pairs.
-- **Continue** asks KIFF for a code and shows it with Open KIFF, the link to approve in another browser, and
-  "Waiting…", as before (`AppModel.startSignIn`, `finishSignIn`).
-- **One way at a time** (`SignInWays`), as on every computer: the phone half's pairing runs from the start, and
-  **Continue** stops it, leaving the phone half with **Show the code** (`sign_in.show_code`). That starts the pairing
-  again with a new QR and stops KIFF's code. So a code approved in a browser and a QR scanned on a phone can never
-  race into two accounts: only the way the person chose can land. A session KIFF hands over just after the way
-  was stopped is never kept: it's ended at KIFF with its own token (`AppModel.takeSession`), so nothing is left
-  half-held.
+- **On an iPad or a Mac, two ways** (`OnboardingView.offersPhone`): **Continue**, KIFF's own sign-in in the system's
+  sheet, and **Sign in with your phone**, the pairing QR (`sign_in.with_phone`, `sign_in.scan_with_tafs`).
+- **On an iPhone, only Continue.** Any phone can open KIFF's own sign-in, so a phone never pairs.
+- **Both take the Terms tick.** Continue trades its code with the ticked version (`AppModel.signInInApp`), and every
+  pairing claim carries it: `claimPairing` takes it as required, and a claim with none (`pairingTermsVersion`, cleared
+  when the pairing sheet closes) is never made. The tick is read after the Terms are, so a box unticked during that
+  wait opens nothing.
+- **Unticking ends every way in:** the pairing sheet closes and Continue's task is cancelled, which closes KIFF's
+  sheet (`VendorSignIn`), so no code is traded. A session KIFF hands over just after is never kept: it's ended at KIFF
+  with its own token (`AppModel.takeSession`).
+- **The sample's Sign in with KIFF** (Settings) leaves the sample for the welcome. There is no other sign-in screen,
+  and the old device-code sign-in (`/v1/auth/device/start`) is gone from this app.
 - **Either way ends on the celebration** (`AppModel.justConnected`, shown over the home screen by the root view):
   the computer and the phone joined by a check, "You're connected. Let's build great things together.", and
   **Let's go** (`sign_in.connected`, `sign_in.connected_line`, `sign_in.lets_go`). Never in sample mode or the

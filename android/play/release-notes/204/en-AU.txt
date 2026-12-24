@@ -1,0 +1,6 @@
+New since the last version on Google Play:
+• Photos in a chat show as pictures and open at a tap.
+• You sign in from the welcome, once you tick the box for the Terms.
+Fixes:
+• What you type in a Coach chat stays there, and a photo that didn't upload stays with its message.
+• On a fingerprint phone, Approve no longer says face unlock.

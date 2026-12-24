@@ -3,6 +3,7 @@
  * phone sends its KIFF session, and KIFF answers who that is and what they
  * may do on which account.
  */
+import { cardRulesOf, type CardRule, heldTools, type HeldTool, type RuleMark } from "./agreed-rules.js";
 import { WRITES_FOR_MAX_BYTES } from "../jobs.js";
 
 export interface KIFFIdentity {
@@ -46,6 +47,8 @@ export interface KIFFIdentity {
   devicePlatform?: string;
   /** The session's own record id, as KIFF gives it to that session alone (`session_id`): never its token or a hash of it. */
   sessionID?: string;
+  /** The key is a new taf's, made and signed, that its person hasn't started yet (KIFF's `waits_for_start`). */
+  waitsForStart?: boolean;
   /**
    * A voice call's own session (KIFF's `session_purpose` "voice"): short-lived and view-only, minted for one taf and
    * its agent when the call starts. tafs cloud lets it reach only that call's routes (voice.ts, voiceGate).
@@ -91,6 +94,7 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     subject?: string;
     api_key?: boolean;
     agent_id?: string;
+    waits_for_start?: boolean;
     capabilities?: string[];
     email?: string;
     time_zone?: string;
@@ -118,6 +122,7 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     apiKey: me.api_key === true,
     agentID: me.agent_id ?? "",
     capabilities: me.capabilities ?? [],
+    ...(me.waits_for_start === true ? { waitsForStart: true } : {}),
     ...(typeof me.email === "string" && me.email ? { email: me.email } : {}),
     ...(typeof me.time_zone === "string" && me.time_zone ? { timeZone: me.time_zone } : {}),
     ...(companyNameOf(me.account_kind, me.tenant_display_name) ? { companyName: companyNameOf(me.account_kind, me.tenant_display_name) } : {}),
@@ -189,22 +194,150 @@ export async function waitingDrafts(token: string, doFetch: Fetch = fetch, base 
   });
 }
 
-export async function draftInfo(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<{ status: string; agent: string; version?: string; cards?: unknown[]; confirmKey?: "window" | "critical"; label?: string } | undefined> {
+/**
+ * An app one approval connects, as planque states it (`job_connection` on a grant), as KIFF took it and as the draft names
+ * it: the same values in all three. `digest` is over the grant's request alone, whatever language its words are in; `account`
+ * is "" when the app names nobody, and `profile` when its tools come with none.
+ */
+export interface JobConnect { grant: string; digest: string; app: string; account: string; profile: string; tools: string[] }
+
+/** One of the lines KIFF has the person read before they sign, as the apps draw it: its kind, and its words. */
+export interface DrawnLine { category: string; words: string }
+
+/** KIFF's lines of a draft, held to the shape KIFF writes: none when any isn't it, so nothing takes part of them for all. */
+function drawnLines(raw: unknown): DrawnLine[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const out = raw.map((l) => (l && typeof l === "object" ? l : {}) as { category?: unknown; words?: unknown });
+  return out.every((l): l is DrawnLine => typeof l.category === "string" && typeof l.words === "string" && l.words.trim() !== "") ? out : undefined;
+}
+
+/** A draft as tafs cloud reads it from KIFF (draftRead). */
+export interface DraftRead {
+  status: string;
+  agent: string;
+  version?: string;
+  cards?: unknown[];
+  /** The lines the apps draw of it (KIFF's `category_lines`), in the place of the Cards' own. */
+  lines?: DrawnLine[];
+  confirmKey?: "window" | "critical";
+  label?: string;
+  /** On a draft another replaced, the draft read in its place. */
+  replacedBy?: string;
+  /**
+   * The apps the draft's one approval connects (KIFF's `connections`), on a draft that names any. `worded` says KIFF shows
+   * the person a line for each one: a connection nobody could read is never signed. Connections tafs cloud can't read are
+   * none, unworded, so nothing takes the draft for one without any.
+   */
+  job?: { connects: JobConnect[]; worded: boolean };
+  /**
+   * On a draft whose Cards KIFF wrote from the rules a person agreed (agreed-rules.ts): the digest of the rules it was
+   * given, what it still lacks from the person's own session (`missing`), and what its Cards hold. No `holds` when KIFF
+   * couldn't say it, or said it in a shape this doesn't know: then no yes is taken on it.
+   */
+  made?: { digest: string; rules: CardRule[]; missing: string[]; holds?: HeldTool[] };
+}
+
+/** A draft's rules as KIFF serves them (DraftRead.made): none on a draft of Cards. */
+function madeOf(d: { rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown }): Pick<DraftRead, "made"> {
+  if (d.rules === undefined || d.rules === null) return {};
+  const holds = heldTools(d.holds);
+  return { made: { digest: typeof d.rules_digest === "string" ? d.rules_digest : "", rules: cardRulesOf({ type: "notice", rules: d.rules }) ?? [],
+    missing: Array.isArray(d.missing) ? d.missing.map(String) : [], ...(holds ? { holds } : {}) } };
+}
+
+/** At most this many connections on one draft, as KIFF takes them. */
+const JOB_CONNECTS_MAX = 10;
+
+/** A draft's connections as KIFF serves them, held to the shape KIFF writes; undefined when one isn't it. */
+function jobConnects(raw: unknown): JobConnect[] | undefined {
+  if (!Array.isArray(raw) || raw.length > JOB_CONNECTS_MAX) return undefined;
+  const out: JobConnect[] = [];
+  for (const x of raw) {
+    const c = (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
+    const tools = Array.isArray(c.tools) ? c.tools : [];
+    if (typeof c.grant !== "string" || !/^grt_[A-Za-z0-9_-]{1,64}$/.test(c.grant) || out.some((o) => o.grant === c.grant)) return undefined;
+    if (typeof c.digest !== "string" || !/^[0-9a-f]{64}$/.test(c.digest)) return undefined;
+    if (typeof c.app !== "string" || !c.app.trim() || typeof c.account !== "string" || typeof c.profile !== "string") return undefined;
+    if (!tools.length || !tools.every((t): t is string => typeof t === "string" && t.trim() !== "")) return undefined;
+    out.push({ grant: c.grant, digest: c.digest, app: c.app, account: c.account, profile: c.profile, tools });
+  }
+  return out;
+}
+
+/** A draft's job (DraftRead.job): none when KIFF names no connections, as every draft before them. */
+function jobOf(connections: unknown, lines: unknown): Pick<DraftRead, "job"> {
+  if (connections === undefined || connections === null || (Array.isArray(connections) && !connections.length)) return {};
+  const connects = jobConnects(connections);
+  if (!connects) return { job: { connects: [], worded: false } };
+  // KIFF writes one line for each connection, or none at all (its category_lines): fewer than the connections is unread.
+  const said = (Array.isArray(lines) ? lines : []).filter((l) => {
+    // In the group it's in: an app that doesn't know a line's group draws none of the lines.
+    const line = (l && typeof l === "object" ? l : {}) as { group?: unknown; category?: unknown; words?: unknown };
+    return line.group === "goes_ahead" && line.category === "connection" && typeof line.words === "string" && line.words.trim() !== "";
+  });
+  return { job: { connects, worded: said.length === connects.length } };
+}
+
+async function draftRead(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<DraftRead | undefined> {
   const res = await doFetch(`${base}/v1/me/agent-drafts/${encodeURIComponent(draftID)}`, { headers: { authorization: `Bearer ${token}`, accept: "application/json" } });
   { const refused = await sessionRefusal(res); if (refused) throw refused; }
   if (res.status === 404) return undefined;
   if (!res.ok) throw new KIFFError(502, `KIFF answered ${res.status} for the draft`);
-  const d = (await res.json()) as { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown };
+  return draftAs((await res.json()) as KIFFDraft, now);
+}
+
+/** What KIFF serves of a draft, as far as it's read here. */
+interface KIFFDraft { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; replaced_by?: unknown; connections?: unknown; category_lines?: unknown; rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown }
+
+function draftAs(d: KIFFDraft, now: Date): DraftRead {
   const expired = d.status === "draft" && d.expires_at && new Date(d.expires_at).getTime() <= now.getTime();
   return { status: expired ? "expired" : d.status ?? "", agent: d.agent_id ?? "", ...(typeof d.version === "string" && d.version ? { version: d.version } : {}),
     // Its Cards as KIFF shows them (each with its actions, limits and what happens past them), for a check before signing.
     // KIFF shows a draft with no Card as null: that's a draft with none, not a read without them.
     ...(Array.isArray(d.cards) ? { cards: d.cards } : d.cards === null ? { cards: [] } : {}),
+    ...(drawnLines(d.category_lines) ? { lines: drawnLines(d.category_lines) } : {}),
     // Which key confirms it, as KIFF decides (kiff/tafs#494): "window" when the draft widens nothing a Card in
     // force allows, so a tap inside an approval window does; "critical" when it needs the fingerprint.
     ...(d.confirm_key === "window" || d.confirm_key === "critical" ? { confirmKey: d.confirm_key } : {}),
     // The name it was submitted with, such as the taf's being set up: what the phone's signing prompt names.
-    ...(typeof d.label === "string" && d.label.trim() ? { label: d.label.trim() } : {}) };
+    ...(typeof d.label === "string" && d.label.trim() ? { label: d.label.trim() } : {}),
+    // On a draft KIFF replaced, the one that replaced it.
+    ...(typeof d.replaced_by === "string" && d.replaced_by ? { replacedBy: d.replaced_by } : {}),
+    // The apps its one approval connects, and whether KIFF's lines say each of them.
+    ...jobOf(d.connections, d.category_lines),
+    // The rules its Cards were written from, and what they hold.
+    ...madeOf(d) };
+}
+
+/**
+ * Says of a draft of rules what only its person's own session can (KIFF's POST …/complete): what of them wasn't their idea,
+ * and where what it buys is delivered. KIFF answers the draft at a new version, and only that one can be confirmed. It
+ * confirms nothing. `unheld`: marks KIFF refused, since none of the draft's Cards holds what they mark (a figure past which
+ * a call asks, on a tool whose every call asks). Undefined when KIFF took nothing: another device said it first, or this
+ * session may not confirm.
+ */
+export async function completeDraft(token: string, draftID: string, version: string, suggested: readonly RuleMark[], deliverTo: unknown, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<DraftRead | { unheld: RuleMark[] } | undefined> {
+  const res = await doFetch(`${base}/v1/me/agent-drafts/${encodeURIComponent(draftID)}/complete`, {
+    method: "POST", headers: { authorization: `Bearer ${token}`, accept: "application/json", "content-type": "application/json" },
+    body: JSON.stringify({ version, suggested, ...(deliverTo ? { deliver_to: deliverTo } : {}) }),
+  });
+  { const refused = await sessionRefusal(res); if (refused) throw refused; }
+  const out = (await res.json().catch(() => ({}))) as KIFFDraft & { error?: string; unheld?: unknown };
+  if (res.ok) return draftAs(out, now);
+  return res.status === 422 && out.error === "suggested_not_held" && Array.isArray(out.unheld) ? { unheld: out.unheld as RuleMark[] } : undefined;
+}
+
+/**
+ * A KIFF draft as tafs cloud checks it (draftRead). A draft another replaced (KIFF's `replaced`) reads as the
+ * draft that replaced it, one hop and no further, with `replacedBy` saying so: its claim moved there, so every reader (the
+ * report, the hand-over's wait, the chat's read) reads that draft's status in its place. One whose replacement KIFF
+ * doesn't have reads `replaced`, which never confirms (dropped).
+ */
+export async function draftInfo(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<DraftRead | undefined> {
+  const d = await draftRead(token, draftID, doFetch, base, now);
+  if (d?.status !== "replaced" || !d.replacedBy) return d;
+  const by = await draftRead(token, d.replacedBy, doFetch, base, now);
+  return by ? { ...by, replacedBy: d.replacedBy } : d;
 }
 
 /** Whether a draft's Cards are issued: confirmed, or claimed, which is later still with the same Cards. */
@@ -214,7 +347,7 @@ export function issued(status: string | undefined): boolean {
 
 /** Whether a draft will never be confirmed: discarded, failed, expired, or not there. */
 export function dropped(status: string | undefined): boolean {
-  return status === undefined || status === "discarded" || status === "failed" || status === "expired";
+  return status === undefined || status === "discarded" || status === "failed" || status === "expired" || status === "replaced";
 }
 
 /** Whether a KIFF draft is confirmed (see issued), read with the owner's own session. */
@@ -251,6 +384,14 @@ export async function ask<T>(token: string, method: string, path: string, body: 
   const out = (await res.json().catch(() => ({}))) as T & { error?: string };
   if (!res.ok) throw new KIFFError(res.status === 404 || res.status === 409 ? res.status : 502, out.error ?? `KIFF answered ${res.status}`);
   return out;
+}
+
+/**
+ * The person starts a taf that waits for it, with their own session: KIFF takes it from no key. Started already is no
+ * failure: KIFF answers it as the first. One KIFF knows no Start for (404) is refused, so nothing here reads as started.
+ */
+export async function startAgent(token: string, agent: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<void> {
+  await ask(token, "POST", `/v1/me/agents/${encodeURIComponent(agent)}/start`, {}, doFetch, base);
 }
 
 /** KIFF keeps no revision of a held Card: not a passing failure, so a retry won't help (said as the Card not prepared). */
@@ -312,6 +453,30 @@ export async function trialOf(token: string, draftID: string, doFetch: Fetch = f
   } catch (err) {
     if (err instanceof KIFFError && err.status === 404) return undefined;
     throw err;
+  }
+}
+
+/**
+ * Withdraws the draft a person said no to, so no card of it can be approved any more, on any device. Only one that still
+ * waits is withdrawn: one approved meanwhile is left as it is (`approved`), since a no undoes nobody's yes, and one being
+ * tried or confirmed is `moving`, where nothing is done. One dropped before is `gone`. A draft another replaced is followed
+ * to the one that waits for it, for a card that still asks; with `own`, for one that asks no more, it's `gone` as well.
+ */
+export async function withdrawDraft(token: string, draftID: string, own: boolean, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<"withdrawn" | "approved" | "moving" | "gone"> {
+  for (let again = false; ; again = true) {
+    const d = await draftInfo(token, draftID, doFetch, base, now);
+    if (own && d?.replacedBy) return "gone";
+    if (issued(d?.status)) return "approved";
+    // An expired draft can't be confirmed as it stands, but it can be submitted again (redraft): it's withdrawn too.
+    if (!d || (dropped(d.status) && d.status !== "expired")) return "gone";
+    if (again || (d.status !== "draft" && d.status !== "expired")) return "moving";
+    try {
+      await ask(token, "DELETE", `/v1/me/agent-drafts/${encodeURIComponent(d.replacedBy ?? draftID)}`, undefined, doFetch, base);
+      return "withdrawn";
+    } catch (err) {
+      // It moved between the read and this: it's read once more, and said as it is then.
+      if (!(err instanceof KIFFError && (err.status === 404 || err.status === 409))) throw err;
+    }
   }
 }
 
@@ -526,15 +691,6 @@ export async function actionsInForce(token: string, agent: string | null, doFetc
 }
 
 /**
- * Discards a Card draft KIFF hasn't had claimed (DELETE /v1/me/agent-drafts/{id}): it no longer waits for the owner.
- * True once KIFF took it, or had no such draft; false on any other answer.
- */
-export async function discardDraft(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<boolean> {
-  const res = await doFetch(`${base}/v1/me/agent-drafts/${encodeURIComponent(draftID)}`, { method: "DELETE", headers: { authorization: `Bearer ${token}`, accept: "application/json" } });
-  return res.ok || res.status === 404;
-}
-
-/**
  * How KIFF would word a draft, without making it (POST /v1/me/agent-drafts/preview): the draft's
  * card_title and each Card as the submitted draft would read, with its lines. It writes nothing and
  * needs no signature. Passed on unchanged, so no copy of how a Card reads is kept here.
@@ -609,6 +765,16 @@ export async function membersOf(token: string, doFetch: Fetch = fetch, base = KI
     status: typeof m.status === "string" ? m.status : "",
     ...(Array.isArray(m.capabilities) ? { capabilities: m.capabilities.filter((c): c is string => typeof c === "string") } : {}),
   }] : []);
+}
+
+/**
+ * Whether subject is the one person on the account, counted from KIFF's list of its people: never read from the account's
+ * kind, which its owner picks and which stops nobody being invited. A second row of any status, or one KIFF names no person in, is
+ * another person.
+ */
+export async function onlyMember(subject: string, token: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<boolean> {
+  const out = await ask<{ members?: Array<{ subject?: unknown; status?: unknown }> }>(token, "GET", "/v1/tenant/members", undefined, doFetch, base);
+  return !!subject && Array.isArray(out.members) && out.members.length === 1 && out.members[0]?.subject === subject && out.members[0]?.status === "active";
 }
 
 /** The account's people as KIFF lists them (GET /v1/tenant/members): the subjects whose membership is active. */

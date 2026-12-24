@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Thêm điện thoại của tôi",
+  "guide.add_title": "Thêm điện thoại của bạn, một lần",
+  "guide.done_body": "Từ giờ, điện thoại sẽ rung khi có việc cần bạn.",
+  "guide.done_title": "Đã xong",
+  "guide.goes_on": "“{what}” giờ đã ở trên điện thoại của bạn.",
+  "guide.later": "Để sau",
+  "guide.phone_body": "Bạn tiếp tục làm việc ở đây. Khi có việc cần bạn đồng ý, điện thoại rung, bạn xác nhận bằng khuôn mặt hoặc vân tay, và máy tính này tiếp tục. Giống như với ngân hàng của bạn.",
+  "guide.phone_title": "Máy tính này không đọc được. Điện thoại của bạn đọc được.",
+  "guide.step_here": "Xác nhận tại đây bằng khuôn mặt hoặc vân tay.",
+  "guide.step_open": "Mở tafs trên điện thoại. Chưa có tafs? Tải về từ App Store hoặc Google Play.",
+  "guide.step_path": "Vào {account}, {devices}, {pair}.",
+  "guide.step_scan": "Quét mã này, rồi xác nhận trên điện thoại bằng khuôn mặt hoặc vân tay.",
+  "guide.yes_body": "Các tafs làm việc cho bạn, nhưng chỉ bạn quyết định chúng được làm gì. Bạn nói điều đó bằng vân tay hoặc khuôn mặt. Không taf nào có thể làm thay bạn, tafs cũng không.",
+  "guide.yes_title": "Vân tay là câu đồng ý của bạn"
+}

@@ -49,7 +49,7 @@
   "version.now": "עכשיו",
   "version.number": "גרסה {version}",
   "version.number_note": "גרסה {version}: {note}",
-  "version.out_of_date_card": "מה שמבקשים ממך לאשר השתנה מאז שהוצג. יש לקרוא אותו שוב ואז לאשר.",
+  "version.out_of_date_card": "מה שמבקשים ממך לאשר השתנה מאז שהוצג. שום דבר לא אושר. יש לקרוא אותו שוב ואז לאשר.",
   "version.prompt.install": "התקנת גרסה {n} של {taf}, עם ה-Card שלה",
   "version.prompt.use": "שימוש בגרסה {n} של {taf}",
   "version.prompt.use_coach": "שימוש בגרסה {n} של {taf}, כפי ש-Coach ביקש",

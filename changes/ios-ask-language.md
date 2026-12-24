@@ -1,0 +1,1 @@
+- **On iPhone and iPad, a connection your computer asks for in another language can be approved:** its words are shown as the computer read them, and the phone says which language they're in. One it can't check is said so, and never shown. ([docs/ios-app.md](../docs/ios-app.md#a-computers-asks))

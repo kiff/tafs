@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Adicionar o meu telemóvel",
+  "guide.add_title": "Adicione o seu telemóvel, uma vez",
+  "guide.done_body": "A partir de agora, o telemóvel vibra quando algo precisa de si.",
+  "guide.done_title": "Tudo pronto",
+  "guide.goes_on": "«{what}» está agora no seu telemóvel.",
+  "guide.later": "Mais tarde",
+  "guide.phone_body": "Continua a trabalhar aqui. Quando algo precisa do seu sim, o telemóvel vibra, confirma com o rosto ou a impressão digital, e este computador continua. Como com o seu banco.",
+  "guide.phone_title": "Este computador não a consegue ler. O seu telemóvel consegue.",
+  "guide.step_here": "Confirme aqui com o rosto ou a impressão digital.",
+  "guide.step_open": "Abra o tafs no telemóvel. Ainda não tem o tafs? Transfira-o da App Store ou do Google Play.",
+  "guide.step_path": "Vá a {account}, {devices}, {pair}.",
+  "guide.step_scan": "Leia este código e confirme no telemóvel com o rosto ou a impressão digital.",
+  "guide.yes_body": "Os seus tafs trabalham para si, mas só o utilizador decide o que podem fazer. Di-lo com a impressão digital ou o rosto. Nenhum taf o pode fazer por si, nem o tafs.",
+  "guide.yes_title": "A sua impressão digital é o seu sim"
+}

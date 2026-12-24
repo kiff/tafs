@@ -22,8 +22,9 @@
 #   tafs/apns-key              the "tafs push" APNs key (.p8), made in the Apple
 #                              Developer portal; a person puts it there. Only
 #                              without TAFS_SECRET_ID.
-#   tafs-github-deploy         the role GitHub Actions assumes, only from kiff/tafs
-#                              main: update both functions' code, nothing else.
+#   tafs-github-deploy         the role GitHub Actions assumes, only from the
+#                              production environment, whose reviewer approves each
+#                              run: update both functions' code, nothing else.
 #   tafs-android-release       the role the Android release job assumes, only from
 #                              the android-release environment: read the upload key
 #                              (its secret id in UPLOAD_KEY_SECRET_ID).
@@ -175,7 +176,9 @@ boundary_args() { local arn="arn:aws:iam::$ACCOUNT:policy/$1"; aws iam get-polic
 set_trust() {
   local have
   have=$(aws iam get-role --role-name "$1" --query Role.AssumeRolePolicyDocument --output json)
-  [ "$(jq -S -c . <<<"$have")" = "$(jq -S -c . <<<"$2")" ] || aws iam update-assume-role-policy --role-name "$1" --policy-document "$2"
+  [ "$(jq -S -c . <<<"$have")" = "$(jq -S -c . <<<"$2")" ] && return
+  echo "$1's trust changes from $(jq -c '[.Statement[].Condition]' <<<"$have") to $(jq -c '[.Statement[].Condition]' <<<"$2")"
+  aws iam update-assume-role-policy --role-name "$1" --policy-document "$2"
 }
 
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
@@ -319,8 +322,7 @@ for v in FCM_PROJECT_ID FCM_SECRET_ID; do
   fi
   [ -n "${!v}" ] && FCM_ENV="$FCM_ENV,$v=${!v}"
 done
-# tafs cloud's feature flags (TAFS_COACH_TALKS_FIRST, TAFS_PHONE_TENANTS (accounts joined with "+", or on), TAFS_CARD_LINES, TAFS_NOTICE_ROWS (the same), TAFS_PHONE_LIVE (the same): each "on" or unset; TAFS_QONTO_ACCOUNTS, the
-# accounts Qonto is offered to, separated by ";", or "off", or unset; and TAFS_WELCOME_VIDEO_URL, the welcome video's https
+# tafs cloud's feature flags (TAFS_PHONE_TENANTS (accounts joined with "+", or on), TAFS_PHONE_ONE_APPROVAL (accounts joined with "+", or on), TAFS_PHONE_LIVE (the same): each "on" or unset; and TAFS_WELCOME_VIDEO_URL, the welcome video's https
 # address, or unset; and voice
 # calls: TAFS_VOICE, "on" or unset, TAFS_VOICE_TENANTS, the accounts it's on for, separated by ";", TAFS_VOICE_KINDS, the kinds of account it's on for
 # (personal, company), separated by ";", TAFS_VOICE_REVIEW, the store review accounts that never get Talk (tenant ids,
@@ -332,9 +334,9 @@ done
 # "on" or unset), and the test accounts, TAFS_TEST_TENANTS (";" between tenant ids), which a halt's log line names as
 # test rather than a customer's (haltwatch.ts), kept
 # from tafs-cloud on a rerun like the doors' settings, so a rerun never turns one off. runtime/test checks every
-# TAFS_ flag the code reads is named here.
+# TAFS_ flag the code reads is named here, and that every one named here is read.
 FLAGS_ENV=""
-for v in TAFS_TEST_TENANTS TAFS_COACH_TALKS_FIRST TAFS_PHONE_TENANTS TAFS_CARD_LINES TAFS_NOTICE_ROWS TAFS_PHONE_LIVE TAFS_QONTO_ACCOUNTS TAFS_WELCOME_VIDEO_URL TAFS_VOICE TAFS_VOICE_TENANTS TAFS_VOICE_KINDS TAFS_VOICE_REVIEW TAFS_VOICE_TURNS TAFS_VOICE_MIN_BUILDS TAFS_VOICE_TURN_BUILDS TAFS_VOICE_RELAY_URL TAFS_VOICE_RELAY_ISSUERS TAFS_VOICE_RELAY_AUDIENCE TAFS_VOICE_RELAY_OBJECT_ID TAFS_VOICE_RELAY_KEYS_URL TAFS_CHAT_HANDLING TAFS_CHAT_HANDLING_TENANTS TAFS_CHAT_STATE_LINES TAFS_CHAT_STATE_LINES_TENANTS TAFS_DOOR_STEER TAFS_DOOR_STEER_TENANTS; do
+for v in TAFS_TEST_TENANTS TAFS_PHONE_TENANTS TAFS_PHONE_ONE_APPROVAL TAFS_PHONE_LIVE TAFS_WELCOME_VIDEO_URL TAFS_VOICE TAFS_VOICE_TENANTS TAFS_VOICE_KINDS TAFS_VOICE_REVIEW TAFS_VOICE_TURNS TAFS_VOICE_MIN_BUILDS TAFS_VOICE_TURN_BUILDS TAFS_VOICE_RELAY_URL TAFS_VOICE_RELAY_ISSUERS TAFS_VOICE_RELAY_AUDIENCE TAFS_VOICE_RELAY_OBJECT_ID TAFS_VOICE_RELAY_KEYS_URL TAFS_CHAT_HANDLING TAFS_CHAT_HANDLING_TENANTS TAFS_CHAT_STATE_LINES TAFS_CHAT_STATE_LINES_TENANTS TAFS_DOOR_STEER TAFS_DOOR_STEER_TENANTS; do
   if [ -z "${!v:-}" ]; then
     kept=$(aws lambda get-function-configuration --function-name "$FN" --query "Environment.Variables.$v" --output text 2>/dev/null || true)
     [ "$kept" = None ] && kept=""
@@ -350,20 +352,11 @@ esac
 case "${DOORS_OWN_MAIL_DOMAINS:-}" in
   *,*|*=*) echo "DOORS_OWN_MAIL_DOMAINS can't hold \",\" or \"=\": separate the domains with \";\"" >&2; exit 1 ;;
 esac
-case "${TAFS_QONTO_ACCOUNTS:-}" in
-  *,*|*=*) echo "TAFS_QONTO_ACCOUNTS can't hold \",\" or \"=\": separate the accounts with \";\"" >&2; exit 1 ;;
-esac
-case "${TAFS_API_DOORS:-}" in
-  *,*|*=*) echo "TAFS_API_DOORS can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
-esac
 case "${TAFS_PHONE_TENANTS:-}" in
   *,*|*=*) echo "TAFS_PHONE_TENANTS can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
 esac
-case "${TAFS_CARD_LINES:-}" in
-  *,*|*=*) echo "TAFS_CARD_LINES can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
-esac
-case "${TAFS_NOTICE_ROWS:-}" in
-  *,*|*=*) echo "TAFS_NOTICE_ROWS can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
+case "${TAFS_PHONE_ONE_APPROVAL:-}" in
+  *,*|*=*) echo "TAFS_PHONE_ONE_APPROVAL can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
 esac
 case "${TAFS_PHONE_LIVE:-}" in
   *,*|*=*) echo "TAFS_PHONE_LIVE can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
@@ -507,9 +500,11 @@ SFN_ARN=$(aws lambda get-function --function-name "$SFN" --query Configuration.F
 # The test stack has no GitHub deploy or Android release role: its own CI role is made with the account, and trusts only
 # the protected "test" environment.
 if [ "$STACK" != test ]; then
-# The deploy role, for kiff/tafs main only: it updates both functions' code,
-# and invokes tafs-cloud directly (never its URL) for the definitions upgrade
-# (kiff/tafs#69, the upgrade workflow).
+# The deploy role: it updates both functions' code, and nothing else. It is
+# trusted only from the production GitHub environment, whose required reviewer
+# approves each deploy before it starts: never from the main branch, which any
+# job there could use with nobody's approval. The definitions upgrade has a role
+# and an environment of its own.
 TRUST="{
   \"Version\": \"2012-10-17\",
   \"Statement\": [{
@@ -519,7 +514,7 @@ TRUST="{
     \"Condition\": {
       \"StringEquals\": {
         \"token.actions.githubusercontent.com:aud\": \"sts.amazonaws.com\",
-        \"token.actions.githubusercontent.com:sub\": \"$REPO_SUB:ref:refs/heads/main\"
+        \"token.actions.githubusercontent.com:sub\": \"$REPO_SUB:environment:production\"
       }
     }
   }]
@@ -534,16 +529,15 @@ fi
 aws iam put-role-policy --role-name "$DEPLOY_ROLE" --policy-name deploy-tafs-cloud --policy-document "{
   \"Version\": \"2012-10-17\",
   \"Statement\": [
-    {\"Effect\": \"Allow\", \"Action\": [\"lambda:UpdateFunctionCode\", \"lambda:GetFunction\", \"lambda:GetFunctionConfiguration\"], \"Resource\": [\"$FN_ARN\", \"$SFN_ARN\"]},
-    {\"Effect\": \"Allow\", \"Action\": \"lambda:InvokeFunction\", \"Resource\": \"$FN_ARN\"}
+    {\"Effect\": \"Allow\", \"Action\": [\"lambda:UpdateFunctionCode\", \"lambda:GetFunction\", \"lambda:GetFunctionConfiguration\"], \"Resource\": [\"$FN_ARN\", \"$SFN_ARN\"]}
   ]
 }"
 
 # The Android release role: the release job in android.yml signs the app bundle
 # with the upload key, and may read that key and nothing else. It is trusted only
-# from the android-release GitHub environment, whose required reviewer approves
-# each release run before it starts; the environment admits only main and
-# android-app. The key and the environment are made by hand.
+# from the android-release GitHub environment, which admits only main and has no
+# reviewer: a release run goes to Play's internal track, the team's own. The key
+# and the environment are made by hand.
 RELEASE_ROLE=tafs-android-release
 # On a rerun, the upload key the release role reads now, when none is given.
 if [ -z "${UPLOAD_KEY_SECRET_ID:-}" ]; then

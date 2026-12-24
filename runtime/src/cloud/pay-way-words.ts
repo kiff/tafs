@@ -2,7 +2,7 @@
  * The words for each way to pay (buy-route.ts WAYS, contracts/payment-ways.json), as an option of the ways question: what the
  * owner reads beside the box whose tick signs that way. tafs cloud draws them in place of the labels Coach wrote, so a label
  * can never describe another way than its value. A language with no words here yet reads them in English, never Coach's
- * labels; the value it signs is held either way (rules.ts, the agreement's ticked ways).
+ * labels. A pay's ways are Coach's pick on its agreed rule, never a question's tick, so these words are only for a card that still offers them.
  */
 import type { Way } from "./buy-route.js";
 import type { Lang } from "./words/index.js";

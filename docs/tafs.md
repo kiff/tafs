@@ -47,6 +47,19 @@ A taf made by Coach for work its tools can't find on their own is **unscheduled*
 has no schedule and no first run, and works from its chat. Pause, resume and Run now
 answer 409 for it.
 
+**A new taf waits for its person's Start** (`waits` on its record), when the draft they signed carried KIFF's
+`waits_for_start`. Until then:
+
+- its schedules are off, whatever writes them (its dial, a version made live, a resume);
+- Run now, pause, resume, a task from Coach and a phone number's claim are refused with why ("Bo hasn't started yet…");
+- no hand-off, message, app event or pay starts a run. What its doors get is kept 48 hours, as while it's paused, and
+  runs after Start;
+- its own chat and its trials work: that's how it's tried. KIFF treats every call it makes as a trial, so nothing is
+  sent, changed or paid, whatever tafs cloud does;
+- Home, its page and the brief say it hasn't started, and never that it's paused.
+
+[The Start card](chat.md#the-start-card) ends it. A taf made before this, or from a draft with no mark, works at once.
+
 ## Its definition
 
 tafs cloud stores one agent definition per taf in kiff/agents
@@ -75,25 +88,65 @@ tafs cloud stores one agent definition per taf in kiff/agents
   the value its Card scopes on (a payment's id, never a customer's details), 30 days.
   [data.md](data.md) has every item.
 
-When main changes what a definition is built from, the **Upgrade** workflow
-(`.github/workflows/upgrade.yml`, by hand, after kiff/agents' eval passed on the same
-sources) rewrites each running taf's definition, from its next run. With
-`test_accounts_only`, it upgrades only the test accounts the `UPGRADE_TEST_TENANTS`
-secret lists (comma-separated ids, never in the public log, which prints their count),
-and may do so before an Eval measured those definitions. Every other account waits for
-the plain gate. tafs cloud upgrades exactly the accounts the run names (`upgrade.tenants`).
-A list that names none is refused, never read as every account.
+### What a taf says of what it found
 
-An Eval that measured more than one version, because tafs cloud, planque or agents deployed
-while it ran, ends red at its step "A run with a deploy in the middle counts only once
-judged". Once the deploys are judged on the thread (could they reach what the suites drive?),
-`mixed_judged` names that run, every commit judged and the reason, and the gate counts it
-(`.github/upgrade-mixed-judged.sh`). It holds only when that run is the latest completed
-Eval on main, every other step of it passed, both ends of its "What's deployed" read as one
-commit for each service, and the commits named are exactly those each changed service could
-have deployed in between: for tafs cloud, main's commits touching `runtime.yml`'s push paths;
-for planque and agents, every commit (`.github/upgrade-deploy-window.sh`). A failing suite is
-never rescued this way, and it goes alone, without the other overrides.
+Every taf's shared instructions (`runtime/src/jobs.ts`) hold these, so a taf set up or changed from now on has them, and
+one already at work gets them at the Upgrade:
+- **What it finds is true only of where it looked.** With a list, a count or "nothing new", it says in one clause where it
+  looked and since when, and the place it left out where the app keeps the same things (junk mail, an archive).
+- **Asked whether that's all,** it looks where it hasn't, as far as its Card lets it, and answers from that. It never says
+  it's all of a place it didn't read.
+- **What failed earlier is tried again** when the person asks again, and never refused from what the chat says. A call whose
+  result is unknown stays as it is: it's never sent twice.
+
+### The Upgrade
+
+When main changes what a definition is built from, the **Upgrade** workflow
+(`.github/workflows/upgrade.yml`) rewrites each running taf's definition, from its next run.
+It never writes a taf's KIFF key or its Cards. It asks what holds now
+(`.github/upgrade/gate.mjs`), and anything missing, or not known, writes nothing:
+
+1. **What changes.** The build says which files a definition is made from
+   (`sources.mjs`), with what prepares each taf's record and keeps a run to the accounts it
+   names (`runtime/src/cloud/upgrade.ts`); that file and `runtime/skills` always count. A definition that reads anything
+   else while it's built (the disk, the network, AWS, a setting of the server other than
+   `PLANQUE_URL`) is refused by name, already on the pull request that causes it (`runtime.yml`).
+2. **Since when.** The commit of the last run whose job `every account` is green.
+3. **Was each change read.** Every pull request since then that touched one of those files
+   has a review by the Security reader (`who.mjs`) that opens with "Security ✅ on <its merged head, in full>",
+   not dismissed and not taken back since (`read.mjs`). One the reader wrote also needs
+   two other logins' approvals of that head. A read that's missing is filed on the merged
+   pull request.
+4. **Do the servers run it.** The test server and production each name their commit
+   (`tafs-commit`), and none of those files differs from this run's.
+
+Every account asks for more, so it takes two runs, by hand:
+
+- **The first**, with `test_accounts_only`, writes our five accounts, the ones the
+  `UPGRADE_TEST_TENANTS` secret lists (comma-separated ids, never in the public log, which
+  prints their count). Then it waits on the environment `a-look-first`. One of the two
+  logins in `who.mjs`, never whoever started the run, tries one of the five and approves, with a
+  link to the picture in the comment. The run ends there.
+- **The second** takes `owner_go` (the owner's words in double quotes, then their day and
+  time in Paris), `owner_go_commit` (the commit of main they were said about) and `look_run`
+  (the first run's number). Only a login in the `OWNER_GO_ACTORS` variable may send them. It
+  asks 1 to 4 again. The look must be approved on that run, the words must be from after it,
+  and no definition's file may differ between either commit and this one. Then it writes
+  every account.
+
+A first run that was run again can't be the one looked at: start a new one. A dry run (the
+default) says everything that's missing at once, and what would change. The daily run
+writes our five accounts only, and waits for no look. When production hasn't yet been
+deployed with main's definitions, it writes nothing and ends green.
+
+tafs cloud upgrades exactly the accounts the run names (`upgrade.tenants`). A list that
+names none is refused, never read as every account.
+
+**Known limits.** The gate checks that the owner's words are quoted, when they were said, about
+which commit, and which login sent them. It can't tell that the owner wrote them: that rests on
+whoever holds a login in `OWNER_GO_ACTORS`. A yes signed on the owner's own phone, through KIFF,
+would close that, and is what should take its place. It checks that the look links something,
+never that it's a picture.
 
 ## Starting a taf
 
@@ -107,10 +160,11 @@ A taf starts from a KIFF agent draft that holds its Cards:
    phone. A claim works once; the draft is kept on record (never the key), so a retry
    with the same draft resumes.
 4. It stores the definition in kiff/agents and, for a scheduled taf, its schedule, in
-   the time zone given, else the account's. A taf Coach hands over has no person's KIFF read,
-   so tafs cloud keeps the account's zone each time someone who manages Cards opens Coach
-   (`GET /v1/setup`), and the hand-over's schedule runs in it, as Coach wrote its rules
-   ("Fridays at 17:00, Paris time"). With none kept, it's UTC, as before. A scheduled taf runs once at once; an unscheduled one waits for
+   the time zone given, else the one the request comes from (`X-Time-Zone`). A taf Coach hands
+   over has no person's request, so tafs cloud keeps the zone of the messages in its chat, and
+   the hand-over's schedule runs in it, as Coach wrote its rules ("Fridays at 17:00, Paris
+   time"). With none, it's the account's as KIFF last answered it, else UTC. Nothing moves it but
+   the person ([accounts.md](accounts.md#the-accounts-time-zone)). A scheduled taf runs once at once; an unscheduled one waits for
    the owner. A taf of its own on a schedule checks its work first (`check`): its schedule
    reads the work list without the model and wakes the AI only for what's new. Its first
    run is that schedule fired once, so the first check hands it the open queue; an empty
@@ -213,6 +267,7 @@ prompt, still in English, reads the English ones:
 | `rolling_24h` | in any 24 hours | in the last 24 hours |
 | `rolling_1h` | in any hour | in the last hour |
 | `rolling_7d` | in any 7 days | in the last 7 days |
+| `rolling_30d` (what a taf buys, alone) | in any 30 days | in the last 30 days |
 | `lifetime` | in total | so far |
 
 A window KIFF adds later is shown as it is sent, never as a day.

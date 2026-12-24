@@ -1,0 +1,1 @@
+- **tafs cloud:** a Card that opens a read for more than it does, or that would refuse every call your rules let run or ask you about, is no longer approved: Coach drafts it again. See [docs/coach.md](docs/coach.md).

@@ -60,7 +60,8 @@ class PlanqueAskTest {
 
   private val ownBody = """{"digest":"${digestOf(request)}"}"""
 
-  private suspend fun model(status: String = "pending"): AppModel {
+  /** The model after a start; [refreshed] adds a refresh of its own after the one the restore runs (a start is the restore alone). */
+  private suspend fun model(status: String = "pending", refreshed: Boolean = true): AppModel {
     transport.answer("GET /v1/me", 200, """{"tenant_id":"t_01","tenant_slug":"acme"}""")
     transport.answer("GET /v1/home", 200, """{"tafs":[],"others":[],"removing":[]}""")
     transport.answer("GET /v1/me/card-exceptions", 200, """{"exceptions":[]}""")
@@ -78,7 +79,7 @@ class PlanqueAskTest {
       openedFiles = java.nio.file.Files.createTempDirectory("opened").toFile(),
     ).also {
       it.restore()
-      it.refresh()
+      if (refreshed) it.refresh()
     }
   }
 
@@ -229,6 +230,83 @@ class PlanqueAskTest {
     val m = model(status = "connected")
     m.loadAsks()
     assertNull(m.askFrames.value["ask_1"])
+    assertFalse(m.approveAsk(m.asks.value.single(), Words.Connect.approveTitle))
+    assertTrue(transport.requestsTo(approve).isEmpty())
+  }
+
+  /**
+   * Where a person starts: the app opens with the ask already there, and the restore's one refresh is all that runs. Its read of
+   * the asks starts before planque has been read, so a connection asked for is drawn only because planque is read first, then
+   * asked whether it's ready. Fails when the frame asks about planque before reading it (plant: the `planqueReady` check above
+   * `refreshConnections()`), and when a second refresh is let in (`refreshed`), which hid that.
+   */
+  @Test fun aConnectionAskThereAtTheAppsStartIsDrawnByItsFirstRead() = runTest {
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(ownBody)))
+    val m = model(refreshed = false)
+    assertEquals("drawn by the start's own read, with nothing read again", "Connect Gmail, to read your messages.",
+      (m.askFrames.value["ask_1"] as AskFrame.Grant).grant.text)
+  }
+
+  /** A grant whose digest covers its words in [lang] (`digest_v` 2), as planque writes it for a reader of that language. */
+  private fun grantIn(lang: String, text: String, status: String = "pending"): Pair<String, String> {
+    val covered = """{"lang":"$lang","request":$request,"text":"$text"}"""
+    val digest = digestOf(covered)
+    return digest to """{"id":"g1","status":"$status","vendor":"Gmail","text":"$text","lang":"$lang","digest_v":2,"digest":"$digest","request":$request}"""
+  }
+
+  /**
+   * A computer that read planque in French asks this phone, in German, to approve: the list this phone reads is in German, with
+   * another digest. The ask is drawn from planque's words for its own digest, in French, said to be in French, and the yes reads
+   * that same grant again and signs the ask's own bytes. Fails when the frame is drawn from the list (plant: `planqueGrantAsked`
+   * back to `_state.value.grants`), and when the yes reads the list (plant: `connect`'s `ask != null` branch taken out): drawn,
+   * then refused at the yes, which is what happened between Linux in French and Android in German.
+   */
+  @Test fun anAskInAnotherLanguageIsDrawnAndSignedInTheWordsOfItsDigest() = runTest {
+    val (_, german) = grantIn("de", "Gmail verbinden, um deine Nachrichten zu lesen.")
+    val (fr, french) = grantIn("fr", "Connecter Gmail, pour lire vos messages.")
+    val asked = ask("""{"digest":"$fr"}""")
+    transport.answer("GET /v1/me/asks", 200, asksJson(asked))
+    transport.answer("$grants?grant=g1&digest=$fr", 200, """{"grants":[$french]}""")
+    transport.answer(approve, 200, """{"status":"approved","sign_in_url":"https://accounts.example/oauth?x=1"}""")
+    transport.answer(confirm, 200, grant("connected"))
+    val m = model()
+    transport.answer(grants, 200, """{"grants":[$german]}""")
+    m.loadAsks()
+    val frame = m.askFrames.value["ask_1"] as AskFrame.Grant
+    assertEquals("the words of the ask's digest, never the list's", "Connecter Gmail, pour lire vos messages.", frame.grant.text)
+    assertEquals("fr", frame.grant.wordsLang)
+    assertTrue(m.askUnchecked.value.isEmpty())
+    transport.answer("GET /v1/me/asks", 200, """{"asks":[]}""")
+    val approved = m.approveAsk(m.asks.value.single(), Words.Connect.approveTitle)
+    assertTrue("askError: ${m.askError.value}", approved)
+    assertArrayEquals("the ask's own bytes", asked.body.toByteArray(), transport.requestsTo(approve).single().body)
+    val byDigest = transport.requestsTo(grants).filter { java.net.URI.create(it.url).rawQuery == "grant=g1&digest=$fr" }
+    assertTrue("drawn and approved by the ask's digest: ${byDigest.size}", byDigest.size >= 2)
+  }
+
+  /** A digest planque refuses (404 `digest_not_this`): no frame, the card says it couldn't be checked, and nothing is sent. */
+  @Test fun aDigestPlanqueRefusesGetsNoFrameAndSaysItCouldntBeChecked() = runTest {
+    val other = "1".repeat(64)
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask("""{"digest":"$other"}""")))
+    transport.answer("$grants?grant=g1&digest=$other", 404, """{"error":"no such digest","code":"digest_not_this"}""")
+    val m = model()
+    m.loadAsks()
+    assertNull(m.askFrames.value["ask_1"])
+    assertEquals(setOf("ask_1"), m.askUnchecked.value)
+    assertFalse(m.approveAsk(m.asks.value.single(), Words.Connect.approveTitle))
+    assertTrue(transport.requestsTo(approve).isEmpty())
+    assertTrue(auth.fingerprints.isEmpty())
+  }
+
+  /** planque's words for the digest don't hash to it here: never drawn, said to be unchecked, nothing sent. */
+  @Test fun wordsThatDontHashToTheAsksDigestAreNeverDrawn() = runTest {
+    val (fr, french) = grantIn("fr", "Connecter Gmail, pour lire vos messages.")
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask("""{"digest":"$fr"}""")))
+    transport.answer("$grants?grant=g1&digest=$fr", 200, """{"grants":[${french.replace("pour lire vos messages", "pour tout faire")}]}""")
+    val m = model()
+    m.loadAsks()
+    assertNull(m.askFrames.value["ask_1"])
+    assertEquals(setOf("ask_1"), m.askUnchecked.value)
     assertFalse(m.approveAsk(m.asks.value.single(), Words.Connect.approveTitle))
     assertTrue(transport.requestsTo(approve).isEmpty())
   }

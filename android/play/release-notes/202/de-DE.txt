@@ -1,0 +1,7 @@
+Neu:
+• Du meldest dich über die Begrüßung an, sobald du das Kästchen für die Nutzungsbedingungen anhakst. Nimmst du den Haken weg, endet die Anmeldung.
+• Die Karte eines angehaltenen Aufrufs zeigt zuerst, was der taf tun will, und warum KIFF fragt, steht in einem eigenen Band direkt über deinen Antworten.
+
+Korrekturen:
+• Antwortet die Fingerabdruckprüfung nicht, nennt die Meldung keine Art der Genehmigung mehr.
+• Klarere Worte in vielen Sprachen.

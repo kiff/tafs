@@ -1,0 +1,6 @@
+Nieuw sinds de vorige versie op Google Play:
+• Foto's in een chat verschijnen als afbeelding en openen met een tik.
+• Je logt in vanaf het welkomstscherm, zodra je het vakje voor de Voorwaarden aanvinkt.
+Oplossingen:
+• Wat je in een chat met Coach typt, blijft daar, en een foto die niet is geüpload, blijft bij zijn bericht.
+• Op een telefoon met vingerafdruk noemt Goedkeuren geen gezichtsontgrendeling meer.

@@ -204,7 +204,8 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     }
   }
   // What the owner wrote and hasn't sent, kept by the app, not the screen: leaving the chat and coming back keeps it, as iOS does.
-  val draft = state.drafts[tafId].orEmpty()
+  // Coach's is kept for each conversation (AppState.chatKey): another conversation opens with its own box.
+  val draft = state.draft(tafId)
   // The state as it is now, for what runs later (a send's "not sent"): the one this composition read is gone by then.
   val now by rememberUpdatedState(state)
   val setDraft = { text: String -> actions.setDraft(tafId, text) }
@@ -519,7 +520,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
                     )
                   }
                   // Not sent: why, and Retry or Edit, under the words as written (kiff/tafs#476).
-                  state.chatUnsent[tafId]?.firstOrNull { it.message == item.message }?.let { unsent ->
+                  state.chatUnsent[state.chatKey(tafId)]?.firstOrNull { it.message == item.message }?.let { unsent ->
                     // Refused for a halt that still holds: Resume, behind the owner's confirmation, in Retry's place.
                     val halted = state.unsentWaitsOnHalt(tafId, unsent)
                     NotSentLine(
@@ -690,6 +691,8 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
         ?.let { { scope.launch { actions.stopChat(tafId) } } },
     ) {
       val text = draft
+      // The conversation it was written in, for words that come back: the first message can start the chat, and change its key.
+      val key = state.chatKey(tafId)
       setDraft("")
       // It goes to the top and stays while the taf works and answers below it (docs/chat.md, "The sent message stays on top").
       pinOnSend(text)
@@ -698,7 +701,7 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
         unpin()
         following = true
         // The box as it is now, never as it was at the tap (it still held these words then): empty, they come back; newer words stay.
-        if (now.drafts[tafId].isNullOrEmpty()) setDraft(notSent)
+        if (now.draft(key).isEmpty()) actions.setDraft(key, notSent)
       }
     }
   }
@@ -889,7 +892,10 @@ private fun MessageBody(
         }
       }
       // The files sent with it, each opened full size.
-      if (message.attachments.isNotEmpty()) MessageFiles(message.attachments, tafId, files)
+      if (message.attachments.isNotEmpty()) {
+        val is24 = android.text.format.DateFormat.is24HourFormat(androidx.compose.ui.platform.LocalContext.current)
+        MessageFiles(message.attachments, tafId, files, sentAt = bot.tafs.app.model.messageTime(message.at, is24))
+      }
       // Written while a card waited: these words were the card's answer (`answers`).
       if (message.answers != null) Text(Chat.ANSWERED_CARD, style = scaled(12, color = Theme.dim))
       MessageTime(message)

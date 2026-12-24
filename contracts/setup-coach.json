@@ -229,7 +229,7 @@
           ]
         },
         "lines": [
-          "See your tafs, their versions and their runs",
+          "See how your tafs are set up, their versions and their runs",
           "Read one of a taf's runs",
           "Check what's wrong with a taf",
           "Give a taf a task or a message",
@@ -470,7 +470,7 @@
             ]
           },
           "lines": [
-            "See your tafs, their versions and their runs",
+            "See how your tafs are set up, their versions and their runs",
             "Read one of a taf's runs",
             "Check what's wrong with a taf",
             "Give a taf a task or a message",
@@ -528,7 +528,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "taf_task"
@@ -547,7 +547,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "version_try"
@@ -566,7 +566,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "run_stop"
@@ -585,7 +585,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "taf_pause"
@@ -604,7 +604,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "taf_resume"
@@ -623,7 +623,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "version_install"
@@ -642,7 +642,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "taf_results"
@@ -823,7 +823,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "taf_labels"
@@ -842,7 +842,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "business_context"
@@ -861,7 +861,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "mission"
@@ -880,7 +880,7 @@
                 "subject": "setup-acme",
                 "domain": "gateway",
                 "on_exceed": "owner",
-                "hold_expiry": "10m",
+                "hold_expiry": "24h",
                 "grants": [
                   {
                     "action": "mission_create"
@@ -1028,13 +1028,14 @@
           ]
         }
       ],
+      "talks_first": true,
       "coach_tools_step": {
         "title": "Give Coach its tools",
         "intro": "Coach needs these to look after your tafs.",
         "details": "Each tool and its limits",
         "give": "Give Coach its tools",
         "not_now": "Not now",
-        "row": "Coach's tools are waiting for you · Give them",
+        "row": "Give Coach its tools · Coach needs these to look after your tafs.",
         "groups": [
           {
             "name": "Watch your tafs",
@@ -1042,7 +1043,7 @@
             "tools": [
               {
                 "name": "See your tafs",
-                "does": "Read each taf, its versions and its open runs.",
+                "does": "Read how each taf is set up, its versions and its open runs.",
                 "why": "It reads your account.",
                 "tool": "tafs_state",
                 "card": "coach-reads",

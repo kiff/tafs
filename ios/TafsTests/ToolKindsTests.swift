@@ -284,6 +284,12 @@ final class ToolKindsTests: XCTestCase {
             let why = (c["why"] as? String).map { word($0) }
             let drawnWhy = row.sureness == .unknown || row.gateNotKnown ? ToolKinds.unknownWhy(row, app: "Stripe") : nil
             XCTAssertEqual(drawnWhy, why, name)
+            // The heading it's filed under, where the case names it: the tool's ordinary calls, not the ones that let somebody in.
+            if let group = c["group"] as? String {
+                let kinds: [String: ToolKind] = ["may_do.kind.read": .read, "may_do.kind.change": .write, "may_do.kind.irreversible": .irreversible,
+                                                 "may_do.kind.delete": .delete, "may_do.kind.money": .money]
+                XCTAssertEqual(ToolKinds.groups(rows).map(\.kind), [try XCTUnwrap(kinds[group], "\(name): a heading this test doesn't know")], name)
+            }
         }
     }
 
@@ -295,6 +301,15 @@ final class ToolKindsTests: XCTestCase {
         XCTAssertEqual(groups.map { ToolKinds.rule($0.rows[0]) }, [Words.MayDo.Kind.asksAlways, Words.MayDo.Kind.closed])
     }
 
+    /// Headed alike by their ordinary calls, one tool whose access calls ask and one whose are refused are two headings, each
+    /// with its own line, never one line true of one of them. Fails with only "access" in the key.
+    func testTwoAccessGatesUnderOneOrdinaryGateAreTwoHeadings() throws {
+        let rows = ToolKinds.rows(try cards(#"{"action":"ask","tool_class":"delete","gate":"asks","gate_why":"access","gate_else":"limits","kind_choices":["delete"]},{"action":"shut","tool_class":"delete","gate":"closed","gate_why":"access","gate_else":"limits","kind_choices":["delete"]}"#))
+        let groups = ToolKinds.groups(rows)
+        XCTAssertEqual(groups.map { $0.rows.map(\.action) }, [["ask"], ["shut"]])
+        XCTAssertEqual(groups.map { ToolKinds.accessLines($0.rows[0]) }, [[Words.MayDo.Kind.accessAsks], [Words.MayDo.Kind.accessClosed]])
+    }
+
     /// "It only reads" is offered only where the drafted kind is above a read: a Card already signed a read has nothing more
     /// to say, and its why is the change's.
     func testItOnlyReadsIsOfferedOnlyWhereTheDraftedKindIsAboveARead() throws {
@@ -303,7 +318,9 @@ final class ToolKindsTests: XCTestCase {
         XCTAssertFalse(rows[1].mayBeSaidToRead, "already signed a read: saying it again changes nothing")
         XCTAssertTrue(rows[1].readFloor, "still a read floor")
         XCTAssertEqual(ToolKinds.unknownWhy(rows[0], app: "Stripe"), Words.MayDo.Kind.unknownWhy(app: "Stripe"))
-        XCTAssertEqual(ToolKinds.unknownWhy(rows[1], app: "Stripe"), Words.MayDo.Kind.unknownWhyWrite)
+        // Signed a read, its access calls asking and its other calls within the Card's limits: headed by those other calls,
+        // which need no why (the shared table's "signed a read, access asks, other calls within the Card's limits").
+        XCTAssertNil(ToolKinds.unknownWhy(rows[1], app: "Stripe"))
         // A pick on this approval is still the person's to take back: its why stays "you can say so".
         let picked = ToolKinds.rows(try cards(#"{"action":"drafted","tool_class":"irreversible","kind_floor":"read","kind_unknown":true,"gate":"asks","kind_choices":["read","irreversible","delete"]}"#), picks: ["drafted": .read])
         XCTAssertTrue(picked[0].mayBeSaidToRead)

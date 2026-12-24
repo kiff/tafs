@@ -3,7 +3,7 @@
   "door.add_intro": "Da a {taf} una dirección a la que la gente pueda escribir. No tiene ninguna hasta que actives una, y su Card sigue decidiendo lo que hace.",
   "door.add_short": "Añadir",
   "door.anyone_else_today": "{others} de {cap} de cualquier otra persona hoy.",
-  "door.api.boundary": "La clave de una puerta solo puede darle trabajo a {taf}. Nunca puede pagar ni comprar.",
+  "door.api.boundary": "La clave de una puerta solo puede darle trabajo a {taf}. Lo que {taf} puede hacer lo sigue decidiendo su Card.",
   "door.api.copied": "Copiada. No se volverá a mostrar.",
   "door.api.copy_key": "Copiar clave",
   "door.api.draft_back": "Recibe una de estas respuestas: {outcomes}, y cuántas llamadas se hicieron.",

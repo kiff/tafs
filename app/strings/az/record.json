@@ -65,7 +65,6 @@
   "record.extra_room": "Siz əlavə yer verdiniz · {at} · {summary}",
   "record.extra_room_detail": "Card-ı bu cəm üçün yeri aldı, o sıfırlanana qədər. Bir çağırış limitini də aşırsa, çağırış bunun üçün yenidən saxlanılır",
   "record.filter.all": "Hamısı",
-  "record.filter.all_activity": "Bütün fəaliyyət",
   "record.filter.done": "Tamamlananlar",
   "record.filter.held": "Saxlanılanlar",
   "record.filter.money_moved": "Pul köçürülənlər",

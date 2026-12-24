@@ -747,8 +747,21 @@ describe("steer with hold: tafs cloud holds what the run doesn't take (docs/chat
     expect(started(w)).toEqual([`startRun ${RAE} ${chat.session}`]);
     expect(lastSaid(w, chat.session)).toBe("and the other one");
     // The next message says the reply-language rule too: the person may switch language mid-chat.
-    expect(handed(w, chat.session)).toBe(withReplyLanguage("and the other one", "en"));
+    expect(handed(w, chat.session)).toBe(withReplyLanguage("and the other one", "en", { told: "en" }));
     expect((await conversation(w)).body.steering?.held).toBeUndefined();
+  });
+
+  it("tells a taf that waits for its Start that it hasn't started, in every message, and no other taf", async () => {
+    const START = "[tafs start] The person hasn't started you yet";
+    for (const waits of [true, false]) {
+      const w = world();
+      if (waits) w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, waits: true });
+      const chat = await w.agents.api.startRun("t_acme", RAE, "Work the queue", ANA);
+      status(w, chat.id, "COMPLETED");
+      expect((await steer(w, chat.id, "and the other one")).status).toBe(202);
+      expect(handed(w, chat.session)!.includes(START)).toBe(waits);
+      expect(lastSaid(w, chat.session)).toBe("and the other one");
+    }
   });
 
   it("sends the next message with the taf's own credit use when KIFF's period is read", async () => {

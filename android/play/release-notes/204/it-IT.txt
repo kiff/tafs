@@ -1,0 +1,6 @@
+Novità dall'ultima versione su Google Play:
+• Le foto in una chat appaiono come immagini e si aprono con un tocco.
+• Accedi dalla schermata di benvenuto, appena spunti la casella dei Termini.
+Correzioni:
+• Ciò che scrivi in una chat con Coach resta lì, e una foto non caricata resta con il suo messaggio.
+• Su un telefono con impronta, Approva non parla più di sblocco con il volto.

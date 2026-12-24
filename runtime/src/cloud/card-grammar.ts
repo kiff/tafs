@@ -22,7 +22,7 @@ export interface CardGrammar {
 
 const BOUNDS = [
   "grants_min", "totals_min", "per_action_max_min", "zero_count_asks_every_call_on", "hold_expiry_min_seconds",
-  "hold_expiry_max_seconds", "title_max_characters", "holders_max", "resource_values_max", "resource_value_max_bytes",
+  "hold_expiry_max_seconds", "hold_expiry_default_seconds", "title_max_characters", "holders_max", "resource_values_max", "resource_value_max_bytes",
   "opens_max", "opening_value_max_bytes",
 ] as const;
 
@@ -96,6 +96,9 @@ export function readCardGrammar(raw: unknown): CardGrammar {
     } else bounds[k] = posInt(b[k], `bounds.${k}`);
   }
   if ((bounds.hold_expiry_min_seconds as number) > (bounds.hold_expiry_max_seconds as number)) fail("bounds: hold_expiry's least is past its most");
+  // KIFF's default wait for a held call (mandate.DefaultHoldExpiry), within its least and most, as KIFF's own Validate holds it.
+  const dflt = bounds.hold_expiry_default_seconds as number;
+  if (dflt < (bounds.hold_expiry_min_seconds as number) || dflt > (bounds.hold_expiry_max_seconds as number)) fail("bounds: hold_expiry's default is outside its least and most");
 
   return { quantities, windows, measures, on_exceed: onExceed, guard, bounds };
 }
@@ -138,7 +141,22 @@ export const GRAMMAR: CardGrammar = readCardGrammar(grammarFile);
  * The hex SHA-256 of the grammar's canonical form (RFC 8785), as KIFF serves it in `KIFF-Grammar-SHA256` and its ETag:
  * a KIFF that serves another grammar than tafs cloud reads shows as another digest.
  */
-export const GRAMMAR_SHA256 = "8e1bfd07039cb1627e04d408dc20ce863454df907d83491dde182d29284fa874";
+export const GRAMMAR_SHA256 = "fe734aecf3d135dbeedcb4039e7a6d1f01683a4cb328a9b591f0a2d8249ec4af";
+
+/**
+ * How long a call a Card holds waits for its owner when the Card asks, as tafs cloud writes `hold_expiry` on the Cards it
+ * builds itself: KIFF's own default (`hold_expiry_default_seconds`), in whole hours or minutes where it divides, so the wait tafs
+ * cloud writes is the one KIFF's Card lines say.
+ */
+export const HOLD_EXPIRY_DEFAULT: string = ((s: number) => (s % 3600 === 0 ? `${s / 3600}h` : s % 60 === 0 ? `${s / 60}m` : `${s}s`))(GRAMMAR.bounds.hold_expiry_default_seconds as number);
+
+/** Whether `v` is a `hold_expiry` KIFF takes: a length of time as KIFF writes one ("24h", "1h30m"), inside its least and most. */
+export function isHoldExpiry(v: unknown): boolean {
+  if (typeof v !== "string" || !/^(?:\d+(?:\.\d+)?[hms])+$/.test(v)) return false;
+  const each = { h: 3600, m: 60, s: 1 };
+  const seconds = [...v.matchAll(/([\d.]+)([hms])/g)].reduce((n, [, figure, unit]) => n + Number(figure) * each[unit as keyof typeof each], 0);
+  return seconds >= (GRAMMAR.bounds.hold_expiry_min_seconds as number) && seconds <= (GRAMMAR.bounds.hold_expiry_max_seconds as number);
+}
 
 /** The windows a Card's total may be over, by KIFF's id. */
 export const CARD_WINDOWS: ReadonlySet<string> = new Set(GRAMMAR.windows.map((w) => w.id));

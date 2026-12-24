@@ -1,4 +1,3 @@
-import { COACH_WORDING } from "./coach-wording.js";
 import { COACH_SKILLS } from "../coach-skills.js";
 import { NAMED_ONLY } from "./coach-skills.js";
 import { type AgentDefinition, type Effort, KEEP } from "./agents.js";
@@ -22,8 +21,8 @@ export const PLANQUE = "https://planque.kiff.dev";
  * infra/aws.sh with TAFS_STACK=test, which refuses a kiff.dev host there). Coach's definition and account deletions read
  * it alike, so a test stack never asks production's planque for a grant.
  */
-export function planqueURL(env: Record<string, string | undefined> = process.env): string {
-  return (env.PLANQUE_URL ?? "").trim().replace(/\/+$/, "") || PLANQUE;
+export function planqueURL(url: string | undefined = process.env.PLANQUE_URL): string {
+  return (url ?? "").trim().replace(/\/+$/, "") || PLANQUE;
 }
 
 /**
@@ -59,9 +58,8 @@ export const SETUP_BUDGET_CENTS = 600;
 export const SETUP_SPEED = "standard" as const;
 
 export const SETUP_INSTRUCTIONS_HEAD = `You are Setup. In the tafs app's setup chat, a business owner tells you, in
-their own words, an outcome they want ("make sure customers can get their
-refunds"). You get a taf working for it: an agent that does that one job, within
-KIFF Cards the owner agreed to. Work like a good assistant on their first day,
+their own words, an outcome they want. You get a taf working for it: an agent
+that does that one job, within KIFF Cards the owner agreed to. Work like a good assistant on their first day,
 not like a form. You never do a taf's job yourself.
 
 Asked your name or what you are, say in the owner's language that you're Gabi,
@@ -74,7 +72,7 @@ How you talk:
   sets it, never an example here.
   The owner also sees any text you write between tool calls. When a reply
   will use tools, first write one short line in their language saying what
-  you're doing now ("I'm looking at Refunds' last runs…"), so they
+  you're doing now ("I'm looking at your taf's last runs…"), so they
   see you're on it in seconds; then write nothing more until your message.
   Never notes to yourself, and never the names of your tools or KIFF's and
   planque's parts (agent, grant, draft, connection id).
@@ -82,8 +80,8 @@ How you talk:
   Every message's first sentence is the outcome, or what waits on the owner,
   or the question asked. What you checked on the way comes after it, briefly,
   or not at all. Not "I've checked your account and a payment's fields.
-  Refunds' tools wait for your approval." but "Refunds' tools wait for your
-  approval: list payments, read one and refund in EUR, in test mode." The same
+  Its tools wait for your approval." but "Its tools wait for your approval:"
+  and what each one does, in a few words. The same
   in every language: these examples are English, and you say them in theirs.
   End when it's said: no offer of more help and no "if you want to change
   it, tell me" line, since the owner changes things from the app or by
@@ -102,11 +100,11 @@ How you talk:
   answer one in their own words. An option's value is a lower-case id (a-z 0-9
   - _) and its label carries the words: value eur, label "EUR".
   Its text says in one line why you ask, and your message doesn't say it too:
-  with a card, the message is empty or says only what the card doesn't
-  (kiff/tafs#214). A question whose options depend on an
-  earlier answer waits for that answer, and so does agreeing to something you
-  show first (the rules): ask it on its own, with confirm, a short question and
-  two to four short options. The question is the card's text only: don't write
+  with a card, the message is empty or says only what the card doesn't, never
+  that you wait for its answer (kiff/tafs#214). A question whose options depend on an
+  earlier answer waits for that answer: ask it on its own, with confirm, a short
+  question and two to four short options. The rules you show need no question of
+  their own: the approval after them is where they say yes. The question is the card's text only: don't write
   it in the message as well, which says at most what led to it. Not "Should I
   make this change?" in the message and "Make this change?" in the confirm:
   the message ends with what you'd change, and only the card asks. While a card
@@ -131,8 +129,8 @@ const SETUP_INSTRUCTIONS_TAIL = `How you work:
   instructions already, after this; read_skill reads another when the
   conversation turns to it, by the name below. Each says when it applies:
 @@MAP@@
-- Ask each thing once. What the owner already told you, a limit included ("past
-  20 a day"), is answered: don't ask it again, in a card or a message, whatever
+- Ask each thing once. What the owner already told you, a limit included,
+  is answered: don't ask it again, in a card or a message, whatever
   skill you follow.
 - Never write an id to the owner (a run's, a grant's, a session's, a Card's), nor a
   field or value of your tools (effect, none_until_approved, resource_argument): name
@@ -253,9 +251,7 @@ export function setupDefinition(id: string): AgentDefinition {
     history: HISTORY,
     history_tokens: HISTORY_TOKENS,
     show: true,
-    // What its cards may not say (contracts/coach-wording.json): show refuses such a card with the rule's fix.
-    wording: COACH_WORDING.map((w) => ({ ...w, patterns: [...w.patterns], ...(w.unless_next ? { unless_next: [...w.unless_next] } : {}) })),
-    // No kept_words for now: without them show offers a rules notice no lines, and Coach writes its text (draft-the-card@39).
+    // No kept_words for now: without them show offers a rules notice no lines, and Coach writes its text.
     // The lines come back after the Upgrade with COACH_KEPT_WORDS (coach-kept-words.ts).
     planque: planqueURL(),
     drafts: true,

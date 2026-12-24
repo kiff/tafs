@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -83,6 +84,10 @@ class FileActions(
   val remove: (String, String) -> Unit = { _, _ -> },
   /** A sent file, downloaded to open full size; null when it couldn't be. */
   val open: suspend (AttachmentRef, String) -> File? = { _, _ -> null },
+  /** A file in the tray that didn't go up goes again, by its id. */
+  val retry: suspend (String, String) -> Unit = { _, _ -> },
+  /** Whether a file that didn't go up can go again: its bytes are still on the phone. */
+  val canRetry: (String) -> Boolean = { false },
 )
 
 /** The paperclip: take a photo, choose photos, or choose a file. Each file goes up as soon as it's picked, and waits in the tray. */
@@ -177,22 +182,26 @@ fun AttachButton(tafId: String, state: AppState, files: FileActions) {
 /** The files waiting for the next message, above the box: each with a remove control, going up, ready, or saying why it can't go. */
 @Composable
 fun FileTray(tafId: String, state: AppState, files: FileActions) {
+  val scope = rememberCoroutineScope()
   val pending = state.files(tafId)
   val notice = state.fileNotices[tafId]
   if (pending.isEmpty() && notice == null) return
   Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
     if (pending.isNotEmpty()) {
       Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        pending.forEach { file -> FileChip(file) { files.remove(file.id, tafId) } }
+        pending.forEach { file ->
+          val retry = if (file.state is PendingFile.State.Failed && files.canRetry(file.id)) ({ scope.launch { files.retry(file.id, tafId) }; Unit }) else null
+          FileChip(file, retry) { files.remove(file.id, tafId) }
+        }
       }
     }
     notice?.let { Text(it, style = scaled(13, color = Theme.no)) }
   }
 }
 
-/** One file in the tray. */
+/** One file in the tray. One that didn't go up says why, with Try again when its bytes are still here ([retry]). */
 @Composable
-private fun FileChip(file: PendingFile, remove: () -> Unit) {
+private fun FileChip(file: PendingFile, retry: (() -> Unit)?, remove: () -> Unit) {
   val shape = RoundedCornerShape(12.dp)
   Row(
     Modifier.clip(shape).background(Theme.panel).border(BorderStroke(1.dp, Theme.line), shape).padding(start = 6.dp, end = 2.dp, top = 6.dp, bottom = 6.dp),
@@ -208,7 +217,16 @@ private fun FileChip(file: PendingFile, remove: () -> Unit) {
           Text(Words.Chat.File.uploading, style = scaled(12, color = Theme.dim))
         }
         is PendingFile.State.Ready -> Text(Words.Chat.File.ready, style = scaled(12, color = Theme.dim))
-        is PendingFile.State.Failed -> Text(s.why, style = scaled(12, color = Theme.no), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        is PendingFile.State.Failed -> {
+          Text(s.why, style = scaled(12, color = Theme.no), maxLines = 2, overflow = TextOverflow.Ellipsis)
+          retry?.let {
+            Text(
+              Words.Common.tryAgain,
+              style = scaled(12, FontWeight.SemiBold, Theme.amberText),
+              modifier = Modifier.tapping(onClick = it).testTag(fileRetryTag(file.id)),
+            )
+          }
+        }
       }
     }
     Box(
@@ -239,14 +257,20 @@ private fun FileIcon(mediaType: String, thumbnail: ByteArray? = null) {
   }
 }
 
-/** The files sent with a message, in the thread: each opens full size, in the phone's own app for its kind. */
+/**
+ * The files sent with a message, in the thread: its photos as pictures, two across, each opened in the app's own viewer
+ * ([PhotoGrid]); any other file as a row that opens full size in the phone's own app for its kind. [sentAt] is the message's
+ * time, said under an opened photo.
+ */
 @Composable
-fun MessageFiles(files: List<AttachmentRef>, tafId: String, actions: FileActions) {
+fun MessageFiles(files: List<AttachmentRef>, tafId: String, actions: FileActions, sentAt: String? = null) {
   val context = LocalContext.current
   val scope = rememberCoroutineScope()
   var opening by remember { mutableStateOf<String?>(null) }
+  val photos = files.filter(::isPhoto)
   Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-    files.forEach { file ->
+    if (photos.isNotEmpty()) PhotoGrid(photos, tafId, actions, sentAt)
+    files.filterNot(::isPhoto).forEach { file ->
       val shape = RoundedCornerShape(12.dp)
       Row(
         Modifier
@@ -289,3 +313,6 @@ private fun openWith(context: Context, file: File, mediaType: String): Boolean {
     false
   }
 }
+
+/** Try again on a tray file that didn't go up, by its id: for the tests. */
+internal fun fileRetryTag(id: String) = "file-retry-$id"

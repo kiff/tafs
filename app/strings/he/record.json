@@ -67,7 +67,6 @@
   "record.extra_room": "מקום נוסף על ידך · {at} · {summary}",
   "record.extra_room_detail": "ה-Card שלו קיבל את המקום לסכום הכולל הזה, עד שיתאפס. אם הקריאה חורגת גם ממגבלה לקריאה אחת, היא מוחזקת שוב בגללה",
   "record.filter.all": "הכול",
-  "record.filter.all_activity": "כל הפעילות",
   "record.filter.done": "בוצע",
   "record.filter.held": "מוחזק",
   "record.filter.money_moved": "כסף הועבר",

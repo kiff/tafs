@@ -319,31 +319,7 @@ class KiffClient(
   fun answerPage(exceptionId: String, language: String = bot.tafs.app.model.Res.pageLanguage): String =
     "$webUrl/needs-you/$exceptionId?lang=$language"
 
-  // MARK: Device sign-in
-
-  /**
-   * Starts signing in. [publicKey] (SPKI DER) is the phone's signing key: KIFF shows its fingerprint
-   * when the owner approves in their browser, and binds it to this session. [approvalPublicKey] is
-   * the key that signs what grants authority (kiff/tafs#233). [platform] names the device in KIFF's
-   * device list ("android").
-   */
-  suspend fun startDeviceSignIn(
-    publicKey: ByteArray? = null,
-    approvalPublicKey: ByteArray? = null,
-    deviceName: String? = null,
-    platform: String? = null,
-    kind: String? = null,
-  ): DeviceStart {
-    val body = buildMap {
-      publicKey?.let { put("public_key", base64(it)) }
-      approvalPublicKey?.let { put("approval_public_key", base64(it)) }
-      deviceName?.let { put("device_name", it) }
-      platform?.let { put("platform", it) }
-      // What the device is (android_phone, android_tablet): KIFF draws its name in the list from it, in the reader's language.
-      kind?.let { put("kind", it) }
-    }
-    return call<DeviceStart>("POST", "/v1/auth/device/start", body, authorized = false).inAppLanguage()
-  }
+  // MARK: Device keys
 
   /**
    * Registers the approval key for a session that signed in without one (kiff/tafs#233), signed by
@@ -355,14 +331,11 @@ class KiffClient(
     return call<FingerprintBody>("POST", "/v1/me/device/approval-key", mapOf("public_key" to base64(publicKey)), signedBy = signer).fingerprint
   }
 
-  /** One poll. Throws [KiffError.AuthorizationPending] until the person approves. */
-  suspend fun pollDeviceToken(deviceCode: String): DeviceToken = pollToken(deviceCode)
-
   /**
    * Row 39's sign-in, its last step (docs/android-app.md "Onboarding"): KIFF's [code] from the Custom Tab,
    * with this attempt's [verifier] and the terms the person ticked ([termsVersion]), for a session. The device's keys and name go
-   * exactly as [startDeviceSignIn] sends them, so KIFF makes the same device as a device-code sign-in: the same first-key rule,
-   * new-device email and second-device approval. Answers today's [DeviceToken]. KIFF's refusals come as [KiffError.Server] whose
+   * with it (`public_key`, `approval_public_key`, `device_name`, `platform`, `kind`), so KIFF makes the device with its first-key
+   * rule, new-device email and second-device approval. Answers today's [DeviceToken]. KIFF's refusals come as [KiffError.Server] whose
    * message is KIFF's `error`: `invalid_grant` (the code expired or was used), `terms_outdated` (the tick is asked again), and
    * the device flow's own.
    */
@@ -440,9 +413,10 @@ class KiffClient(
    * proving with [proof] (the device key's signature over [PairOffer.claimMessage], base64 DER) that it holds the key. Until the
    * approval KIFF answers as the device sign-in does: pending, slow down, or expired.
    */
-  suspend fun claimPairing(nonce: String, pub: String, proof: String, termsVersion: String? = null): DeviceToken {
-    // The terms the welcome showed ticked (docs/onboarding.md): KIFF records them against this device as the session is made.
-    val body = buildMap { put("nonce", nonce); put("pub", pub); put("proof", proof); termsVersion?.let { put("terms_version", it) } }
+  suspend fun claimPairing(nonce: String, pub: String, proof: String, termsVersion: String): DeviceToken {
+    // The terms the welcome showed ticked (docs/onboarding.md): KIFF records them against this device as the session is made,
+    // and a claim never goes without them.
+    val body = mapOf("nonce" to nonce, "pub" to pub, "proof" to proof, "terms_version" to termsVersion)
     try {
       return call("POST", "/v1/pair/claim", body, authorized = false)
     } catch (e: KiffError.Server) {
@@ -665,10 +639,7 @@ class KiffClient(
   suspend fun draft(id: String): AgentDraft {
     val bytes = send("GET", "/v1/me/agent-drafts/${escaped(id)}", null, true, null)
     val text = if (bytes.isEmpty()) "{}" else String(bytes)
-    // The Cards as KIFF sent them too, every key kept: a no-app draft's item Cards are checked on these (ItemCards.only), never
-    // on the typed copy, which drops what it doesn't know.
-    val cards = runCatching { json.parseToJsonElement(text) as? kotlinx.serialization.json.JsonObject }.getOrNull()?.get("cards")
-    return worded(json.decodeFromString<AgentDraft>(text).copy(rawCards = cards as? kotlinx.serialization.json.JsonArray))
+    return worded(json.decodeFromString<AgentDraft>(text))
   }
 
   /**
@@ -698,8 +669,7 @@ class KiffClient(
     val query = kinds.entries.sortedBy { it.key }.joinToString("&") { (a, k) -> "kind=" + java.net.URLEncoder.encode("$a:$k", "UTF-8") }
     val bytes = send("GET", "/v1/me/agent-drafts/${escaped(id)}?$query", null, true, null)
     val text = if (bytes.isEmpty()) "{}" else String(bytes)
-    val cards = runCatching { json.parseToJsonElement(text) as? kotlinx.serialization.json.JsonObject }.getOrNull()?.get("cards")
-    return worded(json.decodeFromString<AgentDraft>(text).copy(rawCards = cards as? kotlinx.serialization.json.JsonArray))
+    return worded(json.decodeFromString<AgentDraft>(text))
   }
 
   /**
@@ -714,8 +684,7 @@ class KiffClient(
     val bytes = send("GET", "/v1/me/setup-reads/preview?$query", null, true, null)
     val text = if (bytes.isEmpty()) "{}" else String(bytes)
     val card = json.decodeFromString<DraftCard>(text)
-    val raw = runCatching { json.parseToJsonElement(text) as? kotlinx.serialization.json.JsonObject }.getOrNull()
-    return worded(AgentDraft(id = REASK + grant, version = ask.digest, cards = listOf(card)).copy(rawCards = raw?.let { kotlinx.serialization.json.JsonArray(listOf(it)) }))
+    return worded(AgentDraft(id = REASK + grant, version = ask.digest, cards = listOf(card)))
   }
 
   /**

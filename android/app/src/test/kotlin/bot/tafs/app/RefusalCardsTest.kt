@@ -118,7 +118,7 @@ class RefusalCardsTest {
     val before = transport.requests.size
     m.askCoachAbout(item.ask.taf, item.ask.message)
     assertTrue("Coach opens", m.state.value.coachRequested)
-    assertEquals(item.ask.message, m.state.value.drafts[bot.tafs.app.app.COACH_CHAT])
+    assertEquals(item.ask.message, m.state.value.draft(bot.tafs.app.app.COACH_CHAT))
     // Writing the ask sends nothing: the owner sends it, and signs Coach's draft of the change there.
     assertTrue(transport.requests.drop(before).none { it.method == "POST" })
   }

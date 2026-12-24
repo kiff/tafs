@@ -55,7 +55,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -367,10 +366,6 @@ enum class Tab(private val named: () -> String, val icon: Int) {
 
 /** Test tags for the tap install's Install and Cancel. */
 internal const val TAP_INSTALL = "tap-install"
-/** The built Cards' screen (`built_cards`): each Card's lines, its Approve and its Cancel. */
-internal const val BUILT_CARD = "built-card"
-internal const val BUILT_CARDS_APPROVE = "built-cards-approve"
-internal const val BUILT_CARDS_CANCEL = "built-cards-cancel"
 internal const val TAP_INSTALL_CANCEL = "tap-install-cancel"
 
 @Composable
@@ -380,10 +375,9 @@ fun RootView(model: AppModel) {
   // Once for the process, whoever asks first: this screen, or the watch's relay with the app closed (TafsApplication).
   val app = androidx.compose.ui.platform.LocalContext.current.applicationContext as bot.tafs.app.TafsApplication
   LaunchedEffect(model) { if (app.model === model) app.restoredModel(onScreen = true) else model.restore() }
-  var signingIn by rememberSaveable { mutableStateOf(false) }
   // Signed in inside tafs (docs/onboarding.md): the same celebration as the sign-in sheet's, once.
   var celebrating by rememberSaveable { mutableStateOf(false) }
-  // A tablet's "Sign in with your phone" under the new welcome's Continue: the sign-in sheet's phone half only.
+  // A tablet's "Sign in with your phone" under the welcome's Continue: the sign-in sheet, which pairs with the ticked version.
   var signingInWithPhone by rememberSaveable { mutableStateOf(false) }
   // The terms version the welcome's tick agreed to, which the pairing claim carries, and the welcome's way to ask again.
   var phoneTerms by rememberSaveable { mutableStateOf<String?>(null) }
@@ -410,14 +404,13 @@ fun RootView(model: AppModel) {
       // Nothing draws until it is known, so the first screen never flashes up for someone signed in.
       !state.ready -> Unit
       !state.signedIn -> OnboardingView(
-        onSignIn = { signingIn = true },
         onSample = model::startSample,
         // The onboarding (docs/onboarding.md): Continue signs in inside tafs, then the celebration.
         // Celebrating from the start, so the sheet comes as soon as the session is taken (state.signedIn), not after the account's
         // whole load, which signInInApp waits for; a sign-in that fails ends it.
-        signInInApp = { shown ->
+        signInInApp = { shown, stillTicked ->
           celebrating = true
-          try { model.signInInApp(shown ?: model.appTermsVersion()) } catch (e: Throwable) { if (!model.state.value.signedIn) celebrating = false; throw e }
+          try { model.signInInApp(shown ?: model.appTermsVersion(), stillTicked) } catch (e: Throwable) { if (!model.state.value.signedIn) celebrating = false; throw e }
         },
         termsVersion = model::appTermsVersion,
         onSignInWithPhone = if (bot.tafs.app.views.offersPairSignIn(bot.tafs.app.model.ThisDevice.tablet)) ({ version ->
@@ -480,15 +473,16 @@ fun RootView(model: AppModel) {
           )
         },
       ) {
-        SignedInView(model, onSignIn = { signingIn = true }, celebrating = celebrating)
+        // The sample's "Sign in with KIFF" goes back to the welcome, where the tick is: the one way to sign in.
+        SignedInView(model, onSignIn = { rootScope.launch { model.signInFromSample() } }, celebrating = celebrating)
       }
     }
   }
-  if (signingIn) SignInSheet(model, onClose = { signingIn = false })
-  // However the sheet closes, the ticked version goes with it.
-  if (signingInWithPhone) SignInSheet(
-    model, onClose = { signingInWithPhone = false; phoneTerms = null }, phoneOnly = true,
-    termsVersion = phoneTerms, onTermsChanged = { phoneTermsChanged += 1 },
+  // However the sheet closes, the ticked version goes with it. With no ticked version there's no sheet: no claim without one.
+  val ticked = phoneTerms
+  if (signingInWithPhone && ticked != null) SignInSheet(
+    model, onClose = { signingInWithPhone = false; phoneTerms = null },
+    termsVersion = ticked, onTermsChanged = { phoneTermsChanged += 1 },
   )
   // Signed in inside tafs: the celebration only when tafs cloud says it's this person's first (docs/onboarding.md).
   val welcome by model.welcome.collectAsState()
@@ -507,28 +501,6 @@ fun RootView(model: AppModel) {
       text = { Text(ask.message) },
       confirmButton = { TextButton({ model.answerTapInstall(true) }, Modifier.testTag(TAP_INSTALL).confirms()) { Text(Words.Version.install, color = Theme.amber) } },
       dismissButton = { TextButton({ model.answerTapInstall(false) }, Modifier.testTag(TAP_INSTALL_CANCEL)) { Text(Words.Common.cancel, color = Theme.soft) } },
-      containerColor = Theme.panel,
-    )
-  }
-  // The Cards tafs cloud built from the agreed rules (`built_cards`): KIFF's words for exactly what's signed, on their own screen
-  // after the card's Approve. Approve here goes to the fingerprint; dismissed any other way, it's Cancel, and nothing is signed.
-  val builtCards by model.builtCardsShown.collectAsState()
-  builtCards?.let { ask ->
-    DriveAlert(
-      onDismissRequest = { model.answerBuiltCards(false) },
-      title = { Text(ask.title) },
-      text = {
-        androidx.compose.foundation.layout.Column(
-          Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()),
-          verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp),
-        ) {
-          ask.lines.forEach { card ->
-            androidx.compose.foundation.layout.Column(Modifier.testTag(BUILT_CARD)) { card.forEach { Text(it) } }
-          }
-        }
-      },
-      confirmButton = { TextButton({ model.answerBuiltCards(true) }, Modifier.testTag(BUILT_CARDS_APPROVE).confirms()) { Text(Words.Approval.approve, color = Theme.amber) } },
-      dismissButton = { TextButton({ model.answerBuiltCards(false) }, Modifier.testTag(BUILT_CARDS_CANCEL)) { Text(Words.Common.cancel, color = Theme.soft) } },
       containerColor = Theme.panel,
     )
   }
@@ -876,7 +848,10 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       editUnsent = model::editUnsent,
       deleteUnsent = model::deleteUnsent,
       resumeHalt = model::resumeHalt,
-      files = FileActions(attach = model::attach, refuse = model::refuseFile, remove = model::removeFile, open = model::openFile),
+      files = FileActions(
+        attach = model::attach, refuse = model::refuseFile, remove = model::removeFile, open = model::openFile,
+        retry = model::retryFile, canRetry = model::canRetryFile,
+      ),
       runNow = { model.runNow(it) },
       routeTaken = model::routeTaken,
       routeLeft = model::routeLeft,
@@ -1107,7 +1082,9 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val repliesWaiting by model.repliesWaiting.collectAsState()
   val asks by model.asks.collectAsState()
   val askFrames by model.askFrames.collectAsState()
+  val askUnchecked by model.askUnchecked.collectAsState()
   val askError by model.askError.collectAsState()
+  val asksUnread by model.asksUnread.collectAsState()
   val readAloud = bot.tafs.app.views.rememberReadAloud(bot.tafs.app.model.Res.locale)
   androidx.compose.runtime.CompositionLocalProvider(
     bot.tafs.app.views.LocalFiles provides files, bot.tafs.app.views.LocalWatchDays provides watchDays,
@@ -1159,6 +1136,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
             HomeView(
               state,
               onNeedsYou = { tab = Tab.NeedsYou },
+              askWaiting = if (state.mode == Mode.kiff) asks.firstOrNull()?.let { bot.tafs.app.views.askComputer(it) }?.takeIf { it.isNotBlank() } else null,
               // The sample plays its next round; signed in, KIFF is read again.
               onPlayNext = { if (state.mode == Mode.sample) model.playNextDemoActions() else model.refresh() },
               onOpenTaf = { coachOpen = false; trialTaf = null; overviewOpen = false; calendarOpen = false; openTaf = it },
@@ -1307,9 +1285,13 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
             asks = asks,
             askAct = model::askAct,
             askFrame = { askFrames[it.id] },
+            askUnchecked = { it.id in askUnchecked },
             askError = askError,
             // A computer's ask: Approve sends its stored request behind the fingerprint; Decline is signed too.
             onAsk = if (state.mode == Mode.kiff) ({ ask, approve, reason -> scope.launch { if (approve) model.approveAsk(ask, reason) else model.declineAsk(ask, reason) } }) else null,
+            // A read of the asks that failed is said, with Try again: never drawn as nothing asked.
+            asksUnread = asksUnread,
+            onRetryAsks = { scope.launch { model.loadAsks() } },
             onReplyWaiting = if (state.mode == Mode.kiff) ({ item ->
               state.tafs.firstOrNull { it.cloudId == item.taf.id }?.let { taf ->
                 tab = Tab.Tafs; showingSettings = false; coachOpen = false; trialTaf = null; calendarOpen = false; overviewOpen = false
@@ -1372,6 +1354,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         dataExport = dataExport,
         onReadDataExport = model::readDataExport,
         onStartDataExport = model::startDataExport,
+        account = { model.accountTurn },
         onClose = { showingSettings = false },
         focus = settingsFocus,
         onFocused = { settingsFocus = null },
@@ -1520,7 +1503,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       DeleteAccountSheet(
         state, delete = model::deleteAccount, clearError = model::clearDeleteAccountError, onClose = { deletingAccount = false },
         yourCopy = if (state.mode == Mode.kiff) {
-          { bot.tafs.app.views.YourCopyFirst(dataExport, model::readDataExport, model::startDataExport, model::exportChats) }
+          { bot.tafs.app.views.YourCopyFirst(dataExport, model::readDataExport, model::startDataExport, model::exportChats, account = { model.accountTurn }) }
         } else null,
       )
     }

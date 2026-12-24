@@ -81,7 +81,9 @@ language puts it. KIFF's own pages are `Legal.kiffTerms` and `Legal.kiffPrivacy`
 ## Android
 
 In every build, with no switch, as on iOS (`android/app/src/main/kotlin/bot/tafs/app/model/Onboarding.kt`). The welcome's
-Continue signs in inside tafs; the device-code sign-in stays for signing in from the sample. Home with no taf is the first
+Continue signs in inside tafs, and it's the one way to sign in: the sample's **Sign in with KIFF** goes back to the welcome
+and its tick (`AppModel.signInFromSample`), and there is no device-code sign-in, so no session is made without the ticked
+terms version. A code an older version kept is deleted at start (`AppModel.PENDING_SIGN_IN`). Home with no taf is the first
 Home for whoever may use Coach, and Account › Legal opens How tafs works.
 
 **Signing in inside the app not on** (KIFF's `unsupported_client`, from its API or its authorize page): Continue says so, in
@@ -104,7 +106,8 @@ debug build are gone.
   KIFF speaks the app's language, `login_hint` when given). A link back is taken only when it's
   `dev.kiff.tafs:/oauth` exactly, with this attempt's `state`. Another state, or one given twice, is never used, not
   even as a refusal. `KiffClient.appToken` trades the code at `POST /v1/auth/app/token` with its verifier, the terms
-  version and the device exactly as `/v1/auth/device/start` sends it, for today's `DeviceToken`. KIFF's refusals keep
+  version and the device's keys and name (`public_key`, `approval_public_key`, `device_name`, `platform`, `kind`), for
+  today's `DeviceToken`. KIFF's refusals keep
   their code as KIFF's `error` (`invalid_grant`, `terms_outdated`); `appTerms` reads the version in force.
 - **The tab** (`AppModel.signInInApp`): KIFF's page opens in a Custom Tab from tafs's own screen, in its task, the
   way a vendor's sign-in does (`BrowserVendorSignIn`, `appSignInTab`). It's a **private browsing session** where the browser offers one
@@ -114,8 +117,8 @@ debug build are gone.
   and coming back from the launcher returns to the tab. A tab closed with no link is left, with Open again and
   Cancel. The manifest takes `dev.kiff.tafs:` links (Android matches a link with no host by its scheme only), and
   `MainActivity` hands them to the waiting tab as they came. Only `AppSignIn.answer` decides whether one is ours. A
-  code goes to `appToken`, then to today's `takeSession`: the same approval key, account and celebration as the
-  device-code sign-in. A link with another state is `AppSignInRefused` `state_mismatch` and never reaches KIFF;
+  code goes to `appToken`, then to today's `takeSession`: the same approval key, account and celebration as
+  pairing. A link with another state is `AppSignInRefused` `state_mismatch` and never reaches KIFF;
   KIFF's `access_denied` is its own refusal.
 - **Continue** (`OnboardingView`): it calls `signInInApp` with the terms version read when the tick showed
   (`appTermsVersion`), and waits while it runs. Then the sign-in sheet's own celebration (`InAppSignedIn`). How it
@@ -132,7 +135,7 @@ debug build are gone.
   - **anything else** says signing in didn't work, with the tick kept, so Continue tries again. A link back with
     another state ends the attempt: a tab hands back one link, so there's no code left to wait for.
 - **A tablet** also offers **Sign in with your phone** under Continue, waiting on the same tick, as iPad does: the
-  sign-in sheet's phone half only (`SignInSheet(phoneOnly = true)`), with no KIFF code. Every pairing claim
+  sign-in sheet (`SignInSheet`), which only pairs. Every pairing claim
   carries the terms version the tick agreed to (`terms_version` on `/v1/pair/claim`, kiff/cloud#24), and KIFF
   records it for this tablet with the session. It's read when the phone way is tapped if the welcome couldn't, and
   with none, nothing opens and the welcome says signing in didn't work, so consent is never skipped. Terms that

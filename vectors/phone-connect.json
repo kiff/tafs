@@ -47,7 +47,7 @@
     "subject": "desk-ab12",
     "domain": "gateway",
     "on_exceed": "owner",
-    "hold_expiry": "10m",
+    "hold_expiry": "24h",
     "grants": [
      {
       "action": "phone_number_claim",

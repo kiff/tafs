@@ -12,15 +12,32 @@ struct ComputerAskCard: View {
 
     var body: some View {
         let frame = model.askFrames[ask.id]
-        let title = frame == nil ? nil : model.askAct(ask).flatMap(Self.title(model: model))
+        // A taf with no app: its own title, as the phone's own no-app card says it, never "a new Card" over a draft that has none.
+        let noApp: Bool = { if case .draft(let d)? = frame { return Self.noApp(d) } else { return false } }()
+        let title = frame == nil ? nil : noApp ? Words.Approval.NoApp.title : model.askAct(ask).flatMap(Self.title(model: model))
         let reason = title ?? Words.Coach.Approval.decline
         Panel(stroke: Theme.amber.opacity(0.45)) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(title ?? Words.Approval.askCantApproveHere).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
+                if frame == nil, model.askUnchecked.contains(ask.id) {
+                    // Its digest couldn't be worked out here over planque's own words: nothing is shown, and nothing approved.
+                    Text(Words.Approval.digestUnchecked).scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("ask.unchecked." + ask.id)
+                }
                 switch frame {
                 case .draft(let draft):
-                    lines(draft.lines)
+                    if let mayDo = draft.mayDo, !mayDo.isEmpty {
+                        // KIFF's lines by category when the draft carries them, each app it connects first, as the phone's own
+                        // approval card draws them: what Face ID approves here is what it approves there.
+                        MayDoLinesView(lines: mayDo).accessibilityIdentifier("ask.frame." + ask.id)
+                    } else if Self.noApp(draft) {
+                        // No app and no Card: what's approved is said in words, as the phone's own no-app card says it.
+                        Text(Words.Approval.NoApp.text).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("ask.frame." + ask.id)
+                    } else {
+                        lines(draft.lines)
+                    }
                 case .held(let call):
                     Text(call.proposed.summary).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                     Text(call.reason).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
@@ -32,6 +49,12 @@ struct ComputerAskCard: View {
                 case .lines(let shown):
                     lines(shown)
                 case .grant(let grant):
+                    // The words' language, when it isn't this phone's: the computer read planque in another, and its words are
+                    // what's signed, so they're shown as they are, never translated, and said to be in that language.
+                    if let language = Self.otherLanguage(grant.wordsLang) {
+                        Text(Words.Approval.digestLang(language: language)).scaledFont(13).foregroundColor(Theme.soft)
+                            .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("ask.language." + ask.id)
+                    }
                     // planque's own words for the request, from this phone's own read: what Face ID approves.
                     Text(grant.text).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                     // KIFF's words for its profile, as this phone's own approval card draws them: what's signed with it.
@@ -61,6 +84,18 @@ struct ComputerAskCard: View {
             }
         }
         .accessibilityIdentifier("ask." + ask.id)
+    }
+
+    /// The name, in this phone's language, of `lang` when it isn't this phone's (by its base code); nil when it is, or none.
+    static func otherLanguage(_ lang: String?, phone: String = KIFFClient.appLanguage) -> String? {
+        func base(_ tag: String) -> String { String(tag.split(whereSeparator: { $0 == "-" || $0 == "_" }).first ?? "").lowercased() }
+        guard let lang, !base(lang).isEmpty, base(lang) != base(phone) else { return nil }
+        return Locale(identifier: phone).localizedString(forLanguageCode: base(lang)) ?? lang
+    }
+
+    /// A taf with no app: its Cards read and none, and no line of KIFF's to draw (no app it connects).
+    static func noApp(_ draft: KIFFClient.AgentDraft) -> Bool {
+        draft.cards?.isEmpty == true && (draft.mayDo?.isEmpty ?? true)
     }
 
     private func lines(_ lines: [String]) -> some View {

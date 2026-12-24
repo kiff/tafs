@@ -1,0 +1,1 @@
+- **tafs cloud:** two refusal notes read better: the Latvian one no longer assumes your gender, and the French one is spaced as French is.

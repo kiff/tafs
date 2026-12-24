@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import Network
 import SwiftUI
 import UserNotifications
 
@@ -254,6 +255,9 @@ final class AppModel: ObservableObject {
     /// How many held calls KIFF listed that this app couldn't read: they still wait, and Needs you says so
     /// (`needs_you.held_unread`) without showing them.
     @Published private(set) var heldUnread = 0
+    /// The last read of the asks computers sent this phone (`GET /v1/me/asks?for=me`) failed: Needs you says so, with Try
+    /// again, and never draws an old list as if it were read. A read that answers clears it; a sign-out leaves nothing.
+    @Published private(set) var asksUnread = false
     @Published private(set) var record: [RecordEntry] = []
     @Published private(set) var refreshing = false
     /// The tafs tafs cloud runs for this account, by the KIFF agent they act as.
@@ -866,30 +870,6 @@ final class AppModel: ObservableObject {
     static let keyedAccount = "kiff.session-keyed"
     static let approvalKeyedAccount = "kiff.session-approval-keyed"
 
-    /// Starts signing in with this phone's signing key, so KIFF accepts its answers
-    /// only with that key's signature. A connection iOS dropped while the app was away
-    /// (`networkConnectionLost`) is tried again before it counts as a failure.
-    func startSignIn() async throws -> KIFFClient.DeviceStart {
-        signInNudged = false
-        var tries = 0
-        while true {
-            do {
-                // A device without a Secure Enclave holds no key: it signs in without one,
-                // and KIFF takes a platform only with a key.
-                let key = signer.publicKeyDER
-                let approvalKey = signer.approvalPublicKeyDER
-                return try await kiff.startDeviceSignIn(publicKey: key.isEmpty ? nil : key,
-                                                        approvalPublicKey: key.isEmpty || approvalKey.isEmpty ? nil : approvalKey,
-                                                        deviceName: Words.Settings.Devices.thisDeviceName(device: "\(ThisDevice.kind)"),
-                                                        platform: key.isEmpty ? nil : ThisDevice.platform,
-                                                        kind: ThisDevice.kiffKind)
-            } catch where Self.transient(error) && tries < 2 {
-                tries += 1
-                try await Task.sleep(nanoseconds: 500_000_000)
-            }
-        }
-    }
-
     /// How long a sign-in poll waits before asking KIFF again, at least; and how often it
     /// looks whether the app came back meanwhile.
     var signInSlice: UInt64 = 500_000_000
@@ -900,34 +880,6 @@ final class AppModel: ObservableObject {
     /// The app came back to the foreground: the sign-in asks KIFF again at once, so an
     /// approval made in the browser signs the phone in without a wait.
     func nudgeSignIn() { signInNudged = true }
-
-    /// Polls until the person approves the code in KIFF, then loads their Cards. It keeps
-    /// polling through a dropped connection or a KIFF error until the code expires: iOS
-    /// closes the app's sockets while the owner approves in the browser.
-    func finishSignIn(_ start: KIFFClient.DeviceStart, startedAt: Date? = nil) async throws {
-        var interval = UInt64(max(start.interval, signInMinimumInterval)) * 1_000_000_000
-        let deadline = (startedAt ?? clock()).addingTimeInterval(TimeInterval(start.expiresIn))
-        while clock() < deadline {
-            var waited: UInt64 = 0
-            while waited < interval && !signInNudged {
-                try await Task.sleep(nanoseconds: min(signInSlice, interval - waited))
-                waited += signInSlice
-            }
-            signInNudged = false
-            do {
-                let token = try await kiff.pollDeviceToken(deviceCode: start.deviceCode)
-                try await takeSession(token, stopped: Task.isCancelled)
-                return
-            } catch KIFFClient.KIFFError.authorizationPending {
-                continue
-            } catch KIFFClient.KIFFError.slowDown {
-                interval += 5_000_000_000
-            } catch where Self.transient(error) {
-                continue
-            }
-        }
-        throw KIFFClient.KIFFError.expired
-    }
 
     // MARK: Signing in inside the app (docs/onboarding.md)
 
@@ -957,17 +909,24 @@ final class AppModel: ObservableObject {
             }
             (code, verifier) = (try AppSignIn.code(from: callback, state: state), pkce.verifier)
         }
+        // Stopped meanwhile (the box unticked): no code is traded.
+        try Task.checkCancellation()
         keptAppCode = nil
         let key = signer.publicKeyDER
         let approvalKey = signer.approvalPublicKeyDER
         let token: KIFFClient.DeviceToken
         do {
-            token = try await kiff.appToken(code: code, verifier: verifier, termsVersion: termsVersion,
-                                            publicKey: key.isEmpty ? nil : key,
-                                            approvalPublicKey: key.isEmpty || approvalKey.isEmpty ? nil : approvalKey,
-                                            deviceName: Words.Settings.Devices.thisDeviceName(device: "\(ThisDevice.kind)"),
-                                            platform: key.isEmpty ? nil : ThisDevice.platform,
-                                            kind: ThisDevice.kiffKind)
+            // Once sent, KIFF's answer is heard to its end, in a task an untick can't cancel: a session KIFF made as
+            // the box was unticked is then ended at KIFF (`takeSession`), never dropped with nobody ending it.
+            let kiff = kiff, name = Words.Settings.Devices.thisDeviceName(device: "\(ThisDevice.kind)")
+            let exchange = Task {
+                try await kiff.appToken(code: code, verifier: verifier, termsVersion: termsVersion,
+                                        publicKey: key.isEmpty ? nil : key,
+                                        approvalPublicKey: key.isEmpty || approvalKey.isEmpty ? nil : approvalKey,
+                                        deviceName: name, platform: key.isEmpty ? nil : ThisDevice.platform,
+                                        kind: ThisDevice.kiffKind)
+            }
+            token = try await exchange.value
         } catch KIFFClient.KIFFError.termsOutdated {
             // KIFF answers this before spending the code: kept, in memory only, for the new tick.
             keptAppCode = KeptAppCode(code: code, verifier: verifier, at: clock())
@@ -1023,7 +982,7 @@ final class AppModel: ObservableObject {
     }
 
     /// The terms version the welcome's tick agreed to (`Onboarding`), sent with every pairing claim so KIFF records the
-    /// consent for this device; nil while the new onboarding is off, and the claim is as it was.
+    /// consent for this device. A claim needs it: with none (the sheet closed, the box unticked), nothing is claimed.
     var pairingTermsVersion: String?
 
     /// The pairing sheet closed (done, Cancel, a swipe or changed terms): no ticked version outlives it.
@@ -1041,9 +1000,18 @@ final class AppModel: ObservableObject {
                 waited += signInSlice
             }
             do {
-                let token = try await kiff.claimPairing(nonce: start.offer.nonce, pub: start.offer.pub, proof: start.proof,
-                                                        termsVersion: pairingTermsVersion)
-                try await takeSession(token, stopped: Task.isCancelled)
+                // Read at each claim, where a claim without it is refused: the sheet closed or the box unticked
+                // (`pairingClosed`) leaves none, and the pairing stops.
+                guard let termsVersion = pairingTermsVersion else { throw CancellationError() }
+                // Heard to its end, as Continue's exchange is: a claim KIFF granted as the sheet closed is ended there.
+                let kiff = kiff
+                let claim = Task {
+                    try await kiff.claimPairing(nonce: start.offer.nonce, pub: start.offer.pub, proof: start.proof,
+                                                termsVersion: termsVersion)
+                }
+                let token = try await claim.value
+                // A claim KIFF answered after the sheet closed or the box was unticked (no version now) isn't kept.
+                try await takeSession(token, stopped: Task.isCancelled || pairingTermsVersion == nil)
                 pairingTermsVersion = nil
                 return
             } catch KIFFClient.KIFFError.authorizationPending {
@@ -1062,7 +1030,9 @@ final class AppModel: ObservableObject {
     /// the way the person chose can land and nothing is left half-held. Throws `CancellationError` then.
     func takeSession(_ token: KIFFClient.DeviceToken, stopped: Bool) async throws {
         guard !stopped else {
-            try? await kiff.signOut(bearer: token.accessToken)
+            // In its own task: the way in was usually stopped by cancelling its task, which would cancel this too.
+            let kiff = kiff
+            await Task { try? await kiff.signOut(bearer: token.accessToken) }.value
             throw CancellationError()
         }
         await useSession(token.accessToken, tenant: token.tenant, viewOnly: token.viewOnly)
@@ -1117,16 +1087,14 @@ final class AppModel: ObservableObject {
         doorsOffered = []
         grants = []; planqueReadFor = nil
         // A computer's asks are this account's: none is drawn or answered under the next one.
-        asks = []; askFrames = [:]; askError = nil
+        asks = []; askFrames = [:]; askUnchecked = []; askError = nil
         connectApps = nil; connectStart = nil; connectAppsQuery = ""; connectAppsRequest = nil
         clearingRemoved = false; clearNote = nil
         grantsReadFor = []
         refusedRequests = []
         setupStream?.cancel(); setupStream = nil; setupLive = nil
         setupTaf = nil; coachTalkedFirst = false; dataExport = nil; dataExportOn = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; kindPicks = [:]; kindPreviews = [:]; kindPickWhy = [:]; reaskCards = [:]; reaskAsks = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
-        setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
-        // KIFF's preview of built Cards still on screen is Cancel: nothing of it is signed for another account.
-        answerBuiltCards(false)
+        setupUnsent = []; setupBoxes = [:]; setupBoxMoves = [:]; setupFreshSent = nil; setupSendingFrom = [:]; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
         usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
         groups = []; people = []; access = [:]; peopleError = nil; peopleLastRead = nil; sharesByAgent = [:]; sharesLastRead = [:]
@@ -1136,7 +1104,7 @@ final class AppModel: ObservableObject {
         voice.signedOut()
         accountGeneration += 1
         chatPlanNeeded = [:]; setupPlanNeeded = nil
-        tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; otherAgents = []; held = []; heldUnread = 0; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
+        tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; otherAgents = []; held = []; heldUnread = 0; asksUnread = false; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
         alertsReady = nil
         canAnswerHolds = nil
         // The first run, in the same step that shows Home, so it never comes later over a screen already in use: once per
@@ -2320,16 +2288,14 @@ final class AppModel: ObservableObject {
         doorsOffered = []
         grants = []; planqueReadFor = nil
         // A computer's asks are this account's: none is drawn or answered under the next one.
-        asks = []; askFrames = [:]; askError = nil
+        asks = []; askFrames = [:]; askUnchecked = []; askError = nil
         connectApps = nil; connectStart = nil; connectAppsQuery = ""; connectAppsRequest = nil
         clearingRemoved = false; clearNote = nil
         grantsReadFor = []
         refusedRequests = []
         setupStream?.cancel(); setupStream = nil; setupLive = nil
         setupTaf = nil; coachTalkedFirst = false; dataExport = nil; dataExportOn = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; kindPicks = [:]; kindPreviews = [:]; kindPickWhy = [:]; reaskCards = [:]; reaskAsks = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
-        setupUnsent = []; setupDraft = ""; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
-        // KIFF's preview of built Cards still on screen is Cancel: nothing of it is signed for another account.
-        answerBuiltCards(false)
+        setupUnsent = []; setupBoxes = [:]; setupBoxMoves = [:]; setupFreshSent = nil; setupSendingFrom = [:]; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
         usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
         groups = []; people = []; access = [:]; peopleError = nil; peopleLastRead = nil; sharesByAgent = [:]; sharesLastRead = [:]
@@ -2347,7 +2313,7 @@ final class AppModel: ObservableObject {
         Keychain.delete(Self.alertHandoffAccount)
         store?.clear()
         chatPlanNeeded = [:]; setupPlanNeeded = nil
-        tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; held = []; heldUnread = 0; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
+        tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; held = []; heldUnread = 0; asksUnread = false; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
         scriptPosition = [:]; templateOf = [:]
         mode = .signedOut
         notifyHeld()
@@ -3726,15 +3692,25 @@ final class AppModel: ObservableObject {
     func loadAsks() async {
         guard mode == .kiff else { return }
         let gen = accountGeneration
-        guard let read = try? await kiff.asksForMe() else { return }
+        guard let read = try? await kiff.asksForMe() else {
+            if gen == accountGeneration { asksUnread = true }
+            return
+        }
         var frames: [String: AskFrame] = [:]
-        for ask in read { if let frame = await askFrame(ask) { frames[ask.id] = frame } }
+        var unchecked: Set<String> = []
+        for ask in read { if let frame = await askFrame(ask, unchecked: &unchecked) { frames[ask.id] = frame } }
         guard gen == accountGeneration else { return }
         askFrames = frames
+        askUnchecked = unchecked
         asks = read
+        asksUnread = false
     }
 
-    private func askFrame(_ ask: Ask) async -> AskFrame? {
+    /// The asks for a connection whose digest this phone couldn't work out over planque's own words: no frame, and the card says
+    /// so (`approval.digest_unchecked`) in place of "can't be approved here".
+    @Published private(set) var askUnchecked: Set<String> = []
+
+    private func askFrame(_ ask: Ask, unchecked: inout Set<String>) async -> AskFrame? {
         guard let act = askAct(ask) else { return nil }
         do {
             switch act {
@@ -3744,7 +3720,11 @@ final class AppModel: ObservableObject {
                 guard let fields = Asks.bodyFields(ask), fields.keys.allSatisfy({ $0 == "version" }),
                       let named = (fields["version"] as? String) ?? (fields["version"] as? NSNumber)?.stringValue else { return nil }
                 let draft = try await kiff.draft(id: id)
-                guard !(draft.cards ?? []).isEmpty, draft.version == named else { return nil }
+                guard let cards = draft.cards, draft.version == named else { return nil }
+                // A taf with no app: its Cards read and none, still a draft at the version named, is approved as the phone's own
+                // Coach approves it (the shared table's N1). Cards unread (null or absent) get no frame (N2), and nor does a draft
+                // signed or ended another way.
+                if cards.isEmpty, draft.status != "draft" { return nil }
                 return .draft(draft)
             // A switch's `stop_blocking` or `redraft`, and going live's `check`, aren't drawn: a body that asks for any of
             // them, or for anything else, gets no frame.
@@ -3770,8 +3750,24 @@ final class AppModel: ObservableObject {
                 // this phone's own approve body byte for byte the ask's. Anything else is Decline only.
                 // KIFF closes the ask only on the approval key's signature: a phone without one draws Decline only.
                 guard tenant == kiffTenant, sessionHasApprovalKey else { return nil }
-                await refreshConnections()
-                guard let grant = Self.grantAskFrame(grants.first { $0.id == id }, ask: ask, tenant: tenant, own: kiffTenant) else { return nil }
+                // Read by the ask's own digest (kiff/planque#1010): planque answers in the words that digest is of, which are
+                // the computer's language when it reads planque in another, and this phone works the digest out again over
+                // them. A digest planque refuses, or one that doesn't check here, is never drawn: the card says so.
+                guard let fields = Asks.bodyFields(ask), let digest = fields["digest"] as? String, !digest.isEmpty else { return nil }
+                planque.tenant = tenant
+                let signer = self.signer
+                let read: PlanqueClient.Grant?
+                do {
+                    read = try await planque.grant(id, digest: digest, signedBy: { try signer.signConfirmed($0) })
+                } catch PlanqueClient.PlanqueError.server(let status, _, _) where status == 404 {
+                    unchecked.insert(ask.id)
+                    return nil
+                }
+                guard let checked = Self.askedGrant(read, digest: digest) else {
+                    unchecked.insert(ask.id)
+                    return nil
+                }
+                guard let grant = Self.grantAskFrame(checked, ask: ask, tenant: tenant, own: kiffTenant) else { return nil }
                 // A profile's words are read here, as the phone's own approval card reads them, and drawn before Approve; unread,
                 // Decline only.
                 if grant.profile != nil {
@@ -3790,6 +3786,13 @@ final class AppModel: ObservableObject {
     /// The grant a computer's connection ask is drawn from (3.1): this phone's own read of it, on its own account, a request
     /// nobody answered whose digest is planque's, and this phone's own approve body byte for byte the ask's. Else none:
     /// Decline only.
+    /// The grant planque answered for an ask's digest, only where this phone worked that same digest out again over the words
+    /// that came (`digestMatches`): never one whose words it couldn't check, nor another digest than the ask's.
+    static func askedGrant(_ read: PlanqueClient.Grant?, digest: String) -> PlanqueClient.Grant? {
+        guard let read, read.digestMatches, read.digest == digest else { return nil }
+        return read
+    }
+
     static func grantAskFrame(_ grant: PlanqueClient.Grant?, ask: Ask, tenant: String, own: String?) -> PlanqueClient.Grant? {
         guard let grant, let own, tenant == own, grant.status == "pending", grant.digestMatches,
               (try? PlanqueClient.askedApproveBody(grant)) == Data(ask.body.utf8) else { return nil }
@@ -3965,6 +3968,9 @@ final class AppModel: ObservableObject {
             }
         } catch {
             askError = Words.NeedsYou.Refused.other(why: "\(error.localizedDescription)")
+            // Refused, most often because the ask changed or ended meanwhile: the list is read again, so a row that's gone
+            // leaves and one still open stays, with what was said.
+            if gen == accountGeneration { await loadAsks() }
             return false
         }
         await loadAsks()
@@ -3987,6 +3993,9 @@ final class AppModel: ObservableObject {
             try await kiff.declineAsk(ask.id, signedBy: { try signer.signConfirmed($0) })
         } catch {
             askError = Words.NeedsYou.Refused.other(why: "\(error.localizedDescription)")
+            // Refused, most often because the ask changed or ended meanwhile: the list is read again, so a row that's gone
+            // leaves and one still open stays, with what was said.
+            if gen == accountGeneration { await loadAsks() }
             return false
         }
         await loadAsks()
@@ -5134,6 +5143,8 @@ final class AppModel: ObservableObject {
         // What tafs cloud did with its connections: ended (said once), or not (named among the
         // steps left). The list of connections is read again either way, with no signature.
         cards = Self.removalCards(revoked, removal)
+        // Nothing is written to a removed taf again: its box goes.
+        setupBoxes[Self.tafBoxKey(tafID)] = nil
         await refreshConnections()
         guard gen == accountGeneration else { return nil }
         guard removal.done else {
@@ -6774,6 +6785,18 @@ final class AppModel: ObservableObject {
     @Published var chatPlanNeeded: [UUID: String] = [:]
     /// How long a sample taf takes to answer; tests set it to zero, and the UI tests slow it.
     var sampleReplyDelay: UInt64 = Screenshots.sampleReplySeconds.map { UInt64($0 * 1_000_000_000) } ?? 700_000_000
+    /// How many parts a UI test has let the stepped sample answer go on to (`Screenshots.sampleReplyStepped`).
+    private(set) var sampleStepsGiven = 0
+    /// A UI test saw the sample answer's part: it goes on to the next.
+    func sampleNextStep() { sampleStepsGiven += 1 }
+    /// Waits for the UI test's `n`th step, at most five minutes; false once the session changed or the sample ended.
+    private func sampleStep(_ n: Int, current: () -> Bool) async -> Bool {
+        for _ in 0..<3000 where sampleStepsGiven < n {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            guard current(), mode == .sample else { return false }
+        }
+        return current() && mode == .sample
+    }
 
     static let chatLimit = 2000
 
@@ -6882,7 +6905,19 @@ final class AppModel: ObservableObject {
                 return current() && mode == .sample
             }
             chatStates[tafID, default: ChatState()].live = LiveAnswer(started: started)
-            if beat > 0 {
+            if Screenshots.sampleReplyStepped {
+                // Each part stays until the UI test has seen it: working (step 1), then writing (step 2), then done.
+                let first = sampleStepsGiven
+                chatStates[tafID]?.live?.thinking += Words.Sample.Reply.lookingLately
+                chatStates[tafID]?.live?.began("memory", words: tafActivityWords("memory"), call: "sample-1")
+                guard await sampleStep(first + 1, current: current) else { return .notTried }
+                chatStates[tafID]?.live?.ended("sample-1", .done)
+                let words = reply.split(separator: " ", omittingEmptySubsequences: false)
+                chatStates[tafID]?.live?.text = words.prefix(max(1, words.count / 2)).joined(separator: " ")
+                chatStates[tafID]?.live?.thinking = ""
+                guard await sampleStep(first + 2, current: current) else { return .notTried }
+                chatStates[tafID]?.live?.text = words.joined(separator: " ")
+            } else if beat > 0 {
                 for line in [Words.Sample.Reply.lookingLately, Words.NeedsYou.answerNamesEach] {
                     guard await wait() else { return .notTried }
                     chatStates[tafID]?.live?.thinking += line
@@ -7022,7 +7057,11 @@ final class AppModel: ObservableObject {
         return cloudTaf(for: tafID)?.id
     }
 
-    func files(_ key: String) -> [PendingFile] { chatFiles[key] ?? [] }
+    func files(_ key: String) -> [PendingFile] { chatFiles[fileStore(key)] ?? [] }
+
+    /// Where a chat's files are kept: a taf's by its id; Coach's, named `setupFiles` by callers, for each conversation
+    /// (`setupFilesKey`), as its box is. A key already taken (`setupFilesKey` captured at Send) passes through.
+    private func fileStore(_ key: String) -> String { key == Self.setupFiles ? setupFilesKey : key }
 
     /// Coach improving a taf holds the files in its tray back: an improvement's first message carries none, since
     /// tafs cloud adds the taf's context to it. The words go alone, the files wait for the next message (once
@@ -7040,20 +7079,77 @@ final class AppModel: ObservableObject {
             fileNotices[key] = Words.Chat.messageCarriesMostFiles(perMessage: "\(FilePrep.perMessage)")
             return
         }
-        let pending = PendingFile(id: UUID(), name: file.name, mediaType: file.mediaType, thumbnail: file.thumbnail, state: .uploading)
-        chatFiles[key, default: []].append(pending)
+        let pending = PendingFile(id: UUID(), name: file.name, mediaType: file.mediaType, thumbnail: file.thumbnail, state: .uploading,
+                                  data: file.data, preview: ChatPhotos.isPhoto(file.mediaType) ? file.data : nil)
+        // The conversation it was picked in: the upload may end after another is on screen.
+        let store = fileStore(key)
+        chatFiles[store, default: []].append(pending)
+        await upload(pending.id, file.data, name: file.name, mediaType: file.mediaType, target: target, store: store)
+    }
+
+    /// Sends one tray file's bytes up and says how it went, wherever its tray is by then. A file the network kept from
+    /// going says so in our own words, keeps its bytes, and goes again by itself once the network is back.
+    private func upload(_ id: UUID, _ data: Data, name: String, mediaType: String, target: String, store: String) async {
         let gen = accountGeneration
         let state: PendingFile.State
+        var offline = false
         do {
-            let (ref, upload) = try await cloud.attach(target, mediaType: file.mediaType, name: file.name, size: file.data.count,
-                                                       sha256: FilePrep.sha256(file.data))
-            try await cloud.upload(file.data, to: upload)
+            let (ref, upload) = try await cloud.attach(target, mediaType: mediaType, name: name, size: data.count, sha256: FilePrep.sha256(data))
+            try await cloud.upload(data, to: upload)
             state = .ready(ref)
         } catch {
-            state = .failed(error.localizedDescription)
+            offline = Self.isOffline(error)
+            state = .failed(offline ? Words.SignIn.Relink.noConnection : error.localizedDescription)
         }
-        guard gen == accountGeneration, let i = chatFiles[key]?.firstIndex(where: { $0.id == pending.id }) else { return }
-        chatFiles[key]?[i].state = state
+        // Wherever the file is now: its conversation may have been named meanwhile, and its box moved with it.
+        let at = chatFiles.first(where: { $0.value.contains { $0.id == id } })?.key ?? store
+        guard gen == accountGeneration, let i = chatFiles[at]?.firstIndex(where: { $0.id == id }) else { return }
+        chatFiles[at]?[i].state = state
+        chatFiles[at]?[i].waitsForNetwork = offline
+        // Up: its bytes aren't needed again.
+        if case .ready = state { chatFiles[at]?[i].data = nil }
+        if offline { watchNetworkForFiles() }
+    }
+
+    /// A failure for want of a network, not an answer from tafs cloud or storage.
+    nonisolated static func isOffline(_ error: Error) -> Bool {
+        let network: Set<URLError.Code> = [.networkConnectionLost, .notConnectedToInternet, .timedOut, .cannotConnectToHost,
+                                           .cannotFindHost, .dnsLookupFailed, .dataNotAllowed, .internationalRoamingOff]
+        return (error as? URLError).map { network.contains($0.code) } ?? false
+    }
+
+    /// A tray file that didn't go up goes again, at once: the person tapped it.
+    func retryFile(_ id: UUID, in key: String) async {
+        let store = fileStore(key)
+        // Coach's trays are kept for each conversation ("setup@<box>"), and all go up to Coach's own target.
+        let chat = store.hasPrefix(Self.setupFiles + "@") ? Self.setupFiles : store
+        guard let target = filesTarget(chat), let i = chatFiles[store]?.firstIndex(where: { $0.id == id }),
+              let file = chatFiles[store]?[i], case .failed = file.state, let data = file.data else { return }
+        chatFiles[store]?[i].state = .uploading
+        chatFiles[store]?[i].waitsForNetwork = false
+        await upload(id, data, name: file.name, mediaType: file.mediaType, target: target, store: store)
+    }
+
+    /// Every tray file the network kept from going goes again: the network is back.
+    func retryFilesWaitingForNetwork() async {
+        for (store, files) in chatFiles {
+            for file in files where file.waitsForNetwork { await retryFile(file.id, in: store) }
+        }
+    }
+
+    /// Watches for the network to come back once a file failed for want of it; one watch for the app.
+    private var filesNetwork: NWPathMonitor?
+    /// Off in the tests, which call `retryFilesWaitingForNetwork` themselves.
+    static var watchesNetworkForFiles = true
+    private func watchNetworkForFiles() {
+        guard Self.watchesNetworkForFiles, filesNetwork == nil else { return }
+        let monitor = NWPathMonitor()
+        monitor.pathUpdateHandler = { [weak self] path in
+            guard path.status == .satisfied else { return }
+            Task { @MainActor in await self?.retryFilesWaitingForNetwork() }
+        }
+        monitor.start(queue: .global(qos: .utility))
+        filesNetwork = monitor
     }
 
     /// A file picked that can't be attached: said in the tray, never uploaded.
@@ -7062,8 +7158,19 @@ final class AppModel: ObservableObject {
     }
 
     func removeFile(_ id: UUID, from key: String) {
+        let key = fileStore(key)
         chatFiles[key]?.removeAll { $0.id == id }
         if chatFiles[key]?.isEmpty == true { chatFiles[key] = nil }
+    }
+
+    /// A file taken out wherever it waits: the tray it was picked in, even when Coach's chat shown now is another one, or
+    /// its tray moved to a new key. A photo opened from the tray is removed this way, never by the key of the chat on
+    /// screen when Remove is pressed.
+    func removePicked(_ id: UUID) {
+        for key in chatFiles.keys where chatFiles[key]?.contains(where: { $0.id == id }) == true {
+            chatFiles[key]?.removeAll { $0.id == id }
+            if chatFiles[key]?.isEmpty == true { chatFiles[key] = nil }
+        }
     }
 
     /// Whether the chat's files are all up: a message waits for the ones still going.
@@ -7071,15 +7178,27 @@ final class AppModel: ObservableObject {
         files(key).contains { $0.state == .uploading }
     }
 
-    /// Whether Send waits: while any file is still going up, words or not, so a message never
-    /// goes without a file just attached; and while files are ready but the taf (or Coach) is
-    /// at work, since files go with a message of their own, never into a run.
+    /// Whether a file in the chat's tray didn't go up: Send waits until it's tried again and up, or taken out.
+    func filesFailed(_ key: String) -> Bool {
+        files(key).contains { if case .failed = $0.state { return true } else { return false } }
+    }
+
+    /// Why Send waits on a file that didn't go up, in the tray's own words; nil when none failed.
+    func failedFileWords(_ key: String) -> String? {
+        for file in files(key) { if case .failed(let why) = file.state { return why } }
+        return nil
+    }
+
+    /// Whether Send waits: while any file is still going up or didn't go up, words or not, so a message never goes
+    /// without a file the person sees in its tray (the owner, on 1.3.7: a photo left out, and nothing said); and while
+    /// files are ready but the taf (or Coach) is at work, since files go with a message of their own, never into a run.
     func holdsSend(_ key: String, thinking: Bool) -> Bool {
-        filesUploading(key) || (thinking && files(key).contains { $0.ref != nil })
+        filesUploading(key) || filesFailed(key) || (thinking && files(key).contains { $0.ref != nil })
     }
 
     /// The chat's ready files, taken for the message being sent. Ones that failed stay in the tray.
     func takeFiles(_ key: String) -> [PendingFile] {
+        let key = fileStore(key)
         let ready = files(key).filter { $0.ref != nil }
         chatFiles[key] = files(key).filter { $0.ref == nil }
         if chatFiles[key]?.isEmpty == true { chatFiles[key] = nil }
@@ -7089,6 +7208,7 @@ final class AppModel: ObservableObject {
     /// Puts back files a message didn't take, ahead of any picked since.
     func putBackFiles(_ taken: [PendingFile], _ key: String) {
         guard !taken.isEmpty else { return }
+        let key = fileStore(key)
         chatFiles[key] = taken + files(key)
     }
 
@@ -7121,6 +7241,12 @@ final class AppModel: ObservableObject {
 
     /// An opened attachment's folder under `openedFiles`: tafs cloud's id kept to ASCII letters, digits, `_` and `-`, so an id
     /// such as `../../Library` stays one folder inside it (as Android's `openFile`, tafs#1737). An id with nothing left is `file`.
+    /// Where `openFile` writes a file's copy: its own folder by tafs cloud's id, under its name.
+    static func keptCopy(_ ref: TafsCloud.AttachmentRef) -> URL {
+        openedFiles.appendingPathComponent(openedFolder(ref.id), isDirectory: true)
+            .appendingPathComponent(FileText.name(ref.name, fallback: "file"))
+    }
+
     static func openedFolder(_ id: String) -> String {
         let kept = String(id.unicodeScalars.filter { $0.isASCII && (CharacterSet.alphanumerics.contains($0) || $0 == "_" || $0 == "-") })
         return kept.isEmpty ? "file" : kept
@@ -7130,17 +7256,23 @@ final class AppModel: ObservableObject {
     /// own name, removed by the system. Nil when it couldn't be read; the notice says why. Neither tafs cloud's id nor the
     /// file's name can reach outside `openedFiles`: the id is one plain folder (`openedFolder`), and the name its last part
     /// (`FileText.name`), a bare `.` or `..` read as `file`.
-    func openFile(_ ref: TafsCloud.AttachmentRef, in key: String) async -> URL? {
+    /// `quietly`: a photo the thread reads as it draws it says nothing when it can't; a tap on it says why.
+    func openFile(_ ref: TafsCloud.AttachmentRef, in key: String, quietly: Bool = false) async -> URL? {
         let target = key == Self.setupFiles ? setupTaf?.id : UUID(uuidString: key).flatMap { cloudTaf(for: $0)?.id }
         guard mode == .kiff, let target else { return nil }
+        // A photo the thread already drew is read once: the copy it wrote is the one that opens and is shared.
+        let url = Self.keptCopy(ref)
+        if FileManager.default.fileExists(atPath: url.path) { return url }
+        // Read after a sign-out, it's the session before's: nothing is written where the next one would find it.
+        let gen = accountGeneration
         do {
             let data = try await cloud.attachment(target, file: ref.id)
-            let dir = Self.openedFiles.appendingPathComponent(Self.openedFolder(ref.id), isDirectory: true)
-            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            let url = dir.appendingPathComponent(FileText.name(ref.name, fallback: "file"))
+            guard gen == accountGeneration else { return nil }
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try data.write(to: url, options: [.atomic, .completeFileProtection])
             return url
         } catch {
+            guard gen == accountGeneration, !quietly else { return nil }
             fileNotices[key] = Words.Chat.File.notOpened(file: "\(ref.name)", why: "\(error.localizedDescription)")
             return nil
         }
@@ -9124,7 +9256,15 @@ final class AppModel: ObservableObject {
         let grant: PlanqueClient.Grant
         var draft: KIFFClient.AgentDraft?
         do {
-            guard let found = try await planque.grants().first(where: { $0.id == grantID }) else {
+            // A computer's ask is read by the digest drawn for it (kiff/planque#1010), in the words that digest is of: planque's
+            // list is in this phone's language, whose digest isn't the one drawn when the computer asked in another.
+            let read: PlanqueClient.Grant?
+            if ask != nil, let shown {
+                read = try await planque.grant(grantID, digest: shown, signedBy: { try signer.signConfirmed($0) })
+            } else {
+                read = try await planque.grants().first(where: { $0.id == grantID })
+            }
+            guard let found = read else {
                 lastError = Words.Connect.noSuchConnection
                 return nil
             }
@@ -9761,10 +9901,133 @@ final class AppModel: ObservableObject {
     /// What a send's failure says of a halt: tafs cloud's `halted`, or nil for any other failure.
     nonisolated static func haltOf(_ error: Error) -> String? { (error as? TafsCloud.CloudError)?.halted }
     @Published private(set) var setupUnsent: [UnsentMessage] = []
-    /// What the owner is typing to Coach, not sent yet (kiff/tafs#245, item 3): kept here, not in the
-    /// chat's view, so closing Coach mode, opening it again or switching tabs keeps it, as a
-    /// taf's chat does. Only Send or the owner clears it; a new account starts empty.
-    @Published var setupDraft = ""
+    /// What the owner is typing to Coach, not sent yet (kiff/tafs#245, item 3), for each conversation (`setupBoxKey`):
+    /// kept here, not in the chat's view, so closing Coach mode, opening it again or switching tabs keeps it, and
+    /// another conversation opens with its own box, as Android's, Linux's and Windows'. Only Send or the owner clears
+    /// one; a new account starts with none.
+    @Published private(set) var setupBoxes: [String: String] = [:]
+    /// A taf's own chat's box, in the same store as Coach's, by "taf:<id>": leaving its chat for another conversation and
+    /// coming back finds what was typed, as Coach's does (the owner, on 1.3.7). Only Send or the owner clears it; signing
+    /// out clears it with Coach's; a removed taf's goes with it.
+    nonisolated static func tafBoxKey(_ tafID: UUID) -> String { "taf:" + tafID.uuidString }
+    func tafDraft(_ tafID: UUID) -> String { setupBoxes[Self.tafBoxKey(tafID)] ?? "" }
+    func setTafDraft(_ words: String, for tafID: UUID) { setupBoxes[Self.tafBoxKey(tafID)] = words.isEmpty ? nil : words }
+    /// A message that didn't go comes back to its taf's box, before whatever was typed there since, as Coach's give-back.
+    func giveBackTafDraft(_ words: String, to tafID: UUID) {
+        guard !words.isEmpty else { return }
+        let key = Self.tafBoxKey(tafID)
+        setupBoxes[key] = [words, setupBoxes[key]].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n")
+    }
+    /// The box of the conversation on screen.
+    var setupDraft: String {
+        get { setupBoxes[setupBoxKey] ?? "" }
+        set { setupBoxes[setupBoxKey] = newValue.isEmpty ? nil : newValue }
+    }
+    /// The conversation on screen, as its box's key: a chat by its session; a new one, while nothing went from it, by the taf
+    /// it improves (`setupNewKey`), so leaving it and starting another on the same taf finds what was typed, and another
+    /// taf's never does; a new one whose first message went, its own "sending:<n>" until tafs cloud names it; before any is
+    /// chosen, "latest", which goes to the newest chat once read.
+    var setupBoxKey: String {
+        if let setupChat { return "chat:" + setupChat }
+        if setupFresh { return setupFreshSent == setupConversationGeneration ? "sending:\(setupConversationGeneration)" : setupNewKey }
+        return "latest"
+    }
+    /// A new conversation's box before anything went from it: one for each taf it improves, and one for a plain new one.
+    private var setupNewKey: String { "new:" + (setupImproving.map { "\($0.id)" } ?? "") }
+    /// The new-conversation box each "sending:<n>" box came from, so words that come back go to that taf's new one.
+    private var setupSendingFrom: [String: String] = [:]
+    /// The same conversation, as the key its files are kept under (`chatFiles`).
+    var setupFilesKey: String { Self.setupFiles + "@" + setupBoxKey }
+    /// The new conversation whose first message went, by its number: its box is its own from then on.
+    private var setupFreshSent: Int?
+    /// Where each box went when its conversation was named or moved, so words given back to a box taken at Send follow it.
+    private var setupBoxMoves: [String: String] = [:]
+    /// A box's key now, after the moves since it was taken.
+    private func currentSetupBox(_ key: String) -> String {
+        var key = key
+        for _ in 0..<16 { guard let next = setupBoxMoves[key] else { break }; key = next }
+        return key
+    }
+    /// The box a message goes from, taken at Send: a new conversation's first message gives it a box of its own, with its
+    /// tray, so a next new conversation opens empty even while this one's message is on its way.
+    func takeSetupBox() -> String {
+        if setupFresh, setupFreshSent != setupConversationGeneration {
+            let new = "sending:\(setupConversationGeneration)"
+            setupSendingFrom[new] = setupNewKey
+            mergeSetupBox(from: setupNewKey, into: new)
+            setupFreshSent = setupConversationGeneration
+        }
+        return setupBoxKey
+    }
+    /// The same conversation got its name, or tafs cloud moved it: what's in its box goes with it, after what the new key
+    /// holds, and later give-backs to the old key follow. Opening another conversation never moves anything.
+    private func moveSetupBox(from old: String, to new: String) {
+        guard old != new else { return }
+        mergeSetupBox(from: old, into: new)
+        setupBoxMoves[old] = new
+    }
+    /// Joins one box and tray into another, nothing dropped: the words first written come first.
+    private func mergeSetupBox(from old: String, into new: String) {
+        guard old != new else { return }
+        if let words = setupBoxes[old] {
+            setupBoxes[new] = [words, setupBoxes[new]].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n")
+            setupBoxes[old] = nil
+        }
+        let (oldFiles, newFiles) = (Self.setupFiles + "@" + old, Self.setupFiles + "@" + new)
+        if let files = chatFiles[oldFiles] {
+            chatFiles[newFiles] = files + (chatFiles[newFiles] ?? [])
+            chatFiles[oldFiles] = nil
+        }
+    }
+    /// Where words given back to `box` go: the box it is now. A new conversation left with its first message not taken
+    /// can't be opened again, so its words go to the box a new conversation opens with.
+    private func giveBackTarget(_ box: String) -> String {
+        let now = currentSetupBox(box)
+        guard now.hasPrefix("sending:"), now != setupBoxKey else { return now }
+        return returnSendingBox(now)
+    }
+    /// A "sending:<n>" box whose conversation was left with nothing on its way and nothing named: back to the new-conversation
+    /// box of the taf it was for, so its words wait where a new conversation on that taf opens.
+    @discardableResult
+    private func returnSendingBox(_ key: String) -> String {
+        let back = setupSendingFrom[key] ?? "new:"
+        moveSetupBox(from: key, to: back)
+        setupSendingFrom[key] = nil
+        return back
+    }
+    /// Leaving a new conversation whose first message went: with nothing on its way any more (refused in place, say), its
+    /// box goes back to its taf's new one, since nothing would name it again. On its way, it stays apart until tafs cloud
+    /// names it or its words come back.
+    private func leavingSetupConversation() {
+        // The first box of all, before any chat was chosen, is a new conversation's in all but name: left, it's the box
+        // the next new conversation opens with, never one nothing shows again.
+        if setupChat == nil, !setupFresh { moveSetupBox(from: "latest", to: "new:"); return }
+        guard setupFresh, setupFreshSent == setupConversationGeneration, !setupSending else { return }
+        returnSendingBox(setupBoxKey)
+    }
+    /// Words a send didn't take, back in the box they were written in (`box`, taken at Send), never the one on screen if
+    /// it's another conversation's: before what's there, since they were written first. With their files, in its tray.
+    func giveBackSetup(_ words: String, files: [PendingFile] = [], to box: String) {
+        let target = giveBackTarget(box)
+        if !words.isEmpty {
+            setupBoxes[target] = [words, setupBoxes[target]].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n")
+        }
+        if !files.isEmpty { chatFiles[Self.setupFiles + "@" + target] = files + (chatFiles[Self.setupFiles + "@" + target] ?? []) }
+    }
+    /// A new conversation left with its first message on its way, which tafs cloud took by stream: the stream's first
+    /// `session` names it, and its box goes there. Nothing else of the stream is read.
+    private func nameLeftSetupBox(_ box: String, from events: AsyncThrowingStream<TafsCloud.StreamEvent, Error>, gen: Int) {
+        Task { [weak self] in
+            do {
+                for try await event in events {
+                    guard case .session(let session, _, _, _, _) = event else { continue }
+                    guard let self, gen == self.accountGeneration, !session.isEmpty else { return }
+                    self.moveSetupBox(from: self.currentSetupBox(box), to: "chat:" + session)
+                    return
+                }
+            } catch {}
+        }
+    }
     /// The recipes a new Coach conversation opens to, from tafs cloud (kiff/tafs#476); nil until
     /// read, or when they couldn't be.
     @Published var recipes: TafsCloud.Recipes?
@@ -10278,6 +10541,7 @@ final class AppModel: ObservableObject {
 
     /// A new Setup conversation: an empty chat, and the next message starts it.
     func newSetupChat() {
+        leavingSetupConversation()
         setupConversationGeneration += 1
         setupStream?.cancel(); setupStream = nil; setupLive = nil; setupSending = false
         setupContextTafID = nil
@@ -10424,6 +10688,9 @@ final class AppModel: ObservableObject {
 
     /// Reopens one of Setup's chats: it's shown alone, and messages go on in it.
     func openSetupChat(_ session: String) async {
+        leavingSetupConversation()
+        // Opened again: a move it once made (a message tafs cloud moved on after a hand-over) no longer sends its words on.
+        setupBoxMoves["chat:" + session] = nil
         setupConversationGeneration += 1
         setupStream?.cancel(); setupStream = nil; setupLive = nil; setupSending = false
         setupContextTafID = nil
@@ -10496,6 +10763,9 @@ final class AppModel: ObservableObject {
         }
         guard gen == accountGeneration else { return .notAsked }
         setupChats.removeAll { $0.session == session }
+        // Deleted for good: what was typed in it goes with it.
+        setupBoxes["chat:" + session] = nil
+        chatFiles[Self.setupFiles + "@chat:" + session] = nil
         archivedSetupChats.removeAll { $0.session == session }
         // An attachment opened from it keeps a copy on the phone, which would outlive "deleted for good": that folder is only
         // a cache, so all of it goes.
@@ -10539,8 +10809,11 @@ final class AppModel: ObservableObject {
     /// The chat a message went into is the one shown from then on, once a new one is started.
     private func settleSetupChat(_ session: String) {
         guard setupFresh else { return }
+        let before = setupBoxKey
         setupChat = session
         setupFresh = false
+        // The same conversation, now named: what's in its box follows it.
+        moveSetupBox(from: before, to: setupBoxKey)
     }
 
     /// tafs cloud started a new chat for the message just sent to the chat shown, which had
@@ -10553,8 +10826,11 @@ final class AppModel: ObservableObject {
     @discardableResult
     private func followNewSetupChat(_ session: String, newSession: Bool, sent: String?) -> Bool {
         guard newSession, !session.isEmpty, let open = setupChat, open != session else { return false }
+        let before = setupBoxKey
         setupConversationGeneration += 1
         setupChat = session
+        // The person opened nothing: tafs cloud moved their message to a new chat, and what they typed meanwhile goes with it.
+        moveSetupBox(from: before, to: setupBoxKey)
         setupFresh = false
         setupSent = setupSent.filter { $0.id == sent }
         setupThread = SetupThread(messages: setupSent)
@@ -10702,8 +10978,17 @@ final class AppModel: ObservableObject {
             setupChats = chats
             if setupChat == nil, !setupFresh, let newest = chats.max(by: { $0.updated < $1.updated }) {
                 // A chat set aside here is never the one Coach goes on in: a new conversation instead.
-                if setAsideChats.contains(newest.session) { newSetupChat(); return }
+                if setAsideChats.contains(newest.session) {
+                    // What was typed before the newest was known goes with the new conversation started in its place.
+                    let before = setupBoxKey
+                    newSetupChat()
+                    moveSetupBox(from: before, to: setupBoxKey)
+                    return
+                }
+                let before = setupBoxKey
                 setupChat = newest.session
+                // What was typed before the newest was known is that conversation's.
+                moveSetupBox(from: before, to: setupBoxKey)
             }
             if setupFresh { return }
         }
@@ -10789,7 +11074,7 @@ final class AppModel: ObservableObject {
     /// phone's key and a connector key, and Setup is started from a draft with no tools,
     /// whose key tafs cloud claims. Done before the first message, so every grant Setup
     /// asks for can be read and shown.
-    /// Coach talks before its own Cards (tafs cloud's `TAFS_COACH_TALKS_FIRST`): its first start is its agent
+    /// Coach talks before its own Cards (tafs cloud's `talks_first` start): its first start is its agent
     /// alone, a KIFF draft with no Card (`no_tools`), signed by the device key with no prompt, never the fingerprint or the
     /// approval key, and claimed by tafs cloud as ever. It grants nothing: KIFF's gateway offers an agent only the tools a
     /// Card of its own covers. So it asks for no Face ID. It goes only to a session that holds its approval key
@@ -10972,7 +11257,7 @@ final class AppModel: ObservableObject {
     }
 
     /// KIFF's lines for `start`'s draft when this phone's check of its exact bytes (and its batch's) passed; nil, and nothing is
-    /// drawn as signed nor signed, otherwise. As drawn (`Offering.visible`, as `builtCardsCheck`): the check holds KIFF's raw
+    /// drawn as signed nor signed, otherwise. As drawn (`Offering.visible`): the check holds KIFF's raw
     /// lines, but no direction character in one may reorder what the person reads before signing, and a Card with nothing
     /// visible left is unworded, so nothing is drawn as signed nor signed.
     func coachDraftSigns(_ start: TafsCloud.CoachStart) -> [[String]]? {
@@ -11050,7 +11335,10 @@ final class AppModel: ObservableObject {
     /// What a send did with a message: sent it, kept it in the thread as not sent (it
     /// was tried and failed), or didn't try (nothing to send, too long, or busy).
     enum Delivery {
-        case sent, kept, notTried
+        /// `gone`: not taken, and the account it was written in is gone (signed out, or another one in): nothing comes
+        /// back, so one person's words never reach another's box. (Another conversation open is `notTried`: the words go
+        /// back to their own conversation's box, taken at Send, never the one on screen.)
+        case sent, kept, notTried, gone
 
         /// What the person feels as their Send ends (Haptics): sent, a success tick; tried and
         /// kept unsent, a warning; not tried (nothing to send, busy), nothing more than the press.
@@ -11059,6 +11347,7 @@ final class AppModel: ObservableObject {
             case .sent: return .success
             case .kept: return .warning
             case .notTried: return nil
+            case .gone: return nil
             }
         }
     }
@@ -11078,6 +11367,8 @@ final class AppModel: ObservableObject {
         if !files.isEmpty, setupImproving != nil { return .notTried }
         // A var: a new chat tafs cloud started for this message is still this send's (`followNewSetupChat`).
         var conversation = setupConversationGeneration
+        // A new conversation's first message: left before tafs cloud names it, its box waits under this send's key.
+        let wasFresh = setupFresh, box = takeSetupBox()
         setupSending = true
         defer { if conversation == setupConversationGeneration { setupSending = false } }
         let gen = accountGeneration
@@ -11103,7 +11394,11 @@ final class AppModel: ObservableObject {
                     if conversation == setupConversationGeneration { setupAwaiting = nil }
                     throw error
                 }
-                guard gen == accountGeneration, conversation == setupConversationGeneration else { return .notTried }
+                // tafs cloud took it: it's sent, whatever is on screen or signed in by now, and never comes back to be sent twice.
+                guard gen == accountGeneration, conversation == setupConversationGeneration else {
+                    if gen == accountGeneration, wasFresh { moveSetupBox(from: currentSetupBox(box), to: "chat:" + sent.session) }
+                    return .sent
+                }
                 setupImproving = nil
                 if let id = sent.message?.id { markSetupSent(mine.id, serverID: id) }
                 settleSetupChat(sent.session)
@@ -11113,7 +11408,11 @@ final class AppModel: ObservableObject {
             // Streamed, so Setup's words show as it writes them (#60); sent plainly
             // when the stream can't open.
             if let events = try await openStream(s.id, text: text, to: setupTarget, files: files, messageID: messageID) {
-                guard gen == accountGeneration, conversation == setupConversationGeneration else { return .notTried }
+                // tafs cloud took it: sent, whatever is on screen or signed in by now.
+                guard gen == accountGeneration, conversation == setupConversationGeneration else {
+                    if gen == accountGeneration, wasFresh { nameLeftSetupBox(box, from: events, gen: gen) }
+                    return .sent
+                }
                 setupAwaiting = clock()
                 setupStreamWorks = true
                 setupLiveBefore = Set(setupThread.items.map(\.id))
@@ -11124,7 +11423,11 @@ final class AppModel: ObservableObject {
                 return .sent
             }
             let sent = try await cloud.sendMessage(s.id, text: text, to: setupTarget, files: files, messageID: messageID)
-            guard gen == accountGeneration, conversation == setupConversationGeneration else { return .notTried }
+            // tafs cloud took it: sent, whatever is on screen or signed in by now.
+            guard gen == accountGeneration, conversation == setupConversationGeneration else {
+                if gen == accountGeneration, wasFresh { moveSetupBox(from: currentSetupBox(box), to: "chat:" + sent.session) }
+                return .sent
+            }
             settleSetupChat(sent.session)
             if followNewSetupChat(sent.session, newSession: sent.newSession, sent: mine.id) { conversation = setupConversationGeneration }
             if let id = sent.message?.id { markSetupSent(mine.id, serverID: id) }
@@ -11134,20 +11437,32 @@ final class AppModel: ObservableObject {
         } catch let e as TafsCloud.CloudError where e.code == TafsCloud.aiConsentRequired {
             // Refused for want of the AI-data consent: its screen says why, and the message goes
             // back in the composer, with no Not sent row, to send once it's allowed.
-            guard gen == accountGeneration, conversation == setupConversationGeneration else { return .notTried }
+            // Not taken. Another account in by now: nothing comes back to its box.
+            guard gen == accountGeneration else { return .gone }
+            // Not taken, and another conversation open by now: the caller gives its words back to their own box, taken at
+            // Send, never this one.
+            guard conversation == setupConversationGeneration else { return .notTried }
             setupSent.removeAll { $0.id == mine.id }
             setupThread.messages.removeAll { $0.id == mine.id }
             return .notTried
         } catch let e as TafsCloud.CloudError where Self.waitsForCredits(e) != nil {
             // Coach past its fair use waits as the tafs do: its words, the message kept to send later.
-            guard gen == accountGeneration, conversation == setupConversationGeneration else { return .notTried }
+            // Not taken. Another account in by now: nothing comes back to its box.
+            guard gen == accountGeneration else { return .gone }
+            // Not taken, and another conversation open by now: the caller gives its words back to their own box, taken at
+            // Send, never this one.
+            guard conversation == setupConversationGeneration else { return .notTried }
             setupSent.removeAll { $0.id == mine.id }
             setupThread.messages.removeAll { $0.id == mine.id }
             setupError = Self.waitsForCredits(e)
             setupPlanNeeded = Self.planNeeded(e)
             return .notTried
         } catch {
-            guard gen == accountGeneration, conversation == setupConversationGeneration else { return .notTried }
+            // Not taken. Another account in by now: nothing comes back to its box.
+            guard gen == accountGeneration else { return .gone }
+            // Not taken, and another conversation open by now: the caller gives its words back to their own box, taken at
+            // Send, never this one.
+            guard conversation == setupConversationGeneration else { return .notTried }
             setupSent.removeAll { $0.id == mine.id }
             setupThread.messages.removeAll { $0.id == mine.id }
             if !files.isEmpty {
@@ -11173,6 +11488,10 @@ final class AppModel: ObservableObject {
     func submitSetup(_ text: String, files: [TafsCloud.AttachmentRef] = [], messageID: UUID? = nil) async -> Bool {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let messageID = messageID ?? UUID()
+        // What the send belongs to is taken before its first wait (Coach's start): if another conversation is opened
+        // meanwhile (Improve on another taf), nothing goes, and the words stay; if another account is in by then,
+        // nothing comes back to its box (true: there's nothing to put back).
+        let account = accountGeneration, from = setupConversationGeneration
         // Words first (docs/ios-app.md): on a phone where Coach isn't started, Send starts it,
         // behind its one prompt, and then sends. A Start that's cancelled or fails sends
         // nothing: the words stay with the composer.
@@ -11180,8 +11499,12 @@ final class AppModel: ObservableObject {
             guard !text.isEmpty || !files.isEmpty else { return false }
             // Coach talks first: its agent alone starts with no Face ID prompt, then the words go.
             if coachTalksFirst {
-                guard await startSetup(), setupTaf != nil else { return false }
-                return await deliverSetup(text, files: files, messageID: messageID) == .sent
+                let started = await startSetup()
+                guard account == accountGeneration else { return true }
+                // Another conversation opened while Coach started: nothing is sent, and the words go back to their own box.
+                guard from == setupConversationGeneration else { return false }
+                guard started, setupTaf != nil else { return false }
+                return await deliverSetup(text, files: files, messageID: messageID) != .notTried
             }
             // A phone that can't approve yet starts nothing and is asked nothing: the words stay.
             guard !approvalBlocked else { return false }
@@ -11189,6 +11512,7 @@ final class AppModel: ObservableObject {
                 // tafs cloud's first start, on Start's own screen: what's signed is drawn above the
                 // box, so Send signs it, under the one Face ID, then sends.
                 _ = await giveCoachTools()
+                guard account == accountGeneration else { return true }
                 guard setupStarted else { return false }
             } else if coachStart?.startable == true {
                 // A tafs cloud from before Start's words: the step that shows what Coach is given
@@ -11196,11 +11520,16 @@ final class AppModel: ObservableObject {
                 coachToolsAsked = true
                 return false
             } else {
-                guard await startSetup() else { return false }
+                let started = await startSetup()
+                guard account == accountGeneration else { return true }
+                guard started else { return false }
             }
+            // Another conversation opened while Coach started: nothing is sent, and the words go back to their own box,
+            // taken at Send, never the one on screen.
+            guard from == setupConversationGeneration else { return false }
         }
         // A message with files goes as a message of its own (kiff/tafs#209): the composer sends it once Setup is done.
-        if !files.isEmpty { return await deliverSetup(text, files: files, messageID: messageID) == .sent }
+        if !files.isEmpty { return await deliverSetup(text, files: files, messageID: messageID) != .notTried }
         guard !text.isEmpty else { return false }
         if setupThinking || setupSending {
             // The message that starts Coach's run is still on its way: no run yet, so it stays in the composer.
@@ -11209,14 +11538,16 @@ final class AppModel: ObservableObject {
             do {
                 switch try await cloud.steer(s.id, run: run, text: text, messageID: messageID) {
                 case .taken(let status):
-                    guard conversation == setupConversationGeneration else { return true }
+                    // Signed out or moved on by now: nothing is written into another account's or conversation's thread.
+                    guard account == accountGeneration, conversation == setupConversationGeneration else { return true }
                     // Shown at once, as the run now holds it; the next read says the same.
                     let current = setupThread.steering.flatMap { $0.run == run ? $0 : nil }
                     setupThread.steering = TafsCloud.Steering(
                         run: run, status: status, untaken: (current?.untaken ?? []) + [TafsCloud.Steering.Message(text: text, at: clock())],
                         held: current?.held, notSent: current?.notSent ?? [])
                 case .kept(let sent, let held):
-                    guard conversation == setupConversationGeneration else { return true }
+                    // Signed out or moved on by now: nothing is written into another account's or conversation's thread.
+                    guard account == accountGeneration, conversation == setupConversationGeneration else { return true }
                     // tafs cloud holds what the run didn't take, for this chat, and sends it once Coach is done.
                     let current = setupThread.steering
                     setupThread.steering = TafsCloud.Steering(
@@ -11230,18 +11561,31 @@ final class AppModel: ObservableObject {
                 }
                 return true
             } catch let e as TafsCloud.CloudError where e.code == "held_full" {
+                guard account == accountGeneration else { return true }
+                // Another conversation open by now: the words go back to their own box, never that one's.
+                guard conversation == setupConversationGeneration else { return false }
                 // More than tafs cloud holds: nothing is cut, the words stay in the composer, with tafs cloud's why.
                 setupError = e.message
                 return false
             } catch let e as TafsCloud.CloudError where Self.waitsForCredits(e) != nil {
+                guard account == accountGeneration else { return true }
+                // Another conversation open by now: the words go back to their own box, never that one's.
+                guard conversation == setupConversationGeneration else { return false }
                 setupError = Self.waitsForCredits(e)
                 setupPlanNeeded = Self.planNeeded(e)
                 return false
             } catch let e as TafsCloud.CloudError where e.code == TafsCloud.aiConsentRequired {
+                guard account == accountGeneration else { return true }
+                // Another conversation open by now: the words go back to their own box, never that one's.
+                guard conversation == setupConversationGeneration else { return false }
                 // The consent's screen says why; the words stay in the composer.
                 return false
             } catch {
-                // Not reached: it stays in the thread as not sent, with why and Retry; never resent on its own.
+                // Not reached. Another account in by now: nothing of it stays. Another conversation opened meanwhile: its
+                // row belongs to the one it was written in, so it isn't added here, and the words go back to the box.
+                guard account == accountGeneration else { return true }
+                guard conversation == setupConversationGeneration else { return false }
+                // It stays in the thread as not sent, with why and Retry; never resent on its own.
                 setupUnsent.append(UnsentMessage(text: text, why: error.localizedDescription, at: clock(), halted: Self.haltOf(error),
                                                  messageID: TafsCloud.messageID(messageID, after: error)))
                 return true
@@ -11284,9 +11628,24 @@ final class AppModel: ObservableObject {
         setupUnsent.remove(at: at)
         let left = setupUnsent.count
         if let answer { answered.insert(cardRef(answer.id)) }
-        if !(await submitSetup(message.text, messageID: message.messageID)) {
-            // Not taken at all (too long to join the queue, or no Setup): back in its place.
+        // The row is the conversation's it was written in, and the account's: taken before the wait.
+        let account = accountGeneration, from = setupConversationGeneration, box = setupBoxKey
+        let taken = await submitSetup(message.text, messageID: message.messageID)
+        // Signed out meanwhile: nothing of this person's stays for whoever comes next.
+        guard account == accountGeneration else { return }
+        // Another conversation by now: "true" only says nothing comes back there. The row was the conversation left's; it
+        // isn't marked taken, and its card is free to answer again.
+        guard from == setupConversationGeneration else {
             if let answer { answered.remove(cardRef(answer.id)) }
+            // Not taken: a message's words go back to the box it came from; an answer to a card stays the card's.
+            if !taken, answer == nil { giveBackSetup(message.text, to: box) }
+            return
+        }
+        if !taken {
+            // Not taken at all (too long to join the queue, or no Setup): back in its place, in its own conversation only;
+            // one opened meanwhile never shows it.
+            if let answer { answered.remove(cardRef(answer.id)) }
+            guard from == setupConversationGeneration else { return }
             setupUnsent.insert(message, at: min(at, setupUnsent.count))
         } else if setupUnsent.count > left {
             // Tried and kept again as not sent: its card can be answered again, and the new row
@@ -11659,7 +12018,11 @@ final class AppModel: ObservableObject {
     private func grantUnread(_ c: SetupComponent) -> Bool {
         // A taf with no app has no grant to read: tafs cloud's checked words are its reading. Without them it still waits,
         // and a minute on it says it couldn't be read, with no Approve.
-        if c.isNoApp { return c.noAppWords == nil }
+        if c.isNoApp {
+            guard let words = c.noAppWords else { return true }
+            // No text of tafs cloud's: KIFF's lines are its reading, so it waits for them as for words.
+            return words.text == nil && !(c.draft.flatMap({ setupDrafts[$0] }).map(SetupComponent.cardsInLines) ?? false)
+        }
         guard let g = c.grant else { return true }
         return !grants.contains { $0.id == g }
     }
@@ -11826,8 +12189,9 @@ final class AppModel: ObservableObject {
         } catch let e as TafsCloud.CloudError where e.status == 409 {
             guard gen == accountGeneration else { return }
             answered.remove(ref)
-            // KIFF's rows changed, or there are none to agree to: tafs cloud's words say so, over the card read again.
-            if e.code == "rows_changed" || e.code == "rows_none" { cardNotes[component.id] = TafsCloud.Handling.shown(e.words) }
+            // Refused for a reason tafs cloud words: KIFF's rows changed or there are none, the taf changed since its Start
+            // card, or there's no plan. Its own words say so, over the card read again, for every refusal it words.
+            if let words = TafsCloud.Handling.shown(e.words) { cardNotes[component.id] = words }
             await loadSetupThread()
         } catch let e as TafsCloud.CloudError where e.code == TafsCloud.aiConsentRequired {
             // Refused for want of the AI-data consent: its screen says why, and the card stays as
@@ -11837,7 +12201,9 @@ final class AppModel: ObservableObject {
         } catch {
             guard gen == accountGeneration else { return }
             answered.remove(ref)
-            cardNotes[component.id] = Words.Coach.answerDidNotReachSetup
+            // tafs cloud's own words when it refused with some (a Start on a device that only views); ours only when the
+            // answer never reached it.
+            cardNotes[component.id] = TafsCloud.Handling.shown((error as? TafsCloud.CloudError)?.words) ?? Words.Coach.answerDidNotReachSetup
         }
     }
 
@@ -11960,14 +12326,8 @@ final class AppModel: ObservableObject {
             // With the taf's Card drafted and drawn on the card (its lines, at the version shown), the phone can sign
             // the tools added to a connected app and that Card together; tafs cloud asks for it only when that's on,
             // and otherwise answers as before. A Card the card didn't draw is never signed with the tools.
-            // On the same condition, tafs cloud's Cards built from what the owner agreed (`built_cards`): shown as KIFF's
-            // own preview on their own sheet, then signed behind a Face ID of their own.
             let drawn = component.draft.flatMap { setupDrafts[$0] }
-            // The built set only over a grant read here that `builtOffered` takes (an allowed browser, planque's digest matched
-            // and the one shown, no setup_reads_ask), as Windows: never the owner's own Chrome, whose approve needs the
-            // Chrome's own signed sites.
-            let grant = grants.first { $0.id == grantID }
-            let can: [String]? = !noApp && Self.cardDrawn(drawn, shownDraft: shownDraft) ? Self.canSign(grant: grant, shown: shown) : nil
+            let can: [String]? = !noApp && Self.cardDrawn(drawn, shownDraft: shownDraft) ? [RequestsTogether.toolsAndCards, RequestsTogether.signs] : nil
             // A taf with no app sends no grant key at all (never null or empty): tafs cloud reads its draft alone.
             let decision = try await cloud.approval(s.id, component: component.id, body: .init(
                 grant: noApp ? nil : grantID, shownDigest: noApp ? nil : shown, draft: component.draft, shownDraft: shownDraft,
@@ -12004,25 +12364,11 @@ final class AppModel: ObservableObject {
                     return
                 }
                 let came: Came
-                if ask.step == RequestsTogether.toolsAndCards, ask.kiff == nil {
-                    // The tools and tafs cloud's built Cards in place of Coach's draft (`built_combined`): KIFF's preview on its
-                    // own sheet, then one Face ID over both. Only where this tap said it can.
-                    guard can?.contains(RequestsTogether.builtCombined) == true,
-                          let together = try await approveToolsAndBuilt(ask, component: component, tenant: tenant,
-                                                                        shown: shown, words: words, gen: gen) else {
-                        if can?.contains(RequestsTogether.builtCombined) != true { cardNotes[component.id] = Self.askNotThisCards }
-                        return
-                    }
-                    came = together
-                } else if ask.step == RequestsTogether.toolsAndCards {
+                if ask.step == RequestsTogether.toolsAndCards {
                     // The tools added to a connected app and the Card over them, under one Face ID.
                     guard let together = try await approveToolsAndCard(ask, component: component, tenant: tenant,
                                                                        shown: shown, shownDraft: shownDraft, words: words, gen: gen) else { return }
                     came = together
-                } else if ask.step == RequestsTogether.builtCards {
-                    // tafs cloud's Cards built from what the owner agreed: KIFF's preview on its own sheet, then its own Face ID.
-                    guard let built = await approveBuiltCards(ask, component: component, tenant: tenant, gen: gen) else { return }
-                    came = built
                 } else {
                     // The phone is the last check, not a signing service: it signs only the message this card
                     // implies, rebuilt from what it holds (its own account, the card's grant or draft, the ask's
@@ -12106,8 +12452,7 @@ final class AppModel: ObservableObject {
                 // signed request once, within minutes (a vendor sign-in can take longer).
                 let reportProof = try? await planque.grantsReadProof(signedBy: { try signer.signConfirmed($0) })
                 let outcome = try await cloud.approvalReport(s.id, component: component.id, ask: ask.id,
-                                                             body: .init(result: came.result, status: came.status, why: came.why, session: session,
-                                                                         draft: came.draft),
+                                                             body: .init(result: came.result, status: came.status, why: came.why, session: session),
                                                              proof: reportProof, tenant: tenant, signedBy: { try signer.signConfirmed($0) })
                 guard gen == accountGeneration else { return }
                 cardNotes[component.id] = outcome.note
@@ -12278,250 +12623,12 @@ final class AppModel: ObservableObject {
         return p.grant == grant && p.body.digest == shownDigest && k.draft == draft && k.version == shownDraft
     }
 
-    /// tafs cloud's Cards built from what the owner agreed, as one request (`built_cards`, docs/secure-connection.md, 3.2
-    /// step 4), as Android's `builtCards`. The phone is the last check: the ask must be KIFF's draft route on KIFF's own API
-    /// (`builtCardsRequest`); the phone writes its body as its own canonical JSON, asks KIFF itself for its words for exactly
-    /// those bytes with this phone's session, and holds them to it (`builtCardsCheck`: `SignCheck.draft`, the card's own
-    /// draft's agent on it and on every Card, KIFF's digests, every Card worded, KIFF's title). tafs cloud's relayed preview is
-    /// never drawn. KIFF's words go on their own sheet (`builtCards`), and only that sheet's Approve signs: the approval key,
-    /// behind a Face ID of its own, over `kiff.request.v1` and exactly those bytes, sent to KIFF. What came of it names KIFF's new
-    /// draft. An ask refused before anything is signed says why on the card and is never signed or reported, as Android; only a
-    /// failure after the signature is reported. Nil when nothing was sent and nothing is reported: a refusal, Cancel, or a Face ID
-    /// that didn't confirm (the card says so).
-    private func approveBuiltCards(_ ask: TafsCloud.ApprovalDecision.Ask, component: SetupComponent, tenant: String, gen: Int) async -> Came? {
-        let signer = self.signer
-        let notThis = Words.Coach.askNotThisCards
-        // A refusal before anything is signed says so on the card and reports nothing, as Android's: nothing was tried.
-        // Only a failure after the signature is reported `failed`.
-        guard let request = Self.builtCardsRequest(ask), let bytes = try? JCS.canonical(request.body) else {
-            cardNotes[component.id] = notThis
-            return nil
-        }
-        // KIFF's own words for exactly the bytes to be signed, read with this phone's session: nothing of tafs cloud's is drawn.
-        let preview = try? await kiff.previewDraft(bytes)
-        guard gen == accountGeneration else { return nil }
-        let shown: BuiltCardsPreview
-        switch Self.builtCardsCheck(bytes, preview: preview, agent: component.draft.flatMap { setupDrafts[$0]?.agentID }) {
-        case .refused(let why):
-            cardNotes[component.id] = why
-            return nil
-        case .sign(let title, let lines):
-            shown = BuiltCardsPreview(component: component.id, cardTitle: title, lines: lines)
-        }
-        // KIFF's words on their own sheet: nothing is signed or sent before its Approve.
-        let approved = await askBuiltCards(shown)
-        guard gen == accountGeneration else { return nil }
-        guard approved else {
-            cardNotes[component.id] = Words.Approval.cancelled
-            return nil
-        }
-        let signedAt = SigningTime.next()
-        let prepared: KIFFClient.Prepared
-        do {
-            prepared = try kiff.prepare(method: request.method, path: request.path, body: bytes, gateway: false, signedAt: signedAt)
-        } catch {
-            // Not yet signed: the card's note, no report.
-            cardNotes[component.id] = error.localizedDescription
-            return nil
-        }
-        let signature: String
-        do {
-            signature = try await signer.signApproval(prepared.message, reason: ask.reason)
-        } catch {
-            guard gen == accountGeneration else { return nil }
-            cardNotes[component.id] = ApprovalReadiness.notApproved(error, kind: Biometry.kind)
-            Haptics.warning()
-            return nil
-        }
-        guard gen == accountGeneration else { return nil }
-        let made: KIFFClient.AgentDraft
-        do {
-            made = try await kiff.submitDraft(prepared, signatureHeader: "t=\(signedAt),v1=\(signature)")
-        } catch {
-            return Came(result: "failed", why: error.localizedDescription)
-        }
-        guard gen == accountGeneration else { return nil }
-        // As the cards step: KIFF's alerts kept, under the Face ID that just confirmed this step.
-        kiff.setupSigner = { try signer.signConfirmed($0) }
-        await keepKIFFAlerts(tenant: tenant, gen: gen)
-        // tafs cloud approves it only on KIFF's record of the draft named: none named, nothing to check.
-        guard !made.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return Came(result: "failed", why: Words.Coach.noDraftNamed) }
-        return Came(result: "confirmed", draft: made.id)
-    }
-
     /// The steps signed only where this phone said it can (`can`); `connect` and `cards` are always.
-    nonisolated static let stepsAskedOnlyIfOffered: Set<String> = [RequestsTogether.toolsAndCards, RequestsTogether.keyAndCards, RequestsTogether.builtCards]
+    nonisolated static let stepsAskedOnlyIfOffered: Set<String> = [RequestsTogether.toolsAndCards, RequestsTogether.keyAndCards]
 
     /// Whether this tap may sign `step`: one of the steps only offered (`stepsAskedOnlyIfOffered`) must be in the `can` it sent.
     nonisolated static func stepWasOffered(_ step: String, can: [String]?) -> Bool {
         !stepsAskedOnlyIfOffered.contains(step) || (can ?? []).contains(step)
-    }
-
-    /// A `built_cards` ask's request, when it's the one this step may sign: read whole (`Built.read`), and `POST
-    /// /v1/me/agent-drafts`, which the KIFF client sends to KIFF's own API, never to the gateway or tafs cloud. Nil otherwise.
-    nonisolated static func builtCardsRequest(_ ask: TafsCloud.ApprovalDecision.Ask) -> TafsCloud.ApprovalDecision.Ask.Built? {
-        guard ask.step == RequestsTogether.builtCards, let built = ask.built,
-              built.method == "POST", built.path == builtCardsPath else { return nil }
-        return built
-    }
-
-    /// What the phone makes of the canonical bytes it would sign, against KIFF's own preview of them, before anything is drawn.
-    enum BuiltCardsCheck: Equatable {
-        /// Draw KIFF's title and each Card's lines, and sign exactly those bytes on the sheet's Approve.
-        case sign(title: String, lines: [[String]])
-        /// Nothing is drawn or signed; `why` is reported, and said on the card.
-        case refused(why: String)
-    }
-
-    /// Shown = signed for built Cards, as Coach's own start and Android's: `bytes` (the body's canonical JSON) held to `preview`,
-    /// KIFF's answer to this phone's own preview of them (nil: it failed), for `agent`, the agent of the draft this card shows as
-    /// this phone read it (nil: unread, so nothing is). `SignCheck.draft` holds a draft's keys, the agent at the top and as every
-    /// Card's `subject` (a Card with none is refused), KIFF's digests and every Card worded. KIFF's `card_title` must be there too.
-    /// Words missing are said in "couldn't be read" words; anything else is not this card's.
-    nonisolated static func builtCardsCheck(_ bytes: Data, preview: Data?, agent: String?) -> BuiltCardsCheck {
-        let notThis = BuiltCardsCheck.refused(why: Words.Coach.askNotThisCards)
-        let missing = BuiltCardsCheck.refused(why: Words.Approval.cardWordsMissing)
-        guard let agent, !agent.isEmpty else { return notThis }
-        let said: [[String]]
-        switch SignCheck.draft(bytes, preview: preview, expected: .init(agent: agent)) {
-        case .refuse(let why): return why == "unworded" ? missing : notThis
-        case .sign(let lines): said = lines
-        }
-        // KIFF's title, and each Card's lines, as drawn: a title or a Card with nothing visible left is never drawn blank.
-        guard let preview, case .object(let p)? = try? JCS.parse(preview), case .string(let raw)? = p["card_title"],
-              let title = Offering.visible(raw) else { return missing }
-        let lines = said.map { $0.compactMap(Offering.visible) }
-        guard !lines.contains(where: \.isEmpty) else { return missing }
-        return .sign(title: title, lines: lines)
-    }
-
-    /// KIFF's draft route, the one place a `built_cards` request may go.
-    nonisolated static let builtCardsPath = "/v1/me/agent-drafts"
-
-    /// KIFF's preview of tafs cloud's built Cards, waiting on the person's second Approve: its own sheet, drawn after the
-    /// card's Approve and before any Face ID. Answered once; a new one answers the one before it with Cancel.
-    struct BuiltCardsPreview: Identifiable {
-        let id = UUID()
-        /// The card whose Approve asked for it.
-        let component: String
-        /// KIFF's title for the Cards, and each Card's lines, from this phone's own preview.
-        let cardTitle: String
-        let lines: [[String]]
-        fileprivate var answer: (Bool) -> Void = { _ in }
-
-        init(component: String, cardTitle: String, lines: [[String]]) {
-            self.component = component; self.cardTitle = cardTitle; self.lines = lines
-        }
-    }
-
-    @Published private(set) var builtCards: BuiltCardsPreview?
-
-    /// Shows KIFF's preview and waits for its Approve (true) or Cancel (false), as `askTapInstall`.
-    func askBuiltCards(_ preview: BuiltCardsPreview) async -> Bool {
-        answerBuiltCards(false)
-        return await withCheckedContinuation { continuation in
-            var answered = false
-            var shown = preview
-            shown.answer = { ok in
-                guard !answered else { return }
-                answered = true
-                continuation.resume(returning: ok)
-            }
-            builtCards = shown
-        }
-    }
-
-    /// The person's answer on the preview's sheet; nothing when none is on screen.
-    func answerBuiltCards(_ ok: Bool) {
-        guard let asked = builtCards else { return }
-        builtCards = nil
-        asked.answer(ok)
-    }
-
-    /// Tools added to a connected app and tafs cloud's Cards built from what the owner agreed, in place of Coach's draft, under
-    /// one Face ID (`tools_and_cards` with `request`, E4 3a′, as Android's). The planque part is this card's, built by the phone
-    /// for the digest shown (`toolsAndBuiltIsThisCards`); the Card part is read as `built_cards` is: the request strictly
-    /// (`Built.readCombined`), its body as this phone's canonical JSON, held to this phone's own KIFF preview
-    /// (`builtCardsCheck`), and KIFF's words on their own sheet before anything is signed. Then one signature over both
-    /// (`kiff.requests.v1`): the tools go first, and the draft only once planque says the app is connected, so no Card is made
-    /// over tools that aren't in. What came of it names KIFF's new draft. A refusal before the signature notes the card and is
-    /// never reported; nil then, and for Cancel or a Face ID that didn't confirm.
-    private func approveToolsAndBuilt(_ ask: TafsCloud.ApprovalDecision.Ask, component: SetupComponent, tenant: String,
-                                      shown: String?, words: ProfileWords?, gen: Int) async throws -> Came? {
-        let notThis = Self.askNotThisCards
-        let grant = component.grant.flatMap { id in grants.first { $0.id == id } }
-        guard let grant, let shown, let body = try? PlanqueClient.approveBody(grant, words: words),
-              Self.toolsAndBuiltIsThisCards(ask, grant: grant.id, body: body, shownDigest: shown),
-              let request = ask.built, request.method == "POST", request.path == Self.builtCardsPath,
-              let bytes = try? JCS.canonical(request.body) else {
-            cardNotes[component.id] = notThis
-            return nil
-        }
-        // KIFF's own words for exactly the bytes to be signed, read with this phone's session: nothing of tafs cloud's is drawn.
-        let preview = try? await kiff.previewDraft(bytes)
-        guard gen == accountGeneration else { return nil }
-        let shownCards: BuiltCardsPreview
-        switch Self.builtCardsCheck(bytes, preview: preview, agent: component.draft.flatMap { setupDrafts[$0]?.agentID }) {
-        case .refused(let why):
-            cardNotes[component.id] = why
-            return nil
-        case .sign(let title, let lines):
-            shownCards = BuiltCardsPreview(component: component.id, cardTitle: title, lines: lines)
-        }
-        guard await askBuiltCards(shownCards), gen == accountGeneration else {
-            if gen == accountGeneration { cardNotes[component.id] = Words.Approval.cancelled }
-            return nil
-        }
-        let signedAt = SigningTime.next()
-        let approveRequest: PlanqueClient.PreparedApprove, draft: KIFFClient.Prepared
-        do {
-            approveRequest = try planque.prepareApprove(grantID: grant.id, body: body, signedAt: signedAt)
-            draft = try kiff.prepare(method: request.method, path: request.path, body: bytes, gateway: false, signedAt: signedAt)
-        } catch {
-            cardNotes[component.id] = error.localizedDescription
-            return nil
-        }
-        let approveHash = RequestsTogether.hash(approveRequest.message), draftHash = RequestsTogether.hash(draft.message)
-        let signature: String
-        do {
-            signature = try await signer.signApproval(RequestsTogether.message(tenant: tenant, signedAt: signedAt, approveHash, draftHash),
-                                                      reason: ask.reason)
-        } catch {
-            guard gen == accountGeneration else { return nil }
-            cardNotes[component.id] = ApprovalReadiness.notApproved(error, kind: Biometry.kind)
-            return nil
-        }
-        guard gen == accountGeneration else { return nil }
-        // The tools first, then the Cards.
-        let tools: Came
-        do {
-            let approved = try await planque.approve(approveRequest, signature: signature, with: draftHash)
-            tools = try await connectedAfter(approved, grantID: grant.id, tenant: tenant, gen: gen)
-        } catch VendorSignIn.SignInError.cancelled {
-            return Came(result: "sign_in_closed")
-        } catch {
-            return Came(result: "failed", why: error.localizedDescription)
-        }
-        guard tools.result == "connected", gen == accountGeneration else { return tools }
-        let made: KIFFClient.AgentDraft
-        do {
-            made = try await kiff.submitDraft(draft, signatureHeader: RequestsTogether.header(signedAt: signedAt, signature: signature, with: approveHash))
-        } catch {
-            return Came(result: "failed", why: error.localizedDescription)
-        }
-        guard gen == accountGeneration else { return nil }
-        await keepKIFFAlerts(tenant: tenant, gen: gen)
-        guard !made.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return Came(result: "failed", why: Words.Coach.noDraftNamed) }
-        return Came(result: "confirmed", draft: made.id)
-    }
-
-    /// Whether a `tools_and_cards` ask with built Cards is this card's: its grant, and planque's approve exactly as this phone
-    /// builds it for the digest shown (and KIFF's words for its profile), with no Coach draft in it. The Card part is checked
-    /// on its own (`builtCardsCheck`).
-    nonisolated static func toolsAndBuiltIsThisCards(_ ask: TafsCloud.ApprovalDecision.Ask, grant: String, body: PlanqueClient.ApproveBody,
-                                                     shownDigest: String) -> Bool {
-        guard ask.step == RequestsTogether.toolsAndCards, ask.kiff == nil, let p = ask.planque, ask.built != nil else { return false }
-        return p.grant == grant && p.body == body && body.digest == shownDigest
     }
 
     /// Tools added to a connected app and the taf's Card over them, under one Face ID
@@ -12591,39 +12698,17 @@ final class AppModel: ObservableObject {
     }
 
     /// Whether the step tafs cloud asks signs the Card as the card's mark said: `card: true` for a step that
-    /// signs it (`cards`, `key_and_cards`, `tools_and_cards`, `built_cards`), `card: false` for one that doesn't. No mark: any.
+    /// signs it (`cards`, `key_and_cards`, `tools_and_cards`), `card: false` for one that doesn't. No mark: any.
     nonisolated static func stepMatchesMark(_ signs: SetupComponent.Signs?, step: String) -> Bool {
         guard let card = signs?.card else { return true }
-        return card == ["cards", RequestsTogether.keyAndCards, RequestsTogether.toolsAndCards, RequestsTogether.builtCards].contains(step)
-    }
-
-    /// The steps an approval offers to sign with a drawn Card: `built_cards` and `built_combined` only where `builtOffered`
-    /// takes the grant.
-    nonisolated static func canSign(grant: PlanqueClient.Grant?, shown: String?) -> [String] {
-        builtOffered(grant, shown: shown) ? [RequestsTogether.toolsAndCards, RequestsTogether.builtCards, RequestsTogether.builtCombined, RequestsTogether.signs]
-                                          : [RequestsTogether.toolsAndCards, RequestsTogether.signs]
-    }
-
-    /// Whether tafs cloud's built set may be offered over `grant`, to the one bar every app holds to (Windows' `offerBuilt`,
-    /// the Mac's `canSign`):
-    /// - a grant read here (one planque sent that didn't read, an unreadable browser too, is none);
-    /// - planque's digest matched what it covers (`digestMatches`), and is the one the card showed (`shown`);
-    /// - no `setup_reads_ask` at all, read or not, which is answered on its own;
-    /// - a browser on the allow-list: none, or planque's hosted one, whose `driver` is absent (planque writes only
-    ///   `"extension"` there). The owner's own Chrome, whose approve needs the Chrome's own signed sites, and any other
-    ///   driver (`"hosted"` too) never are.
-    nonisolated static func builtOffered(_ grant: PlanqueClient.Grant?, shown: String?) -> Bool {
-        guard let grant, grant.digestMatches, let shown, grant.digest == shown, grant.setupReadsAsk == nil, grant.reask == nil
-        else { return false }
-        guard let browser = grant.request.browser else { return true }
-        return browser.driver == nil
+        return card == ["cards", RequestsTogether.keyAndCards, RequestsTogether.toolsAndCards].contains(step)
     }
 
     /// What this phone says it can do beyond connect and cards: sign a key and its Card from the key's sheet,
-    /// an app's tools and its Card from Coach's card, and tafs cloud's Cards built from what the owner agreed
-    /// (`built_cards`, behind KIFF's preview and a Face ID of their own, so the card is marked as taking it); and draw tafs
-    /// cloud's mark of what a fingerprint signs (`signs`), so a held sign-in's first tools may go with their Card in one fingerprint.
-    nonisolated static let stepsSignedHere = [RequestsTogether.toolsAndCards, RequestsTogether.keyAndCards, RequestsTogether.builtCards, RequestsTogether.signs]
+    /// and an app's tools and its Card from Coach's card; and draw tafs cloud's mark of what a fingerprint
+    /// signs (`signs`), so a held sign-in's first tools may go with their Card in one fingerprint.
+    nonisolated static let stepsSignedHere = [RequestsTogether.toolsAndCards, RequestsTogether.keyAndCards, RequestsTogether.signs,
+                                              RequestsTogether.noAppCards]
 
     /// Whether a `tools_and_cards` ask is this card's, for what the person was shown: its grant,
     /// planque's approve exactly as this phone builds it for the digest shown (and KIFF's words for
@@ -12733,8 +12818,6 @@ final class AppModel: ObservableObject {
         let result: String
         var status: String? = nil
         var why: String? = nil
-        /// built_cards: the draft KIFF made from the signed request.
-        var draft: String? = nil
         /// planque refused it: signed in an approval window that had ended, so nothing was done.
         var windowEnded = false
     }
@@ -12902,6 +12985,9 @@ final class AppModel: ObservableObject {
     /// sheet, a call) keeps it, as on Android: only the screen locking (`screenLocked`) and KIFF's own clock end the
     /// fingerprint session, so connecting an app asks for one Face ID, not two.
     func cameToForeground() {
+        // A computer's request lives minutes, and its silent push isn't promised (low power, many at once): read again whenever
+        // the app comes to the front, whichever screen is open, the brief too.
+        Task { [weak self] in await self?.loadAsks() }
         guard kiff.window != nil, windowClosing == nil else { return }
         Task { [weak self] in await self?.readWindowWords() }
     }
@@ -13444,6 +13530,9 @@ enum Screenshots {
     /// `-sampleSendFails YES`: the sample taf's chat keeps each message as not sent, for a UI test that a
     /// message that couldn't go lets the pin go and the chat goes to its end, as on Android.
     static var sampleSendFails: Bool { enabled && UserDefaults.standard.bool(forKey: "sampleSendFails") }
+    /// `-sampleReplyStepped YES`: the sample taf goes from one part of its answer to the next (working, writing, done) only
+    /// when a UI test taps `sample-next`, so a slow simulator is slower, never too late to see a part.
+    static var sampleReplyStepped: Bool { enabled && UserDefaults.standard.bool(forKey: "sampleReplyStepped") }
     /// `-sampleReplyLinks YES`: the sample taf's answer ends with a `tel:` link and an https link, each labelled with its own
     /// address, for a UI test that a link in an answer opens only through `PageLinks.ask` (no long-press Open Link).
     /// The https one shows readable, host first (`ChatLinks.shown`).

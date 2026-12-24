@@ -1,0 +1,31 @@
+Every day the same jobs pile up. A ticket left overnight becomes an angry customer. A lead that waits a day buys elsewhere. A late parcel nobody mentions turns into a refund request.
+
+With tafs, you hand those jobs off. Tell Coach the job in your own words, or pick a ready-made one. Coach, the AI assistant in tafs, connects your apps and builds a taf: an AI agent, or AI teammate, that does that job every day, so you spend your time on the work you actually enjoy.
+
+WHY YOU CAN LET IT
+Every taf works within a Card you sign: what it does on its own, what it asks you first, and what it never does. Every action is checked against its Card by KIFF, outside the AI, before it reaches your apps. No email trick or clever prompt can push it past your limits. Anything big waits for your yes with Face ID or Touch ID. No answer means no.
+
+JOBS YOU CAN HAND OFF TODAY
+• No ticket waits: acknowledges every support ticket the same day, and passes anything that promises money to you.
+• Never lose a lead to a slow reply: turns each new form entry into a deal and sends a first reply within the hour.
+• Tell customers before they ask: warns them when a parcel runs late. Reships wait for your yes.
+More are coming: answering order questions from your shop, giving new joiners their apps and removing leavers. Every limit is yours to change.
+
+WHAT YOU SEE
+• Needs you: what's waiting for your yes.
+• Record: everything your tafs did, newest first, with a receipt for each action that went through.
+• Chat: ask a taf what it did, or tell it what to do differently, and watch its work as it goes.
+• You decide what really happened: when an app can't confirm an action went through, tafs asks you "Did this happen?" Nothing is counted as done on a guess.
+
+NEW IN 1.3.9
+• A computer's request to approve is shown whole on this device: a connection or a taf, in the language it was asked in. One that ran out, or a yes that came too late, says so, and nothing was approved.
+• You sign in from one place: the welcome screen, once you've agreed to the terms.
+• A photo in a chat shows as a picture. A tap opens it large, to zoom, save to your photos or share it.
+
+NEW IN 1.3.8
+• A taf's own chat keeps its box too: what you've typed and attached waits there when you open another conversation, and is still there when you come back.
+• A photo or file that didn't go up says why and can be tried again, and goes up by itself once the network is back. A message no longer leaves without it.
+
+NEW IN 1.3.7
+• Each conversation with Coach keeps its own box: what you've typed and attached waits there when you open another, and is still there when you come back.
+• A message to Coach goes only to the conversation you wrote it in, and only once. If it can't be sent, it stays in that conversation, to send again.

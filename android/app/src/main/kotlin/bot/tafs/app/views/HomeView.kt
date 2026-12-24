@@ -111,6 +111,8 @@ fun HomeView(
   onReadyStep: (String) -> Unit = {},
   readyWorking: String? = null,
   onReadyHide: () -> Unit = {},
+  /** The computer whose ask waits for this phone's yes, named as Needs you names it; null when none waits. */
+  askWaiting: String? = null,
   modifier: Modifier = Modifier,
 ) {
   // Pulling to refresh plays the sample's next round; signed in, it reads KIFF again.
@@ -151,6 +153,11 @@ fun HomeView(
           state.unreachable?.let { UnreachableLine(it, state.retryingRefresh) }
           // The phone can't approve until a new sign-in: one calm line, said at launch rather than after a tap.
           if (state.mode == Mode.kiff && state.approvalKeyLost) ApprovalKeyLine(Modifier.padding(top = 4.dp))
+          // A computer waits for this phone's yes: said first, since it runs out in minutes, and a tap opens Needs you, where it stands first.
+          askWaiting?.let { device ->
+            Text(Words.Approval.askWaitingHome(device), style = scaled(15, FontWeight.SemiBold, Theme.amberText),
+              modifier = Modifier.heightIn(min = 44.dp).tapping { onNeedsYou() }.padding(vertical = 10.dp).testTag(HOME_ASK_WAITING))
+          }
           // The plan, only when it needs the person (tafs cloud's `home_line`). Home stays about the tafs.
           if (state.mode == Mode.kiff) state.balance?.let { b -> b.homeLine?.let { PlanLine(it, b.planTone, onUsage) } }
           // A newer tafs on the track: one tap to update, then one to restart into it.
@@ -595,3 +602,6 @@ internal val TAF_ROW_FACE = 38.dp
 
 internal const val HOME_ASK_COACH = "home.ask_coach"
 internal const val HOME_HOW_IT_WORKS = "home.how_it_works"
+
+/** Home's line while a computer's ask waits for this phone. */
+internal const val HOME_ASK_WAITING = "home.ask-waiting"

@@ -83,12 +83,13 @@ class CoachToolsStepTest {
     rule.onNodeWithText(Words.Coach.Tools.give).assertExists()
     rule.onNodeWithText(Words.Common.notNow).assertExists().performClick()
     rule.waitForIdle()
-    // Put off: one line opens it again, and the tools' lines no longer sit above the conversation. No `row` came from tafs
-    // cloud, so the locked box says the row's own title, and there's still no box to type in.
+    // Put off: the tools' lines no longer sit above the conversation, and Coach's box stays open, since Coach talks first
+    // for every account. The Needs you card above the conversation opens the step again.
     rule.onAllNodesWithText("· Tool line 2").assertCountEquals(0)
-    rule.onAllNodes(hasSetTextAction()).assertCountEquals(0)
-    rule.onNodeWithTag(COMPOSER_LOCKED).assertIsDisplayed()
-    rule.onNodeWithText(Words.Coach.Tools.title).assertIsDisplayed().performClick()
+    rule.onAllNodes(hasSetTextAction()).assertCountEquals(1)
+    rule.onAllNodesWithTag(COMPOSER_LOCKED).assertCountEquals(0)
+    rule.onNodeWithTag(bot.tafs.app.views.COACH_TOOLS_CARD).assertExists()
+    rule.onNodeWithText(Words.Coach.Tools.give).assertExists().performClick()
     rule.waitForIdle()
     rule.onNodeWithText(Words.Coach.Tools.give).assertExists().performClick()
     rule.waitUntil(5_000) { given == 1 }
@@ -124,9 +125,10 @@ class CoachToolsStepTest {
     rule.onNodeWithText("It reads your account.").assertExists()
     rule.onNodeWithText("Later").performClick()
     rule.waitForIdle()
-    // Put off: tafs cloud's row in the locked box, and the Needs you card back above the conversation, which opens the step.
-    rule.onNodeWithText("Coach has no tools yet · Give them").assertIsDisplayed()
+    // Put off: the Needs you card back above the conversation, which opens the step, and Coach's box open (Coach talks first),
+    // so tafs cloud's row isn't drawn as a locked line.
     rule.onNodeWithTag(bot.tafs.app.views.COACH_TOOLS_CARD).assertExists()
+    rule.onAllNodesWithTag(COMPOSER_LOCKED).assertCountEquals(0)
   }
 
   /** A lock with no words from tafs cloud (the Card step's `locked` left out) still locks: the app's own line, no box. */

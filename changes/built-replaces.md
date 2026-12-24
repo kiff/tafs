@@ -1,0 +1,1 @@
+- **tafs cloud:** Cards tafs cloud builds now take the place of Coach's own draft, so the taf they approve can be set up. See [docs/coach.md](docs/coach.md).

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { countOnAmountWrite, dayTotalTwice, MONEY_UNBUILT, type ApprovalGrant } from "../src/cloud/approval.js";
-import { COACH_SKILLS } from "../src/coach-skills.js";
-import { cardsFromRules, cardsKeepRule, moneyCardsOf, moneyCardsOff, rulesAgreement, rulesMismatch, rulesUnnamedFigures, unreadGrantFields, type AgreedRule, type MoneyCard } from "../src/cloud/rules.js";
+import { MONEY_UNBUILT, type ApprovalGrant } from "../src/cloud/approval.js";
+import { GRAMMAR } from "../src/cloud/card-grammar.js";
+import { cardsFromRules, cardsKeepRule, moneyCardsOf, moneyCardsOff, rulesAgreement, rulesMismatch, rulesUnnamedFigures, unreadFields, type AgreedRule, type MoneyCard } from "../src/cloud/rules.js";
 
 // A phone test, 25 Nov: "every refund waits for you, a refund over €50 is refused, €200
 // a day at most". Coach drafted the refund's Cards by hand eleven times, KIFF or tafs cloud refused each, and Coach went
@@ -79,18 +79,9 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     expect(cardsFromRules([stripe], RULES.rules1, AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", cards: [REFUSED, HELD] }]);
   });
 
-  it("Coach's skill drafts a money write's opening as tafs cloud builds it, so a first draft isn't refused for it", () => {
-    // KIFF runs a money call within its Cards only where each money opening says within, so every built money Card says
-    // it, and money_cards compares openings with it: a draft the skill describes without it failed once on every setup.
+  it("opens every money Card within its limits, the one shape KIFF runs a money call under", () => {
     const opens = (cardsFromRules([stripe], RULES.rules1, AGENT)[0] as { cards: MoneyCard[] }).cards.map((c) => c.grants[0].opens);
     expect(opens).toEqual([[{ class: "money", within: true }], [{ class: "money", within: true }]]);
-    const body = COACH_SKILLS.find((s) => s.name === "draft-the-card")!.body.replace(/\s+/g, " ");
-      expect(body).toContain('or a money lookup. A money write whose rule has figures: [{class: "money", within: true}].');
-    // What Coach tells the owner follows the same two bounds KIFF reads
-    // (BoundedMoney): a rule with both runs alone within them, any other asks or is refused every call.
-    expect(body).toContain("Where its rule caps each call's amount and has a total above 0 over all its calls, on that amount or a count (none per item), KIFF runs a call within both on its own");
-    expect(body).toContain("Say a money call runs on its own only under a rule with both");
-    expect(body).not.toContain("asks before each one for now");
   });
 
   it("the built Cards pass every check tafs cloud makes of a draft", () => {
@@ -98,8 +89,6 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     expect(moneyCardsOff([stripe], cards, RULES.rules1, AGENT)).toBeUndefined();
     expect(rulesMismatch([stripe], cards, RULES.rules1)).toBeUndefined();
     expect(rulesUnnamedFigures([stripe], cards, RULES.rules1)).toEqual([]);
-    expect(countOnAmountWrite(stripe, cards)).toBeUndefined();
-    expect(dayTotalTwice(stripe, cards)).toBeUndefined();
   });
 
   // KIFF's Cards are conjunctive: a refund the held Card would hold but over €50 is refused, never held for the owner.
@@ -128,8 +117,40 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     });
   }
 
-  it("seq 155's rules (over €50 refused, every refund held, no day's total) give no Cards KIFF signs: Coach asks for the day's total", () => {
-    expect(cardsFromRules([stripe], RULES.rules4!, AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "refused_total" }]);
+  // The owner's rule: money runs alone only inside a total the person signed, and with none every call asks. So no
+  // total is an answer, where the person agreed that every call asks: the stop refuses past its cap with no total, and the
+  // held Card asks below it, the cap copied so it limits an amount (KIFF needs every money Card to). KIFF takes the stop's
+  // Card with no total once kiff/cloud's mandate.Validate accepts a Card whose every grant holds a per-call limit.
+  it("seq 155's rules (over €50 refused, every refund held, no day's total): the stop with no total, and every call below it asks", () => {
+    const got = cardsFromRules([stripe], RULES.rules4!, AGENT)[0]!;
+    expect(got).toEqual({ tool: "Refund a charge in EUR", action: "create_refund", cards: [
+      { id: `${AGENT}-create_refund-refused`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [], on_exceed: "refuse" },
+      { id: `${AGENT}-create_refund-held`, subject: AGENT, domain: "gateway", grants: [{ action: "create_refund", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }], on_exceed: "owner" },
+    ] });
+    // With a day's total of theirs that asks past it, the held Card carries that total, and the stop still has none.
+    const withTotal = cardsFromRules([stripe], [{ tool: "create_refund", over: "refuse", limits: [EACH, { ...DAY, over: "ask" }] }, ...reads], AGENT)[0] as { cards?: Array<{ on_exceed: string; aggregates: unknown[] }> };
+    expect(withTotal.cards?.map((c) => [c.on_exceed, c.aggregates])).toEqual([["refuse", []], ["owner", [{ quantity: DAY.quantity, limit: DAY.limit, window: DAY.window }]]]);
+    // A limit for each item that asks isn't "ask me each time": never above €50 and a second refund on a charge asking says
+    // nothing of what a day can move. It builds nothing, and Coach asks.
+    const once = { quantity: "count", window: "lifetime", limit: 1, per: "charge", over: "ask" as const };
+    expect(cardsFromRules([stripe], [{ tool: "create_refund", over: "refuse", limits: [EACH, once] }, ...reads], AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "refused_total" }]);
+    // "Ask me each time" beside a refused total for each customer, and no cap on a call: nothing stops a call by its amount,
+    // so the refused Card would hold no limit KIFF takes. It builds nothing, in the rules' own words.
+    const eachTime = { quantity: "count", window: "calendar_day", limit: 0, over: "ask" as const };
+    expect(cardsFromRules([stripe], [{ tool: "create_refund", over: "refuse", limits: [{ ...DAY, per: "customer" }, eachTime] }, ...reads], AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "refused_total" }]);
+    // The same stop with nothing that asks below it says neither a total nor "ask me each time": no Card, and Coach asks.
+    expect(cardsFromRules([stripe], [{ tool: "create_refund", over: "refuse", limits: [EACH] }, ...reads], AGENT)).toEqual([{ tool: "Refund a charge in EUR", action: "create_refund", unbuilt: "refused_total" }]);
+  });
+
+  // KIFF adds no count for each item, so a money Card that carries one marked as KIFF's holds a term nobody agreed: refused.
+  it("a drafted money Card with a count marked \"data\" beside the agreed terms isn't the Cards the rules give", () => {
+    const built = (cardsFromRules([stripe], RULES.rules1!, AGENT)[0] as { cards: MoneyCard[] }).cards;
+    expect(moneyCardsOff([stripe], built, RULES.rules1!, AGENT)).toBeUndefined();
+    const once = { quantity: "count", limit: 1, window: "lifetime", per: "charge", origin: "data" };
+    for (const i of built.keys()) {
+      const drafted = built.map((c, j) => (j === i ? { ...c, aggregates: [...c.aggregates, once] } : c));
+      expect(moneyCardsOff([stripe], drafted, RULES.rules1!, AGENT), built[i]!.on_exceed).toBeDefined();
+    }
   });
 
   it("ask past €5 a refund, refuse past €50 a day: the held Card has its own cap and no total (KIFF adds its count), the refused one the day's total", () => {
@@ -142,7 +163,6 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     const cards = [readsCard, ...("cards" in got ? got.cards : [])];
     expect(rulesMismatch([stripe], cards, split)).toBeUndefined();
     expect(rulesUnnamedFigures([stripe], cards, split)).toEqual([]);
-    expect(countOnAmountWrite(stripe, cards)).toBeUndefined();
     expect(kiffDecides(cards, "create_refund", 400)).toBe("runs");
     expect(kiffDecides(cards, "create_refund", 600)).toBe("held");
     expect(kiffDecides(cards, "create_refund", 400, { sum: 4800, count: 9 })).toBe("refused");
@@ -174,7 +194,7 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     expect(of([{ quantity: "count", window: "calendar_day", limit: 3 }, DAY])).toMatchObject({ unbuilt: "held_bound" });
     // KIFF's count goes on the held Card only beside a refused total over all items: one with a figure, not one per item.
     const ASK_EACH = { quantity: "sum(amount)", window: "call", limit: 500, over: "ask" as const };
-    expect(of([ASK_EACH, { ...DAY, per: "customer" }], "refuse")).toMatchObject({ unbuilt: "held_total" });
+    expect(of([ASK_EACH, { ...DAY, per: "customer" }], "refuse")).toMatchObject({ unbuilt: "refused_total" });
     expect(of([ASK_EACH, { ...DAY, limit: 0 }], "refuse")).toMatchObject({ unbuilt: "held_total" });
     expect(of([ASK_EACH, DAY], "refuse")).not.toHaveProperty("unbuilt");
   });
@@ -198,19 +218,19 @@ describe("a money tool's Cards are built from the rules the owner agreed (cardsF
     expect(asked.cards.map((c) => [c.on_exceed, c.aggregates])).toEqual([["owner", [{ quantity: "count", limit: 5, window: "calendar_day" }]]]);
     expect(kiffDecides(asked.cards, "create_refund", 100, { sum: 0, count: 5 })).toBe("held");
     // Approve takes the count only as the owner agreed it: the tool, the window and the figure. Another figure or window
-    // on the same tool is still a count nobody agreed (count_on_amount), and with no agreement read, every count is.
+    // on the same tool is still a count nobody agreed.
     const agreed = [{ tool: "create_refund", over: "refuse" as const, limits: [EACH, five] }];
     const withCount = (aggregates: unknown[]) => built.cards.map((c) => ({ ...c, aggregates }));
-    expect(countOnAmountWrite(stripe, built.cards, agreed)).toBeUndefined();
-    expect(countOnAmountWrite(stripe, withCount([{ quantity: "count", limit: 50, window: "calendar_day" }]), agreed)).toMatchObject({ limit: 50, window: "calendar_day" });
-    expect(countOnAmountWrite(stripe, withCount([{ quantity: "count", limit: 5, window: "rolling_1h" }]), agreed)).toMatchObject({ limit: 5, window: "rolling_1h" });
-    expect(countOnAmountWrite(stripe, built.cards, [])).toMatchObject({ limit: 5, window: "calendar_day" });
+    expect(rulesUnnamedFigures([stripe], built.cards, agreed)).toEqual([]);
+    expect(rulesMismatch([stripe], withCount([{ quantity: "count", limit: 50, window: "calendar_day" }]), agreed)).toMatchObject({ kind: "figure", agreed: 5, drafted: 50 });
+    expect(rulesUnnamedFigures([stripe], withCount([{ quantity: "count", limit: 5, window: "rolling_1h" }]), agreed)).toMatchObject([{ limit: 5, window: "rolling_1h" }]);
+    expect(rulesUnnamedFigures([stripe], built.cards, [{ tool: "create_refund", over: "refuse", limits: [EACH] }])).toMatchObject([{ limit: 5, window: "calendar_day" }]);
     // "5 a day" alone, refused, with no most for each refund: no Card KIFF would take (it limits no amount), so the rules
     // say what's missing and Coach asks the owner, never a Card error at KIFF's draft.
     expect(moneyCardsOf({ tool: "create_refund", over: "refuse", limits: [five] }, "create_refund", AGENT)).toBe("refused_bound");
     // As the rules reach it: asking past €50 each, refused past 5 a day. The refused Card would hold the count alone.
     expect(cardsFromRules([stripe], [{ tool: "create_refund", over: "refuse", limits: [{ ...EACH, over: "ask" }, five] }], AGENT)).toMatchObject([{ action: "create_refund", unbuilt: "refused_bound" }]);
-    expect(MONEY_UNBUILT.refused_bound).toContain("a most for each call's amount");
+    expect(MONEY_UNBUILT.refused_bound).toContain("a most for each call");
   });
 
   it("reads, and writes whose rules have no amount, are the other checks' alone", () => {
@@ -316,15 +336,16 @@ describe("a draft's money Cards are the built ones, compared on what limits them
   });
 
   // A total KIFF marks as its safety ceiling is never the owner's count beside an amount, on whichever Card it sits.
-  it("a count KIFF marks as its ceiling is never counted beside the amount (countOnAmountWrite)", () => {
+  it("a count KIFF marks as its ceiling is never a figure of the draft's; the same count unmarked is", () => {
     const day = { quantity: "sum(amount)", limit: 5000, window: "calendar_day" };
-    const refusing = (count: Record<string, unknown>) => [readsCard, { ...limitsCard(day), aggregates: [day, count] }];
-    expect(countOnAmountWrite(stripe, refusing(kiffsCount))).toBeUndefined();
+    const rules: AgreedRule[] = [{ tool: "create_refund", over: "refuse", limits: [EACH, { ...DAY, limit: 5000 }] }];
+    const extra = (count: Record<string, unknown>) => rulesUnnamedFigures([stripe], [readsCard, { ...limitsCard(day), aggregates: [day, count] }], rules);
+    expect(extra(kiffsCount)).toEqual([]);
     const { origin: _, ...plain } = kiffsCount;
-    expect(countOnAmountWrite(stripe, refusing(plain))).toMatchObject({ limit: 10000, window: "calendar_day" });
+    expect(extra(plain)).toMatchObject([{ limit: 10000, window: "calendar_day" }]);
     // The mark reads only on KIFF's own shape: an owner's 5 a day, or 10,000 an hour, marked as the guard is still a count.
-    expect(countOnAmountWrite(stripe, refusing({ ...kiffsCount, limit: 5 }))).toMatchObject({ limit: 5, window: "calendar_day" });
-    expect(countOnAmountWrite(stripe, refusing({ ...kiffsCount, window: "rolling_1h" }))).toMatchObject({ limit: 10000, window: "rolling_1h" });
+    expect(extra({ ...kiffsCount, limit: 5 })).toMatchObject([{ limit: 5, window: "calendar_day" }]);
+    expect(extra({ ...kiffsCount, window: "rolling_1h" })).toMatchObject([{ limit: 10000, window: "rolling_1h" }]);
   });
 });
 
@@ -444,12 +465,54 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
     expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map((c) => ({ ...gated(c), gate: "limits" }))], agreed, AGENT)).toMatchObject({ action: "create_refund" });
   });
 
+  // Since kiff/cloud#935 KIFF writes how long a question waits on each new Card that asks. Read as a field of its own kind, it
+  // refused every draft that moves money and asks, the prescribed Cards included.
+  it("the Cards a refusal prescribes pass with the wait KIFF writes on the ones that ask", () => {
+    const waits = (c: MoneyCard) => { const card = shown(c); return card.on_exceed === "owner" ? { ...card, hold_expiry: "24h" } : card; };
+    expect(built().map(waits).filter((c) => "hold_expiry" in c)).toHaveLength(1);
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map(waits)], agreed, AGENT)).toBeUndefined();
+    expect(unreadFields(built().map(waits))).toEqual([]);
+    // Any wait KIFF takes, and none it doesn't.
+    for (const [wait, ok] of [["10m", true], ["1h30m", true], ["168h", true], ["169h", false], ["59s", false], ["a day", false], [86_400, false]] as const) {
+      const cards = built().map(waits).map((c) => ("hold_expiry" in c ? { ...c, hold_expiry: wait } : c));
+      expect(moneyCardsOff([stripe], [shown(readsCard), ...cards], agreed, AGENT) === undefined, String(wait)).toBe(ok);
+    }
+    // The wait excuses nothing else: a limit changed beside it is still refused.
+    const wider = built().map(waits).map((c) => ({ ...c, aggregates: c.aggregates.map((l) => ({ ...l, limit: 999_999 })) }));
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...wider], agreed, AGENT)).toMatchObject({ action: "create_refund" });
+  });
+
+  // What KIFF's grammar bounds on a Card, each decided on here: a bound KIFF adds has no answer yet, and fails this test
+  // before it refuses a person's yes.
+  it("every bound KIFF's grammar has is of a field this comparison has decided on", () => {
+    const decided: Record<string, "known" | "refused" | "no field"> = {
+      hold_expiry_min_seconds: "known", hold_expiry_max_seconds: "known", hold_expiry_default_seconds: "known", title_max_characters: "known",
+      grants_min: "known", totals_min: "known", per_action_max_min: "known", opens_max: "known", opening_value_max_bytes: "known",
+      zero_count_asks_every_call_on: "no field", holders_max: "refused", resource_values_max: "refused", resource_value_max_bytes: "refused",
+    };
+    expect(Object.keys(GRAMMAR.bounds).filter((b) => !(b in decided))).toEqual([]);
+    const off = (edit: (c: Record<string, unknown> & { grants: Array<Record<string, unknown>> }) => void) => {
+      const cards = built().map(shown) as unknown as Array<Record<string, unknown> & { grants: Array<Record<string, unknown>> }>;
+      for (const c of cards) edit(c);
+      return moneyCardsOff([stripe], [shown(readsCard), ...cards], agreed, AGENT) !== undefined;
+    };
+    expect(off((c) => { c.title = "Refunds"; c.hold_expiry = "24h"; })).toBe(false);
+    expect(off((c) => { c.subjects = [AGENT]; })).toBe(true);
+    expect(off((c) => { c.grants[0]!.resources = { parameter: "charge", values: ["ch_1"] }; })).toBe(true);
+  });
+
+  it("a Card's field neither known nor set aside is refused, and named", () => {
+    const next = built().map(shown).map((c) => ({ ...c, valid_until: "2027-01-01T00:00:00Z" }));
+    expect(moneyCardsOff([stripe], [shown(readsCard), ...next], agreed, AGENT)).toMatchObject({ action: "create_refund" });
+    expect(unreadFields(next)).toEqual(["valid_until"]);
+  });
+
   it("a grant field neither read nor set aside is named, never set aside: the next one KIFF adds shows by name", () => {
     const gated = built().map(shown).map((c) => ({ ...c, grants: (c as { grants: Array<Record<string, unknown>> }).grants.map((g) => ({ ...g, gate: "limits", tool_class: "money" })) }));
-    expect(unreadGrantFields(gated)).toEqual([]);
+    expect(unreadFields(gated)).toEqual([]);
     // `opens` is read (a money write's grant opens money, as the built Cards do), so it's never named.
     const next = gated.map((c) => ({ ...c, grants: c.grants.map((g) => ({ ...g, may_do: "asks", widens: true })) }));
-    expect(unreadGrantFields(next)).toEqual(["may_do", "widens"]);
+    expect(unreadFields(next)).toEqual(["may_do", "widens"]);
     // Still refused: a field the check doesn't read is never let through, whatever it's called.
     expect(moneyCardsOff([stripe], [shown(readsCard), ...next], agreed, AGENT)).toMatchObject({ action: "create_refund" });
   });
@@ -458,7 +521,7 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
     // The draft's keys are the model's, so 50 long ones still make one short line.
     const keys = Array.from({ length: 50 }, (_, i) => `field_${String(i).padStart(2, "0")}_${"x".repeat(100)}`);
     const wide = built().map(shown).map((c) => ({ ...c, grants: (c as { grants: Array<Record<string, unknown>> }).grants.map((g) => ({ ...g, ...Object.fromEntries(keys.map((k) => [k, 1])) })) }));
-    const names = unreadGrantFields(wide);
+    const names = unreadFields(wide);
     expect(names).toHaveLength(10);
     expect(names.every((n) => n.length <= 40)).toBe(true);
     expect(names[0]).toBe(keys[0].slice(0, 40));
@@ -621,5 +684,23 @@ describe("the Cards hold every figure the rules state, with its own over, and no
     expect(cardsKeepRule(rule, guarded({ ...kiffsCount, per: "charge" } as MoneyCard["aggregates"][number]))).toBe(false);
     // KIFF's own count, exactly, keeps the rule.
     expect(cardsKeepRule(rule, guarded({ ...kiffsCount } as MoneyCard["aggregates"][number]))).toBe(true);
+  });
+});
+
+describe("a total alone, with no limit for each payment", () => {
+  it.each(["refuse", "ask"] as const)("is one Card holding that total and nothing of ours, past it: %s", (over) => {
+    const cards = moneyCardsOf({ tool: "pay", over, limits: [{ quantity: "sum(amount)", window: "rolling_7d", limit: 27000 }] }, "pay", "taf");
+    expect(cards).toEqual([{
+      id: `taf-pay-${over === "refuse" ? "refused" : "held"}`, subject: "taf", domain: "gateway",
+      grants: [{ action: "pay", opens: [{ class: "money", within: true }] }],
+      aggregates: [{ quantity: "sum(amount)", limit: 27000, window: "rolling_7d" }], on_exceed: over === "refuse" ? "refuse" : "owner",
+    }]);
+  });
+
+  it("is what a rule with a count and no amount is told it may add, beside a most for each call", () => {
+    expect(moneyCardsOf({ tool: "pay", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 3 }] }, "pay", "taf")).toBe("refused_bound");
+    for (const said of [MONEY_UNBUILT.refused_bound, MONEY_UNBUILT.held_bound]) expect(said).toContain("a total over a window or");
+    // A total that only refuses leaves the held Card with no amount, so the refusal says so and Coach never goes round.
+    expect(MONEY_UNBUILT.held_bound).toContain("a total that only refuses isn't enough here");
   });
 });

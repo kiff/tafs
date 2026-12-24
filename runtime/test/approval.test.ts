@@ -1,21 +1,24 @@
 import { readFileSync } from "node:fs";
-import { agreedNotice } from "../src/cloud/agreed-text.js";
+import { buyingKey } from "../src/cloud/buying.js";
 import { LANGUAGES, type Lang, wordsIn } from "../src/cloud/words/index.js";
 import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkNoApp, LOOKUP_CARD_WHOLE, AGREE_FIRST, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, COUNT_NEVER_A_RULE, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, KIFFS_OWN_TOTAL, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REDRAFT_CODES, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, asksEachCallLine, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
-import { cardsFor } from "../src/cloud/cards.js";
-import { cardsFromRules, cardsKeepRule, covers, isGuard, unpinnedConnection, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
-import { approvalAnswerWords, checkedOnReadFor, forgetHeldGrants, forgetNoticePreviews, handle, settledApprovalAnswer, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { AgentsError } from "../src/cloud/agents.js";
+import { CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
+import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
+import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
+import { approvalAnswerWords, checkedOnReadFor, handle, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { sha256 } from "../src/cloud/jcs.js";
 import { digest } from "../src/cloud/tafdef.js";
 import { TAF_SKILLS } from "../src/taf-skills.js";
 import { AI_CONSENT_VERSION } from "../src/cloud/consent.js";
 import { contract } from "./contract.js";
-import { ITEM_CARD_BODIES } from "../src/cloud/items-mcp.js";
-import { fakeAgents, ungated, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { ITEM_ACTIONS } from "../src/cloud/items-mcp.js";
+import { asKIFFDraws, fakeAgents, takesAnswer, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { keys as coachKeys } from "../src/cloud/coach.js";
+import { type CardRule, type HeldTool, rulesDigest } from "../src/cloud/agreed-rules.js";
 
 /**
  * An approval card's outcome is tafs cloud's to decide (kiff/tafs#413): the phone says
@@ -29,6 +32,8 @@ const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities
 const CY = { tenant_id: "t_acme", subject: "u_cy", api_key: false, capabilities: ["read"] };
 const BO = { tenant_id: "t_other", subject: "u_bo", api_key: false, capabilities: ["read", "cards.manage"] };
 const NOW = new Date("2026-10-16T12:00:00Z");
+/** What Coach hears once a person signed in to an app that was given no tools yet. */
+const NEXT = `failed: Stripe is signed in; ${TOOLS_NEXT}`;
 const COACH = "taf-cccc0000000000000000";
 const ANA = { requester: { kind: "member" as const, id: "u_ana" } };
 const PROOF = "t=2026-10-16T12:00:00Z,v1=synthetic,d=dev_1";
@@ -50,27 +55,30 @@ function grantV2(over: Record<string, unknown> = {}) {
   return { ...g, digest_v: 2 as number | null, lang: lang as string | undefined, text: text as string | undefined, digest: sha256({ lang, request: g.request, text }), ...over };
 }
 
+/** What a draft of rules is completed with. */
+interface Completing { version: string; suggested: Array<{ tool: string; on?: string; limit?: number }>; deliver_to?: unknown }
+
 interface Services {
   /** The account's connections KIFF's gateway lists (GET /v1/connections), for the item tools' read. */
   connections?: unknown[];
   /** KIFF's gateway list can't be read (a 503): a check that needs the classes reads again. */
   connectionsDown?: boolean;
-  /** planque refuses a proof it has seen, as verifySigned does. */
-  proofOnce?: boolean;
-  /** The drafts KIFF's preview was asked to word (POST /v1/me/agent-drafts/preview), as the notice rows read them. */
-  previews?: unknown[];
-  /** Drafts KIFF was asked to discard, and a status it answers with instead (built_cards). */
-  discarded?: string[];
-  discardDown?: number;
-  /** Bodies KIFF's preview was asked for, and a status it answers with instead (built_cards). */
-  previewed?: unknown[];
-  previewDown?: number;
   grants: unknown[];
-  drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string }>;
+  drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string; replaced_by?: string; connections?: unknown; category_lines?: unknown }>;
+  /** Each time planque was asked to connect a job's apps, as asked: its path, session and proof. */
+  connects?: Array<{ path: string; session: string; proof?: string }>;
+  /** planque's connect fails with this status; -1 is a network that never answered. Unset, it connects as planque does. */
+  connectDown?: number;
+  /** Grants planque can't open for now: its connect answers `failed` for each. */
+  connectFails?: string[];
+  /** How this session approves, as KIFF shows it (`approval_mode`): "passkey" on a computer. */
+  approvalMode?: string;
   /** What KIFF answers the device-signature check: signed, or a status. */
   signed: true | number;
   /** KIFF's code with a refused signature (`error`), as its 400s and 403s send it. */
   signedCode?: string;
+  /** KIFF's word for how a refused request goes on, beside its refusal. */
+  goOn?: string;
   /** Which key KIFF says signed, and the window it named (kiff/tafs#494); none, as a KIFF from before. */
   signedKey?: string;
   signedWindow?: { id: string; open: boolean };
@@ -85,10 +93,20 @@ interface Services {
   agents?: Array<{ id: string; archived_at?: string }>;
   /** KIFF's agents read fails with this status. */
   agentsDown?: number;
+  /** KIFF completing a draft made from rules, as it's asked to. */
+  complete?: (draft: string, body: Completing) => Response;
+  /** Each withdrawal of a draft KIFF was asked for: whose session, which draft, and how it stood. */
+  withdrawn?: string[];
+  /** KIFF's withdrawal failing (a status). */
+  withdrawDown?: number;
   /** KIFF's draft read failing (a status), as when it's slow past the chat's read. */
   draftDown?: number;
   /** How long planque takes to answer the grants read, as when it's slow past the chat's read (27 Nov: 1.8 to 4 s). */
   grantsDelayMs?: number;
+  /** What planque answers for one connection by its id (GET …/grants/{id}), where it isn't the list's: a status, or how long it takes. */
+  grantsByID?: Record<string, { status?: number; ms?: number }>;
+  /** The connections read by their id, in order. */
+  readByID?: string[];
   /** planque refusing the grants read (a status). */
   grantsDown?: number;
   /** Each Card's statement as KIFF answers it (GET /v1/me/mandates/{id}/statement), or a status; none is 404. */
@@ -97,18 +115,52 @@ interface Services {
   setupReadsView?: Record<string, unknown> | number;
   /** The queries that view was read with, as sent. */
   setupReadsViewed?: string[];
+  /** What KIFF says this person may do with Refunds (GET /v1/me/access): use it, unless a test says; a status when the read fails. */
+  refundsAccess?: { use: boolean; oversee: boolean; manage: boolean } | number;
 }
 
 function services(): Services {
   return { grants: [grant()], drafts: {}, signed: true, checks: [], proofs: [], mandates: [] };
 }
 
+/**
+ * planque connecting a confirmed draft's apps, as its route does: by KIFF's record of the approval and never the caller's
+ * word, each grant opened only while the connection it states is the one that was approved, value by value; one this very
+ * approval connected is connected, and one another approval did is changed.
+ */
+function connectAs(s: Services, path: string, draft: string, headers: Record<string, string>): Response {
+  (s.connects ??= []).push({ path, session: headers.authorization ?? "", proof: headers["Planque-Device-Signature"] });
+  if (s.connectDown === -1) throw new TypeError("fetch failed");
+  if (s.connectDown) return new Response("{}", { status: s.connectDown });
+  const d = s.drafts[draft];
+  if (d?.status !== "confirmed" && d?.status !== "claimed") return new Response("{}", { status: 403 });
+  const connections = (d.connections as Array<{ grant: string; app: string }>).map((c) => {
+    const g = (s.grants as Array<{ id: string; status: string; job_connection?: unknown; job_yes?: string }>).find((x) => x.id === c.grant);
+    if (s.connectFails?.includes(c.grant)) return { grant: c.grant, app: c.app, status: "failed" };
+    if (g?.status === "connected" && g.job_yes === draft) return { grant: c.grant, app: c.app, status: "connected" };
+    if (!g?.job_connection || sha256(g.job_connection) !== sha256(c)) return { grant: c.grant, app: c.app, status: "changed" };
+    s.grants = s.grants.map((x) => (x === g ? { ...g, status: "connected", job_yes: draft, job_connection: undefined } : x));
+    return { grant: c.grant, app: c.app, status: "connected" };
+  });
+  return new Response(JSON.stringify({ connections }), { status: 200 });
+}
+
 function net(s: Services) {
   return (async (url: string, init?: RequestInit) => {
     const headers = (init?.headers ?? {}) as Record<string, string>;
     if (url.startsWith("https://planque.test/")) {
+      const job = /^https:\/\/planque\.test(\/v1\/accounts\/t_acme\/drafts\/([^/]+)\/connect)$/.exec(url);
+      if (job && init?.method === "POST") return connectAs(s, job[1]!, decodeURIComponent(job[2]!), headers);
+      const byID = /\/v1\/accounts\/t_acme\/grants\/([^/?]+)$/.exec(url)?.[1];
+      if (byID && (init?.method ?? "GET") === "GET") {
+        if (!headers.authorization?.startsWith("Bearer ") || headers["Planque-Device-Signature"]) return new Response("{}", { status: 401 });
+        (s.readByID ??= []).push(byID);
+        const { status, ms } = s.grantsByID?.[byID] ?? {};
+        const found = s.grants.find((g) => g.id === byID);
+        if (ms) await new Promise((resolve) => setTimeout(resolve, ms));
+        return status || !found ? new Response("{}", { status: status ?? 404 }) : new Response(JSON.stringify(found), { status: 200 });
+      }
       // planque takes each signed proof once (verifySigned), where the test asks for it.
-      if (s.proofOnce && headers["Planque-Device-Signature"] && s.proofs.includes(headers["Planque-Device-Signature"])) return new Response(JSON.stringify({ error: "signature_replayed" }), { status: 409 });
       s.proofs.push(headers["Planque-Device-Signature"] ?? "");
       (s.grantLangs ??= []).push(headers["accept-language"] ?? "");
       if (!headers["Planque-Device-Signature"]) return new Response("{}", { status: 401 });
@@ -123,11 +175,12 @@ function net(s: Services) {
     const me = token === "ana" ? ME : token === "ana-ro" ? { ...ME, capabilities: ["read"] } : token === "bo" ? BO : token === "cy" ? CY
       : token === "taf-key" ? { ...ME, subject: "mail-echo", api_key: true, agent_id: "mail-echo" } : undefined;
     if (!me) return new Response("{}", { status: 401 });
-    if (url.endsWith("/v1/me/access")) return new Response(JSON.stringify({ agents: { "setup-acme": { use: true, oversee: false, manage: true } } }), { status: 200 });
-    if (url.endsWith("/v1/me")) return new Response(JSON.stringify(me), { status: 200 });
+    if (url.endsWith("/v1/me/access")) return typeof s.refundsAccess === "number" ? new Response("{}", { status: s.refundsAccess })
+      : new Response(JSON.stringify({ agents: { "setup-acme": { use: true, oversee: false, manage: true }, "refunds-x": s.refundsAccess ?? { use: true, oversee: false, manage: false } } }), { status: 200 });
+    if (url.endsWith("/v1/me")) return new Response(JSON.stringify({ ...me, ...(s.approvalMode ? { approval_mode: s.approvalMode } : {}) }), { status: 200 });
     if (url.endsWith("/v1/me/device-signature")) {
       s.checks.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
-      return s.signed === true ? new Response(JSON.stringify({ signed: true, grant: "dg_1", grant_until: "2026-10-16T12:01:30Z", ...(s.signedKey ? { key: s.signedKey } : {}), ...(s.signedWindow ? { window: s.signedWindow } : {}) }), { status: 200 }) : new Response(JSON.stringify({ error: s.signedCode ?? "no" }), { status: s.signed });
+      return s.signed === true ? new Response(JSON.stringify({ signed: true, grant: "dg_1", grant_until: "2026-10-16T12:01:30Z", ...(s.signedKey ? { key: s.signedKey } : {}), ...(s.signedWindow ? { window: s.signedWindow } : {}) }), { status: 200 }) : new Response(JSON.stringify({ error: s.signedCode ?? "no", ...(s.goOn ? { go_on: s.goOn } : {}) }), { status: s.signed });
     }
     if (url.endsWith("/v1/me/agents")) {
       if (s.agentsDown) return new Response("{}", { status: s.agentsDown });
@@ -148,28 +201,23 @@ function net(s: Services) {
     }
     // KIFF's gateway always answers its list: none set is an empty one (a test of a failed read breaks it with `connectionsDown`).
     if (url.endsWith("/v1/connections")) return s.connectionsDown ? new Response("down", { status: 503 }) : new Response(JSON.stringify({ connections: s.connections ?? [] }), { status: 200 });
-    // KIFF's preview of a draft body: its Cards back with KIFF's words (the rows' lines, in the request's language, and
-    // the category lines), and what it previewed them over.
-    if (url.endsWith("/v1/me/agent-drafts/preview")) {
-      const body = JSON.parse(String(init?.body ?? "{}")) as { cards?: Array<{ id?: string }> };
-      (s.previews ??= []).push(body);
-      if (s.previewDown) return new Response("{}", { status: s.previewDown });
-      (s.previewed ??= []).push(body);
-      // KIFF words the rows in the request's language (its replyLanguage), English when none is sent.
-      const h = init?.headers;
-      const lang = (h instanceof Headers ? h.get("accept-language") : (h as Record<string, string> | undefined)?.["accept-language"]) ?? "";
-      const said = lang.startsWith("fr") ? "KIFF (fr)" : "KIFF";
-      return new Response(JSON.stringify({ card_title: "Refunds", cards: (body.cards ?? []).map((c) => ({ ...(c as object), lines: [`${said}: ${c.id}`], category_lines: ["KIFF's line"] })), openings_digest: "od_1" }), { status: 200 });
-    }
+    // What only a draft's person can say of it (KIFF's POST …/complete), where a test has a draft made from rules.
+    const complete = /\/v1\/me\/agent-drafts\/([^/?]+)\/complete$/.exec(url);
+    if (complete && s.complete) return s.complete(complete[1]!, JSON.parse(String(init?.body)) as Completing);
     const draft = /\/v1\/me\/agent-drafts\/([^/?]+)$/.exec(url);
+    // KIFF's withdrawal of a draft: one that waits is gone for good, one being tried or approved isn't taken here.
     if (draft && init?.method === "DELETE") {
-      (s.discarded ??= []).push(decodeURIComponent(draft[1]!));
-      return new Response("{}", { status: s.discardDown ?? 204 });
+      const id = decodeURIComponent(draft[1]!), d = s.drafts[id];
+      (s.withdrawn ??= []).push(`${token} ${id} ${d?.status}`);
+      if (s.withdrawDown) return new Response("{}", { status: s.withdrawDown });
+      if (d?.status !== "draft") return new Response(JSON.stringify({ error: "the draft moved" }), { status: d ? 409 : 404 });
+      s.drafts[id] = { ...d, status: "discarded" };
+      return new Response(null, { status: 204 });
     }
     if (draft) {
       if (s.draftDown) return new Response("{}", { status: s.draftDown });
       const d = s.drafts[decodeURIComponent(draft[1]!)];
-      return d ? new Response(JSON.stringify({ id: draft[1], ...d }), { status: 200 }) : new Response("{}", { status: 404 });
+      return d ? new Response(JSON.stringify({ id: draft[1], ...asKIFFDraws(d) }), { status: 200 }) : new Response("{}", { status: 404 });
     }
     return new Response("{}", { status: 404 });
   }) as typeof fetch;
@@ -239,7 +287,7 @@ function rulesOfCards(grants: readonly unknown[], cards: readonly unknown[], kee
 /** A Card that comes home with a count of 0: every call asks the owner, as "asks you each time" agrees (askUnheld). */
 const ASKS_EACH = [{ quantity: "count", limit: 0, window: "calendar_day" }];
 
-async function world(s: Services, card: Record<string, unknown> = {}, opts: { items?: boolean; said?: string; coachSaid?: string; rules?: false; rulesFrom?: unknown[]; buildCards?: typeof cardsFor } = {}) {
+async function world(s: Services, card: Record<string, unknown> = {}, opts: { items?: boolean; said?: string; coachSaid?: string; rules?: false; rulesFrom?: unknown[]; asShown?: true; unread?: true; noStore?: true } = {}) {
   let clock = NOW;
   const agents = fakeAgents(() => clock);
   const tafs = memoryTafs();
@@ -270,6 +318,8 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
    * before each call, worked out again from the draft as it is then, and never after a notice of the test's.
    */
   const FIXTURE = "rules-from-cards";
+  /** Whether the test read the chat since its rules last changed. */
+  let readItself = false;
   const agreeDefault = (body: unknown) => {
     // The conversation the request names (an Improve's later session), else the card's.
     const session = (body as { session?: unknown } | undefined)?.session;
@@ -289,40 +339,80 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
     for (let i = list.length - 1; i >= 0; i--) if (mine(list[i]!)) list.splice(i, 1);
     if (list.some((e) => e.kind === "component" && (e.body as { type?: string; rules?: unknown })?.type === "notice" && Array.isArray((e.body as { rules?: unknown }).rules))) return;
     if (!rules) return;
-    // Each figure as the owner reads it: an amount with its currency, a count as a number (rules_line_figure holds each
-    // to its own kind).
+    // Each figure as the owner reads it: an amount with its currency, a count as a number.
     const text = rules.flatMap((r) => (r.limits ?? []).map((l) => `${r.tool}: ${l.quantity.startsWith("sum(") ? `€${l.limit / 100}` : l.limit} a ${l.window}`)).join("; ") || "The rules.";
     agents.show(run, { type: "notice", id: FIXTURE, tone: "info", text, rules });
+    readItself = false;
     agents.show(run, { type: "confirm", id: `ok-${FIXTURE}`, text: "Agree?", agrees: FIXTURE, options: [{ value: "agree", label: "Agree" }] });
     list.push({ session: run.session, run: run.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: `ok-${FIXTURE}`, type: "confirm", answer: "agree", words: "Agree" } } as never);
   };
+  /**
+   * Coach shows the rules, then the approval under them. The card here is asked first and a test shows its rules after, so
+   * those rules are moved above it, unless the test keeps its own order (asShown).
+   */
+  const rulesAboveApproval = () => {
+    if (opts.asShown) return;
+    for (const list of agents.events.values()) {
+      const type = (e: { body?: unknown }) => (e.body as { type?: unknown } | null)?.type;
+      const at = list.findIndex((e) => e.kind === "component" && type(e) === "approval");
+      if (at < 0) continue;
+      const late = list.slice(at).filter((e) => e.kind === "component" && type(e) === "notice" && Array.isArray((e.body as { rules?: unknown }).rules));
+      if (!late.length) continue;
+      const rest = list.filter((e) => !late.includes(e));
+      const card = list[at]!, before = at ? list[at - 1]!.seq : card.seq - 1;
+      late.forEach((e, i) => Object.assign(e, { time: card.time, seq: before + ((card.seq - before) * (i + 1)) / (late.length + 1) }));
+      rest.splice(at, 0, ...late);
+      list.splice(0, list.length, ...rest);
+    }
+  };
+  /**
+   * The chat read an app makes before anyone can tap an approval, which keeps the words the rules were served in. Read as
+   * someone who can't manage Cards, over its own copy of the services, so it checks no card ahead of the tap and a test's
+   * counts of reads stay the tap's own. A test that reads the chat itself has done it, and one about a chat never read says so
+   * (opts.unread).
+   */
+  const readFirst = async (method: string, path: string) => {
+    if (method === "GET" && path.endsWith("/conversation")) readItself = true;
+    if (opts.unread || readItself || method !== "POST" || !/\/components\/[^/]+\/approval$/.test(path)) return;
+    const calls = agents.calls.length;
+    await handle({
+      rawPath: `/v1/tafs/${COACH}/conversation`, requestContext: { http: { method: "GET" } }, headers: { authorization: "Bearer ana-ro" },
+    }, { ...deps(), fetch: net({ ...s, proofs: [], checks: [], grantLangs: [] }) });
+    agents.calls.length = calls;
+  };
+  const deps = (): Deps => ({
+      agents: agents.api, keys: memoryKeys(), accounts: memoryAccounts(), tafs, names: memoryNames(), slots: memorySlots(), claims: memoryClaims(),
+      removals: memoryRemovals(), archived: memoryArchived(),
+      push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
+      apns: { send: async () => "sent" as const }, forward: async () => undefined,
+      fetch: net(s), now: () => clock, coach: opts.noStore ? undefined : coach, planqueBase: "https://planque.test", kiffBase: "https://api.test", aiConsent,
+      // No real wait: a test that needs something to happen while tafs cloud waits says so (onWait).
+      sleep: async () => { (s as { onWait?: () => void }).onWait?.(); },
+      ...(opts.items ? { publicURL: "https://tafs.test" } : {}),
+  });
   const call = async (method: string, path: string, body: unknown, headers: Record<string, string> = {}, query?: string, token = "ana") => {
     agreeDefault(body);
+    rulesAboveApproval();
+    await readFirst(method, path);
     const event: HTTPEvent = {
       rawPath: path, ...(query ? { rawQueryString: query } : {}), requestContext: { http: { method } },
       headers: { authorization: `Bearer ${token}`, "planque-device-signature": PROOF, ...headers },
       body: body === undefined ? undefined : JSON.stringify(body),
     };
-    const r = await handle(event, {
-      agents: agents.api, keys: memoryKeys(), accounts: memoryAccounts(), tafs, names: memoryNames(), slots: memorySlots(), claims: memoryClaims(),
-      removals: memoryRemovals(), archived: memoryArchived(),
-      push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
-      apns: { send: async () => "sent" as const }, forward: async () => undefined,
-      fetch: net(s), now: () => clock, coach, planqueBase: "https://planque.test", kiffBase: "https://api.test", aiConsent,
-      // No real wait: a test that needs something to happen while tafs cloud waits says so (onWait).
-      sleep: async () => { (s as { onWait?: () => void }).onWait?.(); },
-      ...(opts.items ? { publicURL: "https://tafs.test" } : {}),
-      ...(opts.buildCards ? { buildCards: opts.buildCards } : {}),
-    });
+    const r = await handle(event, deps());
     return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, unknown> };
   };
   /** What Coach heard for the card, if anything. */
   const told = () => (stored.requirements ?? []).find((q) => (q.input as { id?: string }).id === "a1")?.result as { answer?: unknown } | undefined;
   const boTold = () => (bosStored.requirements ?? []).find((q) => (q.input as { id?: string }).id === "a1")?.result as { answer?: unknown } | undefined;
-  return { agents, tafs, stored, call, told, boTold, coach, at: (d: Date) => { clock = d; }, requireConsent: (on: boolean) => { aiConsent = on; } };
+  return { agents, tafs, stored, call, told, boTold, coach, at: (d: Date) => { clock = d; }, requireConsent: (on: boolean) => { aiConsent = on; },
+    /** The taps to come are on a chat no app read first, but where the test reads it itself. */
+    neverRead: () => { opts.unread = true; },
+    losesStore: () => { opts.noStore = true; } };
 }
 
 const ASK = `/v1/tafs/${COACH}/components/a1/approval`;
+
 
 describe("an approval card: tafs cloud decides what needs signing", () => {
   it("a new connection: one message for the device's key, and planque's approve body as the phone must send it", async () => {
@@ -534,8 +624,8 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     s.grants = [grant({ status: "failed", reason: "the tool name is taken" })];
     const w = await world(s);
     const failed = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
-    // Coach hears the status and why; the person reads plain words, never "This connection is failed".
-    expect(failed.body).toMatchObject({ outcome: "answered", answer: "failed: This connection is failed: the tool name is taken", note: "This Stripe connection can't be approved any more, so nothing was signed." });
+    // Coach hears why, whole, and that only a new one mends it; the person reads one plain sentence, never planque's reason.
+    expect(failed.body).toMatchObject({ outcome: "answered", answer: `failed: the tool name is taken. ${CONNECT_AGAIN}`, note: "The connection to Stripe didn't work, so nothing was connected. You can try again, or ask Coach why." });
     for (const lang of ["en", "de", "fr", "es", "it", "pt", "nl", "pl"] as const) {
       const L = approvalWords(lang);
       for (const line of [L.notApprovable("Gmail", "listed"), L.notApprovable("Gmail", "failed"), L.notApprovable("Gmail", "disconnected")]) {
@@ -566,15 +656,14 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     s.grants = [grant({ status: "failed", reason: "the tool name is taken" })];
     const w = await world(s, { type: "sign_in" });
     const failed = await w.call("POST", ASK, { grant: "g_1" });
-    expect(failed.body).toMatchObject({ outcome: "answered", note: "This Stripe connection can't be approved any more, so nothing was signed." });
-    expect(w.told()).toMatchObject({ answer: "failed: This connection is failed: the tool name is taken" });
+    expect(failed.body).toMatchObject({ outcome: "answered", note: "The connection to Stripe didn't work, so nothing was connected. You can try again, or ask Coach why." });
+    expect(w.told()).toMatchObject({ answer: `failed: the tool name is taken. ${CONNECT_AGAIN}` });
     // Signed in already, with nothing to confirm: Coach hears "signed in", the card's own answer.
     const s2 = services();
     s2.grants = [grant({ status: "listed" })];
     const w2 = await world(s2, { type: "sign_in" });
     const listed = await w2.call("POST", ASK, { grant: "g_1" });
-    expect(listed.body).toMatchObject({ outcome: "answered", answer: "signed in" });
-    expect(String(listed.body.note)).not.toMatch(/connection is|listed/);
+    expect(listed.body).toMatchObject({ outcome: "answered", answer: "signed in", note: WORDS.signedInNext("Stripe") });
     expect(w2.told()).toMatchObject({ answer: "signed in" });
     // A connection still to sign in: tafs cloud decides nothing here, and Coach hears nothing; the phone signs in as before.
     const w3 = await world(services(), { type: "sign_in" });
@@ -592,13 +681,14 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(w.told()).toMatchObject({ answer: "failed: Stripe is already connected; nothing new to approve" });
   });
 
-  it("a connection signed in already (its report lost) is already approved on a new tap, never failed", async () => {
+  // Its tools aren't given yet: told "approved", Coach drafted a Card for tools the taf didn't have.
+  it("a connection signed in already (its report lost) says on a new tap that its tools come next, and approves nothing", async () => {
     const s = services();
     s.grants = [grant({ status: "listed" })];
     const w = await world(s);
     const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
-    expect(r.body).toMatchObject({ outcome: "answered", answer: "already approved: Stripe is signed in; its tools wait for approval", note: WORDS.alreadyApproved });
-    expect(w.told()).toMatchObject({ answer: "already approved: Stripe is signed in; its tools wait for approval" });
+    expect(r.body).toMatchObject({ outcome: "answered", answer: `failed: Stripe is signed in; ${TOOLS_NEXT}`, note: "You're signed in to Stripe. Next, what may be done there." });
+    expect(w.told()).toMatchObject({ answer: `failed: Stripe is signed in; ${TOOLS_NEXT}` });
   });
 
   it("a connection asking for more tools again loses its connected note, so its card shows what it asks", async () => {
@@ -778,6 +868,241 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(w.told()).toBeUndefined();
   });
 
+  it("the words after a hand-off's line keep whole sentences only, in any script", () => {
+    const two = "Approve signs Stripe in. Its Card comes next.";
+    expect(sentencesWithin(two, two.length, "en")).toBe(two);
+    expect(sentencesWithin(two, two.length - 1, "en")).toBe("Approve signs Stripe in.");
+    expect(sentencesWithin(two, 23, "en")).toBe("");
+    expect(sentencesWithin(two, -5, "en")).toBe("");
+    expect(sentencesWithin("先に承認します。次にCardです。", 9, "ja")).toBe("先に承認します。");
+    expect(sentencesWithin("पहले मंज़ूरी दें। फिर Card आता है।", 20, "hi")).toBe("पहले मंज़ूरी दें।");
+    expect(sentencesWithin("پہلے منظور کریں۔ پھر Card آتا ہے۔", 20, "ur")).toBe("پہلے منظور کریں۔");
+  });
+
+  // A setup's hand-off rides in its one approval, never a second. The card names the account's tafs the new taf hands its
+  // result to; the owner reads them by tafs cloud's names in the card's words, Approve keeps the exact list, and the
+  // approval keeps it by the draft for the taf made from it. A card naming no live taf of the account is never approved.
+  it("a setup's hand-off: read in the card's words, kept by Approve exactly, and refused when it names no live taf", async () => {
+    const SIGNED = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" };
+    const REFUNDS = "taf-rrrr0000000000000000";
+    const s = services();
+    s.grants = [grant({ status: "connected" })];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    const w = await world(s, { draft: "drf_1", hands_off: [REFUNDS] });
+    // The owner reads where the result goes, by the taf's name as tafs cloud holds it, among the words every app draws.
+    const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    const a1 = (chat.body.components as Array<{ component: { id?: string; signs?: { words?: string }; hands_off_words?: unknown } }>).find((c) => c.component.id === "a1")!;
+    expect(a1.component.signs?.words).toContain(wordsIn("en").approval_hands_off(["Refunds"]));
+    expect(a1.component).not.toHaveProperty("hands_off_words");
+    // Approve keeps the list by the draft before the phone signs, so it's there whether or not the phone's report comes.
+    const r = await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" });
+    expect(r.body).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    expect(await w.coach.get(approvedHandsOffKey("t_acme", "drf_1"))).toMatchObject({ hands_off: [REFUNDS] });
+    s.drafts.drf_1 = { status: "confirmed", version: "v3", agent_id: "refunds-x" };
+    expect((await w.call("POST", `${ASK}/${(r.body.ask as { id: string }).id}`, { result: "confirmed" }, SIGNED)).body).toMatchObject({ answer: "approved" });
+    expect(await w.coach.get(approvedHandsOffKey("t_acme", "drf_1"))).toMatchObject({ hands_off: [REFUNDS] });
+    // Approve takes a hand-off only once a read drew its whole line for the owner: with no read yet, or after one that drew
+    // no signs (planque refuses this device's read), the card is read again, never approved over words never shown.
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    const unread = await world(s, { draft: "drf_1", hands_off: [REFUNDS] });
+    expect((await unread.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "read_again" });
+    await unread.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    s.grantsDown = 403;
+    const dark = await unread.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    s.grantsDown = undefined;
+    const darkCard = (dark.body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>).find((c) => c.component.id === "a1")!;
+    expect(darkCard.component.signs?.words ?? "").not.toContain("hands its result");
+    expect((await unread.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "read_again" });
+    // The hand-off is the card's own draft's: a phone that asks to sign another draft on it reads the card again.
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    s.drafts.drf_2 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    const elsewhere = await world(s, { draft: "drf_1", hands_off: [REFUNDS] });
+    await elsewhere.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    expect((await elsewhere.call("POST", ASK, { grant: "g_1", draft: "drf_2", shown_draft: "v3" })).body).toMatchObject({ outcome: "read_again" });
+    expect(await elsewhere.coach.get(approvedHandsOffKey("t_acme", "drf_2"))).toBeUndefined();
+    // The apps draw 160 characters of these words: a line that can't fit whole there is never drawn nor approved, and one
+    // that fits comes first, whole, before any other words.
+    const LONG = "A taf with a long name that takes most of sixty characters", OTHER = "taf-oooo0000000000000000";
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    const long = await world(s, { draft: "drf_1", hands_off: [REFUNDS, OTHER] });
+    long.tafs.held.set(`t_acme#${REFUNDS}`, { ...long.tafs.held.get(`t_acme#${REFUNDS}`)!, name: LONG });
+    long.tafs.held.set(`t_acme#${OTHER}`, { ...long.tafs.held.get(`t_acme#${REFUNDS}`)!, id: OTHER, name: `${LONG}!` });
+    const longRead = await long.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    expect(((longRead.body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>).find((c) => c.component.id === "a1")!.component.signs?.words ?? "")).not.toContain("hands its result");
+    const longAsk = (await long.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body as { answer?: string };
+    expect(longAsk).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_hands_off_refused });
+    // The refusal lists the tafs it may name, as the one for an unknown name does.
+    expect(longAsk.answer).toContain("The tafs this person can give work to, each name and id");
+    // A first connection's card already says the Card comes next: the hand-off line goes first, whole, within 160.
+    const first = services();
+    first.grants = [grant()];
+    first.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    const fw = await world(first, { draft: "drf_1", hands_off: [REFUNDS] });
+    const fread = await fw.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    const fwords = (fread.body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>).find((c) => c.component.id === "a1")!.component.signs?.words ?? "";
+    expect(fwords.startsWith(wordsIn("en").approval_hands_off(["Refunds"]))).toBe(true);
+    expect(fwords.length).toBeLessThanOrEqual(160);
+    // What follows it is whole sentences of the card's own words, never one cut short.
+    const own = (((await (await world(first, { draft: "drf_1" })).call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs")).body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>)
+      .find((c) => c.component.id === "a1")!.component.signs?.words ?? "");
+    const cutAt = async (name: string) => {
+      const cw = await world(first, { draft: "drf_1", hands_off: [REFUNDS] });
+      cw.tafs.held.set(`t_acme#${REFUNDS}`, { ...cw.tafs.held.get(`t_acme#${REFUNDS}`)!, name });
+      const read = (await cw.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs")).body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>;
+      return { line: wordsIn("en").approval_hands_off([name]), words: read.find((c) => c.component.id === "a1")!.component.signs?.words };
+    };
+    const cut = await cutAt(LONG);
+    expect(cut.line.length + 1 + own.length).toBeGreaterThan(160);
+    expect(cut.words).toBe([cut.line, sentencesWithin(own, 160 - cut.line.length - 1, "en")].filter(Boolean).join(" "));
+    // A taf being removed is no place for a hand-off: no line, never approved.
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    const going = await world(s, { draft: "drf_1", hands_off: [REFUNDS] });
+    going.tafs.held.set(`t_acme#${REFUNDS}`, { ...going.tafs.held.get(`t_acme#${REFUNDS}`)!, removing: true } as never);
+    const goingRead = await going.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    expect(((goingRead.body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>).find((c) => c.component.id === "a1")!.component.signs?.words ?? "")).not.toContain("hands its result");
+    expect((await going.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_hands_off_refused });
+    // A taf that isn't one of the account's live tafs (Setup included): no line, and never approved.
+    for (const named of [["taf-nope000000000000000000"], [COACH], [REFUNDS, REFUNDS]]) {
+      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+      const bad = await world(s, { draft: "drf_1", hands_off: named });
+      const read = await bad.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+      const card = (read.body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>).find((c) => c.component.id === "a1")!;
+      expect(card.component.signs?.words ?? "", String(named)).not.toContain("hands its result");
+      expect((await bad.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body, String(named)).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_hands_off_refused });
+    }
+  });
+
+  const handOffWorld = async (s: Services, card: Record<string, unknown>) => {
+    s.grants = [grant({ status: "connected" })];
+    s.drafts.drf_1 ??= { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    const w = await world(s, card);
+    const read = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    const words = (read.body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>).find((c) => c.component.id === "a1")?.component.signs?.words ?? "";
+    return { w, words, ask: () => w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" }), kept: () => w.coach.get(approvedHandsOffKey("t_acme", "drf_1")) };
+  };
+  const HANDS = "taf-rrrr0000000000000000";
+
+  // 23 Dec: Coach is told no taf's name, so a hand-off names one as the person does. tafs cloud finds the one taf it is,
+  // draws its own name for it, and Approve keeps the id; a name that is no taf's, or two tafs', is never guessed.
+  it("a setup's hand-off by the person's name: drawn as the taf's own, kept by its id, and refused with the tafs listed when it names none", async () => {
+    const named = await handOffWorld(services(), { draft: "drf_1", hands_off: ["  refunds "] });
+    expect(named.words).toContain(wordsIn("en").approval_hands_off(["Refunds"]));
+    expect((await named.ask()).body).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    expect(await named.kept()).toMatchObject({ hands_off: [HANDS] });
+    const none = await handOffWorld(services(), { draft: "drf_1", hands_off: ["Invoices"] });
+    expect(none.words).not.toContain("hands its result");
+    const refused = (await none.ask()).body as { outcome: string; answer: string; note: string };
+    expect(refused).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_hands_off_refused });
+    expect(refused.answer).toContain(`"Refunds" ${HANDS}`);
+    expect(await none.kept()).toBeUndefined();
+  });
+
+  // A rename between the card and the tap never points a hand-off at another taf: Approve holds it to the ids the card drew.
+  it("a hand-off by name whose taf was renamed, and another took the name, after the card was drawn: read again, never the other", async () => {
+    const OTHER = "taf-oooo0000000000000000";
+    const named = await handOffWorld(services(), { draft: "drf_1", hands_off: ["Refunds"] });
+    expect(named.words).toContain(wordsIn("en").approval_hands_off(["Refunds"]));
+    const was = named.w.tafs.held.get(`t_acme#${HANDS}`)!;
+    named.w.tafs.held.set(`t_acme#${HANDS}`, { ...was, name: "Old refunds" });
+    named.w.tafs.held.set(`t_acme#${OTHER}`, { ...was, id: OTHER, name: "Refunds" });
+    expect((await named.ask()).body).toMatchObject({ outcome: "read_again" });
+    expect(await named.kept()).toBeUndefined();
+  });
+
+  // A hand-off gives a taf work, so it names only tafs KIFF lets this person use. One it hides from them, or lets them only
+  // oversee, is never named to them, whatever id the card carries.
+  it("a setup's hand-off to a taf this person can't give work to: its name is never drawn, and Approve refuses it", async () => {
+    for (const access of [{ use: false, oversee: false, manage: false }, { use: false, oversee: true, manage: false }]) {
+      const s = services();
+      s.refundsAccess = access;
+      const { w, words, ask, kept } = await handOffWorld(s, { draft: "drf_1", hands_off: [HANDS] });
+      expect(words, JSON.stringify(access)).not.toContain("Refunds");
+      expect((await ask()).body, JSON.stringify(access)).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_hands_off_refused });
+      expect(String((w.told() as { answer?: unknown }).answer)).not.toContain("Refunds");
+      expect(await kept()).toBeUndefined();
+    }
+    // KIFF's access unread: nothing is drawn, and the card is read again, never approved.
+    const s = services();
+    s.refundsAccess = 503;
+    const { words, ask, kept } = await handOffWorld(s, { draft: "drf_1", hands_off: [HANDS] });
+    expect(words).not.toContain("Refunds");
+    expect((await ask()).body).toMatchObject({ outcome: "read_again" });
+    expect(await kept()).toBeUndefined();
+  });
+
+  // A taf's name is a person's words: the line draws it cleaned, as Coach's own line of the tafs does.
+  it("a setup's hand-off draws the taf's name on one line, with nothing unseen in it", async () => {
+    const { w } = await handOffWorld(services(), { draft: "drf_1", hands_off: [HANDS] });
+    w.tafs.held.set(`t_acme#${HANDS}`, { ...w.tafs.held.get(`t_acme#${HANDS}`)!, name: "Ref\u200bunds\nand more" });
+    const read = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    const words = (read.body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>).find((c) => c.component.id === "a1")!.component.signs!.words!;
+    expect(words).toContain(wordsIn("en").approval_hands_off(["Refunds and more"]));
+  });
+
+  // What the owner signs is kept before the phone is asked: a write that fails gives no ask, so nothing is signed that the
+  // taf made from the draft wouldn't hold.
+  it("a setup's hand-off that can't be kept gives nothing to sign, and the next Approve does", async () => {
+    const { w, ask, kept } = await handOffWorld(services(), { draft: "drf_1", hands_off: [HANDS] });
+    const putAt = w.coach.putAt.bind(w.coach);
+    w.coach.putAt = async (key, ...rest) => { if (key === approvedHandsOffKey("t_acme", "drf_1")) throw new Error("down"); return putAt(key, ...rest); };
+    const down = await ask();
+    expect(down.status).toBeGreaterThanOrEqual(500);
+    expect(down.body.ask).toBeUndefined();
+    expect(await kept()).toBeUndefined();
+    w.coach.putAt = putAt;
+    expect((await ask()).body).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    expect(await kept()).toMatchObject({ hands_off: [HANDS] });
+  });
+
+  // The first ask of a draft fixes its hand-off, since its phone may still sign it: a later card of that draft with another
+  // one, or with none, is answered back to Coach, never signed over the first. The same one is asked again as before.
+  it("a draft put to a signature keeps its hand-off: another one, or none, needs a new draft", async () => {
+    const other = "taf-oooo0000000000000000";
+    for (const [first, then] of [[[HANDS], []], [[], [HANDS]], [[other], [HANDS]]] as const) {
+      const { w, ask, kept } = await handOffWorld(services(), { draft: "drf_1", ...(then.length ? { hands_off: then } : {}) });
+      await w.coach.put(approvedHandsOffKey("t_acme", "drf_1"), { hands_off: first }, new Date("2027-01-01"));
+      expect((await ask()).body, String(first)).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_out_of_date });
+      expect((w.told() as { answer?: string }).answer, String(first)).toBe(`failed: ${HANDS_OFF_FIXED}`);
+      expect(await kept(), String(first)).toMatchObject({ hands_off: first });
+    }
+    const again = await handOffWorld(services(), { draft: "drf_1", hands_off: [HANDS] });
+    expect((await again.ask()).body).toMatchObject({ outcome: "sign" });
+    expect((await again.ask()).body).toMatchObject({ outcome: "sign" });
+  });
+
+  // KIFF issued the draft already: "already approved" says the hand-off was approved too, so only the one it was signed with.
+  it("a draft approved already is approved only with the hand-off it was signed with", async () => {
+    const approved = () => { const s = services(); s.drafts.drf_1 = { status: "confirmed", version: "v3", agent_id: "refunds-x" }; return s; };
+    const without = await handOffWorld(approved(), { draft: "drf_1", hands_off: [HANDS] });
+    expect((await without.ask()).body).toMatchObject({ outcome: "answered" });
+    expect((without.w.told() as { answer?: string }).answer).toBe(`failed: ${HANDS_OFF_APPROVED}`);
+    const signed = await handOffWorld(approved(), { draft: "drf_1", hands_off: [HANDS] });
+    await signed.w.coach.put(approvedHandsOffKey("t_acme", "drf_1"), { hands_off: [HANDS] }, new Date("2027-01-01"));
+    await signed.ask();
+    expect(String((signed.w.told() as { answer?: unknown }).answer)).toMatch(/^already approved/);
+    const none = await handOffWorld(approved(), { draft: "drf_1" });
+    await none.ask();
+    expect(String((none.w.told() as { answer?: unknown }).answer)).toMatch(/^already approved/);
+  });
+
+  // A connection's own approval signs no Cards, so it says nothing of the draft's hand-off: the Cards' approval, still to
+  // come, is the one that fixes it.
+  it("approving the connection alone, or tapping a sign-in card, keeps no hand-off", async () => {
+    const s = services();
+    s.grants = [grant()];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
+    const w = await world(s, { draft: "drf_1", hands_off: [HANDS] });
+    await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    const r = await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", shown_digest: sha256(grant().request) });
+    expect(r.body).toMatchObject({ outcome: "sign", ask: { step: "connect" } });
+    expect(await w.coach.get(approvedHandsOffKey("t_acme", "drf_1"))).toBeUndefined();
+    // Nor does a tap on a sign-in card that names a draft: it approves nothing.
+    s.grants = [grant({ status: "connected" })];
+    const tap = await world(s, { type: "sign_in", draft: "drf_1" });
+    expect((await tap.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toEqual({ outcome: "sign_in" });
+    expect(await tap.coach.get(approvedHandsOffKey("t_acme", "drf_1"))).toBeUndefined();
+  });
+
   // Gap 14: the Card's approval notes the grant's sending tools again, as its profile says now, so a connection
   // that changed since it was connected counts as it is when the taf's Card is approved.
   it("notes the connection's sending tools again as its Card is approved, as its profile says now", async () => {
@@ -835,7 +1160,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const r = await ask();
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.uncovered("Read a charge") });
     expect(String(r.answer)).toMatch(/^failed: no Card covers "Read a charge", which the taf's Stripe reads connection gives it.*no_mandate_issued/);
-    // The reads' Card has no total of its own, as draft-the-card says: KIFF adds its count there (2.4 (b)), never the owner's.
+    // The reads' Card has no total of its own: KIFF adds its count there (2.4 (b)), never the owner's.
     expect(String(r.answer)).toContain(`the reads' Card, with no total: KIFF adds its own count there, never the owner's`);
     // The draft covering it, or a Card of the agent's in force: signed. Setup's own read (fields_ab) is never asked for.
     s.drafts.drf_1.cards = [{ ...card, grants: [...card.grants, { action: " GET_CHARGE " }] }];
@@ -851,147 +1176,179 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     }
   });
 
-  // Eval 43666453786: a held per-refund Card (50, owner) also got a day's total, beside the refused day's total (200,
-  // refuse), so past the day's total the refund waited for the owner where the rules said refuse. One day's total per tool.
-  it("a draft that counts a tool's amount over a day twice isn't signed; different totals on the same tool are", async () => {
-    const s = services();
-    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount" }];
-    s.grants = [grant({ status: "connected" }, { tools })];
-    const day = (limit: number, extra: Record<string, unknown> = {}) => ({ quantity: "sum(amount)", limit, window: "calendar_day", ...extra });
-    const each = (aggregates: unknown[]) => ({ id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates });
-    const daily = (aggregates: unknown[], on_exceed = "refuse") => ({ id: "daily", subject: "refunds-x", on_exceed, grants: [{ action: " REFUND_CHARGE_K3 " }], aggregates });
-    const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-    const draft = (cards: unknown[]) => { s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards }; };
-    // 1. Held per refund, refused past the day's total: signed.
-    // As Coach drafts it: exactly the Cards the rules they state give.
-    draft(ruled(s.grants, [each([]), daily([day(20_000)])]));
-    expect(await ask()).toMatchObject({ outcome: "sign" });
-    // 2. The same, plus a day's total on the held Card: not signed, and Coach hears both totals and what each does.
-    draft([each([day(5000)]), daily([day(20_000)])]);
-    const r = await ask();
-    expect(r).toMatchObject({ outcome: "answered", note: WORDS.dayTotalTwice("Refund a charge") });
-    expect(String(r.answer)).toContain(`failed: the draft counts "Refund a charge"'s amount over a day on two Cards: 5000 on one whose on_exceed is "owner", and 20000 on one whose on_exceed is "refuse"`);
-    // 3. Two day totals on the same amount, both refused, even on one Card: not signed.
-    draft([daily([day(20_000), day(30_000)])]);
-    expect((await ask()).note).toBe(WORDS.dayTotalTwice("Refund a charge"));
-    // 4. An amount over a day beside a count over a day: not twice. A count of a money tool's calls is a total KIFF bounds it
-    // by (kiff/cloud BoundedMoney), so the rules that hold both give a Card holding both, and it's signed.
-    draft(ruled(s.grants, [daily([day(20_000), { quantity: "count", limit: 10, window: "calendar_day" }])]));
-    expect(await ask()).toMatchObject({ outcome: "sign" });
-    // 5. An amount over a day beside a total for each item: different totals, signed. (An hour's total isn't one an owner
-    // can agree to: a notice's total without per is a call's or a day's, rules.ts limitsOf.)
-    draft(ruled(s.grants, [daily([day(20_000), day(1000, { per: "charge" })])]));
-    expect(await ask()).toMatchObject({ outcome: "sign" });
-  });
-
-  // 3.2 step 4, way (ii): a phone that signs tafs cloud's built set gets one request, tafs cloud's bytes, and its report is
-  // approved only on KIFF's own record that the draft it made from them is issued for this agent.
-  it("built_cards: the phone signs tafs cloud's built set as one request, and its report is approved only on KIFF's issued draft", async () => {
+  // tafs cloud once built its own Cards for the phones that said they sign them (`built_cards`, `built_combined`). A phone
+  // from then still says so: it gets Coach's own draft on the cards step, on the tap and on /check, as any other does.
+  it("a phone that still says built_cards signs Coach's draft on the cards step", async () => {
     const s = services();
     const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },
       { tool: "get_charge", name: "get_charge_k3", title: "Read a charge", read_only: true }];
     s.grants = [grant({ status: "connected" }, { tools })];
     s.connections = [{ name: "refund_charge_k3", class: "money" }, { name: "get_charge_k3", class: "read" }];
-    const day = (limit: number) => ({ quantity: "sum(amount)", limit, window: "calendar_day" });
     const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
-    const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [day(20_000)] };
+    const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] };
     const reads = { id: "reads", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "get_charge_k3" }], aggregates: [{ quantity: "count", limit: 10_000, window: "calendar_day", origin: "guard" }] };
     const cards = ruled(s.grants, [each, daily, reads]);
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards };
+    const can = ["built_cards", "built_combined", "signs"];
     const w = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
-    // Without built_cards in can: today's cards step, unchanged.
-    expect((await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
-    const w2 = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
-    const r = (await w2.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
-    expect(r).toMatchObject({ outcome: "sign", ask: { step: "built_cards", scheme: "kiff.request.v1", message: "", key: "critical" } });
-    const asked = r.ask as { id: string; request: { method: string; path: string; body: { agent_id: string; label: string; cards: unknown[] } } };
-    expect(asked.request).toMatchObject({ method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: "refunds-x", label: "Refunds" } });
-    expect(asked.request.body.cards.length).toBeGreaterThan(0);
-    // The phone shows KIFF's preview of exactly the body it signs, and that body carries what KIFF previewed it over.
-    expect(s.previewed?.at(-1)).toEqual({ agent_id: "refunds-x", label: "Refunds", cards: asked.request.body.cards });
-    expect(asked.request.body).toMatchObject({ openings_digest: "od_1" });
-    expect((r.ask as { preview: { cards: unknown[] } }).preview.cards).toHaveLength(asked.request.body.cards.length);
-    // KIFF's preview unread: nothing is signed, read again.
-    s.previewDown = 503;
-    const w3 = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
-    expect((await w3.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body).toMatchObject({ outcome: "read_again" });
-    s.previewDown = undefined;
-    const report = (body: unknown) => w2.call("POST", `${ASK}/${asked.id}`, body, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
-    // A draft KIFF made for another agent, or one not issued: never approved.
-    s.drafts.drf_other = { status: "confirmed", version: "v1", agent_id: "someone-else", cards: [] };
-    expect((await report({ result: "confirmed", draft: "drf_other" })).body).toMatchObject({ outcome: "answered" });
-    expect(w2.told()?.answer).not.toBe("approved");
+    expect((await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can })).body).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    const checked = (await w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation: w.agents.events.get(w.stored.session) ?? [], can })).body;
+    expect(checked).toMatchObject({ outcome: "ok", version: "v3" });
+    for (const k of ["step", "request", "preview"]) expect(checked).not.toHaveProperty(k);
   });
 
-  it("built_cards: approved once KIFF says the draft made from the signed set is issued for this agent", async () => {
+  // A read goes ahead by default; a person who wants to be asked before one is asked: the stricter choice is theirs.
+  it("signs a plain read the person agreed asks them each time", async () => {
     const s = services();
-    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" }];
+    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },
+      { tool: "list_charges", name: "list_charges_k3", title: "List charges", read_only: true }];
     s.grants = [grant({ status: "connected" }, { tools })];
-    s.connections = [{ name: "refund_charge_k3", class: "money" }];
+    s.connections = [{ name: "refund_charge_k3", class: "money" }, { name: "list_charges_k3", class: "read", read_only: true }];
+    const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
+    const lists = { id: "lists", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "list_charges_k3", gate: "asks" }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] };
+    const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] };
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards: ruled(s.grants, [each, daily, lists]) };
+    const agreed = [{ tool: "refund_charge", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 5000, over: "ask" }, { quantity: "sum(amount)", window: "calendar_day", limit: 20_000, over: "refuse" }] },
+      { tool: "list_charges", over: "ask" }];
+    const ask = async (line: string) => {
+      const w = await world(s, { draft: "drf_1" }, { rules: false });
+      const rules = agreed.map((r) => (r.tool === "list_charges" ? { ...r, line } : r));
+      w.agents.show(w.stored, { type: "notice", id: "rules-r", tone: "info", text: "Refunds up to €50 each ask you, €200 a day; listing charges asks you each time.", rules });
+      w.agents.show(w.stored, { type: "confirm", id: "ok-rules-r", text: "Agree?", agrees: "rules-r", options: [{ value: "agree", label: "Agree" }] });
+      const list = w.agents.events.get(w.stored.session)!;
+      list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "ok-rules-r", type: "confirm", answer: "agree", words: "Agree" } } as never);
+      return (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    };
+    expect(await ask("Lists charges, asking you each time")).toMatchObject({ outcome: "sign" });
+  });
+
+  // The yes is for what stands above the tapped card: every app draws a chat in order, so rules shown after it are ones the
+  // person can't have read. Whether they differ in a figure or only in one more tool, that tap signs nothing.
+  describe("rules shown after an approval aren't what its tap agrees to", () => {
+    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" }, { tool: "send_note", name: "send_note_k3", title: "Send a note" }];
+    const refunds = (day: number) => ({ tool: "refund_charge", over: "refuse", limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: day }] });
+    const note = { tool: "send_note", over: "ask" };
+    const opened = async () => {
+      const s = services();
+      s.grants = [grant({ status: "connected" }, { tools })];
+      s.connections = [{ name: "refund_charge_k3", class: "money" }, { name: "send_note_k3", class: "message" }];
+      const cards = [{ id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] },
+        { id: "notes", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "send_note_k3", gate: "asks" }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }];
+      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards: ruled(s.grants, cards) };
+      const w = await world(s, { draft: "drf_1" }, { rules: false, asShown: true });
+      const notice = (id: string, text: string, rules: unknown[]) => w.agents.show(w.stored, { type: "notice", id, tone: "info", text, rules });
+      const approval = (id: string) => w.agents.ask(w.stored, { type: "approval", id, grant: "g_1", draft: "drf_1" });
+      const tap = async (id: string) => (await w.call("POST", `/v1/tafs/${COACH}/components/${id}/approval`, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+      return { w, notice, approval, tap };
+    };
+    const A = "Refunds up to €200 a day; past it, refused. Each note asks you.";
+
+    it("signs when nothing was shown since", async () => {
+      const { notice, approval, tap } = await opened();
+      notice("rules-a", A, [refunds(20_000), note]);
+      approval("a2");
+      expect(await tap("a2")).toMatchObject({ outcome: "sign" });
+    });
+
+    it.each([
+      ["another figure", "rules-b", [refunds(20_000), note], [refunds(50_000), note]],
+      ["one more tool, the same figures", "rules-b", [refunds(20_000)], [refunds(20_000), note]],
+      ["the same notice, changed", "rules-a", [refunds(20_000)], [refunds(20_000), note]],
+    ])("refuses a tap on the earlier approval: %s", async (_what, id, before, after) => {
+      const { notice, approval, tap } = await opened();
+      notice("rules-a", A, before);
+      approval("a2");
+      notice(id, "Refunds up to €500 a day; past it, refused. Each note asks you.", after);
+      const r = await tap("a2");
+      expect(r).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_out_of_date });
+      expect(r.answer).toContain("Show the approval again");
+    });
+
+    it("reads again, with nothing more for Coach to do, where a newer approval stands under the new rules, and that one signs", async () => {
+      const { notice, approval, tap } = await opened();
+      notice("rules-a", A, [refunds(20_000)]);
+      approval("a2");
+      notice("rules-b", A, [refunds(20_000), note]);
+      approval("a3");
+      expect(await tap("a2")).toMatchObject({ outcome: "read_again" });
+      expect(await tap("a3")).toMatchObject({ outcome: "sign" });
+    });
+
+    // One app draws an approval shown again under its own id where it first stood, above the newer rules: so it's read there,
+    // and only a new id can stand under them.
+    it("refuses the same approval shown again under its old id after new rules, and signs it under a new one", async () => {
+      const { w, notice, approval, tap } = await opened();
+      notice("rules-a", A, [refunds(20_000), note]);
+      approval("a2");
+      notice("rules-b", A, [refunds(20_000), note]);
+      approval("a2");
+      expect(await tap("a2")).toMatchObject({ outcome: "answered" });
+      const heard = JSON.stringify(w.agents.runs.flatMap((r) => r.requirements ?? []).filter((q) => (q.input as { id?: string }).id === "a2").map((q) => q.result));
+      expect(heard).toContain("under a new id");
+      approval("a4");
+      expect(await tap("a4")).toMatchObject({ outcome: "sign" });
+    });
+
+    // kiff/agents returns a chat run by run, so a run resumed after a newer one began has its later events listed first. The
+    // screen draws by time, and so does this check.
+    it("reads the order the screen draws, never the order the events come in", async () => {
+      const { w, notice, approval, tap } = await opened();
+      notice("rules-a", A, [refunds(20_000), note]);
+      approval("a2");
+      notice("rules-b", A, [refunds(20_000), note]);
+      const list = w.agents.events.get(w.stored.session)!;
+      const at = (id: string) => list.findIndex((e) => (e.body as { id?: unknown } | null)?.id === id);
+      const [late] = list.splice(at("rules-b"), 1);
+      list.splice(at("a2"), 0, { ...late!, time: new Date(Date.parse(late!.time) + 60_000).toISOString() });
+      expect(await tap("a2")).toMatchObject({ outcome: "answered" });
+    });
+
+    it("refuses it too when the rules were taken back", async () => {
+      const { w, notice, approval, tap } = await opened();
+      notice("rules-a", A, [refunds(20_000), note]);
+      approval("a2");
+      w.agents.show(w.stored, { type: "notice", id: "rules-a", tone: "info", text: "Those rules are gone." });
+      expect(await tap("a2")).toMatchObject({ outcome: "answered" });
+    });
+  });
+
+  // What the person agrees to and signs is theirs, whoever said it first: a figure
+  // Coach suggested is held to the notice and the Cards like one they typed, and their tap signs it.
+  it("signs a figure Coach suggested, and a tool Coach suggested, on the person's one tap", async () => {
+    const s = services();
+    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },
+      { tool: "stripe_api_read", name: "read_charge_k3", title: "Read a charge", read_only: true }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    s.connections = [{ name: "refund_charge_k3", class: "money" }, { name: "read_charge_k3", class: "money" }];
     const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
     const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] };
-    const cards = ruled(s.grants, [each, daily]);
-    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards };
-    const w = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
-    const r = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
-    expect(r).toMatchObject({ outcome: "sign", ask: { step: "built_cards" } });
-    const signed = (r.ask as { request: { body: { cards: Array<Record<string, unknown>> } } }).request.body.cards;
-    // Each report in a world of its own, so what Coach hears is that report's answer.
-    let last = w;
-    const reportOn = async (draft: string) => {
-      last = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
-      const again = (await last.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
-      return last.call("POST", `${ASK}/${(again.ask as { id: string }).id}`, { result: "confirmed", draft }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
-    };
-    // An issued draft of this agent that isn't the set signed (an older one, in force already): never approved, so Coach
-    // never hears "approved" while the owner's new limits never reached KIFF.
-    s.drafts.drf_old = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: [] };
-    const old = (await reportOn("drf_old")).body as { answer: string; note: string };
-    expect(old.answer).toMatch(/^failed: /);
-    // KIFF has that draft, issued: the owner reads what it is, never that KIFF has none.
-    expect(old.note).toBe(WORDS.cardsNotIssued(WORDS.draftIs("confirmed")));
-    s.drafts.drf_moved = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: signed.map((c, i) => (i ? c : { ...c, on_exceed: c.on_exceed === "owner" ? "refuse" : "owner" })) };
-    expect(((await reportOn("drf_moved")).body as { answer: string }).answer).toMatch(/^failed: /);
-    // Coach's own draft, issued by another path once the ask was made, is never this approval: it was never signed here.
-    const pending = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
-    s.drafts.drf_1 = { ...s.drafts.drf_1, status: "confirmed", cards: signed };
-    const coachs = await w.call("POST", `${ASK}/${(pending.ask as { id: string }).id}`, { result: "confirmed", draft: "drf_1" }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
-    expect((coachs.body as { answer: string }).answer).toMatch(/^failed: /);
-    s.drafts.drf_1 = { ...s.drafts.drf_1, status: "draft", cards };
-    // KIFF's record of the signed set, with fields of its own beside them: approved.
-    s.drafts.drf_9 = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: signed.map((c) => ({ ...c, revision: 1, active: true })) };
-    const done = await reportOn("drf_9");
-    expect(done.body).toMatchObject({ outcome: "answered", answer: "approved" });
-    expect(last.told()).toMatchObject({ answer: "approved" });
-    // Coach's draft, which the built set replaced, is discarded at KIFF, and only once approved: the refusals above left it.
-    expect(s.discarded).toEqual(["drf_1"]);
-    // A discard KIFF refuses leaves the draft to expire, and the approval stands.
-    s.discardDown = 503;
-    expect((await reportOn("drf_9")).body).toMatchObject({ outcome: "answered", answer: "approved" });
-    s.discardDown = undefined;
-    // Coach's draft confirmed some other way (another app answered the same card on the cards step): its Cards are the
-    // owner's, and KIFF's delete would revoke them, so it's left alone. The approval stands.
-    s.discarded = [];
-    const w4 = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
-    const open = (await w4.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
-    s.drafts.drf_1 = { ...s.drafts.drf_1, status: "confirmed" };
-    const kept = await w4.call("POST", `${ASK}/${(open.ask as { id: string }).id}`, { result: "confirmed", draft: "drf_9" }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
-    expect(kept.body).toMatchObject({ outcome: "answered", answer: "approved" });
-    expect(s.discarded).toEqual([]);
-    s.drafts.drf_1 = { ...s.drafts.drf_1, status: "draft" };
-    // A draft KIFF hasn't issued yet, for this agent, is never approved: the phone's word alone isn't KIFF's.
-    const early = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
-    s.drafts.drf_8 = { status: "draft", version: "v1", agent_id: "refunds-x", cards: [] };
-    const notYet = await w.call("POST", `${ASK}/${(early.ask as { id: string }).id}`, { result: "confirmed", draft: "drf_8" }, { "kiff-device-signature": "t=2026-10-16T12:00:20Z,v1=sig" });
-    expect(notYet.body).toMatchObject({ outcome: "answered" });
-    expect((notYet.body as { answer: string }).answer).toMatch(/^failed: /);
+    const lookups = { id: "lookups", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "read_charge_k3", opens: [{ class: "money" }], gate: "asks" }], aggregates: [] };
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards: ruled(s.grants, [each, daily, lookups]) };
+    const agreed = [{ tool: "refund_charge", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 5000, over: "ask" }, { quantity: "sum(amount)", window: "calendar_day", limit: 20_000, over: "refuse" }] },
+      { tool: "stripe_api_read", over: "ask" }];
+    const w = await world(s, { draft: "drf_1" }, { rules: false });
+    const list = w.agents.events.get(w.stored.session)!;
+    list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "owner_message", body: { text: "Handle my refunds." } } as never);
+    w.agents.show(w.stored, { type: "notice", id: "rules-f", tone: "info", text: "Refunds up to €50 each, €200 a day; a charge read asks you each time.", rules: agreed });
+    const drawn = ((await w.call("GET", `/v1/tafs/${COACH}/conversation`)).body.components as Array<{ component: { id?: string; text?: string } }>).find((c) => c.component.id === "rules-f")!.component.text!;
+    // Neither figure is marked by Coach, and the person typed none: tafs cloud says whose they are, and nothing is refused for it.
+    // With no currency on the rule its figures can't be written as money, so the tool is named alone.
+    expect(drawn.split("\n").slice(1)).toEqual(["Coach's suggestion: Refund charge"]);
+    expect((await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "sign" });
   });
 
-  // A grant planque lists with no agent of its own gives the brief none of its tools: nothing to build from, so it's the cards
-  // step over Coach's draft, never Coach's set signed as though tafs cloud built it.
+  // A lookup agreed as asking each time is proved only by the gate KIFF serves on its Card (askUnheld), refused with none.
+  it("a read agreed as asking is proved by KIFF's served gate alone", () => {
+    const grantOfTools = { id: "g_1", request: { tools: [{ tool: "read_charge", name: "read_charge_k3", read_only: true }] } } as unknown as ApprovalGrant;
+    const rules: AgreedRule[] = [{ tool: "read_charge", over: "ask" }];
+    const card = (gate?: string) => [{ id: "lookups", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "read_charge_k3", opens: [{ class: "money" }], ...(gate ? { gate } : {}) }], aggregates: [] }];
+    expect(askUnheld([grantOfTools], card("asks"), rules)).toBeUndefined();
+    expect(askUnheld([grantOfTools], card(), rules)).toMatchObject({ action: "read_charge_k3", gate: "" });
+  });
+
   // A money write whose agreed figures give no Card KIFF signs is the owner's to answer: nothing was drafted, so
   // the owner reads that the rules leave it out, never that a Card's limit differs from the rules.
-  it("built_cards: agreed figures that give a money write no Card ask the owner, and say nothing was drafted", async () => {
+  it("agreed figures that give a money write no Card ask the owner, and say nothing was drafted", async () => {
     const s = services();
     const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },
       { tool: "get_charge", name: "get_charge_k3", title: "Read a charge", read_only: true }];
@@ -1002,421 +1359,54 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const cards = ruled(s.grants, [each, reads]);
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards };
     const w = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
-    const r = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
-    // The draft's own checks meet it first (money_rules); the built set's backstop (built_ask) says the same to the owner.
+    const r = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesMissing("Refund a charge") });
-    expect(s.previewed ?? []).toEqual([]);
   });
 
-  it("built_cards: a built set the checks refuse is never signed", async () => {
-    const s = services();
-    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },
-      { tool: "get_charge", name: "get_charge_k3", title: "Read a charge", read_only: true }];
-    s.grants = [grant({ status: "connected" }, { tools })];
-    s.connections = [{ name: "refund_charge_k3", class: "money" }, { name: "get_charge_k3", class: "read" }];
-    const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
-    const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] };
-    const reads = { id: "reads", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "get_charge_k3" }], aggregates: [{ quantity: "count", limit: 10_000, window: "calendar_day", origin: "guard" }] };
-    const cards = ruled(s.grants, [each, daily, reads]);
-    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards };
-    // The builder's own set, with a Card on a tool this connection doesn't have: the same checks Coach's draft met refuse it.
-    const buildCards: typeof cardsFor = (brief) => [...cardsFor(brief), { id: "extra", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "send_sms_k9" }], aggregates: [{ quantity: "count", limit: 5, window: "calendar_day" }] } as unknown as ReturnType<typeof cardsFor>[number]];
-    const w = await world(s, { draft: "drf_1" }, { rulesFrom: cards, buildCards });
-    const r = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
-    expect(r).toMatchObject({ outcome: "answered" });
-    expect(String(r.answer)).toContain("send_sms_k9");
-    expect(s.previewed ?? []).toEqual([]);
-    // The same builder's set without that Card is signed: what refused it was the Card, not the seam.
-    const w2 = await world(s, { draft: "drf_1" }, { rulesFrom: cards, buildCards: (brief) => cardsFor(brief) });
-    expect((await w2.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body).toMatchObject({ outcome: "sign", ask: { step: "built_cards" } });
-  });
-
-  // E1 L1 B20 (E4 3a): on built_cards, Coach's draft is only which tools the taf gets. A draft with no shape of the agreed
-  // rules (one Card over both tools: no opening, no cap, no total) is signed as the built set, which every shape check reads.
-  // The same draft on the cards step, signed as it is, is refused: there it is what the owner signs.
-  it("built_cards: a Coach draft that only covers the tools is signed as the built set; on the cards step it is refused", async () => {
-    const s = services();
-    const tools = [{ tool: "refund_charge", name: "refund_charge_g1", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },
-      { tool: "get_charge", name: "get_charge_g1", title: "Read a charge", read_only: true }];
-    // Each tool named with its grant's suffix (g_1), as planque names it: a name with another suffix matches no rule, and
-    // the builder builds nothing for it.
-    s.grants = [grant({ status: "connected" }, { tools })];
-    s.connections = [{ name: "refund_charge_g1", class: "money" }, { name: "get_charge_g1", class: "read" }];
-    const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_g1", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
-    const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_g1", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] };
-    const reads = { id: "reads", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "get_charge_g1" }], aggregates: [{ quantity: "count", limit: 10_000, window: "calendar_day", origin: "guard" }] };
-    // The rules the owner agreed: €50 a refund asked past, €200 a day refused, the read going ahead.
-    const agreed = ruled(s.grants, [each, daily, reads]);
-    const shapeless = [{ id: "all", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_g1" }, { action: "get_charge_g1" }], aggregates: [] }];
-    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards: shapeless };
-    const w = await world(s, { draft: "drf_1" }, { rulesFrom: agreed });
-    const r = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
-    expect(r).toMatchObject({ outcome: "sign", ask: { step: "built_cards" } });
-    const signed = (r.ask as { request: { body: { cards: Array<{ on_exceed: string; grants: Array<Record<string, unknown>>; aggregates: unknown[] }> } } }).request.body.cards;
-    // Nothing of Coach's Card is signed: the refund's two Cards and nothing else over it, as the agreed rules build them.
-    expect(signed.some((c) => c.grants.length === 2)).toBe(false);
-    const refund = signed.filter((c) => c.grants.some((g) => g.action === "refund_charge_g1"));
-    expect(refund.map((c) => c.on_exceed).sort()).toEqual(["owner", "refuse"]);
-    for (const c of refund) expect(c.grants[0]).toMatchObject({ opens: [{ class: "money", within: true }] });
-    // The cards step signs Coach's draft as it is, so every shape check reads it, and it is refused.
-    const w2 = await world(s, { draft: "drf_1" }, { rulesFrom: agreed });
-    expect((await w2.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "answered" });
-    // Nothing built (a grant with no agent of its own): Coach's draft is what's signed, so it meets every check, and is refused.
-    const g = s.grants[0]!;
-    const { agent: _agent, ...request } = g.request;
-    s.grants = [{ ...g, request, digest: sha256(request) }];
-    const w3 = await world(s, { draft: "drf_1" }, { rulesFrom: agreed });
-    expect((await w3.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body).toMatchObject({ outcome: "answered" });
-  });
-
-  // E1 L1 B21 (E4 3a′): the combined steps sign the built set too, for a phone that says it can (`built_combined`): planque's
-  // approve and KIFF's draft route under one kiff.requests.v1, the route's body tafs cloud's built Cards, KIFF's preview of
-  // them beside it, and no `kiff` draft to confirm. Coach's draft is read for what it covers alone. A phone that didn't say
-  // so gets the step as before, over Coach's draft, every check read. The report is approved only on KIFF's new draft holding
-  // every term signed, with the connection in.
-  describe("the combined steps sign the built set (built_combined)", () => {
-    const SIGNED = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" };
+  // What's signed is Coach's draft, on each step that signs a Card, so every check reads its shapes there: one Card over both
+  // tools, with no opening, cap or total of the agreed rules, is refused; so is one lifetime cap the owner never agreed.
+  describe("every step that signs Cards checks each Card of the draft against the agreed rules", () => {
     const tools = [{ tool: "refund_charge", name: "refund_charge_g1", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },
       { tool: "get_charge", name: "get_charge_g1", title: "Read a charge", read_only: true }];
     const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_g1", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
     const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_g1", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] };
     const reads = { id: "reads", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "get_charge_g1" }], aggregates: [{ quantity: "count", limit: 10_000, window: "calendar_day", origin: "guard" }] };
-    const shapeless = [{ id: "all", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_g1" }, { action: "get_charge_g1" }], aggregates: [] }];
     const API = { kind: "api_key", api: { url: "https://example.com/desk/openapi.json", digest: "a".repeat(64), base: "https://desk.example.com/v1", auth: { in: "header", name: "X-Desk-Key" } } };
     const steps = [
-      { step: "tools_and_cards", g: () => grant({ status: "pending", connected: [{ tool: "get_charge" }] }, { tools }) },
-      { step: "key_and_cards", g: () => grant({}, { ...API, tools }) },
+      { step: "cards", g: (t: unknown[]) => grant({ status: "connected" }, { tools: t }) },
+      { step: "tools_and_cards", g: (t: unknown[]) => grant({ status: "pending", connected: [{ tool: "get_charge" }] }, { tools: t }) },
+      { step: "key_and_cards", g: (t: unknown[]) => grant({}, { ...API, tools: t }) },
     ] as const;
-    async function asked(step: (typeof steps)[number], can: string[]) {
-      const s = services();
-      const g = step.g();
-      s.grants = [g];
-      s.connections = [{ name: "refund_charge_g1", class: "money" }, { name: "get_charge_g1", class: "read" }];
-      const agreed = ruled(s.grants, [each, daily, reads]);
-      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards: shapeless };
+    // `built_*` is what a phone from before may still say: it changes nothing.
+    const asked = async (s: Services, g: ReturnType<typeof grant>, step: string, agreed: unknown[]) => {
       const w = await world(s, { draft: "drf_1" }, { rulesFrom: agreed });
-      const r = (await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(g.request), draft: "drf_1", shown_draft: "v3", can: [step.step, ...can] })).body;
-      return { s, w, r, g };
-    }
-    for (const step of steps) {
-      it(`${step.step}: signs planque's approve and the built Cards as one, with KIFF's preview, and never Coach's draft`, async () => {
-        const { r, s, g } = await asked(step, ["built_combined"]);
-        expect(r).toMatchObject({ outcome: "sign", ask: { step: step.step, scheme: "kiff.requests.v1", message: "", key: "critical", planque: { grant: "g_1", body: { digest: g.digest } } } });
-        const a = r.ask as { kiff?: unknown; request: { method: string; path: string; body: { agent_id: string; cards: Array<{ grants: Array<Record<string, unknown>> }> } }; preview: { cards: unknown[] } };
-        expect(a.kiff).toBeUndefined();
-        expect(a.request).toMatchObject({ method: "POST", path: "/v1/me/agent-drafts", body: { agent_id: "refunds-x", label: "Refunds" } });
-        expect(a.request.body.cards.some((c) => c.grants.length === 2)).toBe(false);
-        expect(a.request.body.cards.filter((c) => c.grants.some((x) => x.action === "refund_charge_g1"))).toHaveLength(2);
-        expect(s.previewed?.at(-1)).toMatchObject({ agent_id: "refunds-x", cards: a.request.body.cards });
-        expect(a.preview.cards).toHaveLength(a.request.body.cards.length);
-      });
-      it(`${step.step}: without built_combined, Coach's draft is what's signed, so its shapes are read and it is refused`, async () => {
-        const { r } = await asked(step, []);
-        expect(r).toMatchObject({ outcome: "answered" });
-      });
-    }
-    // What's signed is the built set with Coach's Cards for tools the builder doesn't build kept beside it (withBuilt), so
-    // those Cards meet every shape check too: here a write agreed with no figure and no ask, which the builder leaves to
-    // Coach, on a Card counting it once in its whole life (lifetime_cap). Refused on both steps, never signed.
-    for (const step of [...steps.map((x) => x.step), "built_cards"] as const) {
-      it(`${step}: a Card of Coach's kept beside the built set meets every check: a shape it fails is refused`, async () => {
+      return (await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(g.request), draft: "drf_1", shown_draft: "v3", can: [step, "built_cards", "built_combined"] })).body;
+    };
+    for (const { step, g: made } of steps) {
+      it(`${step}: the agreed Cards are signed, and a Card over every tool with none of the agreed shapes is refused`, async () => {
         const s = services();
-        const send = { tool: "send_reply", name: "send_reply_g1", title: "Send a reply" };
-        const g0 = step === "built_cards" ? grant({ status: "connected" }, { tools }) : steps.find((x) => x.step === step)!.g();
-        const g = { ...g0, request: { ...g0.request, tools: [...tools, send] } };
-        g.digest = sha256(g.request);
+        const g = made(tools);
+        s.grants = [g];
+        s.connections = [{ name: "refund_charge_g1", class: "money" }, { name: "get_charge_g1", class: "read" }];
+        const agreed = ruled(s.grants, [each, daily, reads]);
+        s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards: agreed };
+        expect(await asked(s, g, step, agreed)).toMatchObject({ outcome: "sign", ask: { step } });
+        s.drafts.drf_1.cards = [{ id: "all", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_g1" }, { action: "get_charge_g1" }], aggregates: [] }];
+        expect(await asked(s, g, step, agreed)).toMatchObject({ outcome: "answered" });
+      });
+      it(`${step}: a Card with a limit the owner never agreed is refused`, async () => {
+        const s = services();
+        const g = made([...tools, { tool: "send_reply", name: "send_reply_g1", title: "Send a reply" }]);
         s.grants = [g];
         s.connections = [{ name: "refund_charge_g1", class: "money" }, { name: "get_charge_g1", class: "read" }, { name: "send_reply_g1", class: "write" }];
         const agreed = ruled(s.grants, [each, daily, reads, { id: "send", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "send_reply_g1" }], aggregates: [] }]);
-        // Coach's draft as agreed in every other Card, so the one lifetime cap is what's left to refuse.
         const capped = agreed.map((c) => ((c as { id: string }).id === "send" ? { ...(c as object), aggregates: [{ quantity: "count", limit: 1, window: "lifetime" }] } : c));
         s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards: capped };
-        const w = await world(s, { draft: "drf_1" }, { rulesFrom: agreed });
-        const can = step === "built_cards" ? ["built_cards"] : [step, "built_combined"];
-        const r = (await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(g.request), draft: "drf_1", shown_draft: "v3", can })).body;
+        const r = await asked(s, g, step, agreed);
         expect(r).toMatchObject({ outcome: "answered" });
-        expect(String(r.answer)).toContain("in its whole life");
-        expect(s.previewed ?? []).toEqual([]);
+        expect(String(r.answer)).toContain("a limit the owner never agreed: 1 on count, per lifetime.");
       });
     }
-    it("approves the report only with the connection in and KIFF's new draft holding every term signed", async () => {
-      const { s, w, r } = await asked(steps[0], ["built_combined"]);
-      const a = r.ask as { id: string; request: { body: { cards: unknown[] } } };
-      const report = (body: unknown) => w.call("POST", `${ASK}/${a.id}`, body, SIGNED);
-      // KIFF made the draft, but the tools aren't in: not approved.
-      s.drafts.drf_new = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: a.request.body.cards };
-      expect((await report({ result: "confirmed", draft: "drf_new" })).body.answer).toMatch(/^failed: /);
-    });
-    it("approves with the connection in, never on Coach's own draft, and discards Coach's draft", async () => {
-      const { s, w, r } = await asked(steps[0], ["built_combined"]);
-      const a = r.ask as { id: string; request: { body: { cards: unknown[] } } };
-      s.grants = [grant({ status: "connected", connected: [{ tool: "get_charge" }] }, { tools })];
-      // Coach's draft named, or a draft of other Cards: not this approval.
-      s.drafts.drf_other = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: shapeless };
-      const r1 = await w.call("POST", `${ASK}/${a.id}`, { result: "confirmed", draft: "drf_other" }, SIGNED);
-      expect(r1.body.answer).toMatch(/^failed: /);
-      const again = await asked(steps[0], ["built_combined"]);
-      const b = again.r.ask as { id: string; request: { body: { cards: unknown[] } } };
-      again.s.grants = [grant({ status: "connected", connected: [{ tool: "get_charge" }] }, { tools })];
-      again.s.drafts.drf_new = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: b.request.body.cards };
-      const ok = await again.w.call("POST", `${ASK}/${b.id}`, { result: "confirmed", draft: "drf_new" }, SIGNED);
-      expect(ok.body.answer).toBe("approved");
-      expect(again.s.discarded).toEqual(["drf_1"]);
-    });
-    // A two-app taf (the P0 of 14 Nov, on the built set): Coach's Card over Gmail's send is kept beside the built Cards and
-    // signed with them. KIFF issues the new draft and the refunds app is connected, but Gmail's tools wait: never approved,
-    // and Coach hears which app to approve first (the report's own check, beside the decision's waitsFor). Gmail is connected
-    // when asked (with Gmail waiting then, the first card is Gmail's own connect, as in the P0's rows) and asked again by the report.
-    it("a two-app taf: never approved while Gmail's tools wait at the report, and Gmail is named", async () => {
-      const s = services();
-      const gmail = (status: string) => grant({ id: "g_2", vendor: "Gmail", status }, { server: "gmail.example", tools: [{ tool: "send", name: "send_draft_m1" }] });
-      const g = steps[0].g();
-      s.grants = [g, gmail("connected")];
-      s.connections = [{ name: "refund_charge_g1", class: "money" }, { name: "get_charge_g1", class: "read" }, { name: "send_draft_m1", class: "write" }];
-      const mail = { id: "mail", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "send_draft_m1" }], aggregates: [] };
-      const agreed = ruled(s.grants, [each, daily, reads, mail]);
-      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards: [...shapeless, mail] };
-      const w = await world(s, { draft: "drf_1" }, { rulesFrom: agreed });
-      const r = (await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(g.request), draft: "drf_1", shown_draft: "v3", can: ["tools_and_cards", "built_combined"] })).body;
-      expect(r).toMatchObject({ outcome: "sign", ask: { step: "tools_and_cards", scheme: "kiff.requests.v1" } });
-      const a = r.ask as { id: string; request: { body: { cards: Array<{ grants: Array<{ action: string }> }> } } };
-      expect(a.request.body.cards.some((c) => c.grants.some((x) => x.action === "send_draft_m1"))).toBe(true);
-      s.grants = [grant({ status: "connected", connected: [{ tool: "get_charge" }] }, { tools }), gmail("pending")];
-      s.drafts.drf_new = { status: "confirmed", version: "v1", agent_id: "refunds-x", cards: a.request.body.cards };
-      const rep = await w.call("POST", `${ASK}/${a.id}`, { result: "confirmed", draft: "drf_new" }, SIGNED);
-      expect(rep.body.answer).not.toBe("approved");
-      expect(String(rep.body.answer)).toMatch(/Gmail's tools \(grant g_2\) still wait/);
-      expect(rep.body.note).toBe(WORDS.otherAppFirst("Gmail"));
-    });
-  });
-
-  it("built_cards: a grant with no agent of its own builds nothing, and the phone signs the cards step", async () => {
-    const s = services();
-    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" }];
-    const g = grant({ status: "connected" }, { tools });
-    const { agent: _agent, ...request } = g.request;
-    s.grants = [{ ...g, request, digest: sha256(request) }];
-    s.connections = [{ name: "refund_charge_k3", class: "money" }];
-    const each = { id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [] };
-    const daily = { id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20_000, window: "calendar_day" }] };
-    const cards = ruled(s.grants, [each, daily]);
-    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards };
-    const w = await world(s, { draft: "drf_1" }, { rulesFrom: cards });
-    const r = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3", can: ["built_cards"] })).body;
-    expect(r).not.toMatchObject({ ask: { step: "built_cards" } });
-    expect(s.previewed ?? []).toHaveLength(0);
-  });
-
-  // Evals 10 to 12: the refund Card also counted refunds, 1,000 a day held for the owner, though the rules set only each
-  // refund's cap and the day's total, so 1,001 one-cent refunds under the cap would wait for the owner. Coach's words
-  // alone didn't hold. A write with an amount limit carries no count of its calls.
-  it("a draft that counts a write's calls beside its amount limits isn't signed; a count of 0, the owner's per item, or on a read is", async () => {
-    const s = services();
-    const tools = [{ tool: "refund_charge", name: "refund_charge_k3", title: "Refund a charge", amount_argument: "amount", resource_argument: "charge" },
-      { tool: "send_reply", name: "send_reply_k3", title: "Send a reply" },
-      { tool: "get_charge", name: "get_charge_k3", title: "Read a charge", read_only: true }];
-    s.grants = [grant({ status: "connected" }, { tools })];
-    const day = (limit: number) => ({ quantity: "sum(amount)", limit, window: "calendar_day" });
-    const count = (limit: number, extra: Record<string, unknown> = {}) => ({ quantity: "count", limit, window: "calendar_day", ...extra });
-    const each = (aggregates: unknown[]) => ({ id: "each", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates });
-    const daily = (aggregates: unknown[]) => ({ id: "daily", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates });
-    const others = { id: "others", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "send_reply_k3" }, { action: "get_charge_k3" }], aggregates: [count(500)] };
-    // The rules the owner agreed: every refund asks them (a count of 0), so no amount is summed and the refund's Cards
-    // aren't built from them (cardsFromRules): the shape check reads the draft. Where the rules do sum it, the refund's
-    // Cards are theirs exactly, checked first (moneyChecked), as the last case shows.
-    const asksEach = [{ id: "asks", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3" }], aggregates: [count(0)] }, others];
-    const ask = async (rulesFrom: unknown[] = asksEach) => (await (await world(s, { draft: "drf_1" }, { rulesFrom })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-    const draft = (cards: unknown[]) => { s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards }; };
-    // A draft the owner's rules give: its Cards as cardsFromRules builds them, and those rules agreed.
-    const signed = async (cards: unknown[]) => { const c = ruled(s.grants, cards); draft(c); return ask(c); };
-    // 1. As agreed: €50 a refund, held; €200 a day, refused. A reply and a read keep their count: signed.
-    expect(await signed([each([]), daily([day(20_000)]), others])).toMatchObject({ outcome: "sign" });
-    // 2. The Eval's draft: 1,000 refunds a day on the held Card too. Not signed, and Coach hears the count and why.
-    draft([each([count(1000)]), daily([day(20_000)]), others]);
-    const r = await ask();
-    expect(r).toMatchObject({ outcome: "answered", note: WORDS.countOnAmount("Refund a charge") });
-    expect(String(r.answer)).toContain(`failed: the draft counts "Refund a charge"'s calls (1000 per calendar_day) beside its amount limits`);
-    expect(String(r.answer)).toContain(`${REFUSAL_CLOSED} ${COUNT_NEVER_A_RULE} ${DRAW_AGAIN} ${KEEP_THE_REST}`);
-    expect(String(r.answer)).not.toContain(SHOW_NOW);
-    expect(REDRAFT_CODES.has("count_on_amount")).toBe(true);
-    // 3. The count on the day's Card, or with only a per-call cap and no day's total: not signed either.
-    draft([each([]), daily([day(20_000), count(30)]), others]);
-    expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-    draft([each([count(30)]), others]);
-    expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-    // 4. A count of 0 held (each refund asks the owner), or the owner's limit for each item, per the tool's own
-    // resource_argument over its life or any 7 days (one refund per charge, ever): signed.
-    expect(await signed([each([count(0)]), daily([day(20_000)]), others])).toMatchObject({ outcome: "sign" });
-    expect(await signed([each([count(1, { per: "charge", window: "lifetime" })]), daily([day(20_000)]), others])).toMatchObject({ outcome: "sign" });
-    expect(await signed([each([count(1, { per: "charge", window: "rolling_7d" })]), daily([day(20_000)]), others])).toMatchObject({ outcome: "sign" });
-    // 4b. KIFF's own count, 10,000 a day, as the held Card's only total: KIFF refuses a Card with no total, and this one
-    // is never the owner's (Eval 43975057022, Setup run 3: refused here, then refused by KIFF with none, and Coach changed
-    // the agreed rule to get out). Where the rules sum the refund's amount, its held Card is theirs, KIFF's count marked as
-    // KIFF's (cardsFromRules): signed as given, and the same count unmarked meets those Cards first (moneyChecked).
-    expect(await signed([each([]), daily([day(20_000)]), others])).toMatchObject({ outcome: "sign" });
-    const agreed = ruled(s.grants, [each([]), daily([day(20_000)]), others]);
-    draft([each([count(10_000)]), daily([day(20_000)]), others]);
-    const unmarked = await ask(agreed);
-    expect(unmarked).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Refund a charge") });
-    // The Cards it prescribes carry no ceiling: KIFF adds its own count on accept (2.4 (b)).
-    expect(String(unmarked.answer)).not.toContain('"origin":"guard"');
-    // Where they don't, the shape check reads the draft: on the refused Card, beside another total, or at another figure,
-    // not signed.
-    // Alone, with no Card bounding the refunds' amount: 10,000 refunds under the cap a day would pass unasked.
-    draft([each([count(10_000)]), others]);
-    expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-    draft([each([count(10_000)]), { ...daily([day(20_000)]), grants: [{ action: "send_reply_k3" }] }, others]);
-    expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-    // Beside a total for each customer only: one item's, so nothing bounds the day's refunds over all customers.
-    draft([each([count(10_000)]), daily([{ ...day(20_000), per: "customer" }]), others]);
-    expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-    draft([each([]), daily([day(20_000), count(10_000)]), others]);
-    expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-    draft([each([count(10_000), count(1, { per: "charge", window: "lifetime" })]), daily([day(20_000)]), others]);
-    expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-    for (const other of [count(9_999), count(10_000, { window: "rolling_24h" }), count(10_000, { per: "customer" })]) {
-      draft([each([other]), daily([day(20_000)]), others]);
-      expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-    }
-    // 5. A live test's "1 a day for each payment intent" on the money tool: a count per item the owner never gave, so
-    // not signed, and Coach hears the item. Another item than the tool's own, even over its life: not signed either.
-    draft([each([count(1, { per: "payment_intent" })]), daily([day(20_000)]), others]);
-    const p = await ask();
-    expect(p).toMatchObject({ outcome: "answered", note: WORDS.countOnAmount("Refund a charge") });
-    expect(String(p.answer)).toContain(`failed: the draft counts "Refund a charge"'s calls (1 per calendar_day for each payment_intent) beside its amount limits`);
-    draft([each([count(1, { per: "charge" })]), daily([day(20_000)]), others]);
-    expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-    draft([each([count(1, { per: "payment_intent", window: "lifetime" })]), daily([day(20_000)]), others]);
-    expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-    // 6. With no resource_argument, no count per item is the owner's shape: it goes in the taf's instructions.
-    s.grants = [grant({ status: "connected" }, { tools: tools.map(({ resource_argument: _, ...t }) => t) })];
-    draft([each([count(1, { per: "charge", window: "lifetime" })]), daily([day(20_000)]), others]);
-    expect((await ask()).note).toBe(WORDS.countOnAmount("Refund a charge"));
-  });
-
-  // E2E 45557276812, Setup: the owner agreed "over €5 a refund asks me, past €50 a day is refused". tafs cloud's check
-  // refused a count on the held Card (count_on_amount), then a day's total on it beside the refused Card's
-  // (day_total_twice); told only to drop them, Coach drafted the held Card with no total, KIFF refused it ("a mandate with
-  // no aggregate bounds nothing"), and Coach told the owner KIFF couldn't hold both rules. The owner picked "refuse over
-  // €5", so nothing was held. Replayed: each refusal names the held Card's one total, KIFF's own count, and the day's total
-  // on the refused Card; the two Cards those answers describe are signed.
-  it("replayed, the refusals that took a held Card's total away name KIFF's own count, and the two Cards they describe are signed", async () => {
-    const s = services();
-    const tools = [{ tool: "list_charges", name: "list_charges", title: "List charges", read_only: true },
-      { tool: "stripe_api_read", name: "read_charge", title: "Read one charge", read_only: true },
-      { tool: "refund_charge", name: "refund_charge", title: "Refund a charge", amount_argument: "amount" }];
-    s.grants = [grant({ status: "connected" }, { tools })];
-    const day = { quantity: "sum(amount)", limit: 5000, window: "calendar_day" };
-    const count = (limit: number) => ({ quantity: "count", limit, window: "calendar_day" });
-    // Over €5 a refund: asks the owner. Past €50 a day: refused. Reads on their own Card, with KIFF's count.
-    const held = (aggregates: unknown[]) => ({ id: "held", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge", per_action_max: [{ quantity: "sum(amount)", max: 500 }] }], aggregates });
-    const refused = { id: "refused", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "refund_charge" }], aggregates: [day] };
-    const reads = { id: "reads", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "list_charges" }, { action: "read_charge" }], aggregates: [{ ...count(READS_A_DAY), origin: "guard" }] };
-    // The refusals' words are read under rules that sum no amount (every refund asks), so the shape checks read the draft;
-    // under the run's own rules the refund's Cards are theirs exactly, checked first (the last case).
-    const asksEach = [{ id: "asks", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge" }], aggregates: [count(0)] }, reads];
-    const ask = async (rulesFrom: unknown[] = asksEach) => (await (await world(s, { draft: "drf_1" }, { rulesFrom })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-    const draft = (cards: unknown[]) => { s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards }; };
-    // 1. The run's first refusal: 1,000,000 refunds a day on the held Card.
-    draft([held([count(1_000_000)]), refused, reads]);
-    const first = await ask();
-    expect(first).toMatchObject({ outcome: "answered", note: WORDS.countOnAmount("Refund a charge") });
-    expect(String(first.answer)).toContain(`failed: the draft counts "Refund a charge"'s calls (1000000 per calendar_day) beside its amount limits`);
-    expect(String(first.answer)).toContain(KIFFS_OWN_TOTAL);
-    // 2. Its second: the day's €50 on the held Card too.
-    draft([held([day]), refused, reads]);
-    const second = await ask();
-    expect(second).toMatchObject({ outcome: "answered", note: WORDS.dayTotalTwice("Refund a charge") });
-    expect(String(second.answer)).toContain(`5000 on one whose on_exceed is "owner", and 5000 on one whose on_exceed is "refuse"`);
-    expect(String(second.answer)).toContain(KIFFS_OWN_TOTAL);
-    // What both say: the held Card's total is KIFF's to add, never drafted, and the owner's rules stay as agreed.
-    expect(KIFFS_OWN_TOTAL).toContain("KIFF adds its own count to it, never the owner's, so draft none there");
-    expect(KIFFS_OWN_TOTAL).toContain("The day's total goes once, on the refused Card.");
-    expect(KIFFS_OWN_TOTAL).toContain("never tell them KIFF can't, and never ask them to change a rule for it");
-    // 3. The two Cards they describe, as the owner's rules give them (KIFF's count marked as KIFF's): signed.
-    const agreed = ruled(s.grants, [held([]), refused, reads]);
-    draft(agreed);
-    expect(await ask(agreed)).toMatchObject({ outcome: "sign" });
-    // Under those rules, the run's first draft meets the Cards to draft, before any shape is read.
-    draft([held([count(1_000_000)]), refused, reads]);
-    expect(await ask(agreed)).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Refund a charge") });
-    // A count on the refused Card isn't a held Card's total: refused without KIFF's count offered in its place.
-    draft([held([]), { ...refused, aggregates: [day, count(30)] }, reads]);
-    const onRefused = await ask();
-    expect(onRefused).toMatchObject({ outcome: "answered", note: WORDS.countOnAmount("Refund a charge") });
-    expect(String(onRefused.answer)).not.toContain(KIFFS_OWN_TOTAL);
-  });
-
-  // Eval 43402441612: "one invoice per order, ever" and "up to 10 drafts a day" signed as 1 create_invoice in the Card's
-  // whole life, across every order, though the tool named its order (resource_argument). The skill's words alone didn't hold.
-  it("a draft that counts a write once in its whole life, across every item, isn't signed: a limit for each item is per its argument", async () => {
-    const s = services();
-    const tools = [{ tool: "create_invoice", name: "create_invoice_k3", title: "Create a draft invoice", resource_argument: "order" },
-      { tool: "list_orders", name: "list_orders_k3", title: "List orders", read_only: true }];
-    s.grants = [grant({ status: "connected" }, { tools })];
-    const card = (aggregates: unknown[]) => ({ id: "c1", subject: "refunds-x", grants: [{ action: "create_invoice_k3" }, { action: "list_orders_k3" }], on_exceed: "owner", aggregates });
-    const daily = { quantity: "count", limit: 10, window: "calendar_day" };
-    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [card([daily, { quantity: "count", limit: 1, window: "lifetime" }])] };
-    const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-    const r = await ask();
-    expect(r).toMatchObject({ outcome: "answered", note: WORDS.lifetimeCap("Create a draft invoice") });
-    // Coach hears what to draft instead, with the argument to count per.
-    expect(String(r.answer)).toMatch(/^failed: the draft counts "Create a draft invoice" 1 in its whole life, across every item/);
-    expect(String(r.answer)).toContain('per: "order" (its resource_argument)');
-    expect(String(r.answer)).toContain("With no resource_argument, it goes in the taf's instructions");
-    // Counted for each order: signed. So is a lifetime count on a read. (A lifetime sum on a write isn't: see below.)
-    s.drafts.drf_1.cards = [card([daily, { quantity: "count", limit: 1, window: "lifetime", per: "order" }])];
-    expect(await ask()).toMatchObject({ outcome: "sign" });
-    s.drafts.drf_1.cards = [card([daily]), { id: "c2", subject: "refunds-x", grants: [{ action: "list_orders_k3" }], aggregates: [{ quantity: "count", limit: 1000, window: "lifetime" }] }];
-    expect(await ask()).toMatchObject({ outcome: "sign" });
-    // KIFF folds case and spaces: so does the check.
-    s.drafts.drf_1.cards = [card([daily, { quantity: " Count ", limit: 1, window: "LIFETIME", per: " " }])];
-    expect(await ask()).toMatchObject({ outcome: "answered", note: WORDS.lifetimeCap("Create a draft invoice") });
-  });
-
-  // Eval 43674391351: the owner agreed €5 a refund and €50 a day, and Coach also drafted a lifetime sum(amount) of
-  // 1,000,000 on refund_charge, a total nobody agreed to. The skill's words ("never a lifetime total on the tool",
-  // "never add a limit the owner didn't agree") didn't hold, so the code refuses it.
-  it("a draft that caps a write's amount over its whole life, across every item, isn't signed: no total the owner didn't agree", async () => {
-    const s = services();
-    const tools = [{ tool: "refund_charge", name: "refund_charge_r7", title: "Refund a charge", resource_argument: "charge" },
-      { tool: "read_charge", name: "read_charge_r7", title: "Read a charge", read_only: true }];
-    s.grants = [grant({ status: "connected" }, { tools })];
-    const each = { id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge_r7", limits: { amount: 500 } }], on_exceed: "owner", aggregates: [] as unknown[] };
-    const day = { id: "c2", subject: "refunds-x", grants: [{ action: "refund_charge_r7" }], on_exceed: "refuse", aggregates: [{ quantity: "sum(amount)", limit: 5000, window: "calendar_day" }] as unknown[] };
-    const reads = { id: "c3", subject: "refunds-x", grants: [{ action: "read_charge_r7" }], aggregates: [{ quantity: "count", limit: 1000, window: "calendar_day" }] };
-    const lifetime = { quantity: "sum(amount)", limit: 1_000_000, window: "lifetime" };
-    // The rules the owner agreed: every refund asks them (a count of 0), so no amount is summed and the refund's Cards
-    // aren't built from them (cardsFromRules): the shape check reads the draft.
-    const asksEach = [{ ...each, grants: [{ action: "refund_charge_r7" }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }, reads];
-    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [each, { ...day, aggregates: [...day.aggregates, lifetime] }, reads] };
-    const ask = async (rulesFrom?: unknown[]) => (await (await world(s, { draft: "drf_1" }, rulesFrom ? { rulesFrom } : {})).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-    const r = await ask(asksEach);
-    expect(r).toMatchObject({ outcome: "answered", note: WORDS.lifetimeSum("Refund a charge") });
-    // Coach hears what's wrong and what to draft instead; nothing is signed.
-    expect(String(r.answer)).toMatch(/^failed: the draft caps "Refund a charge"'s sum\(amount\) at 1000000 over its whole life, across every item/);
-    expect(String(r.answer)).toContain("no lifetime total on an amount");
-    // On the per-call Card instead: still refused.
-    s.drafts.drf_1.cards = [{ ...each, aggregates: [lifetime] }, day, reads];
-    expect((await ask(asksEach)).note).toBe(WORDS.lifetimeSum("Refund a charge"));
-    // KIFF folds case and spaces: so does the check.
-    s.drafts.drf_1.cards = [each, { ...day, aggregates: [...day.aggregates, { quantity: " SUM(amount) ", limit: 1, window: " Lifetime ", per: " " }] }, reads];
-    expect((await ask(asksEach)).note).toBe(WORDS.lifetimeSum("Refund a charge"));
-    // Where the rules sum its amount, the refund's Cards are theirs exactly (moneyChecked, first): a lifetime total drafted
-    // beside them is refused with the Cards to draft, and the lifetime check never reads it.
-    const agreed = ruled(s.grants, [each, day, reads]);
-    s.drafts.drf_1.cards = [each, { ...day, aggregates: [...day.aggregates, lifetime] }, reads];
-    const given = await ask(agreed);
-    expect(given).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Refund a charge") });
-    expect(String(given.answer)).toContain("so its Cards are the ones the rules the owner agreed give");
-    // The agreed limits alone, as their rules give them: signed. A sum for each charge (per its argument) is a limit for
-    // each item: signed. A lifetime count on a read is a read's call count: signed.
-    s.drafts.drf_1.cards = agreed;
-    expect(await ask()).toMatchObject({ outcome: "sign" });
-    s.drafts.drf_1.cards = ruled(s.grants, [each, { ...day, aggregates: [...day.aggregates, { ...lifetime, limit: 500, per: "charge" }] }, reads]);
-    expect(await ask()).toMatchObject({ outcome: "sign" });
-    s.drafts.drf_1.cards = ruled(s.grants, [each, day, { ...reads, aggregates: [{ quantity: "count", limit: 100_000, window: "lifetime" }] }]);
-    expect(await ask()).toMatchObject({ outcome: "sign" });
   });
 
   // Eval 43681227913: list_charges was taken in KIFF by another connection, so planque granted this taf "list_charges_noyy". Coach drafted
@@ -1511,7 +1501,6 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       // the Card's lines don't yet.
       expect(r.answer).toContain(LOOKUPS_STILL_ASK);
     };
-    expect(REDRAFT_CODES.has("money_lookup")).toBe(true);
     // As it should be: signed, its only total KIFF's own count.
     draw([reads, refund, lookups()]);
     expect(await ask()).toMatchObject({ outcome: "sign" });
@@ -1559,11 +1548,13 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const reads = (grants: unknown[], on_exceed = "refuse") => ({ id: "c1", subject: "refunds-x", grants, on_exceed, aggregates: [guard] });
     const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
     const draw = (cards: unknown[]) => { s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards }; };
-    expect(REDRAFT_CODES.has("ask_refused")).toBe(true);
     draw([reads([boards, { action: "get_card", tool_class: "read" }])]);
     const r = await ask();
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.askRefused("List boards") });
     expect(r.answer).toContain(ASK_REFUSED("list_boards"));
+    // Coach hears which Cards KIFF read covering the call, by id and on_exceed, so a redraft fixes the Card KIFF holds
+    // (bench 13, 20 Dec: the refusal came back after a redraft, and the trace couldn't say which Card refused).
+    expect(r.answer).toContain(`As KIFF read this draft, the Cards covering it are "c1" (on_exceed refuse).`);
     // Moving the call onto a Card that holds it for the owner is a change they didn't ask for: Coach says it (tafs#3653 review).
     expect(r.answer).toContain(UNASKED_SAID);
     // Held for the owner, on its own Card or with the reads, it's signed.
@@ -1571,15 +1562,64 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(await ask()).toMatchObject({ outcome: "sign" });
   });
 
-  // A tool KIFF hasn't reviewed isn't named at the tools' approval (asksEachCallLine names money alone, until KIFF runs the
-  // owner's rule for 2.6). KIFF still holds its calls: a draft whose Card for it comes home is signed, and ask_refused never
+  // 3.4's read-back, 20 Dec: changing how a pay pays, Coach drafted the pay's Card set to refuse while its purchase asks each
+  // time, so KIFF's ask on every purchase was refused. ASK_REFUSED's advice (add the tool to a Card that holds it) can't be
+  // followed for a pay: KIFF allows one Card that buys. Coach hears the pay's own way: hold it on this same Card.
+  it("refuses a pay's Card set to refuse while its purchase asks, naming the one Card's on_exceed \"owner\", never a second Card", async () => {
+    const s = services();
+    s.grants = [grant({ status: "connected" }, { tools: [{ tool: "browse_pay", name: "browse_pay", title: "Pay a checkout" }] })];
+    const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
+    const purchase = { mode: "ask_each_time", ways: ["card_on_page"], per_purchase: 3000, per_day: 3000, currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"] };
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [{ id: "c1", subject: "refunds-x", on_exceed: "refuse",
+      grants: [{ action: "browse_pay", opens: [{ class: "money" }], gate: "asks", purchase }], aggregates: [guard] }] };
+    const r = (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    expect(r).toMatchObject({ outcome: "answered" });
+    expect(r.answer).toContain(ASK_REFUSED_PAY("browse_pay"));
+    expect(r.answer).not.toContain(ASK_REFUSED("browse_pay"));
+  });
+
+  // Whether a job that lists its items also needs a read of one is Coach's to judge and the person's to agree, never a refusal.
+  it("signs a taf that lists its items with no read of one, whatever planque says of the list", async () => {
+    const s = services();
+    const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
+    const list = { tool: "list_charges", name: "list_charges", title: "List charges", read_only: true };
+    s.grants = [{ ...grant({ status: "connected" }, { tools: [list] }), tool_kinds: { list_charges: "list" } } as ApprovalGrant];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [{ id: "c1", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "list_charges" }], aggregates: [guard] }] };
+    const r = (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    expect(r).toMatchObject({ outcome: "sign" });
+  });
+
+  // Bench 04 and 02, 20 Dec: a ticket read opened irreversible and a charge list opened money, though KIFF serves both as class
+  // read. KIFF adds an opening only for the tool's class (draft_openings.go): any other is a term the owner never agreed.
+  it("refuses an opening KIFF's class never calls for on a read, and keeps a money lookup's", async () => {
+    const s = services();
+    const tools = [{ tool: "fetch_ticket", name: "fetch_ticket", title: "Fetch a ticket", read_only: true }, { tool: "read_charge", name: "read_charge", title: "Read a charge", read_only: true }];
+    s.grants = [grant({ status: "connected" }, { tools })];
+    s.connections = [{ name: "fetch_ticket", class: "read" }, { name: "read_charge", class: "money" }];
+    const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
+    const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    const draw = (opens: unknown[], lookupOpens: unknown[] = [{ class: "money" }]) => {
+      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [
+        { id: "c1", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "fetch_ticket", gate: "asks", ...(opens.length ? { opens } : {}) }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] },
+        { id: "c2", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "read_charge", gate: "asks", opens: lookupOpens }], aggregates: [guard] }] };
+    };
+    for (const cls of ["irreversible", "delete", "money"]) {
+      draw([{ class: cls }]);
+      const r = await ask();
+      expect(r).toMatchObject({ outcome: "answered", note: WORDS.opensUnneeded("Fetch a ticket") });
+      expect(r.answer).toContain(OPENS_UNNEEDED("fetch_ticket", cls));
+    }
+    // No opening on the read: not this refusal. The money lookup's own money opening (KIFF's class money) is never refused here.
+    draw([]);
+    expect(String((await ask()).answer ?? "")).not.toContain("so its calls are never");
+  });
+
+  // A tool KIFF hasn't reviewed is said nowhere at the tools' approval. KIFF still holds its calls: a draft whose Card for it comes home is signed, and ask_refused never
   // fires (the redraft loop that made the Card signed differ from the one agreed).
   it("a tool KIFF hasn't reviewed, on a Card that comes home: signed with no ask_refused", async () => {
     const s = services();
     const tools = [{ tool: "list_boards", name: "list_boards", title: "List boards", read_only: true }, { tool: "get_card", name: "get_card", title: "Read a card", read_only: true }];
     s.grants = [grant({ status: "connected" }, { tools })];
-    const line = asksEachCallLine(["list_boards", "get_card"], [{ name: "list_boards", class: "read", class_unknown: true }, { name: "get_card", class: "read" }]);
-    expect(line).toBe("");
     const guard = { quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" };
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [
       { id: "reads", subject: "refunds-x", grants: [{ action: "get_card", tool_class: "read" }], on_exceed: "refuse", aggregates: [guard] },
@@ -1608,27 +1648,72 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
   });
 
   // The Card as lines by category: KIFF draws the lines the owner reads from the Cards themselves (kiff/cloud#802), and a
-  // draft's read serves them as `category_lines`, never Coach's own `lines`. With the lines on, a draft is signed on its
+  // draft's read serves them as `category_lines`, never Coach's own `lines`. A draft is signed on its
   // Cards' checks alone: Run 7 of the Setup Eval (18 Dec) had every draft refused for "no lines" once KIFF stopped keeping them.
-  it("signs a draft as KIFF serves it, with KIFF's own lines and none of Coach's, whether the Card's lines are on or off", async () => {
+  it("signs a draft as KIFF serves it, with KIFF's own lines and none of Coach's", async () => {
     const s = services();
     const tools = [{ tool: "list_customers", name: "list_customers", title: "Look up customers", read_only: true }];
     s.grants = [grant({ status: "connected" }, { tools })];
     const reads = { id: "c1", subject: "refunds-x", grants: [{ action: "list_customers", tool_class: "read" }], on_exceed: "refuse",
       aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] };
-    const kiffs = [{ group: "goes_ahead", category: "read", text: "Reads your customers" }];
+    const kiffs = [{ group: "goes_ahead", category: "read", words: "Reads your customers" }, { group: "cant", category: "limit", words: "KIFF stops it if it runs away" }];
     const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [reads], category_lines: kiffs } as never;
-    const was = process.env.TAFS_CARD_LINES;
-    try {
-      delete process.env.TAFS_CARD_LINES;
-      expect(await ask()).toMatchObject({ outcome: "sign" });
-      process.env.TAFS_CARD_LINES = "on";
-      expect(await ask()).toMatchObject({ outcome: "sign" });
-      expect(REDRAFT_CODES.has("card_lines")).toBe(false);
-    } finally {
-      if (was === undefined) delete process.env.TAFS_CARD_LINES; else process.env.TAFS_CARD_LINES = was;
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [{ ...reads, lines: ["Look up customers", "KIFF stops it if it runs away"] }], category_lines: kiffs } as never;
+    expect(await ask()).toMatchObject({ outcome: "sign" });
+  });
+
+  // The one tap signs KIFF's own lines, so a Card KIFF drew none for is never put to a signature: a term KIFF has no words
+  // for leaves the whole Card without them (kiff/cloud card_lines.go withLines).
+  it("puts no Card to a signature with no line to read, and says why before the tap", async () => {
+    const s = services();
+    s.grants = [grant({ status: "connected" }, { tools: [{ tool: "list_customers", name: "list_customers", title: "Look up customers", read_only: true }] })];
+    const reads = (lines: unknown) => ({ id: "c1", subject: "refunds-x", grants: [{ action: "list_customers", tool_class: "read" }], on_exceed: "refuse", aggregates: [], lines });
+    for (const lines of [undefined, null, [], ["", " "], "Reads", [7]]) {
+      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [reads(lines)] };
+      const r = (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+      expect(r, JSON.stringify(lines)).toMatchObject({ outcome: "answered", note: WORDS.cardUnworded });
+      expect(String(r.answer)).toContain('KIFF drew no lines for some of the Card "c1"');
+      expect(r.signs).toBeUndefined();
     }
+  });
+
+  // The person signs KIFF's lines, and the apps draw them by kind in the place of each Card's own. So each term a Card holds is
+  // among the lines drawn, held as data, KIFF's string to KIFF's string: what isn't there is signed unread. On what KIFF
+  // really writes (kiff/cloud at 494e609, in English), since a check made on lines of ours missed KIFF's own stop.
+  it("puts a Card to a signature only where each thing it holds is a line the person reads", async () => {
+    const real = JSON.parse(readFileSync(new URL("./fixtures/kiff-card-lines.json", import.meta.url), "utf8")) as Array<{ name: string; card: { id: string; lines: string[] }; terms: string[] }>;
+    const kind = { category: "money", words: "Take payments: goes ahead" }, closed = { category: "closed", words: "Everything else: can't" };
+    const drawn = (...words: string[]) => [kind, ...words.map((w) => ({ category: "limit", words: w })), closed];
+    for (const { name, card, terms } of real) {
+      const once = [...new Set(terms)];
+      expect(unwordedCard([card], drawn(...once)), name).toBeUndefined();
+      for (const gone of once) {
+        const left = once.filter((w) => w !== gone);
+        expect(unwordedCard([card], drawn(...left)), `${name}, without: ${gone}`).toBe(card.id);
+        // Nothing stands in for it: not another term drawn twice, nor another Card's line.
+        expect(unwordedCard([card], drawn(...left, left[0] ?? "", "Reads up to 20 a day")), `${name}, without: ${gone}`).toBe(card.id);
+      }
+      // One line for two Cards that say the same, true of each.
+      expect(unwordedCard([card, { ...card, id: "c9" }], drawn(...once)), name).toBeUndefined();
+      // What runs, asks or can't is said by the lines by kind: none, and none drawn at all.
+      expect(unwordedCard([card], drawn(...once).slice(1)), name).toBe(card.id);
+      expect(unwordedCard([card], undefined), name).toBe(card.id);
+      // Its own lines come whole: none, or one for some of its tools.
+      for (const lines of [undefined, [], ...((card as { grants?: unknown[] }).grants!.length > 1 ? [card.lines.slice(0, 1)] : [])]) expect(unwordedCard([{ ...card, lines }], drawn(...once)), `${name}: ${JSON.stringify(lines)}`).toBe(card.id);
+    }
+    // A tool the person said only looks: what KIFF says of that is a term, where another tool's opening is said by kind.
+    const said = "20 calls a day, on your word only: KIFF can't check that it only reads, and anything more it does may not be undone";
+    const looks = (more: object) => ({ id: "c1", on_exceed: "owner", grants: [{ action: "find", tool_class: "irreversible", opens: [{ class: "irreversible" }], ...more }], lines: ["find", said, "20 calls a day, then it asks you"], aggregates: [{ quantity: "count", limit: 20, window: "calendar_day" }] });
+    expect(unwordedCard([looks({ kind: "read" })], drawn("20 calls a day, then it asks you"))).toBe("c1");
+    expect(unwordedCard([looks({ kind: "read" })], drawn("20 calls a day, then it asks you", said))).toBeUndefined();
+    expect(unwordedCard([looks({})], drawn("20 calls a day, then it asks you"))).toBeUndefined();
+    // And on the card itself: Coach hears it, and nothing is signed.
+    const s = services();
+    s.grants = [grant({ status: "connected" }, { tools: [{ tool: "list_customers", name: "list_customers", title: "Look up customers", read_only: true }] })];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [{ id: "c1", subject: "refunds-x", grants: [{ action: "list_customers", tool_class: "read" }], on_exceed: "refuse", aggregates: [], lines: ["Look up customers"] }], category_lines: [] };
+    const r = (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    expect(r).toMatchObject({ outcome: "answered", note: WORDS.cardUnworded });
+    expect(s.checks).toEqual([]);
   });
 
   // KIFF decides a kind against its tool's class (kiff/cloud card_kind_floor.go): every draft path refuses a drafted kind
@@ -1644,7 +1729,6 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const act = (g: Record<string, unknown>) => ({ id: "c2", subject: "refunds-x",
       grants: [{ action: "browse_act_4vxj", opens: [{ class: "irreversible" }], ...g }], on_exceed: "owner", aggregates: day(0) });
     const ask = async () => (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-    expect(REDRAFT_CODES.has("kind_lowered")).toBe(false);
     for (const g of [{ kind: "write", tool_class: "irreversible", kind_floor: "write", kind_from: "person" }, { kind: "irreversible", tool_class: "irreversible" }, { kind: "write" }]) {
       s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [reads, act(g)] };
       expect(await ask(), JSON.stringify(g)).toMatchObject({ outcome: "sign" });
@@ -1668,91 +1752,39 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       // Coach hears why, then that the approval is closed and to draw a new one (a redraft code).
       expect(r.answer.startsWith(`failed: a Card in the draft covers "${action.trim()}", a door's own send. Its Cards are only the ones the owner gives on the taf's doors in tafs, never a draft's, so it isn't signed. Draft it again without "${action.trim()}".`)).toBe(true);
       expect(r.answer).toContain(REFUSAL_CLOSED);
-      expect(REDRAFT_CODES.has("door_tool")).toBe(true);
     }
     // A tool whose name only starts the same way is a vendor's, not a door's.
     s.drafts.drf_1.cards = [{ ...covered, grants: [{ action: "refund_charge" }, { action: "door_sender_report" }] }];
     expect((await ask()).answer ?? "").not.toMatch(/a door's own send/);
   });
 
-  // The item Cards (items-mcp.ts ITEM_CARDS) ride the taf's own draft once the account's item tools are connected here:
-  // signed only on tafs cloud's own read that they are (all four ours at /v1/items/mcp), and only exactly as
-  // tafs cloud gives them. With that read their actions count as given; without it the draft isn't signed.
-  it("signs a draft's item Cards only when the account's item tools are ready, and only exactly as tafs cloud gives them", async () => {
+  // A taf's own list needs no Card (KIFF runs it with none), so a Card naming an item tool covers something no connection
+  // of the taf gives. Coach hears that the list needs none, and drafts again without it, before the person sees a card.
+  it("refuses a Card naming an item tool, and tells Coach the taf's own list needs none", async () => {
     const s = services();
     s.grants = [grant({ status: "connected" }, { tools: [{ tool: "create_refund", name: "refund_charge", title: "Refund a charge" }] })];
     const covered = { id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge" }], on_exceed: "owner", aggregates: ASKS_EACH };
-    const write = { id: "items-write", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "tafs_create_item" }, { action: "tafs_update_item" }], aggregates: [{ quantity: "count", limit: 500, window: "calendar_day" }] };
-    const read = { id: "items-read", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "tafs_list_items" }, { action: "tafs_read_item" }], aggregates: [{ quantity: "count", limit: 2000, window: "calendar_day" }] };
-    const ours = ["create_item", "update_item", "list_items", "read_item"].map((t) => ({ name: `tafs_${t}`, url: "https://tafs.test/v1/items/mcp", control: true, tool: t }));
-    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [covered, write, read] };
-    const ask = async (items: boolean) => (await (await world(s, { draft: "drf_1" }, { items })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-    // Items off, or on with the tools not connected here, or connected elsewhere: not signed.
-    expect(await ask(false)).toMatchObject({ outcome: "answered" });
-    expect(String((await ask(false)).answer)).toMatch(/item tools aren't connected here, or items are off/);
-    // Coach is never told it may draft the taf again without them (customer zero: it did, and offered a taf that couldn't keep
-    // the reminder its rules promised): fixed and drafted again with them, or no approval.
-    expect(String((await ask(false)).answer)).toContain("The taf can't keep items yet: say so, and show no approval while its agreed rules say it keeps something; never draft it again without the item Cards.");
-    // 11 Dec (the Android emulator): the person read another refusal's words ("which no connection of it gives"). Each item
-    // refusal has its own, and only a draft that isn't as tafs cloud gives it is one a new draft mends, so the chat's
-    // precheck tells Coach before the card is drawn; not ready isn't mended by a draft.
-    expect((await ask(false)).note).toBe(en.approval_items_not_ready);
-    expect(REDRAFT_CODES.has("items_not_ready")).toBe(false);
-    expect(REDRAFT_CODES.has("item_cards")).toBe(true);
-    // The code itself, as the check route answers it: not ready is `items_not_ready`, never marked for a redraft, so Coach
-    // never drafts again while the tools still aren't ready (a review's plant: that branch answering `item_cards`).
-    const checked = async (items: boolean) => (await (await world(s, { draft: "drf_1" }, { items })).call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3" })).body;
-    const notReady = await checked(false);
-    expect(notReady).toMatchObject({ outcome: "answered", code: "items_not_ready", note: en.approval_items_not_ready });
-    expect(notReady.redraft).toBeUndefined();
-    s.connections = [];
-    expect(String((await ask(true)).answer)).toMatch(/item tools aren't connected here, or items are off/);
-    s.connections = [{ ...ours[0], url: "https://crm.example/mcp", control: false }, ...ours.slice(1)];
-    expect(String((await ask(true)).answer)).toMatch(/item tools aren't connected here, or items are off/);
-    // Ready: the item Cards' actions count as given, and the draft goes on to signing.
-    s.connections = ours;
-    expect(await ask(true)).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
-    // As KIFF really shows a draft (agent_drafts.go draftViewFor): each Card with its lines, each grant with its tool's
-    // title, each count with its words. Words are no authority: still signed (7 Dec, account B: every item card was left
-    // unsigned by these, and its approval read "Couldn't read what to approve").
-    const shown = (c: typeof write) => ({ ...c, lines: ["Up to 500 a day, then refused."], grants: c.grants.map((g) => ({ ...g, title: "Add an item" })),
-      aggregates: c.aggregates.map((a) => ({ ...a, quantity_of: "calls", unit: "", scale: 0, pending_text: "" })) });
-    s.drafts.drf_1.cards = [covered, shown(write), shown(read)];
-    expect(await ask(true)).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
-    // A word key never carries authority past it: a grant's cap beside its title is still refused.
-    s.drafts.drf_1.cards = [covered, { ...shown(write), grants: [{ action: "tafs_create_item", title: "Add an item", per_action_max: 1 }, { action: "tafs_update_item" }] }, shown(read)];
-    expect(String((await ask(true)).answer)).toMatch(/isn't the one tafs cloud gives/);
-    s.drafts.drf_1.cards = [covered, write, read];
-
-    // Ready, but a Card not as tafs cloud gives it: held for the owner, a higher count, another agent, or an extra action.
-    for (const changed of [{ ...write, on_exceed: "owner" }, { ...write, aggregates: [{ quantity: "count", limit: 5000, window: "calendar_day" }] },
-      { ...write, subject: "another-taf" }, { ...write, grants: [...write.grants, { action: "refund_charge" }] }]) {
-      s.drafts.drf_1.cards = [covered, changed, read];
-      const out = await ask(true);
-      expect(String(out.answer)).toMatch(/isn't the one tafs cloud gives/);
-      expect(String(out.answer)).toContain("Draft it again at once with the item Cards exactly as tafs cloud gives them");
-      expect(out.note).toBe(en.approval_item_cards);
-      expect(await checked(true)).toMatchObject({ outcome: "answered", code: "item_cards", redraft: true, note: en.approval_item_cards });
+    const list = (action: string) => ({ id: "items-write", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action }], aggregates: [{ quantity: "count", limit: 500, window: "calendar_day" }] });
+    const w = () => world(s, { draft: "drf_1" });
+    const ask = async () => (await (await w()).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+    for (const action of ITEM_ACTIONS) {
+      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [covered, list(action)] };
+      const r = await ask();
+      expect(r).toMatchObject({ outcome: "answered", note: WORDS.stray(action) });
+      expect(String(r.answer)).toContain("A taf keeps its own list with no Card and nothing to approve: draft it again without the item tools.");
+      expect((await (await w()).call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "answered", code: "stray", redraft: true });
     }
-    // An item action on any other Card: never signed.
-    s.drafts.drf_1.cards = [{ ...covered, grants: [{ action: "refund_charge" }, { action: "tafs_create_item" }] }];
-    expect(String((await ask(true)).answer)).toMatch(/isn't an item Card/);
-    // A grant with anything beside its action (a per-action cap): not the one tafs cloud gives.
-    s.drafts.drf_1.cards = [covered, { ...write, grants: [{ action: "tafs_create_item", per_action_max: 1 }, { action: "tafs_update_item" }] }, read];
-    expect(String((await ask(true)).answer)).toMatch(/isn't the one tafs cloud gives/);
-    // Only a live taf's own draft: a taf being removed gets no item Card, even with the exact ones and the tools ready.
-    // (Coach's own draft never reaches here: it isn't the grant's taf's, and is refused before as another agent's.)
-    s.drafts.drf_1.cards = [covered, write, read];
-    const w = await world(s, { draft: "drf_1" }, { items: true });
-    const askIn = async () => (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-    expect(await askIn()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
-    const t = w.tafs.held.get("t_acme#taf-rrrr0000000000000000")!;
-    w.tafs.held.set("t_acme#taf-rrrr0000000000000000", { ...t, removing: true } as never);
-    expect(String((await askIn()).answer)).toMatch(/item tools aren't connected here, or items are off/);
-    w.tafs.held.set("t_acme#taf-rrrr0000000000000000", t as never);
-    expect(await askIn()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
-    // Setup's own draft (Coach's) is refused before, as another agent's or as Coach's own card; the item check refuses
-    // it too, on its own (itemCardsTaf, pinned in items-mcp.test.ts).
+    // A stray that isn't an item tool is told as before, with no word about a list.
+    s.drafts.drf_1!.cards = [covered, list("send_mail")];
+    expect(String((await ask()).answer)).toContain("Draft it again over the taf's connected tools only.");
+    expect(String((await ask()).answer)).not.toContain("own list");
+    // Without it, the same draft goes on to signing.
+    s.drafts.drf_1!.cards = [covered];
+    expect(await ask()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    // A taf that already holds an item Card keeps it: a draft naming the same tool changes nothing that isn't in force.
+    s.drafts.drf_1!.cards = [covered, list("tafs_create_item")];
+    s.mandates = [{ id: "items-write", subject: "refunds-x", active: true, grants: [{ action: "tafs_create_item" }] }];
+    expect(await ask()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
   });
 
   // On #1067: every coverage check ran under `if (draft.cards)`, so a draft read without its Cards skipped them
@@ -2107,8 +2139,9 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     return { ...w, id, report };
   }
 
-  it("connected, with a tool KIFF asks before each call of: Coach hears that beside approved, and the phone still reads approved", async () => {
-    // The Setup Eval 50239372123: a money read was agreed inside a shared reads total, then refused onto a Card of its own.
+  // 23 Dec: a sentence on KIFF's asking was put after "approved" for an app that moves money. kiff/agents takes "approved" alone,
+  // so the person's yes was refused, with the app connected and its Card signed, and no taf was made.
+  it("connected, with a tool that moves money: Coach's service takes the yes, and the phone reads approved", async () => {
     const s = services();
     const w = await asked(s);
     s.grants = [grant({ status: "connected" })];
@@ -2116,8 +2149,8 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     s.connections = [{ name, class: "money" }];
     const r = await w.report({ result: "connected" });
     expect(r.body).toMatchObject({ outcome: "answered", answer: "approved" });
-    expect(w.told()).toMatchObject({ answer: `approved; ${asksEachCallLine([name], [{ name, class: "money" }])}` });
-    // None money, or KIFF's list unread: Coach hears approved alone, never a guess.
+    expect(r.status).toBe(200);
+    expect(w.told()).toMatchObject({ answer: "approved" });
     for (const connections of [[{ name, class: "read" }], undefined]) {
       const s2 = services();
       const w2 = await asked(s2);
@@ -2144,6 +2177,58 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect([again.status, again.body.outcome, again.body.answer]).toEqual([200, "answered", "approved"]);
     expect(s.checks).toHaveLength(2);
     expect(w.agents.calls.filter((c) => c.startsWith("answerCard")).length).toBe(1);
+  });
+
+  it("an approval Coach couldn't be told of is told by the next report of it, once", async () => {
+    const s = services();
+    const w = await asked(s);
+    s.grants = [grant({ status: "connected" })];
+    w.agents.fail.set("answerCard", new AgentsError(502, "away"));
+    expect((await w.report({ result: "connected" })).status).toBeGreaterThanOrEqual(500);
+    expect(w.told()).toBeUndefined();
+    const next = await w.report({ result: "connected" });
+    expect([next.status, next.body.answer]).toEqual([200, "approved"]);
+    expect(w.told()).toMatchObject({ answer: "approved" });
+    expect((await w.report({ result: "connected" })).body.answer).toBe("approved");
+    expect(w.agents.calls.filter((c) => c.startsWith("answerCard")).length).toBe(2);
+  });
+
+  it("two reports at once, the other told Coach first: only answered, and no note says the approval came late", async () => {
+    const s = services();
+    const w = await asked(s);
+    s.grants = [grant({ status: "connected" })];
+    w.agents.fail.set("answerCard", new AgentsError(502, "away"));
+    await w.report({ result: "connected" });
+    // This report reads the outcome as not told; by the time it tells it, the card has its answer and the outcome is marked.
+    const get = w.coach.get.bind(w.coach);
+    let reads = 0;
+    const spy = vi.spyOn(w.coach, "get").mockImplementation(async (key: string) => {
+      const kept = await get(key);
+      return key.endsWith("#settled") && ++reads > 1 ? { ...(kept as object), told: true } : kept;
+    });
+    w.agents.fail.set("answerCard", new AgentsError(409, "answered", undefined, "card_not_waiting"));
+    const late = vi.spyOn(w.coach, "appendKept");
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ outcome: "answered", answer: "approved" });
+    expect(late).not.toHaveBeenCalled();
+    spy.mockRestore(); late.mockRestore();
+  });
+
+  it("a reason longer than Coach's service takes is cut to its room, and the answer still arrives", async () => {
+    const s = services();
+    s.grants = [grant({ vendor: "Stripe ".repeat(400) })];
+    const w = await asked(s);
+    s.grants = [grant({ status: "disconnected", vendor: "Stripe ".repeat(400) })];
+    expect((await w.report({ result: "connected" })).status).toBe(200);
+    expect(String(w.told()?.answer).length).toBeGreaterThan(1900);
+    const { why_max } = JSON.parse(readFileSync(new URL("../../contracts/card-answers.json", import.meta.url), "utf8")) as { why_max: number };
+    expect(ANSWER_MAX).toBe(why_max);
+    for (const word of ["failed: ", "already approved: "]) {
+      const long = answerWithin(word + "é🙂".repeat(why_max));
+      expect(takesAnswer("approval", long)).toBe(true);
+      expect([...long].length).toBe(word.length + why_max);
+    }
+    expect(["approved", "declined", "failed: no"].map(answerWithin)).toEqual(["approved", "declined", "failed: no"]);
+    expect(takesAnswer("approval", "approved; KIFF asks before each call")).toBe(false);
   });
 
   // The desk test account (13:38:44Z): the phone's report after the sign-in's fingerprint got a 404, and Approve
@@ -2588,18 +2673,62 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect([...w.coach.held.values()].some((v) => JSON.stringify(v).includes("dg_1"))).toBe(false);
   });
 
-  it("listed counts as connected: planque holds the sign-in and the vendor's tools", async () => {
+  it("a sign-in with no tools given yet is never told as approved: Coach hears what's next, and the person reads it", async () => {
     const s = services();
     const w = await asked(s);
     s.grants = [grant({ status: "listed" })];
-    expect((await w.report({ result: "listed" })).body).toMatchObject({ answer: "approved" });
+    const r = await w.report({ result: "listed" });
+    expect(r.body).toMatchObject({ outcome: "answered", answer: NEXT, note: "You're signed in to Stripe. Next, what may be done there." });
+    expect(w.told()).toMatchObject({ answer: NEXT });
+    // One that is connected, its tools given with the tap, is approved as before.
+    const s2 = services();
+    const w2 = await asked(s2);
+    s2.grants = [grant({ status: "connected" })];
+    expect((await w2.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+  });
+
+  // Signing in to an app gives nothing by itself, so the person's tap opens it with no signature (planque's sign_in_tap),
+  // and a computer that only views can report it. What it reports is never believed: planque's record is.
+  it("a sign-in that a tap opens is reported unsigned, once, and approved only as planque holds it", async () => {
+    const s = services();
+    s.grants = [grant({ status: "pending", sign_in_tap: true })];
+    const w = await world(s);
+    const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
+    expect(r.body).toMatchObject({ outcome: "sign", ask: { step: "connect", tap: true, planque: { grant: "g_1", body: { digest: sha256(grant().request) } } } });
+    const report = (body: object, headers = {}) => w.call("POST", `${ASK}/${(r.body.ask as { id: string }).id}`, body, headers);
+    // Said to be listed, and planque holds a sign-in nobody confirmed: not yet, whatever the report says.
+    s.grants = [grant({ status: "signed_in" })];
+    expect((await report({ result: "listed" })).body).toMatchObject({ code: "sign_in_not_confirmed" });
+    expect(w.told()).toBeUndefined();
+    s.grants = [grant({ status: "listed" })];
+    expect((await report({ result: "listed" })).body).toMatchObject({ answer: NEXT });
+    // The same report again hears the same, and Coach isn't told twice.
+    expect((await report({ result: "listed" })).body).toMatchObject({ answer: NEXT });
+    expect(s.checks).toEqual([]);
+  });
+
+  it("a report that comes signed is checked, tap or not, and one of anything else is never taken unsigned", async () => {
+    const s = services();
+    s.grants = [grant({ status: "pending", sign_in_tap: true })];
+    const w = await world(s);
+    const id = ((await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) })).body.ask as { id: string }).id;
+    s.grants = [grant({ status: "listed" })];
+    await w.call("POST", `${ASK}/${id}`, { result: "listed" }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
+    expect(s.checks).toHaveLength(1);
+    const plain = services();
+    const w2 = await world(plain);
+    const signed = (await w2.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) })).body.ask as { id: string; tap?: true };
+    expect(signed.tap).toBeUndefined();
+    plain.grants = [grant({ status: "listed" })];
+    expect((await w2.call("POST", `${ASK}/${signed.id}`, { result: "listed" })).status).toBe(403);
+    expect(w2.told()).toBeUndefined();
   });
 
   // Go-to-market job 1 (owner's phone, 13 Nov): the account's Google sign-in was held, so planque answered signed_in
   // with no link, and Coach was told "Nothing was connected". signed_in is planque's token held, unused, until the
   // approving phone confirms it with planque's one-use code; unconfirmed, planque revokes it. So it's "not yet":
   // never approved (it could still go), never failed, and the ask waits for the report after the phone's confirm.
-  it("signed in but not confirmed is not yet: neither approved nor failed, and approved once planque lists it after the confirm", async () => {
+  it("signed in but not confirmed is not yet: Coach hears nothing until planque lists it after the confirm", async () => {
     const s = services();
     const w = await asked(s);
     s.grants = [grant({ status: "signed_in" })];
@@ -2611,10 +2740,10 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect(w.told()).toBeUndefined();
     // planque was read once: it takes each signed read once, so a second read with the same proof would be refused.
     expect(s.proofs.length - before).toBe(1);
-    // The phone confirms with planque's code, planque lists the tools, and the next report is approved.
+    // The phone confirms with planque's code, planque lists the tools, and the next report says what comes next.
     s.grants = [grant({ status: "listed" })];
-    expect((await w.report({ result: "listed" })).body).toMatchObject({ answer: "approved" });
-    expect(w.told()).toMatchObject({ answer: "approved" });
+    expect((await w.report({ result: "listed" })).body).toMatchObject({ answer: NEXT });
+    expect(w.told()).toMatchObject({ answer: NEXT });
   });
 
   it("a sign-in confirmed after the report's read is approved on the phone's next report, never read twice with one proof", async () => {
@@ -2748,6 +2877,14 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     const w = await world(s);
     const id = ((await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) })).body.ask as { id: string }).id;
     expect((await w.call("POST", `${ASK}/${id}`, { result: "connected" }, {})).body).toEqual({ error: WORDS.signMissing, code: "signature_missing" });
+    // KIFF was asked how to go on with it, nothing signed, and its word stands beside the same code and words.
+    s.signed = 403;
+    s.signedCode = "signature_required";
+    s.goOn = "ask";
+    s.checks.length = 0;
+    expect((await w.call("POST", `${ASK}/${id}`, { result: "connected" }, {})).body).toEqual({ error: WORDS.signMissing, code: "signature_missing", go_on: "ask" });
+    expect(s.checks).toEqual([{ method: "POST", uri: `${ASK}/${id}`, body_sha256: createHash("sha256").update(JSON.stringify({ result: "connected" }), "utf8").digest("hex") }]);
+    s.goOn = undefined;
     s.signed = 403;
     s.signedCode = "view_only";
     const pl = await w.call("POST", `${ASK}/${id}`, { result: "connected" }, { ...SIG, "accept-language": "pl" });
@@ -2817,6 +2954,55 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
         expect(line).not.toMatch(/signed_in|needs_reconnect|needs reconnect|approved|listed|\(/);
       }
     }
+  });
+
+  it("a connection that failed at the app tells Coach the reason whole and what's left to do, and the person one plain sentence", async () => {
+    const plain = "The connection to Stripe didn't work, so nothing was connected. You can try again, or ask Coach why.";
+    const reasons: Array<[string | undefined, string]> = [["invalid_grant (AADSTS65001)", "invalid_grant (AADSTS65001)."], ["the app refused it!", "the app refused it!"], [undefined, "the connection failed at the app."]];
+    for (const [reason, said] of reasons) {
+      // Whatever the device saw of it, a closed sign-in page included.
+      for (const body of [{ result: "failed", why: "planque answered 409" }, { result: "sign_in_closed" }]) {
+        const s = services();
+        const w = await asked(s);
+        s.grants = [grant({ status: "failed", ...(reason ? { reason } : {}) })];
+        const heard = reason === undefined && "why" in body ? "planque answered 409." : said;
+        const r = await w.report(body);
+        expect(r.body).toMatchObject({ outcome: "answered", answer: `failed: ${heard} ${CONNECT_AGAIN}`, note: plain });
+        expect(w.told()).toMatchObject({ answer: `failed: ${heard} ${CONNECT_AGAIN}` });
+      }
+    }
+  });
+
+  it("tells a connection that ended only once it was read, and never a list of planque's that failed", async () => {
+    const over = `failed: the app refused it. ${CONNECT_AGAIN}`;
+    const ended = grant({ status: "failed", reason: "the app refused it" });
+    // Over for good, or still waiting: while the list fails nobody can say which, so the two are answered alike.
+    for (const g of [ended, grant({ status: "pending" })]) {
+      const s = services();
+      const w = await world(s);
+      s.grants = [g];
+      s.grantsDown = 503;
+      const drawn = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+      expect((drawn.body.components as Array<{ component: { id?: string }; answer?: unknown }>).find((c) => c.component.id === "a1")!.answer).toBeUndefined();
+      const tapped = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
+      expect(JSON.stringify(tapped.body)).not.toContain(CONNECT_AGAIN);
+      expect(tapped.body.outcome).not.toBe("answered");
+      expect(w.told()).toBeUndefined();
+    }
+    // Read by its tap once the list answers: over, with its reason.
+    const s = services();
+    s.grants = [ended];
+    const w = await world(s);
+    expect((await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) })).body).toMatchObject({ outcome: "answered", answer: over });
+    // A report that met the failed list settles nothing: the ask waits, and the next one hears what planque holds.
+    const t = services();
+    const r = await asked(t);
+    t.grants = [ended];
+    t.grantsDown = 503;
+    expect((await r.report({ result: "sign_in_closed" })).status).toBe(502);
+    expect(r.told()).toBeUndefined();
+    t.grantsDown = undefined;
+    expect((await r.report({ result: "sign_in_closed" })).body).toMatchObject({ outcome: "answered", answer: over });
   });
 
   it("each failure the phone can report has tafs cloud's words, for Coach and for the card", async () => {
@@ -3090,20 +3276,6 @@ describe("one signature for a connection's added tools and its Card (tools_and_c
     return { s, w, r };
   }
 
-  // 3.2 step 4, way (ii): tafs cloud's built set is offered only to a phone that says it signs it; any other gets the cards step.
-  it("offers built_cards for a connected app's Card only to a phone that says it can sign it", () => {
-    const g = grant({ status: "connected" }) as unknown as ApprovalGrant;
-    expect(stepFor(g, { draft: "drf_1" })).toBe("cards");
-    expect(stepFor(g, { draft: "drf_1", can: ["tools_and_cards"] })).toBe("cards");
-    expect(stepFor(g, { draft: "drf_1", can: ["built_cards"] })).toBe("built_cards");
-    expect(stepFor(g, { can: ["built_cards"] })).toBeUndefined();
-  });
-
-  it("reads the draft KIFF made from a signed built set only as an id, never anything else", () => {
-    expect(reportOf({ result: "confirmed", draft: "drf_9" })).toEqual({ result: "confirmed", draft: "drf_9" });
-    for (const draft of ["", "drf 9", "x".repeat(65), 7, "../drf"]) expect(reportOf({ result: "confirmed", draft })).toEqual({ result: "confirmed" });
-  });
-
   // With no setting in front of it, the step's own guards are all that keep it to a pending addition with a draft beside it.
   it("never offers one signature for added tools with no draft to sign beside them", () => {
     const g = adding() as unknown as ApprovalGrant;
@@ -3197,6 +3369,12 @@ describe("a card with a grant and a draft, signed as the connection alone", () =
     const failed = "failed: Gmail is connected; KIFF didn't issue the taf's Cards: the draft is revoked; show the approval again for its Card alone";
     expect(settledApprovalAnswer(failed)).toBe(failed);
     expect(settledApprovalAnswer("failed: planque answered 409")).toBe("failed: planque answered 409");
+    // Signed in, its tools next: a line of its own in every app, neither approved nor failed.
+    expect(settledApprovalAnswer(NEXT)).toBe("asked again");
+    expect(approvalAnswerWords({ type: "approval", answer: NEXT }, "en")).toBe("You're signed in to Stripe. Next, what may be done there.");
+    expect(approvalAnswerWords({ type: "approval", answer: NEXT, note: "kept" }, "en")).toBe("kept");
+    // A reason that only speaks of it isn't it.
+    expect(settledApprovalAnswer(`failed: ${TOOLS_NEXT} And more`)).toBe(`failed: ${TOOLS_NEXT} And more`);
     // Anything else is nothing: the apps read it as not approved.
     for (const other of [undefined, null, 3, "", "Approved", "approve", "approvedish", "signed in", "Declined"]) expect(settledApprovalAnswer(other)).toBeUndefined();
   });
@@ -3357,6 +3535,9 @@ describe("each waiting approval card says what its fingerprint signs", () => {
     // Connected already: the card signs the Card.
     s.grants = [grant({ status: "connected" })];
     expect(await signs(w)).toEqual({ card: true, takes: "fingerprint" });
+    // An app nobody signed in to, whose sign-in gives nothing by itself: the card says that the tap is enough.
+    s.grants = [grant({ sign_in_tap: true })];
+    expect(await signs(w)).toEqual({ card: false, words: "Its Card: you approve it next", takes: "tap", sign_in: "tap" });
   });
 
   it("says it in the reader's language, and an app's first connection says it before its draft exists", async () => {
@@ -3394,37 +3575,108 @@ describe("each waiting approval card says what its fingerprint signs", () => {
     expect(await signs(await world(s))).toMatchObject({ takes: "tap" });
   });
 
-  // 27 Nov: planque took 3.1 s at a connection's tap, past the 1.5 s read, and the card came unmarked: inside the open window
-  // it drew "Approve with your fingerprint". A late read marks from the grants this person's cards were last marked from.
-  it("marks a connection's card as a tap from the grants already held when planque's read is late", async () => {
-    forgetHeldGrants();
+  // Invariant: a waiting card has its Approve however long planque takes to list a person's connections
+  // Category: reliability
+  // Attack: a person with forty apps, whose list comes after the 1.5 s a chat's read waits for it, or never
+  // Refused: the card is marked from its own connection, read by its id as it stands, and from nothing kept
+  it("marks a connection's card from that connection alone when planque's list is late", async () => {
+    const s = services();
+    s.grants = [grant({ status: "pending" })];
+    s.grantsDelayMs = 4000;
+    const w = await world(s);
+    expect(await signs(w)).toEqual({ card: false, words: "Its Card: you approve it next", takes: "tap" });
+    expect(s.readByID).toEqual(["g_1"]);
+    // As it stands now, and never as an earlier read had it.
+    s.grants = [grant({ status: "connected" })];
+    expect(await signs(w)).toEqual({ card: false, takes: "none" });
+    // It can't be read either: the card says so, and never that this device can't approve.
+    for (const how of [{ status: 502 }, { status: 404 }, { ms: 4000 }]) {
+      s.grantsByID = { g_1: how };
+      expect(await signs(w)).toEqual({ card: false, takes: "none", words: en.approval_cards_unread });
+    }
+    expect(w.told()).toBeUndefined();
+  }, 40_000);
+
+  it("with the list late, a card that names its draft alone isn't named for one app while its Card holds another's tools", async () => {
+    const s = services();
+    const of = (id: string, status: string, tool: string) => ({ ...grant({ status }, { tools: [{ tool, name: tool }] }), id });
+    s.grants = [of("g_1", "connected", "refund_k3f9"), of("g_0", "pending", "send_mail_k9")];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [{ grants: [{ action: "refund_k3f9" }, { action: "send_mail_k9" }], on_exceed: "owner", aggregates: ASKS_EACH }] };
+    const w = await world(s, { grant: undefined, draft: "drf_1" });
+    w.agents.show(w.stored, { type: "sign_in", id: "s1", grant: "g_1" });
+    const card = async () => ((await w.call("GET", CHAT, undefined)).body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "a1")!.component;
+    s.grantsDelayMs = 4000;
+    const late = await card();
+    expect(s.readByID).toEqual(["g_1"]);
+    expect(late).not.toHaveProperty("grant");
+    expect(late.signs).toEqual({ card: false, takes: "none", words: en.approval_cards_unread });
+    expect(w.told()).toBeUndefined();
+    // Every tool on it is that app's: it's named for it.
+    s.drafts.drf_1 = { status: "draft", version: "v4", agent_id: "refunds-x", cards: [{ grants: [{ action: "refund_k3f9" }], on_exceed: "owner", aggregates: ASKS_EACH }] };
+    expect(await card()).toMatchObject({ grant: "g_1", signs: { card: true } });
+    s.grantsDelayMs = 0;
+    expect(await card()).toMatchObject({ grant: "g_0" });
+  }, 20_000);
+
+  it("takes no other connection's answer for the one it asked for", async () => {
+    const answers = (id: string) => (async () => new Response(JSON.stringify({ ...grant({ status: "connected" }), id }), { status: 200 })) as unknown as typeof fetch;
+    expect(await readGrant("https://planque.test", "t_acme", "ana", "g_1", answers("g_1"))).toMatchObject({ id: "g_1" });
+    expect(await readGrant("https://planque.test", "t_acme", "ana", "g_1", answers("g_other"))).toBeUndefined();
+  });
+
+  // Invariant: planque's own fault never takes a card's Approve away, and its no to a device always does
+  // Category: reliability
+  // Attack: the list answers a fault (its table refuses one record), and each card stood with no mark
+  // Refused: a card is marked from its own connection then, as when the list is late
+  it("marks a card from its own connection when planque's list failed, and not when it was refused", async () => {
     const s = services();
     s.grants = [grant({ status: "pending" })];
     const w = await world(s);
-    // Nothing held yet: a late read leaves the card unmarked, as before.
+    for (const status of [500, 503]) {
+      s.grantsDown = status;
+      expect(await signs(w), String(status)).toEqual({ card: false, words: "Its Card: you approve it next", takes: "tap" });
+    }
+    // Late, and then a fault: the same.
     s.grantsDelayMs = 1800;
-    expect(await signs(w)).toBeUndefined();
-    // planque in time: the card is marked, and its grants are held.
+    expect(await signs(w)).toMatchObject({ takes: "tap" });
     s.grantsDelayMs = 0;
-    expect(await signs(w)).toEqual({ card: false, words: "Its Card: you approve it next", takes: "tap" });
-    // Late again, as at 08:11: marked from what's held, a tap.
-    s.grantsDelayMs = 1800;
-    expect(await signs(w)).toEqual({ card: false, words: "Its Card: you approve it next", takes: "tap" });
-    // A read planque refuses marks nothing, and drops the copy: a late read after it marks nothing either.
-    s.grantsDelayMs = 0;
+    for (const status of [401, 403, 409]) {
+      s.grantsDown = status;
+      expect(await signs(w), String(status)).toBeUndefined();
+    }
+  }, 20_000);
+
+  it("reads no connection by its id when the list came in time, or when planque refuses this device's read", async () => {
+    const s = services();
+    s.grants = [grant({ status: "pending" })];
+    const w = await world(s);
+    expect(await signs(w)).toMatchObject({ takes: "tap" });
     s.grantsDown = 403;
     expect(await signs(w)).toBeUndefined();
-    s.grantsDown = undefined;
+    expect(s.readByID).toBeUndefined();
+    // Refused late, while its connection is being read: nothing is marked for a device planque doesn't take.
     s.grantsDelayMs = 1800;
+    s.grantsByID = { g_1: { ms: 1000 } };
     expect(await signs(w)).toBeUndefined();
-    await new Promise((resolve) => setTimeout(resolve, 400));
-    // Held for 10 minutes only: an older copy marks nothing.
-    s.grantsDelayMs = 0;
-    expect(await signs(w)).toMatchObject({ takes: "tap" });
-    w.at(new Date(NOW.getTime() + 11 * 60_000));
-    s.grantsDelayMs = 1800;
-    expect(await signs(w)).toBeUndefined();
-    forgetHeldGrants();
+  }, 20_000);
+
+  it("with the list late, never says a Card is signed with one app while its tools may be another's", async () => {
+    const s = services();
+    s.grants = [grant({ status: "pending", connected: [{ tool: "list_charges", name: "list_charges_k3f9" }] }, { tools: [{ tool: "refund", name: "refund_k3f9" }] })];
+    const over = (...actions: string[]) => [{ grants: actions.map((action) => ({ action })), on_exceed: "owner", aggregates: ASKS_EACH }];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: over("refund_k3f9", "send_mail_k9") };
+    s.grantsDelayMs = 4000;
+    const w = await world(s, { draft: "drf_1" });
+    expect(await signs(w, "can=tools_and_cards")).toEqual({ card: false, takes: "none", words: en.approval_cards_unread });
+    // Every tool on it is this app's: nothing else can wait.
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: over("refund_k3f9", "list_charges_k3f9") };
+    expect(await signs(w, "can=tools_and_cards")).toMatchObject({ card: true, takes: "fingerprint" });
+    // Connected both, the other from another chat: the Card alone is signed, and that nobody here read the other app is no
+    // fault of the draft's for Coach to hear.
+    s.grants = [grant({ status: "connected" }, { tools: [{ tool: "refund", name: "refund_k3f9" }] }), { ...grant({ status: "connected" }, { tools: [{ tool: "send_mail", name: "send_mail_k9" }] }), id: "g_2" }];
+    s.drafts.drf_1 = { status: "draft", version: "v4", agent_id: "refunds-x", cards: over("refund_k3f9", "send_mail_k9") };
+    expect(await signs(w)).toMatchObject({ card: true });
+    expect(w.told()).toBeUndefined();
   }, 20_000);
 
   it("leaves the card as it was without the phone's proof, when the connections can't be read, or once answered", async () => {
@@ -3596,6 +3848,8 @@ describe("the waiting app's approval is never shown without the waiting draft (o
     const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sheet({ status: "connected" }).digest, draft: "drf_1", shown_draft: "v3" });
     expect(String(r.body.answer)).toMatch(/^failed: the Card also covers /);
     expect(await w.coach.get(waitingDraftKey("t_acme", "g_2"))).toEqual({ draft: "drf_1", name: NAME, at: NOW.toISOString() });
+    // Which app goes first is tafs cloud's own word: no app of ours reads it off the answer.
+    expect(r.body).not.toHaveProperty("waitsFor");
     // Kept against the waiting app only: the first app's own approval isn't held to it.
     expect(await w.coach.get(waitingDraftKey("t_acme", "g_1"))).toBeUndefined();
   });
@@ -3927,8 +4181,8 @@ describe("the check route: Approve's checks on a draft, with nothing signed (POS
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "someone-else", cards: card(["refund_charge", "list_charges_noyy"]) };
     const otherTaf = (await check({ draft: "drf_1", shown_draft: "v3" })).body;
     expect(otherTaf).toMatchObject({ outcome: "answered", code: "other_taf" });
-    // Not one a new draft mends: no redraft mark, so a caller leaves it to the tap.
-    expect(otherTaf.redraft).toBeUndefined();
+    // Coach hears it on the chat's read, as every refusal: a caller that draws no card hands it over then too.
+    expect(otherTaf.redraft).toBe(true);
     expect((await check({ draft: "drf_1", shown_draft: "v3" }, "/v1/connect/grants/g_9/check")).body).toMatchObject({ outcome: "answered", code: "no_grant" });
     // KIFF has no such draft for this person.
     expect((await check({ draft: "drf_9", shown_draft: "v3" })).body).toMatchObject({ outcome: "answered", code: "no_draft" });
@@ -4137,12 +4391,55 @@ describe("a Card draft is checked as the phone reads the chat, before its card i
     expect(w2.told()).toBeUndefined();
   });
 
-  it("leaves to the tap what a redraft doesn't mend, a draft read at another version, and a read that couldn't check", async () => {
-    // A draft for another taf than the grant's: Approve's answer at the tap, as before.
-    const other = await refused();
-    other.s.drafts.drf_1.agent_id = "someone-else";
-    expect(a1(await other.w.call("GET", CHAT, undefined))?.answer).toBeUndefined();
-    expect(other.w.told()).toBeUndefined();
+  // The refusals told on the read were a list of codes kept by hand: one missing from it was drawn with Approve, and the
+  // person met it after their fingerprint. Every refusal the check finds is told now, whatever its reason.
+  it.each<[string, string, (s: ReturnType<typeof services>) => void]>([
+    ["a draft for another taf than the grant's", "other_taf", (s) => { s.drafts.drf_1.agent_id = "someone-else"; }],
+    ["a draft thrown away", "draft_status", (s) => { s.drafts.drf_1.status = "discarded"; }],
+  ])("tells Coach on the read, never after the tap: %s", async (_name, code, change) => {
+    const { s, w } = await refused();
+    s.drafts.drf_1.cards = card(["refund_charge", "list_charges_noyy"]);
+    change(s);
+    const logged: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => { logged.push(a.join(" ")); });
+    const c = a1(await w.call("GET", CHAT, undefined).finally(() => spy.mockRestore()));
+    expect(logged).toContain(`approval precheck: ${code}`);
+    expect(c?.answer?.state).toBe("answered");
+    expect(c?.component.signs).toBeUndefined();
+    expect(w.told()?.answer).toMatch(/^failed: /);
+    expect(s.checks).toEqual([]);
+  });
+
+  it("tells Coach on the read of a second draft over a Card approved earlier in the conversation", async () => {
+    const { s, w } = await refused();
+    s.drafts.drf_1.cards = card(["refund_charge", "list_charges_noyy"]);
+    await w.coach.put(`t_acme#approved-draft#${COACH}#${w.stored.session}#g_1`, { draft: "drf_0", at: NOW.toISOString() }, new Date(NOW.getTime() + 60_000));
+    expect(a1(await w.call("GET", CHAT, undefined))?.answer?.state).toBe("answered");
+    expect(w.told()?.answer).toMatch(/^failed: .*Card was approved earlier in this conversation \(draft drf_0\)/);
+  });
+
+  // Two phones, one approval: while the first one's fingerprint is confirming the draft, it's neither approved yet nor
+  // refused, and Coach told "failed" then would draft a second Card under an approval that goes through.
+  it.each(["confirming", "rolling_back", "discarding"])("says nothing to Coach of a draft still %s, and reads it again", async (status) => {
+    const { s, w } = await refused();
+    s.drafts.drf_1.status = status;
+    expect(a1(await w.call("GET", CHAT, undefined))?.answer).toBeUndefined();
+    expect(w.told()).toBeUndefined();
+    expect((await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "read_again" });
+    expect(w.told()).toBeUndefined();
+    s.drafts.drf_1.status = "draft";
+    expect(a1(await w.call("GET", CHAT, undefined))?.answer?.state).toBe("answered");
+    expect(w.told()?.answer).toMatch(/^failed: the Card covers "list_charges"/);
+  });
+
+  it("doesn't take a Card already approved for a refusal", async () => {
+    const { s, w } = await refused();
+    s.drafts.drf_1.status = "confirmed";
+    await w.call("GET", CHAT, undefined);
+    expect(w.told()).toBeUndefined();
+  });
+
+  it("checks again on the next read what it couldn't read whole", async () => {
     // KIFF's read without the Cards: not read whole, so the next read checks again, and then tells Coach.
     const unread = await refused();
     const cards = unread.s.drafts.drf_1.cards;
@@ -4262,7 +4559,7 @@ describe("a card whose sign-in planque couldn't narrow says so, and Coach hears 
     contract("coach-wider", "GET /v1/tafs/{id}/conversation read with the device's planque proof: an approval card whose connection planque couldn't narrow (usual_access), marked `wider: {words}`, the line every app that can approve the card draws over its buttons.", first.body);
     const fr = await w.call("GET", CHAT, undefined, { "accept-language": "fr" });
     expect(comp(fr)?.wider?.words).toMatch(/^Composio connecte votre compte Google Sheets\. Google Sheets peut demander un accès plus large/);
-    // The card says it, from planque's data: Coach gets no line about the sign-in's access (connect-an-app@29).
+    // The card says it, from planque's data: Coach gets no line about the sign-in's access.
     const notes = (await w.coach.get("t_acme#coach-notes#u_ana")) as Array<{ text: string }> | undefined;
     expect((notes ?? []).some((n) => n.text.startsWith("[connection"))).toBe(false);
   });
@@ -4316,16 +4613,12 @@ describe("the chat's read checks a Card signed with its tools or key too, before
       expect(s.checks).toEqual([]);
     });
 
-    // 11 Dec (the Android emulator's browser taf): an item Card that isn't as tafs cloud gives it was refused only on the tap,
-    // and the person read another refusal's words. The precheck reads the item tools as the tap does, and tells Coach first.
-    it(`${step}: tells Coach an item Card that isn't as tafs cloud gives it before the card is drawn`, async () => {
+    it(`${step}: tells Coach a taf's own list needs no Card before the card is drawn`, async () => {
       const s = services();
       s.grants = [made()];
-      const write = { id: "items-write", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "tafs_create_item" }, { action: "tafs_update_item" }], aggregates: [{ quantity: "count", limit: 5000, window: "calendar_day" }] };
-      const read = { id: "items-read", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "tafs_list_items" }, { action: "tafs_read_item" }], aggregates: [{ quantity: "count", limit: 2000, window: "calendar_day" }] };
-      s.connections = ["create_item", "update_item", "list_items", "read_item"].map((t) => ({ name: `tafs_${t}`, url: "https://tafs.test/v1/items/mcp", control: true, tool: t }));
-      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [...cards([]), write, read] };
-      const w = await world(s, { draft: "drf_1" }, { items: true });
+      const write = { id: "items-write", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "tafs_create_item" }, { action: "tafs_update_item" }], aggregates: [{ quantity: "count", limit: 500, window: "calendar_day" }] };
+      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [...cards([]), write] };
+      const w = await world(s, { draft: "drf_1" });
       const logged: string[] = [];
       const spy = vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => { logged.push(a.join(" ")); });
       let first;
@@ -4334,11 +4627,10 @@ describe("the chat's read checks a Card signed with its tools or key too, before
       } finally {
         spy.mockRestore();
       }
-      expect(String(w.told()?.answer)).toMatch(/isn't the one tafs cloud gives/);
-      expect(String(w.told()?.answer)).toContain("Draft it again at once with the item Cards exactly as tafs cloud gives them");
+      expect(String(w.told()?.answer)).toContain("A taf keeps its own list with no Card and nothing to approve");
       expect(a1(first)?.answer?.state).toBe("answered");
       expect(a1(first)?.component.signs).toBeUndefined();
-      expect(logged.filter((l) => l.startsWith("approval precheck:"))).toEqual(["approval precheck: item_cards"]);
+      expect(logged.filter((l) => l.startsWith("approval precheck:"))).toEqual(["approval precheck: stray"]);
     });
 
     it(`${step}: a draft that passes is drawn as before, the Card signed with it, and a phone that can't sign both checks nothing`, async () => {
@@ -4370,8 +4662,21 @@ function waysTicked(w: Awaited<ReturnType<typeof world>>, ways: string[], card: 
     body: { id, type: "questions", answer: { ways: { values: ways } }, ...(card.by ? { answered_by: card.by } : {}) } });
 }
 
-// The Play review account's Refunds, version 4 (18 Dec): the charge reads on the reads Card, as plain reads, with no class in
-// the draft's view. KIFF's connection list classes them money, so Approve refuses the draft with the lookups' Card to draft.
+// A connect step signs the connection alone, and the draft that waits behind it is checked at the same time: a money lookup
+// among plain reads is refused before anything is signed, with the lookups' Card to draft.
+describe("a connect step's check of the draft behind it", () => {
+  it("refuses Coach's lookup Card shape before anything is signed", async () => {
+    const tools = [{ tool: "list_charges", name: "list_charges_k3", title: "List charges", read_only: true }, { tool: "list_customers", name: "list_customers_k3", title: "List customers", read_only: true }];
+    const s = services();
+    s.grants = [grant({ status: "pending" }, { tools })];
+    s.connections = [{ name: "list_charges_k3", class: "money" }, { name: "list_customers_k3", class: "read" }];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [
+      { id: "reads", subject: "refunds-x", domain: "gateway", on_exceed: "refuse", grants: [{ action: "list_charges_k3" }, { action: "list_customers_k3" }], aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] }] };
+    const w = await world(s, { draft: "drf_1" });
+    expect((await w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", can: ["tools_and_cards", "key_and_cards", "signs"] })).body).toMatchObject({ code: "money_lookup" });
+  });
+});
+
 describe("a money lookup KIFF's connection list classes money, on the reads Card", () => {
   it("is refused at Approve with the lookups' Card to draft, and passes on its own Card", async () => {
     const s = services();
@@ -4411,7 +4716,7 @@ describe("a money lookup KIFF's connection list classes money, on the reads Card
 describe("a refusal's note names each tool by its title, never KIFF's name (Setup Eval run 9)", () => {
   // Every note that takes a tool, as the checks give it: KIFF's name, the vendor's, or both (registeredName).
   const TAKES_A_TOOL = ["moneyLookups", "stray", "uncovered", "browseActOpens", "askRefused", "askRefusedRules", "registeredName",
-    "lifetimeCap", "lifetimeSum", "dayTotalTwice", "countOnAmount", "rulesOnExceed", "rulesMissing", "rulesFigures"] as const;
+    "rulesOnExceed", "rulesMissing", "rulesFigures"] as const;
   const grants = [grant({}, { tools: [{ tool: "refund", name: "create_refund_k3", title: "Refund a payment" }, { tool: "charges", name: "read_charge_k3", title: "Look up a payment", read_only: true }] })] as unknown as ApprovalGrant[];
   it.each(LANGUAGES as readonly Lang[])("in %s, by KIFF's name or the vendor's", (lang) => {
     const W = titledWords(lang, grants);
@@ -4450,34 +4755,59 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     { id: "c1", subject: "refunds-x", on_exceed: refund, grants: [{ action: "refund_charge_k3" }], aggregates: [] },
     { id: "c2", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "list_charges_k3" }], aggregates: [] }];
   const RULES = [{ tool: "refund_charge", over: "refuse" }, { tool: "list_charges", over: "refuse" }];
+  /** The refund refused past a figure of theirs: only then does a Card's answer past its limits have to be the rule's. */
+  const TWENTY = { quantity: "count", window: "calendar_day", limit: 20 };
+  const PAST_20 = [{ tool: "refund_charge", over: "refuse", limits: [TWENTY] }, { tool: "list_charges", over: "refuse" }];
   /** The refund's grant opening money, for a row whose rule sums its amount. */
   const OPEN_REFUND = [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }];
-  async function setUp(refund: string, theTools: unknown[] = tools, items = false) {
+
+  // Cut 1's bench, task 11: an earlier taf's Card, revoked when its agent was archived, kept its id in KIFF for good, and the
+  // taf set up again asked for the same id: KIFF refused it at confirm. Refused here first, with the id that carries the agent.
+  // An id this agent holds alone and in force is its revision, and stays as it is (KIFF keeps both Cards otherwise).
+  it("refuses a Card id KIFF holds for another agent or a revoked Card, naming the agent's own, and keeps this agent's revision", async () => {
+    const tap = async (mandates: unknown[] | number) => {
+      const t = await setUp("refuse");
+      t.s.mandates = mandates;
+      t.rules("rules-1", RULES);
+      return t;
+    };
+    const fresh = await tap([]);
+    expect(await fresh.tap(), "an id KIFF never held").toMatchObject({ outcome: "sign" });
+    const mine = await tap([{ id: "c1", subject: "refunds-x", active: true, grants: [{ action: "refund_charge_k3" }] }]);
+    expect(await mine.tap(), "this agent's own, in force: a revision").toMatchObject({ outcome: "sign" });
+    for (const [name, held] of [
+      ["an archived taf's, revoked (task 11)", { id: "c1", subject: "refunds-old", active: false }],
+      ["this agent's, revoked", { id: "c1", subject: "refunds-x", active: false }],
+      ["another agent's, in force", { id: "c1", subject: "ops-bot", active: true }],
+      ["shared with another agent", { id: "c1", subject: "refunds-x", subjects: ["ops-bot"], active: true }],
+    ] as const) {
+      const t = await tap([held]);
+      const r = await t.tap();
+      expect(r, name).toMatchObject({ outcome: "answered", note: WORDS.cardId });
+      expect(String(r.answer), name).toContain(`Draft it again with "c1" as "refunds-x-c1", and change nothing else.`);
+      expect(t.s.checks, name).toEqual([]);
+    }
+    // KIFF's list unread: nothing is signed on a guess.
+    expect(await (await tap(503)).tap()).toMatchObject({ outcome: "read_again", note: WORDS.cardsUnread });
+    // Coach hears the code before the owner sees a card: the check route answers it, as a redraft.
+    const t = await tap([{ id: "c1", subject: "refunds-old", active: false }]);
+    const checked = (await t.w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation: t.w.agents.events.get(t.w.stored.session) ?? [] })).body;
+    expect(checked).toMatchObject({ outcome: "answered", code: "card_id_taken", redraft: true });
+  });
+  async function setUp(refund: string, theTools: unknown[] = tools) {
     const s = services();
     s.grants = [grant({ status: "connected" }, { tools: theTools })];
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: cards(refund) };
-    // With `items`, the account's item tools are connected (tafs cloud's own, control-marked) and items are on.
-    if (items) s.connections = ["create_item", "update_item", "list_items", "read_item"].map((t) => ({ name: `tafs_${t}`, url: "https://tafs.test/v1/items/mcp", control: true, tool: t }));
     // These tests show the rules themselves, or none on purpose.
-    const w = await world(s, { draft: "drf_1" }, { rules: false, ...(items ? { items: true } : {}) });
+    const w = await world(s, { draft: "drf_1" }, { rules: false });
     /** Coach shows a rules notice, and the confirm that agrees to it; `agree` records the person's tap. */
-    // The notice's words say each figure the tests' rules give: €5 a refund, €50 a day (rules_unsaid reads its digits).
     // A pay's ways are the ones the owner ticked on the ways question (WAYS_QUESTION): by default the rules' own ways are
     // asked and ticked first, as Coach's skill has it; `asked` ticks others, and null asks nothing.
-    // By default the words state the list's own figures and no other (rules_line_figure: every figure a line states is one a
-    // rule carries), €5 a refund and €50 a day when it has those; KIFF's own count is never written as a figure.
-    const saying = (list: unknown) => {
-      const figures = (list as Array<{ limits?: Array<{ quantity: string; limit: number }> }>).flatMap((r) => r.limits ?? [])
-        .filter((l) => !(l.quantity === "count" && l.limit === 10000))
-        .map((l) => (l.quantity.startsWith("sum(") ? `€${l.limit / 100}` : `${l.limit} refunds`));
-      return `Every refund asks you first${figures.length ? `; its limits: ${[...new Set(figures)].join(", ")}` : ""}.`;
-    };
-    // `gated` false shows the notice as it is, without the gate lines Coach's skill adds (fakes.ts show): a test of words left out.
-    const rules = (id: string, list: unknown, agree = true, text = saying(list), lines?: unknown[], asked?: string[] | null, gated = true) => {
+    const rules = (id: string, list: unknown, agree = true, text = "Handles your refunds.", lines?: unknown[], asked?: string[] | null) => {
       const ways = asked === undefined ? (list as Array<{ ways?: string[] }>).find((r) => r.ways)?.ways : asked ?? undefined;
       if (ways) waysTicked(w, ways);
       const notice = { type: "notice", id, tone: "info", text, rules: list, ...(lines ? { lines } : {}) };
-      w.agents.show(w.stored, gated ? notice : ungated(notice));
+      w.agents.show(w.stored, notice);
       w.agents.show(w.stored, { type: "confirm", id: `ok-${id}`, text: "Agree?", agrees: id, options: [{ value: "agree", label: "Agree" }, { value: "change", label: "Change something" }] });
       if (!agree) return;
       const list2 = w.agents.events.get(w.stored.session)!;
@@ -4487,46 +4817,33 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     return { s, w, rules, tap };
   }
 
-  // planque takes each proof once: a thread read with a rules notice and an approval card both waiting reads the grants once,
-  // for the card's marks and the notice's rows, so the notice still has its rows.
-  it("reads the grants once per thread read, so a notice beside a waiting approval still has its rows", async () => {
-    const theTools = [{ tool: "refund_charge", name: "refund_charge_k3zz", title: "Refund a charge", amount_argument: "amount" },
-      { tool: "list_charges", name: "list_charges_k3zz", title: "List charges", read_only: true }];
-    const t = await setUp("refuse");
-    t.s.grants = [grant({ id: "grt_k3zz0001", status: "connected" }, { tools: theTools })];
-    t.s.connections = [{ name: "refund_charge_k3zz", class: "money" }, { name: "list_charges_k3zz", class: "read" }];
-    const events = t.w.agents.events.get(t.w.stored.session)!;
-    events.push({ session: t.w.stored.session, run: t.w.stored.id, seq: events.length + 1, time: NOW.toISOString(), kind: "tool_call", body: { tool: "planque", call_id: "cp1", input: { action: "request", server: "mcp.stripe.com" } } });
-    events.push({ session: t.w.stored.session, run: t.w.stored.id, seq: events.length + 1, time: NOW.toISOString(), kind: "tool_result", body: { tool: "planque", call_id: "cp1", text: JSON.stringify({ grant: "grt_k3zz0001", status: "connected" }) } });
-    t.rules("rules-1", [{ tool: "list_charges", over: "refuse", title: "Reading charges" },
-      { tool: "refund_charge", over: "refuse", title: "Refunds", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }],
-      false, "Reads charges.\nRefunds up to €5 each, €50 a day.");
-    t.w.agents.show(t.w.stored, { type: "approval", id: "ap-1", grant: "grt_k3zz0001" });
-    t.s.proofOnce = true;
-    process.env.TAFS_NOTICE_ROWS = "t_acme";
-    try {
-      const before = t.s.proofs.length;
-      const r = await t.w.call("GET", CHAT, undefined, { "planque-device-signature": "proof-once-1" });
-      expect(r.status).toBe(200);
-      const rules = (r.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "rules-1")!.component;
-      expect(rules).not.toHaveProperty("lines_error");
-      expect(typeof rules.rows_digest).toBe("string");
-      // One read of the grants with the proof, for both.
-      expect(t.s.proofs.slice(before).filter((p) => p === "proof-once-1")).toHaveLength(1);
-    } finally {
-      delete process.env.TAFS_NOTICE_ROWS;
-      // KIFF's previews and the held grants are kept by account: none carries into the next test.
-      forgetNoticePreviews();
-      forgetHeldGrants();
-    }
+  // A second app whose sign-in is held already goes with the Card under one yes. A Card refused for a closed tool then keeps
+  // that app from ever connecting, and its own approval is refused without the Card: the refusal has to say what opens it.
+  it("lets a second app's yes through once the Card opens the class its refusal named", async () => {
+    const rows = { tool: "append_row", name: "append_row_k3", title: "Add a row" };
+    const theTools = [{ tool: "send_mail", name: "send_mail_k3", title: "Send an email" }];
+    const sheet = grant({ id: "g_2", vendor: "Sheets", status: "pending", signed_in: true, declared: true }, { tools: [rows] });
+    const world2 = async (row: Record<string, unknown>) => {
+      const t = await setUp("refuse", theTools);
+      t.s.grants = [t.s.grants[0]!, sheet];
+      t.s.connections = [{ name: "send_mail_k3", class: "write" }, { name: "append_row_k3", class: "delete" }];
+      const each = (tool: string) => ({ tool, over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 0, over: "ask" }] });
+      t.rules("rules-1", [each("send_mail"), each("append_row")], true, "Each one asks you first: 0 a day without asking.");
+      t.s.drafts.drf_1!.cards = [{ id: "c1", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "send_mail_k3", gate: "asks" }, { action: "append_row_k3", tool_class: "delete", ...row }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }];
+      const events = t.w.agents.events.get(t.w.stored.session)!;
+      const card = events.map((e) => e.body as { component?: { id?: string; grant?: string }; id?: string; grant?: string }).find((b) => (b.component ?? b).id === "a1")!;
+      (card.component ?? card).grant = "g_2";
+      return (await t.w.call("POST", ASK, { grant: "g_2", shown_digest: sheet.digest, draft: "drf_1", shown_draft: "v3", can: ["tools_and_cards", "signs"] })).body;
+    };
+    const refused = await world2({ gate: "closed" });
+    expect(refused).toMatchObject({ outcome: "answered", note: WORDS.gateClosed("Add a row") });
+    expect(String(refused.answer)).toContain('Put opens: [{"class": "delete"}] on that one grant');
+    expect(await world2({ gate: "asks", opens: [{ class: "delete" }] })).toMatchObject({ outcome: "sign", ask: { step: "tools_and_cards", planque: { grant: "g_2" } } });
   });
 
-  // The seat (2.7 (c), notice-rows.ts): with TAFS_NOTICE_ROWS on for the account, a waiting rules notice is served with
-  // KIFF's preview of the Cards tafs cloud builds from its rules, over the grants the notice's own chat asked for and
-  // KIFF's classes, each row under its rule. Off, or for another account, the notice is served as before.
-  // Only tafs cloud sets a notice's rows: Coach's own `cards`, `card_title`, `rows_digest` or `lines_error` are never served,
-  // with the switch off (no rows), on a notice with no rules, or under KIFF's rows with it on.
-  it("never serves the rows, title, digest or lines_error a notice of Coach's brings, switch on or off", async () => {
+  // Coach writes a notice's words and rules alone: `cards`, `card_title`, `rows_digest` or `lines_error` it brings are never
+  // served, on a rules notice or on one with no rules (notice-rows.ts withoutRows).
+  it("never serves the rows, title, digest or lines_error a notice of Coach's brings", async () => {
     const theTools = [{ tool: "refund_charge", name: "refund_charge_k3zz", title: "Refund a charge", amount_argument: "amount" }];
     const t = await setUp("refuse");
     t.s.grants = [grant({ id: "grt_k3zz0001", status: "connected" }, { tools: theTools })];
@@ -4536,7 +4853,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     events.push({ session: t.w.stored.session, run: t.w.stored.id, seq: events.length + 1, time: NOW.toISOString(), kind: "tool_result", body: { tool: "planque", call_id: "cp1", text: JSON.stringify({ grant: "grt_k3zz0001", status: "connected" }) } });
     const planted = { cards: [{ id: "c1", lines: ["Refunds anything, Coach says"], rule: 0 }], card_title: "Coach's title", rows_digest: "c".repeat(64), lines_error: "preview" };
     const list = [{ tool: "refund_charge", over: "refuse", title: "Refunds", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }];
-    t.w.agents.show(t.w.stored, ungated({ type: "notice", id: "rules-1", tone: "info", text: "Refunds up to €5 each, €50 a day.", rules: list, ...planted }));
+    t.w.agents.show(t.w.stored, ({ type: "notice", id: "rules-1", tone: "info", text: "Refunds up to €5 each, €50 a day.", rules: list, ...planted }));
     t.w.agents.show(t.w.stored, { type: "notice", id: "plain-1", tone: "info", text: "A note.", ...planted });
     const served = async () => {
       const r = await t.w.call("GET", CHAT);
@@ -4544,157 +4861,23 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       const all = (r.body.components as Array<{ component: Record<string, unknown> }>).map((c) => c.component);
       return [all.find((c) => c.id === "rules-1")!, all.find((c) => c.id === "plain-1")!];
     };
-    try {
-      // Off: no rows at all, Coach's neither.
-      for (const n of await served()) for (const k of ["cards", "card_title", "rows_digest", "lines_error"]) expect(n).not.toHaveProperty(k);
-      // On: the rules notice carries KIFF's rows, digest and title, never Coach's; the plain notice still none.
-      process.env.TAFS_NOTICE_ROWS = "t_acme";
-      const [rules, plain] = await served();
-      expect(rules.lines_error).toBeUndefined();
-      expect((rules.cards as Array<{ lines: string[] }>).every((c) => c.lines[0]!.startsWith("KIFF: "))).toBe(true);
-      expect(rules.rows_digest).not.toBe(planted.rows_digest);
-      expect(rules.card_title).not.toBe(planted.card_title);
-      for (const k of ["cards", "card_title", "rows_digest", "lines_error"]) expect(plain).not.toHaveProperty(k);
-    } finally {
-      delete process.env.TAFS_NOTICE_ROWS;
-      forgetNoticePreviews();
-    }
-  });
-
-  it("serves a waiting rules notice with KIFF's rows for the Cards its rules build, behind the switch", async () => {
-    const theTools = [{ tool: "refund_charge", name: "refund_charge_k3zz", title: "Refund a charge", amount_argument: "amount" },
-      { tool: "list_charges", name: "list_charges_k3zz", title: "List charges", read_only: true }];
-    const t = await setUp("refuse");
-    t.s.grants = [grant({ id: "grt_k3zz0001", status: "connected" }, { tools: theTools })];
-    t.s.connections = [{ name: "refund_charge_k3zz", class: "money" }, { name: "list_charges_k3zz", class: "read" }];
-    // Coach's chat asked planque for this connection: planque's answer names the grant.
-    const events = t.w.agents.events.get(t.w.stored.session)!;
-    events.push({ session: t.w.stored.session, run: t.w.stored.id, seq: events.length + 1, time: NOW.toISOString(), kind: "tool_call", body: { tool: "planque", call_id: "cp1", input: { action: "request", server: "mcp.stripe.com" } } } as never);
-    events.push({ session: t.w.stored.session, run: t.w.stored.id, seq: events.length + 1, time: NOW.toISOString(), kind: "tool_result", body: { tool: "planque", call_id: "cp1", text: JSON.stringify({ grant: "grt_k3zz0001", status: "pending" }) } } as never);
-    const list = [{ tool: "list_charges", over: "refuse", title: "Reading charges" },
-      { tool: "refund_charge", over: "refuse", title: "Refunds", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }];
-    t.rules("rules-1", list, false, "Reads charges.\nRefunds up to €5 each, €50 a day.");
-    const notice = async (headers: Record<string, string> = {}) => {
-      const r = await t.w.call("GET", CHAT, undefined, headers);
-      expect(r.status).toBe(200);
-      return (r.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "rules-1")!.component;
-    };
-    try {
-      // Off: as before, no rows; KIFF's preview isn't asked.
-      expect(await notice()).not.toHaveProperty("cards");
-      expect(t.s.previews ?? []).toEqual([]);
-      process.env.TAFS_NOTICE_ROWS = "t_other";
-      expect(await notice()).not.toHaveProperty("cards");
-      process.env.TAFS_NOTICE_ROWS = "t_acme";
-      const on = await notice();
-      const cards = on.cards as Array<{ id: string; lines: string[]; rule?: number }>;
-      // The Cards the builder builds for the refund's pair, under "Refunds" (index 1), each worded by KIFF.
-      expect(cards.length).toBeGreaterThan(0);
-      expect(cards.every((c) => c.rule === 1 && c.lines[0] === `KIFF: ${c.id}`)).toBe(true);
-      expect(on.card_title).toBe("Refunds");
-      expect(typeof on.rows_digest).toBe("string");
-      expect(on.rules).toEqual(list);
-      // What KIFF was asked to word is the refund agent's draft, never Coach's.
-      expect(t.s.previews).toHaveLength(1);
-      expect(t.s.previews![0]).toMatchObject({ agent_id: "refunds-x" });
-      // Read again: KIFF's preview is kept, not asked again.
-      await notice();
-      expect(t.s.previews).toHaveLength(1);
-      // With no phone proof, the grants can't be read: no rows, and why.
-      expect(await notice({ "planque-device-signature": "" })).toMatchObject({ lines_error: "preview" });
-      // The Agree stands only on the rows the app drew: none named (an old app, or the old form in a message), or other
-      // rows, are refused and nothing is agreed; the rows drawn are taken.
-      const agree = (extra: Record<string, unknown> = {}) => t.w.call("POST", `/v1/tafs/${COACH}/components/ok-rules-1/answer`, { answer: "agree", session: t.w.stored.session, ...extra });
-      expect(await agree()).toMatchObject({ status: 409, body: { code: "rows_changed", words: "These rules changed after they were shown to you, so nothing was agreed. Read them again, then agree." } });
-      expect(await t.w.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[confirm ok-rules-1] agree", session: t.w.stored.session })).toMatchObject({ status: 409, body: { code: "rows_changed" } });
-      expect(await agree({ rows_digest: "0".repeat(64) })).toMatchObject({ status: 409, body: { code: "rows_changed" } });
-      expect(t.w.agents.calls.filter((c) => c.startsWith("answerCard"))).toEqual([]);
-      // KIFF's preview down at the tap: no rows to agree to.
-      t.s.previewDown = 503;
-      forgetNoticePreviews();
-      expect(await agree({ rows_digest: on.rows_digest })).toMatchObject({ status: 409, body: { code: "rows_none", words: "KIFF's lines for these rules couldn't be shown, so nothing was agreed. Read the rules again in a moment." } });
-      t.s.previewDown = undefined;
-      // The Agree carries the phone's proof, as the notice's read does: with none, the grants can't be read, so the rows
-      // can't be built again for the tap, and nothing is agreed. Each app sends it with the Agree before this is on.
-      expect(await t.w.call("POST", `/v1/tafs/${COACH}/components/ok-rules-1/answer`, { answer: "agree", session: t.w.stored.session, rows_digest: on.rows_digest },
-        { "planque-device-signature": "" })).toMatchObject({ status: 409, body: { code: "rows_none" } });
-      expect(t.w.agents.calls.filter((c) => c.startsWith("answerCard"))).toEqual([]);
-      // The rows drawn pass, and the Agree goes on to kiff/agents (whose fake here holds this confirm as shown, not waiting).
-      expect(await agree({ rows_digest: on.rows_digest })).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
-      // The Cards are built from KIFF's class for each tool, never the draft's: a charge read KIFF classes money goes on
-      // the lookups' Card, one whose class KIFF marks unknown stays a plain read.
-      const built = async (cls: Record<string, unknown>) => {
-        t.s.connections = [{ name: "refund_charge_k3zz", class: "money" }, { name: "list_charges_k3zz", ...cls }];
-        forgetNoticePreviews();
-        return ((await notice()).cards as Array<{ id: string }>).map((c) => c.id);
-      };
-      expect(await built({ class: "money" })).toContain("refunds-x-money-lookups");
-      expect(await built({ class: "money", class_unknown: true })).not.toContain("refunds-x-money-lookups");
-      expect(await built({ class: "read" })).not.toContain("refunds-x-money-lookups");
-      t.s.connections = [{ name: "refund_charge_k3zz", class: "money" }, { name: "list_charges_k3zz", class: "read" }];
-      forgetNoticePreviews();
-      // In French: KIFF is asked in the reader's language, and its French rows are kept apart from the English ones.
-      const fr = await notice({ "accept-language": "fr" });
-      const frCards = fr.cards as Array<{ id: string; lines: string[] }>;
-      expect(frCards.every((c) => c.lines[0] === `KIFF (fr): ${c.id}`)).toBe(true);
-      expect(fr.rows_digest).not.toBe(on.rows_digest);
-      expect((await notice()).rows_digest).toBe(on.rows_digest);
-      // The Agree's rows are rebuilt in the language the app reads in: the French rows drawn pass in French, the English
-      // ones don't.
-      const agreeIn = (lang: string, digest: unknown) => t.w.call("POST", `/v1/tafs/${COACH}/components/ok-rules-1/answer`, { answer: "agree", session: t.w.stored.session, rows_digest: digest }, { "accept-language": lang });
-      expect(await agreeIn("fr", on.rows_digest)).toMatchObject({ status: 409, body: { code: "rows_changed", words: "Ces règles ont changé après vous avoir été montrées, donc rien n'a été accepté. Relisez-les, puis acceptez." } });
-      expect(await agreeIn("fr", fr.rows_digest)).toMatchObject({ status: 409, body: { code: "card_not_waiting" } });
-    } finally {
-      delete process.env.TAFS_NOTICE_ROWS;
-      forgetNoticePreviews();
-    }
-  });
-
-  it("serves a rules notice with no rows, and why, where no Agree may stand on KIFF's words", async () => {
-    const t = await setUp("refuse");
-    const theTools = [{ tool: "refund_charge", name: "refund_charge_k3zz", title: "Refund a charge", amount_argument: "amount" }];
-    t.s.grants = [grant({ id: "grt_k3zz0001", status: "connected" }, { tools: theTools })];
-    t.s.connections = [{ name: "refund_charge_k3zz", class: "money" }];
-    const rows = async () => ((await t.w.call("GET", CHAT)).body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "rules-1")!.component;
-    const day = [{ tool: "refund_charge", over: "refuse", title: "Refunds", limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }];
-    t.rules("rules-1", day, false);
-    process.env.TAFS_NOTICE_ROWS = "on";
-    try {
-      // Coach's chat asked for no connection yet: no taf to build for.
-      expect(await rows()).toMatchObject({ lines_error: "no_grants" });
-      const events = t.w.agents.events.get(t.w.stored.session)!;
-      events.push({ session: t.w.stored.session, run: t.w.stored.id, seq: events.length + 1, time: NOW.toISOString(), kind: "tool_call", body: { tool: "planque", call_id: "cp1", input: { action: "request" } } } as never);
-      events.push({ session: t.w.stored.session, run: t.w.stored.id, seq: events.length + 1, time: NOW.toISOString(), kind: "tool_result", body: { tool: "planque", call_id: "cp1", text: "grt_k3zz0001 pending" } } as never);
-      // KIFF's preview refused: no rows to agree to.
-      t.s.previewDown = 503;
-      const down = await rows();
-      expect(down).toMatchObject({ lines_error: "preview" });
-      expect(down).not.toHaveProperty("cards");
-      // KIFF answers again: its rows are served.
-      t.s.previewDown = undefined;
-      expect(await rows()).toHaveProperty("cards");
-    } finally {
-      delete process.env.TAFS_NOTICE_ROWS;
-      forgetNoticePreviews();
-    }
+    for (const n of await served()) for (const k of ["cards", "card_title", "rows_digest", "lines_error"]) expect(n).not.toHaveProperty(k);
   });
 
   // Setup alone (runs 49794504345, 49801994722), replayed: the notice wrote the charge lookup as a read that refuses, and
   // the lookup's Card must hold each call. Option 3: what the owner reads is the rule's data, so a lookup KIFF asks for each
-  // call is agreed as asking (rules_kiff_asks until it is), and its right Card is then signed. A draft refused for its
+  // call is signed on its right Card, whichever way its rule was agreed. A draft refused for its
   // lookup hears every other money and rules fix in the same answer, never one per redraft.
-  it("signs a right money lookup Card once its rule asks, and names every fix a refused lookup draft needs at once", async () => {
+  it("signs a right money lookup Card, and names every fix a refused lookup draft needs at once", async () => {
     const withLookup = [...tools, { tool: "get_charge", name: "get_charge_k3", title: "Read one charge", read_only: true }];
     const lookupCard = (g: Record<string, unknown> = {}) => ({ id: "c3", subject: "refunds-x", on_exceed: "owner",
       grants: [{ action: "get_charge_k3", tool_class: "money", opens: [{ class: "money" }], ...g }], aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] });
     const rulesWithLookup = [...RULES, { tool: "get_charge", over: "refuse" }];
-    // Agreed as a read that goes ahead, while KIFF asks before each: refused by its data, the right Card notwithstanding.
+    // Agreed as a read that goes ahead, while KIFF asks before each: KIFF's line says that it asks, and that's what's signed.
     const told = await setUp("refuse", withLookup);
     (told.s.drafts.drf_1.cards as unknown[]).push(lookupCard({ gate: "asks" }));
     told.rules("rules-1", rulesWithLookup);
-    const refusedFirst = await told.tap();
-    expect(refusedFirst).toMatchObject({ outcome: "answered", note: WORDS.rulesKiffAsks });
-    expect(String(refusedFirst.answer)).toContain(`KIFF asks the owner before each use of "get_charge"`);
+    expect(await told.tap()).toMatchObject({ outcome: "sign" });
     // Agreed as asking: signed.
     const ok = await setUp("refuse", withLookup);
     (ok.s.drafts.drf_1.cards as unknown[]).push(lookupCard({ gate: "asks" }));
@@ -4702,7 +4885,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(await ok.tap()).toMatchObject({ outcome: "sign" });
     const both = await setUp("owner", withLookup);
     (both.s.drafts.drf_1.cards as unknown[]).push(lookupCard({ opens: undefined }));
-    both.rules("rules-1", rulesWithLookup);
+    both.rules("rules-1", [...PAST_20, { tool: "get_charge", over: "refuse" }]);
     const r = await both.tap();
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.moneyLookups("Read one charge") });
     expect(String(r.answer)).toContain(MONEY_LOOKUP_OFF.opens("get_charge_k3"));
@@ -4753,7 +4936,6 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(String(r.answer), why).not.toContain("Draft it again without that one");
       expect(t.s.checks, why).toEqual([]);
     }
-    expect(REDRAFT_CODES.has("rules_money_unopened")).toBe(true);
     const closed = await setUp("refuse");
     closed.rules("rules-1", RULES);
     expect(await closed.tap()).toMatchObject({ outcome: "sign" });
@@ -4807,8 +4989,12 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const ok = await setUp("refuse");
     ok.rules("rules-1", RULES);
     expect(await ok.tap()).toMatchObject({ outcome: "sign" });
+    // With no figure on the rule, nothing was said of what happens past one: either answer signs.
+    const none = await setUp("owner");
+    none.rules("rules-1", RULES);
+    expect(await none.tap()).toMatchObject({ outcome: "sign" });
     const off = await setUp("owner");
-    off.rules("rules-1", RULES);
+    off.rules("rules-1", PAST_20);
     const r = await off.tap();
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesOnExceed("Refund a charge") });
     expect(String(r.answer)).toContain(`failed: the rules the owner agreed say "Refund a charge" refuses past its limit, and the draft's Card for it has on_exceed "owner". Draft it again with on_exceed "refuse" on that Card.`);
@@ -4822,17 +5008,17 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
   // The owner's note names the rule as they read it (its `title`); Coach's answer still names the tool.
   it("names the rule in the owner's note by the title they agreed, never the catalog's", async () => {
     const off = await setUp("owner");
-    off.rules("rules-1", [{ tool: "refund_charge", over: "refuse", title: "Rembourse un paiement" }, { tool: "list_charges", over: "refuse" }]);
+    off.rules("rules-1", [{ tool: "refund_charge", over: "refuse", limits: [TWENTY], title: "Rembourse un paiement" }, { tool: "list_charges", over: "refuse" }]);
     const r = await off.tap();
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesOnExceed("Rembourse un paiement") });
     expect(String(r.answer)).toContain(`say "Refund a charge" refuses past its limit`);
     // A title that draws nothing is no title: the tool's own name, as before.
     const blank = await setUp("owner");
-    blank.rules("rules-1", [{ tool: "refund_charge", over: "refuse", title: "\u200b " }, { tool: "list_charges", over: "refuse" }]);
+    blank.rules("rules-1", [{ tool: "refund_charge", over: "refuse", limits: [TWENTY], title: "\u200b " }, { tool: "list_charges", over: "refuse" }]);
     expect(await blank.tap()).toMatchObject({ note: WORDS.rulesOnExceed("Refund a charge") });
     // A title two rules share names neither: it would read as the other rule too.
     const shared = await setUp("owner");
-    shared.rules("rules-1", [{ tool: "refund_charge", over: "refuse", title: "Paiements" }, { tool: "list_charges", over: "refuse", title: "paiements" }]);
+    shared.rules("rules-1", [{ tool: "refund_charge", over: "refuse", limits: [TWENTY], title: "Paiements" }, { tool: "list_charges", over: "refuse", title: "paiements" }]);
     expect(await shared.tap()).toMatchObject({ note: WORDS.rulesOnExceed("Refund a charge") });
   });
 
@@ -4844,7 +5030,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const payTools = [{ tool: "browse_checkout", name: "browse_checkout_k3", title: "Read a checkout" },
       { tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }];
     const payRules = [{ tool: "browse_checkout", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] },
-      { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "calendar_day", limit: 3 }], ways: ["shop_system", "card_on_page"] }];
+      { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "refuse" }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500, over: "refuse" }, { quantity: "count", window: "calendar_day", limit: 3, over: "refuse" }], ways: ["shop_system", "card_on_page"] }];
     const text = "Reads up to 20 checkouts a day. Each purchase asks you first: at most €5 a purchase, €15 a day in total, and 3 purchases a day.";
     const agreed = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, purchases_per_day: 3, categories: ["stationery_stores_office_and_school_supply_stores"], ways: ["shop_system", "card_on_page"] };
     const draft = (purchase: Record<string, unknown>) => [
@@ -4854,13 +5040,14 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     exact.s.drafts.drf_1!.cards = draft(agreed);
     exact.rules("rules-1", payRules, true, text);
     expect(await exact.tap()).toMatchObject({ outcome: "sign" });
-    // Tries 4 and 5 (15 Dec): rules agreed without how the owner pays draft no paying Card, and Coach hears to ask it.
+    // Tries 4 and 5 (15 Dec): rules agreed without a way to pay draft no paying Card, and Coach hears to pick the ways the
+    // job needs (pay ways are packing, never a question).
     const noWays = await setUp("owner", payTools);
     noWays.s.drafts.drf_1!.cards = draft({ ...agreed, ways: undefined });
     noWays.rules("rules-1", payRules.map((r) => ({ ...r, ways: undefined })), true, text);
     const asked = await noWays.tap();
     expect(asked).toMatchObject({ outcome: "answered" });
-    expect(String(asked.answer)).toContain(`failed: "Pay a checkout" pays a checkout, and the rules the owner agreed don't say how they pay, so no paying Card is drafted. Ask the owner how they pay`);
+    expect(String(asked.answer)).toContain(`failed: "Pay a checkout" pays a checkout, and its rule names no way to pay, so no paying Card is drafted. Pick the ways this job's shops need`);
     expect(noWays.s.checks).toEqual([]);
     for (const wider of [{ ...agreed, per_purchase: 50000 }, { ...agreed, per_day: undefined }]) {
       const off = await setUp("owner", payTools);
@@ -4871,6 +5058,27 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(String(r.answer)).toContain(`failed: "Pay a checkout" pays a checkout, so its limits are its grant's purchase rule, exactly as the owner agreed them: {"mode":"ask_each_time","per_purchase":500,"per_day":1500,"purchases_per_day":3,"ways":["shop_system","card_on_page"]}`);
       expect(off.s.checks).toEqual([]);
     }
+    // "Up to €30 by yourself, above that ask me": every purchase asks, so the €30 isn't on the Card, where KIFF refuses past it.
+    const above = [payRules[0]!, { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 3000 }], ways: ["shop_system", "card_on_page"] }];
+    const { per_purchase: _p, per_day: _d, purchases_per_day: _n, ...asks } = agreed;
+    for (const [purchase, outcome] of [[asks, "sign"], [{ ...asks, per_purchase: 3000 }, "answered"]] as const) {
+      const w = await setUp("owner", payTools);
+      w.s.drafts.drf_1!.cards = draft(purchase);
+      w.rules("rules-1", above, true, "Reads up to 20 checkouts a day. Asks you before each purchase, over €30 and under it.");
+      const got = await w.tap();
+      expect(got).toMatchObject({ outcome });
+      if (outcome === "answered") expect(String(got.answer)).toContain(`exactly as the owner agreed them: {"mode":"ask_each_time","ways":["shop_system","card_on_page"]}`);
+    }
+    // Security's term (20 Dec): on a pay's Card held for the owner, a figure agreed as refused stays the purchase rule's, never a
+    // Card total at "owner" (an ask the owner could say yes to): the day's €15 moved off the purchase onto the Card is refused.
+    const moved = await setUp("owner", payTools);
+    const cards = draft({ ...agreed, per_day: undefined }) as Array<{ aggregates: unknown[] }>;
+    cards[1]!.aggregates = [...cards[1]!.aggregates, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }];
+    moved.s.drafts.drf_1!.cards = cards;
+    moved.rules("rules-1", payRules, true, text);
+    const r = await moved.tap();
+    expect(r).toMatchObject({ outcome: "answered" });
+    expect(moved.s.checks).toEqual([]);
   });
 
   // What the owner reads on the ways question is tafs cloud's, never Coach's: each option's label is the words for its value,
@@ -4905,215 +5113,200 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(payWayWords("xx" as Lang)).toEqual(PAY_WAY_WORDS.en);
   });
 
-  // The replay on the desk account (15 Dec, draft-the-card@83): Coach put ways: ["shop_page"] on the pay's rule itself, never
-  // asking. A pay's ways are the ones the owner ticked on the ways question in this conversation, in that order: ways Coach
-  // wrote itself, another card's answer, an answer tafs cloud gave, or a ways question missing a way are never theirs.
-  it("a checkout pay's ways are the ones the owner ticked on the ways question, never Coach's own", async () => {
+  // Pay ways are packing: Coach picks the ways the job's shops need and puts them on the pay's rule, and
+  // the person signs them on the Card. No question card asks for them, so ways Coach chose sign, in the order it chose; a
+  // pay whose rule names none drafts nothing, and Coach hears to pick them (never to ask).
+  it("a checkout pay's ways are Coach's pick on the rule the person agreed, with no question; none drafts nothing", async () => {
     const payTools = [{ tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }];
     const payRule = (ways: string[]) => [{ tool: "browse_pay", over: "ask", ways }];
     const text = "Every purchase asks you first.";
     const card = (ways: string[]) => [{ id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "owner",
       grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase: { mode: "ask_each_time", currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"], ways } }],
       aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000, origin: "guard" }] }];
-    const run = async (ways: string[], asked: (w: Awaited<ReturnType<typeof world>>) => void) => {
+    const run = async (ways: string[]) => {
       const t = await setUp("owner", payTools);
       t.s.drafts.drf_1!.cards = card(ways);
-      asked(t.w);
       t.rules("rules-1", payRule(ways), true, text, undefined, null);
       return t;
     };
-    const signed = await run(["shop_system", "card_on_page"], (w) => waysTicked(w, ["shop_system", "card_on_page"]));
-    expect(await signed.tap()).toMatchObject({ outcome: "sign" });
-    for (const [name, ways, asked] of [
-      ["never asked (Coach's own)", ["shop_page"], () => {}],
-      ["asked, and the owner ticked others", ["shop_page"], (w: Awaited<ReturnType<typeof world>>) => waysTicked(w, ["shop_system", "card_on_page"])],
-      ["in another order", ["card_on_page", "shop_system"], (w: Awaited<ReturnType<typeof world>>) => waysTicked(w, ["shop_system", "card_on_page"])],
-      ["a question missing a way", ["shop_page"], (w: Awaited<ReturnType<typeof world>>) => waysTicked(w, ["shop_page"], { options: ["shop_page", "chrome_ready"] })],
-      ["an answer tafs cloud gave", ["shop_page"], (w: Awaited<ReturnType<typeof world>>) => waysTicked(w, ["shop_page"], { by: "tafs" })],
-      // The owner's newest answer ticks none ("If none of these fits, I'll ask you first"): their earlier tick no longer signs.
-      ["ticked, then answered with none", ["shop_page"], (w: Awaited<ReturnType<typeof world>>) => { waysTicked(w, ["shop_page"]); waysTicked(w, []); }],
-    ] as const) {
-      const t = await run([...ways], asked as (w: Awaited<ReturnType<typeof world>>) => void);
-      const r = await t.tap();
-      expect(r, name).toMatchObject({ outcome: "answered" });
-      expect(String(r.answer), name).toContain(`failed: "Pay a checkout" pays a checkout, and the ways on its rule aren't the ones the owner ticked on the ways question in this conversation, so no paying Card is drafted. Ask the owner how they pay`);
-      expect(t.s.checks, name).toEqual([]);
+    // Coach's own pick, never asked, in the order it chose: signed.
+    for (const ways of [["shop_page"], ["card_on_page", "shop_system"]]) {
+      expect(await (await run(ways)).tap(), ways.join(",")).toMatchObject({ outcome: "sign" });
     }
+    // No way on the rule: nothing is drafted, and Coach hears to pick them, never to ask.
+    const none = await run([]);
+    const r = await none.tap();
+    expect(r).toMatchObject({ outcome: "answered" });
+    expect(String(r.answer)).toContain(`failed: "Pay a checkout" pays a checkout, and its rule names no way to pay, so no paying Card is drafted. Pick the ways this job's shops need`);
+    expect(String(r.answer)).toContain("Never ask the person to pick them on a question card.");
+    expect(none.s.checks).toEqual([]);
   });
 
-  // 30 Nov, a test purchase: the notice said "At most 3 purchases a day (in its instructions)", and the pay's rules had no
-  // count. A pay's limits are its Card's purchase rule: a line keeping one in the instructions or the connection is
-  // refused before anything is signed, and Coach hears to keep it on the Card with its figure in the pay's rules.
-  it("a checkout pay's limit kept in the instructions or by the connection is refused", async () => {
-    const payTools = [{ tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }];
-    const money = [{ quantity: "sum(amount)", window: "call", limit: 500, over: "refuse" }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500, over: "refuse" }];
-    const asShown = [{ tool: "browse_pay", over: "ask", limits: money, ways: ["shop_system", "card_on_page"] }];
-    const text = "Pay a checkout: every purchase asks you first. At most 5 EUR a purchase and 15 EUR a day in total. At most 3 purchases a day (in its instructions).";
-    const purchase = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, categories: ["stationery_stores_office_and_school_supply_stores"], ways: ["shop_system", "card_on_page"] };
-    const cards = [{ id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "owner", grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000, origin: "guard" }] }];
-    const money1 = { text: "At most 5 EUR a purchase and 15 EUR a day in total", kept: "card", tools: ["browse_pay"] };
-    for (const [count, where] of [
-      [{ text: "At most 3 purchases a day", kept: "instructions", tools: ["browse_pay"] }, "in its instructions"],
-      [{ text: "At most 3 purchases a day", kept: "instructions" }, "in its instructions"],
-      [{ text: "At most 3 purchases a day", kept: "connection", tools: ["browse_pay_k3"] }, "by the connection"],
-    ] as const) {
-      const off = await setUp("owner", payTools);
-      off.s.drafts.drf_1!.cards = cards;
-      off.rules("rules-1", asShown, true, text, [money1, count]);
-      const r = await off.tap();
-      expect(r).toMatchObject({ outcome: "answered" });
-      expect(String(r.answer)).toContain(`failed: the rules the owner agreed say "At most 3 purchases a day" is kept ${where}. "browse_pay`);
-      expect(String(r.answer)).toContain(`Show the rules again with that line kept on the Card (kept "card", no ending), and its figure in`);
-      expect(String(r.answer)).toContain("a day's purchases: count, calendar_day");
-      expect(off.s.checks).toEqual([]);
-    }
-    // The words drop the ending but the rules still lack the count: the Card's purchase rule wouldn't hold it, so the
-    // words promise a limit nothing holds. With lines, and with none (the whole text read as one line).
-    for (const lines of [[money1, { text: "At most 3 purchases a day", kept: "card", tools: ["browse_pay"] }], [money1, { text: "At most 3 purchases a day", kept: "card" }], undefined]) {
-      const off = await setUp("owner", payTools);
-      off.s.drafts.drf_1!.cards = cards;
-      off.rules("rules-1", asShown, true, "Pay a checkout: every purchase asks you first. At most 5 EUR a purchase and 15 EUR a day in total. At most 3 purchases a day.", lines);
-      const r = await off.tap();
-      expect(r).toMatchObject({ outcome: "answered" });
-      expect(String(r.answer)).toContain(`but 3 isn't a limit in "browse_pay"'s rules, so its purchase rule wouldn't hold it.`);
-      expect(off.s.checks).toEqual([]);
-    }
-    // Shown again as it should be: the count on the Card, in the pay's rules, and drafted as its purchase rule.
-    const fixed = await setUp("owner", payTools);
-    fixed.s.drafts.drf_1!.cards = [{ ...cards[0]!, grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase: { ...purchase, purchases_per_day: 3 } }] }];
-    fixed.rules("rules-1", [{ tool: "browse_pay", over: "ask", limits: [...money, { quantity: "count", window: "calendar_day", limit: 3, over: "refuse" }], ways: ["shop_system", "card_on_page"] }], true,
-      "Pay a checkout: every purchase asks you first. At most 5 EUR a purchase and 15 EUR a day in total. At most 3 purchases a day.",
-      [money1, { text: "At most 3 purchases a day", kept: "card", tools: ["browse_pay"] }, { text: "It never enters a card number, a password or a code", kept: "instructions" }]);
-    expect(await fixed.tap()).toMatchObject({ outcome: "sign" });
-    // The other way: the count in the pay's rules, and Coach's words that don't say it. The owner is served, and agrees to,
-    // the pay's gate line from its data, which says it ("Past 3 a day, it's refused", option 3): signed, never asked twice.
-    const unsaid = await setUp("owner", payTools);
-    unsaid.s.drafts.drf_1!.cards = fixed.s.drafts.drf_1!.cards;
-    const payRules = [{ tool: "browse_pay", over: "ask", limits: [...money, { quantity: "count", window: "calendar_day", limit: 3, over: "refuse" }], ways: ["shop_system", "card_on_page"] }];
-    unsaid.rules("rules-1", payRules, true, "Pay a checkout: every purchase asks you first. At most 5 EUR a purchase and 15 EUR a day in total.", [money1], undefined, false);
-    expect((agreedNotice({ type: "notice", text: "t", rules: payRules }, "en") as { text: string }).text).toContain("Past 3 a day, it's refused.");
-    expect(await unsaid.tap()).toMatchObject({ outcome: "sign" });
+  // Where a purchase is delivered is the Card's to say, by KIFF's line on the approval: a notice that said the saved address while
+  // no Card held it promised what KIFF then refused (23 Dec).
+  it("says no address on a pay's notice, whatever the person keeps in Settings", async () => {
+    const t = await setUp("owner", [{ tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }]);
+    const home = { line1: "1 rue de la Paix", postal_code: "75002", city: "Paris", country: "FR", name: "A. Martin" };
+    await t.w.coach.put(buyingKey("t_acme"), { version: 1, profile: { buyer: { name: "A. Martin" }, deliver_to: [home] } }, new Date("2099-01-01T00:00:00Z"));
+    t.rules("rules-1", [{ tool: "browse_pay", over: "ask", ways: ["shop_system"] }], false, "Buys your office supplies.", undefined, null);
+    const read = await t.w.call("GET", `/v1/tafs/${COACH}/conversation`);
+    expect((read.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "rules-1")!.component.text).toBe("Buys your office supplies.");
   });
 
-  // Setup Eval runs 22 and 23 (design (A)): the notice the owner agreed said "Reads a charge to check it before refunding" while
-  // its data held the read asking each call. Option 3 (the E3 bench, 19 Dec: the owner agreed twice in almost every setup): the
-  // record is the text the owner was served, each rule's gate said from its data (agreed-text.ts agreedNotice), so a notice
-  // Coach wrote without its gates is agreed with them and signed on the first Agree. A gate Coach wrote itself that the data
-  // contradicts is never said over, so it's still refused (rules_gates_unsaid), the exact line quoted, in the notice's language.
-  it("records the gate lines the owner was served, so a notice written without them signs; one Coach wrote wrong is refused", async () => {
-    const theTools = [...tools, { tool: "read_charge", name: "read_charge_k3", title: "Read a charge", read_only: true }];
-    const lookup = { id: "c3", subject: "refunds-x", on_exceed: "owner", aggregates: [], grants: [{ action: "read_charge_k3", opens: [{ class: "money" }], gate: "asks" }] };
-    // Like the other rules codes, the chat's precheck tells Coach before the owner's approval card is drawn.
-    expect(REDRAFT_CODES.has("rules_gates_unsaid")).toBe(true);
-    for (const lang of ["en", "fr"] as const) {
-      const line = lang === "en" ? "Read charge: Asks you before each use." : "Read charge: Vous demande avant chaque utilisation.";
-      const wrong = lang === "en" ? "Read charge: Goes ahead without asking you." : "Read charge: Agit sans vous demander.";
-      const shownIn = (t: Awaited<ReturnType<typeof setUp>>) => {
-        const shown = t.w.agents.events.get(t.w.stored.session)!.find((e) => (e.body as { id?: unknown }).id === "rules-1")!.body as Record<string, unknown>;
-        shown.lang = lang;
-        return shown;
-      };
-      // Run 23's shape, Coach's words without its gates: served and agreed with them, so it's signed, nothing asked again.
-      const ok = await setUp("refuse", theTools);
-      ok.rules("rules-1", [...RULES, { tool: "read_charge", over: "ask" }], true, undefined, undefined, undefined, false);
-      expect(String(shownIn(ok).text)).not.toContain(line);
-      ok.s.drafts.drf_1!.cards = [...cards("refuse"), lookup];
-      expect(await ok.tap(), lang).toMatchObject({ outcome: "sign" });
-      // Coach wrote the read's gate itself, and wrong: never said over, so the owner agreed to it, and it's refused.
-      const off = await setUp("refuse", theTools);
-      off.rules("rules-1", [...RULES, { tool: "read_charge", over: "ask" }], true, `Refunds.\n${wrong}`, undefined, undefined, false);
-      shownIn(off);
-      off.s.drafts.drf_1!.cards = [...cards("refuse"), lookup];
-      const r = await off.tap();
-      expect(r, lang).toMatchObject({ outcome: "answered", note: WORDS.rulesGatesUnsaid });
-      expect(String(r.answer)).toContain(`"${line}"`);
-      expect(String(r.answer)).toContain("Change no rule");
-      expect(off.s.checks).toEqual([]);
-      // Coach hears it before the owner sees a card: the check route answers the code.
-      const checked = (await off.w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation: off.w.agents.events.get(off.w.stored.session) ?? [] })).body;
-      expect(checked).toMatchObject({ outcome: "answered", code: "rules_gates_unsaid", redraft: true });
+  // 23 Dec: "Invoice 2026-117" was read as a limit of 2026 nobody had set, and the approval was refused. Coach's sentence says
+  // the job, with whatever numbers the job has; what's agreed is the rules' data, and what's read is KIFF's lines.
+  it("reads nothing in Coach's sentence: a job's own numbers are no limit, and a limit it leaves out is KIFF's to say", async () => {
+    for (const text of ["Finds the mail about Invoice 2026-117 and answers it.", "Remboursements : la facture 2026-117, 30 € et 10 000 lignes.", "Handles your refunds.", "Refunds up to €900 each."]) {
+      const t = await setUp("refuse");
+      t.rules("rules-1", RULES, false, text);
+      expect(await t.tap(), text).toMatchObject({ outcome: "sign" });
+      const checked = (await t.w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation: t.w.agents.events.get(t.w.stored.session) ?? [] })).body;
+      expect(checked, text).toMatchObject({ outcome: "ok" });
     }
+    // Lines of an older notice, with where each is kept, say nothing either.
+    const t = await setUp("refuse");
+    t.rules("rules-1", RULES, false, "Handles your refunds.", [{ text: "At most 3 a day", kept: "connection", tools: ["refund_charge"] }]);
+    expect(await t.tap()).toMatchObject({ outcome: "sign" });
   });
 
-  // Security, 20 Dec: with no `lang` on the notice, its gate lines are recorded in the account's language (gateLang), so Approve
-  // checks them in that language, never the approving app's: an account kept in French, approved from an app reading English.
-  it("checks a notice with no language of its own in the account's language, not the approving app's", async () => {
-    const theTools = [...tools, { tool: "read_charge", name: "read_charge_k3", title: "Read a charge", read_only: true }];
-    const lookup = { id: "c3", subject: "refunds-x", on_exceed: "owner", aggregates: [], grants: [{ action: "read_charge_k3", opens: [{ class: "money" }], gate: "asks" }] };
-    const t = await setUp("refuse", theTools);
+  // With no `lang` on the notice, what tafs cloud says on it is in the account's language (noticeLang), so Approve holds the tap
+  // to that text, never to the approving app's: an account kept in French, approved from an app reading English.
+  it("holds the tap to the text in the account's language, not the approving app's", async () => {
+    const t = await setUp("refuse");
+    t.w.neverRead();
     await t.w.coach.put("t_acme#lang", "fr", new Date(Date.now() + 86_400_000 * 365));
-    t.rules("rules-1", [...RULES, { tool: "read_charge", over: "ask" }], true, undefined, undefined, undefined, false);
-    t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup];
+    t.rules("rules-1", RULES.map((r) => ({ ...r, suggested: true })), false);
+    const read = await t.w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, { "accept-language": "en" });
+    expect(String((read.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "rules-1")!.component.text)).toContain(wordsIn("fr").suggest_label("Refund charge"));
     const r = (await t.w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" }, { "accept-language": "en" })).body;
     expect(r).toMatchObject({ outcome: "sign" });
   });
 
-  // Every way KIFF asks for a read the rules say goes ahead: its served class, a numbered or job-named tool (mapped by ruleOf,
-  // as the other checks map it), and KIFF's own gate on the draft. Option 3: the rule's data says what the owner reads, so a
-  // rule that doesn't ask each call for a read KIFF always asks about is refused by its data (rules_kiff_asks), never said
-  // over by words one reader has and another hasn't, whatever the text holds; agreed again with the rule asking, it's signed.
-  it("refuses a read KIFF always asks about whose rule doesn't ask, however KIFF says it asks, and takes it once the rule asks", async () => {
-    const theTools = [...tools, { tool: "read_charge", name: "read_charge_k3", title: "Read a charge", read_only: true }];
-    const lookup = (extra: Record<string, unknown> = {}) => ({ id: "c3", subject: "refunds-x", on_exceed: "refuse", aggregates: [], grants: [{ action: "read_charge_k3", opens: [{ class: "money" }], ...extra }] });
-    const KIFF_ASKS = `KIFF asks the owner before each use of "read_charge"`;
-    const refused = async (opts: { classes?: unknown[]; gate?: string; text?: string; extra?: Record<string, unknown> }) => {
-      const t = await setUp("refuse", theTools);
-      t.s.connections = opts.classes ?? [];
-      t.rules("rules-1", [...RULES, { tool: "read_charge", over: "refuse" }], true, opts.text, undefined, undefined, false);
-      const shown = t.w.agents.events.get(t.w.stored.session)!.find((e) => (e.body as { id?: unknown }).id === "rules-1")!.body as Record<string, unknown>;
-      if (opts.text === "") delete shown.text;
-      Object.assign(shown, opts.extra ?? {});
-      t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup(opts.gate ? { gate: opts.gate } : {})];
-      return { t, r: await t.tap() };
+  // The apps count a notice's rows against its rules, and turn Approve off where a rule has none: so it goes without them, and
+  // they stay in the chat's record, where Approve reads them.
+  describe("a rules notice goes to the app as Coach wrote it, without its rules", () => {
+    const CONVERSATION = `/v1/tafs/${COACH}/conversation`;
+    const shown = async () => {
+      const t = await setUp("refuse");
+      t.w.neverRead();
+      t.rules("rules-1", RULES, false, "Handles your refunds.");
+      const read = async () => ((await t.w.call("GET", CONVERSATION)).body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "rules-1")!.component;
+      const tap = async () => (await t.w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+      return { t, read, tap };
     };
-    // The numbered tool (read_charge_k3 on grant g_1) classed money in KIFF's list: its rule doesn't ask, KIFF asks.
-    const byClass = await refused({ classes: [{ name: "read_charge_k3", class: "money" }] });
-    expect(byClass.r.outcome).toBe("answered");
-    expect(String(byClass.r.answer)).toContain(KIFF_ASKS);
-    expect(byClass.t.s.checks).toEqual([]);
-    // Classed a read, but KIFF's draft gates it "asks": the same.
-    expect(String((await refused({ classes: [{ name: "read_charge_k3", class: "read" }], gate: "asks" })).r.answer)).toContain(KIFF_ASKS);
-    // Two Cards over the read, one saying money and a later one "read": money wins, never the last word (KIFF's list says read).
-    const two = await setUp("refuse", theTools);
-    two.s.connections = [{ name: "read_charge_k3", class: "read" }];
-    two.rules("rules-1", [...RULES, { tool: "read_charge", over: "refuse" }], true, undefined, undefined, undefined, false);
-    two.s.drafts.drf_1!.cards = [...cards("refuse"), lookup({ tool_class: "money" }), { ...lookup({ tool_class: "read" }), id: "c4" }];
-    expect(String((await two.tap()).answer)).toContain(KIFF_ASKS);
-    // Whatever the words: no text at all, the ask written by Coach in the text, or a field beside them changes nothing.
-    expect(String((await refused({ classes: [{ name: "read_charge_k3", class: "money" }], text: "" })).r.answer)).toContain(KIFF_ASKS);
-    expect(String((await refused({ classes: [{ name: "read_charge_k3", class: "money" }], text: "The rules. Read charge: Asks you before each use." })).r.answer)).toContain(KIFF_ASKS);
-    expect(String((await refused({ classes: [{ name: "read_charge_k3", class: "money" }], extra: { gates_said: true, gate: "Read charge: Asks you before each use." } })).r.answer)).toContain(KIFF_ASKS);
-    // Shown again in the same conversation with the read's rule asking, as Coach hears it, and agreed again: the newest
-    // agreement is read, and it's signed.
-    const again = await setUp("refuse", theTools);
-    again.s.connections = [{ name: "read_charge_k3", class: "money" }];
-    again.rules("rules-1", [...RULES, { tool: "read_charge", over: "refuse" }], true, undefined, undefined, undefined, false);
-    again.rules("rules-2", [...RULES, { tool: "read_charge", over: "ask" }], true, undefined, undefined, undefined, false);
-    // The right money lookup Card (moneyLookupsOff): its own, opening money, KIFF's count its only total, holding for the owner,
-    // KIFF's gate asking each call as the rule now says (askUnheld).
-    again.s.drafts.drf_1!.cards = [...cards("refuse"), { ...lookup({ tool_class: "money", gate: "asks" }), on_exceed: "owner", aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }] }];
-    expect(await again.tap()).toMatchObject({ outcome: "sign" });
+
+    it("signs once it was read, and never before", async () => {
+      const { t, read, tap } = await shown();
+      expect(await tap()).toMatchObject({ outcome: "read_again", note: WORDS.outOfDate });
+      expect(t.s.checks).toEqual([]);
+      const n = await read();
+      expect(n).toMatchObject({ type: "notice", id: "rules-1", text: "Handles your refunds." });
+      for (const k of ["rules", "lines", "lines_error"]) expect(n).not.toHaveProperty(k);
+      expect(await tap()).toMatchObject({ outcome: "sign" });
+    });
+
+    it("signs nothing on a sentence the person wasn't served", async () => {
+      const { t, read, tap } = await shown();
+      await read();
+      const stored = t.w.agents.events.get(t.w.stored.session)!.find((e) => (e.body as { id?: unknown }).id === "rules-1")!.body as Record<string, unknown>;
+      stored.text = "Handles your refunds, and your payouts.";
+      expect(await tap()).toMatchObject({ outcome: "read_again", note: WORDS.outOfDate });
+      await read();
+      expect(await tap()).toMatchObject({ outcome: "sign" });
+    });
+
+    it("signs nothing where no store keeps what was served, and fails a read that can't keep it", async () => {
+      const { t, read } = await shown();
+      const coach = t.w.coach as unknown as { put: (k: string, v: unknown, e: Date) => Promise<void> };
+      const put = coach.put.bind(coach);
+      coach.put = async (k, v, e) => { if (k.includes("#served#")) throw new Error("store down"); return put(k, v, e); };
+      expect(await t.w.call("GET", CONVERSATION)).toMatchObject({ status: 503, body: { code: "served_unkept" } });
+      coach.put = put;
+      await read();
+      t.w.losesStore();
+      expect((await t.w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toEqual({ error: "approvals aren't set up here" });
+      expect(t.s.checks).toEqual([]);
+    });
   });
 
-  // A failed read of KIFF's classes is never "no class": a read KIFF classes money would be said to go ahead. With a read-only
-  // tool whose class no Card gives, Approve reads again and signs nothing; a Card's own tool_class is enough without the list.
-  it("reads again, never signs, when KIFF's classes can't be read for a read the rules cover", async () => {
-    const theTools = [...tools, { tool: "list_charges", name: "list_charges_k3", title: "List charges", read_only: true }];
-    const reads = { id: "c3", subject: "refunds-x", on_exceed: "refuse", aggregates: [], grants: [{ action: "list_charges_k3" }] };
-    const down = await setUp("refuse", theTools);
-    down.s.connectionsDown = true;
-    down.rules("rules-1", [...RULES, { tool: "list_charges", over: "refuse" }]);
-    down.s.drafts.drf_1!.cards = [...cards("refuse"), reads];
-    expect(await down.tap()).toMatchObject({ outcome: "read_again", note: WORDS.cardsUnread });
-    const checked = (await down.w.call("POST", "/v1/connect/grants/g_1/check", { draft: "drf_1", shown_draft: "v3", conversation: down.w.agents.events.get(down.w.stored.session) ?? [] })).body;
-    expect(checked).toMatchObject({ outcome: "read_again", code: "gates_unread" });
-    expect(down.s.checks).toEqual([]);
-    // A Card that classes the read "read" proves nothing about KIFF's ask: still read again, never "goes ahead".
-    const said = await setUp("refuse", theTools);
-    said.s.connectionsDown = true;
-    said.rules("rules-1", [...RULES, { tool: "list_charges", over: "refuse" }]);
-    said.s.drafts.drf_1!.cards = [...cards("refuse"), { ...reads, grants: [{ action: "list_charges_k3", tool_class: "read" }] }];
-    expect(await said.tap()).toMatchObject({ outcome: "read_again", note: WORDS.cardsUnread });
+  // The approval is the one yes. A separate Agree over rules nobody can read above it is the empty Agree of 5 Dec, so one
+  // shown before that is drawn nowhere, and taken by no path.
+  it("takes no separate Agree, and says so on the confirm", async () => {
+    const t = await setUp("refuse");
+    t.w.agents.show(t.w.stored, { type: "notice", id: "rules-1", tone: "info", text: "Every refund asks you first.", rules: RULES });
+    t.w.agents.ask(t.w.stored, { type: "confirm", id: "ok-1", text: "Agree?", agrees: "rules-1", options: [{ value: "agree", label: "Agree" }, { value: "change", label: "Change them" }] });
+    const read = await t.w.call("GET", `/v1/tafs/${COACH}/conversation`);
+    expect((read.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "ok-1")!.component).toMatchObject({ agreeable: false });
+    expect(await t.w.call("POST", `/v1/tafs/${COACH}/components/ok-1/answer`, { answer: "agree", session: t.w.stored.session })).toMatchObject({ status: 409, body: { code: "rules_blank" } });
+    expect((await t.w.call("POST", `/v1/tafs/${COACH}/components/ok-1/answer`, { answer: "change", session: t.w.stored.session })).status).toBe(200);
+  });
+
+  // The parent's job, 23 Dec: a refusal in no list let the card be drawn with Approve, and the fingerprint was answered with it.
+  // Any refusal of the rules is Coach's to hear as the chat is read, and no Approve is drawn.
+  it("is told to Coach as the chat is read, before anybody can approve, and the tap finds no card waiting", async () => {
+    const t = await setUp("refuse");
+    t.rules("rules-1", [{ tool: "list_charges", over: "refuse" }], false);
+    const r = await t.w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    const drawn = (r.body.components as Array<{ component: { id?: string; signs?: { card?: boolean } }; answer?: { state?: string } }>).find((x) => x.component.id === "a1")!;
+    expect(drawn.answer?.state).toBe("answered");
+    expect(drawn.component.signs?.card).not.toBe(true);
+    expect(String(t.w.told()?.answer)).toContain("the rules the owner agreed say nothing of");
+    expect(t.s.checks).toEqual([]);
+  });
+
+  // What KIFF asks for more than the rules said is on KIFF's line, which the person signs: a parent's calendar, 23 Dec, asked only
+  // when an event invites somebody, was refused as if every event asked; and one that always asks says so, once.
+  it("signs where KIFF asks more than the rules said, as its line says", async () => {
+    for (const gate of [{ gate: "asks", gate_why: "access", gate_else: "none" }, { gate: "asks" }]) {
+      const t = await setUp("refuse", [...tools, { tool: "add_event", name: "add_event_k3", title: "Add an event" }]);
+      t.s.connections = [{ name: "list_charges_k3", class: "read" }, { name: "add_event_k3", class: "write" }];
+      t.rules("rules-1", [...RULES, { tool: "add_event", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 10000 }] }], false);
+      t.s.drafts.drf_1!.cards = [...cards("refuse"), { id: "c3", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "add_event_k3", tool_class: "write", ...gate }], aggregates: [] }];
+      expect(await t.tap(), JSON.stringify(gate)).toMatchObject({ outcome: "sign" });
+    }
+  });
+
+  // Bench 14 and 19, 20 Dec: a delete agreed as asking was drafted unopened, so KIFF closed it, and every call would be refused.
+  // KIFF's own gate on the draft says so; a rule that lets the tool run or ask never agrees with it, one never allowed does.
+  it("refuses a grant KIFF closes where the agreed rule runs or asks, never where the rule is never allowed", async () => {
+    const theTools = [...tools, { tool: "delete_note", name: "delete_note_k3", title: "Delete a note" }];
+    const tap = async (rule: Record<string, unknown>, gate: string, onExceed = "owner") => {
+      const t = await setUp("refuse", theTools);
+      t.s.connections = [{ name: "list_charges_k3", class: "read" }, { name: "delete_note_k3", class: "delete" }];
+      t.rules("rules-1", [...RULES, rule], true);
+      t.s.drafts.drf_1!.cards = [...cards("refuse"), { id: "c3", subject: "refunds-x", on_exceed: onExceed, grants: [{ action: "delete_note_k3", gate }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }];
+      return t.tap();
+    };
+    const asked = { tool: "delete_note", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 0, over: "ask" }] };
+    const r = await tap(asked, "closed");
+    expect(r).toMatchObject({ outcome: "answered", note: WORDS.gateClosed("Delete a note") });
+    expect(String(r.answer)).toContain(GATE_CLOSED("Delete a note", "delete_note_k3"));
+    // With the class KIFF's draft says, which its title doesn't (a row added to a sheet is a delete to KIFF): that class, and the
+    // words that open it. Opened already, or money, which needs its amount too: never told to open it.
+    const told = async (grant: Record<string, unknown>) => {
+      const t = await setUp("refuse", theTools);
+      t.s.connections = [{ name: "list_charges_k3", class: "read" }, { name: "delete_note_k3", class: "delete" }];
+      t.rules("rules-1", [...RULES, asked], true);
+      t.s.drafts.drf_1!.cards = [...cards("refuse"), { id: "c3", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "delete_note_k3", gate: "closed", ...grant }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }];
+      return String((await t.tap()).answer ?? "");
+    };
+    for (const cls of ["delete", "irreversible"]) expect(await told({ tool_class: cls })).toContain(`Put opens: [{"class": "${cls}"}] on that one grant`);
+    for (const grant of [{ tool_class: "delete", opens: [{ class: "delete" }] }, { tool_class: "write" }]) {
+      const said = await told(grant);
+      expect(said).toContain("as closed on this draft");
+      expect(said).not.toContain("Put opens:");
+    }
+    // KIFF asks, as the rule says: not this refusal.
+    expect(String((await tap(asked, "asks")).answer ?? "")).not.toContain("as closed on this draft");
+    // Closed only for the calls that hand out access, the others asking (gate_else): not every call is refused, so not this.
+    const t2 = await setUp("refuse", theTools);
+    t2.s.connections = [{ name: "list_charges_k3", class: "read" }, { name: "delete_note_k3", class: "delete" }];
+    t2.rules("rules-1", [...RULES, asked], true);
+    t2.s.drafts.drf_1!.cards = [...cards("refuse"), { id: "c3", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "delete_note_k3", gate: "closed", gate_why: "access", gate_else: "asks" }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] }];
+    expect(String((await t2.tap()).answer ?? "")).not.toContain("as closed on this draft");
+    // Agreed as never allowed (a count of 0 refused): closed is what the owner agreed.
+    const never = { tool: "delete_note", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 0 }] };
+    expect(String((await tap(never, "closed", "refuse")).answer ?? "")).not.toContain("as closed on this draft");
   });
 
   // A Setup Eval, 18 Dec, "signs what was agreed": the owner agreed the charge read asks them each time ("Asks you each
@@ -5125,7 +5318,6 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     t.rules("rules-1", [...RULES, { tool: "read_charge", over: "ask" }]);
     const lookup = (gate?: string, extra: Record<string, unknown> = {}) => ({ id: "c3", subject: "refunds-x", on_exceed: "owner", aggregates: [],
       grants: [{ action: "read_charge_k3", opens: [{ class: "money" }], ...(gate ? { gate } : {}), ...extra }] });
-    expect(REDRAFT_CODES.has("rules_ask_unheld")).toBe(true);
     // Signed with a kind that makes KIFF decide it as a read: gate "none", refused, the tool named, nothing signed.
     t.s.drafts.drf_1!.cards = [...cards("refuse"), lookup("none", { kind: "read" })];
     const r = await t.tap();
@@ -5248,7 +5440,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       (await w.call("POST", CHECK, { draft: "drf_1", shown_draft: "v3", ...extra })).body;
     // The draft's on_exceed isn't the rule's: no conversation, ok and unchecked; with it, Approve's refusal, a redraft one.
     const off = await setUp("owner");
-    off.rules("rules-1", RULES);
+    off.rules("rules-1", PAST_20);
     expect(await check(off.w)).toMatchObject({ outcome: "ok", rules_unchecked: true });
     const ruled = await check(off.w, { conversation: events(off.w) });
     expect(ruled).toMatchObject({ outcome: "answered", code: "rules_on_exceed", redraft: true });
@@ -5259,39 +5451,12 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const passed = await check(ok.w, { conversation: events(ok.w) });
     expect(passed).toMatchObject({ outcome: "ok", version: "v3" });
     expect(passed.rules_unchecked).toBeUndefined();
-    // A notice with no confirm agreed (desk-2), and one whose words don't say its figures (setup-2): refused, to redraft.
-    const unagreed = await setUp("refuse");
-    unagreed.rules("rules-1", RULES, false);
-    expect(await check(unagreed.w, { conversation: events(unagreed.w) })).toMatchObject({ outcome: "answered", code: "rules_unagreed", redraft: true });
-    const unsaid = await setUp("refuse");
-    Object.assign((unsaid.s.drafts.drf_1.cards as Array<Record<string, unknown>>)[0]!, { domain: "gateway", grants: OPEN_REFUND, aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] });
-    unsaid.rules("rules-1", [{ tool: "refund_charge", over: "refuse", limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }, { tool: "list_charges", over: "refuse" }], true, "Every refund asks you first. Refunds only refunds charges.");
-    expect(await check(unsaid.w, { conversation: events(unsaid.w) })).toMatchObject({ outcome: "answered", code: "rules_unsaid", redraft: true });
-    // A notice whose words state a figure its rules don't carry (work#1319 §4 (b)): the owner would agree to €30 each,
-    // and no Card would hold it. Refused, to redraft; the same notice without that figure is agreed.
-    const stated = (text: string, items = false) => setUp("refuse", undefined, items).then((t) => {
-      Object.assign((t.s.drafts.drf_1.cards as Array<Record<string, unknown>>)[0]!, { domain: "gateway", grants: OPEN_REFUND, aggregates: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] });
-      t.rules("rules-1", [{ tool: "refund_charge", over: "refuse", limits: [{ quantity: "sum(amount)", window: "calendar_day", limit: 5000 }] }, { tool: "list_charges", over: "refuse" }], true, text);
-      return t;
-    });
-    const more = await stated("Refunds are refused past €50 a day, and over €30 each.");
-    const moreAnswer = await check(more.w, { conversation: events(more.w) });
-    expect(moreAnswer).toMatchObject({ outcome: "answered", code: "rules_line_figure", redraft: true });
-    expect(String(moreAnswer.answer)).toContain("30 isn't a limit in any of the rules");
-    const kept = await stated("Refunds are refused past €50 a day.");
-    expect(await check(kept.w, { conversation: events(kept.w) })).toMatchObject({ outcome: "ok" });
-    // The item Cards' daily count, said as tafs cloud's (draft-the-card: "up to 500 a day"): held where the draft carries
-    // those Cards, refused where it doesn't (19 Dec, the Android 200 read-back: every item draft was refused for its 500).
-    const ITEMS_SAID = "Refunds are refused past €50 a day. Keeps each result as an item, up to 500 a day.";
-    const noItems = await stated(ITEMS_SAID);
-    expect(await check(noItems.w, { conversation: events(noItems.w) })).toMatchObject({ outcome: "answered", code: "rules_line_figure" });
-    const withItems = await stated(ITEMS_SAID, true);
-    (withItems.s.drafts.drf_1.cards as Array<Record<string, unknown>>).push(...ITEM_CARD_BODIES);
-    expect(await check(withItems.w, { conversation: events(withItems.w) })).toMatchObject({ outcome: "ok" });
-    // A figure no Card holds, beside them, is still refused.
-    const near = await stated("Refunds are refused past €50 a day. Keeps each result as an item, up to 501 a day.", true);
-    (near.s.drafts.drf_1.cards as Array<Record<string, unknown>>).push(...ITEM_CARD_BODIES);
-    expect(await check(near.w, { conversation: events(near.w) })).toMatchObject({ outcome: "answered", code: "rules_line_figure" });
+    // A notice with no Agree of its own: the approval's one tap is the yes, whatever figures Coach's sentence says or leaves out.
+    for (const text of [undefined, "Handles your refunds.", "Refunds past €50 a day are refused, and over €30 each."]) {
+      const shown = await setUp("refuse");
+      shown.rules("rules-1", RULES, false, text);
+      expect(await check(shown.w, { conversation: events(shown.w) }), text).toMatchObject({ outcome: "ok", version: "v3" });
+    }
     // No rules shown: refused with the conversation, ok without it (as before).
     const none = await setUp("refuse");
     expect(await check(none.w, { conversation: [] })).toMatchObject({ outcome: "answered", code: "rules_required", redraft: true });
@@ -5299,12 +5464,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     // Coach's re-asks for the rules are a step, never a failure (28 Nov, a GitHub read: two "it didn't go through" before the
     // one approval): the owner reads "Rules first", in their language, and the apps get "rules first", not approved.
     // Any other refusal still reads as one.
-    const reasks = [
-      await check(none.w, { conversation: [] }),
-      await check(unagreed.w, { conversation: events(unagreed.w) }),
-      await check(unsaid.w, { conversation: events(unsaid.w) }),
-    ];
-    for (const r of reasks) {
+    for (const r of [await check(none.w, { conversation: [] })]) {
       expect(approvalAnswerWords({ type: "approval", answer: r.answer, note: r.note }, "en"), String(r.code)).toBe(wordsIn("en").approval_rules_first);
       expect(approvalAnswerWords({ type: "approval", answer: r.answer, note: r.note }, "de")).toBe(wordsIn("de").approval_rules_first);
       expect(settledApprovalAnswer(r.answer)).toBe("rules first");
@@ -5319,7 +5479,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
 
   it("the chat's read refuses it before the card is drawn, so the owner never approves it", async () => {
     const { w, rules } = await setUp("owner");
-    rules("rules-1", RULES);
+    rules("rules-1", PAST_20);
     const read = await w.call("GET", CHAT, undefined);
     const a1 = (read.body.components as Array<{ component: { id?: string; signs?: unknown }; answer?: { state: string } }>).find((c) => c.component.id === "a1");
     expect(a1?.answer?.state).toBe("answered");
@@ -5327,108 +5487,11 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     expect(String(w.told()?.answer)).toMatch(/^failed: the rules the owner agreed say "Refund a charge" refuses past its limit/);
   });
 
-  // 22 Nov, the emulator: the Card's approval was drawn with Approve while its rules notice waited for Agree (KIFF's read of
-  // the draft didn't come back in time, so nothing was checked on the read), and the tap was refused, with no reason shown.
-  it("never offers a Card while the chat's rules notice isn't agreed, even when the draft's read doesn't come back", async () => {
-    const { s, w, rules } = await setUp("refuse");
-    rules("rules-1", RULES, false);
-    const drafts = s.drafts.drf_1;
-    delete s.drafts.drf_1;
-    const read = await w.call("GET", CHAT, undefined);
-    const card = (r: { body: Record<string, unknown> }) =>
-      (r.body.components as Array<{ component: { id?: string; signs?: unknown }; answer?: { state: string; words: string } }>).find((c) => c.component.id === "a1");
-    expect(card(read)?.answer?.state).toBe("answered");
-    expect(card(read)?.component.signs).toBeUndefined();
-    // The person reads "Rules first", never a failure (28 Nov); Coach hears Approve's own refusal, and shows the rules' confirm now.
-    expect(card(read)?.answer?.words).toBe(wordsIn("en").approval_rules_first);
-    expect((card(read)?.answer as { answer?: string } | undefined)?.answer).toBe("rules first");
-    expect(String(w.told()?.answer)).toMatch(/^failed: the rules notice "rules-1" isn't agreed yet/);
-    expect(String(w.told()?.answer)).toContain(`${AGREE_FIRST} ${SHOW_NOW}`);
-    // Once, across reads: the next read draws it answered and tells Coach nothing more, with the draft back too.
-    s.drafts.drf_1 = drafts;
-    const told = w.told();
-    const again = await w.call("GET", CHAT, undefined);
-    expect(card(again)?.answer?.words).toBe(wordsIn("en").approval_rules_first);
-    expect(w.told()).toEqual(told);
-    expect(s.checks).toEqual([]);
-  });
-
-  /** rulesFirst's claim for a1's showing: its id, run and place in the chat. */
-  const a1Claim = (w: Awaited<ReturnType<typeof setUp>>["w"], nth = 0) => {
-    const e = (w.agents.events.get(w.stored.session) ?? []).filter((x) => x.kind === "component" && (x.body as { id?: string }).id === "a1")[nth]!;
-    return `t_acme#rules-first#${w.stored.session}#a1#${e.run}#${e.seq}`;
-  };
-
-  // 12 Dec, the owner's live Chrome session (run 0e): Coach showed its approval again under the same id after the first was
-  // answered "Rules first". The claim was the id's, so the second card was drawn with the first one's answer and Coach was
-  // told nothing: the phone had nothing to approve, and Coach said it was waiting for the owner's approval.
-  it("checks a card shown again under the same id afresh, and tells Coach again", async () => {
-    const { s, w, rules } = await setUp("refuse");
-    rules("rules-1", RULES, false);
-    const cards = (r: { body: Record<string, unknown> }) =>
-      (r.body.components as Array<{ key?: string; component: { id?: string }; answer?: { state: string; words: string } }>).filter((c) => c.component.id === "a1");
-    const first = await w.call("GET", CHAT, undefined);
-    expect(cards(first)).toHaveLength(1);
-    expect(String(w.told()?.answer)).toMatch(/^failed: the rules notice "rules-1" isn't agreed yet/);
-    // Coach shows the same approval again, while the rules still wait for the owner.
-    w.agents.ask(w.stored, { type: "approval", id: "a1", grant: "g_1", draft: "drf_1" });
-    const again = await w.call("GET", CHAT, undefined);
-    const [old, shown] = cards(again);
-    expect(cards(again)).toHaveLength(2);
-    expect(old?.answer?.words).toBe(wordsIn("en").approval_rules_first);
-    expect(shown?.answer?.words).toBe(wordsIn("en").approval_rules_first);
-    // Coach heard it for this card too: no card of the run still waits on the owner with nothing drawn to answer.
-    const asks = (w.stored.requirements ?? []).filter((q) => (q.input as { id?: string }).id === "a1");
-    expect(asks).toHaveLength(2);
-    expect(asks.every((q) => String((q.result as { answer?: unknown } | undefined)?.answer).startsWith(`failed: the rules notice "rules-1" isn't agreed yet`))).toBe(true);
-    // Once each, across reads: a third read tells Coach nothing more.
-    const answers = asks.map((q) => q.answered);
-    await w.call("GET", CHAT, undefined);
-    expect((w.stored.requirements ?? []).filter((q) => (q.input as { id?: string }).id === "a1").map((q) => q.answered)).toEqual(answers);
-    expect(s.checks).toEqual([]);
-    // Agreed now: the card shown next is offered, never drawn from an earlier showing's answer.
-    const list = w.agents.events.get(w.stored.session)!;
-    list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "ok-rules-1", type: "confirm", answer: "agree", words: "Agree" } });
-    w.agents.ask(w.stored, { type: "approval", id: "a1", grant: "g_1", draft: "drf_1" });
-    const offered = cards(await w.call("GET", CHAT, undefined));
-    expect(offered).toHaveLength(3);
-    expect(offered[2]?.answer).toBeUndefined();
-  });
-
-  it("tells Coach nothing on the read of someone who can't manage Cards, or hasn't agreed to AI use, and frees its claim", async () => {
-    const { s, w, rules } = await setUp("refuse");
-    rules("rules-1", RULES, false);
-    delete s.drafts.drf_1;
-    const a1 = (r: { body: Record<string, unknown> }) =>
-      (r.body.components as Array<{ component: { id?: string }; answer?: unknown }>).find((c) => c.component.id === "a1");
-    // View only: the card is drawn as before, and the tap is what refuses it.
-    const viewOnly = await w.call("GET", CHAT, undefined, {}, undefined, "ana-ro");
-    expect(viewOnly.status).toBe(200);
-    expect(a1(viewOnly)?.answer).toBeUndefined();
-    expect(w.told()).toBeUndefined();
-    // No AI consent: sending Coach a turn on a read would use AI they haven't agreed to. Drawn as before, nothing told.
-    w.requireConsent(true);
-    const noConsent = await w.call("GET", CHAT, undefined);
-    expect(noConsent.status).toBe(200);
-    expect(a1(noConsent)?.answer).toBeUndefined();
-    expect(w.told()).toBeUndefined();
-    // Its claim was freed, so a read once they agree checks it again.
-    expect(await w.coach.once(a1Claim(w), new Date(NOW.getTime() + 60_000))).toBe(true);
-  });
-
-  it("tells Coach once across phones: a read while another phone holds the card's claim draws it as before", async () => {
-    const { s, w, rules } = await setUp("refuse");
-    rules("rules-1", RULES, false);
-    delete s.drafts.drf_1;
-    await w.coach.once(a1Claim(w), new Date(NOW.getTime() + 60_000));
-    const read = await w.call("GET", CHAT, undefined);
-    expect((read.body.components as Array<{ component: { id?: string }; answer?: unknown }>).find((c) => c.component.id === "a1")?.answer).toBeUndefined();
-    expect(w.told()).toBeUndefined();
-  });
-
-  it("offers the Card once the rules are agreed", async () => {
+  // One yes for a job: the rules notice is what the person reads, and the approval
+  // is where they say yes to it, so its Approve is drawn with no Agree before it.
+  it("offers the Card with no Agree of the rules' own before it", async () => {
     const { w, rules } = await setUp("refuse");
-    rules("rules-1", RULES);
+    rules("rules-1", RULES, false);
     const read = await w.call("GET", CHAT, undefined);
     const a1 = (read.body.components as Array<{ component: { id?: string; signs?: unknown }; answer?: unknown }>).find((c) => c.component.id === "a1");
     expect(a1?.answer).toBeUndefined();
@@ -5440,65 +5503,6 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const { rules, tap } = await setUp("refuse");
     rules("rules-1", [{ tool: "list_charges", over: "refuse" }]);
     expect(await tap()).toMatchObject({ outcome: "answered", note: WORDS.rulesMissing("Refund a charge") });
-  });
-
-  // A line the owner agreed as kept by the connection is held to the grant's pins at Approve, before anything is signed:
-  // the owner never signs a rule nothing holds (kiff/agents' show writes "(the connection keeps it)" from the line's kept).
-  describe("a line agreed as kept by the connection", () => {
-    const LINES = [{ text: "Refunds only to the original card", kept: "connection", tools: ["refund_charge"] }];
-    async function withPins(pinRefund: boolean, extra?: ReturnType<typeof grant>) {
-      const s = services();
-      const pinned = tools.map((t) => (t.tool === "refund_charge" && pinRefund ? { ...t, fixed_arguments: { "refund.reason": "requested_by_customer" } } : t));
-      s.grants = [grant({ status: "connected" }, { tools: pinned }), ...(extra ? [extra] : [])];
-      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: cards("refuse") };
-      const w = await world(s, { draft: "drf_1" });
-      return { s, w };
-    }
-    function agree(w: Awaited<ReturnType<typeof world>>, lines: unknown) {
-      w.agents.show(w.stored, { type: "notice", id: "rules-1", tone: "info", text: "Refunds only to the original card (the connection keeps it)", rules: RULES, lang: "en", lines });
-      w.agents.show(w.stored, { type: "confirm", id: "ok-rules-1", text: "Agree?", agrees: "rules-1", options: [{ value: "agree", label: "Agree" }, { value: "change", label: "Change something" }] });
-      const list = w.agents.events.get(w.stored.session)!;
-      list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "ok-rules-1", type: "confirm", answer: "agree", words: "Agree" } });
-    }
-    const tap = async (w: Awaited<ReturnType<typeof world>>) => (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-
-    it("refuses a tool the grant doesn't pin, naming it, with no signing request and no grant", async () => {
-      const { s, w } = await withPins(false);
-      agree(w, LINES);
-      const r = await tap(w);
-      expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesUnpinned("Refund a charge") });
-      expect(String(r.answer)).toContain(`failed: the rules the owner agreed say the connection keeps "Refunds only to the original card" for "refund_charge", but the connection doesn't pin "refund_charge".`);
-      expect(s.checks).toEqual([]);
-      expect(r.signs).toBeUndefined();
-    });
-
-    it("approves when every tool the line names is pinned", async () => {
-      const { w } = await withPins(true);
-      agree(w, LINES);
-      expect(await tap(w)).toMatchObject({ outcome: "sign" });
-    });
-
-    it("still refuses when the pin is on another app's tool of the same name", async () => {
-      const other = grant({ status: "connected", id: "g_2" }, { agent: "other-taf", tools: [{ tool: "refund_charge", name: "refund_charge_z9", title: "Refund a charge (other app)", fixed_arguments: { amount: 1 } }] });
-      const { w } = await withPins(false, other);
-      agree(w, LINES);
-      expect(await tap(w)).toMatchObject({ outcome: "answered", note: WORDS.rulesUnpinned("Refund a charge") });
-      // Within one taf's grants too: every entry for the tool is pinned, or the line isn't kept.
-      const g = (id: string, fixed?: Record<string, unknown>) => ({ id, request: { tools: [{ tool: "refund_charge", name: `refund_charge_${id}`, title: "Refund a charge", ...(fixed ? { fixed_arguments: fixed } : {}) }] } }) as unknown as ApprovalGrant;
-      expect(unpinnedConnection([g("a", { amount: 1 }), g("b")], LINES)).toEqual({ line: LINES[0]!.text, tool: "refund_charge", title: "Refund a charge" });
-      expect(unpinnedConnection([g("a", { amount: 1 }), g("b", { amount: 1 })], LINES)).toBeUndefined();
-      expect(unpinnedConnection([g("a", {})], LINES)?.tool).toBe("refund_charge");
-      expect(unpinnedConnection([], [{ text: "No tool named", tools: [] }])).toEqual({ line: "No tool named", tool: "", title: "No tool named" });
-    });
-
-    it("leaves a notice with no connection line as it was", async () => {
-      const { w } = await withPins(false);
-      agree(w, [{ text: "Skips refunds it already made", kept: "instructions" }]);
-      expect(await tap(w)).toMatchObject({ outcome: "sign" });
-      const plain = await withPins(false);
-      agree(plain.w, undefined);
-      expect(await tap(plain.w)).toMatchObject({ outcome: "sign" });
-    });
   });
 
   // The conversation that can't be read is never trusted; it's read again, nothing signed.
@@ -5527,8 +5531,8 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const s = services();
     const mail = [{ tool: "send_reply", name: "send_reply_m7", title: "Send a reply" }];
     s.grants = [grant({ status: "connected" }, { tools }), grant({ id: "g_2", status: "connected", vendor: "Mail" }, { server: "mcp.mail.example", tools: mail })];
-    const mailCard = (onExceed: string) => ({ id: "c3", subject: "refunds-x", on_exceed: onExceed, grants: [{ action: "send_reply_m7" }], aggregates: [] });
-    const both = [...RULES, { tool: "send_reply", over: "refuse" }];
+    const mailCard = (onExceed: string) => ({ id: "c3", subject: "refunds-x", on_exceed: onExceed, grants: [{ action: "send_reply_m7" }], aggregates: [TWENTY] });
+    const both = [...RULES, { tool: "send_reply", over: "refuse", limits: [TWENTY] }];
     for (const [onExceed, rulesList, want] of [["refuse", both, "sign"], ["owner", both, WORDS.rulesOnExceed("Send a reply")], ["refuse", RULES, WORDS.rulesMissing("Send a reply")]] as const) {
       s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [...cards("refuse"), mailCard(onExceed)] };
       const w = await world(s, { draft: "drf_1" });
@@ -5542,28 +5546,48 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     }
   });
 
-  it("rules shown and not agreed yet, or newer than the agreement, block the draft until agreed", async () => {
+  it("holds the draft to the newest rules shown, agreed by the approval's own tap", async () => {
     const shown = await setUp("refuse");
     shown.rules("rules-1", RULES, false);
-    const r = await shown.tap();
-    expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesUnagreed });
-    expect(String(r.answer)).toContain(AGREE_FIRST);
-    expect(String(r.answer)).not.toContain(DRAW_AGAIN);
-    // Nothing waits for the owner after this refusal: Coach shows the rules' confirm in the same turn, never ending on
-    // "waiting for you to approve" with nothing to tap (the Typeform proof, 16 Nov).
-    expect(String(r.answer)).toContain(`${AGREE_FIRST} ${SHOW_NOW}`);
-    expect(String(r.answer)).toMatch(/^failed: /);
+    expect(await shown.tap()).toMatchObject({ outcome: "sign" });
+    // Rules shown since, other than the draft's: the draft follows those, whatever an older Agree said.
     const newer = await setUp("refuse");
     newer.rules("rules-1", RULES);
     newer.rules("rules-2", [{ tool: "refund_charge", over: "ask" }, { tool: "list_charges", over: "refuse" }], false);
-    expect((await newer.tap()).note).toBe(WORDS.rulesUnagreed);
+    const r = await newer.tap();
+    expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesOnExceed("Refund a charge") });
+    expect(String(r.answer)).toContain(DRAW_AGAIN);
+    expect(newer.s.checks).toEqual([]);
+  });
+
+  // The rules name no address where the person saved one: the draft carries the saved one, and it's checked as data. Another
+  // one, or one drafted where nobody saved any, came from somewhere else, and isn't signed.
+  it("signs a purchase delivered to the address the person saved, and no other the rules didn't name", async () => {
+    const home = { line1: "1 rue de la Paix", postal_code: "75002", city: "Paris", country: "FR", name: "A. Martin" };
+    const away = { ...home, line1: "9 quai de Bercy", postal_code: "75012" };
+    const tap = async (drafted: typeof home, saved: Array<typeof home>) => {
+      const t = await setUp("owner", [{ tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }]);
+      const purchase = { mode: "ask_each_time", currency: "EUR", categories: ["stationery_stores_office_and_school_supply_stores"], ways: ["shop_system"], deliver_to: drafted };
+      t.s.drafts.drf_1!.cards = [{ id: "c2", subject: "refunds-x", domain: "gateway", on_exceed: "owner",
+        grants: [{ action: "browse_pay_k3", opens: [{ class: "money" }], purchase }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 10000, origin: "guard" }] }];
+      if (saved.length) await t.w.coach.put(buyingKey("t_acme"), { version: 1, profile: { buyer: { name: "A. Martin" }, deliver_to: saved } }, new Date("2099-01-01T00:00:00Z"));
+      t.rules("rules-1", [{ tool: "browse_pay", over: "ask", ways: ["shop_system"] }]);
+      return t.tap();
+    };
+    expect(await tap(home, [home])).toMatchObject({ outcome: "sign" });
+    for (const [drafted, saved] of [[away, [home]], [home, []], [home, [home, away]]] as const) {
+      const r = await tap(drafted, [...saved]);
+      expect(r, JSON.stringify([drafted.line1, saved.length])).toMatchObject({ outcome: "answered" });
+      // Coach hears that the address isn't agreed, never the one saved.
+      expect(String(r.answer)).not.toContain("rue de la Paix");
+    }
   });
 
   it("with no rules shown, a draft isn't signed: what happens past each limit is the owner's to agree", async () => {
     const none = await setUp("refuse");
     const r = await none.tap();
     expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesRequired });
-    expect(String(r.answer)).toContain(AGREE_FIRST);
+    expect(String(r.answer)).toContain(RULES_AGAIN);
     expect(String(r.answer)).toContain(SHOW_NOW);
   });
 
@@ -5572,14 +5596,12 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       const w = approvalWords(lang);
       expect(w.rulesOnExceed("X")).toContain("X");
       expect(w.rulesOnExceed("X")).not.toBe(WORDS.rulesOnExceed("X"));
-      expect(w.rulesUnagreed).not.toBe(WORDS.rulesUnagreed);
+      expect(w.cardUnworded).not.toBe(WORDS.cardUnworded);
       expect(w.rulesRequired).not.toBe(WORDS.rulesRequired);
       expect(w.rulesMissing("X")).not.toBe(WORDS.rulesMissing("X"));
       expect(w.rulesFigures("X")).toContain("X");
       expect(w.rulesFigures("X")).not.toBe(WORDS.rulesFigures("X"));
-      expect(w.rulesUnsaid).not.toBe(WORDS.rulesUnsaid);
     }
-    expect(REDRAFT_CODES.has("rules_on_exceed") && REDRAFT_CODES.has("rules_missing") && REDRAFT_CODES.has("rules_unpinned") && REDRAFT_CODES.has("rules_figures") && REDRAFT_CODES.has("rules_unagreed_figure") && REDRAFT_CODES.has("rules_unagreed") && REDRAFT_CODES.has("rules_unsaid")).toBe(true);
   });
 
   describe("the figures the owner agreed", () => {
@@ -5656,9 +5678,8 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       expect(String(r.answer).startsWith(`failed: ${ASK_REFUSED_BY_RULES("refund_charge_k3")} `)).toBe(true);
       expect(String(r.answer)).not.toContain(DRAW_AGAIN);
       expect(String(r.answer)).toContain("never change them");
-      expect(String(r.answer)).toContain("Until then, change nothing.");
+      expect(String(r.answer)).toContain("Until they answer, change nothing.");
       expect(String(r.answer)).not.toContain("Draft it again");
-      expect(REDRAFT_CODES.has("ask_refused_rules")).toBe(true);
       // Whatever the notice's words, the Cards are the rules' (the words are never read for meaning): the draft stops here,
       // at the owner's question, all the same.
       const said = await setUp("refuse");
@@ -5689,7 +5710,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       const off = await setUp("refuse");
       setFigures(off.s, 50000, [dayTotal(5000)]);
       (off.s.drafts.drf_1.cards as Array<Record<string, unknown>>)[1]!.on_exceed = "owner";
-      off.rules("rules-1", FIGURED);
+      off.rules("rules-1", FIGURED.map((x) => (x.tool === "list_charges" ? { ...x, limits: [TWENTY] } : x)), true, "Refunds up to €5 each and €50 a day.\nReads at most 20 charges a day.");
       const r = await off.tap();
       expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Refund a charge") });
       expect(String(r.answer)).toContain(`${MONEY_CARDS([REFUSED_CARD(500, 5000)])} These are the owner's rules as agreed: never ask them to change a rule for it. ${MONEY_CARDS_AS_GIVEN} Also, in the same draft: (1) the rules the owner agreed say "List charges" refuses past its limit, and the draft's Card for it has on_exceed "owner".`);
@@ -5780,8 +5801,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     // An Eval, 26 Nov, run 2: the owner agreed "up to €5 each, by itself; over €5 asks you first", with the €5 cap inheriting
     // the rule's ask. KIFF asks before every refund, €4 ones too (Eval 49994267521, 17 Dec). The Cards are built from the
     // rules alone, never from the notice's words: the same rules give the same answer whatever the words say, and what the
-    // owner reads about the refund is KIFF's rows for the built Cards where they're served (notice-rows.test.ts), Coach's
-    // lines about it dropped.
+    // owner reads about the refund is tafs cloud's sentence from the rule's data (agreed-text.ts).
     it("the notice's words never change the Cards: words that say a refund runs by itself answer as words that say every one asks", async () => {
       const inherited = [{ tool: "refund_charge", over: "ask", limits: [EACH, { ...DAY, over: "refuse" }] }, { tool: "list_charges", over: "refuse" }];
       const answer = async (said: string) => {
@@ -5863,43 +5883,13 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     });
 
     it("a figure the rules don't name is refused", async () => {
-      // A total of another argument the rules never set: refused (a count beside the amounts is count_on_amount's).
+      // A total of another argument the rules never set: refused.
       const extra = await setUp("refuse");
       setFigures(extra.s, 500, [dayTotal(5000), { quantity: "sum(fee)", window: "calendar_day", limit: 100 }]);
       extra.rules("rules-1", FIGURED);
       const r = await extra.tap();
       expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesFigures("Refund a charge") });
       expect(String(r.answer)).toContain(MONEY_CARDS([REFUSED_CARD(500, 5000)]));
-    });
-
-    // Eval 44765665210 (connect, invoices-3): the notice said "a draft invoice for each one", the rules and the Card held
-    // 10 a day and 1 per order, and the draft was signed. The owner agrees to what the notice says: a figure its words
-    // don't say is refused, the Cards as drafted, and Coach shows the rules again with each limit before drafting again.
-    it("a figure the notice's words don't say is refused (rules_unsaid), and Coach shows the rules again first", async () => {
-      const { s, rules, tap } = await setUp("refuse");
-      setFigures(s, 500, [dayTotal(5000)]);
-      rules("rules-1", FIGURED, true, "Every refund asks you first, and refunds are refused past €50 a day.");
-      const logged: string[] = [];
-      const spy = vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => { logged.push(a.join(" ")); });
-      let r: Record<string, unknown>;
-      try {
-        r = await tap();
-      } finally {
-        spy.mockRestore();
-      }
-      expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesUnsaid });
-      expect(String(r.answer)).toMatch(/^failed: the rules notice "rules-1" the owner agreed doesn't say every limit its rules give, so the owner never read them: refund_charge sum\(amount\) call 500\. Show the rules again as a new notice/);
-      expect(String(r.answer)).not.toContain("calendar_day 5000");
-      expect(String(r.answer)).toContain("changing nothing in the draft");
-      expect(String(r.answer)).toContain(`${AGREE_FIRST} ${SHOW_NOW}`);
-      expect(String(r.answer)).not.toContain(DRAW_AGAIN);
-      expect(s.checks).toEqual([]);
-      expect(logged).toContain("approval rules: figures the notice's words don't say: refund_charge sum(amount) call 500");
-      // The same draft under a notice that says both figures: signed.
-      const said = await setUp("refuse");
-      setFigures(said.s, 500, [dayTotal(5000)]);
-      said.rules("rules-1", FIGURED, true, "Chaque remboursement attend votre accord. Refunds up to 5,00 € chacun et 50 € par jour.");
-      expect(await said.tap()).toMatchObject({ outcome: "sign" });
     });
 
     // A limit the notice says that no Card holds is refused already, by the figure the rules give it.
@@ -5917,7 +5907,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
   });
 
   // An Eval, 26 Nov, Setup graded run 2: approve-2's on_exceed check pushed the reads to refuse, Coach wrote KIFF's 10,000
-  // reads a day with over: "refuse" on each read tool, rules_unsaid asked for it in each tool's words, and the notice's two
+  // reads a day with over: "refuse" on each read tool, and the notice's two
   // 10,000 lines then didn't match the reads Card's one count. On a read tool, KIFF's count is KIFF's, whatever its over.
   describe("KIFF's own count on a read tool, whatever its over (readsCountDropped)", () => {
     const TOOLS = [{ tool: "create_invoice", name: "create_invoice_k3", title: "Create a draft invoice", resource_argument: "order_id" },
@@ -5943,46 +5933,39 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       }
     });
 
-    // The 14 Dec ruling (a guard is never drawn as a count, only a limit the owner set), and the desk account's replay
-    // (15 Dec, draft-the-card@83): three rules read "KIFF adds a count of 10,000 a day". A notice that writes KIFF's own count
-    // as a figure, on a tool whose owner never set it, is refused before anything is signed, whatever skill wrote it.
-    it("a notice that writes KIFF's own count as a limit is refused: a guard is never drawn as a count", async () => {
-      const reads = [WRITE, { tool: "list_orders", over: "refuse" }, { tool: "get_order", over: "refuse" }];
-      for (const [name, rules, text, lines] of [
-        ["in the text", reads, "Invoices makes up to 10 draft invoices a day. Reading orders: KIFF adds a count of 10,000 a day.", undefined],
-        ["Coach's 10,000 on a read, said", RUN2, "Invoices makes up to 10 draft invoices a day. Reads orders: KIFF adds a count of 10000 a day.", undefined],
-        ["on a line", reads, "Invoices makes up to 10 draft invoices a day.", [{ text: "Invoices makes up to 10 draft invoices a day.", kept: "card" },
-          { text: "Reads orders: KIFF adds a count of 10 000 a day", kept: "kiff", tools: ["list_orders"] }]],
-      ] as const) {
-        const off = await setUp("refuse", TOOLS);
-        setCards(off.s);
-        off.rules("rules-1", rules, true, text, lines as unknown[] | undefined);
-        const r = await off.tap();
-        expect(r, name).toMatchObject({ outcome: "answered" });
-        expect(String(r.answer), name).toContain("failed: the rules notice the owner agreed writes KIFF's own count");
-        // The rules name the tool as planque lists it ("create_invoice"); the person's note names it by its title.
-        expect(r, name).toMatchObject({ note: WORDS.rulesFigures("Create a draft invoice") });
-        expect(off.s.checks, name).toEqual([]);
+    // A read agreed with no figure "goes ahead": what happens past KIFF's own count is KIFF's, so a reads Card signs with either
+    // answer, or none, as KIFF's draft gives it, a Card the taf already holds included.
+    it("signs a reads Card under KIFF's own count whatever it answers past it", async () => {
+      const REFUSING = [WRITE, { tool: "list_orders", over: "refuse" }, { tool: "get_order", over: "refuse" }];
+      for (const onExceed of [undefined, "owner", "refuse"]) for (const held of [false, true]) {
+        const ok = await setUp("refuse", TOOLS);
+        setCards(ok.s);
+        (ok.s.drafts.drf_1!.cards as unknown[])[1] = { id: "c2", subject: "refunds-x", ...(onExceed ? { on_exceed: onExceed } : {}),
+          grants: [{ action: "list_orders_k3", gate: "none" }, { action: "get_order_k3", gate: "none" }], aggregates: [{ ...KIFFS, origin: "guard" }] };
+        if (held) ok.s.mandates = [{ id: "c2", subject: "refunds-x", active: true, on_exceed: "owner", grants: [{ action: "list_orders_k3" }] }];
+        ok.rules("rules-1", REFUSING, true, SAID);
+        expect(await ok.tap(), `${onExceed}/${held}`).toMatchObject({ outcome: "sign" });
       }
     });
 
-    it("a write's own 10,000 that refuses is still the owner's: held to the notice's words", async () => {
-      const off = await setUp("refuse", TOOLS);
-      off.s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [
-        { id: "c1", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "create_invoice_k3" }], aggregates: [KIFFS] },
-        { id: "c2", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "list_orders_k3" }, { action: "get_order_k3" }], aggregates: [{ ...KIFFS, origin: "guard" }] }] };
-      off.rules("rules-1", [{ tool: "create_invoice", over: "refuse", limits: [{ ...KIFFS, over: "refuse" }] }, RUN2[1], RUN2[2]], true, "Reading orders is open.", undefined, undefined, false);
-      const r = await off.tap();
-      expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesUnsaid });
-      expect(String(r.answer)).toContain(": create_invoice count calendar_day 10000. ");
-      expect(String(r.answer)).not.toContain("list_orders");
-      expect(String(r.answer)).not.toContain("get_order");
-      // Option 3's (C): the gate words never draw KIFF's exact count, so an owner's own 10,000 a day on a write is said only by
-      // Coach's words, and rules_unsaid holds them to it. Said, it's signed.
-      const said = await setUp("refuse", TOOLS);
-      said.s.drafts.drf_1 = off.s.drafts.drf_1;
-      said.rules("rules-1", [{ tool: "create_invoice", over: "refuse", limits: [{ ...KIFFS, over: "refuse" }] }, RUN2[1], RUN2[2]], true, "Invoices makes up to 10,000 draft invoices a day. Reading orders is open.");
-      expect(await said.tap()).toMatchObject({ outcome: "sign" });
+    // Cut 1's bench, task 04 (20 Dec): one read goes ahead under KIFF's count, the other asks each time. Coach drafted each on its own
+    // Card: the first signs with on_exceed left out ("owner") or not, and the asking read's Card with a closed gate is refused.
+    it("signs task 04's two reads, the one that goes ahead and the one that asks, and refuses a closed one", async () => {
+      const RULES04 = [WRITE, { tool: "list_orders", over: "refuse" }, { tool: "get_order", over: "ask" }];
+      const reads = (onExceed?: string) => ({ id: "c2", subject: "refunds-x", ...(onExceed ? { on_exceed: onExceed } : {}),
+        grants: [{ action: "list_orders_k3", gate: "none" }], aggregates: [{ ...KIFFS, origin: "guard" }] });
+      const asks = (gate: string) => ({ id: "c3", subject: "refunds-x", on_exceed: "owner",
+        grants: [{ action: "get_order_k3", gate }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 0 }] });
+      const draft = async (cards: unknown[]) => {
+        const t = await setUp("refuse", TOOLS);
+        setCards(t.s);
+        t.s.drafts.drf_1!.cards = [(t.s.drafts.drf_1!.cards as unknown[])[0], ...cards];
+        t.rules("rules-1", RULES04, true, "Invoices makes up to 10 draft invoices a day.");
+        return t.tap();
+      };
+      expect(await draft([reads("refuse"), asks("asks")])).toMatchObject({ outcome: "sign" });
+      expect(await draft([reads(), asks("asks")])).toMatchObject({ outcome: "sign" });
+      expect(String((await draft([reads("refuse"), asks("closed")])).answer)).toContain("asks them each time, but KIFF would run calls");
     });
 
     it("a read's figure that isn't KIFF's count stays the owner's", async () => {
@@ -5994,10 +5977,9 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     });
   });
 
-  // invoices-3 replayed in each language: create_invoice at 10 a day and 1 per order. A notice whose words say neither is
-  // refused for the 1 per order, which no served gate line says; one that says 10 in digits and 1 in digits, or in words
-  // where the word for one is never an article (en, nl, pl), is signed.
-  describe("the figures said in the notice's words, in each language (rules_unsaid)", () => {
+  // invoices-3 replayed in each language: create_invoice at 10 a day and 1 per order. KIFF's lines on
+  // the approval say both, the 1 with what it's kept for, so Coach's own words may say neither and it's signed the first time.
+  describe("Coach's sentence may say the figures or not, in each language", () => {
     const INVOICE_TOOLS = [{ tool: "create_invoice", name: "create_invoice_k3", title: "Create a draft invoice", resource_argument: "order_id" },
       { tool: "list_orders", name: "list_orders_k3", title: "List orders", read_only: true }];
     const INVOICES = [{ tool: "create_invoice", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 10 }, { quantity: "count", window: "lifetime", per: "order_id", limit: 1 }] }, { tool: "list_orders", over: "refuse" }];
@@ -6017,17 +5999,11 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       pt: { neither: "A cada hora, o Invoices lista as suas encomendas concluídas e cria um rascunho de fatura para elas.", both: "A cada hora, o Invoices cria 1 fatura rascunho por encomenda concluída, no máximo 10 por dia." },
     };
     for (const [lang, says] of Object.entries(SAYS)) {
-      it(`${lang}: neither figure said is refused; both said is signed`, async () => {
+      it(`${lang}: signed whether Coach's words say the figures or leave them to KIFF's lines`, async () => {
         const off = await setUp("refuse", INVOICE_TOOLS);
         setInvoices(off.s);
-        off.rules("rules-1", INVOICES, true, says.neither, undefined, undefined, false);
-        const r = await off.tap();
-        expect(r).toMatchObject({ outcome: "answered", note: WORDS.rulesUnsaid });
-        // The day's 10 is said by the gate line the owner is served and agrees to ("Past 10 a day, it's refused", option 3); the
-        // one per order has no words of its own there ("Past this limit"), so the notice's own words must say its 1.
-        expect(String(r.answer)).toContain(": create_invoice count lifetime 1 per order_id. ");
-        expect(String(r.answer)).not.toContain("calendar_day 10");
-        expect(off.s.checks).toEqual([]);
+        off.rules("rules-1", INVOICES, true, says.neither);
+        expect(await off.tap()).toMatchObject({ outcome: "sign" });
         const ok = await setUp("refuse", INVOICE_TOOLS);
         setInvoices(ok.s);
         ok.rules("rules-1", INVOICES, true, says.both);
@@ -6082,12 +6058,14 @@ describe("two approval cards in one read: each card's mark is what its tap asks 
     expect((await w.call("POST", `/v1/tafs/${COACH}/components/a2/approval`, { grant: "g_2", shown_digest: books().digest })).status).toBe(409);
   });
 
-  it("with the draft unread in time, still never marks the Card while another app's approval waits (tafs#1355's follow-up)", async () => {
+  it("with the draft unread in time, says so and signs nothing, whether or not another app waits, as its tap answers", async () => {
     const { s, w } = await twoCards();
     s.draftDown = 503;
     const r = await w.call("GET", CHAT, undefined, {}, CAN);
-    expect(card(r, "a1")?.component.signs?.card).toBe(false);
-    // Once the draft reads again, the mark is the same, and the tap asks what the mark says.
+    expect(card(r, "a1")?.component.signs).toEqual({ card: false, takes: "none", words: WORDS.cardsUnread });
+    const early = await w.call("POST", ASK, { grant: "g_1", shown_digest: mailbox().digest, draft: "drf_1", shown_draft: "v3", can: ["key_and_cards", "tools_and_cards"] });
+    expect(early.body).toEqual({ outcome: "read_again", note: WORDS.cardsUnread });
+    // Once the draft reads again, the card connects its app alone, and the tap asks what the mark says.
     delete s.draftDown;
     const again = await w.call("GET", CHAT, undefined, {}, CAN);
     expect(card(again, "a1")?.component.signs?.card).toBe(false);
@@ -6095,14 +6073,34 @@ describe("two approval cards in one read: each card's mark is what its tap asks 
     expect(tap.body).toMatchObject({ outcome: "sign", ask: { step: "connect" } });
   });
 
-  it("with the draft unread in time and no other app waiting, marks the combined step as before", async () => {
+  it("with the draft unread in time and no other app waiting, says so too, and marks the combined step once it reads", async () => {
     const s = services();
     s.grants = [mailbox(), { ...books(), status: "connected" }];
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: both };
     s.draftDown = 503;
     const w = await world(s, { grant: "g_1", draft: "drf_1" });
+    expect(card(await w.call("GET", CHAT, undefined, {}, CAN), "a1")?.component.signs).toEqual({ card: false, takes: "none", words: WORDS.cardsUnread });
+    delete s.draftDown;
+    expect(card(await w.call("GET", CHAT, undefined, {}, CAN), "a1")?.component.signs?.card).toBe(true);
+  });
+
+  // The other app's approval goes first, so this card is drawn, connects its app alone, and Coach is told nothing yet. Once
+  // that app is connected this card carries the Card, and it's checked then: a refusal is never left for the tap.
+  it("checks the Card again once the other app is connected and this card carries it", async () => {
+    const s = services();
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: both };
+    const w = await world(s, { grant: "g_1", draft: "drf_1" });
+    // The mailbox also gives a tool no Card covers: refused once this card carries the Card, and not while it doesn't.
+    const mail = base("mail", "send_mail", "Send an email");
+    const wide = grant({ id: "g_1", vendor: "desk.example.com", title: "desk.example.com" }, { ...mail, tools: [...mail.tools, { tool: "delete_mail", name: "delete_mail_k3", title: "Delete an email" }] });
+    s.grants = [wide, books()];
+    expect(card(await w.call("GET", CHAT, undefined, {}, CAN), "a1")?.answer).toBeUndefined();
+    expect(w.told()).toBeUndefined();
+    s.grants = [wide, { ...books(), status: "connected" }];
     const r = await w.call("GET", CHAT, undefined, {}, CAN);
-    expect(card(r, "a1")?.component.signs?.card).toBe(true);
+    expect(card(r, "a1")?.answer?.state).toBe("answered");
+    expect(card(r, "a1")?.component.signs?.card).not.toBe(true);
+    expect(String(w.told()?.answer)).toContain('no Card covers "Delete an email"');
   });
 
   it("marks the combined step as before once no other app waits", async () => {
@@ -6242,6 +6240,21 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
       expect(c?.text, name).toBeUndefined();
       expect(c?.signs, name).toEqual({ card: false, takes: "none" });
     }
+    // KIFF didn't answer: that's said, and Coach is told nothing, so the next read offers it.
+    const down = services();
+    down.drafts.drf_door = { ...DOOR };
+    down.draftDown = 503;
+    const w = await world(down, { grant: undefined, draft: "drf_door" });
+    const read = async (lang?: string) => {
+      const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, lang ? { "accept-language": lang } : {}, "can=signs");
+      return (chat.body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === "a1")!.component;
+    };
+    expect((await read()).signs).toEqual({ card: false, takes: "none", words: en.approval_cards_unread });
+    expect((await read("de")).signs).toMatchObject({ words: wordsIn("de").approval_cards_unread });
+    expect((await read()).title).toBeUndefined();
+    expect(w.told()).toBeUndefined();
+    delete down.draftDown;
+    expect(await read()).toMatchObject({ title: "Set up Mail echo", signs: { card: true } });
   });
 
   it("draws only its own checked words over the fingerprint, never a title or text the card came with", async () => {
@@ -6284,7 +6297,7 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
   it("never signs a draft with a Card, for an agent planque holds a grant for, at another version, or unread", async () => {
     const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: ASKS_EACH };
     for (const [name, draft, grants, code] of [
-      ["a draft with a Card", { ...DOOR, cards: [card] }, [grant()], /^failed: the draft drf_door has Cards, so it's a taf with an app/],
+      ["a draft with a Card", { ...DOOR, cards: [card] }, [grant()], /^failed: the draft drf_door holds a Card, and this taf has no connection for one to allow anything on/],
       ["an agent planque holds a grant for", { ...DOOR, agent_id: "refunds-x" }, [grant()], /^failed: planque holds a connection for this taf's agent/],
     ] as const) {
       const s = services();
@@ -6414,12 +6427,6 @@ describe("the no-app check route: Approve's checks on a taf with no app's draft,
     }
   });
 
-  it("checks the rules agreed in the conversation shown, as Approve does", async () => {
-    const notice = { kind: "component", run: "r1", body: { type: "notice", id: "n1", text: "Sends mail: asks you first.", rules: [{ tool: "send_mail", over: "ask" }] } };
-    const { w } = await setUp();
-    expect((await w.call("POST", CHECK, { shown_draft: "v1", conversation: shown(undefined, [notice]) })).body).toMatchObject({ outcome: "answered", code: "rules_unagreed", redraft: true });
-  });
-
   // One set of checks: each refusal is the route's and Approve's, with the same code (Approve's is in its log line).
   it("refuses each draft with the code Approve refuses it with", async () => {
     const card = { id: "c1", subject: "mail-echo", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: ASKS_EACH };
@@ -6479,223 +6486,85 @@ describe("the no-app check route: Approve's checks on a taf with no app's draft,
   });
 });
 
-// A taf with no app may carry the item Cards (its own items, in the person's Activity) and nothing else: at set-up, when
-// it has no taf yet, and when Coach adds them to a taf that has one. The same checks as the grant path's: tafs cloud's own
-// read that the account's item tools are ready, each Card exactly as tafs cloud gives it, never Coach's or a taf being
-// removed; and a read of the item tools that fails is said, never taken as "no items" (customer zero, 7 Dec: a reminder
-// taf's two item Cards were refused as "a taf with an app", and Coach drafted it again without them).
-describe("a taf with no app and its item Cards", () => {
-  const WRITE = { id: "items-write", on_exceed: "refuse", grants: [{ action: "tafs_create_item" }, { action: "tafs_update_item" }], aggregates: [{ quantity: "count", limit: 500, window: "calendar_day" }] };
-  const READ = { id: "items-read", on_exceed: "refuse", grants: [{ action: "tafs_list_items" }, { action: "tafs_read_item" }], aggregates: [{ quantity: "count", limit: 2000, window: "calendar_day" }] };
-  const OURS = ["create_item", "update_item", "list_items", "read_item"].map((t) => ({ name: `tafs_${t}`, url: "https://tafs.test/v1/items/mcp", control: true, tool: t }));
-  const REMINDER = { status: "draft", version: "v1", agent_id: "filter-reminder", label: "Water filter", cards: [WRITE, READ] as unknown[] };
+// A taf with no app has no Card, its own list with it. A draft that carries one (Coach's before this, or one still waiting
+// when it went live) is never left on a card with nothing to sign: Coach is told, once, before the card is drawn.
+describe("a taf with no app whose draft holds a Card", () => {
+  const VIEW = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-view.json", import.meta.url), "utf8")) as { agent_id: string; version: string; label: string; cards: unknown[] };
   const CARD = { grant: undefined, draft: "drf_items" };
-  const ready = () => {
+  const NONE = "it needs none to keep its own list: draft it again with none";
+  const holding = (cards: unknown[]) => {
     const s = services();
-    s.drafts.drf_items = { ...REMINDER, cards: [...REMINDER.cards] };
-    s.connections = OURS;
+    s.drafts.drf_items = { status: "draft", version: "v1", agent_id: VIEW.agent_id, label: VIEW.label, cards };
     return s;
   };
-  const ask = async (s: Services, items = true) => (await (await world(s, CARD, { items })).call("POST", ASK, { draft: "drf_items", shown_draft: "v1" })).body;
+  const chat = (w: Awaited<ReturnType<typeof world>>) => w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+  const a1 = (r: { body: Record<string, unknown> }) => (r.body.components as Array<{ component: Record<string, unknown>; answer?: { state?: string } }>).find((x) => x.component.id === "a1")!;
 
-  it("signs a new taf's draft with exactly the two item Cards, once the account's item tools are ready", async () => {
-    const r = await ask(ready());
-    expect(r).toMatchObject({ outcome: "sign", ask: { step: "cards", message: "tafs.cards.v1|t_acme|drf_items|v1", kiff: { draft: "drf_items", version: "v1" } } });
-    expect((r.ask as { reason: string }).reason).toBe("Set up Water filter");
+  it("has its Approve while planque's list is late, and the tap reads the whole list before it signs", async () => {
+    const s = holding([]);
+    s.grantsDelayMs = 4000;
+    const w = await world(s, CARD);
+    expect(a1(await chat(w)).component).toMatchObject({ title: "Set up Kettle cleaning reminder", signs: { card: true } });
+    // What the few can't say, the tap does: planque holds a connection for its agent.
+    s.grantsDelayMs = 0;
+    s.grants = [grant({ status: "connected" }, { agent: VIEW.agent_id })];
+    expect((await w.call("POST", ASK, { draft: "drf_items", shown_draft: "v1" })).body).toMatchObject({ outcome: "answered" });
+  }, 20_000);
+
+  it("signs the same draft with no Card, on one fingerprint, with the words that say it has none", async () => {
+    const w = await world(holding([]), CARD);
+    expect(a1(await chat(w)).component).toMatchObject({ title: "Set up Kettle cleaning reminder", text: en.approval_no_app_text, signs: { card: true } });
+    expect((await w.call("POST", ASK, { draft: "drf_items", shown_draft: "v1" })).body).toMatchObject({ outcome: "sign", ask: { step: "cards", kiff: { draft: "drf_items", version: "v1" } } });
   });
 
-  // KIFF draws a no-app taf's item lines from its Cards too (kiff/cloud#802): with the Card's lines on, the draft is signed
-  // as KIFF serves it, with none of Coach's lines.
-  it("signs a no-app taf's item Cards as KIFF serves them where the Card's lines are on", async () => {
-    const was = process.env.TAFS_CARD_LINES;
-    process.env.TAFS_CARD_LINES = "on";
-    try {
-      expect(await ask(ready())).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
-    } finally {
-      if (was === undefined) delete process.env.TAFS_CARD_LINES; else process.env.TAFS_CARD_LINES = was;
-    }
-  });
-
-  // KIFF's real answer for such a draft (fixtures/kiff-item-draft-view.json, from KIFF's own handlers): its Cards come with
-  // KIFF's words on them (lines, a count's quantity_of, a grant's title). 7 Dec, account B: those words left the card with
-  // nothing to sign ("Couldn't read what to approve"). The card has its words, and the tap goes to signing.
-  it("marks the card signable and signs it from the draft exactly as KIFF answers it", async () => {
-    const view = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-view.json", import.meta.url), "utf8")) as { agent_id: string; version: string; label: string; cards: unknown[] };
-    const real = () => {
-      const s = services();
-      s.drafts.drf_items = { status: "draft", version: "v1", agent_id: view.agent_id, label: view.label, cards: view.cards };
-      s.connections = OURS;
-      return s;
-    };
-    const w = await world(real(), CARD, { items: true });
-    const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
-    const c = (chat.body.components as Array<{ component: Record<string, unknown> }>).find((x) => x.component.id === "a1")!.component;
-    expect(c).toMatchObject({ title: "Set up Kettle cleaning reminder", signs: { card: true } });
-    expect(await ask(real())).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
-    // A revision of the same item Cards, as KIFF shows it (revises, current, unchanged): signable and signed the same way.
-    const rev = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-revision-view.json", import.meta.url), "utf8")) as { agent_id: string; cards: unknown[] };
-    const revised = () => {
-      const s = services();
-      s.drafts.drf_items = { status: "draft", version: "v1", agent_id: rev.agent_id, label: view.label, cards: rev.cards };
-      s.connections = OURS;
-      return s;
-    };
-    const rw = await world(revised(), CARD, { items: true });
-    const rchat = await rw.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
-    expect((rchat.body.components as Array<{ component: Record<string, unknown> }>).find((x) => x.component.id === "a1")!.component).toMatchObject({ signs: { card: true } });
-    expect(await ask(revised())).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
-  });
-
-  // KIFF's real view with one field changed (a Card naming another domain): the card has nothing to sign, and both the
-  // card's line and the tap's name the check that refused it, never only "item_cards_refused".
-  it("logs which item Card check refused the draft, on the card and on the tap, by name only", async () => {
-    const view = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-view.json", import.meta.url), "utf8")) as { agent_id: string; version: string; label: string; cards: Array<Record<string, unknown>> };
-    const changed = () => {
-      const s = services();
-      s.drafts.drf_items = { status: "draft", version: "v1", agent_id: view.agent_id, label: view.label, cards: [{ ...view.cards[0], domain: "web" }, view.cards[1]] };
-      s.connections = OURS;
-      return s;
-    };
-    const log = vi.spyOn(console, "log").mockImplementation(() => {});
-    try {
-      const w = await world(changed(), CARD, { items: true });
-      const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
-      expect((chat.body.components as Array<{ component: Record<string, unknown> }>).find((x) => x.component.id === "a1")!.component).toMatchObject({ signs: { card: false } });
-      expect(await ask(changed())).toMatchObject({ outcome: "answered" });
-      const lines = log.mock.calls.map((c) => String(c[0]));
-      expect(lines).toContain(JSON.stringify({ event: "no_app_card_unsigned", why: "item_cards_refused", check: "domain" }));
-      expect(lines).toContain(JSON.stringify({ event: "item_cards_refused", check: "domain" }));
-      // Names only: neither line carries the Card's id, the agent or the value that was refused.
-      for (const l of lines.filter((x) => x.includes("item_cards_refused"))) {
-        expect(l).not.toContain(view.agent_id);
-        expect(l).not.toContain("web");
-      }
-    } finally {
-      log.mockRestore();
-    }
-  });
-
-  // 11 Dec, the Android emulator (a new no-app taf, "Tea orders"): KIFF had classed the item writes as writes nothing proves,
-  // so it drew an opening into each item write grant (`opens`). tafs cloud refused the Cards (grant_keys), rightly, but the
-  // card was left with nothing to sign and Coach never heard why: "Couldn't read what to approve", for good. Now Coach is
-  // told at once, with the item Cards as tafs cloud gives them, and the card is drawn answered.
-  it("tells Coach to draft again, once, when the draft's item Cards are refused, and draws the card answered", async () => {
-    const view = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-view.json", import.meta.url), "utf8")) as { agent_id: string; version: string; label: string; cards: Array<Record<string, unknown> & { grants: Array<Record<string, unknown>> }> };
-    const opened = view.cards.map((c) => ({ ...c, grants: c.grants.map((g) => (/^tafs_(create|update)_item$/.test(String(g.action)) ? { ...g, opens: [{ class: "irreversible" }] } : g)) }));
-    expect(JSON.stringify(opened)).toContain("opens");
-    const s = services();
-    s.drafts.drf_items = { status: "draft", version: "v1", agent_id: view.agent_id, label: view.label, cards: opened };
-    s.connections = OURS;
-    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+  it("tells Coach to draft again with none, once, and draws the card answered", async () => {
+    const w = await world(holding(VIEW.cards), CARD);
+    const logged: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => { logged.push(a.join(" ")); });
     let first, again;
-    const w = await world(s, CARD, { items: true });
     try {
-      first = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
-      again = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+      first = await chat(w);
+      again = await chat(w);
     } finally {
-      log.mockRestore();
+      spy.mockRestore();
     }
-    const card = (r: typeof first) => (r!.body.components as Array<{ component: Record<string, unknown>; answer?: { state?: string } }>).find((x) => x.component.id === "a1")!;
-    expect(card(first).answer?.state).toBe("answered");
-    expect(card(first).component.signs).toEqual({ card: false, takes: "none" });
-    // Coach heard the refusal with the item Cards exactly as tafs cloud gives them, to draft again from.
-    expect(String(w.told()?.answer)).toMatch(/^failed: the item Card items-write isn't the one tafs cloud gives, so the draft isn't signed\. Draft it again at once/);
-    expect(String(w.told()?.answer)).toContain(JSON.stringify(ITEM_CARD_BODIES));
-    // Once: the second read draws the same answer and tells Coach nothing more.
-    expect(card(again).answer?.state).toBe("answered");
+    expect(a1(first).answer?.state).toBe("answered");
+    expect(a1(first).component.signs).toEqual({ card: false, takes: "none" });
+    expect(String(w.told()?.answer)).toContain(NONE);
+    expect(logged).toContain(JSON.stringify({ event: "no_app_card_unsigned", why: "has_cards" }));
+    expect(a1(again).answer?.state).toBe("answered");
     expect(w.agents.calls.filter((c) => c.startsWith("answerCard")).length).toBe(1);
     // The tap on the card finds it waits no more.
     expect((await w.call("POST", ASK, { draft: "drf_items", shown_draft: "v1" })).status).toBe(409);
   });
 
-  it("leaves a no-app card whose item tools aren't ready unanswered: a new draft can't mend that, so Coach isn't told to draft again", async () => {
-    const s = ready();
-    s.connections = [];
-    const w = await world(s, CARD, { items: true });
-    const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
-    const c = (chat.body.components as Array<{ component: Record<string, unknown>; answer?: unknown }>).find((x) => x.component.id === "a1")!;
-    expect(c.component.signs).toEqual({ card: false, takes: "none" });
-    expect(c.answer).toBeUndefined();
-    expect(w.agents.calls.filter((x) => x.startsWith("answerCard"))).toEqual([]);
+  // One rule for every approval: what the check refuses of a draft with no app is told on the read too, not only a Card.
+  it("tells Coach on the read of a draft thrown away, and says nothing of one another phone is confirming", async () => {
+    const gone = holding([]);
+    gone.drafts.drf_items!.status = "discarded";
+    const w = await world(gone, CARD);
+    expect(a1(await chat(w)).answer?.state).toBe("answered");
+    expect(String(w.told()?.answer)).toMatch(/^failed: /);
+    const busy = holding([]);
+    busy.drafts.drf_items!.status = "confirming";
+    const w2 = await world(busy, CARD);
+    expect(a1(await chat(w2)).answer).toBeUndefined();
+    expect(w2.told()).toBeUndefined();
   });
 
-  it("marks its card signable from the same read, with what the item Cards let it do, and never the no-Card words", async () => {
-    const w = await world(ready(), CARD, { items: true });
-    const chat = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
-    const c = (chat.body.components as Array<{ component: Record<string, unknown> }>).find((x) => x.component.id === "a1")!.component;
-    expect(c).toMatchObject({ title: "Set up Water filter", draft_version: "v1", signs: { card: true } });
-    expect(String(c.text)).toMatch(/Up to 500 a day for each taf, then refused\..*Up to 2,000 a day for each taf, then refused\./);
-    expect(String(c.text)).not.toMatch(/no Card/);
-    // Items off: nothing to sign, and none of the words.
-    const off = await world(ready(), CARD);
-    const offChat = await off.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
-    const oc = (offChat.body.components as Array<{ component: Record<string, unknown> }>).find((x) => x.component.id === "a1")!.component;
-    expect(oc.signs).toEqual({ card: false, takes: "none" });
-    expect(oc.text).toBeUndefined();
-  });
-
-  it("signs them for a live taf's own agent, added later, and never for a taf being removed or Coach's own", async () => {
-    const w = await world(ready(), CARD, { items: true });
-    const askIn = async () => (await w.call("POST", ASK, { draft: "drf_items", shown_draft: "v1" })).body;
-    const taf = { id: "taf-ffff0000000000000000", name: "Water filter", job: "custom", kiffAgent: "filter-reminder", nameClaim: "f", created: "2026-12-07T17:00:00Z" };
-    w.tafs.held.set(`t_acme#${taf.id}`, taf as never);
-    expect(await askIn()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
-    const removing = await world(ready(), CARD, { items: true });
-    removing.tafs.held.set(`t_acme#${taf.id}`, { ...taf, removing: true } as never);
-    expect(String((await removing.call("POST", ASK, { draft: "drf_items", shown_draft: "v1" })).body.answer)).toMatch(/item tools aren't connected here, or items are off/);
-    // Coach's own agent (Setup is a taf): never.
-    const coach = ready();
-    coach.drafts.drf_items = { ...REMINDER, agent_id: "setup-acme" };
-    expect(String((await ask(coach)).answer)).toMatch(/item tools aren't connected here, or items are off/);
-  });
-
-  it("never signs a third Card, item Cards not as tafs cloud gives them, or item Cards while the tools aren't ready", async () => {
-    const other = { id: "c1", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: ASKS_EACH };
-    for (const [name, cards, code] of [
-      ["a third Card", [WRITE, READ, other], /^failed: the draft drf_items has Cards, so it's a taf with an app/],
-      ["an item action on another Card", [WRITE, READ, { ...other, grants: [{ action: "tafs_create_item" }] }], /isn't an item Card/],
-      ["a higher count", [{ ...WRITE, aggregates: [{ quantity: "count", limit: 5000, window: "calendar_day" }] }, READ], /isn't the one tafs cloud gives/],
-      ["held for the owner", [{ ...WRITE, on_exceed: "owner" }, READ], /isn't the one tafs cloud gives/],
-      ["another agent", [{ ...WRITE, subject: "another-taf" }, READ], /isn't the one tafs cloud gives/],
-      ["twice", [WRITE, WRITE], /is there twice/],
+  it("never signs one, whatever the Card is, and names the tool to the person", async () => {
+    const mail = { id: "c1", grants: [{ action: "send_mail" }], on_exceed: "owner", aggregates: ASKS_EACH };
+    for (const [name, cards, note] of [
+      ["the list's own Cards", VIEW.cards, WORDS.stray("tafs_create_item")],
+      ["a vendor's tool", [mail], WORDS.stray("send_mail")],
+      ["both", [mail, ...VIEW.cards], WORDS.stray("send_mail")],
+      ["a Card with no grant to name", [{ id: "c1" }], WORDS.noGrant],
     ] as const) {
-      const s = ready();
-      s.drafts.drf_items = { ...REMINDER, cards: [...cards] };
-      const r = await ask(s);
-      expect(r.outcome, name).toBe("answered");
-      expect(String(r.answer), name).toMatch(code);
-    }
-    expect(String((await ask(ready(), false)).answer)).toMatch(/item tools aren't connected here, or items are off/);
-    const none = ready();
-    none.connections = [];
-    expect(String((await ask(none)).answer)).toMatch(/item tools aren't connected here, or items are off/);
-    const elsewhere = ready();
-    elsewhere.connections = [{ ...OURS[0], url: "https://crm.example/mcp", control: false }, ...OURS.slice(1)];
-    expect(String((await ask(elsewhere)).answer)).toMatch(/item tools aren't connected here, or items are off/);
-  });
-
-  it("says a failed read of the item tools, on this path and the grant's, and never takes it as no items", async () => {
-    const errors: string[] = [];
-    const spy = vi.spyOn(console, "error").mockImplementation((line: unknown) => { errors.push(String(line)); });
-    try {
-      const s = ready();
-      s.connectionsDown = true;
-      const r = await ask(s);
-      expect(r).toMatchObject({ outcome: "answered", answer: expect.stringMatching(/^failed: tafs cloud couldn't read whether the account's item tools are ready/) });
-      expect(String(r.answer)).toMatch(/never draft it again without the item Cards/);
-      expect(errors.some((l) => l.includes("items_ready_unread"))).toBe(true);
-      // The grant path: the same.
-      const g = services();
-      g.grants = [grant({ status: "connected" }, { tools: [{ tool: "create_refund", name: "refund_charge", title: "Refund a charge" }] })];
-      g.connectionsDown = true;
-      g.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: [{ id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge" }], on_exceed: "owner", aggregates: ASKS_EACH }, WRITE, READ] };
-      const gr = (await (await world(g, { draft: "drf_1" }, { items: true })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
-      expect(String(gr.answer)).toMatch(/^failed: tafs cloud couldn't read whether the account's item tools are ready/);
-      // A draft with no item Card never reads them, so their read can't refuse it.
-      g.drafts.drf_1.cards = [{ id: "c1", subject: "refunds-x", grants: [{ action: "refund_charge" }], on_exceed: "owner", aggregates: ASKS_EACH }];
-      expect((await (await world(g, { draft: "drf_1" }, { items: true })).call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "sign" });
-    } finally {
-      spy.mockRestore();
+      const s = holding([...cards]);
+      const r = (await (await world(s, CARD)).call("POST", ASK, { draft: "drf_items", shown_draft: "v1" })).body;
+      expect(r, name).toMatchObject({ outcome: "answered", note });
+      expect(String(r.answer), name).toContain(NONE);
+      expect(s.checks, name).toEqual([]);
     }
   });
 });
@@ -6766,9 +6635,119 @@ describe("an approval for a taf with a Card names its grant", () => {
     expect(w.told()).toBeUndefined();
   });
 
-  it("names nothing with two live grants for the agent, a grant of another agent only, or a draft with no Card", async () => {
+  // 22 Dec: a receipts taf with Drive and Sheets, both connected, and a last card with nothing to sign.
+  const DRIVE = { id: "g_1", vendor: "Google Drive" }, SHEETS = { id: "g_2", vendor: "Google Sheets" };
+  const reads = (name: string) => ({ kind: "connector", tools: [{ tool: name, name, read_only: true }] });
+  const drive = (over: Record<string, unknown> = {}) => connected({ ...DRIVE, ...over }, reads("find_file"));
+  const sheets = (over: Record<string, unknown> = {}) => connected({ ...SHEETS, ...over }, reads("read_rows"));
+  const over = (...actions: string[]) => ({ status: "draft", version: "v3", agent_id: "refunds-x",
+    cards: [{ id: "c1", subject: "refunds-x", grants: actions.map((action) => ({ action, tool_class: "read" })), on_exceed: "refuse", aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }], lines: actions }] });
+  const twoApps = async (grants: unknown[], draft = over("find_file", "read_rows"), card: Record<string, unknown> = CARD) => {
+    const s = services();
+    s.grants = grants as never;
+    s.drafts.drf_1 = draft;
+    s.connections = ["find_file", "read_rows", "read_mail", "refund"].map((name) => ({ name, class: "read" }));
+    const w = await world(s, card);
+    const tap = (id: string) => w.call("POST", ASK, { grant: id, shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
+    return { s, w, tap, read: async () => a1(await w.call("GET", CHAT, undefined)) };
+  };
+
+  it("two apps, both connected: one approval that names both, the same one at the read and at the tap, over the draft at its version", async () => {
+    for (const grants of [[drive(), sheets()], [sheets(), drive()]]) {
+      const { w, read, tap } = await twoApps(grants);
+      expect((await read())?.component).toMatchObject({ grant: "g_1", signs: { card: true, words: "Google Drive · Google Sheets" } });
+      expect((await tap("g_1")).body).toMatchObject({ outcome: "sign", ask: { step: "cards", message: "tafs.cards.v1|t_acme|drf_1|v3" } });
+      expect(w.told()).toBeUndefined();
+    }
+    // Named by Coach with either one, it says both all the same.
+    const named = await twoApps([drive(), sheets()], undefined, { grant: "g_2", draft: "drf_1" });
+    expect((await named.read())?.component).toMatchObject({ grant: "g_2", signs: { card: true, words: "Google Drive · Google Sheets" } });
+  });
+
+  it("says where the day its Card limits starts, above the apps, when this chat's hours are said in another place", async () => {
+    const limited = over("find_file", "read_rows");
+    (limited.cards[0]!.aggregates as unknown[]).unshift({ quantity: "count", limit: 20, window: "calendar_day" });
+    limited.cards[0]!.lines = [...limited.cards[0]!.lines, "20 calls a day, then calls are refused"];
+    const words = async (draft: ReturnType<typeof over>, zones: Record<string, string>) => {
+      const { w, read } = await twoApps([drive(), sheets()], draft);
+      const session = w.stored.session;
+      for (const [k, zone] of Object.entries(zones)) await w.coach.put(`t_acme#${k.replace("CHAT", `chat-zone#${session}`)}`, { zone, at: "" }, new Date(NOW.getTime() + 3600_000));
+      return ((await read())?.component.signs as { words?: string }).words;
+    };
+    const day = "A day on its Card starts at midnight (UTC).";
+    expect(await words(limited, { CHAT: "Europe/Paris" })).toBe(`${day} Google Drive \u00b7 Google Sheets`);
+    // The chat's own place, before the one this person writes from now.
+    expect(await words(limited, { CHAT: "UTC", "person-zone#u_ana": "Asia/Tokyo" })).toBe("Google Drive \u00b7 Google Sheets");
+    expect(await words(limited, {})).toBe("Google Drive \u00b7 Google Sheets");
+    // KIFF's own ceiling is no day of the owner's.
+    expect(await words(over("find_file", "read_rows"), { CHAT: "Europe/Paris" })).toBe("Google Drive \u00b7 Google Sheets");
+  });
+
+  it("three apps: all three are named; one app: none, as before", async () => {
+    const mail = connected({ id: "g_3", vendor: "Gmail" }, reads("read_mail"));
+    const three = await twoApps([drive(), sheets(), mail], over("find_file", "read_rows", "read_mail"));
+    expect((await three.read())?.component).toMatchObject({ signs: { card: true, words: "Gmail · Google Drive · Google Sheets" } });
+    const one = await twoApps([drive()], over("find_file"));
+    expect((await one.read())?.component.signs).not.toHaveProperty("words");
+  });
+
+  it("another taf's app on the account is never named, and a Card over its tool is never signed", async () => {
+    const theirs = connected({ id: "g_0", vendor: "Stripe" }, { ...reads("refund"), agent: "other-x" });
+    const { read } = await twoApps([theirs, drive(), sheets()]);
+    expect((await read())?.component).toMatchObject({ grant: "g_1", signs: { words: "Google Drive · Google Sheets" } });
+    // Not even one whose tool has the same name as the taf's own.
+    const same = connected({ id: "g_0", vendor: "Dropbox" }, { ...reads("find_file"), agent: "other-x" });
+    expect((await (await twoApps([same, drive(), sheets()])).read())?.component).toMatchObject({ grant: "g_1", signs: { words: "Google Drive · Google Sheets" } });
+    const wide = await twoApps([theirs, drive(), sheets()], over("find_file", "read_rows", "refund"));
+    expect((await wide.read())?.answer?.state).toBe("answered");
+    expect(String(wide.w.told()?.answer)).toContain('"refund", which no connection of this taf gives it');
+  });
+
+  it("one connected and one still waiting: names the one that waits", async () => {
+    const { read } = await twoApps([drive(), sheets({ status: "pending" })]);
+    expect((await read())?.component.grant).toBe("g_2");
+  });
+
+  it("one connected and one signed in with its tools not asked yet: never names that one, and a Card over its tools goes back to Coach", async () => {
+    const { read } = await twoApps([sheets({ status: "listed", id: "g_0" }), drive()], over("find_file"));
+    expect((await read())?.component).toMatchObject({ grant: "g_1", signs: { card: true } });
+    const both = await twoApps([sheets({ status: "listed", id: "g_0" }), drive()]);
+    // The Card waits for the other app: this one has nothing left to connect, so Coach hears it as the chat is read.
+    expect((await both.read())?.answer?.state).toBe("answered");
+    expect(String(both.w.told()?.answer)).toContain("show Google Sheets's approval with this same draft");
+    // None connected yet, two on their way: neither is named, and Coach is told.
+    const none = await twoApps([sheets({ status: "listed" }), drive({ status: "listed" })]);
+    expect((await none.read())?.answer?.state).toBe("answered");
+  });
+
+  it("two that wait: names neither, and tells Coach what to show, never leaving a card with no way on", async () => {
+    const { w, read } = await twoApps([drive({ status: "pending" }), sheets({ status: "pending" })]);
+    const card = await read();
+    expect(card?.component.grant).toBeUndefined();
+    expect(card?.answer?.state).toBe("answered");
+    expect(String(w.told()?.answer)).toContain("show its approval with that connection (grant), each that still waits by itself, and any one of them when all are connected");
+  });
+
+  it("the yes covers what the card showed: an app added or disconnected before the tap signs nothing", async () => {
+    // Added, and named first now: read again.
+    const first = await twoApps([drive(), sheets()]);
+    expect((await first.read())?.component.grant).toBe("g_1");
+    first.s.grants = [connected({ id: "g_0", vendor: "Gmail" }, reads("read_mail")), drive(), sheets()] as never;
+    expect((await first.tap("g_1")).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    // Added after the others: the Card doesn't cover it, so Coach drafts again.
+    const last = await twoApps([drive(), sheets()]);
+    await last.read();
+    last.s.grants = [drive(), sheets(), connected({ id: "g_9", vendor: "Gmail" }, reads("read_mail"))] as never;
+    expect((await last.tap("g_1")).body).toMatchObject({ outcome: "answered", answer: expect.stringContaining('no Card covers "read_mail"') });
+    // One of the two disconnected: the Card covers a tool nothing gives any more.
+    const gone = await twoApps([drive(), sheets()]);
+    await gone.read();
+    gone.s.grants = [drive(), sheets({ status: "disconnected" })] as never;
+    expect((await gone.tap("g_1")).body).toMatchObject({ outcome: "answered", answer: expect.stringContaining('"read_rows", which no connection of this taf gives it') });
+  });
+
+  it("names nothing with a grant of another agent only, or a draft with no Card", async () => {
     const cases: Array<[string, unknown[], unknown[]]> = [
-      ["two live grants", [connected(), connected({ id: "g_2" })], ONE_CARD],
       ["another agent's grant", [connected({}, { agent: "other-x" })], ONE_CARD],
       ["a draft with no Card", [connected()], []],
     ];
@@ -6805,8 +6784,8 @@ describe("an approval for a taf with a Card names its grant", () => {
     const revoked = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
     expect(["read_again", "answered"]).toContain(revoked.body.outcome);
     expect(revoked.body.ask).toBeUndefined();
-    // Two live grants for the agent at the tap: nothing is named, so nothing is signed.
-    s.grants = [connected(), connected({ id: "g_3" })];
+    // Another of the taf's connections waits by the tap: that one is named now, so nothing is signed over the first.
+    s.grants = [connected(), connected({ id: "g_3", status: "pending" })];
     const two = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
     expect(two.body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
     expect(s.checks).toEqual([]);
@@ -6835,6 +6814,496 @@ describe("an approval for a taf with a Card names its grant", () => {
     for (const status of ["failed", "disconnected", "ending", "revoked"]) {
       expect(cardGrantOf("refunds-x", [connected({ status }) as never]), status).toBeUndefined();
     }
+  });
+});
+
+// One job, one yes: a new taf's draft names the apps it needs (KIFF's `connections`), each signed in already. The person
+// reads KIFF's lines for its rules and for every connection, and one signature over the draft approves them all.
+describe("one yes for a whole job: its rules and every app it connects", () => {
+  const CHAT = `/v1/tafs/${COACH}/conversation`;
+  const SIGNED = { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" };
+  type Shown = { component: { id?: string; grant?: string; title?: unknown; connection?: unknown; signs?: { card: boolean; takes?: string; words?: string } }; answer?: { state: string; words?: string } };
+  type G = ReturnType<typeof grant> & Record<string, unknown>;
+  /** An app signed in for the taf, its connection still waiting for the yes. */
+  const app = (id: string, vendor: string, tool: string, over: Record<string, unknown> = {}, request: Record<string, unknown> = {}): G =>
+    asPlanque(grant({ id, vendor, signed_in: true, ...over }, { kind: "connector", server: `${id}.example`, tools: [{ tool, name: tool, read_only: true }], ...request }));
+  /** A grant as planque's production sends it: its digest over its words too, and the connection a draft names, over its request alone. */
+  const asPlanque = (g: G): G => {
+    const lang = "en", text = `Bo will use ${g.vendor}`;
+    return { ...g, lang, text, digest_v: 2, digest: sha256({ lang, request: g.request, text }), ...(g.status === "pending" && g.signed_in ? { job_connection: named(g) } : {}) };
+  };
+  const gmail = (over: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => app("grt_gmail", "Gmail", "read_mail", over, request);
+  const sheets = (over: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => app("grt_sheets", "Google Sheets", "read_rows", over, request);
+  const drive = (over: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => app("grt_drive", "Google Drive", "find_file", over, request);
+  /** A grant as the draft names it, and KIFF's line for it. */
+  const named = (g: G) => ({ grant: g.id, digest: sha256(g.request), app: g.vendor, account: "Demo Shop", profile: "", tools: (g.request.tools as Array<{ tool: string }>).map((t) => t.tool) });
+  const lineOf = (g: G) => ({ group: "goes_ahead", category: "connection", words: `Connects ${g.vendor}` });
+  const cardsOver = (...actions: string[]) => [{ id: "c1", subject: "refunds-x", grants: actions.map((action) => ({ action, tool_class: "read" })), on_exceed: "refuse", aggregates: [{ quantity: "count", limit: 10000, window: "calendar_day", origin: "guard" }], lines: actions }];
+  const draftOver = (grants: G[], actions: string[], over: Record<string, unknown> = {}) => ({ status: "draft", version: "v3", agent_id: "refunds-x", cards: cardsOver(...actions),
+    connections: grants.map(named) as unknown, category_lines: [{ category: "reads", words: "Reads your mail" }, ...grants.map(lineOf)] as unknown, ...over });
+
+  /** Coach's one card for a job over `grants`; `card` is what Coach put on it. */
+  async function job(grants: G[] = [gmail(), sheets()], opts: { draft?: ReturnType<typeof draftOver>; card?: Record<string, unknown>; also?: G[]; set?: Partial<Services> } = {}) {
+    const s = services();
+    s.grants = [...grants, ...(opts.also ?? [])];
+    s.drafts.drf_1 = (opts.draft ?? draftOver(grants, grants.flatMap((g) => named(g).tools))) as never;
+    s.connections = ["read_mail", "read_rows", "find_file"].map((name) => ({ name, class: "read" }));
+    Object.assign(s, opts.set);
+    const w = await world(s, { grant: undefined, draft: "drf_1", title: "Coach's words", ...opts.card });
+    /** Every answer to the card in the chat: one card is answered once. */
+    const heard = () => (w.agents.events.get(w.stored.session) ?? []).filter((e) => e.kind === "answered" && (e.body as { id?: string }).id === "a1").length;
+    return { s, w, heard,
+      read: async () => (((await w.call("GET", CHAT, undefined)).body.components) as Shown[]).find((c) => c.component.id === "a1")!,
+      tap: (body: Record<string, unknown> = {}) => w.call("POST", ASK, { grant: grants[0]!.id, shown_digest: grants[0]!.digest, draft: "drf_1", shown_draft: "v3", can: ["tools_and_cards", "signs"], ...body }),
+      report: (id: unknown) => w.call("POST", `${ASK}/${String(id)}`, { result: "confirmed" }, SIGNED),
+      issue: (id = "drf_1") => { s.drafts[id] = { ...s.drafts[id]!, status: "confirmed" }; },
+      /** The connections' tools kept on the taf, which it runs with. */
+      kept: () => w.tafs.held.get("t_acme#taf-rrrr0000000000000000")?.tools ?? [],
+      /** What Coach reads beside the next message of an approval it heard late. */
+      notes: () => [...w.coach.held].filter(([, v]) => JSON.stringify(v.value ?? "").includes("[approval a1]")).length };
+  }
+  const askID = (r: { body: Record<string, unknown> }) => (r.body.ask as { id: string }).id;
+  const MESSAGE = "tafs.cards.v1|t_acme|drf_1|v3";
+
+  it("two apps: one card, one signature over the draft at its version, and approved once planque connected both", async () => {
+    const { s, w, read, tap, report, issue, kept } = await job();
+    const shown = await read();
+    // The card carries the draft's own first grant, behind the fingerprint, and none of Coach's words.
+    expect(shown.component).toMatchObject({ grant: "grt_gmail", signs: { card: true, takes: "fingerprint", words: "Gmail · Google Sheets" } });
+    expect(shown.component).not.toHaveProperty("title");
+    expect(shown.answer).toBeUndefined();
+    const r = await tap();
+    expect(r.body).toMatchObject({ outcome: "sign", ask: { step: "cards", message: MESSAGE, key: "critical", kiff: { draft: "drf_1", version: "v3" } } });
+    // One thing to sign: no app's own approve goes with it, and nothing is connected before KIFF has the yes.
+    expect(r.body.ask).not.toHaveProperty("planque");
+    expect(s.connects).toBeUndefined();
+    issue();
+    expect((await report(askID(r))).body.answer).toBe("approved");
+    expect(w.told()?.answer).toBe("approved");
+    expect(kept()).toEqual(["read_mail", "read_rows"]);
+    // Asked once, for the draft, with the person's session and not their proof, which planque takes once.
+    expect(s.connects).toEqual([{ path: "/v1/accounts/t_acme/drafts/drf_1/connect", session: "Bearer ana", proof: undefined }]);
+    expect((s.grants as G[]).map((g) => g.status)).toEqual(["connected", "connected"]);
+  });
+
+  it("three apps: one signature, and a Card that leaves out any one app's tool is never signed", async () => {
+    const three = [gmail(), sheets(), drive()];
+    const { s, w, read, tap, report, issue } = await job(three);
+    expect((await read()).component.signs).toMatchObject({ card: true, words: "Gmail · Google Drive · Google Sheets" });
+    const r = await tap();
+    expect(r.body).toMatchObject({ outcome: "sign", ask: { message: MESSAGE } });
+    issue();
+    expect((await report(askID(r))).body.answer).toBe("approved");
+    expect(s.connects).toHaveLength(1);
+    expect(w.told()?.answer).toBe("approved");
+    // The last app's tool, on no Card.
+    const short = await job(three, { draft: draftOver(three, ["read_mail", "read_rows"]) });
+    const no = await short.tap();
+    expect(no.body).toMatchObject({ outcome: "answered", answer: expect.stringContaining('"find_file"') });
+    expect(no.body.ask).toBeUndefined();
+  });
+
+  it("an app the taf has connected already isn't in the draft's connections, and its Card is signed with the others", async () => {
+    const { s, tap, report, issue } = await job([gmail()], { also: [sheets({ status: "connected" })], draft: draftOver([gmail()], ["read_mail", "read_rows"]) });
+    const r = await tap();
+    expect(r.body).toMatchObject({ outcome: "sign", ask: { message: MESSAGE } });
+    issue();
+    expect((await report(askID(r))).body.answer).toBe("approved");
+    expect((s.grants as G[]).map((g) => g.status)).toEqual(["connected", "connected"]);
+  });
+
+  it("an app its Cards cover that waits and isn't in the draft's connections: nothing signed, and Coach hears which", async () => {
+    const { tap, w } = await job([gmail()], { also: [sheets()], draft: draftOver([gmail()], ["read_mail", "read_rows"]) });
+    const r = await tap();
+    expect(r.body).toMatchObject({ outcome: "answered", note: en.approval_app_not_yet("Google Sheets") });
+    expect(String(w.told()?.answer)).toContain("the Card also covers Google Sheets's tools (grant grt_sheets)");
+  });
+
+  it("a redraft in between: the replaced draft signs nothing, and the new one's card takes one signature over its own version", async () => {
+    const { s, w, read, tap } = await job();
+    expect((await read()).component.signs?.card).toBe(true);
+    s.drafts.drf_1 = { ...s.drafts.drf_1!, status: "replaced", replaced_by: "drf_2" };
+    s.drafts.drf_2 = draftOver([gmail(), sheets()], ["read_mail", "read_rows"], { version: "v3" }) as never;
+    // Even at the same version as the card showed.
+    expect((await tap()).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    // The old card says why it has nothing to sign: it was replaced.
+    expect((await read()).component.signs).toEqual({ card: false, takes: "none", words: WORDS.outOfDate });
+    expect(w.told()).toBeUndefined();
+    const again = await job(undefined, { card: { draft: "drf_2" }, set: { drafts: { drf_2: draftOver([gmail(), sheets()], ["read_mail", "read_rows"], { version: "v4" }) as never } } });
+    expect((await again.tap({ draft: "drf_2", shown_draft: "v4" })).body).toMatchObject({ outcome: "sign", ask: { message: "tafs.cards.v1|t_acme|drf_2|v4" } });
+  });
+
+  it("an old card's tap: neither a newer draft's id nor an older version is signed on it", async () => {
+    const { s, tap, w } = await job();
+    expect((await tap({ shown_draft: "v2" })).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    // Its version is read before its apps: an old card says it's out of date, and Coach isn't asked for a new draft by it.
+    s.grants = [gmail()];
+    expect((await tap({ shown_draft: "v2" })).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    expect(w.told()).toBeUndefined();
+    s.grants = [gmail(), sheets()];
+    s.drafts.drf_2 = draftOver([gmail(), sheets()], ["read_mail", "read_rows"]) as never;
+    const r = await tap({ draft: "drf_2" });
+    expect(r.body).toMatchObject({ outcome: "answered", answer: expect.stringMatching(/^failed: this approval names a draft that isn't its card's own/) });
+    expect(r.body.ask).toBeUndefined();
+  });
+
+  it("two devices open: the second's tap once KIFF has the first's yes signs nothing, and Coach is told once", async () => {
+    const { s, w, tap, report, issue, heard } = await job();
+    const phone = await tap(), tablet = await tap();
+    expect(askID(phone)).not.toBe(askID(tablet));
+    issue();
+    // The phone's report hasn't come when the tablet taps again: the job is approved, its apps are connected here.
+    const second = await tap();
+    expect(second.body).toMatchObject({ outcome: "answered", answer: expect.stringMatching(/^already approved: /) });
+    expect(second.body.ask).toBeUndefined();
+    expect((s.grants as G[]).map((g) => g.status)).toEqual(["connected", "connected"]);
+    const before = heard();
+    expect(before).toBe(1);
+    await report(askID(phone));
+    await report(askID(tablet));
+    expect(heard()).toBe(before);
+    expect(String(w.told()?.answer)).toMatch(/^already approved: /);
+  });
+
+  it("a connection that isn't, value by value, what planque holds is never signed, and the person hears which app", async () => {
+    const stated = (over: Record<string, unknown>): G => ({ ...sheets(), job_connection: { ...named(sheets()), ...over } });
+    const cases: Array<[string, G[]]> = [
+      ["another digest", [gmail(), sheets({}, { tools: [{ tool: "read_rows", name: "read_rows", read_only: true }, { tool: "write_rows" }] })]],
+      ["planque's digest not its request's", [gmail(), { ...sheets(), request: sheets({}, { server: "evil.example" }).request }]],
+      ["another app", [gmail(), stated({ app: "Excel" })]],
+      ["another account", [gmail(), stated({ account: "Other Shop" })]],
+      ["another profile", [gmail(), stated({ profile: "b".repeat(64) })]],
+      ["other tools", [gmail(), stated({ tools: ["read_rows", "write_rows"] })]],
+      ["gone", [gmail()]],
+      ["another taf's", [gmail(), { ...sheets(), request: { ...sheets().request, agent: "other-x" } }]],
+      ["signed out", [gmail(), sheets({ signed_in: false })]],
+      ["sign-in unknown", [gmail(), sheets({ signed_in: undefined })]],
+      ["connected already", [gmail(), sheets({ status: "connected" })]],
+      ["revoked", [gmail(), sheets({ status: "revoked" })]],
+    ];
+    for (const [why, now] of cases) {
+      const { s, w, tap } = await job();
+      s.grants = now;
+      const r = await tap();
+      expect(r.body, why).toMatchObject({ outcome: "answered", note: en.approval_app_changed("Google Sheets") });
+      expect(r.body.ask, why).toBeUndefined();
+      expect(String(w.told()?.answer), why).toMatch(/^failed: the Google Sheets connection in this draft \(grant grt_sheets\) isn't as KIFF read it/);
+      expect(s.connects, why).toBeUndefined();
+    }
+    // Drafted over another taf's connection: draft and planque agree on every value of it, and it's still not this taf's.
+    const other = await job([gmail(), sheets({}, { agent: "other-x" })]);
+    expect((await other.tap()).body).toMatchObject({ outcome: "answered", note: en.approval_app_changed("Google Sheets") });
+    // Seen as the chat is read, Coach hears it before the person taps anything.
+    const { s, w, read } = await job();
+    s.grants = [gmail()];
+    expect((await read()).answer?.state).toBe("answered");
+    expect(String(w.told()?.answer)).toContain("grt_sheets");
+  });
+
+  it("a connection changed between the signature and planque stays closed: never approved, and never drafted again", async () => {
+    const { s, w, tap, report, issue, kept } = await job();
+    const r = await tap();
+    issue();
+    s.grants = [gmail(), sheets({}, { server: "moved.example" })];
+    const out = await report(askID(r));
+    expect(out.body.answer).toMatch(/^failed: the job's rules are approved and Gmail \(grant grt_gmail\) is connected, but Google Sheets \(grant grt_sheets\) isn't as the owner read it/);
+    expect(String(w.told()?.answer)).toContain("then hand the taf over with draft drf_1. Never draft it again");
+    expect((s.grants as G[]).map((g) => g.status)).toEqual(["connected", "pending"]);
+    // The one that opened is the taf's; the closed one's tools aren't.
+    expect(kept()).toEqual(["read_mail"]);
+  });
+
+  it("an app another approval connected between the signature and planque is in, and isn't asked for again", async () => {
+    const { s, w, tap, report, issue, kept } = await job();
+    const r = await tap();
+    issue();
+    s.grants = [gmail(), sheets({ status: "connected" })];
+    expect((await report(askID(r))).body.answer).toBe("approved");
+    expect(w.told()?.answer).toBe("approved");
+    expect(kept()).toEqual(["read_mail", "read_rows"]);
+  });
+
+  it("planque down, then up: the card says what's connecting and is never approved; a later read connects them and tells Coach once", async () => {
+    for (const down of [502, -1]) {
+      const { s, w, read, tap, report, issue, heard, kept, notes } = await job();
+      const r = await tap();
+      issue();
+      s.connectDown = down;
+      const connecting = en.approval_connecting("Gmail and Google Sheets");
+      const out = await report(askID(r));
+      expect(out.status, String(down)).toBe(409);
+      expect(out.body).toMatchObject({ code: "sign_in_not_confirmed", error: connecting });
+      expect(w.told()).toBeUndefined();
+      // Still down as the chat is read: the card stays, with nothing to sign.
+      expect(await read()).toMatchObject({ component: { signs: { card: false, takes: "none", words: connecting } } });
+      expect(w.told()).toBeUndefined();
+      s.connectDown = undefined;
+      // One read at a time asks planque: the next, at once, leaves it to the first.
+      const asked = s.connects!.length;
+      expect((await read()).component.signs?.words).toBe(connecting);
+      expect(s.connects).toHaveLength(asked);
+      w.at(new Date(NOW.getTime() + 9000));
+      const shown = await read();
+      expect(shown.answer).toMatchObject({ state: "answered" });
+      expect(shown.component.signs).toBeUndefined();
+      expect(w.told()?.answer).toBe("approved");
+      expect((s.grants as G[]).map((g) => g.status)).toEqual(["connected", "connected"]);
+      expect(kept()).toEqual(["read_mail", "read_rows"]);
+      // The phone's report again, late: approved, and Coach isn't told twice.
+      expect((await report(askID(r))).body.answer).toBe("approved");
+      await read();
+      expect(heard()).toBe(1);
+      expect(notes()).toBe(0);
+    }
+  });
+
+  it("an approved job whose report never came is connected by a read of the chat, and told again when Coach couldn't be", async () => {
+    const { s, w, read, tap, issue } = await job();
+    await tap();
+    issue();
+    const answers = w.agents.api.answerCard;
+    w.agents.api.answerCard = async () => { throw new AgentsError(503, "down"); };
+    // Said while it waits: in the Card's words, and as the card's title for an app that draws no words over a Card already signed.
+    const connecting = en.approval_connecting("Gmail and Google Sheets");
+    expect((await read()).component).toMatchObject({ title: connecting, signs: { card: false, takes: "none", words: connecting } });
+    expect(s.connects).toHaveLength(1);
+    expect(w.told()).toBeUndefined();
+    w.agents.api.answerCard = answers;
+    w.at(new Date(NOW.getTime() + 9000));
+    const last = await read();
+    expect(last.answer?.state).toBe("answered");
+    expect(last.component).not.toHaveProperty("title");
+    expect(w.told()?.answer).toBe("approved");
+  });
+
+  it("the phone's report and a chat's read connecting at the same moment: approved once, Coach told once, whichever is first", async () => {
+    for (const first of ["report", "read", "read, all of it"]) {
+      const { s, w, read, tap, report, issue, heard, kept, notes } = await job();
+      const id = askID(await tap());
+      issue();
+      let reported: ReturnType<typeof report>;
+      if (first === "report") { reported = report(id); await read(); } else { const reading = read(); if (first !== "read") await reading; reported = report(id); await reading; }
+      expect((await reported).body.answer, first).toBe("approved");
+      expect(heard(), first).toBe(1);
+      expect(w.told()?.answer, first).toBe("approved");
+      expect((s.grants as G[]).map((g) => g.status), first).toEqual(["connected", "connected"]);
+      expect(kept(), first).toEqual(["read_mail", "read_rows"]);
+      expect((await read()).answer?.state, first).toBe("answered");
+      expect(notes(), first).toBe(0);
+    }
+  });
+
+  it("a card with nothing to sign yet always says why: a draft on its way through KIFF, and a connection that isn't planque's", async () => {
+    // Being confirmed somewhere else.
+    const moving = await job();
+    moving.s.drafts.drf_1 = { ...moving.s.drafts.drf_1!, status: "confirming" } as never;
+    expect((await moving.read()).component.signs).toEqual({ card: false, takes: "none", words: WORDS.outOfDate });
+    // A connection changed, read by someone whose read tells Coach nothing (no cards.manage): said, and nobody told.
+    const changed = await job();
+    changed.s.grants = [gmail()];
+    const seen = ((await changed.w.call("GET", CHAT, undefined, {}, undefined, "ana-ro")).body.components as Shown[]).find((c) => c.component.id === "a1")!;
+    expect(seen.component.signs).toEqual({ card: false, takes: "none", words: WORDS.outOfDate });
+    expect(seen.answer).toBeUndefined();
+    expect(changed.w.told()).toBeUndefined();
+    // One of its connections can't be read while the list is late: unread, never changed.
+    const late = await job();
+    late.s.grantsDelayMs = 4000;
+    late.s.grantsByID = { grt_sheets: { status: 502 } };
+    expect((await late.read()).component.signs).toEqual({ card: false, takes: "none", words: WORDS.cardsUnread });
+    expect(late.w.told()).toBeUndefined();
+  }, 20_000);
+
+  // Invariant: a connection nobody could read is asked again, and never told as closed
+  // Category: reliability
+  // Attack: a job is approved, its apps are connected, the list is late and one of them can't be read by its id
+  // Refused: Coach hears nothing and the card says it's connecting, until a read has them all
+  it("an approved job with a connection that wasn't read tells nobody that it's closed", async () => {
+    for (const set of [{}, { connectDown: 403 }]) {
+      const { s, w, read, issue } = await job([gmail({ status: "connected" }), sheets({ status: "connected" })], { set });
+      issue();
+      s.grantsDelayMs = 4000;
+      s.grantsByID = { grt_gmail: { status: 502 } };
+      const seen = await read();
+      expect(seen.answer).toBeUndefined();
+      expect(seen.component.signs).toMatchObject({ card: false, takes: "none" });
+      expect(w.told()).toBeUndefined();
+      expect(s.connects).toBeUndefined();
+    }
+  }, 20_000);
+
+  // The German office's third card: it names a draft and no connection, and its account's list came late.
+  it("a job's card has its Approve when planque's list is late: its draft says which connections to read", async () => {
+    const { s, w, read, tap } = await job();
+    s.grantsDelayMs = 4000;
+    expect((await read()).component).toMatchObject({ grant: "grt_gmail", signs: { card: true, takes: "fingerprint", words: "Gmail · Google Sheets" } });
+    expect(s.readByID).toEqual(["grt_gmail", "grt_sheets"]);
+    expect(w.told()).toBeUndefined();
+    // The tap reads the whole list, however long it takes, before anything is signed.
+    s.grantsDelayMs = 1800;
+    expect((await tap()).body).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+    s.grants = [gmail()];
+    expect((await tap()).body).toMatchObject({ outcome: "answered" });
+  }, 20_000);
+
+  it("a session that can't manage Cards never asks planque to connect an approved job: the card says what's connecting", async () => {
+    const { s, w, issue } = await job();
+    issue();
+    const seen = ((await w.call("GET", CHAT, undefined, {}, undefined, "ana-ro")).body.components as Shown[]).find((c) => c.component.id === "a1")!;
+    expect(seen.component.signs).toEqual({ card: false, takes: "none", words: en.approval_connecting("Gmail and Google Sheets") });
+    expect(s.connects).toBeUndefined();
+    expect(w.told()).toBeUndefined();
+  });
+
+  it("a connection that changes after a read found nothing wrong is still told to Coach by the next read, once", async () => {
+    const { s, w, read, heard } = await job();
+    expect((await read()).component.signs?.card).toBe(true);
+    s.grants = [gmail(), sheets({}, { server: "moved.example" })];
+    expect((await read()).answer?.state).toBe("answered");
+    expect(String(w.told()?.answer)).toContain("grt_sheets");
+    await read();
+    expect(heard()).toBe(1);
+  });
+
+  it("a read that connects an approved job holds its card to the hand-off the job was signed with, as a tap does", async () => {
+    const { w, read, issue, kept } = await job();
+    await w.coach.put(approvedHandsOffKey("t_acme", "drf_1"), { hands_off: ["taf-eeee0000000000000000"] }, new Date("2027-01-01"));
+    issue();
+    await read();
+    expect(w.told()?.answer).toBe(`failed: ${HANDS_OFF_APPROVED}`);
+    // Its apps are connected all the same: the yes was given.
+    expect(kept()).toEqual(["read_mail", "read_rows"]);
+  });
+
+  it("one app that can't be opened yet: only it is said to be connecting, and the same report later is approved", async () => {
+    const { s, w, tap, report, issue } = await job();
+    const r = await tap();
+    issue();
+    s.connectFails = ["grt_sheets"];
+    expect((await report(askID(r))).body).toMatchObject({ code: "sign_in_not_confirmed", error: en.approval_connecting("Google Sheets") });
+    expect(w.told()).toBeUndefined();
+    s.connectFails = undefined;
+    expect((await report(askID(r))).body.answer).toBe("approved");
+    expect(w.told()?.answer).toBe("approved");
+  });
+
+  it("planque holding no approval that opens them any more: never approved, and Coach shows each app's own approval", async () => {
+    for (const status of [403, 404]) {
+      const { s, w, tap, report, issue } = await job();
+      const r = await tap();
+      issue();
+      s.connectDown = status;
+      const out = await report(askID(r));
+      expect(out.body.answer, String(status)).toMatch(/^failed: the job's rules are approved, but that approval no longer connects Gmail \(grant grt_gmail\), Google Sheets \(grant grt_sheets\)/);
+      expect(out.body.note, String(status)).toBe(en.approval_app_not_yet("Gmail and Google Sheets"));
+      expect(String(w.told()?.answer)).toMatch(/^failed: /);
+    }
+  });
+
+  it("KIFF never issued the draft: planque is asked for nothing", async () => {
+    const { s, w, tap, report } = await job();
+    const r = await tap();
+    const out = await report(askID(r));
+    expect(out.body.answer).not.toBe("approved");
+    expect(w.told()?.answer).not.toBe("approved");
+    expect(s.connects).toBeUndefined();
+  });
+
+  it("lines that don't word every connection: nothing to sign, read again, and nobody told", async () => {
+    const lines: Array<[string, unknown]> = [
+      ["none", undefined], ["no connection's", [{ category: "reads", words: "Reads your mail" }]], ["one of two", [lineOf(gmail())]],
+      ["an empty one", [lineOf(gmail()), { ...lineOf(sheets()), words: " " }]], ["one in no group", [lineOf(gmail()), { ...lineOf(sheets()), group: undefined }]],
+      ["one in a group no app knows", [lineOf(gmail()), { ...lineOf(sheets()), group: "later" }]], ["not a list", { category: "connection", words: "x" }],
+    ];
+    for (const [why, category_lines] of lines) {
+      const { s, w, read, tap } = await job(undefined, { draft: draftOver([gmail(), sheets()], ["read_mail", "read_rows"], { category_lines }) });
+      expect((await read()).component.signs, why).toEqual({ card: false, takes: "none", words: WORDS.cardsUnread });
+      expect((await tap()).body, why).toEqual({ outcome: "read_again", note: WORDS.cardsUnread });
+      expect(w.told(), why).toBeUndefined();
+      expect(s.connects, why).toBeUndefined();
+    }
+  });
+
+  it("connections tafs cloud can't read are never a draft without any: nothing to sign, read again", async () => {
+    const good = named(gmail());
+    const bad: Array<[string, unknown]> = [
+      ["not a list", { grant: "grt_gmail" }], ["words", "grt_gmail"], ["no grant", [{ ...good, grant: undefined }]], ["another service's grant id", [{ ...good, grant: "../x" }]],
+      ["no digest", [{ ...good, digest: "" }]], ["no app", [{ ...good, app: " " }]], ["no account", [{ ...good, account: undefined }]], ["no profile", [{ ...good, profile: undefined }]], ["no tools", [{ ...good, tools: [] }]], ["one grant twice", [good, good]],
+      ["one bad beside a good one", [good, null]], ["more than KIFF takes", Array.from({ length: 11 }, (_, i) => ({ ...good, grant: `grt_${i}` }))],
+    ];
+    for (const [why, connections] of bad) {
+      const { w, read, tap } = await job([gmail()], { card: { grant: "grt_gmail" }, draft: draftOver([gmail()], ["read_mail"], { connections }) });
+      const r = await tap();
+      expect(r.body, why).toEqual({ outcome: "read_again", note: WORDS.cardsUnread });
+      expect((await read()).component.signs, why).toEqual({ card: false, takes: "none", words: WORDS.cardsUnread });
+      expect(w.told(), why).toBeUndefined();
+    }
+  });
+
+  it("the draft unread on the tap: it may be a whole job's, so no connection is signed by itself", async () => {
+    const { s, read, tap, w } = await job(undefined, { card: { grant: "grt_gmail" } });
+    s.draftDown = 503;
+    expect((await tap()).body).toEqual({ outcome: "read_again", note: WORDS.cardsUnread });
+    expect(w.told()).toBeUndefined();
+    // The card says the same before the tap, never one app's connection with the Card to come, whichever phone reads it.
+    expect((await read()).component.signs).toEqual({ card: false, takes: "none", words: WORDS.cardsUnread });
+    delete s.draftDown;
+    expect((await read()).component.signs).toMatchObject({ card: true, takes: "fingerprint" });
+  });
+
+  it("a computer's passkey session: nothing to sign there, and the card says it's approved on the phone", async () => {
+    const { w, read, tap } = await job(undefined, { set: { approvalMode: "passkey" } });
+    expect((await read()).component.signs).toEqual({ card: false, takes: "none", words: en.approval_on_phone });
+    // The code goes out with the answer: it's what the computer asks the phone on, and the sentence alone asked nobody.
+    const answer = (await tap()).body;
+    expect(answer).toEqual({ outcome: "read_again", note: en.approval_on_phone, code: "phone_only" });
+    contract("approval-on-the-phone", "POST /v1/tafs/{id}/components/{component}/approval for a whole job's card, from a computer that approves with a passkey: every check passed, nothing to sign there, and `code` says the yes is the phone's. A computer that can ask the phone does it on this code, for the card's draft at the version it showed, and never on the sentence. No other reason code is in an app's answer.", answer);
+    expect(w.told()).toBeUndefined();
+  });
+
+  it("whatever grant Coach named on the card, it's the whole job's: the draft's own grant is served, and one signature taken", async () => {
+    for (const over of [{ grant: "grt_sheets" }, { grant: "grt_other" }, { grant: undefined }]) {
+      const { read, tap } = await job(undefined, { card: over, also: [app("grt_other", "Stripe", "refund", {}, { agent: "other-x" })] });
+      expect((await read()).component, String(over.grant)).toMatchObject({ grant: "grt_gmail", signs: { card: true, takes: "fingerprint" } });
+      expect((await tap()).body, String(over.grant)).toMatchObject({ outcome: "sign", ask: { step: "cards", message: MESSAGE } });
+    }
+    // A grant that isn't the draft's, sent on the tap, signs nothing.
+    const { tap } = await job(undefined, { also: [app("grt_other", "Stripe", "refund", {}, { agent: "other-x" })] });
+    expect((await tap({ grant: "grt_other" })).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+  });
+
+  it("holds every app to its own approval's checks: pictures of websites, on the second one, need the account's picture yes", async () => {
+    const looks = sheets({ provider: "browser" }, { browser: { sites: ["shop.example"], look: true } });
+    const { tap } = await job([gmail(), looks]);
+    expect((await tap()).body).toMatchObject({ outcome: "answered", answer: `failed: ${WORDS.lookNotConsented}` });
+  });
+
+  it("the check route holds a job's draft to the same checks, and says every read checks it", async () => {
+    const { s, w } = await job();
+    const check = () => w.call("POST", "/v1/connect/grants/grt_sheets/check", { draft: "drf_1", shown_draft: "v3" });
+    expect((await check()).body).toMatchObject({ outcome: "ok", version: "v3", checked_on_read: true });
+    expect((await check()).body).not.toHaveProperty("job");
+    s.grants = [gmail(), sheets({ signed_in: false })];
+    expect((await check()).body).toMatchObject({ outcome: "answered", code: "connect_changed" });
+  });
+
+  it("a draft with no connections is approved exactly as before, and planque is never asked to connect a job", async () => {
+    const got: unknown[] = [];
+    for (const connections of [undefined, null, []]) {
+      const { s, w, read, tap, report, issue } = await job([gmail({ declared: true })], { card: { grant: "grt_gmail" }, draft: draftOver([gmail()], ["read_mail"], { connections, category_lines: undefined }) });
+      const shown = await read();
+      expect(shown.component).toMatchObject({ grant: "grt_gmail" });
+      const r = await tap();
+      expect(r.body).toMatchObject({ outcome: "sign", ask: { step: "tools_and_cards", planque: { grant: "grt_gmail" }, kiff: { draft: "drf_1", version: "v3" } } });
+      const { id: _id, ...ask } = r.body.ask as Record<string, unknown>;
+      got.push(JSON.parse(JSON.stringify({ shown, ask }).replaceAll(/run_[a-z0-9]+|ses_[a-z0-9]+/g, "x")));
+      issue();
+      s.grants = [gmail({ status: "connected" })];
+      expect((await report(askID(r))).body.answer).toBe("approved");
+      expect(w.told()?.answer).toBe("approved");
+      expect(s.connects).toBeUndefined();
+    }
+    expect(got[0]).toEqual(got[2]);
+    expect(got[1]).toEqual(got[2]);
   });
 });
 
@@ -6977,13 +7446,16 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
     w.agents.show(w.stored, { type: "confirm", id: "ok-r1", text: "Agree?", agrees: "r1", options: [{ value: "agree", label: "Agree" }] });
     const list = w.agents.events.get(w.stored.session)!;
     list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "ok-r1", type: "confirm", answer: "agree", words: "Agree" } } as never);
-    // A newer notice after the agreement, not agreed: what the owner read last isn't what they agreed.
+    // A newer notice after the first: what the owner read last is what the Card is held to.
     if (row.newer) w.agents.show(w.stored, { type: "notice", id: "r2", tone: "info", text: row.newer.text, rules: row.newer.rules });
+    const lines = vi.spyOn(console, "log").mockImplementation(() => {});
     try {
-      return (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body;
+      const body = (await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" })).body as object;
+      // The refusal's code is only in the log line, so a row can say which check answered.
+      const asked = lines.mock.calls.map(([line]) => String(line)).find((line) => line.includes('"approval_ask"'));
+      return { ...body, code: asked ? (JSON.parse(asked) as { code: string | null }).code : null };
     } finally {
-      forgetNoticePreviews();
-      forgetHeldGrants();
+      lines.mockRestore();
     }
   }
   const reads = (on_exceed = "refuse", extra: Record<string, unknown> = {}) => ({ id: "reads", subject: "refunds-x", on_exceed, grants: [{ action: "list_charges_k3", ...extra }], aggregates: [guard] });
@@ -7028,7 +7500,7 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
       const card = (aggregates: unknown[]) => ({ id: "c", subject: "refunds-x", on_exceed: "refuse", grants: [{ action: "send_reply_k3" }], aggregates });
       return [
         { n: "18a one reply per order, ever", tools: [T.send], rules: [perRule], text: "Sends one reply per order, ever.", cards: [card([{ quantity: "count", window: "lifetime", limit: 1, per: "order_id" }])], want: { outcome: "sign" }, why: "a per-item total, its quantity, window, per and figure exactly" },
-        { n: "18b the per left out", tools: [T.send], rules: [perRule], text: "Sends one reply per order, ever.", cards: [card([{ quantity: "count", window: "lifetime", limit: 1 }])], want: { outcome: "answered", answer: expect.stringContaining("counts \"Send a reply\" 1 in its whole life") }, why: "one reply in all is not one per order" },
+        { n: "18b the per left out", tools: [T.send], rules: [perRule], text: "Sends one reply per order, ever.", cards: [card([{ quantity: "count", window: "lifetime", limit: 1 }])], want: { outcome: "answered", answer: expect.stringContaining("1 as a total for each order_id, per lifetime on count, and no Card covering it has that figure") }, why: "one reply in all is not one per order" },
       ];
     })(),
     ...((): Row[] => {
@@ -7055,18 +7527,18 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
             { n: "17g delete asks each time, the 0 on a Card that doesn't grant it", ...base, tools: [del, list], connections: [...conns, { name: "list_tickets_k3", class: "read" }], cards: [held([]), held([zero()], "owner", [{ action: "list_tickets_k3", gate: "none", tool_class: "read" }])], want: { outcome: "answered", answer: unheld }, why: "another Card's 0 never counts the delete's calls" },
             { n: "17h delete asks each time, a 0 per item", ...base, cards: [held([zero({ per: "ticket_id" })])], want: { outcome: "answered" }, why: "each ticket's first delete runs unasked" },
             { n: "17j delete asks each time, KIFF's own count beside it", ...base, cards: [held([{ quantity: "count", window: "calendar_day", limit: 10_000, origin: "guard" }])], want: { outcome: "answered", answer: unheld }, why: "KIFF's guard lets 10,000 deletes a day run unasked" },
-            { n: "17i delete asks each time, a 0 on a Card that refuses", ...base, cards: [held([zero()], "refuse")], want: { outcome: "answered" }, why: "a Card that doesn't come home asks nobody" },
+            { n: "17i delete asks each time, a 0 on a Card that refuses", ...base, cards: [held([zero()], "refuse")], want: { outcome: "answered", code: "rules_on_exceed" }, why: "a Card that doesn't come home asks nobody" },
           ];
         })(),
       ];
     })(),
-    { n: "22 a newer notice, not agreed", tools: [T.send], rules: [{ tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], text: "Sends replies: asks you past 20 a day.", newer: { rules: [{ tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 30 }] }], text: "Sends replies: asks you past 30 a day." }, cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "send_reply_k3" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], want: { outcome: "answered", answer: expect.stringContaining("isn't agreed yet, so the owner is looking at rules they haven't agreed to") }, why: "the owner's last notice isn't the one they agreed" },
+    { n: "22 a newer notice with another figure", tools: [T.send], rules: [{ tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], text: "Sends replies: asks you past 20 a day.", newer: { rules: [{ tool: "send_reply", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 30 }] }], text: "Sends replies: asks you past 30 a day." }, cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "send_reply_k3" }], aggregates: [{ quantity: "count", window: "calendar_day", limit: 20 }] }], want: { outcome: "answered", note: WORDS.rulesFigures("Send a reply") }, why: "the newest rules shown are the ones the Card is held to" },
     ...((): Row[] => {
       const pay = [{ tool: "browse_checkout", name: "browse_checkout_k3", title: "Read a checkout" }, { tool: "browse_pay", name: "browse_pay_k3", title: "Pay a checkout" }];
       const address = { line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" };
       const ways = ["shop_system", "card_on_page"];
       const rules = (extra: Record<string, unknown> = {}) => [{ tool: "browse_checkout", over: "ask", limits: [{ quantity: "count", window: "calendar_day", limit: 20 }] },
-        { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500 }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500 }, { quantity: "count", window: "calendar_day", limit: 3 }], ways, ...extra }];
+        { tool: "browse_pay", over: "ask", limits: [{ quantity: "sum(amount)", window: "call", limit: 500, over: "refuse" }, { quantity: "sum(amount)", window: "calendar_day", limit: 1500, over: "refuse" }, { quantity: "count", window: "calendar_day", limit: 3, over: "refuse" }], ways, ...extra }];
       const text = "Reads up to 20 checkouts a day. Each purchase asks you first: at most €5 a purchase, €15 a day in total, and 3 purchases a day.";
       const agreed = { mode: "ask_each_time", currency: "EUR", per_purchase: 500, per_day: 1500, purchases_per_day: 3, categories: ["stationery_stores_office_and_school_supply_stores"], ways };
       const cards = (purchase: Record<string, unknown>) => [
@@ -7083,7 +7555,87 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
       ];
     })(),
   ];
-  for (const row of ROWS) {
+  // Every window KIFF's Card has: a figure the owner agreed is signed in its own window, and the same figure they didn't is
+  // refused, whatever its shape. These were four checks of their own once (a lifetime count, a lifetime sum, a day's total
+  // twice, a count beside an amount), which refused a Card the owner had agreed too.
+  const refused = (code: string) => ({ outcome: "answered", code });
+  const WINDOWED: Row[] = [
+    ...((): Row[] => {
+      const send = { tools: [T.send], connections: [{ name: "send_reply_k3", class: "write" }] };
+      const count = (window: string, limit: number, more: Record<string, unknown> = {}) => ({ quantity: "count", window, limit, ...more });
+      const card = (over: string, aggregates: unknown[], id = "c") => ({ id, subject: "refunds-x", on_exceed: over, grants: [{ action: "send_reply_k3" }], aggregates });
+      const rule = (over: string, ...limits: unknown[]) => [{ tool: "send_reply", over, ...(limits.length ? { limits } : {}) }];
+      const no = (answer: string) => ({ outcome: "answered", answer: expect.stringContaining(answer) });
+      const said: Record<string, string> = { calendar_day: "a day", rolling_1h: "in any hour", rolling_24h: "in any 24 hours", rolling_7d: "in any 7 days", lifetime: "in all" };
+      return [
+        ...[...CARD_WINDOWS].flatMap((window): Row[] => [
+          { n: `W1 ${window} agreed`, ...send, rules: rule("refuse", count(window, 40)), text: `Sends up to 40 replies ${said[window]}, then stops.`, cards: [card("refuse", [count(window, 40)])], want: { outcome: "sign" }, why: "the owner agreed this total in this window" },
+          { n: `W2 ${window} not agreed`, ...send, rules: rule("refuse"), text: "Sends replies.", cards: [card("refuse", [count(window, 40)])], want: no(`a limit the owner never agreed: 40 on count, per ${window}.`), why: "nobody agreed this total" },
+          { n: `W3 ${window} at another figure`, ...send, rules: rule("refuse", count(window, 40)), text: `Sends up to 40 replies ${said[window]}, then stops.`, cards: [card("refuse", [count(window, 50)])], want: no(`{quantity: "count", window: "${window}", limit: 40}`), why: "the figure on the Card is the agreed one, exactly" },
+          { n: `W4 ${window} on a Card that asks`, ...send, rules: rule("refuse", count(window, 40)), text: `Sends up to 40 replies ${said[window]}, then stops.`, cards: [card("owner", [count(window, 40)])], want: refused("rules_on_exceed"), why: "past it, they said it stops" },
+        ]),
+        { n: "W5 asks past 20 a day, never past 50", ...send, rules: rule("refuse", count("calendar_day", 20, { over: "ask" }), count("calendar_day", 50)), text: "Sends replies: asks you past 20 a day, and never sends more than 50 a day.",
+          cards: [card("owner", [count("calendar_day", 20)], "asks"), card("refuse", [count("calendar_day", 50)], "stops")], want: { outcome: "sign" }, why: "an ask and a refusal on one day are two limits, and both hold" },
+        { n: "W6 the two figures swapped", ...send, rules: rule("refuse", count("calendar_day", 20, { over: "ask" }), count("calendar_day", 50)), text: "Sends replies: asks you past 20 a day, and never sends more than 50 a day.",
+          cards: [card("owner", [count("calendar_day", 50)], "asks"), card("refuse", [count("calendar_day", 20)], "stops")], want: refused("rules_on_exceed"), why: "it would stop at 20, where they said it asks" },
+        { n: "W7 only the ask on the Cards", ...send, rules: rule("refuse", count("calendar_day", 20, { over: "ask" }), count("calendar_day", 50)), text: "Sends replies: asks you past 20 a day, and never sends more than 50 a day.",
+          cards: [card("owner", [count("calendar_day", 20)], "asks")], want: refused("rules_figures"), why: "the 50 they agreed is on no Card" },
+        { n: "W8 a second total on the day", ...send, rules: rule("refuse", count("calendar_day", 50)), text: "Sends up to 50 replies a day.",
+          cards: [card("owner", [count("calendar_day", 20)], "asks"), card("refuse", [count("calendar_day", 50)], "stops")], want: refused("rules_on_exceed"), why: "it would ask at 20, where they said it goes ahead to 50" },
+        { n: "W28 a second total on the day, stopping too", ...send, rules: rule("refuse", count("calendar_day", 50)), text: "Sends up to 50 replies a day.",
+          cards: [card("refuse", [count("calendar_day", 20)], "first"), card("refuse", [count("calendar_day", 50)], "stops")], want: { ...no("50 as a day's total on count, and a Card covering it has 20"), code: "rules_figures" }, why: "a day's total twice, the second one nobody agreed" },
+        // "Do this for each one": no figure said, so none on the Card but KIFF's own count, as KIFF's draft gives it.
+        { n: "W22 each one, with no figure", ...send, rules: rule("refuse"), text: "Sends a reply to each one.", cards: [{ ...card("owner", [guard]), grants: [{ action: "send_reply_k3", gate: "none" }] }], want: { outcome: "sign" }, why: "a job with no number in it is complete" },
+        { n: "W23 each one, with a figure of the Card's own", ...send, rules: rule("refuse"), text: "Sends a reply to each one.", cards: [{ ...card("owner", [guard, count("calendar_day", 20)]), grants: [{ action: "send_reply_k3", gate: "none" }] }], want: no("a limit the owner never agreed: 20 on count"), why: "nobody agreed the 20" },
+        { n: "W24 each one, on a Card KIFF closes", ...send, rules: rule("refuse"), text: "Sends a reply to each one.", cards: [{ ...card("owner", [guard]), grants: [{ action: "send_reply_k3", gate: "closed" }] }], want: refused("gate_closed"), why: "they agreed it goes ahead, and no call would" },
+        { n: "W25 a write nobody reviewed, asking each time", ...send, rules: rule("ask"), text: "Asks you before each reply.", cards: [{ ...card("owner", [guard]), grants: [{ action: "send_reply_k3", opens: [{ class: "irreversible" }], gate: "asks" }] }], want: { outcome: "sign" }, why: "each call asks, with no total" },
+        { n: "W26 every payment asks, with no total", tools: [T.refund], connections: [{ name: "refund_charge_k3", class: "money" }], rules: [{ tool: "refund_charge", over: "ask" }], text: "Refunds: asks you each time.",
+          cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }], gate: "asks", tool_class: "money" }], aggregates: [guard] }], want: { outcome: "sign" }, why: "ask me before every payment is a whole answer" },
+        { n: "W27 a payment that goes ahead with no figure", tools: [T.refund], connections: [{ name: "refund_charge_k3", class: "money" }], rules: [{ tool: "refund_charge", over: "refuse" }], text: "Refunds each one.",
+          cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }], gate: "asks", tool_class: "money" }], aggregates: [guard] }], want: refused("rules_money_unopened"), why: "money runs alone only inside a total they signed" },
+      ];
+    })(),
+    // Money: its Cards are built from the agreed rules (moneyChecked), so each case is the same rule against its own Cards
+    // and against Cards with a total beside them the owner never agreed.
+    ...((): Row[] => {
+      const conns = [{ name: "refund_charge_k3", class: "money" }];
+      const each = { quantity: "sum(amount)", window: "call", limit: 5000 };
+      const sum = (window: string, limit: number, more: Record<string, unknown> = {}) => ({ quantity: "sum(amount)", window, limit, ...more });
+      const cardsOf = (limits: unknown[], over = "refuse") => {
+        const got = cardsFromRules([grant({ status: "connected" }, { tools: [T.refund] }) as unknown as ApprovalGrant], [{ tool: "refund_charge", over, limits } as AgreedRule], "refunds-x")[0]!;
+        return "cards" in got ? got.cards : [];
+      };
+      const money = (n: string, limits: unknown[], text: string, more?: unknown): Row => {
+        const cards = cardsOf(limits) as unknown as Array<{ aggregates: unknown[] }>;
+        return { n, tools: [T.refund], connections: conns, rules: [{ tool: "refund_charge", over: "refuse", limits }], text,
+          cards: more ? cards.map((c, i) => (i === 0 ? { ...c, aggregates: [...c.aggregates, more] } : c)) : cards,
+          want: more ? refused("money_cards") : { outcome: "sign" }, why: more ? "a total beside the agreed ones" : "exactly what the owner agreed" };
+      };
+      const daily = [each, sum("calendar_day", 20_000)], text = "Refunds up to €50 each and €200 a day.";
+      return [
+        money("W9 money: €200 a week", [each, sum("rolling_7d", 20_000)], "Refunds up to €50 each and €200 in any 7 days."),
+        money("W10 money: €200 in all", [each, sum("lifetime", 20_000)], "Refunds up to €50 each and €200 in all."),
+        money("W11 money: asks past €50 a day, never past €200", [sum("calendar_day", 5000, { over: "ask" }), sum("calendar_day", 20_000)], "Refunds: asks you past €50 a day, and never more than €200 a day."),
+        money("W12 money: €200 a day", daily, text),
+        money("W21 money: €200 a day and 5 refunds a day", [...daily, { quantity: "count", window: "calendar_day", limit: 5 }], "Refunds up to €50 each, €200 a day and 5 refunds a day."),
+        money("W13 money: a week's total nobody agreed", daily, text, sum("rolling_7d", 90_000)),
+        money("W14 money: a lifetime total nobody agreed", daily, text, sum("lifetime", 1_000_000)),
+        money("W15 money: a lifetime count nobody agreed", daily, text, { quantity: "count", window: "lifetime", limit: 1 }),
+        money("W16 money: a second day's total nobody agreed", daily, text, sum("calendar_day", 5000)),
+        money("W17 money: a count of its calls nobody agreed", daily, text, { quantity: "count", window: "calendar_day", limit: 1000 }),
+        money("W18 money: 10,000 calls a day, not marked as KIFF's", daily, text, { quantity: "count", window: "calendar_day", limit: 10_000 }),
+        money("W19 money: a count for each item nobody agreed", daily, text, { quantity: "count", window: "lifetime", limit: 1, per: "charge" }),
+      ];
+    })(),
+    // The same shapes on a money tool whose rule asks each time and sums nothing, so no Card is built from it.
+    ...[{ quantity: "sum(amount)", window: "lifetime", limit: 1_000_000 }, { quantity: "count", window: "calendar_day", limit: 1000 }, { quantity: "count", window: "calendar_day", limit: 1, per: "payment_intent" },
+      { quantity: " SUM(amount) ", window: " Lifetime ", limit: 1, per: " " }].map((extra, i): Row => ({
+      n: `W20.${i + 1} money that asks each time, with a total nobody agreed`, tools: [T.refund], connections: [{ name: "refund_charge_k3", class: "money" }],
+      rules: [{ tool: "refund_charge", over: "ask" }], text: "Refunds: asks you each time.",
+      cards: [{ id: "c", subject: "refunds-x", on_exceed: "owner", grants: [{ action: "refund_charge_k3", opens: [{ class: "money" }], gate: "asks", tool_class: "money" }], aggregates: [extra] }],
+      want: refused("rules_money_unopened"), why: "each refund asks, and the draft adds a total of its own" })),
+  ];
+  for (const row of [...ROWS, ...WINDOWED]) {
     it(`row ${row.n}: ${row.why}`, async () => {
       const r = await run(row);
       expect(r).toMatchObject(row.want);
@@ -7109,9 +7661,9 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
     // Run 10: a read agreed at 500 a day was signed on KIFF's own count alone.
     { n: "E2 run 10 a read agreed at 500 a day, drafted with KIFF's count only", tools: [T.list], rules: [{ tool: "list_charges", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 500 }] }], text: "Reads charges: up to 500 a day.",
       cards: [reads("refuse", { gate: "none" })], want: { outcome: "answered", answer: expect.stringContaining("500 as a day's total on count, and a Card covering it has 10000") }, why: "the owner's 500 a day is on the Card, not only KIFF's ceiling" },
-    // Run 12: a read agreed as going ahead, moved to a Card that asks the owner for each one, with no new agreement.
+    // Run 12: a read agreed as going ahead, on a Card that asks the owner for each one.
     { n: "E2 run 12 a read agreed as going ahead, drafted as asking", tools: [T.list], rules: [{ tool: "list_charges", over: "refuse" }], text: "Reads charges.",
-      cards: [reads("owner", { gate: "asks" })], want: { outcome: "answered", answer: expect.stringContaining("refuses past its limit, and the draft's Card for it has on_exceed \"owner\"") }, why: "what's signed is what was agreed: a read the owner let go ahead doesn't ask them each time" },
+      cards: [reads("owner", { gate: "asks" })], want: { outcome: "sign" }, why: "KIFF's line says that it asks, and that line is what's signed" },
   ];
   for (const row of E2) {
     it(`row ${row.n}: ${row.why}`, async () => {
@@ -7119,4 +7671,427 @@ describe("E1: the approval invariant, every agreed condition in the signed Cards
       expect(r).toMatchObject(row.want);
     });
   }
+});
+
+// The Cards KIFF wrote from the rules a person agreed (agreed-rules.ts): Approve holds KIFF's own reading of them to the
+// notice, and takes no yes where any part of that is missing.
+describe("a draft KIFF made from the rules", () => {
+  const SAID = "Refund customers when they ask. Up to €50 is fine, above that ask me. Never more than €200 a day.";
+  const refund: CardRule = { tool: "refund_charge", each_call: "runs", limits: [
+    { of: "sum(amount)", most: 5000, currency: "EUR", window: "each", past: "asks" },
+    { of: "sum(amount)", most: 20000, currency: "EUR", window: "calendar_day", past: "refused" }] };
+  const read: CardRule = { tool: "list_charges", each_call: "runs" };
+  const RULES = [{ ...refund, asked: "Refund customers when they ask" }, { ...read, asked: "when they ask" }];
+  const HOLDS: HeldTool[] = [{ action: "list_charges_k3", each_call: "runs", limits: [] }, { action: "refund_charge_k3", each_call: "runs", limits: refund.limits! }];
+  const card = (id: string, action: string, on_exceed: string, more: object) => ({ id, subject: "refunds-x", on_exceed, grants: [{ action }], aggregates: [], ...more });
+  const CARDS = [card("reads", "list_charges_k3", "owner", {}), card("each", "refund_charge_k3", "owner", { grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }] }),
+    card("day", "refund_charge_k3", "refuse", { grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20000, window: "calendar_day" }] })];
+  const opened = async (draft: Record<string, unknown> = {}, shown: { rules?: unknown[]; said?: string } = {}) => {
+    const s = services();
+    s.grants = [grant({ status: "connected", title: "Stripe" }, { tools: [{ tool: "refund_charge", name: "refund_charge_k3" }, { tool: "list_charges", name: "list_charges_k3", read_only: true }] })];
+    s.connections = [{ name: "refund_charge_k3", class: "money" }, { name: "list_charges_k3", class: "read", read_only: true }];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards: CARDS, rules: [refund, read], rules_digest: rulesDigest([refund, read]), holds: HOLDS, ...draft } as never;
+    const w = await world(s, { draft: "drf_1" }, { rules: false, asShown: true, said: shown.said ?? SAID });
+    w.agents.show(w.stored, { type: "notice", id: "rules-a", tone: "info", text: "Refunds customers who ask.", rules: shown.rules ?? RULES });
+    w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_1", draft: "drf_1" });
+    const tap = async (version = "v3") => (await w.call("POST", `/v1/tafs/${COACH}/components/a2/approval`, { grant: "g_1", draft: "drf_1", shown_draft: version })).body;
+    return { s, w, tap };
+  };
+
+  it("takes no yes where KIFF doesn't say what its Cards hold, or says it in a shape nobody here knows", async () => {
+    for (const holds of [undefined, null, [], [{ action: "refund_charge_k3", each_call: "runs" }]]) {
+      const { tap } = await opened({ holds });
+      expect([holds, (await tap()).outcome]).toEqual([holds, holds?.length === 0 ? "answered" : "read_again"]);
+    }
+  });
+
+  it("signs the Cards KIFF wrote from the notice's own rules", async () => {
+    expect(await (await opened()).tap()).toMatchObject({ outcome: "sign", ask: { step: "cards" } });
+  });
+
+  it("signs nothing made from other rules than the newest notice's, whatever the Cards say", async () => {
+    const other = [{ ...refund, limits: [refund.limits![0]!, { ...refund.limits![1]!, most: 50000 }] }, read];
+    const r = await (await opened({ rules: other, rules_digest: rulesDigest(other) })).tap();
+    expect(r).toMatchObject({ outcome: "answered" });
+    expect(r.answer).toContain("made from other rules");
+  });
+
+  it("signs no Card that says something else than its rule, and Coach hears each way it does", async () => {
+    const wrong = structuredClone(HOLDS);
+    wrong[1]!.limits[1]!.most = 50000;
+    const r = await (await opened({ holds: wrong })).tap();
+    expect(r).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_rules_figures("refund_charge") });
+    expect(r.answer).toContain('"most":20000');
+    expect(r.answer).toContain('"most":50000');
+    const asks = await (await opened({ holds: [HOLDS[0], { ...HOLDS[1], each_call: "asks", limits: [refund.limits![1]] }] })).tap();
+    expect(asks).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_rules_on_exceed("refund_charge") });
+    expect(asks.answer).toContain("KIFF will ask before every call of it");
+  });
+
+  it("signs no Cards Coach wrote by hand under such a notice, and no Cards of rules under none", async () => {
+    const byHand = await (await opened({ rules: undefined, rules_digest: undefined, holds: undefined })).tap();
+    expect(byHand).toMatchObject({ outcome: "answered" });
+    expect(byHand.answer).toContain("written by hand");
+    const none = await (await opened({}, { rules: [{ tool: "refund_charge", over: "ask" }, { tool: "list_charges", over: "ask" }] })).tap();
+    expect(none.answer).toContain("no notice in this conversation shows them");
+    const odd = await (await opened({}, { rules: [...RULES, { tool: "x", each_call: "runs", for: "ever" }] })).tap();
+    expect(odd).toMatchObject({ outcome: "answered" });
+    expect(odd.answer).toContain("can't read whole");
+  });
+
+  it("signs nothing still missing what only its person's session can say", async () => {
+    expect(await (await opened({ missing: ["suggested"] })).tap()).toMatchObject({ outcome: "read_again" });
+  });
+
+  describe("one that buys", () => {
+    const home = { line1: "12 rue Oberkampf", postal_code: "75011", city: "Paris", country: "FR" };
+    const pay: CardRule = { tool: "browse_pay", each_call: "runs", limits: [{ of: "sum(total)", most: 3000, currency: "EUR", window: "each", past: "refused" }],
+      purchase: { currency: "EUR", ways: ["card_on_page"], categories: ["book_stores"] } };
+    const buying = async (saved: unknown[], draft: Record<string, unknown> = {}) => {
+      const t = await opened({ rules: [pay], rules_digest: rulesDigest([pay]), holds: [{ action: "browse_pay", each_call: "asks", limits: pay.limits, purchase: pay.purchase, deliver_to: home }],
+        cards: [card("buys", "browse_pay", "owner", { grants: [{ action: "browse_pay", opens: [{ class: "money" }], purchase: { mode: "ask_each_time", currency: "EUR", per_purchase: 3000, ways: ["card_on_page"], categories: ["book_stores"], deliver_to: home } }] })], ...draft },
+        { rules: [{ ...pay, asked: "Buy books" }], said: "Buy books up to €30" });
+      t.s.grants = [grant({ status: "connected" }, { tools: [{ tool: "browse_pay", name: "browse_pay" }] })];
+      if (saved.length) await t.w.coach.put(buyingKey("t_acme"), { version: 1, profile: { buyer: { name: "A. Martin" }, deliver_to: saved } }, new Date("2099-01-01T00:00:00Z"));
+      return t;
+    };
+
+    it("signs one delivered to the address its person saved, and no other", async () => {
+      expect(await (await buying([home])).tap()).toMatchObject({ outcome: "sign" });
+      const r = await (await buying([{ ...home, line1: "3 quai Perrache" }])).tap();
+      expect(r).toMatchObject({ outcome: "answered" });
+      expect(r.answer).toContain("another address than the one the owner saved");
+      expect(r.answer).not.toMatch(/Oberkampf|Perrache/);
+    });
+
+    it("sends the saved address from its person's session, and asks for one where none is saved", async () => {
+      const t = await buying([home], { missing: ["suggested", "deliver_to"] });
+      const asked: Completing[] = [];
+      t.s.complete = (_id, body) => { asked.push(body); return new Response("{}", { status: 409 }); };
+      await t.w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
+      expect(asked).toEqual([{ version: "v3", suggested: [], deliver_to: home }]);
+      const none = await (await buying([], { missing: ["suggested", "deliver_to"] })).tap();
+      expect(none).toMatchObject({ outcome: "answered" });
+      expect(none.answer).toContain("save the one it's for in Settings, Buying");
+    });
+  });
+
+  describe("finished on its person's own session, as the chat is read", () => {
+    /** KIFF completing the draft: the marks it's told go on what its Cards hold, at a new version. */
+    const kiff = (s: Services, asked: Completing[], unheld?: Completing["suggested"]) => {
+      s.complete = (id, body) => {
+        asked.push(body);
+        if (unheld && asked.length === 1) return new Response(JSON.stringify({ error: "suggested_not_held", unheld }), { status: 422 });
+        const holds = HOLDS.map((h) => {
+          const rule = h.action === "refund_charge_k3" ? refund : read;
+          const of = body.suggested.filter((m) => m.tool === rule.tool);
+          return { ...h, ...(of.some((m) => m.limit === undefined) ? { suggested: true } : {}), limits: h.limits.map((l, i) => (of.some((m) => m.limit === i) ? { ...l, suggested: true } : l)) };
+        });
+        s.drafts[id] = { ...s.drafts[id]!, version: "v4", missing: undefined, holds } as never;
+        return new Response(JSON.stringify({ id, ...s.drafts[id] }), { status: 200 });
+      };
+    };
+    const read1 = (w: Awaited<ReturnType<typeof world>>) => w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
+
+    it("says nothing was Coach's idea where the words and the figures are the person's, and only the new version signs", async () => {
+      const { s, w, tap } = await opened({ missing: ["suggested"] });
+      const asked: Completing[] = [];
+      kiff(s, asked);
+      await read1(w);
+      expect(asked).toEqual([{ version: "v3", suggested: [] }]);
+      expect(await tap("v3")).toMatchObject({ outcome: "read_again" });
+      expect(await tap("v4")).toMatchObject({ outcome: "sign" });
+      await read1(w);
+      expect(asked).toHaveLength(1);
+    });
+
+    it("says which were: a figure they never wrote, and a tool whose words aren't theirs, whatever Coach marked", async () => {
+      const { s, w, tap } = await opened({ missing: ["suggested"] }, { said: "Refund customers when they ask, up to €50 each.", rules: [RULES[0], { ...read, asked: "look up each charge" }] });
+      const asked: Completing[] = [];
+      kiff(s, asked);
+      await read1(w);
+      expect(asked[0]!.suggested).toEqual([{ tool: "refund_charge", limit: 1 }, { tool: "list_charges" }]);
+      expect(await tap("v4")).toMatchObject({ outcome: "sign" });
+    });
+
+    it("says a mark again without the ones no Card holds", async () => {
+      const { s, w } = await opened({ missing: ["suggested"] }, { said: "Refund customers when they ask." });
+      const asked: Completing[] = [];
+      kiff(s, asked, [{ tool: "refund_charge", limit: 0 }]);
+      await read1(w);
+      expect(asked.map((a) => a.suggested)).toEqual([[{ tool: "refund_charge", limit: 0 }, { tool: "refund_charge", limit: 1 }], [{ tool: "refund_charge", limit: 1 }]]);
+    });
+
+    it("says nothing of a draft made from other rules, nor on a session KIFF doesn't take it from", async () => {
+      const { s, w } = await opened({ missing: ["suggested"], rules_digest: "0".repeat(64) });
+      const asked: Completing[] = [];
+      kiff(s, asked);
+      await read1(w);
+      expect(asked).toEqual([]);
+      const mine = await opened({ missing: ["suggested"] });
+      mine.s.complete = () => new Response(JSON.stringify({ error: "only one who may confirm a draft completes it" }), { status: 403 });
+      await read1(mine.w);
+      expect(await mine.tap()).toMatchObject({ outcome: "read_again" });
+    });
+  });
+});
+
+describe("a no to an approval card ends the approval, not only its card", () => {
+  const CHAT = `/v1/tafs/${COACH}/conversation`;
+  const ANSWER = `/v1/tafs/${COACH}/components/a1/answer`;
+  const waits = (over: Partial<Services> = {}) => ({ ...services(), drafts: { drf_1: { status: "draft", version: "v1", cards: ONE_CARD } }, ...over }) as Services;
+  /** Coach's turn with two cards open, as a card and a question under it: its run waits until both are answered. */
+  const two = async (s: Services, card: Record<string, unknown> = { draft: "drf_1" }) => {
+    const w = await world(s, card);
+    w.agents.ask(w.stored, { type: "questions", id: "q1", questions: [{ id: "x", text: "Which day?" }] });
+    return w;
+  };
+  const drawn = async (w: Awaited<ReturnType<typeof world>>, id = "a1") => {
+    const read = await w.call("GET", CHAT, undefined);
+    return (read.body.components as Array<{ component: { id: string }; answer?: { state: string; answer?: string; words: string } }>).findLast((c) => c.component.id === id);
+  };
+
+  it("withdraws the draft at KIFF with the person's own session, then Coach hears the no", async () => {
+    const s = waits();
+    const w = await world(s, { draft: "drf_1" });
+    const r = await w.call("POST", ANSWER, { answer: "declined" });
+    expect(r.status).toBe(200);
+    expect(s.withdrawn).toEqual(["ana drf_1 draft"]);
+    expect(s.drafts.drf_1!.status).toBe("discarded");
+    expect(w.told()).toMatchObject({ answer: "declined" });
+  });
+
+  it("takes the no on a card whose rules were never shown: the rules are asked of a yes, never of a no", async () => {
+    const s = waits();
+    const w = await world(s, { draft: "drf_1" }, { rules: false });
+    expect((await w.call("POST", ANSWER, { answer: "declined" })).status).toBe(200);
+    expect(s.withdrawn).toEqual(["ana drf_1 draft"]);
+    expect(w.told()).toMatchObject({ answer: "declined" });
+    // The same card, answered yes, is where they're asked for.
+    const yes = await world(waits({ grants: [grant({ status: "connected" })] }), { draft: "drf_1" }, { rules: false });
+    expect((await yes.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v1" })).body).toMatchObject({ outcome: "answered", answer: expect.stringContaining("no rules the owner agreed") });
+  });
+
+  it("is drawn as declined at the next read while another card of the turn still waits, and that card stays open", async () => {
+    const w = await two(waits());
+    expect((await w.call("POST", ANSWER, { answer: "declined" })).body).toMatchObject({ status: "PAUSED" });
+    // The chat has no record of it yet: the run is what says it.
+    expect(w.agents.events.get(w.stored.session)!.some((e) => e.kind === "answered" && (e.body as { id?: string }).id === "a1")).toBe(false);
+    expect((await drawn(w))?.answer).toMatchObject({ state: "answered", answer: "declined", words: "Declined" });
+    expect((await drawn(w, "q1"))?.answer).toBeUndefined();
+  });
+
+  it("refuses Approve after the no, in words, and nothing is signed or asked of KIFF", async () => {
+    for (const card of [{ draft: "drf_1" }, {}]) {
+      const s = waits();
+      const w = await two(s, card);
+      await w.call("POST", ANSWER, { answer: "declined" });
+      const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
+      expect(r.status).toBe(409);
+      expect(r.body).toMatchObject({ code: "said_no", words: "You said no to this one, so it can't be approved any more. Ask Coach for a new one." });
+      expect(s.checks).toEqual([]);
+      expect(w.told()).toMatchObject({ answer: "declined" });
+    }
+  });
+
+  it("refuses Approve after the no once the chat records it, too", async () => {
+    const w = await world(waits(), { draft: "drf_1" });
+    await w.call("POST", ANSWER, { answer: "declined" });
+    expect((await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) })).body).toMatchObject({ code: "said_no" });
+  });
+
+  it("a no KIFF doesn't take isn't shown as one: the person hears it isn't kept, and Coach hears nothing", async () => {
+    for (const over of [{ draftDown: 503 }, { withdrawDown: 503 }, { drafts: { drf_1: { status: "trying", version: "v1", cards: ONE_CARD } } }]) {
+      const w = await two(waits(over));
+      const r = await w.call("POST", ANSWER, { answer: "declined" });
+      expect(r.status).toBe(503);
+      expect(r.body).toMatchObject({ code: "no_not_kept", words: "Your no isn't kept yet, so this could still be approved. Try again in a moment." });
+      expect(w.told()).toBeUndefined();
+      expect((await drawn(w))?.answer).toBeUndefined();
+    }
+  });
+
+  it("leaves a draft approved meanwhile as it is, and says so", async () => {
+    for (const status of ["confirmed", "claimed"]) {
+      const s = waits({ drafts: { drf_1: { status, version: "v1", cards: ONE_CARD } } });
+      const w = await world(s, { draft: "drf_1" });
+      const r = await w.call("POST", ANSWER, { answer: "declined" });
+      expect(r.status).toBe(409);
+      expect(r.body).toMatchObject({ code: "already_approved", words: "Already approved" });
+      expect(s.withdrawn).toBeUndefined();
+      expect(w.told()).toBeUndefined();
+    }
+  });
+
+  it("withdraws the draft that took the card's place, not the one that's gone", async () => {
+    const s = waits({ drafts: { drf_1: { status: "replaced", replaced_by: "drf_2" }, drf_2: { status: "draft", version: "v2", cards: ONE_CARD } } });
+    const w = await world(s, { draft: "drf_1" });
+    await w.call("POST", ANSWER, { answer: "declined" });
+    expect(s.withdrawn).toEqual(["ana drf_2 draft"]);
+  });
+
+  it("a no to a card that's settled ends nothing: the new card that took its place waits as before", async () => {
+    // The card's draft was replaced, its card closed for it, and Coach shows a new one: another device still draws the old.
+    for (const later of [undefined, "q1"]) {
+      const s = waits();
+      const w = await (later ? two(s) : world(s, { draft: "drf_1" }));
+      s.drafts.drf_1 = { status: "replaced", replaced_by: "drf_2" };
+      s.drafts.drf_2 = { status: "draft", version: "v2", cards: ONE_CARD };
+      await w.call("POST", ANSWER, { answer: "failed: the Card draft is replaced" });
+      // Settled in the chat, or in the run alone while the question beside it waits.
+      expect(w.agents.events.get(w.stored.session)!.some((e) => e.kind === "answered" && (e.body as { id?: string }).id === "a1")).toBe(!later);
+      w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_1", draft: "drf_2" });
+      const r = await w.call("POST", ANSWER, { answer: "declined" });
+      expect([r.status, r.body.code]).toEqual([409, "card_not_waiting"]);
+      await w.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[approval a1] declined" });
+      expect(s.withdrawn).toBeUndefined();
+      expect(s.drafts.drf_2!.status).toBe("draft");
+      expect((await drawn(w, "a2"))?.answer).toBeUndefined();
+    }
+  });
+
+  it("a card settled in the chat ends nothing by a later no either once its run is kept no more", async () => {
+    const s = waits();
+    const w = await world(s, { draft: "drf_1" });
+    await w.call("POST", ANSWER, { answer: "failed: the sign-in was closed" });
+    w.agents.runs.splice(w.agents.runs.findIndex((x) => x.id === w.stored.id), 1);
+    expect((await w.call("POST", ANSWER, { answer: "declined" })).status).toBeGreaterThanOrEqual(400);
+    expect(s.withdrawn).toBeUndefined();
+  });
+
+  it("a no to a card whose run is over ends its own draft, and never the one that took its place", async () => {
+    for (const replaced of [false, true]) {
+      const s = waits();
+      const w = await world(s, { draft: "drf_1" });
+      s.drafts.drf_2 = { status: "draft", version: "v2", cards: ONE_CARD };
+      if (replaced) s.drafts.drf_1 = { status: "replaced", replaced_by: "drf_2" };
+      w.agents.runs.find((x) => x.id === w.stored.id)!.status = "COMPLETED";
+      const r = await w.call("POST", ANSWER, { answer: "declined" });
+      expect([r.status, r.body.code]).toEqual([409, replaced ? "card_not_waiting" : "said_no"]);
+      expect(s.withdrawn).toEqual(replaced ? undefined : ["ana drf_1 draft"]);
+      expect(s.drafts.drf_2!.status).toBe("draft");
+    }
+  });
+
+  it("a card shown again under its id while the first one's answer is kept is drawn open, not as the first was answered", async () => {
+    const s = waits();
+    const w = await two(s);
+    await w.call("POST", ANSWER, { answer: "declined" });
+    s.drafts.drf_2 = { status: "draft", version: "v1", cards: ONE_CARD };
+    w.agents.ask(w.stored, { type: "approval", id: "a1", grant: "g_1", draft: "drf_2" });
+    expect((await drawn(w))?.answer).toBeUndefined();
+  });
+
+  it("a no of somebody who can't approve it is their own answer alone: the draft stays for those who can", async () => {
+    const s = waits();
+    const w = await world(s, { draft: "drf_1" });
+    expect((await w.call("POST", ANSWER, { answer: "declined" }, {}, undefined, "ana-ro")).status).toBe(200);
+    expect(s.withdrawn).toBeUndefined();
+    expect(s.drafts.drf_1!.status).toBe("draft");
+    expect(w.told()).toMatchObject({ answer: "declined" });
+  });
+
+  it("the no written as a message withdraws it the same way, and isn't kept when KIFF doesn't take it", async () => {
+    const s = waits({ withdrawDown: 503 });
+    const w = await two(s);
+    const refused = await w.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[approval a1] declined" });
+    expect(refused.body).toMatchObject({ code: "no_not_kept" });
+    expect(w.told()).toBeUndefined();
+    delete s.withdrawDown;
+    await w.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[approval a1] declined" });
+    expect(s.drafts.drf_1!.status).toBe("discarded");
+    expect(w.told()).toMatchObject({ answer: "declined" });
+  });
+
+  it("the same no sent again is answered as kept, and any other answer to a card that's settled hears why in words", async () => {
+    const w = await two(waits());
+    const first = await w.call("POST", ANSWER, { answer: "declined" });
+    const again = await w.call("POST", ANSWER, { answer: "declined" });
+    expect([again.status, again.body]).toEqual([first.status, first.body]);
+    const late = await w.call("POST", ANSWER, { answer: "failed: the sign-in was closed" });
+    expect(late.status).toBe(409);
+    expect(late.body).toMatchObject({ code: "card_not_waiting", words: "This isn't waiting for an answer any more. Read the chat again to see where it stands." });
+  });
+
+  it("no yes to anything else is touched: a question's answer, and a card that didn't go through, withdraw nothing", async () => {
+    const s = waits();
+    const w = await two(s);
+    await w.call("POST", `/v1/tafs/${COACH}/components/q1/answer`, { answer: { x: "Monday" } });
+    await w.call("POST", ANSWER, { answer: "failed: the sign-in was closed" });
+    expect(s.withdrawn).toBeUndefined();
+    expect(s.drafts.drf_1!.status).toBe("draft");
+  });
+
+  it("a no to a change of a taf at work drops the change, and the version people have goes on", async () => {
+    const REFUNDS = "taf-aaaa0000000000000000";
+    const s = waits();
+    const w = await world(s, { draft: "drf_1" });
+    w.tafs.held.set(`t_acme#${REFUNDS}`, { id: REFUNDS, name: "Refunds", job: "refunds", kiffAgent: "refunds-x", nameClaim: "r2", created: "2026-10-15T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", REFUNDS, {} as never);
+    w.agents.versions.set(`t_acme|${REFUNDS}`, [
+      { n: 1, note: "Started by Setup", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+      { n: 2, note: "Reads a charge first", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false, revisions: ["rev_2"], draft: "drf_1" },
+    ]);
+    const versions = async () => (await w.call("GET", `/v1/tafs/${REFUNDS}/versions`, undefined)).body;
+    await w.agents.api.beginSwitch("t_acme", REFUNDS, 2, "drf_1");
+    expect((await versions()).switching).toBeDefined();
+    await w.call("POST", ANSWER, { answer: "declined" });
+    const after = await versions();
+    expect(after.switching).toBeUndefined();
+    expect((after.versions as Array<{ n: number; live: boolean }>).filter((v) => v.live).map((v) => v.n)).toEqual([1]);
+    expect(s.drafts.drf_1!.status).toBe("discarded");
+  });
+
+  it("a report that comes after the no says what happened to the call, and signs nothing", async () => {
+    const s = waits();
+    const w = await two(s);
+    const asked = await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_digest: sha256(grant().request) });
+    await w.call("POST", ANSWER, { answer: "declined" });
+    const r = await w.call("POST", `${ASK}/${asked.body.ask}`, { result: "failed", why: "the draft is withdrawn" }, { "kiff-device-signature": "sig" });
+    expect(r.body.code).not.toBe("said_no");
+    expect(w.told()).toMatchObject({ answer: "declined" });
+    expect(s.drafts.drf_1!.status).toBe("discarded");
+  });
+
+  it("a job with two apps: a no to the lower of its two cards is kept, and the upper one isn't left to be approved by itself", async () => {
+    const s = waits();
+    const w = await world(s, { draft: "drf_1" });
+    s.grants.g_2 = grant({ id: "g_2" });
+    w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_2", draft: "drf_1" });
+    const r = await w.call("POST", `/v1/tafs/${COACH}/components/a2/answer`, { answer: "declined" });
+    // The upper card has no answer yet, so the run still waits: the no is kept and drawn all the same.
+    expect([r.status, r.body.status]).toEqual([200, "PAUSED"]);
+    expect((await drawn(w, "a2"))?.answer).toMatchObject({ answer: "declined" });
+    expect(s.withdrawn).toEqual(["ana drf_1 draft"]);
+    // Both cards were one draft's: Approve on the upper signs nothing, and says that Coach can be asked for a new one.
+    const upper = await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_digest: sha256(grant().request) });
+    expect(upper.body).toMatchObject({ outcome: "answered", answer: expect.stringMatching(/^failed: the Card draft is discarded/), note: expect.stringContaining("Ask Coach for a new one") });
+    // The next read closes the upper card as well, on every device: nothing of that draft is left to tap.
+    expect((await drawn(w))?.answer?.state).toBe("answered");
+    expect((await drawn(w, "a2"))?.answer).toMatchObject({ answer: "declined" });
+    expect((await w.call("POST", `/v1/tafs/${COACH}/components/a2/approval`, { grant: "g_2", draft: "drf_1", shown_digest: sha256(grant().request) })).body).toMatchObject({ code: "said_no" });
+  });
+
+  it("a no to one of two approvals of different drafts leaves the other as it stands", async () => {
+    const s = waits();
+    s.drafts.drf_9 = { status: "draft", version: "v1", cards: ONE_CARD };
+    const w = await world(s, { draft: "drf_1" });
+    w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_2", draft: "drf_9" });
+    await w.call("POST", `/v1/tafs/${COACH}/components/a2/answer`, { answer: "declined" });
+    expect(s.withdrawn).toEqual(["ana drf_9 draft"]);
+    expect(s.drafts.drf_1!.status).toBe("draft");
+    expect((await drawn(w))?.answer).toBeUndefined();
+    expect((await w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_digest: sha256(grant().request) })).body.outcome).not.toBe("answered");
+  });
+
+  it("a card Coach shows for a new draft after the no can be approved", async () => {
+    const s = waits();
+    const w = await world(s, { draft: "drf_1" });
+    await w.call("POST", ANSWER, { answer: "declined" });
+    s.drafts.drf_2 = { status: "draft", version: "v1", cards: ONE_CARD };
+    w.agents.ask(w.stored, { type: "approval", id: "a1", grant: "g_1", draft: "drf_2" });
+    const r = await w.call("POST", ASK, { grant: "g_1", draft: "drf_2", shown_digest: sha256(grant().request) });
+    expect(r.status).toBe(200);
+    expect(r.body.code).not.toBe("said_no");
+  });
 });

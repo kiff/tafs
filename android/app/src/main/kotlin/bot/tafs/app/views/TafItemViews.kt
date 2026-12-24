@@ -370,15 +370,18 @@ internal fun ItemPreview(preview: TafItem.Preview) {
 /** Reads an item's picture (`preview.src`) for its card: the app's own, through tafs cloud. None in a preview or a test: its words stand. */
 internal val LocalItemPicture = compositionLocalOf<(suspend (String) -> ByteArray?)?> { null }
 
-/** A picture's bytes as a bitmap, read down to at most 2,048 pixels a side; null if they aren't a picture. */
-internal fun itemBitmap(bytes: ByteArray): ImageBitmap? = try {
+/**
+ * A picture's bytes as a bitmap, read down to at most [maxSide] pixels a side (2,048 unless a smaller one is asked, as a chat's
+ * photo tile does); null if they aren't a picture.
+ */
+internal fun itemBitmap(bytes: ByteArray, maxSide: Int = 2048): ImageBitmap? = try {
   val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
   android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
   if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
     null
   } else {
     var sample = 1
-    while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 2048) sample *= 2
+    while (maxOf(bounds.outWidth, bounds.outHeight) / sample > maxSide.coerceIn(1, 2048)) sample *= 2
     val options = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
     android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)?.asImageBitmap()
   }

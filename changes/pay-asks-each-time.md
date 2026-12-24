@@ -1,0 +1,1 @@
+- **tafs cloud:** a purchase that asks you each time now says so in every line of its rules, never "goes ahead without asking you". See [docs/coach.md](docs/coach.md).

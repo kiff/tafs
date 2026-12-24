@@ -139,11 +139,8 @@ fun CoachScreen(
               // app's own, when none came).
               state.coachCloudId == null && start != null && start.cardStep(biometry) ->
                 ComposerLock(start.words?.locked?.ifBlank { null } ?: Words.Coach.Tools.writeAfter)
-              // Coach exists but its tools themselves are still to give: one locked line, which opens the step (tafs cloud's `row`,
-              // or the row's own title, as on the iPhone). When only Cards for newer tools are missing, typing stays open, and so it
-              // does while Coach talks first (tafs cloud's `talks_first`): its tools are asked when its plan first needs one.
-              state.coachCloudId != null && tools != null && tools.toGive && tools.connect != null && !tools.talksFirst ->
-                ComposerLock(tools.step?.row?.ifBlank { null } ?: Words.Coach.Tools.title) { toolsOpen = true }
+              // Once Coach exists its box stays open while its tools are to give: Coach talks first, for every account, and asks for
+              // its tools when its plan first needs one (tafs cloud serves `talks_first` on every tools step).
               else -> null
             }
             // Coach's tools card: asked for, and not behind the open step, which draws the same words and its own Give. With no step
@@ -740,6 +737,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
         } else if (c.draft != null && draft?.confirmed != true) {
           when {
             signsCard -> {
+              ServedWords(c)
               Eyebrow(Words.Card.itsCard)
               when {
                 draft != null -> {
@@ -1060,7 +1058,10 @@ private fun NoAppApproval(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft
   when {
     words != null -> {
       Text(words.title, style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag(NO_APP_TITLE))
-      Text(words.text, style = scaled(14, color = Theme.ink), modifier = Modifier.testTag(NO_APP_TEXT))
+      words.text?.let { Text(it, style = scaled(14, color = Theme.ink), modifier = Modifier.testTag(NO_APP_TEXT)) }
+      ServedWords(c)
+      // Its Cards, in KIFF's own lines (a phone line's number and price): what the fingerprint signs, drawn as any Card's.
+      if (draft != null && !draft.cards.isNullOrEmpty() && noAppOffered(c, draft) != null) Box(Modifier.testTag(NO_APP_CARDS)) { DraftCardsView(draft) }
       // And the phone's own read of KIFF's draft, which the fingerprint signs: until it's read, or if it isn't what the words say
       // (a Card, signed already, another version), no Approve.
       val id = c.draft
@@ -1102,7 +1103,28 @@ private fun NoAppApproval(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft
 }
 
 internal const val NO_APP_TITLE = "approval.no-app-title"
+internal const val CARD_SERVED_WORDS = "approval.served-words"
+
+/** The most of tafs cloud's line a card draws, in characters and in lines: past either it's cut, never run into the Card. */
+internal const val SERVED_WORDS_MAX = 160
+private const val SERVED_WORDS_LINES = 3
+
+/**
+ * tafs cloud's own line on an approval card it marks as signing (`signs.words`), such as what the taf hands its result to: drawn
+ * as served, plain text, above the Card and apart from KIFF's lines (never under the Card's heading or in its style), so it's read
+ * before the fingerprint and never taken for a term. It signs nothing. None served, or words that draw nothing: nothing is drawn.
+ */
+@Composable
+private fun ServedWords(c: SetupComponent) {
+  c.signs?.words?.takeIf(bot.tafs.app.kiff.KiffMapping::shows)?.let(bot.tafs.app.kiff.KiffMapping::visible)?.let {
+    Text(
+      it.take(SERVED_WORDS_MAX), style = scaled(13, FontWeight.Medium, Theme.dim), maxLines = SERVED_WORDS_LINES,
+      overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 6.dp).testTag(CARD_SERVED_WORDS),
+    )
+  }
+}
 internal const val NO_APP_TEXT = "approval.no-app-text"
+internal const val NO_APP_CARDS = "approval.no-app-cards"
 internal const val NO_APP_DRAFT_DIFFERS = "approval.no-app-draft-differs"
 
 /** A no-app card tafs cloud marked as nothing to sign: said at once ([AppModel.unsignableNoAppCard]). */

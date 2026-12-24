@@ -2,10 +2,10 @@ import { generateKeyPairSync, sign } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { coachConnect, type CoachStore, extendUpdate, OP_ARG, serveMCP, TOOLS as COACH_TOOLS } from "../src/cloud/coach.js";
-import { CONTROL_TRANSPORT_HEADER, type Deps, handle, itemsReach, rasterType, SETUP_JOB, sweepOpenItems, type Taf } from "../src/cloud/handler.js";
+import { SETUP_JOB } from "../src/cloud/definition-of.js";
+import { CONTROL_TRANSPORT_HEADER, type Deps, handle, itemsReach, rasterType, sweepOpenItems, type Taf } from "../src/cloud/handler.js";
 import { ITEM_LIMITS, type Reach, shownToMembers, tafReach } from "../src/cloud/items.js";
-import { itemCardsTaf } from "../src/cloud/handler.js";
-import { ITEM_CARD_BODIES, ITEM_CARD_CHECKS, ITEM_CONNECTIONS, ITEM_TOOLS, itemCardsCheck, itemCardsRefusal, itemConnectionOf, itemConnections, ITEM_LINES, itemToolsPlan, type ItemsMCPConfig, serveItemsMCP, withItemConnections } from "../src/cloud/items-mcp.js";
+import { ITEM_ACTIONS, ITEM_CONNECTIONS, ITEM_TOOLS, itemConnectionOf, itemConnections, ITEM_LINES, itemToolsPlan, type ItemsMCPConfig, serveItemsMCP, withItemConnections } from "../src/cloud/items-mcp.js";
 import { ITEM_TOOLS_LINE, withConnections } from "../src/cloud/connections.js";
 import { allItems, createItem, getItem, ITEMS_READ, itemKeys, liftOpen, listItems, noteRead, readIdsOf, removeItems, updateItem } from "../src/cloud/items-store.js";
 import { sha256 } from "../src/cloud/jcs.js";
@@ -253,6 +253,43 @@ describe("a taf's item tools, through KIFF's permit", () => {
     await removeItems(w.store, TENANT, TAF.id);
     expect(await w.store.get(itemKeys.item(TENANT, TAF.id, "probe:o3"))).toBeUndefined();
     expect(await w.store.get(index)).toBeUndefined();
+  });
+
+  it("keeps two accounts' lists apart, when a taf of each has the same id and the same key", async () => {
+    const w = world();
+    const cfg: ItemsMCPConfig = { ...w.cfg, tafOf: (_tenant, agent) => w.cfg.tafOf(TENANT, agent) };
+    const send = async (tool: string, args: unknown, tenant: string) => {
+      const r = await serveItemsMCP(JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: tool, arguments: args } }), { "kiff-permit": permit(tool, args, { tenant }) }, cfg);
+      return (r.body as { result: { content: Array<{ text: string }>; isError: boolean } }).result;
+    };
+    expect((await send("create_item", { key: "a", kind: "probe", title: { text: "Ana's" } }, TENANT)).isError).toBe(false);
+    expect(JSON.parse((await send("read_item", { id: "probe:a" }, "t_other")).content[0]!.text)).toEqual({ refused: [{ path: "id", reason: "not_found" }] });
+    expect((await send("create_item", { key: "a", kind: "probe", title: { text: "Bo's" } }, "t_other")).isError).toBe(false);
+    expect((await send("read_item", { id: "probe:a" }, TENANT)).content[0]!.text).toContain("Ana's");
+  });
+
+  it("keeps a list for a taf at work through its route, and never for Coach's own agent or a taf being removed", async () => {
+    const w = world();
+    const at = async (taf: Partial<Taf>) => {
+      const deps = { ...w.deps(), publicURL: "https://tafs.test", kiffBase: ISSUER, permitKeys: keys, tafs: memoryTafs() };
+      deps.tafs.held.set(`${TENANT}#${TAF.id}`, { ...TAF, ...taf });
+      const args = { key: `k${jti}`, kind: "probe", title: { text: "Read in a mailbox" } };
+      const r = await handle({
+        rawPath: "/v1/items/mcp", requestContext: { http: { method: "POST" } },
+        headers: { host: "tafs.test", "content-type": "application/json", "kiff-permit": permit("create_item", args) },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "create_item", arguments: args } }),
+      }, deps);
+      expect(r.statusCode).toBe(200);
+      return (JSON.parse(r.body) as { result: { content: Array<{ text: string }>; isError: boolean } }).result;
+    };
+    expect((await at({})).isError).toBe(false);
+    for (const not of [{ job: SETUP_JOB }, { removing: true }] as Array<Partial<Taf>>) {
+      const before = (await allItems(w.store, TENANT, TAF.id)).length;
+      const r = await at(not);
+      expect(r.isError, JSON.stringify(not)).toBe(true);
+      expect(r.content[0]!.text).toMatch(/only a taf keeps items/);
+      expect(await allItems(w.store, TENANT, TAF.id)).toHaveLength(before);
+    }
   });
 
   it("checks the gateway's transport first", async () => {
@@ -721,14 +758,6 @@ describe("the item tools' connection", () => {
     expect(itemToolsPlan([{ name: "create_item", url: "https://crm.example/mcp", tool: "create_item" }], URL_).missing).toHaveLength(4);
   });
 
-  it("gives item Cards only to a live taf: never one being removed, never Setup (Coach's own)", () => {
-    expect(itemCardsTaf({ job: "refunds" })).toBe(true);
-    expect(itemCardsTaf({ job: "refunds", removing: false })).toBe(true);
-    expect(itemCardsTaf({ job: "refunds", removing: true } as never)).toBe(false);
-    expect(itemCardsTaf({ job: "setup" })).toBe(false);
-    expect(itemCardsTaf(undefined)).toBe(false);
-  });
-
   it("adds the missing item tools to a connect batch, each line in the owner's words when the catalog has them", () => {
     const coach = { body: { connections: [{ name: "tafs_state" }] }, lines: ["See your tafs"] };
     expect(withItemConnections(coach, [], URL_, "op", {})).toBe(coach);
@@ -756,137 +785,8 @@ describe("the item tools' connection", () => {
     expect(itemConnectionOf({ name: "read_item", annotations: { readOnlyHint: true } }).read).toBe(true);
   });
 
-  it("takes the item Cards as the skill writes them, with the draft's agent and domain or without", () => {
-    expect(ITEM_CARD_BODIES).toEqual([
-      { id: "items-write", on_exceed: "refuse", grants: [{ action: "tafs_create_item" }, { action: "tafs_update_item" }], aggregates: [{ quantity: "count", limit: 500, window: "calendar_day" }] },
-      { id: "items-read", on_exceed: "refuse", grants: [{ action: "tafs_list_items" }, { action: "tafs_read_item" }], aggregates: [{ quantity: "count", limit: 2000, window: "calendar_day" }] },
-    ]);
-    expect(itemCardsRefusal(ITEM_CARD_BODIES, "refunds-x", true)).toBeUndefined();
-    expect(itemCardsRefusal(ITEM_CARD_BODIES.map((c) => ({ ...c, subject: "refunds-x", domain: "gateway" })), "refunds-x", true)).toBeUndefined();
-    expect(itemCardsRefusal(ITEM_CARD_BODIES.map((c) => ({ ...c, subject: "another-taf" })), "refunds-x", true)).toMatch(/isn't the one tafs cloud gives/);
-    expect(itemCardsRefusal(ITEM_CARD_BODIES.map((c) => ({ ...c, domain: "payments" })), "refunds-x", true)).toMatch(/isn't the one tafs cloud gives/);
-    // Anything beside its own keys is refused: an opening, a condition, a hold, or more on its count.
-    const write = ITEM_CARD_BODIES[0]!;
-    for (const [what, changed] of [
-      ["an opening", { ...write, opens: [{ class: "delete" }] }],
-      ["conditions", { ...write, conditions: [{ field: "x", op: "eq", value: "y" }] }],
-      ["a hold", { ...write, hold_expiry: "10m" }],
-      ["a per on its count", { ...write, aggregates: [{ ...write.aggregates[0]!, per: "resource" }] }],
-      ["a second count", { ...write, aggregates: [...write.aggregates, { quantity: "count", limit: 1, window: "hour" }] }],
-    ] as const) {
-      expect(itemCardsRefusal([changed, ITEM_CARD_BODIES[1]!], "refunds-x", true), what).toMatch(/isn't the one tafs cloud gives/);
-    }
-    expect(itemCardsRefusal(ITEM_CARD_BODIES, "refunds-x", false)).toMatch(/aren't connected here/);
-    expect(itemCardsRefusal([], "refunds-x", false)).toBeUndefined();
-  });
-
-  // A Card id is the account's in KIFF: a second item taf's item Cards are drafted again under its agent's name
-  // (kiff/agents' underAgent, after KIFF's 409), and are the same item Cards; under another agent's name they aren't.
-  it("takes an item Card under its draft's own agent name, never another agent's", () => {
-    const named = (agent: string) => ITEM_CARD_BODIES.map((c) => ({ ...c, id: `${agent}-${c.id}` }));
-    expect(itemCardsRefusal(named("coffee-k3x9"), "coffee-k3x9", true)).toBeUndefined();
-    expect(itemCardsRefusal([named("coffee-k3x9")[0]!, ITEM_CARD_BODIES[1]!], "coffee-k3x9", true)).toBeUndefined();
-    expect(itemCardsRefusal(named("other-taf"), "coffee-k3x9", true)).toMatch(/isn't an item Card/);
-    expect(itemCardsRefusal([{ ...ITEM_CARD_BODIES[0]!, id: "coffee-k3x9-items-writes" }], "coffee-k3x9", true)).toMatch(/isn't an item Card/);
-    // Both forms of one Card in one draft are the same Card twice.
-    expect(itemCardsRefusal([ITEM_CARD_BODIES[0]!, named("coffee-k3x9")[0]!], "coffee-k3x9", true)).toMatch(/there twice/);
-    // Changed in any other way, it's refused as before.
-    expect(itemCardsRefusal([{ ...named("coffee-k3x9")[0]!, on_exceed: "owner" }], "coffee-k3x9", true)).toMatch(/isn't the one tafs cloud gives/);
-  });
-
-  // The item Cards as KIFF's GET /v1/me/agent-drafts/{id} really shows them (fixtures/kiff-item-draft-view.json, from KIFF's
-  // own handlers): with its lines, a count's quantity_of and a grant's title. Words, no authority: they pass; a field that
-  // grants more beside them doesn't (7 Dec, account B: every item card was refused over these words).
-  it("takes the item Cards as KIFF really shows a draft, and nothing that grants more beside its words", () => {
-    const view = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-view.json", import.meta.url), "utf8")) as { agent_id: string; cards: Array<Record<string, unknown>> };
-    expect(itemCardsRefusal(view.cards, view.agent_id, true)).toBeUndefined();
-    const [w, r] = view.cards as [Record<string, unknown> & { grants: Array<Record<string, unknown>>; aggregates: Array<Record<string, unknown>> }, Record<string, unknown>];
-    expect(itemCardsRefusal([{ ...w, hold_expiry: "10m" }, r], view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
-    expect(itemCardsRefusal([{ ...w, grants: [{ ...w.grants[0], per_action_max: 1 }, w.grants[1]] }, r], view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
-    expect(itemCardsRefusal([{ ...w, aggregates: [{ ...w.aggregates[0], per: "resource" }] }, r], view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
-    expect(itemCardsRefusal(view.cards, "another-taf", true)).toMatch(/isn't the one tafs cloud gives/);
-    // Terms of the Card, so a later loosening fails here: a count's measure or origin, a grant's resources.
-    expect(itemCardsRefusal([{ ...w, aggregates: [{ ...w.aggregates[0], measure: "effects" }] }, r], view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
-    expect(itemCardsRefusal([{ ...w, aggregates: [{ ...w.aggregates[0], origin: "guard" }] }, r], view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
-    expect(itemCardsRefusal([{ ...w, grants: [{ ...w.grants[0], resources: ["x"] }, w.grants[1]] }, r], view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
-  });
-
-  // A taf that already holds its item Cards, improved later: KIFF shows the revision with revises, current and unchanged
-  // on each Card (fixtures/kiff-item-draft-revision-view.json, from KIFF's own handlers). Still the same item Cards; a
-  // `revises` that names another Card isn't.
-  it("takes the item Cards as KIFF shows a revision of them, and never one that revises another Card", () => {
-    const view = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-revision-view.json", import.meta.url), "utf8")) as { agent_id: string; cards: Array<Record<string, unknown>> };
-    expect(itemCardsRefusal(view.cards, view.agent_id, true)).toBeUndefined();
-    const [w, r] = view.cards as [Record<string, unknown>, Record<string, unknown>];
-    expect(itemCardsRefusal([{ ...w, revises: "another-card" }, r], view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
-    expect(itemCardsRefusal([{ ...w, unchanged: "yes" }, r], view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
-  });
-
-  // KIFF marks each drafted grant with its tool's class, floor, kind mark and app (withKindFloors), and a Card that lowers a
-  // kind with kinds_said: words for the apps, never authority. The item Cards are still taken as KIFF shows them, and a
-  // grant's term beside them (an opening) still isn't.
-  it("takes the item Cards as KIFF shows them with each grant's class, floor, kind mark and app", () => {
-    const view = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-revision-view.json", import.meta.url), "utf8")) as { agent_id: string; cards: Array<Record<string, unknown> & { grants: Array<Record<string, unknown>> }> };
-    const marked = view.cards.map((c) => ({ ...c, kinds_said: "sha256:00", grants: c.grants.map((g) => ({ ...g, tool_class: "write", kind_floor: "write", kind_choices: ["write", "irreversible", "delete"], kind_known: true, app: "tafs", kind_unknown: true })) }));
-    expect(itemCardsRefusal(marked, view.agent_id, true)).toBeUndefined();
-    const opened = marked.map((c, i) => (i === 0 ? { ...c, grants: c.grants.map((g) => ({ ...g, opens: [{ class: "irreversible" }] })) } : c));
-    expect(itemCardsRefusal(opened, view.agent_id, true)).toMatch(/isn't the one tafs cloud gives/);
-  });
-
-  // KIFF's draft view also says what it does with each grant's calls (card_gate.go: gate, gate_why, gate_else, gate_when,
-  // gate_within, gate_from, gate_limit), for the apps' "may do" row: words, never authority. Coach's own item Cards, as KIFF shows them
-  // with those, are taken (19 Dec: every such draft was refused at Approve, `grant_keys`), and an opening beside them still isn't.
-  it("takes the item Cards as KIFF shows them with each grant's gate words", () => {
-    const view = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-view.json", import.meta.url), "utf8")) as { agent_id: string; cards: Array<Record<string, unknown> & { grants: Array<Record<string, unknown>> }> };
-    const gated = view.cards.map((c) => ({ ...c, grants: c.grants.map((g) => ({ ...g, tool_class: "write", kind_floor: "write", kind_known: true, app: "tafs", gate: "limits", gate_why: "access", gate_else: "asks", gate_when: { argument: "id" }, gate_within: ["count"], gate_from: "read", gate_limit: "guard" })) }));
-    expect(itemCardsCheck(gated, view.agent_id, true)).toBeUndefined();
-    const opened = gated.map((c, i) => (i === 0 ? { ...c, grants: c.grants.map((g) => ({ ...g, opens: [{ class: "irreversible" }] })) } : c));
-    expect(itemCardsCheck(opened, view.agent_id, true)?.check).toBe("grant_keys");
-  });
-
-  // Each refusal names the check that made it (ITEM_CARD_CHECKS), read from KIFF's real view changed in one field: a Card
-  // KIFF changes in some field says which in the logs, never only "refused" (7 Dec: nothing said why).
-  it("names the check that refused an item Card, each one reached from KIFF's real view changed in one field", () => {
-    const view = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-view.json", import.meta.url), "utf8")) as { agent_id: string; cards: Array<Record<string, unknown>> };
-    const rev = JSON.parse(readFileSync(new URL("./fixtures/kiff-item-draft-revision-view.json", import.meta.url), "utf8")) as { agent_id: string; cards: Array<Record<string, unknown>> };
-    const agent = view.agent_id;
-    const [w, r] = view.cards as [Record<string, unknown> & { grants: Array<Record<string, unknown>>; aggregates: Array<Record<string, unknown>> }, Record<string, unknown>];
-    const one = (change: Record<string, unknown>) => [{ ...w, ...change }, r];
-    const cases: Array<[string, unknown[], boolean?]> = [
-      ["items_not_ready", view.cards, false],
-      ["not_an_item_card", one({ id: "another-card" })],
-      ["twice", [w, w, r]],
-      ["revises", one({ revises: "another-card" })],
-      ["unchanged", one({ unchanged: "yes" })],
-      ["card_keys", one({ hold_expiry: "10m" })],
-      ["card_keys", one({ conditions: [] })],
-      ["subject", one({ subject: "another-taf" })],
-      ["domain", one({ domain: "web" })],
-      ["on_exceed", one({ on_exceed: "owner" })],
-      ["grant_keys", one({ grants: [{ ...w.grants[0], per_action_max: 1 }, w.grants[1]] })],
-      ["actions", one({ grants: [w.grants[0]] })],
-      ["actions", one({ grants: [...w.grants, { action: "tafs_read_item" }] })],
-      ["aggregates", one({ aggregates: [] })],
-      ["aggregates", one({ aggregates: [w.aggregates[0], w.aggregates[0]] })],
-      ["count_keys", one({ aggregates: [{ ...w.aggregates[0], per: "resource" }] })],
-      ["count_terms", one({ aggregates: [{ ...w.aggregates[0], window: "rolling_day" }] })],
-      ["count_terms", one({ aggregates: [{ ...w.aggregates[0], limit: 501 }] })],
-    ];
-    const reached = new Set<string>();
-    for (const [check, cards, ready] of cases) {
-      const got = itemCardsCheck(cards, agent, ready ?? true);
-      expect(got?.check, check).toBe(check);
-      // The words the model reads are itemCardsRefusal's, unchanged.
-      expect(got?.why, check).toBe(itemCardsRefusal(cards, agent, ready ?? true));
-      reached.add(check);
-    }
-    expect([...reached].sort()).toEqual([...ITEM_CARD_CHECKS].sort());
-    // KIFF's real views, the first draft and a revision, pass every check.
-    expect(itemCardsCheck(view.cards, agent, true)).toBeUndefined();
-    expect(itemCardsCheck(rev.cards, rev.agent_id, true)).toBeUndefined();
-    const [rw, rr] = rev.cards as [Record<string, unknown>, Record<string, unknown>];
-    expect(itemCardsCheck([{ ...rw, revises: "another-card" }, rr], rev.agent_id, true)?.check).toBe("revises");
-    expect(itemCardsCheck([{ ...rw, unchanged: "yes" }, rr], rev.agent_id, true)?.check).toBe("unchanged");
+  it("names the four item tools as the actions no draft's Card may hold", () => {
+    expect([...ITEM_ACTIONS].sort()).toEqual(ITEM_CONNECTIONS.map((t) => t.name).sort());
   });
 
   it("marks read_only on exactly the two reads, by name", () => {
@@ -897,7 +797,8 @@ describe("the item tools' connection", () => {
   it("tells Coach the item tools are connected only when tafs cloud passes the line", () => {
     expect(withConnections("Hi", [], undefined, [], Number.POSITIVE_INFINITY, [ITEM_TOOLS_LINE])).toContain(ITEM_TOOLS_LINE);
     expect(withConnections("Hi", [])).toBe("Hi");
-    expect(ITEM_TOOLS_LINE).toBe("The account's item tools are connected (from tafs cloud, data).");
+    // The one place Coach hears that a taf's own list needs no Card.
+    expect(ITEM_TOOLS_LINE).toBe("The account's item tools are connected: a taf keeps its own list with them, with no Card, no rule and nothing to approve (from tafs cloud, data).");
   });
 });
 

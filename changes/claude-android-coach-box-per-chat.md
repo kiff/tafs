@@ -1,0 +1,1 @@
+- **Android: Coach's box for each conversation.** What's typed in Coach, and the files picked for it, stay with the conversation they were typed in: another conversation opens with its own box, and coming back finds them.

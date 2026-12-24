@@ -1,0 +1,1 @@
+- **Macedonian speaks to you one way:** about a hundred lines, most of them the Chrome extension's and connecting an app's, addressed people formally while the rest of the app uses ти; they use ти now.

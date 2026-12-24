@@ -1,0 +1,1 @@
+- **A card keeps its Approve on a computer when your list of apps is slow to come.** With many apps connected, such a card could show Decline alone. tafs cloud goes back to the way it kept that list, and to setting a phone line up in steps: approving one once, on its card in the chat, comes back with an app that can draw it. ([docs/api.md](../docs/api.md))

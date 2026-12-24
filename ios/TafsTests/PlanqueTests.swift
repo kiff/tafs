@@ -14,6 +14,8 @@ final class FaceIDSigner: ApprovalSigning {
     var refuse = false
     /// The prompt's own error, such as `LAError(.userCancel)` for a prompt the person closed.
     var throwing: Error?
+    /// What the person does while the prompt is up, once: another tap in the app while Face ID asks.
+    var during: (@MainActor () -> Void)?
 
     var publicKeyDER: Data { Data([0x30, 0x59, 0x01]) }
 
@@ -22,6 +24,10 @@ final class FaceIDSigner: ApprovalSigning {
         if refuse { throw ApprovalSigner.SignerError.notAuthenticated }
         prompts.append(String(decoding: message, as: UTF8.self))
         reasons.append(reason)
+        if let during {
+            self.during = nil
+            await during()
+        }
         return "signature"
     }
 
@@ -182,6 +188,54 @@ final class PlanqueTests: XCTestCase {
         let distinct = try await planque.grants()
         XCTAssertEqual(distinct.map(\.id), ["g_01", "g_02"])
         XCTAssertEqual(distinct.map(\.digestMatches), [true, false], "each against its own bytes: the second request isn't the first's digest")
+    }
+
+    /// A computer that reads planque in another language than this phone asks with that language's digest (`digest_v` 2 covers
+    /// the words): the phone reads the grant by that digest (kiff/planque#1010), works it out again over the words that came,
+    /// and shows them as they are, said to be in that language. Fails when a digest the phone didn't work out itself is drawn
+    /// (plant: `askedGrant` without its digest check), or when the language line is left out (plant: `otherLanguage` nil).
+    func testAnAsksGrantIsReadInTheWordsOfItsDigest() async throws {
+        let (_, planque, _) = clients()
+        planque.tenant = "t_01"
+        planque.signer = { _ in "sig" }
+        planque.deviceID = "dev_phone01"
+        var entry = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(Self.grantJSONFor("g_01").utf8)) as? [String: Any])
+        entry["digest_v"] = 2
+        entry["lang"] = "fr"
+        entry["text"] = "Se connecter à Gmail."
+        entry["digest"] = "PLACEHOLDER"
+        let unsigned = String(decoding: try JSONSerialization.data(withJSONObject: entry), as: UTF8.self)
+        let covers = try XCTUnwrap(PlanqueClient.digestCovers(try JCS.parse(Data(unsigned.utf8))))
+        let french = SHA256.hash(data: try JCS.canonical(covers)).map { String(format: "%02x", $0) }.joined()
+        XCTAssertNotEqual(french, Self.digest, "the words are covered: another language, another digest")
+        let listed = unsigned.replacingOccurrences(of: "PLACEHOLDER", with: french)
+        StubProtocol.responses["GET /v1/accounts/t_01/grants?grant=g_01&digest=\(french)"] = (200, #"{"grants":[\#(listed)]}"#)
+
+        let read = try await planque.grant("g_01", digest: french)
+        let grant = try XCTUnwrap(AppModel.askedGrant(read, digest: french), "worked out again here: the ask's own digest")
+        XCTAssertEqual(grant.text, "Se connecter à Gmail.", "planque's French words, shown as they are")
+        XCTAssertEqual(grant.wordsLang, "fr")
+        XCTAssertEqual(ComputerAskCard.otherLanguage(grant.wordsLang, phone: "de"),
+                       Locale(identifier: "de").localizedString(forLanguageCode: "fr"), "said to be in French, in German")
+        XCTAssertNil(ComputerAskCard.otherLanguage("fr", phone: "fr-CA"), "the phone's own language: no line")
+        XCTAssertNil(ComputerAskCard.otherLanguage(nil, phone: "de"), "no language named: no line")
+
+        // Never drawn: another digest than the ask's, or words this phone couldn't work its digest out over.
+        XCTAssertNil(AppModel.askedGrant(read, digest: String(repeating: "c", count: 64)), "another digest than the ask's")
+        var unchecked = try XCTUnwrap(read)
+        unchecked.digestMatches = false
+        XCTAssertNil(AppModel.askedGrant(unchecked, digest: french), "words that don't check here")
+        XCTAssertNil(AppModel.askedGrant(nil, digest: french), "nothing answered")
+
+        // planque refuses a digest that isn't one of this grant's words: nothing is shown in its place.
+        let other = String(repeating: "d", count: 64)
+        StubProtocol.responses["GET /v1/accounts/t_01/grants?grant=g_01&digest=\(other)"] = (404, #"{"error":"digest_not_this"}"#)
+        do {
+            _ = try await planque.grant("g_01", digest: other)
+            XCTFail("refused")
+        } catch PlanqueClient.PlanqueError.server(let status, _, _) {
+            XCTAssertEqual(status, 404)
+        }
     }
 
     /// A computer's ask for a connection's approve (3.1) names it in JCS bytes: the digest alone for a grant with no profile,
@@ -797,6 +851,38 @@ final class PlanqueTests: XCTestCase {
         XCTAssertEqual(signer.prompts.count, 1, "no second Face ID")
         XCTAssertTrue(sent("POST", "api.test", "/v1/keys").isEmpty, "no second key")
         Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// A computer's ask drawn in another language than this phone's is approved in the words it was drawn in: `connect` reads
+    /// the grant by the ask's digest (kiff/planque#1010), never by planque's list, which is in this phone's language and whose
+    /// digest isn't the drawn one, so the yes would be refused. Fails when an ask's approval reads the list (plant: the
+    /// `ask != nil` branch in `connect` taken out).
+    func testAnAsksApprovalReadsItsGrantByTheDrawnDigest() async throws {
+        let model = await model(signer: FaceIDSigner(), vendor: StubVendor())
+        model.planqueSetUp(for: "t_01")
+        var entry = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(Self.grantJSONFor("g_01").utf8)) as? [String: Any])
+        entry["digest_v"] = 2
+        entry["lang"] = "fr"
+        entry["text"] = "Se connecter à Gmail."
+        entry["digest"] = "PLACEHOLDER"
+        let unsigned = String(decoding: try JSONSerialization.data(withJSONObject: entry), as: UTF8.self)
+        let covers = try XCTUnwrap(PlanqueClient.digestCovers(try JCS.parse(Data(unsigned.utf8))))
+        let french = SHA256.hash(data: try JCS.canonical(covers)).map { String(format: "%02x", $0) }.joined()
+        StubProtocol.responses["GET /v1/accounts/t_01/grants?grant=g_01&digest=\(french)"] =
+            (200, #"{"grants":[\#(unsigned.replacingOccurrences(of: "PLACEHOLDER", with: french))]}"#)
+        // The list, in this phone's language: another digest than the drawn one.
+        StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(Self.grantJSONFor("g_01"))]}"#)
+        StubProtocol.sent = []
+
+        _ = await model.connect(grantID: "g_01", shown: french, ask: Ask(id: "ask_1", body: "{}"))
+        let reads = StubProtocol.sent.filter { $0.url?.host == "planque.test" && $0.httpMethod == "GET" && $0.url?.path == "/v1/accounts/t_01/grants" }
+        XCTAssertEqual(reads.map { $0.url?.query }, ["grant=g_01&digest=\(french)"], "read by the drawn digest, never the list")
+        XCTAssertNotEqual(model.lastError, PlanqueClient.PlanqueError.digestMismatch.errorDescription, "the drawn words are the read ones")
+
+        // Connect apps' own path, with no ask, still reads the list.
+        StubProtocol.sent = []
+        _ = await model.connect(grantID: "g_01", shown: Self.digest)
+        XCTAssertTrue(StubProtocol.sent.contains { $0.url?.path == "/v1/accounts/t_01/grants" && $0.url?.query == nil })
     }
 
     /// One Face ID approves the grant; the vendor's sign-in comes back with planque's code,

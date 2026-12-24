@@ -1,5 +1,5 @@
 {
- "about": "Shown = signed: every app's SignCheck.draft reads each row. draft is the exact bytes to sign, preview is KIFF's answer to this device's own preview of them (null: it failed), agent is the step's own. out is sign (KIFF's lines per Card, in the draft's order) or refuse (why). One fault per refuse row.",
+ "about": "Shown = signed: every app's SignCheck.draft reads each row. draft is the exact bytes to sign, preview is KIFF's answer to this device's own preview of them (null: it failed), agent is the step's own. out is sign (KIFF's lines per Card, in the draft's order) or refuse (why). One fault per refuse row. A draft that names another to replace (replaces) is refused \"keys\", as any key a draft doesn't have: no service sends one.",
  "rows": [
   {
    "name": "A1 a money Card: a limit each and a total a day, money opened",
@@ -759,6 +759,167 @@
    },
    "out": {
     "refuse": "unworded"
+   }
+  },
+  {
+   "name": "R1 replaces the card's own draft, at the version it showed",
+   "why": "KIFF's built draft taking the place of the draft the card shows: signed as any draft",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"aggregates\":[{\"limit\":50000,\"quantity\":\"sum(amount)\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"create_refund\",\"opens\":[{\"class\":\"money\"}],\"per_action_max\":[{\"max\":10000,\"quantity\":\"sum(amount)\"}]}],\"id\":\"refunds-money\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\",\"replaces\":{\"draft\":\"drf_coach\",\"version\":\"v3\"}}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-money",
+      "lines": [
+       "Refund a payment: up to €100.00 each",
+       "€500.00 in total a day"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "keys"
+   }
+  },
+  {
+   "name": "R2 replaces another draft",
+   "why": "a body pointing at a draft the card doesn't show",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"aggregates\":[{\"limit\":50000,\"quantity\":\"sum(amount)\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"create_refund\",\"opens\":[{\"class\":\"money\"}],\"per_action_max\":[{\"max\":10000,\"quantity\":\"sum(amount)\"}]}],\"id\":\"refunds-money\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\",\"replaces\":{\"draft\":\"drf_other\",\"version\":\"v3\"}}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-money",
+      "lines": [
+       "Refund a payment: up to €100.00 each",
+       "€500.00 in total a day"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "keys"
+   }
+  },
+  {
+   "name": "R3 replaces the card's draft at another version",
+   "why": "a version the card didn't show the owner",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"aggregates\":[{\"limit\":50000,\"quantity\":\"sum(amount)\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"create_refund\",\"opens\":[{\"class\":\"money\"}],\"per_action_max\":[{\"max\":10000,\"quantity\":\"sum(amount)\"}]}],\"id\":\"refunds-money\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\",\"replaces\":{\"draft\":\"drf_coach\",\"version\":\"v2\"}}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-money",
+      "lines": [
+       "Refund a payment: up to €100.00 each",
+       "€500.00 in total a day"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "keys"
+   }
+  },
+  {
+   "name": "R4 replaces with a key besides draft and version",
+   "why": "only {draft, version}",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"aggregates\":[{\"limit\":50000,\"quantity\":\"sum(amount)\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"create_refund\",\"opens\":[{\"class\":\"money\"}],\"per_action_max\":[{\"max\":10000,\"quantity\":\"sum(amount)\"}]}],\"id\":\"refunds-money\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\",\"replaces\":{\"agent\":\"refunds\",\"draft\":\"drf_coach\",\"version\":\"v3\"}}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-money",
+      "lines": [
+       "Refund a payment: up to €100.00 each",
+       "€500.00 in total a day"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "keys"
+   }
+  },
+  {
+   "name": "R5 replaces with a version that isn't a string",
+   "why": "both strings",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"aggregates\":[{\"limit\":50000,\"quantity\":\"sum(amount)\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"create_refund\",\"opens\":[{\"class\":\"money\"}],\"per_action_max\":[{\"max\":10000,\"quantity\":\"sum(amount)\"}]}],\"id\":\"refunds-money\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\",\"replaces\":{\"draft\":\"drf_coach\",\"version\":3}}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-money",
+      "lines": [
+       "Refund a payment: up to €100.00 each",
+       "€500.00 in total a day"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "keys"
+   }
+  },
+  {
+   "name": "R6 replaces that isn't an object",
+   "why": "only an object",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"aggregates\":[{\"limit\":50000,\"quantity\":\"sum(amount)\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"create_refund\",\"opens\":[{\"class\":\"money\"}],\"per_action_max\":[{\"max\":10000,\"quantity\":\"sum(amount)\"}]}],\"id\":\"refunds-money\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\",\"replaces\":[\"drf_coach\",\"v3\"]}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-money",
+      "lines": [
+       "Refund a payment: up to €100.00 each",
+       "€500.00 in total a day"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "keys"
+   }
+  },
+  {
+   "name": "R7 replaces where the step shows no draft",
+   "why": "Coach's own start has no card draft to replace",
+   "agent": "refunds",
+   "draft": "{\"agent_id\":\"refunds\",\"cards\":[{\"aggregates\":[{\"limit\":50000,\"quantity\":\"sum(amount)\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"create_refund\",\"opens\":[{\"class\":\"money\"}],\"per_action_max\":[{\"max\":10000,\"quantity\":\"sum(amount)\"}]}],\"id\":\"refunds-money\",\"subject\":\"refunds\"}],\"contract_digest\":\"cd_1\",\"label\":\"Refunds\",\"openings_digest\":\"od_1\",\"replaces\":{\"draft\":\"drf_coach\",\"version\":\"v3\"}}",
+   "preview": {
+    "agent_id": "refunds",
+    "cards": [
+     {
+      "id": "refunds-money",
+      "lines": [
+       "Refund a payment: up to €100.00 each",
+       "€500.00 in total a day"
+      ]
+     }
+    ],
+    "openings_digest": "od_1",
+    "contract_digest": "cd_1"
+   },
+   "out": {
+    "refuse": "keys"
    }
   }
  ]

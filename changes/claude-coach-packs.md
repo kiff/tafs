@@ -1,0 +1,1 @@
+- **Coach:** Coach no longer asks how you pay on a separate question. It picks the ways your taf's shops need, and you see them on the Card you sign. A read your taf's job needs, such as reading the charge a refund names, no longer needs your own words quoted for it; anything that acts still does. See [docs/coach.md](docs/coach.md).

@@ -11,7 +11,7 @@ import { createItem } from "../src/cloud/items-store.js";
 import { inflateRawSync } from "node:zlib";
 import type { Device } from "../src/cloud/push.js";
 import type { DoorsConfig } from "../src/cloud/doors/doors.js";
-import { alertTitle, CANT_DO, changeDoors, coachDoors, defang, doorWords, WITHHELD, withheldConcerns, hadDoor, doorMessage, heldRepliesOf, localPart, parseDoorMessage, plainText, proposalIn, replyText } from "../src/cloud/doors/doors.js";
+import { alertTitle, CANT_DO, changeDoors, coachDoors, defang, doorWords, WITHHELD, withheldConcerns, hadDoor, doorMessage, FOR_OWNER, heldRepliesOf, localPart, parseDoorMessage, plainText, PROPOSAL, proposalIn, replyText } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
 import { planqueMessage } from "../src/cloud/doors/install-door.js";
 import { caseID as caseIDOf, caseQuote, QUOTE_CHARS, reasonText } from "../src/cloud/doors/cases.js";
@@ -5753,6 +5753,61 @@ describe("a door set to reply on its own, and the run's record", () => {
     expect((await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "max" })).status).toBe(404);
   });
 
+  // A run whose kept call was answered goes on and writes its message again (kiff/agents' agent/kept.go): the door sends the
+  // last one alone. Each row is what the run said before the owner answered, then after.
+  const wentOn = async (first: string, last: string, arrange: (w: World, run: Run) => void = () => {}, done: Run["done"] = [{ call_id: "p1_end", tool: "refund", status: "ok" }] as Run["done"]) => {
+    const w = world();
+    await emailDoor(w, "auto");
+    await pairBen(w);
+    await emailHook(w, mail(w, { from: BEN }));
+    const run = w.agents.runs.find((x) => x.agent === REFUNDS)!;
+    w.agents.say(run, first);
+    Object.assign(run, { done });
+    arrange(w, run);
+    await finish(w, run, last);
+    const held = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies as Array<Record<string, unknown>> | undefined;
+    return { w, run, held: held ?? [] };
+  };
+  const LOST = "it had left something for you, and its last message no longer says so";
+  const SENT = `${DISCLOSURE_LINE}\n\nYour 80 euros are refunded.`;
+
+  it.each([
+    ["what it left for the owner", `Your refund is on its way.\n${FOR_OWNER}`, "Your refund is on its way. Ana, his address looks wrong to me."],
+    ["that it can't do it", `${CANT_DO} no_tool`, "I have no tool for this one."],
+    ["that the owner must judge", `${PROPOSAL}: needs_you | Refund over his usual\nI can refund the 80 euros.`, "I can refund the 80 euros."],
+  ])("keeps a reply as a draft when the run said %s and its last message no longer does", async (_what, first, last) => {
+    const { w, held } = await wentOn(first, last);
+    expect(w.outbox.filter((m) => m.to === "ben@partner.example")).toEqual([]);
+    expect(held).toHaveLength(1);
+    expect(held[0]).toMatchObject({ text: last, concerns: [LOST] });
+  });
+
+  it("sends the reply of a run that went on and kept its marks, or had none", async () => {
+    const plain = await wentOn("Refunding the 80 euros.", "Your 80 euros are refunded.");
+    expect(plain.w.outbox.map((m) => m.text)).toEqual([SENT]);
+    expect(plain.held).toEqual([]);
+    const kept = await wentOn(`Refunding the 80 euros.\n${FOR_OWNER}`, `Your 80 euros are refunded.\n${FOR_OWNER}`);
+    expect(kept.w.outbox.map((m) => m.text)).toContain(SENT);
+    expect(kept.held).toEqual([]);
+  });
+
+  it("keeps the reply as a draft when the run's messages can't be read, and reads none for a run that kept nothing", async () => {
+    const unread = (w: World) => { w.agents.api.session = async () => { throw new Error("down"); }; };
+    const lost = await wentOn("Refunding the 80 euros.", "Your 80 euros are refunded.", unread);
+    expect(lost.w.outbox).toEqual([]);
+    expect(lost.held[0]).toMatchObject({ concerns: [LOST] });
+    const none = await wentOn("Refunding the 80 euros.", "Your 80 euros are refunded.", unread, [{ call_id: "p1", tool: "refund", status: "ok" }] as Run["done"]);
+    expect(none.w.outbox.map((m) => m.text)).toEqual([SENT]);
+    expect(none.held).toEqual([]);
+  });
+
+  it("judges a run by its own messages, never another run's in the same conversation", async () => {
+    const { w, held } = await wentOn("Refunding the 80 euros.", "Your 80 euros are refunded.",
+      (w, run) => w.agents.say({ ...run, id: "run-before" }, `Someone will look at it.\n${FOR_OWNER}`));
+    expect(w.outbox.map((m) => m.text)).toEqual([SENT]);
+    expect(held).toEqual([]);
+  });
+
   it("mails the owner the withheld post inactive, in why the reply waits", async () => {
     const { w } = await withheldRun([slack(POST)], ["door_reply", "owner_email"]);
     const told = w.outbox.filter((o) => o.to === "ana@acme.example");
@@ -6052,7 +6107,7 @@ describe("a Slack door made at install (install-door.ts)", () => {
     expect((await plain.check()).body.code).toBe("door_not_checked");
   });
 
-  it("sets a door up again only from a session that approves: a view-only one is refused before planque or KIFF is asked", async () => {
+  it("sets a door up again only from a session that approves: a view-only one is refused before planque or KIFF is asked to take anything", async () => {
     const t = installWorld({ refuseOnce: true });
     await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, t.pairHeaders(body()));
     const forwarded = t.subscribes.length, asked = t.kiffAsked.length;
@@ -6063,7 +6118,8 @@ describe("a Slack door made at install (install-door.ts)", () => {
     expect(r.statusCode).toBe(403);
     expect(JSON.parse(r.body).code).toBe("view_only");
     expect(t.subscribes).toHaveLength(forwarded);
-    expect(t.kiffAsked).toHaveLength(asked);
+    // KIFF hears only how to go on with it, with nothing signed.
+    expect(t.kiffAsked.slice(asked)).toEqual([{ method: "POST", uri: `/v1/tafs/${REFUNDS}/versions/2/door`, body_sha256: expect.any(String) }]);
     const door = (await send(t.w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.doors.find((d: { kind: string }) => d.kind === "slack");
     expect(door.link).toBe("subscription_missing");
   });
@@ -7678,5 +7734,44 @@ describe("Activity's sections: cases and unknown senders", () => {
     expect(second).not.toHaveProperty("next");
     expect(new Set([...first.entries, ...second.entries].map((e: { id: string }) => e.id)).size).toBe(23);
     expect((await section(w, "unknown", "cursor=not-ours")).status).toBe(400);
+  });
+});
+
+// Last in this file: the case contracts above keep the ids the doors made before them get.
+describe("a taf that waits for its person's Start", () => {
+  const wakes = (w: World) => {
+    const rec = w.tafs.held.get(`t_acme#${REFUNDS}`)!;
+    w.tafs.held.set(`t_acme#${REFUNDS}`, { ...rec, appEvents: [{ kind: "app_event", grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", subscription: "sub_1", name: "HubSpot · new deal" }] });
+  };
+  // In the order they started: kiff/agents' list is newest first.
+  const started = (w: World) => w.agents.runs.filter((r) => r.agent === REFUNDS).reverse()
+    .map((r) => (w.agents.events.get(r.session)![0]!.body as { text: string }).text);
+
+  it("keeps what comes in for a taf that waits for its Start, runs it once it's started, and says it went unanswered after 48 hours", async () => {
+    const made = async () => {
+      const w = world();
+      await emailDoor(w);
+      await pairBen(w);
+      wakes(w);
+      const key = `t_acme#${REFUNDS}`;
+      w.tafs.held.set(key, { ...w.tafs.held.get(key)!, waits: true });
+      expect((await emailHook(w, mail(w, { from: BEN, text: "First: refund order 1." }))).body).toEqual({ outcome: "held" });
+      expect((await appEvent(w, { id: "ev_held1", payload: { deal: "Second" } })).body).toEqual({ outcome: "held" });
+      expect(await sweepHeld(depsOf(w))).toEqual([]);
+      expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
+      return { w, key };
+    };
+    const { w, key } = await made();
+    const { waits: _started, ...taf } = w.tafs.held.get(key)!;
+    w.tafs.held.set(key, taf);
+    expect(await sweepHeld(depsOf(w))).toEqual([{ tenant: "t_acme", started: 2, unanswered: 0, waiting: false }]);
+    expect(started(w)[0]).toContain("First: refund order 1.");
+
+    const { w: late } = await made();
+    late.at(new Date(NOW.getTime() + 48 * 3600_000));
+    expect(await sweepHeld(depsOf(late))).toEqual([{ tenant: "t_acme", started: 0, unanswered: 2, waiting: false }]);
+    expect(late.pushed.map((p) => (p.payload.aps as { alert: { body: string } }).alert.body)).toEqual(["What came in went unanswered: it hadn't started yet."]);
+    const knob = await send(late, "GET", `/v1/tafs/${REFUNDS}/knob`, { token: "ana" });
+    expect((knob.body.wakes as Array<{ kind: string; words: string }>).find((x) => x.kind === "door")!.words).toContain("What came in went unanswered: it hadn't started yet.");
   });
 });

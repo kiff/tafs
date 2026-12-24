@@ -15,6 +15,7 @@ import { it } from "./it.js";
 import { ko } from "./ko.js";
 import { ja } from "./ja.js";
 import { nl } from "./nl.js";
+import { TOLD_NAMES } from "./told.js";
 import { pl } from "./pl.js";
 import { pt } from "./pt.js";
 import { ptBR } from "./pt-BR.js";
@@ -51,39 +52,26 @@ import { lo } from "./lo.js";
 import { tk } from "./tk.js";
 import { hi } from "./hi.js";
 import { ur } from "./ur.js";
+import { FULL_LANGUAGES, type Lang, LANGUAGE_NAMES, LANGUAGES, PARTIAL_LANGUAGES } from "../languages.js";
 
 export type { ConnectRoute, When, Words };
+export { FULL_LANGUAGES, type Lang, LANGUAGE_NAMES, LANGUAGES, PARTIAL_LANGUAGES, WHOLE_PARTIAL_LANGUAGES } from "../languages.js";
 
-/**
- * The languages whose every line is written: the eight, pt-BR, ko, ja, and since 22 Nov batch 2's ten and batch 3's five,
- * which were partial (tafs#1702) until every line was written (tafs#1706).
- */
-export const FULL_LANGUAGES = ["en", "de", "fr", "es", "it", "pt", "nl", "pl", "pt-BR", "ko", "ja",
-  "et", "lt", "lv", "cs", "sk", "sl", "hu", "ro", "bg", "hr", "tr", "id", "vi", "th", "zh-Hant"] as const;
-/**
- * The languages the apps ship whose lines are being written: what isn't yet reads English. A language tafs cloud adds
- * before every line is written comes here first, and moves to FULL_LANGUAGES at 100%. The apps' other eighteen (Greek
- * among them, written for the apps before they ship it), since 29 Nov: before, a person reading them got every line of
- * tafs cloud's in English.
- */
-export const PARTIAL_LANGUAGES = ["ar", "el", "sr-Latn", "sq", "ka", "hy", "az", "bn", "he", "ca", "mk", "mn", "ne", "km", "lo",
-  "tk", "hi", "ur"] as const;
-/**
- * The partial languages written in full (docs/languages.md): kept partial only until their recipes are written, they
- * have every line, and a test fails a new line that leaves any of them reading English.
- */
-export const WHOLE_PARTIAL_LANGUAGES = ["ar", "he", "ur"] as const satisfies readonly (typeof PARTIAL_LANGUAGES)[number][];
-export const LANGUAGES = [...FULL_LANGUAGES, ...PARTIAL_LANGUAGES] as const;
-export type Lang = (typeof LANGUAGES)[number];
 type PartialLang = (typeof PARTIAL_LANGUAGES)[number];
 
 /**
  * The lines a partial language writes first, by key prefix: the AI consent's, Home's, push titles, Activity's details, the
- * approval card's. The consent comes first of all: a language that writes nothing else still asks for it in its own words.
+ * approval card's, and Coach's pause at the day's ceiling, which is all a person reads when it stops them. The consent
+ * comes first of all: a language that writes nothing else still asks for it in its own words.
  */
-export const PRIORITY_PREFIXES = ["ai_consent_", "home_", "push_", "act_", "approval_"] as const;
+export const PRIORITY_PREFIXES = ["ai_consent_", "home_", "push_", "act_", "approval_", "refusal_making_paused"] as const;
 
-const CATALOGS: Record<(typeof FULL_LANGUAGES)[number], Words> = { en, de, fr, es, it, pt, nl, pl, "pt-BR": ptBR, ko, ja,
+/** A region's own lines over its base language's. Pure, so a build that shows no words (the Upgrade gate's) leaves them all out. */
+function over(base: Words, own: Partial<Words>): Words {
+  return { ...base, ...own };
+}
+
+const CATALOGS: Record<(typeof FULL_LANGUAGES)[number], Words> = { en, de, fr, es, it, pt, nl, pl, "pt-BR": /* @__PURE__ */ over(pt, ptBR), ko, ja,
   et, lt, lv, cs, sk, sl, hu, ro, bg, hr, tr, id, vi, th, "zh-Hant": zhHant };
 const PARTIAL: Record<PartialLang, Partial<Words>> = { ar, el, "sr-Latn": srLatn, sq, ka, hy, az, bn, he, ca, mk, mn, ne, km, lo,
   tk, hi, ur };
@@ -206,18 +194,7 @@ export function midLine(phrase: string): string {
   return phrase.charAt(0).toLocaleLowerCase() + phrase.slice(1);
 }
 
-/** Each language's name in English, for the lines Coach and the tafs read (they're written in English, as their instructions). */
-export const LANGUAGE_NAMES: Record<Lang, string> = {
-  en: "English", de: "German", fr: "French", es: "Spanish", it: "Italian", pt: "European Portuguese", nl: "Dutch", pl: "Polish",
-  "pt-BR": "Brazilian Portuguese", ko: "Korean", ja: "Japanese",
-  et: "Estonian", lt: "Lithuanian", lv: "Latvian", cs: "Czech", sk: "Slovak", sl: "Slovenian", hu: "Hungarian", ro: "Romanian",
-  bg: "Bulgarian", hr: "Croatian", tr: "Turkish", id: "Indonesian", vi: "Vietnamese", th: "Thai", "zh-Hant": "Traditional Chinese",
-  ar: "Arabic", el: "Greek", "sr-Latn": "Serbian (Latin script)", sq: "Albanian", ka: "Georgian", hy: "Armenian", az: "Azerbaijani",
-  bn: "Bengali", he: "Hebrew", ca: "Catalan", mk: "Macedonian", mn: "Mongolian", ne: "Nepali", km: "Khmer", lo: "Lao",
-  tk: "Turkmen", hi: "Hindi", ur: "Urdu",
-};
-
-/** The line tafs cloud opens a Coach message with for a person whose app is in another language than English. */
+/** The line tafs cloud opens a Coach message or a taf's with: which language to answer in. */
 export const LANGUAGE_LINE = "[tafs language]";
 
 /**
@@ -226,51 +203,80 @@ export const LANGUAGE_LINE = "[tafs language]";
  */
 const ONE_LANGUAGE = " Write the whole answer in that one language, from its first word: never two, and never a word about which language you answer in or why.";
 
-/** How a reply's language is chosen, said to Coach and to every taf (docs/languages.md). */
-function replyRule(lang: Lang): string {
-  const name = LANGUAGE_NAMES[lang];
-  return `The person writing reads ${name} (${lang}), from their app. Answer them in the language of their message, or of their last one when this has none of their words (an approval answered, a wait); if that isn't clear (a short line, a number, a name), in ${name}. Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).${ONE_LANGUAGE}`;
+/**
+ * How a reply's language is chosen, one rule for Coach and every taf, on every app (docs/languages.md): what the person
+ * writes, then the conversation, and `last` only when neither says. 22 Dec: an English sentence typed in a French app came
+ * back in French, since the line opened by naming French as the person's and put the cards in it.
+ */
+/**
+ * What tafs cloud knows of a chat's language, said to Coach or the taf as a fact, never worked out by it (23 Dec: an
+ * English sentence answered in French twice of twice, with the rule whole). `told`: the person's message, read by two
+ * libraries that agree (toldLanguage), firm only when it's one tafs cloud already has for this person (the app's, the
+ * chat's kept one, the taf's own). `seems`: any other told language, or one read beside a short part (an ask over a pasted
+ * mail, "translate" and a mail), said with the person's way out and never kept. `kept`: what this chat's own words told before, for a short message or a yes.
+ * `setUp`: a taf's own language, in its chat where nothing was told yet. None: the rule says how to choose.
+ */
+export interface LangSaid { told?: string; seems?: string; kept?: string; setUp?: Lang }
+
+/** The language the chat's line names, as its English name. */
+const toldName = (code: string): string => TOLD_NAMES[code] ?? code;
+
+/**
+ * How tafs addresses people in each language with two ways to say "you", and the other way (docs/languages.md, "The voice"):
+ * what every line of the catalogs uses, said with the language so that Coach and a taf write as the app around them does.
+ * A language that isn't here has no choice settled, and nothing is said of it.
+ */
+const YOU: Readonly<Record<string, readonly [ours: string, other: string]>> = {
+  de: ["du", "Sie"], fr: ["vous", "tu"], es: ["tú", "usted"], it: ["tu", "Lei"], nl: ["je", "u"], pl: ["Ty", "Pan/Pani"], ca: ["tu", "vostè"], mk: ["ти", "Вие"],
+  cs: ["vy", "ty"], sk: ["vy", "ty"], sl: ["vi", "ti"], lt: ["jūs", "tu"],
+};
+
+/** The form of "you" for a named language, the person's own first: they may write the other one. */
+const youIn = (code: string): string => (YOU[code] ? ` Say ${YOU[code][0]} to them, or ${YOU[code][1]} where they write to you that way.` : "");
+
+/** Said after a named language too: what's read or worked on never sets it. */
+const NOT_FROM_DATA = " Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).";
+
+function replyRule(last: Lang, said: LangSaid = {}): string {
+  if (said.told) return `They write in ${toldName(said.told)}: answer in ${toldName(said.told)}.${youIn(said.told)}${NOT_FROM_DATA}${ONE_LANGUAGE}`;
+  if (said.seems) {
+    return `Their message reads as ${toldName(said.seems)}: answer in ${toldName(said.seems)}, unless what they ask is plainly in another language: then in that one.${youIn(said.seems)}${NOT_FROM_DATA}${ONE_LANGUAGE}`;
+  }
+  if (said.kept) {
+    return `They write in ${toldName(said.kept)} in this chat: answer in ${toldName(said.kept)}, unless their message is plainly in another language: then in that one.${youIn(said.kept)}${NOT_FROM_DATA}${ONE_LANGUAGE}`;
+  }
+  if (said.setUp) {
+    return `This taf was set up in ${LANGUAGE_NAMES[said.setUp]}. If the person's message is plainly in another language, answer in that one; else in ${LANGUAGE_NAMES[said.setUp]}.${youIn(said.setUp)}${NOT_FROM_DATA}${ONE_LANGUAGE}`;
+  }
+  return `Answer in the language of the person's message, or of their last one when this has none of their words (an approval answered, a wait). If that isn't clear (a short line, a number, a name), in the language of this conversation so far; only when it has none yet, in ${LANGUAGE_NAMES[last]}. Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).${ONE_LANGUAGE}`;
 }
 
 /**
- * A Coach message with the person's language said, English included: Coach answers in the language of their
- * message, else in their app's, never in a data source's (14 Nov an English app's plan came out in French; 18 Nov
- * a French Google account turned a taf's English chat French). What the app shows them is in the app's language.
+ * A Coach message with the rule said: what Coach writes for the person (its questions, cards, a taf's name) is in the
+ * language of its answer. What the app and KIFF draw themselves stays in the app's own.
  * The line goes before the owner's words, after any of tafs' own opening lines, so what reads a message's
- * opening (entryOf, ownerWords) reads it as before. `before` is kept for callers; every message says it now.
+ * opening (entryOf, ownerWords) reads it as before.
  */
-export function withLanguage(text: string, lang: Lang, _before: Lang = "en"): string {
-  return withLine(text, `${LANGUAGE_LINE} ${replyRule(lang)} Write what the app shows them (questions, cards, a version's note, a taf's summary) in ${LANGUAGE_NAMES[lang]}. taf, Coach and Card stay as names. A message a taf sends a customer keeps the customer's language.`);
+export function withLanguage(text: string, last: Lang, said?: LangSaid): string {
+  return withLine(text, `${LANGUAGE_LINE} ${replyRule(last, said)} All you write for them is in that same language: questions, cards, a version's note, a taf's name and summary. taf, Coach and Card stay as names. A message a taf sends a customer keeps the customer's language.`);
 }
 
-/**
- * How a reply's language is chosen for a request from the Chrome extension: no language is named for the person. The extension
- * sends its browser's own, which says nothing about them (a French Chrome, an English owner: "Wiki lookup" came back in French).
- */
-function extensionReplyRule(): string {
-  return `Answer in the language of the person's message; if that isn't clear (a short line, a number, a name), in the language of this conversation so far, else in English. Never take the language from what you read or work on (a sheet, an email, a page, an account's locale).${ONE_LANGUAGE}`;
+/** A person's message to a taf with the same rule: its chat answer follows their message, a customer keeps theirs. */
+export function withReplyLanguage(text: string, last: Lang, said?: LangSaid): string {
+  return withLine(text, `${LANGUAGE_LINE} ${replyRule(last, said)} A message to a customer keeps the customer's language. taf, Coach and Card stay as names.`);
 }
 
-/**
- * A person's message to a taf with the same rule: its chat answer follows their message, a customer keeps theirs. From the
- * extension (`fromExtension`) the fallback is the conversation's language, never the browser's.
- */
-export function withReplyLanguage(text: string, lang: Lang, fromExtension = false): string {
-  return withLine(text, `${LANGUAGE_LINE} ${fromExtension ? extensionReplyRule() : replyRule(lang)} A message to a customer keeps the customer's language. taf, Coach and Card stay as names.`);
-}
-
-/** The line tafs cloud opens a Coach message with for an account outside UTC. */
+/** The line tafs cloud puts in a message with the person's own zone and time. */
 export const ZONE_LINE = "[tafs time zone]";
 
 /**
- * A Coach message with the account's time zone said, when it isn't UTC: kiff/agents' date line is in UTC, and
- * a taf's cron and times are in the account's zone, so Coach writes the hour the owner said, never one
- * converted to UTC (a 09:00 drafted as "0 8 * * 1"). Placed as the language line is.
+ * A Coach message with the person's own zone said, UTC too: kiff/agents' date line is in UTC, and the hour they name is
+ * kept with their place. Coach writes the hour as they said it, never one converted to UTC (a 09:00 drafted as "0 8 * * 1"),
+ * and names the place beside it, so nobody agrees to an hour of somewhere else. Placed as the language line is.
  */
 export function withZone(text: string, zone: string | undefined, now: Date): string {
-  const local = localNow(zone, now);
-  if (!local) return text;
-  return withLine(text, `${ZONE_LINE} The account's time zone is ${zone}: it's ${local} there now. Every time you write or say (a cron, an at, a time in a message) is in it, as the owner says it: never convert it to UTC.`);
+  const place = zone && localNow(zone, now) ? zone : "UTC";
+  return withLine(text, `${ZONE_LINE} The person's time zone is ${place}: it's ${localNow(place, now) ?? utcNow(now)} there now. Every time you write or say (a cron, an at, a time in a message) is in it, as they say it: never convert it. When you say when a taf runs, name the place with the hour, as people there do.`);
 }
 
 /**
@@ -284,11 +290,15 @@ export function withPersonTime(text: string, zone: string | undefined, now: Date
   return withLine(text, `${ZONE_LINE} The person's time zone is ${zone}: it's ${local} there now. Say every date and time to them in it, never in UTC: the "Today is" line is UTC's.`);
 }
 
+const utcNow = (now: Date): string => inZone("UTC", now);
+const inZone = (zone: string, now: Date): string =>
+  new Intl.DateTimeFormat("en-GB", { timeZone: zone, weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+
 /** The date and time in an IANA zone, from the platform's own zone data (CLDR), or undefined for UTC, none or a bad zone. */
 export function localNow(zone: string | undefined, now: Date): string | undefined {
   if (!zone || zone === "UTC") return undefined;
   try {
-    return new Intl.DateTimeFormat("en-GB", { timeZone: zone, weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+    return inZone(zone, now);
   } catch {
     return undefined;
   }
@@ -315,9 +325,20 @@ export function withOwnCredits(text: string, line: string | undefined): string {
   return line ? withLine(text, `${USAGE_LINE} ${line}`) : text;
 }
 
-/** A person's text without any line that starts as one of tafs' own (the language, time-zone, usage and page lines), which only tafs cloud writes. */
+/** The line tafs cloud puts in a message to a taf its person hasn't started yet. */
+export const START_LINE = "[tafs start]";
+
+/** A message to a taf, saying it hasn't started when it waits for its person's Start, so its answer never says otherwise. */
+export function withStart(text: string, waits: boolean | undefined): string {
+  return waits ? withLine(text, `${START_LINE} The person hasn't started you yet: what you do now is practice, and nothing is sent or changed. Never say something went out, was changed or is under way. They start you from their chat with Coach.`) : text;
+}
+
+/** The lines only tafs cloud writes, one list: what takes them out of a person's text, and what shows a message as theirs. */
+export const TAFS_LINES: readonly string[] = [LANGUAGE_LINE, ZONE_LINE, USAGE_LINE, START_LINE, PAGE_LINE];
+
+/** A person's text without any line that starts as one of tafs' own (the language, time-zone, usage, start and page lines), which only tafs cloud writes. */
 export function withoutTafsLines(text: string): string {
-  const own = [LANGUAGE_LINE, ZONE_LINE, USAGE_LINE, PAGE_LINE].map((l) => l.toLowerCase());
+  const own = TAFS_LINES.map((l) => l.toLowerCase());
   // Any case, any leading space, anywhere in the message: "[TAFS Language]" reads the same to a model.
   return text.split("\n").filter((l) => !own.some((o) => l.trimStart().toLowerCase().startsWith(o))).join("\n");
 }
@@ -329,18 +350,6 @@ function withLine(text: string, line: string): string {
   const at = text.lastIndexOf("\nThe owner says: ");
   if (text.startsWith("[") && at >= 0) return `${text.slice(0, at)}\n${line}${text.slice(at)}`;
   return `${line}\nThe owner says: ${text}`;
-}
-
-/** What a taf's instructions say of its owner's language, when it isn't English: its reports and alerts to them go in it. */
-export function ownerLanguageLine(lang: Lang): string | undefined {
-  if (lang === "en") return undefined;
-  return `Your owner reads ${LANGUAGE_NAMES[lang]} (${lang}): write what's for them in it (your reports, summaries and alerts; a chat answer follows the language of their message). A message to anyone else, such as a customer, keeps that person's language. Names stay as they are: taf, Coach, Card.`;
-}
-
-/** The owner's language as ownerLanguageLine wrote it into instructions, or undefined. */
-export function ownerLanguageIn(text: string): Lang | undefined {
-  const m = /Your owner reads [A-Za-z ]+ \(([a-z]{2}(?:-[A-Z]{2})?)\):/.exec(text);
-  return m && (LANGUAGES as readonly string[]).includes(m[1]!) ? (m[1] as Lang) : undefined;
 }
 
 /**

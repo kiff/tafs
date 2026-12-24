@@ -141,9 +141,10 @@ describe("the Infra workflow", () => {
     for (const l of adds) expect(l, l).toMatch(/^has_permission "\$S?FN" [a-z-]+ \|\| aws lambda add-permission/);
     expect(script).not.toMatch(/add-permission[^\n]*\n[^\n]*\|\| true/);
   });
-  it("never runs beside a Runtime deploy: it waits in the deploy job's own group, in order", () => {
+  // Infra changes production's AWS only, so it waits on production's deploy; the test stack is in another account.
+  it("never runs beside a Runtime deploy: it waits in the production deploy job's own group, in order", () => {
     const runtime = readFileSync(new URL("../../.github/workflows/runtime.yml", import.meta.url), "utf8");
-    const deployGroup = /\n {2}deploy:\n[\s\S]*?concurrency:\n\s+group: (\S+)/.exec(runtime)![1]!;
+    const deployGroup = /\n {2}deploy-production:\n[\s\S]*?concurrency:\n\s+group: (\S+)/.exec(runtime)![1]!;
     const infraJob = /\n {2}infra:\n[\s\S]*?concurrency:\n\s+group: (\S+)\n\s+cancel-in-progress: (\S+)\n\s+queue: (\S+)/.exec(workflow)!;
     expect(infraJob[1]).toBe(deployGroup);
     expect(infraJob[2]).toBe("false");

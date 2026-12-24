@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readEvents } from "../src/cloud/agents.js";
 import { ownCreditsLine } from "../src/cloud/credits.js";
-import { forgetOwnCredits, handle, handleStream, ownCredits, type HTTPEvent, SETUP_JOB, type Taf } from "../src/cloud/handler.js";
+import { SETUP_JOB } from "../src/cloud/definition-of.js";
+import { forgetOwnCredits, handle, handleStream, ownCredits, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { withOwnCredits, withoutTafsLines } from "../src/cloud/words/index.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -96,6 +97,20 @@ describe("a taf's message carries its own credit use", () => {
     expect([200, 201, 202]).toContain(await send(w, RAE));
     expect(last(w)).toContain(`${USAGE} Your own credit use, as tafs cloud counts it: 627 credits over 22 runs this period`);
     expect(last(w)).not.toContain("first week");
+  });
+
+  it("says to a taf that waits for its Start that it hasn't started, streamed or plain, and shows the person's words alone", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => undefined);
+    for (const waits of [true, false]) {
+      const w = await world();
+      if (waits) w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, waits: true });
+      for (const by of [stream, send]) {
+        expect([200, 201, 202]).toContain(await by(w, RAE));
+        expect(last(w).includes("[tafs start] The person hasn't started you yet")).toBe(waits);
+        expect(ownerWords(last(w))).toBe("How many credits have you used?");
+      }
+    }
+    expect(withoutTafsLines("[tafs start] You're started.\nSend it")).toBe("Send it");
   });
 
   it("adds no line when KIFF can't be read or answers late, keeps nothing, and reads again on the next message", async () => {

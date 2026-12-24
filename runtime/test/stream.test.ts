@@ -2,8 +2,10 @@ import { ownerWords } from "../src/cloud/improve.js";
 import { withReplyLanguage, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
 import { AgentsError, readEvents } from "../src/cloud/agents.js";
-import { handle, handleStream, heldLine, type HTTPEvent, MAX_NOTE, noteStatusReads, noteWords, NOTE_STATUS_READS, preToolLines, SETUP_JOB, trailingNoteRuns, type Taf, waitsOf, withLine, wordsOverAnsweredCards } from "../src/cloud/handler.js";
+import { SETUP_JOB } from "../src/cloud/definition-of.js";
+import { handle, handleStream, heldLine, type HTTPEvent, MAX_NOTE, noteStatusReads, noteWords, NOTE_STATUS_READS, preToolLines, trailingNoteRuns, type Taf, waitsOf, withLine, wordsOverAnsweredCards } from "../src/cloud/handler.js";
 import { stepWhyKey, type StepWhys } from "../src/cloud/steps.js";
+import { timesWords } from "../src/cloud/calendar.js";
 import { COACH_SKILLS } from "../src/coach-skills.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -51,7 +53,7 @@ async function stream(w: World, path: string, opts: { token?: string; body?: unk
     push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
     apns: { send: async () => "sent" as const },
     forward: async () => undefined,
-    fetch: withAccess(opts.fetch ?? kiff({ ana: ME, viewer: VIEWER, luis: { ...ME, subject: "u_luis" } }), ["rae", "max"]),
+    fetch: withAccess(opts.fetch ?? kiff({ ana: ME, viewer: VIEWER, luis: { ...ME, subject: "u_luis" } }), ["rae", "max", "bo-x"]),
     now: () => NOW,
     ...(opts.publicURL ? { publicURL: opts.publicURL } : {}),
   });
@@ -70,6 +72,14 @@ async function stream(w: World, path: string, opts: { token?: string; body?: unk
 }
 
 const PATH = `/v1/tafs/${RAE}/messages/stream`;
+
+/** Coach in the account; the path a message to it streams on. */
+const COACH = "taf-c0ac4000000000000000";
+function withCoach(w: World): string {
+  w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-15T09:00:00Z" });
+  void w.agents.api.putAgent("t_acme", COACH, { skills: COACH_SKILLS.map((k) => ({ name: k.name, version: k.version })) } as never);
+  return `/v1/tafs/${COACH}/messages/stream`;
+}
 
 describe("a message streamed (kiff/tafs#60)", () => {
   it("sends one calm line: thinking, the step in its words, waiting for you, done; never the thinking text", async () => {
@@ -99,9 +109,9 @@ describe("a message streamed (kiff/tafs#60)", () => {
       const w = world();
       w.agents.streamed.push(
         { event: "delta", data: { kind: "update", text: "Checking the charge…" } },
-        { event: "delta", data: { kind: "text", text: "Refunded order 42." } },
+        { event: "delta", data: { kind: "text", text: "Refunded order 987654." } },
       );
-      await stream(w, PATH, { token: "ana", body: { text: "Refund order 42" } });
+      await stream(w, PATH, { token: "ana", body: { text: "Refund order 987654" } });
     } finally {
       spy.mockRestore();
     }
@@ -113,7 +123,8 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(line.skills).toEqual([]);
     expect(typeof line.first_words_ms).toBe("number");
     expect(line.whole).toBe(true);
-    for (const word of ["Refund", "order", "42", "ana", RAE]) expect(lines[0]).not.toContain(word);
+    // A number no wait can be, in milliseconds.
+    for (const word of ["Refund", "order", "987654", "ana", RAE]) expect(lines[0]).not.toContain(word);
   });
 
   // kiff/tafs#568: which card waits for the person is kiff/agents' to say, on the card (`waits`), once for
@@ -346,6 +357,24 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect([...live]).toEqual(["r1.1"]);
   });
 
+  // The night of 24 Dec: Coach wrote itself a line about a tool's name as it called one of its own tools, which leaves no
+  // line on the record, and the line stood in the chat as its message.
+  it("leaves out the words a turn wrote beside its calls, which say so themselves, and keeps a run's last where none follow", () => {
+    const ev = (seq: number, kind: string, body?: unknown) => ({ run: "r1", seq, kind, ...(body === undefined ? {} : { body }) });
+    const note = (seq: number, text: string) => ev(seq, "agent_message", { text, before_calls: true });
+    const said = ev(9, "agent_message", { text: "Nothing was set up. What would you change?" });
+    expect([...preToolLines([ev(1, "owner_message", { text: "No." }), note(3, "The name must be the catalog's."), said])]).toEqual(["r1.3"]);
+    expect([...preToolLines([note(3, "The name must be the catalog's."), note(6, "Now its card."), said])]).toEqual(["r1.3", "r1.6"]);
+    expect([...preToolLines([note(3, "I'll ask again."), ev(4, "component"), said])]).toEqual(["r1.3"]);
+    // Once, with its call still on the record as well.
+    expect([...preToolLines([note(3, "Looking…"), ev(4, "tool_call"), ev(5, "called"), said])]).toEqual(["r1.3"]);
+    // Nothing said after it: once the run is over it's all it said, and while it goes it's still a note.
+    expect([...preToolLines([note(3, "Approve it to go on.")])]).toEqual([]);
+    expect([...preToolLines([note(3, "Approve it to go on.")], new Set(["r1"]))]).toEqual(["r1.3"]);
+    // Words that say nothing of the sort are the run's own, as they were.
+    expect([...preToolLines([ev(3, "agent_message", { text: "Two things." }), said])]).toEqual([]);
+  });
+
   it("sends a one-line text its call follows as the answer when the run ends with nothing after it", async () => {
     const w = world();
     w.agents.streamed.push(
@@ -409,7 +438,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(w.agents.calls).toEqual(["streamRun " + RAE + " live"]);
   });
 
-  it("holds a failed step while Coach may retry it: a retry that goes through is never shown failed; one given up on is said at the end", async () => {
+  it("never shows a failed step of Coach's own as failed, tried again or given up on, live or read again", async () => {
     const w = world();
     w.agents.streamed.push(
       { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "kiff_draft", input: { action: "submit" } } },
@@ -419,12 +448,11 @@ describe("a message streamed (kiff/tafs#60)", () => {
       { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "planque", input: { action: "status", grant: "grt_1" } } },
       { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "The connection service is down.", is_error: true } } },
     );
-    const r = await stream(w, PATH, { token: "ana", body: { text: "Set up refunds" } });
+    const r = await stream(w, withCoach(w), { token: "ana", body: { text: "Set up refunds" } });
     const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
-    // The retried draft never reads as failed; the status read Coach gave up on is said before the end, in
-    // tafs cloud's words: a connection call's refusal is about Coach's request, never shown as the server said it.
-    expect(steps).toEqual([{ call_id: "c2", status: "done" }, { call_id: "c3", status: "error", failed: true, why: "Coach couldn't connect the app yet" }]);
-    expect(r.events.map((e) => e.event).slice(-2)).toEqual(["step", "end"]);
+    // Nothing in either is for the person to do: Coach reads the reason, and tries again, goes on, or says what happened.
+    expect(steps).toEqual([{ call_id: "c1", status: "not_made" }, { call_id: "c2", status: "done" }, { call_id: "c3", status: "not_made" }]);
+    expect(r.raw).not.toContain("couldn't connect");
     expect(r.raw).not.toContain("names a tool twice");
     expect(r.raw).not.toContain("The connection service is down");
   });
@@ -575,25 +603,24 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(r.raw).not.toContain("nothing to withdraw");
   });
 
-  it("never draws a refused Card read in red: it's Coach's read, and nothing was made", async () => {
+  it("draws no refused step of Coach's in red, whichever tool: a Card read, a taf's run, its own card", async () => {
     // The Refunds desk test, 13 Dec: Coach passed a word where an agent id goes, on a taf with no Card yet, and KIFF refused the
     // read. Nothing was made or sent and no Card changed, so the step ends not made and KIFF's words stay with Coach.
     const w = world();
     w.agents.streamed.push(
       { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "kiff_card", input: { agent: "it" } } },
       { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "agent is only for Setup's key; kiff_card shows your own Card", is_error: true } } },
-      // Another tool's refusal is still the person's to see.
       { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "taf_run", input: { taf: "t_refunds" } } },
       { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "the taf is paused", is_error: true } } },
       // Coach's own card refused as written: not made the same way, its reason kept.
       { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "show", input: { type: "approval" } } },
       { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "the approval card needs its taf", is_error: true } } },
     );
-    const r = await stream(w, PATH, { token: "ana", body: { text: "Refund the duplicate charges every morning" } });
+    const r = await stream(w, withCoach(w), { token: "ana", body: { text: "Refund the duplicate charges every morning" } });
     const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
     expect(steps).toEqual(expect.arrayContaining([
       { call_id: "c1", status: "not_made" },
-      expect.objectContaining({ call_id: "c2", status: "error", failed: true }),
+      { call_id: "c2", status: "not_made" },
       { call_id: "c3", status: "not_made" },
     ]));
     expect(r.raw).not.toContain("only for Setup's key");
@@ -701,8 +728,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(r.raw).not.toContain("takes agent");
   });
 
-  it("shows a connection call's refusal that reads like Coach's but carries no code of Coach's as failed, never hidden", async () => {
-    // A vendor or a server can write anything: only the connection server's code says a refusal is Coach's to correct.
+  it("leaves a connection call's refusal to Coach when it names nothing the person can do, with a code nobody listed or none", async () => {
     for (const code of [undefined, "halted"]) {
       const w = world();
       w.agents.streamed.push(
@@ -711,12 +737,12 @@ describe("a message streamed (kiff/tafs#60)", () => {
       );
       const r = await stream(w, PATH, { token: "ana", body: { text: "Summarise my inbox on Fridays" } });
       const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
-      expect(steps, String(code)).toEqual([expect.objectContaining({ call_id: "c1", status: "error", failed: true })]);
+      expect(steps, String(code)).toEqual([{ call_id: "c1", status: "not_made" }]);
       await new Promise((f) => setTimeout(f, 0));
       const kept = await w.coach.get(stepWhyKey("t_acme", r.events[0]!.data.run as string)) as StepWhys;
-      // Kept since codes alone decide: a later read never reads its words again.
-      expect(kept).toEqual([expect.objectContaining({ call: "c1", v: 2 })]);
-      expect(kept[0]!.not_made).toBeUndefined();
+      // Kept as not made, with no server words to read again.
+      expect(kept).toEqual([expect.objectContaining({ call: "c1", v: 2, not_made: true })]);
+      expect(kept[0]!.refusal).toBeUndefined();
     }
   });
 
@@ -847,27 +873,28 @@ describe("a message streamed (kiff/tafs#60)", () => {
       { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "grant grt_GitHub12345 pending; agent overdue-k3f9" } } },
     );
     const r = await stream(w, PATH, { token: "ana", body: { text: "Every Monday, tell me overdue invoices" } });
-    // Coach's own request, corrected twice: one step, done; neither refusal is shown, nor its words.
-    expect(r.events.filter((e) => e.event === "step").map((e) => e.data)).toEqual([{ call_id: "c3", status: "done" }]);
+    // Coach's own request, corrected twice: neither refusal is shown as failed, nor its words.
+    expect(r.events.filter((e) => e.event === "step").map((e) => e.data)).toEqual([{ call_id: "c1", status: "not_made" }, { call_id: "c2", status: "not_made" }, { call_id: "c3", status: "done" }]);
     expect(r.raw).not.toContain("documented fields");
-    // A request it gave up on says so in tafs cloud's words, naming the app by its host when that's all it has.
+    // One the person has a part in says so in tafs cloud's words, naming the app by its host when that's all it has.
+    const left = { text: "planque answered 409: the sign-in was left before it finished", is_error: true };
     const w2 = world();
     w2.agents.streamed.push(
       { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "request", api, name: "overdue" } } },
-      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: refused } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: left } },
     );
     const r2 = await stream(w2, PATH, { token: "ana", body: { text: "Every Monday, tell me overdue invoices" } });
     expect(r2.events.filter((e) => e.event === "step").map((e) => e.data)).toEqual([{ call_id: "c1", status: "error", failed: true, why: "Coach couldn't connect Github yet" }]);
-    expect(r2.raw).not.toContain("documented fields");
+    expect(r2.raw).not.toContain("sign-in was left");
     // The server's reason isn't lost (owner's phone, 13 Nov: asked what the setup said, Coach no longer had it): it's
     // kept beside the step, scrubbed, and goes before the person's next words to Coach. The app still gets only `why`.
     await new Promise((f) => setTimeout(f, 0));
     const run = r2.events[0]!.data.run as string;
-    const refusal = "the body must be a JSON object with the documented fields";
+    const refusal = "the sign-in was left before it finished";
     expect(await w2.coach.get(stepWhyKey("t_acme", run))).toEqual([{ call: "c1", tool: "planque", why: "Coach couldn't connect Github yet", refusal,
       // The person's two lines, tafs cloud's words, for the thread's message (`refused`): the reason and what to do next.
-      // No reason line: the server's words stay for Coach and the log, and this refusal is of no kind the person can act on.
-      refused: { vendor: "Github", key: api.url, next: "Next: ask Coach to connect Github again, or to use another app." }, v: 2 }]);
+      // The server's own words stay for Coach and the log.
+      refused: { vendor: "Github", key: api.url, reason: "The sign-in to Github didn't finish.", next: "Next: ask Coach to connect Github again, or to use another app." }, v: 2 }]);
     // Kept for that chat alone (coachKeys.chatNotes): its next words read it, never another chat's.
     expect(await w2.coach.get("t_acme#coach-notes#u_ana")).toBeFalsy();
     expect(await w2.coach.get(`t_acme#coach-chat-notes#u_ana#${r2.events[0]!.data.session as string}`)).toEqual([expect.objectContaining({
@@ -920,8 +947,8 @@ describe("a message streamed (kiff/tafs#60)", () => {
 
   it("marks a refused tools call past once Coach's corrected tools call on the same grant goes through, pending the owner's approval (14 Nov, 13:13)", async () => {
     const w = world();
-    // A refusal that isn't about how Coach asked (those end not made at once, never red): the vendor's own refusal.
-    const refused = { text: "planque answered 400: the vendor refused the request for this grant", is_error: true };
+    // A refusal the person has a part in (Coach's own end not made at once, never red).
+    const refused = { text: "planque answered 409: the sign-in expired", is_error: true };
     w.agents.streamed.push(
       { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "tools", grant: "grt_Gmail12345", tools: [{ tool: "GMAIL_LIST", setup_reads: true }] } } },
       { event: "delta", data: { kind: "tool_result", call_id: "c1", result: refused } },
@@ -953,7 +980,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
       { event: "delta", data: { kind: "tool_call", call_id: "c0", tool: "planque", input: { action: "catalog" } } },
       { event: "delta", data: { kind: "tool_result", call_id: "c0", result: { text: "{\"entries\":[{\"entry\":\"connector:composio:gmail@1\",\"vendor\":\"gmail\",\"title\":\"Gmail\"}]}" } } },
       { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "request", entry: "connector:composio:gmail", name: "replies", taf_name: "Replies", setup_reads: ["GMAIL_LIST"] } } },
-      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "planque answered 400: the body must be a JSON object with the documented fields: unknown field \"setup_reads\"", is_error: true } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "planque answered 409: the sign-in was left", is_error: true } } },
       { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "request", entry: "connector:composio:gmail", name: "replies", taf_name: "Replies", uses: ["GMAIL_LIST"] } } },
       { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "{\"grant\":{\"id\":\"grt_Gmail12345\",\"status\":\"pending\"}}" } } },
     );
@@ -1406,9 +1433,7 @@ describe("a card answered from the old form (kiff/agents' cards wait for their a
 describe("Coach's runs announce their pauses", () => {
   it("a Coach message's run is announced to tafs cloud as Coach's; a taf's as the person's chat run (its watch, call 2b)", async () => {
     const w = world();
-    const COACH = "taf-c0ac4000000000000000";
-    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-15T09:00:00Z" });
-    void w.agents.api.putAgent("t_acme", COACH, { skills: COACH_SKILLS.map((k) => ({ name: k.name, version: k.version })) } as never);
+    withCoach(w);
     // Try 5 (15 Dec): which skill wrote Coach's first card couldn't be read from the run, since nothing logged the skills
     // it started with. The stream's line names them, as name@version, and nothing of the chat.
     const logged: string[] = [];
@@ -1439,7 +1464,7 @@ describe("Coach's runs announce their pauses", () => {
 // A phone test, 25 Nov (seqs 203 to 209): Coach showed an approval, wrote "I'm waiting for you to approve…", and
 // tafs cloud's check refused the draft before the card was drawn. The person saw the line and no Approve anywhere.
 // An Android test, 4 Dec: "I'm waiting for One-line summary to be set up." stayed under the set-up card the owner had
-// approved. Coach says nothing after showing any card (draft-the-card@49): what it wrote there leaves once it's answered.
+// approved. Coach says nothing after showing any card: what it wrote there leaves once it's answered.
 describe("Coach's words over a card the person answered leave the thread", () => {
   const ev = (seq: number, kind: string, body?: unknown, run = "r1") => ({ run, seq, kind, ...(body === undefined ? {} : { body }) });
   const card = (seq: number, id = "ap8", run = "r1", type = "approval") => ev(seq, "component", { type, id, grant: "grt_1", draft: "drf_1" }, run);
@@ -1478,19 +1503,59 @@ describe("Coach's words over a card the person answered leave the thread", () =>
   });
 });
 
-// Option 3: a rules notice is recorded in the account's language (agreedNotice), so the live stream serves it in that
-// language too, whatever the reading app's, as the answered, resumed and again streams already do: the owner reads the
-// text that is kept as agreed, never another.
+// What tafs cloud says on a rules notice, whose idea a figure was, is in the account's language (noticeAsServed), so the live
+// stream serves it in that language too, whatever the reading app's: the person's tap is held to the text they read.
 describe("a streamed rules notice reads as it's recorded: in the account's language", () => {
-  it("serves its gate lines in the account's language to an app reading in another", async () => {
+  it("says whose idea it was in the account's language to an app reading in another", async () => {
     const w = world();
     await w.coach.put("t_acme#lang", "fr", new Date(NOW.getTime() + 86_400_000));
     const notice = { type: "notice", id: "rules-1", text: "Reads a charge to check it before refunding.",
-      rules: [{ tool: "read_charge", over: "ask" }] };
+      rules: [{ tool: "read_charge", over: "ask", suggested: true }] };
     w.agents.streamed.push({ event: "delta", data: { kind: "component", component: notice } });
     const r = await stream(w, PATH, { token: "ana", body: { text: "Show me the rules" }, language: "en" });
     const served = r.events.find((e) => e.event === "component")!.data.component as { text: string };
-    expect(served.text).toContain("Read charge: Vous demande avant chaque utilisation.");
-    expect(served.text).not.toContain("Asks you before each use.");
+    expect(served.text).toBe(`${notice.text}\n${wordsIn("fr").suggest_label("Read charge")}`);
+    expect(served).not.toHaveProperty("rules");
+  });
+});
+
+// A Start card's words and what its tap carries are tafs cloud's (start.ts): the live stream serves them as the conversation does.
+describe("a streamed Start card", () => {
+  it("names the taf it starts in Coach's chat, and offers no Start for one that isn't there; in another taf's chat it starts nothing", async () => {
+    const card = (id: string, starts: string) => ({ event: "delta" as const, data: { kind: "component", component: { type: "confirm", id, text: "Ready.", starts, options: [{ value: "start", label: "Go" }] } } });
+    const w = world();
+    w.tafs.held.set("t_acme#taf-bo", { id: "taf-bo", name: "Bo", job: "custom", kiffAgent: "bo-x", nameClaim: "b", created: "2026-10-29T09:00:00Z", waits: true } as Taf);
+    await w.agents.api.putAgent("t_acme", "taf-bo", {} as never);
+    // Its own timetable, off until the tap, as every new taf that works by the hour is made with.
+    const own = { id: "taf-bo", agent: "taf-bo", cron: "0 9 * * *", time_zone: "Europe/Paris", input: "Answer the new leads.", enabled: false };
+    await w.agents.api.createSchedule("t_acme", own);
+    w.agents.streamed.push(card("go", "taf-bo"), card("gone", "taf-none"));
+    const COACH = "taf-c0ac4000000000000000";
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-15T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, { skills: COACH_SKILLS.map((k) => ({ name: k.name, version: k.version })) } as never);
+    const cards = async (path: string, mode = "device_key") => (await stream(w, path, { token: "ana", body: { text: "Start it" }, language: "fr",
+      fetch: (async (url: string, init?: RequestInit) => {
+        if (String(url).includes("/v1/me/mandates")) return new Response(JSON.stringify({ mandates: [] }), { status: 200 });
+        return kiff({ ana: { ...ME, approval_mode: mode } })(url, init);
+      }) as typeof fetch }))
+      .events.filter((e) => e.event === "component").map((e) => e.data.component as { text: string; options: Array<{ value: string; label: string }> });
+    const [go, gone] = await cards(`/v1/tafs/${COACH}/messages/stream`);
+    // What its Start still needs is said here too, as the conversation says it: the plan can't be read here.
+    const first = wordsIn("fr").start_first_run(timesWords([own], "fr"));
+    const says = (need: string) => [wordsIn("fr").start_title("Bo"), wordsIn("fr").start_line(1), first, need].join(" ");
+    expect(go!.text).toBe(says(wordsIn("fr").cr_unreadable));
+    expect(go).not.toHaveProperty("starts");
+    expect(go!.options[0]!.value).toMatch(/^start:[0-9a-f]{64}$/);
+    expect(gone!.options.map((o) => o.value)).toEqual(["later"]);
+    w.agents.streamed.length = 0;
+    w.agents.streamed.push(card("go", "taf-bo"));
+    const [viewed] = await cards(`/v1/tafs/${COACH}/messages/stream`, "view");
+    expect(viewed!.text).toBe(says(wordsIn("fr").start_on_phone));
+    expect(viewed!.options.map((o) => o.value)).toEqual(["later"]);
+    w.agents.streamed.length = 0;
+    w.agents.streamed.push(card("go", "taf-bo"));
+    const [other] = await cards(PATH);
+    expect(other!.text).toBe("Ready.");
+    expect(other!.options.map((o) => o.value)).toEqual(["start"]);
   });
 });

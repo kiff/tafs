@@ -1,0 +1,1 @@
+- **A taf that takes payments can be set up.** After you approved an app that can move money, and gave its key, Setup could say it didn't go through, though the app was connected and the Card signed. Your yes now always reaches Coach, and one that gets lost on the way is told again ([coach.md](docs/coach.md)).

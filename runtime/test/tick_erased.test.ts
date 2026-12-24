@@ -41,13 +41,10 @@ describe("a tick group and an account being erased", () => {
 
   it("writes, starts and switches nothing for an account whose tafs are erased, though the index still names it", async () => {
     const w = world();
-    w.coach.held.set("t_acme#first-runs-owed", { value: [RAE], until: NOW.getTime() + 3600_000 });
     w.tafs.held.clear(); // erased: its tafs item is gone
     const before = new Set(w.coach.held.keys());
     await tick(w.deps, group4, () => {});
-    // Nothing new kept; the owed first run, whose taf is gone, is let go rather than kept.
     expect([...w.coach.held.keys()].filter((k) => !before.has(k))).toEqual([]);
-    expect(w.coach.held.has("t_acme#first-runs-owed")).toBe(false);
     expect(w.agents.calls).toEqual([]);
   });
 

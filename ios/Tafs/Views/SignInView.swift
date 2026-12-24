@@ -1,217 +1,6 @@
 import SwiftUI
 
 
-/// Sign in (the approved redesign). On an iPad or a Mac, two halves: "Sign in with KIFF" with Continue, the usual
-/// way, and "Sign in with your phone", the pairing QR, shown at once with no prompt. A narrow window stacks
-/// them. An iPhone shows only "Sign in with KIFF": any phone can open KIFF's own sign-in, so it never pairs.
-/// Continue shows a code, the person approves it in KIFF (on the web, signed in as themselves), and this
-/// device receives a session. One way runs at a time (`SignInWays`): Continue stops the phone half's pairing, and
-/// "Show the code" starts it again and stops KIFF's, so only the sign-in the person chose can land. Either way ends
-/// on the celebration (`ConnectedView`). Every word is a shared key; the drawings carry no text.
-struct SignInView: View {
-    @EnvironmentObject private var model: AppModel
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
-    @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    @State private var start: KIFFClient.DeviceStart?
-    @State private var problem: String?
-    @State private var task: Task<Void, Never>?
-    @State private var copied = false
-    /// Which way is running: the phone's pairing at first, KIFF's code once Continue is tapped.
-    @State private var ways = SignInWays()
-    /// Continue was tapped: the code is asked for and shown.
-    private var continuing: Bool { ways.kiffRuns }
-
-    /// Whether this device offers "Sign in with your phone": every device but an iPhone.
-    static func offersPhone(isPhone: Bool = ThisDevice.isPhone) -> Bool { !isPhone }
-
-    var body: some View {
-        NavigationStack {
-            Group {
-                if !Self.offersPhone() {
-                    ScrollView { kiffHalf.frame(maxWidth: .infinity) }
-                } else if sizeClass == .regular {
-                    HStack(spacing: 0) {
-                        ScrollView { kiffHalf }.frame(maxWidth: .infinity)
-                        Divider()
-                        ScrollView { phoneHalf }.frame(maxWidth: .infinity).background(Theme.raised)
-                    }
-                } else {
-                    ScrollView {
-                        VStack(spacing: 0) {
-                            kiffHalf
-                            Divider()
-                            phoneHalf.background(Theme.raised)
-                        }
-                    }
-                }
-            }
-            .screenBackground()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(Words.Common.cancel) { task?.cancel(); dismiss() }
-                }
-            }
-        }
-        .onDisappear { task?.cancel() }
-        // Back from approving in the browser: ask KIFF at once.
-        .onChange(of: scenePhase) { phase in
-            if phase == .active { model.nudgeSignIn() }
-        }
-    }
-
-    /// The usual way: KIFF's own sign-in, a code to approve there.
-    private var kiffHalf: some View {
-        VStack(spacing: 24) {
-            SignInArt.kiff
-            Text(Words.SignIn.withKiff)
-                .scaledFont(30, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
-                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-            if !continuing {
-                Button(Words.Common.continue) { begin() }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .frame(maxWidth: 320)
-                    .accessibilityIdentifier("signIn.continue")
-            } else if let start {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(Words.SignIn.lead(device: "\(ThisDevice.kind)"))
-                        .scaledFont(15).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
-                    Panel(stroke: Theme.amber.opacity(0.4)) {
-                        Eyebrow(text: Words.SignIn.yourCode)
-                        Text(start.userCode)
-                            .scaledFont(34, weight: .semibold, design: .monospaced)
-                            .foregroundColor(Theme.ink)
-                            .textSelection(.enabled)
-                        Text(Words.SignIn.checkCode)
-                            .scaledFont(13).foregroundColor(Theme.dim)
-                    }
-                    Button(Words.SignIn.openKiff) {
-                        if let url = URL(string: start.verificationURIComplete) { openURL(url) }
-                    }
-                    .buttonStyle(PrimaryButtonStyle())
-                    // To approve in another browser, where they're signed in to KIFF.
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(Words.SignIn.otherBrowser).scaledFont(13).foregroundColor(Theme.dim)
-                        HStack(spacing: 8) {
-                            Text(start.verificationURIComplete)
-                                .scaledFont(13, design: .monospaced).foregroundColor(Theme.soft)
-                                .lineLimit(2).truncationMode(.middle)
-                                .textSelection(.enabled)
-                            Spacer(minLength: 0)
-                            Button {
-                                Clipboard.copy(start.verificationURIComplete)
-                                copied = true
-                            } label: {
-                                Label(copied ? Words.Common.copied : Words.Common.copy, systemImage: copied ? "checkmark" : "doc.on.doc")
-                                    .labelStyle(.titleAndIcon).scaledFont(13, weight: .semibold)
-                            }
-                            .buttonStyle(.borderless).tint(Theme.amber)
-                        }
-                    }
-                    HStack(spacing: 10) {
-                        ProgressView().tint(Theme.amber)
-                        Text(Words.SignIn.waiting).scaledFont(14).foregroundColor(Theme.soft)
-                    }
-                }
-                .frame(maxWidth: 420)
-            } else if problem == nil {
-                ProgressView().tint(Theme.amber)
-            }
-            if let problem {
-                Text(problem).scaledFont(14).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
-                Button(Words.Common.tryAgain) { begin() }.buttonStyle(OutlineButtonStyle())
-            }
-            Text(Legal.agreement())
-                .scaledFont(12).foregroundColor(Theme.dim).tint(Theme.amber)
-                .multilineTextAlignment(.center).frame(maxWidth: 420)
-            if let age = Onboarding.raisedAgeLine() {
-                Text(age)
-                    .scaledFont(12).foregroundColor(Theme.dim)
-                    .multilineTextAlignment(.center).frame(maxWidth: 420)
-                    .accessibilityIdentifier("signIn.age")
-            }
-        }
-        .padding(32)
-        .frame(maxWidth: .infinity)
-    }
-
-    /// The other way, on an iPad or a Mac: this device's pairing QR, scanned and approved from the person's phone.
-    /// Stopped while KIFF's code runs: its pairing ends with the view, and "Show the code" starts it again.
-    @ViewBuilder private var phoneHalf: some View {
-        if ways.phoneRuns {
-            PairSignInView(embedded: true) { connected() }
-                .padding(.vertical, 8)
-        } else {
-            VStack(spacing: 22) {
-                Image(systemName: "qrcode").font(.system(size: 64)).foregroundColor(Theme.dim)
-                    .frame(height: 120).accessibilityHidden(true)
-                Text(Words.SignIn.withPhone)
-                    .scaledFont(30, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
-                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                Button(Words.SignIn.showCode) { showPhone() }
-                    .buttonStyle(OutlineButtonStyle())
-                    .frame(maxWidth: 320)
-                    .accessibilityIdentifier("signIn.showCode")
-            }
-            .padding(32)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity)
-        }
-    }
-
-    /// Back to the phone's way: KIFF's code stops, and the pairing QR shows again with a new code.
-    private func showPhone() {
-        task?.cancel()
-        task = nil
-        start = nil
-        problem = nil
-        copied = false
-        ways.showPhone()
-    }
-
-    private func begin() {
-        ways.continueWithKiff()
-        problem = nil
-        start = nil
-        copied = false
-        task?.cancel()
-        task = Task {
-            do {
-                let s = try await model.startSignIn()
-                start = s
-                try await model.finishSignIn(s, startedAt: Date())
-                connected()
-            } catch is CancellationError {
-            } catch {
-                problem = error.localizedDescription
-            }
-        }
-    }
-
-    /// Signed in, either way: the sign-in closes (the first run, if any, was raised with Home: `AppModel.useSession`).
-    private func connected() {
-        task?.cancel()
-        dismiss()
-    }
-}
-
-/// The sign-in's two ways, one at a time (as on every computer): the phone's pairing runs from the start where it's
-/// offered, Continue stops it and starts KIFF's code, and "Show the code" goes back. Never both, so a code approved
-/// in a browser and a QR scanned on a phone can't race into two accounts.
-struct SignInWays: Equatable {
-    /// KIFF's code is asked for and polled.
-    private(set) var kiffRuns = false
-    /// The phone half's pairing QR is shown and polled. Where the phone half isn't offered, nothing reads it.
-    var phoneRuns: Bool { !kiffRuns }
-
-    /// Continue: KIFF's code starts, and the phone's pairing stops.
-    mutating func continueWithKiff() { kiffRuns = true }
-
-    /// "Show the code": the phone's pairing starts again, and KIFF's code stops.
-    mutating func showPhone() { kiffRuns = false }
-}
-
 /// After signing in or pairing: a moment, not a flash. The computer and the phone, joined; the shared
 /// words (`sign_in.connected`, `sign_in.connected_line`); one button into the app. The drawing has no text.
 struct ConnectedView: View {
@@ -309,7 +98,6 @@ struct SettingsView: View {
     @AppStorage(AppLanguage.key) private var chosenLanguage = ""
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
-    @State private var signingIn = false
     @State private var atEnd = false
     @State private var confirming: SignOutWay?
     /// `-screen alerts`: the screenshots open Alerts by themselves.
@@ -421,7 +209,8 @@ struct SettingsView: View {
                 }
                 Section(Words.Settings.accountActions) {
                     if model.mode == .sample {
-                        Button(Words.SignIn.withKiff) { signingIn = true }
+                        // Leaves the sample for the welcome, its tick and Continue: the one way to sign in.
+                        Button(Words.SignIn.withKiff) { Task { if await model.signOut() { dismiss() } } }
                         signInExplained
                     }
                     Button(model.mode == .kiff ? Words.Settings.signOut : Words.Settings.clearSample, role: .destructive) {
@@ -450,7 +239,6 @@ struct SettingsView: View {
             }
             .onAppear { take(model.requestedAccountPage) }
             .onChange(of: model.requestedAccountPage) { take($0) }
-            .sheet(isPresented: $signingIn) { SignInView().environmentObject(model) }
             .confirmingSignOut($confirming) { _ in
                 Task { if await model.signOut() { dismiss() } }
             }

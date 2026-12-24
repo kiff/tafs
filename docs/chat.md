@@ -372,24 +372,17 @@ steps have none.
 reads, kiff/agents refuses the act back, unmade, and tells the taf to read first. Nothing
 reached KIFF or the tool, so it isn't a failure. The step ends `not_made` and shows
 "not made · read first" with a ↩ mark; made again, it's one row with its tries; not made
-again, it stays in the list. A connection call the connection server refused for how Coach
-wrote it (its order, "read the catalog before…", or its shape, "reusing … takes agent, agent_name and
-tools: [] alone", a missing grant id, a request that names none of server, api, entry or reuse, "request needs one of server …" or "a taf with no app needs no connection …"), or a tool Coach named that the catalog doesn't hold by that name ("has no tool named …", "lists no tool named …"), ends `not_made` too, never "Coach couldn't connect …" in red:
-nothing was made, and Coach asks again. A reread of the thread says the same (the kept reason is marked
-`not_made`). So does a call on a grant (its status, tools, catalog or a read) refused after an answer in
-the same run showed that grant `signed_in`, `listed` or `connected`, unless its refusal is one whose line is true after a
-sign-in (the app doesn't allow it, tafs doesn't do the step, a draft, Coach's reads not set up): "Coach couldn't connect"
-and "sign in again" never stand under a sign-in that worked, and Coach, which reads the reason, tries again or says what
-happened (`Steps.connectedBefore`). It's by the grant, never the app's name, and only by a grant's own entry in the answer
-(`Steps.markConnected`): an answer listing an expired grant beside a signed-in one marks only the signed-in one. So a second
-grant of the same app that never signed in still shows its refusal, and a request, a reuse of a signed-in grant included,
-asks for a connection of its own.
-A refused lookup ends `not_made` the same way: a connection server call that isn't a request, a grant's status, its
-catalog, its tools or a read (a search, a guide, a describe of a key API's operations, the list of grants, events,
-or taking back tools the owner declined). None of them signs in or connects an app, so its refusal is Coach's to handle, never "Coach couldn't
-connect" or "sign in again" (`Steps.isLookup`). A paired Chrome that's off still shows its own line.
-A refused read of a taf's Cards (`kiff_card`) ends `not_made` too: it's Coach's read, it makes and sends nothing,
-and KIFF's reason (an agent named by a word, not an id; a Card it couldn't read just then) is kept for Coach.
+again, it stays in the list.
+
+In Coach's chat, a failed step of Coach's own ends `not_made` too, live and on a reread: a request it wrote
+wrong, a look at the catalog, a read of a taf's Cards, a refusal of a grant that has since signed in. The person can do
+nothing about any of them, and Coach reads the reason and tries again or says what to do, so none is red or counted as
+failed. **What's still said is what a person can act on, or what an app can't do**: planque's refusal of a connection,
+by its code (`KIND_OF_CODE`: sign in again, connect the app again, the app doesn't allow it, tafs doesn't do that step,
+try later), on a
+request for a grant that hasn't signed in in the same run; and their paired Chrome being off. A code tafs cloud doesn't
+know is Coach's (`Steps.coachs`), so a new one is never shown as the person's trouble until it's given its words. A taf
+that isn't Coach keeps its failed steps, as above.
 
 **A trial's step that would ask you first.** In a trial, a call that outside it would ask the owner
 first is refused by KIFF unsent (`trial_would_ask`): a trial never waits on anyone. It isn't a failure,
@@ -741,7 +734,9 @@ run pauses on it, and the answer comes back to the run as data, never as text in
   From the person, `POST …/components/{id}/answer` on an approval card takes only `declined` or
   `failed: <why>`; `approved` and `already approved: …` are refused (400), so a session alone, a
   view-only device's too, never makes the card read "Approved", and the old form's `[approval <id>]
-  approved` goes as a message;
+  approved` goes as a message. `declined` withdraws the card's draft first
+  ([coach.md](coach.md)): 409 `already_approved` when it was approved meanwhile, 503
+  `no_not_kept` when KIFF didn't take the no, both with `words` to show. The same `declined` sent again answers as the first;
   sign_in, `signed in`, `not now` or `failed: <why>`. The run goes on with it.
 - Writing a message instead while a card waits answers it with those words: the run that
   waits goes on, and no second run starts beside it.
@@ -754,6 +749,7 @@ run pauses on it, and the answer comes back to the run as data, never as text in
   in no language (tafs#1283): `approved`, `already approved` and `connected` (a connect step that
   worked, its Card next) read as done; `declined`; `rules first` (Coach checked the approval before the owner
   agreed to the rules: nothing approved, nothing failed; an app draws it as a step still to come, never as a failure);
+  `asked again` (the same for a connection of an earlier chat, and for an app signed in to whose tools come next);
   `failed: why`; or a sign-in's `signed in`. `words`
   are in the owner's language, so they're never read for an outcome, except tafs cloud's exact English
   while `answer` isn't sent. **Nothing reads as approved by default:** any other value or words read as
@@ -764,7 +760,8 @@ run pauses on it, and the answer comes back to the run as data, never as text in
   Stripe" (`CoachWords.answeredApproval`): the Card when one was signed (KIFF's draft confirmed, or its key claimed since, and holding tools:
   "Approved · Refunds' Card"), else Coach's title for the card, else planque's words for the
   connection, else the draft's Card, else its service, cut to one line however long those are. An approval tafs cloud answered
-  before any fingerprint, because its connection came from an earlier chat or another taf (stored answer `asked again`) or
+  before any fingerprint, because its connection came from an earlier chat or another taf, or a sign-in that gave no tools yet (stored answer
+  `asked again`), or
   because the rules weren't agreed yet (`rules first`), reads as tafs cloud's line alone, never with the title or planque's
   words beside it, which would contradict it. A card waiting for the owner sits
   after what Coach wrote with it, so the open question is at the end. Once answered, it stays
@@ -796,12 +793,12 @@ no draft yet, and a Card always follows. A sign-in again (its Card is in force) 
 app with no draft carry no `words`. The apps draw `words` with or without a draft. It comes from the same rule `decideCoded`
 asks by (`stepFor`), read as the phone: the chat's read carries `Planque-Device-Signature` and what the phone can
 sign (`?can=tools_and_cards,key_and_cards`). Without the proof, or when planque refuses the
-read, the cards carry no `signs` and the apps draw them as before. A read slower than 1.5 s doesn't leave a waiting card
-unmarked: it's marked from the grants this person's cards were last marked from, kept in tafs cloud for 10 minutes
-(`grantsForMarks`), while the late read refreshes that copy for the next one. A read planque refuses drops the copy
-until a later read is held, so it only stands in for a device planque still accepts. With no copy that recent, the cards
-carry no `signs`, as before. planque took 1.8 to 4 s on 27 Nov, and a connection's card inside an open approval window drew
-"Approve with your fingerprint" for want of its mark. A phone that draws by the mark says so with
+read, the cards carry no `signs` and the apps draw them as before. A list slower than 1.5 s, or one that failed, doesn't leave a waiting card
+unmarked: the connections this chat's cards name, and for a whole job's card those its draft names, are read then one by
+one, each by its id, with the person's session (`grantsForMarks`, at most 12). Nothing is kept from one read to the next.
+The account may hold others, so such a read marks a card and tells Coach nothing, and a card whose step rests on a
+connection that wasn't read says that it couldn't be checked yet. The tap reads the whole list, with the phone's proof,
+before anything is signed. A phone that draws by the mark says so with
 `signs` in `can` (on the read and on the ask): only then is a held sign-in's first tools offered with the Card
 under one fingerprint ([secure-connection.md](secure-connection.md)). With `card: false`, an app never draws the
 Card's limits as being signed now: they go under `words`.
@@ -816,7 +813,7 @@ only use the tools allowed on its Card. tafs enforces those limits and blocks ev
 `connectRoute`). Every app that can approve a card draws it above the card's buttons
 (`contracts/coach-wider.json`). It's read with the same grants as `signs`, so only with the phone's proof
 (`markWider`). It's planque's data, the same for every app: Coach is told nothing about it, and never describes a
-sign-in's access itself (`connect-an-app@29`).
+sign-in's access itself.
 
 **"What this taf may do" never goes on the card** (the owner's choice, 17 Dec): the apps draw KIFF's own lines for the
 Card the person approves. A `may_do` block Coach's approval card still carries is dropped before any app reads it.
@@ -827,12 +824,97 @@ taf or chat.
 then asks with (`takesOf`). Connecting an app (`connect`) is a tap inside an open approval window. The key or added
 tools signed with their Card (`key_and_cards`, `tools_and_cards`) always take the fingerprint. A Card alone (`cards`)
 takes the key KIFF names for its draft (`confirm_key`, read within the same 1.5 s), and the fingerprint while KIFF
-names none. When KIFF's draft can't be read, `takes` is left out. The apps draw KIFF's window words ("No fingerprint
+names none. **When KIFF's draft can't be read in that time, the card says so before the tap, and Approve signs nothing:** `{"card": false, "takes": "none", "words"}`,
+"The Card couldn't be checked yet", whatever its connection's own step would be. It may be a whole job's, and the tap answers the
+same (`read_again`): the apps draw Approve, and it reads the card again. The apps draw KIFF's window words ("No fingerprint
 for the next 4 minutes", [approvals.md](approvals.md#one-fingerprint-then-taps-the-approval-window)) only on a
 `"tap"` card: on any other, Approve asks for the fingerprint, and the card doesn't say otherwise. A card whose
 Approve signs nothing is marked `{"card": false, "takes": "none"}`: `decideCoded` answers it with no step (a connected app
-or a signed-in one with no draft, already approved or nothing new; a connection past approving). No app names the
+with no draft, already approved or nothing new; a signed-in one with no draft, its tools next; a connection past approving). No app names the
 fingerprint over it. An app that doesn't know `"none"` draws the card as before.
+
+**An app's sign-in may need no fingerprint at all:** `signs.sign_in: "tap"`, beside `takes`, where planque says that signing
+in gives nothing by itself (`sign_in_tap` on its grant). The ask then carries `tap: true`, and the app opens and finishes the
+sign-in with the person's own session (planque's `…/sign-in/open` and `…/sign-in/confirm`, with the ask's `planque.body`),
+signing nothing. Its report may come unsigned too, and Coach hears "approved" only on planque's own record. An app that doesn't
+know the mark signs as before. What the taf may do there is approved with its Card.
+
+**A whole job's card** (a draft that names its apps, [coach.md](coach.md)) is marked for all of
+them at once (`markJob`): `{"card": true, "takes": "fingerprint", "words": "Gmail · Google Sheets"}`. Its `grant` is the first
+app the draft names, whichever Coach wrote, and it carries no `connection`. When there's nothing to sign it's
+`{"card": false, "takes": "none", "words"}`, and `words` always say why: its Card couldn't be checked yet, what's asked changed
+since it was shown, it's approved on the phone (a computer with a passkey), or "Connecting …" once KIFF issued the draft. That last
+line is the card's `title` too, since Android draws no `words` over a Card KIFF already issued. Any other `title`, and any `text`,
+is dropped. This same read asks planque to connect the apps, one read at a time and for at most 5 s, for a person who can manage
+Cards and has agreed to AI use.
+
+### The Start card
+
+A new taf waits for its person's Start ([tafs.md](tafs.md)). Coach shows the card, a `confirm` with `starts` (the taf's
+id), and every app draws it as any other `confirm`. tafs cloud writes it (`start.ts`), so it says what's true and never
+what Coach put there: "Start Bo?", its version, **Start** and **Not now**, in the person's language. All of it is in
+`text`, which every app draws: some draw no `title` on a `confirm`.
+
+- **It's there whether Coach shows it or not.** A taf made in a chat (its `result` answered with the taf's id) that waits,
+  and that no Start card of Coach's stands for, has one from tafs cloud in that chat: id `start.<taf id>`, `waits: "owner"`,
+  drawn where the taf was made. It's the same card, read and refused the same way, and its tap does the same. It's also
+  there once Coach's own closed without an answer, because the person wrote instead or it stopped waiting. It isn't while
+  the chat's run works or waits on something, since Coach may yet show its own. When Coach shows one later, that one stands.
+  No run waits on it, so its answer is tafs cloud's to keep, seven days: after Not now it stays answered that long, and
+  then offers the Start again. It's in the chat alone: a taf's own page draws only the taf's cards, and says to start it
+  from the chat with Coach.
+
+- **It says when the taf works, and that its first time is the tap:** "Every day at 09:00 · Central European Time, and for the first time as soon as
+  you start it." Start fires its schedule once, so a tap at eleven at night is real work at eleven at night, and the card
+  says so first. It's each timetable the taf has when the card is read, in the dial's own words: "Every day at 09:00 ·
+  Friday at 17:00, and for the first time as soon as you start it." A taf with a check looks for
+  new work first, and a look that finds nothing starts no run, so its card says it looks. One that works from its chat fires
+  nothing, and its card says nothing of it. When a schedule can't be read, or the taf's own isn't there, the card is as when its Cards can't be.
+
+- **It says what its Start still needs, before the tap:** each time it's read, for whoever reads it, the last sentence of
+  `text` is what a tap would be refused with: "Choose a plan to start it.", "Start it on your phone.", a yes to AI
+  use that's missing (theirs, or the one its runs take), or that its Cards or its plan can't be read just now. One function decides both (`startNeeds`), so the card and
+  the tap can't differ. With nothing in the way it says nothing, and the same card's Start works once what was missing is
+  there. Whoever can't start it at all has only **Not now**.
+
+- **Its app answered once first.** A taf that waits looks once when it's made (`firstLook`): one read, inside its
+  signed Card and without the model, of the tool its job begins with. That's its check's, or the one Coach names in
+  `taf.look`; none is guessed. When the app refuses, its card has only **Not now** and says so, a tap is 409
+  `look_refused`, and Coach is told how the app answered (its status and code, never its words), to say what to do.
+  The look is made again when the card is read, at most once a minute, so Start is back as soon as the app answers;
+  and with another version live than the one it was made for, since the look may have asked for the wrong thing. An
+  empty answer is an answer. When its app answers and its check can't find its work there (no list, or no such field),
+  its Start stands, and Coach is told what the answer lacks and puts the check right. A look that couldn't be made
+  (KIFF makes some reads only after the Start) holds nothing back: Coach says it hasn't been tried yet, and never that
+  the taf is ready.
+
+- **Start carries what it was read with:** its value is `start:` and a digest of the taf, its version, its Cards at
+  their revisions and its timetables. A tap on an older card is 409 `start_changed`, with words, and the card this person reads next says it
+  changed: its Start starts the taf as it is now. Another taf's digest starts nothing either.
+- **Only its person's tap starts it.** tafs cloud takes it to KIFF (`POST /v1/me/agents/{agent}/start`) with the session
+  that tapped, and KIFF refuses any key. A device that can only view is 403 `view_only`: "Start it on your phone." Someone
+  who can't manage the taf is 403 `manage_needed`.
+- **Only a card in Coach's chat starts one,** its own or tafs cloud's for a taf made there. Any other `start.<taf id>` is 404. A `confirm` with `starts` in another taf's chat is a plain question: tafs
+  cloud adds nothing to it, and its answer starts nothing.
+- **It needs a plan.** With none it's 409 `no_plan`, the card keeps waiting, and the same tap works once there's one.
+  A plan that can't be read just now is 503 `plan_unread`, and starts nothing. Buying a plan starts nothing by itself.
+- **It needs a consent for its work alone,** as a resume does: 409 `ai_consent_required`, with `words`.
+- **What Start does, in order:** KIFF takes its mark off, its schedules go on, its schedule is fired once for its first
+  run, and only then does tafs cloud stop reading it as waiting; the messages kept for it run last. A tap cut off
+  anywhere before that leaves it waiting, so the same tap does it again, and one run is fired, never two. When KIFF
+  refuses or doesn't know the taf, or anything on the way fails, it keeps waiting and the tap is 502 `start_failed`, with
+  `words`. KIFF's own "this person may not" is 403 `manage_needed`.
+- **Coach hears when that first run ends,** in the chat where it was started, so it can say how it went. When no run
+  began (nothing new to read, or it couldn't be fired), Coach is told that with the person's next message. A later run,
+  after a first check that found nothing, isn't announced: its result is in the taf's own chat.
+- **"Start it", typed or said, starts nothing:** Coach shows the card.
+- **When its version or Cards can't be read,** a tap is 503 `cards_unread`. A card drawn while they couldn't be has a Start
+  with no digest: once they read again it's a card out of date like an older one, so its tap is 409 `cards_unread`, the app
+  reads the chat again, and that card's Start works.
+- **Not now is an answer like any other,** from a device that only views too: it puts the card away for everybody who
+  reads that chat, and the taf keeps waiting. Coach shows it again when they ask.
+
+`contracts/start-card.json` has the card as served.
 
 ## A taf's question
 
@@ -981,7 +1063,9 @@ the failure colour, and add none of their own (`RefusedLines`). The live stream'
 
 - A job run's first message is the job's instruction, shown as a small note. When its schedule's check handed it
   items, the note says how many after the instruction ("Its check found 2 new items.", `checkStart`), never the
-  items themselves: they're the app's data, kept whole in the run's input for the taf, not the owner's words.
+  items themselves: they're the app's data, kept whole in the run's input for the taf, not the owner's words. Nor does
+  it show the line kiff/agents adds last for the taf alone ("[From the runtime, not your notes: …]", when its last run
+  ended and how).
 - **The loop card**, kiff/agents' `confirm` with id `tafs-loop-N` and `loop: {tool, pages}`, shown when a run read
   page after page of one list, comes in tafs cloud's words in the person's language: "Still reading", the read by
   its KIFF title (else "the same list", never its tool name), and **Read on** / **Stop here**, whose values stay

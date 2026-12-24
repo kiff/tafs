@@ -11,7 +11,7 @@ extension's stack. It imports the extension's modules in place (`chrome/src/cryp
 
 **The signed-in page is the iPad app's, shown in a browser:** its sidebar, which stays, and the screen chosen in it
 beside (see The sidebar). "Done" is the person able to do here everything they do on the iPad, but what ends at the
-phone (approving, a Card, a built set, a pick) and what needs a device's own hardware.
+phone (approving, a Card, a pick) and what needs a device's own hardware.
 
 **Built so far: signing in, adding the browser with a phone, the sidebar, Home, the chats (a taf's and Coach's, and Coach's start),
 Needs you with asking the phone, Settings, Connected apps, and the hosting.** Not served yet: publishing waits on its

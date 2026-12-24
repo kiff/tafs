@@ -1,0 +1,1 @@
+- **tafs cloud:** the draft check route answers the same built Cards a phone signs, so tests can confirm exactly what you would approve. See [docs/coach.md](docs/coach.md).

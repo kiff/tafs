@@ -1,0 +1,1 @@
+- **tafs cloud can sign Cards that KIFF wrote from the rules you agreed.** It checks that they were made from those rules and hold what they say, and marks what was Coach's idea by the words and figures you typed. Nothing sends such a draft yet ([coach.md](docs/coach.md)).

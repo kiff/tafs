@@ -2,7 +2,7 @@
  * The account's connections a Coach conversation starts with: how its tafs reach their vendors, as planque
  * lists them (`GET /v1/accounts/{tenant}/connections`, read with the person's own session), for the tafs the
  * person may see. tafs cloud puts them before the first message, so Coach offers a new taf the kind of
- * connection the account already uses for a vendor (`connect-an-app@2`) without having to think of reading
+ * connection the account already uses for a vendor without having to think of reading
  * them. Data from tafs, never the owner's words; tafs cloud keeps nothing.
  */
 import { HIDDEN } from "./brand.js";
@@ -28,6 +28,11 @@ export interface AccountConnection {
   /** The taf's name its request gave, as the connection server says it. */
   agent_name?: string;
   /**
+   * The account the sign-in is to, as planque names it to the person (its title, "Gmail · Demo Shop", less the app's name):
+   * two sign-ins to one app read apart by it, so the person picks which one a taf uses (the owner's rule, 21 Dec).
+   */
+  account?: string;
+  /**
    * A browser connection's signed sites, as planque lists them (lower case, at most MAX_SITES), or `any_site` for one
    * signed for any public site. A taf gets the page the person sends with a message only from one of its `sites`
    * (tafPageSites); neither, or `any_site`, is no page.
@@ -41,7 +46,7 @@ export interface AccountConnection {
   driver?: "extension";
   /**
    * As planque's grant view says it (kiff/planque#474): an app set up on the owner's pick. tafs cloud holds every change
-   * of it for the owner, so a new taf that reuses this connection asks no daily number for its writes (draft-the-card@55);
+   * of it for the owner, so a new taf that reuses this connection asks no daily number for its writes;
    * only a `true` planque states is kept.
    */
   on_demand?: true;
@@ -55,9 +60,12 @@ export const MAX_CONNECTIONS = 30;
 
 const KINDS = new Set(["vendor_sign_in", "provider", "key", "browser"]);
 
-/** One line of planque's words, at most `max` characters, so a vendor's name can't carry a message. */
+/**
+ * One line of planque's words, or a taf's name, at most `max` characters, so a name can't carry a message; no character
+ * that draws nothing (a direction mark, a tag), so it can't carry one unseen either. Joiners stay: some scripts need them.
+ */
 function line(s: unknown, max: number): string {
-  const t = typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f-\u009f\s]+/g, " ").trim() : "";
+  const t = typeof s === "string" ? s.replace(/[^\P{Cf}\u200c\u200d]/gu, "").replace(/[\u0000-\u001f\u007f-\u009f\s]+/g, " ").trim() : "";
   const chars = [...t];
   return chars.length > max ? chars.slice(0, max - 1).join("").trimEnd() + "…" : t;
 }
@@ -213,6 +221,14 @@ export async function accountConnectionsAndChromes(fetchFn: Fetch, base: string,
   return { connections: parseConnections(got.connections, withGrant), ...(chromes ? { chromes } : {}), ...(browser ? { browser } : {}) };
 }
 
+/** The account in planque's title for a connection ("Gmail · Demo Shop"), read only after its own app's name, or none. */
+function accountOf(title: unknown, vendor: unknown): { account?: string } {
+  if (typeof title !== "string" || typeof vendor !== "string" || !vendor) return {};
+  const lead = `${vendor} · `;
+  const account = title.startsWith(lead) ? line(title.slice(lead.length), 100) : "";
+  return account ? { account } : {};
+}
+
 function parseConnections(list: unknown, withGrant = false): SignInConnection[] {
   if (!Array.isArray(list)) return [];
   const out: SignInConnection[] = [];
@@ -228,6 +244,7 @@ function parseConnections(list: unknown, withGrant = false): SignInConnection[] 
       ...(typeof c.mode_words === "string" && c.mode_words ? { mode_words: line(c.mode_words, 120) } : {}),
       ...(typeof c.since === "string" && /^\d{4}-\d{2}-\d{2}$/.test(c.since) ? { since: c.since } : {}),
       ...(typeof c.agent_name === "string" && line(c.agent_name, 100) ? { agent_name: line(c.agent_name, 100) } : {}),
+      ...accountOf(c.title, c.vendor),
       ...(c.kind === "browser" ? browserSites(c) : {}),
       ...(c.kind === "browser" && c.driver === "extension" ? { driver: "extension" as const } : {}),
       ...(c.on_demand === true ? { on_demand: true as const } : {}),
@@ -287,7 +304,7 @@ const UNUSED_OFFERED = new Set(["listed", "connected"]);
  * With `live` (every live taf's KIFF agent, whether or not the person may see it), also the account's signed-in
  * connections no taf uses, left by an earlier conversation that made no taf: "- GitHub, for no taf yet (asked
  * 2026-11-27): vendor_sign_in, …; listed", so a new conversation offers that sign-in by its vendor instead of asking
- * for a new one (connect-an-app@39). Never one under a live taf's agent or the other form of its name, one that
+ * for a new one. Never one under a live taf's agent or the other form of its name, one that
  * isn't signed in, or one with no day it was asked.
  */
 export function connectionLines(conns: AccountConnection[], tafs: Map<string, string>, live?: Set<string>, w: Words = en): string[] {
@@ -303,11 +320,15 @@ export function connectionLines(conns: AccountConnection[], tafs: Map<string, st
     // A browser connection in the owner's Chrome says so: Coach's pick of the way (browse) is that connection's.
     const way = c.kind === "browser" && c.driver === "extension" ? ", in the owner's Chrome (browse way chrome)" : "";
     const mode = c.mode_words ? `; mode: ${c.mode_words}` : "";
-    const status = c.status && c.status !== "connected" ? `; ${c.status}` : "";
+    // Said as what it means, not as planque's code, so Coach never offers the app as if a taf could use it now.
+    const status = c.status === "needs_reconnect" ? "; signed out: no taf can use it until it's signed in again"
+      : c.status && c.status !== "connected" ? `; ${c.status}` : "";
     // Every write of such an app asks the owner: a new taf reusing it is drafted that way from its first question.
     const held = c.on_demand ? "; on_demand" : "";
     const holds = holdsWords(c, w);
-    out.push(`- ${c.vendor}, for ${line(taf, 60)}: ${c.kind}${how}${way}${holds ? `; holds: ${holds}` : ""}${mode}${status}${held}`);
+    // The account it's signed in to, as planque names it (data): two sign-ins to one app read apart by it.
+    const account = c.account ? `; account: ${c.account}` : "";
+    out.push(`- ${c.vendor}, for ${line(taf, 60)}: ${c.kind}${how}${way}${account}${holds ? `; holds: ${holds}` : ""}${mode}${status}${held}`);
     if (out.length === MAX_CONNECTIONS) break;
   }
   return out;
@@ -336,7 +357,7 @@ export function qontoLine(): string[] {
 
 /**
  * The line about the owner's own Chrome, while planque offers a taf in one: the paired Chromes by name, or that none
- * is paired yet, and whether the Card limits them (`card_limits`) instead of a list of sites. None while it isn't offered (`connect-an-app`'s browser lines read it; a-browser-taf).
+ * is paired yet, and whether the Card limits them (`card_limits`) instead of a list of sites. None while it isn't offered (a-browser-taf reads it).
  */
 export function chromeLine(chromes: AccountChromes | undefined): string[] {
   if (!chromes) return [];
@@ -455,14 +476,48 @@ function joined(text: string, lines: string[], company: string | undefined, guid
 }
 
 /**
- * What tafs cloud tells Coach when the account's item tools are ready on its own read (all four connected
- * here as ours): draft-the-card puts the item Cards in a taf's draft only on this line, and Approve signs them only on the
- * same read (itemCardsRefusal), so text from anywhere else that says it gets no item Card signed.
+ * What tafs cloud tells Coach when the account's item tools are ready on its own read (all four connected here as ours):
+ * a taf keeps its own list with them, and there's no Card, rule or approval for it.
  */
-export const ITEM_TOOLS_LINE = "The account's item tools are connected (from tafs cloud, data).";
+export const ITEM_TOOLS_LINE = "The account's item tools are connected: a taf keeps its own list with them, with no Card, no rule and nothing to approve (from tafs cloud, data).";
 
 /** The lines tafs opens a Coach message with and reads again (entryOf, ownerWords), so they stay first. */
 const OPENINGS = ["[improve taf ", "[tafs coach lines]", "[did this happen "];
+
+/** No more than this much of a taf's name is written in a line of tafs cloud's own. */
+const TAF_NAME_MAX = 60;
+
+/** A taf's name as tafs cloud writes it in a line of its own: words a person wrote, so one line of it, cut, nothing unseen. */
+export const tafNameLine = (name: string): string => line(name, TAF_NAME_MAX);
+
+/**
+ * How many tafs the person may give work to, as Coach reads it, and no name: names in other languages, said ahead of the
+ * person's first words, had Coach answer an English sentence in German and in French (23 Dec). A hand-off names a taf as
+ * the person names it, and tafs cloud finds the one it is (handsOffIds). None: no line.
+ */
+export function tafsCountLine(count: number): string | undefined {
+  if (count < 1) return undefined;
+  return `This person can give work to ${count} ${count === 1 ? "taf" : "tafs"} (from tafs cloud). To hand a new taf's result to one, name it in hands_off as the person names it.`;
+}
+
+/** A name as a person may write it: one form, spaces as one, case aside. */
+const nameKey = (name: string): string => name.normalize("NFKC").trim().replace(/\s+/gu, " ").toLocaleLowerCase();
+
+/**
+ * A hand-off's tafs by id: each entry is a taf's id, or a name that is exactly one of `live`'s, case and spaces aside.
+ * Undefined when any is neither, or names two: nothing is guessed, and the refusal lists the tafs (handsOffRefusedLine).
+ */
+export function handsOffIds(named: readonly string[], live: ReadonlyArray<{ id: string; name: string }>): string[] | undefined {
+  const ids: string[] = [];
+  for (const n of named) {
+    if (live.some((t) => t.id === n)) { ids.push(n); continue; }
+    const key = nameKey(n);
+    const found = live.filter((t) => nameKey(t.name) === key);
+    if (found.length !== 1) return undefined;
+    ids.push(found[0]!.id);
+  }
+  return ids;
+}
 
 /** What ending a removed taf's connections ended, and what stayed because another taf still uses it. */
 export interface EndedConnections {
@@ -490,6 +545,46 @@ export async function endConnections(fetchFn: Fetch, base: string, tenant: strin
     kept: list(got.kept).map((k) => ({ vendor: line(k.vendor, 60) || "an app",
       used_by: (Array.isArray(k.used_by) ? k.used_by : []).filter((u): u is string => typeof u === "string").map((u) => line(u, 60)).filter(Boolean) })),
   };
+}
+
+/** planque connects a job's apps, asking each vendor, so its answer is waited for this long; past it the job is asked again. */
+export const CONNECT_JOB_TIMEOUT_MS = 20_000;
+
+/**
+ * planque's answer to connecting the apps of a job the person approved: what became of each; `not_agreed` when it holds no
+ * approval of that draft that connects anything; `again` for anything else, since asking it again is safe.
+ */
+export type JobAnswer =
+  | { outcome: "answered"; connections: Array<{ grant: string; status: "connected" | "changed" | "failed" }> }
+  | { outcome: "not_agreed"; status: number }
+  | { outcome: "again" };
+
+/**
+ * Has planque connect every app a confirmed draft names (`POST /v1/accounts/{tenant}/drafts/{draft}/connect`), with the
+ * person's own session. planque checks KIFF's record of the approval itself, so this carries nothing but the draft's id. A
+ * grant that approval connected already reads `connected` again; `changed` is one that isn't as the person read it, and
+ * nothing but a new approval of its own opens it. A status planque adds later is `failed`: asked again, never connected.
+ */
+export async function connectJob(fetchFn: Fetch, base: string, tenant: string, draft: string, bearer: string, timeoutMs = CONNECT_JOB_TIMEOUT_MS): Promise<JobAnswer> {
+  let res: Response;
+  let got: { connections?: unknown };
+  try {
+    // Never followed: a redirect would carry the person's session to wherever planque's answer pointed.
+    res = await fetchFn(`${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/drafts/${encodeURIComponent(draft)}/connect`, {
+      method: "POST", headers: { authorization: `Bearer ${bearer}`, accept: "application/json", "content-type": "application/json" }, body: "{}",
+      redirect: "manual", signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (res.status === 403 || res.status === 404) return { outcome: "not_agreed", status: res.status };
+    if (!res.ok) return { outcome: "again" };
+    got = await res.json() as { connections?: unknown };
+  } catch {
+    return { outcome: "again" };
+  }
+  if (!Array.isArray(got?.connections)) return { outcome: "again" };
+  return { outcome: "answered", connections: got.connections.flatMap((x) => {
+    const c = (x && typeof x === "object" ? x : {}) as { grant?: unknown; status?: unknown };
+    return typeof c.grant === "string" ? [{ grant: c.grant, status: c.status === "connected" || c.status === "changed" ? c.status : "failed" as const }] : [];
+  }) };
 }
 
 /**

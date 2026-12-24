@@ -49,7 +49,7 @@
   "version.now": "Tagad",
   "version.number": "Versija {version}",
   "version.number_note": "Versija {version}: {note}",
-  "version.out_of_date_card": "Tas, ko tev lūdz apstiprināt, mainījās, kopš tas tika parādīts. Izlasi to vēlreiz, tad apstiprini.",
+  "version.out_of_date_card": "Tas, ko tev lūdz apstiprināt, mainījās, kopš tas tika parādīts. Nekas netika apstiprināts. Izlasi to vēlreiz, tad apstiprini.",
   "version.prompt.install": "Instalēt {taf} versiju {n} ar tās Card",
   "version.prompt.use": "Izmantot {taf} versiju {n}",
   "version.prompt.use_coach": "Izmantot {taf} versiju {n}, kā lūdza Coach",

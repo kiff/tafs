@@ -4,7 +4,8 @@ import XCTest
 /// Shown = signed, against the table every app reads (vectors/sign-check.json), as Android's `SignCheckVectorTest`: each row's
 /// exact draft bytes, KIFF's answer to this phone's own preview of them (null: it failed) and the step's agent, and what
 /// `SignCheck.draft` must say: KIFF's lines for each Card in the draft's order, or a refusal with its reason. A row this phone
-/// answers otherwise is this phone's bug. No model and no network: the preview is the row's own.
+/// answers otherwise is this phone's bug. No model and no network: the preview is the row's own. The table's rows whose draft
+/// carries `replaces` (tafs cloud's built Cards, which this phone doesn't sign) are refused as a key a draft doesn't have.
 final class SignCheckVectorTests: XCTestCase {
     private var root: URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
@@ -37,7 +38,8 @@ final class SignCheckVectorTests: XCTestCase {
     /// Each reason `SignCheck` can give is in the table at least once, so none goes untested.
     func testTheTableHoldsEveryRefusal() throws {
         let rows = try table()
-        let said = Set(rows.compactMap { ($0["out"] as? [String: Any])?["refuse"] as? String })
+        let said = Set(rows
+            .compactMap { ($0["out"] as? [String: Any])?["refuse"] as? String })
         XCTAssertEqual(said, ["canonical", "preview", "keys", "agent", "digest", "unworded"])
         XCTAssertTrue(rows.contains { ($0["out"] as? [String: Any])?["sign"] != nil }, "it signs too")
     }

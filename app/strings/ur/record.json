@@ -65,7 +65,6 @@
   "record.extra_room": "آپ کی طرف سے اضافی گنجائش · {at} · {summary}",
   "record.extra_room_detail": "اس کے Card کو اس کل کی گنجائش ملی، ری سیٹ ہونے تک۔ ایک کال کی حد سے بھی اوپر ہو تو کال اسی کے لیے دوبارہ روکی جاتی ہے",
   "record.filter.all": "سب",
-  "record.filter.all_activity": "تمام سرگرمی",
   "record.filter.done": "ہو گیا",
   "record.filter.held": "روکا گیا",
   "record.filter.money_moved": "رقم منتقل ہوئی",

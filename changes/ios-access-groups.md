@@ -1,0 +1,1 @@
+- iPhone and iPad: two tools headed alike by what their ordinary calls get, one whose calls that can give someone access ask and one whose are refused, are two headings on the card, each with its own line.

@@ -697,6 +697,30 @@ class CoachStartTest {
     assertTrue(back.isEmpty())
   }
 
+  /**
+   * A first message sent while Coach starts goes only to the conversation it was written in: another opened during the start
+   * gets nothing, and the words go back to their own box (fails when the send reads the conversation on screen after the wait).
+   */
+  @Test fun aMessageSentWhileCoachStartsGoesNowhereIfAnotherConversationOpened() = runTest {
+    reads()
+    startAnswers()
+    transport.answer("POST /v1/tafs/setup_1/messages", 200, """{"session":"s1","new_session":false}""")
+    transport.hold("POST /v1/setup")
+    val sends = kotlinx.coroutines.CoroutineScope(backgroundScope.coroutineContext + kotlinx.coroutines.SupervisorJob())
+    val m = model(scope = sends)
+    val back = mutableListOf<String>()
+    val written = m.state.value.chatKey(COACH_CHAT)
+    m.sendChat("Set up refunds", COACH_CHAT) { back += it }
+    testScheduler.runCurrent()
+    val sending = sends.coroutineContext[kotlinx.coroutines.Job]!!.children.toList()
+    m.newCoachChat()
+    transport.release("POST /v1/setup")
+    sending.forEach { it.join() }
+    assertTrue("nothing goes to the conversation opened meanwhile", coachMessages().isEmpty())
+    assertTrue("nothing is written into the box on screen", back.isEmpty() && m.state.value.draft(COACH_CHAT).isEmpty())
+    assertEquals("the words are back in their own box", "Set up refunds", m.state.value.drafts[written])
+  }
+
   @Test fun aStartTheOwnerClosesKeepsTheWordsAndSendsNothing() = runTest {
     reads()
     startAnswers()
@@ -2100,9 +2124,9 @@ class CoachStartTest {
     assertTrue(m.coachTalksFirst.value)
     m.signOut(tellKiff = false)
     // Signed in again, and the phone's key registered for the new session before anything read its setup.
-    transport.answer("POST /v1/auth/device/token", 200, """{"access_token":"at_2","expires_in":3600,"tenant":"t_01","subject":"user_1"}""")
+    transport.answer("POST /v1/pair/claim", 200, """{"access_token":"at_2","expires_in":3600,"tenant":"t_01","subject":"user_1"}""")
     transport.answer("POST /v1/me/device/approval-key", 200, """{"fingerprint":"${KiffClient.fingerprint(signer.approvalPublicKeyDER)}"}""")
-    m.finishSignIn(bot.tafs.app.kiff.DeviceStart("dc_1", "ABCD-1234", "https://app.kiff.dev/device", "https://app.kiff.dev/device?c=ABCD-1234", expiresIn = 600, interval = 5))
+    m.finishPairSignIn(m.startPairSignIn(), "2026-11-14")
     assertFalse("the last session's start isn't this one's", m.coachTalksFirst.value)
   }
 

@@ -1,0 +1,200 @@
+{
+  "about": "A taf's phone line, approved once: `phone_connect` as the doors read serves it. `approve` is the one sheet: the app checks `sign.request`, KIFF's batch body, against `line`, `connect` and `draft`, and its `notice.digest` against the notice it shows (the sha256 of the JCS of `{lang, text, v}`); recomputes `sha256(sign.request)` (the request is RFC 8785 JCS), requires it to equal `sign.digest`, and sends `sign.request` as the body of `sign.method` to `sign.path` at KIFF's gateway with its device approval, once. Each of `refuse` is that step with another `sign`: the app signs none of them. After the approval, `claimed` until the doors read shows the number; a claim that didn't go through comes back as `claim_failed`, with no retry. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "approve": {
+      "step": "approve",
+      "words": {
+        "title": "Give KIFF support a phone number",
+        "intro": "This number costs 2000 credits a month. Approving claims it for KIFF support and covers this month, and nothing is charged until the claim goes through.",
+        "claim_button": "Get this number"
+      },
+      "line": {
+        "number": "+5716015524",
+        "last4": "5524",
+        "country": "CO",
+        "type": "local",
+        "credits": 2000,
+        "until": "2026-12-17T14:30:00.000Z"
+      },
+      "notice": {
+        "text": "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Approving confirms you'll publish that notice before you give out the number.",
+        "v": 2,
+        "lang": "en"
+      },
+      "lines": [
+        "Claim: takes this one number for KIFF support's phone door, once, for this month's 2000 credits.",
+        "Release: gives that number back, only once you approve it. It can't be undone."
+      ],
+      "connect": {
+        "connections": [
+          {
+            "name": "phone_number_claim",
+            "url": "https://tafs.example/v1/doors/phone/mcp",
+            "tool": "phone_number_claim",
+            "mode": "verify",
+            "audience": "https://tafs.example/v1/doors/phone/mcp",
+            "control": true,
+            "idempotency_argument": "op",
+            "resource_argument": "number",
+            "amount_argument": "credits",
+            "amount_unit": "credits"
+          },
+          {
+            "name": "phone_number_release",
+            "url": "https://tafs.example/v1/doors/phone/mcp",
+            "tool": "phone_number_release",
+            "mode": "verify",
+            "audience": "https://tafs.example/v1/doors/phone/mcp",
+            "control": true,
+            "idempotency_argument": "op",
+            "resource_argument": "number"
+          }
+        ]
+      },
+      "draft": {
+        "agent_id": "agent-support",
+        "label": "KIFF support",
+        "cards": [
+          {
+            "id": "phone-claim-support",
+            "subject": "agent-support",
+            "domain": "gateway",
+            "on_exceed": "owner",
+            "hold_expiry": "24h",
+            "valid_until": "2026-12-17T14:30:00.000Z",
+            "grants": [
+              {
+                "action": "phone_number_claim",
+                "opens": [
+                  {
+                    "class": "money",
+                    "within": true
+                  }
+                ],
+                "resources": {
+                  "parameter": "number",
+                  "values": [
+                    "+5716015524"
+                  ]
+                },
+                "per_action_max": [
+                  {
+                    "quantity": "sum(credits)",
+                    "max": 2000
+                  }
+                ]
+              }
+            ],
+            "aggregates": [
+              {
+                "quantity": "count",
+                "limit": 1,
+                "window": "lifetime",
+                "per": "number"
+              }
+            ]
+          },
+          {
+            "id": "phone-release-support",
+            "subject": "agent-support",
+            "domain": "gateway",
+            "on_exceed": "owner",
+            "hold_expiry": "24h",
+            "grants": [
+              {
+                "action": "phone_number_release",
+                "opens": [
+                  {
+                    "class": "money"
+                  }
+                ],
+                "resources": {
+                  "parameter": "number",
+                  "values": [
+                    "+5716015524"
+                  ]
+                }
+              }
+            ],
+            "aggregates": [
+              {
+                "quantity": "count",
+                "limit": 0,
+                "window": "calendar_day"
+              }
+            ]
+          }
+        ]
+      },
+      "sign": {
+        "method": "POST",
+        "path": "/v1/connections/batch",
+        "request": "{\"connections\":[{\"amount_argument\":\"credits\",\"amount_unit\":\"credits\",\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_claim\",\"resource_argument\":\"number\",\"tool\":\"phone_number_claim\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"},{\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_release\",\"resource_argument\":\"number\",\"tool\":\"phone_number_release\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"}],\"draft\":{\"agent_id\":\"agent-support\",\"cards\":[{\"aggregates\":[{\"limit\":1,\"per\":\"number\",\"quantity\":\"count\",\"window\":\"lifetime\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_claim\",\"opens\":[{\"class\":\"money\",\"within\":true}],\"per_action_max\":[{\"max\":2000,\"quantity\":\"sum(credits)\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"24h\",\"id\":\"phone-claim-support\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\",\"valid_until\":\"2026-12-17T14:30:00.000Z\"},{\"aggregates\":[{\"limit\":0,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_release\",\"opens\":[{\"class\":\"money\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"24h\",\"id\":\"phone-release-support\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\"}],\"label\":\"KIFF support\"},\"notice\":{\"digest\":\"46fea49484d9132ef77c6ca6c62ac35e9069064800303713ae6ee07eecd7e610\",\"v\":2}}",
+        "digest": "cdb83150aa8f303d3991bac9cc7e282f6d6cdf689d6d7ec4a533d36aad8f18ab"
+      }
+    },
+    "refuse": [
+      {
+        "name": "Cards for another number than the line's",
+        "sign": {
+          "method": "POST",
+          "path": "/v1/connections/batch",
+          "request": "{\"connections\":[{\"amount_argument\":\"credits\",\"amount_unit\":\"credits\",\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_claim\",\"resource_argument\":\"number\",\"tool\":\"phone_number_claim\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"},{\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_release\",\"resource_argument\":\"number\",\"tool\":\"phone_number_release\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"}],\"draft\":{\"agent_id\":\"agent-support\",\"cards\":[{\"aggregates\":[{\"limit\":1,\"per\":\"number\",\"quantity\":\"count\",\"window\":\"lifetime\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_claim\",\"opens\":[{\"class\":\"money\",\"within\":true}],\"per_action_max\":[{\"max\":2000,\"quantity\":\"sum(credits)\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015525\"]}}],\"hold_expiry\":\"24h\",\"id\":\"phone-claim-support\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\",\"valid_until\":\"2026-12-17T14:30:00.000Z\"},{\"aggregates\":[{\"limit\":0,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_release\",\"opens\":[{\"class\":\"money\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015525\"]}}],\"hold_expiry\":\"24h\",\"id\":\"phone-release-support\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\"}],\"label\":\"KIFF support\"},\"notice\":{\"digest\":\"46fea49484d9132ef77c6ca6c62ac35e9069064800303713ae6ee07eecd7e610\",\"v\":2}}",
+          "digest": "2d80085949357cdb428a5c548c97abbbfca92214a9923adaa6078be65404abd7"
+        }
+      },
+      {
+        "name": "another notice version than the one shown",
+        "sign": {
+          "method": "POST",
+          "path": "/v1/connections/batch",
+          "request": "{\"connections\":[{\"amount_argument\":\"credits\",\"amount_unit\":\"credits\",\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_claim\",\"resource_argument\":\"number\",\"tool\":\"phone_number_claim\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"},{\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_release\",\"resource_argument\":\"number\",\"tool\":\"phone_number_release\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"}],\"draft\":{\"agent_id\":\"agent-support\",\"cards\":[{\"aggregates\":[{\"limit\":1,\"per\":\"number\",\"quantity\":\"count\",\"window\":\"lifetime\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_claim\",\"opens\":[{\"class\":\"money\",\"within\":true}],\"per_action_max\":[{\"max\":2000,\"quantity\":\"sum(credits)\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"24h\",\"id\":\"phone-claim-support\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\",\"valid_until\":\"2026-12-17T14:30:00.000Z\"},{\"aggregates\":[{\"limit\":0,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_release\",\"opens\":[{\"class\":\"money\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"24h\",\"id\":\"phone-release-support\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\"}],\"label\":\"KIFF support\"},\"notice\":{\"digest\":\"46fea49484d9132ef77c6ca6c62ac35e9069064800303713ae6ee07eecd7e610\",\"v\":3}}",
+          "digest": "0b098df308b6158768c62043f7819d995c181f589c459cec1477a116df02c722"
+        }
+      },
+      {
+        "name": "other notice words than the ones shown",
+        "sign": {
+          "method": "POST",
+          "path": "/v1/connections/batch",
+          "request": "{\"connections\":[{\"amount_argument\":\"credits\",\"amount_unit\":\"credits\",\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_claim\",\"resource_argument\":\"number\",\"tool\":\"phone_number_claim\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"},{\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_release\",\"resource_argument\":\"number\",\"tool\":\"phone_number_release\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"}],\"draft\":{\"agent_id\":\"agent-support\",\"cards\":[{\"aggregates\":[{\"limit\":1,\"per\":\"number\",\"quantity\":\"count\",\"window\":\"lifetime\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_claim\",\"opens\":[{\"class\":\"money\",\"within\":true}],\"per_action_max\":[{\"max\":2000,\"quantity\":\"sum(credits)\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"24h\",\"id\":\"phone-claim-support\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\",\"valid_until\":\"2026-12-17T14:30:00.000Z\"},{\"aggregates\":[{\"limit\":0,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_release\",\"opens\":[{\"class\":\"money\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"24h\",\"id\":\"phone-release-support\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\"}],\"label\":\"KIFF support\"},\"notice\":{\"digest\":\"17046ec6dfbd17ed84b712106ca4061bcde56b40dcb6059efe969eccbf88be7a\",\"v\":2}}",
+          "digest": "1d2d53de56224b815cde6bcd714315b498c5ebcaec9a600f721cdca1eb477058"
+        }
+      },
+      {
+        "name": "a claim Card over the month's credits",
+        "sign": {
+          "method": "POST",
+          "path": "/v1/connections/batch",
+          "request": "{\"connections\":[{\"amount_argument\":\"credits\",\"amount_unit\":\"credits\",\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_claim\",\"resource_argument\":\"number\",\"tool\":\"phone_number_claim\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"},{\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_release\",\"resource_argument\":\"number\",\"tool\":\"phone_number_release\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"}],\"draft\":{\"agent_id\":\"agent-support\",\"cards\":[{\"aggregates\":[{\"limit\":1,\"per\":\"number\",\"quantity\":\"count\",\"window\":\"lifetime\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_claim\",\"opens\":[{\"class\":\"money\",\"within\":true}],\"per_action_max\":[{\"max\":4000,\"quantity\":\"sum(credits)\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"24h\",\"id\":\"phone-claim-support\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\",\"valid_until\":\"2026-12-17T14:30:00.000Z\"},{\"aggregates\":[{\"limit\":0,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_release\",\"opens\":[{\"class\":\"money\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"24h\",\"id\":\"phone-release-support\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\"}],\"label\":\"KIFF support\"},\"notice\":{\"digest\":\"46fea49484d9132ef77c6ca6c62ac35e9069064800303713ae6ee07eecd7e610\",\"v\":2}}",
+          "digest": "1044d2458270f69b4217ebe1ee3823df3a82943ac89db0ca22954df88488962b"
+        }
+      },
+      {
+        "name": "a digest that isn't the request's",
+        "sign": {
+          "method": "POST",
+          "path": "/v1/connections/batch",
+          "request": "{\"connections\":[{\"amount_argument\":\"credits\",\"amount_unit\":\"credits\",\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_claim\",\"resource_argument\":\"number\",\"tool\":\"phone_number_claim\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"},{\"audience\":\"https://tafs.example/v1/doors/phone/mcp\",\"control\":true,\"idempotency_argument\":\"op\",\"mode\":\"verify\",\"name\":\"phone_number_release\",\"resource_argument\":\"number\",\"tool\":\"phone_number_release\",\"url\":\"https://tafs.example/v1/doors/phone/mcp\"}],\"draft\":{\"agent_id\":\"agent-support\",\"cards\":[{\"aggregates\":[{\"limit\":1,\"per\":\"number\",\"quantity\":\"count\",\"window\":\"lifetime\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_claim\",\"opens\":[{\"class\":\"money\",\"within\":true}],\"per_action_max\":[{\"max\":2000,\"quantity\":\"sum(credits)\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"24h\",\"id\":\"phone-claim-support\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\",\"valid_until\":\"2026-12-17T14:30:00.000Z\"},{\"aggregates\":[{\"limit\":0,\"quantity\":\"count\",\"window\":\"calendar_day\"}],\"domain\":\"gateway\",\"grants\":[{\"action\":\"phone_number_release\",\"opens\":[{\"class\":\"money\"}],\"resources\":{\"parameter\":\"number\",\"values\":[\"+5716015524\"]}}],\"hold_expiry\":\"24h\",\"id\":\"phone-release-support\",\"on_exceed\":\"owner\",\"subject\":\"agent-support\"}],\"label\":\"KIFF support\"},\"notice\":{\"digest\":\"46fea49484d9132ef77c6ca6c62ac35e9069064800303713ae6ee07eecd7e610\",\"v\":2}}",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    ],
+    "claimed": {
+      "step": "claimed",
+      "line": {
+        "number": "+5716015524",
+        "last4": "5524",
+        "country": "CO",
+        "type": "local",
+        "credits": 2000,
+        "until": "2026-12-17T14:30:00.000Z"
+      }
+    },
+    "claim_started": {
+      "status": 409,
+      "code": "phone_claim_started",
+      "read_as": "claimed"
+    }
+  }
+}

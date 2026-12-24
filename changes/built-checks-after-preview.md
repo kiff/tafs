@@ -1,0 +1,1 @@
+- **tafs cloud:** Cards tafs cloud builds are checked against KIFF's own preview of them, so a lookup you agreed asks each time is approved. See [docs/coach.md](docs/coach.md).

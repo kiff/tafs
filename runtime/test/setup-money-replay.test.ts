@@ -15,7 +15,7 @@ const grant = { id: "grt_rfndaaaa", request: { tools: [
   { tool: "create_refund", name: "create_refund_rfnd", title: "Refund a charge" },
 ] } } as never;
 
-// The lookup's Card as draft-the-card drafts it since the owner's "on its own within the job, no counts shown" (16 Dec),
+// The lookup's Card as Coach drafts it since the owner's "on its own within the job, no counts shown" (16 Dec),
 // and as KIFF shows it (tool_class from the gateway's record): KIFF's own count its only total, refused past it.
 const lookupCard = { id: "lookups", subject: "agt_refunds", domain: "gateway", on_exceed: "owner",
   grants: [{ action: "get_charge_rfnd", tool_class: "money", opens: [{ class: "money" }] }],
@@ -37,15 +37,19 @@ describe("Setup's charge lookup, replayed", () => {
     expect(rulesMismatch([grant], [lookupCard], rules)).toBeUndefined();
   });
 
+  // What happens past a figure they gave is theirs: refused where they said stop. With no figure there's nothing to match.
+  const FIVE = [{ quantity: "count", window: "calendar_day", limit: 5 }];
   it("still checks a read that isn't money as before", () => {
     const plain = { ...lookupCard, on_exceed: "owner", grants: [{ action: "get_charge_rfnd", tool_class: "read" }] };
-    expect(rulesMismatch([grant], [plain], [{ tool: "get_charge", over: "refuse" as const }])).toEqual({ kind: "on_exceed", tool: "Read one charge", rule: "get_charge", over: "refuse", onExceed: "owner" });
+    expect(rulesMismatch([grant], [plain], [{ tool: "get_charge", over: "refuse" as const, limits: FIVE }])).toEqual({ kind: "on_exceed", tool: "Read one charge", rule: "get_charge", over: "refuse", onExceed: "owner" });
   });
 
   it("never lets a money write step aside: its Card at owner is refused when the agreed rule refuses", () => {
     const write = { id: "refund", subject: "agt_refunds", domain: "gateway", on_exceed: "owner",
       grants: [{ action: "create_refund_rfnd", tool_class: "money", opens: [{ class: "money" }] }], aggregates: [{ quantity: "count", limit: 0, window: "calendar_day" }] };
-    expect(rulesMismatch([grant], [write], [{ tool: "create_refund", over: "refuse" as const }])).toMatchObject({ kind: "on_exceed", tool: "Refund a charge" });
+    expect(rulesMismatch([grant], [write], [{ tool: "create_refund", over: "refuse" as const, limits: FIVE }])).toMatchObject({ kind: "on_exceed", tool: "Refund a charge" });
+    // Agreed with no figure, the Card's own 0 a day is one nobody agreed.
+    expect(rulesUnnamedFigures([grant], [write], [{ tool: "create_refund", over: "refuse" as const }])).toHaveLength(1);
   });
 });
 

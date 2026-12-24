@@ -5,6 +5,9 @@
     "-": "diagnostics, for the logs: none"
   },
   "app/AppModel.kt": {
+    "asks read failed: ": "diagnostics, for the logs: the failed read's status or the error's kind, never an ask's content",
+    "asks read: ${asks.size} open, ${frames.size} drawn": "diagnostics, for the logs: counts only",
+    "ask not drawn: ": "diagnostics, for the logs: the act's kind and the step that said no, never an ask's id or content",
     "ai consent: Not now on what's new not kept by tafs cloud": "the diagnostics, never shown",
     "#trial": "a link's fragment",
     "#coach": "a link's fragment",
@@ -34,7 +37,6 @@
     "no-app card marked unsignable (draft, no grant, signs.card false)": "the diagnostics, never shown",
     "no-app card without its words yet": "the diagnostics, never shown",
     "no-app draft refused: $why": "the diagnostics, never shown",
-    "item Cards: $it": "the diagnostics, never shown",
     "card names no grant and no draft": "the diagnostics, never shown",
     "card's grant not in planque's list (${grants.size} listed)": "the diagnostics, never shown",
     "welcome: Let's go not kept by tafs cloud": "the diagnostics, never shown",
@@ -115,9 +117,6 @@
     "✎  trace ${entry.receipt?.traceId.orEmpty()} · secp256k1 + keccak256\\n   sig 0x${sig.take(4)}…${sig.takeLast(4)}": "a receipt's technical line",
     "KIFF receipt": "the clipboard's label, for the system"
   },
-  "views/SignInView.kt": {
-    "KIFF sign-in link": "the clipboard's label, for the system"
-  },
   "views/SiteSignInViews.kt": {
     "SetJavaScriptEnabled": "a lint rule's name"
   },
@@ -136,7 +135,8 @@
     "a digest_v the app doesn't know": "diagnostics, for logcat only: never shown to a person",
     "the hash differs": "diagnostics, for logcat only: never shown to a person",
     "an id repeated in the list": "diagnostics, for logcat only: never shown to a person",
-    "kinds go with kinds_said": "a guard's message, never shown: the phone never builds kinds without kinds_said"
+    "kinds go with kinds_said": "a guard's message, never shown: the phone never builds kinds without kinds_said",
+    "grants?grant=${escaped(id)}&digest=${escaped(digest)}": "planque's route and its query, never shown"
   },
   "kiff/Passkeys.kt": {
     "Android phone": "a passkey's name, stored at KIFF and read in every language, as the phone's model is when it has one",

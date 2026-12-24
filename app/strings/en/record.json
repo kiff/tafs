@@ -65,7 +65,6 @@
   "record.extra_room": "Extra room by you · {at} · {summary}",
   "record.extra_room_detail": "Its Card got the room for this total, until it resets. Over a limit for one call as well, the call is held again for that",
   "record.filter.all": "All",
-  "record.filter.all_activity": "All activity",
   "record.filter.done": "Done",
   "record.filter.held": "Held",
   "record.filter.money_moved": "Money moved",

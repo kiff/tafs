@@ -1,0 +1,1 @@
+- **A new taf looks once before it's called ready.** When it's made, it reads one thing from your app. If the app refuses, its card has no Start yet and Coach tells you what to do; as soon as the app answers, Start is back. ([docs/chat.md](../docs/chat.md#the-start-card))

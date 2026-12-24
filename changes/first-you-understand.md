@@ -1,0 +1,1 @@
+- **First you understand, then you're asked.** tafs cloud keeps, once per person, whether they've read what their fingerprint says, and the first screens are one shared file: what a taf is, who Coach is, their own taf's Card, and only then the fingerprint. The apps draw it in their next versions; nothing changes on screen before that. ([docs/api.md](../docs/api.md))

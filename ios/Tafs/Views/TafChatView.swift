@@ -15,7 +15,13 @@ struct TafChatView: View {
     var onOpenHandling: ((TafsCloud.Handling.Open) -> Void)? = nil
     /// The running list's full page, open over the chat.
     @State private var handlingPage = false
-    @State private var draft = ""
+    /// What's typed and not sent: kept by the model for this taf (`AppModel.tafDraft`), never by this view, so another
+    /// conversation opened in between finds it here on the way back.
+    private var draft: String {
+        get { model.tafDraft(tafID) }
+        nonmutating set { model.setTafDraft(newValue, for: tafID) }
+    }
+    private var draftBinding: Binding<String> { Binding(get: { draft }, set: { draft = $0 }) }
     @FocusState private var typing: Bool
     /// Whether the bottom of the thread shows, and whether the thread follows what arrives.
     @State private var atBottom = true
@@ -322,7 +328,13 @@ struct TafChatView: View {
             .accessibilityValue(pinState)
             .dismissesKeyboardInteractively()
             .background(GeometryReader { g in
-                Color.clear.onAppear { viewport = g.size.height }.onChange(of: g.size.height) { viewport = $0 }
+                Color.clear.onAppear { viewport = g.size.height }.onChange(of: g.size.height) { height in
+                    let shorter = height < viewport
+                    viewport = height
+                    // Shorter from below (a red line or a prompt under it): a thread at its newest stays there, so the last
+                    // message's Edit and Retry never end up under Talk (the owner, on 1.3.7).
+                    if shorter, pinned == nil, following || atBottom { proxy.scrollTo(Self.bottom, anchor: .bottom) }
+                }
             })
             .simultaneousGesture(DragGesture().onChanged { drag in
                 following = false
@@ -563,7 +575,7 @@ struct TafChatView: View {
         return VStack(spacing: 0) {
         FileTray(key: key)
         VStack(alignment: .leading, spacing: 4) {
-            ChatField(title: thinking ? Words.Chat.writeNext : Words.Chat.messageTaf(taf: "\(name)"), text: $draft, cursor: { model.dictation.cursor = $0 })
+            ChatField(title: thinking ? Words.Chat.writeNext : Words.Chat.messageTaf(taf: "\(name)"), text: draftBinding, cursor: { model.dictation.cursor = $0 })
                 .accessibilityIdentifier("chat-field")
                 .focused($typing)
                 .scaledFont(16)
@@ -574,7 +586,7 @@ struct TafChatView: View {
             // Speak instead of typing (kiff/tafs#208): the words wait in the box, unsent. Off and dimmed while a call holds
             // the microphone; typing stays on.
             CallWatch(voice: model.voice) { voice in
-                MicButton(dictation: model.dictation, text: $draft)
+                MicButton(dictation: model.dictation, text: draftBinding)
                     .disabled(voice.call != nil)
                     .opacity(voice.call != nil ? 0.4 : 1)
             }
@@ -605,8 +617,15 @@ struct TafChatView: View {
                 .disabled(empty || held)
                 .accessibilityIdentifier("chat-send")
                 .shortcut(.send)
-                .accessibilityLabel(held ? (uploading ? Words.Chat.sendOnceFilesUp : Words.Chat.sendFilesOnceDone(taf: "\(name)"))
+                .accessibilityLabel(held ? (model.failedFileWords(key) ?? (uploading ? Words.Chat.sendOnceFilesUp : Words.Chat.sendFilesOnceDone(taf: "\(name)")))
                                     : thinking ? Words.Chat.sendWhileWorks(taf: "\(name)") : Words.Common.send)
+            }
+            if Screenshots.sampleReplyStepped {
+                // For the UI test only: the sample taf goes to its next part when the test has seen the one before.
+                Button { model.sampleNextStep() } label: {
+                    Image(systemName: "forward.frame").frame(width: 40, height: 40)
+                }
+                .accessibilityIdentifier("sample-next")
             }
         }
             }.padding(.horizontal, 8).padding(.bottom, 8)
@@ -659,7 +678,7 @@ struct TafChatView: View {
         let files = withFiles ? model.takeFiles(key) : []
         Task {
             if !(await model.submitChat(text, to: tafID, files: files.compactMap(\.ref))) {
-                if draft.isEmpty { draft = text }
+                model.giveBackTafDraft(text, to: tafID)
                 model.putBackFiles(files, key)
             }
         }
@@ -742,7 +761,7 @@ struct ChatBubble: View {
                 VStack(alignment: .trailing, spacing: 6) {
                     // The files sent with it (kiff/tafs#209), each opening full size.
                     if !message.attachments.isEmpty {
-                        MessageFiles(files: message.attachments, key: taf?.id.uuidString ?? AppModel.setupFiles)
+                        MessageFiles(files: message.attachments, key: taf?.id.uuidString ?? AppModel.setupFiles, sentAt: message.at)
                             .opacity(message.session == "pending" ? 0.7 : 1)
                     }
                     if !message.text.isEmpty {

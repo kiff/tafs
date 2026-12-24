@@ -1,0 +1,1 @@
+- **tafs cloud:** a taf that lists its items with no read of one is refused again, only where tafs cloud knows every read's kind: a read it can't classify never refuses. See [docs/coach.md](docs/coach.md).

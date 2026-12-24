@@ -1,0 +1,1 @@
+- **tafs cloud:** a taf's Cards have one writer, KIFF. tafs cloud's own building of the same Cards, never turned on for anyone, and the notice's rows drawn from it are gone, so nothing changes in what you read or sign. What stays: only what you were shown is signed, and one tool can hold two limits, one that asks you and one that refuses. See [docs/coach.md](docs/coach.md).

@@ -1,0 +1,3 @@
+- **The Start card says when the taf works, and that its first time is your tap:** "Every day at 08:00 · Central European Time, and for the first time as soon as you start it." One with several timetables names each, and their place once. A taf that checks for new work first says it looks. ([docs/chat.md](../docs/chat.md#the-start-card))
+- **A new taf always has its Start in the chat it was made in,** also when Coach shows none, or its card closed because the person wrote instead.
+- **A schedule that works every few minutes names its days** in English, Arabic, Hebrew and Urdu: "Every 30 minutes on Monday and Tuesday", where it read "on mon, tue".

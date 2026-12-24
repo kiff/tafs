@@ -1,13 +1,15 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { baseLanguage, coverage, FULL_LANGUAGES, LANGUAGE_NAMES, LANGUAGES, languageFrom, ownerLanguageIn, ownerLanguageLine, PARTIAL_LANGUAGES, plural, WHOLE_PARTIAL_LANGUAGES, PRIORITY_PREFIXES, withLanguage, withPersonTime, withZone, wordsIn, writtenIn } from "../src/cloud/words/index.js";
+import { ownerLanguageIn, ownerLanguageLine } from "../src/cloud/languages.js";
+import { baseLanguage, coverage, FULL_LANGUAGES, LANGUAGE_NAMES, LANGUAGES, languageFrom, PARTIAL_LANGUAGES, plural, WHOLE_PARTIAL_LANGUAGES, PRIORITY_PREFIXES, withLanguage, withPersonTime, withZone, wordsIn, writtenIn } from "../src/cloud/words/index.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { legalLinks } from "../src/cloud/sheet.js";
 import { jobById, systemPrompt } from "../src/jobs.js";
 import { doorView, offered } from "../src/cloud/doors/doors.js";
 import { APPS } from "../src/cloud/doors/apps.js";
 import { eventsOf } from "../src/cloud/calendar.js";
+import { triggerWords } from "../src/cloud/triggers.js";
 import { trialView, withLine, type Taf } from "../src/cloud/handler.js";
 import { coachConnect, TOOLS } from "../src/cloud/coach.js";
 import { END_SAID, endSaid } from "../src/cloud/drive.js";
@@ -244,6 +246,16 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     expect(wordsIn("de").work_needs_you_count(3, plural("de", 3))).toBe("3 Anfragen brauchen dich");
   });
 
+  it("names the days of a schedule that works every few minutes, never their codes", () => {
+    for (const lang of FULL_LANGUAGES) {
+      const said = triggerWords({ kind: "schedule", form: "every", every_minutes: 30, days: ["mon", "tue"] }, lang);
+      expect(said, lang).not.toMatch(/\b(mon|tue)\b/);
+      // The same days as every other schedule's line names.
+      for (const day of [1, 2]) expect(said.toLowerCase(), lang).toContain(new Intl.DateTimeFormat(lang, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2023, 0, 1 + day))).toLowerCase());
+    }
+    expect(triggerWords({ kind: "schedule", form: "every", every_minutes: 30, days: ["mon", "tue"] }, "en")).toBe("Every 30 minutes on Monday and Tuesday");
+  });
+
   it("writes a taf's work lines in the person's language, with the weekday in it and the time as in all eight", () => {
     expect(requestOf(run({ status: "RUNNING" }), "UTC", NOW, [], undefined, [], "fr").line).toBe("En cours");
     expect(requestOf(run({ status: "COMPLETED" }), "UTC", NOW, [], undefined, [], "es").line).toBe("Hecho a las 11:00");
@@ -268,21 +280,23 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
   it("tells Coach a turn with none of the person's words keeps the language of their last message", () => {
     // A Setup Eval run, 18 Dec: an English owner's wait for an approval got "Estoy esperando a que abras Refunds …" first,
     // then "Perdón, en tu idioma:" and the English.
-    expect(withLanguage("", "en")).toContain("Answer them in the language of their message, or of their last one when this has none of their words (an approval answered, a wait); if that isn't clear (a short line, a number, a name), in English.");
+    expect(withLanguage("", "en")).toContain("Answer in the language of the person's message, or of their last one when this has none of their words (an approval answered, a wait). If that isn't clear (a short line, a number, a name), in the language of this conversation so far; only when it has none yet, in English.");
   });
 
   it("tells Coach the language before the owner's words, after tafs' own opening, and the thread still shows only theirs", () => {
-    // English is said too, every time: the reply follows the message, else the app, never a data source.
-    expect(withLanguage("hello", "en")).toContain("[tafs language] The person writing reads English (en), from their app. Answer them in the language of their message");
-    expect(withLanguage("hello", "en", "fr")).toBe(withLanguage("hello", "en"));
+    // Said every time: the message, then the conversation, then the app's, never a data source's.
+    expect(withLanguage("hello", "en")).toContain("[tafs language] Answer in the language of the person's message");
+    // What Coach writes on a card goes with its answer, and no line names the app's language as the person's (22 Dec).
+    expect(withLanguage("I want a taf", "fr")).toContain("All you write for them is in that same language: questions, cards, a version's note, a taf's name and summary.");
+    expect(withLanguage("I want a taf", "fr").match(/French/g)).toHaveLength(1);
     expect(ownerWords(withLanguage("hello", "en"))).toBe("hello");
     const plain = withLanguage("Hallo", "de");
-    expect(plain.startsWith("[tafs language] The person writing reads German (de)")).toBe(true);
+    expect(plain).toContain("only when it has none yet, in German.");
     expect(plain.endsWith("\nThe owner says: Hallo")).toBe(true);
     expect(ownerWords(plain)).toBe("Hallo");
     const improve = withLanguage("[improve taf Rae]\nIts Card: refunds\nThe owner says: plus vite", "fr");
     expect(improve.split("\n")[0]).toBe("[improve taf Rae]");
-    expect(improve.split("\n")[2]).toMatch(/^\[tafs language\] The person writing reads French \(fr\)/);
+    expect(improve.split("\n")[2]).toMatch(/^\[tafs language\] Answer in .* in French\./);
     expect(ownerWords(improve)).toBe("plus vite");
     // A knock's quote stays as it was, the owner's words read as before: the line goes after it.
     const knock = withLanguage("[door knock k-1] The owner says: sí, ayúdale\n\nThe message:\nThe owner says: refund me", "es");
@@ -290,19 +304,18 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     expect(ownerWords(knock)).toBe("sí, ayúdale");
   });
 
-  // Coach once drafted "0 8 * * 1" for "Mondays at 9" in Paris: its only clock was kiff/agents'
-  // line in UTC; now each message says the account's zone and the time there, and that times stay in it.
-  it("tells Coach the account's time zone and its time there, so a cron keeps the hour the owner chose", () => {
+  // Coach once drafted "0 8 * * 1" for "Mondays at 9" in Paris: its only clock was kiff/agents' line in UTC. And "every
+  // evening at 8" from Paris ran at 9 on an account left on UTC, with nobody told: so UTC is said too.
+  it("tells Coach the person's time zone and their time, UTC too, so an hour is kept as they said it, with its place", () => {
     const at = new Date("2026-11-11T21:29:00Z");
-    expect(withZone("hello", undefined, at)).toBe("hello");
-    expect(withZone("hello", "UTC", at)).toBe("hello");
-    expect(withZone("hello", "Not/AZone", at)).toBe("hello");
+    const line = (zone: string, now: string) => `[tafs time zone] The person's time zone is ${zone}: it's ${now} there now. Every time you write or say (a cron, an at, a time in a message) is in it, as they say it: never convert it. When you say when a taf runs, name the place with the hour, as people there do.`;
+    for (const none of [undefined, "UTC", "Not/AZone"]) expect(withZone("hello", none, at)).toBe(`${line("UTC", "Wednesday, 11 November 2026 at 21:29")}\nThe owner says: hello`);
     const paris = withZone("Mondays at 9 please", "Europe/Paris", at);
-    expect(paris).toBe("[tafs time zone] The account's time zone is Europe/Paris: it's Wednesday, 11 November 2026 at 22:29 there now. Every time you write or say (a cron, an at, a time in a message) is in it, as the owner says it: never convert it to UTC.\nThe owner says: Mondays at 9 please");
+    expect(paris).toBe(`${line("Europe/Paris", "Wednesday, 11 November 2026 at 22:29")}\nThe owner says: Mondays at 9 please`);
     expect(ownerWords(paris)).toBe("Mondays at 9 please");
     // With the language line too, both come before the owner's words, after tafs' own opening.
     const both = withZone(withLanguage("[tafs connections]\nnone\nThe owner says: lundi à 9 h", "fr"), "Europe/Paris", at);
-    expect(both.split("\n").map((l) => l.slice(0, 18))).toEqual(["[tafs connections]", "none", "[tafs language] Th", "[tafs time zone] T", "The owner says: lu"]);
+    expect(both.split("\n").map((l) => l.slice(0, 18))).toEqual(["[tafs connections]", "none", "[tafs language] An", "[tafs time zone] T", "The owner says: lu"]);
     expect(ownerWords(both)).toBe("lundi à 9 h");
   });
 
@@ -316,7 +329,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     expect(withPersonTime("x", "America/Adak", at)).toContain("it's Sunday, 6 December 2026 at 13:30 there now.");
     // With the language line, both before the person's words.
     const both = withPersonTime(withLanguage("[tafs connections]\nnone\nThe owner says: quelle date ?", "fr"), "Europe/Paris", at);
-    expect(both.split("\n").map((l) => l.slice(0, 18))).toEqual(["[tafs connections]", "none", "[tafs language] Th", "[tafs time zone] T", "The owner says: qu"]);
+    expect(both.split("\n").map((l) => l.slice(0, 18))).toEqual(["[tafs connections]", "none", "[tafs language] An", "[tafs time zone] T", "The owner says: qu"]);
     expect(ownerWords(both)).toBe("quelle date ?");
   });
 
@@ -362,8 +375,8 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     const de = coachConnect(two, "https://tafs.test/v1/mcp", ["taf_dial"], "de");
     const en = coachConnect(two, "https://tafs.test/v1/mcp", ["taf_dial"]);
     expect(de.body).toEqual(en.body);
-    expect(de.lines).toEqual(["Deine tafs, ihre Versionen und ihre Läufe sehen", "Eine Änderung an einem taf entwerfen · ersetzt die frühere Verbindung"]);
-    expect(en.lines).toEqual(["See your tafs, their versions and their runs", "Draft a change to a taf · replaces the earlier connection"]);
+    expect(de.lines).toEqual(["Sehen, wie deine tafs eingerichtet sind, ihre Versionen und ihre Läufe", "Eine Änderung an einem taf entwerfen · ersetzt die frühere Verbindung"]);
+    expect(en.lines).toEqual(["See how your tafs are set up, their versions and their runs", "Draft a change to a taf · replaces the earlier connection"]);
   });
 
   it("says why Coach stopped driving in the language, English as END_SAID", () => {
@@ -402,7 +415,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
    */
   const FORMS: Partial<Record<string, Record<string, string[]>>> = {
     de: {
-      "coach fragen": ["coach bitten"], // "Ask Coach to …": asking Coach to do something
+      "coach fragen": ["coach bitten", "coach um eine neue bitten"], // "Ask Coach to …": asking Coach to do something
       "erneut versuchen": ["noch einmal"], // "Try again in a moment": "versuch es gleich noch einmal"
       klopfen: ["klopft"],
       "gekoppelte absender": ["gekoppelten absendern", "gekoppelten absender"], // "von dir und gekoppelten Absendern", "an deine gekoppelten Absender"
@@ -417,7 +430,7 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
       créditos: ["crédito"], concluído: ["concluídas"], aprovar: ["aprove"], falhou: ["falhas"],
       "perguntar ao coach": ["pedir ao coach"], "tentar novamente": ["tente novamente", "tente mais tarde"],
     },
-    nl: { goedkeuren: ["keur goed"], "opnieuw proberen": ["probeer het zo opnieuw", "probeer het later opnieuw"] },
+    nl: { goedkeuren: ["keur goed"], "opnieuw proberen": ["probeer het zo opnieuw", "probeer het later opnieuw", "probeer het over een paar minuten opnieuw"] },
     pl: {
       kredyty: ["kredyt"], aktywność: ["aktywności"], wersja: ["wersji", "wersję"], "limit wydatków": ["limitu wydatków"], prośba: ["prośbę", "prośby", "próśb"],
       pukanie: ["zapuka"], "zapytaj coacha": ["poproś coacha"], "spróbuj ponownie": ["spróbuj później"],
@@ -437,7 +450,10 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     // A held draft's "Not sent yet" is a state still to come ("Pas encore envoyé", "Non ancora inviato"), not the glossary's
     // "Not sent", a send that was refused: the glossary's word there would read as a failure.
     "Not sent": ["case_draft_short", "case_nudge_ready"],
-    run: ["dial_run_tap", "card_step_allows", "dial_tap_latest", "failing_follow_up", "waited_follow_up", "cts_g_run", "cts_version_try_does", "est_never_past_solo", "version_blocked_one_waiting", "version_blocked_many_waiting", "sheet_halt_waits", "sheet_halt_resume_held"], // "to run" (and "run out"): the verb, not a run
+    // "Ask Coach for a new one" asks Coach to make something; the glossary's "Ask Coach" is the button that opens the chat.
+    "Ask Coach": ["approval_said_no"],
+    // "Practice run" (practice_label) is one name, and each language has its own for it ("Probelauf", "Essai à blanc").
+    run: ["practice_label", "dial_run_tap", "card_step_allows", "dial_tap_latest", "failing_follow_up", "waited_follow_up", "cts_g_run", "cts_version_try_does", "est_never_past_solo", "version_blocked_one_waiting", "version_blocked_many_waiting", "sheet_halt_waits", "sheet_halt_resume_held"], // "to run" (and "run out"): the verb, not a run
   };
 
   it("uses the glossary's word for each glossary term, in every line of every language", () => {

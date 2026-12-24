@@ -405,6 +405,18 @@ describe("a hand-off's outcome comes back to the sending taf (docs/reliability.m
     expect((await delivery(w, run.id)).line).toBe("Handed to Invoices · done");
   });
 
+  it("starts nothing for a taf that waits for its Start, sent again or not, and says so", async () => {
+    const w = world([TO_INV]);
+    w.tafs.held.set(`t_acme#${INV}`, { ...w.tafs.held.get(`t_acme#${INV}`)!, waits: true });
+    const run = await w.ran(RAE, HANDOFF, []);
+    const d = await delivery(w, run.id);
+    expect(d).toMatchObject({ place: "taf", key: `taf:${INV}`, state: "not_sent", open_coach: true });
+    expect(d.line).toContain("Invoices hasn't started yet");
+    await send(w, run.id);
+    await sweepDeliveries(w.deps);
+    expect(w.agents.runs.filter((r) => r.agent === INV)).toEqual([]);
+  });
+
   it("a receiving run that failed puts the sending request in Needs you, with Send again and one note", async () => {
     const w = world([TO_INV]);
     const { run, got } = await handed(w);

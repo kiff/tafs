@@ -1,0 +1,16 @@
+{
+  "guide.add_my_phone": "Pridėti mano telefoną",
+  "guide.add_title": "Pridėkite savo telefoną, vieną kartą",
+  "guide.done_body": "Nuo šiol telefonas suvibruoja, kai kam nors jūsų reikia.",
+  "guide.done_title": "Viskas paruošta",
+  "guide.goes_on": "„{what}“ dabar yra jūsų telefone.",
+  "guide.later": "Vėliau",
+  "guide.phone_body": "Jūs toliau dirbate čia. Kai kam nors reikia jūsų taip, telefonas suvibruoja, patvirtinate veidu arba piršto atspaudu, ir šis kompiuteris tęsia. Kaip jūsų banke.",
+  "guide.phone_title": "Šis kompiuteris jo neperskaito. Jūsų telefonas gali.",
+  "guide.step_here": "Patvirtinkite čia veidu arba piršto atspaudu.",
+  "guide.step_open": "Telefone atidarykite tafs. Dar neturite tafs? Atsisiųskite jį iš „App Store“ arba „Google Play“.",
+  "guide.step_path": "Eikite į {account}, {devices}, {pair}.",
+  "guide.step_scan": "Nuskaitykite šį kodą ir patvirtinkite telefone veidu arba piršto atspaudu.",
+  "guide.yes_body": "Jūsų tafs dirba jums, bet tik jūs sprendžiate, ką jie gali daryti. Tai pasakote piršto atspaudu arba veidu. Joks taf negali to padaryti už jus, ir tafs taip pat.",
+  "guide.yes_title": "Jūsų piršto atspaudas yra jūsų taip"
+}

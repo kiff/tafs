@@ -82,7 +82,7 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   waits for the owner whatever the door's `replies`, and so does one past the day's 20, held, never dropped. A reply to
   the owner's own address and the owner's own sends count toward none, and a try again after the provider didn't take
   a reply was counted on its first try. The count is taken before the send, so a reply the provider refuses for good
-  still uses one of the day's 20: it errs toward holding. The content check still holds one that names the setup. An id in the reply (a run of 25 or more id characters, such as a file or folder's) is one of its concerns, except an id the writer's own message carried, letter for letter: telling them back what they sent leaks nothing (a refund reply naming the charge id they wrote with; S7 on the desk test account, 16 Dec). Only that message's ids count, kept beside the reply owed as digests, never the ids, at most 20; an id from another sender, an earlier mail or a tool's answer is still held. So does a reply whose run's record (kiff/agents' `tally`) has a call that didn't go through, held, refused, failed or sent with no word on whether it took effect: the reply is the taf's own words, and may say it went. It waits for the owner whatever the door's `replies`, with the reason `the Record shows a call that didn't go through, or whose outcome isn't known` in the person's language. A post the run kept until it ended and didn't send (kiff/agents' `withheld`: a call that writes to someone outside, made only when every call of the run went through) is said in the reasons too, with its words: `a post from this task wasn't sent: “…”`. Those words are the post's text field after the AI line, plain (no control, format or direction character), on one line, a markdown link as its words and address, every link and host inactive, a host in any script or with a fullwidth or ideographic stop included, except an ideographic stop followed by Chinese, Japanese or Korean writing, which reads as a sentence's end (only a word with a host or link in it is read folded: the rest stays as written), and cut at 160 characters with an ellipsis; at most three posts are quoted, and one whose words can't be found is said as the record's call. They are shown to who manages the taf and in the owner's mail, and never sent: a Send sends the reply's own text. One message, one reply. Set both with `PATCH /v1/tafs/{taf}/doors/{door}` `{replies?: "ask"|"auto", proven_senders?:
+  still uses one of the day's 20: it errs toward holding. The content check still holds one that names the setup. An id in the reply (a run of 25 or more id characters, such as a file or folder's) is one of its concerns, except an id the writer's own message carried, letter for letter: telling them back what they sent leaks nothing (a refund reply naming the charge id they wrote with; S7 on the desk test account, 16 Dec). Only that message's ids count, kept beside the reply owed as digests, never the ids, at most 20; an id from another sender, an earlier mail or a tool's answer is still held. So does a reply whose run's record (kiff/agents' `tally`) has a call that didn't go through, held, refused, failed or sent with no word on whether it took effect: the reply is the taf's own words, and may say it went. It waits for the owner whatever the door's `replies`, with the reason `the Record shows a call that didn't go through, or whose outcome isn't known` in the person's language. A post the run kept until it ended and didn't send (kiff/agents' `withheld`: a call that writes to someone outside, made only when every call of the run went through) is said in the reasons too, with its words: `a post from this task wasn't sent: “…”`. Those words are the post's text field after the AI line, plain (no control, format or direction character), on one line, a markdown link as its words and address, every link and host inactive, a host in any script or with a fullwidth or ideographic stop included, except an ideographic stop followed by Chinese, Japanese or Korean writing, which reads as a sentence's end (only a word with a host or link in it is read folded: the rest stays as written), and cut at 160 characters with an ellipsis; at most three posts are quoted, and one whose words can't be found is said as the record's call. They are shown to who manages the taf and in the owner's mail, and never sent: a Send sends the reply's own text. A run that kept calls until its end writes its message again once they're answered. When an earlier message of that run left something for the owner (`TAFS_FOR_OWNER`, `TAFS_CANT_DO`, or a `needs_you` or `archive` proposal) and the last one doesn't, the reply waits for the owner whatever the door's `replies`, with the reason `it had left something for you, and its last message no longer says so`; the marks are compared, never the words, and a run whose messages can't be read is held the same way. One message, one reply. Set both with `PATCH /v1/tafs/{taf}/doors/{door}` `{replies?: "ask"|"auto", proven_senders?:
   boolean}`, by someone who manages the taf: turning either on is signed on the phone, as an `api` door's
   steps are; turning either off isn't. The doors list carries both on each door, and an email door that proves
   who writes carries each one's lines in `words.proven_senders` and `words.replies` (`{title, line, on_prompt}`,
@@ -473,7 +473,7 @@ otherwise only `door_send`. It's read from KIFF each time: gone once both tools 
 force, and when KIFF doesn't answer the doors read without it. A same-named connection at another server doesn't count
 as connected. Only for a taf's managers, like the rest of the read, and only where the door's send is served.
 Only this draft covers a door tool: an approval in tafs refuses a Coach draft whose Cards cover any `door_answer_…` or
-`door_send_…`, even one in force already (`door_tool`, a redraft), so no second Card holds a door tool looser than
+`door_send_…`, even one in force already (`door_tool`), so no second Card holds a door tool looser than
 the step said.
 
 ## Slack
@@ -684,8 +684,7 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
     tafs cloud picks the search's first number for the line, never Coach's or the owner's words, and keeps it as the
     taf's proposal for the offer's 30 minutes, with the line's month in credits as KIFF prices it
     (`PHONE_LINE_CREDITS`; KIFF refuses a claim naming any other). Coach's answer gives the last four digits only.
-    Setting up a taf whose job takes calls, Coach asks with the setup's other questions whether callers should reach it
-    by phone, and on a yes calls it once the taf is set up, so the line's card comes next in that chat (`set-up-a-taf@27`);
+    For a taf whose job takes calls, Coach calls it once the taf is set up, so the line's card comes next in that chat;
     without the tool, it never offers a number.
   - **`phone_connect`**, on the taf's doors read (`GET /v1/tafs/{taf}/doors`) while a proposal is live and the taf has no
     phone door, for the people who manage it. `words` (`title`, `intro`, and the two presses: `confirm` for the notice,
@@ -709,6 +708,31 @@ both money in KIFF's `classes/phone.json`, and both are asked every call:
     number, but they don't pick it: KIFF refuses any other number on that Card. KIFF holds the month first and asks the
     person, and the relay claims only on their yes. Without a live proposal it's a 404 (`phone_line_lapsed`); without the
     notice or the Card, a 409 (`phone_notice_unconfirmed`, `phone_card_missing`).
+  - **One approval** (`TAFS_PHONE_ONE_APPROVAL`, accounts as `TAFS_PHONE_TENANTS` takes them; every other account keeps
+    the steps above). `phone_connect` is one step, `approve`, signed once (`contracts/flows/phone-approve.json`):
+    - `words` (`title`, `intro`, `claim_button`), `line` (`number`, `last4`, `country`, `type`, `credits`, `until`), the
+      callers' `notice` in full (`text`, `v`, `lang`), `lines` (the Cards' lines), `connect` (the batch for whichever relay
+      connections the account lacks at this server, absent with both), and `draft`, the line's two Cards:
+      - the claim Card (`phone-claim-<taf>`, never the step-by-step flow's `phone-line-<taf>`, so a Card signed there
+        isn't read as this approval): `phone_number_claim` alone, opening `money`, on the one `number`, capped at
+        the month's credits, with a count of 1 over the Card's life (`lifetime`), the owner's, and `valid_until` at the
+        offer's lapse. So one claim runs within it; a second claim, or one after the lapse, asks.
+      - the release Card (`phone-release-<taf>`): `phone_number_release` on that number, a count of 0, so every
+        release asks. The claim Card never opens it.
+    - `cards`: KIFF's words for the Cards over this batch (`POST /v1/connections/batch/preview`), whose
+      `contract_digest` and `openings_digest` go into the signed `draft`.
+    - `sign`: `method`, `path` (`POST /v1/connections/batch`), `request`, KIFF's batch body as RFC 8785 JCS:
+      `{connections, draft, notice: {v, digest}}`, the notice's `digest` the sha256 of the JCS of `{lang, text, v}`; and
+      `digest`, the request's sha256. The app checks `request` against what it shows, and sends it to KIFF's gateway
+      once, under its device approval. KIFF verifies it, words the draft again, and applies the batch and the Cards
+      together, or neither. The notice's words and version are inside what is signed.
+    - **The claim** (`POST /v1/tafs/{taf}/phone/claim`), sent by the app once KIFF has answered: tafs cloud reads from
+      KIFF that the two connections are there and the one approval's claim Card is in force for this number, never the
+      app's word or the step-by-step flow's Card;
+      records the notice as confirmed with its version; and starts the claim's run, as above. Without that, a 409
+      (`phone_not_approved`). Sent again, it answers the claim already started and starts none. The notice route is
+      a 409 (`phone_one_approval`): the signature confirms it.
+    - Once the claim has started, `phone_connect` is `{step: "claimed", line}` until the doors read shows the number.
   - **Android** draws `phone_connect` under the taf's doors, one step at a time, in tafs cloud's and KIFF's words
     (`PhoneConnectStep`; the notice's and the claim's presses are `words.confirm` and `words.claim`).
     `AppModel.givePhoneStep` reads the doors again first; a step that changed since it was drawn is drawn again and nothing

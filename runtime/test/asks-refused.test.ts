@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { askRefusedOff, ASK_REFUSED } from "../src/cloud/approval.js";
+import { askCovering, askRefusedOff, ASK_REFUSED } from "../src/cloud/approval.js";
 
 // KIFF asks the owner before some calls (its draft says gate "asks": an unreviewed irreversible call, a money-class call),
 // and holds that ask on a Card covering the call that comes home (on_exceed "owner"); a Card set to refuse beside it takes no
@@ -10,6 +10,16 @@ const card = (on_exceed: string, grants: unknown[]) => ({ id: "c", subject: "agt
 const boards = { action: "trello_list_boards", tool_class: "irreversible", gate: "asks" };
 
 describe("a Card that would refuse KIFF's ask", () => {
+  // The owner's (d), 21 Dec (kiff/cloud#879): a refund capped per call and counted once per charge, for ever, is bounded, so
+  // KIFF serves its gate "limits" on such a refusing Card, on the accounts it names. tafs cloud reads KIFF's served gate alone:
+  // that Card is signed with no ask_refused, and where KIFF still serves "asks" (another account) it is refused as before.
+  it("follows KIFF's served gate for a refund capped per call and counted once per charge", () => {
+    const onceACharge = { quantity: "count", limit: 1, window: "lifetime", per: "charge", origin: "data" };
+    const refunds = (gate: string) => ({ ...card("refuse", [{ action: "create_refund_k3", tool_class: "money", gate, per_action_max: [{ quantity: "sum(amount)", max: 500 }] }]), aggregates: [guard, onceACharge] });
+    expect(askRefusedOff([refunds("limits")])).toBeUndefined();
+    expect(askRefusedOff([refunds("asks")])).toEqual({ tool: "create_refund_k3" });
+  });
+
   it("refuses a call KIFF asks the owner for, on a Card set to refuse", () => {
     expect(askRefusedOff([card("refuse", [boards, { action: "trello_get_card", tool_class: "read" }])])).toEqual({ tool: "trello_list_boards" });
   });
@@ -54,5 +64,15 @@ describe("a Card that would refuse KIFF's ask", () => {
     expect(ASK_REFUSED("trello_list_boards")).not.toContain("only on Cards");
     expect(ASK_REFUSED("trello_list_boards")).toContain("keeps refusing what goes past its own figures");
     expect(ASK_REFUSED("trello_list_boards")).toContain("trello_list_boards");
+  });
+});
+
+// Bench 13, 20 Dec: ask_refused came back after Coach's redraft, and the trace couldn't show the drawn Cards. The refusal
+// logs each Card covering the tool, by id, on_exceed and gate: ids and codes only.
+describe("the Cards behind an ask refused", () => {
+  it("names each Card covering the tool, by id, on_exceed and gate, and nothing else", () => {
+    const cards = [card("refuse", [boards]), { ...card("owner", [{ action: "trello_get_card", gate: "none" }]), id: "c2" }, { ...card("refuse", [boards]), id: "c3", aggregates: [{ quantity: "count", window: "calendar_day", limit: 50 }] }];
+    expect(askCovering(cards, "trello_list_boards")).toEqual([{ card: "c", on_exceed: "refuse", gate: "asks" }, { card: "c3", on_exceed: "refuse", gate: "asks" }]);
+    expect(JSON.stringify(askCovering(cards, "trello_list_boards"))).not.toContain("50");
   });
 });

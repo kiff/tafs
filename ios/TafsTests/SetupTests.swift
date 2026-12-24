@@ -1193,6 +1193,56 @@ final class SetupTests: XCTestCase {
         Keychain.delete(AppModel.planqueAccount)
     }
 
+    /// Improve on one taf keeps its own box: Improve on another opens empty, and words that come back for the first go to the
+    /// first's, never one Send from another taf's route (fails when every new conversation shares one box).
+    func testImproveOnATafKeepsItsOwnBoxAndNeverAnotherTafs() async throws {
+        let model = await model(signer: FaceIDSigner())
+        model.planqueSetUp(for: "t_01")
+        StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.list([HomeJSON.rae, HomeJSON.entry(agent: "example-other", name: "Other", id: "depl_9")]))
+        await model.refresh()
+        await model.loadSetup()
+        let rae = try XCTUnwrap(model.tafs.first { $0.name == "Rae" })
+        let other = try XCTUnwrap(model.tafs.first { $0.name == "Other" })
+        model.improveTaf(rae.id)
+        model.setupDraft = "refund up to 500"
+        model.improveTaf(other.id)
+        XCTAssertEqual(model.setupDraft, "", "another taf's Improve opens empty")
+        model.newSetupChat()
+        XCTAssertEqual(model.setupDraft, "", "a plain new conversation too")
+        model.improveTaf(rae.id)
+        XCTAssertEqual(model.setupDraft, "refund up to 500", "back on the first taf: its words")
+        // A first message for the first taf that comes back after Improve on the other goes to the first's box.
+        model.setupDraft = ""
+        let box = model.takeSetupBox()
+        model.improveTaf(other.id)
+        model.giveBackSetup("and only under 50", to: box)
+        XCTAssertEqual(model.setupDraft, "")
+        model.improveTaf(rae.id)
+        XCTAssertEqual(model.setupDraft, "and only under 50")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// A new conversation whose first message was refused where it was written keeps its words once it's left: the next new
+    /// conversation opens with them (fails when they stay in a box named after that send, which nothing names again).
+    func testAFirstMessageRefusedInPlaceKeepsItsWordsOnceTheConversationIsLeft() async throws {
+        let model = await model(signer: FaceIDSigner())
+        model.planqueSetUp(for: "t_01")
+        StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
+        await model.loadSetup()
+        model.newSetupChat()
+        let box = model.takeSetupBox()
+        // Refused in place: the words come back on screen, in the box of that send.
+        model.giveBackSetup("Chase my overdue invoices", to: box)
+        XCTAssertEqual(model.setupDraft, "Chase my overdue invoices")
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation/s1"] = (200, #"{"messages":[]}"#)
+        await model.openSetupChat("s1")
+        XCTAssertEqual(model.setupDraft, "")
+        model.newSetupChat()
+        XCTAssertEqual(model.setupDraft, "Chase my overdue invoices", "a new conversation opens with them")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
     /// No stream route (an older tafs cloud) or no way to it: the plain send takes the
     /// message. A refusal on the stream route is the owner's to see, and isn't sent again.
     func testWithoutAStreamThePlainSendTakesIt() async throws {
@@ -1366,7 +1416,8 @@ final class SetupTests: XCTestCase {
         ]
         for json in unsignable {
             let c = try SetupTests.component(json)
-            XCTAssertNil(c.noAppWords, json)
+            // A blank text is no text: words with a title alone, approved only over KIFF's lines, and this draft has none.
+            if json.contains(#""text":"  ""#) { XCTAssertNil(c.noAppWords?.text, json) } else { XCTAssertNil(c.noAppWords, json) }
             XCTAssertFalse(SetupApproval.offersApprove(c, kiffDraft: agrees), "no words drawn, no Approve: \(json)")
         }
         // Read and marked as nothing to sign (`signs.card` false, no words of its own): said at once, in tafs cloud's words
@@ -1652,14 +1703,14 @@ final class SetupTests: XCTestCase {
         await model.loadSetup()
         StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(PlanqueTests.grantJSONFor(status: "pending"))]}"#)
         await model.refreshConnections()
-        StubProtocol.responses["POST /v1/tafs/taf-setup/components/connect-stripe/approval"] = (200, #"{"outcome":"read_again","note":"What you're asked to approve changed since it was shown. Read it again, then approve."}"#)
+        StubProtocol.responses["POST /v1/tafs/taf-setup/components/connect-stripe/approval"] = (200, #"{"outcome":"read_again","note":"What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve."}"#)
         StubProtocol.sent = []
         let card = try SetupTests.component(#"{"type":"approval","id":"connect-stripe","grant":"g_01"}"#)
         await model.approve(card, shown: "old", shownDraft: nil)
         XCTAssertTrue(signer.prompts.isEmpty)
         XCTAssertTrue(sent("POST", "planque.test", "/v1/accounts/t_01/grants/g_01/approve").isEmpty)
         XCTAssertTrue(sent("POST", "cloud.test", "/v1/tafs/taf-setup/components/connect-stripe/answer").isEmpty)
-        XCTAssertEqual(model.cardNotes["connect-stripe"], "What you're asked to approve changed since it was shown. Read it again, then approve.")
+        XCTAssertEqual(model.cardNotes["connect-stripe"], "What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve.")
         XCTAssertFalse(sent("GET", "planque.test", "/v1/accounts/t_01/grants").isEmpty, "the grants are read again")
         XCTAssertFalse(model.isAnswered(card))
 
@@ -1945,6 +1996,16 @@ final class SetupTests: XCTestCase {
         await model.answer(signIn, "not now")
         XCTAssertFalse(model.isAnswered(signIn))
         XCTAssertFalse(sent("GET", "cloud.test", "/v1/tafs/taf-setup/conversation").isEmpty, "the thread read again")
+
+        // Refused with tafs cloud's words, for any reason it words: those words, on the card, never a line of ours. A Start
+        // with no plan, then on a device that only views (with no plan, a tap on Start said nothing).
+        let start = try SetupTests.component(#"{"type":"confirm","id":"go","text":"Version 1.","options":[{"value":"start:abc","label":"Start"},{"value":"later","label":"Not now"}]}"#)
+        StubProtocol.responses["POST /v1/tafs/taf-setup/components/go/answer"] = (409, #"{"error":"no_plan","code":"no_plan","words":"Choose a plan to start it."}"#)
+        await model.answer(start, "start:abc")
+        XCTAssertEqual(model.cardNotes["go"], "Choose a plan to start it.")
+        StubProtocol.responses["POST /v1/tafs/taf-setup/components/go/answer"] = (403, #"{"error":"view_only","code":"view_only","words":"This device can only view. Start it on your phone."}"#)
+        await model.answer(start, "start:abc")
+        XCTAssertEqual(model.cardNotes["go"], "This device can only view. Start it on your phone.")
         Keychain.delete(AppModel.planqueAccount)
     }
 
@@ -2692,6 +2753,42 @@ final class SetupTests: XCTestCase {
         XCTAssertFalse(thread.replaced("read"), "the newest card for it stays live")
         XCTAssertFalse(thread.replaced("other"), "another connection's card")
         XCTAssertFalse(thread.replaced("mode"), "a question names no connection")
+    }
+
+    /// With two apps, the taf's Card is refused on the first app's card (the other app waits) and signed on the second's: the
+    /// first is history then, with nothing on it to approve or decline. A decline, a second failure or another draft keeps it,
+    /// and a card that went through is history only by its own connection. Fails when a refused card's draft isn't read
+    /// (plant: the `failed && c.draft` branch in `replaced` taken out).
+    func testARefusedCardIsHistoryOnceALaterCardSignedItsDraft() throws {
+        let t0 = Date(timeIntervalSince1970: 1_792_500_000)
+        func card(_ id: String, grant: String, draft: String, answer: String, words: String, _ at: TimeInterval) throws -> ShownComponent {
+            var c = ShownComponent(firstAt: t0.addingTimeInterval(at), session: "s1", run: "r1",
+                                   component: try SetupTests.component(#"{"type":"approval","id":"\#(id)","grant":"\#(grant)","draft":"\#(draft)"}"#))
+            c.answer = TafsCloud.CardAnswer(words: words, answer: answer)
+            return c
+        }
+        func first(_ later: String, draft: String = "drf_1") throws -> Bool {
+            var thread = SetupThread()
+            thread.components = [
+                try card("first", grant: "g1", draft: "drf_1", answer: "failed: the other app waits", words: "Genehmigen · hat nicht geklappt", 0),
+                try card("second", grant: "g2", draft: draft, answer: later, words: "Genehmigt", 60),
+            ]
+            return thread.replaced("first")
+        }
+        XCTAssertTrue(try first("approved"), "signed on the second card")
+        XCTAssertTrue(try first("already approved: the draft is signed"), "already signed")
+        XCTAssertFalse(try first("declined"), "declined: nothing is signed")
+        XCTAssertFalse(try first("failed: again"), "failed again: nothing is signed")
+        XCTAssertFalse(try first("approved", draft: "drf_2"), "another draft says nothing of it")
+        // The second app connected, its Card still a draft ("Next, its Card."): nothing is signed, so the first keeps Decline.
+        XCTAssertFalse(try first("connected"), "connected isn't a signature")
+
+        var both = SetupThread()
+        both.components = [
+            try card("a", grant: "g1", draft: "drf_1", answer: "approved", words: "Approved", 0),
+            try card("b", grant: "g2", draft: "drf_1", answer: "approved", words: "Approved", 60),
+        ]
+        XCTAssertFalse(both.replaced("a"), "it went through: only its own connection folds it")
     }
 
     /// A request refused for itself (kiff/tafs#138: a tool name already connected) isn't

@@ -51,6 +51,7 @@ export const en = {
     rolling_24h: { each: "in any 24 hours", now: "in the last 24 hours" },
     rolling_1h: { each: "in any hour", now: "in the last hour" },
     rolling_7d: { each: "in any 7 days", now: "in the last 7 days" },
+    rolling_30d: { each: "in any 30 days", now: "in the last 30 days" },
     lifetime: { each: "in total", now: "so far" },
   },
   coach_waiting_approval: "Coach is waiting for your approval.",
@@ -140,20 +141,13 @@ export const en = {
   doing_titled: (title: string) => `${title}…`,
   // A sign-in card's buttons: the app's chrome, in the app's language (withLine), whatever language Coach wrote the card in.
   signin_yes: "Sign in",
-  // A rules notice's gate for each rule, said by tafs cloud from the rule's data after Coach's line (rules.ts withGateWords).
-  gate_ask_each: "Asks you before each use.",
-  gate_waits_past: "Past this limit, it waits for you.",
-  gate_refused_past: "Past this limit, it's refused.",
-  gate_never: "Never allowed.",
-  gate_within: "Within these limits, it goes ahead without asking you.",
-  gate_goes_ahead: "Goes ahead without asking you.",
-  gate_waits_past_figure: (figure: string) => `Past ${figure}, it waits for you.`,
-  gate_refused_past_figure: (figure: string) => `Past ${figure}, it's refused.`,
+  // Whose idea a figure on a rules notice was, where it wasn't the person's (rules.ts servedNotice).
+  suggest_label: (term: string) => `Coach's suggestion: ${term}`,
   // A limit on each use ends its figure ("€5 each"), as window_words' `each` does a window's.
   gate_each: "each",
   signin_no: "Not now",
   // An approval card's notes (approval.ts), from the approving request's Accept-Language.
-  approval_out_of_date: "What you're asked to approve changed since it was shown. Read it again, then approve.",
+  approval_out_of_date: "What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve.",
   approval_words_unread: "KIFF's words for this connection aren't read yet. Read it again, then approve.",
   approval_already: "Already approved",
   approval_nothing_new: (vendor: string) => `${vendor} is already connected. There's nothing new to approve, so nothing was approved.`,
@@ -166,6 +160,12 @@ export const en = {
   approval_cards_not_issued: (why: string) => `KIFF didn't issue the taf's Cards: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} is connected. Next, its Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} still waits for its own approval. Approve ${vendor} first; this Card comes with the last app.`,
+  /** One approval for a whole job (approval.ts, decideJob): its apps by name, already joined as the language lists them. */
+  approval_connecting: (apps: string) => `Connecting ${apps}…`,
+  /** On a session that signs with a passkey, in a job card's Approve's place: that one approval signs with the phone's own key. */
+  approval_on_phone: "Approve this one in tafs on your phone.",
+  approval_app_changed: (app: string) => `${app} changed since you read it, so it isn't connected. Coach shows it again.`,
+  approval_app_not_yet: (apps: string) => `Not connected yet: ${apps}. Coach asks for your approval again.`,
   approval_with_its_card: (vendor: string) => `${vendor} is approved together with its Card. Coach shows it again with the Card.`,
   approval_draft_is: (status: string) => `the draft is ${status}`,
   approval_no_draft: "KIFF has no such draft",
@@ -191,8 +191,6 @@ export const en = {
   /** Connect apps: a connection started for a taf that doesn't use the app (not_needed), and the tafs unread (tafs_unread). */
   connect_not_needed: (taf: string) => `${taf} doesn't use this app. Coach can set it up for ${taf}.`,
   connect_tafs_unread: "Your tafs couldn't be read just now, so nothing was connected. Try again in a moment.",
-  notice_rows_none: "KIFF's lines for these rules couldn't be shown, so nothing was agreed. Read the rules again in a moment.",
-  notice_rows_changed: "These rules changed after they were shown to you, so nothing was agreed. Read them again, then agree.",
   /** A first check that ran before the taf's key was stored: said in place of the store's own words. */
   check_key_not_ready: "its key wasn't ready yet; it checks again at its next time",
   check_dropped: "Its check couldn't read the app, so it runs at its set times without the check for now. Coach can fix the check.",
@@ -201,33 +199,27 @@ export const en = {
   approval_uncovered: (tool: string) => `This Card doesn't cover "${tool}", which the taf was given, so every call of it would be refused. Nothing was approved. Coach drafts it again.`,
   approval_ask_refused: (tool: string) => `This Card would refuse every call of "${tool}", which KIFF asks you about first. Nothing was approved. Coach drafts it again.`,
   approval_ask_refused_rules: (tool: string) => `The rules you agreed refuse every call of "${tool}", which KIFF asks you about first. Nothing was approved, and your rules are unchanged. Coach asks you whether calls under your limits should wait for you.`,
-  approval_items_not_ready: "This Card would let the taf keep items, but your account's item tools aren't ready yet. Nothing was approved.",
-  approval_item_cards: "The item Cards in this draft aren't as tafs cloud gives them. Nothing was approved. Coach drafts it again.",
+  approval_card_id: "A Card in this draft isn't marked as this taf's own, so it could clash with another taf's Card. Nothing was approved. Coach drafts it again.",
   approval_stray: (tool: string) => `This Card would also let the taf use "${tool}", which no connection of it gives. Nothing was approved. Coach drafts it again.`,
   approval_money_lookups: (tool: string) => `In this draft, "${tool}" isn't on a Card of its own for looking up payments within the job. Nothing was approved. Coach drafts it again.`,
   approval_browse_act_opens: (tool: string) => `This Card wouldn't say that "${tool}" asks you on your phone before each fill or click, as KIFF does. Nothing was approved. Coach drafts it again.`,
   approval_no_card: `This Card draft has no Card, so it covers none of the taf's tools. Nothing was approved. Coach drafts it again.`,
+  approval_card_unworded: "KIFF can't put everything in this Card into words for you to read and agree to. Nothing was approved. Coach drafts it again.",
   approval_registered_name: (tool: string) => `This Card names "${tool}" by another connection's name, not the one this taf's connection gives it. Nothing was approved. Coach drafts it again.`,
-  approval_lifetime_cap: (tool: string) => `This Card would let "${tool}" be used only a set number of times ever, across every item, not for each one. Nothing was approved. Coach drafts it again.`,
-  approval_lifetime_sum: (tool: string) => `This Card would cap "${tool}" at a total amount over its whole life, across every item, which wasn't agreed. Nothing was approved. Coach drafts it again.`,
-  approval_day_total_twice: (tool: string) => `This Card would set two daily totals for "${tool}", so one could decide past the limit differently from what was agreed. Nothing was approved. Coach drafts it again.`,
-  approval_count_on_amount: (tool: string) => `This Card would also count calls of "${tool}", beside its amount limits: a count nobody agreed to, which could hold calls the limits allow. Nothing was approved. Coach drafts it again.`,
   approval_rules_on_exceed: (tool: string) => `This Card would decide past the limit of "${tool}" differently from the rules you agreed. Nothing was approved. Coach drafts it again.`,
+  approval_hands_off: (names: string[]) => names.length > 1 ? `When it's done, it hands its result to "${names[0]}" and "${names[1]}", which each act under their own Card.` : `When it's done, it hands its result to "${names[0]}", which acts under its own Card.`,
+  approval_hands_off_refused: "This approval can't hand the result to the tafs it names: it can name one or two of your own tafs, each once. Nothing was approved. Coach shows it again.",
+  approval_opens_unneeded: (tool: string) => `This Card would let "${tool}" do more than read, but it only reads. Nothing was approved. Coach drafts it again.`,
+  approval_gate_closed: (tool: string) => `This Card would refuse every call of "${tool}", but under the rules you agreed to, it goes ahead or asks you first. Nothing was approved. Coach drafts it again.`,
   approval_rules_missing: (tool: string) => `The rules you agreed say nothing of what "${tool}" does past its limit. Nothing was approved. Coach shows you the rules again.`,
-  approval_rules_unpinned: (tool: string) => `The rules you agreed say the connection keeps a rule for "${tool}", but it doesn't. Nothing was approved. Coach shows you the rules again.`,
   approval_rules_figures: (tool: string) => `This Card has a limit for "${tool}" that isn't the one in the rules you agreed. Nothing was approved. Coach drafts it again.`,
   // A version that can't go live (try, switch, install: payShapeHolds, lookupsHold), as its owner reads it; Coach
   // reads the 409's `error`, which says how to draft it again.
   version_lookups_own_card: "This version can't be used yet: its charge lookups need a Card of their own. Coach can draft its Card again. Nothing was changed.",
   version_pay_limits: "This version can't be used yet: its Card limits a payment in a way KIFF can't apply. Coach can draft its Card again. Nothing was changed.",
   version_money_write_closed: "This version can't be used yet: one of its tools moves money, but its Card doesn't allow it. Coach can draft its Card again. Nothing was changed.",
-  approval_rules_line_figure: (figure: string) => `The rules you agreed say ${figure}, but no limit in them is ${figure}, so no Card would hold it. Nothing was approved. Coach shows the rules again, for you to agree first.`,
-  approval_rules_unsaid: "The rules you agreed didn't say every limit this Card holds. Nothing was approved. Coach shows the rules again with each limit in them, for you to agree first.",
-  approval_rules_gates_unsaid: "The rules you agreed to didn't say when each tool asks you, goes ahead or is refused, as this Card does. Nothing was approved. Coach will show you the rules again with this included, for you to agree to first.",
-  approval_rules_kiff_asks: "The rules you agreed to didn't say that you're asked before each use of a tool KIFF always asks you about. Nothing was approved. Coach will show you the rules again with this included, for you to agree to first.",
-  approval_rules_unagreed: "Coach drafted this before you agreed to the rules it showed. Nothing was approved. Agree to the rules first, and Coach drafts it again.",
   approval_rules_required: "Coach drafted this without showing you the rules to agree to. Nothing was approved. Coach shows you the rules first.",
-  approval_rules_first: "Rules first: agree to them, then Coach shows the approval.",
+  approval_rules_first: "Rules first: Coach shows them, then the approval.",
   setup_every_call_asks: "Needs your approval for every call",
   setup_not_allowed: "Not allowed by this Card",
   setup_per_action: (amount: string) => `${amount} per action`,
@@ -341,6 +333,7 @@ export const en = {
   approval_no_code: (vendor: string) => `The sign-in at ${vendor} came back without its confirmation code. Nothing was connected.`,
   approval_came_back: (vendor: string) => `${vendor} didn't open a sign-in page, so nothing was connected. Try again.`,
   approval_came_back_signed_in: (vendor: string) => `You're already signed in to ${vendor}, so no sign-in page opened, and nothing new is connected yet. Its actions come next.`,
+  approval_signed_in_next: (vendor: string) => `You're signed in to ${vendor}. Next, what may be done there.`,
   approval_listed_already: (vendor: string) => `You're already signed in to ${vendor} on this connection, so there's nothing to sign in to here. To use another ${vendor} account, ask Coach to connect it.`,
   approval_not_approvable: (vendor: string) => `This ${vendor} connection can't be approved any more, so nothing was signed.`,
   apps_method_sign_in: "Sign in",
@@ -361,12 +354,17 @@ export const en = {
   approval_confirm_first: "Your sign-in went through, but it isn't confirmed yet. Approve again to confirm it.",
   approval_not_connected: (vendor: string) => `The sign-in at ${vendor} didn't finish, so nothing was connected. Try signing in again.`,
   approval_failed: (why: string) => `Not connected: ${why}`,
+  // A connection that failed at the app: the person reads this, and Coach the reason.
+  approval_connect_failed: (vendor: string) => `The connection to ${vendor} didn't work, so nothing was connected. You can try again, or ask Coach why.`,
   approval_failed_default: "it didn't go through",
   // A connection's status in those notes: planque's word, in the person's language.
   approval_status: (status: string) => status.replace(/_/g, " "),
   // An approval card's answer in the thread, as the app words it (coach.answer.approve_failed).
   approval_answer_approved: "Approved",
   approval_answer_declined: "Declined",
+  approval_no_not_kept: "Your no isn't kept yet, so this could still be approved. Try again in a moment.",
+  approval_said_no: "You said no to this one, so it can't be approved any more. Ask Coach for a new one.",
+  approval_not_waiting: "This isn't waiting for an answer any more. Read the chat again to see where it stands.",
   approval_answer_failed: (why?: string) => why ? `Approve · it didn't go through: ${why}` : `Approve · it didn't go through`,
   /** The phone's Face ID or Touch ID line for signing a connection, and a Card: the app and the taf by name, never a slug or an agent id. */
   approval_reason_connect: (vendor: string, taf: string) => `Connect ${vendor} to ${taf}`,
@@ -573,6 +571,9 @@ export const en = {
   // A run or chat refused while the taf switches versions, or because the chat changed meanwhile.
   refusal_switching: "This taf is switching versions: it runs again once the switch is done or cancelled.",
   refusal_run_changed: "This chat changed meanwhile. Read it again and send your message once more.",
+  // A message to Coach refused by the day's ceiling for making tafs; and when only other work holds what's left of it.
+  refusal_making_paused: (time: string) => `Coach has made a lot today, so making more tafs pauses until ${time}. Everything made so far is kept.`,
+  refusal_making_paused_running: (time: string) => `Coach is at today's limit while other work finishes. Try again in a few minutes; if it's still paused, it goes on at ${time}. Everything made so far is kept.`,
   // Who made a version, on the versions sheet; and version 1, the taf as it was set up.
   version_by_coach: "By Coach mode",
   version_by_you: "By you",
@@ -593,6 +594,21 @@ export const en = {
   version_stopping_many_waiting: (n: number, count: number, _form: Intl.LDMLPluralRule) => `Version ${n} isn't installed yet: ${count} tasks are going, one waiting on your answer, and they haven't stopped. Try again in a moment.`,
   version_stopping_many_running: (n: number, count: number, _form: Intl.LDMLPluralRule) => `Version ${n} isn't installed yet: ${count} tasks are at work and haven't stopped. Try again in a moment.`,
   work_paused: "Paused",
+  /** A taf that waits for its person's Start: its line on Home, what a route answers meanwhile, and the card that starts it. */
+  work_waits_start: "Not started yet · start it from Coach's chat",
+  start_first: (name: string) => `${name} hasn't started yet: start it from your chat with Coach.`,
+  start_title: (name: string) => `Start ${name}?`,
+  start_line: (n?: number) => `${n ? `Version ${n}. ` : ""}Once you start it, its work is real.`,
+  /** When a new taf works, and that its first time is the tap: `when` is its schedule as the dial says it. */
+  start_first_run: (when: string) => `${when}, and for the first time as soon as you start it.`,
+  start_first_look: (when: string) => `${when}, and it looks for new work for the first time as soon as you start it.`,
+  start_yes: "Start",
+  start_later: "Not now",
+  start_changed: (name: string) => `${name} has changed since the card you tapped. Read this one before you start it.`,
+  start_by_manager: "Only someone who can manage it can start it.",
+  start_look_refused: "Its app refused the first thing it tried to read, so it isn't ready yet. Coach can tell you what to do.",
+  start_failed: "It couldn't start just now. Try again in a moment, or ask Coach to look at it.",
+  start_on_phone: "This device can only view. Start it on your phone.",
   work_from_chat: "Works from its chat",
   // A taf with no schedule and an open door: its doors start it too.
   work_from_doors: "Works from its doors and its chat",
@@ -853,6 +869,7 @@ export const en = {
   unanswered_event_halted: (name: string) => `An event from ${name} went unanswered while halted.`,
   unanswered_many_halted: (messages: number, mf: Intl.LDMLPluralRule, events: number, ef: Intl.LDMLPluralRule) =>
     `${[messages ? `${messages} message${mf === "one" ? "" : "s"}` : "", events ? `${events} event${ef === "one" ? "" : "s"}` : ""].filter(Boolean).join(" and ")} went unanswered while halted.`,
+  unanswered_not_started: "What came in went unanswered: it hadn't started yet.",
   // Where a run's result went (delivery.ts), on the taf's page and in the note to its managers. A why is one of
   // the why_ words, or the app's own words as it gave them.
   delivered: (name: string, t: When) => `Delivered to ${name} at ${bare(t)}`,
@@ -1039,7 +1056,7 @@ export const en = {
   dial_weekly_at: (codes: string[], t: string) => `${list(codes.map((c) => day(code(c))))} at ${t}`,
   // `every` is everyWords (words/index.ts): "Every 15 minutes", "Every 4 hours".
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
-    `${every}${between ? ` from ${between.from} to ${between.to}` : ""}${codes.length ? ` on ${codes.join(", ")}` : ""}`,
+    `${every}${between ? ` from ${between.from} to ${between.to}` : ""}${codes.length ? ` on ${list(codes.map((c) => day(code(c))))}` : ""}`,
   dial_once_on: (date: string) => `Once, on ${date.replace("T", " at ")}`,
   dial_wakes_door: "Wakes on its door",
   dial_wakes_vendor: "Wakes on a vendor's event",
@@ -1190,6 +1207,7 @@ export const en = {
   // may say it did, so it waits for the owner, however the door replies.
   door_concern_record: "the Record shows a call that didn't go through, or whose outcome isn't known",
   door_concern_record_post: (text: string) => `a post from this task wasn't sent: “${text}”`,
+  door_concern_owner_line: "it had left something for you, and its last message no longer says so",
   // A door's reply that answered part of what was asked and left the rest for a person (the taf said FOR_OWNER).
   door_cant_do_partial: (taf: string, who: string) => `${taf} answered part of what ${who} asked. The rest waits here for you.`,
   door_mail_held_partial: (taf: string, who: string, about: string) => `${taf} answered part of what ${who} asked${about}. The rest is waiting for you: open the tafs app to answer it.`,
@@ -1219,6 +1237,7 @@ export const en = {
   cal_follow_up: "Checks again, as it set itself",
   // A trial, a taf's runs page, and the account's time zone.
   trial_label: "Trial",
+  practice_label: "Practice run",
   trial_title: (n: number) => `Trying version ${n}`,
   // A trial with no Card of its own (a taf that works only from its door): what Try's sheet and the trial's bar say,
   // in place of the apps' own lines about a trial Card, which would be false for it.
@@ -1239,7 +1258,8 @@ export const en = {
   runs_more: "Show all runs",
   runs_end: "Nothing older in the retained runs",
   tz_words: (zone: string) => `Times in ${zone}`,
-  tz_schedule: (zone: string) => `Its schedule still uses ${zone}. Apply the account's time zone again to update it.`,
+  // Said where a Card limits a day and the taf's hours are in another place: the day is KIFF's, by the account's zone.
+  card_day: (place: string) => `A day on its Card starts at midnight (${place}).`,
   // A card's steps (handler.ts withLine): where they stand.
   steps_done: (n: number) => `Done · ${n} of ${n}`,
   steps_at: (i: number, n: number, label: string) => `Step ${i} of ${n}${label ? ` · ${label}` : ""}`,
@@ -1255,7 +1275,7 @@ export const en = {
   check_found: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "Its check found 1 new item." : `Its check found ${n} new items.`),
   cal_folded: (words: string, n: number, first: string, last: string) => `${words}: ${n} times from ${first} to ${last}`,
   // Coach's own tools, as the phone lists them when it connects them (coach.ts coachConnect).
-  ct_tafs_state: "See your tafs, their versions and their runs",
+  ct_tafs_state: "See how your tafs are set up, their versions and their runs",
   ct_taf_run: "Read one of a taf's runs",
   ct_taf_check: "Check what's wrong with a taf",
   ct_taf_task: "Give a taf a task or a message",
@@ -1297,12 +1317,6 @@ export const en = {
   cts_details: "Each tool and its limits",
   cts_give: "Give Coach its tools",
   cts_not_now: "Not now",
-  cts_row: "Coach's tools are waiting for you · Give them",
-  cts_row_cards: "Coach has new tools: approve their limits",
-  /** Coach's tools step when only new tools are to give (the item tools): its title, intro and Coach screen row. */
-  cts_title_new: "Give Coach its new tools",
-  cts_intro_new: "New: tools so your tafs keep their items in your Activity. What you gave Coach before is still given.",
-  cts_row_new: "Coach has new tools for your tafs' items · Give them",
   cts_g_watch: "Watch your tafs",
   cts_g_watch_line: "See your tafs and their runs, and find what went wrong.",
   cts_g_run: "Run them for you",
@@ -1313,8 +1327,6 @@ export const en = {
   cts_g_drive_line: "Only while you turn on a drive: see and use tafs on your device. It can never approve anything.",
   cts_g_items: "Keep your tafs' items",
   cts_g_items_line: "What your tafs make and keep up to date for you. Each taf reaches only its own.",
-  cts_items_limit: (n: string) => `Up to ${n} a day for each taf, then refused.`,
-  cts_items_why: "Only a taf whose own Card allows it, and only for its own items.",
   // A taf's door tools to connect (doors/send.ts, send_connect): the step's title, intro and a line per tool.
   ds_title: (taf: string) => `Let ${taf} write from its email door`,
   ds_intro: (taf: string) => `${taf} reads what its door receives. To write first, it needs two tools, each under a Card you approve next.`,
@@ -1339,6 +1351,12 @@ export const en = {
   pl_claimed: (taf: string, last4: string) => `${taf} has its phone number, ending in ${last4}.`,
   pl_lapsed: "This number's offer ended, and nothing was claimed. Coach can propose another.",
   pl_waiting: (last4: string) => `A number ending in ${last4} waits to be approved.`,
+  // The phone line's one approval (phoneApproveStep): its intro, the notice as signed, the claim's Card line, and a claim
+  // that failed after it. Beside the step-by-step flow's pl_* lines, which still serve the apps that draw that flow.
+  pl_one_intro: (credits: number, taf: string) => `This number costs ${credits} credits a month. Approving claims it for ${taf} and covers this month, and nothing is charged until the claim goes through.`,
+  pl_one_notice: "Callers must be told that an AI answers this line, who you are and how to reach you, why their calls are taken, how they're kept and what rights they have. Approving confirms you'll publish that notice before you give out the number.",
+  pl_one_claim: (taf: string, credits: number) => `Claim: takes this one number for ${taf}'s phone door, once, for this month's ${credits} credits.`,
+  pl_claim_failed: "The number couldn't be claimed, and nothing was charged. Coach can propose another.",
   // The guidance before Coach's first approval (its Cards): what it allows, what still waits, what the approval signs, how to stop.
   // The tools and limits under it come from the Cards themselves (coachToolsStep). The app picks the button by its biometric:
   // an approval is never signed with the screen lock or a passcode, so there is no passcode button. A computer approves with a
@@ -1367,7 +1385,7 @@ export const en = {
   // The one line in Coach's message box while it's locked: no typing until the Card step is approved.
   card_step_locked: "Approve this first, then you can write to Coach.",
   cts_tafs_state: "See your tafs",
-  cts_tafs_state_does: "Read each taf, its versions and its open runs.",
+  cts_tafs_state_does: "Read how each taf is set up, its versions and its open runs.",
   cts_tafs_state_why: "It reads your account.",
   cts_taf_run: "Read a run",
   cts_taf_run_does: "See what one run did and what it's waiting on.",

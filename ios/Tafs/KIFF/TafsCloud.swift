@@ -1906,78 +1906,12 @@ final class TafsCloud {
             /// hint: the service the call goes to decides. Read leniently: another shape is none.
             private let keyHint: LenientItem<String>?
             var key: String? { keyHint?.value }
-            /// The `built_cards` step's request (`Built`), read from the answer's own bytes by `TafsCloud.approval`, never
-            /// decoded here: nil for any other step, and for one that isn't read whole.
-            var built: Built? = nil
             enum CodingKeys: String, CodingKey { case id, step, message, reason, planque, kiff, keyHint = "key" }
-
-            /// tafs cloud's Cards built from what the owner agreed, as one request (`built_cards`, 3.2 step 4,
-            /// docs/secure-connection.md): KIFF's draft route and tafs cloud's body. The phone writes the body as its own canonical
-            /// JSON, asks KIFF itself for its words for exactly those bytes, and signs them (`kiff.request.v1`) only once they hold
-            /// to that preview (`SignCheck.draft`). tafs cloud's own `preview` is never read: what the person reads is KIFF's, from
-            /// this phone's session. Read strictly (`read`): a key the ask doesn't have, another scheme, a message to sign, a
-            /// request of another shape, a key written twice, a body with no agent: none, and the step is refused, never signed.
-            struct Built: Equatable {
-                let method: String
-                let path: String
-                /// The body as tafs cloud wrote it: never signed as is, only as its canonical JSON (`JCS.canonical`).
-                let body: Data
-                /// The body's `agent_id`.
-                let agent: String
-
-                static let scheme = "kiff.request.v1"
-                static let askKeys: Set<String> = ["id", "step", "scheme", "message", "request", "preview", "reason", "key"]
-                static let requestKeys: Set<String> = ["id", "method", "path", "body"]
-
-                /// The step's ask, from its bytes in tafs cloud's answer.
-                static func read(_ ask: Data) -> Built? {
-                    guard RawJSON.keysAreUnique(in: ask), let fields = (try? JSONSerialization.jsonObject(with: ask)) as? [String: Any],
-                          Set(fields.keys).isSubset(of: askKeys),
-                          fields["step"] as? String == RequestsTogether.builtCards, fields["scheme"] as? String == scheme,
-                          fields["message"] as? String == "",
-                          let rawRequest = RawJSON.value(of: "request", in: ask), RawJSON.keysAreUnique(in: rawRequest),
-                          let request = (try? JSONSerialization.jsonObject(with: rawRequest)) as? [String: Any],
-                          Set(request.keys) == requestKeys, request["id"] as? String == "draft",
-                          let method = request["method"] as? String, let path = request["path"] as? String,
-                          let body = RawJSON.value(of: "body", in: rawRequest), RawJSON.keysAreUnique(in: body),
-                          let object = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any],
-                          let agent = object["agent_id"] as? String, !agent.isEmpty else { return nil }
-                    return Built(method: method, path: path, body: body, agent: agent)
-                }
-
-                static let combinedKeys: Set<String> = askKeys.union(["planque"])
-
-                /// A `tools_and_cards` ask carrying tafs cloud's built Cards (`built_combined`, E4 3a′): the same strict read as
-                /// `read`, with planque's part beside the request, the two-request scheme, and no `kiff` (Coach's draft isn't
-                /// what's signed). Anything else, a `kiff` with the request included, is none, and the step is refused.
-                static func readCombined(_ ask: Data) -> Built? {
-                    guard RawJSON.keysAreUnique(in: ask), let fields = (try? JSONSerialization.jsonObject(with: ask)) as? [String: Any],
-                          Set(fields.keys).isSubset(of: combinedKeys), fields["planque"] != nil,
-                          fields["step"] as? String == RequestsTogether.toolsAndCards,
-                          fields["scheme"] as? String == RequestsTogether.scheme,
-                          fields["message"] as? String == "",
-                          let rawRequest = RawJSON.value(of: "request", in: ask) else { return nil }
-                    return request(rawRequest)
-                }
-
-                /// The request part, shared by both reads: exactly `id`, `method`, `path` and `body`, keys written once, a body
-                /// that names its agent.
-                static func request(_ rawRequest: Data) -> Built? {
-                    guard RawJSON.keysAreUnique(in: rawRequest),
-                          let request = (try? JSONSerialization.jsonObject(with: rawRequest)) as? [String: Any],
-                          Set(request.keys) == requestKeys, request["id"] as? String == "draft",
-                          let method = request["method"] as? String, let path = request["path"] as? String,
-                          let body = RawJSON.value(of: "body", in: rawRequest), RawJSON.keysAreUnique(in: body),
-                          let object = (try? JSONSerialization.jsonObject(with: body)) as? [String: Any],
-                          let agent = object["agent_id"] as? String, !agent.isEmpty else { return nil }
-                    return Built(method: method, path: path, body: body, agent: agent)
-                }
-            }
         }
         let outcome: String
         let answer: String?
         let note: String?
-        var ask: Ask?
+        let ask: Ask?
         let session: String?
         let run: String?
     }
@@ -1997,7 +1931,7 @@ final class TafsCloud {
         var shownDraft: String? = nil
         var words: Words? = nil
         var session: String? = nil
-        /// The steps this phone can sign beyond connect and cards (`key_and_cards`, `tools_and_cards`, `built_cards`): tafs cloud
+        /// The steps this phone can sign beyond connect and cards (`key_and_cards`, `tools_and_cards`): tafs cloud
         /// never answers an app a step it didn't say it can act on.
         var can: [String]? = nil
         enum CodingKeys: String, CodingKey { case grant, shownDigest = "shown_digest", draft, shownDraft = "shown_draft", words, session, can }
@@ -2010,26 +1944,13 @@ final class TafsCloud {
         var status: String? = nil
         var why: String? = nil
         var session: String? = nil
-        /// built_cards: the draft KIFF made from the signed request, by its id as KIFF answered it.
-        var draft: String? = nil
-        enum CodingKeys: String, CodingKey { case result, status, why, session, draft }
     }
 
     /// Approve tapped (kiff/tafs#413): tafs cloud reads planque's grant as this phone (the signed
     /// read `proof`, forwarded) and KIFF's draft, and decides. See `ApprovalDecision`.
     func approval(_ id: String, component: String, body: ApprovalAskBody, proof: String?) async throws -> ApprovalDecision {
-        let data = try await sendData("POST", "/v1/tafs/\(escaped(id))/components/\(escaped(component))/approval", body: body,
-                                      headers: proof.map { ["Planque-Device-Signature": $0] } ?? [:])
-        var decision = try KIFFClient.decoder.decode(ApprovalDecision.self, from: data)
-        // The built_cards step's request, read from the answer's own bytes: its body is previewed and signed as its canonical JSON.
-        if decision.ask?.step == RequestsTogether.builtCards {
-            decision.ask?.built = RawJSON.value(of: "ask", in: data).flatMap(ApprovalDecision.Ask.Built.read)
-        }
-        // A tools_and_cards ask with tafs cloud's built Cards in place of Coach's draft (`built_combined`): read as strictly.
-        if decision.ask?.step == RequestsTogether.toolsAndCards, decision.ask?.kiff == nil {
-            decision.ask?.built = RawJSON.value(of: "ask", in: data).flatMap(ApprovalDecision.Ask.Built.readCombined)
-        }
-        return decision
+        try await send("POST", "/v1/tafs/\(escaped(id))/components/\(escaped(component))/approval", body: body,
+                       headers: proof.map { ["Planque-Device-Signature": $0] } ?? [:])
     }
 
     /// What came of the call, signed as a setup call to KIFF (`kiff.request.v1` over this request,
@@ -2994,7 +2915,7 @@ final class TafsCloud {
         var taken: String? = nil
         /// nil from a tafs cloud from before them, or without a line or a button: the step opens as before.
         var words: Words? = nil
-        /// Coach talks before its own Cards (`talks_first`, behind tafs cloud's `TAFS_COACH_TALKS_FIRST`): the start is Coach's
+        /// Coach talks before its own Cards (tafs cloud's `talks_first`): the start is Coach's
         /// agent alone, a draft with no Cards, signed by the device key with no Face ID, so a person writes to Coach at once.
         var talksFirst = false
 

@@ -463,6 +463,11 @@ data class AgentDraft(
   val retires: List<DraftRetired>? = null,
   /** Shown once, when an agent with no tools is submitted: tafs cloud claims the agent's key with it, so the key never reaches the phone. */
   @SerialName("claim_secret") val claimSecret: String? = null,
+  /**
+   * In [claimSecret]'s place, to a session that approves nothing (KIFF's `approval_mode: view`, kiff/cloud#527): the claim sealed
+   * to tafs cloud's key, which only tafs cloud opens. This phone never opens it; `/v1/setup` takes it as it came (docs/coach.md).
+   */
+  @SerialName("sealed_claim") val sealedClaim: String? = null,
   /** What became of the held call a confirm named (KiffClient.confirmDraft with a hold): "approved", or why not. */
   val hold: DraftHold? = null,
   /** The held call a draft was made from (KIFF's allow-draft), when KIFF says. */
@@ -475,8 +480,6 @@ data class AgentDraft(
    * version, so the approval signs them as it signs the draft.
    */
   @SerialName("category_lines") @Serializable(with = DraftLines::class) val lines: List<DraftLine>? = null,
-  /** [cards] as KIFF sent them, every key kept ([KiffClient.draft]): what a no-app draft's item Cards are checked on. */
-  @kotlinx.serialization.Transient val rawCards: kotlinx.serialization.json.JsonArray? = null,
 ) {
   val confirmed: Boolean get() = status == "confirmed"
 

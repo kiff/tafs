@@ -9,7 +9,12 @@ every app reads are in [`vectors/buying-profile.json`](../vectors/buying-profile
 
 Nothing on its own. It's what Coach drafts a buying taf's Card from, and the Card the owner signs is what holds:
 
-- KIFF refuses a purchase delivered anywhere but the Card's `deliver_to` (each of the profile's addresses can be one).
+- KIFF refuses a purchase delivered anywhere but the Card's `deliver_to` (each of the profile's addresses can be one), and
+  every purchase on a Card with none.
+- With one address kept, it goes on the Card by itself: tafs cloud sends it beside each of the person's messages to Coach
+  (`RunAt.deliverTo`), kiff/agents' draft tool writes it on a purchase drafted with none, and Approve takes it as agreed
+  where the rules name no address (`payRulesOff`). KIFF's line says it above the yes. Coach is told how many addresses are
+  kept, and never reads one. With several, Coach asks which; an address the person names for a taf stands over the saved one.
 - Only the Card's grants decide where a document may be filed.
 - A change to the profile is a new draft of each buying taf's Card, signed again. A taf can never change it.
 
@@ -117,6 +122,12 @@ Only whether one is kept: `tafs_state` answers `buying: {kept}`, and when it isn
 drafting a taf that buys and that whoever manages billing sets it in Settings → Buying. Never a field of the profile:
 Coach neither reads nor writes it. A read that fails is `kept: false`, so Coach asks rather than guesses.
 
+The delivery address is said without Coach: where the profile keeps exactly one, tafs cloud writes it on the pay's line
+of the rules notice, so the person agrees to it, and keeps the address each notice was served with (`noteServed`), so a
+Card is only ever filled with the one they saw (`addressToFill`). No Card is filled yet: KIFF's draft is to take the
+address. Coach writes no address and asks once only when no profile is kept. With several kept, nothing is filled:
+`tafs_state`'s `buying` carries an `ask` that says so by count alone, and Coach asks the person which one, once.
+
 ## The purchase companion: the skill a buying taf carries
 
 A taf that can check out carries one skill of its own, `purchase-companion` (`runtime/skills/taf/purchase-companion/`),
@@ -138,7 +149,7 @@ from once the person's step is done.
 ## Not yet
 
 - Coach's line in its set-up skill to ask the five questions before drafting the first taf that buys (it reads `buying`,
-  above; a skill change waits for an Eval), and drafting each buying taf's Card from the profile (the Card's buyer,
+  above; a skill change waits for the Upgrade), and drafting each buying taf's Card from the profile (the Card's buyer,
   invoice and documents place need KIFF's Card fields beside `deliver_to`).
 - Who types these on the shop's page (planque from the signed Card, so the model names a field and never its value), and
   whether shops write to the owner's email or a tafs address for orders: both are the owner's to answer.

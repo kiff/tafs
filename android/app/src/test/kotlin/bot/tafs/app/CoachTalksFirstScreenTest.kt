@@ -84,14 +84,11 @@ class CoachTalksFirstScreenTest {
 
   private val toGive = CoachTools(state = "to_give", connect = CoachConnect(JsonObject(emptyMap()), listOf("Read your tafs")))
 
-  @Test fun coachThereWithToolsToGiveKeepsItsBoxOpenOnTalksFirst() {
-    show(account.copy(coachCloudId = "setup_1", coachAgent = "setup-acme", coachTools = toGive.copy(talksFirst = true)), talksFirst = false)
+  // Coach talks first for every account: with its tools still to give, its box stays open, and its tools are asked when its plan
+  // needs one. tafs cloud's `talks_first` on the tools step is read past.
+  @Test fun coachThereWithToolsToGiveKeepsItsBoxOpen() {
+    show(account.copy(coachCloudId = "setup_1", coachAgent = "setup-acme", coachTools = toGive), talksFirst = false)
     compose.onNodeWithTag(COMPOSER_LOCKED, useUnmergedTree = true).assertDoesNotExist()
     compose.onAllNodesWithText(Words.Coach.askAnything, useUnmergedTree = true).onFirst().assertExists()
-  }
-
-  @Test fun coachThereWithToolsToGiveLocksItsBoxWithoutTalksFirst() {
-    show(account.copy(coachCloudId = "setup_1", coachAgent = "setup-acme", coachTools = toGive), talksFirst = false)
-    compose.onNodeWithTag(COMPOSER_LOCKED, useUnmergedTree = true).assertExists()
   }
 }

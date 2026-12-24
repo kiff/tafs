@@ -1,0 +1,6 @@
+Novedades desde la última versión en Google Play:
+• Las fotos de un chat se ven como imágenes y se abren con un toque.
+• Inicias sesión desde la bienvenida, en cuanto marcas la casilla de los Términos.
+Correcciones:
+• Lo que escribes en un chat de Coach se queda ahí, y una foto que no se subió se queda con su mensaje.
+• En un teléfono con huella, Aprobar ya no menciona el desbloqueo facial.

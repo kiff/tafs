@@ -1,11 +1,20 @@
 {
   "attachment.cant_attach": "{name}-ը հնարավոր չէ կցել։",
   "attachment.kilobytes": "{size} ԿԲ",
+  "attachment.made_by": "ստեղծել է՝ {taf}",
   "attachment.megabytes": "{size} ՄԲ",
+  "attachment.next_photo": "Հաջորդ լուսանկարը",
   "attachment.not_taken": "tafs-ը չի կարող կցել այս ֆայլը․ այն այն տեսակի կամ չափի չէ, որ ընդունում է։ Ընտրեք մեկ ուրիշը։",
   "attachment.photo": "Լուսանկար",
   "attachment.photo_could_not_read": "Այդ լուսանկարը չկարողացավ կարդացվել։",
   "attachment.photo_numbered": "Լուսանկար {n}",
+  "attachment.previous_photo": "Նախորդ լուսանկարը",
+  "attachment.save_to_photos": "Պահեք Լուսանկարներում",
+  "attachment.sent_at": "ուղարկվել է {time}-ին",
+  "attachment.sent_on": "ուղարկվել է {date}, {time}-ին",
   "attachment.too_large": "{name}-ը {size} է․ առավելագույնը {limit} է։",
-  "attachment.wrong_kind": "{name}-ը հնարավոր չէ կցել։ Կարելի է կցել լուսանկարներ, PDF, տեքստ, CSV, Markdown, Word և Excel ֆայլեր։"
+  "attachment.wrong_kind": "{name}-ը հնարավոր չէ կցել։ Կարելի է կցել լուսանկարներ, PDF, տեքստ, CSV, Markdown, Word և Excel ֆայլեր։",
+  "attachment.zoom": "Մասշտաբ",
+  "attachment.zoom_actual": "Իրական չափ",
+  "attachment.zoom_fit": "Հարմարեցնել"
 }

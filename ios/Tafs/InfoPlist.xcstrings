@@ -1056,6 +1056,270 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "comment": "Asked before Save to Photos first adds a photo from a chat to the photo library.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يضيف tafs صورة من محادثتك إلى صورك عندما تضغط على «الحفظ في الصور». لا يرى الصور الموجودة لديك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Fotolara saxlayın» düyməsinə toxunduqda tafs söhbətinizdəki fotonu fotolarınıza əlavə edir. Artıq olan fotolarınızı görmür."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs добавя снимка от чата към вашите снимки, когато докоснете „Запазване в Снимки“. Не вижда снимките, които вече имате."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি «ফটোতে সংরক্ষণ করুন» ট্যাপ করলে tafs আপনার চ্যাটের একটি ছবি আপনার ছবিতে যোগ করে। আপনার আগে থেকে থাকা ছবি এটি দেখতে পায় না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs afegeix una foto del xat a les teves fotos quan toques «Desa a Fotos». No veu les fotos que ja tens."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs přidá fotku z chatu do vašich fotek, když klepnete na „Uložit do Fotek“. Fotky, které už máte, nevidí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs fügt ein Foto aus deinem Chat zu deinen Fotos hinzu, wenn du auf „In Fotos sichern“ tippst. Die Fotos, die du schon hast, sieht tafs nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs adds a photo from your chat to your photos when you tap Save to Photos. It can't see the photos you already have."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs añade una foto de tu chat a tus fotos cuando tocas «Guardar en Fotos». No ve las fotos que ya tienes."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs lisab vestlusest foto sinu fotodesse, kui puudutad „Salvesta Fotodesse“. Fotosid, mis sul juba on, tafs ei näe."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs ajoute une photo de votre chat à vos photos quand vous touchez « Enregistrer dans Photos ». Il ne voit pas les photos que vous avez déjà."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs מוסיף תמונה מהצ'אט לתמונות שלך כשמקישים על „שמירה בתמונות”. הוא לא רואה את התמונות שכבר יש לך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जब आप «फ़ोटो में सहेजें» पर टैप करते हैं, तो tafs आपकी चैट की एक फ़ोटो आपकी फ़ोटो में जोड़ देता है। आपकी पहले से मौजूद फ़ोटो वह नहीं देख सकता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs dodaje fotografiju iz razgovora vašim fotografijama kad dodirnete „Spremite u Fotografije”. Ne vidi fotografije koje već imate."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ha a „Mentés a Fotókba” gombra koppintasz, a tafs hozzáad egy fotót a csevegésből a fotóidhoz. A már meglévő fotóidat nem látja."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Երբ հպում եք «Պահեք Լուսանկարներում», tafs-ը զրույցից լուսանկար է ավելացնում ձեր լուսանկարներին: Ձեր արդեն եղած լուսանկարները նա չի տեսնում:"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs menambahkan foto dari obrolan ke foto Anda saat Anda mengetuk Simpan ke Foto. tafs tidak dapat melihat foto yang sudah Anda miliki."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs aggiunge una foto dalla tua chat alle tue foto quando tocchi «Salva in Foto». Non vede le foto che hai già."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「“写真”に保存」をタップすると、tafsはチャットの写真を写真に追加します。すでにある写真を見ることはできません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "როცა შეეხებით „შეინახეთ ფოტოებში“-ს, tafs ჩატიდან ფოტოს თქვენს ფოტოებს დაუმატებს. თქვენს უკვე არსებულ ფოტოებს ის ვერ ხედავს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ពេលអ្នកចុច «រក្សាទុកក្នុងរូបថត» tafs បន្ថែមរូបថតពីការជជែករបស់អ្នកទៅក្នុងរូបថតរបស់អ្នក។ វាមើលមិនឃើញរូបថតដែលអ្នកមានរួចហើយទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "'사진에 저장'을 탭하면 tafs가 채팅의 사진을 사진에 추가합니다. 이미 있는 사진은 볼 수 없습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເມື່ອທ່ານແຕະ «ບັນທຶກໃສ່ຮູບພາບ» tafs ຈະເພີ່ມຮູບຈາກການສົນທະນາໃສ່ຮູບພາບຂອງທ່ານ. ມັນບໍ່ເຫັນຮູບທີ່ທ່ານມີຢູ່ແລ້ວ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs prideda nuotrauką iš pokalbio prie jūsų nuotraukų, kai paliečiate „Išsaugoti Nuotraukose“. Jau turimų nuotraukų jis nemato."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs pievieno foto no tērzēšanas taviem fotoattēliem, kad pieskaries “Saglabāt Fotoattēlos”. Fotoattēlus, kas tev jau ir, tafs neredz."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs додава фотографија од разговорот во вашите фотографии кога ќе допрете „Зачувај во Фотографии“. Не ги гледа фотографиите што веќе ги имате."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Та «Зурагт хадгалах» дээр дарахад tafs чатын зургийг таны зурагт нэмнэ. Танд аль хэдийн байгаа зургийг харахгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंले «फोटोमा सुरक्षित गर्नुहोस्» थिच्दा tafs ले तपाईंको च्याटको फोटो तपाईंका फोटोमा थप्छ। तपाईंसँग पहिल्यै भएका फोटो यसले देख्दैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs voegt een foto uit je chat toe aan je foto's als je op ‘Bewaren in Foto's’ tikt. De foto's die je al hebt, ziet tafs niet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs dodaje zdjęcie z czatu do Twoich zdjęć, gdy stukniesz „Zapisz w Zdjęciach”. Nie widzi zdjęć, które już masz."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tafs adiciona uma fotografia do seu chat às suas fotografias quando toca em «Guardar em Fotografias». Não vê as fotografias que já tem."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O tafs adiciona uma foto do seu chat às suas fotos quando você toca em \"Salvar em Fotos\". Ele não vê as fotos que você já tem."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs adaugă o fotografie din conversație la pozele dumneavoastră când atingeți „Salvați în Poze”. Nu vede pozele pe care le aveți deja."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs pridá fotku z chatu do vašich fotiek, keď ťuknete na „Uložiť do Fotiek“. Fotky, ktoré už máte, nevidí."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs doda fotografijo iz klepeta med vaše fotografije, ko tapnete »Shrani v Fotografije«. Fotografij, ki jih že imate, ne vidi."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs shton një foto nga biseda te fotot tuaja kur prekni «Ruajeni te Fotot». Nuk i sheh fotot që keni tashmë."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs dodaje fotografiju iz razgovora vašim fotografijama kada dodirnete „Sačuvajte u Fotografije”. Ne vidi fotografije koje već imate."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs จะเพิ่มรูปภาพจากแชตลงในรูปภาพของคุณเมื่อคุณแตะ บันทึกไปยังรูปภาพ และมองไม่เห็นรูปภาพที่คุณมีอยู่แล้ว"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Suratlara ýatda saklaň» düwmesine basanyňyzda tafs söhbetdeşligiňizdäki suraty suratlaryňyza goşýar. Eýýäm bar bolan suratlaryňyzy görmeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotoğraflar'a kaydet'e dokunduğunuzda tafs, sohbetinizdeki bir fotoğrafı fotoğraflarınıza ekler. Zaten sahip olduğunuz fotoğrafları göremez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جب آپ «تصاویر میں محفوظ کریں» پر ٹیپ کرتے ہیں تو tafs آپ کی چیٹ سے ایک تصویر آپ کی تصاویر میں شامل کرتا ہے۔ وہ آپ کی پہلے سے موجود تصاویر نہیں دیکھ سکتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tafs thêm một ảnh từ cuộc trò chuyện vào ảnh của bạn khi bạn chạm Lưu vào Ảnh. tafs không thấy những ảnh bạn đã có."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "當您點按「儲存到『照片』」時，tafs 會把聊天中的照片加入您的照片。tafs 看不到您原有的照片。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

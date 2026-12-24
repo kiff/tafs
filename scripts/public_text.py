@@ -35,12 +35,15 @@ SAID = re.compile(
     r"|\bREADY\s*(?:→|->)|\bBOARD:"
     # A coding session's own link: private, and it names the session that wrote the change.
     r"|claude\.ai/code/session_"
+    # A planning record's id (a decision, an incident, a pattern, a standing rule, a backlog item or an extracted one), by
+    # its dated form: a comment says the rule itself, never which record holds it.
+    r"|\b(?:d|inc|pat|sr|b|x)-20[0-9]{2}-"
 )
 WORD = re.compile(r"(?<![\w-])[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-])")
-# Where a login does something: who reviews what, who may merge, and their tests and docs.
+# Where a login does something: who reviews what, who may merge, whose word the Upgrade takes, and their tests and docs.
 KEEP = {
     ".github/CODEOWNERS", ".github/automerge.json", "scripts/test_automerge.py", "scripts/test_codeowners.py",
-    "docs/maintaining.md", "scripts/public_text.py", "scripts/test_public_text.py",
+    "docs/maintaining.md", "scripts/public_text.py", "scripts/test_public_text.py", ".github/upgrade/who.mjs",
 }
 # Another pull request's changelog fragment can't be changed (scripts/changelog.py check): its wording is fixed when a
 # release folds it into CHANGELOG.md, which this check reads.
@@ -90,9 +93,17 @@ def path_named(path):
     return None
 
 
+# The one line that must name records by id: a pull request's "Graph:" line, as the merge check finds it. Only there is
+# an id's dated prefix set aside: its words are read as any others, so a name inside an id is still found, and the rest of
+# the line is checked too.
+GRAPH_LINE = re.compile(r"^[\s*_-]*graph(?: checked)?[*_]*:", re.IGNORECASE)
+RECORD_ID = re.compile(r"\b(?:d|inc|pat|sr|b|x)-20[0-9]{2}(?:-[0-9]{2}){0,2}-")
+
+
 def in_text(lines):
     """What a pull request's title, body or review says (read from stdin by --text): each line that names us, numbered."""
-    return [f"line {n}: {line.strip()[:160]}" for n, line in enumerate(lines, 1) if named(line, in_text=True)]
+    return [f"line {n}: {line.strip()[:160]}" for n, line in enumerate(lines, 1)
+            if named(RECORD_ID.sub(" ", line) if GRAPH_LINE.match(line) else line, in_text=True)]
 
 
 def main():

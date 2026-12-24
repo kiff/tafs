@@ -1,0 +1,31 @@
+Každý deň sa hromadí rovnaká práca. Tiket, ktorý zostane do rána, sa zmení na nahnevaného zákazníka. Záujemca, ktorý čaká deň, nakúpi inde. Oneskorená zásielka, o ktorej nikto nič nepovie, sa zmení na žiadosť o vrátenie peňazí.
+
+S tafs túto prácu odovzdáte. Opíšte úlohu vlastnými slovami v Coach, alebo vyberte hotovú. Coach, AI asistent v tafs, prepojí vaše aplikácie a zostaví taf: AI agenta alebo AI kolegu, ktorý tú prácu robí každý deň, takže svoj čas venujete práci, ktorá vás naozaj baví.
+
+PREČO TO MÔŽETE ZVERIŤ
+Každý taf pracuje v medziach Card s vaším podpisom: čo robí sám, na čo sa vás najprv opýta a čo nerobí nikdy. Každú akciu KIFF overí voči Card tafu, mimo AI, ešte predtým, než sa dostane k vašim aplikáciám. Žiadny e-mailový trik ani šikovný prompt ho nedostane cez vaše limity. Čokoľvek veľké čaká na vaše áno, potvrdené cez Face ID alebo Touch ID. Žiadna odpoveď znamená nie.
+
+PRÁCA, KTORÚ MÔŽETE ODOVZDAŤ UŽ DNES
+• Žiadny tiket nečaká: potvrdí každý tiket podpory ešte v ten deň a všetko, čo sľubuje peniaze, odovzdá vám.
+• Žiadny záujemca vám neujde pre pomalú odpoveď: z každého nového záznamu vo formulári vytvorí obchod a do hodiny pošle prvú odpoveď.
+• Povedzte zákazníkom skôr, než sa opýtajú: upozorní ich, keď sa zásielka oneskorí. Opätovné odoslanie čaká na vaše áno.
+Ďalšie sa pripravujú: odpovede na otázky k objednávkam z vášho obchodu, prideľovanie aplikácií novým kolegom a odoberanie odchádzajúcim. Každý limit môžete zmeniť.
+
+ČO VIDÍTE
+• Čaká na vás: čo čaká na vaše áno.
+• Záznam: všetko, čo vaše tafy urobili, od najnovšieho, s potvrdením ku každej akcii, ktorá prešla.
+• Chat: opýtajte sa tafu, čo urobil, alebo mu povedzte, čo má robiť inak, a sledujte jeho prácu priebežne.
+• O tom, čo sa naozaj stalo, rozhodujete vy: keď aplikácia nevie potvrdiť, že akcia prešla, tafs sa vás opýta „Stalo sa to?“ Nič sa nepočíta ako hotové na základe odhadu.
+
+NOVÉ VO VERZII 1.3.9
+• Žiadosť o schválenie z počítača sa na tomto zariadení zobrazí celá: pripojenie alebo taf, v jazyku, v ktorom bola položená. Ak vypršala alebo súhlas prišiel neskoro, je to tam uvedené a nič nebolo schválené.
+• Prihlásenie sa začína na jednom mieste: na uvítacej obrazovke, po súhlase s podmienkami.
+• Fotka v čete sa zobrazí ako obrázok. Ťuknutím sa otvorí vo veľkom, na priblíženie, uloženie do Fotiek alebo zdieľanie.
+
+NOVÉ VO VERZII 1.3.8
+• Aj chat každého tafu má vlastné pole: čo ste napísali a priložili, tam počká, keď otvoríte inú konverzáciu, a nájdete to tam aj po návrate.
+• Fotka alebo súbor, ktorý sa nenahral, povie prečo a dá sa skúsiť znova, a nahrá sa sám, hneď ako je sieť späť. Správa už bez neho neodíde.
+
+NOVÉ VO VERZII 1.3.7
+• Každá konverzácia s Coachom má vlastné pole: čo ste napísali a priložili, tam počká, keď otvoríte inú, a nájdete to tam aj po návrate.
+• Správa pre Coacha ide len do konverzácie, v ktorej ste ju napísali, a len raz. Ak ju nemožno odoslať, zostane v tej konverzácii, aby ste ju mohli poslať znova.

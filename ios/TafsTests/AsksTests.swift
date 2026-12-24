@@ -5,6 +5,34 @@ import XCTest
 /// A computer's asks (design/add-this-mac.md): which ones the phone draws and signs, and as which act, as every phone does
 /// (vectors/asks-act.json, the cases Android's AsksTest reads too).
 final class AsksTests: XCTestCase {
+    /// A computer's open request stands first on the "Needs you" tab whatever the tab shows, the brief too: the one view of the
+    /// requests (`ComputerAsks`) is the first thing inside the scroll of each screen the tab shows, the brief and Needs you's
+    /// list (opened from the brief too), so a request runs out under no brief and a tall one scrolls with its page, Approve in
+    /// reach. Fails when a screen draws it later, outside its scroll, or draws a request card of its own.
+    func testAComputersRequestIsTheFirstThingInEachScreensScroll() throws {
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        func first(in file: String, before line: String) throws {
+            let source = try String(contentsOf: views.appendingPathComponent(file), encoding: .utf8)
+            let scroll = try XCTUnwrap(source.range(of: "ScrollView {"), "\(file): its scroll")
+            let asks = try XCTUnwrap(source.range(of: "ComputerAsks()"), "\(file): the requests")
+            let next = try XCTUnwrap(source.range(of: line), "\(file): its first line")
+            XCTAssertLessThan(scroll.lowerBound, asks.lowerBound, "\(file): the requests inside its scroll")
+            XCTAssertLessThan(asks.lowerBound, next.lowerBound, "\(file): the requests before \(line)")
+            XCTAssertFalse(source.contains("ComputerAskCard(") && file != "NeedsYouView.swift", "\(file): no request card of its own")
+        }
+        try first(in: "BriefView.swift", before: "header(brief)")
+        try first(in: "NeedsYouView.swift", before: "Words.NeedsYou.title")
+        // Each screen reads them as it opens and while it's open, not only on a silent push.
+        for file in ["BriefView.swift", "NeedsYouView.swift"] {
+            let source = try String(contentsOf: views.appendingPathComponent(file), encoding: .utf8)
+            XCTAssertTrue(source.contains(".readsComputerAsks(model)"), "\(file) reads a computer's requests itself")
+        }
+        let needsYou = try String(contentsOf: views.appendingPathComponent("NeedsYouView.swift"), encoding: .utf8)
+        XCTAssertEqual(needsYou.components(separatedBy: "ComputerAskCard(").count, 2, "a request card drawn in one place, `ComputerAsks`")
+        let list = try XCTUnwrap(needsYou.components(separatedBy: "struct NeedsYouView: View {").last)
+        XCTAssertFalse(list.contains("ComputerAskCard("), "Needs you's list draws no request card of its own")
+    }
+
     private func vector() throws -> [String: Any] {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let data = try Data(contentsOf: root.appendingPathComponent("vectors/asks-act.json"))
@@ -221,6 +249,19 @@ final class AsksModelTests: XCTestCase {
         super.tearDown()
     }
 
+    /// Over the brief nothing else reads the requests, and a silent push isn't promised: coming to the front reads them, so the
+    /// one KIFF has stands first on the tab. Fails without the read in `cameToForeground`.
+    func testComingToTheFrontReadsAComputersRequests() async throws {
+        let model = await kiffModel()
+        let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        let one = Self.ask("a1", url: "https://api.test/v1/me/card-exceptions/ce_1/approve-once", body: "", sha: empty)
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(one)]}"#)
+        XCTAssertTrue(model.asks.isEmpty, "no push came")
+        model.cameToForeground()
+        for _ in 0..<100 where model.asks.isEmpty { try await Task.sleep(nanoseconds: 20_000_000) }
+        XCTAssertEqual(model.asks.map(\.id), ["a1"], "read as the app came to the front")
+    }
+
     private func kiffModel() async -> AppModel {
         let session = stubbedSession()
         let model = AppModel(signer: StubSigner(),
@@ -353,6 +394,64 @@ final class AsksModelTests: XCTestCase {
         plain.purchase = nil
         plain.purchaseBinding = nil
         XCTAssertTrue(AppModel.askableHeld(plain, now: now), "the same hold with no purchase: askable, so each refusal above is the purchase's")
+    }
+
+    func testAReadOfTheAsksThatFailsIsSaidAndOneThatAnswersClearsIt() async throws {
+        let model = await kiffModel()
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (503, #"{"error":"unavailable"}"#)
+        await model.loadAsks()
+        XCTAssertTrue(model.asksUnread, "a read that fails is said on Needs you, with Try again")
+        XCTAssertTrue(model.asks.isEmpty, "and no list is drawn as if it were read")
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[]}"#)
+        await model.loadAsks()
+        XCTAssertFalse(model.asksUnread, "a read that answers clears it")
+    }
+
+    /// A decline KIFF refuses, the ask having changed or ended meanwhile, is said, and the asks are read again: a row that's
+    /// gone isn't left standing with nothing to answer.
+    func testARefusedDeclineReadsTheAsksAgain() async throws {
+        let model = await kiffModel()
+        // A session with this phone's key and its account, as a decline needs (`declineAsk`'s first guard).
+        model.kiffTenant = "t1"
+        model.sessionHasKey = true
+        let empty = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        let mine = Self.ask("a1", url: "https://api.test/v1/me/card-exceptions/ce_1/approve-once", body: "", sha: empty)
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(mine)]}"#)
+        await model.loadAsks()
+        XCTAssertEqual(model.asks.map(\.id), ["a1"])
+        StubProtocol.responses["POST /v1/me/asks/a1/decline"] = (409, #"{"error":"stale"}"#)
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[]}"#)
+        let declined = await model.declineAsk(model.asks[0], reason: "Decline")
+        XCTAssertFalse(declined)
+        XCTAssertTrue(StubProtocol.sent.contains { $0.url?.path == "/v1/me/asks/a1/decline" }, "the decline was sent")
+        XCTAssertNotNil(model.askError, "the refusal is said")
+        XCTAssertTrue(model.asks.isEmpty, "and the asks are read again: the one that changed meanwhile is gone")
+    }
+
+    func testANoAppDraftIsDrawnOnlyWithItsCardsReadAndNoneStillADraft() async throws {
+        // The shared table's N1 and N2 (vectors/cards-for-the-phone.json): a taf with no app is approved on the phone as its own
+        // Coach approves it, its Cards read and none; unread, or signed already, it gets no frame and Decline only.
+        let confirm = Self.ask("a1", url: "https://api.test/v1/me/agent-drafts/d_1/confirm", body: #"{"version":"3"}"#,
+                               sha: "7222843dc1c40134b70d43ce41cdc9828094b722b762389cc7f9d3efafa20652")
+        for (draft, drawn, why) in [
+            (#"{"id":"d_1","agent_id":"mail-digest","status":"draft","version":"3","cards":[]}"#, true, "its Cards read and none, still a draft"),
+            (#"{"id":"d_1","agent_id":"mail-digest","status":"draft","version":"3"}"#, false, "its Cards unread"),
+            (#"{"id":"d_1","agent_id":"mail-digest","status":"draft","version":"3","cards":null}"#, false, "its Cards null"),
+            (#"{"id":"d_1","agent_id":"mail-digest","status":"confirmed","version":"3","cards":[]}"#, false, "signed already"),
+            (#"{"id":"d_1","agent_id":"mail-digest","status":"draft","version":"4","cards":[]}"#, false, "at another version"),
+        ] {
+            let model = await kiffModel()
+            StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(confirm)]}"#)
+            StubProtocol.responses["GET /v1/me/agent-drafts/d_1"] = (200, draft)
+            await model.loadAsks()
+            XCTAssertEqual(model.asks.map(\.id), ["a1"], why)
+            if drawn {
+                guard case .draft(let read)? = model.askFrames["a1"] else { return XCTFail("drawn: \(why)") }
+                XCTAssertEqual(read.cards?.isEmpty, true, why)
+            } else {
+                XCTAssertNil(model.askFrames["a1"], "no frame: \(why)")
+            }
+        }
     }
 
     func testEachAskIsReadWithItsFrameOrNoneAndAPushReadsThemAgain() async throws {

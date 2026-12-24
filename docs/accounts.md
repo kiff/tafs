@@ -13,7 +13,9 @@ cloud, `person`, `needTaf`, `managesTaf`, `deleteAccount`, `usageBalance`, `usag
 
 ## Signing in
 
-Sign in with KIFF's device flow (`AppModel.startSignIn`, `finishSignIn`):
+The apps sign in with KIFF's own sheet and the welcome's Terms tick (see [ios-app.md](ios-app.md), "The sign-in screen").
+No app starts KIFF's device flow any more: the iPhone and iPad stopped with this change, and Android with tafs#3930.
+How that flow worked, for what still reads it:
 
 1. The phone asks KIFF for a code (`POST /v1/auth/device/start`) and sends its signing
    key with it.
@@ -23,11 +25,9 @@ Sign in with KIFF's device flow (`AppModel.startSignIn`, `finishSignIn`):
    It keeps polling through a dropped connection or a KIFF error, since iOS closes the
    app's sockets while the person is in the browser, and asks again at once when the app
    comes back.
-   - **On Android, the code is kept until the sign-in ends** (approved, refused, expired, or
-     closed by the person), in the model and with the phone's secrets. Android may recreate the
-     screen, or restart the app, while the person approves in the browser, and the sign-in then
-     goes on with the same code; a new one would never be approved. "Try again" starts over with a
-     new code.
+   - **Android has no device flow.** It signs in only through the welcome's in-app sign-in, with the
+     terms the person ticked ([onboarding.md](onboarding.md#android)): the sample's "Sign in with
+     KIFF" goes back to the welcome, and a code an older version kept is deleted at start.
 4. The session is kept in the Keychain. It names the account and holds the phone's key,
    so KIFF accepts the phone's answers only with that key's signature. The approval key
    is registered next ([approvals.md](approvals.md#how-an-answer-is-signed)).
@@ -91,7 +91,8 @@ to 30 days ([data.md](data.md)). The screen asks for **Allow**, or **Not now**.
   with when it was given and the version of the words. A teammate's yes doesn't cover anyone else's words.
 - **Not signed.** It grants no authority, so it asks for no fingerprint.
 - **Nothing before it.** Until it's given, every route by which a person starts a model turn or lets one go on
-  refuses with 403 `ai_consent_required`, the screen's words with it, so the app shows the screen there and then.
+  refuses with 403 `ai_consent_required`, `words` saying what to do and the screen's own words in `consent`, so the app
+  shows the screen there and then.
   Nothing is sent to kiff/agents. That's a chat message, streamed or not, an answer to a card, a steer, Run now,
   a trial and its messages, Improve, "Not sure, help me check", an approval card's ask and report, a held call's
   continue, and a Coach drive's start, results and resume. A drive's pause and stop are never refused.
@@ -571,6 +572,9 @@ the spend limit, which the samples here leave out:
 `{error, code, words}`. `code` is `credits_used_up`, `limit_reached` or `no_plan`, and `words` is as
 above. The app shows the words. Builds from before this show `words` as for any refusal.
 
+A message to Coach can also answer `making_paused`: the day's ceiling for making tafs, which KIFF pays for. It's
+neither credits nor a plan, so its words name none, only the hour it goes on ([api.md](api.md)).
+
 ### In the apps
 
 - **Plan & usage** opens on the balance: `words`, `detail`, a bar at `meter_pct` (none when it's
@@ -716,9 +720,10 @@ above. The app shows the words. Builds from before this show `words` as for any 
     runs. A chat answers 502.
 - **tafs cloud reads the balance** with the person's session, and writes the words. It sends no AI
   bound with a chat any more.
-- **Coach with no plan holds no tools in effect:** each of its calls goes through KIFF's gateway, and
-  KIFF refuses every call of an account with no plan (`plan_not_started`), reads included, before it
-  reaches a tool. Coach can only talk, whatever the model asks.
+- **Coach with no plan can set a taf up, and nothing works for real:** KIFF's gateway lets Coach's own connecting and
+  drafting calls through, inside the free setup amount, and refuses every other call of an account with no plan
+  (`plan_not_started`), reads included, before it reaches a tool. The plan is asked for at Start
+  ([chat.md](chat.md#the-start-card)).
 - **On the deploy:**
   - an account with no plan today (on a trial, or with none) has no plan, so its tafs wait;
   - our own test accounts get an internal agreement first;
@@ -738,13 +743,16 @@ ends at the account's midnight. When the device's zone differs, the app offers i
 "Use Europe/Paris for times in tafs?". Yes sets it in KIFF with a signed call
 (`PUT /v1/me/time-zone`, one Face ID). Not now is remembered for that zone and account.
 
-After KIFF confirms a chosen zone, the phone asks tafs cloud to apply that confirmed zone
-to recurring schedules (`POST /v1/account/time-zone`), then refreshes times and drops its
-cached Activity/run pages. Absolute one-off times and follow-ups keep their instants.
-If scheduling fails, Account says the zone changed but schedules still need retry;
-repeating the change finishes only schedules still in another zone. Card names the
-account's zone. Tafs cloud never signs the person's KIFF change or accepts a zone from
-the caller in the synchronization request.
+**It never moves a taf's hours.** "Every evening at 8" is kept with the place it was said in:
+the zone of the person's own message to Coach (`X-Time-Zone`), kept with that chat, then on the
+taf's schedule (`time_zone`), which goes by it in winter and summer. A read never writes it, nor
+does a change of this setting; the person changes the hours with Coach or under Starts when. The
+hour is said with its place wherever it's agreed: "Every day at 20:00 · Central European Time".
+With no zone from the app, or one tafs cloud doesn't know, it's the account's.
+
+After KIFF confirms a chosen zone, the phone still calls `POST /v1/account/time-zone`, is answered,
+then refreshes times and drops its cached Activity/run pages. Card names the account's zone.
+tafs cloud never signs the person's KIFF change.
 
 ## Deleting the account
 
