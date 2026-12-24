@@ -92,6 +92,7 @@
     <string name="approval_ask_no_answer">Нема одговор од %1$s. Ништо не е одобрено.</string>
     <string name="approval_ask_no_answer_unnamed">Нема одговор од твојот телефон. Ништо не е одобрено.</string>
     <string name="approval_ask_paused">Овој компјутер засега не може да бара од %1$s.</string>
+    <string name="approval_ask_paused_how">За повторно да може да бара, отвори „Уреди“ во tafs на твојот телефон и избери „Дозволи му на овој компјутер повторно да бара“.</string>
     <string name="approval_ask_paused_row">Паузирано: за еден час, три негови барања беа одбиени, останаа без одговор или беа откажани.</string>
     <string name="approval_ask_paused_unnamed">Овој компјутер засега не може да бара од твојот телефон.</string>
     <string name="approval_ask_stale">Барањето се промени додека чекаше на %1$s. Ништо не е одобрено: побарај повторно за да го видиш новото.</string>

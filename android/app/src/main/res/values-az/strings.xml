@@ -92,6 +92,7 @@
     <string name="approval_ask_no_answer">%1$s cihazından cavab gəlmədi. Heç nə təsdiqlənmədi.</string>
     <string name="approval_ask_no_answer_unnamed">Telefonunuzdan cavab gəlmədi. Heç nə təsdiqlənmədi.</string>
     <string name="approval_ask_paused">Bu kompüter hələlik %1$s cihazından istəyə bilməz.</string>
+    <string name="approval_ask_paused_how">Yenidən istəyə bilməsi üçün telefonunuzdakı tafs-da “Cihazlar” bölməsini açın və “Bu kompüterə yenidən istəməyə icazə verin” seçin.</string>
     <string name="approval_ask_paused_row">Dayandırılıb: bir saat ərzində onun üç istəyi rədd edildi, cavabsız qaldı və ya ləğv edildi.</string>
     <string name="approval_ask_paused_unnamed">Bu kompüter hələlik telefonunuzdan istəyə bilməz.</string>
     <string name="approval_ask_stale">Sorğu %1$s cihazında gözləyərkən dəyişdi. Heç nə təsdiqlənmədi: yenisini görmək üçün yenidən istəyin.</string>

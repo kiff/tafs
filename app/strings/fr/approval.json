@@ -19,6 +19,7 @@
   "approval.ask_no_answer": "Pas de réponse de l'appareil {device}. Rien n'a été approuvé.",
   "approval.ask_no_answer_unnamed": "Pas de réponse de votre téléphone. Rien n'a été approuvé.",
   "approval.ask_paused": "Cet ordinateur ne peut plus rien demander à l'appareil {device} pour l'instant.",
+  "approval.ask_paused_how": "Pour qu'il puisse de nouveau demander, ouvrez « Appareils » dans tafs sur votre téléphone et choisissez « Autoriser cet ordinateur à demander à nouveau ».",
   "approval.ask_paused_row": "En pause : en une heure, trois de ses demandes ont été refusées, sont restées sans réponse ou ont été annulées.",
   "approval.ask_paused_unnamed": "Cet ordinateur ne peut plus rien demander à votre téléphone pour l'instant.",
   "approval.ask_stale": "La demande a changé pendant qu'elle attendait sur l'appareil {device}. Rien n'a été approuvé : redemandez pour voir la nouvelle.",

@@ -19,6 +19,7 @@
   "approval.ask_no_answer": "אין תשובה מ-{device}. שום דבר לא אושר.",
   "approval.ask_no_answer_unnamed": "אין תשובה מהטלפון שלך. שום דבר לא אושר.",
   "approval.ask_paused": "המחשב הזה לא יכול לבקש מ-{device} כרגע.",
+  "approval.ask_paused_how": "כדי שיוכל לבקש שוב, יש לפתוח את „התקנים” ב-tafs בטלפון ולבחור „לאפשר למחשב הזה לבקש שוב”.",
   "approval.ask_paused_row": "מושהה: תוך שעה, שלוש מהבקשות שלו נדחו, לא נענו או בוטלו.",
   "approval.ask_paused_unnamed": "המחשב הזה לא יכול לבקש מהטלפון שלך כרגע.",
   "approval.ask_stale": "הבקשה השתנתה בזמן שחיכתה ב-{device}. שום דבר לא אושר: אפשר לבקש שוב כדי לראות את החדשה.",

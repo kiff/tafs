@@ -92,6 +92,7 @@
     <string name="approval_ask_no_answer">Asnjë përgjigje nga pajisja %1$s. Asgjë nuk u miratua.</string>
     <string name="approval_ask_no_answer_unnamed">Asnjë përgjigje nga telefoni juaj. Asgjë nuk u miratua.</string>
     <string name="approval_ask_paused">Ky kompjuter nuk mund t\'i kërkojë pajisjes %1$s për momentin.</string>
+    <string name="approval_ask_paused_how">Që të mund të kërkojë përsëri, hapni “Pajisjet” në tafs në telefonin tuaj dhe zgjidhni “Lejojeni këtë kompjuter të kërkojë përsëri”.</string>
     <string name="approval_ask_paused_row">Në pauzë: brenda një ore, tri nga kërkesat e tij u refuzuan, mbetën pa përgjigje ose u anuluan.</string>
     <string name="approval_ask_paused_unnamed">Ky kompjuter nuk mund t\'i kërkojë telefonit tuaj për momentin.</string>
     <string name="approval_ask_stale">Kërkesa ndryshoi ndërsa priste te pajisja %1$s. Asgjë nuk u miratua: kërkoni përsëri për të parë të renë.</string>

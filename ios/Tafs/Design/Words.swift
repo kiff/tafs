@@ -199,6 +199,8 @@ enum Words {
         static var askNoAnswerUnnamed: String { Words.line("approval.ask_no_answer_unnamed") }
         /// This computer can't ask {device} for now.
         static func askPaused(device: String) -> String { Words.line("approval.ask_paused", device) }
+        /// To let it ask again, open Devices in tafs on your phone and choose “Let this computer ask again”.
+        static var askPausedHow: String { Words.line("approval.ask_paused_how") }
         /// Paused: three of its asks in an hour were declined, went unanswered or were cancelled.
         static var askPausedRow: String { Words.line("approval.ask_paused_row") }
         /// This computer can't ask your phone for now.

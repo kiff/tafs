@@ -19,6 +19,7 @@
   "approval.ask_no_answer": "Įrenginys {device} neatsakė. Niekas nepatvirtinta.",
   "approval.ask_no_answer_unnamed": "Jūsų telefonas neatsakė. Niekas nepatvirtinta.",
   "approval.ask_paused": "Šis kompiuteris kol kas negali prašyti įrenginio {device}.",
+  "approval.ask_paused_how": "Kad jis vėl galėtų prašyti, telefono tafs atidarykite „Įrenginiai“ ir pasirinkite „Leiskite šiam kompiuteriui vėl prašyti“.",
   "approval.ask_paused_row": "Pristabdyta: per valandą trys jo prašymai buvo atmesti, liko neatsakyti arba buvo atšaukti.",
   "approval.ask_paused_unnamed": "Šis kompiuteris kol kas negali prašyti jūsų telefono.",
   "approval.ask_stale": "Užklausa pasikeitė, kol laukė įrenginyje {device}. Niekas nepatvirtinta: prašykite dar kartą, kad pamatytumėte naują.",

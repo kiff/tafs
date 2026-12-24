@@ -19,6 +19,7 @@
   "approval.ask_no_answer": "Brak odpowiedzi z urządzenia {device}. Nic nie zostało zatwierdzone.",
   "approval.ask_no_answer_unnamed": "Brak odpowiedzi z Twojego telefonu. Nic nie zostało zatwierdzone.",
   "approval.ask_paused": "Ten komputer na razie nie może prosić urządzenia {device}.",
+  "approval.ask_paused_how": "Aby znów mógł prosić, otwórz „Urządzenia” w tafs na telefonie i wybierz „Pozwól temu komputerowi znów prosić”.",
   "approval.ask_paused_row": "Wstrzymano: w ciągu godziny trzy jego prośby zostały odrzucone, pozostały bez odpowiedzi lub zostały anulowane.",
   "approval.ask_paused_unnamed": "Ten komputer na razie nie może prosić Twojego telefonu.",
   "approval.ask_stale": "Prośba zmieniła się, gdy czekała na urządzeniu {device}. Nic nie zostało zatwierdzone: poproś ponownie, aby zobaczyć nową.",
