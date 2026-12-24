@@ -144,11 +144,20 @@ class PhoneStoreScreenshots(private val language: String, private val playLocale
   /** The Record: what each taf did and what was held, as it happened, in the sample's words. */
   @Test fun record() {
     phone()
-    // The sample's rounds play over the morning, as a day's would, and not all in its first minute: each look at the clock is
-    // a few minutes on, from six hours ago, up to now.
-    val now = java.time.Instant.now()
-    var at = now.minus(java.time.Duration.ofHours(6))
-    val model = testModel(clock = { at.also { at = minOf(now, at.plus(java.time.Duration.ofMinutes(23))) } }).also { it.showForScreenshots() }
+    // The sample's entries over a working day, as a day's would be, and not all in its first minute. The Record heads them by the
+    // phone's own date, so they're today's, from the morning to the afternoon, whatever the hour the picture is made at. A first
+    // sample says which looks at its clock make an entry; the second gives each of those its hour, and every other look the
+    // hour before it.
+    var looks = 0
+    val made = testModel(clock = { java.time.Instant.ofEpochSecond((looks++).toLong()) }).state.value.record
+      .map { it.at.epochSecond.toInt() }.distinct().sorted()
+    val zone = bot.tafs.app.model.zone
+    val morning = java.time.LocalDate.now(zone).atTime(8, 10).atZone(zone).toInstant()
+    val step = java.time.Duration.ofMinutes(500).dividedBy(maxOf(1, made.size - 1).toLong())
+    val hours = made.withIndex().associate { (i, look) -> look to morning.plus(step.multipliedBy(i.toLong())) }
+    var look = 0
+    var last = morning
+    val model = testModel(clock = { (hours[look] ?: last).also { last = it; look++ } }).also { it.showForScreenshots() }
     app(model)
     tap(Words.Record.title)
     shot("7-record")
