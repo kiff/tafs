@@ -54,7 +54,8 @@ test("a code renews itself before KIFF's 5 minutes, and a stopped pairing's late
   let done = 0;
   const fetch = answer(400, { error: "authorization_pending" });
   const stop = startPairing({ fetch, base: "https://k", name: "x", show: (p) => shown.push(p.nonce), done: () => done++, failed: () => assert.fail("no failure"), now: () => clock, sleep: async () => { clock += 60_000; } });
-  await new Promise((r) => setTimeout(r, 50));
+  // Waits for the renewal itself, not a fixed time: on a slow machine 50 ms wasn't always enough for the second code.
+  for (let waited = 0; shown.length < 2 && waited < 2000; waited += 10) await new Promise((r) => setTimeout(r, 10));
   stop();
   assert.ok(shown.length >= 2, "renewed silently");
   assert.notEqual(shown[0], shown[1]);
