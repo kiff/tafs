@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cardRulesOf, type CardRule, heldOff, heldTools, type HeldTool, inCardShape, marksIn, marksOn, rulesDigest, theirWords } from "../src/cloud/agreed-rules.js";
+import { cardRulesOf, type CardRule, heldOff, heldTools, type HeldTool, inCardShape, marksIn, marksOn, type RuleLimit, rulesDigest, theirWords } from "../src/cloud/agreed-rules.js";
 
 const KIFF = JSON.parse(readFileSync(new URL("./fixtures/kiff-rules.json", import.meta.url), "utf8")) as { cases: Array<{ name: string; rules: CardRule[]; digest: string }> };
 const REFUND: CardRule = { tool: "refund_charge", each_call: "runs", limits: [
@@ -177,6 +177,21 @@ describe("one total over several tools", () => {
     expect(off((h) => { h[2]!.limits[0]!.most = 82000; })).toEqual(["book limit", "book extra_limit"]);
     // One total for each, agreed, and one over them all, held.
     expect(heldOff(rules.map((r) => ({ ...r, rule: { ...r.rule, limits: [ALL] } })), holds(), []).map((o) => o.what)).toEqual(["limit", "extra_limit", "limit", "extra_limit", "limit", "extra_limit"]);
+  });
+
+  it("holds a rule for one tool on two connections to its figures on both, and a total over a time to one over the two", () => {
+    const two = (limit: RuleLimit, held: HeldTool["limits"][]) => {
+      const rule: CardRule = { ...DEPOSIT, limits: [limit] };
+      return heldOff([{ rule, action: "deposit_a1" }, { rule, action: "deposit_b2" }], held.map((limits, i) => ({ action: ["deposit_a1", "deposit_b2"][i]!, each_call: "runs", limits })), []).map((o) => `${o.tool} ${o.what}`);
+    };
+    const { with: _with, ...TOTAL } = DEPOSIT.limits![0]!, EACH: RuleLimit = { ...TOTAL, window: "each" };
+    expect(two(EACH, [[EACH], [EACH]])).toEqual([]);
+    // Held on either one of the two alone, the other would take any figure.
+    expect(two(EACH, [[], [EACH]])).toEqual(["deposit limit"]);
+    expect(two(EACH, [[EACH], []])).toEqual(["deposit limit"]);
+    // A count of its own on each lets through twice what they agreed.
+    expect(two(TOTAL, [[TOTAL], [TOTAL]])).toEqual(["deposit limit", "deposit extra_limit", "deposit limit", "deposit extra_limit"]);
+    expect(two(TOTAL, [[{ ...TOTAL, with: ["deposit_b2"] }], [{ ...TOTAL, with: ["deposit_a1"] }]])).toEqual([]);
   });
 
   it("was one person's or Coach's idea on each tool it counts, and keeps its place where KIFF has the figures in another order", () => {

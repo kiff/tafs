@@ -257,12 +257,14 @@ const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.l
 export function heldOff(rules: readonly RuleFor[], holds: readonly HeldTool[], marks: readonly RuleMark[]): HeldOff[] {
   const out: HeldOff[] = [];
   const fold = (s: string) => s.toLowerCase();
-  const action = new Map(rules.map((r) => [named(r.rule), fold(r.action)]));
+  // A rule may be for one tool on two connections: each of them is one of its actions.
+  const actions = (r: RuleName) => rules.filter((x) => named(x.rule) === named(r)).map((x) => fold(x.action));
   // Each figure on every tool it counts, with the rest of those tools, and whose idea it was.
-  const agreed = rules.flatMap(({ rule }) => (rule.limits ?? []).flatMap((figure, i) => {
+  const agreed = [...new Map(rules.map(({ rule }) => [named(rule), rule])).values()].flatMap((rule) => (rule.limits ?? []).flatMap((figure, i) => {
     const suggested = marks.some((m) => m.limit === i && named(m) === named(rule));
-    const all = [rule, ...(figure.with ?? [])].map((r) => action.get(named(r)) ?? "");
-    return all.map((at) => ({ at, figure, suggested, beside: all.filter((a) => a !== at) }));
+    const all = [rule, ...(figure.with ?? [])].flatMap(actions);
+    // What each call may be stands on each tool alone; a total over a time is one, over every tool it counts.
+    return all.map((at) => ({ at, figure, suggested, beside: figure.window === "each" ? [] : all.filter((a) => a !== at) }));
   }));
   type Agreed = (typeof agreed)[number];
   const holdsIt = (l: Agreed, x: HeldLimit) => same(l.figure, x) && sameSet(l.beside, (x.with ?? []).map(fold));
