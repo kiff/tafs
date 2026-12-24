@@ -4,7 +4,7 @@ import XCTest
 /// A taf with no app whose draft holds Cards (a phone line's), against the no-app rows of the table every app reads
 /// (vectors/cards-for-the-phone.json, N1 to N7): a phone offers Approve exactly where a computer hands the card to it
 /// (`asks` is `card`), over KIFF's own lines for those Cards, drawn whole. A group the phone doesn't draw, a Card unread or
-/// read two ways, a Card for another agent, or a draft at another version: no Approve. Fails when Cards are approved with no lines drawn (plant: the
+/// read two ways, a Card for another agent, tafs cloud's text beside Cards, or a draft at another version: no Approve. Fails when Cards are approved with no lines drawn (plant: the
 /// `lines_not_drawn` check in `cardsRefusal` taken out), or when a card with lines and no text is refused (plant: `text`
 /// required again in `noAppWords`).
 @MainActor
@@ -91,6 +91,23 @@ final class NoAppCardsTests: XCTestCase {
         var fields = try XCTUnwrap(row["draft"] as? [String: Any])
         fields["agent_id"] = ""
         XCTAssertEqual(SetupComponent.cardsRefusal(try XCTUnwrap(try read(fields))), "no_agent", "Cards with no agent named")
+
+        // tafs cloud's text beside Cards: said of a draft with no Card, so not so here; no Approve.
+        let row9 = try XCTUnwrap(try rows().first { ($0["name"] as? String)?.hasPrefix("N5") == true })
+        var thread = try XCTUnwrap(row9["thread"] as? [[String: Any]])
+        let index = try XCTUnwrap(thread.firstIndex { (($0["component"] as? [String: Any])?["id"] as? String) == (row9["card"] as? String) })
+        var component = try XCTUnwrap(thread[index]["component"] as? [String: Any])
+        component["text"] = "Starts the phone line."
+        thread[index]["component"] = component
+        var withText = row9
+        withText["thread"] = thread
+        let texted = try card(withText)
+        XCTAssertNotNil(texted.noAppWords?.text, "the card now comes with tafs cloud's text")
+        XCTAssertNil(texted.noAppApprovable(draft: draft), "text beside Cards: no Approve")
+        var none = draft
+        none.cards = []
+        none.rawCards = []
+        XCTAssertNotNil(texted.noAppApprovable(draft: none), "the same text over a draft with no Card is approved, as N1")
 
         var unread = draft
         unread.cards = nil

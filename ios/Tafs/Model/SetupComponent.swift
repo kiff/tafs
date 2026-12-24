@@ -312,6 +312,8 @@ struct SetupComponent: Decodable, Equatable {
               draft.version == words.draftVersion, Self.cardsRefusal(draft) == nil else { return nil }
         // No text: only Cards in KIFF's lines say what's approved. With no Card, the lines sign nothing.
         if words.text == nil && !Self.cardsInLines(draft) { return nil }
+        // tafs cloud's text is said of a draft with no Card: beside Cards it isn't so, and nothing is approved over it.
+        if words.text != nil && !(draft.cards ?? []).isEmpty { return nil }
         return words
     }
 
