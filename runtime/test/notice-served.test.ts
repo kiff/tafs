@@ -71,6 +71,16 @@ describe("a rules notice as the person is served it (servedNotice)", () => {
     }
   });
 
+  it("names every tool that one total counts, and never as one tool's own figure", () => {
+    const rules = (limit: object) => [{ tool: "make_deposit", each_call: "runs", limits: [{ of: "sum(amount)", most: 41000, currency: "EUR", window: "calendar_day", past: "refused", with: [{ tool: "send_invoice" }], suggested: true, ...limit }] }, { tool: "send_invoice", each_call: "runs" }];
+    const line = (limit = {}, w = en) => String(served(rules(limit), w).text).split("\n").slice(1).join("|");
+    expect(line()).toBe("Coach's suggestion: Make deposit + Send invoice: €410 in total a day");
+    expect(line({ window: "lifetime" })).toBe("Coach's suggestion: Make deposit + Send invoice: €410 in total");
+    expect(line({ of: "count", most: 5, currency: undefined, per: "order_id" })).toBe("Coach's suggestion: Make deposit + Send invoice: 5 in total a day for each order");
+    expect(line({}, wordsIn("fr"))).toContain("Make deposit + Send invoice : €410 au total par jour");
+    expect(line({ suggested: false })).toBe("");
+  });
+
   it("is in the notice's own language, else the account's, on the path the apps read (withLine)", () => {
     const notice = { type: "notice", id: "n", text: "Bezahlt Lieferanten.", rules: [pay([{ ...day(50000), suggested: true }])] };
     expect((withLine(notice, "de") as { text: string }).text).toMatch(/\nVorschlag von Coach: Pay supplier: 500\s€/);

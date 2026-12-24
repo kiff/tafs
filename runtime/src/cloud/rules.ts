@@ -1426,6 +1426,7 @@ export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: rea
 export interface SuggestWords {
   suggest_label: (term: string) => string; gate_each: string;
   each_item_amount: (amount: string, over: string, item: string) => string; each_item_name: (key: string) => string;
+  allow_total: (action: string, amount: string, window: string) => string; allow_window: (window: string) => string;
   window_words: Record<string, { each: string }>;
 }
 
@@ -1474,13 +1475,21 @@ function eachItem(per: string, words: Pick<SuggestWords, "each_item_name">): str
   return name === plain ? `${plain} (${key.replace(/[_.]+/g, " ").trim()})` : name;
 }
 
-/** A figure Coach suggested, with its window and what it's kept for ("€50 a day", "1 in total for each charge"); none where it can't be named. */
-function figureWords(l: AgreedLimit, words: SuggestWords, currency: string | undefined, money: (minor: number, unit: string | undefined) => string): string | undefined {
+/** A figure on a notice, and the other tools it counts too, where it's one total over several (`RuleLimit.with`). */
+type NoticeLimit = AgreedLimit & { with?: string[] };
+
+/** A figure Coach suggested for `tool`, with its window and what it's kept for ("Refund: €50 a day", "Send invoice: 1 in total
+ *  for each charge"), and each tool it counts ("Deposit + Invoice: €410 in total a day"); none where it can't be named. */
+function figureWords(tool: string, l: NoticeLimit, words: SuggestWords, currency: string | undefined, money: (minor: number, unit: string | undefined) => string): string | undefined {
   const when = l.window === "call" ? words.gate_each : words.window_words[l.window]?.each;
   const amount = l.quantity.startsWith("sum(");
   if (!when || (amount && !currency) || l.limit === 0 || isKiffsGuardFigure(l)) return undefined;
   const most = amount ? money(l.limit, currency) : String(l.limit);
-  return l.per === undefined ? `${most} ${when}` : words.each_item_amount(most, when, eachItem(l.per, words));
+  if (l.with) {
+    const over = words.allow_window(l.window);
+    return words.allow_total([tool, ...l.with].map(toolNamed).join(" + "), most, l.per === undefined ? over : words.each_item_amount("", over, eachItem(l.per, words)).replace(/\s+/gu, " ").trim());
+  }
+  return `${toolNamed(tool)}: ${l.per === undefined ? `${most} ${when}` : words.each_item_amount(most, when, eachItem(l.per, words))}`;
 }
 
 /**
@@ -1492,17 +1501,17 @@ function figureWords(l: AgreedLimit, words: SuggestWords, currency: string | und
 export function servedNotice(notice: Record<string, unknown>, words: SuggestWords, money: (minor: number, unit: string | undefined) => string): Record<string, unknown> {
   const { rules: given, lines: _lines, ...rest } = notice;
   // Rules in the shape KIFF has, said the same way: a figure's words are drawn from what it's of, its window and how much.
-  const kiffs = cardRulesOf(notice) && (given as Array<Omit<CardRule, "limits"> & { suggested?: true; limits?: Array<RuleLimit & { suggested?: true }> }>).map((r): AgreedRule => ({
+  const kiffs = cardRulesOf(notice) && (given as Array<Omit<CardRule, "limits"> & { suggested?: true; limits?: Array<RuleLimit & { suggested?: true }> }>).map((r): Omit<AgreedRule, "limits"> & { limits?: NoticeLimit[] } => ({
     tool: r.tool, over: "ask", ...(r.suggested ? { suggested: true } : {}),
-    ...(r.limits ? { limits: r.limits.map((l) => ({ quantity: l.of, window: l.window === "each" ? "call" : l.window, limit: l.most, ...(l.per ? { per: l.per } : {}), ...(l.suggested ? { suggested: true as const } : {}) })) } : {}) }));
+    ...(r.limits ? { limits: r.limits.map((l) => ({ quantity: l.of, window: l.window === "each" ? "call" : l.window, limit: l.most, ...(l.per ? { per: l.per } : {}), ...(l.with ? { with: l.with.map((w) => w.tool) } : {}), ...(l.suggested ? { suggested: true as const } : {}) })) } : {}) }));
   const ideas = (kiffs ?? rulesOf(notice) ?? []).flatMap((r) => {
     const own = (Array.isArray(given) ? (given as Array<{ tool?: unknown; currency?: unknown; limits?: unknown }>) : []).find((g) => fold(g.tool) === fold(r.tool));
     const cur = own?.currency ?? (Array.isArray(own?.limits) ? (own.limits as Array<{ currency?: unknown }>).find((l) => l.currency)?.currency : undefined);
-    const figures = (r.limits ?? []).filter((l) => l.suggested || r.suggested).map((l) => figureWords(l, words, typeof cur === "string" ? cur.toUpperCase() : undefined, money));
+    const figures = (r.limits ?? []).filter((l) => l.suggested || r.suggested).map((l) => figureWords(r.tool, l, words, typeof cur === "string" ? cur.toUpperCase() : undefined, money));
     const named = [...new Set(figures.filter((f) => f !== undefined))];
     // The tool itself was Coach's idea, or a figure of its can't be named: the tool's name alone.
     if (!named.length) return r.suggested || figures.length ? [words.suggest_label(toolNamed(r.tool))] : [];
-    return named.map((f) => words.suggest_label(`${toolNamed(r.tool)}: ${f}`));
+    return named.map((f) => words.suggest_label(f));
   });
   return ideas.length ? { ...rest, text: [rest.text, ...ideas].filter((t) => typeof t === "string" && t !== "").join("\n") } : rest;
 }

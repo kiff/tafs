@@ -753,7 +753,8 @@ message: …" with the next message (go-to-market job 3, 13 Nov).
 
 **Read here, and sent by nobody yet.** A notice can carry its rules in the shape KIFF writes Cards from (kiff/cloud, "From
 rules, in place of Cards"): `{tool, on?, each_call: "runs" | "asks", limits?: [{of, most, currency?, window, past: "asks" |
-"refused", per?}], wait?, purchase?}`. Beside a rule, and no part of it, `asked` has the person's own words it's for. A draft
+"refused", per?, with?}], wait?, purchase?}`. `with` names the other rules one total counts too, as `[{tool, on?}]`: "never
+more than €410 a day in all". It's on one of them, over a time and never for each call. Beside a rule, and no part of it, `asked` has the person's own words it's for. A draft
 made from those rules has no Card of Coach's: KIFF writes them, and says what they hold. A notice in the shape before this
 one, and a draft of Cards under it, go on as above.
 
@@ -764,6 +765,9 @@ Approve holds such a draft to the notice (`rulesMade` in `runtime/src/cloud/appr
   its window and what happens past it, no tool without a rule and no rule without a tool. KIFF asking about some calls of a
   tool agreed to run is no difference. A tool agreed to run that KIFF asks about every time is one: Coach shows the rules again
   as they'll be.
+- **One total over several tools is held on each of them,** naming the others by their own names (`with: ["send_invoice_k3f9"]`).
+  Held on one alone, or as a total of its own for each, it isn't what they agreed. Where it was Coach's suggestion, the notice's
+  line names every tool it counts.
 - **Where KIFF doesn't say what they hold, no yes is taken.**
 - **What wasn't the person's idea says so.** A figure is theirs when they typed its digits, a tool when the words in `asked`
   stand in something they typed. Coach's own `suggested` only adds a mark.

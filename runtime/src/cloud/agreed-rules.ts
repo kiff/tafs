@@ -11,7 +11,13 @@ import { createHash } from "node:crypto";
 import { CARD_WINDOWS } from "./card-grammar.js";
 
 /** One figure: of what, how much, over what, and what happens past it. */
-export interface RuleLimit { of: string; most: number; currency?: string; window: string; past: "asks" | "refused"; per?: string }
+interface Figure { of: string; most: number; currency?: string; window: string; past: "asks" | "refused"; per?: string }
+/** The account's tool a rule is for, by the name on the rule. */
+interface RuleName { tool: string; on?: string }
+/** A figure on a rule. `with` names the other rules it counts too: one total over them all ("never more than €410 a day in all"). */
+export interface RuleLimit extends Figure { with?: RuleName[] }
+/** A figure as KIFF reads it from a Card, on each tool it counts: `with` is then the other tools' own names (`action`). */
+export interface HeldLimit extends Figure { with?: string[]; suggested?: boolean }
 /** What may be bought, on the rule of the tool that pays a shop's checkout, and of no other. */
 export interface RulePurchase { currency: string; ways?: string[]; categories: string[] }
 /** What a person agreed for one tool. A field they gave no answer for isn't there. */
@@ -24,6 +30,7 @@ export interface RuleMark { tool: string; on?: string; limit?: number }
 interface NoticeRule { rule: CardRule; asked?: string; suggested: boolean; marked: boolean[] }
 
 const RULES_MAX = 64;
+const named = (r: RuleName) => `${r.tool}\n${r.on ?? ""}`;
 const text = (v: unknown, max = 128): v is string => typeof v === "string" && v.trim() === v && v !== "" && v.length <= max;
 const only = (o: Record<string, unknown>, ...fields: string[]) => Object.keys(o).every((k) => fields.includes(k));
 const object = (v: unknown): Record<string, unknown> | undefined => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : undefined);
@@ -34,14 +41,31 @@ export function inCardShape(notice: Record<string, unknown>): boolean {
   return notice.type === "notice" && Array.isArray(notice.rules) && notice.rules.some((r) => object(r)?.each_call !== undefined);
 }
 
-function limitOf(v: unknown): RuleLimit | undefined {
-  const l = object(v);
-  if (!l || !only(l, "of", "most", "currency", "window", "past", "per", "suggested")) return undefined;
+function figureOf(l: Record<string, unknown>): Figure | undefined {
+  if (!only(l, "of", "most", "currency", "window", "past", "per", "suggested")) return undefined;
   if (l.of !== "count" && !(text(l.of) && /^sum\([A-Za-z0-9_.]{1,64}\)$/.test(l.of))) return undefined;
   if (!Number.isSafeInteger(l.most) || (l.most as number) < 0 || (l.past !== "asks" && l.past !== "refused")) return undefined;
   if (l.window !== "each" && !(typeof l.window === "string" && CARD_WINDOWS.has(l.window))) return undefined;
   if ((l.currency !== undefined && !(text(l.currency) && /^[A-Za-z]{3}$/.test(l.currency))) || (l.per !== undefined && !text(l.per, 64))) return undefined;
   return { of: l.of as string, most: l.most as number, window: l.window as string, past: l.past, ...(l.currency ? { currency: l.currency as string } : {}), ...(l.per ? { per: l.per as string } : {}) };
+}
+
+/** `with` as `one` reads each of its entries: none where the figure has none, and nothing at all where it isn't a total over a time or an entry can't be read. */
+function counted<T>(v: unknown, window: string, one: (x: unknown) => T | undefined): { with?: T[] } | undefined {
+  if (v === undefined) return {};
+  if (!Array.isArray(v) || !v.length || v.length > RULES_MAX || window === "each") return undefined;
+  const all = v.map(one);
+  return all.some((x) => x === undefined) ? undefined : { with: all as T[] };
+}
+
+function limitOf(v: unknown): RuleLimit | undefined {
+  const { with: others, ...l } = object(v) ?? {};
+  const figure = figureOf(l);
+  const and = figure && counted(others, figure.window, (x): RuleName | undefined => {
+    const o = object(x);
+    return o && only(o, "tool", "on") && text(o.tool) && (o.on === undefined || text(o.on)) ? { tool: o.tool, ...(o.on ? { on: o.on } : {}) } : undefined;
+  });
+  return and && { ...figure, ...and };
 }
 
 function noticeRule(v: unknown): NoticeRule | undefined {
@@ -71,8 +95,10 @@ function noticeRules(notice: Record<string, unknown>): NoticeRule[] | undefined 
   if (!inCardShape(notice) || (notice.rules as unknown[]).length > RULES_MAX) return undefined;
   const out = (notice.rules as unknown[]).map(noticeRule);
   if (out.some((r) => !r)) return undefined;
-  const names = (out as NoticeRule[]).map(({ rule }) => `${rule.tool}\n${rule.on ?? ""}`);
-  return new Set(names).size === names.length ? (out as NoticeRule[]) : undefined;
+  const rules = out as NoticeRule[], names = new Set(rules.map(({ rule }) => named(rule)));
+  // A total counts other rules of this notice, each once, and never its own a second time.
+  const counts = (rule: CardRule, l: RuleLimit) => { const w = (l.with ?? []).map(named); return new Set([...w, named(rule)]).size === w.length + 1 && w.every((n) => names.has(n)); };
+  return names.size === rules.length && rules.every(({ rule }) => (rule.limits ?? []).every((l) => counts(rule, l))) ? rules : undefined;
 }
 
 export function cardRulesOf(notice: Record<string, unknown>): CardRule[] | undefined {
@@ -82,6 +108,7 @@ export function cardRulesOf(notice: Record<string, unknown>): CardRule[] | undef
 /** Go's order of strings, which KIFF sorts by: their bytes. JavaScript's own is another for what lies past U+FFFF. */
 const byBytes = (a = "", b = "") => Buffer.compare(Buffer.from(a), Buffer.from(b));
 const inOrder = (a: RuleLimit, b: RuleLimit) => byBytes(a.of, b.of) || byBytes(a.per, b.per) || byBytes(a.window, b.window) || byBytes(a.past, b.past) || a.most - b.most;
+const byName = (a: RuleName, b: RuleName) => byBytes(a.tool, b.tool) || byBytes(a.on, b.on);
 
 /** Canonical JSON (RFC 8785) of what rules are made of: objects by their keys' order, strings and whole numbers as JSON writes them. */
 function canonical(v: unknown): string {
@@ -95,9 +122,9 @@ export function rulesDigest(rules: readonly CardRule[]): string {
   const upper = (s: string | undefined) => s?.toUpperCase() || undefined;
   const all = rules.map((r) => ({
     ...r,
-    limits: r.limits?.length ? r.limits.map((l) => ({ ...l, currency: upper(l.currency), per: l.per || undefined })).sort(inOrder) : undefined,
+    limits: r.limits?.length ? r.limits.map((l) => ({ ...l, currency: upper(l.currency), per: l.per || undefined, with: l.with && [...l.with].sort(byName) })).sort(inOrder) : undefined,
     purchase: r.purchase && { ...r.purchase, currency: upper(r.purchase.currency), categories: [...r.purchase.categories].sort(byBytes) },
-  })).sort((a, b) => byBytes(a.tool, b.tool) || byBytes(a.on, b.on));
+  })).sort(byName);
   return createHash("sha256").update(`kiff.rules.v1\n${canonical(all)}`).digest("hex");
 }
 
@@ -150,7 +177,7 @@ export function withMarks(notice: Record<string, unknown>, marks: readonly RuleM
 export interface HeldTool {
   action: string;
   each_call: string;
-  limits: Array<RuleLimit & { suggested?: boolean }>;
+  limits: HeldLimit[];
   suggested?: boolean;
   purchase?: RulePurchase;
   deliver_to?: Record<string, unknown>;
@@ -167,10 +194,10 @@ export function heldTools(v: unknown): HeldTool[] | undefined {
     if (!h || !only(h, "action", "each_call", "limits", "suggested", "purchase", "deliver_to", "wait_seconds", "opens", "ceiling") || !text(h.action, 256) || !text(h.each_call) || !Array.isArray(h.limits)) return undefined;
     const limits: HeldTool["limits"] = [];
     for (const raw of h.limits) {
-      const { wait_seconds: _wait, ...l } = object(raw) ?? {};
-      const one = limitOf(l);
-      if (!one) return undefined;
-      limits.push({ ...one, ...(l.suggested === true ? { suggested: true } : {}) });
+      const { wait_seconds: _wait, with: others, ...l } = object(raw) ?? {};
+      const one = figureOf(l), and = one && counted(others, one.window, (x) => (text(x, 256) ? x : undefined));
+      if (!and) return undefined;
+      limits.push({ ...one, ...and, ...(l.suggested === true ? { suggested: true } : {}) });
     }
     const p = object(h.purchase);
     if (h.purchase !== undefined && !(p && only(p, "currency", "ways", "categories") && text(p.currency) && texts(p.categories) && (p.ways === undefined || texts(p.ways)))) return undefined;
@@ -192,7 +219,7 @@ export function marksIn(kept: readonly CardRule[], given: { rules: readonly Card
     const there = at(kept, m), said = m.limit === undefined ? undefined : at(given.rules, m)?.limits?.[m.limit];
     if (!there) return [];
     if (m.limit === undefined) return [m];
-    const limit = said ? (there.limits ?? []).findIndex((l) => same(l, said)) : -1;
+    const limit = said ? (there.limits ?? []).findIndex((l) => same(l, said) && sameSet((l.with ?? []).map(named), (said.with ?? []).map(named))) : -1;
     return limit < 0 ? [] : [{ ...m, limit }];
   });
 }
@@ -201,7 +228,7 @@ export function marksIn(kept: readonly CardRule[], given: { rules: readonly Card
 export interface RuleFor { rule: CardRule; action: string }
 
 /** How a Card KIFF wrote says something else than the rule agreed: on which tool, and of what. */
-export interface HeldOff { tool: string; what: "no_rule" | "no_card" | "asks" | "each_call" | "limit" | "extra_limit" | "wait" | "purchase" | "mark"; figure?: RuleLimit; held?: string }
+export interface HeldOff { tool: string; what: "no_rule" | "no_card" | "asks" | "each_call" | "limit" | "extra_limit" | "wait" | "purchase" | "mark"; figure?: RuleLimit | HeldLimit; held?: string }
 
 const HOUR = { h: 3600, m: 60, s: 1 } as const;
 /** A wait as a Card spells one ("2h", "1h30m"), in seconds. */
@@ -210,7 +237,7 @@ function seconds(wait: string): number | undefined {
   return [...wait.matchAll(/(\d+)([hms])/g)].reduce((n, [, x, u]) => n + Number(x) * HOUR[u as keyof typeof HOUR], 0);
 }
 
-const same = (a: RuleLimit, b: RuleLimit) => a.of === b.of && a.most === b.most && a.window === b.window && a.past === b.past && (a.per ?? "") === (b.per ?? "")
+const same = (a: Figure, b: Figure) => a.of === b.of && a.most === b.most && a.window === b.window && a.past === b.past && (a.per ?? "") === (b.per ?? "")
   // A figure of money is held in the currency they read it in; KIFF names none only where it knows none.
   && (a.currency ?? "").toUpperCase() === (b.currency ?? "").toUpperCase();
 const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.length && [...a].sort().every((x, i) => x === [...b].sort()[i]);
@@ -220,18 +247,29 @@ const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.l
  * sentence of its lines. KIFF may be stricter than a rule in one way without its being another rule: it asks about some calls
  * of a tool agreed to run (an event that invites somebody), and its line says so above the yes. A tool agreed to run that
  * asks each time is told apart (`asks`): it's money with no total, and the person is to hear it before they agree.
+ * One total over several tools stands on one rule, and KIFF's Card holds it on each tool it counts, naming the others: held
+ * on one of them alone, or beside other tools, it's another total than the one they agreed.
  */
 export function heldOff(rules: readonly RuleFor[], holds: readonly HeldTool[], marks: readonly RuleMark[]): HeldOff[] {
   const out: HeldOff[] = [];
   const fold = (s: string) => s.toLowerCase();
+  const action = new Map(rules.map((r) => [named(r.rule), fold(r.action)]));
+  // Each figure on every tool it counts, with the rest of those tools, and whose idea it was.
+  const agreed = rules.flatMap(({ rule }) => (rule.limits ?? []).flatMap((figure, i) => {
+    const suggested = marks.some((m) => m.limit === i && named(m) === named(rule));
+    const all = [rule, ...(figure.with ?? [])].map((r) => action.get(named(r)) ?? "");
+    return all.map((at) => ({ at, figure, suggested, beside: all.filter((a) => a !== at) }));
+  }));
+  type Agreed = (typeof agreed)[number];
+  const holdsIt = (l: Agreed, x: HeldLimit) => same(l.figure, x) && sameSet(l.beside, (x.with ?? []).map(fold));
   for (const h of holds) if (!rules.some((r) => fold(r.action) === fold(h.action))) out.push({ tool: h.action, what: "no_rule" });
   for (const { rule, action } of rules) {
     const off = (what: HeldOff["what"], more: Partial<HeldOff> = {}) => out.push({ tool: rule.tool, what, ...more });
     const h = holds.find((x) => fold(x.action) === fold(action));
     if (!h) { off("no_card"); continue; }
-    const limits = rule.limits ?? [];
+    const limits = agreed.filter((l) => l.at === fold(action));
     // What no Card needs to hold: a figure past which a call asks, where every call asks already.
-    const needless = (l: RuleLimit) => l.past === "asks" && h.each_call === "asks";
+    const needless = (l: Agreed) => l.figure.past === "asks" && h.each_call === "asks";
     if (rule.purchase || h.purchase) {
       // Every purchase asks, whatever its rule says of each: KIFF's line says it before they agree.
       if (h.each_call !== "asks") off("each_call", { held: h.each_call });
@@ -240,15 +278,15 @@ export function heldOff(rules: readonly RuleFor[], holds: readonly HeldTool[], m
     } else if (rule.each_call === "asks" ? h.each_call !== "asks" : h.each_call !== "runs" && h.each_call !== "some") {
       off(rule.each_call === "runs" && h.each_call === "asks" ? "asks" : "each_call", { held: h.each_call });
     }
-    for (const l of limits) if (!needless(l) && !h.limits.some((x) => same(l, x))) off("limit", { figure: l });
-    for (const x of h.limits) if (!limits.some((l) => same(l, x))) off("extra_limit", { figure: x });
+    for (const l of limits) if (!needless(l) && !h.limits.some((x) => holdsIt(l, x))) off("limit", { figure: l.figure });
+    for (const x of h.limits) if (!limits.some((l) => holdsIt(l, x))) off("extra_limit", { figure: x });
     if (rule.wait && h.wait_seconds !== seconds(rule.wait)) off("wait");
     const mine = marks.filter((m) => m.tool === rule.tool && (m.on ?? "") === (rule.on ?? ""));
     if (mine.some((m) => m.limit === undefined) !== !!h.suggested) off("mark");
-    limits.forEach((l, i) => {
-      const x = h.limits.find((y) => same(l, y));
-      if (x && mine.some((m) => m.limit === i) !== !!x.suggested) off("mark", { figure: l });
-    });
+    for (const l of limits) {
+      const x = h.limits.find((y) => holdsIt(l, y));
+      if (x && l.suggested !== !!x.suggested) off("mark", { figure: l.figure });
+    }
   }
   return out;
 }
