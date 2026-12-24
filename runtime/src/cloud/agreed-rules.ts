@@ -250,7 +250,8 @@ const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.l
  * Every way what KIFF's Cards hold isn't what was agreed; none when it's the same. Read from KIFF's data alone, never from a
  * sentence of its lines. KIFF may be stricter than a rule in one way without its being another rule: it asks about some calls
  * of a tool agreed to run (an event that invites somebody), and its line says so above the yes. A tool agreed to run that
- * asks each time is told apart (`asks`): it's money with no total, and the person is to hear it before they agree.
+ * asks each time is told apart (`asks`): it's money with no total, or a purchase
+ * on an account where KIFF pays none that nobody approved, and the person is to hear it before they agree.
  * One total over several tools stands on one rule, and KIFF's Card holds it on each tool it counts, naming the others: held
  * on one of them alone, or beside other tools, it's another total than the one they agreed.
  */
@@ -277,11 +278,12 @@ export function heldOff(rules: readonly RuleFor[], holds: readonly HeldTool[], m
     // What no Card needs to hold: a figure past which a call asks, where every call asks already.
     const needless = (l: Agreed) => l.figure.past === "asks" && h.each_call === "asks";
     if (rule.purchase || h.purchase) {
-      // Every purchase asks, whatever its rule says of each: KIFF's line says it before they agree.
-      if (h.each_call !== "asks") off("each_call", { held: h.each_call });
       const a = rule.purchase, b = h.purchase;
       if (!a || !b || a.currency.toUpperCase() !== b.currency.toUpperCase() || (a.ways ?? []).join() !== (b.ways ?? []).join() || !sameSet(a.categories, b.categories)) off("purchase");
-    } else if (rule.each_call === "asks" ? h.each_call !== "asks" : h.each_call !== "runs" && h.each_call !== "some") {
+    }
+    // One that goes by itself does so up to a figure of theirs, past which it asks.
+    const upTo = !rule.purchase || limits.some((l) => l.figure.window === "each" && l.figure.of !== "count" && l.figure.past === "asks");
+    if (rule.each_call === "asks" || !upTo ? h.each_call !== "asks" : h.each_call !== "runs" && h.each_call !== "some") {
       off(rule.each_call === "runs" && h.each_call === "asks" ? "asks" : "each_call", { held: h.each_call });
     }
     for (const l of limits) if (!needless(l) && !h.limits.some((x) => holdsIt(l, x))) off("limit", { figure: l.figure });
