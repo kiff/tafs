@@ -87,6 +87,6 @@ export function homeView({ w, home, time, held = [], chosen = {}, lastResult = (
       tafAvatar(s, 30),
       h("div", {}, h("div", { class: "name" }, s.name), s.finishWords ? h("div", { class: "amber small" }, s.finishWords) : null)))));
   }
-  if (home.tafs.length) parts.push(h("p", { class: "soft small" }, w("home.overview.each_line_opens")));
+  if (home.tafs.length) parts.push(h("p", { class: "soft small overview-foot" }, w("home.overview.each_line_opens")));
   return h("main", {}, parts);
 }
