@@ -1,0 +1,1 @@
+- **A request that nobody signed says how to go on:** beside its refusal stands KIFF's own word (`go_on`): sign it here, ask your phone, add a phone, or do it on the phone. It's on every signed request, so an app needs no list of which ones a computer may hand to a phone ([api.md](docs/api.md)).

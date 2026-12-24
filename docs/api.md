@@ -47,6 +47,24 @@ caller's; 409 a state that doesn't allow it now; 429 a flood guard; 502 KIFF or 
 not answering. An unexpected error is 500, "something went wrong on tafs cloud", and the
 details go only to tafs cloud's own log.
 
+**A request refused because nobody signed it says how to go on** (`go_on`), beside its `code` and words: 403
+`signature_required`, `signature_missing`, `fingerprint_needed` or `view_only`. The word is KIFF's, for this device and
+this very request:
+
+| `go_on` | How the person goes on |
+|---|---|
+| `sign` | They sign it on this device. |
+| `ask` | This computer asks their phone for it. |
+| `add_phone` | No phone of theirs approves yet: they add one. |
+| `not_yet` | Their phone's app doesn't show this kind of request yet. |
+| `on_phone` | It's done on the phone, from the start. |
+
+It stands on every signed request, a new one too, because it's added where refusals leave tafs cloud
+(`runtime/src/cloud/go-on.ts`) and never at a route. tafs cloud asks KIFF's `POST /v1/me/device-signature` about the
+request's method, address and body hash, with nothing signed, so the answer can't let anything through. Without the field
+(KIFF didn't answer, or has no word for this session), the refusal means what it always did. A signature KIFF refused
+(`signature_invalid`) carries no word: sending the same one again is no way on.
+
 ## Routes
 
 ### The account
