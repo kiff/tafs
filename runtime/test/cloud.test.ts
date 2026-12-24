@@ -6658,7 +6658,12 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(w.agents.versions.get(`t_acme|${RAE}`)?.find((v) => v.live)?.n).toBe(1);
     // KIFF's count alone, its purchases a day in the purchase rule: the switch begins.
     draft(kiffs);
-    const ok = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
+    // What going live asks of a taf that buys (whose the account is) is asked before the first yes, in words an app shows.
+    const kind = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
+    expect(kind.status).toBe(409);
+    expect(kind.body).toMatchObject({ code: "account_kind_unset", words: "Version 2 can't be installed as it is. Nothing has changed. Ask Coach to look at it." });
+    expect(w.agents.calls).not.toContain(`beginSwitch ${RAE} 2`);
+    const ok = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana_me" });
     expect(ok.status).toBe(200);
     expect(ok.body.switching).toMatchObject({ n: 2, draft: "drf_v2" });
   });
@@ -7348,8 +7353,9 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
     w.tafs.held.set(`t_acme#${RAE}`, { ...rae, knobs: { "2": { wakes: [{ kind: "schedule", form: "weekdays", at: "08:00" }], busy: "skip", results: [],
       check: { tool: "list_client_invoices_aaa1", arguments: {}, items: "client_invoices", cursor: "id" } } } });
-    w.agents.missingTools.set(`t_acme|${RAE}`, new Set(["list_client_invoices_aaa1"]));
     await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana" });
+    // The connection goes away between the switch and its end: before it, the switch itself is refused.
+    w.agents.missingTools.set(`t_acme|${RAE}`, new Set(["list_client_invoices_aaa1"]));
     w.account.drafts = { drf_v2: "confirmed" };
     // Finishing is refused, as before: its check reads what the taf no longer has.
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana" })).status).toBe(409);
@@ -8172,7 +8178,8 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const at = (await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" })).body.switching.at;
     w.agents.calls.length = 0;
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana", body: { redraft: true } })).body.switching.draft).toBe("drf_again2");
-    expect((await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" })).body.switching).toEqual({ n: 2, draft: "drf_again2", at });
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" })).body.switching)
+      .toEqual({ n: 2, draft: "drf_again2", at, words: "Version 2 waits for your yes on its Card. This taf does nothing until you finish the install or cancel it." });
     expect(w.agents.calls).toContain(`replaceSwitchDraft ${RAE} 2`);
     expect(w.agents.calls.filter((c) => c.startsWith("cancelSwitch") || c.startsWith("beginSwitch"))).toEqual([]);
   });

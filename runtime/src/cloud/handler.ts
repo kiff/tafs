@@ -6,6 +6,7 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
+import { type CardRule, type RuleMark, rulesDigest } from "./agreed-rules.js";
 import { limitsADay, anotherConnectionsTool, asDrawn, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesSince, sameJobElsewhere, waysQuestionOf, withSuggestions } from "./rules.js";
 import { payWayWords } from "./pay-way-words.js";
 import type { Way } from "./buy-route.js";
@@ -686,6 +687,12 @@ export interface Taf {
    * the draft its try and switch use in place of the one it was made with. Its own tools stay (keepsVersionTools).
    */
   draftBy?: Record<string, string>;
+  /**
+   * By version, what its person had agreed when it was made (agreedRules): the rules on the notice they read, and which of
+   * them weren't their idea. A version's Card that KIFF wrote is finished with them before its yes (draftReady), in the
+   * session of that same person (`by`). Gone once the version is live.
+   */
+  agreedBy?: Record<string, AgreedFor>;
   /** Versions Coach withdrew, made by mistake: never listed, tried or switched to. */
   withdrawn?: number[];
   /**
@@ -5699,7 +5706,9 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   const finished = async (id: string, draft: DraftRead | undefined): Promise<DraftRead | undefined> => {
     const card = [...waiting, ...noApp].find((c) => (c.component as { draft?: unknown }).draft === id);
     if (!draft?.made?.missing.length || !card) return draft;
-    return draftFinished(draft, id, withRules(approvalContext(event, me, taf, str((card.component as { id?: unknown }).id), deps), me, card.session, deps)).catch(() => draft);
+    const ctx = withRules(approvalContext(event, me, taf, str((card.component as { id?: unknown }).id), deps), me, card.session, deps);
+    const agreed = await ctx.rulesAgreement?.().catch(() => undefined);
+    return draftFinished(draft, id, agreed?.state === "agreed" ? agreed.given : undefined, ctx).catch(() => draft);
   };
   const draftOf: ReadDraft = (id) => drafts.get(id) ?? drafts.set(id, within(draftInfo(bearer(event), id, deps.fetch, deps.kiffBase).then(async (draft) => ({ draft: await finished(id, draft) })), SIGNS_READ_MS)
     .catch(() => undefined).then((read) => {
@@ -7703,6 +7712,41 @@ function checkContext(event: HTTPEvent, me: KIFFIdentity, deps: Deps): import(".
   };
 }
 
+/** What a conversation's newest rules notice says is agreed, its words as they were served, in the account's language. */
+async function agreementIn(tenant: string, events: Parameters<typeof rulesAgreement>[0], deps: Deps, lang: Lang = "en"): Promise<RulesAgreement> {
+  const account = await accountLang(tenant, deps, lang);
+  return rulesAgreement(events, (b) => noticeAsServed(b, account));
+}
+
+/** What a person agreed for a version, kept with it (Taf.agreedBy). */
+interface AgreedFor { by: string; rules: CardRule[]; marks: RuleMark[] }
+
+/** How many versions keep what was agreed for them: the newest, as each may still be installed. */
+const AGREED_KEPT = 10;
+
+/**
+ * What the person had agreed in the chat a version comes from: read now, while that chat is at hand, since an install names
+ * only the version. Undefined when nothing is agreed there in the shape KIFF writes Cards from: then nobody can say later
+ * whose idea a rule was, and the version isn't installed (draftReady). It's never guessed. A chat that can't be read now
+ * throws, so the hand-over tries again.
+ */
+async function agreedRules(me: KIFFIdentity, session: string, deps: Deps): Promise<AgreedFor | undefined> {
+  // A chat that isn't there any more is no agreement; one that can't be read now throws.
+  const read = await deps.agents.session(me.tenantID, session, ownerKey(me)).catch((err: unknown) => {
+    if (err instanceof AgentsError && err.status >= 400 && err.status < 500) return undefined;
+    throw err;
+  });
+  if (!read) return undefined;
+  const agreement = await agreementIn(me.tenantID, read.events, deps);
+  return agreement.state === "agreed" && agreement.given ? { by: me.subject, ...agreement.given } : undefined;
+}
+
+/** The record's agreements with version n's among them, the newest versions' alone (AGREED_KEPT). */
+function withAgreed(cur: Taf, n: number, agreed: AgreedFor): Record<string, AgreedFor> {
+  const all = { ...cur.agreedBy, [String(n)]: agreed };
+  return Object.fromEntries(Object.entries(all).sort(([a], [b]) => Number(b) - Number(a)).slice(0, AGREED_KEPT));
+}
+
 /**
  * The rules the owner agreed in the card's conversation (rules.ts), read with their own access when a draft is checked
  * (a draft with none is refused, rules_required).
@@ -7713,10 +7757,7 @@ function withRules(ctx: import("./approval.js").DecideContext, me: KIFFIdentity,
   const conversation = () => (read ??= deps.agents.session(me.tenantID, session, ownerKey(me)));
   // What the person approves under, as they were served it (agreed-text.ts), in the account's language.
   let agreed: Promise<RulesAgreement> | undefined;
-  const agreement = () => (agreed ??= (async () => {
-    const account = await accountLang(me.tenantID, deps, ctx.lang ?? "en");
-    return rulesAgreement((await conversation()).events, (b) => noticeAsServed(b, account));
-  })());
+  const agreement = () => (agreed ??= conversation().then(({ events }) => agreementIn(me.tenantID, events, deps, ctx.lang)));
   return {
     ...ctx,
     rulesAgreement: agreement,
@@ -9030,13 +9071,21 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // Asked by a computer, the phone's one yes is for the whole act, and nothing sends a second request after it. With no
     // Card to confirm it goes on to live here, one that began earlier and stopped halfway (Finish) too.
     const asked = kiffAskOf(event) !== "";
-    if (sw && sw.n === n && !again && !(asked && !sw.draft)) return { switching: sw, ...(await movedFor(sw.draft)) };
+    if (sw && sw.n === n && !again && !(asked && !sw.draft)) {
+      if (sw.draft) await draftReady(event, me, taf, n, sw.draft, deps);
+      return { switching: sw, ...(await movedFor(sw.draft)) };
+    }
     // The version it leaves keeps the Cards it ran under, for going back to it.
     await recordLiveCards(event, me, taf, state, deps);
     const draft = await draftFor(event, me, taf, version, again, deps);
     if (draft) await keepsVersionTools(event, taf, version, draft, deps);
     if (draft) await payShapeHolds(event, n, draft, deps);
     if (draft) await oneNewConnectionPerApp(event, taf, n, draft, deps);
+    // What going live would refuse once its Card is confirmed is refused here, before any yes and before the taf is stopped.
+    if (draft) {
+      const refused = await refusedBeforeLive(event, me, taf, n, deps, draft);
+      if (refused) throw new HTTPError(refused.status, refused.message, { words: wordsIn(langOf(event)).switch_refused(n), ...refused.extra });
+    }
     // Drafted again for a switch under way: it waits for the new draft instead,
     // its mark kept, so no run starts in between.
     if (sw && sw.n === n && draft) return { switching: await agentsCall(() => deps.agents.replaceSwitchDraft(me.tenantID, taf.id, n, draft)), ...(await movedFor(draft)) };
@@ -9565,7 +9614,7 @@ function keepBothOf(v: unknown): string[] | undefined {
   return apps.length ? apps : undefined;
 }
 
-async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf: Taf, deps: Deps, event?: HTTPEvent, said?: NewWords): Promise<{ version: number }> {
+async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf: Taf, deps: Deps, event?: HTTPEvent, said?: NewWords, agreed?: AgreedFor): Promise<{ version: number }> {
   const note = str(body.note).trim();
   if (!note || note.length > VERSION_NOTE) throw new HTTPError(400, `say what changed in 1 to ${VERSION_NOTE} characters`);
   const notesSent = body.notes === undefined || body.notes === null ? undefined : str(body.notes).trim();
@@ -9586,7 +9635,15 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   const from = str(body.from).trim() || undefined;
   if (from && from.length > 128) throw new HTTPError(400, "from is at most 128 characters");
   const made = from ? taf.versionsFrom?.[from] : undefined;
-  if (made !== undefined) return { version: made };
+  if (made !== undefined) {
+    // An app made it first, and names no chat: what was agreed is kept with it now.
+    for (let attempt = 0; attempt < 2 && agreed; attempt++) {
+      const cur = attempt === 0 ? taf : await deps.tafs.get(me.tenantID, taf.id);
+      if (!cur || cur.agreedBy?.[String(made)]) break;
+      if (await deps.tafs.putIf(me.tenantID, { ...cur, agreedBy: withAgreed(cur, made, agreed) }, cur)) break;
+    }
+    return { version: made };
+  }
   // The newest version, tried or not, is what this one builds on: whatever it doesn't rewrite is that version's, never
   // the live one's alone (the legal desk's version 5, built from the live 3, dropped version 4's signature: picking the
   // highest number lost work). Withdrawn versions are never a base.
@@ -9665,7 +9722,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   const n = await agentsCall(() => deps.agents.createVersion(me.tenantID, taf.id, { definition: def, note, by: "setup", by_kind: "agent", ...(draft ? { draft } : {}) }));
   // Whether it's told something else than the live one, from the texts themselves: Coach's note may say that nothing changes.
   const rewords = (notes ?? taf.ownerNotes ?? "").trim() !== (taf.ownerNotes ?? "").trim() || (how ?? taf.work?.instructions ?? "").trim() !== (taf.work?.instructions ?? "").trim();
-  if (from || tryWith || summary || kept || browse || keepBoth || how || base || ownWords || rewords) {
+  if (from || tryWith || summary || kept || browse || keepBoth || how || base || ownWords || rewords || agreed) {
     // Kept so the same result hands over this version again, with what to
     // try it with and what it does. A record that changed meanwhile is read again once.
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -9681,7 +9738,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
       const howBy = how ? { ...(live !== undefined && cur.howBy?.[String(live)] === undefined ? { [String(live)]: cur.work?.instructions ?? "" } : {}), ...cur.howBy, [String(n)]: how } : undefined;
       // What its person wrote to Coach, with the live version's own kept too.
       const ownWordsBy = ownWords || cur.ownWords ? { ...(live !== undefined && cur.ownWords ? { [String(live)]: cur.ownWords } : {}), ...cur.ownWordsBy, ...(ownWords ? { [String(n)]: ownWords } : {}) } : undefined;
-      const next = { ...cur, ...(ownWordsBy ? { ownWordsBy } : {}), ...(base ? { builtOn: { ...cur.builtOn, [String(n)]: base.n } } : {}), ...(rewords ? { rewords: [...new Set([...(cur.rewords ?? []), n])] } : {}), ...(howBy ? { howBy } : {}), ...(from ? { versionsFrom: { ...cur.versionsFrom, [from]: n } } : {}), ...(tryWith ? { tries: { ...cur.tries, [String(n)]: tryWith } } : {}), ...(summaries ? { summaries } : {}), ...(sourcesBy ? { sourcesBy } : {}), ...(browseBy ? { browseBy } : {}), ...(keepBoth ? { keepBothBy: { ...cur.keepBothBy, [String(n)]: keepBoth } } : {}) };
+      const next = { ...cur, ...(ownWordsBy ? { ownWordsBy } : {}), ...(agreed ? { agreedBy: withAgreed(cur, n, agreed) } : {}), ...(base ? { builtOn: { ...cur.builtOn, [String(n)]: base.n } } : {}), ...(rewords ? { rewords: [...new Set([...(cur.rewords ?? []), n])] } : {}), ...(howBy ? { howBy } : {}), ...(from ? { versionsFrom: { ...cur.versionsFrom, [from]: n } } : {}), ...(tryWith ? { tries: { ...cur.tries, [String(n)]: tryWith } } : {}), ...(summaries ? { summaries } : {}), ...(sourcesBy ? { sourcesBy } : {}), ...(browseBy ? { browseBy } : {}), ...(keepBoth ? { keepBothBy: { ...cur.keepBothBy, [String(n)]: keepBoth } } : {}) };
       if (await deps.tafs.putIf(me.tenantID, next, cur)) break;
     }
   }
@@ -9894,21 +9951,51 @@ async function refuseCheckWithoutTool(me: Pick<KIFFIdentity, "tenantID">, taf: T
 /**
  * The refusal going live would answer before it changes anything (goLive's first checks: the places it may not write, a
  * check that reads what the taf lacks), or undefined when it would go on. Only those: a failure once going live has
- * begun is goLive's own.
+ * begun is goLive's own. `draft`: the version's Card, not confirmed yet: judged by the Cards as they'd stand after it.
  */
-async function refusedBeforeLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<HTTPError | undefined> {
+async function refusedBeforeLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps, draft?: string): Promise<HTTPError | undefined> {
   try {
     const dial = taf.knobs?.[String(n)];
     const places = dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults ?? [];
-    const cardsRead = cardsReadOnce(event, deps);
+    const cardsRead = draft ? cardsAfter(event, taf, draft, deps) : cardsReadOnce(event, deps);
     await refuseMoneyPlaces(places, event, taf, deps, cardsRead);
     await refuseUnsignedDocumentsPlace(places, me, taf, deps, cardsRead, event);
-    await refuseCheckWithoutTool(me, taf, n, deps, langOf(event));
+    try {
+      await refuseCheckWithoutTool(me, taf, n, deps, langOf(event));
+    } catch (err) {
+      if (!draft || !await checkReadAfter(event, me, taf, n, draft, deps)) throw err;
+    }
     return undefined;
   } catch (err) {
-    if (err instanceof HTTPError && err.status === 409) return err;
+    // 400: a place that moves money (refuseMoneyPlaces), as sure a no as a 409.
+    if (err instanceof HTTPError && (err.status === 409 || err.status === 400)) return err;
     throw err;
   }
+}
+
+/** The account's Cards as they'd stand once a draft is confirmed: those in force that it neither revises nor ends, and its own. */
+function cardsAfter(event: HTTPEvent, taf: Taf, draftID: string, deps: Deps): CardsRead {
+  let read: Promise<Mandate[]> | undefined;
+  return () => (read ??= (async () => {
+    const token = bearer(event);
+    const [draft, { mandates }] = await Promise.all([draftInfo(token, draftID, deps.fetch, deps.kiffBase), readKIFF(token, deps.fetch, deps.kiffBase)]);
+    if (!draft?.cards) throw new Error("the version's Card couldn't be read");
+    const own = draft.cards as Array<Partial<Mandate> & { revises?: unknown }>;
+    const ended = new Set<unknown>([...(draft.retires ?? []), ...own.map((c) => c.revises)]);
+    return [...mandates.filter((m) => !ended.has(m.id)), ...own.map((c) => ({ ...c, id: c.id ?? "", subject: taf.kiffAgent, active: true, revoked_at: null }) as Mandate)];
+  })());
+}
+
+/**
+ * Whether a check that reads what the taf hasn't now will have it once the version's Card is confirmed: the Card brings
+ * that tool and no Card in force has it, or the check moves to the same read on the Card's new connection (planCheckMove).
+ */
+async function checkReadAfter(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, draft: string, deps: Deps): Promise<boolean> {
+  const brings = await draftActions(event, draft, deps);
+  const dial = taf.knobs?.[String(n)];
+  const tool = (dial ? dial.check ?? taf.check : (await deps.agents.getSchedule(me.tenantID, taf.id).catch(() => undefined))?.check)?.tool?.trim().toLowerCase();
+  if (tool && brings.has(tool) && !(await agentActionsInForce(event, taf, deps)).has(tool)) return true;
+  return !!await planCheckMove(event, me, taf, n, brings, deps);
 }
 
 /**
@@ -10923,6 +11010,40 @@ async function keepsVersionTools(event: HTTPEvent, taf: Taf, version: AgentVersi
 }
 
 /**
+ * A version's draft made ready for its yes, in one place for every way that leads to one (Try, the switch, its Finish, a
+ * draft made again). One that KIFF wrote from rules takes no yes until it's told which of them weren't its person's idea;
+ * they were told apart where the person agreed them, and kept with the version (Taf.agreedBy). Refused in words, with
+ * nothing begun, where nobody can say it: another person's session, a version from before it was kept, other rules than
+ * the draft's. Never finished as if all of them were theirs.
+ */
+async function draftReady(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, draftID: string, deps: Deps, read?: DraftRead): Promise<string> {
+  const now = (deps.now ?? (() => new Date()))();
+  const draft = read ?? await draftInfo(bearer(event), draftID, deps.fetch, deps.kiffBase, now);
+  if (draft?.status !== "draft" || !draft.made?.missing.length) return draftID;
+  const refused = notTheirsToSay(event, me, taf, n, draft);
+  if (refused) {
+    console.log(JSON.stringify({ event: "version_card_unfinished", taf: taf.id, n, why: refused.extra?.code === "agreed_by_another" ? "another_person" : taf.agreedBy?.[String(n)] ? "other_rules" : "not_kept" }));
+    throw refused;
+  }
+  const { by: _by, ...given } = taf.agreedBy![String(n)]!;
+  const done = await draftFinished(draft, draft.replacedBy ?? draftID, given, checkContext(event, me, deps));
+  if (!done.made?.missing.length) return draftID;
+  console.log(JSON.stringify({ event: "version_card_unfinished", taf: taf.id, n, why: done.made.missing.join(" ") }));
+  throw new HTTPError(409, `KIFF can't take a yes on version ${n}'s Card yet: it still lacks ${done.made.missing.join(", ")}`, { code: "card_not_prepared", words: wordsIn(langOf(event)).version_card_not_prepared(n) });
+}
+
+/** Why this person's session can't say which of a draft's rules were their idea, or undefined when it can, or needn't. */
+function notTheirsToSay(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, draft: DraftRead): HTTPError | undefined {
+  if (draft.status !== "draft" || !draft.made?.missing.length) return undefined;
+  const w = wordsIn(langOf(event));
+  const kept = taf.agreedBy?.[String(n)];
+  const other = !kept || rulesDigest(kept.rules) !== draft.made.digest;
+  if (!other && kept.by === me.subject) return undefined;
+  return new HTTPError(409, `${other ? "nobody" : "only the person who agreed them"} can say which of version ${n}'s rules were its person's idea, so its Card can't be signed here: Coach makes the change again, in the chat of the person who wants it`,
+    { code: other ? "whose_rules" : "agreed_by_another", words: other ? w.version_card_whose_rules(n) : w.version_agreed_by_another(n) });
+}
+
+/**
  * How a later draft's Cards differ from a first draft's, tool by tool: "leaves out {tool}", "adds {tool}", "changes {tool}".
  * A tool is the same on any connection when its app and the vendor's own name for it (`vendor_tool`, else `tool`) are; its
  * grant (every field but its KIFF name) and its connection's pins and class marks must be the same too. A tool the list doesn't know, or with no app, is compared by its KIFF name alone.
@@ -10985,8 +11106,8 @@ async function draftFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, version: A
     // A version made with no session wasn't checked when made: its draft must be this taf's.
     if (d.agent && d.agent !== taf.kiffAgent) throw new HTTPError(409, "that draft isn't this taf's");
     if (!issued(d.status)) {
-      if (d.status === "draft" && !again) return own;
-      return kiffCall(() => redraft(token, own, deps.fetch, deps.kiffBase));
+      if (d.status === "draft" && !again) return draftReady(event, me, taf, version.n, own, deps, d);
+      return draftReady(event, me, taf, version.n, await kiffCall(() => redraft(token, own, deps.fetch, deps.kiffBase)), deps);
     }
     // Issued: it says how the version first went live. Going back to it is
     // then as for any version: by the Cards it recorded.
@@ -11064,12 +11185,14 @@ async function keepNotes(me: Pick<KIFFIdentity, "tenantID" | "subject">, id: str
     const next: Taf = { ...named, definition: digest(live) };
     if (notes) next.ownerNotes = notes; else delete next.ownerNotes;
     if (ownWords) Object.assign(next, { ownWords, ownWordsBy: { ...taf.ownWordsBy, [String(n)]: ownWords } }); else delete next.ownWords;
+    // Its Card has had its yes: what was agreed for it has nothing left to finish.
+    if (taf.agreedBy?.[String(n)]) { const { [String(n)]: _done, ...others } = taf.agreedBy; next.agreedBy = others; }
     // Nobody's, and gone: the record keeps none of them.
     if (ownWords?.out && !ownWords.by) { delete next.ownWords; delete next.ownWordsBy![String(n)]; }
     // What it does now is what the live version does, when Coach said so for it.
     const summary = taf.summaries?.[String(n)];
     if (summary) next.summary = summary; else if (summary === "") delete next.summary;
-    if (next.ownerNotes !== taf.ownerNotes || JSON.stringify([next.ownWords, next.ownWordsBy]) !== JSON.stringify([taf.ownWords, taf.ownWordsBy]) || next.definition !== taf.definition || next.summary !== taf.summary || next.writesFor !== taf.writesFor || next.ownerLang !== taf.ownerLang || next.ownerLangFrom !== taf.ownerLangFrom ||
+    if (next.ownerNotes !== taf.ownerNotes || JSON.stringify([next.ownWords, next.ownWordsBy]) !== JSON.stringify([taf.ownWords, taf.ownWordsBy]) || next.definition !== taf.definition || next.summary !== taf.summary || next.writesFor !== taf.writesFor || next.ownerLang !== taf.ownerLang || next.ownerLangFrom !== taf.ownerLangFrom || next.agreedBy !== taf.agreedBy ||
       JSON.stringify(next.work?.sources ?? []) !== JSON.stringify(taf.work?.sources ?? []) || JSON.stringify(next.browse) !== JSON.stringify(taf.browse) ||
       (next.work?.instructions ?? "") !== (taf.work?.instructions ?? "")) await deps.tafs.putIf(me.tenantID, next, taf);
   } catch (err) {
@@ -11103,14 +11226,28 @@ async function settleSwitch(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: 
   if (issued(status)) {
     // A version that can't go live yet (its check reads a connection that's gone, a place it may not write) stays
     // switching, as it is: reading the versions never fails for it (28 Nov: the list answered 409 at every read).
-    if (await refusedBeforeLive(event, me, taf, sw.n, deps)) return state;
+    const refused = await refusedBeforeLive(event, me, taf, sw.n, deps);
+    if (refused) return waitsBecause(state, sw, typeof refused.extra?.words === "string" ? refused.extra.words : wordsIn(langOf(event)).switch_cant_go_live(sw.n));
     await goLive(event, me, taf, sw.n, deps);
   } else if (dropped(status)) {
     await agentsCall(() => deps.agents.cancelSwitch(me.tenantID, taf.id));
   } else {
-    return state;
+    return waitsBecause(state, sw, status === "unknown" ? wordsIn(langOf(event)).cards_unread : await yesWaitedFor(event, me, taf, sw, deps));
   }
   return agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
+}
+
+/** A switch that hasn't ended, with why, in the reader's words (`switching.words`): the taf stands stopped meanwhile. */
+function waitsBecause(state: VersionState, sw: Switching, words: string): VersionState {
+  return { ...state, switching: { ...sw, words } };
+}
+
+/** What a switch's Card waits for: a yes, or, where this person can't give one, what to do instead. A read: it finishes nothing. */
+async function yesWaitedFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, sw: Switching, deps: Deps): Promise<string> {
+  const w = wordsIn(langOf(event));
+  const draft = await draftInfo(bearer(event), sw.draft!, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))()).catch(() => undefined);
+  if (!draft) return w.cards_unread;
+  return String(notTheirsToSay(event, me, taf, sw.n, draft)?.extra?.words ?? w.switch_waits_for_yes(sw.n));
 }
 
 /**
@@ -18005,7 +18142,8 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
   let writesFor: string | undefined;
   try { writesFor = writesForOf(want.writes_for); } catch (err) { return { failed: (err as Error).message }; }
   // A fresh sign-in while the owner tries a version is for that version: its Card re-pointed, never a new version.
-  if (want.repoints !== undefined) return repointVersion(tenant, taf, want, deps);
+  const agreed = want.draft ? await agreedRules(me, r.session, deps) : undefined;
+  if (want.repoints !== undefined) return repointVersion(tenant, taf, want, agreed, deps);
   try {
     const words = await newWordsOf(tenant, r.session, me.subject, deps);
     const { version } = await makeVersion({
@@ -18016,7 +18154,7 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
       ...(typeof want.summary === "string" ? { summary: want.summary } : {}),
       ...(typeof want.owner_lang === "string" ? { owner_lang: want.owner_lang } : {}),
       ...(want.keep_both !== undefined ? { keep_both: want.keep_both } : {}),
-    }, me, taf, deps, undefined, words);
+    }, me, taf, deps, undefined, words, agreed);
     // A chat that had read what this one builds on knows this one too: it wrote it from there.
     if (hasRead) {
       const now = await deps.tafs.get(tenant, taf.id).then((t) => t && setupTexts(tenant, t, deps)).catch(() => undefined);
@@ -18035,7 +18173,7 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
  * versions made by mistake for the same change (not live, not the one re-pointed): no longer listed or tried. Nothing
  * else of the version changes. Answers the version re-pointed.
  */
-async function repointVersion(tenant: string, taf: Taf, want: ImprovedTaf, deps: Deps): Promise<ResultOutcome> {
+async function repointVersion(tenant: string, taf: Taf, want: ImprovedTaf, agreed: AgreedFor | undefined, deps: Deps): Promise<ResultOutcome> {
   const n = Number(want.repoints);
   const draft = typeof want.draft === "string" ? want.draft.trim() : "";
   if (!Number.isInteger(n) || n < 1) return { failed: "repoints is the number of the version the owner is trying" };
@@ -18062,7 +18200,10 @@ async function repointVersion(tenant: string, taf: Taf, want: ImprovedTaf, deps:
   }
   for (let attempt = 0; attempt < 2; attempt++) {
     const cur = (await deps.tafs.get(tenant, taf.id)) ?? taf;
-    const next = { ...cur, draftBy: { ...cur.draftBy, [String(n)]: draft }, ...(withdraws.length ? { withdrawn: [...new Set([...(cur.withdrawn ?? []), ...withdraws])] } : {}) };
+    // What was agreed for the draft it had says nothing of the new one.
+    const { [String(n)]: _earlier, ...others } = cur.agreedBy ?? {};
+    const agreedBy = agreed ? withAgreed(cur, n, agreed) : cur.agreedBy && others;
+    const next = { ...cur, draftBy: { ...cur.draftBy, [String(n)]: draft }, agreedBy, ...(withdraws.length ? { withdrawn: [...new Set([...(cur.withdrawn ?? []), ...withdraws])] } : {}) };
     if (await deps.tafs.putIf(tenant, next, cur)) break;
   }
   await tellChange(tenant, "taf", taf.id, deps);

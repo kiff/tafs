@@ -247,6 +247,8 @@ export interface DraftRead {
    * couldn't say it, or said it in a shape this doesn't know: then no yes is taken on it.
    */
   made?: { digest: string; rules: CardRule[]; missing: string[]; holds?: HeldTool[] };
+  /** The Cards in force that its yes ends, by id. */
+  retires?: string[];
 }
 
 /** A draft's rules as KIFF serves them (DraftRead.made): none on a draft of Cards. */
@@ -299,7 +301,7 @@ async function draftRead(token: string, draftID: string, doFetch: Fetch = fetch,
 }
 
 /** What KIFF serves of a draft, as far as it's read here. */
-interface KIFFDraft { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; replaced_by?: unknown; connections?: unknown; category_lines?: unknown; terms?: unknown; rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown }
+interface KIFFDraft { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; replaced_by?: unknown; connections?: unknown; category_lines?: unknown; terms?: unknown; rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown; retires?: unknown }
 
 function draftAs(d: KIFFDraft, now: Date): DraftRead {
   const expired = d.status === "draft" && d.expires_at && new Date(d.expires_at).getTime() <= now.getTime();
@@ -319,7 +321,8 @@ function draftAs(d: KIFFDraft, now: Date): DraftRead {
     // The apps its one approval connects, and whether KIFF's lines say each of them.
     ...jobOf(d.connections, d.category_lines),
     // The rules its Cards were written from, and what they hold.
-    ...madeOf(d) };
+    ...madeOf(d),
+    ...(Array.isArray(d.retires) ? { retires: d.retires.flatMap((c) => { const id = (c as { id?: unknown } | null)?.id; return typeof id === "string" ? [id] : []; }) } : {}) };
 }
 
 /**
