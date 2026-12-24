@@ -1969,11 +1969,17 @@ export function signsOf(step: SignStep, draft: string | undefined, lang: Lang = 
  * Decides an approval: what the card needs signed, if anything. Reads planque's
  * grant as the phone, and KIFF's draft with the person's session.
  */
-/** A decision as the apps get it: its reason code, the app it waits for and the tools it connected are the check's and the log's, never in an app's answer. */
+/** The one reason code an app acts on: the checks passed and the yes takes the phone's key, so a computer asks the phone for it (`decideJob`). */
+export const PHONE_ONLY = "phone_only";
+
+/**
+ * A decision as the apps get it: its reason code, the app it waits for and the tools it connected are the check's and the log's,
+ * never in an app's answer. `PHONE_ONLY` alone goes through: the computer that's told to use the phone is the one that asks it.
+ */
 export function withoutCode(d: Decision): Decision {
   if (d.outcome === "sign") return d;
-  const { code: _code, waitsFor: _waitsFor, connection: _connection, ...rest } = d as Unsigned & { waitsFor?: string; connection?: unknown };
-  return rest as Decision;
+  const { code, waitsFor: _waitsFor, connection: _connection, ...rest } = d as Unsigned & { waitsFor?: string; connection?: unknown };
+  return (code === PHONE_ONLY ? { ...rest, code } : rest) as Decision;
 }
 
 /** What the check route answers: the draft passes every check Approve makes before signing, or why not. `job` on a draft that names the apps its one approval connects. */
@@ -2140,7 +2146,7 @@ async function noAppChecks(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
 
 /**
  * The approval rule, with every answer's reason code kept: for the log of each Approve tap (handler.ts approvalAskLine);
- * an app's answer has the code stripped (withoutCode).
+ * an app's answer has every code stripped but the one it acts on (withoutCode).
  */
 export async function decideCoded(ask: ApprovalAsk, ctx: DecideContext): Promise<Decision> {
   return (await handsOffRefused(ask, ctx)) ?? keepHandsOff(ask, ctx, await decideStep(ask, ctx));
@@ -2431,7 +2437,7 @@ async function decideJob(ask: ApprovalAsk, draft: JobDraft, ctx: DecideContext):
     if (looks) return looks;
   }
   // A passkey signs a connection or a Card, each at its own service, never one yes over both: that takes the phone's key.
-  if (ctx.passkey) return { outcome: "read_again", note: W.onPhone, code: "phone_only" };
+  if (ctx.passkey) return { outcome: "read_again", note: W.onPhone, code: PHONE_ONLY };
   const grant = checked.named.find((g) => g.id === ask.grant)!;
   const { version, agent, label } = checked.draft;
   const id = ctx.newID();

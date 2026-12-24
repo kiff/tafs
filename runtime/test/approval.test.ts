@@ -7221,7 +7221,10 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
   it("a computer's passkey session: nothing to sign there, and the card says it's approved on the phone", async () => {
     const { w, read, tap } = await job(undefined, { set: { approvalMode: "passkey" } });
     expect((await read()).component.signs).toEqual({ card: false, takes: "none", words: en.approval_on_phone });
-    expect((await tap()).body).toEqual({ outcome: "read_again", note: en.approval_on_phone });
+    // The code goes out with the answer: it's what the computer asks the phone on, and the sentence alone asked nobody.
+    const answer = (await tap()).body;
+    expect(answer).toEqual({ outcome: "read_again", note: en.approval_on_phone, code: "phone_only" });
+    contract("approval-on-the-phone", "POST /v1/tafs/{id}/components/{component}/approval for a whole job's card, from a computer that approves with a passkey: every check passed, nothing to sign there, and `code` says the yes is the phone's. A computer that can ask the phone does it on this code, for the card's draft at the version it showed, and never on the sentence. No other reason code is in an app's answer.", answer);
     expect(w.told()).toBeUndefined();
   });
 
