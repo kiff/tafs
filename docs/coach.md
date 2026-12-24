@@ -607,7 +607,11 @@ things (`runtime/src/cloud/approval.ts`):
   language, until they sign (`withSuggestions`, `suggest_label`). A figure is marked by tafs cloud: one on a rule whose digits
   are in none of the person's own messages before the notice, whether Coach marked it or not. An amount and a count of the
   same number are two figures: "€50" is an amount, and a number with no currency beside it ("up to 50 each") counts as both. A Card
-  they approved makes its figures theirs too; an app they only connected makes none. A tool is marked by Coach
+  they approved makes its figures theirs too; an app they only connected makes none. A limit they said in words ("never more
+  than three times a day") has no digits to find: Coach may give those words as the limit's `asked`, and where the person
+  typed them, KIFF is told the limit with them, as they typed them and at most 120 characters (`marksOn`). It then isn't
+  called Coach's; KIFF shows the words beside the limit, and whether the two say the same is read by the person, never by
+  tafs. Words they didn't type, or too many of them, leave it Coach's suggestion. A tool is marked by Coach
   (`suggested` on its rule). It's a label only: signing it is a yes like any other, and nothing is refused for it. Each is a
   line of its own after Coach's sentence, "Coach's suggestion: Refund charge: €50 a day" (`servedNotice`), in the notice's
   own language, else the account's. A figure that can't be said truly (a count of 0, KIFF's own stop, an amount with no
