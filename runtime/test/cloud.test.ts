@@ -8042,6 +8042,37 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(w.agents.schedules.get(`t_acme|${RAE}`)).toMatchObject({ cron: "0 19 * * *", time_zone: "Europe/Paris" });
   });
 
+  // A version holds its hours, as it holds its words: kept from the one it's built on, or new.
+  describe("a version's own hours", () => {
+    const hourly = async () => {
+      const w = twoVersions();
+      w.agents.versions.set(`t_acme|${RAE}`, []);
+      const dial = async (at: string) => (await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "daily", at }] } })).body.version as number;
+      const live = async (n: number) => expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).status).toBe(200);
+      const cron = () => w.agents.schedules.get(`t_acme|${RAE}`)!.cron;
+      return { w, dial, live, cron };
+    };
+
+    it("one built on new hours that aren't installed yet keeps them", async () => {
+      const { w, dial, live, cron } = await hourly();
+      await dial("18:00");
+      const words = await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token: "ana", body: { note: "Says the total first" } });
+      await live(words.body.version);
+      expect(cron()).toBe("0 18 * * *");
+    });
+
+    it("going back to one brings its hours back, also those the taf was made with", async () => {
+      const { w, dial, live, cron } = await hourly();
+      const made = cron();
+      const first = await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token: "ana", body: { note: "Says the total first" } });
+      await live(first.body.version);
+      await live(await dial("18:00"));
+      expect(cron()).toBe("0 18 * * *");
+      await live(first.body.version);
+      expect(cron()).toBe(made);
+    });
+  });
+
   it("a dial change is the next version, and only going live writes its triggers and places", async () => {
     const w = twoVersions();
     w.agents.versions.set(`t_acme|${RAE}`, []);
