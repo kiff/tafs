@@ -31,6 +31,8 @@ export interface KnobSetting {
    * for it as a change, so a version built on this one doesn't take it: its hours follow the live one's.
    */
   kept?: true;
+  /** It ran with no check: the taf's own isn't taken for it. */
+  unchecked?: true;
 }
 
 /** Whether two dials do the same: what wakes the taf, when and where, what it reads first, and where its results go. */
