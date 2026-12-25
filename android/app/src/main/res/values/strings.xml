@@ -96,6 +96,8 @@
     <string name="approval_ask_declined_on_unnamed">Declined on your phone. Nothing was approved.</string>
     <string name="approval_ask_for_taf">For %1$s.</string>
     <string name="approval_ask_no_answer">No answer from %1$s. Nothing was approved.</string>
+    <string name="approval_ask_no_answer_in_chat">No answer from %1$s yet. The card is still in the chat there, and you can answer it.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">No answer from your phone yet. The card is still in the chat there, and you can answer it.</string>
     <string name="approval_ask_no_answer_unnamed">No answer from your phone. Nothing was approved.</string>
     <string name="approval_ask_paused">This computer can\'t ask %1$s for now.</string>
     <string name="approval_ask_paused_how">To let it ask again, open Devices in tafs on your phone and choose “Let this computer ask again”.</string>
@@ -105,6 +107,7 @@
     <string name="approval_ask_stale_asker">This request changed after %1$s asked. Nothing was approved: ask again from %1$s to see the new one.</string>
     <string name="approval_ask_stale_unnamed">The request changed while it waited on your phone. Nothing was approved: ask again to see the new one.</string>
     <string name="approval_ask_too_late">Too late: the request from %1$s had already run out. Nothing was approved: ask again from %1$s.</string>
+    <string name="approval_ask_too_soon">Your phone was asked a moment ago. You can ask again at %1$s.</string>
     <string name="approval_ask_wait_left">Confirm it with your face or fingerprint. %1$s left.</string>
     <string name="approval_ask_waiting_home">%1$s is waiting for your approval.</string>
     <string name="approval_asked_from_device">This comes from %1$s.</string>

@@ -96,6 +96,8 @@
     <string name="approval_ask_declined_on_unnamed">Auf deinem Telefon abgelehnt. Nichts wurde genehmigt.</string>
     <string name="approval_ask_for_taf">Für %1$s.</string>
     <string name="approval_ask_no_answer">Keine Antwort von %1$s. Nichts wurde genehmigt.</string>
+    <string name="approval_ask_no_answer_in_chat">Noch keine Antwort von %1$s. Die Karte ist dort noch im Chat, und du kannst sie beantworten.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">Noch keine Antwort von deinem Telefon. Die Karte ist dort noch im Chat, und du kannst sie beantworten.</string>
     <string name="approval_ask_no_answer_unnamed">Keine Antwort von deinem Telefon. Nichts wurde genehmigt.</string>
     <string name="approval_ask_paused">Dieser Computer kann %1$s vorerst nicht fragen.</string>
     <string name="approval_ask_paused_how">Damit er wieder fragen kann, öffne in tafs auf deinem Telefon „Geräte“ und wähle „Erlaube diesem Computer, wieder zu fragen“.</string>
@@ -105,6 +107,7 @@
     <string name="approval_ask_stale_asker">Diese Anfrage hat sich geändert, nachdem %1$s gefragt hat. Nichts wurde genehmigt: Frag erneut von %1$s aus, um die neue zu sehen.</string>
     <string name="approval_ask_stale_unnamed">Die Anfrage hat sich geändert, während sie auf deinem Telefon wartete. Nichts wurde genehmigt: Frag erneut, um die neue zu sehen.</string>
     <string name="approval_ask_too_late">Zu spät: Die Anfrage von %1$s war schon abgelaufen. Nichts wurde genehmigt: Frag erneut von %1$s aus.</string>
+    <string name="approval_ask_too_soon">Dein Telefon wurde gerade gefragt. Du kannst um %1$s erneut fragen.</string>
     <string name="approval_ask_wait_left">Bestätige es mit deinem Gesicht oder Fingerabdruck. Noch %1$s.</string>
     <string name="approval_ask_waiting_home">%1$s wartet auf deine Genehmigung.</string>
     <string name="approval_asked_from_device">Das kommt von %1$s.</string>

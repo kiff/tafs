@@ -96,6 +96,8 @@
     <string name="approval_ask_declined_on_unnamed">Rifiutato sul tuo telefono. Non è stato approvato nulla.</string>
     <string name="approval_ask_for_taf">Per %1$s.</string>
     <string name="approval_ask_no_answer">Nessuna risposta da %1$s. Non è stato approvato nulla.</string>
+    <string name="approval_ask_no_answer_in_chat">Ancora nessuna risposta da %1$s. La scheda è ancora nella chat lì, e puoi rispondere.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">Ancora nessuna risposta dal tuo telefono. La scheda è ancora nella chat lì, e puoi rispondere.</string>
     <string name="approval_ask_no_answer_unnamed">Nessuna risposta dal tuo telefono. Non è stato approvato nulla.</string>
     <string name="approval_ask_paused">Questo computer per ora non può chiedere a %1$s.</string>
     <string name="approval_ask_paused_how">Perché possa chiedere di nuovo, apri «Dispositivi» in tafs sul tuo telefono e scegli «Consenti a questo computer di chiedere di nuovo».</string>
@@ -105,6 +107,7 @@
     <string name="approval_ask_stale_asker">Questa richiesta è cambiata dopo che %1$s l\'ha chiesta. Non è stato approvato nulla: chiedi di nuovo da %1$s per vedere quella nuova.</string>
     <string name="approval_ask_stale_unnamed">La richiesta è cambiata mentre aspettava sul tuo telefono. Non è stato approvato nulla: chiedi di nuovo per vedere quella nuova.</string>
     <string name="approval_ask_too_late">Troppo tardi: la richiesta da %1$s era già scaduta. Non è stato approvato nulla: chiedi di nuovo da %1$s.</string>
+    <string name="approval_ask_too_soon">Il tuo telefono è stato appena interpellato. Puoi chiedere di nuovo alle %1$s.</string>
     <string name="approval_ask_wait_left">Conferma con il volto o l\'impronta. %1$s rimanenti.</string>
     <string name="approval_ask_waiting_home">%1$s aspetta la tua approvazione.</string>
     <string name="approval_asked_from_device">Arriva da %1$s.</string>

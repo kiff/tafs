@@ -96,6 +96,8 @@
     <string name="approval_ask_declined_on_unnamed">آپ کے فون پر مسترد کیا گیا۔ کچھ منظور نہیں ہوا۔</string>
     <string name="approval_ask_for_taf">%1$s کے لیے۔</string>
     <string name="approval_ask_no_answer">%1$s سے کوئی جواب نہیں آیا۔ کچھ منظور نہیں ہوا۔</string>
+    <string name="approval_ask_no_answer_in_chat">%1$s سے ابھی تک کوئی جواب نہیں آیا۔ کارڈ اب بھی وہاں چیٹ میں ہے، اور آپ اس کا جواب دے سکتے ہیں۔</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">آپ کے فون سے ابھی تک کوئی جواب نہیں آیا۔ کارڈ اب بھی وہاں چیٹ میں ہے، اور آپ اس کا جواب دے سکتے ہیں۔</string>
     <string name="approval_ask_no_answer_unnamed">آپ کے فون سے کوئی جواب نہیں آیا۔ کچھ منظور نہیں ہوا۔</string>
     <string name="approval_ask_paused">یہ کمپیوٹر ابھی %1$s سے نہیں مانگ سکتا۔</string>
     <string name="approval_ask_paused_how">اسے دوبارہ مانگنے دینے کے لیے، اپنے فون پر tafs میں “ڈیوائسز” کھولیں اور “اس کمپیوٹر کو دوبارہ مانگنے دیں” چنیں۔</string>
@@ -105,6 +107,7 @@
     <string name="approval_ask_stale_asker">%1$s کے مانگنے کے بعد یہ درخواست بدل گئی۔ کچھ منظور نہیں ہوا: نئی دیکھنے کے لیے %1$s سے دوبارہ مانگیں۔</string>
     <string name="approval_ask_stale_unnamed">آپ کے فون پر انتظار کے دوران درخواست بدل گئی۔ کچھ منظور نہیں ہوا: نئی دیکھنے کے لیے دوبارہ مانگیں۔</string>
     <string name="approval_ask_too_late">بہت دیر ہو گئی: %1$s سے آئی درخواست کا وقت پہلے ہی ختم ہو چکا تھا۔ کچھ منظور نہیں ہوا: %1$s سے دوبارہ مانگیں۔</string>
+    <string name="approval_ask_too_soon">آپ کے فون سے ابھی پوچھا گیا۔ آپ %1$s بجے دوبارہ پوچھ سکتے ہیں۔</string>
     <string name="approval_ask_wait_left">چہرے یا فنگر پرنٹ سے تصدیق کریں۔ %1$s باقی۔</string>
     <string name="approval_ask_waiting_home">%1$s آپ کی منظوری کا منتظر ہے۔</string>
     <string name="approval_asked_from_device">یہ %1$s سے آئی ہے۔</string>

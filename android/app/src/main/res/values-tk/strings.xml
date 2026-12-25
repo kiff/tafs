@@ -96,6 +96,8 @@
     <string name="approval_ask_declined_on_unnamed">Telefonyňyzda ret edildi. Hiç zat tassyklanmady.</string>
     <string name="approval_ask_for_taf">%1$s üçin.</string>
     <string name="approval_ask_no_answer">%1$s enjamyndan jogap gelmedi. Hiç zat tassyklanmady.</string>
+    <string name="approval_ask_no_answer_in_chat">%1$s enjamyndan entek jogap gelmedi. Kart henizem şol ýerdäki söhbetdeşlikde, oňa jogap berip bilersiňiz.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">Telefonyňyzdan entek jogap gelmedi. Kart henizem şol ýerdäki söhbetdeşlikde, oňa jogap berip bilersiňiz.</string>
     <string name="approval_ask_no_answer_unnamed">Telefonyňyzdan jogap gelmedi. Hiç zat tassyklanmady.</string>
     <string name="approval_ask_paused">Bu kompýuter häzirlikçe %1$s enjamyndan sorap bilmeýär.</string>
     <string name="approval_ask_paused_how">Täzeden sorap bilmegi üçin, telefonyňyzdaky tafs-da “Enjamlar” bölümini açyň we “Bu kompýutere täzeden soramaga rugsat beriň” saýlaň.</string>
@@ -105,6 +107,7 @@
     <string name="approval_ask_stale_asker">Bu haýyş %1$s enjamy soranyndan soň üýtgedi. Hiç zat tassyklanmady: täzesini görmek üçin %1$s enjamyndan täzeden soraň.</string>
     <string name="approval_ask_stale_unnamed">Haýyş telefonyňyzda garaşyp durka üýtgedi. Hiç zat tassyklanmady: täzesini görmek üçin täzeden soraň.</string>
     <string name="approval_ask_too_late">Gijä galdy: %1$s enjamyndan gelen haýyşyň möhleti eýýäm gutarypdy. Hiç zat tassyklanmady: %1$s enjamyndan täzeden soraň.</string>
+    <string name="approval_ask_too_soon">Telefonyňyzdan biraz öň soraldy. %1$s wagtynda ýene sorap bilersiňiz.</string>
     <string name="approval_ask_wait_left">Ýüzüňiz ýa-da barmak yzyňyz bilen tassyklaň. %1$s galdy.</string>
     <string name="approval_ask_waiting_home">%1$s enjamy siziň tassyklamagyňyza garaşýar.</string>
     <string name="approval_asked_from_device">Haýyşy iberen enjam: %1$s.</string>

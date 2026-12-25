@@ -95,6 +95,8 @@
     <string name="approval_ask_declined_on_unnamed">Ditolak di ponsel Anda. Tidak ada yang disetujui.</string>
     <string name="approval_ask_for_taf">Untuk %1$s.</string>
     <string name="approval_ask_no_answer">Tidak ada jawaban dari %1$s. Tidak ada yang disetujui.</string>
+    <string name="approval_ask_no_answer_in_chat">Belum ada jawaban dari %1$s. Kartunya masih ada di obrolan di sana, dan Anda bisa menjawabnya.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">Belum ada jawaban dari ponsel Anda. Kartunya masih ada di obrolan di sana, dan Anda bisa menjawabnya.</string>
     <string name="approval_ask_no_answer_unnamed">Tidak ada jawaban dari ponsel Anda. Tidak ada yang disetujui.</string>
     <string name="approval_ask_paused">Komputer ini untuk sementara tidak dapat meminta ke %1$s.</string>
     <string name="approval_ask_paused_how">Agar dapat meminta lagi, buka “Perangkat” di tafs pada ponsel Anda dan pilih “Izinkan komputer ini meminta lagi”.</string>
@@ -104,6 +106,7 @@
     <string name="approval_ask_stale_asker">Permintaan ini berubah setelah %1$s memintanya. Tidak ada yang disetujui: minta lagi dari %1$s untuk melihat yang baru.</string>
     <string name="approval_ask_stale_unnamed">Permintaan berubah saat menunggu di ponsel Anda. Tidak ada yang disetujui: minta lagi untuk melihat yang baru.</string>
     <string name="approval_ask_too_late">Terlambat: permintaan dari %1$s sudah habis waktunya. Tidak ada yang disetujui: minta lagi dari %1$s.</string>
+    <string name="approval_ask_too_soon">Ponsel Anda baru saja ditanya. Anda bisa bertanya lagi pukul %1$s.</string>
     <string name="approval_ask_wait_left">Konfirmasikan dengan wajah atau sidik jari Anda. Sisa %1$s.</string>
     <string name="approval_ask_waiting_home">%1$s menunggu persetujuan Anda.</string>
     <string name="approval_asked_from_device">Ini berasal dari %1$s.</string>

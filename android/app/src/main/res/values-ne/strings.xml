@@ -96,6 +96,8 @@
     <string name="approval_ask_declined_on_unnamed">तपाईंको फोनमा अस्वीकार गरियो। केही स्वीकृत भएन।</string>
     <string name="approval_ask_for_taf">%1$s का लागि।</string>
     <string name="approval_ask_no_answer">%1$s बाट जवाफ आएन। केही स्वीकृत भएन।</string>
+    <string name="approval_ask_no_answer_in_chat">%1$s बाट अझै जवाफ आएको छैन। कार्ड अझै त्यहाँको च्याटमा छ, र तपाईं जवाफ दिन सक्नुहुन्छ।</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">तपाईंको फोनबाट अझै जवाफ आएको छैन। कार्ड अझै त्यहाँको च्याटमा छ, र तपाईं जवाफ दिन सक्नुहुन्छ।</string>
     <string name="approval_ask_no_answer_unnamed">तपाईंको फोनबाट जवाफ आएन। केही स्वीकृत भएन।</string>
     <string name="approval_ask_paused">यो कम्प्युटरले अहिलेलाई %1$s सँग माग्न सक्दैन।</string>
     <string name="approval_ask_paused_how">फेरि माग्न दिन, आफ्नो फोनको tafs मा “उपकरणहरू” खोल्नुहोस् र “यो कम्प्युटरलाई फेरि माग्न दिनुहोस्” छान्नुहोस्।</string>
@@ -105,6 +107,7 @@
     <string name="approval_ask_stale_asker">%1$s ले मागेपछि यो अनुरोध बदलियो। केही स्वीकृत भएन: नयाँ हेर्न %1$s बाट फेरि माग्नुहोस्।</string>
     <string name="approval_ask_stale_unnamed">तपाईंको फोनमा पर्खिरहँदा अनुरोध बदलियो। केही स्वीकृत भएन: नयाँ हेर्न फेरि माग्नुहोस्।</string>
     <string name="approval_ask_too_late">धेरै ढिलो भयो: %1$s बाट आएको अनुरोधको समय पहिल्यै सकिएको थियो। केही स्वीकृत भएन: %1$s बाट फेरि माग्नुहोस्।</string>
+    <string name="approval_ask_too_soon">तपाईंको फोनलाई भर्खरै सोधियो। %1$s मा फेरि सोध्न सक्नुहुन्छ।</string>
     <string name="approval_ask_wait_left">अनुहार वा औँठाछापले पुष्टि गर्नुहोस्। %1$s बाँकी।</string>
     <string name="approval_ask_waiting_home">%1$s तपाईंको स्वीकृतिको प्रतीक्षामा छ।</string>
     <string name="approval_asked_from_device">यो %1$s बाट आएको हो।</string>

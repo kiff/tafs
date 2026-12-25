@@ -96,6 +96,8 @@
     <string name="approval_ask_declined_on_unnamed">Таны утсан дээр татгалзсан. Юу ч зөвшөөрөгдөөгүй.</string>
     <string name="approval_ask_for_taf">%1$s-д зориулсан.</string>
     <string name="approval_ask_no_answer">%1$s-аас хариу ирээгүй. Юу ч зөвшөөрөгдөөгүй.</string>
+    <string name="approval_ask_no_answer_in_chat">%1$s-аас одоогоор хариу ирээгүй. Карт тэнд чатад хэвээр байгаа бөгөөд хариулж болно.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">Таны утаснаас одоогоор хариу ирээгүй. Карт тэнд чатад хэвээр байгаа бөгөөд хариулж болно.</string>
     <string name="approval_ask_no_answer_unnamed">Таны утаснаас хариу ирээгүй. Юу ч зөвшөөрөгдөөгүй.</string>
     <string name="approval_ask_paused">Энэ компьютер одоогоор %1$s-аас хүсэх боломжгүй.</string>
     <string name="approval_ask_paused_how">Дахин хүсэх боломжтой болгохын тулд утасныхаа tafs-д «Төхөөрөмжүүд»-г нээж, «Энэ компьютерт дахин хүсэхийг зөвшөөрөх»-г сонгоно уу.</string>
@@ -105,6 +107,7 @@
     <string name="approval_ask_stale_asker">%1$s хүссэний дараа энэ хүсэлт өөрчлөгдсөн. Юу ч зөвшөөрөгдөөгүй: шинийг харахын тулд %1$s-ээс дахин хүснэ үү.</string>
     <string name="approval_ask_stale_unnamed">Таны утсан дээр хүлээж байх хооронд хүсэлт өөрчлөгдсөн. Юу ч зөвшөөрөгдөөгүй: шинийг харахын тулд дахин хүснэ үү.</string>
     <string name="approval_ask_too_late">Хэтэрхий оройтлоо: %1$s-ээс ирсэн хүсэлтийн хугацаа аль хэдийн дууссан байсан. Юу ч зөвшөөрөгдөөгүй: %1$s-ээс дахин хүснэ үү.</string>
+    <string name="approval_ask_too_soon">Таны утаснаас саяхан асуусан. %1$s-д дахин асууж болно.</string>
     <string name="approval_ask_wait_left">Царай эсвэл хурууны хээгээрээ баталгаажуулна уу. %1$s үлдсэн.</string>
     <string name="approval_ask_waiting_home">%1$s таны зөвшөөрлийг хүлээж байна.</string>
     <string name="approval_asked_from_device">Илгээсэн төхөөрөмж: %1$s.</string>

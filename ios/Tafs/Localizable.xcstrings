@@ -25355,6 +25355,532 @@
         }
       }
     },
+    "approval.ask_no_answer_in_chat": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا رد من %1$@ بعد. البطاقة لا تزال في المحادثة هناك، ويمكن الرد عليها."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ cihazından hələ cavab gəlmədi. Kart hələ də oradakı söhbətdədir və ona cavab verə bilərsiniz."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Още няма отговор от %1$@. Картата все още е в чата там и можете да отговорите на нея."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ থেকে এখনও কোনো উত্তর আসেনি। কার্ডটি এখনও সেখানকার চ্যাটে আছে, আপনি উত্তর দিতে পারেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encara cap resposta de %1$@. La targeta encara és al xat d'allà i la pots respondre."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zařízení %1$@ zatím neodpovědělo. Karta je pořád v chatu tam a můžete na ni odpovědět."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Antwort von %1$@. Die Karte ist dort noch im Chat, und du kannst sie beantworten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No answer from %1$@ yet. The card is still in the chat there, and you can answer it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún sin respuesta de %1$@. La tarjeta sigue en el chat de allí y puedes responderla."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seadmest %1$@ pole veel vastust tulnud. Kaart on endiselt seal vestluses ja saad sellele vastata."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore de réponse de l'appareil %1$@. La carte est toujours dans la discussion là-bas, et vous pouvez y répondre."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עדיין אין תשובה מ-%1$@. הכרטיס עדיין בצ'אט שם, ואפשר להשיב לו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ से अभी तक कोई जवाब नहीं आया। कार्ड अब भी वहाँ चैट में है, और आप उसका जवाब दे सकते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Još nema odgovora s uređaja %1$@. Kartica je i dalje u razgovoru ondje i možete na nju odgovoriti."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Még nem jött válasz innen: %1$@. A kártya még ott van a csevegésben, és válaszolhatsz rá."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ սարքից դեռ պատասխան չկա։ Քարտը դեռ այնտեղի զրույցում է, և կարող եք պատասխանել դրան։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum ada jawaban dari %1$@. Kartunya masih ada di obrolan di sana, dan Anda bisa menjawabnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora nessuna risposta da %1$@. La scheda è ancora nella chat lì, e puoi rispondere."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ からまだ応答がありません。カードはそちらのチャットに残っていて、まだ応答できます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მოწყობილობიდან %1$@ პასუხი ჯერ არ მოსულა. ბარათი ისევ იქაურ ჩატშია და შეგიძლიათ უპასუხოთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មិនទាន់មានចម្លើយពី %1$@ នៅឡើយទេ។ កាតនៅតែស្ថិតក្នុងការជជែកនៅទីនោះ ហើយអ្នកអាចឆ្លើយវាបាន។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@에서 아직 응답이 없습니다. 카드는 그곳 채팅에 그대로 있으며 응답할 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຍັງບໍ່ມີຄຳຕອບຈາກ %1$@. ບັດຍັງຢູ່ໃນແຊັດຢູ່ທີ່ນັ້ນ ແລະ ທ່ານສາມາດຕອບໄດ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Įrenginys %1$@ dar neatsakė. Kortelė vis dar yra ten esančiame pokalbyje, ir galite į ją atsakyti."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ierīce %1$@ vēl nav atbildējusi. Kartīte joprojām ir tur esošajā tērzēšanā, un tu vari uz to atbildēt."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сѐ уште нема одговор од %1$@. Картичката е сѐ уште во разговорот таму и може да одговорите на неа."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-аас одоогоор хариу ирээгүй. Карт тэнд чатад хэвээр байгаа бөгөөд хариулж болно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ बाट अझै जवाफ आएको छैन। कार्ड अझै त्यहाँको च्याटमा छ, र तपाईं जवाफ दिन सक्नुहुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog geen antwoord van %1$@. De kaart staat daar nog in de chat, en je kunt erop antwoorden."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urządzenie %1$@ jeszcze nie odpowiedziało. Karta wciąż jest tam w czacie i możesz na nią odpowiedzieć."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda sem resposta de %1$@. O cartão continua na conversa lá, e pode responder-lhe."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda sem resposta de %1$@. O cartão continua na conversa lá, e você pode respondê-lo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Încă niciun răspuns de la %1$@. Cardul este încă în conversația de acolo și îi puteți răspunde."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zariadenie %1$@ zatiaľ neodpovedalo. Karta je stále v tamojšom čete a môžete na ňu odpovedať."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naprava %1$@ še ni odgovorila. Kartica je še vedno v klepetu tam in nanjo lahko odgovorite."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ende asnjë përgjigje nga pajisja %1$@. Karta është ende në bisedën atje dhe mund t'i përgjigjeni."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Još nema odgovora sa uređaja %1$@. Kartica je i dalje u razgovoru tamo i možete na nju odgovoriti."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่มีการตอบกลับจาก %1$@ การ์ดยังอยู่ในแชทที่นั่น และคุณตอบได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ enjamyndan entek jogap gelmedi. Kart henizem şol ýerdäki söhbetdeşlikde, oňa jogap berip bilersiňiz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ cihazından henüz yanıt yok. Kart hâlâ oradaki sohbette ve yanıtlayabilirsiniz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ سے ابھی تک کوئی جواب نہیں آیا۔ کارڈ اب بھی وہاں چیٹ میں ہے، اور آپ اس کا جواب دے سکتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có phản hồi từ %1$@. Thẻ vẫn còn trong cuộc trò chuyện ở đó và bạn có thể trả lời."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 尚未回應。卡片仍在那裡的聊天中，您可以回覆。"
+          }
+        }
+      }
+    },
+    "approval.ask_no_answer_in_chat_unnamed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا رد من هاتفك بعد. البطاقة لا تزال في المحادثة هناك، ويمكن الرد عليها."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzdan hələ cavab gəlmədi. Kart hələ də oradakı söhbətdədir və ona cavab verə bilərsiniz."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Още няма отговор от телефона ви. Картата все още е в чата там и можете да отговорите на нея."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ফোন থেকে এখনও কোনো উত্তর আসেনি। কার্ডটি এখনও সেখানকার চ্যাটে আছে, আপনি উত্তর দিতে পারেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encara cap resposta del teu telèfon. La targeta encara és al xat d'allà i la pots respondre."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš telefon zatím neodpověděl. Karta je pořád v chatu tam a můžete na ni odpovědět."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Antwort von deinem Telefon. Die Karte ist dort noch im Chat, und du kannst sie beantworten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No answer from your phone yet. The card is still in the chat there, and you can answer it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún sin respuesta de tu teléfono. La tarjeta sigue en el chat de allí y puedes responderla."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinu telefonist pole veel vastust tulnud. Kaart on endiselt seal vestluses ja saad sellele vastata."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore de réponse de votre téléphone. La carte est toujours dans la discussion là-bas, et vous pouvez y répondre."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "עדיין אין תשובה מהטלפון שלך. הכרטיס עדיין בצ'אט שם, ואפשר להשיב לו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके फ़ोन से अभी तक कोई जवाब नहीं आया। कार्ड अब भी वहाँ चैट में है, और आप उसका जवाब दे सकते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Još nema odgovora s vašeg telefona. Kartica je i dalje u razgovoru ondje i možete na nju odgovoriti."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Még nem jött válasz a telefonodról. A kártya még ott van a csevegésben, és válaszolhatsz rá."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր հեռախոսից դեռ պատասխան չկա։ Քարտը դեռ այնտեղի զրույցում է, և կարող եք պատասխանել դրան։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum ada jawaban dari ponsel Anda. Kartunya masih ada di obrolan di sana, dan Anda bisa menjawabnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora nessuna risposta dal tuo telefono. La scheda è ancora nella chat lì, e puoi rispondere."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートフォンからまだ応答がありません。カードはそちらのチャットに残っていて、まだ応答できます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენი ტელეფონიდან პასუხი ჯერ არ მოსულა. ბარათი ისევ იქაურ ჩატშია და შეგიძლიათ უპასუხოთ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មិនទាន់មានចម្លើយពីទូរសព្ទរបស់អ្នកនៅឡើយទេ។ កាតនៅតែស្ថិតក្នុងការជជែកនៅទីនោះ ហើយអ្នកអាចឆ្លើយវាបាន។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대폰에서 아직 응답이 없습니다. 카드는 그곳 채팅에 그대로 있으며 응답할 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຍັງບໍ່ມີຄຳຕອບຈາກໂທລະສັບຂອງທ່ານ. ບັດຍັງຢູ່ໃນແຊັດຢູ່ທີ່ນັ້ນ ແລະ ທ່ານສາມາດຕອບໄດ້."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsų telefonas dar neatsakė. Kortelė vis dar yra ten esančiame pokalbyje, ir galite į ją atsakyti."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tavs tālrunis vēl nav atbildējis. Kartīte joprojām ir tur esošajā tērzēšanā, un tu vari uz to atbildēt."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сѐ уште нема одговор од вашиот телефон. Картичката е сѐ уште во разговорот таму и може да одговорите на неа."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны утаснаас одоогоор хариу ирээгүй. Карт тэнд чатад хэвээр байгаа бөгөөд хариулж болно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको फोनबाट अझै जवाफ आएको छैन। कार्ड अझै त्यहाँको च्याटमा छ, र तपाईं जवाफ दिन सक्नुहुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog geen antwoord van je telefoon. De kaart staat daar nog in de chat, en je kunt erop antwoorden."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój telefon jeszcze nie odpowiedział. Karta wciąż jest tam w czacie i możesz na nią odpowiedzieć."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda sem resposta do seu telefone. O cartão continua na conversa lá, e pode responder-lhe."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda sem resposta do seu celular. O cartão continua na conversa lá, e você pode respondê-lo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Încă niciun răspuns de la telefonul dumneavoastră. Cardul este încă în conversația de acolo și îi puteți răspunde."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš telefón zatiaľ neodpovedal. Karta je stále v tamojšom čete a môžete na ňu odpovedať."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaš telefon še ni odgovoril. Kartica je še vedno v klepetu tam in nanjo lahko odgovorite."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ende asnjë përgjigje nga telefoni juaj. Karta është ende në bisedën atje dhe mund t'i përgjigjeni."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Još nema odgovora sa vašeg telefona. Kartica je i dalje u razgovoru tamo i možete na nju odgovoriti."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่มีการตอบกลับจากโทรศัพท์ของคุณ การ์ดยังอยู่ในแชทที่นั่น และคุณตอบได้"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonyňyzdan entek jogap gelmedi. Kart henizem şol ýerdäki söhbetdeşlikde, oňa jogap berip bilersiňiz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzdan henüz yanıt yok. Kart hâlâ oradaki sohbette ve yanıtlayabilirsiniz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کے فون سے ابھی تک کوئی جواب نہیں آیا۔ کارڈ اب بھی وہاں چیٹ میں ہے، اور آپ اس کا جواب دے سکتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có phản hồi từ điện thoại của bạn. Thẻ vẫn còn trong cuộc trò chuyện ở đó và bạn có thể trả lời."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的手機尚未回應。卡片仍在那裡的聊天中，您可以回覆。"
+          }
+        }
+      }
+    },
     "approval.ask_no_answer_unnamed": {
       "extractionState": "manual",
       "localizations": {
@@ -27718,6 +28244,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "太遲了：來自 %1$@ 的請求已逾時。未核准任何項目：請從 %1$@ 再次請求。"
+          }
+        }
+      }
+    },
+    "approval.ask_too_soon": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سُئل هاتفك قبل لحظات. يمكن السؤال مجددًا في %1$@."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuzdan bir az əvvəl soruşuldu. Yenidən soruşmaq olar: %1$@."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Телефонът ви беше попитан преди малко. Можете да попитате отново в %1$@."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ফোনকে এইমাত্র জিজ্ঞাসা করা হয়েছে। %1$@-এ আবার জিজ্ঞাসা করতে পারবেন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S'ha preguntat al teu telèfon fa un moment. Pots tornar a preguntar a les %1$@."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš telefon byl právě požádán. Znovu se můžete zeptat v %1$@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Telefon wurde gerade gefragt. Du kannst um %1$@ erneut fragen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your phone was asked a moment ago. You can ask again at %1$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se preguntó a tu teléfono hace un momento. Puedes volver a preguntar a las %1$@."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinu telefonilt küsiti just äsja. Uuesti saad küsida kell %1$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre téléphone vient d'être sollicité. Vous pourrez redemander à %1$@."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הטלפון שלך נשאל לפני רגע. אפשר לשאול שוב ב-%1$@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके फ़ोन से अभी-अभी पूछा गया। आप %1$@ पर फिर पूछ सकते हैं।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaš je telefon upravo upitan. Ponovno možete pitati u %1$@."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A telefonodat épp most kérdeztük. Újra kérdezhetsz ekkor: %1$@."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր հեռախոսին հենց նոր հարցում ուղարկվեց։ Կրկին կարող եք հարցնել %1$@-ին։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponsel Anda baru saja ditanya. Anda bisa bertanya lagi pukul %1$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo telefono è stato appena interpellato. Puoi chiedere di nuovo alle %1$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "少し前にスマートフォンに確認を送りました。%1$@ にもう一度確認できます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენს ტელეფონს ახლახან ეკითხეს. ხელახლა შეკითხვა შეგიძლიათ %1$@-ზე."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ទូរសព្ទរបស់អ្នកទើបតែត្រូវបានសួរ។ អ្នកអាចសួរម្ដងទៀតនៅម៉ោង %1$@។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "방금 휴대폰에 요청했습니다. %1$@에 다시 요청할 수 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຫາກໍ່ຖາມໂທລະສັບຂອງທ່ານ. ທ່ານສາມາດຖາມອີກໄດ້ເວລາ %1$@."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsų telefono ką tik paklausta. Vėl paklausti galėsite %1$@."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tavam tālrunim tikko tika jautāts. Atkārtoti jautāt varēsi plkst. %1$@."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вашиот телефон беше прашан пред малку. Може повторно да прашате во %1$@."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны утаснаас саяхан асуусан. %1$@-д дахин асууж болно."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको फोनलाई भर्खरै सोधियो। %1$@ मा फेरि सोध्न सक्नुहुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je telefoon is net gevraagd. Je kunt om %1$@ opnieuw vragen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój telefon został właśnie zapytany. Możesz zapytać ponownie o %1$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O seu telefone foi consultado há pouco. Pode voltar a perguntar às %1$@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O seu celular foi consultado há pouco. Você pode perguntar de novo às %1$@."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonul dumneavoastră tocmai a fost întrebat. Puteți întreba din nou la %1$@."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš telefón bol práve požiadaný. Znova sa môžete opýtať o %1$@."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaš telefon je bil pravkar vprašan. Znova lahko vprašate ob %1$@."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefoni juaj u pyet pak më parë. Mund të pyesni sërish në %1$@."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaš telefon je upravo upitan. Ponovo možete pitati u %1$@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพิ่งถามไปที่โทรศัพท์ของคุณ ถามอีกครั้งได้เวลา %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonyňyzdan biraz öň soraldy. %1$@ wagtynda ýene sorap bilersiňiz."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuza az önce soruldu. %1$@ itibarıyla yeniden sorabilirsiniz."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کے فون سے ابھی پوچھا گیا۔ آپ %1$@ بجے دوبارہ پوچھ سکتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điện thoại của bạn vừa được hỏi. Bạn có thể hỏi lại lúc %1$@."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剛剛已詢問您的手機。您可以在 %1$@ 再次詢問。"
           }
         }
       }

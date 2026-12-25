@@ -95,6 +95,8 @@
     <string name="approval_ask_declined_on_unnamed">已在您的手機上拒絕。未核准任何項目。</string>
     <string name="approval_ask_for_taf">適用於 %1$s。</string>
     <string name="approval_ask_no_answer">%1$s 沒有回應。未核准任何項目。</string>
+    <string name="approval_ask_no_answer_in_chat">%1$s 尚未回應。卡片仍在那裡的聊天中，您可以回覆。</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">您的手機尚未回應。卡片仍在那裡的聊天中，您可以回覆。</string>
     <string name="approval_ask_no_answer_unnamed">您的手機沒有回應。未核准任何項目。</string>
     <string name="approval_ask_paused">這部電腦暫時無法向 %1$s 請求。</string>
     <string name="approval_ask_paused_how">若要讓它能再次請求，請在手機的 tafs 中開啟「裝置」，然後選擇「允許這部電腦再次請求」。</string>
@@ -104,6 +106,7 @@
     <string name="approval_ask_stale_asker">%1$s 提出請求後，此請求已變更。未核准任何項目：從 %1$s 再次請求即可查看新的請求。</string>
     <string name="approval_ask_stale_unnamed">請求在您的手機上等待時已變更。未核准任何項目：再次請求即可查看新的請求。</string>
     <string name="approval_ask_too_late">太遲了：來自 %1$s 的請求已逾時。未核准任何項目：請從 %1$s 再次請求。</string>
+    <string name="approval_ask_too_soon">剛剛已詢問您的手機。您可以在 %1$s 再次詢問。</string>
     <string name="approval_ask_wait_left">請使用臉部或指紋確認。剩餘 %1$s。</string>
     <string name="approval_ask_waiting_home">%1$s 正在等待你核准。</string>
     <string name="approval_asked_from_device">此請求來自 %1$s。</string>

@@ -207,6 +207,10 @@ enum Words {
         static func askForTaf(taf: String) -> String { Words.line("approval.ask_for_taf", taf) }
         /// No answer from {device}. Nothing was approved.
         static func askNoAnswer(device: String) -> String { Words.line("approval.ask_no_answer", device) }
+        /// No answer from {device} yet. The card is still in the chat there, and you can answer it.
+        static func askNoAnswerInChat(device: String) -> String { Words.line("approval.ask_no_answer_in_chat", device) }
+        /// No answer from your phone yet. The card is still in the chat there, and you can answer it.
+        static var askNoAnswerInChatUnnamed: String { Words.line("approval.ask_no_answer_in_chat_unnamed") }
         /// No answer from your phone. Nothing was approved.
         static var askNoAnswerUnnamed: String { Words.line("approval.ask_no_answer_unnamed") }
         /// This computer can't ask {device} for now.
@@ -225,6 +229,8 @@ enum Words {
         static var askStaleUnnamed: String { Words.line("approval.ask_stale_unnamed") }
         /// Too late: the request from {device} had already run out. Nothing was approved: ask again from {device}.
         static func askTooLate(device: String) -> String { Words.line("approval.ask_too_late", device) }
+        /// Your phone was asked a moment ago. You can ask again at {time}.
+        static func askTooSoon(time: String) -> String { Words.line("approval.ask_too_soon", time) }
         /// Confirm it with your face or fingerprint. {time} left.
         static func askWaitLeft(time: String) -> String { Words.line("approval.ask_wait_left", time) }
         /// {device} is waiting for your approval.
