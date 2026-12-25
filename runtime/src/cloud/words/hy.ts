@@ -1,5 +1,11 @@
 import type { Words } from "./en.js";
 
+// A taf's days by the language's own names, joined as it joins a list (dial_weekly_at, dial_every_on).
+const list = (xs: string[]) => new Intl.ListFormat("hy", { type: "conjunction" }).format(xs);
+const days = (codes: string[]) =>
+  codes.map((c) => new Intl.DateTimeFormat("hy", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2023, 0, 1 + Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c))))));
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+
 /** tafs cloud's words in Armenian: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const hy: Partial<Words> = {
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
@@ -261,4 +267,17 @@ export const hy: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor}-ը միացված է · բանալի …{last4}`,
   sheet_disconnect: "Անջատել",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor}-ը միացված է (միայն կարդալ)` : `${vendor}-ը միացված է`),
+  // A taf's hours (triggers.ts), as its page and the line above its Card say them: the days by the language's own names.
+  dial_on_schedule: "Ժամանակացույցով",
+  dial_every_minutes: (n: number) => `Ամեն ${n} րոպեն մեկ`,
+  dial_every_hours: (n: number, form: Intl.LDMLPluralRule) => (form === "one" && n === 1 ? "Ամեն ժամ" : `Ամեն ${n} ժամը մեկ`),
+  dial_daily: (t: string) => `Ամեն օր ժամը ${t}`,
+  dial_weekdays_at: (t: string) => `Աշխատանքային օրերին ժամը ${t}`,
+  dial_weekly_at: (codes: string[], t: string) => `${cap(list(days(codes)))} ժամը ${t}`,
+  dial_monthly_at: (day: number | string, t: string) => `Ամեն ամսվա ${day}-ին ժամը ${t}`,
+  dial_last_day_at: (t: string) => `Ամեն ամսվա վերջին օրը ժամը ${t}`,
+  dial_times_a_day: (times: string[]) => `Ամեն օր ժամը ${times.join(", ")}`,
+  dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
+    `${every}${between ? `, ${between.from}-ից մինչև ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
+  dial_once_on: (day: string, time: string) => `Մեկ անգամ, ${day}, ժամը ${time}`,
 };

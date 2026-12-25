@@ -1,5 +1,11 @@
 import type { Words } from "./en.js";
 
+// A taf's days by the language's own names, joined as it joins a list (dial_weekly_at, dial_every_on).
+const list = (xs: string[]) => new Intl.ListFormat("mk", { type: "conjunction" }).format(xs);
+const days = (codes: string[]) =>
+  codes.map((c) => new Intl.DateTimeFormat("mk", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2023, 0, 1 + Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c))))));
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+
 /** tafs cloud's words in Macedonian: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const mk: Partial<Words> = {
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
@@ -261,4 +267,17 @@ export const mk: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} е поврзан · клуч …{last4}`,
   sheet_disconnect: "Прекини ја врската",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} е поврзан (само читање)` : `${vendor} е поврзан`),
+  // A taf's hours (triggers.ts), as its page and the line above its Card say them: the days by the language's own names.
+  dial_on_schedule: "Според распоред",
+  dial_every_minutes: (n: number) => (n === 1 ? "Секоја минута" : `Секои ${n} минути`),
+  dial_every_hours: (n: number, form: Intl.LDMLPluralRule) => (form === "one" && n === 1 ? "Секој час" : `Секои ${n} часа`),
+  dial_daily: (t: string) => `Секој ден во ${t}`,
+  dial_weekdays_at: (t: string) => `Во работните денови во ${t}`,
+  dial_weekly_at: (codes: string[], t: string) => `${cap(list(days(codes)))} во ${t}`,
+  dial_monthly_at: (day: number | string, t: string) => `На ${day}-иот ден од секој месец во ${t}`,
+  dial_last_day_at: (t: string) => `Последниот ден од секој месец во ${t}`,
+  dial_times_a_day: (times: string[]) => `Секој ден во ${times.join(", ")}`,
+  dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
+    `${every}${between ? ` од ${between.from} до ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
+  dial_once_on: (day: string, time: string) => `Еднаш, на ${day} во ${time}`,
 };

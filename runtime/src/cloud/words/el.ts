@@ -1,5 +1,10 @@
 import type { Words } from "./en.js";
 
+// A taf's days by the language's own names, joined as it joins a list (dial_weekly_at, dial_every_on).
+const list = (xs: string[]) => new Intl.ListFormat("el", { type: "conjunction" }).format(xs);
+const days = (codes: string[]) =>
+  codes.map((c) => new Intl.DateTimeFormat("el", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2023, 0, 1 + Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c))))));
+
 /** tafs cloud's words in Greek: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const el: Partial<Words> = {
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
@@ -261,4 +266,17 @@ export const el: Partial<Words> = {
   sheet_receipt: (vendor: string) => `Το ${vendor} συνδέθηκε · κλειδί …{last4}`,
   sheet_disconnect: "Αποσύνδεση",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `Το ${vendor} είναι συνδεδεμένο (μόνο ανάγνωση)` : `Το ${vendor} είναι συνδεδεμένο`),
+  // A taf's hours (triggers.ts), as its page and the line above its Card say them: the days by the language's own names.
+  dial_on_schedule: "Με πρόγραμμα",
+  dial_every_minutes: (n: number) => (n === 1 ? "Κάθε λεπτό" : `Κάθε ${n} λεπτά`),
+  dial_every_hours: (n: number, form: Intl.LDMLPluralRule) => (form === "one" && n === 1 ? "Κάθε ώρα" : `Κάθε ${n} ώρες`),
+  dial_daily: (t: string) => `Κάθε μέρα στις ${t}`,
+  dial_weekdays_at: (t: string) => `Τις καθημερινές στις ${t}`,
+  dial_weekly_at: (codes: string[], t: string) => `${list(days(codes))} στις ${t}`,
+  dial_monthly_at: (day: number | string, t: string) => `Στις ${day} κάθε μήνα, στις ${t}`,
+  dial_last_day_at: (t: string) => `Την τελευταία μέρα κάθε μήνα στις ${t}`,
+  dial_times_a_day: (times: string[]) => `Κάθε μέρα στις ${times.join(", ")}`,
+  dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
+    `${every}${between ? ` από ${between.from} έως ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
+  dial_once_on: (day: string, time: string) => `Μία φορά, ${day}, στις ${time}`,
 };

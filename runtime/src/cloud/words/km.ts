@@ -1,5 +1,10 @@
 import type { Words } from "./en.js";
 
+// A taf's days by the language's own names, joined as it joins a list (dial_weekly_at, dial_every_on).
+const list = (xs: string[]) => new Intl.ListFormat("km", { type: "conjunction" }).format(xs);
+const days = (codes: string[]) =>
+  codes.map((c) => new Intl.DateTimeFormat("km", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2023, 0, 1 + Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c))))));
+
 /** tafs cloud's words in Khmer: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const km: Partial<Words> = {
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
@@ -261,4 +266,17 @@ export const km: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} បានភ្ជាប់ · កូនសោ …{last4}`,
   sheet_disconnect: "ផ្តាច់",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} បានភ្ជាប់ (អានតែប៉ុណ្ណោះ)` : `${vendor} បានភ្ជាប់`),
+  // A taf's hours (triggers.ts), as its page and the line above its Card say them: the days by the language's own names.
+  dial_on_schedule: "តាមកាលវិភាគ",
+  dial_every_minutes: (n: number) => `រៀងរាល់ ${n} នាទី`,
+  dial_every_hours: (n: number, form: Intl.LDMLPluralRule) => (form === "one" && n === 1 ? "រៀងរាល់ម៉ោង" : `រៀងរាល់ ${n} ម៉ោង`),
+  dial_daily: (t: string) => `រៀងរាល់ថ្ងៃ ម៉ោង ${t}`,
+  dial_weekdays_at: (t: string) => `ថ្ងៃធ្វើការ ម៉ោង ${t}`,
+  dial_weekly_at: (codes: string[], t: string) => `${list(days(codes))} ម៉ោង ${t}`,
+  dial_monthly_at: (day: number | string, t: string) => `ថ្ងៃទី ${day} នៃខែនីមួយៗ ម៉ោង ${t}`,
+  dial_last_day_at: (t: string) => `ថ្ងៃចុងក្រោយនៃខែនីមួយៗ ម៉ោង ${t}`,
+  dial_times_a_day: (times: string[]) => `រៀងរាល់ថ្ងៃ ម៉ោង ${times.join(", ")}`,
+  dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
+    `${every}${between ? ` ពី ${between.from} ដល់ ${between.to}` : ""}${codes.length ? ` ${list(days(codes))}` : ""}`,
+  dial_once_on: (day: string, time: string) => `ម្តង នៅ ${day} ម៉ោង ${time}`,
 };

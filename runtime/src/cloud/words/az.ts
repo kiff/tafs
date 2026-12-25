@@ -1,5 +1,11 @@
 import type { Words } from "./en.js";
 
+// A taf's days by the language's own names, joined as it joins a list (dial_weekly_at, dial_every_on).
+const list = (xs: string[]) => new Intl.ListFormat("az", { type: "conjunction" }).format(xs);
+const days = (codes: string[]) =>
+  codes.map((c) => new Intl.DateTimeFormat("az", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2023, 0, 1 + Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c))))));
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+
 /** tafs cloud's words in Azerbaijani: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const az: Partial<Words> = {
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
@@ -261,4 +267,17 @@ export const az: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} qoşuldu · açar …{last4}`,
   sheet_disconnect: "Bağlantını kəsin",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} qoşulub (yalnız oxuma)` : `${vendor} qoşulub`),
+  // A taf's hours (triggers.ts), as its page and the line above its Card say them: the days by the language's own names.
+  dial_on_schedule: "Cədvələ görə",
+  dial_every_minutes: (n: number) => `Hər ${n} dəqiqədən bir`,
+  dial_every_hours: (n: number, form: Intl.LDMLPluralRule) => (form === "one" && n === 1 ? "Hər saat" : `Hər ${n} saatdan bir`),
+  dial_daily: (t: string) => `Hər gün saat ${t}`,
+  dial_weekdays_at: (t: string) => `İş günləri saat ${t}`,
+  dial_weekly_at: (codes: string[], t: string) => `${cap(list(days(codes)))} saat ${t}`,
+  dial_monthly_at: (day: number | string, t: string) => `Hər ay, ${day} tarixində saat ${t}`,
+  dial_last_day_at: (t: string) => `Hər ayın son günü saat ${t}`,
+  dial_times_a_day: (times: string[]) => `Hər gün saat ${times.join(", ")}`,
+  dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
+    `${every}${between ? `, ${between.from}–${between.to} arası` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
+  dial_once_on: (day: string, time: string) => `Bir dəfə, ${day} saat ${time}`,
 };

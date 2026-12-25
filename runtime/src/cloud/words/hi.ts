@@ -1,5 +1,10 @@
 import type { Words } from "./en.js";
 
+// A taf's days by the language's own names, joined as it joins a list (dial_weekly_at, dial_every_on).
+const list = (xs: string[]) => new Intl.ListFormat("hi", { type: "conjunction" }).format(xs);
+const days = (codes: string[]) =>
+  codes.map((c) => new Intl.DateTimeFormat("hi", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2023, 0, 1 + Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c))))));
+
 /** tafs cloud's words in Hindi: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const hi: Partial<Words> = {
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
@@ -261,4 +266,17 @@ export const hi: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} जुड़ा · कुंजी …{last4}`,
   sheet_disconnect: "डिस्कनेक्ट करें",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} जुड़ा है (केवल पढ़ना)` : `${vendor} जुड़ा है`),
+  // A taf's hours (triggers.ts), as its page and the line above its Card say them: the days by the language's own names.
+  dial_on_schedule: "समय-सारिणी के अनुसार",
+  dial_every_minutes: (n: number) => `हर ${n} मिनट में`,
+  dial_every_hours: (n: number, form: Intl.LDMLPluralRule) => (form === "one" && n === 1 ? "हर घंटे" : `हर ${n} घंटे में`),
+  dial_daily: (t: string) => `हर दिन ${t} बजे`,
+  dial_weekdays_at: (t: string) => `कार्यदिवसों में ${t} बजे`,
+  dial_weekly_at: (codes: string[], t: string) => `${list(days(codes))} को ${t} बजे`,
+  dial_monthly_at: (day: number | string, t: string) => `हर महीने की ${day} तारीख़ को ${t} बजे`,
+  dial_last_day_at: (t: string) => `हर महीने के आख़िरी दिन ${t} बजे`,
+  dial_times_a_day: (times: string[]) => `हर दिन ${times.join(", ")} बजे`,
+  dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
+    `${every}${between ? `, ${between.from} से ${between.to} तक` : ""}${codes.length ? `, ${list(days(codes))} को` : ""}`,
+  dial_once_on: (day: string, time: string) => `एक बार, ${day} को ${time} बजे`,
 };
