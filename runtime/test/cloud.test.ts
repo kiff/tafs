@@ -6411,7 +6411,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       expect(first!.note, lang).toBe(wordsIn(lang as Lang).version_first_note);
       expect(second!.by_words, lang).not.toBe(en.by);
       // A note someone wrote stays theirs: only version 1 that kiff/agents wrote itself is worded here.
-      expect(second!.note, lang).toBe("Reads a charge before refunding it");
+      expect(second!.note, lang).toBe(`Reads a charge before refunding it ${wordsIn(lang as Lang).version_hours_stay}`);
       w.account.drafts = { drf_v2: "draft" };
       w.agents.runs.unshift({ tenant: "t_acme", id: "run_p", agent: RAE, session: "sess_p", trigger: "owner", status: "PAUSED", cost_micro_usd: 0, turns: 1, created: "2026-10-20T09:00:00Z", updated: "2026-10-20T09:00:00Z" });
       const blocked = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana", headers: { "Accept-Language": lang } });
@@ -10355,7 +10355,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const made = (w.agents.versions.get(`t_acme|${RAE}`) ?? []).filter((v) => v.note === "Reads a charge before refunding it");
     expect(made).toHaveLength(1);
     expect(made[0]).toMatchObject({ by: "setup", draft: "drf_v9", live: false });
-    expect(answer()).toEqual({ answer: { version: made[0]!.n }, answered_by: "tafs cloud" });
+    expect(answer()).toEqual({ answer: { version: made[0]!.n, hours: "Its hours stay as they are now." }, answered_by: "tafs cloud" });
     // Under the key the apps use, so an app making it too gets this version back.
     expect(w.tafs.held.get(`t_acme#${RAE}`)?.versionsFrom?.["better|drf_v9"]).toBe(made[0]!.n);
     await note();
@@ -16734,10 +16734,10 @@ describe("Coach's improve builds on the newest version", () => {
       result(REWRITTEN);
       await note();
       const v = made();
-      expect(answer()!.answer).toEqual({ version: v.n });
+      expect(answer()!.answer).toEqual({ version: v.n, hours: "Its hours stay as they are now." });
       expect(w.tafs.held.get(`t_acme#${RAE}`)?.rewords).toEqual([v.n]);
-      expect(await said(v.n)).toBe("Says who sent each one. Everything else stays the same. Its instructions change in this version.");
-      expect(await said(v.n, "de")).toBe("Says who sent each one. Everything else stays the same. In dieser Version ändern sich seine Anweisungen.");
+      expect(await said(v.n)).toBe("Says who sent each one. Everything else stays the same. Its instructions change in this version. Its hours stay as they are now.");
+      expect(await said(v.n, "de")).toBe("Says who sent each one. Everything else stays the same. In dieser Version ändern sich seine Anweisungen. Seine Zeiten bleiben, wie sie jetzt sind.");
     });
 
     // 24 December, in production: a person named "Mails à répondre du soir", and its neighbour "Mails à répondre ce soir" was
@@ -16857,7 +16857,7 @@ describe("Coach's improve builds on the newest version", () => {
         result({ note: "Up to €200.", ...more });
         await note();
         expect(ownerNotesIn(w.agents.versionDefs.get(`t_acme|${RAE}|${made().n}`)!.instructions as string)).toBe(NEWEST);
-        expect(await said(made().n)).toBe("Up to €200.");
+        expect(await said(made().n)).toBe("Up to €200. Its hours stay as they are now.");
       }
     });
 
@@ -16865,7 +16865,7 @@ describe("Coach's improve builds on the newest version", () => {
       const { result, note, made, said } = await withNewer();
       result({ note: "Up to €200." });
       await note();
-      expect(await said(made().n)).toBe("Up to €200. Its instructions change in this version.");
+      expect(await said(made().n)).toBe("Up to €200. Its instructions change in this version. Its hours stay as they are now.");
     });
 
     it("counts no other chat's read, and lets the chat that wrote a version change it again", async () => {
@@ -16880,7 +16880,7 @@ describe("Coach's improve builds on the newest version", () => {
       const first = answer()!.answer.version!;
       result({ note: "And when it came.", notes: `${REWRITTEN.notes} Say when it came.` });
       await note();
-      expect(answer()!.answer).toEqual({ version: first + 1 });
+      expect(answer()!.answer).toMatchObject({ version: first + 1 });
       expect(w.tafs.held.get(`t_acme#${RAE}`)?.builtOn?.[String(first + 1)]).toBe(first);
     });
 
@@ -16992,8 +16992,8 @@ describe("Coach's improve builds on the newest version", () => {
       await note();
       expect(answer()!.answer.version).toBeDefined();
       const card = async (lang: string) => ((await call(w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", headers: { "Accept-Language": lang }, deps })).body.components as Array<{ component: { id: string; taf: { note: string } } }>).find((c) => c.component.id === "v")!.component.taf.note;
-      expect(await card("en")).toBe(`${REWRITTEN.note} Its instructions change in this version.`);
-      expect(await card("fr")).toBe(`${REWRITTEN.note} Ses instructions changent dans cette version.`);
+      expect(await card("en")).toBe(`${REWRITTEN.note} Its instructions change in this version. Its hours stay as they are now.`);
+      expect(await card("fr")).toBe(`${REWRITTEN.note} Ses instructions changent dans cette version. Ses heures restent comme elles sont maintenant.`);
       expect(JSON.stringify(w.agents.events.get(run.session))).not.toContain("instructions change");
     });
   });
