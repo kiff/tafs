@@ -10135,6 +10135,42 @@ describe("Coach's result, handed over by tafs cloud", () => {
         }
       });
 
+      it("holds the version and its Card to every check of a switch before the signature is used", async () => {
+        const tool = (name: string, grant: string) => ({ name, app: "github", tool: name, vendor_tool: name.replace(/_[^_]+$/, ""), audience: `https://planque.example/mcp/t_acme/${grant}` });
+        const mail = { tool: "list_emails", arguments: {}, items: "data", cursor: "created" };
+        const card = (t: Handed, more: object) => Object.assign(t.w.account.drafts!.drf_v2!, more);
+        const cases: Array<[string, string, object, (t: Handed) => void]> = [
+          ["its Card made again has other tools than the version's", "drf_v2b", { error: expect.stringContaining("version 2's new Card isn't the one it had") }, (t) => {
+            t.w.account.connections = [tool("refund_charge_k3", "grt_old"), tool("list_charges_k3", "grt_old")] as never;
+            const first = t.w.account.drafts!.drf_v2! as object;
+            t.w.account.drafts!.drf_v2b = { ...first, cards: [{ id: "c_day", subject: "rae", on_exceed: "refuse", grants: [{ action: "list_charges_k3" }], aggregates: [] }] } as never;
+            held(t.w).draftBy = { "2": "drf_v2b" };
+          }],
+          ["its payment's shape", "drf_v2", { code: "pay_total" }, (t) => card(t, { rules: undefined, rules_digest: undefined,
+            cards: [{ id: "c_pay", subject: "rae", on_exceed: "refuse", grants: [{ action: "browse_pay_vqdf", opens: [{ class: "money" }] }], aggregates: [{ quantity: "count", limit: 6, window: "calendar_day" }] }] })],
+          ["a new connection beside the one in use", "drf_v2", { error: expect.stringContaining("adds a new Github connection beside the one this taf uses") }, (t) => {
+            t.w.account.connections = [tool("refund_charge_k3", "grt_new"), tool("list_charges_k2", "grt_old")] as never;
+            t.w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "list_charges_k2" }] } as Mandate];
+            card(t, { cards: [{ id: "c_day", subject: "rae", on_exceed: "refuse", grants: [{ action: "refund_charge_k3" }, { action: "list_charges_k2" }], aggregates: [] }] });
+          }],
+          ["what going live would refuse", "drf_v2", { code: "no_tool" }, (t) => {
+            t.w.agents.schedules.get(`t_acme|${RAE}`)!.check = mail as never;
+            t.w.agents.missingTools.set(`t_acme|${RAE}`, new Set(["list_emails"]));
+          }],
+        ];
+        for (const [why, draft, said, but] of cases) {
+          const t = await handed();
+          expect([why, (await ready(t)).body]).toEqual([why, { together: true, draft: "drf_v2", version: "v4" }]);
+          but(t);
+          const no = expect.objectContaining({ status: 409, body: expect.objectContaining(said) });
+          expect([why, await ready(t)]).toEqual([why, no]);
+          const asked: string[] = (t.w.account.asked = []);
+          expect([why, await t.go("POST", "/versions/2/switch", together(draft, "v4"))]).toEqual([why, no]);
+          expect([why, asked.filter((u) => u.endsWith("/device-signature"))]).toEqual([why, []]);
+          expect([why, live(t), standing(t), began(t.w), t.w.account.confirms ?? []]).toEqual([why, 1, undefined, [], []]);
+        }
+      });
+
       it("sends KIFF no confirm where the switch is refused", async () => {
         const t = await handed();
         await ready(t);
