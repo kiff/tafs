@@ -91,6 +91,8 @@
   "chat.offline.keep_open": "Оставете отворено",
   "chat.offline.language_waiting": "Написаното от вас още не е изпратено. Ако смените езика сега, няма да бъде изпратено.",
   "chat.offline.line": "Няма интернет. Можете да продължите да пишете.",
+  "chat.offline.signout_waiting": "Написаното от вас още не е изпратено. Ако излезете от профила сега, няма да бъде изпратено.",
+  "chat.offline.stay_signed_in": "Оставане в профила",
   "chat.offline.waiting": "Няма интернет. Съобщенията ви ще се изпратят сами, когато се върне.",
   "chat.outcome.approved": "{title}: одобрено от вас, готово",
   "chat.outcome.approved_done": "{title}: одобрено, готово",

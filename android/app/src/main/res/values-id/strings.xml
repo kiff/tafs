@@ -726,6 +726,8 @@
     <string name="chat_offline_keep_open">Tetap buka</string>
     <string name="chat_offline_language_waiting">Yang Anda tulis belum terkirim. Jika Anda mengubah bahasa sekarang, itu tidak akan terkirim.</string>
     <string name="chat_offline_line">Tidak ada internet. Anda bisa terus menulis.</string>
+    <string name="chat_offline_signout_waiting">Yang Anda tulis belum terkirim. Jika Anda keluar sekarang, itu tidak akan terkirim.</string>
+    <string name="chat_offline_stay_signed_in">Tetap masuk</string>
     <string name="chat_offline_waiting">Tidak ada internet. Pesan Anda terkirim sendiri saat internet kembali.</string>
     <string name="chat_outcome_approved">%1$s: disetujui oleh Anda, selesai</string>
     <string name="chat_outcome_approved_done">%1$s: disetujui, selesai</string>

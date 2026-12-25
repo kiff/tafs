@@ -754,6 +754,8 @@
     <string name="chat_offline_keep_open">Lascia aperto</string>
     <string name="chat_offline_language_waiting">Quello che hai scritto non è ancora stato inviato. Se cambi lingua ora, non verrà inviato.</string>
     <string name="chat_offline_line">Nessuna connessione a internet. Puoi continuare a scrivere.</string>
+    <string name="chat_offline_signout_waiting">Quello che hai scritto non è ancora stato inviato. Se esci ora, non verrà inviato.</string>
+    <string name="chat_offline_stay_signed_in">Non uscire</string>
     <string name="chat_offline_waiting">Nessuna connessione a internet. I tuoi messaggi partiranno da soli quando tornerà.</string>
     <string name="chat_outcome_approved">%1$s: approvata da te, fatto</string>
     <string name="chat_outcome_approved_done">%1$s: approvata, fatto</string>

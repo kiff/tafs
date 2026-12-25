@@ -781,6 +781,8 @@ object Words {
       val keepOpen: String get() = Res.s(R.string.chat_offline_keep_open)
       val languageWaiting: String get() = Res.s(R.string.chat_offline_language_waiting)
       val line: String get() = Res.s(R.string.chat_offline_line)
+      val signoutWaiting: String get() = Res.s(R.string.chat_offline_signout_waiting)
+      val staySignedIn: String get() = Res.s(R.string.chat_offline_stay_signed_in)
       val waiting: String get() = Res.s(R.string.chat_offline_waiting)
     }
     object Outcome {

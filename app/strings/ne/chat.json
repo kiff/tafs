@@ -91,6 +91,8 @@
   "chat.offline.keep_open": "खुला राख्नुहोस्",
   "chat.offline.language_waiting": "तपाईंले लेखेको कुरा अझै पठाइएको छैन। अहिले भाषा बदल्नुभयो भने, त्यो पठाइने छैन।",
   "chat.offline.line": "इन्टरनेट छैन। तपाईं लेखिरहन सक्नुहुन्छ।",
+  "chat.offline.signout_waiting": "तपाईंले लेखेको कुरा अझै पठाइएको छैन। अहिले साइन आउट गर्नुभयो भने, त्यो पठाइने छैन।",
+  "chat.offline.stay_signed_in": "साइन इन रहनुहोस्",
   "chat.offline.waiting": "इन्टरनेट छैन। इन्टरनेट फर्केपछि तपाईंका सन्देशहरू आफैँ जान्छन्।",
   "chat.outcome.approved": "{title}: तपाईंले स्वीकृत गर्नुभयो, सम्पन्न",
   "chat.outcome.approved_done": "{title}: स्वीकृत, सम्पन्न",

@@ -94,6 +94,8 @@
   "chat.offline.keep_open": "Atstāt atvērtu",
   "chat.offline.language_waiting": "Tas, ko uzrakstīji, vēl nav nosūtīts. Ja tagad mainīsi valodu, tas netiks nosūtīts.",
   "chat.offline.line": "Nav interneta. Vari turpināt rakstīt.",
+  "chat.offline.signout_waiting": "Tas, ko uzrakstīji, vēl nav nosūtīts. Ja tagad izrakstīsies, tas netiks nosūtīts.",
+  "chat.offline.stay_signed_in": "Neizrakstīties",
   "chat.offline.waiting": "Nav interneta. Tavi ziņojumi aizies paši, kad tas atgriezīsies.",
   "chat.outcome.approved": "{title}: tu apstiprināji, izdarīts",
   "chat.outcome.approved_done": "{title}: apstiprināts, izdarīts",

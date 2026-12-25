@@ -754,6 +754,8 @@
     <string name="chat_offline_keep_open">Оставете отворено</string>
     <string name="chat_offline_language_waiting">Написаното от вас още не е изпратено. Ако смените езика сега, няма да бъде изпратено.</string>
     <string name="chat_offline_line">Няма интернет. Можете да продължите да пишете.</string>
+    <string name="chat_offline_signout_waiting">Написаното от вас още не е изпратено. Ако излезете от профила сега, няма да бъде изпратено.</string>
+    <string name="chat_offline_stay_signed_in">Оставане в профила</string>
     <string name="chat_offline_waiting">Няма интернет. Съобщенията ви ще се изпратят сами, когато се върне.</string>
     <string name="chat_outcome_approved">%1$s: одобрено от вас, готово</string>
     <string name="chat_outcome_approved_done">%1$s: одобрено, готово</string>

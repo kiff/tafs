@@ -954,6 +954,8 @@ export const HELD = Object.freeze({
     "chat.offline.keep_language",
     "chat.offline.keep_open",
     "chat.offline.language_waiting",
+    "chat.offline.signout_waiting",
+    "chat.offline.stay_signed_in",
     "chrome.pictures_admin_off",
     "chrome.pictures_deleting",
     "chrome.pictures_off_all",

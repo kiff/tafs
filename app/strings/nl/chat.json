@@ -91,6 +91,8 @@
   "chat.offline.keep_open": "Open laten",
   "chat.offline.language_waiting": "Wat je schreef is nog niet verstuurd. Als je nu de taal wijzigt, wordt het niet verstuurd.",
   "chat.offline.line": "Geen internet. Je kunt verder schrijven.",
+  "chat.offline.signout_waiting": "Wat je schreef is nog niet verstuurd. Als je nu uitlogt, wordt het niet verstuurd.",
+  "chat.offline.stay_signed_in": "Ingelogd blijven",
   "chat.offline.waiting": "Geen internet. Je berichten gaan vanzelf zodra het terug is.",
   "chat.outcome.approved": "{title}: door jou goedgekeurd, klaar",
   "chat.outcome.approved_done": "{title}: goedgekeurd, klaar",

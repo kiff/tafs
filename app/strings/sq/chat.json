@@ -91,6 +91,8 @@
   "chat.offline.keep_open": "Mbaje hapur",
   "chat.offline.language_waiting": "Ajo që shkruat nuk është dërguar ende. Nëse e ndryshoni gjuhën tani, nuk do të dërgohet.",
   "chat.offline.line": "Nuk ka internet. Mund të vazhdoni të shkruani.",
+  "chat.offline.signout_waiting": "Ajo që shkruat nuk është dërguar ende. Nëse dilni tani, nuk do të dërgohet.",
+  "chat.offline.stay_signed_in": "Qëndroni të identifikuar",
   "chat.offline.waiting": "Nuk ka internet. Mesazhet tuaja do të dërgohen vetë kur të kthehet.",
   "chat.outcome.approved": "{title}: miratuar nga ju, u krye",
   "chat.outcome.approved_done": "{title}: miratuar, u krye",

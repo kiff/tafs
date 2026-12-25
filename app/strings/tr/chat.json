@@ -91,6 +91,8 @@
   "chat.offline.keep_open": "Açık tut",
   "chat.offline.language_waiting": "Yazdıklarınız henüz gönderilmedi. Dili şimdi değiştirirseniz gönderilmeyecek.",
   "chat.offline.line": "İnternet yok. Yazmaya devam edebilirsiniz.",
+  "chat.offline.signout_waiting": "Yazdıklarınız henüz gönderilmedi. Şimdi oturumu kapatırsanız gönderilmeyecek.",
+  "chat.offline.stay_signed_in": "Oturum açık kalsın",
   "chat.offline.waiting": "İnternet yok. Mesajlarınız internet gelince kendiliğinden gider.",
   "chat.outcome.approved": "{title}: siz onayladınız, yapıldı",
   "chat.outcome.approved_done": "{title}: onaylandı, yapıldı",

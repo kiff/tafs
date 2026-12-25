@@ -782,6 +782,8 @@
     <string name="chat_offline_keep_open">להשאיר פתוח</string>
     <string name="chat_offline_language_waiting">מה שכתבת עדיין לא נשלח. אם השפה תשתנה עכשיו, זה לא יישלח.</string>
     <string name="chat_offline_line">אין אינטרנט. אפשר להמשיך לכתוב.</string>
+    <string name="chat_offline_signout_waiting">מה שכתבת עדיין לא נשלח. אם תתבצע יציאה עכשיו, זה לא יישלח.</string>
+    <string name="chat_offline_stay_signed_in">לא לצאת</string>
     <string name="chat_offline_waiting">אין אינטרנט. ההודעות יישלחו מעצמן כשהוא יחזור.</string>
     <string name="chat_outcome_approved">%1$s: אושר על ידך, בוצע</string>
     <string name="chat_outcome_approved_done">%1$s: אושר, בוצע</string>

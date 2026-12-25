@@ -91,6 +91,8 @@
   "chat.offline.keep_open": "Jäta avatuks",
   "chat.offline.language_waiting": "Kirjutatu pole veel saadetud. Kui muudad keelt nüüd, seda ei saadeta.",
   "chat.offline.line": "Internetti pole. Võid edasi kirjutada.",
+  "chat.offline.signout_waiting": "Kirjutatu pole veel saadetud. Kui logid nüüd välja, seda ei saadeta.",
+  "chat.offline.stay_signed_in": "Jää sisse logituks",
   "chat.offline.waiting": "Internetti pole. Sinu sõnumid lähevad ise teele, kui see tagasi on.",
   "chat.outcome.approved": "{title}: sina kinnitasid, tehtud",
   "chat.outcome.approved_done": "{title}: kinnitatud, tehtud",
