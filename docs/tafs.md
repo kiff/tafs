@@ -144,9 +144,8 @@ Every account asks for more, so it takes two runs, by hand:
   every account.
 
 A first run that was run again can't be the one looked at: start a new one. A dry run (the
-default) says everything that's missing at once, and what would change. The daily run
-writes our five accounts only, and waits for no look. When production hasn't yet been
-deployed with main's definitions, it writes nothing and ends green.
+default) says everything that's missing at once, and what would change. A run starts by hand
+and in no other way, so nobody's Coach changes while somebody is trying it.
 
 tafs cloud upgrades exactly the accounts the run names (`upgrade.tenants`). A list that
 names none is refused, never read as every account.
