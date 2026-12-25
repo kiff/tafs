@@ -96,7 +96,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   const outcomes = new Map<string, { outcome: string; reason?: string }>();
   /** A kiff/agents from before a result's `check` and `waits_for_start`: it refuses the field, as its strict decoder does. */
   // refusesCards: kiff/agents before agents#465, which refused to cancel a run paused on a card (409 paused_run).
-  const old = { rejectCheck: false, refusesCards: true };
+  const old = { rejectCheck: false, rejectLook: false, refusesCards: true };
   /** The paused list ended before its last page. */
   const cut = { paused: false };
   /** Accounts whose tafs wait for credits: every run they start is refused with this code, as kiff/agents does on KIFF's word. */
@@ -867,7 +867,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     async answerResult(tenant, agent, id, card, outcome) {
       calls.push(`answerResult ${agent} ${id} ${card} ${JSON.stringify(outcome)}`);
       failing("answerResult");
-      if (old.rejectCheck && "taf_id" in outcome && ("check" in outcome || "waits_for_start" in outcome)) throw new AgentsError(400, "a result's answer is {\"taf_id\": \"…\"}, {\"version\": n} or {\"failed\": \"<why>\"}");
+      if ("taf_id" in outcome && ((old.rejectCheck && ("check" in outcome || "waits_for_start" in outcome)) || ((old.rejectCheck || old.rejectLook) && "look" in outcome))) throw new AgentsError(400, "a result's answer is {\"taf_id\": \"…\"}, {\"version\": n} or {\"failed\": \"<why>\"}");
       const r = runs.find((x) => x.tenant === tenant && x.agent === agent && x.id === id);
       const q = r?.status === "PAUSED" ? (r.requirements ?? []).find((x) => x.kind === "card" && !x.answered && (x.input as { id?: string; type?: string })?.id === card && (x.input as { type?: string }).type === "result") : undefined;
       if (!r || !q) throw new AgentsError(409, "no card of this run waits for an answer by that id", undefined, "card_not_waiting");
