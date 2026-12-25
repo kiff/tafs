@@ -63,13 +63,12 @@ struct ShareLine: View {
         }) { model.person($0)?.label ?? $0 }
     }
 
-    /// `you` says whether a subject is the person reading the line. `groups` is nil until they're read. What isn't known
-    /// is never told as "Not shared", nor left out of the names: without the groups, or with a group they don't hold,
-    /// the line says it's still being read.
+    /// `you` says whether a subject is the person reading the line. `groups` is nil until they're read, and
+    /// until then the line says it's being read. Read, and without a group the taf is shared with, it says nothing: that's
+    /// neither "Not shared" nor the names of the others alone.
     static func sharedWith(_ shares: [KIFFClient.Share]?, groups: [KIFFClient.Group]?, you: (String) -> Bool = { _ in false }, label: (String) -> String) -> String {
-        guard let shares, let groups, shares.allSatisfy({ s in s.group == nil || groups.contains { $0.id == s.group } }) else {
-            return Words.People.sharing
-        }
+        guard let shares, let groups else { return Words.People.sharing }
+        guard shares.allSatisfy({ s in s.group == nil || groups.contains { $0.id == s.group } }) else { return "" }
         // Shared with KIFF's default group alone: its own sentence, so the languages that inflect it read right.
         if let g = shares.first?.group, shares.count == 1, groups.first(where: { $0.id == g })?.everyone == true {
             return Words.People.sharedWithEveryone

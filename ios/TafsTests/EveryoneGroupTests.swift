@@ -49,8 +49,8 @@ final class EveryoneGroupTests: XCTestCase {
         let support = KIFFClient.Share(group: "grp_support"), ana = KIFFClient.Share(subject: "ana@acme.test")
         XCTAssertEqual(ShareLine.sharedWith([support], groups: nil) { $0 }, Words.People.sharing, "the groups aren't read")
         XCTAssertEqual(ShareLine.sharedWith([], groups: nil) { $0 }, Words.People.sharing)
-        XCTAssertEqual(ShareLine.sharedWith([support], groups: []) { $0 }, Words.People.sharing, "a group they don't hold")
-        XCTAssertEqual(ShareLine.sharedWith([ana, support], groups: []) { $0 }, Words.People.sharing, "Ana isn't all of them")
+        XCTAssertEqual(ShareLine.sharedWith([support], groups: []) { $0 }, "", "read, and without that group")
+        XCTAssertEqual(ShareLine.sharedWith([ana, support], groups: []) { $0 }, "", "Ana isn't all of them")
         XCTAssertEqual(ShareLine.sharedWith([ana], groups: []) { $0 }, Words.People.sharedWithPrefix + "ana@acme.test", "read, and none")
         XCTAssertEqual(ShareLine.sharedWith([], groups: []) { $0 }, Words.People.notShared)
     }
