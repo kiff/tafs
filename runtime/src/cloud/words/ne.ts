@@ -2,6 +2,7 @@ import type { Words } from "./en.js";
 
 // A taf's days by the language's own names, joined as it joins a list (dial_weekly_at, dial_every_on).
 const list = (xs: string[]) => new Intl.ListFormat("ne", { type: "conjunction" }).format(xs);
+const nums = (days: number[]) => days.map((d) => ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][d] ?? "sun");
 const days = (codes: string[]) =>
   codes.map((c) => new Intl.DateTimeFormat("ne", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2023, 0, 1 + Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c))))));
 
@@ -279,4 +280,10 @@ export const ne: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from} देखि ${between.to} सम्म` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `एक पटक, ${day}, ${time} बजे`,
+  dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `${from} देखि ${to} सम्म हरेक ${n} मिनेटमा${weekdays ? ", कार्यदिनहरूमा" : ""}`,
+  dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} ${t} बजे`,
+  dial_next: (t: string) => `, अर्को ${t}`,
+  dial_paused_after: ", रोकिएको",
+  dial_checks_first: "पहिले नयाँ काम छ कि छैन जाँच्छ",
+  dial_checks: (operation: string, every: string) => `${every} ${operation} जाँच्छ, र नयाँ कुरामा मात्र काम गर्छ`,
 };

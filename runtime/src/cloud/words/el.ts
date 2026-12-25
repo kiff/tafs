@@ -2,6 +2,7 @@ import type { Words } from "./en.js";
 
 // A taf's days by the language's own names, joined as it joins a list (dial_weekly_at, dial_every_on).
 const list = (xs: string[]) => new Intl.ListFormat("el", { type: "conjunction" }).format(xs);
+const nums = (days: number[]) => days.map((d) => ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][d] ?? "sun");
 const days = (codes: string[]) =>
   codes.map((c) => new Intl.DateTimeFormat("el", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2023, 0, 1 + Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c))))));
 
@@ -279,4 +280,10 @@ export const el: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` από ${between.from} έως ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Μία φορά, ${day}, στις ${time}`,
+  dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Κάθε ${n} λεπτά από ${from} έως ${to}${weekdays ? " τις καθημερινές" : ""}`,
+  dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} στις ${t}`,
+  dial_next: (t: string) => `, επόμενη ${t}`,
+  dial_paused_after: ", σε παύση",
+  dial_checks_first: "ελέγχει πρώτα για νέα δουλειά",
+  dial_checks: (operation: string, every: string) => `Ελέγχει το ${operation} ${every} και δουλεύει μόνο με ό,τι είναι νέο`,
 };

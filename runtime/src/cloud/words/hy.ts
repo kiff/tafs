@@ -2,6 +2,7 @@ import type { Words } from "./en.js";
 
 // A taf's days by the language's own names, joined as it joins a list (dial_weekly_at, dial_every_on).
 const list = (xs: string[]) => new Intl.ListFormat("hy", { type: "conjunction" }).format(xs);
+const nums = (days: number[]) => days.map((d) => ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][d] ?? "sun");
 const days = (codes: string[]) =>
   codes.map((c) => new Intl.DateTimeFormat("hy", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2023, 0, 1 + Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c))))));
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -280,4 +281,10 @@ export const hy: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from}-ից մինչև ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Մեկ անգամ, ${day}, ժամը ${time}`,
+  dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Ամեն ${n} րոպեն մեկ՝ ${from}-ից մինչև ${to}${weekdays ? ", աշխատանքային օրերին" : ""}`,
+  dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} ժամը ${t}`,
+  dial_next: (t: string) => `, հաջորդը՝ ${t}`,
+  dial_paused_after: ", դադարեցված",
+  dial_checks_first: "նախ ստուգում է նոր աշխատանքը",
+  dial_checks: (operation: string, every: string) => `Ստուգում է ${operation}-ը ${every} և աշխատում է միայն նորի վրա`,
 };

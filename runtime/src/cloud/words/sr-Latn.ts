@@ -2,6 +2,7 @@ import type { Words } from "./en.js";
 
 // A taf's days by the language's own names, joined as it joins a list (dial_weekly_at, dial_every_on).
 const list = (xs: string[]) => new Intl.ListFormat("sr-Latn", { type: "conjunction" }).format(xs);
+const nums = (days: number[]) => days.map((d) => ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][d] ?? "sun");
 const days = (codes: string[]) =>
   codes.map((c) => new Intl.DateTimeFormat("sr-Latn", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2023, 0, 1 + Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c))))));
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -280,4 +281,10 @@ export const srLatn: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` od ${between.from} do ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Jednom, ${day} u ${time}`,
+  dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Svakih ${n} minuta od ${from} do ${to}${weekdays ? " radnim danima" : ""}`,
+  dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} u ${t}`,
+  dial_next: (t: string) => `, sledeće ${t}`,
+  dial_paused_after: ", pauzirano",
+  dial_checks_first: "prvo proverava ima li novog posla",
+  dial_checks: (operation: string, every: string) => `Proverava ${operation} ${every} i radi samo na onome što je novo`,
 };

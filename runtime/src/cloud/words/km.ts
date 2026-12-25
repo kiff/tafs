@@ -2,6 +2,7 @@ import type { Words } from "./en.js";
 
 // A taf's days by the language's own names, joined as it joins a list (dial_weekly_at, dial_every_on).
 const list = (xs: string[]) => new Intl.ListFormat("km", { type: "conjunction" }).format(xs);
+const nums = (days: number[]) => days.map((d) => ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][d] ?? "sun");
 const days = (codes: string[]) =>
   codes.map((c) => new Intl.DateTimeFormat("km", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2023, 0, 1 + Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c))))));
 
@@ -279,4 +280,10 @@ export const km: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` ពី ${between.from} ដល់ ${between.to}` : ""}${codes.length ? ` ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `ម្តង នៅ ${day} ម៉ោង ${time}`,
+  dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `រៀងរាល់ ${n} នាទី ពី ${from} ដល់ ${to}${weekdays ? " នៅថ្ងៃធ្វើការ" : ""}`,
+  dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} ម៉ោង ${t}`,
+  dial_next: (t: string) => `, បន្ទាប់ ${t}`,
+  dial_paused_after: ", បានផ្អាក",
+  dial_checks_first: "ពិនិត្យរកការងារថ្មីជាមុនសិន",
+  dial_checks: (operation: string, every: string) => `ពិនិត្យ ${operation} ${every} ហើយធ្វើការតែលើអ្វីដែលថ្មី`,
 };

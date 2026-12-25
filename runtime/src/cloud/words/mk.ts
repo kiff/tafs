@@ -2,6 +2,7 @@ import type { Words } from "./en.js";
 
 // A taf's days by the language's own names, joined as it joins a list (dial_weekly_at, dial_every_on).
 const list = (xs: string[]) => new Intl.ListFormat("mk", { type: "conjunction" }).format(xs);
+const nums = (days: number[]) => days.map((d) => ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][d] ?? "sun");
 const days = (codes: string[]) =>
   codes.map((c) => new Intl.DateTimeFormat("mk", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2023, 0, 1 + Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c))))));
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -280,4 +281,10 @@ export const mk: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` од ${between.from} до ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Еднаш, на ${day} во ${time}`,
+  dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Секои ${n} минути од ${from} до ${to}${weekdays ? " во работните денови" : ""}`,
+  dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} во ${t}`,
+  dial_next: (t: string) => `, следно ${t}`,
+  dial_paused_after: ", паузирано",
+  dial_checks_first: "прво проверува дали има нова работа",
+  dial_checks: (operation: string, every: string) => `Го проверува ${operation} ${every} и работи само на она што е ново`,
 };
