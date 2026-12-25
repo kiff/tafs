@@ -5,7 +5,7 @@
  */
 import type { Schedule } from "./agents.js";
 import type { ResultPlace } from "./handler.js";
-import { triggerOnly, type Check, plannedOf, type Trigger, triggerOf, triggerWords, placedWords, hasHour, sameAppEvent } from "./triggers.js";
+import { triggerOnly, type Check, plannedOf, type Trigger, triggerOf, triggerWords, placedWords, hasHour, onceOver, sameAppEvent } from "./triggers.js";
 import { placeWords, type VendorPlace } from "./places.js";
 import { timeIn } from "./work.js";
 import { placeOfZone } from "./zonetime.js";
@@ -284,15 +284,16 @@ export function knobOf(input: KnobInput): Knob {
   if (!k.unscheduled && k.schedule && (!k.setting || timed.length)) {
     const s = k.schedule;
     const next = s.enabled && s.next ? w.dial_next(timeIn(s.next, own, k.now, lang)) : "";
-    const stops = k.setting ? timed.map((t) => ({ trigger: t, ...wordsOf(t, lang) })) : [{ trigger: fromSchedule, ...cronWords(s.cron, lang) }];
+    const stops = k.setting ? timed.map((t) => ({ trigger: t, ...wordsOf(t, lang, k.now) })) : [{ trigger: fromSchedule, ...(fromSchedule?.form === "once" ? wordsOf(fromSchedule, lang, k.now) : cronWords(s.cron, lang)) }];
+    const paused = !s.enabled && !onceOver(s, k.now);
     for (const [i, t] of stops.entries()) {
       // The scheduler says when the taf's own schedule fires next; that's the first trigger's.
       const first = check && t.trigger?.kind !== "app_check" ? ` · ${w.dial_checks_first}` : "";
       const day = i === 0 && k.limitsADay && own !== k.zone ? ` \u00b7 ${w.card_day(placeOfZone(k.zone, lang))}` : "";
       const place = (t.trigger && hasHour(t.trigger) ? ` \u00b7 ${placeOfZone(own, lang)}` : "") + day;
-      const words = s.enabled ? `${t.words}${i === 0 ? next : ""}${place}${first}` : `${t.words}${w.dial_paused_after}${place}${first}`;
+      const words = paused ? `${t.words}${w.dial_paused_after}${place}${first}` : `${t.words}${i === 0 ? next : ""}${place}${first}`;
       wakes.push({ id: i === 0 ? "trg_schedule" : `trg_${i + 1}`, kind: t.trigger?.kind === "app_check" ? "app_check" : "schedule", label: t.label, words,
-        on: s.enabled, state: s.enabled ? t.label : w.dial_paused, ...(t.trigger ? { trigger: t.trigger } : {}) });
+        on: s.enabled, state: paused ? w.dial_paused : t.label, ...(t.trigger ? { trigger: t.trigger } : {}) });
     }
   }
   // Any connected app's event the live version wakes on: its own stop, named as the owner picked it.
@@ -520,12 +521,12 @@ function checkedWords(t: Trigger, check: Check | undefined, zone: string | undef
 }
 
 /** A trigger's word on the ring and its line. */
-function wordsOf(t: Trigger, lang: Lang = "en"): { label: string; words: string } {
+function wordsOf(t: Trigger, lang: Lang, now: Date): { label: string; words: string } {
   const w = wordsIn(lang);
-  if (t.kind === "app_check") return { label: w.dial_check, words: triggerWords(t, lang) };
+  if (t.kind === "app_check") return { label: w.dial_check, words: triggerWords(t, lang, now) };
   const label = t.form === "every" ? everyLabel(lang, t.every_minutes ?? 0) : t.form === "weekdays" ? w.dial_weekdays : t.form === "monthly" || t.form === "monthly_last_day" ? w.dial_monthly
     : t.form === "once" ? w.dial_once : t.form === "weekly" ? w.dial_weekly : t.form === "times_a_day" ? w.dial_n_a_day(t.times?.length ?? 0) : t.at ?? w.dial_schedule;
-  return { label, words: triggerWords(t, lang) };
+  return { label, words: triggerWords(t, lang, now) };
 }
 
 /** The calendar day of an instant in zone, as YYYY-MM-DD: what "today" means for the rim. */

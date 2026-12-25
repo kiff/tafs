@@ -4904,6 +4904,43 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(TIMED_FIRINGS_A_DAY).toBe(24);
   });
 
+  it("sets a job for one date to work once, on that day in its person's place, and runs nothing before it", async () => {
+    const { check: _check, tools: _tools, cron: _cron, ...base } = BODY;
+    const greeting = { ...base, name: "Greeting", kickoff: "Write the greeting in your chat.", once: "2026-12-26T09:00", timezone: "Europe/Paris" };
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+    for (const [bad, words] of [
+      [{ ...greeting, cron: "0 9 26 12 *" }, "send one of them"],
+      [{ ...greeting, unscheduled: true }, "leave unscheduled out"],
+      [{ ...greeting, check: WORK_CHECK, tools: [WORK_TOOL] }, "checks nothing first"],
+      [{ ...greeting, once: "2026-12-26" }, "once is a date and time"],
+      [{ ...greeting, once: "26 December at 9" }, "once is a date and time"],
+      // No such day, and an hour the clocks jump over.
+      [{ ...greeting, once: "2027-02-30T09:00" }, "there is no 2027-02-30T09:00 in Europe/Paris"],
+      [{ ...greeting, once: "2027-03-28T02:30" }, "there is no 2027-03-28T02:30 in Europe/Paris"],
+      // It's 11:00 in Paris: ten there has passed, though it's still to come by UTC's clock.
+      [{ ...greeting, once: "2026-10-29T10:30" }, "2026-10-29T10:30 in Europe/Paris has passed: ask the person for another day or hour"],
+      [{ ...greeting, once: "2025-12-26T09:00" }, "has passed"],
+    ] as const) {
+      const refused = await call(w, "POST", "/v1/tafs", { token: "ana", body: bad });
+      expect(refused.status, JSON.stringify(bad)).toBe(400);
+      expect(refused.body.error, JSON.stringify(bad)).toContain(words);
+    }
+    expect(w.agents.calls).toEqual([]);
+    const r = await call(w, "POST", "/v1/tafs", { token: "ana", body: greeting });
+    expect(r).toMatchObject({ status: 200, body: { session: null, taf: { status: "active" } } });
+    expect(w.agents.schedules.get(`t_acme|${NEW}`)).toMatchObject({ kind: "once", cron: "", at: "2026-12-26T08:00:00Z", time_zone: "Europe/Paris", enabled: true });
+    expect(w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([]);
+    // Its day over, kiff/agents has turned its schedule off: nobody paused it, so it doesn't read as paused, unless they do.
+    const status = async () => (await call(w, "GET", "/v1/tafs", { token: "ana" })).body.tafs.find((t: { id: string }) => t.id === NEW).status;
+    Object.assign(w.agents.schedules.get(`t_acme|${NEW}`)!, { enabled: false, next: undefined });
+    expect(await status()).toBe("paused");
+    w.now = new Date("2026-12-26T08:05:00Z");
+    expect(await status()).toBe("active");
+    w.tafs.held.set(`t_acme#${NEW}`, { ...w.tafs.held.get(`t_acme#${NEW}`)!, paused: true });
+    expect(await status()).toBe("paused");
+  });
+
   it("starts a timed job of its own on its schedule with no check, at most once an hour", async () => {
     const w = world();
     w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
@@ -4915,7 +4952,7 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
       [{ ...reminder, unscheduled: true }, "leave unscheduled out"],
       [{ ...reminder, cron: "*/30 * * * *" }, "at most once an hour"],
       [{ ...reminder, cron: "0,30 9 * * *" }, "at most once an hour"],
-      [(({ cron: _c, ...r }) => r)(reminder), "says when it runs (cron)"],
+      [(({ cron: _c, ...r }) => r)(reminder), "says when it runs (cron, or once for one date)"],
     ] as const) {
       const refused = await call(w, "POST", "/v1/tafs", { token: "ana", body: bad });
       expect(refused.status, JSON.stringify(bad)).toBe(400);
@@ -5838,7 +5875,7 @@ describe("improving a taf (kiff/tafs#107)", () => {
     expect(monthly).toContain("- On the last day of each month at 09:00 (Europe/Paris): on");
     expect(monthly.slice(0, monthly.indexOf("[tafs time zone]"))).not.toContain("cron");
     await w.agents.api.updateSchedule("t_acme", { ...own, kind: "once", cron: "", at: "2026-12-10T08:00:00Z", time_zone: "Europe/Paris" });
-    expect(await first()).toContain("- Once, on 2026-12-10 at 09:00 (Europe/Paris): on");
+    expect(await first()).toContain("- Once, on 10 December at 09:00 (Europe/Paris): on");
     // Every timetable it has (a dial's second writes <taf>-t2), and never its own one-off follow-ups.
     await w.agents.api.updateSchedule("t_acme", { ...own, kind: "cron", cron: "0 9 * * 1-5", time_zone: "Europe/Paris" });
     await w.agents.api.createSchedule("t_acme", { id: `${RAE}-t2`, agent: RAE, cron: "0 10 * * 6", time_zone: "Europe/Paris", input: own.input, enabled: true });
@@ -9941,6 +9978,22 @@ describe("Coach's result, handed over by tafs cloud", () => {
       expect(w.tafs.held.get(`t_acme#${NEW}`)).toMatchObject({ waits: true });
       expect(answer()).toEqual({ answer: { taf_id: NEW, ...(older ? {} : { waits_for_start: true }) }, answered_by: "tafs cloud" });
     }
+  });
+
+  it("makes the taf Coach hands over for one date once, and tells Coach when that date has passed", async () => {
+    const made = async (once: string) => {
+      const { w, note, answer } = await paused({ type: "result", id: "done", text: "Ready.", taf: { agent: "refunds-x", name: "Greeting", draft: "drf_s1", kickoff: "Write the greeting.", once } });
+      w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x", waits: true });
+      w.agents.access.set("u_ana", { cards_manage: true });
+      await note();
+      return { w, answer: answer() };
+    };
+    const ok = await made("2026-12-26T09:00");
+    expect(ok.answer!.answer).toMatchObject({ taf_id: NEW, waits_for_start: true });
+    expect(ok.w.agents.schedules.get(`t_acme|${NEW}`)).toMatchObject({ kind: "once", cron: "", enabled: false });
+    const passed = await made("2025-12-26T09:00");
+    expect(JSON.stringify(passed.answer)).toContain("has passed: ask the person for another day or hour");
+    expect(passed.w.agents.schedules.has(`t_acme|${NEW}`)).toBe(false);
   });
 
   // Nobody's told a taf is ready before its own app answered it once (firstLook).
@@ -17073,17 +17126,20 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     manage_needed: { status: 403, needs: "Only someone who can manage it can start it.", manages: false, offers: false },
     no_plan: { status: 409, needs: "Choose a plan to start it.", opts: { balance: "none" } },
     ai_consent_required: { status: 409, needs: "Paused: no one has allowed AI use for this taf's runs yet. It goes on once someone who manages tafs allows it in Account.", consent: true },
+    time_passed: { status: 409, needs: "That time has passed. Coach can give it a new one.", passed: true, offers: false },
     look_refused: { status: 409, needs: "Its app refused the first thing it tried to read, so it isn't ready yet. Coach can tell you what to do.", refusedLook: true, offers: false },
     // Known only from a tap on an older card: the card read next says it (below). An answered one has nothing left to tap.
     start_changed: {}, card_not_waiting: {},
     // Known only once the tap is on its way: KIFF's own refusal, or a Start cut off (above).
     start_failed: {},
-  } as Record<string, { status?: number; needs?: string; token?: string; offers?: boolean; unread?: boolean; manages?: false; consent?: boolean; refusedLook?: boolean; opts?: { planUnread?: boolean; balance?: string } }>;
+  } as Record<string, { status?: number; needs?: string; token?: string; offers?: boolean; unread?: boolean; manages?: false; consent?: boolean; refusedLook?: boolean; passed?: boolean; opts?: { planUnread?: boolean; balance?: string } }>;
 
   it("says on the card, before any tap, whatever a tap on its Start would be refused for, in the refusal's own words", async () => {
     for (const [code, c] of Object.entries(REFUSALS).filter(([, x]) => x.needs)) {
       const t = await waiting(c.opts);
+      if (c.passed) Object.assign(t.w.agents.schedules.get(`t_acme|${t.BO}`)!, { kind: "once", cron: "", at: "2026-10-29T10:30:00Z" });
       const value = await t.start();
+      if (c.passed) t.w.now = new Date("2026-10-29T10:30:00Z");
       if (c.unread) t.w.agents.api.versions = async () => { throw new AgentsError(503, "down"); };
       if (c.consent) {
         Object.assign(t.deps, { aiConsent: true });
@@ -17143,6 +17199,33 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
       t.w.tafs.held.set(`t_acme#${t.BO}`, { ...plain, unscheduled: undefined, untimed: undefined, ...own } as never);
       expect(await text(), JSON.stringify(own)).toBe(LINE);
     }
+  });
+
+  it("says the one day a taf is for, and its tap runs nothing before that day", async () => {
+    const t = await waiting();
+    const own = () => t.w.agents.schedules.get(`t_acme|${t.BO}`)!;
+    Object.assign(own(), { kind: "once", cron: "", at: "2026-12-26T08:00:00Z" });
+    const text = async (headers: Record<string, string> = {}) => (await t.read(headers)).component.text as string;
+    expect(await text()).toBe("Start Bo? Version 1. Once you start it, its work is real. Once, on 26 December at 09:00 · Central European Time.");
+    expect(await text({ "Accept-Language": "de" })).toMatch(/ Einmal, am 26\. Dezember um 09:00 · Mitteleuropäische Zeit\.$/);
+    expect(await text({ "Accept-Language": "ja" })).toMatch(/1回のみ、12月26日 09:00 · .*。$/);
+    expect(await t.answer(await t.start())).toMatchObject({ status: 200 });
+    expect(own()).toMatchObject({ enabled: true, kind: "once", at: "2026-12-26T08:00:00Z" });
+    expect(t.w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([]);
+    expect(t.w.tafs.held.get(`t_acme#${t.BO}`)).not.toHaveProperty("waits");
+    // Coach isn't told that something went wrong: nothing was to run.
+    expect(await t.coach.get(coachKeys.notes("t_acme", "u_ana"))).toBeUndefined();
+  });
+
+  it("starts the timetable that comes back at the tap, and not the one for a single day beside it", async () => {
+    const t = await waiting();
+    Object.assign(t.w.agents.schedules.get(`t_acme|${t.BO}`)!, { kind: "once", cron: "", at: "2026-12-26T08:00:00Z" });
+    const second = { id: `${t.BO}-t2`, agent: t.BO, cron: "0 17 * * 5", time_zone: "Europe/Paris", input: "Answer the new leads.", enabled: false };
+    await t.w.agents.api.createSchedule("t_acme", second);
+    t.w.tafs.held.set(`t_acme#${t.BO}`, { ...t.w.tafs.held.get(`t_acme#${t.BO}`)!, scheduleIds: [second.id] });
+    expect((await t.read()).component.text).toContain(" Once, on 26 December at 09:00 · Friday at 17:00 · Central European Time, and for the first time as soon as you start it.");
+    expect((await t.answer(await t.start())).status).toBe(200);
+    expect(t.w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([`trigger ${second.id}`]);
   });
 
   it("names every timetable the tap switches on, and starts nothing by another than the card named", async () => {

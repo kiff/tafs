@@ -551,6 +551,7 @@ export const ja: Words = {
   start_changed: (name: string) => `タップしたカードの後に${name}が変わりました。開始する前に、このカードを読んでください。`,
   start_by_manager: "開始できるのは、管理できる人だけです。",
   start_look_refused: "アプリが最初の読み取りを拒否したため、まだ準備ができていません。どうすればよいかはCoachがお伝えします。",
+  start_time_passed: "その日時はもう過ぎています。新しい日時はCoachが設定できます。",
   start_failed: "今は開始できませんでした。少し待ってからもう一度お試しいただくか、Coachに確認を頼んでください。",
   start_on_phone: "この端末では閲覧のみできます。スマートフォンで開始してください。",
   work_from_chat: "チャットから動作",
@@ -935,7 +936,7 @@ export const ja: Words = {
   dial_weekly_at: (codes: string[], t: string) => `毎週${list(codes.map((c) => day(code(c), "long")))}の${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${codes.length ? `${list(codes.map((c) => day(code(c), "long")))}の` : ""}${between ? `${between.from}～${between.to}に` : ""}${every}`,
-  dial_once_on: (date: string) => `1回のみ、${date.replace("T", " ")}`,
+  dial_once_on: (day: string, time: string) => `1回のみ、${day} ${time}`,
   dial_wakes_door: "窓口へのメッセージで起動",
   dial_wakes_vendor: "提供元のイベントで起動",
   dial_checks: (operation: string, every: string) => `${every}${operation}をチェックし、新しいものだけを処理します`,

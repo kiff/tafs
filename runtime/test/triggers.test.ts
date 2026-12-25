@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { checkOf, instantIn, nearestEvery, plannedOf, schedulesOf, TriggerError, triggerOf, type Trigger } from "../src/cloud/triggers.js";
+import { checkOf, instantIn, nearestEvery, onceOver, plannedOf, schedulesOf, stillToCome, TriggerError, triggerOf, triggerWords, type Trigger } from "../src/cloud/triggers.js";
+import { type Lang, LANGUAGES } from "../src/cloud/words/index.js";
 
 const crons = (t: Trigger, busy?: "skip" | "latest") => schedulesOf(t, busy).map((s) => s.cron ?? s.at);
 
@@ -91,6 +92,30 @@ describe("a schedule read back as the dial's form", () => {
   it("a once time is read in the account's zone", () => {
     const at = instantIn("2026-11-05T09:00", "Europe/Paris");
     expect(triggerOf({ cron: "", kind: "once", at }, "Europe/Paris")).toEqual({ kind: "schedule", form: "once", date: "2026-11-05T09:00" });
+  });
+
+  it("says a once time's day as people write it in each language, with its year only when it isn't this one", () => {
+    const now = new Date("2026-10-29T10:00:00Z");
+    const said = (date: string, lang: Lang) => triggerWords({ kind: "schedule", form: "once", date }, lang, now);
+    expect(said("2026-12-26T09:00", "en")).toBe("Once, on 26 December at 09:00");
+    expect(said("2027-01-08T09:00", "en")).toBe("Once, on 8 January 2027 at 09:00");
+    expect(said("2026-12-26T09:00", "de")).toBe("Einmal, am 26. Dezember um 09:00");
+    expect(said("2026-12-26T09:00", "es")).toBe("Una vez, el 26 de diciembre a las 09:00");
+    expect(said("2026-12-26T09:00", "it")).toBe("Una volta, il 26 dicembre alle 09:00");
+    expect(said("2026-12-08T09:00", "it")).toBe("Una volta, l'8 dicembre alle 09:00");
+    expect(said("2026-12-26T09:00", "ja")).toBe("1回のみ、12月26日 09:00");
+    expect(said("2026-12-26T09:00", "pt-BR")).toBe("Uma vez, em 26 de dezembro às 09:00");
+    // No language shows the day as a machine writes it.
+    for (const lang of LANGUAGES) expect(said("2026-12-26T09:00", lang), lang).not.toMatch(/2026|-12-|undefined/);
+  });
+
+  it("a once time can still come a minute ahead, and is over from its minute on; a time that comes back never is", () => {
+    const now = new Date("2026-10-29T10:00:00Z");
+    expect(stillToCome("2026-10-29T10:01:00Z", now)).toBe(true);
+    expect(stillToCome("2026-10-29T10:00:59Z", now)).toBe(false);
+    expect(onceOver({ kind: "once", at: "2026-10-29T10:00:00Z" }, now)).toBe(true);
+    expect(onceOver({ kind: "once", at: "2026-10-29T10:01:00Z" }, now)).toBe(false);
+    expect(onceOver({ kind: "cron" }, now)).toBe(false);
   });
 
   it("a schedule the dial can't set has no form", () => {

@@ -432,6 +432,7 @@ export const ptBR: Partial<Words> = {
   start_changed: (name: string) => `${name} mudou desde o cartão em que você tocou. Leia este antes de iniciá-lo.`,
   start_by_manager: "Só quem pode gerenciá-lo pode iniciá-lo.",
   start_look_refused: "O aplicativo dele recusou a primeira leitura, então ele ainda não está pronto. O Coach pode dizer o que fazer.",
+  start_time_passed: "Esse horário já passou. O Coach pode dar outro a ele.",
   start_failed: "Não foi possível iniciá-lo agora. Tente novamente daqui a pouco ou peça ao Coach para verificar.",
   start_on_phone: "Este dispositivo só permite ver. Inicie no seu celular.",
   unanswered_many_halted: (messages, mf, events, ef) =>
@@ -487,6 +488,7 @@ export const ptBR: Partial<Words> = {
   unit_card_none: (unit) => `Seu Card não tem limite em ${unit}.`,
   unit_coach: (unit, title, taf, card) => `Adiciona um limite em ${unit} a ${title} para ${taf}. ${card} Lê primeiro seu Card atual e me pede para aprovar a alteração.`,
   checked_halted: "Está bloqueado, ou sua conta está: nada foi lido.",
+  dial_once_on: (day, time) => `Uma vez, em ${day} às ${time}`,
   dial_an_app_event: "um evento de um app",
   dial_place_you_words: "Mostra cada resultado no app",
   dial_working: (n) => `${n} em andamento`,
