@@ -40,18 +40,18 @@ final class HaltTests: XCTestCase {
     func testHaltsInOneTapAndReadsHaltedOnlyOnceAllHoldIt() async throws {
         let signer = FaceIDSigner()
         let (model, rae) = try await signedIn(signer: signer)
-        XCTAssertEqual(model.haltState(rae).state, .running)
+        XCTAssertNil(model.haltState(rae), "not read yet: never said to run")
 
         StubProtocol.responses["POST /v1/tafs/depl_1/halt"] = (200, Self.halting)
         await model.halt(rae)
-        XCTAssertEqual(model.haltState(rae).state, .halting, "planque hasn't confirmed: not halted yet")
+        XCTAssertEqual(model.haltState(rae)?.state, .halting, "planque hasn't confirmed: not halted yet")
         XCTAssertTrue(signer.prompts.isEmpty, "halting asks for no Face ID")
         XCTAssertEqual(sent("POST", "/v1/tafs/depl_1/halt").count, 1)
         XCTAssertNil(sent("POST", "/v1/tafs/depl_1/halt").first?.value(forHTTPHeaderField: "KIFF-Device-Signature"))
 
         StubProtocol.responses["GET /v1/tafs/depl_1/halt"] = (200, Self.halted)
         await model.refreshHalt(rae)
-        let h = model.haltState(rae)
+        let h = try XCTUnwrap(model.haltState(rae))
         XCTAssertEqual(h.state, .halted)
         XCTAssertTrue(h.runtime && h.kiff && h.planque)
     }
@@ -74,7 +74,7 @@ final class HaltTests: XCTestCase {
             return "\(m) \(r.url?.path ?? "")"
         }
         XCTAssertEqual(order, ["POST /v1/tafs/depl_1/halt", "POST /v1/agents/rae-k3f9/resume", "DELETE /v1/tafs/depl_1/halt"])
-        XCTAssertEqual(model.haltState(rae).state, .running)
+        XCTAssertEqual(model.haltState(rae)?.state, .running)
         XCTAssertNil(model.kiff.setupSigner)
     }
 
@@ -88,7 +88,7 @@ final class HaltTests: XCTestCase {
         let resumed = await model.resumeHalt(rae)
         XCTAssertFalse(resumed)
         XCTAssertTrue(sent("DELETE", "/v1/tafs/depl_1/halt").isEmpty)
-        XCTAssertEqual(model.haltState(rae).state, .halted)
+        XCTAssertEqual(model.haltState(rae)?.state, .halted)
         XCTAssertTrue(model.lastError?.hasPrefix("KIFF didn't resume Rae") == true, model.lastError ?? "")
         XCTAssertEqual(model.haltError(rae), model.lastError, "the error is available on the Halt screen itself")
     }
@@ -124,18 +124,18 @@ final class HaltTests: XCTestCase {
         let (model, _) = try await signedIn(signer: signer)
         StubProtocol.responses["POST /v1/halt"] = (200, Self.halted)
         await model.halt(nil)
-        XCTAssertEqual(model.haltState(nil).state, .halted)
+        XCTAssertEqual(model.haltState(nil)?.state, .halted)
         StubProtocol.responses["POST /v1/resume"] = (200, #"{"state":"running"}"#)
         StubProtocol.responses["DELETE /v1/halt"] = (200, Self.running)
         let resumed = await model.resumeHalt(nil)
         XCTAssertTrue(resumed, model.lastError ?? "")
         XCTAssertEqual(signer.prompts, ["tafs.resume.v1|t_01|*"])
         XCTAssertNotNil(sent("POST", "/v1/resume").first?.value(forHTTPHeaderField: "KIFF-Device-Signature"))
-        XCTAssertEqual(model.haltState(nil).state, .running)
+        XCTAssertEqual(model.haltState(nil)?.state, .running)
     }
 
     /// A model signed in to an account whose home list is `home`, with the account's halt as `halt`.
-    private func signedIn(home: String, halt: String) async -> AppModel {
+    private func signedIn(home: String, halt: String, answers: Int = 200) async -> AppModel {
         StubProtocol.responses = [:]
         StubProtocol.thenRespond = [:]
         StubProtocol.sent = []
@@ -147,7 +147,7 @@ final class HaltTests: XCTestCase {
                              cloud: TafsCloud(baseURL: URL(string: "https://cloud.test")!, session: session))
         StubProtocol.responses["GET /v1/home"] = (200, home)
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
-        StubProtocol.responses["GET /v1/halt"] = (200, halt)
+        StubProtocol.responses["GET /v1/halt"] = (answers, halt)
         await model.useSession("kiff_dev_x", tenant: "t_01")
         return model
     }
@@ -157,7 +157,7 @@ final class HaltTests: XCTestCase {
     func testAHaltedAccountWithNoTafStillOffersItsHalt() async throws {
         let model = await signedIn(home: HomeJSON.empty, halt: Self.halted)
         XCTAssertTrue(model.cloudTafs.isEmpty)
-        XCTAssertEqual(model.haltState(nil).state, .halted, "read with the refresh, with no row to read it")
+        XCTAssertEqual(model.haltState(nil)?.state, .halted, "read with the refresh, with no row to read it")
         XCTAssertTrue(model.showsAccountHalt)
         XCTAssertEqual(sent("GET", "/v1/halt").count, 1)
 
@@ -168,7 +168,7 @@ final class HaltTests: XCTestCase {
         StubProtocol.responses["GET /v1/halt"] = (200, Self.running)
         let resumed = await model.resumeHalt(nil)
         XCTAssertTrue(resumed, model.lastError ?? "")
-        XCTAssertEqual(model.haltState(nil).state, .running)
+        XCTAssertEqual(model.haltState(nil)?.state, .running)
         XCTAssertFalse(model.showsAccountHalt)
         XCTAssertEqual(sent("GET", "/v1/halt").count, 2, "read again by the refresh after the resume")
     }
@@ -182,7 +182,7 @@ final class HaltTests: XCTestCase {
     /// An account that runs, with no taf, has nothing to halt: no row, as before.
     func testARunningAccountWithNoTafOffersNoHalt() async throws {
         let model = await signedIn(home: HomeJSON.empty, halt: Self.running)
-        XCTAssertEqual(model.haltState(nil).state, .running)
+        XCTAssertEqual(model.haltState(nil)?.state, .running)
         XCTAssertFalse(model.showsAccountHalt)
     }
 
@@ -192,6 +192,36 @@ final class HaltTests: XCTestCase {
         XCTAssertFalse(model.cloudTafs.isEmpty)
         XCTAssertTrue(model.showsAccountHalt)
         XCTAssertEqual(sent("GET", "/v1/halt").count, 0)
+    }
+
+    /// A halt that couldn't be read is said to be so, never "Running", and what was read before stands beside why.
+    func testAHaltThatCouldntBeReadIsNeverSaidToRun() async throws {
+        let (model, rae) = try await signedIn(signer: FaceIDSigner())
+        XCTAssertNil(model.haltState(rae))
+        XCTAssertEqual(HaltScreen.notRead(rae, model.haltUnread(rae)), Words.Common.loading)
+
+        StubProtocol.responses["GET /v1/tafs/depl_1/halt"] = (503, #"{"error":"unavailable"}"#)
+        await model.refreshHalt(rae)
+        XCTAssertNil(model.haltState(rae))
+        let why = try XCTUnwrap(model.haltUnread(rae))
+        XCTAssertEqual(HaltScreen.notRead(rae, why), Words.Common.couldNotReadWhy(what: Words.Taf.Halt.title, why: why))
+
+        // Halting only takes authority away: it works with the halt unread, and its answer is a read.
+        StubProtocol.responses["POST /v1/tafs/depl_1/halt"] = (200, Self.halted)
+        await model.halt(rae)
+        XCTAssertEqual(model.haltState(rae)?.state, .halted)
+        XCTAssertNil(model.haltUnread(rae))
+
+        await model.refreshHalt(rae)
+        XCTAssertEqual(model.haltState(rae)?.state, .halted, "the last one read stands")
+        XCTAssertNotNil(model.haltUnread(rae), "and the screen says it couldn't be read again")
+    }
+
+    /// With no taf left, an account whose halt couldn't be read may be halted: its row stays, the one way to resume.
+    func testAnAccountWhoseHaltCouldntBeReadKeepsItsRow() async throws {
+        let model = await signedIn(home: HomeJSON.empty, halt: Self.running, answers: 503)
+        XCTAssertNil(model.haltState(nil))
+        XCTAssertTrue(model.showsAccountHalt)
     }
 
     func testKIFFTakesAResumeOnlySigned() {

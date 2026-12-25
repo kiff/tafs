@@ -99,7 +99,8 @@ final class AppModel: ObservableObject {
     var needsYouWords: String {
         if answeredStillCounted == 0, coachWaitingHidden == 0, let words = homeNeedsYou?.words { return words }
         let n = needsYouCount
-        return n == 0 ? Words.NeedsYou.nothing : Words.NeedsYou.count(count: n)
+        guard n == 0 else { return Words.NeedsYou.count(count: n) }
+        return heldRead.words ?? Words.NeedsYou.nothing
     }
     @Published private(set) var dismissingCardUnits: Set<String> = []
     private var presentationGeneration = 0
@@ -255,6 +256,12 @@ final class AppModel: ObservableObject {
     /// How many held calls KIFF listed that this app couldn't read: they still wait, and Needs you says so
     /// (`needs_you.held_unread`) without showing them.
     @Published private(set) var heldUnread = 0
+    /// How far this account's held calls, and its Record, are read: an empty list says "nothing" only once it was. The
+    /// remembered tafs come with neither, so a list that's shown (`listLoaded`) doesn't say it.
+    @Published private var heldReadState = ListRead.reading
+    @Published private var recordReadState = ListRead.reading
+    var heldRead: ListRead { mode == .kiff ? heldReadState : .read }
+    var recordRead: ListRead { mode == .kiff ? recordReadState : .read }
     /// The last read of the asks computers sent this phone (`GET /v1/me/asks?for=me`) failed: Needs you says so, with Try
     /// again, and never draws an old list as if it were read. A read that answers clears it; a sign-out leaves nothing.
     @Published private(set) var asksUnread = false
@@ -1080,7 +1087,7 @@ final class AppModel: ObservableObject {
         kiff.token = token
         cloud.token = token
         doorModels = [:]; chatKnocks = [:]; works = [:]; tafItems = [:]; workErrors = [:]; sendingAgain = []; knobs = [:]; knobChanges = [:]; eventSubscriptionReceipts = [:]; eventApprovals = []; runNowWords = [:]
-        holderIDs = [:]; halts = [:]; chats = [:]; chatErrors = [:]; memories = [:]; memoryErrors = [:]; versions = [:]; versionErrors = [:]; openTrials = [:]; trialChats = [:]; trialErrors = [:]; cardlessTries = [:]; switches = [:]; trialChecks = [:]; checksNotMoved = [:]; changedVersionCards = [:]; staleVersionCards = [:]; versionsRead = []
+        holderIDs = [:]; halts = [:]; haltUnread = [:]; chats = [:]; chatErrors = [:]; memories = [:]; memoryErrors = [:]; versions = [:]; versionErrors = [:]; openTrials = [:]; trialChats = [:]; trialErrors = [:]; cardlessTries = [:]; switches = [:]; trialChecks = [:]; checksNotMoved = [:]; changedVersionCards = [:]; staleVersionCards = [:]; versionsRead = []
         listLoaded = false; listUnread = false
         remembered?.removeObject(forKey: Self.listKey) // an earlier session's tafs never show in this one
         unfinishedRemovals = []
@@ -1104,7 +1111,7 @@ final class AppModel: ObservableObject {
         voice.signedOut()
         accountGeneration += 1
         chatPlanNeeded = [:]; setupPlanNeeded = nil
-        tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; otherAgents = []; held = []; heldUnread = 0; asksUnread = false; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
+        tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; otherAgents = []; held = []; heldUnread = 0; heldReadState = .reading; asksUnread = false; record = []; recordReadState = .reading; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
         alertsReady = nil
         canAnswerHolds = nil
         // The first run, in the same step that shows Home, so it never comes later over a screen already in use: once per
@@ -2280,7 +2287,7 @@ final class AppModel: ObservableObject {
         // KIFF ends this session's approval window at sign-out.
         forgetWindow()
         cloud.token = nil
-        cloudTafs = [:]; halts = [:]
+        cloudTafs = [:]; halts = [:]; haltUnread = [:]
         chats = [:]; chatErrors = [:]; memories = [:]; memoryErrors = [:]; versions = [:]; versionErrors = [:]; openTrials = [:]; trialChats = [:]; trialErrors = [:]; cardlessTries = [:]; switches = [:]; trialChecks = [:]; checksNotMoved = [:]; changedVersionCards = [:]; staleVersionCards = [:]; versionsRead = []
         holderIDs = [:]
         doorModels = [:]; chatKnocks = [:]; works = [:]; tafItems = [:]; workErrors = [:]; sendingAgain = []; knobs = [:]; knobChanges = [:]; eventSubscriptionReceipts = [:]; eventApprovals = []; runNowWords = [:]
@@ -2315,7 +2322,7 @@ final class AppModel: ObservableObject {
         Keychain.delete(Self.alertHandoffAccount)
         store?.clear()
         chatPlanNeeded = [:]; setupPlanNeeded = nil
-        tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; held = []; heldUnread = 0; asksUnread = false; record = []; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
+        tafs = []; listOrder = []; waitingWhenSettled = []; orderHasRecord = false; held = []; heldUnread = 0; heldReadState = .reading; asksUnread = false; record = []; recordReadState = .reading; decided = [:]; devices = []; unreachable = nil; retries = 0; retryingRefresh = false; retrying?.cancel()
         scriptPosition = [:]; templateOf = [:]
         mode = .signedOut
         notifyHeld()
@@ -3059,6 +3066,9 @@ final class AppModel: ObservableObject {
     private func refreshFailed(_ words: String, gen: Int) {
         guard gen == accountGeneration else { return }
         unreachable = words
+        // What was read before stands; what never was says so.
+        if heldReadState == .reading { heldReadState = .unread }
+        if recordReadState == .reading { recordReadState = .unread }
         retrying?.cancel()
         guard retries < Self.retryWaits.count else { retryingRefresh = false; return }
         let seconds = Self.retryWaits[retries]
@@ -3180,6 +3190,7 @@ final class AppModel: ObservableObject {
             if let happened {
                 record = (record.filter { $0.kind != .inTafs } + inTafs(happened)).sorted { $0.at > $1.at }
             }
+            if done != nil, happened != nil { recordReadState = .read } else if recordReadState == .reading { recordReadState = .unread }
             if !list.removing.isEmpty {
                 await finishRemovals(list.removing, gen: gen)
                 // Finishing waited: another account may be signed in now, with its own tafs.
@@ -3266,6 +3277,7 @@ final class AppModel: ObservableObject {
         let coach = coachAgent
         held = exceptions.filter { $0.kind != "card_unit" }.map { KIFFMapping.held($0, tafID: holderID($0.subject), coach: coach) }
         heldUnread = unread
+        heldReadState = .read
         unanswerable = unanswerable.filter { id, _ in held.contains { $0.id == id } }
         readAgainAtExpiry()
         showHeldAfterWaiting()
@@ -5330,9 +5342,17 @@ final class AppModel: ObservableObject {
     /// whole account.
     @Published private(set) var halts: [String: TafsCloud.Halt] = [:]
     @Published private(set) var haltErrors: [String: String] = [:]
+    /// Why a halt's latest read failed, by the same id, until one is read.
+    @Published private(set) var haltUnread: [String: String] = [:]
     var resumeConfirmationWait: @MainActor () async throws -> Void = { try await Task.sleep(nanoseconds: 10_000_000_000) }
 
     func haltError(_ tafID: UUID?) -> String? { haltKey(tafID).flatMap { haltErrors[$0] } }
+    func haltUnread(_ tafID: UUID?) -> String? { haltKey(tafID).flatMap { haltUnread[$0] } }
+
+    private func tookHalt(_ key: String, _ h: TafsCloud.Halt) {
+        halts[key] = h
+        haltUnread[key] = nil
+    }
 
     private func recordHaltError(_ key: String, _ words: String) {
         haltErrors[key] = words
@@ -5341,14 +5361,18 @@ final class AppModel: ObservableObject {
 
     /// Whether Home offers the account's halt: to someone who manages Cards, while a taf runs,
     /// and whenever the account is halted or halting, tafs or not, since that row is where it
-    /// is resumed from.
+    /// is resumed from. One that couldn't be read may be halted, so its row stays too.
     var showsAccountHalt: Bool {
-        mode == .kiff && canManageCards && (!cloudTafs.isEmpty || haltState(nil).state != .running)
+        guard mode == .kiff, canManageCards else { return false }
+        guard cloudTafs.isEmpty else { return true }
+        return haltState(nil).map { $0.state != .running } ?? (haltUnread(nil) != nil)
     }
 
-    /// The halt of a taf, or with none of the whole account, as last read: running until read.
-    func haltState(_ tafID: UUID?) -> TafsCloud.Halt {
-        haltKey(tafID).flatMap { halts[$0] } ?? .running
+    /// The halt of a taf, or with none of the whole account, as last read; nil until it's read, never "running". What
+    /// tafs cloud doesn't run (the sample's tafs, another agent) has no halt there to read, and runs.
+    func haltState(_ tafID: UUID?) -> TafsCloud.Halt? {
+        guard mode == .kiff, let key = haltKey(tafID) else { return .running }
+        return halts[key]
     }
 
     /// tafs cloud's id for a taf, "" for the account; nil for a taf tafs cloud doesn't run.
@@ -5367,7 +5391,7 @@ final class AppModel: ObservableObject {
         do {
             let h = try await cloud.halt(key.isEmpty ? nil : key)
             guard gen == accountGeneration else { return }
-            halts[key] = h
+            tookHalt(key, h)
             // The list reads it halted at once, not at its next read (kiff/tafs#236, item 13).
             await refresh()
         } catch {
@@ -5384,7 +5408,7 @@ final class AppModel: ObservableObject {
         do {
             let answer = try await cloud.reportPayment(traceID: trace)
             guard gen == accountGeneration else { return false }
-            if let key = haltKey(entry.tafID) { halts[key] = answer.halt }
+            if let key = haltKey(entry.tafID) { tookHalt(key, answer.halt) }
             await refresh()
             return true
         } catch {
@@ -5858,8 +5882,16 @@ final class AppModel: ObservableObject {
     func refreshHalt(_ tafID: UUID?) async {
         guard mode == .kiff, let key = haltKey(tafID) else { return }
         let gen = accountGeneration
-        guard let h = try? await cloud.halted(key.isEmpty ? nil : key), gen == accountGeneration else { return }
-        halts[key] = h
+        do {
+            let h = try await cloud.halted(key.isEmpty ? nil : key)
+            guard gen == accountGeneration else { return }
+            tookHalt(key, h)
+        } catch is CancellationError {
+            // Dropped by the app itself (its screen went away): the next one reads it.
+        } catch let error as URLError where error.code == .cancelled {
+        } catch {
+            if gen == accountGeneration { haltUnread[key] = error.localizedDescription }
+        }
     }
 
     /// Resumes a halted taf, or with none every taf, behind Face ID: KIFF first, signed by
@@ -5907,7 +5939,7 @@ final class AppModel: ObservableObject {
         do {
             let h = try await cloud.releaseHalt(key.isEmpty ? nil : key)
             guard gen == accountGeneration else { return false }
-            halts[key] = h
+            tookHalt(key, h)
             await refresh()
             return true
         } catch {
