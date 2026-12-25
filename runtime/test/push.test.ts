@@ -1,7 +1,7 @@
 import { createHmac, generateKeyPairSync, verify } from "node:crypto";
 import REAL_SESSION_ENDED from "./fixtures/kiff-session-ended-alert.json" with { type: "json" };
 import { readdirSync, readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
 import { providerToken } from "../src/cloud/apns.js";
 import { NotPausedYet, type ReadyRun } from "../src/cloud/forward.js";
@@ -487,6 +487,23 @@ describe("KIFF's alerts", () => {
     expect((await alert(ask, push, { apns })).body).toEqual({ sent: 2 });
     expect(apns.sent).toHaveLength(2);
     for (const s of apns.sent) expect(s.n).toEqual({ kind: "background", payload: { aps: { "content-available": 1 }, change: "computer_ask", ask_id: "ask_1" } });
+  });
+
+  // A phone gives its address once its person turned alerts on: before, a computer's ask reaches nobody, and KIFF hears 200.
+  it("says in its log how many of the person's phones a computer's ask told, none among them, and names nobody", async () => {
+    const push = account();
+    const ask = (subject: string, n: string) => JSON.stringify({ tenant_id: "t_acme", outcome: "ask_waiting", event_id: `ask-waiting:${n}`, ask: { id: n, phone: "dev_phone", subject } });
+    const logged = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      expect((await alert(ask("u_nobody", "ask_1"), push, { apns: fakeAPNs() })).body).toEqual({ sent: 0 });
+      expect((await alert(ask("u_bo", "ask_2"), push, { apns: fakeAPNs() })).body).toEqual({ sent: 1 });
+      const none = { gone: 0, failed: 0, sending: 0, already: 0 };
+      expect(logged.mock.calls.map((c) => JSON.parse(String(c[0]))).filter((l) => l.event === "ask_told")).toEqual([
+        { event: "ask_told", tenant: "t_acme", phones: 0, sent: 0, ...none }, { event: "ask_told", tenant: "t_acme", phones: 1, sent: 1, ...none },
+      ]);
+    } finally {
+      logged.mockRestore();
+    }
   });
 
   it("takes a computer's ask off the phone it waited on when the computer cancels it, and tells no one else", async () => {

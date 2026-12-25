@@ -5,6 +5,7 @@
   "people.delete_group_button": "Excluir {group}",
   "people.delete_group_title": "Excluir {group}?",
   "people.delete_this_group_title": "Excluir este grupo?",
+  "people.last_ran_day": "Última execução em {date} às {time}",
   "people.manager_explains": "Um gestor adiciona e remove os membros do grupo. Gerenciar não lhe permite alterar os Cards de um taf.",
   "people.new_group_hint": "A seguir, adicione as suas pessoas e depois compartilhe um taf com ele a partir da página do taf.",
   "people.not_shared": "Não compartilhado",

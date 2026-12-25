@@ -82,14 +82,22 @@
     <string name="approval_approving_needs_none_set_up">Goedkeuren vereist %1$s, en dat is niet ingesteld. Stel het in via %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Goedkeuren vereist een toegangscode en %1$s. Stel een toegangscode in via %2$s en voeg daarna %3$s toe.</string>
     <string name="approval_ask_again">Opnieuw vragen</string>
+    <string name="approval_ask_approved_finishing">Goedgekeurd op %1$s. Wordt afgerond…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Goedgekeurd op je telefoon. Wordt afgerond…</string>
+    <string name="approval_ask_approved_not_done">Goedgekeurd op %1$s. Het is niet gedaan: open het om te zien waarom.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Goedgekeurd op je telefoon. Het is niet gedaan: open het om te zien waarom.</string>
     <string name="approval_ask_approved_on">Goedgekeurd op %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">Goedgekeurd op je telefoon.</string>
+    <string name="approval_ask_approved_unknown">Goedgekeurd op %1$s. Of het gedaan is, is niet bekend: bekijk het voordat je het opnieuw vraagt.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Goedgekeurd op je telefoon. Of het gedaan is, is niet bekend: bekijk het voordat je het opnieuw vraagt.</string>
     <string name="approval_ask_cant_approve_here">Dit verzoek kan hier niet worden goedgekeurd. Je kunt het afwijzen.</string>
     <string name="approval_ask_decline_sheet">Weigert het verzoek van %1$s. Er wordt niets goedgekeurd.</string>
     <string name="approval_ask_declined_on">Geweigerd op %1$s. Er is niets goedgekeurd.</string>
     <string name="approval_ask_declined_on_unnamed">Geweigerd op je telefoon. Er is niets goedgekeurd.</string>
     <string name="approval_ask_for_taf">Voor %1$s.</string>
     <string name="approval_ask_no_answer">Geen antwoord van %1$s. Er is niets goedgekeurd.</string>
+    <string name="approval_ask_no_answer_in_chat">Nog geen antwoord van %1$s. De kaart staat daar nog in de chat, en je kunt erop antwoorden.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">Nog geen antwoord van je telefoon. De kaart staat daar nog in de chat, en je kunt erop antwoorden.</string>
     <string name="approval_ask_no_answer_unnamed">Geen antwoord van je telefoon. Er is niets goedgekeurd.</string>
     <string name="approval_ask_paused">Deze computer kan %1$s voorlopig niets vragen.</string>
     <string name="approval_ask_paused_how">Om hem weer te laten vragen, open je „Apparaten” in tafs op je telefoon en kies je „Laat deze computer weer vragen”.</string>
@@ -99,6 +107,7 @@
     <string name="approval_ask_stale_asker">Dit verzoek is veranderd nadat %1$s erom vroeg. Er is niets goedgekeurd: vraag opnieuw vanaf %1$s om het nieuwe te zien.</string>
     <string name="approval_ask_stale_unnamed">Het verzoek is veranderd terwijl het op je telefoon wachtte. Er is niets goedgekeurd: vraag opnieuw om het nieuwe te zien.</string>
     <string name="approval_ask_too_late">Te laat: het verzoek van %1$s was al verlopen. Er is niets goedgekeurd: vraag opnieuw vanaf %1$s.</string>
+    <string name="approval_ask_too_soon">Je telefoon is net gevraagd. Je kunt om %1$s opnieuw vragen.</string>
     <string name="approval_ask_wait_left">Bevestig het met je gezicht of vingerafdruk. Nog %1$s.</string>
     <string name="approval_ask_waiting_home">%1$s wacht op je goedkeuring.</string>
     <string name="approval_asked_from_device">Dit komt van %1$s.</string>
@@ -152,6 +161,8 @@
     <string name="approval_nothing_approved_request_kept_approve">Er is niets goedgekeurd. Het verzoek blijft bewaard: keur het goed wanneer je klaar bent.</string>
     <string name="approval_on_my_phone">Goedkeuren op mijn telefoon</string>
     <string name="approval_open_settings">Instellingen openen</string>
+    <string name="approval_phone_signed_out">Je bent afgemeld bij tafs op %1$s. Meld je daar opnieuw aan en vraag het dan opnieuw.</string>
+    <string name="approval_phone_signed_out_unnamed">Je bent afgemeld bij tafs op je telefoon. Meld je daar opnieuw aan en vraag het dan opnieuw.</string>
     <string name="approval_prompt_approve_on_kiff">Goedkeuren op KIFF</string>
     <string name="approval_ready_approve">Deze %1$s is klaar om goed te keuren met %2$s.</string>
     <string name="approval_request_kept">" Het verzoek blijft bewaard."</string>
@@ -196,8 +207,8 @@
         <item quantity="other">Verkeerde pincode. Nog %1$s pogingen voordat de sleutel vergrendelt.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Verkeerde pincode. Probeer het opnieuw.</string>
-    <string name="approval_sent_to_device">Verstuurd naar %1$s. Keur het daar goed.</string>
-    <string name="approval_sent_to_device_unnamed">Verstuurd naar je telefoon. Keur het daar goed.</string>
+    <string name="approval_sent_to_device">Verstuurd naar %1$s. Open daar tafs om te antwoorden.</string>
+    <string name="approval_sent_to_device_unnamed">Verstuurd naar je telefoon. Open daar tafs om te antwoorden.</string>
     <string name="approval_set_a_screen_lock">Stel een schermvergrendeling in op deze telefoon om goed te keuren</string>
     <string name="approval_settings_face_id_passcode_touch">Instellingen → Face ID en toegangscode (Touch ID en toegangscode op een apparaat met Touch ID)</string>
     <string name="approval_settings_path_face_id">Instellingen → Face ID en toegangscode</string>
@@ -1833,6 +1844,7 @@
     <string name="halt_all_now">Alles nu stilzetten</string>
     <string name="halt_explain_halted">Stilgezet. Hervatten start alleen nieuw werk.</string>
     <string name="halt_explain_halted_since">Sinds %1$s. Hervatten start alleen nieuw werk.</string>
+    <string name="halt_explain_halted_since_day">Sinds %1$s om %2$s. Hervatten start alleen nieuw werk.</string>
     <string name="halt_explain_halting">Er start niets nieuws. Stilgezet verschijnt zodra KIFF en de koppeling het allebei bevestigen.</string>
     <string name="halt_explain_running_all">Stilzetten stopt je tafs tot je hervat. Een al verzonden aanroep kan nog aankomen.</string>
     <string name="halt_explain_running_one">Stilzetten stopt het tot je hervat. Een al verzonden aanroep kan nog aankomen.</string>
@@ -2189,9 +2201,11 @@
     <string name="pair_added">Deze %1$s is toegevoegd.</string>
     <string name="pair_added_passkey">Deze %1$s kan goedkeuringen niet zelf ondertekenen. Keur goed op je telefoon, of met een toegangssleutel.</string>
     <string name="pair_already_connected">Deze computer is al met je account verbonden.</string>
+    <string name="pair_asks_phone_only">Deze %1$s kan goedkeuringen niet zelf ondertekenen. Keur goed op je telefoon.</string>
     <string name="pair_check_code_lead">Je telefoon vraagt of je %1$s deze code toont:</string>
     <string name="pair_code_expired">Deze code is verlopen.</string>
     <string name="pair_device_name">tafs op deze %1$s</string>
+    <string name="pair_device_name_of">tafs op %1$s</string>
     <string name="pair_failed">Deze %1$s is niet toegevoegd: %2$s. Toon een nieuwe code en probeer het opnieuw.</string>
     <string name="pair_from_sign_in">Gebruik je tafs al op je telefoon? Voeg deze %1$s ermee toe.</string>
     <string name="pair_keychain_refused">Deze Mac kon zijn login niet in de sleutelhanger bewaren (fout %1$s) en is dus niet toegevoegd. Toon een nieuwe code en probeer het opnieuw.</string>
@@ -2241,6 +2255,7 @@
     <string name="people_group_uses">%1$s gebruikt %2$s: %3$s.</string>
     <string name="people_groups">Groepen</string>
     <string name="people_last_ran">Laatst gedraaid: %1$s</string>
+    <string name="people_last_ran_day">Laatst gedraaid op %1$s om %2$s</string>
     <string name="people_make_manager">Manager maken</string>
     <string name="people_make_member">Lid maken</string>
     <string name="people_make_role_manager">%1$s manager van %2$s maken</string>

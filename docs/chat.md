@@ -319,7 +319,8 @@ through KIFF, KIFF's title for it on the taf's Cards (`grants[].title`, read as 
 and kept a minute); for Coach's and the agents' own tools, what they do ("Drafting the
 Card…", "Showing you a card…"), in the person's language (`Accept-Language`), so a Polish chat
 reads "Przygotowuję Card…". KIFF's title stays the vendor's own words. A tool nothing names has
-no words, and the app shows the step without them.
+no words, and the app shows the step without them. So has one whose title is only its name written out ("List charges
+kytn", for a tool its app never titled, the mark of its connection included: `servedTitles`).
 
 A sign-in card's buttons are the app's chrome: tafs cloud writes `yes` and `no` in the app's
 language ("Se connecter", "Pas maintenant"), whatever language Coach wrote the card in. Its
@@ -748,9 +749,9 @@ run pauses on it, and the answer comes back to the run as data, never as text in
   From the person, `POST …/components/{id}/answer` on an approval card takes only `declined` or
   `failed: <why>`; `approved` and `already approved: …` are refused (400), so a session alone, a
   view-only device's too, never makes the card read "Approved", and the old form's `[approval <id>]
-  approved` goes as a message. `declined` withdraws the card's draft first
-  ([coach.md](coach.md)): 409 `already_approved` when it was approved meanwhile, 503
-  `no_not_kept` when KIFF didn't take the no, both with `words` to show. The same `declined` sent again answers as the first;
+  approved` goes as a message. `declined` withdraws the card's draft first, then
+  ends the requests for its connections ([coach.md](coach.md)): 409 `already_approved` when it was approved meanwhile, 503
+  `no_not_kept` when KIFF didn't take the no, or planque for a card with no draft, both with `words` to show. The same `declined` sent again answers as the first;
   sign_in, `signed in`, `not now` or `failed: <why>`. The run goes on with it.
 - Writing a message instead while a card waits answers it with those words: the run that
   waits goes on, and no second run starts beside it.
@@ -760,8 +761,8 @@ run pauses on it, and the answer comes back to the run as data, never as text in
   kiff/agents' words (Android: `CoachWords.answered`); the app keeps no answer of its own. Words written instead also show as the owner's message,
   with `answers` naming the card, so they never vanish from the thread.
 - An approval's or a sign-in's **outcome** comes from the stored `answer` beside `words`, which is
-  in no language (tafs#1283): `approved`, `already approved` and `connected` (a connect step that
-  worked, its Card next) read as done; `declined`; `rules first` (Coach checked the approval before the owner
+  in no language (tafs#1283): `approved` (also where Coach is told `already approved: …`: to its person a yes is a yes) and
+  `connected` (a connect step that worked, its Card next) read as done; `declined`; `rules first` (Coach checked the approval before the owner
   agreed to the rules: nothing approved, nothing failed; an app draws it as a step still to come, never as a failure);
   `asked again` (the same for a connection of an earlier chat, and for an app signed in to whose tools come next);
   `failed: why`; or a sign-in's `signed in`. `words`
@@ -891,16 +892,21 @@ what Coach put there: "Start Bo?", its version, **Start** and **Not now**, in th
   the tap can't differ. With nothing in the way it says nothing, and the same card's Start works once what was missing is
   there. Whoever can't start it at all has only **Not now**.
 
-- **Its app answered once first.** A taf that waits looks once when it's made (`firstLook`): one read, inside its
-  signed Card and without the model, of the tool its job begins with. That's its check's, or the one Coach names in
-  `taf.look`; none is guessed. When the app refuses, its card has only **Not now** and says so, a tap is 409
-  `look_refused`, and Coach is told how the app answered (its status and code, never its words), to say what to do.
-  The look is made again when the card is read, at most once a minute, so Start is back as soon as the app answers;
-  and with another version live than the one it was made for, since the look may have asked for the wrong thing. An
-  empty answer is an answer. When its app answers and its check can't find its work there (no list, or no such field),
-  its Start stands, and Coach is told what the answer lacks and puts the check right. A look that couldn't be made
-  (KIFF makes some reads only after the Start) holds nothing back: Coach says it hasn't been tried yet, and never that
-  the taf is ready.
+- **Its app answered once first.** Every taf Coach hands over looks once when it's made (`firstLook`), before anything
+  runs, whether it waits for its Start or goes to work at once: one read, inside its signed Card and without the model, of
+  the tool its job begins with. That's its check's, or the one Coach names in `taf.look`; none is guessed.
+  - **When the app answers,** Coach is told what the answer holds, by its fields' names and never their values, in the
+    result's `look`, to hold it against the job before saying that it's ready. An empty answer is an answer.
+  - **When the app refuses,** Coach is told how it answered (its status and code, never its words), to say what to do. A taf
+    that waits has only **Not now** on its card, which says so, and a tap is 409 `look_refused`. That look is made again when
+    the card is read, at most once a minute, so Start is back as soon as the app answers; and with another version live
+    than the one it was made for, since the look may have asked for the wrong thing.
+  - **When its check can't find its work in the answer** (no list, or no such field), its Start stands, and Coach is told what
+    the answer lacks and puts the check right.
+  - **No look is made with a tool whose calls its person counts, or is asked for each** (`takesACall`): with "never more than
+    once a day" the look would take the day's one, and the first run would be refused. Coach is told that nothing was tried.
+  - **A look that couldn't be made** (KIFF makes some reads only after the Start) holds nothing back: Coach says it hasn't
+    been tried yet, and never that the taf is ready.
 
 - **Start carries what it was read with:** its value is `start:` and a digest of the taf, its version, its Cards at
   their revisions and its timetables. A tap on an older card is 409 `start_changed`, with words, and the card this person reads next says it
@@ -1008,7 +1014,9 @@ result went, in tafs cloud's words, "Sent to Google Sheets · Refunds 2026 and h
 Invoices"; the app draws it above the taf's own words, `docs/reliability.md`). With it come the components, whether the taf is at work
 (`working`: also while Coach's run is parked because the person has the app, with `parked: true`,
 since it goes on in this chat at Continue; a run held for the owner's approval isn't, as its card
-shows it), what the owner wrote to the run that it hasn't read (`steering`), and where
+shows it; and a run that ended or paused while this read was made is, when its answer or its card isn't in this
+read yet: an app that reads on while `working` is set has it at the next one, and what it came to, `stopped` or
+`failed`, comes with it), what the owner wrote to the run that it hasn't read (`steering`), and where
 the latest run stopped without finishing (`stopped: {run, stop}`, where `stop` is `turn_cap`,
 `cost_cap`, `max_token` for a reply cut off at its length limit, or `refused` for the AI declining to
 continue; the app closes the thread with a line for it). `capped` carries the two caps alone, for apps

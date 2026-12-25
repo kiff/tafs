@@ -82,14 +82,22 @@
     <string name="approval_approving_needs_none_set_up">Miratimi kërkon: %1$s, dhe nuk është konfiguruar asnjëra. Konfigurojeni te: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Miratimi kërkon një kod pajisjeje dhe: %1$s. Vendosni një kod te: %2$s, pastaj shtoni: %3$s.</string>
     <string name="approval_ask_again">Kërkoni përsëri</string>
+    <string name="approval_ask_approved_finishing">U miratua te pajisja %1$s. Po përfundohet…</string>
+    <string name="approval_ask_approved_finishing_unnamed">U miratua te telefoni juaj. Po përfundohet…</string>
+    <string name="approval_ask_approved_not_done">U miratua te pajisja %1$s. Nuk u krye: hapeni për të parë pse.</string>
+    <string name="approval_ask_approved_not_done_unnamed">U miratua te telefoni juaj. Nuk u krye: hapeni për të parë pse.</string>
     <string name="approval_ask_approved_on">U miratua te pajisja %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">U miratua te telefoni juaj.</string>
+    <string name="approval_ask_approved_unknown">U miratua te pajisja %1$s. Nuk dihet nëse u krye: kontrollojeni para se ta kërkoni përsëri.</string>
+    <string name="approval_ask_approved_unknown_unnamed">U miratua te telefoni juaj. Nuk dihet nëse u krye: kontrollojeni para se ta kërkoni përsëri.</string>
     <string name="approval_ask_cant_approve_here">Kjo kërkesë nuk mund të miratohet këtu. Mund ta refuzoni.</string>
     <string name="approval_ask_decline_sheet">Refuzon kërkesën nga pajisja %1$s. Asgjë nuk miratohet.</string>
     <string name="approval_ask_declined_on">U refuzua te pajisja %1$s. Asgjë nuk u miratua.</string>
     <string name="approval_ask_declined_on_unnamed">U refuzua te telefoni juaj. Asgjë nuk u miratua.</string>
     <string name="approval_ask_for_taf">Për %1$s.</string>
     <string name="approval_ask_no_answer">Asnjë përgjigje nga pajisja %1$s. Asgjë nuk u miratua.</string>
+    <string name="approval_ask_no_answer_in_chat">Ende asnjë përgjigje nga pajisja %1$s. Karta është ende në bisedën atje dhe mund t\'i përgjigjeni.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">Ende asnjë përgjigje nga telefoni juaj. Karta është ende në bisedën atje dhe mund t\'i përgjigjeni.</string>
     <string name="approval_ask_no_answer_unnamed">Asnjë përgjigje nga telefoni juaj. Asgjë nuk u miratua.</string>
     <string name="approval_ask_paused">Ky kompjuter nuk mund t\'i kërkojë pajisjes %1$s për momentin.</string>
     <string name="approval_ask_paused_how">Që të mund të kërkojë përsëri, hapni “Pajisjet” në tafs në telefonin tuaj dhe zgjidhni “Lejojeni këtë kompjuter të kërkojë përsëri”.</string>
@@ -99,6 +107,7 @@
     <string name="approval_ask_stale_asker">Kjo kërkesë ndryshoi pasi pajisja %1$s e kërkoi. Asgjë nuk u miratua: kërkoni përsëri nga pajisja %1$s për të parë të renë.</string>
     <string name="approval_ask_stale_unnamed">Kërkesa ndryshoi ndërsa priste te telefoni juaj. Asgjë nuk u miratua: kërkoni përsëri për të parë të renë.</string>
     <string name="approval_ask_too_late">Tepër vonë: kërkesa nga pajisja %1$s kishte skaduar tashmë. Asgjë nuk u miratua: kërkoni përsëri nga pajisja %1$s.</string>
+    <string name="approval_ask_too_soon">Telefoni juaj u pyet pak më parë. Mund të pyesni sërish në %1$s.</string>
     <string name="approval_ask_wait_left">Konfirmojeni me fytyrë ose me gjurmën e gishtit. Mbeten %1$s.</string>
     <string name="approval_ask_waiting_home">Pajisja %1$s pret miratimin tuaj.</string>
     <string name="approval_asked_from_device">Kërkesa vjen nga pajisja %1$s.</string>
@@ -152,6 +161,8 @@
     <string name="approval_nothing_approved_request_kept_approve">Asgjë nuk u miratua. Kërkesa ruhet: miratoni sërish kur të jeni gati.</string>
     <string name="approval_on_my_phone">Mirato në telefonin tim</string>
     <string name="approval_open_settings">Hapni cilësimet</string>
+    <string name="approval_phone_signed_out">Keni dalë nga tafs te pajisja %1$s. Hyni përsëri atje, pastaj kërkoni përsëri.</string>
+    <string name="approval_phone_signed_out_unnamed">Keni dalë nga tafs te telefoni juaj. Hyni përsëri atje, pastaj kërkoni përsëri.</string>
     <string name="approval_prompt_approve_on_kiff">Miratoni në KIFF</string>
     <string name="approval_ready_approve">Kjo pajisje (%1$s) është gati të miratojë me: %2$s.</string>
     <string name="approval_request_kept">" Kërkesa ruhet."</string>
@@ -196,8 +207,8 @@
         <item quantity="other">PIN i gabuar. Mbeten %1$s përpjekje para se çelësi të kyçet.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN i gabuar. Provoni sërish.</string>
-    <string name="approval_sent_to_device">U dërgua te pajisja %1$s. Miratojeni atje.</string>
-    <string name="approval_sent_to_device_unnamed">U dërgua te telefoni juaj. Miratojeni atje.</string>
+    <string name="approval_sent_to_device">U dërgua te pajisja %1$s. Hapeni tafs atje për t\'u përgjigjur.</string>
+    <string name="approval_sent_to_device_unnamed">U dërgua te telefoni juaj. Hapeni tafs atje për t\'u përgjigjur.</string>
     <string name="approval_set_a_screen_lock">Vendosni një kyçje ekrani në këtë telefon për të miratuar</string>
     <string name="approval_settings_face_id_passcode_touch">Cilësimet → Face ID dhe kodi (Touch ID dhe kodi në një pajisje me Touch ID)</string>
     <string name="approval_settings_path_face_id">Cilësimet → Face ID dhe kodi</string>
@@ -1833,6 +1844,7 @@
     <string name="halt_all_now">Bllokoni të gjithë tani</string>
     <string name="halt_explain_halted">I bllokuar. Rinisja nis vetëm punë të re.</string>
     <string name="halt_explain_halted_since">Që nga %1$s. Rinisja nis vetëm punë të re.</string>
+    <string name="halt_explain_halted_since_day">Që nga %1$s në %2$s. Rinisja nis vetëm punë të re.</string>
     <string name="halt_explain_halting">Asgjë e re nuk nis. Bllokuar shfaqet kur KIFF dhe lidhja ta konfirmojnë të dyja.</string>
     <string name="halt_explain_running_all">Bllokimi i ndalon tafs-et tuaj derisa t\'i riniseni. Një thirrje e dërguar tashmë mund të arrijë prapë.</string>
     <string name="halt_explain_running_one">Bllokimi e ndalon derisa ta riniseni. Një thirrje e dërguar tashmë mund të arrijë prapë.</string>
@@ -2189,9 +2201,11 @@
     <string name="pair_added">Kjo pajisje (%1$s) u shtua.</string>
     <string name="pair_added_passkey">Kjo pajisje (%1$s) nuk i nënshkruan vetë miratimet. Miratoni në telefonin tuaj, ose me një çelës kalimi.</string>
     <string name="pair_already_connected">Ky kompjuter është lidhur tashmë me llogarinë tuaj.</string>
+    <string name="pair_asks_phone_only">Kjo pajisje (%1$s) nuk i nënshkruan vetë miratimet. Miratoni në telefonin tuaj.</string>
     <string name="pair_check_code_lead">Telefoni juaj pyet nëse pajisja juaj (%1$s) shfaq këtë kod:</string>
     <string name="pair_code_expired">Ky kod skadoi.</string>
     <string name="pair_device_name">tafs në këtë pajisje (%1$s)</string>
+    <string name="pair_device_name_of">tafs (%1$s)</string>
     <string name="pair_failed">Kjo pajisje (%1$s) nuk u shtua: %2$s. Shfaqni një kod të ri dhe provoni sërish.</string>
     <string name="pair_from_sign_in">E përdorni tashmë tafs në telefonin tuaj? Shtojeni këtë pajisje (%1$s) me të.</string>
     <string name="pair_keychain_refused">Ky Mac nuk e ruajti dot hyrjen e vet në Keychain (gabimi %1$s), ndaj nuk u shtua. Shfaqni një kod të ri dhe provoni sërish.</string>
@@ -2241,6 +2255,7 @@
     <string name="people_group_uses">%1$s përdor %2$s: %3$s.</string>
     <string name="people_groups">Grupet</string>
     <string name="people_last_ran">Ekzekutimi i fundit në %1$s</string>
+    <string name="people_last_ran_day">Ekzekutimi i fundit më %1$s në %2$s</string>
     <string name="people_make_manager">Bëjeni menaxher</string>
     <string name="people_make_member">Bëjeni anëtar</string>
     <string name="people_make_role_manager">Bëjeni %1$s menaxher të: %2$s</string>

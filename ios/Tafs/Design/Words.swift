@@ -179,10 +179,22 @@ enum Words {
         static func approvingNeedsPasscodeSetPasscode(either: String, kind: String, either2: String) -> String { Words.line("approval.approving_needs_passcode_set_passcode", either, kind, either2) }
         /// Ask again
         static var askAgain: String { Words.line("approval.ask_again") }
+        /// Approved on {device}. Finishing…
+        static func askApprovedFinishing(device: String) -> String { Words.line("approval.ask_approved_finishing", device) }
+        /// Approved on your phone. Finishing…
+        static var askApprovedFinishingUnnamed: String { Words.line("approval.ask_approved_finishing_unnamed") }
+        /// Approved on {device}. It wasn't done: open it to see why.
+        static func askApprovedNotDone(device: String) -> String { Words.line("approval.ask_approved_not_done", device) }
+        /// Approved on your phone. It wasn't done: open it to see why.
+        static var askApprovedNotDoneUnnamed: String { Words.line("approval.ask_approved_not_done_unnamed") }
         /// Approved on {device}.
         static func askApprovedOn(device: String) -> String { Words.line("approval.ask_approved_on", device) }
         /// Approved on your phone.
         static var askApprovedOnUnnamed: String { Words.line("approval.ask_approved_on_unnamed") }
+        /// Approved on {device}. Whether it was done isn't known: look at it before you ask again.
+        static func askApprovedUnknown(device: String) -> String { Words.line("approval.ask_approved_unknown", device) }
+        /// Approved on your phone. Whether it was done isn't known: look at it before you ask again.
+        static var askApprovedUnknownUnnamed: String { Words.line("approval.ask_approved_unknown_unnamed") }
         /// This request can't be approved here. You can decline it.
         static var askCantApproveHere: String { Words.line("approval.ask_cant_approve_here") }
         /// Declines the request from {device}. Nothing is approved.
@@ -195,6 +207,10 @@ enum Words {
         static func askForTaf(taf: String) -> String { Words.line("approval.ask_for_taf", taf) }
         /// No answer from {device}. Nothing was approved.
         static func askNoAnswer(device: String) -> String { Words.line("approval.ask_no_answer", device) }
+        /// No answer from {device} yet. The card is still in the chat there, and you can answer it.
+        static func askNoAnswerInChat(device: String) -> String { Words.line("approval.ask_no_answer_in_chat", device) }
+        /// No answer from your phone yet. The card is still in the chat there, and you can answer it.
+        static var askNoAnswerInChatUnnamed: String { Words.line("approval.ask_no_answer_in_chat_unnamed") }
         /// No answer from your phone. Nothing was approved.
         static var askNoAnswerUnnamed: String { Words.line("approval.ask_no_answer_unnamed") }
         /// This computer can't ask {device} for now.
@@ -213,6 +229,8 @@ enum Words {
         static var askStaleUnnamed: String { Words.line("approval.ask_stale_unnamed") }
         /// Too late: the request from {device} had already run out. Nothing was approved: ask again from {device}.
         static func askTooLate(device: String) -> String { Words.line("approval.ask_too_late", device) }
+        /// Your phone was asked a moment ago. You can ask again at {time}.
+        static func askTooSoon(time: String) -> String { Words.line("approval.ask_too_soon", time) }
         /// Confirm it with your face or fingerprint. {time} left.
         static func askWaitLeft(time: String) -> String { Words.line("approval.ask_wait_left", time) }
         /// {device} is waiting for your approval.
@@ -327,6 +345,10 @@ enum Words {
         static var onMyPhone: String { Words.line("approval.on_my_phone") }
         /// Open settings
         static var openSettings: String { Words.line("approval.open_settings") }
+        /// You're signed out of tafs on {device}. Sign in there again, then ask again.
+        static func phoneSignedOut(device: String) -> String { Words.line("approval.phone_signed_out", device) }
+        /// You're signed out of tafs on your phone. Sign in there again, then ask again.
+        static var phoneSignedOutUnnamed: String { Words.line("approval.phone_signed_out_unnamed") }
         enum Prompt {
             /// Approve on KIFF
             static var approveOnKiff: String { Words.line("approval.prompt.approve_on_kiff") }
@@ -407,9 +429,9 @@ enum Words {
             /// Wrong PIN. Try again.
             static var wrongPinNoCount: String { Words.line("approval.security_key.wrong_pin_no_count") }
         }
-        /// Sent to {device}. Approve it there.
+        /// Sent to {device}. Open tafs there to answer it.
         static func sentToDevice(device: String) -> String { Words.line("approval.sent_to_device", device) }
-        /// Sent to your phone. Approve it there.
+        /// Sent to your phone. Open tafs there to answer it.
         static var sentToDeviceUnnamed: String { Words.line("approval.sent_to_device_unnamed") }
         /// Set a screen lock on this phone to approve
         static var setAScreenLock: String { Words.line("approval.set_a_screen_lock") }
@@ -3522,6 +3544,8 @@ enum Words {
             static var halted: String { Words.line("halt.explain.halted") }
             /// Since {time}. Resuming starts only new work.
             static func haltedSince(time: String) -> String { Words.line("halt.explain.halted_since", time) }
+            /// Since {date} at {time}. Resuming starts only new work.
+            static func haltedSinceDay(date: String, time: String) -> String { Words.line("halt.explain.halted_since_day", date, time) }
             /// Nothing new starts. Halted shows once KIFF and the connection both confirm.
             static var halting: String { Words.line("halt.explain.halting") }
             /// Halting stops your tafs until you resume. A call already sent may still arrive.
@@ -4221,12 +4245,16 @@ enum Words {
         static func addedPasskey(device: String) -> String { Words.line("pair.added_passkey", device, Words.demonstrative(device, capital: true)) }
         /// This computer is already connected to your account.
         static var alreadyConnected: String { Words.line("pair.already_connected") }
+        /// This {device} can't sign approvals itself. Approve on your phone.
+        static func asksPhoneOnly(device: String) -> String { Words.line("pair.asks_phone_only", device, Words.demonstrative(device, capital: true)) }
         /// Your phone asks if your {device} shows this code:
         static func checkCodeLead(device: String) -> String { Words.line("pair.check_code_lead", device) }
         /// This code expired.
         static var codeExpired: String { Words.line("pair.code_expired") }
         /// tafs on this {device}
         static func deviceName(device: String) -> String { Words.line("pair.device_name", device, Words.demonstrative(device)) }
+        /// tafs on {name}
+        static func deviceNameOf(name: String) -> String { Words.line("pair.device_name_of", name) }
         /// This {device} wasn't added: {why}. Show a new code and try again.
         static func failed(device: String, why: String) -> String { Words.line("pair.failed", device, why, Words.demonstrative(device, capital: true)) }
         /// Already use tafs on your phone? Add this {device} with it.
@@ -4325,6 +4353,8 @@ enum Words {
         static var groups: String { Words.line("people.groups") }
         /// Last ran at {time}
         static func lastRan(time: String) -> String { Words.line("people.last_ran", time) }
+        /// Last ran on {date} at {time}
+        static func lastRanDay(date: String, time: String) -> String { Words.line("people.last_ran_day", date, time) }
         /// Make the manager
         static var makeManager: String { Words.line("people.make_manager") }
         /// Make a member

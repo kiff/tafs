@@ -3,6 +3,7 @@
   "halt.all_now": "עצירת הכול עכשיו",
   "halt.explain.halted": "נעצר. חידוש מתחיל רק עבודה חדשה.",
   "halt.explain.halted_since": "מאז {time}. חידוש מתחיל רק עבודה חדשה.",
+  "halt.explain.halted_since_day": "מאז {date} בשעה {time}. חידוש מתחיל רק עבודה חדשה.",
   "halt.explain.halting": "שום דבר חדש לא מתחיל. «נעצר» יוצג כש-KIFF והחיבור יאשרו שניהם.",
   "halt.explain.running_all": "עצירה מפסיקה את ה-taf שלך עד לחידוש. קריאה שכבר נשלחה עדיין עשויה להגיע.",
   "halt.explain.running_one": "עצירה מפסיקה אותו עד לחידוש. קריאה שכבר נשלחה עדיין עשויה להגיע.",

@@ -81,14 +81,22 @@
     <string name="approval_approving_needs_none_set_up">ການອະນຸມັດຕ້ອງການ %1$s ແລະ ຍັງບໍ່ໄດ້ຕັ້ງ. ຕັ້ງມັນໃນ %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">ການອະນຸມັດຕ້ອງການລະຫັດຜ່ານ ແລະ %1$s. ຕັ້ງລະຫັດຜ່ານໃນ %2$s ແລ້ວເພີ່ມ %3$s.</string>
     <string name="approval_ask_again">ຂໍອີກຄັ້ງ</string>
+    <string name="approval_ask_approved_finishing">ອະນຸມັດໃນ %1$s ແລ້ວ. ກຳລັງສຳເລັດ…</string>
+    <string name="approval_ask_approved_finishing_unnamed">ອະນຸມັດໃນໂທລະສັບຂອງທ່ານແລ້ວ. ກຳລັງສຳເລັດ…</string>
+    <string name="approval_ask_approved_not_done">ອະນຸມັດໃນ %1$s ແລ້ວ. ບໍ່ໄດ້ເຮັດ: ເປີດເບິ່ງເພື່ອຮູ້ເຫດຜົນ.</string>
+    <string name="approval_ask_approved_not_done_unnamed">ອະນຸມັດໃນໂທລະສັບຂອງທ່ານແລ້ວ. ບໍ່ໄດ້ເຮັດ: ເປີດເບິ່ງເພື່ອຮູ້ເຫດຜົນ.</string>
     <string name="approval_ask_approved_on">ອະນຸມັດໃນ %1$s ແລ້ວ.</string>
     <string name="approval_ask_approved_on_unnamed">ອະນຸມັດໃນໂທລະສັບຂອງທ່ານແລ້ວ.</string>
+    <string name="approval_ask_approved_unknown">ອະນຸມັດໃນ %1$s ແລ້ວ. ບໍ່ຮູ້ວ່າໄດ້ເຮັດແລ້ວຫຼືບໍ່: ກະລຸນາກວດເບິ່ງກ່ອນຂໍອີກຄັ້ງ.</string>
+    <string name="approval_ask_approved_unknown_unnamed">ອະນຸມັດໃນໂທລະສັບຂອງທ່ານແລ້ວ. ບໍ່ຮູ້ວ່າໄດ້ເຮັດແລ້ວຫຼືບໍ່: ກະລຸນາກວດເບິ່ງກ່ອນຂໍອີກຄັ້ງ.</string>
     <string name="approval_ask_cant_approve_here">ຄຳຂໍນີ້ບໍ່ສາມາດອະນຸມັດຢູ່ບ່ອນນີ້ໄດ້. ທ່ານສາມາດປະຕິເສດໄດ້.</string>
     <string name="approval_ask_decline_sheet">ປະຕິເສດຄຳຂໍຈາກ %1$s. ບໍ່ມີຫຍັງຖືກອະນຸມັດ.</string>
     <string name="approval_ask_declined_on">ປະຕິເສດໃນ %1$s ແລ້ວ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ.</string>
     <string name="approval_ask_declined_on_unnamed">ປະຕິເສດໃນໂທລະສັບຂອງທ່ານແລ້ວ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ.</string>
     <string name="approval_ask_for_taf">ສຳລັບ %1$s.</string>
     <string name="approval_ask_no_answer">ບໍ່ມີຄຳຕອບຈາກ %1$s. ບໍ່ມີຫຍັງຖືກອະນຸມັດ.</string>
+    <string name="approval_ask_no_answer_in_chat">ຍັງບໍ່ມີຄຳຕອບຈາກ %1$s. ບັດຍັງຢູ່ໃນແຊັດຢູ່ທີ່ນັ້ນ ແລະ ທ່ານສາມາດຕອບໄດ້.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">ຍັງບໍ່ມີຄຳຕອບຈາກໂທລະສັບຂອງທ່ານ. ບັດຍັງຢູ່ໃນແຊັດຢູ່ທີ່ນັ້ນ ແລະ ທ່ານສາມາດຕອບໄດ້.</string>
     <string name="approval_ask_no_answer_unnamed">ບໍ່ມີຄຳຕອບຈາກໂທລະສັບຂອງທ່ານ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ.</string>
     <string name="approval_ask_paused">ຕອນນີ້ຄອມພິວເຕີນີ້ຂໍຈາກ %1$s ບໍ່ໄດ້.</string>
     <string name="approval_ask_paused_how">ເພື່ອໃຫ້ມັນຂໍອີກຄັ້ງໄດ້, ເປີດ “ອຸປະກອນ” ໃນ tafs ເທິງໂທລະສັບຂອງທ່ານ ແລ້ວເລືອກ “ອະນຸຍາດໃຫ້ຄອມພິວເຕີນີ້ຂໍອີກຄັ້ງ”.</string>
@@ -98,6 +106,7 @@
     <string name="approval_ask_stale_asker">ຄຳຂໍນີ້ປ່ຽນໄປ ຫຼັງຈາກທີ່ %1$s ຂໍ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ: ຂໍອີກຄັ້ງຈາກ %1$s ເພື່ອເບິ່ງຄຳຂໍໃໝ່.</string>
     <string name="approval_ask_stale_unnamed">ຄຳຂໍປ່ຽນໄປ ໃນຂະນະທີ່ລໍຖ້າຢູ່ໃນໂທລະສັບຂອງທ່ານ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ: ຂໍອີກຄັ້ງເພື່ອເບິ່ງຄຳຂໍໃໝ່.</string>
     <string name="approval_ask_too_late">ຊ້າເກີນໄປ: ຄຳຂໍຈາກ %1$s ໝົດເວລາແລ້ວ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ: ຂໍອີກຄັ້ງຈາກ %1$s.</string>
+    <string name="approval_ask_too_soon">ຫາກໍ່ຖາມໂທລະສັບຂອງທ່ານ. ທ່ານສາມາດຖາມອີກໄດ້ເວລາ %1$s.</string>
     <string name="approval_ask_wait_left">ຢືນຢັນດ້ວຍໃບໜ້າ ຫຼື ລາຍນິ້ວມືຂອງທ່ານ. ເຫຼືອ %1$s.</string>
     <string name="approval_ask_waiting_home">%1$s ກຳລັງລໍຖ້າການອະນຸມັດຂອງທ່ານ.</string>
     <string name="approval_asked_from_device">ຄຳຂໍນີ້ມາຈາກ %1$s.</string>
@@ -151,6 +160,8 @@
     <string name="approval_nothing_approved_request_kept_approve">ບໍ່ມີຫຍັງຖືກອະນຸມັດ. ຄຳຂໍຖືກເກັບໄວ້: ອະນຸມັດອີກເມື່ອທ່ານພ້ອມ.</string>
     <string name="approval_on_my_phone">ອະນຸມັດໃນໂທລະສັບຂອງຂ້ອຍ</string>
     <string name="approval_open_settings">ເປີດການຕັ້ງຄ່າ</string>
+    <string name="approval_phone_signed_out">ທ່ານອອກຈາກ tafs ໃນ %1$s ແລ້ວ. ເຂົ້າສູ່ລະບົບຢູ່ບ່ອນນັ້ນອີກຄັ້ງ, ແລ້ວຂໍອີກຄັ້ງ.</string>
+    <string name="approval_phone_signed_out_unnamed">ທ່ານອອກຈາກ tafs ໃນໂທລະສັບຂອງທ່ານແລ້ວ. ເຂົ້າສູ່ລະບົບຢູ່ບ່ອນນັ້ນອີກຄັ້ງ, ແລ້ວຂໍອີກຄັ້ງ.</string>
     <string name="approval_prompt_approve_on_kiff">ອະນຸມັດໃນ KIFF</string>
     <string name="approval_ready_approve">%1$s ນີ້ພ້ອມອະນຸມັດດ້ວຍ %2$s.</string>
     <string name="approval_request_kept">" ຄຳຂໍຖືກເກັບໄວ້."</string>
@@ -193,8 +204,8 @@
         <item quantity="other">PIN ຜິດ. ເຫຼືອ %1$s ຄັ້ງກ່ອນກຸນແຈລັອກ.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN ຜິດ. ລອງໃໝ່.</string>
-    <string name="approval_sent_to_device">ສົ່ງໄປຫາ %1$s ແລ້ວ. ອະນຸມັດຢູ່ທີ່ນັ້ນ.</string>
-    <string name="approval_sent_to_device_unnamed">ສົ່ງໄປຫາໂທລະສັບຂອງທ່ານແລ້ວ. ອະນຸມັດຢູ່ທີ່ນັ້ນ.</string>
+    <string name="approval_sent_to_device">ສົ່ງໄປຫາ %1$s ແລ້ວ. ເປີດ tafs ຢູ່ທີ່ນັ້ນເພື່ອຕອບ.</string>
+    <string name="approval_sent_to_device_unnamed">ສົ່ງໄປຫາໂທລະສັບຂອງທ່ານແລ້ວ. ເປີດ tafs ຢູ່ທີ່ນັ້ນເພື່ອຕອບ.</string>
     <string name="approval_set_a_screen_lock">ຕັ້ງການລັອກໜ້າຈໍໃນໂທລະສັບນີ້ເພື່ອອະນຸມັດ</string>
     <string name="approval_settings_face_id_passcode_touch">ການຕັ້ງຄ່າ → Face ID ແລະ ລະຫັດຜ່ານ (Touch ID ແລະ ລະຫັດຜ່ານໃນອຸປະກອນທີ່ມີ Touch ID)</string>
     <string name="approval_settings_path_face_id">ການຕັ້ງຄ່າ → Face ID ແລະ ລະຫັດຜ່ານ</string>
@@ -1769,6 +1780,7 @@
     <string name="halt_all_now">ຢຸດທັງໝົດດຽວນີ້</string>
     <string name="halt_explain_halted">ຢຸດແລ້ວ. ການສືບຕໍ່ເລີ່ມແຕ່ວຽກໃໝ່ເທົ່ານັ້ນ.</string>
     <string name="halt_explain_halted_since">ຕັ້ງແຕ່ %1$s. ການສືບຕໍ່ເລີ່ມແຕ່ວຽກໃໝ່ເທົ່ານັ້ນ.</string>
+    <string name="halt_explain_halted_since_day">ຕັ້ງແຕ່ %1$s ເວລາ %2$s. ການສືບຕໍ່ເລີ່ມແຕ່ວຽກໃໝ່ເທົ່ານັ້ນ.</string>
     <string name="halt_explain_halting">ບໍ່ມີຫຍັງໃໝ່ເລີ່ມ. «ຢຸດແລ້ວ» ຈະສະແດງເມື່ອ KIFF ແລະ ການເຊື່ອມຕໍ່ຢືນຢັນທັງສອງ.</string>
     <string name="halt_explain_running_all">ການຢຸດເຮັດໃຫ້ taf ຂອງທ່ານຢຸດຈົນກວ່າທ່ານຈະສືບຕໍ່. ການໂທທີ່ສົ່ງໄປແລ້ວອາດຍັງມາຮອດ.</string>
     <string name="halt_explain_running_one">ການຢຸດເຮັດໃຫ້ມັນຢຸດຈົນກວ່າທ່ານຈະສືບຕໍ່. ການໂທທີ່ສົ່ງໄປແລ້ວອາດຍັງມາຮອດ.</string>
@@ -2115,9 +2127,11 @@
     <string name="pair_added">%1$s ນີ້ຖືກເພີ່ມແລ້ວ.</string>
     <string name="pair_added_passkey">%1$s ນີ້ລົງລາຍເຊັນການອະນຸມັດເອງບໍ່ໄດ້. ອະນຸມັດໃນໂທລະສັບຂອງທ່ານ ຫຼື ດ້ວຍ passkey.</string>
     <string name="pair_already_connected">ຄອມພິວເຕີນີ້ເຊື່ອມຕໍ່ກັບບັນຊີຂອງທ່ານແລ້ວ.</string>
+    <string name="pair_asks_phone_only">%1$s ນີ້ລົງລາຍເຊັນການອະນຸມັດເອງບໍ່ໄດ້. ອະນຸມັດໃນໂທລະສັບຂອງທ່ານ.</string>
     <string name="pair_check_code_lead">ໂທລະສັບຂອງທ່ານຖາມວ່າ %1$s ຂອງທ່ານສະແດງລະຫັດນີ້ບໍ:</string>
     <string name="pair_code_expired">ລະຫັດນີ້ໝົດອາຍຸແລ້ວ.</string>
     <string name="pair_device_name">tafs ໃນ %1$s ນີ້</string>
+    <string name="pair_device_name_of">tafs ໃນ %1$s</string>
     <string name="pair_failed">%1$s ນີ້ບໍ່ໄດ້ຖືກເພີ່ມ: %2$s. ສະແດງລະຫັດໃໝ່ ແລ້ວລອງໃໝ່.</string>
     <string name="pair_from_sign_in">ໃຊ້ tafs ໃນໂທລະສັບຂອງທ່ານແລ້ວບໍ? ເພີ່ມ %1$s ນີ້ດ້ວຍມັນ.</string>
     <string name="pair_keychain_refused">Mac ນີ້ບັນທຶກການເຂົ້າສູ່ລະບົບຂອງມັນໃນ Keychain ບໍ່ໄດ້ (ຂໍ້ຜິດພາດ %1$s) ສະນັ້ນມັນບໍ່ໄດ້ຖືກເພີ່ມ. ສະແດງລະຫັດໃໝ່ ແລ້ວລອງໃໝ່.</string>
@@ -2166,6 +2180,7 @@
     <string name="people_group_uses">%1$s ໃຊ້ %2$s: %3$s.</string>
     <string name="people_groups">ກຸ່ມ</string>
     <string name="people_last_ran">ເຮັດວຽກຄັ້ງຫຼ້າສຸດເວລາ %1$s</string>
+    <string name="people_last_ran_day">ເຮັດວຽກຄັ້ງຫຼ້າສຸດເມື່ອ %1$s ເວລາ %2$s</string>
     <string name="people_make_manager">ຕັ້ງເປັນຜູ້ຈັດການ</string>
     <string name="people_make_member">ຕັ້ງເປັນສະມາຊິກ</string>
     <string name="people_make_role_manager">ຕັ້ງ %1$s ເປັນຜູ້ຈັດການຂອງ %2$s</string>

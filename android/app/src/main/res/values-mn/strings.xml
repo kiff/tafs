@@ -82,14 +82,22 @@
     <string name="approval_approving_needs_none_set_up">Зөвшөөрөхөд %1$s шаардлагатай бөгөөд аль нь ч тохируулагдаагүй байна. %2$s хэсэгт тохируулна уу.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Зөвшөөрөхөд нууц код болон %1$s шаардлагатай. %2$s хэсэгт нууц код тохируулаад, дараа нь %3$s-ийг нэмнэ үү.</string>
     <string name="approval_ask_again">Дахин хүсэх</string>
+    <string name="approval_ask_approved_finishing">%1$s дээр зөвшөөрсөн. Дуусгаж байна…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Таны утсан дээр зөвшөөрсөн. Дуусгаж байна…</string>
+    <string name="approval_ask_approved_not_done">%1$s дээр зөвшөөрсөн. Хийгдээгүй: шалтгааныг харахын тулд нээнэ үү.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Таны утсан дээр зөвшөөрсөн. Хийгдээгүй: шалтгааныг харахын тулд нээнэ үү.</string>
     <string name="approval_ask_approved_on">%1$s дээр зөвшөөрсөн.</string>
     <string name="approval_ask_approved_on_unnamed">Таны утсан дээр зөвшөөрсөн.</string>
+    <string name="approval_ask_approved_unknown">%1$s дээр зөвшөөрсөн. Хийгдсэн эсэх нь тодорхойгүй: дахин хүсэхээсээ өмнө шалгана уу.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Таны утсан дээр зөвшөөрсөн. Хийгдсэн эсэх нь тодорхойгүй: дахин хүсэхээсээ өмнө шалгана уу.</string>
     <string name="approval_ask_cant_approve_here">Энэ хүсэлтийг энд зөвшөөрөх боломжгүй. Та үүнээс татгалзаж болно.</string>
     <string name="approval_ask_decline_sheet">%1$s-ээс ирсэн хүсэлтийг татгалзана. Юу ч зөвшөөрөгдөхгүй.</string>
     <string name="approval_ask_declined_on">%1$s дээр татгалзсан. Юу ч зөвшөөрөгдөөгүй.</string>
     <string name="approval_ask_declined_on_unnamed">Таны утсан дээр татгалзсан. Юу ч зөвшөөрөгдөөгүй.</string>
     <string name="approval_ask_for_taf">%1$s-д зориулсан.</string>
     <string name="approval_ask_no_answer">%1$s-аас хариу ирээгүй. Юу ч зөвшөөрөгдөөгүй.</string>
+    <string name="approval_ask_no_answer_in_chat">%1$s-аас одоогоор хариу ирээгүй. Карт тэнд чатад хэвээр байгаа бөгөөд хариулж болно.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">Таны утаснаас одоогоор хариу ирээгүй. Карт тэнд чатад хэвээр байгаа бөгөөд хариулж болно.</string>
     <string name="approval_ask_no_answer_unnamed">Таны утаснаас хариу ирээгүй. Юу ч зөвшөөрөгдөөгүй.</string>
     <string name="approval_ask_paused">Энэ компьютер одоогоор %1$s-аас хүсэх боломжгүй.</string>
     <string name="approval_ask_paused_how">Дахин хүсэх боломжтой болгохын тулд утасныхаа tafs-д «Төхөөрөмжүүд»-г нээж, «Энэ компьютерт дахин хүсэхийг зөвшөөрөх»-г сонгоно уу.</string>
@@ -99,6 +107,7 @@
     <string name="approval_ask_stale_asker">%1$s хүссэний дараа энэ хүсэлт өөрчлөгдсөн. Юу ч зөвшөөрөгдөөгүй: шинийг харахын тулд %1$s-ээс дахин хүснэ үү.</string>
     <string name="approval_ask_stale_unnamed">Таны утсан дээр хүлээж байх хооронд хүсэлт өөрчлөгдсөн. Юу ч зөвшөөрөгдөөгүй: шинийг харахын тулд дахин хүснэ үү.</string>
     <string name="approval_ask_too_late">Хэтэрхий оройтлоо: %1$s-ээс ирсэн хүсэлтийн хугацаа аль хэдийн дууссан байсан. Юу ч зөвшөөрөгдөөгүй: %1$s-ээс дахин хүснэ үү.</string>
+    <string name="approval_ask_too_soon">Таны утаснаас саяхан асуусан. %1$s-д дахин асууж болно.</string>
     <string name="approval_ask_wait_left">Царай эсвэл хурууны хээгээрээ баталгаажуулна уу. %1$s үлдсэн.</string>
     <string name="approval_ask_waiting_home">%1$s таны зөвшөөрлийг хүлээж байна.</string>
     <string name="approval_asked_from_device">Илгээсэн төхөөрөмж: %1$s.</string>
@@ -152,6 +161,8 @@
     <string name="approval_nothing_approved_request_kept_approve">Юу ч зөвшөөрөгдөөгүй. Хүсэлт хадгалагдсан: бэлэн болмогцоо дахин зөвшөөрнө үү.</string>
     <string name="approval_on_my_phone">Утсан дээрээ батлах</string>
     <string name="approval_open_settings">Тохиргоог нээх</string>
+    <string name="approval_phone_signed_out">%1$s дээр та tafs-аас гарсан байна. Тэнд дахин нэвтэрч, дараа нь дахин хүснэ үү.</string>
+    <string name="approval_phone_signed_out_unnamed">Таны утсан дээр та tafs-аас гарсан байна. Тэнд дахин нэвтэрч, дараа нь дахин хүснэ үү.</string>
     <string name="approval_prompt_approve_on_kiff">KIFF дээр зөвшөөрөх</string>
     <string name="approval_ready_approve">Энэ %1$s %2$s-ээр зөвшөөрөхөд бэлэн байна.</string>
     <string name="approval_request_kept">" Хүсэлт хадгалагдсан."</string>
@@ -196,8 +207,8 @@
         <item quantity="other">Буруу PIN. Түлхүүр түгжигдэхээс өмнө %1$s оролдлого үлдсэн.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Буруу PIN. Дахин оролдоно уу.</string>
-    <string name="approval_sent_to_device">%1$s руу илгээлээ. Тэнд зөвшөөрнө үү.</string>
-    <string name="approval_sent_to_device_unnamed">Таны утас руу илгээлээ. Тэнд зөвшөөрнө үү.</string>
+    <string name="approval_sent_to_device">%1$s руу илгээлээ. Хариулахын тулд тэнд tafs-ийг нээнэ үү.</string>
+    <string name="approval_sent_to_device_unnamed">Таны утас руу илгээлээ. Хариулахын тулд тэнд tafs-ийг нээнэ үү.</string>
     <string name="approval_set_a_screen_lock">Зөвшөөрөхийн тулд энэ утсан дээр дэлгэцийн түгжээ тохируулна уу</string>
     <string name="approval_settings_face_id_passcode_touch">Тохиргоо → Face ID ба нууц код (Touch ID-тай төхөөрөмж дээр Touch ID ба нууц код)</string>
     <string name="approval_settings_path_face_id">Тохиргоо → Face ID ба нууц код</string>
@@ -1833,6 +1844,7 @@
     <string name="halt_all_now">Бүгдийг одоо зогсоох</string>
     <string name="halt_explain_halted">Зогссон. Үргэлжлүүлбэл зөвхөн шинэ ажил эхэлнэ.</string>
     <string name="halt_explain_halted_since">%1$s-ээс хойш. Үргэлжлүүлбэл зөвхөн шинэ ажил эхэлнэ.</string>
+    <string name="halt_explain_halted_since_day">%1$s, %2$s-ээс хойш. Үргэлжлүүлбэл зөвхөн шинэ ажил эхэлнэ.</string>
     <string name="halt_explain_halting">Шинээр юу ч эхлэхгүй. KIFF болон холболт хоёулаа баталгаажуулсны дараа Зогссон гэж харагдана.</string>
     <string name="halt_explain_running_all">Зогсоовол таны taf-ууд та үргэлжлүүлэх хүртэл зогсоно. Аль хэдийн илгээсэн дуудлага ирж магадгүй.</string>
     <string name="halt_explain_running_one">Зогсоовол та үргэлжлүүлэх хүртэл зогсоно. Аль хэдийн илгээсэн дуудлага ирж магадгүй.</string>
@@ -2189,9 +2201,11 @@
     <string name="pair_added">Энэ %1$s нэмэгдлээ.</string>
     <string name="pair_added_passkey">Энэ %1$s зөвшөөрлийг өөрөө гарын үсэг зурж чадахгүй. Утсан дээрээ эсвэл нэвтрэх түлхүүрээр зөвшөөрнө үү.</string>
     <string name="pair_already_connected">Энэ компьютер таны бүртгэлтэй аль хэдийн холбогдсон.</string>
+    <string name="pair_asks_phone_only">Энэ %1$s зөвшөөрлийг өөрөө гарын үсэг зурж чадахгүй. Утсан дээрээ зөвшөөрнө үү.</string>
     <string name="pair_check_code_lead">Таны утас таны %1$s энэ кодыг харуулж байгаа эсэхийг асууж байна:</string>
     <string name="pair_code_expired">Энэ кодын хугацаа дууссан.</string>
     <string name="pair_device_name">Энэ %1$s дээрх tafs</string>
+    <string name="pair_device_name_of">%1$s дээрх tafs</string>
     <string name="pair_failed">Энэ %1$s нэмэгдсэнгүй: %2$s. Шинэ код харуулаад дахин оролдоно уу.</string>
     <string name="pair_from_sign_in">tafs-ыг утсан дээрээ аль хэдийн ашигладаг уу? Энэ %1$s-ийг түүгээр нэмнэ үү.</string>
     <string name="pair_keychain_refused">Энэ Mac өөрийн нэвтрэлтийг Keychain-д хадгалж чадсангүй (алдаа %1$s) тул нэмэгдсэнгүй. Шинэ код харуулаад дахин оролдоно уу.</string>
@@ -2241,6 +2255,7 @@
     <string name="people_group_uses">%1$s %2$s-ыг ашигладаг: %3$s.</string>
     <string name="people_groups">Бүлгүүд</string>
     <string name="people_last_ran">Сүүлд %1$s-д ажилласан</string>
+    <string name="people_last_ran_day">Сүүлд %1$s, %2$s-д ажилласан</string>
     <string name="people_make_manager">Менежер болгох</string>
     <string name="people_make_member">Гишүүн болгох</string>
     <string name="people_make_role_manager">%1$s-ийг %2$s-ийн менежер болгох</string>

@@ -342,6 +342,75 @@ describe("conversation", () => {
     expect(r.body.working).toBeNull();
   });
 
+  it("says a run is at work while its answer isn't in the thread that's served, whenever it ended", async () => {
+    // The run answers and ends in the middle of one read of its chat: after the nth time the chat is read.
+    const endsAfter = async (path: (session: string) => string, nth: number, end: (w: ReturnType<typeof world>, chat: { id: string; session: string }) => void) => {
+      const w = world();
+      w.at(new Date(NOW.getTime() - 60_000));
+      const chat = await w.agents.api.startRun("t_acme", RAE, "What's still unpaid?", ANA);
+      const real = w.agents.api.session.bind(w.agents.api);
+      const runs = w.agents.api.getRun.bind(w.agents.api);
+      // What's read stays as it was read, as over the network.
+      w.agents.api.getRun = async (...a: Parameters<typeof runs>) => structuredClone(await runs(...a));
+      let reads = 0;
+      w.agents.api.session = async (...a: Parameters<typeof real>) => {
+        const got = structuredClone(await real(...a));
+        if (a[1] === chat.session && ++reads === nth) end(w, chat);
+        return got;
+      };
+      const read = () => call(w, "GET", path(chat.session), { token: "ana" });
+      const first = await read();
+      await read(); // a read that needs fewer than nth sees the end here
+      return { chat, first, next: await read() };
+    };
+    const has = (r: { body: { messages: Array<{ text: string }> } }) => r.body.messages.some((m) => m.text === "Two invoices.");
+    for (const path of [() => `/v1/tafs/${RAE}/conversation`, (s: string) => `/v1/tafs/${RAE}/conversation/${s}`]) {
+      for (const [status, stop] of [["COMPLETED"], ["COMPLETED", "turn_cap"], ["PAUSED"], ["ERROR"]]) {
+        const without: number[] = [];
+        for (const nth of [1, 2, 3]) {
+          const { chat, first, next } = await endsAfter(path, nth, (w, c) => {
+            w.agents.say(c as never, "Two invoices.");
+            Object.assign(c, { status, ...(stop ? { stop } : {}) });
+          });
+          if (!has(first)) {
+            without.push(nth);
+            // What it came to isn't said before its answer is there.
+            expect({ nth, status, working: first.body.working, stopped: first.body.stopped, failed: first.body.failed, ended: first.body.ended })
+              .toEqual({ nth, status, working: { session: chat.session, run: chat.id } });
+          }
+          expect(has(next)).toBe(true);
+          expect(next.body.working).toBeNull();
+        }
+        expect(without.length).toBeGreaterThan(1);
+      }
+    }
+  });
+
+  it("says a run is at work that began and ended while its chat was being read", async () => {
+    const w = world();
+    w.at(new Date(NOW.getTime() - 60_000));
+    const chat = await w.agents.api.startRun("t_acme", RAE, "What's still unpaid?", ANA);
+    w.agents.say(chat, "Two invoices.");
+    (chat as { status: string }).status = "COMPLETED";
+    const real = w.agents.api.session.bind(w.agents.api);
+    let second: { id: string } | undefined;
+    w.agents.api.session = async (...a: Parameters<typeof real>) => {
+      const got = structuredClone(await real(...a));
+      if (!second) {
+        second = await w.agents.api.startRun("t_acme", RAE, "And who owes them?", { ...ANA, session: chat.session } as typeof ANA);
+        w.agents.say(second as never, "Lumen and Aster.");
+        (second as { status?: string }).status = "COMPLETED";
+      }
+      return got;
+    };
+    const first = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" });
+    expect(first.body.messages.map((m: { text: string }) => m.text)).not.toContain("Lumen and Aster.");
+    expect(first.body.working).toEqual({ session: chat.session, run: second!.id });
+    const next = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" });
+    expect(next.body.messages.map((m: { text: string }) => m.text)).toContain("Lumen and Aster.");
+    expect(next.body.working).toBeNull();
+  });
+
   it("says whether the taf is at work in its latest chat, for the app's thinking and Stop", async () => {
     const w = world();
     w.at(new Date(NOW.getTime() - 60_000));
@@ -1664,10 +1733,10 @@ describe("a card answered as data (kiff/agents' cards wait for their answer)", (
       ["approved", "Zatwierdzone"],
       ["declined", "Odrzucone"],
       ["failed: Nic nie zostało połączone.", "Zatwierdź · nie powiodło się"],
-      ["already approved: Stripe is connected", "Approve · already approved"],
+      ["already approved: Stripe is connected", "Zatwierdzone"],
     ];
     const runs: string[] = [];
-    // Only the three answers tafs cloud words are rewritten: any other keeps kiff/agents' words as recorded.
+    // Each is in tafs cloud's words, whatever kiff/agents recorded.
     for (const [answer] of answers) {
       const recorded = answer.startsWith("already") ? "Approve · already approved" : "as kiff/agents recorded it";
       const run = await w.agents.api.startRun("t_acme", RAE, "Connect Stripe", ANA);
@@ -1683,12 +1752,57 @@ describe("a card answered as data (kiff/agents' cards wait for their answer)", (
     };
     expect(await read("pl-PL")).toEqual(answers.map(([, want]) => want));
     // English reads as kiff/agents' words always read: tafs cloud's English is the same.
-    expect(await read()).toEqual(["Approved", "Declined", "Approve · it didn't go through", "Approve · already approved"]);
+    expect(await read()).toEqual(["Approved", "Declined", "Approve · it didn't go through", "Approved"]);
     // And each carries its answer settled, in no language, so the apps never read the words to decide (17 Nov: a French
     // owner's Reject read "Approved" on Windows).
     const settled = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana", headers: { "Accept-Language": "fr-FR" } });
     const cards = (settled.body.items as Array<{ type: string; card?: { run: string; answer?: { answer?: string } } }>).filter((i) => i.type === "card").map((i) => i.card!);
-    expect(runs.map((id) => cards.find((c) => c.run === id)?.answer?.answer)).toEqual(["approved", "declined", "failed: Nic nie zostało połączone.", "already approved"]);
+    expect(runs.map((id) => cards.find((c) => c.run === id)?.answer?.answer)).toEqual(["approved", "declined", "failed: Nic nie zostało połączone.", "approved"]);
+  });
+
+  // 24 Dec: KIFF refused four tries of Coach's, each under its rules shown again, so the person read one sentence five times.
+  describe("Coach's rules shown again: a try that came to nothing isn't read twice", () => {
+    const chat = async () => {
+      const w = world();
+      const run = await w.agents.api.startRun("t_acme", RAE, "Refund what I tell you", ANA);
+      const push = (kind: string, body: unknown) => {
+        const list = w.agents.events.get(run.session)!;
+        list.push({ session: run.session, run: run.id, seq: list.length + 1, time: NOW.toISOString(), kind, body } as never);
+      };
+      const card = (c: object) => push("component", c);
+      const rules = (id: string) => card({ type: "notice", id, tone: "info", text: "Refunds what you tell it.", rules: [{ tool: "create_refund", each_call: "runs" }] });
+      const read = async () => ((await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" })).body.components as Array<{ component: { id?: string; type: string } }>).map((c) => c.component.type === "phone_line" ? "phone_line" : c.component.id);
+      return { push, card, rules, read };
+    };
+
+    it("keeps the earlier one where the person wrote, spoke or answered between, or something there waited for them", async () => {
+      const line = JSON.stringify({ taf: "Refunds", taf_id: RAE, line: { last4: "0142", credits_a_month: 200 }, until: "2099-10-17T12:00:00Z" });
+      const between: Array<[string, (c: Awaited<ReturnType<typeof chat>>) => void, string[]]> = [
+        ["they wrote", (c) => c.push("owner_message", { text: "At most 20 euros." }), ["r1", "r2"]],
+        ["they spoke", (c) => c.push("spoken_turn", { by: "person", text: "At most 20 euros." }), ["r1", "r2"]],
+        ["they answered", (c) => c.push("answered", { id: "before", type: "confirm", answer: "yes" }), ["r1", "r2"]],
+        ["a question", (c) => c.card({ type: "confirm", id: "between", text: "Which shop?", options: [{ value: "a", label: "A" }] }), ["r1", "between", "r2"]],
+        ["an approval", (c) => c.card({ type: "approval", id: "between", grant: "g_1", draft: "drf_1", text: "Approve" }), ["r1", "between", "r2"]],
+        ["a phone line", (c) => c.push("tool_result", { tool: "taf_phone_line", call_id: "c9", text: line }), ["r1", "phone_line", "r2"]],
+      ];
+      for (const [name, act, want] of between) {
+        const c = await chat();
+        c.rules("r1");
+        act(c);
+        c.rules("r2");
+        expect(await c.read(), name).toEqual(want);
+      }
+    });
+
+    it("serves the last alone, past what only tells and past the voice", async () => {
+      const c = await chat();
+      c.rules("r1");
+      c.card({ type: "notice", id: "between", tone: "info", text: "One more word is needed." });
+      c.rules("r2");
+      c.push("spoken_turn", { by: "voice", text: "One moment." });
+      c.rules("r3");
+      expect(await c.read()).toEqual(["between", "r3"]);
+    });
   });
 
   it("shows each card's answer in the conversation: chosen, written instead, or none", async () => {

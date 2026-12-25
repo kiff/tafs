@@ -82,14 +82,22 @@
     <string name="approval_approving_needs_none_set_up">Aprovar necessita %1$s, i no n\'hi ha cap de configurat. Configura-ho a %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Aprovar necessita un codi d\'accés i %1$s. Configura un codi d\'accés a %2$s i després afegeix %3$s.</string>
     <string name="approval_ask_again">Torna a demanar</string>
+    <string name="approval_ask_approved_finishing">Aprovat a %1$s. S\'està acabant…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Aprovat al teu telèfon. S\'està acabant…</string>
+    <string name="approval_ask_approved_not_done">Aprovat a %1$s. No s\'ha fet: obre-ho per veure per què.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Aprovat al teu telèfon. No s\'ha fet: obre-ho per veure per què.</string>
     <string name="approval_ask_approved_on">Aprovat a %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">Aprovat al teu telèfon.</string>
+    <string name="approval_ask_approved_unknown">Aprovat a %1$s. No se sap si s\'ha fet: revisa-ho abans de tornar-ho a demanar.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Aprovat al teu telèfon. No se sap si s\'ha fet: revisa-ho abans de tornar-ho a demanar.</string>
     <string name="approval_ask_cant_approve_here">Aquesta sol·licitud no es pot aprovar aquí. La pots rebutjar.</string>
     <string name="approval_ask_decline_sheet">Rebutja la sol·licitud de %1$s. No s\'aprova res.</string>
     <string name="approval_ask_declined_on">Rebutjat a %1$s. No s\'ha aprovat res.</string>
     <string name="approval_ask_declined_on_unnamed">Rebutjat al teu telèfon. No s\'ha aprovat res.</string>
     <string name="approval_ask_for_taf">Per a %1$s.</string>
     <string name="approval_ask_no_answer">Cap resposta de %1$s. No s\'ha aprovat res.</string>
+    <string name="approval_ask_no_answer_in_chat">Encara cap resposta de %1$s. La targeta encara és al xat d\'allà i la pots respondre.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">Encara cap resposta del teu telèfon. La targeta encara és al xat d\'allà i la pots respondre.</string>
     <string name="approval_ask_no_answer_unnamed">Cap resposta del teu telèfon. No s\'ha aprovat res.</string>
     <string name="approval_ask_paused">Ara per ara, aquest ordinador no pot demanar res a %1$s.</string>
     <string name="approval_ask_paused_how">Perquè torni a demanar, obre «Dispositius» a tafs al teu telèfon i tria «Deixa que aquest ordinador torni a demanar».</string>
@@ -99,6 +107,7 @@
     <string name="approval_ask_stale_asker">Aquesta sol·licitud ha canviat després que %1$s la demanés. No s\'ha aprovat res: torna a demanar des de %1$s per veure la nova.</string>
     <string name="approval_ask_stale_unnamed">La sol·licitud ha canviat mentre esperava al teu telèfon. No s\'ha aprovat res: torna a demanar per veure la nova.</string>
     <string name="approval_ask_too_late">Massa tard: la sol·licitud de %1$s ja havia vençut. No s\'ha aprovat res: torna a demanar des de %1$s.</string>
+    <string name="approval_ask_too_soon">S\'ha preguntat al teu telèfon fa un moment. Pots tornar a preguntar a les %1$s.</string>
     <string name="approval_ask_wait_left">Confirma-ho amb la cara o l\'empremta. Queden %1$s.</string>
     <string name="approval_ask_waiting_home">%1$s espera la teva aprovació.</string>
     <string name="approval_asked_from_device">Ho demana %1$s.</string>
@@ -152,6 +161,8 @@
     <string name="approval_nothing_approved_request_kept_approve">No s\'ha aprovat res. La sol·licitud es conserva: torna a aprovar quan estiguis a punt.</string>
     <string name="approval_on_my_phone">Aprova-ho al meu telèfon</string>
     <string name="approval_open_settings">Obre els ajustos</string>
+    <string name="approval_phone_signed_out">Has tancat la sessió de tafs a %1$s. Torna-hi a iniciar la sessió i després torna a demanar.</string>
+    <string name="approval_phone_signed_out_unnamed">Has tancat la sessió de tafs al teu telèfon. Torna-hi a iniciar la sessió i després torna a demanar.</string>
     <string name="approval_prompt_approve_on_kiff">Aprova a KIFF</string>
     <string name="approval_ready_approve">Aquest dispositiu (%1$s) està a punt per aprovar amb %2$s.</string>
     <string name="approval_request_kept">" La sol·licitud es conserva."</string>
@@ -196,8 +207,8 @@
         <item quantity="other">PIN incorrecte. Queden %1$s intents abans que la clau es bloquegi.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN incorrecte. Torna-ho a provar.</string>
-    <string name="approval_sent_to_device">S\'ha enviat a %1$s. Aprova-ho allà.</string>
-    <string name="approval_sent_to_device_unnamed">S\'ha enviat al teu telèfon. Aprova-ho allà.</string>
+    <string name="approval_sent_to_device">S\'ha enviat a %1$s. Obre tafs allà per respondre.</string>
+    <string name="approval_sent_to_device_unnamed">S\'ha enviat al teu telèfon. Obre tafs allà per respondre.</string>
     <string name="approval_set_a_screen_lock">Configura un bloqueig de pantalla en aquest telèfon per aprovar</string>
     <string name="approval_settings_face_id_passcode_touch">Ajustos → Face ID i codi (Touch ID i codi en un dispositiu amb Touch ID)</string>
     <string name="approval_settings_path_face_id">Ajustos → Face ID i codi</string>
@@ -1833,6 +1844,7 @@
     <string name="halt_all_now">Bloqueja-ho tot ara</string>
     <string name="halt_explain_halted">Bloquejat. Reprendre només inicia feina nova.</string>
     <string name="halt_explain_halted_since">Des de %1$s. Reprendre només inicia feina nova.</string>
+    <string name="halt_explain_halted_since_day">Des del %1$s a les %2$s. Reprendre només inicia feina nova.</string>
     <string name="halt_explain_halting">No s\'inicia res de nou. «Bloquejat» es mostra quan KIFF i la connexió ho confirmen tots dos.</string>
     <string name="halt_explain_running_all">Bloquejar atura els teus taf fins que els reprenguis. Una crida ja enviada encara pot arribar.</string>
     <string name="halt_explain_running_one">Bloquejar l\'atura fins que el reprenguis. Una crida ja enviada encara pot arribar.</string>
@@ -2189,9 +2201,11 @@
     <string name="pair_added">Aquest dispositiu (%1$s) s\'ha afegit.</string>
     <string name="pair_added_passkey">Aquest dispositiu (%1$s) no pot signar aprovacions ell sol. Aprova al telèfon o amb una clau d\'accés.</string>
     <string name="pair_already_connected">Aquest ordinador ja està connectat al teu compte.</string>
+    <string name="pair_asks_phone_only">Aquest dispositiu (%1$s) no pot signar aprovacions ell sol. Aprova al telèfon.</string>
     <string name="pair_check_code_lead">El teu telèfon pregunta si el teu dispositiu (%1$s) mostra aquest codi:</string>
     <string name="pair_code_expired">Aquest codi ha caducat.</string>
     <string name="pair_device_name">tafs en aquest dispositiu (%1$s)</string>
+    <string name="pair_device_name_of">tafs a %1$s</string>
     <string name="pair_failed">Aquest dispositiu (%1$s) no s\'ha afegit: %2$s. Mostra un codi nou i torna-ho a provar.</string>
     <string name="pair_from_sign_in">Ja fas servir tafs al telèfon? Afegeix amb ell aquest dispositiu (%1$s).</string>
     <string name="pair_keychain_refused">Aquest Mac no ha pogut desar el seu inici de sessió al Clauer (error %1$s), així que no s\'ha afegit. Mostra un codi nou i torna-ho a provar.</string>
@@ -2241,6 +2255,7 @@
     <string name="people_group_uses">El grup %1$s fa servir %2$s: %3$s.</string>
     <string name="people_groups">Grups</string>
     <string name="people_last_ran">Última execució a les %1$s</string>
+    <string name="people_last_ran_day">Última execució el %1$s a les %2$s</string>
     <string name="people_make_manager">Fes-lo gestor</string>
     <string name="people_make_member">Fes-lo membre</string>
     <string name="people_make_role_manager">Fes %1$s gestor del grup %2$s</string>

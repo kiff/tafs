@@ -82,14 +82,22 @@
     <string name="approval_approving_needs_none_set_up">Tassyklamak üçin %1$s gerek, we hiç biri gurnalmandyr. Ony %2$s bölüminde guruň.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Tassyklamak üçin parol we %1$s gerek. %2$s bölüminde parol guruň, soňra %3$s goşuň.</string>
     <string name="approval_ask_again">Täzeden soraň</string>
+    <string name="approval_ask_approved_finishing">%1$s enjamynda tassyklandy. Tamamlanýar…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Telefonyňyzda tassyklandy. Tamamlanýar…</string>
+    <string name="approval_ask_approved_not_done">%1$s enjamynda tassyklandy. Ýerine ýetirilmedi: sebäbini görmek üçin açyň.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Telefonyňyzda tassyklandy. Ýerine ýetirilmedi: sebäbini görmek üçin açyň.</string>
     <string name="approval_ask_approved_on">%1$s enjamynda tassyklandy.</string>
     <string name="approval_ask_approved_on_unnamed">Telefonyňyzda tassyklandy.</string>
+    <string name="approval_ask_approved_unknown">%1$s enjamynda tassyklandy. Ýerine ýetirilendigi ýa-da ýetirilmändigi belli däl: täzeden soramazdan öň barlaň.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Telefonyňyzda tassyklandy. Ýerine ýetirilendigi ýa-da ýetirilmändigi belli däl: täzeden soramazdan öň barlaň.</string>
     <string name="approval_ask_cant_approve_here">Bu haýyşy şu ýerde tassyklap bolmaýar. Ony ret edip bilersiňiz.</string>
     <string name="approval_ask_decline_sheet">%1$s enjamyndan gelen haýyşy ret edýär. Hiç zat tassyklanmaýar.</string>
     <string name="approval_ask_declined_on">%1$s enjamynda ret edildi. Hiç zat tassyklanmady.</string>
     <string name="approval_ask_declined_on_unnamed">Telefonyňyzda ret edildi. Hiç zat tassyklanmady.</string>
     <string name="approval_ask_for_taf">%1$s üçin.</string>
     <string name="approval_ask_no_answer">%1$s enjamyndan jogap gelmedi. Hiç zat tassyklanmady.</string>
+    <string name="approval_ask_no_answer_in_chat">%1$s enjamyndan entek jogap gelmedi. Kart henizem şol ýerdäki söhbetdeşlikde, oňa jogap berip bilersiňiz.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">Telefonyňyzdan entek jogap gelmedi. Kart henizem şol ýerdäki söhbetdeşlikde, oňa jogap berip bilersiňiz.</string>
     <string name="approval_ask_no_answer_unnamed">Telefonyňyzdan jogap gelmedi. Hiç zat tassyklanmady.</string>
     <string name="approval_ask_paused">Bu kompýuter häzirlikçe %1$s enjamyndan sorap bilmeýär.</string>
     <string name="approval_ask_paused_how">Täzeden sorap bilmegi üçin, telefonyňyzdaky tafs-da “Enjamlar” bölümini açyň we “Bu kompýutere täzeden soramaga rugsat beriň” saýlaň.</string>
@@ -99,6 +107,7 @@
     <string name="approval_ask_stale_asker">Bu haýyş %1$s enjamy soranyndan soň üýtgedi. Hiç zat tassyklanmady: täzesini görmek üçin %1$s enjamyndan täzeden soraň.</string>
     <string name="approval_ask_stale_unnamed">Haýyş telefonyňyzda garaşyp durka üýtgedi. Hiç zat tassyklanmady: täzesini görmek üçin täzeden soraň.</string>
     <string name="approval_ask_too_late">Gijä galdy: %1$s enjamyndan gelen haýyşyň möhleti eýýäm gutarypdy. Hiç zat tassyklanmady: %1$s enjamyndan täzeden soraň.</string>
+    <string name="approval_ask_too_soon">Telefonyňyzdan biraz öň soraldy. %1$s wagtynda ýene sorap bilersiňiz.</string>
     <string name="approval_ask_wait_left">Ýüzüňiz ýa-da barmak yzyňyz bilen tassyklaň. %1$s galdy.</string>
     <string name="approval_ask_waiting_home">%1$s enjamy siziň tassyklamagyňyza garaşýar.</string>
     <string name="approval_asked_from_device">Haýyşy iberen enjam: %1$s.</string>
@@ -152,6 +161,8 @@
     <string name="approval_nothing_approved_request_kept_approve">Hiç zat tassyklanmady. Haýyş saklanýar: taýýar bolanyňyzda täzeden tassyklaň.</string>
     <string name="approval_on_my_phone">Telefonymda tassykla</string>
     <string name="approval_open_settings">Sazlamalary açyň</string>
+    <string name="approval_phone_signed_out">%1$s enjamynda tafs-dan çykdyňyz. Ol ýerde täzeden giriň, soňra täzeden soraň.</string>
+    <string name="approval_phone_signed_out_unnamed">Telefonyňyzda tafs-dan çykdyňyz. Ol ýerde täzeden giriň, soňra täzeden soraň.</string>
     <string name="approval_prompt_approve_on_kiff">KIFF-de tassyklaň</string>
     <string name="approval_ready_approve">Bu %1$s %2$s bilen tassyklamaga taýýar.</string>
     <string name="approval_request_kept">" Haýyş saklanýar."</string>
@@ -196,8 +207,8 @@
         <item quantity="other">Ýalňyş PIN. Açar gulplanýança %1$s synanyşyk galdy.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Ýalňyş PIN. Täzeden synanyşyň.</string>
-    <string name="approval_sent_to_device">%1$s enjamyna iberildi. Şol ýerde tassyklaň.</string>
-    <string name="approval_sent_to_device_unnamed">Telefonyňyza iberildi. Şol ýerde tassyklaň.</string>
+    <string name="approval_sent_to_device">%1$s enjamyna iberildi. Jogap bermek üçin şol ýerde tafs-y açyň.</string>
+    <string name="approval_sent_to_device_unnamed">Telefonyňyza iberildi. Jogap bermek üçin şol ýerde tafs-y açyň.</string>
     <string name="approval_set_a_screen_lock">Tassyklamak üçin bu telefonda ekran gulpuny guruň</string>
     <string name="approval_settings_face_id_passcode_touch">Sazlamalar → Face ID we parol (Touch ID bar enjamda Touch ID we parol)</string>
     <string name="approval_settings_path_face_id">Sazlamalar → Face ID we parol</string>
@@ -1833,6 +1844,7 @@
     <string name="halt_all_now">Hemmesini indi togtadyň</string>
     <string name="halt_explain_halted">Togtadyldy. Dowam etmek diňe täze işi başlaýar.</string>
     <string name="halt_explain_halted_since">%1$s bäri. Dowam etmek diňe täze işi başlaýar.</string>
+    <string name="halt_explain_halted_since_day">%1$s, %2$s bäri. Dowam etmek diňe täze işi başlaýar.</string>
     <string name="halt_explain_halting">Hiç zat täze başlamaýar. Togtadyldy KIFF we birikme ikisi hem tassyklanda görünýär.</string>
     <string name="halt_explain_running_all">Togtatmak siz dowam edýänçäňiz tafs-laryňyzy durzýar. Eýýäm iberilen çagyryş entek gelip biler.</string>
     <string name="halt_explain_running_one">Togtatmak ony siz dowam edýänçäňiz durzýar. Eýýäm iberilen çagyryş entek gelip biler.</string>
@@ -2189,9 +2201,11 @@
     <string name="pair_added">Bu %1$s goşuldy.</string>
     <string name="pair_added_passkey">Bu %1$s özi tassyklamalara gol çekip bilmeýär. Telefonyňyzda ýa-da passkey bilen tassyklaň.</string>
     <string name="pair_already_connected">Bu kompýuter eýýäm hasabyňyza birikdirilen.</string>
+    <string name="pair_asks_phone_only">Bu %1$s özi tassyklamalara gol çekip bilmeýär. Telefonyňyzda tassyklaň.</string>
     <string name="pair_check_code_lead">Telefonyňyz %1$s-iňiziň bu kody görkezýändigini soraýar:</string>
     <string name="pair_code_expired">Bu koduň möhleti gutardy.</string>
     <string name="pair_device_name">Bu %1$s-däki tafs</string>
+    <string name="pair_device_name_of">tafs (%1$s)</string>
     <string name="pair_failed">Bu %1$s goşulmady: %2$s. Täze kod görkeziň we täzeden synanyşyň.</string>
     <string name="pair_from_sign_in">tafs-y eýýäm telefonyňyzda ulanýarsyňyzmy? Bu %1$s-i onuň bilen goşuň.</string>
     <string name="pair_keychain_refused">Bu Mac girişini Keychain-e saklap bilmedi (ýalňyşlyk %1$s), şonuň üçin goşulmady. Täze kod görkeziň we täzeden synanyşyň.</string>
@@ -2241,6 +2255,7 @@
     <string name="people_group_uses">%1$s %2$s ulanýar: %3$s.</string>
     <string name="people_groups">Toparlar</string>
     <string name="people_last_ran">Soňky gezek %1$s işledi</string>
+    <string name="people_last_ran_day">Soňky gezek %1$s, %2$s işledi</string>
     <string name="people_make_manager">Dolandyryjy ediň</string>
     <string name="people_make_member">Agza ediň</string>
     <string name="people_make_role_manager">%1$s-i %2$s toparynyň dolandyryjysy ediň</string>

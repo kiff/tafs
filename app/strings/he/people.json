@@ -29,6 +29,7 @@
   "people.group_uses": "{group} משתמשת ב-{taf}: {people}.",
   "people.groups": "קבוצות",
   "people.last_ran": "רץ לאחרונה ב-{time}",
+  "people.last_ran_day": "רץ לאחרונה ב-{date} בשעה {time}",
   "people.make_manager": "הפיכה למנהל",
   "people.make_member": "הפיכה לחבר",
   "people.make_role_manager": "הפיכת {who} למנהל של {group}",

@@ -82,14 +82,22 @@
     <string name="approval_approving_needs_none_set_up">Onaylamak için şu gerekir: %1$s. Hiçbiri kurulu değil. Şuradan kurun: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Onaylamak için bir parola ve şu gerekir: %1$s. Şuradan bir parola belirleyin: %2$s, sonra ekleyin: %3$s.</string>
     <string name="approval_ask_again">Yeniden iste</string>
+    <string name="approval_ask_approved_finishing">%1$s cihazında onaylandı. Tamamlanıyor…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Telefonunuzda onaylandı. Tamamlanıyor…</string>
+    <string name="approval_ask_approved_not_done">%1$s cihazında onaylandı. Yapılmadı: nedenini görmek için açın.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Telefonunuzda onaylandı. Yapılmadı: nedenini görmek için açın.</string>
     <string name="approval_ask_approved_on">%1$s cihazında onaylandı.</string>
     <string name="approval_ask_approved_on_unnamed">Telefonunuzda onaylandı.</string>
+    <string name="approval_ask_approved_unknown">%1$s cihazında onaylandı. Yapılıp yapılmadığı bilinmiyor: yeniden istemeden önce kontrol edin.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Telefonunuzda onaylandı. Yapılıp yapılmadığı bilinmiyor: yeniden istemeden önce kontrol edin.</string>
     <string name="approval_ask_cant_approve_here">Bu istek burada onaylanamaz. Reddedebilirsiniz.</string>
     <string name="approval_ask_decline_sheet">%1$s cihazından gelen isteği reddeder. Hiçbir şey onaylanmaz.</string>
     <string name="approval_ask_declined_on">%1$s cihazında reddedildi. Hiçbir şey onaylanmadı.</string>
     <string name="approval_ask_declined_on_unnamed">Telefonunuzda reddedildi. Hiçbir şey onaylanmadı.</string>
     <string name="approval_ask_for_taf">%1$s için.</string>
     <string name="approval_ask_no_answer">%1$s cihazından yanıt yok. Hiçbir şey onaylanmadı.</string>
+    <string name="approval_ask_no_answer_in_chat">%1$s cihazından henüz yanıt yok. Kart hâlâ oradaki sohbette ve yanıtlayabilirsiniz.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">Telefonunuzdan henüz yanıt yok. Kart hâlâ oradaki sohbette ve yanıtlayabilirsiniz.</string>
     <string name="approval_ask_no_answer_unnamed">Telefonunuzdan yanıt yok. Hiçbir şey onaylanmadı.</string>
     <string name="approval_ask_paused">Bu bilgisayar şimdilik %1$s cihazından onay isteyemez.</string>
     <string name="approval_ask_paused_how">Yeniden isteyebilmesi için telefonunuzdaki tafs\'ta “Cihazlar” bölümünü açın ve “Bu bilgisayarın yeniden istemesine izin verin” seçeneğini seçin.</string>
@@ -99,6 +107,7 @@
     <string name="approval_ask_stale_asker">Bu istek %1$s cihazı istedikten sonra değişti. Hiçbir şey onaylanmadı: yenisini görmek için %1$s cihazından yeniden isteyin.</string>
     <string name="approval_ask_stale_unnamed">İstek telefonunuzda beklerken değişti. Hiçbir şey onaylanmadı: yenisini görmek için yeniden isteyin.</string>
     <string name="approval_ask_too_late">Çok geç: %1$s cihazından gelen isteğin süresi zaten dolmuştu. Hiçbir şey onaylanmadı: %1$s cihazından yeniden isteyin.</string>
+    <string name="approval_ask_too_soon">Telefonunuza az önce soruldu. %1$s itibarıyla yeniden sorabilirsiniz.</string>
     <string name="approval_ask_wait_left">Yüzünüz veya parmak izinizle onaylayın. %1$s kaldı.</string>
     <string name="approval_ask_waiting_home">%1$s cihazı onayınızı bekliyor.</string>
     <string name="approval_asked_from_device">Bu istek %1$s cihazından geliyor.</string>
@@ -152,6 +161,8 @@
     <string name="approval_nothing_approved_request_kept_approve">Hiçbir şey onaylanmadı. İstek korunuyor: hazır olduğunuzda tekrar onaylayın.</string>
     <string name="approval_on_my_phone">Telefonumda onayla</string>
     <string name="approval_open_settings">Ayarları aç</string>
+    <string name="approval_phone_signed_out">%1$s cihazında tafs oturumunuz kapalı. Orada yeniden oturum açın, sonra yeniden isteyin.</string>
+    <string name="approval_phone_signed_out_unnamed">Telefonunuzda tafs oturumunuz kapalı. Orada yeniden oturum açın, sonra yeniden isteyin.</string>
     <string name="approval_prompt_approve_on_kiff">KIFF\'te onayla</string>
     <string name="approval_ready_approve">Bu %1$s şununla onay vermeye hazır: %2$s.</string>
     <string name="approval_request_kept">" İstek korunuyor."</string>
@@ -196,8 +207,8 @@
         <item quantity="other">Yanlış PIN. Anahtar kilitlenmeden önce %1$s deneme hakkı kaldı.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Yanlış PIN. Tekrar deneyin.</string>
-    <string name="approval_sent_to_device">%1$s cihazına gönderildi. Orada onaylayın.</string>
-    <string name="approval_sent_to_device_unnamed">Telefonunuza gönderildi. Orada onaylayın.</string>
+    <string name="approval_sent_to_device">%1$s cihazına gönderildi. Yanıtlamak için orada tafs\'ı açın.</string>
+    <string name="approval_sent_to_device_unnamed">Telefonunuza gönderildi. Yanıtlamak için orada tafs\'ı açın.</string>
     <string name="approval_set_a_screen_lock">Onaylamak için bu telefonda bir ekran kilidi ayarlayın</string>
     <string name="approval_settings_face_id_passcode_touch">Ayarlar → Face ID ve Parola (Touch ID olan cihazda Touch ID ve Parola)</string>
     <string name="approval_settings_path_face_id">Ayarlar → Face ID ve Parola</string>
@@ -1833,6 +1844,7 @@
     <string name="halt_all_now">Hepsini şimdi dondur</string>
     <string name="halt_explain_halted">Donduruldu. Devam ettirmek yalnızca yeni işi başlatır.</string>
     <string name="halt_explain_halted_since">%1$s tarihinden beri. Devam ettirmek yalnızca yeni işi başlatır.</string>
+    <string name="halt_explain_halted_since_day">%1$s %2$s tarihinden beri. Devam ettirmek yalnızca yeni işi başlatır.</string>
     <string name="halt_explain_halting">Yeni bir şey başlamaz. KIFF ve bağlantı ikisi de onaylayınca Donduruldu görünür.</string>
     <string name="halt_explain_running_all">Dondurma, siz devam ettirene kadar tafs\'larınızı durdurur. Gönderilmiş bir çağrı yine de ulaşabilir.</string>
     <string name="halt_explain_running_one">Dondurma, siz devam ettirene kadar onu durdurur. Gönderilmiş bir çağrı yine de ulaşabilir.</string>
@@ -2189,9 +2201,11 @@
     <string name="pair_added">Bu %1$s eklendi.</string>
     <string name="pair_added_passkey">Bu %1$s onayları kendisi imzalayamaz. Telefonunuzdan veya bir geçiş anahtarıyla onaylayın.</string>
     <string name="pair_already_connected">Bu bilgisayar zaten hesabınıza bağlı.</string>
+    <string name="pair_asks_phone_only">Bu %1$s onayları kendisi imzalayamaz. Telefonunuzdan onaylayın.</string>
     <string name="pair_check_code_lead">Telefonunuz, %1$s cihazınızın şu kodu gösterip göstermediğini soruyor:</string>
     <string name="pair_code_expired">Bu kodun süresi doldu.</string>
     <string name="pair_device_name">tafs, bu %1$s üzerinde</string>
+    <string name="pair_device_name_of">tafs, %1$s üzerinde</string>
     <string name="pair_failed">Bu %1$s eklenmedi: %2$s. Yeni bir kod gösterip tekrar deneyin.</string>
     <string name="pair_from_sign_in">tafs\'ı zaten telefonunuzda mı kullanıyorsunuz? Bu %1$s cihazını onunla ekleyin.</string>
     <string name="pair_keychain_refused">Bu Mac oturum bilgisini Anahtar Zinciri\'ne kaydedemedi (hata %1$s), bu yüzden eklenmedi. Yeni bir kod gösterip tekrar deneyin.</string>
@@ -2241,6 +2255,7 @@
     <string name="people_group_uses">%1$s grubu %2$s taf\'ını kullanıyor: %3$s.</string>
     <string name="people_groups">Gruplar</string>
     <string name="people_last_ran">Son çalışma: %1$s</string>
+    <string name="people_last_ran_day">Son çalışma: %1$s %2$s</string>
     <string name="people_make_manager">Yönetici yap</string>
     <string name="people_make_member">Üye yap</string>
     <string name="people_make_role_manager">%1$s kişisini %2$s grubunun yöneticisi yap</string>

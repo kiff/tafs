@@ -1259,7 +1259,7 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "How did it go?" }, "ana");
     const sent = w.agents.events.get(w.agents.runs[0]!.session)!.at(-1)!.body as { text: string };
     // Coach's lines first, then the reply-language line every message carries, then the owner's words.
-    expect(sent.text).toBe(withZone(withLanguage(`[tafs coach lines]\n[taf Refunds run ${task.json.run} ended: Refund order 42] It failed. error: "Stripe said no."\nThe owner says: How did it go?`, "en", { told: "en" }), undefined, new Date("2026-10-16T12:00:00Z")));
+    expect(sent.text).toBe(withZone(withLanguage(`[tafs coach lines]\n[tafs connections]\nA purchase from a shop (from KIFF): each asks the owner, whatever figure they give; none on this account goes by itself.\n[taf Refunds run ${task.json.run} ended: Refund order 42] It failed. error: "Stripe said no."\nThe owner says: How did it go?`, "en", { told: "en" }), undefined, new Date("2026-10-16T12:00:00Z")));
     const after = await w.send("GET", `/v1/tafs/${SETUP}/conversation`, undefined, "ana");
     expect(after.body.coach_lines).toBeUndefined();
     expect(after.body.messages.at(-1)).toMatchObject({ from: "owner", text: "How did it go?" });

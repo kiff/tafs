@@ -24,6 +24,8 @@ export interface KIFFIdentity {
    * account's, whose name can be an email.
    */
   companyName?: string;
+  /** The currencies in which KIFF lets a purchase on this account go by itself, inside its Card; absent: in none, each asks. */
+  cardPays?: string[];
   /**
    * The name the account's tafs write on behalf of, as its owner or an admin set it in KIFF (`shown_name`): on Solo,
    * often the person's own or a trading name. Absent when none is set, or when what KIFF sent isn't a plain one-line
@@ -109,6 +111,7 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     session_purpose?: string;
     session_taf?: string;
     session_agent?: string;
+    purchases?: { card_pays?: unknown };
   };
   if (!me.tenant_id) throw new KIFFError(502, "KIFF did not say which account this is");
   // A session for a purpose tafs cloud doesn't know reaches nothing; a voice session names its taf and agent.
@@ -134,12 +137,19 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     ...(typeof me.device_id === "string" && me.device_id ? { deviceID: me.device_id } : {}),
     ...(typeof me.device_platform === "string" && me.device_platform ? { devicePlatform: me.device_platform } : {}),
     ...(typeof me.session_id === "string" && SESSION_ID.test(me.session_id) ? { sessionID: me.session_id } : {}),
+    ...(cardPaysOf(me.purchases) ? { cardPays: cardPaysOf(me.purchases) } : {}),
     ...(purpose === "voice" ? { voice: { taf: me.session_taf!, agent: me.session_agent! } } : {}),
   };
 }
 
 /** A session record's id as KIFF names it: one token of letters, digits, _ and -, at most 128. */
 const SESSION_ID = /^[A-Za-z0-9_-]{1,128}$/;
+
+/** The currencies KIFF says a purchase may go by itself in, or undefined when it names none, or anything but currencies. */
+function cardPaysOf(purchases: unknown): string[] | undefined {
+  const said = (purchases as { card_pays?: unknown } | null | undefined)?.card_pays;
+  return Array.isArray(said) && said.length > 0 && said.every((c) => typeof c === "string" && /^[A-Z]{3}$/.test(c)) ? said as string[] : undefined;
+}
 
 /** A company account's name, one line of at most 100 characters, or undefined: never a personal account's. */
 export function companyNameOf(kind: unknown, name: unknown): string | undefined {
@@ -247,6 +257,8 @@ export interface DraftRead {
    * couldn't say it, or said it in a shape this doesn't know: then no yes is taken on it.
    */
   made?: { digest: string; rules: CardRule[]; missing: string[]; holds?: HeldTool[] };
+  /** The Cards in force that its yes ends, by id. */
+  retires?: string[];
 }
 
 /** A draft's rules as KIFF serves them (DraftRead.made): none on a draft of Cards. */
@@ -299,7 +311,7 @@ async function draftRead(token: string, draftID: string, doFetch: Fetch = fetch,
 }
 
 /** What KIFF serves of a draft, as far as it's read here. */
-interface KIFFDraft { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; replaced_by?: unknown; connections?: unknown; category_lines?: unknown; terms?: unknown; rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown }
+interface KIFFDraft { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; replaced_by?: unknown; connections?: unknown; category_lines?: unknown; terms?: unknown; rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown; retires?: unknown }
 
 function draftAs(d: KIFFDraft, now: Date): DraftRead {
   const expired = d.status === "draft" && d.expires_at && new Date(d.expires_at).getTime() <= now.getTime();
@@ -319,7 +331,8 @@ function draftAs(d: KIFFDraft, now: Date): DraftRead {
     // The apps its one approval connects, and whether KIFF's lines say each of them.
     ...jobOf(d.connections, d.category_lines),
     // The rules its Cards were written from, and what they hold.
-    ...madeOf(d) };
+    ...madeOf(d),
+    ...(Array.isArray(d.retires) ? { retires: d.retires.flatMap((c) => { const id = (c as { id?: unknown } | null)?.id; return typeof id === "string" ? [id] : []; }) } : {}) };
 }
 
 /**
@@ -474,18 +487,19 @@ export async function trialOf(token: string, draftID: string, doFetch: Fetch = f
  * waits is withdrawn: one approved meanwhile is left as it is (`approved`), since a no undoes nobody's yes, and one being
  * tried or confirmed is `moving`, where nothing is done. One dropped before is `gone`. A draft another replaced is followed
  * to the one that waits for it, for a card that still asks; with `own`, for one that asks no more, it's `gone` as well.
+ * `grants` are the connections the withdrawn draft asked for, whose requests the same no ends.
  */
-export async function withdrawDraft(token: string, draftID: string, own: boolean, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<"withdrawn" | "approved" | "moving" | "gone"> {
+export async function withdrawDraft(token: string, draftID: string, own: boolean, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<{ out: "withdrawn"; grants: string[] } | { out: "approved" | "moving" | "gone" }> {
   for (let again = false; ; again = true) {
     const d = await draftInfo(token, draftID, doFetch, base, now);
-    if (own && d?.replacedBy) return "gone";
-    if (issued(d?.status)) return "approved";
+    if (own && d?.replacedBy) return { out: "gone" };
+    if (issued(d?.status)) return { out: "approved" };
     // An expired draft can't be confirmed as it stands, but it can be submitted again (redraft): it's withdrawn too.
-    if (!d || (dropped(d.status) && d.status !== "expired")) return "gone";
-    if (again || (d.status !== "draft" && d.status !== "expired")) return "moving";
+    if (!d || (dropped(d.status) && d.status !== "expired")) return { out: "gone" };
+    if (again || (d.status !== "draft" && d.status !== "expired")) return { out: "moving" };
     try {
       await ask(token, "DELETE", `/v1/me/agent-drafts/${encodeURIComponent(d.replacedBy ?? draftID)}`, undefined, doFetch, base);
-      return "withdrawn";
+      return { out: "withdrawn", grants: d.job?.connects.map((c) => c.grant) ?? [] };
     } catch (err) {
       // It moved between the read and this: it's read once more, and said as it is then.
       if (!(err instanceof KIFFError && (err.status === 404 || err.status === 409))) throw err;

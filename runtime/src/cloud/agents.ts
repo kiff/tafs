@@ -55,7 +55,7 @@ export function refused(err: unknown, ...codes: string[]): err is AgentsError {
 export const ANSWERED_BY = "tafs cloud";
 
 /** What came of handing the owner over to a taf: exactly one is set. */
-/** A result's answer: the new taf (with `check`, why its first check couldn't read, or `waits_for_start`, when it works only from its person's Start), its new version, or why neither. */
+/** A result's answer: the new taf (with `check`, why its first check couldn't read, `look`, what its first look's answer holds, or `waits_for_start`, when it works only from its person's Start), its new version, or why neither. */
 /** The read a new taf makes once when it's set up: the one its job begins with. A check's read has the check's `items` and `cursor`: its answer has to hold the check's list. */
 export interface Look { tool: string; arguments?: Record<string, unknown>; items?: string; cursor?: string }
 
@@ -64,9 +64,9 @@ export interface Look { tool: string; arguments?: Record<string, unknown>; items
  * and `vendor` which ("400 FAILED_PRECONDITION"). `check`: the app answered, and what its answer lacks for the taf's check, in
  * kiff/agents' own words. `checked: false`: the taf's tools couldn't be listed, so none was made.
  */
-export interface Looked { looked?: boolean; reason?: string; refused?: true; vendor?: string; check?: string; checked?: false }
+export interface Looked { looked?: boolean; holds?: string; reason?: string; refused?: true; vendor?: string; check?: string; checked?: false }
 
-export type ResultOutcome = { taf_id: string; check?: string; waits_for_start?: true } | { version: number } | { failed: string };
+export type ResultOutcome = { taf_id: string; check?: string; look?: string; waits_for_start?: true } | { version: number } | { failed: string };
 
 /** A run that keeps a switch from beginning, as kiff/agents names it in the 409 (kiff/tafs#206). */
 export interface BlockingRun {
@@ -253,6 +253,12 @@ export interface Fired {
   site?: string;
 }
 
+/** An account's paused runs, newest first, and whether that's all of them: what isn't in a list that isn't whole may still wait. */
+export interface PausedRuns { runs: Run[]; whole: boolean }
+
+/** The most pages of the paused list one read takes. Past them the older runs are left out, and the answer says so. */
+const PAUSED_PAGES = 20;
+
 export interface Run {
   id: string;
   agent: string;
@@ -385,9 +391,23 @@ export interface CardRevision {
 /** A switch to version n under way (kiff/agents#137): nothing of the agent runs until it ends. */
 export interface Switching {
   n: number;
-  /** The KIFF draft the switch waits for. */
+  /** The KIFF draft the switch waits for; on a plain one, only the one the version was made with. */
   draft?: string;
+  /** Nothing has to be confirmed first, so it waits for nobody and ends by itself when left halfway. */
+  plain?: boolean;
   at: string;
+  /** Why it hasn't ended, in the reader's words: tafs cloud's, on the read of the versions. */
+  words?: string;
+}
+
+/** The KIFF draft a switch still waits for, if any. */
+export const waitsForDraft = (sw: Switching): string | undefined => (sw.plain ? undefined : sw.draft);
+
+/** A switch as the apps are served it: each takes `draft` for a Card to confirm, so it's there only while one waits. */
+export function servedSwitch(sw: Switching): Switching {
+  const { draft: _made, ...rest } = sw;
+  const waits = waitsForDraft(sw);
+  return waits ? { ...rest, draft: waits } : rest;
 }
 
 /**
@@ -991,11 +1011,20 @@ export class Agents {
 
   /**
    * The account's PAUSED runs across its agents, newest first, from kiff/agents' per-tenant paused list (GET
-   * /runs/paused): one read for a whole account. `tool` keeps the runs waiting on a call of that tool.
+   * /runs/paused), read to its end: one read for nearly every account, and one more while an answer says `next`. `tool`
+   * keeps the runs waiting on a call of that tool. A read that fails fails the whole list, never a part of it.
    */
-  async pausedRuns(tenant: string, tool?: string, limit = 100): Promise<Run[]> {
-    const out = await this.call<{ runs: Run[] }>("GET", tenant, ["runs", "paused"], undefined, { limit: String(limit), ...(tool ? { tool } : {}), ...AS_SERVICE });
-    return out.runs;
+  async pausedRuns(tenant: string, tool?: string): Promise<PausedRuns> {
+    const runs: Run[] = [];
+    let after: string | undefined;
+    for (let page = 0; page < PAUSED_PAGES; page++) {
+      const out: { runs: Run[]; next?: string } = await this.call("GET", tenant, ["runs", "paused"], undefined, { limit: "100", ...(tool ? { tool } : {}), ...(after ? { after } : {}), ...AS_SERVICE });
+      runs.push(...out.runs);
+      if (!out.next) return { runs, whole: true };
+      after = out.next;
+    }
+    console.warn(JSON.stringify({ event: "paused_runs_cut", tenant, read: runs.length }));
+    return { runs, whole: false };
   }
 
   /**

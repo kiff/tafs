@@ -96,7 +96,9 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   const outcomes = new Map<string, { outcome: string; reason?: string }>();
   /** A kiff/agents from before a result's `check` and `waits_for_start`: it refuses the field, as its strict decoder does. */
   // refusesCards: kiff/agents before agents#465, which refused to cancel a run paused on a card (409 paused_run).
-  const old = { rejectCheck: false, refusesCards: true };
+  const old = { rejectCheck: false, rejectLook: false, refusesCards: true };
+  /** The paused list ended before its last page. */
+  const cut = { paused: false };
   /** Accounts whose tafs wait for credits: every run they start is refused with this code, as kiff/agents does on KIFF's word. */
   const credits = new Map<string, string>();
   /** What a streamed run's agent does, in order: kiff/agents' stream events, or an Error that breaks it. */
@@ -319,7 +321,9 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
         throw new AgentsError(409, "a run of this agent is going or waiting on its owner: answer it, stop it or let it finish, then switch",
           blocking.map((r) => ({ id: r.id, session: r.session, status: r.status, trigger: r.trigger })));
       }
-      const sw: Switching = { n, ...(draft ? { draft } : {}), at: now().toISOString() };
+      // With no draft to wait for it's plain, and carries the one the version was made with.
+      const made = draft ?? (versions.get(k(tenant, id)) ?? []).find((v) => v.n === n)?.draft;
+      const sw: Switching = { n, ...(made ? { draft: made } : {}), ...(draft ? {} : { plain: true }), at: now().toISOString() };
       switching.set(k(tenant, id), sw);
       return { ...sw };
     },
@@ -327,7 +331,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       calls.push(`replaceSwitchDraft ${id} ${n}`);
       const was = switching.get(k(tenant, id));
       if (!was || was.n !== n) throw new AgentsError(409, "this agent isn't switching to that version: begin the switch first");
-      const sw: Switching = { ...was, draft };
+      const { plain: _was, ...rest } = was;
+      const sw: Switching = { ...rest, draft };
       switching.set(k(tenant, id), sw);
       return { ...sw };
     },
@@ -397,11 +402,10 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       const ended = (st: string) => st === "COMPLETED" || st === "ERROR" || st === "CANCELLED";
       return runs.filter((r) => r.tenant === tenant && r.agent === agent && !(active && ended(r.status))).slice(0, limit).map((r) => ({ ...r }));
     },
-    async pausedRuns(tenant, tool, limit = 100) {
+    async pausedRuns(tenant, tool) {
       calls.push(`pausedRuns ${tenant}${tool ? ` ${tool}` : ""}`);
       failing("pausedRuns");
-      return runs.filter((r) => r.tenant === tenant && r.status === "PAUSED" && (!tool || (r.requirements ?? []).some((q) => q.tool === tool)))
-        .slice(0, limit).map((r) => ({ ...r }));
+      return { whole: !cut.paused, runs: runs.filter((r) => r.tenant === tenant && r.status === "PAUSED" && (!tool || (r.requirements ?? []).some((q) => q.tool === tool))).map((r) => ({ ...r })) };
     },
     async trial(tenant, id, run) {
       const r = runs.find((x) => x.tenant === tenant && x.agent === id && x.id === run && x.trigger === "trial");
@@ -863,7 +867,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     async answerResult(tenant, agent, id, card, outcome) {
       calls.push(`answerResult ${agent} ${id} ${card} ${JSON.stringify(outcome)}`);
       failing("answerResult");
-      if (old.rejectCheck && "taf_id" in outcome && ("check" in outcome || "waits_for_start" in outcome)) throw new AgentsError(400, "a result's answer is {\"taf_id\": \"…\"}, {\"version\": n} or {\"failed\": \"<why>\"}");
+      if ("taf_id" in outcome && ((old.rejectCheck && ("check" in outcome || "waits_for_start" in outcome)) || ((old.rejectCheck || old.rejectLook) && "look" in outcome))) throw new AgentsError(400, "a result's answer is {\"taf_id\": \"…\"}, {\"version\": n} or {\"failed\": \"<why>\"}");
       const r = runs.find((x) => x.tenant === tenant && x.agent === agent && x.id === id);
       const q = r?.status === "PAUSED" ? (r.requirements ?? []).find((x) => x.kind === "card" && !x.answered && (x.input as { id?: string; type?: string })?.id === card && (x.input as { type?: string }).type === "result") : undefined;
       if (!r || !q) throw new AgentsError(409, "no card of this run waits for an answer by that id", undefined, "card_not_waiting");
@@ -942,7 +946,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     run.status = "PAUSED";
     run.requirements = [...(run.requirements ?? []), { call_id: `call_${component.id}`, tool: "show", input: component, operation: "", expires: "2026-10-23T12:00:00Z", kind: "card" }];
   };
-  return { api, calls, joins, deliver, delivered, breakFirst, asides, saids, cardWaits, steerLost, byKey, steeredKeys, spent, aiSent, notified, agents, schedules, runs, sessions, events, notes, fail, quiet, outcomes, old, credits, say, show, ask, setupDrafts, access, streamed, resumed, versions, trialWrites, switching, versionDefs, halts, trials, firings, skills, sessionSkills, missingTools, looks };
+  return { api, calls, joins, deliver, delivered, breakFirst, asides, saids, cardWaits, steerLost, byKey, steeredKeys, spent, aiSent, notified, agents, schedules, runs, sessions, events, notes, fail, quiet, outcomes, old, cut, credits, say, show, ask, setupDrafts, access, streamed, resumed, versions, trialWrites, switching, versionDefs, halts, trials, firings, skills, sessionSkills, missingTools, looks };
 }
 
 /** Names claimed atomically for an owner; released only by that owner, or by anyone for a claim without one. */

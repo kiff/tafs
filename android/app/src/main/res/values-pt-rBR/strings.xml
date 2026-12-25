@@ -82,14 +82,22 @@
     <string name="approval_approving_needs_none_set_up">Aprovar requer %1$s, e nenhum está configurado. Configure-o em %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Aprovar requer um código e %1$s. Defina um código em %2$s e depois adicione %3$s.</string>
     <string name="approval_ask_again">Pedir de novo</string>
+    <string name="approval_ask_approved_finishing">Aprovado em %1$s. Concluindo…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Aprovado no seu celular. Concluindo…</string>
+    <string name="approval_ask_approved_not_done">Aprovado em %1$s. Não foi feito: abra para ver por quê.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Aprovado no seu celular. Não foi feito: abra para ver por quê.</string>
     <string name="approval_ask_approved_on">Aprovado em %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">Aprovado no seu celular.</string>
+    <string name="approval_ask_approved_unknown">Aprovado em %1$s. Não se sabe se foi feito: confira antes de pedir de novo.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Aprovado no seu celular. Não se sabe se foi feito: confira antes de pedir de novo.</string>
     <string name="approval_ask_cant_approve_here">Este pedido não pode ser aprovado aqui. Pode recusá-lo.</string>
     <string name="approval_ask_decline_sheet">Recusa o pedido de %1$s. Nada é aprovado.</string>
     <string name="approval_ask_declined_on">Recusado em %1$s. Nada foi aprovado.</string>
     <string name="approval_ask_declined_on_unnamed">Recusado no seu celular. Nada foi aprovado.</string>
     <string name="approval_ask_for_taf">Para %1$s.</string>
     <string name="approval_ask_no_answer">Sem resposta de %1$s. Nada foi aprovado.</string>
+    <string name="approval_ask_no_answer_in_chat">Ainda sem resposta de %1$s. O cartão continua na conversa lá, e você pode respondê-lo.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">Ainda sem resposta do seu celular. O cartão continua na conversa lá, e você pode respondê-lo.</string>
     <string name="approval_ask_no_answer_unnamed">Sem resposta do seu celular. Nada foi aprovado.</string>
     <string name="approval_ask_paused">Este computador não pode pedir nada a %1$s por enquanto.</string>
     <string name="approval_ask_paused_how">Para que ele volte a pedir, abra “Dispositivos” no tafs do seu celular e escolha “Deixe este computador pedir de novo”.</string>
@@ -99,6 +107,7 @@
     <string name="approval_ask_stale_asker">Este pedido mudou depois que %1$s pediu. Nada foi aprovado: peça de novo em %1$s para ver o novo.</string>
     <string name="approval_ask_stale_unnamed">O pedido mudou enquanto esperava no seu celular. Nada foi aprovado: peça de novo para ver o novo.</string>
     <string name="approval_ask_too_late">Tarde demais: o pedido de %1$s já tinha expirado. Nada foi aprovado: peça de novo em %1$s.</string>
+    <string name="approval_ask_too_soon">O seu celular foi consultado há pouco. Você pode perguntar de novo às %1$s.</string>
     <string name="approval_ask_wait_left">Confirme com o rosto ou a digital. Faltam %1$s.</string>
     <string name="approval_ask_waiting_home">%1$s está esperando sua aprovação.</string>
     <string name="approval_asked_from_device">Este pedido vem de %1$s.</string>
@@ -152,6 +161,8 @@
     <string name="approval_nothing_approved_request_kept_approve">Nada foi aprovado. O pedido fica guardado: aprove novamente quando quiser.</string>
     <string name="approval_on_my_phone">Aprovar no meu celular</string>
     <string name="approval_open_settings">Abrir configurações</string>
+    <string name="approval_phone_signed_out">Terminou a sessão do tafs em %1$s. Inicie sessão lá novamente e depois peça de novo.</string>
+    <string name="approval_phone_signed_out_unnamed">Você saiu do tafs no seu celular. Entre lá de novo e depois peça de novo.</string>
     <string name="approval_prompt_approve_on_kiff">Aprovar no KIFF</string>
     <string name="approval_ready_approve">Este %1$s está pronto para aprovar com %2$s.</string>
     <string name="approval_request_kept">" O pedido fica guardado."</string>
@@ -196,8 +207,8 @@
         <item quantity="other">PIN errado. Restam %1$s tentativas antes de a chave bloquear.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN errado. Tente novamente.</string>
-    <string name="approval_sent_to_device">Enviado para %1$s. Aprove lá.</string>
-    <string name="approval_sent_to_device_unnamed">Enviado para o seu celular. Aprove lá.</string>
+    <string name="approval_sent_to_device">Enviado para %1$s. Abra o tafs lá para responder.</string>
+    <string name="approval_sent_to_device_unnamed">Enviado para o seu celular. Abra o tafs lá para responder.</string>
     <string name="approval_set_a_screen_lock">Defina um bloqueio de tela neste telefone para aprovar</string>
     <string name="approval_settings_face_id_passcode_touch">Ajustes → Face ID e Código (Touch ID e Código em um dispositivo com Touch ID)</string>
     <string name="approval_settings_path_face_id">Ajustes → Face ID e Código</string>
@@ -1833,6 +1844,7 @@
     <string name="halt_all_now">Bloquear tudo agora</string>
     <string name="halt_explain_halted">Bloqueado. Ao retomar, só começa trabalho novo.</string>
     <string name="halt_explain_halted_since">Desde %1$s. Ao retomar, só começa trabalho novo.</string>
+    <string name="halt_explain_halted_since_day">Desde %1$s às %2$s. Ao retomar, só começa trabalho novo.</string>
     <string name="halt_explain_halting">Nada de novo começa. Bloqueado aparece quando o KIFF e a conexão o confirmarem.</string>
     <string name="halt_explain_running_all">Bloquear para os seus tafs até retomar. Uma chamada já enviada pode ainda chegar.</string>
     <string name="halt_explain_running_one">Bloquear para-o até retomar. Uma chamada já enviada pode ainda chegar.</string>
@@ -2189,9 +2201,11 @@
     <string name="pair_added">Este %1$s está adicionado.</string>
     <string name="pair_added_passkey">Este %1$s não pode assinar aprovações sozinho. Aprove no celular ou com uma chave de acesso.</string>
     <string name="pair_already_connected">Este computador já está conectado à sua conta.</string>
+    <string name="pair_asks_phone_only">Este %1$s não pode assinar aprovações sozinho. Aprove no celular.</string>
     <string name="pair_check_code_lead">O seu celular pergunta se o seu %1$s mostra este código:</string>
     <string name="pair_code_expired">Este código expirou.</string>
     <string name="pair_device_name">tafs neste %1$s</string>
+    <string name="pair_device_name_of">tafs em %1$s</string>
     <string name="pair_failed">Este %1$s não foi adicionado: %2$s. Mostre um código novo e tente outra vez.</string>
     <string name="pair_from_sign_in">Já usa o tafs no celular? Adicione este %1$s com ele.</string>
     <string name="pair_keychain_refused">Este Mac não conseguiu guardar o login no porta-chaves (erro %1$s), por isso não foi adicionado. Mostre um código novo e tente outra vez.</string>
@@ -2241,6 +2255,7 @@
     <string name="people_group_uses">%1$s usa %2$s: %3$s.</string>
     <string name="people_groups">Grupos</string>
     <string name="people_last_ran">Última execução às %1$s</string>
+    <string name="people_last_ran_day">Última execução em %1$s às %2$s</string>
     <string name="people_make_manager">Tornar gestor</string>
     <string name="people_make_member">Tornar membro</string>
     <string name="people_make_role_manager">Tornar %1$s gestor de %2$s</string>

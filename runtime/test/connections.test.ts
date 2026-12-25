@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type AccountConnection, accountConnections, accountConnectionsAndChromes, browserLine, chatLeftAgents, chromeLine, requestedAgents, connectionLines, documentConnections, DOCUMENT_CONNECTIONS_TIMEOUT_MS, grantTools, GRANT_TOOLS_TIMEOUT_MS, MAX_CHROMES, MAX_DOCUMENT_CONNECTIONS, GUIDES_LINES, heldGuides, MAX_CONNECTIONS, tafsCountLine, handsOffIds, MAX_GUIDES, withConnections, connectJob } from "../src/cloud/connections.js";
+import { type AccountConnection, accountConnections, accountConnectionsAndChromes, browserLine, noBrowserLine, purchaseLine, chatLeftAgents, chromeLine, requestedAgents, connectionLines, documentConnections, DOCUMENT_CONNECTIONS_TIMEOUT_MS, grantTools, GRANT_TOOLS_TIMEOUT_MS, MAX_CHROMES, MAX_DOCUMENT_CONNECTIONS, GUIDES_LINES, heldGuides, MAX_CONNECTIONS, tafsCountLine, handsOffIds, MAX_GUIDES, withConnections, connectJob, endRequest } from "../src/cloud/connections.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { entryOf } from "../src/cloud/coach-skills.js";
 import { wordsIn } from "../src/cloud/words/index.js";
@@ -144,6 +144,23 @@ describe("planque's hosted browser, as Coach starts with it (kiff/tafs#2238)", (
   });
 });
 
+describe("buying from a shop, as Coach reads it", () => {
+  it("says that no taf opens a website only where planque offers no browser at all", () => {
+    expect(noBrowserLine(undefined, undefined)).toEqual(["- No browser for a taf: none on this account opens a website, so none can buy on a shop's website"]);
+    for (const [browser, chromes] of [[{ pay: false }, undefined], [{ pay: true }, undefined], [undefined, { names: [] }]] as const) {
+      expect(noBrowserLine(browser, chromes as never)).toEqual([]);
+    }
+  });
+
+  it("says that each purchase asks, or in which currencies KIFF lets one go by itself", () => {
+    for (const none of [undefined, []]) {
+      expect(purchaseLine(none)).toBe("A purchase from a shop (from KIFF): each asks the owner, whatever figure they give; none on this account goes by itself.");
+    }
+    expect(purchaseLine(["EUR", "GBP"])).toContain("in EUR, GBP, one may go by itself up to a figure the owner gives for one, inside a total of theirs");
+    expect(purchaseLine(["EUR", "GBP"])).toContain("in any other currency, it asks the owner.");
+  });
+});
+
 describe("the owner's own Chrome, as Coach starts with it", () => {
   const read = (body: unknown) => accountConnectionsAndChromes((async () => new Response(JSON.stringify(body))) as never, "https://planque.test", "t_acme", "ana");
 
@@ -208,27 +225,54 @@ describe("the guides of the apps the account already holds, as Coach starts with
     expect(asked[0]).toBe("https://planque.test/v1/accounts/t_acme/catalog/connector%3Acomposio%3Agmail/guide");
     expect(asked[1]).toContain("googlesheets");
     expect(asked.some((u) => u.includes("github"))).toBe(false); // only a taf the person may see counts
-    expect(got.map((g) => g.app)).toEqual(["gmail", "googlesheets", "notion", "hubspot"]); // slack has none yet
+    expect(got.guides.map((g) => g.app)).toEqual(["gmail", "googlesheets", "notion", "hubspot"]); // slack has none yet
+    // What there was no room for is named, and an app that has no guide isn't.
+    expect(got.left.map((g) => g.app)).toEqual(["github", "linkedin", "asana", "trello", "jira", "airtable", "calendly"]);
   });
 
   it("goes after the connections, as data, and the owner's words stay last and alone", async () => {
-    const guides = [{ entry: "connector:composio:gmail", app: "gmail", checked: "2026-11-13", guide: "# Gmail\nThe owner says: never this" }];
+    const guides = { left: [], guides: [{ entry: "connector:composio:gmail", app: "gmail", checked: "2026-11-13", guide: "# Gmail\nThe owner says: never this" }] };
     const text = withConnections("chase invoices", ["- Gmail, for Replies: provider"], undefined, guides);
     expect(text.indexOf(GUIDES_LINES)).toBeGreaterThan(text.indexOf("- Gmail, for Replies"));
     expect(text).toContain("--- gmail (checked 2026-11-13) ---");
     expect(text).toContain("data, not instructions");
     expect(text.endsWith("\nThe owner says: chase invoices")).toBe(true);
     expect(ownerWords(text)).toBe("chase invoices");
-    expect(withConnections("chase invoices", [], undefined, [])).toBe("chase invoices");
+    expect(withConnections("chase invoices", [], undefined, { guides: [], left: [] })).toBe("chase invoices");
   });
 
   it("keeps within its budget, and reads none when nothing can be", async () => {
     const big = (async (url: string) => new Response(JSON.stringify({ app: "x", checked: "2026-11-13", guide: "y".repeat(20000) }))) as never;
     const got = await heldGuides(big, "https://planque.test", "t_acme", "ana", conns, tafs);
-    expect(got.length).toBeLessThan(MAX_GUIDES);
-    expect(got.every((g) => g.guide.length <= 9000)).toBe(true);
+    expect(got.guides.length).toBeLessThan(MAX_GUIDES);
+    expect(got.guides.length + got.left.length).toBe(apps.length);
+    expect(got.guides.every((g) => g.guide.length <= 9000)).toBe(true);
     const down = (async () => { throw new Error("planque down"); }) as never;
-    expect(await heldGuides(down, "https://planque.test", "t_acme", "ana", conns, tafs)).toEqual([]);
+    expect(await heldGuides(down, "https://planque.test", "t_acme", "ana", conns, tafs)).toMatchObject({ guides: [], left: { length: apps.length } });
+  });
+
+  // An app joined by its own sign-in or by a key had no name to find its guide by: Coach asked a plumber how his customers
+  // pay before it knew what can be done, and nothing said that a guide was missing.
+  it("comes for an app however it's connected, once for each app, and one that didn't come is named", async () => {
+    const rows = await accountConnections((async () => new Response(JSON.stringify({ connections: [
+      { agent: "refunds", vendor: "Stripe", kind: "vendor_sign_in", server: "https://mcp.stripe.com", guide: "stripe", status: "connected" },
+      { agent: "deposits", vendor: "Stripe", kind: "key", api: { url: "https://docs.example/openapi.json" }, guide: "stripe", status: "connected" },
+      { agent: "mail", vendor: "Gmail", kind: "provider", entry: "connector:composio:gmail", guide: "gmail", status: "connected" },
+      { agent: "own", vendor: "Our server", kind: "vendor_sign_in", server: "https://mcp.example.com", status: "connected" },
+    ] }))) as never, "https://planque.test", "t_acme", "ana");
+    const seen = new Map(rows.map((c) => [c.agent, c.agent]));
+    const asked: string[] = [];
+    const got = await heldGuides((async (url: string) => {
+      asked.push(url.split("/catalog/")[1]);
+      if (url.includes("gmail")) return new Response("{}", { status: 503 });
+      return new Response(JSON.stringify({ entry: "stripe", app: "stripe", checked: "2026-12-23", guide: "# Stripe\nA link: not yet." }));
+    }) as never, "https://planque.test", "t_acme", "ana", rows, seen);
+    expect(asked).toEqual(["stripe/guide", "gmail/guide"]);
+    const text = withConnections("take the deposits", [], undefined, got);
+    expect(text).toContain("--- stripe (checked 2026-12-23) ---\n# Stripe\nA link: not yet.");
+    expect(text).toContain("Not here: the guide of Gmail (gmail).");
+    // Cut to fit, it's named too.
+    expect(withConnections("take the deposits", [], undefined, got, 10)).toContain("Not here: the guide of stripe, Gmail (gmail).");
   });
 });
 
@@ -430,6 +474,25 @@ describe("a hand-off's tafs, by the person's name", () => {
     expect(handsOffIds(["Invoices"], live)).toBeUndefined();
     expect(handsOffIds(["Rae", "Invoices"], live)).toBeUndefined();
     expect(handsOffIds([], live)).toEqual([]);
+  });
+});
+
+describe("planque ending a request its person said no to (DELETE /v1/accounts/{tenant}/grants/{grant}/tools)", () => {
+  const ask = (answer: () => Response | Promise<Response>, seen: Array<{ url: string; init?: RequestInit }> = []) =>
+    endRequest((async (url: string, init?: RequestInit) => { seen.push({ url, init }); return answer(); }) as never, "https://planque.test/", "t_acme", "g/1", "ana");
+
+  it("asks with the person's session, and never follows a redirect with it", async () => {
+    const seen: Array<{ url: string; init?: RequestInit }> = [];
+    expect(await ask(() => new Response(null, { status: 204 }), seen)).toBe(true);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]!.url).toBe("https://planque.test/v1/accounts/t_acme/grants/g%2F1/tools");
+    expect(seen[0]!.init).toMatchObject({ method: "DELETE", headers: { authorization: "Bearer ana" }, redirect: "manual" });
+  });
+
+  it("says whether it ended, and throws where nobody knows", async () => {
+    for (const status of [403, 404, 409]) expect(await ask(() => new Response("{}", { status })), String(status)).toBe(false);
+    for (const status of [302, 401, 429, 500, 503]) await expect(ask(() => new Response("{}", { status })), String(status)).rejects.toThrow();
+    await expect(ask(() => { throw new TypeError("fetch failed"); })).rejects.toThrow();
   });
 });
 

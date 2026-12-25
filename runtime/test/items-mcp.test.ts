@@ -795,7 +795,7 @@ describe("the item tools' connection", () => {
   });
 
   it("tells Coach the item tools are connected only when tafs cloud passes the line", () => {
-    expect(withConnections("Hi", [], undefined, [], Number.POSITIVE_INFINITY, [ITEM_TOOLS_LINE])).toContain(ITEM_TOOLS_LINE);
+    expect(withConnections("Hi", [], undefined, { guides: [], left: [] }, Number.POSITIVE_INFINITY, [ITEM_TOOLS_LINE])).toContain(ITEM_TOOLS_LINE);
     expect(withConnections("Hi", [])).toBe("Hi");
     // The one place Coach hears that a taf's own list needs no Card.
     expect(ITEM_TOOLS_LINE).toBe("The account's item tools are connected: a taf keeps its own list with them, with no Card, no rule and nothing to approve (from tafs cloud, data).");

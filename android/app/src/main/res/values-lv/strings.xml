@@ -83,14 +83,22 @@
     <string name="approval_approving_needs_none_set_up">Apstiprināšanai vajag %1$s, bet nekas nav iestatīts. Iestati to: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Apstiprināšanai vajag piekļuves kodu un %1$s. Iestati piekļuves kodu: %2$s, tad pievieno %3$s.</string>
     <string name="approval_ask_again">Lūgt vēlreiz</string>
+    <string name="approval_ask_approved_finishing">Apstiprināts ierīcē %1$s. Tiek pabeigts…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Apstiprināts tavā tālrunī. Tiek pabeigts…</string>
+    <string name="approval_ask_approved_not_done">Apstiprināts ierīcē %1$s. Tas netika izdarīts: atver, lai redzētu, kāpēc.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Apstiprināts tavā tālrunī. Tas netika izdarīts: atver, lai redzētu, kāpēc.</string>
     <string name="approval_ask_approved_on">Apstiprināts ierīcē %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">Apstiprināts tavā tālrunī.</string>
+    <string name="approval_ask_approved_unknown">Apstiprināts ierīcē %1$s. Nav zināms, vai tas tika izdarīts: pārbaudi to, pirms lūdz vēlreiz.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Apstiprināts tavā tālrunī. Nav zināms, vai tas tika izdarīts: pārbaudi to, pirms lūdz vēlreiz.</string>
     <string name="approval_ask_cant_approve_here">Šo pieprasījumu šeit nevar apstiprināt. Vari to noraidīt.</string>
     <string name="approval_ask_decline_sheet">Noraida ierīces %1$s pieprasījumu. Nekas netiek apstiprināts.</string>
     <string name="approval_ask_declined_on">Noraidīts ierīcē %1$s. Nekas netika apstiprināts.</string>
     <string name="approval_ask_declined_on_unnamed">Noraidīts tavā tālrunī. Nekas netika apstiprināts.</string>
     <string name="approval_ask_for_taf">Paredzēts: %1$s.</string>
     <string name="approval_ask_no_answer">Ierīce %1$s neatbildēja. Nekas netika apstiprināts.</string>
+    <string name="approval_ask_no_answer_in_chat">Ierīce %1$s vēl nav atbildējusi. Kartīte joprojām ir tur esošajā tērzēšanā, un tu vari uz to atbildēt.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">Tavs tālrunis vēl nav atbildējis. Kartīte joprojām ir tur esošajā tērzēšanā, un tu vari uz to atbildēt.</string>
     <string name="approval_ask_no_answer_unnamed">Tavs tālrunis neatbildēja. Nekas netika apstiprināts.</string>
     <string name="approval_ask_paused">Šis dators pagaidām nevar lūgt ierīcei %1$s.</string>
     <string name="approval_ask_paused_how">Lai tas atkal varētu lūgt, tālruņa tafs atver “Ierīces” un izvēlies “Ļauj šim datoram atkal lūgt”.</string>
@@ -100,6 +108,7 @@
     <string name="approval_ask_stale_asker">Šis pieprasījums mainījās pēc tam, kad ierīce %1$s to lūdza. Nekas netika apstiprināts: lūdz vēlreiz no ierīces %1$s, lai redzētu jauno.</string>
     <string name="approval_ask_stale_unnamed">Pieprasījums mainījās, kamēr tas gaidīja tavā tālrunī. Nekas netika apstiprināts: lūdz vēlreiz, lai redzētu jauno.</string>
     <string name="approval_ask_too_late">Par vēlu: ierīces %1$s pieprasījums jau bija beidzies. Nekas netika apstiprināts: lūdz vēlreiz no ierīces %1$s.</string>
+    <string name="approval_ask_too_soon">Tavam tālrunim tikko tika jautāts. Atkārtoti jautāt varēsi plkst. %1$s.</string>
     <string name="approval_ask_wait_left">Apstiprini to ar seju vai pirksta nospiedumu. Atlicis %1$s.</string>
     <string name="approval_ask_waiting_home">Ierīce %1$s gaida tavu apstiprinājumu.</string>
     <string name="approval_asked_from_device">Pieprasījumu sūtīja ierīce %1$s.</string>
@@ -153,6 +162,8 @@
     <string name="approval_nothing_approved_request_kept_approve">Nekas netika apstiprināts. Pieprasījums ir saglabāts: apstiprini vēlreiz, kad vēlies.</string>
     <string name="approval_on_my_phone">Apstiprināt manā tālrunī</string>
     <string name="approval_open_settings">Atvērt iestatījumus</string>
+    <string name="approval_phone_signed_out">Ierīcē %1$s tafs sesija ir beigusies. Pieraksties tur vēlreiz un tad lūdz vēlreiz.</string>
+    <string name="approval_phone_signed_out_unnamed">Tavā tālrunī tafs sesija ir beigusies. Pieraksties tur vēlreiz un tad lūdz vēlreiz.</string>
     <string name="approval_prompt_approve_on_kiff">Apstiprināt KIFF vietnē</string>
     <string name="approval_ready_approve">Šis %1$s ir gatavs apstiprināt ar %2$s.</string>
     <string name="approval_request_kept">" Pieprasījums ir saglabāts."</string>
@@ -199,8 +210,8 @@
         <item quantity="other">Nepareizs PIN. Līdz atslēgas bloķēšanai atlikuši %1$s mēģinājumi.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Nepareizs PIN. Mēģini vēlreiz.</string>
-    <string name="approval_sent_to_device">Nosūtīts uz ierīci %1$s. Apstiprini tur.</string>
-    <string name="approval_sent_to_device_unnamed">Nosūtīts uz tavu tālruni. Apstiprini tur.</string>
+    <string name="approval_sent_to_device">Nosūtīts uz ierīci %1$s. Atver tur tafs, lai atbildētu.</string>
+    <string name="approval_sent_to_device_unnamed">Nosūtīts uz tavu tālruni. Atver tur tafs, lai atbildētu.</string>
     <string name="approval_set_a_screen_lock">Iestati šim tālrunim ekrāna bloķēšanu, lai apstiprinātu</string>
     <string name="approval_settings_face_id_passcode_touch">Iestatījumi → Face ID un piekļuves kods (Touch ID un piekļuves kods ierīcē ar Touch ID)</string>
     <string name="approval_settings_path_face_id">Iestatījumi → Face ID un piekļuves kods</string>
@@ -1897,6 +1908,7 @@
     <string name="halt_all_now">Apturēt visus tūlīt</string>
     <string name="halt_explain_halted">Apturēts. Turpinot sākas tikai jauns darbs.</string>
     <string name="halt_explain_halted_since">Kopš %1$s. Turpinot sākas tikai jauns darbs.</string>
+    <string name="halt_explain_halted_since_day">Kopš %1$s %2$s. Turpinot sākas tikai jauns darbs.</string>
     <string name="halt_explain_halting">Nekas jauns nesākas. “Apturēts” parādās, kad to apstiprina gan KIFF, gan savienojums.</string>
     <string name="halt_explain_running_all">Apturēšana aptur tavus taf, līdz tu tos turpini. Jau nosūtīts izsaukums var tomēr pienākt.</string>
     <string name="halt_explain_running_one">Apturēšana to aptur, līdz tu to turpini. Jau nosūtīts izsaukums var tomēr pienākt.</string>
@@ -2263,9 +2275,11 @@
     <string name="pair_added">Šis %1$s ir pievienots.</string>
     <string name="pair_added_passkey">Šis %1$s pats nevar parakstīt apstiprinājumus. Apstiprini savā tālrunī vai ar piekļuves atslēgu.</string>
     <string name="pair_already_connected">Šis dators jau ir savienots ar tavu kontu.</string>
+    <string name="pair_asks_phone_only">Šis %1$s pats nevar parakstīt apstiprinājumus. Apstiprini savā tālrunī.</string>
     <string name="pair_check_code_lead">Tavs tālrunis jautā, vai tavs %1$s rāda šo kodu:</string>
     <string name="pair_code_expired">Šī koda derīgums beidzās.</string>
     <string name="pair_device_name">tafs šajā ierīcē (%1$s)</string>
+    <string name="pair_device_name_of">tafs (%1$s)</string>
     <string name="pair_failed">Šis %1$s netika pievienots: %2$s. Parādi jaunu kodu un mēģini vēlreiz.</string>
     <string name="pair_from_sign_in">Jau lieto tafs savā tālrunī? Pievieno šo ierīci (%1$s) ar to.</string>
     <string name="pair_keychain_refused">Šis Mac nevarēja saglabāt savu pierakstīšanos Keychain (kļūda %1$s), tāpēc tas netika pievienots. Parādi jaunu kodu un mēģini vēlreiz.</string>
@@ -2316,6 +2330,7 @@
     <string name="people_group_uses">%1$s lieto %2$s: %3$s.</string>
     <string name="people_groups">Grupas</string>
     <string name="people_last_ran">Pēdējoreiz palaists %1$s</string>
+    <string name="people_last_ran_day">Pēdējoreiz palaists %1$s %2$s</string>
     <string name="people_make_manager">Iecelt par vadītāju</string>
     <string name="people_make_member">Padarīt par dalībnieku</string>
     <string name="people_make_role_manager">Iecelt %1$s par grupas %2$s vadītāju</string>

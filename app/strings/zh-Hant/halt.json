@@ -3,6 +3,7 @@
   "halt.all_now": "立即全部凍結",
   "halt.explain.halted": "已凍結。繼續後只會啟動新的工作。",
   "halt.explain.halted_since": "自 {time} 起。繼續後只會啟動新的工作。",
+  "halt.explain.halted_since_day": "自 {date} {time} 起。繼續後只會啟動新的工作。",
   "halt.explain.halting": "不會啟動任何新工作。待 KIFF 與連線皆確認後，會顯示為已凍結。",
   "halt.explain.running_all": "凍結會讓您的所有 taf 停止，直到您繼續。已傳送的呼叫可能仍會抵達。",
   "halt.explain.running_one": "凍結會讓它停止，直到您繼續。已傳送的呼叫可能仍會抵達。",

@@ -84,14 +84,22 @@
     <string name="approval_approving_needs_none_set_up">Schválení potřebuje %1$s a nic z toho není nastavené. Nastavte to v %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Schválení potřebuje kód a %1$s. Nastavte kód v %2$s a pak přidejte %3$s.</string>
     <string name="approval_ask_again">Požádat znovu</string>
+    <string name="approval_ask_approved_finishing">Schváleno v zařízení %1$s. Dokončuje se…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Schváleno ve vašem telefonu. Dokončuje se…</string>
+    <string name="approval_ask_approved_not_done">Schváleno v zařízení %1$s. Neprovedlo se to: otevřete to a uvidíte proč.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Schváleno ve vašem telefonu. Neprovedlo se to: otevřete to a uvidíte proč.</string>
     <string name="approval_ask_approved_on">Schváleno v zařízení %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">Schváleno ve vašem telefonu.</string>
+    <string name="approval_ask_approved_unknown">Schváleno v zařízení %1$s. Není známo, zda se to provedlo: podívejte se na to, než požádáte znovu.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Schváleno ve vašem telefonu. Není známo, zda se to provedlo: podívejte se na to, než požádáte znovu.</string>
     <string name="approval_ask_cant_approve_here">Tuto žádost tady schválit nejde. Můžete ji odmítnout.</string>
     <string name="approval_ask_decline_sheet">Odmítne žádost ze zařízení %1$s. Nic se neschválí.</string>
     <string name="approval_ask_declined_on">Odmítnuto v zařízení %1$s. Nic se neschválilo.</string>
     <string name="approval_ask_declined_on_unnamed">Odmítnuto ve vašem telefonu. Nic se neschválilo.</string>
     <string name="approval_ask_for_taf">Pro %1$s.</string>
     <string name="approval_ask_no_answer">Zařízení %1$s neodpovědělo. Nic se neschválilo.</string>
+    <string name="approval_ask_no_answer_in_chat">Zařízení %1$s zatím neodpovědělo. Karta je pořád v chatu tam a můžete na ni odpovědět.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">Váš telefon zatím neodpověděl. Karta je pořád v chatu tam a můžete na ni odpovědět.</string>
     <string name="approval_ask_no_answer_unnamed">Váš telefon neodpověděl. Nic se neschválilo.</string>
     <string name="approval_ask_paused">Tento počítač zatím nemůže žádat zařízení %1$s.</string>
     <string name="approval_ask_paused_how">Aby mohl znovu žádat, otevřete v tafs v telefonu „Zařízení“ a zvolte „Povolte tomuto počítači znovu žádat“.</string>
@@ -101,6 +109,7 @@
     <string name="approval_ask_stale_asker">Tato žádost se změnila poté, co o ni požádalo zařízení %1$s. Nic se neschválilo: požádejte znovu ze zařízení %1$s, abyste viděli novou.</string>
     <string name="approval_ask_stale_unnamed">Žádost se během čekání ve vašem telefonu změnila. Nic se neschválilo: požádejte znovu, abyste viděli novou.</string>
     <string name="approval_ask_too_late">Příliš pozdě: žádost ze zařízení %1$s už vypršela. Nic se neschválilo: požádejte znovu ze zařízení %1$s.</string>
+    <string name="approval_ask_too_soon">Váš telefon byl právě požádán. Znovu se můžete zeptat v %1$s.</string>
     <string name="approval_ask_wait_left">Potvrďte to obličejem nebo otiskem prstu. Zbývá %1$s.</string>
     <string name="approval_ask_waiting_home">Zařízení %1$s čeká na vaše schválení.</string>
     <string name="approval_asked_from_device">Žádá o to zařízení %1$s.</string>
@@ -154,6 +163,8 @@
     <string name="approval_nothing_approved_request_kept_approve">Nic se neschválilo. Žádost zůstává: schvalte znovu, kdykoli budete chtít.</string>
     <string name="approval_on_my_phone">Schválit v mém telefonu</string>
     <string name="approval_open_settings">Otevřít nastavení</string>
+    <string name="approval_phone_signed_out">V zařízení %1$s jste odhlášeni z tafs. Přihlaste se tam znovu a pak požádejte znovu.</string>
+    <string name="approval_phone_signed_out_unnamed">Ve vašem telefonu jste odhlášeni z tafs. Přihlaste se tam znovu a pak požádejte znovu.</string>
     <string name="approval_prompt_approve_on_kiff">Schválit v KIFF</string>
     <string name="approval_ready_approve">Tento %1$s je připravený schvalovat přes %2$s.</string>
     <string name="approval_request_kept">" Žádost zůstává."</string>
@@ -202,8 +213,8 @@
         <item quantity="other">Špatný PIN. Do zamčení klíče zbývá %1$s pokusů.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Špatný PIN. Zkuste to znovu.</string>
-    <string name="approval_sent_to_device">Odesláno do zařízení %1$s. Schvalte to tam.</string>
-    <string name="approval_sent_to_device_unnamed">Odesláno do vašeho telefonu. Schvalte to tam.</string>
+    <string name="approval_sent_to_device">Odesláno do zařízení %1$s. Otevřete tam tafs a odpovězte.</string>
+    <string name="approval_sent_to_device_unnamed">Odesláno do vašeho telefonu. Otevřete tam tafs a odpovězte.</string>
     <string name="approval_set_a_screen_lock">Pro schvalování nastavte v tomto telefonu zámek obrazovky</string>
     <string name="approval_settings_face_id_passcode_touch">Nastavení → Face ID a kód (Touch ID a kód na zařízení s Touch ID)</string>
     <string name="approval_settings_path_face_id">Nastavení → Face ID a kód</string>
@@ -1961,6 +1972,7 @@
     <string name="halt_all_now">Zastavit vše hned</string>
     <string name="halt_explain_halted">Zastaveno. Obnovení spustí jen novou práci.</string>
     <string name="halt_explain_halted_since">Od %1$s. Obnovení spustí jen novou práci.</string>
+    <string name="halt_explain_halted_since_day">Od %1$s v %2$s. Obnovení spustí jen novou práci.</string>
     <string name="halt_explain_halting">Nic nového se nespustí. Zastaveno se ukáže, jakmile to potvrdí KIFF i připojení.</string>
     <string name="halt_explain_running_all">Zastavení drží vaše tafy, dokud je neobnovíte. Volání, které už odešlo, může ještě dorazit.</string>
     <string name="halt_explain_running_one">Zastavení ho drží, dokud ho neobnovíte. Volání, které už odešlo, může ještě dorazit.</string>
@@ -2337,9 +2349,11 @@
     <string name="pair_added">Tento %1$s je přidaný.</string>
     <string name="pair_added_passkey">Tento %1$s nemůže sám podepisovat schválení. Schvalujte v telefonu nebo přístupovým klíčem.</string>
     <string name="pair_already_connected">Tento počítač je už k vašemu účtu připojený.</string>
+    <string name="pair_asks_phone_only">Tento %1$s nemůže sám podepisovat schválení. Schvalujte v telefonu.</string>
     <string name="pair_check_code_lead">Telefon se zeptá, jestli váš %1$s ukazuje tento kód:</string>
     <string name="pair_code_expired">Platnost tohoto kódu vypršela.</string>
     <string name="pair_device_name">tafs na tomto zařízení (%1$s)</string>
+    <string name="pair_device_name_of">tafs (%1$s)</string>
     <string name="pair_failed">Tento %1$s se nepřidal: %2$s. Zobrazte nový kód a zkuste to znovu.</string>
     <string name="pair_from_sign_in">Už používáte tafs v telefonu? Přidejte tento %1$s pomocí něj.</string>
     <string name="pair_keychain_refused">Tento Mac nemohl uložit přihlášení do Klíčenky (chyba %1$s), takže se nepřidal. Zobrazte nový kód a zkuste to znovu.</string>
@@ -2391,6 +2405,7 @@
     <string name="people_group_uses">%1$s používá %2$s: %3$s.</string>
     <string name="people_groups">Skupiny</string>
     <string name="people_last_ran">Naposledy běžel v %1$s</string>
+    <string name="people_last_ran_day">Naposledy běžel %1$s v %2$s</string>
     <string name="people_make_manager">Udělat správcem</string>
     <string name="people_make_member">Udělat členem</string>
     <string name="people_make_role_manager">Udělat %1$s správcem skupiny %2$s</string>

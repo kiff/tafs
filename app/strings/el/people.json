@@ -28,6 +28,7 @@
   "people.group_uses": "Η ομάδα {group} χρησιμοποιεί το {taf}: {people}.",
   "people.groups": "Ομάδες",
   "people.last_ran": "Τελευταία εκτέλεση στις {time}",
+  "people.last_ran_day": "Τελευταία εκτέλεση {date} στις {time}",
   "people.make_manager": "Ορισμός ως συντονιστή",
   "people.make_member": "Ορισμός ως μέλος",
   "people.make_role_manager": "Όρισε τον/την {who} συντονιστή της ομάδας {group}",

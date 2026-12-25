@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NOTE_CLAIM_MS, NOTE_RELEASE_MARGIN_MS, noteSendingOutside, notedSendingOutside, sendingOutside, sendingProfileOf, sendsOutsideKey, undisclosedSending } from "../src/cloud/sends-outside.js";
+import { NOTE_CLAIM_MS, NOTE_RELEASE_MARGIN_MS, lineWhereNoWordsAre, noteSendingOutside, notedSendingOutside, sendingOutside, sendingProfileOf, sendsOutsideKey, undisclosedSending } from "../src/cloud/sends-outside.js";
 import { memoryCoach } from "./fakes.js";
 
 const NOW = new Date("2026-11-09T12:00:00Z");
@@ -43,17 +43,52 @@ describe("tools that send outside the company (gap 14)", () => {
     for (const none of [undefined, null, "x", {}, { api: {} }, { api: {}, tools: "x" }]) expect(sendingOutside(sendingProfileOf(none))).toEqual([]);
   });
 
+  // 25 Dec: a refund by a key was refused for the line, and taken six seconds on with something else named. A line in front
+  // of the charge's id would fail the first refund, after a yes: it goes in a field planque read as words, and in no other.
+  it("by a key, are held to the fields that carry their words, and with none known, to any that can hold some", async () => {
+    const key = { api: { url: "https://pay.example/openapi.json" }, tools: [
+      { tool: "createDraft", name: "create_draft_k3", text_fields: ["body", "subject"] },
+      { tool: "refund", name: "refund_k3", resource_argument: "charge", amount_argument: "amount",
+        arguments: { charge: { path: "charge", type: "string" }, amount: { path: "amount", type: "integer" }, partial: { path: "partial", type: "boolean" },
+          account: { path: "account", type: "string", one_of: { tool: "accounts", path: "id" } }, answer: { path: "answer", type: "string" } } },
+      { tool: "cancel", name: "cancel_k3", wordless_fields: ["subscription", 7] },
+      { tool: "listCharges", name: "list_charges_k3", read_only: true, text_fields: ["q"] },
+    ] };
+    expect(sendingProfileOf(key).fields).toEqual({ create_draft_k3: { words: ["body", "subject"] }, refund_k3: { never: ["account", "amount", "charge", "partial"] }, cancel_k3: { never: ["subscription"] }, list_charges_k3: { never: [] } });
+    const store = memoryCoach(() => NOW);
+    await noteSendingOutside(store, "t1", "rae", "g_key", sendingProfileOf(key), NOW);
+    await noteSendingOutside(store, "t1", "rae", "g_mail", { operations: [op("send_email", "sends", true)] }, NOW);
+    const { tools, fields } = await notedSendingOutside(store, "t1", "rae");
+    expect(tools).toEqual(["create_draft_k3", "send_email"]);
+    for (const right of [[], [{ tool: "create_draft_k3", fields: ["body"] }], [{ tool: "create_draft_k3", fields: ["subject", "body"] }], [{ tool: "send_email", fields: ["anything"] }],
+      // A message in a field whose name planque doesn't know: with none marked it goes, since without it nobody is told.
+      [{ tool: "refund_k3", fields: ["answer"] }]]) {
+      expect(lineWhereNoWordsAre(fields, right)).toBeUndefined();
+    }
+    expect(lineWhereNoWordsAre(fields, [{ tool: "refund_k3", fields: ["charge"] }]))
+      .toBe("disclose puts the line where its connection says no words are. charge of refund_k3 doesn't carry words that somebody reads: name the field that does, or, when refund_k3 sends nobody any words, take it out of disclose. Send the result again");
+    const two = lineWhereNoWordsAre(fields, [{ tool: "create_draft_k3", fields: ["body", "to", "id"] }, { tool: "refund_k3", fields: ["amount", "partial", "account"] }]);
+    expect(two).toContain("to, id of create_draft_k3 don't carry words that somebody reads: name body, subject instead");
+    expect(two).toContain("amount, partial, account of refund_k3 don't carry words");
+    // Left out of disclose altogether, its fields are named at once, so the second try is the right one.
+    expect(undisclosedSending(tools, ["create_draft_k3"], [], fields)).toContain("disclose doesn't name create_draft_k3 (its words go in body, subject), which reaches people");
+    // A connection approved again as a sign-in has no fields of its own to hold anybody to; a note from before them neither.
+    await noteSendingOutside(store, "t1", "rae", "g_key", { operations: [] }, NOW);
+    expect(await notedSendingOutside(store, "t1", "rae")).toEqual({ tools: ["send_email"], fields: {} });
+    expect(await store.get(sendsOutsideKey("t1", "rae"))).not.toHaveProperty("fields");
+  });
+
   it("are noted per grant for the taf's agent, each Approve replacing its own grant's, never another's", async () => {
     const store = memoryCoach(() => NOW);
     await noteSendingOutside(store, "t1", "rae", "g_mail", { operations: [op("send_email", "sends", true)] }, NOW);
     await noteSendingOutside(store, "t1", "rae", "g_chat", { operations: [op("post", "sends", true)] }, NOW);
-    expect(await notedSendingOutside(store, "t1", "rae")).toEqual(["post", "send_email"]);
+    expect((await notedSendingOutside(store, "t1", "rae")).tools).toEqual(["post", "send_email"]);
     // The mail connection approved again with no sending tool: its entry goes, the chat's stays.
     await noteSendingOutside(store, "t1", "rae", "g_mail", { operations: [op("list", "")] }, NOW);
-    expect(await notedSendingOutside(store, "t1", "rae")).toEqual(["post"]);
+    expect((await notedSendingOutside(store, "t1", "rae")).tools).toEqual(["post"]);
     // Another agent and another account are their own.
-    expect(await notedSendingOutside(store, "t1", "max")).toEqual([]);
-    expect(await notedSendingOutside(store, "t2", "rae")).toEqual([]);
+    expect((await notedSendingOutside(store, "t1", "max")).tools).toEqual([]);
+    expect((await notedSendingOutside(store, "t2", "rae")).tools).toEqual([]);
     expect(await store.get(sendsOutsideKey("t1", "rae"))).toMatchObject({ grants: { g_mail: [], g_chat: ["post"] } });
   });
 
@@ -66,7 +101,7 @@ describe("tools that send outside the company (gap 14)", () => {
       noteSendingOutside(store, "t1", "rae", "g_chat", { operations: [op("post", "sends", true)] }, NOW, noWait),
       noteSendingOutside(store, "t1", "rae", "g_sms", { operations: [op("send_sms", "sends", true)] }, NOW, noWait),
     ]);
-    expect(await notedSendingOutside(store, "t1", "rae")).toEqual(["post", "send_email", "send_sms"]);
+    expect((await notedSendingOutside(store, "t1", "rae")).tools).toEqual(["post", "send_email", "send_sms"]);
     // Every claim is given back.
     expect([...store.held.keys()].filter((k) => k.endsWith("#claim"))).toEqual([]);
   });
@@ -80,11 +115,11 @@ describe("tools that send outside the company (gap 14)", () => {
     await expect(noteSendingOutside(store, "t1", "rae", "g_mail", { operations: [op("send_email", "sends", true)] }, NOW, async (ms) => { waits.push(ms); }))
       .rejects.toThrow("approve again");
     expect(waits).toEqual([50, 100, 150, 200, 250, 300]);
-    expect(await notedSendingOutside(store, "t1", "rae")).toEqual([]);
+    expect((await notedSendingOutside(store, "t1", "rae")).tools).toEqual([]);
     // The write that held it died: past its expiry, the next one goes in.
     clock = new Date(NOW.getTime() + NOTE_CLAIM_MS + 1);
     await noteSendingOutside(store, "t1", "rae", "g_mail", { operations: [op("send_email", "sends", true)] }, clock, async () => undefined);
-    expect(await notedSendingOutside(store, "t1", "rae")).toEqual(["send_email"]);
+    expect((await notedSendingOutside(store, "t1", "rae")).tools).toEqual(["send_email"]);
   });
 
   it("leave a claim alone once the write took longer than its claim, since another write may hold it", async () => {
@@ -95,7 +130,7 @@ describe("tools that send outside the company (gap 14)", () => {
     const slow = () => { const at = t; t += NOTE_CLAIM_MS - NOTE_RELEASE_MARGIN_MS; return at; };
     await noteSendingOutside(store, "t1", "rae", "g_mail", { operations: [op("send_email", "sends", true)] }, NOW, async () => undefined, slow);
     expect(store.held.has(key)).toBe(true);
-    expect(await notedSendingOutside(store, "t1", "rae")).toEqual(["send_email"]);
+    expect((await notedSendingOutside(store, "t1", "rae")).tools).toEqual(["send_email"]);
   });
 
   it("refuse a result whose disclose leaves one out, naming each, among the tools the taf has", () => {

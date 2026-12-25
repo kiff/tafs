@@ -3,6 +3,7 @@
   "halt.all_now": "Alle jetzt anhalten",
   "halt.explain.halted": "Angehalten. Fortsetzen startet nur neue Arbeit.",
   "halt.explain.halted_since": "Seit {time}. Fortsetzen startet nur neue Arbeit.",
+  "halt.explain.halted_since_day": "Seit {date} um {time}. Fortsetzen startet nur neue Arbeit.",
   "halt.explain.halting": "Nichts Neues startet. „Angehalten“ erscheint, sobald KIFF und die Verbindung beide bestätigen.",
   "halt.explain.running_all": "Anhalten stoppt deine tafs, bis du fortsetzt. Ein schon gesendeter Aufruf kann noch ankommen.",
   "halt.explain.running_one": "Anhalten stoppt ihn, bis du fortsetzt. Ein schon gesendeter Aufruf kann noch ankommen.",

@@ -29,6 +29,7 @@
   "people.group_uses": "Grupa {group} koristi taf {taf}: {people}.",
   "people.groups": "Grupe",
   "people.last_ran": "Poslednje izvršavanje u {time}",
+  "people.last_ran_day": "Poslednje izvršavanje {date} u {time}",
   "people.make_manager": "Podesite za voditelja",
   "people.make_member": "Podesite za člana",
   "people.make_role_manager": "Podesite {who} za voditelja grupe {group}",

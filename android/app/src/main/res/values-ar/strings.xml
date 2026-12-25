@@ -86,14 +86,22 @@
     <string name="approval_approving_needs_none_set_up">تتطلب الموافقة %1$s، ولم يُعدّ أي منهما. أعدّه من %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">تتطلب الموافقة رمز مرور و%1$s. اضبط رمز مرور من %2$s، ثم أضف %3$s.</string>
     <string name="approval_ask_again">اطلب مرة أخرى</string>
+    <string name="approval_ask_approved_finishing">تمت الموافقة من %1$s. جارٍ الإنهاء…</string>
+    <string name="approval_ask_approved_finishing_unnamed">تمت الموافقة من هاتفك. جارٍ الإنهاء…</string>
+    <string name="approval_ask_approved_not_done">تمت الموافقة من %1$s. لم يُنفَّذ: يمكن فتحه لمعرفة السبب.</string>
+    <string name="approval_ask_approved_not_done_unnamed">تمت الموافقة من هاتفك. لم يُنفَّذ: يمكن فتحه لمعرفة السبب.</string>
     <string name="approval_ask_approved_on">تمت الموافقة من %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">تمت الموافقة من هاتفك.</string>
+    <string name="approval_ask_approved_unknown">تمت الموافقة من %1$s. لا يُعرف إن كان قد نُفِّذ: يُرجى التحقق منه قبل طلبه مرة أخرى.</string>
+    <string name="approval_ask_approved_unknown_unnamed">تمت الموافقة من هاتفك. لا يُعرف إن كان قد نُفِّذ: يُرجى التحقق منه قبل طلبه مرة أخرى.</string>
     <string name="approval_ask_cant_approve_here">لا يمكن الموافقة على هذا الطلب هنا. يمكنك رفضه.</string>
     <string name="approval_ask_decline_sheet">يرفض الطلب من %1$s. لا تتم الموافقة على شيء.</string>
     <string name="approval_ask_declined_on">رُفض الطلب من %1$s. لم تتم الموافقة على شيء.</string>
     <string name="approval_ask_declined_on_unnamed">رُفض الطلب من هاتفك. لم تتم الموافقة على شيء.</string>
     <string name="approval_ask_for_taf">لـ %1$s.</string>
     <string name="approval_ask_no_answer">لا رد من %1$s. لم تتم الموافقة على شيء.</string>
+    <string name="approval_ask_no_answer_in_chat">لا رد من %1$s بعد. البطاقة لا تزال في المحادثة هناك، ويمكن الرد عليها.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">لا رد من هاتفك بعد. البطاقة لا تزال في المحادثة هناك، ويمكن الرد عليها.</string>
     <string name="approval_ask_no_answer_unnamed">لا رد من هاتفك. لم تتم الموافقة على شيء.</string>
     <string name="approval_ask_paused">لا يستطيع هذا الكمبيوتر أن يطلب من %1$s حاليًا.</string>
     <string name="approval_ask_paused_how">ليتمكن من الطلب مرة أخرى، افتح «الأجهزة» في tafs على هاتفك واختر «اسمح لهذا الكمبيوتر بأن يطلب مرة أخرى».</string>
@@ -103,6 +111,7 @@
     <string name="approval_ask_stale_asker">تغيّر هذا الطلب بعد أن طلبه %1$s. لم تتم الموافقة على شيء: اطلب مرة أخرى من %1$s لرؤية الطلب الجديد.</string>
     <string name="approval_ask_stale_unnamed">تغيّر الطلب أثناء انتظاره على هاتفك. لم تتم الموافقة على شيء: اطلب مرة أخرى لرؤية الطلب الجديد.</string>
     <string name="approval_ask_too_late">فات الأوان: كانت مهلة الطلب من %1$s قد انتهت. لم تتم الموافقة على شيء: اطلب مرة أخرى من %1$s.</string>
+    <string name="approval_ask_too_soon">سُئل هاتفك قبل لحظات. يمكن السؤال مجددًا في %1$s.</string>
     <string name="approval_ask_wait_left">أكّد ذلك بوجهك أو ببصمة إصبعك. المتبقي %1$s.</string>
     <string name="approval_ask_waiting_home">%1$s ينتظر موافقتك.</string>
     <string name="approval_asked_from_device">يأتي هذا الطلب من %1$s.</string>
@@ -156,6 +165,8 @@
     <string name="approval_nothing_approved_request_kept_approve">لم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت.</string>
     <string name="approval_on_my_phone">الموافقة على هاتفي</string>
     <string name="approval_open_settings">فتح الإعدادات</string>
+    <string name="approval_phone_signed_out">تم تسجيل خروجك من tafs على %1$s. سجّل الدخول هناك مرة أخرى، ثم اطلب مرة أخرى.</string>
+    <string name="approval_phone_signed_out_unnamed">تم تسجيل خروجك من tafs على هاتفك. سجّل الدخول هناك مرة أخرى، ثم اطلب مرة أخرى.</string>
     <string name="approval_prompt_approve_on_kiff">الموافقة على KIFF</string>
     <string name="approval_ready_approve">هذا الجهاز (%1$s) جاهز للموافقة بـ %2$s.</string>
     <string name="approval_request_kept">" الطلب محفوظ."</string>
@@ -208,8 +219,8 @@
         <item quantity="other">رمز PIN خاطئ. تبقّت %1$s محاولة قبل قفل المفتاح.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">رمز PIN خاطئ. حاول مرة أخرى.</string>
-    <string name="approval_sent_to_device">أُرسل الطلب إلى %1$s. تتم الموافقة عليه هناك.</string>
-    <string name="approval_sent_to_device_unnamed">أُرسل الطلب إلى هاتفك. تتم الموافقة عليه هناك.</string>
+    <string name="approval_sent_to_device">أُرسل الطلب إلى %1$s. يلزم فتح tafs هناك للرد عليه.</string>
+    <string name="approval_sent_to_device_unnamed">أُرسل الطلب إلى هاتفك. يلزم فتح tafs هناك للرد عليه.</string>
     <string name="approval_set_a_screen_lock">اضبط قفل الشاشة على هذا الهاتف لتوافق</string>
     <string name="approval_settings_face_id_passcode_touch">الإعدادات ← Face ID ورمز المرور (Touch ID ورمز المرور على جهاز مزوّد بـ Touch ID)</string>
     <string name="approval_settings_path_face_id">الإعدادات ← Face ID ورمز المرور</string>
@@ -2089,6 +2100,7 @@
     <string name="halt_all_now">تجميد الكل الآن</string>
     <string name="halt_explain_halted">مجمّد. الاستئناف يبدأ العمل الجديد فقط.</string>
     <string name="halt_explain_halted_since">منذ %1$s. الاستئناف يبدأ العمل الجديد فقط.</string>
+    <string name="halt_explain_halted_since_day">منذ %1$s الساعة %2$s. الاستئناف يبدأ العمل الجديد فقط.</string>
     <string name="halt_explain_halting">لا يبدأ شيء جديد. تظهر حالة «مجمّد» عندما يؤكد KIFF والاتصال معًا.</string>
     <string name="halt_explain_running_all">التجميد يوقف جميع tafs لديك حتى تستأنف. قد يصل مع ذلك طلب استدعاء أُرسل بالفعل.</string>
     <string name="halt_explain_running_one">التجميد يوقفه حتى تستأنف. قد يصل مع ذلك طلب استدعاء أُرسل بالفعل.</string>
@@ -2485,9 +2497,11 @@
     <string name="pair_added">تمت إضافة هذا الجهاز (%1$s).</string>
     <string name="pair_added_passkey">لا يستطيع هذا الجهاز (%1$s) توقيع الموافقات بنفسه. وافق من هاتفك أو بمفتاح مرور.</string>
     <string name="pair_already_connected">هذا الكمبيوتر مرتبط بحسابك بالفعل.</string>
+    <string name="pair_asks_phone_only">لا يستطيع هذا الجهاز (%1$s) توقيع الموافقات بنفسه. وافق من هاتفك.</string>
     <string name="pair_check_code_lead">يسأل هاتفك هل يعرض جهازك (%1$s) هذا الرمز:</string>
     <string name="pair_code_expired">انتهت صلاحية هذا الرمز.</string>
     <string name="pair_device_name">tafs على هذا الجهاز (%1$s)</string>
+    <string name="pair_device_name_of">tafs على %1$s</string>
     <string name="pair_failed">لم تتم إضافة هذا الجهاز (%1$s): %2$s. اعرض رمزًا جديدًا وحاول مرة أخرى.</string>
     <string name="pair_from_sign_in">هل تستخدم tafs على هاتفك بالفعل؟ أضف هذا الجهاز (%1$s) من خلاله.</string>
     <string name="pair_keychain_refused">تعذّر على هذا الـ Mac حفظ تسجيل دخوله في سلسلة المفاتيح (الخطأ %1$s) فلم تتم إضافته. اعرض رمزًا جديدًا وحاول مرة أخرى.</string>
@@ -2541,6 +2555,7 @@
     <string name="people_group_uses">%1$s تستخدم %2$s: %3$s.</string>
     <string name="people_groups">المجموعات</string>
     <string name="people_last_ran">آخر تشغيل في %1$s</string>
+    <string name="people_last_ran_day">آخر تشغيل في %1$s الساعة %2$s</string>
     <string name="people_make_manager">تعيينه مديرًا</string>
     <string name="people_make_member">تعيينه عضوًا</string>
     <string name="people_make_role_manager">تعيين %1$s مديرًا لـ %2$s</string>

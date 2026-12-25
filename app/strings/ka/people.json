@@ -28,6 +28,7 @@
   "people.group_uses": "{group} იყენებს {taf}-ს: {people}.",
   "people.groups": "ჯგუფები",
   "people.last_ran": "ბოლოს გაეშვა {time}",
+  "people.last_ran_day": "ბოლოს გაეშვა {date}, {time}-ზე",
   "people.make_manager": "გახადეთ მენეჯერი",
   "people.make_member": "გახადეთ წევრი",
   "people.make_role_manager": "გახადეთ {who} ჯგუფის მენეჯერი: {group}",

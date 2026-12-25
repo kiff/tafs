@@ -83,14 +83,22 @@
     <string name="approval_approving_needs_none_set_up">האישור דורש %1$s, ולא הוגדר אף אחד מהם. יש להגדיר ב%2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">האישור דורש קוד גישה ו-%1$s. יש להגדיר קוד גישה ב%2$s ואז להוסיף %3$s.</string>
     <string name="approval_ask_again">לבקש שוב</string>
+    <string name="approval_ask_approved_finishing">אושר ב-%1$s. מסתיים…</string>
+    <string name="approval_ask_approved_finishing_unnamed">אושר בטלפון שלך. מסתיים…</string>
+    <string name="approval_ask_approved_not_done">אושר ב-%1$s. זה לא בוצע: אפשר לפתוח כדי לראות למה.</string>
+    <string name="approval_ask_approved_not_done_unnamed">אושר בטלפון שלך. זה לא בוצע: אפשר לפתוח כדי לראות למה.</string>
     <string name="approval_ask_approved_on">אושר ב-%1$s.</string>
     <string name="approval_ask_approved_on_unnamed">אושר בטלפון שלך.</string>
+    <string name="approval_ask_approved_unknown">אושר ב-%1$s. לא ידוע אם זה בוצע: כדאי לבדוק לפני שמבקשים שוב.</string>
+    <string name="approval_ask_approved_unknown_unnamed">אושר בטלפון שלך. לא ידוע אם זה בוצע: כדאי לבדוק לפני שמבקשים שוב.</string>
     <string name="approval_ask_cant_approve_here">אי אפשר לאשר כאן את הבקשה הזו. אפשר לדחות אותה.</string>
     <string name="approval_ask_decline_sheet">דוחה את הבקשה מ-%1$s. שום דבר לא מאושר.</string>
     <string name="approval_ask_declined_on">נדחה ב-%1$s. שום דבר לא אושר.</string>
     <string name="approval_ask_declined_on_unnamed">נדחה בטלפון שלך. שום דבר לא אושר.</string>
     <string name="approval_ask_for_taf">עבור %1$s.</string>
     <string name="approval_ask_no_answer">אין תשובה מ-%1$s. שום דבר לא אושר.</string>
+    <string name="approval_ask_no_answer_in_chat">עדיין אין תשובה מ-%1$s. הכרטיס עדיין בצ\'אט שם, ואפשר להשיב לו.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">עדיין אין תשובה מהטלפון שלך. הכרטיס עדיין בצ\'אט שם, ואפשר להשיב לו.</string>
     <string name="approval_ask_no_answer_unnamed">אין תשובה מהטלפון שלך. שום דבר לא אושר.</string>
     <string name="approval_ask_paused">המחשב הזה לא יכול לבקש מ-%1$s כרגע.</string>
     <string name="approval_ask_paused_how">כדי שיוכל לבקש שוב, יש לפתוח את „התקנים” ב-tafs בטלפון ולבחור „לאפשר למחשב הזה לבקש שוב”.</string>
@@ -100,6 +108,7 @@
     <string name="approval_ask_stale_asker">הבקשה הזו השתנתה אחרי ש-%1$s ביקש אותה. שום דבר לא אושר: אפשר לבקש שוב מ-%1$s כדי לראות את החדשה.</string>
     <string name="approval_ask_stale_unnamed">הבקשה השתנתה בזמן שחיכתה בטלפון שלך. שום דבר לא אושר: אפשר לבקש שוב כדי לראות את החדשה.</string>
     <string name="approval_ask_too_late">מאוחר מדי: הזמן של הבקשה מ-%1$s כבר פג. שום דבר לא אושר: אפשר לבקש שוב מ-%1$s.</string>
+    <string name="approval_ask_too_soon">הטלפון שלך נשאל לפני רגע. אפשר לשאול שוב ב-%1$s.</string>
     <string name="approval_ask_wait_left">יש לאשר באמצעות זיהוי פנים או טביעת אצבע. נותרו %1$s.</string>
     <string name="approval_ask_waiting_home">%1$s מחכה לאישור שלך.</string>
     <string name="approval_asked_from_device">הבקשה מגיעה מ-%1$s.</string>
@@ -153,6 +162,8 @@
     <string name="approval_nothing_approved_request_kept_approve">שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב בכל עת.</string>
     <string name="approval_on_my_phone">אישור בטלפון שלי</string>
     <string name="approval_open_settings">פתיחת ההגדרות</string>
+    <string name="approval_phone_signed_out">אין חיבור ל-tafs ב-%1$s. יש להתחבר שם שוב, ואז לבקש שוב.</string>
+    <string name="approval_phone_signed_out_unnamed">אין חיבור ל-tafs בטלפון שלך. יש להתחבר שם שוב, ואז לבקש שוב.</string>
     <string name="approval_prompt_approve_on_kiff">אישור ב-KIFF</string>
     <string name="approval_ready_approve">ההתקן הזה (%1$s) מוכן לאשר באמצעות %2$s.</string>
     <string name="approval_request_kept">" הבקשה נשמרה."</string>
@@ -199,8 +210,8 @@
         <item quantity="other">PIN שגוי. נשארו %1$s ניסיונות לפני שהמפתח ננעל.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN שגוי. יש לנסות שוב.</string>
-    <string name="approval_sent_to_device">הבקשה נשלחה אל %1$s. יש לאשר שם.</string>
-    <string name="approval_sent_to_device_unnamed">הבקשה נשלחה לטלפון שלך. יש לאשר שם.</string>
+    <string name="approval_sent_to_device">הבקשה נשלחה אל %1$s. יש לפתוח שם את tafs כדי להשיב.</string>
+    <string name="approval_sent_to_device_unnamed">הבקשה נשלחה לטלפון שלך. יש לפתוח שם את tafs כדי להשיב.</string>
     <string name="approval_set_a_screen_lock">כדי לאשר יש להגדיר נעילת מסך בטלפון הזה</string>
     <string name="approval_settings_face_id_passcode_touch">הגדרות ← Face ID וקוד גישה (Touch ID וקוד גישה בהתקן עם Touch ID)</string>
     <string name="approval_settings_path_face_id">הגדרות ← Face ID וקוד גישה</string>
@@ -1897,6 +1908,7 @@
     <string name="halt_all_now">עצירת הכול עכשיו</string>
     <string name="halt_explain_halted">נעצר. חידוש מתחיל רק עבודה חדשה.</string>
     <string name="halt_explain_halted_since">מאז %1$s. חידוש מתחיל רק עבודה חדשה.</string>
+    <string name="halt_explain_halted_since_day">מאז %1$s בשעה %2$s. חידוש מתחיל רק עבודה חדשה.</string>
     <string name="halt_explain_halting">שום דבר חדש לא מתחיל. «נעצר» יוצג כש-KIFF והחיבור יאשרו שניהם.</string>
     <string name="halt_explain_running_all">עצירה מפסיקה את ה-taf שלך עד לחידוש. קריאה שכבר נשלחה עדיין עשויה להגיע.</string>
     <string name="halt_explain_running_one">עצירה מפסיקה אותו עד לחידוש. קריאה שכבר נשלחה עדיין עשויה להגיע.</string>
@@ -2263,9 +2275,11 @@
     <string name="pair_added">ההתקן הזה (%1$s) נוסף.</string>
     <string name="pair_added_passkey">ההתקן הזה (%1$s) לא יכול לחתום על אישורים בעצמו. יש לאשר בטלפון, או עם מפתח גישה.</string>
     <string name="pair_already_connected">המחשב הזה כבר מחובר לחשבון שלך.</string>
+    <string name="pair_asks_phone_only">ההתקן הזה (%1$s) לא יכול לחתום על אישורים בעצמו. יש לאשר בטלפון.</string>
     <string name="pair_check_code_lead">הטלפון שלך שואל אם ההתקן שלך (%1$s) מציג את הקוד הזה:</string>
     <string name="pair_code_expired">תוקף הקוד הזה פג.</string>
     <string name="pair_device_name">tafs בהתקן הזה (%1$s)</string>
+    <string name="pair_device_name_of">tafs ב-%1$s</string>
     <string name="pair_failed">ההתקן הזה (%1$s) לא נוסף: %2$s. יש להציג קוד חדש ולנסות שוב.</string>
     <string name="pair_from_sign_in">כבר משתמש ב-tafs בטלפון? אפשר להוסיף איתו את ההתקן הזה (%1$s).</string>
     <string name="pair_keychain_refused">ה-Mac הזה לא הצליח לשמור את הכניסה שלו ב-Keychain (שגיאה %1$s), ולכן הוא לא נוסף. יש להציג קוד חדש ולנסות שוב.</string>
@@ -2316,6 +2330,7 @@
     <string name="people_group_uses">%1$s משתמשת ב-%2$s: %3$s.</string>
     <string name="people_groups">קבוצות</string>
     <string name="people_last_ran">רץ לאחרונה ב-%1$s</string>
+    <string name="people_last_ran_day">רץ לאחרונה ב-%1$s בשעה %2$s</string>
     <string name="people_make_manager">הפיכה למנהל</string>
     <string name="people_make_member">הפיכה לחבר</string>
     <string name="people_make_role_manager">הפיכת %1$s למנהל של %2$s</string>

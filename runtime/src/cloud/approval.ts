@@ -1,4 +1,4 @@
-import { type HeldOff, heldOff, marksIn, type RuleFor, type RuleMark, rulesDigest } from "./agreed-rules.js";
+import { type CardRule, type HeldOff, heldOff, marksIn, type RuleFor, type RuleMark, rulesDigest } from "./agreed-rules.js";
 import { ITEM_ACTIONS } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { addressOf, cardsFromRules, covers, grantSuffix, isCheckoutPay, isKiffsGuard, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, ruleOf, ruleTitle, sameAddress, type RulesAgreement, unreadFields } from "./rules.js";
@@ -185,7 +185,7 @@ async function cardsReady(ask: ApprovalAsk, draftID: string, grant: ApprovalGran
   const draft = job?.draft ?? await draftInfo(ctx.token, draftID, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
   if (!draft) return { outcome: "answered", answer: `failed: KIFF has no Card draft ${draftID} on this account`, note: `KIFF has no Card draft for this. Ask Coach for a new one.`, code: "no_draft" };
   // Its Card confirmed already: a real approval, signed earlier (another phone, or a tap before this one).
-  if (issued(draft.status)) return { outcome: "answered", answer: `already approved: ${vendor} is connected and its Card is confirmed`, note: W.alreadyApproved, code: "already_approved" };
+  if (issued(draft.status)) return { outcome: "answered", answer: `already approved: ${vendor} is connected and its Card is confirmed`, note: W.approved, code: "already_approved" };
   const past = draftPast(draft.status, W);
   if (past) return past;
   if (!draft.version || draft.version !== ask.shown_draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
@@ -426,7 +426,7 @@ const RULES_UNREAD = `the newest rules notice has a rule tafs cloud can't read w
 const HELD_OFF: Record<HeldOff["what"], (o: HeldOff) => string> = {
   no_rule: (o) => `KIFF's Cards hold "${o.tool}", and no rule on the notice is for it`,
   no_card: (o) => `the rule for "${o.tool}" is on no Card`,
-  asks: (o) => `the rule says "${o.tool}" runs, and KIFF will ask before every call of it: money runs alone only inside a total over a time that the owner gave, and a tool KIFF doesn't know never does. Say so to the owner on the notice, with each_call "asks", or ask them for a total`,
+  asks: (o) => `the rule says "${o.tool}" runs, and KIFF will ask before every call of it: money runs alone only inside a total over a time that the owner gave, a purchase only where KIFF pays one that nobody approved, and a tool KIFF doesn't know never does. Say so to the owner on the notice, with each_call "asks", or ask them for the total that's missing`,
   each_call: (o) => `the rule for "${o.tool}" says how each call goes, and the Card says "${o.held ?? "nothing"}"`,
   limit: (o) => `the rule for "${o.tool}" has a figure that no Card holds: ${JSON.stringify(o.figure)}`,
   extra_limit: (o) => `the Card for "${o.tool}" has a figure the owner never agreed: ${JSON.stringify(o.figure)}`,
@@ -487,13 +487,12 @@ async function rulesMade(draft: DraftRead, grant: ApprovalGrant, others: Approva
  * A draft of rules as its person's own session may finish it, before it's shown to them (KIFF's `missing`): whose idea each
  * thing was, worked out from what they typed, and where what it buys goes, from the address they saved. Read as it was when
  * nothing is missing, or this session may say neither: Approve then takes no yes on it. A mark that none of its Cards holds
- * is said again without.
+ * is said again without. `given`: the rules they agreed, and what of them wasn't their idea.
  */
-export async function draftFinished(draft: DraftRead, draftID: string, ctx: Pick<DecideContext, "token" | "fetch" | "kiffBase" | "now" | "store" | "tenant" | "rulesAgreement">): Promise<DraftRead> {
+export async function draftFinished(draft: DraftRead, draftID: string, given: { rules: CardRule[]; marks: RuleMark[] } | undefined,
+  ctx: Pick<DecideContext, "token" | "fetch" | "kiffBase" | "now" | "store" | "tenant">): Promise<DraftRead> {
   const { made, version, status } = draft;
   if (!made?.missing.length || !version || status !== "draft") return draft;
-  const agreement = await ctx.rulesAgreement?.().catch(() => undefined);
-  const given = agreement?.state === "agreed" ? agreement.given : undefined;
   // Marks are said of the rules their person read, and of no others.
   if (!given || rulesDigest(given.rules) !== made.digest) return draft;
   const to = made.missing.includes("deliver_to") ? await savedAddress(ctx) : undefined;
@@ -1369,6 +1368,7 @@ export function approvalWords(lang: Lang = "en") {
   return {
     outOfDate: w.approval_out_of_date,
     wordsUnread: w.approval_words_unread,
+    approved: w.approval_answer_approved,
     alreadyApproved: w.approval_already,
     nothingToApprove: w.approval_nothing_new,
     digestMismatch: w.approval_digest_mismatch,
@@ -2188,7 +2188,7 @@ async function noAppChecks(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
   if (!draft) return { outcome: "answered", answer: `failed: KIFF has no draft ${ask.draft} on this account`, note: W.noDraft, code: "no_draft" };
   // One that names apps is never signed as a taf with none: its own checks are the job's (jobChecks).
   if (isJob(draft)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
-  if (issued(draft.status)) return { outcome: "answered", answer: "already approved: the taf is set up with no app", note: W.alreadyApproved, code: "already_approved" };
+  if (issued(draft.status)) return { outcome: "answered", answer: "already approved: the taf is set up with no app", note: W.approved, code: "already_approved" };
   if (draft.status !== "draft" && !dropped(draft.status)) return { outcome: "read_again", note: W.outOfDate, code: "draft_moving" };
   if (draft.status !== "draft") return { outcome: "answered", answer: `failed: the draft is ${draft.status}`, note: W.draftIs(draft.status), code: "draft_status" };
   if (!draft.version || draft.version !== ask.shown_draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
@@ -2313,7 +2313,7 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
     // draft. A connection already connected with no Cards left signs nothing, so it isn't approved.
     // The card showed exactly what is connected (its digest): an approval signed earlier whose
     // report was lost. Approve again answers what holds, already approved, as the report would have.
-    if (!ask.draft && ask.shown_digest && ask.shown_digest === grant.digest) return { outcome: "answered", answer: `already approved: ${vendor} is connected`, note: W.alreadyApproved, code: "already_approved" };
+    if (!ask.draft && ask.shown_digest && ask.shown_digest === grant.digest) return { outcome: "answered", answer: `already approved: ${vendor} is connected`, note: W.approved, code: "already_approved" };
     if (!ask.draft) return { outcome: "answered", answer: `failed: ${vendor} is already connected; nothing new to approve`, note: W.nothingToApprove(vendor), code: "nothing_to_approve" };
     const checked = await cardsReady(ask, ask.draft, grant, vendor, ctx, sameTaf);
     if ("outcome" in checked) return checked;
@@ -2489,7 +2489,7 @@ async function jobChecks(ask: ApprovalAsk, draft: JobDraft, grants: ApprovalGran
 /** jobChecks for a check that signs nothing (checkDraft, checkNoApp). */
 async function jobCheck(ask: ApprovalAsk, draft: JobDraft, grants: ApprovalGrant[], ctx: DecideContext): Promise<DraftCheck> {
   // Confirmed already: the read after it has planque connect its apps, so this check has nothing to say of it.
-  if (issued(draft.status)) return { outcome: "answered", answer: "already approved: the job's rules are approved", note: approvalWords(ctx.lang).alreadyApproved, code: "already_approved", job: true };
+  if (issued(draft.status)) return { outcome: "answered", answer: "already approved: the job's rules are approved", note: approvalWords(ctx.lang).approved, code: "already_approved", job: true };
   const checked = await jobChecks(ask, draft, grants, ctx);
   if (!("outcome" in checked)) return { outcome: "ok", version: checked.draft.version, job: true };
   if (checked.outcome === "answered") return { ...checked, code: checked.code ?? "refused", job: true };
@@ -2515,7 +2515,7 @@ async function decideJob(ask: ApprovalAsk, draft: JobDraft, ctx: DecideContext):
     if (got.state === "connecting") return { outcome: "read_again", note: got.note, code: "connecting" };
     const connection = got.connection ? { connection: got.connection } : {};
     if (got.state === "failed") return { outcome: "answered", answer: got.answer, note: got.note, code: "connect_failed", ...connection };
-    return { outcome: "answered", answer: "already approved: the job's rules are approved and its apps are connected", note: W.alreadyApproved, code: "already_approved", ...connection };
+    return { outcome: "answered", answer: "already approved: the job's rules are approved and its apps are connected", note: W.approved, code: "already_approved", ...connection };
   }
   const checked = await jobChecks(ask, draft, grants, ctx);
   if ("outcome" in checked) return checked;
@@ -2677,8 +2677,11 @@ export function signRefusal(status: number, code: string, W: ReturnType<typeof a
  * and `settle` reads what holds there. What's refused here is a report signed
  * inside a window for a critical ask, since that phone took the window path for
  * a critical call, and a window that has ended.
+ *
+ * With a computer's ask, KIFF closes it here, before anything is done, and hands back a slip for that one ask: whoever
+ * acts on this check says with it what the act came to (`sayWhatItCameTo`, handler.ts). It's never logged or kept.
  */
-export async function checkSigned(ctx: Pick<ReportContext, "signed" | "fetch" | "kiffBase" | "token" | "lang"> & Partial<ReportContext>, key: "window" | "critical" | "approval" = "window"): Promise<void> {
+export async function checkSigned(ctx: Pick<ReportContext, "signed" | "fetch" | "kiffBase" | "token" | "lang"> & Partial<ReportContext>, key: "window" | "critical" | "approval" = "window"): Promise<{ slip?: string }> {
   const W = approvalWords(ctx.lang);
   const { signed } = ctx;
   // A computer approves with its passkey (docs/computer-passkeys.md), sent as KIFF took it from the gateway: KIFF
@@ -2693,7 +2696,7 @@ export async function checkSigned(ctx: Pick<ReportContext, "signed" | "fetch" | 
       method: "POST",
       headers: { authorization: `Bearer ${ctx.token}`, accept: "application/json", "content-type": "application/json" },
       body: JSON.stringify({ method: signed.method, uri: signed.uri, body_sha256: createHash("sha256").update(signed.body, "utf8").digest("hex"),
-        ...(passkey ? { passkey } : { signature: signed.signature }), ...(signed.ask ? { ask: signed.ask } : {}) }),
+        ...(passkey ? { passkey } : { signature: signed.signature }), ...(signed.ask ? { ask: signed.ask, says: true } : {}) }),
     });
   } catch {
     throw new ApprovalError(502, W.signUnchecked, "signature_unchecked");
@@ -2704,14 +2707,16 @@ export async function checkSigned(ctx: Pick<ReportContext, "signed" | "fetch" | 
   if (!res.ok) throw new ApprovalError(502, W.signUnchecked, "signature_unchecked");
   // KIFF's answer also carries a one-minute device grant (`grant`, `grant_until`): the writes a
   // service like the gateway then makes for the phone. tafs cloud makes none and must not use
-  // it, so only `signed` is read; the grant is dropped here and never kept or passed on.
-  const out = (await res.json().catch(() => ({}))) as { signed?: unknown; key?: unknown; window?: { open?: unknown } };
+  // it, so it isn't read; the grant is dropped here and never kept or passed on.
+  const out = (await res.json().catch(() => ({}))) as { signed?: unknown; key?: unknown; window?: { open?: unknown }; slip?: unknown };
   if (out.signed !== true) throw new ApprovalError(403, W.signInvalid, "signature_invalid");
   // Only the approval key, behind the fingerprint: a Coach drive's start (kiff/tafs#544).
   if (key === "approval" && (out.key !== "critical" || out.window)) throw new ApprovalError(403, W.driveKey, "critical_key_required");
-  if (!out.window) return; // signed outside a window: as every report before (the device key's, v1)
+  const answer = signed.ask && typeof out.slip === "string" && out.slip ? { slip: out.slip } : {};
+  if (!out.window) return answer; // signed outside a window: as every report before (the device key's, v1)
   if (key === "critical") throw new ApprovalError(403, W.criticalKey, "critical_key_required");
   if (out.key === "device" && out.window.open !== true) throw new ApprovalError(403, W.windowClosed, "window_required");
+  return answer;
 }
 
 /**

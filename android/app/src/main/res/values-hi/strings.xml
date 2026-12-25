@@ -82,14 +82,22 @@
     <string name="approval_approving_needs_none_set_up">मंज़ूर करने के लिए %1$s चाहिए, और कोई सेट नहीं है। उसे %2$s में सेट करें।</string>
     <string name="approval_approving_needs_passcode_set_passcode">मंज़ूर करने के लिए पासकोड और %1$s चाहिए। %2$s में पासकोड सेट करें, फिर %3$s जोड़ें।</string>
     <string name="approval_ask_again">फिर से माँगें</string>
+    <string name="approval_ask_approved_finishing">%1$s पर मंज़ूर किया गया। पूरा किया जा रहा है…</string>
+    <string name="approval_ask_approved_finishing_unnamed">आपके फ़ोन पर मंज़ूर किया गया। पूरा किया जा रहा है…</string>
+    <string name="approval_ask_approved_not_done">%1$s पर मंज़ूर किया गया। यह नहीं हुआ: वजह देखने के लिए इसे खोलें।</string>
+    <string name="approval_ask_approved_not_done_unnamed">आपके फ़ोन पर मंज़ूर किया गया। यह नहीं हुआ: वजह देखने के लिए इसे खोलें।</string>
     <string name="approval_ask_approved_on">%1$s पर मंज़ूर किया गया।</string>
     <string name="approval_ask_approved_on_unnamed">आपके फ़ोन पर मंज़ूर किया गया।</string>
+    <string name="approval_ask_approved_unknown">%1$s पर मंज़ूर किया गया। पता नहीं कि यह हुआ या नहीं: दोबारा कहने से पहले इसे देख लें।</string>
+    <string name="approval_ask_approved_unknown_unnamed">आपके फ़ोन पर मंज़ूर किया गया। पता नहीं कि यह हुआ या नहीं: दोबारा कहने से पहले इसे देख लें।</string>
     <string name="approval_ask_cant_approve_here">इस अनुरोध को यहाँ स्वीकृत नहीं किया जा सकता। आप इसे अस्वीकार कर सकते हैं।</string>
     <string name="approval_ask_decline_sheet">%1$s से आए अनुरोध को अस्वीकार करता है। कुछ भी मंज़ूर नहीं होता।</string>
     <string name="approval_ask_declined_on">%1$s पर अस्वीकार किया गया। कुछ मंज़ूर नहीं हुआ।</string>
     <string name="approval_ask_declined_on_unnamed">आपके फ़ोन पर अस्वीकार किया गया। कुछ मंज़ूर नहीं हुआ।</string>
     <string name="approval_ask_for_taf">%1$s के लिए।</string>
     <string name="approval_ask_no_answer">%1$s से कोई जवाब नहीं आया। कुछ मंज़ूर नहीं हुआ।</string>
+    <string name="approval_ask_no_answer_in_chat">%1$s से अभी तक कोई जवाब नहीं आया। कार्ड अब भी वहाँ चैट में है, और आप उसका जवाब दे सकते हैं।</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">आपके फ़ोन से अभी तक कोई जवाब नहीं आया। कार्ड अब भी वहाँ चैट में है, और आप उसका जवाब दे सकते हैं।</string>
     <string name="approval_ask_no_answer_unnamed">आपके फ़ोन से कोई जवाब नहीं आया। कुछ मंज़ूर नहीं हुआ।</string>
     <string name="approval_ask_paused">यह कंप्यूटर अभी %1$s से नहीं माँग सकता।</string>
     <string name="approval_ask_paused_how">इसे फिर से माँगने देने के लिए, अपने फ़ोन पर tafs में “डिवाइस” खोलें और “इस कंप्यूटर को फिर से माँगने दें” चुनें।</string>
@@ -99,6 +107,7 @@
     <string name="approval_ask_stale_asker">%1$s के माँगने के बाद यह अनुरोध बदल गया। कुछ मंज़ूर नहीं हुआ: नया देखने के लिए %1$s से फिर से माँगें।</string>
     <string name="approval_ask_stale_unnamed">आपके फ़ोन पर प्रतीक्षा करते समय अनुरोध बदल गया। कुछ मंज़ूर नहीं हुआ: नया देखने के लिए फिर से माँगें।</string>
     <string name="approval_ask_too_late">बहुत देर हो गई: %1$s से आए अनुरोध का समय पहले ही खत्म हो चुका था। कुछ मंज़ूर नहीं हुआ: %1$s से फिर से माँगें।</string>
+    <string name="approval_ask_too_soon">आपके फ़ोन से अभी-अभी पूछा गया। आप %1$s पर फिर पूछ सकते हैं।</string>
     <string name="approval_ask_wait_left">चेहरे या फ़िंगरप्रिंट से पुष्टि करें। %1$s बाकी।</string>
     <string name="approval_ask_waiting_home">%1$s आपकी मंज़ूरी का इंतज़ार कर रहा है।</string>
     <string name="approval_asked_from_device">यह %1$s से आया है।</string>
@@ -152,6 +161,8 @@
     <string name="approval_nothing_approved_request_kept_approve">कुछ मंज़ूर नहीं हुआ। अनुरोध रखा है: तैयार होने पर फिर मंज़ूर करें।</string>
     <string name="approval_on_my_phone">मेरे फ़ोन पर मंज़ूर करें</string>
     <string name="approval_open_settings">सेटिंग खोलें</string>
+    <string name="approval_phone_signed_out">%1$s पर आप tafs से साइन आउट हैं। वहाँ फिर से साइन इन करें, फिर दोबारा माँगें।</string>
+    <string name="approval_phone_signed_out_unnamed">आपके फ़ोन पर आप tafs से साइन आउट हैं। वहाँ फिर से साइन इन करें, फिर दोबारा माँगें।</string>
     <string name="approval_prompt_approve_on_kiff">KIFF पर मंज़ूर करें</string>
     <string name="approval_ready_approve">यह %1$s %2$s से मंज़ूर करने के लिए तैयार है।</string>
     <string name="approval_request_kept">" अनुरोध रखा है।"</string>
@@ -196,8 +207,8 @@
         <item quantity="other">गलत PIN। कुंजी लॉक होने से पहले %1$s कोशिश बाकी है।</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">गलत PIN। फिर कोशिश करें।</string>
-    <string name="approval_sent_to_device">%1$s पर भेजा गया। वहाँ मंज़ूर करें।</string>
-    <string name="approval_sent_to_device_unnamed">आपके फ़ोन पर भेजा गया। वहाँ मंज़ूर करें।</string>
+    <string name="approval_sent_to_device">%1$s पर भेजा गया। जवाब देने के लिए वहाँ tafs खोलें।</string>
+    <string name="approval_sent_to_device_unnamed">आपके फ़ोन पर भेजा गया। जवाब देने के लिए वहाँ tafs खोलें।</string>
     <string name="approval_set_a_screen_lock">मंज़ूर करने के लिए इस फ़ोन पर स्क्रीन लॉक सेट करें</string>
     <string name="approval_settings_face_id_passcode_touch">सेटिंग → Face ID और पासकोड (Touch ID वाले डिवाइस पर Touch ID और पासकोड)</string>
     <string name="approval_settings_path_face_id">सेटिंग → Face ID और पासकोड</string>
@@ -1833,6 +1844,7 @@
     <string name="halt_all_now">सभी को अभी रोकें</string>
     <string name="halt_explain_halted">रोका गया। फिर शुरू करने पर केवल नया काम शुरू होता है।</string>
     <string name="halt_explain_halted_since">%1$s से। फिर शुरू करने पर केवल नया काम शुरू होता है।</string>
+    <string name="halt_explain_halted_since_day">%1$s को %2$s से। फिर शुरू करने पर केवल नया काम शुरू होता है।</string>
     <string name="halt_explain_halting">कुछ नया शुरू नहीं होता। रोका गया तब दिखता है जब KIFF और कनेक्शन दोनों पुष्टि कर दें।</string>
     <string name="halt_explain_running_all">रोकने से आपके taf तब तक थमते हैं जब तक आप फिर शुरू न करें। पहले ही भेजी गई कॉल फिर भी पहुँच सकती है।</string>
     <string name="halt_explain_running_one">रोकने से वह तब तक थमता है जब तक आप फिर शुरू न करें। पहले ही भेजी गई कॉल फिर भी पहुँच सकती है।</string>
@@ -2189,9 +2201,11 @@
     <string name="pair_added">यह %1$s जोड़ा गया।</string>
     <string name="pair_added_passkey">यह %1$s खुद मंज़ूरियों पर हस्ताक्षर नहीं कर सकता। अपने फ़ोन पर, या passkey से मंज़ूर करें।</string>
     <string name="pair_already_connected">यह कंप्यूटर पहले से आपके खाते से जुड़ा है।</string>
+    <string name="pair_asks_phone_only">यह %1$s खुद मंज़ूरियों पर हस्ताक्षर नहीं कर सकता। अपने फ़ोन पर मंज़ूर करें।</string>
     <string name="pair_check_code_lead">आपका फ़ोन पूछता है कि क्या आपका %1$s यह कोड दिखाता है:</string>
     <string name="pair_code_expired">इस कोड की अवधि खत्म हो गई।</string>
     <string name="pair_device_name">इस %1$s पर tafs</string>
+    <string name="pair_device_name_of">%1$s पर tafs</string>
     <string name="pair_failed">यह %1$s जोड़ा नहीं गया: %2$s। नया कोड दिखाएँ और फिर कोशिश करें।</string>
     <string name="pair_from_sign_in">क्या आप tafs पहले से अपने फ़ोन पर उपयोग करते हैं? इस %1$s को उसके साथ जोड़ें।</string>
     <string name="pair_keychain_refused">यह Mac अपना साइन-इन Keychain में सहेज नहीं सका (त्रुटि %1$s), इसलिए जोड़ा नहीं गया। नया कोड दिखाएँ और फिर कोशिश करें।</string>
@@ -2241,6 +2255,7 @@
     <string name="people_group_uses">%1$s %2$s का उपयोग करता है: %3$s।</string>
     <string name="people_groups">समूह</string>
     <string name="people_last_ran">आखिरी बार %1$s पर चला</string>
+    <string name="people_last_ran_day">आखिरी बार %1$s को %2$s पर चला</string>
     <string name="people_make_manager">प्रबंधक बनाएँ</string>
     <string name="people_make_member">सदस्य बनाएँ</string>
     <string name="people_make_role_manager">%1$s को %2$s का प्रबंधक बनाएँ</string>

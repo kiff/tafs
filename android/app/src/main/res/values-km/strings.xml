@@ -81,14 +81,22 @@
     <string name="approval_approving_needs_none_set_up">ការអនុម័តត្រូវការ %1$s ហើយគ្មានអ្វីត្រូវបានរៀបចំទេ។ រៀបចំវាក្នុង %2$s។</string>
     <string name="approval_approving_needs_passcode_set_passcode">ការអនុម័តត្រូវការលេខសម្ងាត់ និង %1$s។ កំណត់លេខសម្ងាត់ក្នុង %2$s បន្ទាប់មកបន្ថែម %3$s។</string>
     <string name="approval_ask_again">ស្នើម្តងទៀត</string>
+    <string name="approval_ask_approved_finishing">បានអនុម័តនៅលើ %1$s។ កំពុងបញ្ចប់…</string>
+    <string name="approval_ask_approved_finishing_unnamed">បានអនុម័តនៅលើទូរសព្ទរបស់អ្នក។ កំពុងបញ្ចប់…</string>
+    <string name="approval_ask_approved_not_done">បានអនុម័តនៅលើ %1$s។ មិនបានធ្វើទេ៖ បើកវាដើម្បីមើលមូលហេតុ។</string>
+    <string name="approval_ask_approved_not_done_unnamed">បានអនុម័តនៅលើទូរសព្ទរបស់អ្នក។ មិនបានធ្វើទេ៖ បើកវាដើម្បីមើលមូលហេតុ។</string>
     <string name="approval_ask_approved_on">បានអនុម័តនៅលើ %1$s។</string>
     <string name="approval_ask_approved_on_unnamed">បានអនុម័តនៅលើទូរសព្ទរបស់អ្នក។</string>
+    <string name="approval_ask_approved_unknown">បានអនុម័តនៅលើ %1$s។ មិនដឹងថាបានធ្វើឬនៅទេ៖ សូមពិនិត្យមុនពេលស្នើម្តងទៀត។</string>
+    <string name="approval_ask_approved_unknown_unnamed">បានអនុម័តនៅលើទូរសព្ទរបស់អ្នក។ មិនដឹងថាបានធ្វើឬនៅទេ៖ សូមពិនិត្យមុនពេលស្នើម្តងទៀត។</string>
     <string name="approval_ask_cant_approve_here">សំណើនេះមិនអាចយល់ព្រមនៅទីនេះបានទេ។ អ្នកអាចបដិសេធវាបាន។</string>
     <string name="approval_ask_decline_sheet">បដិសេធសំណើពី %1$s។ គ្មានអ្វីត្រូវបានអនុម័តទេ។</string>
     <string name="approval_ask_declined_on">បានបដិសេធនៅលើ %1$s។ គ្មានអ្វីត្រូវបានអនុម័តទេ។</string>
     <string name="approval_ask_declined_on_unnamed">បានបដិសេធនៅលើទូរសព្ទរបស់អ្នក។ គ្មានអ្វីត្រូវបានអនុម័តទេ។</string>
     <string name="approval_ask_for_taf">សម្រាប់ %1$s។</string>
     <string name="approval_ask_no_answer">គ្មានចម្លើយពី %1$s។ គ្មានអ្វីត្រូវបានអនុម័តទេ។</string>
+    <string name="approval_ask_no_answer_in_chat">មិនទាន់មានចម្លើយពី %1$s នៅឡើយទេ។ កាតនៅតែស្ថិតក្នុងការជជែកនៅទីនោះ ហើយអ្នកអាចឆ្លើយវាបាន។</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">មិនទាន់មានចម្លើយពីទូរសព្ទរបស់អ្នកនៅឡើយទេ។ កាតនៅតែស្ថិតក្នុងការជជែកនៅទីនោះ ហើយអ្នកអាចឆ្លើយវាបាន។</string>
     <string name="approval_ask_no_answer_unnamed">គ្មានចម្លើយពីទូរសព្ទរបស់អ្នក។ គ្មានអ្វីត្រូវបានអនុម័តទេ។</string>
     <string name="approval_ask_paused">កុំព្យូទ័រនេះមិនអាចស្នើទៅ %1$s បានទេសម្រាប់ពេលនេះ។</string>
     <string name="approval_ask_paused_how">ដើម្បីឱ្យវាស្នើម្តងទៀតបាន សូមបើក “ឧបករណ៍” ក្នុង tafs លើទូរសព្ទរបស់អ្នក ហើយជ្រើស “អនុញ្ញាតឱ្យកុំព្យូទ័រនេះស្នើម្តងទៀត”។</string>
@@ -98,6 +106,7 @@
     <string name="approval_ask_stale_asker">សំណើនេះបានផ្លាស់ប្តូរ បន្ទាប់ពី %1$s បានស្នើ។ គ្មានអ្វីត្រូវបានអនុម័តទេ៖ ស្នើម្តងទៀតពី %1$s ដើម្បីមើលសំណើថ្មី។</string>
     <string name="approval_ask_stale_unnamed">សំណើបានផ្លាស់ប្តូរ ខណៈវារង់ចាំនៅលើទូរសព្ទរបស់អ្នក។ គ្មានអ្វីត្រូវបានអនុម័តទេ៖ ស្នើម្តងទៀតដើម្បីមើលសំណើថ្មី។</string>
     <string name="approval_ask_too_late">យឺតពេលហើយ៖ សំណើពី %1$s បានផុតពេលរួចហើយ។ គ្មានអ្វីត្រូវបានអនុម័តទេ៖ ស្នើម្តងទៀតពី %1$s។</string>
+    <string name="approval_ask_too_soon">ទូរសព្ទរបស់អ្នកទើបតែត្រូវបានសួរ។ អ្នកអាចសួរម្ដងទៀតនៅម៉ោង %1$s។</string>
     <string name="approval_ask_wait_left">បញ្ជាក់ដោយមុខ ឬស្នាមម្រាមដៃរបស់អ្នក។ នៅសល់ %1$s។</string>
     <string name="approval_ask_waiting_home">%1$s កំពុងរង់ចាំការអនុម័តរបស់អ្នក។</string>
     <string name="approval_asked_from_device">សំណើនេះមកពី %1$s។</string>
@@ -151,6 +160,8 @@
     <string name="approval_nothing_approved_request_kept_approve">គ្មានអ្វីត្រូវបានអនុម័តទេ។ សំណើត្រូវបានរក្សាទុក៖ អនុម័តម្តងទៀតនៅពេលអ្នករួចរាល់។</string>
     <string name="approval_on_my_phone">អនុម័តលើទូរសព្ទរបស់ខ្ញុំ</string>
     <string name="approval_open_settings">បើកការកំណត់</string>
+    <string name="approval_phone_signed_out">អ្នកបានចាកចេញពី tafs នៅលើ %1$s។ ចូលនៅទីនោះម្តងទៀត បន្ទាប់មកស្នើម្តងទៀត។</string>
+    <string name="approval_phone_signed_out_unnamed">អ្នកបានចាកចេញពី tafs នៅលើទូរសព្ទរបស់អ្នក។ ចូលនៅទីនោះម្តងទៀត បន្ទាប់មកស្នើម្តងទៀត។</string>
     <string name="approval_prompt_approve_on_kiff">អនុម័តនៅលើ KIFF</string>
     <string name="approval_ready_approve">%1$s នេះរួចរាល់ដើម្បីអនុម័តដោយ %2$s។</string>
     <string name="approval_request_kept">" សំណើត្រូវបានរក្សាទុក។"</string>
@@ -193,8 +204,8 @@
         <item quantity="other">PIN ខុស។ នៅសល់ការព្យាយាម %1$s មុនពេលសោចាក់សោ។</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN ខុស។ សូមព្យាយាមម្តងទៀត។</string>
-    <string name="approval_sent_to_device">បានផ្ញើទៅ %1$s។ សូមអនុម័តនៅទីនោះ។</string>
-    <string name="approval_sent_to_device_unnamed">បានផ្ញើទៅទូរសព្ទរបស់អ្នក។ សូមអនុម័តនៅទីនោះ។</string>
+    <string name="approval_sent_to_device">បានផ្ញើទៅ %1$s។ សូមបើក tafs នៅទីនោះ ដើម្បីឆ្លើយ។</string>
+    <string name="approval_sent_to_device_unnamed">បានផ្ញើទៅទូរសព្ទរបស់អ្នក។ សូមបើក tafs នៅទីនោះ ដើម្បីឆ្លើយ។</string>
     <string name="approval_set_a_screen_lock">កំណត់ការចាក់សោអេក្រង់នៅលើទូរសព្ទនេះដើម្បីអនុម័ត</string>
     <string name="approval_settings_face_id_passcode_touch">ការកំណត់ → Face ID និងលេខសម្ងាត់ (Touch ID និងលេខសម្ងាត់ នៅលើឧបករណ៍ដែលមាន Touch ID)</string>
     <string name="approval_settings_path_face_id">ការកំណត់ → Face ID និងលេខសម្ងាត់</string>
@@ -1769,6 +1780,7 @@
     <string name="halt_all_now">បញ្ឈប់ទាំងអស់ឥឡូវនេះ</string>
     <string name="halt_explain_halted">បានបញ្ឈប់។ ការបន្តចាប់ផ្តើមតែការងារថ្មីប៉ុណ្ណោះ។</string>
     <string name="halt_explain_halted_since">តាំងពី %1$s។ ការបន្តចាប់ផ្តើមតែការងារថ្មីប៉ុណ្ណោះ។</string>
+    <string name="halt_explain_halted_since_day">តាំងពី %1$s ម៉ោង %2$s។ ការបន្តចាប់ផ្តើមតែការងារថ្មីប៉ុណ្ណោះ។</string>
     <string name="halt_explain_halting">គ្មានអ្វីថ្មីចាប់ផ្តើមទេ។ «បានបញ្ឈប់» នឹងបង្ហាញ នៅពេល KIFF និងការតភ្ជាប់បញ្ជាក់ទាំងពីរ។</string>
     <string name="halt_explain_running_all">ការបញ្ឈប់ធ្វើឱ្យ taf របស់អ្នកឈប់ រហូតដល់អ្នកបន្ត។ ការហៅដែលបានផ្ញើរួចហើយ អាចនៅតែមកដល់។</string>
     <string name="halt_explain_running_one">ការបញ្ឈប់ធ្វើឱ្យវាឈប់ រហូតដល់អ្នកបន្ត។ ការហៅដែលបានផ្ញើរួចហើយ អាចនៅតែមកដល់។</string>
@@ -2115,9 +2127,11 @@
     <string name="pair_added">%1$s នេះត្រូវបានបន្ថែម។</string>
     <string name="pair_added_passkey">%1$s នេះមិនអាចចុះហត្ថលេខាលើការអនុម័តដោយខ្លួនឯងបានទេ។ សូមអនុម័តនៅលើទូរសព្ទរបស់អ្នក ឬដោយ passkey។</string>
     <string name="pair_already_connected">កុំព្យូទ័រនេះបានភ្ជាប់ទៅគណនីរបស់អ្នករួចហើយ។</string>
+    <string name="pair_asks_phone_only">%1$s នេះមិនអាចចុះហត្ថលេខាលើការអនុម័តដោយខ្លួនឯងបានទេ។ សូមអនុម័តនៅលើទូរសព្ទរបស់អ្នក។</string>
     <string name="pair_check_code_lead">ទូរសព្ទរបស់អ្នកសួរថា តើ %1$s របស់អ្នកបង្ហាញលេខកូដនេះឬទេ៖</string>
     <string name="pair_code_expired">លេខកូដនេះបានផុតកំណត់។</string>
     <string name="pair_device_name">tafs នៅលើ %1$s នេះ</string>
+    <string name="pair_device_name_of">tafs នៅលើ %1$s</string>
     <string name="pair_failed">%1$s នេះមិនត្រូវបានបន្ថែមទេ៖ %2$s។ បង្ហាញលេខកូដថ្មី រួចព្យាយាមម្តងទៀត។</string>
     <string name="pair_from_sign_in">ប្រើ tafs នៅលើទូរសព្ទរបស់អ្នករួចហើយឬ? បន្ថែម %1$s នេះដោយប្រើវា។</string>
     <string name="pair_keychain_refused">Mac នេះមិនអាចរក្សាទុកការចូលរបស់វាក្នុង Keychain បានទេ (កំហុស %1$s) ដូច្នេះវាមិនត្រូវបានបន្ថែមទេ។ បង្ហាញលេខកូដថ្មី រួចព្យាយាមម្តងទៀត។</string>
@@ -2166,6 +2180,7 @@
     <string name="people_group_uses">%1$s ប្រើ %2$s៖ %3$s។</string>
     <string name="people_groups">ក្រុម</string>
     <string name="people_last_ran">ដំណើរការចុងក្រោយនៅ %1$s</string>
+    <string name="people_last_ran_day">ដំណើរការចុងក្រោយនៅ %1$s ម៉ោង %2$s</string>
     <string name="people_make_manager">ធ្វើជាអ្នកគ្រប់គ្រង</string>
     <string name="people_make_member">ធ្វើជាសមាជិក</string>
     <string name="people_make_role_manager">ធ្វើ %1$s ជាអ្នកគ្រប់គ្រងនៃ %2$s</string>

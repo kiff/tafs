@@ -82,14 +82,22 @@
     <string name="approval_approving_needs_none_set_up">A jóváhagyáshoz ez kell: %1$s, de egyik sincs beállítva. Állítsd be itt: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">A jóváhagyáshoz jelkód és ez kell: %1$s. Állíts be jelkódot itt: %2$s, majd add hozzá ezt: %3$s.</string>
     <string name="approval_ask_again">Kérd újra</string>
+    <string name="approval_ask_approved_finishing">Jóváhagyva ezen: %1$s. Befejezés…</string>
+    <string name="approval_ask_approved_finishing_unnamed">Jóváhagyva a telefonodon. Befejezés…</string>
+    <string name="approval_ask_approved_not_done">Jóváhagyva ezen: %1$s. Nem történt meg: nyissa meg, hogy lássa, miért.</string>
+    <string name="approval_ask_approved_not_done_unnamed">Jóváhagyva a telefonodon. Nem történt meg: nyissa meg, hogy lássa, miért.</string>
     <string name="approval_ask_approved_on">Jóváhagyva ezen: %1$s.</string>
     <string name="approval_ask_approved_on_unnamed">Jóváhagyva a telefonodon.</string>
+    <string name="approval_ask_approved_unknown">Jóváhagyva ezen: %1$s. Nem tudni, megtörtént-e: nézze meg, mielőtt újra kéri.</string>
+    <string name="approval_ask_approved_unknown_unnamed">Jóváhagyva a telefonodon. Nem tudni, megtörtént-e: nézze meg, mielőtt újra kéri.</string>
     <string name="approval_ask_cant_approve_here">Ez a kérés itt nem hagyható jóvá. Elutasíthatod.</string>
     <string name="approval_ask_decline_sheet">Elutasítja a kérést innen: %1$s. Semmi sem lesz jóváhagyva.</string>
     <string name="approval_ask_declined_on">Elutasítva ezen: %1$s. Semmi sem lett jóváhagyva.</string>
     <string name="approval_ask_declined_on_unnamed">Elutasítva a telefonodon. Semmi sem lett jóváhagyva.</string>
     <string name="approval_ask_for_taf">Ehhez: %1$s.</string>
     <string name="approval_ask_no_answer">Nem jött válasz innen: %1$s. Semmi sem lett jóváhagyva.</string>
+    <string name="approval_ask_no_answer_in_chat">Még nem jött válasz innen: %1$s. A kártya még ott van a csevegésben, és válaszolhatsz rá.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">Még nem jött válasz a telefonodról. A kártya még ott van a csevegésben, és válaszolhatsz rá.</string>
     <string name="approval_ask_no_answer_unnamed">Nem jött válasz a telefonodról. Semmi sem lett jóváhagyva.</string>
     <string name="approval_ask_paused">Ez a számítógép egyelőre nem kérhet ettől: %1$s.</string>
     <string name="approval_ask_paused_how">Hogy újra kérhessen, nyisd meg a telefonodon a tafsban az „Eszközök” részt, és válaszd ezt: „Engedd, hogy ez a számítógép újra kérhessen”.</string>
@@ -99,6 +107,7 @@
     <string name="approval_ask_stale_asker">Ez a kérés megváltozott, miután ez kérte: %1$s. Semmi sem lett jóváhagyva: kérd újra innen: %1$s, hogy lásd az újat.</string>
     <string name="approval_ask_stale_unnamed">A kérés megváltozott, amíg a telefonodon várt. Semmi sem lett jóváhagyva: kérd újra, hogy lásd az újat.</string>
     <string name="approval_ask_too_late">Túl késő: a kérés ideje már lejárt, innen: %1$s. Semmi sem lett jóváhagyva: kérd újra innen: %1$s.</string>
+    <string name="approval_ask_too_soon">A telefonodat épp most kérdeztük. Újra kérdezhetsz ekkor: %1$s.</string>
     <string name="approval_ask_wait_left">Erősítsd meg az arcoddal vagy az ujjlenyomatoddal. %1$s van hátra.</string>
     <string name="approval_ask_waiting_home">%1$s a jóváhagyásodra vár.</string>
     <string name="approval_asked_from_device">Küldő eszköz: %1$s.</string>
@@ -152,6 +161,8 @@
     <string name="approval_nothing_approved_request_kept_approve">Semmi sem lett jóváhagyva. A kérés megmarad: hagyd jóvá újra, ha készen állsz.</string>
     <string name="approval_on_my_phone">Jóváhagyás a telefonomon</string>
     <string name="approval_open_settings">Beállítások megnyitása</string>
+    <string name="approval_phone_signed_out">Ezen ki vagy jelentkezve a tafsból: %1$s. Jelentkezz be ott újra, aztán kérd újra.</string>
+    <string name="approval_phone_signed_out_unnamed">A telefonodon ki vagy jelentkezve a tafsból. Jelentkezz be ott újra, aztán kérd újra.</string>
     <string name="approval_prompt_approve_on_kiff">Jóváhagyás a KIFF-en</string>
     <string name="approval_ready_approve">Ez az eszköz (%1$s) készen áll a jóváhagyásra ezzel: %2$s.</string>
     <string name="approval_request_kept">" A kérés megmarad."</string>
@@ -196,8 +207,8 @@
         <item quantity="other">Hibás PIN-kód. Még %1$s próbálkozás, mielőtt a kulcs zárolódik.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Hibás PIN-kód. Próbáld újra.</string>
-    <string name="approval_sent_to_device">Elküldve ide: %1$s. Ott hagyd jóvá.</string>
-    <string name="approval_sent_to_device_unnamed">Elküldve a telefonodra. Ott hagyd jóvá.</string>
+    <string name="approval_sent_to_device">Elküldve ide: %1$s. Nyisd meg ott a tafs-t, és válaszolj.</string>
+    <string name="approval_sent_to_device_unnamed">Elküldve a telefonodra. Nyisd meg ott a tafs-t, és válaszolj.</string>
     <string name="approval_set_a_screen_lock">Állíts be képernyőzárat ezen a telefonon a jóváhagyáshoz</string>
     <string name="approval_settings_face_id_passcode_touch">Beállítások → Face ID és jelkód (Touch ID-s eszközön Touch ID és jelkód)</string>
     <string name="approval_settings_path_face_id">Beállítások → Face ID és jelkód</string>
@@ -1833,6 +1844,7 @@
     <string name="halt_all_now">Összes leállítása most</string>
     <string name="halt_explain_halted">Leállítva. A folytatás csak új munkát indít.</string>
     <string name="halt_explain_halted_since">%1$s óta. A folytatás csak új munkát indít.</string>
+    <string name="halt_explain_halted_since_day">%1$s, %2$s óta. A folytatás csak új munkát indít.</string>
     <string name="halt_explain_halting">Semmi új nem indul. A Leállítva akkor látszik, ha a KIFF és a kapcsolat is megerősíti.</string>
     <string name="halt_explain_running_all">A leállítás megállítja a tafjaidat, amíg nem folytatod őket. Egy már elküldött hívás még megérkezhet.</string>
     <string name="halt_explain_running_one">A leállítás megállítja, amíg nem folytatod. Egy már elküldött hívás még megérkezhet.</string>
@@ -2189,9 +2201,11 @@
     <string name="pair_added">Ez az eszköz (%1$s) hozzáadva.</string>
     <string name="pair_added_passkey">Ez az eszköz (%1$s) maga nem tud jóváhagyásokat aláírni. Hagyd jóvá a telefonodon vagy jelkulccsal.</string>
     <string name="pair_already_connected">Ez a számítógép már csatlakozik a fiókodhoz.</string>
+    <string name="pair_asks_phone_only">Ez az eszköz (%1$s) maga nem tud jóváhagyásokat aláírni. Hagyd jóvá a telefonodon.</string>
     <string name="pair_check_code_lead">A telefonod megkérdezi, hogy az eszközöd (%1$s) ezt a kódot mutatja-e:</string>
     <string name="pair_code_expired">Ez a kód lejárt.</string>
     <string name="pair_device_name">tafs ezen az eszközön (%1$s)</string>
+    <string name="pair_device_name_of">tafs (%1$s)</string>
     <string name="pair_failed">Ez az eszköz (%1$s) nem lett hozzáadva: %2$s. Jeleníts meg új kódot, és próbáld újra.</string>
     <string name="pair_from_sign_in">Már használod a tafst a telefonodon? Add hozzá vele ezt az eszközt (%1$s).</string>
     <string name="pair_keychain_refused">Ez a Mac nem tudta menteni a bejelentkezést a Kulcskarikába (hiba: %1$s), ezért nem lett hozzáadva. Jeleníts meg új kódot, és próbáld újra.</string>
@@ -2241,6 +2255,7 @@
     <string name="people_group_uses">%2$s · %1$s használja: %3$s.</string>
     <string name="people_groups">Csoportok</string>
     <string name="people_last_ran">Utoljára futott: %1$s</string>
+    <string name="people_last_ran_day">Utoljára futott: %1$s, %2$s</string>
     <string name="people_make_manager">Kinevezés kezelővé</string>
     <string name="people_make_member">Kinevezés taggá</string>
     <string name="people_make_role_manager">%1$s kinevezése a(z) %2$s kezelőjévé</string>

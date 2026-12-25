@@ -336,13 +336,19 @@ function figuresOnCard(card: Record<string, unknown>): Array<{ quantity: string;
  * reader of a notice takes it from here first (what the apps are served, what Approve checks), so all of them read one text.
  */
 export function withSuggestions(body: Record<string, unknown>, events: readonly Event[], shown?: Event): Record<string, unknown> {
+  return suggestionsOn(body, events, shown).body;
+}
+
+/** withSuggestions, and with rules in KIFF's shape what KIFF is told of whose idea each was. */
+function suggestionsOn(body: Record<string, unknown>, events: readonly Event[], shown?: Event): { body: Record<string, unknown>; marks: RuleMark[] } {
   const kiffs = cardRulesOf(body);
-  if (!kiffs && !rulesOf(body)?.length) return body;
+  if (!kiffs && !rulesOf(body)?.length) return { body, marks: [] };
   const order = drawn(events);
   const given = figuresGiven(shown ? order.slice(0, order.indexOf(shown)) : order);
   if (kiffs) {
     const theirs = (of: string, most: number, currency?: string) => given.signed.has(figureKey(of, most)) || given.wrote.has(figureKey(of, isAmount(of) ? most / 10 ** digits(currency?.trim().toUpperCase()) : most));
-    return withMarks(body, marksOn(body, given.typed, (l) => theirs(l.of, l.most, l.currency), given.tools));
+    const marks = marksOn(body, given.typed, (l) => theirs(l.of, l.most, l.currency), given.tools);
+    return { body: withMarks(body, marks), marks };
   }
   let marked = false;
   const rules = (body.rules as Array<Record<string, unknown> & { limits?: unknown }>).map((r) => {
@@ -355,7 +361,7 @@ export function withSuggestions(body: Record<string, unknown>, events: readonly 
       return { ...l, suggested: true };
     }) };
   });
-  return marked ? { ...body, rules } : body;
+  return { body: marked ? { ...body, rules } : body, marks: [] };
 }
 
 /**
@@ -372,13 +378,12 @@ export function rulesAgreement(events: readonly Event[], served?: (body: Record<
     const body = (e.body ?? {}) as Record<string, unknown>;
     const id = typeof body.id === "string" ? body.id : "";
     if (e.kind !== "component" || !id) continue;
-    const marked = withSuggestions(body, events, e);
+    const { body: marked, marks } = suggestionsOn(body, events, e);
     const rules = rulesOf(marked);
     if (rules) newest = { id, body: marked, rules };
     else if (inCardShape(marked)) {
-      // Its marks are on it already (withSuggestions), so nothing the person typed is read a second time.
       const own = cardRulesOf(marked);
-      newest = { id, body: marked, rules: [], ...(own ? { given: { rules: own, marks: marksOn(marked, [], () => true, new Set(own.map((r) => r.tool))) } } : { unread: true }) };
+      newest = { id, body: marked, rules: [], ...(own ? { given: { rules: own, marks } } : { unread: true }) };
     }
     else if (body.type === "notice" && newest?.id === id) newest = undefined;
   }
@@ -1433,7 +1438,6 @@ export function rulesUnnamedFigures(grants: readonly ApprovalGrant[], cards: rea
 export interface SuggestWords {
   suggest_label: (term: string) => string; gate_each: string;
   each_item_amount: (amount: string, over: string, item: string) => string; each_item_name: (key: string) => string;
-  allow_total: (action: string, amount: string, window: string) => string; allow_window: (window: string) => string;
   window_words: Record<string, { each: string }>;
 }
 
@@ -1482,36 +1486,27 @@ function eachItem(per: string, words: Pick<SuggestWords, "each_item_name">): str
   return name === plain ? `${plain} (${key.replace(/[_.]+/g, " ").trim()})` : name;
 }
 
-/** A figure on a notice, and the other tools it counts too, where it's one total over several (`RuleLimit.with`). */
-type NoticeLimit = AgreedLimit & { with?: string[] };
-
 /** A figure Coach suggested for `tool`, with its window and what it's kept for ("Refund: €50 a day", "Send invoice: 1 in total
- *  for each charge"), and each tool it counts ("Deposit + Invoice: €410 in total a day"); none where it can't be named. */
-function figureWords(tool: string, l: NoticeLimit, words: SuggestWords, currency: string | undefined, money: (minor: number, unit: string | undefined) => string): string | undefined {
+ *  for each charge"); none where it can't be named. */
+function figureWords(tool: string, l: AgreedLimit, words: SuggestWords, currency: string | undefined, money: (minor: number, unit: string | undefined) => string): string | undefined {
   const when = l.window === "call" ? words.gate_each : words.window_words[l.window]?.each;
   const amount = l.quantity.startsWith("sum(");
   if (!when || (amount && !currency) || l.limit === 0 || isKiffsGuardFigure(l)) return undefined;
   const most = amount ? money(l.limit, currency) : String(l.limit);
-  if (l.with) {
-    const over = words.allow_window(l.window);
-    return words.allow_total([tool, ...l.with].map(toolNamed).join(" + "), most, l.per === undefined ? over : words.each_item_amount("", over, eachItem(l.per, words)).replace(/\s+/gu, " ").trim());
-  }
   return `${toolNamed(tool)}: ${l.per === undefined ? `${most} ${when}` : words.each_item_amount(most, when, eachItem(l.per, words))}`;
 }
 
 /**
- * A rules notice as the person is served it: Coach's sentence as written, and under it a line for each thing on the rules
- * that was Coach's idea and not theirs, since KIFF's lines can't say who chose a figure ("Coach's suggestion: Refund: €50 a
- * day"). What runs, what asks and each limit are KIFF's lines on the approval, from the Card, and are said nowhere else. The
- * rules stay in the chat's record, where Approve reads them: with none on the notice, no app counts its rows against them.
+ * A rules notice as the person is served it: Coach's sentence as written. What runs, what asks and each limit are KIFF's
+ * lines on the approval, from the Card, and are said nowhere else. So is what was Coach's idea and not theirs, wherever KIFF
+ * writes the Card from these rules: its line says "Coach's suggestion" itself, by the tool's title and in the person's
+ * language (POST …/complete, `suggested`), and KIFF takes no yes before it was told. Rules in the shape from before KIFF
+ * wrote Cards (`rulesOf`, which reads no other) have no such line, so each is said under the sentence here. The rules stay in the chat's record, where Approve
+ * reads them: with none on the notice, no app counts its rows against them.
  */
 export function servedNotice(notice: Record<string, unknown>, words: SuggestWords, money: (minor: number, unit: string | undefined) => string): Record<string, unknown> {
   const { rules: given, lines: _lines, ...rest } = notice;
-  // Rules in the shape KIFF has, said the same way: a figure's words are drawn from what it's of, its window and how much.
-  const kiffs = cardRulesOf(notice) && (given as Array<Omit<CardRule, "limits"> & { suggested?: true; limits?: Array<RuleLimit & { suggested?: true }> }>).map((r): Omit<AgreedRule, "limits"> & { limits?: NoticeLimit[] } => ({
-    tool: r.tool, over: "ask", ...(r.suggested ? { suggested: true } : {}),
-    ...(r.limits ? { limits: r.limits.map((l) => ({ quantity: l.of, window: l.window === "each" ? "call" : l.window, limit: l.most, ...(l.per ? { per: l.per } : {}), ...(l.with ? { with: l.with.map((w) => w.tool) } : {}), ...(l.suggested ? { suggested: true as const } : {}) })) } : {}) }));
-  const ideas = (kiffs ?? rulesOf(notice) ?? []).flatMap((r) => {
+  const ideas = (rulesOf(notice) ?? []).flatMap((r) => {
     const own = (Array.isArray(given) ? (given as Array<{ tool?: unknown; currency?: unknown; limits?: unknown }>) : []).find((g) => fold(g.tool) === fold(r.tool));
     const cur = own?.currency ?? (Array.isArray(own?.limits) ? (own.limits as Array<{ currency?: unknown }>).find((l) => l.currency)?.currency : undefined);
     const figures = (r.limits ?? []).filter((l) => l.suggested || r.suggested).map((l) => figureWords(r.tool, l, words, typeof cur === "string" ? cur.toUpperCase() : undefined, money));

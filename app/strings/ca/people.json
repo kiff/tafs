@@ -28,6 +28,7 @@
   "people.group_uses": "El grup {group} fa servir {taf}: {people}.",
   "people.groups": "Grups",
   "people.last_ran": "Última execució a les {time}",
+  "people.last_ran_day": "Última execució el {date} a les {time}",
   "people.make_manager": "Fes-lo gestor",
   "people.make_member": "Fes-lo membre",
   "people.make_role_manager": "Fes {who} gestor del grup {group}",
