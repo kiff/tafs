@@ -47,6 +47,12 @@ export function inCardShape(notice: Record<string, unknown>): boolean {
   return notice.type === "notice" && Array.isArray(notice.rules) && notice.rules.some((r) => object(r)?.each_call !== undefined);
 }
 
+/** Whether these rules count the calls of `tool` over a time, on its own or in a total with others, or ask for each. */
+export function countsCalls(rules: readonly CardRule[], tool: string): boolean {
+  return rules.some((r) => (r.tool === tool && r.each_call === "asks")
+    || (r.limits ?? []).some((l) => l.of === "count" && l.window !== "each" && (r.tool === tool || (l.with ?? []).some((w) => w.tool === tool))));
+}
+
 /** The longest time a total is over, on what a taf buys and on nothing else: KIFF has it for no other limit, so its grammar doesn't list it. */
 export const BUYS_WINDOW = "rolling_30d";
 

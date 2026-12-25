@@ -9855,6 +9855,8 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(ok.w.agents.looks.made).toEqual([{ tool: "cal__list", arguments: { max: 1 } }]);
     expect(ok.answer).toEqual({ taf_id: NEW, waits_for_start: true });
     expect(ok.kept).not.toHaveProperty("lookRefused");
+    const held = await made([{ looked: true, holds: "the answer: items (list); items[]: start (text)" }]);
+    expect(held.answer).toEqual({ taf_id: NEW, waits_for_start: true, look: expect.stringContaining("the answer holds: the answer: items (list); items[]: start (text). Hold that against the job") });
 
     const refused = await made([{ looked: false, reason: "read_not_made", refused: true, vendor: "400 FAILED_PRECONDITION" }]);
     expect(refused.answer).toMatchObject({ taf_id: NEW, waits_for_start: true, check: expect.stringMatching(/its app refused its first look, cal__list: 400 FAILED_PRECONDITION\. It isn't ready/) });
@@ -9878,6 +9880,82 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const none = await made([], { look: { none: true } });
     expect(none.w.agents.looks.made).toEqual([]);
     expect(none.answer).toEqual({ taf_id: NEW, waits_for_start: true, check: expect.stringMatching(/nothing was tried on its app.*never that it's ready/) });
+  });
+
+  it("looks once at the app of a taf that goes to work at once, before anything runs, and tells Coach what its answer holds", async () => {
+    const taf = { agent: "refunds-x", name: "Week", draft: "drf_s1", kickoff: "Sum up the week's payments.", cron: "0 8 * * 1", timed: true, look: { tool: "pay__list", arguments: { limit: 100 } } };
+    const HOLDS = "the answer: data (list); data[]: amount (number), id (text)";
+    const made = async (looked: Looked[], over: { taf?: Record<string, unknown>; before?: (w: World) => void } = {}) => {
+      const { w, note, answer } = await paused({ type: "result", id: "done", text: "Ready.", tools: ["pay__list"], taf: { ...taf, ...over.taf } });
+      w.agents.access.set("u_ana", { cards_manage: true });
+      w.agents.looks.answers.push(...looked);
+      over.before?.(w);
+      await note();
+      return { w, looks: w.agents.looks.made, answer: answer()!.answer as { taf_id: string; check?: string; look?: string } };
+    };
+    const ok = await made([{ looked: true, holds: HOLDS }]);
+    expect(ok.looks).toEqual([{ tool: "pay__list", arguments: { limit: 100 } }]);
+    expect(ok.answer).toEqual({ taf_id: NEW, look: expect.stringContaining(`never their values, the answer holds: ${HOLDS}. Hold that against the job before you say that it's ready.`) });
+    const calls = ok.w.agents.calls;
+    expect(calls.findIndex((c) => c.startsWith("look "))).toBeGreaterThan(-1);
+    expect(calls.findIndex((c) => c.startsWith("look "))).toBeLessThan(calls.indexOf(`trigger ${NEW}`));
+    // The longest answer kiff/agents gives still fits what it takes back.
+    const long = await made([{ looked: true, holds: "x".repeat(1500) }], { taf: { look: { tool: "p".repeat(100) } } });
+    expect(long.answer.look!.length).toBeLessThanOrEqual(2000);
+
+    // A kiff/agents that doesn't say what the answer holds: as before it did.
+    expect((await made([{ looked: true }])).answer).toEqual({ taf_id: NEW });
+
+    // Refused: said, with no word of a Start it never waits for, and it goes to work all the same.
+    const refused = await made([{ looked: false, reason: "read_not_made", refused: true, vendor: "403 FORBIDDEN" }]);
+    expect(refused.answer).toEqual({ taf_id: NEW, check: expect.stringMatching(/its app refused its first look, pay__list: 403 FORBIDDEN\. It isn't ready\. planque's guide/) });
+    expect(refused.answer.check).not.toContain("Start");
+    expect(refused.w.agents.calls).toContain(`trigger ${NEW}`);
+    expect(refused.w.tafs.held.get(`t_acme#${NEW}`)).not.toHaveProperty("lookRefused");
+
+    // A checked one looks by its check's read, and a check that can't read is still said beside what the answer holds.
+    const checked = await made([{ looked: true, holds: HOLDS }], { taf: { timed: undefined, look: undefined, check: { tool: "pay__list", items: "data", cursor: "created" } },
+      before: (w) => { w.agents.outcomes.set(NEW, { outcome: "failed_check", reason: 'no "created" field' }); } });
+    expect(checked.looks).toEqual([{ tool: "pay__list", arguments: {}, items: "data", cursor: "created" }]);
+    expect(checked.answer).toEqual({ taf_id: NEW, check: 'no "created" field', look: expect.stringContaining(HOLDS) });
+  });
+
+  // One read a day is the first run's: a look would take it, and the run would be refused.
+  it("spends none of the calls a person counts on a first look, and says that nothing was tried", async () => {
+    const read = { type: "result", id: "done", text: "Ready.", tools: ["pay__list"],
+      taf: { agent: "refunds-x", name: "Week", draft: "drf_s1", kickoff: "Sum up the week's payments.", cron: "0 8 * * 1", timed: true, look: { tool: "pay__list" } } };
+    const day = { of: "count", most: 1, window: "calendar_day", past: "refused" };
+    const COUNTED: Array<[string, object[]]> = [
+      ["its own count", [{ tool: "pay__list", each_call: "runs", limits: [day] }]],
+      ["a count it shares with another", [{ tool: "pay__get", each_call: "runs", limits: [{ ...day, with: [{ tool: "pay__list" }] }] }, { tool: "pay__list", each_call: "runs" }]],
+      ["asked for each", [{ tool: "pay__list", each_call: "asks" }]],
+      ["counted, in the rules before these", [{ tool: "pay__list", over: "refuse", limits: [{ quantity: "count", window: "calendar_day", limit: 1 }] }]],
+      ["rules that can't be read", [{ tool: "pay__list", each_call: "sometimes" }]],
+    ];
+    for (const [what, rules] of [...COUNTED, ["free", [{ tool: "pay__list", each_call: "runs" }, { tool: "pay__get", each_call: "asks" }]]] as Array<[string, object[]]>) {
+      const { w, run, note, answer } = await paused(read);
+      w.agents.access.set("u_ana", { cards_manage: true });
+      const chat = await w.agents.api.startRun("t_acme", COACH, "Sum up my week", { requester: { kind: "member", id: "u_ana" } });
+      const stored = w.agents.runs.find((r) => r.id === chat.id)!;
+      stored.status = "COMPLETED";
+      w.agents.runs.find((r) => r.id === run)!.session = chat.session;
+      w.agents.show(stored, { type: "notice", id: "rules", text: "The rules", rules });
+      await note();
+      const free = what === "free";
+      expect(w.agents.looks.made, what).toHaveLength(free ? 1 : 0);
+      expect(answer()!.answer, what).toEqual({ taf_id: NEW, ...(free ? {} : { look: expect.stringMatching(/^nothing was tried on its app:.*pay__list.*never that it's ready\.$/) }) });
+      expect(w.agents.calls, what).toContain(`trigger ${NEW}`);
+    }
+  });
+
+  it("answers a kiff/agents from before `look` without it, and still says what kept the taf from being ready", async () => {
+    const { w, note, answer } = await paused();
+    w.agents.access.set("u_ana", { cards_manage: true });
+    w.agents.old.rejectLook = true;
+    w.agents.looks.answers.push({ looked: true, holds: "the answer: data (list)" });
+    w.agents.outcomes.set(NEW, { outcome: "failed_check", reason: "the read answered with an error" });
+    await note();
+    expect(answer()).toEqual({ answer: { taf_id: NEW, check: "the read answered with an error" }, answered_by: "tafs cloud" });
   });
 
   it("makes a taf with the job Coach drafted, outside the five, and runs it (kiff/tafs#476)", async () => {
@@ -11363,6 +11441,36 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await unread.note();
     expect(unread.answer()).toMatchObject({ answer: { failed: expect.stringContaining("couldn't be checked for tools that send outside the company") } });
     expect(unread.w.tafs.held.has(`t_acme#${NEW}`)).toBe(false);
+  });
+
+  it("refuses a disclosure in a field that carries no words, from a new taf or an improvement, and not for what the taf had already", async () => {
+    const NOTE = { grants: { g_key: ["note_k3f9"] }, fields: { g_key: { note_k3f9: { words: ["body"] }, refund_k3f9: { never: ["charge"] } } }, at: "x" };
+    const card = { ...RESULT, tools: [WORK_TOOL, "list_invoices_k3f9", "refund_k3f9"] };
+    const of = async (disclose?: unknown) => {
+      const p = await paused({ ...card, taf: { ...RESULT.taf, ...(disclose ? { disclose } : {}) } });
+      p.w.agents.access.set("u_ana", { cards_manage: true });
+      await p.deps.coach.put("t_acme#sends-outside#refunds-x", NOTE, new Date("2027-01-01"));
+      await p.note();
+      return p;
+    };
+    const id = await of([{ tool: "refund_k3f9", fields: ["charge"] }]);
+    expect(id.answer()).toMatchObject({ answer: { failed: expect.stringContaining("charge of refund_k3f9 doesn't carry words that somebody reads: name the field that does, or, when refund_k3f9 sends nobody any words, take it out of disclose") } });
+    expect(id.w.tafs.held.has(`t_acme#${NEW}`)).toBe(false);
+    expect((await of([{ tool: "refund_k3f9", fields: ["message_to_them"] }])).answer()).toEqual({ answer: { taf_id: NEW }, answered_by: "tafs cloud" });
+    expect((await of()).answer()).toEqual({ answer: { taf_id: NEW }, answered_by: "tafs cloud" });
+    // An improvement answers for what it names itself. What the taf was made with stays, and never holds a change back.
+    const better = { type: "result", id: "better", tools: ["note_k3f9", "refund_k3f9"], taf: { agent: "rae", improves: RAE, note: "Also refunds" } };
+    const change = async (disclose: unknown) => {
+      const p = await paused({ ...better, taf: { ...better.taf, disclose } });
+      p.w.agents.access.set("u_ana", { cards_manage: true });
+      const rae = p.w.tafs.held.get(`t_acme#${RAE}`)!;
+      p.w.tafs.held.set(`t_acme#${RAE}`, { ...rae, disclose: [{ tool: "refund_k3f9", fields: ["charge"] }] });
+      await p.deps.coach.put("t_acme#sends-outside#rae", NOTE, new Date("2027-01-01"));
+      await p.note();
+      return p.answer();
+    };
+    expect(await change([{ tool: "note_k3f9", fields: ["id"] }])).toMatchObject({ answer: { failed: expect.stringMatching(/id of note_k3f9 doesn't carry words that somebody reads: name body instead/) } });
+    expect(await change([{ tool: "note_k3f9", fields: ["body"] }])).toMatchObject({ answer: { version: expect.any(Number) } });
   });
 
   it("refuses an improvement that leaves out a sending tool a later approval added, unless the taf discloses it already", async () => {

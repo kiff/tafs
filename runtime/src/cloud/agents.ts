@@ -55,7 +55,7 @@ export function refused(err: unknown, ...codes: string[]): err is AgentsError {
 export const ANSWERED_BY = "tafs cloud";
 
 /** What came of handing the owner over to a taf: exactly one is set. */
-/** A result's answer: the new taf (with `check`, why its first check couldn't read, or `waits_for_start`, when it works only from its person's Start), its new version, or why neither. */
+/** A result's answer: the new taf (with `check`, why its first check couldn't read, `look`, what its first look's answer holds, or `waits_for_start`, when it works only from its person's Start), its new version, or why neither. */
 /** The read a new taf makes once when it's set up: the one its job begins with. A check's read has the check's `items` and `cursor`: its answer has to hold the check's list. */
 export interface Look { tool: string; arguments?: Record<string, unknown>; items?: string; cursor?: string }
 
@@ -64,9 +64,9 @@ export interface Look { tool: string; arguments?: Record<string, unknown>; items
  * and `vendor` which ("400 FAILED_PRECONDITION"). `check`: the app answered, and what its answer lacks for the taf's check, in
  * kiff/agents' own words. `checked: false`: the taf's tools couldn't be listed, so none was made.
  */
-export interface Looked { looked?: boolean; reason?: string; refused?: true; vendor?: string; check?: string; checked?: false }
+export interface Looked { looked?: boolean; holds?: string; reason?: string; refused?: true; vendor?: string; check?: string; checked?: false }
 
-export type ResultOutcome = { taf_id: string; check?: string; waits_for_start?: true } | { version: number } | { failed: string };
+export type ResultOutcome = { taf_id: string; check?: string; look?: string; waits_for_start?: true } | { version: number } | { failed: string };
 
 /** A run that keeps a switch from beginning, as kiff/agents names it in the 409 (kiff/tafs#206). */
 export interface BlockingRun {

@@ -892,16 +892,21 @@ what Coach put there: "Start Bo?", its version, **Start** and **Not now**, in th
   the tap can't differ. With nothing in the way it says nothing, and the same card's Start works once what was missing is
   there. Whoever can't start it at all has only **Not now**.
 
-- **Its app answered once first.** A taf that waits looks once when it's made (`firstLook`): one read, inside its
-  signed Card and without the model, of the tool its job begins with. That's its check's, or the one Coach names in
-  `taf.look`; none is guessed. When the app refuses, its card has only **Not now** and says so, a tap is 409
-  `look_refused`, and Coach is told how the app answered (its status and code, never its words), to say what to do.
-  The look is made again when the card is read, at most once a minute, so Start is back as soon as the app answers;
-  and with another version live than the one it was made for, since the look may have asked for the wrong thing. An
-  empty answer is an answer. When its app answers and its check can't find its work there (no list, or no such field),
-  its Start stands, and Coach is told what the answer lacks and puts the check right. A look that couldn't be made
-  (KIFF makes some reads only after the Start) holds nothing back: Coach says it hasn't been tried yet, and never that
-  the taf is ready.
+- **Its app answered once first.** Every taf Coach hands over looks once when it's made (`firstLook`), before anything
+  runs, whether it waits for its Start or goes to work at once: one read, inside its signed Card and without the model, of
+  the tool its job begins with. That's its check's, or the one Coach names in `taf.look`; none is guessed.
+  - **When the app answers,** Coach is told what the answer holds, by its fields' names and never their values, in the
+    result's `look`, to hold it against the job before saying that it's ready. An empty answer is an answer.
+  - **When the app refuses,** Coach is told how it answered (its status and code, never its words), to say what to do. A taf
+    that waits has only **Not now** on its card, which says so, and a tap is 409 `look_refused`. That look is made again when
+    the card is read, at most once a minute, so Start is back as soon as the app answers; and with another version live
+    than the one it was made for, since the look may have asked for the wrong thing.
+  - **When its check can't find its work in the answer** (no list, or no such field), its Start stands, and Coach is told what
+    the answer lacks and puts the check right.
+  - **No look is made with a tool whose calls its person counts, or is asked for each** (`takesACall`): with "never more than
+    once a day" the look would take the day's one, and the first run would be refused. Coach is told that nothing was tried.
+  - **A look that couldn't be made** (KIFF makes some reads only after the Start) holds nothing back: Coach says it hasn't
+    been tried yet, and never that the taf is ready.
 
 - **Start carries what it was read with:** its value is `start:` and a digest of the taf, its version, its Cards at
   their revisions and its timetables. A tap on an older card is 409 `start_changed`, with words, and the card this person reads next says it
