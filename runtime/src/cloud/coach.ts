@@ -283,7 +283,8 @@ export const TOOLS: ToolDef[] = [
     name: "version_try", line: "Try a version of a taf, sending nothing",
     properties: { taf: TAF, n: { type: "integer", minimum: 1 }, input: { type: "string", description: "What the trial works on; omitted, what each scheduled run asks." } },
     required: ["taf", "n"],
-    description: "Tries version n of a taf: KIFF decides each of its writes and sends none. It answers at once; the trial's result comes back to you when it ends.",
+    description: "Tries version n of a taf on the person's own things: KIFF makes for real the looks it's sure of, decides every other call and sends none. " +
+      "What couldn't be looked at, the trial says. It answers at once; the trial's result comes back to you when it ends.",
   },
   {
     name: "version_install", line: "Install a version of a taf",

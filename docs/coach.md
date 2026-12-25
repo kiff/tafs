@@ -1077,7 +1077,7 @@ if the secret can't be read.
 | `taf_resume` | Resumes a taf's paused schedule. It never lifts a halt: a halted taf stays halted, and its answer says so, with the mail held. Its Card, `coach-taf-resume` (a count of 0, asks), holds each one for the owner. It's its own tool, with its own Card, because a resume restarts what runs |
 | `taf_results` | Sets where a taf's results go, all places at once ([doors.md](doors.md#where-results-go)). With built-in places only, KIFF holds the change for the owner, who approves it in tafs; with a place at a connected app or another taf (`{place: "action", …, fill}`, `{place: "taf", taf, name, fill}`, as `PUT /v1/tafs/{id}/knob` takes them), it drafts the taf's next version as `taf_dial` does |
 | `taf_dial` | Drafts how a taf runs, all its triggers, what it does when busy and where results go, as `PUT /v1/tafs/{id}/knob` takes them ([api.md](api.md)): the taf's next version, nothing running from it. Coach shows `{type: "knob", version, taf_id}` and installs it with `version_install`, held for the owner. Its Card, `coach-taf-dial`, allows 20 a day and holds nothing |
-| `version_try` | Tries a version: KIFF decides each of its writes and sends none. The trial is its asker's own, as a task is (the person in their chat, else Coach itself), so `taf_run` reads it back; the app's own trial (`POST /v1/tafs/{id}/versions/{n}/trial`) is the person's. A person's trial carries the run grant KIFF gave for the call, as `taf_task` does: with none for the call, nothing starts |
+| `version_try` | Tries a version on the person's own things: KIFF makes for real the looks it's sure of, on the Cards in force, decides every other call and sends none. The trial is its asker's own, as a task is (the person in their chat, else Coach itself), so `taf_run` reads it back; the app's own trial (`POST /v1/tafs/{id}/versions/{n}/trial`) is the person's. A person's trial carries the run grant KIFF gave for the call, as `taf_task` does: with none for the call, nothing starts |
 | `version_install` | Installs a version. KIFF holds this for the owner, who approves it in tafs: the app stops what's in the way, confirms the version's Card and makes it live |
 
 Answering a held call is never a tool.
@@ -1565,7 +1565,10 @@ purchase companion, named from a taf's approved tools (docs/buying.md, "The purc
 `the-mission` is the one skill a setup and an improvement start with. It says what each part does and what stays the
 person's: the job in their own words, their figures, what may leave the account, and their signature. When what the job
 needs stands inside a file or a page that a list only names, the taf gets the tool that opens it, or Coach says before
-their yes that it can't read it. What a tool needs is in
+their yes that it can't read it. Before they rely on a taf, Coach says what it will do and what it leaves to them, offers
+to try it on their own things, tries to talk it into what it must not do, and shows what it answered with the bad beside
+the good. They can start it without a try. After its first real work, Coach says what it did against what was said
+(`the-mission@7`). What a tool needs is in
 that tool's own description and its refusals, never in a skill. The words the owner reads come from one of four sources
 (`runtime/skills/coach/PLAIN-WORDS.md`), and done is what tafs answers.
 

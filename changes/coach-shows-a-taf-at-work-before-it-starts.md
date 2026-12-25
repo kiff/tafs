@@ -1,0 +1,1 @@
+- **Coach offers to try a new taf on your own things before you rely on it.** A try really looks, and sends and changes nothing. Coach shows you what the taf answered, the bad with the good, and after its first real work tells you what it did against what it said it would. You can start a taf without a try. ([docs/coach.md](../docs/coach.md#skills))
