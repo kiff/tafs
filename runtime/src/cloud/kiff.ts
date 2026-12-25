@@ -609,12 +609,36 @@ export async function gatewayConnections(token: string, doFetch: Fetch = fetch, 
 }
 
 /**
- * Coach's own tools on KIFF's list, connected by KIFF's gateway with no new signature once the account's first consent gave
- * Coach its tools (POST /v1/connections/coach), with the person's session: the batch's body. A refusal throws, and then
+ * Coach's own tools on KIFF's list that the account gave already, connected again by KIFF's gateway as they are now, with no
+ * new signature (POST /v1/connections/coach), with the person's session: the batch's body. A refusal throws, and then
  * nothing was connected. Their Cards are asked for as any of Coach's Cards: never added to a Card with no signature.
  */
 export async function connectCoachListed(token: string, body: { connections: unknown[] }, doFetch: Fetch = fetch, base = KIFF_GATEWAY_API): Promise<void> {
   await ask<unknown>(token, "POST", "/v1/connections/coach", body, doFetch, base);
+}
+
+/**
+ * The tools a job's one yes gave Coach, by name, until that yes is wholly carried out: its tools connected and their Cards
+ * issued (GET /v1/me/coach-given, any session of the account). None from a KIFF with no such route. What can't be read throws.
+ */
+export async function coachGiven(token: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<string[]> {
+  let out: { tools?: unknown };
+  try {
+    out = await ask<{ tools?: unknown }>(token, "GET", "/v1/me/coach-given", undefined, doFetch, base);
+  } catch (err) {
+    if (err instanceof KIFFError && err.status === 404) return [];
+    throw err;
+  }
+  if (!Array.isArray(out.tools) || !out.tools.every((t) => typeof t === "string")) throw new KIFFError(502, "KIFF sent no list of what a job's yes gave Coach");
+  return out.tools as string[];
+}
+
+/**
+ * KIFF goes on with what a job's one yes gave Coach: it connects those tools and has their Cards issued, on the terms it
+ * kept with that yes. Nothing is named here, neither a tool, an address nor a term. Sent again, it does what's left.
+ */
+export async function goOnWithCoach(token: string, doFetch: Fetch = fetch, base = KIFF_GATEWAY_API): Promise<void> {
+  await ask<unknown>(token, "POST", "/v1/connections/coach", {}, doFetch, base);
 }
 
 /**

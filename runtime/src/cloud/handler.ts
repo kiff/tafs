@@ -20,7 +20,7 @@ import { type BalanceView, balanceView, type CreditRun, CreditsError, runCredits
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState, servedSwitch, waitsForDraft } from "./agents.js";
 import { withoutRows } from "./notice-rows.js";
 import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
-import { onlyMember, actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, type DraftRead } from "./kiff.js";
+import { onlyMember, actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, type DraftRead } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, MEMBER_JOINED, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
@@ -2990,9 +2990,10 @@ const SETUP_NAME_CLAIM = " setup";
  * lines, and `card`, Coach's Cards' draft to sign and submit (that submit is the confirmation),
  * with KIFF's own words for each Card from its preview; `taken` when a vendor's tool holds
  * one of Coach's names; `unknown` when KIFF didn't answer. Read from KIFF each time, so every
- * phone of the account agrees. After the account's first consent, a missing tool on KIFF's list is
- * connected on its own (coachListedOnTheirOwn) and never asked for. What's missing is `to_give` only when it's time to
- * ask (coachToolsAsked); until then the answer is `given`, with Coach's box open.
+ * phone of the account agrees. What a job's one yes gave Coach is carried out here first (coachToolsGoOn), and nobody is asked
+ * again for what they signed: while it can't be, or can't be read, the answer is `given`, with Coach's box open. One the
+ * account gave that KIFF keeps an older way is connected again on its own (coachListedOnTheirOwn). What's still missing is
+ * `to_give` only when it's time to ask (coachToolsAsked); until then the answer is `given` too.
  */
 async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me: KIFFIdentity): Promise<Record<string, unknown>> {
   // Production must set publicURL (TAFS_PUBLIC_URL): the Host header is the caller's to send, and
@@ -3002,18 +3003,27 @@ async function coachTools(event: HTTPEvent, setup: Taf, deps: Deps, me: KIFFIden
   const mcp = `${self}/v1/mcp`;
   const token = bearer(event);
   try {
-    const [there, cards] = await Promise.all([
-      gatewayConnections(token, deps.fetch, deps.kiffGateway),
-      cardsListed(token, deps.fetch, deps.kiffBase),
-    ]);
-    const active = new Map(cards.filter((c) => c.active).map((c) => [c.id, c]));
     // Only the tools and Cards this account is offered: the phone line's only where phone lines are (coachOffers).
     const offered = coachOffers(me.tenantID);
-    const found = coachToolsPlan(there, mcp, offered);
+    const read = async () => {
+      const [there, cards] = await Promise.all([
+        gatewayConnections(token, deps.fetch, deps.kiffGateway),
+        cardsListed(token, deps.fetch, deps.kiffBase),
+      ]);
+      const active = new Map(cards.filter((c) => c.active).map((c) => [c.id, c]));
+      // A Card held with other terms than Coach's now (coachCardHeld) is drafted again, as one not given.
+      const missingCards = new Set(coachCardsOffered(offered).filter((c) => { const h = active.get(c.id); return !h || !coachCardHeld(c, h); }).map((c) => c.id));
+      return { there, active, missingCards, found: coachToolsPlan(there, mcp, offered) };
+    };
+    let has = await read();
+    if (!has.found.taken && (has.found.missing.length || has.missingCards.size)) {
+      const signed = await coachToolsGoOn(token, me, deps);
+      if (signed === "waits") return { state: "given", talks_first: true };
+      if (signed === "done") has = await read();
+    }
+    const { there, active, missingCards, found } = has;
     if (found.taken) return { state: "taken", taken: found.taken };
     const plan = await coachListedOnTheirOwn(token, there, found, mcp, deps);
-    // A Card held with other terms than Coach's now (coachCardHeld) is drafted again, as one not given.
-    const missingCards = new Set(coachCardsOffered(offered).filter((c) => { const h = active.get(c.id); return !h || !coachCardHeld(c, h); }).map((c) => c.id));
     const issued = missingCards.size === 0;
     if (!plan.missing.length && issued) return { state: "given" };
     // Something of Coach's is missing: asked for only where the person can tell what for. Until then its box stays open.
@@ -3095,15 +3105,35 @@ async function coachToolsAsked(me: KIFFIdentity, setup: Taf, deps: Deps, gaveOnc
 type CoachPlan = Omit<ReturnType<typeof coachToolsPlan>, "taken">;
 
 /**
- * Coach's missing tools on KIFF's list, connected on their own once the account's first consent gave Coach its tools here
- * (coachFirstConsent, as the gateway decides it): the gateway's POST /v1/connections/coach with the batch's body for them
- * alone, and no new signature. What's left is the rest, still the person's yes, and each of their Cards is still the
- * person's to sign. Before the first consent, or when the gateway refuses, nothing is taken off:
- * every missing tool is to give, as before.
+ * What a job's one yes gave Coach, carried out by KIFF (goOnWithCoach) where it isn't yet: `none` when nothing signed waits,
+ * `done` once KIFF did it all, and `waits` when it didn't or what was signed can't be read. Whoever asks for Coach's tools
+ * reads this first, since a yes that's been given is never asked for again. Who may have it done is KIFF's to say, so
+ * another member's refusal is a `waits` like any other. It never throws, and the next read tries again.
+ */
+async function coachToolsGoOn(token: string, me: KIFFIdentity, deps: Deps): Promise<"none" | "done" | "waits"> {
+  let signed: string[] | undefined;
+  try {
+    signed = await coachGiven(token, deps.fetch, deps.kiffBase);
+    if (!signed.length) return "none";
+    await goOnWithCoach(token, deps.fetch, deps.kiffGateway);
+    console.log(JSON.stringify({ event: "coach_goes_on", tenant: me.tenantID, tools: signed.length }));
+    return "done";
+  } catch (err) {
+    console.error(`coach goes on: ${signed ? "not carried out" : "what was signed is unread"}, ${err instanceof KIFFError ? `KIFF answered ${err.status}: ` : ""}${errorKind(err)}`);
+    return "waits";
+  }
+}
+
+/**
+ * Coach's tools that the account gave here and KIFF keeps an older way, connected again on their own once the account's
+ * first consent is here (coachFirstConsent, as the gateway decides it): the gateway's POST /v1/connections/coach with the
+ * batch's body for those on KIFF's list alone (coachListed), and no new signature. What's left is the rest, still the
+ * person's yes: a tool never given here is asked for whatever list it's on. Before the first consent, or when the gateway
+ * refuses, nothing is taken off: every missing tool is to give.
  */
 async function coachListedOnTheirOwn(token: string, there: GatewayConnection[], plan: CoachPlan, mcp: string, deps: Deps): Promise<CoachPlan> {
   if (!plan.missing.length || !coachFirstConsent(there, mcp)) return plan;
-  const { listed, unlisted } = coachListed(plan.missing);
+  const { listed, unlisted } = coachListed(plan.missing, there, mcp);
   if (!listed.length) return plan;
   try {
     await connectCoachListed(token, coachConnect(listed, mcp, plan.replace).body, deps.fetch, deps.kiffGateway);
@@ -8094,6 +8124,9 @@ async function holdForApproval(me: KIFFIdentity, taf: Taf, w: ApprovalWaiting, t
   }
 }
 
+/** How long a reported approval waits for KIFF to go on with the tools it gave Coach. */
+const COACH_GOES_ON_MS = 5000;
+
 /**
  * POST /v1/tafs/{id}/components/{component}/approval/{ask}: what came of the call the phone
  * made with the signature tafs cloud asked for. The report is signed as a setup call; KIFF says
@@ -8117,6 +8150,9 @@ async function approvalReportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf,
   if (outcome.again && !outcome.untold) return said;
   await deps.coach!.remove(approvalWaitKey(me.tenantID, taf.id, me.subject)).catch(() => undefined);
   if (outcome.connection) await keepApprovedConnection(event, me, outcome.connection, deps);
+  // The job's one yes may have given Coach its tools: KIFF goes on with them now, so Coach has them as it goes on. It never
+  // holds the answer up for long, nor fails it: what's left is done at the account's next read (coachTools).
+  if (settledApprovalAnswer(outcome.answer) === "approved") await within(coachToolsGoOn(bearer(event), me, deps), COACH_GOES_ON_MS);
   let told: Awaited<ReturnType<typeof tellCoach>> | { session: string };
   try {
     // The answer alone, as kiff/agents takes it (contracts/card-answers.json): one word more and it's refused, and the yes is lost.

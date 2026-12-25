@@ -1,0 +1,1 @@
+- **A tool you've given Coach is never asked for twice.** Coach's screen asks only for the ones you've never said yes to, and one that has to be connected again is, without a second approval. ([docs/coach.md](../docs/coach.md))

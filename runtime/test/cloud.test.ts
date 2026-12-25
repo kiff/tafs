@@ -18,7 +18,7 @@ import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, c
 import { runUpgrade, upgradeDefinitions, upgradeTenants } from "../src/cloud/upgrade.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
-import { COACH_CARDS, coachConnect, keys as coachKeys, TOOLS } from "../src/cloud/coach.js";
+import { COACH_CARDS, COACH_WITH_JOB, coachConnect, keys as coachKeys, TOOLS } from "../src/cloud/coach.js";
 import { consentPauseOf } from "../src/cloud/consent.js";
 import { ITEM_CONNECTIONS, ITEM_LINES, itemConnections } from "../src/cloud/items-mcp.js";
 import { BOT_POSTS, definition, digest, instructions, KIFF_GATEWAY, MODEL, ownerNotesIn } from "../src/cloud/tafdef.js";
@@ -86,7 +86,9 @@ interface Account {
   /** The account's tool connections in KIFF's gateway. */
   connections?: Array<{ name: string; url?: string; control?: boolean; mode?: string; read_only?: boolean; class?: string; class_unknown?: boolean }>; gatewayStatus?: number;
   /** The bodies the gateway's POST /v1/connections/coach was sent, in order; `coachStatus` makes it refuse instead. */
-  coachSent?: Array<{ connections: Array<{ name: string; url: string; read_only?: boolean }> }>; coachStatus?: number;
+  coachSent?: Array<{ connections?: Array<{ name: string; url: string; read_only?: boolean }> }>; coachStatus?: number;
+  /** What a job's yes gave Coach that isn't carried out yet (GET /v1/me/coach-given); `coachGivenStatus` makes KIFF answer that instead. */
+  coachSigned?: string[]; coachGivenStatus?: number;
   /** The draft bodies KIFF was asked to preview. */
   previewed?: unknown[];
   /** Every URL KIFF was asked for, when set. */
@@ -223,15 +225,36 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
       return new Response(JSON.stringify({ card_title: "Coach's Card", cards: body.draft.cards.map((c) => ({ id: c.id, lines: [`KIFF's line for ${c.id}`] })), ...digest, ...(openings ? { openings_digest: openings } : {}) }), { status: 200 });
     }
     if (url === "https://mcp.kiff.dev/v1/connections/coach" && init?.method === "POST") {
-      // Coach's listed tools, connected with no new signature: as the batch connects them, unless the gateway refuses.
+      // Coach's listed tools, connected with no new signature. With none named, KIFF goes on with what a job's yes gave, and
+      // issues its Cards; one named that the account never gave has the whole request refused.
       if (!byToken[token]) return new Response("{}", { status: 401 });
       const body = JSON.parse(String(init.body)) as NonNullable<Account["coachSent"]>[number];
       (account.coachSent ??= []).push(body);
       if (account.coachStatus) return new Response(JSON.stringify({ error: "refused" }), { status: account.coachStatus });
+      if (!body.connections) {
+        const signed = account.coachSigned ?? [];
+        const cards = COACH_CARDS.filter((c) => c.actions.some((a) => signed.includes(a)) && !account.mandates.some((m) => m.id === c.id && m.active));
+        account.connections = [...(account.connections ?? []).filter((c) => !signed.includes(c.name)),
+          ...signed.map((name) => ({ name, url: "https://tafs.test/v1/mcp", control: true, mode: "verify", read_only: TOOLS.find((t) => t.name === name)?.read === true }))];
+        account.mandates = [...account.mandates, ...cards.map((c) => {
+          const terms = COACH_WITH_JOB.get(c.id)!;
+          return { id: c.id, subject: "setup-acme", active: true, grants: c.actions.map((action) => ({ action })), on_exceed: terms.asks ? "owner" : "refuse",
+            aggregates: [{ quantity: "count", window: "calendar_day", limit: terms.limit }] } as unknown as Mandate;
+        })];
+        account.coachSigned = [];
+        return new Response(JSON.stringify({ connected: signed, already: [], replaced: [], cards: cards.map((c) => c.id) }), { status: signed.length ? 201 : 200 });
+      }
+      const has = (c: { name: string; url: string }) => (account.connections ?? []).some((x) => x.name === c.name && x.control === true && x.mode === "verify" && x.url === c.url);
+      if (!body.connections.every(has)) return new Response(JSON.stringify({ error: "not given" }), { status: 403 });
       const made = body.connections.map((c) => c.name);
       account.connections = [...(account.connections ?? []).filter((c) => !made.includes(c.name)),
         ...body.connections.map((c) => ({ name: c.name, url: c.url, control: true, mode: "verify", read_only: c.read_only === true }))];
       return new Response(JSON.stringify({ connected: made, already: [], replaced: [] }), { status: 201 });
+    }
+    if (url.endsWith("/v1/me/coach-given")) {
+      if (!byToken[token]) return new Response("{}", { status: 401 });
+      if (account.coachGivenStatus) return new Response(JSON.stringify({ error: "down" }), { status: account.coachGivenStatus });
+      return new Response(JSON.stringify({ tools: account.coachSigned ?? [] }), { status: 200 });
     }
     if (url === "https://mcp.kiff.dev/v1/connections") {
       if (!byToken[token]) return new Response("{}", { status: 401 });
@@ -4403,97 +4426,177 @@ describe("Setup (kiff/agents#91)", () => {
     expect(r.body.tools).toEqual({ state: "unknown" });
   });
 
-  it("connects Coach's tools on KIFF's list on their own after the first consent, and asks only for one off the list", async () => {
-    const w = world();
-    await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP });
+  describe("Coach's tools that nobody is asked for again", () => {
     const mcp = "https://tafs.test/v1/mcp";
-    const read = async () => {
-      const r = await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test" } });
+    const open = { state: "given", talks_first: true };
+    const tool = (name: string) => TOOLS.find((t) => t.name === name)!;
+    const names = (t: { connect: { body: { connections: Array<{ name: string }> } } }) => t.connect.body.connections.map((c) => c.name);
+    const sent = (w: World) => (w.account.coachSent ?? []).map((b) => b.connections?.map((c) => c.name) ?? "go on");
+    const read = async (w: World, token = "ana") => {
+      const r = await call(w, "GET", "/v1/setup", { token, headers: { host: "tafs.test" } });
       expect(r.status).toBe(200);
       return r.body.tools;
     };
-    const names = (t: { connect: { body: { connections: Array<{ name: string }> } } }) => t.connect.body.connections.map((c) => c.name);
-    const sent = () => (w.account.coachSent ?? []).map((b) => b.connections.map((c) => c.name));
-    // Every tool given as the gateway lists it, and Coach's Cards in force.
-    const given = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true, mode: "verify", read_only: t.read === true }));
-    const without = (...gone: string[]) => given.filter((c) => !gone.includes(c.name));
-    w.account.mandates = COACH_CARDS.map((c) => ({ id: c.id, subject: "setup-acme", active: true }) as Mandate);
-    const tool = (name: string) => TOOLS.find((t) => t.name === name)!;
+    /** Every tool given as the gateway lists it, and Coach's Cards in force. */
+    const account = async () => {
+      const w = world();
+      await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP });
+      const given = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true, mode: "verify", read_only: t.read === true }));
+      w.account.connections = given;
+      w.account.mandates = COACH_CARDS.map((c) => ({ id: c.id, subject: "setup-acme", active: true }) as Mandate);
+      return { w, without: (...gone: string[]) => given.filter((c) => !gone.includes(c.name)), older: (...old: string[]) => given.map((c) => (old.includes(c.name) ? { ...c, read_only: !c.read_only } : c)) };
+    };
 
-    // Before the first consent (none of Coach's tools connected): nothing asked of the gateway, the whole batch to give.
-    w.account.connections = [];
-    const first = await read();
-    expect(first.state).toBe("to_give");
-    expect(names(first)).toEqual(TOOLS.map((t) => t.name));
-    expect(w.account.coachSent).toBeUndefined();
-    // Coach's tools at another address only (connected before tafs cloud moved): that address isn't this one, so no
-    // first consent here, and the whole batch is given again with the fingerprint.
-    w.account.connections = without("web_read").map((c) => ({ ...c, url: "https://old.tafs.test/v1/mcp" }));
-    expect((await read()).state).toBe("to_give");
-    expect(w.account.coachSent).toBeUndefined();
+    it("connects again one the account gave, that KIFF keeps an older way, and asks only for the others", async () => {
+      const { w, without, older } = await account();
+      // Before the first consent (none of Coach's tools connected): nothing asked of the gateway, the whole batch to give.
+      w.account.connections = [];
+      const first = await read(w);
+      expect(first.state).toBe("to_give");
+      expect(names(first)).toEqual(TOOLS.map((t) => t.name));
+      // Coach's tools at another address only (connected before tafs cloud moved): no first consent here.
+      w.account.connections = older("web_read").map((c) => ({ ...c, url: "https://old.tafs.test/v1/mcp" }));
+      expect((await read(w)).state).toBe("to_give");
+      expect(w.account.coachSent).toBeUndefined();
 
-    // After the first consent, one listed tool missing: connected on its own, the batch's body for it alone, and given.
-    w.account.connections = without("web_read");
-    expect(await read()).toEqual({ state: "given" });
-    expect(w.account.coachSent).toEqual([{ connections: coachConnect([tool("web_read")], mcp).body.connections }]);
-    // Connected now: the next read asks nothing more.
-    expect(await read()).toEqual({ state: "given" });
-    expect(sent()).toEqual([["web_read"]]);
+      // Given here, and kept with a read mark it no longer has: connected again on its own, the batch's body for it alone.
+      w.account.connections = older("web_read");
+      expect(await read(w)).toEqual({ state: "given" });
+      expect(w.account.coachSent).toEqual([{ connections: coachConnect([tool("web_read")], mcp, ["web_read"]).body.connections }]);
+      expect(await read(w)).toEqual({ state: "given" });
+      expect(sent(w)).toEqual([["web_read"]]);
 
-    // A listed tool and one off the list missing: the listed one alone goes to the gateway, and "Give Coach its tools"
-    // asks only for the other, with its batch and its line, once a call of Coach's couldn't be made without it.
-    coachCalled(w, "app_act");
-    w.account.coachSent = undefined;
-    w.account.connections = without("web_read", "app_act");
-    const one = await read();
-    expect(sent()).toEqual([["web_read"]]);
-    expect(one.state).toBe("to_give");
-    expect(names(one)).toEqual(["app_act"]);
-    expect(one.connect.lines).toEqual([tool("app_act").line]);
+      // One never given beside it: KIFF would refuse the whole request over it, so it isn't in it. It's asked for once a call of
+      // Coach's couldn't be made without it.
+      w.account.coachSent = undefined;
+      w.account.connections = older("web_read").filter((c) => c.name !== "taf_offering");
+      expect(await read(w)).toEqual(open);
+      expect(sent(w)).toEqual([["web_read"]]);
+      coachCalled(w, "taf_offering");
+      const one = await read(w);
+      expect(one.state).toBe("to_give");
+      expect(names(one)).toEqual(["taf_offering"]);
+      expect(one.connect.lines).toEqual([tool("taf_offering").line]);
+      expect(sent(w)).toEqual([["web_read"]]);
 
-    // The gateway refuses: nothing counts as connected, both are to give as before, and Setup still answers.
-    w.account.coachSent = undefined;
-    w.account.coachStatus = 403;
-    w.account.connections = without("web_read", "app_act");
-    const refused = await read();
-    expect(sent()).toEqual([["web_read"]]);
-    expect(refused.state).toBe("to_give");
-    expect(names(refused)).toEqual(["web_read", "app_act"]);
-    w.account.coachStatus = 503;
-    coachCalled(w, "web_read");
-    w.account.connections = without("web_read");
-    const down = await read();
-    expect(down.state).toBe("to_give");
-    expect(names(down)).toEqual(["web_read"]);
-    delete w.account.coachStatus;
+      // The gateway refuses: nothing counts as connected, both are to give, and Setup still answers.
+      for (const status of [403, 503]) {
+        w.account.coachSent = undefined;
+        w.account.coachStatus = status;
+        w.account.connections = older("web_read").filter((c) => c.name !== "taf_offering");
+        const refused = await read(w);
+        expect(sent(w)).toEqual([["web_read"]]);
+        expect(refused.state).toBe("to_give");
+        expect(names(refused).sort()).toEqual(["taf_offering", "web_read"]);
+      }
+      delete w.account.coachStatus;
 
-    // Only off-list tools missing: nothing to connect on their own, and nothing asked of the gateway.
-    w.account.coachSent = undefined;
-    w.account.connections = without("app_act");
-    expect(names(await read())).toEqual(["app_act"]);
-    expect(w.account.coachSent).toBeUndefined();
-  });
+      // Only one that was never given: nothing asked of the gateway.
+      w.account.coachSent = undefined;
+      w.account.connections = without("taf_offering");
+      expect(names(await read(w))).toEqual(["taf_offering"]);
+      expect(w.account.coachSent).toBeUndefined();
+    });
 
-  it("connects a listed tool on its own after the first consent, and still asks for its own Card: nothing grows a Card unsigned", async () => {
-    const w = world();
-    await call(w, "POST", "/v1/setup", { token: "ana", body: SETUP });
-    const mcp = "https://tafs.test/v1/mcp";
-    const read = async () => (await call(w, "GET", "/v1/setup", { token: "ana", headers: { host: "tafs.test" } })).body.tools;
-    const given = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true, mode: "verify", read_only: t.read === true }));
-    const held = (c: (typeof COACH_CARDS)[number]): Mandate => ({ id: c.id, subject: "setup-acme", active: true, grants: c.actions.map((action) => ({ action })) });
-    const cardOf = (tool: string) => COACH_CARDS.find((c) => c.actions.includes(tool))!;
-    // A tool newly on KIFF's list, with a Card of its own never signed: the tool connects on its own, and its Card is the
-    // person's to sign, even where another Card of Coach's already lists the tool.
-    w.account.mandates = COACH_CARDS.filter((c) => c.id !== cardOf("web_read").id).map((c) => held(c));
-    w.account.mandates.find((m) => m.id === "coach-reads")!.grants!.push({ action: "web_read" });
-    w.account.connections = given.filter((c) => c.name !== "web_read");
-    coachCalled(w, "web_read");
-    const step = await read();
-    expect((w.account.coachSent ?? []).map((b) => b.connections.map((c) => c.name))).toEqual([["web_read"]]);
-    expect(step.state).toBe("to_give");
-    expect(step.connect).toBeUndefined();
-    expect(step.card.body.cards.map((c: { id: string }) => c.id)).toEqual([cardOf("web_read").id]);
-    expect(JSON.stringify(step.card.body)).not.toContain("ceiling");
+    it("connects one again, and still asks for a Card of its own nobody signed: nothing grows a Card unsigned", async () => {
+      const { w, older } = await account();
+      const cardOf = (name: string) => COACH_CARDS.find((c) => c.actions.includes(name))!;
+      w.account.mandates = COACH_CARDS.filter((c) => c.id !== cardOf("web_read").id).map((c) => ({ id: c.id, subject: "setup-acme", active: true, grants: c.actions.map((action) => ({ action })) }) as Mandate);
+      // Even where another Card of Coach's already lists the tool.
+      w.account.mandates.find((m) => m.id === "coach-reads")!.grants!.push({ action: "web_read" });
+      w.account.connections = older("web_read");
+      coachCalled(w, "web_read");
+      const step = await read(w);
+      expect(sent(w)).toEqual([["web_read"]]);
+      expect(step.state).toBe("to_give");
+      expect(step.connect).toBeUndefined();
+      expect(step.card.body.cards.map((c: { id: string }) => c.id)).toEqual([cardOf("web_read").id]);
+      expect(JSON.stringify(step.card.body)).not.toContain("ceiling");
+    });
+
+    /** An account that never saw the step: its first job's yes gave Coach the tools that come with a job, and nothing is in place yet. */
+    const signed = async () => {
+      const { w } = await account();
+      w.account.connections = [];
+      w.account.mandates = [];
+      w.account.coachSigned = [...COACH_WITH_JOB.keys()].flatMap((id) => COACH_CARDS.find((c) => c.id === id)!.actions);
+      return w;
+    };
+
+    it("goes on by itself with what a job's yes gave Coach: nothing named, nothing asked, and its Cards count as given", async () => {
+      const w = await signed();
+      const tools = [...w.account.coachSigned!];
+      expect(await read(w)).toEqual(open);
+      expect(w.account.coachSent).toEqual([{}]);
+      expect(w.account.connections!.map((c) => c.name)).toEqual(tools);
+      // KIFF's own terms, two of them other than Coach's: the next read finds nothing signed left, and asks for none of them,
+      // even when a call of Coach's just waited on one.
+      coachCalled(w, "taf_task");
+      expect(await read(w)).toEqual(open);
+      expect(w.account.coachSent).toEqual([{}]);
+      // A tool that comes with no job is asked for as before, alone, with its Card once it's connected.
+      coachCalled(w, "web_read");
+      const step = await read(w);
+      expect(step.state).toBe("to_give");
+      expect(names(step)).toEqual(TOOLS.map((t) => t.name).filter((n) => !tools.includes(n)));
+    });
+
+    it("never asks a person again for what they signed, while KIFF can't go on or can't say what was signed", async () => {
+      const w = await signed();
+      coachCalled(w, "taf_task");
+      for (const status of [403, 409, 503]) {
+        w.account.coachStatus = status;
+        expect(await read(w), String(status)).toEqual(open);
+      }
+      delete w.account.coachStatus;
+      w.account.coachSent = undefined;
+      w.account.coachGivenStatus = 503;
+      expect(await read(w)).toEqual(open);
+      expect(w.account.coachSent).toBeUndefined();
+      // The next read that can, does it all.
+      delete w.account.coachGivenStatus;
+      expect(await read(w)).toEqual(open);
+      expect(w.account.coachSent).toEqual([{}]);
+      expect(w.account.connections!.length).toBeGreaterThan(0);
+    });
+
+    it("has KIFF go on where the tools are in and only a Card isn't", async () => {
+      const w = await signed();
+      expect(await read(w)).toEqual(open);
+      w.account.connections = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true, mode: "verify", read_only: t.read === true }));
+      w.account.mandates = COACH_CARDS.filter((c) => c.id !== "coach-taf-task").map((c) => ({ id: c.id, subject: "setup-acme", active: true }) as Mandate);
+      w.account.coachSigned = ["taf_task"];
+      w.account.coachSent = undefined;
+      coachCalled(w, "taf_task");
+      expect(await read(w)).toEqual({ state: "given" });
+      expect(w.account.coachSent).toEqual([{}]);
+    });
+
+    it("asks nothing and has KIFF do nothing where its answer isn't a list of tools", async () => {
+      for (const odd of ["taf_task", [1], { taf_task: true }]) {
+        const w = await signed();
+        w.account.coachSigned = odd as never;
+        coachCalled(w, "taf_task");
+        expect(await read(w), JSON.stringify(odd)).toEqual(open);
+        expect(w.account.coachSent).toBeUndefined();
+      }
+    });
+
+    it("asks as before where nothing was signed with a job, or KIFF has no such list yet", async () => {
+      for (const none of [{ coachSigned: [] }, { coachGivenStatus: 404 }]) {
+        const { w } = await account();
+        Object.assign(w.account, { connections: [], mandates: [], ...none });
+        expect((await read(w)).state, JSON.stringify(none)).toBe("to_give");
+        expect(w.account.coachSent).toBeUndefined();
+      }
+    });
+
+    it("reads nothing more of KIFF for an account whose tools are all given", async () => {
+      const { w } = await account();
+      w.account.asked = [];
+      expect(await read(w)).toEqual({ state: "given" });
+      expect(w.account.asked.filter((u) => u.includes("coach"))).toEqual([]);
+    });
   });
 
   // The step came the moment Coach's screen opened, whatever the person was doing: in front of the chat on a first open,

@@ -65,6 +65,12 @@ interface Services {
   connectionsDown?: boolean;
   grants: unknown[];
   drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string; replaced_by?: string; connections?: unknown; category_lines?: unknown; terms?: unknown }>;
+  /** What a job's yes gave Coach that KIFF hasn't connected yet (GET /v1/me/coach-given), or a status; none is a KIFF with no such list. */
+  coachSigned?: string[] | number;
+  /** KIFF going on with it (POST /v1/connections/coach): its answer, or -1 for one that never comes. */
+  coachGoesOn?: number;
+  /** Each time KIFF was asked for either, in order, with what Coach had heard of the card by then. */
+  coachAsked?: string[];
   /** Each time planque was asked to connect a job's apps, as asked: its path, session and proof. */
   connects?: Array<{ path: string; session: string; proof?: string }>;
   /** planque's connect fails with this status; -1 is a network that never answered. Unset, it connects as planque does. */
@@ -204,6 +210,17 @@ function net(s: Services) {
     if (statement) {
       const st = s.statements?.[decodeURIComponent(statement[1]!)];
       return st === undefined ? new Response(JSON.stringify({ error: "no such Card" }), { status: 404 }) : typeof st === "number" ? new Response("{}", { status: st }) : new Response(JSON.stringify(st), { status: 200 });
+    }
+    if (url.endsWith("/v1/me/coach-given")) {
+      (s.coachAsked ??= []).push(`${token} reads`);
+      return s.coachSigned === undefined ? new Response("{}", { status: 404 }) : typeof s.coachSigned === "number" ? new Response("{}", { status: s.coachSigned })
+        : new Response(JSON.stringify({ tools: s.coachSigned }), { status: 200 });
+    }
+    if (url === "https://mcp.kiff.dev/v1/connections/coach") {
+      (s.coachAsked ??= []).push(`${token} ${init?.method} ${String(init?.body)}`);
+      if (s.coachGoesOn === -1) throw new TypeError("fetch failed");
+      if (!s.coachGoesOn) s.coachSigned = [];
+      return new Response(JSON.stringify({ connected: [], already: [], replaced: [], cards: [] }), { status: s.coachGoesOn ?? 200 });
     }
     if (url.endsWith("/v1/me/mandates")) {
       return typeof s.mandates === "number" ? new Response("{}", { status: s.mandates }) : new Response(JSON.stringify({ mandates: s.mandates }), { status: 200 });
@@ -2207,6 +2224,46 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect([again.status, again.body.outcome, again.body.answer]).toEqual([200, "answered", "approved"]);
     expect(s.checks).toHaveLength(2);
     expect(w.agents.calls.filter((c) => c.startsWith("answerCard")).length).toBe(1);
+  });
+
+  it("has KIFF go on with what the yes gave Coach before Coach hears it, and naming nothing to it", async () => {
+    const s = services();
+    s.coachSigned = ["taf_run", "tafs_state"];
+    const w = await asked(s);
+    s.grants = [grant({ status: "connected" })];
+    let heard = -1;
+    const answered = () => w.agents.calls.filter((c) => c.startsWith("answerCard")).length;
+    const asks: string[] = [];
+    s.coachAsked = new Proxy(asks, { get: (t, k) => (k === "push" ? (x: string) => { heard = answered(); return t.push(x); } : Reflect.get(t, k)) });
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ outcome: "answered", answer: "approved" });
+    expect(asks).toEqual(["ana reads", "ana POST {}"]);
+    expect([heard, answered()]).toEqual([0, 1]);
+  });
+
+  it("asks KIFF for nothing where nothing was signed for Coach, and never where the person's answer isn't a yes", async () => {
+    const s = services();
+    s.coachSigned = [];
+    const w = await asked(s);
+    s.grants = [grant({ status: "connected" })];
+    expect((await w.report({ result: "connected" })).body).toMatchObject({ answer: "approved" });
+    expect(s.coachAsked).toEqual(["ana reads"]);
+    const no = services();
+    no.coachSigned = ["taf_run"];
+    const wn = await asked(no);
+    const r = await wn.report({ result: "failed", why: "Stripe said no." });
+    expect(String(r.body.answer)).toMatch(/^failed: /);
+    expect(no.coachAsked).toBeUndefined();
+  });
+
+  it("takes the yes all the same where KIFF can't go on with Coach's tools, or can't say what was signed", async () => {
+    for (const over of [{ coachGoesOn: 503 }, { coachGoesOn: 403 }, { coachGoesOn: -1 }, { coachSigned: 503 }, { coachSigned: undefined }] as Array<Partial<Services>>) {
+      const s = Object.assign(services(), { coachSigned: ["taf_run"] }, over);
+      const w = await asked(s);
+      s.grants = [grant({ status: "connected" })];
+      const r = await w.report({ result: "connected" });
+      expect([r.status, r.body.outcome, r.body.answer], JSON.stringify(over)).toEqual([200, "answered", "approved"]);
+      expect(w.told()).toMatchObject({ answer: "approved" });
+    }
   });
 
   it("an approval Coach couldn't be told of is told by the next report of it, once", async () => {

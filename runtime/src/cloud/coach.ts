@@ -443,10 +443,18 @@ export interface GatewayConnection { name: string; url?: string; control?: boole
 
 /**
  * KIFF's list of Coach's own tools, by name, with each one's kind: coach-listed.json is kiff/cloud's contract/coach.json
- * byte for byte (its hash pinned in coach.test.ts). After the account's first consent KIFF connects a tool on it with no new
- * signature (`POST /v1/connections/coach`); any other stays the person's yes. Only KIFF's file changes it.
+ * byte for byte (its hash pinned in coach.test.ts). Being on it gives nothing. KIFF connects a tool on it with no new
+ * signature (`POST /v1/connections/coach`) only where the account gave that tool already, or where a job's one yes gave it
+ * and it isn't connected yet (docs/coach.md, "With the job's own yes"). Only KIFF's file changes it.
  */
 export const COACH_LISTED: ReadonlyMap<string, string> = new Map(listedFile.tools.map((t) => [t.name, t.kind]));
+
+/**
+ * The terms KIFF writes Coach's Cards on when they come with a job's one yes (the list's `with_job`), by Card id. The ids are
+ * COACH_CARDS' own; two of the terms aren't (`coach-labels`, `coach-taf-task`).
+ */
+export const COACH_WITH_JOB: ReadonlyMap<string, { limit: number; asks: boolean }> = new Map(listedFile.tools.flatMap((t) =>
+  "with_job" in t && t.with_job ? [[t.with_job.card, { limit: t.with_job.a_day, asks: t.with_job.past === "asks" }] as const] : []));
 
 /**
  * The tool Coach's newest call couldn't be made for want of, in one chat, or undefined. A call counts when the person's
@@ -467,12 +475,19 @@ export function coachStoppedFor(events: readonly SessionEvent[], lacking: Readon
 }
 
 /**
- * The missing tools KIFF connects on its own (on its list, with the list's read mark: else the gateway refuses the whole
- * request) and the rest, each in its order.
+ * The missing tools KIFF connects again with no new signature, and the rest, each in its order. One is connected again when
+ * it's on KIFF's list with the list's read mark, and this account gave it here already (`givenHere`). The gateway refuses the
+ * whole request otherwise, so one it wouldn't take is never sent beside one it would.
  */
-export function coachListed(missing: ToolDef[]): { listed: ToolDef[]; unlisted: ToolDef[] } {
-  const on = (t: ToolDef) => COACH_LISTED.has(t.name) && (COACH_LISTED.get(t.name) === "read") === (t.read === true);
+export function coachListed(missing: ToolDef[], there: GatewayConnection[], mcp: string): { listed: ToolDef[]; unlisted: ToolDef[] } {
+  const given = new Set(there.filter((c) => givenHere(c, mcp)).map((c) => c.name));
+  const on = (t: ToolDef) => given.has(t.name) && COACH_LISTED.has(t.name) && (COACH_LISTED.get(t.name) === "read") === (t.read === true);
   return { listed: missing.filter(on), unlisted: missing.filter((t) => !on(t)) };
+}
+
+/** Whether the account gave this tool here, as KIFF's gateway tells it: on the control server, in verify mode, at this address. */
+function givenHere(c: GatewayConnection, mcp: string): boolean {
+  return c.control === true && c.mode === "verify" && c.url === mcp;
 }
 
 /**
@@ -571,19 +586,26 @@ export function coachConnect(missing: ToolDef[], mcp: string, replace: string[] 
 
 /**
  * Whether a Card KIFF holds in force for Coach still has this Card's terms: what happens past its limit, its day's
- * count, and every action it grants. A Card issued before its terms
+ * count, and every action it grants. The terms are COACH_CARDS', or KIFF's for one that came with a job's yes
+ * (COACH_WITH_JOB): its person signed those, so they're never asked for the other. A Card issued before its terms
  * changed (stopping, pausing and labels came to ask on 10 Dec) no longer counts as given, so its draft comes back for
  * the owner to revise it with their one confirmation, under the same id. A term the listing doesn't carry isn't compared;
  * KIFF lists no ceiling for a Card that has none.
  */
 export function coachCardHeld(card: (typeof COACH_CARDS)[number], held: CardInForce): boolean {
-  if (held.on_exceed !== undefined && held.on_exceed !== (card.asks ? "owner" : "refuse")) return false;
+  const withJob = COACH_WITH_JOB.get(card.id);
+  if (![card, ...(withJob ? [withJob] : [])].some((terms) => heldOn(terms, held))) return false;
   // Only a Card missing an action of its own isn't given.
-  if (held.actions !== undefined && !card.actions.every((a) => held.actions!.includes(a))) return false;
+  return held.actions === undefined || card.actions.every((a) => held.actions!.includes(a));
+}
+
+/** Whether a Card in force is on these terms: what happens past its limit, and its day's count. */
+function heldOn(terms: { limit: number; asks: boolean }, held: CardInForce): boolean {
+  if (held.on_exceed !== undefined && held.on_exceed !== (terms.asks ? "owner" : "refuse")) return false;
   if (held.aggregates !== undefined) {
     // The Card's own count a day: never KIFF's safety ceiling (origin "guard"), which KIFF adds and words itself, nor a count per value.
     const day = held.aggregates.filter((a) => a.quantity === "count" && a.window === "calendar_day" && a.origin !== "guard" && !a.per);
-    if (day.length !== 1 || day[0]?.limit !== card.limit) return false;
+    if (day.length !== 1 || day[0]?.limit !== terms.limit) return false;
   }
   return true;
 }

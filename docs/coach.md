@@ -109,13 +109,15 @@ Before the first message, one Face ID (`AppModel.startSetup`):
    are its `lines` and KIFF's own preview of the Cards. `given` sends nothing; `taken`
    names the vendor's tool that holds one of Coach's names, and `unknown` asks to try
    again, both sending nothing. A replaced connection's line says what it replaces.
-   **After the account's first consent** (Coach's tools on KIFF's list, `runtime/src/cloud/coach-listed.json`, a copy of
-   kiff/cloud's `contract/coach.json`, already connected here as the control server in verify mode), a missing tool on
-   that list isn't asked for: tafs cloud has the gateway connect it with no new signature (`POST /v1/connections/coach`,
-   the batch's body, with the person's session). `to_give` names only the tools off the list. If the gateway refuses,
-   every missing tool is to give, as before.
-   A listed tool's own Card is still asked for, as any of Coach's Cards: nothing is added to a Card without the person's
-   signature. A Card in force missing one of its own actions isn't given.
+   **A tool the account gave already is never asked for again.** Two kinds are missing without being new: one a job's yes
+   gave Coach that KIFF hasn't connected yet ([With the job's own yes](#with-the-jobs-own-yes)), and one connected here, as
+   the control server in verify mode, that KIFF keeps an older way. The second is connected again as it is now, with no new
+   signature, where it's on KIFF's list (`runtime/src/cloud/coach-listed.json`, a copy of kiff/cloud's
+   `contract/coach.json`): the gateway's `POST /v1/connections/coach` with the batch's body for those tools alone, with the
+   person's session. `to_give` names the rest. A tool never given here is the person's to give, on the list or off it. If
+   the gateway refuses, every missing tool is to give.
+   A tool's own Card is asked for as any of Coach's Cards, unless a job's yes gave it: nothing is added to a Card without
+   the person's signature. A Card in force missing one of its own actions isn't given.
    What's missing is `to_give` only when it's time to ask ([When it's asked for](#when-its-asked-for)); until then the
    answer is `given`, with `talks_first: true`.
    **Only the step that was shown is given.** Give reads `GET /v1/setup` again, and when its
@@ -1072,7 +1074,7 @@ if the secret can't be read.
 | `taf_task` | Hands a taf a task or a message: a new run, or to a run at work. Its answer reaches Coach at its next step while it works. Once Coach's turn has ended, the task's end starts Coach's next turn in the same chat (`[tafs go on]`), so Coach does what it said it would with the answer and the person sees it there: one Coach turn each, on the person's AI consent, at most 3 in a row per chat in 30 minutes. Past that, or when it can't start, the line waits for the person's next message. The person's line in Coach's chat never shows the taf's answer, whatever it is: an answer is the taf's working to Coach, and can carry an app's fields, addresses and links. The line says only "It finished: open its run to see its answer.", and Coach tells the person what came of it in its own words. |
 | `run_stop` | Stops a run; its held calls are withdrawn. Its Card, `coach-run-stop` (a count of 0, asks), holds each stop for the owner, who approves it in tafs: Coach asks, the owner says yes |
 | `taf_pause` | Pauses a taf's schedule, and only that. Its Card, `coach-taf-pause` (a count of 0, asks), holds each one for the owner, who approves it in tafs |
-| `taf_resume` | Resumes a taf's paused schedule. It never lifts a halt: a halted taf stays halted, and its answer says so, with the mail held. Its Card, `coach-taf-resume` (a count of 0, asks), holds each one for the owner. It's its own tool because a resume restarts what runs, so it's never among the tools KIFF adds to Coach's Cards with no new signature |
+| `taf_resume` | Resumes a taf's paused schedule. It never lifts a halt: a halted taf stays halted, and its answer says so, with the mail held. Its Card, `coach-taf-resume` (a count of 0, asks), holds each one for the owner. It's its own tool, with its own Card, because a resume restarts what runs |
 | `taf_results` | Sets where a taf's results go, all places at once ([doors.md](doors.md#where-results-go)). With built-in places only, KIFF holds the change for the owner, who approves it in tafs; with a place at a connected app or another taf (`{place: "action", …, fill}`, `{place: "taf", taf, name, fill}`, as `PUT /v1/tafs/{id}/knob` takes them), it drafts the taf's next version as `taf_dial` does |
 | `taf_dial` | Drafts how a taf runs, all its triggers, what it does when busy and where results go, as `PUT /v1/tafs/{id}/knob` takes them ([api.md](api.md)): the taf's next version, nothing running from it. Coach shows `{type: "knob", version, taf_id}` and installs it with `version_install`, held for the owner. Its Card, `coach-taf-dial`, allows 20 a day and holds nothing |
 | `version_try` | Tries a version: KIFF decides each of its writes and sends none. The trial is its asker's own, as a task is (the person in their chat, else Coach itself), so `taf_run` reads it back; the app's own trial (`POST /v1/tafs/{id}/versions/{n}/trial`) is the person's. A person's trial carries the run grant KIFF gave for the call, as `taf_task` does: with none for the call, nothing starts |
@@ -1094,12 +1096,35 @@ when the person can tell what it's for (`coachToolsAsked` in `handler.ts`):
   what the tool does.
 - **Somebody who never gave them** is asked once a taf of theirs is ready, and never before. It stands at rest on Coach's
   screen, with what it's for in a sentence.
+- **Never for what they signed already.** While a job's yes gave Coach something that isn't there yet, or what was signed
+  can't be read, nothing is asked ([With the job's own yes](#with-the-jobs-own-yes)).
 - **Never beside something of Coach's that waits on them:** a card, a sign-in, questions. One thing is asked at a time.
 - **Otherwise the answer is `{state: "given", talks_first: true}`**, so Coach's box stays open and nothing asks. The same
   when what it goes by can't be read. KIFF goes on refusing any call the person hasn't said yes to, whatever this says.
 - **The account's item tools** never ask by themselves. They go along the next time Coach's own are given.
 
 An app reads it when Coach's screen opens, so today the step comes at the next opening, and not beside the answer it's for.
+
+### With the job's own yes
+
+The yes to a job can give Coach the tools it needs to look after that job. KIFF writes that part of the yes from its own
+list, words it on the same approval, and keeps it signed with the job. tafs cloud sends neither a tool nor a term.
+
+- **KIFF does it, and tafs cloud says when.** `GET /v1/me/coach-given` answers the tools a yes gave Coach that aren't there
+  yet, by name. While there are some, tafs cloud has KIFF go on: `POST /v1/connections/coach` with `{}`, on the session of
+  whoever is reading (`coachToolsGoOn` in `handler.ts`). KIFF connects them and puts their Cards in force. Sent again, it
+  does what's left.
+- **Two moments.** When an approval is reported as approved, before Coach hears it, so Coach goes on with its tools in
+  hand; that waits five seconds at most and never holds back or fails the person's answer. And at `GET /v1/setup`, while
+  something of Coach's is missing.
+- **Nobody is asked again for what they signed.** Until KIFF has done it all, `GET /v1/setup` says `given` with
+  `talks_first: true`: no step, and Coach's box open. The same when what was signed can't be read, or when the reader may
+  not have it done. The next read tries again.
+- **The Cards that come this way are on KIFF's terms** (the list's `with_job`), and two of them differ from Coach's own:
+  each task Coach hands a taf waits for the person, and labels are held past 200 changes a day rather than at each one.
+  They count as held (`COACH_WITH_JOB`, `coachCardHeld`), so the person isn't asked for other terms than the ones they
+  signed. A Card somebody has already stays as it is.
+- **A KIFF with no such route** gives nothing this way, and the tools are asked for as they were.
 
 ### Coach's tools step
 
@@ -1122,7 +1147,7 @@ tools are `to_give` (`coachToolsStep` in `coach.ts`):
   the draft signs them, so an app compares the plain list it shows with the signed body (`requests[draft].body.cards`) and
   doesn't ask for the signature when they differ. `in_draft` marks the tools whose Cards this answer's draft carries: every
   one on a first start, only the missing ones on a later read, none when only tools are to connect. A Card the account holds
-  on other terms than `COACH_CARDS` (another day's count, or a hold where the owner isn't asked, as KIFF's `GET /v1/me/mandates`
+  on other terms than `COACH_CARDS`, or KIFF's for one that came with a job's yes (another day's count, or a hold where the owner isn't asked, as KIFF's `GET /v1/me/mandates`
   answers `on_exceed` and `aggregates`) counts as missing, so a changed Card is asked
   for again, the next time KIFF refuses a call on the older one (`coachCardHeld`); terms KIFF doesn't answer are taken as held. The app compares those
   with the draft, so a later approval is held to what's shown as the first is. A test holds each tool to its Card, and every
