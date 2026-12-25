@@ -6830,11 +6830,13 @@ describe("a door's switch sheets", () => {
     const de = await words("de");
     expect(de.pair_sheet.title).not.toBe("Pair someone");
     expect(de.proven_senders.sheet).toBeDefined();
+    // The fifteen languages added since have the sheets in their own words now, never English's.
     for (const lang of ["az", "el", "hi"]) {
       const v = await words(lang);
-      expect(v.pair_sheet, lang).toBeUndefined();
-      expect(v.proven_senders?.sheet, lang).toBeUndefined();
-      expect(v.replies?.sheet, lang).toBeUndefined();
+      expect(v.pair_sheet?.title, lang).toBe(wordsIn(lang).sheet_pair_title);
+      expect(v.pair_sheet?.title, lang).not.toBe("Pair someone");
+      expect(v.proven_senders?.sheet, lang).toBeDefined();
+      expect(v.replies?.sheet, lang).toBeDefined();
     }
     // Halt all's sheet and Resume's line, the same.
     w.agents.halts.set("t_acme|", { on: true, at: NOW.toISOString() });
@@ -6842,8 +6844,8 @@ describe("a door's switch sheets", () => {
     const haltIn = async (lang: string) => (await send(w, "GET", "/v1/halt", { token: "ana", headers: { "Accept-Language": lang } })).body;
     expect((await haltIn("de")).sheet).toBeDefined();
     const az = await haltIn("az");
-    expect(az.sheet).toBeUndefined();
-    expect(az.held_line).toBeUndefined();
+    expect(az.sheet?.title).toBe(wordsIn("az").sheet_halt_title);
+    expect(az.sheet?.title).not.toBe("Halt all");
   });
 
   it("serves a sheet for each setting and for pairing, with the taf's name and the door's limits", async () => {
