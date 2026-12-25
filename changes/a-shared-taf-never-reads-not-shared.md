@@ -1,0 +1,1 @@
+- **iPhone and iPad: a taf you've shared no longer says "Not shared" for a moment, or when your groups couldn't be read.** It says it's still reading, or that it couldn't and why. The sharing window shows who to choose only once it knows who has the taf, where it could open with nobody ticked. ([docs/accounts.md](../docs/accounts.md))

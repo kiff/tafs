@@ -1395,6 +1395,8 @@ final class AppModel: ObservableObject {
 
     /// When the people and groups were last read, this account; nil until they are.
     private var peopleLastRead: Date?
+    /// The groups and people are as KIFF gave them, and not empty for want of a read.
+    var peopleRead: Bool { peopleLastRead != nil }
     /// Who each taf is shared with, by its KIFF agent, as last read this account: the Overview's "· 1 person" lines.
     @Published private(set) var sharesByAgent: [String: [KIFFClient.Share]] = [:]
     /// When each agent's shares were last read.
