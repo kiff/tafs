@@ -545,7 +545,9 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
     if (!built.has(lang)) built.set(lang, (build(lang) ?? build("en"))!);
     return built.get(lang)!;
   };
-  for (const device of devices.filter(to)) {
+  const phones = devices.filter(to);
+  let gone = 0;
+  for (const device of phones) {
     const delivered = `alert#${tenant}#${eventID}#${device.token}`;
     const key = `sending#${tenant}#${eventID}#${device.token}`;
     if (await deps.held(delivered)) { already++; continue; }
@@ -560,11 +562,13 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
       failed++;
       continue;
     }
-    if (r === "gone") await deps.push.removeDevice(tenant, device.token);
+    if (r === "gone") { await deps.push.removeDevice(tenant, device.token); gone++; }
     else sent++;
     await deps.keep(delivered, done);
     await deps.release(key);
   }
+  // A computer waits on its person here, five minutes at most: how many of their phones were told, which can be none.
+  if (outcome === ASK_WAITING) console.log(JSON.stringify({ event: "ask_told", tenant, phones: phones.length, sent, gone, failed, sending, already }));
   if (failed > 0) throw new PushError(502, `Apple push didn't take the alert for ${failed} phone${failed === 1 ? "" : "s"}; try again`);
   if (sending > 0) throw new PushError(503, `the alert is still being sent to ${sending} phone${sending === 1 ? "" : "s"}; try again`);
   return already > 0 && sent === 0 ? { duplicate: true } : { sent };
