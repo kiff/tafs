@@ -1,0 +1,1 @@
+- **A connection's sheet, and the sheets behind a door's switches, Pause every start and Halt all, are in your language** if your app is in Azerbaijani, Bengali, Catalan, Greek, Hindi, Armenian, Georgian, Khmer, Lao, Macedonian, Mongolian, Nepali, Albanian, Serbian (Latin) or Turkmen. They read in English until now.

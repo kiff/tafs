@@ -10725,7 +10725,7 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
   return knobOf({
     name: taf.name,
     does: { label: taf.does ?? DOES[taf.job] ?? job?.name ?? taf.name, line: tafPurpose(taf, job) },
-    unscheduled: taf.unscheduled === true, schedule, doors: shownDoors, places: everyPlaceOf(taf), busy: schedule?.busy, followUps, tools, addDoor: manages,
+    unscheduled: taf.unscheduled === true, ...(taf.paused ? { paused: true } : {}), schedule, doors: shownDoors, places: everyPlaceOf(taf), busy: schedule?.busy, followUps, tools, addDoor: manages,
     ...(taf.appEvents ? { appEvents: taf.appEvents } : {}), ...(unansweredEvents.length ? { unansweredEvents } : {}), heard: await heardOf(deps, me.tenantID, taf.id),
     ...(taf.check ? { check: taf.check } : {}), ...(setting ? { setting } : {}), ...(live !== undefined ? { version: live } : {}), ...(shown !== undefined ? { shown } : {}),
     ...(live !== undefined && taf.knobs?.[String(live)] ? { live: taf.knobs[String(live)] } : {}),

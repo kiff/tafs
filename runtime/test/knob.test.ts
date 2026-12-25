@@ -102,6 +102,9 @@ describe("the dial", () => {
     const over = stop({ ...once, at: "2020-12-26T08:00:00Z", enabled: false });
     expect(over).toMatchObject({ on: false, state: "Once" });
     expect(over.words).not.toMatch(/paused/i);
+    // Its person paused it before that day: it says so, as Home does.
+    const stopped = knobOf({ ...base, setting: undefined, paused: true, schedule: { ...once, at: "2020-12-26T08:00:00Z", enabled: false } }).wakes.find((w) => w.kind === "schedule")!;
+    expect(stopped).toMatchObject({ on: false, state: "Paused", words: expect.stringMatching(/paused/i) });
   });
 
   it("a follow-up the taf set itself shows on Wakes it, with when it fires and how to remove it", () => {
@@ -298,6 +301,7 @@ describe("Pause every start's sheet", () => {
   it("serves it only in a language that has its words, never English in a partial language's place", () => {
     expect(knobOf({ ...base, lang: "de" }).pause_sheet?.title).not.toBe("Pause every start");
     expect(knobOf({ ...base, lang: "de" }).pause_sheet).toBeDefined();
-    for (const lang of ["az", "el", "hi"] as const) expect(knobOf({ ...base, lang }).pause_sheet, lang).toBeUndefined();
+    // The fifteen languages added since have it in their own words now, never English's.
+    for (const lang of ["az", "el", "hi"] as const) expect(knobOf({ ...base, lang }).pause_sheet?.title, lang).toBe(wordsIn(lang).sheet_pause_title);
   });
 });

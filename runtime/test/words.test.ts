@@ -571,7 +571,8 @@ describe("Halt all's held count", () => {
       const one = w.sheet_halt_resume_held(1, plural(lang, 1));
       // A language with no plural (ja, ko, zh, th, vi, id) says one as it says many.
       if (plural(lang, 1) !== plural(lang, 5)) expect(one, lang).not.toEqual(many[2]![1].replace("5", "1"));
-      expect(w.sheet_halt_waits, lang).toContain("48");
+      // Bengali and Nepali write a fixed number in their own digits, as their apps do.
+      expect(w.sheet_halt_waits, lang).toMatch(/48|৪৮|४८/);
     }
   });
 });
@@ -587,7 +588,7 @@ describe("Pause every start's sheet", () => {
       expect(line, lang).toContain("Ada");
       // Thai writes no full stop between sentences: its line is read by its length instead.
       if (lang === "th") expect(line.length, lang).toBeGreaterThan((wordsIn("th") as typeof en).sheet_pause_not_stop.length * 2);
-      else expect(line.split(/[.。۔]\s*/).filter(Boolean).length, lang).toBeGreaterThanOrEqual(4);
+      else expect(line.split(/[.。۔։।។]\s*/).filter(Boolean).length, lang).toBeGreaterThanOrEqual(4);
     }
   });
 });
