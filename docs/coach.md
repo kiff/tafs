@@ -1537,7 +1537,9 @@ paired Chromes (`chromes` in its connections answer, while the owner's own Chrom
 Coach never offers a taf in Chrome while it's off. Likewise a Hosted browser line, while planque's hosted
 browser is offered to the account (`browser: {pay}` in its connections answer): "- Hosted browser: offered;
 paying off: it never pays (no browse_pay)", or "it pays, each pay held for the
-owner"; anything but `pay: true` reads as paying off. `a-browser-taf@8` reads it: a taf on websites runs
+owner"; anything but `pay: true` reads as paying off. How buying from a shop goes is always said (`buyingLine`): that no
+taf on the account can, that each purchase asks, or in which currencies one may go by itself, which KIFF alone decides
+(`card_pays` of `purchases` in its `/v1/me`; absent, each asks). So Coach never promises what the account can't have. `a-browser-taf@8` reads it: a taf on websites runs
 there, never in the owner's Chrome; with paying off, no browse_pay, no browse_checkout asked (it reads the
 page with browse_read), no currency, and rules with no payment line, that rule coming before the one for a
 browser that pays; the owner signs in to a site in "this browser's" live view in the app, never "your
