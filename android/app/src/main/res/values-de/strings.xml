@@ -161,7 +161,7 @@
     <string name="approval_nothing_approved_request_kept_approve">Es wurde nichts genehmigt. Die Anfrage bleibt erhalten: Genehmige erneut, wenn du so weit bist.</string>
     <string name="approval_on_my_phone">Auf meinem Handy genehmigen</string>
     <string name="approval_open_settings">Einstellungen öffnen</string>
-    <string name="approval_phone_signed_out">Auf %1$s bist du von tafs abgemeldet. Melde dich dort wieder an und frag dann erneut.</string>
+    <string name="approval_phone_signed_out">Dein Telefon „%1$s“ ist abgemeldet. Melde dich dort wieder an und frag dann erneut.</string>
     <string name="approval_phone_signed_out_unnamed">Auf deinem Telefon bist du von tafs abgemeldet. Melde dich dort wieder an und frag dann erneut.</string>
     <string name="approval_prompt_approve_on_kiff">Bei KIFF genehmigen</string>
     <string name="approval_ready_approve">Dieses %1$s ist bereit, mit %2$s zu genehmigen.</string>

@@ -87,7 +87,7 @@
   "approval.nothing_approved_request_kept_approve": "Δεν εγκρίθηκε τίποτα. Το αίτημα κρατιέται: έγκρινε ξανά όταν θέλεις.",
   "approval.on_my_phone": "Έγκριση στο τηλέφωνό μου",
   "approval.open_settings": "Άνοιγμα ρυθμίσεων",
-  "approval.phone_signed_out": "Έχεις αποσυνδεθεί από το tafs στη συσκευή {device}. Συνδέσου ξανά εκεί και μετά ζήτησε ξανά.",
+  "approval.phone_signed_out": "Το τηλέφωνο «{device}» είναι αποσυνδεδεμένο. Συνδέσου ξανά εκεί και μετά ζήτησε ξανά.",
   "approval.phone_signed_out_unnamed": "Έχεις αποσυνδεθεί από το tafs στο τηλέφωνό σου. Συνδέσου ξανά εκεί και μετά ζήτησε ξανά.",
   "approval.prompt.approve_on_kiff": "Έγκριση στην KIFF",
   "approval.ready_approve": "Αυτό το {device} είναι έτοιμο να εγκρίνει με {either}.",

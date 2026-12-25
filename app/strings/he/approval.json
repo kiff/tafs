@@ -88,7 +88,7 @@
   "approval.nothing_approved_request_kept_approve": "שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב בכל עת.",
   "approval.on_my_phone": "אישור בטלפון שלי",
   "approval.open_settings": "פתיחת ההגדרות",
-  "approval.phone_signed_out": "אין חיבור ל-tafs ב-{device}. יש להתחבר שם שוב, ואז לבקש שוב.",
+  "approval.phone_signed_out": "בטלפון ״{device}״ אין חיבור. יש להתחבר שם שוב, ואז לבקש שוב.",
   "approval.phone_signed_out_unnamed": "אין חיבור ל-tafs בטלפון שלך. יש להתחבר שם שוב, ואז לבקש שוב.",
   "approval.prompt.approve_on_kiff": "אישור ב-KIFF",
   "approval.ready_approve": "ההתקן הזה ({device}) מוכן לאשר באמצעות {either}.",

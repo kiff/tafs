@@ -162,7 +162,7 @@
     <string name="approval_nothing_approved_request_kept_approve">שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב בכל עת.</string>
     <string name="approval_on_my_phone">אישור בטלפון שלי</string>
     <string name="approval_open_settings">פתיחת ההגדרות</string>
-    <string name="approval_phone_signed_out">אין חיבור ל-tafs ב-%1$s. יש להתחבר שם שוב, ואז לבקש שוב.</string>
+    <string name="approval_phone_signed_out">בטלפון ״%1$s״ אין חיבור. יש להתחבר שם שוב, ואז לבקש שוב.</string>
     <string name="approval_phone_signed_out_unnamed">אין חיבור ל-tafs בטלפון שלך. יש להתחבר שם שוב, ואז לבקש שוב.</string>
     <string name="approval_prompt_approve_on_kiff">אישור ב-KIFF</string>
     <string name="approval_ready_approve">ההתקן הזה (%1$s) מוכן לאשר באמצעות %2$s.</string>

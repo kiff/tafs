@@ -160,7 +160,7 @@
     <string name="approval_nothing_approved_request_kept_approve">Tidak ada yang disetujui. Permintaan tetap disimpan: setujui lagi saat Anda siap.</string>
     <string name="approval_on_my_phone">Setujui di ponsel saya</string>
     <string name="approval_open_settings">Buka pengaturan</string>
-    <string name="approval_phone_signed_out">Anda sudah keluar dari tafs di %1$s. Masuk lagi di sana, lalu minta lagi.</string>
+    <string name="approval_phone_signed_out">Ponsel “%1$s” Anda sudah keluar. Masuk lagi di sana, lalu minta lagi.</string>
     <string name="approval_phone_signed_out_unnamed">Anda sudah keluar dari tafs di ponsel Anda. Masuk lagi di sana, lalu minta lagi.</string>
     <string name="approval_prompt_approve_on_kiff">Setujui di KIFF</string>
     <string name="approval_ready_approve">%1$s ini siap menyetujui dengan %2$s.</string>

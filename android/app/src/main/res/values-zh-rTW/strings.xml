@@ -160,7 +160,7 @@
     <string name="approval_nothing_approved_request_kept_approve">未核准任何項目。請求仍保留：準備好時再次核准。</string>
     <string name="approval_on_my_phone">在我的手機上核准</string>
     <string name="approval_open_settings">開啟設定</string>
-    <string name="approval_phone_signed_out">您已在 %1$s 上登出 tafs。請在那裡重新登入，然後再次請求。</string>
+    <string name="approval_phone_signed_out">您的手機「%1$s」已登出。請在那裡重新登入，然後再次請求。</string>
     <string name="approval_phone_signed_out_unnamed">您已在手機上登出 tafs。請在那裡重新登入，然後再次請求。</string>
     <string name="approval_prompt_approve_on_kiff">在 KIFF 上核准</string>
     <string name="approval_ready_approve">這部%1$s已可用%2$s核准。</string>

@@ -88,7 +88,7 @@
   "approval.nothing_approved_request_kept_approve": "Ništa nije odobreno. Zahtjev je sačuvan: odobrite ponovno kad god želite.",
   "approval.on_my_phone": "Odobri na mojem telefonu",
   "approval.open_settings": "Otvorite postavke",
-  "approval.phone_signed_out": "Na uređaju {device} odjavljeni ste iz tafsa. Ondje se ponovno prijavite, a zatim zatražite ponovno.",
+  "approval.phone_signed_out": "Telefon „{device}” je odjavljen. Ondje se ponovno prijavite, a zatim zatražite ponovno.",
   "approval.phone_signed_out_unnamed": "Na vašem telefonu odjavljeni ste iz tafsa. Ondje se ponovno prijavite, a zatim zatražite ponovno.",
   "approval.prompt.approve_on_kiff": "Odobrite u KIFF-u",
   "approval.ready_approve": "Ovaj {device} spreman je za odobravanje: {either}.",

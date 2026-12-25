@@ -88,7 +88,7 @@
   "approval.nothing_approved_request_kept_approve": "Юу ч зөвшөөрөгдөөгүй. Хүсэлт хадгалагдсан: бэлэн болмогцоо дахин зөвшөөрнө үү.",
   "approval.on_my_phone": "Утсан дээрээ батлах",
   "approval.open_settings": "Тохиргоог нээх",
-  "approval.phone_signed_out": "{device} дээр та tafs-аас гарсан байна. Тэнд дахин нэвтэрч, дараа нь дахин хүснэ үү.",
+  "approval.phone_signed_out": "“{device}” утсан дээр та гарсан байна. Тэнд дахин нэвтэрч, дараа нь дахин хүснэ үү.",
   "approval.phone_signed_out_unnamed": "Таны утсан дээр та tafs-аас гарсан байна. Тэнд дахин нэвтэрч, дараа нь дахин хүснэ үү.",
   "approval.prompt.approve_on_kiff": "KIFF дээр зөвшөөрөх",
   "approval.ready_approve": "Энэ {device} {either}-ээр зөвшөөрөхөд бэлэн байна.",
