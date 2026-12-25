@@ -216,6 +216,30 @@ one any more) answers `failed: <app> is connected; KIFF didn't issue the taf's C
 its Card alone`. Either way Coach's next card asks the `cards` step, with the Card's limits on screen. Before Approve, the card already says which it is (`signs: {card, words?}`, [chat.md](chat.md)),
 so the apps never draw the Card as signed on a fingerprint that signs the connection alone.
 
+**A version and its Card together.** A new version of a taf that brings a Card is two requests to two services: the
+switch, at tafs cloud, and the confirm of the Card's draft, at KIFF. A phone that signed them one after the other asked
+twice for the same lines, and the taf stood stopped between the two. Now one fingerprint signs both:
+
+1. The phone asks `POST /v1/tafs/{id}/versions/{n}/ready` before it draws the card. With `together: true` it reads the
+   named draft from KIFF, at the named version, and draws that. With `false` it signs the switch alone, says nothing of
+   the Card's lines above that yes, and the Card's own yes comes next.
+2. It builds the two requests, with one `signed_at`: `POST /v1/tafs/{id}/versions/{n}/switch` with the body it sends, and
+   `POST /v1/me/agent-drafts/{draft}/confirm` with the body `{"version":"<version>","after_with":true}`, to the byte.
+   It signs their two hashes once, with the approval key: never an approval window.
+3. It sends one request, the switch. `KIFF-Device-Signature: t={signed_at},v3={signature},with=sha256:{hash of the
+   confirm}` is the switch's own half, and `Kiff-Confirm-Signature: t={signed_at},v3={signature},with=sha256:{hash of the
+   switch}` is KIFF's.
+
+tafs cloud writes the confirm itself, from the draft as KIFF serves it, and compares both hashes before either half is
+used, so it can't pass on a Card that its person didn't sign. `after_with` has KIFF take the confirm only once the
+switch's own signature was taken, on the same account and from the same person. The order is a switch's: the taf stops,
+KIFF takes the Card, the version goes live. Where the switch is refused KIFF is sent no confirm, and where KIFF refuses the
+Card the switch ends and the version that was at work goes on. The signatures are kept nowhere and are in no log line.
+
+What stays two: a phone from before this; a Card that connects an app, since KIFF signs a connection alone; a version with
+a Slack door still to be made, since that's a third request; one whose check moves to another read, since its person is
+shown that read first; and a computer that signs with a passkey of its own.
+
 **Until this ships:** an approval card whose connection is already connected never repeats
 the connection's text. tafs cloud marks it on Coach's approval component in the conversation
 (`connection: {done: true, words: "GitHub is connected (read only)"}`), and the apps draw only
