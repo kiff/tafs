@@ -55,6 +55,14 @@ class NoAppLinesTest {
     assertEquals("card_words_missing", AppModel.noAppRefused(card(), draft(cards = unworded)))
   }
 
+  /** tafs cloud's text is what it says of a draft with no Card: beside KIFF's Cards it isn't so, and nobody signs over it. */
+  @Test fun aTextBesideCardsIsNeverApproved() {
+    val text = card("It has no Card, so it can't move money.")
+    assertNull(AppModel.noAppApprovable(text, draft()))
+    assertEquals("text_beside_cards", AppModel.noAppRefused(text, draft()))
+    assertNotNull("the same Cards with no text of tafs cloud's are approved", AppModel.noAppApprovable(card(), draft()))
+  }
+
   @Test fun noCardAndNoTextIsNothingToApprove() {
     assertNull(AppModel.noAppApprovable(card(), draft(cards = "[]", categoryLines = null)))
     assertEquals("no_text_no_card", AppModel.noAppRefused(card(), draft(cards = "[]", categoryLines = null)))

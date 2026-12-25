@@ -480,8 +480,19 @@ data class AgentDraft(
    * version, so the approval signs them as it signs the draft.
    */
   @SerialName("category_lines") @Serializable(with = DraftLines::class) val lines: List<DraftLine>? = null,
+  /** KIFF's own title for the draft, in the reader's words (`card_title`): what a computer's ask for it is headed by. */
+  @SerialName("card_title") val cardTitle: String? = null,
+  /** What confirming it also connects, as KIFF keeps it with the draft (`connections`): each one is said by a line of KIFF's. */
+  val connections: List<kotlinx.serialization.json.JsonElement>? = null,
 ) {
   val confirmed: Boolean get() = status == "confirmed"
+
+  /**
+   * A connection the draft makes without KIFF's line for it: fewer "connection" lines than connections, or no lines at all. A
+   * yes that connects an app is given only on a card that says which app; such a draft is never approved here.
+   */
+  val connectsUnworded: Boolean
+    get() = connections.orEmpty().size > lines.orEmpty().count { it.category == "connection" }
 
   /** KIFF took the owner's signature for it: confirmed, or confirmed and its key claimed since. */
   val signed: Boolean get() = status == "confirmed" || status == "claimed"

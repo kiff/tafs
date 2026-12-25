@@ -30,7 +30,7 @@ LOCALES = ["en-US", "de-DE", "fr-FR", "es-ES", "es-419", "it-IT", "pt-PT", "pt-B
 NOTES_MAX = 500  # Play's limit for a release note, per language.
 # From 186, a phone version's notes are in every language the store listing has: the folders under play/listing/ (a test
 # holds the two equal). Older versions and the watch keep LOCALES, as their notes were written.
-NOTES_LOCALES = ["de-DE", "en-AU", "en-CA", "en-GB", "en-US", "es-419", "es-ES", "fr-FR", "it-IT", "ja-JP", "ko-KR", "nl-NL",
+NOTES_LOCALES = ["de-DE", "en-AU", "en-CA", "en-US", "es-419", "es-ES", "fr-FR", "it-IT", "ja-JP", "ko-KR", "nl-NL",
                  "pl-PL", "pt-BR", "pt-PT", "zh-TW"]
 NOTES_FROM = 186
 

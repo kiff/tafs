@@ -1058,7 +1058,9 @@ private fun NoAppApproval(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft
   when {
     words != null -> {
       Text(words.title, style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag(NO_APP_TITLE))
-      words.text?.let { Text(it, style = scaled(14, color = Theme.ink), modifier = Modifier.testTag(NO_APP_TEXT)) }
+      // tafs cloud's text is said of a draft with no Card: beside KIFF's Cards it isn't so, and isn't drawn.
+      val beside = words.text != null && !draft?.cards.isNullOrEmpty()
+      if (!beside) words.text?.let { Text(it, style = scaled(14, color = Theme.ink), modifier = Modifier.testTag(NO_APP_TEXT)) }
       ServedWords(c)
       // Its Cards, in KIFF's own lines (a phone line's number and price): what the fingerprint signs, drawn as any Card's.
       if (draft != null && !draft.cards.isNullOrEmpty() && noAppOffered(c, draft) != null) Box(Modifier.testTag(NO_APP_CARDS)) { DraftCardsView(draft) }
@@ -1069,6 +1071,8 @@ private fun NoAppApproval(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft
         id == null -> Unit
         draft == null && state.draftErrors[id] != null -> DraftNotRead(state.draftErrors.getValue(id)) { actions.loadDraft(id) }
         draft == null -> Text(CoachWords.READING_KIFF_WORDS, style = scaled(13, color = Theme.soft))
+        // A text beside Cards: the card can't be read whole, so no Approve, its words, and Try again.
+        beside -> DraftNotRead(Words.Connect.approveNotRead(why = Words.Error.onOurSide), NO_APP_TEXT_BESIDE_CARDS) { actions.loadDraft(id) }
         noAppOffered(c, draft) == null -> Text(bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(NO_APP_DRAFT_DIFFERS))
       }
     }
@@ -1126,6 +1130,9 @@ private fun ServedWords(c: SetupComponent) {
 internal const val NO_APP_TEXT = "approval.no-app-text"
 internal const val NO_APP_CARDS = "approval.no-app-cards"
 internal const val NO_APP_DRAFT_DIFFERS = "approval.no-app-draft-differs"
+
+/** A no-app card with tafs cloud's text beside KIFF's Cards: not read whole, so no Approve, said with Try again. */
+internal const val NO_APP_TEXT_BESIDE_CARDS = "approval.no-app-text-beside-cards"
 
 /** A no-app card tafs cloud marked as nothing to sign: said at once ([AppModel.unsignableNoAppCard]). */
 internal const val NO_APP_UNSIGNABLE = "approval.no-app-unsignable"

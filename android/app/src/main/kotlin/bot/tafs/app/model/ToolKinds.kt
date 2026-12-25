@@ -184,7 +184,9 @@ object ToolKinds {
   /**
    * The rows by kind, reads first and money last, and within a kind by what KIFF serves for their calls (its gate, the values it
    * holds for, and for an access gate what the other calls get), so one heading never holds two rules: a refund that asks and a
-   * lookup that's closed are two headings, and so are two asks that hold for different values.
+   * lookup that's closed are two headings, and so are two asks that hold for different values. A row's own gate is in the key
+   * too: two tools headed by their other calls alike, whose access calls ask on one and are closed on the other, are two groups,
+   * since a group draws its first row's access line for all of it.
    */
   fun groups(rows: List<ToolKindRow>): List<Pair<ToolKind, List<ToolKindRow>>> =
     ToolKind.entries.flatMap { k ->
@@ -193,7 +195,7 @@ object ToolKinds {
         // the person's word makes it count as a read.
         // Headed by what the tool's ordinary calls get, where KIFF says (headGate, headKind).
         rows.filter { headKind(it, if (it.saidReads) it.toolClass else it.kind) == k && headGate(it) == gate }
-          .groupBy { listOf(it.gateWhen, it.access, it.gateElse, it.guardLimit) }.values
+          .groupBy { listOf(it.gate, it.gateWhen, it.access, it.gateElse, it.guardLimit) }.values
           .map { k to it }
       }
     }

@@ -6209,7 +6209,7 @@ class AppModel(
     val unchecked = mutableSetOf<String>()
     val frames = asks.mapNotNull { ask -> askFrame(ask, unchecked)?.let { ask.id to it } }.toMap()
     if (generation != accountGeneration) return
-    runCatching { android.util.Log.i(ASKS_LOG, "asks read: ${asks.size} open, ${frames.size} drawn") }
+    runCatching { android.util.Log.i(ASKS_LOG, "asks read: ${asks.size} open, ${frames.size} ready") }
     _askFrames.value = frames
     _askUnchecked.value = unchecked
     _asks.value = asks
@@ -10275,7 +10275,7 @@ class AppModel(
         val now = clock()
         val rule = taf.card.rules.firstOrNull { it.action == proposed.action }
         val call = HeldCall(tafId = tafId, proposed = proposed, reason = decision.reason, heldAt = now,
-          expiresAt = now.plus(Duration.ofMinutes(10)), nextSteps = rule?.nextSteps ?: emptyList())
+          expiresAt = now.plus(Duration.ofDays(1)), nextSteps = rule?.nextSteps ?: emptyList())
         _state.update { it.copy(held = listOf(call) + it.held) }
         update(taf.copy(state = TafState.waiting, now = Words.Taf.Now.waitingOn(summary = proposed.summary)))
         log(tafId, RecordEntry.Kind.held, Words.Record.held(summary = proposed.summary), decision.reason, proposed)
@@ -13739,7 +13739,8 @@ class AppModel(
     fun noAppApprovable(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft?): NoAppWords? {
       val words = noAppWords(c) ?: return null
       if (!noAppDraft(draft, c.draft, words.draftVersion)) return null
-      return words.takeIf { it.text != null || !draft?.cards.isNullOrEmpty() }
+      // tafs cloud's text is what it says of a draft with no Card; beside Cards it isn't so, and nobody signs over it.
+      return words.takeIf { if (draft?.cards.isNullOrEmpty()) it.text != null else it.text == null }
     }
 
     /**
@@ -13770,6 +13771,7 @@ class AppModel(
         draft.version.isBlank() || draft.version != words.draftVersion -> "version"
         draft.cards == null -> "cards_not_read"
         draft.cards.isEmpty() -> if (words.text == null) "no_text_no_card" else null
+        words.text != null -> "text_beside_cards"
         draft.lines == null -> "lines_not_read"
         draft.opensUnworded -> "card_words_missing"
         else -> null
