@@ -122,6 +122,7 @@ export const sk: Words = {
   approval_out_of_date: "To, čo máte schváliť, sa od zobrazenia zmenilo. Nič sa neschválilo. Prečítajte si to znova a potom schváľte.",
   approval_words_unread: "Znenie KIFF pre toto pripojenie ešte nebolo prečítané. Prečítajte si to znova a potom schváľte.",
   approval_already: "Už schválené",
+  approval_gone: "Táto žiadosť už nie je otvorená, takže tu nie je čo schváliť. Ak ju stále chcete, požiadajte Coacha znova.",
   approval_nothing_new: (vendor: string) => `${vendor} je už pripojené. Nie je čo nové schvaľovať, takže nič nebolo schválené.`,
   approval_digest_mismatch: "Táto žiadosť nezodpovedá tomu, o čo žiada. Nič nebolo schválené.",
   approval_no_grant: "Pripojenie s týmto ID neexistuje.",

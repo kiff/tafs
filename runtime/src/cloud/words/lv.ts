@@ -122,6 +122,7 @@ export const lv: Words = {
   approval_out_of_date: "Tas, ko tev lūdz apstiprināt, ir mainījies kopš tā parādīšanas. Nekas netika apstiprināts. Izlasi to vēlreiz un tad apstiprini.",
   approval_words_unread: "KIFF formulējums šim savienojumam vēl nav izlasīts. Izlasi to vēlreiz un tad apstiprini.",
   approval_already: "Jau apstiprināts",
+  approval_gone: "Šis pieprasījums vairs nav atvērts, tāpēc šeit nav ko apstiprināt. Ja tas tev joprojām vajadzīgs, palūdz Coach vēlreiz.",
   approval_nothing_new: (vendor: string) => `${vendor} jau ir pievienots. Nav nekā jauna, ko apstiprināt, tāpēc nekas netika apstiprināts.`,
   approval_digest_mismatch: "Šis pieprasījums neatbilst tam, ko tas lūdz. Nekas netika apstiprināts.",
   approval_no_grant: "Savienojuma ar šādu ID nav.",

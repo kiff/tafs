@@ -129,6 +129,7 @@ export const de: Words = {
   approval_out_of_date: "Was du genehmigen sollst, hat sich geändert, seit es angezeigt wurde. Nichts wurde genehmigt. Lies es noch einmal, dann genehmige.",
   approval_words_unread: "KIFFs Text zu dieser Verbindung ist noch nicht gelesen. Lies sie noch einmal, dann genehmige.",
   approval_already: "Bereits genehmigt",
+  approval_gone: "Diese Anfrage ist nicht mehr offen, hier gibt es also nichts zu genehmigen. Frag Coach erneut, wenn du sie noch willst.",
   approval_nothing_new: (vendor: string) => `${vendor} ist bereits verbunden. Es gibt nichts Neues zu genehmigen, also wurde nichts genehmigt.`,
   approval_digest_mismatch: "Diese Anfrage passt nicht zu dem, worum sie bittet. Es wurde nichts genehmigt.",
   approval_no_grant: "Es gibt keine Verbindung mit dieser ID.",

@@ -129,6 +129,7 @@ export const pl: Words = {
   approval_out_of_date: "To, co masz zatwierdzić, zmieniło się od chwili wyświetlenia. Nic nie zostało zatwierdzone. Przeczytaj to ponownie, a potem zatwierdź.",
   approval_words_unread: "Tekst KIFF dla tego połączenia nie został jeszcze odczytany. Przeczytaj ponownie, a potem zatwierdź.",
   approval_already: "Już zatwierdzone",
+  approval_gone: "Ta prośba nie jest już otwarta, więc nie ma tu nic do zatwierdzenia. Jeśli nadal tego chcesz, poproś Coacha ponownie.",
   approval_nothing_new: (vendor: string) => `Połączenie z ${vendor} już istnieje. Nie ma nic nowego do zatwierdzenia, więc nic nie zostało zatwierdzone.`,
   approval_digest_mismatch: "Ta prośba nie zgadza się z tym, o co prosi. Nic nie zostało zatwierdzone.",
   approval_no_grant: "Nie ma połączenia o tym identyfikatorze.",

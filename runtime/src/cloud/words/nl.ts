@@ -129,6 +129,7 @@ export const nl: Words = {
   approval_out_of_date: "Wat je moet goedkeuren is veranderd sinds het werd getoond. Er is niets goedgekeurd. Lees het opnieuw en keur het dan goed.",
   approval_words_unread: "De tekst van KIFF voor deze koppeling is nog niet gelezen. Lees hem opnieuw en keur hem dan goed.",
   approval_already: "Al goedgekeurd",
+  approval_gone: "Dit verzoek staat niet meer open, dus hier valt niets goed te keuren. Vraag het Coach opnieuw als je het nog wilt.",
   approval_nothing_new: (vendor: string) => `${vendor} is al gekoppeld. Er is niets nieuws om goed te keuren, dus er is niets goedgekeurd.`,
   approval_digest_mismatch: "Dit verzoek klopt niet met wat het vraagt. Er is niets goedgekeurd.",
   approval_no_grant: "Er is geen koppeling met die id.",

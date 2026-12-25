@@ -48,6 +48,7 @@ export const he: Partial<Words> = {
   approval_out_of_date: "מה שמבקשים ממך לאשר השתנה מאז שהוצג. שום דבר לא אושר. יש לקרוא שוב ואז לאשר.",
   approval_words_unread: "המילים של KIFF לחיבור הזה עוד לא נקראו. יש לקרוא שוב ואז לאשר.",
   approval_already: "כבר אושר",
+  approval_gone: "הבקשה הזו כבר לא פתוחה, כך שאין כאן מה לאשר. אפשר לבקש שוב מ-Coach אם עדיין רוצים בה.",
   approval_nothing_new: (vendor) => `${vendor} כבר מחובר. אין שום דבר חדש לאשר, ולכן שום דבר לא אושר.`,
   approval_digest_mismatch: "הבקשה הזו לא תואמת את מה שהיא מבקשת. שום דבר לא אושר.",
   approval_no_grant: "אין חיבור עם המזהה הזה.",

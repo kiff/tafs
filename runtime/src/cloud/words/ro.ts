@@ -122,6 +122,7 @@ export const ro: Words = {
   approval_out_of_date: "Ceea ce vi se cere să aprobați s-a schimbat de când a fost afișat. Nu s-a aprobat nimic. Citiți din nou, apoi aprobați.",
   approval_words_unread: "Formularea KIFF pentru această conexiune nu a fost încă citită. Citiți din nou, apoi aprobați.",
   approval_already: "Deja aprobat",
+  approval_gone: "Această solicitare nu mai este deschisă, așa că aici nu este nimic de aprobat. Cereți-i din nou lui Coach dacă o mai doriți.",
   approval_nothing_new: (vendor: string) => `${vendor} este deja conectat. Nu e nimic nou de aprobat, așa că nu s-a aprobat nimic.`,
   approval_digest_mismatch: "Această cerere nu corespunde cu ceea ce solicită. Nu s-a aprobat nimic.",
   approval_no_grant: "Nu există nicio conexiune cu acest ID.",

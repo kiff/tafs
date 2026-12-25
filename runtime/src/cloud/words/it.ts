@@ -129,6 +129,7 @@ export const it: Words = {
   approval_out_of_date: "Ciò che devi approvare è cambiato da quando è stato mostrato. Non è stato approvato nulla. Rileggilo, poi approva.",
   approval_words_unread: "Il testo di KIFF per questo collegamento non è ancora stato letto. Rileggilo, poi approva.",
   approval_already: "Già approvato",
+  approval_gone: "Questa richiesta non è più aperta, quindi qui non c'è nulla da approvare. Chiedi di nuovo a Coach se la vuoi ancora.",
   approval_nothing_new: (vendor: string) => `${vendor} è già collegato. Non c'è niente di nuovo da approvare, quindi non è stato approvato nulla.`,
   approval_digest_mismatch: "Questa richiesta non corrisponde a ciò che chiede. Non è stato approvato nulla.",
   approval_no_grant: "Non c'è nessun collegamento con quell'id.",

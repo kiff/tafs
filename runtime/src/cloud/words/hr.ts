@@ -122,6 +122,7 @@ export const hr: Words = {
   approval_out_of_date: "Ono što se od vas traži da odobrite promijenilo se otkad je prikazano. Ništa nije odobreno. Pročitajte ponovno, pa odobrite.",
   approval_words_unread: "KIFF-ov tekst za ovu vezu još nije pročitan. Pročitajte ponovno, pa odobrite.",
   approval_already: "Već odobreno",
+  approval_gone: "Ovaj zahtjev više nije otvoren, pa ovdje nema što odobriti. Ako ga još želite, zamolite Coacha ponovno.",
   approval_nothing_new: (vendor: string) => `${vendor} je već povezan. Nema ničega novog za odobriti, pa ništa nije odobreno.`,
   approval_digest_mismatch: "Ovaj zahtjev ne odgovara onome što traži. Ništa nije odobreno.",
   approval_no_grant: "Ne postoji veza s tim ID-jem.",

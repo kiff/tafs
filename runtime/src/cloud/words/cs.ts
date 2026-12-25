@@ -122,6 +122,7 @@ export const cs: Words = {
   approval_out_of_date: "To, co máte schválit, se od zobrazení změnilo. Nic se neschválilo. Přečtěte si to znovu a pak schvalte.",
   approval_words_unread: "Znění KIFF pro toto připojení ještě nebylo přečteno. Přečtěte si to znovu a pak schvalte.",
   approval_already: "Už schváleno",
+  approval_gone: "Tato žádost už není otevřená, takže tu není co schválit. Pokud ji stále chcete, požádejte Coache znovu.",
   approval_nothing_new: (vendor: string) => `${vendor} je už připojeno. Není co nového schvalovat, takže nic nebylo schváleno.`,
   approval_digest_mismatch: "Tato žádost neodpovídá tomu, o co žádá. Nic nebylo schváleno.",
   approval_no_grant: "Připojení s tímto ID neexistuje.",

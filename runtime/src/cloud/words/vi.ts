@@ -122,6 +122,7 @@ export const vi: Words = {
   approval_out_of_date: "Nội dung bạn được yêu cầu phê duyệt đã thay đổi kể từ lúc hiển thị. Không có gì được phê duyệt. Hãy đọc lại, rồi phê duyệt.",
   approval_words_unread: "Cách diễn đạt của KIFF cho kết nối này chưa được đọc. Hãy đọc lại, rồi phê duyệt.",
   approval_already: "Đã phê duyệt",
+  approval_gone: "Yêu cầu này không còn mở nữa, nên ở đây không có gì để phê duyệt. Nếu bạn vẫn muốn, hãy nhờ Coach lại.",
   approval_nothing_new: (vendor: string) => `${vendor} đã được kết nối. Không có gì mới để phê duyệt, nên chưa có gì được phê duyệt.`,
   approval_digest_mismatch: "Yêu cầu này không khớp với nội dung nó đề nghị. Chưa có gì được phê duyệt.",
   approval_no_grant: "Không có kết nối nào với mã đó.",
