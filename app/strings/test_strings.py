@@ -351,6 +351,16 @@ class SharedWords(unittest.TestCase):
         for lang in self.langs["shipped"]:
             self.assertEqual(sorted(set(self.source) - set(self.lines[lang])), [], lang)
 
+    def test_a_language_not_yet_shipped_lacks_only_the_keys_waits_json_names(self):
+        # A language in all and not shipped (Greek) is drawn nowhere yet, so a key written in every shipped language
+        # and not in it passes every other check: waits.json names what it lacks, and only that.
+        with open(os.path.join(HERE, "waits.json"), encoding="utf-8") as f:
+            waits = json.load(f)
+        pending = [lang for lang in self.langs["all"] if lang not in self.langs["shipped"]]
+        self.assertEqual(sorted(k for k in waits if k != "about"), sorted(lang for lang in pending if waits.get(lang)))
+        for lang in pending:
+            self.assertEqual(sorted(set(self.source) - set(self.lines[lang])), sorted(waits.get(lang, [])), lang)
+
     def test_a_call_turns_labels_name_no_taf_in_any_language(self):
         # A call's turns in the chat (docs/voice.md, What is kept): the voice's turn is labelled as the voice's, never with the
         # taf's name, so nobody reads it as the taf's answer; and the mark on every spoken turn is one plain line.
