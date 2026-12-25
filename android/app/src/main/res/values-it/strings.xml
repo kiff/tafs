@@ -161,7 +161,7 @@
     <string name="approval_nothing_approved_request_kept_approve">Non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi.</string>
     <string name="approval_on_my_phone">Approva sul mio telefono</string>
     <string name="approval_open_settings">Apri impostazioni</string>
-    <string name="approval_phone_signed_out">La sessione di tafs su %1$s è chiusa. Accedi di nuovo lì, poi chiedi di nuovo.</string>
+    <string name="approval_phone_signed_out">Sul tuo telefono «%1$s» la sessione è chiusa. Accedi di nuovo lì, poi chiedi di nuovo.</string>
     <string name="approval_phone_signed_out_unnamed">La sessione di tafs sul tuo telefono è chiusa. Accedi di nuovo lì, poi chiedi di nuovo.</string>
     <string name="approval_prompt_approve_on_kiff">Approva su KIFF</string>
     <string name="approval_ready_approve">Questo %1$s è pronto ad approvare con %2$s.</string>

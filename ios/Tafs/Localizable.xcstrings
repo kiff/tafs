@@ -42456,259 +42456,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تم تسجيل خروجك من tafs على %1$@. سجّل الدخول هناك مرة أخرى، ثم اطلب مرة أخرى."
+            "value": "تم تسجيل خروجك على هاتفك «%1$@». سجّل الدخول هناك مرة أخرى، ثم اطلب مرة أخرى."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ cihazında tafs-dan çıxmısınız. Orada yenidən daxil olun, sonra yenidən istəyin."
+            "value": "“%1$@” telefonunuzda hesabdan çıxmısınız. Orada yenidən daxil olun, sonra yenidən istəyin."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Излезли сте от tafs на %1$@. Влезте отново там, после поискайте отново."
+            "value": "На телефона „%1$@“ сте излезли от профила си. Влезте отново там, после поискайте отново."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@-এ আপনি tafs থেকে সাইন আউট হয়ে গেছেন। সেখানে আবার সাইন ইন করুন, তারপর আবার চান।"
+            "value": "আপনার ফোন “%1$@” সাইন আউট হয়ে আছে। সেখানে আবার সাইন ইন করুন, তারপর আবার চান।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Has tancat la sessió de tafs a %1$@. Torna-hi a iniciar la sessió i després torna a demanar."
+            "value": "El teu telèfon «%1$@» té la sessió tancada. Torna-hi a iniciar la sessió i després torna a demanar."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "V zařízení %1$@ jste odhlášeni z tafs. Přihlaste se tam znovu a pak požádejte znovu."
+            "value": "Telefon „%1$@“ je odhlášený. Přihlaste se tam znovu a pak požádejte znovu."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf %1$@ bist du von tafs abgemeldet. Melde dich dort wieder an und frag dann erneut."
+            "value": "Dein Telefon „%1$@“ ist abgemeldet. Melde dich dort wieder an und frag dann erneut."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You're signed out of tafs on %1$@. Sign in there again, then ask again."
+            "value": "Your phone “%1$@” is signed out. Sign in there again, then ask again."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Has cerrado sesión en tafs en %1$@. Vuelve a iniciar sesión allí y luego vuelve a pedirlo."
+            "value": "Tu teléfono «%1$@» tiene la sesión cerrada. Vuelve a iniciar sesión allí y luego vuelve a pedirlo."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oled seadmes %1$@ tafsist välja logitud. Logi seal uuesti sisse ja küsi siis uuesti."
+            "value": "Telefon „%1$@“ on välja logitud. Logi seal uuesti sisse ja küsi siis uuesti."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La session tafs est fermée sur l'appareil %1$@. Reconnectez-vous-y, puis redemandez."
+            "value": "La session est fermée sur votre téléphone « %1$@ ». Reconnectez-vous-y, puis redemandez."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אין חיבור ל-tafs ב-%1$@. יש להתחבר שם שוב, ואז לבקש שוב."
+            "value": "בטלפון ״%1$@״ אין חיבור. יש להתחבר שם שוב, ואז לבקש שוב."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ पर आप tafs से साइन आउट हैं। वहाँ फिर से साइन इन करें, फिर दोबारा माँगें।"
+            "value": "आपका फ़ोन “%1$@” साइन आउट है। वहाँ फिर से साइन इन करें, फिर दोबारा माँगें।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Na uređaju %1$@ odjavljeni ste iz tafsa. Ondje se ponovno prijavite, a zatim zatražite ponovno."
+            "value": "Telefon „%1$@” je odjavljen. Ondje se ponovno prijavite, a zatim zatražite ponovno."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ezen ki vagy jelentkezve a tafsból: %1$@. Jelentkezz be ott újra, aztán kérd újra."
+            "value": "Ki vagy jelentkezve ezen a telefonon: „%1$@”. Jelentkezz be ott újra, aztán kérd újra."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ սարքում դուք դուրս եք եկել tafs-ից։ Կրկին մուտք գործեք այնտեղ, ապա կրկին խնդրեք։"
+            "value": "«%1$@» հեռախոսում դուրս եք եկել հաշվից։ Կրկին մուտք գործեք այնտեղ, ապա կրկին խնդրեք։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anda sudah keluar dari tafs di %1$@. Masuk lagi di sana, lalu minta lagi."
+            "value": "Ponsel “%1$@” Anda sudah keluar. Masuk lagi di sana, lalu minta lagi."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La sessione di tafs su %1$@ è chiusa. Accedi di nuovo lì, poi chiedi di nuovo."
+            "value": "Sul tuo telefono «%1$@» la sessione è chiusa. Accedi di nuovo lì, poi chiedi di nuovo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ で tafs からサインアウトしています。そこでもう一度サインインしてから、もう一度依頼してください。"
+            "value": "スマートフォン「%1$@」はサインアウトしています。そこでもう一度サインインしてから、もう一度依頼してください。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "მოწყობილობაზე %1$@ tafs-იდან გამოსული ხართ. იქ ხელახლა შედით, შემდეგ კვლავ ითხოვეთ."
+            "value": "ტელეფონზე „%1$@“ ანგარიშიდან გამოსული ხართ. იქ ხელახლა შედით, შემდეგ კვლავ ითხოვეთ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "អ្នកបានចាកចេញពី tafs នៅលើ %1$@។ ចូលនៅទីនោះម្តងទៀត បន្ទាប់មកស្នើម្តងទៀត។"
+            "value": "ទូរសព្ទ “%1$@” របស់អ្នកបានចាកចេញ។ ចូលនៅទីនោះម្តងទៀត បន្ទាប់មកស្នើម្តងទៀត។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@에서 tafs에서 로그아웃되었습니다. 그곳에서 다시 로그인한 다음 다시 요청하세요."
+            "value": "‘%1$@’ 휴대폰에서 로그아웃되었습니다. 그곳에서 다시 로그인한 다음 다시 요청하세요."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ທ່ານອອກຈາກ tafs ໃນ %1$@ ແລ້ວ. ເຂົ້າສູ່ລະບົບຢູ່ບ່ອນນັ້ນອີກຄັ້ງ, ແລ້ວຂໍອີກຄັ້ງ."
+            "value": "ໂທລະສັບ “%1$@” ຂອງທ່ານອອກຈາກລະບົບແລ້ວ. ເຂົ້າສູ່ລະບົບຢູ່ບ່ອນນັ້ນອີກຄັ້ງ, ແລ້ວຂໍອີກຄັ້ງ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Įrenginyje %1$@ esate atsijungę nuo tafs. Ten vėl prisijunkite, tada paprašykite dar kartą."
+            "value": "Telefone „%1$@“ esate atsijungę. Ten vėl prisijunkite, tada paprašykite dar kartą."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ierīcē %1$@ tafs sesija ir beigusies. Pieraksties tur vēlreiz un tad lūdz vēlreiz."
+            "value": "Tālrunī „%1$@“ sesija ir beigusies. Pieraksties tur vēlreiz un tad lūdz vēlreiz."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сесијата на tafs на %1$@ е затворена. Најави се таму повторно, а потоа побарај повторно."
+            "value": "Телефонот „%1$@“ е одјавен. Најави се таму повторно, а потоа побарај повторно."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ дээр та tafs-аас гарсан байна. Тэнд дахин нэвтэрч, дараа нь дахин хүснэ үү."
+            "value": "“%1$@” утсан дээр та гарсан байна. Тэнд дахин нэвтэрч, дараа нь дахин хүснэ үү."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ मा तपाईं tafs बाट साइन आउट हुनुहुन्छ। त्यहाँ फेरि साइन इन गर्नुहोस्, अनि फेरि माग्नुहोस्।"
+            "value": "तपाईंको फोन “%1$@” साइन आउट छ। त्यहाँ फेरि साइन इन गर्नुहोस्, अनि फेरि माग्नुहोस्।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je bent afgemeld bij tafs op %1$@. Meld je daar opnieuw aan en vraag het dan opnieuw."
+            "value": "Je telefoon ‘%1$@’ is afgemeld. Meld je daar opnieuw aan en vraag het dan opnieuw."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sesja tafs na urządzeniu %1$@ została zakończona. Zaloguj się tam ponownie, a potem poproś ponownie."
+            "value": "Na telefonie „%1$@” nastąpiło wylogowanie. Zaloguj się tam ponownie, a potem poproś ponownie."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terminou a sessão do tafs em %1$@. Inicie sessão lá novamente e depois peça de novo."
+            "value": "O seu telemóvel «%1$@» tem a sessão terminada. Inicie sessão lá novamente e depois peça de novo."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terminou a sessão do tafs em %1$@. Inicie sessão lá novamente e depois peça de novo."
+            "value": "O seu telemóvel «%1$@» tem a sessão terminada. Inicie sessão lá novamente e depois peça de novo."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sesiunea tafs de pe %1$@ s-a încheiat. Conectați-vă din nou acolo, apoi cereți din nou."
+            "value": "Telefonul „%1$@” este deconectat. Conectați-vă din nou acolo, apoi cereți din nou."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "V zariadení %1$@ ste odhlásení z tafs. Prihláste sa tam znova a potom požiadajte znova."
+            "value": "Telefón „%1$@“ je odhlásený. Prihláste sa tam znova a potom požiadajte znova."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "V napravi %1$@ ste odjavljeni iz tafs. Tam se znova prijavite in nato prosite znova."
+            "value": "Telefon »%1$@« je odjavljen. Tam se znova prijavite in nato prosite znova."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keni dalë nga tafs te pajisja %1$@. Hyni përsëri atje, pastaj kërkoni përsëri."
+            "value": "Në telefonin “%1$@” keni dalë nga llogaria. Hyni përsëri atje, pastaj kërkoni përsëri."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Na uređaju %1$@ ste odjavljeni iz tafs-a. Tamo se ponovo prijavite, pa zatražite ponovo."
+            "value": "Telefon „%1$@“ je odjavljen. Tamo se ponovo prijavite, pa zatražite ponovo."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "คุณออกจากระบบ tafs บน %1$@ แล้ว ลงชื่อเข้าใช้ที่นั่นอีกครั้ง แล้วขออีกครั้ง"
+            "value": "โทรศัพท์ “%1$@” ของคุณออกจากระบบแล้ว ลงชื่อเข้าใช้ที่นั่นอีกครั้ง แล้วขออีกครั้ง"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ enjamynda tafs-dan çykdyňyz. Ol ýerde täzeden giriň, soňra täzeden soraň."
+            "value": "“%1$@” telefonyňyzda hasapdan çykdyňyz. Ol ýerde täzeden giriň, soňra täzeden soraň."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ cihazında tafs oturumunuz kapalı. Orada yeniden oturum açın, sonra yeniden isteyin."
+            "value": "“%1$@” telefonunuzda oturum kapalı. Orada yeniden oturum açın, sonra yeniden isteyin."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ پر آپ tafs سے سائن آؤٹ ہیں۔ وہاں دوبارہ سائن ان کریں، پھر دوبارہ مانگیں۔"
+            "value": "آپ کا فون “%1$@” سائن آؤٹ ہے۔ وہاں دوبارہ سائن ان کریں، پھر دوبارہ مانگیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bạn đã đăng xuất khỏi tafs trên %1$@. Hãy đăng nhập lại ở đó, rồi yêu cầu lại."
+            "value": "Điện thoại “%1$@” của bạn đã đăng xuất. Hãy đăng nhập lại ở đó, rồi yêu cầu lại."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "您已在 %1$@ 上登出 tafs。請在那裡重新登入，然後再次請求。"
+            "value": "您的手機「%1$@」已登出。請在那裡重新登入，然後再次請求。"
           }
         }
       }

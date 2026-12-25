@@ -161,7 +161,7 @@
     <string name="approval_nothing_approved_request_kept_approve">Midagi ei kinnitatud. Päring jääb alles: kinnita uuesti, kui oled valmis.</string>
     <string name="approval_on_my_phone">Kinnita minu telefonis</string>
     <string name="approval_open_settings">Ava seaded</string>
-    <string name="approval_phone_signed_out">Oled seadmes %1$s tafsist välja logitud. Logi seal uuesti sisse ja küsi siis uuesti.</string>
+    <string name="approval_phone_signed_out">Telefon „%1$s“ on välja logitud. Logi seal uuesti sisse ja küsi siis uuesti.</string>
     <string name="approval_phone_signed_out_unnamed">Oled oma telefonis tafsist välja logitud. Logi seal uuesti sisse ja küsi siis uuesti.</string>
     <string name="approval_prompt_approve_on_kiff">Kinnita KIFFis</string>
     <string name="approval_ready_approve">See %1$s on valmis kinnitama (%2$s).</string>

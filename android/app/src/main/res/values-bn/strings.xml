@@ -161,7 +161,7 @@
     <string name="approval_nothing_approved_request_kept_approve">কিছু অনুমোদিত হয়নি। অনুরোধটি রাখা আছে: প্রস্তুত হলে আবার অনুমোদন করুন।</string>
     <string name="approval_on_my_phone">আমার ফোনে অনুমোদন করুন</string>
     <string name="approval_open_settings">সেটিংস খুলুন</string>
-    <string name="approval_phone_signed_out">%1$s-এ আপনি tafs থেকে সাইন আউট হয়ে গেছেন। সেখানে আবার সাইন ইন করুন, তারপর আবার চান।</string>
+    <string name="approval_phone_signed_out">আপনার ফোন “%1$s” সাইন আউট হয়ে আছে। সেখানে আবার সাইন ইন করুন, তারপর আবার চান।</string>
     <string name="approval_phone_signed_out_unnamed">আপনার ফোনে আপনি tafs থেকে সাইন আউট হয়ে গেছেন। সেখানে আবার সাইন ইন করুন, তারপর আবার চান।</string>
     <string name="approval_prompt_approve_on_kiff">KIFF-এ অনুমোদন করুন</string>
     <string name="approval_ready_approve">এই %1$s %2$s দিয়ে অনুমোদন করতে প্রস্তুত।</string>

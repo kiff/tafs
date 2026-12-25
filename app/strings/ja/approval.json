@@ -88,7 +88,7 @@
   "approval.nothing_approved_request_kept_approve": "何も承認されていません。リクエストは保持されています。準備ができたらもう一度承認してください。",
   "approval.on_my_phone": "自分のスマートフォンで承認",
   "approval.open_settings": "設定を開く",
-  "approval.phone_signed_out": "{device} で tafs からサインアウトしています。そこでもう一度サインインしてから、もう一度依頼してください。",
+  "approval.phone_signed_out": "スマートフォン「{device}」はサインアウトしています。そこでもう一度サインインしてから、もう一度依頼してください。",
   "approval.phone_signed_out_unnamed": "スマートフォンで tafs からサインアウトしています。そこでもう一度サインインしてから、もう一度依頼してください。",
   "approval.prompt.approve_on_kiff": "KIFFで承認",
   "approval.ready_approve": "この{device}は{either}で承認できます。",

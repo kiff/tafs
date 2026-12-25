@@ -161,7 +161,7 @@
     <string name="approval_nothing_approved_request_kept_approve">کچھ منظور نہیں ہوا۔ درخواست رکھی ہے: تیار ہونے پر دوبارہ منظور کریں۔</string>
     <string name="approval_on_my_phone">میرے فون پر منظور کریں</string>
     <string name="approval_open_settings">سیٹنگز کھولیں</string>
-    <string name="approval_phone_signed_out">%1$s پر آپ tafs سے سائن آؤٹ ہیں۔ وہاں دوبارہ سائن ان کریں، پھر دوبارہ مانگیں۔</string>
+    <string name="approval_phone_signed_out">آپ کا فون “%1$s” سائن آؤٹ ہے۔ وہاں دوبارہ سائن ان کریں، پھر دوبارہ مانگیں۔</string>
     <string name="approval_phone_signed_out_unnamed">آپ کے فون پر آپ tafs سے سائن آؤٹ ہیں۔ وہاں دوبارہ سائن ان کریں، پھر دوبارہ مانگیں۔</string>
     <string name="approval_prompt_approve_on_kiff">KIFF پر منظور کریں</string>
     <string name="approval_ready_approve">یہ %1$s %2$s سے منظور کرنے کے لیے تیار ہے۔</string>

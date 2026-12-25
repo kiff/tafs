@@ -88,7 +88,7 @@
   "approval.nothing_approved_request_kept_approve": "Hiçbir şey onaylanmadı. İstek korunuyor: hazır olduğunuzda tekrar onaylayın.",
   "approval.on_my_phone": "Telefonumda onayla",
   "approval.open_settings": "Ayarları aç",
-  "approval.phone_signed_out": "{device} cihazında tafs oturumunuz kapalı. Orada yeniden oturum açın, sonra yeniden isteyin.",
+  "approval.phone_signed_out": "“{device}” telefonunuzda oturum kapalı. Orada yeniden oturum açın, sonra yeniden isteyin.",
   "approval.phone_signed_out_unnamed": "Telefonunuzda tafs oturumunuz kapalı. Orada yeniden oturum açın, sonra yeniden isteyin.",
   "approval.prompt.approve_on_kiff": "KIFF'te onayla",
   "approval.ready_approve": "Bu {device} şununla onay vermeye hazır: {either}.",
