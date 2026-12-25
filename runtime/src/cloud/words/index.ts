@@ -267,6 +267,13 @@ export function withReplyLanguage(text: string, last: Lang, said?: LangSaid): st
   return withLine(text, `${LANGUAGE_LINE} ${replyRule(last, said)} A message to a customer keeps the customer's language. taf, Coach and Card stay as names.`);
 }
 
+/** A sentence's end, in the languages that don't end one with a full stop, with the space that parts it from the next. */
+const STOP: Partial<Record<Lang, string>> = { ja: "。", "zh-Hant": "。", th: " ", hi: "। ", bn: "। ", ne: "। ", hy: "։ ", km: "។ ", ur: "۔ " };
+export const sentenceEnd = (lang: Lang): string => STOP[lang] ?? ". ";
+
+/** A line as a sentence of its own, ended as its language ends one. */
+export const sentence = (line: string, lang: Lang): string => `${line}${sentenceEnd(lang).trim()}`;
+
 /** The line tafs cloud puts in a message with the person's own zone and time. */
 export const ZONE_LINE = "[tafs time zone]";
 

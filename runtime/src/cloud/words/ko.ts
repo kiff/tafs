@@ -548,6 +548,7 @@ export const ko: Words = {
   start_changed: (name: string) => `탭하신 카드 이후 ${name}에 변경이 있었습니다. 시작하기 전에 이 카드를 읽어 주세요.`,
   start_by_manager: "관리할 수 있는 사람만 시작할 수 있습니다.",
   start_look_refused: "앱이 첫 읽기를 거부해서 아직 준비되지 않았습니다. 어떻게 해야 할지 Coach가 알려 드립니다.",
+  start_time_passed: "그 시간은 이미 지났습니다. Coach가 새 시간을 정할 수 있습니다.",
   start_failed: "지금은 시작하지 못했습니다. 잠시 후 다시 시도하거나 Coach에게 확인해 달라고 요청하세요.",
   start_on_phone: "이 기기에서는 보기만 할 수 있습니다. 휴대폰에서 시작하세요.",
   work_from_chat: "채팅에서 작동",
@@ -932,7 +933,7 @@ export const ko: Words = {
   dial_weekly_at: (codes: string[], t: string) => `매주 ${list(codes.map((c) => day(code(c), "long")))} ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${codes.length ? `${list(codes.map((c) => day(code(c), "long")))} ` : ""}${between ? `${between.from}~${between.to} ` : ""}${every}`,
-  dial_once_on: (date: string) => `한 번, ${date.replace("T", " ")}`,
+  dial_once_on: (day: string, time: string) => `한 번, ${day} ${time}`,
   dial_wakes_door: "창구에 메시지가 오면 깨어남",
   dial_wakes_vendor: "제공업체의 이벤트에 깨어남",
   dial_checks: (operation: string, every: string) => `${every} ${operation}을(를) 확인하고 새로운 것만 처리합니다`,

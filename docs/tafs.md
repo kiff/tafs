@@ -15,8 +15,8 @@ Memory and Stopping sections of `AppModel`.
 A taf's job is its own, as Coach drafted it from the owner's words (kiff/tafs#476,
 `ownJob` in `runtime/src/jobs.ts`): what it does in one line (`summary`), what each run is
 asked to do (`kickoff`, the first instruction), how it works (`instructions`), and when it runs
-(`cron`) with the read that lists its work, which each firing makes first (`check`), or
-that it works from its chat (`unscheduled`). Its record keeps them (`Taf.work`,
+(`cron`) with the read that lists its work, which each firing makes first (`check`), the one
+date it's for (`once`), or that it works from its chat (`unscheduled`). Its record keeps them (`Taf.work`,
 `summary`, `Taf.check`), under the job id `custom`, so its definition can be built again. Any job at all,
 with whatever the account has connected, under a Card: nothing limits it to a template.
 
@@ -46,6 +46,10 @@ characters).
 A taf made by Coach for work its tools can't find on their own is **unscheduled**: it
 has no schedule and no first run, and works from its chat. Pause, resume and Run now
 answer 409 for it.
+
+A taf for one date (`once`, a day and an hour in the person's place) works on that day at that hour, and never again. It
+has no check, and nothing runs when it's made or started. Once its day is over, kiff/agents turns its schedule off, and it
+reads as what it last did, never as paused.
 
 **A new taf waits for its person's Start** (`waits` on its record), when the draft they signed carried KIFF's
 `waits_for_start`. Until then:
@@ -170,7 +174,7 @@ A taf starts from a KIFF agent draft that holds its Cards:
    the hand-over's schedule runs in it, as Coach wrote its rules ("Fridays at 17:00, Paris
    time"). With none, it's the account's as KIFF last answered it, else UTC. Nothing moves it but
    the person ([accounts.md](accounts.md#the-accounts-time-zone)). A scheduled taf runs once at once; an unscheduled one waits for
-   the owner. A taf of its own on a schedule checks its work first (`check`): its schedule
+   the owner, and one for a single date (`once`) for that day. A taf of its own on a schedule checks its work first (`check`): its schedule
    reads the work list without the model and wakes the AI only for what's new. Its first
    run is that schedule fired once, so the first check hands it the open queue; an empty
    queue starts no run, and the start still succeeds.

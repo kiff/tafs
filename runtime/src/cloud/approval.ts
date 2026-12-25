@@ -33,7 +33,7 @@ import { readsOnly, takesKey } from "./sheet.js";
 import { connectJob } from "./connections.js";
 import { actionsInForce, ask as askKIFF, cardsListed, completeDraft, deliversInForce, draftInfo, type DraftRead, type DrawnLine, type Fetch, gatewayConnections, dropped, issued, type JobConnect, KIFF_API, KIFFError } from "./kiff.js";
 import { vendorName } from "./steps.js";
-import { type Lang, wordsIn } from "./words/index.js";
+import { type Lang, sentence, sentenceEnd, wordsIn } from "./words/index.js";
 
 /** A grant as planque sends it, in what the decision reads. */
 export interface ApprovalGrant {
@@ -1399,9 +1399,6 @@ export const CARD_NEXT = "its Card is next: show the approval again for its Card
  */
 export const DRAFT_SETTLE = { tries: 2, ms: 1000 };
 
-/** How a title line ends where a sentence follows it on the same line, in a language whose mark isn't ". ". */
-const TITLE_END: Partial<Record<Lang, string>> = { ja: "。", "zh-Hant": "。", ur: "۔ ", th: " " };
-
 export function approvalWords(lang: Lang = "en") {
   const w = wordsIn(lang);
   return {
@@ -1476,9 +1473,9 @@ export function approvalWords(lang: Lang = "en") {
     // KIFF's record of a Card unread just now: nothing is said either way, and the person tries again.
     tafCardsUnread: w.cards_unread,
     // A title line: on the one line the apps show, it goes with its own next step, as the step card shows them.
-    readsNotSetUp: (vendor: string) => `${w.step_reads_not_set_up(vendor)}${TITLE_END[lang] ?? ". "}${w.step_reads_next(vendor)}`,
+    readsNotSetUp: (vendor: string) => `${w.step_reads_not_set_up(vendor)}${sentenceEnd(lang)}${w.step_reads_next(vendor)}`,
     /** The first sentence alone, where Coach was already told to go on without those reads (reaskNothingOpensOnRead). */
-    readsNotSetUpAlone: (vendor: string) => `${w.step_reads_not_set_up(vendor)}${TITLE_END[lang] ?? ". "}`.trimEnd(),
+    readsNotSetUpAlone: (vendor: string) => sentence(w.step_reads_not_set_up(vendor), lang),
     reasonConnect: (vendor: string, taf?: string) => (taf ? w.approval_reason_connect(vendor, taf) : w.approval_reason_connect_unnamed(vendor)),
     reasonCard: (taf?: string) => (taf ? w.approval_reason_card(taf) : w.approval_reason_card_unnamed),
     // The fingerprint prompt says what the card said: the taf's name, never a door it may not have (a chat-only taf).

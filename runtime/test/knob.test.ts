@@ -93,6 +93,17 @@ describe("the dial", () => {
     expect(knobOf(base).can_pause).toBe(true);
   });
 
+  it("a taf that works once shows its day on the dial, and isn't called paused once that day is over", () => {
+    const once = { ...base.schedule!, cron: "", kind: "once" as const, at: "2099-12-26T08:00:00Z", time_zone: "Europe/Paris" };
+    const stop = (schedule: typeof once) => knobOf({ ...base, setting: undefined, schedule }).wakes.find((w) => w.kind === "schedule")!;
+    const set = { kind: "schedule", form: "once", date: "2099-12-26T09:00" };
+    expect(stop({ ...once, enabled: true })).toMatchObject({ on: true, label: "Once", state: "Once", trigger: set, words: expect.stringMatching(/^Once, on 26 December 2099 at 09:00/) });
+    expect(stop({ ...once, enabled: false })).toMatchObject({ on: false, state: "Paused" });
+    const over = stop({ ...once, at: "2020-12-26T08:00:00Z", enabled: false });
+    expect(over).toMatchObject({ on: false, state: "Once" });
+    expect(over.words).not.toMatch(/paused/i);
+  });
+
   it("a follow-up the taf set itself shows on Wakes it, with when it fires and how to remove it", () => {
     const f = { id: "fu-ab12", agent: "a", cron: "", input: "Check refund re_9 went through", enabled: true, kind: "once" as const, at: "2026-11-03T08:00:00Z", follow_up: true };
     const k = knobOf({ ...base, followUps: [f] });

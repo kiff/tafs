@@ -891,7 +891,9 @@ what Coach put there: "Start Bo?", its version, **Start** and **Not now**, in th
   says so first. It's each timetable the taf has when the card is read, in the dial's own words: "Every day at 09:00 ·
   Friday at 17:00, and for the first time as soon as you start it." A taf with a check looks for
   new work first, and a look that finds nothing starts no run, so its card says it looks. One that works from its chat fires
-  nothing, and its card says nothing of it. When a schedule can't be read, or the taf's own isn't there, the card is as when its Cards can't be.
+  nothing, and its card says nothing of it. A taf for one date fires nothing at the tap either, and its card says the date
+  alone: "Once, on 26 December at 09:00 · Central European Time." When that has passed before the tap, the card says so,
+  has only **Not now**, and a tap is 409 `time_passed`. With another timetable that comes back beside it, that one is fired. When a schedule can't be read, or the taf's own isn't there, the card is as when its Cards can't be.
 
 - **It says what its Start still needs, before the tap:** each time it's read, for whoever reads it, the last sentence of
   `text` is what a tap would be refused with: "Choose a plan to start it.", "Start it on your phone.", a yes to AI

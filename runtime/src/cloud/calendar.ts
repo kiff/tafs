@@ -177,19 +177,19 @@ export function firings(s: Schedule, from: string, to: string, zone: string, now
 export interface CalendarTaf { id: string; name: string; color: number }
 
 /** The schedule's words for its occurrences: the dial's form in words with its own zone's place, or "On a schedule". */
-function scheduleWords(s: Schedule, zone: string, lang: Lang = "en"): string {
+function scheduleWords(s: Schedule, zone: string, lang: Lang, now: Date): string {
   const w = wordsIn(lang);
   if (s.follow_up) return w.cal_follow_up;
   const t = triggerOf(s, zone);
-  return t ? placedWords(t, s.time_zone || "UTC", lang) : w.dial_on_schedule;
+  return t ? placedWords(t, s.time_zone || "UTC", lang, now) : w.dial_on_schedule;
 }
 
 /** Several schedules' words on one line, with the place their hours are in said once when it's one: "Every day at 09:00 · Friday at 17:00 · Central European Time". */
-export function timesWords(times: Schedule[], lang: Lang = "en"): string {
+export function timesWords(times: Schedule[], lang: Lang = "en", now: Date = new Date()): string {
   const zone = times[0]?.time_zone || "UTC";
-  if (times.some((s) => (s.time_zone || "UTC") !== zone)) return times.map((s) => scheduleWords(s, s.time_zone || "UTC", lang)).join(" · ");
+  if (times.some((s) => (s.time_zone || "UTC") !== zone)) return times.map((s) => scheduleWords(s, s.time_zone || "UTC", lang, now)).join(" · ");
   const read = times.map((s) => triggerOf(s, zone));
-  return [...read.map((t) => (t ? triggerWords(t, lang) : wordsIn(lang).dial_on_schedule)), ...(read.some((t) => t && hasHour(t)) ? [placeOfZone(zone, lang)] : [])].join(" · ");
+  return [...read.map((t) => (t ? triggerWords(t, lang, now) : wordsIn(lang).dial_on_schedule)), ...(read.some((t) => t && hasHour(t)) ? [placeOfZone(zone, lang)] : [])].join(" · ");
 }
 
 /** A range's events for one taf: its schedules' firings, its follow-ups and its runs' next tries, after now. */
@@ -201,7 +201,7 @@ export function eventsOf(taf: CalendarTaf, schedules: Schedule[], runs: Run[], f
     const kind = s.follow_up ? "follow_up" : "schedule";
     // The place is said when it isn't where the calendar is read.
     const own = s.time_zone || "UTC", t = triggerOf(s, zone);
-    const words = own === zone && !s.follow_up && t ? triggerWords(t, lang) : scheduleWords(s, zone, lang);
+    const words = own === zone && !s.follow_up && t ? triggerWords(t, lang, now) : scheduleWords(s, zone, lang, now);
     // By the day it falls on in the account's zone: a day with more than FOLD_AT firings is one event, at its first.
     const byDay = new Map<string, string[]>();
     for (const at of firings(s, from, to, zone, now)) {
