@@ -180,6 +180,8 @@ export interface KnobInput {
   /** What it does, in one word ("Refund"), and in a line. */
   does: { label: string; line: string };
   unscheduled: boolean;
+  /** Its person paused it: a schedule whose one day is over goes off by itself, and only this says that somebody did. */
+  paused?: boolean;
   schedule?: Schedule;
   doors: KnobDoor[];
   /** Every place its results go now: tafs' own, an app's action, another taf (a setup's hand-off makes one with no version). */
@@ -285,7 +287,7 @@ export function knobOf(input: KnobInput): Knob {
     const s = k.schedule;
     const next = s.enabled && s.next ? w.dial_next(timeIn(s.next, own, k.now, lang)) : "";
     const stops = k.setting ? timed.map((t) => ({ trigger: t, ...wordsOf(t, lang, k.now) })) : [{ trigger: fromSchedule, ...(fromSchedule?.form === "once" ? wordsOf(fromSchedule, lang, k.now) : cronWords(s.cron, lang)) }];
-    const paused = !s.enabled && !onceOver(s, k.now);
+    const paused = !s.enabled && (k.paused === true || !onceOver(s, k.now));
     for (const [i, t] of stops.entries()) {
       // The scheduler says when the taf's own schedule fires next; that's the first trigger's.
       const first = check && t.trigger?.kind !== "app_check" ? ` · ${w.dial_checks_first}` : "";
