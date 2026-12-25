@@ -1,0 +1,1 @@
+- **A taf for one date works once, on that date.** Ask Coach for something on 26 December at 9, and nothing runs before then: its Start card says "Once, on 26 December at 09:00", in your language, and the tap starts no work early. If that time has passed before you tap, the card says so. Afterwards the taf isn't shown as paused. ([docs/tafs.md](../docs/tafs.md#its-job))

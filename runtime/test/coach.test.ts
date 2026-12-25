@@ -663,6 +663,14 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(r.json.tafs[0].runs_on).toBeUndefined();
   });
 
+  it("tafs_state says the one day a taf is for, in its own place, and never an empty cron", async () => {
+    const w = world();
+    Object.assign(w.agents.schedules.get(`${T}|${RAE}`)!, { kind: "once", cron: "", at: "2026-12-26T08:00:00Z", time_zone: "Europe/Paris" });
+    const { schedule } = (await w.tool("tafs_state", {})).json.tafs[0];
+    expect(schedule).toMatchObject({ once: "2026-12-26T09:00", time_zone: "Europe/Paris", on: true });
+    expect(schedule).not.toHaveProperty("cron");
+  });
+
   it("tafs_state says a taf with no numbered version live runs the definition it was made with, and how to read a schedule", async () => {
     const w = world();
     w.agents.versions.set(`${T}|${RAE}`, []);

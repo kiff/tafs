@@ -17228,6 +17228,21 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     expect(t.w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([`trigger ${second.id}`]);
   });
 
+  it("keeps the one day as it is when the check of the timetable beside it couldn't find its work", async () => {
+    const t = await waiting();
+    const own = t.w.agents.schedules.get(`t_acme|${t.BO}`)!;
+    Object.assign(own, { kind: "once", cron: "", at: "2026-12-26T08:00:00Z" });
+    const second = { id: `${t.BO}-t2`, agent: t.BO, cron: "0 17 * * 5", time_zone: "Europe/Paris", input: "Answer the new leads.", enabled: false, check: WORK_CHECK as never };
+    await t.w.agents.api.createSchedule("t_acme", second);
+    t.w.tafs.held.set(`t_acme#${t.BO}`, { ...t.w.tafs.held.get(`t_acme#${t.BO}`)!, scheduleIds: [second.id], check: WORK_CHECK as never });
+    t.w.agents.outcomes.set(second.id, { outcome: "failed_check", reason: 'schedule: the check\'s items have no "created" field' });
+    expect((await t.answer(await t.start())).status).toBe(200);
+    expect(t.w.agents.schedules.get(`t_acme|${t.BO}`)).toMatchObject({ kind: "once", cron: "", at: "2026-12-26T08:00:00Z", enabled: true });
+    const kept = t.w.agents.schedules.get(`t_acme|${second.id}`)!;
+    expect(kept).toMatchObject({ cron: "0 17 * * 5", enabled: true });
+    expect(kept).not.toHaveProperty("check");
+  });
+
   it("names every timetable the tap switches on, and starts nothing by another than the card named", async () => {
     const t = await waiting();
     const both = "Every day at 09:00 · Friday at 17:00 · Central European Time, and for the first time as soon as you start it.";
