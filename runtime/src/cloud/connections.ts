@@ -581,6 +581,24 @@ export async function endConnections(fetchFn: Fetch, base: string, tenant: strin
   };
 }
 
+/** How long the end of a declined request is waited for: planque asks KIFF, and the provider whose page was opened. */
+export const END_REQUEST_TIMEOUT_MS = 15_000;
+
+/**
+ * Ends a request for a connection that its person said no to (`DELETE /v1/accounts/{tenant}/grants/{grant}/tools`), with
+ * their own session. True once planque ended it; false when nothing of it waits for a yes (it's connected, signed for or
+ * over already), or it isn't this person's to end. Anything else throws: nobody knows then whether it still waits.
+ */
+export async function endRequest(fetchFn: Fetch, base: string, tenant: string, grant: string, bearer: string, timeoutMs = END_REQUEST_TIMEOUT_MS): Promise<boolean> {
+  // Never followed: a redirect would carry the person's session to wherever planque's answer pointed.
+  const res = await fetchFn(`${base.replace(/\/$/, "")}/v1/accounts/${encodeURIComponent(tenant)}/grants/${encodeURIComponent(grant)}/tools`, {
+    method: "DELETE", headers: { authorization: `Bearer ${bearer}`, accept: "application/json" }, redirect: "manual", signal: AbortSignal.timeout(timeoutMs),
+  });
+  if ([403, 404, 409].includes(res.status)) return false;
+  if (!res.ok) throw new Error(`the connection server answered ${res.status}`);
+  return true;
+}
+
 /** planque connects a job's apps, asking each vendor, so its answer is waited for this long; past it the job is asked again. */
 export const CONNECT_JOB_TIMEOUT_MS = 20_000;
 

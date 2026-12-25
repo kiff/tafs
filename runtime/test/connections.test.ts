@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type AccountConnection, accountConnections, accountConnectionsAndChromes, browserLine, chatLeftAgents, chromeLine, requestedAgents, connectionLines, documentConnections, DOCUMENT_CONNECTIONS_TIMEOUT_MS, grantTools, GRANT_TOOLS_TIMEOUT_MS, MAX_CHROMES, MAX_DOCUMENT_CONNECTIONS, GUIDES_LINES, heldGuides, MAX_CONNECTIONS, tafsCountLine, handsOffIds, MAX_GUIDES, withConnections, connectJob } from "../src/cloud/connections.js";
+import { type AccountConnection, accountConnections, accountConnectionsAndChromes, browserLine, chatLeftAgents, chromeLine, requestedAgents, connectionLines, documentConnections, DOCUMENT_CONNECTIONS_TIMEOUT_MS, grantTools, GRANT_TOOLS_TIMEOUT_MS, MAX_CHROMES, MAX_DOCUMENT_CONNECTIONS, GUIDES_LINES, heldGuides, MAX_CONNECTIONS, tafsCountLine, handsOffIds, MAX_GUIDES, withConnections, connectJob, endRequest } from "../src/cloud/connections.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { entryOf } from "../src/cloud/coach-skills.js";
 import { wordsIn } from "../src/cloud/words/index.js";
@@ -457,6 +457,25 @@ describe("a hand-off's tafs, by the person's name", () => {
     expect(handsOffIds(["Invoices"], live)).toBeUndefined();
     expect(handsOffIds(["Rae", "Invoices"], live)).toBeUndefined();
     expect(handsOffIds([], live)).toEqual([]);
+  });
+});
+
+describe("planque ending a request its person said no to (DELETE /v1/accounts/{tenant}/grants/{grant}/tools)", () => {
+  const ask = (answer: () => Response | Promise<Response>, seen: Array<{ url: string; init?: RequestInit }> = []) =>
+    endRequest((async (url: string, init?: RequestInit) => { seen.push({ url, init }); return answer(); }) as never, "https://planque.test/", "t_acme", "g/1", "ana");
+
+  it("asks with the person's session, and never follows a redirect with it", async () => {
+    const seen: Array<{ url: string; init?: RequestInit }> = [];
+    expect(await ask(() => new Response(null, { status: 204 }), seen)).toBe(true);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]!.url).toBe("https://planque.test/v1/accounts/t_acme/grants/g%2F1/tools");
+    expect(seen[0]!.init).toMatchObject({ method: "DELETE", headers: { authorization: "Bearer ana" }, redirect: "manual" });
+  });
+
+  it("says whether it ended, and throws where nobody knows", async () => {
+    for (const status of [403, 404, 409]) expect(await ask(() => new Response("{}", { status })), String(status)).toBe(false);
+    for (const status of [302, 401, 429, 500, 503]) await expect(ask(() => new Response("{}", { status })), String(status)).rejects.toThrow();
+    await expect(ask(() => { throw new TypeError("fetch failed"); })).rejects.toThrow();
   });
 });
 
