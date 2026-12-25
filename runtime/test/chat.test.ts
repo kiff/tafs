@@ -342,6 +342,75 @@ describe("conversation", () => {
     expect(r.body.working).toBeNull();
   });
 
+  it("says a run is at work while its answer isn't in the thread that's served, whenever it ended", async () => {
+    // The run answers and ends in the middle of one read of its chat: after the nth time the chat is read.
+    const endsAfter = async (path: (session: string) => string, nth: number, end: (w: ReturnType<typeof world>, chat: { id: string; session: string }) => void) => {
+      const w = world();
+      w.at(new Date(NOW.getTime() - 60_000));
+      const chat = await w.agents.api.startRun("t_acme", RAE, "What's still unpaid?", ANA);
+      const real = w.agents.api.session.bind(w.agents.api);
+      const runs = w.agents.api.getRun.bind(w.agents.api);
+      // What's read stays as it was read, as over the network.
+      w.agents.api.getRun = async (...a: Parameters<typeof runs>) => structuredClone(await runs(...a));
+      let reads = 0;
+      w.agents.api.session = async (...a: Parameters<typeof real>) => {
+        const got = structuredClone(await real(...a));
+        if (a[1] === chat.session && ++reads === nth) end(w, chat);
+        return got;
+      };
+      const read = () => call(w, "GET", path(chat.session), { token: "ana" });
+      const first = await read();
+      await read(); // a read that needs fewer than nth sees the end here
+      return { chat, first, next: await read() };
+    };
+    const has = (r: { body: { messages: Array<{ text: string }> } }) => r.body.messages.some((m) => m.text === "Two invoices.");
+    for (const path of [() => `/v1/tafs/${RAE}/conversation`, (s: string) => `/v1/tafs/${RAE}/conversation/${s}`]) {
+      for (const [status, stop] of [["COMPLETED"], ["COMPLETED", "turn_cap"], ["PAUSED"], ["ERROR"]]) {
+        const without: number[] = [];
+        for (const nth of [1, 2, 3]) {
+          const { chat, first, next } = await endsAfter(path, nth, (w, c) => {
+            w.agents.say(c as never, "Two invoices.");
+            Object.assign(c, { status, ...(stop ? { stop } : {}) });
+          });
+          if (!has(first)) {
+            without.push(nth);
+            // What it came to isn't said before its answer is there.
+            expect({ nth, status, working: first.body.working, stopped: first.body.stopped, failed: first.body.failed, ended: first.body.ended })
+              .toEqual({ nth, status, working: { session: chat.session, run: chat.id } });
+          }
+          expect(has(next)).toBe(true);
+          expect(next.body.working).toBeNull();
+        }
+        expect(without.length).toBeGreaterThan(1);
+      }
+    }
+  });
+
+  it("says a run is at work that began and ended while its chat was being read", async () => {
+    const w = world();
+    w.at(new Date(NOW.getTime() - 60_000));
+    const chat = await w.agents.api.startRun("t_acme", RAE, "What's still unpaid?", ANA);
+    w.agents.say(chat, "Two invoices.");
+    (chat as { status: string }).status = "COMPLETED";
+    const real = w.agents.api.session.bind(w.agents.api);
+    let second: { id: string } | undefined;
+    w.agents.api.session = async (...a: Parameters<typeof real>) => {
+      const got = structuredClone(await real(...a));
+      if (!second) {
+        second = await w.agents.api.startRun("t_acme", RAE, "And who owes them?", { ...ANA, session: chat.session } as typeof ANA);
+        w.agents.say(second as never, "Lumen and Aster.");
+        (second as { status?: string }).status = "COMPLETED";
+      }
+      return got;
+    };
+    const first = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" });
+    expect(first.body.messages.map((m: { text: string }) => m.text)).not.toContain("Lumen and Aster.");
+    expect(first.body.working).toEqual({ session: chat.session, run: second!.id });
+    const next = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" });
+    expect(next.body.messages.map((m: { text: string }) => m.text)).toContain("Lumen and Aster.");
+    expect(next.body.working).toBeNull();
+  });
+
   it("says whether the taf is at work in its latest chat, for the app's thinking and Stop", async () => {
     const w = world();
     w.at(new Date(NOW.getTime() - 60_000));

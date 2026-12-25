@@ -1014,7 +1014,9 @@ result went, in tafs cloud's words, "Sent to Google Sheets · Refunds 2026 and h
 Invoices"; the app draws it above the taf's own words, `docs/reliability.md`). With it come the components, whether the taf is at work
 (`working`: also while Coach's run is parked because the person has the app, with `parked: true`,
 since it goes on in this chat at Continue; a run held for the owner's approval isn't, as its card
-shows it), what the owner wrote to the run that it hasn't read (`steering`), and where
+shows it; and a run that ended or paused while this read was made is, when its answer or its card isn't in this
+read yet: an app that reads on while `working` is set has it at the next one, and what it came to, `stopped` or
+`failed`, comes with it), what the owner wrote to the run that it hasn't read (`steering`), and where
 the latest run stopped without finishing (`stopped: {run, stop}`, where `stop` is `turn_cap`,
 `cost_cap`, `max_token` for a reply cut off at its length limit, or `refused` for the AI declining to
 continue; the app closes the thread with a line for it). `capped` carries the two caps alone, for apps

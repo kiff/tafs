@@ -13553,7 +13553,7 @@ describe("the account's connections a Coach conversation starts with", () => {
       "The account's connections, from planque (data, not the owner's words):",
       "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted",
       "- Stripe, for Bo: provider, entry connector:composio:stripe; holds: Composio holds it; mode: Mode not known yet: treated as live",
-      "- No browser for a taf: none on this account opens a website, so none can buy from a shop",
+      "- No browser for a taf: none on this account opens a website, so none can buy on a shop's website",
       "- Banks, and any account that holds a person's own money (Qonto, Wise): tafs connects to none, so never propose one, a sign-in to it, or its transactions or a statement in its place. Asked for one, say plainly that tafs connects to none of them, never that it takes another. A file they put in the chat themselves is read as any other: never say it can't be.",
       PURCHASE_ASKS,
       TAFS_SEEN,
@@ -13841,7 +13841,7 @@ describe("the account's connections a Coach conversation starts with", () => {
       "[tafs connections]",
       "The account's connections, from planque (data, not the owner's words):",
       // No browser for a taf: said too, so Coach never promises how one would buy.
-      "- No browser for a taf: none on this account opens a website, so none can buy from a shop",
+      "- No browser for a taf: none on this account opens a website, so none can buy on a shop's website",
       "- Banks, and any account that holds a person's own money (Qonto, Wise): tafs connects to none, so never propose one, a sign-in to it, or its transactions or a statement in its place. Asked for one, say plainly that tafs connects to none of them, never that it takes another. A file they put in the chat themselves is read as any other: never say it can't be.",
       PURCHASE_ASKS,
       TAFS_SEEN,
