@@ -6708,6 +6708,66 @@ describe("an approval for a taf with a Card names its grant", () => {
     expect((await named.read())?.component).toMatchObject({ grant: "g_2", signs: { card: true, words: "Google Drive · Google Sheets" } });
   });
 
+  // 25 Dec: "Stripe is connected (read only)" stood over a taf that refunds, from what its connection was at an earlier yes.
+  describe("what its card says of the connection", () => {
+    const REAL = "This is real money.", TEST = "This is test money: nobody is charged or paid.", UNKNOWN = "It isn't known whether this is real money: take it as real.";
+    const LIST = { tool: "charges.list", name: "read_rows", read_only: true }, REFUND = { tool: "refund", name: "refund", amount_argument: "amount" };
+    const stripe = (tools: unknown[], more: Record<string, unknown> = {}) => connected({ id: "g_1", vendor: "Stripe", ...more }, { kind: "connector", tools });
+    const said = async (grants: unknown[], draft = over("read_rows", "refund"), card: Record<string, unknown> = { grant: "g_1", draft: "drf_1" }) =>
+      ((await (await twoApps(grants, draft, card)).read())!.component as { connection?: { done?: boolean; words?: string }; signs?: { words?: string } });
+
+    it("says \"read only\" of what the connection is now, never of what an earlier yes left on it", async () => {
+      expect((await said([stripe([LIST])], over("read_rows"))).connection).toEqual({ done: true, words: "Stripe is connected (read only)" });
+      const s = services();
+      s.grants = [stripe([LIST])] as never;
+      s.drafts.drf_1 = over("read_rows");
+      s.connections = [{ name: "read_rows", class: "read" }, { name: "refund", class: "write" }] as never;
+      const w = await world(s, { grant: "g_1", draft: "drf_1" });
+      const read = async () => (a1(await w.call("GET", CHAT, undefined))!.component as { connection?: unknown }).connection;
+      expect(await read()).toEqual({ done: true, words: "Stripe is connected (read only)" });
+      // The same connection, given the refund since.
+      s.grants = [stripe([LIST, REFUND], { mode: "test" })] as never;
+      s.drafts.drf_1 = over("read_rows", "refund");
+      expect(await read()).toEqual({ done: true, words: `Stripe is connected \u00b7 ${TEST}` });
+      // Not connected now: nothing says that it is.
+      s.grants = [stripe([LIST, REFUND], { status: "needs_reconnect" })] as never;
+      expect(await read()).toBeUndefined();
+    });
+
+    it("says beside the account whether the money is real, and takes it as real when nobody knows", async () => {
+      const words = async (more: Record<string, unknown>, tools: unknown[] = [LIST, REFUND]) => (await said([stripe(tools, more)])).connection!.words;
+      expect(await words({ mode: "live" })).toBe(`Stripe is connected \u00b7 ${REAL}`);
+      expect(await words({ mode: "test" })).toBe(`Stripe is connected \u00b7 ${TEST}`);
+      for (const more of [{ mode: "unknown" }, {}, { mode: "sandbox" }]) expect(await words(more), JSON.stringify(more)).toBe(`Stripe is connected \u00b7 ${UNKNOWN}`);
+      // Money its app has to look the amount up for is money too; a tool that changes something else moves none.
+      expect(await words({ mode: "live" }, [{ tool: "refund", name: "refund", amount_lookup: { tool: "charges.get" } }])).toBe(`Stripe is connected \u00b7 ${REAL}`);
+      expect(await words({ mode: "live" }, [{ tool: "notes.add", name: "refund" }])).toBe("Stripe is connected");
+      expect(await words({ mode: "live" }, [LIST])).toBe("Stripe is connected (read only)");
+    });
+
+    it("names each app its Card covers where one's money is real and another's isn't, the real first", async () => {
+      const shop = (more: Record<string, unknown>) => connected({ id: "g_2", vendor: "Shopify", ...more }, { kind: "connector", tools: [{ tool: "refundCreate", name: "shop_refund", amount_argument: "total" }] });
+      const draft = over("refund", "shop_refund");
+      expect((await said([stripe([REFUND], { mode: "test" }), shop({ mode: "live" })], draft)).connection!.words).toBe(`Stripe is connected \u00b7 Shopify: ${REAL} Stripe: ${TEST}`);
+      expect((await said([stripe([REFUND], { mode: "test" }), shop({ mode: "test" })], draft)).connection!.words).toBe(`Stripe is connected \u00b7 ${TEST}`);
+      // One whose tools are on none of its Cards isn't said.
+      expect((await said([stripe([REFUND], { mode: "test" }), shop({ mode: "live" })], over("refund"))).connection!.words).toBe(`Stripe is connected \u00b7 ${TEST}`);
+    });
+
+    it("says the money of the other apps its Card covers when its own connection still waits", async () => {
+      // Tools added to a connection that works: one yes takes them with the Card.
+      const s = services();
+      s.grants = [grant({ id: "g_1", vendor: "Google Drive", connected: [{ tool: "list_files" }] }, { kind: "connector", tools: [{ tool: "find_file", name: "find_file", read_only: true }] }),
+        connected({ id: "g_2", vendor: "Stripe", mode: "live" }, { kind: "connector", tools: [REFUND] })] as never;
+      s.drafts.drf_1 = over("find_file", "refund");
+      s.connections = [{ name: "find_file", class: "read" }, { name: "refund", class: "write" }] as never;
+      const w = await world(s, { grant: "g_1", draft: "drf_1" });
+      const card = a1(await w.call("GET", CHAT, undefined, {}, "can=tools_and_cards"))!.component as { connection?: unknown; signs?: { card?: boolean; words?: string } };
+      expect(card.connection).toBeUndefined();
+      expect(card.signs).toMatchObject({ card: true, words: `Stripe: ${REAL} Google Drive \u00b7 Stripe` });
+    });
+  });
+
   it("says where the day its Card limits starts, above the apps, when this chat's hours are said in another place", async () => {
     const limited = over("find_file", "read_rows");
     (limited.cards[0]!.aggregates as unknown[]).unshift({ quantity: "count", limit: 20, window: "calendar_day" });
@@ -6928,6 +6988,20 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     // Asked once, for the draft, with the person's session and not their proof, which planque takes once.
     expect(s.connects).toEqual([{ path: "/v1/accounts/t_acme/drafts/drf_1/connect", session: "Bearer ana", proof: undefined }]);
     expect((s.grants as G[]).map((g) => g.status)).toEqual(["connected", "connected"]);
+  });
+
+  it("says first whether the money it moves is real, of the apps it connects and of one connected already", async () => {
+    const pays = { tools: [{ tool: "refund", name: "refund", amount_argument: "amount" }] };
+    const REAL = "This is real money.", TEST = "This is test money: nobody is charged or paid.", UNKNOWN = "It isn't known whether this is real money: take it as real.";
+    const stripe = (over: Record<string, unknown>) => app("grt_stripe", "Stripe", "refund", over, pays);
+    const words = async (grants: G[], opts: Parameters<typeof job>[1] = {}) => (await (await job(grants, opts)).read()).component.signs?.words;
+    expect(await words([gmail(), stripe({ mode: "test" })])).toBe(`${TEST} Gmail \u00b7 Stripe`);
+    expect(await words([gmail(), stripe({ mode: "live" })])).toBe(`${REAL} Gmail \u00b7 Stripe`);
+    expect(await words([gmail(), stripe({})])).toBe(`${UNKNOWN} Gmail \u00b7 Stripe`);
+    // Connected already, so it isn't in the draft's connections; its Card is signed with the rest all the same.
+    expect(await words([gmail()], { also: [stripe({ mode: "live", status: "connected" })], draft: draftOver([gmail()], ["read_mail", "refund"]) })).toBe(`${REAL} Gmail \u00b7 Stripe`);
+    // None of them moves money: nothing is said of it.
+    expect(await words([gmail({ mode: "live" }), sheets()])).toBe("Gmail \u00b7 Google Sheets");
   });
 
   it("three apps: one signature, and a Card that leaves out any one app's tool is never signed", async () => {
@@ -7782,6 +7856,8 @@ describe("a draft KIFF made from the rules", () => {
     const asks = await (await opened({ holds: [HOLDS[0], { ...HOLDS[1], each_call: "asks", limits: [refund.limits![1]] }] })).tap();
     expect(asks).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_rules_on_exceed("refund_charge") });
     expect(asks.answer).toContain("KIFF will ask before every call of it");
+    // No figure of theirs opens it, so none is asked: only a total for money, once, and theirs to refuse.
+    expect(asks.answer).toContain("ask them for none, but for one: where it moves money and you have proposed no total yet, propose one once, theirs to change or refuse");
   });
 
   it("signs no Cards Coach wrote by hand under such a notice, and no Cards of rules under none", async () => {
