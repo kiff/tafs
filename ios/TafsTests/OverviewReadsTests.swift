@@ -106,6 +106,23 @@ final class OverviewReadsTests: XCTestCase {
         XCTAssertNil(source.range(of: "@State private var shares: [String: [KIFFClient.Share]]"), "the Overview keeps no copy of its own")
     }
 
+    /// A shared taf whose account's groups couldn't be read says so, and once they are, names who has it.
+    func testTheSharedLineSaysWhenTheGroupsCouldntBeRead() async throws {
+        let clock = MovedClock(Self.start)
+        let model = await model(clock)
+        let shares = [KIFFClient.Share(group: "grp_1")]
+        StubProtocol.responses["GET /v1/groups"] = (500, #"{"error":"later"}"#)
+        XCTAssertFalse(model.peopleRead)
+        XCTAssertEqual(ShareLine.sharedWith(shares, model), Words.People.sharing, "not read yet")
+        await model.refreshPeople()
+        XCTAssertFalse(model.peopleRead)
+        XCTAssertEqual(ShareLine.sharedWith(shares, model), try XCTUnwrap(model.peopleError))
+        StubProtocol.responses["GET /v1/groups"] = (200, #"{"groups":[{"id":"grp_1","name":"Support","members":[]}]}"#)
+        await model.refreshPeople()
+        XCTAssertTrue(model.peopleRead)
+        XCTAssertEqual(ShareLine.sharedWith(shares, model), Words.People.sharedWithPrefix + "Support")
+    }
+
     func testASignOutForgetsThePeopleAndTheShares() async throws {
         let clock = MovedClock(Self.start)
         let model = await model(clock)
