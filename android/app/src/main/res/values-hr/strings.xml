@@ -979,11 +979,11 @@
     <string name="coach_answer_approve">Odobrite</string>
     <string name="coach_answer_approve_failed">Odobrite · nije prošlo</string>
     <string name="coach_answer_approved_connected">Odobreno · povezano: %1$s</string>
-    <string name="coach_answer_approved_more_below">Odobreno · Setup traži još ispod</string>
+    <string name="coach_answer_approved_more_below">Odobreno · Coach traži još ispod</string>
     <string name="coach_answer_approved_short">Odobreno</string>
     <string name="coach_answer_approved_title">Odobreno · %1$s</string>
     <string name="coach_answer_decline">Odbijte</string>
-    <string name="coach_answer_declined_again_below">Odbijeno · Setup ponovno pita ispod</string>
+    <string name="coach_answer_declined_again_below">Odbijeno · Coach ponovno pita ispod</string>
     <string name="coach_answer_declined_short">Odbijeno</string>
     <string name="coach_answer_declined_title">Odbijeno · %1$s</string>
     <string name="coach_answer_failed">Nije prošlo.</string>
@@ -997,8 +997,8 @@
     <string name="coach_answer_signed_in_at">Prijavljeno kod: %1$s</string>
     <string name="coach_answer_signed_in_lower">prijavljeno</string>
     <string name="coach_answer_wrote">Odgovorili ste vlastitim riječima.</string>
-    <string name="coach_answer_did_not_reach_setup">Vaš odgovor nije stigao do Setupa. Dodirnite ga ponovno.</string>
-    <string name="coach_answer_not_reached">Vaš odgovor nije stigao do Setupa. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">Vaš odgovor nije stigao do Coacha. Dodirnite ga ponovno.</string>
+    <string name="coach_answer_not_reached">Vaš odgovor nije stigao do Coacha. %1$s</string>
     <string name="coach_answered">Odgovoreno.</string>
     <string name="coach_answering">Slanje vašeg odgovora…</string>
     <string name="coach_approval_decline">Odbijte</string>
@@ -1009,7 +1009,7 @@
     <string name="coach_ask">Pitajte Coacha</string>
     <string name="coach_ask_anything">Pitajte bilo što o svojim tafovima</string>
     <string name="coach_ask_anything_line">Postavite novi taf, povežite aplikaciju ili promijenite kako jedan radi.</string>
-    <string name="coach_ask_not_this_cards">Setup je tražio da ovaj telefon potpiše nešto što nije od ove kartice. Ništa nije potpisano.</string>
+    <string name="coach_ask_not_this_cards">Coach je tražio da ovaj telefon potpiše nešto što nije od ove kartice. Ništa nije potpisano.</string>
     <string name="coach_away">Dok vas nije bilo</string>
     <string name="coach_back_width">Natrag na njegovu širinu</string>
     <string name="coach_card_answer_not_sent">Vaš odgovor nije poslan. %1$s</string>
@@ -1125,8 +1125,8 @@
     <string name="coach_rules_not_shown">Pravila nisu stigla, pa još nema s čime se složiti.</string>
     <string name="coach_send_when_answer_done">Pošaljite kad ovaj odgovor završi</string>
     <string name="coach_setting_up">Postavljanje: %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">Setup je promijenio ovaj zahtjev: vidi ispod</string>
-    <string name="coach_setup_needs">Setupu treba</string>
+    <string name="coach_setup_changed_request_see_below">Coach je promijenio ovaj zahtjev: vidi ispod</string>
+    <string name="coach_setup_needs">Coachu treba</string>
     <string name="coach_shape_approve_named">Odobrite: %1$s</string>
     <string name="coach_shape_draft_until_approved">Nacrt dok ga ne odobrite u razgovoru.</string>
     <string name="coach_shape_not_connected">Nije povezano</string>
@@ -1165,7 +1165,7 @@
     <string name="coach_tools_not_given">Coachovi alati nisu dani. %1$s</string>
     <string name="coach_tools_not_read">Coachove alate nije bilo moguće pročitati. %1$s</string>
     <string name="coach_tools_unknown">KIFF nije odgovorio o Coachovim alatima. Pokušajte ponovno za trenutak.</string>
-    <string name="coach_unknown_answer">Setup je odgovorio nešto što ova aplikacija ne čita. Ažurirajte aplikaciju.</string>
+    <string name="coach_unknown_answer">Coach je odgovorio nešto što ova aplikacija ne čita. Ažurirajte aplikaciju.</string>
     <string name="coach_waiting_for_app">Ako se otvorila stranica za prijavu za %1$s, dovršite je tamo i vratite se.</string>
     <string name="coach_waiting_for_vendor">Ako se otvorila pružateljeva stranica za prijavu, dovršite je tamo i vratite se.</string>
     <string name="coach_what_conversation_about">O čemu je ovaj razgovor</string>
@@ -2297,6 +2297,7 @@
     <string name="pair_passkey_why_go">Izradite pristupni ključ</string>
     <string name="pair_passkey_why_optional">Nije obavezan. Bez njega ovaj uređaj (%1$s) i dalje prikazuje vaše tafove, a odobravate na telefonu.</string>
     <string name="pair_passkey_why_title">Izradite pristupni ključ za ovaj %1$s</string>
+    <string name="pair_phone_comes_to">Ovaj %1$s dodaje se vašem računu: %2$s.</string>
     <string name="pair_refused_key_registered">Vaš telefon kaže da je ovaj %1$s već uparen s vašim računom. Prikažite novi kôd i skenirajte ga ponovno.</string>
     <string name="pair_refused_other">Vaš telefon nije mogao dodati ovaj %1$s. Prikažite novi kôd i skenirajte ga ponovno.</string>
     <string name="pair_refused_title">Vaš telefon nije dodao ovaj %1$s</string>

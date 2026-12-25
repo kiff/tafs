@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "Passkey maken",
   "pair.passkey_why_optional": "Hij is optioneel. Zonder toont deze {device} je tafs nog steeds, en keur je goed op je telefoon.",
   "pair.passkey_why_title": "Maak een passkey voor deze {device}",
+  "pair.phone.comes_to": "Deze {device} komt bij je account: {account}.",
   "pair.refused_key_registered": "Je telefoon zegt dat deze {device} al aan je account is gekoppeld. Toon een nieuwe code en scan hem opnieuw.",
   "pair.refused_other": "Je telefoon kon deze {device} niet toevoegen. Toon een nieuwe code en scan hem opnieuw.",
   "pair.refused_title": "Je telefoon heeft deze {device} niet toegevoegd",

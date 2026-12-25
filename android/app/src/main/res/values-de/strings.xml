@@ -946,11 +946,11 @@
     <string name="coach_answer_approve">Genehmigen</string>
     <string name="coach_answer_approve_failed">Genehmigen · hat nicht geklappt</string>
     <string name="coach_answer_approved_connected">Genehmigt · %1$s ist verbunden</string>
-    <string name="coach_answer_approved_more_below">Genehmigt · Setup hat unten nach mehr gefragt</string>
+    <string name="coach_answer_approved_more_below">Genehmigt · Coach hat unten nach mehr gefragt</string>
     <string name="coach_answer_approved_short">Genehmigt</string>
     <string name="coach_answer_approved_title">Genehmigt · %1$s</string>
     <string name="coach_answer_decline">Ablehnen</string>
-    <string name="coach_answer_declined_again_below">Abgelehnt · Setup hat unten erneut gefragt</string>
+    <string name="coach_answer_declined_again_below">Abgelehnt · Coach hat unten erneut gefragt</string>
     <string name="coach_answer_declined_short">Abgelehnt</string>
     <string name="coach_answer_declined_title">Abgelehnt · %1$s</string>
     <string name="coach_answer_failed">Das hat nicht geklappt.</string>
@@ -964,8 +964,8 @@
     <string name="coach_answer_signed_in_at">Bei %1$s angemeldet</string>
     <string name="coach_answer_signed_in_lower">angemeldet</string>
     <string name="coach_answer_wrote">Du hast mit deinen eigenen Worten geantwortet.</string>
-    <string name="coach_answer_did_not_reach_setup">Deine Antwort hat Setup nicht erreicht. Tippe noch einmal darauf.</string>
-    <string name="coach_answer_not_reached">Deine Antwort hat Setup nicht erreicht. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">Deine Antwort hat Coach nicht erreicht. Tippe noch einmal darauf.</string>
+    <string name="coach_answer_not_reached">Deine Antwort hat Coach nicht erreicht. %1$s</string>
     <string name="coach_answered">Beantwortet.</string>
     <string name="coach_answering">Deine Antwort wird gesendet…</string>
     <string name="coach_approval_decline">Ablehnen</string>
@@ -976,7 +976,7 @@
     <string name="coach_ask">Coach fragen</string>
     <string name="coach_ask_anything">Frag alles über deine tafs</string>
     <string name="coach_ask_anything_line">Richte einen neuen taf ein, verbinde eine App oder ändere, wie einer arbeitet.</string>
-    <string name="coach_ask_not_this_cards">Setup hat dieses Telefon gebeten, etwas zu signieren, das nicht zu dieser Karte gehört. Es wurde nichts signiert.</string>
+    <string name="coach_ask_not_this_cards">Coach hat dieses Telefon gebeten, etwas zu signieren, das nicht zu dieser Karte gehört. Es wurde nichts signiert.</string>
     <string name="coach_away">Während du weg warst</string>
     <string name="coach_back_width">Zurück auf die eigene Breite</string>
     <string name="coach_card_answer_not_sent">Deine Antwort wurde nicht gesendet. %1$s</string>
@@ -1092,8 +1092,8 @@
     <string name="coach_rules_not_shown">Die Regeln sind nicht angekommen, also gibt es noch nichts zuzustimmen.</string>
     <string name="coach_send_when_answer_done">Senden, wenn diese Antwort fertig ist</string>
     <string name="coach_setting_up">%1$s wird eingerichtet…</string>
-    <string name="coach_setup_changed_request_see_below">Setup hat diese Anfrage geändert: siehe unten</string>
-    <string name="coach_setup_needs">Setup braucht</string>
+    <string name="coach_setup_changed_request_see_below">Coach hat diese Anfrage geändert: siehe unten</string>
+    <string name="coach_setup_needs">Coach braucht</string>
     <string name="coach_shape_approve_named">%1$s genehmigen</string>
     <string name="coach_shape_draft_until_approved">Ein Entwurf, bis du ihn im Gespräch genehmigst.</string>
     <string name="coach_shape_not_connected">Nicht verbunden</string>
@@ -1132,7 +1132,7 @@
     <string name="coach_tools_not_given">Coach hat seine Tools nicht bekommen. %1$s</string>
     <string name="coach_tools_not_read">Die Tools von Coach konnten nicht gelesen werden. %1$s</string>
     <string name="coach_tools_unknown">KIFF hat zu den Tools von Coach nicht geantwortet. Versuch es gleich noch einmal.</string>
-    <string name="coach_unknown_answer">Setup hat etwas geantwortet, das diese App nicht lesen kann. Aktualisiere die App.</string>
+    <string name="coach_unknown_answer">Coach hat etwas geantwortet, das diese App nicht lesen kann. Aktualisiere die App.</string>
     <string name="coach_waiting_for_app">Wenn sich die Anmeldeseite von %1$s geöffnet hat, schließ die Anmeldung dort ab und komm zurück.</string>
     <string name="coach_waiting_for_vendor">Wenn sich die Anmeldeseite des Anbieters geöffnet hat, schließ die Anmeldung dort ab und komm zurück.</string>
     <string name="coach_what_conversation_about">Worum es in diesem Gespräch geht</string>
@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Passkey anlegen</string>
     <string name="pair_passkey_why_optional">Er ist optional. Ohne ihn zeigt dieser %1$s deine tafs trotzdem, und du genehmigst auf deinem Handy.</string>
     <string name="pair_passkey_why_title">Einen Passkey für diesen %1$s anlegen</string>
+    <string name="pair_phone_comes_to">Dieser %1$s wird deinem Konto hinzugefügt: %2$s.</string>
     <string name="pair_refused_key_registered">Dein Handy sagt, dass dieser %1$s schon mit deinem Konto gekoppelt ist. Zeig einen neuen Code und scanne ihn erneut.</string>
     <string name="pair_refused_other">Dein Handy konnte diesen %1$s nicht hinzufügen. Zeig einen neuen Code und scanne ihn erneut.</string>
     <string name="pair_refused_title">Dein Handy hat diesen %1$s nicht hinzugefügt</string>

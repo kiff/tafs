@@ -17,8 +17,8 @@ The terms, the voice and the rules are in [docs/languages.md](../../docs/languag
   `ro/`, `bg/`, `hr/`, `tr/`, `id/`, `vi/`, `th/`, `zh-Hant/`** hold the same keys in each language (Korean shipped 20 Nov,
   tafs#1572; Japanese 21 Nov; Estonian, Lithuanian and Latvian with batch 1; Czech, Slovak, Slovenian, Hungarian, Romanian,
   Bulgarian and Croatian with batch 2; Turkish, Indonesian, Vietnamese, Thai and Traditional Chinese with batch 3).
-- **`el/`** (batch 1, with et, lv and lt) is in `all`, not `shipped`, until its review. It ships by its own PR. It lacks
-  the keys `waits.json` names, and only those: a test holds it to that list, so a new key is written in Greek or named there.
+- **`el/`** (batch 1, with et, lv and lt) is in `all`, not `shipped`, until its review. It ships by its own PR. It has
+  every key since 25 December; a new key is written in Greek, or named in `waits.json`, which a test holds it to.
 - **A new feature** is a new file in each language's folder, named as its keys begin.
 - **A key in another feature's file, or in two files,** is refused: the generator and its
   checks fail.

@@ -946,11 +946,11 @@
     <string name="coach_answer_approve">Jóváhagyás</string>
     <string name="coach_answer_approve_failed">Jóváhagyás · nem ment át</string>
     <string name="coach_answer_approved_connected">Jóváhagyva · %1$s csatlakoztatva</string>
-    <string name="coach_answer_approved_more_below">Jóváhagyva · a Setup lent többet kért</string>
+    <string name="coach_answer_approved_more_below">Jóváhagyva · a Coach lent többet kért</string>
     <string name="coach_answer_approved_short">Jóváhagyva</string>
     <string name="coach_answer_approved_title">Jóváhagyva · %1$s</string>
     <string name="coach_answer_decline">Elutasítás</string>
-    <string name="coach_answer_declined_again_below">Elutasítva · a Setup lent újra kérdezett</string>
+    <string name="coach_answer_declined_again_below">Elutasítva · a Coach lent újra kérdezett</string>
     <string name="coach_answer_declined_short">Elutasítva</string>
     <string name="coach_answer_declined_title">Elutasítva · %1$s</string>
     <string name="coach_answer_failed">Nem ment át.</string>
@@ -964,8 +964,8 @@
     <string name="coach_answer_signed_in_at">Bejelentkezve itt: %1$s</string>
     <string name="coach_answer_signed_in_lower">bejelentkezve</string>
     <string name="coach_answer_wrote">A saját szavaiddal válaszoltál.</string>
-    <string name="coach_answer_did_not_reach_setup">A válaszod nem jutott el a Setupig. Koppints rá újra.</string>
-    <string name="coach_answer_not_reached">A válaszod nem jutott el a Setupig. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">A válaszod nem jutott el a Coachig. Koppints rá újra.</string>
+    <string name="coach_answer_not_reached">A válaszod nem jutott el a Coachig. %1$s</string>
     <string name="coach_answered">Megválaszolva.</string>
     <string name="coach_answering">A válaszod küldése…</string>
     <string name="coach_approval_decline">Elutasítás</string>
@@ -976,7 +976,7 @@
     <string name="coach_ask">Kérdezd a Coachot</string>
     <string name="coach_ask_anything">Kérdezz bármit a tafjaidról</string>
     <string name="coach_ask_anything_line">Állíts be egy új tafot, csatlakoztass egy alkalmazást, vagy módosítsd, hogyan működik egy taf.</string>
-    <string name="coach_ask_not_this_cards">A Setup arra kérte ezt a telefont, hogy írjon alá valamit, ami nem ehhez a kártyához tartozik. Semmi sem lett aláírva.</string>
+    <string name="coach_ask_not_this_cards">A Coach arra kérte ezt a telefont, hogy írjon alá valamit, ami nem ehhez a kártyához tartozik. Semmi sem lett aláírva.</string>
     <string name="coach_away">Amíg távol voltál</string>
     <string name="coach_back_width">Vissza az eredeti szélességhez</string>
     <string name="coach_card_answer_not_sent">A válaszod nem ment el. %1$s</string>
@@ -1092,8 +1092,8 @@
     <string name="coach_rules_not_shown">A szabályok nem érkeztek meg, így még nincs mihez hozzájárulni.</string>
     <string name="coach_send_when_answer_done">Küldés, amikor ez a válasz kész</string>
     <string name="coach_setting_up">%1$s beállítása…</string>
-    <string name="coach_setup_changed_request_see_below">A Setup módosította ezt a kérést: lásd lent</string>
-    <string name="coach_setup_needs">A Setupnak kell</string>
+    <string name="coach_setup_changed_request_see_below">A Coach módosította ezt a kérést: lásd lent</string>
+    <string name="coach_setup_needs">A Coachnak kell</string>
     <string name="coach_shape_approve_named">%1$s jóváhagyása</string>
     <string name="coach_shape_draft_until_approved">Vázlat, amíg jóvá nem hagyod a beszélgetésben.</string>
     <string name="coach_shape_not_connected">Nincs csatlakoztatva</string>
@@ -1132,7 +1132,7 @@
     <string name="coach_tools_not_given">A Coach eszközei nem lettek megadva. %1$s</string>
     <string name="coach_tools_not_read">A Coach eszközeit nem sikerült beolvasni. %1$s</string>
     <string name="coach_tools_unknown">A KIFF nem válaszolt a Coach eszközeiről. Próbáld újra egy pillanat múlva.</string>
-    <string name="coach_unknown_answer">A Setup olyasmit válaszolt, amit ez az alkalmazás nem tud olvasni. Frissítsd az alkalmazást.</string>
+    <string name="coach_unknown_answer">A Coach olyasmit válaszolt, amit ez az alkalmazás nem tud olvasni. Frissítsd az alkalmazást.</string>
     <string name="coach_waiting_for_app">Ha megnyílt a(z) %1$s bejelentkezési oldala, fejezd be ott, és gyere vissza.</string>
     <string name="coach_waiting_for_vendor">Ha megnyílt a szolgáltató bejelentkezési oldala, fejezd be ott, és gyere vissza.</string>
     <string name="coach_what_conversation_about">Miről szól ez a beszélgetés</string>
@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Jelkulcs létrehozása</string>
     <string name="pair_passkey_why_optional">Nem kötelező. Nélküle is mutatja ez az eszköz (%1$s) a tafjaidat, és a telefonodon hagysz jóvá.</string>
     <string name="pair_passkey_why_title">Jelkulcs létrehozása ehhez az eszközhöz (%1$s)</string>
+    <string name="pair_phone_comes_to">Ez az eszköz (%1$s) a fiókodhoz kerül: %2$s.</string>
     <string name="pair_refused_key_registered">A telefonod szerint ez az eszköz (%1$s) már párosítva van a fiókoddal. Jeleníts meg új kódot, és olvasd be újra.</string>
     <string name="pair_refused_other">A telefonod nem tudta hozzáadni ezt az eszközt (%1$s). Jeleníts meg új kódot, és olvasd be újra.</string>
     <string name="pair_refused_title">A telefonod nem adta hozzá ezt az eszközt (%1$s)</string>

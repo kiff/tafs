@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "Crea la passkey",
   "pair.passkey_why_optional": "È facoltativa. Senza, questo {device} mostra comunque i tuoi tafs, e approvi sul telefono.",
   "pair.passkey_why_title": "Crea una passkey per questo {device}",
+  "pair.phone.comes_to": "Questo {device} si aggiunge al tuo account: {account}.",
   "pair.refused_key_registered": "Il telefono indica che questo {device} è già associato al tuo account. Mostra un nuovo codice e scansionalo di nuovo.",
   "pair.refused_other": "Il telefono non è riuscito ad aggiungere questo {device}. Mostra un nuovo codice e scansionalo di nuovo.",
   "pair.refused_title": "Il telefono non ha aggiunto questo {device}",

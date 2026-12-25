@@ -979,11 +979,11 @@
     <string name="coach_answer_approve">Apstiprināt</string>
     <string name="coach_answer_approve_failed">Apstiprināt · neizdevās</string>
     <string name="coach_answer_approved_connected">Apstiprināts · %1$s ir pievienots</string>
-    <string name="coach_answer_approved_more_below">Apstiprināts · Setup zemāk lūdza vēl</string>
+    <string name="coach_answer_approved_more_below">Apstiprināts · Coach zemāk lūdza vēl</string>
     <string name="coach_answer_approved_short">Apstiprināts</string>
     <string name="coach_answer_approved_title">Apstiprināts · %1$s</string>
     <string name="coach_answer_decline">Noraidīt</string>
-    <string name="coach_answer_declined_again_below">Noraidīts · Setup zemāk jautāja vēlreiz</string>
+    <string name="coach_answer_declined_again_below">Noraidīts · Coach zemāk jautāja vēlreiz</string>
     <string name="coach_answer_declined_short">Noraidīts</string>
     <string name="coach_answer_declined_title">Noraidīts · %1$s</string>
     <string name="coach_answer_failed">Neizdevās.</string>
@@ -997,8 +997,8 @@
     <string name="coach_answer_signed_in_at">Pierakstījies: %1$s</string>
     <string name="coach_answer_signed_in_lower">pierakstījies</string>
     <string name="coach_answer_wrote">Tu atbildēji saviem vārdiem.</string>
-    <string name="coach_answer_did_not_reach_setup">Tava atbilde nesasniedza Setup. Pieskaries tai vēlreiz.</string>
-    <string name="coach_answer_not_reached">Tava atbilde nesasniedza Setup. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">Tava atbilde nesasniedza Coach. Pieskaries tai vēlreiz.</string>
+    <string name="coach_answer_not_reached">Tava atbilde nesasniedza Coach. %1$s</string>
     <string name="coach_answered">Atbildēts.</string>
     <string name="coach_answering">Sūta tavu atbildi…</string>
     <string name="coach_approval_decline">Noraidīt</string>
@@ -1009,7 +1009,7 @@
     <string name="coach_ask">Jautāt Coach</string>
     <string name="coach_ask_anything">Jautā jebko par saviem taf</string>
     <string name="coach_ask_anything_line">Iestati jaunu taf, pievieno lietotni vai maini, kā kāds strādā.</string>
-    <string name="coach_ask_not_this_cards">Setup lūdza šim tālrunim parakstīt kaut ko, kas neattiecas uz šo kartīti. Nekas netika parakstīts.</string>
+    <string name="coach_ask_not_this_cards">Coach lūdza šim tālrunim parakstīt kaut ko, kas neattiecas uz šo kartīti. Nekas netika parakstīts.</string>
     <string name="coach_away">Kamēr tevis nebija</string>
     <string name="coach_back_width">Atpakaļ uz savu platumu</string>
     <string name="coach_card_answer_not_sent">Tava atbilde netika nosūtīta. %1$s</string>
@@ -1125,8 +1125,8 @@
     <string name="coach_rules_not_shown">Noteikumi nav saņemti, tāpēc vēl nav, kam piekrist.</string>
     <string name="coach_send_when_answer_done">Sūtīt, kad šī atbilde būs gatava</string>
     <string name="coach_setting_up">Iestata %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">Setup mainīja šo pieprasījumu: skaties zemāk</string>
-    <string name="coach_setup_needs">Setup vajag</string>
+    <string name="coach_setup_changed_request_see_below">Coach mainīja šo pieprasījumu: skaties zemāk</string>
+    <string name="coach_setup_needs">Coach vajag</string>
     <string name="coach_shape_approve_named">Apstiprināt %1$s</string>
     <string name="coach_shape_draft_until_approved">Melnraksts, līdz tu to apstiprini sarunā.</string>
     <string name="coach_shape_not_connected">Nav pievienots</string>
@@ -1165,7 +1165,7 @@
     <string name="coach_tools_not_given">Coach rīki netika nodoti. %1$s</string>
     <string name="coach_tools_not_read">Neizdevās nolasīt Coach rīkus. %1$s</string>
     <string name="coach_tools_unknown">KIFF neatbildēja par Coach rīkiem. Pēc brīža mēģini vēlreiz.</string>
-    <string name="coach_unknown_answer">Setup atbildēja kaut ko, ko šī lietotne nevar nolasīt. Atjaunini lietotni.</string>
+    <string name="coach_unknown_answer">Coach atbildēja kaut ko, ko šī lietotne nevar nolasīt. Atjaunini lietotni.</string>
     <string name="coach_waiting_for_app">Ja atvērās %1$s pierakstīšanās lapa, pabeidz to tur un atgriezies.</string>
     <string name="coach_waiting_for_vendor">Ja atvērās nodrošinātāja pierakstīšanās lapa, pabeidz to tur un atgriezies.</string>
     <string name="coach_what_conversation_about">Par ko ir šī saruna</string>
@@ -2297,6 +2297,7 @@
     <string name="pair_passkey_why_go">Izveidot piekļuves atslēgu</string>
     <string name="pair_passkey_why_optional">Tā nav obligāta. Bez tās šis %1$s joprojām rāda tavus taf, un tu apstiprini tālrunī.</string>
     <string name="pair_passkey_why_title">Izveido piekļuves atslēgu šai ierīcei (%1$s)</string>
+    <string name="pair_phone_comes_to">Šī ierīce (%1$s) tiks pievienota tavam kontam: %2$s.</string>
     <string name="pair_refused_key_registered">Tavs tālrunis saka, ka šis %1$s jau ir savienots pārī ar tavu kontu. Parādi jaunu kodu un skenē to vēlreiz.</string>
     <string name="pair_refused_other">Tavs tālrunis nevarēja pievienot šo ierīci (%1$s). Parādi jaunu kodu un skenē to vēlreiz.</string>
     <string name="pair_refused_title">Tavs tālrunis nepievienoja šo ierīci (%1$s)</string>
