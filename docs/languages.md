@@ -68,6 +68,8 @@ the terms below, so a word on a button is the word in a notification, an email a
 - **A taf's own language** (`ownerLang`, what it writes for its owner on a run nobody wrote to: a schedule, a door,
   a tap) is the language Coach answered them in, which Coach names on its result (`owner_lang`). It's the taf's alone: a
   model's word never changes the account's setting. Without one, or with a code tafs doesn't have, the account's. The phone's language alone made a Spanish chat's taf report in English.
+  It's kept on the taf's record in every language, English too, while its instructions name every one but English. One that
+  isn't the account's is marked as its owner's own: a new version and an Upgrade leave it.
 
 ## The voice
 
@@ -1673,7 +1675,8 @@ screen is **"Conta"**.
   **Any other told language** is said with the person's way out and never kept: "Their message reads as French: answer in
   French, unless what they ask is plainly in another language: then in that one." A short message or a yes in a chat that kept one names it, "unless their
   message is plainly in another language". In a taf's own chat where nothing was told, the language the taf was set up in
-  is said as a fact; a taf made before that was kept has none, and the rule chooses. Paragraphs that differ, or none read:
+  is said as a fact, English as any other; a taf made before that was kept has none, and the rule chooses, unless its record
+  says its language is its owner's own and names none: that's English. Paragraphs that differ, or none read:
   the rule above, word for word. tafs cloud's own lines (a tap on Continue) tell nothing. Close pairs (Croatian and
   Serbian, Indonesian and Malay) are never named. What a message means is never read: only which language it's in.
 - **With the language goes its form of "you"** (`words/index.ts` `YOU`): "Say du to them, or Sie where they write to you that way."

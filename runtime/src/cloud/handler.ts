@@ -583,7 +583,10 @@ export interface Taf {
    * taf from before, which is left as it is), and tafs cloud never changes it.
    */
   writesForFrom?: "account";
-  /** Its owner's language when it isn't English (docs/languages.md): the account's, as kept when it was built or upgraded. */
+  /**
+   * Its owner's language (docs/languages.md): the one Coach answered them in, else the account's as kept when it was built
+   * or upgraded. English too: its instructions leave English out, so this is where it's known (setUpLang).
+   */
   ownerLang?: Lang;
   /**
    * "owner": its language is the one its owner wrote to Coach in, not the account's (the result's owner_lang), so an
@@ -2616,7 +2619,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     id: tafID, name, job: job.id, kiffAgent: agentID, nameClaim, created: (deps.now?.() ?? new Date()).toISOString(),
     budgetCents: def.max_cost_micro_usd / 10_000, ...(notesText ? { ownerNotes: notesText } : {}), ...(ownWords ? { ownWords } : {}), definition: digest(def), color,
     ...(waits ? { waits: true } : {}), ...(unscheduled ? { unscheduled: true } : {}), ...(timed ? { timed: true } : {}), ...(summary ? { summary } : {}), ...(work ? { work } : {}), ...(disclose?.length ? { disclose } : {}),
-    ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ...(ownerLang !== "en" ? { ownerLang } : {}), ...(ownerLangFrom ? { ownerLangFrom } : {}), ...(workCheck ? { check: workCheck } : {}),
+    ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ownerLang, ...(ownerLangFrom ? { ownerLangFrom } : {}), ...(workCheck ? { check: workCheck } : {}),
     ...(tools.length ? { tools } : {}), ...(approvedTools.length ? { approvedTools } : {}), ...(recipe ? { recipe } : {}), ...(browse ? { browse } : {}),
     ...(handsOff.length ? { actionResults: handsOff } : {}), zone: timezone,
   };
@@ -3383,7 +3386,8 @@ async function chatLangSaid(me: KIFFIdentity, session: string | undefined, owner
   const keptLang = typeof kept?.lang === "string" && TOLD_NAMES[kept.lang] ? kept.lang : undefined;
   // Firm, and kept, only in a language tafs cloud already has for this person, when a piece of their own words reads as
   // it (ownWordsIn): what they ask wins over what they paste, both ways.
-  const known = [toldCodeOf(last), keptLang, taf.job !== SETUP_JOB && taf.ownerLang ? toldCodeOf(taf.ownerLang) : undefined];
+  const setUp = taf.job !== SETUP_JOB ? setUpLang(taf) : undefined;
+  const known = [toldCodeOf(last), keptLang, setUp ? toldCodeOf(setUp) : undefined];
   const own = owner === CONTINUE_SAID ? undefined : ownWordsIn(owner, known);
   if (own) {
     if (keep) {
@@ -3395,8 +3399,8 @@ async function chatLangSaid(me: KIFFIdentity, session: string | undefined, owner
   if ("untold" in said) return {};
   if ("told" in said) return { seems: said.told };
   if (keptLang) return { kept: keptLang };
-  // Only a language the taf keeps as a fact: one made before it was kept (kiff/tafs#3991) has none, and the rule chooses.
-  if (taf.job !== SETUP_JOB && taf.ownerLang) return { setUp: taf.ownerLang };
+  // Only a language the taf keeps as a fact: one made before it was kept has none, and the rule chooses.
+  if (setUp) return { setUp };
   return {};
 }
 
@@ -8861,6 +8865,14 @@ function saidLang(v: unknown): Lang | undefined {
   return typeof v === "string" && (LANGUAGES as readonly string[]).includes(v) ? (v as Lang) : undefined;
 }
 
+/**
+ * The language a taf was set up in, where it's known: undefined when it isn't. Until 25 Dec English was left off the
+ * record; one with no language that says it's its owner's own (ownerLangFrom) can only be English.
+ */
+function setUpLang(taf: Pick<Taf, "ownerLang" | "ownerLangFrom">): Lang | undefined {
+  return taf.ownerLang ?? (taf.ownerLangFrom === "owner" ? "en" : undefined);
+}
+
 /** The account's kept language (keepLanguage): what tafs cloud says on a rules notice is in it (agreed-text.ts), for every reader. */
 async function accountLang(tenant: string, deps: Deps, fallback: Lang): Promise<Lang> {
   try {
@@ -9939,8 +9951,9 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   let def: AgentDefinition;
   try {
     // An improvement's sender name is this version's: the live taf takes it once it's installed (keepNotes).
-    // A new version speaks the account's language as kept now; the live taf takes it once it's installed (keepNotes).
-    def = definition(taf.id, { ...jobOf({ ...built, ownerLang: saidLang(body.owner_lang) ?? await languageKept(me.tenantID, deps) }), ...(writesFor ? { writesFor } : {}) }, { budgetCents: taf.budgetCents, ownerNotes: notes === undefined ? taf.ownerNotes : notes || undefined, actionResults, ownWords: ownWords?.text, skills: tafSkills(factsOf(taf.approvedTools)) });
+    // A new version speaks the account's language as kept now, or its owner's own where that's the taf's (ownerLangFrom), as
+    // the Upgrade leaves it; the live taf takes it once it's installed (keepNotes).
+    def = definition(taf.id, { ...jobOf({ ...built, ownerLang: saidLang(body.owner_lang) ?? (taf.ownerLangFrom === "owner" ? setUpLang(taf) : undefined) ?? await languageKept(me.tenantID, deps) }), ...(writesFor ? { writesFor } : {}) }, { budgetCents: taf.budgetCents, ownerNotes: notes === undefined ? taf.ownerNotes : notes || undefined, actionResults, ownWords: ownWords?.text, skills: tafSkills(factsOf(taf.approvedTools)) });
   } catch (err) {
     throw new HTTPError(409, `its definition can't be built: ${(err as Error).message}`);
   }
@@ -11610,8 +11623,8 @@ async function keepNotes(me: Pick<KIFFIdentity, "tenantID" | "subject">, id: str
     // What it does now is the live version's, when Coach said so for it: before its definition is built, which opens with it.
     const said = taf.summaries?.[String(n)];
     if (said) named.summary = said; else if (said === "") delete named.summary;
-    // Its owner's language is the live version's, as its instructions say it.
-    const ownerLang = typeof live.instructions === "string" ? ownerLanguageIn(live.instructions) : undefined;
+    // Its owner's language is the live version's, as its instructions say it: they say nothing of English alone.
+    const ownerLang = typeof live.instructions === "string" ? ownerLanguageIn(live.instructions) ?? "en" : undefined;
     if (ownerLang) named.ownerLang = ownerLang; else delete named.ownerLang;
     // One that isn't the account's is its owner's own, as Coach heard it: an Upgrade leaves it be.
     if ((ownerLang ?? "en") !== await languageKept(me.tenantID, deps)) named.ownerLangFrom = "owner"; else delete named.ownerLangFrom;
@@ -15618,7 +15631,7 @@ async function estimateTool(args: Record<string, unknown>, call: CoachCall, deps
           return undefined;
         }) : Promise.resolve(undefined),
         keptPlan(call.tenant, deps),
-        (LANGUAGES as readonly string[]).includes(asked) ? Promise.resolve(asked as Lang) : taf?.ownerLang ? Promise.resolve(taf.ownerLang) : languageKept(call.tenant, deps),
+        (LANGUAGES as readonly string[]).includes(asked) ? Promise.resolve(asked as Lang) : taf && setUpLang(taf) ? Promise.resolve(setUpLang(taf)!) : languageKept(call.tenant, deps),
         testsFor(recipe, deps.coach),
       ]);
       if (may === undefined) return undefined;

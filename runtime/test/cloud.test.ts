@@ -14005,11 +14005,11 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(w.agents.agents.get(`t_acme|${id}`)!.instructions).toContain("Your owner reads German (de): write what's for them in it");
     expect((await w.tafs.get("t_acme", id))!.ownerLang).toBe("de");
     expect(await upgradeDefinitions(deps, { dryRun: false }, skillStores).then((o) => o.find((x) => x.taf === id)?.outcome)).toBe("current");
-    // The account's language changed: the taf takes it at its next Upgrade, and English says nothing.
+    // The account's language changed: the taf takes it at its next Upgrade, and its instructions say nothing of English.
     await coach.put("t_acme#lang", "en", new Date(w.now.getTime() + 86_400_000));
     expect(await upgradeDefinitions(deps, { dryRun: false }, skillStores).then((o) => o.find((x) => x.taf === id)?.outcome)).toBe("written");
     expect(w.agents.agents.get(`t_acme|${id}`)!.instructions).not.toContain("Your owner reads");
-    expect((await w.tafs.get("t_acme", id))!.ownerLang).toBeUndefined();
+    expect((await w.tafs.get("t_acme", id))!.ownerLang).toBe("en");
   });
 
   // b-tc-run-report-language: a Spanish chat on an English phone kept English as the account's language, so the
@@ -14033,13 +14033,63 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(await upgradeDefinitions(deps, { dryRun: false }, skillStores).then((o) => o.find((x) => x.taf === id)?.outcome)).toBe("current");
     expect((await w.tafs.get("t_acme", id))!.ownerLang).toBe("es");
     expect(w.agents.agents.get(`t_acme|${id}`)!.instructions).toContain("(es)");
+    // So does a new version of it that Coach names no language for.
+    const versions = `/v1/tafs/${id}/versions`;
+    const v = await handle({ rawPath: versions, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", "Accept-Language": "en-US" }, body: JSON.stringify({ note: "Also counts the lines" }) }, deps);
+    expect(v.statusCode, v.body).toBe(200);
+    expect((await w.agents.api.getVersion("t_acme", id, JSON.parse(v.body).version)).definition.instructions).toContain("(es)");
     // Not a tafs language: the account's, as kept.
     const other = await make({ name: "Otro", owner_lang: "xx" });
     expect(other.statusCode, other.body).toBe(200);
     const otherID = JSON.parse(other.body).taf.id as string;
-    expect((await w.tafs.get("t_acme", otherID))!.ownerLang).toBeUndefined();
+    expect((await w.tafs.get("t_acme", otherID))!.ownerLang).toBe("en");
     // That one is the account's, so it still follows the account's language at the next Upgrade.
     expect((await w.tafs.get("t_acme", otherID))!.ownerLangFrom).toBeUndefined();
+  });
+
+  // 25 Dec: a taf set up in English, on an app in French, was told "Do it now" and answered in French. English was the
+  // one language not written down, so nothing was known of it and the app's was the only one named.
+  it("says a taf set up in English was, on an app in another language, and takes an English sentence there for the person's own", async () => {
+    const w = setUp();
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...planque(w, () => new Response(JSON.stringify({ connections }), { status: 200 })), coach };
+    await coach.put("t_acme#lang", "fr", new Date(w.now.getTime() + 86_400_000));
+    const post = (rawPath: string, body: Record<string, unknown>, sig = {}) => handle({ rawPath, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", "Accept-Language": "fr-FR", ...sig }, body: JSON.stringify(body) }, deps);
+    const made = await post("/v1/tafs", { ...START, name: "Lists", owner_lang: "en" }, removalSig("POST", "/v1/tafs"));
+    expect(made.statusCode, made.body).toBe(200);
+    const id = JSON.parse(made.body).taf.id as string;
+    const says = async (text: string, chat: Record<string, unknown> = { new_chat: true }) => {
+      const r = await post(`/v1/tafs/${id}/messages`, { text, ...chat });
+      expect(r.statusCode, r.body).toBe(200);
+      const session = JSON.parse(r.body).session as string;
+      const said = (await w.agents.api.session("t_acme", session)).events.filter((e) => e.kind === "owner_message").map((e) => (e.body as { text: string }).text).at(-1)!;
+      return { session, said: said.slice(0, said.indexOf("\n")) };
+    };
+    const setUpIn = "[tafs language] This taf was set up in English.";
+    expect((await says("Do it now")).said).toContain(setUpIn);
+    // One made before English was written down kept only that its language was its owner's own: that's English too.
+    const kept = (await w.tafs.get("t_acme", id))!;
+    const { ownerLang: _was, ...before } = kept;
+    await w.tafs.put("t_acme", before);
+    expect(kept.ownerLangFrom).toBe("owner");
+    expect((await says("Do it now")).said).toContain(setUpIn);
+    // A sentence of theirs in it is firm, and the chat keeps it for the short one after.
+    const first = await says("Please add every order that came in this morning to the sheet, with its total");
+    expect(first.said).toContain("They write in English: answer in English.");
+    expect((await says("Do it now", { session: first.session })).said).toContain("They write in English in this chat");
+    // A new version of it that Coach names no language for is in its own too, and it stays its own once it's live.
+    const v = await post(`/v1/tafs/${id}/versions`, { note: "Also counts the lines" });
+    expect(v.statusCode, v.body).toBe(200);
+    const n = JSON.parse(v.body).version as number;
+    expect((await w.agents.api.getVersion("t_acme", id, n)).definition.instructions).not.toContain("Your owner reads");
+    const live = `/v1/tafs/${id}/versions/${n}/live`;
+    const went = await post(live, {}, installSigned("POST", live));
+    expect(went.statusCode, went.body).toBe(200);
+    expect(await w.tafs.get("t_acme", id)).toMatchObject({ ownerLang: "en", ownerLangFrom: "owner" });
+    // Nothing kept of either: the rule chooses, as before.
+    const { ownerLangFrom: _from, ...older } = before;
+    await w.tafs.put("t_acme", older);
+    expect((await says("Do it now")).said).not.toContain("set up in");
   });
 
   // The apps name no session for the live chat (kiff/tafs#543 read it as a new chat each time): a message that goes
