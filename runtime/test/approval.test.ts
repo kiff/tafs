@@ -223,7 +223,8 @@ function net(s: Services) {
       return new Response(JSON.stringify({ connected: [], already: [], replaced: [], cards: [] }), { status: s.coachGoesOn ?? 200 });
     }
     if (url.endsWith("/v1/me/mandates")) {
-      return typeof s.mandates === "number" ? new Response("{}", { status: s.mandates }) : new Response(JSON.stringify({ mandates: s.mandates }), { status: 200 });
+      const listed = s.mandates;
+      return typeof listed === "number" ? new Response("{}", { status: listed }) : new Response(JSON.stringify({ mandates: listed }), { status: 200 });
     }
     // KIFF's gateway always answers its list: none set is an empty one (a test of a failed read breaks it with `connectionsDown`).
     if (url.endsWith("/v1/connections")) return s.connectionsDown ? new Response("down", { status: 503 }) : new Response(JSON.stringify({ connections: s.connections ?? [] }), { status: 200 });
@@ -7983,6 +7984,16 @@ describe("a draft KIFF made from the rules", () => {
       t.s.mandates = 503;
       expect(await t.tap()).toEqual({ outcome: "read_again", note: WORDS.cardsUnread });
       expect(t.w.told()).toBeUndefined();
+      // Its own read is the last one made: another of the same list, before or after, doesn't stand in for it.
+      const reads = async (failing: number) => {
+        const u = await buying([other]);
+        let n = 0;
+        Object.defineProperty(u.s, "mandates", { get: () => (++n === failing ? 503 : []) });
+        return { r: await u.tap(), n };
+      };
+      const { r, n } = await reads(0);
+      expect(r).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_delivery_differs });
+      expect(await reads(n)).toEqual({ r: { outcome: "read_again", note: WORDS.cardsUnread }, n });
       // Where the person's own address is the one held, nothing else needs reading.
       const own = await buying([other], {}, home);
       expect(await own.tap()).toMatchObject({ outcome: "sign" });
