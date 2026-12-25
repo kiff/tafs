@@ -96,6 +96,8 @@
     <string name="approval_ask_declined_on_unnamed">Recusado no seu celular. Nada foi aprovado.</string>
     <string name="approval_ask_for_taf">Para %1$s.</string>
     <string name="approval_ask_no_answer">Sem resposta de %1$s. Nada foi aprovado.</string>
+    <string name="approval_ask_no_answer_in_chat">Ainda sem resposta de %1$s. O cartão continua na conversa lá, e você pode respondê-lo.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">Ainda sem resposta do seu celular. O cartão continua na conversa lá, e você pode respondê-lo.</string>
     <string name="approval_ask_no_answer_unnamed">Sem resposta do seu celular. Nada foi aprovado.</string>
     <string name="approval_ask_paused">Este computador não pode pedir nada a %1$s por enquanto.</string>
     <string name="approval_ask_paused_how">Para que ele volte a pedir, abra “Dispositivos” no tafs do seu celular e escolha “Deixe este computador pedir de novo”.</string>
@@ -105,6 +107,7 @@
     <string name="approval_ask_stale_asker">Este pedido mudou depois que %1$s pediu. Nada foi aprovado: peça de novo em %1$s para ver o novo.</string>
     <string name="approval_ask_stale_unnamed">O pedido mudou enquanto esperava no seu celular. Nada foi aprovado: peça de novo para ver o novo.</string>
     <string name="approval_ask_too_late">Tarde demais: o pedido de %1$s já tinha expirado. Nada foi aprovado: peça de novo em %1$s.</string>
+    <string name="approval_ask_too_soon">O seu celular foi consultado há pouco. Você pode perguntar de novo às %1$s.</string>
     <string name="approval_ask_wait_left">Confirme com o rosto ou a digital. Faltam %1$s.</string>
     <string name="approval_ask_waiting_home">%1$s está esperando sua aprovação.</string>
     <string name="approval_asked_from_device">Este pedido vem de %1$s.</string>
@@ -2198,6 +2201,7 @@
     <string name="pair_added">Este %1$s está adicionado.</string>
     <string name="pair_added_passkey">Este %1$s não pode assinar aprovações sozinho. Aprove no celular ou com uma chave de acesso.</string>
     <string name="pair_already_connected">Este computador já está conectado à sua conta.</string>
+    <string name="pair_asks_phone_only">Este %1$s não pode assinar aprovações sozinho. Aprove no celular.</string>
     <string name="pair_check_code_lead">O seu celular pergunta se o seu %1$s mostra este código:</string>
     <string name="pair_code_expired">Este código expirou.</string>
     <string name="pair_device_name">tafs neste %1$s</string>

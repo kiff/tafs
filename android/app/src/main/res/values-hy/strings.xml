@@ -96,6 +96,8 @@
     <string name="approval_ask_declined_on_unnamed">Մերժվեց ձեր հեռախոսում։ Ոչինչ չհաստատվեց։</string>
     <string name="approval_ask_for_taf">%1$s-ի համար։</string>
     <string name="approval_ask_no_answer">%1$s սարքից պատասխան չեկավ։ Ոչինչ չհաստատվեց։</string>
+    <string name="approval_ask_no_answer_in_chat">%1$s սարքից դեռ պատասխան չկա։ Քարտը դեռ այնտեղի զրույցում է, և կարող եք պատասխանել դրան։</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">Ձեր հեռախոսից դեռ պատասխան չկա։ Քարտը դեռ այնտեղի զրույցում է, և կարող եք պատասխանել դրան։</string>
     <string name="approval_ask_no_answer_unnamed">Ձեր հեռախոսից պատասխան չեկավ։ Ոչինչ չհաստատվեց։</string>
     <string name="approval_ask_paused">Այս համակարգիչը հիմա չի կարող խնդրել %1$s սարքից։</string>
     <string name="approval_ask_paused_how">Որպեսզի կրկին կարողանա խնդրել, ձեր հեռախոսի tafs-ում բացեք «Սարքեր» և ընտրեք «Թույլ տվեք այս համակարգչին կրկին խնդրել»։</string>
@@ -105,6 +107,7 @@
     <string name="approval_ask_stale_asker">Այս հարցումը փոխվեց այն բանից հետո, երբ %1$s սարքը խնդրեց։ Ոչինչ չհաստատվեց․ կրկին խնդրեք %1$s սարքից՝ նորը տեսնելու համար։</string>
     <string name="approval_ask_stale_unnamed">Հարցումը փոխվեց, մինչ սպասում էր ձեր հեռախոսում։ Ոչինչ չհաստատվեց․ կրկին խնդրեք՝ նորը տեսնելու համար։</string>
     <string name="approval_ask_too_late">Ուշ է․ %1$s սարքից եկած հարցման ժամկետն արդեն լրացել էր։ Ոչինչ չհաստատվեց․ կրկին խնդրեք %1$s սարքից։</string>
+    <string name="approval_ask_too_soon">Ձեր հեռախոսին հենց նոր հարցում ուղարկվեց։ Կրկին կարող եք հարցնել %1$s-ին։</string>
     <string name="approval_ask_wait_left">Հաստատեք դեմքով կամ մատնահետքով։ Մնացել է %1$s։</string>
     <string name="approval_ask_waiting_home">%1$s սարքը սպասում է ձեր հաստատմանը։</string>
     <string name="approval_asked_from_device">Հարցումը ուղարկվել է %1$s սարքից։</string>
@@ -2198,6 +2201,7 @@
     <string name="pair_added">Այս սարքը (%1$s) ավելացվեց։</string>
     <string name="pair_added_passkey">Այս սարքը (%1$s) ինքնուրույն չի կարող ստորագրել հաստատումները։ Հաստատեք ձեր հեռախոսով կամ մուտքի բանալիով։</string>
     <string name="pair_already_connected">Այս համակարգիչն արդեն կապված է ձեր հաշվին։</string>
+    <string name="pair_asks_phone_only">Այս սարքը (%1$s) ինքնուրույն չի կարող ստորագրել հաստատումները։ Հաստատեք ձեր հեռախոսով։</string>
     <string name="pair_check_code_lead">Ձեր հեռախոսը հարցնում է՝ ձեր սարքը (%1$s) ցույց տալիս է արդյոք այս կոդը․</string>
     <string name="pair_code_expired">Այս կոդի ժամկետը լրացավ։</string>
     <string name="pair_device_name">tafs այս սարքում (%1$s)</string>

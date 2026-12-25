@@ -96,6 +96,8 @@
     <string name="approval_ask_declined_on_unnamed">Geweigerd op je telefoon. Er is niets goedgekeurd.</string>
     <string name="approval_ask_for_taf">Voor %1$s.</string>
     <string name="approval_ask_no_answer">Geen antwoord van %1$s. Er is niets goedgekeurd.</string>
+    <string name="approval_ask_no_answer_in_chat">Nog geen antwoord van %1$s. De kaart staat daar nog in de chat, en je kunt erop antwoorden.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">Nog geen antwoord van je telefoon. De kaart staat daar nog in de chat, en je kunt erop antwoorden.</string>
     <string name="approval_ask_no_answer_unnamed">Geen antwoord van je telefoon. Er is niets goedgekeurd.</string>
     <string name="approval_ask_paused">Deze computer kan %1$s voorlopig niets vragen.</string>
     <string name="approval_ask_paused_how">Om hem weer te laten vragen, open je „Apparaten” in tafs op je telefoon en kies je „Laat deze computer weer vragen”.</string>
@@ -105,6 +107,7 @@
     <string name="approval_ask_stale_asker">Dit verzoek is veranderd nadat %1$s erom vroeg. Er is niets goedgekeurd: vraag opnieuw vanaf %1$s om het nieuwe te zien.</string>
     <string name="approval_ask_stale_unnamed">Het verzoek is veranderd terwijl het op je telefoon wachtte. Er is niets goedgekeurd: vraag opnieuw om het nieuwe te zien.</string>
     <string name="approval_ask_too_late">Te laat: het verzoek van %1$s was al verlopen. Er is niets goedgekeurd: vraag opnieuw vanaf %1$s.</string>
+    <string name="approval_ask_too_soon">Je telefoon is net gevraagd. Je kunt om %1$s opnieuw vragen.</string>
     <string name="approval_ask_wait_left">Bevestig het met je gezicht of vingerafdruk. Nog %1$s.</string>
     <string name="approval_ask_waiting_home">%1$s wacht op je goedkeuring.</string>
     <string name="approval_asked_from_device">Dit komt van %1$s.</string>
@@ -2198,6 +2201,7 @@
     <string name="pair_added">Deze %1$s is toegevoegd.</string>
     <string name="pair_added_passkey">Deze %1$s kan goedkeuringen niet zelf ondertekenen. Keur goed op je telefoon, of met een toegangssleutel.</string>
     <string name="pair_already_connected">Deze computer is al met je account verbonden.</string>
+    <string name="pair_asks_phone_only">Deze %1$s kan goedkeuringen niet zelf ondertekenen. Keur goed op je telefoon.</string>
     <string name="pair_check_code_lead">Je telefoon vraagt of je %1$s deze code toont:</string>
     <string name="pair_code_expired">Deze code is verlopen.</string>
     <string name="pair_device_name">tafs op deze %1$s</string>

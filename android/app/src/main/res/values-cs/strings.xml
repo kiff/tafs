@@ -98,6 +98,8 @@
     <string name="approval_ask_declined_on_unnamed">Odmítnuto ve vašem telefonu. Nic se neschválilo.</string>
     <string name="approval_ask_for_taf">Pro %1$s.</string>
     <string name="approval_ask_no_answer">Zařízení %1$s neodpovědělo. Nic se neschválilo.</string>
+    <string name="approval_ask_no_answer_in_chat">Zařízení %1$s zatím neodpovědělo. Karta je pořád v chatu tam a můžete na ni odpovědět.</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">Váš telefon zatím neodpověděl. Karta je pořád v chatu tam a můžete na ni odpovědět.</string>
     <string name="approval_ask_no_answer_unnamed">Váš telefon neodpověděl. Nic se neschválilo.</string>
     <string name="approval_ask_paused">Tento počítač zatím nemůže žádat zařízení %1$s.</string>
     <string name="approval_ask_paused_how">Aby mohl znovu žádat, otevřete v tafs v telefonu „Zařízení“ a zvolte „Povolte tomuto počítači znovu žádat“.</string>
@@ -107,6 +109,7 @@
     <string name="approval_ask_stale_asker">Tato žádost se změnila poté, co o ni požádalo zařízení %1$s. Nic se neschválilo: požádejte znovu ze zařízení %1$s, abyste viděli novou.</string>
     <string name="approval_ask_stale_unnamed">Žádost se během čekání ve vašem telefonu změnila. Nic se neschválilo: požádejte znovu, abyste viděli novou.</string>
     <string name="approval_ask_too_late">Příliš pozdě: žádost ze zařízení %1$s už vypršela. Nic se neschválilo: požádejte znovu ze zařízení %1$s.</string>
+    <string name="approval_ask_too_soon">Váš telefon byl právě požádán. Znovu se můžete zeptat v %1$s.</string>
     <string name="approval_ask_wait_left">Potvrďte to obličejem nebo otiskem prstu. Zbývá %1$s.</string>
     <string name="approval_ask_waiting_home">Zařízení %1$s čeká na vaše schválení.</string>
     <string name="approval_asked_from_device">Žádá o to zařízení %1$s.</string>
@@ -2346,6 +2349,7 @@
     <string name="pair_added">Tento %1$s je přidaný.</string>
     <string name="pair_added_passkey">Tento %1$s nemůže sám podepisovat schválení. Schvalujte v telefonu nebo přístupovým klíčem.</string>
     <string name="pair_already_connected">Tento počítač je už k vašemu účtu připojený.</string>
+    <string name="pair_asks_phone_only">Tento %1$s nemůže sám podepisovat schválení. Schvalujte v telefonu.</string>
     <string name="pair_check_code_lead">Telefon se zeptá, jestli váš %1$s ukazuje tento kód:</string>
     <string name="pair_code_expired">Platnost tohoto kódu vypršela.</string>
     <string name="pair_device_name">tafs na tomto zařízení (%1$s)</string>
