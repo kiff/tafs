@@ -298,6 +298,7 @@ describe("Pause every start's sheet", () => {
   it("serves it only in a language that has its words, never English in a partial language's place", () => {
     expect(knobOf({ ...base, lang: "de" }).pause_sheet?.title).not.toBe("Pause every start");
     expect(knobOf({ ...base, lang: "de" }).pause_sheet).toBeDefined();
-    for (const lang of ["az", "el", "hi"] as const) expect(knobOf({ ...base, lang }).pause_sheet, lang).toBeUndefined();
+    // The fifteen languages added since have it in their own words now, never English's.
+    for (const lang of ["az", "el", "hi"] as const) expect(knobOf({ ...base, lang }).pause_sheet?.title, lang).toBe(wordsIn(lang).sheet_pause_title);
   });
 });
