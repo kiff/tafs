@@ -3941,11 +3941,15 @@ async function installRefused(err: unknown, me: KIFFIdentity, taf: Taf, n: numbe
   throw await switchEnded(err, me, taf, n, deps);
 }
 
+/** What an install failed with once it had begun: goLive has put it back and ended its switch, or left both to the sweep. */
+const installsSettled = new WeakSet<object>();
+
 /**
  * The switch to version n ended because it can't go live, so the live version runs again: the refusal as it was, with
  * `switch_ended` when a switch was there to end. None is once the version is live: a failure after that is answered as itself.
  */
 async function switchEnded(err: unknown, me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<unknown> {
+  if (typeof err === "object" && err !== null && installsSettled.has(err)) return err;
   const ended = await agentsCall(() => deps.agents.cancelSwitch(me.tenantID, taf.id)).catch(() => false);
   console.log(JSON.stringify({ event: "switch_ended_on_refusal", taf: taf.id, n, ended: ended === true }));
   return ended === true && err instanceof HTTPError ? new HTTPError(err.status, err.message, { ...(err.extra ?? {}), switch_ended: true }) : err;
@@ -10394,7 +10398,7 @@ async function standingDial(me: Pick<KIFFIdentity, "tenantID" | "timeZone">, taf
   const s = await agentsCall(() => deps.agents.getSchedule(me.tenantID, taf.id));
   if (!s && !taf.appEvents?.length) return undefined;
   const zone = s?.time_zone || taf.zone || me.timeZone || "UTC";
-  return { wakes: [...(s && !taf.untimed ? [wakeOf(s, zone)] : []), ...(taf.appEvents ?? [])], busy: s?.busy === "latest" ? "latest" : "skip",
+  return { wakes: [...(s && !taf.untimed ? [{ ...wakeOf(s, zone), ...(s.skip?.length ? { skip: s.skip } : {}) }] : []), ...(taf.appEvents ?? [])], busy: s?.busy === "latest" ? "latest" : "skip",
     results: everyPlaceOf(taf), zone, ...(s?.check ? { check: s.check } : { unchecked: true as const }), kept: true };
 }
 
@@ -10405,11 +10409,11 @@ const dialWritten = (taf: Taf, n: number) => !taf.knobs?.[String(n)] || taf.knob
  * A version whose one date has gone, with nothing else that wakes it, would be live and never run: it isn't installed, and
  * the refusal says which date. One that goes on with the live version's date as it stands changes nothing, and goes in.
  */
-function refuseGoneDate(taf: Taf, n: number, dial: KnobSetting | undefined, deps: Deps, lang: Lang): void {
-  const zone = dial?.zone ?? taf.zone ?? "UTC";
+function refuseGoneDate(taf: Taf, n: number, dial: KnobSetting, deps: Deps, lang: Lang): void {
+  const zone = dial.zone ?? taf.zone ?? "UTC";
   const now = deps.now?.() ?? new Date();
   const gone = (t: Trigger) => t.kind === "schedule" && t.form === "once" && !stillToCome(instantIn(t.date ?? "", zone), now);
-  if (!dial?.wakes.length || !dial.wakes.every(gone)) return;
+  if (!dial.wakes.length || !dial.wakes.every(gone)) return;
   const when = placedWords(dial.wakes.at(-1)!, zone, lang, now);
   throw new HTTPError(409, `version ${n} isn't installed: it runs once, on ${dial.wakes.at(-1)!.date} in ${zone}, and that has passed. Ask the person for another day or hour`,
     { code: "once_passed", words: wordsIn(lang).install_once_passed(n, when) });
@@ -10447,7 +10451,10 @@ async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, d
   let dial = own ?? (standing ? { ...standing, kept: true as const } : undefined);
   if (dial && plan) { const { unchecked: _none, ...rest } = dial; dial = { ...rest, check: plan.moved }; }
   const moves = !!dial && !(from !== undefined && standing && dialWritten(taf, from) && sameDial(dial, standing));
-  if (moves) refuseGoneDate(taf, n, dial, deps, lang);
+  if (dial && moves) {
+    refuseGoneDate(taf, n, dial, deps, lang);
+    timetableOf(taf, dial);
+  }
 
   const install: PendingInstall = { tenant: me.tenantID, taf: taf.id, n, by: me.subject, at: (deps.now?.() ?? new Date()).toISOString(), tries: 0 };
   await keepInstall(install, deps);
@@ -10467,10 +10474,11 @@ async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, d
   } catch (err) {
     const how = await settleInstall(me, taf.id, n, deps).catch((e: unknown) => { console.error(`install of ${taf.id} v${n} not put back:`, errorKind(e)); return undefined; });
     // Not known, or not put back yet: the switch stays, so no run starts between the two, and the sweep ends it.
-    if (!how) throw err;
-    if (!how.live) {
-      await installEnded(install, deps);
-      throw how.ended && err instanceof HTTPError ? new HTTPError(err.status, err.message, { ...(err.extra ?? {}), switch_ended: true }) : err;
+    if (!how?.live) {
+      if (how) await installEnded(install, deps);
+      const said = how?.ended && err instanceof HTTPError ? new HTTPError(err.status, err.message, { ...(err.extra ?? {}), switch_ended: true }) : err;
+      if (typeof said === "object" && said !== null) installsSettled.add(said);
+      throw said;
     }
     // The answer was lost and the version is live: it goes on.
   }
@@ -11198,6 +11206,23 @@ function untimedDial(k: KnobSetting): boolean {
 }
 
 /**
+ * The schedules a dial makes. Each reads the taf's work first: the version's check, else the taf's. Going back to a version
+ * from before, with more than one timetable, writes it as it was, unchecked, rather than hand its work twice.
+ * A timed taf checks nothing first, so every firing wakes its AI: a dial never takes it past its daily firings. So does a
+ * starter job's: never more often than its job, nor past 24 a day.
+ */
+function timetableOf(taf: Taf, k: KnobSetting): PlannedSchedule[] {
+  const check = checkInForce(taf, k);
+  const planned = plannedOf(k.wakes, k.busy, check);
+  const cap = checklessCap(taf);
+  if (cap !== undefined && !check) {
+    const day = firingsADay(planned.flatMap((p) => (p.cron ? [p.cron] : [])));
+    if (day === undefined || day > cap) throw new HTTPError(400, checklessRefusal(taf, cap));
+  }
+  return planned;
+}
+
+/**
  * The live version's dial, written where it acts: its triggers to kiff/agents' scheduler (the
  * taf's own schedule first, then one more per firing time the scheduler can say exactly, any left
  * over switched off), and where its results go. A version with no dial changes none of it.
@@ -11205,39 +11230,30 @@ function untimedDial(k: KnobSetting): boolean {
 async function applyKnob(me: Pick<KIFFIdentity, "tenantID" | "timeZone">, taf: Taf, n: number, deps: Deps): Promise<void> {
   const k = taf.knobs?.[String(n)];
   if (!k) return;
-  const own = await deps.agents.getSchedule(me.tenantID, taf.id).catch(() => undefined);
+  // One that can't be read isn't none: written as a new one, it would lose what it holds (its sign-in check, its first line).
+  const own = await agentsCall(() => deps.agents.getSchedule(me.tenantID, taf.id));
   // The version's own hours, where they were said. One from before names none: the taf's.
   const zone = k.zone ?? taf.zone ?? (own?.time_zone || (me.timeZone ?? "UTC"));
   const input = own?.input ?? jobOf(taf).kickoff;
   // A paused taf stays paused when its dial is written, and one that waits for its Start stays off: its schedules are
   // written off.
-  const off = await deps.tafs.get(me.tenantID, taf.id).catch(() => undefined).then((t) => t ?? taf);
+  const off = (await deps.tafs.get(me.tenantID, taf.id)) ?? taf;
   // So does one paused for consent (consent.ts): its schedules start runs with no person.
   const forConsent = deps.aiConsent ? await consentPauseOf(deps.coach, me.tenantID, taf.id) : undefined;
   const enabled = !off.paused && !off.waits && !forConsent;
-  // Each schedule reads the taf's work first: the version's check, else the taf's. Going back to a version from
-  // before, with more than one timetable, writes it as it was, unchecked, rather than hand its work twice.
-  const check = checkInForce(taf, k);
-  const planned: PlannedSchedule[] = plannedOf(k.wakes, k.busy, check);
-  // A timed taf checks nothing first, so every firing wakes its AI: a dial never takes it past its daily firings.
-  // So does a starter job's: never more often than its job, nor past 24 a day.
-  const cap = checklessCap(taf);
-  if (cap !== undefined && !check) {
-    const day = firingsADay(planned.flatMap((p) => (p.cron ? [p.cron] : [])));
-    if (day === undefined || day > cap) throw new HTTPError(400, checklessRefusal(taf, cap));
-  }
+  const planned = timetableOf(taf, k);
   const ids = planned.map((_, i) => (i === 0 ? taf.id : `${taf.id}-t${i + 1}`));
   for (const [i, p] of planned.entries()) {
     const s: Schedule = { id: ids[i]!, agent: taf.id, cron: p.cron ?? "", time_zone: zone, input, enabled, ...(p.kind !== "cron" ? { kind: p.kind } : {}),
       ...(p.at ? { at: instantIn(p.at, zone) } : {}), busy: p.busy, ...(p.skip ? { skip: p.skip } : {}), ...(p.check ? { check: p.check } : {}),
       // Every timetable of a browsing taf keeps its sign-in check (syncSignIn): a dial written anew never drops it.
       ...(own?.sign_in ? { sign_in: own.sign_in } : {}) };
-    const exists = i === 0 ? own : await deps.agents.getSchedule(me.tenantID, s.id).catch(() => undefined);
+    const exists = i === 0 ? own : await agentsCall(() => deps.agents.getSchedule(me.tenantID, s.id));
     await agentsCall(() => (exists ? deps.agents.updateSchedule(me.tenantID, s) : deps.agents.createSchedule(me.tenantID, s)));
   }
   // What the dial no longer has starts nothing: the taf's own schedule off when no trigger is a schedule.
   for (const id of [taf.id, ...(taf.scheduleIds ?? [])].filter((id) => !ids.includes(id))) {
-    await deps.agents.switchSchedule(me.tenantID, id, false).catch(() => undefined);
+    await agentsCall(() => deps.agents.switchSchedule(me.tenantID, id, false).catch((err: unknown) => { if (!(err instanceof AgentsError && err.status === 404)) throw err; }));
   }
   for (let attempt = 0; attempt < 2; attempt++) {
     const cur = await deps.tafs.get(me.tenantID, taf.id);
