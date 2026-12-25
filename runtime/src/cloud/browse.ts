@@ -143,7 +143,7 @@ export function reasonWords(b: Browse, taf: string, lang: Lang = "en"): string {
   switch (b.reason) {
     case "schedule": return w.browse_reason_schedule(taf, b.time ?? "");
     case "door": return w.browse_reason_door(taf);
-    case "pays": return w.browse_reason_pays(taf);
+    case "pays": return w.browse_reason_pays_within_card(taf);
     case "signed_in": return w.browse_reason_signed_in(taf);
     case "occasional": return w.browse_reason_occasional(taf);
   }
