@@ -1000,7 +1000,7 @@ at tafs), left out when planque doesn't say; and
 `on_demand: true` when the app's sign-in was set up on the owner's pick rather than by
 an operator (kiff/planque#87); and `account_words`, which vendor account it works in and
 in which mode, planque's `account_name` and `mode_words` in one line ("Demo Shop ·
-Live", "… · Mode not known yet: treated as live"), the name cut to 60 characters, left
+Live", "… · Mode not known: treated as live"), the name cut to 60 characters, left
 out when planque says neither. A connected browser connection (planque's
 `provider: "browser"`) on tafs's browser (`way: "cloud"`) also has `site_sign_in:
 {title, words}`: the action the apps offer to open planque's live sign-in view
