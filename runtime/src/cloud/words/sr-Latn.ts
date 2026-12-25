@@ -33,4 +33,7 @@ export const srLatn: Partial<Words> = {
   approval_no_app_text: "Nijedna aplikacija nije povezana i nema Card, pa ne može da deluje ni u jednoj aplikaciji niti da pomera novac. Odobrite da biste ga podesili.",
   refusal_making_paused: (time: string) => `Coach je danas napravio mnogo, pa je pravljenje novih tafs pauzirano do ${time}. Sve dosad napravljeno ostaje.`,
   refusal_making_paused_running: (time: string) => `Coach je na današnjem ograničenju dok se drugi posao završava. Pokušajte ponovo za nekoliko minuta; ako je i dalje pauzirano, nastavlja se u ${time}. Sve dosad napravljeno ostaje.`,
+  approval_money_real: "Ovo je pravi novac.",
+  approval_money_test: "Ovo je probni novac: nikome se ništa ne naplaćuje niti isplaćuje.",
+  approval_money_unknown: "Ne zna se da li je ovo pravi novac: smatrajte ga pravim.",
 };

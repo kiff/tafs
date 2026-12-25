@@ -1270,6 +1270,10 @@ export const en = {
   tz_words: (zone: string) => `Times in ${zone}`,
   // Said where a Card limits a day and the taf's hours are in another place: the day is KIFF's, by the account's zone.
   card_day: (place: string) => `A day on its Card starts at midnight (${place}).`,
+  /** Whether the money a connection moves is real, on a card's head: planque's own sentences (its `mode`). */
+  approval_money_real: "This is real money.",
+  approval_money_test: "This is test money: nobody is charged or paid.",
+  approval_money_unknown: "It isn't known whether this is real money: take it as real.",
   // A card's steps (handler.ts withLine): where they stand.
   steps_done: (n: number) => `Done · ${n} of ${n}`,
   steps_at: (i: number, n: number, label: string) => `Step ${i} of ${n}${label ? ` · ${label}` : ""}`,

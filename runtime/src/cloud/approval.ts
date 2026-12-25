@@ -57,6 +57,8 @@ export interface ApprovalGrant {
   on_demand?: boolean;
   /** planque's name for the connection, the same in every app: its app and, when known, its account ("Gmail · Demo Shop"). */
   title?: string;
+  /** Whether what it moves is real money, as planque says: `live`, `test` or `unknown`; absent where nobody says. */
+  mode?: string;
   /** How the connection is made, as planque says: `browser` for a website connection. */
   provider?: string;
   request: {
@@ -65,7 +67,7 @@ export interface ApprovalGrant {
      * planque's hosted browser, `shots` in the owner's Chrome (set by planque, never by an ask).
      */
     browser?: { sites?: string[]; look?: boolean; shots?: boolean };
-    agent?: string; server?: string; profile?: unknown; tools?: Array<{ tool?: string; name?: string; title?: string; read_only?: boolean; setup_reads?: boolean; fixed_arguments?: Record<string, unknown> | null }>;
+    agent?: string; server?: string; profile?: unknown; tools?: Array<{ tool?: string; name?: string; title?: string; read_only?: boolean; setup_reads?: boolean; fixed_arguments?: Record<string, unknown> | null; amount_argument?: string; amount_lookup?: unknown }>;
     /**
      * A managed connector's request (kiff/planque `ConnectorRequest`): `usual_access` when planque couldn't narrow the app's
      * sign-in to what the taf uses (its ceiling has no narrower scope, such as Google Sheets with no read-only one), so the
@@ -1107,21 +1109,43 @@ export function appsWaiting(grant: ApprovalGrant, others: ApprovalGrant[], cards
   return waitingNames(grant, waiting);
 }
 
-/**
- * The apps a taf's Cards reach, by name, where there's more than one: the taf's own connections (`grant` and the same
- * agent's, sameTafOf) that give a tool the Cards cover. The approval carries one connection's id, which signs nothing: the
- * yes is to the draft at its version, over every app named here. Names alone, so they read the same in every language.
- */
-export function appsOnCards(grant: ApprovalGrant, grants: ApprovalGrant[], cards: readonly unknown[]): string[] {
+/** The taf's own connections that give a tool the Cards cover: `grant` and the same agent's (sameTafOf). */
+export function grantsOnCards(grant: ApprovalGrant, grants: ApprovalGrant[], cards: readonly unknown[]): ApprovalGrant[] {
   const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
   const covered = new Set(cards.flatMap((c) => { const g = (c as { grants?: unknown })?.grants; return Array.isArray(g) ? g.map((x) => fold((x as { action?: unknown })?.action)) : []; }));
-  const names = [grant, ...sameTafOf(grant, grants)].filter((g) => (g.request.tools ?? []).some((t) => covered.has(fold(t.name ?? t.tool)))).map((g) => appNameOf(g) || vendorOf(g));
+  return [grant, ...sameTafOf(grant, grants)].filter((g) => (g.request.tools ?? []).some((t) => covered.has(fold(t.name ?? t.tool))));
+}
+
+/**
+ * The apps a taf's Cards reach, by name, where there's more than one (grantsOnCards). The approval carries one connection's
+ * id, which signs nothing: the yes is to the draft at its version, over every app named here. Names alone, so they read the
+ * same in every language.
+ */
+export function appsOnCards(grant: ApprovalGrant, grants: ApprovalGrant[], cards: readonly unknown[]): string[] {
+  const names = grantsOnCards(grant, grants, cards).map((g) => appNameOf(g) || vendorOf(g));
   const each = [...new Set(names)].sort((x, y) => x.localeCompare(y, "en"));
   return each.length > 1 ? each : [];
 }
 
+/** Whether a grant moves money, by planque's own rule for its line: a tool that writes, with an amount. A website has none. */
+const movesMoney = (g: ApprovalGrant): boolean => g.request.kind !== "browser" && (g.request.tools ?? []).some((t) => t.read_only !== true && (!!t.amount_argument || !!t.amount_lookup));
+
+/**
+ * Whether the money these connections move is real, for the head of what's signed: planque's `mode`, in its own sentences,
+ * the one to be most careful of first. Each names its apps where they differ, and where `named`: what's said is then of
+ * those apps alone, and of no other the Card may reach. "" where none moves money.
+ */
+export function moneyWords(grants: readonly ApprovalGrant[], lang: Lang, named = false): string {
+  const w = wordsIn(lang);
+  const said = (g: ApprovalGrant) => (g.mode === "live" ? w.approval_money_real : g.mode === "test" ? w.approval_money_test : w.approval_money_unknown);
+  const movers = grants.filter(movesMoney);
+  const each = [w.approval_money_real, w.approval_money_unknown, w.approval_money_test].filter((x) => movers.some((g) => said(g) === x));
+  if (each.length < 2 && !named) return each[0] ?? "";
+  return each.map((x) => `${[...new Set(movers.filter((g) => said(g) === x).map((g) => appNameOf(g) || vendorOf(g)))].join(", ")}: ${x}`).join(" ");
+}
+
 /** The app as people know it, for telling two apps apart: planque's title for the connection, else its app's name. */
-function appLabel(g: ApprovalGrant): string {
+export function appLabel(g: ApprovalGrant): string {
   const title = typeof g.title === "string" ? g.title.replace(/\s+/g, " ").trim() : "";
   return title || appNameOf(g) || vendorOf(g);
 }

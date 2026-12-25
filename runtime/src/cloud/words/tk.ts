@@ -33,4 +33,7 @@ export const tk: Partial<Words> = {
   approval_no_app_text: "Hiç bir programma birikdirilmedik we onuň Card-y ýok, şonuň üçin hiç bir programmada hereket edip ýa-da pul geçirip bilmez. Gurnamak üçin tassyklaň.",
   refusal_making_paused: (time: string) => `Coach şu gün köp zat taýýarlady, şonuň üçin täze tafs taýýarlamak ${time} çenli saklanýar. Şu wagta çenli taýýarlanan ähli zat saklanýar.`,
   refusal_making_paused_running: (time: string) => `Başga iş gutarýança Coach şu günüň çäginde. Birnäçe minutdan täzeden synanyşyň; henizem saklanan bolsa, ${time}-da dowam eder. Şu wagta çenli taýýarlanan ähli zat saklanýar.`,
+  approval_money_real: "Bu hakyky pul.",
+  approval_money_test: "Bu synag puly: hiç kimden pul alynmaýar we hiç kime tölenmeýär.",
+  approval_money_unknown: "Munuň hakyky puldugy belli däl: hakyky hasaplaň.",
 };

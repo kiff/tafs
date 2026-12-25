@@ -688,7 +688,8 @@ describe("components (kiff/agents#91)", () => {
     await w.coach.put("t_acme#connected#g_q", { vendor: "GitHub", read_only: true }, new Date(NOW.getTime() + 86400_000));
     const r = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana", headers: { "Accept-Language": "fr" } });
     const cards = r.body.components.map((c: { component: Record<string, unknown> }) => c.component);
-    expect(cards[0].connection).toEqual({ done: true, words: "GitHub est connecté (lecture seule)" });
+    // Not that it only reads, though the note says so: that was so at an earlier yes, and nothing here read the connection.
+    expect(cards[0].connection).toEqual({ done: true, words: "GitHub est connecté" });
     expect(cards[1]).toMatchObject({ draft: "drf_1", connection: { done: true } });
     expect(cards[2].connection).toBeUndefined();
   });

@@ -242,8 +242,9 @@ shown that read first; and a computer that signs with a passkey of its own.
 
 **Until this ships:** an approval card whose connection is already connected never repeats
 the connection's text. tafs cloud marks it on Coach's approval component in the conversation
-(`connection: {done: true, words: "GitHub is connected (read only)"}`), and the apps draw only
-that line and Its Card. Only a connection planque shows `connected` is marked: one signed in whose tools
+(`connection: {done: true, words: "GitHub is connected"}`), and the apps draw only
+that line and Its Card. While the card waits, whether it only reads is said from the grant as it is then, never from an
+earlier yes ([chat.md](chat.md)). Only a connection planque shows `connected` is marked: one signed in whose tools
 wait (`listed`), or one asking for more tools again (`pending`), isn't, and its mark goes, so its card
 shows what it asks, never "connected" twice for two asks (`noteConnected`). The mark names the app as the
 card does (planque's title, the app's name, its vendor: a browser grant's sites), never its server's address, and

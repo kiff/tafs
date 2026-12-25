@@ -65,7 +65,7 @@ import { type DeadHandoff, deadHandoffs, deliveredLine, placeKey, deliveriesOf, 
 import { allowOffer } from "./allow.js";
 import { noticeAsServed } from "./agreed-text.js";
 import { appConnections, type CatalogApp, ConnectError, type ConnectionTaf, listApps, oneRowPerApp, type Proof, signedOutEntries, startApp, TAFS_KEEPER, validLogin } from "./connect.js";
-import { sheetOf, takesKey } from "./sheet.js";
+import { readsOnly, sheetOf, takesKey } from "./sheet.js";
 import { type CoachEntry, type CoachState, type SkillRef, entryOf, loadedKey, LOADED_KEPT_MS, skillFiles, startSkills, toolSkills, asNamed } from "./coach-skills.js";
 import { connectsFor, connectsOf, galleryFor, type GalleryView, iconsFor, noRecipes, recipesFor, type RecipesView, suggestionWords, type Suggestions, welcomeVideo, withApps } from "./recipes.js";
 import { logoFor, type LogoDeps, nameFirstPageLogos, nameLogos, reencode as reencodeLogo } from "./logos.js";
@@ -133,7 +133,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appsOnCards, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished } from "./approval.js";
+import { toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -5546,7 +5546,9 @@ async function markConnected(tenant: string, components: ThreadComponent[], deps
     // A note that names a cloud's host (a browser grant's worker, kept before planque named the grant by its sites) is
     // never drawn: the card keeps its own connection words until the grant's next read rewrites the note.
     if (!note || typeof note.vendor !== "string" || cloudHost(note.vendor)) continue;
-    c.component = { ...card, connection: { done: true, words: w.sheet_done(note.vendor, note.read_only === true) } };
+    // What it may do is said from the connection as it is now (markSteps), never from this note: it's an earlier yes's, and
+    // the connection may have been given more since.
+    c.component = { ...card, connection: { done: true, words: w.sheet_done(note.vendor, false) } };
   }
 }
 
@@ -5816,11 +5818,28 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   waiting.push(...named);
   noApp.splice(0, noApp.length, ...noApp.filter((c) => !named.includes(c)));
   // Each connected grant's note takes its words now (planque's, as the cards name the app), so a stale one heals.
-  if (deps.coach) await refreshConnected(deps.coach, me.tenantID, grants.filter((g) => [...waiting, ...signIns].some((c) => (c.component as { grant: string }).grant === g.id)), deps.now?.() ?? new Date());
+  const seen = new Set([...[...waiting, ...signIns].map((c) => (c.component as { grant: string }).grant), ...[...jobs.values()].flatMap((d) => d.job.connects.map((x) => x.grant))]);
+  if (deps.coach) await refreshConnected(deps.coach, me.tenantID, grants.filter((g) => seen.has(g.id)), deps.now?.() ?? new Date());
   await markNoApp(event, me, taf, noApp, read, draftOf, unread, deps);
   markWider([...waiting, ...signIns], grants, langOf(event));
   const can = (new URLSearchParams(event.rawQueryString ?? "").get("can") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
   const lang = langOf(event);
+  // What a waiting card says of its connection is read from it as it is now: whether it only reads, and whether the money it
+  // moves is real, where the person signs. One that wasn't read keeps the words markConnected gave it, which claim neither.
+  for (const c of waiting) {
+    const { connection: _kept, ...card } = c.component as { grant: string; draft?: unknown; connection?: unknown };
+    const grant = grants.find((g) => g.id === card.grant);
+    if (!grant) continue;
+    const label = appLabel(grant);
+    if (grant.status !== "connected" || cloudHost(label)) {
+      c.component = card as ThreadComponent["component"];
+      continue;
+    }
+    const cards = typeof card.draft === "string" && card.draft ? (await draftOf(card.draft))?.cards : undefined;
+    const covered = [...new Set([grant, ...(cards ? grantsOnCards(grant, grants, cards) : [])])];
+    const words = [wordsIn(lang).sheet_done(label, readsOnly(grant)), moneyWords(covered, lang, some)].filter(Boolean).join(" · ");
+    c.component = { ...card, connection: { done: true, words } } as ThreadComponent["component"];
+  }
   for (const c of waiting) {
     const card = c.component as { grant: string; draft?: unknown };
     const grant = grants.find((g) => g.id === card.grant);
@@ -5900,7 +5919,9 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     const signs = signsOf(step, draft, lang, grant);
     const apps = signs.card && !signs.words && info?.cards && !more ? appsLine(appsOnCards(grant, grants, info.cards)) : "";
     // A day the Card limits is the account's, and the hours agreed in this chat may be another place's: said before the apps.
-    const said = signs.card ? await cardWords(me, c.session, info?.cards, apps, deps, lang) : "";
+    // A connection that isn't made yet draws its own request, whose words say it of its own money: the others' is said here.
+    const money = info?.cards && grant.status !== "connected" ? moneyWords(grantsOnCards(grant, grants, info.cards).filter((g) => g.id !== grant.id), lang, true) : "";
+    const said = signs.card ? await cardWords(me, c.session, info?.cards, apps, deps, lang, money) : "";
     c.component = { ...card, signs: { ...signs, ...(said ? { words: said } : {}), ...(takes ? { takes } : {}), ...(opensByTap(step, grant) ? { sign_in: "tap" } : {}) } };
   }
 }
@@ -5908,11 +5929,13 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
 /** Reads a card's draft on a chat's read, once each: undefined when KIFF has none, or couldn't be read in time. */
 type ReadDraft = (id: string) => Promise<DraftRead | undefined>;
 
-/** What tafs cloud says above a Card's lines: where its day starts, when it limits one, then the apps it's over; "" for neither. */
-async function cardWords(me: KIFFIdentity, session: string, cards: readonly unknown[] | undefined, apps: string, deps: Deps, lang: Lang): Promise<string> {
+/**
+ * What tafs cloud says above a Card's lines: whether its money is real, where its day starts when it limits one, then the apps
+ * it's over; "" for none. Each is said whole or not at all, as far as the apps draw.
+ */
+async function cardWords(me: KIFFIdentity, session: string, cards: readonly unknown[] | undefined, apps: string, deps: Deps, lang: Lang, money = ""): Promise<string> {
   const day = cards && limitsADay(cards) ? await cardDayWords(me, session, deps, lang) : "";
-  const said = [day, apps].filter(Boolean).join(" ");
-  return day ? sentencesWithin(said, HANDS_OFF_WORDS_MAX, lang) || day : said;
+  return [money, day, apps].filter(Boolean).reduce((said, x) => (!said ? x : said.length + 1 + x.length <= HANDS_OFF_WORDS_MAX ? `${said} ${x}` : said), "");
 }
 
 /**
@@ -5970,7 +5993,9 @@ async function markJob(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadCo
   // A computer's passkey can't sign it: the card says where it's approved.
   if (me.approvalMode === "passkey") return unsigned(w.approval_on_phone, "passkey");
   const first = grants.find((g) => g.id === connects[0]!.grant)!;
-  const words = await cardWords(me, c.session, draft.cards, appsLine(appsOnCards(first, grants, draft.cards!)), deps, lang);
+  // An app it has connected already isn't among the draft's connections, and its Cards may move money there.
+  const over = [...new Set([...connects.flatMap((x) => grants.find((g) => g.id === x.grant) ?? []), ...grantsOnCards(first, grants, draft.cards!)])];
+  const words = await cardWords(me, c.session, draft.cards, appsLine(appsOnCards(first, grants, draft.cards!)), deps, lang, moneyWords(over, lang, some));
   mark({ card: true, takes: "fingerprint", ...(words ? { words } : {}) });
 }
 
