@@ -10466,8 +10466,8 @@ async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, d
     if (dial) {
       // What the live version runs on is written on it first, so going back brings it back, whatever stops from here.
       const leaving = from === undefined || from === n ? undefined
-        : standing ?? (taf.unscheduled ? undefined : { wakes: [], busy: "skip" as const, results: everyPlaceOf(taf), unchecked: true as const, kept: true as const });
-      const kept = await keepDials(me.tenantID, taf.id, { ...(leaving ? { [String(from)]: leaving } : {}), [String(n)]: dial }, moves, deps);
+        : standing ?? { wakes: [], busy: "skip" as const, results: everyPlaceOf(taf), unchecked: true as const, kept: true as const };
+      const kept = await keepDials(me.tenantID, taf.id, { ...(leaving ? { [String(from)]: leaving } : {}), [String(n)]: dial }, moves ? undefined : from, deps);
       if (moves) await applyKnob(me, kept, n, deps);
     }
     await putLive(me, taf, n, cards, deps, lang);
@@ -10488,13 +10488,13 @@ async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, d
   if (failed) throw failed.err;
 }
 
-/** The versions' dials, each written on its own version, in one write. `writing`: the live hours are about to change, so none counts as written. */
-async function keepDials(tenant: string, id: string, dials: Record<string, KnobSetting>, writing: boolean, deps: Deps): Promise<Taf> {
+/** The versions' dials, each written on its own version, in one write. `stands`: whose hours are where they act; none while they're about to change. */
+async function keepDials(tenant: string, id: string, dials: Record<string, KnobSetting>, stands: number | undefined, deps: Deps): Promise<Taf> {
   for (let attempt = 0; attempt < 3; attempt++) {
     const cur = await deps.tafs.get(tenant, id);
     if (!cur) throw new HTTPError(404, "not found");
     const next: Taf = { ...cur, knobs: { ...cur.knobs, ...dials } };
-    if (writing) delete next.knobApplied;
+    if (stands === undefined) delete next.knobApplied; else next.knobApplied = stands;
     if (await deps.tafs.putIf(tenant, next, cur)) return next;
   }
   throw new HTTPError(503, "the taf changed meanwhile, try again");
@@ -11262,7 +11262,8 @@ async function applyKnob(me: Pick<KIFFIdentity, "tenantID" | "timeZone">, taf: T
     const next: Taf = { ...cur, results: k.results.filter((p): p is ResultPlace => typeof p === "string"), scheduleIds: ids.slice(1), knobApplied: n,
       ...(k.check ? { check: k.check } : {}) };
     if (k.unchecked) delete next.check;
-    if (ids.length === 0) next.untimed = true; else delete next.untimed;
+    // One that worked from its chat has a timetable from here on.
+    if (ids.length === 0) next.untimed = true; else { delete next.untimed; delete next.unscheduled; }
     if (vendor.length) next.actionResults = vendor; else delete next.actionResults;
     // An app event planque already subscribed keeps its subscription when the dial is written again.
     const events = k.wakes.filter((t) => t.kind === "app_event")

@@ -14,7 +14,7 @@ import { AgentsError, type Looked, type SessionEvent } from "../src/cloud/agents
 import { confirmBody, confirmPath, kiffMessage } from "../src/cloud/signed-together.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { jobOf, SETUP_JOB, withDisclose } from "../src/cloud/definition-of.js";
-import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
+import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepInstalls, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
 import { runUpgrade, upgradeDefinitions, upgradeTenants } from "../src/cloud/upgrade.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
@@ -7218,8 +7218,10 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     await w.agents.api.switchVersion("t_acme", RAE, 1);
     await w.agents.api.putAgent("t_acme", RAE, { ...live, version: 1 } as never);
     // A switch asked for the computer: unsigned is refused before anything begins; signed, KIFF gets the ask.
+    const begins = () => w.agents.calls.filter((c) => c.startsWith("beginSwitch")).length;
+    const begun = begins();
     expect(await post(`/v1/tafs/${RAE}/versions/2/switch`, ask)).toMatchObject({ status: 403, body: { code: "signature_required" } });
-    expect(w.agents.calls.some((c) => c.startsWith("beginSwitch"))).toBe(false);
+    expect(begins()).toBe(begun);
     expect(await post(`/v1/tafs/${RAE}/versions/2/switch`, { ...sig, ...ask })).toMatchObject({ status: 200, body: { live: 2 } });
     expect(asked.at(-1)).toMatchObject({ method: "POST", uri: `/v1/tafs/${RAE}/versions/2/switch`, ask: "ask_01JQ7" });
     // The computer's own session, which approves through its phone: view-only on every route, signed and asked or not.
@@ -8071,6 +8073,139 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       await live(first.body.version);
       expect(cron()).toBe(made);
     });
+
+    it("one that only kept its hours takes the live one's as they are when it's installed", async () => {
+      const { w, dial, live, cron } = await hourly();
+      const words = await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token: "ana", body: { note: "Says the total first" } });
+      await live(await dial("18:00"));
+      await live(words.body.version);
+      expect(cron()).toBe("0 18 * * *");
+    });
+
+    it("never switches on the hours of a taf that's paused or waits for its Start", async () => {
+      for (const state of [{ paused: true }, { waits: true }]) {
+        const { w, dial, live, cron } = await hourly();
+        const made = cron();
+        const n = await dial("18:00");
+        w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, ...state } as never);
+        await w.agents.api.switchSchedule("t_acme", RAE, false);
+        await live(n);
+        expect([cron(), w.agents.schedules.get(`t_acme|${RAE}`)!.enabled]).toEqual(["0 18 * * *", false]);
+        await live(1);
+        expect([cron(), w.agents.schedules.get(`t_acme|${RAE}`)!.enabled]).toEqual([made, false]);
+      }
+    });
+
+    it("isn't gone back to once its one date has passed, which is said by its date", async () => {
+      const { w, dial, live, cron } = await hourly();
+      const once = await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "once", date: new Date(w.now.getTime() + 3600_000).toISOString().slice(0, 16) }] } });
+      await live(once.body.version);
+      await live(await dial("18:00"));
+      w.now = new Date(w.now.getTime() + 2 * 3600_000);
+      const back = await call(w, "POST", `/v1/tafs/${RAE}/versions/${once.body.version}/live`, { token: "ana" });
+      expect(back).toMatchObject({ status: 409, body: { code: "once_passed" } });
+      expect(back.body.words).toContain("has passed");
+      expect([cron(), w.agents.switching.size]).toEqual(["0 18 * * *", 0]);
+    });
+
+    it("isn't installed while the taf's schedule can't be read, which is never taken for none", async () => {
+      const { w, dial, cron } = await hourly();
+      const made = cron(), n = await dial("18:00");
+      const read = w.agents.api.getSchedule;
+      w.agents.api.getSchedule = async () => { throw new AgentsError(503, "try again"); };
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).status).toBeGreaterThanOrEqual(500);
+      w.agents.api.getSchedule = read;
+      expect([cron(), w.agents.switching.size]).toEqual([made, 0]);
+      expect(w.agents.calls.some((c) => c.startsWith("createSchedule"))).toBe(false);
+    });
+
+    it("goes in with its words or not at all, wherever a write fails", async () => {
+      for (const at of ["updateSchedule", "createSchedule", "switchVersion"] as const) {
+        const { w, cron } = await hourly();
+        const made = cron();
+        const n = (await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "times_a_day", times: ["09:00", "12:30"] }] } })).body.version;
+        const api = w.agents.api as unknown as Record<string, (...a: unknown[]) => Promise<unknown>>, real = api[at]!;
+        let failed = false;
+        api[at] = async (...a) => { if (!failed) { failed = true; throw new AgentsError(503, "try again"); } return real(...a); };
+        expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).status, at).toBeGreaterThanOrEqual(500);
+        const versions = (await w.agents.api.versions("t_acme", RAE)).versions;
+        expect([failed, versions.find((v) => v.live)?.n, cron(), w.agents.switching.size], at).toEqual([true, 1, made, 0]);
+        expect(w.agents.schedules.get(`t_acme|${RAE}-t2`)?.enabled ?? false, at).toBe(false);
+        expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).status, at).toBe(200);
+      }
+    });
+
+    it("gives hours to one that worked from its chat, and takes them away again when it goes back", async () => {
+      const { w, dial, live, cron } = await hourly();
+      const { untimed: _u, ...rae } = w.tafs.held.get(`t_acme#${RAE}`)!;
+      w.tafs.held.set(`t_acme#${RAE}`, { ...rae, unscheduled: true });
+      await w.agents.api.switchSchedule("t_acme", RAE, false);
+      const on = () => w.agents.schedules.get(`t_acme|${RAE}`)!.enabled;
+      await live(await dial("18:00"));
+      expect([cron(), on(), w.tafs.held.get(`t_acme#${RAE}`)!.unscheduled]).toEqual(["0 18 * * *", true, undefined]);
+      await live(1);
+      expect([on(), w.tafs.held.get(`t_acme#${RAE}`)!.untimed]).toEqual([false, true]);
+    });
+
+    it("writes no hours again when only the words change", async () => {
+      const { w, live } = await hourly();
+      const words = await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token: "ana", body: { note: "Says the total first" } });
+      const before = w.agents.calls.length;
+      await live(words.body.version);
+      expect(w.agents.calls.slice(before).filter((c) => /(create|update|switch)Schedule/.test(c))).toEqual([]);
+    });
+
+    // The server can end at any write. What it leaves is put right by the sweep, with nobody opening a page.
+    it("is whole again after the server stops at any step of an install", async () => {
+      const ends: string[] = [];
+      for (let at = 1; at < 60; at++) {
+        const { w, dial, cron } = await hourly();
+        const made = cron(), n = await dial("18:00");
+        const coach = memoryCoach(() => w.now);
+        let writes = 0, stopped = false;
+        const stopping = <T extends object>(o: T): T => new Proxy(o, { get: (t, k) => {
+          const f = Reflect.get(t, k) as unknown;
+          if (typeof f !== "function") return f;
+          return async (...a: unknown[]) => {
+            if (stopped) throw new Error("stopped");
+            const r = await (f as (...x: unknown[]) => unknown).apply(t, a);
+            if (!/^(get|list|versions|runs|halted|once|unread)/.test(String(k)) && ++writes === at) { stopped = true; throw new Error("stopped"); }
+            return r;
+          };
+        } });
+        const deps = { ...depsOf(w), coach };
+        const until = await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana", deps: { ...deps, agents: stopping(deps.agents), tafs: stopping(deps.tafs), coach: stopping(coach) } });
+        if (!stopped) { expect(until.status).toBe(200); break; }
+        w.now = new Date(w.now.getTime() + 3 * 60_000);
+        await sweepInstalls(deps);
+        const live = (await w.agents.api.versions("t_acme", RAE)).versions.find((v) => v.live)!.n;
+        expect([cron(), w.agents.switching.size, w.agents.schedules.get(`t_acme|${RAE}`)!.enabled], `stopped after write ${at}`)
+          .toEqual([live === n ? "0 18 * * *" : made, 0, true]);
+        expect(await sweepInstalls(deps)).toEqual([]);
+        ends.push(live === n ? "new" : "old");
+      }
+      // It stopped before the words and after them, at least once each.
+      expect(new Set(ends)).toEqual(new Set(["old", "new"]));
+      expect(ends.length).toBeGreaterThan(5);
+    });
+
+    it("is tried again by the sweep while kiff/agents can't say which version is live", async () => {
+      const { w, dial, cron } = await hourly();
+      const made = cron(), n = await dial("18:00"), deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+      const { switchVersion, versions } = w.agents.api;
+      let down = false;
+      w.agents.api.switchVersion = async () => { down = true; throw new AgentsError(503, "try again"); };
+      w.agents.api.versions = async (...a) => { if (down) throw new AgentsError(503, "try again"); return versions(...a); };
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana", deps })).status).toBeGreaterThanOrEqual(500);
+      // The new hours are in and the words aren't: the switch stays, so no run starts between the two.
+      expect([cron(), w.agents.switching.size]).toEqual(["0 18 * * *", 1]);
+      w.now = new Date(w.now.getTime() + 3 * 60_000);
+      expect(await sweepInstalls(deps)).toEqual([{ taf: RAE, n }]);
+      Object.assign(w.agents.api, { switchVersion, versions });
+      w.now = new Date(w.now.getTime() + 3600_000);
+      expect(await sweepInstalls(deps)).toEqual([{ taf: RAE, n, live: false }]);
+      expect([cron(), w.agents.switching.size]).toEqual([made, 0]);
+    });
   });
 
   it("a dial change is the next version, and only going live writes its triggers and places", async () => {
@@ -8810,7 +8945,7 @@ describe("trying a version (kiff/tafs#173)", () => {
   // A schedule write that fails after a good switch left the version live on the removed read, with only a log line.
   // The answer says so, with the read to send back; Move the check runs only the move, on the live version. A switch that
   // fails moves nothing at all.
-  it("says a live version's check didn't move when the schedule write fails after its switch, and Move the check moves only it", async () => {
+  it("installs nothing when a version's check can't be written, and both when it can", async () => {
     const old = { tool: "list_client_invoices_aaa1", arguments: {}, items: "client_invoices", cursor: "id" };
     const shown = { tool: "list_client_invoices_bbb2", grant: "grt_ccc3" };
     const setUp = async () => {
@@ -8834,29 +8969,19 @@ describe("trying a version (kiff/tafs#173)", () => {
     const write = w.agents.api.updateSchedule.bind(w.agents.api);
     let down = true;
     w.agents.api.updateSchedule = (async (...a: Parameters<typeof write>) => { if (down) throw new Error("down"); return write(...a); }) as typeof write;
-    const notMoved = { words: wordsIn("en").check_not_moved(2), retry: { label: wordsIn("en").check_not_moved_retry, check: shown } };
-    // Live, but the schedule couldn't be written: said, with the read to send back.
-    const installed = await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", body: { check: shown } });
-    expect(installed).toMatchObject({ status: 200, body: { live: 2, check_not_moved: notMoved } });
-    expect(installed.body).not.toHaveProperty("check_moved");
-    expect(await checkOf(w)).toBe("list_client_invoices_aaa1");
-    expect((await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" })).body.versions.find((v: { n: number }) => v.n === 2).live).toBe(true);
     const switches = () => w.agents.calls.filter((c) => c.startsWith("switchVersion")).length;
-    const switched = switches();
-    // Move the check while the write still fails: said again, nothing switched again.
-    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: shown } })).body).toEqual({ live: 2, check_not_moved: notMoved });
+    const liveN = async () => (await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" })).body.versions.find((v: { live?: boolean }) => v.live).n;
+    const before = switches();
+    // Its hours couldn't be written, its check among them: nothing is installed, and the one before runs as it did.
+    const refused = await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", body: { check: shown } });
+    expect(refused.status).toBeGreaterThanOrEqual(500);
+    expect([await liveN(), switches() - before, w.agents.switching.size, await checkOf(w)]).toEqual([1, 0, 0, "list_client_invoices_aaa1"]);
     down = false;
-    // Another read than the one sent: refused as changed, nothing moved.
-    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: { tool: "list_client_invoices_zz99", grant: "grt_ccc3" } } })).body)
-      .toMatchObject({ code: "check_changed" });
-    expect(await checkOf(w)).toBe("list_client_invoices_aaa1");
-    // Move the check: moved, the version not switched again.
-    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: shown } })).body)
-      .toEqual({ live: 2, check_moved: { ...shown, words: "Check: List client invoices" } });
+    const installed = await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", body: { check: shown } });
+    expect(installed).toMatchObject({ status: 200, body: { live: 2 } });
     expect((await w.agents.api.getSchedule("t_acme", RAE))!.check).toEqual({ ...old, tool: "list_client_invoices_bbb2" });
-    // Its check reads now: nothing to move, nothing said.
-    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: shown } })).body).toEqual({ live: 2 });
-    expect(switches()).toBe(switched);
+    expect(await liveN()).toBe(2);
+    const switched = switches();
     // A stale Move the check for a version that isn't live (another device made version 2 live since the button was
     // shown for version 1): refused, the taf never switched back, its check unmoved.
     const stale = await call(w, "POST", `/v1/tafs/${RAE}/versions/1/live`, { token: "ana", body: { check: shown } });
@@ -8866,17 +8991,16 @@ describe("trying a version (kiff/tafs#173)", () => {
     expect(await checkOf(w)).toBe("list_client_invoices_bbb2");
     // Someone who doesn't manage the taf can't move it.
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "viewer", body: { check: shown } })).status).toBe(403);
-    // A live version on its own dial whose check reads the removed read: Move the check moves it on the dial, and the dial
-    // is applied again, so the schedule reads it too.
+    // A live version on its own dial whose check reads the removed read: installed again with the read shown, it's moved on
+    // the dial and on the schedule.
     const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
     w.tafs.held.set(`t_acme#${RAE}`, { ...rae, knobs: { "2": { wakes: [{ kind: "schedule", form: "weekdays", at: "08:00" }], busy: "skip", results: [], check: old } } });
     await write("t_acme", { ...(await w.agents.api.getSchedule("t_acme", RAE))!, check: old } as never);
-    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: shown } })).body)
-      .toEqual({ live: 2, check_moved: { ...shown, words: "Check: List client invoices" } });
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: shown } })).body).toEqual({ live: 2 });
     expect(w.tafs.held.get(`t_acme#${RAE}`)!.knobs!["2"]!.check).toEqual({ ...old, tool: "list_client_invoices_bbb2" });
     expect(await checkOf(w)).toBe("list_client_invoices_bbb2");
-    expect(switches()).toBe(switched);
-    // A switch that fails: not live, and the schedule still reads the old read (nothing written before the switch).
+    expect(await liveN()).toBe(2);
+    // A switch that fails: not live, and the schedule reads the old read again.
     const f = await setUp();
     f.agents.api.switchVersion = (async () => { throw new AgentsError(503, "down"); }) as typeof f.agents.api.switchVersion;
     expect((await call(f, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", body: { check: shown } })).status).toBeGreaterThanOrEqual(500);
@@ -10892,7 +11016,12 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // next request takes them out before a run of anybody else's.
     for (const [what, wrong] of [
       ["the read of it fails", (a: Deps["agents"]) => ({ getVersion: failsAfterSwitch(a) })],
-      ["the server stops right after", (a: Deps["agents"]) => ({ switchVersion: async (...x: Parameters<Deps["agents"]["switchVersion"]>) => { await a.switchVersion(...x); throw new Error("stopped"); } })],
+      ["the server stops right after", (a: Deps["agents"]) => {
+        let stopped = false;
+        const alive = <F extends (...x: never[]) => Promise<unknown>>(f: F) => (async (...x: Parameters<F>) => { if (stopped) throw new Error("stopped"); return f(...x); }) as F;
+        return { getVersion: alive(a.getVersion), versions: alive(a.versions), cancelSwitch: alive(a.cancelSwitch),
+          switchVersion: async (...x: Parameters<Deps["agents"]["switchVersion"]>) => { await a.switchVersion(...x); stopped = true; throw new Error("stopped"); } };
+      }],
     ] as const) it(`takes them out at the next request when a version somebody else puts live has them back and ${what}`, async () => {
       const t = await improved();
       t.w.account.drafts = { drf_v9: "confirmed" };
