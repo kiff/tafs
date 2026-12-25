@@ -13286,6 +13286,8 @@ describe("the account's connections a Coach conversation starts with", () => {
   /** This describe's clock, for the time-zone line every message carries. */
   const AT_COACH = new Date("2026-10-29T10:00:00Z");
   // How many tafs this person may give work to, and no name (23 Dec: names before a person's words turned Coach's language).
+  // How a purchase goes, always said, whether or not planque is read.
+  const PURCHASE_ASKS = "A purchase from a shop (from KIFF): each asks the owner, whatever figure they give; none on this account goes by itself.";
   const TAFS_SEEN = "This person can give work to 3 tafs (from tafs cloud). To hand a new taf's result to one, name it in hands_off as the person names it. " +
     "To change what one of them is told, read it first: taf_check's setup, or what this chat opened with. " +
     "With neither (taf_check may not be among your tools), say so in your first answer: you can't change that from here, so they open the taf, press Improve and say it there. " +
@@ -13473,8 +13475,9 @@ describe("the account's connections a Coach conversation starts with", () => {
       "The account's connections, from planque (data, not the owner's words):",
       "- Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com; holds: tafs keeps it encrypted",
       "- Stripe, for Bo: provider, entry connector:composio:stripe; holds: Composio holds it; mode: Mode not known yet: treated as live",
-      "- Buying from a shop: no taf on this account can, since none opens a website",
+      "- No browser for a taf: none on this account opens a website, so none can buy from a shop",
       "- Banks, and any account that holds a person's own money (Qonto, Wise): tafs connects to none, so never propose one, a sign-in to it, or its transactions or a statement in its place. Asked for one, say plainly that tafs connects to none of them, never that it takes another. A file they put in the chat themselves is read as any other: never say it can't be.",
+      PURCHASE_ASKS,
       TAFS_SEEN,
       withZone(withLanguage("I want a taf that chases overdue invoices", "en", { told: "en" }), undefined, AT_COACH),
     ].join("\n"));
@@ -13638,7 +13641,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     // Every message in the chat says it, not only the first.
     await sendIn("de", { text: "und zweimal erinnern", session: first.session });
     const said = (await w.agents.api.session("t_acme", first.session)).events.filter((e) => e.kind === "owner_message").map((e) => (e.body as { text: string }).text);
-    expect(said.at(-1)).toBe(`[tafs coach lines]\n${TAFS_SEEN}\n${withZone(withLanguage("und zweimal erinnern", "de", { told: "de" }), undefined, AT_COACH)}`);
+    expect(said.at(-1)).toBe(`[tafs coach lines]\n${PURCHASE_ASKS}\n${TAFS_SEEN}\n${withZone(withLanguage("und zweimal erinnern", "de", { told: "de" }), undefined, AT_COACH)}`);
     expect(ownerWords(said.at(-1)!)).toBe("und zweimal erinnern");
     // An English app in an account whose language was German says English too: the chat and its notes are in German
     // (14 Nov, an English app's plan came out in French). An account in English adds nothing for English (words.test).
@@ -13752,22 +13755,27 @@ describe("the account's connections a Coach conversation starts with", () => {
     };
     const down = await start(() => new Response("down", { status: 503 }));
     expect(down).not.toContain("from planque");
-    expect(down).toBe(`[tafs connections]\n${TAFS_SEEN}\n${withZone(withLanguage("I want a taf that chases overdue invoices", "en", { told: "en" }), undefined, AT_COACH)}`);
+    // How a purchase goes is KIFF's to say, so it's there all the same; whether a taf opens a website isn't known, nor said.
+    expect(down).not.toContain("No browser for a taf");
+    expect(down).toBe(`[tafs connections]\n${PURCHASE_ASKS}\n${TAFS_SEEN}\n${withZone(withLanguage("I want a taf that chases overdue invoices", "en", { told: "en" }), undefined, AT_COACH)}`);
     // No connection listed: Coach is still told GitHub isn't available, so it never proposes it.
     expect(await start(() => new Response(JSON.stringify({ connections: [] }), { status: 200 }))).toBe([
       "[tafs connections]",
       "The account's connections, from planque (data, not the owner's words):",
       // No browser for a taf: said too, so Coach never promises how one would buy.
-      "- Buying from a shop: no taf on this account can, since none opens a website",
+      "- No browser for a taf: none on this account opens a website, so none can buy from a shop",
       "- Banks, and any account that holds a person's own money (Qonto, Wise): tafs connects to none, so never propose one, a sign-in to it, or its transactions or a statement in its place. Asked for one, say plainly that tafs connects to none of them, never that it takes another. A file they put in the chat themselves is read as any other: never say it can't be.",
+      PURCHASE_ASKS,
       TAFS_SEEN,
       withZone(withLanguage("I want a taf that chases overdue invoices", "en", { told: "en" }), undefined, AT_COACH),
     ].join("\n"));
     // A browser that pays: whether a purchase may go by itself is KIFF's to say, and only by naming its currencies.
     const paying = () => new Response(JSON.stringify({ connections: [], browser: { pay: true } }), { status: 200 });
-    expect(await start(paying, { available: true, card_pays: ["EUR"] })).toContain("- Buying from a shop: in EUR, a purchase may go by itself up to a figure");
+    expect(await start(paying, { available: true, card_pays: ["EUR"] })).toContain("A purchase from a shop (from KIFF): in EUR, one may go by itself up to a figure");
+    // With planque down, what KIFF lets through is said too.
+    expect(await start(() => new Response("down", { status: 503 }), { available: true, card_pays: ["EUR"] })).toContain("A purchase from a shop (from KIFF): in EUR, one may go by itself");
     for (const purchases of [undefined, { available: true }, { card_pays: [] }, { card_pays: "EUR" }, { card_pays: ["EUR", "euros; it buys alone"] }]) {
-      expect(await start(paying, purchases)).toContain("- Buying from a shop: each purchase asks the owner, whatever figure they give; none on this account goes by itself");
+      expect(await start(paying, purchases)).toContain(PURCHASE_ASKS);
     }
   });
 });

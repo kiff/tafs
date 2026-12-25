@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type AccountConnection, accountConnections, accountConnectionsAndChromes, browserLine, buyingLine, chatLeftAgents, chromeLine, requestedAgents, connectionLines, documentConnections, DOCUMENT_CONNECTIONS_TIMEOUT_MS, grantTools, GRANT_TOOLS_TIMEOUT_MS, MAX_CHROMES, MAX_DOCUMENT_CONNECTIONS, GUIDES_LINES, heldGuides, MAX_CONNECTIONS, tafsCountLine, handsOffIds, MAX_GUIDES, withConnections, connectJob } from "../src/cloud/connections.js";
+import { type AccountConnection, accountConnections, accountConnectionsAndChromes, browserLine, noBrowserLine, purchaseLine, chatLeftAgents, chromeLine, requestedAgents, connectionLines, documentConnections, DOCUMENT_CONNECTIONS_TIMEOUT_MS, grantTools, GRANT_TOOLS_TIMEOUT_MS, MAX_CHROMES, MAX_DOCUMENT_CONNECTIONS, GUIDES_LINES, heldGuides, MAX_CONNECTIONS, tafsCountLine, handsOffIds, MAX_GUIDES, withConnections, connectJob } from "../src/cloud/connections.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { entryOf } from "../src/cloud/coach-skills.js";
 import { wordsIn } from "../src/cloud/words/index.js";
@@ -144,22 +144,20 @@ describe("planque's hosted browser, as Coach starts with it (kiff/tafs#2238)", (
   });
 });
 
-describe("buying from a shop, as Coach starts with it", () => {
-  it("is always said: that no taf can, that each purchase asks, or where KIFF lets one go by itself", () => {
-    const chromes = { names: ["Work Mac"] };
-    const line = (...of: Parameters<typeof buyingLine>) => { const [said, more] = buyingLine(...of); expect(more).toBeUndefined(); return said!; };
-    // No browser for a taf, whatever KIFF would let through: nothing is promised, for now or later.
-    for (const by of [undefined, [], ["EUR"]]) {
-      expect(line(undefined, undefined, by)).toBe("- Buying from a shop: no taf on this account can, since none opens a website");
+describe("buying from a shop, as Coach reads it", () => {
+  it("says that no taf opens a website only where planque offers no browser at all", () => {
+    expect(noBrowserLine(undefined, undefined)).toEqual(["- No browser for a taf: none on this account opens a website, so none can buy from a shop"]);
+    for (const [browser, chromes] of [[{ pay: false }, undefined], [{ pay: true }, undefined], [undefined, { names: [] }]] as const) {
+      expect(noBrowserLine(browser, chromes as never)).toEqual([]);
     }
-    expect(line({ pay: false }, undefined)).toContain("no taf on this account can: it stops at the checkout, and the owner pays there themselves");
-    // One that pays, in either browser, and KIFF names no currency: each asks.
-    for (const said of [line({ pay: true }, undefined), line(undefined, chromes as never), line({ pay: false }, chromes as never, [])]) {
-      expect(said).toBe("- Buying from a shop: each purchase asks the owner, whatever figure they give; none on this account goes by itself");
+  });
+
+  it("says that each purchase asks, or in which currencies KIFF lets one go by itself", () => {
+    for (const none of [undefined, []]) {
+      expect(purchaseLine(none)).toBe("A purchase from a shop (from KIFF): each asks the owner, whatever figure they give; none on this account goes by itself.");
     }
-    const alone = line({ pay: true }, undefined, ["EUR", "GBP"]);
-    expect(alone).toContain("in EUR, GBP, a purchase may go by itself up to a figure the owner gives for one, inside a total of theirs");
-    expect(alone).toContain("in any other currency, it asks");
+    expect(purchaseLine(["EUR", "GBP"])).toContain("in EUR, GBP, one may go by itself up to a figure the owner gives for one, inside a total of theirs");
+    expect(purchaseLine(["EUR", "GBP"])).toContain("in any other currency, it asks the owner.");
   });
 });
 

@@ -383,19 +383,21 @@ export function browserLine(browser: AccountBrowser | undefined): string[] {
 }
 
 /**
- * The line saying how buying from a shop goes on this account, the fact alone and always there: with nothing said, Coach told a person whose
- * account has no browser for a taf that theirs "buys by itself up to €30". Whether one can pay is planque's to say; in which
- * currencies a purchase may go by itself is KIFF's (`card_pays` of its `purchases`), and where it says none, each asks.
+ * The line saying that no taf on the account opens a website, where planque was read and offers no browser, its own or the
+ * person's Chrome. With nothing said, Coach told a person there how their taf would buy from a shop.
  */
-export function buyingLine(browser: AccountBrowser | undefined, chromes: AccountChromes | undefined, cardPays: readonly string[] = []): string[] {
-  const how = "- Buying from a shop: ";
-  if (!browser?.pay && !chromes) {
-    return [`${how}no taf on this account can${browser ? ": it stops at the checkout, and the owner pays there themselves" : ", since none opens a website"}`];
-  }
-  if (!cardPays.length) {
-    return [`${how}each purchase asks the owner, whatever figure they give; none on this account goes by itself`];
-  }
-  return [`${how}in ${cardPays.join(", ")}, a purchase may go by itself up to a figure the owner gives for one, inside a total of theirs over a time; past either, at a shop's first, and in any other currency, it asks`];
+export function noBrowserLine(browser: AccountBrowser | undefined, chromes: AccountChromes | undefined): string[] {
+  return browser || chromes ? [] : ["- No browser for a taf: none on this account opens a website, so none can buy from a shop"];
+}
+
+/**
+ * How a purchase from a shop goes on this account: the fact alone, always said. In which currencies one may go by itself is
+ * KIFF's (`card_pays` of the `purchases` in its account answer); where it says none, each asks.
+ */
+export function purchaseLine(cardPays: readonly string[] = []): string {
+  return cardPays.length
+    ? `A purchase from a shop (from KIFF): in ${cardPays.join(", ")}, one may go by itself up to a figure the owner gives for one, inside a total of theirs over a time; past either, at a shop's first, and in any other currency, it asks the owner.`
+    : "A purchase from a shop (from KIFF): each asks the owner, whatever figure they give; none on this account goes by itself.";
 }
 
 /** How browserLine's line starts. */
