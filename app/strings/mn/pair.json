@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "Нэвтрэх түлхүүр үүсгэх",
   "pair.passkey_why_optional": "Энэ нь заавал биш. Үүнгүйгээр ч энэ {device} таны taf-уудыг харуулах ба та утсан дээрээ батална.",
   "pair.passkey_why_title": "Энэ {device}-д нэвтрэх түлхүүр үүсгэх",
+  "pair.phone.comes_to": "Энэ {device} таны бүртгэлд нэмэгдэнэ: {account}.",
   "pair.refused_key_registered": "Таны утас энэ {device} таны бүртгэлтэй аль хэдийн хослогдсон гэж байна. Шинэ код харуулаад дахин скан хийнэ үү.",
   "pair.refused_other": "Таны утас энэ {device}-ийг нэмж чадсангүй. Шинэ код харуулаад дахин скан хийнэ үү.",
   "pair.refused_title": "Таны утас энэ {device}-ийг нэмсэнгүй",

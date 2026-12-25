@@ -2889,7 +2889,7 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
 
   // Go-to-market job 3 (owner's phone, 13 Nov): a message typed while the owner approved GitHub (a fingerprint and a
   // sign-in) started a new run, the card stopped waiting, and it read "connected" beside Approve and "Your answer
-  // didn't reach Setup". A message during an approval waits until it's settled; it never voids the card.
+  // didn't reach Coach". A message during an approval waits until it's settled; it never voids the card.
   it("a message sent between the fingerprint and the report waits in the approval's run, and the approval goes through", async () => {
     const s = services();
     const w = await asked(s);

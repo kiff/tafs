@@ -913,11 +913,11 @@
     <string name="coach_answer_approve">Setujui</string>
     <string name="coach_answer_approve_failed">Setujui · tidak berhasil</string>
     <string name="coach_answer_approved_connected">Disetujui · %1$s terhubung</string>
-    <string name="coach_answer_approved_more_below">Disetujui · Setup meminta lagi di bawah</string>
+    <string name="coach_answer_approved_more_below">Disetujui · Coach meminta lagi di bawah</string>
     <string name="coach_answer_approved_short">Disetujui</string>
     <string name="coach_answer_approved_title">Disetujui · %1$s</string>
     <string name="coach_answer_decline">Tolak</string>
-    <string name="coach_answer_declined_again_below">Ditolak · Setup bertanya lagi di bawah</string>
+    <string name="coach_answer_declined_again_below">Ditolak · Coach bertanya lagi di bawah</string>
     <string name="coach_answer_declined_short">Ditolak</string>
     <string name="coach_answer_declined_title">Ditolak · %1$s</string>
     <string name="coach_answer_failed">Tidak berhasil.</string>
@@ -931,8 +931,8 @@
     <string name="coach_answer_signed_in_at">Masuk di %1$s</string>
     <string name="coach_answer_signed_in_lower">sudah masuk</string>
     <string name="coach_answer_wrote">Anda menjawab dengan kata-kata sendiri.</string>
-    <string name="coach_answer_did_not_reach_setup">Jawaban Anda tidak sampai ke Setup. Ketuk lagi.</string>
-    <string name="coach_answer_not_reached">Jawaban Anda tidak sampai ke Setup. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">Jawaban Anda tidak sampai ke Coach. Ketuk lagi.</string>
+    <string name="coach_answer_not_reached">Jawaban Anda tidak sampai ke Coach. %1$s</string>
     <string name="coach_answered">Terjawab.</string>
     <string name="coach_answering">Mengirim jawaban Anda…</string>
     <string name="coach_approval_decline">Tolak</string>
@@ -943,7 +943,7 @@
     <string name="coach_ask">Tanya Coach</string>
     <string name="coach_ask_anything">Tanyakan apa saja tentang tafs Anda</string>
     <string name="coach_ask_anything_line">Siapkan taf baru, hubungkan aplikasi, atau ubah cara kerja salah satunya.</string>
-    <string name="coach_ask_not_this_cards">Setup meminta ponsel ini menandatangani sesuatu yang bukan milik kartu ini. Tidak ada yang ditandatangani.</string>
+    <string name="coach_ask_not_this_cards">Coach meminta ponsel ini menandatangani sesuatu yang bukan milik kartu ini. Tidak ada yang ditandatangani.</string>
     <string name="coach_away">Saat Anda pergi</string>
     <string name="coach_back_width">Kembali ke lebarnya</string>
     <string name="coach_card_answer_not_sent">Jawaban Anda tidak terkirim. %1$s</string>
@@ -1059,8 +1059,8 @@
     <string name="coach_rules_not_shown">Aturannya tidak sampai, jadi belum ada yang perlu disetujui.</string>
     <string name="coach_send_when_answer_done">Kirim saat jawaban ini selesai</string>
     <string name="coach_setting_up">Menyiapkan %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">Setup mengubah permintaan ini: lihat di bawah</string>
-    <string name="coach_setup_needs">Setup memerlukan</string>
+    <string name="coach_setup_changed_request_see_below">Coach mengubah permintaan ini: lihat di bawah</string>
+    <string name="coach_setup_needs">Coach memerlukan</string>
     <string name="coach_shape_approve_named">Setujui %1$s</string>
     <string name="coach_shape_draft_until_approved">Sebuah draf sampai Anda menyetujuinya di percakapan.</string>
     <string name="coach_shape_not_connected">Tidak terhubung</string>
@@ -1099,7 +1099,7 @@
     <string name="coach_tools_not_given">Alat Coach tidak diberikan. %1$s</string>
     <string name="coach_tools_not_read">Alat Coach tidak dapat dibaca. %1$s</string>
     <string name="coach_tools_unknown">KIFF tidak menjawab soal alat Coach. Coba lagi sebentar lagi.</string>
-    <string name="coach_unknown_answer">Setup menjawab sesuatu yang tidak dibaca aplikasi ini. Perbarui aplikasi.</string>
+    <string name="coach_unknown_answer">Coach menjawab sesuatu yang tidak dibaca aplikasi ini. Perbarui aplikasi.</string>
     <string name="coach_waiting_for_app">Jika halaman masuk %1$s terbuka, selesaikan di sana lalu kembali.</string>
     <string name="coach_waiting_for_vendor">Jika halaman masuk vendor terbuka, selesaikan di sana lalu kembali.</string>
     <string name="coach_what_conversation_about">Tentang apa percakapan ini</string>
@@ -2149,6 +2149,7 @@
     <string name="pair_passkey_why_go">Buat kunci sandi</string>
     <string name="pair_passkey_why_optional">Ini opsional. Tanpanya, %1$s ini tetap menampilkan tafs Anda, dan Anda menyetujui di ponsel.</string>
     <string name="pair_passkey_why_title">Buat kunci sandi untuk %1$s ini</string>
+    <string name="pair_phone_comes_to">%1$s ini masuk ke akun Anda: %2$s.</string>
     <string name="pair_refused_key_registered">Ponsel Anda mengatakan %1$s ini sudah dipasangkan dengan akun Anda. Tampilkan kode baru lalu pindai lagi.</string>
     <string name="pair_refused_other">Ponsel Anda tidak dapat menambahkan %1$s ini. Tampilkan kode baru lalu pindai lagi.</string>
     <string name="pair_refused_title">Ponsel Anda tidak menambahkan %1$s ini</string>

@@ -946,11 +946,11 @@
     <string name="coach_answer_approve">Approuver</string>
     <string name="coach_answer_approve_failed">Approuver · cela n\'a pas abouti</string>
     <string name="coach_answer_approved_connected">Approuvé · %1$s est connecté</string>
-    <string name="coach_answer_approved_more_below">Approuvé · la Configuration demande plus ci-dessous</string>
+    <string name="coach_answer_approved_more_below">Approuvé · Coach demande plus ci-dessous</string>
     <string name="coach_answer_approved_short">Approuvé</string>
     <string name="coach_answer_approved_title">Approuvé · %1$s</string>
     <string name="coach_answer_decline">Refuser</string>
-    <string name="coach_answer_declined_again_below">Refusé · la Configuration redemande ci-dessous</string>
+    <string name="coach_answer_declined_again_below">Refusé · Coach redemande ci-dessous</string>
     <string name="coach_answer_declined_short">Refusé</string>
     <string name="coach_answer_declined_title">Refusé · %1$s</string>
     <string name="coach_answer_failed">Cela n\'a pas abouti.</string>
@@ -964,8 +964,8 @@
     <string name="coach_answer_signed_in_at">Connecté à %1$s</string>
     <string name="coach_answer_signed_in_lower">connecté</string>
     <string name="coach_answer_wrote">Vous avez répondu avec vos propres mots.</string>
-    <string name="coach_answer_did_not_reach_setup">Votre réponse n\'est pas parvenue à la Configuration. Touchez-la à nouveau.</string>
-    <string name="coach_answer_not_reached">Votre réponse n\'est pas parvenue à la Configuration. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">Votre réponse n\'est pas parvenue à Coach. Touchez-la à nouveau.</string>
+    <string name="coach_answer_not_reached">Votre réponse n\'est pas parvenue à Coach. %1$s</string>
     <string name="coach_answered">Répondu.</string>
     <string name="coach_answering">Envoi de votre réponse…</string>
     <string name="coach_approval_decline">Refuser</string>
@@ -976,7 +976,7 @@
     <string name="coach_ask">Demander à Coach</string>
     <string name="coach_ask_anything">Posez n\'importe quelle question sur vos tafs</string>
     <string name="coach_ask_anything_line">Configurez un nouveau taf, connectez une app ou changez le fonctionnement d\'un taf.</string>
-    <string name="coach_ask_not_this_cards">La Configuration a demandé à ce téléphone de signer quelque chose qui n\'appartient pas à cette fiche. Rien n\'a été signé.</string>
+    <string name="coach_ask_not_this_cards">Coach a demandé à ce téléphone de signer quelque chose qui n\'appartient pas à cette fiche. Rien n\'a été signé.</string>
     <string name="coach_away">Pendant votre absence</string>
     <string name="coach_back_width">Revenir à sa largeur</string>
     <string name="coach_card_answer_not_sent">Votre réponse n\'a pas été envoyée. %1$s</string>
@@ -1092,8 +1092,8 @@
     <string name="coach_rules_not_shown">Les règles ne sont pas arrivées, il n\'y a donc encore rien à accepter.</string>
     <string name="coach_send_when_answer_done">Envoyer quand cette réponse sera terminée</string>
     <string name="coach_setting_up">Configuration de %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">La Configuration a modifié cette demande : voir ci-dessous</string>
-    <string name="coach_setup_needs">La Configuration demande</string>
+    <string name="coach_setup_changed_request_see_below">Coach a modifié cette demande : voir ci-dessous</string>
+    <string name="coach_setup_needs">Coach demande</string>
     <string name="coach_shape_approve_named">Approuver %1$s</string>
     <string name="coach_shape_draft_until_approved">Un brouillon jusqu\'à ce que vous l\'approuviez dans la conversation.</string>
     <string name="coach_shape_not_connected">Non connecté</string>
@@ -1132,7 +1132,7 @@
     <string name="coach_tools_not_given">Les outils de Coach n\'ont pas été attribués. %1$s</string>
     <string name="coach_tools_not_read">Impossible de lire les outils de Coach. %1$s</string>
     <string name="coach_tools_unknown">KIFF n\'a pas répondu au sujet des outils de Coach. Réessayez dans un instant.</string>
-    <string name="coach_unknown_answer">La Configuration a répondu quelque chose que cette app ne sait pas lire. Mettez l\'app à jour.</string>
+    <string name="coach_unknown_answer">Coach a répondu quelque chose que cette app ne sait pas lire. Mettez l\'app à jour.</string>
     <string name="coach_waiting_for_app">Si la page de connexion de %1$s s\'est ouverte, terminez-la là-bas et revenez.</string>
     <string name="coach_waiting_for_vendor">Si la page de connexion du fournisseur s\'est ouverte, terminez-la là-bas et revenez.</string>
     <string name="coach_what_conversation_about">Le sujet de cette conversation</string>
@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Créer la clé d\'accès</string>
     <string name="pair_passkey_why_optional">Elle est facultative. Sans elle, %2$s affiche quand même vos tafs, et vous approuvez sur votre téléphone.</string>
     <string name="pair_passkey_why_title">Créer une clé d\'accès pour %2$s</string>
+    <string name="pair_phone_comes_to">Votre compte %2$s accueille %3$s.</string>
     <string name="pair_refused_key_registered">Votre téléphone indique que %2$s est déjà associé à votre compte. Affichez un nouveau code et scannez-le à nouveau.</string>
     <string name="pair_refused_other">Votre téléphone n\'a pas pu ajouter %2$s. Affichez un nouveau code et scannez-le à nouveau.</string>
     <string name="pair_refused_title">Votre téléphone n\'a pas ajouté %2$s</string>

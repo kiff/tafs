@@ -2293,6 +2293,9 @@ object Words {
     val passkeyWhyGo: String get() = Res.s(R.string.pair_passkey_why_go)
     fun passkeyWhyOptional(device: String): String = Res.s(R.string.pair_passkey_why_optional, device, Words.demonstrative(device))
     fun passkeyWhyTitle(device: String): String = Res.s(R.string.pair_passkey_why_title, device, Words.demonstrative(device))
+    object Phone {
+      fun comesTo(device: String, account: String): String = Res.s(R.string.pair_phone_comes_to, device, account, Words.demonstrative(device))
+    }
     fun refusedKeyRegistered(device: String): String = Res.s(R.string.pair_refused_key_registered, device, Words.demonstrative(device))
     fun refusedOther(device: String): String = Res.s(R.string.pair_refused_other, device, Words.demonstrative(device))
     fun refusedTitle(device: String): String = Res.s(R.string.pair_refused_title, device, Words.demonstrative(device))

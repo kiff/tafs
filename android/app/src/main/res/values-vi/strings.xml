@@ -913,11 +913,11 @@
     <string name="coach_answer_approve">Phê duyệt</string>
     <string name="coach_answer_approve_failed">Phê duyệt · chưa thành công</string>
     <string name="coach_answer_approved_connected">Đã phê duyệt · %1$s đã được kết nối</string>
-    <string name="coach_answer_approved_more_below">Đã phê duyệt · Cài đặt xin thêm bên dưới</string>
+    <string name="coach_answer_approved_more_below">Đã phê duyệt · Coach xin thêm bên dưới</string>
     <string name="coach_answer_approved_short">Đã phê duyệt</string>
     <string name="coach_answer_approved_title">Đã phê duyệt · %1$s</string>
     <string name="coach_answer_decline">Từ chối</string>
-    <string name="coach_answer_declined_again_below">Đã từ chối · Cài đặt hỏi lại bên dưới</string>
+    <string name="coach_answer_declined_again_below">Đã từ chối · Coach hỏi lại bên dưới</string>
     <string name="coach_answer_declined_short">Đã từ chối</string>
     <string name="coach_answer_declined_title">Đã từ chối · %1$s</string>
     <string name="coach_answer_failed">Chưa thành công.</string>
@@ -931,8 +931,8 @@
     <string name="coach_answer_signed_in_at">Đã đăng nhập tại %1$s</string>
     <string name="coach_answer_signed_in_lower">đã đăng nhập</string>
     <string name="coach_answer_wrote">Bạn đã trả lời bằng lời của mình.</string>
-    <string name="coach_answer_did_not_reach_setup">Câu trả lời của bạn chưa đến được Cài đặt. Hãy chạm lại.</string>
-    <string name="coach_answer_not_reached">Câu trả lời của bạn chưa đến được Cài đặt. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">Câu trả lời của bạn chưa đến được Coach. Hãy chạm lại.</string>
+    <string name="coach_answer_not_reached">Câu trả lời của bạn chưa đến được Coach. %1$s</string>
     <string name="coach_answered">Đã trả lời.</string>
     <string name="coach_answering">Đang gửi câu trả lời của bạn…</string>
     <string name="coach_approval_decline">Từ chối</string>
@@ -943,7 +943,7 @@
     <string name="coach_ask">Hỏi Coach</string>
     <string name="coach_ask_anything">Hỏi bất cứ điều gì về các taf của bạn</string>
     <string name="coach_ask_anything_line">Thiết lập một taf mới, kết nối một ứng dụng, hoặc đổi cách một taf hoạt động.</string>
-    <string name="coach_ask_not_this_cards">Cài đặt đã yêu cầu điện thoại này ký một thứ không thuộc về Card này. Chưa có gì được ký.</string>
+    <string name="coach_ask_not_this_cards">Coach đã yêu cầu điện thoại này ký một thứ không thuộc về Card này. Chưa có gì được ký.</string>
     <string name="coach_away">Trong lúc bạn vắng mặt</string>
     <string name="coach_back_width">Về độ rộng của nó</string>
     <string name="coach_card_answer_not_sent">Câu trả lời của bạn chưa được gửi. %1$s</string>
@@ -1059,8 +1059,8 @@
     <string name="coach_rules_not_shown">Các quy tắc chưa đến, nên chưa có gì để đồng ý.</string>
     <string name="coach_send_when_answer_done">Gửi khi câu trả lời này xong</string>
     <string name="coach_setting_up">Đang thiết lập %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">Cài đặt đã sửa yêu cầu này: xem bên dưới</string>
-    <string name="coach_setup_needs">Cài đặt cần</string>
+    <string name="coach_setup_changed_request_see_below">Coach đã sửa yêu cầu này: xem bên dưới</string>
+    <string name="coach_setup_needs">Coach cần</string>
     <string name="coach_shape_approve_named">Phê duyệt %1$s</string>
     <string name="coach_shape_draft_until_approved">Là bản nháp cho đến khi bạn phê duyệt trong cuộc trò chuyện.</string>
     <string name="coach_shape_not_connected">Chưa kết nối</string>
@@ -1099,7 +1099,7 @@
     <string name="coach_tools_not_given">Công cụ của Coach chưa được cấp. %1$s</string>
     <string name="coach_tools_not_read">Không thể đọc công cụ của Coach. %1$s</string>
     <string name="coach_tools_unknown">KIFF không trả lời về công cụ của Coach. Hãy thử lại sau giây lát.</string>
-    <string name="coach_unknown_answer">Cài đặt đã trả lời điều mà ứng dụng này không đọc được. Hãy cập nhật ứng dụng.</string>
+    <string name="coach_unknown_answer">Coach đã trả lời điều mà ứng dụng này không đọc được. Hãy cập nhật ứng dụng.</string>
     <string name="coach_waiting_for_app">Nếu trang đăng nhập của %1$s đã mở, hãy hoàn tất ở đó rồi quay lại.</string>
     <string name="coach_waiting_for_vendor">Nếu trang đăng nhập của nhà cung cấp đã mở, hãy hoàn tất ở đó rồi quay lại.</string>
     <string name="coach_what_conversation_about">Cuộc trò chuyện này nói về gì</string>
@@ -2149,6 +2149,7 @@
     <string name="pair_passkey_why_go">Tạo khóa truy cập</string>
     <string name="pair_passkey_why_optional">Không bắt buộc. Không có nó, %1$s này vẫn hiện các taf của bạn, và bạn phê duyệt trên điện thoại.</string>
     <string name="pair_passkey_why_title">Tạo khóa truy cập cho %1$s này</string>
+    <string name="pair_phone_comes_to">%1$s này sẽ vào tài khoản của bạn: %2$s.</string>
     <string name="pair_refused_key_registered">Điện thoại của bạn cho biết %1$s này đã được ghép với tài khoản của bạn. Hãy hiện mã mới và quét lại.</string>
     <string name="pair_refused_other">Điện thoại của bạn không thể thêm %1$s này. Hãy hiện mã mới và quét lại.</string>
     <string name="pair_refused_title">Điện thoại của bạn đã không thêm %1$s này</string>

@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "Vytvoriť prístupový kľúč",
   "pair.passkey_why_optional": "Je voliteľný. Bez neho toto zariadenie ({device}) stále zobrazuje vaše tafy a schvaľujete v telefóne.",
   "pair.passkey_why_title": "Vytvoriť prístupový kľúč pre toto zariadenie ({device})",
+  "pair.phone.comes_to": "Tento {device} sa pridá k vášmu účtu: {account}.",
   "pair.refused_key_registered": "Telefón uvádza, že tento {device} je už s vaším účtom spárovaný. Zobrazte nový kód a naskenujte ho znova.",
   "pair.refused_other": "Telefón nemohol tento {device} pridať. Zobrazte nový kód a naskenujte ho znova.",
   "pair.refused_title": "Telefón tento {device} nepridal",
