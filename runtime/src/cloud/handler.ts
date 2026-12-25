@@ -76,7 +76,7 @@ import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAp
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays, timesWords } from "./calendar.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
-import { type AccountConnection, type HeldGuides, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, tafNameLine, tafsCountLine, handsOffIds, accountConnectionsAndChromes, grantTools, browserLine, noBrowserLine, purchaseLine, offersHostedBrowser, chromeLine, bankLine, tafPageSites, signInConnections, type SignInConnection } from "./connections.js";
+import { type AccountConnection, type HeldGuides, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, tafNameLine, tafsCountLine, handsOffIds, accountConnectionsAndChromes, grantTools, browserLine, noBrowserLine, purchaseLine, offersHostedBrowser, chromeLine, bankLine, tafPageSites, signInConnections, type SignInConnection, endRequest } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
 import { maskSecrets } from "./page-secrets.js";
@@ -7117,23 +7117,46 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
  * who may approve it can end it for everyone; anybody else's no is their own answer alone. A no that KIFF doesn't take is
  * never shown as one: the person hears that it isn't kept, and Coach hears nothing. A draft approved meanwhile stays approved,
  * and that's what they hear. A card that's settled ends nothing: another device may draw it still, and what it asked has a
- * new card since. One whose run is over ends its own draft and never the one in its place. True when the no ended the approval.
+ * new card since. One whose run is over ends its own draft and never the one in its place. The connections a card
+ * asks for end at planque with it, and those of a card with no draft are all that ends (declinedRequest). True when the no ended the approval.
  */
-async function withdrawRefused(event: HTTPEvent, me: KIFFIdentity, taf: Taf, id: string, card: { type?: string; draft?: string; run: string; answered?: true }, deps: Deps): Promise<boolean> {
-  if (card.type !== "approval" || !card.draft || card.answered || !me.capabilities.includes("cards.manage")) return false;
+async function withdrawRefused(event: HTTPEvent, me: KIFFIdentity, taf: Taf, id: string, card: { type?: string; draft?: string; grant?: string; run: string; answered?: true }, deps: Deps): Promise<boolean> {
+  if (card.type !== "approval" || card.answered || !(card.draft ? me.capabilities.includes("cards.manage") : card.grant)) return false;
   const { run, asked } = await askedCard(me, taf, id, card.run, deps);
   if (asked?.answered) return false;
   const waits = run?.status === "PAUSED" && asked !== undefined && Date.parse(asked.expires) > (deps.now?.() ?? new Date()).getTime();
   const w = wordsIn(langOf(event));
-  const out = await withdrawDraft(bearer(event), card.draft, !waits, deps.fetch, deps.kiffBase, deps.now?.()).catch((err) => {
+  if (!card.draft) {
+    if (!waits) return false;
+    return declinedRequest(event, me, card.grant!, deps).catch((err) => {
+      console.error("a no's request not ended:", errorKind(err));
+      throw new HTTPError(503, "the no isn't kept: the request wasn't ended, try again", { code: "no_not_kept", words: w.approval_no_not_kept });
+    });
+  }
+  const said = await withdrawDraft(bearer(event), card.draft, !waits, deps.fetch, deps.kiffBase, deps.now?.()).catch((err) => {
     if (err instanceof KIFFError && (err.status === 401 || err.status === 403)) return approvalFailure(err);
     console.error("a no's draft not withdrawn:", errorKind(err));
-    return "unread" as const;
+    return { out: "unread" as const };
   });
-  if (out === "approved") throw new HTTPError(409, "this was approved already: read the conversation", { code: "already_approved", words: w.approval_already });
-  if (out === "gone") return false;
-  if (out !== "withdrawn") throw new HTTPError(503, "the no isn't kept: KIFF didn't withdraw the draft, try again", { code: "no_not_kept", words: w.approval_no_not_kept });
+  if (said.out === "approved") throw new HTTPError(409, "this was approved already: read the conversation", { code: "already_approved", words: w.approval_already });
+  if (said.out === "gone") return false;
+  if (said.out !== "withdrawn") throw new HTTPError(503, "the no isn't kept: KIFF didn't withdraw the draft, try again", { code: "no_not_kept", words: w.approval_no_not_kept });
+  // The no is kept from here on, so a request planque doesn't end now is no reason to say that it isn't: its own deadline does.
+  if (waits) {
+    await Promise.all([...new Set([...(card.grant ? [card.grant] : []), ...said.grants])].map((grant) =>
+      declinedRequest(event, me, grant, deps).catch((err) => { console.error("a no's request not ended:", errorKind(err)); return false; })));
+  }
   return true;
+}
+
+/**
+ * The no to a request for a connection: planque ends the request itself, so it's over for Coach too, and no later yes
+ * connects it. Only while its card waits, since the same request may have a newer card. planque says who may end it, and a
+ * connection that's signed for or in use stays.
+ */
+async function declinedRequest(event: HTTPEvent, me: KIFFIdentity, grant: string, deps: Deps): Promise<boolean> {
+  if (!deps.planqueBase) return false;
+  return endRequest(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, grant, bearer(event));
 }
 
 /** A card as its run has it now: the run, and the last of its requests by that id. No run when kiff/agents keeps it no more. */

@@ -97,6 +97,10 @@ interface Services {
   complete?: (draft: string, body: Completing) => Response;
   /** Each withdrawal of a draft KIFF was asked for: whose session, which draft, and how it stood. */
   withdrawn?: string[];
+  /** Each request planque was asked to end (DELETE …/grants/{id}/tools): whose session, and which. */
+  ended?: string[];
+  /** What planque answers that with, a status: 204 unless a test says. */
+  endAnswers?: number;
   /** KIFF's withdrawal failing (a status). */
   withdrawDown?: number;
   /** KIFF's draft read failing (a status), as when it's slow past the chat's read. */
@@ -151,6 +155,11 @@ function net(s: Services) {
     if (url.startsWith("https://planque.test/")) {
       const job = /^https:\/\/planque\.test(\/v1\/accounts\/t_acme\/drafts\/([^/]+)\/connect)$/.exec(url);
       if (job && init?.method === "POST") return connectAs(s, job[1]!, decodeURIComponent(job[2]!), headers);
+      const ends = /\/v1\/accounts\/t_acme\/grants\/([^/?]+)\/tools$/.exec(url)?.[1];
+      if (ends && init?.method === "DELETE") {
+        (s.ended ??= []).push(`${headers.authorization?.replace("Bearer ", "")} ${ends}`);
+        return new Response(null, { status: s.endAnswers ?? 204 });
+      }
       const byID = /\/v1\/accounts\/t_acme\/grants\/([^/?]+)$/.exec(url)?.[1];
       if (byID && (init?.method ?? "GET") === "GET") {
         if (!headers.authorization?.startsWith("Bearer ") || headers["Planque-Device-Signature"]) return new Response("{}", { status: 401 });
@@ -8078,6 +8087,76 @@ describe("a no to an approval card ends the approval, not only its card", () => 
     await w.call("POST", ANSWER, { answer: "failed: the sign-in was closed" });
     expect(s.withdrawn).toBeUndefined();
     expect(s.drafts.drf_1!.status).toBe("draft");
+  });
+
+  it("ends the request for the connection at planque, for a card with a draft and for one with none", async () => {
+    for (const card of [{ draft: "drf_1" }, {}]) {
+      const s = waits();
+      const w = await two(s, card);
+      expect((await w.call("POST", ANSWER, { answer: "declined" })).status).toBe(200);
+      expect(s.ended).toEqual(["ana g_1"]);
+      expect(w.told()).toMatchObject({ answer: "declined" });
+    }
+  });
+
+  it("the no written as a message ends the request the same way", async () => {
+    const s = waits();
+    const w = await two(s, {});
+    await w.call("POST", `/v1/tafs/${COACH}/messages`, { text: "[approval a1] declined" });
+    expect(s.ended).toEqual(["ana g_1"]);
+  });
+
+  it("ends every connection the draft asked for, each once", async () => {
+    const connects = [{ grant: "grt_1", app: "Stripe" }, { grant: "grt_2", app: "Gmail" }].map((c) => ({ ...c, digest: sha256(c), account: "acme", profile: "p", tools: ["read"] }));
+    const s = waits({ drafts: { drf_1: { status: "draft", version: "v1", cards: ONE_CARD, connections: connects } } });
+    const w = await two(s, { draft: "drf_1", grant: "grt_1" });
+    await w.call("POST", ANSWER, { answer: "declined" });
+    expect(s.ended?.toSorted()).toEqual(["ana grt_1", "ana grt_2"]);
+  });
+
+  it("a request that's connected, over or not theirs to end takes nothing from the no", async () => {
+    for (const endAnswers of [403, 404, 409]) {
+      const w = await two(waits({ endAnswers }), {});
+      expect((await w.call("POST", ANSWER, { answer: "declined" })).status, String(endAnswers)).toBe(200);
+      expect(w.told()).toMatchObject({ answer: "declined" });
+    }
+  });
+
+  it("a request planque doesn't end isn't said to be: with no draft the no isn't kept, and with one it's kept by KIFF", async () => {
+    for (const endAnswers of [302, 401, 500, 503]) {
+      const alone = await two(waits({ endAnswers }), {});
+      const r = await alone.call("POST", ANSWER, { answer: "declined" });
+      expect([r.status, r.body.code], String(endAnswers)).toEqual([503, "no_not_kept"]);
+      expect(alone.told()).toBeUndefined();
+      const s = waits({ endAnswers });
+      const drafted = await two(s);
+      expect((await drafted.call("POST", ANSWER, { answer: "declined" })).status).toBe(200);
+      expect(s.drafts.drf_1!.status).toBe("discarded");
+    }
+  });
+
+  it("ends no request for a card whose run is over, nor for a no that ended no draft: a newer card may ask with it", async () => {
+    for (const card of [{ draft: "drf_1" }, {}]) {
+      const s = waits();
+      const w = await two(s, card);
+      w.agents.runs.find((x) => x.id === w.stored.id)!.status = "COMPLETED";
+      await w.call("POST", ANSWER, { answer: "declined" });
+      expect(s.ended).toBeUndefined();
+    }
+    for (const over of [{ withdrawDown: 503 }, { drafts: { drf_1: { status: "confirmed", version: "v1", cards: ONE_CARD } } }, { drafts: { drf_1: { status: "discarded", version: "v1", cards: ONE_CARD } } }]) {
+      const s = waits(over);
+      await (await two(s)).call("POST", ANSWER, { answer: "declined" });
+      expect(s.ended).toBeUndefined();
+    }
+    const s = waits();
+    await (await two(s)).call("POST", ANSWER, { answer: "declined" }, {}, undefined, "ana-ro");
+    expect(s.ended).toBeUndefined();
+  });
+
+  it("no other answer to the card ends its request", async () => {
+    const s = waits();
+    await (await two(s, {})).call("POST", ANSWER, { answer: "failed: the sign-in was closed" });
+    expect(s.ended).toBeUndefined();
   });
 
   it("a no to a change of a taf at work drops the change, and the version people have goes on", async () => {
