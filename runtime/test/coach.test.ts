@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { LANGUAGES, withLanguage, withZone, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
-import { COACH_CARDS, COACH_LINES, COACH_LISTED, COACH_TOOL_GROUPS, coachCardHeld, coachCardsDraft, coachFirstConsent, coachListed, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
+import { COACH_CARDS, COACH_LINES, COACH_LISTED, COACH_TOOL_GROUPS, COACH_WITH_JOB, coachCardHeld, coachCardsDraft, coachFirstConsent, coachListed, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
 import { startDrive } from "../src/cloud/drive.js";
 import { AgentsError } from "../src/cloud/agents.js";
 import { coachTool, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced } from "../src/cloud/handler.js";
@@ -18,14 +18,14 @@ describe("KIFF's list of Coach's own tools (kiff/cloud's contract/coach.json)", 
   it("is KIFF's file byte for byte: a change to the list comes from KIFF's file, never from tafs cloud", () => {
     // The sha-256 of kiff/cloud's contract/coach.json. When KIFF's file changes, this copy and this hash change with it.
     const bytes = readFileSync(new URL("../src/cloud/coach-listed.json", import.meta.url));
-    expect(createHash("sha256").update(bytes).digest("hex")).toBe("ab269587478955692758879b1cd13aa192de5b68b90bfa3caf4fa724217d5db2");
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe("17767ff860a477df1f8eba835388e6585e7d4b1fe438f06b4ff8743f019e40fa");
     expect([...COACH_LISTED]).toEqual([
       ["tafs_state", "read"], ["taf_run", "read"], ["taf_check", "read"], ["taf_estimate", "read"], ["taf_offering", "read"],
       ["web_read", "read"], ["app_look", "read"], ["taf_dial", "draft"], ["taf_door_api", "draft"], ["taf_labels", "draft"],
       ["mission_create", "draft"], ["mission", "draft"], ["business_context", "draft"], ["version_try", "trial"],
-      ["run_stop", "reduce"], ["taf_pause", "reduce"]]);
-    // Never on it: what sends outside, makes a version live or acts in an app stays a person's yes.
-    for (const n of ["version_install", "taf_task", "taf_results", "app_act"]) expect(COACH_LISTED.has(n)).toBe(false);
+      ["run_stop", "reduce"], ["taf_pause", "reduce"], ["taf_task", "act"], ["taf_resume", "act"], ["version_install", "act"], ["taf_results", "act"]]);
+    // Never on it: what acts in an app on the person's own device.
+    expect(COACH_LISTED.has("app_act")).toBe(false);
     // Each listed name is one of Coach's tools here, with the list's read mark: else the gateway refuses the whole request.
     for (const [name, kind] of COACH_LISTED) expect(TOOLS.find((t) => t.name === name)?.read === true, name).toBe(kind === "read");
   });
@@ -40,15 +40,22 @@ describe("KIFF's list of Coach's own tools (kiff/cloud's contract/coach.json)", 
     expect(check).not.toContain("to start from now");
   });
 
-  it("splits the missing tools into the listed and the rest, and finds the first consent where the gateway does", () => {
+  it("splits the missing tools into those the account gave already and the rest, and finds the first consent where the gateway does", () => {
     const by = (...names: string[]) => names.map((n) => TOOLS.find((t) => t.name === n)!);
-    expect(coachListed(by("web_read", "app_act", "taf_dial", "version_install"))).toEqual({ listed: by("web_read", "taf_dial"), unlisted: by("app_act", "version_install") });
     const mcp = "https://tafs.test/v1/mcp";
     const at = (name: string, url = mcp, more: Record<string, unknown> = {}) => ({ name, url, control: true, mode: "verify", ...more });
+    // On the list isn't given: KIFF refuses the whole request over one it never connected for this account.
+    const missing = by("web_read", "app_act", "taf_dial", "version_install");
+    expect(coachListed(missing, [at("web_read"), at("app_act"), at("taf_dial")], mcp)).toEqual({ listed: by("web_read", "taf_dial"), unlisted: by("app_act", "version_install") });
+    expect(coachListed(missing, [at("tafs_state")], mcp)).toEqual({ listed: [], unlisted: missing });
+    // Given as the gateway tells it: on the control server, in verify mode, at this address.
+    for (const c of [at("web_read", mcp, { control: false }), at("web_read", mcp, { mode: "sealed" }), at("web_read", "https://old.tafs.test/v1/mcp")]) {
+      expect(coachListed(by("web_read"), [c], mcp), JSON.stringify(c)).toEqual({ listed: [], unlisted: by("web_read") });
+    }
     expect(coachFirstConsent([], mcp)).toBe(false);
     expect(coachFirstConsent([at("tafs_state")], mcp)).toBe(true);
-    // Only a listed tool counts: Coach's tools off the list (taf_task) gave nothing the list connects with.
-    expect(coachFirstConsent([at("taf_task")], mcp)).toBe(false);
+    // Only a listed tool counts: one of Coach's tools off the list (app_act) gave nothing the list connects with.
+    expect(coachFirstConsent([at("app_act")], mcp)).toBe(false);
     // As the control server, in verify mode, at this address, and the listed ones all at one address.
     expect(coachFirstConsent([at("tafs_state", mcp, { control: false })], mcp)).toBe(false);
     expect(coachFirstConsent([at("tafs_state", mcp, { mode: undefined })], mcp)).toBe(false);
@@ -66,6 +73,27 @@ describe("KIFF's list of Coach's own tools (kiff/cloud's contract/coach.json)", 
     expect(coachCardHeld(reads, { actions: ["tafs_state"] })).toBe(false);
     expect(coachCardHeld(reads, { actions: ["taf_run", "tafs_state"] })).toBe(true);
     expect(coachCardHeld(reads, {})).toBe(true);
+  });
+
+  it("counts a Card that came with a job's yes as given, on the terms KIFF wrote it with, and never on a mix of the two", () => {
+    const card = (id: string) => COACH_CARDS.find((c) => c.id === id)!;
+    const on = (limit: number, on_exceed: string) => ({ on_exceed, aggregates: [{ quantity: "count", window: "calendar_day", limit }] }) as Parameters<typeof coachCardHeld>[1];
+    // The two whose terms aren't Coach's own, each held either way.
+    for (const terms of [on(0, "owner"), on(200, "owner")]) expect(coachCardHeld(card("coach-labels"), terms)).toBe(true);
+    for (const terms of [on(50, "owner"), on(0, "owner")]) expect(coachCardHeld(card("coach-taf-task"), terms)).toBe(true);
+    // Terms nobody signed: another count, or one side's count with the other's end.
+    for (const terms of [on(201, "owner"), on(200, "refuse"), on(0, "refuse")]) expect(coachCardHeld(card("coach-labels"), terms), JSON.stringify(terms)).toBe(false);
+    expect(coachCardHeld(card("coach-reads"), on(500, "owner"))).toBe(false);
+    // An action missing from it still isn't given.
+    expect(coachCardHeld(card("coach-taf-task"), { ...on(0, "owner"), actions: ["taf_pause"] })).toBe(false);
+  });
+
+  it("knows KIFF's Cards by the ids and the tools Coach's own have, so one that came with a job is never asked for beside its twin", () => {
+    const listed = JSON.parse(readFileSync(new URL("../src/cloud/coach-listed.json", import.meta.url), "utf8")) as { tools: Array<{ name: string; with_job?: { card: string } }> };
+    const withJob = new Map<string, string[]>();
+    for (const t of listed.tools) if (t.with_job) withJob.set(t.with_job.card, [...(withJob.get(t.with_job.card) ?? []), t.name]);
+    expect([...COACH_WITH_JOB.keys()]).toEqual([...withJob.keys()]);
+    for (const [id, tools] of withJob) expect(COACH_CARDS.find((c) => c.id === id)?.actions, id).toEqual(tools);
   });
 });
 
