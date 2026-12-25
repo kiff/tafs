@@ -1777,6 +1777,7 @@
     <string name="halt_all_now">Bekukan semua sekarang</string>
     <string name="halt_explain_halted">Dibekukan. Melanjutkan hanya memulai pekerjaan baru.</string>
     <string name="halt_explain_halted_since">Sejak %1$s. Melanjutkan hanya memulai pekerjaan baru.</string>
+    <string name="halt_explain_halted_since_day">Sejak %1$s pukul %2$s. Melanjutkan hanya memulai pekerjaan baru.</string>
     <string name="halt_explain_halting">Tidak ada yang baru dimulai. Status Dibekukan muncul setelah KIFF dan koneksi sama-sama mengonfirmasi.</string>
     <string name="halt_explain_running_all">Pembekuan menghentikan semua tafs Anda sampai Anda melanjutkan. Panggilan yang sudah terkirim mungkin masih tiba.</string>
     <string name="halt_explain_running_one">Pembekuan menghentikannya sampai Anda melanjutkan. Panggilan yang sudah terkirim mungkin masih tiba.</string>
@@ -2175,6 +2176,7 @@
     <string name="people_group_uses">%1$s memakai %2$s: %3$s.</string>
     <string name="people_groups">Grup</string>
     <string name="people_last_ran">Terakhir berjalan pada %1$s</string>
+    <string name="people_last_ran_day">Terakhir berjalan pada %1$s pukul %2$s</string>
     <string name="people_make_manager">Jadikan pengelola</string>
     <string name="people_make_member">Jadikan anggota</string>
     <string name="people_make_role_manager">Jadikan %1$s pengelola %2$s</string>

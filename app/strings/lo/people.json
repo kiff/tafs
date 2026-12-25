@@ -27,6 +27,7 @@
   "people.group_uses": "{group} ໃຊ້ {taf}: {people}.",
   "people.groups": "ກຸ່ມ",
   "people.last_ran": "ເຮັດວຽກຄັ້ງຫຼ້າສຸດເວລາ {time}",
+  "people.last_ran_day": "ເຮັດວຽກຄັ້ງຫຼ້າສຸດເມື່ອ {date} ເວລາ {time}",
   "people.make_manager": "ຕັ້ງເປັນຜູ້ຈັດການ",
   "people.make_member": "ຕັ້ງເປັນສະມາຊິກ",
   "people.make_role_manager": "ຕັ້ງ {who} ເປັນຜູ້ຈັດການຂອງ {group}",

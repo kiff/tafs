@@ -29,6 +29,7 @@
   "people.group_uses": "{taf} · îl folosește {group}: {people}.",
   "people.groups": "Grupuri",
   "people.last_ran": "Ultima rulare la {time}",
+  "people.last_ran_day": "Ultima rulare pe {date} la {time}",
   "people.make_manager": "Faceți-l manager",
   "people.make_member": "Faceți-l membru",
   "people.make_role_manager": "Faceți-l pe {who} manager al grupului {group}",

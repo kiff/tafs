@@ -1777,6 +1777,7 @@
     <string name="halt_all_now">立即全部凍結</string>
     <string name="halt_explain_halted">已凍結。繼續後只會啟動新的工作。</string>
     <string name="halt_explain_halted_since">自 %1$s 起。繼續後只會啟動新的工作。</string>
+    <string name="halt_explain_halted_since_day">自 %1$s %2$s 起。繼續後只會啟動新的工作。</string>
     <string name="halt_explain_halting">不會啟動任何新工作。待 KIFF 與連線皆確認後，會顯示為已凍結。</string>
     <string name="halt_explain_running_all">凍結會讓您的所有 taf 停止，直到您繼續。已傳送的呼叫可能仍會抵達。</string>
     <string name="halt_explain_running_one">凍結會讓它停止，直到您繼續。已傳送的呼叫可能仍會抵達。</string>
@@ -2175,6 +2176,7 @@
     <string name="people_group_uses">%1$s使用 %2$s：%3$s。</string>
     <string name="people_groups">群組</string>
     <string name="people_last_ran">上次執行於 %1$s</string>
+    <string name="people_last_ran_day">上次執行於 %1$s %2$s</string>
     <string name="people_make_manager">設為管理員</string>
     <string name="people_make_member">設為成員</string>
     <string name="people_make_role_manager">將%1$s設為%2$s的管理員</string>

@@ -1841,6 +1841,7 @@
     <string name="halt_all_now">Bloqueja-ho tot ara</string>
     <string name="halt_explain_halted">Bloquejat. Reprendre només inicia feina nova.</string>
     <string name="halt_explain_halted_since">Des de %1$s. Reprendre només inicia feina nova.</string>
+    <string name="halt_explain_halted_since_day">Des del %1$s a les %2$s. Reprendre només inicia feina nova.</string>
     <string name="halt_explain_halting">No s\'inicia res de nou. «Bloquejat» es mostra quan KIFF i la connexió ho confirmen tots dos.</string>
     <string name="halt_explain_running_all">Bloquejar atura els teus taf fins que els reprenguis. Una crida ja enviada encara pot arribar.</string>
     <string name="halt_explain_running_one">Bloquejar l\'atura fins que el reprenguis. Una crida ja enviada encara pot arribar.</string>
@@ -2250,6 +2251,7 @@
     <string name="people_group_uses">El grup %1$s fa servir %2$s: %3$s.</string>
     <string name="people_groups">Grups</string>
     <string name="people_last_ran">Última execució a les %1$s</string>
+    <string name="people_last_ran_day">Última execució el %1$s a les %2$s</string>
     <string name="people_make_manager">Fes-lo gestor</string>
     <string name="people_make_member">Fes-lo membre</string>
     <string name="people_make_role_manager">Fes %1$s gestor del grup %2$s</string>

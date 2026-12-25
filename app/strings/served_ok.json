@@ -37,6 +37,8 @@
     "extension.step_refused_site_refused_captcha",
     "extension.step_refused_site_refused_denied",
     "extension.step_refused_site_refused_empty",
+    "halt.explain.halted_since_day",
+    "people.last_ran_day",
     "voice.call.audio",
     "voice.call.bar_label",
     "voice.call.dont_ask_again",

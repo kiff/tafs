@@ -1841,6 +1841,7 @@
     <string name="halt_all_now">Hemmesini indi togtadyň</string>
     <string name="halt_explain_halted">Togtadyldy. Dowam etmek diňe täze işi başlaýar.</string>
     <string name="halt_explain_halted_since">%1$s bäri. Dowam etmek diňe täze işi başlaýar.</string>
+    <string name="halt_explain_halted_since_day">%1$s, %2$s bäri. Dowam etmek diňe täze işi başlaýar.</string>
     <string name="halt_explain_halting">Hiç zat täze başlamaýar. Togtadyldy KIFF we birikme ikisi hem tassyklanda görünýär.</string>
     <string name="halt_explain_running_all">Togtatmak siz dowam edýänçäňiz tafs-laryňyzy durzýar. Eýýäm iberilen çagyryş entek gelip biler.</string>
     <string name="halt_explain_running_one">Togtatmak ony siz dowam edýänçäňiz durzýar. Eýýäm iberilen çagyryş entek gelip biler.</string>
@@ -2250,6 +2251,7 @@
     <string name="people_group_uses">%1$s %2$s ulanýar: %3$s.</string>
     <string name="people_groups">Toparlar</string>
     <string name="people_last_ran">Soňky gezek %1$s işledi</string>
+    <string name="people_last_ran_day">Soňky gezek %1$s, %2$s işledi</string>
     <string name="people_make_manager">Dolandyryjy ediň</string>
     <string name="people_make_member">Agza ediň</string>
     <string name="people_make_role_manager">%1$s-i %2$s toparynyň dolandyryjysy ediň</string>

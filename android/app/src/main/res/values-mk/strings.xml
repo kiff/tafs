@@ -1841,6 +1841,7 @@
     <string name="halt_all_now">Запри сè сега</string>
     <string name="halt_explain_halted">Запрено. Продолжувањето започнува само нова работа.</string>
     <string name="halt_explain_halted_since">Од %1$s. Продолжувањето започнува само нова работа.</string>
+    <string name="halt_explain_halted_since_day">Од %1$s во %2$s. Продолжувањето започнува само нова работа.</string>
     <string name="halt_explain_halting">Ништо ново не почнува. Запрено се прикажува кога KIFF и врската ќе потврдат.</string>
     <string name="halt_explain_running_all">Запирањето ги стопира твоите tafови додека не продолжиш. Веќе испратено барање може сепак да пристигне.</string>
     <string name="halt_explain_running_one">Запирањето го стопира додека не продолжиш. Веќе испратено барање може сепак да пристигне.</string>
@@ -2250,6 +2251,7 @@
     <string name="people_group_uses">%1$s го користи %2$s: %3$s.</string>
     <string name="people_groups">Групи</string>
     <string name="people_last_ran">Последно извршено во %1$s</string>
+    <string name="people_last_ran_day">Последно извршено на %1$s во %2$s</string>
     <string name="people_make_manager">Направи го менаџер</string>
     <string name="people_make_member">Направи го член</string>
     <string name="people_make_role_manager">Направи го %1$s менаџер на %2$s</string>

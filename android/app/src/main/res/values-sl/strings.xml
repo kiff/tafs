@@ -1969,6 +1969,7 @@
     <string name="halt_all_now">Takoj ustavi vse</string>
     <string name="halt_explain_halted">Ustavljeno. Nadaljevanje zažene samo novo delo.</string>
     <string name="halt_explain_halted_since">Od %1$s. Nadaljevanje zažene samo novo delo.</string>
+    <string name="halt_explain_halted_since_day">Od %1$s ob %2$s. Nadaljevanje zažene samo novo delo.</string>
     <string name="halt_explain_halting">Nič novega se ne začne. Ustavljeno se pokaže, ko to potrdita KIFF in povezava.</string>
     <string name="halt_explain_running_all">Ustavitev zadrži vaše tafe, dokler jih ne nadaljujete. Klic, ki je že odšel, lahko še prispe.</string>
     <string name="halt_explain_running_one">Ustavitev ga zadrži, dokler ga ne nadaljujete. Klic, ki je že odšel, lahko še prispe.</string>
@@ -2400,6 +2401,7 @@
     <string name="people_group_uses">%1$s uporablja %2$s: %3$s.</string>
     <string name="people_groups">Skupine</string>
     <string name="people_last_ran">Nazadnje zagnan ob %1$s</string>
+    <string name="people_last_ran_day">Nazadnje zagnan %1$s ob %2$s</string>
     <string name="people_make_manager">Naredi za upravitelja</string>
     <string name="people_make_member">Naredi za člana</string>
     <string name="people_make_role_manager">%1$s naj bo upravitelj skupine %2$s</string>

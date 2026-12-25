@@ -28,6 +28,7 @@
   "people.group_uses": "{taf} · {group} használja: {people}.",
   "people.groups": "Csoportok",
   "people.last_ran": "Utoljára futott: {time}",
+  "people.last_ran_day": "Utoljára futott: {date}, {time}",
   "people.make_manager": "Kinevezés kezelővé",
   "people.make_member": "Kinevezés taggá",
   "people.make_role_manager": "{who} kinevezése a(z) {group} kezelőjévé",

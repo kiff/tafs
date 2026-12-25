@@ -28,6 +28,7 @@
   "people.group_uses": "{group} {taf} استعمال کرتا ہے: {people}۔",
   "people.groups": "گروپس",
   "people.last_ran": "آخری بار {time} پر چلا",
+  "people.last_ran_day": "آخری بار {date} کو {time} بجے چلا",
   "people.make_manager": "مینیجر بنائیں",
   "people.make_member": "رکن بنائیں",
   "people.make_role_manager": "{who} کو {group} کا مینیجر بنائیں",

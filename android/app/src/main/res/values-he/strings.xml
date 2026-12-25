@@ -1905,6 +1905,7 @@
     <string name="halt_all_now">עצירת הכול עכשיו</string>
     <string name="halt_explain_halted">נעצר. חידוש מתחיל רק עבודה חדשה.</string>
     <string name="halt_explain_halted_since">מאז %1$s. חידוש מתחיל רק עבודה חדשה.</string>
+    <string name="halt_explain_halted_since_day">מאז %1$s בשעה %2$s. חידוש מתחיל רק עבודה חדשה.</string>
     <string name="halt_explain_halting">שום דבר חדש לא מתחיל. «נעצר» יוצג כש-KIFF והחיבור יאשרו שניהם.</string>
     <string name="halt_explain_running_all">עצירה מפסיקה את ה-taf שלך עד לחידוש. קריאה שכבר נשלחה עדיין עשויה להגיע.</string>
     <string name="halt_explain_running_one">עצירה מפסיקה אותו עד לחידוש. קריאה שכבר נשלחה עדיין עשויה להגיע.</string>
@@ -2325,6 +2326,7 @@
     <string name="people_group_uses">%1$s משתמשת ב-%2$s: %3$s.</string>
     <string name="people_groups">קבוצות</string>
     <string name="people_last_ran">רץ לאחרונה ב-%1$s</string>
+    <string name="people_last_ran_day">רץ לאחרונה ב-%1$s בשעה %2$s</string>
     <string name="people_make_manager">הפיכה למנהל</string>
     <string name="people_make_member">הפיכה לחבר</string>
     <string name="people_make_role_manager">הפיכת %1$s למנהל של %2$s</string>

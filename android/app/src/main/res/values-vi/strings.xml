@@ -1777,6 +1777,7 @@
     <string name="halt_all_now">Đóng băng tất cả ngay</string>
     <string name="halt_explain_halted">Đã đóng băng. Tiếp tục chỉ bắt đầu công việc mới.</string>
     <string name="halt_explain_halted_since">Từ %1$s. Tiếp tục chỉ bắt đầu công việc mới.</string>
+    <string name="halt_explain_halted_since_day">Từ %2$s ngày %1$s. Tiếp tục chỉ bắt đầu công việc mới.</string>
     <string name="halt_explain_halting">Không có gì mới bắt đầu. Trạng thái Đã đóng băng hiện ra khi KIFF và kết nối cùng xác nhận.</string>
     <string name="halt_explain_running_all">Đóng băng dừng các tafs của bạn cho đến khi bạn tiếp tục. Một lệnh gọi đã gửi vẫn có thể đến nơi.</string>
     <string name="halt_explain_running_one">Đóng băng dừng nó cho đến khi bạn tiếp tục. Một lệnh gọi đã gửi vẫn có thể đến nơi.</string>
@@ -2175,6 +2176,7 @@
     <string name="people_group_uses">%1$s dùng %2$s: %3$s.</string>
     <string name="people_groups">Nhóm</string>
     <string name="people_last_ran">Chạy lần cuối lúc %1$s</string>
+    <string name="people_last_ran_day">Chạy lần cuối lúc %2$s ngày %1$s</string>
     <string name="people_make_manager">Đặt làm quản lý</string>
     <string name="people_make_member">Đặt làm thành viên</string>
     <string name="people_make_role_manager">Đặt %1$s làm quản lý của %2$s</string>

@@ -3,6 +3,7 @@
   "halt.all_now": "Hamısını indi dondurun",
   "halt.explain.halted": "Donduruldu. Davam etdirmə yalnız yeni işə başlayır.",
   "halt.explain.halted_since": "{time}-dən. Davam etdirmə yalnız yeni işə başlayır.",
+  "halt.explain.halted_since_day": "{date}, {time}-dən. Davam etdirmə yalnız yeni işə başlayır.",
   "halt.explain.halting": "Yeni heç nə başlamır. «Donduruldu» KIFF və bağlantı hər ikisi təsdiq edəndə görünür.",
   "halt.explain.running_all": "Dondurma siz davam etdirənə qədər taf-larınızı dayandırır. Artıq göndərilmiş zəng yenə də çata bilər.",
   "halt.explain.running_one": "Dondurma siz davam etdirənə qədər onu dayandırır. Artıq göndərilmiş zəng yenə də çata bilər.",

@@ -1777,6 +1777,7 @@
     <string name="halt_all_now">ระงับทั้งหมดทันที</string>
     <string name="halt_explain_halted">ระงับอยู่ การทำต่อจะเริ่มเฉพาะงานใหม่</string>
     <string name="halt_explain_halted_since">ตั้งแต่ %1$s การทำต่อจะเริ่มเฉพาะงานใหม่</string>
+    <string name="halt_explain_halted_since_day">ตั้งแต่ %1$s เวลา %2$s การทำต่อจะเริ่มเฉพาะงานใหม่</string>
     <string name="halt_explain_halting">จะไม่เริ่มงานใหม่ จะแสดงว่าระงับแล้วเมื่อ KIFF และการเชื่อมต่อยืนยันทั้งคู่</string>
     <string name="halt_explain_running_all">การระงับจะหยุด taf ทั้งหมดของคุณจนกว่าคุณจะทำต่อ การเรียกที่ส่งไปแล้วอาจยังไปถึง</string>
     <string name="halt_explain_running_one">การระงับจะหยุดมันจนกว่าคุณจะทำต่อ การเรียกที่ส่งไปแล้วอาจยังไปถึง</string>
@@ -2175,6 +2176,7 @@
     <string name="people_group_uses">%1$s ใช้ %2$s: %3$s</string>
     <string name="people_groups">กลุ่ม</string>
     <string name="people_last_ran">ทำงานล่าสุดเมื่อ %1$s</string>
+    <string name="people_last_ran_day">ทำงานล่าสุดเมื่อ %1$s เวลา %2$s</string>
     <string name="people_make_manager">ตั้งเป็นผู้จัดการ</string>
     <string name="people_make_member">ตั้งเป็นสมาชิก</string>
     <string name="people_make_role_manager">ตั้ง %1$s เป็นผู้จัดการของ %2$s</string>

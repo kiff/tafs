@@ -1841,6 +1841,7 @@
     <string name="halt_all_now">Спиране на всичко сега</string>
     <string name="halt_explain_halted">Спряно. Възобновяването стартира само нова работа.</string>
     <string name="halt_explain_halted_since">От %1$s. Възобновяването стартира само нова работа.</string>
+    <string name="halt_explain_halted_since_day">От %1$s в %2$s. Възобновяването стартира само нова работа.</string>
     <string name="halt_explain_halting">Нищо ново не започва. „Спряно“ се показва, щом KIFF и връзката потвърдят.</string>
     <string name="halt_explain_running_all">Спирането спира вашите tafs, докато не ги възобновите. Вече изпратена заявка може все пак да пристигне.</string>
     <string name="halt_explain_running_one">Спирането го спира, докато не го възобновите. Вече изпратена заявка може все пак да пристигне.</string>
@@ -2250,6 +2251,7 @@
     <string name="people_group_uses">%2$s · използва го %1$s: %3$s.</string>
     <string name="people_groups">Групи</string>
     <string name="people_last_ran">Последно изпълнение в %1$s</string>
+    <string name="people_last_ran_day">Последно изпълнение на %1$s в %2$s</string>
     <string name="people_make_manager">Задаване като мениджър</string>
     <string name="people_make_member">Задаване като член</string>
     <string name="people_make_role_manager">Задаване на %1$s като мениджър на %2$s</string>

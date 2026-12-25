@@ -1905,6 +1905,7 @@
     <string name="halt_all_now">Blokirajte sve odmah</string>
     <string name="halt_explain_halted">Blokirano. Nastavak pokreće samo novi rad.</string>
     <string name="halt_explain_halted_since">Od %1$s. Nastavak pokreće samo novi rad.</string>
+    <string name="halt_explain_halted_since_day">Od %1$s u %2$s. Nastavak pokreće samo novi rad.</string>
     <string name="halt_explain_halting">Ništa novo ne počinje. Blokirano se prikaže kad KIFF i veza oboje potvrde.</string>
     <string name="halt_explain_running_all">Blokiranje zaustavlja vaše tafove dok ne nastavite. Već poslat poziv još može stići.</string>
     <string name="halt_explain_running_one">Blokiranje ga zaustavlja dok ne nastavite. Već poslat poziv još može stići.</string>
@@ -2325,6 +2326,7 @@
     <string name="people_group_uses">Grupa %1$s koristi taf %2$s: %3$s.</string>
     <string name="people_groups">Grupe</string>
     <string name="people_last_ran">Poslednje izvršavanje u %1$s</string>
+    <string name="people_last_ran_day">Poslednje izvršavanje %1$s u %2$s</string>
     <string name="people_make_manager">Podesite za voditelja</string>
     <string name="people_make_member">Podesite za člana</string>
     <string name="people_make_role_manager">Podesite %1$s za voditelja grupe %2$s</string>

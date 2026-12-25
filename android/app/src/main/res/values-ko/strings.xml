@@ -1777,6 +1777,7 @@
     <string name="halt_all_now">지금 모두 차단</string>
     <string name="halt_explain_halted">차단됨. 재개하면 새 작업만 시작됩니다.</string>
     <string name="halt_explain_halted_since">%1$s부터. 재개하면 새 작업만 시작됩니다.</string>
+    <string name="halt_explain_halted_since_day">%1$s %2$s부터. 재개하면 새 작업만 시작됩니다.</string>
     <string name="halt_explain_halting">새로 시작되는 것은 없습니다. KIFF와 연결이 모두 확인하면 차단됨으로 표시됩니다.</string>
     <string name="halt_explain_running_all">차단하면 재개할 때까지 tafs가 멈춥니다. 이미 보낸 호출은 도착할 수 있습니다.</string>
     <string name="halt_explain_running_one">차단하면 재개할 때까지 멈춥니다. 이미 보낸 호출은 도착할 수 있습니다.</string>
@@ -2175,6 +2176,7 @@
     <string name="people_group_uses">%1$s이(가) %2$s을(를) 사용합니다: %3$s.</string>
     <string name="people_groups">그룹</string>
     <string name="people_last_ran">마지막 실행: %1$s</string>
+    <string name="people_last_ran_day">마지막 실행: %1$s %2$s</string>
     <string name="people_make_manager">관리자로 지정</string>
     <string name="people_make_member">멤버로 지정</string>
     <string name="people_make_role_manager">%1$s을(를) %2$s의 관리자로 지정</string>

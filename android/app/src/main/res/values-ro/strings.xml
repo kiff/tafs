@@ -1905,6 +1905,7 @@
     <string name="halt_all_now">Opriți tot acum</string>
     <string name="halt_explain_halted">Oprit. Reluarea pornește doar lucru nou.</string>
     <string name="halt_explain_halted_since">Din %1$s. Reluarea pornește doar lucru nou.</string>
+    <string name="halt_explain_halted_since_day">Din %1$s, ora %2$s. Reluarea pornește doar lucru nou.</string>
     <string name="halt_explain_halting">Nu pornește nimic nou. „Oprit” apare când KIFF și conexiunea confirmă amândouă.</string>
     <string name="halt_explain_running_all">Oprirea vă oprește tafurile până le reluați. Un apel deja trimis poate totuși să ajungă.</string>
     <string name="halt_explain_running_one">Oprirea îl oprește până îl reluați. Un apel deja trimis poate totuși să ajungă.</string>
@@ -2325,6 +2326,7 @@
     <string name="people_group_uses">%2$s · îl folosește %1$s: %3$s.</string>
     <string name="people_groups">Grupuri</string>
     <string name="people_last_ran">Ultima rulare la %1$s</string>
+    <string name="people_last_ran_day">Ultima rulare pe %1$s la %2$s</string>
     <string name="people_make_manager">Faceți-l manager</string>
     <string name="people_make_member">Faceți-l membru</string>
     <string name="people_make_role_manager">Faceți-l pe %1$s manager al grupului %2$s</string>

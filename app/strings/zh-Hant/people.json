@@ -27,6 +27,7 @@
   "people.group_uses": "{group}使用 {taf}：{people}。",
   "people.groups": "群組",
   "people.last_ran": "上次執行於 {time}",
+  "people.last_ran_day": "上次執行於 {date} {time}",
   "people.make_manager": "設為管理員",
   "people.make_member": "設為成員",
   "people.make_role_manager": "將{who}設為{group}的管理員",

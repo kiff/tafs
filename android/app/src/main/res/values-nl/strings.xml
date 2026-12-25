@@ -1841,6 +1841,7 @@
     <string name="halt_all_now">Alles nu stilzetten</string>
     <string name="halt_explain_halted">Stilgezet. Hervatten start alleen nieuw werk.</string>
     <string name="halt_explain_halted_since">Sinds %1$s. Hervatten start alleen nieuw werk.</string>
+    <string name="halt_explain_halted_since_day">Sinds %1$s om %2$s. Hervatten start alleen nieuw werk.</string>
     <string name="halt_explain_halting">Er start niets nieuws. Stilgezet verschijnt zodra KIFF en de koppeling het allebei bevestigen.</string>
     <string name="halt_explain_running_all">Stilzetten stopt je tafs tot je hervat. Een al verzonden aanroep kan nog aankomen.</string>
     <string name="halt_explain_running_one">Stilzetten stopt het tot je hervat. Een al verzonden aanroep kan nog aankomen.</string>
@@ -2250,6 +2251,7 @@
     <string name="people_group_uses">%1$s gebruikt %2$s: %3$s.</string>
     <string name="people_groups">Groepen</string>
     <string name="people_last_ran">Laatst gedraaid: %1$s</string>
+    <string name="people_last_ran_day">Laatst gedraaid op %1$s om %2$s</string>
     <string name="people_make_manager">Manager maken</string>
     <string name="people_make_member">Lid maken</string>
     <string name="people_make_role_manager">%1$s manager van %2$s maken</string>

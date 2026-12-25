@@ -28,6 +28,7 @@
   "people.group_uses": "{group} {taf} istifadə edir: {people}.",
   "people.groups": "Qruplar",
   "people.last_ran": "Son işləmə: {time}",
+  "people.last_ran_day": "Son işləmə: {date}, {time}",
   "people.make_manager": "Menecer edin",
   "people.make_member": "Üzv edin",
   "people.make_role_manager": "{who} adlı şəxsi {group} qrupunun meneceri edin",
