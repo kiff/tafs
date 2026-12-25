@@ -204,8 +204,8 @@
         <item quantity="other">Verkeerde pincode. Nog %1$s pogingen voordat de sleutel vergrendelt.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Verkeerde pincode. Probeer het opnieuw.</string>
-    <string name="approval_sent_to_device">Verstuurd naar %1$s. Keur het daar goed.</string>
-    <string name="approval_sent_to_device_unnamed">Verstuurd naar je telefoon. Keur het daar goed.</string>
+    <string name="approval_sent_to_device">Verstuurd naar %1$s. Open daar tafs om te antwoorden.</string>
+    <string name="approval_sent_to_device_unnamed">Verstuurd naar je telefoon. Open daar tafs om te antwoorden.</string>
     <string name="approval_set_a_screen_lock">Stel een schermvergrendeling in op deze telefoon om goed te keuren</string>
     <string name="approval_settings_face_id_passcode_touch">Instellingen → Face ID en toegangscode (Touch ID en toegangscode op een apparaat met Touch ID)</string>
     <string name="approval_settings_path_face_id">Instellingen → Face ID en toegangscode</string>

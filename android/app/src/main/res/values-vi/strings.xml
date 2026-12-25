@@ -201,8 +201,8 @@
         <item quantity="other">PIN sai. Còn %1$s lần thử trước khi khóa bị khóa.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN sai. Hãy thử lại.</string>
-    <string name="approval_sent_to_device">Đã gửi đến %1$s. Hãy phê duyệt ở đó.</string>
-    <string name="approval_sent_to_device_unnamed">Đã gửi đến điện thoại của bạn. Hãy phê duyệt ở đó.</string>
+    <string name="approval_sent_to_device">Đã gửi đến %1$s. Hãy mở tafs ở đó để trả lời.</string>
+    <string name="approval_sent_to_device_unnamed">Đã gửi đến điện thoại của bạn. Hãy mở tafs ở đó để trả lời.</string>
     <string name="approval_set_a_screen_lock">Hãy đặt khóa màn hình trên điện thoại này để phê duyệt</string>
     <string name="approval_settings_face_id_passcode_touch">Cài đặt → Face ID &amp; Mật mã (Touch ID &amp; Mật mã trên thiết bị có Touch ID)</string>
     <string name="approval_settings_path_face_id">Cài đặt → Face ID &amp; Mật mã</string>

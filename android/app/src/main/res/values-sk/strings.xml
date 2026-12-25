@@ -210,8 +210,8 @@
         <item quantity="other">Nesprávny PIN. Do zamknutia kľúča zostáva %1$s pokusov.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Nesprávny PIN. Skúste to znova.</string>
-    <string name="approval_sent_to_device">Odoslané do zariadenia %1$s. Schváľte to tam.</string>
-    <string name="approval_sent_to_device_unnamed">Odoslané do vášho telefónu. Schváľte to tam.</string>
+    <string name="approval_sent_to_device">Odoslané do zariadenia %1$s. Otvorte tam tafs a odpovedzte.</string>
+    <string name="approval_sent_to_device_unnamed">Odoslané do vášho telefónu. Otvorte tam tafs a odpovedzte.</string>
     <string name="approval_set_a_screen_lock">Na schvaľovanie nastavte v tomto telefóne zámku obrazovky</string>
     <string name="approval_settings_face_id_passcode_touch">Nastavenia → Face ID a kód (Touch ID a kód na zariadení s Touch ID)</string>
     <string name="approval_settings_path_face_id">Nastavenia → Face ID a kód</string>

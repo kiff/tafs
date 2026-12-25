@@ -204,8 +204,8 @@
         <item quantity="other">PIN errado. Restam %1$s tentativas antes de a chave bloquear.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN errado. Tente novamente.</string>
-    <string name="approval_sent_to_device">Enviado para %1$s. Aprove lá.</string>
-    <string name="approval_sent_to_device_unnamed">Enviado para o seu telefone. Aprove lá.</string>
+    <string name="approval_sent_to_device">Enviado para %1$s. Abra o tafs lá para responder.</string>
+    <string name="approval_sent_to_device_unnamed">Enviado para o seu telefone. Abra o tafs lá para responder.</string>
     <string name="approval_set_a_screen_lock">Defina um bloqueio de ecrã neste telefone para aprovar</string>
     <string name="approval_settings_face_id_passcode_touch">Definições → Face ID e código (Touch ID e código num dispositivo com Touch ID)</string>
     <string name="approval_settings_path_face_id">Definições → Face ID e código</string>

@@ -201,8 +201,8 @@
         <item quantity="other">PIN ខុស។ នៅសល់ការព្យាយាម %1$s មុនពេលសោចាក់សោ។</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN ខុស។ សូមព្យាយាមម្តងទៀត។</string>
-    <string name="approval_sent_to_device">បានផ្ញើទៅ %1$s។ សូមអនុម័តនៅទីនោះ។</string>
-    <string name="approval_sent_to_device_unnamed">បានផ្ញើទៅទូរសព្ទរបស់អ្នក។ សូមអនុម័តនៅទីនោះ។</string>
+    <string name="approval_sent_to_device">បានផ្ញើទៅ %1$s។ សូមបើក tafs នៅទីនោះ ដើម្បីឆ្លើយ។</string>
+    <string name="approval_sent_to_device_unnamed">បានផ្ញើទៅទូរសព្ទរបស់អ្នក។ សូមបើក tafs នៅទីនោះ ដើម្បីឆ្លើយ។</string>
     <string name="approval_set_a_screen_lock">កំណត់ការចាក់សោអេក្រង់នៅលើទូរសព្ទនេះដើម្បីអនុម័ត</string>
     <string name="approval_settings_face_id_passcode_touch">ការកំណត់ → Face ID និងលេខសម្ងាត់ (Touch ID និងលេខសម្ងាត់ នៅលើឧបករណ៍ដែលមាន Touch ID)</string>
     <string name="approval_settings_path_face_id">ការកំណត់ → Face ID និងលេខសម្ងាត់</string>

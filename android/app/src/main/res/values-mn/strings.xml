@@ -204,8 +204,8 @@
         <item quantity="other">Буруу PIN. Түлхүүр түгжигдэхээс өмнө %1$s оролдлого үлдсэн.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Буруу PIN. Дахин оролдоно уу.</string>
-    <string name="approval_sent_to_device">%1$s руу илгээлээ. Тэнд зөвшөөрнө үү.</string>
-    <string name="approval_sent_to_device_unnamed">Таны утас руу илгээлээ. Тэнд зөвшөөрнө үү.</string>
+    <string name="approval_sent_to_device">%1$s руу илгээлээ. Хариулахын тулд тэнд tafs-ийг нээнэ үү.</string>
+    <string name="approval_sent_to_device_unnamed">Таны утас руу илгээлээ. Хариулахын тулд тэнд tafs-ийг нээнэ үү.</string>
     <string name="approval_set_a_screen_lock">Зөвшөөрөхийн тулд энэ утсан дээр дэлгэцийн түгжээ тохируулна уу</string>
     <string name="approval_settings_face_id_passcode_touch">Тохиргоо → Face ID ба нууц код (Touch ID-тай төхөөрөмж дээр Touch ID ба нууц код)</string>
     <string name="approval_settings_path_face_id">Тохиргоо → Face ID ба нууц код</string>

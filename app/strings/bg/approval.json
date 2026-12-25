@@ -131,8 +131,8 @@
     "other": "Грешен ПИН код. Остават {count} опита, преди ключът да се заключи."
   },
   "approval.security_key.wrong_pin_no_count": "Грешен ПИН код. Опитайте отново.",
-  "approval.sent_to_device": "Изпратено до {device}. Одобрете го там.",
-  "approval.sent_to_device_unnamed": "Изпратено до телефона ви. Одобрете го там.",
+  "approval.sent_to_device": "Изпратено до {device}. Отворете tafs там, за да отговорите.",
+  "approval.sent_to_device_unnamed": "Изпратено до телефона ви. Отворете tafs там, за да отговорите.",
   "approval.set_a_screen_lock": "Задайте заключване на екрана на този телефон, за да одобрявате",
   "approval.settings_face_id_passcode_touch": "Настройки → Face ID и код (Touch ID и код на устройство с Touch ID)",
   "approval.settings_path.face_id": "Настройки → Face ID и код",

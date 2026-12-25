@@ -210,8 +210,8 @@
         <item quantity="other">Neteisingas PIN. Liko %1$s bandymų, kol raktas bus užrakintas.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Neteisingas PIN. Bandykite dar kartą.</string>
-    <string name="approval_sent_to_device">Išsiųsta į įrenginį %1$s. Patvirtinkite ten.</string>
-    <string name="approval_sent_to_device_unnamed">Išsiųsta į jūsų telefoną. Patvirtinkite ten.</string>
+    <string name="approval_sent_to_device">Išsiųsta į įrenginį %1$s. Atidarykite ten tafs ir atsakykite.</string>
+    <string name="approval_sent_to_device_unnamed">Išsiųsta į jūsų telefoną. Atidarykite ten tafs ir atsakykite.</string>
     <string name="approval_set_a_screen_lock">Nustatykite šio telefono ekrano užraktą, kad galėtumėte tvirtinti</string>
     <string name="approval_settings_face_id_passcode_touch">Nustatymai → Face ID ir kodas (Touch ID ir kodas įrenginyje su Touch ID)</string>
     <string name="approval_settings_path_face_id">Nustatymai → Face ID ir kodas</string>

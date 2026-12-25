@@ -204,8 +204,8 @@
         <item quantity="other">ভুল PIN। কী লক হওয়ার আগে আর %1$sটি চেষ্টা বাকি।</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">ভুল PIN। আবার চেষ্টা করুন।</string>
-    <string name="approval_sent_to_device">%1$s-এ পাঠানো হয়েছে। সেখানে অনুমোদন করুন।</string>
-    <string name="approval_sent_to_device_unnamed">আপনার ফোনে পাঠানো হয়েছে। সেখানে অনুমোদন করুন।</string>
+    <string name="approval_sent_to_device">%1$s-এ পাঠানো হয়েছে। উত্তর দিতে সেখানে tafs খুলুন।</string>
+    <string name="approval_sent_to_device_unnamed">আপনার ফোনে পাঠানো হয়েছে। উত্তর দিতে সেখানে tafs খুলুন।</string>
     <string name="approval_set_a_screen_lock">অনুমোদন করতে এই ফোনে একটি স্ক্রিন লক সেট করুন</string>
     <string name="approval_settings_face_id_passcode_touch">সেটিংস → Face ID ও পাসকোড (Touch ID আছে এমন ডিভাইসে Touch ID ও পাসকোড)</string>
     <string name="approval_settings_path_face_id">সেটিংস → Face ID ও পাসকোড</string>

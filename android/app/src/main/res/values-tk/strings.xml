@@ -204,8 +204,8 @@
         <item quantity="other">Ýalňyş PIN. Açar gulplanýança %1$s synanyşyk galdy.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Ýalňyş PIN. Täzeden synanyşyň.</string>
-    <string name="approval_sent_to_device">%1$s enjamyna iberildi. Şol ýerde tassyklaň.</string>
-    <string name="approval_sent_to_device_unnamed">Telefonyňyza iberildi. Şol ýerde tassyklaň.</string>
+    <string name="approval_sent_to_device">%1$s enjamyna iberildi. Jogap bermek üçin şol ýerde tafs-y açyň.</string>
+    <string name="approval_sent_to_device_unnamed">Telefonyňyza iberildi. Jogap bermek üçin şol ýerde tafs-y açyň.</string>
     <string name="approval_set_a_screen_lock">Tassyklamak üçin bu telefonda ekran gulpuny guruň</string>
     <string name="approval_settings_face_id_passcode_touch">Sazlamalar → Face ID we parol (Touch ID bar enjamda Touch ID we parol)</string>
     <string name="approval_settings_path_face_id">Sazlamalar → Face ID we parol</string>

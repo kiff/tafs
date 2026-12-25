@@ -204,8 +204,8 @@
         <item quantity="other">PIN incorrecte. Queden %1$s intents abans que la clau es bloquegi.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN incorrecte. Torna-ho a provar.</string>
-    <string name="approval_sent_to_device">S\'ha enviat a %1$s. Aprova-ho allà.</string>
-    <string name="approval_sent_to_device_unnamed">S\'ha enviat al teu telèfon. Aprova-ho allà.</string>
+    <string name="approval_sent_to_device">S\'ha enviat a %1$s. Obre tafs allà per respondre.</string>
+    <string name="approval_sent_to_device_unnamed">S\'ha enviat al teu telèfon. Obre tafs allà per respondre.</string>
     <string name="approval_set_a_screen_lock">Configura un bloqueig de pantalla en aquest telèfon per aprovar</string>
     <string name="approval_settings_face_id_passcode_touch">Ajustos → Face ID i codi (Touch ID i codi en un dispositiu amb Touch ID)</string>
     <string name="approval_settings_path_face_id">Ajustos → Face ID i codi</string>

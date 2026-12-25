@@ -204,8 +204,8 @@
         <item quantity="other">Грешен ПИН код. Остават %1$s опита, преди ключът да се заключи.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Грешен ПИН код. Опитайте отново.</string>
-    <string name="approval_sent_to_device">Изпратено до %1$s. Одобрете го там.</string>
-    <string name="approval_sent_to_device_unnamed">Изпратено до телефона ви. Одобрете го там.</string>
+    <string name="approval_sent_to_device">Изпратено до %1$s. Отворете tafs там, за да отговорите.</string>
+    <string name="approval_sent_to_device_unnamed">Изпратено до телефона ви. Отворете tafs там, за да отговорите.</string>
     <string name="approval_set_a_screen_lock">Задайте заключване на екрана на този телефон, за да одобрявате</string>
     <string name="approval_settings_face_id_passcode_touch">Настройки → Face ID и код (Touch ID и код на устройство с Touch ID)</string>
     <string name="approval_settings_path_face_id">Настройки → Face ID и код</string>

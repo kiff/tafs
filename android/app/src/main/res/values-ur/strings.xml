@@ -204,8 +204,8 @@
         <item quantity="other">غلط PIN۔ کلید لاک ہونے سے پہلے %1$s کوشش باقی ہے۔</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">غلط PIN۔ دوبارہ کوشش کریں۔</string>
-    <string name="approval_sent_to_device">%1$s کو بھیج دیا گیا۔ وہیں منظور کریں۔</string>
-    <string name="approval_sent_to_device_unnamed">آپ کے فون کو بھیج دیا گیا۔ وہیں منظور کریں۔</string>
+    <string name="approval_sent_to_device">%1$s کو بھیج دیا گیا۔ جواب دینے کے لیے وہیں tafs کھولیں۔</string>
+    <string name="approval_sent_to_device_unnamed">آپ کے فون کو بھیج دیا گیا۔ جواب دینے کے لیے وہیں tafs کھولیں۔</string>
     <string name="approval_set_a_screen_lock">منظور کرنے کے لیے اس فون پر اسکرین لاک سیٹ کریں</string>
     <string name="approval_settings_face_id_passcode_touch">سیٹنگز ← Face ID اور پاس کوڈ (Touch ID والے آلے پر Touch ID اور پاس کوڈ)</string>
     <string name="approval_settings_path_face_id">سیٹنگز ← Face ID اور پاس کوڈ</string>

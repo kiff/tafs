@@ -207,8 +207,8 @@
         <item quantity="other">Nepareizs PIN. Līdz atslēgas bloķēšanai atlikuši %1$s mēģinājumi.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Nepareizs PIN. Mēģini vēlreiz.</string>
-    <string name="approval_sent_to_device">Nosūtīts uz ierīci %1$s. Apstiprini tur.</string>
-    <string name="approval_sent_to_device_unnamed">Nosūtīts uz tavu tālruni. Apstiprini tur.</string>
+    <string name="approval_sent_to_device">Nosūtīts uz ierīci %1$s. Atver tur tafs, lai atbildētu.</string>
+    <string name="approval_sent_to_device_unnamed">Nosūtīts uz tavu tālruni. Atver tur tafs, lai atbildētu.</string>
     <string name="approval_set_a_screen_lock">Iestati šim tālrunim ekrāna bloķēšanu, lai apstiprinātu</string>
     <string name="approval_settings_face_id_passcode_touch">Iestatījumi → Face ID un piekļuves kods (Touch ID un piekļuves kods ierīcē ar Touch ID)</string>
     <string name="approval_settings_path_face_id">Iestatījumi → Face ID un piekļuves kods</string>
