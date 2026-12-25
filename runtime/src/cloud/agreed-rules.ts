@@ -25,7 +25,7 @@ export interface CardRule { tool: string; on?: string; each_call: "runs" | "asks
 
 /**
  * Whose idea a thing of the rules was, as KIFF takes it: a tool, or one limit by its place in its rule, that was Coach's; or
- * with `words` a limit of the person's own, said in words and in no figure, by those words as they typed them. KIFF shows them
+ * with `words` a limit of the person's own, by the words they gave it in, as they typed them. KIFF shows them
  * beside the limit, for the person to read before they sign.
  */
 export interface RuleMark { tool: string; on?: string; limit?: number; words?: string }
@@ -165,8 +165,9 @@ export function theirWords(quote: string | undefined, typed: readonly string[]):
 
 /**
  * What there is to say of whose idea a notice's rules were, in the notice's order. A figure is theirs when `figure` finds it
- * among their own; a tool when the words Coach says it's for are theirs. A figure that isn't found, and that Coach says is
- * from words of theirs, is said with those words where they typed them; else it's Coach's. Coach's own mark only ever adds
+ * among their own; a tool when the words Coach says it's for are theirs. A limit that Coach says is from words of theirs is
+ * said with those words where they typed them, its figure found or not: "never more than €410 a day" had stood on a card that
+ * asked past it, with nothing beside it to hold it against. A figure that isn't found, with no such words, is Coach's. Coach's own mark only ever adds
  * one: that it's missing proves nothing. A tool or figure they signed before is theirs (`signed`).
  */
 export function marksOn(notice: Record<string, unknown>, typed: readonly string[], figure: (l: RuleLimit) => boolean, signed: ReadonlySet<string> = new Set()): RuleMark[] {
@@ -174,9 +175,10 @@ export function marksOn(notice: Record<string, unknown>, typed: readonly string[
     const of = { tool: rule.tool, ...(rule.on ? { on: rule.on } : {}) };
     const own = !suggested && (signed.has(rule.tool) || theirWords(asked, typed) !== undefined);
     return [...(own ? [] : [of]), ...(rule.limits ?? []).flatMap((l, limit) => {
-      if (!marked[limit] && figure(l)) return [];
-      const words = marked[limit] ? undefined : theirWords(said[limit], typed);
-      return [{ ...of, limit, ...(words && [...words].length <= QUOTE_MAX ? { words } : {}) }];
+      const quote = marked[limit] ? undefined : theirWords(said[limit], typed);
+      const words = quote && [...quote].length <= QUOTE_MAX ? { words: quote } : undefined;
+      // A figure of their own needs no mark. With the words it's from beside it, they see where the rule says something else.
+      return !marked[limit] && figure(l) && !words ? [] : [{ ...of, limit, ...words }];
     })];
   });
 }

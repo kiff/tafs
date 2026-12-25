@@ -616,7 +616,9 @@ things (`runtime/src/cloud/approval.ts`):
   than three times a day") has no digits to find: Coach may give those words as the limit's `asked`, and where the person
   typed them, KIFF is told the limit with them, as they typed them and at most 120 characters (`marksOn`). It then isn't
   called Coach's; KIFF shows the words beside the limit, and whether the two say the same is read by the person, never by
-  tafs. Words they didn't type, or too many of them, leave it Coach's suggestion. A tool is marked by Coach
+  tafs. A limit whose figure is theirs in digits carries its words the same way, so a rule that asks past "never more than
+  €410 a day" is read beside those words. Words they didn't type, or too many of them, are left out; a limit with no
+  figure of theirs is then Coach's suggestion. A tool is marked by Coach
   (`suggested` on its rule). It's a label only: signing it is a yes like any other, and nothing is refused for it. Where
   KIFF writes the Card from the rules, its own line on the approval says so, by the tool's title and in the person's language,
   and it takes no yes on a Card before it was told: the notice stays Coach's sentence alone (`servedNotice`).
