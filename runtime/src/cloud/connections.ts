@@ -387,7 +387,7 @@ export function browserLine(browser: AccountBrowser | undefined): string[] {
  * person's Chrome. With nothing said, Coach told a person there how their taf would buy from a shop.
  */
 export function noBrowserLine(browser: AccountBrowser | undefined, chromes: AccountChromes | undefined): string[] {
-  return browser || chromes ? [] : ["- No browser for a taf: none on this account opens a website, so none can buy from a shop"];
+  return browser || chromes ? [] : ["- No browser for a taf: none on this account opens a website, so none can buy on a shop's website"];
 }
 
 /**
@@ -396,7 +396,7 @@ export function noBrowserLine(browser: AccountBrowser | undefined, chromes: Acco
  */
 export function purchaseLine(cardPays: readonly string[] = []): string {
   return cardPays.length
-    ? `A purchase from a shop (from KIFF): in ${cardPays.join(", ")}, one may go by itself up to a figure the owner gives for one, inside a total of theirs over a time; past either, at a shop's first, and in any other currency, it asks the owner.`
+    ? `A purchase from a shop (from KIFF): in ${cardPays.join(", ")}, one may go by itself up to a figure the owner gives for one, inside a total of theirs over a time; past either, for the first purchase at a shop, and in any other currency, it asks the owner.`
     : "A purchase from a shop (from KIFF): each asks the owner, whatever figure they give; none on this account goes by itself.";
 }
 

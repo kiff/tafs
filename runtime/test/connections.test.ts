@@ -146,7 +146,7 @@ describe("planque's hosted browser, as Coach starts with it (kiff/tafs#2238)", (
 
 describe("buying from a shop, as Coach reads it", () => {
   it("says that no taf opens a website only where planque offers no browser at all", () => {
-    expect(noBrowserLine(undefined, undefined)).toEqual(["- No browser for a taf: none on this account opens a website, so none can buy from a shop"]);
+    expect(noBrowserLine(undefined, undefined)).toEqual(["- No browser for a taf: none on this account opens a website, so none can buy on a shop's website"]);
     for (const [browser, chromes] of [[{ pay: false }, undefined], [{ pay: true }, undefined], [undefined, { names: [] }]] as const) {
       expect(noBrowserLine(browser, chromes as never)).toEqual([]);
     }
