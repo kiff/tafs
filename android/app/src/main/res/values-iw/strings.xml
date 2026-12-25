@@ -775,6 +775,12 @@
     <string name="chat_not_sent_short">לא נשלח</string>
     <string name="chat_not_stopped">לא נעצר. %1$s</string>
     <string name="chat_offline_approve">האישור יעבוד שוב כשהאינטרנט יחזור.</string>
+    <string name="chat_offline_change_anyway">לשנות בכל זאת</string>
+    <string name="chat_offline_close_anyway">לסגור בכל זאת</string>
+    <string name="chat_offline_close_waiting">מה שכתבת עדיין לא נשלח. אם tafs ייסגר עכשיו, זה לא יישלח.</string>
+    <string name="chat_offline_keep_language">להשאיר את השפה הזו</string>
+    <string name="chat_offline_keep_open">להשאיר פתוח</string>
+    <string name="chat_offline_language_waiting">מה שכתבת עדיין לא נשלח. אם השפה תשתנה עכשיו, זה לא יישלח.</string>
     <string name="chat_offline_line">אין אינטרנט. אפשר להמשיך לכתוב.</string>
     <string name="chat_offline_waiting">אין אינטרנט. ההודעות יישלחו מעצמן כשהוא יחזור.</string>
     <string name="chat_outcome_approved">%1$s: אושר על ידך, בוצע</string>

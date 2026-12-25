@@ -719,6 +719,12 @@
     <string name="chat_not_sent_short">Chưa gửi</string>
     <string name="chat_not_stopped">Chưa dừng. %1$s</string>
     <string name="chat_offline_approve">Nút Phê duyệt hoạt động lại khi có internet.</string>
+    <string name="chat_offline_change_anyway">Vẫn đổi</string>
+    <string name="chat_offline_close_anyway">Vẫn đóng</string>
+    <string name="chat_offline_close_waiting">Nội dung bạn viết chưa được gửi. Nếu bạn đóng tafs bây giờ, nội dung đó sẽ không được gửi.</string>
+    <string name="chat_offline_keep_language">Giữ ngôn ngữ này</string>
+    <string name="chat_offline_keep_open">Giữ mở</string>
+    <string name="chat_offline_language_waiting">Nội dung bạn viết chưa được gửi. Nếu bạn đổi ngôn ngữ bây giờ, nội dung đó sẽ không được gửi.</string>
     <string name="chat_offline_line">Không có internet. Bạn vẫn có thể tiếp tục viết.</string>
     <string name="chat_offline_waiting">Không có internet. Tin nhắn của bạn sẽ tự gửi khi có lại mạng.</string>
     <string name="chat_outcome_approved">%1$s: bạn đã phê duyệt, đã xong</string>

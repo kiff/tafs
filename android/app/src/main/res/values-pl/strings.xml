@@ -803,6 +803,12 @@
     <string name="chat_not_sent_short">Nie wysłano</string>
     <string name="chat_not_stopped">Nie zatrzymano. %1$s</string>
     <string name="chat_offline_approve">Zatwierdź zadziała znowu, gdy wróci internet.</string>
+    <string name="chat_offline_change_anyway">Zmień mimo to</string>
+    <string name="chat_offline_close_anyway">Zamknij mimo to</string>
+    <string name="chat_offline_close_waiting">To, co napisano, nie zostało jeszcze wysłane. Jeśli teraz zamkniesz tafs, nie zostanie wysłane.</string>
+    <string name="chat_offline_keep_language">Zostaw ten język</string>
+    <string name="chat_offline_keep_open">Zostaw otwarte</string>
+    <string name="chat_offline_language_waiting">To, co napisano, nie zostało jeszcze wysłane. Jeśli teraz zmienisz język, nie zostanie wysłane.</string>
     <string name="chat_offline_line">Brak internetu. Możesz pisać dalej.</string>
     <string name="chat_offline_waiting">Brak internetu. Twoje wiadomości wyślą się same, gdy wróci.</string>
     <string name="chat_outcome_approved">%1$s: zatwierdzone przez Ciebie, gotowe</string>

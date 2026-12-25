@@ -719,6 +719,12 @@
     <string name="chat_not_sent_short">មិនបានផ្ញើ</string>
     <string name="chat_not_stopped">មិនបានបញ្ឈប់ទេ។ %1$s</string>
     <string name="chat_offline_approve">ការយល់ព្រមនឹងដំណើរការវិញ ពេលអ៊ីនធឺណិតត្រឡប់មកវិញ។</string>
+    <string name="chat_offline_change_anyway">ប្តូរទោះយ៉ាងណាក៏ដោយ</string>
+    <string name="chat_offline_close_anyway">បិទទោះយ៉ាងណាក៏ដោយ</string>
+    <string name="chat_offline_close_waiting">អ្វីដែលអ្នកបានសរសេរ មិនទាន់ត្រូវបានផ្ញើនៅឡើយទេ។ បើអ្នកបិទ tafs ឥឡូវនេះ វានឹងមិនត្រូវបានផ្ញើទេ។</string>
+    <string name="chat_offline_keep_language">រក្សាភាសានេះ</string>
+    <string name="chat_offline_keep_open">ទុកឱ្យបើក</string>
+    <string name="chat_offline_language_waiting">អ្វីដែលអ្នកបានសរសេរ មិនទាន់ត្រូវបានផ្ញើនៅឡើយទេ។ បើអ្នកប្តូរភាសាឥឡូវនេះ វានឹងមិនត្រូវបានផ្ញើទេ។</string>
     <string name="chat_offline_line">គ្មានអ៊ីនធឺណិត។ អ្នកអាចបន្តសរសេរបាន។</string>
     <string name="chat_offline_waiting">គ្មានអ៊ីនធឺណិត។ សាររបស់អ្នកនឹងផ្ញើដោយខ្លួនឯង ពេលអ៊ីនធឺណិតត្រឡប់មកវិញ។</string>
     <string name="chat_outcome_approved">%1$s៖ អ្នកបានអនុម័ត រួចរាល់</string>

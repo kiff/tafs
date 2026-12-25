@@ -1432,6 +1432,18 @@ enum Words {
         enum Offline {
             /// Approve works again when the internet is back.
             static var approve: String { Words.line("chat.offline.approve") }
+            /// Change anyway
+            static var changeAnyway: String { Words.line("chat.offline.change_anyway") }
+            /// Close anyway
+            static var closeAnyway: String { Words.line("chat.offline.close_anyway") }
+            /// What you wrote hasn't been sent yet. If you close tafs now, it won't be sent.
+            static var closeWaiting: String { Words.line("chat.offline.close_waiting") }
+            /// Keep this language
+            static var keepLanguage: String { Words.line("chat.offline.keep_language") }
+            /// Keep open
+            static var keepOpen: String { Words.line("chat.offline.keep_open") }
+            /// What you wrote hasn't been sent yet. If you change the language now, it won't be sent.
+            static var languageWaiting: String { Words.line("chat.offline.language_waiting") }
             /// No internet. You can keep writing.
             static var line: String { Words.line("chat.offline.line") }
             /// No internet. Your messages go by themselves when it's back.

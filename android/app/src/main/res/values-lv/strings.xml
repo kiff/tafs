@@ -775,6 +775,12 @@
     <string name="chat_not_sent_short">Nav nosūtīts</string>
     <string name="chat_not_stopped">Nav pārtraukts. %1$s</string>
     <string name="chat_offline_approve">Apstiprināšana atkal darbosies, kad internets atgriezīsies.</string>
+    <string name="chat_offline_change_anyway">Tomēr mainīt</string>
+    <string name="chat_offline_close_anyway">Tomēr aizvērt</string>
+    <string name="chat_offline_close_waiting">Tas, ko uzrakstīji, vēl nav nosūtīts. Ja tagad aizvērsi tafs, tas netiks nosūtīts.</string>
+    <string name="chat_offline_keep_language">Paturēt šo valodu</string>
+    <string name="chat_offline_keep_open">Atstāt atvērtu</string>
+    <string name="chat_offline_language_waiting">Tas, ko uzrakstīji, vēl nav nosūtīts. Ja tagad mainīsi valodu, tas netiks nosūtīts.</string>
     <string name="chat_offline_line">Nav interneta. Vari turpināt rakstīt.</string>
     <string name="chat_offline_waiting">Nav interneta. Tavi ziņojumi aizies paši, kad tas atgriezīsies.</string>
     <string name="chat_outcome_approved">%1$s: tu apstiprināji, izdarīts</string>

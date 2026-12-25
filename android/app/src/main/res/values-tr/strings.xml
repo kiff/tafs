@@ -747,6 +747,12 @@
     <string name="chat_not_sent_short">Gönderilmedi</string>
     <string name="chat_not_stopped">Durdurulmadı. %1$s</string>
     <string name="chat_offline_approve">Onay, internet geri gelince yeniden çalışır.</string>
+    <string name="chat_offline_change_anyway">Yine de değiştir</string>
+    <string name="chat_offline_close_anyway">Yine de kapat</string>
+    <string name="chat_offline_close_waiting">Yazdıklarınız henüz gönderilmedi. tafs\'ı şimdi kapatırsanız gönderilmeyecek.</string>
+    <string name="chat_offline_keep_language">Bu dili koru</string>
+    <string name="chat_offline_keep_open">Açık tut</string>
+    <string name="chat_offline_language_waiting">Yazdıklarınız henüz gönderilmedi. Dili şimdi değiştirirseniz gönderilmeyecek.</string>
     <string name="chat_offline_line">İnternet yok. Yazmaya devam edebilirsiniz.</string>
     <string name="chat_offline_waiting">İnternet yok. Mesajlarınız internet gelince kendiliğinden gider.</string>
     <string name="chat_outcome_approved">%1$s: siz onayladınız, yapıldı</string>
