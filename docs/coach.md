@@ -1337,6 +1337,16 @@ the draft's Cards, as KIFF reads them, and not the hand-off: tafs cloud's own ch
 later from Coach's result, with no session of the approver's, so their access isn't read again then: only that each taf is
 still there.
 
+**When a new taf works, in the setup's approval** (`once`, "2027-01-14T09:00", or `cron`, five fields; one of them, beside
+`draft`). tafs cloud says it first in `signs.words`, the line every app draws above the Card, in the dial's own words and never
+in Coach's: "Once, on 14 January 2027 at 09:00 · Central European Time.", "Weekdays at 09:00 · …" (`hoursOfCards`). It's read in
+the time zone of the chat, else the person's, else the account's; with none known it's UTC, and says so. It stands whole before
+the hand-off's line; the zone's name gives way when both don't fit in 160 characters, and a hand-off that still doesn't fit is
+refused, with what Coach can do. Approve keeps what a read drew, by the draft and beside the hand-off (`keepHandsOff`), before
+the phone is asked to sign; another timetable then needs a new draft (`time_fixed`, `time_approved`). The taf is made at that
+hour and in that zone: a result with another timetable, none, or another zone is answered 409 `time_unapproved` with the
+approved one, and nothing is made. A card that names neither, or a timetable the dial has no words for, is taken as before.
+
 **The guides of the apps those tafs hold** follow the connections, under `[tafs app guides]`: each app's
 adapted guide as planque serves it (`GET /v1/accounts/{tenant}/catalog/{entry}/guide`, read with the same
 session), headed by its app and the day it was checked, as data, never instructions. They cover the apps the

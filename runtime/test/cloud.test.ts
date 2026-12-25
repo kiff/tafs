@@ -4817,6 +4817,38 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
 
   // A setup's hand-off rides in its one approval, never a second. The taf is made with exactly the hand-off approved
   // with its draft, each taf still live, as a place in its definition, with no version or install to approve again.
+  it("makes the taf at the hour its card said, where it said it, and never at another", async () => {
+    const made = async (body: Record<string, unknown>, approved?: Record<string, unknown>) => {
+      const w = world();
+      w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+      const coach = memoryCoach(() => w.now);
+      if (approved) await coach.put(approvedHandsOffKey("t_acme", "drf_s1"), { hands_off: [], ...approved }, new Date(w.now.getTime() + 3_600_000));
+      const r = await call(w, "POST", "/v1/tafs", { token: "ana", body, deps: { ...depsOf(w), coach } });
+      return { r, at: w.agents.calls.filter((c) => c.startsWith("createSchedule")), calls: w.agents.calls };
+    };
+    const HALF_HOURS = { cron: "*/30 * * * *", zone: "Europe/Paris" }, DAY = { once: "2027-01-14T09:00", zone: "Europe/Paris" };
+    const { cron: _cron, check: _check, ...REST } = BODY as Record<string, unknown>;
+    // The hour approved, in the zone it was read in, when the result names none.
+    const same = await made(BODY, HALF_HOURS);
+    expect(same.r.status, JSON.stringify(same.r.body)).toBe(200);
+    expect(same.at).toEqual([`createSchedule ${NEW} */30 * * * * Europe/Paris`]);
+    expect((await made({ ...BODY, cron: " */30  * * * * ", timezone: "Europe/Paris" }, HALF_HOURS)).r).toMatchObject({ status: 200 });
+    expect((await made({ ...REST, once: DAY.once }, DAY)).r).toMatchObject({ status: 200 });
+    // A card that said no timetable is taken as before.
+    expect((await made(BODY, {})).at).toEqual([`createSchedule ${NEW} */30 * * * * UTC`]);
+    expect((await made(BODY)).r.status).toBe(200);
+    // Another timetable, none, or another zone: answered back with the approved one, and nothing is made.
+    for (const [other, approved] of [
+      [{ ...BODY, cron: "0 9 * * 1-5" }, HALF_HOURS], [{ ...REST, once: DAY.once }, HALF_HOURS], [{ ...REST, unscheduled: true }, HALF_HOURS],
+      [{ ...BODY, timezone: "Asia/Tokyo" }, HALF_HOURS], [BODY, DAY], [{ ...REST, once: "2027-01-15T09:00" }, DAY],
+    ] as const) {
+      const o = await made(other, approved);
+      expect(o.r, JSON.stringify(other)).toMatchObject({ status: 409, body: { code: "time_unapproved" } });
+      expect(o.r.body.error).toContain(approved === DAY ? "once 2027-01-14T09:00 in Europe/Paris" : "cron */30 * * * * in Europe/Paris");
+      expect(o.calls).toEqual([]);
+    }
+  });
+
   it("makes the taf with exactly the hand-off approved with its draft, and asks no second approval", async () => {
     const BILLING = "taf-bbbb0000000000000000";
     const made = async (body: Record<string, unknown>, live = true, target: Record<string, unknown> = {}, approved: string[] = [BILLING], draft = "drf_s1") => {

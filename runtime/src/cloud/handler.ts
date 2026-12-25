@@ -72,7 +72,7 @@ import { logoFor, type LogoDeps, nameFirstPageLogos, nameLogos, reencode as reen
 import { BRAND, brandKeys, HIDDEN, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jpegSize, type Kit, kitFieldsOf, kitForm, kitHosts, type KitRefusal, kitSHA256, kitShape, type KitSlots, URL_SLOTS, KEPT_MS as BRAND_KEPT_MS, logoType, pngSize } from "./brand.js";
 import { late, lateAlert, oldestWaiting, PROMISE_MAX_HOURS, waitingView } from "./waiting.js";
 import { extensionOrigin, extensionPreflight, withExtensionCORS } from "./extension-cors.js";
-import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, onceOver, stillToCome, TRIGGER_KEYS, TriggerError, type Trigger, triggerOf, triggerWords } from "./triggers.js";
+import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, onceOver, stillToCome, TRIGGER_KEYS, TriggerError, type Trigger, hoursLang, placedWords, triggerOf, triggerWords } from "./triggers.js";
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays, timesWords } from "./calendar.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
@@ -133,7 +133,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished } from "./approval.js";
+import { toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, type CardTime, cardTimeOf, sameTime, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -2508,7 +2508,13 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     const day = firingsADay([cron]);
     if (cap !== undefined && (day === undefined || day > cap)) throw new HTTPError(400, checklessRefusal({}, cap));
   }
-  const timezone = body.timezone === undefined ? me.timeZone ?? "UTC" : str(body.timezone).trim();
+  // What the owner approved with this draft, read once: the hour its card said, and the hand-off below.
+  const draftID = str(body.draft_id).trim();
+  if (draftID && !/^drf_[A-Za-z0-9]+$/.test(draftID)) throw new HTTPError(400, "that is not a KIFF draft id");
+  const approved = draftID ? await approvedWith(me.tenantID, draftID, deps) : undefined;
+  const approvedTime = cardTimeOf(approved);
+  const approvedZone = approvedTime && (approved!.zone === "UTC" || (typeof approved!.zone === "string" && validZone(approved!.zone))) ? approved!.zone as string : undefined;
+  const timezone = body.timezone === undefined ? approvedZone ?? me.timeZone ?? "UTC" : str(body.timezone).trim();
   if (timezone !== "UTC" && !validZone(timezone)) throw new HTTPError(400, "timezone is an IANA name, such as Europe/Paris");
   const onceAt = once === undefined ? undefined : onceIn(once, timezone, deps.now?.() ?? new Date());
   const notesText = body.notes === undefined ? undefined : str(body.notes).trim();
@@ -2527,7 +2533,6 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // (draft_id + claim_secret), tafs cloud claims it itself, so the key never
   // reaches the phone; it is claimed only once the name is ours, below. Or as
   // agent_key, from the CLI and app builds from before drafts.
-  const draftID = str(body.draft_id).trim();
   const claimSecret = str(body.claim_secret).trim();
   // From the setup chat (kiff/agents#91), Setup submitted the draft, so kiff/agents
   // keeps its claim secret and claims the key itself, into the taf's key reference.
@@ -2544,8 +2549,12 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // The hand-off the owner approved with this draft (a setup's one approval): made exactly, each taf live still, before
   // anything is made. One Coach names now and the approval didn't show is answered back, never made (handsOffAt).
   // However its key is claimed: the hand-off is the approved draft's, never the claim's.
-  if (draftID && !/^drf_[A-Za-z0-9]+$/.test(draftID)) throw new HTTPError(400, "that is not a KIFF draft id");
-  const handsOff = draftID ? await handsOffAt(me.tenantID, draftID, body.hands_off, deps) : [];
+  const handsOff = draftID ? await handsOffAt(me.tenantID, approved, body.hands_off, deps) : [];
+  // And at the hour the owner read on the card, where they read it: another one is answered back, by its name.
+  if (approvedTime && (!sameTime(approvedTime, once !== undefined ? { once } : unscheduled ? undefined : { cron: cron.replace(/\s+/g, " ") }) || (approvedZone && timezone !== approvedZone))) {
+    const at = `${approvedTime.once ? `once ${approvedTime.once}` : `cron ${approvedTime.cron}`}${approvedZone ? ` in ${approvedZone}` : ""}`;
+    throw new HTTPError(409, `the result has another timetable than the one the owner approved with this draft: hand the taf over with the approved one (${at}), or show the approval again with a new draft and this timetable`, { code: "time_unapproved" });
+  }
   const agentKey = draftID ? "" : str(body.agent_key).trim();
   if (!draftID && !agentKey) throw new HTTPError(400, "send draft_id and claim_secret, or agent_key");
   const check = async (key: string): Promise<CheckedKey> => {
@@ -5648,7 +5657,7 @@ const SIGNS_READ_MS = 1500;
  * this person can't give work to gets no line, so its name never reaches them, and Approve refuses it (handsOffRefused).
  * Whatever line it came with goes.
  */
-async function markHandsOff(event: HTTPEvent, me: KIFFIdentity, components: ThreadComponent[], deps: Deps, lang: Lang): Promise<void> {
+async function markHandsOff(event: HTTPEvent, me: KIFFIdentity, components: ThreadComponent[], deps: Deps, lang: Lang, when: Map<ThreadComponent, CardHour>): Promise<void> {
   const cards = components.filter((c) => (c.component as { type?: unknown } | undefined)?.type === "approval");
   if (!cards.length) return;
   let live: Array<{ id: string; name: string }> | undefined;
@@ -5663,8 +5672,12 @@ async function markHandsOff(event: HTTPEvent, me: KIFFIdentity, components: Thre
     if (!ids) continue;
     const named = ids.map((id) => live!.find((t) => t.id === id));
     if (ids.length > HANDS_OFF_MAX || new Set(ids).size !== ids.length || named.some((t) => !t)) continue;
-    // A line the apps would cut is never drawn (nor approved, handsOffRefused).
-    if (wordsIn(lang).approval_hands_off(named.map((t) => t!.name)).length > HANDS_OFF_WORDS_MAX) continue;
+    // A line the apps would cut is never drawn (nor approved, handsOffRefused). When the taf works comes before it.
+    // The zone's name makes room for it when both don't fit: the hour is the person's own either way.
+    const hour = when.get(c), size = wordsIn(lang).approval_hands_off(named.map((t) => t!.name)).length;
+    const fits = (line?: string) => size <= HANDS_OFF_WORDS_MAX - (line ? line.length + 1 : 0);
+    if (hour?.short && !fits(hour.line) && fits(hour.short)) hour.line = hour.short;
+    if (!fits(hour?.line)) continue;
     const words = wordsIn(lang);
     c.component = { ...card, hands_off: ids, hands_off_words: words.approval_hands_off(named.map((t) => t!.name)) } as ThreadComponent["component"];
   }
@@ -5675,21 +5688,26 @@ function handsOffOf(v: unknown): string[] {
   return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.trim() !== "" && x.length <= 128 && !/\p{Cc}/u.test(x)) : [];
 }
 
+/** What the owner approved with a draft beside its Cards (keepHandsOff): the hand-off, and when the card said the taf works. */
+interface ApprovedWith { hands_off?: unknown; once?: unknown; cron?: unknown; zone?: unknown }
+
+/** One that can't be read is said (502), so no taf is made without what the owner approved. */
+async function approvedWith(tenant: string, draft: string, deps: Deps): Promise<ApprovedWith | undefined> {
+  try { return await deps.coach?.get(approvedHandsOffKey(tenant, draft)) as ApprovedWith | undefined; } catch (err) {
+    console.error("approved hand-off not read:", errorKind(err));
+    throw new HTTPError(502, "tafs couldn't read what was approved with this draft; try again");
+  }
+}
+
 /**
  * The places a taf made from a setup's draft hands its result to: exactly the hand-off the owner approved with that draft
  * (approvedHandsOffKey), each still a live taf of the account, by its name as tafs cloud holds it. Whether the person may
  * give each work was checked where they signed (handsOffRefused), with their own session: a taf made from Coach's result
  * has none to read KIFF's access with. None kept means the draft was never put to a signature with one, since it's kept
  * before the phone is asked (keepHandsOff). A taf removed since is refused (409), never skipped; a result that names a
- * hand-off other than the approved one is answered back (409); and one that can't be read is said (502), so no taf is made
- * without what the owner approved.
+ * hand-off other than the approved one is answered back (409).
  */
-async function handsOffAt(tenant: string, draft: string, named: unknown, deps: Deps): Promise<VendorPlace[]> {
-  let kept: { hands_off?: unknown } | undefined;
-  try { kept = await deps.coach?.get(approvedHandsOffKey(tenant, draft)) as typeof kept; } catch (err) {
-    console.error("approved hand-off not read:", errorKind(err));
-    throw new HTTPError(502, "tafs couldn't read what was approved with this draft; try again");
-  }
+async function handsOffAt(tenant: string, kept: ApprovedWith | undefined, named: unknown, deps: Deps): Promise<VendorPlace[]> {
   const approved = handsOffOf(kept?.hands_off);
   if (approved.length > HANDS_OFF_MAX || new Set(approved).size !== approved.length) throw new HTTPError(409, "the hand-off approved with this draft isn't one tafs cloud makes: show the approval again", { code: "hands_off_unapproved" });
   const live = (await deps.tafs.list(tenant)).filter(takesWork);
@@ -5715,6 +5733,34 @@ async function handOffTafs(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Prom
   return (await chatTafs(me, event, deps)).takes.map((t) => ({ id: t.id, name: tafNameLine(t.name) }));
 }
 
+/** When a card says its new taf works, as its line says it. */
+interface CardHour { time: CardTime; zone: string; line: string; short?: string }
+
+/**
+ * When each waiting approval card's new taf works, from the value Coach's result is made with (`once` or `cron`), beside its
+ * draft: "Once, on 14 January 2027 at 09:00", "Weekdays at 09:00", with the zone it's in, the person's own. The words are the
+ * dial's, never Coach's. `short` leaves out the zone's name, for a hand-off that needs the room (markHandsOff): only a zone
+ * that's known to be the person's, so an hour in UTC always says so. A timetable the dial has no words for, or a day that has passed, says nothing, and the card is as it was.
+ */
+async function hoursOfCards(event: HTTPEvent, me: KIFFIdentity, components: ThreadComponent[], deps: Deps): Promise<Map<ThreadComponent, CardHour>> {
+  const lang = langOf(event), now = nowOf(deps), zones = new Map<string, string>(), out = new Map<ThreadComponent, CardHour>();
+  for (const c of components) {
+    const card = c.component as { type?: unknown; draft?: unknown } | undefined;
+    const time = card?.type === "approval" && typeof card.draft === "string" && card.draft && !c.answer ? cardTimeOf(card) : undefined;
+    if (!time) continue;
+    const theirs = zones.get(c.session) ?? await keptPersonZone(me.tenantID, me.subject, deps, c.session) ?? me.timeZone;
+    const zone = theirs ?? "UTC";
+    if (theirs) zones.set(c.session, theirs);
+    let trigger: Trigger | undefined;
+    if (time.once) {
+      try { onceIn(time.once, zone, now); trigger = { kind: "schedule", form: "once", date: time.once }; } catch { /* no day of theirs: no line */ }
+    } else trigger = triggerOf({ cron: time.cron! }, zone);
+    const said = (where?: string) => sentence(placedWords(trigger!, where, lang, now), hoursLang(lang));
+    if (trigger) out.set(c, { time, zone, line: said(zone), ...(theirs ? { short: said() } : {}) });
+  }
+  return out;
+}
+
 async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, messages: ThreadMessage[] = []): Promise<void> {
   // A no-app approval card draws only tafs cloud's checked words (markNoApp): whatever it came with goes on every read,
   // with the phone's proof or without.
@@ -5724,28 +5770,32 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     const { title: _title, text: _text, ...rest } = card;
     c.component = rest as ThreadComponent["component"];
   }
-  await markHandsOff(event, me, components, deps, langOf(event));
+  const when = await hoursOfCards(event, me, components, deps);
+  await markHandsOff(event, me, components, deps, langOf(event), when);
   await markSteps(event, me, taf, components, deps, messages);
   // After the marks: a precheck on this read may have kept a waiting app's note (other_app_first), and that app's card,
   // shown without the draft, is answered on this same read rather than the next (two cards drawn in one second).
   await refuseSplitApprovals(event, me, taf, components, deps).catch((err) => console.error(`split approval: ${errorKind(err)}`));
-  // The hand-off's line goes where every app draws tafs cloud's words on an approval card (signs.words), after what's
-  // there, plain and capped: the owner reads it before signing (20 Dec: one rule in every app).
-  // It comes first, whole, and the words after it keep their whole sentences within the cap. What a read drew is kept for Approve, which takes
-  // a hand-off only once a read drew its whole line (handsOffRefused); a read with no signs drew none, and clears it.
+  // When the taf works and its hand-off go where every app draws tafs cloud's words on an approval card (signs.words),
+  // plain and capped: the owner reads them before signing (20 Dec: one rule in every app).
+  // They come first, whole, the hour before the hand-off, and the words after keep their whole sentences within the cap. What a read
+  // drew is kept for Approve, which takes a hand-off only once a read drew its whole line (handsOffRefused) and keeps the hour
+  // the owner read (keepHandsOff); a read with no signs drew none, and clears it.
   for (const c of components) {
     const card = c.component as { type?: unknown; id?: unknown; hands_off?: unknown; hands_off_words?: unknown; signs?: { card: boolean; words?: string } } | undefined;
-    if (card?.type !== "approval" || typeof card.hands_off_words !== "string") continue;
-    const { hands_off_words: line, ...rest } = card;
+    const hour = when.get(c), handsOff = card?.hands_off_words;
+    if (card?.type !== "approval" || (typeof handsOff !== "string" && !hour)) continue;
+    const { hands_off_words: _drawn, ...rest } = card;
     const key = typeof rest.id === "string" && deps.coach ? handsOffShownKey(me.tenantID, taf.id, rest.id) : undefined;
     if (!rest.signs) {
       c.component = rest as ThreadComponent["component"];
       if (key) await deps.coach!.remove(key).catch(() => undefined);
       continue;
     }
+    const line = [hour?.line, handsOff].filter(Boolean).join(" ");
     const after = sentencesWithin(rest.signs.words ?? "", HANDS_OFF_WORDS_MAX - line.length - 1, langOf(event));
     c.component = { ...rest, signs: { ...rest.signs, words: after ? `${line} ${after}` : line } } as ThreadComponent["component"];
-    if (key) await deps.coach!.put(key, { hands_off: handsOffOf(rest.hands_off), at: nowOf(deps).toISOString() }, new Date(nowOf(deps).getTime() + APPROVED_DRAFT_KEPT_MS)).catch(() => undefined);
+    if (key) await deps.coach!.put(key, { hands_off: handsOff ? handsOffOf(rest.hands_off) : [], ...(hour ? { ...hour.time, zone: hour.zone, words: hour.line } : {}), at: nowOf(deps).toISOString() }, new Date(nowOf(deps).getTime() + APPROVED_DRAFT_KEPT_MS)).catch(() => undefined);
   }
 }
 
@@ -6115,7 +6165,7 @@ async function connectOnRead(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Th
     if (got.state === "connecting") return got;
     if (got.connection) await keepApprovedConnection(event, me, got.connection, deps);
     // A card that names another hand-off than the one the job was signed with isn't what was approved, as on a tap.
-    const said = got.state === "failed" ? got : await keepHandsOff({ draft: card.draft, card: { draft: card.draft, hands_off: handsOffOf(card.hands_off) } }, ctx, { outcome: "answered", answer: "approved", note: "", code: "already_approved" });
+    const said = got.state === "failed" ? got : await keepHandsOff({ draft: card.draft, card: { draft: card.draft, hands_off: handsOffOf(card.hands_off), works: cardTimeOf(card) } }, ctx, { outcome: "answered", answer: "approved", note: "", code: "already_approved" });
     const answer = "answer" in said ? said.answer : "approved";
     const note = "note" in said && said.note ? said.note : undefined;
     const told: PrecheckTold = { answer, at: now.toISOString(), ...(note ? { note } : {}) };
@@ -8087,7 +8137,7 @@ async function approvalAskRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, co
   // and Approve refuses it with the tafs listed (handsOffRefused).
   const handsOff = approval?.hands_off?.length ? handsOffIds(approval.hands_off, await handOffTafs(event, me, deps).catch(() => [])) ?? approval.hands_off : undefined;
   if (approval && await saidNo(me, taf, component, approval, deps)) throw saidNoAlready(event);
-  if (approval) ask.card = { ...(approval.draft ? { draft: approval.draft } : {}), ...(approval.grant ? { grant: approval.grant } : {}), ...(handsOff?.length ? { hands_off: handsOff } : {}) };
+  if (approval) ask.card = { ...(approval.draft ? { draft: approval.draft } : {}), ...(approval.grant ? { grant: approval.grant } : {}), ...(handsOff?.length ? { hands_off: handsOff } : {}), ...(approval.works ? { works: approval.works } : {}) };
   const coded = await decideCoded(ask, withRules({ ...ctx, session: card.session }, me, card.session, deps)).catch((err) => {
     console.log(approvalAskLine(component, kind, ask, { outcome: "error", code: errorCode(err) }));
     return approvalFailure(err);
@@ -8422,10 +8472,10 @@ async function chatsToAnswer(me: KIFFIdentity, taf: Taf, session: string, deps: 
  * The card a person's chat showed with this id (and type, when given): the latest, in the
  * chat named, else in the chats the thread shows. Only their own chats are read.
  */
-async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; stop?: AppEventStop; starts?: string; answered?: true; declined?: true } | undefined> {
+async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; works?: CardTime; stop?: AppEventStop; starts?: string; answered?: true; declined?: true } | undefined> {
   if (!id) return undefined;
   const picked = await chatsToAnswer(me, taf, session, deps);
-  let found: { session: string; run: string; time: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; stop?: AppEventStop; starts?: string } | undefined;
+  let found: { session: string; run: string; time: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; works?: CardTime; stop?: AppEventStop; starts?: string } | undefined;
   // Each card's answer as kiff/agents recorded it (an answered event, by run and id), so a card already answered reads so.
   const answeredAt = new Map<string, { seq: number; no: boolean }>();
   for (const s of picked) {
@@ -8440,10 +8490,11 @@ async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | 
       if (!found || e.time > found.time || (e.time === found.time && found.session === s.id && e.seq > found.seq)) {
         const stop = appEventStopOf(c);
         const starts = startsIn(taf, c);
+        const works = cardTimeOf(c);
         found = { session: s.id, run: e.run, time: e.time, seq: e.seq, ...(typeof c.type === "string" ? { type: c.type } : {}),
           ...(typeof c.agrees === "string" && c.agrees ? { agrees: c.agrees } : {}),
           ...(typeof c.draft === "string" ? { draft: c.draft } : {}), ...(typeof c.grant === "string" && c.grant ? { grant: c.grant } : {}),
-          ...(Array.isArray(c.hands_off) ? { hands_off: handsOffOf(c.hands_off) } : {}), ...(stop ? { stop } : {}), ...(starts ? { starts } : {}) };
+          ...(Array.isArray(c.hands_off) ? { hands_off: handsOffOf(c.hands_off) } : {}), ...(works ? { works } : {}), ...(stop ? { stop } : {}), ...(starts ? { starts } : {}) };
       }
     }
   }
@@ -8451,7 +8502,7 @@ async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | 
   const last = found ? answeredAt.get(found.run) : undefined;
   const answered = found && last !== undefined && last.seq > found.seq;
   return found && { session: found.session, run: found.run, seq: found.seq, ...(found.type ? { type: found.type } : {}), ...(found.agrees ? { agrees: found.agrees } : {}),
-    ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}), ...(found.hands_off?.length ? { hands_off: found.hands_off } : {}), ...(found.stop ? { stop: found.stop } : {}), ...(found.starts ? { starts: found.starts } : {}),
+    ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}), ...(found.hands_off?.length ? { hands_off: found.hands_off } : {}), ...(found.works ? { works: found.works } : {}), ...(found.stop ? { stop: found.stop } : {}), ...(found.starts ? { starts: found.starts } : {}),
     ...(answered ? { answered: true as const, ...(last.no ? { declined: true as const } : {}) } : {}) };
 }
 
