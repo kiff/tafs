@@ -13942,7 +13942,7 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
     // the step says tafs cloud's line for the person; planque's own, written for the taf, is kept for Coach and the log.
     const chromeOff = r.code === CHROME_OFFLINE ? wordsIn(lang).step_chrome_offline : undefined;
     const failed = chromeOff ? { failed: true as const, why: chromeOff } : plain ? { failed: true as const, why: plain } : failedStep(r.text);
-    keepWhy(id, failed.why, plain || chromeOff ? whyOf(r.text) : undefined, plain ? steps.connectionRefusal(callID, r.text, r.code) : undefined);
+    keepWhy(id, failed.why, plain || chromeOff ? whyOf(r.text) : undefined, plain ? steps.connectionRefusal(callID, r.text, r.code) : undefined, undefined, undefined, refusalCode(r.code));
     const event = sse("step", { call_id: id, status, ...failed });
     if (!id) return event;
     heldFailures.set(id, event);
