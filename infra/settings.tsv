@@ -15,9 +15,9 @@ APNS_SECRET_ID	own	the test server sends no phone an alert
 APNS_TEAM_ID	own	the test server sends no phone an alert
 APNS_TOPIC	own	the test server sends no phone an alert
 DATA_REGION	same
-DOORS_EMAIL_DOMAIN	each	mail for its own tafs
+DOORS_EMAIL_DOMAIN	own	the test server has no address for mail and forms, so no try there reaches a taf by one
 DOORS_OWN_MAIL_DOMAINS	own	the addresses our own mail leaves from
-DOORS_PUBLIC_URL	each	its own address
+DOORS_PUBLIC_URL	own	the test server has no address for mail and forms, so no try there reaches a taf by one
 DOORS_SECRETS_PREFIX	own	its own secrets, by where they're kept
 DOORS_SECRET_ID	own	only where there's no one secret
 DOORS_WHATSAPP_REGION	same
@@ -28,7 +28,7 @@ KIFF_API_URL	same
 NAMES_TABLE	each	its own table
 NODE_OPTIONS	same
 PLANQUE_URL	own	its own planque; production goes by the code's own
-SEALED_CLAIM_SECRET_ID	each	its own secrets, by where they're kept
+SEALED_CLAIM_SECRET_ID	own	a start that KIFF sealed to tafs cloud is opened on the test server alone
 SEALED_CLAIM_SECRET_REGION	same
 TAFS_CHAT_HANDLING	same
 TAFS_CHAT_HANDLING_TENANTS	own	accounts, by name
