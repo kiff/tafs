@@ -754,6 +754,8 @@
     <string name="chat_offline_keep_open">Open laten</string>
     <string name="chat_offline_language_waiting">Wat je schreef is nog niet verstuurd. Als je nu de taal wijzigt, wordt het niet verstuurd.</string>
     <string name="chat_offline_line">Geen internet. Je kunt verder schrijven.</string>
+    <string name="chat_offline_signout_waiting">Wat je schreef is nog niet verstuurd. Als je nu uitlogt, wordt het niet verstuurd.</string>
+    <string name="chat_offline_stay_signed_in">Ingelogd blijven</string>
     <string name="chat_offline_waiting">Geen internet. Je berichten gaan vanzelf zodra het terug is.</string>
     <string name="chat_outcome_approved">%1$s: door jou goedgekeurd, klaar</string>
     <string name="chat_outcome_approved_done">%1$s: goedgekeurd, klaar</string>

@@ -1446,6 +1446,10 @@ enum Words {
             static var languageWaiting: String { Words.line("chat.offline.language_waiting") }
             /// No internet. You can keep writing.
             static var line: String { Words.line("chat.offline.line") }
+            /// What you wrote hasn't been sent yet. If you sign out now, it won't be sent.
+            static var signoutWaiting: String { Words.line("chat.offline.signout_waiting") }
+            /// Stay signed in
+            static var staySignedIn: String { Words.line("chat.offline.stay_signed_in") }
             /// No internet. Your messages go by themselves when it's back.
             static var waiting: String { Words.line("chat.offline.waiting") }
         }

@@ -129,6 +129,7 @@ export const ne: Partial<Words> = {
   approval_out_of_date: "तपाईंलाई स्वीकृत गर्न भनिएको कुरा देखाइएपछि बदलिएको छ। केही पनि स्वीकृत भएन। यसलाई फेरि पढ्नुहोस्, अनि स्वीकृत गर्नुहोस्।",
   approval_words_unread: "यो जडानका लागि KIFF का शब्दहरू अझै पढिएका छैनन्। यसलाई फेरि पढ्नुहोस्, अनि स्वीकृत गर्नुहोस्।",
   approval_already: "पहिले नै स्वीकृत",
+  approval_gone: "यो अनुरोध अब खुला छैन, त्यसैले यहाँ स्वीकृत गर्ने केही छैन। अझै चाहनुहुन्छ भने Coach लाई फेरि भन्नुहोस्।",
   approval_nothing_new: (vendor: string) => `${vendor} पहिले नै जोडिएको छ। स्वीकृत गर्ने नयाँ केही छैन, त्यसैले केही पनि स्वीकृत भएन।`,
   approval_digest_mismatch: "यो अनुरोध यसले मागेको कुरासँग मेल खाँदैन। केही पनि स्वीकृत भएन।",
   approval_no_grant: "त्यो आईडी भएको कुनै जडान छैन।",
@@ -261,4 +262,5 @@ export const ne: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} जडान भयो · कुञ्जी …{last4}`,
   sheet_disconnect: "विच्छेद गर्नुहोस्",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} जडान भयो (पढ्न मात्र)` : `${vendor} जडान भयो`),
+  version_is_live: (n: number) => `संस्करण ${n} इन्स्टल भयो र अहिले चलिरहेको छ।`,
 };

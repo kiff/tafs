@@ -97,6 +97,8 @@
   "chat.offline.keep_open": "Pusti odprto",
   "chat.offline.language_waiting": "Tisto, kar ste napisali, še ni poslano. Če zdaj spremenite jezik, ne bo poslano.",
   "chat.offline.line": "Ni interneta. Lahko pišete naprej.",
+  "chat.offline.signout_waiting": "Tisto, kar ste napisali, še ni poslano. Če se zdaj odjavite, ne bo poslano.",
+  "chat.offline.stay_signed_in": "Ne odjavi me",
   "chat.offline.waiting": "Ni interneta. Vaša sporočila se bodo poslala sama, ko se vrne.",
   "chat.outcome.approved": "{title}: odobrili ste vi, opravljeno",
   "chat.outcome.approved_done": "{title}: odobreno, opravljeno",

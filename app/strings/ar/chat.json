@@ -103,6 +103,8 @@
   "chat.offline.keep_open": "إبقاؤه مفتوحًا",
   "chat.offline.language_waiting": "لم يُرسَل ما كتبته بعد. إذا غيّرت اللغة الآن، فلن يُرسَل.",
   "chat.offline.line": "لا يوجد إنترنت. يمكنك متابعة الكتابة.",
+  "chat.offline.signout_waiting": "لم يُرسَل ما كتبته بعد. إذا سجّلت الخروج الآن، فلن يُرسَل.",
+  "chat.offline.stay_signed_in": "البقاء في الحساب",
   "chat.offline.waiting": "لا يوجد إنترنت. ستُرسل رسائلك تلقائيًا عند عودته.",
   "chat.outcome.approved": "{title}: وافقت عليه، وتم",
   "chat.outcome.approved_done": "{title}: تمت الموافقة، وتم",

@@ -754,6 +754,8 @@
     <string name="chat_offline_keep_open">Garder ouvert</string>
     <string name="chat_offline_language_waiting">Ce que vous avez écrit n’a pas encore été envoyé. Si vous changez de langue maintenant, ce ne sera pas envoyé.</string>
     <string name="chat_offline_line">Pas d’internet. Vous pouvez continuer à écrire.</string>
+    <string name="chat_offline_signout_waiting">Ce que vous avez écrit n’a pas encore été envoyé. Si vous vous déconnectez maintenant, ce ne sera pas envoyé.</string>
+    <string name="chat_offline_stay_signed_in">Ne pas me déconnecter</string>
     <string name="chat_offline_waiting">Pas d’internet. Vos messages partiront d’eux-mêmes quand il reviendra.</string>
     <string name="chat_outcome_approved">%1$s : approuvé par vous, terminé</string>
     <string name="chat_outcome_approved_done">%1$s : approuvé, terminé</string>

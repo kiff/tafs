@@ -186043,6 +186043,532 @@
         }
       }
     },
+    "chat.offline.signout_waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُرسَل ما كتبته بعد. إذا سجّلت الخروج الآن، فلن يُرسَل."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yazdığınız hələ göndərilməyib. İndi çıxış etsəniz, göndərilməyəcək."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Написаното от вас още не е изпратено. Ако излезете от профила сега, няма да бъде изпратено."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি যা লিখেছেন তা এখনও পাঠানো হয়নি। এখন সাইন আউট করলে, তা পাঠানো হবে না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El que has escrit encara no s'ha enviat. Si tanques la sessió ara, no s'enviarà."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To, co jste napsali, ještě nebylo odesláno. Když se teď odhlásíte, odesláno nebude."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was du geschrieben hast, ist noch nicht gesendet. Wenn du dich jetzt abmeldest, wird es nicht gesendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you wrote hasn't been sent yet. If you sign out now, it won't be sent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que escribiste aún no se ha enviado. Si cierras sesión ahora, no se enviará."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kirjutatu pole veel saadetud. Kui logid nüüd välja, seda ei saadeta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que vous avez écrit n’a pas encore été envoyé. Si vous vous déconnectez maintenant, ce ne sera pas envoyé."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מה שכתבת עדיין לא נשלח. אם תתבצע יציאה עכשיו, זה לא יישלח."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपने जो लिखा है, वह अभी भेजा नहीं गया है। अगर आप अभी साइन आउट करते हैं, तो वह नहीं भेजा जाएगा।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ono što ste napisali još nije poslano. Ako se sada odjavite, neće biti poslano."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amit írtál, még nem ment el. Ha most kijelentkezel, nem megy el."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր գրածը դեռ չի ուղարկվել։ Եթե հիմա դուրս գաք, այն չի ուղարկվի։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yang Anda tulis belum terkirim. Jika Anda keluar sekarang, itu tidak akan terkirim."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quello che hai scritto non è ancora stato inviato. Se esci ora, non verrà inviato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "書いた内容はまだ送信されていません。いまサインアウトすると、送信されません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენ მიერ დაწერილი ჯერ არ გაგზავნილა. თუ ახლა გახვალთ ანგარიშიდან, ის არ გაიგზავნება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "អ្វីដែលអ្នកបានសរសេរ មិនទាន់ត្រូវបានផ្ញើនៅឡើយទេ។ បើអ្នកចាកចេញឥឡូវនេះ វានឹងមិនត្រូវបានផ្ញើទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작성한 내용이 아직 전송되지 않았습니다. 지금 로그아웃하면 전송되지 않습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ສິ່ງທີ່ທ່ານຂຽນຍັງບໍ່ທັນຖືກສົ່ງ. ຖ້າທ່ານອອກຈາກລະບົບດຽວນີ້, ມັນຈະບໍ່ຖືກສົ່ງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tai, ką parašėte, dar neišsiųsta. Jei dabar atsijungsite, tai nebus išsiųsta."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tas, ko uzrakstīji, vēl nav nosūtīts. Ja tagad izrakstīsies, tas netiks nosūtīts."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Она што го напиша сè уште не е испратено. Ако се одјавиш сега, нема да биде испратено."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны бичсэн зүйл хараахан илгээгдээгүй байна. Хэрэв та одоо гарвал, илгээгдэхгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंले लेखेको कुरा अझै पठाइएको छैन। अहिले साइन आउट गर्नुभयो भने, त्यो पठाइने छैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat je schreef is nog niet verstuurd. Als je nu uitlogt, wordt het niet verstuurd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To, co napisano, nie zostało jeszcze wysłane. Jeśli teraz się wylogujesz, nie zostanie wysłane."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que escreveu ainda não foi enviado. Se terminar sessão agora, não será enviado."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que você escreveu ainda não foi enviado. Se você sair agora, não será enviado."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce ați scris nu a fost trimis încă. Dacă vă deconectați acum, nu va fi trimis."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To, čo ste napísali, ešte nebolo odoslané. Ak sa teraz odhlásite, odoslané nebude."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tisto, kar ste napisali, še ni poslano. Če se zdaj odjavite, ne bo poslano."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajo që shkruat nuk është dërguar ende. Nëse dilni tani, nuk do të dërgohet."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ono što ste napisali još nije poslato. Ako se sada odjavite, neće biti poslato."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สิ่งที่คุณเขียนยังไม่ได้ส่ง หากคุณออกจากระบบตอนนี้ จะไม่ถูกส่ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ýazanyňyz entek iberilmedi. Häzir çyksaňyz, ol iberilmez."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yazdıklarınız henüz gönderilmedi. Şimdi oturumu kapatırsanız gönderilmeyecek."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ نے جو لکھا ہے وہ ابھی بھیجا نہیں گیا۔ اگر آپ ابھی سائن آؤٹ کرتے ہیں تو وہ نہیں بھیجا جائے گا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nội dung bạn viết chưa được gửi. Nếu bạn đăng xuất bây giờ, nội dung đó sẽ không được gửi."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您寫的內容尚未送出。如果現在登出，內容將不會送出。"
+          }
+        }
+      }
+    },
+    "chat.offline.stay_signed_in": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البقاء في الحساب"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daxil olmuş qalın"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оставане в профила"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সাইন ইন থাকুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén la sessió"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zůstat přihlášeni"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angemeldet bleiben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stay signed in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener la sesión"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jää sisse logituks"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne pas me déconnecter"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא לצאת"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन इन रहें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostanite prijavljeni"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bejelentkezve maradok"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Մնալ մուտք գործած"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tetap masuk"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non uscire"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サインインしたままにする"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დარჩით შესული"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "នៅតែចូល"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인 유지"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຢູ່ໃນລະບົບຕໍ່"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Likti prisijungus"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neizrakstīties"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не се одјавувај"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нэвтэрсэн хэвээр үлдэх"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "साइन इन रहनुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingelogd blijven"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie wylogowuj"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não terminar sessão"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não sair"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu vă deconectați"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zostať prihlásení"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne odjavi me"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qëndroni të identifikuar"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostanite prijavljeni"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อยู่ในระบบต่อ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Içerde galyň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oturum açık kalsın"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سائن اِن رہیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ đăng nhập"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保持登入"
+          }
+        }
+      }
+    },
     "chat.offline.waiting": {
       "extractionState": "manual",
       "localizations": {

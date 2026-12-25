@@ -94,6 +94,8 @@
   "chat.offline.keep_open": "Nechat otevřené",
   "chat.offline.language_waiting": "To, co jste napsali, ještě nebylo odesláno. Když teď změníte jazyk, odesláno nebude.",
   "chat.offline.line": "Není internet. Můžete psát dál.",
+  "chat.offline.signout_waiting": "To, co jste napsali, ještě nebylo odesláno. Když se teď odhlásíte, odesláno nebude.",
+  "chat.offline.stay_signed_in": "Zůstat přihlášeni",
   "chat.offline.waiting": "Není internet. Vaše zprávy se odešlou samy, až se vrátí.",
   "chat.outcome.approved": "{title}: schválili jste, hotovo",
   "chat.outcome.approved_done": "{title}: schváleno, hotovo",

@@ -726,6 +726,8 @@
     <string name="chat_offline_keep_open">เปิดค้างไว้</string>
     <string name="chat_offline_language_waiting">สิ่งที่คุณเขียนยังไม่ได้ส่ง หากคุณเปลี่ยนภาษาตอนนี้ จะไม่ถูกส่ง</string>
     <string name="chat_offline_line">ไม่มีอินเทอร์เน็ต คุณยังเขียนต่อได้</string>
+    <string name="chat_offline_signout_waiting">สิ่งที่คุณเขียนยังไม่ได้ส่ง หากคุณออกจากระบบตอนนี้ จะไม่ถูกส่ง</string>
+    <string name="chat_offline_stay_signed_in">อยู่ในระบบต่อ</string>
     <string name="chat_offline_waiting">ไม่มีอินเทอร์เน็ต ข้อความของคุณจะส่งเองเมื่ออินเทอร์เน็ตกลับมา</string>
     <string name="chat_outcome_approved">%1$s: คุณอนุมัติ เสร็จแล้ว</string>
     <string name="chat_outcome_approved_done">%1$s: อนุมัติ เสร็จแล้ว</string>

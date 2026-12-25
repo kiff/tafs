@@ -94,6 +94,8 @@
   "chat.offline.keep_open": "להשאיר פתוח",
   "chat.offline.language_waiting": "מה שכתבת עדיין לא נשלח. אם השפה תשתנה עכשיו, זה לא יישלח.",
   "chat.offline.line": "אין אינטרנט. אפשר להמשיך לכתוב.",
+  "chat.offline.signout_waiting": "מה שכתבת עדיין לא נשלח. אם תתבצע יציאה עכשיו, זה לא יישלח.",
+  "chat.offline.stay_signed_in": "לא לצאת",
   "chat.offline.waiting": "אין אינטרנט. ההודעות יישלחו מעצמן כשהוא יחזור.",
   "chat.outcome.approved": "{title}: אושר על ידך, בוצע",
   "chat.outcome.approved_done": "{title}: אושר, בוצע",

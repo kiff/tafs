@@ -129,6 +129,7 @@ export const ka: Partial<Words> = {
   approval_out_of_date: "ის, რისი დამტკიცებაც გთხოვენ, შეიცვალა მას შემდეგ, რაც ნაჩვენები იყო. არაფერი დამტკიცებულა. წაიკითხეთ ხელახლა, შემდეგ დაამტკიცეთ.",
   approval_words_unread: "KIFF-ის სიტყვები ამ კავშირისთვის ჯერ არ არის წაკითხული. წაიკითხეთ ხელახლა, შემდეგ დაამტკიცეთ.",
   approval_already: "უკვე დამტკიცებულია",
+  approval_gone: "ეს მოთხოვნა აღარ არის ღია, ამიტომ აქ დასამტკიცებელი არაფერია. თუ ჯერ კიდევ გსურთ, ხელახლა სთხოვეთ Coach-ს.",
   approval_nothing_new: (vendor: string) => `${vendor} უკვე დაკავშირებულია. დასამტკიცებელი ახალი არაფერია, ამიტომ არაფერი დამტკიცებულა.`,
   approval_digest_mismatch: "ეს მოთხოვნა არ ემთხვევა იმას, რასაც ითხოვს. არაფერი დამტკიცებულა.",
   approval_no_grant: "ამ იდენტიფიკატორით კავშირი არ არსებობს.",
@@ -261,4 +262,5 @@ export const ka: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} დაკავშირებულია · გასაღები …{last4}`,
   sheet_disconnect: "გათიშვა",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} დაკავშირებულია (მხოლოდ წაკითხვა)` : `${vendor} დაკავშირებულია`),
+  version_is_live: (n: number) => `ვერსია ${n} დაინსტალირდა და ახლა მუშაობს.`,
 };

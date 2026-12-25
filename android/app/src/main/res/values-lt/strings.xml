@@ -810,6 +810,8 @@
     <string name="chat_offline_keep_open">Palikti atidarytą</string>
     <string name="chat_offline_language_waiting">Tai, ką parašėte, dar neišsiųsta. Jei dabar pakeisite kalbą, tai nebus išsiųsta.</string>
     <string name="chat_offline_line">Nėra interneto. Galite rašyti toliau.</string>
+    <string name="chat_offline_signout_waiting">Tai, ką parašėte, dar neišsiųsta. Jei dabar atsijungsite, tai nebus išsiųsta.</string>
+    <string name="chat_offline_stay_signed_in">Likti prisijungus</string>
     <string name="chat_offline_waiting">Nėra interneto. Jūsų žinutės išsiųs pačios, kai jis grįš.</string>
     <string name="chat_outcome_approved">%1$s: patvirtinote jūs, atlikta</string>
     <string name="chat_outcome_approved_done">%1$s: patvirtinta, atlikta</string>

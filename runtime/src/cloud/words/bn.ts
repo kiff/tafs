@@ -129,6 +129,7 @@ export const bn: Partial<Words> = {
   approval_out_of_date: "যা অনুমোদন করতে বলা হয়েছে তা দেখানোর পর বদলে গেছে। কিছুই অনুমোদিত হয়নি। আবার পড়ুন, তারপর অনুমোদন করুন।",
   approval_words_unread: "এই সংযোগের জন্য KIFF-এর লেখা এখনও পড়া হয়নি। আবার পড়ুন, তারপর অনুমোদন করুন।",
   approval_already: "ইতিমধ্যে অনুমোদিত",
+  approval_gone: "এই অনুরোধটি আর খোলা নেই, তাই এখানে অনুমোদন করার কিছু নেই। এখনও চাইলে Coach-কে আবার বলুন।",
   approval_nothing_new: (vendor: string) => `${vendor} ইতিমধ্যে সংযুক্ত। অনুমোদন করার মতো নতুন কিছু নেই, তাই কিছুই অনুমোদিত হয়নি।`,
   approval_digest_mismatch: "এই অনুরোধ যা চায় তার সঙ্গে মেলে না। কিছুই অনুমোদিত হয়নি।",
   approval_no_grant: "ওই আইডি দিয়ে কোনো সংযোগ নেই।",
@@ -261,4 +262,5 @@ export const bn: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} সংযুক্ত · কী …{last4}`,
   sheet_disconnect: "বিচ্ছিন্ন করুন",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} সংযুক্ত (শুধু পড়া)` : `${vendor} সংযুক্ত`),
+  version_is_live: (n: number) => `সংস্করণ ${n} ইনস্টল হয়েছে, এখন চলছে।`,
 };

@@ -97,6 +97,8 @@
   "chat.offline.keep_open": "Zostaw otwarte",
   "chat.offline.language_waiting": "To, co napisano, nie zostało jeszcze wysłane. Jeśli teraz zmienisz język, nie zostanie wysłane.",
   "chat.offline.line": "Brak internetu. Możesz pisać dalej.",
+  "chat.offline.signout_waiting": "To, co napisano, nie zostało jeszcze wysłane. Jeśli teraz się wylogujesz, nie zostanie wysłane.",
+  "chat.offline.stay_signed_in": "Nie wylogowuj",
   "chat.offline.waiting": "Brak internetu. Twoje wiadomości wyślą się same, gdy wróci.",
   "chat.outcome.approved": "{title}: zatwierdzone przez Ciebie, gotowe",
   "chat.outcome.approved_done": "{title}: zatwierdzone, gotowe",

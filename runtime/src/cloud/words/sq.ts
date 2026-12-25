@@ -129,6 +129,7 @@ export const sq: Partial<Words> = {
   approval_out_of_date: "Ajo që ju kërkohet të miratoni ka ndryshuar që kur u shfaq. Asgjë nuk u miratua. Lexojeni përsëri, pastaj miratoni.",
   approval_words_unread: "Fjalët e KIFF për këtë lidhje nuk janë lexuar ende. Lexojeni përsëri, pastaj miratoni.",
   approval_already: "Tashmë e miratuar",
+  approval_gone: "Kjo kërkesë nuk është më e hapur, ndaj këtu nuk ka asgjë për të miratuar. Kërkojini sërish Coach nëse e doni ende.",
   approval_nothing_new: (vendor: string) => `${vendor} është lidhur tashmë. Nuk ka asgjë të re për të miratuar, ndaj asgjë nuk u miratua.`,
   approval_digest_mismatch: "Kjo kërkesë nuk përputhet me atë që kërkon. Asgjë nuk u miratua.",
   approval_no_grant: "Nuk ka lidhje me këtë identifikues.",
@@ -261,4 +262,5 @@ export const sq: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} u lidh · çelësi …{last4}`,
   sheet_disconnect: "Shkëputni",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} u lidh (vetëm lexim)` : `${vendor} u lidh`),
+  version_is_live: (n: number) => `Versioni ${n} u instalua dhe tani punon.`,
 };

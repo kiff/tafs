@@ -91,6 +91,8 @@
   "chat.offline.keep_open": "ღიად დატოვება",
   "chat.offline.language_waiting": "თქვენ მიერ დაწერილი ჯერ არ გაგზავნილა. თუ ახლა შეცვლით ენას, ის არ გაიგზავნება.",
   "chat.offline.line": "ინტერნეტი არ არის. შეგიძლიათ წერა განაგრძოთ.",
+  "chat.offline.signout_waiting": "თქვენ მიერ დაწერილი ჯერ არ გაგზავნილა. თუ ახლა გახვალთ ანგარიშიდან, ის არ გაიგზავნება.",
+  "chat.offline.stay_signed_in": "დარჩით შესული",
   "chat.offline.waiting": "ინტერნეტი არ არის. თქვენი შეტყობინებები თავად გაიგზავნება, როცა დაბრუნდება.",
   "chat.outcome.approved": "{title}: თქვენ დაამტკიცეთ, შესრულდა",
   "chat.outcome.approved_done": "{title}: დამტკიცდა, შესრულდა",

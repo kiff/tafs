@@ -129,6 +129,7 @@ export const tk: Partial<Words> = {
   approval_out_of_date: "Sizden tassyklamagyňyz soralan zat görkezilenden soň üýtgedi. Hiç zat tassyklanmady. Ony täzeden okaň, soňra tassyklaň.",
   approval_words_unread: "KIFF-iň bu birikme üçin sözleri entek okalmady. Ony täzeden okaň, soňra tassyklaň.",
   approval_already: "Eýýäm tassyklandy",
+  approval_gone: "Bu haýyş indi açyk däl, şonuň üçin bu ýerde tassyklanjak zat ýok. Henizem isleýän bolsaňyz, Coach-dan täzeden haýyş ediň.",
   approval_nothing_new: (vendor: string) => `${vendor} eýýäm birikdirildi. Tassyklamak üçin täze zat ýok, şonuň üçin hiç zat tassyklanmady.`,
   approval_digest_mismatch: "Bu haýyş soraýan zadyna gabat gelmeýär. Hiç zat tassyklanmady.",
   approval_no_grant: "Bu belgili birikme ýok.",
@@ -261,4 +262,5 @@ export const tk: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} birikdirildi · açar …{last4}`,
   sheet_disconnect: "Aýyryň",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} birikdirildi (diňe okamak)` : `${vendor} birikdirildi`),
+  version_is_live: (n: number) => `Wersiýa ${n} gurnaldy we häzir işleýär.`,
 };

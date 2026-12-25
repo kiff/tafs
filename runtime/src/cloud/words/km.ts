@@ -129,6 +129,7 @@ export const km: Partial<Words> = {
   approval_out_of_date: "អ្វីដែលអ្នកត្រូវបានស្នើឱ្យអនុម័តបានផ្លាស់ប្តូរ ចាប់តាំងពីវាត្រូវបានបង្ហាញ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។ សូមអានវាម្តងទៀត រួចអនុម័ត។",
   approval_words_unread: "ពាក្យរបស់ KIFF សម្រាប់ការតភ្ជាប់នេះ មិនទាន់ត្រូវបានអាននៅឡើយទេ។ សូមអានវាម្តងទៀត រួចអនុម័ត។",
   approval_already: "បានអនុម័តរួចហើយ",
+  approval_gone: "សំណើនេះលែងបើកទៀតហើយ ដូច្នេះគ្មានអ្វីត្រូវអនុម័តនៅទីនេះទេ។ បើអ្នកនៅតែចង់បាន សូមសុំ Coach ម្តងទៀត។",
   approval_nothing_new: (vendor: string) => `${vendor} បានតភ្ជាប់រួចហើយ។ គ្មានអ្វីថ្មីសម្រាប់អនុម័តទេ ដូច្នេះគ្មានអ្វីត្រូវបានអនុម័តទេ។`,
   approval_digest_mismatch: "សំណើនេះមិនត្រូវនឹងអ្វីដែលវាស្នើសុំទេ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។",
   approval_no_grant: "គ្មានការតភ្ជាប់ដែលមានលេខសម្គាល់នោះទេ។",
@@ -261,4 +262,5 @@ export const km: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} បានភ្ជាប់ · កូនសោ …{last4}`,
   sheet_disconnect: "ផ្តាច់",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} បានភ្ជាប់ (អានតែប៉ុណ្ណោះ)` : `${vendor} បានភ្ជាប់`),
+  version_is_live: (n: number) => `កំណែ ${n} ត្រូវបានដំឡើង ហើយកំពុងដំណើរការ។`,
 };

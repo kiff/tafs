@@ -129,6 +129,7 @@ export const ca: Partial<Words> = {
   approval_out_of_date: "El que se't demana que aprovis ha canviat des que es va mostrar. No s'ha aprovat res. Torna-ho a llegir i després aprova-ho.",
   approval_words_unread: "Les paraules de KIFF per a aquesta connexió encara no s'han llegit. Torna-ho a llegir i després aprova-ho.",
   approval_already: "Ja aprovat",
+  approval_gone: "Aquesta sol·licitud ja no està oberta, així que aquí no hi ha res per aprovar. Torna a demanar-ho a Coach si encara ho vols.",
   approval_nothing_new: (vendor: string) => `${vendor} ja està connectat. No hi ha res de nou per aprovar, així que no s'ha aprovat res.`,
   approval_digest_mismatch: "Aquesta sol·licitud no coincideix amb el que demana. No s'ha aprovat res.",
   approval_no_grant: "No hi ha cap connexió amb aquest identificador.",
@@ -261,4 +262,5 @@ export const ca: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} connectat · clau …{last4}`,
   sheet_disconnect: "Desconnecta",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} està connectat (només lectura)` : `${vendor} està connectat`),
+  version_is_live: (n: number) => `La versió ${n} s'ha instal·lat i ja funciona.`,
 };

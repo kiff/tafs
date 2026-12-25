@@ -754,6 +754,8 @@
     <string name="chat_offline_keep_open">ღიად დატოვება</string>
     <string name="chat_offline_language_waiting">თქვენ მიერ დაწერილი ჯერ არ გაგზავნილა. თუ ახლა შეცვლით ენას, ის არ გაიგზავნება.</string>
     <string name="chat_offline_line">ინტერნეტი არ არის. შეგიძლიათ წერა განაგრძოთ.</string>
+    <string name="chat_offline_signout_waiting">თქვენ მიერ დაწერილი ჯერ არ გაგზავნილა. თუ ახლა გახვალთ ანგარიშიდან, ის არ გაიგზავნება.</string>
+    <string name="chat_offline_stay_signed_in">დარჩით შესული</string>
     <string name="chat_offline_waiting">ინტერნეტი არ არის. თქვენი შეტყობინებები თავად გაიგზავნება, როცა დაბრუნდება.</string>
     <string name="chat_outcome_approved">%1$s: თქვენ დაამტკიცეთ, შესრულდა</string>
     <string name="chat_outcome_approved_done">%1$s: დამტკიცდა, შესრულდა</string>

@@ -129,6 +129,7 @@ export const srLatn: Partial<Words> = {
   approval_out_of_date: "Ono što se od vas traži da odobrite promenilo se otkad je prikazano. Ništa nije odobreno. Pročitajte ponovo, pa odobrite.",
   approval_words_unread: "KIFF-ove reči za ovu vezu još nisu pročitane. Pročitajte ponovo, pa odobrite.",
   approval_already: "Već odobreno",
+  approval_gone: "Ovaj zahtev više nije otvoren, pa ovde nema šta da se odobri. Ako ga još želite, zamolite Coacha ponovo.",
   approval_nothing_new: (vendor: string) => `${vendor} je već povezan. Nema ništa novo za odobravanje, pa ništa nije odobreno.`,
   approval_digest_mismatch: "Ovaj zahtev se ne poklapa sa onim što traži. Ništa nije odobreno.",
   approval_no_grant: "Nema veze sa tom oznakom.",
@@ -261,4 +262,5 @@ export const srLatn: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} je povezan · ključ …{last4}`,
   sheet_disconnect: "Prekinite vezu",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} je povezan (samo čitanje)` : `${vendor} je povezan`),
+  version_is_live: (n: number) => `Verzija ${n} je instalirana i sada radi.`,
 };

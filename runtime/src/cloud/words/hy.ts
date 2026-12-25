@@ -129,6 +129,7 @@ export const hy: Partial<Words> = {
   approval_out_of_date: "Այն, ինչ ձեզ խնդրում են հաստատել, փոխվել է ցուցադրվելուց հետո։ Ոչինչ չի հաստատվել։ Կարդացեք այն նորից, ապա հաստատեք։",
   approval_words_unread: "KIFF-ի բառերն այս կապի համար դեռ կարդացված չեն։ Կարդացեք այն նորից, ապա հաստատեք։",
   approval_already: "Արդեն հաստատված է",
+  approval_gone: "Այս հարցումն այլևս բաց չէ, ուստի այստեղ հաստատելու բան չկա։ Եթե դեռ ուզում եք, նորից խնդրեք Coach-ին։",
   approval_nothing_new: (vendor: string) => `${vendor}-ն արդեն միացված է։ Հաստատելու նոր բան չկա, ուստի ոչինչ չի հաստատվել։`,
   approval_digest_mismatch: "Այս հարցումը չի համապատասխանում իր խնդրածին։ Ոչինչ չի հաստատվել։",
   approval_no_grant: "Այդ նույնացուցիչով կապ չկա։",
@@ -261,4 +262,5 @@ export const hy: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor}-ը միացված է · բանալի …{last4}`,
   sheet_disconnect: "Անջատել",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor}-ը միացված է (միայն կարդալ)` : `${vendor}-ը միացված է`),
+  version_is_live: (n: number) => `${n} տարբերակը տեղադրված է և այժմ աշխատում է։`,
 };

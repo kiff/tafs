@@ -810,6 +810,8 @@
     <string name="chat_offline_keep_open">Zostaw otwarte</string>
     <string name="chat_offline_language_waiting">To, co napisano, nie zostało jeszcze wysłane. Jeśli teraz zmienisz język, nie zostanie wysłane.</string>
     <string name="chat_offline_line">Brak internetu. Możesz pisać dalej.</string>
+    <string name="chat_offline_signout_waiting">To, co napisano, nie zostało jeszcze wysłane. Jeśli teraz się wylogujesz, nie zostanie wysłane.</string>
+    <string name="chat_offline_stay_signed_in">Nie wylogowuj</string>
     <string name="chat_offline_waiting">Brak internetu. Twoje wiadomości wyślą się same, gdy wróci.</string>
     <string name="chat_outcome_approved">%1$s: zatwierdzone przez Ciebie, gotowe</string>
     <string name="chat_outcome_approved_done">%1$s: zatwierdzone, gotowe</string>

@@ -129,6 +129,7 @@ export const hi: Partial<Words> = {
   approval_out_of_date: "आपसे जो मंज़ूर करने को कहा गया है, वह दिखाए जाने के बाद बदल गया है। कुछ भी मंज़ूर नहीं हुआ। इसे फिर से पढ़ें, फिर मंज़ूर करें।",
   approval_words_unread: "इस कनेक्शन के लिए KIFF के शब्द अभी पढ़े नहीं गए हैं। इसे फिर से पढ़ें, फिर मंज़ूर करें।",
   approval_already: "पहले ही मंज़ूर",
+  approval_gone: "यह अनुरोध अब खुला नहीं है, इसलिए यहाँ मंज़ूर करने को कुछ नहीं है। अगर आप अब भी चाहते हैं, तो Coach से फिर कहें।",
   approval_nothing_new: (vendor: string) => `${vendor} पहले से जुड़ा है। मंज़ूर करने के लिए कुछ नया नहीं है, इसलिए कुछ भी मंज़ूर नहीं हुआ।`,
   approval_digest_mismatch: "यह अनुरोध उससे मेल नहीं खाता जो यह माँगता है। कुछ भी मंज़ूर नहीं हुआ।",
   approval_no_grant: "उस आईडी का कोई कनेक्शन नहीं है।",
@@ -261,4 +262,5 @@ export const hi: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} जुड़ा · कुंजी …{last4}`,
   sheet_disconnect: "डिस्कनेक्ट करें",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} जुड़ा है (केवल पढ़ना)` : `${vendor} जुड़ा है`),
+  version_is_live: (n: number) => `संस्करण ${n} इंस्टॉल हो गया है और अब चल रहा है।`,
 };

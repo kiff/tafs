@@ -754,6 +754,8 @@
     <string name="chat_offline_keep_open">खुला राख्नुहोस्</string>
     <string name="chat_offline_language_waiting">तपाईंले लेखेको कुरा अझै पठाइएको छैन। अहिले भाषा बदल्नुभयो भने, त्यो पठाइने छैन।</string>
     <string name="chat_offline_line">इन्टरनेट छैन। तपाईं लेखिरहन सक्नुहुन्छ।</string>
+    <string name="chat_offline_signout_waiting">तपाईंले लेखेको कुरा अझै पठाइएको छैन। अहिले साइन आउट गर्नुभयो भने, त्यो पठाइने छैन।</string>
+    <string name="chat_offline_stay_signed_in">साइन इन रहनुहोस्</string>
     <string name="chat_offline_waiting">इन्टरनेट छैन। इन्टरनेट फर्केपछि तपाईंका सन्देशहरू आफैँ जान्छन्।</string>
     <string name="chat_outcome_approved">%1$s: तपाईंले स्वीकृत गर्नुभयो, सम्पन्न</string>
     <string name="chat_outcome_approved_done">%1$s: स्वीकृत, सम्पन्न</string>

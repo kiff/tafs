@@ -129,6 +129,7 @@ export const az: Partial<Words> = {
   approval_out_of_date: "Təsdiq etməyiniz istənilən şey göstərildikdən sonra dəyişib. Heç nə təsdiqlənmədi. Onu yenidən oxuyun, sonra təsdiq edin.",
   approval_words_unread: "KIFF-in bu bağlantı üçün sözləri hələ oxunmayıb. Onu yenidən oxuyun, sonra təsdiq edin.",
   approval_already: "Artıq təsdiqlənib",
+  approval_gone: "Bu sorğu artıq açıq deyil, ona görə burada təsdiq ediləcək bir şey yoxdur. Hələ də istəyirsinizsə, Coach-dan yenidən xahiş edin.",
   approval_nothing_new: (vendor: string) => `${vendor} artıq qoşulub. Təsdiq ediləcək yeni heç nə yoxdur, ona görə də heç nə təsdiqlənmədi.`,
   approval_digest_mismatch: "Bu sorğu istədiyi şeylə uyğun gəlmir. Heç nə təsdiqlənmədi.",
   approval_no_grant: "Bu identifikatorla bağlantı yoxdur.",
@@ -261,4 +262,5 @@ export const az: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} qoşuldu · açar …{last4}`,
   sheet_disconnect: "Bağlantını kəsin",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} qoşulub (yalnız oxuma)` : `${vendor} qoşulub`),
+  version_is_live: (n: number) => `Versiya ${n} quraşdırıldı və indi işləyir.`,
 };

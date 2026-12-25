@@ -726,6 +726,8 @@
     <string name="chat_offline_keep_open">Giữ mở</string>
     <string name="chat_offline_language_waiting">Nội dung bạn viết chưa được gửi. Nếu bạn đổi ngôn ngữ bây giờ, nội dung đó sẽ không được gửi.</string>
     <string name="chat_offline_line">Không có internet. Bạn vẫn có thể tiếp tục viết.</string>
+    <string name="chat_offline_signout_waiting">Nội dung bạn viết chưa được gửi. Nếu bạn đăng xuất bây giờ, nội dung đó sẽ không được gửi.</string>
+    <string name="chat_offline_stay_signed_in">Giữ đăng nhập</string>
     <string name="chat_offline_waiting">Không có internet. Tin nhắn của bạn sẽ tự gửi khi có lại mạng.</string>
     <string name="chat_outcome_approved">%1$s: bạn đã phê duyệt, đã xong</string>
     <string name="chat_outcome_approved_done">%1$s: đã phê duyệt, đã xong</string>

@@ -754,6 +754,8 @@
     <string name="chat_offline_keep_open">Jäta avatuks</string>
     <string name="chat_offline_language_waiting">Kirjutatu pole veel saadetud. Kui muudad keelt nüüd, seda ei saadeta.</string>
     <string name="chat_offline_line">Internetti pole. Võid edasi kirjutada.</string>
+    <string name="chat_offline_signout_waiting">Kirjutatu pole veel saadetud. Kui logid nüüd välja, seda ei saadeta.</string>
+    <string name="chat_offline_stay_signed_in">Jää sisse logituks</string>
     <string name="chat_offline_waiting">Internetti pole. Sinu sõnumid lähevad ise teele, kui see tagasi on.</string>
     <string name="chat_outcome_approved">%1$s: sina kinnitasid, tehtud</string>
     <string name="chat_outcome_approved_done">%1$s: kinnitatud, tehtud</string>

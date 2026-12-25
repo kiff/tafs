@@ -91,6 +91,8 @@
   "chat.offline.keep_open": "खुला रखें",
   "chat.offline.language_waiting": "आपने जो लिखा है, वह अभी भेजा नहीं गया है। अगर आप अभी भाषा बदलते हैं, तो वह नहीं भेजा जाएगा।",
   "chat.offline.line": "इंटरनेट नहीं है। आप लिखते रह सकते हैं।",
+  "chat.offline.signout_waiting": "आपने जो लिखा है, वह अभी भेजा नहीं गया है। अगर आप अभी साइन आउट करते हैं, तो वह नहीं भेजा जाएगा।",
+  "chat.offline.stay_signed_in": "साइन इन रहें",
   "chat.offline.waiting": "इंटरनेट नहीं है। इंटरनेट लौटने पर आपके संदेश अपने-आप भेजे जाएँगे।",
   "chat.outcome.approved": "{title}: आपने मंज़ूर किया, हो गया",
   "chat.outcome.approved_done": "{title}: मंज़ूर, हो गया",

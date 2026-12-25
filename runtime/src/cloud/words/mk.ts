@@ -129,6 +129,7 @@ export const mk: Partial<Words> = {
   approval_out_of_date: "Она што се бара да го одобриш се промени откако беше прикажано. Ништо не е одобрено. Прочитај го повторно, па одобри.",
   approval_words_unread: "Зборовите на KIFF за оваа врска сè уште не се прочитани. Прочитај го повторно, па одобри.",
   approval_already: "Веќе одобрено",
+  approval_gone: "Ова барање повеќе не е отворено, па тука нема што да одобриш. Ако сè уште го сакаш, побарај од Coach повторно.",
   approval_nothing_new: (vendor: string) => `${vendor} е веќе поврзан. Нема ништо ново за одобрување, па ништо не е одобрено.`,
   approval_digest_mismatch: "Ова барање не се совпаѓа со она што го бара. Ништо не е одобрено.",
   approval_no_grant: "Нема врска со таа ознака.",
@@ -261,4 +262,5 @@ export const mk: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} е поврзан · клуч …{last4}`,
   sheet_disconnect: "Прекини ја врската",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} е поврзан (само читање)` : `${vendor} е поврзан`),
+  version_is_live: (n: number) => `Верзијата ${n} е инсталирана и сега работи.`,
 };

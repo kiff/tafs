@@ -810,6 +810,8 @@
     <string name="chat_offline_keep_open">Pusti odprto</string>
     <string name="chat_offline_language_waiting">Tisto, kar ste napisali, še ni poslano. Če zdaj spremenite jezik, ne bo poslano.</string>
     <string name="chat_offline_line">Ni interneta. Lahko pišete naprej.</string>
+    <string name="chat_offline_signout_waiting">Tisto, kar ste napisali, še ni poslano. Če se zdaj odjavite, ne bo poslano.</string>
+    <string name="chat_offline_stay_signed_in">Ne odjavi me</string>
     <string name="chat_offline_waiting">Ni interneta. Vaša sporočila se bodo poslala sama, ko se vrne.</string>
     <string name="chat_outcome_approved">%1$s: odobrili ste vi, opravljeno</string>
     <string name="chat_outcome_approved_done">%1$s: odobreno, opravljeno</string>
