@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 // contracts/flows/welcome.json: when an app shows the first-run welcome, one file every app runs. tafs cloud's part is its
@@ -13,10 +13,12 @@ type Open = { id: string; question: string };
 type Said = { title: string; body: string[]; note?: { title: string; body: string } };
 type Way = { words?: string; to: string; read?: string };
 type Page = Partial<Said> & { id: string; when: string; on?: Record<string, Said>; back?: string; leave: Way; go: Way; other?: Way; chat?: { from: string; words: string }[] };
+type Step = { id: string; title: string; body?: string[]; list?: { words: string; with?: Record<string, string> }[]; back?: string; leave?: Way; go?: Way; waits?: { words?: string; to: string }; waited?: { words: string; with: string } };
+type Guide = { opened_by: string; device: { phone_signs: string[]; here: string[] }; read_just_now: { leaves_out: string }; steps: Step[] };
 type Yes = { id: string; given: { answer?: Answer; tapped?: string }; expect: { shows?: boolean; sends?: { method: string; path: string; body: unknown } | null; goes_on?: boolean } };
 type FirstCard = { id: string; given: { tafs_approved: number; yes_read: boolean }; expect: { shows: boolean; goes_to?: string } };
 const read = <T>(path: string): T => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")) as T;
-const flow = read<{ flow: string; pages: { order: Page[]; why: { words: string; opens: string }; cant_sign: { words: string; phone_added: string; none: string } }; first_card: FirstCard[]; decided_within_ms: number; reads: Read[]; lets_go: LetsGo[]; starts: Start[]; yes: Yes[]; open: Open[] }>("../../contracts/flows/welcome.json");
+const flow = read<{ flow: string; pages: { order: Page[]; why: { words: string; opens: string }; cant_sign: { words: string; phone_added: string; none: string }; guide: Guide }; first_card: FirstCard[]; decided_within_ms: number; reads: Read[]; lets_go: LetsGo[]; starts: Start[]; yes: Yes[]; open: Open[] }>("../../contracts/flows/welcome.json");
 const cloud = read<{ cases: { name: string; method: string; path: string; sent?: unknown; status: number; body: unknown }[] }>("../../contracts/welcome.json");
 
 // The rule as the file writes it: the welcome only for a 200 whose `welcome.show` is exactly true, in time, for the same session.
@@ -105,6 +107,33 @@ describe("contracts/flows/welcome.json, held to tafs cloud's answers", () => {
   it("hands a yes to the phone from a device that can't sign, and opens the guide only when there's none", () => {
     const { words, phone_added, none } = flow.pages.cant_sign;
     expect({ words, phone_added, none }).toEqual({ words: "phone", phone_added: "approve", none: "guide" });
+  });
+
+  it("draws the guide from the file: its steps in their order, each way out, and every word one the apps have", () => {
+    const { guide } = flow.pages;
+    const ids = guide.steps.map((s) => s.id);
+    expect(guide.opened_by).toBe("cant_sign.none");
+    expect(flow.pages.cant_sign.none).toBe("guide");
+    expect(guide.device.phone_signs).toEqual(["yes", "phone", "add", "done"]);
+    expect(guide.device.here).toEqual(["yes", "here", "done"]);
+    // No step is written that no device shows, and none is shown that isn't written.
+    expect(new Set([...guide.device.phone_signs, ...guide.device.here])).toEqual(new Set(ids));
+    expect(ids).toContain(guide.read_just_now.leaves_out);
+    for (const s of guide.steps) {
+      const last = s.id === "done";
+      // Later is on every step but the last, and approves nothing; each other step goes on by a button or by what it waits for.
+      expect(s.leave?.to, s.id).toBe(last ? undefined : "back");
+      expect([s.go?.to, s.waits?.to].filter(Boolean), s.id).toEqual([last ? "approve" : "next"]);
+      if (s.back) expect(ids.indexOf(s.back), s.id).toBeLessThan(ids.indexOf(s.id));
+    }
+    const strings: Record<string, string> = Object.assign({}, ...readdirSync(new URL("../../app/strings/en/", import.meta.url)).map((f) => read<Record<string, string>>(`../../app/strings/en/${f}`)));
+    const words = guide.steps.flatMap((s) => [s.title, ...(s.body ?? []), ...(s.list ?? []).flatMap((l) => [l.words, ...Object.values(l.with ?? {})]), s.leave?.words, s.go?.words, s.waits?.words, s.waited?.words].filter((w): w is string => w !== undefined));
+    for (const w of words) expect(strings[w], w).toBeTruthy();
+    // What a line leaves open is what the file says it's filled with.
+    const holes = (w: string) => [...strings[w]!.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+    for (const l of guide.steps.flatMap((s) => s.list ?? [])) expect(holes(l.words), l.words).toEqual(Object.keys(l.with ?? {}).sort());
+    const waited = guide.steps.at(-1)!.waited!;
+    expect(holes(waited.words)).toEqual([waited.with]);
   });
 
   it("asks for a fingerprint last: a taf, Coach, their own Card, then what a fingerprint says", () => {
