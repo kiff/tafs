@@ -527,6 +527,9 @@ export const nl: Words = {
   version_by_someone: "Door iemand in je account",
   version_first_note: "Zoals hij werd ingesteld",
   version_rewords: "In deze versie veranderen zijn instructies.",
+  version_hours: (when) => `Wanneer hij werkt: ${when}.`,
+  version_hours_stay: "Zijn tijden blijven zoals ze nu zijn.",
+  version_hours_none: "Hij heeft geen eigen tijden: hij werkt als het hem gevraagd wordt.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Versie ${n} kan niet live worden gezet zolang een taak op je antwoord wacht. Stop hem en installeer, of wacht tot hij klaar is. Stoppen trekt de oproep in waar hij op wacht, en zijn bericht wordt niet uitgevoerd.`,
   version_blocked_one_scheduled: (n) => `Versie ${n} kan niet live worden gezet zolang een geplande run bezig is. Stop hem en installeer, of wacht tot hij klaar is.`,

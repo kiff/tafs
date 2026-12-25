@@ -527,6 +527,9 @@ export const pt: Words = {
   version_by_someone: "Por alguém da sua conta",
   version_first_note: "Tal como foi configurado",
   version_rewords: "As suas instruções mudam nesta versão.",
+  version_hours: (when) => `Quando trabalha: ${when}.`,
+  version_hours_stay: "As suas horas ficam como estão agora.",
+  version_hours_none: "Não tem horas próprias: trabalha quando lhe pedem.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `A versão ${n} não pode ser posta em produção enquanto uma tarefa espera pela sua resposta. Pare-a e instale, ou espere que termine. Pará-la retira a chamada de que está à espera, e a mensagem dela não será executada.`,
   version_blocked_one_scheduled: (n) => `A versão ${n} não pode ser posta em produção enquanto uma execução agendada está em curso. Pare-a e instale, ou espere que termine.`,

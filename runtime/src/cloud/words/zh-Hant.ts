@@ -520,6 +520,9 @@ export const zhHant: Words = {
   version_by_someone: "由您帳號中的成員建立",
   version_first_note: "設定時的樣子",
   version_rewords: "這個版本會變更它的指示。",
+  version_hours: (when) => `運作時間：${when}。`,
+  version_hours_stay: "它的時間維持現在這樣。",
+  version_hours_none: "它沒有自己的時間：有人要求時才會運作。",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `有任務正在等待您回覆，所以版本 ${n} 還無法上線。請停止它再安裝，或等它完成。停止後會撤回它正在等待的呼叫，它的訊息也不會執行。`,
   version_blocked_one_scheduled: (n) => `排程執行正在進行，所以版本 ${n} 還無法上線。請停止它再安裝，或等它完成。`,

@@ -621,6 +621,9 @@ export const ar: Partial<Words> = {
   version_by_someone: "من شخص في حسابك",
   version_first_note: "كما أُعدّ",
   version_rewords: "تتغيّر تعليماته في هذا الإصدار.",
+  version_hours: (when) => `أوقات عمله: ${when}.`,
+  version_hours_stay: "تبقى أوقات عمله كما هي الآن.",
+  version_hours_none: "ليست له أوقات محددة: يعمل عندما يُطلب منه.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `لا يمكن تثبيت الإصدار ${n} ما دامت مهمة تنتظر ردّك. أوقفها ثم ثبّت، أو انتظر حتى تنتهي. إيقافها يسحب الاستدعاء الذي تنتظره، ولن تُنفَّذ رسالتها.`,
   version_blocked_one_scheduled: (n) => `لا يمكن تثبيت الإصدار ${n} ما دام تشغيل مجدول قيد العمل. أوقفه ثم ثبّت، أو انتظر حتى ينتهي.`,

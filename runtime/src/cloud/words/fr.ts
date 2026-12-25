@@ -527,6 +527,9 @@ export const fr: Words = {
   version_by_someone: "Par quelqu'un de votre compte",
   version_first_note: "Tel qu'il a été configuré",
   version_rewords: "Ses instructions changent dans cette version.",
+  version_hours: (when) => `Quand il travaille : ${when}.`,
+  version_hours_stay: "Ses heures restent comme elles sont maintenant.",
+  version_hours_none: "Il n'a pas d'heures à lui : il travaille quand on le lui demande.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `La version ${n} ne peut pas être mise en service tant qu'une tâche attend votre réponse. Arrêtez-la et installez, ou attendez qu'elle soit terminée. L'arrêter retire l'appel qu'elle attend, et son message ne sera pas exécuté.`,
   version_blocked_one_scheduled: (n) => `La version ${n} ne peut pas être mise en service tant qu'une exécution planifiée est en cours. Arrêtez-la et installez, ou attendez qu'elle soit terminée.`,

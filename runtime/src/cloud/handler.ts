@@ -5606,7 +5606,7 @@ async function markMade(tenant: string, components: ThreadComponent[], deps: Dep
       if (taf?.firstLook) c.component = { ...card, text: taf.firstLook === "failed" ? w.made_try_failed(taf.name) : w.made_not_tried(taf.name) } as typeof c.component;
     } else if ("version" in outcome && card.taf) {
       const of = card.taf, taf = tafs.find((t) => t.id === of.improves || (!!of.agent && t.kiffAgent === of.agent));
-      if (taf?.rewords?.includes(outcome.version)) c.component = { ...card, taf: { ...of, note: rewordNote(str(of.note), outcome.version, taf, w) } } as typeof c.component;
+      if (taf) c.component = { ...card, taf: { ...of, note: versionNote(str(of.note), outcome.version, taf, false, lang, deps) } } as typeof c.component;
     }
   }
 }
@@ -9246,7 +9246,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       const by = versionBy(v, me, w);
       const created = v.n === 1 && taf.created && Date.parse(taf.created) < Date.parse(v.created) ? taf.created : v.created;
       const built = builtOnOf(v.n, taf, listedNs, w);
-      return { ...v, created, ...(v.n === 1 && !v.by ? { note: w.version_first_note } : { note: rewordNote(v.note, v.n, taf, w) }), ...(by ? { by_words: by } : {}), ...(built ? { built_on: built } : {}) };
+      return { ...v, created, ...(v.n === 1 && !v.by ? { note: versionNote(w.version_first_note, 1, taf, v.live === true, langOf(event), deps) } : { note: versionNote(v.note, v.n, taf, v.live === true, langOf(event), deps) }), ...(by ? { by_words: by } : {}), ...(built ? { built_on: built } : {}) };
     });
     return { versions, ...(state.switching ? { switching: servedSwitch(state.switching) } : {}) };
   }
@@ -9818,11 +9818,30 @@ function cardNotPrepared(w: ReturnType<typeof wordsIn>, n: number, err: KIFFErro
 }
 
 /**
- * A version's note as it's shown: Coach's, then that the taf's instructions change, when tafs cloud found that they do. The
- * note is Coach's own words: one said "Everything else stays the same" of instructions written anew (24 Dec).
+ * A version's note as it's shown: Coach's, then what tafs cloud knows of it: that the taf's instructions change, and when it
+ * works once installed (hoursLine; the live one's hours are on its page). The note is Coach's own words: one said
+ * "Everything else stays the same" of instructions written anew (24 Dec).
  */
-function rewordNote(note: string, n: number, taf: Taf, w: ReturnType<typeof wordsIn>): string {
-  return taf.rewords?.includes(n) ? [note.trim(), w.version_rewords].filter(Boolean).join(" ") : note;
+function versionNote(note: string, n: number, taf: Taf, live: boolean, lang: Lang, deps: Deps): string {
+  const w = wordsIn(lang);
+  const more = [taf.rewords?.includes(n) ? w.version_rewords : undefined, live ? undefined : hoursLine(taf, n, lang, deps.now?.() ?? new Date())].filter(Boolean);
+  return more.length ? [note.trim(), ...more].filter(Boolean).join(" ") : note;
+}
+
+/**
+ * When a version works once it's installed, from its own dial as kept, read now against the live version's: its hours, or
+ * that they stay as they are. Never from its note, which said "every Friday at 6 pm" of a taf that went on at four (25 Dec).
+ */
+function hoursLine(taf: Taf, n: number, lang: Lang, now: Date): string | undefined {
+  const w = wordsIn(lang);
+  const own = taf.knobs?.[String(n)], live = taf.knobs?.[String(taf.knobApplied)];
+  const timed = (k: KnobSetting) => k.wakes.filter((t) => t.kind !== "app_event");
+  const at = (k: KnobSetting) => canonical([timed(k), k.zone ?? taf.zone ?? null]);
+  if (own && (taf.knobApplied === n || !live || at(own) !== at(live))) {
+    const hours = timed(own).map((t) => placedWords(t, own.zone ?? taf.zone, lang, now));
+    return hours.length ? w.version_hours(hours.join("; ")) : w.version_hours_none;
+  }
+  return taf.unscheduled || taf.untimed ? undefined : w.version_hours_stay;
 }
 
 /** Most characters a version's note and its instructions from the owner may have. */
@@ -9896,6 +9915,11 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
       kept = !!cur.agreedBy?.[String(made)] || await deps.tafs.putIf(me.tenantID, { ...cur, agreedBy: withAgreed(cur, made, agreed) }, cur);
     }
     if (!kept) agreementNotKept(taf, made);
+    // Made by an app, which doesn't know the hour its result names: written on it now, unless it has hours of its own or is live.
+    if (hoursNamed(body) && (!taf.knobs?.[String(made)] || taf.knobs[String(made)]!.kept) && taf.knobApplied !== made) {
+      const given = await hoursGiven(body, me, taf, undefined, deps);
+      if (given) await keepDials(me.tenantID, taf.id, { [String(made)]: given }, taf.knobApplied, deps);
+    }
     return { version: made };
   }
   // The newest version, tried or not, is what this one builds on: whatever it doesn't rewrite is that version's, never
@@ -9921,7 +9945,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   if (how !== undefined && (!how || how.length > VERSION_NOTES)) throw new HTTPError(400, `its job's instructions are 1 to ${VERSION_NOTES} characters`);
   // Its dial: the one this change sets, else the one it was built on that isn't installed yet. With neither, it has none of
   // its own: its hours and places are the live version's when it's installed (goLive).
-  const own = dial ?? base?.dial;
+  const own = dial ?? await hoursGiven(body, me, taf, base?.dial, deps) ?? base?.dial;
   const placed = Array.isArray(body.actionResults) ? await vendorPlaces(body.actionResults, me, taf, deps) : undefined;
   const dialed = own && placed ? { ...own, results: [...own.results.filter((p) => typeof p === "string"), ...placed] } : own;
   const actionResults = placed ?? (dialed ? dialed.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults);
@@ -11025,6 +11049,43 @@ async function cardTools(event: HTTPEvent, taf: Taf, deps: Deps): Promise<string
 const TWINNED = (what: string): string => `${what}, a name two of the account's connections share, so whose it is can't be told from the name: ` +
   "ask the person to set it on the taf's dial in the tafs app, which reads the connection's own tools";
 
+/** A timetable that can't be kept as it was said, with the nearest that can. */
+const nearest = (err: unknown): unknown =>
+  err instanceof TriggerError ? new HTTPError(400, err.nearest ? `${err.message}: the nearest is ${err.nearest}` : err.message) : err;
+
+/** Whether a change names an hour, as a new taf's card does: `once` for one date, `cron` for one that comes back. */
+const hoursNamed = (body: Record<string, unknown>) => body.once !== undefined || body.cron !== undefined;
+
+/**
+ * The hour a change names, as the dial of its version: that hour, and everything else as it stands on the version it's built
+ * on (`built`), else on the live one. Held to what a new taf's hour is held to, and refused by name here, before a version is
+ * made. A taf with several timetables has no one hour to change: the dial says which.
+ */
+async function hoursGiven(body: Record<string, unknown>, me: KIFFIdentity, taf: Taf, built: KnobSetting | undefined, deps: Deps): Promise<KnobSetting | undefined> {
+  if (!hoursNamed(body)) return undefined;
+  if (body.once !== undefined && body.cron !== undefined) throw new HTTPError(400, "a taf works once (once) or comes back (cron): send one of them");
+  const stands = built ?? await standingDial(me, taf, taf.knobApplied ?? 0, deps);
+  if ((stands?.wakes ?? []).filter((t) => t.kind !== "app_event").length > 1) {
+    throw new HTTPError(400, `${taf.name} has more than one timetable, so one hour can't say which of them changes: change them with taf_dial, which takes them all`);
+  }
+  const zone = body.timezone === undefined ? stands?.zone ?? await scheduleZone(me.tenantID, taf, deps) : str(body.timezone).trim();
+  if (zone !== "UTC" && !validZone(zone)) throw new HTTPError(400, "timezone is an IANA name, such as Europe/Paris");
+  let wake: Trigger;
+  if (body.once !== undefined) {
+    const once = str(body.once).trim();
+    onceIn(once, zone, deps.now?.() ?? new Date());
+    wake = { kind: "schedule", form: "once", date: once };
+  } else {
+    const cron = str(body.cron).trim();
+    if (!calmEnough(cron)) throw new HTTPError(400, "cron is five fields, and a taf runs at most every 15 minutes");
+    wake = wakeOf({ cron }, zone);
+  }
+  const { kept: _kept, ...rest } = stands ?? { busy: "skip" as const, results: everyPlaceOf(taf) };
+  const given: KnobSetting = { ...rest, wakes: [wake, ...(stands?.wakes ?? []).filter((t) => t.kind === "app_event")], zone };
+  try { timetableOf(taf, given); } catch (err) { throw nearest(err); }
+  return given;
+}
+
 async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf: Taf, deps: Deps, event?: HTTPEvent, session?: string): Promise<{ version: number; words: string[] }> {
   const wakes = Array.isArray(body.wakes) ? body.wakes as Trigger[] : [];
   // A check is the dial's own, beside its wakes: one written inside a wake was dropped without a word, so the version
@@ -11095,10 +11156,6 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
       }
     }
   }
-  const nearest = (err: unknown) => {
-    if (err instanceof TriggerError) return new HTTPError(400, err.nearest ? `${err.message}: the nearest is ${err.nearest}` : err.message);
-    return err;
-  };
   for (const t of wakes) {
     try { schedulesOf(t, busy); } catch (err) { throw nearest(err); }
   }
@@ -18003,6 +18060,10 @@ async function handOver(tenant: string, agent: string, run: string, deps: Deps, 
         const { look: _look, ...known } = outcome;
         return deps.agents.answerResult(tenant, coach.id, r.id, cardID, known);
       }
+      // So does one from before a version's `hours`: the version is made, and its card says them.
+      if ("version" in outcome && outcome.hours && err instanceof AgentsError && err.status === 400) {
+        return deps.agents.answerResult(tenant, coach.id, r.id, cardID, { version: outcome.version });
+      }
       throw err;
     }).catch(async (err: unknown) => {
       // One from before `check` or `waits_for_start` refuses those: the taf is made, so it's answered without
@@ -18689,7 +18750,7 @@ function openResult(r: Pick<Run, "requirements">): boolean {
  * the card with. Throws only what may pass on a retry (a server error).
  */
 /** What an improvement result names: the taf it improves, and the version it describes. */
-interface ImprovedTaf { agent?: string; name?: string; owner_lang?: string; draft?: string; improves?: string; note?: string; notes?: string; how?: string; try?: string; summary?: string; disclose?: unknown; writes_for?: unknown; sources?: unknown; browse?: unknown; keep_both?: unknown; repoints?: unknown; withdraws?: unknown; tools?: string[] }
+interface ImprovedTaf { agent?: string; name?: string; owner_lang?: string; draft?: string; improves?: string; note?: string; notes?: string; how?: string; try?: string; summary?: string; disclose?: unknown; writes_for?: unknown; sources?: unknown; browse?: unknown; keep_both?: unknown; repoints?: unknown; withdraws?: unknown; cron?: unknown; once?: unknown; tools?: string[] }
 
 /** Said to Coach, never to the person (COACH_FIXES): this chat hasn't read what it would write anew, and where to read it. */
 const unreadSetup = (taf: Taf, t: SetupTexts) =>
@@ -18764,6 +18825,8 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
   if (want.repoints !== undefined) return repointVersion(tenant, taf, want, agreed, deps);
   try {
     const words = await newWordsOf(tenant, r.session, me.subject, deps);
+    // An hour is where its person said it, as a new taf's is.
+    const zone = hoursNamed({ once: want.once, cron: want.cron }) ? await keptPersonZone(tenant, me.subject, deps, r.session) : undefined;
     const { version } = await makeVersion({
       note: want.note, notes: want.notes, draft: want.draft, try: want.try, agent: want.agent, from, ...(writesFor ? { writes_for: writesFor } : {}),
       ...(want.sources !== undefined ? { sources: want.sources } : {}),
@@ -18772,13 +18835,17 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
       ...(typeof want.summary === "string" ? { summary: want.summary } : {}),
       ...(typeof want.owner_lang === "string" ? { owner_lang: want.owner_lang } : {}),
       ...(want.keep_both !== undefined ? { keep_both: want.keep_both } : {}),
+      ...(want.once !== undefined ? { once: want.once } : {}), ...(want.cron !== undefined ? { cron: want.cron } : {}), ...(zone ? { timezone: zone } : {}),
     }, me, taf, deps, undefined, words, agreed);
     // A chat that had read what this one builds on knows this one too: it wrote it from there.
     if (hasRead) {
       const now = await deps.tafs.get(tenant, taf.id).then((t) => t && setupTexts(tenant, t, deps)).catch(() => undefined);
       if (now?.version === version) await keepSetupRead(tenant, r.session, taf.id, now, deps);
     }
-    return { version };
+    // Coach hears the line its card shows, before it writes its own sentence.
+    const made = await deps.tafs.get(tenant, taf.id).catch(() => undefined);
+    const hours = made && hoursLine(made, version, saidLang(want.owner_lang) ?? made.ownerLang ?? "en", deps.now?.() ?? new Date());
+    return { version, ...(hours ? { hours } : {}) };
   } catch (err) {
     if (err instanceof HTTPError && err.status >= 400 && err.status < 500) return { failed: err.message };
     throw err;

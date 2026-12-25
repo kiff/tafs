@@ -520,6 +520,9 @@ export const lt: Words = {
   version_by_someone: "Sukūrė kažkas iš jūsų paskyros",
   version_first_note: "Kaip buvo nustatytas",
   version_rewords: "Šioje versijoje keičiasi jo nurodymai.",
+  version_hours: (when) => `Kada jis dirba: ${when}.`,
+  version_hours_stay: "Jo laikai lieka tokie, kokie yra dabar.",
+  version_hours_none: "Jis neturi savo laikų: dirba, kai jo paprašoma.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `${n} versijos negalima įdiegti, kol užduotis laukia jūsų atsakymo. Sustabdykite ją ir įdiekite arba palaukite, kol ji baigsis. Ją sustabdžius atšaukiamas skambutis, kurio ji laukia, ir jos žinutė nebus įvykdyta.`,
   version_blocked_one_scheduled: (n) => `${n} versijos negalima įdiegti, kol vyksta suplanuotas vykdymas. Sustabdykite jį ir įdiekite arba palaukite, kol jis baigsis.`,

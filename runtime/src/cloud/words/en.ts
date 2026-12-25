@@ -591,6 +591,10 @@ export const en = {
   version_first_note: "As it was set up",
   // Beside Coach's note of a version whose instructions aren't the live one's: said from comparing the two, never from the note.
   version_rewords: "Its instructions change in this version.",
+  /** When a version works once it's installed: its own hours, that they stay, or that it has none (hoursLine). */
+  version_hours: (when: string) => `When it works: ${when}.`,
+  version_hours_stay: "Its hours stay as they are now.",
+  version_hours_none: "It has no hours of its own: it works when it's asked.",
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `From version ${n}`,
   version_built_on_missing: (n: number, missing: number[]) => `From version ${n}: doesn't include ${missing.length === 1 ? `version ${missing[0]}'s change` : `the changes from versions ${new Intl.ListFormat("en", { type: "conjunction" }).format(missing.map(String))}`}`,

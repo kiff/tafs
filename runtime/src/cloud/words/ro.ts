@@ -520,6 +520,9 @@ export const ro: Words = {
   version_by_someone: "De cineva din contul dvs.",
   version_first_note: "Așa cum a fost configurat",
   version_rewords: "Instrucțiunile lui se schimbă în această versiune.",
+  version_hours: (when) => `Când lucrează: ${when}.`,
+  version_hours_stay: "Orele lui rămân cum sunt acum.",
+  version_hours_none: "Nu are ore proprii: lucrează când i se cere.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Versiunea ${n} nu poate fi instalată cât timp o sarcină așteaptă răspunsul dvs. Opriți-o și instalați sau așteptați până se termină. Oprirea ei retrage apelul pe care îl așteaptă, iar mesajul ei nu va fi executat.`,
   version_blocked_one_scheduled: (n) => `Versiunea ${n} nu poate fi instalată cât timp o rulare programată este în curs. Opriți-o și instalați sau așteptați până se termină.`,
