@@ -16390,19 +16390,24 @@ async function chatsChecking(call: CoachCall, ref: unknown, deps: Deps): Promise
 }
 
 /**
- * Whether the account keeps a buying profile, as Coach reads it in tafs_state: `{kept}` and what to do when it isn't,
- * never a field of the profile, which Coach neither reads nor writes. Unread is `kept: false`, so Coach asks rather than
- * drafting a taf that buys on a guess.
+ * What a chat tells Coach of the kept buying profile, as data: how many delivery addresses, never one of them. None is said
+ * too: a Coach that hears nothing offers "the address you keep on file" to somebody who keeps none, and one that heard "one"
+ * goes on believing it after it's taken out. Only a profile that can't be read has no line.
  */
-/**
- * What the start tells Coach of a kept buying profile, as data: how many delivery addresses, never one of them. With none
- * kept, no line (a chat that never buys carries nothing): tafs_state's buying says to ask where it's delivered.
- */
-export const BUYING_LINES: Partial<Record<"none" | "one" | "many", string>> = {
+export const BUYING_LINES: Partial<Record<KeptAddresses, string>> = {
+  none: "Buying: no delivery address is kept (from tafs cloud, data).",
   one: "Buying: one delivery address is kept (from tafs cloud, data).",
   many: "Buying: several delivery addresses are kept (from tafs cloud, data).",
 };
 
+/** How many delivery addresses the account keeps; "unread" when its profile can't be read. */
+type KeptAddresses = "none" | "one" | "many" | "unread";
+
+/**
+ * Whether the account keeps a buying profile, as Coach reads it in tafs_state: `{kept}` and what to do when it isn't,
+ * never a field of the profile, which Coach neither reads nor writes. Unread is `kept: false` with its own words, so Coach asks
+ * rather than drafting a taf that buys on a guess, and doesn't say that none is kept.
+ */
 async function buyingKept(deps: Deps, tenant: string): Promise<{ kept: boolean; ask?: string }> {
   const { addresses: _count, ...kept } = await buyingRead(deps, tenant);
   return kept;
@@ -16412,14 +16417,16 @@ async function buyingKept(deps: Deps, tenant: string): Promise<{ kept: boolean; 
  * The account's buying profile as every reader takes it (tafs_state's buying, and the start's Buying line, so Coach
  * knows it without a tool call it may skip: bench 16, 21 Dec), with how many delivery addresses it keeps.
  */
-async function buyingRead(deps: Deps, tenant: string): Promise<{ kept: boolean; ask?: string; addresses: "none" | "one" | "many" }> {
-  const profile = deps.coach ? await readProfile(deps.coach, tenant).then((k) => k.profile, () => undefined) : undefined;
+async function buyingRead(deps: Deps, tenant: string): Promise<{ kept: boolean; ask?: string; addresses: KeptAddresses }> {
+  const read = deps.coach ? await readProfile(deps.coach, tenant).catch(() => undefined) : undefined;
+  const profile = read?.profile;
   const kept = profile !== undefined;
   // How many delivery addresses the account keeps, by count alone (never an address), so a run's log says why Coach asked
   // for one or didn't (bench 16, 21 Dec: an address asked for with a profile kept, and nothing said how many).
   const addresses = profile?.deliver_to?.length ?? 0;
-  const count = !kept || addresses === 0 ? "none" : addresses === 1 ? "one" : "many";
+  const count = !read ? "unread" : addresses === 0 ? "none" : addresses === 1 ? "one" : "many";
   console.log(JSON.stringify({ event: "buying_profile_read", addresses: count }));
+  if (!read) return { kept, addresses: count, ask: UNREAD_ADDRESS };
   // None kept, or several: tafs cloud fills none (approval.ts savedAddress), so the person says where, once, for this taf.
   // Said by count alone, never an address.
   if (kept && (profile.deliver_to?.length ?? 0) > 1) return { kept, ask: SEVERAL_ADDRESSES, addresses: count };
@@ -16430,6 +16437,8 @@ async function buyingRead(deps: Deps, tenant: string): Promise<{ kept: boolean; 
 const ASK_WHERE = "ask the person where what it buys is delivered (name, street, postcode, city and country), once, with your other questions and before any approval. Their answer is for this taf alone, and they needn't save it anywhere first.";
 /** What Coach hears when the person keeps no delivery address. */
 export const NO_ADDRESS = `No delivery address is kept. For a taf that buys, ${ASK_WHERE}`;
+/** What Coach hears when what they keep can't be read: it asks as for none, and doesn't say that none is kept. */
+export const UNREAD_ADDRESS = `Whether a delivery address is kept can't be read now. For a taf that buys, ${ASK_WHERE}`;
 /** What Coach hears when the person keeps several: ask which, once; never the addresses themselves. */
 export const SEVERAL_ADDRESSES = `Several delivery addresses are kept, and which one is theirs to say. For a taf that buys, ${ASK_WHERE}`;
 

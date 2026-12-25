@@ -1316,6 +1316,10 @@ English sentence in German and in French. They are the ones KIFF lets this perso
 never Setup, one being removed, or one they only oversee. A chat that goes on hears it again only when it changed, as it
 does the Buying line (`withFactsSaid`). With no taf, or when the list can't be read, there's no line.
 
+**How many delivery addresses the account keeps** (`BUYING_LINES`): none, one or several, by count, never one of them. None is
+said too, so Coach doesn't offer "the address you keep on file" to somebody who keeps none, nor go on believing in one that
+was taken out since. When it can't be read there's no line, and `tafs_state` says that it can't be read now.
+
 The same line says how a taf that's made is changed, since Coach may not have its own tools yet: it reads what the taf is told
 first (`taf_check`, or the chat Improve opened), and with neither it says in its first answer that the change is made in the
 taf, under Improve, with the change in one sentence to say there. It never asks the person for the taf's instructions, which
