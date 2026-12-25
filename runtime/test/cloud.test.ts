@@ -6411,7 +6411,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       expect(first!.note, lang).toBe(wordsIn(lang as Lang).version_first_note);
       expect(second!.by_words, lang).not.toBe(en.by);
       // A note someone wrote stays theirs: only version 1 that kiff/agents wrote itself is worded here.
-      expect(second!.note, lang).toBe(`Reads a charge before refunding it ${wordsIn(lang as Lang).version_hours_stay}`);
+      expect(second!.note, lang).toBe(`Reads a charge before refunding it · ${wordsIn(lang as Lang).version_hours_stay}`);
       w.account.drafts = { drf_v2: "draft" };
       w.agents.runs.unshift({ tenant: "t_acme", id: "run_p", agent: RAE, session: "sess_p", trigger: "owner", status: "PAUSED", cost_micro_usd: 0, turns: 1, created: "2026-10-20T09:00:00Z", updated: "2026-10-20T09:00:00Z" });
       const blocked = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana", headers: { "Accept-Language": lang } });
@@ -8060,6 +8060,20 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       await dial("18:00");
       const words = await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token: "ana", body: { note: "Says the total first" } });
       await live(words.body.version);
+      expect(cron()).toBe("0 18 * * *");
+    });
+
+    it("going back to one from before hours were kept leaves the schedule as it stands, and says so", async () => {
+      const { w, dial, live, cron } = await hourly();
+      const old = await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token: "ana", body: { note: "Says the total first" } });
+      await live(await dial("18:00"));
+      // As one made before: no hours beside it.
+      const taf = w.tafs.held.get(`t_acme#${RAE}`)!;
+      const { [String(old.body.version)]: _none, ...knobs } = taf.knobs ?? {};
+      w.tafs.held.set(`t_acme#${RAE}`, { ...taf, knobs });
+      const said = (await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" })).body.versions as Array<{ n: number; note: string }>;
+      expect(said.find((v) => v.n === old.body.version)!.note).toBe("Says the total first · Its hours stay as they are now.");
+      await live(old.body.version);
       expect(cron()).toBe("0 18 * * *");
     });
 
@@ -10384,8 +10398,8 @@ describe("Coach's result, handed over by tafs cloud", () => {
       expect(held().knobs![String(n)]!.kept).toBeUndefined();
       const line = (answer()!.answer as { hours: string }).hours;
       expect(line).toMatch(/^When it works: .*Friday.*18:00.*\.$/);
-      expect((await versions()).find((v) => v.n === n)!.note).toBe(`Sends it later ${line}`);
-      expect((await versions("fr")).find((v) => v.n === n)!.note).toMatch(/^Sends it later Quand il travaille : .*18:00/);
+      expect((await versions()).find((v) => v.n === n)!.note).toBe(`Sends it later · ${line}`);
+      expect((await versions("fr")).find((v) => v.n === n)!.note).toMatch(/^Sends it later · Quand il travaille : .*18:00/);
       expect(w.agents.schedules.get(`t_acme|${RAE}`)!.cron).toBe(before);
       expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).status).toBe(200);
       expect(w.agents.schedules.get(`t_acme|${RAE}`)).toMatchObject({ cron: "0 18 * * 5", time_zone: "Europe/Paris" });
@@ -12116,6 +12130,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     for (const [taf, says] of [
       [{ repoints: 1, draft: "drf_x" }, "version 1 is live already"],
       [{ repoints: 2 }, "re-pointing version 2 needs its new draft"],
+      [{ repoints: 2, draft: "drf_x", cron: "0 18 * * 5" }, "a new hour is an improvement of its own"],
       [{ repoints: 2, draft: "drf_x", withdraws: [1] }, "only a version made after version 2"],
       [{ repoints: 2, draft: "drf_x", withdraws: [3] }, "version 3 is live, has been"],
       [{ repoints: 2, draft: "drf_x", withdraws: [4] }, "version 4 was made by a person"],

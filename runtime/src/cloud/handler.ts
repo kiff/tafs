@@ -9825,7 +9825,9 @@ function cardNotPrepared(w: ReturnType<typeof wordsIn>, n: number, err: KIFFErro
 function versionNote(note: string, n: number, taf: Taf, live: boolean, lang: Lang, deps: Deps): string {
   const w = wordsIn(lang);
   const more = [taf.rewords?.includes(n) ? w.version_rewords : undefined, live ? undefined : hoursLine(taf, n, lang, deps.now?.() ?? new Date())].filter(Boolean);
-  return more.length ? [note.trim(), ...more].filter(Boolean).join(" ") : note;
+  const own = note.trim();
+  // A note that ends in no full stop, in any script, isn't run into the line after it.
+  return more.length ? `${own}${own ? /\p{P}$/u.test(own) ? " " : " · " : ""}${more.join(" ")}` : note;
 }
 
 /**
@@ -18863,6 +18865,7 @@ async function repointVersion(tenant: string, taf: Taf, want: ImprovedTaf, agree
   const draft = typeof want.draft === "string" ? want.draft.trim() : "";
   if (!Number.isInteger(n) || n < 1) return { failed: "repoints is the number of the version the owner is trying" };
   if (!draft) return { failed: `re-pointing version ${n} needs its new draft` };
+  if (hoursNamed({ once: want.once, cron: want.cron })) return { failed: "re-pointing a version changes its connections alone: a new hour is an improvement of its own" };
   const withdraws = want.withdraws === undefined ? [] : Array.isArray(want.withdraws) && want.withdraws.every((x) => Number.isInteger(x) && (x as number) > 0) ? [...new Set(want.withdraws as number[])] : undefined;
   if (!withdraws) return { failed: "withdraws is a list of version numbers" };
   const state = await deps.agents.versions(tenant, taf.id);
