@@ -280,6 +280,7 @@ export const de: Words = {
   version_card_whose_rules: (n: number) => `Die Card von Version ${n} kann nicht unterschrieben werden: KIFF kann nicht sagen, welche ihrer Grenzen du wolltest und welche Coach vorgeschlagen hat. Nichts wurde unterschrieben. Du kannst Coach fragen, die Änderung noch einmal zu machen.`,
   switch_waits_for_yes: (n: number) => `Version ${n} wartet auf dein Ja zu ihrer Card. Dieser taf läuft nicht, bis du die Installation abschließt oder abbrichst.`,
   switch_cant_go_live: (n: number) => `Version ${n} kann so nicht installiert werden. Du kannst die Installation abbrechen und Coach fragen, sich das anzusehen.`,
+  version_is_live: (n) => `Version ${n} ist jetzt installiert.`,
   switch_refused: (n: number) => `Version ${n} kann so nicht installiert werden. Es wurde nichts geändert. Du kannst Coach fragen, sich das anzusehen.`,
   version_agreed_by_another: (n: number) => `Version ${n} hat jemand anderes in deinem Konto vereinbart, deshalb kann nur diese Person ihre Card unterschreiben. Du kannst auch Coach fragen, die Änderung noch einmal zu machen.`,
   version_own_words: (n: number) => `Version ${n} enthält, was jemand anderes an Coach geschrieben hat, deshalb kann nur diese Person sie ausprobieren. Du kannst Coach selbst um dieselbe Änderung bitten.`,

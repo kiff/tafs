@@ -261,4 +261,5 @@ export const km: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} បានភ្ជាប់ · កូនសោ …{last4}`,
   sheet_disconnect: "ផ្តាច់",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} បានភ្ជាប់ (អានតែប៉ុណ្ណោះ)` : `${vendor} បានភ្ជាប់`),
+  version_is_live: (n: number) => `កំណែ ${n} ត្រូវបានដំឡើង ហើយកំពុងដំណើរការ។`,
 };

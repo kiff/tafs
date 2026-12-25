@@ -261,4 +261,5 @@ export const bn: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} সংযুক্ত · কী …{last4}`,
   sheet_disconnect: "বিচ্ছিন্ন করুন",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} সংযুক্ত (শুধু পড়া)` : `${vendor} সংযুক্ত`),
+  version_is_live: (n: number) => `সংস্করণ ${n} ইনস্টল হয়েছে, এখন চলছে।`,
 };

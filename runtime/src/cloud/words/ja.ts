@@ -281,6 +281,7 @@ export const ja: Words = {
   version_card_whose_rules: (n: number) => `バージョン${n}のCardには署名できません。どの上限があなたの希望で、どれがCoachの提案なのか、KIFFにはわかりません。何も署名されていません。Coachにもう一度変更を頼んでください。`,
   switch_waits_for_yes: (n: number) => `バージョン${n}は、そのCardへのあなたの承認を待っています。インストールを完了するか取り消すまで、このtafは動きません。`,
   switch_cant_go_live: (n: number) => `バージョン${n}はこのままではインストールできません。取り消して、Coachに確認を頼んでください。`,
+  version_is_live: (n) => `バージョン${n}をインストールしました。現在動作しています。`,
   switch_refused: (n: number) => `バージョン${n}はこのままではインストールできません。何も変更されていません。Coachに確認を頼んでください。`,
   version_agreed_by_another: (n: number) => `バージョン${n}はアカウントの別の方が合意したものなので、そのCardに署名できるのはその方だけです。Coachに変更をもう一度頼むこともできます。`,
   version_own_words: (n: number) => `バージョン${n}には別の人がCoachに書いた内容が含まれているため、試せるのはその人だけです。同じ変更をご自身でCoachに頼んでください。`,

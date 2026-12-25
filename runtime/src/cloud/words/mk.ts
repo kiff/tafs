@@ -261,4 +261,5 @@ export const mk: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} е поврзан · клуч …{last4}`,
   sheet_disconnect: "Прекини ја врската",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} е поврзан (само читање)` : `${vendor} е поврзан`),
+  version_is_live: (n: number) => `Верзијата ${n} е инсталирана и сега работи.`,
 };

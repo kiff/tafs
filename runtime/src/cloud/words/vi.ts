@@ -273,6 +273,7 @@ export const vi: Words = {
   version_card_whose_rules: (n: number) => `Không thể ký Card của phiên bản ${n}: KIFF không biết giới hạn nào do bạn yêu cầu và giới hạn nào do Coach gợi ý. Chưa có gì được ký. Hãy nhờ Coach thực hiện lại thay đổi này.`,
   switch_waits_for_yes: (n: number) => `Phiên bản ${n} đang chờ bạn đồng ý với Card của nó. Taf này không chạy cho đến khi bạn hoàn tất hoặc hủy cài đặt.`,
   switch_cant_go_live: (n: number) => `Không thể cài đặt phiên bản ${n} như hiện tại. Hãy hủy và nhờ Coach xem giúp.`,
+  version_is_live: (n) => `Phiên bản ${n} đã được cài đặt và đang chạy.`,
   switch_refused: (n: number) => `Không thể cài đặt phiên bản ${n} như hiện tại. Chưa có gì thay đổi. Hãy nhờ Coach xem giúp.`,
   version_agreed_by_another: (n: number) => `Phiên bản ${n} do một người khác trong tài khoản của bạn đồng ý, nên chỉ người đó mới ký được Card của phiên bản này. Bạn cũng có thể nhờ Coach thực hiện lại thay đổi.`,
   version_own_words: (n: number) => `Phiên bản ${n} chứa những gì người khác đã viết cho Coach, nên chỉ người đó mới dùng thử được. Hãy tự yêu cầu Coach thực hiện thay đổi tương tự.`,

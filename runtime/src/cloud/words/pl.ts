@@ -280,6 +280,7 @@ export const pl: Words = {
   version_card_whose_rules: (n: number) => `Card dla wersji ${n} nie można podpisać: KIFF nie wie, które limity pochodzą od Ciebie, a które zaproponował Coach. Nic nie zostało podpisane. Poproś Coacha o tę zmianę jeszcze raz.`,
   switch_waits_for_yes: (n: number) => `Wersja ${n} czeka na Twoją zgodę na jej Card. Ten taf nie działa, dopóki nie dokończysz lub nie anulujesz instalacji.`,
   switch_cant_go_live: (n: number) => `Wersji ${n} nie można zainstalować w tej postaci. Anuluj ją i poproś Coacha, aby to sprawdził.`,
+  version_is_live: (n) => `Wersja ${n} jest zainstalowana i już działa.`,
   switch_refused: (n: number) => `Wersji ${n} nie można zainstalować w tej postaci. Nic się nie zmieniło. Poproś Coacha, aby to sprawdził.`,
   version_agreed_by_another: (n: number) => `Wersję ${n} uzgodniła inna osoba z Twojego konta, więc tylko ona może podpisać jej Card. Możesz też poprosić Coacha o ponowne wprowadzenie zmiany.`,
   version_own_words: (n: number) => `Wersja ${n} zawiera to, co ktoś inny napisał do Coacha, więc tylko ta osoba może ją wypróbować. Poproś Coacha o tę samą zmianę.`,

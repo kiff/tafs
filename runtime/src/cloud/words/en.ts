@@ -318,6 +318,7 @@ export const en = {
   version_card_whose_rules: (n: number) => `Version ${n}'s Card can't be signed: KIFF can't tell which of its limits you asked for and which Coach suggested. Nothing was signed. Ask Coach to make the change again.`,
   switch_waits_for_yes: (n: number) => `Version ${n} waits for your yes on its Card. This taf does nothing until you finish the install or cancel it.`,
   switch_cant_go_live: (n: number) => `Version ${n} can't be installed as it is. Cancel it, and ask Coach to look at it.`,
+  version_is_live: (n: number) => `Version ${n} is live.`,
   switch_refused: (n: number) => `Version ${n} can't be installed as it is. Nothing has changed. Ask Coach to look at it.`,
   version_agreed_by_another: (n: number) => `Version ${n} was agreed by somebody else in your account, so only they can sign its Card. You can also ask Coach to make the change again.`,
   version_own_words: (n: number) => `Version ${n} holds what somebody else wrote to Coach, so only they can try it. Ask Coach for the same change yourself.`,

@@ -273,6 +273,7 @@ export const zhHant: Words = {
   version_card_whose_rules: (n: number) => `第 ${n} 版的 Card 無法簽署：KIFF 無法分辨哪些限制是您要求的，哪些是 Coach 建議的。尚未簽署任何東西。請再次向 Coach 提出這項變更。`,
   switch_waits_for_yes: (n: number) => `第 ${n} 版正在等您同意它的 Card。在您完成或取消安裝之前，這個 taf 不會執行。`,
   switch_cant_go_live: (n: number) => `第 ${n} 版無法照現狀安裝。請取消它，並請 Coach 查看。`,
+  version_is_live: (n) => `第 ${n} 版已安裝，現在正在執行。`,
   switch_refused: (n: number) => `第 ${n} 版無法照現狀安裝。沒有任何變更。請 Coach 查看。`,
   version_agreed_by_another: (n: number) => `第 ${n} 版是由您帳戶中的另一個人同意的，因此只有對方能簽署它的 Card。您也可以請 Coach 重新進行變更。`,
   version_own_words: (n: number) => `第 ${n} 版包含別人寫給 Coach 的內容，因此只有對方可以試用。請自行向 Coach 要求同樣的改動。`,

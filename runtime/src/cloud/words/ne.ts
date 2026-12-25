@@ -261,4 +261,5 @@ export const ne: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} जडान भयो · कुञ्जी …{last4}`,
   sheet_disconnect: "विच्छेद गर्नुहोस्",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} जडान भयो (पढ्न मात्र)` : `${vendor} जडान भयो`),
+  version_is_live: (n: number) => `संस्करण ${n} इन्स्टल भयो र अहिले चलिरहेको छ।`,
 };

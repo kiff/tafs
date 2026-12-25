@@ -261,4 +261,5 @@ export const mn: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} холбогдсон · түлхүүр …{last4}`,
   sheet_disconnect: "Салгах",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} холбогдсон (зөвхөн унших)` : `${vendor} холбогдсон`),
+  version_is_live: (n: number) => `${n}-р хувилбар суулгагдаж, одоо ажиллаж байна.`,
 };

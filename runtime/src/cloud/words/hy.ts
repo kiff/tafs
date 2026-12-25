@@ -261,4 +261,5 @@ export const hy: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor}-ը միացված է · բանալի …{last4}`,
   sheet_disconnect: "Անջատել",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor}-ը միացված է (միայն կարդալ)` : `${vendor}-ը միացված է`),
+  version_is_live: (n: number) => `${n} տարբերակը տեղադրված է և այժմ աշխատում է։`,
 };

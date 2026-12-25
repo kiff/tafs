@@ -261,4 +261,5 @@ export const sq: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} u lidh · çelësi …{last4}`,
   sheet_disconnect: "Shkëputni",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} u lidh (vetëm lexim)` : `${vendor} u lidh`),
+  version_is_live: (n: number) => `Versioni ${n} u instalua dhe tani punon.`,
 };

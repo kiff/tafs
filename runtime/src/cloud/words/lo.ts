@@ -261,4 +261,5 @@ export const lo: Partial<Words> = {
   sheet_receipt: (vendor: string) => `ເຊື່ອມຕໍ່ ${vendor} ແລ້ວ · ກະແຈ …{last4}`,
   sheet_disconnect: "ຕັດການເຊື່ອມຕໍ່",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} ເຊື່ອມຕໍ່ແລ້ວ (ອ່ານຢ່າງດຽວ)` : `${vendor} ເຊື່ອມຕໍ່ແລ້ວ`),
+  version_is_live: (n: number) => `ເວີຊັນ ${n} ຖືກຕິດຕັ້ງແລ້ວ ແລະ ກຳລັງເຮັດວຽກ.`,
 };

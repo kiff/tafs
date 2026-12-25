@@ -261,4 +261,5 @@ export const srLatn: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} je povezan · ključ …{last4}`,
   sheet_disconnect: "Prekinite vezu",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} je povezan (samo čitanje)` : `${vendor} je povezan`),
+  version_is_live: (n: number) => `Verzija ${n} je instalirana i sada radi.`,
 };

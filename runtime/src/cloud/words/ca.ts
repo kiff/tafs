@@ -261,4 +261,5 @@ export const ca: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} connectat · clau …{last4}`,
   sheet_disconnect: "Desconnecta",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} està connectat (només lectura)` : `${vendor} està connectat`),
+  version_is_live: (n: number) => `La versió ${n} s'ha instal·lat i ja funciona.`,
 };

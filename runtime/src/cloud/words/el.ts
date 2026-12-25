@@ -261,4 +261,5 @@ export const el: Partial<Words> = {
   sheet_receipt: (vendor: string) => `Το ${vendor} συνδέθηκε · κλειδί …{last4}`,
   sheet_disconnect: "Αποσύνδεση",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `Το ${vendor} είναι συνδεδεμένο (μόνο ανάγνωση)` : `Το ${vendor} είναι συνδεδεμένο`),
+  version_is_live: (n: number) => `Η έκδοση ${n} εγκαταστάθηκε και λειτουργεί τώρα.`,
 };

@@ -261,4 +261,5 @@ export const tk: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} birikdirildi · açar …{last4}`,
   sheet_disconnect: "Aýyryň",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} birikdirildi (diňe okamak)` : `${vendor} birikdirildi`),
+  version_is_live: (n: number) => `Wersiýa ${n} gurnaldy we häzir işleýär.`,
 };

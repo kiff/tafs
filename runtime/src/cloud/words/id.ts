@@ -273,6 +273,7 @@ export const id: Words = {
   version_card_whose_rules: (n: number) => `Card versi ${n} tidak dapat ditandatangani: KIFF tidak tahu batas mana yang Anda minta dan mana yang disarankan Coach. Tidak ada yang ditandatangani. Minta lagi perubahan itu kepada Coach.`,
   switch_waits_for_yes: (n: number) => `Versi ${n} menunggu persetujuan Anda atas Card-nya. Taf ini tidak berjalan sampai Anda menyelesaikan pemasangan atau membatalkannya.`,
   switch_cant_go_live: (n: number) => `Versi ${n} tidak dapat dipasang seperti ini. Batalkan, lalu minta Coach untuk memeriksanya.`,
+  version_is_live: (n) => `Versi ${n} sudah dipasang dan kini berjalan.`,
   switch_refused: (n: number) => `Versi ${n} tidak dapat dipasang seperti ini. Tidak ada yang berubah. Minta Coach untuk memeriksanya.`,
   version_agreed_by_another: (n: number) => `Versi ${n} disepakati oleh orang lain di akun Anda, jadi hanya orang itu yang dapat menandatangani Card-nya. Anda juga dapat meminta Coach membuat perubahan itu lagi.`,
   version_own_words: (n: number) => `Versi ${n} berisi hal yang ditulis orang lain kepada Coach, jadi hanya orang itu yang dapat mencobanya. Minta sendiri perubahan yang sama kepada Coach.`,

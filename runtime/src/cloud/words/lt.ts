@@ -273,6 +273,7 @@ export const lt: Words = {
   version_card_whose_rules: (n: number) => `${n} versijos Card negalima pasirašyti: KIFF nežino, kurių ribų prašėte jūs, o kurias pasiūlė Coach. Niekas nepasirašyta. Dar kartą paprašykite Coach šio pakeitimo.`,
   switch_waits_for_yes: (n: number) => `${n} versija laukia jūsų sutikimo dėl savo Card. Šis taf neveikia, kol neužbaigsite diegimo arba jo neatšauksite.`,
   switch_cant_go_live: (n: number) => `${n} versijos tokios, kokia ji yra, įdiegti negalima. Atšaukite ją ir paprašykite Coach tai patikrinti.`,
+  version_is_live: (n) => `${n} versija įdiegta ir jau veikia.`,
   switch_refused: (n: number) => `${n} versijos tokios, kokia ji yra, įdiegti negalima. Niekas nepakeista. Paprašykite Coach tai patikrinti.`,
   version_agreed_by_another: (n: number) => `Dėl ${n} versijos susitarė kitas jūsų paskyros žmogus, todėl jos Card gali pasirašyti tik tas asmuo. Taip pat galite paprašyti Coach pakeitimą atlikti dar kartą.`,
   version_own_words: (n: number) => `${n} versijoje yra tai, ką Coach parašė kitas žmogus, todėl ją išbandyti gali tik jis. Paprašykite Coach to paties pakeitimo patys.`,
