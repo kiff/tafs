@@ -12,14 +12,12 @@ name: Upgrade
 # Two runs, by hand. The first (test_accounts_only) writes our five accounts,
 # waits on the environment a-look-first until somebody has tried one and
 # approved with a picture, and ends. The second takes the owner's words, given
-# after that look, and writes every account. Daily: our five accounts, no look.
+# after that look, and writes every account. Nothing runs by the clock.
 #
 # The log is public: it shows counts per outcome and job, and failures by kind
 # (tafs cloud keeps the full messages in its own log), never an account or a
 # taf.
 on:
-  schedule:
-    - cron: "37 10 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -95,7 +93,7 @@ jobs:
       - name: What would change
         env:
           TEST_TENANTS: ${{ secrets.UPGRADE_TEST_TENANTS }}
-          WHO: ${{ (github.event_name == 'schedule' || inputs.test_accounts_only) && 'five' || 'every' }}
+          WHO: ${{ inputs.test_accounts_only && 'five' || 'every' }}
         run: bash .github/upgrade/write.sh "$WHO" dry
 
   five:
@@ -149,7 +147,6 @@ jobs:
   look:
     name: a look
     needs: five
-    if: github.event_name == 'workflow_dispatch'
     environment: a-look-first
     runs-on: ubuntu-latest
     timeout-minutes: 5
