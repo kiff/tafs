@@ -86,8 +86,13 @@ describe("a limit that its person said in words", () => {
       expect(marksOn(limit(more), said, none, signed)).toEqual([{ tool: "read_mail", limit: 0 }]);
   });
 
-  it("needs no words where the figure itself is theirs", () => {
-    expect(marksOn(limit({ asked: "three times a day" }), typed, () => true, signed)).toEqual([]);
+  it("has its words beside it where the figure itself is theirs too, and needs none", () => {
+    const day = { of: "sum(amount)", most: 41000, currency: "EUR", window: "calendar_day", past: "asks" }, said = ["Take deposits by yourself, never more than €410 a day in all."];
+    const deposit = (more: object) => notice({ tool: "read_mail", each_call: "runs", limits: [{ ...day, ...more }] } as never);
+    // Coach wrote that it asks past it: what they typed stands beside that, for them to read before they sign.
+    expect(marksOn(deposit({ asked: "never more than €410 a day in all" }), said, () => true, signed)).toEqual([{ tool: "read_mail", limit: 0, words: "never more than €410 a day in all" }]);
+    for (const more of [{}, { asked: "at most €410 a day" }, { asked: `never ${"more ".repeat(30)}` }])
+      expect(marksOn(deposit(more), said, () => true, signed)).toEqual([]);
   });
 
   it("is no idea of Coach's on the notice, nor in what the Cards are held to, and keeps its words where KIFF orders limits its own way", () => {
