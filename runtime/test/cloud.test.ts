@@ -10362,6 +10362,99 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect((w.agents.versions.get(`t_acme|${RAE}`) ?? []).filter((v) => v.note === "Reads a charge before refunding it")).toHaveLength(1);
   });
 
+  // "Every Friday at 6 pm", said of a taf that worked at four: its note and its rules said six, and it went on at four (25 Dec).
+  describe("a change that names an hour", () => {
+    const change = (taf: Record<string, unknown>) => ({ type: "result", id: "better", text: "Rae's new hour.", taf: { agent: "rae", name: "Rae", improves: RAE, note: "Sends it later", ...taf } });
+    const said = async (taf: Record<string, unknown>) => {
+      const p = await paused(change(taf));
+      p.w.agents.access.set("u_ana", { cards_manage: true });
+      await p.deps.coach.put("t_acme#person-zone#u_ana", { zone: "Europe/Paris", at: "" }, new Date(p.w.now.getTime() + 3600_000));
+      const made = () => (p.w.agents.versions.get(`t_acme|${RAE}`) ?? []).filter((v) => v.note === "Sends it later");
+      const held = () => p.w.tafs.held.get(`t_acme#${RAE}`)!;
+      const versions = async (lang = "en") => (await call(p.w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", headers: { "Accept-Language": lang } })).body.versions as Array<{ n: number; note: string }>;
+      return { ...p, made, held, versions };
+    };
+
+    it("has it on its version, in its person's own time, said on its card, in Versions and to Coach, and moved at Install", async () => {
+      const { w, note, answer, made, held, versions } = await said({ cron: "0 18 * * 5" });
+      const before = w.agents.schedules.get(`t_acme|${RAE}`)!.cron;
+      await note();
+      const n = made()[0]!.n;
+      expect(held().knobs![String(n)]).toMatchObject({ wakes: [{ kind: "schedule", form: "weekly", at: "18:00" }], zone: "Europe/Paris" });
+      expect(held().knobs![String(n)]!.kept).toBeUndefined();
+      const line = (answer()!.answer as { hours: string }).hours;
+      expect(line).toMatch(/^When it works: .*Friday.*18:00.*\.$/);
+      expect((await versions()).find((v) => v.n === n)!.note).toBe(`Sends it later ${line}`);
+      expect((await versions("fr")).find((v) => v.n === n)!.note).toMatch(/^Sends it later Quand il travaille : .*18:00/);
+      expect(w.agents.schedules.get(`t_acme|${RAE}`)!.cron).toBe(before);
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).status).toBe(200);
+      expect(w.agents.schedules.get(`t_acme|${RAE}`)).toMatchObject({ cron: "0 18 * * 5", time_zone: "Europe/Paris" });
+      // Live, its hours are the taf's own, on its page. The one before says those it would bring back.
+      expect((await versions()).find((v) => v.n === n)!.note).toBe("Sends it later");
+      expect((await versions()).find((v) => v.n === 1)!.note).toMatch(/When it works: /);
+    });
+
+    it("works once on a date still to come, and is refused by name for one that has gone", async () => {
+      const to = await said({ once: "2026-12-14T09:00" });
+      await to.note();
+      expect(to.held().knobs![String(to.made()[0]!.n)]!.wakes).toEqual([{ kind: "schedule", form: "once", date: "2026-12-14T09:00" }]);
+      const gone = await said({ once: "2026-01-14T09:00" });
+      await gone.note();
+      expect(gone.answer()!.answer).toEqual({ failed: expect.stringContaining("2026-01-14T09:00 in Europe/Paris has passed") });
+      expect(gone.made()).toEqual([]);
+    });
+
+    it("isn't guessed at: two ways at once, one that's no hour, one too often, or one for a taf with several timetables, and no version is made", async () => {
+      for (const [taf, why] of [
+        [{ once: "2026-12-14T09:00", cron: "0 9 * * *" }, "send one of them"],
+        [{ cron: "Fridays at six" }, "cron is five fields"],
+        [{ cron: "*/5 * * * *" }, "at most every 15 minutes"],
+      ] as const) {
+        const { note, answer, made } = await said(taf);
+        await note();
+        expect(answer()!.answer, why).toEqual({ failed: expect.stringContaining(why) });
+        expect(made(), why).toEqual([]);
+      }
+      const { w, note, answer, made, held } = await said({ cron: "0 18 * * 5" });
+      w.tafs.held.set(`t_acme#${RAE}`, { ...held(), knobApplied: 1, knobs: { "1": { wakes: [{ kind: "schedule", form: "daily", at: "09:00" }, { kind: "schedule", form: "weekly", days: ["mon"], at: "17:00" }], busy: "skip", results: [] } } });
+      await note();
+      expect(answer()!.answer).toEqual({ failed: expect.stringContaining("taf_dial") });
+      expect(made()).toEqual([]);
+    });
+
+    it("isn't made while the schedule it stands on can't be read, and is made at the next try", async () => {
+      const { w, note, answer, made, deps } = await said({ cron: "0 18 * * 5" });
+      const read = w.agents.api.getSchedule;
+      w.agents.api.getSchedule = (async () => { throw new AgentsError(503, "down"); }) as typeof read;
+      await note();
+      expect(answer()).toBeUndefined();
+      expect(made()).toEqual([]);
+      w.agents.api.getSchedule = read;
+      await sweepHandOvers(deps);
+      expect(made()).toHaveLength(1);
+    });
+
+    it("is put on a version an app made first, without the hour, once", async () => {
+      const { w, note, answer, held } = await said({ draft: "drf_v9", cron: "0 18 * * 5" });
+      const app = await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token: "ana", body: { note: "Sends it later", from: "better|drf_v9" } });
+      expect(held().knobs?.[String(app.body.version)]).toBeUndefined();
+      await note();
+      expect(answer()!.answer).toMatchObject({ version: app.body.version, hours: expect.stringContaining("18:00") });
+      expect(held().knobs![String(app.body.version)]!.wakes).toMatchObject([{ form: "weekly", at: "18:00" }]);
+    });
+
+    it("is answered without its line where the engine doesn't take it yet", async () => {
+      const { w, note, answer, made } = await said({ cron: "0 18 * * 5" });
+      const full = w.agents.api.answerResult;
+      w.agents.api.answerResult = (async (...args: Parameters<typeof full>) => {
+        if ("hours" in args[4]) throw new AgentsError(400, "unknown field \"hours\"");
+        return full(...args);
+      }) as typeof full;
+      await note();
+      expect(answer()!.answer).toEqual({ version: made()[0]!.n });
+    });
+  });
+
   // "Fridays at 17:00 (Paris time)" ran at 18:00 Paris (14 Nov): the hand-over made the schedule with no zone, so UTC.
   it("hands a taf over on the account's zone, as Coach wrote its rules, never UTC by default: winter and summer", async () => {
     const friday = { ...RESULT, taf: { ...RESULT.taf, cron: "0 17 * * 5" } };
