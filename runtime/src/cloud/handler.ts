@@ -76,7 +76,7 @@ import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAp
 import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays, timesWords } from "./calendar.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
-import { type AccountConnection, type HeldGuides, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, endRequest, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, tafNameLine, tafsCountLine, handsOffIds, accountConnectionsAndChromes, grantTools, browserLine, offersHostedBrowser, chromeLine, bankLine, tafPageSites, signInConnections, type SignInConnection } from "./connections.js";
+import { type AccountConnection, type HeldGuides, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, tafNameLine, tafsCountLine, handsOffIds, accountConnectionsAndChromes, grantTools, browserLine, noBrowserLine, purchaseLine, offersHostedBrowser, chromeLine, bankLine, tafPageSites, signInConnections, type SignInConnection, endRequest } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
 import { maskSecrets } from "./page-secrets.js";
@@ -8498,14 +8498,15 @@ async function chatTafs(me: KIFFIdentity, event: HTTPEvent, deps: Deps): Promise
 }
 
 /**
- * What tafs cloud's own records tell a Coach chat, by what each line is of: how many delivery addresses are kept
+ * What tafs cloud's own records tell a Coach chat, by what each line is of: how a purchase goes on the account, as KIFF's
+ * answer about the person said it (purchaseLine), always there; how many delivery addresses are kept
  * (BUYING_LINES), and how many tafs this person may give work to (tafsCountLine), so a new taf can hand its result to one they name whether
  * or not Coach has its own tools. One that can't be read has no line, and Coach asks. One place for a start and a chat that goes on.
  */
 async function chatFacts(me: KIFFIdentity, deps: Deps, tafs: Promise<ChatTafs>): Promise<Record<string, string>> {
   const [buying, named] = await Promise.all([buyingRead(deps, me.tenantID).then((b) => BUYING_LINES[b.addresses], () => undefined),
     tafs.then((t) => tafsCountLine(t.takes.length), () => undefined)]);
-  return { ...(buying ? { buying } : {}), ...(named ? { tafs: named } : {}) };
+  return { purchase: purchaseLine(me.cardPays), ...(buying ? { buying } : {}), ...(named ? { tafs: named } : {}) };
 }
 
 /**
@@ -8742,7 +8743,7 @@ async function startConnections(me: KIFFIdentity, event: HTTPEvent, deps: Deps, 
     // likewise, with whether it pays, so Coach's rules for a browser that can't pay carry no payment line (kiff/tafs#2238).
     // A signed-in connection no taf uses (an earlier conversation's, whose taf was never made) is offered too, by its vendor.
     const live = new Set(records.filter((t) => !t.removing && t.kiffAgent).map((t) => t.kiffAgent!));
-    return { lines: [...connectionLines(conns, tafs, live, wordsIn(langOf(event))), ...chromeLine(chromes), ...browserLine(browser), ...bankLine()], guides };
+    return { lines: [...connectionLines(conns, tafs, live, wordsIn(langOf(event))), ...chromeLine(chromes), ...browserLine(browser), ...noBrowserLine(browser, chromes), ...bankLine()], guides };
   } catch (err) {
     console.error(`coach connections for ${me.tenantID}:`, errorKind(err));
     return { lines: [], guides: none };

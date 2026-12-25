@@ -24,6 +24,8 @@ export interface KIFFIdentity {
    * account's, whose name can be an email.
    */
   companyName?: string;
+  /** The currencies in which KIFF lets a purchase on this account go by itself, inside its Card; absent: in none, each asks. */
+  cardPays?: string[];
   /**
    * The name the account's tafs write on behalf of, as its owner or an admin set it in KIFF (`shown_name`): on Solo,
    * often the person's own or a trading name. Absent when none is set, or when what KIFF sent isn't a plain one-line
@@ -109,6 +111,7 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     session_purpose?: string;
     session_taf?: string;
     session_agent?: string;
+    purchases?: { card_pays?: unknown };
   };
   if (!me.tenant_id) throw new KIFFError(502, "KIFF did not say which account this is");
   // A session for a purpose tafs cloud doesn't know reaches nothing; a voice session names its taf and agent.
@@ -134,12 +137,19 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     ...(typeof me.device_id === "string" && me.device_id ? { deviceID: me.device_id } : {}),
     ...(typeof me.device_platform === "string" && me.device_platform ? { devicePlatform: me.device_platform } : {}),
     ...(typeof me.session_id === "string" && SESSION_ID.test(me.session_id) ? { sessionID: me.session_id } : {}),
+    ...(cardPaysOf(me.purchases) ? { cardPays: cardPaysOf(me.purchases) } : {}),
     ...(purpose === "voice" ? { voice: { taf: me.session_taf!, agent: me.session_agent! } } : {}),
   };
 }
 
 /** A session record's id as KIFF names it: one token of letters, digits, _ and -, at most 128. */
 const SESSION_ID = /^[A-Za-z0-9_-]{1,128}$/;
+
+/** The currencies KIFF says a purchase may go by itself in, or undefined when it names none, or anything but currencies. */
+function cardPaysOf(purchases: unknown): string[] | undefined {
+  const said = (purchases as { card_pays?: unknown } | null | undefined)?.card_pays;
+  return Array.isArray(said) && said.length > 0 && said.every((c) => typeof c === "string" && /^[A-Z]{3}$/.test(c)) ? said as string[] : undefined;
+}
 
 /** A company account's name, one line of at most 100 characters, or undefined: never a personal account's. */
 export function companyNameOf(kind: unknown, name: unknown): string | undefined {
