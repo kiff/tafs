@@ -96,6 +96,8 @@
     <string name="approval_ask_declined_on_unnamed">আপনার ফোনে প্রত্যাখ্যাত। কিছু অনুমোদিত হয়নি।</string>
     <string name="approval_ask_for_taf">%1$s-এর জন্য।</string>
     <string name="approval_ask_no_answer">%1$s থেকে কোনো উত্তর আসেনি। কিছু অনুমোদিত হয়নি।</string>
+    <string name="approval_ask_no_answer_in_chat">%1$s থেকে এখনও কোনো উত্তর আসেনি। কার্ডটি এখনও সেখানকার চ্যাটে আছে, আপনি উত্তর দিতে পারেন।</string>
+    <string name="approval_ask_no_answer_in_chat_unnamed">আপনার ফোন থেকে এখনও কোনো উত্তর আসেনি। কার্ডটি এখনও সেখানকার চ্যাটে আছে, আপনি উত্তর দিতে পারেন।</string>
     <string name="approval_ask_no_answer_unnamed">আপনার ফোন থেকে কোনো উত্তর আসেনি। কিছু অনুমোদিত হয়নি।</string>
     <string name="approval_ask_paused">এই কম্পিউটার এখন %1$s-এর কাছে চাইতে পারবে না।</string>
     <string name="approval_ask_paused_how">আবার চাইতে দিতে, আপনার ফোনের tafs-এ “ডিভাইস” খুলুন এবং “এই কম্পিউটারকে আবার চাইতে দিন” বেছে নিন।</string>
@@ -105,6 +107,7 @@
     <string name="approval_ask_stale_asker">%1$s চাওয়ার পরে এই অনুরোধটি বদলে গেছে। কিছু অনুমোদিত হয়নি: নতুনটি দেখতে %1$s থেকে আবার চান।</string>
     <string name="approval_ask_stale_unnamed">আপনার ফোনে অপেক্ষার সময় অনুরোধটি বদলে গেছে। কিছু অনুমোদিত হয়নি: নতুনটি দেখতে আবার চান।</string>
     <string name="approval_ask_too_late">অনেক দেরি হয়ে গেছে: %1$s থেকে আসা অনুরোধের সময় আগেই শেষ হয়ে গিয়েছিল। কিছু অনুমোদিত হয়নি: %1$s থেকে আবার চান।</string>
+    <string name="approval_ask_too_soon">আপনার ফোনকে এইমাত্র জিজ্ঞাসা করা হয়েছে। %1$s-এ আবার জিজ্ঞাসা করতে পারবেন।</string>
     <string name="approval_ask_wait_left">মুখ বা আঙুলের ছাপ দিয়ে নিশ্চিত করুন। %1$s বাকি।</string>
     <string name="approval_ask_waiting_home">%1$s আপনার অনুমোদনের অপেক্ষায় আছে।</string>
     <string name="approval_asked_from_device">এটি %1$s থেকে এসেছে।</string>
@@ -2198,6 +2201,7 @@
     <string name="pair_added">এই %1$s যোগ করা হয়েছে।</string>
     <string name="pair_added_passkey">এই %1$s নিজে অনুমোদন সই করতে পারে না। আপনার ফোনে অথবা পাসকি দিয়ে অনুমোদন করুন।</string>
     <string name="pair_already_connected">এই কম্পিউটার ইতিমধ্যে আপনার অ্যাকাউন্টের সঙ্গে যুক্ত।</string>
+    <string name="pair_asks_phone_only">এই %1$s নিজে অনুমোদন সই করতে পারে না। আপনার ফোনে অনুমোদন করুন।</string>
     <string name="pair_check_code_lead">আপনার ফোন জিজ্ঞেস করছে আপনার %1$s এই কোডটি দেখাচ্ছে কি না:</string>
     <string name="pair_code_expired">এই কোডের মেয়াদ শেষ হয়েছে।</string>
     <string name="pair_device_name">এই %1$s-এ tafs</string>
