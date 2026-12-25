@@ -13730,7 +13730,7 @@ function whyKeeper(me: KIFFIdentity, deps: Deps, taf: Taf, session?: string): Wh
       console.log(JSON.stringify({ event: "coach_connection_refused", tenant: me.tenantID, run, call, refusal }));
       // A refusal for now (down, busy, "try again later") is no answer for later: when the person asks for the app again,
       // Coach asks the server again (14 Nov: a new chat's "try again" was answered from this note, and nothing was asked).
-      const again = refusalKind(refusal) === "later" ? " That was the server's answer then, not for later: if the person asks for this app again, make a new request, since its answer can change." : "";
+      const again = refusalKind(refusal, code) === "later" ? " That was the server's answer then, not for later: if the person asks for this app again, make a new request, since its answer can change." : "";
       // Only that chat's next message reads it: a new chat starts clean (18 Nov: a refusal from one chat went before the
       // next chat's first words, and Coach skipped its questions to connect at once).
       const chat = await chatOf(run);
