@@ -1155,6 +1155,8 @@ export const vi: Words = {
   start_button: "Bắt đầu",
   start_first_send: "Coach hỏi vân tay, khuôn mặt hoặc khóa truy cập của bạn trước khi bắt đầu, để trao cho Coach Card của nó, nên Coach chỉ có thể hành động trong phạm vi bạn phê duyệt.",
   plan_needed: "Hãy chọn một gói để bắt đầu.",
+  made_try_failed: (taf: string) => `${taf} đã được thiết lập, nhưng lần thử đầu tiên với ứng dụng của nó không thành công. Coach nói lý do trong cuộc trò chuyện này.`,
+  made_not_tried: (taf: string) => `${taf} đã được thiết lập. Lần chạy đầu tiên của nó là lần đầu dùng ứng dụng.`,
   handover_not_finished: "Coach chưa trao xong",
   cts_title: "Trao công cụ cho Coach",
   cts_intro: "Coach cần chúng để chăm sóc các taf của bạn.",

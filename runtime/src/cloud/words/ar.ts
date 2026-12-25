@@ -1162,6 +1162,8 @@ export const ar: Partial<Words> = {
   start_button: "بدء",
   start_first_send: "يطلب Coach بصمتك أو وجهك أو مفتاح المرور قبل أن يبدأ، لمنح Coach الـ Card الخاصة به، فلا يتصرف إلا ضمن ما توافق عليه.",
   plan_needed: "اختر خطة لبدئه.",
+  made_try_failed: (taf: string) => `أُعدّ ${taf}، لكن محاولته الأولى مع تطبيقه لم تنجح. يوضّح Coach السبب في هذه المحادثة.`,
+  made_not_tried: (taf: string) => `أُعدّ ${taf}. تشغيله الأول هو أول ما يستخدم تطبيقه.`,
   handover_not_finished: "لم يكتمل تسليم Coach",
   cts_title: "منح Coach أدواته",
   cts_intro: "يحتاج Coach هذه للعناية بالـ tafs الخاصة بك.",

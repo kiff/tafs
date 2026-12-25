@@ -1163,6 +1163,8 @@ export const fr: Words = {
   start_button: "Commencer",
   start_first_send: "Coach demande votre empreinte, votre visage ou votre clé d'accès avant de démarrer, pour donner sa Card à Coach : ainsi, il ne peut agir que dans ce que vous approuvez.",
   plan_needed: "Choisissez un forfait pour le lancer.",
+  made_try_failed: (taf: string) => `${taf} est configuré, mais son premier essai sur son app n'a pas marché. Coach dit pourquoi dans ce chat.`,
+  made_not_tried: (taf: string) => `${taf} est configuré. Sa première exécution est la première à utiliser son app.`,
   handover_not_finished: "la transmission par Coach n'a pas été terminée",
   cts_title: "Donner ses outils à Coach",
   cts_intro: "Coach en a besoin pour s'occuper de vos tafs.",

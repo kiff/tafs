@@ -604,6 +604,11 @@ export interface Taf {
    * version is live (stillRefused), or it's started.
    */
   lookRefused?: { look: Look; at: string; why: string; version: number };
+  /**
+   * What its first try on its app came to, for Coach's card for it, whose words were written before (markMade): `failed`, its
+   * app refused its look or its check can't read the answer; `none`, nothing was tried. Absent once its app answered.
+   */
+  firstLook?: "failed" | "none";
   /** Its first check couldn't read the app, so its schedule runs as plain timing without one: when, and why. */
   checkDropped?: { at: string; why: string; check?: Check };
   /**
@@ -2650,11 +2655,16 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     const none = !workCheck && (body.look as { none?: unknown } | undefined)?.none === true;
     const seen = look && await firstLook(me.tenantID, tafID, look, deps);
     const refusal = seen?.fault?.refused ? seen.fault.why : undefined;
-    const kept = refusal ? await changeTaf(me.tenantID, tafID, (cur) => ({ ...cur, lookRefused: { look: look!, at: (deps.now?.() ?? new Date()).toISOString(), why: refusal, version: 1 } }), deps) : taf;
+    const came = seen ? lookCameTo(seen) : none ? "none" as const : undefined;
+    const kept = came ? await changeTaf(me.tenantID, tafID, (cur) => ({ ...cur, firstLook: came,
+      ...(refusal ? { lookRefused: { look: look!, at: (deps.now?.() ?? new Date()).toISOString(), why: refusal, version: 1 } } : {}) }), deps) : taf;
     return { taf: await view(kept, me, deps), session: null, ...(seen ? lookSaid(look!.tool, seen, true) : none ? { not_ready: NOTHING_TO_LOOK_AT } : {}) };
   }
   // One that goes to work now looks once too, before anything runs.
-  const seen = look && lookSaid(look.tool, await firstLook(me.tenantID, tafID, look, deps), false);
+  const saw = look && await firstLook(me.tenantID, tafID, look, deps);
+  const seen = saw && lookSaid(look.tool, saw, false);
+  const came = saw && lookCameTo(saw);
+  if (came) await keepFirstLook(me.tenantID, tafID, came, deps);
   // It runs once now as well, unless it works from its chat: then it waits for the owner. Its schedule fires
   // once, through kiff/agents' trigger: a checked taf's first check hands it the open queue (`first: "all"`),
   // and an empty queue starts no run, which is no failure: the answer then has no session.
@@ -2662,6 +2672,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   const plan = token ? await planNeeded(token, deps, lang ?? ownerLang) : {};
   if (unscheduled || plan.plan_needed) return { taf: await view(taf, me, deps), session: null, ...plan, ...seen };
   const first = await firstFiring(me.tenantID, taf, { cron, timezone, kickoff: job.kickoff }, deps, lang ?? ownerLang);
+  if (first.said.outcome === "failed_check" && came !== "failed") await keepFirstLook(me.tenantID, tafID, "failed", deps);
   return { taf: await view(first.taf, me, deps), ...first.said, ...seen };
 }
 
@@ -2704,6 +2715,14 @@ async function firstLook(tenant: string, id: string, look: Look, deps: Deps, tri
   }
 }
 
+/** What a first look came to, as the taf keeps it for its card (Taf.firstLook); undefined when its app answered. */
+const lookCameTo = ({ fault }: FirstLook): Taf["firstLook"] => (fault && (fault.refused || fault.misfit ? "failed" : "none"));
+
+/** Keeps what a new taf's first try on its app came to. The taf is made either way: not kept, its card says what Coach wrote. */
+async function keepFirstLook(tenant: string, id: string, came: "failed" | "none", deps: Deps): Promise<void> {
+  await changeTaf(tenant, id, (cur) => ({ ...cur, firstLook: came }), deps).catch((err) => console.error(`first look kept, ${id}: ${errorKind(err)}`));
+}
+
 /** What Coach reads of a look its app didn't answer: never a reason to call the taf ready. */
 const notReady = (tool: string, l: LookFault, waits: boolean): string => l.misfit
   ? `its app answered its first look, ${tool}, but its check can't find its work in the answer: ${l.why}. The app is fine and its person has nothing to do: put the check right in a new version before you say it's ready.`
@@ -2741,7 +2760,9 @@ async function stillRefused(tenant: string, taf: Taf, version: number, deps: Dep
   if (same && now.getTime() - Date.parse(was.at) < LOOK_AGAIN_MS) return true;
   const seen = same ? (await firstLook(tenant, taf.id, was.look, deps, 1)).fault : undefined;
   const refused = seen !== undefined && !seen.gone && !seen.misfit;
-  await changeTaf(tenant, taf.id, ({ lookRefused: _was, ...cur }) => refused ? { ...cur, lookRefused: { ...was, at: now.toISOString(), ...(seen.refused ? { why: seen.why } : {}) } } : cur, deps)
+  await changeTaf(tenant, taf.id, ({ lookRefused: _was, firstLook, ...cur }) => refused
+    ? { ...cur, ...(firstLook ? { firstLook } : {}), lookRefused: { ...was, at: now.toISOString(), ...(seen.refused ? { why: seen.why } : {}) } }
+    : { ...cur, ...(seen ? { firstLook } : {}) }, deps)
     .catch((err) => console.error(`look kept ${taf.id}: ${errorKind(err)}`));
   return refused;
 }
@@ -5119,7 +5140,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   await markConnected(me.tenantID, shown, deps, lang);
   waysQuestionWords(shown, lang);
   await markPlanNeeded(me.tenantID, shown, deps, lang);
-  await markRewords(me.tenantID, shown, deps, lang);
+  await markMade(me.tenantID, shown, deps, lang);
   const last = messages.slice(-CHAT.maxThread);
   // The site each of the person's messages to Coach or a taf went with (PAGE), and which answers came from a turn that read
   // a page (`page_turn`): tafs cloud's record of the host, never the page. One read per run in view and one of the old
@@ -5519,18 +5540,26 @@ async function markPlanNeeded(tenant: string, components: ThreadComponent[], dep
   }
 }
 
-/** Coach's card for a version says what Versions says of it: beside its note, that the taf's instructions change (rewordNote). */
-async function markRewords(tenant: string, components: ThreadComponent[], deps: Deps, lang: Lang): Promise<void> {
+/**
+ * Coach wrote a result's card before tafs cloud made what it names, so what's known since is said on it, in the reader's
+ * language. For a version, what Versions says of it: beside its note, that the taf's instructions change (rewordNote). For a
+ * new taf whose first try on its app failed, or was never made, that, in place of Coach's words that it's ready.
+ */
+async function markMade(tenant: string, components: ThreadComponent[], deps: Deps, lang: Lang): Promise<void> {
   const made = components.flatMap((c) => {
     const card = c.component as { type?: unknown; taf?: { note?: unknown; improves?: unknown; agent?: unknown } } | undefined;
-    const version = c.answer?.outcome && "version" in c.answer.outcome ? c.answer.outcome.version : undefined;
-    return card?.type === "result" && card.taf && typeof version === "number" ? [{ c, card, of: card.taf, version }] : [];
+    return card?.type === "result" && c.answer?.outcome ? [{ c, card, outcome: c.answer.outcome }] : [];
   });
   if (!made.length) return;
   const tafs = await deps.tafs.list(tenant), w = wordsIn(lang);
-  for (const { c, card, of, version } of made) {
-    const taf = tafs.find((t) => t.id === of.improves || (!!of.agent && t.kiffAgent === of.agent));
-    if (taf?.rewords?.includes(version)) c.component = { ...card, taf: { ...of, note: rewordNote(str(of.note), version, taf, w) } } as typeof c.component;
+  for (const { c, card, outcome } of made) {
+    if ("taf_id" in outcome) {
+      const taf = tafs.find((t) => t.id === outcome.taf_id);
+      if (taf?.firstLook) c.component = { ...card, text: taf.firstLook === "failed" ? w.made_try_failed(taf.name) : w.made_not_tried(taf.name) } as typeof c.component;
+    } else if ("version" in outcome && card.taf) {
+      const of = card.taf, taf = tafs.find((t) => t.id === of.improves || (!!of.agent && t.kiffAgent === of.agent));
+      if (taf?.rewords?.includes(outcome.version)) c.component = { ...card, taf: { ...of, note: rewordNote(str(of.note), outcome.version, taf, w) } } as typeof c.component;
+    }
   }
 }
 
@@ -18665,6 +18694,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
       ...(typeof taf.recipe === "string" ? { recipe: taf.recipe } : {}),
     }, me, deps, undefined, undefined, words, !counted);
     const id = (out.taf as { id: string }).id;
+    if (counted && out.outcome !== "failed_check") await keepFirstLook(tenant, id, "none", deps);
     // The answer to a result carries only the taf's id, so a first check that couldn't read reaches Coach as a line
     // it reads with the owner's next message: Coach drafted that check, and fixes it.
     if (out.outcome === "failed_check" && deps.coach) {

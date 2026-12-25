@@ -1155,6 +1155,8 @@ export const tr: Words = {
   start_button: "Başlat",
   start_first_send: "Coach başlamadan önce, Coach'a Card'ını vermek için parmak izinizi, yüzünüzü veya geçiş anahtarınızı ister; böylece yalnızca onayladığınız sınırlar içinde hareket edebilir.",
   plan_needed: "Başlatmak için bir plan seçin.",
+  made_try_failed: (taf: string) => `${taf} kuruldu, ama uygulamasındaki ilk denemesi işe yaramadı. Coach nedenini bu sohbette söylüyor.`,
+  made_not_tried: (taf: string) => `${taf} kuruldu. Uygulamasını ilk kez ilk çalışmasında kullanacak.`,
   handover_not_finished: "Coach'un teslimi tamamlanmadı",
   cts_title: "Coach'a araçlarını verin",
   cts_intro: "Coach'un taf'larınıza göz kulak olması için bunlara ihtiyacı var.",

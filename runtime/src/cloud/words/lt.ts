@@ -1155,6 +1155,8 @@ export const lt: Words = {
   start_button: "Pradėti",
   start_first_send: "Prieš pradėdamas Coach paprašo jūsų piršto atspaudo, veido ar slaptarakčio, kad duotų Coach jo Card, todėl jis gali veikti tik tiek, kiek patvirtinate.",
   plan_needed: "Pasirinkite planą, kad pradėtumėte.",
+  made_try_failed: (taf: string) => `${taf} nustatytas, bet pirmas jo bandymas su programa nepavyko. Coach šiame pokalbyje pasako kodėl.`,
+  made_not_tried: (taf: string) => `${taf} nustatytas. Jo pirmas paleidimas pirmą kartą naudos programą.`,
   handover_not_finished: "Coach perdavimas nebaigtas",
   cts_title: "Suteikite Coach jo įrankius",
   cts_intro: "Coach jų reikia, kad prižiūrėtų jūsų taf.",

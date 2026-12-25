@@ -1160,6 +1160,8 @@ export const he: Partial<Words> = {
   start_button: "התחלה",
   start_first_send: "Coach מבקש את טביעת האצבע, הפנים או מפתח הגישה שלך לפני שהוא מתחיל, כדי לתת ל-Coach את ה-Card שלו, כך שיוכל לפעול רק במסגרת מה שאישרת.",
   plan_needed: "יש לבחור תוכנית כדי להפעיל אותו.",
+  made_try_failed: (taf: string) => `${taf} הוגדר, אבל הניסיון הראשון שלו עם האפליקציה לא הצליח. Coach מסביר למה בצ'אט הזה.`,
+  made_not_tried: (taf: string) => `${taf} הוגדר. ההרצה הראשונה שלו היא הראשונה שמשתמשת באפליקציה.`,
   handover_not_finished: "ההעברה של Coach לא הסתיימה",
   cts_title: "מתן הכלים ל-Coach",
   cts_intro: "Coach צריך את אלה כדי לטפל ב-tafs שלך.",

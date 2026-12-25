@@ -1160,6 +1160,8 @@ export const ur: Partial<Words> = {
   start_button: "شروع کریں",
   start_first_send: "شروع کرنے سے پہلے Coach آپ کا فنگر پرنٹ، چہرہ یا پاس کی مانگتا ہے، تاکہ Coach کو اس کا Card دیا جائے اور یہ صرف آپ کی منظوری کے اندر عمل کر سکے۔",
   plan_needed: "اسے شروع کرنے کے لیے ایک پلان چنیں۔",
+  made_try_failed: (taf: string) => `${taf} سیٹ اپ ہو گیا ہے، لیکن اپنی ایپ پر اس کی پہلی کوشش کامیاب نہیں ہوئی۔ Coach اس چیٹ میں وجہ بتاتا ہے۔`,
+  made_not_tried: (taf: string) => `${taf} سیٹ اپ ہو گیا ہے۔ اس کی پہلی بار چلنا ہی اس کی ایپ کا پہلا استعمال ہے۔`,
   handover_not_finished: "Coach کی حوالگی مکمل نہیں ہوئی",
   cts_title: "Coach کو اس کے ٹولز دیں",
   cts_intro: "آپ کے tafs کی دیکھ بھال کے لیے Coach کو ان کی ضرورت ہے۔",

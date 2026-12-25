@@ -910,6 +910,13 @@ after it, on Versions and on Coach's card, in the reader's language. That's foun
 made (`rewords`), and it's served in `note`, so every app shows it. A rule that Coach adds of its own goes in that note as
 well, since it's what the person reads before they approve.
 
+### What a new taf's card says of its first try
+
+Coach writes a new taf's card before tafs cloud makes the taf and looks at its app once. Where that first try failed (the app
+refused the look, or the check can't read its answer), or where nothing was tried, the card says that in place of Coach's
+words, in the reader's language, on every app (`markMade`). What it came to is kept on the taf (`firstLook`), and goes when
+its app answers a later look. Why it failed is Coach's to say, in the same chat: the card gives no reason of its own.
+
 **Whose name the person said** is shown to Coach as a fact (`named.ts`). tafs cloud looks for each taf's own name, whole and
 letter for letter, in what was written in this chat since the last taf made in it: `tafs_state` marks those named, and
 `taf_check` lists them when Coach asks for another. Coach judges which taf they mean, and asks when two could be meant.

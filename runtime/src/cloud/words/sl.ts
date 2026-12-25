@@ -1155,6 +1155,8 @@ export const sl: Words = {
   start_button: "Zaženi",
   start_first_send: "Preden Coach začne, vpraša za vaš prstni odtis, obraz ali ključ za dostop, da Coachu da njegovo Card, tako da lahko deluje le v okviru tega, kar odobrite.",
   plan_needed: "Za zagon izberite paket.",
+  made_try_failed: (taf: string) => `${taf} je nastavljen, a njegov prvi poskus z aplikacijo ni uspel. Coach v tem klepetu pove, zakaj.`,
+  made_not_tried: (taf: string) => `${taf} je nastavljen. Njegov prvi zagon je prvi, ki uporabi aplikacijo.`,
   handover_not_finished: "Coachova predaja ni bila dokončana",
   cts_title: "Dajte Coach njegova orodja",
   cts_intro: "Coach jih potrebuje, da skrbi za vaše tafe.",

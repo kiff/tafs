@@ -1163,6 +1163,8 @@ export const ja: Words = {
   start_button: "開始",
   start_first_send: "Coach は始まる前に、Coach に Card を渡すため、指紋、顔、またはパスキーを求めます。Coach は承認した範囲でしか動けません。",
   plan_needed: "開始するにはプランを選択してください。",
+  made_try_failed: (taf: string) => `${taf}は設定されましたが、アプリでの最初の試行はうまくいきませんでした。理由はこのチャットでCoachが説明しています。`,
+  made_not_tried: (taf: string) => `${taf}は設定されました。アプリを使うのは最初の実行が初めてです。`,
   handover_not_finished: "Coach の引き渡しが完了しませんでした",
   cts_title: "Coachにツールを渡す",
   cts_intro: "Coachがtafsを管理するには、これらが必要です。",

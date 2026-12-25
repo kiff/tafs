@@ -1155,6 +1155,8 @@ export const th: Words = {
   start_button: "เริ่ม",
   start_first_send: "Coach จะขอลายนิ้วมือ ใบหน้า หรือพาสคีย์ของคุณก่อนเริ่ม เพื่อมอบ Card ให้ Coach Coach จึงทำได้เฉพาะภายในสิ่งที่คุณอนุมัติ",
   plan_needed: "เลือกแพ็กเกจเพื่อเริ่ม",
+  made_try_failed: (taf: string) => `ตั้งค่า ${taf} แล้ว แต่การลองใช้แอปครั้งแรกไม่สำเร็จ Coach บอกเหตุผลไว้ในแชทนี้`,
+  made_not_tried: (taf: string) => `ตั้งค่า ${taf} แล้ว การทำงานครั้งแรกจะเป็นครั้งแรกที่ใช้แอปของมัน`,
   handover_not_finished: "การส่งมอบของ Coach ยังไม่เสร็จ",
   cts_title: "ให้เครื่องมือแก่ Coach",
   cts_intro: "Coach ต้องใช้สิ่งเหล่านี้เพื่อดูแล taf ของคุณ",

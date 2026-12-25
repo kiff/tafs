@@ -1155,6 +1155,8 @@ export const hr: Words = {
   start_button: "Pokreni",
   start_first_send: "Coach traži vaš otisak prsta, lice ili pristupni ključ prije nego što počne, da Coachu da njegov Card, pa može djelovati samo u okviru onoga što odobrite.",
   plan_needed: "Odaberite plan da biste počeli.",
+  made_try_failed: (taf: string) => `${taf} je postavljen, ali njegov prvi pokušaj s aplikacijom nije uspio. Coach u ovom razgovoru kaže zašto.`,
+  made_not_tried: (taf: string) => `${taf} je postavljen. Njegovo prvo pokretanje prvo je koje koristi aplikaciju.`,
   handover_not_finished: "Coachova predaja nije dovršena",
   cts_title: "Dajte Coachu njegove alate",
   cts_intro: "Coach ih treba da bi se brinuo o vašim tafovima.",

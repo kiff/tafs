@@ -1155,6 +1155,8 @@ export const id: Words = {
   start_button: "Mulai",
   start_first_send: "Coach meminta sidik jari, wajah, atau kunci sandi Anda sebelum mulai, untuk memberi Coach Card-nya, sehingga Coach hanya bisa bertindak dalam batas yang Anda setujui.",
   plan_needed: "Pilih paket untuk memulainya.",
+  made_try_failed: (taf: string) => `${taf} sudah disiapkan, tetapi percobaan pertamanya pada aplikasinya tidak berhasil. Coach menjelaskan alasannya di chat ini.`,
+  made_not_tried: (taf: string) => `${taf} sudah disiapkan. Proses pertamanya adalah yang pertama memakai aplikasinya.`,
   handover_not_finished: "penyerahan dari Coach belum selesai",
   cts_title: "Beri Coach alatnya",
   cts_intro: "Coach membutuhkannya untuk mengurus taf Anda.",

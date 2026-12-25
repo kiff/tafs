@@ -700,4 +700,6 @@ export const ptBR: Partial<Words> = {
   pl_claim: "Reservar: obtém o número para a porta de telefone deste taf, só depois que você aprovar a reserva no Card dele.",
   pl_release: "Liberar: devolve esse número, só depois que você aprovar. Não dá para desfazer.",
   suggest_label: (term) => `Sugestão do Coach: ${term}`,
+  made_try_failed: (taf: string) => `${taf} está configurado, mas a primeira tentativa com o app não deu certo. O Coach diz por quê neste chat.`,
+  made_not_tried: (taf: string) => `${taf} está configurado. A primeira execução é a primeira que usa o app.`,
 };

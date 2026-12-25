@@ -1163,6 +1163,8 @@ export const pt: Words = {
   start_button: "Começar",
   start_first_send: "O Coach pede a sua impressão digital, o seu rosto ou a sua chave de acesso antes de começar, para dar ao Coach o seu Card, para que só possa agir dentro do que aprova.",
   plan_needed: "Escolha um plano para o pôr a funcionar.",
+  made_try_failed: (taf: string) => `O ${taf} está configurado, mas a primeira tentativa com a app não resultou. O Coach diz porquê neste chat.`,
+  made_not_tried: (taf: string) => `O ${taf} está configurado. A primeira execução é a primeira que usa a app.`,
   handover_not_finished: "a passagem do Coach não foi concluída",
   cts_title: "Dê ao Coach as suas ferramentas",
   cts_intro: "O Coach precisa delas para cuidar dos seus tafs.",

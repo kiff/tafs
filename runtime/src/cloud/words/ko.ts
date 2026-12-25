@@ -1160,6 +1160,8 @@ export const ko: Words = {
   start_button: "시작",
   start_first_send: "Coach는 시작하기 전에 Coach에게 Card를 주기 위해 지문, 얼굴 또는 패스키를 요청하므로, Coach는 승인한 범위 안에서만 움직일 수 있습니다.",
   plan_needed: "시작하려면 요금제를 선택하세요.",
+  made_try_failed: (taf: string) => `${taf}은(는) 설정되었지만 앱에서의 첫 시도가 되지 않았습니다. 이유는 이 채팅에서 Coach가 설명합니다.`,
+  made_not_tried: (taf: string) => `${taf}은(는) 설정되었습니다. 첫 실행에서 앱을 처음 사용합니다.`,
   handover_not_finished: "Coach의 전달이 완료되지 않았습니다",
   cts_title: "Coach에게 도구 주기",
   cts_intro: "Coach가 내 tafs를 관리하려면 이 도구가 필요합니다.",

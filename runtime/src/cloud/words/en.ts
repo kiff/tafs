@@ -1324,6 +1324,10 @@ export const en = {
   // True on both paths: there, the button starts Coach, not the first message.
   start_first_send: "Coach asks for your fingerprint, face or passkey before it starts, to give Coach its Card, so it can act only within what you approve.",
   plan_needed: "Choose a plan to start it.",
+  /** Coach's card for a new taf, in place of its own words, when the taf's first try on its app failed: Coach's message says why. */
+  made_try_failed: (taf: string) => `${taf} is set up, but its first try on its app didn't work. Coach says why in this chat.`,
+  /** The same card when nothing was tried on its app before Coach handed it over. */
+  made_not_tried: (taf: string) => `${taf} is set up. Its first run is the first that uses its app.`,
   /** A result Coach handed over that a field of its own kept from being made, past the hand-over's hold: after "{name} wasn't set up:". */
   handover_not_finished: "Coach's hand-over wasn't finished",
   cts_title: "Give Coach its tools",

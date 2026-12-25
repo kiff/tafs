@@ -1155,6 +1155,8 @@ export const lv: Words = {
   start_button: "Sākt",
   start_first_send: "Pirms sākšanas Coach prasa tavu pirkstu nospiedumu, seju vai piekļuves atslēgu, lai dotu Coach tā Card, tāpēc tas var rīkoties tikai tajās robežās, ko tu apstiprini.",
   plan_needed: "Izvēlies plānu, lai sāktu.",
+  made_try_failed: (taf: string) => `${taf} ir iestatīts, bet tā pirmais mēģinājums ar lietotni neizdevās. Coach šajā čatā pasaka, kāpēc.`,
+  made_not_tried: (taf: string) => `${taf} ir iestatīts. Tā pirmā palaišana ir pirmā, kas izmanto lietotni.`,
   handover_not_finished: "Coach nodošana netika pabeigta",
   cts_title: "Dod Coach tā rīkus",
   cts_intro: "Coach tie vajadzīgi, lai pieskatītu tavus taf.",

@@ -1163,6 +1163,8 @@ export const pl: Words = {
   start_button: "Zacznij",
   start_first_send: "Coach prosi o odcisk palca, twarz lub klucz dostępu, zanim zacznie, aby dać Coachowi jego Card, więc może działać tylko w granicach tego, co zatwierdzisz.",
   plan_needed: "Wybierz plan, aby go uruchomić.",
+  made_try_failed: (taf: string) => `${taf} jest skonfigurowany, ale jego pierwsza próba z aplikacją się nie udała. Coach wyjaśnia dlaczego w tym czacie.`,
+  made_not_tried: (taf: string) => `${taf} jest skonfigurowany. Jego pierwsze uruchomienie jest pierwszym, które używa aplikacji.`,
   handover_not_finished: "przekazanie przez Coacha nie zostało dokończone",
   cts_title: "Daj Coachowi jego narzędzia",
   cts_intro: "Coach potrzebuje ich, żeby zajmować się Twoimi tafami.",

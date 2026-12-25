@@ -1155,6 +1155,8 @@ export const zhHant: Words = {
   start_button: "啟動",
   start_first_send: "Coach 開始前會請您提供指紋、臉孔或通行密鑰，以把 Card 交給 Coach，因此 Coach 只能在您核准的範圍內行動。",
   plan_needed: "請選擇方案以啟動。",
+  made_try_failed: (taf: string) => `${taf} 已設定完成，但第一次試用它的 App 沒有成功。Coach 在這個聊天中說明原因。`,
+  made_not_tried: (taf: string) => `${taf} 已設定完成。它第一次執行時才會第一次使用它的 App。`,
   handover_not_finished: "Coach 尚未完成交還",
   cts_title: "把工具交給 Coach",
   cts_intro: "Coach 需要這些工具來照看您的 taf。",

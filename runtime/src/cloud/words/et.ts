@@ -1155,6 +1155,8 @@ export const et: Words = {
   start_button: "Alusta",
   start_first_send: "Coach küsib enne alustamist sinu sõrmejälge, nägu või pääsuvõtit, et anda Coachile tema Card, nii et ta saab tegutseda ainult selle piires, mida sa kinnitad.",
   plan_needed: "Alustamiseks vali pakett.",
+  made_try_failed: (taf: string) => `${taf} on seadistatud, aga selle esimene katse rakendusega ei õnnestunud. Coach ütleb selles vestluses, miks.`,
+  made_not_tried: (taf: string) => `${taf} on seadistatud. Selle esimene käivitus on esimene, mis rakendust kasutab.`,
   handover_not_finished: "Coachi üleandmine jäi lõpetamata",
   cts_title: "Anna Coachile selle tööriistad",
   cts_intro: "Coach vajab neid, et sinu tafe hoolega hoida.",

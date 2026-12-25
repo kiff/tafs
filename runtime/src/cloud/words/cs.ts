@@ -1155,6 +1155,8 @@ export const cs: Words = {
   start_button: "Spustit",
   start_first_send: "Než Coach začne, požádá o otisk prstu, obličej nebo přístupový klíč, aby dal Coachovi jeho Card, takže může jednat jen v rámci toho, co schválíte.",
   plan_needed: "Vyberte tarif, abyste to mohli spustit.",
+  made_try_failed: (taf: string) => `${taf} je nastavený, ale jeho první pokus s aplikací se nepovedl. Coach v tomto chatu píše proč.`,
+  made_not_tried: (taf: string) => `${taf} je nastavený. Aplikaci poprvé použije až při svém prvním běhu.`,
   handover_not_finished: "předání od Coache nebylo dokončeno",
   cts_title: "Dejte Coach jeho nástroje",
   cts_intro: "Coach je potřebuje, aby se staral o vaše tafy.",
