@@ -51,7 +51,7 @@ import { baseLanguage, brandWordsIn, hasOwnWords, type ConnectRoute, LANGUAGES, 
 import { lineWhereNoWordsAre, NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
-import { dayIn, DOES, doorFor, heardThrough, knobOf, type KnobSetting, recipeOf, settingWords, SLACK_DOOR_EVENTS, type WaitOnOwner, waitsOnOwner } from "./knob.js";
+import { dayIn, DOES, doorFor, heardThrough, knobOf, type KnobSetting, recipeOf, sameDial, settingWords, SLACK_DOOR_EVENTS, type WaitOnOwner, waitsOnOwner } from "./knob.js";
 import { goOnWith, wantsSignature } from "./go-on.js";
 import { fromOf, handedByOf, requestDetail } from "./request.js";
 import { cardsResult, checkedResult, countedLine, threadResult, type ThreadResult } from "./result.js";
@@ -9865,7 +9865,7 @@ function keepBothOf(v: unknown): string[] | undefined {
   return apps.length ? apps : undefined;
 }
 
-async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf: Taf, deps: Deps, event?: HTTPEvent, said?: NewWords, agreed?: AgreedFor): Promise<{ version: number }> {
+async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf: Taf, deps: Deps, event?: HTTPEvent, said?: NewWords, agreed?: AgreedFor, dial?: KnobSetting): Promise<{ version: number }> {
   const note = str(body.note).trim();
   if (!note || note.length > VERSION_NOTE) throw new HTTPError(400, `say what changed in 1 to ${VERSION_NOTE} characters`);
   const notesSent = body.notes === undefined || body.notes === null ? undefined : str(body.notes).trim();
@@ -9918,7 +9918,12 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   const how = body.how === undefined || body.how === null ? (taf.job === CUSTOM ? base?.how : undefined) : str(body.how).trim();
   if (how !== undefined && taf.job !== CUSTOM) throw new HTTPError(409, "a starter job's taf works from its job's own instructions: only a taf with its own job takes how");
   if (how !== undefined && (!how || how.length > VERSION_NOTES)) throw new HTTPError(400, `its job's instructions are 1 to ${VERSION_NOTES} characters`);
-  const actionResults = Array.isArray(body.actionResults) ? await vendorPlaces(body.actionResults, me, taf, deps) : taf.actionResults;
+  // Its dial: the one this change sets, else the one it was built on that isn't installed yet. With neither, it has none of
+  // its own: its hours and places are the live version's when it's installed (goLive).
+  const own = dial ?? base?.dial;
+  const placed = Array.isArray(body.actionResults) ? await vendorPlaces(body.actionResults, me, taf, deps) : undefined;
+  const dialed = own && placed ? { ...own, results: [...own.results.filter((p) => typeof p === "string"), ...placed] } : own;
+  const actionResults = placed ?? (dialed ? dialed.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults);
   let writesFor: string | undefined;
   try { writesFor = writesForOf(body.writes_for); } catch (err) { throw new HTTPError(400, (err as Error).message); }
   // What it works from, set by this version (the full list): its definition names each by id, for every run.
@@ -9975,7 +9980,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   const n = await agentsCall(() => deps.agents.createVersion(me.tenantID, taf.id, { definition: def, note, by: "setup", by_kind: "agent", ...(draft ? { draft } : {}) }));
   // Whether it's told something else than the live one, from the texts themselves: Coach's note may say that nothing changes.
   const rewords = (notes ?? taf.ownerNotes ?? "").trim() !== (taf.ownerNotes ?? "").trim() || (how ?? taf.work?.instructions ?? "").trim() !== (taf.work?.instructions ?? "").trim();
-  if (from || tryWith || summary || kept || browse || keepBoth || how || base || ownWords || rewords || agreed) {
+  if (from || tryWith || summary || kept || browse || keepBoth || how || base || ownWords || rewords || agreed || dialed) {
     // Kept so the same result hands over this version again, with what to
     // try it with and what it does. A record that changed meanwhile is read again once.
     let written = false;
@@ -9992,10 +9997,12 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
       const howBy = how ? { ...(live !== undefined && cur.howBy?.[String(live)] === undefined ? { [String(live)]: cur.work?.instructions ?? "" } : {}), ...cur.howBy, [String(n)]: how } : undefined;
       // What its person wrote to Coach, with the live version's own kept too.
       const ownWordsBy = ownWords || cur.ownWords ? { ...(live !== undefined && cur.ownWords ? { [String(live)]: cur.ownWords } : {}), ...cur.ownWordsBy, ...(ownWords ? { [String(n)]: ownWords } : {}) } : undefined;
-      const next = { ...cur, ...(ownWordsBy ? { ownWordsBy } : {}), ...(agreed ? { agreedBy: withAgreed(cur, n, agreed) } : {}), ...(base ? { builtOn: { ...cur.builtOn, [String(n)]: base.n } } : {}), ...(rewords ? { rewords: [...new Set([...(cur.rewords ?? []), n])] } : {}), ...(howBy ? { howBy } : {}), ...(from ? { versionsFrom: { ...cur.versionsFrom, [from]: n } } : {}), ...(tryWith ? { tries: { ...cur.tries, [String(n)]: tryWith } } : {}), ...(summaries ? { summaries } : {}), ...(sourcesBy ? { sourcesBy } : {}), ...(browseBy ? { browseBy } : {}), ...(keepBoth ? { keepBothBy: { ...cur.keepBothBy, [String(n)]: keepBoth } } : {}) };
+      const next = { ...cur, ...(ownWordsBy ? { ownWordsBy } : {}), ...(agreed ? { agreedBy: withAgreed(cur, n, agreed) } : {}), ...(base ? { builtOn: { ...cur.builtOn, [String(n)]: base.n } } : {}), ...(rewords ? { rewords: [...new Set([...(cur.rewords ?? []), n])] } : {}), ...(howBy ? { howBy } : {}), ...(from ? { versionsFrom: { ...cur.versionsFrom, [from]: n } } : {}), ...(tryWith ? { tries: { ...cur.tries, [String(n)]: tryWith } } : {}), ...(summaries ? { summaries } : {}), ...(sourcesBy ? { sourcesBy } : {}), ...(browseBy ? { browseBy } : {}), ...(keepBoth ? { keepBothBy: { ...cur.keepBothBy, [String(n)]: keepBoth } } : {}), ...(dialed ? { knobs: { ...cur.knobs, [String(n)]: dialed } } : {}) };
       written = await deps.tafs.putIf(me.tenantID, next, cur);
     }
     if (agreed && !written) agreementNotKept(taf, n);
+    // A version whose own hours weren't kept would be installed on the live one's, and say otherwise.
+    if (dialed && !written) throw new HTTPError(503, `version ${n}'s hours weren't kept: the taf changed meanwhile, make the change again`);
   }
   return { version: n };
 }
@@ -10017,10 +10024,10 @@ function builtOnOf(n: number, taf: Taf, listed: readonly number[], w: ReturnType
 
 /**
  * The newest version of a taf, tried or not, and what it holds that a new version builds on when it doesn't say its own
- * (makeVersion): the owner's instructions as its definition has them, and its job instructions, summary, sources and
- * browse as the record keeps them by version (never its Card draft, which only its own switch confirms). Withdrawn versions are never a base. Undefined when none can be read.
+ * (makeVersion): the owner's instructions as its definition has them, and its job instructions, summary, sources,
+ * browse and dial as the record keeps them by version (never its Card draft, which only its own switch confirms). Withdrawn versions are never a base. Undefined when none can be read.
  */
-async function newestVersion(tenant: string, taf: Taf, deps: Deps): Promise<{ n: number; live: boolean; notes?: string; how?: string; summary?: string; sources?: Source[]; browse?: Browse } | undefined> {
+async function newestVersion(tenant: string, taf: Taf, deps: Deps): Promise<{ n: number; live: boolean; notes?: string; how?: string; summary?: string; sources?: Source[]; browse?: Browse; dial?: KnobSetting } | undefined> {
   // None yet (404) is no base. Any other failed read is a 503, never "no base": building on the live version alone is
   // what this guards against.
   const unread = (what: string) => (err: unknown) => {
@@ -10045,6 +10052,7 @@ async function newestVersion(tenant: string, taf: Taf, deps: Deps): Promise<{ n:
     ...(summary ? { summary } : {}),
     ...(taf.sourcesBy?.[k] !== undefined ? { sources: taf.sourcesBy[k] } : {}),
     ...(taf.browseBy?.[k] ? { browse: taf.browseBy[k] } : {}),
+    ...(taf.knobs?.[k] && !taf.knobs[k].kept ? { dial: taf.knobs[k] } : {}),
   };
 }
 
@@ -10114,7 +10122,7 @@ function versionSettings(taf: Taf, n: number): string[] {
     taf.sourcesBy?.[k] && !same(taf.sourcesBy[k], taf.work?.sources) ? "sources" : "",
     taf.browseBy?.[k] && !same(taf.browseBy[k], taf.browse) ? "browse" : "",
     taf.keepBothBy?.[k]?.length ? "keep_both" : "",
-    taf.knobs?.[k] ? "dial" : "",
+    taf.knobs?.[k] && !sameDial(taf.knobs[k], taf.knobs[String(taf.knobApplied)]) ? "dial" : "",
   ].filter(Boolean);
 }
 
@@ -10702,8 +10710,10 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
   });
   const followUps = await deps.agents.listSchedules(me.tenantID, taf.id)
     .then((all) => all.filter((s) => s.follow_up && s.id.startsWith("fu-") && s.enabled && s.at && Date.parse(s.at) > now.getTime()), () => []);
-  // The newest dial change made after the live version and not yet live: it waits for the owner.
-  const pending = Object.keys(taf.knobs ?? {}).map(Number).filter((n) => live === undefined || n > live).sort((a, b) => b - a)[0];
+  // The newest dial change made after the live version and not yet live: it waits for the owner. One that does what the
+  // live one does changes nothing, so nothing waits.
+  const waiting = (n: number) => !taf.knobs![String(n)]!.kept && !sameDial(taf.knobs![String(n)], live !== undefined ? taf.knobs![String(live)] : undefined);
+  const pending = Object.keys(taf.knobs ?? {}).map(Number).filter((n) => (live === undefined || n > live) && waiting(n)).sort((a, b) => b - a)[0];
   // ?version=N shows a dial change not yet live, so the next − or + builds on it instead of on the live dial.
   const asked = new URLSearchParams(event.rawQueryString ?? "").get("version");
   const shown = asked !== null ? Number(asked) : undefined;
@@ -10993,13 +11003,8 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   const zone = (!event && body.wakes !== undefined ? await keptPersonZone(me.tenantID, me.subject, deps, session) : undefined)
     ?? latest?.zone ?? await scheduleZone(me.tenantID, taf, deps);
   const words = settingWords({ wakes, busy, results, zone, ...(check ? { check } : {}) });
-  const actionResults = results.filter((p): p is VendorPlace => typeof p !== "string");
-  const { version } = await makeVersion({ note: oneLine(`The dial: ${words.join("; ")}`, VERSION_NOTE), actionResults }, me, taf, deps, event);
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const cur = await deps.tafs.get(me.tenantID, taf.id);
-    if (!cur) break;
-    if (await deps.tafs.putIf(me.tenantID, { ...cur, knobs: { ...cur.knobs, [String(version)]: { wakes, busy, results, zone, ...(what?.length ? { what } : {}), ...(why ? { why } : {}), ...(check ? { check } : {}) } } }, cur)) break;
-  }
+  const { version } = await makeVersion({ note: oneLine(`The dial: ${words.join("; ")}`, VERSION_NOTE) }, me, taf, deps, event, undefined, undefined,
+    { wakes, busy, results, zone, ...(what?.length ? { what } : {}), ...(why ? { why } : {}), ...(check ? { check } : {}) });
   return { version, words };
 }
 

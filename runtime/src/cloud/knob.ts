@@ -5,7 +5,7 @@
  */
 import type { Schedule } from "./agents.js";
 import type { ResultPlace } from "./handler.js";
-import { triggerOnly, type Check, plannedOf, type Trigger, triggerOf, triggerWords, placedWords, hasHour, onceOver, sameAppEvent } from "./triggers.js";
+import { canonical, triggerOnly, type Check, plannedOf, type Trigger, triggerOf, wakeOf, triggerWords, placedWords, hasHour, onceOver, sameAppEvent } from "./triggers.js";
 import { placeWords, type VendorPlace } from "./places.js";
 import { timeIn } from "./work.js";
 import { placeOfZone } from "./zonetime.js";
@@ -26,6 +26,18 @@ export interface KnobSetting {
   zone?: string;
   /** The read each of its schedules makes first (triggers.ts, `Check`): kept from version to version, applied when the version goes live. */
   check?: Check;
+  /**
+   * What a version ran with, written down as another one took its place, so going back to it brings that back. Nobody asked
+   * for it as a change, so a version built on this one doesn't take it: its hours follow the live one's.
+   */
+  kept?: true;
+}
+
+/** Whether two dials do the same: what wakes the taf, when and where, what it reads first, and where its results go. */
+export function sameDial(a: KnobSetting | undefined, b: KnobSetting | undefined): boolean {
+  // An app event is the same one before and after planque's subscription is written on it.
+  const does = (k: KnobSetting) => canonical({ wakes: k.wakes.map((t) => { const { subscription: _, ...own } = triggerOnly(t); return own; }), busy: k.busy, results: k.results, zone: k.zone ?? null, check: k.check ?? null });
+  return a === b || (!!a && !!b && does(a) === does(b));
 }
 
 /** One stop on a ring. */
@@ -278,7 +290,7 @@ export function knobOf(input: KnobInput): Knob {
       look: d.knocks ? "knock" : d.resting && d.open ? "resting" : d.open ? "open" : "closed" });
   }
   // The dial's triggers: as the live version set them, or the taf's own schedule read back.
-  const fromSchedule = !k.unscheduled && k.schedule ? triggerOf(k.schedule, own) : undefined;
+  const fromSchedule = !k.unscheduled && k.schedule ? triggerOf(k.schedule, own) ?? wakeOf(k.schedule, own) : undefined;
   const timed = k.setting ? k.setting.wakes.filter((t) => t.kind === "schedule" || t.kind === "app_check") : [];
   // The taf's check, unless the live version has none of its own and more than one timetable: that version was
   // written unchecked (applyKnob), so its schedules don't check first and the words don't say they do.
@@ -295,7 +307,7 @@ export function knobOf(input: KnobInput): Knob {
       const place = (t.trigger && hasHour(t.trigger) ? ` \u00b7 ${placeOfZone(own, lang)}` : "") + day;
       const words = paused ? `${t.words}${w.dial_paused_after}${place}${first}` : `${t.words}${i === 0 ? next : ""}${place}${first}`;
       wakes.push({ id: i === 0 ? "trg_schedule" : `trg_${i + 1}`, kind: t.trigger?.kind === "app_check" ? "app_check" : "schedule", label: t.label, words,
-        on: s.enabled, state: paused ? w.dial_paused : t.label, ...(t.trigger ? { trigger: t.trigger } : {}) });
+        on: s.enabled, state: paused ? w.dial_paused : t.label, ...(t.trigger && t.trigger.form !== "cron" ? { trigger: t.trigger } : {}) });
     }
   }
   // Any connected app's event the live version wakes on: its own stop, named as the owner picked it.
