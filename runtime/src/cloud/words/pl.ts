@@ -1116,7 +1116,7 @@ export const pl: Words = {
   install_check_changed: (n) => `Wersja ${n} nie została zainstalowana: to, co odczytywałoby jej sprawdzenie, zmieniło się od czasu, gdy pokazano Ci tę wersję. Obejrzyj wersję ponownie, a potem ją zainstaluj.`,
   check_not_live: (n) => `Wersja ${n} nie jest już zainstalowana, więc jej sprawdzenie nie zostało przeniesione i nic się nie zmieniło. Sprawdź wersje ponownie.`,
   install_not_a_read: (n) => `Wersja ${n} nie została zainstalowana: jej zaplanowane sprawdzenie coś by zmieniło, a sprawdzenie może tylko odczytywać. Poproś Coacha, by zmienił je na sprawdzenie, które tylko odczytuje, a potem zainstaluj tę wersję.`,
-  install_once_passed: (n, when) => `Wersja ${n} nie została zainstalowana: jedyny termin, w którym działa, już minął (${when}). Możesz poprosić Coacha o inny dzień lub godzinę, a potem zainstalować tę wersję.`,
+  install_once_passed: (n, when) => `Wersja ${n} nie została zainstalowana: jedyny termin, w którym działa, już minął (${when}). Zapytaj Coacha o inny dzień lub godzinę, a potem zainstaluj tę wersję.`,
   coach_line_answered: "Zakończono: otwórz jego uruchomienie, aby zobaczyć odpowiedź.",
   runs_more: "Pokaż wszystkie uruchomienia",
   runs_end: "Nic starszego w zachowanych uruchomieniach",

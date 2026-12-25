@@ -1116,7 +1116,7 @@ export const es: Words = {
   install_check_changed: (n) => `La versión ${n} no está instalada: lo que su comprobación leería cambió después de que lo vieras. Vuelve a mirar la versión y luego instálala.`,
   check_not_live: (n) => `La versión ${n} ya no está instalada, así que su comprobación no se movió y no cambió nada. Vuelve a mirar las versiones.`,
   install_not_a_read: (n) => `La versión ${n} no se ha instalado: su revisión prevista cambiaría algo, y una revisión solo puede leer. Puedes pedir a Coach que cambie la revisión por una que solo lea y luego instalar esa versión.`,
-  install_once_passed: (n, when) => `La versión ${n} no se ha instalado: la única vez que se ejecuta ya ha pasado (${when}). Pide a Coach otro día u otra hora y luego instala esa versión.`,
+  install_once_passed: (n, when) => `La versión ${n} no se ha instalado: la única vez que se ejecuta ya ha pasado (${when}). Puedes preguntar a Coach por otro día u otra hora y luego instalar esa versión.`,
   coach_line_answered: "Ha terminado: abre su ejecución para ver su respuesta.",
   runs_more: "Ver todas las ejecuciones",
   runs_end: "Nada más antiguo en las ejecuciones guardadas",
