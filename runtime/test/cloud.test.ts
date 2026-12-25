@@ -11,6 +11,7 @@ import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { type CardRule, type RuleLimit, rulesDigest } from "../src/cloud/agreed-rules.js";
 import { AgentsError, type Looked, type SessionEvent } from "../src/cloud/agents.js";
+import { confirmBody, confirmPath, kiffMessage } from "../src/cloud/signed-together.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { jobOf, SETUP_JOB, withDisclose } from "../src/cloud/definition-of.js";
 import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
@@ -72,6 +73,8 @@ interface Account {
   restored?: unknown[]; redrafted?: string[];
   /** What KIFF was told of drafts made from rules (POST …/complete), in order; `completeStatus` makes it refuse instead. */
   completed?: Array<{ id: string; suggested: unknown[]; deliver_to?: unknown }>; completeStatus?: number;
+  /** The confirms KIFF was sent, as they came; `confirmStatus` is its answer instead of a yes, or "lost": taken, and the answer never came. */
+  confirms?: Array<{ id: string; body: string; signature?: string }>; confirmStatus?: number | "lost" | "down";
   /** Each draft's trial, as KIFF keeps it (kiff/tafs#173): trying, or ended with its counts. */
   trials?: Record<string, { status: "trying" | "ended"; ended_by?: string; calls: number; held: number; refused: number }>;
   /** KIFF's halts, by agent, "" for the account; `status` makes KIFF answer that instead. */
@@ -152,7 +155,7 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
       if (account.restoreRefused) return new Response(JSON.stringify({ error: account.restoreRefused.error }), { status: account.restoreRefused.status });
       (account.restored ??= []).push(JSON.parse(String(init?.body)));
       const id = `drf_restore${account.restored.length}`;
-      (account.drafts ??= {})[id] = { status: "draft", agent_id: (JSON.parse(String(init?.body)) as { agent_id: string }).agent_id };
+      (account.drafts ??= {})[id] = { status: "draft", version: "v1", agent_id: (JSON.parse(String(init?.body)) as { agent_id: string }).agent_id } as { status: string };
       return new Response(JSON.stringify({ id, status: "draft" }), { status: 201 });
     }
     const re = /\/v1\/me\/agent-drafts\/([^/?]+)\/redraft$/.exec(url);
@@ -175,6 +178,19 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
       (account.completed ??= []).push({ id, ...told });
       Object.assign(d, { version: "v4", missing: undefined });
       return new Response(JSON.stringify({ id, ...d }), { status: 200 });
+    }
+    const confirms = /\/v1\/me\/agent-drafts\/([^/?]+)\/confirm$/.exec(url);
+    if (confirms) {
+      if (!byToken[token]) return new Response("{}", { status: 401 });
+      const id = decodeURIComponent(confirms[1]!), body = String(init?.body);
+      (account.confirms ??= []).push({ id, body, signature: (init?.headers as Record<string, string>)["KIFF-Device-Signature"] });
+      if (account.confirmStatus === "down") throw new Error("no answer");
+      if (typeof account.confirmStatus === "number") return new Response(JSON.stringify({ error: "refused" }), { status: account.confirmStatus });
+      const d = account.drafts?.[id] as { status: string; version?: string } | undefined;
+      if (!d || d.status !== "draft" || d.version !== (JSON.parse(body) as { version: string }).version) return new Response(JSON.stringify({ error: "draft_changed" }), { status: 409 });
+      d.status = "confirmed";
+      if (account.confirmStatus === "lost") throw new Error("no answer");
+      return new Response(JSON.stringify({ id, status: "confirmed" }), { status: 200 });
     }
     const trial = /\/v1\/me\/agent-drafts\/([^/?]+)\/trial$/.exec(url);
     if (trial) {
@@ -10028,6 +10044,208 @@ describe("Coach's result, handed over by tafs cloud", () => {
         expect([why, t.w.account.completed ?? []]).toEqual([why, []]);
         expect([why, began(t.w)]).toEqual([why, []]);
       }
+    });
+
+    // kiff/tafs: from a phone, a version with a Card of its own asked two yeses for the same lines, and the taf stood stopped
+    // between them. One fingerprint signs both now, and the Card is ready before it's drawn.
+    describe("one yes for the version and its Card", () => {
+      const sha = (x: string) => createHash("sha256").update(x, "utf8").digest("hex");
+      const SIGNED = "2026-10-29T10:00:00Z";
+      /** As a phone signs a switch and the draft it drew, together. */
+      const together = (draft: string, version: string, o: { n?: number; body?: unknown; sig?: string } = {}) => {
+        const uri = `/v1/tafs/${RAE}/versions/${o.n ?? 2}/switch`, body = o.body === undefined ? "" : JSON.stringify(o.body);
+        const act = sha(kiffMessage("t_acme", "POST", uri, body, SIGNED)), card = sha(kiffMessage("t_acme", "POST", confirmPath(draft), confirmBody(version), SIGNED));
+        const half = (other: string) => `t=${SIGNED},v3=${o.sig ?? "c2ln"},with=sha256:${other}`;
+        return { ...(o.body === undefined ? {} : { body: o.body }), headers: { "kiff-device-signature": half(card), "kiff-confirm-signature": half(act) } };
+      };
+      const ready = (t: Handed, more: Parameters<typeof call>[3] = {}, n = 2) => t.go("POST", `/versions/${n}/ready`, { unsigned: true, ...more });
+      const live = (t: Handed) => vs(t.w).find((v) => v.live)?.n;
+      const standing = (t: Handed) => t.w.agents.switching.get(`t_acme|${RAE}`);
+
+      it("makes the Card ready, then one signature installs both: the taf stops, KIFF takes the Card, the version is live", async () => {
+        const t = await handed();
+        const r = await ready(t);
+        expect(r).toMatchObject({ status: 200, body: { together: true, draft: "drf_v2", version: "v4" } });
+        expect(t.w.account.completed).toEqual([{ id: "drf_v2", suggested: MARKS }]);
+        const signed = together(r.body.draft, r.body.version);
+        const logged = vi.spyOn(console, "log").mockImplementation(() => undefined);
+        const order: string[] = [];
+        const begin = t.w.agents.api.beginSwitch, put = t.w.agents.api.switchVersion;
+        t.w.agents.api.beginSwitch = async (...a) => { order.push(`begin:${t.w.account.confirms?.length ?? 0}`); return begin(...a); };
+        t.w.agents.api.switchVersion = async (...a) => { order.push(`live:${t.w.account.confirms?.length ?? 0}`); return put(...a); };
+        try {
+          expect(await t.go("POST", "/versions/2/switch", signed)).toMatchObject({ status: 200, body: { live: 2, change: { kind: expect.any(String) } } });
+          expect(order).toEqual(["begin:0", "live:1"]);
+          expect(t.w.account.confirms).toEqual([{ id: "drf_v2", body: '{"version":"v4","after_with":true}', signature: signed.headers["kiff-confirm-signature"] }]);
+          expect([live(t), standing(t)]).toEqual([2, undefined]);
+          // Nothing signed is written down or kept.
+          const lines = logged.mock.calls.map((c) => c.join(" ")).join("\n");
+          expect(lines).toContain('"together":true');
+          for (const kept of [lines, JSON.stringify([...t.w.tafs.held.values()]), JSON.stringify(vs(t.w))]) expect(kept).not.toMatch(/c2ln|v3=/);
+        } finally {
+          logged.mockRestore();
+        }
+        // The whole pair sent again: that version is live, and KIFF is asked nothing more.
+        expect((await t.go("POST", "/versions/2/switch", signed)).status).toBe(409);
+        expect(t.w.account.confirms).toHaveLength(1);
+      });
+
+      it("leaves a taf at work as it is, however often a version's card is opened", async () => {
+        const t = await handed();
+        for (let i = 0; i < 10; i++) expect((await ready(t)).body).toEqual({ together: true, draft: "drf_v2", version: "v4" });
+        expect(t.w.account.completed).toHaveLength(1);
+        expect([live(t), standing(t), began(t.w), t.w.account.confirms ?? []]).toEqual([1, undefined, [], []]);
+      });
+
+      it("drafts the way back to an older version once, and signs it the same way", async () => {
+        const t = await handed();
+        const all = vs(t.w);
+        all[0] = { ...all[0]!, live: false, cards: [{ id: "card_rae", revision: 1 }] };
+        all[1] = { ...all[1]!, live: true, draft: undefined };
+        t.w.agents.versionDefs.set(`t_acme|${RAE}|1`, t.w.agents.versionDefs.get(`t_acme|${RAE}|2`)!);
+        t.w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, on_exceed: "hold", grants: [], aggregates: [] } as Mandate];
+        t.w.account.revisions = { card_rae: 2 };
+        for (let i = 0; i < 10; i++) expect((await ready(t, {}, 1)).body).toEqual({ together: true, draft: "drf_restore1", version: "v1" });
+        expect(t.w.account.restored).toHaveLength(1);
+        // Other Cards in force since: it takes the place of others now, so it's drafted again.
+        t.w.account.revisions = { card_rae: 3 };
+        // The one that was made against the Cards before is signed for nothing.
+        expect(await t.go("POST", "/versions/1/switch", together("drf_restore1", "v1", { n: 1 }))).toMatchObject({ status: 409, body: { code: "signed_together_mismatch" } });
+        expect((await ready(t, {}, 1)).body).toEqual({ together: true, draft: "drf_restore2", version: "v1" });
+        expect(await t.go("POST", "/versions/1/switch", together("drf_restore2", "v1", { n: 1 }))).toMatchObject({ status: 200, body: { live: 1 } });
+        expect(live(t)).toBe(1);
+        expect(held(t.w).wayBack).toBeUndefined();
+      });
+
+      it("refuses another Card than the one signed with it, before anything stops", async () => {
+        for (const [why, signed, code] of [
+          ["another draft", together("drf_other", "v4"), "signed_together_mismatch"],
+          ["the draft at another version", together("drf_v2", "v3"), "signed_together_mismatch"],
+          ["the switch's own half alone names it", { headers: { ...together("drf_v2", "v4").headers, "kiff-confirm-signature": `t=${SIGNED},v3=c2ln,with=sha256:${"b".repeat(64)}` } }, "signed_together_mismatch"],
+          ["a signature of the switch alone", { headers: { ...together("drf_v2", "v4").headers, "kiff-device-signature": `t=${SIGNED},v1=c2ln` } }, "signed_together_invalid"],
+          ["a Card to be drafted again", together("drf_v2", "v4", { body: { redraft: true } }), "signed_together_invalid"],
+        ] as const) {
+          const t = await handed();
+          await ready(t);
+          const asked: string[] = (t.w.account.asked = []);
+          expect([why, await t.go("POST", "/versions/2/switch", signed)]).toEqual([why, expect.objectContaining({ status: code.endsWith("invalid") ? 400 : 409, body: expect.objectContaining({ code }) })]);
+          expect([why, live(t), standing(t), began(t.w), t.w.account.confirms ?? []]).toEqual([why, 1, undefined, [], []]);
+          // The signature isn't spent either.
+          expect([why, asked.filter((u) => u.endsWith("/device-signature"))]).toEqual([why, []]);
+        }
+      });
+
+      it("sends KIFF no confirm where the switch is refused", async () => {
+        const t = await handed();
+        await ready(t);
+        // The signature is no good.
+        const real = t.deps.fetch!;
+        const bad = { ...t.deps, fetch: (async (url: string, init?: RequestInit) => url.endsWith("/v1/me/device-signature")
+          ? new Response(JSON.stringify({ error: "invalid_signature" }), { status: 403 }) : real(url, init)) as typeof fetch };
+        expect((await t.go("POST", "/versions/2/switch", { ...together("drf_v2", "v4"), deps: bad })).status).toBe(403);
+        expect([standing(t), t.w.account.confirms ?? []]).toEqual([undefined, []]);
+        // A run is in the way.
+        await t.w.agents.api.startRun("t_acme", RAE, "Refund the last charge", { requester: { kind: "member", id: "u_ana" } });
+        expect(await t.go("POST", "/versions/2/switch", together("drf_v2", "v4"))).toMatchObject({ status: 409, body: { blocking: [expect.anything()] } });
+        expect([live(t), standing(t), t.w.account.confirms ?? []]).toEqual([1, undefined, []]);
+      });
+
+      it("puts the taf back to work where KIFF refuses the Card, and says so", async () => {
+        const t = await handed();
+        await ready(t);
+        t.w.account.confirmStatus = 409;
+        expect(await t.go("POST", "/versions/2/switch", together("drf_v2", "v4"))).toMatchObject({ status: 409, body: { code: "confirm_refused", switch_ended: true, words: expect.any(String) } });
+        expect([live(t), standing(t)]).toEqual([1, undefined]);
+      });
+
+      it("reads the draft where KIFF's answer was lost: live when it took the yes, waiting for it when nobody can say", async () => {
+        const t = await handed();
+        await ready(t);
+        t.w.account.confirmStatus = "lost";
+        expect(await t.go("POST", "/versions/2/switch", together("drf_v2", "v4"))).toMatchObject({ status: 200, body: { live: 2 } });
+        for (const down of ["down", 503] as const) {
+          const u = await handed();
+          await ready(u);
+          u.w.account.confirmStatus = down;
+          expect(await u.go("POST", "/versions/2/switch", together("drf_v2", "v4"))).toMatchObject({ status: 200, body: { switching: { n: 2, draft: "drf_v2" } } });
+          expect([down, live(u)]).toEqual([down, 1]);
+          // Finish: the same one yes, on the switch that stands.
+          expect((await ready(u)).body).toEqual({ together: true, draft: "drf_v2", version: "v4" });
+          u.w.account.confirmStatus = undefined;
+          expect(await u.go("POST", "/versions/2/switch", together("drf_v2", "v4", { sig: "bmV3" }))).toMatchObject({ status: 200, body: { live: 2 } });
+        }
+      });
+
+      it("takes two yeses, as before, from a phone that signs the switch alone", async () => {
+        const t = await handed();
+        expect((await t.go("POST", "/versions/2/switch")).body.switching).toMatchObject({ n: 2, draft: "drf_v2" });
+        expect(t.w.account.confirms ?? []).toEqual([]);
+        // Once its Card has its yes, there's none left to sign with the version.
+        Object.assign(t.w.account.drafts!.drf_v2!, { status: "confirmed" });
+        expect((await ready(t)).body).toEqual({ together: false });
+      });
+
+      it("says the two can't be signed together, and refuses them when they are, where one signature isn't enough", async () => {
+        const GRANT = "grt_bbb2";
+        const wake = { kind: "app_event" as const, grant: "grt_bot", event: "SLACKBOT_CHANNEL_MESSAGE_RECEIVED", config: { channel: "C0REFUNDS" } };
+        const doors = (list: unknown[] | Error) => ({ store: new Proxy({}, { get: (_, call) => async (key: string) => { if (list instanceof Error) throw list; return call === "get" && key.includes("doors") ? { doors: list } : undefined; } }), secrets: {}, config: async () => ({}) }) as unknown as Deps["doors"];
+        const listens = (t: Handed) => { held(t.w).knobs = { ...held(t.w).knobs, "2": { wakes: [wake], busy: "skip", results: [] } }; };
+        const door = (channel: string) => ({ id: "d1", kind: "slack", open: true, keys: [], grant: "grt_bot", channel });
+        const reads = (name: string) => ({ name, app: "github", vendor_tool: "list_client_invoices", read_only: true, title: "List client invoices", audience: `https://planque.example/mcp/t_acme/${GRANT}` });
+        const cases: Array<[string, string | undefined, (t: Handed) => Partial<Deps>]> = [
+          ["its Card connects an app", "connects_app", (t) => { Object.assign(t.w.account.drafts!.drf_v2!, { connections: [{ grant: "grt_1", digest: "d".repeat(64), app: "Stripe", account: "", profile: "", tools: ["list_charges"] }] }); return {}; }],
+          ["it listens through a Slack door to be made", "door_to_make", (t) => { listens(t); return { doors: doors([]) }; }],
+          ["its door is for another channel", "door_to_make", (t) => { listens(t); return { doors: doors([door("C0OTHER")]) }; }],
+          ["its doors can't be read", "door_to_make", (t) => { listens(t); return { doors: doors(new Error("down")) }; }],
+          ["it has that door", undefined, (t) => { listens(t); return { doors: doors([door("C0REFUNDS")]) }; }],
+          ["its check moves to another connection's read", "check_moves", (t) => {
+            held(t.w).knobs = { ...held(t.w).knobs, "2": { wakes: [{ kind: "schedule", form: "weekdays", at: "08:00" }], busy: "skip", results: [], check: { tool: "list_client_invoices_aaa1", arguments: {}, items: "client_invoices", cursor: "id" } } } as never;
+            t.w.agents.missingTools.set(`t_acme|${RAE}`, new Set(["list_client_invoices_aaa1"]));
+            t.w.account.connections = [reads("list_client_invoices_bbb2")] as never;
+            (t.w.account.drafts!.drf_v2 as unknown as { cards: Array<{ grants: unknown[] }> }).cards[0]!.grants.push({ action: "list_client_invoices_bbb2" });
+            return {};
+          }],
+        ];
+        for (const [why, code, but] of cases) {
+          const t = await handed();
+          const deps = { ...t.deps, ...but(t) };
+          const logged = vi.spyOn(console, "log").mockImplementation(() => undefined);
+          try {
+            expect([why, (await ready(t, { deps })).body]).toEqual([why, { together: !code, draft: "drf_v2", version: "v4" }]);
+            if (!code) continue;
+            const r = await t.go("POST", "/versions/2/switch", { ...together("drf_v2", "v4"), deps });
+            expect([why, r]).toEqual([why, expect.objectContaining({ status: 409, body: expect.objectContaining({ code: "not_together" }) })]);
+            expect([why, logged.mock.calls.filter((c) => String(c[0]).includes(`"code":"${code}"`)).length]).toEqual([why, 2]);
+            expect([why, live(t), standing(t), t.w.account.confirms ?? []]).toEqual([why, 1, undefined, []]);
+          } finally {
+            logged.mockRestore();
+          }
+        }
+      });
+
+      it("says a Card that's out on a try, with its version waiting for it, can't be signed with the version", async () => {
+        const t = await handed();
+        expect((await t.go("POST", "/versions/2/switch")).body.switching).toMatchObject({ n: 2, draft: "drf_v2" });
+        Object.assign(t.w.account.drafts!.drf_v2!, { status: "trying" });
+        const logged = vi.spyOn(console, "log").mockImplementation(() => undefined);
+        try {
+          expect((await ready(t)).body).toMatchObject({ together: false, draft: "drf_v2" });
+          expect(logged.mock.calls.filter((c) => String(c[0]).includes('"code":"draft_not_open"')).length).toBe(1);
+        } finally {
+          logged.mockRestore();
+        }
+      });
+
+      it("is another person's to sign as little as their Card is", async () => {
+        const t = await handed();
+        held(t.w).agreedBy!["2"]!.by = "u_owner";
+        expect(await ready(t)).toMatchObject({ status: 409, body: { code: "agreed_by_another" } });
+        expect(t.w.account.completed ?? []).toEqual([]);
+        expect((await ready(t, { token: "viewer" })).status).toBe(403);
+        // Signed all the same: it isn't finished, so it's no Card to sign with the version.
+        expect(await t.go("POST", "/versions/2/switch", together("drf_v2", "v3"))).toMatchObject({ status: 409, body: { code: "not_together" } });
+        expect([live(t), standing(t), t.w.account.confirms ?? []]).toEqual([1, undefined, []]);
+      });
     });
 
     it("goes live once its Card is signed, and keeps what was agreed no longer", async () => {
