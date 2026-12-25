@@ -2201,6 +2201,7 @@
     <string name="pair_added">Ez az eszköz (%1$s) hozzáadva.</string>
     <string name="pair_added_passkey">Ez az eszköz (%1$s) maga nem tud jóváhagyásokat aláírni. Hagyd jóvá a telefonodon vagy jelkulccsal.</string>
     <string name="pair_already_connected">Ez a számítógép már csatlakozik a fiókodhoz.</string>
+    <string name="pair_asks_phone_only">Ez az eszköz (%1$s) maga nem tud jóváhagyásokat aláírni. Hagyd jóvá a telefonodon.</string>
     <string name="pair_check_code_lead">A telefonod megkérdezi, hogy az eszközöd (%1$s) ezt a kódot mutatja-e:</string>
     <string name="pair_code_expired">Ez a kód lejárt.</string>
     <string name="pair_device_name">tafs ezen az eszközön (%1$s)</string>

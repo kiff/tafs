@@ -2201,6 +2201,7 @@
     <string name="pair_added">Bu %1$s goşuldy.</string>
     <string name="pair_added_passkey">Bu %1$s özi tassyklamalara gol çekip bilmeýär. Telefonyňyzda ýa-da passkey bilen tassyklaň.</string>
     <string name="pair_already_connected">Bu kompýuter eýýäm hasabyňyza birikdirilen.</string>
+    <string name="pair_asks_phone_only">Bu %1$s özi tassyklamalara gol çekip bilmeýär. Telefonyňyzda tassyklaň.</string>
     <string name="pair_check_code_lead">Telefonyňyz %1$s-iňiziň bu kody görkezýändigini soraýar:</string>
     <string name="pair_code_expired">Bu koduň möhleti gutardy.</string>
     <string name="pair_device_name">Bu %1$s-däki tafs</string>

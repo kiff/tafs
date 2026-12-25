@@ -2127,6 +2127,7 @@
     <string name="pair_added">%1$s ນີ້ຖືກເພີ່ມແລ້ວ.</string>
     <string name="pair_added_passkey">%1$s ນີ້ລົງລາຍເຊັນການອະນຸມັດເອງບໍ່ໄດ້. ອະນຸມັດໃນໂທລະສັບຂອງທ່ານ ຫຼື ດ້ວຍ passkey.</string>
     <string name="pair_already_connected">ຄອມພິວເຕີນີ້ເຊື່ອມຕໍ່ກັບບັນຊີຂອງທ່ານແລ້ວ.</string>
+    <string name="pair_asks_phone_only">%1$s ນີ້ລົງລາຍເຊັນການອະນຸມັດເອງບໍ່ໄດ້. ອະນຸມັດໃນໂທລະສັບຂອງທ່ານ.</string>
     <string name="pair_check_code_lead">ໂທລະສັບຂອງທ່ານຖາມວ່າ %1$s ຂອງທ່ານສະແດງລະຫັດນີ້ບໍ:</string>
     <string name="pair_code_expired">ລະຫັດນີ້ໝົດອາຍຸແລ້ວ.</string>
     <string name="pair_device_name">tafs ໃນ %1$s ນີ້</string>

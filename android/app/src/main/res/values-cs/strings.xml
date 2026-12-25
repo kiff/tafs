@@ -2349,6 +2349,7 @@
     <string name="pair_added">Tento %1$s je přidaný.</string>
     <string name="pair_added_passkey">Tento %1$s nemůže sám podepisovat schválení. Schvalujte v telefonu nebo přístupovým klíčem.</string>
     <string name="pair_already_connected">Tento počítač je už k vašemu účtu připojený.</string>
+    <string name="pair_asks_phone_only">Tento %1$s nemůže sám podepisovat schválení. Schvalujte v telefonu.</string>
     <string name="pair_check_code_lead">Telefon se zeptá, jestli váš %1$s ukazuje tento kód:</string>
     <string name="pair_code_expired">Platnost tohoto kódu vypršela.</string>
     <string name="pair_device_name">tafs na tomto zařízení (%1$s)</string>

@@ -2201,6 +2201,7 @@
     <string name="pair_added">Այս սարքը (%1$s) ավելացվեց։</string>
     <string name="pair_added_passkey">Այս սարքը (%1$s) ինքնուրույն չի կարող ստորագրել հաստատումները։ Հաստատեք ձեր հեռախոսով կամ մուտքի բանալիով։</string>
     <string name="pair_already_connected">Այս համակարգիչն արդեն կապված է ձեր հաշվին։</string>
+    <string name="pair_asks_phone_only">Այս սարքը (%1$s) ինքնուրույն չի կարող ստորագրել հաստատումները։ Հաստատեք ձեր հեռախոսով։</string>
     <string name="pair_check_code_lead">Ձեր հեռախոսը հարցնում է՝ ձեր սարքը (%1$s) ցույց տալիս է արդյոք այս կոդը․</string>
     <string name="pair_code_expired">Այս կոդի ժամկետը լրացավ։</string>
     <string name="pair_device_name">tafs այս սարքում (%1$s)</string>

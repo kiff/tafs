@@ -2201,6 +2201,7 @@
     <string name="pair_added">Este %1$s está adicionado.</string>
     <string name="pair_added_passkey">Este %1$s não pode assinar aprovações sozinho. Aprove no telemóvel ou com uma chave de acesso.</string>
     <string name="pair_already_connected">Este computador já está ligado à sua conta.</string>
+    <string name="pair_asks_phone_only">Este %1$s não pode assinar aprovações sozinho. Aprove no telemóvel.</string>
     <string name="pair_check_code_lead">O seu telemóvel pergunta se o seu %1$s mostra este código:</string>
     <string name="pair_code_expired">Este código expirou.</string>
     <string name="pair_device_name">tafs neste %1$s</string>

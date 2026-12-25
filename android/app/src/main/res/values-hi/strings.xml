@@ -2201,6 +2201,7 @@
     <string name="pair_added">यह %1$s जोड़ा गया।</string>
     <string name="pair_added_passkey">यह %1$s खुद मंज़ूरियों पर हस्ताक्षर नहीं कर सकता। अपने फ़ोन पर, या passkey से मंज़ूर करें।</string>
     <string name="pair_already_connected">यह कंप्यूटर पहले से आपके खाते से जुड़ा है।</string>
+    <string name="pair_asks_phone_only">यह %1$s खुद मंज़ूरियों पर हस्ताक्षर नहीं कर सकता। अपने फ़ोन पर मंज़ूर करें।</string>
     <string name="pair_check_code_lead">आपका फ़ोन पूछता है कि क्या आपका %1$s यह कोड दिखाता है:</string>
     <string name="pair_code_expired">इस कोड की अवधि खत्म हो गई।</string>
     <string name="pair_device_name">इस %1$s पर tafs</string>

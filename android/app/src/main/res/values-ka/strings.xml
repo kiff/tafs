@@ -2201,6 +2201,7 @@
     <string name="pair_added">ეს მოწყობილობა (%1$s) დამატებულია.</string>
     <string name="pair_added_passkey">ეს მოწყობილობა (%1$s) დამტკიცებებს თვითონ ვერ აწერს ხელს. დაამტკიცეთ ტელეფონზე ან პასკით.</string>
     <string name="pair_already_connected">ეს კომპიუტერი უკვე დაკავშირებულია თქვენს ანგარიშთან.</string>
+    <string name="pair_asks_phone_only">ეს მოწყობილობა (%1$s) დამტკიცებებს თვითონ ვერ აწერს ხელს. დაამტკიცეთ ტელეფონზე.</string>
     <string name="pair_check_code_lead">თქვენი ტელეფონი გეკითხებათ, აჩვენებს თუ არა თქვენი მოწყობილობა (%1$s) ამ კოდს:</string>
     <string name="pair_code_expired">ამ კოდის ვადა ამოიწურა.</string>
     <string name="pair_device_name">tafs ამ მოწყობილობაზე (%1$s)</string>

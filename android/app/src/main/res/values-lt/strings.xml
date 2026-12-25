@@ -2349,6 +2349,7 @@
     <string name="pair_added">Šis įrenginys (%1$s) pridėtas.</string>
     <string name="pair_added_passkey">Šis įrenginys (%1$s) pats negali pasirašyti patvirtinimų. Tvirtinkite telefone arba prieigos raktu.</string>
     <string name="pair_already_connected">Šis kompiuteris jau prijungtas prie jūsų paskyros.</string>
+    <string name="pair_asks_phone_only">Šis įrenginys (%1$s) pats negali pasirašyti patvirtinimų. Tvirtinkite telefone.</string>
     <string name="pair_check_code_lead">Telefonas paklaus, ar jūsų įrenginys (%1$s) rodo šį kodą:</string>
     <string name="pair_code_expired">Šis kodas nebegalioja.</string>
     <string name="pair_device_name">tafs šiame įrenginyje (%1$s)</string>

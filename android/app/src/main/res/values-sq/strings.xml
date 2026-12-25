@@ -2201,6 +2201,7 @@
     <string name="pair_added">Kjo pajisje (%1$s) u shtua.</string>
     <string name="pair_added_passkey">Kjo pajisje (%1$s) nuk i nënshkruan vetë miratimet. Miratoni në telefonin tuaj, ose me një çelës kalimi.</string>
     <string name="pair_already_connected">Ky kompjuter është lidhur tashmë me llogarinë tuaj.</string>
+    <string name="pair_asks_phone_only">Kjo pajisje (%1$s) nuk i nënshkruan vetë miratimet. Miratoni në telefonin tuaj.</string>
     <string name="pair_check_code_lead">Telefoni juaj pyet nëse pajisja juaj (%1$s) shfaq këtë kod:</string>
     <string name="pair_code_expired">Ky kod skadoi.</string>
     <string name="pair_device_name">tafs në këtë pajisje (%1$s)</string>

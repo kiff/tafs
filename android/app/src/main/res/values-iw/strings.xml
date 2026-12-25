@@ -2275,6 +2275,7 @@
     <string name="pair_added">ההתקן הזה (%1$s) נוסף.</string>
     <string name="pair_added_passkey">ההתקן הזה (%1$s) לא יכול לחתום על אישורים בעצמו. יש לאשר בטלפון, או עם מפתח גישה.</string>
     <string name="pair_already_connected">המחשב הזה כבר מחובר לחשבון שלך.</string>
+    <string name="pair_asks_phone_only">ההתקן הזה (%1$s) לא יכול לחתום על אישורים בעצמו. יש לאשר בטלפון.</string>
     <string name="pair_check_code_lead">הטלפון שלך שואל אם ההתקן שלך (%1$s) מציג את הקוד הזה:</string>
     <string name="pair_code_expired">תוקף הקוד הזה פג.</string>
     <string name="pair_device_name">tafs בהתקן הזה (%1$s)</string>

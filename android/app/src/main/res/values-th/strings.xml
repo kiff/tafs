@@ -2127,6 +2127,7 @@
     <string name="pair_added">เพิ่ม%1$sเครื่องนี้แล้ว</string>
     <string name="pair_added_passkey">%1$sเครื่องนี้ลงนามการอนุมัติเองไม่ได้ ให้อนุมัติบนโทรศัพท์ของคุณ หรือด้วยพาสคีย์</string>
     <string name="pair_already_connected">คอมพิวเตอร์เครื่องนี้เชื่อมต่อกับบัญชีของคุณอยู่แล้ว</string>
+    <string name="pair_asks_phone_only">%1$sเครื่องนี้ลงนามการอนุมัติเองไม่ได้ ให้อนุมัติบนโทรศัพท์ของคุณ</string>
     <string name="pair_check_code_lead">โทรศัพท์ของคุณถามว่า%1$sของคุณแสดงรหัสนี้หรือไม่:</string>
     <string name="pair_code_expired">รหัสนี้หมดอายุแล้ว</string>
     <string name="pair_device_name">tafs บน%1$sเครื่องนี้</string>

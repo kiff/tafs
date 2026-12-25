@@ -2275,6 +2275,7 @@
     <string name="pair_added">Acest dispozitiv (%1$s) a fost adăugat.</string>
     <string name="pair_added_passkey">Acest dispozitiv (%1$s) nu poate semna singur aprobările. Aprobați pe telefon sau cu o cheie de acces.</string>
     <string name="pair_already_connected">Acest computer este deja conectat la contul dvs.</string>
+    <string name="pair_asks_phone_only">Acest dispozitiv (%1$s) nu poate semna singur aprobările. Aprobați pe telefon.</string>
     <string name="pair_check_code_lead">Telefonul vă întreabă dacă dispozitivul dvs. (%1$s) afișează acest cod:</string>
     <string name="pair_code_expired">Acest cod a expirat.</string>
     <string name="pair_device_name">tafs pe acest dispozitiv (%1$s)</string>

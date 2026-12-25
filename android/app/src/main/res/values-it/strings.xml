@@ -2201,6 +2201,7 @@
     <string name="pair_added">Questo %1$s è aggiunto.</string>
     <string name="pair_added_passkey">Questo %1$s non può firmare le approvazioni da solo. Approva sul telefono o con una passkey.</string>
     <string name="pair_already_connected">Questo computer è già collegato al tuo account.</string>
+    <string name="pair_asks_phone_only">Questo %1$s non può firmare le approvazioni da solo. Approva sul telefono.</string>
     <string name="pair_check_code_lead">Il telefono ti chiede se il tuo %1$s mostra questo codice:</string>
     <string name="pair_code_expired">Questo codice è scaduto.</string>
     <string name="pair_device_name">tafs su questo %1$s</string>

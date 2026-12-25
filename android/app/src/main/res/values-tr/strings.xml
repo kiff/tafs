@@ -2201,6 +2201,7 @@
     <string name="pair_added">Bu %1$s eklendi.</string>
     <string name="pair_added_passkey">Bu %1$s onayları kendisi imzalayamaz. Telefonunuzdan veya bir geçiş anahtarıyla onaylayın.</string>
     <string name="pair_already_connected">Bu bilgisayar zaten hesabınıza bağlı.</string>
+    <string name="pair_asks_phone_only">Bu %1$s onayları kendisi imzalayamaz. Telefonunuzdan onaylayın.</string>
     <string name="pair_check_code_lead">Telefonunuz, %1$s cihazınızın şu kodu gösterip göstermediğini soruyor:</string>
     <string name="pair_code_expired">Bu kodun süresi doldu.</string>
     <string name="pair_device_name">tafs, bu %1$s üzerinde</string>

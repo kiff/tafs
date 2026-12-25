@@ -2127,6 +2127,7 @@
     <string name="pair_added">%1$s ini telah ditambahkan.</string>
     <string name="pair_added_passkey">%1$s ini tidak dapat menandatangani persetujuan sendiri. Setujui di ponsel Anda, atau dengan kunci sandi.</string>
     <string name="pair_already_connected">Komputer ini sudah terhubung ke akun Anda.</string>
+    <string name="pair_asks_phone_only">%1$s ini tidak dapat menandatangani persetujuan sendiri. Setujui di ponsel Anda.</string>
     <string name="pair_check_code_lead">Ponsel Anda bertanya apakah %1$s Anda menampilkan kode ini:</string>
     <string name="pair_code_expired">Kode ini sudah kedaluwarsa.</string>
     <string name="pair_device_name">tafs di %1$s ini</string>

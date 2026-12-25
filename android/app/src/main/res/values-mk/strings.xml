@@ -2201,6 +2201,7 @@
     <string name="pair_added">Овој %1$s е додаден.</string>
     <string name="pair_added_passkey">Овој %1$s не може сам да потпишува одобренија. Одобри на телефонот или со клуч за пристап.</string>
     <string name="pair_already_connected">Овој компјутер е веќе поврзан со твојата сметка.</string>
+    <string name="pair_asks_phone_only">Овој %1$s не може сам да потпишува одобренија. Одобрете на телефонот.</string>
     <string name="pair_check_code_lead">Твојот телефон прашува дали твојот %1$s го покажува овој код:</string>
     <string name="pair_code_expired">Овој код истече.</string>
     <string name="pair_device_name">tafs на овој %1$s</string>

@@ -2127,6 +2127,7 @@
     <string name="pair_added">이 %1$s이(가) 추가되었습니다.</string>
     <string name="pair_added_passkey">이 %1$s은(는) 직접 승인에 서명할 수 없습니다. 휴대폰이나 패스키로 승인하세요.</string>
     <string name="pair_already_connected">이 컴퓨터는 이미 내 계정에 연결되어 있습니다.</string>
+    <string name="pair_asks_phone_only">이 %1$s은(는) 직접 승인에 서명할 수 없습니다. 휴대폰으로 승인하세요.</string>
     <string name="pair_check_code_lead">휴대폰이 %1$s에 이 코드가 표시되는지 묻습니다:</string>
     <string name="pair_code_expired">이 코드는 만료되었습니다.</string>
     <string name="pair_device_name">이 %1$s의 tafs</string>

@@ -2349,6 +2349,7 @@
     <string name="pair_added">Ta %1$s je dodan.</string>
     <string name="pair_added_passkey">Ta %1$s ne more sam podpisovati odobritev. Odobrite v telefonu ali s ključem za dostop.</string>
     <string name="pair_already_connected">Ta računalnik je že povezan z vašim računom.</string>
+    <string name="pair_asks_phone_only">Ta %1$s ne more sam podpisovati odobritev. Odobrite v telefonu.</string>
     <string name="pair_check_code_lead">Telefon vas bo vprašal, ali vaš %1$s prikazuje to kodo:</string>
     <string name="pair_code_expired">Ta koda je potekla.</string>
     <string name="pair_device_name">tafs na tej napravi (%1$s)</string>

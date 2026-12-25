@@ -2201,6 +2201,7 @@
     <string name="pair_added">এই %1$s যোগ করা হয়েছে।</string>
     <string name="pair_added_passkey">এই %1$s নিজে অনুমোদন সই করতে পারে না। আপনার ফোনে অথবা পাসকি দিয়ে অনুমোদন করুন।</string>
     <string name="pair_already_connected">এই কম্পিউটার ইতিমধ্যে আপনার অ্যাকাউন্টের সঙ্গে যুক্ত।</string>
+    <string name="pair_asks_phone_only">এই %1$s নিজে অনুমোদন সই করতে পারে না। আপনার ফোনে অনুমোদন করুন।</string>
     <string name="pair_check_code_lead">আপনার ফোন জিজ্ঞেস করছে আপনার %1$s এই কোডটি দেখাচ্ছে কি না:</string>
     <string name="pair_code_expired">এই কোডের মেয়াদ শেষ হয়েছে।</string>
     <string name="pair_device_name">এই %1$s-এ tafs</string>

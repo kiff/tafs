@@ -2349,6 +2349,7 @@
     <string name="pair_added">Ten %1$s został dodany.</string>
     <string name="pair_added_passkey">Ten %1$s nie może sam podpisywać zatwierdzeń. Zatwierdzaj na telefonie albo kluczem dostępu.</string>
     <string name="pair_already_connected">Ten komputer jest już połączony z Twoim kontem.</string>
+    <string name="pair_asks_phone_only">Ten %1$s nie może sam podpisywać zatwierdzeń. Zatwierdzaj na telefonie.</string>
     <string name="pair_check_code_lead">Telefon zapyta, czy Twój %1$s pokazuje ten kod:</string>
     <string name="pair_code_expired">Ten kod wygasł.</string>
     <string name="pair_device_name">tafs – %1$s</string>

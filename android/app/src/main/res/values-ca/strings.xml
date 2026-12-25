@@ -2201,6 +2201,7 @@
     <string name="pair_added">Aquest dispositiu (%1$s) s\'ha afegit.</string>
     <string name="pair_added_passkey">Aquest dispositiu (%1$s) no pot signar aprovacions ell sol. Aprova al telèfon o amb una clau d\'accés.</string>
     <string name="pair_already_connected">Aquest ordinador ja està connectat al teu compte.</string>
+    <string name="pair_asks_phone_only">Aquest dispositiu (%1$s) no pot signar aprovacions ell sol. Aprova al telèfon.</string>
     <string name="pair_check_code_lead">El teu telèfon pregunta si el teu dispositiu (%1$s) mostra aquest codi:</string>
     <string name="pair_code_expired">Aquest codi ha caducat.</string>
     <string name="pair_device_name">tafs en aquest dispositiu (%1$s)</string>

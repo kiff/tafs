@@ -2275,6 +2275,7 @@
     <string name="pair_added">Ovaj %1$s je dodat.</string>
     <string name="pair_added_passkey">Ovaj %1$s ne može sam potpisivati odobrenja. Odobravajte na telefonu ili pristupnim ključem.</string>
     <string name="pair_already_connected">Ovaj računar je već povezan sa vašim nalogom.</string>
+    <string name="pair_asks_phone_only">Ovaj %1$s ne može sam potpisivati odobrenja. Odobravajte na telefonu.</string>
     <string name="pair_check_code_lead">Vaš telefon pita prikazuje li vaš %1$s ovaj kôd:</string>
     <string name="pair_code_expired">Ovaj je kôd istekao.</string>
     <string name="pair_device_name">tafs (ovaj %1$s)</string>

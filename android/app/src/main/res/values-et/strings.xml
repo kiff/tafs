@@ -2201,6 +2201,7 @@
     <string name="pair_added">See %1$s on lisatud.</string>
     <string name="pair_added_passkey">See %1$s ei saa kinnitusi ise allkirjastada. Kinnita telefonis või pääsuvõtmega.</string>
     <string name="pair_already_connected">See arvuti on sinu kontoga juba ühendatud.</string>
+    <string name="pair_asks_phone_only">See %1$s ei saa kinnitusi ise allkirjastada. Kinnita telefonis.</string>
     <string name="pair_check_code_lead">Telefon küsib, kas sinu %1$s näitab seda koodi:</string>
     <string name="pair_code_expired">See kood aegus.</string>
     <string name="pair_device_name">tafs (%1$s)</string>

@@ -4245,6 +4245,8 @@ enum Words {
         static func addedPasskey(device: String) -> String { Words.line("pair.added_passkey", device, Words.demonstrative(device, capital: true)) }
         /// This computer is already connected to your account.
         static var alreadyConnected: String { Words.line("pair.already_connected") }
+        /// This {device} can't sign approvals itself. Approve on your phone.
+        static func asksPhoneOnly(device: String) -> String { Words.line("pair.asks_phone_only", device, Words.demonstrative(device, capital: true)) }
         /// Your phone asks if your {device} shows this code:
         static func checkCodeLead(device: String) -> String { Words.line("pair.check_code_lead", device) }
         /// This code expired.

@@ -2275,6 +2275,7 @@
     <string name="pair_added">Šis %1$s ir pievienots.</string>
     <string name="pair_added_passkey">Šis %1$s pats nevar parakstīt apstiprinājumus. Apstiprini savā tālrunī vai ar piekļuves atslēgu.</string>
     <string name="pair_already_connected">Šis dators jau ir savienots ar tavu kontu.</string>
+    <string name="pair_asks_phone_only">Šis %1$s pats nevar parakstīt apstiprinājumus. Apstiprini savā tālrunī.</string>
     <string name="pair_check_code_lead">Tavs tālrunis jautā, vai tavs %1$s rāda šo kodu:</string>
     <string name="pair_code_expired">Šī koda derīgums beidzās.</string>
     <string name="pair_device_name">tafs šajā ierīcē (%1$s)</string>

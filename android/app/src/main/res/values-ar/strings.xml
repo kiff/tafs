@@ -2497,6 +2497,7 @@
     <string name="pair_added">تمت إضافة هذا الجهاز (%1$s).</string>
     <string name="pair_added_passkey">لا يستطيع هذا الجهاز (%1$s) توقيع الموافقات بنفسه. وافق من هاتفك أو بمفتاح مرور.</string>
     <string name="pair_already_connected">هذا الكمبيوتر مرتبط بحسابك بالفعل.</string>
+    <string name="pair_asks_phone_only">لا يستطيع هذا الجهاز (%1$s) توقيع الموافقات بنفسه. وافق من هاتفك.</string>
     <string name="pair_check_code_lead">يسأل هاتفك هل يعرض جهازك (%1$s) هذا الرمز:</string>
     <string name="pair_code_expired">انتهت صلاحية هذا الرمز.</string>
     <string name="pair_device_name">tafs على هذا الجهاز (%1$s)</string>

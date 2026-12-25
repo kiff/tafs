@@ -2201,6 +2201,7 @@
     <string name="pair_added">Энэ %1$s нэмэгдлээ.</string>
     <string name="pair_added_passkey">Энэ %1$s зөвшөөрлийг өөрөө гарын үсэг зурж чадахгүй. Утсан дээрээ эсвэл нэвтрэх түлхүүрээр зөвшөөрнө үү.</string>
     <string name="pair_already_connected">Энэ компьютер таны бүртгэлтэй аль хэдийн холбогдсон.</string>
+    <string name="pair_asks_phone_only">Энэ %1$s зөвшөөрлийг өөрөө гарын үсэг зурж чадахгүй. Утсан дээрээ зөвшөөрнө үү.</string>
     <string name="pair_check_code_lead">Таны утас таны %1$s энэ кодыг харуулж байгаа эсэхийг асууж байна:</string>
     <string name="pair_code_expired">Энэ кодын хугацаа дууссан.</string>
     <string name="pair_device_name">Энэ %1$s дээрх tafs</string>

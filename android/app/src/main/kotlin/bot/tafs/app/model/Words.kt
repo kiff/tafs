@@ -2271,6 +2271,7 @@ object Words {
     fun added(device: String): String = Res.s(R.string.pair_added, device, Words.demonstrative(device, capital = true))
     fun addedPasskey(device: String): String = Res.s(R.string.pair_added_passkey, device, Words.demonstrative(device, capital = true))
     val alreadyConnected: String get() = Res.s(R.string.pair_already_connected)
+    fun asksPhoneOnly(device: String): String = Res.s(R.string.pair_asks_phone_only, device, Words.demonstrative(device, capital = true))
     fun checkCodeLead(device: String): String = Res.s(R.string.pair_check_code_lead, device)
     val codeExpired: String get() = Res.s(R.string.pair_code_expired)
     fun deviceName(device: String): String = Res.s(R.string.pair_device_name, device, Words.demonstrative(device))

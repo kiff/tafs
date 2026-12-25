@@ -545536,6 +545536,269 @@
         }
       }
     },
+    "pair.asks_phone_only": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يستطيع هذا الجهاز (%1$@) توقيع الموافقات بنفسه. وافق من هاتفك."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu %1$@ təsdiqləri özü imzalaya bilmir. Telefonunuzda təsdiq edin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Този %1$@ не може сам да подписва одобрения. Одобрявайте от телефона си."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই %1$@ নিজে অনুমোদন সই করতে পারে না। আপনার ফোনে অনুমোদন করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest dispositiu (%1$@) no pot signar aprovacions ell sol. Aprova al telèfon."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento %1$@ nemůže sám podepisovat schválení. Schvalujte v telefonu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser %1$@ kann Genehmigungen nicht selbst signieren. Genehmige auf deinem Handy."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This %1$@ can't sign approvals itself. Approve on your phone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este %1$@ no puede firmar aprobaciones por sí mismo. Aprueba en tu teléfono."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See %1$@ ei saa kinnitusi ise allkirjastada. Kinnita telefonis."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@ ne peut pas signer les approbations lui-même. Approuvez sur votre téléphone."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההתקן הזה (%1$@) לא יכול לחתום על אישורים בעצמו. יש לאשר בטלפון."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह %1$@ खुद मंज़ूरियों पर हस्ताक्षर नहीं कर सकता। अपने फ़ोन पर मंज़ूर करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj %1$@ ne može sam potpisivati odobrenja. Odobravajte na telefonu."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez az eszköz (%1$@) maga nem tud jóváhagyásokat aláírni. Hagyd jóvá a telefonodon."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս սարքը (%1$@) ինքնուրույն չի կարող ստորագրել հաստատումները։ Հաստատեք ձեր հեռախոսով։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ini tidak dapat menandatangani persetujuan sendiri. Setujui di ponsel Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo %1$@ non può firmare le approvazioni da solo. Approva sul telefono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この%1$@は自分で承認に署名できません。スマートフォンで承認してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს მოწყობილობა (%1$@) დამტკიცებებს თვითონ ვერ აწერს ხელს. დაამტკიცეთ ტელეფონზე."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ នេះមិនអាចចុះហត្ថលេខាលើការអនុម័តដោយខ្លួនឯងបានទេ។ សូមអនុម័តនៅលើទូរសព្ទរបស់អ្នក។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 %1$@은(는) 직접 승인에 서명할 수 없습니다. 휴대폰으로 승인하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ນີ້ລົງລາຍເຊັນການອະນຸມັດເອງບໍ່ໄດ້. ອະນຸມັດໃນໂທລະສັບຂອງທ່ານ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis įrenginys (%1$@) pats negali pasirašyti patvirtinimų. Tvirtinkite telefone."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis %1$@ pats nevar parakstīt apstiprinājumus. Apstiprini savā tālrunī."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Овој %1$@ не може сам да потпишува одобренија. Одобрете на телефонот."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ %1$@ зөвшөөрлийг өөрөө гарын үсэг зурж чадахгүй. Утсан дээрээ зөвшөөрнө үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो %1$@ ले आफैँ स्वीकृतिमा हस्ताक्षर गर्न सक्दैन। आफ्नो फोनमा स्वीकृत गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze %1$@ kan goedkeuringen niet zelf ondertekenen. Keur goed op je telefoon."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten %1$@ nie może sam podpisywać zatwierdzeń. Zatwierdzaj na telefonie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este %1$@ não pode assinar aprovações sozinho. Aprove no telemóvel."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este %1$@ não pode assinar aprovações sozinho. Aprove no celular."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest dispozitiv (%1$@) nu poate semna singur aprobările. Aprobați pe telefon."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento %1$@ nemôže sám podpisovať schválenia. Schvaľujte v telefóne."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta %1$@ ne more sam podpisovati odobritev. Odobrite v telefonu."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo pajisje (%1$@) nuk i nënshkruan vetë miratimet. Miratoni në telefonin tuaj."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj %1$@ ne može sam potpisivati odobrenja. Odobravajte na telefonu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@เครื่องนี้ลงนามการอนุมัติเองไม่ได้ ให้อนุมัติบนโทรศัพท์ของคุณ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu %1$@ özi tassyklamalara gol çekip bilmeýär. Telefonyňyzda tassyklaň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu %1$@ onayları kendisi imzalayamaz. Telefonunuzdan onaylayın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ %1$@ خود منظوریوں پر دستخط نہیں کر سکتا۔ اپنے فون پر منظور کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ này không thể tự ký các phê duyệt. Hãy phê duyệt trên điện thoại của bạn."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這部%1$@無法自行簽署核准。請在您的手機上核准。"
+          }
+        }
+      }
+    },
     "pair.check_code_lead": {
       "extractionState": "manual",
       "localizations": {

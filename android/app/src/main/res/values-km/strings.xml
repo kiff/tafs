@@ -2127,6 +2127,7 @@
     <string name="pair_added">%1$s នេះត្រូវបានបន្ថែម។</string>
     <string name="pair_added_passkey">%1$s នេះមិនអាចចុះហត្ថលេខាលើការអនុម័តដោយខ្លួនឯងបានទេ។ សូមអនុម័តនៅលើទូរសព្ទរបស់អ្នក ឬដោយ passkey។</string>
     <string name="pair_already_connected">កុំព្យូទ័រនេះបានភ្ជាប់ទៅគណនីរបស់អ្នករួចហើយ។</string>
+    <string name="pair_asks_phone_only">%1$s នេះមិនអាចចុះហត្ថលេខាលើការអនុម័តដោយខ្លួនឯងបានទេ។ សូមអនុម័តនៅលើទូរសព្ទរបស់អ្នក។</string>
     <string name="pair_check_code_lead">ទូរសព្ទរបស់អ្នកសួរថា តើ %1$s របស់អ្នកបង្ហាញលេខកូដនេះឬទេ៖</string>
     <string name="pair_code_expired">លេខកូដនេះបានផុតកំណត់។</string>
     <string name="pair_device_name">tafs នៅលើ %1$s នេះ</string>

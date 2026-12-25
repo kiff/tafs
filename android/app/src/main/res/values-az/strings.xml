@@ -2201,6 +2201,7 @@
     <string name="pair_added">Bu %1$s əlavə edildi.</string>
     <string name="pair_added_passkey">Bu %1$s təsdiqləri özü imzalaya bilmir. Telefonunuzda və ya giriş açarı ilə təsdiq edin.</string>
     <string name="pair_already_connected">Bu kompüter artıq hesabınıza qoşulub.</string>
+    <string name="pair_asks_phone_only">Bu %1$s təsdiqləri özü imzalaya bilmir. Telefonunuzda təsdiq edin.</string>
     <string name="pair_check_code_lead">Telefonunuz soruşur ki, %1$s bu kodu göstərir?</string>
     <string name="pair_code_expired">Bu kodun vaxtı bitdi.</string>
     <string name="pair_device_name">bu %1$s üzərində tafs</string>

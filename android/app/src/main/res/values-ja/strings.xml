@@ -2127,6 +2127,7 @@
     <string name="pair_added">この%1$sを追加しました。</string>
     <string name="pair_added_passkey">この%1$sは自分で承認に署名できません。スマートフォンかパスキーで承認してください。</string>
     <string name="pair_already_connected">このコンピュータはすでにアカウントに接続されています。</string>
+    <string name="pair_asks_phone_only">この%1$sは自分で承認に署名できません。スマートフォンで承認してください。</string>
     <string name="pair_check_code_lead">スマートフォンで、%1$sにこのコードが表示されているか確認されます：</string>
     <string name="pair_code_expired">このコードは有効期限が切れました。</string>
     <string name="pair_device_name">この%1$sのtafs</string>

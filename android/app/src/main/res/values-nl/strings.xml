@@ -2201,6 +2201,7 @@
     <string name="pair_added">Deze %1$s is toegevoegd.</string>
     <string name="pair_added_passkey">Deze %1$s kan goedkeuringen niet zelf ondertekenen. Keur goed op je telefoon, of met een toegangssleutel.</string>
     <string name="pair_already_connected">Deze computer is al met je account verbonden.</string>
+    <string name="pair_asks_phone_only">Deze %1$s kan goedkeuringen niet zelf ondertekenen. Keur goed op je telefoon.</string>
     <string name="pair_check_code_lead">Je telefoon vraagt of je %1$s deze code toont:</string>
     <string name="pair_code_expired">Deze code is verlopen.</string>
     <string name="pair_device_name">tafs op deze %1$s</string>
