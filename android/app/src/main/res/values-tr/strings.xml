@@ -161,7 +161,7 @@
     <string name="approval_nothing_approved_request_kept_approve">Hiçbir şey onaylanmadı. İstek korunuyor: hazır olduğunuzda tekrar onaylayın.</string>
     <string name="approval_on_my_phone">Telefonumda onayla</string>
     <string name="approval_open_settings">Ayarları aç</string>
-    <string name="approval_phone_signed_out">%1$s cihazında tafs oturumunuz kapalı. Orada yeniden oturum açın, sonra yeniden isteyin.</string>
+    <string name="approval_phone_signed_out">“%1$s” telefonunuzda oturum kapalı. Orada yeniden oturum açın, sonra yeniden isteyin.</string>
     <string name="approval_phone_signed_out_unnamed">Telefonunuzda tafs oturumunuz kapalı. Orada yeniden oturum açın, sonra yeniden isteyin.</string>
     <string name="approval_prompt_approve_on_kiff">KIFF\'te onayla</string>
     <string name="approval_ready_approve">Bu %1$s şununla onay vermeye hazır: %2$s.</string>

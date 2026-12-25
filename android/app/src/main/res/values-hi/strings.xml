@@ -161,7 +161,7 @@
     <string name="approval_nothing_approved_request_kept_approve">कुछ मंज़ूर नहीं हुआ। अनुरोध रखा है: तैयार होने पर फिर मंज़ूर करें।</string>
     <string name="approval_on_my_phone">मेरे फ़ोन पर मंज़ूर करें</string>
     <string name="approval_open_settings">सेटिंग खोलें</string>
-    <string name="approval_phone_signed_out">%1$s पर आप tafs से साइन आउट हैं। वहाँ फिर से साइन इन करें, फिर दोबारा माँगें।</string>
+    <string name="approval_phone_signed_out">आपका फ़ोन “%1$s” साइन आउट है। वहाँ फिर से साइन इन करें, फिर दोबारा माँगें।</string>
     <string name="approval_phone_signed_out_unnamed">आपके फ़ोन पर आप tafs से साइन आउट हैं। वहाँ फिर से साइन इन करें, फिर दोबारा माँगें।</string>
     <string name="approval_prompt_approve_on_kiff">KIFF पर मंज़ूर करें</string>
     <string name="approval_ready_approve">यह %1$s %2$s से मंज़ूर करने के लिए तैयार है।</string>

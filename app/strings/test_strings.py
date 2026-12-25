@@ -184,6 +184,19 @@ class SharedWords(unittest.TestCase):
         # Every language and each regional variant as the apps read it: its base's lines with its own on top.
         self.lines = generate.load_lines()
 
+    def test_a_signed_out_phone_is_named_once(self):
+        # A phone's own name is "tafs on Android phone" (pair.device_name_of), and the computer's refusal names it:
+        # "You're signed out of tafs on {device}" read "tafs on tafs on Android phone" on Windows on 25 December. So the
+        # line says the name once, as a name, and says "tafs" no more than the name does.
+        for lang, lines in self.lines.items():
+            said = lines.get("approval.phone_signed_out")
+            name = lines.get("pair.device_name_of")
+            if said is None or name is None:
+                continue
+            with self.subTest(lang=lang):
+                own = name.replace("{name}", "Android")
+                self.assertEqual(said.replace("{device}", own).count("tafs"), own.count("tafs"), said)
+
     def test_answer_by_reads_with_a_day_as_well_as_a_time(self):
         # "Answer by" gets the time alone today, and the day with the time on any other day
         # (b-li-answer-by-day). So its words can't be ones that only fit a time: Italian's

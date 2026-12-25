@@ -1,0 +1,1 @@
+- **A computer that asks a signed-out phone names it once:** "Your phone “tafs on Android phone” is signed out", in every language, where it said "tafs on tafs on Android phone". Windows, Linux and the Mac, at their next pin. [docs/approvals.md](../docs/approvals.md).

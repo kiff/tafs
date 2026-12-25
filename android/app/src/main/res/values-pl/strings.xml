@@ -163,7 +163,7 @@
     <string name="approval_nothing_approved_request_kept_approve">Nic nie zostało zatwierdzone. Prośba zostaje zachowana: zatwierdź ją ponownie, kiedy zechcesz.</string>
     <string name="approval_on_my_phone">Zatwierdź na moim telefonie</string>
     <string name="approval_open_settings">Otwórz ustawienia</string>
-    <string name="approval_phone_signed_out">Sesja tafs na urządzeniu %1$s została zakończona. Zaloguj się tam ponownie, a potem poproś ponownie.</string>
+    <string name="approval_phone_signed_out">Na telefonie „%1$s” nastąpiło wylogowanie. Zaloguj się tam ponownie, a potem poproś ponownie.</string>
     <string name="approval_phone_signed_out_unnamed">Sesja tafs na Twoim telefonie została zakończona. Zaloguj się tam ponownie, a potem poproś ponownie.</string>
     <string name="approval_prompt_approve_on_kiff">Zatwierdź w KIFF</string>
     <string name="approval_ready_approve">Ten %1$s jest gotowy do zatwierdzania przez %2$s.</string>
