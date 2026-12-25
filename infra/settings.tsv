@@ -2,7 +2,7 @@
 # on, have it alike: a try is worth what the two have in common. infra/settings.sh says which ones aren't as this file has
 # them, by name.
 #   same  set to the same value on both, or set on neither
-#   each  set on both, each to its own
+#   each  set on both, each to its own, or set on neither
 #   own   one may have it without the other, and the third column says why
 AGENTS_ALERTS_URL	each	its own kiff/agents
 AGENTS_HANDS_URL	each	its own kiff/agents
