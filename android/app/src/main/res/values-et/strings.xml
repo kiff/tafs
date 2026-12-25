@@ -747,6 +747,9 @@
     <string name="chat_not_sent_short">Saatmata</string>
     <string name="chat_not_stopped">Ei lõpetatud. %1$s</string>
     <string name="chat_offline_approve">Kinnitamine töötab jälle, kui internet on tagasi.</string>
+    <string name="chat_offline_close_anyway">Sulge ikkagi</string>
+    <string name="chat_offline_close_waiting">Kirjutatu pole veel saadetud. Kui sulged tafsi nüüd, seda ei saadeta.</string>
+    <string name="chat_offline_keep_open">Jäta avatuks</string>
     <string name="chat_offline_line">Internetti pole. Võid edasi kirjutada.</string>
     <string name="chat_offline_waiting">Internetti pole. Sinu sõnumid lähevad ise teele, kui see tagasi on.</string>
     <string name="chat_outcome_approved">%1$s: sina kinnitasid, tehtud</string>

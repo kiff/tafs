@@ -859,6 +859,9 @@
     <string name="chat_not_sent_short">لم تُرسل</string>
     <string name="chat_not_stopped">لم يتوقف. %1$s</string>
     <string name="chat_offline_approve">تعمل الموافقة مجددًا عند عودة الإنترنت.</string>
+    <string name="chat_offline_close_anyway">الإغلاق على أي حال</string>
+    <string name="chat_offline_close_waiting">لم يُرسَل ما كتبته بعد. إذا أغلقت tafs الآن، فلن يُرسَل.</string>
+    <string name="chat_offline_keep_open">إبقاؤه مفتوحًا</string>
     <string name="chat_offline_line">لا يوجد إنترنت. يمكنك متابعة الكتابة.</string>
     <string name="chat_offline_waiting">لا يوجد إنترنت. ستُرسل رسائلك تلقائيًا عند عودته.</string>
     <string name="chat_outcome_approved">%1$s: وافقت عليه، وتم</string>

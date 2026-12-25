@@ -747,6 +747,9 @@
     <string name="chat_not_sent_short">Не е изпратено</string>
     <string name="chat_not_stopped">Не е спряно. %1$s</string>
     <string name="chat_offline_approve">Одобряването ще работи отново, когато интернетът се върне.</string>
+    <string name="chat_offline_close_anyway">Затворете въпреки това</string>
+    <string name="chat_offline_close_waiting">Написаното от вас още не е изпратено. Ако затворите tafs сега, няма да бъде изпратено.</string>
+    <string name="chat_offline_keep_open">Оставете отворено</string>
     <string name="chat_offline_line">Няма интернет. Можете да продължите да пишете.</string>
     <string name="chat_offline_waiting">Няма интернет. Съобщенията ви ще се изпратят сами, когато се върне.</string>
     <string name="chat_outcome_approved">%1$s: одобрено от вас, готово</string>

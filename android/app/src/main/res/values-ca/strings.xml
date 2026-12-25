@@ -747,6 +747,9 @@
     <string name="chat_not_sent_short">No enviat</string>
     <string name="chat_not_stopped">No s\'ha aturat. %1$s</string>
     <string name="chat_offline_approve">Aprova tornarà a funcionar quan torni internet.</string>
+    <string name="chat_offline_close_anyway">Tanca igualment</string>
+    <string name="chat_offline_close_waiting">El que has escrit encara no s\'ha enviat. Si tanques tafs ara, no s\'enviarà.</string>
+    <string name="chat_offline_keep_open">Mantén obert</string>
     <string name="chat_offline_line">Sense internet. Pots continuar escrivint.</string>
     <string name="chat_offline_waiting">Sense internet. Els teus missatges s’enviaran sols quan torni.</string>
     <string name="chat_outcome_approved">%1$s: aprovat per tu, fet</string>

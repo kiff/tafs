@@ -774,6 +774,9 @@ object Words {
     fun notStopped(why: String): String = Res.s(R.string.chat_not_stopped, why)
     object Offline {
       val approve: String get() = Res.s(R.string.chat_offline_approve)
+      val closeAnyway: String get() = Res.s(R.string.chat_offline_close_anyway)
+      val closeWaiting: String get() = Res.s(R.string.chat_offline_close_waiting)
+      val keepOpen: String get() = Res.s(R.string.chat_offline_keep_open)
       val line: String get() = Res.s(R.string.chat_offline_line)
       val waiting: String get() = Res.s(R.string.chat_offline_waiting)
     }

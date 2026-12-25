@@ -747,6 +747,9 @@
     <string name="chat_not_sent_short">Nicht gesendet</string>
     <string name="chat_not_stopped">Nicht gestoppt. %1$s</string>
     <string name="chat_offline_approve">Genehmigen geht wieder, sobald das Internet zurück ist.</string>
+    <string name="chat_offline_close_anyway">Trotzdem schließen</string>
+    <string name="chat_offline_close_waiting">Was du geschrieben hast, ist noch nicht gesendet. Wenn du tafs jetzt schließt, wird es nicht gesendet.</string>
+    <string name="chat_offline_keep_open">Offen lassen</string>
     <string name="chat_offline_line">Kein Internet. Du kannst weiterschreiben.</string>
     <string name="chat_offline_waiting">Kein Internet. Deine Nachrichten gehen von selbst raus, sobald es wieder da ist.</string>
     <string name="chat_outcome_approved">%1$s: von dir genehmigt, erledigt</string>

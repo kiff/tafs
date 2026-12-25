@@ -747,6 +747,9 @@
     <string name="chat_not_sent_short">Nuk u dërgua</string>
     <string name="chat_not_stopped">Nuk u ndal. %1$s</string>
     <string name="chat_offline_approve">Miratimi do të funksionojë përsëri kur të kthehet interneti.</string>
+    <string name="chat_offline_close_anyway">Mbylle gjithsesi</string>
+    <string name="chat_offline_close_waiting">Ajo që shkruat nuk është dërguar ende. Nëse e mbyllni tafs tani, nuk do të dërgohet.</string>
+    <string name="chat_offline_keep_open">Mbaje hapur</string>
     <string name="chat_offline_line">Nuk ka internet. Mund të vazhdoni të shkruani.</string>
     <string name="chat_offline_waiting">Nuk ka internet. Mesazhet tuaja do të dërgohen vetë kur të kthehet.</string>
     <string name="chat_outcome_approved">%1$s: miratuar nga ju, u krye</string>

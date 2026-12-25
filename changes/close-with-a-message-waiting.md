@@ -1,0 +1,1 @@
+- The words for closing tafs on a computer while something written still waits for the internet, in every language: "What you wrote hasn't been sent yet. If you close tafs now, it won't be sent.", with "Keep open" and "Close anyway". Each computer draws them in its next version; until then nothing shows them.

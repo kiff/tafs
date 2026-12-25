@@ -747,6 +747,9 @@
     <string name="chat_not_sent_short">Not sent</string>
     <string name="chat_not_stopped">Not stopped. %1$s</string>
     <string name="chat_offline_approve">Approve works again when the internet is back.</string>
+    <string name="chat_offline_close_anyway">Close anyway</string>
+    <string name="chat_offline_close_waiting">What you wrote hasn\'t been sent yet. If you close tafs now, it won\'t be sent.</string>
+    <string name="chat_offline_keep_open">Keep open</string>
     <string name="chat_offline_line">No internet. You can keep writing.</string>
     <string name="chat_offline_waiting">No internet. Your messages go by themselves when it\'s back.</string>
     <string name="chat_outcome_approved">%1$s: approved by you, done</string>

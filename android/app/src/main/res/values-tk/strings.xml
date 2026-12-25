@@ -747,6 +747,9 @@
     <string name="chat_not_sent_short">Iberilmedi</string>
     <string name="chat_not_stopped">Durzulmady. %1$s</string>
     <string name="chat_offline_approve">Internet gaýdyp gelende tassyklamak ýene işlär.</string>
+    <string name="chat_offline_close_anyway">Barybir ýapyň</string>
+    <string name="chat_offline_close_waiting">Ýazanyňyz entek iberilmedi. tafs-y häzir ýapsaňyz, ol iberilmez.</string>
+    <string name="chat_offline_keep_open">Açyk goýuň</string>
     <string name="chat_offline_line">Internet ýok. Ýazmagy dowam edip bilersiňiz.</string>
     <string name="chat_offline_waiting">Internet ýok. Internet gaýdyp gelende hatlaryňyz özi iberiler.</string>
     <string name="chat_outcome_approved">%1$s: siz tassykladyňyz, edildi</string>

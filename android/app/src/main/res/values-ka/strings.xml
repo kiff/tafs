@@ -747,6 +747,9 @@
     <string name="chat_not_sent_short">არ გაიგზავნა</string>
     <string name="chat_not_stopped">არ გაჩერდა. %1$s</string>
     <string name="chat_offline_approve">დამტკიცება ისევ იმუშავებს, როცა ინტერნეტი დაბრუნდება.</string>
+    <string name="chat_offline_close_anyway">მაინც დახურვა</string>
+    <string name="chat_offline_close_waiting">თქვენ მიერ დაწერილი ჯერ არ გაგზავნილა. თუ ახლა დახურავთ tafs-ს, ის არ გაიგზავნება.</string>
+    <string name="chat_offline_keep_open">ღიად დატოვება</string>
     <string name="chat_offline_line">ინტერნეტი არ არის. შეგიძლიათ წერა განაგრძოთ.</string>
     <string name="chat_offline_waiting">ინტერნეტი არ არის. თქვენი შეტყობინებები თავად გაიგზავნება, როცა დაბრუნდება.</string>
     <string name="chat_outcome_approved">%1$s: თქვენ დაამტკიცეთ, შესრულდა</string>

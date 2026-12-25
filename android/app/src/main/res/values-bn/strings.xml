@@ -747,6 +747,9 @@
     <string name="chat_not_sent_short">পাঠানো হয়নি</string>
     <string name="chat_not_stopped">বন্ধ করা হয়নি। %1$s</string>
     <string name="chat_offline_approve">ইন্টারনেট ফিরলে অনুমোদন আবার কাজ করবে।</string>
+    <string name="chat_offline_close_anyway">তবুও বন্ধ করুন</string>
+    <string name="chat_offline_close_waiting">আপনি যা লিখেছেন তা এখনও পাঠানো হয়নি। এখন tafs বন্ধ করলে, তা পাঠানো হবে না।</string>
+    <string name="chat_offline_keep_open">খোলা রাখুন</string>
     <string name="chat_offline_line">ইন্টারনেট নেই। আপনি লিখতে থাকতে পারেন।</string>
     <string name="chat_offline_waiting">ইন্টারনেট নেই। ইন্টারনেট ফিরলে আপনার বার্তা নিজে থেকেই যাবে।</string>
     <string name="chat_outcome_approved">%1$s: আপনি অনুমোদন করেছেন, সম্পন্ন</string>

@@ -719,6 +719,9 @@
     <string name="chat_not_sent_short">ບໍ່ໄດ້ສົ່ງ</string>
     <string name="chat_not_stopped">ຢຸດບໍ່ໄດ້. %1$s</string>
     <string name="chat_offline_approve">ການອະນຸມັດຈະໃຊ້ໄດ້ອີກເມື່ອອິນເຕີເນັດກັບມາ.</string>
+    <string name="chat_offline_close_anyway">ປິດຢູ່ດີ</string>
+    <string name="chat_offline_close_waiting">ສິ່ງທີ່ທ່ານຂຽນຍັງບໍ່ທັນຖືກສົ່ງ. ຖ້າທ່ານປິດ tafs ດຽວນີ້, ມັນຈະບໍ່ຖືກສົ່ງ.</string>
+    <string name="chat_offline_keep_open">ເປີດໄວ້</string>
     <string name="chat_offline_line">ບໍ່ມີອິນເຕີເນັດ. ທ່ານສາມາດຂຽນຕໍ່ໄດ້.</string>
     <string name="chat_offline_waiting">ບໍ່ມີອິນເຕີເນັດ. ຂໍ້ຄວາມຂອງທ່ານຈະສົ່ງເອງເມື່ອອິນເຕີເນັດກັບມາ.</string>
     <string name="chat_outcome_approved">%1$s: ທ່ານອະນຸມັດແລ້ວ, ສຳເລັດ</string>

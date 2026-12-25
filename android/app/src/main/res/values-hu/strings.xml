@@ -747,6 +747,9 @@
     <string name="chat_not_sent_short">Nem ment el</string>
     <string name="chat_not_stopped">Nincs leállítva. %1$s</string>
     <string name="chat_offline_approve">A jóváhagyás újra működik, amikor visszajön az internet.</string>
+    <string name="chat_offline_close_anyway">Bezárás így is</string>
+    <string name="chat_offline_close_waiting">Amit írtál, még nem ment el. Ha most bezárod a tafst, nem megy el.</string>
+    <string name="chat_offline_keep_open">Nyitva marad</string>
     <string name="chat_offline_line">Nincs internet. Írhatsz tovább.</string>
     <string name="chat_offline_waiting">Nincs internet. Az üzeneteid maguktól elmennek, amikor visszajön.</string>
     <string name="chat_outcome_approved">%1$s: te jóváhagytad, kész</string>
