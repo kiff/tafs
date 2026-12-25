@@ -83,7 +83,76 @@ val NOTHING_SENT get() = Words.NeedsYou.nothingSent
 internal const val HELD_UNREAD = "needs-you-held-unread"
 internal const val HELD_UNREADABLE = "needs-you-held-unreadable"
 
-/** The tag on Needs you's line for asks it couldn't read. */
+/** The tag on the asks drawn above the Needs you tab ([ComputerAsks]). */
+internal const val COMPUTER_ASKS = "computer-asks"
+
+/**
+ * A computer's open asks, made once for the Needs you tab whatever it shows, tafs cloud's brief or Needs you's list, and handed
+ * to that screen as the first thing in its own scroll ([content]'s `first`): an ask runs out in minutes, and the person comes
+ * from their computer's "approve it on your phone" to this tab. Its card is drawn whole, Approve and Decline last, and scrolls
+ * with the screen, so they're always in reach. Then the line that the asks couldn't be read, with Try again (never drawn as
+ * nothing asked), and a yes that didn't go through for an ask gone since. With none of these, `first` is null.
+ */
+@Composable
+fun ComputerAsks(
+  state: AppState,
+  /** A computer's open asks this phone answers (AppModel.asks), each drawn by [askAct]. */
+  asks: List<bot.tafs.app.kiff.Ask>,
+  askAct: (bot.tafs.app.kiff.Ask) -> bot.tafs.app.kiff.AskAct?,
+  /** What each ask shows before it's signed (AppModel.askFrames); none draws it with Decline only. */
+  askFrame: (bot.tafs.app.kiff.Ask) -> bot.tafs.app.kiff.AskFrame?,
+  /** Whether an ask's digest couldn't be worked out here over planque's own words (AppModel.askUnchecked): its card says so. */
+  askUnchecked: (bot.tafs.app.kiff.Ask) -> Boolean = { false },
+  /** Why the last answer to an ask didn't go through, or null. */
+  askError: String? = null,
+  /** Approve (true) or Decline (false), with the fingerprint's words. Null in the sample: nothing is drawn. */
+  onAsk: ((bot.tafs.app.kiff.Ask, Boolean, String) -> Unit)?,
+  /** The last read of the asks failed (AppModel.asksUnread). */
+  asksUnread: Boolean = false,
+  /** Reads the asks again, from the failed read's Try again. */
+  onRetryAsks: (() -> Unit)? = null,
+  content: @Composable (first: (@Composable () -> Unit)?) -> Unit,
+) {
+  val asked = if (onAsk == null) emptyList() else asks
+  val unread = asksUnread && onAsk != null
+  val gone = askError != null && asked.isEmpty() && onAsk != null
+  if (asked.isEmpty() && !unread && !gone) return content(null)
+  content {
+    Column(Modifier.testTag(COMPUTER_ASKS).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+      if (askError != null && asked.isNotEmpty()) Text(askError, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("ask-error"))
+      asked.forEach { ask ->
+        androidx.compose.runtime.key("ask-" + ask.id) {
+          val act = askAct(ask)
+          val frame = askFrame(ask)
+          // A held call's Approve once: the held call as this phone reads it from KIFF, titled by its own summary.
+          val held = (frame as? bot.tafs.app.kiff.AskFrame.Held)?.let { f -> state.heldAskable(f.exception, java.time.Instant.now()) }
+          val title = if (frame == null) null
+            else if (act is bot.tafs.app.kiff.AskAct.ApproveOnce) held?.proposed?.summary?.takeIf { it.isNotBlank() }
+            // A draft that connects an app KIFF's lines don't name is never approved here, whatever else it is: Decline alone,
+            // nothing drawn.
+            else if ((frame as? bot.tafs.app.kiff.AskFrame.Draft)?.draft?.connectsUnworded == true ||
+              (frame as? bot.tafs.app.kiff.AskFrame.NoApp)?.draft?.connectsUnworded == true) null
+            // A taf with no app's confirm isn't a new Card: titled as what it sets up.
+            else if (frame is bot.tafs.app.kiff.AskFrame.NoApp) Words.Approval.NoApp.title
+            // A draft is headed by KIFF's own title for it, which names its taf, known to this phone or not.
+            else if (frame is bot.tafs.app.kiff.AskFrame.Draft) draftAskTitle(frame.draft)
+            else act?.let { a -> askTitle(a) { cloudId -> state.tafs.firstOrNull { it.cloudId == cloudId }?.name } }
+          AskPanel(ask, title, if (title == null) null else frame, askError, held = held, state = state, unchecked = askUnchecked(ask)) { approve, reason -> onAsk?.invoke(ask, approve, reason) }
+        }
+      }
+      // A computer's ask this phone couldn't read is said, with the way to read again: never drawn as nothing asked.
+      if (unread) Column(Modifier.testTag(ASKS_UNREAD), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(Words.NeedsYou.asksUnread, style = scaled(14, color = Theme.amberText))
+        onRetryAsks?.let { OutlineButton(Words.Common.tryAgain, it, Modifier.fillMaxWidth()) }
+      }
+      // A yes that didn't go through, for an ask that has left since (it ran out while the fingerprint was asked): said here,
+      // above the rest, so the person reads why, never a tab that moved on as if it went through.
+      if (gone) Text(askError!!, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(ASK_ERROR_GONE))
+    }
+  }
+}
+
+/** The tag on the line for asks this phone couldn't read. */
 internal const val ASKS_UNREAD = "needs-you-asks-unread"
 
 /** Where a held call is answered in KIFF today, for a call KIFF holds; null for the sample's, which this phone answers. */
@@ -233,23 +302,12 @@ fun NeedsYouView(
   repliesWaiting: List<bot.tafs.app.kiff.ReplyWaiting> = emptyList(),
   /** Opens the taf whose chat the question waits in, where a reply answers it. Null in the sample: no such rows. */
   onReplyWaiting: ((bot.tafs.app.kiff.ReplyWaiting) -> Unit)? = null,
-  /** A computer's open asks this phone answers (AppModel.asks), each drawn by [askAct]. */
-  asks: List<bot.tafs.app.kiff.Ask> = emptyList(),
-  askAct: (bot.tafs.app.kiff.Ask) -> bot.tafs.app.kiff.AskAct? = { null },
-  /** What each ask shows before it's signed (AppModel.askFrames); none draws it with Decline only. */
-  askFrame: (bot.tafs.app.kiff.Ask) -> bot.tafs.app.kiff.AskFrame? = { null },
-  /** Whether an ask's digest couldn't be worked out here over planque's own words (AppModel.askUnchecked): its card says so. */
-  askUnchecked: (bot.tafs.app.kiff.Ask) -> Boolean = { false },
-  /** Why the last answer to an ask didn't go through, or null. */
-  askError: String? = null,
-  /** Approve (true) or Decline (false), with the fingerprint's words. Null in the sample: no such rows. */
-  onAsk: ((bot.tafs.app.kiff.Ask, Boolean, String) -> Unit)? = null,
-  /** The last read of the asks failed (AppModel.asksUnread): said, never drawn as nothing asked. */
-  asksUnread: Boolean = false,
-  /** Reads the asks again, from the failed read's Try again. */
-  onRetryAsks: (() -> Unit)? = null,
+  /**
+   * A computer's open asks ([ComputerAsks]), the first thing in this list's own scroll; while they stand, the list never says
+   * nothing waits.
+   */
+  first: (@Composable () -> Unit)? = null,
 ) {
-  val asked = if (onAsk == null) emptyList() else asks
   val turns = if (onYourTurn == null) emptyList() else state.yourTurns
   val refused = if (onRefusal == null) emptyList() else refusals
   val questions = if (onReplyWaiting == null) emptyList() else repliesWaiting
@@ -290,23 +348,11 @@ fun NeedsYouView(
     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     verticalArrangement = Arrangement.spacedBy(10.dp),
   ) {
+    // A computer's ask, which runs out in minutes, stands first, above everything, so it's seen while it can still be answered.
+    first?.let { asks -> item(key = "computer-asks") { asks() } }
     item { ScreenTitle(Words.NeedsYou.title) }
     // After a set-aside, where the chat went, in tafs cloud's words: the owner went looking for it in Coach.
     state.setAsideNote?.let { note -> item(key = "cw|done") { Text(note, style = scaled(14, color = Theme.soft)) } }
-    // A computer's ask, which runs out in minutes, stands first: before every older card, so it's seen while it can still be answered.
-    if (askError != null && asked.isNotEmpty()) item { Text(askError, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("ask-error")) }
-    items(asked, key = { "ask-" + it.id }) { ask ->
-      val act = askAct(ask)
-      val frame = askFrame(ask)
-      // A held call's Approve once: the held call as this phone reads it from KIFF, titled by its own summary.
-      val held = (frame as? bot.tafs.app.kiff.AskFrame.Held)?.let { f -> state.heldAskable(f.exception, java.time.Instant.now()) }
-      val title = if (frame == null) null
-        else if (act is bot.tafs.app.kiff.AskAct.ApproveOnce) held?.proposed?.summary?.takeIf { it.isNotBlank() }
-        // A taf with no app's confirm isn't a new Card: titled as what it sets up.
-        else if (frame is bot.tafs.app.kiff.AskFrame.NoApp) Words.Approval.NoApp.title
-        else act?.let { a -> askTitle(a) { cloudId -> state.tafs.firstOrNull { it.cloudId == cloudId }?.name } }
-      AskPanel(ask, title, if (title == null) null else frame, askError, held = held, state = state, unchecked = askUnchecked(ask)) { approve, reason -> onAsk?.invoke(ask, approve, reason) }
-    }
     // Steps a taf handed its owner, oldest first, as tafs cloud lists them: before the held calls, as each is the owner's to do.
     items(state.yourSteps, key = { "ys|" + it.handoff }) { step -> YourStepPanel(step, state) }
     // Coach's chats waiting on this person, in tafs cloud's words: the button opens that chat, where the card is answered.
@@ -328,20 +374,8 @@ fun NeedsYouView(
     if (heldUnread > 0) item(key = "held-unread") {
       Text(Words.NeedsYou.heldUnread(heldUnread), style = scaled(14, color = Theme.amberText), modifier = Modifier.testTag(HELD_UNREAD).padding(bottom = 8.dp))
     }
-    // A computer's ask this phone couldn't read is said, with the way to read again: never drawn as nothing asked.
-    if (asksUnread && onAsk != null) item(key = "asks-unread") {
-      Column(Modifier.testTag(ASKS_UNREAD).padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(Words.NeedsYou.asksUnread, style = scaled(14, color = Theme.amberText))
-        onRetryAsks?.let { OutlineButton(Words.Common.tryAgain, it, Modifier.fillMaxWidth()) }
-      }
-    }
-    // A yes that didn't go through, for an ask that has left the list since (it ran out while the fingerprint was asked): said
-    // here, above the rest, so the person reads why, never a list that moved on as if it went through.
-    if (askError != null && asked.isEmpty() && onAsk != null) item(key = "ask-error-gone") {
-      Text(askError, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(ASK_ERROR_GONE).padding(bottom = 8.dp))
-    }
     // A refusal or a sign-in alone still waits on the owner: tafs cloud counts both, so the screen never says nothing does.
-    if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty() && phoneLines.isEmpty() && (onSignInAgain == null || reconnects.isEmpty()) && signIns.isEmpty() && refused.isEmpty() && questions.isEmpty() && asked.isEmpty() && !(asksUnread && onAsk != null)) {
+    if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty() && phoneLines.isEmpty() && (onSignInAgain == null || reconnects.isEmpty()) && signIns.isEmpty() && refused.isEmpty() && questions.isEmpty() && first == null) {
       // Nothing waiting: the owner's board 6, above the screen's own line.
       item { bot.tafs.app.design.Illustrated(Modifier.padding(bottom = 12.dp)) { bot.tafs.app.design.NeedsYouClearArt(it) } }
       item {
@@ -967,8 +1001,6 @@ internal fun AskPanel(
     if (heldFrame) Text(Words.Approval.askedFromDevice(device = askComputer(ask)), style = scaled(14, color = Theme.soft))
     if (title != null) Text(title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
     else Text(Words.Approval.askCantApproveHere, style = scaled(15, FontWeight.SemiBold, Theme.ink))
-    // An ask for a Card says whose it is, by the taf its draft is for, as this phone lists it; nothing when the phone doesn't list it.
-    askTafName(frame, state)?.let { Text(Words.Approval.askForTaf(it), style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(ASK_FOR_TAF + ask.id)) }
     // Its digest couldn't be worked out here over planque's own words: nothing is shown, and nothing approved.
     if (frame == null && unchecked) Text(Words.Approval.digestUnchecked, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(ASK_UNCHECKED + ask.id))
     // What's signed, drawn as the phone's own screen for that act draws it: never a title alone.
@@ -1035,12 +1067,13 @@ internal fun askComputer(ask: bot.tafs.app.kiff.Ask): String =
 /** The most of a computer's name an ask draws. */
 internal const val ASK_COMPUTER_MAX = 64
 
-/** The taf a computer's ask for a Card is for: its draft's agent, as this phone lists it; none for any other ask. */
-internal fun askTafName(frame: bot.tafs.app.kiff.AskFrame?, state: AppState?): String? =
-  (frame as? bot.tafs.app.kiff.AskFrame.Draft)?.draft?.agentId?.takeIf { it.isNotBlank() }?.let { agent -> state?.tafs?.firstOrNull { it.id == agent }?.name }
-    ?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }?.takeIf { it.isNotBlank() }
-
-internal const val ASK_FOR_TAF = "ask-for-taf-"
+/**
+ * A computer's ask for a draft, headed by KIFF's own title for it (`card_title`, in the reader's words, naming its taf), whole and
+ * cleaned as every served line is; the phone's own "A new Card" only where KIFF sends none. Never looked up in this phone's list,
+ * which a taf nobody has approved yet isn't in.
+ */
+internal fun draftAskTitle(draft: bot.tafs.app.kiff.AgentDraft): String =
+  draft.cardTitle?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }?.takeIf { bot.tafs.app.kiff.KiffMapping.shows(it) } ?: Words.Version.newCard
 
 /**
  * A held call as a computer's ask draws it: what Needs you's own card shows of it, from this phone's read of KIFF's record
@@ -1180,8 +1213,16 @@ fun pendingOf(card: bot.tafs.app.model.TafCard): List<String> = listOfNotNull(ca
 private fun remaining(call: HeldCall, now: Instant): String {
   val seconds = Duration.between(now, call.expiresAt).seconds
   if (seconds < 1) return Words.NeedsYou.expired
-  return Words.NeedsYou.left("%d:%02d".format(seconds / 60, seconds % 60))
+  return Words.NeedsYou.left(leftClock(seconds))
 }
+
+/**
+ * A held call's time left as a clock: minutes and seconds under an hour ("9:59"), and hours from an hour up ("23:59:59"), so
+ * a question that waits a day, as a new Card's does, never reads "1439:59". Digits only, so no language has words to add.
+ */
+internal fun leftClock(seconds: Long): String =
+  if (seconds >= 3600) "%d:%02d:%02d".format(seconds / 3600, seconds % 3600 / 60, seconds % 60)
+  else "%d:%02d".format(seconds / 60, seconds % 60)
 
 /** The line where an approval can't be given here: a fingerprint to add, KIFF's view-only session, or the approval key renewed. */
 internal fun viewOnlyLine(viewOnly: Boolean, noApprovalKeyHere: Boolean): String = when {

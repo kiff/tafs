@@ -1,3 +1,0 @@
-New:
-• When you connect Google Sheets to only the files you pick, your fingerprint confirms exactly those files, named.
-• A connected Google Sheets shows the files it reaches, and you can choose different ones.

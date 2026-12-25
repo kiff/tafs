@@ -68,6 +68,20 @@ class ToolKindsTest {
   }
 
   /**
+   * Two deletes headed alike by their other calls, whose access calls ask on one and are closed on the other: two groups, each
+   * with its own access line, never the first one's line for both on the card a person signs (24 Dec, found on the Mac's pin).
+   */
+  @Test fun twoToolsWhoseAccessCallsDifferAreTwoGroupsEachWithItsLine() {
+    val rows = ToolKinds.rows(cards(
+      """{"action":"delete_file","tool_class":"delete","gate":"asks","gate_why":"access","gate_else":"limits","kind_choices":["delete"]},""" +
+        """{"action":"delete_folder","tool_class":"delete","gate":"closed","gate_why":"access","gate_else":"limits","kind_choices":["delete"]}""",
+    ))
+    val groups = ToolKinds.groups(rows)
+    assertEquals(listOf(listOf("delete_file"), listOf("delete_folder")), groups.map { g -> g.second.map { it.action } })
+    assertEquals(listOf(listOf(Words.MayDo.Kind.accessAsks), listOf(Words.MayDo.Kind.accessClosed)), groups.map { (_, g) -> ToolKinds.accessLines(g.first()) })
+  }
+
+  /**
    * After a pick, the sheet draws the Cards KIFF read for that pick, so each row's gate is that read's too, never the unpicked
    * one's: 14 Dec, a tool KIFF doesn't know, picked "It only reads", showed the picked lines beside the unpicked "closed" while
    * KIFF served `unknown`. The kind, its choices and the signed mark stay as drafted, so the pick can be taken back. Fails when

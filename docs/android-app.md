@@ -507,7 +507,7 @@ the run: no key file, and no secret holds a key. A bundle Play reads as another 
 than the build's commits nothing.
 - **Release notes** live in the repository, one folder per `versionCode`:
   `android/play/release-notes/<versionCode>/<locale>.txt`, for en-US, de-DE, fr-FR, es-ES,
-  it-IT, pt-PT, nl-NL, pl-PL, since 130 ko-KR, and since 132 es-419 and pt-BR (`play_internal.py`'s `LOCALES`); from 186, every language the store listing has, the folders under `android/play/listing/` (`NOTES_LOCALES`, with en-AU, en-CA, en-GB, ja-JP and zh-TW too, and a test that holds the two equal); the watch keeps `LOCALES`. Each note is at most 500 characters. A pull request that raises
+  it-IT, pt-PT, nl-NL, pl-PL, since 130 ko-KR, and since 132 es-419 and pt-BR (`play_internal.py`'s `LOCALES`); from 186, every language the store listing has, the folders under `android/play/listing/` (`NOTES_LOCALES`, with en-AU, en-CA, ja-JP and zh-TW too, and a test that holds the two equal; no British English page, which the store keeps out until a UK representative is named); the watch keeps `LOCALES`. Each note is at most 500 characters. A pull request that raises
   `versionCode` adds that folder; `test` checks it (`play_internal.py --check`) and fails a
   version with none, as the upload refuses one (Android 1.29.5; before, `test` passed without them).
 - **Where tafs stands on Play, read only** (`.github/workflows/play-status.yml`, by hand and at 06:17 and 17:17 UTC, beside
@@ -1897,7 +1897,7 @@ for, the rule sits inside `rule_when` ("when {when}: {rule}; otherwise closed").
 row is headed by what the tool's other calls get, in their own group (a tool whose other calls go as they come, `gate_else:
 none`, reads as a change, whatever its class), and the one line under it says the calls that can give someone access ask
 (`access_asks`) or are closed (`access_closed`): a new sheet reads "changes", with its one ask beneath (`ToolKinds.headGate`,
-`headKind`, `accessLines`). When every call can give someone access, `access_every` alone. Under a gate KIFF can't say yet, or
+`headKind`, `accessLines`). Two tools headed alike whose access calls differ, one asking and one closed, are two groups, each with its own line: the row's own gate is in the group's key (`ToolKinds.groups`, `ToolKindsTest`), so the card a person signs never draws one tool's line for the other. When every call can give someone access, `access_every` alone. Under a gate KIFF can't say yet, or
 one this app doesn't know, the row reads not known and only the other calls' line is drawn (`access_else`), never a softer one. A `gate_why` other than `access` says the gate
 covers only some calls in a way not drawn here, so the row reads not known. A gate
 KIFF can't say yet (`unknown`), or none served, or one of a value or shape this app doesn't know, or `none` on a kind
@@ -2291,6 +2291,10 @@ the fingerprint signs the draft (`signs.card == true`, not `takes: "none"`) and 
 title or text the card came with is never drawn, and the card's own title isn't drawn above them. **Both checks, neither alone:** Approve also needs KIFF's draft as this phone read it, the card's own, unsigned and at the words' `draft_version`, holding no Card, or Cards whose lines KIFF sent whole (`category_lines`, every one in a group this build draws) and no Card with terms and no words of KIFF's (`AppModel.noAppApprovable`, `noAppDraft`). Those Cards are drawn in KIFF's lines under the words (`DraftCardsView`), as any Card's, and so is a computer's ask for such a draft on Needs you. A card with no `text` of its own, such as a phone line's (tafs cloud's `markPhoneLine`, docs/doors.md), is approved only when its draft holds Cards and their lines: with no Card and no text, nothing would say what it sets up. The chat read names `no_app_cards` in its `can`, so tafs cloud marks such a card for this phone (`NoAppLinesTest`). The item Cards' rule is gone: tafs cloud no longer makes them, and a taf keeps its list with none. The shared table (`vectors/approve-offered.json`) gains its rows for Cards with lines when the iPhone follows. Until the draft is read the card says so, and a draft that disagrees reads as out of date, with no Approve. **No words, no Approve:**
 without all three, the card offers Decline only, says "Reading what it asks for…", and a minute on, that it couldn't be read,
 with Try again (`cardsWaiting` keeps such a card until its words come; `approveCoach` refuses it too, before any prompt).
+**tafs cloud's text beside KIFF's Cards** is never approved: the text is what tafs cloud says of a draft with no Card ("it has no Card, so it
+can't move money"), and beside Cards it isn't so. The card draws neither the text nor the Cards, says it couldn't be read, with
+Try again (`approval.no-app-text-beside-cards`), and the diagnostics line names it `text_beside_cards` (`NoAppLinesTest`,
+`NoAppCardTest`; in the phones' next versions). tafs cloud sends one or the other, never both.
 **A card tafs cloud read and marked as nothing to sign** (`signs` sent with `card: false`, and no checked words: a draft with no
 grant, which tafs cloud can't vouch for as "no app", such as a Card's approval that should have named its connection) says so
 at once, in `signs.words` when tafs cloud sends them, else that it couldn't be read, with Try again and Decline, never
@@ -2637,13 +2641,19 @@ request, the window, each refusal) and `PairComputerTest` (the sheet).
 ### A computer's asks
 
 A paired computer can ask this phone for what only an approval key gives ([design/add-this-mac.md](../design/add-this-mac.md)).
-Needs you lists each open ask, read from KIFF's `GET /v1/me/asks?for=me` with every refresh, and again when a push says
+The Needs you tab draws each open ask first, whatever the tab shows: tafs cloud's brief or Needs you's list. `ComputerAsks`
+(in `views/NeedsYouView.kt`, around `BriefTab` in `MainActivity`) makes them once and hands them to that screen as the first
+thing in its own scroll, above its title, so a card drawn whole, Approve and Decline last, scrolls into reach with the screen
+(`ComputerAsksTest`). Once tafs cloud sent a brief the tab was the brief alone, and only Needs you's list drew the asks: on a
+test phone the ask was read, ran out twice, and nothing on the tab showed it. The line that they couldn't be read and a yes
+that didn't go through come with them, and the list doesn't say nothing waits while they stand. The tab reads them again
+when it's opened, when the app comes back, on a pull of the brief or the list, and on a push. The asks are read from KIFF's `GET /v1/me/asks?for=me` with every refresh, and again when a push says
 `change: "computer_ask"`, each time with its frame (`AppModel.loadAsks`). A read that fails is never taken for nothing
 asked: the list stays as last read, Needs you says "Requests from your computers couldn't be read. Nothing they ask goes ahead without your approval." with Try again
 (`AppModel.asksUnread`), and the screen doesn't say nothing waits. The log keeps each read's outcome under `tafs.asks`:
-how many are open and drawn, or the failed read's status, never an ask's content; and each ask drawn with no frame, by its act's kind and the step that said no (`no_act`, `planque_not_ready`, `grant_not_read`, `grant_not_waiting`, `digest_differs`, `body_differs`, `profile_words_unread`, …).
+how many are open and how many are ready to draw (a frame was made for them, not that the screen shows them), or the failed read's status, never an ask's content; and each ask drawn with no frame, by its act's kind and the step that said no (`no_act`, `planque_not_ready`, `grant_not_read`, `grant_not_waiting`, `digest_differs`, `body_differs`, `profile_words_unread`, …).
 
-- **Where it stands, and what it says** (kiff/tafs#4040's lines, the iPhone's too): an open ask is first on Needs you, above every older card, since it runs out in minutes; while one waits, Home's first line names the computer, "Work Mac is waiting for your approval." (`approval.ask_waiting_home`, `HOME_ASK_WAITING`), and a tap opens Needs you. An ask for a Card says whose it is under its title, "For Leave requests." (`approval.ask_for_taf`, `askTafName`): the taf its draft's agent is, as this phone lists it, and nothing when the phone doesn't list it. Decline asks for the fingerprint with its own words on the sheet, "Declines the request from Work Mac. Nothing is approved." (`approval.ask_decline_sheet`), never Approve's (`HomeAskWaitingTest`, `AskPanelTest`).
+- **Where it stands, and what it says** (kiff/tafs#4040's lines, the iPhone's too): an open ask is first on the Needs you tab, above the brief or every older card, since it runs out in minutes; while one waits, Home's first line names the computer, "Work Mac is waiting for your approval." (`approval.ask_waiting_home`, `HOME_ASK_WAITING`), and a tap opens Needs you. An ask for a Card says whose it is under its title, "For Leave requests." (`approval.ask_for_taf`, `askTafName`): the taf its draft's agent is, as this phone lists it, and nothing when the phone doesn't list it. Decline asks for the fingerprint with its own words on the sheet, "Declines the request from Work Mac. Nothing is approved." (`approval.ask_decline_sheet`), never Approve's (`HomeAskWaitingTest`, `AskPanelTest`).
 - **What's drawn** (`Asks.act`, `vectors/asks-act.json`): only a `POST` on the host the phone already uses for that act, whose
   body matches its `body_sha256`. On KIFF: a Card's confirm, a new Card, or extra room. On tafs cloud: a version's switch or
   live, or a trial's install. On KIFF's gateway: Coach's tools step (`POST /v1/connections/batch`), only when every
@@ -2654,7 +2664,11 @@ how many are open and drawn, or the failed read's status, never an ask's content
 - **What's signed is drawn first** ("The phone signs what it shows"): under the title, each act shows the frame the phone
   already has for it, read when the asks load (`AppModel.askFrame`, `AskFrame`). A new Card shows KIFF's own lines for the
   stored body (`POST /v1/me/mandates/preview`, which issues nothing). A drafted Card's confirm shows the draft read by its id,
-  as the version sheet does (`DraftCardsView`). A taf with no app's confirm (`AskFrame.NoApp`) is drawn when KIFF's draft
+  as the version sheet does (`DraftCardsView`), headed by KIFF's own title for it (`card_title`, in the reader's words,
+  naming its taf, `draftAskTitle`), whether this phone lists that taf or not: the phone's "A new Card" stands there only when
+  KIFF sends no title. A draft that connects an app (its `connections`) is drawn only with as many of KIFF's `connection`
+  lines as it has connections (`AgentDraft.connectsUnworded`): with fewer, or no lines at all, it says it can't be approved
+  here and offers only Decline, since a yes that connects an app is given only on a card that names it. A taf with no app's confirm (`AskFrame.NoApp`) is drawn when KIFF's draft
   was read holding no Card, unsigned, at the version the ask names, by the same draft check as the phone's own no-app card
   (`AppModel.noAppDraft`, the rows of `vectors/approve-offered.json`); its Cards unread (null or absent) is never none, so
   no frame. It's titled "Set up a taf with no app", with the phone's own line under it ("No app is connected and it has no
@@ -3299,7 +3313,7 @@ since Play refuses a phone screenshot whose long side is more than twice its sho
    written by tafs cloud's tests) drawn by the real sheet: its words are tafs cloud's, never the phone's, and a language with no
    file fails the test rather than drawing another language's words. The apps on it are ones tafs connects, by their own names.
 
-The sample runs on the phone's own clock, so its held calls are waiting rather than expired, and the phone's fingerprint is set
+The sample runs on the phone's own clock, so its held calls are waiting rather than expired (each waits a day, as a new Card's question does), and the phone's fingerprint is set
 up for approvals and named in its language (`LocalBiometry`, as `MainActivity` provides it). The first-run card's picture of Needs you names it through `Biometry.approvingWith`: never the screen lock, which never approves, so a phone with no strong biometric reads "Approve once with your fingerprint" there. The sample's templates (`TafTemplates`) read their words each time, so each language draws its own. Its five jobs are
 Support replies, Late parcels, Lead follow-up, Access and Deploys (app/strings' `sample.support.*`, `sample.parcels.*`,
 `sample.leads.*`, since 18 Nov in place of Refunds, Bill pay and Chargebacks): their Cards count calls, ask the owner first
@@ -3308,7 +3322,7 @@ money limit, and `CardCheckTest` plays each script. After its two opening rounds
 Deploys' migration (`AppModelTest`). Support replies opens with 12 of its 40 replies used today, 28 left: ten counted
 before the sample opens (`TafTemplate.countedEarlier`) and its two opening replies, so its Card, its Activity bar and the
 Overview show one number, the one the Store's frames show. Support replies' promise plays third on purpose: the sample's morning chat is that taf's,
-and a held call's card counts down every second, which a chat on a tablet's tests can't wait out. iOS plays the promise second,
+and a held call's card counts down every second (minutes and seconds under an hour, hours from an hour up: `leftClock`, `LeftClockTest`), which a chat on a tablet's tests can't wait out. iOS plays the promise second,
 so its sample loads with three waiting. Account's Alerts examples speak of the same samples (`alert.*_example`). The
 images are written only when asked:
 

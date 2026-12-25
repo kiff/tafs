@@ -276,4 +276,30 @@ class AsksModelTest {
     // A taf this phone doesn't know: drawn as one a phone can't approve.
     assertNull(askTitle(AskAct.Live("tf_unknown", 2), names::get))
   }
+
+  /** KIFF's draft read whole: its own title and the connections it makes, and which of those its lines don't word. */
+  @Test fun aDraftReadsItsTitleAndConnectionsAndKnowsAnUnwordedOne() {
+    val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+    val worded = json.decodeFromString(bot.tafs.app.kiff.AgentDraft.serializer(), """{"id":"dr_1","card_title":"Morning charges total","connections":[{"app":"demo_shop"}],
+      "category_lines":[{"group":"goes_ahead","category":"connection","words":"Connects Demo shop"},{"group":"goes_ahead","category":"read","words":"Reads"}]}""")
+    assertEquals("Morning charges total", worded.cardTitle)
+    assertEquals(1, worded.connections?.size)
+    assertEquals(false, worded.connectsUnworded)
+    val noLine = json.decodeFromString(bot.tafs.app.kiff.AgentDraft.serializer(), """{"id":"dr_1","connections":[{"app":"demo_shop"}],
+      "category_lines":[{"group":"goes_ahead","category":"read","words":"Reads"}]}""")
+    assertEquals(true, noLine.connectsUnworded)
+    val noLines = json.decodeFromString(bot.tafs.app.kiff.AgentDraft.serializer(), """{"id":"dr_1","connections":[{"app":"demo_shop"}]}""")
+    assertEquals(true, noLines.connectsUnworded)
+    val none = json.decodeFromString(bot.tafs.app.kiff.AgentDraft.serializer(), """{"id":"dr_1","category_lines":[{"group":"goes_ahead","category":"read","words":"Reads"}]}""")
+    assertEquals(false, none.connectsUnworded)
+  }
+
+  /** A draft's ask title: KIFF's, cleaned as every served line is; the phone's own words only where KIFF sends none to read. */
+  @Test fun aDraftsAskTitleIsKiffsOwn() {
+    fun d(t: String?) = bot.tafs.app.kiff.AgentDraft(id = "dr_1", cardTitle = t)
+    assertEquals("Morning charges total", bot.tafs.app.views.draftAskTitle(d("Morning charges total")))
+    assertEquals(Words.Version.newCard, bot.tafs.app.views.draftAskTitle(d(null)))
+    assertEquals(Words.Version.newCard, bot.tafs.app.views.draftAskTitle(d("  ")))
+    assertEquals(Words.Version.newCard, bot.tafs.app.views.draftAskTitle(d("\u202E")))
+  }
 }

@@ -1,0 +1,8 @@
+- Android 205 (1.105.0): a computer that can't approve on its own can ask this phone, now also when the phone and the computer use different languages.
+- Android: a taf with no app whose card has tafs cloud's "no Card" text beside KIFF's Cards offers no Approve; it says the card couldn't be read, with Try again.
+- Android: the sample's held call waits a day, as a new Card's question does.
+- Android: a held call's time left reads hours from an hour up ("23:59:59 left"), so a question that waits a day no longer reads "1439:59 left".
+- Google Play: no British English page or release notes; Google shows the English (US) page in the UK until a UK representative is named.
+- Android: a computer's request to approve stands first on the Needs you tab, also when the tab shows Your brief; before, the brief hid it.
+- Android: on the card a person signs, two tools whose calls that can give someone access differ, one asking and one closed, are drawn as two groups, each with its own line.
+- A computer's request for a new taf's Card is headed by KIFF's own title for it, which names the taf, even before the phone lists that taf; and a request that would connect an app is approved only when the card says which app, line by line.

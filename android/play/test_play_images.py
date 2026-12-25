@@ -409,7 +409,6 @@ class PlayImages(unittest.TestCase):
 WEAR_WORDS = {
     # locale: (help page language, tile, complication, was)
     "en-US": ("en", "tile", "complication", ()),
-    "en-GB": ("en", "tile", "complication", ()),
     "en-AU": ("en", "tile", "complication", ()),
     "en-CA": ("en", "tile", "complication", ()),
     "de-DE": ("de", "Ansicht", "Zusatzfunktion", ("Kachel",)),
