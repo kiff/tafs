@@ -92,7 +92,7 @@
   "chat.offline.close_waiting": "To, čo ste napísali, ešte nebolo odoslané. Ak teraz tafs zavriete, odoslané nebude.",
   "chat.offline.keep_language": "Ponechať tento jazyk",
   "chat.offline.keep_open": "Nechať otvorené",
-  "chat.offline.language_waiting": "To, čo ste napísali, ešte nebolo odoslané. Iný jazyk spustí tafs znova a potom odoslané nebude.",
+  "chat.offline.language_waiting": "To, čo ste napísali, ešte nebolo odoslané. Ak teraz zmeníte jazyk, odoslané nebude.",
   "chat.offline.line": "Nie je internet. Môžete písať ďalej.",
   "chat.offline.waiting": "Nie je internet. Vaše správy sa odošlú samy, keď sa vráti.",
   "chat.outcome.approved": "{title}: schválili ste, hotovo",

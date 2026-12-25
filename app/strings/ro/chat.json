@@ -92,7 +92,7 @@
   "chat.offline.close_waiting": "Ce ați scris nu a fost trimis încă. Dacă închideți tafs acum, nu va fi trimis.",
   "chat.offline.keep_language": "Păstrați această limbă",
   "chat.offline.keep_open": "Lăsați deschis",
-  "chat.offline.language_waiting": "Ce ați scris nu a fost trimis încă. O altă limbă repornește tafs și atunci nu va fi trimis.",
+  "chat.offline.language_waiting": "Ce ați scris nu a fost trimis încă. Dacă schimbați limba acum, nu va fi trimis.",
   "chat.offline.line": "Fără internet. Puteți continua să scrieți.",
   "chat.offline.waiting": "Fără internet. Mesajele dumneavoastră pleacă singure când revine.",
   "chat.outcome.approved": "{title}: aprobat de dvs., făcut",

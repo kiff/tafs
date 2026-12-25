@@ -101,7 +101,7 @@
   "chat.offline.close_waiting": "لم يُرسَل ما كتبته بعد. إذا أغلقت tafs الآن، فلن يُرسَل.",
   "chat.offline.keep_language": "إبقاء هذه اللغة",
   "chat.offline.keep_open": "إبقاؤه مفتوحًا",
-  "chat.offline.language_waiting": "لم يُرسَل ما كتبته بعد. تغيير اللغة يعيد تشغيل tafs، وعندها لن يُرسَل.",
+  "chat.offline.language_waiting": "لم يُرسَل ما كتبته بعد. إذا غيّرت اللغة الآن، فلن يُرسَل.",
   "chat.offline.line": "لا يوجد إنترنت. يمكنك متابعة الكتابة.",
   "chat.offline.waiting": "لا يوجد إنترنت. ستُرسل رسائلك تلقائيًا عند عودته.",
   "chat.outcome.approved": "{title}: وافقت عليه، وتم",

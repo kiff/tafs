@@ -89,7 +89,7 @@
   "chat.offline.close_waiting": "Lo que escribiste aún no se ha enviado. Si cierras tafs ahora, no se enviará.",
   "chat.offline.keep_language": "Mantener este idioma",
   "chat.offline.keep_open": "Mantener abierto",
-  "chat.offline.language_waiting": "Lo que escribiste aún no se ha enviado. Otro idioma reinicia tafs, y entonces no se enviará.",
+  "chat.offline.language_waiting": "Lo que escribiste aún no se ha enviado. Si cambias el idioma ahora, no se enviará.",
   "chat.offline.line": "Sin internet. Puedes seguir escribiendo.",
   "chat.offline.waiting": "Sin internet. Tus mensajes se enviarán solos cuando vuelva.",
   "chat.outcome.approved": "{title}: aprobado por ti, hecho",

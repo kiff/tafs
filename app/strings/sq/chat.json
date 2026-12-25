@@ -89,7 +89,7 @@
   "chat.offline.close_waiting": "Ajo që shkruat nuk është dërguar ende. Nëse e mbyllni tafs tani, nuk do të dërgohet.",
   "chat.offline.keep_language": "Mbaje këtë gjuhë",
   "chat.offline.keep_open": "Mbaje hapur",
-  "chat.offline.language_waiting": "Ajo që shkruat nuk është dërguar ende. Një gjuhë tjetër e nis tafs përsëri, dhe atëherë nuk do të dërgohet.",
+  "chat.offline.language_waiting": "Ajo që shkruat nuk është dërguar ende. Nëse e ndryshoni gjuhën tani, nuk do të dërgohet.",
   "chat.offline.line": "Nuk ka internet. Mund të vazhdoni të shkruani.",
   "chat.offline.waiting": "Nuk ka internet. Mesazhet tuaja do të dërgohen vetë kur të kthehet.",
   "chat.outcome.approved": "{title}: miratuar nga ju, u krye",

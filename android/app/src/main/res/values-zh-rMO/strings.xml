@@ -724,7 +724,7 @@
     <string name="chat_offline_close_waiting">您寫的內容尚未送出。如果現在關閉 tafs，內容將不會送出。</string>
     <string name="chat_offline_keep_language">保留此語言</string>
     <string name="chat_offline_keep_open">保持開啟</string>
-    <string name="chat_offline_language_waiting">您寫的內容尚未送出。切換語言會重新啟動 tafs，內容將不會送出。</string>
+    <string name="chat_offline_language_waiting">您寫的內容尚未送出。如果現在變更語言，內容將不會送出。</string>
     <string name="chat_offline_line">沒有網路。您可以繼續輸入。</string>
     <string name="chat_offline_waiting">沒有網路。網路恢復後，您的訊息會自動送出。</string>
     <string name="chat_outcome_approved">%1$s：由您核准，已完成</string>

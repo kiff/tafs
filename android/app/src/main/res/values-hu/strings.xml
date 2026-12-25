@@ -752,7 +752,7 @@
     <string name="chat_offline_close_waiting">Amit írtál, még nem ment el. Ha most bezárod a tafst, nem megy el.</string>
     <string name="chat_offline_keep_language">Marad ez a nyelv</string>
     <string name="chat_offline_keep_open">Nyitva marad</string>
-    <string name="chat_offline_language_waiting">Amit írtál, még nem ment el. Egy másik nyelv újraindítja a tafst, és akkor nem megy el.</string>
+    <string name="chat_offline_language_waiting">Amit írtál, még nem ment el. Ha most nyelvet váltasz, nem megy el.</string>
     <string name="chat_offline_line">Nincs internet. Írhatsz tovább.</string>
     <string name="chat_offline_waiting">Nincs internet. Az üzeneteid maguktól elmennek, amikor visszajön.</string>
     <string name="chat_outcome_approved">%1$s: te jóváhagytad, kész</string>

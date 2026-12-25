@@ -95,7 +95,7 @@
   "chat.offline.close_waiting": "To, co napisano, nie zostało jeszcze wysłane. Jeśli teraz zamkniesz tafs, nie zostanie wysłane.",
   "chat.offline.keep_language": "Zostaw ten język",
   "chat.offline.keep_open": "Zostaw otwarte",
-  "chat.offline.language_waiting": "To, co napisano, nie zostało jeszcze wysłane. Inny język uruchamia tafs od nowa i wtedy nie zostanie wysłane.",
+  "chat.offline.language_waiting": "To, co napisano, nie zostało jeszcze wysłane. Jeśli teraz zmienisz język, nie zostanie wysłane.",
   "chat.offline.line": "Brak internetu. Możesz pisać dalej.",
   "chat.offline.waiting": "Brak internetu. Twoje wiadomości wyślą się same, gdy wróci.",
   "chat.outcome.approved": "{title}: zatwierdzone przez Ciebie, gotowe",

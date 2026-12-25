@@ -89,7 +89,7 @@
   "chat.offline.close_waiting": "Wat je schreef is nog niet verstuurd. Als je tafs nu sluit, wordt het niet verstuurd.",
   "chat.offline.keep_language": "Deze taal houden",
   "chat.offline.keep_open": "Open laten",
-  "chat.offline.language_waiting": "Wat je schreef is nog niet verstuurd. Een andere taal start tafs opnieuw, en dan wordt het niet verstuurd.",
+  "chat.offline.language_waiting": "Wat je schreef is nog niet verstuurd. Als je nu de taal wijzigt, wordt het niet verstuurd.",
   "chat.offline.line": "Geen internet. Je kunt verder schrijven.",
   "chat.offline.waiting": "Geen internet. Je berichten gaan vanzelf zodra het terug is.",
   "chat.outcome.approved": "{title}: door jou goedgekeurd, klaar",

@@ -92,7 +92,7 @@
   "chat.offline.close_waiting": "Tai, ką parašėte, dar neišsiųsta. Jei dabar uždarysite tafs, tai nebus išsiųsta.",
   "chat.offline.keep_language": "Palikti šią kalbą",
   "chat.offline.keep_open": "Palikti atidarytą",
-  "chat.offline.language_waiting": "Tai, ką parašėte, dar neišsiųsta. Kita kalba paleidžia tafs iš naujo, ir tada tai nebus išsiųsta.",
+  "chat.offline.language_waiting": "Tai, ką parašėte, dar neišsiųsta. Jei dabar pakeisite kalbą, tai nebus išsiųsta.",
   "chat.offline.line": "Nėra interneto. Galite rašyti toliau.",
   "chat.offline.waiting": "Nėra interneto. Jūsų žinutės išsiųs pačios, kai jis grįš.",
   "chat.outcome.approved": "{title}: patvirtinote jūs, atlikta",

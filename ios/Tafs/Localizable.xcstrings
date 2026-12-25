@@ -185523,259 +185523,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يُرسَل ما كتبته بعد. تغيير اللغة يعيد تشغيل tafs، وعندها لن يُرسَل."
+            "value": "لم يُرسَل ما كتبته بعد. إذا غيّرت اللغة الآن، فلن يُرسَل."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yazdığınız hələ göndərilməyib. Başqa dil tafs-ı yenidən başladır və onda göndərilməyəcək."
+            "value": "Yazdığınız hələ göndərilməyib. Dili indi dəyişsəniz, göndərilməyəcək."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Написаното от вас още не е изпратено. Друг език стартира tafs отново и тогава няма да бъде изпратено."
+            "value": "Написаното от вас още не е изпратено. Ако смените езика сега, няма да бъде изпратено."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আপনি যা লিখেছেন তা এখনও পাঠানো হয়নি। অন্য ভাষা tafs আবার চালু করে, তখন তা পাঠানো হবে না।"
+            "value": "আপনি যা লিখেছেন তা এখনও পাঠানো হয়নি। এখন ভাষা বদলালে, তা পাঠানো হবে না।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "El que has escrit encara no s'ha enviat. Una altra llengua torna a iniciar tafs, i llavors no s'enviarà."
+            "value": "El que has escrit encara no s'ha enviat. Si canvies la llengua ara, no s'enviarà."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "To, co jste napsali, ještě nebylo odesláno. Jiný jazyk tafs spustí znovu a pak to odesláno nebude."
+            "value": "To, co jste napsali, ještě nebylo odesláno. Když teď změníte jazyk, odesláno nebude."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Was du geschrieben hast, ist noch nicht gesendet. Eine andere Sprache startet tafs neu, und dann wird es nicht gesendet."
+            "value": "Was du geschrieben hast, ist noch nicht gesendet. Wenn du jetzt die Sprache änderst, wird es nicht gesendet."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What you wrote hasn't been sent yet. Another language starts tafs again, and then it won't be sent."
+            "value": "What you wrote hasn't been sent yet. If you change the language now, it won't be sent."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lo que escribiste aún no se ha enviado. Otro idioma reinicia tafs, y entonces no se enviará."
+            "value": "Lo que escribiste aún no se ha enviado. Si cambias el idioma ahora, no se enviará."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kirjutatu pole veel saadetud. Teine keel käivitab tafsi uuesti ja siis seda ei saadeta."
+            "value": "Kirjutatu pole veel saadetud. Kui muudad keelt nüüd, seda ei saadeta."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce que vous avez écrit n’a pas encore été envoyé. Une autre langue redémarre tafs, et ce ne sera alors pas envoyé."
+            "value": "Ce que vous avez écrit n’a pas encore été envoyé. Si vous changez de langue maintenant, ce ne sera pas envoyé."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "מה שכתבת עדיין לא נשלח. שפה אחרת מפעילה את tafs מחדש, ואז זה לא יישלח."
+            "value": "מה שכתבת עדיין לא נשלח. אם השפה תשתנה עכשיו, זה לא יישלח."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपने जो लिखा है, वह अभी भेजा नहीं गया है। दूसरी भाषा tafs को फिर से शुरू करती है, और तब वह नहीं भेजा जाएगा।"
+            "value": "आपने जो लिखा है, वह अभी भेजा नहीं गया है। अगर आप अभी भाषा बदलते हैं, तो वह नहीं भेजा जाएगा।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ono što ste napisali još nije poslano. Drugi jezik ponovno pokreće tafs i tada neće biti poslano."
+            "value": "Ono što ste napisali još nije poslano. Ako sada promijenite jezik, neće biti poslano."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Amit írtál, még nem ment el. Egy másik nyelv újraindítja a tafst, és akkor nem megy el."
+            "value": "Amit írtál, még nem ment el. Ha most nyelvet váltasz, nem megy el."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ձեր գրածը դեռ չի ուղարկվել։ Այլ լեզուն tafs-ը նորից է գործարկում, և այդ դեպքում այն չի ուղարկվի։"
+            "value": "Ձեր գրածը դեռ չի ուղարկվել։ Եթե հիմա փոխեք լեզուն, այն չի ուղարկվի։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yang Anda tulis belum terkirim. Bahasa lain memulai ulang tafs, dan saat itu tulisan Anda tidak akan terkirim."
+            "value": "Yang Anda tulis belum terkirim. Jika Anda mengubah bahasa sekarang, itu tidak akan terkirim."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quello che hai scritto non è ancora stato inviato. Un'altra lingua riavvia tafs, e allora non verrà inviato."
+            "value": "Quello che hai scritto non è ancora stato inviato. Se cambi lingua ora, non verrà inviato."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "書いた内容はまだ送信されていません。別の言語にすると tafs が再起動し、送信されません。"
+            "value": "書いた内容はまだ送信されていません。いま言語を変更すると、送信されません。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "თქვენ მიერ დაწერილი ჯერ არ გაგზავნილა. სხვა ენა tafs-ს თავიდან ჩართავს და მაშინ ის არ გაიგზავნება."
+            "value": "თქვენ მიერ დაწერილი ჯერ არ გაგზავნილა. თუ ახლა შეცვლით ენას, ის არ გაიგზავნება."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "អ្វីដែលអ្នកបានសរសេរ មិនទាន់ត្រូវបានផ្ញើនៅឡើយទេ។ ភាសាផ្សេងចាប់ផ្តើម tafs ឡើងវិញ ហើយពេលនោះ វានឹងមិនត្រូវបានផ្ញើទេ។"
+            "value": "អ្វីដែលអ្នកបានសរសេរ មិនទាន់ត្រូវបានផ្ញើនៅឡើយទេ។ បើអ្នកប្តូរភាសាឥឡូវនេះ វានឹងមិនត្រូវបានផ្ញើទេ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "작성한 내용이 아직 전송되지 않았습니다. 다른 언어로 바꾸면 tafs가 다시 시작되어 전송되지 않습니다."
+            "value": "작성한 내용이 아직 전송되지 않았습니다. 지금 언어를 바꾸면 전송되지 않습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ສິ່ງທີ່ທ່ານຂຽນຍັງບໍ່ທັນຖືກສົ່ງ. ພາສາອື່ນຈະເລີ່ມ tafs ໃໝ່, ແລ້ວມັນຈະບໍ່ຖືກສົ່ງ."
+            "value": "ສິ່ງທີ່ທ່ານຂຽນຍັງບໍ່ທັນຖືກສົ່ງ. ຖ້າທ່ານປ່ຽນພາສາດຽວນີ້, ມັນຈະບໍ່ຖືກສົ່ງ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tai, ką parašėte, dar neišsiųsta. Kita kalba paleidžia tafs iš naujo, ir tada tai nebus išsiųsta."
+            "value": "Tai, ką parašėte, dar neišsiųsta. Jei dabar pakeisite kalbą, tai nebus išsiųsta."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tas, ko uzrakstīji, vēl nav nosūtīts. Cita valoda tafs palaiž no jauna, un tad tas netiks nosūtīts."
+            "value": "Tas, ko uzrakstīji, vēl nav nosūtīts. Ja tagad mainīsi valodu, tas netiks nosūtīts."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Она што го напиша сè уште не е испратено. Друг јазик повторно го стартува tafs, и тогаш нема да биде испратено."
+            "value": "Она што го напиша сè уште не е испратено. Ако го смениш јазикот сега, нема да биде испратено."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Таны бичсэн зүйл хараахан илгээгдээгүй байна. Өөр хэл tafs-ыг дахин эхлүүлдэг тул тэгэхэд илгээгдэхгүй."
+            "value": "Таны бичсэн зүйл хараахан илгээгдээгүй байна. Хэрэв та одоо хэлээ солибол, илгээгдэхгүй."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "तपाईंले लेखेको कुरा अझै पठाइएको छैन। अर्को भाषाले tafs फेरि सुरु गर्छ, अनि त्यो पठाइने छैन।"
+            "value": "तपाईंले लेखेको कुरा अझै पठाइएको छैन। अहिले भाषा बदल्नुभयो भने, त्यो पठाइने छैन।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wat je schreef is nog niet verstuurd. Een andere taal start tafs opnieuw, en dan wordt het niet verstuurd."
+            "value": "Wat je schreef is nog niet verstuurd. Als je nu de taal wijzigt, wordt het niet verstuurd."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "To, co napisano, nie zostało jeszcze wysłane. Inny język uruchamia tafs od nowa i wtedy nie zostanie wysłane."
+            "value": "To, co napisano, nie zostało jeszcze wysłane. Jeśli teraz zmienisz język, nie zostanie wysłane."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O que escreveu ainda não foi enviado. Outra língua reinicia o tafs e, nesse caso, não será enviado."
+            "value": "O que escreveu ainda não foi enviado. Se mudar a língua agora, não será enviado."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O que você escreveu ainda não foi enviado. Outro idioma reinicia o tafs e, nesse caso, não será enviado."
+            "value": "O que você escreveu ainda não foi enviado. Se você mudar o idioma agora, não será enviado."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce ați scris nu a fost trimis încă. O altă limbă repornește tafs și atunci nu va fi trimis."
+            "value": "Ce ați scris nu a fost trimis încă. Dacă schimbați limba acum, nu va fi trimis."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "To, čo ste napísali, ešte nebolo odoslané. Iný jazyk spustí tafs znova a potom odoslané nebude."
+            "value": "To, čo ste napísali, ešte nebolo odoslané. Ak teraz zmeníte jazyk, odoslané nebude."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tisto, kar ste napisali, še ni poslano. Drug jezik znova zažene tafs in takrat ne bo poslano."
+            "value": "Tisto, kar ste napisali, še ni poslano. Če zdaj spremenite jezik, ne bo poslano."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajo që shkruat nuk është dërguar ende. Një gjuhë tjetër e nis tafs përsëri, dhe atëherë nuk do të dërgohet."
+            "value": "Ajo që shkruat nuk është dërguar ende. Nëse e ndryshoni gjuhën tani, nuk do të dërgohet."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ono što ste napisali još nije poslato. Drugi jezik ponovo pokreće tafs i tada neće biti poslato."
+            "value": "Ono što ste napisali još nije poslato. Ako sada promenite jezik, neće biti poslato."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "สิ่งที่คุณเขียนยังไม่ได้ส่ง การเปลี่ยนภาษาจะเริ่ม tafs ใหม่ และจะไม่ถูกส่ง"
+            "value": "สิ่งที่คุณเขียนยังไม่ได้ส่ง หากคุณเปลี่ยนภาษาตอนนี้ จะไม่ถูกส่ง"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ýazanyňyz entek iberilmedi. Başga dil tafs-y täzeden başladýar we şonda ol iberilmez."
+            "value": "Ýazanyňyz entek iberilmedi. Dili häzir üýtgetseňiz, ol iberilmez."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yazdıklarınız henüz gönderilmedi. Başka bir dil tafs'ı yeniden başlatır ve o zaman gönderilmez."
+            "value": "Yazdıklarınız henüz gönderilmedi. Dili şimdi değiştirirseniz gönderilmeyecek."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "آپ نے جو لکھا ہے وہ ابھی بھیجا نہیں گیا۔ دوسری زبان tafs کو دوبارہ شروع کرتی ہے، اور تب وہ نہیں بھیجا جائے گا۔"
+            "value": "آپ نے جو لکھا ہے وہ ابھی بھیجا نہیں گیا۔ اگر آپ ابھی زبان بدلتے ہیں تو وہ نہیں بھیجا جائے گا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nội dung bạn viết chưa được gửi. Đổi sang ngôn ngữ khác sẽ khởi động lại tafs, và khi đó nội dung sẽ không được gửi."
+            "value": "Nội dung bạn viết chưa được gửi. Nếu bạn đổi ngôn ngữ bây giờ, nội dung đó sẽ không được gửi."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "您寫的內容尚未送出。切換語言會重新啟動 tafs，內容將不會送出。"
+            "value": "您寫的內容尚未送出。如果現在變更語言，內容將不會送出。"
           }
         }
       }

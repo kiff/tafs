@@ -752,7 +752,7 @@
     <string name="chat_offline_close_waiting">Ձեր գրածը դեռ չի ուղարկվել։ Եթե հիմա փակեք tafs-ը, այն չի ուղարկվի։</string>
     <string name="chat_offline_keep_language">Թողնել այս լեզուն</string>
     <string name="chat_offline_keep_open">Թողնել բաց</string>
-    <string name="chat_offline_language_waiting">Ձեր գրածը դեռ չի ուղարկվել։ Այլ լեզուն tafs-ը նորից է գործարկում, և այդ դեպքում այն չի ուղարկվի։</string>
+    <string name="chat_offline_language_waiting">Ձեր գրածը դեռ չի ուղարկվել։ Եթե հիմա փոխեք լեզուն, այն չի ուղարկվի։</string>
     <string name="chat_offline_line">Ինտերնետ չկա։ Կարող եք շարունակել գրել։</string>
     <string name="chat_offline_waiting">Ինտերնետ չկա։ Ձեր հաղորդագրություններն ինքնաբերաբար կուղարկվեն, երբ այն վերադառնա։</string>
     <string name="chat_outcome_approved">%1$s․ հաստատված է ձեր կողմից, կատարվեց</string>

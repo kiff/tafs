@@ -752,7 +752,7 @@
     <string name="chat_offline_close_waiting">Таны бичсэн зүйл хараахан илгээгдээгүй байна. Хэрэв та tafs-ыг одоо хаавал, илгээгдэхгүй.</string>
     <string name="chat_offline_keep_language">Энэ хэлийг үлдээх</string>
     <string name="chat_offline_keep_open">Нээлттэй үлдээх</string>
-    <string name="chat_offline_language_waiting">Таны бичсэн зүйл хараахан илгээгдээгүй байна. Өөр хэл tafs-ыг дахин эхлүүлдэг тул тэгэхэд илгээгдэхгүй.</string>
+    <string name="chat_offline_language_waiting">Таны бичсэн зүйл хараахан илгээгдээгүй байна. Хэрэв та одоо хэлээ солибол, илгээгдэхгүй.</string>
     <string name="chat_offline_line">Интернэт алга. Та үргэлжлүүлэн бичиж болно.</string>
     <string name="chat_offline_waiting">Интернэт алга. Интернэт эргэж ирэхэд таны мессежүүд өөрөө илгээгдэнэ.</string>
     <string name="chat_outcome_approved">%1$s: та зөвшөөрсөн, хийгдсэн</string>

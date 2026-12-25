@@ -780,7 +780,7 @@
     <string name="chat_offline_close_waiting">Tas, ko uzrakstīji, vēl nav nosūtīts. Ja tagad aizvērsi tafs, tas netiks nosūtīts.</string>
     <string name="chat_offline_keep_language">Paturēt šo valodu</string>
     <string name="chat_offline_keep_open">Atstāt atvērtu</string>
-    <string name="chat_offline_language_waiting">Tas, ko uzrakstīji, vēl nav nosūtīts. Cita valoda tafs palaiž no jauna, un tad tas netiks nosūtīts.</string>
+    <string name="chat_offline_language_waiting">Tas, ko uzrakstīji, vēl nav nosūtīts. Ja tagad mainīsi valodu, tas netiks nosūtīts.</string>
     <string name="chat_offline_line">Nav interneta. Vari turpināt rakstīt.</string>
     <string name="chat_offline_waiting">Nav interneta. Tavi ziņojumi aizies paši, kad tas atgriezīsies.</string>
     <string name="chat_outcome_approved">%1$s: tu apstiprināji, izdarīts</string>

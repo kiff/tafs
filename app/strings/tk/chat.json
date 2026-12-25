@@ -89,7 +89,7 @@
   "chat.offline.close_waiting": "Ýazanyňyz entek iberilmedi. tafs-y häzir ýapsaňyz, ol iberilmez.",
   "chat.offline.keep_language": "Bu dili galdyryň",
   "chat.offline.keep_open": "Açyk goýuň",
-  "chat.offline.language_waiting": "Ýazanyňyz entek iberilmedi. Başga dil tafs-y täzeden başladýar we şonda ol iberilmez.",
+  "chat.offline.language_waiting": "Ýazanyňyz entek iberilmedi. Dili häzir üýtgetseňiz, ol iberilmez.",
   "chat.offline.line": "Internet ýok. Ýazmagy dowam edip bilersiňiz.",
   "chat.offline.waiting": "Internet ýok. Internet gaýdyp gelende hatlaryňyz özi iberiler.",
   "chat.outcome.approved": "{title}: siz tassykladyňyz, edildi",

@@ -89,7 +89,7 @@
   "chat.offline.close_waiting": "Yazdıklarınız henüz gönderilmedi. tafs'ı şimdi kapatırsanız gönderilmeyecek.",
   "chat.offline.keep_language": "Bu dili koru",
   "chat.offline.keep_open": "Açık tut",
-  "chat.offline.language_waiting": "Yazdıklarınız henüz gönderilmedi. Başka bir dil tafs'ı yeniden başlatır ve o zaman gönderilmez.",
+  "chat.offline.language_waiting": "Yazdıklarınız henüz gönderilmedi. Dili şimdi değiştirirseniz gönderilmeyecek.",
   "chat.offline.line": "İnternet yok. Yazmaya devam edebilirsiniz.",
   "chat.offline.waiting": "İnternet yok. Mesajlarınız internet gelince kendiliğinden gider.",
   "chat.outcome.approved": "{title}: siz onayladınız, yapıldı",

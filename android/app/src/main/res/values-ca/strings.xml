@@ -752,7 +752,7 @@
     <string name="chat_offline_close_waiting">El que has escrit encara no s\'ha enviat. Si tanques tafs ara, no s\'enviarà.</string>
     <string name="chat_offline_keep_language">Mantén aquesta llengua</string>
     <string name="chat_offline_keep_open">Mantén obert</string>
-    <string name="chat_offline_language_waiting">El que has escrit encara no s\'ha enviat. Una altra llengua torna a iniciar tafs, i llavors no s\'enviarà.</string>
+    <string name="chat_offline_language_waiting">El que has escrit encara no s\'ha enviat. Si canvies la llengua ara, no s\'enviarà.</string>
     <string name="chat_offline_line">Sense internet. Pots continuar escrivint.</string>
     <string name="chat_offline_waiting">Sense internet. Els teus missatges s’enviaran sols quan torni.</string>
     <string name="chat_outcome_approved">%1$s: aprovat per tu, fet</string>

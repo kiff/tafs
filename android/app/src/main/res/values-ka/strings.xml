@@ -752,7 +752,7 @@
     <string name="chat_offline_close_waiting">თქვენ მიერ დაწერილი ჯერ არ გაგზავნილა. თუ ახლა დახურავთ tafs-ს, ის არ გაიგზავნება.</string>
     <string name="chat_offline_keep_language">ამ ენის დატოვება</string>
     <string name="chat_offline_keep_open">ღიად დატოვება</string>
-    <string name="chat_offline_language_waiting">თქვენ მიერ დაწერილი ჯერ არ გაგზავნილა. სხვა ენა tafs-ს თავიდან ჩართავს და მაშინ ის არ გაიგზავნება.</string>
+    <string name="chat_offline_language_waiting">თქვენ მიერ დაწერილი ჯერ არ გაგზავნილა. თუ ახლა შეცვლით ენას, ის არ გაიგზავნება.</string>
     <string name="chat_offline_line">ინტერნეტი არ არის. შეგიძლიათ წერა განაგრძოთ.</string>
     <string name="chat_offline_waiting">ინტერნეტი არ არის. თქვენი შეტყობინებები თავად გაიგზავნება, როცა დაბრუნდება.</string>
     <string name="chat_outcome_approved">%1$s: თქვენ დაამტკიცეთ, შესრულდა</string>

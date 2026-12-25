@@ -89,7 +89,7 @@
   "chat.offline.close_waiting": "El que has escrit encara no s'ha enviat. Si tanques tafs ara, no s'enviarà.",
   "chat.offline.keep_language": "Mantén aquesta llengua",
   "chat.offline.keep_open": "Mantén obert",
-  "chat.offline.language_waiting": "El que has escrit encara no s'ha enviat. Una altra llengua torna a iniciar tafs, i llavors no s'enviarà.",
+  "chat.offline.language_waiting": "El que has escrit encara no s'ha enviat. Si canvies la llengua ara, no s'enviarà.",
   "chat.offline.line": "Sense internet. Pots continuar escrivint.",
   "chat.offline.waiting": "Sense internet. Els teus missatges s’enviaran sols quan torni.",
   "chat.outcome.approved": "{title}: aprovat per tu, fet",

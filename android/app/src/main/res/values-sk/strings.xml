@@ -808,7 +808,7 @@
     <string name="chat_offline_close_waiting">To, čo ste napísali, ešte nebolo odoslané. Ak teraz tafs zavriete, odoslané nebude.</string>
     <string name="chat_offline_keep_language">Ponechať tento jazyk</string>
     <string name="chat_offline_keep_open">Nechať otvorené</string>
-    <string name="chat_offline_language_waiting">To, čo ste napísali, ešte nebolo odoslané. Iný jazyk spustí tafs znova a potom odoslané nebude.</string>
+    <string name="chat_offline_language_waiting">To, čo ste napísali, ešte nebolo odoslané. Ak teraz zmeníte jazyk, odoslané nebude.</string>
     <string name="chat_offline_line">Nie je internet. Môžete písať ďalej.</string>
     <string name="chat_offline_waiting">Nie je internet. Vaše správy sa odošlú samy, keď sa vráti.</string>
     <string name="chat_outcome_approved">%1$s: schválili ste, hotovo</string>

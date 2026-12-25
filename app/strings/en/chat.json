@@ -89,7 +89,7 @@
   "chat.offline.close_waiting": "What you wrote hasn't been sent yet. If you close tafs now, it won't be sent.",
   "chat.offline.keep_language": "Keep this language",
   "chat.offline.keep_open": "Keep open",
-  "chat.offline.language_waiting": "What you wrote hasn't been sent yet. Another language starts tafs again, and then it won't be sent.",
+  "chat.offline.language_waiting": "What you wrote hasn't been sent yet. If you change the language now, it won't be sent.",
   "chat.offline.line": "No internet. You can keep writing.",
   "chat.offline.waiting": "No internet. Your messages go by themselves when it's back.",
   "chat.outcome.approved": "{title}: approved by you, done",

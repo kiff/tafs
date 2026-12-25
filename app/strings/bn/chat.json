@@ -89,7 +89,7 @@
   "chat.offline.close_waiting": "আপনি যা লিখেছেন তা এখনও পাঠানো হয়নি। এখন tafs বন্ধ করলে, তা পাঠানো হবে না।",
   "chat.offline.keep_language": "এই ভাষা রাখুন",
   "chat.offline.keep_open": "খোলা রাখুন",
-  "chat.offline.language_waiting": "আপনি যা লিখেছেন তা এখনও পাঠানো হয়নি। অন্য ভাষা tafs আবার চালু করে, তখন তা পাঠানো হবে না।",
+  "chat.offline.language_waiting": "আপনি যা লিখেছেন তা এখনও পাঠানো হয়নি। এখন ভাষা বদলালে, তা পাঠানো হবে না।",
   "chat.offline.line": "ইন্টারনেট নেই। আপনি লিখতে থাকতে পারেন।",
   "chat.offline.waiting": "ইন্টারনেট নেই। ইন্টারনেট ফিরলে আপনার বার্তা নিজে থেকেই যাবে।",
   "chat.outcome.approved": "{title}: আপনি অনুমোদন করেছেন, সম্পন্ন",

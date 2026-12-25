@@ -752,7 +752,7 @@
     <string name="chat_offline_close_waiting">Lo que escribiste aún no se ha enviado. Si cierras tafs ahora, no se enviará.</string>
     <string name="chat_offline_keep_language">Mantener este idioma</string>
     <string name="chat_offline_keep_open">Mantener abierto</string>
-    <string name="chat_offline_language_waiting">Lo que escribiste aún no se ha enviado. Otro idioma reinicia tafs, y entonces no se enviará.</string>
+    <string name="chat_offline_language_waiting">Lo que escribiste aún no se ha enviado. Si cambias el idioma ahora, no se enviará.</string>
     <string name="chat_offline_line">Sin internet. Puedes seguir escribiendo.</string>
     <string name="chat_offline_waiting">Sin internet. Tus mensajes se enviarán solos cuando vuelva.</string>
     <string name="chat_outcome_approved">%1$s: aprobado por ti, hecho</string>

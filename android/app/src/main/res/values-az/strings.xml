@@ -752,7 +752,7 @@
     <string name="chat_offline_close_waiting">Yazdığınız hələ göndərilməyib. tafs-ı indi bağlasanız, göndərilməyəcək.</string>
     <string name="chat_offline_keep_language">Bu dili saxlayın</string>
     <string name="chat_offline_keep_open">Açıq saxlayın</string>
-    <string name="chat_offline_language_waiting">Yazdığınız hələ göndərilməyib. Başqa dil tafs-ı yenidən başladır və onda göndərilməyəcək.</string>
+    <string name="chat_offline_language_waiting">Yazdığınız hələ göndərilməyib. Dili indi dəyişsəniz, göndərilməyəcək.</string>
     <string name="chat_offline_line">İnternet yoxdur. Yazmağa davam edə bilərsiniz.</string>
     <string name="chat_offline_waiting">İnternet yoxdur. İnternet qayıdanda mesajlarınız özü göndəriləcək.</string>
     <string name="chat_outcome_approved">%1$s: siz təsdiq etdiniz, tamamlandı</string>

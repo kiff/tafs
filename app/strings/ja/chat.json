@@ -86,7 +86,7 @@
   "chat.offline.close_waiting": "書いた内容はまだ送信されていません。いま tafs を閉じると、送信されません。",
   "chat.offline.keep_language": "この言語のままにする",
   "chat.offline.keep_open": "開いたままにする",
-  "chat.offline.language_waiting": "書いた内容はまだ送信されていません。別の言語にすると tafs が再起動し、送信されません。",
+  "chat.offline.language_waiting": "書いた内容はまだ送信されていません。いま言語を変更すると、送信されません。",
   "chat.offline.line": "インターネットに接続されていません。このまま書き続けられます。",
   "chat.offline.waiting": "インターネットに接続されていません。接続が戻るとメッセージは自動で送信されます。",
   "chat.outcome.approved": "{title}：あなたが承認、完了",
