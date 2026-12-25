@@ -333,7 +333,8 @@ then shows its plan. Then, each step behind the owner's yes:
    from the owner's words, any job at all (kiff/tafs#476): `summary`, one line on what this
    taf does, `kickoff`, what each run is asked to do, `instructions`, how it works,
    `sources`, the form, sheet, folder or board the job names, each by its id, and
-   `cron`, when it runs, with `check`, the read that lists its open work, or `unscheduled`.
+   `cron`, when it runs, with `check`, the read that lists its open work, `once`, the one day and hour it's for
+   (`2026-12-26T09:00`, in the person's place), or `unscheduled`. A day that has passed is refused, and Coach is told to ask for another.
    Coach finds each source's id while the owner is there: by name from
    the connection's list, else it asks the owner which one or for its link. tafs cloud
    refuses a source with no id, and a job that leaves an id to fill in (`[form ID]`), so a

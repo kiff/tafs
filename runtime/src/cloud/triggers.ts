@@ -258,7 +258,7 @@ export function instantIn(local: string, zone: string): string {
 }
 
 /** The words for what a version's rings change, one line each, for the owner to confirm: in the person's language. */
-export function triggerWords(t: Trigger, lang: Lang = "en"): string {
+export function triggerWords(t: Trigger, lang: Lang = "en", now: Date = new Date()): string {
   const w = wordsIn(lang);
   switch (t.kind) {
     case "door": return w.dial_wakes_door;
@@ -275,10 +275,30 @@ export function triggerWords(t: Trigger, lang: Lang = "en"): string {
     case "monthly_last_day": return w.dial_last_day_at(t.at ?? "");
     case "times_a_day": return w.dial_times_a_day(t.times ?? []);
     case "every": return w.dial_every_on(everyWords(lang, t.every_minutes ?? 0), t.between, t.days ?? []);
-    case "once": return w.dial_once_on(t.date ?? "");
+    case "once": {
+      const [day = "", time = ""] = (t.date ?? "").split("T");
+      return w.dial_once_on(dayWords(day, lang, now), time);
+    }
   }
   return w.dial_on_schedule;
 }
+
+/** A day as people write it in their language, with its year when it isn't this one: "26 December", "26. Dezember 2027". */
+function dayWords(day: string, lang: Lang, now: Date): string {
+  const at = new Date(`${day}T00:00:00Z`);
+  if (Number.isNaN(at.getTime())) return day;
+  const year = at.getUTCFullYear() === now.getUTCFullYear() ? {} : { year: "numeric" as const };
+  return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { timeZone: "UTC", day: "numeric", month: "long", ...year }).format(at);
+}
+
+/** How long before its time a one-time schedule has to be set for it to be sure to fire. */
+const ONCE_LEAD_MS = 60_000;
+
+/** Whether a one-time schedule's moment can still come: one that's past, or about to be, would never fire and nobody would hear of it. */
+export const stillToCome = (at: string, now: Date): boolean => Date.parse(at) - now.getTime() >= ONCE_LEAD_MS;
+
+/** Whether a one-time schedule's day is behind it: kiff/agents turns it off by itself after its firing, and nobody paused it. */
+export const onceOver = (s: { kind?: string; at?: string }, now: Date): boolean => s.kind === "once" && !(Date.parse(s.at ?? "") > now.getTime());
 
 const DAY_NAMES = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
@@ -286,8 +306,8 @@ const DAY_NAMES = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 export const hasHour = (t: Trigger): boolean => t.kind === "schedule" && !!(t.at || t.times?.length || t.between || t.date);
 
 /** A trigger's words with where its hour is said, when it names one: "Every day at 20:00 \u00b7 Central European Time". */
-export function placedWords(t: Trigger, zone: string | undefined, lang: Lang = "en"): string {
-  const words = triggerWords(t, lang);
+export function placedWords(t: Trigger, zone: string | undefined, lang: Lang = "en", now?: Date): string {
+  const words = triggerWords(t, lang, now);
   return zone && hasHour(t) ? `${words} \u00b7 ${placeOfZone(zone, lang)}` : words;
 }
 

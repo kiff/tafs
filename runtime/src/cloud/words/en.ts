@@ -619,6 +619,7 @@ export const en = {
   start_changed: (name: string) => `${name} has changed since the card you tapped. Read this one before you start it.`,
   start_by_manager: "Only someone who can manage it can start it.",
   start_look_refused: "Its app refused the first thing it tried to read, so it isn't ready yet. Coach can tell you what to do.",
+  start_time_passed: "That time has passed. Coach can give it a new one.",
   start_failed: "It couldn't start just now. Try again in a moment, or ask Coach to look at it.",
   start_on_phone: "This device can only view. Start it on your phone.",
   work_from_chat: "Works from its chat",
@@ -1069,7 +1070,7 @@ export const en = {
   // `every` is everyWords (words/index.ts): "Every 15 minutes", "Every 4 hours".
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` from ${between.from} to ${between.to}` : ""}${codes.length ? ` on ${list(codes.map((c) => day(code(c))))}` : ""}`,
-  dial_once_on: (date: string) => `Once, on ${date.replace("T", " at ")}`,
+  dial_once_on: (day: string, time: string) => `Once, on ${day} at ${time}`,
   dial_wakes_door: "Wakes on its door",
   dial_wakes_vendor: "Wakes on a vendor's event",
   // `every` is everyWords as it reads mid-line: "every 15 minutes", "every 4 hours".
