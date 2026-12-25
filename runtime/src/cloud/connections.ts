@@ -382,6 +382,24 @@ export function browserLine(browser: AccountBrowser | undefined): string[] {
     : `${HOSTED_BROWSER_OFFERED}; paying off: it never pays (no browse_pay)`];
 }
 
+/**
+ * The line saying that no taf on the account opens a website, where planque was read and offers no browser, its own or the
+ * person's Chrome. With nothing said, Coach told a person there how their taf would buy from a shop.
+ */
+export function noBrowserLine(browser: AccountBrowser | undefined, chromes: AccountChromes | undefined): string[] {
+  return browser || chromes ? [] : ["- No browser for a taf: none on this account opens a website, so none can buy from a shop"];
+}
+
+/**
+ * How a purchase from a shop goes on this account: the fact alone, always said. In which currencies one may go by itself is
+ * KIFF's (`card_pays` of the `purchases` in its account answer); where it says none, each asks.
+ */
+export function purchaseLine(cardPays: readonly string[] = []): string {
+  return cardPays.length
+    ? `A purchase from a shop (from KIFF): in ${cardPays.join(", ")}, one may go by itself up to a figure the owner gives for one, inside a total of theirs over a time; past either, at a shop's first, and in any other currency, it asks the owner.`
+    : "A purchase from a shop (from KIFF): each asks the owner, whatever figure they give; none on this account goes by itself.";
+}
+
 /** How browserLine's line starts. */
 const HOSTED_BROWSER_OFFERED = "- Hosted browser: offered";
 

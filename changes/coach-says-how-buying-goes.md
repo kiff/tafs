@@ -1,0 +1,1 @@
+- **Coach says from the start how buying from a shop goes on your account:** that no taf there can, that each purchase asks you, or that one may go by itself up to your figure. It no longer says that a taf buys by itself where it can't ([coach.md](docs/coach.md)).

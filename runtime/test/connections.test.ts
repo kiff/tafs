@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type AccountConnection, accountConnections, accountConnectionsAndChromes, browserLine, chatLeftAgents, chromeLine, requestedAgents, connectionLines, documentConnections, DOCUMENT_CONNECTIONS_TIMEOUT_MS, grantTools, GRANT_TOOLS_TIMEOUT_MS, MAX_CHROMES, MAX_DOCUMENT_CONNECTIONS, GUIDES_LINES, heldGuides, MAX_CONNECTIONS, tafsCountLine, handsOffIds, MAX_GUIDES, withConnections, connectJob } from "../src/cloud/connections.js";
+import { type AccountConnection, accountConnections, accountConnectionsAndChromes, browserLine, noBrowserLine, purchaseLine, chatLeftAgents, chromeLine, requestedAgents, connectionLines, documentConnections, DOCUMENT_CONNECTIONS_TIMEOUT_MS, grantTools, GRANT_TOOLS_TIMEOUT_MS, MAX_CHROMES, MAX_DOCUMENT_CONNECTIONS, GUIDES_LINES, heldGuides, MAX_CONNECTIONS, tafsCountLine, handsOffIds, MAX_GUIDES, withConnections, connectJob } from "../src/cloud/connections.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { entryOf } from "../src/cloud/coach-skills.js";
 import { wordsIn } from "../src/cloud/words/index.js";
@@ -141,6 +141,23 @@ describe("planque's hosted browser, as Coach starts with it (kiff/tafs#2238)", (
     expect(browserLine((await read({ connections: [], browser: { pay: "yes" } })).browser)).toEqual(off);
     expect(browserLine((await read({ connections: [], browser: { pay: true } })).browser)).toEqual(["- Hosted browser: offered; it pays, each pay held for the owner"]);
     expect(browserLine((await read({ connections: [], browser: [true] })).browser)).toEqual([]);
+  });
+});
+
+describe("buying from a shop, as Coach reads it", () => {
+  it("says that no taf opens a website only where planque offers no browser at all", () => {
+    expect(noBrowserLine(undefined, undefined)).toEqual(["- No browser for a taf: none on this account opens a website, so none can buy from a shop"]);
+    for (const [browser, chromes] of [[{ pay: false }, undefined], [{ pay: true }, undefined], [undefined, { names: [] }]] as const) {
+      expect(noBrowserLine(browser, chromes as never)).toEqual([]);
+    }
+  });
+
+  it("says that each purchase asks, or in which currencies KIFF lets one go by itself", () => {
+    for (const none of [undefined, []]) {
+      expect(purchaseLine(none)).toBe("A purchase from a shop (from KIFF): each asks the owner, whatever figure they give; none on this account goes by itself.");
+    }
+    expect(purchaseLine(["EUR", "GBP"])).toContain("in EUR, GBP, one may go by itself up to a figure the owner gives for one, inside a total of theirs");
+    expect(purchaseLine(["EUR", "GBP"])).toContain("in any other currency, it asks the owner.");
   });
 });
 
