@@ -4937,8 +4937,11 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(await status()).toBe("paused");
     w.now = new Date("2026-12-26T08:05:00Z");
     expect(await status()).toBe("active");
+    const dial = async () => (await call(w, "GET", `/v1/tafs/${NEW}/knob`, { token: "ana" })).body.wakes.find((x: { kind: string }) => x.kind === "schedule").state;
+    expect(await dial()).toBe("Once");
     w.tafs.held.set(`t_acme#${NEW}`, { ...w.tafs.held.get(`t_acme#${NEW}`)!, paused: true });
     expect(await status()).toBe("paused");
+    expect(await dial()).toBe("Paused");
   });
 
   it("starts a timed job of its own on its schedule with no check, at most once an hour", async () => {

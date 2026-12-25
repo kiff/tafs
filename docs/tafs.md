@@ -49,7 +49,7 @@ answer 409 for it.
 
 A taf for one date (`once`, a day and an hour in the person's place) works on that day at that hour, and never again. It
 has no check, and nothing runs when it's made or started. Once its day is over, kiff/agents turns its schedule off, and it
-reads as what it last did, never as paused.
+reads as what it last did, never as paused, unless its person paused it.
 
 **A new taf waits for its person's Start** (`waits` on its record), when the draft they signed carried KIFF's
 `waits_for_start`. Until then:
