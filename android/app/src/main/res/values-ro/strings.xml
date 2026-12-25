@@ -207,8 +207,8 @@
         <item quantity="other">PIN greșit. Au mai rămas %1$s de încercări până se blochează cheia.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN greșit. Încercați din nou.</string>
-    <string name="approval_sent_to_device">Trimis la %1$s. Aprobați acolo.</string>
-    <string name="approval_sent_to_device_unnamed">Trimis pe telefonul dumneavoastră. Aprobați acolo.</string>
+    <string name="approval_sent_to_device">Trimis la %1$s. Deschideți tafs acolo pentru a răspunde.</string>
+    <string name="approval_sent_to_device_unnamed">Trimis pe telefonul dumneavoastră. Deschideți tafs acolo pentru a răspunde.</string>
     <string name="approval_set_a_screen_lock">Setați o blocare a ecranului pe acest telefon pentru a aproba</string>
     <string name="approval_settings_face_id_passcode_touch">Configurări → Face ID și cod de acces (Touch ID și cod de acces pe un dispozitiv cu Touch ID)</string>
     <string name="approval_settings_path_face_id">Configurări → Face ID și cod de acces</string>

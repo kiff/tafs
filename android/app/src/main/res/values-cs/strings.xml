@@ -210,8 +210,8 @@
         <item quantity="other">Špatný PIN. Do zamčení klíče zbývá %1$s pokusů.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Špatný PIN. Zkuste to znovu.</string>
-    <string name="approval_sent_to_device">Odesláno do zařízení %1$s. Schvalte to tam.</string>
-    <string name="approval_sent_to_device_unnamed">Odesláno do vašeho telefonu. Schvalte to tam.</string>
+    <string name="approval_sent_to_device">Odesláno do zařízení %1$s. Otevřete tam tafs a odpovězte.</string>
+    <string name="approval_sent_to_device_unnamed">Odesláno do vašeho telefonu. Otevřete tam tafs a odpovězte.</string>
     <string name="approval_set_a_screen_lock">Pro schvalování nastavte v tomto telefonu zámek obrazovky</string>
     <string name="approval_settings_face_id_passcode_touch">Nastavení → Face ID a kód (Touch ID a kód na zařízení s Touch ID)</string>
     <string name="approval_settings_path_face_id">Nastavení → Face ID a kód</string>

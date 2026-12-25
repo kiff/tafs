@@ -131,8 +131,8 @@
     "other": "Vale PIN-kood. Enne võtme lukustumist on jäänud {count} katset."
   },
   "approval.security_key.wrong_pin_no_count": "Vale PIN-kood. Proovi uuesti.",
-  "approval.sent_to_device": "Saadetud seadmesse {device}. Kinnita seal.",
-  "approval.sent_to_device_unnamed": "Saadetud sinu telefoni. Kinnita seal.",
+  "approval.sent_to_device": "Saadetud seadmesse {device}. Ava seal tafs, et vastata.",
+  "approval.sent_to_device_unnamed": "Saadetud sinu telefoni. Ava seal tafs, et vastata.",
   "approval.set_a_screen_lock": "Kinnitamiseks sea sellele telefonile ekraanilukk",
   "approval.settings_face_id_passcode_touch": "Settings → Face ID & Passcode (Touch ID-ga seadmes Touch ID & Passcode)",
   "approval.settings_path.face_id": "Settings → Face ID & Passcode",

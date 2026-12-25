@@ -204,8 +204,8 @@
         <item quantity="other">Code PIN incorrect. Encore %1$s essais avant que la clé ne se verrouille.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Code PIN incorrect. Réessayez.</string>
-    <string name="approval_sent_to_device">Envoyé à l\'appareil %1$s. Approuvez là-bas.</string>
-    <string name="approval_sent_to_device_unnamed">Envoyé à votre téléphone. Approuvez là-bas.</string>
+    <string name="approval_sent_to_device">Envoyé à l\'appareil %1$s. Ouvrez tafs là-bas pour répondre.</string>
+    <string name="approval_sent_to_device_unnamed">Envoyé à votre téléphone. Ouvrez tafs là-bas pour répondre.</string>
     <string name="approval_set_a_screen_lock">Définissez un verrouillage d\'écran sur ce téléphone pour approuver</string>
     <string name="approval_settings_face_id_passcode_touch">Réglages → Face ID et code (Touch ID et code sur un appareil avec Touch ID)</string>
     <string name="approval_settings_path_face_id">Réglages → Face ID et code</string>

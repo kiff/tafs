@@ -201,8 +201,8 @@
         <item quantity="other">PIN 錯誤。金鑰鎖定前還剩 %1$s 次機會。</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN 錯誤。請再試一次。</string>
-    <string name="approval_sent_to_device">已傳送到 %1$s。請在那裡核准。</string>
-    <string name="approval_sent_to_device_unnamed">已傳送到您的手機。請在那裡核准。</string>
+    <string name="approval_sent_to_device">已傳送到 %1$s。請在那裡開啟 tafs 來回覆。</string>
+    <string name="approval_sent_to_device_unnamed">已傳送到您的手機。請在那裡開啟 tafs 來回覆。</string>
     <string name="approval_set_a_screen_lock">請在這部手機上設定螢幕鎖定以進行核准</string>
     <string name="approval_settings_face_id_passcode_touch">設定 → Face ID 與密碼（具備 Touch ID 的裝置為 Touch ID 與密碼）</string>
     <string name="approval_settings_path_face_id">設定 → Face ID 與密碼</string>

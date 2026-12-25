@@ -216,8 +216,8 @@
         <item quantity="other">رمز PIN خاطئ. تبقّت %1$s محاولة قبل قفل المفتاح.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">رمز PIN خاطئ. حاول مرة أخرى.</string>
-    <string name="approval_sent_to_device">أُرسل الطلب إلى %1$s. تتم الموافقة عليه هناك.</string>
-    <string name="approval_sent_to_device_unnamed">أُرسل الطلب إلى هاتفك. تتم الموافقة عليه هناك.</string>
+    <string name="approval_sent_to_device">أُرسل الطلب إلى %1$s. يلزم فتح tafs هناك للرد عليه.</string>
+    <string name="approval_sent_to_device_unnamed">أُرسل الطلب إلى هاتفك. يلزم فتح tafs هناك للرد عليه.</string>
     <string name="approval_set_a_screen_lock">اضبط قفل الشاشة على هذا الهاتف لتوافق</string>
     <string name="approval_settings_face_id_passcode_touch">الإعدادات ← Face ID ورمز المرور (Touch ID ورمز المرور على جهاز مزوّد بـ Touch ID)</string>
     <string name="approval_settings_path_face_id">الإعدادات ← Face ID ورمز المرور</string>

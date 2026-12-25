@@ -204,8 +204,8 @@
         <item quantity="other">არასწორი PIN. დარჩა %1$s მცდელობა გასაღების ჩაკეტვამდე.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">არასწორი PIN. სცადეთ ხელახლა.</string>
-    <string name="approval_sent_to_device">გაიგზავნა მოწყობილობაზე: %1$s. დაამტკიცეთ იქ.</string>
-    <string name="approval_sent_to_device_unnamed">გაიგზავნა თქვენს ტელეფონზე. დაამტკიცეთ იქ.</string>
+    <string name="approval_sent_to_device">გაიგზავნა მოწყობილობაზე: %1$s. საპასუხოდ გახსენით tafs იქ.</string>
+    <string name="approval_sent_to_device_unnamed">გაიგზავნა თქვენს ტელეფონზე. საპასუხოდ გახსენით tafs იქ.</string>
     <string name="approval_set_a_screen_lock">დასამტკიცებლად ამ ტელეფონზე დააყენეთ ეკრანის ჩაკეტვა</string>
     <string name="approval_settings_face_id_passcode_touch">პარამეტრები → Face ID და პაროლი (Touch ID და პაროლი მოწყობილობაზე Touch ID-ით)</string>
     <string name="approval_settings_path_face_id">პარამეტრები → Face ID და პაროლი</string>

@@ -806,8 +806,8 @@ person.
 - **One ask at a time:** a click sends one ask (a second click while it's on its way, or while any ask waits, sends
   nothing), and other cards offer no Approve once until it's answered. An ask KIFF doesn't take (`ask_open`, or
   unavailable) says it didn't go through, with Ask again.
-- **While it waits:** "Sent to {phone}. Approve it there." (KIFF's `phone_name`, cleaned and capped at 64), the time left
-  to KIFF's end, read again every 2 seconds and for 30 seconds past the end, and **Cancel**
+- **While it waits:** "Sent to {phone}. Open tafs there to answer it." (KIFF's `phone_name`, cleaned and capped at
+  64), the time left to KIFF's end, read again every 2 seconds and for 30 seconds past the end, and **Cancel**
   (`POST /v1/me/asks/{id}/cancel`, signed, no body).
 - **After:** approved, and the list is read again; declined, or no answer, with **Ask again**; ended, or no phone to ask,
   as "This device can't approve…" with no Ask again; paused, naming the phone, with no Ask again; cancelled. An ask

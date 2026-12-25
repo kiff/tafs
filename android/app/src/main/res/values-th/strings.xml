@@ -201,8 +201,8 @@
         <item quantity="other">PIN ไม่ถูกต้อง เหลือโอกาสลอง %1$s ครั้งก่อนกุญแจจะล็อก</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN ไม่ถูกต้อง ลองอีกครั้ง</string>
-    <string name="approval_sent_to_device">ส่งไปที่ %1$s แล้ว อนุมัติที่นั่น</string>
-    <string name="approval_sent_to_device_unnamed">ส่งไปที่โทรศัพท์ของคุณแล้ว อนุมัติที่นั่น</string>
+    <string name="approval_sent_to_device">ส่งไปที่ %1$s แล้ว เปิด tafs ที่นั่นเพื่อตอบ</string>
+    <string name="approval_sent_to_device_unnamed">ส่งไปที่โทรศัพท์ของคุณแล้ว เปิด tafs ที่นั่นเพื่อตอบ</string>
     <string name="approval_set_a_screen_lock">ตั้งการล็อกหน้าจอบนโทรศัพท์เครื่องนี้เพื่ออนุมัติ</string>
     <string name="approval_settings_face_id_passcode_touch">การตั้งค่า → Face ID และรหัสผ่าน (Touch ID และรหัสผ่าน บนอุปกรณ์ที่มี Touch ID)</string>
     <string name="approval_settings_path_face_id">การตั้งค่า → Face ID และรหัสผ่าน</string>

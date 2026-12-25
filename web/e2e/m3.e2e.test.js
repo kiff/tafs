@@ -117,7 +117,7 @@ test("Approve once asks the phone: the ask names the hold with no body; approved
   assert.equal(await p.locator("[data-hold=exc_buy_1] [data-ask]").count(), 0, "a purchase is never asked from here");
   await p.click("[data-ask=exc_refund_1]");
   await p.waitForSelector("[data-cancel=exc_refund_1]");
-  assert.match(await p.textContent("[data-hold=exc_refund_1] .ask"), /Sent to Ana's iPhone\. Approve it there\./);
+  assert.match(await p.textContent("[data-hold=exc_refund_1] .ask"), /Sent to Ana's iPhone\. Open tafs there to answer it\./);
   const asked = [...fake.state.asks.values()].at(-1);
   assert.equal(asked.hold, "exc_refund_1");
   await fetch(`${fake.url}/fake/phone/answer?status=done`);

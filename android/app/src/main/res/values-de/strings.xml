@@ -204,8 +204,8 @@
         <item quantity="other">Falsche PIN. Noch %1$s Versuche, bevor der Schlüssel gesperrt wird.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Falsche PIN. Versuch es erneut.</string>
-    <string name="approval_sent_to_device">An %1$s gesendet. Genehmige es dort.</string>
-    <string name="approval_sent_to_device_unnamed">An dein Telefon gesendet. Genehmige es dort.</string>
+    <string name="approval_sent_to_device">An %1$s gesendet. Öffne dort tafs, um zu antworten.</string>
+    <string name="approval_sent_to_device_unnamed">An dein Telefon gesendet. Öffne dort tafs, um zu antworten.</string>
     <string name="approval_set_a_screen_lock">Richte eine Displaysperre auf diesem Telefon ein, um zu genehmigen</string>
     <string name="approval_settings_face_id_passcode_touch">Einstellungen → Face ID &amp; Code (Touch ID &amp; Code auf einem Gerät mit Touch ID)</string>
     <string name="approval_settings_path_face_id">Einstellungen → Face ID &amp; Code</string>

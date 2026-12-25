@@ -204,8 +204,8 @@
         <item quantity="other">Vale PIN-kood. Enne võtme lukustumist on jäänud %1$s katset.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Vale PIN-kood. Proovi uuesti.</string>
-    <string name="approval_sent_to_device">Saadetud seadmesse %1$s. Kinnita seal.</string>
-    <string name="approval_sent_to_device_unnamed">Saadetud sinu telefoni. Kinnita seal.</string>
+    <string name="approval_sent_to_device">Saadetud seadmesse %1$s. Ava seal tafs, et vastata.</string>
+    <string name="approval_sent_to_device_unnamed">Saadetud sinu telefoni. Ava seal tafs, et vastata.</string>
     <string name="approval_set_a_screen_lock">Kinnitamiseks sea sellele telefonile ekraanilukk</string>
     <string name="approval_settings_face_id_passcode_touch">Settings → Face ID &amp; Passcode (Touch ID-ga seadmes Touch ID &amp; Passcode)</string>
     <string name="approval_settings_path_face_id">Settings → Face ID &amp; Passcode</string>

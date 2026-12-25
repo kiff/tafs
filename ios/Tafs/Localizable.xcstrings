@@ -52849,259 +52849,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أُرسل الطلب إلى %1$@. تتم الموافقة عليه هناك."
+            "value": "أُرسل الطلب إلى %1$@. يلزم فتح tafs هناك للرد عليه."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ cihazına göndərildi. Orada təsdiq edin."
+            "value": "%1$@ cihazına göndərildi. Cavab vermək üçün orada tafs-ı açın."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Изпратено до %1$@. Одобрете го там."
+            "value": "Изпратено до %1$@. Отворете tafs там, за да отговорите."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@-এ পাঠানো হয়েছে। সেখানে অনুমোদন করুন।"
+            "value": "%1$@-এ পাঠানো হয়েছে। উত্তর দিতে সেখানে tafs খুলুন।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "S'ha enviat a %1$@. Aprova-ho allà."
+            "value": "S'ha enviat a %1$@. Obre tafs allà per respondre."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odesláno do zařízení %1$@. Schvalte to tam."
+            "value": "Odesláno do zařízení %1$@. Otevřete tam tafs a odpovězte."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "An %1$@ gesendet. Genehmige es dort."
+            "value": "An %1$@ gesendet. Öffne dort tafs, um zu antworten."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sent to %1$@. Approve it there."
+            "value": "Sent to %1$@. Open tafs there to answer it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enviado a %1$@. Apruébalo allí."
+            "value": "Enviado a %1$@. Abre tafs allí para responder."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saadetud seadmesse %1$@. Kinnita seal."
+            "value": "Saadetud seadmesse %1$@. Ava seal tafs, et vastata."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Envoyé à l'appareil %1$@. Approuvez là-bas."
+            "value": "Envoyé à l'appareil %1$@. Ouvrez tafs là-bas pour répondre."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "הבקשה נשלחה אל %1$@. יש לאשר שם."
+            "value": "הבקשה נשלחה אל %1$@. יש לפתוח שם את tafs כדי להשיב."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ पर भेजा गया। वहाँ मंज़ूर करें।"
+            "value": "%1$@ पर भेजा गया। जवाब देने के लिए वहाँ tafs खोलें।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poslano na uređaj %1$@. Odobrite tamo."
+            "value": "Poslano na uređaj %1$@. Otvorite tamo tafs da biste odgovorili."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elküldve ide: %1$@. Ott hagyd jóvá."
+            "value": "Elküldve ide: %1$@. Nyisd meg ott a tafs-t, és válaszolj."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ուղարկվեց %1$@ սարքին։ Հաստատեք այնտեղ։"
+            "value": "Ուղարկվեց %1$@ սարքին։ Պատասխանելու համար բացեք tafs-ն այնտեղ։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dikirim ke %1$@. Setujui di sana."
+            "value": "Dikirim ke %1$@. Buka tafs di sana untuk menjawab."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inviato a %1$@. Approva lì."
+            "value": "Inviato a %1$@. Apri tafs lì per rispondere."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ に送信しました。そちらで承認してください。"
+            "value": "%1$@ に送信しました。そちらで tafs を開いて応答してください。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "გაიგზავნა მოწყობილობაზე: %1$@. დაამტკიცეთ იქ."
+            "value": "გაიგზავნა მოწყობილობაზე: %1$@. საპასუხოდ გახსენით tafs იქ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "បានផ្ញើទៅ %1$@។ សូមអនុម័តនៅទីនោះ។"
+            "value": "បានផ្ញើទៅ %1$@។ សូមបើក tafs នៅទីនោះ ដើម្បីឆ្លើយ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@(으)로 보냈습니다. 그곳에서 승인하세요."
+            "value": "%1$@(으)로 보냈습니다. 그곳에서 tafs를 열어 응답하세요."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ສົ່ງໄປຫາ %1$@ ແລ້ວ. ອະນຸມັດຢູ່ທີ່ນັ້ນ."
+            "value": "ສົ່ງໄປຫາ %1$@ ແລ້ວ. ເປີດ tafs ຢູ່ທີ່ນັ້ນເພື່ອຕອບ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Išsiųsta į įrenginį %1$@. Patvirtinkite ten."
+            "value": "Išsiųsta į įrenginį %1$@. Atidarykite ten tafs ir atsakykite."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nosūtīts uz ierīci %1$@. Apstiprini tur."
+            "value": "Nosūtīts uz ierīci %1$@. Atver tur tafs, lai atbildētu."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Испратено до %1$@. Одобри таму."
+            "value": "Испратено до %1$@. Отворете го tafs таму за да одговорите."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ руу илгээлээ. Тэнд зөвшөөрнө үү."
+            "value": "%1$@ руу илгээлээ. Хариулахын тулд тэнд tafs-ийг нээнэ үү."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ मा पठाइयो। त्यहीँ स्वीकृत गर्नुहोस्।"
+            "value": "%1$@ मा पठाइयो। जवाफ दिन त्यहीँ tafs खोल्नुहोस्।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verstuurd naar %1$@. Keur het daar goed."
+            "value": "Verstuurd naar %1$@. Open daar tafs om te antwoorden."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wysłano do urządzenia %1$@. Zatwierdź tam."
+            "value": "Wysłano do urządzenia %1$@. Otwórz tam tafs, aby odpowiedzieć."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enviado para %1$@. Aprove lá."
+            "value": "Enviado para %1$@. Abra o tafs lá para responder."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enviado para %1$@. Aprove lá."
+            "value": "Enviado para %1$@. Abra o tafs lá para responder."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trimis la %1$@. Aprobați acolo."
+            "value": "Trimis la %1$@. Deschideți tafs acolo pentru a răspunde."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odoslané do zariadenia %1$@. Schváľte to tam."
+            "value": "Odoslané do zariadenia %1$@. Otvorte tam tafs a odpovedzte."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poslano v napravo %1$@. Odobrite tam."
+            "value": "Poslano v napravo %1$@. Tam odprite tafs, da odgovorite."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "U dërgua te pajisja %1$@. Miratojeni atje."
+            "value": "U dërgua te pajisja %1$@. Hapeni tafs atje për t'u përgjigjur."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poslato na uređaj %1$@. Odobrite tamo."
+            "value": "Poslato na uređaj %1$@. Otvorite tamo tafs da biste odgovorili."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ส่งไปที่ %1$@ แล้ว อนุมัติที่นั่น"
+            "value": "ส่งไปที่ %1$@ แล้ว เปิด tafs ที่นั่นเพื่อตอบ"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ enjamyna iberildi. Şol ýerde tassyklaň."
+            "value": "%1$@ enjamyna iberildi. Jogap bermek üçin şol ýerde tafs-y açyň."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ cihazına gönderildi. Orada onaylayın."
+            "value": "%1$@ cihazına gönderildi. Yanıtlamak için orada tafs'ı açın."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ کو بھیج دیا گیا۔ وہیں منظور کریں۔"
+            "value": "%1$@ کو بھیج دیا گیا۔ جواب دینے کے لیے وہیں tafs کھولیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã gửi đến %1$@. Hãy phê duyệt ở đó."
+            "value": "Đã gửi đến %1$@. Hãy mở tafs ở đó để trả lời."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已傳送到 %1$@。請在那裡核准。"
+            "value": "已傳送到 %1$@。請在那裡開啟 tafs 來回覆。"
           }
         }
       }
@@ -53112,259 +53112,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أُرسل الطلب إلى هاتفك. تتم الموافقة عليه هناك."
+            "value": "أُرسل الطلب إلى هاتفك. يلزم فتح tafs هناك للرد عليه."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Telefonunuza göndərildi. Orada təsdiq edin."
+            "value": "Telefonunuza göndərildi. Cavab vermək üçün orada tafs-ı açın."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Изпратено до телефона ви. Одобрете го там."
+            "value": "Изпратено до телефона ви. Отворете tafs там, за да отговорите."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আপনার ফোনে পাঠানো হয়েছে। সেখানে অনুমোদন করুন।"
+            "value": "আপনার ফোনে পাঠানো হয়েছে। উত্তর দিতে সেখানে tafs খুলুন।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "S'ha enviat al teu telèfon. Aprova-ho allà."
+            "value": "S'ha enviat al teu telèfon. Obre tafs allà per respondre."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odesláno do vašeho telefonu. Schvalte to tam."
+            "value": "Odesláno do vašeho telefonu. Otevřete tam tafs a odpovězte."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "An dein Telefon gesendet. Genehmige es dort."
+            "value": "An dein Telefon gesendet. Öffne dort tafs, um zu antworten."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sent to your phone. Approve it there."
+            "value": "Sent to your phone. Open tafs there to answer it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enviado a tu teléfono. Apruébalo allí."
+            "value": "Enviado a tu teléfono. Abre tafs allí para responder."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saadetud sinu telefoni. Kinnita seal."
+            "value": "Saadetud sinu telefoni. Ava seal tafs, et vastata."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Envoyé à votre téléphone. Approuvez là-bas."
+            "value": "Envoyé à votre téléphone. Ouvrez tafs là-bas pour répondre."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "הבקשה נשלחה לטלפון שלך. יש לאשר שם."
+            "value": "הבקשה נשלחה לטלפון שלך. יש לפתוח שם את tafs כדי להשיב."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपके फ़ोन पर भेजा गया। वहाँ मंज़ूर करें।"
+            "value": "आपके फ़ोन पर भेजा गया। जवाब देने के लिए वहाँ tafs खोलें।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poslano na vaš telefon. Odobrite tamo."
+            "value": "Poslano na vaš telefon. Otvorite tamo tafs da biste odgovorili."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elküldve a telefonodra. Ott hagyd jóvá."
+            "value": "Elküldve a telefonodra. Nyisd meg ott a tafs-t, és válaszolj."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ուղարկվեց ձեր հեռախոսին։ Հաստատեք այնտեղ։"
+            "value": "Ուղարկվեց ձեր հեռախոսին։ Պատասխանելու համար բացեք tafs-ն այնտեղ։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dikirim ke ponsel Anda. Setujui di sana."
+            "value": "Dikirim ke ponsel Anda. Buka tafs di sana untuk menjawab."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inviato al tuo telefono. Approva lì."
+            "value": "Inviato al tuo telefono. Apri tafs lì per rispondere."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スマートフォンに送信しました。そちらで承認してください。"
+            "value": "スマートフォンに送信しました。そちらで tafs を開いて応答してください。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "გაიგზავნა თქვენს ტელეფონზე. დაამტკიცეთ იქ."
+            "value": "გაიგზავნა თქვენს ტელეფონზე. საპასუხოდ გახსენით tafs იქ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "បានផ្ញើទៅទូរសព្ទរបស់អ្នក។ សូមអនុម័តនៅទីនោះ។"
+            "value": "បានផ្ញើទៅទូរសព្ទរបស់អ្នក។ សូមបើក tafs នៅទីនោះ ដើម្បីឆ្លើយ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "휴대폰으로 보냈습니다. 그곳에서 승인하세요."
+            "value": "휴대폰으로 보냈습니다. 그곳에서 tafs를 열어 응답하세요."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ສົ່ງໄປຫາໂທລະສັບຂອງທ່ານແລ້ວ. ອະນຸມັດຢູ່ທີ່ນັ້ນ."
+            "value": "ສົ່ງໄປຫາໂທລະສັບຂອງທ່ານແລ້ວ. ເປີດ tafs ຢູ່ທີ່ນັ້ນເພື່ອຕອບ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Išsiųsta į jūsų telefoną. Patvirtinkite ten."
+            "value": "Išsiųsta į jūsų telefoną. Atidarykite ten tafs ir atsakykite."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nosūtīts uz tavu tālruni. Apstiprini tur."
+            "value": "Nosūtīts uz tavu tālruni. Atver tur tafs, lai atbildētu."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Испратено до твојот телефон. Одобри таму."
+            "value": "Испратено до вашиот телефон. Отворете го tafs таму за да одговорите."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Таны утас руу илгээлээ. Тэнд зөвшөөрнө үү."
+            "value": "Таны утас руу илгээлээ. Хариулахын тулд тэнд tafs-ийг нээнэ үү."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "तपाईंको फोनमा पठाइयो। त्यहीँ स्वीकृत गर्नुहोस्।"
+            "value": "तपाईंको फोनमा पठाइयो। जवाफ दिन त्यहीँ tafs खोल्नुहोस्।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verstuurd naar je telefoon. Keur het daar goed."
+            "value": "Verstuurd naar je telefoon. Open daar tafs om te antwoorden."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wysłano na Twój telefon. Zatwierdź tam."
+            "value": "Wysłano na Twój telefon. Otwórz tam tafs, aby odpowiedzieć."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enviado para o seu telefone. Aprove lá."
+            "value": "Enviado para o seu telefone. Abra o tafs lá para responder."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enviado para o seu celular. Aprove lá."
+            "value": "Enviado para o seu celular. Abra o tafs lá para responder."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trimis pe telefonul dumneavoastră. Aprobați acolo."
+            "value": "Trimis pe telefonul dumneavoastră. Deschideți tafs acolo pentru a răspunde."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odoslané do vášho telefónu. Schváľte to tam."
+            "value": "Odoslané do vášho telefónu. Otvorte tam tafs a odpovedzte."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poslano v vaš telefon. Odobrite tam."
+            "value": "Poslano v vaš telefon. Tam odprite tafs, da odgovorite."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "U dërgua te telefoni juaj. Miratojeni atje."
+            "value": "U dërgua te telefoni juaj. Hapeni tafs atje për t'u përgjigjur."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poslato na vaš telefon. Odobrite tamo."
+            "value": "Poslato na vaš telefon. Otvorite tamo tafs da biste odgovorili."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ส่งไปที่โทรศัพท์ของคุณแล้ว อนุมัติที่นั่น"
+            "value": "ส่งไปที่โทรศัพท์ของคุณแล้ว เปิด tafs ที่นั่นเพื่อตอบ"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Telefonyňyza iberildi. Şol ýerde tassyklaň."
+            "value": "Telefonyňyza iberildi. Jogap bermek üçin şol ýerde tafs-y açyň."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Telefonunuza gönderildi. Orada onaylayın."
+            "value": "Telefonunuza gönderildi. Yanıtlamak için orada tafs'ı açın."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "آپ کے فون کو بھیج دیا گیا۔ وہیں منظور کریں۔"
+            "value": "آپ کے فون کو بھیج دیا گیا۔ جواب دینے کے لیے وہیں tafs کھولیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã gửi đến điện thoại của bạn. Hãy phê duyệt ở đó."
+            "value": "Đã gửi đến điện thoại của bạn. Hãy mở tafs ở đó để trả lời."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已傳送到您的手機。請在那裡核准。"
+            "value": "已傳送到您的手機。請在那裡開啟 tafs 來回覆。"
           }
         }
       }

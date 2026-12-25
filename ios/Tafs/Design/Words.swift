@@ -423,9 +423,9 @@ enum Words {
             /// Wrong PIN. Try again.
             static var wrongPinNoCount: String { Words.line("approval.security_key.wrong_pin_no_count") }
         }
-        /// Sent to {device}. Approve it there.
+        /// Sent to {device}. Open tafs there to answer it.
         static func sentToDevice(device: String) -> String { Words.line("approval.sent_to_device", device) }
-        /// Sent to your phone. Approve it there.
+        /// Sent to your phone. Open tafs there to answer it.
         static var sentToDeviceUnnamed: String { Words.line("approval.sent_to_device_unnamed") }
         /// Set a screen lock on this phone to approve
         static var setAScreenLock: String { Words.line("approval.set_a_screen_lock") }

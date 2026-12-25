@@ -210,8 +210,8 @@
         <item quantity="other">Napačen PIN. Še %1$s poskusov, preden se ključ zaklene.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Napačen PIN. Poskusite znova.</string>
-    <string name="approval_sent_to_device">Poslano v napravo %1$s. Odobrite tam.</string>
-    <string name="approval_sent_to_device_unnamed">Poslano v vaš telefon. Odobrite tam.</string>
+    <string name="approval_sent_to_device">Poslano v napravo %1$s. Tam odprite tafs, da odgovorite.</string>
+    <string name="approval_sent_to_device_unnamed">Poslano v vaš telefon. Tam odprite tafs, da odgovorite.</string>
     <string name="approval_set_a_screen_lock">Za odobravanje v tem telefonu nastavite zaklepanje zaslona</string>
     <string name="approval_settings_face_id_passcode_touch">Nastavitve → Face ID in koda (Touch ID in koda na napravi s Touch ID)</string>
     <string name="approval_settings_path_face_id">Nastavitve → Face ID in koda</string>

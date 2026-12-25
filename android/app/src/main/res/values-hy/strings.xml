@@ -204,8 +204,8 @@
         <item quantity="other">Սխալ PIN։ Մնացել է %1$s փորձ՝ մինչև բանալու կողպումը։</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Սխալ PIN։ Փորձեք նորից։</string>
-    <string name="approval_sent_to_device">Ուղարկվեց %1$s սարքին։ Հաստատեք այնտեղ։</string>
-    <string name="approval_sent_to_device_unnamed">Ուղարկվեց ձեր հեռախոսին։ Հաստատեք այնտեղ։</string>
+    <string name="approval_sent_to_device">Ուղարկվեց %1$s սարքին։ Պատասխանելու համար բացեք tafs-ն այնտեղ։</string>
+    <string name="approval_sent_to_device_unnamed">Ուղարկվեց ձեր հեռախոսին։ Պատասխանելու համար բացեք tafs-ն այնտեղ։</string>
     <string name="approval_set_a_screen_lock">Հաստատելու համար այս հեռախոսում կարգավորեք էկրանի կողպում</string>
     <string name="approval_settings_face_id_passcode_touch">Կարգավորումներ → Face ID և կոդ (Touch ID և կոդ՝ Touch ID ունեցող սարքում)</string>
     <string name="approval_settings_path_face_id">Կարգավորումներ → Face ID և կոդ</string>

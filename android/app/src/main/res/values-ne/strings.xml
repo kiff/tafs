@@ -204,8 +204,8 @@
         <item quantity="other">गलत PIN। कुञ्जी लक हुनुअघि %1$s प्रयास बाँकी।</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">गलत PIN। फेरि प्रयास गर्नुहोस्।</string>
-    <string name="approval_sent_to_device">%1$s मा पठाइयो। त्यहीँ स्वीकृत गर्नुहोस्।</string>
-    <string name="approval_sent_to_device_unnamed">तपाईंको फोनमा पठाइयो। त्यहीँ स्वीकृत गर्नुहोस्।</string>
+    <string name="approval_sent_to_device">%1$s मा पठाइयो। जवाफ दिन त्यहीँ tafs खोल्नुहोस्।</string>
+    <string name="approval_sent_to_device_unnamed">तपाईंको फोनमा पठाइयो। जवाफ दिन त्यहीँ tafs खोल्नुहोस्।</string>
     <string name="approval_set_a_screen_lock">स्वीकृत गर्न यो फोनमा स्क्रिन लक सेट गर्नुहोस्</string>
     <string name="approval_settings_face_id_passcode_touch">सेटिङ → Face ID र पासकोड (Touch ID भएको उपकरणमा Touch ID र पासकोड)</string>
     <string name="approval_settings_path_face_id">सेटिङ → Face ID र पासकोड</string>

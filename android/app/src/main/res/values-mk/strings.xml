@@ -204,8 +204,8 @@
         <item quantity="other">Погрешен PIN. Останаа %1$s обиди пред клучот да се заклучи.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Погрешен PIN. Обиди се повторно.</string>
-    <string name="approval_sent_to_device">Испратено до %1$s. Одобри таму.</string>
-    <string name="approval_sent_to_device_unnamed">Испратено до твојот телефон. Одобри таму.</string>
+    <string name="approval_sent_to_device">Испратено до %1$s. Отворете го tafs таму за да одговорите.</string>
+    <string name="approval_sent_to_device_unnamed">Испратено до вашиот телефон. Отворете го tafs таму за да одговорите.</string>
     <string name="approval_set_a_screen_lock">Постави заклучување на екранот на овој телефон за да одобруваш</string>
     <string name="approval_settings_face_id_passcode_touch">Поставки → Face ID и лозинка (Touch ID и лозинка на уред со Touch ID)</string>
     <string name="approval_settings_path_face_id">Поставки → Face ID и лозинка</string>

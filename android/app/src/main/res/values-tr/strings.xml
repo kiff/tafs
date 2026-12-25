@@ -204,8 +204,8 @@
         <item quantity="other">Yanlış PIN. Anahtar kilitlenmeden önce %1$s deneme hakkı kaldı.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Yanlış PIN. Tekrar deneyin.</string>
-    <string name="approval_sent_to_device">%1$s cihazına gönderildi. Orada onaylayın.</string>
-    <string name="approval_sent_to_device_unnamed">Telefonunuza gönderildi. Orada onaylayın.</string>
+    <string name="approval_sent_to_device">%1$s cihazına gönderildi. Yanıtlamak için orada tafs\'ı açın.</string>
+    <string name="approval_sent_to_device_unnamed">Telefonunuza gönderildi. Yanıtlamak için orada tafs\'ı açın.</string>
     <string name="approval_set_a_screen_lock">Onaylamak için bu telefonda bir ekran kilidi ayarlayın</string>
     <string name="approval_settings_face_id_passcode_touch">Ayarlar → Face ID ve Parola (Touch ID olan cihazda Touch ID ve Parola)</string>
     <string name="approval_settings_path_face_id">Ayarlar → Face ID ve Parola</string>

@@ -204,8 +204,8 @@
         <item quantity="other">PIN i gabuar. Mbeten %1$s përpjekje para se çelësi të kyçet.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN i gabuar. Provoni sërish.</string>
-    <string name="approval_sent_to_device">U dërgua te pajisja %1$s. Miratojeni atje.</string>
-    <string name="approval_sent_to_device_unnamed">U dërgua te telefoni juaj. Miratojeni atje.</string>
+    <string name="approval_sent_to_device">U dërgua te pajisja %1$s. Hapeni tafs atje për t\'u përgjigjur.</string>
+    <string name="approval_sent_to_device_unnamed">U dërgua te telefoni juaj. Hapeni tafs atje për t\'u përgjigjur.</string>
     <string name="approval_set_a_screen_lock">Vendosni një kyçje ekrani në këtë telefon për të miratuar</string>
     <string name="approval_settings_face_id_passcode_touch">Cilësimet → Face ID dhe kodi (Touch ID dhe kodi në një pajisje me Touch ID)</string>
     <string name="approval_settings_path_face_id">Cilësimet → Face ID dhe kodi</string>

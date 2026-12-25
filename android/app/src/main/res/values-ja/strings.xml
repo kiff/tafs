@@ -201,8 +201,8 @@
         <item quantity="other">PINが違います。キーがロックされるまで、あと%1$s回試せます。</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PINが違います。もう一度お試しください。</string>
-    <string name="approval_sent_to_device">%1$s に送信しました。そちらで承認してください。</string>
-    <string name="approval_sent_to_device_unnamed">スマートフォンに送信しました。そちらで承認してください。</string>
+    <string name="approval_sent_to_device">%1$s に送信しました。そちらで tafs を開いて応答してください。</string>
+    <string name="approval_sent_to_device_unnamed">スマートフォンに送信しました。そちらで tafs を開いて応答してください。</string>
     <string name="approval_set_a_screen_lock">承認するには、このスマートフォンに画面ロックを設定してください</string>
     <string name="approval_settings_face_id_passcode_touch">設定 → Face IDとパスコード（Touch ID搭載デバイスではTouch IDとパスコード）</string>
     <string name="approval_settings_path_face_id">設定 → Face IDとパスコード</string>

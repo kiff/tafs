@@ -201,8 +201,8 @@
         <item quantity="other">PIN ຜິດ. ເຫຼືອ %1$s ຄັ້ງກ່ອນກຸນແຈລັອກ.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">PIN ຜິດ. ລອງໃໝ່.</string>
-    <string name="approval_sent_to_device">ສົ່ງໄປຫາ %1$s ແລ້ວ. ອະນຸມັດຢູ່ທີ່ນັ້ນ.</string>
-    <string name="approval_sent_to_device_unnamed">ສົ່ງໄປຫາໂທລະສັບຂອງທ່ານແລ້ວ. ອະນຸມັດຢູ່ທີ່ນັ້ນ.</string>
+    <string name="approval_sent_to_device">ສົ່ງໄປຫາ %1$s ແລ້ວ. ເປີດ tafs ຢູ່ທີ່ນັ້ນເພື່ອຕອບ.</string>
+    <string name="approval_sent_to_device_unnamed">ສົ່ງໄປຫາໂທລະສັບຂອງທ່ານແລ້ວ. ເປີດ tafs ຢູ່ທີ່ນັ້ນເພື່ອຕອບ.</string>
     <string name="approval_set_a_screen_lock">ຕັ້ງການລັອກໜ້າຈໍໃນໂທລະສັບນີ້ເພື່ອອະນຸມັດ</string>
     <string name="approval_settings_face_id_passcode_touch">ການຕັ້ງຄ່າ → Face ID ແລະ ລະຫັດຜ່ານ (Touch ID ແລະ ລະຫັດຜ່ານໃນອຸປະກອນທີ່ມີ Touch ID)</string>
     <string name="approval_settings_path_face_id">ການຕັ້ງຄ່າ → Face ID ແລະ ລະຫັດຜ່ານ</string>

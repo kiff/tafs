@@ -204,8 +204,8 @@
         <item quantity="other">Wrong PIN. %1$s tries left before the key locks.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Wrong PIN. Try again.</string>
-    <string name="approval_sent_to_device">Sent to %1$s. Approve it there.</string>
-    <string name="approval_sent_to_device_unnamed">Sent to your phone. Approve it there.</string>
+    <string name="approval_sent_to_device">Sent to %1$s. Open tafs there to answer it.</string>
+    <string name="approval_sent_to_device_unnamed">Sent to your phone. Open tafs there to answer it.</string>
     <string name="approval_set_a_screen_lock">Set a screen lock on this phone to approve</string>
     <string name="approval_settings_face_id_passcode_touch">Settings → Face ID &amp; Passcode (Touch ID &amp; Passcode on a device with Touch ID)</string>
     <string name="approval_settings_path_face_id">Settings → Face ID &amp; Passcode</string>

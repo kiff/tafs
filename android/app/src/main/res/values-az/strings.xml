@@ -204,8 +204,8 @@
         <item quantity="other">Yanlış PIN. Açar kilidlənməzdən əvvəl %1$s cəhd qalıb.</item>
     </plurals>
     <string name="approval_security_key_wrong_pin_no_count">Yanlış PIN. Yenidən cəhd edin.</string>
-    <string name="approval_sent_to_device">%1$s cihazına göndərildi. Orada təsdiq edin.</string>
-    <string name="approval_sent_to_device_unnamed">Telefonunuza göndərildi. Orada təsdiq edin.</string>
+    <string name="approval_sent_to_device">%1$s cihazına göndərildi. Cavab vermək üçün orada tafs-ı açın.</string>
+    <string name="approval_sent_to_device_unnamed">Telefonunuza göndərildi. Cavab vermək üçün orada tafs-ı açın.</string>
     <string name="approval_set_a_screen_lock">Təsdiq etmək üçün bu telefonda ekran kilidi qurun</string>
     <string name="approval_settings_face_id_passcode_touch">Parametrlər → Face ID və parol (Touch ID olan cihazda Touch ID və parol)</string>
     <string name="approval_settings_path_face_id">Parametrlər → Face ID və parol</string>
