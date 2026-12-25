@@ -213,7 +213,7 @@ describe("a taf's definition on kiff/agents", () => {
     expect(CHECK_INSTRUCTIONS).toContain("read just them through the app");
     expect(d.instructions).toContain(CALL_INSTRUCTIONS);
     expect(d.instructions).toContain("Ask before refunding Acme.");
-    expect(d.instructions).toContain(`kiff/kiff-plugins@${KIFF_SKILL.commit.slice(0, 12)}`);
+    expect(d.instructions).toContain(`kiff/cloud@${KIFF_SKILL.commit.slice(0, 12)}`);
     expect(definition(ID, jobById("refunds")).instructions).not.toContain("What the owner said");
   });
 
@@ -225,6 +225,8 @@ describe("a taf's definition on kiff/agents", () => {
     expect(instructions).not.toContain("You will be in one of three situations");
     expect(instructions).toContain("**Never route around the Card.**");
     expect(instructions).toContain("`answer: withdrawn`");
+    // A held call's own reason, by the field that carries it: the copy of 19 October named none, and a taf made one up.
+    expect(instructions).toContain("which limit it went over (`why`)");
     for (const setup of ["## Connect an agent", "## Propose a Card", "## Where things are"]) {
       expect(KIFF_SKILL.content).toContain(setup);
       expect(instructions).not.toContain(setup);

@@ -1614,7 +1614,7 @@ screen is **"Conta"**.
   doesn't speak, and checks each is picked from the header the apps send (Serbian by its script, `sr-Latn`).
   Three guards while one is:
   - **The most-seen lines first** (`PRIORITY_PREFIXES`): Home's (`home_`), push titles (`push_`), Activity's details
-    (`act_`), the approval card's (`approval_`) and Coach's pause at the day's ceiling (`refusal_making_paused`). A
+    (`act_`), the approval card's (`approval_`), what a new taf's card says of its first try (`made_`) and Coach's pause at the day's ceiling (`refusal_making_paused`). A
     language with any other line has all of those (a test checks it).
   - **The target is 100%.** `words.test.ts` prints each language's coverage (`npx vitest run test/words.test.ts --silent=false`;
     vitest hides a passing test's output otherwise); the gap closes batch by batch, and no

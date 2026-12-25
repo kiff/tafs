@@ -214,6 +214,8 @@ export const en = {
   approval_gate_closed: (tool: string) => `This Card would refuse every call of "${tool}", but under the rules you agreed to, it goes ahead or asks you first. Nothing was approved. Coach drafts it again.`,
   approval_rules_missing: (tool: string) => `The rules you agreed say nothing of what "${tool}" does past its limit. Nothing was approved. Coach shows you the rules again.`,
   approval_rules_figures: (tool: string) => `This Card has a limit for "${tool}" that isn't the one in the rules you agreed. Nothing was approved. Coach drafts it again.`,
+  approval_delivery_unsaid: "It isn't said yet where what this taf buys is delivered. Nothing was approved. Tell Coach the address.",
+  approval_delivery_differs: "This Card delivers to another address than yours. Nothing was approved. Coach drafts it again.",
   // A version that can't go live (try, switch, install: payShapeHolds, lookupsHold), as its owner reads it; Coach
   // reads the 409's `error`, which says how to draft it again.
   version_lookups_own_card: "This version can't be used yet: its charge lookups need a Card of their own. Coach can draft its Card again. Nothing was changed.",
@@ -1270,6 +1272,10 @@ export const en = {
   tz_words: (zone: string) => `Times in ${zone}`,
   // Said where a Card limits a day and the taf's hours are in another place: the day is KIFF's, by the account's zone.
   card_day: (place: string) => `A day on its Card starts at midnight (${place}).`,
+  /** Whether the money a connection moves is real, on a card's head: planque's own sentences (its `mode`). */
+  approval_money_real: "This is real money.",
+  approval_money_test: "This is test money: nobody is charged or paid.",
+  approval_money_unknown: "It isn't known whether this is real money: take it as real.",
   // A card's steps (handler.ts withLine): where they stand.
   steps_done: (n: number) => `Done · ${n} of ${n}`,
   steps_at: (i: number, n: number, label: string) => `Step ${i} of ${n}${label ? ` · ${label}` : ""}`,
@@ -1320,6 +1326,10 @@ export const en = {
   // True on both paths: there, the button starts Coach, not the first message.
   start_first_send: "Coach asks for your fingerprint, face or passkey before it starts, to give Coach its Card, so it can act only within what you approve.",
   plan_needed: "Choose a plan to start it.",
+  /** Coach's card for a new taf, in place of its own words, when the taf's first try on its app failed: Coach's message says why. */
+  made_try_failed: (taf: string) => `${taf} is set up, but its first try on its app didn't work. Coach says why in this chat.`,
+  /** The same card when nothing was tried on its app before Coach handed it over. */
+  made_not_tried: (taf: string) => `${taf} is set up. Its first run is the first that uses its app.`,
   /** A result Coach handed over that a field of its own kept from being made, past the hand-over's hold: after "{name} wasn't set up:". */
   handover_not_finished: "Coach's hand-over wasn't finished",
   cts_title: "Give Coach its tools",
