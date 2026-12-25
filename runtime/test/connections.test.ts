@@ -139,7 +139,7 @@ describe("planque's hosted browser, as Coach starts with it (kiff/tafs#2238)", (
     expect(browserLine((await read({ connections: [], browser: { pay: false } })).browser)).toEqual(off);
     expect(browserLine((await read({ connections: [], browser: {} })).browser)).toEqual(off);
     expect(browserLine((await read({ connections: [], browser: { pay: "yes" } })).browser)).toEqual(off);
-    expect(browserLine((await read({ connections: [], browser: { pay: true } })).browser)).toEqual(["- Hosted browser: offered; it pays, each pay held for the owner"]);
+    expect(browserLine((await read({ connections: [], browser: { pay: true } })).browser)).toEqual(["- Hosted browser: offered; it pays"]);
     expect(browserLine((await read({ connections: [], browser: [true] })).browser)).toEqual([]);
   });
 });

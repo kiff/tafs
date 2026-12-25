@@ -1,0 +1,1 @@
+- **A taf that buys is set up with the way to pay that exists.** Coach could put a way on the Card that no taf has yet, so a first purchase was refused after its owner had signed, and it said that every purchase asks, whatever the Card allows. Coach is told the one way there is, and what it says of asking comes from the Card. ([docs/coach.md](../docs/coach.md))
