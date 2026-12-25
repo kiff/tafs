@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { HIDDEN } from "../src/cloud/brand.js";
 import { type BuyingProfile, BuyingRefusal, buyingKey, closeLine, type Closing, documentsPlaceUnsigned, keptInFilesLine, moneyOf, profileOf, sentLine } from "../src/cloud/buying.js";
 import type { VendorPlace } from "../src/cloud/places.js";
-import { buyingTafs, coachTool, type Deps, handle, type HTTPEvent, NO_ADDRESS, SEVERAL_ADDRESSES, type Taf } from "../src/cloud/handler.js";
+import { buyingTafs, coachTool, type Deps, handle, type HTTPEvent, NO_ADDRESS, SEVERAL_ADDRESSES, type Taf, UNREAD_ADDRESS } from "../src/cloud/handler.js";
 import { contract } from "./contract.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -164,7 +164,11 @@ describe("Coach hears to ask where a purchase goes when none is kept, or several
     const second = { ...base.deliver_to[0], line1: "9 quai de Bercy", postal_code: "75012" };
     const none = await state();
     expect(none.buying).toEqual({ kept: false, ask: NO_ADDRESS });
-    for (const said of [NO_ADDRESS, SEVERAL_ADDRESSES]) {
+    // Kept somewhere it can't be read from: Coach asks all the same, and never says that none is kept.
+    const down = { ...deps, coach: { ...deps.coach!, get: (key: string) => key === buyingKey(T) ? Promise.reject(new Error("busy")) : deps.coach!.get(key) } } as Deps;
+    expect(((await coachTool("tafs_state", {}, coachCall, down)) as { buying: unknown }).buying).toEqual({ kept: false, ask: UNREAD_ADDRESS });
+    expect(UNREAD_ADDRESS).not.toMatch(/no delivery address is kept/i);
+    for (const said of [NO_ADDRESS, SEVERAL_ADDRESSES, UNREAD_ADDRESS]) {
       expect(said).toContain("ask the person where what it buys is delivered");
       expect(said).not.toMatch(/Settings|profile/);
     }

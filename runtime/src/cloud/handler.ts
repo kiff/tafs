@@ -14556,16 +14556,13 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   const limits = { text: CHAT.maxText, trial_idle_days: TRIAL_IDLE_MS / (24 * 3600_000) };
   const unitExceptions = tafs.flatMap((taf) => cardUnitExceptions(taf, kiff.held, summary(cards.get(taf.kiffAgent) ?? [], langOf(event)).rules, me.timeZone ?? "UTC", now, langOf(event)));
   // The steps tafs handed their owner, from the runs read above (yourstep.ts): Needs you lists each, newest first.
-  // A step's link shows only for one of its taf's own vendors, from planque's list of the account's connections,
-  // read only when a step waits; a list that can't be read shows no link (yourstep.ts).
-  const stepping = tafs.some((_, i) => (recent[i] ?? []).some((r) => yourStepsOf(r).length > 0));
-  // Also read for an app that draws Needs you's reconnects (?can=reconnect), whose rows come from the same list.
+  // A step's link shows only for one of its taf's own vendors, from planque's list read above; one that couldn't be read
+  // shows no link (yourstep.ts).
   const reconnecting = cansOf(event).includes("reconnect");
-  const conns = stepping || reconnecting ? accountConns : [];
   // Each with the chat that asked, only when it's this person's own chat with this taf (askingChat, as a held call's): a step
   // from another member's run, a door's or a schedule's gives none, and the app stays on Needs you once it's answered.
   const yourSteps = (await Promise.all(tafs.flatMap((t, i) => (recent[i] ?? []).flatMap((r) => {
-    const steps = yourStepsOf(r, langOf(event), vendorReach(conns, t.kiffAgent));
+    const steps = yourStepsOf(r, langOf(event), vendorReach(accountConns, t.kiffAgent));
     if (!steps.length) return [];
     return [askingChat(me, t, r, deps).then((chat) => steps.map((s) => ({ ...s, ...(chat ? { session: chat.session } : {}), taf: { id: t.id, name: t.name } })))];
   })))).flat().sort(newestFirst);
@@ -14588,7 +14585,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // A fill and click KIFF refused because its class is closed on the taf's Card (refusals.ts): a card with its action, only
   // for a taf this person manages, as opening its Card needs that. One session read per taf at most, and only when the taf's
   // newest fill-and-click run shows every such call refused; a session or a list that can't be read shows none.
-  const refusals = await homeRefusals(event, me, tafs.filter(managed), recent.filter((_, i) => managed(tafs[i]!)), conns, deps);
+  const refusals = await homeRefusals(event, me, tafs.filter(managed), recent.filter((_, i) => managed(tafs[i]!)), accountConns, deps);
   // An app connection a taf this person manages uses that needs signing in again (reconnects.ts), as the brief raises it:
   // only to an app that says it draws the row (?can=reconnect), so a build that doesn't never counts a row it can't show.
   const reconnects = reconnecting ? reconnectsOf(withGrants, tafs.filter(managed), langOf(event)) : [];
@@ -15370,15 +15367,13 @@ async function syncSignIn(me: KIFFIdentity, tafs: ReadonlyArray<Taf>, grants: Re
 /**
  * Needs you's refusal cards (refusals.ts), newest first: per taf, its newest run that used fill and click, read only when
  * every such call of it was refused. The run's session is read as this person (a job's or their own chat; another
- * person's chat answers none), or as the service for a door's. planque's list of the account's connections is the one
- * Home already read when it has one; read here only when a card may show.
+ * person's chat answers none), or as the service for a door's. `conns` is planque's list of the account's connections as
+ * Home read it: one that's empty, or that couldn't be read, shows no card, and is never read again here.
  */
 async function homeRefusals(event: HTTPEvent, me: KIFFIdentity, tafs: Taf[], runs: ReadonlyArray<readonly Run[] | undefined>,
-  read: AccountConnection[], deps: Deps): Promise<RefusalView[]> {
+  conns: AccountConnection[], deps: Deps): Promise<RefusalView[]> {
   const picked = tafs.map((_, i) => refusalRun(runs[i]));
-  if (!picked.some(Boolean) || !deps.planqueBase) return [];
-  const conns = read.length ? read : await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [] as AccountConnection[]);
-  if (!conns.length) return [];
+  if (!picked.some(Boolean) || !conns.length) return [];
   const lang = langOf(event);
   const cards = await Promise.all(tafs.map(async (t, i) => {
     const p = picked[i];
@@ -16390,19 +16385,24 @@ async function chatsChecking(call: CoachCall, ref: unknown, deps: Deps): Promise
 }
 
 /**
- * Whether the account keeps a buying profile, as Coach reads it in tafs_state: `{kept}` and what to do when it isn't,
- * never a field of the profile, which Coach neither reads nor writes. Unread is `kept: false`, so Coach asks rather than
- * drafting a taf that buys on a guess.
+ * What a chat tells Coach of the kept buying profile, as data: how many delivery addresses, never one of them. None is said
+ * too: a Coach that hears nothing offers "the address you keep on file" to somebody who keeps none, and one that heard "one"
+ * goes on believing it after it's taken out. Only a profile that can't be read has no line.
  */
-/**
- * What the start tells Coach of a kept buying profile, as data: how many delivery addresses, never one of them. With none
- * kept, no line (a chat that never buys carries nothing): tafs_state's buying says to ask where it's delivered.
- */
-export const BUYING_LINES: Partial<Record<"none" | "one" | "many", string>> = {
+export const BUYING_LINES: Partial<Record<KeptAddresses, string>> = {
+  none: "Buying: no delivery address is kept (from tafs cloud, data).",
   one: "Buying: one delivery address is kept (from tafs cloud, data).",
   many: "Buying: several delivery addresses are kept (from tafs cloud, data).",
 };
 
+/** How many delivery addresses the account keeps; "unread" when its profile can't be read. */
+type KeptAddresses = "none" | "one" | "many" | "unread";
+
+/**
+ * Whether the account keeps a buying profile, as Coach reads it in tafs_state: `{kept}` and what to do when it isn't,
+ * never a field of the profile, which Coach neither reads nor writes. Unread is `kept: false` with its own words, so Coach asks
+ * rather than drafting a taf that buys on a guess, and doesn't say that none is kept.
+ */
 async function buyingKept(deps: Deps, tenant: string): Promise<{ kept: boolean; ask?: string }> {
   const { addresses: _count, ...kept } = await buyingRead(deps, tenant);
   return kept;
@@ -16412,14 +16412,16 @@ async function buyingKept(deps: Deps, tenant: string): Promise<{ kept: boolean; 
  * The account's buying profile as every reader takes it (tafs_state's buying, and the start's Buying line, so Coach
  * knows it without a tool call it may skip: bench 16, 21 Dec), with how many delivery addresses it keeps.
  */
-async function buyingRead(deps: Deps, tenant: string): Promise<{ kept: boolean; ask?: string; addresses: "none" | "one" | "many" }> {
-  const profile = deps.coach ? await readProfile(deps.coach, tenant).then((k) => k.profile, () => undefined) : undefined;
+async function buyingRead(deps: Deps, tenant: string): Promise<{ kept: boolean; ask?: string; addresses: KeptAddresses }> {
+  const read = deps.coach ? await readProfile(deps.coach, tenant).catch(() => undefined) : undefined;
+  const profile = read?.profile;
   const kept = profile !== undefined;
   // How many delivery addresses the account keeps, by count alone (never an address), so a run's log says why Coach asked
   // for one or didn't (bench 16, 21 Dec: an address asked for with a profile kept, and nothing said how many).
   const addresses = profile?.deliver_to?.length ?? 0;
-  const count = !kept || addresses === 0 ? "none" : addresses === 1 ? "one" : "many";
+  const count = !read ? "unread" : addresses === 0 ? "none" : addresses === 1 ? "one" : "many";
   console.log(JSON.stringify({ event: "buying_profile_read", addresses: count }));
+  if (!read) return { kept, addresses: count, ask: UNREAD_ADDRESS };
   // None kept, or several: tafs cloud fills none (approval.ts savedAddress), so the person says where, once, for this taf.
   // Said by count alone, never an address.
   if (kept && (profile.deliver_to?.length ?? 0) > 1) return { kept, ask: SEVERAL_ADDRESSES, addresses: count };
@@ -16430,6 +16432,8 @@ async function buyingRead(deps: Deps, tenant: string): Promise<{ kept: boolean; 
 const ASK_WHERE = "ask the person where what it buys is delivered (name, street, postcode, city and country), once, with your other questions and before any approval. Their answer is for this taf alone, and they needn't save it anywhere first.";
 /** What Coach hears when the person keeps no delivery address. */
 export const NO_ADDRESS = `No delivery address is kept. For a taf that buys, ${ASK_WHERE}`;
+/** What Coach hears when what they keep can't be read: it asks as for none, and doesn't say that none is kept. */
+export const UNREAD_ADDRESS = `Whether a delivery address is kept can't be read now. For a taf that buys, ${ASK_WHERE}`;
 /** What Coach hears when the person keeps several: ask which, once; never the addresses themselves. */
 export const SEVERAL_ADDRESSES = `Several delivery addresses are kept, and which one is theirs to say. For a taf that buys, ${ASK_WHERE}`;
 

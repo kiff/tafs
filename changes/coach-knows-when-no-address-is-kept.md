@@ -1,0 +1,1 @@
+- **Coach knows when no delivery address is kept.** Setting up a taf that buys, it asks you where to deliver instead of offering an address that isn't there. ([docs/coach.md](../docs/coach.md))

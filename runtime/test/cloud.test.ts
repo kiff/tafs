@@ -13586,7 +13586,8 @@ describe("the account's connections a Coach conversation starts with", () => {
     ((await w.agents.api.session("t_acme", session)).events.find((e) => e.kind === "owner_message")?.body as { text?: string } | undefined)?.text;
 
   // Bench 16 (21 Dec): Coach never read tafs_state and asked for an address with one kept. The start carries how many the
-  // account keeps, as data, never one of them; none kept, no line (a chat that never buys carries nothing).
+  // account keeps, as data, never one of them. None is said as well (25 Dec: Coach offered "The address you keep on file"
+  // with nothing told of one).
   it("says in the start how many delivery addresses the account keeps, never one of them", async () => {
     const home = { line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" };
     const startWith = async (to?: Array<typeof home>) => {
@@ -13603,7 +13604,29 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(one).not.toContain("rue des Lilas");
     expect(ownerWords(one)).toBe("Buy office paper when we run low");
     expect(await startWith([home, { ...home, line1: "9 quai de Bercy", postal_code: "75012", city: "Paris" }])).toContain("Buying: several delivery addresses are kept (from tafs cloud, data).");
-    expect(await startWith()).not.toContain("Buying:");
+    expect(await startWith()).toContain("Buying: no delivery address is kept (from tafs cloud, data).");
+  });
+
+  it("says that no delivery address is kept once the kept one is taken out, and nothing while that can't be read", async () => {
+    const home = { line1: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR" };
+    const w = setUp();
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const coach = memoryCoach(() => w.now);
+    let unread = false;
+    const deps = { ...planque(w, () => new Response(JSON.stringify({ connections }), { status: 200 })),
+      coach: { ...coach, get: (key: string) => unread && key === buyingKey("t_acme") ? Promise.reject(new Error("busy")) : coach.get(key) } };
+    const last = async (session: string) => ((await w.agents.api.session("t_acme", session)).events.filter((e) => e.kind === "owner_message").at(-1)?.body as { text?: string }).text ?? "";
+    const until = new Date(w.now.getTime() + 864e5);
+    await coach.put(buyingKey("t_acme"), { version: 1, profile: { buyer: { name: "Ana Lind", email: "orders@example.com" }, deliver_to: [home] } }, until);
+    const { session } = await send(deps, `/v1/tafs/${COACH}/messages`, { text: "Buy office paper when we run low", new_chat: true });
+    expect(await last(session)).toContain("Buying: one delivery address is kept");
+    await coach.put(buyingKey("t_acme"), { version: 2 }, until);
+    unread = true;
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "go on", session });
+    expect(await last(session)).not.toContain("Buying:");
+    unread = false;
+    await send(deps, `/v1/tafs/${COACH}/messages`, { text: "and now", session });
+    expect(await last(session)).toContain("Buying: no delivery address is kept (from tafs cloud, data).");
   });
 
   // 23 Dec: a purchase needs its address on the Card, and nobody wrote the saved one there, so KIFF refused every purchase.
@@ -13907,7 +13930,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     // Every message in the chat says it, not only the first.
     await sendIn("de", { text: "und zweimal erinnern", session: first.session });
     const said = (await w.agents.api.session("t_acme", first.session)).events.filter((e) => e.kind === "owner_message").map((e) => (e.body as { text: string }).text);
-    expect(said.at(-1)).toBe(`[tafs coach lines]\n${PURCHASE_ASKS}\n${TAFS_SEEN}\n${withZone(withLanguage("und zweimal erinnern", "de", { told: "de" }), undefined, AT_COACH)}`);
+    expect(said.at(-1)).toBe(`[tafs coach lines]\n${PURCHASE_ASKS}\nBuying: no delivery address is kept (from tafs cloud, data).\n${TAFS_SEEN}\n${withZone(withLanguage("und zweimal erinnern", "de", { told: "de" }), undefined, AT_COACH)}`);
     expect(ownerWords(said.at(-1)!)).toBe("und zweimal erinnern");
     // An English app in an account whose language was German says English too: the chat and its notes are in German
     // (14 Nov, an English app's plan came out in French). An account in English adds nothing for English (words.test).
@@ -15962,6 +15985,22 @@ describe("Needs you: a fill and click closed on the taf's Card", () => {
     expect(sessions).toBe(0);
     // Home's own reads aside (the hand-overs, the account's connections), nothing of the refusals' is read.
     expect(read.filter((p) => !p.endsWith("/hands"))).toEqual(["/v1/accounts/t_acme/connections"]);
+  });
+
+  it("never asks planque again for the list Home couldn't read, or that has nothing in it", async () => {
+    for (const [status, body] of [[503, {}], [200, { connections: [] }]] as const) {
+      const w = world();
+      await refusedRun(w);
+      const read: string[] = [];
+      const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+        if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
+        read.push(new URL(url).pathname);
+        return new Response(JSON.stringify(body), { status });
+      }) as Deps["fetch"] };
+      const home = await call(w, "GET", "/v1/home", { token: "ana", deps });
+      expect([home.status, home.body.refusals], String(status)).toEqual([200, undefined]);
+      expect(read.filter((p) => p.endsWith("/connections")), String(status)).toEqual(["/v1/accounts/t_acme/connections"]);
+    }
   });
 });
 
