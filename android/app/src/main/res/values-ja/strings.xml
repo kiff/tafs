@@ -913,11 +913,11 @@
     <string name="coach_answer_approve">承認</string>
     <string name="coach_answer_approve_failed">承認・完了しませんでした</string>
     <string name="coach_answer_approved_connected">承認済み・%1$sを接続しました</string>
-    <string name="coach_answer_approved_more_below">承認済み・セットアップが下でさらに求めています</string>
+    <string name="coach_answer_approved_more_below">承認済み・Coachが下でさらに求めています</string>
     <string name="coach_answer_approved_short">承認済み</string>
     <string name="coach_answer_approved_title">承認済み・%1$s</string>
     <string name="coach_answer_decline">辞退</string>
-    <string name="coach_answer_declined_again_below">辞退・セットアップが下で再度求めています</string>
+    <string name="coach_answer_declined_again_below">辞退・Coachが下で再度求めています</string>
     <string name="coach_answer_declined_short">辞退</string>
     <string name="coach_answer_declined_title">辞退・%1$s</string>
     <string name="coach_answer_failed">完了しませんでした。</string>
@@ -931,8 +931,8 @@
     <string name="coach_answer_signed_in_at">%1$sでサインイン済み</string>
     <string name="coach_answer_signed_in_lower">サインイン済み</string>
     <string name="coach_answer_wrote">自分の言葉で回答しました。</string>
-    <string name="coach_answer_did_not_reach_setup">回答がセットアップに届きませんでした。もう一度タップしてください。</string>
-    <string name="coach_answer_not_reached">回答がセットアップに届きませんでした。%1$s</string>
+    <string name="coach_answer_did_not_reach_setup">回答がCoachに届きませんでした。もう一度タップしてください。</string>
+    <string name="coach_answer_not_reached">回答がCoachに届きませんでした。%1$s</string>
     <string name="coach_answered">回答しました。</string>
     <string name="coach_answering">回答を送信しています…</string>
     <string name="coach_approval_decline">辞退</string>
@@ -943,7 +943,7 @@
     <string name="coach_ask">Coachに質問</string>
     <string name="coach_ask_anything">tafsについて何でも質問</string>
     <string name="coach_ask_anything_line">新しいtafの設定、アプリの接続、tafの動作の変更ができます。</string>
-    <string name="coach_ask_not_this_cards">セットアップがこのカードのものではない内容への署名をこのスマートフォンに求めました。何も署名されていません。</string>
+    <string name="coach_ask_not_this_cards">Coachがこのカードのものではない内容への署名をこのスマートフォンに求めました。何も署名されていません。</string>
     <string name="coach_away">不在中の出来事</string>
     <string name="coach_back_width">元の幅に戻す</string>
     <string name="coach_card_answer_not_sent">回答は送信されませんでした。%1$s</string>
@@ -1059,8 +1059,8 @@
     <string name="coach_rules_not_shown">ルールを受け取れなかったため、まだ同意するものはありません。</string>
     <string name="coach_send_when_answer_done">この回答が終わったら送信</string>
     <string name="coach_setting_up">%1$sを設定しています…</string>
-    <string name="coach_setup_changed_request_see_below">セットアップがこのリクエストを変更しました：下を参照</string>
-    <string name="coach_setup_needs">セットアップに必要なもの</string>
+    <string name="coach_setup_changed_request_see_below">Coachがこのリクエストを変更しました：下を参照</string>
+    <string name="coach_setup_needs">Coachに必要なもの</string>
     <string name="coach_shape_approve_named">%1$sを承認</string>
     <string name="coach_shape_draft_until_approved">会話の中で承認するまでは下書きです。</string>
     <string name="coach_shape_not_connected">未接続</string>
@@ -1099,7 +1099,7 @@
     <string name="coach_tools_not_given">Coachのツールは渡されませんでした。%1$s</string>
     <string name="coach_tools_not_read">Coachのツールを読み込めませんでした。%1$s</string>
     <string name="coach_tools_unknown">KIFFからCoachのツールについての応答がありませんでした。少し待ってからもう一度お試しください。</string>
-    <string name="coach_unknown_answer">セットアップがこのアプリでは読めない内容を返しました。アプリをアップデートしてください。</string>
+    <string name="coach_unknown_answer">Coachがこのアプリでは読めない内容を返しました。アプリをアップデートしてください。</string>
     <string name="coach_waiting_for_app">%1$sのサインインページが開いた場合は、そこで完了してから戻ってください。</string>
     <string name="coach_waiting_for_vendor">提供元のサインインページが開いた場合は、そこで完了してから戻ってください。</string>
     <string name="coach_what_conversation_about">この会話の内容</string>

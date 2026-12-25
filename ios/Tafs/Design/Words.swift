@@ -1820,7 +1820,7 @@ enum Words {
             static var approveFailed: String { Words.line("coach.answer.approve_failed") }
             /// Approved · {vendor} is connected
             static func approvedConnected(vendor: String) -> String { Words.line("coach.answer.approved_connected", vendor) }
-            /// Approved · Setup asked for more below
+            /// Approved · Coach asked for more below
             static var approvedMoreBelow: String { Words.line("coach.answer.approved_more_below") }
             /// Approved
             static var approvedShort: String { Words.line("coach.answer.approved_short") }
@@ -1828,7 +1828,7 @@ enum Words {
             static func approvedTitle(title: String) -> String { Words.line("coach.answer.approved_title", title) }
             /// Decline
             static var decline: String { Words.line("coach.answer.decline") }
-            /// Declined · Setup asked again below
+            /// Declined · Coach asked again below
             static var declinedAgainBelow: String { Words.line("coach.answer.declined_again_below") }
             /// Declined
             static var declinedShort: String { Words.line("coach.answer.declined_short") }
@@ -1857,9 +1857,9 @@ enum Words {
             /// You answered in your own words.
             static var wrote: String { Words.line("coach.answer.wrote") }
         }
-        /// Your answer didn't reach Setup. Tap it again.
+        /// Your answer didn't reach Coach. Tap it again.
         static var answerDidNotReachSetup: String { Words.line("coach.answer_did_not_reach_setup") }
-        /// Your answer didn't reach Setup. {why}
+        /// Your answer didn't reach Coach. {why}
         static func answerNotReached(why: String) -> String { Words.line("coach.answer_not_reached", why) }
         /// Answered.
         static var answered: String { Words.line("coach.answered") }
@@ -1883,7 +1883,7 @@ enum Words {
         static var askAnything: String { Words.line("coach.ask_anything") }
         /// Set up a new taf, connect an app, or change how one works.
         static var askAnythingLine: String { Words.line("coach.ask_anything_line") }
-        /// Setup asked this phone to sign something that isn't this card's. Nothing was signed.
+        /// Coach asked this phone to sign something that isn't this card's. Nothing was signed.
         static var askNotThisCards: String { Words.line("coach.ask_not_this_cards") }
         /// While you were away
         static var away: String { Words.line("coach.away") }
@@ -2129,9 +2129,9 @@ enum Words {
         static var sendWhenAnswerDone: String { Words.line("coach.send_when_answer_done") }
         /// Setting up {name}…
         static func settingUp(name: String) -> String { Words.line("coach.setting_up", name) }
-        /// Setup changed this request: see below
+        /// Coach changed this request: see below
         static var setupChangedRequestSeeBelow: String { Words.line("coach.setup_changed_request_see_below") }
-        /// Setup needs
+        /// Coach needs
         static var setupNeeds: String { Words.line("coach.setup_needs") }
         enum Shape {
             /// Approve {vendor}
@@ -2217,7 +2217,7 @@ enum Words {
         static func toolsNotRead(why: String) -> String { Words.line("coach.tools_not_read", why) }
         /// KIFF didn't answer about Coach's tools. Try again in a moment.
         static var toolsUnknown: String { Words.line("coach.tools_unknown") }
-        /// Setup answered something this app doesn't read. Update the app.
+        /// Coach answered something this app doesn't read. Update the app.
         static var unknownAnswer: String { Words.line("coach.unknown_answer") }
         /// If {app}'s sign-in page opened, finish it there and come back.
         static func waitingForApp(app: String) -> String { Words.line("coach.waiting_for_app", app) }

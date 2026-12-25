@@ -946,11 +946,11 @@
     <string name="coach_answer_approve">Aprobar</string>
     <string name="coach_answer_approve_failed">Aprobar · no se completó</string>
     <string name="coach_answer_approved_connected">Aprobado · %1$s está conectado</string>
-    <string name="coach_answer_approved_more_below">Aprobado · Configuración pidió más abajo</string>
+    <string name="coach_answer_approved_more_below">Aprobado · Coach pidió más abajo</string>
     <string name="coach_answer_approved_short">Aprobado</string>
     <string name="coach_answer_approved_title">Aprobado · %1$s</string>
     <string name="coach_answer_decline">Rechazar</string>
-    <string name="coach_answer_declined_again_below">Rechazado · Configuración volvió a preguntar abajo</string>
+    <string name="coach_answer_declined_again_below">Rechazado · Coach volvió a preguntar abajo</string>
     <string name="coach_answer_declined_short">Rechazado</string>
     <string name="coach_answer_declined_title">Rechazado · %1$s</string>
     <string name="coach_answer_failed">No se completó.</string>
@@ -964,8 +964,8 @@
     <string name="coach_answer_signed_in_at">Sesión iniciada en %1$s</string>
     <string name="coach_answer_signed_in_lower">sesión iniciada</string>
     <string name="coach_answer_wrote">Respondiste con tus propias palabras.</string>
-    <string name="coach_answer_did_not_reach_setup">Tu respuesta no llegó a Configuración. Vuelve a tocarla.</string>
-    <string name="coach_answer_not_reached">Tu respuesta no llegó a Configuración. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">Tu respuesta no llegó a Coach. Vuelve a tocarla.</string>
+    <string name="coach_answer_not_reached">Tu respuesta no llegó a Coach. %1$s</string>
     <string name="coach_answered">Respondido.</string>
     <string name="coach_answering">Enviando tu respuesta…</string>
     <string name="coach_approval_decline">Rechazar</string>
@@ -976,7 +976,7 @@
     <string name="coach_ask">Preguntar a Coach</string>
     <string name="coach_ask_anything">Pregunta lo que quieras sobre tus tafs</string>
     <string name="coach_ask_anything_line">Configura un taf nuevo, conecta una app o cambia cómo funciona uno.</string>
-    <string name="coach_ask_not_this_cards">Configuración pidió a este teléfono firmar algo que no es de esta tarjeta. No se firmó nada.</string>
+    <string name="coach_ask_not_this_cards">Coach pidió a este teléfono firmar algo que no es de esta tarjeta. No se firmó nada.</string>
     <string name="coach_away">Mientras no estabas</string>
     <string name="coach_back_width">Volver a su ancho</string>
     <string name="coach_card_answer_not_sent">Tu respuesta no se envió. %1$s</string>
@@ -1092,8 +1092,8 @@
     <string name="coach_rules_not_shown">Las reglas no llegaron, así que todavía no hay nada que aceptar.</string>
     <string name="coach_send_when_answer_done">Envía cuando termine esta respuesta</string>
     <string name="coach_setting_up">Configurando %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">Configuración cambió esta solicitud: mira abajo</string>
-    <string name="coach_setup_needs">Configuración necesita</string>
+    <string name="coach_setup_changed_request_see_below">Coach cambió esta solicitud: mira abajo</string>
+    <string name="coach_setup_needs">Coach necesita</string>
     <string name="coach_shape_approve_named">Aprobar %1$s</string>
     <string name="coach_shape_draft_until_approved">Un borrador hasta que lo apruebes en la conversación.</string>
     <string name="coach_shape_not_connected">No conectado</string>
@@ -1132,7 +1132,7 @@
     <string name="coach_tools_not_given">No se dieron las herramientas a Coach. %1$s</string>
     <string name="coach_tools_not_read">No se pudieron leer las herramientas de Coach. %1$s</string>
     <string name="coach_tools_unknown">KIFF no respondió sobre las herramientas de Coach. Vuelve a intentarlo en un momento.</string>
-    <string name="coach_unknown_answer">Configuración respondió algo que esta app no sabe leer. Actualiza la app.</string>
+    <string name="coach_unknown_answer">Coach respondió algo que esta app no sabe leer. Actualiza la app.</string>
     <string name="coach_waiting_for_app">Si se abrió la página de inicio de sesión de %1$s, termina allí y vuelve.</string>
     <string name="coach_waiting_for_vendor">Si se abrió la página de inicio de sesión del proveedor, termina allí y vuelve.</string>
     <string name="coach_what_conversation_about">De qué trata esta conversación</string>

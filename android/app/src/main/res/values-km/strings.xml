@@ -913,11 +913,11 @@
     <string name="coach_answer_approve">អនុម័ត</string>
     <string name="coach_answer_approve_failed">អនុម័ត · មិនបានជោគជ័យ</string>
     <string name="coach_answer_approved_connected">បានអនុម័ត · %1$s បានភ្ជាប់</string>
-    <string name="coach_answer_approved_more_below">បានអនុម័ត · ការរៀបចំបានសុំបន្ថែមខាងក្រោម</string>
+    <string name="coach_answer_approved_more_below">បានអនុម័ត · Coach បានសុំបន្ថែមខាងក្រោម</string>
     <string name="coach_answer_approved_short">បានអនុម័ត</string>
     <string name="coach_answer_approved_title">បានអនុម័ត · %1$s</string>
     <string name="coach_answer_decline">បដិសេធ</string>
-    <string name="coach_answer_declined_again_below">បានបដិសេធ · ការរៀបចំបានសួរម្តងទៀតខាងក្រោម</string>
+    <string name="coach_answer_declined_again_below">បានបដិសេធ · Coach បានសួរម្តងទៀតខាងក្រោម</string>
     <string name="coach_answer_declined_short">បានបដិសេធ</string>
     <string name="coach_answer_declined_title">បានបដិសេធ · %1$s</string>
     <string name="coach_answer_failed">វាមិនបានជោគជ័យទេ។</string>
@@ -931,8 +931,8 @@
     <string name="coach_answer_signed_in_at">បានចូលនៅ %1$s</string>
     <string name="coach_answer_signed_in_lower">បានចូល</string>
     <string name="coach_answer_wrote">អ្នកបានឆ្លើយដោយពាក្យរបស់អ្នកផ្ទាល់។</string>
-    <string name="coach_answer_did_not_reach_setup">ចម្លើយរបស់អ្នកមិនបានទៅដល់ការរៀបចំទេ។ ចុចវាម្តងទៀត។</string>
-    <string name="coach_answer_not_reached">ចម្លើយរបស់អ្នកមិនបានទៅដល់ការរៀបចំទេ។ %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">ចម្លើយរបស់អ្នកមិនបានទៅដល់ Coach ទេ។ ចុចវាម្តងទៀត។</string>
+    <string name="coach_answer_not_reached">ចម្លើយរបស់អ្នកមិនបានទៅដល់ Coach ទេ។ %1$s</string>
     <string name="coach_answered">បានឆ្លើយ។</string>
     <string name="coach_answering">កំពុងផ្ញើចម្លើយរបស់អ្នក…</string>
     <string name="coach_approval_decline">បដិសេធ</string>
@@ -943,7 +943,7 @@
     <string name="coach_ask">សួរ Coach</string>
     <string name="coach_ask_anything">សួរអ្វីក៏បានអំពី taf របស់អ្នក</string>
     <string name="coach_ask_anything_line">រៀបចំ taf ថ្មី ភ្ជាប់កម្មវិធី ឬផ្លាស់ប្តូររបៀបដែលមួយដំណើរការ។</string>
-    <string name="coach_ask_not_this_cards">ការរៀបចំបានសុំទូរសព្ទនេះឱ្យចុះហត្ថលេខាលើអ្វីដែលមិនមែនជារបស់កាតនេះ។ គ្មានអ្វីត្រូវបានចុះហត្ថលេខាទេ។</string>
+    <string name="coach_ask_not_this_cards">Coach បានសុំទូរសព្ទនេះឱ្យចុះហត្ថលេខាលើអ្វីដែលមិនមែនជារបស់កាតនេះ។ គ្មានអ្វីត្រូវបានចុះហត្ថលេខាទេ។</string>
     <string name="coach_away">ពេលអ្នកនៅឆ្ងាយ</string>
     <string name="coach_back_width">ត្រឡប់ទៅទទឹងរបស់វា</string>
     <string name="coach_card_answer_not_sent">ចម្លើយរបស់អ្នកមិនត្រូវបានផ្ញើទេ។ %1$s</string>
@@ -1059,8 +1059,8 @@
     <string name="coach_rules_not_shown">ច្បាប់មិនបានមកដល់ទេ ដូច្នេះមិនទាន់មានអ្វីត្រូវយល់ព្រមនៅឡើយ។</string>
     <string name="coach_send_when_answer_done">ផ្ញើនៅពេលចម្លើយនេះរួចរាល់</string>
     <string name="coach_setting_up">កំពុងរៀបចំ %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">ការរៀបចំបានផ្លាស់ប្តូរសំណើនេះ៖ មើលខាងក្រោម</string>
-    <string name="coach_setup_needs">ការរៀបចំត្រូវការ</string>
+    <string name="coach_setup_changed_request_see_below">Coach បានផ្លាស់ប្តូរសំណើនេះ៖ មើលខាងក្រោម</string>
+    <string name="coach_setup_needs">Coach ត្រូវការ</string>
     <string name="coach_shape_approve_named">អនុម័ត %1$s</string>
     <string name="coach_shape_draft_until_approved">សេចក្តីព្រាង រហូតដល់អ្នកអនុម័តវាក្នុងការសន្ទនា។</string>
     <string name="coach_shape_not_connected">មិនបានភ្ជាប់</string>
@@ -1099,7 +1099,7 @@
     <string name="coach_tools_not_given">ឧបករណ៍របស់ Coach មិនត្រូវបានឱ្យទេ។ %1$s</string>
     <string name="coach_tools_not_read">មិនអាចអានឧបករណ៍របស់ Coach បានទេ។ %1$s</string>
     <string name="coach_tools_unknown">KIFF មិនបានឆ្លើយអំពីឧបករណ៍របស់ Coach ទេ។ សូមព្យាយាមម្តងទៀតបន្តិចទៀត។</string>
-    <string name="coach_unknown_answer">ការរៀបចំបានឆ្លើយអ្វីមួយដែលកម្មវិធីនេះមិនអាន។ អាប់ដេតកម្មវិធី។</string>
+    <string name="coach_unknown_answer">Coach បានឆ្លើយអ្វីមួយដែលកម្មវិធីនេះមិនអាន។ អាប់ដេតកម្មវិធី។</string>
     <string name="coach_waiting_for_app">ប្រសិនបើទំព័រចូលរបស់ %1$s បានបើក សូមបញ្ចប់វានៅទីនោះ រួចត្រឡប់មកវិញ។</string>
     <string name="coach_waiting_for_vendor">ប្រសិនបើទំព័រចូលរបស់អ្នកផ្តល់សេវាបានបើក សូមបញ្ចប់វានៅទីនោះ រួចត្រឡប់មកវិញ។</string>
     <string name="coach_what_conversation_about">អ្វីដែលការសន្ទនានេះនិយាយអំពី</string>

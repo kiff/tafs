@@ -946,11 +946,11 @@
     <string name="coach_answer_approve">Kinnita</string>
     <string name="coach_answer_approve_failed">Kinnita · ei läinud läbi</string>
     <string name="coach_answer_approved_connected">Kinnitatud · %1$s on ühendatud</string>
-    <string name="coach_answer_approved_more_below">Kinnitatud · Setup küsis allpool rohkem</string>
+    <string name="coach_answer_approved_more_below">Kinnitatud · Coach küsis allpool rohkem</string>
     <string name="coach_answer_approved_short">Kinnitatud</string>
     <string name="coach_answer_approved_title">Kinnitatud · %1$s</string>
     <string name="coach_answer_decline">Lükka tagasi</string>
-    <string name="coach_answer_declined_again_below">Tagasi lükatud · Setup küsis allpool uuesti</string>
+    <string name="coach_answer_declined_again_below">Tagasi lükatud · Coach küsis allpool uuesti</string>
     <string name="coach_answer_declined_short">Tagasi lükatud</string>
     <string name="coach_answer_declined_title">Tagasi lükatud · %1$s</string>
     <string name="coach_answer_failed">See ei läinud läbi.</string>
@@ -964,8 +964,8 @@
     <string name="coach_answer_signed_in_at">Sisse logitud teenusesse %1$s</string>
     <string name="coach_answer_signed_in_lower">sisse logitud</string>
     <string name="coach_answer_wrote">Vastasid oma sõnadega.</string>
-    <string name="coach_answer_did_not_reach_setup">Sinu vastus ei jõudnud Setupini. Puuduta seda uuesti.</string>
-    <string name="coach_answer_not_reached">Sinu vastus ei jõudnud Setupini. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">Sinu vastus ei jõudnud Coachini. Puuduta seda uuesti.</string>
+    <string name="coach_answer_not_reached">Sinu vastus ei jõudnud Coachini. %1$s</string>
     <string name="coach_answered">Vastatud.</string>
     <string name="coach_answering">Sinu vastuse saatmine…</string>
     <string name="coach_approval_decline">Lükka tagasi</string>
@@ -976,7 +976,7 @@
     <string name="coach_ask">Küsi Coachilt</string>
     <string name="coach_ask_anything">Küsi oma tafide kohta mida tahes</string>
     <string name="coach_ask_anything_line">Seadista uus taf, ühenda rakendus või muuda, kuidas mõni taf töötab.</string>
-    <string name="coach_ask_not_this_cards">Setup palus sellel telefonil allkirjastada midagi, mis pole selle kaardi oma. Midagi ei allkirjastatud.</string>
+    <string name="coach_ask_not_this_cards">Coach palus sellel telefonil allkirjastada midagi, mis pole selle kaardi oma. Midagi ei allkirjastatud.</string>
     <string name="coach_away">Kui sa olid eemal</string>
     <string name="coach_back_width">Tagasi tavalaiusele</string>
     <string name="coach_card_answer_not_sent">Sinu vastust ei saadetud. %1$s</string>
@@ -1092,8 +1092,8 @@
     <string name="coach_rules_not_shown">Reeglid ei jõudnud kohale, seega pole veel millega nõustuda.</string>
     <string name="coach_send_when_answer_done">Saada, kui see vastus on valmis</string>
     <string name="coach_setting_up">Seadistan: %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">Setup muutis seda päringut: vaata allpool</string>
-    <string name="coach_setup_needs">Setup vajab</string>
+    <string name="coach_setup_changed_request_see_below">Coach muutis seda päringut: vaata allpool</string>
+    <string name="coach_setup_needs">Coach vajab</string>
     <string name="coach_shape_approve_named">Kinnita %1$s</string>
     <string name="coach_shape_draft_until_approved">Mustand, kuni selle vestluses kinnitad.</string>
     <string name="coach_shape_not_connected">Ühendamata</string>
@@ -1132,7 +1132,7 @@
     <string name="coach_tools_not_given">Coachi tööriistu ei antud. %1$s</string>
     <string name="coach_tools_not_read">Coachi tööriistu ei õnnestunud lugeda. %1$s</string>
     <string name="coach_tools_unknown">KIFF ei vastanud Coachi tööriistade kohta. Proovi hetke pärast uuesti.</string>
-    <string name="coach_unknown_answer">Setup vastas midagi, mida see rakendus ei loe. Uuenda rakendust.</string>
+    <string name="coach_unknown_answer">Coach vastas midagi, mida see rakendus ei loe. Uuenda rakendust.</string>
     <string name="coach_waiting_for_app">Kui rakenduse %1$s sisselogimisleht avanes, lõpeta seal ja tule tagasi.</string>
     <string name="coach_waiting_for_vendor">Kui pakkuja sisselogimisleht avanes, lõpeta seal ja tule tagasi.</string>
     <string name="coach_what_conversation_about">Millest see vestlus on</string>

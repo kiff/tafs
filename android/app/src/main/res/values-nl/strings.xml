@@ -946,11 +946,11 @@
     <string name="coach_answer_approve">Goedkeuren</string>
     <string name="coach_answer_approve_failed">Goedkeuren · het is niet gelukt</string>
     <string name="coach_answer_approved_connected">Goedgekeurd · %1$s is gekoppeld</string>
-    <string name="coach_answer_approved_more_below">Goedgekeurd · Setup vroeg hieronder om meer</string>
+    <string name="coach_answer_approved_more_below">Goedgekeurd · Coach vroeg hieronder om meer</string>
     <string name="coach_answer_approved_short">Goedgekeurd</string>
     <string name="coach_answer_approved_title">Goedgekeurd · %1$s</string>
     <string name="coach_answer_decline">Afwijzen</string>
-    <string name="coach_answer_declined_again_below">Afgewezen · Setup vroeg het hieronder opnieuw</string>
+    <string name="coach_answer_declined_again_below">Afgewezen · Coach vroeg het hieronder opnieuw</string>
     <string name="coach_answer_declined_short">Afgewezen</string>
     <string name="coach_answer_declined_title">Afgewezen · %1$s</string>
     <string name="coach_answer_failed">Het is niet gelukt.</string>
@@ -964,8 +964,8 @@
     <string name="coach_answer_signed_in_at">Ingelogd bij %1$s</string>
     <string name="coach_answer_signed_in_lower">ingelogd</string>
     <string name="coach_answer_wrote">Je hebt in je eigen woorden geantwoord.</string>
-    <string name="coach_answer_did_not_reach_setup">Je antwoord heeft Setup niet bereikt. Tik er nogmaals op.</string>
-    <string name="coach_answer_not_reached">Je antwoord heeft Setup niet bereikt. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">Je antwoord heeft Coach niet bereikt. Tik er nogmaals op.</string>
+    <string name="coach_answer_not_reached">Je antwoord heeft Coach niet bereikt. %1$s</string>
     <string name="coach_answered">Beantwoord.</string>
     <string name="coach_answering">Je antwoord wordt verzonden…</string>
     <string name="coach_approval_decline">Afwijzen</string>
@@ -976,7 +976,7 @@
     <string name="coach_ask">Coach vragen</string>
     <string name="coach_ask_anything">Vraag alles over je tafs</string>
     <string name="coach_ask_anything_line">Stel een nieuw taf in, koppel een app of verander hoe er een werkt.</string>
-    <string name="coach_ask_not_this_cards">Setup vroeg deze telefoon iets te ondertekenen dat niet bij deze kaart hoort. Er is niets ondertekend.</string>
+    <string name="coach_ask_not_this_cards">Coach vroeg deze telefoon iets te ondertekenen dat niet bij deze kaart hoort. Er is niets ondertekend.</string>
     <string name="coach_away">Terwijl je weg was</string>
     <string name="coach_back_width">Terug naar de eigen breedte</string>
     <string name="coach_card_answer_not_sent">Je antwoord is niet verzonden. %1$s</string>
@@ -1092,8 +1092,8 @@
     <string name="coach_rules_not_shown">De regels zijn niet doorgekomen, dus er is nog niets om mee in te stemmen.</string>
     <string name="coach_send_when_answer_done">Verzend zodra dit antwoord klaar is</string>
     <string name="coach_setting_up">%1$s instellen…</string>
-    <string name="coach_setup_changed_request_see_below">Setup heeft dit verzoek gewijzigd: zie hieronder</string>
-    <string name="coach_setup_needs">Setup heeft nodig</string>
+    <string name="coach_setup_changed_request_see_below">Coach heeft dit verzoek gewijzigd: zie hieronder</string>
+    <string name="coach_setup_needs">Coach heeft nodig</string>
     <string name="coach_shape_approve_named">%1$s goedkeuren</string>
     <string name="coach_shape_draft_until_approved">Een concept tot je het in het gesprek goedkeurt.</string>
     <string name="coach_shape_not_connected">Niet gekoppeld</string>
@@ -1132,7 +1132,7 @@
     <string name="coach_tools_not_given">De tools van Coach zijn niet gegeven. %1$s</string>
     <string name="coach_tools_not_read">Kon de tools van Coach niet lezen. %1$s</string>
     <string name="coach_tools_unknown">KIFF gaf geen antwoord over de tools van Coach. Probeer het zo opnieuw.</string>
-    <string name="coach_unknown_answer">Setup gaf een antwoord dat deze app niet kan lezen. Werk de app bij.</string>
+    <string name="coach_unknown_answer">Coach gaf een antwoord dat deze app niet kan lezen. Werk de app bij.</string>
     <string name="coach_waiting_for_app">Als de inlogpagina van %1$s is geopend, rond het daar af en kom terug.</string>
     <string name="coach_waiting_for_vendor">Als de inlogpagina van de leverancier is geopend, rond het daar af en kom terug.</string>
     <string name="coach_what_conversation_about">Waar dit gesprek over gaat</string>

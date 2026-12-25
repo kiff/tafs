@@ -946,11 +946,11 @@
     <string name="coach_answer_approve">დაამტკიცეთ</string>
     <string name="coach_answer_approve_failed">დამტკიცება · ვერ გავიდა</string>
     <string name="coach_answer_approved_connected">დამტკიცებულია · %1$s დაკავშირებულია</string>
-    <string name="coach_answer_approved_more_below">დამტკიცებულია · Setup-მა მეტი მოითხოვა ქვემოთ</string>
+    <string name="coach_answer_approved_more_below">დამტკიცებულია · Coach-მა მეტი მოითხოვა ქვემოთ</string>
     <string name="coach_answer_approved_short">დამტკიცებულია</string>
     <string name="coach_answer_approved_title">დამტკიცებულია · %1$s</string>
     <string name="coach_answer_decline">უარყავით</string>
-    <string name="coach_answer_declined_again_below">უარყოფილია · Setup-მა ისევ მოითხოვა ქვემოთ</string>
+    <string name="coach_answer_declined_again_below">უარყოფილია · Coach-მა ისევ მოითხოვა ქვემოთ</string>
     <string name="coach_answer_declined_short">უარყოფილია</string>
     <string name="coach_answer_declined_title">უარყოფილია · %1$s</string>
     <string name="coach_answer_failed">ვერ გავიდა.</string>
@@ -964,8 +964,8 @@
     <string name="coach_answer_signed_in_at">შესულია: %1$s</string>
     <string name="coach_answer_signed_in_lower">შესულია</string>
     <string name="coach_answer_wrote">თქვენ უპასუხეთ საკუთარი სიტყვებით.</string>
-    <string name="coach_answer_did_not_reach_setup">თქვენი პასუხი Setup-ს არ მიუღწევია. შეეხეთ ხელახლა.</string>
-    <string name="coach_answer_not_reached">თქვენი პასუხი Setup-ს არ მიუღწევია. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">თქვენი პასუხი Coach-ს არ მიუღწევია. შეეხეთ ხელახლა.</string>
+    <string name="coach_answer_not_reached">თქვენი პასუხი Coach-ს არ მიუღწევია. %1$s</string>
     <string name="coach_answered">უპასუხეს.</string>
     <string name="coach_answering">თქვენი პასუხი იგზავნება…</string>
     <string name="coach_approval_decline">უარყავით</string>
@@ -976,7 +976,7 @@
     <string name="coach_ask">ჰკითხეთ Coach-ს</string>
     <string name="coach_ask_anything">ჰკითხეთ ნებისმიერი რამ თქვენი taf-ების შესახებ</string>
     <string name="coach_ask_anything_line">დააყენეთ ახალი taf, დააკავშირეთ აპი, ან შეცვალეთ, როგორ მუშაობს ერთი.</string>
-    <string name="coach_ask_not_this_cards">Setup-მა ამ ტელეფონს სთხოვა ისეთის ხელმოწერა, რაც ამ ბარათისა არ არის. არაფერს მოეწერა ხელი.</string>
+    <string name="coach_ask_not_this_cards">Coach-მა ამ ტელეფონს სთხოვა ისეთის ხელმოწერა, რაც ამ ბარათისა არ არის. არაფერს მოეწერა ხელი.</string>
     <string name="coach_away">სანამ არ იყავით</string>
     <string name="coach_back_width">დაბრუნდით მის სიგანეზე</string>
     <string name="coach_card_answer_not_sent">თქვენი პასუხი არ გაიგზავნა. %1$s</string>
@@ -1092,8 +1092,8 @@
     <string name="coach_rules_not_shown">წესები ვერ მოვიდა, ამიტომ ჯერ დასათანხმებელი არაფერია.</string>
     <string name="coach_send_when_answer_done">გააგზავნეთ, როცა ეს პასუხი დასრულდება</string>
     <string name="coach_setting_up">ყენდება %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">Setup-მა ეს მოთხოვნა შეცვალა: იხილეთ ქვემოთ</string>
-    <string name="coach_setup_needs">Setup-ს სჭირდება</string>
+    <string name="coach_setup_changed_request_see_below">Coach-მა ეს მოთხოვნა შეცვალა: იხილეთ ქვემოთ</string>
+    <string name="coach_setup_needs">Coach-ს სჭირდება</string>
     <string name="coach_shape_approve_named">დაამტკიცეთ %1$s</string>
     <string name="coach_shape_draft_until_approved">დრაფტი, სანამ საუბარში არ დაამტკიცებთ.</string>
     <string name="coach_shape_not_connected">არ არის დაკავშირებული</string>
@@ -1132,7 +1132,7 @@
     <string name="coach_tools_not_given">Coach-ის ინსტრუმენტები არ მიეცა. %1$s</string>
     <string name="coach_tools_not_read">Coach-ის ინსტრუმენტები ვერ წაიკითხა. %1$s</string>
     <string name="coach_tools_unknown">KIFF-მა Coach-ის ინსტრუმენტებზე არ უპასუხა. სცადეთ ცოტა ხანში.</string>
-    <string name="coach_unknown_answer">Setup-მა უპასუხა ისეთი რამით, რასაც ეს აპი არ კითხულობს. განაახლეთ აპი.</string>
+    <string name="coach_unknown_answer">Coach-მა უპასუხა ისეთი რამით, რასაც ეს აპი არ კითხულობს. განაახლეთ აპი.</string>
     <string name="coach_waiting_for_app">თუ %1$s-ის შესვლის გვერდი გაიხსნა, დაასრულეთ იქ და დაბრუნდით.</string>
     <string name="coach_waiting_for_vendor">თუ მომწოდებლის შესვლის გვერდი გაიხსნა, დაასრულეთ იქ და დაბრუნდით.</string>
     <string name="coach_what_conversation_about">რას ეხება ეს საუბარი</string>

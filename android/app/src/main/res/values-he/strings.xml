@@ -979,11 +979,11 @@
     <string name="coach_answer_approve">אישור</string>
     <string name="coach_answer_approve_failed">אישור · זה לא עבר</string>
     <string name="coach_answer_approved_connected">אושר · %1$s מחובר</string>
-    <string name="coach_answer_approved_more_below">אושר · הגדרה ביקשה עוד למטה</string>
+    <string name="coach_answer_approved_more_below">אושר · Coach ביקש עוד למטה</string>
     <string name="coach_answer_approved_short">אושר</string>
     <string name="coach_answer_approved_title">אושר · %1$s</string>
     <string name="coach_answer_decline">דחייה</string>
-    <string name="coach_answer_declined_again_below">נדחה · הגדרה שאלה שוב למטה</string>
+    <string name="coach_answer_declined_again_below">נדחה · Coach שאל שוב למטה</string>
     <string name="coach_answer_declined_short">נדחה</string>
     <string name="coach_answer_declined_title">נדחה · %1$s</string>
     <string name="coach_answer_failed">זה לא עבר.</string>
@@ -997,8 +997,8 @@
     <string name="coach_answer_signed_in_at">נכנסת ל-%1$s</string>
     <string name="coach_answer_signed_in_lower">מחובר</string>
     <string name="coach_answer_wrote">ענית במילים שלך.</string>
-    <string name="coach_answer_did_not_reach_setup">התשובה שלך לא הגיעה להגדרה. יש ללחוץ שוב.</string>
-    <string name="coach_answer_not_reached">התשובה שלך לא הגיעה להגדרה. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">התשובה שלך לא הגיעה ל-Coach. יש ללחוץ שוב.</string>
+    <string name="coach_answer_not_reached">התשובה שלך לא הגיעה ל-Coach. %1$s</string>
     <string name="coach_answered">נענה.</string>
     <string name="coach_answering">שולח את התשובה שלך…</string>
     <string name="coach_approval_decline">דחייה</string>
@@ -1009,7 +1009,7 @@
     <string name="coach_ask">שאלת Coach</string>
     <string name="coach_ask_anything">אפשר לשאול כל דבר על ה-taf שלך</string>
     <string name="coach_ask_anything_line">להגדיר taf חדש, לחבר אפליקציה, או לשנות איך אחד עובד.</string>
-    <string name="coach_ask_not_this_cards">ההגדרה ביקשה מהטלפון הזה לחתום על משהו שאינו של הכרטיס הזה. שום דבר לא נחתם.</string>
+    <string name="coach_ask_not_this_cards">Coach ביקש מהטלפון הזה לחתום על משהו שאינו של הכרטיס הזה. שום דבר לא נחתם.</string>
     <string name="coach_away">בזמן שלא היית</string>
     <string name="coach_back_width">חזרה לרוחב שלו</string>
     <string name="coach_card_answer_not_sent">התשובה שלך לא נשלחה. %1$s</string>
@@ -1125,8 +1125,8 @@
     <string name="coach_rules_not_shown">הכללים לא הגיעו, ולכן עדיין אין למה להסכים.</string>
     <string name="coach_send_when_answer_done">שליחה כשהתשובה הזו תסתיים</string>
     <string name="coach_setting_up">מגדיר את %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">הגדרה שינתה את הבקשה הזו: ראו למטה</string>
-    <string name="coach_setup_needs">ההגדרה צריכה</string>
+    <string name="coach_setup_changed_request_see_below">Coach שינה את הבקשה הזו: ראו למטה</string>
+    <string name="coach_setup_needs">Coach צריך</string>
     <string name="coach_shape_approve_named">אישור %1$s</string>
     <string name="coach_shape_draft_until_approved">טיוטה עד לאישור שלך בשיחה.</string>
     <string name="coach_shape_not_connected">לא מחובר</string>
@@ -1165,7 +1165,7 @@
     <string name="coach_tools_not_given">הכלים של Coach לא ניתנו. %1$s</string>
     <string name="coach_tools_not_read">לא ניתן היה לקרוא את הכלים של Coach. %1$s</string>
     <string name="coach_tools_unknown">KIFF לא השיב לגבי הכלים של Coach. יש לנסות שוב בעוד רגע.</string>
-    <string name="coach_unknown_answer">ההגדרה השיבה משהו שהאפליקציה הזו לא קוראת. יש לעדכן את האפליקציה.</string>
+    <string name="coach_unknown_answer">Coach השיב משהו שהאפליקציה הזו לא קוראת. יש לעדכן את האפליקציה.</string>
     <string name="coach_waiting_for_app">אם דף הכניסה של %1$s נפתח, יש לסיים אותו שם ולחזור.</string>
     <string name="coach_waiting_for_vendor">אם דף הכניסה של הספק נפתח, יש לסיים אותו שם ולחזור.</string>
     <string name="coach_what_conversation_about">על מה השיחה הזו</string>

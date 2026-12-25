@@ -946,11 +946,11 @@
     <string name="coach_answer_approve">Aprova</string>
     <string name="coach_answer_approve_failed">Aprova · no s\'ha completat</string>
     <string name="coach_answer_approved_connected">Aprovat · %1$s està connectat</string>
-    <string name="coach_answer_approved_more_below">Aprovat · Configuració ha demanat més a sota</string>
+    <string name="coach_answer_approved_more_below">Aprovat · Coach ha demanat més a sota</string>
     <string name="coach_answer_approved_short">Aprovat</string>
     <string name="coach_answer_approved_title">Aprovat · %1$s</string>
     <string name="coach_answer_decline">Rebutja</string>
-    <string name="coach_answer_declined_again_below">Rebutjat · Configuració ha tornat a preguntar a sota</string>
+    <string name="coach_answer_declined_again_below">Rebutjat · Coach ha tornat a preguntar a sota</string>
     <string name="coach_answer_declined_short">Rebutjat</string>
     <string name="coach_answer_declined_title">Rebutjat · %1$s</string>
     <string name="coach_answer_failed">No s\'ha completat.</string>
@@ -964,8 +964,8 @@
     <string name="coach_answer_signed_in_at">Sessió iniciada a %1$s</string>
     <string name="coach_answer_signed_in_lower">sessió iniciada</string>
     <string name="coach_answer_wrote">Has respost amb les teves paraules.</string>
-    <string name="coach_answer_did_not_reach_setup">La teva resposta no ha arribat a Configuració. Torna a tocar-la.</string>
-    <string name="coach_answer_not_reached">La teva resposta no ha arribat a Configuració. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">La teva resposta no ha arribat a Coach. Torna a tocar-la.</string>
+    <string name="coach_answer_not_reached">La teva resposta no ha arribat a Coach. %1$s</string>
     <string name="coach_answered">Respost.</string>
     <string name="coach_answering">Enviant la teva resposta…</string>
     <string name="coach_approval_decline">Rebutja</string>
@@ -976,7 +976,7 @@
     <string name="coach_ask">Pregunta a Coach</string>
     <string name="coach_ask_anything">Pregunta qualsevol cosa sobre els teus taf</string>
     <string name="coach_ask_anything_line">Configura un taf nou, connecta una aplicació o canvia com en funciona un.</string>
-    <string name="coach_ask_not_this_cards">Configuració ha demanat a aquest telèfon que signés una cosa que no és d\'aquest card. No s\'ha signat res.</string>
+    <string name="coach_ask_not_this_cards">Coach ha demanat a aquest telèfon que signés una cosa que no és d\'aquest card. No s\'ha signat res.</string>
     <string name="coach_away">Mentre eres fora</string>
     <string name="coach_back_width">Torna a la seva amplada</string>
     <string name="coach_card_answer_not_sent">La teva resposta no s\'ha enviat. %1$s</string>
@@ -1092,8 +1092,8 @@
     <string name="coach_rules_not_shown">Les regles no han arribat, així que encara no hi ha res a acceptar.</string>
     <string name="coach_send_when_answer_done">Envia quan aquesta resposta acabi</string>
     <string name="coach_setting_up">Configurant %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">Configuració ha canviat aquesta sol·licitud: mira a sota</string>
-    <string name="coach_setup_needs">Configuració necessita</string>
+    <string name="coach_setup_changed_request_see_below">Coach ha canviat aquesta sol·licitud: mira a sota</string>
+    <string name="coach_setup_needs">Coach necessita</string>
     <string name="coach_shape_approve_named">Aprova %1$s</string>
     <string name="coach_shape_draft_until_approved">Un esborrany fins que l\'aprovis a la conversa.</string>
     <string name="coach_shape_not_connected">No connectat</string>
@@ -1132,7 +1132,7 @@
     <string name="coach_tools_not_given">No s\'han donat les eines de Coach. %1$s</string>
     <string name="coach_tools_not_read">No s\'han pogut llegir les eines de Coach. %1$s</string>
     <string name="coach_tools_unknown">KIFF no ha respost sobre les eines de Coach. Torna-ho a provar d\'aquí a una estona.</string>
-    <string name="coach_unknown_answer">Configuració ha respost una cosa que aquesta aplicació no llegeix. Actualitza l\'aplicació.</string>
+    <string name="coach_unknown_answer">Coach ha respost una cosa que aquesta aplicació no llegeix. Actualitza l\'aplicació.</string>
     <string name="coach_waiting_for_app">Si s\'ha obert la pàgina d\'inici de sessió de %1$s, acaba-la allà i torna.</string>
     <string name="coach_waiting_for_vendor">Si s\'ha obert la pàgina d\'inici de sessió del proveïdor, acaba-la allà i torna.</string>
     <string name="coach_what_conversation_about">De què va aquesta conversa</string>

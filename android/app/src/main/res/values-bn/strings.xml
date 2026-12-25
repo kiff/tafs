@@ -946,11 +946,11 @@
     <string name="coach_answer_approve">অনুমোদন করুন</string>
     <string name="coach_answer_approve_failed">অনুমোদন · সম্পন্ন হয়নি</string>
     <string name="coach_answer_approved_connected">অনুমোদিত · %1$s সংযুক্ত</string>
-    <string name="coach_answer_approved_more_below">অনুমোদিত · সেটআপ নিচে আরও চেয়েছে</string>
+    <string name="coach_answer_approved_more_below">অনুমোদিত · Coach নিচে আরও চেয়েছে</string>
     <string name="coach_answer_approved_short">অনুমোদিত</string>
     <string name="coach_answer_approved_title">অনুমোদিত · %1$s</string>
     <string name="coach_answer_decline">প্রত্যাখ্যান করুন</string>
-    <string name="coach_answer_declined_again_below">প্রত্যাখ্যাত · সেটআপ নিচে আবার জিজ্ঞেস করেছে</string>
+    <string name="coach_answer_declined_again_below">প্রত্যাখ্যাত · Coach নিচে আবার জিজ্ঞেস করেছে</string>
     <string name="coach_answer_declined_short">প্রত্যাখ্যাত</string>
     <string name="coach_answer_declined_title">প্রত্যাখ্যাত · %1$s</string>
     <string name="coach_answer_failed">সম্পন্ন হয়নি।</string>
@@ -964,8 +964,8 @@
     <string name="coach_answer_signed_in_at">%1$s-এ সাইন ইন করা হয়েছে</string>
     <string name="coach_answer_signed_in_lower">সাইন ইন করা হয়েছে</string>
     <string name="coach_answer_wrote">আপনি নিজের কথায় উত্তর দিয়েছেন।</string>
-    <string name="coach_answer_did_not_reach_setup">আপনার উত্তর সেটআপে পৌঁছায়নি। আবার ট্যাপ করুন।</string>
-    <string name="coach_answer_not_reached">আপনার উত্তর সেটআপে পৌঁছায়নি। %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">আপনার উত্তর Coach-এর কাছে পৌঁছায়নি। আবার ট্যাপ করুন।</string>
+    <string name="coach_answer_not_reached">আপনার উত্তর Coach-এর কাছে পৌঁছায়নি। %1$s</string>
     <string name="coach_answered">উত্তর দেওয়া হয়েছে।</string>
     <string name="coach_answering">আপনার উত্তর পাঠানো হচ্ছে…</string>
     <string name="coach_approval_decline">প্রত্যাখ্যান করুন</string>
@@ -976,7 +976,7 @@
     <string name="coach_ask">Coach-কে জিজ্ঞেস করুন</string>
     <string name="coach_ask_anything">আপনার taf সম্পর্কে যেকোনো কিছু জিজ্ঞেস করুন</string>
     <string name="coach_ask_anything_line">নতুন taf সেট আপ করুন, একটি অ্যাপ সংযুক্ত করুন, বা কোনোটির কাজের ধরন বদলান।</string>
-    <string name="coach_ask_not_this_cards">সেটআপ এই ফোনকে এমন কিছু সই করতে বলেছে যা এই কার্ডের নয়। কিছু সই হয়নি।</string>
+    <string name="coach_ask_not_this_cards">Coach এই ফোনকে এমন কিছু সই করতে বলেছে যা এই কার্ডের নয়। কিছু সই হয়নি।</string>
     <string name="coach_away">আপনি যখন ছিলেন না</string>
     <string name="coach_back_width">এর প্রস্থে ফিরুন</string>
     <string name="coach_card_answer_not_sent">আপনার উত্তর পাঠানো হয়নি। %1$s</string>
@@ -1092,8 +1092,8 @@
     <string name="coach_rules_not_shown">নিয়মগুলো আসেনি, তাই এখনো সম্মতি দেওয়ার মতো কিছু নেই।</string>
     <string name="coach_send_when_answer_done">এই উত্তর শেষ হলে পাঠান</string>
     <string name="coach_setting_up">%1$s সেট আপ করা হচ্ছে…</string>
-    <string name="coach_setup_changed_request_see_below">সেটআপ এই অনুরোধ বদলেছে: নিচে দেখুন</string>
-    <string name="coach_setup_needs">সেটআপের যা দরকার</string>
+    <string name="coach_setup_changed_request_see_below">Coach এই অনুরোধ বদলেছে: নিচে দেখুন</string>
+    <string name="coach_setup_needs">Coach-এর যা দরকার</string>
     <string name="coach_shape_approve_named">%1$s অনুমোদন করুন</string>
     <string name="coach_shape_draft_until_approved">কথোপকথনে আপনি অনুমোদন না করা পর্যন্ত একটি খসড়া।</string>
     <string name="coach_shape_not_connected">সংযুক্ত নয়</string>
@@ -1132,7 +1132,7 @@
     <string name="coach_tools_not_given">Coach-এর টুল দেওয়া হয়নি। %1$s</string>
     <string name="coach_tools_not_read">Coach-এর টুল পড়া যায়নি। %1$s</string>
     <string name="coach_tools_unknown">KIFF Coach-এর টুল সম্পর্কে উত্তর দেয়নি। একটু পরে আবার চেষ্টা করুন।</string>
-    <string name="coach_unknown_answer">সেটআপ এমন কিছু দিয়ে উত্তর দিয়েছে যা এই অ্যাপ পড়ে না। অ্যাপ আপডেট করুন।</string>
+    <string name="coach_unknown_answer">Coach এমন কিছু দিয়ে উত্তর দিয়েছে যা এই অ্যাপ পড়ে না। অ্যাপ আপডেট করুন।</string>
     <string name="coach_waiting_for_app">%1$s-এর সাইন-ইন পাতা খুলে থাকলে সেখানে শেষ করে ফিরে আসুন।</string>
     <string name="coach_waiting_for_vendor">বিক্রেতার সাইন-ইন পাতা খুলে থাকলে সেখানে শেষ করে ফিরে আসুন।</string>
     <string name="coach_what_conversation_about">এই কথোপকথন কী নিয়ে</string>

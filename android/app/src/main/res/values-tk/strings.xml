@@ -946,11 +946,11 @@
     <string name="coach_answer_approve">Tassyklaň</string>
     <string name="coach_answer_approve_failed">Tassyklaň · ol geçmedi</string>
     <string name="coach_answer_approved_connected">Tassyklandy · %1$s birikdirildi</string>
-    <string name="coach_answer_approved_more_below">Tassyklandy · Setup aşakda has köp zat sorady</string>
+    <string name="coach_answer_approved_more_below">Tassyklandy · Coach aşakda has köp zat sorady</string>
     <string name="coach_answer_approved_short">Tassyklandy</string>
     <string name="coach_answer_approved_title">Tassyklandy · %1$s</string>
     <string name="coach_answer_decline">Ret ediň</string>
-    <string name="coach_answer_declined_again_below">Ret edildi · Setup aşakda täzeden sorady</string>
+    <string name="coach_answer_declined_again_below">Ret edildi · Coach aşakda täzeden sorady</string>
     <string name="coach_answer_declined_short">Ret edildi</string>
     <string name="coach_answer_declined_title">Ret edildi · %1$s</string>
     <string name="coach_answer_failed">Ol geçmedi.</string>
@@ -964,8 +964,8 @@
     <string name="coach_answer_signed_in_at">%1$s-a girildi</string>
     <string name="coach_answer_signed_in_lower">girildi</string>
     <string name="coach_answer_wrote">Siz öz sözleriňiz bilen jogap berdiňiz.</string>
-    <string name="coach_answer_did_not_reach_setup">Jogabyňyz Setup-a ýetmedi. Ýene bir gezek basyň.</string>
-    <string name="coach_answer_not_reached">Jogabyňyz Setup-a ýetmedi. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">Jogabyňyz Coach-a ýetmedi. Ýene bir gezek basyň.</string>
+    <string name="coach_answer_not_reached">Jogabyňyz Coach-a ýetmedi. %1$s</string>
     <string name="coach_answered">Jogap berildi.</string>
     <string name="coach_answering">Jogabyňyz iberilýär…</string>
     <string name="coach_approval_decline">Ret ediň</string>
@@ -976,7 +976,7 @@
     <string name="coach_ask">Coach-dan soraň</string>
     <string name="coach_ask_anything">tafs-laryňyz barada islendik zady soraň</string>
     <string name="coach_ask_anything_line">Täze taf guruň, programma birikdiriň, ýa-da birniň nähili işleýşini üýtgediň.</string>
-    <string name="coach_ask_not_this_cards">Setup bu telefondan bu kartyňky bolmadyk bir zada gol çekmegi sorady. Hiç zat gol çekilmedi.</string>
+    <string name="coach_ask_not_this_cards">Coach bu telefondan bu kartyňky bolmadyk bir zada gol çekmegi sorady. Hiç zat gol çekilmedi.</string>
     <string name="coach_away">Siz ýok wagtyňyz</string>
     <string name="coach_back_width">Ini yzyna</string>
     <string name="coach_card_answer_not_sent">Jogabyňyz iberilmedi. %1$s</string>
@@ -1092,8 +1092,8 @@
     <string name="coach_rules_not_shown">Düzgünler gelmedi, şonuň üçin entek ylalaşmaly zat ýok.</string>
     <string name="coach_send_when_answer_done">Bu jogap gutaranda iberiň</string>
     <string name="coach_setting_up">%1$s gurulýar…</string>
-    <string name="coach_setup_changed_request_see_below">Setup bu haýyşy üýtgetdi: aşagy görüň</string>
-    <string name="coach_setup_needs">Setup-a gerek</string>
+    <string name="coach_setup_changed_request_see_below">Coach bu haýyşy üýtgetdi: aşagy görüň</string>
+    <string name="coach_setup_needs">Coach-a gerek</string>
     <string name="coach_shape_approve_named">%1$s-y tassyklaň</string>
     <string name="coach_shape_draft_until_approved">Gürrüňde tassyklaýançaňyz garalama.</string>
     <string name="coach_shape_not_connected">Birikdirilmedi</string>
@@ -1132,7 +1132,7 @@
     <string name="coach_tools_not_given">Coach-yň gurallary berilmedi. %1$s</string>
     <string name="coach_tools_not_read">Coach-yň gurallaryny okap bolmady. %1$s</string>
     <string name="coach_tools_unknown">KIFF Coach-yň gurallary barada jogap bermedi. Birazdan täzeden synanyşyň.</string>
-    <string name="coach_unknown_answer">Setup bu programmanyň okamaýan bir zady jogap berdi. Programmany täzeläň.</string>
+    <string name="coach_unknown_answer">Coach bu programmanyň okamaýan bir zady jogap berdi. Programmany täzeläň.</string>
     <string name="coach_waiting_for_app">Eger %1$s-yň giriş sahypasy açylan bolsa, ony şol ýerde gutaryp gaýdyp geliň.</string>
     <string name="coach_waiting_for_vendor">Eger üpjün edijiniň giriş sahypasy açylan bolsa, ony şol ýerde gutaryp gaýdyp geliň.</string>
     <string name="coach_what_conversation_about">Bu gürrüň näme hakda</string>

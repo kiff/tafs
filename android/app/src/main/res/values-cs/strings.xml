@@ -1012,11 +1012,11 @@
     <string name="coach_answer_approve">Schválit</string>
     <string name="coach_answer_approve_failed">Schválit · neprošlo to</string>
     <string name="coach_answer_approved_connected">Schváleno · %1$s je připojený</string>
-    <string name="coach_answer_approved_more_below">Schváleno · Setup se níže ptá na víc</string>
+    <string name="coach_answer_approved_more_below">Schváleno · Coach se níže ptá na víc</string>
     <string name="coach_answer_approved_short">Schváleno</string>
     <string name="coach_answer_approved_title">Schváleno · %1$s</string>
     <string name="coach_answer_decline">Odmítnout</string>
-    <string name="coach_answer_declined_again_below">Odmítnuto · Setup se níže ptá znovu</string>
+    <string name="coach_answer_declined_again_below">Odmítnuto · Coach se níže ptá znovu</string>
     <string name="coach_answer_declined_short">Odmítnuto</string>
     <string name="coach_answer_declined_title">Odmítnuto · %1$s</string>
     <string name="coach_answer_failed">Neprošlo to.</string>
@@ -1030,8 +1030,8 @@
     <string name="coach_answer_signed_in_at">Přihlášeno u %1$s</string>
     <string name="coach_answer_signed_in_lower">přihlášeno</string>
     <string name="coach_answer_wrote">Odpověděli jste vlastními slovy.</string>
-    <string name="coach_answer_did_not_reach_setup">Vaše odpověď se do Setup nedostala. Klepněte na ni znovu.</string>
-    <string name="coach_answer_not_reached">Vaše odpověď se do Setup nedostala. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">Vaše odpověď se ke Coachovi nedostala. Klepněte na ni znovu.</string>
+    <string name="coach_answer_not_reached">Vaše odpověď se ke Coachovi nedostala. %1$s</string>
     <string name="coach_answered">Zodpovězeno.</string>
     <string name="coach_answering">Odesílám vaši odpověď…</string>
     <string name="coach_approval_decline">Odmítnout</string>
@@ -1042,7 +1042,7 @@
     <string name="coach_ask">Zeptat se Coache</string>
     <string name="coach_ask_anything">Zeptejte se na cokoli o svých tafech</string>
     <string name="coach_ask_anything_line">Nastavte nový taf, připojte aplikaci nebo změňte, jak některý funguje.</string>
-    <string name="coach_ask_not_this_cards">Setup požádal tento telefon, aby podepsal něco, co nepatří k této kartě. Nic se nepodepsalo.</string>
+    <string name="coach_ask_not_this_cards">Coach požádal tento telefon, aby podepsal něco, co nepatří k této kartě. Nic se nepodepsalo.</string>
     <string name="coach_away">Zatímco jste byli pryč</string>
     <string name="coach_back_width">Zpět na jeho šířku</string>
     <string name="coach_card_answer_not_sent">Vaše odpověď se neodeslala. %1$s</string>
@@ -1158,8 +1158,8 @@
     <string name="coach_rules_not_shown">Pravidla nedorazila, takže zatím není s čím souhlasit.</string>
     <string name="coach_send_when_answer_done">Odeslat, až bude tato odpověď hotová</string>
     <string name="coach_setting_up">Nastavuji %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">Setup tuto žádost změnil: viz níže</string>
-    <string name="coach_setup_needs">Setup potřebuje</string>
+    <string name="coach_setup_changed_request_see_below">Coach tuto žádost změnil: viz níže</string>
+    <string name="coach_setup_needs">Coach potřebuje</string>
     <string name="coach_shape_approve_named">Schválit %1$s</string>
     <string name="coach_shape_draft_until_approved">Návrh, dokud ho v rozhovoru neschválíte.</string>
     <string name="coach_shape_not_connected">Nepřipojeno</string>
@@ -1198,7 +1198,7 @@
     <string name="coach_tools_not_given">Nástroje Coache se nepředaly. %1$s</string>
     <string name="coach_tools_not_read">Nástroje Coache se nepodařilo načíst. %1$s</string>
     <string name="coach_tools_unknown">KIFF neodpověděl ohledně nástrojů Coache. Zkuste to za chvíli.</string>
-    <string name="coach_unknown_answer">Setup odpověděl něčím, co tato aplikace neumí přečíst. Aktualizujte aplikaci.</string>
+    <string name="coach_unknown_answer">Coach odpověděl něčím, co tato aplikace neumí přečíst. Aktualizujte aplikaci.</string>
     <string name="coach_waiting_for_app">Pokud se otevřela přihlašovací stránka %1$s, dokončete to tam a vraťte se.</string>
     <string name="coach_waiting_for_vendor">Pokud se otevřela přihlašovací stránka dodavatele, dokončete to tam a vraťte se.</string>
     <string name="coach_what_conversation_about">O čem tento rozhovor je</string>

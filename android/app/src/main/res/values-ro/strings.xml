@@ -979,11 +979,11 @@
     <string name="coach_answer_approve">Aprobați</string>
     <string name="coach_answer_approve_failed">Aprobați · nu a reușit</string>
     <string name="coach_answer_approved_connected">Aprobat · %1$s este conectat</string>
-    <string name="coach_answer_approved_more_below">Aprobat · Setup a cerut mai mult mai jos</string>
+    <string name="coach_answer_approved_more_below">Aprobat · Coach a cerut mai mult mai jos</string>
     <string name="coach_answer_approved_short">Aprobat</string>
     <string name="coach_answer_approved_title">Aprobat · %1$s</string>
     <string name="coach_answer_decline">Refuzați</string>
-    <string name="coach_answer_declined_again_below">Refuzat · Setup a întrebat din nou mai jos</string>
+    <string name="coach_answer_declined_again_below">Refuzat · Coach a întrebat din nou mai jos</string>
     <string name="coach_answer_declined_short">Refuzat</string>
     <string name="coach_answer_declined_title">Refuzat · %1$s</string>
     <string name="coach_answer_failed">Nu a reușit.</string>
@@ -997,8 +997,8 @@
     <string name="coach_answer_signed_in_at">Conectat la %1$s</string>
     <string name="coach_answer_signed_in_lower">conectat</string>
     <string name="coach_answer_wrote">Ați răspuns cu propriile cuvinte.</string>
-    <string name="coach_answer_did_not_reach_setup">Răspunsul dvs. nu a ajuns la Setup. Atingeți-l din nou.</string>
-    <string name="coach_answer_not_reached">Răspunsul dvs. nu a ajuns la Setup. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">Răspunsul dvs. nu a ajuns la Coach. Atingeți-l din nou.</string>
+    <string name="coach_answer_not_reached">Răspunsul dvs. nu a ajuns la Coach. %1$s</string>
     <string name="coach_answered">S-a răspuns.</string>
     <string name="coach_answering">Se trimite răspunsul dvs.…</string>
     <string name="coach_approval_decline">Refuzați</string>
@@ -1009,7 +1009,7 @@
     <string name="coach_ask">Întrebați-l pe Coach</string>
     <string name="coach_ask_anything">Întrebați orice despre tafurile dvs.</string>
     <string name="coach_ask_anything_line">Configurați un taf nou, conectați o aplicație sau schimbați cum funcționează unul.</string>
-    <string name="coach_ask_not_this_cards">Setup i-a cerut acestui telefon să semneze ceva ce nu ține de acest card. Nu s-a semnat nimic.</string>
+    <string name="coach_ask_not_this_cards">Coach i-a cerut acestui telefon să semneze ceva ce nu ține de acest card. Nu s-a semnat nimic.</string>
     <string name="coach_away">Cât ați lipsit</string>
     <string name="coach_back_width">Înapoi la lățimea sa</string>
     <string name="coach_card_answer_not_sent">Răspunsul dvs. nu a fost trimis. %1$s</string>
@@ -1125,8 +1125,8 @@
     <string name="coach_rules_not_shown">Regulile nu au ajuns, așa că încă nu este nimic de acceptat.</string>
     <string name="coach_send_when_answer_done">Trimiteți când e gata acest răspuns</string>
     <string name="coach_setting_up">Se configurează %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">Setup a schimbat această solicitare: vedeți mai jos</string>
-    <string name="coach_setup_needs">Setup are nevoie de</string>
+    <string name="coach_setup_changed_request_see_below">Coach a schimbat această solicitare: vedeți mai jos</string>
+    <string name="coach_setup_needs">Coach are nevoie de</string>
     <string name="coach_shape_approve_named">Aprobați %1$s</string>
     <string name="coach_shape_draft_until_approved">O schiță până o aprobați în conversație.</string>
     <string name="coach_shape_not_connected">Neconectat</string>
@@ -1165,7 +1165,7 @@
     <string name="coach_tools_not_given">Instrumentele lui Coach nu au fost date. %1$s</string>
     <string name="coach_tools_not_read">Instrumentele lui Coach nu au putut fi citite. %1$s</string>
     <string name="coach_tools_unknown">KIFF nu a răspuns despre instrumentele lui Coach. Încercați din nou peste câteva momente.</string>
-    <string name="coach_unknown_answer">Setup a răspuns ceva ce această aplicație nu poate citi. Actualizați aplicația.</string>
+    <string name="coach_unknown_answer">Coach a răspuns ceva ce această aplicație nu poate citi. Actualizați aplicația.</string>
     <string name="coach_waiting_for_app">Dacă s-a deschis pagina de conectare %1$s, terminați acolo și reveniți.</string>
     <string name="coach_waiting_for_vendor">Dacă s-a deschis pagina de conectare a furnizorului, terminați acolo și reveniți.</string>
     <string name="coach_what_conversation_about">Despre ce e această conversație</string>

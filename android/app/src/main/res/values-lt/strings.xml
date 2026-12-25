@@ -1012,11 +1012,11 @@
     <string name="coach_answer_approve">Patvirtinti</string>
     <string name="coach_answer_approve_failed">Patvirtinti · nepavyko</string>
     <string name="coach_answer_approved_connected">Patvirtinta · %1$s prijungta</string>
-    <string name="coach_answer_approved_more_below">Patvirtinta · Setup žemiau paprašė daugiau</string>
+    <string name="coach_answer_approved_more_below">Patvirtinta · Coach žemiau paprašė daugiau</string>
     <string name="coach_answer_approved_short">Patvirtinta</string>
     <string name="coach_answer_approved_title">Patvirtinta · %1$s</string>
     <string name="coach_answer_decline">Atsisakyti</string>
-    <string name="coach_answer_declined_again_below">Atsisakyta · Setup žemiau paklausė dar kartą</string>
+    <string name="coach_answer_declined_again_below">Atsisakyta · Coach žemiau paklausė dar kartą</string>
     <string name="coach_answer_declined_short">Atsisakyta</string>
     <string name="coach_answer_declined_title">Atsisakyta · %1$s</string>
     <string name="coach_answer_failed">Nepavyko.</string>
@@ -1030,8 +1030,8 @@
     <string name="coach_answer_signed_in_at">Prisijungta prie %1$s</string>
     <string name="coach_answer_signed_in_lower">prisijungta</string>
     <string name="coach_answer_wrote">Atsakėte savo žodžiais.</string>
-    <string name="coach_answer_did_not_reach_setup">Jūsų atsakymas nepasiekė Setup. Palieskite jį dar kartą.</string>
-    <string name="coach_answer_not_reached">Jūsų atsakymas nepasiekė Setup. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">Jūsų atsakymas nepasiekė Coach. Palieskite jį dar kartą.</string>
+    <string name="coach_answer_not_reached">Jūsų atsakymas nepasiekė Coach. %1$s</string>
     <string name="coach_answered">Atsakyta.</string>
     <string name="coach_answering">Siunčiamas jūsų atsakymas…</string>
     <string name="coach_approval_decline">Atsisakyti</string>
@@ -1042,7 +1042,7 @@
     <string name="coach_ask">Klausti Coach</string>
     <string name="coach_ask_anything">Klauskite bet ko apie savo taf</string>
     <string name="coach_ask_anything_line">Nustatykite naują taf, prijunkite programėlę arba pakeiskite, kaip jis dirba.</string>
-    <string name="coach_ask_not_this_cards">Setup paprašė šio telefono pasirašyti tai, kas nepriklauso šiai kortelei. Niekas nepasirašyta.</string>
+    <string name="coach_ask_not_this_cards">Coach paprašė šio telefono pasirašyti tai, kas nepriklauso šiai kortelei. Niekas nepasirašyta.</string>
     <string name="coach_away">Kol jūsų nebuvo</string>
     <string name="coach_back_width">Grąžinti įprastą plotį</string>
     <string name="coach_card_answer_not_sent">Jūsų atsakymas neišsiųstas. %1$s</string>
@@ -1158,8 +1158,8 @@
     <string name="coach_rules_not_shown">Taisyklės negautos, todėl kol kas nėra su kuo sutikti.</string>
     <string name="coach_send_when_answer_done">Siųsti, kai šis atsakymas bus baigtas</string>
     <string name="coach_setting_up">Nustatoma: %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">Setup pakeitė šią užklausą: žr. žemiau</string>
-    <string name="coach_setup_needs">Setup reikia</string>
+    <string name="coach_setup_changed_request_see_below">Coach pakeitė šią užklausą: žr. žemiau</string>
+    <string name="coach_setup_needs">Coach reikia</string>
     <string name="coach_shape_approve_named">Patvirtinti %1$s</string>
     <string name="coach_shape_draft_until_approved">Juodraštis, kol jo nepatvirtinsite pokalbyje.</string>
     <string name="coach_shape_not_connected">Neprijungta</string>
@@ -1198,7 +1198,7 @@
     <string name="coach_tools_not_given">Coach įrankiai nesuteikti. %1$s</string>
     <string name="coach_tools_not_read">Nepavyko nuskaityti Coach įrankių. %1$s</string>
     <string name="coach_tools_unknown">KIFF neatsakė apie Coach įrankius. Netrukus bandykite dar kartą.</string>
-    <string name="coach_unknown_answer">Setup atsakė tai, ko ši programėlė neperskaito. Atnaujinkite programėlę.</string>
+    <string name="coach_unknown_answer">Coach atsakė tai, ko ši programėlė neperskaito. Atnaujinkite programėlę.</string>
     <string name="coach_waiting_for_app">Jei atsidarė %1$s prisijungimo puslapis, užbaikite ten ir grįžkite.</string>
     <string name="coach_waiting_for_vendor">Jei atsidarė teikėjo prisijungimo puslapis, užbaikite ten ir grįžkite.</string>
     <string name="coach_what_conversation_about">Apie ką šis pokalbis</string>
