@@ -13,7 +13,7 @@ type Open = { id: string; question: string };
 type Said = { title: string; body: string[]; note?: { title: string; body: string } };
 type Way = { words?: string; to: string; read?: string };
 type Page = Partial<Said> & { id: string; when: string; on?: Record<string, Said>; back?: string; leave: Way; go: Way; other?: Way; chat?: { from: string; words: string }[] };
-type Step = { id: string; title: string; body?: string[]; list?: { words: string; with?: Record<string, string> }[]; back?: string; leave?: Way; go?: Way; waits?: { words?: string; to: string }; waited?: { words: string; with: string } };
+type Step = { id: string; title: string; body?: string[]; list?: { words: string; with?: Record<string, string> }[]; check?: { words: string; with: string[] }; back?: string; leave?: Way; go?: Way; waits?: { words?: string; to: string }; waited?: { words: string; with: string } };
 type Guide = { opened_by: string; device: { phone_signs: string[]; here: string[] }; read_just_now: { leaves_out: string }; steps: Step[] };
 type Yes = { id: string; given: { answer?: Answer; tapped?: string }; expect: { shows?: boolean; sends?: { method: string; path: string; body: unknown } | null; goes_on?: boolean } };
 type FirstCard = { id: string; given: { tafs_approved: number; yes_read: boolean }; expect: { shows: boolean; goes_to?: string } };
@@ -127,11 +127,16 @@ describe("contracts/flows/welcome.json, held to tafs cloud's answers", () => {
       if (s.back) expect(ids.indexOf(s.back), s.id).toBeLessThan(ids.indexOf(s.id));
     }
     const strings: Record<string, string> = Object.assign({}, ...readdirSync(new URL("../../app/strings/en/", import.meta.url)).map((f) => read<Record<string, string>>(`../../app/strings/en/${f}`)));
-    const words = guide.steps.flatMap((s) => [s.title, ...(s.body ?? []), ...(s.list ?? []).flatMap((l) => [l.words, ...Object.values(l.with ?? {})]), s.leave?.words, s.go?.words, s.waits?.words, s.waited?.words].filter((w): w is string => w !== undefined));
+    const words = guide.steps.flatMap((s) => [s.title, ...(s.body ?? []), ...(s.list ?? []).flatMap((l) => [l.words, ...Object.values(l.with ?? {})]), s.check?.words, s.leave?.words, s.go?.words, s.waits?.words, s.waited?.words].filter((w): w is string => w !== undefined));
     for (const w of words) expect(strings[w], w).toBeTruthy();
     // What a line leaves open is what the file says it's filled with.
     const holes = (w: string) => [...strings[w]!.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
     for (const l of guide.steps.flatMap((s) => s.list ?? [])) expect(holes(l.words), l.words).toEqual(Object.keys(l.with ?? {}).sort());
+    // Whoever adds a phone compares the code on both: the step with the pairing code always shows it.
+    expect(guide.steps.filter((s) => s.check).map((s) => s.id)).toEqual(["add"]);
+    const check = guide.steps.find((s) => s.id === "add")!.check!;
+    expect(check.words).toBe("pair.check_code_lead");
+    expect(holes(check.words)).toEqual(check.with);
     const waited = guide.steps.at(-1)!.waited!;
     expect(holes(waited.words)).toEqual([waited.with]);
   });

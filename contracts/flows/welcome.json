@@ -212,6 +212,13 @@
               "words": "guide.step_scan"
             }
           ],
+          "check": {
+            "about": "The code KIFF gave this pairing, shown under the lines from the moment there is one: the phone asks whether this device shows the same, so nobody adds somebody else's computer. `device` is this device's own word (`device.*`).",
+            "words": "pair.check_code_lead",
+            "with": [
+              "device"
+            ]
+          },
           "back": "phone",
           "leave": {
             "words": "guide.later",
