@@ -10457,7 +10457,7 @@ async function goLive(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, d
   let failed: { err: unknown } | undefined;
   const also = live ? await live().catch((err: unknown) => { failed = { err }; return undefined; }) : undefined;
   await tellChange(me.tenantID, "taf", taf.id, deps);
-  await tellCoachLive(me, taf, n, deps, also);
+  await tellCoachLive(me, taf, n, deps, langOf(event), also);
   if (failed) throw failed.err;
   return notMoved ? { notMoved } : {};
 }
@@ -11192,10 +11192,10 @@ async function applyKnob(me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Pro
  * chat at once, so an improvement's plan can end. Every install says so, Coach's version or not (an
  * Upgrade's, a dial's, going back), so Coach's view of what runs never goes stale; the line says
  * which, with the version's own note when Coach didn't make it (a phone test: an Upgrade's
- * version went live with no line, and Coach still read the one before as live). Best effort: the switch
- * stands either way.
+ * version went live with no line, and Coach still read the one before as live). The chat's line is in the
+ * language of the app that put it live, and Coach's stays in English. Best effort: the switch stands either way.
  */
-async function tellCoachLive(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf: Taf, n: number, deps: Deps, also?: string): Promise<void> {
+async function tellCoachLive(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf: Taf, n: number, deps: Deps, lang: Lang, also?: string): Promise<void> {
   if (!deps.coach) return;
   const at = deps.now?.() ?? new Date();
   const does = taf.summaries?.[String(n)];
@@ -11207,7 +11207,7 @@ async function tellCoachLive(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf
   const waits = await afterInstall(me.tenantID, taf, n, deps);
   const waiting = waits.show ? ` ${waits.next}: ${JSON.stringify(waits.show)}.` : "";
   const line = `[taf ${taf.name} version ${n} live] The owner installed version ${n}${whose}; it runs now.${does ? ` It does: ${JSON.stringify(does)}` : ""}${also ? ` ${also}` : ""}${waiting}`;
-  await deps.coach.appendKept(coachKeys.notes(me.tenantID, me.subject), { at: at.toISOString(), text: line, taf: taf.name, taf_id: taf.id, said: `Version ${n} is live.` },
+  await deps.coach.appendKept(coachKeys.notes(me.tenantID, me.subject), { at: at.toISOString(), text: line, taf: taf.name, taf_id: taf.id, said: wordsIn(lang).version_is_live(n) },
     new Date(at.getTime() + TASK_KEPT_MS)).catch((err) => console.error(`coach line, ${taf.id} v${n}:`, errorKind(err)));
 }
 

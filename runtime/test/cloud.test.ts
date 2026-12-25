@@ -7966,6 +7966,26 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(heard.said).toBeUndefined();
   });
 
+  // Coach's chat, all in German, closed an improvement with "Version 2 is live.".
+  it("says a version is live in the language of whoever put it live, and Coach's own line stays as it was", async () => {
+    for (const [lang, said] of [["de", "Version 2 ist jetzt installiert."], ["fr", "La version 2 est installée et fonctionne."], ["en", "Version 2 is live."]] as const) {
+      const w = twoVersions();
+      w.agents.versions.set(`t_acme|${RAE}`, []);
+      const coach = memoryCoach(() => w.now);
+      const go = async (method: string, path: string, body?: unknown) => {
+        const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: "Bearer ana", "Accept-Language": lang, ...installSigned(method, path) },
+          body: body === undefined ? undefined : JSON.stringify(body) }, { ...depsOf(w), coach });
+        return { status: r.statusCode, body: JSON.parse(r.body || "{}") };
+      };
+      const mail = { kind: "app_event", grant: "grt_mail", event: "OUTLOOK_NEW_MESSAGE", config: {}, name: "Outlook" };
+      expect((await go("PUT", `/v1/tafs/${RAE}/knob`, { wakes: [mail], results: ["app"] })).body.version).toBe(2);
+      expect((await go("POST", `/v1/tafs/${RAE}/versions/2/live`)).status, lang).toBe(200);
+      const live = ((await coach.get("t_acme#coach-notes#u_ana")) as Array<{ text: string; said?: string }>).at(-1)!;
+      expect(live.said, lang).toBe(said);
+      expect(live.text, lang).toContain("[taf Rae version 2 live] The owner installed version 2");
+    }
+  });
+
   it("a taf whose dial wakes on an app event only reads active, and its Resume never switches its old timetable on", async () => {
     const w = twoVersions();
     w.agents.versions.set(`t_acme|${RAE}`, []);
