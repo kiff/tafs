@@ -1324,7 +1324,7 @@ export const vi: Words = {
   allow_none_not_yours: "Lượt gọi này thuộc về một taf khác.",
   sheet_title: (vendor: string) => `Kết nối an toàn tới ${vendor}`,
   sheet_reads_only: (vendor: string) => `Chỉ đọc: nó không thể thanh toán, gửi hay thay đổi gì trong ${vendor}`,
-  sheet_may_change: (vendor: string) => `Nó có thể thay đổi mọi thứ trong ${vendor}, theo mức Thẻ của nó cho phép`,
+  sheet_may_change: (vendor: string) => `Nó có thể thực hiện thay đổi trong ${vendor}, theo mức Thẻ của nó cho phép`,
   sheet_sealed: "Khóa của bạn không bao giờ hiện lại, và không taf nào thấy nó",
   sheet_leave: "Bạn có thể ngắt kết nối bất cứ lúc nào, trong Kết nối ứng dụng",
   sheet_paste: "Dán khóa",
