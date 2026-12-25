@@ -67,8 +67,8 @@ interface Services {
   drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string; replaced_by?: string; connections?: unknown; category_lines?: unknown; terms?: unknown }>;
   /** What a job's yes gave Coach that KIFF hasn't connected yet (GET /v1/me/coach-given), or a status; none is a KIFF with no such list. */
   coachSigned?: string[] | number;
-  /** KIFF going on with it (POST /v1/connections/coach): its answer, or -1 for one that never comes. */
-  coachGoesOn?: number;
+  /** KIFF going on with it (POST /v1/connections/coach): its answer, -1 for a call that fails, or "never" for one still open. */
+  coachGoesOn?: number | "never";
   /** Each time KIFF was asked for either, in order, with what Coach had heard of the card by then. */
   coachAsked?: string[];
   /** Each time planque was asked to connect a job's apps, as asked: its path, session and proof. */
@@ -219,6 +219,7 @@ function net(s: Services) {
     if (url === "https://mcp.kiff.dev/v1/connections/coach") {
       (s.coachAsked ??= []).push(`${token} ${init?.method} ${String(init?.body)}`);
       if (s.coachGoesOn === -1) throw new TypeError("fetch failed");
+      if (s.coachGoesOn === "never") return new Promise<Response>(() => {});
       if (!s.coachGoesOn) s.coachSigned = [];
       return new Response(JSON.stringify({ connected: [], already: [], replaced: [], cards: [] }), { status: s.coachGoesOn ?? 200 });
     }
@@ -2264,6 +2265,30 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
       const r = await w.report({ result: "connected" });
       expect([r.status, r.body.outcome, r.body.answer], JSON.stringify(over)).toEqual([200, "answered", "approved"]);
       expect(w.told()).toMatchObject({ answer: "approved" });
+    }
+  });
+
+  it("answers the yes after five seconds where KIFF is still going on with Coach's tools", async () => {
+    const s = Object.assign(services(), { coachSigned: ["taf_run"], coachGoesOn: "never" as const });
+    const w = await asked(s);
+    s.grants = [grant({ status: "connected" })];
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      let answered = false;
+      const report = w.report({ result: "connected" }).then((r) => { answered = true; return r; });
+      const turn = async () => { for (let i = 0; i < 50; i++) await new Promise((go) => setImmediate(go)); };
+      for (let i = 0; i < 100 && !s.coachAsked?.some((a) => a.includes("POST")); i++) await turn();
+      expect(s.coachAsked).toEqual(["ana reads", "ana POST {}"]);
+      await vi.advanceTimersByTimeAsync(4_900);
+      await turn();
+      expect(answered).toBe(false);
+      await vi.advanceTimersByTimeAsync(100);
+      await turn();
+      expect(answered).toBe(true);
+      expect((await report).body).toMatchObject({ outcome: "answered", answer: "approved" });
+      expect(w.told()).toMatchObject({ answer: "approved" });
+    } finally {
+      vi.useRealTimers();
     }
   });
 
