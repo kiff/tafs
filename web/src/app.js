@@ -1417,7 +1417,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
   let planOpen = false;
   // A questions card answered here (the Mac's `QuestionsCard` and `CoachModel.answer(_:questions:)`): each card's picks and
   // "Chat about this", kept by its key across every read while this chat is on show; the one card on its way (one answer at
-  // a time); and a card's note when its answer didn't reach Setup.
+  // a time); and a card's note when its answer didn't reach Coach.
   const asks = new Map(), cardNotes = new Map();
   let answering = null;
   const askOf = (key) => asks.get(key) ?? { sel: noSelection(), chatting: false };
@@ -1472,7 +1472,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
           if (screen) consent = { screen, retry: () => questions.send(card, answers), keys: { tabbed: false, lastKey: "" } };
           else cardNotes.set(card.key, w("coach.answer_did_not_reach_setup"));
         } else if (e.status !== 409) {
-          // A card that no longer waits (409) is read again as it is; anything else, a refusal too, didn't reach Setup.
+          // A card that no longer waits (409) is read again as it is; anything else, a refusal too, didn't reach Coach.
           cardNotes.set(card.key, w("coach.answer_did_not_reach_setup"));
         }
       }

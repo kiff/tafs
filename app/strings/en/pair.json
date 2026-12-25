@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "Make the passkey",
   "pair.passkey_why_optional": "It's optional. Without it, this {device} still shows your tafs, and you approve on your phone.",
   "pair.passkey_why_title": "Make a passkey for this {device}",
+  "pair.phone.comes_to": "This {device} comes to your account, {account}.",
   "pair.refused_key_registered": "Your phone says this {device} is already paired with your account. Show a new code and scan it again.",
   "pair.refused_other": "Your phone couldn't add this {device}. Show a new code and scan it again.",
   "pair.refused_title": "Your phone didn't add this {device}",

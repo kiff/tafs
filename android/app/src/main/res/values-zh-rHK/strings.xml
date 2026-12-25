@@ -913,11 +913,11 @@
     <string name="coach_answer_approve">核准</string>
     <string name="coach_answer_approve_failed">核准 · 未成功</string>
     <string name="coach_answer_approved_connected">已核准 · %1$s 已連接</string>
-    <string name="coach_answer_approved_more_below">已核准 · 設定在下方要求更多</string>
+    <string name="coach_answer_approved_more_below">已核准 · Coach 在下方要求更多</string>
     <string name="coach_answer_approved_short">已核准</string>
     <string name="coach_answer_approved_title">已核准 · %1$s</string>
     <string name="coach_answer_decline">拒絕</string>
-    <string name="coach_answer_declined_again_below">已拒絕 · 設定在下方再次詢問</string>
+    <string name="coach_answer_declined_again_below">已拒絕 · Coach 在下方再次詢問</string>
     <string name="coach_answer_declined_short">已拒絕</string>
     <string name="coach_answer_declined_title">已拒絕 · %1$s</string>
     <string name="coach_answer_failed">未成功。</string>
@@ -931,8 +931,8 @@
     <string name="coach_answer_signed_in_at">已登入 %1$s</string>
     <string name="coach_answer_signed_in_lower">已登入</string>
     <string name="coach_answer_wrote">您已用自己的話回覆。</string>
-    <string name="coach_answer_did_not_reach_setup">您的回覆未傳達至設定。請再輕點一次。</string>
-    <string name="coach_answer_not_reached">您的回覆未傳達至設定。%1$s</string>
+    <string name="coach_answer_did_not_reach_setup">您的回覆未傳達至 Coach。請再輕點一次。</string>
+    <string name="coach_answer_not_reached">您的回覆未傳達至 Coach。%1$s</string>
     <string name="coach_answered">已回覆。</string>
     <string name="coach_answering">正在傳送您的回覆…</string>
     <string name="coach_approval_decline">拒絕</string>
@@ -943,7 +943,7 @@
     <string name="coach_ask">詢問 Coach</string>
     <string name="coach_ask_anything">詢問任何與您的 taf 有關的事</string>
     <string name="coach_ask_anything_line">設定新的 taf、連接 App，或變更某個 taf 的運作方式。</string>
-    <string name="coach_ask_not_this_cards">設定要求這部手機簽署不屬於這張卡片的內容。未簽署任何項目。</string>
+    <string name="coach_ask_not_this_cards">Coach 要求這部手機簽署不屬於這張卡片的內容。未簽署任何項目。</string>
     <string name="coach_away">您不在的期間</string>
     <string name="coach_back_width">恢復原本的寬度</string>
     <string name="coach_card_answer_not_sent">您的回覆未傳送。%1$s</string>
@@ -1059,8 +1059,8 @@
     <string name="coach_rules_not_shown">未收到規則，因此目前還沒有可同意的內容。</string>
     <string name="coach_send_when_answer_done">待此回覆完成後傳送</string>
     <string name="coach_setting_up">正在設定 %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">設定已變更此請求：請見下方</string>
-    <string name="coach_setup_needs">設定需要</string>
+    <string name="coach_setup_changed_request_see_below">Coach 已變更此請求：請見下方</string>
+    <string name="coach_setup_needs">Coach 需要</string>
     <string name="coach_shape_approve_named">核准 %1$s</string>
     <string name="coach_shape_draft_until_approved">在您於對話中核准之前，僅為草稿。</string>
     <string name="coach_shape_not_connected">未連接</string>
@@ -1099,7 +1099,7 @@
     <string name="coach_tools_not_given">未發給 Coach 工具。%1$s</string>
     <string name="coach_tools_not_read">無法讀取 Coach 的工具。%1$s</string>
     <string name="coach_tools_unknown">KIFF 未回覆關於 Coach 工具的詢問。請稍後再試。</string>
-    <string name="coach_unknown_answer">設定回覆了此 App 無法讀取的內容。請更新 App。</string>
+    <string name="coach_unknown_answer">Coach 回覆了此 App 無法讀取的內容。請更新 App。</string>
     <string name="coach_waiting_for_app">若 %1$s 的登入頁面已開啟，請在那裡完成後再回來。</string>
     <string name="coach_waiting_for_vendor">若服務供應商的登入頁面已開啟，請在那裡完成後再回來。</string>
     <string name="coach_what_conversation_about">這個對話的主題</string>
@@ -2149,6 +2149,7 @@
     <string name="pair_passkey_why_go">建立密碼金鑰</string>
     <string name="pair_passkey_why_optional">這是選用的。沒有它，這部%1$s仍會顯示您的 taf，而您在手機上核准。</string>
     <string name="pair_passkey_why_title">為這部%1$s建立密碼金鑰</string>
+    <string name="pair_phone_comes_to">這部%1$s將加入您的帳戶：%2$s。</string>
     <string name="pair_refused_key_registered">您的手機表示這部%1$s已與您的帳號配對。請顯示新代碼後再掃描一次。</string>
     <string name="pair_refused_other">您的手機無法新增這部%1$s。請顯示新代碼後再掃描一次。</string>
     <string name="pair_refused_title">您的手機未新增這部%1$s</string>

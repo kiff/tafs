@@ -946,11 +946,11 @@
     <string name="coach_answer_approve">Одобряване</string>
     <string name="coach_answer_approve_failed">Одобряване · не мина</string>
     <string name="coach_answer_approved_connected">Одобрено · %1$s е свързано</string>
-    <string name="coach_answer_approved_more_below">Одобрено · Setup поиска още по-долу</string>
+    <string name="coach_answer_approved_more_below">Одобрено · Coach поиска още по-долу</string>
     <string name="coach_answer_approved_short">Одобрено</string>
     <string name="coach_answer_approved_title">Одобрено · %1$s</string>
     <string name="coach_answer_decline">Отказване</string>
-    <string name="coach_answer_declined_again_below">Отказано · Setup попита отново по-долу</string>
+    <string name="coach_answer_declined_again_below">Отказано · Coach попита отново по-долу</string>
     <string name="coach_answer_declined_short">Отказано</string>
     <string name="coach_answer_declined_title">Отказано · %1$s</string>
     <string name="coach_answer_failed">Не мина.</string>
@@ -964,8 +964,8 @@
     <string name="coach_answer_signed_in_at">Влязло в %1$s</string>
     <string name="coach_answer_signed_in_lower">влязло</string>
     <string name="coach_answer_wrote">Отговорихте със свои думи.</string>
-    <string name="coach_answer_did_not_reach_setup">Отговорът ви не стигна до Setup. Докоснете го отново.</string>
-    <string name="coach_answer_not_reached">Отговорът ви не стигна до Setup. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">Отговорът ви не стигна до Coach. Докоснете го отново.</string>
+    <string name="coach_answer_not_reached">Отговорът ви не стигна до Coach. %1$s</string>
     <string name="coach_answered">Отговорено.</string>
     <string name="coach_answering">Изпращане на отговора ви…</string>
     <string name="coach_approval_decline">Отказване</string>
@@ -976,7 +976,7 @@
     <string name="coach_ask">Попитайте Coach</string>
     <string name="coach_ask_anything">Попитайте каквото и да е за вашите tafs</string>
     <string name="coach_ask_anything_line">Настройте нов taf, свържете приложение или променете как работи някой.</string>
-    <string name="coach_ask_not_this_cards">Setup помоли този телефон да подпише нещо, което не е от тази карта. Нищо не беше подписано.</string>
+    <string name="coach_ask_not_this_cards">Coach помоли този телефон да подпише нещо, което не е от тази карта. Нищо не беше подписано.</string>
     <string name="coach_away">Докато ви нямаше</string>
     <string name="coach_back_width">Към обичайната ширина</string>
     <string name="coach_card_answer_not_sent">Отговорът ви не беше изпратен. %1$s</string>
@@ -1092,8 +1092,8 @@
     <string name="coach_rules_not_shown">Правилата не пристигнаха, така че все още няма с какво да се съгласите.</string>
     <string name="coach_send_when_answer_done">Изпращане, когато този отговор е готов</string>
     <string name="coach_setting_up">Настройване на %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">Setup промени тази заявка: вижте по-долу</string>
-    <string name="coach_setup_needs">Setup се нуждае от</string>
+    <string name="coach_setup_changed_request_see_below">Coach промени тази заявка: вижте по-долу</string>
+    <string name="coach_setup_needs">Coach се нуждае от</string>
     <string name="coach_shape_approve_named">Одобряване на %1$s</string>
     <string name="coach_shape_draft_until_approved">Чернова, докато не я одобрите в разговора.</string>
     <string name="coach_shape_not_connected">Не е свързано</string>
@@ -1132,7 +1132,7 @@
     <string name="coach_tools_not_given">Инструментите на Coach не бяха дадени. %1$s</string>
     <string name="coach_tools_not_read">Инструментите на Coach не можаха да бъдат прочетени. %1$s</string>
     <string name="coach_tools_unknown">KIFF не отговори за инструментите на Coach. Опитайте отново след малко.</string>
-    <string name="coach_unknown_answer">Setup отговори нещо, което това приложение не може да прочете. Актуализирайте приложението.</string>
+    <string name="coach_unknown_answer">Coach отговори нещо, което това приложение не може да прочете. Актуализирайте приложението.</string>
     <string name="coach_waiting_for_app">Ако страницата за вход в %1$s се отвори, завършете там и се върнете.</string>
     <string name="coach_waiting_for_vendor">Ако страницата за вход на доставчика се отвори, завършете там и се върнете.</string>
     <string name="coach_what_conversation_about">За какво е този разговор</string>
@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Създаване на ключа за достъп</string>
     <string name="pair_passkey_why_optional">Не е задължителен. Без него този %1$s пак показва вашите tafs, а одобрявате на телефона си.</string>
     <string name="pair_passkey_why_title">Създаване на ключ за достъп за този %1$s</string>
+    <string name="pair_phone_comes_to">Този %1$s се добавя към профила ви: %2$s.</string>
     <string name="pair_refused_key_registered">Телефонът ви казва, че този %1$s вече е сдвоен с акаунта ви. Покажете нов код и го сканирайте отново.</string>
     <string name="pair_refused_other">Телефонът ви не можа да добави този %1$s. Покажете нов код и го сканирайте отново.</string>
     <string name="pair_refused_title">Телефонът ви не добави този %1$s</string>

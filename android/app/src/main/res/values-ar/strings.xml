@@ -1078,11 +1078,11 @@
     <string name="coach_answer_approve">الموافقة</string>
     <string name="coach_answer_approve_failed">الموافقة · لم تتم</string>
     <string name="coach_answer_approved_connected">تمت الموافقة · %1$s مرتبط</string>
-    <string name="coach_answer_approved_more_below">تمت الموافقة · طلب Setup المزيد أدناه</string>
+    <string name="coach_answer_approved_more_below">تمت الموافقة · طلب Coach المزيد أدناه</string>
     <string name="coach_answer_approved_short">تمت الموافقة</string>
     <string name="coach_answer_approved_title">تمت الموافقة · %1$s</string>
     <string name="coach_answer_decline">الرفض</string>
-    <string name="coach_answer_declined_again_below">تم الرفض · سأل Setup مرة أخرى أدناه</string>
+    <string name="coach_answer_declined_again_below">تم الرفض · سأل Coach مرة أخرى أدناه</string>
     <string name="coach_answer_declined_short">تم الرفض</string>
     <string name="coach_answer_declined_title">تم الرفض · %1$s</string>
     <string name="coach_answer_failed">لم يتم.</string>
@@ -1096,8 +1096,8 @@
     <string name="coach_answer_signed_in_at">تم تسجيل الدخول في %1$s</string>
     <string name="coach_answer_signed_in_lower">تم تسجيل الدخول</string>
     <string name="coach_answer_wrote">ردّدت بكلماتك الخاصة.</string>
-    <string name="coach_answer_did_not_reach_setup">لم يصل ردك إلى Setup. اضغط عليه مرة أخرى.</string>
-    <string name="coach_answer_not_reached">لم يصل ردك إلى Setup. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">لم يصل ردك إلى Coach. اضغط عليه مرة أخرى.</string>
+    <string name="coach_answer_not_reached">لم يصل ردك إلى Coach. %1$s</string>
     <string name="coach_answered">تم الرد.</string>
     <string name="coach_answering">جارٍ إرسال ردك…</string>
     <string name="coach_approval_decline">الرفض</string>
@@ -1108,7 +1108,7 @@
     <string name="coach_ask">اسأل Coach</string>
     <string name="coach_ask_anything">اسأل أي شيء عن tafs لديك</string>
     <string name="coach_ask_anything_line">جهّز taf جديدًا، أو اربط تطبيقًا، أو غيّر طريقة عمل أحدها.</string>
-    <string name="coach_ask_not_this_cards">طلب Setup من هذا الهاتف توقيع شيء ليس من هذه الـ Card. لم يُوقَّع شيء.</string>
+    <string name="coach_ask_not_this_cards">طلب Coach من هذا الهاتف توقيع شيء ليس من هذه الـ Card. لم يُوقَّع شيء.</string>
     <string name="coach_away">أثناء غيابك</string>
     <string name="coach_back_width">العودة إلى عرضه</string>
     <string name="coach_card_answer_not_sent">لم يُرسل ردك. %1$s</string>
@@ -1224,8 +1224,8 @@
     <string name="coach_rules_not_shown">لم تصل القواعد، لذا لا يوجد بعد ما توافق عليه.</string>
     <string name="coach_send_when_answer_done">أرسل عندما ينتهي هذا الرد</string>
     <string name="coach_setting_up">جارٍ إعداد %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">غيّر Setup هذا الطلب: انظر أدناه</string>
-    <string name="coach_setup_needs">يحتاج Setup إلى</string>
+    <string name="coach_setup_changed_request_see_below">غيّر Coach هذا الطلب: انظر أدناه</string>
+    <string name="coach_setup_needs">يحتاج Coach إلى</string>
     <string name="coach_shape_approve_named">الموافقة على %1$s</string>
     <string name="coach_shape_draft_until_approved">مسودة إلى أن توافق عليها في المحادثة.</string>
     <string name="coach_shape_not_connected">غير مرتبط</string>
@@ -1264,7 +1264,7 @@
     <string name="coach_tools_not_given">لم تُمنح أدوات Coach. %1$s</string>
     <string name="coach_tools_not_read">تعذّرت قراءة أدوات Coach. %1$s</string>
     <string name="coach_tools_unknown">لم يرد KIFF بشأن أدوات Coach. حاول مرة أخرى بعد قليل.</string>
-    <string name="coach_unknown_answer">ردّ Setup بشيء لا يقرؤه هذا التطبيق. حدّث التطبيق.</string>
+    <string name="coach_unknown_answer">ردّ Coach بشيء لا يقرؤه هذا التطبيق. حدّث التطبيق.</string>
     <string name="coach_waiting_for_app">إذا فُتحت صفحة تسجيل الدخول إلى %1$s، فأكملها هناك ثم عُد.</string>
     <string name="coach_waiting_for_vendor">إذا فُتحت صفحة تسجيل الدخول لدى المزوّد، فأكملها هناك ثم عُد.</string>
     <string name="coach_what_conversation_about">موضوع هذه المحادثة</string>
@@ -2519,6 +2519,7 @@
     <string name="pair_passkey_why_go">إنشاء مفتاح المرور</string>
     <string name="pair_passkey_why_optional">إنه اختياري. بدونه، يظل هذا الجهاز (%1$s) يعرض tafs لديك، وتوافق على هاتفك.</string>
     <string name="pair_passkey_why_title">إنشاء مفتاح مرور لهذا الجهاز (%1$s)</string>
+    <string name="pair_phone_comes_to">سينضم هذا الجهاز (%1$s) إلى حسابك: %2$s.</string>
     <string name="pair_refused_key_registered">يقول هاتفك إن هذا الجهاز (%1$s) مقترن بحسابك بالفعل. اعرض رمزًا جديدًا وامسحه مرة أخرى.</string>
     <string name="pair_refused_other">تعذّر على هاتفك إضافة هذا الجهاز (%1$s). اعرض رمزًا جديدًا وامسحه مرة أخرى.</string>
     <string name="pair_refused_title">لم يضف هاتفك هذا الجهاز (%1$s)</string>

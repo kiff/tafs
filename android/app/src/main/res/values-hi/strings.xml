@@ -946,11 +946,11 @@
     <string name="coach_answer_approve">मंज़ूर करें</string>
     <string name="coach_answer_approve_failed">मंज़ूर करें · यह पूरा नहीं हुआ</string>
     <string name="coach_answer_approved_connected">मंज़ूर · %1$s जुड़ गया</string>
-    <string name="coach_answer_approved_more_below">मंज़ूर · Setup ने नीचे और माँगा</string>
+    <string name="coach_answer_approved_more_below">मंज़ूर · Coach ने नीचे और माँगा</string>
     <string name="coach_answer_approved_short">मंज़ूर</string>
     <string name="coach_answer_approved_title">मंज़ूर · %1$s</string>
     <string name="coach_answer_decline">अस्वीकार करें</string>
-    <string name="coach_answer_declined_again_below">अस्वीकार · Setup ने नीचे फिर माँगा</string>
+    <string name="coach_answer_declined_again_below">अस्वीकार · Coach ने नीचे फिर माँगा</string>
     <string name="coach_answer_declined_short">अस्वीकार</string>
     <string name="coach_answer_declined_title">अस्वीकार · %1$s</string>
     <string name="coach_answer_failed">यह पूरा नहीं हुआ।</string>
@@ -964,8 +964,8 @@
     <string name="coach_answer_signed_in_at">%1$s में साइन इन हुआ</string>
     <string name="coach_answer_signed_in_lower">साइन इन हुआ</string>
     <string name="coach_answer_wrote">आपने अपने शब्दों में उत्तर दिया।</string>
-    <string name="coach_answer_did_not_reach_setup">आपका उत्तर Setup तक नहीं पहुँचा। उस पर फिर टैप करें।</string>
-    <string name="coach_answer_not_reached">आपका उत्तर Setup तक नहीं पहुँचा। %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">आपका उत्तर Coach तक नहीं पहुँचा। उस पर फिर टैप करें।</string>
+    <string name="coach_answer_not_reached">आपका उत्तर Coach तक नहीं पहुँचा। %1$s</string>
     <string name="coach_answered">उत्तर दिया गया।</string>
     <string name="coach_answering">आपका उत्तर भेजा जा रहा है…</string>
     <string name="coach_approval_decline">अस्वीकार करें</string>
@@ -976,7 +976,7 @@
     <string name="coach_ask">Coach से पूछें</string>
     <string name="coach_ask_anything">अपने taf के बारे में कुछ भी पूछें</string>
     <string name="coach_ask_anything_line">नया taf बनाएँ, कोई ऐप जोड़ें, या किसी के काम करने का तरीका बदलें।</string>
-    <string name="coach_ask_not_this_cards">Setup ने इस फ़ोन से कुछ ऐसा हस्ताक्षर करने को कहा जो इस कार्ड का नहीं है। कुछ हस्ताक्षर नहीं हुआ।</string>
+    <string name="coach_ask_not_this_cards">Coach ने इस फ़ोन से कुछ ऐसा हस्ताक्षर करने को कहा जो इस कार्ड का नहीं है। कुछ हस्ताक्षर नहीं हुआ।</string>
     <string name="coach_away">जब आप दूर थे</string>
     <string name="coach_back_width">उसकी चौड़ाई पर लौटें</string>
     <string name="coach_card_answer_not_sent">आपका उत्तर नहीं भेजा गया। %1$s</string>
@@ -1092,8 +1092,8 @@
     <string name="coach_rules_not_shown">नियम नहीं पहुँचे, इसलिए अभी सहमति देने के लिए कुछ नहीं है।</string>
     <string name="coach_send_when_answer_done">इस उत्तर के पूरा होने पर भेजें</string>
     <string name="coach_setting_up">%1$s सेट हो रहा है…</string>
-    <string name="coach_setup_changed_request_see_below">Setup ने यह अनुरोध बदला: नीचे देखें</string>
-    <string name="coach_setup_needs">Setup को चाहिए</string>
+    <string name="coach_setup_changed_request_see_below">Coach ने यह अनुरोध बदला: नीचे देखें</string>
+    <string name="coach_setup_needs">Coach को चाहिए</string>
     <string name="coach_shape_approve_named">%1$s मंज़ूर करें</string>
     <string name="coach_shape_draft_until_approved">मसौदा, जब तक आप उसे बातचीत में मंज़ूर नहीं करते।</string>
     <string name="coach_shape_not_connected">जुड़ा नहीं</string>
@@ -1132,7 +1132,7 @@
     <string name="coach_tools_not_given">Coach के टूल नहीं दिए गए। %1$s</string>
     <string name="coach_tools_not_read">Coach के टूल पढ़े नहीं जा सके। %1$s</string>
     <string name="coach_tools_unknown">KIFF ने Coach के टूल के बारे में उत्तर नहीं दिया। थोड़ी देर में फिर कोशिश करें।</string>
-    <string name="coach_unknown_answer">Setup ने कुछ ऐसा उत्तर दिया जिसे यह ऐप नहीं पढ़ता। ऐप अपडेट करें।</string>
+    <string name="coach_unknown_answer">Coach ने कुछ ऐसा उत्तर दिया जिसे यह ऐप नहीं पढ़ता। ऐप अपडेट करें।</string>
     <string name="coach_waiting_for_app">यदि %1$s का साइन-इन पृष्ठ खुला हो, तो उसे वहीं पूरा करके लौट आएँ।</string>
     <string name="coach_waiting_for_vendor">यदि विक्रेता का साइन-इन पृष्ठ खुला हो, तो उसे वहीं पूरा करके लौट आएँ।</string>
     <string name="coach_what_conversation_about">यह बातचीत किस बारे में है</string>
@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">passkey बनाएँ</string>
     <string name="pair_passkey_why_optional">यह वैकल्पिक है। इसके बिना भी यह %1$s आपके taf दिखाता है, और आप फ़ोन पर मंज़ूर करते हैं।</string>
     <string name="pair_passkey_why_title">इस %1$s के लिए passkey बनाएँ</string>
+    <string name="pair_phone_comes_to">यह %1$s आपके खाते में जुड़ेगा: %2$s।</string>
     <string name="pair_refused_key_registered">आपका फ़ोन कहता है कि यह %1$s आपके खाते से पहले ही जुड़ा है। नया कोड दिखाएँ और फिर स्कैन करें।</string>
     <string name="pair_refused_other">आपका फ़ोन इस %1$s को जोड़ नहीं सका। नया कोड दिखाएँ और फिर स्कैन करें।</string>
     <string name="pair_refused_title">आपके फ़ोन ने इस %1$s को नहीं जोड़ा</string>

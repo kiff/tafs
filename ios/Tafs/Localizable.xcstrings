@@ -234255,259 +234255,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تمت الموافقة · طلب Setup المزيد أدناه"
+            "value": "تمت الموافقة · طلب Coach المزيد أدناه"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Təsdiq edildi · Quraşdırma aşağıda daha çox şey istədi"
+            "value": "Təsdiq edildi · Coach aşağıda daha çox şey istədi"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Одобрено · Setup поиска още по-долу"
+            "value": "Одобрено · Coach поиска още по-долу"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "অনুমোদিত · সেটআপ নিচে আরও চেয়েছে"
+            "value": "অনুমোদিত · Coach নিচে আরও চেয়েছে"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprovat · Configuració ha demanat més a sota"
+            "value": "Aprovat · Coach ha demanat més a sota"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schváleno · Setup se níže ptá na víc"
+            "value": "Schváleno · Coach se níže ptá na víc"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Genehmigt · Setup hat unten nach mehr gefragt"
+            "value": "Genehmigt · Coach hat unten nach mehr gefragt"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approved · Setup asked for more below"
+            "value": "Approved · Coach asked for more below"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprobado · Configuración pidió más abajo"
+            "value": "Aprobado · Coach pidió más abajo"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kinnitatud · Setup küsis allpool rohkem"
+            "value": "Kinnitatud · Coach küsis allpool rohkem"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approuvé · la Configuration demande plus ci-dessous"
+            "value": "Approuvé · Coach demande plus ci-dessous"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אושר · הגדרה ביקשה עוד למטה"
+            "value": "אושר · Coach ביקש עוד למטה"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "मंज़ूर · Setup ने नीचे और माँगा"
+            "value": "मंज़ूर · Coach ने नीचे और माँगा"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odobreno · Setup traži još ispod"
+            "value": "Odobreno · Coach traži još ispod"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jóváhagyva · a Setup lent többet kért"
+            "value": "Jóváhagyva · a Coach lent többet kért"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Հաստատված է · Setup-ը ավելին խնդրեց ստորև"
+            "value": "Հաստատված է · Coach-ը ավելին խնդրեց ստորև"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Disetujui · Setup meminta lagi di bawah"
+            "value": "Disetujui · Coach meminta lagi di bawah"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approvato · la configurazione ha chiesto altro qui sotto"
+            "value": "Approvato · Coach ha chiesto altro qui sotto"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "承認済み・セットアップが下でさらに求めています"
+            "value": "承認済み・Coachが下でさらに求めています"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "დამტკიცებულია · Setup-მა მეტი მოითხოვა ქვემოთ"
+            "value": "დამტკიცებულია · Coach-მა მეტი მოითხოვა ქვემოთ"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "បានអនុម័ត · ការរៀបចំបានសុំបន្ថែមខាងក្រោម"
+            "value": "បានអនុម័ត · Coach បានសុំបន្ថែមខាងក្រោម"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "승인됨 · 구성에서 아래에 추가 요청함"
+            "value": "승인됨 · Coach가 아래에 추가 요청함"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ອະນຸມັດແລ້ວ · ການຕັ້ງຄ່າຂໍເພີ່ມຢູ່ຂ້າງລຸ່ມ"
+            "value": "ອະນຸມັດແລ້ວ · Coach ຂໍເພີ່ມຢູ່ຂ້າງລຸ່ມ"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Patvirtinta · Setup žemiau paprašė daugiau"
+            "value": "Patvirtinta · Coach žemiau paprašė daugiau"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apstiprināts · Setup zemāk lūdza vēl"
+            "value": "Apstiprināts · Coach zemāk lūdza vēl"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Одобрено · Конфигурација побара уште подолу"
+            "value": "Одобрено · Coach побара уште подолу"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Зөвшөөрсөн · Тохируулга доор илүүг хүссэн"
+            "value": "Зөвшөөрсөн · Coach доор илүүг хүссэн"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "स्वीकृत · सेटअपले तल थप मागेको छ"
+            "value": "स्वीकृत · Coach ले तल थप मागेको छ"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Goedgekeurd · Setup vroeg hieronder om meer"
+            "value": "Goedgekeurd · Coach vroeg hieronder om meer"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zatwierdzone · Konfiguracja prosi o więcej poniżej"
+            "value": "Zatwierdzone · Coach prosi o więcej poniżej"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprovado · a Configuração pediu mais abaixo"
+            "value": "Aprovado · o Coach pediu mais abaixo"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprovado · a Configuração pediu mais abaixo"
+            "value": "Aprovado · o Coach pediu mais abaixo"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprobat · Setup a cerut mai mult mai jos"
+            "value": "Aprobat · Coach a cerut mai mult mai jos"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schválené · Setup sa nižšie pýta na viac"
+            "value": "Schválené · Coach sa nižšie pýta na viac"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odobreno · Setup je spodaj vprašal za več"
+            "value": "Odobreno · Coach je spodaj vprašal za več"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Miratuar · Setup kërkoi më shumë më poshtë"
+            "value": "Miratuar · Coach kërkoi më shumë më poshtë"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odobreno · Setup traži još ispod"
+            "value": "Odobreno · Coach traži još ispod"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "อนุมัติแล้ว · การตั้งค่าขอเพิ่มเติมด้านล่าง"
+            "value": "อนุมัติแล้ว · Coach ขอเพิ่มเติมด้านล่าง"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tassyklandy · Setup aşakda has köp zat sorady"
+            "value": "Tassyklandy · Coach aşakda has köp zat sorady"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Onaylandı · Setup aşağıda daha fazlasını istedi"
+            "value": "Onaylandı · Coach aşağıda daha fazlasını istedi"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "منظور · سیٹ اپ نے نیچے مزید مانگا"
+            "value": "منظور · Coach نے نیچے مزید مانگا"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã phê duyệt · Cài đặt xin thêm bên dưới"
+            "value": "Đã phê duyệt · Coach xin thêm bên dưới"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已核准 · 設定在下方要求更多"
+            "value": "已核准 · Coach 在下方要求更多"
           }
         }
       }
@@ -235307,259 +235307,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تم الرفض · سأل Setup مرة أخرى أدناه"
+            "value": "تم الرفض · سأل Coach مرة أخرى أدناه"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rədd edildi · Quraşdırma aşağıda yenidən soruşdu"
+            "value": "Rədd edildi · Coach aşağıda yenidən soruşdu"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отказано · Setup попита отново по-долу"
+            "value": "Отказано · Coach попита отново по-долу"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "প্রত্যাখ্যাত · সেটআপ নিচে আবার জিজ্ঞেস করেছে"
+            "value": "প্রত্যাখ্যাত · Coach নিচে আবার জিজ্ঞেস করেছে"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rebutjat · Configuració ha tornat a preguntar a sota"
+            "value": "Rebutjat · Coach ha tornat a preguntar a sota"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odmítnuto · Setup se níže ptá znovu"
+            "value": "Odmítnuto · Coach se níže ptá znovu"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abgelehnt · Setup hat unten erneut gefragt"
+            "value": "Abgelehnt · Coach hat unten erneut gefragt"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Declined · Setup asked again below"
+            "value": "Declined · Coach asked again below"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rechazado · Configuración volvió a preguntar abajo"
+            "value": "Rechazado · Coach volvió a preguntar abajo"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tagasi lükatud · Setup küsis allpool uuesti"
+            "value": "Tagasi lükatud · Coach küsis allpool uuesti"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refusé · la Configuration redemande ci-dessous"
+            "value": "Refusé · Coach redemande ci-dessous"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "נדחה · הגדרה שאלה שוב למטה"
+            "value": "נדחה · Coach שאל שוב למטה"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "अस्वीकार · Setup ने नीचे फिर माँगा"
+            "value": "अस्वीकार · Coach ने नीचे फिर माँगा"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odbijeno · Setup ponovno pita ispod"
+            "value": "Odbijeno · Coach ponovno pita ispod"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elutasítva · a Setup lent újra kérdezett"
+            "value": "Elutasítva · a Coach lent újra kérdezett"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Մերժված է · Setup-ը նորից խնդրեց ստորև"
+            "value": "Մերժված է · Coach-ը նորից խնդրեց ստորև"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ditolak · Setup bertanya lagi di bawah"
+            "value": "Ditolak · Coach bertanya lagi di bawah"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rifiutato · la configurazione ha chiesto di nuovo qui sotto"
+            "value": "Rifiutato · Coach ha chiesto di nuovo qui sotto"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "辞退・セットアップが下で再度求めています"
+            "value": "辞退・Coachが下で再度求めています"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "უარყოფილია · Setup-მა ისევ მოითხოვა ქვემოთ"
+            "value": "უარყოფილია · Coach-მა ისევ მოითხოვა ქვემოთ"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "បានបដិសេធ · ការរៀបចំបានសួរម្តងទៀតខាងក្រោម"
+            "value": "បានបដិសេធ · Coach បានសួរម្តងទៀតខាងក្រោម"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "거부됨 · 구성에서 아래에 다시 요청함"
+            "value": "거부됨 · Coach가 아래에 다시 요청함"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ປະຕິເສດແລ້ວ · ການຕັ້ງຄ່າຖາມອີກຢູ່ຂ້າງລຸ່ມ"
+            "value": "ປະຕິເສດແລ້ວ · Coach ຖາມອີກຢູ່ຂ້າງລຸ່ມ"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atsisakyta · Setup žemiau paklausė dar kartą"
+            "value": "Atsisakyta · Coach žemiau paklausė dar kartą"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noraidīts · Setup zemāk jautāja vēlreiz"
+            "value": "Noraidīts · Coach zemāk jautāja vēlreiz"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Одбиено · Конфигурација праша повторно подолу"
+            "value": "Одбиено · Coach праша повторно подолу"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Татгалзсан · Тохируулга доор дахин асуусан"
+            "value": "Татгалзсан · Coach доор дахин асуусан"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "अस्वीकृत · सेटअपले तल फेरि सोध्यो"
+            "value": "अस्वीकृत · Coach ले तल फेरि सोध्यो"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afgewezen · Setup vroeg het hieronder opnieuw"
+            "value": "Afgewezen · Coach vroeg het hieronder opnieuw"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odrzucono · Konfiguracja pyta ponownie poniżej"
+            "value": "Odrzucono · Coach pyta ponownie poniżej"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recusado · a Configuração voltou a pedir abaixo"
+            "value": "Recusado · o Coach voltou a pedir abaixo"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recusado · a Configuração voltou a pedir abaixo"
+            "value": "Recusado · o Coach voltou a pedir abaixo"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refuzat · Setup a întrebat din nou mai jos"
+            "value": "Refuzat · Coach a întrebat din nou mai jos"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odmietnuté · Setup sa nižšie pýta znova"
+            "value": "Odmietnuté · Coach sa nižšie pýta znova"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zavrnjeno · Setup je spodaj vprašal znova"
+            "value": "Zavrnjeno · Coach je spodaj vprašal znova"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Refuzuar · Setup kërkoi sërish më poshtë"
+            "value": "Refuzuar · Coach kërkoi sërish më poshtë"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odbijeno · Setup ponovo pita ispod"
+            "value": "Odbijeno · Coach ponovo pita ispod"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ปฏิเสธแล้ว · การตั้งค่าถามอีกครั้งด้านล่าง"
+            "value": "ปฏิเสธแล้ว · Coach ถามอีกครั้งด้านล่าง"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ret edildi · Setup aşakda täzeden sorady"
+            "value": "Ret edildi · Coach aşakda täzeden sorady"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reddedildi · Setup aşağıda tekrar sordu"
+            "value": "Reddedildi · Coach aşağıda tekrar sordu"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "مسترد · سیٹ اپ نے نیچے دوبارہ پوچھا"
+            "value": "مسترد · Coach نے نیچے دوبارہ پوچھا"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã từ chối · Cài đặt hỏi lại bên dưới"
+            "value": "Đã từ chối · Coach hỏi lại bên dưới"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已拒絕 · 設定在下方再次詢問"
+            "value": "已拒絕 · Coach 在下方再次詢問"
           }
         }
       }
@@ -238989,259 +238989,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يصل ردك إلى Setup. اضغط عليه مرة أخرى."
+            "value": "لم يصل ردك إلى Coach. اضغط عليه مرة أخرى."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cavabınız Quraşdırmaya çatmadı. Yenidən toxunun."
+            "value": "Cavabınız Coach-a çatmadı. Yenidən toxunun."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отговорът ви не стигна до Setup. Докоснете го отново."
+            "value": "Отговорът ви не стигна до Coach. Докоснете го отново."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আপনার উত্তর সেটআপে পৌঁছায়নি। আবার ট্যাপ করুন।"
+            "value": "আপনার উত্তর Coach-এর কাছে পৌঁছায়নি। আবার ট্যাপ করুন।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "La teva resposta no ha arribat a Configuració. Torna a tocar-la."
+            "value": "La teva resposta no ha arribat a Coach. Torna a tocar-la."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaše odpověď se do Setup nedostala. Klepněte na ni znovu."
+            "value": "Vaše odpověď se ke Coachovi nedostala. Klepněte na ni znovu."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Antwort hat Setup nicht erreicht. Tippe noch einmal darauf."
+            "value": "Deine Antwort hat Coach nicht erreicht. Tippe noch einmal darauf."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your answer didn't reach Setup. Tap it again."
+            "value": "Your answer didn't reach Coach. Tap it again."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu respuesta no llegó a Configuración. Vuelve a tocarla."
+            "value": "Tu respuesta no llegó a Coach. Vuelve a tocarla."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sinu vastus ei jõudnud Setupini. Puuduta seda uuesti."
+            "value": "Sinu vastus ei jõudnud Coachini. Puuduta seda uuesti."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre réponse n'est pas parvenue à la Configuration. Touchez-la à nouveau."
+            "value": "Votre réponse n'est pas parvenue à Coach. Touchez-la à nouveau."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "התשובה שלך לא הגיעה להגדרה. יש ללחוץ שוב."
+            "value": "התשובה שלך לא הגיעה ל-Coach. יש ללחוץ שוב."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपका उत्तर Setup तक नहीं पहुँचा। उस पर फिर टैप करें।"
+            "value": "आपका उत्तर Coach तक नहीं पहुँचा। उस पर फिर टैप करें।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaš odgovor nije stigao do Setupa. Dodirnite ga ponovno."
+            "value": "Vaš odgovor nije stigao do Coacha. Dodirnite ga ponovno."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A válaszod nem jutott el a Setupig. Koppints rá újra."
+            "value": "A válaszod nem jutott el a Coachig. Koppints rá újra."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ձեր պատասխանը Setup-ին չհասավ։ Հպեք նորից։"
+            "value": "Ձեր պատասխանը Coach-ին չհասավ։ Հպեք նորից։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jawaban Anda tidak sampai ke Setup. Ketuk lagi."
+            "value": "Jawaban Anda tidak sampai ke Coach. Ketuk lagi."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La tua risposta non ha raggiunto la configurazione. Toccala di nuovo."
+            "value": "La tua risposta non ha raggiunto Coach. Toccala di nuovo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "回答がセットアップに届きませんでした。もう一度タップしてください。"
+            "value": "回答がCoachに届きませんでした。もう一度タップしてください。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "თქვენი პასუხი Setup-ს არ მიუღწევია. შეეხეთ ხელახლა."
+            "value": "თქვენი პასუხი Coach-ს არ მიუღწევია. შეეხეთ ხელახლა."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ចម្លើយរបស់អ្នកមិនបានទៅដល់ការរៀបចំទេ។ ចុចវាម្តងទៀត។"
+            "value": "ចម្លើយរបស់អ្នកមិនបានទៅដល់ Coach ទេ។ ចុចវាម្តងទៀត។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "답변이 구성에 전달되지 않았습니다. 다시 누르세요."
+            "value": "답변이 Coach에게 전달되지 않았습니다. 다시 누르세요."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ຄຳຕອບຂອງທ່ານບໍ່ເຖິງການຕັ້ງຄ່າ. ແຕະມັນອີກ."
+            "value": "ຄຳຕອບຂອງທ່ານບໍ່ເຖິງ Coach. ແຕະມັນອີກ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jūsų atsakymas nepasiekė Setup. Palieskite jį dar kartą."
+            "value": "Jūsų atsakymas nepasiekė Coach. Palieskite jį dar kartą."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tava atbilde nesasniedza Setup. Pieskaries tai vēlreiz."
+            "value": "Tava atbilde nesasniedza Coach. Pieskaries tai vēlreiz."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Твојот одговор не стигна до Конфигурација. Допри го повторно."
+            "value": "Твојот одговор не стигна до Coach. Допри го повторно."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Таны хариу Тохируулгад хүрсэнгүй. Дахин товшино уу."
+            "value": "Таны хариу Coach-д хүрсэнгүй. Дахин товшино уу."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "तपाईंको जवाफ सेटअपमा पुगेन। फेरि ट्याप गर्नुहोस्।"
+            "value": "तपाईंको जवाफ Coach मा पुगेन। फेरि ट्याप गर्नुहोस्।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je antwoord heeft Setup niet bereikt. Tik er nogmaals op."
+            "value": "Je antwoord heeft Coach niet bereikt. Tik er nogmaals op."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Twoja odpowiedź nie dotarła do Konfiguracji. Dotknij jej ponownie."
+            "value": "Twoja odpowiedź nie dotarła do Coacha. Dotknij jej ponownie."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A sua resposta não chegou à Configuração. Toque novamente."
+            "value": "A sua resposta não chegou ao Coach. Toque novamente."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A sua resposta não chegou à Configuração. Toque novamente."
+            "value": "A sua resposta não chegou ao Coach. Toque novamente."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Răspunsul dvs. nu a ajuns la Setup. Atingeți-l din nou."
+            "value": "Răspunsul dvs. nu a ajuns la Coach. Atingeți-l din nou."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaša odpoveď sa do Setup nedostala. Ťuknite na ňu znova."
+            "value": "Vaša odpoveď sa ku Coachovi nedostala. Ťuknite na ňu znova."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaš odgovor ni prišel do Setup. Tapnite ga znova."
+            "value": "Vaš odgovor ni prišel do Coacha. Tapnite ga znova."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Përgjigjja juaj nuk arriti te Setup. Prekeni sërish."
+            "value": "Përgjigjja juaj nuk arriti te Coach. Prekeni sërish."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaš odgovor nije stigao do Setupa. Dodirnite ga ponovo."
+            "value": "Vaš odgovor nije stigao do Coacha. Dodirnite ga ponovo."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "คำตอบของคุณไปไม่ถึงการตั้งค่า แตะอีกครั้ง"
+            "value": "คำตอบของคุณไปไม่ถึง Coach แตะอีกครั้ง"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jogabyňyz Setup-a ýetmedi. Ýene bir gezek basyň."
+            "value": "Jogabyňyz Coach-a ýetmedi. Ýene bir gezek basyň."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yanıtınız Setup'a ulaşmadı. Tekrar dokunun."
+            "value": "Yanıtınız Coach'a ulaşmadı. Tekrar dokunun."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "آپ کا جواب سیٹ اپ تک نہیں پہنچا۔ اسے دوبارہ ٹیپ کریں۔"
+            "value": "آپ کا جواب Coach تک نہیں پہنچا۔ اسے دوبارہ ٹیپ کریں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Câu trả lời của bạn chưa đến được Cài đặt. Hãy chạm lại."
+            "value": "Câu trả lời của bạn chưa đến được Coach. Hãy chạm lại."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "您的回覆未傳達至設定。請再輕點一次。"
+            "value": "您的回覆未傳達至 Coach。請再輕點一次。"
           }
         }
       }
@@ -239252,259 +239252,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يصل ردك إلى Setup. %1$@"
+            "value": "لم يصل ردك إلى Coach. %1$@"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cavabınız Quraşdırmaya çatmadı. %1$@"
+            "value": "Cavabınız Coach-a çatmadı. %1$@"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отговорът ви не стигна до Setup. %1$@"
+            "value": "Отговорът ви не стигна до Coach. %1$@"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আপনার উত্তর সেটআপে পৌঁছায়নি। %1$@"
+            "value": "আপনার উত্তর Coach-এর কাছে পৌঁছায়নি। %1$@"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "La teva resposta no ha arribat a Configuració. %1$@"
+            "value": "La teva resposta no ha arribat a Coach. %1$@"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaše odpověď se do Setup nedostala. %1$@"
+            "value": "Vaše odpověď se ke Coachovi nedostala. %1$@"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Antwort hat Setup nicht erreicht. %1$@"
+            "value": "Deine Antwort hat Coach nicht erreicht. %1$@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your answer didn't reach Setup. %1$@"
+            "value": "Your answer didn't reach Coach. %1$@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu respuesta no llegó a Configuración. %1$@"
+            "value": "Tu respuesta no llegó a Coach. %1$@"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sinu vastus ei jõudnud Setupini. %1$@"
+            "value": "Sinu vastus ei jõudnud Coachini. %1$@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre réponse n'est pas parvenue à la Configuration. %1$@"
+            "value": "Votre réponse n'est pas parvenue à Coach. %1$@"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "התשובה שלך לא הגיעה להגדרה. %1$@"
+            "value": "התשובה שלך לא הגיעה ל-Coach. %1$@"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "आपका उत्तर Setup तक नहीं पहुँचा। %1$@"
+            "value": "आपका उत्तर Coach तक नहीं पहुँचा। %1$@"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaš odgovor nije stigao do Setupa. %1$@"
+            "value": "Vaš odgovor nije stigao do Coacha. %1$@"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A válaszod nem jutott el a Setupig. %1$@"
+            "value": "A válaszod nem jutott el a Coachig. %1$@"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ձեր պատասխանը Setup-ին չհասավ։ %1$@"
+            "value": "Ձեր պատասխանը Coach-ին չհասավ։ %1$@"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jawaban Anda tidak sampai ke Setup. %1$@"
+            "value": "Jawaban Anda tidak sampai ke Coach. %1$@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La tua risposta non ha raggiunto la configurazione. %1$@"
+            "value": "La tua risposta non ha raggiunto Coach. %1$@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "回答がセットアップに届きませんでした。%1$@"
+            "value": "回答がCoachに届きませんでした。%1$@"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "თქვენი პასუხი Setup-ს არ მიუღწევია. %1$@"
+            "value": "თქვენი პასუხი Coach-ს არ მიუღწევია. %1$@"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ចម្លើយរបស់អ្នកមិនបានទៅដល់ការរៀបចំទេ។ %1$@"
+            "value": "ចម្លើយរបស់អ្នកមិនបានទៅដល់ Coach ទេ។ %1$@"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "답변이 구성에 전달되지 않았습니다. %1$@"
+            "value": "답변이 Coach에게 전달되지 않았습니다. %1$@"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ຄຳຕອບຂອງທ່ານບໍ່ເຖິງການຕັ້ງຄ່າ. %1$@"
+            "value": "ຄຳຕອບຂອງທ່ານບໍ່ເຖິງ Coach. %1$@"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jūsų atsakymas nepasiekė Setup. %1$@"
+            "value": "Jūsų atsakymas nepasiekė Coach. %1$@"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tava atbilde nesasniedza Setup. %1$@"
+            "value": "Tava atbilde nesasniedza Coach. %1$@"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Твојот одговор не стигна до Конфигурација. %1$@"
+            "value": "Твојот одговор не стигна до Coach. %1$@"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Таны хариу Тохируулгад хүрсэнгүй. %1$@"
+            "value": "Таны хариу Coach-д хүрсэнгүй. %1$@"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "तपाईंको जवाफ सेटअपमा पुगेन। %1$@"
+            "value": "तपाईंको जवाफ Coach मा पुगेन। %1$@"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je antwoord heeft Setup niet bereikt. %1$@"
+            "value": "Je antwoord heeft Coach niet bereikt. %1$@"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Twoja odpowiedź nie dotarła do Konfiguracji. %1$@"
+            "value": "Twoja odpowiedź nie dotarła do Coacha. %1$@"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A sua resposta não chegou à Configuração. %1$@"
+            "value": "A sua resposta não chegou ao Coach. %1$@"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A sua resposta não chegou à Configuração. %1$@"
+            "value": "A sua resposta não chegou ao Coach. %1$@"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Răspunsul dvs. nu a ajuns la Setup. %1$@"
+            "value": "Răspunsul dvs. nu a ajuns la Coach. %1$@"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaša odpoveď sa do Setup nedostala. %1$@"
+            "value": "Vaša odpoveď sa ku Coachovi nedostala. %1$@"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaš odgovor ni prišel do Setup. %1$@"
+            "value": "Vaš odgovor ni prišel do Coacha. %1$@"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Përgjigjja juaj nuk arriti te Setup. %1$@"
+            "value": "Përgjigjja juaj nuk arriti te Coach. %1$@"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vaš odgovor nije stigao do Setupa. %1$@"
+            "value": "Vaš odgovor nije stigao do Coacha. %1$@"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "คำตอบของคุณไปไม่ถึงการตั้งค่า %1$@"
+            "value": "คำตอบของคุณไปไม่ถึง Coach %1$@"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jogabyňyz Setup-a ýetmedi. %1$@"
+            "value": "Jogabyňyz Coach-a ýetmedi. %1$@"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yanıtınız Setup'a ulaşmadı. %1$@"
+            "value": "Yanıtınız Coach'a ulaşmadı. %1$@"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "آپ کا جواب سیٹ اپ تک نہیں پہنچا۔ %1$@"
+            "value": "آپ کا جواب Coach تک نہیں پہنچا۔ %1$@"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Câu trả lời của bạn chưa đến được Cài đặt. %1$@"
+            "value": "Câu trả lời của bạn chưa đến được Coach. %1$@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "您的回覆未傳達至設定。%1$@"
+            "value": "您的回覆未傳達至 Coach。%1$@"
           }
         }
       }
@@ -242145,259 +242145,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "طلب Setup من هذا الهاتف توقيع شيء ليس من هذه الـ Card. لم يُوقَّع شيء."
+            "value": "طلب Coach من هذا الهاتف توقيع شيء ليس من هذه الـ Card. لم يُوقَّع شيء."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quraşdırma bu telefondan bu kartın olmayan bir şeyi imzalamağı xahiş etdi. Heç nə imzalanmadı."
+            "value": "Coach bu telefondan bu kartın olmayan bir şeyi imzalamağı xahiş etdi. Heç nə imzalanmadı."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup помоли този телефон да подпише нещо, което не е от тази карта. Нищо не беше подписано."
+            "value": "Coach помоли този телефон да подпише нещо, което не е от тази карта. Нищо не беше подписано."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "সেটআপ এই ফোনকে এমন কিছু সই করতে বলেছে যা এই কার্ডের নয়। কিছু সই হয়নি।"
+            "value": "Coach এই ফোনকে এমন কিছু সই করতে বলেছে যা এই কার্ডের নয়। কিছু সই হয়নি।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configuració ha demanat a aquest telèfon que signés una cosa que no és d'aquest card. No s'ha signat res."
+            "value": "Coach ha demanat a aquest telèfon que signés una cosa que no és d'aquest card. No s'ha signat res."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup požádal tento telefon, aby podepsal něco, co nepatří k této kartě. Nic se nepodepsalo."
+            "value": "Coach požádal tento telefon, aby podepsal něco, co nepatří k této kartě. Nic se nepodepsalo."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup hat dieses Telefon gebeten, etwas zu signieren, das nicht zu dieser Karte gehört. Es wurde nichts signiert."
+            "value": "Coach hat dieses Telefon gebeten, etwas zu signieren, das nicht zu dieser Karte gehört. Es wurde nichts signiert."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup asked this phone to sign something that isn't this card's. Nothing was signed."
+            "value": "Coach asked this phone to sign something that isn't this card's. Nothing was signed."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configuración pidió a este teléfono firmar algo que no es de esta tarjeta. No se firmó nada."
+            "value": "Coach pidió a este teléfono firmar algo que no es de esta tarjeta. No se firmó nada."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup palus sellel telefonil allkirjastada midagi, mis pole selle kaardi oma. Midagi ei allkirjastatud."
+            "value": "Coach palus sellel telefonil allkirjastada midagi, mis pole selle kaardi oma. Midagi ei allkirjastatud."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La Configuration a demandé à ce téléphone de signer quelque chose qui n'appartient pas à cette fiche. Rien n'a été signé."
+            "value": "Coach a demandé à ce téléphone de signer quelque chose qui n'appartient pas à cette fiche. Rien n'a été signé."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "ההגדרה ביקשה מהטלפון הזה לחתום על משהו שאינו של הכרטיס הזה. שום דבר לא נחתם."
+            "value": "Coach ביקש מהטלפון הזה לחתום על משהו שאינו של הכרטיס הזה. שום דבר לא נחתם."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup ने इस फ़ोन से कुछ ऐसा हस्ताक्षर करने को कहा जो इस कार्ड का नहीं है। कुछ हस्ताक्षर नहीं हुआ।"
+            "value": "Coach ने इस फ़ोन से कुछ ऐसा हस्ताक्षर करने को कहा जो इस कार्ड का नहीं है। कुछ हस्ताक्षर नहीं हुआ।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup je tražio da ovaj telefon potpiše nešto što nije od ove kartice. Ništa nije potpisano."
+            "value": "Coach je tražio da ovaj telefon potpiše nešto što nije od ove kartice. Ništa nije potpisano."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Setup arra kérte ezt a telefont, hogy írjon alá valamit, ami nem ehhez a kártyához tartozik. Semmi sem lett aláírva."
+            "value": "A Coach arra kérte ezt a telefont, hogy írjon alá valamit, ami nem ehhez a kártyához tartozik. Semmi sem lett aláírva."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup-ը խնդրեց այս հեռախոսից ստորագրել մի բան, որ այս քարտինը չէ։ Ոչինչ չստորագրվեց։"
+            "value": "Coach-ը խնդրեց այս հեռախոսից ստորագրել մի բան, որ այս քարտինը չէ։ Ոչինչ չստորագրվեց։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup meminta ponsel ini menandatangani sesuatu yang bukan milik kartu ini. Tidak ada yang ditandatangani."
+            "value": "Coach meminta ponsel ini menandatangani sesuatu yang bukan milik kartu ini. Tidak ada yang ditandatangani."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La configurazione ha chiesto a questo telefono di firmare qualcosa che non appartiene a questa scheda. Non è stato firmato nulla."
+            "value": "Coach ha chiesto a questo telefono di firmare qualcosa che non appartiene a questa scheda. Non è stato firmato nulla."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "セットアップがこのカードのものではない内容への署名をこのスマートフォンに求めました。何も署名されていません。"
+            "value": "Coachがこのカードのものではない内容への署名をこのスマートフォンに求めました。何も署名されていません。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup-მა ამ ტელეფონს სთხოვა ისეთის ხელმოწერა, რაც ამ ბარათისა არ არის. არაფერს მოეწერა ხელი."
+            "value": "Coach-მა ამ ტელეფონს სთხოვა ისეთის ხელმოწერა, რაც ამ ბარათისა არ არის. არაფერს მოეწერა ხელი."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ការរៀបចំបានសុំទូរសព្ទនេះឱ្យចុះហត្ថលេខាលើអ្វីដែលមិនមែនជារបស់កាតនេះ។ គ្មានអ្វីត្រូវបានចុះហត្ថលេខាទេ។"
+            "value": "Coach បានសុំទូរសព្ទនេះឱ្យចុះហត្ថលេខាលើអ្វីដែលមិនមែនជារបស់កាតនេះ។ គ្មានអ្វីត្រូវបានចុះហត្ថលេខាទេ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "구성에서 이 휴대폰에 이 카드가 아닌 것에 서명해 달라고 요청했습니다. 서명된 것은 없습니다."
+            "value": "Coach가 이 휴대폰에 이 카드가 아닌 것에 서명해 달라고 요청했습니다. 서명된 것은 없습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ການຕັ້ງຄ່າຂໍໃຫ້ໂທລະສັບນີ້ລົງລາຍເຊັນສິ່ງທີ່ບໍ່ແມ່ນຂອງ Card ນີ້. ບໍ່ໄດ້ລົງລາຍເຊັນຫຍັງ."
+            "value": "Coach ຂໍໃຫ້ໂທລະສັບນີ້ລົງລາຍເຊັນສິ່ງທີ່ບໍ່ແມ່ນຂອງ Card ນີ້. ບໍ່ໄດ້ລົງລາຍເຊັນຫຍັງ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup paprašė šio telefono pasirašyti tai, kas nepriklauso šiai kortelei. Niekas nepasirašyta."
+            "value": "Coach paprašė šio telefono pasirašyti tai, kas nepriklauso šiai kortelei. Niekas nepasirašyta."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup lūdza šim tālrunim parakstīt kaut ko, kas neattiecas uz šo kartīti. Nekas netika parakstīts."
+            "value": "Coach lūdza šim tālrunim parakstīt kaut ko, kas neattiecas uz šo kartīti. Nekas netika parakstīts."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Конфигурација побара од овој телефон да потпише нешто што не е на овој Card. Ништо не е потпишано."
+            "value": "Coach побара од овој телефон да потпише нешто што не е на овој Card. Ништо не е потпишано."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тохируулга энэ утсанд энэ картынх биш зүйлд гарын үсэг зурахыг хүссэн. Юуд ч гарын үсэг зураагүй."
+            "value": "Coach энэ утсанд энэ картынх биш зүйлд гарын үсэг зурахыг хүссэн. Юуд ч гарын үсэг зураагүй."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "सेटअपले यो फोनलाई यो कार्डको नभएको कुरामा हस्ताक्षर गर्न भन्यो। केहीमा हस्ताक्षर गरिएन।"
+            "value": "Coach ले यो फोनलाई यो कार्डको नभएको कुरामा हस्ताक्षर गर्न भन्यो। केहीमा हस्ताक्षर गरिएन।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup vroeg deze telefoon iets te ondertekenen dat niet bij deze kaart hoort. Er is niets ondertekend."
+            "value": "Coach vroeg deze telefoon iets te ondertekenen dat niet bij deze kaart hoort. Er is niets ondertekend."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Konfiguracja poprosiła ten telefon o podpisanie czegoś, co nie należy do tej karty. Nic nie zostało podpisane."
+            "value": "Coach poprosił ten telefon o podpisanie czegoś, co nie należy do tej karty. Nic nie zostało podpisane."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Configuração pediu a este telefone para assinar algo que não pertence a este cartão. Nada foi assinado."
+            "value": "O Coach pediu a este telefone para assinar algo que não pertence a este cartão. Nada foi assinado."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Configuração pediu a este telefone para assinar algo que não pertence a este cartão. Nada foi assinado."
+            "value": "O Coach pediu a este telefone para assinar algo que não pertence a este cartão. Nada foi assinado."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup i-a cerut acestui telefon să semneze ceva ce nu ține de acest card. Nu s-a semnat nimic."
+            "value": "Coach i-a cerut acestui telefon să semneze ceva ce nu ține de acest card. Nu s-a semnat nimic."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup požiadal tento telefón, aby podpísal niečo, čo nepatrí k tejto karte. Nič sa nepodpísalo."
+            "value": "Coach požiadal tento telefón, aby podpísal niečo, čo nepatrí k tejto karte. Nič sa nepodpísalo."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup je ta telefon prosil, naj podpiše nekaj, kar ne pripada tej kartici. Nič ni bilo podpisano."
+            "value": "Coach je ta telefon prosil, naj podpiše nekaj, kar ne pripada tej kartici. Nič ni bilo podpisano."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup i kërkoi këtij telefoni të nënshkruajë diçka që nuk është e kësaj karte. Asgjë nuk u nënshkrua."
+            "value": "Coach i kërkoi këtij telefoni të nënshkruajë diçka që nuk është e kësaj karte. Asgjë nuk u nënshkrua."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup je tražio da ovaj telefon potpiše nešto što nije od ove kartice. Ništa nije potpisano."
+            "value": "Coach je tražio da ovaj telefon potpiše nešto što nije od ove kartice. Ništa nije potpisano."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การตั้งค่าขอให้โทรศัพท์เครื่องนี้ลงนามสิ่งที่ไม่ใช่ของการ์ดนี้ ยังไม่มีอะไรถูกลงนาม"
+            "value": "Coach ขอให้โทรศัพท์เครื่องนี้ลงนามสิ่งที่ไม่ใช่ของการ์ดนี้ ยังไม่มีอะไรถูกลงนาม"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup bu telefondan bu kartyňky bolmadyk bir zada gol çekmegi sorady. Hiç zat gol çekilmedi."
+            "value": "Coach bu telefondan bu kartyňky bolmadyk bir zada gol çekmegi sorady. Hiç zat gol çekilmedi."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup bu telefondan, bu kartın olmayan bir şeyi imzalamasını istedi. Hiçbir şey imzalanmadı."
+            "value": "Coach bu telefondan, bu kartın olmayan bir şeyi imzalamasını istedi. Hiçbir şey imzalanmadı."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "سیٹ اپ نے اس فون سے ایسی چیز پر دستخط مانگے جو اس Card کی نہیں۔ کچھ دستخط نہیں ہوا۔"
+            "value": "Coach نے اس فون سے ایسی چیز پر دستخط مانگے جو اس Card کی نہیں۔ کچھ دستخط نہیں ہوا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cài đặt đã yêu cầu điện thoại này ký một thứ không thuộc về Card này. Chưa có gì được ký."
+            "value": "Coach đã yêu cầu điện thoại này ký một thứ không thuộc về Card này. Chưa có gì được ký."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "設定要求這部手機簽署不屬於這張卡片的內容。未簽署任何項目。"
+            "value": "Coach 要求這部手機簽署不屬於這張卡片的內容。未簽署任何項目。"
           }
         }
       }
@@ -272653,259 +272653,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "غيّر Setup هذا الطلب: انظر أدناه"
+            "value": "غيّر Coach هذا الطلب: انظر أدناه"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quraşdırma bu sorğunu dəyişdi: aşağıya baxın"
+            "value": "Coach bu sorğunu dəyişdi: aşağıya baxın"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup промени тази заявка: вижте по-долу"
+            "value": "Coach промени тази заявка: вижте по-долу"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "সেটআপ এই অনুরোধ বদলেছে: নিচে দেখুন"
+            "value": "Coach এই অনুরোধ বদলেছে: নিচে দেখুন"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configuració ha canviat aquesta sol·licitud: mira a sota"
+            "value": "Coach ha canviat aquesta sol·licitud: mira a sota"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup tuto žádost změnil: viz níže"
+            "value": "Coach tuto žádost změnil: viz níže"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup hat diese Anfrage geändert: siehe unten"
+            "value": "Coach hat diese Anfrage geändert: siehe unten"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup changed this request: see below"
+            "value": "Coach changed this request: see below"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configuración cambió esta solicitud: mira abajo"
+            "value": "Coach cambió esta solicitud: mira abajo"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup muutis seda päringut: vaata allpool"
+            "value": "Coach muutis seda päringut: vaata allpool"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La Configuration a modifié cette demande : voir ci-dessous"
+            "value": "Coach a modifié cette demande : voir ci-dessous"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "הגדרה שינתה את הבקשה הזו: ראו למטה"
+            "value": "Coach שינה את הבקשה הזו: ראו למטה"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup ने यह अनुरोध बदला: नीचे देखें"
+            "value": "Coach ने यह अनुरोध बदला: नीचे देखें"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup je promijenio ovaj zahtjev: vidi ispod"
+            "value": "Coach je promijenio ovaj zahtjev: vidi ispod"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Setup módosította ezt a kérést: lásd lent"
+            "value": "A Coach módosította ezt a kérést: lásd lent"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup-ը փոխեց այս հարցումը․ տես ստորև"
+            "value": "Coach-ը փոխեց այս հարցումը․ տես ստորև"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup mengubah permintaan ini: lihat di bawah"
+            "value": "Coach mengubah permintaan ini: lihat di bawah"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La configurazione ha modificato questa richiesta: vedi qui sotto"
+            "value": "Coach ha modificato questa richiesta: vedi qui sotto"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "セットアップがこのリクエストを変更しました：下を参照"
+            "value": "Coachがこのリクエストを変更しました：下を参照"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup-მა ეს მოთხოვნა შეცვალა: იხილეთ ქვემოთ"
+            "value": "Coach-მა ეს მოთხოვნა შეცვალა: იხილეთ ქვემოთ"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ការរៀបចំបានផ្លាស់ប្តូរសំណើនេះ៖ មើលខាងក្រោម"
+            "value": "Coach បានផ្លាស់ប្តូរសំណើនេះ៖ មើលខាងក្រោម"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "구성에서 이 요청을 바꿨습니다: 아래를 보세요"
+            "value": "Coach가 이 요청을 바꿨습니다: 아래를 보세요"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ການຕັ້ງຄ່າປ່ຽນຄຳຂໍນີ້: ເບິ່ງຂ້າງລຸ່ມ"
+            "value": "Coach ປ່ຽນຄຳຂໍນີ້: ເບິ່ງຂ້າງລຸ່ມ"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup pakeitė šią užklausą: žr. žemiau"
+            "value": "Coach pakeitė šią užklausą: žr. žemiau"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup mainīja šo pieprasījumu: skaties zemāk"
+            "value": "Coach mainīja šo pieprasījumu: skaties zemāk"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Конфигурација го промени ова барање: види подолу"
+            "value": "Coach го промени ова барање: види подолу"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тохируулга энэ хүсэлтийг өөрчилсөн: доороос харна уу"
+            "value": "Coach энэ хүсэлтийг өөрчилсөн: доороос харна уу"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "सेटअपले यो अनुरोध परिवर्तन गर्‍यो: तल हेर्नुहोस्"
+            "value": "Coach ले यो अनुरोध परिवर्तन गर्‍यो: तल हेर्नुहोस्"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup heeft dit verzoek gewijzigd: zie hieronder"
+            "value": "Coach heeft dit verzoek gewijzigd: zie hieronder"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Konfiguracja zmieniła tę prośbę: zobacz poniżej"
+            "value": "Coach zmienił tę prośbę: zobacz poniżej"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Configuração alterou este pedido: veja abaixo"
+            "value": "O Coach alterou este pedido: veja abaixo"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Configuração alterou este pedido: veja abaixo"
+            "value": "O Coach alterou este pedido: veja abaixo"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup a schimbat această solicitare: vedeți mai jos"
+            "value": "Coach a schimbat această solicitare: vedeți mai jos"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup túto žiadosť zmenil: pozrite nižšie"
+            "value": "Coach túto žiadosť zmenil: pozrite nižšie"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup je spremenil to zahtevo: glejte spodaj"
+            "value": "Coach je spremenil to zahtevo: glejte spodaj"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup e ndryshoi këtë kërkesë: shihni më poshtë"
+            "value": "Coach e ndryshoi këtë kërkesë: shihni më poshtë"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup je promenio ovaj zahtev: vidi ispod"
+            "value": "Coach je promenio ovaj zahtev: vidi ispod"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การตั้งค่าเปลี่ยนคำขอนี้: ดูด้านล่าง"
+            "value": "Coach เปลี่ยนคำขอนี้: ดูด้านล่าง"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup bu haýyşy üýtgetdi: aşagy görüň"
+            "value": "Coach bu haýyşy üýtgetdi: aşagy görüň"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup bu isteği değiştirdi: aşağıya bakın"
+            "value": "Coach bu isteği değiştirdi: aşağıya bakın"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "سیٹ اپ نے یہ درخواست بدل دی: نیچے دیکھیں"
+            "value": "Coach نے یہ درخواست بدل دی: نیچے دیکھیں"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cài đặt đã sửa yêu cầu này: xem bên dưới"
+            "value": "Coach đã sửa yêu cầu này: xem bên dưới"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "設定已變更此請求：請見下方"
+            "value": "Coach 已變更此請求：請見下方"
           }
         }
       }
@@ -272916,259 +272916,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يحتاج Setup إلى"
+            "value": "يحتاج Coach إلى"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quraşdırma tələb edir"
+            "value": "Coach-a lazımdır"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup се нуждае от"
+            "value": "Coach се нуждае от"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "সেটআপের যা দরকার"
+            "value": "Coach-এর যা দরকার"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configuració necessita"
+            "value": "Coach necessita"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup potřebuje"
+            "value": "Coach potřebuje"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup braucht"
+            "value": "Coach braucht"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup needs"
+            "value": "Coach needs"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configuración necesita"
+            "value": "Coach necesita"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup vajab"
+            "value": "Coach vajab"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La Configuration demande"
+            "value": "Coach demande"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "ההגדרה צריכה"
+            "value": "Coach צריך"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup को चाहिए"
+            "value": "Coach को चाहिए"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setupu treba"
+            "value": "Coachu treba"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Setupnak kell"
+            "value": "A Coachnak kell"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup-ին պետք է"
+            "value": "Coach-ին պետք է"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup memerlukan"
+            "value": "Coach memerlukan"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La configurazione richiede"
+            "value": "Coach richiede"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "セットアップに必要なもの"
+            "value": "Coachに必要なもの"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup-ს სჭირდება"
+            "value": "Coach-ს სჭირდება"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ការរៀបចំត្រូវការ"
+            "value": "Coach ត្រូវការ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "구성에 필요한 것"
+            "value": "Coach에게 필요한 것"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ການຕັ້ງຄ່າຕ້ອງການ"
+            "value": "Coach ຕ້ອງການ"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup reikia"
+            "value": "Coach reikia"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup vajag"
+            "value": "Coach vajag"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Конфигурација бара"
+            "value": "Coach бара"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тохируулгад хэрэгтэй"
+            "value": "Coach-д хэрэгтэй"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "सेटअपलाई चाहिन्छ"
+            "value": "Coach लाई चाहिन्छ"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup heeft nodig"
+            "value": "Coach heeft nodig"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Konfiguracja potrzebuje"
+            "value": "Coach potrzebuje"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Configuração precisa"
+            "value": "O Coach precisa"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Configuração precisa"
+            "value": "O Coach precisa"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup are nevoie de"
+            "value": "Coach are nevoie de"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup potrebuje"
+            "value": "Coach potrebuje"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup potrebuje"
+            "value": "Coach potrebuje"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup ka nevojë për"
+            "value": "Coach ka nevojë për"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setupu treba"
+            "value": "Coachu treba"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การตั้งค่าต้องการ"
+            "value": "Coach ต้องการ"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup-a gerek"
+            "value": "Coach-a gerek"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup'ın ihtiyacı"
+            "value": "Coach'ın ihtiyacı"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "سیٹ اپ کو چاہیے"
+            "value": "Coach کو چاہیے"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cài đặt cần"
+            "value": "Coach cần"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "設定需要"
+            "value": "Coach 需要"
           }
         }
       }
@@ -283173,259 +283173,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ردّ Setup بشيء لا يقرؤه هذا التطبيق. حدّث التطبيق."
+            "value": "ردّ Coach بشيء لا يقرؤه هذا التطبيق. حدّث التطبيق."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quraşdırma bu tətbiqin oxumadığı bir şeylə cavab verdi. Tətbiqi yeniləyin."
+            "value": "Coach bu tətbiqin oxumadığı bir şeylə cavab verdi. Tətbiqi yeniləyin."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup отговори нещо, което това приложение не може да прочете. Актуализирайте приложението."
+            "value": "Coach отговори нещо, което това приложение не може да прочете. Актуализирайте приложението."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "সেটআপ এমন কিছু দিয়ে উত্তর দিয়েছে যা এই অ্যাপ পড়ে না। অ্যাপ আপডেট করুন।"
+            "value": "Coach এমন কিছু দিয়ে উত্তর দিয়েছে যা এই অ্যাপ পড়ে না। অ্যাপ আপডেট করুন।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configuració ha respost una cosa que aquesta aplicació no llegeix. Actualitza l'aplicació."
+            "value": "Coach ha respost una cosa que aquesta aplicació no llegeix. Actualitza l'aplicació."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup odpověděl něčím, co tato aplikace neumí přečíst. Aktualizujte aplikaci."
+            "value": "Coach odpověděl něčím, co tato aplikace neumí přečíst. Aktualizujte aplikaci."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup hat etwas geantwortet, das diese App nicht lesen kann. Aktualisiere die App."
+            "value": "Coach hat etwas geantwortet, das diese App nicht lesen kann. Aktualisiere die App."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup answered something this app doesn't read. Update the app."
+            "value": "Coach answered something this app doesn't read. Update the app."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Configuración respondió algo que esta app no sabe leer. Actualiza la app."
+            "value": "Coach respondió algo que esta app no sabe leer. Actualiza la app."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup vastas midagi, mida see rakendus ei loe. Uuenda rakendust."
+            "value": "Coach vastas midagi, mida see rakendus ei loe. Uuenda rakendust."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La Configuration a répondu quelque chose que cette app ne sait pas lire. Mettez l'app à jour."
+            "value": "Coach a répondu quelque chose que cette app ne sait pas lire. Mettez l'app à jour."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "ההגדרה השיבה משהו שהאפליקציה הזו לא קוראת. יש לעדכן את האפליקציה."
+            "value": "Coach השיב משהו שהאפליקציה הזו לא קוראת. יש לעדכן את האפליקציה."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup ने कुछ ऐसा उत्तर दिया जिसे यह ऐप नहीं पढ़ता। ऐप अपडेट करें।"
+            "value": "Coach ने कुछ ऐसा उत्तर दिया जिसे यह ऐप नहीं पढ़ता। ऐप अपडेट करें।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup je odgovorio nešto što ova aplikacija ne čita. Ažurirajte aplikaciju."
+            "value": "Coach je odgovorio nešto što ova aplikacija ne čita. Ažurirajte aplikaciju."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Setup olyasmit válaszolt, amit ez az alkalmazás nem tud olvasni. Frissítsd az alkalmazást."
+            "value": "A Coach olyasmit válaszolt, amit ez az alkalmazás nem tud olvasni. Frissítsd az alkalmazást."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup-ը պատասխանեց մի բանով, որը այս հավելվածը չի կարդում։ Թարմացրեք հավելվածը։"
+            "value": "Coach-ը պատասխանեց մի բանով, որը այս հավելվածը չի կարդում։ Թարմացրեք հավելվածը։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup menjawab sesuatu yang tidak dibaca aplikasi ini. Perbarui aplikasi."
+            "value": "Coach menjawab sesuatu yang tidak dibaca aplikasi ini. Perbarui aplikasi."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La configurazione ha risposto qualcosa che questa app non sa leggere. Aggiorna l'app."
+            "value": "Coach ha risposto qualcosa che questa app non sa leggere. Aggiorna l'app."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "セットアップがこのアプリでは読めない内容を返しました。アプリをアップデートしてください。"
+            "value": "Coachがこのアプリでは読めない内容を返しました。アプリをアップデートしてください。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup-მა უპასუხა ისეთი რამით, რასაც ეს აპი არ კითხულობს. განაახლეთ აპი."
+            "value": "Coach-მა უპასუხა ისეთი რამით, რასაც ეს აპი არ კითხულობს. განაახლეთ აპი."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ការរៀបចំបានឆ្លើយអ្វីមួយដែលកម្មវិធីនេះមិនអាន។ អាប់ដេតកម្មវិធី។"
+            "value": "Coach បានឆ្លើយអ្វីមួយដែលកម្មវិធីនេះមិនអាន។ អាប់ដេតកម្មវិធី។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "구성에서 이 앱이 읽을 수 없는 응답을 보냈습니다. 앱을 업데이트하세요."
+            "value": "Coach가 이 앱이 읽을 수 없는 응답을 보냈습니다. 앱을 업데이트하세요."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ການຕັ້ງຄ່າຕອບບາງຢ່າງທີ່ແອັບນີ້ບໍ່ອ່ານ. ອັບເດດແອັບ."
+            "value": "Coach ຕອບບາງຢ່າງທີ່ແອັບນີ້ບໍ່ອ່ານ. ອັບເດດແອັບ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup atsakė tai, ko ši programėlė neperskaito. Atnaujinkite programėlę."
+            "value": "Coach atsakė tai, ko ši programėlė neperskaito. Atnaujinkite programėlę."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup atbildēja kaut ko, ko šī lietotne nevar nolasīt. Atjaunini lietotni."
+            "value": "Coach atbildēja kaut ko, ko šī lietotne nevar nolasīt. Atjaunini lietotni."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Конфигурација одговори нешто што оваа апликација не го чита. Ажурирај ја апликацијата."
+            "value": "Coach одговори нешто што оваа апликација не го чита. Ажурирај ја апликацијата."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тохируулга энэ апп-ын уншдаггүй зүйлээр хариулсан. Аппыг шинэчилнэ үү."
+            "value": "Coach энэ апп-ын уншдаггүй зүйлээр хариулсан. Аппыг шинэчилнэ үү."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "सेटअपले यो एपले नपढ्ने कुरा जवाफ दियो। एप अपडेट गर्नुहोस्।"
+            "value": "Coach ले यो एपले नपढ्ने कुरा जवाफ दियो। एप अपडेट गर्नुहोस्।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup gaf een antwoord dat deze app niet kan lezen. Werk de app bij."
+            "value": "Coach gaf een antwoord dat deze app niet kan lezen. Werk de app bij."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Konfiguracja odpowiedziała czymś, czego ta aplikacja nie odczytuje. Zaktualizuj aplikację."
+            "value": "Coach odpowiedział czymś, czego ta aplikacja nie odczytuje. Zaktualizuj aplikację."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Configuração respondeu algo que esta app não lê. Atualize a app."
+            "value": "O Coach respondeu algo que esta app não lê. Atualize a app."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Configuração respondeu algo que este app não lê. Atualize o app."
+            "value": "O Coach respondeu algo que este app não lê. Atualize o app."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup a răspuns ceva ce această aplicație nu poate citi. Actualizați aplicația."
+            "value": "Coach a răspuns ceva ce această aplicație nu poate citi. Actualizați aplicația."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup odpovedal niečím, čo táto aplikácia nevie prečítať. Aktualizujte aplikáciu."
+            "value": "Coach odpovedal niečím, čo táto aplikácia nevie prečítať. Aktualizujte aplikáciu."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup je odgovoril nekaj, česar ta aplikacija ne prebere. Posodobite aplikacijo."
+            "value": "Coach je odgovoril nekaj, česar ta aplikacija ne prebere. Posodobite aplikacijo."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup u përgjigj me diçka që ky aplikacion nuk e lexon. Përditësoni aplikacionin."
+            "value": "Coach u përgjigj me diçka që ky aplikacion nuk e lexon. Përditësoni aplikacionin."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup je odgovorio nešto što ova aplikacija ne čita. Ažurirajte aplikaciju."
+            "value": "Coach je odgovorio nešto što ova aplikacija ne čita. Ažurirajte aplikaciju."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การตั้งค่าตอบสิ่งที่แอปนี้อ่านไม่ได้ อัปเดตแอป"
+            "value": "Coach ตอบสิ่งที่แอปนี้อ่านไม่ได้ อัปเดตแอป"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup bu programmanyň okamaýan bir zady jogap berdi. Programmany täzeläň."
+            "value": "Coach bu programmanyň okamaýan bir zady jogap berdi. Programmany täzeläň."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setup, bu uygulamanın okumadığı bir şey yanıtladı. Uygulamayı güncelleyin."
+            "value": "Coach, bu uygulamanın okumadığı bir şey yanıtladı. Uygulamayı güncelleyin."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "سیٹ اپ نے ایسا جواب دیا جو یہ ایپ نہیں پڑھتی۔ ایپ اپ ڈیٹ کریں۔"
+            "value": "Coach نے ایسا جواب دیا جو یہ ایپ نہیں پڑھتی۔ ایپ اپ ڈیٹ کریں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cài đặt đã trả lời điều mà ứng dụng này không đọc được. Hãy cập nhật ứng dụng."
+            "value": "Coach đã trả lời điều mà ứng dụng này không đọc được. Hãy cập nhật ứng dụng."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "設定回覆了此 App 無法讀取的內容。請更新 App。"
+            "value": "Coach 回覆了此 App 無法讀取的內容。請更新 App。"
           }
         }
       }
@@ -551318,6 +551318,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "為這部%1$@建立密碼金鑰"
+          }
+        }
+      }
+    },
+    "pair.phone.comes_to": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سينضم هذا الجهاز (%1$@) إلى حسابك: %2$@."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu %1$@ hesabınıza qoşulur: %2$@."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Този %1$@ се добавя към профила ви: %2$@."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই %1$@ আপনার অ্যাকাউন্টে যুক্ত হবে: %2$@।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquest dispositiu (%1$@) s'afegeix al teu compte: %2$@."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento %1$@ se přidá k vašemu účtu: %2$@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser %1$@ wird deinem Konto hinzugefügt: %2$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This %1$@ comes to your account, %2$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este %1$@ se añade a tu cuenta: %2$@."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See %1$@ lisatakse sinu kontole: %2$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre compte %2$@ accueille %3$@."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ההתקן הזה (%1$@) יצורף לחשבון שלך: %2$@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह %1$@ आपके खाते में जुड़ेगा: %2$@।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj %1$@ dodaje se vašem računu: %2$@."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ez az eszköz (%1$@) a fiókodhoz kerül: %2$@."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս սարքը (%1$@) կավելանա ձեր հաշվին՝ %2$@։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ini masuk ke akun Anda: %2$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo %1$@ si aggiunge al tuo account: %2$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この%1$@はあなたのアカウント（%2$@）に追加されます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ეს მოწყობილობა (%1$@) დაემატება თქვენს ანგარიშს: %2$@."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ នេះនឹងចូលក្នុងគណនីរបស់អ្នក៖ %2$@។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계정 %2$@에 이 %1$@을(를) 추가합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ນີ້ຈະເຂົ້າໃນບັນຊີຂອງທ່ານ: %2$@."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šis įrenginys (%1$@) bus pridėtas prie jūsų paskyros: %2$@."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šī ierīce (%1$@) tiks pievienota tavam kontam: %2$@."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Овој %1$@ се додава на твојот профил: %2$@."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ %1$@ таны бүртгэлд нэмэгдэнэ: %2$@."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो %1$@ तपाईंको खातामा जोडिन्छ: %2$@।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze %1$@ komt bij je account: %2$@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ten %1$@ trafi na Twoje konto: %2$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este %1$@ junta-se à sua conta: %2$@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este %1$@ entra na sua conta: %2$@."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acest dispozitiv (%1$@) se adaugă la contul dvs.: %2$@."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento %1$@ sa pridá k vášmu účtu: %2$@."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta %1$@ se doda vašemu računu: %2$@."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjo pajisje (%1$@) shtohet në llogarinë tuaj: %2$@."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ovaj %1$@ dodaje se vašem nalogu: %2$@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@เครื่องนี้จะเข้าบัญชีของคุณ: %2$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu %1$@ hasabyňyza goşulýar: %2$@."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu %1$@ cihazı hesabınıza eklenir: %2$@."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ %1$@ آپ کے اکاؤنٹ میں شامل ہو گا: %2$@۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ này sẽ vào tài khoản của bạn: %2$@."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這部%1$@將加入您的帳戶：%2$@。"
           }
         }
       }

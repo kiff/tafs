@@ -946,11 +946,11 @@
     <string name="coach_answer_approve">Approve</string>
     <string name="coach_answer_approve_failed">Approve · it didn\'t go through</string>
     <string name="coach_answer_approved_connected">Approved · %1$s is connected</string>
-    <string name="coach_answer_approved_more_below">Approved · Setup asked for more below</string>
+    <string name="coach_answer_approved_more_below">Approved · Coach asked for more below</string>
     <string name="coach_answer_approved_short">Approved</string>
     <string name="coach_answer_approved_title">Approved · %1$s</string>
     <string name="coach_answer_decline">Decline</string>
-    <string name="coach_answer_declined_again_below">Declined · Setup asked again below</string>
+    <string name="coach_answer_declined_again_below">Declined · Coach asked again below</string>
     <string name="coach_answer_declined_short">Declined</string>
     <string name="coach_answer_declined_title">Declined · %1$s</string>
     <string name="coach_answer_failed">It didn\'t go through.</string>
@@ -964,8 +964,8 @@
     <string name="coach_answer_signed_in_at">Signed in at %1$s</string>
     <string name="coach_answer_signed_in_lower">signed in</string>
     <string name="coach_answer_wrote">You answered in your own words.</string>
-    <string name="coach_answer_did_not_reach_setup">Your answer didn\'t reach Setup. Tap it again.</string>
-    <string name="coach_answer_not_reached">Your answer didn\'t reach Setup. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">Your answer didn\'t reach Coach. Tap it again.</string>
+    <string name="coach_answer_not_reached">Your answer didn\'t reach Coach. %1$s</string>
     <string name="coach_answered">Answered.</string>
     <string name="coach_answering">Sending your answer…</string>
     <string name="coach_approval_decline">Decline</string>
@@ -976,7 +976,7 @@
     <string name="coach_ask">Ask Coach</string>
     <string name="coach_ask_anything">Ask anything about your tafs</string>
     <string name="coach_ask_anything_line">Set up a new taf, connect an app, or change how one works.</string>
-    <string name="coach_ask_not_this_cards">Setup asked this phone to sign something that isn\'t this card\'s. Nothing was signed.</string>
+    <string name="coach_ask_not_this_cards">Coach asked this phone to sign something that isn\'t this card\'s. Nothing was signed.</string>
     <string name="coach_away">While you were away</string>
     <string name="coach_back_width">Back to its width</string>
     <string name="coach_card_answer_not_sent">Your answer wasn\'t sent. %1$s</string>
@@ -1092,8 +1092,8 @@
     <string name="coach_rules_not_shown">The rules didn\'t come through, so there\'s nothing to agree to yet.</string>
     <string name="coach_send_when_answer_done">Send when this answer is done</string>
     <string name="coach_setting_up">Setting up %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">Setup changed this request: see below</string>
-    <string name="coach_setup_needs">Setup needs</string>
+    <string name="coach_setup_changed_request_see_below">Coach changed this request: see below</string>
+    <string name="coach_setup_needs">Coach needs</string>
     <string name="coach_shape_approve_named">Approve %1$s</string>
     <string name="coach_shape_draft_until_approved">A draft until you approve it in the conversation.</string>
     <string name="coach_shape_not_connected">Not connected</string>
@@ -1132,7 +1132,7 @@
     <string name="coach_tools_not_given">Coach\'s tools weren\'t given. %1$s</string>
     <string name="coach_tools_not_read">Couldn\'t read Coach\'s tools. %1$s</string>
     <string name="coach_tools_unknown">KIFF didn\'t answer about Coach\'s tools. Try again in a moment.</string>
-    <string name="coach_unknown_answer">Setup answered something this app doesn\'t read. Update the app.</string>
+    <string name="coach_unknown_answer">Coach answered something this app doesn\'t read. Update the app.</string>
     <string name="coach_waiting_for_app">If %1$s\'s sign-in page opened, finish it there and come back.</string>
     <string name="coach_waiting_for_vendor">If the vendor\'s sign-in page opened, finish it there and come back.</string>
     <string name="coach_what_conversation_about">What this conversation is about</string>
@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Make the passkey</string>
     <string name="pair_passkey_why_optional">It\'s optional. Without it, this %1$s still shows your tafs, and you approve on your phone.</string>
     <string name="pair_passkey_why_title">Make a passkey for this %1$s</string>
+    <string name="pair_phone_comes_to">This %1$s comes to your account, %2$s.</string>
     <string name="pair_refused_key_registered">Your phone says this %1$s is already paired with your account. Show a new code and scan it again.</string>
     <string name="pair_refused_other">Your phone couldn\'t add this %1$s. Show a new code and scan it again.</string>
     <string name="pair_refused_title">Your phone didn\'t add this %1$s</string>

@@ -946,11 +946,11 @@
     <string name="coach_answer_approve">Одобри</string>
     <string name="coach_answer_approve_failed">Одобри · не помина</string>
     <string name="coach_answer_approved_connected">Одобрено · %1$s е поврзан</string>
-    <string name="coach_answer_approved_more_below">Одобрено · Конфигурација побара уште подолу</string>
+    <string name="coach_answer_approved_more_below">Одобрено · Coach побара уште подолу</string>
     <string name="coach_answer_approved_short">Одобрено</string>
     <string name="coach_answer_approved_title">Одобрено · %1$s</string>
     <string name="coach_answer_decline">Одбиј</string>
-    <string name="coach_answer_declined_again_below">Одбиено · Конфигурација праша повторно подолу</string>
+    <string name="coach_answer_declined_again_below">Одбиено · Coach праша повторно подолу</string>
     <string name="coach_answer_declined_short">Одбиено</string>
     <string name="coach_answer_declined_title">Одбиено · %1$s</string>
     <string name="coach_answer_failed">Не помина.</string>
@@ -964,8 +964,8 @@
     <string name="coach_answer_signed_in_at">Најавен кај %1$s</string>
     <string name="coach_answer_signed_in_lower">најавен</string>
     <string name="coach_answer_wrote">Одговори со свои зборови.</string>
-    <string name="coach_answer_did_not_reach_setup">Твојот одговор не стигна до Конфигурација. Допри го повторно.</string>
-    <string name="coach_answer_not_reached">Твојот одговор не стигна до Конфигурација. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">Твојот одговор не стигна до Coach. Допри го повторно.</string>
+    <string name="coach_answer_not_reached">Твојот одговор не стигна до Coach. %1$s</string>
     <string name="coach_answered">Одговорено.</string>
     <string name="coach_answering">Го испраќам твојот одговор…</string>
     <string name="coach_approval_decline">Одбиј</string>
@@ -976,7 +976,7 @@
     <string name="coach_ask">Прашај го Coach</string>
     <string name="coach_ask_anything">Прашај што било за твоите tafови</string>
     <string name="coach_ask_anything_line">Постави нов taf, поврзи апликација или промени како работи еден.</string>
-    <string name="coach_ask_not_this_cards">Конфигурација побара од овој телефон да потпише нешто што не е на овој Card. Ништо не е потпишано.</string>
+    <string name="coach_ask_not_this_cards">Coach побара од овој телефон да потпише нешто што не е на овој Card. Ништо не е потпишано.</string>
     <string name="coach_away">Додека те немаше</string>
     <string name="coach_back_width">Назад на неговата ширина</string>
     <string name="coach_card_answer_not_sent">Твојот одговор не е испратен. %1$s</string>
@@ -1092,8 +1092,8 @@
     <string name="coach_rules_not_shown">Правилата не пристигнаа, па сè уште нема со што да се согласиш.</string>
     <string name="coach_send_when_answer_done">Испрати кога ќе заврши овој одговор</string>
     <string name="coach_setting_up">Се поставува %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">Конфигурација го промени ова барање: види подолу</string>
-    <string name="coach_setup_needs">Конфигурација бара</string>
+    <string name="coach_setup_changed_request_see_below">Coach го промени ова барање: види подолу</string>
+    <string name="coach_setup_needs">Coach бара</string>
     <string name="coach_shape_approve_named">Одобри %1$s</string>
     <string name="coach_shape_draft_until_approved">Нацрт додека не го одобриш во разговорот.</string>
     <string name="coach_shape_not_connected">Не е поврзан</string>
@@ -1132,7 +1132,7 @@
     <string name="coach_tools_not_given">Алатките на Coach не се дадени. %1$s</string>
     <string name="coach_tools_not_read">Алатките на Coach не можеа да се прочитаат. %1$s</string>
     <string name="coach_tools_unknown">KIFF не одговори за алатките на Coach. Обиди се повторно за малку.</string>
-    <string name="coach_unknown_answer">Конфигурација одговори нешто што оваа апликација не го чита. Ажурирај ја апликацијата.</string>
+    <string name="coach_unknown_answer">Coach одговори нешто што оваа апликација не го чита. Ажурирај ја апликацијата.</string>
     <string name="coach_waiting_for_app">Ако се отвори страницата за најава на %1$s, заврши ја таму и врати се.</string>
     <string name="coach_waiting_for_vendor">Ако се отвори страницата за најава на давателот, заврши ја таму и врати се.</string>
     <string name="coach_what_conversation_about">За што е овој разговор</string>
@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Направи клуч за пристап</string>
     <string name="pair_passkey_why_optional">Не е задолжителен. Без него овој %1$s сè уште ги прикажува твоите tafs, а одобруваш на телефонот.</string>
     <string name="pair_passkey_why_title">Направи клуч за пристап за овој %1$s</string>
+    <string name="pair_phone_comes_to">Овој %1$s се додава на твојот профил: %2$s.</string>
     <string name="pair_refused_key_registered">Твојот телефон вели дека овој %1$s е веќе спарен со твојата сметка. Прикажи нов код и скенирај го повторно.</string>
     <string name="pair_refused_other">Твојот телефон не можеше да го додаде овој %1$s. Прикажи нов код и скенирај го повторно.</string>
     <string name="pair_refused_title">Твојот телефон не го додаде овој %1$s</string>

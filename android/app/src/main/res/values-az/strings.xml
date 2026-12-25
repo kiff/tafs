@@ -946,11 +946,11 @@
     <string name="coach_answer_approve">Təsdiq edin</string>
     <string name="coach_answer_approve_failed">Təsdiq · alınmadı</string>
     <string name="coach_answer_approved_connected">Təsdiq edildi · %1$s qoşuldu</string>
-    <string name="coach_answer_approved_more_below">Təsdiq edildi · Quraşdırma aşağıda daha çox şey istədi</string>
+    <string name="coach_answer_approved_more_below">Təsdiq edildi · Coach aşağıda daha çox şey istədi</string>
     <string name="coach_answer_approved_short">Təsdiq edildi</string>
     <string name="coach_answer_approved_title">Təsdiq edildi · %1$s</string>
     <string name="coach_answer_decline">Rədd edin</string>
-    <string name="coach_answer_declined_again_below">Rədd edildi · Quraşdırma aşağıda yenidən soruşdu</string>
+    <string name="coach_answer_declined_again_below">Rədd edildi · Coach aşağıda yenidən soruşdu</string>
     <string name="coach_answer_declined_short">Rədd edildi</string>
     <string name="coach_answer_declined_title">Rədd edildi · %1$s</string>
     <string name="coach_answer_failed">Alınmadı.</string>
@@ -964,8 +964,8 @@
     <string name="coach_answer_signed_in_at">%1$s saytında daxil olundu</string>
     <string name="coach_answer_signed_in_lower">daxil olundu</string>
     <string name="coach_answer_wrote">Siz öz sözlərinizlə cavab verdiniz.</string>
-    <string name="coach_answer_did_not_reach_setup">Cavabınız Quraşdırmaya çatmadı. Yenidən toxunun.</string>
-    <string name="coach_answer_not_reached">Cavabınız Quraşdırmaya çatmadı. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">Cavabınız Coach-a çatmadı. Yenidən toxunun.</string>
+    <string name="coach_answer_not_reached">Cavabınız Coach-a çatmadı. %1$s</string>
     <string name="coach_answered">Cavab verildi.</string>
     <string name="coach_answering">Cavabınız göndərilir…</string>
     <string name="coach_approval_decline">Rədd edin</string>
@@ -976,7 +976,7 @@
     <string name="coach_ask">Coach-dan soruşun</string>
     <string name="coach_ask_anything">Taf-larınız haqqında istənilən şeyi soruşun</string>
     <string name="coach_ask_anything_line">Yeni taf qurun, tətbiq qoşun və ya birinin necə işlədiyini dəyişin.</string>
-    <string name="coach_ask_not_this_cards">Quraşdırma bu telefondan bu kartın olmayan bir şeyi imzalamağı xahiş etdi. Heç nə imzalanmadı.</string>
+    <string name="coach_ask_not_this_cards">Coach bu telefondan bu kartın olmayan bir şeyi imzalamağı xahiş etdi. Heç nə imzalanmadı.</string>
     <string name="coach_away">Siz olmayanda</string>
     <string name="coach_back_width">Əvvəlki enə qayıdın</string>
     <string name="coach_card_answer_not_sent">Cavabınız göndərilmədi. %1$s</string>
@@ -1092,8 +1092,8 @@
     <string name="coach_rules_not_shown">Qaydalar gəlmədi, ona görə də hələ razılaşmalı heç nə yoxdur.</string>
     <string name="coach_send_when_answer_done">Bu cavab bitəndə göndərin</string>
     <string name="coach_setting_up">%1$s qurulur…</string>
-    <string name="coach_setup_changed_request_see_below">Quraşdırma bu sorğunu dəyişdi: aşağıya baxın</string>
-    <string name="coach_setup_needs">Quraşdırma tələb edir</string>
+    <string name="coach_setup_changed_request_see_below">Coach bu sorğunu dəyişdi: aşağıya baxın</string>
+    <string name="coach_setup_needs">Coach-a lazımdır</string>
     <string name="coach_shape_approve_named">%1$s təsdiq edin</string>
     <string name="coach_shape_draft_until_approved">Söhbətdə təsdiq edənə qədər layihədir.</string>
     <string name="coach_shape_not_connected">Qoşulmayıb</string>
@@ -1132,7 +1132,7 @@
     <string name="coach_tools_not_given">Coach-un alətləri verilmədi. %1$s</string>
     <string name="coach_tools_not_read">Coach-un alətləri oxuna bilmədi. %1$s</string>
     <string name="coach_tools_unknown">KIFF Coach-un alətləri barədə cavab vermədi. Bir azdan yenidən cəhd edin.</string>
-    <string name="coach_unknown_answer">Quraşdırma bu tətbiqin oxumadığı bir şeylə cavab verdi. Tətbiqi yeniləyin.</string>
+    <string name="coach_unknown_answer">Coach bu tətbiqin oxumadığı bir şeylə cavab verdi. Tətbiqi yeniləyin.</string>
     <string name="coach_waiting_for_app">%1$s giriş səhifəsi açılıbsa, onu orada tamamlayın və qayıdın.</string>
     <string name="coach_waiting_for_vendor">Təchizatçının giriş səhifəsi açılıbsa, onu orada tamamlayın və qayıdın.</string>
     <string name="coach_what_conversation_about">Bu söhbət nə haqqındadır</string>
@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Giriş açarı yaradın</string>
     <string name="pair_passkey_why_optional">İstəyə bağlıdır. Onsuz da bu %1$s taf-larınızı göstərir, təsdiqi isə telefonda edirsiniz.</string>
     <string name="pair_passkey_why_title">Bu %1$s üçün giriş açarı yaradın</string>
+    <string name="pair_phone_comes_to">Bu %1$s hesabınıza qoşulur: %2$s.</string>
     <string name="pair_refused_key_registered">Telefonunuz bildirir ki, bu %1$s artıq hesabınızla cütləşib. Yeni kod göstərin və yenidən skan edin.</string>
     <string name="pair_refused_other">Telefonunuz bu %1$s əlavə edə bilmədi. Yeni kod göstərin və yenidən skan edin.</string>
     <string name="pair_refused_title">Telefonunuz bu %1$s əlavə etmədi</string>

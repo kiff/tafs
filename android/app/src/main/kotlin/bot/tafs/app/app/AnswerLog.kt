@@ -5,7 +5,7 @@ import bot.tafs.app.kiff.KiffError
 import bot.tafs.app.kiff.PlanqueError
 
 /**
- * A Coach answer that didn't reach Setup, named in the phone's log so the next one says which call threw: the error's kind, its
+ * A Coach answer that didn't reach Coach, named in the phone's log so the next one says which call threw: the error's kind, its
  * HTTP status and the service's code where it has them. Never a body, an id, a token or any value from the account.
  */
 object AnswerLog {

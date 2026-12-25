@@ -1012,11 +1012,11 @@
     <string name="coach_answer_approve">Zatwierdź</string>
     <string name="coach_answer_approve_failed">Zatwierdź · nie powiodło się</string>
     <string name="coach_answer_approved_connected">Zatwierdzone · %1$s połączony</string>
-    <string name="coach_answer_approved_more_below">Zatwierdzone · Konfiguracja prosi o więcej poniżej</string>
+    <string name="coach_answer_approved_more_below">Zatwierdzone · Coach prosi o więcej poniżej</string>
     <string name="coach_answer_approved_short">Zatwierdzone</string>
     <string name="coach_answer_approved_title">Zatwierdzone · %1$s</string>
     <string name="coach_answer_decline">Odrzuć</string>
-    <string name="coach_answer_declined_again_below">Odrzucono · Konfiguracja pyta ponownie poniżej</string>
+    <string name="coach_answer_declined_again_below">Odrzucono · Coach pyta ponownie poniżej</string>
     <string name="coach_answer_declined_short">Odrzucono</string>
     <string name="coach_answer_declined_title">Odrzucono · %1$s</string>
     <string name="coach_answer_failed">Nie powiodło się.</string>
@@ -1030,8 +1030,8 @@
     <string name="coach_answer_signed_in_at">Zalogowano w %1$s</string>
     <string name="coach_answer_signed_in_lower">zalogowano</string>
     <string name="coach_answer_wrote">Odpowiedziano własnymi słowami.</string>
-    <string name="coach_answer_did_not_reach_setup">Twoja odpowiedź nie dotarła do Konfiguracji. Dotknij jej ponownie.</string>
-    <string name="coach_answer_not_reached">Twoja odpowiedź nie dotarła do Konfiguracji. %1$s</string>
+    <string name="coach_answer_did_not_reach_setup">Twoja odpowiedź nie dotarła do Coacha. Dotknij jej ponownie.</string>
+    <string name="coach_answer_not_reached">Twoja odpowiedź nie dotarła do Coacha. %1$s</string>
     <string name="coach_answered">Odpowiedziano.</string>
     <string name="coach_answering">Wysyłanie Twojej odpowiedzi…</string>
     <string name="coach_approval_decline">Odrzuć</string>
@@ -1042,7 +1042,7 @@
     <string name="coach_ask">Zapytaj Coacha</string>
     <string name="coach_ask_anything">Zapytaj o cokolwiek w sprawie swoich tafs</string>
     <string name="coach_ask_anything_line">Skonfiguruj nowego tafa, połącz aplikację albo zmień sposób działania tafa.</string>
-    <string name="coach_ask_not_this_cards">Konfiguracja poprosiła ten telefon o podpisanie czegoś, co nie należy do tej karty. Nic nie zostało podpisane.</string>
+    <string name="coach_ask_not_this_cards">Coach poprosił ten telefon o podpisanie czegoś, co nie należy do tej karty. Nic nie zostało podpisane.</string>
     <string name="coach_away">Gdy Cię nie było</string>
     <string name="coach_back_width">Przywróć szerokość</string>
     <string name="coach_card_answer_not_sent">Twoja odpowiedź nie została wysłana. %1$s</string>
@@ -1158,8 +1158,8 @@
     <string name="coach_rules_not_shown">Zasady nie dotarły, więc nie ma jeszcze na co się zgodzić.</string>
     <string name="coach_send_when_answer_done">Wyślij, gdy ta odpowiedź się zakończy</string>
     <string name="coach_setting_up">Konfigurowanie: %1$s…</string>
-    <string name="coach_setup_changed_request_see_below">Konfiguracja zmieniła tę prośbę: zobacz poniżej</string>
-    <string name="coach_setup_needs">Konfiguracja potrzebuje</string>
+    <string name="coach_setup_changed_request_see_below">Coach zmienił tę prośbę: zobacz poniżej</string>
+    <string name="coach_setup_needs">Coach potrzebuje</string>
     <string name="coach_shape_approve_named">Zatwierdź %1$s</string>
     <string name="coach_shape_draft_until_approved">Szkic, dopóki nie zatwierdzisz go w rozmowie.</string>
     <string name="coach_shape_not_connected">Nie połączono</string>
@@ -1198,7 +1198,7 @@
     <string name="coach_tools_not_given">Narzędzia Coacha nie zostały przekazane. %1$s</string>
     <string name="coach_tools_not_read">Nie udało się odczytać narzędzi Coacha. %1$s</string>
     <string name="coach_tools_unknown">KIFF nie odpowiedział w sprawie narzędzi Coacha. Spróbuj ponownie za chwilę.</string>
-    <string name="coach_unknown_answer">Konfiguracja odpowiedziała czymś, czego ta aplikacja nie odczytuje. Zaktualizuj aplikację.</string>
+    <string name="coach_unknown_answer">Coach odpowiedział czymś, czego ta aplikacja nie odczytuje. Zaktualizuj aplikację.</string>
     <string name="coach_waiting_for_app">Jeśli otworzyła się strona logowania do %1$s, dokończ tam i wróć.</string>
     <string name="coach_waiting_for_vendor">Jeśli otworzyła się strona logowania dostawcy, dokończ tam i wróć.</string>
     <string name="coach_what_conversation_about">O czym jest ta rozmowa</string>
@@ -2371,6 +2371,7 @@
     <string name="pair_passkey_why_go">Utwórz klucz dostępu</string>
     <string name="pair_passkey_why_optional">Jest opcjonalny. Bez niego to urządzenie (%1$s) nadal pokazuje Twoje tafs, a zatwierdzasz na telefonie.</string>
     <string name="pair_passkey_why_title">Utwórz klucz dostępu dla tego urządzenia (%1$s)</string>
+    <string name="pair_phone_comes_to">Ten %1$s trafi na Twoje konto: %2$s.</string>
     <string name="pair_refused_key_registered">Telefon podaje, że to urządzenie (%1$s) jest już sparowane z Twoim kontem. Pokaż nowy kod i zeskanuj go ponownie.</string>
     <string name="pair_refused_other">Telefon nie mógł dodać tego urządzenia (%1$s). Pokaż nowy kod i zeskanuj go ponownie.</string>
     <string name="pair_refused_title">Telefon nie dodał tego urządzenia (%1$s)</string>

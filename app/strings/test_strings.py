@@ -184,6 +184,18 @@ class SharedWords(unittest.TestCase):
         # Every language and each regional variant as the apps read it: its base's lines with its own on top.
         self.lines = generate.load_lines()
 
+    def test_coachs_own_lines_name_coach(self):
+        # Eight lines said "Setup" where the person reads "Coach", on Windows on 25 December: what asked, changed or
+        # answered in the chat is Coach, by its name, in every language.
+        keys = ["coach.answer.approved_more_below", "coach.answer.declined_again_below", "coach.answer_did_not_reach_setup",
+                "coach.answer_not_reached", "coach.ask_not_this_cards", "coach.setup_changed_request_see_below",
+                "coach.setup_needs", "coach.unknown_answer"]
+        for lang, lines in self.lines.items():
+            for key in keys:
+                if key in lines:
+                    with self.subTest(lang=lang, key=key):
+                        self.assertIn("Coach", lines[key])
+
     def test_a_signed_out_phone_is_named_once(self):
         # A phone's own name is "tafs on Android phone" (pair.device_name_of), and the computer's refusal names it:
         # "You're signed out of tafs on {device}" read "tafs on tafs on Android phone" on Windows on 25 December. So the
