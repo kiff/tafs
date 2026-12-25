@@ -98,7 +98,7 @@ test_host_ok() { # name, url, scheme (https unless given)
 # domain through the same check, and a secret named by ARN only in the expected account.
 test_values_ok() {
   local v d
-  for v in DOORS_PUBLIC_URL TAFS_VOICE_RELAY_KEYS_URL TAFS_WELCOME_VIDEO_URL; do
+  for v in DOORS_PUBLIC_URL TAFS_VOICE_RELAY_KEYS_URL TAFS_WELCOME_VIDEO_URL AGENTS_HANDS_URL; do
     [ -z "${!v:-}" ] || test_host_ok "$v" "${!v}" || return 1
   done
   [ -z "${TAFS_VOICE_RELAY_URL:-}" ] || test_host_ok TAFS_VOICE_RELAY_URL "$TAFS_VOICE_RELAY_URL" wss || return 1
@@ -362,6 +362,17 @@ case "${TAFS_PHONE_LIVE:-}" in
   *,*|*=*) echo "TAFS_PHONE_LIVE can't hold \",\" or \"=\": separate the accounts with \"+\"" >&2; exit 1 ;;
 esac
 # What a test stack's function keeps is held to the same as what's given (a value set there by hand included).
+# What the code reads beside them, kept the same way: a run writes the functions' whole environment, so one that isn't named
+# in this script would be gone after it.
+KEPT_ENV=""
+for v in AGENTS_HANDS_URL APNS_MAC_TOPIC KIFF_API_URL; do
+  if [ -z "${!v:-}" ]; then
+    kept=$(aws lambda get-function-configuration --function-name "$FN" --query "Environment.Variables.$v" --output text 2>/dev/null || true)
+    [ "$kept" = None ] && kept=""
+    printf -v "$v" '%s' "$kept"
+  fi
+  [ -n "${!v}" ] && KEPT_ENV="$KEPT_ENV,$v=${!v}"
+done
 if [ "$STACK" = test ]; then test_values_ok || exit 1; fi
 # tafs cloud may read its one secret, nothing more.
 TAFS_SECRET_READ=""
@@ -417,7 +428,7 @@ fi
 # The push settings, only with push on: a stack with TAFS_PUSH=off has none.
 PUSH_ENV=""
 [ "$PUSH" = on ] && PUSH_ENV=",APNS_KEY_ID=$APNS_KEY_ID,APNS_TEAM_ID=$APNS_TEAM_ID,APNS_TOPIC=$APNS_TOPIC"
-ENV="Variables={DATA_REGION=$DATA_REGION,AGENTS_URL=$AGENTS_URL,AGENTS_ALERTS_URL=$AGENTS_ALERTS_URL,AGENTS_REGION=$AGENTS_REGION,NAMES_TABLE=$TABLE$APNS_ENV$PUSH_ENV$STACK_ENV,TAFS_PUBLIC_URL=$TAFS_PUBLIC_URL,NODE_OPTIONS=--enable-source-maps$DOORS_ENV$FCM_ENV$TAFS_SECRET_ENV$SEALED_CLAIM_ENV$FLAGS_ENV}"
+ENV="Variables={DATA_REGION=$DATA_REGION,AGENTS_URL=$AGENTS_URL,AGENTS_ALERTS_URL=$AGENTS_ALERTS_URL,AGENTS_REGION=$AGENTS_REGION,NAMES_TABLE=$TABLE$APNS_ENV$PUSH_ENV$STACK_ENV,TAFS_PUBLIC_URL=$TAFS_PUBLIC_URL,NODE_OPTIONS=--enable-source-maps$DOORS_ENV$FCM_ENV$TAFS_SECRET_ENV$SEALED_CLAIM_ENV$KEPT_ENV$FLAGS_ENV}"
 if ! aws lambda get-function --function-name "$FN" >/dev/null 2>&1; then
   for i in 1 2 3 4 5 6; do  # a new role takes a few seconds to be assumable
     if aws lambda create-function --function-name "$FN" --runtime nodejs22.x --architectures arm64 \
@@ -482,6 +493,9 @@ else
   aws lambda wait function-updated-v2 --function-name "$SFN"
   echo "updated function $SFN"
 fi
+
+# Which settings aren't as infra/settings.tsv has them. It changes nothing, and the run goes on whatever it says.
+bash "$(dirname "$0")/settings.sh"
 aws logs create-log-group --log-group-name "/aws/lambda/$SFN" 2>/dev/null || true
 aws logs put-retention-policy --log-group-name "/aws/lambda/$SFN" --retention-in-days 30
 if ! STREAM_URL=$(aws lambda get-function-url-config --function-name "$SFN" --query FunctionUrl --output text 2>/dev/null); then
