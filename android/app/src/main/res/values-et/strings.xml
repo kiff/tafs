@@ -1841,6 +1841,7 @@
     <string name="halt_all_now">Peata kõik kohe</string>
     <string name="halt_explain_halted">Peatatud. Jätkamisel algab ainult uus töö.</string>
     <string name="halt_explain_halted_since">Alates %1$s. Jätkamisel algab ainult uus töö.</string>
+    <string name="halt_explain_halted_since_day">Alates %1$s kell %2$s. Jätkamisel algab ainult uus töö.</string>
     <string name="halt_explain_halting">Midagi uut ei alga. Peatatud kuvatakse, kui KIFF ja ühendus on mõlemad kinnitanud.</string>
     <string name="halt_explain_running_all">Peatamine hoiab sinu tafid seisus, kuni jätkad. Juba saadetud päring võib siiski kohale jõuda.</string>
     <string name="halt_explain_running_one">Peatamine hoiab selle seisus, kuni jätkad. Juba saadetud päring võib siiski kohale jõuda.</string>
@@ -2250,6 +2251,7 @@
     <string name="people_group_uses">Tafi %2$s kasutab grupp %1$s: %3$s.</string>
     <string name="people_groups">Grupid</string>
     <string name="people_last_ran">Viimati käivitus %1$s</string>
+    <string name="people_last_ran_day">Viimati käivitus %1$s kell %2$s</string>
     <string name="people_make_manager">Tee halduriks</string>
     <string name="people_make_member">Tee liikmeks</string>
     <string name="people_make_role_manager">Tee %1$s grupi %2$s halduriks</string>

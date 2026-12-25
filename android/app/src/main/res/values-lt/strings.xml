@@ -1969,6 +1969,7 @@
     <string name="halt_all_now">Sustabdyti visus dabar</string>
     <string name="halt_explain_halted">Sustabdyta. Tęsiant pradedamas tik naujas darbas.</string>
     <string name="halt_explain_halted_since">Nuo %1$s. Tęsiant pradedamas tik naujas darbas.</string>
+    <string name="halt_explain_halted_since_day">Nuo %1$s %2$s. Tęsiant pradedamas tik naujas darbas.</string>
     <string name="halt_explain_halting">Nieko naujo nepradedama. „Sustabdyta“ rodoma, kai tai patvirtina ir KIFF, ir ryšys.</string>
     <string name="halt_explain_running_all">Sustabdžius jūsų taf nedirbs, kol netęsite. Jau išsiųsta užklausa vis tiek gali būti gauta.</string>
     <string name="halt_explain_running_one">Sustabdžius jis nedirbs, kol netęsite. Jau išsiųsta užklausa vis tiek gali būti gauta.</string>
@@ -2400,6 +2401,7 @@
     <string name="people_group_uses">%1$s naudoja %2$s: %3$s.</string>
     <string name="people_groups">Grupės</string>
     <string name="people_last_ran">Paskutinį kartą paleista %1$s</string>
+    <string name="people_last_ran_day">Paskutinį kartą paleista %1$s %2$s</string>
     <string name="people_make_manager">Paskirti vadovu</string>
     <string name="people_make_member">Paskirti nariu</string>
     <string name="people_make_role_manager">Paskirti %1$s grupės %2$s vadovu</string>

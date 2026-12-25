@@ -455436,6 +455436,269 @@
         }
       }
     },
+    "halt.explain.halted_since_day": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منذ %1$@ الساعة %2$@. الاستئناف يبدأ العمل الجديد فقط."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@-dən. Davam etdirmə yalnız yeni işə başlayır."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "От %1$@ в %2$@. Възобновяването стартира само нова работа."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@ থেকে। আবার চালু করলে শুধু নতুন কাজ শুরু হয়।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des del %1$@ a les %2$@. Reprendre només inicia feina nova."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Od %1$@ v %2$@. Obnovení spustí jen novou práci."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seit %1$@ um %2$@. Fortsetzen startet nur neue Arbeit."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Since %1$@ at %2$@. Resuming starts only new work."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desde el %1$@ a las %2$@. Al reanudar, solo empieza trabajo nuevo."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alates %1$@ kell %2$@. Jätkamisel algab ainult uus töö."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depuis le %1$@ à %2$@. La reprise ne lance que du nouveau travail."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מאז %1$@ בשעה %2$@. חידוש מתחיל רק עבודה חדשה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ को %2$@ से। फिर शुरू करने पर केवल नया काम शुरू होता है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Od %1$@ u %2$@. Nastavak pokreće samo novi rad."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@ óta. A folytatás csak új munkát indít."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@-ից։ Վերսկսումը սկսում է միայն նոր աշխատանք։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sejak %1$@ pukul %2$@. Melanjutkan hanya memulai pekerjaan baru."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dal %1$@ alle %2$@. Riprendendo, parte solo lavoro nuovo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@から遮断中です。再開すると新しい作業だけが始まります。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@-დან. განახლება მხოლოდ ახალ სამუშაოს იწყებს."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "តាំងពី %1$@ ម៉ោង %2$@។ ការបន្តចាប់ផ្តើមតែការងារថ្មីប៉ុណ្ណោះ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@부터. 재개하면 새 작업만 시작됩니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຕັ້ງແຕ່ %1$@ ເວລາ %2$@. ການສືບຕໍ່ເລີ່ມແຕ່ວຽກໃໝ່ເທົ່ານັ້ນ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuo %1$@ %2$@. Tęsiant pradedamas tik naujas darbas."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopš %1$@ %2$@. Turpinot sākas tikai jauns darbs."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Од %1$@ во %2$@. Продолжувањето започнува само нова работа."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@-ээс хойш. Үргэлжлүүлбэл зөвхөн шинэ ажил эхэлнэ."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ देखि। फेरि सुरु गर्दा नयाँ काम मात्र सुरु हुन्छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinds %1$@ om %2$@. Hervatten start alleen nieuw werk."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Od %1$@ o %2$@. Wznowienie uruchamia tylko nową pracę."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desde %1$@ às %2$@. Ao retomar, só começa trabalho novo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desde %1$@ às %2$@. Ao retomar, só começa trabalho novo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din %1$@, ora %2$@. Reluarea pornește doar lucru nou."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Od %1$@ o %2$@. Obnovenie spustí len novú prácu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Od %1$@ ob %2$@. Nadaljevanje zažene samo novo delo."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Që nga %1$@ në %2$@. Rinisja nis vetëm punë të re."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Od %1$@ u %2$@. Nastavak pokreće samo novi rad."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตั้งแต่ %1$@ เวลา %2$@ การทำต่อจะเริ่มเฉพาะงานใหม่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@ bäri. Dowam etmek diňe täze işi başlaýar."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ tarihinden beri. Devam ettirmek yalnızca yeni işi başlatır."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ کو %2$@ بجے سے۔ دوبارہ شروع کرنے پر صرف نیا کام شروع ہوتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Từ %2$@ ngày %1$@. Tiếp tục chỉ bắt đầu công việc mới."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自 %1$@ %2$@ 起。繼續後只會啟動新的工作。"
+          }
+        }
+      }
+    },
     "halt.explain.halting": {
       "extractionState": "manual",
       "localizations": {
@@ -557961,6 +558224,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "上次執行於 %1$@"
+          }
+        }
+      }
+    },
+    "people.last_ran_day": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر تشغيل في %1$@ الساعة %2$@"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son işləmə: %1$@, %2$@"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последно изпълнение на %1$@ в %2$@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "শেষ চলেছে %1$@, %2$@-এ"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última execució el %1$@ a les %2$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naposledy běžel %1$@ v %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt gelaufen am %1$@ um %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last ran on %1$@ at %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última ejecución: %1$@ a las %2$@"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viimati käivitus %1$@ kell %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernière exécution le %1$@ à %2$@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רץ לאחרונה ב-%1$@ בשעה %2$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आखिरी बार %1$@ को %2$@ पर चला"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadnje izvođenje %1$@ u %2$@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utoljára futott: %1$@, %2$@"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Վերջին անգամ գործարկվեց %1$@, %2$@-ին"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terakhir berjalan pada %1$@ pukul %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ultima esecuzione il %1$@ alle %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最終実行：%1$@ %2$@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ბოლოს გაეშვა %1$@, %2$@-ზე"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ដំណើរការចុងក្រោយនៅ %1$@ ម៉ោង %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마지막 실행: %1$@ %2$@"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ເຮັດວຽກຄັ້ງຫຼ້າສຸດເມື່ອ %1$@ ເວລາ %2$@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paskutinį kartą paleista %1$@ %2$@"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pēdējoreiz palaists %1$@ %2$@"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последно извршено на %1$@ во %2$@"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сүүлд %1$@, %2$@-д ажилласан"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पछिल्लो चलाइ %1$@ %2$@ मा"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laatst gedraaid op %1$@ om %2$@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostatnio działał %1$@ o %2$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última execução a %1$@ às %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última execução em %1$@ às %2$@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ultima rulare pe %1$@ la %2$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naposledy bežal %1$@ o %2$@"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nazadnje zagnan %1$@ ob %2$@"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekzekutimi i fundit më %1$@ në %2$@"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poslednje izvršavanje %1$@ u %2$@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ทำงานล่าสุดเมื่อ %1$@ เวลา %2$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soňky gezek %1$@, %2$@ işledi"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son çalışma: %1$@ %2$@"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخری بار %1$@ کو %2$@ بجے چلا"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạy lần cuối lúc %2$@ ngày %1$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次執行於 %1$@ %2$@"
           }
         }
       }

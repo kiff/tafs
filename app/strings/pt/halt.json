@@ -3,6 +3,7 @@
   "halt.all_now": "Bloquear tudo agora",
   "halt.explain.halted": "Bloqueado. Ao retomar, só começa trabalho novo.",
   "halt.explain.halted_since": "Desde {time}. Ao retomar, só começa trabalho novo.",
+  "halt.explain.halted_since_day": "Desde {date} às {time}. Ao retomar, só começa trabalho novo.",
   "halt.explain.halting": "Nada de novo começa. Bloqueado aparece quando o KIFF e a ligação o confirmarem.",
   "halt.explain.running_all": "Bloquear para os seus tafs até retomar. Uma chamada já enviada pode ainda chegar.",
   "halt.explain.running_one": "Bloquear para-o até retomar. Uma chamada já enviada pode ainda chegar.",

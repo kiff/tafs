@@ -1841,6 +1841,7 @@
     <string name="halt_all_now">Alle jetzt anhalten</string>
     <string name="halt_explain_halted">Angehalten. Fortsetzen startet nur neue Arbeit.</string>
     <string name="halt_explain_halted_since">Seit %1$s. Fortsetzen startet nur neue Arbeit.</string>
+    <string name="halt_explain_halted_since_day">Seit %1$s um %2$s. Fortsetzen startet nur neue Arbeit.</string>
     <string name="halt_explain_halting">Nichts Neues startet. „Angehalten“ erscheint, sobald KIFF und die Verbindung beide bestätigen.</string>
     <string name="halt_explain_running_all">Anhalten stoppt deine tafs, bis du fortsetzt. Ein schon gesendeter Aufruf kann noch ankommen.</string>
     <string name="halt_explain_running_one">Anhalten stoppt ihn, bis du fortsetzt. Ein schon gesendeter Aufruf kann noch ankommen.</string>
@@ -2250,6 +2251,7 @@
     <string name="people_group_uses">%1$s nutzt %2$s: %3$s.</string>
     <string name="people_groups">Gruppen</string>
     <string name="people_last_ran">Zuletzt gelaufen um %1$s</string>
+    <string name="people_last_ran_day">Zuletzt gelaufen am %1$s um %2$s</string>
     <string name="people_make_manager">Zum Manager machen</string>
     <string name="people_make_member">Zum Mitglied machen</string>
     <string name="people_make_role_manager">%1$s zum Manager von %2$s machen</string>

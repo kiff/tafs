@@ -27,6 +27,7 @@
   "people.group_uses": "{group} ប្រើ {taf}៖ {people}។",
   "people.groups": "ក្រុម",
   "people.last_ran": "ដំណើរការចុងក្រោយនៅ {time}",
+  "people.last_ran_day": "ដំណើរការចុងក្រោយនៅ {date} ម៉ោង {time}",
   "people.make_manager": "ធ្វើជាអ្នកគ្រប់គ្រង",
   "people.make_member": "ធ្វើជាសមាជិក",
   "people.make_role_manager": "ធ្វើ {who} ជាអ្នកគ្រប់គ្រងនៃ {group}",

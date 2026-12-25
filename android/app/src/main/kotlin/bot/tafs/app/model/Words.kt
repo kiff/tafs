@@ -1894,6 +1894,7 @@ object Words {
     object Explain {
       val halted: String get() = Res.s(R.string.halt_explain_halted)
       fun haltedSince(time: String): String = Res.s(R.string.halt_explain_halted_since, time)
+      fun haltedSinceDay(date: String, time: String): String = Res.s(R.string.halt_explain_halted_since_day, date, time)
       val halting: String get() = Res.s(R.string.halt_explain_halting)
       val runningAll: String get() = Res.s(R.string.halt_explain_running_all)
       val runningOne: String get() = Res.s(R.string.halt_explain_running_one)
@@ -2323,6 +2324,7 @@ object Words {
     fun groupUses(group: String, taf: String, people: String): String = Res.s(R.string.people_group_uses, group, taf, people)
     val groups: String get() = Res.s(R.string.people_groups)
     fun lastRan(time: String): String = Res.s(R.string.people_last_ran, time)
+    fun lastRanDay(date: String, time: String): String = Res.s(R.string.people_last_ran_day, date, time)
     val makeManager: String get() = Res.s(R.string.people_make_manager)
     val makeMember: String get() = Res.s(R.string.people_make_member)
     fun makeRoleManager(who: String, group: String): String = Res.s(R.string.people_make_role_manager, who, group)

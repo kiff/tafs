@@ -1777,6 +1777,7 @@
     <string name="halt_all_now">ຢຸດທັງໝົດດຽວນີ້</string>
     <string name="halt_explain_halted">ຢຸດແລ້ວ. ການສືບຕໍ່ເລີ່ມແຕ່ວຽກໃໝ່ເທົ່ານັ້ນ.</string>
     <string name="halt_explain_halted_since">ຕັ້ງແຕ່ %1$s. ການສືບຕໍ່ເລີ່ມແຕ່ວຽກໃໝ່ເທົ່ານັ້ນ.</string>
+    <string name="halt_explain_halted_since_day">ຕັ້ງແຕ່ %1$s ເວລາ %2$s. ການສືບຕໍ່ເລີ່ມແຕ່ວຽກໃໝ່ເທົ່ານັ້ນ.</string>
     <string name="halt_explain_halting">ບໍ່ມີຫຍັງໃໝ່ເລີ່ມ. «ຢຸດແລ້ວ» ຈະສະແດງເມື່ອ KIFF ແລະ ການເຊື່ອມຕໍ່ຢືນຢັນທັງສອງ.</string>
     <string name="halt_explain_running_all">ການຢຸດເຮັດໃຫ້ taf ຂອງທ່ານຢຸດຈົນກວ່າທ່ານຈະສືບຕໍ່. ການໂທທີ່ສົ່ງໄປແລ້ວອາດຍັງມາຮອດ.</string>
     <string name="halt_explain_running_one">ການຢຸດເຮັດໃຫ້ມັນຢຸດຈົນກວ່າທ່ານຈະສືບຕໍ່. ການໂທທີ່ສົ່ງໄປແລ້ວອາດຍັງມາຮອດ.</string>
@@ -2175,6 +2176,7 @@
     <string name="people_group_uses">%1$s ໃຊ້ %2$s: %3$s.</string>
     <string name="people_groups">ກຸ່ມ</string>
     <string name="people_last_ran">ເຮັດວຽກຄັ້ງຫຼ້າສຸດເວລາ %1$s</string>
+    <string name="people_last_ran_day">ເຮັດວຽກຄັ້ງຫຼ້າສຸດເມື່ອ %1$s ເວລາ %2$s</string>
     <string name="people_make_manager">ຕັ້ງເປັນຜູ້ຈັດການ</string>
     <string name="people_make_member">ຕັ້ງເປັນສະມາຊິກ</string>
     <string name="people_make_role_manager">ຕັ້ງ %1$s ເປັນຜູ້ຈັດການຂອງ %2$s</string>

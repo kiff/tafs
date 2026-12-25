@@ -1841,6 +1841,7 @@
     <string name="halt_all_now">Blocca tutto ora</string>
     <string name="halt_explain_halted">Bloccato. Riprendendo, parte solo lavoro nuovo.</string>
     <string name="halt_explain_halted_since">Dalle %1$s. Riprendendo, parte solo lavoro nuovo.</string>
+    <string name="halt_explain_halted_since_day">Dal %1$s alle %2$s. Riprendendo, parte solo lavoro nuovo.</string>
     <string name="halt_explain_halting">Non parte nulla di nuovo. Bloccato compare quando KIFF e il collegamento lo confermano entrambi.</string>
     <string name="halt_explain_running_all">Bloccare ferma i tuoi tafs finché non riprendi. Una chiamata già inviata può ancora arrivare.</string>
     <string name="halt_explain_running_one">Bloccare lo ferma finché non riprendi. Una chiamata già inviata può ancora arrivare.</string>
@@ -2250,6 +2251,7 @@
     <string name="people_group_uses">%1$s usa %2$s: %3$s.</string>
     <string name="people_groups">Gruppi</string>
     <string name="people_last_ran">Ultima esecuzione alle %1$s</string>
+    <string name="people_last_ran_day">Ultima esecuzione il %1$s alle %2$s</string>
     <string name="people_make_manager">Rendi responsabile</string>
     <string name="people_make_member">Rendi membro</string>
     <string name="people_make_role_manager">Rendi %1$s responsabile di %2$s</string>

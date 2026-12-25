@@ -1969,6 +1969,7 @@
     <string name="halt_all_now">Zastavit vše hned</string>
     <string name="halt_explain_halted">Zastaveno. Obnovení spustí jen novou práci.</string>
     <string name="halt_explain_halted_since">Od %1$s. Obnovení spustí jen novou práci.</string>
+    <string name="halt_explain_halted_since_day">Od %1$s v %2$s. Obnovení spustí jen novou práci.</string>
     <string name="halt_explain_halting">Nic nového se nespustí. Zastaveno se ukáže, jakmile to potvrdí KIFF i připojení.</string>
     <string name="halt_explain_running_all">Zastavení drží vaše tafy, dokud je neobnovíte. Volání, které už odešlo, může ještě dorazit.</string>
     <string name="halt_explain_running_one">Zastavení ho drží, dokud ho neobnovíte. Volání, které už odešlo, může ještě dorazit.</string>
@@ -2400,6 +2401,7 @@
     <string name="people_group_uses">%1$s používá %2$s: %3$s.</string>
     <string name="people_groups">Skupiny</string>
     <string name="people_last_ran">Naposledy běžel v %1$s</string>
+    <string name="people_last_ran_day">Naposledy běžel %1$s v %2$s</string>
     <string name="people_make_manager">Udělat správcem</string>
     <string name="people_make_member">Udělat členem</string>
     <string name="people_make_role_manager">Udělat %1$s správcem skupiny %2$s</string>

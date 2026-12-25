@@ -1905,6 +1905,7 @@
     <string name="halt_all_now">Apturēt visus tūlīt</string>
     <string name="halt_explain_halted">Apturēts. Turpinot sākas tikai jauns darbs.</string>
     <string name="halt_explain_halted_since">Kopš %1$s. Turpinot sākas tikai jauns darbs.</string>
+    <string name="halt_explain_halted_since_day">Kopš %1$s %2$s. Turpinot sākas tikai jauns darbs.</string>
     <string name="halt_explain_halting">Nekas jauns nesākas. “Apturēts” parādās, kad to apstiprina gan KIFF, gan savienojums.</string>
     <string name="halt_explain_running_all">Apturēšana aptur tavus taf, līdz tu tos turpini. Jau nosūtīts izsaukums var tomēr pienākt.</string>
     <string name="halt_explain_running_one">Apturēšana to aptur, līdz tu to turpini. Jau nosūtīts izsaukums var tomēr pienākt.</string>
@@ -2325,6 +2326,7 @@
     <string name="people_group_uses">%1$s lieto %2$s: %3$s.</string>
     <string name="people_groups">Grupas</string>
     <string name="people_last_ran">Pēdējoreiz palaists %1$s</string>
+    <string name="people_last_ran_day">Pēdējoreiz palaists %1$s %2$s</string>
     <string name="people_make_manager">Iecelt par vadītāju</string>
     <string name="people_make_member">Padarīt par dalībnieku</string>
     <string name="people_make_role_manager">Iecelt %1$s par grupas %2$s vadītāju</string>
