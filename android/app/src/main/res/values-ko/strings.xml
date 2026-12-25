@@ -2149,6 +2149,7 @@
     <string name="pair_passkey_why_go">패스키 만들기</string>
     <string name="pair_passkey_why_optional">패스키는 선택 사항입니다. 없어도 이 %1$s에 tafs가 표시되며, 승인은 휴대폰에서 합니다.</string>
     <string name="pair_passkey_why_title">이 %1$s의 패스키 만들기</string>
+    <string name="pair_phone_comes_to">계정 %2$s에 이 %1$s을(를) 추가합니다.</string>
     <string name="pair_refused_key_registered">휴대폰에 따르면 이 %1$s은(는) 이미 내 계정과 페어링되어 있습니다. 새 코드를 표시하고 다시 스캔하세요.</string>
     <string name="pair_refused_other">휴대폰이 이 %1$s을(를) 추가하지 못했습니다. 새 코드를 표시하고 다시 스캔하세요.</string>
     <string name="pair_refused_title">휴대폰이 이 %1$s을(를) 추가하지 않았습니다</string>

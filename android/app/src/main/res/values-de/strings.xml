@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Passkey anlegen</string>
     <string name="pair_passkey_why_optional">Er ist optional. Ohne ihn zeigt dieser %1$s deine tafs trotzdem, und du genehmigst auf deinem Handy.</string>
     <string name="pair_passkey_why_title">Einen Passkey für diesen %1$s anlegen</string>
+    <string name="pair_phone_comes_to">Dieser %1$s wird deinem Konto hinzugefügt: %2$s.</string>
     <string name="pair_refused_key_registered">Dein Handy sagt, dass dieser %1$s schon mit deinem Konto gekoppelt ist. Zeig einen neuen Code und scanne ihn erneut.</string>
     <string name="pair_refused_other">Dein Handy konnte diesen %1$s nicht hinzufügen. Zeig einen neuen Code und scanne ihn erneut.</string>
     <string name="pair_refused_title">Dein Handy hat diesen %1$s nicht hinzugefügt</string>

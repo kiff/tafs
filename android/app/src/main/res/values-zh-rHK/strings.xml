@@ -2149,6 +2149,7 @@
     <string name="pair_passkey_why_go">建立密碼金鑰</string>
     <string name="pair_passkey_why_optional">這是選用的。沒有它，這部%1$s仍會顯示您的 taf，而您在手機上核准。</string>
     <string name="pair_passkey_why_title">為這部%1$s建立密碼金鑰</string>
+    <string name="pair_phone_comes_to">這部%1$s將加入您的帳戶：%2$s。</string>
     <string name="pair_refused_key_registered">您的手機表示這部%1$s已與您的帳號配對。請顯示新代碼後再掃描一次。</string>
     <string name="pair_refused_other">您的手機無法新增這部%1$s。請顯示新代碼後再掃描一次。</string>
     <string name="pair_refused_title">您的手機未新增這部%1$s</string>

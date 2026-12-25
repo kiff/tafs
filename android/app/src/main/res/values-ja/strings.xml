@@ -2149,6 +2149,7 @@
     <string name="pair_passkey_why_go">パスキーを作成</string>
     <string name="pair_passkey_why_optional">パスキーは任意です。なくても、この%1$sにtafsは表示され、承認はスマートフォンで行います。</string>
     <string name="pair_passkey_why_title">この%1$sのパスキーを作成</string>
+    <string name="pair_phone_comes_to">この%1$sはあなたのアカウント（%2$s）に追加されます。</string>
     <string name="pair_refused_key_registered">スマートフォンによると、この%1$sはすでにアカウントとペアリングされています。新しいコードを表示して、もう一度スキャンしてください。</string>
     <string name="pair_refused_other">スマートフォンでこの%1$sを追加できませんでした。新しいコードを表示して、もう一度スキャンしてください。</string>
     <string name="pair_refused_title">スマートフォンでこの%1$sが追加されませんでした</string>

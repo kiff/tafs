@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">पासकी बनाउनुहोस्</string>
     <string name="pair_passkey_why_optional">यो ऐच्छिक हो। यसबिना पनि यो %1$s ले तपाईंका taf देखाउँछ, र तपाईं फोनमा स्वीकृत गर्नुहुन्छ।</string>
     <string name="pair_passkey_why_title">यो %1$s का लागि पासकी बनाउनुहोस्</string>
+    <string name="pair_phone_comes_to">यो %1$s तपाईंको खातामा जोडिन्छ: %2$s।</string>
     <string name="pair_refused_key_registered">तपाईंको फोन भन्छ कि यो %1$s तपाईंको खातासँग पहिल्यै जोडिएको छ। नयाँ कोड देखाएर फेरि स्क्यान गर्नुहोस्।</string>
     <string name="pair_refused_other">तपाईंको फोनले यो %1$s थप्न सकेन। नयाँ कोड देखाएर फेरि स्क्यान गर्नुहोस्।</string>
     <string name="pair_refused_title">तपाईंको फोनले यो %1$s थपेन</string>

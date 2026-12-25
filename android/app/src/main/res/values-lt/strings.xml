@@ -2371,6 +2371,7 @@
     <string name="pair_passkey_why_go">Sukurti prieigos raktą</string>
     <string name="pair_passkey_why_optional">Jis neprivalomas. Be jo šis įrenginys (%1$s) vis tiek rodo jūsų taf, o tvirtinate telefone.</string>
     <string name="pair_passkey_why_title">Sukurkite prieigos raktą šiam įrenginiui (%1$s)</string>
+    <string name="pair_phone_comes_to">Šis įrenginys (%1$s) bus pridėtas prie jūsų paskyros: %2$s.</string>
     <string name="pair_refused_key_registered">Jūsų telefonas praneša, kad šis įrenginys (%1$s) jau susietas su jūsų paskyra. Parodykite naują kodą ir nuskaitykite jį dar kartą.</string>
     <string name="pair_refused_other">Jūsų telefonui nepavyko pridėti šio įrenginio (%1$s). Parodykite naują kodą ir nuskaitykite jį dar kartą.</string>
     <string name="pair_refused_title">Jūsų telefonas nepridėjo šio įrenginio (%1$s)</string>

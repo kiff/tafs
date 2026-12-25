@@ -2149,6 +2149,7 @@
     <string name="pair_passkey_why_go">បង្កើត passkey</string>
     <string name="pair_passkey_why_optional">វាមិនចាំបាច់ទេ។ ទោះគ្មានវា %1$s នេះនៅតែបង្ហាញ taf របស់អ្នក ហើយអ្នកអនុម័តលើទូរសព្ទ។</string>
     <string name="pair_passkey_why_title">បង្កើត passkey សម្រាប់ %1$s នេះ</string>
+    <string name="pair_phone_comes_to">%1$s នេះនឹងចូលក្នុងគណនីរបស់អ្នក៖ %2$s។</string>
     <string name="pair_refused_key_registered">ទូរសព្ទរបស់អ្នកនិយាយថា %1$s នេះត្រូវបានផ្គូផ្គងជាមួយគណនីរបស់អ្នករួចហើយ។ បង្ហាញលេខកូដថ្មី រួចស្កែនម្តងទៀត។</string>
     <string name="pair_refused_other">ទូរសព្ទរបស់អ្នកមិនអាចបន្ថែម %1$s នេះបានទេ។ បង្ហាញលេខកូដថ្មី រួចស្កែនម្តងទៀត។</string>
     <string name="pair_refused_title">ទូរសព្ទរបស់អ្នកមិនបានបន្ថែម %1$s នេះទេ</string>

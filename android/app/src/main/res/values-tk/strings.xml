@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Passkey dörediň</string>
     <string name="pair_passkey_why_optional">Ol hökmany däl. Onsuz hem bu %1$s tafs-laryňyzy görkezýär, siz bolsa telefonda tassyklaýarsyňyz.</string>
     <string name="pair_passkey_why_title">Bu %1$s üçin passkey dörediň</string>
+    <string name="pair_phone_comes_to">Bu %1$s hasabyňyza goşulýar: %2$s.</string>
     <string name="pair_refused_key_registered">Telefonyňyz bu %1$s-iň hasabyňyz bilen eýýäm goşalanandygyny aýdýar. Täze kod görkeziň we täzeden skanirläň.</string>
     <string name="pair_refused_other">Telefonyňyz bu %1$s-i goşup bilmedi. Täze kod görkeziň we täzeden skanirläň.</string>
     <string name="pair_refused_title">Telefonyňyz bu %1$s-i goşmady</string>

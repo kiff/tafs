@@ -2149,6 +2149,7 @@
     <string name="pair_passkey_why_go">ສ້າງ passkey</string>
     <string name="pair_passkey_why_optional">ມັນບໍ່ບັງຄັບ. ເຖິງບໍ່ມີມັນ %1$s ນີ້ຍັງສະແດງ taf ຂອງທ່ານ ແລະ ທ່ານອະນຸມັດໃນໂທລະສັບ.</string>
     <string name="pair_passkey_why_title">ສ້າງ passkey ສຳລັບ %1$s ນີ້</string>
+    <string name="pair_phone_comes_to">%1$s ນີ້ຈະເຂົ້າໃນບັນຊີຂອງທ່ານ: %2$s.</string>
     <string name="pair_refused_key_registered">ໂທລະສັບຂອງທ່ານບອກວ່າ %1$s ນີ້ຖືກຈັບຄູ່ກັບບັນຊີຂອງທ່ານແລ້ວ. ສະແດງລະຫັດໃໝ່ ແລ້ວສະແກນອີກ.</string>
     <string name="pair_refused_other">ໂທລະສັບຂອງທ່ານເພີ່ມ %1$s ນີ້ບໍ່ໄດ້. ສະແດງລະຫັດໃໝ່ ແລ້ວສະແກນອີກ.</string>
     <string name="pair_refused_title">ໂທລະສັບຂອງທ່ານບໍ່ໄດ້ເພີ່ມ %1$s ນີ້</string>

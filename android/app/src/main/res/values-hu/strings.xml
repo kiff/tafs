@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Jelkulcs létrehozása</string>
     <string name="pair_passkey_why_optional">Nem kötelező. Nélküle is mutatja ez az eszköz (%1$s) a tafjaidat, és a telefonodon hagysz jóvá.</string>
     <string name="pair_passkey_why_title">Jelkulcs létrehozása ehhez az eszközhöz (%1$s)</string>
+    <string name="pair_phone_comes_to">Ez az eszköz (%1$s) a fiókodhoz kerül: %2$s.</string>
     <string name="pair_refused_key_registered">A telefonod szerint ez az eszköz (%1$s) már párosítva van a fiókoddal. Jeleníts meg új kódot, és olvasd be újra.</string>
     <string name="pair_refused_other">A telefonod nem tudta hozzáadni ezt az eszközt (%1$s). Jeleníts meg új kódot, és olvasd be újra.</string>
     <string name="pair_refused_title">A telefonod nem adta hozzá ezt az eszközt (%1$s)</string>

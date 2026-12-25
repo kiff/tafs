@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Създаване на ключа за достъп</string>
     <string name="pair_passkey_why_optional">Не е задължителен. Без него този %1$s пак показва вашите tafs, а одобрявате на телефона си.</string>
     <string name="pair_passkey_why_title">Създаване на ключ за достъп за този %1$s</string>
+    <string name="pair_phone_comes_to">Този %1$s се добавя към профила ви: %2$s.</string>
     <string name="pair_refused_key_registered">Телефонът ви казва, че този %1$s вече е сдвоен с акаунта ви. Покажете нов код и го сканирайте отново.</string>
     <string name="pair_refused_other">Телефонът ви не можа да добави този %1$s. Покажете нов код и го сканирайте отново.</string>
     <string name="pair_refused_title">Телефонът ви не добави този %1$s</string>

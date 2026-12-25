@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Make the passkey</string>
     <string name="pair_passkey_why_optional">It\'s optional. Without it, this %1$s still shows your tafs, and you approve on your phone.</string>
     <string name="pair_passkey_why_title">Make a passkey for this %1$s</string>
+    <string name="pair_phone_comes_to">This %1$s comes to your account, %2$s.</string>
     <string name="pair_refused_key_registered">Your phone says this %1$s is already paired with your account. Show a new code and scan it again.</string>
     <string name="pair_refused_other">Your phone couldn\'t add this %1$s. Show a new code and scan it again.</string>
     <string name="pair_refused_title">Your phone didn\'t add this %1$s</string>

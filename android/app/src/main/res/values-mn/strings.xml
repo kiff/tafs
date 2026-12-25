@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Нэвтрэх түлхүүр үүсгэх</string>
     <string name="pair_passkey_why_optional">Энэ нь заавал биш. Үүнгүйгээр ч энэ %1$s таны taf-уудыг харуулах ба та утсан дээрээ батална.</string>
     <string name="pair_passkey_why_title">Энэ %1$s-д нэвтрэх түлхүүр үүсгэх</string>
+    <string name="pair_phone_comes_to">Энэ %1$s таны бүртгэлд нэмэгдэнэ: %2$s.</string>
     <string name="pair_refused_key_registered">Таны утас энэ %1$s таны бүртгэлтэй аль хэдийн хослогдсон гэж байна. Шинэ код харуулаад дахин скан хийнэ үү.</string>
     <string name="pair_refused_other">Таны утас энэ %1$s-ийг нэмж чадсангүй. Шинэ код харуулаад дахин скан хийнэ үү.</string>
     <string name="pair_refused_title">Таны утас энэ %1$s-ийг нэмсэнгүй</string>

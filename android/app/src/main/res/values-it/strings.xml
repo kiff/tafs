@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Crea la passkey</string>
     <string name="pair_passkey_why_optional">È facoltativa. Senza, questo %1$s mostra comunque i tuoi tafs, e approvi sul telefono.</string>
     <string name="pair_passkey_why_title">Crea una passkey per questo %1$s</string>
+    <string name="pair_phone_comes_to">Questo %1$s si aggiunge al tuo account: %2$s.</string>
     <string name="pair_refused_key_registered">Il telefono indica che questo %1$s è già associato al tuo account. Mostra un nuovo codice e scansionalo di nuovo.</string>
     <string name="pair_refused_other">Il telefono non è riuscito ad aggiungere questo %1$s. Mostra un nuovo codice e scansionalo di nuovo.</string>
     <string name="pair_refused_title">Il telefono non ha aggiunto questo %1$s</string>

@@ -4289,6 +4289,10 @@ enum Words {
         static func passkeyWhyOptional(device: String) -> String { Words.line("pair.passkey_why_optional", device, Words.demonstrative(device)) }
         /// Make a passkey for this {device}
         static func passkeyWhyTitle(device: String) -> String { Words.line("pair.passkey_why_title", device, Words.demonstrative(device)) }
+        enum Phone {
+            /// This {device} comes to your account, {account}.
+            static func comesTo(device: String, account: String) -> String { Words.line("pair.phone.comes_to", device, account, Words.demonstrative(device)) }
+        }
         /// Your phone says this {device} is already paired with your account. Show a new code and scan it again.
         static func refusedKeyRegistered(device: String) -> String { Words.line("pair.refused_key_registered", device, Words.demonstrative(device)) }
         /// Your phone couldn't add this {device}. Show a new code and scan it again.

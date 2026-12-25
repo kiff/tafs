@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Loo pääsuvõti</string>
     <string name="pair_passkey_why_optional">See on valikuline. Ilma selleta näitab see %1$s ikka sinu tafe ja sa kinnitad telefonis.</string>
     <string name="pair_passkey_why_title">Loo pääsuvõti: see %1$s</string>
+    <string name="pair_phone_comes_to">See %1$s lisatakse sinu kontole: %2$s.</string>
     <string name="pair_refused_key_registered">Telefoni järgi on see %1$s sinu kontoga juba seotud. Näita uut koodi ja skanni see uuesti.</string>
     <string name="pair_refused_other">Telefon ei saanud seda seadet lisada (%1$s). Näita uut koodi ja skanni see uuesti.</string>
     <string name="pair_refused_title">See %1$s jäi telefonis lisamata</string>

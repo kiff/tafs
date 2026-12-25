@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Направи клуч за пристап</string>
     <string name="pair_passkey_why_optional">Не е задолжителен. Без него овој %1$s сè уште ги прикажува твоите tafs, а одобруваш на телефонот.</string>
     <string name="pair_passkey_why_title">Направи клуч за пристап за овој %1$s</string>
+    <string name="pair_phone_comes_to">Овој %1$s се додава на твојот профил: %2$s.</string>
     <string name="pair_refused_key_registered">Твојот телефон вели дека овој %1$s е веќе спарен со твојата сметка. Прикажи нов код и скенирај го повторно.</string>
     <string name="pair_refused_other">Твојот телефон не можеше да го додаде овој %1$s. Прикажи нов код и скенирај го повторно.</string>
     <string name="pair_refused_title">Твојот телефон не го додаде овој %1$s</string>

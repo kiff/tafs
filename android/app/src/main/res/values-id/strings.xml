@@ -2149,6 +2149,7 @@
     <string name="pair_passkey_why_go">Buat kunci sandi</string>
     <string name="pair_passkey_why_optional">Ini opsional. Tanpanya, %1$s ini tetap menampilkan tafs Anda, dan Anda menyetujui di ponsel.</string>
     <string name="pair_passkey_why_title">Buat kunci sandi untuk %1$s ini</string>
+    <string name="pair_phone_comes_to">%1$s ini masuk ke akun Anda: %2$s.</string>
     <string name="pair_refused_key_registered">Ponsel Anda mengatakan %1$s ini sudah dipasangkan dengan akun Anda. Tampilkan kode baru lalu pindai lagi.</string>
     <string name="pair_refused_other">Ponsel Anda tidak dapat menambahkan %1$s ini. Tampilkan kode baru lalu pindai lagi.</string>
     <string name="pair_refused_title">Ponsel Anda tidak menambahkan %1$s ini</string>

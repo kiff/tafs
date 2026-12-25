@@ -2297,6 +2297,7 @@
     <string name="pair_passkey_why_go">Izveidot piekļuves atslēgu</string>
     <string name="pair_passkey_why_optional">Tā nav obligāta. Bez tās šis %1$s joprojām rāda tavus taf, un tu apstiprini tālrunī.</string>
     <string name="pair_passkey_why_title">Izveido piekļuves atslēgu šai ierīcei (%1$s)</string>
+    <string name="pair_phone_comes_to">Šī ierīce (%1$s) tiks pievienota tavam kontam: %2$s.</string>
     <string name="pair_refused_key_registered">Tavs tālrunis saka, ka šis %1$s jau ir savienots pārī ar tavu kontu. Parādi jaunu kodu un skenē to vēlreiz.</string>
     <string name="pair_refused_other">Tavs tālrunis nevarēja pievienot šo ierīci (%1$s). Parādi jaunu kodu un skenē to vēlreiz.</string>
     <string name="pair_refused_title">Tavs tālrunis nepievienoja šo ierīci (%1$s)</string>

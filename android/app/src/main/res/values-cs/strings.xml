@@ -2371,6 +2371,7 @@
     <string name="pair_passkey_why_go">Vytvořit přístupový klíč</string>
     <string name="pair_passkey_why_optional">Je volitelný. Bez něj toto zařízení (%1$s) stále zobrazuje vaše tafy a schvalujete v telefonu.</string>
     <string name="pair_passkey_why_title">Vytvořit přístupový klíč pro toto zařízení (%1$s)</string>
+    <string name="pair_phone_comes_to">Tento %1$s se přidá k vašemu účtu: %2$s.</string>
     <string name="pair_refused_key_registered">Telefon uvádí, že tento %1$s je už s vaším účtem spárovaný. Zobrazte nový kód a naskenujte ho znovu.</string>
     <string name="pair_refused_other">Telefon nemohl tento %1$s přidat. Zobrazte nový kód a naskenujte ho znovu.</string>
     <string name="pair_refused_title">Telefon tento %1$s nepřidal</string>

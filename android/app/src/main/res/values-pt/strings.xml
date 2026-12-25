@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Criar a chave de acesso</string>
     <string name="pair_passkey_why_optional">É opcional. Sem ela, este %1$s continua a mostrar os seus tafs, e aprova no telemóvel.</string>
     <string name="pair_passkey_why_title">Crie uma chave de acesso para este %1$s</string>
+    <string name="pair_phone_comes_to">Este %1$s junta-se à sua conta: %2$s.</string>
     <string name="pair_refused_key_registered">O telemóvel indica que este %1$s já está associado à sua conta. Mostre um código novo e leia-o de novo.</string>
     <string name="pair_refused_other">O telemóvel não conseguiu adicionar este %1$s. Mostre um código novo e leia-o de novo.</string>
     <string name="pair_refused_title">O telemóvel não adicionou este %1$s</string>

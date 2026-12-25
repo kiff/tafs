@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">შექმენით პასკი</string>
     <string name="pair_passkey_why_optional">ეს არასავალდებულოა. მის გარეშეც ეს მოწყობილობა (%1$s) აჩვენებს თქვენს tafs-ს, ხოლო დადასტურება ტელეფონზე ხდება.</string>
     <string name="pair_passkey_why_title">შექმენით პასკი ამ მოწყობილობისთვის (%1$s)</string>
+    <string name="pair_phone_comes_to">ეს მოწყობილობა (%1$s) დაემატება თქვენს ანგარიშს: %2$s.</string>
     <string name="pair_refused_key_registered">თქვენი ტელეფონი ამბობს, რომ ეს მოწყობილობა (%1$s) უკვე დაწყვილებულია თქვენს ანგარიშთან. აჩვენეთ ახალი კოდი და კვლავ დაასკანერეთ.</string>
     <string name="pair_refused_other">თქვენმა ტელეფონმა ეს მოწყობილობა (%1$s) ვერ დაამატა. აჩვენეთ ახალი კოდი და კვლავ დაასკანერეთ.</string>
     <string name="pair_refused_title">თქვენმა ტელეფონმა ეს მოწყობილობა (%1$s) არ დაამატა</string>

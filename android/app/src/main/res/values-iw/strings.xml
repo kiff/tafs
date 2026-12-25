@@ -2297,6 +2297,7 @@
     <string name="pair_passkey_why_go">יצירת מפתח גישה</string>
     <string name="pair_passkey_why_optional">זה לא חובה. גם בלעדיו ההתקן הזה (%1$s) מציג את ה-tafs שלך, והאישור נעשה בטלפון.</string>
     <string name="pair_passkey_why_title">יצירת מפתח גישה להתקן הזה (%1$s)</string>
+    <string name="pair_phone_comes_to">ההתקן הזה (%1$s) יצורף לחשבון שלך: %2$s.</string>
     <string name="pair_refused_key_registered">הטלפון שלך אומר שההתקן הזה (%1$s) כבר מוצמד לחשבון שלך. יש להציג קוד חדש ולסרוק שוב.</string>
     <string name="pair_refused_other">הטלפון שלך לא הצליח להוסיף את ההתקן הזה (%1$s). יש להציג קוד חדש ולסרוק שוב.</string>
     <string name="pair_refused_title">הטלפון שלך לא הוסיף את ההתקן הזה (%1$s)</string>

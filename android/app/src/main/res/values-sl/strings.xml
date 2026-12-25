@@ -2371,6 +2371,7 @@
     <string name="pair_passkey_why_go">Ustvari ključ za dostop</string>
     <string name="pair_passkey_why_optional">Ni obvezen. Brez njega ta naprava (%1$s) še vedno prikazuje vaše tafe, odobravate pa v telefonu.</string>
     <string name="pair_passkey_why_title">Ustvarite ključ za dostop za to napravo (%1$s)</string>
+    <string name="pair_phone_comes_to">Ta %1$s se doda vašemu računu: %2$s.</string>
     <string name="pair_refused_key_registered">Telefon pravi, da je ta %1$s že seznanjen z vašim računom. Prikažite novo kodo in jo znova skenirajte.</string>
     <string name="pair_refused_other">Telefon te naprave (%1$s) ni mogel dodati. Prikažite novo kodo in jo znova skenirajte.</string>
     <string name="pair_refused_title">Telefon te naprave (%1$s) ni dodal</string>

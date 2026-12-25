@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Krijoni çelësin e kalimit</string>
     <string name="pair_passkey_why_optional">Është opsional. Pa të, kjo pajisje (%1$s) i shfaq ende tafs-et tuaja, dhe ju miratoni në telefon.</string>
     <string name="pair_passkey_why_title">Krijoni një çelës kalimi për këtë pajisje (%1$s)</string>
+    <string name="pair_phone_comes_to">Kjo pajisje (%1$s) shtohet në llogarinë tuaj: %2$s.</string>
     <string name="pair_refused_key_registered">Telefoni juaj thotë se kjo pajisje (%1$s) është çiftuar tashmë me llogarinë tuaj. Shfaqni një kod të ri dhe skanojeni sërish.</string>
     <string name="pair_refused_other">Telefoni juaj nuk e shtoi dot këtë pajisje (%1$s). Shfaqni një kod të ri dhe skanojeni sërish.</string>
     <string name="pair_refused_title">Telefoni juaj nuk e shtoi këtë pajisje (%1$s)</string>

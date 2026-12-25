@@ -2297,6 +2297,7 @@
     <string name="pair_passkey_why_go">Izradite pristupni ključ</string>
     <string name="pair_passkey_why_optional">Nije obavezan. Bez njega ovaj uređaj (%1$s) i dalje prikazuje vaše tafove, a odobravate na telefonu.</string>
     <string name="pair_passkey_why_title">Izradite pristupni ključ za ovaj %1$s</string>
+    <string name="pair_phone_comes_to">Ovaj %1$s dodaje se vašem računu: %2$s.</string>
     <string name="pair_refused_key_registered">Vaš telefon kaže da je ovaj %1$s već uparen s vašim računom. Prikažite novi kôd i skenirajte ga ponovno.</string>
     <string name="pair_refused_other">Vaš telefon nije mogao dodati ovaj %1$s. Prikažite novi kôd i skenirajte ga ponovno.</string>
     <string name="pair_refused_title">Vaš telefon nije dodao ovaj %1$s</string>

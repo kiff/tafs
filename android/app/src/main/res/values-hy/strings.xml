@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Ստեղծեք մուտքի բանալի</string>
     <string name="pair_passkey_why_optional">Այն պարտադիր չէ։ Առանց դրա էլ այս սարքը (%1$s) ցույց է տալիս ձեր tafs-ը, իսկ հաստատում եք հեռախոսով։</string>
     <string name="pair_passkey_why_title">Ստեղծեք մուտքի բանալի այս սարքի համար (%1$s)</string>
+    <string name="pair_phone_comes_to">Այս սարքը (%1$s) կավելանա ձեր հաշվին՝ %2$s։</string>
     <string name="pair_refused_key_registered">Ձեր հեռախոսն ասում է, որ այս սարքը (%1$s) արդեն զուգակցված է ձեր հաշվի հետ։ Ցույց տվեք նոր կոդ և նորից սկանավորեք։</string>
     <string name="pair_refused_other">Ձեր հեռախոսը չկարողացավ ավելացնել այս սարքը (%1$s)։ Ցույց տվեք նոր կոդ և նորից սկանավորեք։</string>
     <string name="pair_refused_title">Ձեր հեռախոսը չավելացրեց այս սարքը (%1$s)</string>

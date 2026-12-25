@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Giriş açarı yaradın</string>
     <string name="pair_passkey_why_optional">İstəyə bağlıdır. Onsuz da bu %1$s taf-larınızı göstərir, təsdiqi isə telefonda edirsiniz.</string>
     <string name="pair_passkey_why_title">Bu %1$s üçün giriş açarı yaradın</string>
+    <string name="pair_phone_comes_to">Bu %1$s hesabınıza qoşulur: %2$s.</string>
     <string name="pair_refused_key_registered">Telefonunuz bildirir ki, bu %1$s artıq hesabınızla cütləşib. Yeni kod göstərin və yenidən skan edin.</string>
     <string name="pair_refused_other">Telefonunuz bu %1$s əlavə edə bilmədi. Yeni kod göstərin və yenidən skan edin.</string>
     <string name="pair_refused_title">Telefonunuz bu %1$s əlavə etmədi</string>

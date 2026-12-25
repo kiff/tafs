@@ -2149,6 +2149,7 @@
     <string name="pair_passkey_why_go">Tạo khóa truy cập</string>
     <string name="pair_passkey_why_optional">Không bắt buộc. Không có nó, %1$s này vẫn hiện các taf của bạn, và bạn phê duyệt trên điện thoại.</string>
     <string name="pair_passkey_why_title">Tạo khóa truy cập cho %1$s này</string>
+    <string name="pair_phone_comes_to">%1$s này sẽ vào tài khoản của bạn: %2$s.</string>
     <string name="pair_refused_key_registered">Điện thoại của bạn cho biết %1$s này đã được ghép với tài khoản của bạn. Hãy hiện mã mới và quét lại.</string>
     <string name="pair_refused_other">Điện thoại của bạn không thể thêm %1$s này. Hãy hiện mã mới và quét lại.</string>
     <string name="pair_refused_title">Điện thoại của bạn đã không thêm %1$s này</string>

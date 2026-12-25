@@ -2223,6 +2223,7 @@
     <string name="pair_passkey_why_go">Passkey maken</string>
     <string name="pair_passkey_why_optional">Hij is optioneel. Zonder toont deze %1$s je tafs nog steeds, en keur je goed op je telefoon.</string>
     <string name="pair_passkey_why_title">Maak een passkey voor deze %1$s</string>
+    <string name="pair_phone_comes_to">Deze %1$s komt bij je account: %2$s.</string>
     <string name="pair_refused_key_registered">Je telefoon zegt dat deze %1$s al aan je account is gekoppeld. Toon een nieuwe code en scan hem opnieuw.</string>
     <string name="pair_refused_other">Je telefoon kon deze %1$s niet toevoegen. Toon een nieuwe code en scan hem opnieuw.</string>
     <string name="pair_refused_title">Je telefoon heeft deze %1$s niet toegevoegd</string>
