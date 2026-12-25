@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { cronWords, dayIn, knobOf, type KnobInput, recipeOf, ringWords } from "../src/cloud/knob.js";
-import { wordsIn } from "../src/cloud/words/index.js";
+import { timesWords } from "../src/cloud/calendar.js";
+import { cardDayLine } from "../src/cloud/zonetime.js";
+import { hasOwnWords, type Lang, LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
 
 const now = new Date("2026-11-02T21:00:00Z");
 const base: KnobInput = {
@@ -105,6 +107,22 @@ describe("the dial", () => {
     // Its person paused it before that day: it says so, as Home does.
     const stopped = knobOf({ ...base, setting: undefined, paused: true, schedule: { ...once, at: "2020-12-26T08:00:00Z", enabled: false } }).wakes.find((w) => w.kind === "schedule")!;
     expect(stopped).toMatchObject({ on: false, state: "Paused", words: expect.stringMatching(/paused/i) });
+  });
+
+  it("says its hours, their place and where its Card's day starts whole in one language, English where a language has no words for them", () => {
+    const schedule = { ...base.schedule!, cron: "0 9 * * 1,3", next: "2026-11-09T08:00:00Z" };
+    const lines = (lang: Lang) => [knobOf({ ...base, setting: undefined, schedule, zone: "Asia/Tokyo", limitsADay: true, lang }).wakes.find((w) => w.kind === "schedule")!.words,
+      timesWords([schedule], lang, now), cardDayLine("Asia/Tokyo", lang)];
+    const english = lines("en");
+    expect(english).toEqual(["Mondays and Wednesdays at 09:00, next Mon 9 Nov 09:00 \u00b7 Central European Time \u00b7 A day on its Card starts at midnight (Japan Standard Time).",
+      "Monday and Wednesday at 09:00 \u00b7 Central European Time", "A day on its Card starts at midnight (Japan Standard Time)."]);
+    for (const lang of LANGUAGES.filter((l) => l !== "en")) {
+      const [dial, times, day] = lines(lang);
+      const hours = hasOwnWords(lang, "dial_on_schedule"), card = hasOwnWords(lang, "card_day");
+      if (hours) expect(times, lang).not.toBe(english[1]); else expect(times, lang).toBe(english[1]);
+      if (card) expect(day, lang).not.toBe(english[2]); else expect(day, lang).toBe(english[2]);
+      if (!hours && !card) expect(dial, lang).toBe(english[0]);
+    }
   });
 
   it("a follow-up the taf set itself shows on Wakes it, with when it fires and how to remove it", () => {

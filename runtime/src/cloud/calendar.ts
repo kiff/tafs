@@ -6,7 +6,7 @@
  * itself, or a run's next try. Nothing past, nothing invented: a paused taf's schedules are off, so they're not here.
  */
 import type { Run, Schedule } from "./agents.js";
-import { hasHour, instantIn, placedWords, triggerOf, triggerWords } from "./triggers.js";
+import { hasHour, hoursLang, instantIn, placedWords, triggerOf, triggerWords } from "./triggers.js";
 import { type Lang, wordsIn } from "./words/index.js";
 import { placeOfZone } from "./zonetime.js";
 
@@ -189,7 +189,7 @@ export function timesWords(times: Schedule[], lang: Lang = "en", now: Date = new
   const zone = times[0]?.time_zone || "UTC";
   if (times.some((s) => (s.time_zone || "UTC") !== zone)) return times.map((s) => scheduleWords(s, s.time_zone || "UTC", lang, now)).join(" · ");
   const read = times.map((s) => triggerOf(s, zone));
-  return [...read.map((t) => (t ? triggerWords(t, lang, now) : wordsIn(lang).dial_on_schedule)), ...(read.some((t) => t && hasHour(t)) ? [placeOfZone(zone, lang)] : [])].join(" · ");
+  return [...read.map((t) => (t ? triggerWords(t, lang, now) : wordsIn(lang).dial_on_schedule)), ...(read.some((t) => t && hasHour(t)) ? [placeOfZone(zone, hoursLang(lang))] : [])].join(" · ");
 }
 
 /** A range's events for one taf: its schedules' firings, its follow-ups and its runs' next tries, after now. */

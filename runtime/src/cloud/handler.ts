@@ -37,7 +37,7 @@ import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer,
 import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, MASCOT_MOTION, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readThisDevice, readUnsure, relevantNow, stateOf, summary } from "./home.js";
 import { AGENTS_MAX_INPUT, heldCards, improveContext, resignCards, resignOnce, figuresCards, figuresOnce, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
 import { endedLine, failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
-import { isoIn, offsetIn, placeOfZone } from "./zonetime.js";
+import { cardDayLine, isoIn, offsetIn, placeOfZone } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
 import { type RefusalView, refusalOf, refusalRun } from "./refusals.js";
 import { accountHands, handsOf, heldSendsOf } from "./hands.js";
@@ -47,7 +47,7 @@ import { repliesWaitingOf } from "./replies.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
 import { ownerMail, replyMail } from "./mail.js";
 import { cameAfter, LATER, type MadeTaf, madeIn, ownStartID, ownStartOf, START, startCard, startDigest, type StartNeed, type Starting, startsOf, tappedStart, VIEW_ONLY } from "./start.js";
-import { baseLanguage, brandWordsIn, hasOwnWords, type ConnectRoute, LANGUAGES, type Lang, type LangSaid, languageFrom, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withStart, withReplyLanguage, withZone, sentence, wordsIn } from "./words/index.js";
+import { baseLanguage, brandWordsIn, hasOwnWords, type ConnectRoute, LANGUAGES, type Lang, type LangSaid, languageFrom, lineLang, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withStart, withReplyLanguage, withZone, sentence, wordsIn } from "./words/index.js";
 import { lineWhereNoWordsAre, NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
@@ -6217,7 +6217,7 @@ async function nameCardGrants(cards: ThreadComponent[], { grants, some }: MarksR
 /** Where a day on the Card starts, when that isn't where this chat's hours are said: "" when it's the same place. */
 async function cardDayWords(me: KIFFIdentity, session: string, deps: Deps, lang: Lang): Promise<string> {
   const zone = me.timeZone ?? "UTC";
-  return (await keptPersonZone(me.tenantID, me.subject, deps, session) ?? zone) === zone ? "" : wordsIn(lang).card_day(placeOfZone(zone, lang));
+  return (await keptPersonZone(me.tenantID, me.subject, deps, session) ?? zone) === zone ? "" : cardDayLine(zone, lang);
 }
 
 /** The apps' names as an approval card draws them above its Card, whole names only: past what an app draws, "…" says there are more. */
@@ -14263,7 +14263,7 @@ async function view(taf: Taf, me: KIFFIdentity, deps: Deps, schedule?: Schedule,
   ]);
   // Its hours are in the schedule's own zone, where they were agreed: said there, with the place when it isn't the account's.
   const zone = me.timeZone ?? "UTC", own = s?.time_zone || "UTC";
-  const place = own !== zone ? ` \u00b7 ${placeOfZone(own, lang)}` : "";
+  const place = own !== zone ? ` \u00b7 ${placeOfZone(own, lineLang(lang, "work_next_run"))}` : "";
   return {
     id: taf.id,
     name: taf.name,
@@ -14287,7 +14287,7 @@ async function view(taf: Taf, me: KIFFIdentity, deps: Deps, schedule?: Schedule,
     ...(taf.unscheduled ? { unscheduled: true } : {}),
     next_run: s?.enabled && s.next ? iso(s.next) : null,
     /** The next run in words, with its weekday when it isn't today ("Next run Mon 08:00"): never a bare time that reads as tomorrow. */
-    next_run_words: s?.enabled && s.next ? wordsIn(lang).work_next_run(whenIn(s.next, own, deps.now?.() ?? new Date(), lang)) + place : null,
+    next_run_words: s?.enabled && s.next ? wordsIn(lang).work_next_run(whenIn(s.next, own, deps.now?.() ?? new Date(), lineLang(lang, "work_next_run"))) + place : null,
     last_run: last ? iso(last.created) : null,
     /** Where its results go (docs/reliability.md). */
     results: placesOf(taf),
@@ -14521,7 +14521,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     const work = runs ? summaryOf(runs, { waits: t.waits === true, paused: v.status === "paused", halted: halts[i] === true, unscheduled: t.unscheduled === true, next: v.next_run, fired: fired[i] ?? [], checkApp: checkAppOf(checkConns, t.kiffAgent), signedOut: t.kiffAgent ? signedOutApp(accountConns, t.kiffAgent) : undefined, doors: lights[i]!.some((l) => l.open) }, me.timeZone ?? "UTC", now, langOf(event), health, deadLines(dead[i] ?? [], t.name, langOf(event))) : undefined;
     // Beside "Times in …", said when its hours aren't in the account's zone: where the day its Card limits starts.
     const day = v.schedule_time_zone_words && limitsADay((cards.get(t.kiffAgent) ?? []).filter((c) => c.active))
-      ? { schedule_time_zone_words: `${v.schedule_time_zone_words} \u00b7 ${wordsIn(langOf(event)).card_day(placeOfZone(me.timeZone ?? "UTC", langOf(event)))}` } : {};
+      ? { schedule_time_zone_words: `${v.schedule_time_zone_words} \u00b7 ${cardDayLine(me.timeZone ?? "UTC", langOf(event))}` } : {};
     return { ...v, ...day, ...(words ? { job_summary: words } : {}), ...(labelsOf.get(t.id)!.length ? { labels: labelsOf.get(t.id) } : {}), ...(trial ? { trial } : {}), ...(lastChange ? { last_change: lastChange } : {}), color: t.color ?? colors.get(t.id) ?? 0, state, waiting: held, card, ...(lights[i]!.length ? { doors: lights[i], avatar_rim: avatarRim(lights[i]!) } : {}), ...(work ? { work } : {}), ...(health ? { health: healthView(health, langOf(event), { billing: me.capabilities.includes("billing.manage") }, me.timeZone ?? "UTC", now, undefined, checkTools[i]) } : {}),
       // The promise is a setting: said even when the runs couldn't be read, so the apps' "Answer within" holds.
       ...(runs ? waitingOf(runs, fired[i], t, now, langOf(event)) : (t.respondWithin ? { promise: { hours: t.respondWithin } } : {})) };

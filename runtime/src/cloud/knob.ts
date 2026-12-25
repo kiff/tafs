@@ -5,10 +5,10 @@
  */
 import type { Schedule } from "./agents.js";
 import type { ResultPlace } from "./handler.js";
-import { triggerOnly, type Check, plannedOf, type Trigger, triggerOf, triggerWords, placedWords, hasHour, onceOver, sameAppEvent } from "./triggers.js";
+import { triggerOnly, type Check, plannedOf, type Trigger, triggerOf, triggerWords, placedWords, hasHour, hoursLang, onceOver, sameAppEvent } from "./triggers.js";
 import { placeWords, type VendorPlace } from "./places.js";
 import { timeIn } from "./work.js";
-import { placeOfZone } from "./zonetime.js";
+import { cardDayLine, placeOfZone } from "./zonetime.js";
 import { everyWords, hasOwnWords, type Lang, plural, wordsIn } from "./words/index.js";
 
 /** A version's dial as PUT takes it: its triggers, what a busy taf does, where results go. */
@@ -285,14 +285,14 @@ export function knobOf(input: KnobInput): Knob {
   const check = k.setting?.check ?? (k.check && (!k.setting || takesCheck(k.setting, k.check)) ? k.check : undefined);
   if (!k.unscheduled && k.schedule && (!k.setting || timed.length)) {
     const s = k.schedule;
-    const next = s.enabled && s.next ? w.dial_next(timeIn(s.next, own, k.now, lang)) : "";
+    const next = s.enabled && s.next ? w.dial_next(timeIn(s.next, own, k.now, hoursLang(lang))) : "";
     const stops = k.setting ? timed.map((t) => ({ trigger: t, ...wordsOf(t, lang, k.now) })) : [{ trigger: fromSchedule, ...(fromSchedule?.form === "once" ? wordsOf(fromSchedule, lang, k.now) : cronWords(s.cron, lang)) }];
     const paused = !s.enabled && (k.paused === true || !onceOver(s, k.now));
     for (const [i, t] of stops.entries()) {
       // The scheduler says when the taf's own schedule fires next; that's the first trigger's.
       const first = check && t.trigger?.kind !== "app_check" ? ` · ${w.dial_checks_first}` : "";
-      const day = i === 0 && k.limitsADay && own !== k.zone ? ` \u00b7 ${w.card_day(placeOfZone(k.zone, lang))}` : "";
-      const place = (t.trigger && hasHour(t.trigger) ? ` \u00b7 ${placeOfZone(own, lang)}` : "") + day;
+      const day = i === 0 && k.limitsADay && own !== k.zone ? ` \u00b7 ${cardDayLine(k.zone, lang)}` : "";
+      const place = (t.trigger && hasHour(t.trigger) ? ` \u00b7 ${placeOfZone(own, hoursLang(lang))}` : "") + day;
       const words = paused ? `${t.words}${w.dial_paused_after}${place}${first}` : `${t.words}${i === 0 ? next : ""}${place}${first}`;
       wakes.push({ id: i === 0 ? "trg_schedule" : `trg_${i + 1}`, kind: t.trigger?.kind === "app_check" ? "app_check" : "schedule", label: t.label, words,
         on: s.enabled, state: paused ? w.dial_paused : t.label, ...(t.trigger ? { trigger: t.trigger } : {}) });

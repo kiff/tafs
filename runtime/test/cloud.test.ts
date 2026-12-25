@@ -1308,6 +1308,8 @@ describe("tafs cloud", () => {
       schedule_time_zone_words: "Times in Europe/Paris" });
     // Its next run is said where its hours are, with the place, as it isn't the account's.
     expect(r.body.tafs[0].next_run_words).toMatch(/^Next run .*\d\d:\d\d · Central European Time$/);
+    // In a language with no words for it, its day and its place are English like the rest of the line.
+    expect((await call(w, "GET", "/v1/tafs", { token: "ana", headers: { "Accept-Language": "el" } })).body.tafs[0].next_run_words).toBe(r.body.tafs[0].next_run_words);
     expect(w.agents.schedules.get(`t_acme|${RAE}`)?.time_zone).toBe("Europe/Paris");
   });
 

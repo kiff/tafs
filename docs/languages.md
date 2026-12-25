@@ -89,6 +89,10 @@ The same as English: plain, short, specific. Say what happened and what the pers
 **A time with a weekday** reads as each language says "at" it: "Done at Fri 09:00", "Erledigt am Fr. um 09:00",
 "Terminé le ven. à 09:00", "Hecho el vie. a las 09:00". Today's times have no weekday: "um 09:00", "à 09:00".
 
+**A taf's hours are said whole in one language:** the days ("Weekdays at 09:30 and 17:30", never "Every day" of a taf that rests at the
+weekend), the next run, the place, and where a Card's day starts. A partial language with no words for one of them says that line
+in English, its days and its place too (`hoursLang`, `lineLang`).
+
 **The served date rule** (`work.ts` `dayOf`, one rule for every app): today is the time alone; yesterday is the
 language's own word, from the runtime's locale data ("Done at 09:00 yesterday", "Erledigt gestern um 09:00",
 "Terminé hier à 09:00"), said without the article a weekday takes; the other days within a week either side are
