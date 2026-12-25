@@ -71,4 +71,8 @@ describe("the skills a taf carries", () => {
     expect(body).toContain("A sign-in, a code their bank or the shop sends and any card of their own stay theirs");
     expect(body).toContain("Never type a card number, a code or a password.");
   });
+
+  it("ticks a shop's terms only once the person was shown them: a yes to the purchase is none to its terms", () => {
+    expect(companion()).toContain("tick only the shop's terms-of-sale box, and only once an approval showed them those terms, or you showed them here and they said yes to them");
+  });
 });
