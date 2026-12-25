@@ -9948,6 +9948,48 @@ describe("Coach's result, handed over by tafs cloud", () => {
     }
   });
 
+  // 25 Dec: Coach's message said a taf wasn't ready, and the card above it, in the same chat, that it was.
+  it("draws a new taf's card with what came of its first try, never with a \"ready\" written before it", async () => {
+    const counted = [{ tool: "pay__list", each_call: "runs", limits: [{ of: "count", most: 1, window: "calendar_day", past: "refused" }] }];
+    const refused: Looked = { looked: false, reason: "read_not_made", refused: true, vendor: "403 FORBIDDEN" };
+    const failed = { en: "Week is set up, but its first try on its app didn't work. Coach says why in this chat.", fr: wordsIn("fr").made_try_failed("Week") };
+    const untried = { en: "Week is set up. Its first run is the first that uses its app.", fr: wordsIn("fr").made_not_tried("Week") };
+    const own = { en: "Week is ready.", fr: "Week is ready." };
+    const CASES: Array<[string, { waits?: boolean; looks?: Looked[]; rules?: object[]; checked?: string }, typeof own]> = [
+      ["its app refused, and it waits for its Start", { waits: true, looks: [refused] }, failed],
+      ["its app refused, and it's at work", { looks: [refused] }, failed],
+      ["its app answered, and the check can't find its work there", { waits: true, looks: [{ looked: false, reason: "no_cursor_field", check: 'no "updated" field' }] }, failed],
+      ["its first check couldn't read", { looks: [{ looked: true, holds: "the answer: data (list)" }], checked: "the read answered with an error" }, failed],
+      ["nothing was tried, since its person counts each call", { rules: counted }, untried],
+      ["its app answered", { looks: [{ looked: true, holds: "the answer: data (list)" }] }, own],
+      ["its app answered, and it waits for its Start", { waits: true, looks: [{ looked: true, holds: "the answer: data (list)" }] }, own],
+    ];
+    for (const [what, o, text] of CASES) {
+      const w = world();
+      w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+      await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+      w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x", ...(o.waits ? { waits: true } : {}) });
+      w.agents.access.set("u_ana", { cards_manage: true });
+      w.agents.looks.answers.push(...(o.looks ?? []));
+      if (o.checked) w.agents.outcomes.set(NEW, { outcome: "failed_check", reason: o.checked });
+      const run = await w.agents.api.startRun("t_acme", COACH, "Sum up my week", { requester: { kind: "member", id: "u_ana" } });
+      const stored = w.agents.runs.find((r) => r.id === run.id)!;
+      if (o.rules) w.agents.show(stored, { type: "notice", id: "rules", text: "The rules", rules: o.rules });
+      const card = { type: "result", id: "done", text: own.en, tools: ["pay__list"],
+        taf: { agent: "refunds-x", name: "Week", draft: "drf_s1", kickoff: "Sum up the week's payments.", cron: "0 8 * * 1",
+          ...(o.checked ? { check: { tool: "pay__list", items: "data", cursor: "created" } } : { timed: true, look: { tool: "pay__list" } }) } };
+      w.agents.show(stored, card);
+      Object.assign(stored, { status: "PAUSED", requirements: [{ call_id: "s1", tool: "show", input: card, operation: "", expires: "2026-11-05T12:00:00Z", kind: "card" }] });
+      const deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+      const read = async (lang: string) => (JSON.parse((await handle({ rawPath: `/v1/tafs/${COACH}/conversation`, requestContext: { http: { method: "GET" } },
+        headers: { Authorization: "Bearer ana", "Accept-Language": lang } }, deps)).body) as { components: Array<{ component: { id: string; text?: string } }> }).components.find((c) => c.component.id === "done")!.component.text;
+      await read("en");
+      expect(w.tafs.held.has(`t_acme#${NEW}`), what).toBe(true);
+      expect(await read("en"), what).toBe(text.en);
+      expect(await read("fr"), what).toBe(text.fr);
+    }
+  });
+
   it("answers a kiff/agents from before `look` without it, and still says what kept the taf from being ready", async () => {
     const { w, note, answer } = await paused();
     w.agents.access.set("u_ana", { cards_manage: true });
@@ -10111,10 +10153,10 @@ describe("Coach's result, handed over by tafs cloud", () => {
         ["other rules than the ones agreed", (t) => { held(t.w).agreedBy!["2"]!.rules = [other]; }, { code: "whose_rules" }],
         ["agreed by somebody else", (t) => { held(t.w).agreedBy!["2"]!.by = "u_owner"; }, { code: "agreed_by_another", words: "Version 2 was agreed by somebody else in your account, so only they can sign its Card. You can also ask Coach to make the change again." }],
         ["KIFF takes nothing of it", (t) => { t.w.account.completeStatus = 409; }, { code: "card_not_prepared", words: "KIFF couldn't prepare a Card for version 2. Ask Coach to look at it." }],
-        ["what it buys has no saved address", (t) => { Object.assign(t.w.account.drafts!.drf_v2!, { missing: ["suggested", "deliver_to"] }); }, { code: "card_not_prepared" }],
+        ["nobody said where what it buys goes", (t) => { Object.assign(t.w.account.drafts!.drf_v2!, { missing: ["suggested", "deliver_to"] }); }, { code: "card_not_prepared", words: wordsIn("en").approval_delivery_unsaid }],
       ];
       // A draft made again asks for no address here, as the first case of its own.
-      for (const [why, but, body] of cases.filter(([c]) => !(way.startsWith("a draft made again") && c.startsWith("what it buys")))) {
+      for (const [why, but, body] of cases.filter(([c]) => !(way.startsWith("a draft made again") && c.startsWith("nobody said where")))) {
         const t = await handed();
         but(t);
         t.w.agents.calls.length = 0;
@@ -10122,6 +10164,19 @@ describe("Coach's result, handed over by tafs cloud", () => {
         expect([why, t.w.account.completed ?? []]).toEqual([why, []]);
         expect([why, began(t.w)]).toEqual([why, []]);
       }
+    });
+
+    it.each(WAYS)("delivers where its person said for this taf, kept with the version until the yes: %s", async (_way, draft, go) => {
+      const to = { name: "Ana", line1: "12 rue Oberkampf", postal_code: "75011", city: "Paris", country: "FR" };
+      const pay: CardRule = { ...rule, tool: "browse_pay", limits: [each, day].map((l) => ({ ...l, of: "sum(total)" })), purchase: { currency: "EUR", ways: ["card_on_page"], categories: ["book_stores"] } };
+      const marks = [{ tool: "browse_pay", limit: 0 }];
+      const t = await handed({
+        notice: { ...NOTICE, rules: [{ ...pay, asked: SAID }], deliver_to: to },
+        draft: { rules: [pay], rules_digest: rulesDigest([pay]), missing: ["suggested", "deliver_to"], cards: [{ id: "c_day", subject: "rae", on_exceed: "refuse", grants: [{ action: "browse_pay" }], aggregates: [{ quantity: "sum(amount)", limit: 4000, window: "calendar_day" }] }] },
+      });
+      expect(held(t.w).agreedBy).toEqual({ "2": { by: "u_ana", rules: [pay], marks, deliver_to: to } });
+      await go(t);
+      expect(t.w.account.completed).toEqual([{ id: draft, suggested: marks, deliver_to: to }]);
     });
 
     // kiff/tafs: from a phone, a version with a Card of its own asked two yeses for the same lines, and the taf stood stopped
@@ -16723,7 +16778,7 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     const key = `t_acme#${t.BO}`;
     const refused = { looked: false, reason: "read_not_made", refused: true, vendor: "403" } as const;
     const since = (ms: number) => ({ look: { tool: "crm__list" }, at: new Date(t.w.now.getTime() - ms).toISOString(), why: "403", version: 1 });
-    t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(10_000) });
+    t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(10_000), firstLook: "failed" });
     // Just looked: said as it was, and not asked of the app again.
     const card = (await t.read()).component;
     expect(card.options.map((o: { value: string }) => o.value)).toEqual(["later"]);
@@ -16737,6 +16792,7 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     t.w.agents.looks.answers.push(refused);
     expect((await t.read()).component.options).toHaveLength(1);
     expect(t.w.tafs.held.get(key)!.lookRefused!.at).toBe(t.w.now.toISOString());
+    expect(t.w.tafs.held.get(key)!.firstLook).toBe("failed");
     // It can't be made just now: what the app said last stands.
     t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
     t.w.agents.looks.answers.push({ checked: false });
@@ -16746,11 +16802,15 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
     t.w.agents.looks.answers.push({ looked: false, reason: "no_cursor_field", check: "the check's items have no \"updated\" field" });
     expect((await t.read()).component.options).toHaveLength(2);
+    // Its check still finds no work there, so its first try stays one that failed.
+    expect(t.w.tafs.held.get(key)!.firstLook).toBe("failed");
     t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
     // The app answers: the same tap starts it.
     t.w.tafs.held.set(key, { ...t.w.tafs.held.get(key)!, lookRefused: since(120_000) });
     expect(await t.start()).toBe(value);
     expect(t.w.tafs.held.get(key)).not.toHaveProperty("lookRefused");
+    // What Coach wrote on its card is true now, and is drawn again (markMade).
+    expect(t.w.tafs.held.get(key)).not.toHaveProperty("firstLook");
     expect((await t.answer(value)).status).toBe(200);
   });
 

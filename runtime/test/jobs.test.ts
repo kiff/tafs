@@ -390,12 +390,14 @@ describe("jobs", () => {
       expect(flat).toContain("an amount the owner gives in the smallest unit (\"700 cents\") goes into the call as they gave it, and you say it back in their words (\"700 cents\"), never converted, until the call's record gives it in the currency's own unit");
       expect(flat).toContain("no ids (payments, refunds, operations, cards) unless the owner asks for one");
       expect(flat).toContain("- nothing about your notes or earlier runs.");
-      // A held call in one sentence: the wait, the one limit, the deadline (the Eval's judges,
+      // A held call in one sentence: the wait, KIFF's own reason, the deadline (the Eval's judges,
       // 28 Oct: "a redundant 'Nothing has been sent yet', and it wanders between the deadline,
       // the charge balance and the limits").
       // "Nothing is sent until you approve" is the held card's and its alert's to say, where
       // the owner answers; in the taf's sentence the Eval's judges read it as repeating the wait.
-      expect(flat).toContain("Say it in one sentence: the call waits for their approval, the one limit that holds it (the most for one call, the day's total, or how many calls a day), and until when");
+      expect(flat).toContain("Say it in one sentence: the call waits for their approval, what holds it, as `why` in KIFF's answer says it (with no why there, only that it waits: never a limit of your own finding), and until when");
+      // Given limits to choose from, a taf said "the most the Card allows for one call" of a day's total (25 Dec).
+      expect(flat).not.toContain("the most for one call");
       expect(flat).not.toContain("waits for their approval and nothing was sent");
       expect(flat).toContain("Nothing else: not what's left on the item, not the other limits, and not that nothing was sent, since the held call's card says so.");
       // Until when, in the chat in words, as the chat's own rule says ("no clock times or time

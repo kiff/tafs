@@ -691,6 +691,10 @@ export type RefusalKind = "cant" | "not_served" | "draft" | "later" | "sign_in" 
  * is the owner's own to finish in the app, tafs making it only as a draft (`draft`), it didn't answer or is down (`later`),
  * the sign-in didn't finish (`sign_in`), the connection has to be made again (`again`), or anything else (`other`):
  * nothing the person can act on, so it's Coach's.
+ *
+ * `sign_in` and `later` are said by planque's code alone. A refusal's words name a sign-in for many reasons ("once the owner
+ * signed in", for a card nobody has answered), and a 502 carries what an app answered in a second (a field it lacked): read
+ * by them, the person is told that their sign-in didn't finish, or that the app was slow.
  */
 export function refusalKind(text: unknown, code?: unknown): RefusalKind {
   // planque's own code says it, and one that names no kind here is `other`: the words are read only when it gave no code.
@@ -699,9 +703,6 @@ export function refusalKind(text: unknown, code?: unknown): RefusalKind {
   const c = refusalCode(code);
   if (c) return KIND_OF_CODE.get(c) ?? "other";
   if (lacksAccess(text)) return "cant";
-  const raw = typeof text === "string" ? text.split("\n").find((l) => l.trim()) ?? "" : "";
-  if (/\b(?:5\d\d|timed? ?out|unavailable|try again later|rate.?limit|too many requests)\b/i.test(raw)) return "later";
-  if (/\b(?:sign(?:ed)?[- ]?in|log(?:ged)?[- ]?in|sign-in|expired|revoked|declined|cancell?ed)\b/i.test(raw)) return "sign_in";
   return "other";
 }
 

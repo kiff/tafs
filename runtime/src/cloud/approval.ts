@@ -31,7 +31,7 @@ import type { CoachStore } from "./coach.js";
 import { sha256 } from "./jcs.js";
 import { readsOnly, takesKey } from "./sheet.js";
 import { connectJob } from "./connections.js";
-import { actionsInForce, ask as askKIFF, cardsListed, completeDraft, draftInfo, type DraftRead, type DrawnLine, type Fetch, gatewayConnections, dropped, issued, type JobConnect, KIFF_API, KIFFError } from "./kiff.js";
+import { actionsInForce, ask as askKIFF, cardsListed, completeDraft, deliversInForce, draftInfo, type DraftRead, type DrawnLine, type Fetch, gatewayConnections, dropped, issued, type JobConnect, KIFF_API, KIFFError } from "./kiff.js";
 import { vendorName } from "./steps.js";
 import { type Lang, wordsIn } from "./words/index.js";
 
@@ -57,6 +57,8 @@ export interface ApprovalGrant {
   on_demand?: boolean;
   /** planque's name for the connection, the same in every app: its app and, when known, its account ("Gmail · Demo Shop"). */
   title?: string;
+  /** Whether what it moves is real money, as planque says: `live`, `test` or `unknown`; absent where nobody says. */
+  mode?: string;
   /** How the connection is made, as planque says: `browser` for a website connection. */
   provider?: string;
   request: {
@@ -65,7 +67,7 @@ export interface ApprovalGrant {
      * planque's hosted browser, `shots` in the owner's Chrome (set by planque, never by an ask).
      */
     browser?: { sites?: string[]; look?: boolean; shots?: boolean };
-    agent?: string; server?: string; profile?: unknown; tools?: Array<{ tool?: string; name?: string; title?: string; read_only?: boolean; setup_reads?: boolean; fixed_arguments?: Record<string, unknown> | null }>;
+    agent?: string; server?: string; profile?: unknown; tools?: Array<{ tool?: string; name?: string; title?: string; read_only?: boolean; setup_reads?: boolean; fixed_arguments?: Record<string, unknown> | null; amount_argument?: string; amount_lookup?: unknown }>;
     /**
      * A managed connector's request (kiff/planque `ConnectorRequest`): `usual_access` when planque couldn't narrow the app's
      * sign-in to what the taf uses (its ceiling has no narrower scope, such as Google Sheets with no read-only one), so the
@@ -422,11 +424,14 @@ async function cardsCovered(draftID: string, draft: { agent: string; cards?: unk
 /** Said to Coach where its notice's rules can't be read whole. */
 const RULES_UNREAD = `the newest rules notice has a rule tafs cloud can't read whole, so what the owner agreed isn't known. Show the notice again with each rule as KIFF takes it: {tool, each_call: "runs" | "asks", limits?: [{of, most, currency?, window, past: "asks" | "refused", per?}], wait?, purchase?}.`;
 
+/** Said to Coach where the address on its notice can't be read whole. */
+const ADDRESS_UNREAD = "the newest rules notice says where what it buys is delivered, and not in a way tafs cloud can read whole. Show the notice again with deliver_to as KIFF takes it: {name?, line1, line2?, postal_code, city, region?, country: its two letters}, each as the owner said it. Ask them for what's missing.";
+
 /** What a Card KIFF wrote says otherwise than the rule agreed, said to Coach (heldOff). */
 const HELD_OFF: Record<HeldOff["what"], (o: HeldOff) => string> = {
   no_rule: (o) => `KIFF's Cards hold "${o.tool}", and no rule on the notice is for it`,
   no_card: (o) => `the rule for "${o.tool}" is on no Card`,
-  asks: (o) => `the rule says "${o.tool}" runs, and KIFF will ask before every call of it: money runs alone only inside a total over a time that the owner gave, a purchase only where KIFF pays one that nobody approved, and a tool KIFF doesn't know never does. Say so to the owner on the notice, with each_call "asks", or ask them for the total that's missing`,
+  asks: (o) => `the rule says "${o.tool}" runs, and KIFF will ask before every call of it: money runs alone only inside a total over a time that the owner gave, a purchase only where KIFF pays one that nobody approved, and a tool KIFF doesn't know never does. Say so to the owner on the notice, with each_call "asks" and every figure they gave as it is, and ask them for none, but for one: where it moves money and you have proposed no total yet, propose one once, theirs to change or refuse`,
   each_call: (o) => `the rule for "${o.tool}" says how each call goes, and the Card says "${o.held ?? "nothing"}"`,
   limit: (o) => `the rule for "${o.tool}" has a figure that no Card holds: ${JSON.stringify(o.figure)}`,
   extra_limit: (o) => `the Card for "${o.tool}" has a figure the owner never agreed: ${JSON.stringify(o.figure)}`,
@@ -439,7 +444,8 @@ const HELD_OFF: Record<HeldOff["what"], (o: HeldOff) => string> = {
  * A draft whose Cards KIFF wrote from rules, held to the rules the person's yes is for (agreed-rules.ts): made from those and
  * no others, by their digest; each tool's Cards holding what its rule says, by KIFF's own reading of the Cards; no tool
  * without a rule, and no rule without a tool; what wasn't the person's idea said so; and a purchase going to the address
- * they saved. A draft of Cards under such a notice is refused too: Coach's own reading of the rules isn't what they agreed.
+ * they gave for this taf, else to the one they saved, else to the one its Card in force has. A draft of Cards under such a
+ * notice is refused too: Coach's own reading of the rules isn't what they agreed.
  * Where KIFF couldn't say what the Cards hold, no yes is taken.
  */
 async function rulesMade(draft: DraftRead, grant: ApprovalGrant, others: ApprovalGrant[], ctx: DecideContext): Promise<Unsigned | undefined> {
@@ -448,15 +454,15 @@ async function rulesMade(draft: DraftRead, grant: ApprovalGrant, others: Approva
   const again = (code: string): Unsigned => ({ outcome: "read_again", note: W.cardsUnread, code });
   const agreement = ctx.rulesAgreement && await ctx.rulesAgreement().catch(() => undefined);
   if (!agreement) return again("rules_unread");
-  if (agreement.state === "unread") return answered(RULES_UNREAD, W.rulesRequired, "rules_unreadable");
+  if (agreement.state === "unread") return agreement.what === "address" ? answered(ADDRESS_UNREAD, W.deliveryUnsaid, "deliver_to_unreadable") : answered(RULES_UNREAD, W.rulesRequired, "rules_unreadable");
   const { made } = draft;
   const given = agreement.state === "agreed" ? agreement.given : undefined;
   if (!made) return answered("the owner agreed rules that KIFF writes the Cards from, and this draft has Cards written by hand. Draft it again from the notice.", W.rulesRequired, "rules_not_made");
   if (!given) return answered("this draft was made from rules, and no notice in this conversation shows them. Show the rules as a notice, then draft from it and show the approval.", W.rulesRequired, "rules_required");
   if (made.digest !== rulesDigest(given.rules)) return answered("this draft was made from other rules than the ones on the newest notice. Draft it again from that notice, and show its approval under a new id.", W.rulesRequired, "rules_differ");
-  const saved = made.rules.some((r) => r.purchase) ? await savedAddress(ctx) : undefined;
+  const to = made.rules.some((r) => r.purchase) ? given.deliver_to ?? await savedAddress(ctx) : undefined;
   if (made.missing.length) {
-    if (made.missing.includes("deliver_to") && !saved) return answered("what this taf buys has nowhere to go: the owner has no one address saved. Ask them to save the one it's for in Settings, Buying, then show the approval again under a new id.", W.rulesFigures(made.rules.find((r) => r.purchase)!.tool), "deliver_to_unsaved");
+    if (made.missing.includes("deliver_to") && !to) return answered("nobody has said where what this taf buys is delivered, and the owner keeps no one address. Ask them where, show the notice again with their answer on it, draft from that notice, then show the approval under a new id.", W.deliveryUnsaid, "deliver_to_unsaid");
     return again("draft_incomplete");
   }
   if (!made.holds) return again("holds_unread");
@@ -477,7 +483,17 @@ async function rulesMade(draft: DraftRead, grant: ApprovalGrant, others: Approva
       ["asks", "each_call"].includes(first.what) ? W.rulesOnExceed(first.tool) : first.what === "no_rule" ? W.rulesMissing(first.tool) : W.rulesFigures(first.tool), `holds_${first.what}`);
   }
   const buys = made.holds.find((h) => h.purchase);
-  if (buys && !sameAddress(addressOf(buys.deliver_to), saved)) return answered(`what "${buys.action}" buys goes to another address than the one the owner saved. Draft it again from the notice.`, W.rulesFigures(buys.action), "deliver_to_differs");
+  if (buys) {
+    const held = addressOf(buys.deliver_to);
+    let theirs = !!held && sameAddress(held, to);
+    // With none given for this change, KIFF leaves the address of the taf's Card in force as it was signed.
+    if (held && !theirs && !given.deliver_to) {
+      const now = await deliversInForce(ctx.token, draft.agent ?? "", ctx.fetch, ctx.kiffBase ?? KIFF_API).catch(() => undefined);
+      if (!now) return again("in_force_unread");
+      theirs = now.some((a) => sameAddress(addressOf(a), held));
+    }
+    if (!theirs) return answered(`what "${buys.action}" buys goes to another address than the one the owner gave. Draft it again from the notice.`, W.deliveryDiffers, "deliver_to_differs");
+  }
   const opened = opensUnneededOff(draft.cards ?? [], await servedClasses(ctx));
   if (opened) return answered(`the Card opens "${opened.tool}" for ${opened.cls}, and KIFF classes it as a read. Draft it again from the notice.`, W.opensUnneeded(opened.tool), "opens_unneeded");
   return undefined;
@@ -485,18 +501,19 @@ async function rulesMade(draft: DraftRead, grant: ApprovalGrant, others: Approva
 
 /**
  * A draft of rules as its person's own session may finish it, before it's shown to them (KIFF's `missing`): whose idea each
- * thing was, worked out from what they typed, and where what it buys goes, from the address they saved. Read as it was when
- * nothing is missing, or this session may say neither: Approve then takes no yes on it. A mark that none of its Cards holds
+ * thing was, worked out from what they typed, and where what it buys goes: the address they gave for this taf, else the
+ * one they saved. Read as it was when nothing is missing, or this session may say neither: Approve then takes no yes on it. A mark that none of its Cards holds
  * is said again without. `given`: the rules they agreed, and what of them wasn't their idea.
  */
-export async function draftFinished(draft: DraftRead, draftID: string, given: { rules: CardRule[]; marks: RuleMark[] } | undefined,
+export async function draftFinished(draft: DraftRead, draftID: string, given: { rules: CardRule[]; marks: RuleMark[]; deliver_to?: CardAddress } | undefined,
   ctx: Pick<DecideContext, "token" | "fetch" | "kiffBase" | "now" | "store" | "tenant">): Promise<DraftRead> {
   const { made, version, status } = draft;
   if (!made?.missing.length || !version || status !== "draft") return draft;
   // Marks are said of the rules their person read, and of no others.
   if (!given || rulesDigest(given.rules) !== made.digest) return draft;
-  const to = made.missing.includes("deliver_to") ? await savedAddress(ctx) : undefined;
-  if (made.missing.includes("deliver_to") && !to) return draft;
+  const lacks = made.missing.includes("deliver_to");
+  const to = made.rules.some((r) => r.purchase) ? given.deliver_to ?? (lacks ? await savedAddress(ctx) : undefined) : undefined;
+  if (lacks && !to) return draft;
   const base = ctx.kiffBase ?? KIFF_API;
   const say = (marks: readonly RuleMark[]) => completeDraft(ctx.token, draftID, version, marks, to, ctx.fetch, base, ctx.now);
   const marks = marksIn(made.rules, given);
@@ -1107,21 +1124,43 @@ export function appsWaiting(grant: ApprovalGrant, others: ApprovalGrant[], cards
   return waitingNames(grant, waiting);
 }
 
-/**
- * The apps a taf's Cards reach, by name, where there's more than one: the taf's own connections (`grant` and the same
- * agent's, sameTafOf) that give a tool the Cards cover. The approval carries one connection's id, which signs nothing: the
- * yes is to the draft at its version, over every app named here. Names alone, so they read the same in every language.
- */
-export function appsOnCards(grant: ApprovalGrant, grants: ApprovalGrant[], cards: readonly unknown[]): string[] {
+/** The taf's own connections that give a tool the Cards cover: `grant` and the same agent's (sameTafOf). */
+export function grantsOnCards(grant: ApprovalGrant, grants: ApprovalGrant[], cards: readonly unknown[]): ApprovalGrant[] {
   const fold = (v: unknown) => (typeof v === "string" ? v.trim().toLowerCase() : "");
   const covered = new Set(cards.flatMap((c) => { const g = (c as { grants?: unknown })?.grants; return Array.isArray(g) ? g.map((x) => fold((x as { action?: unknown })?.action)) : []; }));
-  const names = [grant, ...sameTafOf(grant, grants)].filter((g) => (g.request.tools ?? []).some((t) => covered.has(fold(t.name ?? t.tool)))).map((g) => appNameOf(g) || vendorOf(g));
+  return [grant, ...sameTafOf(grant, grants)].filter((g) => (g.request.tools ?? []).some((t) => covered.has(fold(t.name ?? t.tool))));
+}
+
+/**
+ * The apps a taf's Cards reach, by name, where there's more than one (grantsOnCards). The approval carries one connection's
+ * id, which signs nothing: the yes is to the draft at its version, over every app named here. Names alone, so they read the
+ * same in every language.
+ */
+export function appsOnCards(grant: ApprovalGrant, grants: ApprovalGrant[], cards: readonly unknown[]): string[] {
+  const names = grantsOnCards(grant, grants, cards).map((g) => appNameOf(g) || vendorOf(g));
   const each = [...new Set(names)].sort((x, y) => x.localeCompare(y, "en"));
   return each.length > 1 ? each : [];
 }
 
+/** Whether a grant moves money, by planque's own rule for its line: a tool that writes, with an amount. A website has none. */
+const movesMoney = (g: ApprovalGrant): boolean => g.request.kind !== "browser" && (g.request.tools ?? []).some((t) => t.read_only !== true && (!!t.amount_argument || !!t.amount_lookup));
+
+/**
+ * Whether the money these connections move is real, for the head of what's signed: planque's `mode`, in its own sentences,
+ * the one to be most careful of first. Each names its apps where they differ, and where `named`: what's said is then of
+ * those apps alone, and of no other the Card may reach. "" where none moves money.
+ */
+export function moneyWords(grants: readonly ApprovalGrant[], lang: Lang, named = false): string {
+  const w = wordsIn(lang);
+  const said = (g: ApprovalGrant) => (g.mode === "live" ? w.approval_money_real : g.mode === "test" ? w.approval_money_test : w.approval_money_unknown);
+  const movers = grants.filter(movesMoney);
+  const each = [w.approval_money_real, w.approval_money_unknown, w.approval_money_test].filter((x) => movers.some((g) => said(g) === x));
+  if (each.length < 2 && !named) return each[0] ?? "";
+  return each.map((x) => `${[...new Set(movers.filter((g) => said(g) === x).map((g) => appNameOf(g) || vendorOf(g)))].join(", ")}: ${x}`).join(" ");
+}
+
 /** The app as people know it, for telling two apps apart: planque's title for the connection, else its app's name. */
-function appLabel(g: ApprovalGrant): string {
+export function appLabel(g: ApprovalGrant): string {
   const title = typeof g.title === "string" ? g.title.replace(/\s+/g, " ").trim() : "";
   return title || appNameOf(g) || vendorOf(g);
 }
@@ -1407,6 +1446,8 @@ export function approvalWords(lang: Lang = "en") {
     rulesMissing: w.approval_rules_missing,
     rulesFigures: w.approval_rules_figures,
     rulesRequired: w.approval_rules_required,
+    deliveryUnsaid: w.approval_delivery_unsaid,
+    deliveryDiffers: w.approval_delivery_differs,
     cardUnworded: w.approval_card_unworded,
     criticalKey: w.approval_critical_key,
     driveKey: w.approval_drive_key,
@@ -1680,7 +1721,8 @@ async function rulesChecked(grant: ApprovalGrant, others: ApprovalGrant[], cards
     agreement = undefined;
   }
   if (!agreement) return { outcome: "read_again", note: W.cardsUnread, code: "rules_unread" };
-  if (agreement.state === "unread") return { outcome: "answered", answer: `failed: ${RULES_UNREAD}`, note: W.rulesRequired, code: "rules_unreadable" };
+  if (agreement.state === "unread") return agreement.what === "address" ? { outcome: "answered", answer: `failed: ${ADDRESS_UNREAD}`, note: W.deliveryUnsaid, code: "deliver_to_unreadable" }
+    : { outcome: "answered", answer: `failed: ${RULES_UNREAD}`, note: W.rulesRequired, code: "rules_unreadable" };
   if (agreement.state === "none") {
     return { outcome: "answered", answer: `failed: no rules the owner agreed are in this conversation, so what happens past each limit isn't theirs. Show the rules as a notice with rules [{tool, over}], then draft and show the approval: the owner agrees to both with that one tap.`, note: W.rulesRequired, code: "rules_required" };
   }

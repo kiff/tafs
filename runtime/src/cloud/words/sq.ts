@@ -33,4 +33,11 @@ export const sq: Partial<Words> = {
   approval_no_app_text: "Asnjë aplikacion nuk është i lidhur dhe nuk ka Card, ndaj nuk mund të veprojë në asnjë aplikacion as të lëvizë para. Mirato për ta konfiguruar.",
   refusal_making_paused: (time: string) => `Coach ka bërë shumë sot, ndaj krijimi i tafs të tjerë ndalet deri në ${time}. Gjithçka e bërë deri tani ruhet.`,
   refusal_making_paused_running: (time: string) => `Coach është në kufirin e sotëm ndërsa mbaron një punë tjetër. Provoni sërish pas pak minutash; nëse është ende i ndalur, vazhdon në ${time}. Gjithçka e bërë deri tani ruhet.`,
+  approval_money_real: "Këto janë para të vërteta.",
+  approval_money_test: "Këto janë para prove: askush nuk tarifohet dhe askush nuk paguhet.",
+  approval_money_unknown: "Nuk dihet nëse janë para të vërteta: merrini si të vërteta.",
+  approval_delivery_unsaid: "Ende nuk është thënë ku dorëzohet ajo që blen ky taf. Asgjë nuk u miratua. Tregojini Coach adresën.",
+  approval_delivery_differs: "Kjo Card dorëzon në një adresë tjetër, jo në tuajën. Asgjë nuk u miratua. Coach e harton përsëri.",
+  made_try_failed: (taf: string) => `${taf} është konfiguruar, por prova e tij e parë në aplikacionin e tij nuk funksionoi. Coach thotë pse në këtë bisedë.`,
+  made_not_tried: (taf: string) => `${taf} është konfiguruar. Ekzekutimi i tij i parë është i pari që përdor aplikacionin e tij.`,
 };
