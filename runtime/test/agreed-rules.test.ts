@@ -68,6 +68,36 @@ describe("whose idea it was", () => {
 
 // "Never more than three times a day" has no figure in it, so the limit was called Coach's to the one who had just said it. The
 // words it's from go to KIFF, which shows them beside it: whether they say the same is read by the person, and by nothing here.
+// Invariant: kinds of shop that Coach picked are said as its pick, and the person's own never are
+// Category: truth
+// Attack: a Card that buys names some kinds of shop, so Coach picks them where nobody did, and its person signs them as their own
+describe("the kinds of shop a purchase may be at", () => {
+  const typed = ["Buy pens for the office at stationery shops, up to 30 euros by yourself"];
+  const buys = (more: Record<string, unknown>) => ({ type: "notice", rules: [{ tool: "browse_pay", each_call: "asks", asked: "buy pens", purchase: { currency: "EUR", categories: ["book_stores"], ...more } }] });
+  const picked = [{ tool: "browse_pay", kinds: true }];
+
+  it("are Coach's where it says so, or where the words it says they're from aren't theirs", () => {
+    expect(marksOn(buys({ suggested: true }), typed, () => false)).toEqual(picked);
+    expect(marksOn(buys({ suggested: true, asked: "stationery shops" }), typed, () => false)).toEqual(picked);
+    expect(marksOn(buys({ asked: "book shops" }), typed, () => false)).toEqual(picked);
+    expect(marksOn(buys({ asked: "Stationery shops" }), typed, () => false)).toEqual([]);
+    expect(marksOn(buys({}), typed, () => false)).toEqual([]);
+  });
+
+  it("are no part of the rules, and a mark of theirs is none of the tool's", () => {
+    const plain = cardRulesOf(buys({}))!, said = cardRulesOf(buys({ suggested: true, asked: "x" }))!;
+    expect(rulesDigest(said)).toBe(rulesDigest(plain));
+    const mark = [{ tool: "browse_pay", kinds: true as const }];
+    const shown = withMarks(buys({}), mark).rules as Array<Record<string, unknown>>;
+    expect(shown[0]).toMatchObject({ purchase: { suggested: true } });
+    expect(shown[0]!.suggested).toBeUndefined();
+    expect(marksIn(plain, { rules: said, marks: mark })).toEqual(mark);
+    const holds: HeldTool = { action: "pay", each_call: "asks", limits: [], purchase: { currency: "EUR", categories: ["book_stores"] } };
+    expect(heldOff([{ rule: plain[0]!, action: "pay" }], [holds], mark)).toEqual([]);
+    expect(heldOff([{ rule: plain[0]!, action: "pay" }], [{ ...holds, suggested: true }], mark).map((o) => o.what)).toEqual(["mark"]);
+  });
+});
+
 describe("a limit that its person said in words", () => {
   const typed = ["Tell me which emails I need to answer.", "Never look  more than\nthree times a day, in all"];
   const day = { of: "count", most: 3, window: "calendar_day", past: "refused" };

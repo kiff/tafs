@@ -520,7 +520,7 @@ export async function draftFinished(draft: DraftRead, draftID: string, given: { 
   let done = await say(marks);
   if (done && "unheld" in done) {
     const { unheld } = done;
-    done = await say(marks.filter((m) => !unheld.some((u) => u.tool === m.tool && (u.on ?? "") === (m.on ?? "") && u.limit === m.limit)));
+    done = await say(marks.filter((m) => !unheld.some((u) => u.tool === m.tool && (u.on ?? "") === (m.on ?? "") && u.limit === m.limit && !!u.kinds === !!m.kinds)));
   }
   if (done && !("unheld" in done)) return done;
   // Another of their devices said it first: the draft is read again as it is now.
