@@ -184202,6 +184202,269 @@
         }
       }
     },
+    "chat.offline.change_anyway": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التغيير على أي حال"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yenə də dəyişin"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сменете въпреки това"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "তবুও বদলান"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canvia igualment"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přesto změnit"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trotzdem ändern"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change anyway"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar de todos modos"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muuda ikkagi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer quand même"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לשנות בכל זאת"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "फिर भी बदलें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svejedno promijeni"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Módosítás így is"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Փոխել, միևնույն է"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tetap ubah"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia comunque"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "それでも変更する"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მაინც შეცვლა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ប្តូរទោះយ៉ាងណាក៏ដោយ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그래도 변경"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ປ່ຽນຢູ່ດີ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vis tiek pakeisti"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tomēr mainīt"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сепак смени"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ямар ч байсан солих"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जे भए पनि बदल्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toch wijzigen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmień mimo to"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mudar mesmo assim"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mudar mesmo assim"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schimbați oricum"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aj tak zmeniť"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vseeno spremeni"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ndryshoje gjithsesi"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ipak promeni"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปลี่ยนต่อไป"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barybir üýtgediň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yine de değiştir"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پھر بھی بدلیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vẫn đổi"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍要變更"
+          }
+        }
+      }
+    },
     "chat.offline.close_anyway": {
       "extractionState": "manual",
       "localizations": {
@@ -184728,6 +184991,269 @@
         }
       }
     },
+    "chat.offline.keep_language": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إبقاء هذه اللغة"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dili saxlayın"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запазете този език"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ভাষা রাখুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén aquesta llengua"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponechat tento jazyk"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Sprache behalten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep this language"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantener este idioma"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jäta see keel"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder cette langue"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "להשאיר את השפה הזו"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यही भाषा रखें"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadrži ovaj jezik"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marad ez a nyelv"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Թողնել այս լեզուն"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tetap bahasa ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantieni questa lingua"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この言語のままにする"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამ ენის დატოვება"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "រក្សាភាសានេះ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 언어 유지"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ໃຊ້ພາສານີ້ຕໍ່"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palikti šią kalbą"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paturēt šo valodu"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задржи го овој јазик"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ хэлийг үлдээх"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यही भाषा राख्नुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze taal houden"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zostaw ten język"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manter esta língua"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manter este idioma"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Păstrați această limbă"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponechať tento jazyk"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obdrži ta jezik"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mbaje këtë gjuhë"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadrži ovaj jezik"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช้ภาษานี้ต่อ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dili galdyryň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu dili koru"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہی زبان رکھیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ ngôn ngữ này"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保留此語言"
+          }
+        }
+      }
+    },
     "chat.offline.keep_open": {
       "extractionState": "manual",
       "localizations": {
@@ -184987,6 +185513,269 @@
           "stringUnit": {
             "state": "translated",
             "value": "保持開啟"
+          }
+        }
+      }
+    },
+    "chat.offline.language_waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُرسَل ما كتبته بعد. تغيير اللغة يعيد تشغيل tafs، وعندها لن يُرسَل."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yazdığınız hələ göndərilməyib. Başqa dil tafs-ı yenidən başladır və onda göndərilməyəcək."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Написаното от вас още не е изпратено. Друг език стартира tafs отново и тогава няма да бъде изпратено."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনি যা লিখেছেন তা এখনও পাঠানো হয়নি। অন্য ভাষা tafs আবার চালু করে, তখন তা পাঠানো হবে না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El que has escrit encara no s'ha enviat. Una altra llengua torna a iniciar tafs, i llavors no s'enviarà."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To, co jste napsali, ještě nebylo odesláno. Jiný jazyk tafs spustí znovu a pak to odesláno nebude."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was du geschrieben hast, ist noch nicht gesendet. Eine andere Sprache startet tafs neu, und dann wird es nicht gesendet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you wrote hasn't been sent yet. Another language starts tafs again, and then it won't be sent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que escribiste aún no se ha enviado. Otro idioma reinicia tafs, y entonces no se enviará."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kirjutatu pole veel saadetud. Teine keel käivitab tafsi uuesti ja siis seda ei saadeta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que vous avez écrit n’a pas encore été envoyé. Une autre langue redémarre tafs, et ce ne sera alors pas envoyé."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מה שכתבת עדיין לא נשלח. שפה אחרת מפעילה את tafs מחדש, ואז זה לא יישלח."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपने जो लिखा है, वह अभी भेजा नहीं गया है। दूसरी भाषा tafs को फिर से शुरू करती है, और तब वह नहीं भेजा जाएगा।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ono što ste napisali još nije poslano. Drugi jezik ponovno pokreće tafs i tada neće biti poslano."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amit írtál, még nem ment el. Egy másik nyelv újraindítja a tafst, és akkor nem megy el."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր գրածը դեռ չի ուղարկվել։ Այլ լեզուն tafs-ը նորից է գործարկում, և այդ դեպքում այն չի ուղարկվի։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yang Anda tulis belum terkirim. Bahasa lain memulai ulang tafs, dan saat itu tulisan Anda tidak akan terkirim."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quello che hai scritto non è ancora stato inviato. Un'altra lingua riavvia tafs, e allora non verrà inviato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "書いた内容はまだ送信されていません。別の言語にすると tafs が再起動し、送信されません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენ მიერ დაწერილი ჯერ არ გაგზავნილა. სხვა ენა tafs-ს თავიდან ჩართავს და მაშინ ის არ გაიგზავნება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "អ្វីដែលអ្នកបានសរសេរ មិនទាន់ត្រូវបានផ្ញើនៅឡើយទេ។ ភាសាផ្សេងចាប់ផ្តើម tafs ឡើងវិញ ហើយពេលនោះ វានឹងមិនត្រូវបានផ្ញើទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작성한 내용이 아직 전송되지 않았습니다. 다른 언어로 바꾸면 tafs가 다시 시작되어 전송되지 않습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ສິ່ງທີ່ທ່ານຂຽນຍັງບໍ່ທັນຖືກສົ່ງ. ພາສາອື່ນຈະເລີ່ມ tafs ໃໝ່, ແລ້ວມັນຈະບໍ່ຖືກສົ່ງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tai, ką parašėte, dar neišsiųsta. Kita kalba paleidžia tafs iš naujo, ir tada tai nebus išsiųsta."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tas, ko uzrakstīji, vēl nav nosūtīts. Cita valoda tafs palaiž no jauna, un tad tas netiks nosūtīts."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Она што го напиша сè уште не е испратено. Друг јазик повторно го стартува tafs, и тогаш нема да биде испратено."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны бичсэн зүйл хараахан илгээгдээгүй байна. Өөр хэл tafs-ыг дахин эхлүүлдэг тул тэгэхэд илгээгдэхгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंले लेखेको कुरा अझै पठाइएको छैन। अर्को भाषाले tafs फेरि सुरु गर्छ, अनि त्यो पठाइने छैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat je schreef is nog niet verstuurd. Een andere taal start tafs opnieuw, en dan wordt het niet verstuurd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To, co napisano, nie zostało jeszcze wysłane. Inny język uruchamia tafs od nowa i wtedy nie zostanie wysłane."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que escreveu ainda não foi enviado. Outra língua reinicia o tafs e, nesse caso, não será enviado."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que você escreveu ainda não foi enviado. Outro idioma reinicia o tafs e, nesse caso, não será enviado."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce ați scris nu a fost trimis încă. O altă limbă repornește tafs și atunci nu va fi trimis."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To, čo ste napísali, ešte nebolo odoslané. Iný jazyk spustí tafs znova a potom odoslané nebude."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tisto, kar ste napisali, še ni poslano. Drug jezik znova zažene tafs in takrat ne bo poslano."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajo që shkruat nuk është dërguar ende. Një gjuhë tjetër e nis tafs përsëri, dhe atëherë nuk do të dërgohet."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ono što ste napisali još nije poslato. Drugi jezik ponovo pokreće tafs i tada neće biti poslato."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สิ่งที่คุณเขียนยังไม่ได้ส่ง การเปลี่ยนภาษาจะเริ่ม tafs ใหม่ และจะไม่ถูกส่ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ýazanyňyz entek iberilmedi. Başga dil tafs-y täzeden başladýar we şonda ol iberilmez."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yazdıklarınız henüz gönderilmedi. Başka bir dil tafs'ı yeniden başlatır ve o zaman gönderilmez."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ نے جو لکھا ہے وہ ابھی بھیجا نہیں گیا۔ دوسری زبان tafs کو دوبارہ شروع کرتی ہے، اور تب وہ نہیں بھیجا جائے گا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nội dung bạn viết chưa được gửi. Đổi sang ngôn ngữ khác sẽ khởi động lại tafs, và khi đó nội dung sẽ không được gửi."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您寫的內容尚未送出。切換語言會重新啟動 tafs，內容將不會送出。"
           }
         }
       }

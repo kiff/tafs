@@ -719,9 +719,12 @@
     <string name="chat_not_sent_short">보내지 않음</string>
     <string name="chat_not_stopped">멈추지 못했습니다. %1$s</string>
     <string name="chat_offline_approve">인터넷이 다시 연결되면 승인할 수 있습니다.</string>
+    <string name="chat_offline_change_anyway">그래도 변경</string>
     <string name="chat_offline_close_anyway">그래도 닫기</string>
     <string name="chat_offline_close_waiting">작성한 내용이 아직 전송되지 않았습니다. 지금 tafs를 닫으면 전송되지 않습니다.</string>
+    <string name="chat_offline_keep_language">이 언어 유지</string>
     <string name="chat_offline_keep_open">열어 두기</string>
+    <string name="chat_offline_language_waiting">작성한 내용이 아직 전송되지 않았습니다. 다른 언어로 바꾸면 tafs가 다시 시작되어 전송되지 않습니다.</string>
     <string name="chat_offline_line">인터넷 연결이 없습니다. 계속 작성할 수 있습니다.</string>
     <string name="chat_offline_waiting">인터넷 연결이 없습니다. 연결되면 메시지가 자동으로 전송됩니다.</string>
     <string name="chat_outcome_approved">%1$s: 내가 승인함, 완료</string>

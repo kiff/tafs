@@ -747,9 +747,12 @@
     <string name="chat_not_sent_short">نہیں بھیجا گیا</string>
     <string name="chat_not_stopped">روکا نہیں گیا۔ %1$s</string>
     <string name="chat_offline_approve">انٹرنیٹ واپس آنے پر منظوری دوبارہ کام کرے گی۔</string>
+    <string name="chat_offline_change_anyway">پھر بھی بدلیں</string>
     <string name="chat_offline_close_anyway">پھر بھی بند کریں</string>
     <string name="chat_offline_close_waiting">آپ نے جو لکھا ہے وہ ابھی بھیجا نہیں گیا۔ اگر آپ ابھی tafs بند کرتے ہیں تو وہ نہیں بھیجا جائے گا۔</string>
+    <string name="chat_offline_keep_language">یہی زبان رکھیں</string>
     <string name="chat_offline_keep_open">کھلا رہنے دیں</string>
+    <string name="chat_offline_language_waiting">آپ نے جو لکھا ہے وہ ابھی بھیجا نہیں گیا۔ دوسری زبان tafs کو دوبارہ شروع کرتی ہے، اور تب وہ نہیں بھیجا جائے گا۔</string>
     <string name="chat_offline_line">انٹرنیٹ نہیں ہے۔ آپ لکھتے رہ سکتے ہیں۔</string>
     <string name="chat_offline_waiting">انٹرنیٹ نہیں ہے۔ انٹرنیٹ واپس آنے پر آپ کے پیغامات خود بھیجے جائیں گے۔</string>
     <string name="chat_outcome_approved">%1$s: آپ نے منظور کیا، ہو گیا</string>

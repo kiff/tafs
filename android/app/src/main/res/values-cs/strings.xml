@@ -803,9 +803,12 @@
     <string name="chat_not_sent_short">Neodesláno</string>
     <string name="chat_not_stopped">Nezastaveno. %1$s</string>
     <string name="chat_offline_approve">Schválení bude znovu fungovat, až se internet vrátí.</string>
+    <string name="chat_offline_change_anyway">Přesto změnit</string>
     <string name="chat_offline_close_anyway">Přesto zavřít</string>
     <string name="chat_offline_close_waiting">To, co jste napsali, ještě nebylo odesláno. Když teď tafs zavřete, odesláno nebude.</string>
+    <string name="chat_offline_keep_language">Ponechat tento jazyk</string>
     <string name="chat_offline_keep_open">Nechat otevřené</string>
+    <string name="chat_offline_language_waiting">To, co jste napsali, ještě nebylo odesláno. Jiný jazyk tafs spustí znovu a pak to odesláno nebude.</string>
     <string name="chat_offline_line">Není internet. Můžete psát dál.</string>
     <string name="chat_offline_waiting">Není internet. Vaše zprávy se odešlou samy, až se vrátí.</string>
     <string name="chat_outcome_approved">%1$s: schválili jste, hotovo</string>

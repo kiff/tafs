@@ -803,9 +803,12 @@
     <string name="chat_not_sent_short">Ni poslano</string>
     <string name="chat_not_stopped">Ni ustavljeno. %1$s</string>
     <string name="chat_offline_approve">Odobritev bo spet delovala, ko se internet vrne.</string>
+    <string name="chat_offline_change_anyway">Vseeno spremeni</string>
     <string name="chat_offline_close_anyway">Vseeno zapri</string>
     <string name="chat_offline_close_waiting">Tisto, kar ste napisali, še ni poslano. Če zdaj zaprete tafs, ne bo poslano.</string>
+    <string name="chat_offline_keep_language">Obdrži ta jezik</string>
     <string name="chat_offline_keep_open">Pusti odprto</string>
+    <string name="chat_offline_language_waiting">Tisto, kar ste napisali, še ni poslano. Drug jezik znova zažene tafs in takrat ne bo poslano.</string>
     <string name="chat_offline_line">Ni interneta. Lahko pišete naprej.</string>
     <string name="chat_offline_waiting">Ni interneta. Vaša sporočila se bodo poslala sama, ko se vrne.</string>
     <string name="chat_outcome_approved">%1$s: odobrili ste vi, opravljeno</string>

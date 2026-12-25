@@ -747,9 +747,12 @@
     <string name="chat_not_sent_short">No enviado</string>
     <string name="chat_not_stopped">No se detuvo. %1$s</string>
     <string name="chat_offline_approve">Aprobar vuelve a funcionar cuando vuelva internet.</string>
+    <string name="chat_offline_change_anyway">Cambiar de todos modos</string>
     <string name="chat_offline_close_anyway">Cerrar de todos modos</string>
     <string name="chat_offline_close_waiting">Lo que escribiste aún no se ha enviado. Si cierras tafs ahora, no se enviará.</string>
+    <string name="chat_offline_keep_language">Mantener este idioma</string>
     <string name="chat_offline_keep_open">Mantener abierto</string>
+    <string name="chat_offline_language_waiting">Lo que escribiste aún no se ha enviado. Otro idioma reinicia tafs, y entonces no se enviará.</string>
     <string name="chat_offline_line">Sin internet. Puedes seguir escribiendo.</string>
     <string name="chat_offline_waiting">Sin internet. Tus mensajes se enviarán solos cuando vuelva.</string>
     <string name="chat_outcome_approved">%1$s: aprobado por ti, hecho</string>

@@ -775,9 +775,12 @@
     <string name="chat_not_sent_short">Nije poslano</string>
     <string name="chat_not_stopped">Nije zaustavljeno. %1$s</string>
     <string name="chat_offline_approve">Odobravanje će opet raditi kad se internet vrati.</string>
+    <string name="chat_offline_change_anyway">Svejedno promijeni</string>
     <string name="chat_offline_close_anyway">Svejedno zatvori</string>
     <string name="chat_offline_close_waiting">Ono što ste napisali još nije poslano. Ako sada zatvorite tafs, neće biti poslano.</string>
+    <string name="chat_offline_keep_language">Zadrži ovaj jezik</string>
     <string name="chat_offline_keep_open">Ostavi otvoreno</string>
+    <string name="chat_offline_language_waiting">Ono što ste napisali još nije poslano. Drugi jezik ponovno pokreće tafs i tada neće biti poslano.</string>
     <string name="chat_offline_line">Nema interneta. Možete nastaviti pisati.</string>
     <string name="chat_offline_waiting">Nema interneta. Vaše poruke poslat će se same kad se vrati.</string>
     <string name="chat_outcome_approved">%1$s: odobrili ste, učinjeno</string>

@@ -747,9 +747,12 @@
     <string name="chat_not_sent_short">Niet verzonden</string>
     <string name="chat_not_stopped">Niet gestopt. %1$s</string>
     <string name="chat_offline_approve">Goedkeuren werkt weer zodra het internet terug is.</string>
+    <string name="chat_offline_change_anyway">Toch wijzigen</string>
     <string name="chat_offline_close_anyway">Toch sluiten</string>
     <string name="chat_offline_close_waiting">Wat je schreef is nog niet verstuurd. Als je tafs nu sluit, wordt het niet verstuurd.</string>
+    <string name="chat_offline_keep_language">Deze taal houden</string>
     <string name="chat_offline_keep_open">Open laten</string>
+    <string name="chat_offline_language_waiting">Wat je schreef is nog niet verstuurd. Een andere taal start tafs opnieuw, en dan wordt het niet verstuurd.</string>
     <string name="chat_offline_line">Geen internet. Je kunt verder schrijven.</string>
     <string name="chat_offline_waiting">Geen internet. Je berichten gaan vanzelf zodra het terug is.</string>
     <string name="chat_outcome_approved">%1$s: door jou goedgekeurd, klaar</string>

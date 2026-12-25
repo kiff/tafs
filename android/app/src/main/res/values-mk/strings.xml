@@ -747,9 +747,12 @@
     <string name="chat_not_sent_short">Не е испратено</string>
     <string name="chat_not_stopped">Не е стопирано. %1$s</string>
     <string name="chat_offline_approve">Одобрувањето повторно ќе работи кога интернетот ќе се врати.</string>
+    <string name="chat_offline_change_anyway">Сепак смени</string>
     <string name="chat_offline_close_anyway">Сепак затвори</string>
     <string name="chat_offline_close_waiting">Она што го напиша сè уште не е испратено. Ако го затвориш tafs сега, нема да биде испратено.</string>
+    <string name="chat_offline_keep_language">Задржи го овој јазик</string>
     <string name="chat_offline_keep_open">Остави отворено</string>
+    <string name="chat_offline_language_waiting">Она што го напиша сè уште не е испратено. Друг јазик повторно го стартува tafs, и тогаш нема да биде испратено.</string>
     <string name="chat_offline_line">Нема интернет. Можеш да продолжиш да пишуваш.</string>
     <string name="chat_offline_waiting">Нема интернет. Твоите пораки ќе се испратат сами кога ќе се врати.</string>
     <string name="chat_outcome_approved">%1$s: одобрено од тебе, готово</string>

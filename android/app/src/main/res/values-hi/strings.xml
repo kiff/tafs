@@ -747,9 +747,12 @@
     <string name="chat_not_sent_short">नहीं भेजा गया</string>
     <string name="chat_not_stopped">रोका नहीं गया। %1$s</string>
     <string name="chat_offline_approve">इंटरनेट लौटने पर मंज़ूरी फिर से काम करेगी।</string>
+    <string name="chat_offline_change_anyway">फिर भी बदलें</string>
     <string name="chat_offline_close_anyway">फिर भी बंद करें</string>
     <string name="chat_offline_close_waiting">आपने जो लिखा है, वह अभी भेजा नहीं गया है। अगर आप अभी tafs बंद करते हैं, तो वह नहीं भेजा जाएगा।</string>
+    <string name="chat_offline_keep_language">यही भाषा रखें</string>
     <string name="chat_offline_keep_open">खुला रखें</string>
+    <string name="chat_offline_language_waiting">आपने जो लिखा है, वह अभी भेजा नहीं गया है। दूसरी भाषा tafs को फिर से शुरू करती है, और तब वह नहीं भेजा जाएगा।</string>
     <string name="chat_offline_line">इंटरनेट नहीं है। आप लिखते रह सकते हैं।</string>
     <string name="chat_offline_waiting">इंटरनेट नहीं है। इंटरनेट लौटने पर आपके संदेश अपने-आप भेजे जाएँगे।</string>
     <string name="chat_outcome_approved">%1$s: आपने मंज़ूर किया, हो गया</string>

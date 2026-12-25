@@ -719,9 +719,12 @@
     <string name="chat_not_sent_short">未送信</string>
     <string name="chat_not_stopped">停止しませんでした。%1$s</string>
     <string name="chat_offline_approve">インターネットが戻ると、再び承認できます。</string>
+    <string name="chat_offline_change_anyway">それでも変更する</string>
     <string name="chat_offline_close_anyway">それでも閉じる</string>
     <string name="chat_offline_close_waiting">書いた内容はまだ送信されていません。いま tafs を閉じると、送信されません。</string>
+    <string name="chat_offline_keep_language">この言語のままにする</string>
     <string name="chat_offline_keep_open">開いたままにする</string>
+    <string name="chat_offline_language_waiting">書いた内容はまだ送信されていません。別の言語にすると tafs が再起動し、送信されません。</string>
     <string name="chat_offline_line">インターネットに接続されていません。このまま書き続けられます。</string>
     <string name="chat_offline_waiting">インターネットに接続されていません。接続が戻るとメッセージは自動で送信されます。</string>
     <string name="chat_outcome_approved">%1$s：あなたが承認、完了</string>
