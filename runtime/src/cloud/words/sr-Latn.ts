@@ -33,4 +33,18 @@ export const srLatn: Partial<Words> = {
   approval_no_app_text: "Nijedna aplikacija nije povezana i nema Card, pa ne može da deluje ni u jednoj aplikaciji niti da pomera novac. Odobrite da biste ga podesili.",
   refusal_making_paused: (time: string) => `Coach je danas napravio mnogo, pa je pravljenje novih tafs pauzirano do ${time}. Sve dosad napravljeno ostaje.`,
   refusal_making_paused_running: (time: string) => `Coach je na današnjem ograničenju dok se drugi posao završava. Pokušajte ponovo za nekoliko minuta; ako je i dalje pauzirano, nastavlja se u ${time}. Sve dosad napravljeno ostaje.`,
+  // The home screen (en.ts home_), as the apps' catalog words it (app/strings).
+  home_finish_setup: "Završite podešavanje",
+  home_discard: "Odbaci",
+  home_discard_title: "Odbaciti ovo podešavanje?",
+  home_discard_text: "Njegova Card se opoziva i čet koji ga je podesio se završava. Ništa se ne pokreće.",
+  home_discard_yes: "Odbaci",
+  home_discard_no: "Zadrži",
+  home_setting_up_theirs: "Ovo podešava neko drugi. Samo on može da ga završi ili odbaci.",
+  home_setting_up_managers: "Samo neko ko može da upravlja njegovim Cards može da ga odbaci.",
+  home_discard_text_kept: "Njegova Card se opoziva. Ništa se ne pokreće.",
+  home_needs_you_none: "Ništa vas ne čeka.",
+  home_needs_you: (n, form) => (form === "one" ? `${n} vas čeka.` : form === "few" ? `${n} vas čekaju.` : `${n} vas čeka.`),
+  home_working: (n, form) => (form === "one" ? `${n} taf radi.` : form === "few" ? `${n} tafa rade.` : `${n} tafova radi.`),
+  home_ready: (n, form) => (form === "one" ? `${n} taf je spreman.` : form === "few" ? `${n} tafa su spremna.` : `${n} tafova je spremno.`),
 };

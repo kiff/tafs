@@ -33,4 +33,18 @@ export const hy: Partial<Words> = {
   approval_no_app_text: "Ոչ մի հավելված միացված չէ, և այն Card չունի, ուստի չի կարող գործել որևէ հավելվածում կամ գումար տեղափոխել։ Հաստատեք՝ այն կարգավորելու համար։",
   refusal_making_paused: (time: string) => `Coach-ն այսօր շատ բան է պատրաստել, ուստի նոր tafs-ի պատրաստումը դադարեցված է մինչև ${time}։ Մինչ այժմ պատրաստվածը պահպանվում է։`,
   refusal_making_paused_running: (time: string) => `Coach-ն այսօրվա սահմանին է, մինչ այլ աշխատանք ավարտվում է։ Փորձեք կրկին մի քանի րոպեից․ եթե դեռ դադարեցված է, կշարունակվի ${time}-ին։ Մինչ այժմ պատրաստվածը պահպանվում է։`,
+  // The home screen (en.ts home_), as the apps' catalog words it (app/strings).
+  home_finish_setup: "Ավարտեք կարգավորումը",
+  home_discard: "Մերժել",
+  home_discard_title: "Մերժե՞լ այս կարգավորումը",
+  home_discard_text: "Դրա Card-ը հետ է կանչվում, և այն կարգավորած զրույցն ավարտվում է։ Ոչինչ չի աշխատում։",
+  home_discard_yes: "Մերժել",
+  home_discard_no: "Պահել",
+  home_setting_up_theirs: "Ուրիշն է սա կարգավորում։ Միայն նա կարող է այն ավարտել կամ մերժել։",
+  home_setting_up_managers: "Միայն նա, ով կարող է կառավարել դրա Card-երը, կարող է այն մերժել։",
+  home_discard_text_kept: "Դրա Card-ը հետ է կանչվում։ Ոչինչ չի աշխատում։",
+  home_needs_you_none: "Ոչինչ ձեր կարիքը չունի։",
+  home_needs_you: (n, form) => (form === "one" ? `${n}-ը ձեր կարիքն ունի։` : `${n}-ը ձեր կարիքն ունեն։`),
+  home_working: (n, form) => (form === "one" ? `${n} taf աշխատում է։` : `${n} taf աշխատում են։`),
+  home_ready: (n, form) => (form === "one" ? `${n} taf պատրաստ է։` : `${n} taf պատրաստ են։`),
 };

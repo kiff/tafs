@@ -33,4 +33,18 @@ export const bn: Partial<Words> = {
   approval_no_app_text: "কোনো অ্যাপ সংযুক্ত নেই এবং এর কোনো Card নেই, তাই এটি কোনো অ্যাপে কাজ করতে বা টাকা সরাতে পারে না। সেট আপ করতে অনুমোদন করুন।",
   refusal_making_paused: (time: string) => `Coach আজ অনেক কিছু বানিয়েছে, তাই আরও tafs বানানো ${time} পর্যন্ত বন্ধ থাকছে। এখন পর্যন্ত যা বানানো হয়েছে সব রাখা আছে।`,
   refusal_making_paused_running: (time: string) => `অন্য কাজ শেষ হওয়া পর্যন্ত Coach আজকের সীমায় আছে। কয়েক মিনিট পরে আবার চেষ্টা করুন; তখনও বন্ধ থাকলে ${time}-এ আবার চলবে। এখন পর্যন্ত যা বানানো হয়েছে সব রাখা আছে।`,
+  // The home screen (en.ts home_), as the apps' catalog words it (app/strings).
+  home_finish_setup: "সেট আপ শেষ করুন",
+  home_discard: "বাতিল করুন",
+  home_discard_title: "এই সেট আপ বাতিল করবেন?",
+  home_discard_text: "এর Card প্রত্যাহার করা হয় এবং যে চ্যাট এটি সেট আপ করেছিল তা শেষ হয়। কিছুই চলে না।",
+  home_discard_yes: "বাতিল করুন",
+  home_discard_no: "রেখে দিন",
+  home_setting_up_theirs: "অন্য কেউ এটি সেট আপ করছেন। শুধু তিনিই এটি শেষ বা বাতিল করতে পারেন।",
+  home_setting_up_managers: "এর Card পরিচালনা করতে পারেন এমন কেউই শুধু এটি বাতিল করতে পারেন।",
+  home_discard_text_kept: "এর Card প্রত্যাহার করা হয়। কিছুই চলে না।",
+  home_needs_you_none: "কিছুই আপনার অপেক্ষায় নেই।",
+  home_needs_you: (n, form) => (form === "one" ? `${n}টি আপনার অপেক্ষায়।` : `${n}টি আপনার অপেক্ষায়।`),
+  home_working: (n, form) => (form === "one" ? `${n}টি taf কাজ করছে।` : `${n}টি taf কাজ করছে।`),
+  home_ready: (n, form) => (form === "one" ? `${n}টি taf প্রস্তুত।` : `${n}টি taf প্রস্তুত।`),
 };

@@ -33,4 +33,18 @@ export const mk: Partial<Words> = {
   approval_no_app_text: "Ниедна апликација не е поврзана и нема Card, па не може да дејствува во ниедна апликација ниту да префрла пари. Одобрете за да го поставите.",
   refusal_making_paused: (time: string) => `Coach направи многу денес, па правењето нови tafs е паузирано до ${time}. Сè што е направено досега останува.`,
   refusal_making_paused_running: (time: string) => `Coach е на денешниот лимит додека друга работа завршува. Обиди се повторно за неколку минути; ако сè уште е паузирано, продолжува во ${time}. Сè што е направено досега останува.`,
+  // The home screen (en.ts home_), as the apps' catalog words it (app/strings).
+  home_finish_setup: "Завршете го поставувањето",
+  home_discard: "Отфрли",
+  home_discard_title: "Да се отфрли ова поставување?",
+  home_discard_text: "Неговата Card се повлекува и разговорот што го постави завршува. Ништо не работи.",
+  home_discard_yes: "Отфрли",
+  home_discard_no: "Задржи",
+  home_setting_up_theirs: "Ова го поставува некој друг. Само тој може да го заврши или отфрли.",
+  home_setting_up_managers: "Само некој што може да управува со неговите Cards може да го отфрли.",
+  home_discard_text_kept: "Неговата Card се повлекува. Ништо не работи.",
+  home_needs_you_none: "Ништо не ве чека.",
+  home_needs_you: (n, form) => (form === "one" ? `${n} ве чека.` : `${n} ве чекаат.`),
+  home_working: (n, form) => (form === "one" ? `${n} taf работи.` : `${n} tafs работат.`),
+  home_ready: (n, form) => (form === "one" ? `${n} taf е подготвен.` : `${n} tafs се подготвени.`),
 };

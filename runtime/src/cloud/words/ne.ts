@@ -33,4 +33,18 @@ export const ne: Partial<Words> = {
   approval_no_app_text: "कुनै एप जोडिएको छैन र यसको कुनै Card छैन, त्यसैले यसले कुनै पनि एपमा काम गर्न वा पैसा सार्न सक्दैन। यसलाई सेट अप गर्न स्वीकृत गर्नुहोस्।",
   refusal_making_paused: (time: string) => `Coach ले आज धेरै बनाएको छ, त्यसैले थप tafs बनाउने काम ${time} सम्म रोकिएको छ। अहिलेसम्म बनाइएका सबै राखिएका छन्।`,
   refusal_making_paused_running: (time: string) => `अर्को काम सकिँदासम्म Coach आजको सीमामा छ। केही मिनेटपछि फेरि प्रयास गर्नुहोस्; अझै रोकिएको भए ${time} मा फेरि चल्छ। अहिलेसम्म बनाइएका सबै राखिएका छन्।`,
+  // The home screen (en.ts home_), as the apps' catalog words it (app/strings).
+  home_finish_setup: "सेटअप सक्नुहोस्",
+  home_discard: "रद्द गर्नुहोस्",
+  home_discard_title: "यो सेटअप रद्द गर्ने?",
+  home_discard_text: "यसको Card फिर्ता लिइन्छ र यसलाई सेट गर्ने च्याट सकिन्छ। केही पनि चल्दैन।",
+  home_discard_yes: "रद्द गर्नुहोस्",
+  home_discard_no: "राख्नुहोस्",
+  home_setting_up_theirs: "अरू कसैले यो सेट गर्दैछ। उहाँ मात्र यसलाई सक्न वा रद्द गर्न सक्नुहुन्छ।",
+  home_setting_up_managers: "यसका Card व्यवस्थापन गर्न सक्ने व्यक्तिले मात्र यसलाई रद्द गर्न सक्छ।",
+  home_discard_text_kept: "यसको Card फिर्ता लिइन्छ। केही पनि चल्दैन।",
+  home_needs_you_none: "कुनै कुराले तपाईंलाई पर्खिरहेको छैन।",
+  home_needs_you: (n, form) => (form === "one" ? `${n} ले तपाईंलाई पर्खिरहेको छ।` : `${n} ले तपाईंलाई पर्खिरहेका छन्।`),
+  home_working: (n, form) => (form === "one" ? `${n} taf काम गर्दैछ।` : `${n} tafs काम गर्दैछन्।`),
+  home_ready: (n, form) => (form === "one" ? `${n} taf तयार छ।` : `${n} tafs तयार छन्।`),
 };

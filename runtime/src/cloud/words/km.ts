@@ -33,4 +33,18 @@ export const km: Partial<Words> = {
   approval_no_app_text: "មិនមានកម្មវិធីណាត្រូវបានភ្ជាប់ ហើយវាគ្មាន Card ទេ ដូច្នេះវាមិនអាចធ្វើសកម្មភាពក្នុងកម្មវិធីណា ឬផ្លាស់ទីប្រាក់បានទេ។ យល់ព្រមដើម្បីរៀបចំវា។",
   refusal_making_paused: (time: string) => `ថ្ងៃនេះ Coach បានបង្កើតច្រើនហើយ ដូច្នេះការបង្កើត tafs បន្ថែមត្រូវផ្អាករហូតដល់ ${time}។ អ្វីៗដែលបានបង្កើតរហូតមកដល់ពេលនេះត្រូវបានរក្សាទុក។`,
   refusal_making_paused_running: (time: string) => `Coach ស្ថិតនៅដែនកំណត់ថ្ងៃនេះ ខណៈការងារផ្សេងកំពុងបញ្ចប់។ សូមសាកម្តងទៀតក្នុងរយៈពេលប៉ុន្មាននាទីទៀត បើនៅតែផ្អាក វានឹងបន្តនៅ ${time}។ អ្វីៗដែលបានបង្កើតរហូតមកដល់ពេលនេះត្រូវបានរក្សាទុក។`,
+  // The home screen (en.ts home_), as the apps' catalog words it (app/strings).
+  home_finish_setup: "បញ្ចប់ការរៀបចំ",
+  home_discard: "បោះបង់",
+  home_discard_title: "បោះបង់ការរៀបចំនេះ?",
+  home_discard_text: "Card របស់វាត្រូវបានដកហូត ហើយការជជែកដែលបានរៀបចំវាបញ្ចប់។ គ្មានអ្វីដំណើរការទេ។",
+  home_discard_yes: "បោះបង់",
+  home_discard_no: "រក្សាទុក",
+  home_setting_up_theirs: "អ្នកផ្សេងកំពុងរៀបចំវា។ មានតែគាត់ទេដែលអាចបញ្ចប់ ឬបោះបង់វាបាន។",
+  home_setting_up_managers: "មានតែអ្នកដែលអាចគ្រប់គ្រង Card របស់វាប៉ុណ្ណោះ ដែលអាចបោះបង់វាបាន។",
+  home_discard_text_kept: "Card របស់វាត្រូវបានដកហូត។ គ្មានអ្វីដំណើរការទេ។",
+  home_needs_you_none: "គ្មានអ្វីត្រូវការអ្នកទេ។",
+  home_needs_you: (n) => `${n} ត្រូវការអ្នក។`,
+  home_working: (n) => `taf ${n} កំពុងធ្វើការ។`,
+  home_ready: (n) => `taf ${n} រួចរាល់។`,
 };

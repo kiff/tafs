@@ -33,4 +33,18 @@ export const lo: Partial<Words> = {
   approval_no_app_text: "ບໍ່ມີແອັບໃດເຊື່ອມຕໍ່ ແລະມັນບໍ່ມີ Card, ສະນັ້ນມັນບໍ່ສາມາດເຮັດຫຍັງໃນແອັບໃດ ຫຼືຍ້າຍເງິນໄດ້. ອະນຸມັດເພື່ອຕັ້ງຄ່າມັນ.",
   refusal_making_paused: (time: string) => `ມື້ນີ້ Coach ໄດ້ສ້າງຫຼາຍແລ້ວ ສະນັ້ນການສ້າງ tafs ເພີ່ມຈະຢຸດຊົ່ວຄາວຈົນຮອດ ${time}. ທຸກຢ່າງທີ່ສ້າງມາແລ້ວຍັງຖືກເກັບໄວ້.`,
   refusal_making_paused_running: (time: string) => `Coach ຢູ່ທີ່ຂີດຈຳກັດຂອງມື້ນີ້ ໃນຂະນະທີ່ວຽກອື່ນກຳລັງສຳເລັດ. ລອງໃໝ່ໃນອີກສອງສາມນາທີ; ຖ້າຍັງຢຸດຢູ່ ມັນຈະສືບຕໍ່ໃນ ${time}. ທຸກຢ່າງທີ່ສ້າງມາແລ້ວຍັງຖືກເກັບໄວ້.`,
+  // The home screen (en.ts home_), as the apps' catalog words it (app/strings).
+  home_finish_setup: "ຕັ້ງໃຫ້ສຳເລັດ",
+  home_discard: "ຍົກເລີກ",
+  home_discard_title: "ຍົກເລີກການຕັ້ງນີ້ບໍ?",
+  home_discard_text: "Card ຂອງມັນຖືກຖອນຄືນ ແລະ ການສົນທະນາທີ່ຕັ້ງມັນຈະສິ້ນສຸດ. ບໍ່ມີຫຍັງເຮັດວຽກ.",
+  home_discard_yes: "ຍົກເລີກ",
+  home_discard_no: "ເກັບໄວ້",
+  home_setting_up_theirs: "ຄົນອື່ນກຳລັງຕັ້ງອັນນີ້. ມີແຕ່ລາວທີ່ຕັ້ງໃຫ້ສຳເລັດ ຫຼື ຍົກເລີກໄດ້.",
+  home_setting_up_managers: "ມີແຕ່ຄົນທີ່ຈັດການ Card ຂອງມັນໄດ້ ທີ່ຍົກເລີກມັນໄດ້.",
+  home_discard_text_kept: "Card ຂອງມັນຖືກຖອນຄືນ. ບໍ່ມີຫຍັງເຮັດວຽກ.",
+  home_needs_you_none: "ບໍ່ມີຫຍັງຕ້ອງການທ່ານ.",
+  home_needs_you: (n) => `${n} ຕ້ອງການທ່ານ.`,
+  home_working: (n) => `taf ${n} ກຳລັງເຮັດວຽກ.`,
+  home_ready: (n) => `taf ${n} ພ້ອມແລ້ວ.`,
 };

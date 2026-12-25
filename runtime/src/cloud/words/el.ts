@@ -33,4 +33,18 @@ export const el: Partial<Words> = {
   approval_no_app_text: "Δεν είναι συνδεδεμένη καμία εφαρμογή και δεν έχει Card, οπότε δεν μπορεί να ενεργήσει σε καμία εφαρμογή ούτε να μετακινήσει χρήματα. Εγκρίνετε για να το ρυθμίσετε.",
   refusal_making_paused: (time: string) => `Το Coach έφτιαξε πολλά σήμερα, γι' αυτό η δημιουργία νέων tafs σταματά έως τις ${time}. Ό,τι έχει φτιαχτεί μέχρι τώρα κρατιέται.`,
   refusal_making_paused_running: (time: string) => `Το Coach είναι στο σημερινό όριο όσο τελειώνει άλλη δουλειά. Δοκίμασε ξανά σε λίγα λεπτά· αν είναι ακόμα σε παύση, συνεχίζει στις ${time}. Ό,τι έχει φτιαχτεί μέχρι τώρα κρατιέται.`,
+  // The home screen (en.ts home_), as the apps' catalog words it (app/strings).
+  home_finish_setup: "Ολοκλήρωσε τη ρύθμιση",
+  home_discard: "Απόρριψη",
+  home_discard_title: "Να απορριφθεί αυτή η ρύθμιση;",
+  home_discard_text: "Η Card του ανακαλείται και η συνομιλία που το ρύθμισε τελειώνει. Τίποτα δεν εκτελείται.",
+  home_discard_yes: "Απόρριψη",
+  home_discard_no: "Κράτησέ το",
+  home_setting_up_theirs: "Κάποιος άλλος το ρυθμίζει. Μόνο αυτός μπορεί να το ολοκληρώσει ή να το απορρίψει.",
+  home_setting_up_managers: "Μόνο όποιος μπορεί να διαχειρίζεται τις Cards του μπορεί να το απορρίψει.",
+  home_discard_text_kept: "Η Card του ανακαλείται. Τίποτα δεν εκτελείται.",
+  home_needs_you_none: "Τίποτα δεν σε χρειάζεται.",
+  home_needs_you: (n, form) => (form === "one" ? `${n} σε χρειάζεται.` : `${n} σε χρειάζονται.`),
+  home_working: (n, form) => (form === "one" ? `${n} taf δουλεύει.` : `${n} tafs δουλεύουν.`),
+  home_ready: (n, form) => (form === "one" ? `${n} taf έτοιμο.` : `${n} tafs έτοιμα.`),
 };

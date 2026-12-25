@@ -33,4 +33,18 @@ export const az: Partial<Words> = {
   approval_no_app_text: "Heç bir tətbiq qoşulmayıb və onun Card-ı yoxdur, ona görə də heç bir tətbiqdə hərəkət edə və pul köçürə bilməz. Qurmaq üçün təsdiqləyin.",
   refusal_making_paused: (time: string) => `Coach bu gün çox şey hazırladı, ona görə də yeni tafs hazırlamaq ${time} vaxtına qədər dayanır. İndiyədək hazırlanan hər şey saxlanılır.`,
   refusal_making_paused_running: (time: string) => `Coach başqa işlər bitənə qədər bu günün limitindədir. Bir neçə dəqiqədən sonra yenidən cəhd edin; hələ də dayanıbsa, ${time} vaxtında davam edəcək. İndiyədək hazırlanan hər şey saxlanılır.`,
+  // The home screen (en.ts home_), as the apps' catalog words it (app/strings).
+  home_finish_setup: "Qurulmanı bitirin",
+  home_discard: "Ləğv edin",
+  home_discard_title: "Bu qurulma ləğv edilsin?",
+  home_discard_text: "Onun Card-ı geri götürülür və onu quran çat bitir. Heç nə işləmir.",
+  home_discard_yes: "Ləğv edin",
+  home_discard_no: "Saxlayın",
+  home_setting_up_theirs: "Bunu başqası qurur. Yalnız o bitirə və ya ləğv edə bilər.",
+  home_setting_up_managers: "Onu yalnız Card-larını idarə edə bilən biri ləğv edə bilər.",
+  home_discard_text_kept: "Onun Card-ı geri götürülür. Heç nə işləmir.",
+  home_needs_you_none: "Sizə heç nə lazım deyil.",
+  home_needs_you: (n, form) => (form === "one" ? `${n} sizi gözləyir.` : `${n} sizi gözləyir.`),
+  home_working: (n, form) => (form === "one" ? `${n} taf işləyir.` : `${n} taf işləyir.`),
+  home_ready: (n, form) => (form === "one" ? `${n} taf hazırdır.` : `${n} taf hazırdır.`),
 };

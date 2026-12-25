@@ -33,4 +33,18 @@ export const ca: Partial<Words> = {
   approval_no_app_text: "No hi ha cap app connectada i no té Card, així que no pot actuar en cap app ni moure diners. Aprova per configurar-lo.",
   refusal_making_paused: (time: string) => `Coach ha fet molt avui, així que fer més tafs s'atura fins a les ${time}. Tot el que s'ha fet fins ara es conserva.`,
   refusal_making_paused_running: (time: string) => `Coach és al límit d'avui mentre acaba una altra feina. Torna-ho a provar d'aquí a uns minuts; si encara està aturat, continua a les ${time}. Tot el que s'ha fet fins ara es conserva.`,
+  // The home screen (en.ts home_), as the apps' catalog words it (app/strings).
+  home_finish_setup: "Acaba de configurar",
+  home_discard: "Descarta",
+  home_discard_title: "Vols descartar aquesta configuració?",
+  home_discard_text: "La seva Card es revoca i el xat que el va configurar s'acaba. No s'executa res.",
+  home_discard_yes: "Descarta",
+  home_discard_no: "Conserva-ho",
+  home_setting_up_theirs: "Una altra persona ho està configurant. Només ella ho pot acabar o descartar.",
+  home_setting_up_managers: "Només qui pot gestionar les seves Cards ho pot descartar.",
+  home_discard_text_kept: "La seva Card es revoca. No s'executa res.",
+  home_needs_you_none: "Res no et necessita.",
+  home_needs_you: (n, form) => (form === "one" ? `${n} et necessita.` : `${n} et necessiten.`),
+  home_working: (n, form) => (form === "one" ? `${n} taf treballant.` : `${n} tafs treballant.`),
+  home_ready: (n, form) => (form === "one" ? `${n} taf a punt.` : `${n} tafs a punt.`),
 };

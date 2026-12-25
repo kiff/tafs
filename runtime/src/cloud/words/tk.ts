@@ -33,4 +33,18 @@ export const tk: Partial<Words> = {
   approval_no_app_text: "Hiç bir programma birikdirilmedik we onuň Card-y ýok, şonuň üçin hiç bir programmada hereket edip ýa-da pul geçirip bilmez. Gurnamak üçin tassyklaň.",
   refusal_making_paused: (time: string) => `Coach şu gün köp zat taýýarlady, şonuň üçin täze tafs taýýarlamak ${time} çenli saklanýar. Şu wagta çenli taýýarlanan ähli zat saklanýar.`,
   refusal_making_paused_running: (time: string) => `Başga iş gutarýança Coach şu günüň çäginde. Birnäçe minutdan täzeden synanyşyň; henizem saklanan bolsa, ${time}-da dowam eder. Şu wagta çenli taýýarlanan ähli zat saklanýar.`,
+  // The home screen (en.ts home_), as the apps' catalog words it (app/strings).
+  home_finish_setup: "Gurnamany tamamlaň",
+  home_discard: "Taşla",
+  home_discard_title: "Bu gurnama taşlansynmy?",
+  home_discard_text: "Onuň Card-y yzyna alynýar we ony gurnan söhbetdeşlik tamamlanýar. Hiç zat işlemeýär.",
+  home_discard_yes: "Taşla",
+  home_discard_no: "Galdyr",
+  home_setting_up_theirs: "Muny başga biri gurnaýar. Ony diňe şol tamamlap ýa-da taşlap biler.",
+  home_setting_up_managers: "Ony diňe onuň Card-laryny dolandyryp bilýän biri taşlap biler.",
+  home_discard_text_kept: "Onuň Card-y yzyna alynýar. Hiç zat işlemeýär.",
+  home_needs_you_none: "Size garaşýan hiç zat ýok.",
+  home_needs_you: (n, form) => (form === "one" ? `${n} size garaşýar.` : `${n} size garaşýar.`),
+  home_working: (n, form) => (form === "one" ? `${n} taf işleýär.` : `${n} taf işleýär.`),
+  home_ready: (n, form) => (form === "one" ? `${n} taf taýýar.` : `${n} taf taýýar.`),
 };

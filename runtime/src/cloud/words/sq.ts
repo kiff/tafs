@@ -33,4 +33,18 @@ export const sq: Partial<Words> = {
   approval_no_app_text: "Asnjë aplikacion nuk është i lidhur dhe nuk ka Card, ndaj nuk mund të veprojë në asnjë aplikacion as të lëvizë para. Mirato për ta konfiguruar.",
   refusal_making_paused: (time: string) => `Coach ka bërë shumë sot, ndaj krijimi i tafs të tjerë ndalet deri në ${time}. Gjithçka e bërë deri tani ruhet.`,
   refusal_making_paused_running: (time: string) => `Coach është në kufirin e sotëm ndërsa mbaron një punë tjetër. Provoni sërish pas pak minutash; nëse është ende i ndalur, vazhdon në ${time}. Gjithçka e bërë deri tani ruhet.`,
+  // The home screen (en.ts home_), as the apps' catalog words it (app/strings).
+  home_finish_setup: "Përfundoni konfigurimin",
+  home_discard: "Hiqe",
+  home_discard_title: "Të hiqet ky konfigurim?",
+  home_discard_text: "Card e tij revokohet dhe biseda që e konfiguroi mbaron. Asgjë nuk ekzekutohet.",
+  home_discard_yes: "Hiqe",
+  home_discard_no: "Mbaje",
+  home_setting_up_theirs: "Këtë po e konfiguron dikush tjetër. Vetëm ai mund ta përfundojë ose ta heqë.",
+  home_setting_up_managers: "Vetëm dikush që mund të menaxhojë Cards e tij mund ta heqë.",
+  home_discard_text_kept: "Card e tij revokohet. Asgjë nuk ekzekutohet.",
+  home_needs_you_none: "Asgjë nuk ka nevojë për ju.",
+  home_needs_you: (n, form) => (form === "one" ? `${n} ka nevojë për ju.` : `${n} kanë nevojë për ju.`),
+  home_working: (n, form) => (form === "one" ? `${n} taf po punon.` : `${n} tafs po punojnë.`),
+  home_ready: (n, form) => (form === "one" ? `${n} taf gati.` : `${n} tafs gati.`),
 };

@@ -33,4 +33,18 @@ export const mn: Partial<Words> = {
   approval_no_app_text: "Ямар ч апп холбогдоогүй бөгөөд Card байхгүй тул аль ч апп дээр үйлдэл хийх, мөнгө шилжүүлэх боломжгүй. Тохируулахын тулд зөвшөөрнө үү.",
   refusal_making_paused: (time: string) => `Coach өнөөдөр их зүйл хийсэн тул шинэ tafs хийх нь ${time} хүртэл түр зогсоно. Одоог хүртэл хийсэн бүх зүйл хадгалагдана.`,
   refusal_making_paused_running: (time: string) => `Өөр ажил дуусах хооронд Coach өнөөдрийн хязгаартаа байна. Хэдэн минутын дараа дахин оролдоно уу; хэрэв зогссон хэвээр бол ${time}-д үргэлжилнэ. Одоог хүртэл хийсэн бүх зүйл хадгалагдана.`,
+  // The home screen (en.ts home_), as the apps' catalog words it (app/strings).
+  home_finish_setup: "Тохируулгаа дуусгана уу",
+  home_discard: "Хаях",
+  home_discard_title: "Энэ тохируулгыг хаях уу?",
+  home_discard_text: "Түүний Card цуцлагдаж, үүнийг тохируулсан чат дуусна. Юу ч ажиллахгүй.",
+  home_discard_yes: "Хаях",
+  home_discard_no: "Үлдээх",
+  home_setting_up_theirs: "Үүнийг өөр хүн тохируулж байна. Зөвхөн тэр дуусгах эсвэл хаях боломжтой.",
+  home_setting_up_managers: "Үүнийг зөвхөн түүний Card-уудыг удирдаж чадах хүн хаяж болно.",
+  home_discard_text_kept: "Түүний Card цуцлагдана. Юу ч ажиллахгүй.",
+  home_needs_you_none: "Таныг юу ч хүлээгээгүй байна.",
+  home_needs_you: (n, form) => (form === "one" ? `${n} таныг хүлээж байна.` : `${n} таныг хүлээж байна.`),
+  home_working: (n, form) => (form === "one" ? `${n} taf ажиллаж байна.` : `${n} taf ажиллаж байна.`),
+  home_ready: (n, form) => (form === "one" ? `${n} taf бэлэн.` : `${n} taf бэлэн.`),
 };
