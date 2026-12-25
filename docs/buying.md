@@ -11,10 +11,11 @@ Nothing on its own. It's what Coach drafts a buying taf's Card from, and the Car
 
 - KIFF refuses a purchase delivered anywhere but the Card's `deliver_to` (each of the profile's addresses can be one), and
   every purchase on a Card with none.
-- With one address kept, it goes on the Card by itself: tafs cloud sends it beside each of the person's messages to Coach
-  (`RunAt.deliverTo`), kiff/agents' draft tool writes it on a purchase drafted with none, and Approve takes it as agreed
-  where the rules name no address (`payRulesOff`). KIFF's line says it above the yes. Coach is told how many addresses are
-  kept, and never reads one. With several, Coach asks which; an address the person names for a taf stands over the saved one.
+- **With one address kept,** it goes on the Card by itself, and Coach never reads it.
+- **With none kept, or several,** Coach asks where this taf's purchases are delivered, once, with its other questions and
+  before any approval. The answer goes on this taf's Card and isn't kept in the profile.
+- **An address the person gives for a taf** stands over the saved one, and the person reads it whole on the approval, in
+  KIFF's own line.
 - Only the Card's grants decide where a document may be filed.
 - A change to the profile is a new draft of each buying taf's Card, signed again. A taf can never change it.
 
@@ -118,15 +119,15 @@ is 409 `account_kind_unset`, whose words say to choose it on app.kiff.dev (tryin
 
 ## What Coach reads
 
-Only whether one is kept: `tafs_state` answers `buying: {kept}`, and when it isn't, `ask`, what to ask for before
-drafting a taf that buys and that whoever manages billing sets it in Settings → Buying. Never a field of the profile:
-Coach neither reads nor writes it. A read that fails is `kept: false`, so Coach asks rather than guesses.
+Whether one is kept, and what to ask when an address is missing: `tafs_state` answers `buying: {kept, ask?}`. `ask` is there
+with no address kept, or with several, and says to ask the person where what the taf buys is delivered. It names no address
+and sends nobody to Settings. A read that fails is `kept: false`, so Coach asks rather than guesses.
 
-The delivery address is said without Coach: where the profile keeps exactly one, tafs cloud writes it on the pay's line
-of the rules notice, so the person agrees to it, and keeps the address each notice was served with (`noteServed`), so a
-Card is only ever filled with the one they saw (`addressToFill`). No Card is filled yet: KIFF's draft is to take the
-address. Coach writes no address and asks once only when no profile is kept. With several kept, nothing is filled:
-`tafs_state`'s `buying` carries an `ask` that says so by count alone, and Coach asks the person which one, once.
+What the person answers is on the rules notice as `deliver_to`, beside the rules and never among them. A notice whose
+address can't be read whole, or that never says where, signs nothing: Approve says so to the person, and Coach asks. tafs
+cloud hands the address to KIFF on the person's own session (`draftFinished`), and Approve signs a draft only where it
+delivers there. With none given, it's the one saved; with none saved either, a taf at work keeps the one its Card in force has.
+The notice is served to the apps without the address.
 
 ## The purchase companion: the skill a buying taf carries
 

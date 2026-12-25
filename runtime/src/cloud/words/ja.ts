@@ -185,6 +185,8 @@ export const ja: Words = {
   approval_gate_closed: (tool: string) => `このCardでは「${tool}」の呼び出しをすべて拒否しますが、あなたが合意したルールでは、実行するか先に確認することになっています。何も承認されていません。Coachが下書きを作り直します。`,
   approval_rules_missing: (tool: string) => `あなたが合意したルールには、「${tool}」が上限を超えたときにどうするかが書かれていません。何も承認されていません。Coachがルールをもう一度表示します。`,
   approval_rules_figures: (tool: string) => `このCardには、あなたが合意したルールとは異なる「${tool}」の上限があります。何も承認されていません。Coachが下書きを作り直します。`,
+  approval_delivery_unsaid: "このtafが買うものの届け先が、まだ伝えられていません。何も承認されていません。Coachに住所を伝えてください。",
+  approval_delivery_differs: "このCardの届け先は、あなたの住所とは異なります。何も承認されていません。Coachが下書きを作り直します。",
   version_lookups_own_card: "このバージョンはまだ使えません。支払いの照会には専用のCardが必要です。CoachがCardをもう一度作成できます。何も変更されていません。",
   version_pay_limits: "このバージョンはまだ使えません。このバージョンのCardは、KIFFが適用できない方法で支払いを制限しています。CoachがCardをもう一度作成できます。何も変更されていません。",
   version_money_write_closed: "このバージョンはまだ使えません。このバージョンのツールの1つはお金を動かしますが、Cardがそれを許可していません。CoachがCardをもう一度作成できます。何も変更されていません。",

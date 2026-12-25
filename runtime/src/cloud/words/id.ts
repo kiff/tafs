@@ -177,6 +177,8 @@ export const id: Words = {
   approval_gate_closed: (tool: string) => `Card ini akan menolak setiap panggilan "${tool}", padahal aturan yang Anda setujui membiarkannya berjalan atau bertanya kepada Anda dulu. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
   approval_rules_missing: (tool: string) => `Aturan yang Anda setujui tidak menyebut apa yang dilakukan "${tool}" setelah melewati batasnya. Tidak ada yang disetujui. Coach menampilkan aturannya lagi kepada Anda.`,
   approval_rules_figures: (tool: string) => `Card ini punya batas untuk "${tool}" yang bukan batas dalam aturan yang Anda setujui. Tidak ada yang disetujui. Coach menyusunnya lagi.`,
+  approval_delivery_unsaid: "Belum disebutkan ke mana barang yang dibeli taf ini dikirim. Tidak ada yang disetujui. Beri tahu Coach alamatnya.",
+  approval_delivery_differs: "Card ini mengirim ke alamat lain, bukan alamat Anda. Tidak ada yang disetujui. Coach menyusunnya lagi.",
   version_lookups_own_card: "Versi ini belum bisa digunakan: pencarian pembayarannya memerlukan Card sendiri. Coach bisa menyusun ulang Card-nya. Tidak ada yang diubah.",
   version_pay_limits: "Versi ini belum bisa digunakan: Card-nya membatasi pembayaran dengan cara yang tidak bisa diterapkan KIFF. Coach bisa menyusun ulang Card-nya. Tidak ada yang diubah.",
   version_money_write_closed: "Versi ini belum bisa digunakan: salah satu alatnya memindahkan uang, tetapi Card-nya tidak mengizinkannya. Coach bisa menyusun ulang Card-nya. Tidak ada yang diubah.",

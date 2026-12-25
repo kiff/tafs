@@ -177,6 +177,8 @@ export const zhHant: Words = {
   approval_gate_closed: (tool: string) => `此 Card 會拒絕「${tool}」的每次呼叫，但您同意的規則允許它執行或先詢問您。未核准任何內容。Coach 會重新擬定。`,
   approval_rules_missing: (tool: string) => `您同意的規則沒有說明「${tool}」超出上限後會怎麼做。未核准任何內容。Coach 會再次向您顯示規則。`,
   approval_rules_figures: (tool: string) => `此 Card 對「${tool}」的上限與您同意的規則中的不同。未核准任何內容。Coach 會重新擬定。`,
+  approval_delivery_unsaid: "尚未說明此 taf 購買的東西要送到哪裡。未核准任何內容。請告訴 Coach 地址。",
+  approval_delivery_differs: "此 Card 會送到與您不同的地址。未核准任何內容。Coach 會重新擬定。",
   version_lookups_own_card: "此版本尚無法使用：它的付款查詢需要專屬的 Card。Coach 可以重新草擬它的 Card。沒有任何變更。",
   version_pay_limits: "此版本尚無法使用：它的 Card 以 KIFF 無法套用的方式限制付款。Coach 可以重新草擬它的 Card。沒有任何變更。",
   version_money_write_closed: "此版本尚無法使用：它有一個工具會移動款項，但它的 Card 不允許這麼做。Coach 可以重新草擬它的 Card。沒有任何變更。",

@@ -177,6 +177,8 @@ export const sl: Words = {
   approval_gate_closed: (tool: string) => `Ta Card bi zavrnil vsak klic orodja „${tool}“, čeprav pravila, s katerimi ste se strinjali, dovolijo, da teče ali vas najprej vpraša. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_rules_missing: (tool: string) => `Pravila, s katerimi ste se strinjali, ne povedo nič o tem, kaj „${tool}“ naredi po preseganju omejitve. Nič ni bilo odobreno. Coach vam znova pokaže pravila.`,
   approval_rules_figures: (tool: string) => `Ta Card ima za „${tool}“ omejitev, ki ni tista iz pravil, s katerimi ste se strinjali. Nič ni bilo odobreno. Coach ga pripravi znova.`,
+  approval_delivery_unsaid: "Ni še povedano, kam se dostavi to, kar ta taf kupi. Nič ni bilo odobreno. Povejte Coachu naslov.",
+  approval_delivery_differs: "Ta Card dostavlja na drug naslov, ne na vašega. Nič ni bilo odobreno. Coach ga pripravi znova.",
   version_lookups_own_card: "Te različice še ni mogoče uporabiti: njena iskanja plačil potrebujejo lastno Card. Coach lahko njeno Card znova pripravi. Nič ni bilo spremenjeno.",
   version_pay_limits: "Te različice še ni mogoče uporabiti: njena Card omejuje plačilo na način, ki ga KIFF ne more uporabiti. Coach lahko njeno Card znova pripravi. Nič ni bilo spremenjeno.",
   version_money_write_closed: "Te različice še ni mogoče uporabiti: eno od njenih orodij premika denar, a njena Card tega ne dovoli. Coach lahko njeno Card znova pripravi. Nič ni bilo spremenjeno.",

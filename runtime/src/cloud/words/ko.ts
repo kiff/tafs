@@ -182,6 +182,8 @@ export const ko: Words = {
   approval_gate_closed: (tool: string) => `이 Card는 "${tool}"의 모든 호출을 거부하지만, 내가 합의한 규칙은 실행하거나 먼저 묻도록 합니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_rules_missing: (tool: string) => `내가 합의한 규칙에는 "${tool}"이(가) 한도를 넘었을 때 무엇을 하는지 나와 있지 않습니다. 승인된 것은 없습니다. Coach가 규칙을 다시 보여 줍니다.`,
   approval_rules_figures: (tool: string) => `이 Card에 있는 "${tool}"의 한도가 내가 합의한 규칙의 한도와 다릅니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
+  approval_delivery_unsaid: "이 taf가 사는 것을 어디로 배송할지 아직 말하지 않았습니다. 승인된 것은 없습니다. Coach에게 주소를 알려 주세요.",
+  approval_delivery_differs: "이 Card의 배송지가 내 주소와 다릅니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.",
   version_lookups_own_card: "이 버전은 아직 사용할 수 없습니다. 결제 조회에는 별도의 Card가 필요합니다. Coach가 Card를 다시 작성할 수 있습니다. 변경된 것은 없습니다.",
   version_pay_limits: "이 버전은 아직 사용할 수 없습니다. 이 버전의 Card가 KIFF에서 적용할 수 없는 방식으로 결제를 제한합니다. Coach가 Card를 다시 작성할 수 있습니다. 변경된 것은 없습니다.",
   version_money_write_closed: "이 버전은 아직 사용할 수 없습니다. 이 버전의 도구 중 하나가 돈을 옮기지만 Card가 이를 허용하지 않습니다. Coach가 Card를 다시 작성할 수 있습니다. 변경된 것은 없습니다.",

@@ -7730,13 +7730,13 @@ describe("a draft KIFF made from the rules", () => {
   const card = (id: string, action: string, on_exceed: string, more: object) => ({ id, subject: "refunds-x", on_exceed, grants: [{ action }], aggregates: [], ...more });
   const CARDS = [card("reads", "list_charges_k3", "owner", {}), card("each", "refund_charge_k3", "owner", { grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }], per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }] }),
     card("day", "refund_charge_k3", "refuse", { grants: [{ action: "refund_charge_k3", opens: [{ class: "money", within: true }] }], aggregates: [{ quantity: "sum(amount)", limit: 20000, window: "calendar_day" }] })];
-  const opened = async (draft: Record<string, unknown> = {}, shown: { rules?: unknown[]; said?: string } = {}) => {
+  const opened = async (draft: Record<string, unknown> = {}, shown: { rules?: unknown[]; said?: string; deliver_to?: unknown } = {}) => {
     const s = services();
     s.grants = [grant({ status: "connected", title: "Stripe" }, { tools: [{ tool: "refund_charge", name: "refund_charge_k3" }, { tool: "list_charges", name: "list_charges_k3", read_only: true }] })];
     s.connections = [{ name: "refund_charge_k3", class: "money" }, { name: "list_charges_k3", class: "read", read_only: true }];
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", label: "Refunds", cards: CARDS, rules: [refund, read], rules_digest: rulesDigest([refund, read]), holds: HOLDS, ...draft } as never;
     const w = await world(s, { draft: "drf_1" }, { rules: false, asShown: true, said: shown.said ?? SAID });
-    w.agents.show(w.stored, { type: "notice", id: "rules-a", tone: "info", text: "Refunds customers who ask.", rules: shown.rules ?? RULES });
+    w.agents.show(w.stored, { type: "notice", id: "rules-a", tone: "info", text: "Refunds customers who ask.", rules: shown.rules ?? RULES, ...(shown.deliver_to === undefined ? {} : { deliver_to: shown.deliver_to }) });
     w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_1", draft: "drf_1" });
     const tap = async (version = "v3") => (await w.call("POST", `/v1/tafs/${COACH}/components/a2/approval`, { grant: "g_1", draft: "drf_1", shown_draft: version })).body;
     return { s, w, tap };
@@ -7803,10 +7803,10 @@ describe("a draft KIFF made from the rules", () => {
     const home = { line1: "12 rue Oberkampf", postal_code: "75011", city: "Paris", country: "FR" };
     const pay: CardRule = { tool: "browse_pay", each_call: "runs", limits: [{ of: "sum(total)", most: 3000, currency: "EUR", window: "each", past: "refused" }],
       purchase: { currency: "EUR", ways: ["card_on_page"], categories: ["book_stores"] } };
-    const buying = async (saved: unknown[], draft: Record<string, unknown> = {}) => {
+    const buying = async (saved: unknown[], draft: Record<string, unknown> = {}, named?: unknown) => {
       const t = await opened({ rules: [pay], rules_digest: rulesDigest([pay]), holds: [{ action: "browse_pay", each_call: "asks", limits: pay.limits, purchase: pay.purchase, deliver_to: home }],
         cards: [card("buys", "browse_pay", "owner", { grants: [{ action: "browse_pay", opens: [{ class: "money" }], purchase: { mode: "ask_each_time", currency: "EUR", per_purchase: 3000, ways: ["card_on_page"], categories: ["book_stores"], deliver_to: home } }] })], ...draft },
-        { rules: [{ ...pay, asked: "Buy books" }], said: "Buy books up to €30" });
+        { rules: [{ ...pay, asked: "Buy books" }], said: "Buy books up to €30", deliver_to: named });
       t.s.grants = [grant({ status: "connected" }, { tools: [{ tool: "browse_pay", name: "browse_pay" }] })];
       if (saved.length) await t.w.coach.put(buyingKey("t_acme"), { version: 1, profile: { buyer: { name: "A. Martin" }, deliver_to: saved } }, new Date("2099-01-01T00:00:00Z"));
       return t;
@@ -7816,8 +7816,61 @@ describe("a draft KIFF made from the rules", () => {
       expect(await (await buying([home])).tap()).toMatchObject({ outcome: "sign" });
       const r = await (await buying([{ ...home, line1: "3 quai Perrache" }])).tap();
       expect(r).toMatchObject({ outcome: "answered" });
-      expect(r.answer).toContain("another address than the one the owner saved");
+      expect(r).toMatchObject({ note: wordsIn("en").approval_delivery_differs });
+      expect(r.answer).toContain("another address than the one the owner gave");
       expect(r.answer).not.toMatch(/Oberkampf|Perrache/);
+    });
+
+    const other = { ...home, line1: "3 quai Perrache", postal_code: "69002", city: "Lyon" };
+
+    it("signs one delivered where its person said for this taf, over the address they saved, and no other", async () => {
+      for (const saved of [[], [other], [home, other]]) expect(await (await buying(saved, {}, home)).tap(), String(saved.length)).toMatchObject({ outcome: "sign" });
+      expect(await (await buying([home], {}, other)).tap()).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_delivery_differs });
+    });
+
+    it("leaves a taf at work the address of its Card in force, and takes that for no address its person gave", async () => {
+      const inForce = (to: unknown, more: object = {}) => ({ id: "old", subject: "refunds-x", active: true, grants: [{ action: "browse_pay", purchase: { deliver_to: to } }], ...more });
+      const tap = async (listed: object[], saved: unknown[], named?: unknown) => {
+        const t = await buying(saved, {}, named);
+        t.s.mandates = listed as never;
+        return t.tap();
+      };
+      expect(await tap([inForce(home)], [])).toMatchObject({ outcome: "sign" });
+      expect(await tap([inForce(home)], [other])).toMatchObject({ outcome: "sign" });
+      for (const listed of [[inForce(other)], [inForce(home, { active: false })], [inForce(home, { subject: "somebody-else" })]]) {
+        expect(await tap(listed, [])).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_delivery_differs });
+      }
+      expect(await tap([inForce(home)], [], other)).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_delivery_differs });
+    });
+
+    it("says so where the address on the notice can't be read whole, and signs nothing", async () => {
+      for (const bad of [{ ...home, country: "France" }, { ...home, postal_code: undefined }, "12 rue Oberkampf, Paris", null]) {
+        const r = await (await buying([home], {}, bad)).tap();
+        expect(r).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_delivery_unsaid });
+        expect(r.answer).toContain("each as the owner said it");
+        expect(r.answer).not.toContain("Oberkampf");
+      }
+    });
+
+    it("sends the address its person said for this taf, also over the one KIFF has, and keeps it out of what's served", async () => {
+      for (const missing of [["suggested", "deliver_to"], ["suggested"]]) {
+        const t = await buying([other], { missing }, home);
+        const asked: Completing[] = [];
+        t.s.complete = (_id, body) => { asked.push(body); return new Response("{}", { status: 409 }); };
+        const read = await t.w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
+        expect(asked).toEqual([{ version: "v3", suggested: [], deliver_to: home }]);
+        expect(JSON.stringify(read.body)).toContain("Refunds customers who ask.");
+        expect(JSON.stringify(read.body)).not.toContain("Oberkampf");
+      }
+    });
+
+    it("sends no address where nothing buys", async () => {
+      const t = await opened({ missing: ["suggested"] }, { deliver_to: home });
+      const asked: Completing[] = [];
+      t.s.complete = (_id, body) => { asked.push(body); return new Response("{}", { status: 409 }); };
+      await t.w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
+      expect(asked).toHaveLength(1);
+      expect(asked[0]).not.toHaveProperty("deliver_to");
     });
 
     it("sends the saved address from its person's session, and asks for one where none is saved", async () => {
@@ -7826,9 +7879,12 @@ describe("a draft KIFF made from the rules", () => {
       t.s.complete = (_id, body) => { asked.push(body); return new Response("{}", { status: 409 }); };
       await t.w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
       expect(asked).toEqual([{ version: "v3", suggested: [], deliver_to: home }]);
-      const none = await (await buying([], { missing: ["suggested", "deliver_to"] })).tap();
-      expect(none).toMatchObject({ outcome: "answered" });
-      expect(none.answer).toContain("save the one it's for in Settings, Buying");
+      for (const saved of [[], [home, other]]) {
+        const none = await (await buying(saved, { missing: ["suggested", "deliver_to"] })).tap();
+        expect(none).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_delivery_unsaid });
+        expect(none.answer).toContain("Ask them where");
+        expect(none.answer).not.toMatch(/Settings|Oberkampf/);
+      }
     });
   });
 

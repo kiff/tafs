@@ -177,6 +177,8 @@ export const et: Words = {
   approval_gate_closed: (tool: string) => `See Card keelaks tööriista „${tool}” iga kutse, kuigi reeglid, mis sa kinnitasid, lasevad sel töötada või sinult enne küsida. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_rules_missing: (tool: string) => `Reeglid, mis sa kinnitasid, ei ütle midagi selle kohta, mida „${tool}” oma piirist üle teeb. Midagi ei kinnitatud. Coach näitab sulle reegleid uuesti.`,
   approval_rules_figures: (tool: string) => `Sellel Cardil on tööriista „${tool}” jaoks piir, mis pole sama mis reeglites, mis sa kinnitasid. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
+  approval_delivery_unsaid: "Veel pole öeldud, kuhu tarnitakse see, mida see taf ostab. Midagi ei kinnitatud. Ütle aadress Coachile.",
+  approval_delivery_differs: "See Card tarnib muule aadressile kui sinu oma. Midagi ei kinnitatud. Coach koostab selle uuesti.",
   version_lookups_own_card: "Seda versiooni ei saa veel kasutada: selle maksete päringud vajavad oma Cardi. Coach saab selle Card uuesti koostada. Midagi ei muudetud.",
   version_pay_limits: "Seda versiooni ei saa veel kasutada: selle Card piirab makset viisil, mida KIFF rakendada ei saa. Coach saab selle Card uuesti koostada. Midagi ei muudetud.",
   version_money_write_closed: "Seda versiooni ei saa veel kasutada: üks selle tööriistadest liigutab raha, kuid selle Card seda ei luba. Coach saab selle Card uuesti koostada. Midagi ei muudetud.",

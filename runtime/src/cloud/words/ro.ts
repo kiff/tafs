@@ -177,6 +177,8 @@ export const ro: Words = {
   approval_gate_closed: (tool: string) => `Acest Card ar refuza fiecare apel al „${tool}”, deși regulile asupra cărora ați convenit îl lasă să ruleze sau să vă întrebe mai întâi. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
   approval_rules_missing: (tool: string) => `Regulile asupra cărora ați convenit nu spun nimic despre ce face „${tool}” după ce își depășește limita. Nu s-a aprobat nimic. Coach vă arată din nou regulile.`,
   approval_rules_figures: (tool: string) => `Acest Card are pentru „${tool}” o limită care nu este cea din regulile asupra cărora ați convenit. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
+  approval_delivery_unsaid: "Încă nu s-a spus unde se livrează ce cumpără acest taf. Nu s-a aprobat nimic. Spuneți-i lui Coach adresa.",
+  approval_delivery_differs: "Acest Card livrează la altă adresă decât a dumneavoastră. Nu s-a aprobat nimic. Coach îl redactează din nou.",
   version_lookups_own_card: "Această versiune nu poate fi folosită încă: căutările ei de plăți au nevoie de un Card propriu. Coach poate redacta din nou Card-ul ei. Nu s-a schimbat nimic.",
   version_pay_limits: "Această versiune nu poate fi folosită încă: Card-ul ei limitează o plată într-un mod pe care KIFF nu îl poate aplica. Coach poate redacta din nou Card-ul ei. Nu s-a schimbat nimic.",
   version_money_write_closed: "Această versiune nu poate fi folosită încă: unul dintre instrumentele ei mută bani, dar Card-ul ei nu permite acest lucru. Coach poate redacta din nou Card-ul ei. Nu s-a schimbat nimic.",

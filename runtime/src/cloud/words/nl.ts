@@ -184,6 +184,8 @@ export const nl: Words = {
   approval_gate_closed: (tool: string) => `Deze Card zou elke aanroep van "${tool}" weigeren, terwijl het volgens de regels waarmee je akkoord ging mag doorgaan of je eerst vraagt. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
   approval_rules_missing: (tool: string) => `De regels waarmee je akkoord ging, zeggen niet wat "${tool}" boven zijn limiet doet. Er is niets goedgekeurd. Coach laat je de regels opnieuw zien.`,
   approval_rules_figures: (tool: string) => `Deze Card heeft voor "${tool}" een andere limiet dan de regels waarmee je akkoord ging. Er is niets goedgekeurd. Coach stelt hem opnieuw op.`,
+  approval_delivery_unsaid: "Er is nog niet gezegd waar wordt bezorgd wat dit taf koopt. Er is niets goedgekeurd. Geef Coach het adres.",
+  approval_delivery_differs: "Deze Card bezorgt op een ander adres dan het jouwe. Er is niets goedgekeurd. Coach stelt hem opnieuw op.",
   version_lookups_own_card: "Deze versie kan nog niet worden gebruikt: het opzoeken van betalingen heeft een eigen Card nodig. Coach kan de Card opnieuw opstellen. Er is niets gewijzigd.",
   version_pay_limits: "Deze versie kan nog niet worden gebruikt: de Card begrenst een betaling op een manier die KIFF niet kan toepassen. Coach kan de Card opnieuw opstellen. Er is niets gewijzigd.",
   version_money_write_closed: "Deze versie kan nog niet worden gebruikt: een van de tools verplaatst geld, maar de Card staat dat niet toe. Coach kan de Card opnieuw opstellen. Er is niets gewijzigd.",

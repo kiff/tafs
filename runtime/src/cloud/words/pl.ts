@@ -184,6 +184,8 @@ export const pl: Words = {
   approval_gate_closed: (tool: string) => `Ta Card odrzucałaby każde wywołanie „${tool}”, choć zasady zaakceptowane przez Ciebie pozwalają mu działać lub najpierw Cię zapytać. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_rules_missing: (tool: string) => `Zasady zaakceptowane przez Ciebie nie mówią, co robi „${tool}” po przekroczeniu limitu. Nic nie zostało zatwierdzone. Coach pokaże ci zasady jeszcze raz.`,
   approval_rules_figures: (tool: string) => `Ta Card ma dla „${tool}” inny limit niż zasady zaakceptowane przez Ciebie. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
+  approval_delivery_unsaid: "Nie podano jeszcze, dokąd dostarczać to, co ten taf kupuje. Nic nie zostało zatwierdzone. Podaj Coachowi adres.",
+  approval_delivery_differs: "Ta Card dostarcza pod inny adres niż Twój. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.",
   version_lookups_own_card: "Tej wersji nie można jeszcze użyć: jej wyszukiwanie płatności potrzebuje osobnej Card. Coach może ponownie przygotować jej Card. Nic nie zostało zmienione.",
   version_pay_limits: "Tej wersji nie można jeszcze użyć: jej Card ogranicza płatność w sposób, którego KIFF nie może zastosować. Coach może ponownie przygotować jej Card. Nic nie zostało zmienione.",
   version_money_write_closed: "Tej wersji nie można jeszcze użyć: jedno z jej narzędzi przenosi pieniądze, ale jej Card na to nie pozwala. Coach może ponownie przygotować jej Card. Nic nie zostało zmienione.",

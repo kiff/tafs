@@ -177,6 +177,8 @@ export const lt: Words = {
   approval_gate_closed: (tool: string) => `Šis Card atmestų kiekvieną „${tool}“ iškvietimą, nors taisyklės, dėl kurių sutarėte, leidžia jam veikti arba pirma jūsų paklausti. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
   approval_rules_missing: (tool: string) => `Taisyklės, dėl kurių sutarėte, nieko nesako apie tai, ką „${tool}“ daro viršijus savo limitą. Niekas nebuvo patvirtinta. Coach dar kartą parodo taisykles.`,
   approval_rules_figures: (tool: string) => `Šiame Card yra „${tool}“ limitas, kuris nėra tas, kuris yra taisyklėse, dėl kurių sutarėte. Niekas nebuvo patvirtinta. Coach parengia jį iš naujo.`,
+  approval_delivery_unsaid: "Dar nepasakyta, kur pristatyti tai, ką šis taf perka. Niekas nebuvo patvirtinta. Pasakykite Coach adresą.",
+  approval_delivery_differs: "Ši Card pristato kitu adresu, ne jūsų. Niekas nebuvo patvirtinta. Coach parengia ją iš naujo.",
   version_lookups_own_card: "Šios versijos dar negalima naudoti: jos mokėjimų paieškoms reikia atskiro Card. Coach gali iš naujo parengti jos Card. Niekas nepakeista.",
   version_pay_limits: "Šios versijos dar negalima naudoti: jos Card riboja mokėjimą taip, kaip KIFF negali taikyti. Coach gali iš naujo parengti jos Card. Niekas nepakeista.",
   version_money_write_closed: "Šios versijos dar negalima naudoti: vienas jos įrankių perkelia pinigus, bet jos Card to neleidžia. Coach gali iš naujo parengti jos Card. Niekas nepakeista.",

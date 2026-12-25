@@ -793,7 +793,9 @@ Approve holds such a draft to the notice (`rulesMade` in `runtime/src/cloud/appr
 - **Where KIFF doesn't say what they hold, no yes is taken.**
 - **What wasn't the person's idea says so.** A figure is theirs when they typed its digits, a tool when the words in `asked`
   stand in something they typed. Coach's own `suggested` only adds a mark.
-- **A purchase goes to the one address they saved.**
+- **A purchase goes to the address they gave for this taf,** `deliver_to` on the notice. With none there, to the one they
+  saved. With neither, a taf at work keeps the one its Card in force has, and a new one is asked for: nothing is signed
+  before somebody has said where ([buying.md](buying.md)).
 
 The marks and the address reach KIFF on the person's own session alone, as their chat is read and before the card is drawn
 (`draftFinished`). KIFF answers the draft at a new version, and only that one signs. A Card written by hand under such a notice

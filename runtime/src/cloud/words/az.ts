@@ -36,4 +36,8 @@ export const az: Partial<Words> = {
   approval_money_real: "Bu, real puldur.",
   approval_money_test: "Bu, sınaq puludur: heç kimdən pul tutulmur və heç kimə ödənilmir.",
   approval_money_unknown: "Bunun real pul olub-olmadığı bilinmir: real sayın.",
+  approval_delivery_unsaid: "Bu taf-ın aldıqlarının hara çatdırılacağı hələ deyilməyib. Heç nə təsdiqlənmədi. Ünvanı Coach-a deyin.",
+  approval_delivery_differs: "Bu Card sizinkindən başqa ünvana çatdırır. Heç nə təsdiqlənmədi. Coach onu yenidən hazırlayır.",
+  made_try_failed: (taf: string) => `${taf} quruldu, lakin onun tətbiqdəki ilk cəhdi alınmadı. Coach səbəbini bu çatda deyir.`,
+  made_not_tried: (taf: string) => `${taf} quruldu. Onun tətbiqdən istifadə edən ilk işi ilk işə salınmasıdır.`,
 };

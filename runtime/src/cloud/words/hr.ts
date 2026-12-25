@@ -177,6 +177,8 @@ export const hr: Words = {
   approval_gate_closed: (tool: string) => `Ovaj Card bi odbijao svaki poziv alata „${tool}“, iako ga pravila s kojima ste se složili puštaju da radi ili vas prvo pita. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_rules_missing: (tool: string) => `Pravila s kojima ste se složili ne govore ništa o tome što „${tool}“ radi nakon svojeg ograničenja. Ništa nije odobreno. Coach vam ponovno prikazuje pravila.`,
   approval_rules_figures: (tool: string) => `Ovaj Card ima ograničenje za „${tool}“ koje nije ono iz pravila s kojima ste se složili. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
+  approval_delivery_unsaid: "Još nije rečeno kamo se dostavlja ono što ovaj taf kupuje. Ništa nije odobreno. Recite Coachu adresu.",
+  approval_delivery_differs: "Ovaj Card dostavlja na drugu adresu, a ne na vašu. Ništa nije odobreno. Coach ga ponovno sastavlja.",
   version_lookups_own_card: "Ova se verzija još ne može koristiti: njezini upiti o plaćanjima trebaju vlastitu Card. Coach može ponovno sastaviti njezinu Card. Ništa nije promijenjeno.",
   version_pay_limits: "Ova se verzija još ne može koristiti: njezina Card ograničava plaćanje na način koji KIFF ne može primijeniti. Coach može ponovno sastaviti njezinu Card. Ništa nije promijenjeno.",
   version_money_write_closed: "Ova se verzija još ne može koristiti: jedan od njezinih alata pomiče novac, ali njezina Card to ne dopušta. Coach može ponovno sastaviti njezinu Card. Ništa nije promijenjeno.",

@@ -177,6 +177,8 @@ export const cs: Words = {
   approval_gate_closed: (tool: string) => `Tato Card by odmítala každé volání „${tool}“, přestože pravidla, se kterými jste souhlasili, mu dovolují běžet nebo se vás nejdřív zeptat. Nic nebylo schváleno. Coach ji připraví znovu.`,
   approval_rules_missing: (tool: string) => `Pravidla, se kterými jste souhlasili, neříkají nic o tom, co „${tool}“ dělá po překročení limitu. Nic nebylo schváleno. Coach vám pravidla ukáže znovu.`,
   approval_rules_figures: (tool: string) => `Tato Card má pro „${tool}“ limit, který není ten z pravidel, se kterými jste souhlasili. Nic nebylo schváleno. Coach ji připraví znovu.`,
+  approval_delivery_unsaid: "Zatím není řečeno, kam se doručuje to, co tento taf kupuje. Nic nebylo schváleno. Řekněte adresu Coachovi.",
+  approval_delivery_differs: "Tato Card doručuje na jinou adresu, než je vaše. Nic nebylo schváleno. Coach ji připraví znovu.",
   version_lookups_own_card: "Tuto verzi zatím nelze použít: její vyhledávání plateb potřebuje vlastní Card. Coach může její Card navrhnout znovu. Nic se nezměnilo.",
   version_pay_limits: "Tuto verzi zatím nelze použít: její Card omezuje platbu způsobem, který KIFF neumí použít. Coach může její Card navrhnout znovu. Nic se nezměnilo.",
   version_money_write_closed: "Tuto verzi zatím nelze použít: jeden z jejích nástrojů přesouvá peníze, ale její Card to nedovoluje. Coach může její Card navrhnout znovu. Nic se nezměnilo.",

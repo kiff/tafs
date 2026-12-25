@@ -177,6 +177,8 @@ export const hu: Words = {
   approval_gate_closed: (tool: string) => `Ez a Card a(z) „${tool}” minden hívását elutasítaná, pedig az elfogadott szabályok szerint futhat, vagy előbb megkérdez téged. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
   approval_rules_missing: (tool: string) => `A szabályok, amelyeket elfogadtál, nem mondanak semmit arról, mit tesz a(z) „${tool}” a limitje átlépése után. Semmi sem lett jóváhagyva. A Coach újra megmutatja a szabályokat.`,
   approval_rules_figures: (tool: string) => `Ennek a Cardnak van egy limitje a(z) „${tool}” számára, amely nem az, ami az elfogadott szabályokban van. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
+  approval_delivery_unsaid: "Még nincs megmondva, hová kell szállítani, amit ez a taf vásárol. Semmi sem lett jóváhagyva. Mondja meg a címet a Coachnak.",
+  approval_delivery_differs: "Ez a Card más címre szállít, mint az Öné. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.",
   version_lookups_own_card: "Ez a verzió még nem használható: a fizetések lekérdezéseihez saját Card kell. A Coach újra megfogalmazhatja a Cardját. Semmi sem változott.",
   version_pay_limits: "Ez a verzió még nem használható: a Cardja úgy korlátoz egy fizetést, ahogy a KIFF nem tudja alkalmazni. A Coach újra megfogalmazhatja a Cardját. Semmi sem változott.",
   version_money_write_closed: "Ez a verzió még nem használható: az egyik eszköze pénzt mozgat, de a Cardja ezt nem engedi. A Coach újra megfogalmazhatja a Cardját. Semmi sem változott.",

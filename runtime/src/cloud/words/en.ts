@@ -214,6 +214,8 @@ export const en = {
   approval_gate_closed: (tool: string) => `This Card would refuse every call of "${tool}", but under the rules you agreed to, it goes ahead or asks you first. Nothing was approved. Coach drafts it again.`,
   approval_rules_missing: (tool: string) => `The rules you agreed say nothing of what "${tool}" does past its limit. Nothing was approved. Coach shows you the rules again.`,
   approval_rules_figures: (tool: string) => `This Card has a limit for "${tool}" that isn't the one in the rules you agreed. Nothing was approved. Coach drafts it again.`,
+  approval_delivery_unsaid: "It isn't said yet where what this taf buys is delivered. Nothing was approved. Tell Coach the address.",
+  approval_delivery_differs: "This Card delivers to another address than yours. Nothing was approved. Coach drafts it again.",
   // A version that can't go live (try, switch, install: payShapeHolds, lookupsHold), as its owner reads it; Coach
   // reads the 409's `error`, which says how to draft it again.
   version_lookups_own_card: "This version can't be used yet: its charge lookups need a Card of their own. Coach can draft its Card again. Nothing was changed.",

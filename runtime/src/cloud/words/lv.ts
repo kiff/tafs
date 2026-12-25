@@ -177,6 +177,8 @@ export const lv: Words = {
   approval_gate_closed: (tool: string) => `Šī Card atteiktu katru „${tool}” izsaukumu, lai gan noteikumi, par kuriem vienojies, ļauj tam darboties vai vispirms jautāt tev. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
   approval_rules_missing: (tool: string) => `Noteikumi, par kuriem vienojies, neko nesaka par to, ko „${tool}” dara pēc sava limita pārsniegšanas. Nekas netika apstiprināts. Coach vēlreiz parāda tev noteikumus.`,
   approval_rules_figures: (tool: string) => `Šajā Card ir „${tool}” limits, kas nav tas, kas ir noteikumos, par kuriem vienojies. Nekas netika apstiprināts. Coach sagatavo to no jauna.`,
+  approval_delivery_unsaid: "Vēl nav pateikts, kur piegādāt to, ko šis taf pērk. Nekas netika apstiprināts. Pasaki Coach adresi.",
+  approval_delivery_differs: "Šī Card piegādā uz citu adresi, nevis tavējo. Nekas netika apstiprināts. Coach sagatavo to no jauna.",
   version_lookups_own_card: "Šo versiju vēl nevar izmantot: tās maksājumu vaicājumiem vajadzīga sava Card. Coach var no jauna sagatavot tās Card. Nekas netika mainīts.",
   version_pay_limits: "Šo versiju vēl nevar izmantot: tās Card ierobežo maksājumu veidā, ko KIFF nevar piemērot. Coach var no jauna sagatavot tās Card. Nekas netika mainīts.",
   version_money_write_closed: "Šo versiju vēl nevar izmantot: viens no tās rīkiem pārvieto naudu, bet tās Card to neatļauj. Coach var no jauna sagatavot tās Card. Nekas netika mainīts.",

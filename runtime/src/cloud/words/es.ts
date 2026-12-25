@@ -184,6 +184,8 @@ export const es: Words = {
   approval_gate_closed: (tool: string) => `Esta Card rechazaría cada llamada de «${tool}», aunque las reglas que aceptaste le dejan ejecutarse o preguntarte antes. No se aprobó nada. Coach la redacta de nuevo.`,
   approval_rules_missing: (tool: string) => `Las reglas que aceptaste no dicen qué hace «${tool}» pasado su límite. No se aprobó nada. Coach te muestra las reglas otra vez.`,
   approval_rules_figures: (tool: string) => `Esta Card tiene un límite para «${tool}» distinto del de las reglas que aceptaste. No se aprobó nada. Coach la redacta de nuevo.`,
+  approval_delivery_unsaid: "Aún no se ha dicho dónde se entrega lo que compra este taf. No se aprobó nada. Dile la dirección a Coach.",
+  approval_delivery_differs: "Esta Card entrega en otra dirección que no es la tuya. No se aprobó nada. Coach la redacta de nuevo.",
   version_lookups_own_card: "Esta versión aún no se puede usar: sus consultas de cobros necesitan una Card propia. Coach puede volver a redactar su Card. No se cambió nada.",
   version_pay_limits: "Esta versión aún no se puede usar: su Card limita un pago de una forma que KIFF no puede aplicar. Coach puede volver a redactar su Card. No se cambió nada.",
   version_money_write_closed: "Esta versión aún no se puede usar: una de sus herramientas mueve dinero, pero su Card no lo permite. Coach puede volver a redactar su Card. No se cambió nada.",

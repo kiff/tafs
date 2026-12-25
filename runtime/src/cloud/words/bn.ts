@@ -36,4 +36,8 @@ export const bn: Partial<Words> = {
   approval_money_real: "এটি আসল টাকা।",
   approval_money_test: "এটি পরীক্ষার টাকা: কারও কাছ থেকে টাকা কাটা হয় না, কাউকে দেওয়াও হয় না।",
   approval_money_unknown: "এটি আসল টাকা কি না জানা নেই: আসল বলেই ধরে নিন।",
+  approval_delivery_unsaid: "এই taf যা কেনে তা কোথায় পৌঁছানো হবে, এখনও বলা হয়নি। কিছুই অনুমোদিত হয়নি। Coach-কে ঠিকানা বলুন।",
+  approval_delivery_differs: "এই Card আপনার ঠিকানার বদলে অন্য ঠিকানায় পৌঁছায়। কিছুই অনুমোদিত হয়নি। Coach এটি আবার তৈরি করে।",
+  made_try_failed: (taf: string) => `${taf} সেট আপ হয়েছে, কিন্তু তার অ্যাপে প্রথম চেষ্টা কাজ করেনি। কেন, তা Coach এই চ্যাটে বলছে।`,
+  made_not_tried: (taf: string) => `${taf} সেট আপ হয়েছে। এর প্রথম রানই প্রথমবার এর অ্যাপ ব্যবহার করবে।`,
 };

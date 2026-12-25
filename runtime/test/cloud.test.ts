@@ -10111,10 +10111,10 @@ describe("Coach's result, handed over by tafs cloud", () => {
         ["other rules than the ones agreed", (t) => { held(t.w).agreedBy!["2"]!.rules = [other]; }, { code: "whose_rules" }],
         ["agreed by somebody else", (t) => { held(t.w).agreedBy!["2"]!.by = "u_owner"; }, { code: "agreed_by_another", words: "Version 2 was agreed by somebody else in your account, so only they can sign its Card. You can also ask Coach to make the change again." }],
         ["KIFF takes nothing of it", (t) => { t.w.account.completeStatus = 409; }, { code: "card_not_prepared", words: "KIFF couldn't prepare a Card for version 2. Ask Coach to look at it." }],
-        ["what it buys has no saved address", (t) => { Object.assign(t.w.account.drafts!.drf_v2!, { missing: ["suggested", "deliver_to"] }); }, { code: "card_not_prepared" }],
+        ["nobody said where what it buys goes", (t) => { Object.assign(t.w.account.drafts!.drf_v2!, { missing: ["suggested", "deliver_to"] }); }, { code: "card_not_prepared", words: wordsIn("en").approval_delivery_unsaid }],
       ];
       // A draft made again asks for no address here, as the first case of its own.
-      for (const [why, but, body] of cases.filter(([c]) => !(way.startsWith("a draft made again") && c.startsWith("what it buys")))) {
+      for (const [why, but, body] of cases.filter(([c]) => !(way.startsWith("a draft made again") && c.startsWith("nobody said where")))) {
         const t = await handed();
         but(t);
         t.w.agents.calls.length = 0;
@@ -10122,6 +10122,19 @@ describe("Coach's result, handed over by tafs cloud", () => {
         expect([why, t.w.account.completed ?? []]).toEqual([why, []]);
         expect([why, began(t.w)]).toEqual([why, []]);
       }
+    });
+
+    it.each(WAYS)("delivers where its person said for this taf, kept with the version until the yes: %s", async (_way, draft, go) => {
+      const to = { name: "Ana", line1: "12 rue Oberkampf", postal_code: "75011", city: "Paris", country: "FR" };
+      const pay: CardRule = { ...rule, tool: "browse_pay", limits: [each, day].map((l) => ({ ...l, of: "sum(total)" })), purchase: { currency: "EUR", ways: ["card_on_page"], categories: ["book_stores"] } };
+      const marks = [{ tool: "browse_pay", limit: 0 }];
+      const t = await handed({
+        notice: { ...NOTICE, rules: [{ ...pay, asked: SAID }], deliver_to: to },
+        draft: { rules: [pay], rules_digest: rulesDigest([pay]), missing: ["suggested", "deliver_to"], cards: [{ id: "c_day", subject: "rae", on_exceed: "refuse", grants: [{ action: "browse_pay" }], aggregates: [{ quantity: "sum(amount)", limit: 4000, window: "calendar_day" }] }] },
+      });
+      expect(held(t.w).agreedBy).toEqual({ "2": { by: "u_ana", rules: [pay], marks, deliver_to: to } });
+      await go(t);
+      expect(t.w.account.completed).toEqual([{ id: draft, suggested: marks, deliver_to: to }]);
     });
 
     // kiff/tafs: from a phone, a version with a Card of its own asked two yeses for the same lines, and the taf stood stopped

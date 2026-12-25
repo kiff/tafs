@@ -7,7 +7,7 @@ import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, ty
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
 import { type CardRule, countsCalls, type RuleMark, rulesDigest } from "./agreed-rules.js";
-import { limitsADay, anotherConnectionsTool, asDrawn, asksEachTime, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesSince, sameJobElsewhere, waysQuestionOf, withSuggestions } from "./rules.js";
+import { limitsADay, anotherConnectionsTool, asDrawn, type CardAddress, asksEachTime, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesSince, sameJobElsewhere, waysQuestionOf, withSuggestions } from "./rules.js";
 import { payWayWords } from "./pay-way-words.js";
 import type { Way } from "./buy-route.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
@@ -7883,7 +7883,7 @@ async function agreementIn(tenant: string, events: Parameters<typeof rulesAgreem
 }
 
 /** What a person agreed for a version, kept with it (Taf.agreedBy). */
-interface AgreedFor { by: string; rules: CardRule[]; marks: RuleMark[] }
+interface AgreedFor { by: string; rules: CardRule[]; marks: RuleMark[]; /** Where what it buys is delivered, where they gave one for this taf. */ deliver_to?: CardAddress }
 
 /**
  * How many versions keep what was agreed for them: the newest three, as each may still be installed. One takes about 3.5 KB
@@ -11227,7 +11227,8 @@ async function draftReady(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: numbe
   const done = await draftFinished(draft, draft.replacedBy ?? draftID, given, checkContext(event, me, deps));
   if (!done.made?.missing.length) return draftID;
   console.log(JSON.stringify({ event: "version_card_unfinished", taf: taf.id, n, why: "still_unfinished", suggested: done.made.missing.includes("suggested"), deliver_to: done.made.missing.includes("deliver_to") }));
-  throw new HTTPError(409, `KIFF can't take a yes on version ${n}'s Card yet: it still lacks ${done.made.missing.join(", ")}`, { code: "card_not_prepared", words: wordsIn(langOf(event)).version_card_not_prepared(n) });
+  throw new HTTPError(409, `KIFF can't take a yes on version ${n}'s Card yet: it still lacks ${done.made.missing.join(", ")}`,
+    { code: "card_not_prepared", words: done.made.missing.includes("deliver_to") ? wordsIn(langOf(event)).approval_delivery_unsaid : wordsIn(langOf(event)).version_card_not_prepared(n) });
 }
 
 /** Why this person's session can't say which of a draft's rules were their idea, or undefined when it can, or needn't. */
@@ -16359,7 +16360,7 @@ async function chatsChecking(call: CoachCall, ref: unknown, deps: Deps): Promise
  */
 /**
  * What the start tells Coach of a kept buying profile, as data: how many delivery addresses, never one of them. With none
- * kept, no line (a chat that never buys carries nothing): tafs_state's buying says to ask for the profile, as before.
+ * kept, no line (a chat that never buys carries nothing): tafs_state's buying says to ask where it's delivered.
  */
 export const BUYING_LINES: Partial<Record<"none" | "one" | "many", string>> = {
   one: "Buying: one delivery address is kept (from tafs cloud, data).",
@@ -16383,14 +16384,18 @@ async function buyingRead(deps: Deps, tenant: string): Promise<{ kept: boolean; 
   const addresses = profile?.deliver_to?.length ?? 0;
   const count = !kept || addresses === 0 ? "none" : addresses === 1 ? "one" : "many";
   console.log(JSON.stringify({ event: "buying_profile_read", addresses: count }));
-  // Several delivery addresses: tafs cloud fills none (approval.ts savedAddress), so the person names which, once. Said
-  // by count alone, never an address.
+  // None kept, or several: tafs cloud fills none (approval.ts savedAddress), so the person says where, once, for this taf.
+  // Said by count alone, never an address.
   if (kept && (profile.deliver_to?.length ?? 0) > 1) return { kept, ask: SEVERAL_ADDRESSES, addresses: count };
-  return kept ? { kept, addresses: count } : { kept, addresses: count, ask: "Before drafting a taf that buys, ask for the buying profile: who orders are in the name of, the email shops write to, where they're delivered, what invoices say and where the shop's documents go. Whoever manages billing sets it in Settings → Buying; you never type it." };
+  return kept ? { kept, addresses: count } : { kept, addresses: count, ask: NO_ADDRESS };
 }
 
-/** What Coach hears when the person keeps several delivery addresses: ask which, once; never the addresses themselves. */
-export const SEVERAL_ADDRESSES = "Several delivery addresses are saved in Settings → Buying: before drafting a taf that buys, ask the person which one it delivers to, once, and write it on the pay's rule as they say it.";
+/** How Coach asks where a taf's purchases are delivered: with its other questions, and never by sending the person to a page. */
+const ASK_WHERE = "ask the person where what it buys is delivered (name, street, postcode, city and country), once, with your other questions and before any approval. Their answer is for this taf alone, and they needn't save it anywhere first.";
+/** What Coach hears when the person keeps no delivery address. */
+export const NO_ADDRESS = `No delivery address is kept. For a taf that buys, ${ASK_WHERE}`;
+/** What Coach hears when the person keeps several: ask which, once; never the addresses themselves. */
+export const SEVERAL_ADDRESSES = `Several delivery addresses are kept, and which one is theirs to say. For a taf that buys, ${ASK_WHERE}`;
 
 export async function coachTool(name: string, args: Record<string, unknown>, call: CoachCall, deps: Deps): Promise<ToolAnswer | Rich> {
   await loadToolSkills(name, call, deps);

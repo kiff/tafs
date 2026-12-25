@@ -177,6 +177,8 @@ export const tr: Words = {
   approval_gate_closed: (tool: string) => `Bu Card, "${tool}" aracının her çağrısını reddederdi; oysa kabul ettiğiniz kurallar onun çalışmasına ya da önce size sormasına izin veriyor. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,
   approval_rules_missing: (tool: string) => `Kabul ettiğiniz kurallar, "${tool}" aracının limitini aştıktan sonra ne yaptığı hakkında hiçbir şey söylemiyor. Hiçbir şey onaylanmadı. Coach kuralları size tekrar gösterir.`,
   approval_rules_figures: (tool: string) => `Bu Card'ın "${tool}" için bir limiti var ve bu, kabul ettiğiniz kurallardakiyle aynı değil. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,
+  approval_delivery_unsaid: "Bu taf'ın satın aldığının nereye teslim edileceği henüz söylenmedi. Hiçbir şey onaylanmadı. Adresi Coach'a söyleyin.",
+  approval_delivery_differs: "Bu Card sizinkinden başka bir adrese teslim ediyor. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.",
   version_lookups_own_card: "Bu sürüm henüz kullanılamaz: ödeme sorgularının kendine ait bir Card'a ihtiyacı var. Coach, bu sürümün Card'ını yeniden hazırlayabilir. Hiçbir şey değiştirilmedi.",
   version_pay_limits: "Bu sürüm henüz kullanılamaz: Card'ı bir ödemeyi KIFF'in uygulayamayacağı bir şekilde sınırlıyor. Coach, bu sürümün Card'ını yeniden hazırlayabilir. Hiçbir şey değiştirilmedi.",
   version_money_write_closed: "Bu sürüm henüz kullanılamaz: araçlarından biri para taşıyor ama Card'ı buna izin vermiyor. Coach, bu sürümün Card'ını yeniden hazırlayabilir. Hiçbir şey değiştirilmedi.",

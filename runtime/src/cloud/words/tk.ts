@@ -36,4 +36,8 @@ export const tk: Partial<Words> = {
   approval_money_real: "Bu hakyky pul.",
   approval_money_test: "Bu synag puly: hiç kimden pul alynmaýar we hiç kime tölenmeýär.",
   approval_money_unknown: "Munuň hakyky puldugy belli däl: hakyky hasaplaň.",
+  approval_delivery_unsaid: "Bu taf-yň satyn alýan zadynyň nirä eltilmelidigi entek aýdylmady. Hiç zat tassyklanmady. Salgyny Coach-a aýdyň.",
+  approval_delivery_differs: "Bu Card siziňkiden başga salga eltýär. Hiç zat tassyklanmady. Coach ony täzeden taýýarlaýar.",
+  made_try_failed: (taf: string) => `${taf} sazlandy, emma onuň programmasyndaky ilkinji synanyşygy başartmady. Coach munuň sebäbini şu söhbetdeşlikde aýdýar.`,
+  made_not_tried: (taf: string) => `${taf} sazlandy. Onuň ilkinji işledilişi programmasyny ulanýan ilkinjisidir.`,
 };
