@@ -48,7 +48,7 @@ import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from ".
 import { ownerMail, replyMail } from "./mail.js";
 import { cameAfter, LATER, type MadeTaf, madeIn, ownStartID, ownStartOf, START, startCard, startDigest, type StartNeed, type Starting, startsOf, tappedStart, VIEW_ONLY } from "./start.js";
 import { baseLanguage, brandWordsIn, hasOwnWords, type ConnectRoute, LANGUAGES, type Lang, type LangSaid, languageFrom, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withStart, withReplyLanguage, withZone, wordsIn } from "./words/index.js";
-import { NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
+import { lineWhereNoWordsAre, NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
 import { dayIn, DOES, doorFor, heardThrough, knobOf, type KnobSetting, recipeOf, settingWords, SLACK_DOOR_EVENTS, type WaitOnOwner, waitsOnOwner } from "./knob.js";
@@ -5435,7 +5435,7 @@ export function approvalAnswerWords(b: { type?: unknown; answer?: unknown; note?
 export const COACH_FIXES = "Fix this and show the result again: ";
 
 /** A result sent back to Coach to fix, with why in the log as a code: without it, a try that ended there can't be told apart. */
-function sentBack(run: string, why: "check_misfit" | "undisclosed" | "setup_unread" | "made_before" | "field", words: string): { failed: string } {
+function sentBack(run: string, why: "check_misfit" | "undisclosed" | "line_misplaced" | "setup_unread" | "made_before" | "field", words: string): { failed: string } {
   console.log(JSON.stringify({ event: "handover_sent_back", run, why }));
   return { failed: COACH_FIXES + words };
 }
@@ -18453,8 +18453,8 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
     if (unknown.length) return { failed: `disclose names ${unknown.join(", ")}, which isn't among the taf's tools: name each as the result's tools do` };
   }
   // A tool its connections say sends outside the company is disclosed, by the taf already or by this improvement (gap 14).
-  const undisclosed = await sendingCheck(tenant, taf.kiffAgent, want.tools, [...(taf.disclose ?? []), ...(more ?? [])], deps);
-  if (undisclosed) return sentBack(r.id, "undisclosed", undisclosed);
+  const undisclosed = await sendingCheck(tenant, taf.kiffAgent, want.tools, more ?? [], deps, taf.disclose);
+  if (undisclosed) return sentBack(r.id, undisclosed.why, undisclosed.words);
   // What the taf is told is rewritten only on what this chat read of it, at the version this one builds on: written from a
   // guess, it dropped what the taf did, under a note that said "Everything else stays the same" (24 Dec).
   // The key the apps make it under, so a version an app makes for the same result is this one.
@@ -18558,15 +18558,21 @@ async function repointVersion(tenant: string, taf: Taf, want: ImprovedTaf, agree
 
 /**
  * Gap 14: why a result is refused when a tool the taf's connections say sends outside the company isn't in
- * `disclose` (sends-outside.ts), or undefined. A note that can't be read refuses with words Coach can retry on,
- * never lets the result through. No store, or no agent: nothing to check against.
+ * `disclose` (sends-outside.ts), or when the line would go in a field that carries no words, or undefined. A note that
+ * can't be read refuses with words Coach can retry on, never lets the result through. No store, or no agent: nothing to
+ * check against. `before` is what the taf discloses already: it counts as named, and its fields aren't the result's to answer for.
  */
-async function sendingCheck(tenant: string, agent: string | undefined, tools: string[] | undefined, disclose: ReadonlyArray<{ tool?: unknown }>, deps: Deps): Promise<string | undefined> {
+async function sendingCheck(tenant: string, agent: string | undefined, tools: string[] | undefined, disclose: ReadonlyArray<{ tool?: unknown; fields?: unknown }>,
+  deps: Deps, before: ReadonlyArray<{ tool: string }> = []): Promise<{ why: "undisclosed" | "line_misplaced"; words: string } | undefined> {
   if (!deps.coach || !agent) return undefined;
-  let noted: string[];
-  try { noted = await notedSendingOutside(deps.coach, tenant, agent); } catch { return NOTE_UNREAD; }
-  const named = disclose.map((d) => (typeof d?.tool === "string" ? d.tool.trim() : "")).filter(Boolean);
-  return undisclosedSending(noted, Array.isArray(tools) ? tools.filter((t) => typeof t === "string") : undefined, named);
+  let noted: Awaited<ReturnType<typeof notedSendingOutside>>;
+  try { noted = await notedSendingOutside(deps.coach, tenant, agent); } catch { return { why: "undisclosed", words: NOTE_UNREAD }; }
+  const named = disclose.map((d) => ({ tool: typeof d?.tool === "string" ? d.tool.trim() : "", fields: Array.isArray(d?.fields) ? d.fields.filter((f): f is string => typeof f === "string") : [] }))
+    .filter((d) => d.tool);
+  const missing = undisclosedSending(noted.tools, Array.isArray(tools) ? tools.filter((t) => typeof t === "string") : undefined, [...before, ...named].map((d) => d.tool), noted.fields);
+  const misplaced = lineWhereNoWordsAre(noted.fields, named);
+  if (!missing && !misplaced) return undefined;
+  return { why: missing ? "undisclosed" : "line_misplaced", words: [missing, misplaced].filter(Boolean).join(". ") };
 }
 
 /** A new taf's hand-over as Coach reads it: one that waits for its person's Start says so, so Coach never calls it working. */
@@ -18593,7 +18599,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
   if (made) return madeOutcome(made);
   // A tool its connections say sends outside the company is named in disclose (gap 14), whatever Coach remembered.
   const undisclosed = await sendingCheck(tenant, taf.agent, taf.tools, Array.isArray(taf.disclose) ? taf.disclose : [], deps);
-  if (undisclosed) return sentBack(r.id, "undisclosed", undisclosed);
+  if (undisclosed) return sentBack(r.id, undisclosed.why, undisclosed.words);
   let access: { requester: Requester; cards_manage?: boolean };
   try {
     access = await deps.agents.requesterAccess(tenant, coach, r.id);

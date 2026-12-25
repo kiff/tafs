@@ -566,7 +566,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const w = await world(s);
     const digest = sha256(grant({}, { api: { url: "https://mail.example/openapi.json" }, tools }).request);
     expect((await w.call("POST", ASK, { grant: "g_1", shown_digest: digest })).body).toMatchObject({ outcome: "sign", ask: { step: "connect" } });
-    expect(await w.coach.get("t_acme#sends-outside#refunds-x")).toMatchObject({ grants: { g_1: ["create_draft_k3"] } });
+    expect(await w.coach.get("t_acme#sends-outside#refunds-x")).toMatchObject({ grants: { g_1: ["create_draft_k3"] }, fields: { g_1: { create_draft_k3: { words: ["body"] }, set_status_k3: { never: [] }, list_mail_k3: { never: [] } } } });
   });
 
   it("a card whose terms changed since it was shown is read again, and Coach hears nothing", async () => {

@@ -11443,6 +11443,36 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(unread.w.tafs.held.has(`t_acme#${NEW}`)).toBe(false);
   });
 
+  it("refuses a disclosure in a field that carries no words, from a new taf or an improvement, and not for what the taf had already", async () => {
+    const NOTE = { grants: { g_key: ["note_k3f9"] }, fields: { g_key: { note_k3f9: { words: ["body"] }, refund_k3f9: { never: ["charge"] } } }, at: "x" };
+    const card = { ...RESULT, tools: [WORK_TOOL, "list_invoices_k3f9", "refund_k3f9"] };
+    const of = async (disclose?: unknown) => {
+      const p = await paused({ ...card, taf: { ...RESULT.taf, ...(disclose ? { disclose } : {}) } });
+      p.w.agents.access.set("u_ana", { cards_manage: true });
+      await p.deps.coach.put("t_acme#sends-outside#refunds-x", NOTE, new Date("2027-01-01"));
+      await p.note();
+      return p;
+    };
+    const id = await of([{ tool: "refund_k3f9", fields: ["charge"] }]);
+    expect(id.answer()).toMatchObject({ answer: { failed: expect.stringContaining("charge of refund_k3f9 doesn't carry words that somebody reads: name the field that does, or, when refund_k3f9 sends nobody any words, take it out of disclose") } });
+    expect(id.w.tafs.held.has(`t_acme#${NEW}`)).toBe(false);
+    expect((await of([{ tool: "refund_k3f9", fields: ["message_to_them"] }])).answer()).toEqual({ answer: { taf_id: NEW }, answered_by: "tafs cloud" });
+    expect((await of()).answer()).toEqual({ answer: { taf_id: NEW }, answered_by: "tafs cloud" });
+    // An improvement answers for what it names itself. What the taf was made with stays, and never holds a change back.
+    const better = { type: "result", id: "better", tools: ["note_k3f9", "refund_k3f9"], taf: { agent: "rae", improves: RAE, note: "Also refunds" } };
+    const change = async (disclose: unknown) => {
+      const p = await paused({ ...better, taf: { ...better.taf, disclose } });
+      p.w.agents.access.set("u_ana", { cards_manage: true });
+      const rae = p.w.tafs.held.get(`t_acme#${RAE}`)!;
+      p.w.tafs.held.set(`t_acme#${RAE}`, { ...rae, disclose: [{ tool: "refund_k3f9", fields: ["charge"] }] });
+      await p.deps.coach.put("t_acme#sends-outside#rae", NOTE, new Date("2027-01-01"));
+      await p.note();
+      return p.answer();
+    };
+    expect(await change([{ tool: "note_k3f9", fields: ["id"] }])).toMatchObject({ answer: { failed: expect.stringMatching(/id of note_k3f9 doesn't carry words that somebody reads: name body instead/) } });
+    expect(await change([{ tool: "note_k3f9", fields: ["body"] }])).toMatchObject({ answer: { version: expect.any(Number) } });
+  });
+
   it("refuses an improvement that leaves out a sending tool a later approval added, unless the taf discloses it already", async () => {
     const better = { type: "result", id: "better", tools: ["reply_k3f9", "post_k3f9"], taf: { agent: "rae", improves: RAE, note: "Also posts" } };
     const first = await paused(better);
