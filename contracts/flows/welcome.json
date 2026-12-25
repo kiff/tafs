@@ -137,6 +137,139 @@
       "words": "phone",
       "phone_added": "approve",
       "none": "guide"
+    },
+    "guide": {
+      "about": "The guide, for whoever's device can't take the yes that's wanted: `opened_by` is `cant_sign.none`. `steps` in their order, by the keys of `app/strings`: no app writes a step's words or order. It opens where a yes is wanted and never before, and Later closes it with nothing approved: the person can look around and talk to Coach, and it opens again at the next yes, at its first step.",
+      "opened_by": "cant_sign.none",
+      "device": {
+        "about": "Which steps a device shows. `phone_signs`: a computer that reads no finger, whose person's phone will. `here`: a phone or computer that could, with nothing set up yet: `phone` and `add` become `here`, whose button opens the device's own settings and brings them back.",
+        "phone_signs": [
+          "yes",
+          "phone",
+          "add",
+          "done"
+        ],
+        "here": [
+          "yes",
+          "here",
+          "done"
+        ]
+      },
+      "read_just_now": {
+        "about": "Somebody who comes from the page `yes` of `order` has read what this step says a moment ago: it's left out, and the guide begins at the next.",
+        "leaves_out": "yes"
+      },
+      "steps": [
+        {
+          "id": "yes",
+          "picture": "fingerprint",
+          "title": "guide.yes_title",
+          "body": [
+            "guide.yes_body"
+          ],
+          "leave": {
+            "words": "guide.later",
+            "to": "back"
+          },
+          "go": {
+            "words": "common.next",
+            "to": "next"
+          }
+        },
+        {
+          "id": "phone",
+          "picture": "computer_and_phone",
+          "title": "guide.phone_title",
+          "body": [
+            "guide.phone_body"
+          ],
+          "leave": {
+            "words": "guide.later",
+            "to": "back"
+          },
+          "go": {
+            "words": "guide.add_my_phone",
+            "to": "next"
+          }
+        },
+        {
+          "id": "add",
+          "picture": "pairing_code",
+          "title": "guide.add_title",
+          "list": [
+            {
+              "words": "guide.step_open"
+            },
+            {
+              "words": "guide.step_path",
+              "with": {
+                "account": "settings.title",
+                "devices": "settings.devices.title",
+                "pair": "settings.devices.pair"
+              }
+            },
+            {
+              "words": "guide.step_scan"
+            }
+          ],
+          "check": {
+            "about": "The code KIFF gave this pairing, shown under the lines from the moment there is one: the phone asks whether this device shows the same, so nobody adds somebody else's computer. `device` is this device's own word (`device.*`).",
+            "words": "pair.check_code_lead",
+            "with": [
+              "device"
+            ]
+          },
+          "back": "phone",
+          "leave": {
+            "words": "guide.later",
+            "to": "back"
+          },
+          "waits": {
+            "words": "pair.waiting",
+            "for": "the phone that scanned the code and confirmed",
+            "to": "next"
+          }
+        },
+        {
+          "id": "here",
+          "picture": "fingerprint",
+          "title": "guide.yes_title",
+          "list": [
+            {
+              "words": "guide.step_here"
+            }
+          ],
+          "leave": {
+            "words": "guide.later",
+            "to": "back"
+          },
+          "waits": {
+            "for": "a fingerprint or face set up on this device",
+            "to": "next"
+          }
+        },
+        {
+          "id": "done",
+          "picture": "taf",
+          "title": "guide.done_title",
+          "body": [
+            "guide.done_body"
+          ],
+          "waited": {
+            "about": "What wanted a yes when the guide opened goes on by itself: said by its own name.",
+            "words": "guide.goes_on",
+            "with": "what"
+          },
+          "go": {
+            "words": "sign_in.lets_go",
+            "to": "approve"
+          },
+          "only_when": {
+            "about": "`guide.done_body` speaks of the phone that buzzes: a device that signs by itself shows the title and what goes on, and not that line.",
+            "guide.done_body": "phone_signs"
+          }
+        }
+      ]
     }
   },
   "decided_within_ms": 2000,
