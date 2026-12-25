@@ -1841,6 +1841,7 @@
     <string name="halt_all_now">Bllokoni të gjithë tani</string>
     <string name="halt_explain_halted">I bllokuar. Rinisja nis vetëm punë të re.</string>
     <string name="halt_explain_halted_since">Që nga %1$s. Rinisja nis vetëm punë të re.</string>
+    <string name="halt_explain_halted_since_day">Që nga %1$s në %2$s. Rinisja nis vetëm punë të re.</string>
     <string name="halt_explain_halting">Asgjë e re nuk nis. Bllokuar shfaqet kur KIFF dhe lidhja ta konfirmojnë të dyja.</string>
     <string name="halt_explain_running_all">Bllokimi i ndalon tafs-et tuaj derisa t\'i riniseni. Një thirrje e dërguar tashmë mund të arrijë prapë.</string>
     <string name="halt_explain_running_one">Bllokimi e ndalon derisa ta riniseni. Një thirrje e dërguar tashmë mund të arrijë prapë.</string>
@@ -2250,6 +2251,7 @@
     <string name="people_group_uses">%1$s përdor %2$s: %3$s.</string>
     <string name="people_groups">Grupet</string>
     <string name="people_last_ran">Ekzekutimi i fundit në %1$s</string>
+    <string name="people_last_ran_day">Ekzekutimi i fundit më %1$s në %2$s</string>
     <string name="people_make_manager">Bëjeni menaxher</string>
     <string name="people_make_member">Bëjeni anëtar</string>
     <string name="people_make_role_manager">Bëjeni %1$s menaxher të: %2$s</string>

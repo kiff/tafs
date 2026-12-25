@@ -32,6 +32,7 @@
   "people.group_uses": "{group} تستخدم {taf}: {people}.",
   "people.groups": "المجموعات",
   "people.last_ran": "آخر تشغيل في {time}",
+  "people.last_ran_day": "آخر تشغيل في {date} الساعة {time}",
   "people.make_manager": "تعيينه مديرًا",
   "people.make_member": "تعيينه عضوًا",
   "people.make_role_manager": "تعيين {who} مديرًا لـ {group}",

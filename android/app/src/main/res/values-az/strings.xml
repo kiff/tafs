@@ -1841,6 +1841,7 @@
     <string name="halt_all_now">Hamısını indi dondurun</string>
     <string name="halt_explain_halted">Donduruldu. Davam etdirmə yalnız yeni işə başlayır.</string>
     <string name="halt_explain_halted_since">%1$s-dən. Davam etdirmə yalnız yeni işə başlayır.</string>
+    <string name="halt_explain_halted_since_day">%1$s, %2$s-dən. Davam etdirmə yalnız yeni işə başlayır.</string>
     <string name="halt_explain_halting">Yeni heç nə başlamır. «Donduruldu» KIFF və bağlantı hər ikisi təsdiq edəndə görünür.</string>
     <string name="halt_explain_running_all">Dondurma siz davam etdirənə qədər taf-larınızı dayandırır. Artıq göndərilmiş zəng yenə də çata bilər.</string>
     <string name="halt_explain_running_one">Dondurma siz davam etdirənə qədər onu dayandırır. Artıq göndərilmiş zəng yenə də çata bilər.</string>
@@ -2250,6 +2251,7 @@
     <string name="people_group_uses">%1$s %2$s istifadə edir: %3$s.</string>
     <string name="people_groups">Qruplar</string>
     <string name="people_last_ran">Son işləmə: %1$s</string>
+    <string name="people_last_ran_day">Son işləmə: %1$s, %2$s</string>
     <string name="people_make_manager">Menecer edin</string>
     <string name="people_make_member">Üzv edin</string>
     <string name="people_make_role_manager">%1$s adlı şəxsi %2$s qrupunun meneceri edin</string>

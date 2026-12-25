@@ -28,6 +28,7 @@
   "people.group_uses": "{group} usa {taf}: {people}.",
   "people.groups": "Grupos",
   "people.last_ran": "Última ejecución: {time}",
+  "people.last_ran_day": "Última ejecución: {date} a las {time}",
   "people.make_manager": "Hacer responsable",
   "people.make_member": "Hacer miembro",
   "people.make_role_manager": "Hacer a {who} responsable de {group}",

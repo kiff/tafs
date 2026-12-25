@@ -2097,6 +2097,7 @@
     <string name="halt_all_now">تجميد الكل الآن</string>
     <string name="halt_explain_halted">مجمّد. الاستئناف يبدأ العمل الجديد فقط.</string>
     <string name="halt_explain_halted_since">منذ %1$s. الاستئناف يبدأ العمل الجديد فقط.</string>
+    <string name="halt_explain_halted_since_day">منذ %1$s الساعة %2$s. الاستئناف يبدأ العمل الجديد فقط.</string>
     <string name="halt_explain_halting">لا يبدأ شيء جديد. تظهر حالة «مجمّد» عندما يؤكد KIFF والاتصال معًا.</string>
     <string name="halt_explain_running_all">التجميد يوقف جميع tafs لديك حتى تستأنف. قد يصل مع ذلك طلب استدعاء أُرسل بالفعل.</string>
     <string name="halt_explain_running_one">التجميد يوقفه حتى تستأنف. قد يصل مع ذلك طلب استدعاء أُرسل بالفعل.</string>
@@ -2550,6 +2551,7 @@
     <string name="people_group_uses">%1$s تستخدم %2$s: %3$s.</string>
     <string name="people_groups">المجموعات</string>
     <string name="people_last_ran">آخر تشغيل في %1$s</string>
+    <string name="people_last_ran_day">آخر تشغيل في %1$s الساعة %2$s</string>
     <string name="people_make_manager">تعيينه مديرًا</string>
     <string name="people_make_member">تعيينه عضوًا</string>
     <string name="people_make_role_manager">تعيين %1$s مديرًا لـ %2$s</string>

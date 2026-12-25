@@ -28,6 +28,7 @@
   "people.group_uses": "{group} {taf} ব্যবহার করে: {people}।",
   "people.groups": "গ্রুপ",
   "people.last_ran": "শেষ চলেছে {time}-এ",
+  "people.last_ran_day": "শেষ চলেছে {date}, {time}-এ",
   "people.make_manager": "ম্যানেজার করুন",
   "people.make_member": "সদস্য করুন",
   "people.make_role_manager": "{who}-কে {group}-এর ম্যানেজার করুন",

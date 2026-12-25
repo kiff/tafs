@@ -3,6 +3,7 @@
   "halt.all_now": "Alles nu stilzetten",
   "halt.explain.halted": "Stilgezet. Hervatten start alleen nieuw werk.",
   "halt.explain.halted_since": "Sinds {time}. Hervatten start alleen nieuw werk.",
+  "halt.explain.halted_since_day": "Sinds {date} om {time}. Hervatten start alleen nieuw werk.",
   "halt.explain.halting": "Er start niets nieuws. Stilgezet verschijnt zodra KIFF en de koppeling het allebei bevestigen.",
   "halt.explain.running_all": "Stilzetten stopt je tafs tot je hervat. Een al verzonden aanroep kan nog aankomen.",
   "halt.explain.running_one": "Stilzetten stopt het tot je hervat. Een al verzonden aanroep kan nog aankomen.",

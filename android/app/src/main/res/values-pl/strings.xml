@@ -1969,6 +1969,7 @@
     <string name="halt_all_now">Zablokuj wszystko teraz</string>
     <string name="halt_explain_halted">Zablokowane. Wznowienie uruchamia tylko nową pracę.</string>
     <string name="halt_explain_halted_since">Od %1$s. Wznowienie uruchamia tylko nową pracę.</string>
+    <string name="halt_explain_halted_since_day">Od %1$s o %2$s. Wznowienie uruchamia tylko nową pracę.</string>
     <string name="halt_explain_halting">Nic nowego się nie zaczyna. Zablokowane pojawi się, gdy potwierdzą to KIFF i połączenie.</string>
     <string name="halt_explain_running_all">Blokada zatrzymuje Twoje tafs, dopóki ich nie wznowisz. Wysłane już wywołanie może jeszcze dotrzeć.</string>
     <string name="halt_explain_running_one">Blokada go zatrzymuje, dopóki go nie wznowisz. Wysłane już wywołanie może jeszcze dotrzeć.</string>
@@ -2400,6 +2401,7 @@
     <string name="people_group_uses">%1$s używa %2$s: %3$s.</string>
     <string name="people_groups">Grupy</string>
     <string name="people_last_ran">Ostatnio działał %1$s</string>
+    <string name="people_last_ran_day">Ostatnio działał %1$s o %2$s</string>
     <string name="people_make_manager">Ustaw jako menedżera</string>
     <string name="people_make_member">Ustaw jako członka</string>
     <string name="people_make_role_manager">Ustaw %1$s jako menedżera grupy %2$s</string>

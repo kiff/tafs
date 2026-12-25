@@ -3538,6 +3538,8 @@ enum Words {
             static var halted: String { Words.line("halt.explain.halted") }
             /// Since {time}. Resuming starts only new work.
             static func haltedSince(time: String) -> String { Words.line("halt.explain.halted_since", time) }
+            /// Since {date} at {time}. Resuming starts only new work.
+            static func haltedSinceDay(date: String, time: String) -> String { Words.line("halt.explain.halted_since_day", date, time) }
             /// Nothing new starts. Halted shows once KIFF and the connection both confirm.
             static var halting: String { Words.line("halt.explain.halting") }
             /// Halting stops your tafs until you resume. A call already sent may still arrive.
@@ -4343,6 +4345,8 @@ enum Words {
         static var groups: String { Words.line("people.groups") }
         /// Last ran at {time}
         static func lastRan(time: String) -> String { Words.line("people.last_ran", time) }
+        /// Last ran on {date} at {time}
+        static func lastRanDay(date: String, time: String) -> String { Words.line("people.last_ran_day", date, time) }
         /// Make the manager
         static var makeManager: String { Words.line("people.make_manager") }
         /// Make a member

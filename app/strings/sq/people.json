@@ -28,6 +28,7 @@
   "people.group_uses": "{group} përdor {taf}: {people}.",
   "people.groups": "Grupet",
   "people.last_ran": "Ekzekutimi i fundit në {time}",
+  "people.last_ran_day": "Ekzekutimi i fundit më {date} në {time}",
   "people.make_manager": "Bëjeni menaxher",
   "people.make_member": "Bëjeni anëtar",
   "people.make_role_manager": "Bëjeni {who} menaxher të: {group}",

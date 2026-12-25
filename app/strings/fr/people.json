@@ -28,6 +28,7 @@
   "people.group_uses": "{group} utilise {taf} : {people}.",
   "people.groups": "Groupes",
   "people.last_ran": "Dernière exécution à {time}",
+  "people.last_ran_day": "Dernière exécution le {date} à {time}",
   "people.make_manager": "Nommer responsable",
   "people.make_member": "Nommer membre",
   "people.make_role_manager": "Nommer {who} responsable de {group}",

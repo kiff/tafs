@@ -1777,6 +1777,7 @@
     <string name="halt_all_now">បញ្ឈប់ទាំងអស់ឥឡូវនេះ</string>
     <string name="halt_explain_halted">បានបញ្ឈប់។ ការបន្តចាប់ផ្តើមតែការងារថ្មីប៉ុណ្ណោះ។</string>
     <string name="halt_explain_halted_since">តាំងពី %1$s។ ការបន្តចាប់ផ្តើមតែការងារថ្មីប៉ុណ្ណោះ។</string>
+    <string name="halt_explain_halted_since_day">តាំងពី %1$s ម៉ោង %2$s។ ការបន្តចាប់ផ្តើមតែការងារថ្មីប៉ុណ្ណោះ។</string>
     <string name="halt_explain_halting">គ្មានអ្វីថ្មីចាប់ផ្តើមទេ។ «បានបញ្ឈប់» នឹងបង្ហាញ នៅពេល KIFF និងការតភ្ជាប់បញ្ជាក់ទាំងពីរ។</string>
     <string name="halt_explain_running_all">ការបញ្ឈប់ធ្វើឱ្យ taf របស់អ្នកឈប់ រហូតដល់អ្នកបន្ត។ ការហៅដែលបានផ្ញើរួចហើយ អាចនៅតែមកដល់។</string>
     <string name="halt_explain_running_one">ការបញ្ឈប់ធ្វើឱ្យវាឈប់ រហូតដល់អ្នកបន្ត។ ការហៅដែលបានផ្ញើរួចហើយ អាចនៅតែមកដល់។</string>
@@ -2175,6 +2176,7 @@
     <string name="people_group_uses">%1$s ប្រើ %2$s៖ %3$s។</string>
     <string name="people_groups">ក្រុម</string>
     <string name="people_last_ran">ដំណើរការចុងក្រោយនៅ %1$s</string>
+    <string name="people_last_ran_day">ដំណើរការចុងក្រោយនៅ %1$s ម៉ោង %2$s</string>
     <string name="people_make_manager">ធ្វើជាអ្នកគ្រប់គ្រង</string>
     <string name="people_make_member">ធ្វើជាសមាជិក</string>
     <string name="people_make_role_manager">ធ្វើ %1$s ជាអ្នកគ្រប់គ្រងនៃ %2$s</string>

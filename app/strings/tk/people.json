@@ -28,6 +28,7 @@
   "people.group_uses": "{group} {taf} ulanýar: {people}.",
   "people.groups": "Toparlar",
   "people.last_ran": "Soňky gezek {time} işledi",
+  "people.last_ran_day": "Soňky gezek {date}, {time} işledi",
   "people.make_manager": "Dolandyryjy ediň",
   "people.make_member": "Agza ediň",
   "people.make_role_manager": "{who}-i {group} toparynyň dolandyryjysy ediň",

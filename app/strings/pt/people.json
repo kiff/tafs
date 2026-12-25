@@ -28,6 +28,7 @@
   "people.group_uses": "{group} usa {taf}: {people}.",
   "people.groups": "Grupos",
   "people.last_ran": "Última execução às {time}",
+  "people.last_ran_day": "Última execução a {date} às {time}",
   "people.make_manager": "Tornar gestor",
   "people.make_member": "Tornar membro",
   "people.make_role_manager": "Tornar {who} gestor de {group}",

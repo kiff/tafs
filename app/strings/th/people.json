@@ -27,6 +27,7 @@
   "people.group_uses": "{group} ใช้ {taf}: {people}",
   "people.groups": "กลุ่ม",
   "people.last_ran": "ทำงานล่าสุดเมื่อ {time}",
+  "people.last_ran_day": "ทำงานล่าสุดเมื่อ {date} เวลา {time}",
   "people.make_manager": "ตั้งเป็นผู้จัดการ",
   "people.make_member": "ตั้งเป็นสมาชิก",
   "people.make_role_manager": "ตั้ง {who} เป็นผู้จัดการของ {group}",

@@ -29,6 +29,7 @@
   "people.group_uses": "{group} lieto {taf}: {people}.",
   "people.groups": "Grupas",
   "people.last_ran": "Pēdējoreiz palaists {time}",
+  "people.last_ran_day": "Pēdējoreiz palaists {date} {time}",
   "people.make_manager": "Iecelt par vadītāju",
   "people.make_member": "Padarīt par dalībnieku",
   "people.make_role_manager": "Iecelt {who} par grupas {group} vadītāju",

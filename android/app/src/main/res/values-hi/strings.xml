@@ -1841,6 +1841,7 @@
     <string name="halt_all_now">सभी को अभी रोकें</string>
     <string name="halt_explain_halted">रोका गया। फिर शुरू करने पर केवल नया काम शुरू होता है।</string>
     <string name="halt_explain_halted_since">%1$s से। फिर शुरू करने पर केवल नया काम शुरू होता है।</string>
+    <string name="halt_explain_halted_since_day">%1$s को %2$s से। फिर शुरू करने पर केवल नया काम शुरू होता है।</string>
     <string name="halt_explain_halting">कुछ नया शुरू नहीं होता। रोका गया तब दिखता है जब KIFF और कनेक्शन दोनों पुष्टि कर दें।</string>
     <string name="halt_explain_running_all">रोकने से आपके taf तब तक थमते हैं जब तक आप फिर शुरू न करें। पहले ही भेजी गई कॉल फिर भी पहुँच सकती है।</string>
     <string name="halt_explain_running_one">रोकने से वह तब तक थमता है जब तक आप फिर शुरू न करें। पहले ही भेजी गई कॉल फिर भी पहुँच सकती है।</string>
@@ -2250,6 +2251,7 @@
     <string name="people_group_uses">%1$s %2$s का उपयोग करता है: %3$s।</string>
     <string name="people_groups">समूह</string>
     <string name="people_last_ran">आखिरी बार %1$s पर चला</string>
+    <string name="people_last_ran_day">आखिरी बार %1$s को %2$s पर चला</string>
     <string name="people_make_manager">प्रबंधक बनाएँ</string>
     <string name="people_make_member">सदस्य बनाएँ</string>
     <string name="people_make_role_manager">%1$s को %2$s का प्रबंधक बनाएँ</string>

@@ -29,6 +29,7 @@
   "people.group_uses": "{group} naudoja {taf}: {people}.",
   "people.groups": "Grupės",
   "people.last_ran": "Paskutinį kartą paleista {time}",
+  "people.last_ran_day": "Paskutinį kartą paleista {date} {time}",
   "people.make_manager": "Paskirti vadovu",
   "people.make_member": "Paskirti nariu",
   "people.make_role_manager": "Paskirti {who} grupės {group} vadovu",

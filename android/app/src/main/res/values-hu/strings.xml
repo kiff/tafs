@@ -1841,6 +1841,7 @@
     <string name="halt_all_now">Összes leállítása most</string>
     <string name="halt_explain_halted">Leállítva. A folytatás csak új munkát indít.</string>
     <string name="halt_explain_halted_since">%1$s óta. A folytatás csak új munkát indít.</string>
+    <string name="halt_explain_halted_since_day">%1$s, %2$s óta. A folytatás csak új munkát indít.</string>
     <string name="halt_explain_halting">Semmi új nem indul. A Leállítva akkor látszik, ha a KIFF és a kapcsolat is megerősíti.</string>
     <string name="halt_explain_running_all">A leállítás megállítja a tafjaidat, amíg nem folytatod őket. Egy már elküldött hívás még megérkezhet.</string>
     <string name="halt_explain_running_one">A leállítás megállítja, amíg nem folytatod. Egy már elküldött hívás még megérkezhet.</string>
@@ -2250,6 +2251,7 @@
     <string name="people_group_uses">%2$s · %1$s használja: %3$s.</string>
     <string name="people_groups">Csoportok</string>
     <string name="people_last_ran">Utoljára futott: %1$s</string>
+    <string name="people_last_ran_day">Utoljára futott: %1$s, %2$s</string>
     <string name="people_make_manager">Kinevezés kezelővé</string>
     <string name="people_make_member">Kinevezés taggá</string>
     <string name="people_make_role_manager">%1$s kinevezése a(z) %2$s kezelőjévé</string>

@@ -27,6 +27,7 @@
   "people.group_uses": "{group} memakai {taf}: {people}.",
   "people.groups": "Grup",
   "people.last_ran": "Terakhir berjalan pada {time}",
+  "people.last_ran_day": "Terakhir berjalan pada {date} pukul {time}",
   "people.make_manager": "Jadikan pengelola",
   "people.make_member": "Jadikan anggota",
   "people.make_role_manager": "Jadikan {who} pengelola {group}",

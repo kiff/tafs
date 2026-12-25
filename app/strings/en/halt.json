@@ -3,6 +3,7 @@
   "halt.all_now": "Halt all now",
   "halt.explain.halted": "Halted. Resuming starts only new work.",
   "halt.explain.halted_since": "Since {time}. Resuming starts only new work.",
+  "halt.explain.halted_since_day": "Since {date} at {time}. Resuming starts only new work.",
   "halt.explain.halting": "Nothing new starts. Halted shows once KIFF and the connection both confirm.",
   "halt.explain.running_all": "Halting stops your tafs until you resume. A call already sent may still arrive.",
   "halt.explain.running_one": "Halting stops it until you resume. A call already sent may still arrive.",
