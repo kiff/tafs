@@ -5,6 +5,9 @@ settings_alike.py <settings.tsv> <a directory of this computer's> <this server's
 What this server has is kept in the directory for the other's next reading: the start of its value's hash for a setting both
 have the same, that it's set for one each has its own, and nothing of a server's own, its keys among them. Only names are
 written out.
+
+A switch with a list of accounts beside it (its name and _TENANTS) is on for those alone, and off for everybody else. So it's
+compared as one that's off, and said.
 """
 import hashlib
 import json
@@ -12,10 +15,12 @@ import os
 import re
 import sys
 
+LISTED = "a list"
+
 
 def differences(kinds, here, there):
     for name, kind in sorted(kinds.items()):
-        a, b = here.get(name), there.get(name)
+        a, b = (None if v == LISTED else v for v in (here.get(name), there.get(name)))
         if a == b or (kind == "each" and a and b):
             continue
         yield name, "another value" if a and b else "missing here" if b else "missing there"
@@ -29,6 +34,10 @@ def main(tsv, kept, server):
     values = json.load(sys.stdin) or {}
     here = {k: hashlib.sha256(v.encode()).hexdigest()[:12] if kinds.get(k) == "same" else "set"
             for k, v in values.items() if v and kinds.get(k) in ("same", "each")}
+    listed = sorted(k for k, v in here.items() if kinds[k] == "same" and values.get(k + "_TENANTS"))
+    here.update(dict.fromkeys(listed, LISTED))
+    for name in listed:
+        print(f"settings: {name} is on here for a list of accounts alone")
     for name in sorted(k for k, v in values.items() if v and k not in kinds):
         print(f"settings: {name} is set here, and infra/settings.tsv doesn't have it")
     os.makedirs(kept, mode=0o700, exist_ok=True)

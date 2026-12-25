@@ -85,6 +85,17 @@ esac
     }
   });
 
+  it("takes a switch that's on for a list of accounts as off for everybody, and says so", () => {
+    const listed = { TAFS_CHAT_HANDLING: "on", TAFS_CHAT_HANDLING_TENANTS: "one-tenant" };
+    expect(run("", "tafs-cloud", listed, {})).toContain("TAFS_CHAT_HANDLING is on here for a list of accounts alone");
+    // Off for people there, so a server without it is alike, and one with it on for everybody isn't.
+    expect(run("test", "tafs-cloud-test", {}, {}).match(/alike beside production/g)).toHaveLength(2);
+    const out = run("test", "tafs-cloud-test", { TAFS_CHAT_HANDLING: "on" }, {});
+    expect(out).toContain("TAFS_CHAT_HANDLING: missing there, beside production");
+    expect(out).not.toMatch(/for a list|one-tenant/);
+    expect(run("", "tafs-cloud", listed, {})).toContain("TAFS_CHAT_HANDLING: missing here, beside test");
+  });
+
   it("is read by a run of infra/aws.sh once both functions have what it wrote", () => {
     const at = script.indexOf('\nbash "$(dirname "$0")/settings.sh"\n');
     expect(at).toBeGreaterThan(script.lastIndexOf('--environment "$ENV"'));
