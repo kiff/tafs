@@ -6800,6 +6800,8 @@ describe("an approval for a taf with a Card names its grant", () => {
       expect(await words({ mode: "live" }, [{ tool: "refund", name: "refund", amount_lookup: { tool: "charges.get" } }])).toBe(`Stripe is connected \u00b7 ${REAL}`);
       expect(await words({ mode: "live" }, [{ tool: "notes.add", name: "refund" }])).toBe("Stripe is connected");
       expect(await words({ mode: "live" }, [LIST])).toBe("Stripe is connected (read only)");
+      // A look by an amount is still a look.
+      expect(await words({ mode: "live" }, [{ ...LIST, amount_argument: "amount" }])).toBe("Stripe is connected (read only)");
     });
 
     it("names each app its Card covers where one's money is real and another's isn't, the real first", async () => {
@@ -7974,6 +7976,27 @@ describe("a draft KIFF made from the rules", () => {
         expect(await tap(listed, [])).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_delivery_differs });
       }
       expect(await tap([inForce(home)], [], other)).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_delivery_differs });
+    });
+
+    it("signs nothing while the address of its Card in force can't be read, and has the card read again", async () => {
+      const t = await buying([other]);
+      t.s.mandates = 503;
+      expect(await t.tap()).toEqual({ outcome: "read_again", note: WORDS.cardsUnread });
+      expect(t.w.told()).toBeUndefined();
+      // Where the person's own address is the one held, nothing else needs reading.
+      const own = await buying([other], {}, home);
+      expect(await own.tap()).toMatchObject({ outcome: "sign" });
+    });
+
+    it("signs nothing where the address KIFF holds can't be read whole", async () => {
+      const held = (to: unknown) => [{ action: "browse_pay", each_call: "asks", limits: pay.limits, purchase: pay.purchase, ...(to === undefined ? {} : { deliver_to: to }) }];
+      for (const bad of [{ ...home, country: "France" }, { ...home, postal_code: undefined }, "12 rue Oberkampf, Paris", undefined]) {
+        for (const named of [undefined, home]) {
+          const r = await (await buying([home], { holds: held(bad) }, named)).tap();
+          expect(r, JSON.stringify([bad, !!named])).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_delivery_differs });
+          expect(r.answer).not.toContain("Oberkampf");
+        }
+      }
     });
 
     it("says so where the address on the notice can't be read whole, and signs nothing", async () => {
