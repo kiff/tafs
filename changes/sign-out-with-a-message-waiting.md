@@ -1,0 +1,1 @@
+- **The words for signing out while a message still waits** are ready in every language: what you wrote hasn't been sent, and signing out now means it won't be. No app asks it yet; each asks it in its next version.

@@ -91,6 +91,8 @@
   "chat.offline.keep_open": "کھلا رہنے دیں",
   "chat.offline.language_waiting": "آپ نے جو لکھا ہے وہ ابھی بھیجا نہیں گیا۔ اگر آپ ابھی زبان بدلتے ہیں تو وہ نہیں بھیجا جائے گا۔",
   "chat.offline.line": "انٹرنیٹ نہیں ہے۔ آپ لکھتے رہ سکتے ہیں۔",
+  "chat.offline.signout_waiting": "آپ نے جو لکھا ہے وہ ابھی بھیجا نہیں گیا۔ اگر آپ ابھی سائن آؤٹ کرتے ہیں تو وہ نہیں بھیجا جائے گا۔",
+  "chat.offline.stay_signed_in": "سائن اِن رہیں",
   "chat.offline.waiting": "انٹرنیٹ نہیں ہے۔ انٹرنیٹ واپس آنے پر آپ کے پیغامات خود بھیجے جائیں گے۔",
   "chat.outcome.approved": "{title}: آپ نے منظور کیا، ہو گیا",
   "chat.outcome.approved_done": "{title}: منظور، ہو گیا",

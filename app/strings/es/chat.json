@@ -91,6 +91,8 @@
   "chat.offline.keep_open": "Mantener abierto",
   "chat.offline.language_waiting": "Lo que escribiste aún no se ha enviado. Si cambias el idioma ahora, no se enviará.",
   "chat.offline.line": "Sin internet. Puedes seguir escribiendo.",
+  "chat.offline.signout_waiting": "Lo que escribiste aún no se ha enviado. Si cierras sesión ahora, no se enviará.",
+  "chat.offline.stay_signed_in": "Mantener la sesión",
   "chat.offline.waiting": "Sin internet. Tus mensajes se enviarán solos cuando vuelva.",
   "chat.outcome.approved": "{title}: aprobado por ti, hecho",
   "chat.outcome.approved_done": "{title}: aprobado, hecho",

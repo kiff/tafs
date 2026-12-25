@@ -810,6 +810,8 @@
     <string name="chat_offline_keep_open">Nechat otevřené</string>
     <string name="chat_offline_language_waiting">To, co jste napsali, ještě nebylo odesláno. Když teď změníte jazyk, odesláno nebude.</string>
     <string name="chat_offline_line">Není internet. Můžete psát dál.</string>
+    <string name="chat_offline_signout_waiting">To, co jste napsali, ještě nebylo odesláno. Když se teď odhlásíte, odesláno nebude.</string>
+    <string name="chat_offline_stay_signed_in">Zůstat přihlášeni</string>
     <string name="chat_offline_waiting">Není internet. Vaše zprávy se odešlou samy, až se vrátí.</string>
     <string name="chat_outcome_approved">%1$s: schválili jste, hotovo</string>
     <string name="chat_outcome_approved_done">%1$s: schváleno, hotovo</string>

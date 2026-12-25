@@ -866,6 +866,8 @@
     <string name="chat_offline_keep_open">إبقاؤه مفتوحًا</string>
     <string name="chat_offline_language_waiting">لم يُرسَل ما كتبته بعد. إذا غيّرت اللغة الآن، فلن يُرسَل.</string>
     <string name="chat_offline_line">لا يوجد إنترنت. يمكنك متابعة الكتابة.</string>
+    <string name="chat_offline_signout_waiting">لم يُرسَل ما كتبته بعد. إذا سجّلت الخروج الآن، فلن يُرسَل.</string>
+    <string name="chat_offline_stay_signed_in">البقاء في الحساب</string>
     <string name="chat_offline_waiting">لا يوجد إنترنت. ستُرسل رسائلك تلقائيًا عند عودته.</string>
     <string name="chat_outcome_approved">%1$s: وافقت عليه، وتم</string>
     <string name="chat_outcome_approved_done">%1$s: تمت الموافقة، وتم</string>

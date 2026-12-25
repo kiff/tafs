@@ -754,6 +754,8 @@
     <string name="chat_offline_keep_open">Offen lassen</string>
     <string name="chat_offline_language_waiting">Was du geschrieben hast, ist noch nicht gesendet. Wenn du jetzt die Sprache änderst, wird es nicht gesendet.</string>
     <string name="chat_offline_line">Kein Internet. Du kannst weiterschreiben.</string>
+    <string name="chat_offline_signout_waiting">Was du geschrieben hast, ist noch nicht gesendet. Wenn du dich jetzt abmeldest, wird es nicht gesendet.</string>
+    <string name="chat_offline_stay_signed_in">Angemeldet bleiben</string>
     <string name="chat_offline_waiting">Kein Internet. Deine Nachrichten gehen von selbst raus, sobald es wieder da ist.</string>
     <string name="chat_outcome_approved">%1$s: von dir genehmigt, erledigt</string>
     <string name="chat_outcome_approved_done">%1$s: genehmigt, erledigt</string>

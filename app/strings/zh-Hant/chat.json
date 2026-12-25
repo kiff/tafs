@@ -88,6 +88,8 @@
   "chat.offline.keep_open": "保持開啟",
   "chat.offline.language_waiting": "您寫的內容尚未送出。如果現在變更語言，內容將不會送出。",
   "chat.offline.line": "沒有網路。您可以繼續輸入。",
+  "chat.offline.signout_waiting": "您寫的內容尚未送出。如果現在登出，內容將不會送出。",
+  "chat.offline.stay_signed_in": "保持登入",
   "chat.offline.waiting": "沒有網路。網路恢復後，您的訊息會自動送出。",
   "chat.outcome.approved": "{title}：由您核准，已完成",
   "chat.outcome.approved_done": "{title}：已核准，已完成",

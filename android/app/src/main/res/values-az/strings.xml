@@ -754,6 +754,8 @@
     <string name="chat_offline_keep_open">Açıq saxlayın</string>
     <string name="chat_offline_language_waiting">Yazdığınız hələ göndərilməyib. Dili indi dəyişsəniz, göndərilməyəcək.</string>
     <string name="chat_offline_line">İnternet yoxdur. Yazmağa davam edə bilərsiniz.</string>
+    <string name="chat_offline_signout_waiting">Yazdığınız hələ göndərilməyib. İndi çıxış etsəniz, göndərilməyəcək.</string>
+    <string name="chat_offline_stay_signed_in">Daxil olmuş qalın</string>
     <string name="chat_offline_waiting">İnternet yoxdur. İnternet qayıdanda mesajlarınız özü göndəriləcək.</string>
     <string name="chat_outcome_approved">%1$s: siz təsdiq etdiniz, tamamlandı</string>
     <string name="chat_outcome_approved_done">%1$s: təsdiq edildi, tamamlandı</string>

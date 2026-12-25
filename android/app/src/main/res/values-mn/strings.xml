@@ -754,6 +754,8 @@
     <string name="chat_offline_keep_open">Нээлттэй үлдээх</string>
     <string name="chat_offline_language_waiting">Таны бичсэн зүйл хараахан илгээгдээгүй байна. Хэрэв та одоо хэлээ солибол, илгээгдэхгүй.</string>
     <string name="chat_offline_line">Интернэт алга. Та үргэлжлүүлэн бичиж болно.</string>
+    <string name="chat_offline_signout_waiting">Таны бичсэн зүйл хараахан илгээгдээгүй байна. Хэрэв та одоо гарвал, илгээгдэхгүй.</string>
+    <string name="chat_offline_stay_signed_in">Нэвтэрсэн хэвээр үлдэх</string>
     <string name="chat_offline_waiting">Интернэт алга. Интернэт эргэж ирэхэд таны мессежүүд өөрөө илгээгдэнэ.</string>
     <string name="chat_outcome_approved">%1$s: та зөвшөөрсөн, хийгдсэн</string>
     <string name="chat_outcome_approved_done">%1$s: зөвшөөрсөн, хийгдсэн</string>

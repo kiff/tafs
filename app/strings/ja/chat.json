@@ -88,6 +88,8 @@
   "chat.offline.keep_open": "開いたままにする",
   "chat.offline.language_waiting": "書いた内容はまだ送信されていません。いま言語を変更すると、送信されません。",
   "chat.offline.line": "インターネットに接続されていません。このまま書き続けられます。",
+  "chat.offline.signout_waiting": "書いた内容はまだ送信されていません。いまサインアウトすると、送信されません。",
+  "chat.offline.stay_signed_in": "サインインしたままにする",
   "chat.offline.waiting": "インターネットに接続されていません。接続が戻るとメッセージは自動で送信されます。",
   "chat.outcome.approved": "{title}：あなたが承認、完了",
   "chat.outcome.approved_done": "{title}：承認済み、完了",

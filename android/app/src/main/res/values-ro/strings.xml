@@ -782,6 +782,8 @@
     <string name="chat_offline_keep_open">Lăsați deschis</string>
     <string name="chat_offline_language_waiting">Ce ați scris nu a fost trimis încă. Dacă schimbați limba acum, nu va fi trimis.</string>
     <string name="chat_offline_line">Fără internet. Puteți continua să scrieți.</string>
+    <string name="chat_offline_signout_waiting">Ce ați scris nu a fost trimis încă. Dacă vă deconectați acum, nu va fi trimis.</string>
+    <string name="chat_offline_stay_signed_in">Nu vă deconectați</string>
     <string name="chat_offline_waiting">Fără internet. Mesajele dumneavoastră pleacă singure când revine.</string>
     <string name="chat_outcome_approved">%1$s: aprobat de dvs., făcut</string>
     <string name="chat_outcome_approved_done">%1$s: aprobat, făcut</string>

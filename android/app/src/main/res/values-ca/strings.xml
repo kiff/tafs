@@ -754,6 +754,8 @@
     <string name="chat_offline_keep_open">Mantén obert</string>
     <string name="chat_offline_language_waiting">El que has escrit encara no s\'ha enviat. Si canvies la llengua ara, no s\'enviarà.</string>
     <string name="chat_offline_line">Sense internet. Pots continuar escrivint.</string>
+    <string name="chat_offline_signout_waiting">El que has escrit encara no s\'ha enviat. Si tanques la sessió ara, no s\'enviarà.</string>
+    <string name="chat_offline_stay_signed_in">Mantén la sessió</string>
     <string name="chat_offline_waiting">Sense internet. Els teus missatges s’enviaran sols quan torni.</string>
     <string name="chat_outcome_approved">%1$s: aprovat per tu, fet</string>
     <string name="chat_outcome_approved_done">%1$s: aprovat, fet</string>
