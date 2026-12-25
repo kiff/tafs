@@ -88,4 +88,11 @@ export const srLatn: Partial<Words> = {
   push_ended_capped_turns: "Zaustavio se pre kraja: dostigao je svoje ograničenje koraka za jedno pokretanje.",
   push_ended_capped_cost: "Zaustavio se pre kraja: dostigao je svoje ograničenje troška za jedno pokretanje.",
   push_ended_cut_short: "Zaustavio se pre kraja. Otvorite Način rada Coach da vidite zašto.",
+  approval_money_real: "Ovo je pravi novac.",
+  approval_money_test: "Ovo je probni novac: nikome se ništa ne naplaćuje niti isplaćuje.",
+  approval_money_unknown: "Ne zna se da li je ovo pravi novac: smatrajte ga pravim.",
+  approval_delivery_unsaid: "Još nije rečeno gde se dostavlja ono što ovaj taf kupuje. Ništa nije odobreno. Recite Coachu adresu.",
+  approval_delivery_differs: "Ovaj Card dostavlja na drugu adresu, a ne na vašu. Ništa nije odobreno. Coach ga ponovo sastavlja.",
+  made_try_failed: (taf: string) => `${taf} je podešen, ali njegov prvi pokušaj u njegovoj aplikaciji nije uspeo. Coach u ovom četu kaže zašto.`,
+  made_not_tried: (taf: string) => `${taf} je podešen. Njegovo prvo pokretanje je prvo koje koristi njegovu aplikaciju.`,
 };

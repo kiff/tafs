@@ -88,4 +88,11 @@ export const sq: Partial<Words> = {
   push_ended_capped_turns: "U ndal para se të mbaronte: arriti kufirin e hapave për një ekzekutim.",
   push_ended_capped_cost: "U ndal para se të mbaronte: arriti kufirin e kostos për një ekzekutim.",
   push_ended_cut_short: "U ndal para se të mbaronte. Hapni Mënyra Coach për të parë pse.",
+  approval_money_real: "Këto janë para të vërteta.",
+  approval_money_test: "Këto janë para prove: askush nuk tarifohet dhe askush nuk paguhet.",
+  approval_money_unknown: "Nuk dihet nëse janë para të vërteta: merrini si të vërteta.",
+  approval_delivery_unsaid: "Ende nuk është thënë ku dorëzohet ajo që blen ky taf. Asgjë nuk u miratua. Tregojini Coach adresën.",
+  approval_delivery_differs: "Kjo Card dorëzon në një adresë tjetër, jo në tuajën. Asgjë nuk u miratua. Coach e harton përsëri.",
+  made_try_failed: (taf: string) => `${taf} është konfiguruar, por prova e tij e parë në aplikacionin e tij nuk funksionoi. Coach thotë pse në këtë bisedë.`,
+  made_not_tried: (taf: string) => `${taf} është konfiguruar. Ekzekutimi i tij i parë është i pari që përdor aplikacionin e tij.`,
 };

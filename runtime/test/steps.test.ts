@@ -304,10 +304,10 @@ describe("Coach's own reads not set up after a connection that worked (15 Nov, S
   it("leaves every other refusal as it was: a read refused otherwise, or another call refused for no Card", () => {
     const s = new Steps();
     s.call("planque", { action: "read", grant: "grt_x", tool: "list_customers" }, "c1");
-    expect(s.connectionWhy("c1", "the sign-in was left")).toBe("Coach couldn't connect the app yet");
-    expect(s.connectionRefusal("c1", "the sign-in was left")?.next).toBe("Next: ask Coach to sign in again, or to use another app.");
+    expect(s.connectionWhy("c1", "the sign-in was left", "signed_out")).toBe("Coach couldn't connect the app yet");
+    expect(s.connectionRefusal("c1", "the sign-in was left", "signed_out")?.next).toBe("Next: ask Coach to sign in again, or to use another app.");
     s.call("planque", { action: "tools", grant: "grt_x" }, "c2");
-    expect(s.coachs("c1", "the sign-in was left")).toBe(false);
+    expect(s.coachs("c1", "the sign-in was left", "signed_out")).toBe(false);
     // Another call's refusal over a Card names nothing the person can do about their app: Coach's too, never "sign in again".
     expect(s.coachs("c2", noCard)).toBe(true);
     expect(s.coachs("c3", noCard)).toBe(false); // not a connection call
@@ -319,14 +319,14 @@ describe("a refused connection's way forward (go-to-market job 3, 13 Nov)", () =
     const s = new Steps();
     // LinkedIn by a managed sign-in, no key anywhere: sign in again, never "its key instead".
     s.call("planque", { action: "request", server: "https://api.linkedin.com/mcp" }, "c1");
-    expect(s.connectionRefusal("c1", "the sign-in was left")?.next).toBe("Next: ask Coach to sign in to Linkedin again, or to use another app.");
+    expect(s.connectionRefusal("c1", "the sign-in was left", "signed_out")?.next).toBe("Next: ask Coach to sign in to Linkedin again, or to use another app.");
     // A scope or permission the connection lacks: signing in again gives the same, so what the app can do instead.
     expect(s.connectionRefusal("c1", "LinkedIn refused it (it answered 403): You don't have permission to access organization ACLs. Ensure you have the scope.")?.next).toBe("Next: ask Coach what Linkedin can do instead, or to use another app.");
     // An app planque listed with a key path in this chat: its key is offered.
     s.call("planque", { action: "search", q: "invoices" }, "c2");
     s.result("c2", JSON.stringify({ apps: [{ entry: "github@2", vendor: "GitHub", title: "GitHub", how: "key" }] }));
     s.call("planque", { action: "request", server: "https://mcp.github.com" }, "c3");
-    expect(s.connectionRefusal("c3", "managed sign-in isn't set up")?.next).toBe("Next: ask Coach to connect Github with its key instead, or to use another app.");
+    expect(s.connectionRefusal("c3", "managed sign-in isn't set up", "signed_out")?.next).toBe("Next: ask Coach to connect Github with its key instead, or to use another app.");
     // A request written wrong: Coach writes it again, and the person is told nothing.
     s.call("planque", { action: "request", api: { url: "https://api.example.org/openapi.json" } }, "c4");
     expect(s.connectionRefusal("c4", "the body must be a JSON object")).toBeUndefined();
@@ -379,11 +379,11 @@ describe("a refused connection's way forward (go-to-market job 3, 13 Nov)", () =
     // The person's reason line is tafs cloud's, by kind, never the server's words (the go-to-market bar, 13 Nov).
     const scope = s.connectionRefusal("c1", "planque answered 403: LinkedIn refused it (it answered 403): You don't have permission to access organization ACLs. Ensure you have the scope.");
     expect(scope).toMatchObject({ reason: "Linkedin doesn't allow this with the access it gave." });
-    expect(s.connectionRefusal("c1", "planque answered 502: the provider is unavailable")).toMatchObject({ reason: "Linkedin didn't answer in time.", next: "Next: ask Coach to try Linkedin again in a few minutes, or to use another app." });
-    expect(s.connectionRefusal("c1", "planque answered 409: the sign-in expired")).toMatchObject({ reason: "The sign-in to Linkedin didn't finish.", next: "Next: ask Coach to sign in to Linkedin again, or to use another app." });
+    expect(s.connectionRefusal("c1", "planque answered 502: the provider is unavailable", "vendor_unreachable")).toMatchObject({ reason: "Linkedin didn't answer in time.", next: "Next: ask Coach to try Linkedin again in a few minutes, or to use another app." });
+    expect(s.connectionRefusal("c1", "planque answered 409: the sign-in expired", "signed_out")).toMatchObject({ reason: "The sign-in to Linkedin didn't finish.", next: "Next: ask Coach to sign in to Linkedin again, or to use another app." });
     expect(s.connectionRefusal("c1", "planque answered 400: unknown field toolkit_slug in request (grant grt_Abc123xyz)")).toBeUndefined();
     expect(JSON.stringify(scope)).not.toMatch(/ACL|toolkit|planque|grt_|answered/);
-    expect(refusalKind("timed out after 30s")).toBe("later");
+    expect(refusalKind("timed out after 30s")).toBe("other"); // with no code nobody says that it was slow
     expect(keyAppsIn(JSON.stringify({ entries: [{ entry: "connector:p:linkedin", vendor: "LinkedIn", how: "oauth" }] }))).toEqual([]);
   });
 });
@@ -498,8 +498,8 @@ describe("a refusal's kind from planque's own code, never its words", () => {
     expect(refusalKind("Not sent: Gmail ended this sign-in; the owner signs in again.", "signed_out")).toBe("sign_in");
     expect(refusalKind("Not sent: planque couldn't read this connection's API description.", "definition_unread")).toBe("other");
     expect(refusalKind("Not sent: the API description has no operation list_rows.", "definition_invalid")).toBe("other");
-    // Negative: with no code, the permit's words still read as before.
-    expect(refusalKind(permit)).toBe("sign_in");
+    // Negative: with no code, a word like "expired" says nothing of anybody's sign-in.
+    expect(refusalKind(permit)).toBe("other");
   });
 
   it("reads an app that couldn't be reached before sending as one to try later, by its code", () => {
@@ -553,9 +553,46 @@ describe("a refusal's kind from planque's own code, never its words", () => {
     const vendor = 'planque answered 502: {"code":"coach_request","message":"read the catalog before selecting this action"}';
     for (const bad of ["Coach Request", "coach_request\nx", 42, {}, ""]) {
       expect(refusalCode(bad), String(bad)).toBeUndefined();
-      expect(refusalKind(vendor, bad), String(bad)).toBe("later"); // its own 502, read by its words
+      expect(refusalKind(vendor, bad), String(bad)).toBe("other"); // its own 502, and no code of planque's
     }
     expect(refusalKind(vendor, "unavailable")).toBe("later");
+  });
+
+  it("never says a sign-in didn't finish where only the words of a refusal name one", () => {
+    // 25 Dec, a refund asked for by hand: Coach read the list of a connection whose card nobody had approved, and the person read
+    // "Coach couldn't connect the app yet. The sign-in didn't finish" with nothing tapped. Each of these is planque's, with no code.
+    for (const why of [
+      "planque answered 409: this grant has no catalog: it is pending, and only a grant asked for with no tools lists them, once the owner signed in",
+      "planque answered 409: this grant has no catalog: it failed. declined: the owner said no to this request",
+      "planque answered 409: connection grt_abc123def isn't connected now (pending), so its sign-in can't be reused: request the app again",
+    ]) {
+      const s = new Steps();
+      s.call("planque", { action: "catalog", grant: "grt_abc123def" }, "c1");
+      s.call("planque", { action: "request", reuse: "grt_abc123def" }, "c2");
+      for (const call of ["c1", "c2"]) {
+        expect(s.coachs(call, why), why).toBe(true);
+        expect(s.connectionRefusal(call, why), why).toBeUndefined();
+        // The same words with the code of a sign-in the app ended are the person's to act on.
+        expect(s.connectionRefusal(call, why, "signed_out")?.reason, why).toMatch(/didn't finish/);
+      }
+    }
+  });
+
+  it("never says an app didn't answer in time where only a 5xx or the words of a refusal say so", () => {
+    // 25 Dec, a weekly look at charges: Stripe answered in a second that a parameter was missing, planque passed it on as its
+    // 502, and the person read "Stripe didn't answer in time".
+    for (const why of [
+      "planque answered 502: Stripe refused it (it answered 422): Missing required parameter: livemode",
+      "planque answered 502: the app's answer named an unavailable field",
+      "planque answered 429: too many requests with this key",
+    ]) {
+      const s = new Steps();
+      s.call("planque", { action: "read", grant: "grt_abc123def", tool: "list_charges" }, "c1");
+      expect(refusalKind(why), why).toBe("other");
+      expect(s.coachs("c1", why), why).toBe(true);
+      expect(s.connectionRefusal("c1", why), why).toBeUndefined();
+      expect(s.connectionRefusal("c1", why, "vendor_unreachable")?.reason, why).toMatch(/didn't answer in time/);
+    }
   });
 
   it("names the kind by the code, in any language, and reads words only with no code", () => {

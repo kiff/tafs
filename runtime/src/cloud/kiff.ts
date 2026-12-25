@@ -717,6 +717,13 @@ export async function actionsInForce(token: string, agent: string | null, doFetc
   return actions;
 }
 
+/** Where an agent's Cards in force have what they buy delivered, as KIFF lists it, from one read of its list. */
+export async function deliversInForce(token: string, agent: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<unknown[]> {
+  const out = await ask<{ mandates?: Array<{ subject?: unknown; subjects?: unknown; active?: unknown; grants?: Array<{ purchase?: { deliver_to?: unknown } | null }> | null }> }>(token, "GET", "/v1/me/mandates", undefined, doFetch, base);
+  const held = (out.mandates ?? []).filter((m) => m.active === true && [m.subject, ...(Array.isArray(m.subjects) ? m.subjects : [])].includes(agent));
+  return held.flatMap((m) => (m.grants ?? []).flatMap((g) => (g?.purchase?.deliver_to ? [g.purchase.deliver_to] : [])));
+}
+
 /**
  * How KIFF would word a draft, without making it (POST /v1/me/agent-drafts/preview): the draft's
  * card_title and each Card as the submitted draft would read, with its lines. It writes nothing and

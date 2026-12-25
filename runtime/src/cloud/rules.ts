@@ -107,11 +107,11 @@ export function sameAddress(a: CardAddress | undefined, b: CardAddress | undefin
 export type RulesAgreement =
   | { state: "none" }
   /** The newest notice has rules in the shape KIFF writes Cards from (agreed-rules.ts), and they can't be read whole: nothing is agreed on them. */
-  | { state: "unread"; notice: string; text: string }
+  | { state: "unread"; notice: string; text: string; /** The rules are read, and where what they buy is delivered isn't. */ what?: "address" }
   /** `body`: the notice as Coach wrote it. `text`: its words as the person was served them, for the tap to be held to. */
   | { state: "agreed"; notice: string; body: Record<string, unknown>; rules: AgreedRule[]; text: string;
       /** On a notice in the shape KIFF writes the Cards from: its rules, and what of them wasn't the person's idea. `rules` is then empty: a draft Coach wrote as Cards isn't what they agreed. */
-      given?: { rules: CardRule[]; marks: RuleMark[] } };
+      given?: { rules: CardRule[]; marks: RuleMark[]; /** Where what it buys is delivered, as they said it for this taf: it stands over the one they saved. */ deliver_to?: CardAddress } };
 
 /**
  * A clock time as a rules notice writes when a taf runs: hours 0-23, then a colon (or the full-width one), minutes and
@@ -373,7 +373,7 @@ function suggestionsOn(body: Record<string, unknown>, events: readonly Event[], 
  * Coach's text as stored.
  */
 export function rulesAgreement(events: readonly Event[], served?: (body: Record<string, unknown>) => Record<string, unknown>): RulesAgreement {
-  let newest: { id: string; body: Record<string, unknown>; rules: AgreedRule[]; given?: { rules: CardRule[]; marks: RuleMark[] }; unread?: true } | undefined;
+  let newest: { id: string; body: Record<string, unknown>; rules: AgreedRule[]; given?: { rules: CardRule[]; marks: RuleMark[]; deliver_to?: CardAddress }; unread?: "rules" | "address" } | undefined;
   for (const e of drawn(events)) {
     const body = (e.body ?? {}) as Record<string, unknown>;
     const id = typeof body.id === "string" ? body.id : "";
@@ -383,7 +383,9 @@ export function rulesAgreement(events: readonly Event[], served?: (body: Record<
     if (rules) newest = { id, body: marked, rules };
     else if (inCardShape(marked)) {
       const own = cardRulesOf(marked);
-      newest = { id, body: marked, rules: [], ...(own ? { given: { rules: own, marks } } : { unread: true }) };
+      const named = own?.some((r) => r.purchase) ? marked.deliver_to : undefined;
+      const to = addressOf(named);
+      newest = { id, body: marked, rules: [], ...(!own ? { unread: "rules" } : named !== undefined && !to ? { unread: "address" } : { given: { rules: own, marks, ...(to ? { deliver_to: to } : {}) } }) };
     }
     else if (body.type === "notice" && newest?.id === id) newest = undefined;
   }
@@ -391,7 +393,7 @@ export function rulesAgreement(events: readonly Event[], served?: (body: Record<
   const { id, body, rules, given, unread } = newest;
   const { text: said } = served ? served(body) : body;
   const text = typeof said === "string" ? said : "";
-  if (unread) return { state: "unread", notice: id, text };
+  if (unread) return { state: "unread", notice: id, text, ...(unread === "address" ? { what: "address" } : {}) };
   return { state: "agreed", notice: id, body, rules, text, ...(given ? { given } : {}) };
 }
 
@@ -1502,10 +1504,11 @@ function figureWords(tool: string, l: AgreedLimit, words: SuggestWords, currency
  * writes the Card from these rules: its line says "Coach's suggestion" itself, by the tool's title and in the person's
  * language (POST …/complete, `suggested`), and KIFF takes no yes before it was told. Rules in the shape from before KIFF
  * wrote Cards (`rulesOf`, which reads no other) have no such line, so each is said under the sentence here. The rules stay in the chat's record, where Approve
- * reads them: with none on the notice, no app counts its rows against them.
+ * reads them: with none on the notice, no app counts its rows against them. An address stays there too:
+ * KIFF's lines say it whole on the approval.
  */
 export function servedNotice(notice: Record<string, unknown>, words: SuggestWords, money: (minor: number, unit: string | undefined) => string): Record<string, unknown> {
-  const { rules: given, lines: _lines, ...rest } = notice;
+  const { rules: given, lines: _lines, deliver_to: _to, ...rest } = notice;
   const ideas = (rulesOf(notice) ?? []).flatMap((r) => {
     const own = (Array.isArray(given) ? (given as Array<{ tool?: unknown; currency?: unknown; limits?: unknown }>) : []).find((g) => fold(g.tool) === fold(r.tool));
     const cur = own?.currency ?? (Array.isArray(own?.limits) ? (own.limits as Array<{ currency?: unknown }>).find((l) => l.currency)?.currency : undefined);

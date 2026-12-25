@@ -794,9 +794,16 @@ run pauses on it, and the answer comes back to the run as data, never as text in
 
 **A connection already made says so.** Once tafs cloud sees a connection's grant connected (an approval
 it settled, or one it found connected), it notes it, and every approval card in the thread that names that
-grant carries `connection: {done: true, words}`: "GitHub is connected (read only)". The apps draw that line and
+grant carries `connection: {done: true, words}`: "GitHub is connected". The apps draw that line and
 the card's Card alone, never the connection's text again, so the taf's Card after its key went in doesn't read
-as if the key still waited ([secure-connection.md](secure-connection.md)).
+as if the key still waited ([secure-connection.md](secure-connection.md)). On a card that waits, the line is read from the
+connection as it is at that moment, with the card's marks (`markSteps`), and never from the note: "(read only)" while it
+only reads, and whether the money it moves is real.
+
+**Whether the money is real is said where the person signs.** A connection that moves money says which it is, in
+planque's own sentences and by its `mode`: "This is real money.", "This is test money: nobody is charged or paid.", or that
+nobody knows, and to take it as real (`moneyWords`). It stands on the card's connection line, and in `signs.words` for a whole
+job's one yes and for the other apps a Card covers. Where apps differ, or some couldn't be read, each line names its app.
 
 **What the fingerprint signs is on the card.** The phone learns the step only from the ask after Approve, and
 the fingerprint follows at once, so each approval card still waiting says beforehand what it signs:

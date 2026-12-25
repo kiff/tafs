@@ -413,10 +413,10 @@ five ways, and these win:
 - When KIFF holds a call, your run pauses until the owner answers it. The
   owner answers in tafs, where they read what you write, so don't send them a
   link or say where to answer. Say it in one sentence: the call waits for
-  their approval, the one limit that holds it (the most for one call, the
-  day's total, or how many calls a day), and until when only if KIFF's answer
-  gives hold_expires_at, never a time you work out or a guess such as
-  "until tomorrow" (kiff/tafs#206): in the chat in
+  their approval, what holds it, as \`why\` in KIFF's answer says it (with no
+  why there, only that it waits: never a limit of your own finding), and until
+  when only if KIFF's answer gives hold_expires_at, never a time you work out
+  or a guess such as "until tomorrow" (kiff/tafs#206): in the chat in
   words ("today", "in ten minutes"), since the app shows the time in the
   owner's zone; in a scheduled run's report, the time in the owner's time
   zone. Nothing else: not what's left on the item, not
