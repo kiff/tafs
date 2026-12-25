@@ -15986,6 +15986,22 @@ describe("Needs you: a fill and click closed on the taf's Card", () => {
     // Home's own reads aside (the hand-overs, the account's connections), nothing of the refusals' is read.
     expect(read.filter((p) => !p.endsWith("/hands"))).toEqual(["/v1/accounts/t_acme/connections"]);
   });
+
+  it("never asks planque again for the list Home couldn't read, or that has nothing in it", async () => {
+    for (const [status, body] of [[503, {}], [200, { connections: [] }]] as const) {
+      const w = world();
+      await refusedRun(w);
+      const read: string[] = [];
+      const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+        if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
+        read.push(new URL(url).pathname);
+        return new Response(JSON.stringify(body), { status });
+      }) as Deps["fetch"] };
+      const home = await call(w, "GET", "/v1/home", { token: "ana", deps });
+      expect([home.status, home.body.refusals], String(status)).toEqual([200, undefined]);
+      expect(read.filter((p) => p.endsWith("/connections")), String(status)).toEqual(["/v1/accounts/t_acme/connections"]);
+    }
+  });
 });
 
 describe("cases batch 41: a taf's name reads as it shows", () => {

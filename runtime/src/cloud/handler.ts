@@ -14556,16 +14556,13 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   const limits = { text: CHAT.maxText, trial_idle_days: TRIAL_IDLE_MS / (24 * 3600_000) };
   const unitExceptions = tafs.flatMap((taf) => cardUnitExceptions(taf, kiff.held, summary(cards.get(taf.kiffAgent) ?? [], langOf(event)).rules, me.timeZone ?? "UTC", now, langOf(event)));
   // The steps tafs handed their owner, from the runs read above (yourstep.ts): Needs you lists each, newest first.
-  // A step's link shows only for one of its taf's own vendors, from planque's list of the account's connections,
-  // read only when a step waits; a list that can't be read shows no link (yourstep.ts).
-  const stepping = tafs.some((_, i) => (recent[i] ?? []).some((r) => yourStepsOf(r).length > 0));
-  // Also read for an app that draws Needs you's reconnects (?can=reconnect), whose rows come from the same list.
+  // A step's link shows only for one of its taf's own vendors, from planque's list read above; one that couldn't be read
+  // shows no link (yourstep.ts).
   const reconnecting = cansOf(event).includes("reconnect");
-  const conns = stepping || reconnecting ? accountConns : [];
   // Each with the chat that asked, only when it's this person's own chat with this taf (askingChat, as a held call's): a step
   // from another member's run, a door's or a schedule's gives none, and the app stays on Needs you once it's answered.
   const yourSteps = (await Promise.all(tafs.flatMap((t, i) => (recent[i] ?? []).flatMap((r) => {
-    const steps = yourStepsOf(r, langOf(event), vendorReach(conns, t.kiffAgent));
+    const steps = yourStepsOf(r, langOf(event), vendorReach(accountConns, t.kiffAgent));
     if (!steps.length) return [];
     return [askingChat(me, t, r, deps).then((chat) => steps.map((s) => ({ ...s, ...(chat ? { session: chat.session } : {}), taf: { id: t.id, name: t.name } })))];
   })))).flat().sort(newestFirst);
@@ -14588,7 +14585,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // A fill and click KIFF refused because its class is closed on the taf's Card (refusals.ts): a card with its action, only
   // for a taf this person manages, as opening its Card needs that. One session read per taf at most, and only when the taf's
   // newest fill-and-click run shows every such call refused; a session or a list that can't be read shows none.
-  const refusals = await homeRefusals(event, me, tafs.filter(managed), recent.filter((_, i) => managed(tafs[i]!)), conns, deps);
+  const refusals = await homeRefusals(event, me, tafs.filter(managed), recent.filter((_, i) => managed(tafs[i]!)), accountConns, deps);
   // An app connection a taf this person manages uses that needs signing in again (reconnects.ts), as the brief raises it:
   // only to an app that says it draws the row (?can=reconnect), so a build that doesn't never counts a row it can't show.
   const reconnects = reconnecting ? reconnectsOf(withGrants, tafs.filter(managed), langOf(event)) : [];
@@ -15370,15 +15367,13 @@ async function syncSignIn(me: KIFFIdentity, tafs: ReadonlyArray<Taf>, grants: Re
 /**
  * Needs you's refusal cards (refusals.ts), newest first: per taf, its newest run that used fill and click, read only when
  * every such call of it was refused. The run's session is read as this person (a job's or their own chat; another
- * person's chat answers none), or as the service for a door's. planque's list of the account's connections is the one
- * Home already read when it has one; read here only when a card may show.
+ * person's chat answers none), or as the service for a door's. `conns` is planque's list of the account's connections as
+ * Home read it: one that's empty, or that couldn't be read, shows no card, and is never read again here.
  */
 async function homeRefusals(event: HTTPEvent, me: KIFFIdentity, tafs: Taf[], runs: ReadonlyArray<readonly Run[] | undefined>,
-  read: AccountConnection[], deps: Deps): Promise<RefusalView[]> {
+  conns: AccountConnection[], deps: Deps): Promise<RefusalView[]> {
   const picked = tafs.map((_, i) => refusalRun(runs[i]));
-  if (!picked.some(Boolean) || !deps.planqueBase) return [];
-  const conns = read.length ? read : await accountConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [] as AccountConnection[]);
-  if (!conns.length) return [];
+  if (!picked.some(Boolean) || !conns.length) return [];
   const lang = langOf(event);
   const cards = await Promise.all(tafs.map(async (t, i) => {
     const p = picked[i];
