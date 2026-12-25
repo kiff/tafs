@@ -88,7 +88,7 @@
   "approval.nothing_approved_request_kept_approve": "គ្មានអ្វីត្រូវបានអនុម័តទេ។ សំណើត្រូវបានរក្សាទុក៖ អនុម័តម្តងទៀតនៅពេលអ្នករួចរាល់។",
   "approval.on_my_phone": "អនុម័តលើទូរសព្ទរបស់ខ្ញុំ",
   "approval.open_settings": "បើកការកំណត់",
-  "approval.phone_signed_out": "អ្នកបានចាកចេញពី tafs នៅលើ {device}។ ចូលនៅទីនោះម្តងទៀត បន្ទាប់មកស្នើម្តងទៀត។",
+  "approval.phone_signed_out": "ទូរសព្ទ “{device}” របស់អ្នកបានចាកចេញ។ ចូលនៅទីនោះម្តងទៀត បន្ទាប់មកស្នើម្តងទៀត។",
   "approval.phone_signed_out_unnamed": "អ្នកបានចាកចេញពី tafs នៅលើទូរសព្ទរបស់អ្នក។ ចូលនៅទីនោះម្តងទៀត បន្ទាប់មកស្នើម្តងទៀត។",
   "approval.prompt.approve_on_kiff": "អនុម័តនៅលើ KIFF",
   "approval.ready_approve": "{device} នេះរួចរាល់ដើម្បីអនុម័តដោយ {either}។",

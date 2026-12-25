@@ -160,7 +160,7 @@
     <string name="approval_nothing_approved_request_kept_approve">គ្មានអ្វីត្រូវបានអនុម័តទេ។ សំណើត្រូវបានរក្សាទុក៖ អនុម័តម្តងទៀតនៅពេលអ្នករួចរាល់។</string>
     <string name="approval_on_my_phone">អនុម័តលើទូរសព្ទរបស់ខ្ញុំ</string>
     <string name="approval_open_settings">បើកការកំណត់</string>
-    <string name="approval_phone_signed_out">អ្នកបានចាកចេញពី tafs នៅលើ %1$s។ ចូលនៅទីនោះម្តងទៀត បន្ទាប់មកស្នើម្តងទៀត។</string>
+    <string name="approval_phone_signed_out">ទូរសព្ទ “%1$s” របស់អ្នកបានចាកចេញ។ ចូលនៅទីនោះម្តងទៀត បន្ទាប់មកស្នើម្តងទៀត។</string>
     <string name="approval_phone_signed_out_unnamed">អ្នកបានចាកចេញពី tafs នៅលើទូរសព្ទរបស់អ្នក។ ចូលនៅទីនោះម្តងទៀត បន្ទាប់មកស្នើម្តងទៀត។</string>
     <string name="approval_prompt_approve_on_kiff">អនុម័តនៅលើ KIFF</string>
     <string name="approval_ready_approve">%1$s នេះរួចរាល់ដើម្បីអនុម័តដោយ %2$s។</string>

@@ -163,7 +163,7 @@
     <string name="approval_nothing_approved_request_kept_approve">Nic se neschválilo. Žádost zůstává: schvalte znovu, kdykoli budete chtít.</string>
     <string name="approval_on_my_phone">Schválit v mém telefonu</string>
     <string name="approval_open_settings">Otevřít nastavení</string>
-    <string name="approval_phone_signed_out">V zařízení %1$s jste odhlášeni z tafs. Přihlaste se tam znovu a pak požádejte znovu.</string>
+    <string name="approval_phone_signed_out">Telefon „%1$s“ je odhlášený. Přihlaste se tam znovu a pak požádejte znovu.</string>
     <string name="approval_phone_signed_out_unnamed">Ve vašem telefonu jste odhlášeni z tafs. Přihlaste se tam znovu a pak požádejte znovu.</string>
     <string name="approval_prompt_approve_on_kiff">Schválit v KIFF</string>
     <string name="approval_ready_approve">Tento %1$s je připravený schvalovat přes %2$s.</string>

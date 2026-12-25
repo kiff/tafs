@@ -88,7 +88,7 @@
   "approval.nothing_approved_request_kept_approve": "لم تتم الموافقة على شيء. الطلب محفوظ: يمكن الموافقة مرة أخرى في أي وقت.",
   "approval.on_my_phone": "الموافقة على هاتفي",
   "approval.open_settings": "فتح الإعدادات",
-  "approval.phone_signed_out": "تم تسجيل خروجك من tafs على {device}. سجّل الدخول هناك مرة أخرى، ثم اطلب مرة أخرى.",
+  "approval.phone_signed_out": "تم تسجيل خروجك على هاتفك «{device}». سجّل الدخول هناك مرة أخرى، ثم اطلب مرة أخرى.",
   "approval.phone_signed_out_unnamed": "تم تسجيل خروجك من tafs على هاتفك. سجّل الدخول هناك مرة أخرى، ثم اطلب مرة أخرى.",
   "approval.prompt.approve_on_kiff": "الموافقة على KIFF",
   "approval.ready_approve": "هذا الجهاز ({device}) جاهز للموافقة بـ {either}.",
