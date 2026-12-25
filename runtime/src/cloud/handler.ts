@@ -18936,7 +18936,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
   // Only a taf made at or after this run's start is its own; one whose time can't be read is treated as made before.
   const madeAt = made ? Date.parse(made.created) : NaN;
   if (made && !(madeAt >= Date.parse(r.created))) {
-    return sentBack(r.id, "made_before", `${made.name} was set up before this conversation, so a new taf's result can't change it: show it as an improvement (taf.improves: "${made.id}"), and change when it wakes, its check or schedule, with taf_dial, then version_install. Tell the owner it wakes on its new check only once that version is installed.`);
+    return sentBack(r.id, "made_before", `${made.name} was set up before this conversation, so a new taf's result can't change it: show it as an improvement (taf.improves: "${made.id}"), with its new hour in it when that changes (taf.once or taf.cron). Its check, or more than one timetable, changes with taf_dial, then version_install. Tell the owner that either holds only once that version is installed.`);
   }
   if (made) return madeOutcome(made);
   // A tool its connections say sends outside the company is named in disclose (gap 14), whatever Coach remembered.

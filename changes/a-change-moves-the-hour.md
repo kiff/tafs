@@ -1,0 +1,1 @@
+- **Change when a taf works, and it does.** Ask Coach for another day or hour, and the change's card says when the taf will work, from what's kept and not from Coach's words. Installing it changes the hours and the instructions together, and going back to an older version brings its hours back. ([docs/coach.md](../docs/coach.md))

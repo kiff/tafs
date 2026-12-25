@@ -395,7 +395,18 @@ then shows its plan. Then, each step behind the owner's yes:
    (Android: `CoachWords.handOver`, `HandOverCard`; for a taf set up that isn't listed yet it reads the list
    again, and, while Home doesn't list it, up to 3 more times 3 seconds apart (`AppModel.SET_UP_READS`), so the
    card never stays on "Setting up…" until a pull, Android 1.27.6). The iPhone app reads the list again once.
-   A taf's next version is still made by the app, from an improvement's result.
+   A taf's next version is made by tafs cloud the same way, from an improvement's result; an app that makes it first gets
+   the same one.
+
+**A change carries its hour.** An improvement's result takes `once` or `cron`, as a new taf's does, and never both. tafs cloud
+holds it to what a new taf's hour is held to, in the time zone of the person who asked, and refuses by name one that has
+passed, one that comes too often, and one hour for a taf with several timetables (those change with `taf_dial`). The hour is
+kept with the version, so:
+- the change's card and Versions say it after Coach's note ("When it works: Every Friday at 18:00"), or that its hours stay
+  as they are now. That's worked out from the hours kept, at each read, never from the note's words;
+- Coach hears that same line in the answer to its result, before it writes to the person;
+- installing the version puts its hours and its words in place, or neither ([api.md](api.md));
+- going back to a version brings back the hours it worked with. A version from before hours were kept leaves them as they are.
 
 A taf whose tools can't find its work by themselves is made **unscheduled**: it works
 from its chat.
