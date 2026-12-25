@@ -73,6 +73,9 @@ before(async () => {
   fake = await serve(0);
   fake.state.homeNeeds = { tafs: sampleTafs(), needs_you: { count: 3, words: "3 need you." } };
   fake.state.holds = sampleHolds();
+  // Connect apps as the iPad's capture shows it: tafs cloud's own sample answer (Gmail and Zendesk connected and used by
+  // two tafs, four apps to connect), the one the store's captures serve, so the two pages can be held row by row.
+  fake.state.appsAnswer = JSON.parse(readFileSync(new URL("../../contracts/connect-apps-sample/en.json", import.meta.url), "utf8")).answer;
   // Setup's job and notes, as the iPad's sample has them for Support replies; the others' jobs by name.
   fake.state.tafsList = { removing: [], tafs: SAMPLE.map(([name, id]) => ({ id, name, job: name === "Support replies"
     ? "Answer support tickets the same day. Promises of a refund, a discount or a replacement wait for you. Never send a customer's details to anyone else."

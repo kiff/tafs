@@ -633,6 +633,8 @@ export function handler(state) {
         await new Promise((r) => setTimeout(r, 800));
         return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", "connect-apps.json"), "utf8")).answer);
       }
+      // A capture may serve another answer of tafs cloud's for the first page: the store's sample, which the iPad's shows.
+      if (state.appsAnswer && !q.get("cursor") && !(q.get("q") ?? "").trim()) return json(res, 200, structuredClone(state.appsAnswer));
       const file = q.get("cursor") ? (q.get("provider") === "p" && q.get("cursor") === "cur_2" ? "connect-apps-next.json" : null) : (q.get("q") ?? "").trim() ? "connect-apps-search.json" : "connect-apps.json";
       if (!file) return json(res, 400, { error: "bad_cursor" });
       return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", file), "utf8")).answer);
