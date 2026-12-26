@@ -1,0 +1,1 @@
+- **iPhone and iPad: a change to a taf you have says so above the yes.** Its card is headed "A change to {taf}" when tafs cloud says it compared it with the version that runs, shows only what changes, and never says the heading twice; where the two versions couldn't be compared, the card says so and offers no yes. ([docs/chat.md](../docs/chat.md))
