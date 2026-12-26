@@ -51,7 +51,7 @@ final class ChangeCardYesElsewhereTests: XCTestCase {
         XCTAssertEqual(model.knobCardsWaiting, [id], "version 8 is the draft and 7 is live: it still waits")
 
         // A yes on the phone installed version 8: the dial says so, and nothing waits any more.
-        StubProtocol.responses["GET " + knobPath] = (200, #"{"version":8,"wakes":["Weekdays at 09:00"]}"#)
+        StubProtocol.responses["GET " + knobPath] = (200, #"{"version":8,"wakes":[]}"#)
         await model.loadKnob(id)
         XCTAssertEqual(model.knobCardsWaiting, [], "live at its own version")
         XCTAssertFalse(model.cardWaitsForItsAnswer)
