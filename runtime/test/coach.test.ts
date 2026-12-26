@@ -1322,6 +1322,10 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     const ref = w.agents.notified.get(task.json.run)!.ref;
     Object.assign(w.agents.runs.find((r) => r.id === task.json.run)!, { status: "COMPLETED", output: "Refunded order 42. It was 30 EUR. Nothing else was due." });
     expect((await w.send("POST", "/v1/runs/ended", { run: task.json.run, agent: RAE, status: "COMPLETED", ref: "bm8.unknown" })).body).toEqual({ taken: false });
+    // Another run of the same taf, under the ref of this one: its end isn't this task's.
+    const other = await w.agents.api.startRun(T, RAE, "Something else");
+    w.agents.runs.find((r) => r.id === other.id)!.status = "COMPLETED";
+    expect((await w.send("POST", "/v1/runs/ended", { run: other.id, agent: RAE, status: "COMPLETED", ref })).body).toEqual({ taken: false });
     expect((await w.send("POST", "/v1/runs/ended", { run: task.json.run, agent: RAE, status: "COMPLETED", ref })).body).toEqual({ taken: true });
     const steered = w.agents.runs.find((r) => r.id === coachRun.id)!.steering!;
     expect(steered.at(-1)!.text).toBe(`[taf Refunds run ${task.json.run} ended: Refund order 42] It finished. answer: "Refunded order 42. It was 30 EUR."`);

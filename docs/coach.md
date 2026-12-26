@@ -1436,7 +1436,8 @@ tool refuses most of these before anybody sees the card; both read the same case
 The taf goes by what was approved, and never by a `first` its result's check names (`makeTaf`). Its first run is its schedule
 fired once, off or on, and Coach hears of it twice. In the result's own answer (`first_run`): it's at work, or it looked and
 nothing is there, or it didn't begin and why. And when it ends, in the same chat, with the taf's answer whole, up to 4,000
-characters, since its person asked to have it then (`toldFiring`, the same way as [Start](chat.md#the-start-card)).
+characters, since its person asked to have it then (`toldFiring`, the same way as [Start](chat.md#the-start-card)). What
+tells its end is kept before anything is fired: where it can't be, nothing runs, and that's what Coach is told.
 
 **Whose idea each was** stands before it: "Coach's suggestion: Weekdays at 09:00 · …", unless the words Coach gives as the
 approval's `asked` are ones that the person typed in that chat before the card (`withSuggestions`, the same rule as for a tool).
