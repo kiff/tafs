@@ -680,8 +680,12 @@ the taf's id (`taf_id`), never words, names or amounts:
 
 A held call and its answer already arrive this way (`hold_id`, `answered`). The phone reads again
 what the kind names, with its own session, so a person who may not see the taf learns nothing from
-the push. The same change is told at most once every few seconds. While the app is open it also reads
-again when it comes to the front, which covers a push that came late or not at all.
+the push. Coach's own id counts as a taf's here: on Android a `taf` change for it reads Coach's open
+chat again, as a taf's open chat is read; the iPhone and iPad read only the list for it so far. The
+same change is told at most once every few seconds. While the app is open it also reads
+again when it comes to the front, which covers a push that came late or not at all. On Android a chat
+that stands open also looks again by itself each minute while the app is in front, for a phone that
+hears no live update (no push address, or alerts said no).
 
 A chat is one person's, so what ends in it is told to that person's phones alone (`tellOwnChange` in
 `runtime/src/cloud/handler.ts`), and each time: two cards that end in the same second are told twice.

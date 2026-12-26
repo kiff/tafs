@@ -4,7 +4,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -44,5 +47,14 @@ class CoachChoiceSelectedTest {
     compose.onNodeWithText("Order for me").assertIsNotSelected()
     compose.onNodeWithText("Every week").assert(role(Role.Checkbox)).performClick()
     compose.onNodeWithText("Every week").assertIsSelected()
+  }
+
+  @Test fun aQuestionWithNoChoiceStandsOpenToTypeIn() {
+    Res.install(bot.tafs.app.design.AndroidWords(ApplicationProvider.getApplicationContext()))
+    val card = SetupComponent(type = "questions", id = "q2", questions = listOf(SetupQuestion("address", "Where should the pens be delivered?")))
+    compose.setContent { TafsTheme { QuestionsCard(card, null, null) { _, _, _ -> } } }
+    compose.onNodeWithText("Something else…").assertDoesNotExist()
+    compose.onNode(hasSetTextAction()).assertExists().performTextInput("1 Rue de Test")
+    compose.onNodeWithText("Send answers").assertIsEnabled()
   }
 }

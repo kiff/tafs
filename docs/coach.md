@@ -291,7 +291,7 @@ those services, and the phone signs there. A card speaks for itself: Coach's mes
 | `steps` | The plan: the work ahead, each step pending, active, done, failed or skipped. It keeps its steps; only their status changes. A step whose call was refused or failed is failed, never done; one the owner declined is skipped; one waiting on the owner stays active. The rules give a read tool the call count its Card line will have, never "no limit" |
 | `notice` | Something to know |
 | `confirm` | A choice between a few answers. One that names a taf in `starts` is its [Start card](chat.md#the-start-card), in tafs cloud's words |
-| `questions` | Several questions at once, every word Coach's. The app adds "Something else…" under each, and "Chat about this" |
+| `questions` | Several questions at once, every word Coach's. The app adds "Something else…" under each, and "Chat about this". A question with no choice is what only its person can type (an address): its box stands open, with no "Something else…" to press (Android first; the other apps in their next versions) |
 | `approval` | A connection or a Card for the owner to approve, with planque's own text and KIFF's draft |
 | `sign_in` | The vendor's sign-in page, for a connection the owner approved |
 | `result` | The hand-over: a new taf to start, or a taf's new version to try |
@@ -453,6 +453,12 @@ and proposes the fix as a version; it never retries the delivery itself, which i
 on the taf's page (`docs/reliability.md`, "The taf's own places").
 
 ## Approving: tafs cloud decides
+
+**What the taf is for stands over what's signed.** A draft may carry the taf's job (KIFF's `job`), signed with its version and
+quoted in KIFF's `card_title`. On Android every card that shows a draft's lines heads them with that title, or with the job
+alone, quoted, where the title doesn't read; and where a job is signed that neither puts before the person, the card says it
+couldn't be read, with Try again, and Approve waits. A computer's ask in Needs you is headed by the same title already, so it
+isn't said twice there. The iPhone, the iPad and the computers head the card by its name for now.
 
 **A no ends the approval, not only its card** (`withdrawRefused`). **Decline** on an approval card, or its old form as a
 message, withdraws the Card draft at KIFF with the person's own session first, and only then does Coach hear it. So no

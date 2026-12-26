@@ -482,10 +482,27 @@ data class AgentDraft(
   @SerialName("category_lines") @Serializable(with = DraftLines::class) val lines: List<DraftLine>? = null,
   /** KIFF's own title for the draft, in the reader's words (`card_title`): what a computer's ask for it is headed by. */
   @SerialName("card_title") val cardTitle: String? = null,
+  /** What the taf is for, as its person signs it with this version (`job`), and quoted in [cardTitle]. None where it says nothing. */
+  val job: String? = null,
   /** What confirming it also connects, as KIFF keeps it with the draft (`connections`): each one is said by a line of KIFF's. */
   val connections: List<kotlinx.serialization.json.JsonElement>? = null,
 ) {
   val confirmed: Boolean get() = status == "confirmed"
+
+  /** KIFF's title as it's drawn over the lines, cleaned as every served line is; none where it sends none or none that reads. */
+  val shownTitle: String?
+    get() = cardTitle?.let { KiffMapping.visible(it).trim() }?.takeIf { KiffMapping.shows(it) }
+
+  /**
+   * A job is signed with this version and its words can't be put before the person: KIFF's title, which quotes it, doesn't read,
+   * and neither does the job itself. Approve waits then, since a yes would sign what the taf is for unseen.
+   */
+  val jobUnshown: Boolean
+    get() = !job.isNullOrBlank() && shownTitle == null && !KiffMapping.shows(KiffMapping.visible(job).trim())
+
+  /** What heads the lines: KIFF's title, or, where its title doesn't read, the job alone, quoted. */
+  val headline: String?
+    get() = shownTitle ?: job?.let { KiffMapping.visible(it).trim() }?.takeIf { KiffMapping.shows(it) }?.let { "“$it”" }
 
   /**
    * A connection the draft makes without KIFF's line for it: fewer "connection" lines than connections, or no lines at all. A

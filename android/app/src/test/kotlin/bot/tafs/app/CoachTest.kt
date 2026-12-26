@@ -349,6 +349,19 @@ class CoachTest {
     assertNull(QuestionSelection().toggleOwn(mode).write(mode, "   ").answer(mode))
   }
 
+  @Test fun aQuestionWithNoChoiceIsTypedWithNothingToOpenFirst() {
+    val address = SetupQuestion("address", "Where should it be delivered?")
+    var s = QuestionSelection()
+    assertTrue("its box stands with nothing pressed", s.writes(address))
+    assertFalse("a question with choices waits for Something else…", s.writes(mode))
+    assertNull("an empty box is no answer", s.answer(address))
+    assertFalse(s.complete(listOf(address)))
+    s = s.write(address, "  1 Rue de Test, 75001 Paris  ")
+    assertEquals(QuestionAnswers.Answer.Own("1 Rue de Test, 75001 Paris"), s.answer(address))
+    assertTrue(s.complete(listOf(address)))
+    assertEquals("""{"address":{"own":"1 Rue de Test, 75001 Paris"}}""", s.message(listOf(address)))
+  }
+
   @Test fun theCardSendsOnlyOnceEveryQuestionIsAnswered() {
     val questions = listOf(mode, which)
     var s = QuestionSelection().pick(mode, "test")
