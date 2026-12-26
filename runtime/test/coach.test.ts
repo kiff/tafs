@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { COACH_CARDS, COACH_LINES, COACH_LISTED, COACH_TOOL_GROUPS, COACH_WITH_JOB, coachCardHeld, coachCardsDraft, coachFirstConsent, coachListed, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
 import { startDrive } from "../src/cloud/drive.js";
 import { AgentsError } from "../src/cloud/agents.js";
-import { coachTool, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced } from "../src/cloud/handler.js";
+import { coachTool, knobCardOf, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced } from "../src/cloud/handler.js";
 import { COACH_TOOLS } from "../src/cloud/setupdef.js";
 import { readLabels, saveLabels } from "../src/cloud/labels.js";
 import { readMissions } from "../src/cloud/missions.js";
@@ -1153,6 +1153,56 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(await marked()).toEqual([2]);
     versions.push({ ...versions.find((v) => v.n === 2)!, n: 4 });
     expect(await marked()).toEqual([4]);
+  });
+
+  // "Make it Tuesday", then "no, leave it on Monday": the second change does what runs, so nothing is left to say yes to, and
+  // the first isn't asked for any more. Its person would else be sent to a card with no yes on it.
+  it("a change put back to what runs has no card, and ends the wait of the one before it", async () => {
+    const w = world(), on = (day: string) => w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "weekly", days: [day], at: "09:00" }] });
+    const marked = async () => ((await w.tool("tafs_state")).json.tafs.find((t: { id: string }) => t.id === RAE).versions as Array<{ n: number; yes_on_its_card?: true }>).flatMap((v) => v.yes_on_its_card ? [v.n] : []);
+    const key = `${T}|${RAE}`;
+    const live = (await on("mon")).json.version as number;
+    w.agents.versions.set(key, w.agents.versions.get(key)!.map((v) => ({ ...v, live: v.n === live })));
+    w.tafs.held.set(`${T}#${RAE}`, { ...w.tafs.held.get(`${T}#${RAE}`)!, knobApplied: live });
+
+    const tuesday = (await on("tue")).json;
+    expect(tuesday.next).toContain(`version: ${live + 1}, taf_id: "${RAE}"}: its yes is on that card`);
+    expect(await marked()).toEqual([live + 1]);
+
+    const monday = await on("mon");
+    // No version in the answer, so tafs cloud puts no card in the chat for it either.
+    expect(monday.json).not.toHaveProperty("version");
+    expect(knobCardOf(monday.text)).toBeUndefined();
+    expect(monday.json.next).toContain("runs so already. Say so, show no card");
+    expect(monday.json.next).toContain(`nothing of it was installed: version ${live + 1}`);
+    expect(monday.json.next).not.toContain("its yes is on that card");
+    expect(await marked()).toEqual([]);
+    // The install call says the same of it, and sends nobody to finish what changes nothing.
+    const said = (await w.tool("version_install", { taf: RAE, n: live + 2 })).json;
+    expect(said).toMatchObject({ installed: false, next: monday.json.next });
+    expect(said).not.toHaveProperty("say");
+
+    // A change made after it waits as any other does.
+    expect((await on("wed")).json).toMatchObject({ version: live + 3, next: expect.stringContaining(`version: ${live + 3}`) });
+    expect(await marked()).toEqual([live + 3]);
+  });
+
+  it("says when it can't tell yet whether a change waits: what runs wasn't read, or another version is being installed", async () => {
+    const w = world(), key = `${T}|${RAE}`, on = async (day: string) => (await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "weekly", days: [day], at: "09:00" }] })).json;
+    const live = (await on("mon")).version as number;
+    w.agents.versions.set(key, w.agents.versions.get(key)!.map((v) => ({ ...v, live: v.n === live })));
+    w.tafs.held.set(`${T}#${RAE}`, { ...w.tafs.held.get(`${T}#${RAE}`)!, knobApplied: live });
+    await on("tue");
+    w.agents.switching.set(key, { n: live + 1, at: "2026-10-16T12:00:00Z" });
+    expect(await on("mon")).toMatchObject({ version: live + 2, next: expect.stringContaining(`version ${live + 1} is being installed now`) });
+    w.agents.switching.delete(key);
+
+    // The read after the version is made is the one that fails: it's made, and nothing is said of what runs.
+    const { versions, createVersion } = w.agents.api;
+    let made = false;
+    w.agents.api.createVersion = async (...a) => { const r = await createVersion(...a); made = true; return r; };
+    w.agents.api.versions = async (...a) => { if (made) throw new Error("no answer"); return versions(...a); };
+    expect(await on("mon")).toMatchObject({ version: live + 3, next: expect.stringContaining("couldn't be read just now: read tafs_state") });
   });
 
   // KIFF keeps the words a tool had when Coach's tools were connected, so what each answer says is what reaches everybody.

@@ -5752,6 +5752,13 @@ const dialAlone = (taf: Taf, n: number) => !!taf.knobs?.[String(n)] && !taf.knob
 /** Whether a version was installed once: it holds the Cards it ran under, or the hours it left with. Going back from it isn't a change that waits. */
 const ranBefore = (taf: Taf, v: AgentVersion) => !!v.cards?.length || taf.knobs?.[String(v.n)]?.kept === true;
 
+/** Whether a version newer than the live one does what that one does, by its dial alone: a change that its person took back. */
+function putsBack(taf: Taf, versions: AgentVersion[] | undefined, n: number): boolean {
+  const live = versions?.find((v) => v.live)?.n, v = versions?.find((x) => x.n === n);
+  return live !== undefined && n > live && !!v && !taf.withdrawn?.includes(n) && !ranBefore(taf, v) && !versionDraft(taf, v)
+    && dialAlone(taf, n) && sameDial(taf.knobs?.[String(n)], taf.knobs?.[String(live)]);
+}
+
 /**
  * Whether a version waits for its person's yes, whatever it changes: newer than the one that runs, never installed, not
  * turned down. One that does what the live one does, by its dial alone, waits for nothing. A version of a taf that runs
@@ -5764,15 +5771,42 @@ function waitsForYes(taf: Taf, versions: AgentVersion[] | undefined, n: number):
   return live !== undefined && !!v && !versionDraft(taf, v) && !dialAlone(taf, n);
 }
 
-/** The newest version that waits for its person's yes, whatever it changes: the one whose card in the chat holds it, and installs it. */
+/**
+ * The newest version that waits for its person's yes, whatever it changes: the one whose card in the chat holds it, and
+ * installs it. Each version builds on those before it, so one that puts everything back ends their wait.
+ */
 function pendingVersion(taf: Taf, versions: AgentVersion[] | undefined): number | undefined {
   const all = versions?.map((v) => v.n) ?? Object.keys(taf.knobs ?? {}).map(Number);
-  return all.filter((n) => waitsForYes(taf, versions, n)).sort((a, b) => b - a)[0];
+  const back = Math.max(0, ...all.filter((n) => putsBack(taf, versions, n)));
+  return all.filter((n) => n > back && waitsForYes(taf, versions, n)).sort((a, b) => b - a)[0];
 }
 
 /** What Coach does with a version whose yes is on its card: shows the card. Nothing of Coach's installs it, so no call of its own waits beside it. */
 const showItsCard = (taf: Taf, n: number) => `show {type: "knob", version: ${n}, taf_id: "${taf.id}"}: its yes is on that card, and installs it. ` +
   "Call nothing more for it: tafs tells you once it's live, and names any card still to show";
+
+/** What Coach does with a version that puts back what runs: nothing, and it says which changes wait no more. */
+function runsSoAlready(taf: Taf, versions: AgentVersion[], n: number): string {
+  const over = versions.map((v) => v.n).filter((k) => k < n && waitsForYes(taf, versions, k));
+  return `nothing waits for a yes: ${taf.name} runs so already. Say so, show no card and call nothing more for it` +
+    (over.length ? `. What waited before is over, and nothing of it was installed: version ${over.join(", ")}` : "");
+}
+
+/**
+ * What Coach is told of the version it just drafted. Its `version` puts the card in the chat (knobCardOf), so an answer
+ * with nothing to say yes to has none.
+ */
+async function drafted(tenant: string, id: string, n: number, deps: Deps): Promise<{ version?: number; next: string }> {
+  const [taf, state] = await Promise.all([deps.tafs.get(tenant, id), deps.agents.versions(tenant, id)]).catch((err) => {
+    console.error(`what waits after version ${n} of ${id} not read:`, errorKind(err));
+    return [undefined, undefined] as const;
+  });
+  if (!taf || !state) return { version: n, next: `whether version ${n} changes anything couldn't be read just now: read tafs_state, and show its card once it's marked yes_on_its_card` };
+  const pending = pendingVersion(taf, state.versions);
+  if (pending !== undefined) return { version: n, next: showItsCard(taf, pending) };
+  if (state.switching) return { version: n, next: `version ${state.switching.n} is being installed now: once it's live read tafs_state, and show version ${n}'s card if it's marked yes_on_its_card` };
+  return { next: runsSoAlready(taf, state.versions, n) };
+}
 
 /** Whether the card of a version made from Coach's words carries its yes, or says that it's live: not where its Cards are signed too, nor once its person went back from it. */
 function yesOnCard(taf: Taf, versions: AgentVersion[] | undefined, n: number): boolean {
@@ -17520,8 +17554,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       if (taf.job === SETUP_JOB) throw new ToolRefusal("Setup has no results of its own");
       try {
         const made = await dialVersion({ results: all }, { tenantID: call.tenant, subject: call.person?.subject ?? call.coach, apiKey: false, agentID: "", capabilities: [] }, taf, deps);
-        return { taf: taf.name, taf_id: taf.id, version: made.version, words: made.words,
-          next: showItsCard(taf, made.version) };
+        return { taf: taf.name, taf_id: taf.id, words: made.words, ...(await drafted(call.tenant, taf.id, made.version, deps)) };
       } catch (err) {
         if (err instanceof HTTPError) throw new ToolRefusal(err.message);
         throw err;
@@ -17587,8 +17620,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       const made = await dialVersion(args, { tenantID: call.tenant, subject: call.person?.subject ?? call.coach, apiKey: false, agentID: "", capabilities: [] }, taf, deps, undefined, await coachChat(call, deps));
       // What its check reads, as the version stored it: what Coach tells the owner about the check, never what it meant to set.
       const stored = (await deps.tafs.get(call.tenant, taf.id))?.knobs?.[String(made.version)]?.check;
-      return { taf: taf.name, taf_id: taf.id, version: made.version, words: made.words, check_reads: stored?.tool ?? null,
-        next: showItsCard(taf, made.version) };
+      return { taf: taf.name, taf_id: taf.id, words: made.words, check_reads: stored?.tool ?? null, ...(await drafted(call.tenant, taf.id, made.version, deps)) };
     } catch (err) {
       if (err instanceof HTTPError) throw new ToolRefusal(err.message);
       throw err;
@@ -17628,6 +17660,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       return { taf: taf.name, version: n, installed: false, waiting_for: waitsForDraft(state.switching) ? "the owner to confirm its Card in tafs" : "its runs to stop" };
     }
     if (pendingVersion(taf, state.versions) === n) return { taf: taf.name, taf_id: taf.id, version: n, installed: false, next: showItsCard(taf, n) };
+    if (putsBack(taf, state.versions, n)) return { taf: taf.name, taf_id: taf.id, installed: false, next: runsSoAlready(taf, state.versions, n) };
     return { taf: taf.name, version: n, installed: false, say: `Open ${taf.name} in tafs to finish installing version ${n}.` };
   }
   throw new ToolRefusal(`there is no tool ${name}`);

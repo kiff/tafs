@@ -6461,6 +6461,19 @@ describe("a change to a taf that runs, above its yes", () => {
     expect((await go("POST", `versions/${n}/live`)).status).toBe(200);
   });
 
+  it("draws no yes once the change is put back to what runs, and draws the next one", async () => {
+    const { w, at, draws, go, n } = await dialled();
+    at([1, false], [n, true]);
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, knobApplied: n });
+    const later = (await go("PUT", "knob", { ...HOURS, wakes: [{ kind: "schedule", form: "weekdays", at: "11:00" }] })).body.version as number;
+    expect(await draws()).toMatchObject({ version: later });
+    const back = (await go("PUT", "knob", HOURS)).body.version as number;
+    expect(back).toBeGreaterThan(later);
+    expect(await draws()).toBeNull();
+    const next = (await go("PUT", "knob", { ...HOURS, wakes: [{ kind: "schedule", form: "weekdays", at: "12:00" }] })).body.version as number;
+    expect(await draws()).toMatchObject({ version: next });
+  });
+
   it("holds a yes to the version that the app says it was shown against", async () => {
     const { go, n } = await dialled();
     expect(await go("POST", `versions/${n}/live`, { against: 7 })).toMatchObject({ status: 409, body: { code: "change_moved" } });
