@@ -8968,6 +8968,13 @@ final class AppModel: ObservableObject {
         if let tafID, change == "taf" || change == "knock" || change == "taf_chat", chats[tafID] != nil { await loadChat(tafID) }
         // Its work too, where its page has read it.
         if let tafID, change == "taf", works[tafID] != nil { await loadWork(tafID) }
+        // Coach isn't in Home's list: its own id reads its chat again where it has been read, and the dial of each change card
+        // waiting there, so a card answered on another device loses its buttons here at once (docs/approvals.md, "Live updates").
+        if change == "taf" || change == "taf_chat", let id = cloudTafID, id == setupTaf?.id,
+           !setupThread.messages.isEmpty || !setupThread.components.isEmpty {
+            await loadSetupThread()
+            for taf in knobCardsWaiting { await loadKnob(taf) }
+        }
     }
 
     // MARK: A taf's work (docs/reliability.md)
