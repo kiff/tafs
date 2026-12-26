@@ -219,6 +219,19 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertEqual(model.purchaseConfirm, PurchaseConfirm(item: "solo_plus", waiting: true, words: "You'll move to Solo Plus on 3 Jan."))
     }
 
+    /// While KIFF hasn't marked the plan, the confirmation reads KIFF's offering after every one of its waits before it says
+    /// "not added": it never gives up after one read.
+    func testTheConfirmationReadsAgainAfterEachWaitBeforeSayingNotAdded() async throws {
+        let (model, plus) = try await buying(Self.noPlan, then: Self.noPlan)
+        model.confirmWaits = [0, 0, 0]
+        _ = await model.subscribe(plus)
+        let offering = { StubProtocol.sent.filter { $0.url?.path == "/v1/offering" }.count }
+        let before = offering()
+        await model.awaitPurchaseConfirmed()
+        XCTAssertGreaterThanOrEqual(offering() - before, 3, "one read after each of the three waits")
+        XCTAssertEqual(model.purchaseConfirm?.notAdded, true)
+    }
+
     /// Cancelled at the App Store: no confirmation, and Choose a plan stays.
     func testACancelledPurchaseConfirmsNothing() async throws {
         let (model, _) = try await model(Self.noPlan)
