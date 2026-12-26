@@ -987,7 +987,9 @@ unchecked: sites that can't be read, or haven't been read since this began, send
 (`sites_unread`), saying to try again, or to have the owner open the taf once.
 
 Once tafs cloud answers with the version, Coach closes in one sentence: the
-version is ready to try, then to install from Versions. An approval carries only its grant and draft: its words are planque's and KIFF's, never Coach's.
+version is ready to try, and its yes is on its card in the chat: the same card a dial change has
+(`{type: "knob", taf_id, version}`), with what changes and when it works. A version whose Cards are signed too, and an
+app that draws no yes there yet, have the card that opens Versions ([api.md](api.md)). An approval carries only its grant and draft: its words are planque's and KIFF's, never Coach's.
 When the owner installs a version, tafs cloud tells the owner's Coach (`[taf <name> version N
 live]`): the app shows "The change to {taf} is on." in Coach's chat at once, in the language of the app that
 installed it and with no version's number, and Coach reads its own line, with the number, on its next turn. For a version Coach made, Coach ends the improvement's plan. Any other install says
