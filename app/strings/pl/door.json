@@ -101,7 +101,7 @@
   "door.do_it.title": "Powiedz {taf}, co ma zrobić",
   "door.do_it.title_your_taf": "Powiedz swojemu tafowi, co ma zrobić",
   "door.do_it_button": "Wykonaj",
-  "door.door_dial": "Pokrętło drzwi",
+  "door.door_dial": "Drzwi",
   "door.door_removed": "Te drzwi zostały usunięte.",
   "door.doors_turn_pick_press_open": "Drzwi · obróć, aby wybrać, naciśnij, aby otworzyć",
   "door.footer": "Każdy może pisać do drzwi. Tylko osoby, które powiążesz, mogą zlecać pracę {taf}, a o reszcie decyduje jego Card.",

@@ -613,6 +613,7 @@ describe("tafs cloud", () => {
     expect(de.suggestions.words).toBe("Vorschläge erscheinen in einem neuen Gespräch mit Coach, bis das Konto seinen ersten taf hat.");
     expect((await call(w, "GET", "/v1/me/suggestions", { token: "ana", headers: { "Accept-Language": "pl" } })).body.suggestions.words).toBe("Sugestie pojawiają się w nowej rozmowie z Coachem, dopóki konto nie ma pierwszego tafa.");
     // The setting: read by anyone, turned off by a manager, for good.
+    contract("suggestions", "GET /v1/me/suggestions on an account with no taf at work: they show, and why, in words.", (await call(w, "GET", "/v1/me/suggestions", { token: "ana" })).body);
     expect((await call(w, "GET", "/v1/me/suggestions", { token: "ana" })).body).toEqual({ suggestions: { show: true, reason: "on", words: "Suggestions show in a new conversation with Coach until the account's first taf is live." } });
     expect((await call(w, "PUT", "/v1/me/suggestions", { token: "ana", body: { show: "no" } })).status).toBe(400);
     expect((await call(w, "PUT", "/v1/me/suggestions", { token: "key_rae", body: { show: false } })).status).toBe(403);
@@ -849,6 +850,7 @@ describe("tafs cloud", () => {
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({ taf: RAE, time_zone: "UTC", summary: { status: "working" }, counts: { working: 1 } });
     expect(r.body.requests).toHaveLength(1);
+    contract("taf-work", "GET /v1/tafs/{id}/work, a taf's work for its page, with one request at work.", r.body);
   });
 
   it("reads each run's credits alongside the taf's runs, not after, and puts the line on its row", async () => {
@@ -906,6 +908,7 @@ describe("tafs cloud", () => {
     await w.agents.api.createSchedule("t_acme", { ...fu, id: "fu-other", agent: "someone_else" });
     const knob = await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana" });
     expect(knob.body.wakes.filter((x: { kind: string }) => x.kind === "follow_up").map((x: { follow_up: string }) => x.follow_up)).toEqual(["fu-1"]);
+    contract("taf-dial", "GET /v1/tafs/{id}/knob, a taf's dial: what wakes it, with one follow-up it set itself.", knob.body);
     expect((await call(w, "DELETE", `/v1/tafs/${RAE}/follow-ups/fu-other`, { token: "ana" })).status).toBe(404);
     expect((await call(w, "DELETE", `/v1/tafs/${RAE}/follow-ups/${RAE}`, { token: "ana" })).status).toBe(404);
     const del = await call(w, "DELETE", `/v1/tafs/${RAE}/follow-ups/fu-1`, { token: "ana" });
@@ -6392,6 +6395,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((r.body.versions as Array<{ n: number; live: boolean }>).map((v) => [v.n, v.live])).toEqual([[1, true], [2, false]]);
     // Who made each, in words: the apps keep no copy.
     expect((r.body.versions as Array<{ by_words?: string }>).map((v) => v.by_words)).toEqual(["By Coach mode", "By Coach mode"]);
+    contract("taf-versions", "GET /v1/tafs/{id}/versions, oldest first: the live one, and one ready to install.", r.body);
   });
 
   // On an Arabic screen the versions sheet read "As it was set up" and "By Coach mode" in English: tafs cloud served
@@ -13530,6 +13534,7 @@ describe("the calendar (kiff/tafs#534)", () => {
       events: [{ taf: RAE, name: "Rae", color: 0, kind: "schedule", at: "2026-11-06T08:00:00Z", day: "2026-11-06", time: "09:00", minute: 540, words: "Every day at 09:00", count: 1 }],
       days: ["2026-11-06"], more: false, halted: false, words: "1 to come",
     });
+    contract("calendar", "GET /v1/calendar for two days, in Paris: one taf's scheduled work to come, at its hour in the account's zone and in words.", r.body);
     // Someone KIFF says may not use or oversee the taf sees none of its work.
     w.account.access = { rae: { use: false, oversee: false, manage: false } };
     const none = await call(w, "GET", "/v1/calendar", { token: "ana_paris", query: "from=2026-11-05&to=2026-11-06" });
@@ -14265,6 +14270,7 @@ describe("reporting a payment the owner didn't expect (Q26)", () => {
     expect(Object.values(await entries(w, "viewer")).every((e) => e.report === undefined)).toBe(true);
     const record = await call(w, "GET", "/v1/record", { token: "ana", query: "q=checkout" });
     expect(record.body.entries.map((e: { report?: unknown }) => e.report)).toEqual([{ trace_id: "tr-pay", at: at(1) }, undefined]);
+    contract("record", "GET /v1/record searched for a word: two calls, a payment that can be reported and one that can't.", record.body);
     // The Record too: no offer for someone who can't manage the account's Cards, though they see the payment.
     const theirs = await call(w, "GET", "/v1/record", { token: "viewer", query: "q=checkout" });
     expect(theirs.body.entries.map((e: { call: ActivityCall }) => e.call.proposal_id)).toContain("p-pay");
@@ -15009,6 +15015,7 @@ describe("GET /v1/brief and Later", () => {
     ]);
     expect(r.body.more).toBeUndefined();
     expect(r.body.credits).toBeUndefined();
+    contract("brief", "GET /v1/brief, Your brief, at 11:00 in Paris: a step that ends before the next brief, so it's urgent, has no Later and says by when in words (`deadline_words`, never the raw `deadline`), and a held call with Later.", r.body);
     const de = await ask("GET", "/v1/brief", { headers: { "accept-language": "de" } });
     expect(de.body.words).toEqual({ title: "Dein Briefing", decisions: "Entscheidungen", done: "Erledigt", rest: "Der Rest" });
     // The deadline in words, in the account's zone (Paris: 14:00) and the reader's language.
