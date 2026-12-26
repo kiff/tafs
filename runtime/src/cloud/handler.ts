@@ -5752,6 +5752,13 @@ const dialAlone = (taf: Taf, n: number) => !!taf.knobs?.[String(n)] && !taf.knob
 /** Whether a version was installed once: it holds the Cards it ran under, or the hours it left with. Going back from it isn't a change that waits. */
 const ranBefore = (taf: Taf, v: AgentVersion) => !!v.cards?.length || taf.knobs?.[String(v.n)]?.kept === true;
 
+/** Whether a version newer than the live one does what that one does, by its dial alone: a change that its person took back. */
+function putsBack(taf: Taf, versions: AgentVersion[] | undefined, n: number): boolean {
+  const live = versions?.find((v) => v.live)?.n, v = versions?.find((x) => x.n === n);
+  return live !== undefined && n > live && !!v && !taf.withdrawn?.includes(n) && !ranBefore(taf, v) && !versionDraft(taf, v)
+    && dialAlone(taf, n) && sameDial(taf.knobs?.[String(n)], taf.knobs?.[String(live)]);
+}
+
 /**
  * Whether a version waits for its person's yes, whatever it changes: newer than the one that runs, never installed, not
  * turned down. One that does what the live one does, by its dial alone, waits for nothing. A version of a taf that runs
@@ -5762,6 +5769,43 @@ function waitsForYes(taf: Taf, versions: AgentVersion[] | undefined, n: number):
   if (taf.withdrawn?.includes(n) || (live !== undefined && n <= live) || (v && ranBefore(taf, v))) return false;
   if (dial && !dial.kept && !sameDial(dial, live !== undefined ? taf.knobs![String(live)] : undefined)) return true;
   return live !== undefined && !!v && !versionDraft(taf, v) && !dialAlone(taf, n);
+}
+
+/**
+ * The newest version that waits for its person's yes, whatever it changes: the one whose card in the chat holds it, and
+ * installs it. Each version builds on those before it, so one that puts everything back ends their wait.
+ */
+function pendingVersion(taf: Taf, versions: AgentVersion[] | undefined): number | undefined {
+  const all = versions?.map((v) => v.n) ?? Object.keys(taf.knobs ?? {}).map(Number);
+  const back = Math.max(0, ...all.filter((n) => putsBack(taf, versions, n)));
+  return all.filter((n) => n > back && waitsForYes(taf, versions, n)).sort((a, b) => b - a)[0];
+}
+
+/** What Coach does with a version whose yes is on its card: shows the card. Nothing of Coach's installs it, so no call of its own waits beside it. */
+const showItsCard = (taf: Taf, n: number) => `show {type: "knob", version: ${n}, taf_id: "${taf.id}"}: its yes is on that card, and installs it. ` +
+  "Call nothing more for it: tafs tells you once it's live, and names any card still to show";
+
+/** What Coach does with a version that puts back what runs: nothing, and it says which changes wait no more. */
+function runsSoAlready(taf: Taf, versions: AgentVersion[], n: number): string {
+  const over = versions.map((v) => v.n).filter((k) => k < n && waitsForYes(taf, versions, k));
+  return `nothing waits for a yes: ${taf.name} runs so already. Say so, show no card and call nothing more for it` +
+    (over.length ? `. What waited before is over, and nothing of it was installed: version ${over.join(", ")}` : "");
+}
+
+/**
+ * What Coach is told of the version it just drafted. Its `version` puts the card in the chat (knobCardOf), so an answer
+ * with nothing to say yes to has none.
+ */
+async function drafted(tenant: string, id: string, n: number, deps: Deps): Promise<{ version?: number; next: string }> {
+  const [taf, state] = await Promise.all([deps.tafs.get(tenant, id), deps.agents.versions(tenant, id)]).catch((err) => {
+    console.error(`what waits after version ${n} of ${id} not read:`, errorKind(err));
+    return [undefined, undefined] as const;
+  });
+  if (!taf || !state) return { version: n, next: `whether version ${n} changes anything couldn't be read just now: read tafs_state, and show its card once it's marked yes_on_its_card` };
+  const pending = pendingVersion(taf, state.versions);
+  if (pending !== undefined) return { version: n, next: showItsCard(taf, pending) };
+  if (state.switching) return { version: n, next: `version ${state.switching.n} is being installed now: once it's live read tafs_state, and show version ${n}'s card if it's marked yes_on_its_card` };
+  return { next: runsSoAlready(taf, state.versions, n) };
 }
 
 /** Whether the card of a version made from Coach's words carries its yes, or says that it's live: not where its Cards are signed too, nor once its person went back from it. */
@@ -11308,8 +11352,7 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
   const followUps = await deps.agents.listSchedules(me.tenantID, taf.id)
     .then((all) => all.filter((s) => s.follow_up && s.id.startsWith("fu-") && s.enabled && s.at && Date.parse(s.at) > now.getTime()), () => []);
   // The newest version that waits for the owner, whatever it changes: the card in the chat draws its yes from here.
-  const newer = versions?.map((v) => v.n) ?? Object.keys(taf.knobs ?? {}).map(Number);
-  const pending = newer.filter((n) => waitsForYes(taf, versions, n)).sort((a, b) => b - a)[0];
+  const pending = pendingVersion(taf, versions);
   // ?version=N shows a dial change not yet live, so the next − or + builds on it instead of on the live dial.
   const asked = new URLSearchParams(event.rawQueryString ?? "").get("version");
   const shown = asked !== null ? Number(asked) : undefined;
@@ -17266,7 +17309,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
           // Its doors: results are where what came in through a door is answered, so a taf with none has none.
           Promise.resolve(doorsBy.get(t.id)),
         ]);
-        const live = state.versions.find((v) => v.live);
+        const live = state.versions.find((v) => v.live), pending = pendingVersion(t, state.versions);
         const does = summaryLine(knownPurpose(t, jobMaybe(t)) ?? "", MAX_SUMMARY);
         return {
           // What it's for, as the apps say it: Coach looks here for one that fits before it offers a new taf.
@@ -17289,7 +17332,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
           ...(live ? {} : { runs_on: "the definition it was made with: no numbered version is live yet" }),
           // Withdrawn versions (made by mistake) are never listed; the one the owner is trying says so.
           versions: state.versions.filter((v) => !t.withdrawn?.includes(v.n))
-            .map((v) => ({ n: v.n, note: v.note, live: v.live, created: zoned(v.created, zone), ...(trial?.n === v.n ? { trying: true } : {}) })),
+            .map((v) => ({ n: v.n, note: v.note, live: v.live, created: zoned(v.created, zone), ...(v.n === pending ? { yes_on_its_card: true } : {}), ...(trial?.n === v.n ? { trying: true } : {}) })),
           ...(trial && !t.withdrawn?.includes(trial.n) ? { trying: trial.n } : {}),
           ...(state.switching ? { switching: { to: state.switching.n, waiting_for: waitsForDraft(state.switching) ? "the owner to confirm its Card in tafs" : "its runs to stop" } } : {}),
           // Another person's runs show only how they stand, never what they said or used.
@@ -17310,7 +17353,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       // nothing runs this minute; open_runs is only what runs now.
       reading: "A taf with schedule.on true is working on its schedule: say its next run. open_runs lists only what runs this minute; " +
         "last_run is its latest run, ended or not, a question in its chat included, and COMPLETED says that it ended, not that each call went through: " +
-        "how its job went is taf_check's to say, so say nothing of errors before you've read it. A taf with no_door has no door, so nothing it does is a reply through one. " +
+        "how its job went is taf_check's to say, so say nothing of errors before you've read it. A version with yes_on_its_card is installed by that yes: show {type: \"knob\", version, taf_id} and call nothing for it. A taf with no_door has no door, so nothing it does is a reply through one. " +
         "doors is each taf's doors as they stand now: a Slack door listed is made, so never say it waits for approval; say its says line, and its fix when there is one. " +
         "shared_with names the account's other tafs listening on the same channel (others counts those you can't see): each message there wakes each of them, and each run is paid for.",
       // Whether the account keeps a buying profile (docs/buying.md), never a field of it: Coach asks for it before the
@@ -17511,8 +17554,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       if (taf.job === SETUP_JOB) throw new ToolRefusal("Setup has no results of its own");
       try {
         const made = await dialVersion({ results: all }, { tenantID: call.tenant, subject: call.person?.subject ?? call.coach, apiKey: false, agentID: "", capabilities: [] }, taf, deps);
-        return { taf: taf.name, taf_id: taf.id, version: made.version, words: made.words,
-          next: `show {type: "knob", version: ${made.version}, taf_id: "${taf.id}"}, then version_install ${made.version}: the owner confirms it in tafs, and its answer names any card still to show` };
+        return { taf: taf.name, taf_id: taf.id, words: made.words, ...(await drafted(call.tenant, taf.id, made.version, deps)) };
       } catch (err) {
         if (err instanceof HTTPError) throw new ToolRefusal(err.message);
         throw err;
@@ -17570,16 +17612,15 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
         : `the owner opens ${taf.name}'s doors in tafs: they confirm the callers' notice, approve its phone Card with their fingerprint, then claim it; the claim asks them again, and nothing is charged until it goes through. Never say the full number` };
   }
   if (name === "taf_dial") {
-    // Coach's draft of the dial: the taf's next version, nothing running from it. Installing it is
-    // version_install, held for the owner, who sees its rings on the dial's draft.
+    // Coach's draft of the dial: the taf's next version, nothing running from it. Its person installs it by the yes on
+    // its card, where they see its rings on the dial's draft.
     if (may && !may.manage) throw new ToolRefusal(`changing ${taf.name}'s dial is for the people who manage it`);
     if (taf.job === SETUP_JOB) throw new ToolRefusal("Setup has no dial");
     try {
       const made = await dialVersion(args, { tenantID: call.tenant, subject: call.person?.subject ?? call.coach, apiKey: false, agentID: "", capabilities: [] }, taf, deps, undefined, await coachChat(call, deps));
       // What its check reads, as the version stored it: what Coach tells the owner about the check, never what it meant to set.
       const stored = (await deps.tafs.get(call.tenant, taf.id))?.knobs?.[String(made.version)]?.check;
-      return { taf: taf.name, taf_id: taf.id, version: made.version, words: made.words, check_reads: stored?.tool ?? null,
-        next: `show {type: "knob", version: ${made.version}, taf_id: "${taf.id}"}, then version_install ${made.version}: the owner confirms it in tafs, and its answer names any card still to show` };
+      return { taf: taf.name, taf_id: taf.id, words: made.words, check_reads: stored?.tool ?? null, ...(await drafted(call.tenant, taf.id, made.version, deps)) };
     } catch (err) {
       if (err instanceof HTTPError) throw new ToolRefusal(err.message);
       throw err;
@@ -17618,6 +17659,8 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
     if (state.switching?.n === n) {
       return { taf: taf.name, version: n, installed: false, waiting_for: waitsForDraft(state.switching) ? "the owner to confirm its Card in tafs" : "its runs to stop" };
     }
+    if (pendingVersion(taf, state.versions) === n) return { taf: taf.name, taf_id: taf.id, version: n, installed: false, next: showItsCard(taf, n) };
+    if (putsBack(taf, state.versions, n)) return { taf: taf.name, taf_id: taf.id, installed: false, next: runsSoAlready(taf, state.versions, n) };
     return { taf: taf.name, version: n, installed: false, say: `Open ${taf.name} in tafs to finish installing version ${n}.` };
   }
   throw new ToolRefusal(`there is no tool ${name}`);

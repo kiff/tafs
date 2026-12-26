@@ -130,15 +130,19 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("tafs cloud hands one piece of work on twice at most, and never to a taf that already had it");
     expect(flat).toContain("A taf with nothing for the next one says so in its result, and nothing is handed.");
     expect(flat).toContain("When the why is that the work was already handed on twice, nothing is broken");
-    expect(flat).toContain("Draft it with taf_dial (results carries every place; the rest stays as it is), show the knob, then version_install");
+    expect(flat).toContain("Draft it with taf_dial (results carries every place; the rest stays as it is), and show the knob. Its yes is on that card, and installs it: it's one ask, and you call nothing more.");
+    // Under a card that waited for one yes, Coach's own call for the same install was held, and it said that KIFF had refused
+    // it. No guide sends it to that call for a version whose card holds the yes; going back to an earlier one still does.
+    expect(flat).toContain("To install a version that tafs_state marks yes_on_its_card, show its card");
+    expect(flat).toContain("such as an earlier version to go back to: call version_install once");
+    expect(flat.match(/version_install/g)).toHaveLength(2);
     // 17 Dec: the owner installed from the card, KIFF's hold on version_install lapsed, and Coach said the install didn't happen.
-    // The knob's Confirm answers the held install (every app does): one ask, and Needs you lists the held install.
-    expect(flat).toContain("The knob's Confirm answers that install: it's one ask.");
-    expect(flat).toContain("read tafs_state for its live version first, and say what runs from that, never \"the install didn't happen\"");
+    expect(flat).toContain('read tafs_state for the taf\'s live version before saying what runs, never "the install didn\'t happen"');
+    expect(flat).toContain("A version whose card had no yes yet waits: say so, never that it was refused.");
     // Opened from a delivery note: diagnose, propose a version, never retry.
     expect(flat).toContain("read the taf's last request (taf_run) for why");
     expect(flat).toContain("Never retry the delivery yourself: Send again is the owner's, on the taf's page.");
-    expect(flat).toContain("allow 0 calls a day and ask the owner: that means every call waits for the owner's approval, never that it's forbidden. So make the call");
+    expect(flat).toContain("allows 0 calls a day and asks the owner: that means every call waits for the owner's approval, never that it's forbidden. So make the call");
   });
 
   // 21 Nov (the emulator's Moneybird pass): "Use none_until_approved for the draft." reached the owner as a Coach line.
