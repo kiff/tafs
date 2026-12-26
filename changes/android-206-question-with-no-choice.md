@@ -1,2 +1,3 @@
 - Android: a question from Coach that offers no choice, such as a delivery address, shows its box to type in at once, with no "Something else…" to press first ([docs/coach.md](../docs/coach.md)).
 - Android: the open chat with Coach is read again when tafs cloud tells the phone that Coach changed, as a taf's open chat already is ([docs/approvals.md](../docs/approvals.md)).
+- Android: a chat left open reads itself again each minute while tafs is in front, so a line written on another device shows there even on a phone that gets no alerts ([docs/approvals.md](../docs/approvals.md)).

@@ -157,10 +157,21 @@ val LocalComposerLock = androidx.compose.runtime.compositionLocalOf<ComposerLock
 /** The locked box's line, for the screen tests. */
 const val COMPOSER_LOCKED = "composer_locked"
 
+/** How often an open chat looks again by itself: within a minute, which the computers' five at most stays inside. */
+internal const val OPEN_CHAT_LOOK_MS = 60_000L
+
 @Composable
 private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, modifier: Modifier) {
   val taf = state.taf(tafId)
   LaunchedEffect(tafId) { actions.loadChat(tafId) }
+  // A phone with no push address, or whose person said no to alerts, hears no live update: the open chat looks again by itself,
+  // so a line written elsewhere shows within a minute, as on the computers (docs/approvals.md).
+  LaunchedEffect(tafId) {
+    while (true) {
+      kotlinx.coroutines.delay(OPEN_CHAT_LOOK_MS)
+      actions.lookAgain(tafId)
+    }
+  }
   // Talking to the taf (docs/voice.md): never Coach, and only on tafs cloud's word that calls are on.
   val voice = actions.voice?.takeIf { tafId != COACH_CHAT && state.mode == Mode.kiff }
   val voiceUi = voice?.ui?.collectAsState()?.value

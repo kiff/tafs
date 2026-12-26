@@ -3841,6 +3841,16 @@ class AppModel(
     say(tafId, ChatMessage.From.taf, Chat.hello(taf))
   }
 
+  /**
+   * An open chat's own look ([bot.tafs.app.views.OPEN_CHAT_LOOK_MS]): a phone with no push address hears no live update, so
+   * the chat on screen is read again as one would have read it. Only while the app is in front, only for a chat this phone has
+   * open, and only signed in.
+   */
+  suspend fun lookAgain(tafId: String) {
+    if (_state.value.mode != Mode.kiff || !foreground.value || tafId !in _state.value.chats) return
+    readThread(tafId)
+  }
+
   /** planque's read proof for Coach's thread, signed with the device's key and no prompt; none where planque isn't set up here. */
   private suspend fun coachReadProof(): String? {
     val tenant = kiffTenant ?: return null
