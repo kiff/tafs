@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { AgentsError, type PayView, type Run } from "../src/cloud/agents.js";
 import { type Deps, sweepPays, type Taf } from "../src/cloud/handler.js";
 import { ownerWords } from "../src/cloud/improve.js";
-import { PAY_ENDED, PAY_ENDED_CHANGED, PAY_FIRST_MS, PAY_LAST_MS, PAY_LINE_KINDS, PAY_LINES, PAY_LOOK_MS, PAY_PAID_LINES, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, payViewOf, readsNow, shopOf } from "../src/cloud/payoutcome.js";
+import { PAY_ENDED, PAY_ENDED_CHANGED, PAY_FIRST_MS, PAY_LAST_MS, PAY_LINE_KINDS, PAY_LINES, PAY_LOOK_MS, PAY_PAID_LINES, paidLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, payViewOf, readsNow, shopOf } from "../src/cloud/payoutcome.js";
 import { FULL_LANGUAGES, LANGUAGES } from "../src/cloud/words/index.js";
 import { memoryCoach, runSourceOK } from "./fakes.js";
 
@@ -474,5 +474,26 @@ describe("a captured pay's lines with what was paid", () => {
         expect(line.length - i, `${lang} ${kind}: one short sentence`).toBeLessThan(24);
       }
     }
+  });
+});
+
+describe("paidLine: what was paid, said in the person's language", () => {
+  const paid = { amount: 250, scale: 2, currency: "EUR", shop: "Test Pens" };
+  it("names the shop set apart in its direction and the amount as the language writes money", () => {
+    expect(paidLine("en", "captured", paid)).toBe("Bought: \u2068Test Pens\u2069 took the order, and the payment went through. Amount: €2.50.");
+    expect(paidLine("de", "settled", paid)).toBe("Zahlung durchgegangen: \u2068Test Pens\u2069 hat sie erhalten. Betrag: 2,50\u00a0€.");
+  });
+  it("keeps a shop's full stop inside its isolate in Hebrew", () => {
+    const line = paidLine("he", "captured", { ...paid, shop: "Pens & Co." })!;
+    expect(line).toContain("\u2068Pens & Co.\u2069");
+    expect(line.split("\u2068").length - 1).toBe(1);
+  });
+  it("says nothing where KIFF's word can't be said whole, so today's line stands", () => {
+    for (const bad of [undefined, { ...paid, shop: " " }, { ...paid, currency: "eur" }, { ...paid, amount: -1 }, { ...paid, amount: 2.5 }, { ...paid, scale: 9 }]) {
+      expect(paidLine("en", "captured", bad as never), JSON.stringify(bad)).toBeUndefined();
+    }
+  });
+  it("a language without its own lines reads English's", () => {
+    expect(paidLine("dv" as never, "captured", paid)).toMatch(/^Bought: /);
   });
 });

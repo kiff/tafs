@@ -819,6 +819,28 @@ export const PAY_PAID_LINES: Partial<Record<Lang, { captured: string; settled: s
   ur: { captured: "خرید لیا گیا: {s} نے آرڈر لے لیا، اور ادائیگی ہو گئی۔ رقم: {a}۔", settled: "ادائیگی ہو گئی: {s} کو مل گئی۔ رقم: {a}۔" },
 };
 
+/** What KIFF says was paid, beside `money: "captured"` (kiff/agents' pay view): the amount in the currency's smallest unit. */
+export type Paid = { amount: number; scale: number; currency: string; shop: string };
+
+/**
+ * A captured pay's line with what was paid, in the person's language, or undefined where KIFF said nothing usable, so that
+ * today's line stands. The shop's name is set apart in its own direction (U+2068…U+2069), so a name like "Pens & Co." keeps
+ * its full stop where it belongs inside Arabic, Hebrew or Urdu; the amount is written by the language's own money format.
+ */
+export function paidLine(lang: Lang, kind: "captured" | "settled", paid: Paid | undefined): string | undefined {
+  if (!paid || !Number.isSafeInteger(paid.amount) || paid.amount < 0 || !Number.isInteger(paid.scale) || paid.scale < 0 || paid.scale > 4) return undefined;
+  const shop = typeof paid.shop === "string" ? paid.shop.trim() : "";
+  if (!shop || !/^[A-Z]{3}$/.test(paid.currency)) return undefined;
+  let amount: string;
+  try {
+    amount = new Intl.NumberFormat(lang, { style: "currency", currency: paid.currency }).format(paid.amount / 10 ** paid.scale);
+  } catch {
+    return undefined;
+  }
+  const t = (PAY_PAID_LINES[lang] ?? PAY_PAID_LINES.en!)[kind];
+  return t.replace("{s}", () => `\u2068${shop}\u2069`).replace("{a}", () => amount);
+}
+
 /** A pay's fixed line in the account's language, naming the shop, or "the shop" when the checkout names none. */
 export function payLine(line: PayLine, shop: string | undefined, lang: Lang): string {
   const own = PAY_LINES[lang] ?? PAY_LINES.en!;
