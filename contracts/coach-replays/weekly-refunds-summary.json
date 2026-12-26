@@ -1,5 +1,5 @@
 {
-  "about": "A real ask for a weekly summary by email: Coach drafts the change on the dial, and installing it waits for the owner's yes. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "about": "A real ask for a weekly summary by email: Coach drafts the change on the dial, and its card holds the owner's yes, which installs it. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
   "source": "hand-written",
   "state": {
     "tafs": []
@@ -48,7 +48,7 @@
               "Replies to whoever wrote"
             ],
             "check_reads": null,
-            "next": "show {type: \"knob\", version: 3, taf_id: \"taf-aaaa0000000000000000\"}, then version_install 3: the owner confirms it in tafs, and its answer names any card still to show"
+            "next": "show {type: \"knob\", version: 3, taf_id: \"taf-aaaa0000000000000000\"}: its yes is on that card, and installs it. Call nothing more for it: tafs tells you once it's live, and names any card still to show"
           },
           "is_error": false
         }
@@ -56,21 +56,18 @@
     },
     {
       "owner": "Looks good, put it live.",
-      "text": "Waiting for your approval.",
+      "text": "Your yes is on this card.",
       "calls": [
         {
-          "tool": "version_install",
+          "tool": "show",
+          "side": "agents",
           "input": {
-            "taf": "Refunds",
-            "n": 3
+            "type": "knob",
+            "id": "knob-v3",
+            "taf_id": "taf-aaaa0000000000000000",
+            "version": 3
           },
-          "result": {
-            "taf": "Refunds",
-            "version": 3,
-            "installed": false,
-            "say": "Open Refunds in tafs to finish installing version 3."
-          },
-          "is_error": false
+          "result": "shown: knob knob-v3"
         }
       ]
     }
