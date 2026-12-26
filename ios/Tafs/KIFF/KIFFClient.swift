@@ -1700,7 +1700,7 @@ final class KIFFClient {
                 let top: [(Group, [Row])] = Group.allCases.compactMap { g in
                     var rows: [Row] = []
                     for l in lines where l.group == g {
-                        if fold && l.folded { folded.append(l.words); continue }
+                        if fold && l.folded && l.terms.count > 99 { folded.append(l.words); continue }
                         let terms = l.terms.contains { !$0.folded } ? l.terms : []
                         if terms.isEmpty {
                             rows.append(Row(words: l.words, category: l.category))
