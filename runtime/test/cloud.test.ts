@@ -15447,12 +15447,13 @@ describe("GET /v1/brief and Later", () => {
     const w = world(), store = memoryCoach(() => w.now), base = depsOf(w);
     const ago = (h: number) => new Date(w.now.getTime() - h * 3600_000).toISOString();
     const lapsed = (id: string, over: object) => ({ id, subject: "rae", kind: "hold", action: id, status: "expired", title: "Create an event", created_at: ago(9), expires_at: ago(8), ...over });
-    let answer: () => Response = () => new Response(JSON.stringify({ exceptions: [lapsed("exc_1", {}), lapsed("exc_2", { title: "Refund a payment", moves: { words: "€120.00" }, expires_at: ago(2), created_at: ago(26) })] }));
+    let answer: () => Response = () => new Response(JSON.stringify({ exceptions: [lapsed("exc_1", {}), lapsed("exc_2", { title: "Refund a payment", moves: { read: true, minor: 12000, currency: "EUR", scale: 2, text: "€120.00" }, taf_about: "Order 1042, the wrong size", expires_at: ago(2), created_at: ago(26) })] }));
     const asked: string[] = [];
     const deps = { ...base, coach: store, fetch: (async (url: string, init?: RequestInit) => {
       // The owner here answers held calls too.
       if (String(url).endsWith("/v1/me") && new Headers(init?.headers).get("authorization") === "Bearer owner") return new Response(JSON.stringify({ ...OWNER, capabilities: [...OWNER.capabilities, "holds.answer"] }));
       if (!String(url).includes("/v1/me/card-exceptions?status=expired")) return base.fetch!(url, init);
+      expect(new Headers(init?.headers).get("accept-language")).toBe("en");
       asked.push(new URL(url).searchParams.get("since")!);
       return answer();
     }) as Deps["fetch"] };

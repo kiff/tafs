@@ -222,13 +222,15 @@ export interface Held {
   breaches?: Array<{ outcome?: string; unit?: string; card_unit?: string }>;
   /** For a held money call, what it moves, as KIFF read it (brief.ts heldMoves reads it). */
   moves?: unknown;
+  /** Its amount in KIFF's words, what the taf said of the call, and what it would be sent with, while KIFF has it. */
+  amount_text?: string; taf_about?: unknown; arguments?: unknown;
 }
 
 /** The colours the app has for tafs (`Theme.tafColors`). */
 export const COLORS = 6;
 
-async function read<T>(path: string, token: string, doFetch: Fetch, base: string, what = "the Cards"): Promise<T> {
-  const res = await doFetch(`${base}${path}`, { headers: { authorization: `Bearer ${token}`, accept: "application/json" } });
+async function read<T>(path: string, token: string, doFetch: Fetch, base: string, what = "the Cards", more: Record<string, string> = {}): Promise<T> {
+  const res = await doFetch(`${base}${path}`, { headers: { authorization: `Bearer ${token}`, accept: "application/json", ...more } });
   { const refused = await sessionRefusal(res); if (refused) throw refused; }
   if (!res.ok) throw new KIFFError(502, `KIFF answered ${res.status} for ${what}`);
   return (await res.json()) as T;
@@ -257,8 +259,8 @@ export async function readExceptions(token: string, doFetch: Fetch = fetch, base
 }
 
 /** The questions that ran out since `since`, as this person may see them: KIFF closed each, and nothing was done. */
-export async function readRanOut(token: string, since: Date, doFetch: Fetch = fetch, base = KIFF_API): Promise<LapsedHeld[]> {
-  const result = await read<{ exceptions?: LapsedHeld[] }>(`/v1/me/card-exceptions?status=expired&since=${encodeURIComponent(since.toISOString())}`, token, doFetch, base, "the questions that ran out");
+export async function readRanOut(token: string, since: Date, lang: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<LapsedHeld[]> {
+  const result = await read<{ exceptions?: LapsedHeld[] }>(`/v1/me/card-exceptions?status=expired&since=${encodeURIComponent(since.toISOString())}`, token, doFetch, base, "the questions that ran out", { "accept-language": lang });
   if (!Array.isArray(result.exceptions)) throw new KIFFError(502, "KIFF's questions that ran out could not be read");
   return result.exceptions;
 }

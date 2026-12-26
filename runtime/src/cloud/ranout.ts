@@ -3,8 +3,10 @@
  * reaches it any more. It stays a week in Needs you with two ways on: "Do it now", which starts its taf again with that one
  * piece of work, and "Leave it". Neither answers the old question: the taf reads its source again and asks with what's true now.
  *
- * Shown from what KIFF stored: what it was, when it was asked, when it ran out. No figure of it is offered as one about to be paid.
+ * Shown from what KIFF stored: what it was, how much, what the taf said it was for, when it was asked, when it ran out. It's what the
+ * question showed and no more, under "Nothing was paid.": no figure of it is offered as one about to be paid, and none goes with "Do it now".
  */
+import { heldMoves } from "./brief.js";
 import type { Held } from "./home.js";
 
 /** How long one stays, from when it ran out. */
@@ -18,7 +20,7 @@ export const RAN_OUT_CAN = "ran_out";
 
 /** A held call as KIFF lists one that ran out (`GET /v1/me/card-exceptions?status=expired&since=`). */
 export interface LapsedHeld extends Held {
-  expires_at?: string; entity_id?: string; parameters?: unknown; resources?: unknown;
+  expires_at?: string;
 }
 
 /** One in Needs you. `nothing` says which of the app's lines it has: "Nothing was paid." for a call that moves money, else "Nothing was done." */
@@ -26,6 +28,10 @@ export interface RanOutView {
   id: string;
   taf: { id: string; name: string };
   title: string;
+  /** How much, in KIFF's words for its reader ("€180.00"), when KIFF could read it. */
+  amount?: string;
+  /** What the taf said it was for: its own words, drawn as such. */
+  about?: string;
   asked: string;
   ran_out: string;
   nothing: "paid" | "done";
@@ -49,8 +55,28 @@ export function doItNow(one: RanOutView, button: string): string {
     `The owner says: ${button}: ${name}`;
 }
 
-/** What makes two questions the same one: the taf, the tool, and what it was asked to do. */
-const sameWork = (h: LapsedHeld): string => JSON.stringify([h.subject, h.action, h.entity_id ?? "", h.parameters ?? null, h.resources ?? null]);
+/** The gateway's own arguments, new on each call: never part of what was asked. */
+const GATEWAYS = new Set(["kiff_operation_id", "kiff_reason", "kiff_about"]);
+
+/**
+ * What makes two questions the same work: the taf, its tool, and the call's whole arguments, or the taf's words for it and the amount
+ * when KIFF has the arguments no more. With neither, a question is only ever itself: two that may differ both stand. KIFF's
+ * `entity_id` isn't it: a gateway's call is filed under its own id.
+ */
+function sameWork(h: Held): string {
+  const args = h.arguments;
+  if (args && typeof args === "object" && !Array.isArray(args)) return JSON.stringify([h.subject, h.action, "arguments", sorted(Object.fromEntries(Object.entries(args).filter(([k]) => !GATEWAYS.has(k))))]);
+  const about = words(h.taf_about);
+  return about ? JSON.stringify([h.subject, h.action, "about", about, h.amount_text ?? ""]) : JSON.stringify([h.id]);
+}
+
+function sorted(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(sorted);
+  return v && typeof v === "object" ? Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => [k, sorted(x)]) : v;
+}
+
+/** Words on one line, or none. */
+const words = (v: unknown): string => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
 
 const timeOf = (t: string | undefined): number => (t ? Date.parse(t) : NaN);
 
@@ -68,10 +94,12 @@ export function ranOutOf(lapsed: readonly LapsedHeld[], held: readonly Held[], t
     .sort((a, b) => b.end - a.end);
   for (const { h, end, asked } of byEnd) {
     const taf = tafs.find((t) => t.kiffAgent && t.kiffAgent === h.subject);
-    const title = (h.title ?? "").trim(), work = sameWork(h);
+    const title = words(h.title), work = sameWork(h), about = words(h.taf_about), moves = heldMoves(h.moves);
+    const amount = moves?.read ? moves.text : words(h.amount_text);
     if (!taf || !h.id || !title || waiting.has(work) || seen.has(work)) continue;
     seen.add(work);
-    out.push({ id: h.id, taf: { id: taf.id, name: taf.name }, title, asked: new Date(asked).toISOString(), ran_out: new Date(end).toISOString(), nothing: h.moves ? "paid" : "done" });
+    out.push({ id: h.id, taf: { id: taf.id, name: taf.name }, title, ...(amount ? { amount } : {}), ...(about ? { about } : {}),
+      asked: new Date(asked).toISOString(), ran_out: new Date(end).toISOString(), nothing: h.moves ? "paid" : "done" });
   }
   return out;
 }

@@ -9,6 +9,8 @@
           "name": "Rae"
         },
         "title": "Refund a payment",
+        "amount": "€120.00",
+        "about": "Order 1042, the wrong size",
         "asked": "2026-10-28T08:00:00.000Z",
         "ran_out": "2026-10-29T08:00:00.000Z",
         "nothing": "paid"

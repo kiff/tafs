@@ -9212,7 +9212,7 @@ async function ranOutRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, id: str
   }
   const over = () => new HTTPError(409, "this question isn't there any more", { code: "ran_out_over", words: wordsIn(langOf(event)).approval_not_waiting });
   const token = bearer(event);
-  const [lapsed, held] = await Promise.all([readRanOut(token, new Date(now.getTime() - RAN_OUT_MS), deps.fetch, deps.kiffBase), readExceptions(token, deps.fetch, deps.kiffBase)]);
+  const [lapsed, held] = await Promise.all([readRanOut(token, new Date(now.getTime() - RAN_OUT_MS), langOf(event), deps.fetch, deps.kiffBase), readExceptions(token, deps.fetch, deps.kiffBase)]);
   const one = ranOutOf(lapsed, held, [taf], now).find((r) => r.id === id);
   if (!one) throw over();
   const key = ranOutKey(me.tenantID, id);
@@ -9233,7 +9233,7 @@ async function ranOutRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, id: str
 async function homeRanOut(event: HTTPEvent, me: KIFFIdentity, tafs: Taf[], held: Held[], deps: Deps, now: Date): Promise<RanOutView[] | undefined> {
   if (!deps.coach || !me.capabilities.includes("holds.answer")) return [];
   try {
-    const shown = ranOutOf(await readRanOut(bearer(event), new Date(now.getTime() - RAN_OUT_MS), deps.fetch, deps.kiffBase), held, tafs, now).slice(0, RAN_OUT_SHOWN);
+    const shown = ranOutOf(await readRanOut(bearer(event), new Date(now.getTime() - RAN_OUT_MS), langOf(event), deps.fetch, deps.kiffBase), held, tafs, now).slice(0, RAN_OUT_SHOWN);
     const ended = await Promise.all(shown.map((r) => deps.coach!.get(ranOutKey(me.tenantID, r.id))));
     return shown.filter((_, i) => ended[i] === undefined);
   } catch (err) {

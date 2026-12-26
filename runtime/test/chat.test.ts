@@ -1199,8 +1199,8 @@ describe("steer with hold: tafs cloud holds what the run doesn't take (docs/chat
 });
 
 describe("A question that ran out: Do it now and Leave it", () => {
-  const BO = { ...APPROVER }, LATE = { id: "exc_1", subject: "rae", kind: "hold", action: "refund", status: "expired", title: "Refund a payment", moves: { words: "€120.00" },
-    parameters: { amount: 12000 }, created_at: "2026-10-16T06:01:00Z", expires_at: "2026-10-16T06:11:00Z" };
+  const BO = { ...APPROVER }, LATE = { id: "exc_1", subject: "rae", kind: "hold", action: "refund", status: "expired", title: "Refund a payment", moves: { read: true, minor: 12000, currency: "EUR", scale: 2, text: "€120.00" }, amount_text: "€120.00",
+    arguments: { amount: 12000 }, created_at: "2026-10-16T06:01:00Z", expires_at: "2026-10-16T06:11:00Z" };
   const started = (w: World) => w.agents.calls.filter((x) => x.startsWith("startRun"));
   /** The people's KIFF, with its closed and its waiting questions. */
   function withLapsed(lapsed: object[] | number, held: object[] = [], asked: string[] = []) {
