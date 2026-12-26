@@ -130,7 +130,7 @@ function call(method: string, path: string, opts: { body?: string; query?: strin
 
 const held = (over: object = {}) => JSON.stringify({
   schema_version: "1", type: "decision", tenant_id: "t_acme", action: "stripe_refund", entity_id: "op_1",
-  outcome: "owner_required", hold: { id: "hold_1", status: "pending", expires_at: "2026-10-15T09:10:00Z" },
+  outcome: "owner_required", hold: { id: "hold_1", status: "pending", expires_at: "2026-10-15T09:10:00Z", title: "Refund a payment" },
   decided_at: "2026-10-15T09:00:00Z", event_id: "evt_1", ...over,
 });
 
@@ -174,12 +174,12 @@ describe("KIFF's alerts", () => {
     expect(n.kind).toBe("alert");
     expect(n.collapseID).toBe("hold_1");
     expect(n.expiresAt?.toISOString()).toBe("2026-10-15T09:10:00.000Z");
-    expect(n.payload).toMatchObject({ aps: { alert: { title: "A taf needs you", body: "Stripe refund waits for your answer. Nothing is sent until you approve." } }, open: "needs-you", hold_id: "hold_1" });
+    expect(n.payload).toMatchObject({ aps: { alert: { title: "A taf needs you", body: "Refund a payment waits for your answer. Nothing is sent until you approve." } }, open: "needs-you", hold_id: "hold_1" });
     // An interruption (kiff/tafs#210): Time Sensitive, with Approve and Refuse, and the
     // phone fills in the rest from KIFF, so the push carries no parameters.
     expect(n.payload).toEqual({
       aps: {
-        alert: { title: "A taf needs you", body: "Stripe refund waits for your answer. Nothing is sent until you approve." }, "thread-id": "held", category: "hold",
+        alert: { title: "A taf needs you", body: "Refund a payment waits for your answer. Nothing is sent until you approve." }, "thread-id": "held", category: "hold",
         "mutable-content": 1, "content-available": 1, sound: "default", "interruption-level": "time-sensitive",
       },
       open: "needs-you", hold_id: "hold_1", expires_at: "2026-10-15T09:10:00.000Z",
@@ -194,9 +194,24 @@ describe("KIFF's alerts", () => {
     const apns = fakeAPNs();
     expect((await alert(held(), push, { apns })).body).toEqual({ sent: 2 });
     const [a, b] = apns.sent.map((s) => (s.n.payload as { aps: { alert: object } }).aps.alert);
-    expect(a).toEqual({ title: "Un taf vous attend", body: "Stripe refund attend votre réponse. Rien n'est envoyé tant que vous n'approuvez pas." });
+    expect(a).toEqual({ title: "Un taf vous attend", body: "Refund a payment attend votre réponse. Rien n'est envoyé tant que vous n'approuvez pas." });
     // A language tafs cloud doesn't speak is English.
-    expect(b).toEqual({ title: "A taf needs you", body: "Stripe refund waits for your answer. Nothing is sent until you approve." });
+    expect(b).toEqual({ title: "A taf needs you", body: "Refund a payment waits for your answer. Nothing is sent until you approve." });
+  });
+
+  it("says a held call by its tool's title, and never by its name in KIFF", async () => {
+    // KIFF's own alert, byte for byte (kiff/cloud's `TestAHeldCallsAlertIsTheOneReceiversRead`, api/internal/alert/testdata/held-alert.json).
+    const sent = JSON.parse(readFileSync(new URL("./fixtures/kiff-held-alert.json", import.meta.url), "utf8"));
+    const said = async (hold: object) => {
+      const apns = fakeAPNs();
+      const push = account();
+      await alert(JSON.stringify({ ...sent, tenant_id: "t_acme", hold: { ...sent.hold, expires_at: "2026-10-15T09:10:00Z", ...hold } }), push, { apns });
+      expect(JSON.stringify(apns.sent)).not.toMatch(/ab12|outlook/i);
+      return (apns.sent[0]!.n.payload as { aps: { alert: { body: string } } }).aps.alert.body;
+    };
+    expect(await said({})).toBe("Draft an email waits for your answer. Nothing is sent until you approve.");
+    // KIFF knows none, or an older KIFF sends none.
+    for (const title of [undefined, "", "  ", 7]) expect(await said({ title })).toBe("A call waits for your answer. Nothing is sent until you approve.");
   });
 
   it("tells only the people KIFF names, never the one who asked, when it names them", async () => {

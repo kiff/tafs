@@ -1,0 +1,1 @@
+- **An alert about a call that waits for you says what the tool does, in words.** On Android it could read "Outlook create draft" with a code at its end; now it reads "Draft an email waits for your answer." No app update is needed. ([docs/approvals.md](../docs/approvals.md#alerts-while-tafs-is-closed))
