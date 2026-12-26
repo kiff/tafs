@@ -88,7 +88,7 @@
   "approval.nothing_approved_request_kept_approve": "Non è stato approvato nulla. La richiesta resta: approva di nuovo quando vuoi.",
   "approval.on_my_phone": "Approva sul mio telefono",
   "approval.open_settings": "Apri impostazioni",
-  "approval.phone_signed_out": "La sessione di tafs su {device} è chiusa. Accedi di nuovo lì, poi chiedi di nuovo.",
+  "approval.phone_signed_out": "Sul tuo telefono «{device}» la sessione è chiusa. Accedi di nuovo lì, poi chiedi di nuovo.",
   "approval.phone_signed_out_unnamed": "La sessione di tafs sul tuo telefono è chiusa. Accedi di nuovo lì, poi chiedi di nuovo.",
   "approval.prompt.approve_on_kiff": "Approva su KIFF",
   "approval.ready_approve": "Questo {device} è pronto ad approvare con {either}.",

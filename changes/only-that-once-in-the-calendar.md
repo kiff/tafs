@@ -1,0 +1,1 @@
+- **A taf that works once, on one date, no longer closes your Calendar.** Its date stands there beside your other tafs' times, on its own page and with Coach. When one taf's times can't be read, the Calendar says so by its name and shows the rest. ([docs/api.md](../docs/api.md))

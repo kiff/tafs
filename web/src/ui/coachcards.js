@@ -183,7 +183,7 @@ function asking(w, card) {
 }
 
 /**
- * Several questions Coach asks at once (the Mac's `QuestionsCard`): Coach's words above, "Setup needs" and how many are
+ * Several questions Coach asks at once (the Mac's `QuestionsCard`): Coach's words above, "Coach needs" and how many are
  * answered, each question with Coach's options and "Something else…" for the person's own words, then Send answers, once
  * every question has an answer, and Chat about this, which puts the card away while the person talks it through.
  * `questions` is the chat's: `state(key)` → `{sel, chatting}`, `busy(key)`, `note(key)`, and what each tap does.
@@ -209,7 +209,7 @@ function questionsCard(w, card, questions) {
       h("button", { type: "button", id: `q-send-${card.key}`, disabled: busy || done < list.length, onclick: () => questions.send(card) },
         w(busy ? "coach.answering" : "coach.questions.send")),
       h("button", { class: "quiet", type: "button", id: `q-chat-${card.key}`, onclick: () => questions.chat(card, true) }, w("coach.questions.chat_about"))),
-    // The card's note, as the Mac's: "Your answer didn't reach Setup."
+    // The card's note, as the Mac's: "Your answer didn't reach Coach."
     note ? h("p", { class: "bad small", role: "alert" }, note) : null);
 }
 

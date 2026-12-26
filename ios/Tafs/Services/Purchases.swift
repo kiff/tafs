@@ -55,6 +55,21 @@ enum PurchaseOutcome: Equatable {
     case nothingToRestore
 }
 
+/// After a plan bought in Choose a plan (design/purchase-confirm-mockup, as Android's `PurchaseConfirm`): `item`, KIFF's
+/// offered plan by its id. `waiting` until KIFF's offering marks it `current` (frame 3), then frame 2. `words`: a purchase
+/// Apple still holds (Ask to Buy), or a move at the renewal in KIFF's own line for it; that confirmation stays frame 3 and
+/// isn't read again. `notAdded`: the reads ran out with KIFF not reading the plan as the account's; frame 3 says so, with
+/// Try again.
+struct PurchaseConfirm: Equatable {
+    let item: String
+    var waiting: Bool
+    var words: String? = nil
+    var notAdded = false
+
+    /// Whether it's read again: frame 3 on KIFF's offering alone, never in its own words, never once the reads ran out.
+    var reads: Bool { waiting && words == nil && !notAdded }
+}
+
 /// The App Store, as the app uses it. `AppStore` is StoreKit's; tests use their own.
 @MainActor
 protocol StoreFront: AnyObject {

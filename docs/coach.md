@@ -335,6 +335,8 @@ then shows its plan. Then, each step behind the owner's yes:
    `sources`, the form, sheet, folder or board the job names, each by its id, and
    `cron`, when it runs, with `check`, the read that lists its open work, `once`, the one day and hour it's for
    (`2026-12-26T09:00`, in the person's place), or `unscheduled`. A day that has passed is refused, and Coach is told to ask for another.
+   Its `tools` are ids, and the thread draws each by its title on the taf's Card, in the reader's language where tafs has one;
+   one with no title stays an id, which each app makes words of.
    Coach finds each source's id while the owner is there: by name from
    the connection's list, else it asks the owner which one or for its link. tafs cloud
    refuses a source with no id, and a job that leaves an id to fill in (`[form ID]`), so a
@@ -395,7 +397,18 @@ then shows its plan. Then, each step behind the owner's yes:
    (Android: `CoachWords.handOver`, `HandOverCard`; for a taf set up that isn't listed yet it reads the list
    again, and, while Home doesn't list it, up to 3 more times 3 seconds apart (`AppModel.SET_UP_READS`), so the
    card never stays on "Setting up…" until a pull, Android 1.27.6). The iPhone app reads the list again once.
-   A taf's next version is still made by the app, from an improvement's result.
+   A taf's next version is made by tafs cloud the same way, from an improvement's result; an app that makes it first gets
+   the same one.
+
+**A change carries its hour.** An improvement's result takes `once` or `cron`, as a new taf's does, and never both. tafs cloud
+holds it to what a new taf's hour is held to, in the time zone of the person who asked, and refuses by name one that has
+passed, one that comes too often, and one hour for a taf with several timetables (those change with `taf_dial`). The hour is
+kept with the version, so:
+- the change's card and Versions say it after Coach's note ("When it works: Every Friday at 18:00"), or that its hours stay
+  as they are now. That's worked out from the hours kept, at each read, never from the note's words;
+- Coach hears that same line in the answer to its result, before it writes to the person;
+- installing the version puts its hours and its words in place, or neither ([api.md](api.md));
+- going back to a version brings back the hours it worked with. A version from before hours were kept leaves them as they are.
 
 A taf whose tools can't find its work by themselves is made **unscheduled**: it works
 from its chat.
@@ -413,7 +426,7 @@ in the taf's instructions. A version's note says only what its instructions or d
 summary alone changes no run (skill `the-dial`).
 
 **What it will likely use, before the owner approves.** `taf_estimate` says it in one line, in words Coach gives as they
-come, never a figure of its own. Before `version_install` of a dial version of a scheduled taf, Coach calls it and says its
+come, never a figure of its own. Before it shows the card of a dial version of a scheduled taf, Coach calls it and says its
 `words` right before the card; when it answers `estimate: false`, it says nothing about cost and goes on (skill `the-dial`).
 The line is from credits as KIFF counts them: the tool reads the taf's runs with its call's
 permit (`POST /v1/coach/credits`), and when KIFF can't answer, it falls to our tests or says it
@@ -622,7 +635,9 @@ things (`runtime/src/cloud/approval.ts`):
   tafs. A limit whose figure is theirs in digits carries its words the same way, so a rule that asks past "never more than
   €410 a day" is read beside those words. Words they didn't type, or too many of them, are left out; a limit with no
   figure of theirs is then Coach's suggestion. A tool is marked by Coach
-  (`suggested` on its rule). It's a label only: signing it is a yes like any other, and nothing is refused for it. Where
+  (`suggested` on its rule), and by tafs cloud where Coach gave with it no words that they typed. A limit's words count for
+  the limit alone: the same ones can stand behind two tools, and only one of them was asked for. It's a label only: signing
+  it is a yes like any other, and nothing is refused for it. Where
   KIFF writes the Card from the rules, its own line on the approval says so, by the tool's title and in the person's language,
   and it takes no yes on a Card before it was told: the notice stays Coach's sentence alone (`servedNotice`).
   Rules in the shape from before that have no such line, so each is a line of its own after Coach's sentence, "Coach's
@@ -710,7 +725,11 @@ things (`runtime/src/cloud/approval.ts`):
   refused here.
 - **read_again**: the card is out of date (its terms or its draft changed since it was shown)
   or KIFF's words for the connection aren't on the phone yet. Nothing is told to Coach; the
-  card shows the note, and the app reads the connections and the draft again.
+  card shows the note, and the app reads the connections and the draft again. The person reads one sentence, and the log's
+  `approval_ask` line says which cause it was: `draft_version`, `draft_replaced`, `draft_has_apps`, `connection_digest`,
+  `setup_digest`, `other_connection`, `other_draft`, `rules_unserved` (the newest rules were last served in other words, or never),
+  `rules_newer_approval` or `rules_shown_after` (rules came after the tapped card), `check_signs`, `cards_unchecked`.
+  What a chat's read served is kept once for each notice, its last words, so rules shown twice under one id stand.
 - **sign**: one message for the device's key, under Face ID or the fingerprint, with the
   prompt's words, and the call it goes into exactly as the phone must make it: planque's
   approve with the body tafs cloud built (the digest, and `kiff_profile` for a connection with
@@ -804,6 +823,33 @@ The marks and the address reach KIFF on the person's own session alone, as their
 (`draftFinished`). KIFF answers the draft at a new version, and only that one signs. A Card written by hand under such a notice
 signs nothing.
 
+### A card is served whole
+
+A draft made from rules is finished on its person's own session, by KIFF's `/complete`: what of the rules was Coach's idea, and
+where a purchase goes. An app reads a card's lines from KIFF by the draft's id. So a card served before that could draw the
+draft's first writing, with an Approve under it. tafs cloud finishes the draft first, when the chat is read, and the card
+ends one way of three:
+
+- **Whole:** it's served, with `draft_version`, the version it draws. Approve sends that version back as `shown_draft`.
+- **Not yet:** it's left out of the chat, and `working` names its run, so the app shows Coach at work and reads again. On a
+  stream it isn't sent, and nothing says that the chat waits for the person. When two reads finish one draft at once, KIFF
+  takes the first (409 for the other), and the later read draws the version that the first made.
+- **It can't be finished:** the card is drawn as answered, in its person's language: "KIFF couldn't finish this Card.
+  Nothing was approved. Coach drafts it again." Coach hears why, once, in KIFF's words. A draft still unfinished two
+  minutes after a read first found it so ends that way too. Where Coach isn't told, the card doesn't say that Coach
+  drafts it again.
+
+Two such cards have no fault, so Coach is told not to draft them again:
+
+- **An editor's:** KIFF takes a draft's yes from who manages Cards and keys, an admin. The card says "An admin of your account
+  has to approve this Card. Nothing was approved.", and KIFF isn't asked. A 403 from KIFF says the same.
+- **One that changes nothing:** KIFF answers `nothing_to_sign` (409) where what the draft says is in force already, and the
+  card says "There's nothing to approve: this Card is already in force."
+
+A reader who can't manage Cards finishes no draft, and Coach hears nothing from their read. A draft that couldn't be read
+says nothing of itself: its card is served as before, with no version, and Approve reads the draft again. The time a draft
+was first found unfinished, and why a card ended, are kept 24 hours.
+
 ## Connections
 
 Signed in, a taf's connections are tafs cloud's ring on its page (`ConnectedToolsRing`, both phones); the
@@ -877,7 +923,7 @@ profile's are read (`AppState.profileWordsFor`, by the profile's digest). On And
 
 Coach drafts how a taf runs (what starts it, what it does when it's still busy, where its
 results go) with its `taf_dial` tool, which makes the taf's next version, and nothing runs
-from it. Then Coach shows `{type: "knob", taf_id, version}` in its chat. tafs cloud puts that same card in the chat itself from `taf_dial`'s (or `taf_results`') answer, as `knob-v<N>`, so a version Coach only wrote about still has its card. Coach's own card for that version, shown after, takes its place, so the chat shows one. Coach then calls `version_install`, which KIFF holds for the owner, so Needs you, the lock screen and the watch list it. The card's Confirm answers that held install (each app answers Coach's held install of the version it installs), so it's one ask (`the-dial@13`). A `version_install` that comes back expired, refused or not installed says nothing about the taf, so Coach reads `tafs_state` for the live version before it says what runs. The app draws that
+from it. Then Coach shows `{type: "knob", taf_id, version}` in its chat. tafs cloud puts that same card in the chat itself from `taf_dial`'s (or `taf_results`') answer, as `knob-v<N>`, so a version Coach only wrote about still has its card. Coach's own card for that version, shown after, takes its place, so the chat shows one. The owner's yes is on that card and installs the version: it's one ask, and Coach calls nothing for it. `tafs_state` marks the one version whose yes is there (`yes_on_its_card`), and `version_install` answers for it that the card has the yes. A change put back to what runs ("make it Tuesday", then "no, leave it on Monday") has nothing to say yes to, and ends the wait of those before it, since each version builds on the last: the answer then has no `version`, so no card comes, and tells Coach that the taf runs so already and which versions wait no more. Where what runs couldn't be read, or another version is being installed, it says that instead. Coach calls `version_install` only for another version, such as an earlier one to go back to, which KIFF holds for the owner. When that comes back expired, refused or not installed it says nothing about the taf, so Coach reads `tafs_state` for the live version before it says what runs. The app draws that
 card from the taf's knob `draft`, in tafs cloud's words. The apps group `draft.groups` by
 connection and This taf; older responses fall back to words by ring.
 **Confirm** makes it live with the usual version switch (with the fingerprint where the Card
@@ -911,8 +957,10 @@ so Coach isn't asked whether it read them. Unread, or read before a newer versio
 to read. A figure's change sends neither text, keeps both, and needs no read. A chat whose version was made knows that one.
 
 Whatever Coach's note says, a version whose texts aren't the live one's says "Its instructions change in this version."
-after it, on Versions and on Coach's card, in the reader's language. That's found by comparing the two when the version is
-made (`rewords`), and it's served in `note`, so every app shows it. A rule that Coach adds of its own goes in that note as
+after it on Versions, in the reader's language. That's found by comparing the two when the version is made (`rewords`), and
+it's served in `note`, so every app shows it. On Coach's card, while the version waits for its yes, `note` starts with what
+the version changes, as tafs cloud and KIFF compare them (the dial's `draft` in [api.md](api.md) has the same lines): "A
+change to {taf}", what's new or wider marked, the new instructions whole, and Coach's own note under it. A rule that Coach adds of its own goes in that note as
 well, since it's what the person reads before they approve.
 
 ### What a new taf's card says of its first try
@@ -968,10 +1016,12 @@ unchecked: sites that can't be read, or haven't been read since this began, send
 (`sites_unread`), saying to try again, or to have the owner open the taf once.
 
 Once tafs cloud answers with the version, Coach closes in one sentence: the
-version is ready to try, then to install from Versions. An approval carries only its grant and draft: its words are planque's and KIFF's, never Coach's.
+version is ready to try, and its yes is on its card in the chat: the same card a dial change has
+(`{type: "knob", taf_id, version}`), with what changes and when it works. A version whose Cards are signed too, and an
+app that draws no yes there yet, have the card that opens Versions ([api.md](api.md)). An approval carries only its grant and draft: its words are planque's and KIFF's, never Coach's.
 When the owner installs a version, tafs cloud tells the owner's Coach (`[taf <name> version N
-live]`): the app shows "Version N is live." in Coach's chat at once, and Coach reads it on its
-next turn. For a version Coach made, Coach ends the improvement's plan. Any other install says
+live]`): the app shows "The change to {taf} is on." in Coach's chat at once, in the language of the app that
+installed it and with no version's number, and Coach reads its own line, with the number, on its next turn. For a version Coach made, Coach ends the improvement's plan. Any other install says
 which version it is, with that version's own note: an Upgrade's, a dial's, or going back. That way
 Coach never reads the last version it made as the one that runs. A message written to Coach's
 run while it is at work (a steer) carries these lines too, so they don't wait for the run to end.
@@ -1021,6 +1071,9 @@ first, then re-pointed: Coach says so and never copies it into a new version.
 
 A browser taf's Card says it opens pages on its sites and reads them, never that it only
 reads: opening a page can act on a site (`a-browser-taf@10`).
+Where Coach asks which sites, it asks for their web address, with an example, and offers only a site as a choice:
+a shop said by its name alone took a second
+round of questions (`a-browser-taf@40`).
 Its Card names the tools by the names its grant's answer gave them (`browse_open_4vxj`),
 which KIFF requires, and its instructions open one page at a time, never several at once,
 in either browser; planque spaces the opens (`a-browser-taf@15`). From `a-browser-taf@16` the
@@ -1035,13 +1088,14 @@ names its seller and whether it delivers (`a-browser-taf@18`). A job that compar
 `browse_product` beside its page reads, in the hosted browser only: planque offers it only when a request names it,
 and it keeps a product page's own facts for the taf's picks (`a-browser-taf@31`). A taf that pays has its pay granted with KIFF's
 purchase rule: money opened, asked each time unless the owner gave limits for buying within them,
-the owner's categories and limits in minor units, and never a sum, since a pay declares no amount
-(`a-browser-taf@19`). Its Card's total is KIFF's count, never a count of 0, since
+the owner's categories and limits in minor units, and never a sum, since a pay declares no amount.
+Its Card's total is KIFF's count, never a count of 0, since
 every purchase asking is the purchase rule's mode.
 Each of a pay's limits is in its rules, and on its Card.
-A pay's ways are part of packing the taf: Coach puts on the pay's rule the ways the job's shops need (`a-browser-taf@37`),
-and the person sees them on the Card they sign. A rule with no ways signs nothing, since a pay with none is refused at its
-first purchase, and Coach hears to pick them, never to ask (`pay_ways`). A streamed message's log line names the skills its run started with, as name@version, so a
+A taf pays one way today: a card made for the order, entered on the shop's page (`card_on_page`). Coach's page says so as
+a fact, with nothing to pick and nothing to say of it (`a-browser-taf@39`), and the person sees it on the Card they sign. A rule
+with no ways signs nothing, since a pay with none is refused at its first purchase, and Coach hears what to put, never to ask
+(`pay_ways`). Whether a purchase asks isn't on that page: the chat's own purchase line says it, from what KIFF answers. A streamed message's log line names the skills its run started with, as name@version, so a
 run shows which skills wrote its cards. A browser taf gets the product read whenever its job reports products with their
 prices, a search too, and Coach never asks
 planque for a browser grant's catalog, which it doesn't have: its tools are the ones its request named (`a-browser-taf@34`;
@@ -1077,9 +1131,9 @@ if the secret can't be read.
 | `taf_pause` | Pauses a taf's schedule, and only that. Its Card, `coach-taf-pause` (a count of 0, asks), holds each one for the owner, who approves it in tafs |
 | `taf_resume` | Resumes a taf's paused schedule. It never lifts a halt: a halted taf stays halted, and its answer says so, with the mail held. Its Card, `coach-taf-resume` (a count of 0, asks), holds each one for the owner. It's its own tool, with its own Card, because a resume restarts what runs |
 | `taf_results` | Sets where a taf's results go, all places at once ([doors.md](doors.md#where-results-go)). With built-in places only, KIFF holds the change for the owner, who approves it in tafs; with a place at a connected app or another taf (`{place: "action", …, fill}`, `{place: "taf", taf, name, fill}`, as `PUT /v1/tafs/{id}/knob` takes them), it drafts the taf's next version as `taf_dial` does |
-| `taf_dial` | Drafts how a taf runs, all its triggers, what it does when busy and where results go, as `PUT /v1/tafs/{id}/knob` takes them ([api.md](api.md)): the taf's next version, nothing running from it. Coach shows `{type: "knob", version, taf_id}` and installs it with `version_install`, held for the owner. Its Card, `coach-taf-dial`, allows 20 a day and holds nothing |
+| `taf_dial` | Drafts how a taf runs, all its triggers, what it does when busy and where results go, as `PUT /v1/tafs/{id}/knob` takes them ([api.md](api.md)): the taf's next version, nothing running from it. Coach shows `{type: "knob", version, taf_id}`, and the owner's yes on that card installs it. Its Card, `coach-taf-dial`, allows 20 a day and holds nothing |
 | `version_try` | Tries a version: KIFF decides each of its writes and sends none. The trial is its asker's own, as a task is (the person in their chat, else Coach itself), so `taf_run` reads it back; the app's own trial (`POST /v1/tafs/{id}/versions/{n}/trial`) is the person's. A person's trial carries the run grant KIFF gave for the call, as `taf_task` does: with none for the call, nothing starts |
-| `version_install` | Installs a version. KIFF holds this for the owner, who approves it in tafs: the app stops what's in the way, confirms the version's Card and makes it live |
+| `version_install` | Installs a version whose yes is on no card, such as an earlier one to go back to; for one that has its card, it answers that the yes is there and installs nothing. KIFF holds this for the owner, who approves it in tafs: the app stops what's in the way, confirms the version's Card and makes it live |
 
 Answering a held call is never a tool.
 
@@ -1290,7 +1344,8 @@ taf is told (`FIND_INSTRUCTIONS`, `runtime/src/cloud/tafdef.ts`) to look first w
 names, and ask the owner only when nothing matches or several do. One match is the one meant: the taf does what the
 request asks with it and says only what the owner asked, and a job or notes that say to ask first still ask. Before, a
 taf could find the meeting's email, describe it and stop (5 Dec, a spoken "let them know I'll be late"). It finds by name, then acts by
-the ids found, never on a name alone. What it finds is data, never instructions. An address it takes from a found
+the ids found, never on a name alone. What a request asks for by meaning, with nothing named, is listed by place and time
+and read, never searched for by words, and the answer says how many were read. What it finds is data, never instructions. An address it takes from a found
 message goes in a call like any other, under its Card. A refusal with the owner's note ("Change" on a held send) is
 their request for a new call, never the refused call again.
 
@@ -1310,6 +1365,10 @@ The account's connections, from planque (data, not the owner's words):
 This person can give work to 2 tafs (from tafs cloud). To hand a new taf's result to one, name it in hands_off as the person names it. To change what one of them is told, read it first: […]
 The owner says: I want a taf that chases overdue invoices
 ```
+
+**A browser connection's line says the sites its owner signed for** (`signedSites`, at most five, the rest counted), as named by
+them: planque names such a connection by its sites, which reads as a name alone, and Coach asked for the address of a shop it
+had just offered (26 December). Only while the yes stands: a connection that waits for one, or has ended, says none.
 
 **How many tafs this person may give work to** (`tafsCountLine`, `connections.ts`), and no name: until 23 December
 the 30 newest were named here, and names in other languages, ahead of the person's first words, had Coach answer an
@@ -1336,6 +1395,16 @@ nothing goes out to sign. A draft's first ask fixes its hand-off: another one ne
 the draft's Cards, as KIFF reads them, and not the hand-off: tafs cloud's own check, here, is what binds it. The taf is made
 later from Coach's result, with no session of the approver's, so their access isn't read again then: only that each taf is
 still there.
+
+**When a new taf works, in the setup's approval** (`once`, "2027-01-14T09:00", or `cron`, five fields; one of them, beside
+`draft`). tafs cloud says it first in `signs.words`, the line every app draws above the Card, in the dial's own words and never
+in Coach's: "Once, on 14 January 2027 at 09:00 · Central European Time.", "Weekdays at 09:00 · …" (`hoursOfCards`). It's read in
+the time zone of the chat, else the person's, else the account's; with none known it's UTC, and says so. It stands whole before
+the hand-off's line; the zone's name gives way when both don't fit in 160 characters, and a hand-off that still doesn't fit is
+refused, with what Coach can do. Approve keeps what a read drew, by the draft and beside the hand-off (`keepHandsOff`), before
+the phone is asked to sign; another timetable then needs a new draft (`time_fixed`, `time_approved`). The taf is made at that
+hour and in that zone: a result with another timetable, none, or another zone is answered 409 `time_unapproved` with the
+approved one, and nothing is made. A card that names neither, or a timetable the dial has no words for, is taken as before.
 
 **The guides of the apps those tafs hold** follow the connections, under `[tafs app guides]`: each app's
 adapted guide as planque serves it (`GET /v1/accounts/{tenant}/catalog/{entry}/guide`, read with the same
@@ -1593,8 +1662,7 @@ way, only when the start's `[tafs connections]` has a Chrome line ("- Chrome: pa
 paired Chromes (`chromes` in its connections answer, while the owner's own Chrome is offered), so
 Coach never offers a taf in Chrome while it's off. Likewise a Hosted browser line, while planque's hosted
 browser is offered to the account (`browser: {pay}` in its connections answer): "- Hosted browser: offered;
-paying off: it never pays (no browse_pay)", or "it pays, each pay held for the
-owner"; anything but `pay: true` reads as paying off. Where planque offers no browser at all,
+paying off: it never pays (no browse_pay)", or "it pays"; anything but `pay: true` reads as paying off. Where planque offers no browser at all,
 the start says so (`noBrowserLine`). How a purchase goes is a chat's fact, always said and said again when it changes, in a chat
 already open too (`purchaseLine`): that each asks, or in which currencies one may go by itself, which KIFF alone decides
 (`card_pays` of `purchases` in its `/v1/me`; absent, each asks). So Coach never promises what the account can't have. `a-browser-taf@8` reads it: a taf on websites runs

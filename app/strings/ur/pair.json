@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "پاس کی بنائیں",
   "pair.passkey_why_optional": "یہ اختیاری ہے۔ اس کے بغیر بھی یہ {device} آپ کے tafs دکھاتا ہے، اور منظوری فون پر دی جاتی ہے۔",
   "pair.passkey_why_title": "اس {device} کے لیے پاس کی بنائیں",
+  "pair.phone.comes_to": "یہ {device} آپ کے اکاؤنٹ میں شامل ہو گا: {account}۔",
   "pair.refused_key_registered": "آپ کا فون کہتا ہے کہ یہ {device} پہلے ہی آپ کے اکاؤنٹ سے جڑا ہے۔ نیا کوڈ دکھائیں اور دوبارہ اسکین کریں۔",
   "pair.refused_other": "آپ کا فون یہ {device} شامل نہیں کر سکا۔ نیا کوڈ دکھائیں اور دوبارہ اسکین کریں۔",
   "pair.refused_title": "آپ کے فون نے یہ {device} شامل نہیں کیا",

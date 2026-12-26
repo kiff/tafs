@@ -8,7 +8,14 @@ import { Worker } from "node:worker_threads";
 
 globalThis.awslambda = { streamifyResponse: (handler) => handler, HttpResponseStream: { from: (stream) => stream } };
 const dist = new URL("../dist-lambda/", import.meta.url);
+// The language libraries are read as a copy starts, before its first call (src/cloud/words/told.ts): their line is there once
+// the bundle has loaded, and with no line somebody's message would find no library.
+const said = [], log = console.log;
+console.log = (...line) => { said.push(line.join(" ")); };
 const bundle = await import(new URL("index.mjs", dist));
+console.log = log;
+const library = said.find((line) => line.includes('"language_library"'));
+if (!library) throw new Error("the bundle started without its language libraries");
 for (const name of ["handler", "stream"]) {
   if (typeof bundle[name] !== "function") throw new Error(`the bundle has no ${name} function`);
 }
@@ -29,4 +36,4 @@ for (const lang of shipped) {
   const pack = JSON.parse(readFileSync(new URL(`app-words/${lang}.json`, dist), "utf8"));
   if (pack.lang !== lang || pack.version !== index.languages[lang] || Object.keys(pack.lines).length === 0) throw new Error(`the bundle's ${lang} words pack is wrong`);
 }
-console.log(`the bundle loads, with handler and stream, its worker draws a logo (${png.length} bytes), and it holds ${shipped.length} words packs`);
+console.log(`the bundle loads, with handler and stream, its worker draws a logo (${png.length} bytes), it holds ${shipped.length} words packs, and it started with its language libraries: ${library}`);

@@ -1,0 +1,36 @@
+{
+  "about": "GET /v1/tafs/{id}/work, a taf's work for its page, with one request at work. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "taf": "taf-aaaa0000000000000000",
+    "time_zone": "UTC",
+    "summary": {
+      "status": "working",
+      "line": "Working on it",
+      "needs_you": 0
+    },
+    "next_run": "2026-10-16T12:30:00.000Z",
+    "counts": {
+      "done": 0,
+      "working": 1,
+      "retrying": 0,
+      "needs_you": 0,
+      "waiting": 0,
+      "stopped": 0,
+      "failed": 0
+    },
+    "requests": [
+      {
+        "id": "run2",
+        "at": "2026-10-16T12:00:00.000Z",
+        "deliveries": [],
+        "state": "working",
+        "line": "Working on it"
+      }
+    ],
+    "skipped": [],
+    "health": {
+      "level": "healthy",
+      "lines": []
+    }
+  }
+}

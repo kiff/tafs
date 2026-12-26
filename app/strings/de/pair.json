@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "Passkey anlegen",
   "pair.passkey_why_optional": "Er ist optional. Ohne ihn zeigt dieser {device} deine tafs trotzdem, und du genehmigst auf deinem Handy.",
   "pair.passkey_why_title": "Einen Passkey für diesen {device} anlegen",
+  "pair.phone.comes_to": "Dieser {device} wird deinem Konto hinzugefügt: {account}.",
   "pair.refused_key_registered": "Dein Handy sagt, dass dieser {device} schon mit deinem Konto gekoppelt ist. Zeig einen neuen Code und scanne ihn erneut.",
   "pair.refused_other": "Dein Handy konnte diesen {device} nicht hinzufügen. Zeig einen neuen Code und scanne ihn erneut.",
   "pair.refused_title": "Dein Handy hat diesen {device} nicht hinzugefügt",

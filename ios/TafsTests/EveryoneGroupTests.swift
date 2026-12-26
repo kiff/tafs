@@ -43,6 +43,29 @@ final class EveryoneGroupTests: XCTestCase {
         XCTAssertEqual(ShareLine.sharedWith([], groups: groups, you: you) { $0 }, Words.People.notShared)
     }
 
+    /// A taf shared with a group is never "Not shared" because the groups weren't read, or don't hold that one, and
+    /// nobody it's shared with is left out of the names.
+    func testAGroupThatIsntKnownIsNeverToldAsNotShared() {
+        let support = KIFFClient.Share(group: "grp_support"), ana = KIFFClient.Share(subject: "ana@acme.test")
+        XCTAssertEqual(ShareLine.sharedWith([support], groups: nil) { $0 }, Words.People.sharing, "the groups aren't read")
+        XCTAssertEqual(ShareLine.sharedWith([], groups: nil) { $0 }, Words.People.sharing)
+        XCTAssertEqual(ShareLine.sharedWith([support], groups: []) { $0 }, "", "read, and without that group")
+        XCTAssertEqual(ShareLine.sharedWith([ana, support], groups: []) { $0 }, "", "Ana isn't all of them")
+        XCTAssertEqual(ShareLine.sharedWith([ana], groups: []) { $0 }, Words.People.sharedWithPrefix + "ana@acme.test", "read, and none")
+        XCTAssertEqual(ShareLine.sharedWith([], groups: []) { $0 }, Words.People.notShared)
+    }
+
+    /// The sharing window goes on only once who has the taf is read: with that read failed, nobody is ticked and nothing
+    /// is changed.
+    func testTheSharingWindowWaitsForWhoHasTheTaf() {
+        let support = KIFFClient.Share(group: "grp_support")
+        XCTAssertFalse(ShareTafSheet.mayGoOn(had: nil, chosen: []))
+        XCTAssertFalse(ShareTafSheet.mayGoOn(had: nil, chosen: [support]))
+        XCTAssertFalse(ShareTafSheet.mayGoOn(had: [support], chosen: [support]))
+        XCTAssertTrue(ShareTafSheet.mayGoOn(had: [support], chosen: []))
+        XCTAssertTrue(ShareTafSheet.mayGoOn(had: [], chosen: [support]))
+    }
+
     func testNoOneIsRemovedFromTheEveryoneGroup() {
         XCTAssertFalse(PeopleGroupsView.mayRemove(ana, from: everyone, canManagePeople: true, managesGroup: true))
         XCTAssertTrue(PeopleGroupsView.mayRemove(ana, from: support, canManagePeople: true, managesGroup: false))

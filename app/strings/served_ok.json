@@ -38,6 +38,7 @@
     "extension.step_refused_site_refused_denied",
     "extension.step_refused_site_refused_empty",
     "halt.explain.halted_since_day",
+    "knob.on_from",
     "people.last_ran_day",
     "voice.call.audio",
     "voice.call.bar_label",

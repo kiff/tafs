@@ -58,9 +58,8 @@ async function sourcesAt(sha) {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
-const scheduled = env.GITHUB_EVENT_NAME === "schedule";
 // A run writes only when it's told to: anything but "false" is a dry one.
-const how = { scheduled, dry: !scheduled && env.DRY_RUN !== "false", every: !scheduled && env.TEST_ONLY !== "true" };
+const how = { dry: env.DRY_RUN !== "false", every: env.TEST_ONLY !== "true" };
 const run = {
   id: Number(env.GITHUB_RUN_ID), sha: env.GITHUB_SHA, actor: env.GITHUB_ACTOR, presser: env.GITHUB_TRIGGERING_ACTOR, every: how.every,
   words: env.OWNER_GO?.trim(), wordsCommit: env.OWNER_GO_COMMIT?.trim(), lookRun: env.LOOK_RUN?.trim(), goActors: env.OWNER_GO_ACTORS,

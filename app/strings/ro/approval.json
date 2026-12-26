@@ -88,7 +88,7 @@
   "approval.nothing_approved_request_kept_approve": "Nu s-a aprobat nimic. Solicitarea se păstrează: aprobați din nou când sunteți gata.",
   "approval.on_my_phone": "Aprobă pe telefonul meu",
   "approval.open_settings": "Deschideți Configurări",
-  "approval.phone_signed_out": "Sesiunea tafs de pe {device} s-a încheiat. Conectați-vă din nou acolo, apoi cereți din nou.",
+  "approval.phone_signed_out": "Telefonul „{device}” este deconectat. Conectați-vă din nou acolo, apoi cereți din nou.",
   "approval.phone_signed_out_unnamed": "Sesiunea tafs de pe telefonul dumneavoastră s-a încheiat. Conectați-vă din nou acolo, apoi cereți din nou.",
   "approval.prompt.approve_on_kiff": "Aprobați în KIFF",
   "approval.ready_approve": "Acest dispozitiv ({device}) este gata să aprobe cu {either}.",

@@ -308,7 +308,9 @@ struct TafDetailView: View {
             }
         }
         let entries = model.entries(for: taf.id).filter(activityFilter.keeps)
-        if entries.isEmpty {
+        if entries.isEmpty, model.recordRead != .read {
+            NotRead(list: model.recordRead)
+        } else if entries.isEmpty {
             Text(activityFilter == .all ? Words.Common.nothingYet : Words.Record.nothingHere).foregroundColor(Theme.dim)
         }
         let calendar = AccountTime.calendar

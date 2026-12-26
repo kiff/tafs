@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "Crea la clau d'accés",
   "pair.passkey_why_optional": "És opcional. Sense ella, aquest dispositiu ({device}) continua mostrant els teus taf, i aproves al telèfon.",
   "pair.passkey_why_title": "Crea una clau d'accés per a aquest dispositiu ({device})",
+  "pair.phone.comes_to": "Aquest dispositiu ({device}) s'afegeix al teu compte: {account}.",
   "pair.refused_key_registered": "El teu telèfon diu que aquest dispositiu ({device}) ja està aparellat al teu compte. Mostra un codi nou i torna a escanejar.",
   "pair.refused_other": "El teu telèfon no ha pogut afegir aquest dispositiu ({device}). Mostra un codi nou i torna a escanejar.",
   "pair.refused_title": "El teu telèfon no ha afegit aquest dispositiu ({device})",

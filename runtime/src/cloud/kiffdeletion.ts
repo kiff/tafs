@@ -44,6 +44,8 @@ export interface DeletionHalts {
   get(tenant: string): Promise<DeletionHalt | undefined>;
   /** Keeps the first halt's record: a repeated put leaves it as it was. */
   put(h: DeletionHalt): Promise<void>;
+  /** The person resumed the halt they had set before it: a restore lifts all of it. Nothing with no record. */
+  resumed(tenant: string): Promise<void>;
   remove(tenant: string): Promise<void>;
 }
 
@@ -62,28 +64,37 @@ export function stepOf(s: string | undefined): KIFFDeletionStep | undefined {
  * KIFF's signed step checked for exactly this step on this account and server: its type and KIFF's signature, the
  * issuer, the audience, the account, the step, and a lifetime of a minute at most.
  */
-export async function checkStep(token: string | undefined, step: KIFFDeletionStep, tenant: string,
-  want: { audience: string; issuer: string; keys: Keys; now: Date }): Promise<{ id: string }> {
+export async function checkStep(token: string | undefined, step: KIFFDeletionStep, tenant: string, want: StepWanted): Promise<{ id: string }> {
+  const c = await checkSigned(token, STEP_TYPE, tenant, want);
+  if (c.step !== step) throw new DeletionStepError(401, "bad_step", "the step is for another account or step");
+  return { id: c.jti };
+}
+
+/** Whom a step has to be from and for, and the keys KIFF publishes. */
+export interface StepWanted { audience: string; issuer: string; keys: Keys; now: Date }
+
+/** A step of KIFF's of one type, signed for this account and server and a minute at most: its claims. */
+export async function checkSigned(token: string | undefined, type: string, tenant: string, want: StepWanted): Promise<{ jti: string; step?: unknown; agent?: unknown }> {
   const bad = (why: string) => new DeletionStepError(401, "bad_step", why);
   const parts = (token ?? "").trim().split(".");
   if (parts.length !== 3) throw bad("no signed step from KIFF");
   const [h64, c64, s64] = parts as [string, string, string];
   const header = decode(h64) as { alg?: string; typ?: string; kid?: string } | undefined;
-  if (!header || header.typ !== STEP_TYPE || header.alg !== ALG || !header.kid) throw bad("not a signed step from KIFF");
+  if (!header || header.typ !== type || header.alg !== ALG || !header.kid) throw bad("not a signed step from KIFF");
   let ok = false;
   try {
     ok = verifySignature(null, Buffer.from(`${h64}.${c64}`), await want.keys(header.kid), Buffer.from(s64, "base64url"));
   } catch { ok = false; }
   if (!ok) throw bad("the step's signature does not verify with a key KIFF publishes");
-  const c = decode(c64) as { iss?: unknown; aud?: unknown; iat?: unknown; exp?: unknown; jti?: unknown; tenant?: unknown; step?: unknown } | undefined;
+  const c = decode(c64) as { iss?: unknown; aud?: unknown; iat?: unknown; exp?: unknown; jti?: unknown; tenant?: unknown; step?: unknown; agent?: unknown } | undefined;
   if (!c || typeof c.iat !== "number" || typeof c.exp !== "number" || typeof c.jti !== "string" || !c.jti) throw bad("not a signed step from KIFF");
   if (c.iss !== want.issuer) throw bad("the step is not from KIFF");
   if (c.aud !== want.audience) throw bad("the step is for another server");
-  if (c.tenant !== tenant || c.step !== step) throw bad("the step is for another account or step");
+  if (c.tenant !== tenant) throw bad("the step is for another account or step");
   const iat = c.iat * 1000, exp = c.exp * 1000, t = want.now.getTime();
   if (exp < iat || exp - iat > LIFETIME_MS || iat > t + TOLERANCE_MS) throw bad("the step's lifetime is not one this server accepts");
   if (t >= exp + TOLERANCE_MS) throw bad("the step has expired");
-  return { id: c.jti };
+  return { jti: c.jti, step: c.step, agent: c.agent };
 }
 
 function decode(part: string): unknown {

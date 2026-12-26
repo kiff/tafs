@@ -5,6 +5,7 @@ package bot.tafs.app
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import bot.tafs.app.app.AppModel
+import bot.tafs.app.app.AppState
 import bot.tafs.app.app.COACH_CHAT
 import bot.tafs.app.kiff.InMemorySecretStore
 import bot.tafs.app.kiff.KiffClient
@@ -1812,6 +1813,106 @@ class CoachStartTest {
     )
     assertEquals(setOf("dr_1", "dr_2"), AppModel.draftsCardsWaitOn(cards, emptySet()))
     assertEquals(setOf("dr_2"), AppModel.draftsCardsWaitOn(cards, setOf("dr_1")))
+  }
+
+  // The desk phone, 26 Dec: a money tool's card was drawn from a draft read before Coach had written its Card's lines (the person's
+  // two figures), under the same id, and it showed neither until the chat was opened again. While the card waits, its draft is read
+  // again, read before or not, and the card draws what KIFF holds now; once it's answered, it isn't read again.
+  @Test fun aDraftReadWhileItsCardWaitsIsReadAgainAndItsNewerVersionDrawn() = runTest {
+    reads()
+    coachThread("""{"type":"approval","id":"a1","grant":"g1","draft":"dr_1","title":"Plumbing deposits"}""")
+    transport.answer("GET /v1/accounts/t_01/grants", 200, """{"grants":[${grant("approved")}]}""")
+    val first = """{"id":"dr_1","agent_id":"plumbing-1","status":"draft","version":"v1","cards":[{"grants":[{"action":"take_deposit","title":"Take a deposit"}],"lines":["Take a deposit"]}]}"""
+    val whole = first.replace("\"v1\"", "\"v2\"").replace("\"lines\":[\"Take a deposit\"]", "\"lines\":[\"Take a deposit\",\"€135 in total a day, then it asks you\"]")
+    transport.answer("GET /v1/me/agent-drafts/dr_1", 200, first)
+    transport.answer("GET /v1/me/agent-drafts/dr_1", 200, whole)
+    val m = model(scope = backgroundScope)
+    m.loadCoach()
+    m.loadChat(COACH_CHAT)
+    runCurrent()
+    assertEquals("v1", m.state.value.setupDrafts.getValue("dr_1").version)
+    advanceTimeBy(AppModel.CARD_GRANT_READ_DELAYS.first() + 1)
+    runCurrent()
+    assertEquals("the card waits, so its draft is read again", "v2", m.state.value.setupDrafts.getValue("dr_1").version)
+    assertEquals(listOf(listOf("Take a deposit", "€135 in total a day, then it asks you")), m.state.value.setupDrafts.getValue("dr_1").cardLines)
+  }
+
+  // No Approve before every line is read, whatever tafs cloud marks the card: a key's card marked `card: false`, or one with no
+  // mark, waited for nothing before, and a yes could go to a card drawn without its Card's lines.
+  @Test fun approveWaitsForTheDraftItNamesWhateverItsMark() {
+    val named = KiffClient.json.decodeFromString<SetupComponent>("""{"type":"approval","id":"a1","grant":"g1","draft":"dr_1","title":"Plumbing deposits"}""")
+    val marked = KiffClient.json.decodeFromString<SetupComponent>("""{"type":"approval","id":"a1","grant":"g1","draft":"dr_1","signs":{"card":false,"words":"Its Card: you approve it next"}}""")
+    assertEquals(false, marked.signs?.card)
+    val none = named.copy(draft = null)
+    for (c in listOf(named, marked)) {
+      assertTrue("draft not read", AppModel.approveWaits(c, draftRead = false, profiled = false, wordsRead = false))
+      assertFalse("draft read", AppModel.approveWaits(c, draftRead = true, profiled = false, wordsRead = false))
+      assertTrue("its lines just changed", AppModel.approveWaits(c, draftRead = true, profiled = false, wordsRead = false, changed = true))
+    }
+    assertFalse("a card with no draft waits for none", AppModel.approveWaits(none, draftRead = false, profiled = false, wordsRead = false))
+    assertTrue("a profile's words not read", AppModel.approveWaits(none, draftRead = false, profiled = true, wordsRead = false))
+    assertTrue("a re-ask's Card not read", AppModel.approveWaits(none, draftRead = false, profiled = false, wordsRead = false, reask = true))
+    assertFalse(AppModel.approveWaits(none, draftRead = false, profiled = false, wordsRead = false, reask = true, reaskRead = true))
+  }
+
+  // A draft read again with other lines, while its card is drawn, holds Approve a moment and says so; a new version with the same
+  // lines changes nothing on the screen, so holds nothing.
+  @Test fun aCardWhoseLinesChangeWhileShownHoldsItsApproveAMoment() = runTest {
+    reads()
+    coachThread("""{"type":"approval","id":"a1","grant":"g1","draft":"dr_1","title":"Plumbing deposits"}""")
+    transport.answer("GET /v1/accounts/t_01/grants", 200, """{"grants":[${grant("approved")}]}""")
+    val first = """{"id":"dr_1","agent_id":"plumbing-1","status":"draft","version":"v1","cards":[{"grants":[{"action":"take_deposit","title":"Take a deposit"}],"lines":["Take a deposit"]}]}"""
+    val same = first.replace("\"v1\"", "\"v2\"")
+    val other = first.replace("\"v1\"", "\"v3\"").replace("\"lines\":[\"Take a deposit\"]", "\"lines\":[\"Take a deposit\",\"€135 in total a day, then it asks you\"]")
+    transport.answer("GET /v1/me/agent-drafts/dr_1", 200, first)
+    transport.answer("GET /v1/me/agent-drafts/dr_1", 200, same)
+    transport.answer("GET /v1/me/agent-drafts/dr_1", 200, other)
+    val m = model(scope = backgroundScope)
+    m.loadCoach()
+    m.loadChat(COACH_CHAT)
+    runCurrent()
+    m.loadDraft("dr_1")
+    assertEquals("v2", m.state.value.setupDrafts.getValue("dr_1").version)
+    assertTrue("the same lines: nothing held", m.draftsChanged.value.isEmpty())
+    m.loadDraft("dr_1")
+    assertEquals("v3", m.state.value.setupDrafts.getValue("dr_1").version)
+    assertTrue("other lines: held", "dr_1" in m.draftsChanged.value)
+    advanceTimeBy(AppModel.CARD_CHANGED_HOLD_MS + 1)
+    runCurrent()
+    assertTrue("and let go", m.draftsChanged.value.isEmpty())
+  }
+
+  // Past ten minutes a card that still waits goes on being read, every two minutes, as on the iPhone.
+  @Test fun aCardThatStillWaitsIsReadPastTenMinutes() = runTest {
+    reads()
+    coachThread("""{"type":"approval","id":"a1","grant":"g1","draft":"dr_1","title":"Plumbing deposits"}""")
+    transport.answer("GET /v1/accounts/t_01/grants", 200, """{"grants":[${grant("approved")}]}""")
+    transport.answer("GET /v1/me/agent-drafts/dr_1", 200, """{"id":"dr_1","agent_id":"plumbing-1","status":"draft","version":"v1","cards":[]}""")
+    val m = model(scope = backgroundScope)
+    m.loadCoach()
+    m.loadChat(COACH_CHAT)
+    runCurrent()
+    advanceTimeBy(AppModel.CARD_GRANT_READ_DELAYS.sum() + 1)
+    runCurrent()
+    val atTen = transport.requestsTo("GET /v1/me/agent-drafts/dr_1").size
+    advanceTimeBy(AppModel.CARD_WAITING_READ_MS + 1)
+    runCurrent()
+    assertEquals("one more read two minutes on", atTen + 1, transport.requestsTo("GET /v1/me/agent-drafts/dr_1").size)
+  }
+
+  // The desk phone, 26 Dec: a card said "Reading KIFF's words for this connection…" for minutes, until the chat was opened again.
+  // A waiting card's connection words are read again while they're missing; a reason KIFF gave is said on the card, not read again.
+  @Test fun theProfilesCardsWaitOn() {
+    val request = """{"server":"mcp.stripe.com","agent":"plumbing-1","tools":[{"tool":"take_deposit","read_only":false}],"profile":{"app":"stripe"}}"""
+    val g = KiffClient.json.decodeFromString<bot.tafs.app.kiff.Grant>("""{"id":"g1","status":"pending","text":"Connect Stripe.","digest":"d","request":$request,"events":[]}""")
+    val plain = KiffClient.json.decodeFromString<bot.tafs.app.kiff.Grant>("""{"id":"g2","status":"pending","text":"Connect Stripe.","digest":"d","request":${digest.second},"events":[]}""")
+    val card = KiffClient.json.decodeFromString<SetupComponent>("""{"type":"approval","id":"a1","grant":"g1","title":"Plumbing deposits"}""")
+    val shown = { c: SetupComponent, answer: bot.tafs.app.kiff.CardAnswer? -> bot.tafs.app.kiff.ShownComponent(t0, "s1", "r1", c, answer) }
+    val s = AppState(grants = listOf(g, plain), coachComponents = listOf(shown(card, null), shown(card.copy(id = "a2", grant = "g2"), null)))
+    assertEquals("a profile whose words aren't read; never one with no profile", setOf("g1"), AppModel.profilesCardsWaitOn(s))
+    assertTrue("a reason given", AppModel.profilesCardsWaitOn(s.copy(profileWordsErrors = mapOf("g1" to "KIFF's words couldn't be read."))).isEmpty())
+    assertTrue("answered", AppModel.profilesCardsWaitOn(s.copy(coachComponents = listOf(shown(card, bot.tafs.app.kiff.CardAnswer(words = "Approved"))))).isEmpty())
+    assertTrue("a grant planque doesn't list yet", AppModel.profilesCardsWaitOn(s.copy(grants = emptyList())).isEmpty())
   }
 
   // Review of Android 96: a grant was marked followed on a read planque refused, so no later thread read followed it.

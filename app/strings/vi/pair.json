@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "Tạo khóa truy cập",
   "pair.passkey_why_optional": "Không bắt buộc. Không có nó, {device} này vẫn hiện các taf của bạn, và bạn phê duyệt trên điện thoại.",
   "pair.passkey_why_title": "Tạo khóa truy cập cho {device} này",
+  "pair.phone.comes_to": "{device} này sẽ vào tài khoản của bạn: {account}.",
   "pair.refused_key_registered": "Điện thoại của bạn cho biết {device} này đã được ghép với tài khoản của bạn. Hãy hiện mã mới và quét lại.",
   "pair.refused_other": "Điện thoại của bạn không thể thêm {device} này. Hãy hiện mã mới và quét lại.",
   "pair.refused_title": "Điện thoại của bạn đã không thêm {device} này",

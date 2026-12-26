@@ -1369,6 +1369,15 @@ class AppModel(
   val draftChecks: StateFlow<Map<String, bot.tafs.app.kiff.SignCheck.Out>> = _draftChecks
 
   /**
+   * The drafts whose Cards changed on a card already drawn ([loadDraft] read a newer version with other lines): for
+   * [CARD_CHANGED_HOLD_MS] the card's Approve is held and it says that it changed, so nobody signs lines they saw for less than a
+   * moment. Each change is stamped, and only its own end lifts the hold. Apart from [AppState], at its size limit.
+   */
+  private val _draftsChanged = MutableStateFlow<Map<String, Long>>(emptyMap())
+  val draftsChanged: StateFlow<Map<String, Long>> = _draftsChanged
+  private var draftChangeStamp = 0L
+
+  /**
    * Checks [body], a draft a step offers to sign for [agent], against KIFF's own preview of its exact bytes
    * (`POST /v1/me/agent-drafts/preview`, over the connections KIFF has stored), and keeps the result by those bytes.
    */
@@ -5462,16 +5471,42 @@ class AppModel(
       if (_state.value.setupDrafts[id]?.confirmed == true) continue
       loadDraft(id)
     }
-    // A card whose draft KIFF didn't give: read again while it waits, as for planque's grants (CARD_GRANT_READ_DELAYS), so a
-    // read that failed once doesn't leave the card on "Reading KIFF's words…" with Approve waiting until the chat is read again.
-    val unreadDrafts = draftsCardsWaitOn(_state.value.coachComponents, _state.value.setupDrafts.keys).filter { draftsFollowed.add(it) }
-    if (unreadDrafts.isNotEmpty()) scope.launch {
-      for (wait in CARD_GRANT_READ_DELAYS) {
-        delay(wait)
-        if (generation != accountGeneration) return@launch
-        val still = draftsCardsWaitOn(_state.value.coachComponents, _state.value.setupDrafts.keys).filter { it in unreadDrafts }
-        if (still.isEmpty()) return@launch
-        still.forEach { loadDraft(it) }
+    // A card's draft, read again while the card waits, whether this phone read it or not, as for planque's grants
+    // (CARD_GRANT_READ_DELAYS): a read that failed once doesn't leave the card on "Reading KIFF's words…", and a draft read before
+    // Coach had written all of it (its Card's lines, under the same id) is replaced by what KIFF holds now. On 26 Dec a money tool's
+    // card showed neither of its person's figures until the chat was opened again. Approve signs the version drawn (draft?.version).
+    // Past those ten minutes, every two minutes for as long as the card waits (CARD_WAITING_READ_MS), as the iPhone does; a follow
+    // ends when its card is answered, leaves the chat or the account changes, and its ids are let go, so a card met again is
+    // followed again.
+    val waitedDrafts = draftsCardsWaitOn(_state.value.coachComponents, emptySet()).filter { draftsFollowed.add(it) }
+    if (waitedDrafts.isNotEmpty()) scope.launch {
+      try {
+        for (wait in cardWaitingReads()) {
+          delay(wait)
+          if (generation != accountGeneration) return@launch
+          val still = draftsCardsWaitOn(_state.value.coachComponents, emptySet())
+            .filter { it in waitedDrafts && _state.value.setupDrafts[it]?.confirmed != true }
+          if (still.isEmpty()) return@launch
+          still.forEach { loadDraft(it) }
+        }
+      } finally {
+        draftsFollowed.removeAll(waitedDrafts.toSet())
+      }
+    }
+    // KIFF's words for a waiting card's connection, read again while they're missing and KIFF gave no reason: Approve waits on
+    // them, and on 26 Dec a card said "Reading KIFF's words for this connection…" for minutes, until the chat was opened again.
+    val waitedWords = profilesCardsWaitOn(_state.value).filter { profilesFollowed.add(it) }
+    if (waitedWords.isNotEmpty()) scope.launch {
+      try {
+        for (wait in cardWaitingReads()) {
+          delay(wait)
+          if (generation != accountGeneration) return@launch
+          val still = profilesCardsWaitOn(_state.value).filter { it in waitedWords }
+          if (still.isEmpty()) return@launch
+          still.forEach(::readProfileWords)
+        }
+      } finally {
+        profilesFollowed.removeAll(waitedWords.toSet())
       }
     }
   }
@@ -5492,7 +5527,16 @@ class AppModel(
     }
     if (generation != accountGeneration) return
     result.onSuccess { d ->
+      val before = _state.value.setupDrafts[id]
       _state.update { it.copy(setupDrafts = it.setupDrafts + (id to d), draftErrors = it.draftErrors - id) }
+      if (before != null && before.version != d.version && before.cards != d.cards) {
+        val stamp = ++draftChangeStamp
+        _draftsChanged.update { it + (id to stamp) }
+        scope.launch {
+          delay(CARD_CHANGED_HOLD_MS)
+          _draftsChanged.update { m -> if (m[id] == stamp) m - id else m }
+        }
+      }
       // Once per card and draft version: why a no-app card with tafs cloud's words offers no Approve, so a test account's
       // "changed since it was shown" is read from the diagnostics, never guessed.
       _state.value.coachComponents.map { it.component }.filter { isNoAppCard(it) && it.draft == id }.forEach { c ->
@@ -8805,8 +8849,11 @@ class AppModel(
     scope.launch { readThread(COACH_CHAT) }
   }
 
-  /** The drafts an open approval card names that KIFF didn't give yet, read again for once each. */
+  /** The drafts an open approval card names, each followed once: read again while its card waits. */
   private val draftsFollowed = mutableSetOf<String>()
+
+  /** The grants whose KIFF words an open approval card waits on, each followed once: read again while they're missing. */
+  private val profilesFollowed = mutableSetOf<String>()
 
   /** The versions tafs cloud said it made from an improvement, by taf and number, that the taf's Versions were read again for. */
   private val versionsRead = mutableSetOf<String>()
@@ -13841,6 +13888,26 @@ class AppModel(
      */
     val CARD_GRANT_READ_DELAYS: List<Long> = List(20) { 3_000L } + List(54) { 10_000L }
 
+    /** How often a card that still waits is read once [CARD_GRANT_READ_DELAYS] are over: every two minutes, as on the iPhone. */
+    const val CARD_WAITING_READ_MS = 120_000L
+
+    /** A waiting card's reads: [CARD_GRANT_READ_DELAYS], then every [CARD_WAITING_READ_MS] for as long as it waits. */
+    fun cardWaitingReads(): Sequence<Long> = CARD_GRANT_READ_DELAYS.asSequence() + generateSequence { CARD_WAITING_READ_MS }
+
+    /** How long a card whose lines changed while it was shown holds its Approve and says so ([draftsChanged]). */
+    const val CARD_CHANGED_HOLD_MS = 3_000L
+
+    /**
+     * Whether an approval card's Approve waits: for KIFF's words, where its connection has a profile; for a re-ask, until its Card is
+     * read; otherwise for the draft the card names, whatever tafs cloud marks it (`signs`), until it's read, and for a moment after
+     * its lines changed under the person's eyes. A yes is given only to lines that stand on the screen.
+     */
+    fun approveWaits(
+      c: SetupComponent, draftRead: Boolean, profiled: Boolean, wordsRead: Boolean,
+      reask: Boolean = false, reaskRead: Boolean = false, changed: Boolean = false,
+    ): Boolean =
+      (profiled && !wordsRead) || (if (reask) !reaskRead else c.draft != null && (!draftRead || changed))
+
     /** How long an open card may wait before it says it couldn't be read, with Try again: the first minute's reads. */
     const val CARD_NOT_READ_MS = 60_000L
 
@@ -13867,6 +13934,20 @@ class AppModel(
         .filter { it.answer == null && it.component.type == "approval" }
         .mapNotNull { it.component.draft?.takeIf { d -> d.isNotEmpty() } }
         .filter { it !in read }
+        .toSet()
+
+    /**
+     * The grants whose KIFF words an unanswered approval card waits on ([AppState.profileWordsFor]): its connection has a profile,
+     * its words aren't read, and no reason was given for that ([AppState.profileWordsErrors], said on the card). Read again while so.
+     */
+    fun profilesCardsWaitOn(s: AppState): Set<String> =
+      s.coachComponents.asSequence()
+        .filter { it.answer == null && it.component.type == "approval" }
+        .mapNotNull { it.component.grant }
+        .filter { id ->
+          s.profileWordsErrors[id] == null &&
+            s.grants.firstOrNull { it.id == id }?.let { g -> g.request.profile != null && s.profileWordsFor(g) == null } == true
+        }
         .toSet()
 
     /** The stops of the run's own: it ends with no words for it. */

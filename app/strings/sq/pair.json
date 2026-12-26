@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "Krijoni çelësin e kalimit",
   "pair.passkey_why_optional": "Është opsional. Pa të, kjo pajisje ({device}) i shfaq ende tafs-et tuaja, dhe ju miratoni në telefon.",
   "pair.passkey_why_title": "Krijoni një çelës kalimi për këtë pajisje ({device})",
+  "pair.phone.comes_to": "Kjo pajisje ({device}) shtohet në llogarinë tuaj: {account}.",
   "pair.refused_key_registered": "Telefoni juaj thotë se kjo pajisje ({device}) është çiftuar tashmë me llogarinë tuaj. Shfaqni një kod të ri dhe skanojeni sërish.",
   "pair.refused_other": "Telefoni juaj nuk e shtoi dot këtë pajisje ({device}). Shfaqni një kod të ri dhe skanojeni sërish.",
   "pair.refused_title": "Telefoni juaj nuk e shtoi këtë pajisje ({device})",

@@ -14,13 +14,13 @@
  * The 5-minute rule sends one event per group (`GROUPS`), each its own invocation with its own
  * timeout, run side by side; `{"sweep":"deletions"}` still runs every sweep in one.
  */
-import { type Deps, sweepBriefs, sweepConsent, sweepDeletions, sweepDeliveries, sweepFailingSchedules, sweepGoneAPI, sweepHandOvers, sweepHealth, sweepHeld, sweepLate, sweepLive, sweepMissionLog, sweepOpenItems, sweepPays, sweepReplies, sweepReviewHalts, sweepStaleCoach, sweepYourSteps } from "./handler.js";
+import { type Deps, sweepBriefs, sweepConsent, sweepDeletions, sweepDeliveries, sweepFailingSchedules, sweepGoneAPI, sweepHandOvers, sweepHealth, sweepHeld, sweepInstalls, sweepLate, sweepLive, sweepMissionLog, sweepOpenItems, sweepPays, sweepReplies, sweepReviewHalts, sweepStaleCoach, sweepYourSteps } from "./handler.js";
 
 export type Sweep = [name: string, run: (d: Deps) => Promise<unknown>];
 
 /** The 5-minute sweep's sweeps, in order (tick.ts). */
 export const SWEEPS: Sweep[] = [
-  ["deletions", sweepDeletions], ["handovers", sweepHandOvers], ["replies", sweepReplies], ["live_doors", sweepLive], ["deliveries", sweepDeliveries], ["open_items", sweepOpenItems],
+  ["deletions", sweepDeletions], ["handovers", sweepHandOvers], ["installs", sweepInstalls], ["replies", sweepReplies], ["live_doors", sweepLive], ["deliveries", sweepDeliveries], ["open_items", sweepOpenItems],
   ["failing", sweepFailingSchedules], ["health", sweepHealth], ["held", sweepHeld], ["late", sweepLate], ["your_steps", sweepYourSteps], ["pays", sweepPays],
   ["consent", sweepConsent], ["stale_coach", sweepStaleCoach], ["mission_log", sweepMissionLog], ["briefs", sweepBriefs], ["api_gone", sweepGoneAPI],
   ["review_halts", sweepReviewHalts],
@@ -33,8 +33,9 @@ export const SWEEPS: Sweep[] = [
  */
 export const GROUPS: Record<string, readonly string[]> = {
   // deletions erases a taf's items and open_items lifts their expiry: one group, so never side by side.
+  // installs writes a taf's record and its schedules, which handovers (a new version) and deletions write too.
   // live_doors writes a phone door's mode, which deletions erases with the account: the same group.
-  "tick-1": ["deletions", "handovers", "replies", "live_doors", "deliveries", "open_items"],
+  "tick-1": ["deletions", "handovers", "installs", "replies", "live_doors", "deliveries", "open_items"],
   // api_gone writes only a removed api door's request keys and its own list: no other sweep writes them.
   // review_halts only reads the review accounts' halts and logs: it writes nothing.
   "tick-2": ["failing", "health", "api_gone", "review_halts"],

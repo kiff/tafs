@@ -190,7 +190,7 @@ async function cardsReady(ask: ApprovalAsk, draftID: string, grant: ApprovalGran
   if (issued(draft.status)) return { outcome: "answered", answer: `already approved: ${vendor} is connected and its Card is confirmed`, note: W.approved, code: "already_approved" };
   const past = draftPast(draft.status, W);
   if (past) return past;
-  if (!draft.version || draft.version !== ask.shown_draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  if (!draft.version || draft.version !== ask.shown_draft) return { outcome: "read_again", note: W.outOfDate, code: "draft_version" };
   const since = await rulesShownSince(ctx, W);
   if (since) return since;
   const refused = await cardsChecked(draftID, draft, grant, ctx, others, job?.named);
@@ -440,6 +440,41 @@ const HELD_OFF: Record<HeldOff["what"], (o: HeldOff) => string> = {
   mark: (o) => `whose idea ${o.figure ? `a figure of "${o.tool}"` : `"${o.tool}"`} was isn't said as it is`,
 };
 
+/** What a check answers Coach in the person's place, on a card no yes can be taken on. `untold`: its note where Coach isn't told, and so does nothing about it. */
+export type Refused = Extract<Unsigned, { outcome: "answered" }> & { untold?: string };
+const refusedAs = (answer: string, note: string, code: string): Refused => ({ outcome: "answered", answer: `failed: ${answer}`, note, code });
+
+type ApprovalWords = ReturnType<typeof approvalWords>;
+type Made = NonNullable<DraftRead["made"]>;
+type Given = { rules: CardRule[]; marks: RuleMark[]; deliver_to?: CardAddress };
+
+/** The rules a draft was made from, as its person agreed them in this conversation, or why no yes can be taken on it. */
+async function rulesGiven(draft: DraftRead, ctx: Pick<DecideContext, "rulesAgreement">, W: ApprovalWords): Promise<Unsigned | { made: Made; given: Given }> {
+  const agreement = ctx.rulesAgreement && await ctx.rulesAgreement().catch(() => undefined);
+  if (!agreement) return { outcome: "read_again", note: W.cardsUnread, code: "rules_unread" };
+  if (agreement.state === "unread") return agreement.what === "address" ? refusedAs(ADDRESS_UNREAD, W.deliveryUnsaid, "deliver_to_unreadable") : refusedAs(RULES_UNREAD, W.rulesRequired, "rules_unreadable");
+  const { made } = draft;
+  const given = agreement.state === "agreed" ? agreement.given : undefined;
+  if (!made) return refusedAs("the owner agreed rules that KIFF writes the Cards from, and this draft has Cards written by hand. Draft it again from the notice.", W.rulesRequired, "rules_not_made");
+  if (!given) return refusedAs("this draft was made from rules, and no notice in this conversation shows them. Show the rules as a notice, then draft from it and show the approval.", W.rulesRequired, "rules_required");
+  if (made.digest !== rulesDigest(given.rules)) return refusedAs("this draft was made from other rules than the ones on the newest notice. Draft it again from that notice, and show its approval under a new id.", W.rulesRequired, "rules_differ");
+  return { made, given };
+}
+
+/**
+ * Where what these rules buy is delivered: as the person said it for this taf, else the one address they saved. Undefined
+ * when what they saved couldn't be read, which isn't that they saved none.
+ */
+async function deliveredTo(made: Made, given: Given, ctx: Pick<DecideContext, "store" | "tenant">): Promise<{ to?: CardAddress } | undefined> {
+  if (!made.rules.some((r) => r.purchase)) return {};
+  if (given.deliver_to) return { to: given.deliver_to };
+  const kept = await readProfile(ctx.store, ctx.tenant).catch(() => undefined);
+  if (!kept) return undefined;
+  const saved = kept.profile?.deliver_to;
+  return saved?.length === 1 ? { to: saved[0]! } : {};
+}
+const deliveryUnsaid = (W: ApprovalWords): Refused => refusedAs("nobody has said where what this taf buys is delivered, and the owner keeps no one address. Ask them where, show the notice again with their answer on it, draft from that notice, then show the approval under a new id.", W.deliveryUnsaid, "deliver_to_unsaid");
+
 /**
  * A draft whose Cards KIFF wrote from rules, held to the rules the person's yes is for (agreed-rules.ts): made from those and
  * no others, by their digest; each tool's Cards holding what its rule says, by KIFF's own reading of the Cards; no tool
@@ -450,21 +485,15 @@ const HELD_OFF: Record<HeldOff["what"], (o: HeldOff) => string> = {
  */
 async function rulesMade(draft: DraftRead, grant: ApprovalGrant, others: ApprovalGrant[], ctx: DecideContext): Promise<Unsigned | undefined> {
   const W = titledWords(ctx.lang, [grant, ...others]);
-  const answered = (answer: string, note: string, code: string): Unsigned => ({ outcome: "answered", answer: `failed: ${answer}`, note, code });
+  const answered = refusedAs;
   const again = (code: string): Unsigned => ({ outcome: "read_again", note: W.cardsUnread, code });
-  const agreement = ctx.rulesAgreement && await ctx.rulesAgreement().catch(() => undefined);
-  if (!agreement) return again("rules_unread");
-  if (agreement.state === "unread") return agreement.what === "address" ? answered(ADDRESS_UNREAD, W.deliveryUnsaid, "deliver_to_unreadable") : answered(RULES_UNREAD, W.rulesRequired, "rules_unreadable");
-  const { made } = draft;
-  const given = agreement.state === "agreed" ? agreement.given : undefined;
-  if (!made) return answered("the owner agreed rules that KIFF writes the Cards from, and this draft has Cards written by hand. Draft it again from the notice.", W.rulesRequired, "rules_not_made");
-  if (!given) return answered("this draft was made from rules, and no notice in this conversation shows them. Show the rules as a notice, then draft from it and show the approval.", W.rulesRequired, "rules_required");
-  if (made.digest !== rulesDigest(given.rules)) return answered("this draft was made from other rules than the ones on the newest notice. Draft it again from that notice, and show its approval under a new id.", W.rulesRequired, "rules_differ");
-  const to = made.rules.some((r) => r.purchase) ? given.deliver_to ?? await savedAddress(ctx) : undefined;
-  if (made.missing.length) {
-    if (made.missing.includes("deliver_to") && !to) return answered("nobody has said where what this taf buys is delivered, and the owner keeps no one address. Ask them where, show the notice again with their answer on it, draft from that notice, then show the approval under a new id.", W.deliveryUnsaid, "deliver_to_unsaid");
-    return again("draft_incomplete");
-  }
+  const agreed = await rulesGiven(draft, ctx, W);
+  if ("outcome" in agreed) return agreed;
+  const { made, given } = agreed;
+  const where = await deliveredTo(made, given, ctx);
+  if (!where) return again("delivery_unread");
+  const { to } = where;
+  if (made.missing.length) return made.missing.includes("deliver_to") && !to ? deliveryUnsaid(W) : again("draft_incomplete");
   if (!made.holds) return again("holds_unread");
   const tools = [grant, ...others].flatMap((g) => (g.request.tools ?? []).map((t) => ({ g, t })));
   // `on` is the connection by the name its person knows it by, where they said which.
@@ -499,21 +528,46 @@ async function rulesMade(draft: DraftRead, grant: ApprovalGrant, others: Approva
   return undefined;
 }
 
+/** Whether a draft still lacks what only its person's own session can say of it (KIFF's `missing`): it's no card yet. */
+export const draftUnfinished = (draft: DraftRead): boolean => draft.status === "draft" && !!draft.version && !!draft.made?.missing.length;
+
+/** The answer for a draft that can't be finished: `why` is for Coach, who drafts it again. */
+const cantFinish = (lang: Lang | undefined, why: string, code: string): Refused => ({
+  ...refusedAs(`KIFF couldn't complete this draft: ${why}. Nothing is signed. Draft it again from the notice, then show its approval under a new id.`, approvalWords(lang).draftUnfinished, code),
+  untold: approvalWords(lang).draftUnfinishedUntold,
+});
+/** The answer to who manages Cards and no keys, from whom KIFF takes no draft's yes. The draft has no fault: another would meet the same. */
+export const notTheirsToApprove = (lang: Lang | undefined): Refused =>
+  refusedAs("the person in this chat may not approve this Card: an admin of the account has to. Nothing is signed. Tell them so, and don't draft it again.", approvalWords(lang).draftAdmin, "not_theirs_to_approve");
+/** The answer for a draft that changes nothing of what's in force (KIFF's `nothing_to_sign`). */
+const nothingToSign = (lang: Lang | undefined): Refused =>
+  refusedAs("there's nothing to sign: what this draft says is in force already. Tell the owner so, and don't draft it again.", approvalWords(lang).draftNothing, "nothing_to_sign");
+/** The same, for one that was still unfinished when its time was over. */
+export const unfinishedInTime = (draft: DraftRead, lang: Lang): Refused => cantFinish(lang, `it still lacks ${(draft.made?.missing ?? []).join(", ")}`, "draft_unfinished_in_time");
+
+/** How often, and how far apart, a draft another device is finishing is read again within one read of the chat. */
+const MOVED_READ = { tries: 5, ms: 250 };
+
+/** A draft after its person's session said what it could of it. `said`: why it can't be finished, however often it's tried. */
+export interface FinishedDraft { draft: DraftRead; said?: Refused }
+
 /**
  * A draft of rules as its person's own session may finish it, before it's shown to them (KIFF's `missing`): whose idea each
  * thing was, worked out from what they typed, and where what it buys goes: the address they gave for this taf, else the
- * one they saved. Read as it was when nothing is missing, or this session may say neither: Approve then takes no yes on it. A mark that none of its Cards holds
- * is said again without. `given`: the rules they agreed, and what of them wasn't their idea.
+ * one they saved. It ends in one of three ways: finished; not yet (draftUnfinished still, with no `said`), when KIFF can't
+ * take it now; or never, with why (`said`). A mark that none of its Cards holds is said again without. `given`: the rules
+ * they agreed, and what of them wasn't their idea.
  */
-export async function draftFinished(draft: DraftRead, draftID: string, given: { rules: CardRule[]; marks: RuleMark[]; deliver_to?: CardAddress } | undefined,
-  ctx: Pick<DecideContext, "token" | "fetch" | "kiffBase" | "now" | "store" | "tenant">): Promise<DraftRead> {
-  const { made, version, status } = draft;
-  if (!made?.missing.length || !version || status !== "draft") return draft;
+export async function draftFinished(draft: DraftRead, draftID: string, given: Given,
+  ctx: Pick<DecideContext, "token" | "fetch" | "kiffBase" | "now" | "store" | "tenant" | "lang" | "sleep">): Promise<FinishedDraft> {
+  const { made, version } = draft;
   // Marks are said of the rules their person read, and of no others.
-  if (!given || rulesDigest(given.rules) !== made.digest) return draft;
+  if (!draftUnfinished(draft) || !made || !version || rulesDigest(given.rules) !== made.digest) return { draft };
   const lacks = made.missing.includes("deliver_to");
-  const to = made.rules.some((r) => r.purchase) ? given.deliver_to ?? (lacks ? await savedAddress(ctx) : undefined) : undefined;
-  if (lacks && !to) return draft;
+  const where = lacks || given.deliver_to ? await deliveredTo(made, given, ctx) : {};
+  if (!where) return { draft };
+  const { to } = where;
+  if (lacks && !to) return { draft, said: deliveryUnsaid(approvalWords(ctx.lang)) };
   const base = ctx.kiffBase ?? KIFF_API;
   const say = (marks: readonly RuleMark[]) => completeDraft(ctx.token, draftID, version, marks, to, ctx.fetch, base, ctx.now);
   const marks = marksIn(made.rules, given);
@@ -522,9 +576,28 @@ export async function draftFinished(draft: DraftRead, draftID: string, given: { 
     const { unheld } = done;
     done = await say(marks.filter((m) => !unheld.some((u) => u.tool === m.tool && (u.on ?? "") === (m.on ?? "") && u.limit === m.limit && !!u.kinds === !!m.kinds)));
   }
-  if (done && !("unheld" in done)) return done;
-  // Another of their devices said it first: the draft is read again as it is now.
-  return (await draftInfo(ctx.token, draftID, ctx.fetch, base, ctx.now).catch(() => undefined)) ?? draft;
+  if (done && "draft" in done) return done;
+  if (done && "refused" in done) return { draft, said: cantFinish(ctx.lang, done.refused, "draft_not_completed") };
+  if (done && "notTheirs" in done) return { draft, said: notTheirsToApprove(ctx.lang) };
+  if (done && "nothing" in done) return { draft, said: nothingToSign(ctx.lang) };
+  if (!done || !("moved" in done)) return { draft };
+  // Another read said it first, and KIFF may answer that one only in a moment: this one takes what it made.
+  const wait = ctx.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  let now = draft;
+  for (let n = 0; n < MOVED_READ.tries; n++) {
+    if (n) await wait(MOVED_READ.ms);
+    now = (await draftInfo(ctx.token, draftID, ctx.fetch, base, ctx.now).catch(() => undefined)) ?? now;
+    if (!draftUnfinished(now)) break;
+  }
+  return { draft: now };
+}
+
+/** A draft finished under the rules agreed in this conversation (draftFinished), before its card is drawn. */
+export async function draftWhole(draft: DraftRead, draftID: string, ctx: DecideContext): Promise<FinishedDraft> {
+  if (!draftUnfinished(draft)) return { draft };
+  const agreed = await rulesGiven(draft, ctx, titledWords(ctx.lang, []));
+  if ("outcome" in agreed) return agreed.outcome === "answered" ? { draft, said: agreed } : { draft };
+  return draftFinished(draft, draftID, agreed.given, ctx);
 }
 
 /**
@@ -621,9 +694,8 @@ function payAnswer(off: PayOff, W: ReturnType<typeof approvalWords>): Unsigned {
     case "total":
       return { outcome: "answered", answer: `failed: a Card covering "${off.tool}" has a total of ${off.limit} on ${off.quantity} per ${off.window}. A pay's limits are its grant's purchase rule (its purchases a day go in purchase.purchases_per_day, in any hour in purchases_per_hour), and its Card has no total: KIFF adds its own count there. Draft it again that way, and change nothing else.`, note: W.rulesFigures(off.tool), code: "pay_total" };
     case "ways":
-      // Pay ways are packing: Coach picks the ways the job's shops need and the person signs them on
-      // the Card; no question asks for them.
-      return { outcome: "answered", answer: `failed: "${off.tool}" pays a checkout, and its rule names no way to pay, so no paying Card is drafted. Pick the ways this job's shops need, from shop_system (a card made for this order, through the shop's system), card_on_page (the same, on its page), chrome_ready (their Chrome, they pay) and shop_page (the shop's page, they pay), in the order to try them. Put them on "${off.tool}"'s rule (ways), show the rules again so the person reads them, and draft again, with those ways in its purchase rule. Never ask the person to pick them on a question card. ${MONEY_NEVER_CANT}`, note: W.rulesFigures(off.tool), code: "pay_ways" };
+      // Today a taf pays one way, so there's nothing to pick: Coach is told it, and no question asks for it.
+      return { outcome: "answered", answer: `failed: "${off.tool}" pays a checkout, and its rule names no way to pay, so no paying Card is drafted. Put ways ["card_on_page"] on "${off.tool}"'s rule (a card made for this order, entered on the shop's page: the one way there is today), show the rules again so the person reads them, and draft again, with those ways in its purchase rule. Never ask the person to pick them on a question card. ${MONEY_NEVER_CANT}`, note: W.rulesFigures(off.tool), code: "pay_ways" };
     case "purchase":
       return { outcome: "answered", answer: `failed: "${off.tool}" pays a checkout, so its limits are its grant's purchase rule, exactly as the owner agreed them: ${JSON.stringify(off.want)}, with opens [{class: "money"}], and the currency and kinds of shop as the owner gave them. No per_action_max or sum on it, no other limit, and KIFF's count as its Card's only total. Draft it again with that purchase rule on its one grant, and change nothing else.`, note: W.rulesFigures(off.tool), code: "pay_purchase" };
   }
@@ -1294,7 +1366,7 @@ export interface ApprovalAsk {
    * What the tapped card itself carries, as tafs cloud read it from the conversation (never the phone's word): with no
    * grant, the ask's draft must be the card's own, on a card with no grant.
    */
-  card?: { draft?: string; grant?: string; hands_off?: string[] };
+  card?: { draft?: string; grant?: string; hands_off?: string[]; works?: CardTime };
   shown_digest?: string;
   draft?: string;
   shown_draft?: string;
@@ -1446,6 +1518,10 @@ export function approvalWords(lang: Lang = "en") {
     deliveryUnsaid: w.approval_delivery_unsaid,
     deliveryDiffers: w.approval_delivery_differs,
     cardUnworded: w.approval_card_unworded,
+    draftUnfinished: w.approval_draft_unfinished,
+    draftUnfinishedUntold: w.approval_draft_unfinished_untold,
+    draftAdmin: w.approval_draft_admin,
+    draftNothing: w.approval_draft_nothing,
     criticalKey: w.approval_critical_key,
     driveKey: w.approval_drive_key,
     windowClosed: w.approval_window_closed,
@@ -2190,7 +2266,7 @@ export async function checkNoApp(ask: { draft: string; shown_draft: string; card
   }
   const checked = await noAppChecks({ grant: "", draft: ask.draft, shown_draft: ask.shown_draft, ...(ask.card ? { card: ask.card } : {}) }, ctx);
   if (!("outcome" in checked)) return { outcome: "ok", version: checked.draft.version };
-  if (checked.outcome === "sign") return { outcome: "read_again", note: approvalWords(ctx.lang).outOfDate, code: "out_of_date" };
+  if (checked.outcome === "sign") return { outcome: "read_again", note: approvalWords(ctx.lang).outOfDate, code: "check_signs" };
   return { ...checked, code: checked.code ?? "refused" };
 }
 
@@ -2209,9 +2285,9 @@ async function rulesShownSince(ctx: DecideContext, W: { cardsUnread: string; out
     return { outcome: "read_again", note: W.cardsUnread, code: "rules_unread" };
   }
   // The rules as the chat last showed them lack a sentence, or say one that has changed: reading the chat again shows them whole.
-  if (!served) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
-  if (since === "asked") return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
-  if (since === "shown") return { outcome: "answered", answer: "failed: the rules were shown again after this approval, so the owner's yes wasn't for them, and nothing was signed. Show the approval again under a new id, below the rules as they are now: they agree to both with that one tap.", note: W.outOfDate, code: "out_of_date" };
+  if (!served) return { outcome: "read_again", note: W.outOfDate, code: "rules_unserved" };
+  if (since === "asked") return { outcome: "read_again", note: W.outOfDate, code: "rules_newer_approval" };
+  if (since === "shown") return { outcome: "answered", answer: "failed: the rules were shown again after this approval, so the owner's yes wasn't for them, and nothing was signed. Show the approval again under a new id, below the rules as they are now: they agree to both with that one tap.", note: W.outOfDate, code: "rules_shown_after" };
   return undefined;
 }
 
@@ -2226,11 +2302,11 @@ async function noAppChecks(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
   const draft = await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
   if (!draft) return { outcome: "answered", answer: `failed: KIFF has no draft ${ask.draft} on this account`, note: W.noDraft, code: "no_draft" };
   // One that names apps is never signed as a taf with none: its own checks are the job's (jobChecks).
-  if (isJob(draft)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  if (isJob(draft)) return { outcome: "read_again", note: W.outOfDate, code: "draft_has_apps" };
   if (issued(draft.status)) return { outcome: "answered", answer: "already approved: the taf is set up with no app", note: W.approved, code: "already_approved" };
   if (draft.status !== "draft" && !dropped(draft.status)) return { outcome: "read_again", note: W.outOfDate, code: "draft_moving" };
   if (draft.status !== "draft") return { outcome: "answered", answer: `failed: the draft is ${draft.status}`, note: W.draftIs(draft.status), code: "draft_status" };
-  if (!draft.version || draft.version !== ask.shown_draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  if (!draft.version || draft.version !== ask.shown_draft) return { outcome: "read_again", note: W.outOfDate, code: "draft_version" };
   const since = await rulesShownSince(ctx, W);
   if (since) return since;
   if (!draft.cards) return { outcome: "read_again", note: W.cardsUnread, code: "cards_unread" };
@@ -2302,7 +2378,7 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
       return { outcome: "answered", answer: "failed: this approval names a draft that isn't its card's own: show an approval with the taf's own grant and draft", note: W.outOfDate, code: "other_draft" };
     }
     if (!draft || !Array.isArray(draft.cards) || draft.cards.length === 0 || cardGrantOf(draft.agent, grants) !== grant.id) {
-      return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+      return { outcome: "read_again", note: W.outOfDate, code: "other_connection" };
     }
   }
   const vendor = vendorOf(grant);
@@ -2333,7 +2409,7 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
       },
     };
   }
-  if (reask && !ask.draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  if (reask && !ask.draft) return { outcome: "read_again", note: W.outOfDate, code: "setup_digest" };
   // The waiting app's approval tapped with no draft, though its connection and the Card go under one approval
   // (splitApproval): never signed apart, whatever the phone showed (a read that drew Approve before the chat's check).
   if (!ask.draft) {
@@ -2356,7 +2432,7 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
     if (!ask.draft) return { outcome: "answered", answer: `failed: ${vendor} is already connected; nothing new to approve`, note: W.nothingToApprove(vendor), code: "nothing_to_approve" };
     const checked = await cardsReady(ask, ask.draft, grant, vendor, ctx, sameTaf);
     if ("outcome" in checked) return checked;
-    if (!("draft" in checked)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+    if (!("draft" in checked)) return { outcome: "read_again", note: W.outOfDate, code: "cards_unchecked" };
     const { draft } = checked;
     const id = ctx.newID();
     // KIFF says which key confirms the draft (kiff/tafs#494); until it does, the fingerprint.
@@ -2378,7 +2454,7 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
   // The digest is recomputed from what planque sent, never taken from it: the phone shows Approve only when it matches,
   // and so does tafs cloud. A version it doesn't know, or v2 without its words, matches nothing.
   if (grantDigest(grant) !== grant.digest) return { outcome: "answered", answer: `failed: ${W.digestMismatch}`, note: W.digestMismatch, code: "digest_mismatch" };
-  if (grant.digest !== ask.shown_digest) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  if (grant.digest !== ask.shown_digest) return { outcome: "read_again", note: W.outOfDate, code: "connection_digest" };
   // A connection with a profile is approved only with KIFF's words for exactly that profile, as the owner read them.
   let kiffProfile: KiffProfile | undefined;
   if (grant.request.profile !== undefined) {
@@ -2503,10 +2579,11 @@ async function jobChecks(ask: ApprovalAsk, draft: JobDraft, grants: ApprovalGran
   const past = draftPast(draft.status, W);
   if (past) return past;
   // Replaced by a newer draft: KIFF takes no yes under this id, and the newer one has its own card.
-  if (draft.replacedBy) return again(W.outOfDate, "out_of_date");
+  if (draft.replacedBy) return again(W.outOfDate, "draft_replaced");
   const { connects, worded } = draft.job;
   if (!connects.length || !worded || !draft.cards) return again(W.cardsUnread, "connects_unread");
-  if (!draft.version || draft.version !== ask.shown_draft || !connects.some((c) => c.grant === ask.grant)) return again(W.outOfDate, "out_of_date");
+  if (!draft.version || draft.version !== ask.shown_draft) return again(W.outOfDate, "draft_version");
+  if (!connects.some((c) => c.grant === ask.grant)) return again(W.outOfDate, "other_connection");
   const changed = jobChange(draft, grants);
   if (changed) {
     const app = jobApp(changed, connects);
@@ -2863,7 +2940,23 @@ export function sentencesWithin(words: string, room: number, lang?: string): str
   return words.slice(0, end);
 }
 
-/** The hand-off a draft was put to the phone's signature with, none included (keepHandsOff): `{hands_off, at}`. */
+/** When a card says its new taf works: one date and hour (`once`), or the times it comes back (`cron`), as Coach's result names them. */
+export interface CardTime { once?: string; cron?: string }
+
+/** A card's timetable, or a kept record's: none when it says neither, or both. */
+export function cardTimeOf(v: unknown): CardTime | undefined {
+  const c = v as { once?: unknown; cron?: unknown } | null | undefined;
+  const once = typeof c?.once === "string" ? c.once.trim() : "";
+  const cron = typeof c?.cron === "string" ? c.cron.trim().replace(/\s+/g, " ") : "";
+  return once && !cron ? { once } : cron && !once ? { cron } : undefined;
+}
+
+export const sameTime = (a: CardTime | undefined, b: CardTime | undefined): boolean => a?.once === b?.once && a?.cron === b?.cron;
+
+/**
+ * What a draft was put to the phone's signature with (keepHandsOff): its hand-off, none included, and the timetable its card
+ * said, when it said one. `{hands_off, once | cron, zone, at}`.
+ */
 export const approvedHandsOffKey = (tenant: string, draft: string) => `${tenant}#approved-hands-off#${draft}`;
 
 /** Whether two hand-offs name the same tafs, in any order. */
@@ -2875,17 +2968,19 @@ async function handsOffRefused(ask: ApprovalAsk, ctx: DecideContext): Promise<De
   if (!ids?.length) return undefined;
   const W = approvalWords(ctx.lang);
   // The hand-off is this card's draft's: a phone that asks to sign another draft on it is asked to read the card again.
-  if (ask.draft && ask.card?.draft !== ask.draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  if (ask.draft && ask.card?.draft !== ask.draft) return { outcome: "read_again", note: W.outOfDate, code: "other_draft" };
   const live = ctx.handOffTafs ? await ctx.handOffTafs().catch(() => undefined) : undefined;
   if (!live) return { outcome: "read_again", note: W.cardsUnread, code: "hands_off_unread" };
   const unknown = ids.length > HANDS_OFF_MAX || new Set(ids).size !== ids.length || ids.some((id) => !live.some((t) => t.id === id));
   if (unknown) return { outcome: "answered", answer: `failed: ${handsOffRefusedLine(live)}`, note: W.handsOffRefused, code: "hands_off_unknown" };
+  const shown = (await ctx.store.get(handsOffShownKey(ctx.tenant, ctx.taf, ctx.component)).catch(() => undefined)) as { hands_off?: unknown; words?: unknown } | undefined;
   // A line too long for the apps to draw whole is never approved: the owner would sign one cut short. Coach names fewer.
+  // When the taf works stands before it, and takes its room first (markSigns).
   const line = W.handsOff(ids.map((id) => live.find((t) => t.id === id)!.name));
-  if (line.length > HANDS_OFF_WORDS_MAX) return { outcome: "answered", answer: `failed: ${handsOffRefusedLine(live)}`, note: W.handsOffRefused, code: "hands_off_long" };
+  const hour = typeof shown?.words === "string" ? shown.words.length + 1 : 0;
+  if (line.length > HANDS_OFF_WORDS_MAX - hour) return { outcome: "answered", answer: `failed: ${handsOffRefusedLine(live)}${hour ? ` ${HANDS_OFF_NO_ROOM}` : ""}`, note: W.handsOffRefused, code: "hands_off_long" };
   // The owner approves a hand-off only once the card's read drew its whole line for them (markHandsOff): a read with no
   // signs, or none yet, drew nothing, so the card is read again, never approved over words never shown.
-  const shown = (await ctx.store.get(handsOffShownKey(ctx.tenant, ctx.taf, ctx.component)).catch(() => undefined)) as { hands_off?: unknown } | undefined;
   const drawn = Array.isArray(shown?.hands_off) ? shown!.hands_off as unknown[] : [];
   if (!sameHandsOff(drawn, ids)) return { outcome: "read_again", note: W.cardsUnread, code: "hands_off_unread" };
   return undefined;
@@ -2909,10 +3004,18 @@ export function handsOffRefusedLine(live: ReadonlyArray<{ id: string; name: stri
     .map((t) => `${JSON.stringify(t.name)} ${t.id}`).join("; ")}${more > 0 ? `; and ${more} more, not named here` : ""}.`;
 }
 
+/** Said after it when the card also says when the taf works: the two are read together, each whole. */
+export const HANDS_OFF_NO_ROOM = "The card says when the taf works too, and these names are too long to be read whole beside it: name one taf, or ask the owner to give it a shorter name.";
+
 /** What Coach hears when a draft was put to a signature with another hand-off than its card names now. */
 export const HANDS_OFF_FIXED = "this draft was already put to the owner's approval with another hand-off, or with none, and a draft's hand-off doesn't change after that: draft the taf's Cards again and show an approval with the new draft and this hand-off.";
 /** The same for a draft KIFF issued: its approval stands, so no new draft; the taf is made as approved, and its dial changes it. */
 export const HANDS_OFF_APPROVED = "this draft's Cards were approved already with another hand-off, or with none, and that approval stands: hand the taf over with the draft, leaving hands_off out, tell the owner it's made without this change, and change where its results go on the taf's dial.";
+
+/** What Coach hears when a draft was put to a signature with another timetable than its card says now. */
+export const CARD_TIME_FIXED = "this draft was already put to the owner's approval with another timetable, and a draft's timetable doesn't change after that: draft the taf's Cards again and show an approval with the new draft and this timetable.";
+/** The same for a draft KIFF issued: its approval stands, and the taf's dial changes when it works. */
+export const CARD_TIME_APPROVED = "this draft's Cards were approved already with another timetable, and that approval stands: hand the taf over with the draft and that timetable, tell the owner so, and change when it works on the taf's dial.";
 
 /**
  * Keeps the hand-off the phone is about to sign the draft's Cards with, none included, before the ask goes out: the taf made
@@ -2920,6 +3023,10 @@ export const HANDS_OFF_APPROVED = "this draft's Cards were approved already with
  * no ask, so nothing is signed that tafs cloud doesn't hold. The first ask of a draft fixes its hand-off, since its phone may
  * still sign it: a later card of that draft naming another is refused. A connection alone approves no Cards and keeps none.
  * A draft KIFF issued is "already approved" only with the hand-off it was signed with.
+ *
+ * The timetable goes the same way (`once` or `cron`), and only as the card's read drew it for the owner (markSigns): the taf
+ * is made at that hour, in that zone, or not at all (makeTaf). A card that says none, or whose hour was never drawn, keeps
+ * none and is taken as before.
  */
 export async function keepHandsOff(ask: Pick<ApprovalAsk, "draft" | "card">, ctx: DecideContext, decision: Decision): Promise<Decision> {
   if (!ask.card || !ask.draft) return decision;
@@ -2927,12 +3034,22 @@ export async function keepHandsOff(ask: Pick<ApprovalAsk, "draft" | "card">, ctx
   if (!signs && !(decision.outcome === "answered" && decision.code === "already_approved")) return decision;
   const named = ask.card.hands_off ?? [];
   const key = approvedHandsOffKey(ctx.tenant, ask.draft);
-  if (signs && await ctx.store.putAt(key, { hands_off: named, at: ctx.now.toISOString() }, new Date(ctx.now.getTime() + APPROVED_DRAFT_KEPT_MS), 0)) return decision;
+  const time = ask.card.draft === ask.draft ? ask.card.works : undefined;
+  const shown = time && (await ctx.store.get(handsOffShownKey(ctx.tenant, ctx.taf, ctx.component)).catch(() => undefined)) as { zone?: unknown } | undefined;
+  const drawn = time && typeof shown?.zone === "string" && sameTime(cardTimeOf(shown), time) ? { ...time, zone: shown.zone } : undefined;
+  const until = new Date(ctx.now.getTime() + APPROVED_DRAFT_KEPT_MS);
+  if (signs && await ctx.store.putAt(key, { hands_off: named, ...drawn, at: ctx.now.toISOString() }, until, 0)) return decision;
   const kept = (await ctx.store.get(key)) as { hands_off?: unknown } | undefined;
-  if (sameHandsOff(Array.isArray(kept?.hands_off) ? kept.hands_off : [], named)) return decision;
   const W = approvalWords(ctx.lang);
-  return signs ? { outcome: "answered", answer: `failed: ${HANDS_OFF_FIXED}`, note: W.outOfDate, code: "hands_off_fixed" }
-    : { outcome: "answered", answer: `failed: ${HANDS_OFF_APPROVED}`, note: W.alreadyApproved, code: "hands_off_approved", ...(decision.outcome === "answered" && decision.connection ? { connection: decision.connection } : {}) };
+  const not = (fixed: string, approved: string, what: string): Decision => signs ? { outcome: "answered", answer: `failed: ${fixed}`, note: W.outOfDate, code: `${what}_fixed` }
+    : { outcome: "answered", answer: `failed: ${approved}`, note: W.alreadyApproved, code: `${what}_approved`, ...(decision.outcome === "answered" && decision.connection ? { connection: decision.connection } : {}) };
+  if (!sameHandsOff(Array.isArray(kept?.hands_off) ? kept.hands_off : [], named)) return not(HANDS_OFF_FIXED, HANDS_OFF_APPROVED, "hands_off");
+  const before = cardTimeOf(kept);
+  if (!drawn || sameTime(before, time)) return decision;
+  if (before) return not(CARD_TIME_FIXED, CARD_TIME_APPROVED, "time");
+  // Asked for before with no hour said (a card from before cards said it, or one never drawn): signed now with the hour it says.
+  if (signs) await ctx.store.put(key, { ...kept, ...drawn }, until);
+  return decision;
 }
 
 /** What a card's read drew for its hand-off (markHandsOff): the list the owner read, whole, before they signed. */

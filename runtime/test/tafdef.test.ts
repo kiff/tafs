@@ -313,6 +313,19 @@ describe("a section of the kiff skill", () => {
     expect(call).toContain("Never make the refused call again as it was.");
   });
 
+  // Asked which mails wanted something, a taf searched for five English words, read nothing and said there were none,
+  // beside one in Spanish. What's asked by meaning is listed by place and time, and read; a name is still searched for.
+  it("tells every taf to read what a request asks for by meaning, and to say how many it read", () => {
+    const flat = FIND_INSTRUCTIONS.replace(/\s+/g, " ");
+    const byName = flat.indexOf("- Find by name, then act by id: search with the names and words the owner gave");
+    const byMeaning = flat.indexOf("- When the request asks by what things say or mean and names none of them");
+    expect(byName).toBeGreaterThan(-1);
+    expect(byMeaning).toBeGreaterThan(byName);
+    expect(flat).toContain("don't search for words: that finds only the words you typed, in the language you typed them, and never shows that there is nothing.");
+    expect(flat).toContain("List what's in the place and time asked about, by what the app itself keeps (a date, a folder, who it's from), read on to the end of that list, and judge each one by reading it, in whatever language it's written.");
+    expect(flat).toContain('Say how many you read. If you read only some, say how many and since when, and never "none" of the rest.');
+  });
+
   // Chargebacks: a taf typed a dispute's id wrong, the app said there was no such dispute, and the taf left that dispute
   // undone. A not-found on an id it typed is checked against what it read, and made once more with the id as read.
   it("tells the taf to check an id the app doesn't know against what it read, and make the call once more", () => {

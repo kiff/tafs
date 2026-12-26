@@ -256,12 +256,14 @@ struct HomeSplitView: View {
         return Label {
             VStack(alignment: .leading, spacing: 2) {
                 Text(Words.Taf.Halt.titleAll).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
-                if h.state != .running {
+                if let h, h.state != .running {
                     Text(HaltScreen.headline(h)).scaledFont(13).foregroundColor(Theme.no)
+                } else if h == nil {
+                    Text(HaltScreen.notRead(nil, model.haltUnread(nil))).scaledFont(13).foregroundColor(Theme.dim)
                 }
             }
         } icon: {
-            Image(systemName: h.state == .running ? "hand.raised" : "hand.raised.fill").foregroundColor(Theme.no)
+            Image(systemName: (h?.state ?? .running) == .running ? "hand.raised" : "hand.raised.fill").foregroundColor(Theme.no)
         }
         .task { await model.refreshHalt(nil) }
     }

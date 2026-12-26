@@ -71,7 +71,7 @@ test("every card where it came, drawn by its kind, with nothing to approve here"
   const text = (key) => p.textContent(`[data-key="${key}"]`);
   assert.match(await text("s1#plan"), /Plan · 1 of 3.*Agree the Card/);
   assert.match(await text("s1#n1"), /Heads up.*Refunds over €50 ask you\./);
-  assert.equal(await text("s1#old"), "Approved · Setup asked for more below", "a request a newer one replaced is history");
+  assert.equal(await text("s1#old"), "Approved · Coach asked for more below", "a request a newer one replaced is history");
   assert.match(await text("s1#card"), /Needs you · approve.*Refunds' Card.*This device can't approve/);
   assert.match(await text("s1#si"), /Needs you · sign in.*Sign in at Shippo.*This device can't approve/);
   assert.match(await text("s1#q"), /Refunds' limits.*0 of 1 answered.*1\. Most for one refund\?.*Something else….*Send answers.*Chat about this/);
@@ -231,7 +231,7 @@ test("an answer that doesn't reach Setup says so and keeps the picks; Chat about
     await p.click("#q-s1\\#q-days-o0");
     await p.click("#q-send-s1\\#q");
     await p.waitForSelector(`${q} [role="alert"]`);
-    assert.equal(await p.textContent(`${q} [role="alert"]`), "Your answer didn't reach Setup. Tap it again.");
+    assert.equal(await p.textContent(`${q} [role="alert"]`), "Your answer didn't reach Coach. Tap it again.");
     assert.equal(await p.getAttribute("#q-s1\\#q-mode-o0", "aria-pressed"), "true", "the picks stay");
     assert.equal(await p.isDisabled("#q-send-s1\\#q"), false, "and Send answers works again");
     await p.click("#q-chat-s1\\#q");

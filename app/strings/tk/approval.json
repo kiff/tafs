@@ -88,7 +88,7 @@
   "approval.nothing_approved_request_kept_approve": "Hiç zat tassyklanmady. Haýyş saklanýar: taýýar bolanyňyzda täzeden tassyklaň.",
   "approval.on_my_phone": "Telefonymda tassykla",
   "approval.open_settings": "Sazlamalary açyň",
-  "approval.phone_signed_out": "{device} enjamynda tafs-dan çykdyňyz. Ol ýerde täzeden giriň, soňra täzeden soraň.",
+  "approval.phone_signed_out": "“{device}” telefonyňyzda hasapdan çykdyňyz. Ol ýerde täzeden giriň, soňra täzeden soraň.",
   "approval.phone_signed_out_unnamed": "Telefonyňyzda tafs-dan çykdyňyz. Ol ýerde täzeden giriň, soňra täzeden soraň.",
   "approval.prompt.approve_on_kiff": "KIFF-de tassyklaň",
   "approval.ready_approve": "Bu {device} {either} bilen tassyklamaga taýýar.",

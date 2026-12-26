@@ -10,7 +10,7 @@ Read only, always. Play's API reads tracks and listings only inside an edit, so 
 the edit unsaved: nothing is uploaded, changed or sent for review, and managed publishing never sees it. This file never names
 Play's save call, and the workflow fails if it ever does (`.github/workflows/play-status.yml`).
 
-  play_status.py           prints the tracks, one line per release
+  play_status.py           prints the tracks, one line per release, then each production release's own state
   play_status.py --states  prints each production track's releases with Play's lifecycle state (PUBLISHED, IN_REVIEW...)
   play_status.py --store [--kept-countries N]
                            prints, as JSON, what the site's download pages show: whether the phone and the watch are
@@ -78,22 +78,7 @@ def lines(tracks: list) -> list:
         for r in releases:
             codes = ", ".join(str(c) for c in r.get("versionCodes") or []) or "-"
             out.append(f"{t.get('track', '?')}: {r.get('name') or '(no name)'} · {r.get('status', '?')}{share(r)} · {codes}")
-    if any(production(t) and any(r.get("status") == "completed" for r in t.get("releases") or []) for t in tracks):
-        out.append(IN_REVIEW_NOTE)
     return out
-
-
-# Play's tracks API shows a production release that was sent for review as completed, the same as one that passed review
-# and is live: Wear 0.4.0 read "completed" here from 22 to 26 Nov while Google reviewed it, then rejected it. Only Play
-# Console's Publishing overview says which, so the board says so under any completed production release.
-IN_REVIEW_NOTE = ("note: a completed production release may still be in Google's review or rejected; Play's API reads them the "
-                  "same as live. Publishing overview in Play Console says which.")
-
-
-def production(track: dict) -> bool:
-    """The phone's production track or another form factor's (wear:production)."""
-    name = track.get("track", "")
-    return name == "production" or name.endswith(":production")
 
 
 def languages(listings: list) -> str:
@@ -230,6 +215,20 @@ def states(token: str) -> list:
     return out
 
 
+def board(token: str) -> list:
+    """The whole board. Play's tracks read a production release that waits for review, or that waits for us to publish it,
+    as completed, the same as a live one: Wear 0.4.0 read so for four days before Google rejected it. So each production
+    release's own state stands under the tracks, and one that Google approved says so while it waits for us."""
+    # Asked before the edit is opened, as the download pages' read does: asked after one, Play answered 403.
+    try:
+        own = states(token)
+    except SystemExit as e:
+        # Said as not read, never left out: with no line here, "completed" above would read as live.
+        own = [f"not read: {e}"]
+    tracks, listings = read(token)
+    return lines(tracks) + ["review: " + line for line in own] + [languages(listings)] + read_subscriptions(token)
+
+
 def main() -> None:
     token = os.environ.get("PLAY_ACCESS_TOKEN", "")
     if not token:
@@ -247,11 +246,7 @@ def main() -> None:
             sys.exit("usage: play_status.py --store [--kept-countries N]")
         print(json.dumps(store(token, kept)))
         return
-    tracks, listings = read(token)
-    for line in lines(tracks):
-        print(line)
-    print(languages(listings))
-    for line in read_subscriptions(token):
+    for line in board(token):
         print(line)
 
 

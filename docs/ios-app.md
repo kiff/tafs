@@ -1003,7 +1003,8 @@ where it moves (`check_moved: {tool, grant, words}`) at the switch and at the tr
 the Card sheet (`VersionCardSheet`) and in the trial's Install dialog, before Face ID, and carries `{tool, grant}` back
 on `…/live` and `/trial/install`; tafs cloud compares it before it moves anything. A switch answer, or a versions read,
 that names none keeps the one an earlier answer named for the same version (`AppModel.keepingCheck`). A version live
-whose check couldn't be moved after its switch (`check_not_moved`) shows tafs cloud's words in Versions with its
+whose check couldn't be moved after its switch (`check_not_moved`; tafs cloud no longer answers it, since a version's
+check now moves with its install or the install doesn't happen) shows tafs cloud's words in Versions with its
 **Move the check** button, which sends the same read back to the live version (`moveCheck`). As on Android (tafs#2358).
 The offer lasts only while its version is the live one: a read of the versions that shows another version live, or a
 switch under way, drops it, so a button left on screen sends nothing. A refusal (409: `check_changed`, or

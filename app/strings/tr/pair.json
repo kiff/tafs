@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "Geçiş anahtarı oluştur",
   "pair.passkey_why_optional": "İsteğe bağlıdır. Olmadan da bu {device} tafs'larınızı gösterir ve onayı telefonunuzda verirsiniz.",
   "pair.passkey_why_title": "Bu {device} için bir geçiş anahtarı oluşturun",
+  "pair.phone.comes_to": "Bu {device} cihazı hesabınıza eklenir: {account}.",
   "pair.refused_key_registered": "Telefonunuz, bu {device} cihazının hesabınızla zaten eşleştirildiğini söylüyor. Yeni bir kod gösterip tekrar tarayın.",
   "pair.refused_other": "Telefonunuz bu {device} cihazını ekleyemedi. Yeni bir kod gösterip tekrar tarayın.",
   "pair.refused_title": "Telefonunuz bu {device} cihazını eklemedi",

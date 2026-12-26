@@ -76,7 +76,9 @@ extension TafsCloud {
             /// Why Coach recommends its answer; none, and no answer is drawn as recommended.
             var why: String?
             var meanwhile = ""
-            /// When it must be decided by, in words ("by Fri 12:00").
+            /// When it must be decided by, in words ("by Fri 12:00"), as tafs cloud writes them in the person's language and the
+            /// account's zone (`deadline_words`). Never the time `deadline` is (KIFF's expiry, for a machine): with no words,
+            /// there's no deadline line (as Android's).
             var deadline: String?
             var urgent = false
             /// "Later" moves it to the next brief; left out when it can't be put off.
@@ -90,7 +92,7 @@ extension TafsCloud {
             var moves: HeldMoves?
             enum CodingKeys: String, CodingKey {
                 case id, question, answers, why, meanwhile, deadline, urgent, later, note, ref, moves
-                case cantWait = "cant_wait", nowWhy = "now_why"
+                case cantWait = "cant_wait", nowWhy = "now_why", deadlineWords = "deadline_words"
             }
             private struct LaterWords: Decodable { var words: String? }
             init() {}
@@ -98,7 +100,7 @@ extension TafsCloud {
                 guard let c = try? decoder.container(keyedBy: CodingKeys.self) else { return }
                 id = Brief.text(c, .id) ?? ""; question = Brief.text(c, .question) ?? ""
                 answers = (Brief.list(c, .answers) as [Answer]).filter { !$0.words.isEmpty }
-                why = Brief.text(c, .why); meanwhile = Brief.text(c, .meanwhile) ?? ""; deadline = Brief.text(c, .deadline)
+                why = Brief.text(c, .why); meanwhile = Brief.text(c, .meanwhile) ?? ""; deadline = Brief.text(c, .deadlineWords)
                 urgent = ((try? c.decodeIfPresent(Bool.self, forKey: .urgent)) ?? nil) ?? false
                 later = ((try? c.decodeIfPresent(LaterWords.self, forKey: .later)) ?? nil)?.words.flatMap { $0.isEmpty ? nil : $0 }
                 // tafs cloud's route says why it can't wait as `now_why`.

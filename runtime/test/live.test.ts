@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { logRequest, type HTTPEvent } from "../src/cloud/handler.js";
+import { CLOUD_ROUTES } from "./routes.js";
 import { changeNotification, type Device, tellChange } from "../src/cloud/push.js";
 import { fcmMessage } from "../src/cloud/fcm.js";
 
@@ -37,9 +38,20 @@ describe("live updates for the whole account", () => {
     const log2 = vi.spyOn(console, "log").mockImplementation(() => undefined);
     logRequest({ ...event, rawPath: "/v1/tafs/taf-a/doors/email/keys/ana%40acme.example" } as HTTPEvent, 200, 3);
     logRequest({ ...event, rawPath: "/v1/tafs/taf-a/memory/%40ana" } as HTTPEvent, 200, 3);
+    // Also a note whose name is a word that a route has.
+    logRequest({ ...event, rawPath: "/v1/tafs/taf-a/memory/balance" } as HTTPEvent, 200, 3);
     const lines = log2.mock.calls.map((c) => JSON.parse(c[0] as string).route);
     log2.mockRestore();
-    expect(lines).toEqual(["/v1/tafs/:x/doors/email/keys/:x", "/v1/tafs/:x/memory/:x"]);
+    expect(lines).toEqual(["/v1/tafs/:x/doors/email/keys/:x", "/v1/tafs/:x/memory/:x", "/v1/tafs/:x/memory/:x"]);
+  });
+
+  // The Calendar's calls stood in the log as "/v1/:x", like any address nobody knows: how long each took couldn't be told.
+  it("names each address tafs cloud answers by its own words, and masks nothing but what's the caller's", () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    for (const { path } of CLOUD_ROUTES) logRequest({ rawPath: path, requestContext: { http: { method: "get" } } } as HTTPEvent, 200, 1);
+    const said = log.mock.calls.map((c) => (JSON.parse(c[0] as string) as { route: string }).route);
+    log.mockRestore();
+    expect(said).toEqual(CLOUD_ROUTES.map((r) => r.path.replace(/\{[^/]+\}/g, ":x")));
   });
 
   it("says a 5xx's typed code, never its words", () => {

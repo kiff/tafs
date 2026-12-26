@@ -52,6 +52,7 @@
   "watch.mic_needed": "Για ερωτήσεις με φωνή, επίτρεψε το μικρόφωνο για το tafs σε αυτό το ρολόι.",
   "watch.more_on_phone": "Τα υπόλοιπα είναι στο τηλέφωνό σου.",
   "watch.needs_lock": "Για αποστολή, άρνηση ή σταμάτημα από αυτό το ρολόι, όρισε κλείδωμα οθόνης και ξεκλείδωσέ το.",
+  "watch.needs_phone_tafs": "Το tafs σε αυτό το ρολόι χρειάζεται το tafs στο τηλέφωνό σου.",
   "watch.needs_you_count": {
     "one": "{count} σε χρειάζεται",
     "other": "{count} σε χρειάζονται"
@@ -98,6 +99,7 @@
   "watch.resume_on_phone": "Συνέχισε στο τηλέφωνο",
   "watch.retry": "Ξανά",
   "watch.review": "Έλεγξε πριν την αποστολή",
+  "watch.sample_tag": "Δείγμα",
   "watch.seconds_left": "Απομένουν {seconds} δ",
   "watch.sending": "Αποστολή…",
   "watch.sent": "Στάλθηκε",

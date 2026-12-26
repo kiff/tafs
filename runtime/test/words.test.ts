@@ -423,14 +423,14 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     fr: { crédits: ["crédit"], approuver: ["approuvez"], réessayer: ["réessayez"] },
     es: {
       créditos: ["crédito"], hecho: ["hechas", "hecha"], aprobar: ["aprueba"], "falló": ["fallos"], llamada: ["llamará"],
-      "preguntar a coach": ["pedir a coach"], reintentar: ["vuelve a intentar"],
+      "preguntar a coach": ["pedir a coach"], reintentar: ["vuelve a intentar", "inténtalo de nuevo"],
     },
     it: { crediti: ["credito"], fatto: ["fatte", "fatta"], trattenuta: ["trattenute"], "non riuscito": ["non riuscite", "non riuscita"], bussata: ["busserà"], "metti in pausa": ["mettere in pausa"], riprendi: ["riprendere"] },
     pt: {
       créditos: ["crédito"], concluído: ["concluídas"], aprovar: ["aprove"], falhou: ["falhas"],
-      "perguntar ao coach": ["pedir ao coach"], "tentar novamente": ["tente novamente", "tente mais tarde"],
+      "perguntar ao coach": ["pedir ao coach"], "tentar novamente": ["tente novamente", "tente de novo", "tente mais tarde"],
     },
-    nl: { goedkeuren: ["keur goed"], "opnieuw proberen": ["probeer het zo opnieuw", "probeer het later opnieuw", "probeer het over een paar minuten opnieuw"] },
+    nl: { goedkeuren: ["keur goed"], "opnieuw proberen": ["probeer het opnieuw", "probeer het zo opnieuw", "probeer het later opnieuw", "probeer het over een paar minuten opnieuw"] },
     pl: {
       kredyty: ["kredyt"], aktywność: ["aktywności"], wersja: ["wersji", "wersję"], "limit wydatków": ["limitu wydatków"], prośba: ["prośbę", "prośby", "próśb"],
       pukanie: ["zapuka"], "zapytaj coacha": ["poproś coacha"], "spróbuj ponownie": ["spróbuj później"],

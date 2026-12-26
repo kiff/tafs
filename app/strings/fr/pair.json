@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "Créer la clé d'accès",
   "pair.passkey_why_optional": "Elle est facultative. Sans elle, {device|this} affiche quand même vos tafs, et vous approuvez sur votre téléphone.",
   "pair.passkey_why_title": "Créer une clé d'accès pour {device|this}",
+  "pair.phone.comes_to": "Votre compte {account} accueille {device|this}.",
   "pair.refused_key_registered": "Votre téléphone indique que {device|this} est déjà associé à votre compte. Affichez un nouveau code et scannez-le à nouveau.",
   "pair.refused_other": "Votre téléphone n'a pas pu ajouter {device|this}. Affichez un nouveau code et scannez-le à nouveau.",
   "pair.refused_title": "Votre téléphone n'a pas ajouté {device|this}",

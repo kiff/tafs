@@ -182,6 +182,7 @@ helpers' (a new sweep goes in the group of any sweep that writes what it does):
 | :- | :- | :- |
 | `tick-1` | deletions | the account's deletion record; its items, erased; its index id; halts it at kiff/agents |
 | `tick-1` | handovers | Coach's hand-over items; a taf's entry, when a hand-over makes its new version |
+| `tick-1` | installs | its own list of installs under way; for one that stopped partway: the taf's entry, its schedules and its switch at kiff/agents |
 | `tick-1` | replies | a door's reply items |
 | `tick-1` | live_doors | a phone door's mode, back to voicemail, and its words at chutchut (cleared or served again); its own list of live doors |
 | `tick-1` | deliveries | a run's delivery records |
@@ -205,7 +206,7 @@ the accounts it passed, the records it lifted and the accounts whose pass threw,
 after tick is an account whose old open items can still go at their old date. The sweep can go 60 days after it's live, when no record kept the old way is left. If the change is rolled back and
 deployed again within those 60 days, an account already marked isn't passed again, so an open item written under the
 rolled-back code would go at its 30 days: rename the mark's key (`tenant#items-lifted`) in that deploy so every account
-is passed again. Only `handovers` writes a taf's entry. The hourly
+is passed again. `handovers` and `installs` write a taf's entry, so they share `tick-1`. The hourly
 check of the account index is claimed before its scan, so of the groups starting together one scans and the others read
 the index alone. A tick that grows toward the function's timeout shows which sweep grew; one that stops
 partway shows where. It never logs an account, a taf or an error's words.

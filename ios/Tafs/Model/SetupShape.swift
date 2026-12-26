@@ -65,9 +65,11 @@ struct SetupShape: Equatable {
                 }
             }
         } else {
-            // No plan shown: what Setup asked of the owner, and where each stands.
-            steps = thread.asks.map { ask in
+            // No plan shown: what Setup asked of the owner, and where each stands. A card Coach drew again is history, not a
+            // step: the newer one is the step, and one that had its yes before it stays, done.
+            steps = thread.asks.compactMap { ask -> Step? in
                 let c = ask.component
+                if thread.replaced(c.id), states[c.id] != .done { return nil }
                 let vendor = grants.first { $0.id == c.grant }?.vendor ?? c.service
                 let label: String
                 switch c.type {

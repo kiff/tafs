@@ -54,16 +54,21 @@ struct ShareLine: View {
     /// "Shared with Support and ana@acme.com", or not shared yet. The person reading it is
     /// never named: a taf that only they use is "Not shared", not "Shared with" themselves.
     static func sharedWith(_ shares: [KIFFClient.Share]?, _ model: AppModel) -> String {
+        // Nothing read yet, and the read failed: said, with why.
+        if !model.peopleRead, let error = model.peopleError { return error }
         let email = model.kiffAccount?.email?.lowercased()
-        return sharedWith(shares, groups: model.groups, you: { subject in
+        return sharedWith(shares, groups: model.peopleRead ? model.groups : nil, you: { subject in
             let person = model.person(subject)
             return person?.you == true || (email != nil && (person?.email?.lowercased() == email || subject.lowercased() == email))
         }) { model.person($0)?.label ?? $0 }
     }
 
-    /// `you` says whether a subject is the person reading the line.
-    static func sharedWith(_ shares: [KIFFClient.Share]?, groups: [KIFFClient.Group], you: (String) -> Bool = { _ in false }, label: (String) -> String) -> String {
-        guard let shares else { return Words.People.sharing }
+    /// `you` says whether a subject is the person reading the line. `groups` is nil until they're read, and
+    /// until then the line says it's being read. Read, and without a group the taf is shared with, it says nothing: that's
+    /// neither "Not shared" nor the names of the others alone.
+    static func sharedWith(_ shares: [KIFFClient.Share]?, groups: [KIFFClient.Group]?, you: (String) -> Bool = { _ in false }, label: (String) -> String) -> String {
+        guard let shares, let groups else { return Words.People.sharing }
+        guard shares.allSatisfy({ s in s.group == nil || groups.contains { $0.id == s.group } }) else { return "" }
         // Shared with KIFF's default group alone: its own sentence, so the languages that inflect it read right.
         if let g = shares.first?.group, shares.count == 1, groups.first(where: { $0.id == g })?.everyone == true {
             return Words.People.sharedWithEveryone
@@ -83,16 +88,19 @@ struct ShareTafSheet: View {
     let taf: Taf
     let agent: String
     @State private var step = 1
-    @State private var had: Set<KIFFClient.Share> = []
+    /// Who the taf is shared with now; nil until it's read, and while it is, nobody can be chosen: a list with no one
+    /// ticked would say that nobody has it.
+    @State private var had: Set<KIFFClient.Share>?
     @State private var chosen: Set<KIFFClient.Share> = []
-    @State private var loaded = false
+    /// Why `had` couldn't be read.
+    @State private var unread: String?
     @State private var saving = false
 
     var body: some View {
         NavigationStack {
             List {
                 if step == 1 { whoUses } else { whatItMeans }
-                if let error = model.peopleError {
+                if let error = model.peopleError ?? unread {
                     Section { Text(error).scaledFont(14).foregroundColor(Theme.no) }
                 }
             }
@@ -107,7 +115,7 @@ struct ShareTafSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if step == 1 {
-                        Button(Words.Common.next) { step = 2 }.disabled(!loaded || chosen == had)
+                        Button(Words.Common.next) { step = 2 }.disabled(!Self.mayGoOn(had: had, chosen: chosen))
                     } else {
                         Button(Words.People.Share.action) { save() }.disabled(saving)
                     }
@@ -115,10 +123,21 @@ struct ShareTafSheet: View {
             }
             .task {
                 if model.groups.isEmpty && model.people.isEmpty { await model.refreshPeople() }
-                if let now = try? await model.kiff.shares(agent: agent) { had = Set(now); chosen = had }
-                loaded = true
+                do {
+                    let now = Set(try await model.kiff.shares(agent: agent))
+                    had = now
+                    chosen = now
+                } catch {
+                    unread = Words.People.notRead(why: "\(error.localizedDescription)")
+                }
             }
         }
+    }
+
+    /// Next, once who has the taf is read and something is changed.
+    static func mayGoOn(had: Set<KIFFClient.Share>?, chosen: Set<KIFFClient.Share>) -> Bool {
+        guard let had else { return false }
+        return chosen != had
     }
 
     // Step 1 of 2: who uses it.
@@ -128,6 +147,11 @@ struct ShareTafSheet: View {
             Text(Words.People.Share.whoUses(taf: "\(taf.name)")).scaledFont(20, weight: .bold).foregroundColor(Theme.ink)
         }
         .listRowBackground(Color.clear)
+        if had != nil { everybody }
+    }
+
+    // The groups and people to choose from, each ticked if it has the taf.
+    @ViewBuilder private var everybody: some View {
         if !model.groups.isEmpty {
             Section {
                 ForEach(model.groups) { group in
@@ -160,7 +184,7 @@ struct ShareTafSheet: View {
         }
         .listRowBackground(Color.clear)
         Section {
-            ForEach(Self.consequences(taf: taf, had: had, chosen: chosen, model: model), id: \.self) { line in
+            ForEach(Self.consequences(taf: taf, had: had ?? [], chosen: chosen, model: model), id: \.self) { line in
                 Label(line, systemImage: "checkmark.circle").scaledFont(14).foregroundColor(Theme.ink)
             }
         }
@@ -183,7 +207,7 @@ struct ShareTafSheet: View {
     }
 
     private func save() {
-        guard !saving else { return }
+        guard !saving, let had else { return }
         saving = true
         let add = chosen.subtracting(had), remove = had.subtracting(chosen), agent = agent
         Task {

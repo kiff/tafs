@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "Criar a chave de acesso",
   "pair.passkey_why_optional": "É opcional. Sem ela, este {device} continua a mostrar os seus tafs, e aprova no telemóvel.",
   "pair.passkey_why_title": "Crie uma chave de acesso para este {device}",
+  "pair.phone.comes_to": "Este {device} junta-se à sua conta: {account}.",
   "pair.refused_key_registered": "O telemóvel indica que este {device} já está associado à sua conta. Mostre um código novo e leia-o de novo.",
   "pair.refused_other": "O telemóvel não conseguiu adicionar este {device}. Mostre um código novo e leia-o de novo.",
   "pair.refused_title": "O telemóvel não adicionou este {device}",

@@ -87,7 +87,7 @@
   "door.do_it.title": "Was soll {taf} tun?",
   "door.do_it.title_your_taf": "Was soll dein taf tun?",
   "door.do_it_button": "Ausführen",
-  "door.door_dial": "Türrad",
+  "door.door_dial": "Türen",
   "door.door_removed": "Diese Tür wurde entfernt.",
   "door.doors_turn_pick_press_open": "Türen · drehen zum Wählen, drücken zum Öffnen",
   "door.footer": "Jeder kann an eine Tür schreiben. Nur Personen, die du koppelst, können {taf} Arbeit geben, und seine Card entscheidet den Rest.",

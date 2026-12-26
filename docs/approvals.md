@@ -566,7 +566,9 @@ where `FCM_PROJECT_ID` and `FCM_SECRET_ID` are set (the Firebase project's servi
 key in Secrets Manager); without them an Android phone's registration is refused (503).
 
 **What an alert says.** KIFF's alert carries no request parameters, so the push says only
-"A taf needs you" and the action. On the phone, the notification service extension reads
+"A taf needs you" and what people call the tool, its title as KIFF sends it ("Draft an email waits
+for your answer"), or "A call" when KIFF sends none: never the tool's name in KIFF, and never the
+name its person signed, which can hold an account's. On an iPhone, the notification service extension reads
 the hold from KIFF with the session the app keeps and fills in the taf, the amount and on
 what, and when it lapses, in the account's time zone (`HoldNotification`). Whatever it
 can't read leaves the push as sent. iOS's Show Previews setting applies as usual.
@@ -643,8 +645,14 @@ app's taps on that device (`Haptics.enabled`).
 - tafs cloud halts it in KIFF and kiff/agents together, and every phone that answers
   hears it through a Focus. It reads **Halted** only once kiff/agents, KIFF's gateway and
   planque all hold it, **Halting…** until then.
-- **Resume** is signed with Face ID in KIFF first; tafs cloud resumes kiff/agents only once
-  KIFF says it runs again. What the taf was doing before the halt doesn't come back.
+- **Resume** is signed with Face ID in KIFF. KIFF keeps the halt; kiff/agents holds a copy, so
+  that no run starts, and tafs cloud lifts the copy only by a resume that KIFF took a signature
+  for, later than the halt's last press (`settlehalt.ts`). KIFF's server says so by itself
+  (`POST /v1/kiff-halt`), so a resume holds with no app open; opening the halt settles it too.
+  "Running" with no such resume lifts nothing: a halt pressed while KIFF didn't answer is brought
+  to KIFF by the next person who opens it and may halt, and waits for the signature like any other.
+  An account being deleted stays stopped whatever is resumed. What the taf was doing before the halt
+  doesn't come back.
 - **A message or Run now refused for a halt** answers 409 with `{code: "halted", halted: "account" | "taf",
   words}`: `halted` says what is halted, so the app offers that Resume on the refusal itself, and the words
   name no screen to resume from. When the account's halt can't be read, the words are the taf's and there's

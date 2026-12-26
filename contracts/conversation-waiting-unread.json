@@ -1,0 +1,44 @@
+{
+  "about": "GET /v1/tafs/{id}/conversation while its run waits for its owner's approval and hasn't read what they wrote meanwhile: `steering` with the run PAUSED and the message in `untaken`, and `working` null. The answer comes once the run goes on, so an app goes on reading this chat. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "messages": [
+      {
+        "id": "run2.in",
+        "at": "2026-10-16T11:59:00.000Z",
+        "from": "owner",
+        "kind": "message",
+        "text": "Refund the last order",
+        "session": "sess1"
+      }
+    ],
+    "components": [],
+    "items": [
+      {
+        "type": "message",
+        "message": {
+          "id": "run2.in",
+          "at": "2026-10-16T11:59:00.000Z",
+          "from": "owner",
+          "kind": "message",
+          "text": "Refund the last order",
+          "session": "sess1"
+        }
+      }
+    ],
+    "working": null,
+    "steering": {
+      "run": "run2",
+      "status": "PAUSED",
+      "untaken": [
+        {
+          "text": "And tell them it's on its way",
+          "at": "2026-10-16T12:00:00.000Z"
+        }
+      ]
+    },
+    "voice": {
+      "available": false,
+      "why": "off"
+    }
+  }
+}

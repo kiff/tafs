@@ -115,10 +115,7 @@ export async function upgradeDefinitions(deps: Deps, opts: { dryRun: boolean; te
         // Not a taf whose owner wrote to Coach in another language (ownerLangFrom): that one is theirs, and stays.
         if (record.job !== SETUP_JOB && record.ownerLangFrom !== "owner") {
           const lang = await languageKept(tenant, deps);
-          if ((record.ownerLang ?? "en") !== lang) {
-            const { ownerLang: _was, ...rest } = record;
-            record = lang === "en" ? rest : { ...rest, ownerLang: lang };
-          }
+          if ((record.ownerLang ?? "en") !== lang) record = { ...record, ownerLang: lang };
         }
         let want: AgentDefinition;
         try {

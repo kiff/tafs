@@ -88,7 +88,7 @@
   "approval.nothing_approved_request_kept_approve": "ບໍ່ມີຫຍັງຖືກອະນຸມັດ. ຄຳຂໍຖືກເກັບໄວ້: ອະນຸມັດອີກເມື່ອທ່ານພ້ອມ.",
   "approval.on_my_phone": "ອະນຸມັດໃນໂທລະສັບຂອງຂ້ອຍ",
   "approval.open_settings": "ເປີດການຕັ້ງຄ່າ",
-  "approval.phone_signed_out": "ທ່ານອອກຈາກ tafs ໃນ {device} ແລ້ວ. ເຂົ້າສູ່ລະບົບຢູ່ບ່ອນນັ້ນອີກຄັ້ງ, ແລ້ວຂໍອີກຄັ້ງ.",
+  "approval.phone_signed_out": "ໂທລະສັບ “{device}” ຂອງທ່ານອອກຈາກລະບົບແລ້ວ. ເຂົ້າສູ່ລະບົບຢູ່ບ່ອນນັ້ນອີກຄັ້ງ, ແລ້ວຂໍອີກຄັ້ງ.",
   "approval.phone_signed_out_unnamed": "ທ່ານອອກຈາກ tafs ໃນໂທລະສັບຂອງທ່ານແລ້ວ. ເຂົ້າສູ່ລະບົບຢູ່ບ່ອນນັ້ນອີກຄັ້ງ, ແລ້ວຂໍອີກຄັ້ງ.",
   "approval.prompt.approve_on_kiff": "ອະນຸມັດໃນ KIFF",
   "approval.ready_approve": "{device} ນີ້ພ້ອມອະນຸມັດດ້ວຍ {either}.",

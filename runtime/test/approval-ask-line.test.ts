@@ -19,7 +19,7 @@ describe("the line an Approve tap leaves", () => {
 
   it("keeps ids and codes only: no words, no keys, no message to sign", () => {
     const text = approvalAskLine("c", "sign_in", { grant: "grt_3" },
-      { outcome: "read_again", code: "out_of_date", note: "What you're asked to approve changed", ask: { step: "cards", message: "tafs.cards.v1|t|d|1", key: "k" } } as never);
+      { outcome: "read_again", code: "draft_version", note: "What you're asked to approve changed", ask: { step: "cards", message: "tafs.cards.v1|t|d|1", key: "k" } } as never);
     expect(text).not.toContain("approve changed");
     expect(text).not.toContain("tafs.cards.v1");
     expect(Object.keys(JSON.parse(text)).sort()).toEqual(["card_draft", "code", "component", "event", "grant", "kind", "outcome", "shown_draft", "step"]);

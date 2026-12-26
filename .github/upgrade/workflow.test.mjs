@@ -9,13 +9,16 @@ const [head, body] = code.split(/^jobs:$/m);
 const jobs = Object.fromEntries(body.split(/^(?=  [a-z]+:$)/m).filter((j) => j.trim()).map((j) => [/^ {4}name: (.+)$/m.exec(j)[1], j]));
 const environment = (j) => /^ {4}environment: (.+)$/m.exec(j)?.[1];
 
+test("a run starts by hand and in no other way", () => {
+  assert.deepEqual(/^on:\n((?: .*\n|\n)*)/m.exec(code)[1].match(/^ {2}\S+:/gm), ["  workflow_dispatch:"]);
+  assert.doesNotMatch(code, /schedule|cron/);
+});
 test("the jobs have the names the gate looks for", () => assert.deepEqual(Object.keys(jobs), ["check", FIVE, LOOK, EVERY]));
 test("only the look waits on its environment, with no secret, no role and nothing it could write with", () => {
   assert.deepEqual(Object.entries(jobs).filter(([, j]) => environment(j) === LOOK_FIRST).map(([n]) => n), [LOOK]);
   assert.match(jobs[LOOK], /^ {4}permissions: \{\}$/m);
   assert.doesNotMatch(jobs[LOOK], /secrets\.|vars\.|uses:|write\.sh|aws/);
   assert.match(jobs[LOOK], /^ {4}needs: five$/m);
-  assert.match(jobs[LOOK], /^ {4}if: github\.event_name == 'workflow_dispatch'$/m);
 });
 test("a job writes only its own accounts, once the check says so and after asking again, one at a time", () => {
   const writes = Object.entries(jobs).filter(([, j]) => /write\.sh .*real/.test(j));

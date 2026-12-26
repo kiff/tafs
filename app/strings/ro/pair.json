@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "Creați cheia de acces",
   "pair.passkey_why_optional": "Este opțională. Fără ea, acest dispozitiv ({device}) vă arată în continuare tafurile, iar dvs. aprobați pe telefon.",
   "pair.passkey_why_title": "Creați o cheie de acces pentru acest dispozitiv ({device})",
+  "pair.phone.comes_to": "Acest dispozitiv ({device}) se adaugă la contul dvs.: {account}.",
   "pair.refused_key_registered": "Telefonul spune că acest dispozitiv ({device}) este deja asociat contului dvs. Afișați un cod nou și scanați-l din nou.",
   "pair.refused_other": "Telefonul nu a putut adăuga acest dispozitiv ({device}). Afișați un cod nou și scanați-l din nou.",
   "pair.refused_title": "Telefonul nu a adăugat acest dispozitiv ({device})",

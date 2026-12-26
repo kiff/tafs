@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "Utwórz klucz dostępu",
   "pair.passkey_why_optional": "Jest opcjonalny. Bez niego to urządzenie ({device}) nadal pokazuje Twoje tafs, a zatwierdzasz na telefonie.",
   "pair.passkey_why_title": "Utwórz klucz dostępu dla tego urządzenia ({device})",
+  "pair.phone.comes_to": "Ten {device} trafi na Twoje konto: {account}.",
   "pair.refused_key_registered": "Telefon podaje, że to urządzenie ({device}) jest już sparowane z Twoim kontem. Pokaż nowy kod i zeskanuj go ponownie.",
   "pair.refused_other": "Telefon nie mógł dodać tego urządzenia ({device}). Pokaż nowy kod i zeskanuj go ponownie.",
   "pair.refused_title": "Telefon nie dodał tego urządzenia ({device})",

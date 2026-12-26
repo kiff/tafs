@@ -55,8 +55,8 @@
      "browse pay vqdf",
      "May move money · Each call asks you first",
      "Buys: asks you each time · pays only these ways, in this order: 1. a card made just for this order, on the shop's page; 2. a card made just for this order, through the shop's own system · only these kinds of shop: stationery shops · delivers only to: Ana Roy, 14 Rue des Lilas, 69003 Lyon, FR",
-     "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
-     "A call that asks you is refused if you don't answer within 1 day"
+     "If it ever runs far more than usual in a day, KIFF asks you first.",
+     "If you don't answer within 1 day, nothing is done"
     ],
     "on_exceed": "owner",
     "subject": "refunds-x"
@@ -76,12 +76,12 @@
    {
     "category": "limit",
     "group": "asks_first",
-    "words": "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first."
+    "words": "If it ever runs far more than usual in a day, KIFF asks you first."
    },
    {
     "category": "limit",
     "group": "asks_first",
-    "words": "A call that asks you is refused if you don't answer within 1 day"
+    "words": "If you don't answer within 1 day, nothing is done"
    },
    {
     "category": "unclear",
@@ -91,7 +91,7 @@
    {
     "category": "closed",
     "group": "cant",
-    "words": "Anything else that changes something, sends or shares data: can't"
+    "words": "It can't send, change or share anything else."
    }
   ],
   "holds": [
@@ -163,8 +163,8 @@
   "terms": {
    "card-e3e27d4ce24fe7cd-1": [
     "Buys: asks you each time · pays only these ways, in this order: 1. a card made just for this order, on the shop's page; 2. a card made just for this order, through the shop's own system · only these kinds of shop: stationery shops · delivers only to: Ana Roy, 14 Rue des Lilas, 69003 Lyon, FR",
-    "KIFF also keeps a safety stop of its own: if this runs a very large number of times in one day, each call after that asks you first.",
-    "A call that asks you is refused if you don't answer within 1 day"
+    "If it ever runs far more than usual in a day, KIFF asks you first.",
+    "If you don't answer within 1 day, nothing is done"
    ]
   }
  },
@@ -257,7 +257,7 @@
    {
     "category": "closed",
     "group": "cant",
-    "words": "Anything else that changes something, sends or shares data: can't"
+    "words": "It can't send, change or share anything else."
    }
   ],
   "holds": [
@@ -431,7 +431,7 @@
    {
     "category": "closed",
     "group": "cant",
-    "words": "Anything else that changes something, sends or shares data: can't"
+    "words": "It can't send, change or share anything else."
    }
   ],
   "holds": [

@@ -88,7 +88,7 @@
   "approval.nothing_approved_request_kept_approve": "Semmi sem lett jóváhagyva. A kérés megmarad: hagyd jóvá újra, ha készen állsz.",
   "approval.on_my_phone": "Jóváhagyás a telefonomon",
   "approval.open_settings": "Beállítások megnyitása",
-  "approval.phone_signed_out": "Ezen ki vagy jelentkezve a tafsból: {device}. Jelentkezz be ott újra, aztán kérd újra.",
+  "approval.phone_signed_out": "Ki vagy jelentkezve ezen a telefonon: „{device}”. Jelentkezz be ott újra, aztán kérd újra.",
   "approval.phone_signed_out_unnamed": "A telefonodon ki vagy jelentkezve a tafsból. Jelentkezz be ott újra, aztán kérd újra.",
   "approval.prompt.approve_on_kiff": "Jóváhagyás a KIFF-en",
   "approval.ready_approve": "Ez az eszköz ({device}) készen áll a jóváhagyásra ezzel: {either}.",

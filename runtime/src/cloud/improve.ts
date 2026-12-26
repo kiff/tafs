@@ -422,7 +422,7 @@ export function ownerWords(text: string): string {
     const m = text.match(/^\[door knock [^\]\n]*\] The owner says:[ \t]*([\s\S]*?)(?:\n\n|$)/);
     return m?.[1]?.trim() ?? "";
   }
-  if (!text.startsWith("[improve taf ") && !text.startsWith("[tafs coach lines]") && !text.startsWith("[did this happen ") && !text.startsWith("[tafs connections]") && !TAFS_LINES.some((l) => text.startsWith(l))) return withoutChatNotes(text);
+  if (!text.startsWith("[improve taf ") && !text.startsWith("[tafs coach lines]") && !text.startsWith("[did this happen ") && !text.startsWith("[tafs connections]") && !text.startsWith("[ran out]") && !TAFS_LINES.some((l) => text.startsWith(l))) return withoutChatNotes(text);
   const at = text.lastIndexOf("\nThe owner says:");
   return at < 0 ? "" : withoutChatNotes(text.slice(at + "\nThe owner says:".length).trim());
 }

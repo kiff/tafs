@@ -88,7 +88,7 @@
   "approval.nothing_approved_request_kept_approve": "Ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш.",
   "approval.on_my_phone": "Одобри на мојот телефон",
   "approval.open_settings": "Отвори поставки",
-  "approval.phone_signed_out": "Сесијата на tafs на {device} е затворена. Најави се таму повторно, а потоа побарај повторно.",
+  "approval.phone_signed_out": "Телефонот „{device}“ е одјавен. Најави се таму повторно, а потоа побарај повторно.",
   "approval.phone_signed_out_unnamed": "Сесијата на tafs на твојот телефон е затворена. Најави се таму повторно, а потоа побарај повторно.",
   "approval.prompt.approve_on_kiff": "Одобри на KIFF",
   "approval.ready_approve": "Овој {device} е подготвен да одобрува со {either}.",

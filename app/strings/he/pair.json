@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "יצירת מפתח גישה",
   "pair.passkey_why_optional": "זה לא חובה. גם בלעדיו ההתקן הזה ({device}) מציג את ה-tafs שלך, והאישור נעשה בטלפון.",
   "pair.passkey_why_title": "יצירת מפתח גישה להתקן הזה ({device})",
+  "pair.phone.comes_to": "ההתקן הזה ({device}) יצורף לחשבון שלך: {account}.",
   "pair.refused_key_registered": "הטלפון שלך אומר שההתקן הזה ({device}) כבר מוצמד לחשבון שלך. יש להציג קוד חדש ולסרוק שוב.",
   "pair.refused_other": "הטלפון שלך לא הצליח להוסיף את ההתקן הזה ({device}). יש להציג קוד חדש ולסרוק שוב.",
   "pair.refused_title": "הטלפון שלך לא הוסיף את ההתקן הזה ({device})",

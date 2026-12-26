@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "建立密碼金鑰",
   "pair.passkey_why_optional": "這是選用的。沒有它，這部{device}仍會顯示您的 taf，而您在手機上核准。",
   "pair.passkey_why_title": "為這部{device}建立密碼金鑰",
+  "pair.phone.comes_to": "這部{device}將加入您的帳戶：{account}。",
   "pair.refused_key_registered": "您的手機表示這部{device}已與您的帳號配對。請顯示新代碼後再掃描一次。",
   "pair.refused_other": "您的手機無法新增這部{device}。請顯示新代碼後再掃描一次。",
   "pair.refused_title": "您的手機未新增這部{device}",

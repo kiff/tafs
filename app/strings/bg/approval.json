@@ -88,7 +88,7 @@
   "approval.nothing_approved_request_kept_approve": "Нищо не беше одобрено. Заявката се запазва: одобрете отново, когато сте готови.",
   "approval.on_my_phone": "Одобри на моя телефон",
   "approval.open_settings": "Отваряне на Настройки",
-  "approval.phone_signed_out": "Излезли сте от tafs на {device}. Влезте отново там, после поискайте отново.",
+  "approval.phone_signed_out": "На телефона „{device}“ сте излезли от профила си. Влезте отново там, после поискайте отново.",
   "approval.phone_signed_out_unnamed": "Излезли сте от tafs на телефона си. Влезте отново там, после поискайте отново.",
   "approval.prompt.approve_on_kiff": "Одобряване в KIFF",
   "approval.ready_approve": "Този {device} е готов да одобрява с {either}.",

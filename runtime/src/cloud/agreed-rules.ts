@@ -176,7 +176,8 @@ export function theirWords(quote: string | undefined, typed: readonly string[]):
 
 /**
  * What there is to say of whose idea a notice's rules were, in the notice's order. A figure is theirs when `figure` finds it
- * among their own; a tool when the words Coach says it's for are theirs. A limit that Coach says is from words of theirs is
+ * among their own; a tool when the words Coach says it's for are theirs, and never by a limit's, which can stand behind two
+ * tools where they asked for one. A limit that Coach says is from words of theirs is
  * said with those words where they typed them, its figure found or not: "never more than €410 a day" had stood on a card that
  * asked past it, with nothing beside it to hold it against. A figure that isn't found, with no such words, is Coach's. Coach's own mark only ever adds
  * one: that it's missing proves nothing. A tool or figure they signed before is theirs (`signed`). Kinds of shop are Coach's

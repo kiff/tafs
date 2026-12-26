@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "패스키 만들기",
   "pair.passkey_why_optional": "패스키는 선택 사항입니다. 없어도 이 {device}에 tafs가 표시되며, 승인은 휴대폰에서 합니다.",
   "pair.passkey_why_title": "이 {device}의 패스키 만들기",
+  "pair.phone.comes_to": "계정 {account}에 이 {device}을(를) 추가합니다.",
   "pair.refused_key_registered": "휴대폰에 따르면 이 {device}은(는) 이미 내 계정과 페어링되어 있습니다. 새 코드를 표시하고 다시 스캔하세요.",
   "pair.refused_other": "휴대폰이 이 {device}을(를) 추가하지 못했습니다. 새 코드를 표시하고 다시 스캔하세요.",
   "pair.refused_title": "휴대폰이 이 {device}을(를) 추가하지 않았습니다",

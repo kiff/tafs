@@ -8,7 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
 
-/** A Coach answer that didn't reach Setup names the call's kind, status and code in the log, and never the error's words. */
+/** A Coach answer that didn't reach Coach names the call's kind, status and code in the log, and never the error's words. */
 class AnswerLogTest {
   @Test fun eachKindNamesItsStatusAndCode() {
     assertEquals("answer not reached: Server 400 signed_at_out_of_range", AnswerLog.line(KiffError.Server(400, "secret words", code = "signed_at_out_of_range")))
