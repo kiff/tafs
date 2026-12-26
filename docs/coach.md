@@ -453,6 +453,12 @@ on the taf's page (`docs/reliability.md`, "The taf's own places").
 
 ## Approving: tafs cloud decides
 
+**What the taf is for stands over what's signed.** A draft may carry the taf's job (KIFF's `job`), signed with its version and
+quoted in KIFF's `card_title`. On Android every card that shows a draft's lines heads them with that title, or with the job
+alone, quoted, where the title doesn't read; and where a job is signed that neither puts before the person, the card says it
+couldn't be read, with Try again, and Approve waits. A computer's ask in Needs you is headed by the same title already, so it
+isn't said twice there. The iPhone, the iPad and the computers head the card by its name for now.
+
 **A no ends the approval, not only its card** (`withdrawRefused`). **Decline** on an approval card, or its old form as a
 message, withdraws the Card draft at KIFF with the person's own session first, and only then does Coach hear it. So no
 other card of that draft, in any chat or on any device, can be approved afterwards, its connection's step included.

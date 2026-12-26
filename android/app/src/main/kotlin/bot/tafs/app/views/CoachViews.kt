@@ -750,6 +750,8 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
                   val kindKey = bot.tafs.app.model.ToolKinds.pickKey(draft)
                   val picked = LocalKindPicking.current.picked(kindKey)
                   DraftCardsView(picked ?: draft)
+                  // What the taf is for is signed with it and can't be put before the person: said, with Try again, and Approve waits.
+                  if (draft.jobUnshown) DraftNotRead(Words.Error.onOurSide) { actions.loadDraft(c.draft) }
                   // What it may do, by kind, as KIFF classes each tool (design/coach-tool-kinds.md §2).
                   val kindRows = bot.tafs.app.model.ToolKinds.rows(draft.cards.orEmpty())
                   val picking = LocalKindPicking.current
@@ -814,7 +816,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
               // With a profile, nothing is approved before KIFF's words for it are read and shown; with a draft, nor before it's read,
               // whatever the card's mark, nor for a moment after its lines changed.
               enabled = !busy && !bot.tafs.app.app.AppModel.approveWaits(
-                c, draftRead = draft != null, profiled = profiled, wordsRead = words != null,
+                c, draftRead = draft != null && !draft.jobUnshown, profiled = profiled, wordsRead = words != null,
                 reask = reask != null, reaskRead = reaskCard != null, changed = changed,
               ),
             )
@@ -1090,6 +1092,8 @@ private fun NoAppApproval(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft
         // A text beside Cards: the card can't be read whole, so no Approve, its words, and Try again.
         beside -> DraftNotRead(Words.Connect.approveNotRead(why = Words.Error.onOurSide), NO_APP_TEXT_BESIDE_CARDS) { actions.loadDraft(id) }
         noAppOffered(c, draft) == null -> Text(bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(NO_APP_DRAFT_DIFFERS))
+        // What the taf is for is signed with it and can't be put before the person: said, with Try again, and Approve waits.
+        draft.jobUnshown -> DraftNotRead(Words.Error.onOurSide) { actions.loadDraft(id) }
       }
     }
     // Read, and marked by tafs cloud as nothing this fingerprint can sign (`signs.card` false, no words of its own): said at once,
@@ -1115,7 +1119,7 @@ private fun NoAppApproval(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft
       },
       { actions.approve(c, null, offered.draftVersion) },
       Modifier.weight(1f).confirms().testTag("no-app-approve-" + c.id),
-      enabled = !busy,
+      enabled = !busy && draft?.jobUnshown != true,
     )
     OutlineButton(Words.Coach.Approval.decline, { actions.answer("approval", c.id, "declined") }, Modifier.weight(1f), color = Theme.no, enabled = !busy)
   }

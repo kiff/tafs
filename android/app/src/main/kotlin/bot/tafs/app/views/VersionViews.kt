@@ -462,9 +462,15 @@ fun VersionCardSheet(
  * (design/card-lines.md); otherwise each Card it revises as it is now and as it will be, and each new one. Each Card it
  * removes either way.
  */
+/** KIFF's title over a draft's lines, for the screen tests. */
+const val DRAFT_HEADLINE = "draft_headline"
+
 @Composable
-fun DraftCardsView(draft: AgentDraft) {
+fun DraftCardsView(draft: AgentDraft, titled: Boolean = true) {
   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    // KIFF's title over the lines, with what the taf is for quoted in it: read before the yes that signs it. Where a frame heads
+    // the draft with that title already (a computer's ask in Needs you), it isn't said twice.
+    if (titled) draft.headline?.let { Text(it, style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag(DRAFT_HEADLINE)) }
     if (draft.lines != null) DraftLinesView(draft)
     else draftCardsShown(draft).forEach { shown ->
       when (shown) {
