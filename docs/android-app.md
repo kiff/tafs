@@ -1546,7 +1546,7 @@ its Card allows really happen, and a step that would ask you first isn't done an
 waits on the owner, so it doesn't say that an approval "shows here too". With no Card, it says `chat.empty_cardless`.
 Which one is shown comes from the open trial's `cardless`, as tafs cloud serves it (`TafChatView`, `TrialEmptyLineTest`;
 iPhone and iPad alike, `TafChatView.emptyLine`, `TrialTests.testTheEmptyChatSaysWhatATrialDoes`).
-**A check that couldn't move:** if the version went live but the schedule's write failed, `…/live` or `/trial/install`
+**A check that couldn't move** (tafs cloud no longer answers this: a version's check moves with its install, or the install doesn't happen)**:** if the version went live but the schedule's write failed, `…/live` or `/trial/install`
 answers `check_not_moved: {words, retry: {label, check: {tool, grant}}}`. Versions then shows tafs cloud's `words` at the
 top of the sheet (`check-not-moved`), with a button named by its `label` (`move-check`, "Move the check")
 (`AppState.checksNotMoved`, `AppModel.moveCheck`). The button sends `{tool, grant}` back as `check` to the live version's
