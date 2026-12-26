@@ -550,6 +550,7 @@ export const he: Partial<Words> = {
   brief_more: (n, form) => (form === "one" ? "עוד אחד" : `עוד ${n}`),
   brief_rest_line: (n, form) => (n === 0 ? "אין שום דבר נוסף." : form === "one" ? "יש עוד taf אחד שלא צריך ממך שום דבר." : `יש עוד ${n} tafs שלא צריכים ממך שום דבר.`),
   brief_coach_line: (n, form) => (form === "one" ? "שיחה אחת עם Coach ממתינה לתשובה שלך." : `${n} שיחות עם Coach ממתינות לתשובה שלך.`),
+  brief_ran_out_line: (n, form) => (form === "one" ? `לא נענה בזמן: ${n}. היא נשארת שבוע ב„זקוק לך”.` : `לא נענה בזמן: ${n}. הן נשארות שבוע ב„זקוק לך”.`),
   brief_hold_question: (taf) => `${taf} ממתין לאישור שלך`,
   brief_hold_meanwhile: "שום דבר לא מתבצע עד שתענה.",
   brief_step_meanwhile: "ההפעלה שלו ממתינה לצעד הזה.",

@@ -455,6 +455,7 @@ export const fr: Words = {
   brief_more: (n) => `${n} de plus`,
   brief_rest_line: (n, form) => (n === 0 ? "Rien d'autre." : form === "one" ? `${n} autre taf n'a besoin de rien de votre part.` : `${n} autres tafs n'ont besoin de rien de votre part.`),
   brief_coach_line: (n, form) => (form === "one" ? `${n} conversation avec Coach attend votre réponse.` : `${n} conversations avec Coach attendent votre réponse.`),
+  brief_ran_out_line: (n, form) => (form === "one" ? `Sans réponse à temps : ${n}. Elle reste une semaine dans « Vous attend ».` : `Sans réponse à temps : ${n}. Elles restent une semaine dans « Vous attend ».`),
   brief_hold_question: (taf) => `${taf} attend votre approbation`,
   brief_hold_meanwhile: "Rien n'est fait tant que vous n'avez pas répondu.",
   brief_step_meanwhile: "Son exécution attend cette étape.",

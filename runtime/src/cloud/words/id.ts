@@ -448,6 +448,7 @@ export const id: Words = {
   brief_more: (n: number, _form: Intl.LDMLPluralRule) => `${n} lagi`,
   brief_rest_line: (n: number, _form: Intl.LDMLPluralRule) => (n === 0 ? "Tidak ada yang lain." : `${n} taf lainnya tidak meminta apa pun dari Anda.`),
   brief_coach_line: (n: number, _form: Intl.LDMLPluralRule) => `${n} obrolan Coach menunggu jawaban Anda.`,
+  brief_ran_out_line: (n) => `Tidak dijawab tepat waktu: ${n}. Tetap ada selama seminggu di “Menunggu Anda”.`,
   brief_hold_question: (taf: string) => `${taf} menunggu persetujuan Anda`,
   brief_hold_meanwhile: "Tidak ada yang dikerjakan sampai Anda menjawab.",
   brief_step_meanwhile: "Prosesnya menunggu langkah ini.",

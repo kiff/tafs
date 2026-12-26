@@ -448,6 +448,7 @@ export const ro: Words = {
   brief_more: (n: number, _form: Intl.LDMLPluralRule) => `încă ${n}`,
   brief_rest_line: (n: number, form: Intl.LDMLPluralRule) => (n === 0 ? "Nimic altceva." : n === 1 ? "1 alt taf nu vă cere nimic." : form === "few" ? `${n} alte tafuri nu vă cer nimic.` : `${n} de alte tafuri nu vă cer nimic.`),
   brief_coach_line: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} conversație cu Coach așteaptă răspunsul dvs..` : form === "few" ? `${n} conversații cu Coach așteaptă răspunsul dvs..` : `${n} de conversații cu Coach așteaptă răspunsul dvs..`),
+  brief_ran_out_line: (n, form) => (form === "one" ? `Fără răspuns la timp: ${n}. Rămâne o săptămână în „Vă așteaptă”.` : `Fără răspuns la timp: ${n}. Rămân o săptămână în „Vă așteaptă”.`),
   brief_hold_question: (taf: string) => `${taf} așteaptă aprobarea dvs.`,
   brief_hold_meanwhile: "Nu se face nimic până nu răspundeți.",
   brief_step_meanwhile: "Rularea lui așteaptă acest pas.",

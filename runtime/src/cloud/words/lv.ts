@@ -448,6 +448,7 @@ export const lv: Words = {
   brief_more: (n: number, _form: Intl.LDMLPluralRule) => `vēl ${n}`,
   brief_rest_line: (n: number, _form: Intl.LDMLPluralRule) => (n === 0 ? "Nekā cita." : n === 1 ? "1 cits taf neprasa no tevis neko." : `${n} citi taf neprasa no tevis neko.`),
   brief_coach_line: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} Coach tērzēšana gaida tavu atbildi.` : `${n} Coach tērzēšanas gaida tavu atbildi.`),
+  brief_ran_out_line: (n, form) => (form === "one" ? `Nav atbildēts laikā: ${n}. Tas paliek nedēļu sadaļā “Gaida tevi”.` : `Nav atbildēts laikā: ${n}. Tie paliek nedēļu sadaļā “Gaida tevi”.`),
   brief_hold_question: (taf: string) => `${taf} gaida tavu apstiprinājumu`,
   brief_hold_meanwhile: "Nekas netiek darīts, kamēr neatbildi.",
   brief_step_meanwhile: "Tā izpilde gaida šo soli.",

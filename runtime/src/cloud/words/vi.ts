@@ -448,6 +448,7 @@ export const vi: Words = {
   brief_more: (n: number, _form: Intl.LDMLPluralRule) => `còn ${n}`,
   brief_rest_line: (n: number, _form: Intl.LDMLPluralRule) => (n === 0 ? "Không có gì khác." : `${n} taf khác không cần bạn làm gì.`),
   brief_coach_line: (n: number, _form: Intl.LDMLPluralRule) => `${n} cuộc trò chuyện với Coach đang chờ câu trả lời của bạn.`,
+  brief_ran_out_line: (n) => `Không được trả lời kịp thời: ${n}. Sẽ ở trong “Đang chờ bạn” một tuần.`,
   brief_hold_question: (taf: string) => `${taf} đang chờ bạn duyệt`,
   brief_hold_meanwhile: "Sẽ không làm gì cho đến khi bạn trả lời.",
   brief_step_meanwhile: "Lần chạy của nó đang chờ bước này.",

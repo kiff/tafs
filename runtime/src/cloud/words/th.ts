@@ -448,6 +448,7 @@ export const th: Words = {
   brief_more: (n: number, _form: Intl.LDMLPluralRule) => `อีก ${n}`,
   brief_rest_line: (n: number, _form: Intl.LDMLPluralRule) => (n === 0 ? "ไม่มีอะไรอื่น" : `taf อื่นอีก ${n} ตัวไม่ต้องการอะไรจากคุณ`),
   brief_coach_line: (n: number, _form: Intl.LDMLPluralRule) => `การสนทนากับ Coach ${n} รายการรอคำตอบของคุณ`,
+  brief_ran_out_line: (n) => `ไม่ได้ตอบทันเวลา: ${n} จะอยู่ใน “รอคุณอยู่” เป็นเวลาหนึ่งสัปดาห์`,
   brief_hold_question: (taf: string) => `${taf} รอการอนุมัติของคุณ`,
   brief_hold_meanwhile: "จะไม่มีอะไรเกิดขึ้นจนกว่าคุณจะตอบ",
   brief_step_meanwhile: "การทำงานของมันรอขั้นตอนนี้อยู่",

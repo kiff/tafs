@@ -448,6 +448,7 @@ export const zhHant: Words = {
   brief_more: (n: number, _form: Intl.LDMLPluralRule) => `還有 ${n} 個`,
   brief_rest_line: (n: number, _form: Intl.LDMLPluralRule) => (n === 0 ? "沒有其他了。" : `另外 ${n} 個 taf 不需要您做任何事。`),
   brief_coach_line: (n: number, _form: Intl.LDMLPluralRule) => `${n} 個 Coach 對話在等您回覆。`,
+  brief_ran_out_line: (n) => `未及時回覆：${n}。會在「等您處理」中保留一週。`,
   brief_hold_question: (taf: string) => `${taf} 正在等待您核准`,
   brief_hold_meanwhile: "在您回覆之前，什麼都不會做。",
   brief_step_meanwhile: "它的執行正在等待這個步驟。",

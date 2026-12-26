@@ -453,6 +453,7 @@ export const ko: Words = {
   brief_more: (n: number, _form: Intl.LDMLPluralRule) => `${n}개 더`,
   brief_rest_line: (n: number, _form: Intl.LDMLPluralRule) => (n === 0 ? "그 밖에는 없습니다." : `다른 taf ${n}개는 나에게 필요한 것이 없습니다.`),
   brief_coach_line: (n: number, _form: Intl.LDMLPluralRule) => `Coach 채팅 ${n}개가 내 답변을 기다립니다.`,
+  brief_ran_out_line: (n) => `제시간에 답하지 않음: ${n}. '확인 필요'에 일주일 동안 남아 있습니다.`,
   brief_hold_question: (taf: string) => `${taf}이(가) 내 승인을 기다립니다`,
   brief_hold_meanwhile: "내가 답할 때까지 아무것도 하지 않습니다.",
   brief_step_meanwhile: "실행이 이 단계를 기다립니다.",

@@ -550,6 +550,7 @@ export const ur: Partial<Words> = {
   brief_more: (n) => `${n} مزید`,
   brief_rest_line: (n, form) => (n === 0 ? "اور کچھ نہیں۔" : form === "one" ? "1 اور taf کو آپ سے کچھ نہیں چاہیے۔" : `${n} اور tafs کو آپ سے کچھ نہیں چاہیے۔`),
   brief_coach_line: (n, form) => (form === "one" ? "Coach کی 1 گفتگو آپ کے جواب کی منتظر ہے۔" : `Coach کی ${n} گفتگوئیں آپ کے جواب کی منتظر ہیں۔`),
+  brief_ran_out_line: (n, form) => (form === "one" ? `وقت پر جواب نہیں دیا گیا: ${n}۔ یہ ایک ہفتہ “آپ کی ضرورت” میں رہتا ہے۔` : `وقت پر جواب نہیں دیا گیا: ${n}۔ یہ ایک ہفتہ “آپ کی ضرورت” میں رہتے ہیں۔`),
   brief_hold_question: (taf) => `${taf} آپ کی منظوری کا منتظر ہے`,
   brief_hold_meanwhile: "آپ کے جواب تک کچھ نہیں کیا جاتا۔",
   brief_step_meanwhile: "اس کا رن اس مرحلے کا منتظر ہے۔",

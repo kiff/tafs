@@ -448,6 +448,7 @@ export const bg: Words = {
   brief_more: (n: number, _form: Intl.LDMLPluralRule) => `още ${n}`,
   brief_rest_line: (n: number, _form: Intl.LDMLPluralRule) => (n === 0 ? "Нищо друго." : n === 1 ? "1 друг taf не иска нищо от вас." : `${n} други taf не искат нищо от вас.`),
   brief_coach_line: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? `${n} разговор с Coach чака вашия отговор.` : `${n} разговора с Coach чакат вашия отговор.`),
+  brief_ran_out_line: (n, form) => (form === "one" ? `Без отговор навреме: ${n}. Остава една седмица в „Чака ви“.` : `Без отговор навреме: ${n}. Остават една седмица в „Чака ви“.`),
   brief_hold_question: (taf: string) => `${taf} чака вашето одобрение`,
   brief_hold_meanwhile: "Нищо не се прави, докато не отговорите.",
   brief_step_meanwhile: "Изпълнението му чака тази стъпка.",

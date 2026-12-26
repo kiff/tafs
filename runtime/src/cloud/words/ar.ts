@@ -552,6 +552,7 @@ export const ar: Partial<Words> = {
   brief_more: (n) => `${n} أخرى`,
   brief_rest_line: (n, form) => (n === 0 ? "لا شيء آخر." : by(form, { one: "هناك taf آخر لا يحتاج منك شيئًا.", two: "اثنان آخران من الـ tafs لا يحتاجان منك شيئًا." }, `هناك ${n} tafs أخرى لا تحتاج منك شيئًا.`)),
   brief_coach_line: (n, form) => by(form, { one: "محادثة Coach واحدة تنتظر ردّك.", two: "محادثتا Coach تنتظران ردّك." }, `${n} محادثات Coach تنتظر ردّك.`),
+  brief_ran_out_line: (n) => `لم تتم الإجابة في الوقت المحدد: ${n}. تبقى أسبوعًا في «بانتظارك».`,
   brief_hold_question: (taf) => `${taf} ينتظر موافقتك`,
   brief_hold_meanwhile: "لا يُنفّذ أي شيء حتى تردّ.",
   brief_step_meanwhile: "تشغيله ينتظر هذه الخطوة.",

@@ -293,6 +293,7 @@ export const ptBR: Partial<Words> = {
   brief_ready: (hm) => `Seu resumo das ${hm} está pronto.`,
   brief_rest_line: (n, form) => (n === 0 ? "Mais nada." : form === "one" ? `Mais ${n} taf não precisa de nada de você.` : `Mais ${n} tafs não precisam de nada de você.`),
   brief_coach_line: (n, form) => (form === "one" ? "1 conversa do Coach aguarda sua resposta." : `${n} conversas do Coach aguardam sua resposta.`),
+  brief_ran_out_line: (n, form) => (form === "one" ? `Sem resposta a tempo: ${n}. Fica uma semana em “Precisa de você”.` : `Sem resposta a tempo: ${n}. Ficam uma semana em “Precisa de você”.`),
   brief_hold_question: (taf) => `${taf} aguarda sua aprovação`,
   brief_step_meanwhile: "Sua execução aguarda este passo.",
   brief_connection_question: (vendor) => `${vendor}: entre novamente`,

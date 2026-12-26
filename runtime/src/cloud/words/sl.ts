@@ -448,6 +448,7 @@ export const sl: Words = {
   brief_more: (n: number, _form: Intl.LDMLPluralRule) => `še ${n}`,
   brief_rest_line: (n: number, _form: Intl.LDMLPluralRule) => (n === 0 ? "Nič drugega." : n === 1 ? "1 drug taf od vas ne potrebuje ničesar." : n === 2 ? "2 druga tafa od vas ne potrebujeta ničesar." : n < 5 ? `${n} drugi tafi od vas ne potrebujejo ničesar.` : `${n} drugih tafov od vas ne potrebuje ničesar.`),
   brief_coach_line: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} pogovor s Coachem čaka na vaš odgovor.` : form === "two" ? `${n} pogovora s Coachem čakata na vaš odgovor.` : form === "few" ? `${n} pogovori s Coachem čakajo na vaš odgovor.` : `${n} pogovorov s Coachem čaka na vaš odgovor.`),
+  brief_ran_out_line: (n, form) => (form === "one" ? `Ni bilo pravočasnega odgovora: ${n}. Ostane en teden v »Čaka na vas«.` : form === "two" ? `Ni bilo pravočasnega odgovora: ${n}. Ostaneta en teden v »Čaka na vas«.` : `Ni bilo pravočasnega odgovora: ${n}. Ostanejo en teden v »Čaka na vas«.`),
   brief_hold_question: (taf: string) => `${taf} čaka na vašo odobritev`,
   brief_hold_meanwhile: "Nič se ne zgodi, dokler ne odgovorite.",
   brief_step_meanwhile: "Njegovo izvajanje čaka na ta korak.",

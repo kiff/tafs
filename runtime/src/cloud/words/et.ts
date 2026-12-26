@@ -448,6 +448,7 @@ export const et: Words = {
   brief_more: (n: number, _form: Intl.LDMLPluralRule) => `veel ${n}`,
   brief_rest_line: (n: number, _form: Intl.LDMLPluralRule) => (n === 0 ? "Muud pole." : n === 1 ? "1 teine taf ei vaja sinult midagi." : `${n} teist tafi ei vaja sinult midagi.`),
   brief_coach_line: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 Coachi vestlus ootab sinu vastust." : `${n} Coachi vestlust ootab sinu vastust.`),
+  brief_ran_out_line: (n, form) => (form === "one" ? `Õigeks ajaks vastamata: ${n}. See jääb nädalaks vaatesse „Vajab sind“.` : `Õigeks ajaks vastamata: ${n}. Need jäävad nädalaks vaatesse „Vajab sind“.`),
   brief_hold_question: (taf: string) => `${taf} ootab sinu kinnitust`,
   brief_hold_meanwhile: "Midagi ei tehta, enne kui vastad.",
   brief_step_meanwhile: "Selle käivitus ootab seda sammu.",

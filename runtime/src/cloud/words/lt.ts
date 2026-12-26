@@ -448,6 +448,7 @@ export const lt: Words = {
   brief_more: (n: number, _form: Intl.LDMLPluralRule) => `dar ${n}`,
   brief_rest_line: (n: number, form: Intl.LDMLPluralRule) => (n === 0 ? "Nieko daugiau." : form === "one" ? `${n} kitam taf iš jūsų nieko nereikia.` : `${n} kitiems taf iš jūsų nieko nereikia.`),
   brief_coach_line: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `${n} Coach pokalbis laukia jūsų atsakymo.` : `${n} Coach pokalbiai laukia jūsų atsakymo.`),
+  brief_ran_out_line: (n, form) => (form === "one" ? `Neatsakyta laiku: ${n}. Jis lieka savaitę skiltyje „Laukia jūsų“.` : `Neatsakyta laiku: ${n}. Jie lieka savaitę skiltyje „Laukia jūsų“.`),
   brief_hold_question: (taf: string) => `${taf} laukia jūsų patvirtinimo`,
   brief_hold_meanwhile: "Nieko nedaroma, kol neatsakysite.",
   brief_step_meanwhile: "Jo vykdymas laukia šio žingsnio.",

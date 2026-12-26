@@ -448,6 +448,7 @@ export const hu: Words = {
   brief_more: (n: number, _form: Intl.LDMLPluralRule) => `még ${n}`,
   brief_rest_line: (n: number, _form: Intl.LDMLPluralRule) => (n === 0 ? "Semmi más." : n === 1 ? "1 másik taf nem kér tőled semmit." : `${n} másik taf nem kér tőled semmit.`),
   brief_coach_line: (n: number, _form: Intl.LDMLPluralRule) => `${n} Coach-beszélgetés vár a válaszodra.`,
+  brief_ran_out_line: (n, form) => (form === "one" ? `Nem érkezett válasz időben: ${n}. Egy hétig a „Rád vár” alatt marad.` : `Nem érkezett válasz időben: ${n}. Egy hétig a „Rád vár” alatt maradnak.`),
   brief_hold_question: (taf: string) => `${taf} a jóváhagyásodra vár`,
   brief_hold_meanwhile: "Semmi sem történik, amíg nem válaszolsz.",
   brief_step_meanwhile: "A futása erre a lépésre vár.",

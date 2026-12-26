@@ -448,6 +448,7 @@ export const tr: Words = {
   brief_more: (n: number, _form: Intl.LDMLPluralRule) => `${n} tane daha`,
   brief_rest_line: (n: number, _form: Intl.LDMLPluralRule) => (n === 0 ? "Başka bir şey yok." : `Diğer ${n} taf sizden bir şey istemiyor.`),
   brief_coach_line: (n: number, _form: Intl.LDMLPluralRule) => `${n} Coach sohbeti yanıtınızı bekliyor.`,
+  brief_ran_out_line: (n, form) => (form === "one" ? `Zamanında yanıtlanmadı: ${n}. Bir hafta boyunca “Sizi bekliyor” bölümünde kalır.` : `Zamanında yanıtlanmadı: ${n}. Bir hafta boyunca “Sizi bekliyor” bölümünde kalırlar.`),
   brief_hold_question: (taf: string) => `${taf} onayınızı bekliyor`,
   brief_hold_meanwhile: "Siz yanıtlayana kadar hiçbir şey yapılmaz.",
   brief_step_meanwhile: "Çalıştırması bu adımı bekliyor.",

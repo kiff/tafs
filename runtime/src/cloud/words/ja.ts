@@ -456,6 +456,7 @@ export const ja: Words = {
   brief_more: (n: number, _form: Intl.LDMLPluralRule) => `ほか${n}件`,
   brief_rest_line: (n: number, _form: Intl.LDMLPluralRule) => (n === 0 ? "ほかにはありません。" : `ほかのtaf${n}件は、あなたに求めるものはありません。`),
   brief_coach_line: (n: number, _form: Intl.LDMLPluralRule) => `Coachのチャット${n}件があなたの回答を待っています。`,
+  brief_ran_out_line: (n) => `時間内に回答がありませんでした：${n}。「要確認」に一週間残ります。`,
   brief_hold_question: (taf: string) => `${taf}があなたの承認を待っています`,
   brief_hold_meanwhile: "回答するまで何も実行されません。",
   brief_step_meanwhile: "実行はこの手順を待っています。",

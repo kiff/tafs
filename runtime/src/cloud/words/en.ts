@@ -514,6 +514,8 @@ export const en = {
   brief_more: (n: number, _form: Intl.LDMLPluralRule) => `${n} more`,
   brief_rest_line: (n: number, _form: Intl.LDMLPluralRule) => (n === 0 ? "Nothing else." : n === 1 ? "1 other taf needs nothing from you." : `${n} other tafs need nothing from you.`),
   brief_coach_line: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 Coach chat waits for your answer." : `${n} Coach chats wait for your answer.`),
+  /** The brief's line for questions that ran out, in Needs you for a week: the apps' own label for them, and how many. */
+  brief_ran_out_line: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `Not answered in time: ${n}. It stays a week in Needs you.` : `Not answered in time: ${n}. They stay a week in Needs you.`),
   brief_hold_question: (taf: string) => `${taf} waits for your approval`,
   brief_hold_meanwhile: "Nothing is done until you answer.",
   brief_step_meanwhile: "Its run waits for this step.",
