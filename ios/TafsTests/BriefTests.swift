@@ -232,10 +232,10 @@ final class BriefTests: XCTestCase {
         {"at":"2026-11-14T08:00:00+01:00","next_at":"2026-11-14T18:00:00+01:00",
          "decisions":[{"id":"d1","question":"Pay 3 supplier bills due Friday, €1,240?",
                        "answers":[{"words":"Pay the 3","answer":"approve","recommended":true},{"words":"Not now","answer":"reject","decline":true}],
-                       "why":"All three match their orders.","meanwhile":"these three wait.","deadline":"by Fri 12:00","urgent":false,
+                       "why":"All three match their orders.","meanwhile":"these three wait.","deadline":"2026-11-14T12:00:00Z","deadline_words":"by Fri 12:00","urgent":false,
                        "later":{"words":"Later"},"ref":{"kind":"hold","id":"h1","taf":"t1"}},
                       {"id":"d2","question":"Pay Mercier €2,100 before 12:00?","answers":[{"words":"Pay €2,100","answer":"approve","recommended":true}],
-                       "why":"It matches order 0388.","meanwhile":"held.","urgent":true,"cant_wait":"This can't wait: it expires at 12:00.","ref":{"kind":"hold","id":"h2","taf":"t1"}},
+                       "why":"It matches order 0388.","meanwhile":"held.","deadline":"2026-11-14T11:00:00Z","urgent":true,"cant_wait":"This can't wait: it expires at 12:00.","ref":{"kind":"hold","id":"h2","taf":"t1"}},
                       {"id":"d3","question":"","answers":[]}, 7],
          "more":{"count":2,"words":"2 more decisions"},
          "done":[{"mission":"Money","cases":[{"name":"Brio Bikes, invoice 0139","words":"paid Thursday · closed","state":"closed"},{"words":"x","state":"waiting","next_check":"Friday"}],"value":"€3,400 due back","log":"m1"},{"cases":[]}],
@@ -250,10 +250,12 @@ final class BriefTests: XCTestCase {
         XCTAssertEqual(d1.recommended?.words, "Pay the 3")
         XCTAssertEqual(d1.answers.last?.decline, true)
         XCTAssertEqual(d1.later, "Later")
+        XCTAssertEqual(d1.deadline, "by Fri 12:00", "tafs cloud's words for it, never the time it is")
         XCTAssertEqual(d1.ref, .init(kind: "hold", id: "h1", taf: "t1"))
         let d2 = b.decisions[1]
         XCTAssertTrue(d2.urgent)
         XCTAssertNil(d2.later, "it can't be put off")
+        XCTAssertNil(d2.deadline, "a time with no words for it draws no deadline line, never the raw time")
         XCTAssertEqual(d2.cantWait, "This can't wait: it expires at 12:00.")
         XCTAssertEqual(b.more?.words, "2 more decisions")
         XCTAssertEqual(b.done.count, 1, "a group with no cases: left out")

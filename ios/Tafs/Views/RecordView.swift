@@ -62,7 +62,9 @@ struct RecordView: View {
                 .buttonStyle(.drivablePlain)
             }
         }
-        if days.isEmpty {
+        if days.isEmpty, model.recordRead != .read {
+            NotRead(list: model.recordRead).padding(.top, 8)
+        } else if days.isEmpty {
             Text(filter == .all && taf == nil ? Words.Common.nothingYet : Words.Record.nothingHere).scaledFont(14).foregroundColor(Theme.dim).padding(.top, 8)
         }
     }

@@ -245,4 +245,47 @@ final class LaunchListTests: XCTestCase {
         XCTAssertFalse(model.listUnread)
         XCTAssertFalse(model.tafs.isEmpty)
     }
+
+    /// Needs you and the Record say "nothing" only once they were read: before, that they load, or that KIFF couldn't be read.
+    func testNeedsYouAndTheRecordSayNothingOnlyOnceRead() async throws {
+        serve()
+        kiffUnreachable()
+        let model = model()
+        await model.useSession("kiff_dev_x", tenant: "tenant-a")
+        XCTAssertEqual(model.heldRead, .unread)
+        XCTAssertEqual(model.recordRead, .unread)
+        XCTAssertEqual(model.needsYouWords, Words.Home.couldntLoadFromKiff)
+
+        // The held calls are read, and the Record isn't: each says its own.
+        serve()
+        StubProtocol.responses["GET /v1/me/activity?limit=100"] = (503, #"{"error":"unavailable"}"#)
+        await model.refresh()
+        XCTAssertEqual(model.heldRead, .read)
+        XCTAssertEqual(model.needsYouWords, Words.NeedsYou.nothing)
+        XCTAssertEqual(model.recordRead, .unread)
+
+        StubProtocol.responses["GET /v1/me/activity?limit=100"] = (200, #"{"calls":[]}"#)
+        StubProtocol.responses["GET /v1/events"] = (200, #"{"events":[]}"#)
+        await model.refresh()
+        XCTAssertEqual(model.recordRead, .read)
+
+        // Read once, it stands through an outage.
+        kiffUnreachable()
+        await model.refresh()
+        XCTAssertEqual(model.heldRead, .read)
+        XCTAssertEqual(model.recordRead, .read)
+    }
+
+    /// The remembered tafs come with no held call and no Record: with them shown, Needs you still says it couldn't be read.
+    func testTheRememberedListDoesntSayNothingIsWaiting() async throws {
+        serve()
+        await model().useSession("kiff_dev_x", tenant: "tenant-a")
+        kiffUnreachable()
+        let next = model()
+        await next.resumeSession("kiff_dev_x", tenant: "tenant-a", keyed: true)
+        XCTAssertEqual(next.tafs.map(\.name), ["Rae"])
+        XCTAssertFalse(next.listUnread)
+        XCTAssertEqual(next.heldRead, .unread)
+        XCTAssertEqual(next.recordRead, .unread)
+    }
 }

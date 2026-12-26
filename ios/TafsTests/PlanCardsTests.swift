@@ -155,6 +155,79 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertEqual(store.tokens, [], "nothing bought on the old answer")
     }
 
+    private static let noPlanCurrent = noPlan.replacingOccurrences(of: #","buy":true"#, with: #","buy":true,"current":true"#)
+
+    /// A first plan bought, recorded by KIFF.
+    private func buying(_ offering: String, then after: String) async throws -> (AppModel, Offering.Item) {
+        let (model, store) = try await model(offering)
+        store.bought = store.purchaseNamed(1, product: "bot.tafs.soloplus.monthly")
+        StubProtocol.responses["POST /v1/me/billing/apple/transactions"] = (200, "{}")
+        StubProtocol.thenRespond["POST /v1/me/billing/apple/transactions"] = ["GET /v1/offering?channel=apple": (200, after)]
+        model.confirmWaits = [0, 0]
+        return (model, try XCTUnwrap(model.offering?.plans.first))
+    }
+
+    /// Bought, and KIFF's offering read after it marks that plan the account's: Choose a plan gives its place to frame 2,
+    /// "You're on Solo Plus", and Done closes it with nothing else opened.
+    func testAPlanBoughtAndAddedIsConfirmedByName() async throws {
+        let (model, plus) = try await buying(Self.noPlan, then: Self.noPlanCurrent)
+        let bought = await model.subscribe(plus)
+        XCTAssertTrue(bought)
+        XCTAssertEqual(model.purchaseConfirm, PurchaseConfirm(item: "solo_plus", waiting: false), "frame 2")
+        XCTAssertNil(model.planMessage, "no note on the list beside it")
+        XCTAssertFalse(Words.Billing.confirmedTitle(plan: "Solo Plus").isEmpty)
+        model.dismissPurchaseConfirm()
+        XCTAssertNil(model.purchaseConfirm)
+    }
+
+    /// Bought, and KIFF hasn't marked it yet: frame 3, "Almost there", read again until it is; when the reads run out it
+    /// says KIFF hasn't added it, with Try again, which starts over and turns into frame 2 once KIFF has it.
+    func testAPlanKIFFHasntAddedWaitsThenSaysSoWithTryAgain() async throws {
+        let (model, plus) = try await buying(Self.noPlan, then: Self.noPlan)
+        _ = await model.subscribe(plus)
+        XCTAssertEqual(model.purchaseConfirm, PurchaseConfirm(item: "solo_plus", waiting: true), "frame 3, read again")
+        XCTAssertTrue(model.purchaseConfirm?.reads == true)
+        await model.awaitPurchaseConfirmed()
+        XCTAssertEqual(model.purchaseConfirm, PurchaseConfirm(item: "solo_plus", waiting: true, notAdded: true),
+                       "the reads ran out: said, never a wait with no end")
+        model.checkPurchaseAgain()
+        XCTAssertEqual(model.purchaseConfirm, PurchaseConfirm(item: "solo_plus", waiting: true), "Try again reads from the start")
+        StubProtocol.responses["GET /v1/offering?channel=apple"] = (200, Self.noPlanCurrent)
+        await model.awaitPurchaseConfirmed()
+        XCTAssertEqual(model.purchaseConfirm, PurchaseConfirm(item: "solo_plus", waiting: false), "KIFF has it now: frame 2 in place")
+    }
+
+    /// Bought, and KIFF marks it as the plan the account moves to at its renewal: KIFF's own line for it, kept as it is and
+    /// never read again, never "You're on" a plan that hasn't started.
+    func testAPlanThatStartsAtTheRenewalSaysKIFFsLineForIt() async throws {
+        let scheduled = Self.noPlan.replacingOccurrences(of: #","buy":true"#, with: #","scheduled":true,"scheduled_line":"You'll move to Solo Plus on 3 Jan.""#)
+        let (model, plus) = try await buying(Self.noPlan, then: scheduled)
+        _ = await model.subscribe(plus)
+        XCTAssertEqual(model.purchaseConfirm, PurchaseConfirm(item: "solo_plus", waiting: true, words: "You'll move to Solo Plus on 3 Jan."))
+        XCTAssertEqual(model.purchaseConfirm?.reads, false, "in its own words: not read again")
+    }
+
+    /// KIFF marks the plan `scheduled` only on a later read, while the confirmation waits: its own line stands, never "not
+    /// added" when the reads run out.
+    func testAMoveAtTheRenewalKIFFMarksLaterStillSaysItsLine() async throws {
+        let scheduled = Self.noPlan.replacingOccurrences(of: #","buy":true"#, with: #","scheduled":true,"scheduled_line":"You'll move to Solo Plus on 3 Jan.""#)
+        let (model, plus) = try await buying(Self.noPlan, then: Self.noPlan)
+        _ = await model.subscribe(plus)
+        XCTAssertEqual(model.purchaseConfirm, PurchaseConfirm(item: "solo_plus", waiting: true), "not marked yet: frame 3, read again")
+        StubProtocol.responses["GET /v1/offering?channel=apple"] = (200, scheduled)
+        await model.awaitPurchaseConfirmed()
+        XCTAssertEqual(model.purchaseConfirm, PurchaseConfirm(item: "solo_plus", waiting: true, words: "You'll move to Solo Plus on 3 Jan."))
+    }
+
+    /// Cancelled at the App Store: no confirmation, and Choose a plan stays.
+    func testACancelledPurchaseConfirmsNothing() async throws {
+        let (model, _) = try await model(Self.noPlan)
+        let plus = try XCTUnwrap(model.offering?.plans.first)
+        let bought = await model.subscribe(plus)
+        XCTAssertFalse(bought)
+        XCTAssertNil(model.purchaseConfirm)
+    }
+
     /// From no plan there's nothing to replace: a first purchase asks nothing of StoreKit first.
     func testAFirstPlanFromNoPlanIsBoughtWithoutTheCheck() async throws {
         let (model, store) = try await model(Self.noPlan)
@@ -214,9 +287,9 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertNil(page.range(of: "planOffer("))
         XCTAssertNil(page.range(of: "subscribeSolo"))
         let model = try String(contentsOf: views.appendingPathComponent("App/AppModel.swift"), encoding: .utf8)
-        // Done only when KIFF's offering, read again, marks that very plan current: a tier change from Solo reads Solo
-        // before it's bought, so "the plan is Solo" proves nothing.
-        XCTAssertTrue(model.contains("guard offering?.plans.first(where: \\.current)?.id == item.id else {"))
+        // "You're on …" only when KIFF's offering, read again, marks that very plan current: a tier change from Solo reads
+        // Solo before it's bought, so "the plan is Solo" proves nothing; until then the confirmation waits (frame 3).
+        XCTAssertTrue(model.contains("if now?.current == true { return PurchaseConfirm(item: item.id, waiting: false) }"))
         // The card draws and the tap buys by the rules the buy vector pins (`OfferingBuyVectorTests`), never its own.
         let view = try String(contentsOf: views.appendingPathComponent("Views/PlanCards.swift"), encoding: .utf8)
         XCTAssertTrue(view.contains("switch offering.draw(plan) {"))

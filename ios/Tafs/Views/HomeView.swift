@@ -33,7 +33,8 @@ struct HomeView: View {
     @State private var galleryChoice: GalleryChoice?
 
     private func openHalt(_ tafID: UUID) {
-        haltTaf = model.haltState(nil).state == .running ? tafID : nil
+        // The account's own, once it's known to be halted: a taf halted with all is resumed there.
+        if let all = model.haltState(nil), all.state != .running { haltTaf = nil } else { haltTaf = tafID }
         showingHalt = true
     }
 
