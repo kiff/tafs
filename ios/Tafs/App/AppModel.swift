@@ -12322,9 +12322,13 @@ final class AppModel: ObservableObject {
     /// again; any other failure stays on the card, in the app's words.
     /// A no pressed on a card: the thread is read first, so a card that was answered on another device (a yes on the phone)
     /// shows that answer, and no late no is sent beside it.
+    /// In the seconds between a yes on the phone and the chat's word of it, KIFF's draft already reads it (`confirmed` or
+    /// `claimed`): then no no is sent either, and the card says the yes once the chat has it, as Linux does. Where neither can
+    /// be read, the no goes as it does today.
     func declineUnlessAnswered(_ component: SetupComponent) async {
         await loadSetupThread()
         guard setupThread.answer(to: component.id) == nil else { return }
+        if let id = component.draft, await readCardDraft(id), setupDrafts[id]?.signed == true { return }
         await answer(component, "declined")
     }
 
