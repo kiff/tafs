@@ -7514,13 +7514,21 @@ final class AppModel: ObservableObject {
     }
 
     /// The wait ends once tafs cloud says the taf is at work, once it answered after the
-    /// owner wrote, or after two minutes with no sign.
+    /// owner wrote, once the run holds the message unread (its row says so), or after two minutes with no sign.
     private func settleChatAwaiting(_ tafID: UUID) {
         guard let since = chatStates[tafID]?.awaiting else { return }
         let answered = chats[tafID]?.contains { $0.from == .taf && $0.at >= since } ?? false
-        if chatStates[tafID]?.working != nil || answered || clock().timeIntervalSince(since) > 120 {
+        if Self.awaitEnds(working: chatStates[tafID]?.working != nil, answered: answered,
+                          steered: chatStates[tafID]?.steering?.waits == true, since: since, now: clock()) {
             chatStates[tafID]?.awaiting = nil
         }
+    }
+
+    /// When the "…" after a message ends, in both chats: the run is at work (tafs cloud then says when it stops), it
+    /// answered, the run holds the message unread as steering (its own row says it'll read it, so dots would only wait
+    /// beside it), or two minutes passed with no sign.
+    nonisolated static func awaitEnds(working: Bool, answered: Bool, steered: Bool, since: Date, now: Date) -> Bool {
+        working || answered || steered || now.timeIntervalSince(since) > 120
     }
 
     /// Draws a taf's stream, as Setup's (#60): text into the live answer; at each tool
@@ -12093,7 +12101,8 @@ final class AppModel: ObservableObject {
         guard let since = setupAwaiting else { return }
         let answered = setupThread.messages.contains { $0.from == .taf && $0.at >= since } ||
             setupThread.components.contains { $0.firstAt >= since }
-        if setupThread.working != nil || answered || clock().timeIntervalSince(since) > 120 { setupAwaiting = nil }
+        if Self.awaitEnds(working: setupThread.working != nil, answered: answered, steered: setupThread.steering?.waits == true,
+                          since: since, now: clock()) { setupAwaiting = nil }
     }
 
     /// Loads Setup's thread, then reloads it while the chat is open and the owner wrote

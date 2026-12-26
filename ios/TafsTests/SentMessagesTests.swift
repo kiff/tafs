@@ -57,6 +57,21 @@ final class SentMessagesTests: XCTestCase {
         XCTAssertTrue(model.contains("guard elapsed < chatFollowLimit || steered else {"), "past the follow's limit too")
     }
 
+    /// The "…" after a message ends once the run holds it unread, in both chats: its own row says it'll be read, so the dots
+    /// never wait two minutes beside it; and as before at work, on an answer, or after two minutes.
+    func testTheDotsEndOnceTheRunHoldsTheMessage() throws {
+        let now = t0.addingTimeInterval(5)
+        XCTAssertTrue(AppModel.awaitEnds(working: false, answered: false, steered: true, since: t0, now: now))
+        XCTAssertFalse(AppModel.awaitEnds(working: false, answered: false, steered: false, since: t0, now: now), "no sign yet: the dots stay")
+        XCTAssertTrue(AppModel.awaitEnds(working: true, answered: false, steered: false, since: t0, now: now))
+        XCTAssertTrue(AppModel.awaitEnds(working: false, answered: true, steered: false, since: t0, now: now))
+        XCTAssertTrue(AppModel.awaitEnds(working: false, answered: false, steered: false, since: t0, now: t0.addingTimeInterval(121)))
+        let model = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(model.contains("steered: chatStates[tafID]?.steering?.waits == true, since: since, now: clock())"), "a taf's chat")
+        XCTAssertTrue(model.contains("steered: setupThread.steering?.waits == true,"), "Coach's")
+    }
+
     func testAMessageTheThreadNeverGetsGoesAfterAWhile() {
         let gone = SentMessages.merge([], sent: [owner("Hola", t0)], now: t0.addingTimeInterval(SentMessages.kept + 1))
         XCTAssertTrue(gone.messages.isEmpty)
