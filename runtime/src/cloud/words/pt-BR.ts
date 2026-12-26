@@ -706,4 +706,5 @@ export const ptBR: Partial<Words> = {
   made_not_tried: (taf: string) => `${taf} está configurado. A primeira execução é a primeira que usa o app.`,
   approval_delivery_unsaid: "Ainda não foi dito onde entregar o que este taf compra. Nada foi aprovado. Diga o endereço ao Coach.",
   approval_delivery_differs: "Este Card entrega em outro endereço, não no seu. Nada foi aprovado. O Coach vai redigi-lo de novo.",
+  dial_place_chat_words: "Os resultados estão no chat dele, no tafs.",
 };

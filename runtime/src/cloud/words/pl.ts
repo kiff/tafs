@@ -11,6 +11,7 @@ const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri
 
 /** Polish (Ty), in the glossary's terms (docs/languages.md). */
 export const pl: Words = {
+  change_is_on: (taf: string) => `Zmiana tafu ${taf} działa.`,
   work_working: "W toku",
   work_waiting_approval: "Czeka na Twoje zatwierdzenie",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -129,6 +130,7 @@ export const pl: Words = {
   approval_out_of_date: "To, co masz zatwierdzić, zmieniło się od chwili wyświetlenia. Nic nie zostało zatwierdzone. Przeczytaj to ponownie, a potem zatwierdź.",
   approval_words_unread: "Tekst KIFF dla tego połączenia nie został jeszcze odczytany. Przeczytaj ponownie, a potem zatwierdź.",
   approval_already: "Już zatwierdzone",
+  approval_gone: "Ta prośba nie jest już otwarta, więc nie ma tu nic do zatwierdzenia. Jeśli nadal tego chcesz, poproś Coacha ponownie.",
   approval_nothing_new: (vendor: string) => `Połączenie z ${vendor} już istnieje. Nie ma nic nowego do zatwierdzenia, więc nic nie zostało zatwierdzone.`,
   approval_digest_mismatch: "Ta prośba nie zgadza się z tym, o co prosi. Nic nie zostało zatwierdzone.",
   approval_no_grant: "Nie ma połączenia o tym identyfikatorze.",
@@ -953,6 +955,13 @@ export const pl: Words = {
   dial_once: "Jednorazowo",
   dial_place_sender: "Nadawca",
   dial_place_sender_words: "Odpowiada temu, kto napisał",
+  dial_place_chat_words: "Jego wyniki są w jego czacie w tafs.",
+  knob_change_title: (taf: string) => `Zmiana tafu ${taf}`,
+  knob_mark_new: "Nowe",
+  knob_mark_more: "Więcej niż wcześniej",
+  knob_before: (before: string) => `Wcześniej: ${before}`,
+  knob_allowed_same: "To, co może robić, się nie zmienia.",
+  knob_change_unchecked: "Nie udało się sprawdzić, co się zmienia. Spróbuj ponownie.",
   dial_place_you: "Ty",
   dial_place_you_words: "Pokazuje każdy wynik w aplikacji",
   dial_place_email: "E-mail",

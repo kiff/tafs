@@ -11,6 +11,7 @@ const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri
 
 /** Dutch (je), in the glossary's terms (docs/languages.md). */
 export const nl: Words = {
+  change_is_on: (taf: string) => `De wijziging in ${taf} staat aan.`,
   work_working: "Bezig",
   work_waiting_approval: "Wacht op je goedkeuring",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -129,6 +130,7 @@ export const nl: Words = {
   approval_out_of_date: "Wat je moet goedkeuren is veranderd sinds het werd getoond. Er is niets goedgekeurd. Lees het opnieuw en keur het dan goed.",
   approval_words_unread: "De tekst van KIFF voor deze koppeling is nog niet gelezen. Lees hem opnieuw en keur hem dan goed.",
   approval_already: "Al goedgekeurd",
+  approval_gone: "Dit verzoek staat niet meer open, dus hier valt niets goed te keuren. Vraag het Coach opnieuw als je het nog wilt.",
   approval_nothing_new: (vendor: string) => `${vendor} is al gekoppeld. Er is niets nieuws om goed te keuren, dus er is niets goedgekeurd.`,
   approval_digest_mismatch: "Dit verzoek klopt niet met wat het vraagt. Er is niets goedgekeurd.",
   approval_no_grant: "Er is geen koppeling met die id.",
@@ -953,6 +955,13 @@ export const nl: Words = {
   dial_once: "Eenmalig",
   dial_place_sender: "Afzender",
   dial_place_sender_words: "Antwoordt wie er schreef",
+  dial_place_chat_words: "De resultaten staan in de chat ervan in tafs.",
+  knob_change_title: (taf: string) => `Een wijziging in ${taf}`,
+  knob_mark_new: "Nieuw",
+  knob_mark_more: "Meer dan eerst",
+  knob_before: (before: string) => `Eerst: ${before}`,
+  knob_allowed_same: "Wat hij mag doen, verandert niet.",
+  knob_change_unchecked: "We konden niet nagaan wat er verandert. Probeer het opnieuw.",
   dial_place_you: "Jij",
   dial_place_you_words: "Toont elk resultaat in de app",
   dial_place_email: "E-mail",

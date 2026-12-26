@@ -42,6 +42,12 @@
 #                              eu-west-1 (SEALED_CLAIM_SECRET_REGION for another). It's
 #                              made where it's stored, and this script only grants the
 #                              function its read. Kept from tafs-cloud on a rerun.
+#   FRONT_DOOR_SECRET_ID       the key CloudFront adds to each call it passes on
+#                              (X-Kiff-Origin), alone in its own secret (one key, or two with
+#                              a space between them while it changes), in eu-west-1
+#                              (FRONT_DOOR_SECRET_REGION for another). The front door sends
+#                              it before this is set. Kept from the function on a rerun, as is
+#                              TAFS_FRONT_DOOR_ONLY, "on" once nothing comes past it.
 #
 # Everything is named tafs-* and touches nothing of KIFF's own. The functions run in
 # eu-west-1 since 26 Oct 2026, with their data (the table and the push key), which
@@ -104,7 +110,7 @@ test_values_ok() {
   [ -z "${TAFS_VOICE_RELAY_URL:-}" ] || test_host_ok TAFS_VOICE_RELAY_URL "$TAFS_VOICE_RELAY_URL" wss || return 1
   [ -z "${DOORS_EMAIL_DOMAIN:-}" ] || test_domain_ok DOORS_EMAIL_DOMAIN "$DOORS_EMAIL_DOMAIN" || return 1
   for d in ${DOORS_OWN_MAIL_DOMAINS:+${DOORS_OWN_MAIL_DOMAINS//[;,]/ }}; do test_domain_ok DOORS_OWN_MAIL_DOMAINS "$d" || return 1; done
-  for v in TAFS_SECRET_ID SEALED_CLAIM_SECRET_ID DOORS_SECRET_ID; do
+  for v in TAFS_SECRET_ID SEALED_CLAIM_SECRET_ID FRONT_DOOR_SECRET_ID DOORS_SECRET_ID; do
     case "${!v:-}" in
       arn:*) [ "$(printf '%s' "${!v}" | cut -d: -f5)" = "${TAFS_EXPECT_ACCOUNT:-}" ] || {
         echo "$v names a secret in another account than TAFS_EXPECT_ACCOUNT on the test stack: refused, nothing changed" >&2; return 1; } ;;
@@ -230,6 +236,17 @@ for v in SEALED_CLAIM_SECRET_ID SEALED_CLAIM_SECRET_REGION; do
   [ -n "${!v}" ] && SEALED_CLAIM_ENV="$SEALED_CLAIM_ENV,$v=${!v}"
 done
 
+# The front door's key, in its own secret (runtime/src/cloud/front-door.ts), kept from the live function on a rerun the same way.
+FRONT_DOOR_ENV=""
+for v in FRONT_DOOR_SECRET_ID FRONT_DOOR_SECRET_REGION; do
+  if [ -z "${!v:-}" ]; then
+    kept=$(aws lambda get-function-configuration --function-name "$FN" --query "Environment.Variables.$v" --output text 2>/dev/null || true)
+    [ "$kept" = None ] && kept=""
+    printf -v "$v" '%s' "$kept"
+  fi
+  [ -n "${!v}" ] && FRONT_DOOR_ENV="$FRONT_DOOR_ENV,$v=${!v}"
+done
+
 APNS_READ=""
 APNS_ENV=""
 if [ -z "$TAFS_SECRET_ID" ] && [ "$PUSH" = on ]; then
@@ -336,7 +353,7 @@ done
 # from tafs-cloud on a rerun like the doors' settings, so a rerun never turns one off. runtime/test checks every
 # TAFS_ flag the code reads is named here, and that every one named here is read.
 FLAGS_ENV=""
-for v in TAFS_TEST_TENANTS TAFS_PHONE_TENANTS TAFS_PHONE_ONE_APPROVAL TAFS_PHONE_LIVE TAFS_WELCOME_VIDEO_URL TAFS_VOICE TAFS_VOICE_TENANTS TAFS_VOICE_KINDS TAFS_VOICE_REVIEW TAFS_VOICE_TURNS TAFS_VOICE_MIN_BUILDS TAFS_VOICE_TURN_BUILDS TAFS_VOICE_RELAY_URL TAFS_VOICE_RELAY_ISSUERS TAFS_VOICE_RELAY_AUDIENCE TAFS_VOICE_RELAY_OBJECT_ID TAFS_VOICE_RELAY_KEYS_URL TAFS_CHAT_HANDLING TAFS_CHAT_HANDLING_TENANTS TAFS_CHAT_STATE_LINES TAFS_CHAT_STATE_LINES_TENANTS TAFS_DOOR_STEER TAFS_DOOR_STEER_TENANTS; do
+for v in TAFS_TEST_TENANTS TAFS_PHONE_TENANTS TAFS_PHONE_ONE_APPROVAL TAFS_PHONE_LIVE TAFS_WELCOME_VIDEO_URL TAFS_VOICE TAFS_VOICE_TENANTS TAFS_VOICE_KINDS TAFS_VOICE_REVIEW TAFS_VOICE_TURNS TAFS_VOICE_MIN_BUILDS TAFS_VOICE_TURN_BUILDS TAFS_VOICE_RELAY_URL TAFS_VOICE_RELAY_ISSUERS TAFS_VOICE_RELAY_AUDIENCE TAFS_VOICE_RELAY_OBJECT_ID TAFS_VOICE_RELAY_KEYS_URL TAFS_CHAT_HANDLING TAFS_CHAT_HANDLING_TENANTS TAFS_CHAT_STATE_LINES TAFS_CHAT_STATE_LINES_TENANTS TAFS_DOOR_STEER TAFS_DOOR_STEER_TENANTS TAFS_FRONT_DOOR_ONLY; do
   if [ -z "${!v:-}" ]; then
     kept=$(aws lambda get-function-configuration --function-name "$FN" --query "Environment.Variables.$v" --output text 2>/dev/null || true)
     [ "$kept" = None ] && kept=""
@@ -388,6 +405,13 @@ if [ -n "$SEALED_CLAIM_SECRET_ID" ]; then
   SEALED_CLAIM_READ=",
     {\"Effect\": \"Allow\", \"Action\": \"secretsmanager:GetSecretValue\", \"Resource\": [\"$SEALED_CLAIM_ARN\"]}"
 fi
+# tafs cloud may read the front door's key, that secret only.
+FRONT_DOOR_READ=""
+if [ -n "$FRONT_DOOR_SECRET_ID" ]; then
+  FRONT_DOOR_ARN=$(command aws --region "${FRONT_DOOR_SECRET_REGION:-$AGENTS_REGION}" secretsmanager describe-secret --secret-id "$FRONT_DOOR_SECRET_ID" --query ARN --output text)
+  FRONT_DOOR_READ=",
+    {\"Effect\": \"Allow\", \"Action\": \"secretsmanager:GetSecretValue\", \"Resource\": [\"$FRONT_DOOR_ARN\"]}"
+fi
 # tafs cloud may read that one secret, nothing more.
 FCM_READ=""
 if [ -n "$FCM_SECRET_ID" ]; then
@@ -407,7 +431,7 @@ aws iam put-role-policy --role-name "$LAMBDA_ROLE" --policy-name tafs-cloud-acce
      \"Condition\": {\"Bool\": {\"lambda:InvokedViaFunctionUrl\": \"true\"}}},
     {\"Effect\": \"Allow\", \"Action\": \"lambda:InvokeFunction\", \"Resource\": \"arn:aws:lambda:$REGION:$ACCOUNT:function:$FN\"},
     {\"Effect\": \"Allow\", \"Action\": [\"secretsmanager:CreateSecret\", \"secretsmanager:PutSecretValue\", \"secretsmanager:DeleteSecret\", \"secretsmanager:DescribeSecret\"],
-     \"Resource\": [\"$AGENTS_SECRETS:agents$S/*\", \"$AGENTS_SECRETS:agents$S-accounts/*\"]}$DOORS_READ$FCM_READ$TAFS_SECRET_READ$SEALED_CLAIM_READ,
+     \"Resource\": [\"$AGENTS_SECRETS:agents$S/*\", \"$AGENTS_SECRETS:agents$S-accounts/*\"]}$DOORS_READ$FCM_READ$TAFS_SECRET_READ$SEALED_CLAIM_READ$FRONT_DOOR_READ,
     {\"Effect\": \"Allow\", \"Action\": \"sts:AssumeRole\", \"Resource\": \"arn:aws:iam::$ACCOUNT:role/kiff-phone-claim\"}
   ]
 }"
@@ -428,7 +452,7 @@ fi
 # The push settings, only with push on: a stack with TAFS_PUSH=off has none.
 PUSH_ENV=""
 [ "$PUSH" = on ] && PUSH_ENV=",APNS_KEY_ID=$APNS_KEY_ID,APNS_TEAM_ID=$APNS_TEAM_ID,APNS_TOPIC=$APNS_TOPIC"
-ENV="Variables={DATA_REGION=$DATA_REGION,AGENTS_URL=$AGENTS_URL,AGENTS_ALERTS_URL=$AGENTS_ALERTS_URL,AGENTS_REGION=$AGENTS_REGION,NAMES_TABLE=$TABLE$APNS_ENV$PUSH_ENV$STACK_ENV,TAFS_PUBLIC_URL=$TAFS_PUBLIC_URL,NODE_OPTIONS=--enable-source-maps$DOORS_ENV$FCM_ENV$TAFS_SECRET_ENV$SEALED_CLAIM_ENV$KEPT_ENV$FLAGS_ENV}"
+ENV="Variables={DATA_REGION=$DATA_REGION,AGENTS_URL=$AGENTS_URL,AGENTS_ALERTS_URL=$AGENTS_ALERTS_URL,AGENTS_REGION=$AGENTS_REGION,NAMES_TABLE=$TABLE$APNS_ENV$PUSH_ENV$STACK_ENV,TAFS_PUBLIC_URL=$TAFS_PUBLIC_URL,NODE_OPTIONS=--enable-source-maps$DOORS_ENV$FCM_ENV$TAFS_SECRET_ENV$SEALED_CLAIM_ENV$FRONT_DOOR_ENV$KEPT_ENV$FLAGS_ENV}"
 if ! aws lambda get-function --function-name "$FN" >/dev/null 2>&1; then
   for i in 1 2 3 4 5 6; do  # a new role takes a few seconds to be assumable
     if aws lambda create-function --function-name "$FN" --runtime nodejs22.x --architectures arm64 \

@@ -2,6 +2,7 @@
  * A moment as it reads in a zone, with that zone's offset written in: "2026-12-05T17:01:00+01:00". Coach reads times
  * this way, so it never has to know a zone's offset on a given day (summer time included) to say the hour.
  */
+import { type Lang, lineLang, wordsIn } from "./words/index.js";
 
 /** The zone's offset from UTC at `d`, as "+01:00" (or "+00:00" for UTC). */
 export function offsetIn(d: Date, zone: string): string {
@@ -25,6 +26,9 @@ export function placeOfZone(zone: string, lang: string): string {
     return name && !/\p{Nd}/u.test(name) ? name : named("shortOffset") ?? zone;
   } catch { return zone; }
 }
+
+/** Where a day on a Card starts, in the person's language. */
+export const cardDayLine = (zone: string, lang: Lang): string => wordsIn(lang).card_day(placeOfZone(zone, lineLang(lang, "card_day")));
 
 /** `d` in `zone`, to the second, with the zone's offset at that moment. */
 export function isoIn(d: Date, zone: string): string {

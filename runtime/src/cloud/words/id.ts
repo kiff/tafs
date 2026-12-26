@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("id"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const id: Words = {
+  change_is_on: (taf: string) => `Perubahan pada ${taf} sudah aktif.`,
   work_working: "Sedang dikerjakan",
   work_waiting_approval: "Menunggu persetujuan Anda",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const id: Words = {
   approval_out_of_date: "Hal yang diminta untuk Anda setujui telah berubah sejak ditampilkan. Tidak ada yang disetujui. Baca lagi, lalu setujui.",
   approval_words_unread: "Kata-kata KIFF untuk koneksi ini belum dibaca. Baca lagi, lalu setujui.",
   approval_already: "Sudah disetujui",
+  approval_gone: "Permintaan ini sudah tidak terbuka, jadi tidak ada yang perlu disetujui di sini. Minta lagi ke Coach jika Anda masih menginginkannya.",
   approval_nothing_new: (vendor: string) => `${vendor} sudah terhubung. Tidak ada yang baru untuk disetujui, jadi tidak ada yang disetujui.`,
   approval_digest_mismatch: "Permintaan ini tidak cocok dengan yang diminta. Tidak ada yang disetujui.",
   approval_no_grant: "Tidak ada koneksi dengan ID itu.",
@@ -947,6 +949,13 @@ export const id: Words = {
   dial_once: "Sekali",
   dial_place_sender: "Pengirim",
   dial_place_sender_words: "Membalas siapa pun yang menulis",
+  dial_place_chat_words: "Hasilnya ada di chat-nya di tafs.",
+  knob_change_title: (taf: string) => `Perubahan pada ${taf}`,
+  knob_mark_new: "Baru",
+  knob_mark_more: "Lebih dari sebelumnya",
+  knob_before: (before: string) => `Sebelumnya: ${before}`,
+  knob_allowed_same: "Apa yang boleh dilakukannya tidak berubah.",
+  knob_change_unchecked: "Kami tidak dapat memeriksa apa yang berubah. Coba lagi.",
   dial_place_you: "Anda",
   dial_place_you_words: "Menampilkan setiap hasil di aplikasi",
   dial_place_email: "Surel",

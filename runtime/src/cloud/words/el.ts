@@ -8,6 +8,7 @@ const days = (codes: string[]) =>
 
 /** tafs cloud's words in Greek: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const el: Partial<Words> = {
+  change_is_on: (taf: string) => `Η αλλαγή στο ${taf} είναι ενεργή.`,
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
   // use in words they can't read. kiff.dev's Privacy page quotes the seven lines "in these words", word for word
   // (/<lang>/privacy, "ai-in-tafs", lines 1 and 2 joined): the page follows the app, so change one only with the other.
@@ -135,6 +136,7 @@ export const el: Partial<Words> = {
   approval_out_of_date: "Αυτό που σου ζητείται να εγκρίνεις άλλαξε αφότου εμφανίστηκε. Δεν εγκρίθηκε τίποτα. Διάβασέ το ξανά και μετά ενέκρινέ το.",
   approval_words_unread: "Οι λέξεις του KIFF για αυτή τη σύνδεση δεν έχουν διαβαστεί ακόμα. Διάβασέ το ξανά και μετά ενέκρινέ το.",
   approval_already: "Έχει ήδη εγκριθεί",
+  approval_gone: "Αυτό το αίτημα δεν είναι πια ανοιχτό, οπότε δεν υπάρχει κάτι να εγκρίνεις εδώ. Ζήτα το ξανά από τον Coach αν το θέλεις ακόμα.",
   approval_nothing_new: (vendor: string) => `Το ${vendor} είναι ήδη συνδεδεμένο. Δεν υπάρχει τίποτα νέο για έγκριση, οπότε δεν εγκρίθηκε τίποτα.`,
   approval_digest_mismatch: "Αυτό το αίτημα δεν ταιριάζει με αυτό που ζητά. Δεν εγκρίθηκε τίποτα.",
   approval_no_grant: "Δεν υπάρχει σύνδεση με αυτό το αναγνωριστικό.",
@@ -302,6 +304,13 @@ export const el: Partial<Words> = {
   dial_once: "Μία φορά",
   dial_place_sender: "Αποστολέας",
   dial_place_sender_words: "Απαντά σε όποιον έγραψε",
+  dial_place_chat_words: "Τα αποτελέσματά του είναι στη συνομιλία του, στο tafs.",
+  knob_change_title: (taf: string) => `Μια αλλαγή στο ${taf}`,
+  knob_mark_new: "Νέο",
+  knob_mark_more: "Περισσότερα από πριν",
+  knob_before: (before: string) => `Πριν: ${before}`,
+  knob_allowed_same: "Όσα επιτρέπεται να κάνει δεν αλλάζουν.",
+  knob_change_unchecked: "Δεν ήταν δυνατό να ελεγχθεί τι αλλάζει. Δοκιμάστε ξανά.",
   dial_place_you: "Εσύ",
   dial_place_you_words: "Δείχνει κάθε αποτέλεσμα στην εφαρμογή",
   dial_place_email: "Ηλ. ταχυδρομείο",

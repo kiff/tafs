@@ -152,7 +152,7 @@
         "id": "res_door_reply",
         "place": "door_reply",
         "label": "Sender",
-        "words": "Replies to whoever wrote",
+        "words": "Its results are in its chat in tafs.",
         "on": true,
         "state": "On"
       },

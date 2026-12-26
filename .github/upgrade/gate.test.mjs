@@ -118,7 +118,7 @@ test("the count starts at the newest write of every account by this workflow, on
   assert.equal(await at(w), LAST_WRITE);
   const id = 60000000008;
   w.jobs[id] = [job(EVERY)];
-  for (const other of [{ workflow_id: 5 }, { head_branch: "side" }, { event: "pull_request" }]) {
+  for (const other of [{ workflow_id: 5 }, { head_branch: "side" }, { event: "pull_request" }, { event: "schedule" }]) {
     w.runs.unshift(run(id, other));
     assert.equal(await at(w), LAST_WRITE, JSON.stringify(other));
     w.runs.shift();
@@ -198,7 +198,7 @@ test("production behind, and the test server behind, each write nothing", async 
   for (const [server, why] of [["production", /^production runs 1{12}/], ["test", /^the test server runs 1{12}/]]) {
     const w = first(world());
     w[server] = async () => OLD.slice(0, 12);
-    assert.equal((await lacks(w, [4, why]))[0].behind, server);
+    await lacks(w, [4, why]);
   }
 });
 test("a server that names no commit, one nobody holds, or doesn't answer writes nothing", async () => {
@@ -326,12 +326,9 @@ test("a dry run lists everything that's missing at once", async () => {
   assert.deepEqual(decide({ dry: true, every: true }, got), { go: "none", red: false });
   assert.deepEqual(decide({ dry: true, every: true }, [...got, { question: 2, why: "x", unknown: true }]), { go: "none", red: true });
 });
-test("the daily run ends green only when production isn't deployed yet and nothing else is missing", () => {
-  const production = { question: 4, behind: "production" }, behind = { question: 4, behind: "test" }, unread = { question: 3 }, unnamed = { question: 4, unknown: true };
-  const day = (...missing) => decide({ scheduled: true }, missing);
-  assert.deepEqual(day(), { go: "five", red: false });
-  assert.deepEqual(day(production), { go: "none", red: false });
-  assert.deepEqual(day(production, behind), { go: "none", red: false });
-  for (const missing of [[behind], [unread], [production, unread], [unnamed], [production, unnamed]]) assert.deepEqual(day(...missing), { go: "none", red: true });
-  assert.deepEqual(decide({}, [production]), { go: "none", red: true }, "by hand it's red");
+test("a run told to write that misses anything writes nobody and ends red", () => {
+  for (const every of [true, false]) {
+    for (const missing of [{ question: 4 }, { question: 3, unknown: true }]) assert.deepEqual(decide({ every }, [missing]), { go: "none", red: true });
+    assert.deepEqual(decide({ every }, []), { go: every ? "every" : "five", red: false });
+  }
 });

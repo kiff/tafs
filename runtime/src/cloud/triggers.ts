@@ -5,7 +5,7 @@
  * confirms. Nothing here reaches the scheduler: only a version made live does.
  */
 import { placeOfZone } from "./zonetime.js";
-import { everyWords, type Lang, midLine, wordsIn } from "./words/index.js";
+import { everyWords, type Lang, lineLang, midLine, wordsIn } from "./words/index.js";
 
 /**
  * The read a taf's schedule makes first (kiff/agents' `check`): one call of a connected app's read tool,
@@ -257,8 +257,14 @@ export function instantIn(local: string, zone: string): string {
   return new Date(guess - offset(first)).toISOString().replace(/\.000Z$/, "Z");
 }
 
+/** The language a taf's hours are said in, with their days, their month and their zone's name: a language has every word of them, or none. */
+export const hoursLang = (lang: Lang): Lang => lineLang(lang, "dial_on_schedule");
+
+const WORKDAYS = ["mon", "tue", "wed", "thu", "fri"];
+
 /** The words for what a version's rings change, one line each, for the owner to confirm: in the person's language. */
-export function triggerWords(t: Trigger, lang: Lang = "en", now: Date = new Date()): string {
+export function triggerWords(t: Trigger, persons: Lang = "en", now: Date = new Date()): string {
+  const lang = t.kind === "schedule" || t.kind === "app_check" ? hoursLang(persons) : persons;
   const w = wordsIn(lang);
   switch (t.kind) {
     case "door": return w.dial_wakes_door;
@@ -273,7 +279,12 @@ export function triggerWords(t: Trigger, lang: Lang = "en", now: Date = new Date
     case "weekly": return w.dial_weekly_at(t.days ?? [], t.at ?? "");
     case "monthly": return w.dial_monthly_at(t.date ?? "", t.at ?? "");
     case "monthly_last_day": return w.dial_last_day_at(t.at ?? "");
-    case "times_a_day": return w.dial_times_a_day(t.times ?? []);
+    case "times_a_day": {
+      const days = t.days ?? [], times = t.times ?? [];
+      if (!days.length) return w.dial_times_a_day(times);
+      const said = new Intl.ListFormat(lang, { type: "conjunction" }).format(times);
+      return days.length === WORKDAYS.length && WORKDAYS.every((d) => days.includes(d)) ? w.dial_weekdays_at(said) : w.dial_weekly_at(days, said);
+    }
     case "every": return w.dial_every_on(everyWords(lang, t.every_minutes ?? 0), t.between, t.days ?? []);
     case "once": {
       const [day = "", time = ""] = (t.date ?? "").split("T");
@@ -308,7 +319,7 @@ export const hasHour = (t: Trigger): boolean => t.kind === "schedule" && !!(t.at
 /** A trigger's words with where its hour is said, when it names one: "Every day at 20:00 \u00b7 Central European Time". */
 export function placedWords(t: Trigger, zone: string | undefined, lang: Lang = "en", now?: Date): string {
   const words = triggerWords(t, lang, now);
-  return zone && hasHour(t) ? `${words} \u00b7 ${placeOfZone(zone, lang)}` : words;
+  return zone && hasHour(t) ? `${words} \u00b7 ${placeOfZone(zone, hoursLang(lang))}` : words;
 }
 
 /**
@@ -350,7 +361,7 @@ export function triggerOf(s: { cron?: string; kind?: string; at?: string; skip?:
   const hours = hour.split(",");
   if (hours.length > 1) {
     return days === undefined && dow !== "1-5" ? undefined
-      : { kind: "schedule", form: "times_a_day", times: hours.map((h) => hhmm(h, min)), ...(dow === "1-5" ? { days: ["mon", "tue", "wed", "thu", "fri"] } : onDays), ...skip };
+      : { kind: "schedule", form: "times_a_day", times: hours.map((h) => hhmm(h, min)), ...(dow === "1-5" ? { days: [...WORKDAYS] } : onDays), ...skip };
   }
   const at = hhmm(hour, min);
   if (dow === "*") return { kind: "schedule", form: "daily", at, ...skip };

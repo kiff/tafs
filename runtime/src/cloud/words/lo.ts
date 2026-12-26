@@ -8,6 +8,7 @@ const days = (codes: string[]) =>
 
 /** tafs cloud's words in Lao: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const lo: Partial<Words> = {
+  change_is_on: (taf: string) => `ການປ່ຽນແປງ ${taf} ເປີດໃຊ້ແລ້ວ.`,
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
   // use in words they can't read. kiff.dev's Privacy page quotes the seven lines "in these words", word for word
   // (/<lang>/privacy, "ai-in-tafs", lines 1 and 2 joined): the page follows the app, so change one only with the other.
@@ -135,6 +136,7 @@ export const lo: Partial<Words> = {
   approval_out_of_date: "ສິ່ງທີ່ທ່ານຖືກຂໍໃຫ້ອະນຸມັດໄດ້ປ່ຽນໄປ ນັບຕັ້ງແຕ່ມັນຖືກສະແດງ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ. ກະລຸນາອ່ານມັນອີກ ແລ້ວອະນຸມັດ.",
   approval_words_unread: "ຖ້ອຍຄຳຂອງ KIFF ສຳລັບການເຊື່ອມຕໍ່ນີ້ ຍັງບໍ່ທັນຖືກອ່ານ. ກະລຸນາອ່ານມັນອີກ ແລ້ວອະນຸມັດ.",
   approval_already: "ອະນຸມັດແລ້ວ",
+  approval_gone: "ຄຳຂໍນີ້ບໍ່ໄດ້ເປີດຢູ່ແລ້ວ, ສະນັ້ນບໍ່ມີຫຍັງໃຫ້ອະນຸມັດຢູ່ນີ້. ຖ້າທ່ານຍັງຕ້ອງການ, ຂໍ Coach ອີກຄັ້ງ.",
   approval_nothing_new: (vendor: string) => `${vendor} ເຊື່ອມຕໍ່ແລ້ວ. ບໍ່ມີຫຍັງໃໝ່ໃຫ້ອະນຸມັດ, ສະນັ້ນບໍ່ມີຫຍັງຖືກອະນຸມັດ.`,
   approval_digest_mismatch: "ຄຳຂໍນີ້ບໍ່ກົງກັບສິ່ງທີ່ມັນຂໍ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ.",
   approval_no_grant: "ບໍ່ມີການເຊື່ອມຕໍ່ທີ່ມີລະຫັດນັ້ນ.",
@@ -302,6 +304,13 @@ export const lo: Partial<Words> = {
   dial_once: "ເທື່ອດຽວ",
   dial_place_sender: "ຜູ້ສົ່ງ",
   dial_place_sender_words: "ຕອບຜູ້ທີ່ຂຽນມາ",
+  dial_place_chat_words: "ຜົນຂອງມັນຢູ່ໃນແຊັດຂອງມັນ ໃນ tafs.",
+  knob_change_title: (taf: string) => `ການປ່ຽນແປງ ${taf}`,
+  knob_mark_new: "ໃໝ່",
+  knob_mark_more: "ຫຼາຍກວ່າເກົ່າ",
+  knob_before: (before: string) => `ກ່ອນໜ້າ: ${before}`,
+  knob_allowed_same: "ສິ່ງທີ່ມັນໄດ້ຮັບອະນຸຍາດໃຫ້ເຮັດ ບໍ່ປ່ຽນແປງ.",
+  knob_change_unchecked: "ພວກເຮົາບໍ່ສາມາດກວດເບິ່ງວ່າຫຍັງປ່ຽນແປງ. ລອງໃໝ່ອີກຄັ້ງ.",
   dial_place_you: "ທ່ານ",
   dial_place_you_words: "ສະແດງແຕ່ລະຜົນໃນແອັບ",
   dial_place_email: "ອີເມວ",
