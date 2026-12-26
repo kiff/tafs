@@ -12164,7 +12164,9 @@ final class AppModel: ObservableObject {
     var cardWaitsForItsAnswer: Bool {
         setupThread.components.contains { shown in
             let c = shown.component
+            // Never for a card Coach drew again: the newer one is the card that waits.
             return (c.type == .approval || c.type == .signIn) && setupThread.answer(to: c.id) == nil && !answered.contains(shown.ref)
+                && !setupThread.replaced(c.id)
         }
     }
 

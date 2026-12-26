@@ -2615,6 +2615,10 @@ final class SetupTests: XCTestCase {
         await model.loadSetupThread()
         XCTAssertTrue(model.cardWaitsForItsAnswer, "hours old and unanswered: read slowly, never stopped")
         XCTAssertEqual(model.answerWaitPace, 120_000_000_000, "every two minutes past the budget")
+        let modelFile = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(modelFile.contains("&& !answered.contains(shown.ref)\n                && !setupThread.replaced(c.id)"),
+                      "a card Coach drew again doesn't keep the thread read")
         StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, thread(cardAgo: 30, answered: true))
         await model.loadSetupThread()
         XCTAssertFalse(model.cardWaitsForItsAnswer, "answered, on whichever device")
