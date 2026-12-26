@@ -548,6 +548,65 @@ final class AsksModelTests: XCTestCase {
         XCTAssertNil(alone.value(forHTTPHeaderField: "KIFF-Confirm-Signature"))
     }
 
+    /// The yes signs what was drawn when Approve was pressed, whatever a read of the asks draws while Face ID is up (coming back to
+    /// the app, another ask arriving). Drawn as a pair at version 5 and read again at 6 during the prompt: the pair names 5, and
+    /// tafs cloud refuses it by name if the draft moved. Drawn alone ("comes next") and read again as a pair: it goes alone, with
+    /// no confirm signed beside it. Fails with the frame and the pair read after Face ID.
+    func testTheYesSignsWhatWasDrawnWhenItWasPressed() async throws {
+        let signer = PromptSigner()
+        let session = stubbedSession()
+        let model = AppModel(signer: signer, kiff: KIFFClient(baseURL: URL(string: "https://api.test")!, session: session),
+                             cloud: TafsCloud(baseURL: URL(string: "https://cloud.test")!, session: session))
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.list([HomeJSON.rae]))
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[{"id":"depl_1","name":"Rae","job":"refunds","kiff_agent":"rae-k3f9","status":"active"}]}"#)
+        model.readApprovalReadiness = { .ready }; model.checkApprovalReadiness()
+        await model.useSession("kiff_dev_x", tenant: "t_01")
+        let tenant = try XCTUnwrap(model.kiffTenant)
+        let switchAsk = Self.ask("a1", url: "https://cloud.test/v1/tafs/depl_1/versions/2/switch", body: "{}",
+                                 sha: "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a")
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(switchAsk)]}"#)
+        StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, #"{"versions":[{"n":1,"by":"setup","created":"2026-10-19T09:00:00Z","digest":"d1","live":true},{"n":2,"note":"Refunds up to 30","by":"setup","created":"2026-10-20T09:00:00Z","digest":"d2","live":false,"draft":"d_2"}]}"#)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/switch"] = (200, #"{"switching":{"n":2,"at":"2026-10-20T08:00:00Z"}}"#)
+        let draftJSON = #"{"id":"d_2","agent_id":"rae-k3f9","status":"draft","version":"5","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks","kind_choices":["irreversible","delete"]}],"aggregates":[],"lines":["Refund an order: asks you first"]}]}"#
+        let atSix = draftJSON.replacingOccurrences(of: #""version":"5""#, with: #""version":"6""#)
+
+        // Drawn as a pair at 5; during the prompt the draft is at 6, which ready's 5 no longer matches.
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/ready"] = (200, #"{"together":true,"draft":"d_2","version":"5"}"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_2"] = (200, draftJSON)
+        await model.loadAsks()
+        XCTAssertNotNil(model.askTogether["a1"])
+        signer.during = {
+            StubProtocol.responses["GET /v1/me/agent-drafts/d_2"] = (200, atSix)
+            await model.loadAsks()
+            XCTAssertNil(model.askTogether["a1"], "the read during the prompt draws it alone")
+        }
+        StubProtocol.sent = []
+        _ = await model.approveAsk(model.asks[0], reason: "Approve")
+        let sw = try XCTUnwrap(StubProtocol.sent.first { $0.url?.path == "/v1/tafs/depl_1/versions/2/switch" })
+        let own = try XCTUnwrap(sw.value(forHTTPHeaderField: "KIFF-Device-Signature"))
+        let at = try XCTUnwrap(own.split(separator: ",").first.map { String($0.dropFirst(2)) })
+        let atFive = RequestsTogether.hash(KIFFClient.requestMessage(tenant: tenant, method: "POST", uri: "/v1/me/agent-drafts/d_2/confirm",
+                                                                     body: Data(#"{"version":"5","after_with":true}"#.utf8), signedAt: at))
+        XCTAssertEqual(own, "t=\(at),v3=signature,with=sha256:\(atFive)", "the pair names the version that was drawn, 5")
+        XCTAssertNotNil(sw.value(forHTTPHeaderField: "KIFF-Confirm-Signature"))
+
+        // Drawn alone, as "comes next"; during the prompt ready says together: it goes alone.
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/ready"] = (200, #"{"together":false}"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_2"] = (200, draftJSON)
+        await model.loadAsks()
+        XCTAssertEqual(model.askFrames["a1"], .versionCardNext(note: "Refunds up to 30"))
+        signer.during = {
+            StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/ready"] = (200, #"{"together":true,"draft":"d_2","version":"5"}"#)
+            await model.loadAsks()
+            XCTAssertNotNil(model.askTogether["a1"], "the read during the prompt draws it as a pair")
+        }
+        StubProtocol.sent = []
+        _ = await model.approveAsk(model.asks[0], reason: "Approve")
+        let alone = try XCTUnwrap(StubProtocol.sent.first { $0.url?.path == "/v1/tafs/depl_1/versions/2/switch" })
+        XCTAssertNil(alone.value(forHTTPHeaderField: "KIFF-Confirm-Signature"), "no Card signed that wasn't drawn")
+    }
+
     func testEachAskIsReadWithItsFrameOrNoneAndAPushReadsThemAgain() async throws {
         let model = await kiffModel()
         let confirm = Self.ask("a1", url: "https://api.test/v1/me/agent-drafts/d_1/confirm", body: #"{"version":"3"}"#,
@@ -583,4 +642,21 @@ final class AsksModelTests: XCTestCase {
         await model.liveChange("computer_ask", cloudTafID: nil)
         XCTAssertEqual(model.asks, [])
     }
+}
+
+/// A signer whose Face ID prompt lets something happen while it's up (`during`, once), as a read of the asks can.
+@MainActor
+private final class PromptSigner: ApprovalSigning {
+    var during: (() async -> Void)?
+    var publicKeyDER: Data { Data([0x30, 0x59]) }
+
+    func sign(_ message: Data, reason: String) async throws -> String {
+        if let during {
+            self.during = nil
+            await during()
+        }
+        return "signature"
+    }
+
+    func signConfirmed(_ message: Data) throws -> String { "signature" }
 }

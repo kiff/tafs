@@ -296,6 +296,9 @@ struct TrialInstallSheet: View {
                             if await model.installTrial(tafID, shownDraft: shown) {
                                 dismiss()
                                 onInstalled()
+                            } else if model.trialErrors[tafID] == Words.Version.outOfDateCard {
+                                // "Read it again": the Card as KIFF holds it now, so what's drawn is what the next yes signs.
+                                draft = await model.trialInstallDraft(tafID)
                             }
                         }
                     }

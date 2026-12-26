@@ -3834,7 +3834,8 @@ final class AppModel: ObservableObject {
                     return frame
                 }
                 let alone = try await askVersionFrame(taf: taf, n: n)
-                if case .version(let note, _?)? = alone { return .versionCardNext(note: note) }
+                // A Card confirmed already has had its yes, so no other comes: its lines are drawn as before.
+                if case .version(let note, let card?)? = alone, !card.confirmed { return .versionCardNext(note: note) }
                 return alone
             case .live(let taf, let n):
                 guard Asks.asksOnlyTheAct(ask, known: ["check"]) else { return nil }
@@ -4069,6 +4070,11 @@ final class AppModel: ObservableObject {
         let body = Data(ask.body.utf8)
         askError = nil
         let gen = accountGeneration
+        // What was drawn when Approve was pressed, taken before Face ID: a read of the asks while its prompt is up (coming back to
+        // the app, another ask arriving) can draw a newer draft, and the yes signs what its person read, never that one. If the
+        // draft moved, tafs cloud refuses the pair by name.
+        let drawnFrame = askFrames[ask.id]
+        let drawnPair = askTogether[ask.id]
         do {
             _ = try await signer.sign(Data("tafs.ask.v1|\(tenant)|\(ask.id)".utf8), reason: reason, grants: true)
         } catch { return false }
@@ -4080,8 +4086,8 @@ final class AppModel: ObservableObject {
             kiff.tenant = tenant
             if act.onKIFF {
                 _ = try await kiff.answerAsk(path: path, body: body, ask: ask.id, signedBy: { try sign($0) })
-            } else if case .switchTo? = askAct(ask), let ready = askTogether[ask.id],
-                      case .version(_, let drawn?)? = askFrames[ask.id], drawn.id == ready.draft, drawn.version == ready.version {
+            } else if case .switchTo? = askAct(ask), let ready = drawnPair,
+                      case .version(_, let drawn?)? = drawnFrame, drawn.id == ready.draft, drawn.version == ready.version {
                 // The switch and the draft drawn from KIFF, at the version drawn, under the one Face ID above: the confirm's hash
                 // is written from what was drawn, never from tafs cloud's answer, and nothing else is signed.
                 try await cloud.answerAskTogether(path: path, body: body, ask: ask.id, tenant: tenant, draft: drawn.id,
@@ -6919,11 +6925,6 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// Install (kiff/tafs#173): one Face ID confirms the trial's Card live in KIFF, then the
-    /// version goes live and the trial ends, its chat deleted. A trial with no Card of its own
-    /// has none to confirm: its install is `…/live`'s for a version with no Card draft, the
-    /// approval key signing the POST behind Face ID (tafs cloud ignores it on a plain tap).
-    @discardableResult
     /// The open try's Card as KIFF holds it now, for the install's own question: what its yes signs is drawn there. Nil for a
     /// try with no Card, or one that can't be read.
     func trialInstallDraft(_ tafID: UUID) async -> KIFFClient.AgentDraft? {
@@ -6934,8 +6935,13 @@ final class AppModel: ObservableObject {
         return draft
     }
 
+    /// Install (kiff/tafs#173): one Face ID confirms the trial's Card live in KIFF, then the
+    /// version goes live and the trial ends, its chat deleted. A trial with no Card of its own
+    /// has none to confirm: its install is `…/live`'s for a version with no Card draft, the
+    /// approval key signing the POST behind Face ID (tafs cloud ignores it on a plain tap).
     /// `shownDraft`: the version of the try's Card that the install's question drew (`trialInstallDraft`). Its yes signs that
     /// version alone: one that moved since, or a question that drew none, signs nothing and says so.
+    @discardableResult
     func installTrial(_ tafID: UUID, shownDraft: String? = nil) async -> Bool {
         guard mode == .kiff, let tenant = kiffTenant, let c = cloudTaf(for: tafID), let taf = taf(tafID),
               let open = openTrials[tafID] else { return false }

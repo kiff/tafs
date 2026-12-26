@@ -1980,10 +1980,6 @@ final class TafsCloud {
         return try KIFFClient.decoder.decode(ApprovalDecision.self, from: try await sendData("POST", path, body: KIFFClient.RawJSON(data: payload), headers: headers))
     }
 
-    /// Answers a computer's ask on one of tafs cloud's routes (`path`, from `Asks.act`: a version's switch, go-back or live,
-    /// or a trial's install): the stored request sent by this phone, its `body` byte for byte as KIFF stored it, signed with
-    /// the approval key over that exact body (`signedBy`, behind Face ID), and naming the `ask` (`Kiff-Ask`), which tafs cloud
-    /// passes to KIFF when it checks the signature (design/add-this-mac.md), as Android's.
     /// Version n's Card made ready for its yes, before it's drawn (`POST /v1/tafs/{id}/versions/{n}/ready`, docs/api.md):
     /// `together` when one signature takes the switch and this draft at this version.
     struct VersionReady: Decodable, Equatable {
@@ -2033,6 +2029,10 @@ final class TafsCloud {
         _ = try await sendData("POST", path, body: KIFFClient.RawJSON(data: body), headers: headers)
     }
 
+    /// Answers a computer's ask on one of tafs cloud's routes (`path`, from `Asks.act`: a version's switch, go-back or live,
+    /// or a trial's install): the stored request sent by this phone, its `body` byte for byte as KIFF stored it, signed with
+    /// the approval key over that exact body (`signedBy`, behind Face ID), and naming the `ask` (`Kiff-Ask`), which tafs cloud
+    /// passes to KIFF when it checks the signature (design/add-this-mac.md), as Android's.
     func answerAsk(path: String, body: Data, ask: String, tenant: String, signedBy sign: (Data) throws -> String) async throws {
         let signedAt = SigningTime.next()
         let signature = try sign(KIFFClient.requestMessage(tenant: tenant, method: "POST", uri: path, body: body, signedAt: signedAt))
