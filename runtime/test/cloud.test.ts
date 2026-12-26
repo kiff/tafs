@@ -15751,6 +15751,48 @@ describe("GET /v1/brief and Later", () => {
     expect((home.reconnects as Array<{ grant?: string }>).every((r) => r.grant !== "g_max")).toBe(true);
   });
 
+  // Attack: a question KIFF closed is shown as one still open, by an app that has never heard of a closed one (condition 7), or
+  // to somebody whose answers KIFF refuses; or "couldn't be read" is shown as "there's none".
+  it("lists the questions that ran out for an app that draws them, and a person who answers held calls, and counts none", async () => {
+    const w = world(), store = memoryCoach(() => w.now), base = depsOf(w);
+    const ago = (h: number) => new Date(w.now.getTime() - h * 3600_000).toISOString();
+    const lapsed = (id: string, over: object) => ({ id, subject: "rae", kind: "hold", action: id, status: "expired", title: "Create an event", created_at: ago(9), expires_at: ago(8), ...over });
+    let answer: () => Response = () => new Response(JSON.stringify({ exceptions: [lapsed("exc_1", {}), lapsed("exc_2", { title: "Refund a payment", moves: { read: true, minor: 12000, currency: "EUR", scale: 2, text: "€120.00" }, taf_about: "Order 1042, the wrong size", expires_at: ago(2), created_at: ago(26) })] }));
+    const asked: string[] = [];
+    const deps = { ...base, coach: store, fetch: (async (url: string, init?: RequestInit) => {
+      // The owner here answers held calls too.
+      if (String(url).endsWith("/v1/me") && new Headers(init?.headers).get("authorization") === "Bearer owner") return new Response(JSON.stringify({ ...OWNER, capabilities: [...OWNER.capabilities, "holds.answer"] }));
+      if (!String(url).includes("/v1/me/card-exceptions?status=expired")) return base.fetch!(url, init);
+      expect(new Headers(init?.headers).get("accept-language")).toBe("en");
+      asked.push(new URL(url).searchParams.get("since")!);
+      return answer();
+    }) as Deps["fetch"] };
+    const home = async (can = "can=ran_out", token = "owner") =>
+      JSON.parse((await handle({ rawPath: "/v1/home", rawQueryString: can, requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}` } }, deps)).body);
+    const got = await home();
+    expect(got.ran_out.map((r: { id: string; nothing: string }) => [r.id, r.nothing])).toEqual([["exc_2", "paid"], ["exc_1", "done"]]);
+    contract("home-ran-out", "Home's questions that ran out (GET /v1/home?can=ran_out): what each was, when it was asked and when it ran out; `nothing` picks the app's own line, \"Nothing was paid.\" or \"Nothing was done.\".", { ran_out: got.ran_out });
+    expect(asked).toEqual([ago(7 * 24)]);
+    // Nothing waits: no number holds them.
+    expect(got.needs_you).toEqual((await home("")).needs_you);
+    // An app that doesn't say so, and somebody who answers no held calls, are served none, and KIFF isn't asked.
+    asked.length = 0;
+    for (const other of [await home(""), await home("can=reconnect"), await home("can=ran_out", "viewer")]) expect([other.ran_out, other.ran_out_unread]).toEqual([undefined, undefined]);
+    expect(asked).toEqual([]);
+    // One that was ended isn't there any more.
+    await store.putAt("t_acme#ran-out#exc_2", { does: "leave", version: 1 }, new Date(w.now.getTime() + 3600_000), 0);
+    expect((await home()).ran_out.map((r: { id: string }) => r.id)).toEqual(["exc_1"]);
+    // Attack: twenty were ended, and the one behind them, which still stands, was never shown.
+    const many = Array.from({ length: 45 }, (_, i) => lapsed(`exc_m${i}`, { title: `Event ${i}`, expires_at: new Date(w.now.getTime() - (i + 1) * 60_000).toISOString() }));
+    answer = () => new Response(JSON.stringify({ exceptions: many }));
+    for (let i = 0; i < 22; i++) await store.putAt(`t_acme#ran-out#exc_m${i}`, { does: "leave", version: 1 }, new Date(w.now.getTime() + 3600_000), 0);
+    expect((await home()).ran_out.map((r: { id: string }) => r.id)).toEqual(many.slice(22, 42).map((e) => e.id));
+    // Not read is its own answer, and Home stands.
+    answer = () => new Response("{}", { status: 503 });
+    const unread = await home();
+    expect([unread.ran_out, unread.ran_out_unread, unread.tafs.length > 0]).toEqual([undefined, true, true]);
+  });
+
   it("lists a connection that needs signing in again in Needs you as well, for an app that draws it, with its sign-in's entry", async () => {
     const w = world();
     const conns = [

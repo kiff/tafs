@@ -1,5 +1,5 @@
 [versions]
-androidxFragment = "1.9.1"
+androidxFragment = "1.9.2"
 androidGradlePlugin = "9.5.3"
 androidxCore = "1.19.1"
 androidxLifecycle = "2.10.0"
@@ -19,7 +19,7 @@ firebaseBom = "35.3.0"
 playAppUpdate = "2.1.0"
 codeScanner = "16.1.0"
 credentials = "1.5.0"
-zxing = "3.5.3"
+zxing = "3.5.4"
 okhttp = { strictly = "4.12.0" }
 googleServices = "4.6.0"
 junit = "4.13.2"
@@ -28,7 +28,7 @@ robolectric = "4.18.1"
 # Robolectric 4.18's Android 15 (SDK 35) jar, the one every test runs on (`@Config(sdk = [35])`). A new Robolectric or SDK
 # changes it; offline, a jar that doesn't match fails every Robolectric test at once, never quietly.
 robolectric-android-all = "15-robolectric-14663667-2-i7"
-roborazzi = "1.81.0"
+roborazzi = "1.82.0"
 kotlin = "2.5.0"
 nav3Core = "1.0.1"
 # The Wear OS watch (wear/, docs/watch-wear.md): its Compose, its tile, and the Data Layer to the phone.
