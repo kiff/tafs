@@ -63,13 +63,16 @@ struct QuestionsCard: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("\(number). \(q.text)").scaledFont(16, weight: .semibold).foregroundColor(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            WrapRow(spacing: 8) {
-                ForEach(q.options, id: \.self) { o in
-                    choice(o.label, detail: o.description, on: selection.picked[q.id]?.contains(o.value) == true) { selection.pick(q, o.value) }
+            // A question with no choice is what only its person can type: its box stands open, with no "Something else…".
+            if !q.options.isEmpty {
+                WrapRow(spacing: 8) {
+                    ForEach(q.options, id: \.self) { o in
+                        choice(o.label, detail: o.description, on: selection.picked[q.id]?.contains(o.value) == true) { selection.pick(q, o.value) }
+                    }
+                    choice(Words.Coach.Questions.somethingElse, detail: nil, on: selection.ownOpen.contains(q.id)) { selection.toggleOwn(q) }
                 }
-                choice(Words.Coach.Questions.somethingElse, detail: nil, on: selection.ownOpen.contains(q.id)) { selection.toggleOwn(q) }
             }
-            if selection.ownOpen.contains(q.id) {
+            if selection.writes(q) {
                 DriveField(Words.Coach.ownAnswer, text: Binding(get: { selection.own[q.id] ?? "" }, set: { selection.own[q.id] = $0 }))
                     .scaledFont(15)
                     .padding(.horizontal, 14).padding(.vertical, 12)
