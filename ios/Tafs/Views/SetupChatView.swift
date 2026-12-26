@@ -2128,6 +2128,11 @@ struct SetupApproval: View {
                 Text(Words.Coach.coachModeHasChangeRequest)
                     .scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
             } else if !replaced, state == .needsYou || state == .working || state.isFailure {
+                // Its lines changed under the person's eyes: said, and Approve waits a moment (`draftChanged`).
+                if model.draftChanged(component) {
+                    Text(Words.Version.outOfDateCard).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 HStack(spacing: 10) {
                     Button(Words.Coach.Approval.decline) { Task { await model.declineUnlessAnswered(component) } }
                         .buttonStyle(OutlineButtonStyle())
@@ -2151,7 +2156,7 @@ struct SetupApproval: View {
                         .buttonStyle(PrimaryButtonStyle())
                         // A card with the taf's Card waits until that Card is read and drawn above: what's signed is seen first.
                         // A taf with no app is offered Approve only with its words drawn above (`offersApprove`).
-                        .disabled(!component.isNoApp && (grant == nil || (!connected && !(grant?.digestMatches ?? false)) || (component.draft != nil && draft == nil) || (connected && draft == nil)
+                        .disabled(model.draftChanged(component) || !component.isNoApp && (grant == nil || (!connected && !(grant?.digestMatches ?? false)) || (component.draft != nil && draft == nil) || (connected && draft == nil)
                                   || (!connected && grant.map { $0.profile != nil && model.shownWords(for: $0) == nil } ?? false)))
                         .fullScreenCover(isPresented: $givingKey) {
                             if let grant {
@@ -2364,7 +2369,8 @@ struct KnobDraftCard: View {
                 // before.
                 Eyebrow(text: draft?.isChange == true ? Words.Knob.changeTitle(taf: taf.name) : taf.name + Words.Coach.willWorkLike)
             }
-            if let version = component.version, let live, live >= version {
+            // Live only at its own version: one turned down, and a later one installed, is replaced, never "live".
+            if let version = component.version, let live, live == version {
                 Text(Words.Knob.live).scaledFont(14).foregroundColor(Theme.ok)
             } else if let draft, draft.version == component.version {
                 if !draft.groups.isEmpty {
@@ -2386,9 +2392,15 @@ struct KnobDraftCard: View {
                 }
                 // Two versions that couldn't be compared take no yes: what changes isn't known (tafs cloud refuses it too).
                 if let tafID, model.manages(tafID), !draft.unchecked {
+                    // Its lines moved a moment ago under the person's eyes: said, and the yes waits (`knobsChanged`).
+                    let moved = model.knobsChanged[tafID] != nil
+                    if moved {
+                        Text(Words.Version.outOfDateCard).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     HStack(spacing: 8) {
                         Button(busy ? Words.Common.confirming : Words.Knob.confirmWith(biometry: "\(Biometry.name)")) { confirm(tafID, draft.version) }
-                            .buttonStyle(PrimaryButtonStyle()).disabled(busy)
+                            .buttonStyle(PrimaryButtonStyle()).disabled(busy || moved)
                         Button(Words.Knob.change) { model.openCoach() }.buttonStyle(OutlineButtonStyle())
                     }
                     Text(Words.Knob.oneConfirmation).scaledFont(12).foregroundColor(Theme.dim)
