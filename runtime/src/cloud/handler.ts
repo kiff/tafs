@@ -23,7 +23,7 @@ import { withoutRows } from "./notice-rows.js";
 import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
 import { onlyMember, actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, type DraftRead } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
-import { alertTarget, MEMBER_JOINED, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
+import { alertTarget, changeNotification, MEMBER_JOINED, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
 import { setupDefinition } from "./setupdef.js";
 import { jobOf, SETUP_JOB, withDisclose } from "./definition-of.js";
@@ -7514,6 +7514,7 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
     logCardAnswer(card, "button", false);
     try {
       const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, "approved", member(me));
+      await tellOwnChange(me.tenantID, me.subject, taf.id, deps);
       return { session: card.session, run: run.id, status: run.status };
     } catch (err) {
       if (!(err instanceof AgentsError && err.status === 409)) throw agentsFailure(err);
@@ -7531,6 +7532,7 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
   try {
     // A taf's question is answered only from the chat it waits in: kiff/agents checks the session it's sent from.
     const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, body.answer, member(me), card.type === "ask_owner" ? card.session : undefined);
+    await tellOwnChange(me.tenantID, me.subject, taf.id, deps);
     return { session: card.session, run: run.id, status: run.status };
   } catch (err) {
     if (refused(err, "card_not_waiting")) {
@@ -7540,7 +7542,10 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
         return { session: card.session, run: run.id, status: run.status };
       }
       // Its chat is over and hears nothing more, but the approval ended with this no.
-      if (ended) throw saidNoAlready(event);
+      if (ended) {
+        await tellOwnChange(me.tenantID, me.subject, taf.id, deps);
+        throw saidNoAlready(event);
+      }
       throw notWaitingAnyMore(event);
     }
     if (err instanceof AgentsError && err.status === 409) throw new HTTPError(409, err.message);
@@ -7718,6 +7723,7 @@ async function startTapped(event: HTTPEvent, me: KIFFIdentity, coach: Taf, compo
   await startAsRead(event, me, card.starts, card.run, digest, deps);
   try {
     const on = await deps.agents.answerCard(me.tenantID, coach.id, card.run, component, START, member(me));
+    await tellOwnChange(me.tenantID, me.subject, coach.id, deps);
     return { session: card.session, run: on.id, status: on.status };
   } catch (err) {
     if (!(err instanceof AgentsError && err.status === 409)) throw agentsFailure(err);
@@ -7811,6 +7817,7 @@ async function ownStartAnswered(event: HTTPEvent, me: KIFFIdentity, coach: Taf, 
   await deps.coach?.put(ownStartKey(me.tenantID, me.subject, made.taf), { answer: tapped ? START : LATER, at: at.toISOString() } satisfies OwnStartAnswer, new Date(at.getTime() + TASK_KEPT_MS))
     // Started is started: unkept, its card only goes from the chat.
     .catch((err: unknown) => { if (!tapped) throw err; console.error(`start of ${made.taf}, answer unkept: ${errorKind(err)}`); });
+  await tellOwnChange(me.tenantID, me.subject, coach.id, deps);
   return { session: made.session, run: run.id, status: run.status };
 }
 
@@ -8350,6 +8357,7 @@ function withShownRules(ctx: import("./approval.js").DecideContext, events: Read
 async function tellCoach(event: HTTPEvent, me: KIFFIdentity, taf: Taf, card: { session: string; run: string }, component: string, answer: string, deps: Deps) {
   try {
     const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, answerWithin(answer), member(me));
+    await tellOwnChange(me.tenantID, me.subject, taf.id, deps);
     return { session: card.session, run: run.id, status: run.status };
   } catch (err) {
     if (refused(err, "card_not_waiting")) throw notWaitingAnyMore(event);
@@ -8517,6 +8525,7 @@ async function approvalReportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf,
     await deps.coach!.appendKept(coachKeys.chatNotes(me.tenantID, me.subject, card.session), { at: at.toISOString(), text: `[approval ${component}] The owner's approval was settled after their message: ${outcome.answer}`, taf: taf.name, taf_id: taf.id } satisfies CoachLine,
       new Date(at.getTime() + TASK_KEPT_MS));
     await approvalTold(askID, ctx);
+    await tellOwnChange(me.tenantID, me.subject, taf.id, deps);
     told = { session: card.session };
   }
   return { outcome: "answered", answer: outcome.answer, ...(outcome.note ? { note: outcome.note } : {}), ...told };
@@ -8825,6 +8834,7 @@ async function answerAppEventCards(me: KIFFIdentity, taf: Taf, version: number, 
       .filter((s) => phoneChat(s) && !s.archived).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, CHAT.chatsInThread);
     // Read together, not one by one: the approval's own answer waits on them, up to APP_EVENT_CARDS_MS.
     const reads = await Promise.all(chats.map((s) => deps.agents.session(me.tenantID, s.id, ownerKey(me)).catch(() => undefined)));
+    let ended = false;
     for (const read of reads) {
       const events = read?.events ?? [];
       const answered = new Set(events.filter((e) => e.kind === "answered").map((e) => `${e.run}\u0000${(e.body as { id?: unknown } | undefined)?.id}`));
@@ -8836,12 +8846,13 @@ async function answerAppEventCards(me: KIFFIdentity, taf: Taf, version: number, 
       for (const e of open) {
         const id = String((e.body as { id?: unknown }).id ?? "");
         if (!id) continue;
-        await deps.agents.answerCard(me.tenantID, setup.id, e.run, id, "approved", member(me)).catch((err: unknown) => {
+        await deps.agents.answerCard(me.tenantID, setup.id, e.run, id, "approved", member(me)).then(() => { ended = true; }, (err: unknown) => {
           if (err instanceof AgentsError && err.status === 409) return;
           console.error(`app event card ${taf.id} v${version} ${trigger}: ${errorKind(err)}`);
         });
       }
     }
+    if (ended) await tellOwnChange(me.tenantID, me.subject, setup.id, deps);
   } catch (err) {
     console.error(`app event cards ${taf.id} v${version} ${trigger}: ${errorKind(err)}`);
   }
@@ -8906,7 +8917,9 @@ async function oldFormAnswer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text:
   agreeChecks(shown, card.answer);
   if (card.answer === "declined") await withdrawRefused(event, me, taf, card.id, shown, deps);
   try {
-    return await deps.agents.answerCard(me.tenantID, taf.id, shown.run, card.id, card.answer, member(me));
+    const run = await deps.agents.answerCard(me.tenantID, taf.id, shown.run, card.id, card.answer, member(me));
+    await tellOwnChange(me.tenantID, me.subject, taf.id, deps);
+    return run;
   } catch (err) {
     if (err instanceof AgentsError && [400, 404, 409].includes(err.status)) return undefined;
     throw agentsFailure(err);
@@ -9421,12 +9434,17 @@ async function ranOutRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, id: str
   const key = ranOutKey(me.tenantID, id);
   const until = new Date(Date.parse(one.ran_out) + RAN_OUT_MS);
   if (!await store.putAt(key, { does, version: 1 }, until, 0)) throw over();
-  if (does === "leave") return { left: true };
+  // The question stands on everybody's Home, so everybody's is told that it went.
+  if (does === "leave") {
+    await tellChange(me.tenantID, "taf", taf.id, deps);
+    return { left: true };
+  }
   try {
     const button = (await bundledPack(wordsLanguage(langOf(event)) ?? "en"))?.lines["needs_you.ran_out.do_it_now"];
     // A chat of its own, whatever the app sent: in one where a card waits, the message would be taken as that card's answer, and in one
     // at work it would join that run (kiff/agents' wroteInstead, joins).
     const sent = await startMessage(withBody(event, { new_chat: true }), me, taf, doItNow(one, typeof button === "string" && button ? button : "Do it now"), deps, `ran-out:${id}`) as { session: string; run: string };
+    await tellChange(me.tenantID, "taf", taf.id, deps);
     return { session: sent.session, run: sent.run };
   } catch (err) {
     await store.remove(key).catch((e) => console.error("a ran-out claim not given back:", errorKind(e)));
@@ -9611,7 +9629,8 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   // Only a run this send started read the page: a card's answer went on in its own run, without it.
   const read = page && startedBy(run, began) ? page.host : undefined;
   if (read) await keepPageRead(me, run.id, read, deps);
-  await tellTafChat(me.tenantID, me.subject, taf, deps);
+  // A run from before this send: the words answered a card that waited there.
+  await (startedBy(run, began) ? tellTafChat(me.tenantID, me.subject, taf, deps) : tellOwnChange(me.tenantID, me.subject, taf.id, deps));
   return { session: run.session, new_session: newSession(at, run), run: run.id, message: { id: inputID(run.id), at: run.created, ...(read ? { reading: read } : {}) } };
 }
 
@@ -14041,8 +14060,11 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
         first = await run.next();
         timing.mark("first_event");
         if (!first.done && first.value.event === "run") await keepChatZone(me, (first.value.data as { session?: unknown } | undefined)?.session, deps);
-        if (!first.done && first.value.event === "run") await tellTafChat(me.tenantID, me.subject, taf, deps);
         const joined = !first.done && first.value.event === "run" ? joinedRun(first.value.data) : undefined;
+        // A run from before this send that it didn't join: the words answered a card that waited there.
+        if (!first.done && first.value.event === "run") {
+          await (joined || startedBy((first.value.data ?? {}) as { created?: unknown }, began) ? tellTafChat(me.tenantID, me.subject, taf, deps) : tellOwnChange(me.tenantID, me.subject, taf.id, deps));
+        }
         if (joined && key) {
           await keepJoined(me, taf, key, joined, coached.words, deps);
           // The app follows the run's own stream already, or reads it with the chat. A voice call has no other than this one.
@@ -18477,6 +18499,8 @@ async function tellRunEnded(tenant: string, key: string, task: Task, r: Run, end
     await deps.coach!.appendKept(coachKeys.notes(tenant, task.person), { at: at.toISOString(), text: line, taf: name, taf_id: taf.id, said, ...(level === "later" ? { away: true } : {}) },
       new Date(at.getTime() + TASK_KEPT_MS));
   }
+  // Its line stands in Coach's chat now, or Coach's next turn does.
+  if (setup && task.person && taf && !taf.removing) await tellOwnChange(tenant, task.person, setup.id, deps);
   if (level === "quiet") await tellPhones(deps, tenant, (lang) => endedNotification(name, r, lang));
   if (ended) await deps.coach!.remove(key);
   return { taken: true };
@@ -19085,6 +19109,9 @@ export async function sweepPays(deps: Deps): Promise<Array<{ tenant: string; taf
               await store.remove(claim).catch(() => undefined);
               continue;
             }
+            // The line stands in the chat of whoever the run was for; a run on a schedule is the account's.
+            if (run.requester?.kind === "member") await tellOwnChange(tenant, run.requester.id, taf.id, deps);
+            else await tellChange(tenant, "taf", taf.id, deps);
           }
           if (step.slot === "bought") await store.put(payKeys.bought(tenant, pay.proposal), true, kept).catch(() => undefined);
           if (step.slot === "final") await store.put(payKeys.settled(tenant, pay.proposal), true, kept).catch(() => undefined);
@@ -21268,14 +21295,29 @@ async function tafChatNotify(event: HTTPEvent | undefined, me: KIFFIdentity, taf
  */
 async function tellTafChat(tenant: string, person: string, taf: Pick<Taf, "id" | "job">, deps: Deps): Promise<void> {
   if (taf.job === SETUP_JOB) return;
+  await tellOwnPhones(tenant, person, taf.id, tafChatNotification(taf.id), deps);
+}
+
+/**
+ * "This taf changed", to one person's phones (docs/approvals.md, "Live updates"): a card in their chat was answered, or a
+ * line came there with nobody writing. Coach's chat too. It's said once the thing stands, and says nothing of what
+ * happened: the app reads that taf again. tellChange says the same to the whole account, at most once every few seconds:
+ * this one is never held back, since each card ends once, and two that end together would leave one on an open screen.
+ */
+function tellOwnChange(tenant: string, person: string, tafID: string, deps: Deps): Promise<void> {
+  return tellOwnPhones(tenant, person, tafID, changeNotification("taf", tafID), deps);
+}
+
+/** A silent push to one person's phones, never in the way: what waits on it goes on after a second and a half. */
+async function tellOwnPhones(tenant: string, person: string, tafID: string, n: Notification, deps: Deps): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     await Promise.race([
-      tellPersonsPhones(tenant, person, tafChatNotification(taf.id), deps),
+      tellPersonsPhones(tenant, person, n, deps),
       new Promise((done) => { timer = setTimeout(done, 1500); }),
     ]);
   } catch (err) {
-    console.error(`taf chat ${taf.id} not told: ${errorKind(err)}`);
+    console.error(`taf chat ${tafID} not told: ${errorKind(err)}`);
   } finally {
     clearTimeout(timer);
   }

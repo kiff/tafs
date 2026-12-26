@@ -8017,6 +8017,9 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const second = await w.agents.api.startRun("t_acme", SETUP, "And new contacts", ana);
     w.agents.ask(w.agents.runs.find((r) => r.id === second.id)!, { type: "app_event", id: "ev_contact", taf_id: RAE, version: n, trigger: "trg_event_2" });
     const answers = () => w.agents.calls.filter((c) => c.startsWith("answerCard"));
+    w.phones.push(...["ana-1", "ana-2", "bo"].map((token) => ({ token, environment: "production" as const, subject: token === "bo" ? "u_bo" : "u_ana", answers: true, at: "" })));
+    /** The phones that heard, since the last look, that something ended in Ana's chat with Coach. */
+    const heard = () => w.pushed.splice(0).filter((p) => p.n.payload.taf_id === SETUP).map((p) => p.token);
     w.agents.calls.length = 0;
     // Before the dial's approval is recorded, a person's approved is refused and nothing is answered.
     const early = await call(w, "POST", `/v1/tafs/${SETUP}/components/ev_deal/answer`, { token: "ana", body: { answer: "approved" } });
@@ -8025,6 +8028,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     // The approval recorded, from whichever screen: that stop's card is answered approved as Ana, the other one waits.
     expect((await call(w, "POST", `/v1/tafs/${RAE}/knob/subscriptions`, { token: "ana", body: { trigger: "trg_event_1", subscription: "sub_1", version: n } })).status).toBe(200);
     expect(answers()).toEqual([`answerCard ${SETUP} ${first.id} ev_deal "approved"`]);
+    expect(heard()).toEqual(["ana-1", "ana-2"]);
     // An app that still answers approved after the sheet is answered as done, never a 409.
     w.agents.calls.length = 0;
     const late = await call(w, "POST", `/v1/tafs/${SETUP}/components/ev_deal/answer`, { token: "ana", body: { answer: "approved" } });
@@ -8034,10 +8038,17 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     w.agents.calls.length = 0;
     expect((await call(w, "POST", `/v1/tafs/${RAE}/knob/subscriptions`, { token: "ana", body: { trigger: "trg_event_1", subscription: "sub_1", version: n } })).status).toBe(200);
     expect(answers()).toEqual([]);
+    expect(heard()).toEqual([]);
     // Not now stays the person's own answer.
     const no = await call(w, "POST", `/v1/tafs/${SETUP}/components/ev_contact/answer`, { token: "ana", body: { answer: "declined" } });
     expect(no.status).toBe(200);
     expect(answers()).toEqual([`answerCard ${SETUP} ${second.id} ev_contact "declined"`]);
+    expect(heard()).toEqual(["ana-1", "ana-2"]);
+    // The first stop's card shown again after its approval: the app's approved ends it, and her phones hear that too.
+    const third = await w.agents.api.startRun("t_acme", SETUP, "Show me the deals again", ana);
+    w.agents.ask(w.agents.runs.find((r) => r.id === third.id)!, { type: "app_event", id: "ev_again", taf_id: RAE, version: n, trigger: "trg_event_1" });
+    expect((await call(w, "POST", `/v1/tafs/${SETUP}/components/ev_again/answer`, { token: "ana", body: { answer: "approved" } })).status).toBe(200);
+    expect(heard()).toEqual(["ana-1", "ana-2"]);
   });
 
   it("records the approval even when Coach's card can't be answered", async () => {
@@ -18519,6 +18530,17 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
       expect(t.started).toHaveLength(1);
     });
 
+    it("tells every phone of its person's that it ended, on Start as on Not now, and nobody else's", async () => {
+      for (const tap of ["start", "later"]) {
+        const t = await made();
+        t.w.phones.push(...["ana-1", "ana-2", "bo"].map((token) => ({ token, environment: "production" as const, subject: token === "bo" ? "u_bo" : "u_ana", answers: true, at: "" })));
+        const said = tap === "start" ? await t.begin() : tap;
+        t.w.pushed.length = 0;
+        expect((await t.tap(said)).status).toBe(200);
+        expect(t.w.pushed.filter((p) => p.n.payload.change === "taf" && p.n.payload.taf_id === COACH).map((p) => p.token), tap).toEqual(["ana-1", "ana-2"]);
+      }
+    });
+
     it("has Coach's alone while that one waits or was answered, and tafs cloud's once it closed with no answer", async () => {
       const ids = async (t: Awaited<ReturnType<typeof made>>) => (await t.all()).map((c) => c.component.id).filter((id) => id === "go" || id === t.id);
       const value = async () => (await made()).begin();
@@ -18608,6 +18630,21 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
       expect(await t.own()).toBeUndefined();
       expect((await call(t.w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", deps: t.deps })).status).toBe(200);
     });
+  });
+
+  // A Start tapped on one screen left its button standing on the others.
+  it("tells every phone of its person's that the card ended, on Start as on Not now, and nobody else's", async () => {
+    for (const tap of ["start", "later"]) {
+      const t = await waiting();
+      t.w.phones.push(...["ana-1", "ana-2", "bo"].map((token) => ({ token, environment: "production" as const, subject: token === "bo" ? "u_bo" : "u_ana", answers: true, at: "" })));
+      const said = tap === "start" ? await t.start() : tap;
+      t.w.pushed.length = 0;
+      expect((await t.answer(said)).status).toBe(200);
+      const heard = t.w.pushed.filter((p) => p.n.payload.taf_id === COACH);
+      expect(heard.map((p) => p.token), tap).toEqual(["ana-1", "ana-2"]);
+      for (const p of heard) expect(p.n.payload).toEqual({ aps: { "content-available": 1 }, change: "taf", taf_id: COACH });
+      expect((await t.read()).answer).toMatchObject({ state: "answered" });
+    }
   });
 
   it("leaves the taf waiting on Not now", async () => {

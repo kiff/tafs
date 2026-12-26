@@ -1314,6 +1314,8 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(w.pushed).toEqual([{ token: "a".repeat(64), payload: {
       aps: { alert: { title: "Refunds", body: "It failed. Open Coach mode to see why." }, "thread-id": "coach", "interruption-level": "passive" }, open: "coach",
     } }]);
+    // The line is in Coach's chat: every open screen of its person's reads it again, told which taf and nothing of what happened.
+    expect(w.quiet).toEqual([{ token: "a".repeat(64), payload: { aps: { "content-available": 1 }, change: "taf", taf_id: SETUP } }]);
     const before = await w.send("GET", `/v1/tafs/${SETUP}/conversation`, undefined, "ana");
     expect(before.body.coach_lines).toEqual([{ at: "2026-10-16T12:00:00.000Z", taf: "Refunds", said: "It failed: Stripe said no." }]);
     await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "How did it go?" }, "ana");

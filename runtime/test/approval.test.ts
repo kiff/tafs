@@ -340,6 +340,9 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
   agents.ask(bosStored, { type: "approval", id: "a1", grant: "g_1", ...card });
   agents.calls.length = 0;
   const coach = memoryCoach(() => clock);
+  /** The phones tafs is open on, and the silent word each heard. */
+  const phones: Array<{ token: string; environment: "production"; subject: string; answers: boolean; at: string }> = [];
+  const heard: Array<{ token: string; payload: unknown }> = [];
   /** Whether a model turn needs the person's AI consent, as in production (lambda.ts sets it on). */
   let aiConsent = false;
   /**
@@ -412,8 +415,8 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
   const deps = (): Deps => ({
       agents: agents.api, keys: memoryKeys(), accounts: memoryAccounts(), tafs, names: memoryNames(), slots: memorySlots(), claims: memoryClaims(),
       removals: memoryRemovals(), archived: memoryArchived(),
-      push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
-      apns: { send: async () => "sent" as const }, forward: async () => undefined,
+      push: { get: async () => ({ devices: phones, secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
+      apns: { send: async (d, n) => { heard.push({ token: d.token, payload: n.payload }); return "sent" as const; } }, forward: async () => undefined,
       fetch: net(s), now: () => clock, coach: opts.noStore ? undefined : coach, planqueBase: "https://planque.test", kiffBase: "https://api.test", aiConsent,
       // No real wait: a test that needs something to happen while tafs cloud waits says so (onWait).
       sleep: async () => { (s as { onWait?: () => void }).onWait?.(); },
@@ -434,7 +437,7 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
   /** What Coach heard for the card, if anything. */
   const told = () => (stored.requirements ?? []).find((q) => (q.input as { id?: string }).id === "a1")?.result as { answer?: unknown } | undefined;
   const boTold = () => (bosStored.requirements ?? []).find((q) => (q.input as { id?: string }).id === "a1")?.result as { answer?: unknown } | undefined;
-  return { agents, tafs, stored, call, told, boTold, coach, at: (d: Date) => { clock = d; }, requireConsent: (on: boolean) => { aiConsent = on; },
+  return { agents, tafs, stored, call, told, boTold, coach, phones, screens: heard, at: (d: Date) => { clock = d; }, requireConsent: (on: boolean) => { aiConsent = on; },
     /** The taps to come are on a chat no app read first, but where the test reads it itself. */
     neverRead: () => { opts.unread = true; },
     losesStore: () => { opts.noStore = true; } };
@@ -3050,6 +3053,55 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     expect(said(w.stored.session)).toContain(settled);
     expect(said(w.stored.session)).not.toContain("[approval a0]");
     expect(await w.coach.get(`t_acme#coach-chat-notes#u_ana#${w.stored.session}`)).toBeFalsy();
+  });
+
+  // 26 Dec: a yes given on a phone left Decline standing on every other open screen.
+  describe("every open screen of its person's hears that a card ended, and nobody else's does", () => {
+    const phone = (token: string, subject: string) => ({ token, environment: "production" as const, subject, answers: true, at: "" });
+    const word = (token: string) => ({ token, payload: { aps: { "content-available": 1 }, change: "taf", taf_id: COACH } });
+    /** Ana's two phones and her colleague's, with tafs open on each. */
+    const three = (w: Awaited<ReturnType<typeof world>>) => { w.phones.push(phone("ana-1", "u_ana"), phone("ana-2", "u_ana"), phone("cleo", "u_cleo")); return w; };
+    const read = async (w: Awaited<ReturnType<typeof world>>) =>
+      ((await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined)).body.components as Array<{ component: { id: string }; answer?: { state: string } }>).findLast((c) => c.component.id === "a1")?.answer;
+
+    it("on a yes, once its card reads as answered at the next look", async () => {
+      const s = services();
+      const w = three(await asked(s));
+      s.grants = [grant({ status: "connected" })];
+      expect(w.screens).toEqual([]);
+      expect((await w.report({ result: "connected" })).body).toMatchObject({ outcome: "answered", answer: "approved" });
+      expect(w.screens).toEqual([word("ana-1"), word("ana-2")]);
+      expect(await read(w)).toMatchObject({ state: "answered" });
+    });
+
+    it("on a no, and on a yes settled after its card stopped waiting", async () => {
+      const no = three(await world(services()));
+      expect((await no.call("POST", `/v1/tafs/${COACH}/components/a1/answer`, { answer: "declined" })).status).toBe(200);
+      expect(no.screens).toEqual([word("ana-1"), word("ana-2")]);
+      expect(await read(no)).toMatchObject({ state: "answered" });
+      const s = services();
+      const late = three(await asked(s));
+      late.stored.status = "COMPLETED";
+      s.grants = [grant({ status: "connected" })];
+      expect((await late.report({ result: "connected" })).body).toMatchObject({ outcome: "answered", answer: "approved" });
+      expect(late.screens).toEqual([word("ana-1"), word("ana-2")]);
+    });
+
+    it("on each of two cards that end within the same second", async () => {
+      const w = three(await world(services()));
+      w.agents.ask(w.stored, { type: "questions", id: "q1", questions: [{ id: "x", text: "Which day?" }] });
+      expect((await w.call("POST", `/v1/tafs/${COACH}/components/a1/answer`, { answer: "declined" })).status).toBe(200);
+      expect((await w.call("POST", `/v1/tafs/${COACH}/components/q1/answer`, { answer: { x: "Friday" } })).status).toBe(200);
+      expect(w.screens).toEqual([word("ana-1"), word("ana-2"), word("ana-1"), word("ana-2")]);
+      expect(JSON.stringify(w.screens)).not.toMatch(/Friday|declined/);
+    });
+
+    it("and hears nothing of a tap that ended none", async () => {
+      const w = three(await world(services()));
+      expect((await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) })).body).toMatchObject({ outcome: "sign" });
+      expect((await w.call("POST", `/v1/tafs/${COACH}/components/a9/answer`, { answer: "declined" })).status).not.toBe(200);
+      expect(w.screens).toEqual([]);
+    });
   });
 
   it("a report this phone didn't sign is refused, and Coach hears nothing", async () => {
@@ -8687,8 +8739,11 @@ describe("a no to an approval card ends the approval, not only its card", () => 
       s.drafts.drf_2 = { status: "draft", version: "v2", cards: ONE_CARD };
       if (replaced) s.drafts.drf_1 = { status: "replaced", replaced_by: "drf_2" };
       w.agents.runs.find((x) => x.id === w.stored.id)!.status = "COMPLETED";
+      w.phones.push({ token: "ana-1", environment: "production", subject: "u_ana", answers: true, at: "" });
       const r = await w.call("POST", ANSWER, { answer: "declined" });
       expect([r.status, r.body.code]).toEqual([409, replaced ? "card_not_waiting" : "said_no"]);
+      // The no ended this one, and her other screens hear so; one that ended nothing tells nobody.
+      expect(w.screens.map((x) => x.payload)).toEqual(replaced ? [] : [{ aps: { "content-available": 1 }, change: "taf", taf_id: COACH }]);
       expect(s.withdrawn).toEqual(replaced ? undefined : ["ana drf_1 draft"]);
       expect(s.drafts.drf_2!.status).toBe("draft");
     }
