@@ -76,6 +76,11 @@ final class CardLinesTests: XCTestCase {
         XCTAssertEqual(split.top.flatMap(\.1).map(\.words), ["Buys up to €30 a purchase without asking you"])
         XCTAssertEqual(split.folded, ["to buy, it fills in and clicks on the shop's pages by itself"], "how it buys, under Details")
         XCTAssertEqual(try buys(good).lines.first?.terms.map(\.kind), ["buys", "fills_in"])
+        // A figure marked folded stays on top whatever its mark: only how it buys may go under Details.
+        let sumFolded = #"[{"kind":"buys","words":"Buys up to €30 a purchase without asking you","folded":true},{"kind":"fills_in","words":"to buy, it fills in and clicks on the shop's pages by itself","folded":true}]"#
+        let kept = try buys(sumFolded).layout()
+        XCTAssertEqual(kept.top.flatMap(\.1).map(\.words), ["Buys up to €30 a purchase without asking you"], "a sum never folds")
+        XCTAssertEqual(kept.folded, ["to buy, it fills in and clicks on the shop's pages by itself"])
         for bad in [#"[{"kind":"buys","words":"Buys up to €300 a purchase without asking you"},{"kind":"fills_in","words":"to buy, it fills in and clicks on the shop's pages by itself"}]"#,
                     #"[{"kind":"buys","words":"Buys up to €30 a purchase without asking you"}]"#,
                     #"[{"words":"Buys up to €30 a purchase without asking you"},{"kind":"fills_in","words":"to buy, it fills in and clicks on the shop's pages by itself"}]"#,

@@ -1689,6 +1689,10 @@ final class KIFFClient {
             /// The categories whose name says more than their line does, as Linux has them; "unclear" and "closed" only repeat
             /// their line, and an id KIFF adds later has no name.
             static let namedCategories = ["read", "search", "change", "send", "identity", "data_out", "money"]
+            /// The one kind of term that may go under Details: how it buys (design/card-before-the-yes, B7). A figure, a total, a
+            /// way to pay, the shops, the address, whom the order names and what asks stay on top whatever their mark, so a fault
+            /// that folds a sum away never reaches the screen; a kind KIFF adds later stays on top too.
+            static let foldableTerms: Set<String> = ["fills_in"]
 
             /// What the card draws before the yes (the owner's shorter card, design/card-before-the-yes): on top, by group, each
             /// line that isn't folded, a line that buys term by term with its folded terms left out; under Details, on the same
@@ -1701,12 +1705,13 @@ final class KIFFClient {
                     var rows: [Row] = []
                     for l in lines where l.group == g {
                         if fold && l.folded { folded.append(l.words); continue }
-                        let terms = l.terms.contains { !$0.folded } ? l.terms : []
+                        let folds = { (t: Term) in t.folded && Self.foldableTerms.contains(t.kind) }
+                        let terms = l.terms.contains { !folds($0) } ? l.terms : []
                         if terms.isEmpty {
                             rows.append(Row(words: l.words, category: l.category))
                         } else {
                             for t in terms {
-                                if t.folded { folded.append(t.words) } else { rows.append(Row(words: t.words, category: l.category)) }
+                                if folds(t) { folded.append(t.words) } else { rows.append(Row(words: t.words, category: l.category)) }
                             }
                         }
                         if g != .cant, Self.namedCategories.contains(l.category), !categories.contains(l.category) { categories.append(l.category) }
