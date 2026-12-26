@@ -1,0 +1,17 @@
+{
+  "about": "GET /v1/me/voice in French: live calls are on for the account, no consent yet, and the words it's asked in. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "on": true,
+    "consent": null,
+    "version_in_force": "2026-12-11",
+    "words": {
+      "lang": "fr",
+      "version": "2026-12-11",
+      "title": "Parlez à vos tafs",
+      "body": "Quand vous parlez à un taf, ce que votre micro entend, de votre appui jusqu'à ce que vous arrêtiez, part, via le relais de tafs cloud, vers Microsoft Azure dans l'Union européenne. Là, le service vocal de Microsoft et un modèle vocal d'OpenAI exploité par Microsoft le comprennent et lisent à voix haute les réponses de votre taf et ses résultats terminés : ceux-ci y vont donc aussi, avec les codes et les clés masqués, et en voiture sans les montants. D'autres voix autour de vous peuvent être captées. Microsoft n'en utilise rien pour entraîner des modèles et ne le partage pas avec OpenAI. Il peut le stocker pendant une courte durée pour détecter les abus et, si ses contrôles automatiques signalent quelque chose, des personnes en Europe peuvent examiner cette partie. tafs ne garde aucun enregistrement, mais tout l'appel est écrit en texte dans la discussion du taf pendant que vous parlez : vos paroles, toute autre voix captée par le micro et les réponses que vous entendez, chacune marquée comme orale. Elles font partie de la discussion, comme les messages que vous tapez, et y restent pendant 30 jours. Quand un taf peut envoyer un e-mail de lui-même, il vous le relit d'abord avec toute adresse qui y figure, et l'envoie si vous êtes d'accord. La voix ne peut ni approuver, ni refuser, ni payer. Désactivez-la à tout moment dans Compte.",
+      "allow": "Autoriser la voix",
+      "not_now": "Pas maintenant",
+      "sha256": "908459cb1d37fc5a05158c5831bcd94be0e2d5a3be9e7d6e55618b878e8ac62c"
+    }
+  }
+}
