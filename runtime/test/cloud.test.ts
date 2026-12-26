@@ -14,7 +14,7 @@ import { AgentsError, type Looked, type SessionEvent } from "../src/cloud/agents
 import { confirmBody, confirmPath, kiffMessage } from "../src/cloud/signed-together.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { jobOf, SETUP_JOB, withDisclose } from "../src/cloud/definition-of.js";
-import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepInstalls, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
+import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, WHOLE_MAX, WHOLE_SAID, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepInstalls, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
 import { runUpgrade, upgradeDefinitions, upgradeTenants } from "../src/cloud/upgrade.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
@@ -410,20 +410,23 @@ async function call(w: World, method: string, path: string, opts: { token?: stri
   return { status: r.statusCode, body: JSON.parse(r.body) };
 }
 
-/** Keeps the start that a draft's card said and its person signed (keepHandsOff): the one its result names, none included. */
-async function signedAt(coach: CoachStore, w: World, draft: string, says: { once?: unknown; cron?: unknown; unscheduled?: unknown }): Promise<void> {
+/**
+ * Keeps when a draft's card said its taf works and its person signed (keepHandsOff): the hour its result names, none included,
+ * and, where the card said that it works as soon as it's set up, on what (`now`).
+ */
+async function signedAt(coach: CoachStore, w: World, draft: string, says: { once?: unknown; cron?: unknown; unscheduled?: unknown }, now?: string): Promise<void> {
   const key = approvedHandsOffKey("t_acme", draft);
   if (await coach.get(key)) return;
-  await coach.put(key, { hands_off: [], ...(says.unscheduled ? {} : says.once ? { once: says.once } : says.cron ? { cron: says.cron } : {}) }, new Date(w.now.getTime() + 30 * 86_400_000));
+  await coach.put(key, { hands_off: [], ...(says.unscheduled ? {} : says.once ? { once: says.once } : says.cron ? { cron: says.cron } : {}), ...(now ? { at_setup: { runs: true, on: now } } : {}) }, new Date(w.now.getTime() + 30 * 86_400_000));
 }
 
-/** `call`, where a taf made from Coach's setup was signed for at the start its body names, unless the test kept another. */
-async function callSigned(w: World, method: string, path: string, opts: Parameters<typeof call>[3] = {}) {
+/** `call`, where a taf made from Coach's setup was signed for at the start its body names, and to work at once on `now` where given, unless the test kept another. */
+async function callSigned(w: World, method: string, path: string, opts: Parameters<typeof call>[3] = {}, now?: string) {
   const body = opts.body as { from_setup?: unknown; draft_id?: unknown; once?: unknown; cron?: unknown; unscheduled?: unknown } | undefined;
   if (method !== "POST" || path !== "/v1/tafs" || body?.from_setup !== true || typeof body.draft_id !== "string") return call(w, method, path, opts);
   const deps = opts.deps ?? depsOf(w);
   const coach = deps.coach ?? memoryCoach(() => w.now);
-  await signedAt(coach, w, body.draft_id, body);
+  await signedAt(coach, w, body.draft_id, body, now);
   return call(w, method, path, { ...opts, deps: { ...deps, coach } });
 }
 
@@ -4909,6 +4912,52 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     }
   });
 
+  // 26 Dec: "this week's payments, and again every Monday": the list was made at the yes, its card had said nothing of it, and
+  // nobody was told. What works as soon as it's set up is what the card said, and never what a result says of it.
+  it("works as soon as it's set up only where its card said so: yes, no and nothing, for a taf that reads and one that sends", async () => {
+    const { cron: _cron, check: _check, ...REST } = BODY as Record<string, unknown>;
+    const ON = "this week's payments", YES = { at_setup: { runs: true, on: ON } };
+    const JOBS: Array<[string, Record<string, unknown>, Record<string, unknown>]> = [
+      ["reads, by its check", { ...BODY, check: { ...WORK_CHECK, first: "all" } }, { cron: BODY.cron }],
+      ["reads, at its hours", { ...REST, cron: "0 9 * * 1", timed: true }, { cron: "0 9 * * 1" }],
+      ["reads, from its chat", { ...REST, unscheduled: true }, {}],
+      ["sends, at its hours", { ...REST, cron: "0 9 * * 1", timed: true, tools: ["mail__send"] }, { cron: "0 9 * * 1" }],
+      ["sends, by its check", { ...BODY, tools: [WORK_TOOL, "mail__send"] }, { cron: BODY.cron }],
+    ];
+    for (const [job, body, hour] of JOBS) {
+      for (const [said, at_setup, works] of [["yes", YES, true], ["no", { at_setup: { runs: false } }, false], ["nothing", {}, false],
+        // A yes that says no work, or whose work can't be read, said nothing that its person could agree to.
+        ["yes, on nothing", { at_setup: { runs: true } }, false], ["yes, on what can't be read", { at_setup: { runs: true, on: "x\u202ey" } }, false]] as const) {
+        const w = world(), what = `${job}: ${said}`;
+        w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+        const coach = memoryCoach(() => w.now);
+        await coach.put(approvedHandsOffKey("t_acme", "drf_s1"), { hands_off: [], ...hour, ...at_setup, zone: "UTC" }, new Date(w.now.getTime() + 3_600_000));
+        const r = await call(w, "POST", "/v1/tafs", { token: "ana", body, deps: { ...depsOf(w), coach } });
+        expect(r.status, `${what} ${JSON.stringify(r.body)}`).toBe(200);
+        const runs = w.agents.runs.filter((x) => x.agent === NEW), taf = w.tafs.held.get(`t_acme#${NEW}`)!;
+        expect(runs, what).toHaveLength(works ? 1 : 0);
+        expect(taf.firstRun, what).toBe(works ? runs[0]!.id : "");
+        expect(r.body.session, what).toEqual(works ? runs[0]!.session : null);
+        // A check that starts nothing notes where its list ends, so its first hour has what came since, and says nothing.
+        if (body.check) {
+          expect(taf.check?.first, what).toBe(works ? "all" : "new");
+          expect(w.agents.calls, what).toContain(`trigger ${NEW}`);
+          if (!works) expect(r.body, what).not.toHaveProperty("words");
+          await w.agents.api.trigger("t_acme", NEW);
+          expect(w.agents.runs.filter((x) => x.agent === NEW), what).toHaveLength(works ? 2 : 1);
+        }
+        // From its chat, its schedule stays off, whether it worked once or not.
+        expect(w.agents.schedules.get(`t_acme|${NEW}`)?.enabled, what).toBe(body.unscheduled !== true);
+      }
+    }
+    // A taf for one date works on that date alone, whatever else is beside it.
+    const w = world(), coach = memoryCoach(() => w.now);
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+    await coach.put(approvedHandsOffKey("t_acme", "drf_s1"), { hands_off: [], once: "2027-01-14T09:00", ...YES, zone: "UTC" }, new Date(w.now.getTime() + 3_600_000));
+    expect((await call(w, "POST", "/v1/tafs", { token: "ana", body: { ...REST, once: "2027-01-14T09:00" }, deps: { ...depsOf(w), coach } })).status).toBe(200);
+    expect(w.agents.runs.filter((x) => x.agent === NEW)).toEqual([]);
+  });
+
   it("makes the taf with exactly the hand-off approved with its draft, and asks no second approval", async () => {
     const BILLING = "taf-bbbb0000000000000000";
     const made = async (body: Record<string, unknown>, live = true, target: Record<string, unknown> = {}, approved: string[] = [BILLING], draft = "drf_s1") => {
@@ -5167,10 +5216,10 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(starter.body.error).toContain("job of its own");
   });
 
-  it("creates the schedule with the check, the first check handing the open queue, and fires it through the schedule, never a run of its own", async () => {
+  it("creates the schedule with the check, and where its card said it works at once, the first check hands the open queue, fired through the schedule, never a run of its own", async () => {
     const w = world();
     w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
-    const r = await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: { ...BODY, check: { ...WORK_CHECK, id: "number" } } });
+    const r = await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: { ...BODY, check: { ...WORK_CHECK, id: "number" } } }, "the open refund requests");
     expect(r.status).toBe(200);
     const check = { ...WORK_CHECK, id: "number", first: "all" };
     expect(w.agents.schedules.get(`t_acme|${NEW}`)).toMatchObject({ cron: "*/30 * * * *", enabled: true, check });
@@ -5182,18 +5231,19 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     const first = w.agents.runs.find((x) => x.agent === NEW)!;
     expect(w.tafs.held.get(`t_acme#${NEW}`)?.firstRun).toBe(first.id);
     expect(first.id).not.toBe(first.session);
-    // Coach's "new" is kept: the first check only takes the cursor.
+    // A card that said nothing of it: the first check only takes the cursor, whatever the result says of it.
     w.agents.setupDrafts.set("drf_s2", { tenant: "t_acme", agent: "leads-x" });
-    const fresh = await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: { ...BODY, name: "Leads", draft_id: "drf_s2", check: { ...WORK_CHECK, first: "new" } } });
+    const fresh = await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: { ...BODY, name: "Leads", draft_id: "drf_s2", check: { ...WORK_CHECK, first: "all" } } });
     expect(fresh.status).toBe(200);
     expect(w.agents.schedules.get(`t_acme|${NEW2}`)?.check).toEqual({ ...WORK_CHECK, first: "new" });
+    expect(w.agents.runs.filter((x) => x.agent === NEW2)).toEqual([]);
   });
 
   it("answers a success with no session when the first check finds the queue empty, saying it was quiet", async () => {
     const w = world();
     w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
     w.agents.quiet.add(NEW);
-    const r = await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: BODY });
+    const r = await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: BODY }, "the open refund requests");
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({ session: null, outcome: "quiet", words: "Checked for new work: nothing new." });
     expect(r.body.taf).toMatchObject({ id: NEW, name: "Refunds" });
@@ -5239,7 +5289,7 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
       w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
       const reason = 'schedule: the check\'s items have no "created" field';
       if (outcome === "quiet") w.agents.quiet.add(NEW); else w.agents.outcomes.set(NEW, outcome === "failed_check" ? { outcome, reason } : { outcome });
-      const r = await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: BODY });
+      const r = await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: BODY }, "the open refund requests");
       expect(r.status, outcome).toBe(200);
       // Its schedule (every 30 minutes) runs at most hourly without its check, and the words say so.
       expect(r.body, outcome).toMatchObject({ session: null, outcome, words: outcome === "failed_check" ? wordsIn("en").check_dropped_hourly : words, taf: { id: NEW } });
@@ -10227,7 +10277,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     taf: { agent: "refunds-x", name: "Refunds", draft: "drf_s1", kickoff: "Work the refund queue: every open refund request since your last run.", cron: "*/30 * * * *", check: WORK_CHECK } };
 
   /** A world with the account's Coach, its run paused on a result Ana's chat showed, and the deps that hand it over. */
-  async function paused(card: Record<string, unknown> = RESULT, requester: { kind: string; id: string } | undefined = { kind: "member", id: "u_ana" }) {
+  async function paused(card: Record<string, unknown> = RESULT, requester: { kind: string; id: string } | undefined = { kind: "member", id: "u_ana" }, now?: string) {
     const w = world();
     w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
     await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
@@ -10241,7 +10291,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     w.agents.calls.length = 0;
     const deps = { ...depsOf(w), coach: memoryCoach(() => w.now), publicURL: "https://cloud.test" };
     const of = card.taf as { draft?: string; once?: unknown; cron?: unknown; unscheduled?: unknown; improves?: unknown } | undefined;
-    if (of?.draft && !of.improves) await signedAt(deps.coach, w, of.draft, of);
+    if (of?.draft && !of.improves) await signedAt(deps.coach, w, of.draft, of, now);
     const note = (cards: Array<{ id: string; type: string }> = [{ id: String(card.id), type: String(card.type) }]) => handle({
       rawPath: "/v1/runs/ended", requestContext: { http: { method: "POST" } }, headers: {},
       body: JSON.stringify({ run: run.id, agent: COACH, status: "PAUSED", ref: `${Buffer.from("t_acme").toString("base64url")}.abcdefghijklmnopqrstuvwx`, cards }),
@@ -10538,12 +10588,14 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const taf = { agent: "refunds-x", name: "Week", draft: "drf_s1", kickoff: "Sum up the week's payments.", cron: "0 8 * * 1", timed: true, look: { tool: "pay__list", arguments: { limit: 100 } } };
     const HOLDS = "the answer: data (list); data[]: amount (number), id (text)";
     const made = async (looked: Looked[], over: { taf?: Record<string, unknown>; before?: (w: World) => void } = {}) => {
-      const { w, note, answer } = await paused({ type: "result", id: "done", text: "Ready.", tools: ["pay__list"], taf: { ...taf, ...over.taf } });
+      const { w, note, answer } = await paused({ type: "result", id: "done", text: "Ready.", tools: ["pay__list"], taf: { ...taf, ...over.taf } }, undefined, "this week's payments");
       w.agents.access.set("u_ana", { cards_manage: true });
       w.agents.looks.answers.push(...looked);
       over.before?.(w);
       await note();
-      return { w, looks: w.agents.looks.made, answer: answer()!.answer as { taf_id: string; check?: string; look?: string } };
+      // Its first run, at work by then, is said beside it (firstRunSaid): not this test's.
+      const { first_run: _run, ...said } = answer()!.answer as { taf_id: string; check?: string; look?: string; first_run?: string };
+      return { w, looks: w.agents.looks.made, answer: said };
     };
     const ok = await made([{ looked: true, holds: HOLDS }]);
     expect(ok.looks).toEqual([{ tool: "pay__list", arguments: { limit: 100 } }]);
@@ -10572,6 +10624,60 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(checked.answer).toEqual({ taf_id: NEW, check: 'no "created" field', look: expect.stringContaining(HOLDS) });
   });
 
+  it("tells Coach what became of the first run its card said, and hands it that run's whole answer in the same chat", async () => {
+    const ON = "this week's payments";
+    const LIST = ["Four payments came in this week.", "1. 120.00 EUR, Tuesday. 2. 90.00 EUR, Tuesday.", "3. 60.00 EUR, Friday.", "4. 12.50 EUR, Saturday."].join("\n");
+    const TIMED = { ...RESULT.taf, cron: "0 9 * * 1", timed: true, check: undefined };
+    const over = async (taf: Record<string, unknown>, now: string | undefined, before: (w: World) => void = () => undefined) => {
+      const p = await paused({ ...RESULT, taf }, undefined, now);
+      p.w.agents.access.set("u_ana", { cards_manage: true });
+      // The chat is Ana's own, as each person's is.
+      const own = await p.w.agents.api.startRun("t_acme", COACH, "Set up my payments", { requester: { kind: "member", id: "u_ana" } });
+      p.w.agents.runs.find((r) => r.id === own.id)!.status = "COMPLETED";
+      p.w.agents.runs.find((r) => r.id === p.run)!.session = own.session;
+      before(p.w);
+      await p.note();
+      return { ...p, said: (p.answer()!.answer as { taf_id?: string; first_run?: string }) };
+    };
+    // At work: its end is kept for this chat, and the answer says that it comes by itself.
+    const t = await over(TIMED, ON);
+    expect(t.said).toEqual({ taf_id: NEW, first_run: expect.stringMatching(/^Its first run, on "this week's payments", is at work now, and what it finds comes to this chat by itself/) });
+    const first = t.w.agents.runs.find((r) => r.agent === NEW)!, ref = t.w.agents.notified.get(first.id)!.ref;
+    expect(await t.deps.coach.get(coachKeys.task("t_acme", ref))).toMatchObject({ taf: NEW, run: first.id, coachRun: t.run, person: "u_ana", whole: true });
+    // It ends once Coach's turn has: Coach goes on in the same chat, with every line of the list and not its first two.
+    const chat = t.w.agents.runs.find((r) => r.id === t.run)!;
+    Object.assign(chat, { status: "COMPLETED", requester: { kind: "member", id: "u_ana" } });
+    const ends = async (output: string) => {
+      Object.assign(first, { status: "COMPLETED", output });
+      await handle({ rawPath: "/v1/runs/ended", requestContext: { http: { method: "POST" } }, headers: {}, body: JSON.stringify({ run: first.id, agent: NEW, status: "COMPLETED", ref }) }, t.deps);
+    };
+    await ends(LIST);
+    const next = t.w.agents.runs.find((r) => r.agent === COACH)!; // the newest
+    expect(next.id).not.toBe(t.run);
+    expect(next).toMatchObject({ session: chat.session, requester: { kind: "member", id: "u_ana" } });
+    const input = (t.w.agents.events.get(next.session)!.at(-1)!.body as { text: string }).text;
+    expect(input).toContain(`its first run, on "${ON}", as its approval said] It finished. answer: ${JSON.stringify(LIST)} ${WHOLE_SAID}`);
+    // An answer with no end is cut, and says so by its last mark.
+    const long = await over(TIMED, ON);
+    const run = long.w.agents.runs.find((r) => r.agent === NEW)!;
+    Object.assign(long.w.agents.runs.find((r) => r.id === long.run)!, { status: "COMPLETED", requester: { kind: "member", id: "u_ana" } });
+    Object.assign(run, { status: "COMPLETED", output: "x".repeat(WHOLE_MAX + 1) });
+    await handle({ rawPath: "/v1/runs/ended", requestContext: { http: { method: "POST" } }, headers: {}, body: JSON.stringify({ run: run.id, agent: NEW, status: "COMPLETED", ref: long.w.agents.notified.get(run.id)!.ref }) }, long.deps);
+    const cut = long.w.agents.runs.find((r) => r.agent === COACH)!;
+    expect((long.w.agents.events.get(cut.session)!.at(-1)!.body as { text: string }).text).toContain(`answer: "${"x".repeat(WHOLE_MAX - 1)}…"`);
+
+    // Nothing there to work on is an answer too, and said in the same one.
+    expect((await over(RESULT.taf, ON, (w) => { w.agents.quiet.add(NEW); })).said.first_run).toMatch(/^Its first run looked for "this week's payments" and there is nothing there, so no run began: tell the owner that now/);
+    // One that couldn't begin leaves the taf standing, with why.
+    const none = await over(TIMED, ON, (w) => { w.agents.fail.set("trigger", new AgentsError(500, "down")); });
+    expect(none.said).toEqual({ taf_id: NEW, first_run: expect.stringMatching(/didn't begin: "it couldn't be fired just now"/) });
+    expect(none.w.tafs.held.has(`t_acme#${NEW}`)).toBe(true);
+    const halted = await over(RESULT.taf, ON, (w) => { w.agents.outcomes.set(NEW, { outcome: "skipped_halted" }); });
+    expect(halted.said.first_run).toContain("didn't begin: \"It's halted, or your account is: nothing was read.\"");
+    // A card that said nothing of it: nothing runs, and nothing is said of a first run.
+    for (const taf of [TIMED, RESULT.taf]) expect((await over(taf, undefined)).said).toEqual({ taf_id: NEW });
+  });
+
   // One read a day is the first run's: a look would take it, and the run would be refused.
   it("spends none of the calls a person counts on a first look, and says that nothing was tried", async () => {
     const read = { type: "result", id: "done", text: "Ready.", tools: ["pay__list"],
@@ -10585,7 +10691,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
       ["rules that can't be read", [{ tool: "pay__list", each_call: "sometimes" }]],
     ];
     for (const [what, rules] of [...COUNTED, ["free", [{ tool: "pay__list", each_call: "runs" }, { tool: "pay__get", each_call: "asks" }]]] as Array<[string, object[]]>) {
-      const { w, run, note, answer } = await paused(read);
+      const { w, run, note, answer } = await paused(read, undefined, "this week's payments");
       w.agents.access.set("u_ana", { cards_manage: true });
       const chat = await w.agents.api.startRun("t_acme", COACH, "Sum up my week", { requester: { kind: "member", id: "u_ana" } });
       const stored = w.agents.runs.find((r) => r.id === chat.id)!;
@@ -10595,7 +10701,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
       await note();
       const free = what === "free";
       expect(w.agents.looks.made, what).toHaveLength(free ? 1 : 0);
-      expect(answer()!.answer, what).toEqual({ taf_id: NEW, ...(free ? {} : { look: expect.stringMatching(/^nothing was tried on its app:.*pay__list.*never that it's ready\.$/) }) });
+      expect(answer()!.answer, what).toEqual({ taf_id: NEW, first_run: expect.stringContaining("is at work now"), ...(free ? {} : { look: expect.stringMatching(/^nothing was tried on its app:.*pay__list.*never that it's ready\.$/) }) });
       expect(w.agents.calls, what).toContain(`trigger ${NEW}`);
     }
   });
