@@ -57,7 +57,7 @@ export async function cancelAsk({ fetch, base, session, keyPair, ask }) {
 /**
  * What the card says of an ask, by its state, in the shared words: waiting ("Sent to {phone}" and the time left), approved
  * (the list is read again), declined or no answer (Ask again), ended or no phone (this device can't approve: no Ask again),
- * paused (naming the phone), cancelled. A status this page doesn't know waits on, never done.
+ * paused (naming the phone, how the pause ends, and Ask again), cancelled. A status this page doesn't know waits on, never done.
  */
 export function askLine(state, w, what = w("needs_you.approve_once")) {
   const dev = (key, phone) => (phone ? w(key, { device: phone }) : w(`${key}_unnamed`));
@@ -67,7 +67,8 @@ export function askLine(state, w, what = w("needs_you.approve_once")) {
     case "done": return { text: dev("approval.ask_approved_on", state.phone) };
     case "declined": return { text: dev("approval.ask_declined_on", state.phone), again: true };
     case "no_answer": return { text: dev("approval.ask_no_answer", state.phone), again: true };
-    case "paused": return { text: dev("approval.ask_paused", state.phone) };
+    // Paused: where on the phone the pause ends, and Ask again for once it has (KIFF says paused again if it hasn't).
+    case "paused": return { text: `${dev("approval.ask_paused", state.phone)} ${w("approval.ask_paused_how")}`, again: true };
     case "cancelled": return { text: w("approval.cancelled") };
     case "cant": return { text: w("approval.device_can_not_approve_approve") };
     case "not_taken": return { text: w("common.didnt_go_through", { what, why: "" }).trim(), again: true };

@@ -17,6 +17,29 @@ phone (approving, a Card, a pick) and what needs a device's own hardware.
 Needs you with asking the phone, Settings, Connected apps, and the hosting.** Not served yet: publishing waits on its
 approval (see Hosting).
 
+## The look: the iPad's Theme
+
+`web/app.css` takes the iPad's `Theme` (`ios/Tafs/Design/Theme.swift`) name for name, as CSS variables: `--ground`,
+`--panel`, `--raised`, `--ink`, `--soft`, `--dim`, `--line`, `--amber` (fills), `--amber-text` (amber words), `--ok`, `--no`,
+`--coach`, `--coach-wash` and `--coach-panel`. It's light by default, and dark where the system asks (`prefers-color-scheme`),
+with the iPad's dark values. Account's Theme (Light, Dark, System, as the iPad's segmented picker, `ui/theme.js`) overrides
+the system in this browser: it's kept in `localStorage` as `tafs.theme`, a display choice only, and set on the page before
+it draws. Tints are those tokens mixed with transparency, never a dark-only colour. A taf's colour is the
+iPad's six (`Theme.tafColors`), picked by the same index and wrapped the same way (`ui/tafcolor.js`), so a taf has one colour
+on every app. Eyebrows are the iPad's (12, monospaced, tracked, dim; the plain face for Korean, Japanese, Chinese, Arabic, Nepali and the
+scripts with headstrokes; Georgian as written), whole sentences are never monospaced, and the brand's sweep runs at 135°.
+The sidebar floats as the iPad's does on iPadOS 26: inset from the window's edges, rounded, lifted by a soft shadow; each row
+about 52 high, the chosen one a capsule (the brand row too, for the Overview), Needs you's count at its end (amber once
+chosen), and Coach a capsule in ink with its sparkle. The first screen is the iPad's welcome (`OnboardingView`): Board 1, "tafs", its lead and the three points of a
+Card, then the terms and Continue, which signs in with KIFF (the iPad's phone sign-in and sample data aren't on the web). The brand is the iPad's own (`ui/brand.js`). The sidebar's header is the tafs mascot (`ios/Shared/Mascot.xcassets`) with the
+app's name. A taf's sidebar row is the mascot's still for its state (working, needs you, else idle: `TafRowMascot`), and
+everywhere else a taf is its initial on its colour (`TafAvatar`). The tab's icon is the app icon. The images are the
+iPad's, made small (`web/assets`), and the package ships each one. The iPad's sidebar icons are SF Symbols, which only
+Apple's platforms may draw, so the web draws the apps' own line icons in their place, path for path from Android's
+drawables (`icons.test.js` keeps them equal).
+`e2e/captures.e2e.test.js` saves each main screen at the iPad's capture size (13-inch, portrait), light and dark, and the Web workflow
+uploads them (`web-captures`), for the owner to set beside the iPad's.
+
 ## Signing in
 
 KIFF's app sign-in (kiff/cloud `api/internal/appsignin/README.md`), as the macOS 12 app's `AppSignIn`, with this page as
@@ -157,8 +180,8 @@ no buttons of its own.
 
 | Drawn | From |
 |---|---|
-| The title and its line | `home.overview.title`, `home.overview.subtitle` |
-| The first line ("1 taf working.") | `headline.words` |
+| The title and its line, as the iPad's (`Theme.display` 30, the line dimmed) | `home.overview.title`, `home.overview.subtitle` |
+| Board 10, the iPad's Overview illustration, at an iPad's width only (`ui/illustration.js`, on the iPad's grid) | — |
 | **NEEDS YOU** (amber), when anything waits | A row per call KIFF held ("Taf · what it asks", "answer by {time}"); then, when tafs cloud counts more than the held calls, `needs_you.words` with a chevron. Every row opens Needs you. |
 | The labels' chips | `labels` (`{id, name, color, count, waiting}`, in Home's order) and `labels_words.all`, else `home.labels_all` |
 | **Taf**: its square (colour, first letter), name, who uses it, two labels then "+N" | `color`, `name`; KIFF's grants (below); `labels` |
@@ -236,6 +259,34 @@ balance with its meter. A picture is hidden from screen readers and takes no cli
 - Nothing is sent. Not on the web: the iPad's Chrome section and the emailed code's, which say what the person can use
   on a device that pairs a Chrome or turns the code on.
 
+## Connect apps (`web/src/apps.js`, `web/src/ui/apps.js`)
+
+As the iPad's `ConnectAppsView`: the title at 34 with the search field beside it, and why apps connect through Coach on a
+card while not searching. Yours is a table on a card (App, How it connects, Whose, Status, then the row's end), with the
+account's apps first; Discover is under it, with the iPad's "make one first" line when the account has no taf yet. Each app
+shows tafs cloud's name at 16 semibold over its `subtitle`; how it connects is `method` (else `how`): a key, or sign in;
+whose it is and who uses it are tafs cloud's words. A connected app ends with the tick (`ic_tick`). Every other button opens
+Coach with its first message written: the web has no Connect button of its own. Not listed? Ask Coach is on its own card,
+only when tafs cloud says Coach can connect an app that isn't listed.
+
+## Your brief (`web/src/brief.js`, `web/src/ui/brief.js`)
+
+The sidebar's first screen, as the iPad's (`HomeSplitView` › `BriefView`): `GET /v1/brief?label=`, drawn when tafs cloud
+serves one; without one, or one that doesn't read, Needs you, as the iPad falls back. Every word, count and order is tafs
+cloud's; a heading it left out is the shared catalog's (`brief.*`).
+
+- **Head:** its title at 34 rounded, its when line (clock, 13 soft), and the label chips (All, then each label with its
+  count and an amber dot when one waits); a chip reads the brief again narrowed to it.
+- **Decisions** (beside Done on a wide screen): each with its taf, Urgent and its deadline (tafs cloud's `deadline_words`),
+  the question at 17, a held money call's amount as KIFF serves it (or that it couldn't be read), Coach's pick and why on
+  Coach's wash, Meanwhile, the pick filled with the brand's sweep, the other answers outlined (a decline in red), and
+  Later. An answer opens where it lives (`briefDestination`): a failing check its taf, a sign-in Connect apps, a held
+  call or a step Needs you, where its own answer is given; nothing is approved from the brief. Later sends
+  `POST /v1/brief/decisions/{id}/later` and sets the card aside once tafs cloud has moved it; an urgent one has none.
+- **Done, Next move, the rest:** what got done case by case (closed green, waiting amber), the next move (Start opens
+  Coach with its words for someone who may use Coach; Dismiss hides it here), Coach's chats waiting and the rest, each
+  opening Needs you; the credits line under both columns.
+
 ## A taf's page (`web/src/taf.js`, `web/src/ui/taf.js`)
 
 A taf opened from the Overview, the sidebar or Needs you opens its page, the iPad's in a browser (tafs-macos
@@ -248,8 +299,38 @@ A taf opened from the Overview, the sidebar or Needs you opens its page, the iPa
   ana@example.com" from KIFF's grants, groups and people, never naming the person signed in ("Sharing…" until read). A
   change of who uses a taf is an approval KIFF takes from a key this browser hasn't: Share says
   `approval.device_can_not_approve_approve` and sends nothing.
-- **Tabs** (`taf.section.*`, a tab list Left/Right/Home/End move through): Chat, Activity and Card. Setup joins them in
-  the iPad's order when it lands.
+- **Tabs** (`taf.section.*`, a tab list Left/Right/Home/End move through): Chat, Activity, Card and Setup, in the iPad's
+  order.
+- **Setup,** as the iPad's in KIFF mode (`TafDetailView.setup`), read each time the tab opens: "The job" (`setup.job`) in a
+  panel with the taf's whole job, from `GET /v1/tafs` (Home's list holds only its summary); then "What it remembers"
+  (`taf.memory.title`, the iPad's `MemorySummaryPanel`) from `GET /v1/tafs/{id}/setup`'s `memory`: tafs cloud's count
+  ("2 notes") and its latest note in two lines. Both are reads; the web sends no `Planque-Device-Signature`, so the setup's
+  connections aren't drawn yet. A read that fails says why with Try again. See all opens every note in its place
+  (`GET /v1/tafs/{id}/memory?all=true`, the iPad's `MemoryPanel`): each at 15, its name from its path and its time at 12,
+  then `taf.memory.explains`. **Forget** (one note per tap) asks first as the iPad does, "Forget this note?" with the note
+  quoted and that it can't be undone, Cancel in focus; Forget sends `DELETE /v1/tafs/{id}/memory/{note}`, and tafs cloud's
+  own check that the note is that taf's on this account is the gate. A refused one says "It wasn't forgotten." and why, and
+  the note stays. **Starts when** (the iPad's `StartsWhenView`, its row a PanelLink
+  with Android's clock and caret) opens in the tab with a Back to Setup, read from `GET /v1/tafs/{id}/knob`: its schedule
+  (each `wakes` of kind `schedule` in tafs cloud's `words`, else "No schedule starts it." or, for a taf that works from its
+  chat (`unscheduled` on `GET /v1/tafs`), "When you tell it, in its chat."), its next run (`next_run_words` from `GET /v1/tafs`, with the taf's `time_zone`),
+  what it does when still working (`setting.busy`, the iPad's segmented choice, disabled), then its app events, then the
+  follow-ups it set itself (`wakes` of kind `follow_up`, each with when it's due; no Remove). Its doors aren't read on the
+  web: `…/doors` is outside the reviewed set. Changing
+  what starts it is the approving device's, so nothing here changes it. **Results go to** (Android's plane and caret) opens
+  the same way, from the same knob: "At least one place stays on.", then tafs' own places (Reply to the sender, Alert our
+  phones, Email me with the account's email) as the live taf has them (`results` from `GET /v1/tafs`, else the knob's own
+  that are on), then the places in connected apps (the knob's other `results`), each with the iPad's switch, shown and not
+  changeable here. **Connected apps** (the iPad's `ConnectedToolsRing`, between
+  Starts when and Results go to): the setup read carries this browser's planque proof (`readProof`, over planque's
+  `GET /v1/accounts/{tenant}/grants` alone, the one request tafs cloud forwards it to), so tafs cloud reads its connections:
+  the taf's tile in the middle, each app on the ring (one per name, the sign-in with actions first) with tafs cloud's action
+  words, green while running, joined by a dashed line; then its workflow, opening to its steps. tafs cloud's CORS lets that
+  header through for the web's origin on this GET alone (`extension-cors.ts`), never on another route or a write. Without
+  a proof, tafs cloud's own words and Try again. **Improve in Coach** (in the job's panel, for whoever manages the taf and may
+  use Coach, `mayUseCoach`, the iPad's `improveTaf`) opens a new Coach chat on it: "Improve {taf}", its line, and the iPad's three ways to start, each
+  sending at once; the first message goes to `POST /v1/tafs/{id}/improve` (tafs cloud puts the taf's job, Card and latest
+  calls before it), then the chat goes on in the session it names, as any other. Remove for good stays off the web: a removal is signed by the approving device.
 - **Chat:** the taf's chat (below, without its own name and Back), with its Cards beside it ("Card"/"Cards", the wallet,
   and "All of the Card", which opens the Card tab). What the person typed waits while another tab is open.
 - **An open trial** (`web/src/trial.js`, `web/src/ui/trial.js`; the iPad's `TrialScreen`, the Mac's `TrialBar`): read when
@@ -484,7 +565,9 @@ A taf's chat and Coach's, through tafs cloud's own routes, with the Chrome exten
   `GET /v1/tafs/{id}/conversation`. It's read again at the apps' pace (`chrome/src/coachchat.js` `pollDelay`): every 4
   seconds while it works or for a minute after a send, every 30 seconds otherwise, and not at all once the person leaves
   it.
-- **Drawn:** its name and **Back** (Coach's; a taf's page draws its own head, with no Back); the messages, the taf's in the apps' Markdown (`chrome/src/chatmd.js`), the person's
+- **Drawn:** its name, inline in the bar, on Coach mode's own wash, with no Back (the sidebar stays beside it, as in the
+  iPad's split view; a taf's page draws its own head); the messages as the iPad's `ChatBubble` (the person's in the brand's
+  sweep, white; Coach's and a taf's full width with no bubble, at 16), the taf's in the apps' Markdown (`chrome/src/chatmd.js`), the person's
   as written, each by the one right-to-left rule; "Working…" (`chat.working`) while it works; a turn that failed, in
   tafs cloud's words; **a taf's question** ("Needs you · a question", `coach.needs_you_question`) with its title, text
   and choices; and, in a taf's chat, "Needs you · approve" (`coach.needs_you_approve`) for a card that waits on the
@@ -619,13 +702,14 @@ iPhone, iPad, Mac and Android apps do at launch, Home shows them what's new once
 with what's new right under the title and the current version's lines below it.
 
 - **Allow** answers the current version (`POST /v1/me/ai-consent {version}`), as above.
-- **Not now** keeps the yes as it is and tells tafs cloud (`POST /v1/me/ai-consent/upgrade-seen {version}`, tafs#3692),
-  which keeps it for the person, so the next load and their other devices don't ask again. A tafs cloud that doesn't
-  know the route yet (404) still closes it for this page.
-- Words that changed since (409) open fresh; one with nothing new any more closes it. An answer that doesn't reach tafs
-  cloud says so, and the screen stays.
-- Focus, keys and waiting are the chat's: Not now in focus, no key allows by accident, and while one answer is on its
-  way the other and Esc wait. A screen opened since (a chat, Needs you) is left alone.
+- **Not now** closes the screen at once, as the iPad's (`AppModel.notNowAI`), whatever tafs cloud answers or if it can't
+  be reached, and gives nothing: the person is never held on it. Afterwards it tells tafs cloud
+  (`POST /v1/me/ai-consent/upgrade-seen {version}`, tafs#3692, which isn't a consent), so the next load and their other
+  devices don't ask again; if that doesn't reach tafs cloud, this page still doesn't ask, and the next load may.
+- **Allow:** words that changed since (409) open fresh; one with nothing new any more closes it. An Allow that doesn't
+  reach tafs cloud says so, and the screen stays.
+- Focus and keys are the chat's: Not now in focus, no key allows by accident, and while Allow is on its way, Not now and
+  Esc wait. A screen opened since (a chat, Needs you) is left alone.
 - Answered on a page, it isn't asked again until the page is loaded again.
 
 ## Account
@@ -636,6 +720,13 @@ order, with what a browser signed in with KIFF has. Home's **Account** button op
 - **Your account:** the mode ("Signed in with KIFF"), the KIFF account from KIFF's own `GET /v1/me` (signed: its
   `tenant_display_name`, else its `tenant_slug`, as the Mac's `Me`), and who signed in (the email, unless it is the
   account's own name). The account's row opens its own page, **KIFF account** (below).
+- **Brand** (`web/src/ui/brandkit.js`, `web/src/brandkit.js`; the iPad's `BrandRow` and `BrandView`): shown once tafs
+  cloud's `GET /v1/brand` gives its title, with the kit's name. Its page draws the account's last signed brand kit, read
+  only, every label in tafs cloud's words. A kit is drawn only when it's exactly the one signed: `kit_sha256` rebuilds as
+  SHA-256 of `signed_form`'s JCS form, what's drawn is exactly `signed_form`, each link's host is its signed URL's own,
+  and no line holds a character `visible` would change; anything else is said to be unread. The logo is read only from
+  `GET /v1/brand/logo/{hash}` at the signed hash, and drawn only when its bytes hash to it. Changing and signing a kit
+  are a phone's, with Face ID: the page has no edit row.
 - **View only:** while the browser asks no phone, the line Needs you uses ("This device can't approve…": a view
   session approves nothing), and **Add this computer**, the pairing under Needs you, once KIFF takes a browser's pairing
   (only against the local fake until then).
@@ -719,7 +810,7 @@ The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (
   `POST /v1/tafs/{taf}/held-sign-in/skip`, or **Later** for one needed soon, at
   `POST /v1/needs-you/sign-in/{grant}/{site}/later`; and **Sign in again**, below), and an app to sign in again (`reconnects`: its title,
   line and Sign in again, which opens Connect apps). Every word is tafs cloud's; one that doesn't read whole is left
-  out. "Nothing needs you" shows only when every list is empty. Home that doesn't read leaves its parts out, never the
+  out. "Nothing is waiting." shows only when every list is empty. Home that doesn't read leaves its parts out, never the
   held calls. Your step's answer needs KIFF's CORS for the hand-off routes (cloud#833).
 - **Your turn and held sends** (`your_turns`, then `held_sends`, after a taf's questions, as the Mac lists them;
   `web/src/hands.js`; tafs-macos `YourTurn.swift`): tafs cloud's title, the taf's ask, a held send's line and "Open until
@@ -743,11 +834,17 @@ The calls KIFF held for the person, as the macOS 12 app's Needs you draws them (
 
 - **Read:** `GET /v1/me/card-exceptions?status=held`, a signed KIFF read, again after every answer: KIFF's list is the
   truth, not the screen's. A hold that doesn't read (no id or time) is counted ("1 held call can't be shown here"), never
-  dropped; a list that doesn't read says so, never "Nothing needs you."
+  dropped; a list that doesn't read says so, never "Nothing is waiting."
 - **A card:** the taf, by the KIFF agent the call is for (or "A taf"); the time left, counting down every second, then
   "expired"; KIFF's amount text for a money call (`moves`, read strictly, else "KIFF couldn't read the amount."); KIFF's
   name for the call and why it's held; the taf's own words in a box of their own, drawn plain; "Nothing is sent until you
-  approve." An empty list says "Nothing needs you" alone (the apps' hint about the lock screen isn't true here).
+  approve." An empty list draws the iPad's: Board 6 (nothing waiting) above "Nothing is waiting." in a panel, and under it the
+  browser's own hint (`needs_you.empty_hint_here`: "…it shows up here."), without the apps' lock screen, which isn't true here. The title is the iPad's (34, bold, rounded), with no Back: the
+  sidebar stays beside it, as in the iPad's split view. Held calls KIFF listed that the page couldn't read are counted in
+  a panel edged in amber, after the held calls. Each held call is the iPad's card (`HeldCallCard`, the design book's page 3): the
+  panel's ground with an amber edge, the taf's initial and name (wrapped, never cut) with the time left, KIFF's amount at
+  44 when money moves and the action under it (else the action leads at 22), the taf's own words in their box, then why
+  it's held in its own amber band, every line, right above "Nothing is sent until you approve." and the answers.
 - **Why it's held, as it's shown** (`vectors/held-shown.json`, table B, as every app reads it): KIFF's `reason_text` with
   its direction marks and embeddings dropped, on one line in lists (every control and U+2028/U+2029 a space) and with its
   breaks on the card (a line feed, CR LF, a lone CR, U+2028 or U+2029 one break). Words that show nothing once drawn

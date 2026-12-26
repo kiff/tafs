@@ -1,0 +1,14 @@
+- **tafs on the web: Not now on the AI consent's what's new closes it at once,** as the iPad's does, even when tafs cloud can't be reached. Nothing is given by Not now.
+- **tafs on the web takes the iPad's colours,** light and dark as your system is set, and each taf keeps the same colour as on the iPad.
+- **tafs on the web: the Overview is the iPad's,** with its title, its illustration and no extra first line, and "1 needs you." is no longer in a typewriter font.
+- **tafs on the web shows the tafs mascot, the app icon and the apps' icons,** and each taf in the sidebar is the mascot as it is now: working, waiting for you, or resting.
+- **tafs on the web: Needs you is laid out as on the iPad,** with its title, its picture when nothing is waiting, and the count of calls it couldn't read in its own box.
+- **tafs on the web: a held call's card is the iPad's,** with the amount or the action leading and why it's held in its own band, right above your answer.
+- **tafs on the web: Coach looks as on the iPad,** on its own blue, with your messages in the tafs colours and Coach's written across the page.
+- **tafs on the web: the sidebar floats beside the screen, as on the iPad,** with the same rows, sizes and Coach button.
+- **tafs on the web: Account is laid out as on the iPad,** in white rounded groups with the iPad's sizes.
+- **tafs on the web: Account has the iPad's Theme switch,** Light, Dark or System, kept in your browser.
+- **tafs on the web opens on the iPad's welcome:** its picture, what a taf does, and the three things a Card means, then the terms and Continue.
+- **A taf's page on the web has the iPad's Setup tab:** its whole job, and what it remembers.
+- **A taf's Setup on the web is the iPad's:** Starts when, its connected apps, Results go to, every note with Forget, and Improve in Coach.
+- **tafs on the web opens on Your brief, as the iPad does,** when there's one: the decisions to make, what got done and the next move. Its Calendar looks like the iPad's.

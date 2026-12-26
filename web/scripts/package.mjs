@@ -11,6 +11,7 @@ import { realpathSync } from "node:fs";
 import { dirname, join, relative, resolve, isAbsolute, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { FILES } from "../src/words.js";
+import { ASSET_FILES } from "../src/ui/brand.js";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const SITE = "https://tafs.kiff.dev/";
@@ -47,7 +48,7 @@ export async function files() {
   const exists = (p) => access(join(ROOT, p)).then(() => true, () => false);
   const all = languages.shipped.flatMap((lang) => FILES.map((f) => `app/strings/${lang}/${f}.json`));
   const words = ["app/strings/languages.json", ...(await Promise.all(all.map(async (p) => ((await exists(p)) ? p : null)))).filter(Boolean)];
-  const list = ["web/index.html", "web/app.css", ...(await modules()), ...words];
+  const list = ["web/index.html", "web/app.css", ...ASSET_FILES.map((f) => `web/assets/${f}`), ...(await modules()), ...words];
   return list.map((from) => ({ from, to: servedAt(from) }));
 }
 
@@ -73,6 +74,8 @@ export async function check(list) {
   // The words, as app.js finds them: `new URL("../../app/strings", import.meta.url)` from /src/app.js.
   const strings = new URL("../../app/strings/", SITE + "src/app.js").href;
   need(strings + "languages.json");
+  // The images the page draws (ui/brand.js), as it asks for them: `new URL("../../assets/…", import.meta.url)` from /src/ui/.
+  for (const f of ASSET_FILES) need(new URL(`../../assets/${f}`, SITE + "src/ui/brand.js").href);
   // English is every line's source: the page refuses to start without each of its files.
   for (const f of FILES) need(`${strings}en/${f}.json`);
   return missing;

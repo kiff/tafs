@@ -8,6 +8,18 @@
       ]
     },
     {
+      "path": "/v1/brief",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/brief/decisions/{decision}/later",
+      "methods": [
+        "POST"
+      ]
+    },
+    {
       "path": "/v1/home/coach-waiting/set-aside",
       "methods": [
         "POST"
@@ -117,6 +129,42 @@
       "path": "/v1/usage/credits",
       "methods": [
         "GET"
+      ]
+    },
+    {
+      "path": "/v1/tafs",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/setup",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/memory",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/memory/{note}",
+      "methods": [
+        "DELETE"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/knob",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/tafs/{taf}/improve",
+      "methods": [
+        "POST"
       ]
     },
     {
@@ -230,6 +278,18 @@
     },
     {
       "path": "/v1/tafs/{taf}/work/runs",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/brand",
+      "methods": [
+        "GET"
+      ]
+    },
+    {
+      "path": "/v1/brand/logo/{hash}",
       "methods": [
         "GET"
       ]

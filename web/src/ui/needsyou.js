@@ -2,6 +2,8 @@
 // in amber: the taf, the time left counting down, KIFF's amount and name for the call, KIFF's reason, the taf's own words in
 // a box of their own, "Nothing is sent until you approve.", and Refuse. This browser can't approve: it says so.
 
+import { tafAvatar } from "./brand.js";
+import { nothingWaitingArt } from "./illustration.js";
 import { h } from "./dom.js";
 
 import { timeLeft, refusable } from "../held.js";
@@ -76,7 +78,8 @@ function partsView(w, home, { onOpenCoach, onOpenTaf, onApps, onStep, stepNotes 
 }
 
 export function needsYouView({ w, list, home, tafs, note, now = Date.now(), device, asksPhone, asks = {}, lineOf, onBack, onRefuse, onPair, onAsk, onCancelAsk, onOpenCoach, onOpenTaf, onApps, onStep, stepNotes, stepBusy, onSetAside, onSetAllAside, coachBusy, onSignInAnswer, onWhy, onTurnOpen, onTurnDecline, onSignInOpen, handNotes }) {
-  const top = h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", {}, w("needs_you.title")),
+  // The iPad's title, 34 bold rounded, and no Back: the sidebar stays beside it, as in the iPad's split view.
+  const top = h("header", { class: "top" }, h("h1", { class: "display s34" }, w("needs_you.title")),
     // A browser with no phone to ask can be added with one, as a view-only Mac is ("Add this Mac").
     !asksPhone && onPair ? h("button", { class: "quiet", id: "pair", onclick: onPair }, w("pair.title", { device })) : null);
   if (!list) return h("main", {}, top, h("p", { class: "soft" }, w("common.loading")));
@@ -85,30 +88,41 @@ export function needsYouView({ w, list, home, tafs, note, now = Date.now(), devi
   if (note) parts.push(h("p", { class: "no", role: "alert" }, note));
   // Home's parts first, as the Mac lists them before held calls.
   if (home) parts.push(...partsView(w, home, { onOpenCoach, onOpenTaf, onApps, onStep, stepNotes, stepBusy, onSetAside, onSetAllAside, coachBusy, onSignInAnswer, onWhy, onTurnOpen, onTurnDecline, onSignInOpen, handNotes }));
-  if (list.unread) parts.push(h("p", { class: "needs-you" }, w.count("needs_you.held_unread", list.unread)));
-  // "Nothing needs you" only when every list is empty.
+  // Held calls KIFF listed that this page couldn't read still wait: the count, in a panel edged in amber, after the held
+  // calls, as the iPad's (`needs-you.held-unread`), even when nothing else is shown.
+  const unread = list.unread ? h("section", { class: "panel-ipad amber-edge", id: "held-unread" }, h("p", { class: "ink" }, w.count("needs_you.held_unread", list.unread))) : null;
+  // Nothing waiting only when every list is empty and nothing unread waits: Board 6 above the iPad's two lines, the hint
+  // the browser's own (`needs_you.empty_hint_here`: the iPad's sentence up to its lock screen, which a browser hasn't).
   if (!list.holds.length && !anyPart(home)) {
-    parts.push(h("section", { class: "half" }, h("p", {}, w("needs_you.nothing"))));
-    return h("main", {}, parts);
+    if (unread) parts.push(unread);
+    else parts.push(nothingWaitingArt(), h("section", { class: "panel-ipad", id: "nothing-waiting" },
+      h("p", { class: "strong" }, w("needs_you.nothing_waiting")), h("p", { class: "soft" }, w("needs_you.empty_hint_here"))));
+    return h("main", { class: "needs-you-screen" }, parts);
   }
   for (const hold of list.holds) {
     const taf = tafs.find((t) => t.agent && t.agent === hold.agent);
     const left = hold.expiresAt ? timeLeft(hold.expiresAt, now) : undefined;
+    // The iPad's held card (`HeldCallCard`, the design book's page 3): the taf's initial and name with the time left, then
+    // KIFF's amount leading when money moves, else the action; the taf's own words in their box; why it's held in its
+    // own amber band, every line, right above the answers.
+    const leadsWithMoney = Boolean(hold.amount);
     parts.push(h("section", { class: "hold", "data-hold": hold.id },
       h("div", { class: "hold-top" },
-        h("span", {}, taf ? taf.name : w("needs_you.a_taf")),
+        taf ? tafAvatar(taf, 32) : null,
+        h("span", { class: "hold-taf" }, taf ? taf.name : w("needs_you.a_taf")),
         hold.expiresAt ? h("span", { class: "clock", "data-expires": hold.expiresAt }, left ? w("needs_you.left", { time: left }) : w("needs_you.expired")) : null),
       hold.amount?.text ? h("div", { class: "amount" }, hold.amount.text) : null,
-      hold.amount?.unread ? h("p", { class: "soft" }, w("needs_you.moves_unread")) : null,
-      h("div", { class: "hold-title" }, hold.title),
+      hold.amount?.unread ? h("p", { class: "moves-unread" }, w("needs_you.moves_unread")) : null,
+      h("div", { class: `hold-title${leadsWithMoney ? "" : " leads"}` }, hold.title),
+      hold.tafAbout || hold.tafReason ? h("div", { class: "taf-says" }, h("div", { class: "taf-says-head" }, w("needs_you.taf_says")), hold.tafAbout ? h("p", { class: "about" }, hold.tafAbout) : null, hold.tafReason ? h("p", {}, hold.tafReason) : null) : null,
       // Why it's held: KIFF's words with their breaks, else its outcome in the shared words. A held call always says why.
-      h("span", { class: "pill why" }, hold.reasonLines ?? outcomeLine(hold.outcome, w)),
-      hold.tafAbout || hold.tafReason ? h("div", { class: "taf-says" }, h("div", { class: "eyebrow" }, w("needs_you.taf_says")), hold.tafAbout ? h("p", {}, hold.tafAbout) : null, hold.tafReason ? h("p", {}, hold.tafReason) : null) : null,
-      h("p", { class: "soft small" }, w("needs_you.nothing_sent")),
+      h("div", { class: typeof hold.reasonLines === "string" && hold.reasonLines.includes("\n") ? "why lines" : "why" }, hold.reasonLines ?? outcomeLine(hold.outcome, w)),
+      h("p", { class: "soft nothing-sent" }, w("needs_you.nothing_sent")),
       askPart({ w, hold, asksPhone, state: asks[hold.id], waiting: Object.entries(asks).some(([id, s]) => id !== hold.id && (s?.kind === "waiting" || s?.kind === "sending")), lineOf, onAsk, onCancelAsk }),
       !refusable(hold) ? null : h("button", { class: "refuse", onclick: () => onRefuse(hold) }, w("needs_you.refuse"))));
   }
-  return h("main", {}, parts);
+  if (unread) parts.push(unread);
+  return h("main", { class: "needs-you-screen" }, parts);
 }
 
 /** Refuse asks first, as every app does before the device key signs: the hold's name, Refuse and Cancel. */

@@ -8,16 +8,20 @@ import { legal, legalLabel } from "./legal.js";
 const group = (title, ...rows) => h("section", { class: "group" }, title ? h("h2", {}, title) : null, h("div", { class: "panel" }, rows));
 const row = (label, value, attrs = {}) => h("div", { class: "row", ...attrs }, h("span", {}, label), value != null ? h("span", { class: "soft value" }, value) : null);
 
-export function settingsView({ w, me, device, asksPhone, language, languages, consent, consentNote, consentBusy, version,
-  onBack, onAccount, onPair, onApps, onHowItWorks, onLanguage, onConsent, onWithdraw, onSignOut }) {
+export function settingsView({ w, me, device, asksPhone, language, languages, consent, consentNote, consentBusy, version, theme = "system", onTheme,
+  brand, onBrand, onBack, onAccount, onPair, onApps, onHowItWorks, onLanguage, onConsent, onWithdraw, onSignOut }) {
   const parts = [
-    h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", {}, w("settings.title"))),
+    // The iPad's Account: its large title, and no Back, since the sidebar stays beside it (the split view).
+    h("header", { class: "top" }, h("h1", { class: "large-title" }, w("settings.title"))),
     group(w("settings.your_account"),
       row(w("settings.mode"), w("settings.mode_kiff")),
       // The KIFF account's own page, as the iPad's row: its name, opening its id, zone, data and Delete account.
       h("button", { class: "row link", id: "kiff-account", type: "button", onclick: onAccount },
         h("span", {}, w("settings.kiff_account")), h("span", { class: "soft value" }, me?.account ?? "")),
-      me?.signedInAs ? row(w("settings.signed_in_as"), me.signedInAs) : null),
+      me?.signedInAs ? row(w("settings.signed_in_as"), me.signedInAs) : null,
+      // Account › Brand, as the iPad's `BrandRow`: shown once tafs cloud's read gives its title, the kit's name beside it.
+      brand?.words.title && onBrand ? h("button", { class: "row link", id: "brand", type: "button", onclick: onBrand },
+        h("span", {}, brand.words.title), h("span", { class: "soft value" }, brand.kit?.name ?? "")) : null),
   ];
   // Exactly when KIFF says this session asks no phone: it approves nothing (a view session), said in the line Needs you
   // uses, and adding it with the phone where KIFF takes that.
@@ -33,7 +37,13 @@ export function settingsView({ w, me, device, asksPhone, language, languages, co
   const own = (tag) => { try { return new Intl.DisplayNames([tag], { type: "language" }).of(tag) ?? tag; } catch { return tag; } };
   const pick = h("select", { id: "language", "aria-label": w("settings.change_language"), onchange: (e) => onLanguage(e.target.value) },
     languages.map((tag) => h("option", { value: tag, selected: tag === language }, own(tag))));
-  parts.push(group(w("settings.language_title"), row(w("settings.language_title"), own(language)), h("label", { class: "row" }, h("span", { class: "amber" }, w("settings.change_language")), pick)));
+  // Theme, as the iPad's segmented picker: Light, Dark, System, kept in this browser (ui/theme.js).
+  if (onTheme) {
+    const seg = h("div", { class: "seg", role: "tablist", "aria-label": w("settings.theme_title"), id: "theme" },
+      ["light", "dark", "system"].map((t) => h("button", { type: "button", role: "tab", "data-theme-choice": t, "aria-selected": theme === t ? "true" : "false", onclick: () => onTheme(t) }, w(`settings.theme.${t}`))));
+    parts.push(group(w("settings.theme_title"), seg));
+  }
+  parts.push(group(w("settings.language_title"), row(w("settings.language_title"), own(language)), h("label", { class: "row lang" }, h("span", { class: "amber" }, w("settings.change_language")), pick)));
   // The AI-data consent: given, with Withdraw; not given, its screen. tafs cloud's words, as sent.
   if (consent) {
     const rows = consent.given

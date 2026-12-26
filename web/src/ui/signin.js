@@ -1,6 +1,7 @@
 // Sign-in (docs/web.md, "Signing in"; tafs-macos docs/pairing.md, "Signing in inside the app"): the welcome's one tick, then
 // Sign in with KIFF and Continue, which goes to KIFF's page. Every word is a shared line.
 
+import { firstRunArt } from "./illustration.js";
 import { h, withLinks } from "./dom.js";
 import { legal } from "./legal.js";
 
@@ -20,14 +21,29 @@ export function consentView({ w, ticked, onTick }) {
 }
 
 /** The sign-in screen: the welcome, what signing in does, the tick, Continue (only once ticked), and a failure's line. */
+/**
+ * The welcome, as the iPad's (`OnboardingView`): Board 1, "tafs", what a taf does, and the three things a Card means, each
+ * with its colour; then the terms to agree to and Continue, which signs in with KIFF. The iPad's "Sign in with your phone"
+ * and "Try it with sample data" aren't here: a browser adds itself from Account, and the web has no sample.
+ */
 export function signInView({ w, device, ticked, note, onTick, onContinue }) {
-  return h("main", { class: "sign-in" },
-    h("section", { class: "half" },
-      h("h1", {}, w("sign_in.with_kiff")),
-      h("p", { class: "soft" }, w("sign_in.lead", { device })),
+  const point = (lead, rest, tone) => h("li", { class: `point ${tone}` }, h("span", { class: "dot", "aria-hidden": "true" }),
+    h("span", {}, h("strong", {}, w(lead)), " ", h("span", { class: "soft" }, w(rest))));
+  return h("main", { class: "sign-in welcome" },
+    firstRunArt(),
+    h("h1", { class: "display welcome-title" }, w("sign_in.welcome.title")),
+    h("p", { class: "soft welcome-lead" }, w("sign_in.welcome.lead")),
+    h("ul", { class: "points" },
+      point("sign_in.welcome.inside_lead", "sign_in.welcome.inside_rest", "ok"),
+      point("sign_in.welcome.outside_lead", "sign_in.welcome.outside_rest", "amber"),
+      point("sign_in.welcome.revoked_lead", "sign_in.welcome.revoked_rest", "no")),
+    h("div", { class: "welcome-foot" },
       consentView({ w, ticked, onTick }),
+      // The age line, as the iPad's (`Onboarding.ageLine`), 12 dim.
+      h("p", { class: "dim age" }, w("onboarding.age")),
+      h("p", { class: "dim small" }, w("sign_in.lead", { device })),
       note ? h("p", { class: "no", role: "alert" }, note) : null,
-      h("button", { id: "continue", disabled: !ticked, onclick: onContinue }, w("common.continue"))));
+      h("button", { id: "continue", class: "brand", disabled: !ticked, onclick: onContinue }, w("common.continue"))));
 }
 
 export function connectedView({ w, onGo }) {

@@ -2,12 +2,14 @@
 // origin's IndexedDB (the key not extractable, the session never in localStorage), signs in with KIFF when there's no
 // session, and draws Home once there is.
 
+import { readTheme, applyTheme, chooseTheme } from "./ui/theme.js";
 import { hostsFor, HOSTS, APP } from "./config.js";
 import { pickLanguage, loadTable, makeWords } from "./words.js";
 import { deviceKey } from "./device.js";
 import { termsVersion, read, readBytes, signOutAt } from "./kiff.js";
 const read_ = read;
-import { cloudGet, cloudGetText, cloudSend, escaped, refusalWords } from "./cloud.js";
+import { cloudGet, cloudGetBytes, cloudGetText, cloudSend, escaped, refusalWords } from "./cloud.js";
+import { logoDataURL, logoPath, readBrand } from "./brandkit.js";
 import { haltPath, readHalt, haltAllShown, managesCards, notTakenWhy, FOLLOW } from "./halt.js";
 import { readTrial } from "./trial.js";
 import { TYPING_PAUSE, casePath, exportPath, exportRange, merged, pageIsEmpty, readCase, readExport, readRecordPage, recordPath, seesEveryTaf, shown } from "./record.js";
@@ -31,6 +33,7 @@ import { chatView, consentView, heldCallCard } from "./ui/chat.js";
 import { readConsent, allow, readUpgrade, upgradeSeen, readConsentRow, withdraw } from "./consent.js";
 import { settingsView, signOutConfirmView } from "./ui/settings.js";
 import { kiffAccountView } from "./ui/account.js";
+import { brandKitView } from "./ui/brandkit.js";
 import { readMe, DATA_EXPORT_PATH, DATA_EXPORT_POLL_MS, readDataExport, fileSize, exportFileName, refusedKey, tapFailedKey, exportMinePath, readProof, startBody, planqueGet } from "./account.js";
 import { appsView } from "./ui/apps.js";
 import { needsParts, setAside, answerSignIn } from "./needsparts.js";
@@ -48,12 +51,14 @@ import { startPairing, keepPaired } from "./pair.js";
 import { approveOnceAsk, sendAsk, checkAsk, cancelAsk, askState, askLine } from "./asks.js";
 import { pairView } from "./ui/pair.js";
 import { h } from "./ui/dom.js";
+import { readBrief, briefDestination, briefPath } from "./brief.js";
+import { briefView } from "./ui/brief.js";
 import { shellLayout, sidebarView, sidebarLayer } from "./ui/shell.js";
 import { readAccess, readGallery, readPlanLine, sidebarLists, accountLine, heldRows, outcomeLine, RETRY_WAITS } from "./sidebar.js";
 import { readRecipes, homeWords, mayUseCoach, galleryRecipes, galleryTitle, galleryHand, gallerySample, galleryOwnWords } from "./recipes.js";
 import { noTafView, recipeSheet, galleryView } from "./ui/recipes.js";
 import { readRuns, readReport, latestRun, lastResultLine, readGroups, readMembers, readGrants, usedBy, sharedWith } from "./overview.js";
-import { readCards, issuer, halts } from "./taf.js";
+import { readCards, issuer, halts, jobOf, readTafSetup, readNotes, tafRowOf, readKnob, underAttention } from "./taf.js";
 import { tafPage } from "./ui/taf.js";
 import { readActivity, appendActivity, readWork, readRunsPage, readRunNow } from "./activity.js";
 import { indexedStore } from "../../chrome/src/store.js";
@@ -87,6 +92,7 @@ try {
   throw new Error("words unreadable");
 }
 document.documentElement.lang = lang;
+applyTheme(document.documentElement, readTheme(local));
 document.documentElement.dir = direction(lang);
 
 const device = w("device.linux");
@@ -94,6 +100,9 @@ const name = browserName(navigator.userAgent);
 let keyPair = await deviceKey(store);
 const watch = sessionWatch({ store, onEnded: () => signIn(w("error.signed_out")) });
 const time = (iso) => new Intl.DateTimeFormat(lang, { weekday: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+// A time as the iPad's `shortTime` writes it on Home and in the sidebar ("6:17 PM", or "18:17" where the language counts 24
+// hours): a deadline, a next run, a last run. No weekday, as the iPad has none there.
+const shortTime = (iso) => new Intl.DateTimeFormat(lang, { hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 
 // The signed-in page is the iPad's: the sidebar, which stays, and the screen chosen in it beside (ui/shell.js). Before
 // sign-in, and on the words' failure, the page is the screen alone.
@@ -208,7 +217,7 @@ const haltSheetActions = (taf, redraw, back) => ({
 });
 const sideActions = {
   overview: () => showHome(),
-  screen: { needsYou: () => showNeedsYou(), record: () => showRecord(), calendar: () => showCalendar(), usage: () => showUsage(), connectApps: () => showApps() },
+  screen: { needsYou: () => showBrief(), record: () => showRecord(), calendar: () => showCalendar(), usage: () => showUsage(), connectApps: () => showApps() },
   taf: (t) => showChat({ id: t.id, name: t.name }),
   // + New, as the iPad's `startNewTaf`: every ready-made job where tafs cloud sends the gallery; without it, Coach.
   newTaf: () => (side.gallery ? openJobs("create") : showChat(null, { fresh: true })),
@@ -287,7 +296,7 @@ function drawSide() {
   side.haltAll = haltAllShown({ capabilities: side.capabilities, tafs: side.home?.tafs, state: all.halt?.state }) || all.open ? all : undefined;
   const a = document.activeElement, inSide = a && layout.aside.contains(a);
   const key = inSide ? ["id", "data-side-taf", "data-side-hold", "data-side-recipe"].map((k) => [k, a.getAttribute(k)]).find(([, v]) => v) : undefined;
-  layout.aside.replaceChildren(...sidebarView({ w, time, side, chosen, on: sideActions }));
+  layout.aside.replaceChildren(...sidebarView({ w, time: shortTime, side, chosen, on: sideActions }));
   // Focus inside the jobs' sheets stays where it was when the sidebar's reads draw them again.
   const inLayer = a && layout.layer.contains(a) ? (a.id ? `#${CSS.escape(a.id)}` : a.dataset.recipe ? `[data-recipe="${CSS.escape(a.dataset.recipe)}"]` : a.dataset.category ? `[data-category="${CSS.escape(a.dataset.category)}"]` : undefined) : undefined;
   layout.layer.replaceChildren(...sidebarLayer({ w, time, side, on: sideActions }), ...jobsLayer());
@@ -433,7 +442,7 @@ async function showHome() {
   let home = null;
   const redraw = () => {
     if (left) return;
-    refocus(() => draw(...[homeView({ w, home, time, held: heldRows(side.holds, home?.tafs ?? []), chosen: overview.chosen,
+    refocus(() => draw(...[homeView({ w, home, time: shortTime, held: heldRows(side.holds, home?.tafs ?? []), chosen: overview.chosen,
       lastResult: (t) => overview.lastResults[t.id],
       usedBy: (t) => (side.access[t.agent]?.manage ? usedBy(overview.grants[t.agent], overview.groups, overview.people, w) : undefined),
       onRetry: showHome, onOpen: (t) => showChat({ id: t.id, name: t.name }), onNeedsYou: showNeedsYou,
@@ -530,7 +539,8 @@ let upgradeAnswered = false;
 
 /**
  * A yes given to an earlier version of the consent's words: what's new, over Home, as the other apps show it at launch.
- * Allow answers the current version; Not now keeps the yes as it is. Each waits for its answer, as in the chat.
+ * Allow answers the current version and waits for its answer. Not now closes at once, as the iPad's (`notNowAI`), and
+ * keeps the yes as it is: tafs cloud keeping it, so no other device asks again, is best effort and never holds the sheet.
  */
 async function offerUpgrade(session, home) {
   const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
@@ -572,14 +582,16 @@ async function offerUpgrade(session, home) {
     if (r.status === 401 && (await watch.read(401, session.token))) return;
     answered(r.given ? { done: true } : r, r.upgrade);
   }
-  async function onNotNow() {
+  // Not now never traps the person: the sheet closes first, whatever tafs cloud answers or if it can't be reached, and
+  // nothing is given. tafs cloud is told it was seen afterwards (`upgrade-seen`, not a consent), so a reload or another
+  // device doesn't ask again; if that doesn't reach it, this page still doesn't ask, and the next launch may.
+  function onNotNow() {
     if (state.busy) return;
-    state.busy = true;
-    redraw();
-    const r = await upgradeSeen(ctx, state.screen.version).catch(() => ({ status: 0 }));
-    if (r.status === 401 && (await watch.read(401, session.token))) return;
-    // A tafs cloud that doesn't keep Not now yet (404) still closes it for this page.
-    answered(r.seen || r.status === 404 ? { done: true } : r, r.screen);
+    const version = state.screen.version;
+    close();
+    upgradeSeen(ctx, version)
+      .then((r) => (r.status === 401 ? watch.read(401, session.token) : undefined))
+      .catch(() => undefined);
   }
   redraw();
 }
@@ -594,12 +606,14 @@ async function showSettings() {
   stopChat();
   const session = watch.get();
   const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
-  let me = null, consent, consentNote, consentBusy = false, confirming = false, left = false;
+  let me = null, consent, consentNote, consentBusy = false, confirming = false, left = false, brand;
   stopChat = () => { left = true; };
   choose("account");
   const redraw = () => draw(...[
     settingsView({ w, me, device, asksPhone: Boolean(session.asksPhone), language: lang, languages: shippedLanguages, consent, consentNote, consentBusy,
-      version: APP.replace(/^web\//, ""), onBack: () => { stopChat(); showHome(); }, onAccount: showKiffAccount, onPair: hosts.pairing ? showPair : undefined, onApps: showApps, onHowItWorks: () => showHowItWorks(showSettings),
+      version: APP.replace(/^web\//, ""), onBack: () => { stopChat(); showHome(); }, onAccount: showKiffAccount, brand, onBrand: () => showBrand(brand), onPair: hosts.pairing ? showPair : undefined, onApps: showApps, onHowItWorks: () => showHowItWorks(showSettings),
+      theme: readTheme(local),
+      onTheme: (t) => { chooseTheme(local, document.documentElement, t); redraw(); },
       onLanguage: (tag) => { try { localStorage.setItem(LANGUAGE_KEY, tag); } catch {} location.reload(); },
       onConsent: () => showConsentFromSettings(consent.screen, redraw, (row) => { consent = row ?? consent; }),
       onWithdraw: async () => {
@@ -619,15 +633,40 @@ async function showSettings() {
     confirming && signOutConfirmView({ w, device, onCancel: () => { confirming = false; redraw(); document.getElementById("sign-out")?.focus(); }, onConfirm: signOut }),
   ].filter(Boolean));
   redraw();
-  const [m, c] = await Promise.all([
+  const [m, c, b] = await Promise.all([
     read({ fetch, base: hosts.kiff, session, keyPair, path: "/v1/me" }).catch(() => ({ status: 0 })),
     readConsentRow(ctx).catch(() => ({ status: 0 })),
+    // Account › Brand's row, as the iPad's `BrandRow`: shown once the read gives its title; a read that fails shows none.
+    cloudGetText({ ...ctx, path: "/v1/brand" }).catch(() => ({ status: 0 })),
   ]);
   if (left) return;
   if (await watch.read(m.status, session.token)) return;
   me = m.status === 200 ? readMe(m.data) : null;
   consent = c.row;
+  brand = b.status === 200 ? await readBrand(b.text) : undefined;
+  if (left) return;
   redraw();
+}
+
+/**
+ * Account › Brand, read only, as the iPad's `BrandView`: the kit as Settings read it, drawn only as signed (brandkit.js),
+ * and its logo once its bytes, read from the signed hash's own path on tafs cloud, hash to it. Changing and signing a kit
+ * are a phone's, with Face ID: the page has no edit row.
+ */
+async function showBrand(brand) {
+  stopChat();
+  const session = watch.get();
+  let left = false, logo;
+  stopChat = () => { left = true; };
+  choose("account");
+  const redraw = () => { if (!left) draw(brandKitView({ w, brand, logo, onBack: () => { stopChat(); showSettings(); } })); };
+  redraw();
+  const sha = brand.kit?.logo?.sha256, path = logoPath(sha);
+  if (!path) return;
+  const r = await cloudGetBytes({ fetch, base: hosts.cloud, session, path, lang, timeZone }).catch(() => ({ status: 0 }));
+  if (left || (await watch.read(r.status, session.token))) return;
+  logo = r.status === 200 ? await logoDataURL(r.bytes, sha) : undefined;
+  if (logo) redraw();
 }
 
 /**
@@ -726,7 +765,7 @@ async function showApps() {
   let page = null, note, loading = true, query = "", left = false, asked = 0;
   stopChat = () => { left = true; };
   choose("connectApps");
-  const redraw = () => draw(appsView({ w, page, note, loading, query, onBack: showSettings,
+  const redraw = () => draw(appsView({ w, page, note, loading, query, hasTafs: (side.home?.tafs ?? []).some((t) => t.id),
     onSearch: (q) => { query = q.trim(); page = null; load(); }, onMore: () => load(page?.next), onRetry: () => load(),
     onAsk: (app) => showChat(null, { fresh: true, draft: app ? w("connect.apps.ask_coach_first_message", { app: app.name }) : undefined }) }));
   // Each read answers only the search it was asked for: a newer one wins.
@@ -1177,6 +1216,68 @@ function showConsentFromSettings(screen, redraw, keep) {
  * Needs you: KIFF's held calls, read again after every refusal (KIFF's list is the truth, not the screen's), with each
  * card's time left drawn every second. Refuse asks first, then the device key signs it.
  */
+/**
+ * Your brief, the sidebar's first screen as the iPad's (`HomeSplitView` › `BriefView`): `GET /v1/brief`, drawn when tafs
+ * cloud serves one; without one (or one that doesn't read), Needs you, as the iPad's fallback. An answer opens where it
+ * lives (`briefDestination`); Later puts a decision off to the next brief (`POST /v1/brief/decisions/{id}/later`); the next
+ * move opens Coach with its words for someone who may use Coach. Nothing is signed or approved from here.
+ */
+async function showBrief() {
+  stopChat();
+  choose("needsYou");
+  const session = watch.get();
+  const ctx = { fetch, base: hosts.cloud, session, lang, timeZone };
+  let left = false;
+  stopChat = () => { left = true; };
+  const shared = { title: w("brief.title"), decisions: w("brief.decisions"), done: w("brief.done"), nextMove: w("brief.next_move"),
+    recommends: w("brief.recommends"), meanwhile: w("brief.meanwhile"), urgent: w("brief.urgent") };
+  const x = { label: null, setAside: new Set(), busy: new Set(), moveDismissed: false, note: undefined };
+  let b;
+  const tafOf = (id) => (side.home?.tafs ?? []).find((t) => t.id === id);
+  const redraw = () => {
+    if (left || !b) return;
+    const focused = document.activeElement?.id;
+    draw(briefView({ w, b, x, tafOf, on }));
+    if (focused) document.getElementById(focused)?.focus();
+  };
+  const read = async () => {
+    const r = await cloudGet({ ...ctx, path: briefPath(x.label) }).catch(() => ({ status: 0 }));
+    if (left) return false;
+    if (r.status === 401 && (await watch.read(401, session.token))) return false;
+    const read = r.status === 200 ? readBrief(r.data, shared) : undefined;
+    // The sidebar's row takes the brief's word (or loses it), drawn again only when it changes.
+    const tab = read?.words.title;
+    if (side.briefTab !== tab) { side.briefTab = tab; drawSide(); }
+    if (!read) return false;
+    b = read;
+    redraw();
+    return true;
+  };
+  const on = {
+    label: async (id) => { x.label = id; x.setAside = new Set(); await read(); },
+    answer: (d) => {
+      const to = briefDestination(d);
+      if (to.taf) { const t = tafOf(to.taf); if (t) return sideActions.taf(t); return showNeedsYou(); }
+      return to.screen === "connectApps" ? showApps() : showNeedsYou();
+    },
+    later: async (d) => {
+      if (d.urgent || !d.later) return;
+      x.busy.add(d.id); x.note = undefined; redraw();
+      const r = await cloudSend({ ...ctx, method: "POST", path: `/v1/brief/decisions/${escaped(d.id)}/later`, body: {} }).catch(() => ({ status: 0 }));
+      if (left) return;
+      x.busy.delete(d.id);
+      // Set aside only once tafs cloud has moved it; else it stays, to answer or try again.
+      if (r.status === 200) x.setAside.add(d.id);
+      else x.note = r.status ? refusalWords(r.status, r.data, w) : w("error.offline");
+      redraw();
+    },
+    startMove: (move) => { x.moveDismissed = true; if (mayUseCoach(side.access, side.capabilities)) showChat(null, { fresh: true, draft: move.words }); else redraw(); },
+    dismissMove: () => { x.moveDismissed = true; redraw(); },
+    needsYou: () => showNeedsYou(),
+  };
+  if (!(await read())) { if (!left) showNeedsYou(); }
+}
+
 async function showNeedsYou() {
   stopChat();
   choose("needsYou");
@@ -1351,7 +1452,7 @@ const runsNow = new Map();
  * old thread shown, and the first message starts a chat (`new_chat`), which the page then follows. `draft` is a first
  * message written in the box for the person to change or send; nothing is sent for them.
  */
-async function showChat(taf, { draft, fresh = false } = {}) {
+async function showChat(taf, { draft, fresh = false, improving: improvingTaf } = {}) {
   stopChat();
   choose(taf ? { taf: taf.id } : "coach");
   const session = watch.get();
@@ -1536,6 +1637,14 @@ async function showChat(taf, { draft, fresh = false } = {}) {
   };
   // Which Coach chat is on show: a new conversation until its first message names one, else the live one.
   let view = !taf && fresh ? FRESH : null;
+  // Improve in Coach (the iPad's `improveTaf`): a new Coach chat on this taf, its first message sent to tafs cloud's
+  // `POST /v1/tafs/{id}/improve`, which puts the taf's job, Card and latest calls before the words; then it goes on as any.
+  let improving = !taf && fresh ? improvingTaf : undefined;
+  const improveIntro = () => h("section", { class: "improve-start", id: "improve-start" },
+    h("h2", { class: "improve-title" }, w("coach.improve_taf", { taf: improving.name })),
+    h("p", { class: "soft improve-line" }, w("coach.improve_line", { name: improving.name })),
+    ["coach.improve.how_is_it_going", "coach.improve.why_refused", "coach.improve.cant_find_work"].map((k, i) =>
+      h("button", { class: "improve-example", id: `improve-example-${i}`, disabled: sending, onclick: () => onSend(w(k)) }, w(k))));
   // What the person is typing survives every redraw (a read every few seconds): its words, where the caret is, and focus.
   const redraw = () => {
     const box = document.getElementById("message");
@@ -1546,7 +1655,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     const caret = document.activeElement?.tagName === "INPUT" ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
     const focusedCard = document.activeElement?.getAttribute?.("data-card");
     if (consent) consent.keys.redrawing = true;
-    const chatEl = chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start: startArea(), embedded: Boolean(taf), held: taf ? heldHere : undefined,
+    const chatEl = chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start: startArea(), intro: improving ? improveIntro() : undefined, embedded: Boolean(taf), held: taf ? heldHere : undefined,
       coachCards: taf ? undefined : { planOpen, onPlan: () => { planOpen = !planOpen; redraw(); }, openTaf: listedTaf, drafts, grants, tafName: listedName, questions } });
     draw(...[taf ? tafPageDrawn(chatEl) : chatEl, consentDrawn()].filter(Boolean));
     if (taf) watchMore();
@@ -1611,6 +1720,28 @@ async function showChat(taf, { draft, fresh = false } = {}) {
   const why = (r) => (r.status === 200 ? w("error.ours") : r.status ? refusalWords(r.status, r.data, w) : w("error.offline"));
   const signedOut = async (r) => r.status === 401 && (await watch.read(401, session.token));
   let asked = 0, moreBusy = false, observer;
+  // Its Setup as read when that tab opens (docs/web.md, "A taf's page"): its whole job from the tafs list, and its setup's view.
+  const setup = {};
+  let setupAsked = 0;
+  const loadSetup = async () => {
+    const mine = ++setupAsked;
+    // Improve in Coach shows only for someone who may use Coach (the iPad's `mayUseCoach`), as Home's Hand it off.
+    setup.mayUseCoach = mayUseCoach(side.access, side.capabilities);
+    // This browser's proof for planque's grants read, the one request tafs cloud forwards it to, so its connected apps read.
+    const proof = await readProof({ base: hosts.planque, tenant: session.tenant, path: grantsPath(session.tenant), keyPair, deviceId: side.me?.deviceId })
+      .catch(() => undefined);
+    const [list, view] = await Promise.all([
+      cloudGet({ ...ctx, path: "/v1/tafs" }).catch(() => ({ status: 0 })),
+      cloudGet({ ...ctx, path: tafPath("/setup"), proof }).catch(() => ({ status: 0 })),
+    ]);
+    if (left || mine !== setupAsked || (await signedOut(list)) || (await signedOut(view))) return;
+    const job = list.status === 200 ? jobOf(list.data, taf.id) : undefined;
+    if (job !== undefined) { setup.job = job; setup.jobFailure = undefined; } else setup.jobFailure = why(list);
+    if (list.status === 200) setup.row = tafRowOf(list.data, taf.id);
+    const read = view.status === 200 ? readTafSetup(view.data) : undefined;
+    if (read) { setup.view = read; setup.viewFailure = undefined; } else setup.viewFailure = why(view);
+    redraw();
+  };
   const loadActivity = async (filter = act.filter) => {
     act.filter = filter;
     const mine = ++asked;
@@ -1619,6 +1750,22 @@ async function showChat(taf, { draft, fresh = false } = {}) {
     const a = r.status === 200 ? readActivity(r.data) : undefined;
     // A filter that didn't read keeps the calls shown, with why; with none shown, the tab says it couldn't load.
     if (a) { act.activity = a; act.activityFailure = undefined; } else act.activityFailure = why(r);
+    redraw();
+  };
+  // What starts it, once Starts when opens (`GET …/knob`); a read that fails says why, with Try again.
+  const loadKnob = async () => {
+    const r = await cloudGet({ ...ctx, path: tafPath("/knob") }).catch(() => ({ status: 0 }));
+    if (left || (await signedOut(r))) return;
+    const k = r.status === 200 ? readKnob(r.data) : undefined;
+    if (k) { setup.knob = k; setup.knobFailure = undefined; } else setup.knobFailure = why(r);
+    redraw();
+  };
+  // Every note, once See all opens them (`?all=true`: the shared notes and this person's own).
+  const loadNotes = async () => {
+    const r = await cloudGet({ ...ctx, path: tafPath("/memory?all=true") }).catch(() => ({ status: 0 }));
+    if (left || (await signedOut(r))) return;
+    const notes = r.status === 200 ? readNotes(r.data) : undefined;
+    if (notes) { setup.notes = notes; setup.notesFailure = undefined; } else setup.notesFailure = why(r);
     redraw();
   };
   // The next page once the list's end shows (`&cursor=`); one that fails says why, and nothing more is asked until Try again.
@@ -1716,7 +1863,7 @@ async function showChat(taf, { draft, fresh = false } = {}) {
       longDate: (d) => new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone }).format(new Date(d)),
     };
     return tafPage({
-      w, taf: t, tabs: ["chat", "activity", "card"], tab: page.tab, chat: chatEl, cards, front: page.front, manages, act,
+      w, taf: t, tabs: ["chat", "activity", "card", "setup"], tab: page.tab, chat: chatEl, cards, front: page.front, manages, act, setup,
       issuedBy: issuer(manages, side.me?.account, w),
       share: manages ? { line: sharedWith(overview.grants[t.agent], overview.groups, overview.people, side.me?.email, w), said: page.said } : undefined,
       counting: page.counting ? cards.find((c) => c.id === page.counting) : undefined,
@@ -1733,6 +1880,8 @@ async function showChat(taf, { draft, fresh = false } = {}) {
           again(`tab-${next}`);
           // Its Activity is read each time the tab opens.
           if (next === "activity") { loadActivity(); loadWork(); loadKept(); }
+          // Its Setup too, each time the tab opens.
+          if (next === "setup") { setup.allNotes = false; setup.notes = undefined; setup.page = undefined; loadSetup(); }
           // Where its halt stands, read when its row shows.
           if (next === "card" && halts(manages, t.state)) readHaltOf(t.id).then(() => { if (!left && page.tab === "card") redraw(); });
         },
@@ -1740,6 +1889,28 @@ async function showChat(taf, { draft, fresh = false } = {}) {
         haltSheet: haltSheetActions(t.id, haltRedraw(() => { if (!left) redraw(); }), "taf-halt"),
         filter: (id) => loadActivity(id),
         activityAgain: () => { act.activityFailure = undefined; loadActivity(); },
+        startsWhen: () => { setup.page = "starts"; setup.attention = underAttention(t); setup.knob = setup.knobFailure = undefined; again("setup-back"); loadKnob(); },
+        improve: () => showChat(null, { fresh: true, improving: { id: t.id, name: t.name } }),
+        resultsGoTo: () => { setup.page = "results"; setup.email = side.me?.email; setup.knob = setup.knobFailure = undefined; again("setup-back"); loadKnob(); },
+        startsAgain: () => { setup.knobFailure = undefined; redraw(); loadKnob(); },
+        setupBack: () => { const from = setup.page === "results" ? "setup-results" : "setup-starts"; setup.page = undefined; again(from); },
+        // Forget, one note per tap, behind its question; the server checks the note is this taf's on this account.
+        forgetAsk: (note) => { setup.forgetting = note; setup.forgetFailure = undefined; again("forget-no"); },
+        forgetCancel: () => { const id = setup.forgetting?.id; setup.forgetting = undefined; redraw(); document.querySelector(`[data-forget="${CSS.escape(id ?? "")}"]`)?.focus(); },
+        forgetConfirm: async () => {
+          const note = setup.forgetting;
+          if (!note) return;
+          setup.forgetting = undefined;
+          redraw();
+          const r = await cloudSend({ ...ctx, method: "DELETE", path: tafPath(`/memory/${escaped(note.id)}`) }).catch(() => ({ status: 0 }));
+          if (left || (await signedOut(r))) return;
+          // A 404 is a note already gone: forgotten all the same.
+          if (r.status === 200 || r.status === 404) setup.notes = (setup.notes ?? []).filter((n) => n.id !== note.id);
+          else setup.forgetFailure = w("taf.memory.not_forgotten", { why: why(r) });
+          redraw();
+        },
+        seeAllNotes: () => { setup.allNotes = true; setup.notes = setup.notesFailure = undefined; redraw(); loadNotes(); },
+        setupAgain: () => { setup.jobFailure = setup.viewFailure = undefined; redraw(); loadSetup(); },
         keptAgain: () => loadKept(),
         // A call KIFF names the taf of opens its sheet, on this taf (the iPad's `SourceActivityRow`).
         openReceipt: (e) => receipts.openReceipt({ ...e.sheet, taf: { id: t.id, name: t.name } }),
@@ -1827,7 +1998,14 @@ async function showChat(taf, { draft, fresh = false } = {}) {
       if (taf && trial) await coach.sendToTrial(taf.id, words);
       else if (sendKind(thread, !taf) === "steer") await coach.steerTaf(taf.id, thread.run, words, id);
       else if (taf) await coach.sendToTaf(taf.id, words, id);
-      else {
+      else if (improving) {
+        const r = await cloudSend({ fetch, base: hosts.cloud, session, method: "POST", path: `/v1/tafs/${escaped(improving.id)}/improve`, body: { text: words }, lang, timeZone })
+          .catch(() => ({ status: 0 }));
+        if (r.status !== 200) throw Object.assign(new Error("improve"), { status: r.status, code: r.data?.code ?? r.data?.error, words: r.data?.words });
+        if (view) view = afterSend(view, r.data);
+        if (view?.fresh) view = null;
+        improving = undefined;
+      } else {
         const answer = await coach.send(words, { clientID: id, ...(view ? sendOptions(view) : {}) });
         // The chat it went into; an answer that names none leaves the live chat on show, never an empty page.
         if (view) view = afterSend(view, answer);

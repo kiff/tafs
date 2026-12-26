@@ -296,8 +296,8 @@ test("Back while Allow is on its way: nothing is sent from Home", async () => {
   const held = new Promise((r) => { release = r; });
   await p.route("**/fake/cloud/v1/me/ai-consent", async (r) => { if (r.request().method() !== "POST") return r.continue(); await held; await r.continue(); });
   await p.click("#consent-allow");
-  // Back itself, under the screen: the screen sits over the page's middle, which the sidebar moved Back under.
-  await p.locator("#back").dispatchEvent("click");
+  // Leaving through the sidebar, under the screen (Coach has no Back, as on the iPad): the screen sits over the page's middle.
+  await p.locator("#side-overview").dispatchEvent("click");
   await p.waitForSelector("tr[data-taf]");
   release();
   await p.waitForTimeout(800);

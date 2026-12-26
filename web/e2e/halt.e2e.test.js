@@ -54,6 +54,8 @@ test("a taf's Halt: its row on the Card tab, Halt now with no key, Halting… th
   await p.waitForSelector(".taf-name");
   await p.click("#tab-card");
   await p.waitForSelector("#taf-halt");
+  // Revoke is signed: where the iPad offers it, the web says where it's done.
+  assert.equal(await p.textContent("#card-revoke-elsewhere"), "To revoke this Card, use a device that can approve.");
   assert.match(await p.textContent("#taf-halt"), /^HaltStop it until you resume$/);
   await p.click("#taf-halt");
   await p.waitForSelector(".sheet.halt");

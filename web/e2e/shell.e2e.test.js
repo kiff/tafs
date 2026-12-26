@@ -132,7 +132,9 @@ test("a sidebar row's words are drawn as text, never as markup", async () => {
   fake.state.holds = [{ ...defaultHolds()[0], title: "<img src=x onerror=alert(1)>Refund" }];
   const { ctx, p } = await signedIn((a) => ({ ...a, tafs: [{ ...a.tafs[0], name: "<script>alert(1)</script>Rae", relevant_now: true }] }));
   assert.match(await p.textContent("[data-side-hold=exc_refund_1] .title"), /^<script>alert\(1\)<\/script>Rae: <img src=x onerror=alert\(1\)>Refund$/);
-  assert.equal(await p.locator("#sidebar img, #sidebar script").count(), 0);
+  // The mascot and the taf stills are the sidebar's own images (web/assets); nothing the rows' words carried became one.
+  assert.equal(await p.locator('#sidebar img[src="x"], #sidebar img[onerror], #sidebar script').count(), 0);
+  assert.ok(await p.locator("#sidebar img").evaluateAll((imgs) => imgs.every((i) => /\/assets\/mascot(-[a-z-]+)?\.png$/.test(i.src))), "every image is the mascot's");
   await ctx.close();
   fake.state.holds = defaultHolds();
 });

@@ -5,11 +5,11 @@
 
 /** The items under the app's name, in the iPad's order; the name itself opens the Overview. */
 export const SCREENS = Object.freeze([
-  { id: "needsYou", key: "needs_you.title" },
-  { id: "record", key: "record.title" },
-  { id: "calendar", key: "calendar.heading" },
-  { id: "usage", key: "usage.title" },
-  { id: "connectApps", key: "connect.apps.title" },
+  { id: "needsYou", key: "needs_you.title", icon: "bell" },
+  { id: "record", key: "record.title", icon: "list" },
+  { id: "calendar", key: "calendar.heading", icon: "calendar" },
+  { id: "usage", key: "usage.title", icon: "chart" },
+  { id: "connectApps", key: "connect.apps.title", icon: "connect" },
 ]);
 
 const DAY = 24 * 60 * 60 * 1000;

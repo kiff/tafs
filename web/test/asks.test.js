@@ -40,7 +40,8 @@ test("each state's line, in the shared words; Ask again only after a decline or 
   assert.equal(askLine({ kind: "declined", phone: "P" }, w).again, true);
   assert.equal(askLine({ kind: "no_answer" }, w).again, true);
   assert.equal(askLine({ kind: "cant" }, w).again, undefined);
-  assert.equal(askLine({ kind: "paused", phone: "P" }, w).again, undefined);
+  // A paused computer is never a dead end: how the pause ends, and Ask again.
+  assert.deepEqual(askLine({ kind: "paused", phone: "P" }, w), { text: "approval.ask_paused(P) approval.ask_paused_how", again: true });
 });
 
 test("an ask KIFF didn't take (one already open, or unavailable) didn't go through, with Ask again; never \"can't approve here\"", () => {

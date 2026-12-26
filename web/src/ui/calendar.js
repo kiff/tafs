@@ -3,13 +3,14 @@
 // the agenda under both. Every word is a Strings key's or tafs cloud's; the web works out no time of its own.
 
 import { h } from "./dom.js";
+import { tafColorClass } from "./tafcolor.js";
+import { icon } from "./brand.js";
 import {
   MODES, NOTHING, countOn, dayHeadingOf, daysShown, eventsIn, eventsOn, hoursCovering, marks, mediumDate, monthGrid,
   partsOf, saysWhy, titleOf, weekOf,
 } from "../calendar.js";
 
-const COLORS = 8;
-const dot = (color, cls = "cal-dot") => h("span", { class: `${cls} c${color % COLORS}`, "aria-hidden": "true" });
+const dot = (color, cls = "cal-dot") => h("span", { class: `${cls} ${tafColorClass(color)}`, "aria-hidden": "true" });
 
 /** What a screen reader says for a chip: "Rae, at 09:00", or "Rae, 108 times from 09:00". */
 const slotLabel = (e, w) => (e.count > 1 ? w.count("calendar.slot_times", e.count, { name: e.name, first: e.time }) : w("calendar.slot_at", { name: e.name, first: e.time }));
@@ -21,7 +22,7 @@ const slotLabel = (e, w) => (e.count > 1 ? w.count("calendar.slot_times", e.coun
 function chip(e, { w, mode, on, listed }) {
   const parts = [dot(e.color), h("span", { class: "cal-name" }, mode === "day" ? `${e.time} · ${e.name}` : e.name),
     e.count > 1 ? h("span", { class: "cal-times" }, w.count("calendar.times", e.count)) : null];
-  const attrs = { class: `cal-chip t${e.color % COLORS}`, "data-event": e.id, "aria-label": slotLabel(e, w), title: e.words || undefined };
+  const attrs = { class: `cal-chip t${tafColorClass(e.color).slice(1)}`, "data-event": e.id, "aria-label": slotLabel(e, w), title: e.words || undefined };
   return listed(e) ? h("button", { ...attrs, type: "button", onclick: () => on.openTaf(e) }, parts) : h("span", attrs, parts);
 }
 
@@ -42,9 +43,10 @@ function monthCard({ w, page, selected, today, on, large, lang }) {
     large && n ? h("span", { class: "cal-count", "aria-hidden": "true" }, String(n)) : null);
   });
   const arrows = large ? null : h("div", { class: "cal-card-head" },
-    h("button", { class: "quiet cal-arrow", type: "button", id: "cal-card-previous", "aria-label": w("calendar.previous_month"), onclick: () => on.month(-1) }, "‹"),
-    h("strong", {}, titleOf("month", selected, w)),
-    h("button", { class: "quiet cal-arrow", type: "button", id: "cal-card-next", "aria-label": w("calendar.next_month"), onclick: () => on.month(1) }, "›"));
+    // As the iPad's navigator: the month's name, then its two chevrons at the end.
+    h("strong", { class: "cal-card-title" }, titleOf("month", selected, w)),
+    h("button", { class: "quiet cal-arrow", type: "button", id: "cal-card-previous", "aria-label": w("calendar.previous_month"), onclick: () => on.month(-1) }, icon("back")),
+    h("button", { class: "quiet cal-arrow", type: "button", id: "cal-card-next", "aria-label": w("calendar.next_month"), onclick: () => on.month(1) }, icon("chevron")));
   return h("div", { class: large ? "cal-month large" : "cal-month", id: large ? "cal-month-view" : "cal-card" }, arrows,
     h("div", { class: "cal-grid" }, names, cells));
 }
@@ -93,14 +95,15 @@ export function calendarView({ w, m, on, listed, lang }) {
   const head = h("div", { class: "cal-head" },
     // Quiet while today is shown.
     h("button", { class: days.includes(today) ? "quiet cal-today shown" : "quiet cal-today", type: "button", id: "cal-today", onclick: on.today }, w("calendar.today")),
-    h("button", { class: "quiet cal-arrow", type: "button", id: "cal-previous", "aria-label": w(prev), onclick: () => on.step(-1) }, "‹"),
-    h("button", { class: "quiet cal-arrow", type: "button", id: "cal-next", "aria-label": w(next), onclick: () => on.step(1) }, "›"),
+    h("button", { class: "quiet cal-arrow", type: "button", id: "cal-previous", "aria-label": w(prev), onclick: () => on.step(-1) }, icon("back")),
+    h("button", { class: "quiet cal-arrow", type: "button", id: "cal-next", "aria-label": w(next), onclick: () => on.step(1) }, icon("chevron")),
     h("h2", { class: "cal-title", id: "cal-title" }, titleOf(mode, selected, w)),
     // The day shown, as the iPad's date pill, in the browser's own picker, which chooses another.
     h("label", { class: "cal-date", title: mediumDate(selected, lang) },
       h("input", { type: "date", id: "cal-date", value: selected, "aria-label": w("calendar.choose_date"), onchange: (e) => { if (e.target.value) on.go(e.target.value); } })));
-  const modes = h("div", { class: "chips cal-modes", role: "group", "aria-label": w("calendar.view_picker"), id: "cal-modes" },
-    MODES.map((x) => h("button", { class: "chip", type: "button", "data-mode": x, "aria-pressed": x === mode ? "true" : "false", onclick: () => on.mode(x) }, w(`calendar.mode.${x}`))));
+  // Day / Week / Month as the iPad's segmented control (its thumb on the one shown), at most 320 wide.
+  const modes = h("div", { class: "seg cal-modes", role: "group", "aria-label": w("calendar.view_picker"), id: "cal-modes" },
+    MODES.map((x) => h("button", { type: "button", "data-mode": x, "aria-pressed": x === mode ? "true" : "false", onclick: () => on.mode(x) }, w(`calendar.mode.${x}`))));
   let body;
   if (m.state === "unread") {
     body = [h("div", { role: "alert", id: "cal-unread" }, h("p", { class: "no" }, h("strong", {}, w("home.couldnt_load_from_kiff"))), h("p", { class: "soft" }, m.why)),
@@ -117,7 +120,8 @@ export function calendarView({ w, m, on, listed, lang }) {
     ];
   }
   return h("main", { class: "calendar" },
-    h("header", { class: "top" }, h("h1", {}, w("calendar.heading"))),
+    // Its title in the bar, inline and centred, as the iPad's `.navigationBarTitleDisplayMode(.inline)`.
+    h("header", { class: "top chat-bar" }, h("h1", { class: "chat-title" }, w("calendar.heading"))),
     h("div", { class: "cal-wide" },
       monthCard({ w, page, selected, today, on, large: false, lang }),
       h("div", { class: "cal-main" }, head, modes, body)),

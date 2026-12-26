@@ -29,6 +29,14 @@ export function defaultHolds() {
  * A taf's work (`GET /v1/tafs/{id}/work`) in tafs cloud's shape (runtime/src/cloud/work.ts; it has no contract file): a run
  * that needs the person, a skipped firing, and a run whose door reply wasn't sent, with the oldest case past its promise.
  */
+/** A taf's two notes, newest first, as tafs cloud sends them. */
+export function defaultNotes() {
+  return [
+    { id: "n-2", path: "/customers/regulars.md", content: "Customers who write every week get a reply the same morning.", updated_at: "2026-11-01T10:17:00.000Z" },
+    { id: "n-1", path: "/how-you-like-it.md", content: "You'd rather I explain a decision in one line than in a paragraph.", updated_at: "2026-11-01T09:17:00.000Z" },
+  ];
+}
+
 export function defaultWork() {
   return {
     time_zone: "Europe/Paris",
@@ -484,6 +492,21 @@ export function handler(state) {
     }
     // tafs cloud's chats: Coach's from its contract, a taf's starting with a question its run waits on the person with.
     if (p.startsWith("/fake/cloud/v1/") && p !== "/fake/cloud/v1/home" && !state.sessions.has(bearer)) return json(res, 401, { error: "unauthorized" });
+    // Your brief (`GET /v1/brief?label=`): a test's own (`brief`), else none (404), so Needs you shows as before; Later
+    // (`POST …/decisions/{id}/later`) is kept in `sent`, refused 409 for an urgent one.
+    if (p === "/fake/cloud/v1/brief" && req.method === "GET") {
+      state.sent?.push({ route: "brief", label: url.searchParams.get("label") });
+      return state.brief ? json(res, 200, state.brief) : json(res, 404, { error: "not_found" });
+    }
+    const laterOf = /^\/fake\/cloud\/v1\/brief\/decisions\/([^/]+)\/later$/.exec(p);
+    if (laterOf && req.method === "POST") {
+      const id = decodeURIComponent(laterOf[1]);
+      state.sent?.push({ route: "later", id });
+      const d = state.brief?.decisions?.find((x) => x.id === id);
+      if (!d) return json(res, 404, { error: "not_found" });
+      if (d.urgent) return json(res, 409, { error: "urgent", code: "urgent" });
+      return json(res, 200, { id, until: state.brief.next_at ?? "2026-11-01T17:00:00.000Z" });
+    }
     // The gallery and the balance the sidebar reads; a test that sets either to null gets a tafs cloud without it (404).
     if (p === "/fake/cloud/v1/recipes/gallery" && req.method === "GET") {
       if (!state.gallery) return json(res, 404, { error: "not_found" });
@@ -534,6 +557,17 @@ export function handler(state) {
     }
     if (p === "/fake/cloud/v1/usage/balance" && req.method === "GET") {
       return state.balance ? json(res, 200, state.balance) : json(res, 404, { error: "not_found" });
+    }
+    // Account › Brand: the account's signed kit, as its contract (named links), or `state.brand` as a test sets it. The
+    // logo is read only at its signed hash's path; the contract's kit has none, so a logo read is a 404.
+    if (p === "/fake/cloud/v1/brand" && req.method === "GET") {
+      return json(res, 200, state.brand ?? JSON.parse(await readFile(path.join(ROOT, "contracts", "brand-kit-v2.json"), "utf8")).answer);
+    }
+    if (/^\/fake\/cloud\/v1\/brand\/logo\/[0-9a-f]{64}$/.test(p) && req.method === "GET") {
+      // `state.brandLogo`: the bytes served at any logo path, as a test sets them (other bytes than the signed ones, too).
+      if (!state.brandLogo) return json(res, 404, { error: "not_found" });
+      res.writeHead(200, { "content-type": "image/png", "content-length": state.brandLogo.length });
+      return res.end(state.brandLogo);
     }
     // Setup: Coach, or with `state.noCoach` the first start tafs cloud builds for an account with none, from its contract.
     if (p === "/fake/cloud/v1/setup") {
@@ -599,6 +633,8 @@ export function handler(state) {
         await new Promise((r) => setTimeout(r, 800));
         return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", "connect-apps.json"), "utf8")).answer);
       }
+      // A capture may serve another answer of tafs cloud's for the first page: the store's sample, which the iPad's shows.
+      if (state.appsAnswer && !q.get("cursor") && !(q.get("q") ?? "").trim()) return json(res, 200, structuredClone(state.appsAnswer));
       const file = q.get("cursor") ? (q.get("provider") === "p" && q.get("cursor") === "cur_2" ? "connect-apps-next.json" : null) : (q.get("q") ?? "").trim() ? "connect-apps-search.json" : "connect-apps.json";
       if (!file) return json(res, 400, { error: "bad_cursor" });
       return json(res, 200, JSON.parse(await readFile(path.join(ROOT, "contracts", file), "utf8")).answer);
@@ -721,6 +757,68 @@ export function handler(state) {
         return json(res, 200, { halt: state.halts[key] });
       }
       return json(res, 404, { error: "not found" });
+    }
+    // The account's tafs (`GET /v1/tafs`) and a taf's Setup (`GET /v1/tafs/{id}/setup`): tafs cloud's contracts, or a test's
+    // own (`tafsList`, `setups[id]`); null answers 503. Each read kept in `sent`.
+    if (p === "/fake/cloud/v1/tafs" && req.method === "GET") {
+      state.sent.push({ route: "tafs" });
+      if (state.tafsList === null) return json(res, 503, { error: "unavailable" });
+      return json(res, 200, state.tafsList ?? JSON.parse(await readFile(path.join(ROOT, "contracts", "tafs.json"), "utf8")).answer);
+    }
+    const setupOf = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/setup$/.exec(p);
+    if (setupOf && req.method === "GET") {
+      const id = decodeURIComponent(setupOf[1]);
+      state.sent.push({ id, route: "setup" });
+      const own = state.setups?.[id];
+      if (own === null) return json(res, 503, { error: "unavailable" });
+      // As tafs cloud: its connections only with this device's planque proof, else its words saying so and none.
+      const proved = Boolean(req.headers["planque-device-signature"]);
+      state.sent.push({ id, route: "setup-proof", proved });
+      if (own) return json(res, 200, proved ? own : { ...own, connections: [], connections_error: "Connect this device to read its connected apps" });
+      const answer = JSON.parse(await readFile(path.join(ROOT, "contracts", proved ? "taf-setup-connected.json" : "taf-setup.json"), "utf8")).answer;
+      return json(res, 200, proved ? answer : { ...answer, connections: [], connections_error: "Connect this device to read its connected apps" });
+    }
+    // Improve in Coach (`POST /v1/tafs/{id}/improve` with `{text}`): a new Coach conversation on the taf, kept in `sent`.
+    const improveOf = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/improve$/.exec(p);
+    if (improveOf && req.method === "POST") {
+      const b = JSON.parse(raw || "{}");
+      state.sent.push({ id: decodeURIComponent(improveOf[1]), route: "improve", text: b.text });
+      if (typeof b.text !== "string" || !b.text.trim()) return json(res, 400, { error: "text is required" });
+      return json(res, 200, { session: "s_improve", new_session: true, message: { id: "m_improve" } });
+    }
+    // What starts it (`GET /v1/tafs/{id}/knob`): a test's own (`knobs[id]`), else a schedule and an app event; null answers 503.
+    const knobOf = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/knob$/.exec(p);
+    if (knobOf && req.method === "GET") {
+      const id = decodeURIComponent(knobOf[1]);
+      state.sent.push({ id, route: "knob" });
+      const own = state.knobs?.[id];
+      if (own === null) return json(res, 503, { error: "unavailable" });
+      return json(res, 200, own ?? { wakes: [
+        { id: "trg_schedule_1", kind: "schedule", label: "Weekdays 09:00", words: "Every weekday at 09:00", on: true },
+        { id: "trg_event_1", kind: "app_event", label: "New ticket", words: "When a ticket comes in on Zendesk", on: true },
+        { id: "trg_follow_1", kind: "follow_up", label: "Check again", words: "Check ticket #4825 again", expires: "2026-11-04T09:00:00.000Z", on: true },
+      ], results: [
+        { id: "res_door_reply", place: "door_reply", label: "Reply to the sender", words: "", on: true },
+        { id: "res_notion", place: "notion", label: "A row in Notion", words: "Each answered ticket, in the Support log", on: true },
+      ], setting: { wakes: [], busy: "skip", results: [] } });
+    }
+    // Forget (`DELETE /v1/tafs/{id}/memory/{note}`): that note goes from the taf's notes; `forgetFails` answers 503 instead.
+    const forget = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/memory\/([^/]+)$/.exec(p);
+    if (forget && req.method === "DELETE") {
+      const id = decodeURIComponent(forget[1]), note = decodeURIComponent(forget[2]);
+      state.sent.push({ id, route: "forget", note });
+      if (state.forgetFails) return json(res, 503, { error: "unavailable" });
+      state.notes = { ...state.notes, [id]: (state.notes?.[id] ?? defaultNotes()).filter((n) => n.id !== note) };
+      return json(res, 200, { forgotten: note });
+    }
+    // Its notes (`GET /v1/tafs/{id}/memory`, `?all=true` from See all): a test's own (`notes[id]`), else two; null answers 503.
+    const notesOf = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/memory$/.exec(p);
+    if (notesOf && req.method === "GET") {
+      const id = decodeURIComponent(notesOf[1]);
+      state.sent.push({ id, route: "memory", query: Object.fromEntries(url.searchParams) });
+      const own = state.notes?.[id];
+      if (own === null) return json(res, 503, { error: "unavailable" });
+      return json(res, 200, { notes: own ?? defaultNotes() });
     }
     // A taf's Activity tab: its calls, its work and the runs it kept; Run now, Answer within and Send again, each kept in `sent`.
     const tab = /^\/fake\/cloud\/v1\/tafs\/([^/]+)\/(activity|work|work\/runs|run|promise|requests\/([^/]+)\/deliveries\/([^/]+)\/send)$/.exec(p);
