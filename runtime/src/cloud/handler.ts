@@ -5764,6 +5764,12 @@ function waitsForYes(taf: Taf, versions: AgentVersion[] | undefined, n: number):
   return live !== undefined && !!v && !versionDraft(taf, v) && !dialAlone(taf, n);
 }
 
+/** The newest version that waits for its person's yes, whatever it changes: the one whose card in the chat holds it. */
+function pendingVersion(taf: Taf, versions: AgentVersion[] | undefined): number | undefined {
+  const all = versions?.map((v) => v.n) ?? Object.keys(taf.knobs ?? {}).map(Number);
+  return all.filter((n) => waitsForYes(taf, versions, n)).sort((a, b) => b - a)[0];
+}
+
 /** Whether the card of a version made from Coach's words carries its yes, or says that it's live: not where its Cards are signed too, nor once its person went back from it. */
 function yesOnCard(taf: Taf, versions: AgentVersion[] | undefined, n: number): boolean {
   const live = versions?.find((v) => v.live)?.n;
@@ -11351,8 +11357,7 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
   const followUps = await deps.agents.listSchedules(me.tenantID, taf.id)
     .then((all) => all.filter((s) => s.follow_up && s.id.startsWith("fu-") && s.enabled && s.at && Date.parse(s.at) > now.getTime()), () => []);
   // The newest version that waits for the owner, whatever it changes: the card in the chat draws its yes from here.
-  const newer = versions?.map((v) => v.n) ?? Object.keys(taf.knobs ?? {}).map(Number);
-  const pending = newer.filter((n) => waitsForYes(taf, versions, n)).sort((a, b) => b - a)[0];
+  const pending = pendingVersion(taf, versions);
   // ?version=N shows a dial change not yet live, so the next − or + builds on it instead of on the live dial.
   const asked = new URLSearchParams(event.rawQueryString ?? "").get("version");
   const shown = asked !== null ? Number(asked) : undefined;
@@ -13432,9 +13437,10 @@ function ownerKey(me: KIFFIdentity): string {
  * this taf), else their live one, which kiff/agents picks. kiff/agents keeps
  * each person's flood guard too: past it, the message is 429.
  *
- * A Coach chat that already handed a taf over is finished: a message to it starts a new chat, so a new job never goes on
- * under the last one's plan ("Done · 4 of 4") or its name in Needs you. Only for an app that says it follows the new
- * chat (`new_chat_after_handover: true`); the run's `session` event names it (`new_session: true`).
+ * A Coach chat that already handed a taf over is finished, once nothing in it waits for its person: a message to it starts
+ * a new chat, so a new job never goes on under the last one's plan ("Done · 4 of 4") or its name in Needs you. While a card
+ * waits there, what they write is about that card, so it goes where Coach has it. Only for an app that says it follows the
+ * new chat (`new_chat_after_handover: true`); the run's `session` event names it (`new_session: true`).
  */
 async function chatAt(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<RunAt> {
   const [at, to] = await Promise.all([chatChosen(event, me, taf, deps), deliveredTo(me.tenantID, taf, deps)]);
@@ -13456,7 +13462,7 @@ async function chatChosen(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: De
   const chosen = str(body.session).trim();
   if (chosen) {
     const own = await ownChat(me, taf, chosen, deps);
-    if (taf.job === SETUP_JOB && body.new_chat_after_handover === true && await handedOverIn(me, own.id, deps)) {
+    if (taf.job === SETUP_JOB && body.new_chat_after_handover === true && await finishedChat(me, own.id, deps)) {
       console.log(JSON.stringify({ event: "coach_new_chat_after_handover", tenant: me.tenantID }));
       return granted(event, taf.kiffAgent, { requester: member(me) }, deps);
     }
@@ -13465,10 +13471,52 @@ async function chatChosen(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: De
   return granted(event, taf.kiffAgent, { requester: member(me), live: true }, deps);
 }
 
-/** Whether a Coach chat handed a taf over: a result card tafs cloud answered with the taf it made. A read that fails says no. */
-async function handedOverIn(me: KIFFIdentity, session: string, deps: Deps): Promise<boolean> {
+/**
+ * Whether a Coach chat is finished: it handed a taf over (a result card tafs cloud answered with the taf it made), and
+ * nothing in it waits for its person any more. A read that fails says no, and the chat goes on.
+ */
+async function finishedChat(me: KIFFIdentity, session: string, deps: Deps): Promise<boolean> {
   const read = await deps.agents.session(me.tenantID, session, ownerKey(me)).catch(() => undefined);
-  return handedOver(read?.events ?? []);
+  if (!read || !handedOver(read.events)) return false;
+  try {
+    return !(await waitsInChat(me, session, read.events, deps));
+  } catch (err) {
+    console.error("what waits in a chat not read:", errorKind(err));
+    return false;
+  }
+}
+
+/**
+ * Whether something in a Coach chat waits for its person, by what kiff/agents and the taf's versions say and never by the
+ * words: a card or a held call that a run of the chat is paused on, not yet run out, or a change made there whose yes is
+ * still asked. A change made since in another chat takes that yes with it.
+ */
+async function waitsInChat(me: KIFFIdentity, session: string, events: SessionEvent[], deps: Deps): Promise<boolean> {
+  const { runs, whole } = await deps.agents.pausedRuns(me.tenantID);
+  const now = nowOf(deps).getTime();
+  const here = await notEndedHere(deps, me.tenantID, runs.filter((r) => r.session === session));
+  if (!whole || here.some((r) => r.requirements?.some((q) => !q.answered && q.kind !== "event" && !(Date.parse(q.expires) <= now)))) return true;
+  const made = changesMadeIn(events);
+  if (!made.length) return false;
+  const tafs = await deps.tafs.list(me.tenantID);
+  return (await Promise.all(made.map(async ({ of, version }) => {
+    const taf = tafs.find((t) => t.id === of || t.kiffAgent === of);
+    return !!taf && pendingVersion(taf, (await deps.agents.versions(me.tenantID, taf.id)).versions) === version;
+  }))).includes(true);
+}
+
+/** The changes a chat's events show were made there: each version, with its taf's id or its agent's. */
+function changesMadeIn(events: SessionEvent[]): Array<{ of: string; version: number }> {
+  const out: Array<{ of: string; version: number }> = [], results = new Map<string, string>();
+  for (const e of events) {
+    const b = (e.body ?? {}) as { id?: unknown; type?: unknown; tool?: unknown; text?: unknown; version?: unknown; taf_id?: unknown; taf?: { improves?: unknown; agent?: unknown }; answer?: { version?: unknown } };
+    const drafted = e.kind === "tool_result" && (b.tool === "taf_dial" || b.tool === "taf_results") ? knobCardOf(b.text) : undefined;
+    if (drafted) out.push({ of: drafted.taf_id, version: drafted.version });
+    if (e.kind === "component" && b.type === "knob") out.push({ of: str(b.taf_id), version: Number(b.version) });
+    if (e.kind === "component" && b.type === "result") results.set(`${e.run}#${b.id}`, str(b.taf?.improves) || str(b.taf?.agent));
+    if (e.kind === "answered" && b.type === "result" && typeof b.answer?.version === "number") out.push({ of: results.get(`${e.run}#${b.id}`) ?? "", version: b.answer.version });
+  }
+  return out.filter((c) => c.of && c.version > 0);
 }
 
 /** A chat's events show a hand-over: an answered result card whose answer names the taf made. */

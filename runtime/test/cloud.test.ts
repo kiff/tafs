@@ -13359,6 +13359,88 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.calls.at(-1)).toMatch(new RegExp(`^startRun ${COACH} new`));
   });
 
+  /** A Coach chat that made a taf before, and a message to it from an app that follows the new chat: where it went. */
+  async function handedOverBefore() {
+    const w = world(), said: string[] = [];
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const first = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "A weekly summary of my sent emails", new_chat: true } });
+    const chat = first.body.session as string;
+    w.agents.events.set(chat, w.agents.events.get(chat) ?? []);
+    const happened = (kind: string, body: Record<string, unknown>) => {
+      const all = w.agents.events.get(chat)!;
+      all.push({ session: chat, run: "r_x", seq: all.length + 1, time: w.now.toISOString(), kind, body } as never);
+    };
+    happened("answered", { id: "res1", type: "result", answer: { taf_id: "taf_9" }, answered_by: "tafs cloud" });
+    const goesOn = async () => {
+      const text = `Leave it as it is, at 08:00 (${said.push("said")})`;
+      const sent = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text, session: chat, new_chat_after_handover: true } });
+      expect(sent.status).toBe(200);
+      return sent.body.session === chat;
+    };
+    return { w, chat, happened, goesOn };
+  }
+
+  it("keeps a chat that handed a taf over open while a card waits in it: what's written there reaches it", async () => {
+    const { w, chat, goesOn } = await handedOverBefore();
+    const expires = new Date(w.now.getTime() + 3600_000).toISOString();
+    const waits = (id: string, type: string, session = chat) => {
+      const q = { call_id: `c_${id}`, tool: "show", operation: "", expires, kind: "card", answered: false, input: { type, id } };
+      w.agents.runs.push({ ...w.agents.runs[0]!, id: `r_${id}`, session, status: "PAUSED", requirements: [q] } as never);
+      return q;
+    };
+    // A card in another chat holds that one, and not this.
+    waits("s0", "sign_in", "ses_other");
+    expect(await goesOn()).toBe(false);
+    // Two cards wait here: until the last of them is answered, the chat is theirs.
+    const approval = waits("a1", "approval"), question = waits("q1", "questions");
+    expect(await goesOn()).toBe(true);
+    question.answered = true;
+    expect(await goesOn()).toBe(true);
+    approval.answered = true;
+    expect(await goesOn()).toBe(false);
+    // One that ran out waits for nobody.
+    waits("a2", "approval").expires = new Date(w.now.getTime() - 1000).toISOString();
+    expect(await goesOn()).toBe(false);
+  });
+
+  it("keeps a chat that handed a taf over open while a change made in it waits for its yes, and no longer", async () => {
+    const { w, chat, happened, goesOn } = await handedOverBefore();
+    const rae = () => w.tafs.held.get(`t_acme#${RAE}`)!;
+    const n = (await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token: "ana", body: { note: "Later", instructions: "Read the sent mail at 07:30.", tools: [] } })).body.version as number;
+    expect(n).toBeGreaterThan(1);
+    expect(await goesOn()).toBe(false);
+    happened("tool_result", { tool: "taf_dial", text: JSON.stringify({ taf_id: RAE, version: n }) });
+    expect(await goesOn()).toBe(true);
+    // One made from a result of Coach's holds its chat too.
+    w.agents.events.set(chat, w.agents.events.get(chat)!.filter((e) => e.kind !== "tool_result"));
+    happened("component", { id: "res2", type: "result", taf: { improves: RAE } });
+    expect(await goesOn()).toBe(false);
+    happened("answered", { id: "res2", type: "result", answer: { version: n }, answered_by: "tafs cloud" });
+    expect(await goesOn()).toBe(true);
+    // Turned down: nothing waits there any more.
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae(), withdrawn: [n] });
+    expect(await goesOn()).toBe(false);
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae(), withdrawn: [] });
+    expect(await goesOn()).toBe(true);
+    // Live: its yes was given.
+    const versions = w.agents.versions.get(`t_acme|${RAE}`)!;
+    for (const v of versions) v.live = v.n === n;
+    expect(await goesOn()).toBe(false);
+  });
+
+  it("leaves a message in the chat it was written in while what waits there can't be read", async () => {
+    const { w, goesOn } = await handedOverBefore();
+    const read = w.agents.api.pausedRuns;
+    w.agents.api.pausedRuns = async () => { throw new Error("down"); };
+    expect(await goesOn()).toBe(true);
+    // A list that isn't whole says nothing of what it left out.
+    w.agents.api.pausedRuns = async (...a) => ({ ...(await read(...a)), whole: false });
+    expect(await goesOn()).toBe(true);
+    w.agents.api.pausedRuns = read;
+    expect(await goesOn()).toBe(false);
+  });
+
   // The Coach skills design: tafs cloud names the skills a conversation loads, by its entry point before
   // the first turn (way 1) and by the tool when it is used (way 2); never the model, never a tool's answer.
   it("loads a new Coach conversation's skills by how it opened, and an existing session keeps its own", async () => {
