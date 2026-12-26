@@ -101,7 +101,7 @@
   "door.do_it.title": "Povejte {taf}, kaj naj naredi",
   "door.do_it.title_your_taf": "Povejte svojemu tafu, kaj naj naredi",
   "door.do_it_button": "Naredi",
-  "door.door_dial": "Številčnica vrat",
+  "door.door_dial": "Vrata",
   "door.door_removed": "Ta vrata so bila odstranjena.",
   "door.doors_turn_pick_press_open": "Vrata · zavrtite za izbiro, pritisnite za odpiranje",
   "door.footer": "Na vrata lahko piše vsakdo. Samo ljudje, ki jih seznanite, lahko {taf} dajo delo, o ostalem pa odloča njegova Card.",

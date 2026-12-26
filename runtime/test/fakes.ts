@@ -80,6 +80,11 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   };
   const agents = new Map<string, AgentDefinition>();
   const schedules = new Map<string, Schedule>();
+  // A schedule as kiff/agents answers it: it leaves an empty kind, cron or zone out (schedule/schedule.go, omitempty), so one for one date has no cron at all.
+  const answered = (s: Schedule): Schedule => {
+    const { kind, cron, time_zone, ...rest } = s;
+    return { ...rest, ...(kind ? { kind } : {}), ...(cron ? { cron } : {}), ...(time_zone ? { time_zone } : {}) };
+  };
   const runs: Array<Run & { tenant: string }> = [];
   const sessions: Array<Session & { tenant: string }> = [];
   const events = new Map<string, SessionEvent[]>();
@@ -243,16 +248,17 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   /** Each agent's open trial (kiff/tafs#173), as kiff/agents keeps it. */
   const trials = new Map<string, Trial>();
   /** Halts by agent, "" for the account itself. */
-  const halts = new Map<string, { on: boolean; at: string }>();
+  const halts = new Map<string, { on: boolean; at: string; last?: string }>();
   /** Reads an agent surely hasn't, as kiff/agents' check-tool answers them (no_tool), by agent; "*" for one it can't read. */
   const missingTools = new Map<string, Set<string>>();
-  /** The first looks made, and how the next ones go (an answered look when there is none). */
-  const looks: { made: Look[]; answers: Looked[] } = { made: [], answers: [] };
+  /** The first looks made, and how the next ones go: an answered look when there is none, and an error is thrown. */
+  const looks: { made: Look[]; answers: Array<Looked | Error> } = { made: [], answers: [] };
   const halted = (tenant: string, agent?: string) => {
     const own = agent ? halts.get(k(tenant, agent)) : undefined;
     const all = halts.get(k(tenant, ""));
     const at = [own?.at, all?.at].filter(Boolean).sort().at(-1);
-    return { ...(agent ? { agent } : {}), halted: Boolean(own?.on || all?.on), own: Boolean(own?.on), tenant: Boolean(all?.on), ...(at ? { halted_at: at } : {}) };
+    return { ...(agent ? { agent } : {}), halted: Boolean(own?.on || all?.on), own: Boolean(own?.on), tenant: Boolean(all?.on), ...(at ? { halted_at: at } : {}),
+      ...(own ? { own_last_halted_at: own.last ?? own.at } : {}), ...(all ? { tenant_last_halted_at: all.last ?? all.at } : {}) };
   };
   const api: AgentsAPI = {
     async versions(tenant, id) {
@@ -273,7 +279,9 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     async look(tenant, id, look) {
       calls.push(`look ${id} ${look.tool}`);
       looks.made.push(look);
-      return looks.answers.shift() ?? { tool: look.tool, looked: true };
+      const answer = looks.answers.shift() ?? { tool: look.tool, looked: true };
+      if (answer instanceof Error) throw answer;
+      return answer;
     },
     async switchVersion(tenant, id, n, cards) {
       calls.push(`switchVersion ${id} ${n}`);
@@ -304,7 +312,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     },
     async getVersion(tenant, id, n) {
       const version = (versions.get(k(tenant, id)) ?? []).find((v) => v.n === n);
-      const definition = versionDefs.get(`${k(tenant, id)}|${n}`);
+      // As the engine: a version that's listed has a definition. One a test only put in the list has the taf's own.
+      const definition = versionDefs.get(`${k(tenant, id)}|${n}`) ?? agents.get(k(tenant, id));
       if (!version || !definition) throw gone();
       return { version: { ...version }, definition: { ...definition } };
     },
@@ -563,7 +572,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (keyed) return keyed;
       const again = joinedBefore(tenant, agent, input, at);
       if (again) return again;
-      if (cardWaits.run) { const waiting = cardWaits.run; cardWaits.run = undefined; return waiting; }
+      // Only a message with a chat answers the card that waits there (kiff/agents' wroteInstead); one that opens a chat never does.
+      if (cardWaits.run && (at.live || at.session)) { const waiting = cardWaits.run; cardWaits.run = undefined; return waiting; }
       const attached = take(tenant, agent, at);
       const { session, opened, follows } = place(tenant, agent, at);
       const into = joining(tenant, agent, session, input, at);
@@ -688,13 +698,14 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (schedules.has(k(tenant, sc.id))) throw new AgentsError(409, "the schedule exists");
       const s = { ...sc, tenant, ...(sc.enabled ? { next: "2026-10-16T12:30:00Z" } : {}) };
       schedules.set(k(tenant, sc.id), s);
-      return s;
+      return answered(s);
     },
     async getSchedule(tenant, id) {
-      return schedules.get(k(tenant, id));
+      const s = schedules.get(k(tenant, id));
+      return s && answered(s);
     },
     async listSchedules(tenant, agent) {
-      return [...schedules.values()].filter((s) => s.tenant === tenant && (!agent || s.agent === agent));
+      return [...schedules.values()].filter((s) => s.tenant === tenant && (!agent || s.agent === agent)).map(answered);
     },
     async deleteSchedule(tenant, id) {
       calls.push(`deleteSchedule ${id}`);
@@ -705,7 +716,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (!schedules.has(k(tenant, sc.id))) throw gone();
       const s = { ...sc, tenant, ...(sc.enabled ? { next: "2026-10-16T12:30:00Z" } : {}) };
       schedules.set(k(tenant, sc.id), s);
-      return s;
+      return answered(s);
     },
     // Halts, as kiff/agents keeps them: by agent, "" for the account.
     async halt(tenant, agent) {
@@ -713,17 +724,20 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       failing("halt");
       if (agent && !agents.has(k(tenant, agent))) throw gone();
       const was = halts.get(k(tenant, agent ?? ""));
-      if (!was?.on) halts.set(k(tenant, agent ?? ""), { on: true, at: now().toISOString() });
+      // Halting what's halted keeps its first hour, and moves the latest press alone.
+      halts.set(k(tenant, agent ?? ""), { on: true, at: was?.on ? was.at : now().toISOString(), last: now().toISOString() });
       const active = runs.filter((r) => r.tenant === tenant && (!agent || r.agent === agent) && ["PENDING", "RUNNING", "PAUSED"].includes(r.status));
       for (const r of active) if (r.status === "PENDING") r.status = "CANCELLED";
       return { ...halted(tenant, agent), stopped: active.length };
     },
-    async resume(tenant, agent) {
+    async resume(tenant, agent, before) {
       calls.push(`resume ${agent ?? "all"}`);
+      failing("resume");
       if (agent && !agents.has(k(tenant, agent))) throw gone();
       const h = halts.get(k(tenant, agent ?? ""));
-      if (h) h.on = false;
-      return halted(tenant, agent);
+      const lifted = h !== undefined && h.on && (!before || Date.parse(h.last ?? h.at) < Date.parse(before));
+      if (lifted) h.on = false;
+      return { ...halted(tenant, agent), lifted };
     },
     async halted(tenant, agent) {
       if (agent && !agents.has(k(tenant, agent))) throw gone();
@@ -736,7 +750,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       const { next: _next, ...rest } = s;
       const out = { ...rest, enabled: on, ...(on ? { next: "2026-10-16T12:30:00Z" } : {}) };
       schedules.set(k(tenant, id), out);
-      return out;
+      return answered(out);
     },
     async trigger(tenant, id, how) {
       calls.push(`trigger ${id}`);

@@ -91,6 +91,8 @@
   "chat.offline.keep_open": "Mantén obert",
   "chat.offline.language_waiting": "El que has escrit encara no s'ha enviat. Si canvies la llengua ara, no s'enviarà.",
   "chat.offline.line": "Sense internet. Pots continuar escrivint.",
+  "chat.offline.signout_waiting": "El que has escrit encara no s'ha enviat. Si tanques la sessió ara, no s'enviarà.",
+  "chat.offline.stay_signed_in": "Mantén la sessió",
   "chat.offline.waiting": "Sense internet. Els teus missatges s’enviaran sols quan torni.",
   "chat.outcome.approved": "{title}: aprovat per tu, fet",
   "chat.outcome.approved_done": "{title}: aprovat, fet",

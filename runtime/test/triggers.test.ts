@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { checkOf, instantIn, nearestEvery, plannedOf, schedulesOf, TriggerError, triggerOf, type Trigger } from "../src/cloud/triggers.js";
+import { checkOf, instantIn, nearestEvery, onceOver, placedWords, plannedOf, schedulesOf, stillToCome, TriggerError, triggerOf, triggerWords, wakeOf, type Trigger } from "../src/cloud/triggers.js";
+import { hasOwnWords, type Lang, LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
 
 const crons = (t: Trigger, busy?: "skip" | "latest") => schedulesOf(t, busy).map((s) => s.cron ?? s.at);
 
@@ -90,7 +91,70 @@ describe("a schedule read back as the dial's form", () => {
 
   it("a once time is read in the account's zone", () => {
     const at = instantIn("2026-11-05T09:00", "Europe/Paris");
-    expect(triggerOf({ cron: "", kind: "once", at }, "Europe/Paris")).toEqual({ kind: "schedule", form: "once", date: "2026-11-05T09:00" });
+    expect(triggerOf({ kind: "once", at }, "Europe/Paris")).toEqual({ kind: "schedule", form: "once", date: "2026-11-05T09:00" });
+  });
+
+  it("a wake for one date reads what kiff/agents writes, which has no cron at all", () => {
+    // Its own bytes: schedule.Schedule as encoding/json writes it.
+    const kept = JSON.parse('{"tenant":"t_acme","id":"taf-1","agent":"taf-1","kind":"once","time_zone":"Europe/Paris","at":"2026-12-26T08:00:00Z","input":"Go","enabled":true}');
+    expect(wakeOf(kept, kept.time_zone)).toEqual({ kind: "schedule", form: "once", date: "2026-12-26T09:00" });
+  });
+
+  it("says a once time's day as people write it in each language, with its year only when it isn't this one", () => {
+    const now = new Date("2026-10-29T10:00:00Z");
+    const said = (date: string, lang: Lang) => triggerWords({ kind: "schedule", form: "once", date }, lang, now);
+    expect(said("2026-12-26T09:00", "en")).toBe("Once, on 26 December at 09:00");
+    expect(said("2027-01-08T09:00", "en")).toBe("Once, on 8 January 2027 at 09:00");
+    expect(said("2026-12-26T09:00", "de")).toBe("Einmal, am 26. Dezember um 09:00");
+    expect(said("2026-12-26T09:00", "es")).toBe("Una vez, el 26 de diciembre a las 09:00");
+    expect(said("2026-12-26T09:00", "it")).toBe("Una volta, il 26 dicembre alle 09:00");
+    expect(said("2026-12-08T09:00", "it")).toBe("Una volta, l'8 dicembre alle 09:00");
+    expect(said("2026-12-26T09:00", "ja")).toBe("1回のみ、12月26日 09:00");
+    expect(said("2026-12-26T09:00", "pt-BR")).toBe("Uma vez, em 26 de dezembro às 09:00");
+    // No language shows the day as a machine writes it.
+    for (const lang of LANGUAGES) expect(said("2026-12-26T09:00", lang), lang).not.toMatch(/2026|-12-|undefined/);
+  });
+
+  it("says the days of several times a day, and never calls a taf that works on weekdays an every-day one", () => {
+    const now = new Date("2026-10-29T10:00:00Z");
+    const said = (cron: string, lang: Lang) => triggerWords(triggerOf({ cron })!, lang, now);
+    expect(said("30 9,17 * * 1-5", "en")).toBe("Weekdays at 09:30 and 17:30");
+    expect(said("30 9,17 * * 1-5", "es")).toBe("Entre semana a las 09:30 y 17:30");
+    expect(said("30 9,17 * * 1-5", "fr")).toBe("En semaine à 09:30 et 17:30");
+    expect(said("30 9,17 * * 1-5", "ja")).toBe("平日09:30、17:30");
+    expect(said("30 9,17 * * 1-5", "hu")).toBe("Munkanapokon 09:30 és 17:30-kor");
+    expect(said("0 9,12,17 * * 1,5", "en")).toBe("Monday and Friday at 09:00, 12:00, and 17:00");
+    expect(said("0 9,17 * * *", "en")).toBe("Every day at 09:00, 17:00");
+    // The dial keeps the days in the order they were tapped.
+    expect(triggerWords({ kind: "schedule", form: "times_a_day", times: ["09:00", "17:00"], days: ["fri", "mon", "wed", "tue", "thu"] }, "en", now)).toBe("Weekdays at 09:00 and 17:00");
+    for (const lang of LANGUAGES) {
+      const everyDay = wordsIn(lang).dial_times_a_day(["09:30", "17:30"]);
+      for (const cron of ["30 9,17 * * 1-5", "30 9,17 * * 2,4"]) {
+        const line = said(cron, lang);
+        expect(line, lang).not.toBe(everyDay);
+        for (const time of ["09:30", "17:30"]) expect(line.split(time), `${lang}: ${line}`).toHaveLength(2);
+      }
+    }
+  });
+
+  it("says a taf's hours whole in one language: in English, its days and its zone too, where a language has no words for them", () => {
+    const now = new Date("2026-10-29T10:00:00Z");
+    const all: Trigger[] = [{ kind: "schedule", form: "weekly", at: "09:00", days: ["mon", "wed"] }, { kind: "schedule", form: "once", date: "2027-01-14T09:00" },
+      { kind: "schedule", form: "every", every_minutes: 120, between: { from: "08:00", to: "18:00" }, days: ["mon"] }];
+    for (const lang of LANGUAGES) for (const t of all) {
+      const line = placedWords(t, "Europe/Paris", lang, now), english = placedWords(t, "Europe/Paris", "en", now);
+      if (hasOwnWords(lang, "dial_on_schedule") && lang !== "en") expect(line, lang).not.toBe(english);
+      else expect(line, lang).toBe(english);
+    }
+  });
+
+  it("a once time can still come a minute ahead, and is over from its minute on; a time that comes back never is", () => {
+    const now = new Date("2026-10-29T10:00:00Z");
+    expect(stillToCome("2026-10-29T10:01:00Z", now)).toBe(true);
+    expect(stillToCome("2026-10-29T10:00:59Z", now)).toBe(false);
+    expect(onceOver({ kind: "once", at: "2026-10-29T10:00:00Z" }, now)).toBe(true);
+    expect(onceOver({ kind: "once", at: "2026-10-29T10:01:00Z" }, now)).toBe(false);
+    expect(onceOver({ kind: "cron" }, now)).toBe(false);
   });
 
   it("a schedule the dial can't set has no form", () => {

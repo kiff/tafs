@@ -88,6 +88,8 @@
   "chat.offline.keep_open": "열어 두기",
   "chat.offline.language_waiting": "작성한 내용이 아직 전송되지 않았습니다. 지금 언어를 바꾸면 전송되지 않습니다.",
   "chat.offline.line": "인터넷 연결이 없습니다. 계속 작성할 수 있습니다.",
+  "chat.offline.signout_waiting": "작성한 내용이 아직 전송되지 않았습니다. 지금 로그아웃하면 전송되지 않습니다.",
+  "chat.offline.stay_signed_in": "로그인 유지",
   "chat.offline.waiting": "인터넷 연결이 없습니다. 연결되면 메시지가 자동으로 전송됩니다.",
   "chat.outcome.approved": "{title}: 내가 승인함, 완료",
   "chat.outcome.approved_done": "{title}: 승인됨, 완료",

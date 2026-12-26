@@ -87,7 +87,7 @@
   "door.do_it.title": "Mondd meg neki ({taf}), mit tegyen",
   "door.do_it.title_your_taf": "Mondd meg a tafodnak, mit tegyen",
   "door.do_it_button": "Megtétel",
-  "door.door_dial": "Ajtótárcsa",
+  "door.door_dial": "Ajtók",
   "door.door_removed": "Ez az ajtó el lett távolítva.",
   "door.doors_turn_pick_press_open": "Ajtók · forgasd a kiválasztáshoz, nyomd meg a megnyitáshoz",
   "door.footer": "Egy ajtóra bárki írhat. Csak az általad párosított emberek adhatnak munkát neki ({taf}), a többit a Cardja dönti el.",

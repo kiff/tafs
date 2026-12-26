@@ -1,0 +1,1 @@
+- **A resume you sign holds even if you close the app right after.** Your taf starts again by itself. And a stop you press while our approval service can't be reached stays a stop until you sign the resume. ([docs/approvals.md](../docs/approvals.md))

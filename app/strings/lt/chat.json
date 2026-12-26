@@ -94,6 +94,8 @@
   "chat.offline.keep_open": "Palikti atidarytą",
   "chat.offline.language_waiting": "Tai, ką parašėte, dar neišsiųsta. Jei dabar pakeisite kalbą, tai nebus išsiųsta.",
   "chat.offline.line": "Nėra interneto. Galite rašyti toliau.",
+  "chat.offline.signout_waiting": "Tai, ką parašėte, dar neišsiųsta. Jei dabar atsijungsite, tai nebus išsiųsta.",
+  "chat.offline.stay_signed_in": "Likti prisijungus",
   "chat.offline.waiting": "Nėra interneto. Jūsų žinutės išsiųs pačios, kai jis grįš.",
   "chat.outcome.approved": "{title}: patvirtinote jūs, atlikta",
   "chat.outcome.approved_done": "{title}: patvirtinta, atlikta",

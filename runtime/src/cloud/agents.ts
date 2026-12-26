@@ -66,7 +66,7 @@ export interface Look { tool: string; arguments?: Record<string, unknown>; items
  */
 export interface Looked { looked?: boolean; holds?: string; reason?: string; refused?: true; vendor?: string; check?: string; checked?: false }
 
-export type ResultOutcome = { taf_id: string; check?: string; look?: string; waits_for_start?: true } | { version: number } | { failed: string };
+export type ResultOutcome = { taf_id: string; check?: string; look?: string; waits_for_start?: true } | { version: number; hours?: string } | { failed: string };
 
 /** A run that keeps a switch from beginning, as kiff/agents names it in the 409 (kiff/tafs#206). */
 export interface BlockingRun {
@@ -421,6 +421,11 @@ export interface AgentsHalt {
   own: boolean;
   tenant: boolean;
   halted_at?: string;
+  /** When the agent's own halt and the account's were each last pressed: what a resume's hour is held against. */
+  own_last_halted_at?: string;
+  tenant_last_halted_at?: string;
+  /** On a resume: whether that call ended the halt it names. */
+  lifted?: boolean;
   stopped?: number;
   unstopped?: number;
 }
@@ -686,8 +691,8 @@ export interface Schedule {
   tenant?: string;
   id: string;
   agent: string;
-  /** Five-field cron, read in time_zone (IANA; empty is UTC). */
-  cron: string;
+  /** Five-field cron, read in time_zone (IANA; empty is UTC). A schedule for one date has none, and kiff/agents leaves the field out. */
+  cron?: string;
   time_zone?: string;
   input: string;
   enabled: boolean;
@@ -1257,9 +1262,12 @@ export class Agents {
     return this.call("POST", tenant, agent ? ["agents", agent, "halt"] : ["halt"]);
   }
 
-  /** Ends the agent's halt, or the account's; what came before it still never runs. */
-  resume(tenant: string, agent?: string): Promise<AgentsHalt> {
-    return this.call("POST", tenant, agent ? ["agents", agent, "resume"] : ["resume"]);
+  /**
+   * Ends the agent's halt, or the account's; what came before it still never runs. With `before`, only one last pressed
+   * earlier than that hour, checked as it's lifted: a halt pressed since stands.
+   */
+  resume(tenant: string, agent?: string, before?: string): Promise<AgentsHalt> {
+    return this.call("POST", tenant, agent ? ["agents", agent, "resume"] : ["resume"], before ? { before } : undefined);
   }
 
   /** The agent's halt over its account's, or the account's own. */

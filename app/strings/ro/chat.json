@@ -94,6 +94,8 @@
   "chat.offline.keep_open": "Lăsați deschis",
   "chat.offline.language_waiting": "Ce ați scris nu a fost trimis încă. Dacă schimbați limba acum, nu va fi trimis.",
   "chat.offline.line": "Fără internet. Puteți continua să scrieți.",
+  "chat.offline.signout_waiting": "Ce ați scris nu a fost trimis încă. Dacă vă deconectați acum, nu va fi trimis.",
+  "chat.offline.stay_signed_in": "Nu vă deconectați",
   "chat.offline.waiting": "Fără internet. Mesajele dumneavoastră pleacă singure când revine.",
   "chat.outcome.approved": "{title}: aprobat de dvs., făcut",
   "chat.outcome.approved_done": "{title}: aprobat, făcut",

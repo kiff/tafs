@@ -5,7 +5,7 @@
  * confirms. Nothing here reaches the scheduler: only a version made live does.
  */
 import { placeOfZone } from "./zonetime.js";
-import { everyWords, type Lang, midLine, wordsIn } from "./words/index.js";
+import { everyWords, type Lang, lineLang, midLine, wordsIn } from "./words/index.js";
 
 /**
  * The read a taf's schedule makes first (kiff/agents' `check`): one call of a connected app's read tool,
@@ -69,7 +69,7 @@ export function checkOf(v: unknown, tools?: readonly string[]): Check {
  * is refused, never written with the field dropped (the dial, dialVersion).
  */
 export const TRIGGER_KEYS: ReadonlySet<string> = new Set(["kind", "form", "at", "days", "times", "every_minutes", "between", "date", "skip",
-  "operation", "args", "items", "cursor", "grant", "event", "config", "subscription", "name"]);
+  "cron", "operation", "args", "items", "cursor", "grant", "event", "config", "subscription", "name"]);
 
 /**
  * A stored wake in a trigger's own form: TRIGGER_KEYS only. A version stored before the dial refused other fields can carry
@@ -83,7 +83,7 @@ export function triggerOnly<T extends object>(t: T): T {
 /** A trigger from the dial or Coach's draft. */
 export interface Trigger {
   kind: "schedule" | "app_check" | "door" | "vendor_event" | "before_event" | "app_event";
-  form?: "daily" | "weekdays" | "weekly" | "monthly" | "monthly_last_day" | "times_a_day" | "every" | "once";
+  form?: "daily" | "weekdays" | "weekly" | "monthly" | "monthly_last_day" | "times_a_day" | "every" | "once" | "cron";
   at?: string;
   days?: string[];
   times?: string[];
@@ -91,6 +91,8 @@ export interface Trigger {
   between?: { from: string; to: string };
   date?: string;
   skip?: string[];
+  /** form cron: a timetable no other form says, as kiff/agents keeps it (wakeOf). */
+  cron?: string;
   operation?: string;
   args?: Record<string, unknown>;
   items?: string;
@@ -207,6 +209,10 @@ export function schedulesOf(t: Trigger, busy: "skip" | "latest" = "skip"): Plann
       if (!t.date || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t.date)) throw new TriggerError("once is a date and time, such as 2026-11-05T09:00");
       return [{ kind: "once", at: t.date, ...base }];
     }
+    case "cron": {
+      if (typeof t.cron !== "string" || !/^[0-9*,\/-]+( [0-9A-Za-z*,\/-]+){4}$/.test(t.cron)) throw new TriggerError("cron is five fields, such as 0 18 * * 5");
+      return [{ kind: "cron", cron: t.cron, ...base }];
+    }
   }
   throw new TriggerError("form is daily, weekdays, weekly, monthly, monthly_last_day, times_a_day, every or once");
 }
@@ -257,8 +263,14 @@ export function instantIn(local: string, zone: string): string {
   return new Date(guess - offset(first)).toISOString().replace(/\.000Z$/, "Z");
 }
 
+/** The language a taf's hours are said in, with their days, their month and their zone's name: a language has every word of them, or none. */
+export const hoursLang = (lang: Lang): Lang => lineLang(lang, "dial_on_schedule");
+
+const WORKDAYS = ["mon", "tue", "wed", "thu", "fri"];
+
 /** The words for what a version's rings change, one line each, for the owner to confirm: in the person's language. */
-export function triggerWords(t: Trigger, lang: Lang = "en"): string {
+export function triggerWords(t: Trigger, persons: Lang = "en", now: Date = new Date()): string {
+  const lang = t.kind === "schedule" || t.kind === "app_check" ? hoursLang(persons) : persons;
   const w = wordsIn(lang);
   switch (t.kind) {
     case "door": return w.dial_wakes_door;
@@ -273,12 +285,37 @@ export function triggerWords(t: Trigger, lang: Lang = "en"): string {
     case "weekly": return w.dial_weekly_at(t.days ?? [], t.at ?? "");
     case "monthly": return w.dial_monthly_at(t.date ?? "", t.at ?? "");
     case "monthly_last_day": return w.dial_last_day_at(t.at ?? "");
-    case "times_a_day": return w.dial_times_a_day(t.times ?? []);
+    case "times_a_day": {
+      const days = t.days ?? [], times = t.times ?? [];
+      if (!days.length) return w.dial_times_a_day(times);
+      const said = new Intl.ListFormat(lang, { type: "conjunction" }).format(times);
+      return days.length === WORKDAYS.length && WORKDAYS.every((d) => days.includes(d)) ? w.dial_weekdays_at(said) : w.dial_weekly_at(days, said);
+    }
     case "every": return w.dial_every_on(everyWords(lang, t.every_minutes ?? 0), t.between, t.days ?? []);
-    case "once": return w.dial_once_on(t.date ?? "");
+    case "once": {
+      const [day = "", time = ""] = (t.date ?? "").split("T");
+      return w.dial_once_on(dayWords(day, lang, now), time);
+    }
   }
   return w.dial_on_schedule;
 }
+
+/** A day as people write it in their language, with its year when it isn't this one: "26 December", "26. Dezember 2027". */
+function dayWords(day: string, lang: Lang, now: Date): string {
+  const at = new Date(`${day}T00:00:00Z`);
+  if (Number.isNaN(at.getTime())) return day;
+  const year = at.getUTCFullYear() === now.getUTCFullYear() ? {} : { year: "numeric" as const };
+  return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { timeZone: "UTC", day: "numeric", month: "long", ...year }).format(at);
+}
+
+/** How long before its time a one-time schedule has to be set for it to be sure to fire. */
+const ONCE_LEAD_MS = 60_000;
+
+/** Whether a one-time schedule's moment can still come: one that's past, or about to be, would never fire and nobody would hear of it. */
+export const stillToCome = (at: string, now: Date): boolean => Date.parse(at) - now.getTime() >= ONCE_LEAD_MS;
+
+/** Whether a one-time schedule's day is behind it: kiff/agents turns it off by itself after its firing, and nobody paused it. */
+export const onceOver = (s: { kind?: string; at?: string }, now: Date): boolean => s.kind === "once" && !(Date.parse(s.at ?? "") > now.getTime());
 
 const DAY_NAMES = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
@@ -286,25 +323,25 @@ const DAY_NAMES = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 export const hasHour = (t: Trigger): boolean => t.kind === "schedule" && !!(t.at || t.times?.length || t.between || t.date);
 
 /** A trigger's words with where its hour is said, when it names one: "Every day at 20:00 \u00b7 Central European Time". */
-export function placedWords(t: Trigger, zone: string | undefined, lang: Lang = "en"): string {
-  const words = triggerWords(t, lang);
-  return zone && hasHour(t) ? `${words} \u00b7 ${placeOfZone(zone, lang)}` : words;
+export function placedWords(t: Trigger, zone: string | undefined, lang: Lang = "en", now?: Date): string {
+  const words = triggerWords(t, lang, now);
+  return zone && hasHour(t) ? `${words} \u00b7 ${placeOfZone(zone, hoursLang(lang))}` : words;
 }
 
 /**
  * The dial's form for a schedule kiff/agents keeps, exactly as PUT takes it, so an app can change
  * one stop and send the rest back as they are. A schedule the dial didn't set has none.
  */
-export function triggerOf(s: { cron: string; kind?: string; at?: string; skip?: string[] }, zone = "UTC"): Trigger | undefined {
+export function triggerOf(s: { cron?: string; kind?: string; at?: string; skip?: string[] }, zone = "UTC"): Trigger | undefined {
   const skip = s.skip?.length ? { skip: s.skip } : {};
   const hhmm = (h: string, m: string) => `${h.padStart(2, "0")}:${m.padStart(2, "0")}`;
-  const f = s.cron.trim().split(/\s+/);
   if (s.kind === "once") {
     if (!s.at) return undefined;
     const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
       .formatToParts(new Date(s.at)).map((x) => [x.type, x.value]));
     return { kind: "schedule", form: "once", date: `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`, ...skip };
   }
+  const f = (s.cron ?? "").trim().split(/\s+/);
   if (f.length !== 5) return undefined;
   const [min, hour, dom, mon, dow] = f as [string, string, string, string, string];
   if (mon !== "*") return undefined;
@@ -330,12 +367,26 @@ export function triggerOf(s: { cron: string; kind?: string; at?: string; skip?: 
   const hours = hour.split(",");
   if (hours.length > 1) {
     return days === undefined && dow !== "1-5" ? undefined
-      : { kind: "schedule", form: "times_a_day", times: hours.map((h) => hhmm(h, min)), ...(dow === "1-5" ? { days: ["mon", "tue", "wed", "thu", "fri"] } : onDays), ...skip };
+      : { kind: "schedule", form: "times_a_day", times: hours.map((h) => hhmm(h, min)), ...(dow === "1-5" ? { days: [...WORKDAYS] } : onDays), ...skip };
   }
   const at = hhmm(hour, min);
   if (dow === "*") return { kind: "schedule", form: "daily", at, ...skip };
   if (dow === "1-5") return { kind: "schedule", form: "weekdays", at, ...skip };
   return days ? { kind: "schedule", form: "weekly", at, days, ...skip } : undefined;
+}
+
+/**
+ * A schedule as a wake that plans to that very schedule: the dial's own form where one says it exactly, else its cron as it
+ * is. A firing the owner skipped is that day's, and no part of the timetable.
+ */
+export function wakeOf(s: { cron?: string; kind?: string; at?: string }, zone = "UTC"): Trigger {
+  const cron = (s.cron ?? "").trim(); // one date has none
+  const said = triggerOf({ cron, ...(s.kind ? { kind: s.kind } : {}), ...(s.at ? { at: s.at } : {}) }, zone);
+  try {
+    const [p, ...more] = said ? schedulesOf(said) : [];
+    if (p && !more.length && p.kind === (s.kind || "cron") && (p.kind === "once" || p.cron === cron)) return said!;
+  } catch { /* a form the dial doesn't plan: its cron, as it is */ }
+  return { kind: "schedule", form: "cron", cron: cron.split(/\s+/).join(" ") };
 }
 
 /** The same app event: one connection, one event, the same filters (planque subscribes exactly these). */
@@ -345,7 +396,7 @@ export function sameAppEvent(a: Trigger, b: Trigger): boolean {
 }
 
 /** JSON with every object's keys sorted: the same filters written in another order are the same filters. */
-function canonical(v: unknown): string {
+export function canonical(v: unknown): string {
   if (Array.isArray(v)) return `[${v.map(canonical).join(",")}]`;
   if (v && typeof v === "object") return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical((v as Record<string, unknown>)[k])}`).join(",")}}`;
   return JSON.stringify(v);

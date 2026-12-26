@@ -37,7 +37,7 @@ const ARGS: Record<string, unknown[][]> = {
   dial_times_a_day: [[["09:00", "17:00"]]],
   dial_weekly_at: [[["mon", "fri"], "09:00"]],
   dial_every_on: [["Every 15 minutes", { from: "09:00", to: "17:00" }, ["mon"]], ["Every 4 hours", undefined, []]],
-  dial_once_on: [["2026-11-05T09:00"], ["2026-11-05"]],
+  dial_once_on: [["5 November", "09:00"]],
   dial_turn_stop: [["Replies to whoever wrote"]],
   dial_turn_on: [["Replies to whoever wrote"]],
   dial_checks_again: [["Fri 09:00", "the invoice"], ["09:00", ""]],
@@ -423,14 +423,14 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     fr: { crédits: ["crédit"], approuver: ["approuvez"], réessayer: ["réessayez"] },
     es: {
       créditos: ["crédito"], hecho: ["hechas", "hecha"], aprobar: ["aprueba"], "falló": ["fallos"], llamada: ["llamará"],
-      "preguntar a coach": ["pedir a coach"], reintentar: ["vuelve a intentar"],
+      "preguntar a coach": ["pedir a coach"], reintentar: ["vuelve a intentar", "inténtalo de nuevo"],
     },
     it: { crediti: ["credito"], fatto: ["fatte", "fatta"], trattenuta: ["trattenute"], "non riuscito": ["non riuscite", "non riuscita"], bussata: ["busserà"], "metti in pausa": ["mettere in pausa"], riprendi: ["riprendere"] },
     pt: {
       créditos: ["crédito"], concluído: ["concluídas"], aprovar: ["aprove"], falhou: ["falhas"],
-      "perguntar ao coach": ["pedir ao coach"], "tentar novamente": ["tente novamente", "tente mais tarde"],
+      "perguntar ao coach": ["pedir ao coach"], "tentar novamente": ["tente novamente", "tente de novo", "tente mais tarde"],
     },
-    nl: { goedkeuren: ["keur goed"], "opnieuw proberen": ["probeer het zo opnieuw", "probeer het later opnieuw", "probeer het over een paar minuten opnieuw"] },
+    nl: { goedkeuren: ["keur goed"], "opnieuw proberen": ["probeer het opnieuw", "probeer het zo opnieuw", "probeer het later opnieuw", "probeer het over een paar minuten opnieuw"] },
     pl: {
       kredyty: ["kredyt"], aktywność: ["aktywności"], wersja: ["wersji", "wersję"], "limit wydatków": ["limitu wydatków"], prośba: ["prośbę", "prośby", "próśb"],
       pukanie: ["zapuka"], "zapytaj coacha": ["poproś coacha"], "spróbuj ponownie": ["spróbuj później"],
@@ -571,7 +571,8 @@ describe("Halt all's held count", () => {
       const one = w.sheet_halt_resume_held(1, plural(lang, 1));
       // A language with no plural (ja, ko, zh, th, vi, id) says one as it says many.
       if (plural(lang, 1) !== plural(lang, 5)) expect(one, lang).not.toEqual(many[2]![1].replace("5", "1"));
-      expect(w.sheet_halt_waits, lang).toContain("48");
+      // Bengali and Nepali write a fixed number in their own digits, as their apps do.
+      expect(w.sheet_halt_waits, lang).toMatch(/48|৪৮|४८/);
     }
   });
 });
@@ -587,7 +588,7 @@ describe("Pause every start's sheet", () => {
       expect(line, lang).toContain("Ada");
       // Thai writes no full stop between sentences: its line is read by its length instead.
       if (lang === "th") expect(line.length, lang).toBeGreaterThan((wordsIn("th") as typeof en).sheet_pause_not_stop.length * 2);
-      else expect(line.split(/[.。۔]\s*/).filter(Boolean).length, lang).toBeGreaterThanOrEqual(4);
+      else expect(line.split(/[.。۔։।។]\s*/).filter(Boolean).length, lang).toBeGreaterThanOrEqual(4);
     }
   });
 });

@@ -18,6 +18,8 @@ const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri
 
 /** English: the source of every line (docs/languages.md). Another language has these keys, each in its own words. */
 export const en = {
+  /** In Coach's chat once a change's yes is in: the taf by its name, and no version number. */
+  change_is_on: (taf: string) => `The change to ${taf} is on.`,
   // A taf's work (work.ts): a request's line, the list's summary, and the firings it skipped.
   work_working: "Working on it",
   work_waiting_approval: "Waiting for your approval",
@@ -151,6 +153,7 @@ export const en = {
   approval_out_of_date: "What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve.",
   approval_words_unread: "KIFF's words for this connection aren't read yet. Read it again, then approve.",
   approval_already: "Already approved",
+  approval_gone: "This request is no longer open, so there's nothing to approve here. If you still want it, tell Coach.",
   approval_nothing_new: (vendor: string) => `${vendor} is already connected. There's nothing new to approve, so nothing was approved.`,
   approval_digest_mismatch: "This request doesn't match what it asks for. Nothing was approved.",
   approval_no_grant: "There's no connection with that id.",
@@ -273,7 +276,7 @@ export const en = {
   browse_switch_ask_cloud: (taf: string, site: string) => `Change ${taf} to use the cloud browser for ${site}.`,
   browse_reason_schedule: (taf: string, time: string) => `Coach chose the cloud browser because ${taf} runs at ${time}, when you may be away.`,
   browse_reason_door: (taf: string) => `Coach chose the cloud browser because ${taf} works on messages as they come, when you may be away.`,
-  browse_reason_pays: (taf: string) => `Coach chose the cloud browser because ${taf} pays at checkouts for you, after you approve each purchase. In your Chrome, you'd pay yourself.`,
+  browse_reason_pays_within_card: (taf: string) => `Coach chose the cloud browser because ${taf} pays at checkouts for you, within what its Card allows. In your Chrome, you'd pay yourself.`,
   browse_reason_signed_in: (taf: string) => `Coach chose your Chrome because ${taf} needs the sign-ins already in it.`,
   browse_reason_occasional: (taf: string) => `Coach chose your Chrome because ${taf} runs only when you ask.`,
   browse_health_signed_in_today: (time: string) => `Signed in · checked today ${time}`,
@@ -591,6 +594,10 @@ export const en = {
   version_first_note: "As it was set up",
   // Beside Coach's note of a version whose instructions aren't the live one's: said from comparing the two, never from the note.
   version_rewords: "Its instructions change in this version.",
+  /** When a version works once it's installed: its own hours, that they stay, or that it has none (hoursLine). */
+  version_hours: (when: string) => `When it works: ${when}.`,
+  version_hours_stay: "Its hours stay as they are now.",
+  version_hours_none: "It has no hours of its own.",
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `From version ${n}`,
   version_built_on_missing: (n: number, missing: number[]) => `From version ${n}: doesn't include ${missing.length === 1 ? `version ${missing[0]}'s change` : `the changes from versions ${new Intl.ListFormat("en", { type: "conjunction" }).format(missing.map(String))}`}`,
@@ -619,6 +626,7 @@ export const en = {
   start_changed: (name: string) => `${name} has changed since the card you tapped. Read this one before you start it.`,
   start_by_manager: "Only someone who can manage it can start it.",
   start_look_refused: "Its app refused the first thing it tried to read, so it isn't ready yet. Coach can tell you what to do.",
+  start_time_passed: "That time has passed. Coach can give it a new one.",
   start_failed: "It couldn't start just now. Try again in a moment, or ask Coach to look at it.",
   start_on_phone: "This device can only view. Start it on your phone.",
   work_from_chat: "Works from its chat",
@@ -1069,7 +1077,7 @@ export const en = {
   // `every` is everyWords (words/index.ts): "Every 15 minutes", "Every 4 hours".
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` from ${between.from} to ${between.to}` : ""}${codes.length ? ` on ${list(codes.map((c) => day(code(c))))}` : ""}`,
-  dial_once_on: (date: string) => `Once, on ${date.replace("T", " at ")}`,
+  dial_once_on: (day: string, time: string) => `Once, on ${day} at ${time}`,
   dial_wakes_door: "Wakes on its door",
   dial_wakes_vendor: "Wakes on a vendor's event",
   // `every` is everyWords as it reads mid-line: "every 15 minutes", "every 4 hours".
@@ -1092,6 +1100,15 @@ export const en = {
   dial_once: "Once",
   dial_place_sender: "Sender",
   dial_place_sender_words: "Replies to whoever wrote",
+  // Where a taf with no door says its results: its own chat, nobody wrote to it.
+  dial_place_chat_words: "Its results are in its chat in tafs.",
+  // The card of a change to a taf that runs, above its yes (knob.ts): the change first, each line marked, what stood before.
+  knob_change_title: (taf: string) => `A change to ${taf}`,
+  knob_mark_new: "New",
+  knob_mark_more: "More than before",
+  knob_before: (before: string) => `Before: ${before}`,
+  knob_allowed_same: "What it's allowed to do doesn't change.",
+  knob_change_unchecked: "We couldn't check what changes. Try again.",
   dial_place_you: "You",
   dial_place_you_words: "Shows each result in the app",
   dial_place_email: "Email",
@@ -1246,6 +1263,7 @@ export const en = {
   cal_halted: "Halted: nothing runs until it's resumed",
   cal_to_come: (n: number, more: boolean) => `${n} to come${more ? ", and more" : ""}`,
   cal_nothing: "Nothing scheduled in these days",
+  cal_unread: (names: string) => `${names}: the times couldn't be read just now`,
   cal_follow_up: "Checks again, as it set itself",
   // A trial, a taf's runs page, and the account's time zone.
   trial_label: "Trial",
@@ -1262,10 +1280,9 @@ export const en = {
   runs_title: "Its runs",
   install_no_tool: (n: number) => `Version ${n} isn't installed: its scheduled check reads something none of this taf's connections reaches now. Ask Coach to change the check to something the taf can read, then install that version.`,
   install_check_changed: (n: number) => `Version ${n} isn't installed: what its check would read changed after you saw it. Look at the version again, then install it.`,
-  check_not_moved: (n: number) => `Version ${n} is live, but its check still reads the connection you removed, so its scheduled runs can't start. Move the check to try again.`,
-  check_not_moved_retry: "Move the check",
   check_not_live: (n: number) => `Version ${n} isn't live any more, so its check wasn't moved and nothing changed. Look at the versions again.`,
   install_not_a_read: (n: number) => `Version ${n} isn't installed: its scheduled check would change something, and a check may only read. Ask Coach to change the check to one that only reads, then install that version.`,
+  install_once_passed: (n: number, when: string) => `Version ${n} isn't installed: the one time it runs has passed (${when}). Ask Coach for another day or hour, then install that version.`,
   coach_line_answered: "It finished: open its run to see its answer.",
   runs_more: "Show all runs",
   runs_end: "Nothing older in the retained runs",

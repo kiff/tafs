@@ -5,6 +5,7 @@
   "usage.buy": "Πρόσθεσε μονάδες",
   "usage.buying": "Αγορά…",
   "usage.cancel_solo": "Ακύρωση του Solo",
+  "usage.change_plan": "Αλλαγή προγράμματος",
   "usage.choose_plan": "Επίλεξε πρόγραμμα",
   "usage.company_billed_kiff_solo_bought": "Το Company χρεώνεται πλέον από την KIFF. Το Solo που αγοράστηκε στο App Store ανανεώνεται στις {time}, εκτός αν ακυρωθεί από τον λογαριασμό Apple που το αγόρασε.",
   "usage.credits": "Μονάδες",

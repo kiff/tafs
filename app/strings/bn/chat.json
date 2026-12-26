@@ -91,6 +91,8 @@
   "chat.offline.keep_open": "খোলা রাখুন",
   "chat.offline.language_waiting": "আপনি যা লিখেছেন তা এখনও পাঠানো হয়নি। এখন ভাষা বদলালে, তা পাঠানো হবে না।",
   "chat.offline.line": "ইন্টারনেট নেই। আপনি লিখতে থাকতে পারেন।",
+  "chat.offline.signout_waiting": "আপনি যা লিখেছেন তা এখনও পাঠানো হয়নি। এখন সাইন আউট করলে, তা পাঠানো হবে না।",
+  "chat.offline.stay_signed_in": "সাইন ইন থাকুন",
   "chat.offline.waiting": "ইন্টারনেট নেই। ইন্টারনেট ফিরলে আপনার বার্তা নিজে থেকেই যাবে।",
   "chat.outcome.approved": "{title}: আপনি অনুমোদন করেছেন, সম্পন্ন",
   "chat.outcome.approved_done": "{title}: অনুমোদিত, সম্পন্ন",

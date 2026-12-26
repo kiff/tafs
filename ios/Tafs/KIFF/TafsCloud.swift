@@ -491,6 +491,11 @@ final class TafsCloud {
         /// Apps whose sign-in ended, for a taf this person manages (`reconnects`, read with `can=reconnect`); absent from
         /// a tafs cloud before them, or with none.
         var reconnects: Reconnects? = nil
+        /// Questions that ran out, of the last week (`ran_out`, read with `can=ran_out`, docs/api.md): absent from a tafs cloud
+        /// before them, with none, or for somebody who answers no held calls.
+        var ranOut: RanOuts? = nil
+        /// tafs cloud couldn't read them (`ran_out_unread`): never the same as none.
+        var ranOutUnread: RanOutUnread? = nil
         /// How the apps move the mascot (`look.mascot_motion`), the same for every account: absent from a tafs cloud before
         /// it, and the app moves it `simple`.
         var look: Look? = nil
@@ -591,6 +596,8 @@ final class TafsCloud {
             case labelsWords = "labels_words"
             case signIns = "sign_ins"
             case reconnects
+            case ranOut = "ran_out"
+            case ranOutUnread = "ran_out_unread"
             case look
         }
     }
@@ -601,8 +608,9 @@ final class TafsCloud {
     }
 
     func home() async throws -> Home {
-        // `can=reconnect`: this app draws Needs you's reconnects, so tafs cloud lists and counts them.
-        try await send("GET", "/v1/home?can=reconnect")
+        // `can=reconnect`: this app draws Needs you's reconnects, so tafs cloud lists and counts them. `ran_out`: it draws the
+        // questions that ran out too. One `can`, its values by commas, as tafs cloud reads it.
+        try await send("GET", "/v1/home?can=reconnect,ran_out")
     }
 
     /// What happened in tafs itself (kiff/tafs#236, items 15 and 19): a halt or resume, a
@@ -1610,6 +1618,11 @@ final class TafsCloud {
 
         /// The run is over: what it didn't read, it never will.
         var over: Bool { ["COMPLETED", "ERROR", "CANCELLED"].contains(status) }
+
+        /// Something the owner wrote still waits on the run: one held to go next, or one unread while the run isn't over.
+        /// Its answer comes later, so the chat goes on reading (as Windows' `ChatFollow`): the app's own copy of the message
+        /// is gone by then (`SentMessages.merge`), so it can't be what keeps the chat read.
+        var waits: Bool { held != nil || !untaken.isEmpty && !over }
     }
 
     /// A taf's chat, with a call's turns (`?spoken_turns=1`): this app draws them (`SpokenTurn`).

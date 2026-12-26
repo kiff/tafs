@@ -231,12 +231,25 @@ function termsOf(raw: unknown): Record<string, string[]> | undefined {
   return Object.values(raw).every(words) ? raw as Record<string, string[]> : undefined;
 }
 
+/** One way a draft's Cards let the taf do more than the Card in force, as KIFF compares them: which Card, what kind of term, and its words. */
+export interface WiderLine { card: string; kind: string; words: string }
+
+/** KIFF's comparison of a draft's Cards with those in force, held to the shape KIFF writes: none when any line isn't it. */
+function widensOf(raw: unknown): WiderLine[] | undefined {
+  if (!Array.isArray(raw) || !raw.length) return undefined;
+  const out = raw.map((l) => (l && typeof l === "object" ? l : {}) as Partial<WiderLine>);
+  return out.every((l) => typeof l.kind === "string" && typeof l.words === "string" && l.words.trim() !== "")
+    ? out.map((l) => ({ card: typeof l.card === "string" ? l.card : "", kind: l.kind!, words: l.words! })) : undefined;
+}
+
 /** A draft as tafs cloud reads it from KIFF (draftRead). */
 export interface DraftRead {
   status: string;
   agent: string;
   version?: string;
   cards?: unknown[];
+  /** Each way its Cards let the taf do more than those in force, as KIFF compares them while it waits for its yes. */
+  widens?: WiderLine[];
   /** The lines the apps draw of it (KIFF's `category_lines`), in the place of the Cards' own. */
   lines?: DrawnLine[];
   /** Which of those lines each Card's person must have read, by the Card's id (KIFF's `terms`): the words, as drawn. */
@@ -311,7 +324,7 @@ async function draftRead(token: string, draftID: string, doFetch: Fetch = fetch,
 }
 
 /** What KIFF serves of a draft, as far as it's read here. */
-interface KIFFDraft { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; replaced_by?: unknown; connections?: unknown; category_lines?: unknown; terms?: unknown; rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown; retires?: unknown }
+interface KIFFDraft { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; replaced_by?: unknown; connections?: unknown; category_lines?: unknown; terms?: unknown; rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown; retires?: unknown; widens?: unknown }
 
 function draftAs(d: KIFFDraft, now: Date): DraftRead {
   const expired = d.status === "draft" && d.expires_at && new Date(d.expires_at).getTime() <= now.getTime();
@@ -332,7 +345,8 @@ function draftAs(d: KIFFDraft, now: Date): DraftRead {
     ...jobOf(d.connections, d.category_lines),
     // The rules its Cards were written from, and what they hold.
     ...madeOf(d),
-    ...(Array.isArray(d.retires) ? { retires: d.retires.flatMap((c) => { const id = (c as { id?: unknown } | null)?.id; return typeof id === "string" ? [id] : []; }) } : {}) };
+    ...(Array.isArray(d.retires) ? { retires: d.retires.flatMap((c) => { const id = (c as { id?: unknown } | null)?.id; return typeof id === "string" ? [id] : []; }) } : {}),
+    ...(widensOf(d.widens) ? { widens: widensOf(d.widens) } : {}) };
 }
 
 /**
@@ -538,6 +552,12 @@ export interface KIFFHalt {
   halted_at?: string;
   kiff_ack: boolean;
   planque_ack: boolean;
+  /** Whether KIFF holds the agent's own halt, and the account's, apart. */
+  own: boolean;
+  account: boolean;
+  /** When each was last lifted by a signature KIFF took; none where it never was. "Running" with neither isn't "resumed". */
+  own_resumed_at?: string;
+  account_resumed_at?: string;
 }
 
 /** KIFF's halt route for one agent, or with none for the whole account. */
@@ -558,6 +578,14 @@ export async function haltedInKIFF(token: string, agent: string | undefined, doF
   return halt(await ask<Partial<KIFFHalt>>(token, "GET", haltPath(agent), undefined, doFetch, base));
 }
 
+/**
+ * The halt that KIFF's signed step is about, read with the step itself (`GET /v1/resume-steps/{tenant}`, ./haltstep.ts). It
+ * answers as the halt's own GET does; anything but that throws, and then nothing is done.
+ */
+export async function haltByStep(step: string, tenant: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<KIFFHalt> {
+  return halt(await ask<Partial<KIFFHalt>>(step, "GET", `/v1/resume-steps/${encodeURIComponent(tenant)}`, undefined, doFetch, base));
+}
+
 /** KIFF's answer to a payment's report: when it was first reported, the taf's agent, and the halt it set. */
 export interface KIFFReport { trace_id: string; agent: string; reported_at: string; halt: KIFFHalt }
 
@@ -575,7 +603,10 @@ export async function reportInKIFF(token: string, trace: string, doFetch: Fetch 
 /** A halt as read, its acknowledgements false unless KIFF said true. */
 function halt(h: Partial<KIFFHalt>): KIFFHalt {
   const state = h.state === "halted" || h.state === "halting" ? h.state : "running";
-  return { state, ...(h.halted_at ? { halted_at: h.halted_at } : {}), kiff_ack: h.kiff_ack === true, planque_ack: h.planque_ack === true };
+  return { state, ...(h.halted_at ? { halted_at: h.halted_at } : {}), kiff_ack: h.kiff_ack === true, planque_ack: h.planque_ack === true,
+    own: h.own === true, account: h.account === true,
+    ...(typeof h.own_resumed_at === "string" ? { own_resumed_at: h.own_resumed_at } : {}),
+    ...(typeof h.account_resumed_at === "string" ? { account_resumed_at: h.account_resumed_at } : {}) };
 }
 
 /**

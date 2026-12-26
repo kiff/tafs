@@ -1,12 +1,12 @@
 import { readFileSync } from "node:fs";
 import { buyingKey } from "../src/cloud/buying.js";
-import { LANGUAGES, type Lang, wordsIn } from "../src/cloud/words/index.js";
+import { hasOwnWords, LANGUAGES, type Lang, wordsIn } from "../src/cloud/words/index.js";
 import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
-import { CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
+import { CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, CARD_TIME_APPROVED, CARD_TIME_FIXED, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, handle, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
@@ -450,6 +450,18 @@ const ASK = `/v1/tafs/${COACH}/components/a1/approval`;
 const SERVED = JSON.parse(readFileSync(new URL("./fixtures/kiff-drafts-served.json", import.meta.url), "utf8")) as Array<{ name: string; cards: Array<{ id: string; lines: string[]; grants: Array<{ action: string; title: string }> }>;
   category_lines: Array<{ category: string; words: string }>; terms: Record<string, string[]>; rules: CardRule[]; rules_digest: string; holds: HeldTool[] }>;
 
+/** What the log's approval_ask line gives as the tap's code: the person reads one sentence for several causes. */
+async function codeSaid(tap: () => Promise<unknown>): Promise<unknown> {
+  const lines: string[] = [];
+  const log = vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => { lines.push(a.map(String).join(" ")); });
+  try {
+    await tap();
+  } finally {
+    log.mockRestore();
+  }
+  return lines.filter((l) => l.includes('"event":"approval_ask"')).map((l) => (JSON.parse(l) as { code?: unknown }).code).at(-1);
+}
+
 describe("an approval card: tafs cloud decides what needs signing", () => {
   it("a new connection: one message for the device's key, and planque's approve body as the phone must send it", async () => {
     const s = services();
@@ -790,6 +802,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     for (const shown of [g.digest, "sha256:reask-0"]) {
       const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: shown });
       expect(r.body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+      expect(await codeSaid(() => w.call("POST", ASK, { grant: "g_1", shown_digest: shown }))).toBe("setup_digest");
     }
     // A card that showed no digest at all is read again too.
     expect((await w.call("POST", ASK, { grant: "g_1" })).body).toMatchObject({ outcome: "read_again" });
@@ -955,6 +968,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const elsewhere = await world(s, { draft: "drf_1", hands_off: [REFUNDS] });
     await elsewhere.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
     expect((await elsewhere.call("POST", ASK, { grant: "g_1", draft: "drf_2", shown_draft: "v3" })).body).toMatchObject({ outcome: "read_again" });
+    expect(await codeSaid(() => elsewhere.call("POST", ASK, { grant: "g_1", draft: "drf_2", shown_draft: "v3" }))).toBe("other_draft");
     expect(await elsewhere.coach.get(approvedHandsOffKey("t_acme", "drf_2"))).toBeUndefined();
     // The apps draw 160 characters of these words: a line that can't fit whole there is never drawn nor approved, and one
     // that fits comes first, whole, before any other words.
@@ -1008,11 +1022,11 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     }
   });
 
-  const handOffWorld = async (s: Services, card: Record<string, unknown>) => {
+  const handOffWorld = async (s: Services, card: Record<string, unknown>, headers: Record<string, string> = {}) => {
     s.grants = [grant({ status: "connected" })];
     s.drafts.drf_1 ??= { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD };
     const w = await world(s, card);
-    const read = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    const read = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, headers, "can=signs");
     const words = (read.body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>).find((c) => c.component.id === "a1")?.component.signs?.words ?? "";
     return { w, words, ask: () => w.call("POST", ASK, { grant: "g_1", draft: "drf_1", shown_draft: "v3" }), kept: () => w.coach.get(approvedHandsOffKey("t_acme", "drf_1")) };
   };
@@ -1119,6 +1133,102 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const none = await handOffWorld(approved(), { draft: "drf_1" });
     await none.ask();
     expect(String((none.w.told() as { answer?: unknown }).answer)).toMatch(/^already approved/);
+  });
+
+  // The hour a taf works at is its person's to read before the yes: the card says it from the value the taf is made with
+  // (`once`, a day and hour, or `cron`), in the line every app draws above the Card, and never from Coach's own text.
+  const DAY = "2027-01-14T09:00", WORKDAYS = "0 9 * * 1-5";
+  it("a setup's card says when its taf works, first and whole, for one date, for weekdays and for several times a day", async () => {
+    const line = async (card: Record<string, unknown>, headers: Record<string, string> = {}) => (await handOffWorld(services(), { draft: "drf_1", ...card }, headers)).words;
+    expect(await line({ once: DAY })).toMatch(/^Once, on 14 January 2027 at 09:00 \u00b7 UTC\./);
+    expect(await line({ cron: WORKDAYS })).toMatch(/^Weekdays at 09:00 \u00b7 UTC\./);
+    expect(await line({ cron: " 0  9,17 * * 1-5 " })).toMatch(/^Weekdays at 09:00 and 17:00 \u00b7 UTC\./);
+    // A language with no words for the hours says the whole line in English, never half of each.
+    if (!hasOwnWords("el", "dial_on_schedule")) expect(await line({ cron: WORKDAYS }, { "Accept-Language": "el" })).toMatch(/^Weekdays at 09:00 \u00b7 UTC\./);
+    expect(await line({ once: DAY }, { "Accept-Language": "es" })).toMatch(/^Una vez, el 14 de enero de 2027 a las 09:00 \u00b7 /);
+    // With no hour, one the words can't say, two at once, or no draft to make a taf from, the card is as it was.
+    const plain = await line({});
+    for (const card of [{ cron: "0 9 1 1 *" }, { cron: "daily" }, { once: "2027-02-30T09:00" }, { once: "2025-01-14T09:00" }, { once: DAY, cron: WORKDAYS }, { once: 7 }]) {
+      expect(await line(card), JSON.stringify(card)).toBe(plain);
+    }
+    expect((await handOffWorld(services(), { once: DAY })).words).not.toContain("Once");
+  });
+
+  it("a card's hour is the person's own, where their chat is", async () => {
+    const h = await handOffWorld(services(), { draft: "drf_1", once: DAY });
+    await h.w.coach.put(`t_acme#chat-zone#${h.w.stored.session}`, { zone: "Asia/Tokyo" }, new Date("2027-01-01"));
+    const read = await h.w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    expect((read.body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>).find((c) => c.component.id === "a1")!.component.signs?.words)
+      .toMatch(/^Once, on 14 January 2027 at 09:00 \u00b7 Japan Standard Time\./);
+    await h.ask();
+    expect(await h.kept()).toMatchObject({ once: DAY, zone: "Asia/Tokyo" });
+  });
+
+  it("a card's hour and its hand-off are both said whole, the hour first, or the hand-off is refused", async () => {
+    const both = await handOffWorld(services(), { draft: "drf_1", cron: WORKDAYS, hands_off: [HANDS] });
+    const said = `Weekdays at 09:00 \u00b7 UTC. ${wordsIn("en").approval_hands_off(["Refunds"])}`;
+    expect(both.words.startsWith(said)).toBe(true);
+    expect(both.words.length).toBeLessThanOrEqual(160);
+    expect((await both.ask()).body).toMatchObject({ outcome: "sign" });
+    expect(await both.kept()).toMatchObject({ hands_off: [HANDS], cron: WORKDAYS, zone: "UTC" });
+    // One date and a longer name don't fit with the zone's name: nobody said a zone, so UTC stays named and the hand-off is
+    // refused, with what to do; in the person's own zone the zone's name makes room, and both are said.
+    const one = await handOffWorld(services(), { draft: "drf_1", once: DAY, hands_off: [HANDS] }), { w } = one, long = "N".repeat(48);
+    w.tafs.held.set(`t_acme#${HANDS}`, { ...w.tafs.held.get(`t_acme#${HANDS}`)!, name: long });
+    const read = async () => {
+      const r = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+      return (r.body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>).find((c) => c.component.id === "a1")!.component.signs?.words ?? "";
+    };
+    const alone = await read();
+    expect(alone).toMatch(/^Once, on 14 January 2027 at 09:00 \u00b7 UTC\./);
+    expect(alone).not.toContain(long);
+    await w.coach.put(`t_acme#chat-zone#${w.stored.session}`, { zone: "Europe/Paris" }, new Date("2030-01-01T00:00:00Z"));
+    expect(await read()).toBe(`Once, on 14 January 2027 at 09:00. ${wordsIn("en").approval_hands_off([long])}`);
+    await w.coach.put(`t_acme#chat-zone#${w.stored.session}`, {}, new Date("2030-01-01T00:00:00Z"));
+    await read();
+    const refused = (await one.ask()).body as { answer?: string };
+    expect(refused).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_hands_off_refused });
+    expect(refused.answer).toContain("name one taf, or ask the owner to give it a shorter name");
+  });
+
+  it("Approve keeps the hour the card said, and the draft keeps it: another hour needs a new draft", async () => {
+    const one = await handOffWorld(services(), { draft: "drf_1", once: DAY });
+    expect((await one.ask()).body).toMatchObject({ outcome: "sign" });
+    expect(await one.kept()).toMatchObject({ hands_off: [], once: DAY, zone: "UTC" });
+    // One the card didn't say isn't kept, so the taf is made as before.
+    for (const card of [{}, { cron: "0 9 1 1 *" }]) {
+      const none = await handOffWorld(services(), { draft: "drf_1", ...card });
+      expect((await none.ask()).body).toMatchObject({ outcome: "sign" });
+      expect(await none.kept(), JSON.stringify(card)).not.toHaveProperty("cron");
+    }
+    // The draft was put to a signature with another hour: answered back to Coach, and the first one stands.
+    const signed = await handOffWorld(services(), { draft: "drf_1", cron: WORKDAYS });
+    await signed.w.coach.put(approvedHandsOffKey("t_acme", "drf_1"), { hands_off: [], once: DAY, zone: "UTC" }, new Date("2027-01-01"));
+    expect((await signed.ask()).body).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_out_of_date });
+    expect((signed.w.told() as { answer?: string }).answer).toBe(`failed: ${CARD_TIME_FIXED}`);
+    expect(await signed.kept()).toMatchObject({ once: DAY });
+    // The same hour asked again is taken; so is a card that says none, with the hour that was kept.
+    for (const card of [{ once: DAY }, {}]) {
+      const again = await handOffWorld(services(), { draft: "drf_1", ...card });
+      await again.w.coach.put(approvedHandsOffKey("t_acme", "drf_1"), { hands_off: [], once: DAY, zone: "UTC" }, new Date("2027-01-01"));
+      expect((await again.ask()).body, JSON.stringify(card)).toMatchObject({ outcome: "sign" });
+      expect(await again.kept()).toMatchObject({ once: DAY });
+    }
+    // A draft asked for before with no hour said: the card says one now, and it's the one kept.
+    const later = await handOffWorld(services(), { draft: "drf_1", once: DAY });
+    await later.w.coach.put(approvedHandsOffKey("t_acme", "drf_1"), { hands_off: [] }, new Date("2027-01-01"));
+    expect((await later.ask()).body).toMatchObject({ outcome: "sign" });
+    expect(await later.kept()).toMatchObject({ hands_off: [], once: DAY, zone: "UTC" });
+  });
+
+  it("a draft approved already is approved only with the hour it was signed with", async () => {
+    const approved = () => { const s = services(); s.drafts.drf_1 = { status: "confirmed", version: "v3", agent_id: "refunds-x" }; return s; };
+    for (const [kept, card, said] of [[{ once: DAY }, { cron: WORKDAYS }, `failed: ${CARD_TIME_APPROVED}`], [{ once: DAY }, { once: DAY }, "already approved"], [{}, { once: DAY }, "already approved"]] as const) {
+      const h = await handOffWorld(approved(), { draft: "drf_1", ...card });
+      await h.w.coach.put(approvedHandsOffKey("t_acme", "drf_1"), { hands_off: [], ...kept, zone: "UTC" }, new Date("2027-01-01"));
+      await h.ask();
+      expect(String((h.w.told() as { answer?: unknown }).answer).startsWith(said), JSON.stringify([kept, card])).toBe(true);
+    }
   });
 
   // A connection's own approval signs no Cards, so it says nothing of the draft's hand-off: the Cards' approval, still to
@@ -1298,6 +1408,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       const r = await tap("a2");
       expect(r).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_out_of_date });
       expect(r.answer).toContain("Show the approval again");
+      expect(await codeSaid(() => tap("a2"))).toBe("rules_shown_after");
     });
 
     it("reads again, with nothing more for Coach to do, where a newer approval stands under the new rules, and that one signs", async () => {
@@ -1307,6 +1418,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       notice("rules-b", A, [refunds(20_000), note]);
       approval("a3");
       expect(await tap("a2")).toMatchObject({ outcome: "read_again" });
+      expect(await codeSaid(() => tap("a2"))).toBe("rules_newer_approval");
       expect(await tap("a3")).toMatchObject({ outcome: "sign" });
     });
 
@@ -2889,7 +3001,7 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
 
   // Go-to-market job 3 (owner's phone, 13 Nov): a message typed while the owner approved GitHub (a fingerprint and a
   // sign-in) started a new run, the card stopped waiting, and it read "connected" beside Approve and "Your answer
-  // didn't reach Setup". A message during an approval waits until it's settled; it never voids the card.
+  // didn't reach Coach". A message during an approval waits until it's settled; it never voids the card.
   it("a message sent between the fingerprint and the report waits in the approval's run, and the approval goes through", async () => {
     const s = services();
     const w = await asked(s);
@@ -3913,7 +4025,7 @@ describe("the app that waits is named so it differs from this one (other_app_fir
 
   // Eval 44162956815's night: five taps on two approval cards were answered 200, and the log said nothing of what tafs cloud
   // decided. Each tap now leaves its decision's code in the log (approvalAskLine), never in the phone's answer.
-  it("logs each tap's decision with its code: other_app_first, and out_of_date for a card shown before it changed", async () => {
+  it("logs each tap's decision with its code: other_app_first, and connection_digest for a card shown before it changed", async () => {
     const lines: string[] = [];
     const log = vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => { lines.push(a.map(String).join(" ")); });
     try {
@@ -3927,12 +4039,12 @@ describe("the app that waits is named so it differs from this one (other_app_fir
       const asks = () => lines.filter((l) => l.includes('"event":"approval_ask"')).map((l) => JSON.parse(l));
       expect(asks().at(-1)).toEqual({ event: "approval_ask", component: "a1", kind: "approval", grant: "g_1", card_draft: true, shown_draft: "v3",
         outcome: "answered", code: "other_app_first", step: null });
-      // A card the phone drew before its connection changed: read again, said in the log as out_of_date.
+      // A card the phone drew before its connection changed: read again, said in the log as connection_digest.
       const s2 = services();
       const w2 = await world(s2);
       const stale = await w2.call("POST", ASK, { grant: "g_1", shown_digest: "old" });
       expect(stale.body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
-      expect(asks().at(-1)).toMatchObject({ grant: "g_1", card_draft: false, outcome: "read_again", code: "out_of_date", step: null });
+      expect(asks().at(-1)).toMatchObject({ grant: "g_1", card_draft: false, outcome: "read_again", code: "connection_digest", step: null });
     } finally {
       log.mockRestore();
     }
@@ -4289,7 +4401,7 @@ describe("the check route: Approve's checks on a draft, with nothing signed (POS
     s.drafts.drf_1 = { status: "draft", version: "v4", agent_id: "refunds-x", cards: card(["refund_charge", "list_charges_noyy"]) };
     const w = await world(s);
     const check = async (body: Record<string, unknown>, path = CHECK, headers: Record<string, string> = {}) => w.call("POST", path, body, headers);
-    expect((await check({ draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "read_again", code: "out_of_date" });
+    expect((await check({ draft: "drf_1", shown_draft: "v3" })).body).toMatchObject({ outcome: "read_again", code: "draft_version" });
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x" };
     expect((await check({ draft: "drf_1", shown_draft: "v3" })).body).toEqual({ outcome: "read_again", code: "cards_unread", note: WORDS.cardsUnread, checked_on_read: true, rules_unchecked: true });
     s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: null as unknown as unknown[] };
@@ -5164,7 +5276,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     noWays.rules("rules-1", payRules.map((r) => ({ ...r, ways: undefined })), true, text);
     const asked = await noWays.tap();
     expect(asked).toMatchObject({ outcome: "answered" });
-    expect(String(asked.answer)).toContain(`failed: "Pay a checkout" pays a checkout, and its rule names no way to pay, so no paying Card is drafted. Pick the ways this job's shops need`);
+    expect(String(asked.answer)).toContain(`failed: "Pay a checkout" pays a checkout, and its rule names no way to pay, so no paying Card is drafted. Put ways ["card_on_page"]`);
     expect(noWays.s.checks).toEqual([]);
     for (const wider of [{ ...agreed, per_purchase: 50000 }, { ...agreed, per_day: undefined }]) {
       const off = await setUp("owner", payTools);
@@ -5254,7 +5366,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const none = await run([]);
     const r = await none.tap();
     expect(r).toMatchObject({ outcome: "answered" });
-    expect(String(r.answer)).toContain(`failed: "Pay a checkout" pays a checkout, and its rule names no way to pay, so no paying Card is drafted. Pick the ways this job's shops need`);
+    expect(String(r.answer)).toContain(`failed: "Pay a checkout" pays a checkout, and its rule names no way to pay, so no paying Card is drafted. Put ways ["card_on_page"]`);
     expect(String(r.answer)).toContain("Never ask the person to pick them on a question card.");
     expect(none.s.checks).toEqual([]);
   });
@@ -5327,6 +5439,49 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       await read();
       const stored = t.w.agents.events.get(t.w.stored.session)!.find((e) => (e.body as { id?: unknown }).id === "rules-1")!.body as Record<string, unknown>;
       stored.text = "Handles your refunds, and your payouts.";
+      expect(await tap()).toMatchObject({ outcome: "read_again", note: WORDS.outOfDate });
+      await read();
+      expect(await tap()).toMatchObject({ outcome: "sign" });
+    });
+
+    // One sentence for the person, and a word of its own in the log for each cause.
+    it.each([
+      ["the draft moved", "draft_version", (t: Awaited<ReturnType<typeof setUp>>) => { t.s.drafts.drf_1!.version = "v4"; }],
+      ["the rules' words were never served", "rules_unserved", (t: Awaited<ReturnType<typeof setUp>>) => {
+        (t.w.agents.events.get(t.w.stored.session)!.find((e) => (e.body as { id?: unknown }).id === "rules-1")!.body as Record<string, unknown>).text = "Handles your payouts.";
+      }],
+    ])("says in the log that %s: %s", async (_, code, moves) => {
+      const { t, read, tap } = await shown();
+      await read();
+      moves(t);
+      expect(await tap()).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+      expect(await codeSaid(tap)).toBe(code);
+    });
+
+    // Coach may show its rules again under the same id with other words. The store takes writes in no order, so a read keeps
+    // the last words it served, once: two writes at once could leave the older ones, and refuse a yes with nothing moved.
+    it("signs under rules shown twice under one id, whichever write lands last", async () => {
+      const { t, tap } = await shown();
+      t.rules("rules-1", RULES, false, "Handles your refunds, up to 20 euros.");
+      const coach = t.w.coach as unknown as { put: (k: string, v: unknown, e: Date) => Promise<void> };
+      const put = coach.put.bind(coach);
+      const kept: Array<() => Promise<void>> = [];
+      coach.put = async (k, v, e) => { if (k.includes("#served#")) kept.push(() => put(k, v, e)); else await put(k, v, e); };
+      await t.w.call("GET", CONVERSATION);
+      coach.put = put;
+      expect(kept.length).toBeGreaterThan(0);
+      for (const write of kept.reverse()) await write();
+      expect(await tap()).toMatchObject({ outcome: "sign" });
+    });
+
+    // What was read once and then served in other words isn't what stands on the screen: the last words alone count.
+    it("signs nothing on words that were served before, once others were served after them", async () => {
+      const { t, read, tap } = await shown();
+      await read();
+      const stored = t.w.agents.events.get(t.w.stored.session)!.find((e) => (e.body as { id?: unknown }).id === "rules-1")!.body as Record<string, unknown>;
+      stored.text = "Handles your payouts.";
+      await read();
+      stored.text = "Handles your refunds.";
       expect(await tap()).toMatchObject({ outcome: "read_again", note: WORDS.outOfDate });
       await read();
       expect(await tap()).toMatchObject({ outcome: "sign" });
@@ -6268,6 +6423,21 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
     expect(w.told()).toMatchObject({ answer: "approved" });
   });
 
+  // One tap reads KIFF's draft three times. One that names an app only by the last read is a job, and never signed as a taf with none.
+  it("signs nothing where the draft comes to name an app while Approve reads it, and the log says so", async () => {
+    const s = services();
+    s.drafts.drf_door = { ...DOOR };
+    const w = await world(s, { grant: undefined, draft: "drf_door" });
+    let reads = 0;
+    const joined = [{ grant: "g_1", digest: "d", app: "Stripe", account: "Demo Shop", profile: "", tools: ["refund_charge"] }];
+    Object.defineProperty(s.drafts, "drf_door", { configurable: true, get: () => (++reads > 2 ? { ...DOOR, connections: joined } : { ...DOOR }) });
+    let answer: unknown;
+    expect(await codeSaid(async () => { answer = (await w.call("POST", ASK, { draft: "drf_door", shown_draft: "v1" })).body; })).toBe("draft_has_apps");
+    expect(reads).toBe(3);
+    expect(answer).toMatchObject({ outcome: "read_again", note: wordsIn("en").approval_out_of_date });
+    expect(answer).not.toHaveProperty("ask");
+  });
+
   // The phones sign a card with no grant only on tafs cloud's mark: the chat marks it as Approve would take it.
   it("marks the card as Approve would take it: the draft to sign, or nothing", async () => {
     const signsOf = async (s: Services) => {
@@ -6520,7 +6690,7 @@ describe("the no-app check route: Approve's checks on a taf with no app's draft,
       ["a draft with a Card", { ...DOOR, cards: [card] }, [], { outcome: "answered", code: "no_app_has_cards" }],
       // A declined app's grant still pending under the same taf's agent: a taf with an app, approved with its grant.
       ["an agent planque holds a grant for", { ...DOOR, agent_id: "refunds-x" }, [grant()], { outcome: "answered", code: "no_app_has_grant" }],
-      ["another version than read", { ...DOOR, version: "v2" }, [], { outcome: "read_again", code: "out_of_date" }],
+      ["another version than read", { ...DOOR, version: "v2" }, [], { outcome: "read_again", code: "draft_version" }],
       ["its Cards unread", { ...DOOR, cards: undefined as unknown as unknown[] }, [], { outcome: "read_again", code: "cards_unread" }],
       ["a draft already confirmed", { ...DOOR, status: "confirmed" }, [], { outcome: "answered", code: "already_approved" }],
       ["no agent", { ...DOOR, agent_id: undefined as unknown as string }, [], { outcome: "answered", code: "no_agent" }],
@@ -6560,7 +6730,7 @@ describe("the no-app check route: Approve's checks on a taf with no app's draft,
     const cases: Array<[string, Services["drafts"][string] | null, unknown[], string]> = [
       ["a draft with a Card", { ...DOOR, cards: [card] }, [], "no_app_has_cards"],
       ["an agent planque holds a grant for", { ...DOOR, agent_id: "refunds-x" }, [grant()], "no_app_has_grant"],
-      ["another version than read", { ...DOOR, version: "v2" }, [], "out_of_date"],
+      ["another version than read", { ...DOOR, version: "v2" }, [], "draft_version"],
       ["its Cards unread", { ...DOOR, cards: undefined as unknown as unknown[] }, [], "cards_unread"],
       ["a draft already confirmed", { ...DOOR, status: "confirmed" }, [], "already_approved"],
       ["no agent", { ...DOOR, agent_id: undefined as unknown as string }, [], "no_agent"],
@@ -6967,7 +7137,9 @@ describe("an approval for a taf with a Card names its grant", () => {
     const w = await world(s, CARD);
     const other = await w.call("POST", ASK, { grant: "g_2", shown_digest: sha256(grant({}, { agent: "other-x" }).request), draft: "drf_1", shown_draft: "v3" });
     expect(other.body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
-    const otherDraft = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_2", shown_draft: "v1" });
+    expect(await codeSaid(() => w.call("POST", ASK, { grant: "g_2", shown_digest: sha256(grant({}, { agent: "other-x" }).request), draft: "drf_1", shown_draft: "v3" }))).toBe("other_connection");
+    let otherDraft = other;
+    expect(await codeSaid(async () => { otherDraft = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_2", shown_draft: "v1" }); })).toBe("other_draft");
     expect(otherDraft.body).toMatchObject({ outcome: "answered", answer: expect.stringMatching(/^failed: this approval names a draft that isn't its card's own/) });
     s.grants = [connected({ status: "revoked" }), connected({ id: "g_2" }, { agent: "other-x" })];
     const revoked = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
@@ -7129,6 +7301,7 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     s.drafts.drf_2 = draftOver([gmail(), sheets()], ["read_mail", "read_rows"], { version: "v3" }) as never;
     // Even at the same version as the card showed.
     expect((await tap()).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    expect(await codeSaid(tap)).toBe("draft_replaced");
     // The old card says why it has nothing to sign: it was replaced.
     expect((await read()).component.signs).toEqual({ card: false, takes: "none", words: WORDS.outOfDate });
     expect(w.told()).toBeUndefined();
@@ -7139,6 +7312,7 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
   it("an old card's tap: neither a newer draft's id nor an older version is signed on it", async () => {
     const { s, tap, w } = await job();
     expect((await tap({ shown_draft: "v2" })).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    expect(await codeSaid(() => tap({ shown_draft: "v2" }))).toBe("draft_version");
     // Its version is read before its apps: an old card says it's out of date, and Coach isn't asked for a new draft by it.
     s.grants = [gmail()];
     expect((await tap({ shown_draft: "v2" })).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
@@ -7148,6 +7322,7 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     const r = await tap({ draft: "drf_2" });
     expect(r.body).toMatchObject({ outcome: "answered", answer: expect.stringMatching(/^failed: this approval names a draft that isn't its card's own/) });
     expect(r.body.ask).toBeUndefined();
+    expect(await codeSaid(() => tap({ draft: "drf_2" }))).toBe("other_draft");
   });
 
   it("two devices open: the second's tap once KIFF has the first's yes signs nothing, and Coach is told once", async () => {
@@ -7472,6 +7647,7 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     // A grant that isn't the draft's, sent on the tap, signs nothing.
     const { tap } = await job(undefined, { also: [app("grt_other", "Stripe", "refund", {}, { agent: "other-x" })] });
     expect((await tap({ grant: "grt_other" })).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    expect(await codeSaid(() => tap({ grant: "grt_other" }))).toBe("other_connection");
   });
 
   it("holds every app to its own approval's checks: pictures of websites, on the second one, need the account's picture yes", async () => {

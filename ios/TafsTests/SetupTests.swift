@@ -1979,7 +1979,7 @@ final class SetupTests: XCTestCase {
         StubProtocol.responses["POST /v1/tafs/taf-setup/components/which/answer"] = (503, #"{"error":"agents is down"}"#)
         await model.answer(which, "live")
         XCTAssertFalse(model.isAnswered(which), "the card can be answered again")
-        XCTAssertEqual(model.cardNotes["which"], "Your answer didn't reach Setup. Tap it again.")
+        XCTAssertEqual(model.cardNotes["which"], "Your answer didn't reach Coach. Tap it again.")
         XCTAssertTrue(model.setupUnsent.isEmpty, "never a message")
         XCTAssertTrue(sent("POST", "cloud.test", "/v1/tafs/taf-setup/messages").isEmpty)
 
@@ -2608,11 +2608,133 @@ final class SetupTests: XCTestCase {
         StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, thread(cardAgo: 660))
         await model.loadSetupThread()
         XCTAssertFalse(model.cardWaitsOnItsGrant, "older than ten minutes")
+        // A card waiting for its answer is read past the budget, slowly, so a yes given on another device takes its buttons away;
+        // never once answered.
+        XCTAssertTrue(model.cardWaitsForItsAnswer, "eleven minutes old and unanswered: still read")
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, thread(cardAgo: 6 * 3600))
+        await model.loadSetupThread()
+        XCTAssertTrue(model.cardWaitsForItsAnswer, "hours old and unanswered: read slowly, never stopped")
+        XCTAssertEqual(model.answerWaitPace, 120_000_000_000, "every two minutes past the budget")
+        let modelFile = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(modelFile.contains("&& !answered.contains(shown.ref)\n                && !setupThread.replaced(c.id)"),
+                      "a card Coach drew again doesn't keep the thread read")
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, thread(cardAgo: 30, answered: true))
+        await model.loadSetupThread()
+        XCTAssertFalse(model.cardWaitsForItsAnswer, "answered, on whichever device")
 
         let file = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
-        XCTAssertTrue(file.contains("guard polls < setupPollBudget || cardWaitsOnItsGrant else { continue }"))
+        XCTAssertTrue(file.contains("guard polls < setupPollBudget || cardWaitsOnItsGrant || steered || cardWaitsForItsAnswer else { continue }"))
+        XCTAssertTrue(file.contains("let onlyAnswer = polls >= setupPollBudget && !cardWaitsOnItsGrant && steeredSince == nil && cardWaitsForItsAnswer"),
+                      "past the budget, a card waiting only for its answer is read at the slow pace")
+        XCTAssertTrue(file.contains("if setupTaf != nil, !setupThread.components.isEmpty { Task { [weak self] in await self?.loadSetupThread() } }"),
+                      "back on screen, the chat is read again")
+        let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/Views/SetupChatView.swift"), encoding: .utf8)
+        XCTAssertTrue(view.contains("Button(Words.Coach.Approval.decline) { Task { await model.declineUnlessAnswered(component) } }"),
+                      "Decline reads the thread first")
+        XCTAssertTrue(file.contains("func same() -> Bool { account == accountGeneration && conversation == setupConversationGeneration && (chat == nil || chat == setupChat) }"),
+                      "a no goes only to the conversation and account it was pressed in")
+        XCTAssertTrue(file.contains("let steered = steeredSince.map { clock().timeIntervalSince($0) < chatFollowLimit } ?? false"),
+                      "a held message keeps Coach's thread read past its budget for a bounded time only")
         Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// A late Decline reads first, and sends a no only where one may go: never beside a yes that stands, always after one that
+    /// failed (whatever KIFF's draft says then), never while KIFF's draft is `confirming`, `confirmed` or `claimed` and the chat has
+    /// no answer yet, and never twice.
+    func testALateDeclineReadsFirstAndSendsANoOnlyWhereItMay() async throws {
+        let answerPath = "/v1/tafs/taf-setup/components/connect/answer"
+        func declined(answer: String?, draft status: String) async throws -> Int {
+            let model = await model(signer: FaceIDSigner())
+            StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
+            let card = #"{"at":"2026-10-31T10:00:00.000Z","session":"s1","run":"r1","seq":1,"key":"k1","component":{"type":"approval","id":"connect","grant":"g_01","draft":"drf_1"}}"#
+            let said = answer.map { #",{"at":"2026-10-31T10:01:00.000Z","from":"owner","kind":"message","text":"[approval connect] \#($0)","session":"s1"}"# } ?? ""
+            StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, #"{"messages":[{"at":"2026-10-31T09:59:00.000Z","from":"owner","kind":"message","text":"Refunds, please","session":"s1"}\#(said)],"components":[\#(card)]}"#)
+            StubProtocol.responses["GET /v1/me/agent-drafts/drf_1"] = (200, #"{"id":"drf_1","agent_id":"refunds-x","status":"\#(status)","version":"v1","no_tools":false,"cards":[{"grants":[{"action":"refund_payment","per_action_max":[{"quantity":"sum(amount)","max":15000}]}],"aggregates":[{"quantity":"sum(amount)","limit":200000,"window":"calendar_day"}],"lines":["Refund a payment: up to 150 each","2,000 in total a day"]}]}"#)
+            StubProtocol.responses["POST \(answerPath)"] = (200, #"{"session":"s1","run":"r1","status":"RUNNING"}"#)
+            await model.loadSetup()
+            let c = try XCTUnwrap(model.setupThread.components.first?.component)
+            let before = StubProtocol.sent.filter { $0.httpMethod == "POST" && $0.url?.path == answerPath }.count
+            await model.declineUnlessAnswered(c)
+            await model.declineUnlessAnswered(c)
+            Keychain.delete(AppModel.planqueAccount)
+            return StubProtocol.sent.filter { $0.httpMethod == "POST" && $0.url?.path == answerPath }.count - before
+        }
+        var sent = try await declined(answer: "approved, signed in", draft: "confirmed")
+        XCTAssertEqual(sent, 0, "a yes that stands: no no")
+        sent = try await declined(answer: "failed: planque is down", draft: "confirmed")
+        XCTAssertEqual(sent, 1, "a yes that failed takes the no, whatever the draft says, and once")
+        sent = try await declined(answer: nil, draft: "confirming")
+        XCTAssertEqual(sent, 0, "no answer yet, KIFF issuing its Cards: no no")
+        sent = try await declined(answer: nil, draft: "claimed")
+        XCTAssertEqual(sent, 0, "no answer yet, the draft signed: no no")
+        sent = try await declined(answer: nil, draft: "draft")
+        XCTAssertEqual(sent, 1, "nothing said anywhere: the no goes, once")
+    }
+
+    /// KIFF's draft of a card's Card that didn't come is asked for again by itself past the card's first ten minutes: the card
+    /// waits for its answer, so the thread goes on being read, and each read asks KIFF for a draft not yet confirmed. Nobody has to
+    /// press Try again, nor open the chat again.
+    func testADraftThatDidntComeIsAskedForAgainPastTenMinutes() async throws {
+        let model = await model(signer: FaceIDSigner())
+        StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
+        let iso = ISO8601DateFormatter()
+        iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let at = iso.string(from: Date().addingTimeInterval(-20 * 60))
+        let card = #"{"at":"\#(at)","session":"s1","run":"r1","seq":1,"key":"k1","component":{"type":"approval","id":"connect","grant":"g_01","draft":"drf_1"}}"#
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, #"{"messages":[],"components":[\#(card)]}"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/drf_1"] = (503, #"{"error":"KIFF is busy"}"#)
+        await model.loadSetup()
+        XCTAssertFalse(model.cardWaitsOnItsGrant, "past ten minutes, the grant's own wait is over")
+        XCTAssertTrue(model.cardWaitsForItsAnswer, "but the card waits for its answer, so the thread is read on")
+        let asked = { StubProtocol.sent.filter { $0.httpMethod == "GET" && $0.url?.path == "/v1/me/agent-drafts/drf_1" }.count }
+        let before = asked()
+        StubProtocol.responses["GET /v1/me/agent-drafts/drf_1"] = (200, #"{"id":"drf_1","agent_id":"refunds-x","status":"draft","version":"v1","no_tools":false,"cards":[{"grants":[{"action":"refund_payment","per_action_max":[{"quantity":"sum(amount)","max":15000}]}],"aggregates":[{"quantity":"sum(amount)","limit":200000,"window":"calendar_day"}],"lines":["Refund a payment: up to 150 each","2,000 in total a day"]}]}"#)
+        await model.loadSetupThread()
+        XCTAssertEqual(asked() - before, 1, "each read of the thread asks KIFF again")
+        XCTAssertNotNil(model.setupDrafts["drf_1"], "and the draft that came is drawn")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// A late Decline waits four seconds at most for its reads, as Linux's: past that, what's known decides, and the reads go on.
+    func testALateDeclineWaitsForItsReadsFourSecondsAtMost() async {
+        XCTAssertEqual(AppModel.lateNoReadsFor, 4)
+        let start = Date()
+        let slow = await AppModel.waitAtMost(0.05) { try? await Task.sleep(nanoseconds: 2_000_000_000) }
+        XCTAssertFalse(slow, "the wait ends before the work does")
+        XCTAssertLessThan(Date().timeIntervalSince(start), 1.5)
+        let quick = await AppModel.waitAtMost(1) {}
+        XCTAssertTrue(quick, "work done in time says so")
+    }
+
+    /// A card that only connects an app has no draft to ask: its grant unconnected at the tap and connected after the read says
+    /// the yes was given on the phone meanwhile, and no no goes; one still unconnected takes it.
+    func testALateDeclineOnAConnectCardReadsItsGrant() async throws {
+        let answerPath = "/v1/tafs/taf-setup/components/connect/answer"
+        func declined(grantAfter status: String) async throws -> Int {
+            let model = await model(signer: FaceIDSigner())
+            model.planqueSetUp(for: "t_01")
+            StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
+            StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(PlanqueTests.grantJSONFor(status: "pending"))]}"#)
+            let card = #"{"at":"2026-10-31T10:00:00.000Z","session":"s1","run":"r1","seq":1,"key":"k1","component":{"type":"approval","id":"connect","grant":"g_01"}}"#
+            StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, #"{"messages":[{"at":"2026-10-31T09:59:00.000Z","from":"owner","kind":"message","text":"Refunds, please","session":"s1"}],"components":[\#(card)]}"#)
+            StubProtocol.responses["POST \(answerPath)"] = (200, #"{"session":"s1","run":"r1","status":"RUNNING"}"#)
+            await model.loadSetup()
+            await model.refreshConnections()
+            XCTAssertEqual(model.grants.first?.connected, false, "unconnected at the tap")
+            let c = try XCTUnwrap(model.setupThread.components.first?.component)
+            StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(PlanqueTests.grantJSONFor(status: status))]}"#)
+            let before = StubProtocol.sent.filter { $0.httpMethod == "POST" && $0.url?.path == answerPath }.count
+            await model.declineUnlessAnswered(c)
+            Keychain.delete(AppModel.planqueAccount)
+            return StubProtocol.sent.filter { $0.httpMethod == "POST" && $0.url?.path == answerPath }.count - before
+        }
+        var sent = try await declined(grantAfter: "connected")
+        XCTAssertEqual(sent, 0, "connected since the tap: the yes was given, no no")
+        sent = try await declined(grantAfter: "pending")
+        XCTAssertEqual(sent, 1, "still unconnected: the no goes")
     }
 
     /// A connect card that names no grant yet keeps the thread read too, and a card still unread a minute

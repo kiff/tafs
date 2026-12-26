@@ -88,6 +88,8 @@
   "chat.offline.keep_open": "เปิดค้างไว้",
   "chat.offline.language_waiting": "สิ่งที่คุณเขียนยังไม่ได้ส่ง หากคุณเปลี่ยนภาษาตอนนี้ จะไม่ถูกส่ง",
   "chat.offline.line": "ไม่มีอินเทอร์เน็ต คุณยังเขียนต่อได้",
+  "chat.offline.signout_waiting": "สิ่งที่คุณเขียนยังไม่ได้ส่ง หากคุณออกจากระบบตอนนี้ จะไม่ถูกส่ง",
+  "chat.offline.stay_signed_in": "อยู่ในระบบต่อ",
   "chat.offline.waiting": "ไม่มีอินเทอร์เน็ต ข้อความของคุณจะส่งเองเมื่ออินเทอร์เน็ตกลับมา",
   "chat.outcome.approved": "{title}: คุณอนุมัติ เสร็จแล้ว",
   "chat.outcome.approved_done": "{title}: อนุมัติ เสร็จแล้ว",

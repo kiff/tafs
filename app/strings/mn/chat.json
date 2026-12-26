@@ -91,6 +91,8 @@
   "chat.offline.keep_open": "Нээлттэй үлдээх",
   "chat.offline.language_waiting": "Таны бичсэн зүйл хараахан илгээгдээгүй байна. Хэрэв та одоо хэлээ солибол, илгээгдэхгүй.",
   "chat.offline.line": "Интернэт алга. Та үргэлжлүүлэн бичиж болно.",
+  "chat.offline.signout_waiting": "Таны бичсэн зүйл хараахан илгээгдээгүй байна. Хэрэв та одоо гарвал, илгээгдэхгүй.",
+  "chat.offline.stay_signed_in": "Нэвтэрсэн хэвээр үлдэх",
   "chat.offline.waiting": "Интернэт алга. Интернэт эргэж ирэхэд таны мессежүүд өөрөө илгээгдэнэ.",
   "chat.outcome.approved": "{title}: та зөвшөөрсөн, хийгдсэн",
   "chat.outcome.approved_done": "{title}: зөвшөөрсөн, хийгдсэн",

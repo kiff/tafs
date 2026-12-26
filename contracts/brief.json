@@ -1,0 +1,72 @@
+{
+  "about": "GET /v1/brief, Your brief, at 11:00 in Paris: a step that ends before the next brief, so it's urgent, has no Later and says by when in words (`deadline_words`, never the raw `deadline`), and a held call with Later. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "at": "2026-10-29T07:00:00.000Z",
+    "next_at": "2026-10-29T17:00:00.000Z",
+    "decisions": [
+      {
+        "id": "step:ho_1",
+        "question": "Approve 3 supplier payments",
+        "answers": [
+          {
+            "words": "Done",
+            "answer": "done",
+            "recommended": false
+          },
+          {
+            "words": "Skip it",
+            "answer": "skip",
+            "recommended": false
+          }
+        ],
+        "meanwhile": "Its run waits for this step.",
+        "deadline": "2026-10-29T13:00:00.000Z",
+        "urgent": true,
+        "ref": {
+          "kind": "step",
+          "id": "ho_1",
+          "taf": "taf-aaaa0000000000000000"
+        },
+        "deadline_words": "by 14:00"
+      },
+      {
+        "id": "hold:h1",
+        "question": "Refund order 1042, €80",
+        "answers": [
+          {
+            "words": "Approve",
+            "answer": "approve",
+            "recommended": false
+          },
+          {
+            "words": "Refuse",
+            "answer": "refuse",
+            "recommended": false
+          }
+        ],
+        "meanwhile": "Nothing is done until you answer.",
+        "urgent": false,
+        "later": {
+          "words": "Later"
+        },
+        "ref": {
+          "kind": "hold",
+          "id": "h1",
+          "taf": "taf-aaaa0000000000000000"
+        }
+      }
+    ],
+    "done": [],
+    "rest": {
+      "count": 0,
+      "words": "Nothing else."
+    },
+    "labels": [],
+    "words": {
+      "title": "Your brief",
+      "decisions": "Decisions",
+      "done": "Done",
+      "rest": "The rest"
+    }
+  }
+}

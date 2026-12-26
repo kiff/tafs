@@ -88,6 +88,8 @@
   "chat.offline.keep_open": "Giữ mở",
   "chat.offline.language_waiting": "Nội dung bạn viết chưa được gửi. Nếu bạn đổi ngôn ngữ bây giờ, nội dung đó sẽ không được gửi.",
   "chat.offline.line": "Không có internet. Bạn vẫn có thể tiếp tục viết.",
+  "chat.offline.signout_waiting": "Nội dung bạn viết chưa được gửi. Nếu bạn đăng xuất bây giờ, nội dung đó sẽ không được gửi.",
+  "chat.offline.stay_signed_in": "Giữ đăng nhập",
   "chat.offline.waiting": "Không có internet. Tin nhắn của bạn sẽ tự gửi khi có lại mạng.",
   "chat.outcome.approved": "{title}: bạn đã phê duyệt, đã xong",
   "chat.outcome.approved_done": "{title}: đã phê duyệt, đã xong",

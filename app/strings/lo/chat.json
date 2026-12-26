@@ -88,6 +88,8 @@
   "chat.offline.keep_open": "ເປີດໄວ້",
   "chat.offline.language_waiting": "ສິ່ງທີ່ທ່ານຂຽນຍັງບໍ່ທັນຖືກສົ່ງ. ຖ້າທ່ານປ່ຽນພາສາດຽວນີ້, ມັນຈະບໍ່ຖືກສົ່ງ.",
   "chat.offline.line": "ບໍ່ມີອິນເຕີເນັດ. ທ່ານສາມາດຂຽນຕໍ່ໄດ້.",
+  "chat.offline.signout_waiting": "ສິ່ງທີ່ທ່ານຂຽນຍັງບໍ່ທັນຖືກສົ່ງ. ຖ້າທ່ານອອກຈາກລະບົບດຽວນີ້, ມັນຈະບໍ່ຖືກສົ່ງ.",
+  "chat.offline.stay_signed_in": "ຢູ່ໃນລະບົບຕໍ່",
   "chat.offline.waiting": "ບໍ່ມີອິນເຕີເນັດ. ຂໍ້ຄວາມຂອງທ່ານຈະສົ່ງເອງເມື່ອອິນເຕີເນັດກັບມາ.",
   "chat.outcome.approved": "{title}: ທ່ານອະນຸມັດແລ້ວ, ສຳເລັດ",
   "chat.outcome.approved_done": "{title}: ອະນຸມັດແລ້ວ, ສຳເລັດ",

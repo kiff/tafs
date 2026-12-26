@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "إنشاء مفتاح المرور",
   "pair.passkey_why_optional": "إنه اختياري. بدونه، يظل هذا الجهاز ({device}) يعرض tafs لديك، وتوافق على هاتفك.",
   "pair.passkey_why_title": "إنشاء مفتاح مرور لهذا الجهاز ({device})",
+  "pair.phone.comes_to": "سينضم هذا الجهاز ({device}) إلى حسابك: {account}.",
   "pair.refused_key_registered": "يقول هاتفك إن هذا الجهاز ({device}) مقترن بحسابك بالفعل. اعرض رمزًا جديدًا وامسحه مرة أخرى.",
   "pair.refused_other": "تعذّر على هاتفك إضافة هذا الجهاز ({device}). اعرض رمزًا جديدًا وامسحه مرة أخرى.",
   "pair.refused_title": "لم يضف هاتفك هذا الجهاز ({device})",

@@ -14,7 +14,7 @@ import { AgentsError, type Looked, type SessionEvent } from "../src/cloud/agents
 import { confirmBody, confirmPath, kiffMessage } from "../src/cloud/signed-together.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { jobOf, SETUP_JOB, withDisclose } from "../src/cloud/definition-of.js";
-import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
+import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepInstalls, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
 import { runUpgrade, upgradeDefinitions, upgradeTenants } from "../src/cloud/upgrade.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
@@ -78,7 +78,7 @@ interface Account {
   /** Each draft's trial, as KIFF keeps it (kiff/tafs#173): trying, or ended with its counts. */
   trials?: Record<string, { status: "trying" | "ended"; ended_by?: string; calls: number; held: number; refused: number }>;
   /** KIFF's halts, by agent, "" for the account; `status` makes KIFF answer that instead. */
-  halts?: Record<string, { state: string; kiff_ack?: boolean; planque_ack?: boolean; halted_at?: string }>; haltStatus?: number;
+  halts?: Record<string, { state: string; kiff_ack?: boolean; planque_ack?: boolean; halted_at?: string; resumed_at?: string }>; haltStatus?: number;
   /** Whether a halt KIFF takes is acknowledged by its gateway and planque at once. */
   acksAtOnce?: boolean;
   /** The person's answer per agent (GET /v1/me/access); by default they may use every agent there is. */
@@ -150,7 +150,7 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
           ? { state: "halted", kiff_ack: true, planque_ack: true, halted_at: "2026-10-16T12:00:00Z" }
           : { state: "halting", kiff_ack: true, planque_ack: false, halted_at: "2026-10-16T12:00:00Z" };
       }
-      return new Response(JSON.stringify(account.halts[who] ?? { state: "running", kiff_ack: false, planque_ack: false }), { status: 200 });
+      return new Response(JSON.stringify(kiffHalt(account.halts, who)), { status: 200 });
     }
     if (url.endsWith("/v1/me/agent-drafts/restore")) {
       if (!byToken[token]) return new Response("{}", { status: 401 });
@@ -461,6 +461,19 @@ const botPosts = () => BOT_POSTS.map((b) => ({ tool: b.tool, fields: [...b.field
 beforeEach(() => { process.env.TAFS_PHONE_TENANTS = "on"; });
 afterEach(() => { delete process.env.TAFS_PHONE_TENANTS; });
 
+/** A halt as KIFF's GET answers it: the agent's own and the account's, each with when it was last resumed. */
+const kiffHalt = (halts: NonNullable<Account["halts"]>, who: string) => {
+  const { resumed_at: _own, ...of } = halts[who] ?? { state: "running", kiff_ack: false, planque_ack: false };
+  const on = (h?: { state: string }) => h !== undefined && h.state !== "running";
+  return { ...of, own: who !== "" && on(halts[who]), account: on(halts[""]),
+    ...(who !== "" && halts[who]?.resumed_at ? { own_resumed_at: halts[who]!.resumed_at } : {}), ...(halts[""]?.resumed_at ? { account_resumed_at: halts[""]!.resumed_at } : {}) };
+};
+
+/** The person signs the resume in KIFF, a minute after now; nobody has told tafs cloud. */
+const resumeInKIFF = (w: { now: Date; account: Account }, who: string, at = new Date(w.now.getTime() + 60_000)) => {
+  (w.account.halts ??= {})[who] = { state: "running", kiff_ack: false, planque_ack: false, resumed_at: at.toISOString() };
+};
+
 describe("tafs cloud", () => {
   it("lists the jobs without signing in", async () => {
     const r = await call(world(), "GET", "/v1/jobs");
@@ -613,6 +626,7 @@ describe("tafs cloud", () => {
     expect(de.suggestions.words).toBe("Vorschläge erscheinen in einem neuen Gespräch mit Coach, bis das Konto seinen ersten taf hat.");
     expect((await call(w, "GET", "/v1/me/suggestions", { token: "ana", headers: { "Accept-Language": "pl" } })).body.suggestions.words).toBe("Sugestie pojawiają się w nowej rozmowie z Coachem, dopóki konto nie ma pierwszego tafa.");
     // The setting: read by anyone, turned off by a manager, for good.
+    contract("suggestions", "GET /v1/me/suggestions on an account with no taf at work: they show, and why, in words.", (await call(w, "GET", "/v1/me/suggestions", { token: "ana" })).body);
     expect((await call(w, "GET", "/v1/me/suggestions", { token: "ana" })).body).toEqual({ suggestions: { show: true, reason: "on", words: "Suggestions show in a new conversation with Coach until the account's first taf is live." } });
     expect((await call(w, "PUT", "/v1/me/suggestions", { token: "ana", body: { show: "no" } })).status).toBe(400);
     expect((await call(w, "PUT", "/v1/me/suggestions", { token: "key_rae", body: { show: false } })).status).toBe(403);
@@ -849,6 +863,7 @@ describe("tafs cloud", () => {
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({ taf: RAE, time_zone: "UTC", summary: { status: "working" }, counts: { working: 1 } });
     expect(r.body.requests).toHaveLength(1);
+    contract("taf-work", "GET /v1/tafs/{id}/work, a taf's work for its page, with one request at work.", r.body);
   });
 
   it("reads each run's credits alongside the taf's runs, not after, and puts the line on its row", async () => {
@@ -906,6 +921,7 @@ describe("tafs cloud", () => {
     await w.agents.api.createSchedule("t_acme", { ...fu, id: "fu-other", agent: "someone_else" });
     const knob = await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana" });
     expect(knob.body.wakes.filter((x: { kind: string }) => x.kind === "follow_up").map((x: { follow_up: string }) => x.follow_up)).toEqual(["fu-1"]);
+    contract("taf-dial", "GET /v1/tafs/{id}/knob, a taf's dial: what wakes it, with one follow-up it set itself.", knob.body);
     expect((await call(w, "DELETE", `/v1/tafs/${RAE}/follow-ups/fu-other`, { token: "ana" })).status).toBe(404);
     expect((await call(w, "DELETE", `/v1/tafs/${RAE}/follow-ups/${RAE}`, { token: "ana" })).status).toBe(404);
     const del = await call(w, "DELETE", `/v1/tafs/${RAE}/follow-ups/fu-1`, { token: "ana" });
@@ -1308,6 +1324,8 @@ describe("tafs cloud", () => {
       schedule_time_zone_words: "Times in Europe/Paris" });
     // Its next run is said where its hours are, with the place, as it isn't the account's.
     expect(r.body.tafs[0].next_run_words).toMatch(/^Next run .*\d\d:\d\d · Central European Time$/);
+    // In a language with no words for it, its day and its place are English like the rest of the line.
+    expect((await call(w, "GET", "/v1/tafs", { token: "ana", headers: { "Accept-Language": "el" } })).body.tafs[0].next_run_words).toBe(r.body.tafs[0].next_run_words);
     expect(w.agents.schedules.get(`t_acme|${RAE}`)?.time_zone).toBe("Europe/Paris");
   });
 
@@ -2842,7 +2860,7 @@ describe("the home list", () => {
     await call(w, "POST", `/v1/tafs/${RAE}/halt`, { token: "ana" });
     expect((await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs[0]).toMatchObject({ state: "halted", waiting: 1 });
     // Resumed (KIFF first, as the phone signs it): its own state again.
-    w.account.halts!.rae = { state: "running", kiff_ack: false, planque_ack: false };
+    resumeInKIFF(w, "rae");
     expect((await call(w, "DELETE", `/v1/tafs/${RAE}/halt`, { token: "ana" })).status).toBe(200);
     expect((await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs[0].state).toBe("waiting");
     await call(w, "POST", "/v1/halt", { token: "ana" });
@@ -4815,6 +4833,38 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
 
   // A setup's hand-off rides in its one approval, never a second. The taf is made with exactly the hand-off approved
   // with its draft, each taf still live, as a place in its definition, with no version or install to approve again.
+  it("makes the taf at the hour its card said, where it said it, and never at another", async () => {
+    const made = async (body: Record<string, unknown>, approved?: Record<string, unknown>) => {
+      const w = world();
+      w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+      const coach = memoryCoach(() => w.now);
+      if (approved) await coach.put(approvedHandsOffKey("t_acme", "drf_s1"), { hands_off: [], ...approved }, new Date(w.now.getTime() + 3_600_000));
+      const r = await call(w, "POST", "/v1/tafs", { token: "ana", body, deps: { ...depsOf(w), coach } });
+      return { r, at: w.agents.calls.filter((c) => c.startsWith("createSchedule")), calls: w.agents.calls };
+    };
+    const HALF_HOURS = { cron: "*/30 * * * *", zone: "Europe/Paris" }, DAY = { once: "2027-01-14T09:00", zone: "Europe/Paris" };
+    const { cron: _cron, check: _check, ...REST } = BODY as Record<string, unknown>;
+    // The hour approved, in the zone it was read in, when the result names none.
+    const same = await made(BODY, HALF_HOURS);
+    expect(same.r.status, JSON.stringify(same.r.body)).toBe(200);
+    expect(same.at).toEqual([`createSchedule ${NEW} */30 * * * * Europe/Paris`]);
+    expect((await made({ ...BODY, cron: " */30  * * * * ", timezone: "Europe/Paris" }, HALF_HOURS)).r).toMatchObject({ status: 200 });
+    expect((await made({ ...REST, once: DAY.once }, DAY)).r).toMatchObject({ status: 200 });
+    // A card that said no timetable is taken as before.
+    expect((await made(BODY, {})).at).toEqual([`createSchedule ${NEW} */30 * * * * UTC`]);
+    expect((await made(BODY)).r.status).toBe(200);
+    // Another timetable, none, or another zone: answered back with the approved one, and nothing is made.
+    for (const [other, approved] of [
+      [{ ...BODY, cron: "0 9 * * 1-5" }, HALF_HOURS], [{ ...REST, once: DAY.once }, HALF_HOURS], [{ ...REST, unscheduled: true }, HALF_HOURS],
+      [{ ...BODY, timezone: "Asia/Tokyo" }, HALF_HOURS], [BODY, DAY], [{ ...REST, once: "2027-01-15T09:00" }, DAY],
+    ] as const) {
+      const o = await made(other, approved);
+      expect(o.r, JSON.stringify(other)).toMatchObject({ status: 409, body: { code: "time_unapproved" } });
+      expect(o.r.body.error).toContain(approved === DAY ? "once 2027-01-14T09:00 in Europe/Paris" : "cron */30 * * * * in Europe/Paris");
+      expect(o.calls).toEqual([]);
+    }
+  });
+
   it("makes the taf with exactly the hand-off approved with its draft, and asks no second approval", async () => {
     const BILLING = "taf-bbbb0000000000000000";
     const made = async (body: Record<string, unknown>, live = true, target: Record<string, unknown> = {}, approved: string[] = [BILLING], draft = "drf_s1") => {
@@ -4904,6 +4954,46 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(TIMED_FIRINGS_A_DAY).toBe(24);
   });
 
+  it("sets a job for one date to work once, on that day in its person's place, and runs nothing before it", async () => {
+    const { check: _check, tools: _tools, cron: _cron, ...base } = BODY;
+    const greeting = { ...base, name: "Greeting", kickoff: "Write the greeting in your chat.", once: "2026-12-26T09:00", timezone: "Europe/Paris" };
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+    for (const [bad, words] of [
+      [{ ...greeting, cron: "0 9 26 12 *" }, "send one of them"],
+      [{ ...greeting, unscheduled: true }, "leave unscheduled out"],
+      [{ ...greeting, check: WORK_CHECK, tools: [WORK_TOOL] }, "checks nothing first"],
+      [{ ...greeting, once: "2026-12-26" }, "once is a date and time"],
+      [{ ...greeting, once: "26 December at 9" }, "once is a date and time"],
+      // No such day, and an hour the clocks jump over.
+      [{ ...greeting, once: "2027-02-30T09:00" }, "there is no 2027-02-30T09:00 in Europe/Paris"],
+      [{ ...greeting, once: "2027-03-28T02:30" }, "there is no 2027-03-28T02:30 in Europe/Paris"],
+      // It's 11:00 in Paris: ten there has passed, though it's still to come by UTC's clock.
+      [{ ...greeting, once: "2026-10-29T10:30" }, "2026-10-29T10:30 in Europe/Paris has passed: ask the person for another day or hour"],
+      [{ ...greeting, once: "2025-12-26T09:00" }, "has passed"],
+    ] as const) {
+      const refused = await call(w, "POST", "/v1/tafs", { token: "ana", body: bad });
+      expect(refused.status, JSON.stringify(bad)).toBe(400);
+      expect(refused.body.error, JSON.stringify(bad)).toContain(words);
+    }
+    expect(w.agents.calls).toEqual([]);
+    const r = await call(w, "POST", "/v1/tafs", { token: "ana", body: greeting });
+    expect(r).toMatchObject({ status: 200, body: { session: null, taf: { status: "active" } } });
+    expect(w.agents.schedules.get(`t_acme|${NEW}`)).toMatchObject({ kind: "once", cron: "", at: "2026-12-26T08:00:00Z", time_zone: "Europe/Paris", enabled: true });
+    expect(w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([]);
+    // Its day over, kiff/agents has turned its schedule off: nobody paused it, so it doesn't read as paused, unless they do.
+    const status = async () => (await call(w, "GET", "/v1/tafs", { token: "ana" })).body.tafs.find((t: { id: string }) => t.id === NEW).status;
+    Object.assign(w.agents.schedules.get(`t_acme|${NEW}`)!, { enabled: false, next: undefined });
+    expect(await status()).toBe("paused");
+    w.now = new Date("2026-12-26T08:05:00Z");
+    expect(await status()).toBe("active");
+    const dial = async () => (await call(w, "GET", `/v1/tafs/${NEW}/knob`, { token: "ana" })).body.wakes.find((x: { kind: string }) => x.kind === "schedule").state;
+    expect(await dial()).toBe("Once");
+    w.tafs.held.set(`t_acme#${NEW}`, { ...w.tafs.held.get(`t_acme#${NEW}`)!, paused: true });
+    expect(await status()).toBe("paused");
+    expect(await dial()).toBe("Paused");
+  });
+
   it("starts a timed job of its own on its schedule with no check, at most once an hour", async () => {
     const w = world();
     w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
@@ -4915,7 +5005,7 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
       [{ ...reminder, unscheduled: true }, "leave unscheduled out"],
       [{ ...reminder, cron: "*/30 * * * *" }, "at most once an hour"],
       [{ ...reminder, cron: "0,30 9 * * *" }, "at most once an hour"],
-      [(({ cron: _c, ...r }) => r)(reminder), "says when it runs (cron)"],
+      [(({ cron: _c, ...r }) => r)(reminder), "says when it runs (cron, or once for one date)"],
     ] as const) {
       const refused = await call(w, "POST", "/v1/tafs", { token: "ana", body: bad });
       expect(refused.status, JSON.stringify(bad)).toBe(400);
@@ -5838,7 +5928,7 @@ describe("improving a taf (kiff/tafs#107)", () => {
     expect(monthly).toContain("- On the last day of each month at 09:00 (Europe/Paris): on");
     expect(monthly.slice(0, monthly.indexOf("[tafs time zone]"))).not.toContain("cron");
     await w.agents.api.updateSchedule("t_acme", { ...own, kind: "once", cron: "", at: "2026-12-10T08:00:00Z", time_zone: "Europe/Paris" });
-    expect(await first()).toContain("- Once, on 2026-12-10 at 09:00 (Europe/Paris): on");
+    expect(await first()).toContain("- Once, on 10 December at 09:00 (Europe/Paris): on");
     // Every timetable it has (a dial's second writes <taf>-t2), and never its own one-off follow-ups.
     await w.agents.api.updateSchedule("t_acme", { ...own, kind: "cron", cron: "0 9 * * 1-5", time_zone: "Europe/Paris" });
     await w.agents.api.createSchedule("t_acme", { id: `${RAE}-t2`, agent: RAE, cron: "0 10 * * 6", time_zone: "Europe/Paris", input: own.input, enabled: true });
@@ -6335,6 +6425,122 @@ describe("a taf's recent calls (kiff/tafs#107)", () => {
   });
 });
 
+describe("a change to a taf that runs, above its yes", () => {
+  const HOURS = { wakes: [{ kind: "schedule", form: "weekdays", at: "10:00" }], busy: "skip", results: ["door_reply"] };
+  const runs = () => {
+    const w = world(), coach = memoryCoach(() => w.now);
+    w.agents.agents.set(`t_acme|${RAE}`, { ...definition(RAE, jobById("refunds")!), tenant: "t_acme", id: RAE } as never);
+    const go = (method: string, path: string, body?: unknown) => call(w, method, `/v1/tafs/${RAE}/${path}`, { token: "ana", body, deps: { ...depsOf(w), coach } });
+    const at = (...ns: Array<[number, boolean, object?]>) => w.agents.versions.set(`t_acme|${RAE}`,
+      ns.map(([n, live, more]) => ({ n, note: "", by: "setup", created: "2026-10-18T09:00:00Z", digest: `d${n}`, live, ...more })) as never);
+    const draws = async () => (await go("GET", "knob")).body.draft as Record<string, unknown> & { words: string[]; groups: Array<{ name: string; what: string[] }> };
+    return { w, coach, go, at, draws };
+  };
+  const dialled = async () => {
+    const t = runs();
+    const n = (await t.go("PUT", "knob", HOURS)).body.version as number;
+    return { ...t, n };
+  };
+
+  it("names the taf and the one thing that changes, and says that what it's allowed to do doesn't", async () => {
+    const { draws, go, n } = await dialled();
+    expect(await draws()).toMatchObject({ version: n, against: 1, words: ["A change to Rae", "New · Weekdays at 10:00 · UTC", "Before: Every 30 minutes", "What it's allowed to do doesn't change."] });
+    expect((await go("POST", `versions/${n}/live`)).status).toBe(200);
+  });
+
+  it("takes no yes to a change that was shown against another version than the one that runs now, until it's read again", async () => {
+    const { w, at, draws, go, n } = await dialled();
+    await draws();
+    at([1, false], [n, false], [n + 1, true]);
+    // Shown against version 1; the yes is for that change, and not for whatever runs by now.
+    expect(await go("POST", `versions/${n}/live`)).toMatchObject({ status: 409, body: { code: "change_moved", words: wordsIn("en").approval_out_of_date } });
+    expect(await go("POST", `versions/${n}/switch`)).toMatchObject({ status: 409, body: { code: "change_moved" } });
+    expect(w.agents.calls.filter((c: string) => c.startsWith("switchVersion"))).toEqual([]);
+    // Picked from the versions as they stand now, it's a going back that the person sees.
+    expect((await go("GET", "versions")).status).toBe(200);
+    expect((await go("POST", `versions/${n}/live`)).status).toBe(200);
+  });
+
+  it("holds a yes to the version that the app says it was shown against", async () => {
+    const { go, n } = await dialled();
+    expect(await go("POST", `versions/${n}/live`, { against: 7 })).toMatchObject({ status: 409, body: { code: "change_moved" } });
+    expect((await go("POST", `versions/${n}/live`, { against: 1 })).status).toBe(200);
+  });
+
+  it("takes no yes while it can't read what the person was shown", async () => {
+    const { coach, draws, go, n } = await dialled();
+    await draws();
+    const get = coach.get;
+    coach.get = async (key: string) => { if (key.includes("#shown-pair#")) throw new Error("down"); return get(key); };
+    expect(await go("POST", `versions/${n}/live`)).toMatchObject({ status: 503, body: { code: "change_unread" } });
+    coach.get = get;
+    expect((await go("POST", `versions/${n}/live`)).status).toBe(200);
+  });
+
+  it("offers no yes on a change whose pair couldn't be kept, and offers it at the next read that keeps it", async () => {
+    const { coach, draws } = await dialled();
+    const put = coach.put;
+    coach.put = async (key: string, ...rest: unknown[]) => { if (key.includes("#shown-pair#")) throw new Error("down"); return (put as (...a: unknown[]) => Promise<void>)(key, ...rest); };
+    const d = await draws();
+    expect(d).toMatchObject({ unchecked: true, words: ["A change to Rae", wordsIn("en").knob_change_unchecked] });
+    expect(d.against).toBeUndefined();
+    coach.put = put;
+    const again = await draws();
+    expect(again).toMatchObject({ against: 1 });
+    expect(again.unchecked).toBeUndefined();
+  });
+
+  it("counts a yes with no change drawn, and says whether the list of versions or an older card brought it", async () => {
+    const counted = async (listed: boolean) => {
+      const { go, n } = await dialled();
+      if (listed) expect((await go("GET", "versions")).status).toBe(200);
+      const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+      try {
+        expect((await go("POST", `versions/${n}/live`)).status).toBe(200);
+        return log.mock.calls.map(([line]) => String(line)).filter((line) => line.includes("yes_without_its_pair")).map((line) => JSON.parse(line));
+      } finally {
+        log.mockRestore();
+      }
+    };
+    const line = { event: "yes_without_its_pair", taf: expect.any(String), n: expect.any(Number), made: expect.stringMatching(/^\d{4}-\d\d-\d\d$/) };
+    expect(await counted(true)).toEqual([{ ...line, from: "list" }]);
+    expect(await counted(false)).toEqual([{ ...line, from: "card" }]);
+  });
+
+  it("says when the two couldn't be compared, and takes no yes for it", async () => {
+    const { w, draws, go, n } = await dialled();
+    const real = w.agents.api.getVersion;
+    w.agents.api.getVersion = async () => { throw new AgentsError(503, "down"); };
+    const d = await draws();
+    expect(d).toMatchObject({ unchecked: true, words: ["A change to Rae", wordsIn("en").knob_change_unchecked] });
+    expect(d.against).toBeUndefined();
+    expect(await go("POST", `versions/${n}/live`)).toMatchObject({ status: 503, body: { code: "change_unread", words: wordsIn("en").knob_change_unchecked } });
+    w.agents.api.getVersion = real;
+    expect((await go("POST", `versions/${n}/live`)).status).toBe(200);
+  });
+
+  // What KIFF really sends of a draft that raises a limit (contracts/kiff-agent-draft-from-hold.json, from kiff/cloud).
+  it("marks what KIFF finds wider in its Card, in the flat words as in the groups", async () => {
+    const real = JSON.parse(readFileSync(new URL("../../contracts/kiff-agent-draft-from-hold.json", import.meta.url), "utf8")).answer as { status: string; created_at: string; widens: Array<{ words: string }> };
+    expect(real.status).toBe("draft");
+    const { w, at, draws } = runs();
+    w.now = new Date(real.created_at);
+    at([1, true], [2, false, { draft: "drf_v2" }]);
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, knobs: { 2: HOURS } } as never);
+    w.account.drafts = { drf_v2: real };
+    const d = await draws(), line = `More than before · ${real.widens[0]!.words}`;
+    expect(d.words[0]).toBe("A change to Rae");
+    expect(d.words).toContain(line);
+    expect(d.groups[0]!.what).toContain(line);
+    expect(d.words).not.toContain("What it's allowed to do doesn't change.");
+    // KIFF calls it wider and says nothing of how, or can't be read: not known to be the same.
+    for (const drafts of [{ drf_v2: { ...real, widens: undefined } }, { drf_v2: { ...real, widens: "?" } }, {}]) {
+      w.account.drafts = drafts as never;
+      expect(await draws(), JSON.stringify(drafts).slice(0, 40)).toMatchObject({ unchecked: true });
+    }
+  });
+});
+
 describe("a taf's versions (kiff/tafs#107)", () => {
   const twoVersions = () => {
     const w = world();
@@ -6352,6 +6558,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((r.body.versions as Array<{ n: number; live: boolean }>).map((v) => [v.n, v.live])).toEqual([[1, true], [2, false]]);
     // Who made each, in words: the apps keep no copy.
     expect((r.body.versions as Array<{ by_words?: string }>).map((v) => v.by_words)).toEqual(["By Coach mode", "By Coach mode"]);
+    contract("taf-versions", "GET /v1/tafs/{id}/versions, oldest first: the live one, and one ready to install.", r.body);
   });
 
   // On an Arabic screen the versions sheet read "As it was set up" and "By Coach mode" in English: tafs cloud served
@@ -6371,7 +6578,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       expect(first!.note, lang).toBe(wordsIn(lang as Lang).version_first_note);
       expect(second!.by_words, lang).not.toBe(en.by);
       // A note someone wrote stays theirs: only version 1 that kiff/agents wrote itself is worded here.
-      expect(second!.note, lang).toBe("Reads a charge before refunding it");
+      expect(second!.note, lang).toBe(`Reads a charge before refunding it · ${wordsIn(lang as Lang).version_hours_stay}`);
       w.account.drafts = { drf_v2: "draft" };
       w.agents.runs.unshift({ tenant: "t_acme", id: "run_p", agent: RAE, session: "sess_p", trigger: "owner", status: "PAUSED", cost_micro_usd: 0, turns: 1, created: "2026-10-20T09:00:00Z", updated: "2026-10-20T09:00:00Z" });
       const blocked = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana", headers: { "Accept-Language": lang } });
@@ -6437,6 +6644,8 @@ describe("a taf's versions (kiff/tafs#107)", () => {
         body: { code: "view_only", error: "This device can only view, so nothing was done. Do it on a device that approves, or add this one from that device." } });
     }
     expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(1);
+    // Trying it out doesn't change what the yes is for: the version, and the one it was compared with.
+    expect(await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", body: { against: 7 } })).toMatchObject({ status: 409, body: { code: "change_moved" } });
     expect(await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" })).toMatchObject({ status: 200, body: { live: 2, ended: { why: "installed", calls: 0 } } });
     expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(2);
 
@@ -7178,8 +7387,10 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     await w.agents.api.switchVersion("t_acme", RAE, 1);
     await w.agents.api.putAgent("t_acme", RAE, { ...live, version: 1 } as never);
     // A switch asked for the computer: unsigned is refused before anything begins; signed, KIFF gets the ask.
+    const begins = () => w.agents.calls.filter((c) => c.startsWith("beginSwitch")).length;
+    const begun = begins();
     expect(await post(`/v1/tafs/${RAE}/versions/2/switch`, ask)).toMatchObject({ status: 403, body: { code: "signature_required" } });
-    expect(w.agents.calls.some((c) => c.startsWith("beginSwitch"))).toBe(false);
+    expect(begins()).toBe(begun);
     expect(await post(`/v1/tafs/${RAE}/versions/2/switch`, { ...sig, ...ask })).toMatchObject({ status: 200, body: { live: 2 } });
     expect(asked.at(-1)).toMatchObject({ method: "POST", uri: `/v1/tafs/${RAE}/versions/2/switch`, ask: "ask_01JQ7" });
     // The computer's own session, which approves through its phone: view-only on every route, signed and asked or not.
@@ -7723,6 +7934,18 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(upgraded.find((u) => u.taf === RAE)?.outcome).toBe("current");
   });
 
+  it("a version woken by an app's event alone says that it has no hours, and never that it waits to be asked", async () => {
+    const w = world();
+    const ev = { kind: "app_event", grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", config: { pipeline: "1" }, name: "HubSpot · new deal" };
+    const put = await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [ev], results: ["app"] } });
+    expect(put.status).toBe(200);
+    for (const [lang, line] of [["en", "It has no hours of its own."], ["nl", "Het heeft geen eigen tijden."], ["ja", "決まった時間はありません。"]] as const) {
+      const listed = await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", headers: { "Accept-Language": lang } });
+      const note = (listed.body.versions as Array<{ n: number; note: string }>).find((v) => v.n === put.body.version)!.note;
+      expect(note.endsWith(line), `${lang}: ${note}`).toBe(true);
+    }
+  });
+
   it("an app event waits for the owner's approval at planque, and keeps it when the dial goes live again", async () => {
     const w = twoVersions();
     w.agents.versions.set(`t_acme|${RAE}`, []);
@@ -7876,7 +8099,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const live = (await lines()).at(-1)!;
     expect(live.text).toContain(`[taf Rae version ${n} live]`);
     expect(live.text).toContain(JSON.stringify([{ type: "app_event", taf_id: RAE, version: n, trigger: "trg_event_1" }, { type: "app_event", taf_id: RAE, version: n, trigger: "trg_event_2" }]));
-    expect(live.said).toBe(`Version ${n} is live.`);
+    expect(live.said).toBe("The change to Rae is on.");
     // A newer dial change shown with ?version= still says what the live version waits for.
     const next = await go("PUT", `/v1/tafs/${RAE}/knob`, { wakes: [hub], results: ["app"] });
     expect((await go("GET", `/v1/tafs/${RAE}/knob`, undefined, `version=${next.body.version}`)).body.waits_on_owner).toEqual(both);
@@ -7890,6 +8113,27 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const heard = (await lines()).at(-1)!;
     expect(heard.text).toBe(`[taf Rae version ${n} listening] The owner approved every app event version ${n} wakes on; it wakes on them now.`);
     expect(heard.said).toBeUndefined();
+  });
+
+  // Coach's chat, all in German, closed an improvement with "Version 2 is live.": in English, and with a number that a
+  // person who had just started a new conversation couldn't place.
+  it("says a change is on, by the taf's name, in the language of whoever put it on, and Coach's own line stays as it was", async () => {
+    for (const [lang, said] of [["de", "Die Änderung an Rae ist aktiv."], ["fr", "La modification de Rae est activée."], ["en", "The change to Rae is on."]] as const) {
+      const w = twoVersions();
+      w.agents.versions.set(`t_acme|${RAE}`, []);
+      const coach = memoryCoach(() => w.now);
+      const go = async (method: string, path: string, body?: unknown) => {
+        const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: "Bearer ana", "Accept-Language": lang, ...installSigned(method, path) },
+          body: body === undefined ? undefined : JSON.stringify(body) }, { ...depsOf(w), coach });
+        return { status: r.statusCode, body: JSON.parse(r.body || "{}") };
+      };
+      const mail = { kind: "app_event", grant: "grt_mail", event: "OUTLOOK_NEW_MESSAGE", config: {}, name: "Outlook" };
+      expect((await go("PUT", `/v1/tafs/${RAE}/knob`, { wakes: [mail], results: ["app"] })).body.version).toBe(2);
+      expect((await go("POST", `/v1/tafs/${RAE}/versions/2/live`)).status, lang).toBe(200);
+      const live = ((await coach.get("t_acme#coach-notes#u_ana")) as Array<{ text: string; said?: string }>).at(-1)!;
+      expect(live.said, lang).toBe(said);
+      expect(live.text, lang).toContain("[taf Rae version 2 live] The owner installed version 2");
+    }
   });
 
   it("a taf whose dial wakes on an app event only reads active, and its Resume never switches its old timetable on", async () => {
@@ -7996,10 +8240,207 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(sent.statusCode).toBe(200);
     const put = { body: JSON.parse(sent.body) as { version: number; words: string[] } };
     expect(put.body.words[0]).toBe("Every day at 19:00 · Central European Time");
-    const waiting = await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana" });
-    expect(waiting.body.draft.wakes[0]).toBe("Every day at 19:00 · Central European Time");
+    const waiting = await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana", deps: { ...depsOf(w), coach } });
+    expect(waiting.body.draft.wakes).toEqual(["New · Every day at 19:00 · Central European Time", "Before: Every 30 minutes"]);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${put.body.version}/live`, { token: "ana" })).status).toBe(200);
     expect(w.agents.schedules.get(`t_acme|${RAE}`)).toMatchObject({ cron: "0 19 * * *", time_zone: "Europe/Paris" });
+  });
+
+  // A version holds its hours, as it holds its words: kept from the one it's built on, or new.
+  describe("a version's own hours", () => {
+    const hourly = async () => {
+      const w = twoVersions();
+      w.agents.versions.set(`t_acme|${RAE}`, []);
+      const dial = async (at: string) => (await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "daily", at }] } })).body.version as number;
+      const live = async (n: number) => expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).status).toBe(200);
+      const cron = () => w.agents.schedules.get(`t_acme|${RAE}`)!.cron;
+      return { w, dial, live, cron };
+    };
+
+    it("one built on new hours that aren't installed yet keeps them", async () => {
+      const { w, dial, live, cron } = await hourly();
+      await dial("18:00");
+      const words = await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token: "ana", body: { note: "Says the total first" } });
+      await live(words.body.version);
+      expect(cron()).toBe("0 18 * * *");
+    });
+
+    // A person who says no to what a version may do has said no to its hour too: nothing of it is in place.
+    it("a no on its Card leaves the hours as they were, and the version isn't live", async () => {
+      const { w, dial, cron } = await hourly();
+      const before = cron();
+      const n = await dial("18:00");
+      const versions = w.agents.versions.get(`t_acme|${RAE}`)!;
+      Object.assign(versions.find((v) => v.n === n)!, { revisions: ["rev_2"], draft: "drf_v2" });
+      w.account.drafts = { drf_v2: "draft" };
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/switch`, { token: "ana" })).status).toBe(200);
+      expect(cron()).toBe(before);
+      w.account.drafts = { drf_v2: "discarded" };
+      const r = await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" });
+      expect(r.body.switching).toBeUndefined();
+      expect((r.body.versions as Array<{ n: number; live: boolean }>).find((v) => v.live)?.n).not.toBe(n);
+      await sweepInstalls(depsOf(w));
+      expect(cron()).toBe(before);
+      expect(before).not.toBe("0 18 * * *");
+    });
+
+    it("going back to one from before hours were kept leaves the schedule as it stands, and says so", async () => {
+      const { w, dial, live, cron } = await hourly();
+      const old = await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token: "ana", body: { note: "Says the total first" } });
+      await live(await dial("18:00"));
+      // As one made before: no hours beside it.
+      const taf = w.tafs.held.get(`t_acme#${RAE}`)!;
+      const { [String(old.body.version)]: _none, ...knobs } = taf.knobs ?? {};
+      w.tafs.held.set(`t_acme#${RAE}`, { ...taf, knobs });
+      const said = (await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" })).body.versions as Array<{ n: number; note: string }>;
+      expect(said.find((v) => v.n === old.body.version)!.note).toBe("Says the total first · Its hours stay as they are now.");
+      await live(old.body.version);
+      expect(cron()).toBe("0 18 * * *");
+    });
+
+    it("going back to one brings its hours back, also those the taf was made with", async () => {
+      const { w, dial, live, cron } = await hourly();
+      const made = cron();
+      const first = await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token: "ana", body: { note: "Says the total first" } });
+      await live(first.body.version);
+      await live(await dial("18:00"));
+      expect(cron()).toBe("0 18 * * *");
+      await live(first.body.version);
+      expect(cron()).toBe(made);
+    });
+
+    it("one that only kept its hours takes the live one's as they are when it's installed", async () => {
+      const { w, dial, live, cron } = await hourly();
+      const words = await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token: "ana", body: { note: "Says the total first" } });
+      await live(await dial("18:00"));
+      await live(words.body.version);
+      expect(cron()).toBe("0 18 * * *");
+    });
+
+    it("never switches on the hours of a taf that's paused or waits for its Start", async () => {
+      for (const state of [{ paused: true }, { waits: true }]) {
+        const { w, dial, live, cron } = await hourly();
+        const made = cron();
+        const n = await dial("18:00");
+        w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, ...state } as never);
+        await w.agents.api.switchSchedule("t_acme", RAE, false);
+        await live(n);
+        expect([cron(), w.agents.schedules.get(`t_acme|${RAE}`)!.enabled]).toEqual(["0 18 * * *", false]);
+        await live(1);
+        expect([cron(), w.agents.schedules.get(`t_acme|${RAE}`)!.enabled]).toEqual([made, false]);
+      }
+    });
+
+    it("isn't gone back to once its one date has passed, which is said by its date", async () => {
+      const { w, dial, live, cron } = await hourly();
+      const once = await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "once", date: new Date(w.now.getTime() + 3600_000).toISOString().slice(0, 16) }] } });
+      await live(once.body.version);
+      await live(await dial("18:00"));
+      w.now = new Date(w.now.getTime() + 2 * 3600_000);
+      const back = await call(w, "POST", `/v1/tafs/${RAE}/versions/${once.body.version}/live`, { token: "ana" });
+      expect(back).toMatchObject({ status: 409, body: { code: "once_passed" } });
+      expect(back.body.words).toContain("has passed");
+      expect([cron(), w.agents.switching.size]).toEqual(["0 18 * * *", 0]);
+    });
+
+    it("isn't installed while the taf's schedule can't be read, which is never taken for none", async () => {
+      const { w, dial, cron } = await hourly();
+      const made = cron(), n = await dial("18:00");
+      const read = w.agents.api.getSchedule;
+      w.agents.api.getSchedule = async () => { throw new AgentsError(503, "try again"); };
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).status).toBeGreaterThanOrEqual(500);
+      w.agents.api.getSchedule = read;
+      expect([cron(), w.agents.switching.size]).toEqual([made, 0]);
+      expect(w.agents.calls.some((c) => c.startsWith("createSchedule"))).toBe(false);
+    });
+
+    it("goes in with its words or not at all, wherever a write fails", async () => {
+      for (const at of ["updateSchedule", "createSchedule", "switchVersion"] as const) {
+        const { w, cron } = await hourly();
+        const made = cron();
+        const n = (await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "times_a_day", times: ["09:00", "12:30"] }] } })).body.version;
+        const api = w.agents.api as unknown as Record<string, (...a: unknown[]) => Promise<unknown>>, real = api[at]!;
+        let failed = false;
+        api[at] = async (...a) => { if (!failed) { failed = true; throw new AgentsError(503, "try again"); } return real(...a); };
+        expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).status, at).toBeGreaterThanOrEqual(500);
+        const versions = (await w.agents.api.versions("t_acme", RAE)).versions;
+        expect([failed, versions.find((v) => v.live)?.n, cron(), w.agents.switching.size], at).toEqual([true, 1, made, 0]);
+        expect(w.agents.schedules.get(`t_acme|${RAE}-t2`)?.enabled ?? false, at).toBe(false);
+        expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).status, at).toBe(200);
+      }
+    });
+
+    it("gives hours to one that worked from its chat, and takes them away again when it goes back", async () => {
+      const { w, dial, live, cron } = await hourly();
+      const { untimed: _u, ...rae } = w.tafs.held.get(`t_acme#${RAE}`)!;
+      w.tafs.held.set(`t_acme#${RAE}`, { ...rae, unscheduled: true });
+      await w.agents.api.switchSchedule("t_acme", RAE, false);
+      const on = () => w.agents.schedules.get(`t_acme|${RAE}`)!.enabled;
+      await live(await dial("18:00"));
+      expect([cron(), on(), w.tafs.held.get(`t_acme#${RAE}`)!.unscheduled]).toEqual(["0 18 * * *", true, undefined]);
+      await live(1);
+      expect([on(), w.tafs.held.get(`t_acme#${RAE}`)!.untimed]).toEqual([false, true]);
+    });
+
+    it("writes no hours again when only the words change", async () => {
+      const { w, live } = await hourly();
+      const words = await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token: "ana", body: { note: "Says the total first" } });
+      const before = w.agents.calls.length;
+      await live(words.body.version);
+      expect(w.agents.calls.slice(before).filter((c) => /(create|update|switch)Schedule/.test(c))).toEqual([]);
+    });
+
+    // The server can end at any write. What it leaves is put right by the sweep, with nobody opening a page.
+    it("is whole again after the server stops at any step of an install", async () => {
+      const ends: string[] = [];
+      for (let at = 1; at < 60; at++) {
+        const { w, dial, cron } = await hourly();
+        const made = cron(), n = await dial("18:00");
+        const coach = memoryCoach(() => w.now);
+        let writes = 0, stopped = false;
+        const stopping = <T extends object>(o: T): T => new Proxy(o, { get: (t, k) => {
+          const f = Reflect.get(t, k) as unknown;
+          if (typeof f !== "function") return f;
+          return async (...a: unknown[]) => {
+            if (stopped) throw new Error("stopped");
+            const r = await (f as (...x: unknown[]) => unknown).apply(t, a);
+            if (!/^(get|list|versions|runs|halted|once|unread)/.test(String(k)) && ++writes === at) { stopped = true; throw new Error("stopped"); }
+            return r;
+          };
+        } });
+        const deps = { ...depsOf(w), coach };
+        const until = await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana", deps: { ...deps, agents: stopping(deps.agents), tafs: stopping(deps.tafs), coach: stopping(coach) } });
+        if (!stopped) { expect(until.status).toBe(200); break; }
+        w.now = new Date(w.now.getTime() + 3 * 60_000);
+        await sweepInstalls(deps);
+        const live = (await w.agents.api.versions("t_acme", RAE)).versions.find((v) => v.live)!.n;
+        expect([cron(), w.agents.switching.size, w.agents.schedules.get(`t_acme|${RAE}`)!.enabled], `stopped after write ${at}`)
+          .toEqual([live === n ? "0 18 * * *" : made, 0, true]);
+        expect(await sweepInstalls(deps)).toEqual([]);
+        ends.push(live === n ? "new" : "old");
+      }
+      // It stopped before the words and after them, at least once each.
+      expect(new Set(ends)).toEqual(new Set(["old", "new"]));
+      expect(ends.length).toBeGreaterThan(5);
+    });
+
+    it("is tried again by the sweep while kiff/agents can't say which version is live", async () => {
+      const { w, dial, cron } = await hourly();
+      const made = cron(), n = await dial("18:00"), deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+      const { switchVersion, versions } = w.agents.api;
+      let down = false;
+      w.agents.api.switchVersion = async () => { down = true; throw new AgentsError(503, "try again"); };
+      w.agents.api.versions = async (...a) => { if (down) throw new AgentsError(503, "try again"); return versions(...a); };
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana", deps })).status).toBeGreaterThanOrEqual(500);
+      // The new hours are in and the words aren't: the switch stays, so no run starts between the two.
+      expect([cron(), w.agents.switching.size]).toEqual(["0 18 * * *", 1]);
+      w.now = new Date(w.now.getTime() + 3 * 60_000);
+      expect(await sweepInstalls(deps)).toEqual([{ taf: RAE, n }]);
+      Object.assign(w.agents.api, { switchVersion, versions });
+      w.now = new Date(w.now.getTime() + 3600_000);
+      expect(await sweepInstalls(deps)).toEqual([{ taf: RAE, n, live: false }]);
+      expect([cron(), w.agents.switching.size]).toEqual([made, 0]);
+    });
   });
 
   it("a dial change is the next version, and only going live writes its triggers and places", async () => {
@@ -8019,16 +8460,17 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     // Nothing reached the scheduler yet.
     expect(w.agents.calls.slice(before).filter((c: string) => /Schedule/.test(c))).toEqual([]);
     // Until it's live, the dial shows it as the change waiting for the owner.
-    const waiting = await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana" });
+    const waiting = await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana", deps: { ...depsOf(w), coach: memoryCoach(() => w.now) } });
     // The waiting change can be shown in full, so a next − or + builds on it; anything else isn't a draft.
     const asDraft = await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana", query: `version=${n}` });
     expect(asDraft.body.shown).toBe(n);
     expect(asDraft.body.setting.busy).toBe("latest");
     expect((await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana", query: "version=99" })).status).toBe(404);
-    expect(waiting.body.draft.groups).toEqual([{ name: "This taf", wakes: ["Every day at 09:00, 15:00, 12:30 · UTC", "Wakes on its door", "If busy, runs the latest once it's free"], what: [], results: ["Replies to whoever wrote", "Shows each result in the app"] }]);
-    delete waiting.body.draft.groups;
-    expect(waiting.body.draft).toEqual({ version: n, words: put.body.words, wakes: ["Every day at 09:00, 15:00, 12:30 · UTC", "Wakes on its door"],
-      when: ["If busy, runs the latest once it's free"], results: ["Replies to whoever wrote", "Shows each result in the app"], what: [] });
+    // Only what differs from the taf that runs, each beside what it was, and against which version.
+    const wakes = ["New · Every day at 09:00, 15:00, 12:30 · UTC", "New · Wakes on its door", "Before: Every 30 minutes"];
+    const when = ["New · If busy, runs the latest once it's free", "Before: If busy, skips the run"], shows = ["New · Shows each result in the app"];
+    expect(waiting.body.draft).toEqual({ version: n, against: 1, words: ["A change to Rae", ...wakes, ...when, ...shows], wakes, when, results: shows, what: [],
+      groups: [{ name: "A change to Rae", wakes: [...wakes, ...when], what: [], results: shows }] });
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).body).toEqual({ live: n });
     const writes = w.agents.calls.slice(before).filter((c: string) => /(create|update)Schedule/.test(c));
     expect(writes).toEqual([`updateSchedule ${RAE} cron 0 9,15 * * * latest`, `createSchedule ${RAE}-t2 30 12 * * * UTC`]);
@@ -8343,7 +8785,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     // A taf whose Cards grant no checkout pay doesn't buy: its profile isn't read, so a store that's down refuses nothing.
     w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "drive_upload_file_d1aa" }] } as Mandate];
     const get = coach.get;
-    coach.get = async () => { throw new Error("store down"); };
+    coach.get = async (key: string) => { if (key.includes("#buying")) throw new Error("store down"); return get(key); };
     const askedBefore = asked.length;
     expect((await go("POST", `/v1/tafs/${RAE}/versions/${bare}/live`)).status).toBe(200);
     // Nor is planque asked whose its places' tools are.
@@ -8739,7 +9181,7 @@ describe("trying a version (kiff/tafs#173)", () => {
   // A schedule write that fails after a good switch left the version live on the removed read, with only a log line.
   // The answer says so, with the read to send back; Move the check runs only the move, on the live version. A switch that
   // fails moves nothing at all.
-  it("says a live version's check didn't move when the schedule write fails after its switch, and Move the check moves only it", async () => {
+  it("installs nothing when a version's check can't be written, and both when it can", async () => {
     const old = { tool: "list_client_invoices_aaa1", arguments: {}, items: "client_invoices", cursor: "id" };
     const shown = { tool: "list_client_invoices_bbb2", grant: "grt_ccc3" };
     const setUp = async () => {
@@ -8763,29 +9205,19 @@ describe("trying a version (kiff/tafs#173)", () => {
     const write = w.agents.api.updateSchedule.bind(w.agents.api);
     let down = true;
     w.agents.api.updateSchedule = (async (...a: Parameters<typeof write>) => { if (down) throw new Error("down"); return write(...a); }) as typeof write;
-    const notMoved = { words: wordsIn("en").check_not_moved(2), retry: { label: wordsIn("en").check_not_moved_retry, check: shown } };
-    // Live, but the schedule couldn't be written: said, with the read to send back.
-    const installed = await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", body: { check: shown } });
-    expect(installed).toMatchObject({ status: 200, body: { live: 2, check_not_moved: notMoved } });
-    expect(installed.body).not.toHaveProperty("check_moved");
-    expect(await checkOf(w)).toBe("list_client_invoices_aaa1");
-    expect((await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" })).body.versions.find((v: { n: number }) => v.n === 2).live).toBe(true);
     const switches = () => w.agents.calls.filter((c) => c.startsWith("switchVersion")).length;
-    const switched = switches();
-    // Move the check while the write still fails: said again, nothing switched again.
-    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: shown } })).body).toEqual({ live: 2, check_not_moved: notMoved });
+    const liveN = async () => (await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" })).body.versions.find((v: { live?: boolean }) => v.live).n;
+    const before = switches();
+    // Its hours couldn't be written, its check among them: nothing is installed, and the one before runs as it did.
+    const refused = await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", body: { check: shown } });
+    expect(refused.status).toBeGreaterThanOrEqual(500);
+    expect([await liveN(), switches() - before, w.agents.switching.size, await checkOf(w)]).toEqual([1, 0, 0, "list_client_invoices_aaa1"]);
     down = false;
-    // Another read than the one sent: refused as changed, nothing moved.
-    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: { tool: "list_client_invoices_zz99", grant: "grt_ccc3" } } })).body)
-      .toMatchObject({ code: "check_changed" });
-    expect(await checkOf(w)).toBe("list_client_invoices_aaa1");
-    // Move the check: moved, the version not switched again.
-    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: shown } })).body)
-      .toEqual({ live: 2, check_moved: { ...shown, words: "Check: List client invoices" } });
+    const installed = await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", body: { check: shown } });
+    expect(installed).toMatchObject({ status: 200, body: { live: 2 } });
     expect((await w.agents.api.getSchedule("t_acme", RAE))!.check).toEqual({ ...old, tool: "list_client_invoices_bbb2" });
-    // Its check reads now: nothing to move, nothing said.
-    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: shown } })).body).toEqual({ live: 2 });
-    expect(switches()).toBe(switched);
+    expect(await liveN()).toBe(2);
+    const switched = switches();
     // A stale Move the check for a version that isn't live (another device made version 2 live since the button was
     // shown for version 1): refused, the taf never switched back, its check unmoved.
     const stale = await call(w, "POST", `/v1/tafs/${RAE}/versions/1/live`, { token: "ana", body: { check: shown } });
@@ -8795,17 +9227,16 @@ describe("trying a version (kiff/tafs#173)", () => {
     expect(await checkOf(w)).toBe("list_client_invoices_bbb2");
     // Someone who doesn't manage the taf can't move it.
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "viewer", body: { check: shown } })).status).toBe(403);
-    // A live version on its own dial whose check reads the removed read: Move the check moves it on the dial, and the dial
-    // is applied again, so the schedule reads it too.
+    // A live version on its own dial whose check reads the removed read: installed again with the read shown, it's moved on
+    // the dial and on the schedule.
     const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
     w.tafs.held.set(`t_acme#${RAE}`, { ...rae, knobs: { "2": { wakes: [{ kind: "schedule", form: "weekdays", at: "08:00" }], busy: "skip", results: [], check: old } } });
     await write("t_acme", { ...(await w.agents.api.getSchedule("t_acme", RAE))!, check: old } as never);
-    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: shown } })).body)
-      .toEqual({ live: 2, check_moved: { ...shown, words: "Check: List client invoices" } });
+    expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/live`, { token: "ana", body: { check: shown } })).body).toEqual({ live: 2 });
     expect(w.tafs.held.get(`t_acme#${RAE}`)!.knobs!["2"]!.check).toEqual({ ...old, tool: "list_client_invoices_bbb2" });
     expect(await checkOf(w)).toBe("list_client_invoices_bbb2");
-    expect(switches()).toBe(switched);
-    // A switch that fails: not live, and the schedule still reads the old read (nothing written before the switch).
+    expect(await liveN()).toBe(2);
+    // A switch that fails: not live, and the schedule reads the old read again.
     const f = await setUp();
     f.agents.api.switchVersion = (async () => { throw new AgentsError(503, "down"); }) as typeof f.agents.api.switchVersion;
     expect((await call(f, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", body: { check: shown } })).status).toBeGreaterThanOrEqual(500);
@@ -9363,7 +9794,7 @@ describe("a schedule whose runs keep failing to start", () => {
     expect(await sweepFailingSchedules(deps)).toEqual([]);
     w.agents.api.halted = halted;
     // Resumed: said, once.
-    w.account.halts!.rae = { state: "running", kiff_ack: false, planque_ack: false };
+    resumeInKIFF(w, "rae");
     expect((await call(w, "DELETE", `/v1/tafs/${RAE}/halt`, { token: "ana" })).status).toBe(200);
     expect(await sweepFailingSchedules(deps)).toEqual([{ tenant: "t_acme", schedule: RAE }]);
     // The whole account halted: nothing for any taf in it.
@@ -9419,7 +9850,7 @@ describe("halting", () => {
     } });
     expect(alerts()[1]!.n).toMatchObject({ collapseID: "halt-all", payload: { aps: { alert: { title: "All your tafs halted" } }, open: "halt" } });
     // A resume replaces the halt's notification, quietly (kiff/tafs#236, item 21).
-    w.account.halts!.rae = { state: "running", kiff_ack: false, planque_ack: false };
+    resumeInKIFF(w, "rae");
     expect((await call(w, "DELETE", `/v1/tafs/${RAE}/halt`, { token: "ana" })).status).toBe(200);
     expect(alerts().at(-1)!.n).toMatchObject({ collapseID: "halt-Rae", payload: {
       aps: { alert: { title: "Rae resumed" }, "interruption-level": "passive" }, open: `halt:${RAE}`,
@@ -9453,9 +9884,9 @@ describe("halting", () => {
     // All of them, then one: "bloqués" for the tafs, "bloqué" for Rae. The body says "resume" as the button does.
     expect(titles("f".repeat(64)).map((a) => a.title)).toEqual(["Tous vos tafs bloqués", "Rae bloqué"]);
     expect(titles("f".repeat(64))[0]!.body).toBe("Rien de nouveau n'est envoyé jusqu'à ce que vous repreniez dans tafs.");
-    w.account.halts!.rae = { state: "running", kiff_ack: false, planque_ack: false };
+    resumeInKIFF(w, "rae");
     expect((await call(w, "DELETE", `/v1/tafs/${RAE}/halt`, { token: "ana" })).status).toBe(200);
-    w.account.halts![""] = { state: "running", kiff_ack: false, planque_ack: false };
+    resumeInKIFF(w, "");
     expect((await call(w, "DELETE", "/v1/halt", { token: "ana" })).status).toBe(200);
     expect(titles("f".repeat(64)).slice(2)).toEqual([
       { title: "Rae repris", body: "Il fonctionne à nouveau comme avant le blocage." },
@@ -9497,7 +9928,7 @@ describe("halting", () => {
     expect(early.body.error).toContain("Face ID");
     expect(w.agents.calls).not.toContain(`resume ${RAE}`);
 
-    w.account.halts!.rae = { state: "running", kiff_ack: false, planque_ack: false };
+    resumeInKIFF(w, "rae");
     const resumed = await call(w, "DELETE", `/v1/tafs/${RAE}/halt`, { token: "ana" });
     expect(resumed.status).toBe(200);
     expect(resumed.body.halt).toMatchObject({ state: "running", runtime: false });
@@ -9518,7 +9949,7 @@ describe("halting", () => {
     expect((await call(w, "GET", `/v1/tafs/${RAE}/halt`, { token: "ana" })).body.halt).toMatchObject({ state: "halted", account: true });
 
     expect((await call(w, "DELETE", "/v1/halt", { token: "ana" })).status).toBe(409);
-    w.account.halts![""] = { state: "running", kiff_ack: false, planque_ack: false };
+    resumeInKIFF(w, "");
     expect((await call(w, "DELETE", "/v1/halt", { token: "ana" })).body.halt).toMatchObject({ state: "running", account: false });
     expect((await call(w, "POST", "/v1/halt", { token: "viewer" })).status).toBe(403);
   });
@@ -9943,10 +10374,26 @@ describe("Coach's result, handed over by tafs cloud", () => {
     }
   });
 
+  it("makes the taf Coach hands over for one date once, and tells Coach when that date has passed", async () => {
+    const made = async (once: string) => {
+      const { w, note, answer } = await paused({ type: "result", id: "done", text: "Ready.", taf: { agent: "refunds-x", name: "Greeting", draft: "drf_s1", kickoff: "Write the greeting.", once } });
+      w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x", waits: true });
+      w.agents.access.set("u_ana", { cards_manage: true });
+      await note();
+      return { w, answer: answer() };
+    };
+    const ok = await made("2026-12-26T09:00");
+    expect(ok.answer!.answer).toMatchObject({ taf_id: NEW, waits_for_start: true });
+    expect(ok.w.agents.schedules.get(`t_acme|${NEW}`)).toMatchObject({ kind: "once", cron: "", enabled: false });
+    const passed = await made("2025-12-26T09:00");
+    expect(JSON.stringify(passed.answer)).toContain("has passed: ask the person for another day or hour");
+    expect(passed.w.agents.schedules.has(`t_acme|${NEW}`)).toBe(false);
+  });
+
   // Nobody's told a taf is ready before its own app answered it once (firstLook).
   it("looks once when a taf that waits is made, and tells Coach what kept it from being ready", async () => {
     const taf = { agent: "refunds-x", name: "Agenda", draft: "drf_s1", kickoff: "Sum up my day.", cron: "0 8 * * *", timed: true, look: { tool: "cal__list", arguments: { max: 1 } } };
-    const made = async (looked?: Looked[], over: Record<string, unknown> = {}) => {
+    const made = async (looked?: Array<Looked | Error>, over: Record<string, unknown> = {}) => {
       const { w, note, answer } = await paused({ type: "result", id: "done", text: "Ready.", tools: ["cal__list"], taf: { ...taf, ...over } });
       w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x", waits: true });
       w.agents.access.set("u_ana", { cards_manage: true });
@@ -9970,6 +10417,20 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(unmade.w.agents.looks.made).toHaveLength(2);
     expect(unmade.answer.check).toMatch(/couldn't be made: KIFF makes this one only once it's started\..*never that it's ready/);
     expect(unmade.kept).not.toHaveProperty("lookRefused");
+
+    // Seconds after the yes that named the tool, a name nobody has yet is waited for as well, and said as not there so far at the last.
+    const noTool = () => new AgentsError(409, "the look asks for cal__list, which none of the agent's connections has now", undefined, "no_tool");
+    const late = await made([noTool(), noTool(), { looked: true }]);
+    expect(late.w.agents.looks.made).toHaveLength(3);
+    expect(late.answer).toEqual({ taf_id: NEW, waits_for_start: true });
+    const never = await made([noTool(), noTool(), noTool(), noTool()]);
+    expect(never.w.agents.looks.made).toHaveLength(4);
+    expect(never.answer.check).toMatch(/couldn't be made: none of its tools has that name so far\. Say it hasn't been tried on its app yet, and never that it's ready/);
+    expect(never.kept).not.toHaveProperty("lookRefused");
+    // A tool that isn't a read stays one: said at once.
+    const writes = await made([new AgentsError(409, "cal__list isn't a read", undefined, "not_a_read")]);
+    expect(writes.w.agents.looks.made).toHaveLength(1);
+    expect(writes.answer.check).toMatch(/that tool isn't one that only reads/);
 
     // A checked taf's look is its check's read; a taf none of whose tools reads makes none.
     const checked = await made([], { timed: undefined, look: undefined, check: { tool: "cal__list", items: "", cursor: "updated", arguments: { q: "new" } } });
@@ -10093,6 +10554,30 @@ describe("Coach's result, handed over by tafs cloud", () => {
     }
   });
 
+  // Attack: "Your taf is ready", and under it "outlook query emails mmu3" (26 Dec).
+  it("names a ready card's tools by their titles, each app's own words for an id left with nothing to do", async () => {
+    const w = world();
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const run = await w.agents.api.startRun("t_acme", COACH, "The week's files", { requester: { kind: "member", id: "u_ana" } });
+    const tools = ["emails_with_files_mmu3", "outlook__file_names_mmu3", "cut_mmu3", "untitled_mmu3", "crm__list"];
+    w.agents.show(w.agents.runs.find((r) => r.id === run.id)!, { type: "result", id: "done", text: "Ready.", tools, taf: { agent: "refunds-x", name: "Files", draft: "drf_s1" } });
+    const asked: string[] = [];
+    const grants = [{ action: tools[0], title: "List this week's emails that have attachments" }, { action: "file_names_mmu3", title: "List an email's attachment names." }, { action: tools[2], title: "Reads v2.1 of it" },
+      // Two servers' tools of one name: nobody says which is meant.
+      { action: "a__list", title: "List leads" }, { action: "b__list", title: "List deals" }];
+    const base = depsOf(w);
+    const deps = { ...base, coach: memoryCoach(() => w.now), fetch: (async (input: string | URL | Request, init?: RequestInit) => {
+      if (!String(input).endsWith("/v1/me/mandates")) return base.fetch!(input, init);
+      asked.push(new Headers(init?.headers).get("authorization") ?? "");
+      return new Response(JSON.stringify({ mandates: [{ subject: "refunds-x", grants }, { subject: "other-x", grants: [{ action: tools[3], title: "Another taf's" }] }] }));
+    }) as typeof fetch };
+    const read = JSON.parse((await handle({ rawPath: `/v1/tafs/${COACH}/conversation`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps)).body) as { components: Array<{ component: { id: string; tools?: string[] } }> };
+    expect(read.components.find((c) => c.component.id === "done")!.component.tools)
+      .toEqual(["List this week's emails that have attachments", "List an email's attachment names", "cut_mmu3", "untitled_mmu3", "crm__list"]);
+    expect(new Set(asked)).toEqual(new Set(["Bearer ana"]));
+  });
+
   it("answers a kiff/agents from before `look` without it, and still says what kept the taf from being ready", async () => {
     const { w, note, answer } = await paused();
     w.agents.access.set("u_ana", { cards_manage: true });
@@ -10144,11 +10629,104 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const made = (w.agents.versions.get(`t_acme|${RAE}`) ?? []).filter((v) => v.note === "Reads a charge before refunding it");
     expect(made).toHaveLength(1);
     expect(made[0]).toMatchObject({ by: "setup", draft: "drf_v9", live: false });
-    expect(answer()).toEqual({ answer: { version: made[0]!.n }, answered_by: "tafs cloud" });
+    expect(answer()).toEqual({ answer: { version: made[0]!.n, hours: "Its hours stay as they are now." }, answered_by: "tafs cloud" });
     // Under the key the apps use, so an app making it too gets this version back.
     expect(w.tafs.held.get(`t_acme#${RAE}`)?.versionsFrom?.["better|drf_v9"]).toBe(made[0]!.n);
     await note();
     expect((w.agents.versions.get(`t_acme|${RAE}`) ?? []).filter((v) => v.note === "Reads a charge before refunding it")).toHaveLength(1);
+  });
+
+  // "Every Friday at 6 pm", said of a taf that worked at four: its note and its rules said six, and it went on at four (25 Dec).
+  describe("a change that names an hour", () => {
+    const change = (taf: Record<string, unknown>) => ({ type: "result", id: "better", text: "Rae's new hour.", taf: { agent: "rae", name: "Rae", improves: RAE, note: "Sends it later", ...taf } });
+    const said = async (taf: Record<string, unknown>) => {
+      const p = await paused(change(taf));
+      p.w.agents.access.set("u_ana", { cards_manage: true });
+      await p.deps.coach.put("t_acme#person-zone#u_ana", { zone: "Europe/Paris", at: "" }, new Date(p.w.now.getTime() + 3600_000));
+      const made = () => (p.w.agents.versions.get(`t_acme|${RAE}`) ?? []).filter((v) => v.note === "Sends it later");
+      const held = () => p.w.tafs.held.get(`t_acme#${RAE}`)!;
+      const versions = async (lang = "en") => (await call(p.w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", headers: { "Accept-Language": lang } })).body.versions as Array<{ n: number; note: string }>;
+      return { ...p, made, held, versions };
+    };
+
+    it("has it on its version, in its person's own time, said on its card, in Versions and to Coach, and moved at Install", async () => {
+      const { w, note, answer, made, held, versions } = await said({ cron: "0 18 * * 5" });
+      const before = w.agents.schedules.get(`t_acme|${RAE}`)!.cron;
+      await note();
+      const n = made()[0]!.n;
+      expect(held().knobs![String(n)]).toMatchObject({ wakes: [{ kind: "schedule", form: "weekly", at: "18:00" }], zone: "Europe/Paris" });
+      expect(held().knobs![String(n)]!.kept).toBeUndefined();
+      const line = (answer()!.answer as { hours: string }).hours;
+      expect(line).toMatch(/^When it works: .*Friday.*18:00.*\.$/);
+      expect((await versions()).find((v) => v.n === n)!.note).toBe(`Sends it later · ${line}`);
+      expect((await versions("fr")).find((v) => v.n === n)!.note).toMatch(/^Sends it later · Quand il travaille : .*18:00/);
+      expect(w.agents.schedules.get(`t_acme|${RAE}`)!.cron).toBe(before);
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).status).toBe(200);
+      expect(w.agents.schedules.get(`t_acme|${RAE}`)).toMatchObject({ cron: "0 18 * * 5", time_zone: "Europe/Paris" });
+      // Live, its hours are the taf's own, on its page. The one before says those it would bring back.
+      expect((await versions()).find((v) => v.n === n)!.note).toBe("Sends it later");
+      expect((await versions()).find((v) => v.n === 1)!.note).toMatch(/When it works: /);
+    });
+
+    it("works once on a date still to come, and is refused by name for one that has gone", async () => {
+      const to = await said({ once: "2026-12-14T09:00" });
+      await to.note();
+      expect(to.held().knobs![String(to.made()[0]!.n)]!.wakes).toEqual([{ kind: "schedule", form: "once", date: "2026-12-14T09:00" }]);
+      const gone = await said({ once: "2026-01-14T09:00" });
+      await gone.note();
+      expect(gone.answer()!.answer).toEqual({ failed: expect.stringContaining("2026-01-14T09:00 in Europe/Paris has passed") });
+      expect(gone.made()).toEqual([]);
+    });
+
+    it("isn't guessed at: two ways at once, one that's no hour, one too often, or one for a taf with several timetables, and no version is made", async () => {
+      for (const [taf, why] of [
+        [{ once: "2026-12-14T09:00", cron: "0 9 * * *" }, "send one of them"],
+        [{ cron: "Fridays at six" }, "cron is five fields"],
+        [{ cron: "*/5 * * * *" }, "at most every 15 minutes"],
+      ] as const) {
+        const { note, answer, made } = await said(taf);
+        await note();
+        expect(answer()!.answer, why).toEqual({ failed: expect.stringContaining(why) });
+        expect(made(), why).toEqual([]);
+      }
+      const { w, note, answer, made, held } = await said({ cron: "0 18 * * 5" });
+      w.tafs.held.set(`t_acme#${RAE}`, { ...held(), knobApplied: 1, knobs: { "1": { wakes: [{ kind: "schedule", form: "daily", at: "09:00" }, { kind: "schedule", form: "weekly", days: ["mon"], at: "17:00" }], busy: "skip", results: [] } } });
+      await note();
+      expect(answer()!.answer).toEqual({ failed: expect.stringContaining("taf_dial") });
+      expect(made()).toEqual([]);
+    });
+
+    it("isn't made while the schedule it stands on can't be read, and is made at the next try", async () => {
+      const { w, note, answer, made, deps } = await said({ cron: "0 18 * * 5" });
+      const read = w.agents.api.getSchedule;
+      w.agents.api.getSchedule = (async () => { throw new AgentsError(503, "down"); }) as typeof read;
+      await note();
+      expect(answer()).toBeUndefined();
+      expect(made()).toEqual([]);
+      w.agents.api.getSchedule = read;
+      await sweepHandOvers(deps);
+      expect(made()).toHaveLength(1);
+    });
+
+    it("is put on a version an app made first, without the hour, once", async () => {
+      const { w, note, answer, held } = await said({ draft: "drf_v9", cron: "0 18 * * 5" });
+      const app = await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token: "ana", body: { note: "Sends it later", from: "better|drf_v9" } });
+      expect(held().knobs?.[String(app.body.version)]).toBeUndefined();
+      await note();
+      expect(answer()!.answer).toMatchObject({ version: app.body.version, hours: expect.stringContaining("18:00") });
+      expect(held().knobs![String(app.body.version)]!.wakes).toMatchObject([{ form: "weekly", at: "18:00" }]);
+    });
+
+    it("is answered without its line where the engine doesn't take it yet", async () => {
+      const { w, note, answer, made } = await said({ cron: "0 18 * * 5" });
+      const full = w.agents.api.answerResult;
+      w.agents.api.answerResult = (async (...args: Parameters<typeof full>) => {
+        if ("hours" in args[4]) throw new AgentsError(400, "unknown field \"hours\"");
+        return full(...args);
+      }) as typeof full;
+      await note();
+      expect(answer()!.answer).toEqual({ version: made()[0]!.n });
+    });
   });
 
   // "Fridays at 17:00 (Paris time)" ran at 18:00 Paris (14 Nov): the hand-over made the schedule with no zone, so UTC.
@@ -10805,7 +11383,12 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // next request takes them out before a run of anybody else's.
     for (const [what, wrong] of [
       ["the read of it fails", (a: Deps["agents"]) => ({ getVersion: failsAfterSwitch(a) })],
-      ["the server stops right after", (a: Deps["agents"]) => ({ switchVersion: async (...x: Parameters<Deps["agents"]["switchVersion"]>) => { await a.switchVersion(...x); throw new Error("stopped"); } })],
+      ["the server stops right after", (a: Deps["agents"]) => {
+        let stopped = false;
+        const alive = <F extends (...x: never[]) => Promise<unknown>>(f: F) => (async (...x: Parameters<F>) => { if (stopped) throw new Error("stopped"); return f(...x); }) as F;
+        return { getVersion: alive(a.getVersion), versions: alive(a.versions), cancelSwitch: alive(a.cancelSwitch),
+          switchVersion: async (...x: Parameters<Deps["agents"]["switchVersion"]>) => { await a.switchVersion(...x); stopped = true; throw new Error("stopped"); } };
+      }],
     ] as const) it(`takes them out at the next request when a version somebody else puts live has them back and ${what}`, async () => {
       const t = await improved();
       t.w.account.drafts = { drf_v9: "confirmed" };
@@ -11733,14 +12316,14 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(await send(`/v1/tafs/${RAE}/versions/${n}/live`)).toEqual({ live: n });
     const said = await lines();
     expect(said).toHaveLength(1);
-    expect(said[0]).toMatchObject({ taf: "Rae", said: `Version ${n} is live.` });
+    expect(said[0]).toMatchObject({ taf: "Rae", said: "The change to Rae is on." });
     expect(said[0]!.text).toBe(`[taf Rae version ${n} live] The owner installed version ${n}, the one you made; it runs now. It does: "Offers a free month to customers who cancel."`);
     // Version 1 wasn't Coach's: going back says so, with that version's own note, so Coach never reads the last one it made as live.
     w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.n === 1)!.note = "Its rules were updated";
     expect(await send(`/v1/tafs/${RAE}/versions/1/live`)).toEqual({ live: 1 });
     const back = await lines();
     expect(back).toHaveLength(2);
-    expect(back[1]).toMatchObject({ taf: "Rae", said: "Version 1 is live." });
+    expect(back[1]).toMatchObject({ taf: "Rae", said: "The change to Rae is on." });
     expect(back[1]!.text).toBe(`[taf Rae version 1 live] The owner installed version 1, which you didn't make (its note: "Its rules were updated"); it runs now.`);
   });
 
@@ -11807,6 +12390,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     for (const [taf, says] of [
       [{ repoints: 1, draft: "drf_x" }, "version 1 is live already"],
       [{ repoints: 2 }, "re-pointing version 2 needs its new draft"],
+      [{ repoints: 2, draft: "drf_x", cron: "0 18 * * 5" }, "a new hour is an improvement of its own"],
       [{ repoints: 2, draft: "drf_x", withdraws: [1] }, "only a version made after version 2"],
       [{ repoints: 2, draft: "drf_x", withdraws: [3] }, "version 3 is live, has been"],
       [{ repoints: 2, draft: "drf_x", withdraws: [4] }, "version 4 was made by a person"],
@@ -12818,19 +13402,19 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // never on a taf's own chat or a coach line.
     w.tafs.held.set("t_acme#taf-shop", { ...raeHeld, id: "taf-shop", name: "Shop", browse: { way: "chrome", reason: "occasional" } });
     await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add refunds" } });
-    expect(w.agents.calls.at(-1)).toContain("a-browser-taf@38");
+    expect(w.agents.calls.at(-1)).toContain("a-browser-taf@39");
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "add browse_product to Shop", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toContain("a-browser-taf@38");
+    expect(w.agents.calls.at(-1)).toContain("a-browser-taf@39");
     w.tafs.held.delete("t_acme#taf-shop");
     // With no taf on websites, neither start has it.
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "add browse_product to Rae", new_chat: true } });
     expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
     w.tafs.held.set(`t_acme#${RAE}`, { ...raeHeld, browse: { way: "chrome", reason: "occasional" } });
     await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add a second shop" } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@38,cards-and-holds@4,halting@3,the-mission@7,the-tafs@7`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@39,cards-and-holds@4,halting@3,the-mission@7,the-tafs@7`);
     // A new conversation on an account whose taf works on websites has the skill too, whatever its words name.
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: `can ${RAE} visit another shop?`, new_chat: true } });
-    expect(w.agents.calls.at(-1)).toContain("a-browser-taf@38");
+    expect(w.agents.calls.at(-1)).toContain("a-browser-taf@39");
     w.tafs.held.set(`t_acme#${RAE}`, raeHeld);
     // A taf's own chat loads nothing: the skills are Coach's.
     await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "refund ch_1", new_chat: true } });
@@ -13474,6 +14058,7 @@ describe("the calendar (kiff/tafs#534)", () => {
       events: [{ taf: RAE, name: "Rae", color: 0, kind: "schedule", at: "2026-11-06T08:00:00Z", day: "2026-11-06", time: "09:00", minute: 540, words: "Every day at 09:00", count: 1 }],
       days: ["2026-11-06"], more: false, halted: false, words: "1 to come",
     });
+    contract("calendar", "GET /v1/calendar for two days, in Paris: one taf's scheduled work to come, at its hour in the account's zone and in words.", r.body);
     // Someone KIFF says may not use or oversee the taf sees none of its work.
     w.account.access = { rae: { use: false, oversee: false, manage: false } };
     const none = await call(w, "GET", "/v1/calendar", { token: "ana_paris", query: "from=2026-11-05&to=2026-11-06" });
@@ -13487,7 +14072,80 @@ describe("the calendar (kiff/tafs#534)", () => {
     expect((await call(w, "GET", "/v1/calendar", { token: "ana", query: "from=2026-11-05&to=2026-11-06" })).body.events).toEqual([]);
     w.agents.schedules.set(`t_acme|${RAE}`, daily);
     w.agents.api.listSchedules = async () => { throw new Error("scheduler down"); };
-    expect((await call(w, "GET", "/v1/calendar", { token: "ana", query: "from=2026-11-05&to=2026-11-06" })).body.events).toEqual([]);
+    const down = await call(w, "GET", "/v1/calendar", { token: "ana", query: "from=2026-11-05&to=2026-11-06" });
+    expect(down.status).toBe(200);
+    // Not read isn't nothing: the line says whose times it's missing, and never that nothing is scheduled.
+    expect(down.body).toMatchObject({ events: [], days: [], words: "Rae: the times couldn't be read just now" });
+  });
+
+  it("shows a taf that works once, on its date, beside one that works each day", async () => {
+    const w = world();
+    w.now = new Date("2026-11-05T10:00:00Z");
+    w.agents.schedules.set(`t_acme|${RAE}`, daily);
+    const BO = "taf-bo00000000000000000";
+    w.tafs.held.set(`t_acme#${BO}`, { id: BO, name: "Bo", job: "refunds", kiffAgent: "bo", nameClaim: "claim-bo", created: "2026-10-16T09:00:00Z", color: 1 });
+    await w.agents.api.putAgent("t_acme", BO, {} as never);
+    // As kiff/agents answers it: no cron at all. So is a follow-up that a taf set for itself.
+    w.agents.schedules.set(`t_acme|${BO}`, { tenant: "t_acme", id: BO, agent: BO, kind: "once", at: "2026-11-06T10:00:00Z", time_zone: "Europe/Paris", input: "Go", enabled: true });
+    w.agents.schedules.set("t_acme|fu-1", { tenant: "t_acme", id: "fu-1", agent: RAE, kind: "once", at: "2026-11-06T14:00:00Z", input: "Look again", enabled: true, follow_up: true });
+    const r = await call(w, "GET", "/v1/calendar", { token: "ana_paris", query: "from=2026-11-05&to=2026-11-06" });
+    expect(r.status).toBe(200);
+    expect(r.body.words).toBe("3 to come");
+    expect(r.body.events.map((e: { name: string; kind: string; time: string; words: string }) => [e.name, e.kind, e.time, e.words])).toEqual([
+      ["Rae", "schedule", "09:00", "Every day at 09:00"], ["Bo", "schedule", "11:00", "Once, on 6 November at 11:00"], ["Rae", "follow_up", "15:00", "Checks again, as it set itself"]]);
+    // The dial of one that works once reads too, with its date.
+    w.agents.schedules.set(`t_acme|${RAE}`, { ...w.agents.schedules.get(`t_acme|${BO}`)!, id: RAE, agent: RAE });
+    const dial = await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana_paris" });
+    expect(dial.status).toBe(200);
+    expect(JSON.stringify(dial.body)).toContain("Once, on 6 November at 11:00");
+  });
+
+  it("says by its name a taf whose times can't be read, and shows the others' work", async () => {
+    const w = world();
+    w.now = new Date("2026-11-05T10:00:00Z");
+    w.agents.schedules.set(`t_acme|${RAE}`, daily);
+    const ids = ["Bo", "Cy", "Di", "Ed"].map((name, i) => ({ id: `taf-odd${i}0000000000000000`, name }));
+    for (const [i, { id, name }] of ids.entries()) {
+      w.tafs.held.set(`t_acme#${id}`, { id, name, job: "refunds", kiffAgent: name.toLowerCase(), nameClaim: `c${i}`, created: `2026-10-1${i}T09:00:00Z` });
+      await w.agents.api.putAgent("t_acme", id, {} as never);
+      w.agents.schedules.set(`t_acme|${id}`, { ...daily, id, agent: id });
+    }
+    // A date that isn't one: reading it throws, whatever the next kind of schedule is.
+    w.agents.schedules.set(`t_acme|${ids[0]!.id}`, { tenant: "t_acme", id: ids[0]!.id, agent: ids[0]!.id, kind: "once", at: "soon", input: "Go", enabled: true });
+    const q = { token: "ana_paris", query: "from=2026-11-05&to=2026-11-06" };
+    const one = await call(w, "GET", "/v1/calendar", q);
+    expect(one.status).toBe(200);
+    expect(one.body.events.map((e: { name: string }) => e.name)).toEqual(["Cy", "Di", "Ed", "Rae"]);
+    expect(one.body.words).toBe("4 to come · Bo: the times couldn't be read just now");
+    // Runs unread are next tries unread: what's scheduled still shows. More than three are counted, and a halted one isn't among them.
+    w.agents.api.runs = async () => { throw new Error("runs down"); };
+    const names = async () => ((await call(w, "GET", "/v1/calendar", q)).body.words as string).split(": ")[0];
+    expect(await names()).toBe("4 to come · Bo, Cy, Di +2");
+    await w.agents.api.halt("t_acme", ids[1]!.id);
+    expect(await names()).toBe("3 to come · Bo, Di, Ed +1");
+    // One that kiff/agents doesn't hold has nothing to read, and isn't said as unread.
+    w.agents.api.runs = async () => { throw new AgentsError(404, "no such agent"); };
+    expect(await names()).toBe("3 to come · Bo");
+  });
+
+  it("names a taf whose halt can't be read, and doesn't say that its work is to come", async () => {
+    const w = world();
+    w.now = new Date("2026-11-05T10:00:00Z");
+    w.agents.schedules.set(`t_acme|${RAE}`, daily);
+    const BO = "taf-bo00000000000000000";
+    w.tafs.held.set(`t_acme#${BO}`, { id: BO, name: "Bo", job: "refunds", kiffAgent: "bo", nameClaim: "claim-bo", created: "2026-10-16T09:00:00Z", color: 1 });
+    await w.agents.api.putAgent("t_acme", BO, {} as never);
+    w.agents.schedules.set(`t_acme|${BO}`, { ...daily, id: BO, agent: BO });
+    const real = w.agents.api.halted.bind(w.agents.api);
+    let fails: Error = new Error("halt down");
+    w.agents.api.halted = async (tenant, agent) => { if (agent === BO) throw fails; return real(tenant, agent); };
+    const read = async () => (await call(w, "GET", "/v1/calendar", { token: "ana_paris", query: "from=2026-11-05&to=2026-11-06" })).body;
+    const one = await read();
+    expect(one.events.map((e: { name: string }) => e.name)).toEqual(["Rae"]);
+    expect(one.words).toBe("1 to come · Bo: the times couldn't be read just now");
+    // One that kiff/agents doesn't hold has no halt either.
+    fails = new AgentsError(404, "no such agent");
+    expect((await read()).words).toBe("2 to come");
   });
 
   it("shows nothing to come while the account is halted, and nothing of a halted taf beside a running one", async () => {
@@ -13835,7 +14493,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(skill).toContain("Ask for both beside browse_open and browse_read, never instead of them");
     const paying = planque(w, () => new Response(JSON.stringify({ connections, browser: { pay: true } }), { status: 200 }));
     expect((await firstMessage(w, (await send(paying, `/v1/tafs/${COACH}/messages`, { text: "a taf that can pay", new_chat: true })).session))!)
-      .toContain("- Hosted browser: offered; it pays, each pay held for the owner\n");
+      .toContain("- Hosted browser: offered; it pays\n");
     const none = planque(w, () => new Response(JSON.stringify({ connections }), { status: 200 }));
     expect((await firstMessage(w, (await send(none, `/v1/tafs/${COACH}/messages`, { text: "a taf that can pay", new_chat: true })).session))!).not.toContain("Hosted browser");
   });
@@ -13949,11 +14607,11 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(w.agents.agents.get(`t_acme|${id}`)!.instructions).toContain("Your owner reads German (de): write what's for them in it");
     expect((await w.tafs.get("t_acme", id))!.ownerLang).toBe("de");
     expect(await upgradeDefinitions(deps, { dryRun: false }, skillStores).then((o) => o.find((x) => x.taf === id)?.outcome)).toBe("current");
-    // The account's language changed: the taf takes it at its next Upgrade, and English says nothing.
+    // The account's language changed: the taf takes it at its next Upgrade, and its instructions say nothing of English.
     await coach.put("t_acme#lang", "en", new Date(w.now.getTime() + 86_400_000));
     expect(await upgradeDefinitions(deps, { dryRun: false }, skillStores).then((o) => o.find((x) => x.taf === id)?.outcome)).toBe("written");
     expect(w.agents.agents.get(`t_acme|${id}`)!.instructions).not.toContain("Your owner reads");
-    expect((await w.tafs.get("t_acme", id))!.ownerLang).toBeUndefined();
+    expect((await w.tafs.get("t_acme", id))!.ownerLang).toBe("en");
   });
 
   // b-tc-run-report-language: a Spanish chat on an English phone kept English as the account's language, so the
@@ -13977,13 +14635,65 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(await upgradeDefinitions(deps, { dryRun: false }, skillStores).then((o) => o.find((x) => x.taf === id)?.outcome)).toBe("current");
     expect((await w.tafs.get("t_acme", id))!.ownerLang).toBe("es");
     expect(w.agents.agents.get(`t_acme|${id}`)!.instructions).toContain("(es)");
+    // So does a new version of it that Coach names no language for.
+    const versions = `/v1/tafs/${id}/versions`;
+    const v = await handle({ rawPath: versions, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", "Accept-Language": "en-US" }, body: JSON.stringify({ note: "Also counts the lines" }) }, deps);
+    expect(v.statusCode, v.body).toBe(200);
+    expect((await w.agents.api.getVersion("t_acme", id, JSON.parse(v.body).version)).definition.instructions).toContain("(es)");
     // Not a tafs language: the account's, as kept.
     const other = await make({ name: "Otro", owner_lang: "xx" });
     expect(other.statusCode, other.body).toBe(200);
     const otherID = JSON.parse(other.body).taf.id as string;
-    expect((await w.tafs.get("t_acme", otherID))!.ownerLang).toBeUndefined();
+    expect((await w.tafs.get("t_acme", otherID))!.ownerLang).toBe("en");
     // That one is the account's, so it still follows the account's language at the next Upgrade.
     expect((await w.tafs.get("t_acme", otherID))!.ownerLangFrom).toBeUndefined();
+  });
+
+  // 25 Dec: a taf set up in English, on an app in French, was told "Do it now" and answered in French. English was the
+  // one language not written down, so nothing was known of it and the app's was the only one named.
+  it("says a taf set up in English was, on an app in another language, and takes an English sentence there for the person's own", async () => {
+    const w = setUp();
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...planque(w, () => new Response(JSON.stringify({ connections }), { status: 200 })), coach };
+    await coach.put("t_acme#lang", "fr", new Date(w.now.getTime() + 86_400_000));
+    const post = (rawPath: string, body: Record<string, unknown>, sig = {}) => handle({ rawPath, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", "Accept-Language": "fr-FR", ...sig }, body: JSON.stringify(body) }, deps);
+    const made = await post("/v1/tafs", { ...START, name: "Lists", owner_lang: "en" }, removalSig("POST", "/v1/tafs"));
+    expect(made.statusCode, made.body).toBe(200);
+    const id = JSON.parse(made.body).taf.id as string;
+    const says = async (text: string, chat: Record<string, unknown> = { new_chat: true }) => {
+      const r = await post(`/v1/tafs/${id}/messages`, { text, ...chat });
+      expect(r.statusCode, r.body).toBe(200);
+      const session = JSON.parse(r.body).session as string;
+      const said = (await w.agents.api.session("t_acme", session)).events.filter((e) => e.kind === "owner_message").map((e) => (e.body as { text: string }).text).at(-1)!;
+      return { session, said: said.slice(0, said.indexOf("\n")) };
+    };
+    const setUpIn = "[tafs language] This taf was set up in English.";
+    expect((await says("Do it now")).said).toContain(setUpIn);
+    // One made before English was written down kept only that its language was its owner's own: that's English too.
+    const kept = (await w.tafs.get("t_acme", id))!;
+    const { ownerLang: _was, ...before } = kept;
+    await w.tafs.put("t_acme", before);
+    expect(kept.ownerLangFrom).toBe("owner");
+    expect((await says("Do it now")).said).toContain(setUpIn);
+    // A sentence of theirs in it is firm, and the chat keeps it for the short one after.
+    const first = await says("Please add every order that came in this morning to the sheet, with its total");
+    expect(first.said).toContain("They write in English: answer in English.");
+    expect((await says("Do it now", { session: first.session })).said).toContain("They write in English in this chat");
+    // A new version of it that Coach names no language for is in its own too, and it stays its own once it's live.
+    const v = await post(`/v1/tafs/${id}/versions`, { note: "Also counts the lines" });
+    expect(v.statusCode, v.body).toBe(200);
+    const n = JSON.parse(v.body).version as number;
+    expect((await w.agents.api.getVersion("t_acme", id, n)).definition.instructions).not.toContain("Your owner reads");
+    const live = `/v1/tafs/${id}/versions/${n}/live`;
+    // kiff/agents puts no version live over a run that goes: the messages above are answered first.
+    for (const r of w.agents.runs) Object.assign(r, { status: "COMPLETED" });
+    const went = await post(live, {}, installSigned("POST", live));
+    expect(went.statusCode, went.body).toBe(200);
+    expect(await w.tafs.get("t_acme", id)).toMatchObject({ ownerLang: "en", ownerLangFrom: "owner" });
+    // Nothing kept of either: the rule chooses, as before.
+    const { ownerLangFrom: _from, ...older } = before;
+    await w.tafs.put("t_acme", older);
+    expect((await says("Do it now")).said).not.toContain("set up in");
   });
 
   // The apps name no session for the live chat (kiff/tafs#543 read it as a new chat each time): a message that goes
@@ -14209,6 +14919,7 @@ describe("reporting a payment the owner didn't expect (Q26)", () => {
     expect(Object.values(await entries(w, "viewer")).every((e) => e.report === undefined)).toBe(true);
     const record = await call(w, "GET", "/v1/record", { token: "ana", query: "q=checkout" });
     expect(record.body.entries.map((e: { report?: unknown }) => e.report)).toEqual([{ trace_id: "tr-pay", at: at(1) }, undefined]);
+    contract("record", "GET /v1/record searched for a word: two calls, a payment that can be reported and one that can't.", record.body);
     // The Record too: no offer for someone who can't manage the account's Cards, though they see the payment.
     const theirs = await call(w, "GET", "/v1/record", { token: "viewer", query: "q=checkout" });
     expect(theirs.body.entries.map((e: { call: ActivityCall }) => e.call.proposal_id)).toContain("p-pay");
@@ -14227,9 +14938,9 @@ describe("reporting a payment the owner didn't expect (Q26)", () => {
       const review = { ...depsOf(w), haltAccounts: { review: ["t_acme"], test: [] } };
       await call(w, "POST", "/v1/halt", { token: "ana", deps: review });
       await call(w, "POST", `/v1/tafs/${RAE}/halt`, { token: "ana", deps: review });
-      w.account.halts!.rae = { state: "running", kiff_ack: false, planque_ack: false };
+      resumeInKIFF(w, "rae");
       expect((await call(w, "DELETE", `/v1/tafs/${RAE}/halt`, { token: "ana", deps: review })).status).toBe(200);
-      w.account.halts![""] = { state: "running", kiff_ack: false, planque_ack: false };
+      resumeInKIFF(w, "");
       expect((await call(w, "DELETE", "/v1/halt", { token: "ana", deps: review })).status).toBe(200);
       expect((await call(w, "POST", "/v1/record/tr-pay/report", { token: "ana", deps: { ...depsOf(w), haltAccounts: { review: [], test: ["t_acme"] } } })).status).toBe(200);
       // Unlisted, or nothing set: a customer's.
@@ -14953,6 +15664,7 @@ describe("GET /v1/brief and Later", () => {
     ]);
     expect(r.body.more).toBeUndefined();
     expect(r.body.credits).toBeUndefined();
+    contract("brief", "GET /v1/brief, Your brief, at 11:00 in Paris: a step that ends before the next brief, so it's urgent, has no Later and says by when in words (`deadline_words`, never the raw `deadline`), and a held call with Later.", r.body);
     const de = await ask("GET", "/v1/brief", { headers: { "accept-language": "de" } });
     expect(de.body.words).toEqual({ title: "Dein Briefing", decisions: "Entscheidungen", done: "Erledigt", rest: "Der Rest" });
     // The deadline in words, in the account's zone (Paris: 14:00) and the reader's language.
@@ -15041,6 +15753,48 @@ describe("GET /v1/brief and Later", () => {
     const home = JSON.parse((await handle({ rawPath: "/v1/home", rawQueryString: "can=reconnect", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris" } }, deps)).body);
     expect(home.reconnects).toContainEqual(expect.objectContaining({ id: `connection:${RAE}:Outlook`, entry: "microsoft-outlook", grant: "g_rae" }));
     expect((home.reconnects as Array<{ grant?: string }>).every((r) => r.grant !== "g_max")).toBe(true);
+  });
+
+  // Attack: a question KIFF closed is shown as one still open, by an app that has never heard of a closed one (condition 7), or
+  // to somebody whose answers KIFF refuses; or "couldn't be read" is shown as "there's none".
+  it("lists the questions that ran out for an app that draws them, and a person who answers held calls, and counts none", async () => {
+    const w = world(), store = memoryCoach(() => w.now), base = depsOf(w);
+    const ago = (h: number) => new Date(w.now.getTime() - h * 3600_000).toISOString();
+    const lapsed = (id: string, over: object) => ({ id, subject: "rae", kind: "hold", action: id, status: "expired", title: "Create an event", created_at: ago(9), expires_at: ago(8), ...over });
+    let answer: () => Response = () => new Response(JSON.stringify({ exceptions: [lapsed("exc_1", {}), lapsed("exc_2", { title: "Refund a payment", moves: { read: true, minor: 12000, currency: "EUR", scale: 2, text: "€120.00" }, taf_about: "Order 1042, the wrong size", expires_at: ago(2), created_at: ago(26) })] }));
+    const asked: string[] = [];
+    const deps = { ...base, coach: store, fetch: (async (url: string, init?: RequestInit) => {
+      // The owner here answers held calls too.
+      if (String(url).endsWith("/v1/me") && new Headers(init?.headers).get("authorization") === "Bearer owner") return new Response(JSON.stringify({ ...OWNER, capabilities: [...OWNER.capabilities, "holds.answer"] }));
+      if (!String(url).includes("/v1/me/card-exceptions?status=expired")) return base.fetch!(url, init);
+      expect(new Headers(init?.headers).get("accept-language")).toBe("en");
+      asked.push(new URL(url).searchParams.get("since")!);
+      return answer();
+    }) as Deps["fetch"] };
+    const home = async (can = "can=ran_out", token = "owner") =>
+      JSON.parse((await handle({ rawPath: "/v1/home", rawQueryString: can, requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}` } }, deps)).body);
+    const got = await home();
+    expect(got.ran_out.map((r: { id: string; nothing: string }) => [r.id, r.nothing])).toEqual([["exc_2", "paid"], ["exc_1", "done"]]);
+    contract("home-ran-out", "Home's questions that ran out (GET /v1/home?can=ran_out): what each was, when it was asked and when it ran out; `nothing` picks the app's own line, \"Nothing was paid.\" or \"Nothing was done.\".", { ran_out: got.ran_out });
+    expect(asked).toEqual([ago(7 * 24)]);
+    // Nothing waits: no number holds them.
+    expect(got.needs_you).toEqual((await home("")).needs_you);
+    // An app that doesn't say so, and somebody who answers no held calls, are served none, and KIFF isn't asked.
+    asked.length = 0;
+    for (const other of [await home(""), await home("can=reconnect"), await home("can=ran_out", "viewer")]) expect([other.ran_out, other.ran_out_unread]).toEqual([undefined, undefined]);
+    expect(asked).toEqual([]);
+    // One that was ended isn't there any more.
+    await store.putAt("t_acme#ran-out#exc_2", { does: "leave", version: 1 }, new Date(w.now.getTime() + 3600_000), 0);
+    expect((await home()).ran_out.map((r: { id: string }) => r.id)).toEqual(["exc_1"]);
+    // Attack: twenty were ended, and the one behind them, which still stands, was never shown.
+    const many = Array.from({ length: 45 }, (_, i) => lapsed(`exc_m${i}`, { title: `Event ${i}`, expires_at: new Date(w.now.getTime() - (i + 1) * 60_000).toISOString() }));
+    answer = () => new Response(JSON.stringify({ exceptions: many }));
+    for (let i = 0; i < 22; i++) await store.putAt(`t_acme#ran-out#exc_m${i}`, { does: "leave", version: 1 }, new Date(w.now.getTime() + 3600_000), 0);
+    expect((await home()).ran_out.map((r: { id: string }) => r.id)).toEqual(many.slice(22, 42).map((e) => e.id));
+    // Not read is its own answer, and Home stands.
+    answer = () => new Response("{}", { status: 503 });
+    const unread = await home();
+    expect([unread.ran_out, unread.ran_out_unread, unread.tafs.length > 0]).toEqual([undefined, true, true]);
   });
 
   it("lists a connection that needs signing in again in Needs you as well, for an app that draws it, with its sign-in's entry", async () => {
@@ -15376,6 +16130,129 @@ describe("Your turn in the hosted browser", () => {
   });
 });
 
+// Invariant: a halt pressed in tafs is lifted by KIFF's signed resume alone, whoever tells of it, and told once
+// Category: authority
+// Attack: a halt pressed while KIFF was down is resumed on a session; a step nobody signed, or for another taf, starts one
+// Refused: it's brought to KIFF, and Resume asks for the signature; the step is refused, and nothing is read or lifted
+describe("a halt has one keeper", () => {
+  const SELF = "https://tafs.test", ISSUER = "https://kiff.test";
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const signed = (w: World, agent: string, tenant = "t_acme") => {
+    const enc = (v: unknown) => Buffer.from(JSON.stringify(v)).toString("base64url");
+    const iat = Math.floor(w.now.getTime() / 1000);
+    const t = `${enc({ alg: "Ed25519", typ: "kiff-resume-step+jwt", kid: "k1" })}.${enc({ iss: ISSUER, aud: `${SELF}/v1/kiff-halt`, iat, exp: iat + 60, jti: "j1", tenant, ...(agent ? { agent } : {}) })}`;
+    return `${t}.${sign(null, Buffer.from(t), privateKey).toString("base64url")}`;
+  };
+  /** KIFF's server tells of a resume; the halt read back is KIFF's own, or KIFF is down. */
+  const told = async (w: World, agent: string, o: { token?: string; down?: boolean; method?: string } = {}) => {
+    const token = o.token ?? signed(w, agent), reads: string[] = [];
+    const inner = depsOf(w).fetch!;
+    const deps: Deps = { ...depsOf(w), publicURL: SELF, kiffBase: ISSUER, permitKeys: async () => publicKey,
+      fetch: (async (url: string, init?: RequestInit) => {
+        const u = new URL(String(url));
+        if (!u.pathname.startsWith("/v1/resume-steps/")) return inner(url as never, init);
+        reads.push(`${u.pathname} ${new Headers(init?.headers).get("authorization") === `Bearer ${token}`}`);
+        return o.down ? new Response("{}", { status: 503 }) : new Response(JSON.stringify(kiffHalt(w.account.halts ?? {}, agent)), { status: 200 });
+      }) as typeof fetch };
+    const r = await handle({ rawPath: "/v1/kiff-halt", requestContext: { http: { method: o.method ?? "POST" } },
+      headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ tenant: "t_acme", agent }) }, deps);
+    return { status: r.statusCode, body: JSON.parse(r.body), reads };
+  };
+  const halted = async (w: World, taf?: string) => (await w.agents.api.halted("t_acme", taf)).halted;
+  const resumedEvents = async (w: World) => (await call(w, "GET", "/v1/events", { token: "ana" })).body.events.filter((e: { kind: string }) => e.kind === "resumed").length;
+
+  it("resumes the taf on KIFF's word with no app open, and says it once", async () => {
+    const w = world();
+    w.account.acksAtOnce = true;
+    await call(w, "POST", `/v1/tafs/${RAE}/halt`, { token: "ana" });
+    resumeInKIFF(w, "rae");
+    const first = await told(w, "rae");
+    expect([first.status, first.body, first.reads]).toEqual([200, { done: true, lifted: true }, ["/v1/resume-steps/t_acme true"]]);
+    expect(await halted(w, RAE)).toBe(false);
+    expect((await told(w, "rae")).body).toEqual({ done: true, lifted: false });
+    expect((await call(w, "DELETE", `/v1/tafs/${RAE}/halt`, { token: "ana" })).status).toBe(200);
+    expect(await resumedEvents(w)).toBe(1);
+  });
+
+  it("resumes all of them, and leaves one that was halted by itself", async () => {
+    const w = world();
+    w.account.acksAtOnce = true;
+    await call(w, "POST", `/v1/tafs/${RAE}/halt`, { token: "ana" });
+    await call(w, "POST", "/v1/halt", { token: "ana" });
+    resumeInKIFF(w, "");
+    expect((await told(w, "")).body).toEqual({ done: true, lifted: true });
+    expect(await halted(w)).toBe(false);
+    expect(await halted(w, RAE)).toBe(true);
+  });
+
+  it("lifts nothing on a step that isn't KIFF's for that taf, on a halt KIFF holds, or while KIFF can't be read", async () => {
+    const w = world();
+    w.account.acksAtOnce = true;
+    await call(w, "POST", `/v1/tafs/${RAE}/halt`, { token: "ana" });
+    // Halted in KIFF still: taken, and nothing lifted.
+    expect((await told(w, "rae")).body).toEqual({ done: true, lifted: false });
+    resumeInKIFF(w, "rae");
+    for (const token of [signed(w, "max"), signed(w, ""), signed(w, "rae", "t_other"), "nonsense"]) {
+      const r = await told(w, "rae", { token });
+      expect([r.status, r.body.code, r.reads]).toEqual([401, "bad_step", []]);
+    }
+    // KIFF sends it again.
+    expect((await told(w, "rae", { down: true })).status).toBe(503);
+    expect((await told(w, "rae", { method: "GET" })).status).toBe(404);
+    expect(await halted(w, RAE)).toBe(true);
+    // A taf that isn't here has no run to start.
+    expect((await told(w, "gone")).body).toEqual({ done: true, lifted: false });
+  });
+
+  it("settles it for whoever opens the halt, where KIFF's word was lost", async () => {
+    const w = world();
+    w.account.acksAtOnce = true;
+    await call(w, "POST", `/v1/tafs/${RAE}/halt`, { token: "ana" });
+    resumeInKIFF(w, "rae");
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/halt`, { token: "viewer" })).body.halt).toMatchObject({ state: "running", runtime: false });
+    expect(await halted(w, RAE)).toBe(false);
+    expect(await resumedEvents(w)).toBe(1);
+  });
+
+  it("brings a halt that KIFF never took to it when somebody who may halt opens it, and Resume then asks for the signature", async () => {
+    const w = world();
+    w.account.haltStatus = 503;
+    await call(w, "POST", `/v1/tafs/${RAE}/halt`, { token: "ana" });
+    w.account.haltStatus = undefined;
+    w.account.acksAtOnce = true;
+    // A viewer brings nothing, and it stays halted.
+    await call(w, "GET", `/v1/tafs/${RAE}/halt`, { token: "viewer" });
+    expect(w.account.halts?.rae).toBeUndefined();
+    // Resumed on a session alone: refused, and KIFF holds it from now.
+    expect((await call(w, "DELETE", `/v1/tafs/${RAE}/halt`, { token: "ana" })).status).toBe(409);
+    expect(w.account.halts?.rae?.state).toBe("halted");
+    expect(await halted(w, RAE)).toBe(true);
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/halt`, { token: "ana" })).body.halt).toMatchObject({ state: "halted", runtime: true, kiff: true });
+    resumeInKIFF(w, "rae");
+    expect((await call(w, "DELETE", `/v1/tafs/${RAE}/halt`, { token: "ana" })).status).toBe(200);
+    expect(await halted(w, RAE)).toBe(false);
+  });
+
+  // Each place that halts in kiff/agents, by its function, and what lifts it. A new one is named here with what brings it to
+  // KIFF, or its halt is one that nobody's signature lifts.
+  it("knows every place that halts in kiff/agents", () => {
+    const src = readFileSync(new URL("../src/cloud/handler.ts", import.meta.url), "utf8").split("\n");
+    let within = "";
+    const found: string[] = [];
+    for (const line of src) {
+      within = /^(?:export )?(?:async )?function (\w+)/.exec(line)?.[1] ?? within;
+      if (/\bagents\.halt\(/.test(line)) found.push(within);
+    }
+    expect(found.sort()).toEqual([
+      "deleteByIntent", // the app's deletion: until it's erased
+      "haltRoute", // KIFF's halt beside it, or brought to KIFF
+      "kiffDeletionRoute", // the dashboard's deletion: its own resume
+      "paymentReportRoute", // KIFF halted it first, with the report
+      "sweepDeletions", // the app's deletion, taken up again
+    ]);
+  });
+});
+
 // An account deleted from KIFF's dashboard: KIFF's server halts it at once, resumes it on a restore inside the
 // window, and erases it once the window has ended, each step with its own permit and KIFF's state read back.
 describe("an account deleted from KIFF's dashboard", () => {
@@ -15397,7 +16274,7 @@ describe("an account deleted from KIFF's dashboard", () => {
     const deps: Deps = { ...depsOf(w), publicURL: SELF, kiffBase: ISSUER,
       permitKeys: async (kid) => { if (kid !== "k1") throw new Error("unknown key"); return publicKey; },
       deletionHalts: {
-        get: async (t) => w.halts.get(t), put: async (x) => { if (!w.halts.has(x.tenant)) w.halts.set(x.tenant, x); }, remove: async (t) => { w.halts.delete(t); },
+        get: async (t) => w.halts.get(t), put: async (x) => { if (!w.halts.has(x.tenant)) w.halts.set(x.tenant, x); }, remove: async (t) => { w.halts.delete(t); }, resumed: async (t) => { const h = w.halts.get(t); if (h) w.halts.set(t, { ...h, was_halted: false }); },
       },
       fetch: (async (url: string, init?: RequestInit) => {
         const u = new URL(String(url));
@@ -15549,7 +16426,7 @@ describe("an account deleted from KIFF's dashboard", () => {
     const w = worldWithHalts();
     const r = await handle({ rawPath: "/v1/kiff-deletion/halt", requestContext: { http: { method: "POST" } },
       headers: { Authorization: `Bearer ${permit(w, "halt")}`, host: "tafs.test" }, body: JSON.stringify({ tenant: "t_acme" }) },
-      { ...depsOf(w), kiffBase: ISSUER, deletionHalts: { get: async () => undefined, put: async () => undefined, remove: async () => undefined } });
+      { ...depsOf(w), kiffBase: ISSUER, deletionHalts: { get: async () => undefined, put: async () => undefined, resumed: async () => undefined, remove: async () => undefined } });
     expect(r.statusCode).toBe(503);
     expect(w.agents.calls).toEqual([]);
   });
@@ -16518,10 +17395,10 @@ describe("Coach's improve builds on the newest version", () => {
       result(REWRITTEN);
       await note();
       const v = made();
-      expect(answer()!.answer).toEqual({ version: v.n });
+      expect(answer()!.answer).toEqual({ version: v.n, hours: "Its hours stay as they are now." });
       expect(w.tafs.held.get(`t_acme#${RAE}`)?.rewords).toEqual([v.n]);
-      expect(await said(v.n)).toBe("Says who sent each one. Everything else stays the same. Its instructions change in this version.");
-      expect(await said(v.n, "de")).toBe("Says who sent each one. Everything else stays the same. In dieser Version ändern sich seine Anweisungen.");
+      expect(await said(v.n)).toBe("Says who sent each one. Everything else stays the same. Its instructions change in this version. Its hours stay as they are now.");
+      expect(await said(v.n, "de")).toBe("Says who sent each one. Everything else stays the same. In dieser Version ändern sich seine Anweisungen. Seine Zeiten bleiben, wie sie jetzt sind.");
     });
 
     // 24 December, in production: a person named "Mails à répondre du soir", and its neighbour "Mails à répondre ce soir" was
@@ -16641,7 +17518,7 @@ describe("Coach's improve builds on the newest version", () => {
         result({ note: "Up to €200.", ...more });
         await note();
         expect(ownerNotesIn(w.agents.versionDefs.get(`t_acme|${RAE}|${made().n}`)!.instructions as string)).toBe(NEWEST);
-        expect(await said(made().n)).toBe("Up to €200.");
+        expect(await said(made().n)).toBe("Up to €200. Its hours stay as they are now.");
       }
     });
 
@@ -16649,7 +17526,7 @@ describe("Coach's improve builds on the newest version", () => {
       const { result, note, made, said } = await withNewer();
       result({ note: "Up to €200." });
       await note();
-      expect(await said(made().n)).toBe("Up to €200. Its instructions change in this version.");
+      expect(await said(made().n)).toBe("Up to €200. Its instructions change in this version. Its hours stay as they are now.");
     });
 
     it("counts no other chat's read, and lets the chat that wrote a version change it again", async () => {
@@ -16664,7 +17541,7 @@ describe("Coach's improve builds on the newest version", () => {
       const first = answer()!.answer.version!;
       result({ note: "And when it came.", notes: `${REWRITTEN.notes} Say when it came.` });
       await note();
-      expect(answer()!.answer).toEqual({ version: first + 1 });
+      expect(answer()!.answer).toMatchObject({ version: first + 1 });
       expect(w.tafs.held.get(`t_acme#${RAE}`)?.builtOn?.[String(first + 1)]).toBe(first);
     });
 
@@ -16767,6 +17644,37 @@ describe("Coach's improve builds on the newest version", () => {
       expect((await post({ note: "Up to €200.", from: "sess9/w" })).status).toBe(200);
     });
 
+    // "Thursdays now", said of a taf that works on Wednesdays: its card has both days, as a change of its dial does.
+    it("says a new day beside the one it runs on now, above Coach's words, wherever its hours are kept", async () => {
+      for (const kept of ["the schedule", "the version", "nowhere to be read"]) {
+        const { w, deps, run, result, note, read, made } = await withNewer();
+        await deps.coach!.put("t_acme#person-zone#u_ana", { zone: "Europe/Paris", at: "" }, new Date(w.now.getTime() + 3600_000));
+        Object.assign(w.agents.schedules.get(`t_acme|${RAE}`)!, { cron: "0 10 * * 3", time_zone: "Europe/Paris" });
+        if (kept === "the version") w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, knobApplied: 1,
+          knobs: { "1": { wakes: [{ kind: "schedule", form: "weekly", days: ["wed"], at: "10:00" }], busy: "skip", results: ["chat"], zone: "Europe/Paris" } } } as never);
+        await read();
+        result({ ...REWRITTEN, cron: "0 10 * * 4" });
+        const stored = w.agents.runs.find((r) => r.id === run.id)!;
+        w.agents.show(stored, stored.requirements![0]!.input as Record<string, unknown>);
+        await note();
+        expect(made(), kept).toBeDefined();
+        if (kept === "nowhere to be read") w.agents.api.getSchedule = async () => { throw new AgentsError(503, "down"); };
+        const said = ((await call(w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", headers: { "Accept-Language": "en" }, deps })).body.components as Array<{ component: { id: string; taf: { note: string } } }>).find((c) => c.component.id === "v")!.component.taf.note;
+        const lines = said.split("\n");
+        expect(lines[0], kept).toBe("A change to Rae");
+        if (kept === "nowhere to be read") {
+          expect(said).toMatch(/\nWhen it works: .*Thursday.*10:00.*\.\n\n/);
+          expect(said).not.toContain("Before:");
+        } else {
+          expect(lines[1], kept).toMatch(/^New · .*Thursday.*10:00/);
+          expect(lines[2], kept).toMatch(/^Before: .*Wednesday.*10:00/);
+          expect(said, kept).not.toContain("When it works:");
+        }
+        expect(said, kept).not.toContain("Its hours stay as they are now.");
+        expect(said.endsWith(`\n\n${REWRITTEN.note}`), kept).toBe(true);
+      }
+    });
+
     it("says it on Coach's card in the chat, in the reader's language, and leaves the stored card as Coach showed it", async () => {
       const { w, deps, run, result, note, read, answer } = await withNewer();
       await read();
@@ -16776,9 +17684,125 @@ describe("Coach's improve builds on the newest version", () => {
       await note();
       expect(answer()!.answer.version).toBeDefined();
       const card = async (lang: string) => ((await call(w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", headers: { "Accept-Language": lang }, deps })).body.components as Array<{ component: { id: string; taf: { note: string } } }>).find((c) => c.component.id === "v")!.component.taf.note;
-      expect(await card("en")).toBe(`${REWRITTEN.note} Its instructions change in this version.`);
-      expect(await card("fr")).toBe(`${REWRITTEN.note} Ses instructions changent dans cette version.`);
+      // What tafs cloud finds different stands first, the new instructions whole, and that its hours stay; Coach's own sentence after it, never in its place.
+      expect(await card("en")).toBe(`A change to Rae\nIts instructions change in this version.\n${REWRITTEN.notes}\nIts hours stay as they are now.\n\n${REWRITTEN.note}`);
+      expect(await card("fr")).toBe(`${wordsIn("fr").knob_change_title("Rae")}\nSes instructions changent dans cette version.\n${REWRITTEN.notes}\nSes heures restent comme elles sont maintenant.\n\n${REWRITTEN.note}`);
       expect(JSON.stringify(w.agents.events.get(run.session))).not.toContain("instructions change");
+      // The pair its yes is held to can't be kept: the card says it couldn't be compared, as one with no yes.
+      const store = deps.coach!, put = store.put;
+      store.put = async (key: string, ...rest: unknown[]) => { if (key.includes("#shown-pair#")) throw new Error("down"); return (put as (...a: unknown[]) => Promise<void>)(key, ...rest); };
+      expect(await card("en")).toBe(`A change to Rae\n${wordsIn("en").knob_change_unchecked}\n\n${REWRITTEN.note}`);
+      store.put = put;
+      expect(await card("en")).toContain("Its instructions change in this version.");
+      // Another version went live after they read it: the card's yes was for a change to the one before.
+      const n = answer()!.answer.version!, key = `t_acme|${RAE}`, listed = w.agents.versions.get(key)!;
+      w.agents.versions.set(key, [...listed.map((v) => ({ ...v, live: false })), { ...listed.at(-1)!, n: n + 1, live: true }] as never);
+      const yes = () => call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana", deps });
+      expect(await yes()).toMatchObject({ status: 409, body: { code: "change_moved" } });
+      // What it changes couldn't be read: the card says so, above Coach's own words.
+      w.agents.versions.set(key, listed);
+      w.agents.api.getVersion = async () => { throw new AgentsError(503, "down"); };
+      expect(await card("en")).toBe(`A change to Rae\n${wordsIn("en").knob_change_unchecked}\n\n${REWRITTEN.note}`);
+      expect(await yes()).toMatchObject({ status: 503, body: { code: "change_unread" } });
+    });
+
+    describe("a version that waits has its yes on its own card, whatever it changes", () => {
+      /** A change of words that Coach made, as version 3, with version 2 left behind it; `chat` reads Coach's chat as one app does. */
+      async function changed(rewritten: Record<string, unknown> = REWRITTEN) {
+        const x = await withNewer(), { w, deps, run, result, note, read, answer } = x;
+        await read();
+        result(rewritten);
+        const stored = w.agents.runs.find((r) => r.id === run.id)!;
+        w.agents.show(stored, stored.requirements![0]!.input as Record<string, unknown>);
+        await note();
+        const n = answer()!.answer.version!, key = `t_acme|${RAE}`;
+        const chat = async (app?: string, query = "") => {
+          const r = await call(w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", ...(query ? { query } : {}), headers: { "Accept-Language": "en", ...(app ? { "X-Tafs-App": app } : {}) }, deps });
+          expect(r.status, JSON.stringify(r.body)).toBe(200);
+          const of = (r.body.components as Array<{ component: { type: string; id: string }; answer?: unknown }>).filter((c) => ["knob", "result"].includes(c.component.type));
+          expect(of).toHaveLength(1);
+          return of[0]!;
+        };
+        const dial = async () => (await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana", headers: { "Accept-Language": "en" }, deps })).body;
+        const edit = (n: number, more: Record<string, unknown>) => w.agents.versions.set(key, w.agents.versions.get(key)!.map((v) => (v.n === n ? { ...v, ...more } : v)) as never);
+        return { ...x, n, chat, dial, edit, card: { type: "knob", id: `knob-v${n}`, version: n, taf_id: RAE } };
+      }
+
+      it("is the card a dial change has, its lines and its version on the taf's dial, and it says it's live once it is", async () => {
+        const { w, deps, n, chat, dial, card } = await changed();
+        const shown = await chat("android/209");
+        expect(shown.component).toEqual(card);
+        // The result's own answer says that a version was made, which isn't its person's yes: the card isn't drawn as answered.
+        expect(shown.answer).toBeUndefined();
+        const lines = ["Its instructions change in this version.", REWRITTEN.notes];
+        const read = await dial();
+        expect(read).toMatchObject({ version: 1, pending: { version: n, changes: 1 } });
+        expect(read.draft).toMatchObject({ version: n, against: 1, wakes: [], when: ["Its hours stay as they are now."], results: [] });
+        expect(read.draft.what.slice(0, 2)).toEqual(lines);
+        expect(read.draft.groups).toEqual([{ name: "A change to Rae", wakes: read.draft.when, what: read.draft.what, results: [] }]);
+        expect(read.draft.unchecked).toBeUndefined();
+        // The version the card names is the one its yes installs, with nothing of Coach's answered.
+        expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana", deps, body: { against: read.draft.against } })).status).toBe(200);
+        expect((await chat("android/209")).component).toEqual(card);
+        expect(await dial()).toMatchObject({ version: n, draft: null, pending: null });
+      });
+
+      it("goes to each app that draws a yes on it; another keeps the card that opens Versions until it says so", async () => {
+        const { chat, card, n } = await changed();
+        for (const app of ["ios/8032", "maccatalyst/8032", "macos/31", "android/209"]) expect((await chat(app)).component, app).toEqual(card);
+        for (const app of ["windows/1.2.44", "linux/1.2.37", "web/1", undefined]) {
+          const kept = await chat(app);
+          expect(kept.component, app).toMatchObject({ type: "result", id: "v" });
+          expect(kept.answer, app).toMatchObject({ outcome: { version: n } });
+          expect((await chat(app, "can=change_card")).component, app).toEqual(card);
+        }
+      });
+
+      it("offers none where its Cards are signed too, where it was turned down, or once its person went back from it", async () => {
+        const kinds: Array<[string, (x: Awaited<ReturnType<typeof changed>>) => void]> = [
+          ["a new Card", (x) => x.edit(x.n, { draft: "drf_1" })],
+          ["turned down", (x) => { const t = x.w.tafs.held.get(`t_acme#${RAE}`)!; x.w.tafs.held.set(`t_acme#${RAE}`, { ...t, withdrawn: [x.n] }); }],
+          ["ran before", (x) => x.edit(x.n, { cards: [{ id: "crd_1", revision: "r1" }] })],
+        ];
+        for (const [kind, make] of kinds) {
+          const x = await changed();
+          make(x);
+          expect((await x.chat("android/209")).component, kind).toMatchObject({ type: "result", id: "v" });
+          // The one before it, never installed, is then the newest that waits.
+          expect((await x.dial()).pending, kind).toEqual({ version: 2, changes: 1 });
+          x.edit(2, { cards: [{ id: "crd_1", revision: "r1" }] });
+          expect(await x.dial(), kind).toMatchObject({ pending: null, draft: null });
+        }
+      });
+
+      it("offers none for a dial set back to what the live one does, and one again once it differs", async () => {
+        const w = world(), at = (time: string) => ({ wakes: [{ kind: "schedule", form: "daily", at: time }], results: ["app"] });
+        const put = async (time: string) => (await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: at(time) })).body.version as number;
+        const dial = async () => (await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana", headers: { "Accept-Language": "en" } })).body;
+        const live = await put("08:00");
+        expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${live}/live`, { token: "ana" })).status).toBe(200);
+        const n = await put("09:00");
+        expect(await dial()).toMatchObject({ version: live, pending: { version: n }, draft: { version: n } });
+        const taf = w.tafs.held.get(`t_acme#${RAE}`)!;
+        w.tafs.held.set(`t_acme#${RAE}`, { ...taf, knobs: { ...taf.knobs, [String(n)]: taf.knobs![String(live)]! } });
+        expect(await dial()).toMatchObject({ version: live, pending: null, draft: null });
+      });
+
+      it("says a new day on the same card, and that a change couldn't be compared, with no yes taken for it", async () => {
+        const moved = await changed({ ...REWRITTEN, cron: "0 10 * * 4" });
+        expect((await moved.chat("ios/8032")).component).toEqual(moved.card);
+        const read = await moved.dial();
+        expect(read.draft.wakes[0]).toMatch(/^New · .*Thursday.*10:00/);
+        expect(read.draft.when).toEqual([]);
+        expect(read.draft.what).toContain(REWRITTEN.notes);
+        const { w, deps, n, chat, dial, card } = await changed();
+        w.agents.api.getVersion = async () => { throw new AgentsError(503, "down"); };
+        expect((await chat("ios/8032")).component).toEqual(card);
+        const unread = await dial();
+        expect(unread.draft).toMatchObject({ version: n, unchecked: true, what: [wordsIn("en").knob_change_unchecked], when: [] });
+        expect(unread.draft.against).toBeUndefined();
+        expect(await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana", deps })).toMatchObject({ status: 503, body: { code: "change_unread" } });
+      });
     });
   });
 });
@@ -17073,17 +18097,20 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     manage_needed: { status: 403, needs: "Only someone who can manage it can start it.", manages: false, offers: false },
     no_plan: { status: 409, needs: "Choose a plan to start it.", opts: { balance: "none" } },
     ai_consent_required: { status: 409, needs: "Paused: no one has allowed AI use for this taf's runs yet. It goes on once someone who manages tafs allows it in Account.", consent: true },
+    time_passed: { status: 409, needs: "That time has passed. Coach can give it a new one.", passed: true, offers: false },
     look_refused: { status: 409, needs: "Its app refused the first thing it tried to read, so it isn't ready yet. Coach can tell you what to do.", refusedLook: true, offers: false },
     // Known only from a tap on an older card: the card read next says it (below). An answered one has nothing left to tap.
     start_changed: {}, card_not_waiting: {},
     // Known only once the tap is on its way: KIFF's own refusal, or a Start cut off (above).
     start_failed: {},
-  } as Record<string, { status?: number; needs?: string; token?: string; offers?: boolean; unread?: boolean; manages?: false; consent?: boolean; refusedLook?: boolean; opts?: { planUnread?: boolean; balance?: string } }>;
+  } as Record<string, { status?: number; needs?: string; token?: string; offers?: boolean; unread?: boolean; manages?: false; consent?: boolean; refusedLook?: boolean; passed?: boolean; opts?: { planUnread?: boolean; balance?: string } }>;
 
   it("says on the card, before any tap, whatever a tap on its Start would be refused for, in the refusal's own words", async () => {
     for (const [code, c] of Object.entries(REFUSALS).filter(([, x]) => x.needs)) {
       const t = await waiting(c.opts);
+      if (c.passed) Object.assign(t.w.agents.schedules.get(`t_acme|${t.BO}`)!, { kind: "once", cron: undefined, at: "2026-10-29T10:30:00Z" });
       const value = await t.start();
+      if (c.passed) t.w.now = new Date("2026-10-29T10:30:00Z");
       if (c.unread) t.w.agents.api.versions = async () => { throw new AgentsError(503, "down"); };
       if (c.consent) {
         Object.assign(t.deps, { aiConsent: true });
@@ -17143,6 +18170,48 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
       t.w.tafs.held.set(`t_acme#${t.BO}`, { ...plain, unscheduled: undefined, untimed: undefined, ...own } as never);
       expect(await text(), JSON.stringify(own)).toBe(LINE);
     }
+  });
+
+  it("says the one day a taf is for, and its tap runs nothing before that day", async () => {
+    const t = await waiting();
+    const own = () => t.w.agents.schedules.get(`t_acme|${t.BO}`)!;
+    Object.assign(own(), { kind: "once", cron: undefined, at: "2026-12-26T08:00:00Z" });
+    const text = async (headers: Record<string, string> = {}) => (await t.read(headers)).component.text as string;
+    expect(await text()).toBe("Start Bo? Version 1. Once you start it, its work is real. Once, on 26 December at 09:00 · Central European Time.");
+    expect(await text({ "Accept-Language": "de" })).toMatch(/ Einmal, am 26\. Dezember um 09:00 · Mitteleuropäische Zeit\.$/);
+    expect(await text({ "Accept-Language": "ja" })).toMatch(/1回のみ、12月26日 09:00 · .*。$/);
+    expect(await t.answer(await t.start())).toMatchObject({ status: 200 });
+    expect(own()).toMatchObject({ enabled: true, kind: "once", at: "2026-12-26T08:00:00Z" });
+    expect(t.w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([]);
+    expect(t.w.tafs.held.get(`t_acme#${t.BO}`)).not.toHaveProperty("waits");
+    // Coach isn't told that something went wrong: nothing was to run.
+    expect(await t.coach.get(coachKeys.notes("t_acme", "u_ana"))).toBeUndefined();
+  });
+
+  it("starts the timetable that comes back at the tap, and not the one for a single day beside it", async () => {
+    const t = await waiting();
+    Object.assign(t.w.agents.schedules.get(`t_acme|${t.BO}`)!, { kind: "once", cron: undefined, at: "2026-12-26T08:00:00Z" });
+    const second = { id: `${t.BO}-t2`, agent: t.BO, cron: "0 17 * * 5", time_zone: "Europe/Paris", input: "Answer the new leads.", enabled: false };
+    await t.w.agents.api.createSchedule("t_acme", second);
+    t.w.tafs.held.set(`t_acme#${t.BO}`, { ...t.w.tafs.held.get(`t_acme#${t.BO}`)!, scheduleIds: [second.id] });
+    expect((await t.read()).component.text).toContain(" Once, on 26 December at 09:00 · Friday at 17:00 · Central European Time, and for the first time as soon as you start it.");
+    expect((await t.answer(await t.start())).status).toBe(200);
+    expect(t.w.agents.calls.filter((c) => c.startsWith("trigger"))).toEqual([`trigger ${second.id}`]);
+  });
+
+  it("keeps the one day as it is when the check of the timetable beside it couldn't find its work", async () => {
+    const t = await waiting();
+    const own = t.w.agents.schedules.get(`t_acme|${t.BO}`)!;
+    Object.assign(own, { kind: "once", cron: undefined, at: "2026-12-26T08:00:00Z" });
+    const second = { id: `${t.BO}-t2`, agent: t.BO, cron: "0 17 * * 5", time_zone: "Europe/Paris", input: "Answer the new leads.", enabled: false, check: WORK_CHECK as never };
+    await t.w.agents.api.createSchedule("t_acme", second);
+    t.w.tafs.held.set(`t_acme#${t.BO}`, { ...t.w.tafs.held.get(`t_acme#${t.BO}`)!, scheduleIds: [second.id], check: WORK_CHECK as never });
+    t.w.agents.outcomes.set(second.id, { outcome: "failed_check", reason: 'schedule: the check\'s items have no "created" field' });
+    expect((await t.answer(await t.start())).status).toBe(200);
+    expect(t.w.agents.schedules.get(`t_acme|${t.BO}`)).toMatchObject({ kind: "once", cron: undefined, at: "2026-12-26T08:00:00Z", enabled: true });
+    const kept = t.w.agents.schedules.get(`t_acme|${second.id}`)!;
+    expect(kept).toMatchObject({ cron: "0 17 * * 5", enabled: true });
+    expect(kept).not.toHaveProperty("check");
   });
 
   it("names every timetable the tap switches on, and starts nothing by another than the card named", async () => {

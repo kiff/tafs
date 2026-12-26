@@ -1,0 +1,12 @@
+{
+  "plans.buy_web": "Αγορά στο kiff.dev",
+  "plans.choose": "Επίλεξε το {plan}",
+  "plans.choose_price": "Επίλεξε το {plan} · {price} τον μήνα",
+  "plans.compare": "Σύγκριση προγραμμάτων",
+  "plans.current": "Τρέχον πρόγραμμα",
+  "plans.everything_in": "Όλα όσα έχει το {plan}, και επιπλέον:",
+  "plans.not_available": "Δεν είναι διαθέσιμο εδώ αυτή τη στιγμή.",
+  "plans.not_available_app_store": "Το {plan} δεν είναι διαθέσιμο από το App Store αυτή τη στιγμή.",
+  "plans.per_thousand": "{price} ανά {thousand} μονάδες",
+  "plans.what_you_get": "Τι παίρνεις"
+}

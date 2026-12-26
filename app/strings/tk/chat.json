@@ -91,6 +91,8 @@
   "chat.offline.keep_open": "Açyk goýuň",
   "chat.offline.language_waiting": "Ýazanyňyz entek iberilmedi. Dili häzir üýtgetseňiz, ol iberilmez.",
   "chat.offline.line": "Internet ýok. Ýazmagy dowam edip bilersiňiz.",
+  "chat.offline.signout_waiting": "Ýazanyňyz entek iberilmedi. Häzir çyksaňyz, ol iberilmez.",
+  "chat.offline.stay_signed_in": "Içerde galyň",
   "chat.offline.waiting": "Internet ýok. Internet gaýdyp gelende hatlaryňyz özi iberiler.",
   "chat.outcome.approved": "{title}: siz tassykladyňyz, edildi",
   "chat.outcome.approved_done": "{title}: tassyklandy, edildi",

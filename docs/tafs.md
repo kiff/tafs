@@ -15,8 +15,8 @@ Memory and Stopping sections of `AppModel`.
 A taf's job is its own, as Coach drafted it from the owner's words (kiff/tafs#476,
 `ownJob` in `runtime/src/jobs.ts`): what it does in one line (`summary`), what each run is
 asked to do (`kickoff`, the first instruction), how it works (`instructions`), and when it runs
-(`cron`) with the read that lists its work, which each firing makes first (`check`), or
-that it works from its chat (`unscheduled`). Its record keeps them (`Taf.work`,
+(`cron`) with the read that lists its work, which each firing makes first (`check`), the one
+date it's for (`once`), or that it works from its chat (`unscheduled`). Its record keeps them (`Taf.work`,
 `summary`, `Taf.check`), under the job id `custom`, so its definition can be built again. Any job at all,
 with whatever the account has connected, under a Card: nothing limits it to a template.
 
@@ -46,6 +46,10 @@ characters).
 A taf made by Coach for work its tools can't find on their own is **unscheduled**: it
 has no schedule and no first run, and works from its chat. Pause, resume and Run now
 answer 409 for it.
+
+A taf for one date (`once`, a day and an hour in the person's place) works on that day at that hour, and never again. It
+has no check, and nothing runs when it's made or started. Once its day is over, kiff/agents turns its schedule off, and it
+reads as what it last did, never as paused, unless its person paused it.
 
 **A new taf waits for its person's Start** (`waits` on its record), when the draft they signed carried KIFF's
 `waits_for_start`. Until then:
@@ -90,12 +94,16 @@ tafs cloud stores one agent definition per taf in kiff/agents
 
 ### What a taf says of what it found
 
-Every taf's shared instructions (`runtime/src/jobs.ts`) hold these, so a taf set up or changed from now on has them, and
+Every taf's shared instructions (`runtime/src/jobs.ts`, `runtime/src/cloud/tafdef.ts`) hold these, so a taf set up or changed from now on has them, and
 one already at work gets them at the Upgrade:
 - **What it finds is true only of where it looked.** With a list, a count or "nothing new", it says in one clause where it
   looked and since when, and the place it left out where the app keeps the same things (junk mail, an archive). Where it
   looked is what its calls named, never what a tool says of itself; when they named no place, it says it searched, and
   names none.
+- **What's asked by meaning is read, and not searched for.** "Which reviews sound unhappy" names nothing to search by, and
+  a search for words finds only those words, in one language. The taf lists what's in the place and time asked about, reads
+  each, and says how many it read. A thing asked for by its name is still searched for (`FIND_INSTRUCTIONS`,
+  `runtime/src/cloud/tafdef.ts`).
 - **The junk is read only when its person says so.** Mail there can be made to deceive, and an invoice from it looks like a real
   one in a total. The taf says it didn't look there and offers to. Once asked, for the junk or for everything, it says of
   each thing found there that it came from the junk.
@@ -140,9 +148,8 @@ Every account asks for more, so it takes two runs, by hand:
   every account.
 
 A first run that was run again can't be the one looked at: start a new one. A dry run (the
-default) says everything that's missing at once, and what would change. The daily run
-writes our five accounts only, and waits for no look. When production hasn't yet been
-deployed with main's definitions, it writes nothing and ends green.
+default) says everything that's missing at once, and what would change. A run starts by hand
+and in no other way, so nobody's Coach changes while somebody is trying it.
 
 tafs cloud upgrades exactly the accounts the run names (`upgrade.tenants`). A list that
 names none is refused, never read as every account.
@@ -170,7 +177,7 @@ A taf starts from a KIFF agent draft that holds its Cards:
    the hand-over's schedule runs in it, as Coach wrote its rules ("Fridays at 17:00, Paris
    time"). With none, it's the account's as KIFF last answered it, else UTC. Nothing moves it but
    the person ([accounts.md](accounts.md#the-accounts-time-zone)). A scheduled taf runs once at once; an unscheduled one waits for
-   the owner. A taf of its own on a schedule checks its work first (`check`): its schedule
+   the owner, and one for a single date (`once`) for that day. A taf of its own on a schedule checks its work first (`check`): its schedule
    reads the work list without the model and wakes the AI only for what's new. Its first
    run is that schedule fired once, so the first check hands it the open queue; an empty
    queue starts no run, and the start still succeeds.

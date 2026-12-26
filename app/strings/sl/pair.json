@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "Ustvari ključ za dostop",
   "pair.passkey_why_optional": "Ni obvezen. Brez njega ta naprava ({device}) še vedno prikazuje vaše tafe, odobravate pa v telefonu.",
   "pair.passkey_why_title": "Ustvarite ključ za dostop za to napravo ({device})",
+  "pair.phone.comes_to": "Ta {device} se doda vašemu računu: {account}.",
   "pair.refused_key_registered": "Telefon pravi, da je ta {device} že seznanjen z vašim računom. Prikažite novo kodo in jo znova skenirajte.",
   "pair.refused_other": "Telefon te naprave ({device}) ni mogel dodati. Prikažite novo kodo in jo znova skenirajte.",
   "pair.refused_title": "Telefon te naprave ({device}) ni dodal",

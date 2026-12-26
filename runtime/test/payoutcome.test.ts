@@ -4,7 +4,7 @@ import { AgentsError, type PayView, type Run } from "../src/cloud/agents.js";
 import { type Deps, sweepPays, type Taf } from "../src/cloud/handler.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { PAY_ENDED, PAY_ENDED_CHANGED, PAY_FIRST_MS, PAY_LAST_MS, PAY_LINE_KINDS, PAY_LINES, PAY_LOOK_MS, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, payViewOf, readsNow, shopOf } from "../src/cloud/payoutcome.js";
-import { FULL_LANGUAGES } from "../src/cloud/words/index.js";
+import { FULL_LANGUAGES, LANGUAGES } from "../src/cloud/words/index.js";
 import { memoryCoach, runSourceOK } from "./fakes.js";
 
 const MIN = 60_000;
@@ -109,9 +109,10 @@ describe("a pay's outcome: when it's read, and what's said", () => {
     expect(payLine("captured", "shop.example", "en")).toContain("Bought: shop.example took the order");
   });
 
-  it("has its own nine lines in every full language, each naming the shop once, and the words for an unnamed one", () => {
+  it("has its own nine lines in every language tafs speaks, each naming the shop once, and the words for an unnamed one", () => {
+    // A partial language too: nobody is told in English whether their purchase went through.
     const kinds = PAY_LINE_KINDS;
-    for (const lang of FULL_LANGUAGES) {
+    for (const lang of LANGUAGES) {
       const own = PAY_LINES[lang];
       expect(own, lang).toBeDefined();
       expect(Object.keys(own!.lines).sort(), lang).toEqual([...kinds].sort());

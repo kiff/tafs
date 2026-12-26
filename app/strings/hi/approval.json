@@ -88,7 +88,7 @@
   "approval.nothing_approved_request_kept_approve": "कुछ मंज़ूर नहीं हुआ। अनुरोध रखा है: तैयार होने पर फिर मंज़ूर करें।",
   "approval.on_my_phone": "मेरे फ़ोन पर मंज़ूर करें",
   "approval.open_settings": "सेटिंग खोलें",
-  "approval.phone_signed_out": "{device} पर आप tafs से साइन आउट हैं। वहाँ फिर से साइन इन करें, फिर दोबारा माँगें।",
+  "approval.phone_signed_out": "आपका फ़ोन “{device}” साइन आउट है। वहाँ फिर से साइन इन करें, फिर दोबारा माँगें।",
   "approval.phone_signed_out_unnamed": "आपके फ़ोन पर आप tafs से साइन आउट हैं। वहाँ फिर से साइन इन करें, फिर दोबारा माँगें।",
   "approval.prompt.approve_on_kiff": "KIFF पर मंज़ूर करें",
   "approval.ready_approve": "यह {device} {either} से मंज़ूर करने के लिए तैयार है।",

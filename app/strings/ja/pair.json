@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "パスキーを作成",
   "pair.passkey_why_optional": "パスキーは任意です。なくても、この{device}にtafsは表示され、承認はスマートフォンで行います。",
   "pair.passkey_why_title": "この{device}のパスキーを作成",
+  "pair.phone.comes_to": "この{device}はあなたのアカウント（{account}）に追加されます。",
   "pair.refused_key_registered": "スマートフォンによると、この{device}はすでにアカウントとペアリングされています。新しいコードを表示して、もう一度スキャンしてください。",
   "pair.refused_other": "スマートフォンでこの{device}を追加できませんでした。新しいコードを表示して、もう一度スキャンしてください。",
   "pair.refused_title": "スマートフォンでこの{device}が追加されませんでした",
