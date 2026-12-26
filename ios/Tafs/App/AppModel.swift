@@ -39,6 +39,14 @@ final class AppModel: ObservableObject {
     /// Apps whose sign-in ended, for a taf this person manages, as Home lists them (`reconnects`): the brief's "Sign in
     /// again", with its row in Needs you.
     @Published var reconnects: [Reconnect] = []
+    /// Questions that ran out (`ran_out` on Home), of the last week: none from a tafs cloud before them.
+    @Published private(set) var ranOut: [RanOut] = []
+    /// tafs cloud couldn't read them (`ran_out_unread`): never the same as none.
+    @Published private(set) var ranOutUnread = false
+    /// A press on a question that ran out that didn't go through, by its id, in the app's words.
+    @Published private(set) var ranOutErrors: [String: String] = [:]
+    /// What tafs cloud said of one that was over already (answered elsewhere, or a week old), above the rest, till the next press.
+    @Published private(set) var ranOutNote: String?
     /// planque's live sign-in view, open now (Sign in again); nil when none is.
     @Published var siteSignInView: SiteSignInView?
     /// What went wrong on a sign-in item or row, by its id, in words: a view planque didn't give, a Later or a Skip refused.
@@ -872,7 +880,7 @@ final class AppModel: ObservableObject {
             cardUnitExceptions = []; dismissingCardUnits = []; setupContextTafID = nil; homeNeedsYou = nil; homeHeadline = nil
             homeLabels = []; homeLabelsAll = nil; listLabel = nil
             yourSteps = []; answeredSteps = []; answeringSteps = []; requestedStep = nil; answeredStillCounted = 0; coachWaitingListed = []; repliesWaiting = []
-            signInNeeds = []; reconnects = []; siteSignInView = nil; signInProblem = [:]; unusedRefused = [:]
+            signInNeeds = []; reconnects = []; ranOut = []; ranOutUnread = false; ranOutErrors = [:]; ranOutNote = nil; siteSignInView = nil; signInProblem = [:]; unusedRefused = [:]
             coachWaitingClear = nil; settingAside = []; setAsideChats = []
             haltErrors = [:]
             alertsOffered = false
@@ -2390,6 +2398,58 @@ final class AppModel: ObservableObject {
         requestedTafPage = TafPageRequest(taf: id, page: .chat)
     }
 
+    /// Do it now on a question that ran out (`POST …/holds/{id}/again`): the person's own message to its taf, in a chat of its
+    /// own, to do that one piece of work with what's true now. It answers nothing and approves nothing: KIFF decides each call
+    /// anew. The row goes, and the taf's page opens on its chat. One tafs cloud says is over (409) goes too, in its words.
+    func ranOutDoItNow(_ r: RanOut) async {
+        ranOutErrors[r.id] = nil
+        ranOutNote = nil
+        let gen = accountGeneration
+        do {
+            _ = try await cloud.ranOutAgain(taf: r.taf.id, id: r.id)
+            guard gen == accountGeneration else { return }
+            ranOut.removeAll { $0.id == r.id }
+            if let id = cloudTafs.first(where: { $0.value.id == r.taf.id }).flatMap({ holderIDs[$0.key] }) {
+                requestedTab = .tafs
+                requestedTafPage = TafPageRequest(taf: id, page: .chat)
+                await loadChat(id)
+            }
+        } catch let e as TafsCloud.CloudError where e.code == "ran_out_over" {
+            guard gen == accountGeneration else { return }
+            ranOutOver(r, words: e.words)
+        } catch {
+            guard gen == accountGeneration else { return }
+            ranOutErrors[r.id] = Words.Common.didntGoThrough(what: r.title, why: error.localizedDescription)
+        }
+    }
+
+    /// Leave it on a question that ran out (`POST …/leave`): set aside, once for the whole account; the row goes. One tafs
+    /// cloud says is over goes too.
+    func ranOutLeave(_ r: RanOut) async {
+        ranOutErrors[r.id] = nil
+        ranOutNote = nil
+        let gen = accountGeneration
+        do {
+            try await cloud.ranOutLeave(taf: r.taf.id, id: r.id)
+            guard gen == accountGeneration else { return }
+            ranOut.removeAll { $0.id == r.id }
+        } catch let e as TafsCloud.CloudError where e.code == "ran_out_over" {
+            guard gen == accountGeneration else { return }
+            ranOutOver(r, words: e.words)
+        } catch {
+            guard gen == accountGeneration else { return }
+            ranOutErrors[r.id] = Words.Common.didntGoThrough(what: r.title, why: error.localizedDescription)
+        }
+    }
+
+    /// A question that ran out and is over already (another device answered it, or it's a week old): tafs cloud says so by its
+    /// code, `ran_out_over`, and nothing else ends the row; any other refusal, a 409 for a taf that waits for its Start among
+    /// them, is said on the row and leaves it. It goes, and what tafs cloud said of it stands above the rest till the next press.
+    private func ranOutOver(_ r: RanOut, words: String?) {
+        ranOut.removeAll { $0.id == r.id }
+        ranOutNote = words.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+    }
+
     /// Opens where a tapped alert points.
     func open(_ destination: String) {
         switch destination {
@@ -3250,6 +3310,8 @@ final class AppModel: ObservableObject {
         homeNeedsYou = home.needsYou
         signInNeeds = home.signIns?.items ?? []
         reconnects = home.reconnects?.items ?? []
+        ranOut = home.ranOut?.items ?? []
+        ranOutUnread = home.ranOutUnread?.value ?? false
         homeHeadline = home.headlineWords
         homeLabels = home.labels?.items ?? []
         homeLabelsAll = home.labelsWords?.all
@@ -3413,9 +3475,12 @@ final class AppModel: ObservableObject {
     /// How much of Needs you the brief doesn't show, matched item by item, never by number: a held call or a
     /// step the brief shows is matched by its `ref` (`hold:<id>`, `step:<handoff>`), and anything the brief
     /// can't carry (`others`) counts. Equal counts of different items still leave something to link to.
-    nonisolated static func needsYouBeyondBrief(items: [String], others: Int, brief: [TafsCloud.Brief.Decision]) -> Int {
+    /// `total` is tafs cloud's count as Home shows it: then the line is that, less what the brief shows of it, so a kind the app
+    /// doesn't list is never left out. With no count from tafs cloud, the app's own sum, as before.
+    nonisolated static func needsYouBeyondBrief(total: Int? = nil, items: [String], others: Int, brief: [TafsCloud.Brief.Decision]) -> Int {
         let shown = Set(brief.map { "\($0.ref.kind):\($0.ref.id)" })
-        return items.filter { !shown.contains($0) }.count + others
+        guard let total else { return items.filter { !shown.contains($0) }.count + others }
+        return max(0, total - items.filter { shown.contains($0) }.count)
     }
 
     /// Needs you's count of what the brief doesn't show, under the brief: nothing waiting is ever out of
@@ -3423,7 +3488,8 @@ final class AppModel: ObservableObject {
     var briefNeedsYouLine: String? {
         let items = held.compactMap { $0.kiffID.map { "hold:" + $0 } } + yourSteps.map { "step:" + $0.handoff }
         let others = held.filter { $0.kiffID == nil }.count + cardUnitExceptions.count + unproven.count + coachWaiting.count
-        let beyond = Self.needsYouBeyondBrief(items: items, others: others, brief: briefDecisions)
+        // Home's own number (tafs cloud's count, less what was answered here), so Home, the tab and this line say one number.
+        let beyond = Self.needsYouBeyondBrief(total: homeNeedsYou == nil ? nil : needsYouCount, items: items, others: others, brief: briefDecisions)
         return beyond > 0 ? Words.NeedsYou.count(count: beyond) : nil
     }
 
@@ -12315,31 +12381,53 @@ final class AppModel: ObservableObject {
         setupThread.messages.contains { $0.from == .owner && $0.at > at }
     }
 
+    /// How long a late Decline waits for its reads, as Linux's (`REFUSAL_READS_FOR`): past it, what's known by then decides,
+    /// and the no goes as it does today.
+    static let lateNoReadsFor: TimeInterval = 4
+
+    /// Waits at most `seconds` for `work`: true when it finished in time. The work itself goes on after that; only the wait ends.
+    static func waitAtMost(_ seconds: TimeInterval, _ work: @escaping @MainActor () async -> Void) async -> Bool {
+        final class Once { var k: CheckedContinuation<Bool, Never>?; func resume(_ v: Bool) { k?.resume(returning: v); k = nil } }
+        return await withCheckedContinuation { (k: CheckedContinuation<Bool, Never>) in
+            let once = Once()
+            once.k = k
+            Task { @MainActor in await work(); once.resume(true) }
+            Task { @MainActor in try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)); once.resume(false) }
+        }
+    }
+
     /// A no pressed on a card, read first: in the seconds between a yes on the phone and the chat's word of it, no no goes beside
     /// it. The card is taken at the tap (a second tap sends nothing), and the no goes only to the conversation and account it was
     /// pressed in. The chat's answer counts once there is one: a yes that stands sends nothing, one that failed still takes the
-    /// no; a card Coach drew again since takes none. Only while the chat has no answer does KIFF's draft speak: `confirming`,
-    /// `confirmed` or `claimed`, no no. Where neither can be read, the no goes as it does today.
+    /// no; a card Coach drew again since takes none. Only while the chat has no answer does KIFF's draft speak, read afresh:
+    /// `confirming`, `confirmed` or `claimed`, no no. The reads wait `lateNoReadsFor` at most; where they can't be had by then,
+    /// the no goes as it does today.
     func declineUnlessAnswered(_ component: SetupComponent) async {
         let ref = cardRef(component.id)
         guard !answered.contains(ref) else { return }
         answered.insert(ref)
         let account = accountGeneration, conversation = setupConversationGeneration, chat = setupChat
+        // A chat chosen by the read itself (none was known at the tap: Coach opens on its newest) is the same conversation.
+        func same() -> Bool { account == accountGeneration && conversation == setupConversationGeneration && (chat == nil || chat == setupChat) }
         // A card that only connects an app has no draft to ask: its grant, unconnected at the tap and connected after the read,
         // says the yes was given meanwhile.
         let connectedAtTap = component.grant.flatMap { g in grants.first { $0.id == g }?.connected } ?? false
-        // A chat chosen by the read itself (none was known at the tap: Coach opens on its newest) is the same conversation.
-        func same() -> Bool { account == accountGeneration && conversation == setupConversationGeneration && (chat == nil || chat == setupChat) }
-        await loadSetupThread()
-        // The thread reads planque's grants only in a card's first minute: a card with no draft has them read here.
-        if component.grant != nil, component.draft == nil, setupThread.answer(to: component.id) == nil { await refreshConnections() }
+        final class Read { var draft = false }
+        let read = Read()
+        _ = await Self.waitAtMost(Self.lateNoReadsFor) { [self] in
+            await loadSetupThread()
+            guard setupThread.answer(to: component.id) == nil else { return }
+            // The thread reads planque's grants only in a card's first minute: a card with no draft has them read here.
+            if component.grant != nil, component.draft == nil { await refreshConnections() }
+            if let id = component.draft { read.draft = await readCardDraft(id) }
+        }
         guard same(), !setupThread.replaced(component.id) else { answered.remove(ref); return }
         if let a = setupThread.answer(to: component.id) {
             guard a.failed else { answered.remove(ref); return }
         } else if !connectedAtTap, let g = component.grant, grants.first(where: { $0.id == g })?.connected == true {
             answered.remove(ref)
             return
-        } else if let id = component.draft, await readCardDraft(id),
+        } else if read.draft, let id = component.draft,
                   setupDrafts[id]?.signed == true || setupDrafts[id]?.status == "confirming" {
             answered.remove(ref)
             return

@@ -2674,6 +2674,41 @@ final class SetupTests: XCTestCase {
         XCTAssertEqual(sent, 1, "nothing said anywhere: the no goes, once")
     }
 
+    /// KIFF's draft of a card's Card that didn't come is asked for again by itself past the card's first ten minutes: the card
+    /// waits for its answer, so the thread goes on being read, and each read asks KIFF for a draft not yet confirmed. Nobody has to
+    /// press Try again, nor open the chat again.
+    func testADraftThatDidntComeIsAskedForAgainPastTenMinutes() async throws {
+        let model = await model(signer: FaceIDSigner())
+        StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
+        let iso = ISO8601DateFormatter()
+        iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let at = iso.string(from: Date().addingTimeInterval(-20 * 60))
+        let card = #"{"at":"\#(at)","session":"s1","run":"r1","seq":1,"key":"k1","component":{"type":"approval","id":"connect","grant":"g_01","draft":"drf_1"}}"#
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, #"{"messages":[],"components":[\#(card)]}"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/drf_1"] = (503, #"{"error":"KIFF is busy"}"#)
+        await model.loadSetup()
+        XCTAssertFalse(model.cardWaitsOnItsGrant, "past ten minutes, the grant's own wait is over")
+        XCTAssertTrue(model.cardWaitsForItsAnswer, "but the card waits for its answer, so the thread is read on")
+        let asked = { StubProtocol.sent.filter { $0.httpMethod == "GET" && $0.url?.path == "/v1/me/agent-drafts/drf_1" }.count }
+        let before = asked()
+        StubProtocol.responses["GET /v1/me/agent-drafts/drf_1"] = (200, #"{"id":"drf_1","agent_id":"refunds-x","status":"draft","version":"v1","no_tools":false,"cards":[{"grants":[{"action":"refund_payment","per_action_max":[{"quantity":"sum(amount)","max":15000}]}],"aggregates":[{"quantity":"sum(amount)","limit":200000,"window":"calendar_day"}],"lines":["Refund a payment: up to 150 each","2,000 in total a day"]}]}"#)
+        await model.loadSetupThread()
+        XCTAssertEqual(asked() - before, 1, "each read of the thread asks KIFF again")
+        XCTAssertNotNil(model.setupDrafts["drf_1"], "and the draft that came is drawn")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// A late Decline waits four seconds at most for its reads, as Linux's: past that, what's known decides, and the reads go on.
+    func testALateDeclineWaitsForItsReadsFourSecondsAtMost() async {
+        XCTAssertEqual(AppModel.lateNoReadsFor, 4)
+        let start = Date()
+        let slow = await AppModel.waitAtMost(0.05) { try? await Task.sleep(nanoseconds: 2_000_000_000) }
+        XCTAssertFalse(slow, "the wait ends before the work does")
+        XCTAssertLessThan(Date().timeIntervalSince(start), 1.5)
+        let quick = await AppModel.waitAtMost(1) {}
+        XCTAssertTrue(quick, "work done in time says so")
+    }
+
     /// A card that only connects an app has no draft to ask: its grant unconnected at the tap and connected after the read says
     /// the yes was given on the phone meanwhile, and no no goes; one still unconnected takes it.
     func testALateDeclineOnAConnectCardReadsItsGrant() async throws {
