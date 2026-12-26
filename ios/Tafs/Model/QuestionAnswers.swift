@@ -66,7 +66,7 @@ struct QuestionSelection: Equatable {
 
     /// Its box stands: opened by "Something else…", or always for a question that offers no choice (what only its person can
     /// type, an address), as Android and Windows.
-    func writes(_ q: SetupComponent.Question) -> Bool { q.options.isEmpty || ownOpen.contains(q.id) }
+    func writes(_ q: SetupComponent.Question) -> Bool { (q.options.isEmpty && q.id.isEmpty) || ownOpen.contains(q.id) }
 
     mutating func toggleOwn(_ q: SetupComponent.Question) {
         if ownOpen.contains(q.id) { ownOpen.remove(q.id) } else { ownOpen.insert(q.id); picked[q.id] = [] }
