@@ -519,9 +519,9 @@ than the build's commits nothing.
   to new subscribers, and whether new countries get it too), to the run's summary, and nothing else: no ids, tokens,
   countries' names, prices or listing text. The subscriptions are read outside the edit (`GET /subscriptions`); a refusal
   there is one line, and the rest still prints.
-  Under any **completed production release** (the phone's or `wear:production`) it adds one note: a release sent for review reads
-  `completed` in Play's tracks API, the same as a live one, so "completed" there never means live on its own; Play Console's
-  Publishing overview says which. Wear 0.4.0 read `completed` on `wear:production` from 22 to 26 Nov while it was in review,
+  Under the tracks it adds a `review:` line for **each production release** (the phone's and `wear:production`), with Play's
+  own state of it: a release sent for review, or approved and waiting for us to publish it, reads `completed` in Play's
+  tracks API, the same as a live one, so "completed" there never means live on its own. Wear 0.4.0 read `completed` on `wear:production` from 22 to 26 Nov while it was in review,
   and Google rejected it.
   It can make only those seven calls (open, read tracks, read listings, read production's countries, delete, list subscriptions, list a production track's releases), by their exact shape, and the file never names Play's save call: the job checks that
   with a grep before any token exists, and `test_play_status.py` checks it too. Same workload identity as the uploads.
