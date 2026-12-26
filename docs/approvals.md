@@ -675,5 +675,7 @@ the taf's id (`taf_id`), never words, names or amounts:
 
 A held call and its answer already arrive this way (`hold_id`, `answered`). The phone reads again
 what the kind names, with its own session, so a person who may not see the taf learns nothing from
-the push. The same change is told at most once every few seconds. While the app is open it also reads
+the push. Coach's own id counts as a taf's here: on Android a `taf` change for it reads Coach's open
+chat again, as a taf's open chat is read; the iPhone and iPad read only the list for it so far. The
+same change is told at most once every few seconds. While the app is open it also reads
 again when it comes to the front, which covers a push that came late or not at all.

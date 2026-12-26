@@ -4321,6 +4321,11 @@ class AppModel(
       }
     }
     if ((change == "taf" || change == "knock") && tafId != null && tafId in _state.value.chats) readThread(tafId)
+    // Coach's own id, held beside the tafs and not among them: a card answered or ended in its chat, from any device or by written
+    // words, and a line the server wrote there, are "taf" for it too, and its open chat reads again as a taf's does.
+    if (change == "taf" && tafId == null && cloudId != null && cloudId == _state.value.coachCloudId && COACH_CHAT in _state.value.chats) {
+      readThread(COACH_CHAT)
+    }
     // Its work too, where its page has read it.
     if (change == "taf" && tafId != null && tafId in _state.value.works) loadWork(tafId)
   }
