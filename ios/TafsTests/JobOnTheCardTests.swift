@@ -26,6 +26,12 @@ final class JobOnTheCardTests: XCTestCase {
         XCTAssertEqual(unseen.shownTitle, "\u{201C}follow up\u{201D}", "a title of KIFF's that draws nothing is no title: the job is drawn")
         XCTAssertFalse(unseen.jobUnshown)
 
+        let older = try draft(#","job":"follow up on late parcels","card_title":"Card for Deliveries""#)
+        XCTAssertEqual(older.shownTitle, "\u{201C}follow up on late parcels\u{201D}",
+                       "a title of KIFF's that leaves the job out heads nothing over it: the job is drawn")
+        XCTAssertFalse(older.jobUnshown)
+        XCTAssertEqual(try draft(#","card_title":"Card for Deliveries""#).shownTitle, "Card for Deliveries", "with no job, KIFF's title as it is")
+
         let nothing = try draft(",\"job\":\"\\u200b\"")
         XCTAssertTrue(nothing.jobUnshown, "neither KIFF's title nor the job draws: no Approve")
 

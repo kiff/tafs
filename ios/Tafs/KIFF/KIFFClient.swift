@@ -1773,12 +1773,20 @@ final class KIFFClient {
 
         /// What heads a card with Approve, never in capitals: KIFF's own title, which quotes the job; where it doesn't read, the
         /// job alone, quoted (as Android); before KIFF served either, the Card by its name.
-        var shownTitle: String { kiffTitleShown ?? jobShown ?? cardTitle }
+        var shownTitle: String { titleWithJob ?? jobShown ?? kiffTitleShown ?? cardTitle }
+
+        /// KIFF's title where it draws and holds the job's own words, or where there's no job: a title that leaves a signed job
+        /// out heads nothing over it (as Windows).
+        private var titleWithJob: String? {
+            guard let title = kiffTitleShown else { return nil }
+            guard let job = job?.trimmingCharacters(in: .whitespacesAndNewlines), !job.isEmpty else { return title }
+            return title.contains(job) ? title : nil
+        }
 
         /// A job is signed with this draft and neither KIFF's title nor the job itself can be put before its person: no Approve,
         /// since nobody signs words they couldn't read (design/the-job-on-the-card.md).
         var jobUnshown: Bool {
-            !(job ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && kiffTitleShown == nil && jobShown == nil
+            !(job ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && titleWithJob == nil && jobShown == nil
         }
     }
 
