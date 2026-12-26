@@ -326,7 +326,9 @@ struct SetupComponent: Decodable, Equatable {
     /// A card with no text of tafs cloud's is approved only over KIFF's lines. None, and no Approve.
     func noAppApprovable(draft: KIFFClient.AgentDraft?) -> NoAppWords? {
         guard let words = noAppWords, let draft, draft.id == self.draft, !draft.signed,
-              draft.version == words.draftVersion, Self.cardsRefusal(draft) == nil else { return nil }
+              draft.version == words.draftVersion, Self.cardsRefusal(draft) == nil,
+              // A job signed with it that KIFF's title can't carry here: nothing signed unread.
+              !draft.jobUnshown else { return nil }
         // No text: only Cards in KIFF's lines say what's approved. With no Card, the lines sign nothing.
         if words.text == nil && !Self.cardsInLines(draft) { return nil }
         // tafs cloud's text is said of a draft with no Card: beside Cards it isn't so, and nothing is approved over it.

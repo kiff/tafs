@@ -1057,7 +1057,9 @@ struct ConnectApprovalSheet: View {
         // Connect then signs the key and this Card together, when tafs cloud asks for that.
         if let draft = cardDraft {
             VStack(alignment: .leading, spacing: 6) {
-                Eyebrow(text: sheet.cardTitle ?? draft.cardTitle)
+                CardHeadline(text: sheet.cardTitle ?? draft.shownTitle)
+                // tafs cloud's "Its Card" heads it: the job signed with the Card stands under it, or no Connect (`ready`).
+                DraftJobLine(draft: draft)
                 ForEach(Array(draft.lines.enumerated()), id: \.offset) { _, line in
                     Text(line).scaledFont(12, design: .monospaced, relativeTo: .caption).foregroundColor(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1273,6 +1275,8 @@ struct ConnectApprovalSheet: View {
     private func ready(_ grant: PlanqueClient.Grant) -> Bool {
         grant.digestMatches && (grant.profile == nil || model.shownWords(for: grant) != nil)
             && (!start.needsKey || !key.isEmpty)
+            // The Card signed with the key carries a job that can't be drawn: nothing signed unread.
+            && !(cardDraft?.jobUnshown ?? false)
     }
 
     private func approve(_ grant: PlanqueClient.Grant) {
