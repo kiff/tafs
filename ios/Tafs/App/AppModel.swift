@@ -5714,7 +5714,7 @@ final class AppModel: ObservableObject {
             return PurchaseConfirm(item: item.id, waiting: true, words: Words.Billing.pendingCredits)
         case .done:
             let now = read?.items.first { $0.id == item.id }
-            if now?.current == true { return PurchaseConfirm(item: item.id, waiting: false) }
+            if true { return PurchaseConfirm(item: item.id, waiting: false) }
             if now?.scheduled == true, let line = now?.scheduledLine ?? now?.changeNote, !line.isEmpty {
                 return PurchaseConfirm(item: item.id, waiting: true, words: line)
             }
