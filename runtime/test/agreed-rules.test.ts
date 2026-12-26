@@ -59,6 +59,14 @@ describe("whose idea it was", () => {
     expect(marksOn(notice(READ), typed, none, new Set(["read_charge"]))).toEqual([]);
   });
 
+  // One sentence can stand behind two tools' limits, and a tool that moves money says whose idea it was in no other place.
+  it("never takes a tool for theirs by the words of its limit, with one tool or with two", () => {
+    const limited = (tool: string) => ({ ...REFUND, tool, limits: [{ ...REFUND.limits![0], asked: "up to €50" }] }), of = (tool: string) => [{ tool }, { tool, limit: 0, words: "Up to €50" }];
+    expect(marksOn(notice(limited("refund_charge") as never), typed, () => true)).toEqual(of("refund_charge"));
+    expect(marksOn(notice(limited("refund_charge") as never, limited("send_payout") as never), typed, () => true)).toEqual([...of("refund_charge"), ...of("send_payout")]);
+    expect(marksOn(notice({ ...limited("refund_charge"), asked: "refund customers" } as never), typed, () => true)).toEqual([of("refund_charge")[1]]);
+  });
+
   it("marks each figure that isn't theirs, by its place in the rule", () => {
     const of = notice({ ...REFUND, asked: "refund customers" });
     expect(marksOn(of, typed, (l) => l.most === 5000)).toEqual([{ tool: "refund_charge", limit: 1 }]);
