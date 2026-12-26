@@ -190,7 +190,7 @@ export interface DraftChange {
   same?: boolean;
   /** Each way its Cards widen what the taf may do, in KIFF's words. */
   widens?: Array<{ kind: string; words: string }>;
-  /** What it's told, whole, where that changes: its job's instructions, its owner's. */
+  /** What it's told, whole, where that changes: its job's instructions, its owner's. Empty when they only go. */
   instructions?: string[];
   /** What it works from, and how it browses, by name: as it is now, and as it will be. */
   sources?: { was: string[]; will: string[] };
@@ -431,7 +431,7 @@ function draftOf(k: KnobInput, live: KnobSetting, zone: string, lang: Lang): Kno
   if (!k.draft) return null;
   const { version, setting: next } = k.draft;
   const hasDoor = k.doors.length > 0 || opensDoor(next);
-  if (k.version === undefined) {
+  if (k.version === undefined && !k.change?.unchecked) {
     return { version, words: settingWords(next, lang, hasDoor), ...ringWords(next, lang, hasDoor),
       what: (next.what ?? []).map((s, i) => `${i + 1} · ${s.label}: ${s.words}`), groups: groupsOf(next, lang, hasDoor) };
   }
@@ -441,7 +441,8 @@ function draftOf(k: KnobInput, live: KnobSetting, zone: string, lang: Lang): Kno
   // One group, headed by the taf it changes: every app draws a group's name and then its lines, and one that draws only
   // `words` reads the same lines under the same heading. Its busy line stands with when it runs, as in groupsOf.
   const group = { name: title, wakes: [...said.wakes, ...said.when], what: said.what, results: said.results };
-  return { version, against: k.version, ...(k.change?.unchecked ? { unchecked: true as const } : {}),
+  // `against` stands only for a comparison that was made.
+  return { version, ...(k.change?.unchecked ? { unchecked: true as const } : k.version !== undefined ? { against: k.version } : {}),
     words: [title, ...group.wakes, ...group.what, ...group.results], ...said, groups: [group] };
 }
 
@@ -453,7 +454,7 @@ interface Said { key: string; line: string }
  * new, and what it replaces is said after it. Where something only goes, or moves, the ring is said as it will be, then as
  * it was. Each way KIFF says its Cards widen is marked as more than before.
  */
-function changedLines(k: KnobInput, live: KnobSetting, next: KnobSetting, zone: string, lang: Lang, hasDoor: boolean): { wakes: string[]; when: string[]; what: string[]; results: string[] } {
+function changedLines(k: Pick<KnobInput, "change" | "tools">, live: KnobSetting, next: KnobSetting, zone: string, lang: Lang, hasDoor: boolean): { wakes: string[]; when: string[]; what: string[]; results: string[] } {
   const w = wordsIn(lang);
   const marked = (mark: string, line: string) => `${mark} · ${line}`;
   const changed = (was: Said[], will: Said[], none: string): string[] => {
@@ -481,12 +482,21 @@ function changedLines(k: KnobInput, live: KnobSetting, next: KnobSetting, zone: 
     what: [
       ...changed(steps(live), steps(next), w.dial_ask_coach_words), ...named(c.sources), ...named(c.browse),
       // Never summed up: the new instructions stand whole under the line that says they change.
-      ...(c.instructions?.length ? [w.version_rewords, ...c.instructions] : []),
-      ...(c.widens ?? []).map((x) => marked(x.kind === "action" || x.kind === "opens" ? w.knob_mark_new : w.knob_mark_more, x.words)),
+      ...(c.instructions ? [w.version_rewords, ...c.instructions] : []),
+      ...(c.widens ?? []).map((x) => marked(["action", "opens", "connection"].includes(x.kind) ? w.knob_mark_new : w.knob_mark_more, x.words)),
       ...(c.same ? [w.knob_allowed_same] : []),
     ],
     results: changed(places(live), places(next), w.dial_off),
   };
+}
+
+/**
+ * A change with no dial of its own, as a version Coach improved a taf into has it: the same heading and the same lines as
+ * the dial's (draftOf), for the card of the result that made it.
+ */
+export function changeWords(name: string, change: DraftChange, lang: Lang): string[] {
+  const w = wordsIn(lang), none: KnobSetting = { wakes: [], busy: "skip", results: [] };
+  return [w.knob_change_title(name), ...(change.unchecked ? [w.knob_change_unchecked] : changedLines({ change }, none, none, "UTC", lang, false).what)];
 }
 
 /** A value's JSON with its fields in one order, so two that say the same compare as the same. */

@@ -52,7 +52,7 @@ import { baseLanguage, brandWordsIn, hasOwnWords, type ConnectRoute, LANGUAGES, 
 import { lineWhereNoWordsAre, NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
-import { dayIn, DOES, doorFor, heardThrough, knobOf, type KnobSetting, recipeOf, settingWords, SLACK_DOOR_EVENTS, type WaitOnOwner, waitsOnOwner } from "./knob.js";
+import { changeWords, dayIn, DOES, doorFor, type DraftChange, heardThrough, knobOf, type KnobSetting, recipeOf, settingWords, SLACK_DOOR_EVENTS, type WaitOnOwner, waitsOnOwner } from "./knob.js";
 import { goOnWith, wantsSignature } from "./go-on.js";
 import { fromOf, handedByOf, requestDetail } from "./request.js";
 import { cardsResult, checkedResult, countedLine, threadResult, type ThreadResult } from "./result.js";
@@ -5225,7 +5225,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   await markConnected(me.tenantID, shown, deps, lang);
   waysQuestionWords(shown, lang);
   await markPlanNeeded(me.tenantID, shown, deps, lang);
-  await markMade(me.tenantID, shown, deps, lang);
+  await markMade(me, shown, deps, lang, token);
   if (token) await titleResultTools(me, shown, token, deps, lang);
   const last = messages.slice(-CHAT.maxThread);
   // The site each of the person's messages to Coach or a taf went with (PAGE), and which answers came from a turn that read
@@ -5631,22 +5631,38 @@ async function markPlanNeeded(tenant: string, components: ThreadComponent[], dep
  * language. For a version, what Versions says of it: beside its note, that the taf's instructions change (rewordNote). For a
  * new taf whose first try on its app failed, or was never made, that, in place of Coach's words that it's ready.
  */
-async function markMade(tenant: string, components: ThreadComponent[], deps: Deps, lang: Lang): Promise<void> {
+async function markMade(me: KIFFIdentity, components: ThreadComponent[], deps: Deps, lang: Lang, token?: string): Promise<void> {
   const made = components.flatMap((c) => {
     const card = c.component as { type?: unknown; taf?: { note?: unknown; improves?: unknown; agent?: unknown } } | undefined;
     return card?.type === "result" && c.answer?.outcome ? [{ c, card, outcome: c.answer.outcome }] : [];
   });
   if (!made.length) return;
-  const tafs = await deps.tafs.list(tenant), w = wordsIn(lang);
-  for (const { c, card, outcome } of made) {
+  const tafs = await deps.tafs.list(me.tenantID), w = wordsIn(lang);
+  await Promise.all(made.map(async ({ c, card, outcome }) => {
     if ("taf_id" in outcome) {
       const taf = tafs.find((t) => t.id === outcome.taf_id);
       if (taf?.firstLook) c.component = { ...card, text: taf.firstLook === "failed" ? w.made_try_failed(taf.name) : w.made_not_tried(taf.name) } as typeof c.component;
     } else if ("version" in outcome && card.taf) {
       const of = card.taf, taf = tafs.find((t) => t.id === of.improves || (!!of.agent && t.kiffAgent === of.agent));
-      if (taf?.rewords?.includes(outcome.version)) c.component = { ...card, taf: { ...of, note: rewordNote(str(of.note), outcome.version, taf, w) } } as typeof c.component;
+      if (!taf) return;
+      const changes = token ? await improvementWords(token, lang, me, taf, outcome.version, deps) : undefined;
+      if (changes) c.component = { ...card, taf: { ...of, note: [changes.join("\n"), str(of.note).trim()].filter(Boolean).join("\n\n") } } as typeof c.component;
+      else if (taf.rewords?.includes(outcome.version)) c.component = { ...card, taf: { ...of, note: rewordNote(str(of.note), outcome.version, taf, w) } } as typeof c.component;
     }
-  }
+  }));
+}
+
+/**
+ * What a version that waits for its yes changes, for the card of the result it was made from: undefined once it's live, or
+ * another one after it is, when there's nothing left to say yes to. What Coach wrote of it stands under it, never in its place.
+ */
+async function improvementWords(token: string, lang: Lang, me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<string[] | undefined> {
+  const versions = await deps.agents.versions(me.tenantID, taf.id).then((v) => v.versions, () => undefined);
+  const live = versions?.find((v) => v.live)?.n;
+  if (versions && (live === undefined || n <= live || taf.withdrawn?.includes(n))) return undefined;
+  const change = await within(draftChangeOf(token, lang, me, taf, versions, n, deps), SIGNS_READ_MS) ?? { unchecked: true };
+  if (live !== undefined && !change.unchecked) await keepShown(shownPairKey(me, taf.id, n), live, taf.id, deps);
+  return changeWords(taf.name, change, lang);
 }
 
 /**
@@ -9362,6 +9378,9 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       const built = builtOnOf(v.n, taf, listedNs, w);
       return { ...v, created, ...(v.n === 1 && !v.by ? { note: w.version_first_note } : { note: rewordNote(v.note, v.n, taf, w) }), ...(by ? { by_words: by } : {}), ...(built ? { built_on: built } : {}) };
     });
+    // Going back is picked here, among the versions as they stand: what this person read of an older one before no longer counts.
+    const live = state.versions.find((v) => v.live)?.n;
+    if (live !== undefined && listedNs.some((n) => n < live)) await keepShown(versionsShownKey(me, taf.id), live, taf.id, deps);
     return { versions, ...(state.switching ? { switching: servedSwitch(state.switching) } : {}) };
   }
   if (action === "versions" && parts.length === 4 && method === "POST") {
@@ -9430,6 +9449,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     const again = parseBody(event).redraft === true;
     const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
     const sw = state.switching;
+    if (sw?.n !== n) await shownPairHolds(event, me, taf, n, state.versions, deps);
     // Where its check would move, named for the confirmation the owner signs (planCheckMove), on every answer: a switch
     // under way too, as Finish asks for it again. Nothing is written here.
     // With what the version changes, and whether a plain tap installs it (versionChangeOf): the app asks no fingerprint of
@@ -9473,6 +9493,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // confirmation the owner fingerprints says what it will read. Nothing is written here: going live moves it only when
     // the install carries back that same read (goLive), never silently.
     const moved = await movedFor(draft);
+    if (sw?.n !== n) changeWasRead(event, n, state.versions, moved.change);
     const began = whole && sw && sw.n === n ? { switching: sw, stopped: [] }
       : await beginSwitch(me, taf, n, draft, parseBody(event).stop_blocking === true, deps, langOf(event));
     if (whole) {
@@ -9507,7 +9528,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // The draft whose yes is this install's: the one the switch waits for, or the version's own while it's the first time it
     // goes live (an install sent again finds it live). One signed for an earlier install is no yes to going back: that
     // version is signed for as any with no Card to confirm.
-    const sw = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).switching;
+    const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id)), sw = state.switching;
     const pending = sw && sw.n === n;
     // Live already, with the read its check move failed on sent back (Move the check): only the move runs again.
     const shown = shownCheckOf(parseBody(event).check);
@@ -9519,6 +9540,9 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       throw new HTTPError(409, `version ${n} isn't live, so its check isn't moved: read the versions again`,
         { code: "check_not_live", words: wordsIn(langOf(event)).check_not_live(n) });
     }
+    // A switch under way had its yes checked where it began.
+    const weighed = !pending && !version.live;
+    if (weighed) await shownPairHolds(event, me, taf, n, state.versions, deps);
     const draft = pending ? waitsForDraft(sw) : version.cards?.length && !version.live ? undefined : versionDraft(taf, version);
     if (draft) {
       await confirmedHolds(event, taf, version, draft, deps);
@@ -9526,8 +9550,10 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
       // No Card to confirm: a plain tap installs it only when nothing widens and the Cards hold every write, as
       // worked out now, never as the app read it; otherwise the install is the phone's signed act (versionSigned).
       // One with a door was signed already, by the approval key, with its door (doorPairChecked): its signature is used once.
+      const change = await versionChangeOf(event, me, taf, n, undefined, deps);
+      if (weighed) changeWasRead(event, n, state.versions, change);
       if (!pair) {
-        await versionSigned(event, me, taf, n, await versionChangeOf(event, me, taf, n, undefined, deps), deps)
+        await versionSigned(event, me, taf, n, change, deps)
           .catch((err: unknown) => installRefused(err, me, taf, n, pending ? sw : undefined, deps));
       }
     }
@@ -9711,21 +9737,26 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     // The phone confirmed the trial's draft live in KIFF: the version goes live
     // under it, and KIFF ended the trial with it. A trial with no Card of its own has none to confirm: its version goes
     // live as /live installs one with no Card draft, on a plain tap only when nothing widens, else signed.
+    const listed = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions;
+    const running = listed.some((v) => v.n === open.n && v.live);
+    if (!running) await shownPairHolds(event, me, taf, open.n, listed, deps);
     if (!open.draft) {
       // As /live holds a version with no Card draft: a version that ran under other Card revisions goes live only once a
       // switch has restored them, never under the Cards in force; a failed read is said as one.
-      const version = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions.find((v) => v.n === open.n);
+      const version = listed.find((v) => v.n === open.n);
       // Named here, as at the open, so its Cards check is never skipped for a version that isn't listed.
       if (!version) throw new HTTPError(404, "no such version");
       if (version.cards?.length) {
         const live = await readLiveCards(event, taf, deps).catch((err: unknown) => { throw cardsUnread(wordsIn(langOf(event)), taf, open.n, err); });
         if (!sameCards(live, version.cards)) throw new HTTPError(409, "begin the switch: this version's Cards need restoring first");
       }
-      await versionSigned(event, me, taf, open.n, await versionChangeOf(event, me, taf, open.n, undefined, deps), deps);
+      const change = await versionChangeOf(event, me, taf, open.n, undefined, deps);
+      if (!running) changeWasRead(event, open.n, listed, change);
+      await versionSigned(event, me, taf, open.n, change, deps);
     } else {
       if (!(await draftConfirmed(token, open.draft, deps.fetch, deps.kiffBase))) throw new HTTPError(409, "confirm this version's Card first");
       // Held as /live holds a confirmed draft before it goes live: a trial opened before its open checked it is too.
-      const version = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions.find((v) => v.n === open.n);
+      const version = listed.find((v) => v.n === open.n);
       if (!version) throw new HTTPError(404, "no such version");
       await keepsVersionTools(event, taf, version, open.draft, deps);
       await payShapeHolds(event, open.n, open.draft, deps);
@@ -10221,6 +10252,86 @@ async function versionChangeOf(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: 
   ]);
   return versionChange(defChanged, { ...(draft ? { draft: { ...(confirmKey ? { confirmKey } : {}) } } : {}), settings: versionSettings(taf, n) }, holds);
 }
+
+/**
+ * What version n would change of the taf that runs, as its person reads it above the yes: what it's told, whole; what it
+ * works from and how it browses; and each way KIFF finds its Cards let the taf do more. Compared here and at KIFF, never
+ * told by Coach. Undefined for a taf that doesn't run yet, which nothing changes. `unchecked` when either side couldn't be
+ * read: then the card says so, and offers no yes.
+ */
+async function draftChangeOf(token: string, lang: Lang, me: KIFFIdentity, taf: Taf, versions: AgentVersion[] | undefined, n: number, deps: Deps): Promise<DraftChange | undefined> {
+  if (!versions) return { unchecked: true };
+  const version = versions.find((v) => v.n === n);
+  if (!versions.some((v) => v.live)) return undefined;
+  const draftID = version && versionDraft(taf, version), now = deps.now?.() ?? new Date();
+  const [live, next, draft] = await Promise.all([
+    deps.agents.getAgent(me.tenantID, taf.id).catch(() => undefined),
+    deps.agents.getVersion(me.tenantID, taf.id, n).then((v) => v?.definition, () => undefined),
+    draftID ? draftInfo(token, draftID, deps.fetch, deps.kiffBase, now).catch(() => undefined) : undefined,
+  ]);
+  if (!live || !next || (draftID && !draft)) return { unchecked: true };
+  // A Card still to sign that KIFF calls wider without saying how, or doesn't compare at all, isn't known to be the same.
+  const waits = draft?.status === "draft" || draft?.status === "trying";
+  const connects = waits ? (draft?.lines ?? []).filter((l) => l.category === "connection").map((l) => ({ kind: l.category, words: l.words })) : [];
+  const widens = [...connects, ...(waits ? draft?.widens ?? [] : []).map(({ kind, words }) => ({ kind, words }))];
+  if (waits && draft?.confirmKey !== "window" && !widens.length) return { unchecked: true };
+  const k = String(n), w = wordsIn(lang);
+  const how = taf.job === CUSTOM && taf.howBy?.[k] !== undefined && taf.howBy[k] !== (taf.work?.instructions ?? "") ? taf.howBy[k] : undefined;
+  const was = ownerNotesIn(live.instructions ?? "") ?? "", notes = ownerNotesIn(next.instructions ?? "") ?? "";
+  const told = how !== undefined || notes !== was || !!taf.rewords?.includes(n);
+  const own = versionSettings(taf, n);
+  const sources = (all: readonly Source[] | undefined) => (all ?? []).map((x) => x.name);
+  const browses = (b: Browse | undefined) => (b ? [b.way === "chrome" ? w.browse_chrome_title : w.browse_cloud_title] : []);
+  const same = !draftID && own.every((x) => x === "dial") && definitionChanges(live, next).every((f) => f === "instructions");
+  return {
+    ...(same ? { same } : {}), ...(widens.length ? { widens } : {}),
+    ...(told ? { instructions: [how, notes !== was || how === undefined ? notes : ""].filter((x): x is string => !!x) } : {}),
+    ...(own.includes("sources") ? { sources: { was: sources(taf.work?.sources), will: sources(taf.sourcesBy?.[k]) } } : {}),
+    ...(own.includes("browse") ? { browse: { was: browses(taf.browse), will: browses(taf.browseBy?.[k]) } } : {}),
+  };
+}
+
+/** How long the pair a person was last shown holds their yes: past any card that's still open. */
+const SHOWN_PAIR_MS = 90 * 24 * 3600_000;
+const shownPairKey = (me: KIFFIdentity, taf: string, n: number) => `${me.tenantID}#shown-pair#${me.subject}#${taf}#${n}`;
+/** Which version ran when this person last read the list a going back is picked from. */
+const versionsShownKey = (me: KIFFIdentity, taf: string) => `${me.tenantID}#versions-shown#${me.subject}#${taf}`;
+
+/** Keeps which running version this person was shown a change against. One that isn't kept refuses nothing, so it never fails the read. */
+async function keepShown(key: string, live: number, taf: string, deps: Deps): Promise<void> {
+  await deps.coach?.put(key, { live }, new Date((deps.now?.() ?? new Date()).getTime() + SHOWN_PAIR_MS))
+    .catch((err) => console.error(`what was shown of ${taf} not kept:`, errorKind(err)));
+}
+
+/**
+ * A yes to a change is a yes to both sides of it: the version, and the one it was compared with. Refused when another
+ * version runs now than the one the person was shown (as this server drew it, or as the app sends it back in `against`),
+ * so the change they read isn't the change they'd make. An older version is picked from the list too: read as it stands
+ * now, it shows them what runs. What was shown and can't be read isn't taken for nothing shown: 503.
+ */
+async function shownPairHolds(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, versions: AgentVersion[], deps: Deps): Promise<void> {
+  const live = versions.find((v) => v.live)?.n;
+  const sent = parseBody(event).against;
+  const shown = async (key: string) => ((await deps.coach?.get(key).catch((err: unknown) => {
+    console.error(`what was shown of ${taf.id} not read:`, errorKind(err));
+    throw changeUnread(event, n);
+  })) as { live?: unknown } | undefined)?.live;
+  const kept = typeof sent === "number" ? sent : await shown(shownPairKey(me, taf.id, n));
+  if (typeof kept !== "number" || kept === live) return;
+  if (typeof sent !== "number" && live !== undefined && n < live && (await shown(versionsShownKey(me, taf.id))) === live) return;
+  throw new HTTPError(409, `version ${n} was shown as a change to version ${kept}, which isn't the one that runs now: read it again`,
+    { code: "change_moved", words: wordsIn(langOf(event)).approval_out_of_date });
+}
+
+/** A yes to a change that couldn't be compared with the taf that runs is refused, as the card that says so offers none. */
+function changeWasRead(event: HTTPEvent, n: number, versions: AgentVersion[], change: VersionChange): void {
+  const live = versions.find((v) => v.live)?.n;
+  if (live === undefined || n < live || !change.changed.includes("definition_unread")) return;
+  throw changeUnread(event, n);
+}
+
+const changeUnread = (event: HTTPEvent, n: number) =>
+  new HTTPError(503, `what version ${n} changes couldn't be read: try again`, { code: "change_unread", words: wordsIn(langOf(event)).knob_change_unchecked });
 
 /**
  * A version's own settings, each a power when it differs from the live taf's: what it works from, how it browses, a
@@ -10788,7 +10899,7 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
   const now = deps.now?.() ?? new Date();
   const zone = me.timeZone ?? "UTC";
   const manages = deps.doors ? await managesTaf(event, me, taf, deps) : false;
-  const [runs, schedule, doors, live, tools] = await Promise.all([
+  const [runs, schedule, doors, versions, tools] = await Promise.all([
     agentsCall(() => deps.agents.runs(me.tenantID, taf.id, false, 50)),
     taf.unscheduled ? Promise.resolve(undefined) : deps.agents.getSchedule(me.tenantID, taf.id).catch(() => undefined),
     // A taf's doors are for the people who manage it; someone it's only shared with sees none.
@@ -10800,9 +10911,10 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
           return { ...d, ...(l ? { resting: l.resting, knocks: l.knocks, replies: l.replies } : {}) };
         }))
       : Promise.resolve([]),
-    deps.agents.versions(me.tenantID, taf.id).then((v) => v.versions.find((x) => x.live)?.n, () => undefined),
+    deps.agents.versions(me.tenantID, taf.id).then((v) => v.versions, () => undefined),
     titlesOf(event, me, taf, deps),
   ]);
+  const live = versions?.find((x) => x.live)?.n;
   // What went unanswered while the tafs waited for credits or a halt's resume, on its door's or event's stop for 7 days
   // (doors/hold.ts). Said as a halt, or as not started yet, when every line it counts waited for that.
   const unanswered = deps.doors ? await unansweredOf({ doors: deps.doors, now }, me.tenantID, taf.id).catch(() => []) : [];
@@ -10841,6 +10953,9 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
   const job = jobMaybe(taf);
   // Its Cards are read only when its hours are in another place than the account's days: nothing to say otherwise.
   const daily = !!schedule && (schedule.time_zone || "UTC") !== zone && limitsADay(await readMandates(bearer(event), deps.fetch, deps.kiffBase).then((all) => heldCards(all, taf.kiffAgent), () => []));
+  // What the waiting change does to the taf that runs, beside its dial, drawn above its yes (draftOf).
+  const change = pending !== undefined ? await draftChangeOf(bearer(event), lang, me, taf, versions, pending, deps) : undefined;
+  if (pending !== undefined && live !== undefined && !change?.unchecked) await keepShown(shownPairKey(me, taf.id, pending), live, taf.id, deps);
   return knobOf({
     name: taf.name,
     does: { label: taf.does ?? DOES[taf.job] ?? job?.name ?? taf.name, line: tafPurpose(taf, job) },
@@ -10848,7 +10963,7 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
     ...(taf.appEvents ? { appEvents: taf.appEvents } : {}), ...(unansweredEvents.length ? { unansweredEvents } : {}), heard: await heardOf(deps, me.tenantID, taf.id),
     ...(taf.check ? { check: taf.check } : {}), ...(setting ? { setting } : {}), ...(live !== undefined ? { version: live } : {}), ...(shown !== undefined ? { shown } : {}),
     ...(live !== undefined && taf.knobs?.[String(live)] ? { live: taf.knobs[String(live)] } : {}),
-    ...(pending !== undefined ? { draft: { version: pending, setting: taf.knobs![String(pending)]! } } : {}),
+    ...(pending !== undefined ? { draft: { version: pending, setting: taf.knobs![String(pending)]! } } : {}), ...(change ? { change } : {}),
     today: { done: counts.done, working: counts.working, retrying: counts.retrying, needs_you: counts.needs_you },
     zone, now, lang: langOf(event), ...(daily ? { limitsADay: true } : {}),
   });
@@ -11560,6 +11675,7 @@ async function switchTogether(event: HTTPEvent, me: KIFFIdentity, taf: Taf, vers
     throw err.code === "signed_together_invalid" ? new HTTPError(400, err.message, { code: err.code })
       : new HTTPError(409, err.message, { code: err.code, words: w.approval_out_of_date });
   }
+  if (!sw) await shownPairHolds(event, me, taf, n, state.versions, deps);
   const draft = signed.id;
   const why = await whyNotTogether(event, me, taf, n, draft, signed.read, deps);
   if (why) {
@@ -11568,6 +11684,7 @@ async function switchTogether(event: HTTPEvent, me: KIFFIdentity, taf: Taf, vers
   }
   await checkedForSwitch(event, me, taf, version, draft, deps);
   const change = await versionChangeOf(event, me, taf, n, draft, deps);
+  if (!sw) changeWasRead(event, n, state.versions, change);
   const ask = kiffAskOf(event);
   const { slip } = await checkSigned({ token: bearer(event), kiffBase: deps.kiffBase, fetch: deps.fetch ?? fetch, lang: langOf(event),
     signed: { method: "POST", uri, body: rawBody(event), signature, ...(ask ? { ask } : {}) } }, "approval").catch((err) => {

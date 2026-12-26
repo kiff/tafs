@@ -6412,6 +6412,92 @@ describe("a taf's recent calls (kiff/tafs#107)", () => {
   });
 });
 
+describe("a change to a taf that runs, above its yes", () => {
+  const HOURS = { wakes: [{ kind: "schedule", form: "weekdays", at: "10:00" }], busy: "skip", results: ["door_reply"] };
+  const runs = () => {
+    const w = world(), coach = memoryCoach(() => w.now);
+    w.agents.agents.set(`t_acme|${RAE}`, { ...definition(RAE, jobById("refunds")!), tenant: "t_acme", id: RAE } as never);
+    const go = (method: string, path: string, body?: unknown) => call(w, method, `/v1/tafs/${RAE}/${path}`, { token: "ana", body, deps: { ...depsOf(w), coach } });
+    const at = (...ns: Array<[number, boolean, object?]>) => w.agents.versions.set(`t_acme|${RAE}`,
+      ns.map(([n, live, more]) => ({ n, note: "", by: "setup", created: "2026-10-18T09:00:00Z", digest: `d${n}`, live, ...more })) as never);
+    const draws = async () => (await go("GET", "knob")).body.draft as Record<string, unknown> & { words: string[]; groups: Array<{ name: string; what: string[] }> };
+    return { w, coach, go, at, draws };
+  };
+  const dialled = async () => {
+    const t = runs();
+    const n = (await t.go("PUT", "knob", HOURS)).body.version as number;
+    return { ...t, n };
+  };
+
+  it("names the taf and the one thing that changes, and says that what it's allowed to do doesn't", async () => {
+    const { draws, go, n } = await dialled();
+    expect(await draws()).toMatchObject({ version: n, against: 1, words: ["A change to Rae", "New · Weekdays at 10:00 · UTC", "Before: Every 30 minutes", "What it's allowed to do doesn't change."] });
+    expect((await go("POST", `versions/${n}/live`)).status).toBe(200);
+  });
+
+  it("takes no yes to a change that was shown against another version than the one that runs now, until it's read again", async () => {
+    const { w, at, draws, go, n } = await dialled();
+    await draws();
+    at([1, false], [n, false], [n + 1, true]);
+    // Shown against version 1; the yes is for that change, and not for whatever runs by now.
+    expect(await go("POST", `versions/${n}/live`)).toMatchObject({ status: 409, body: { code: "change_moved", words: wordsIn("en").approval_out_of_date } });
+    expect(await go("POST", `versions/${n}/switch`)).toMatchObject({ status: 409, body: { code: "change_moved" } });
+    expect(w.agents.calls.filter((c: string) => c.startsWith("switchVersion"))).toEqual([]);
+    // Picked from the versions as they stand now, it's a going back that the person sees.
+    expect((await go("GET", "versions")).status).toBe(200);
+    expect((await go("POST", `versions/${n}/live`)).status).toBe(200);
+  });
+
+  it("holds a yes to the version that the app says it was shown against", async () => {
+    const { go, n } = await dialled();
+    expect(await go("POST", `versions/${n}/live`, { against: 7 })).toMatchObject({ status: 409, body: { code: "change_moved" } });
+    expect((await go("POST", `versions/${n}/live`, { against: 1 })).status).toBe(200);
+  });
+
+  it("takes no yes while it can't read what the person was shown", async () => {
+    const { coach, draws, go, n } = await dialled();
+    await draws();
+    const get = coach.get;
+    coach.get = async (key: string) => { if (key.includes("#shown-pair#")) throw new Error("down"); return get(key); };
+    expect(await go("POST", `versions/${n}/live`)).toMatchObject({ status: 503, body: { code: "change_unread" } });
+    coach.get = get;
+    expect((await go("POST", `versions/${n}/live`)).status).toBe(200);
+  });
+
+  it("says when the two couldn't be compared, and takes no yes for it", async () => {
+    const { w, draws, go, n } = await dialled();
+    const real = w.agents.api.getVersion;
+    w.agents.api.getVersion = async () => { throw new AgentsError(503, "down"); };
+    const d = await draws();
+    expect(d).toMatchObject({ unchecked: true, words: ["A change to Rae", wordsIn("en").knob_change_unchecked] });
+    expect(d.against).toBeUndefined();
+    expect(await go("POST", `versions/${n}/live`)).toMatchObject({ status: 503, body: { code: "change_unread", words: wordsIn("en").knob_change_unchecked } });
+    w.agents.api.getVersion = real;
+    expect((await go("POST", `versions/${n}/live`)).status).toBe(200);
+  });
+
+  // What KIFF really sends of a draft that raises a limit (contracts/kiff-agent-draft-from-hold.json, from kiff/cloud).
+  it("marks what KIFF finds wider in its Card, in the flat words as in the groups", async () => {
+    const real = JSON.parse(readFileSync(new URL("../../contracts/kiff-agent-draft-from-hold.json", import.meta.url), "utf8")).answer as { status: string; created_at: string; widens: Array<{ words: string }> };
+    expect(real.status).toBe("draft");
+    const { w, at, draws } = runs();
+    w.now = new Date(real.created_at);
+    at([1, true], [2, false, { draft: "drf_v2" }]);
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, knobs: { 2: HOURS } } as never);
+    w.account.drafts = { drf_v2: real };
+    const d = await draws(), line = `More than before · ${real.widens[0]!.words}`;
+    expect(d.words[0]).toBe("A change to Rae");
+    expect(d.words).toContain(line);
+    expect(d.groups[0]!.what).toContain(line);
+    expect(d.words).not.toContain("What it's allowed to do doesn't change.");
+    // KIFF calls it wider and says nothing of how, or can't be read: not known to be the same.
+    for (const drafts of [{ drf_v2: { ...real, widens: undefined } }, { drf_v2: { ...real, widens: "?" } }, {}]) {
+      w.account.drafts = drafts as never;
+      expect(await draws(), JSON.stringify(drafts).slice(0, 40)).toMatchObject({ unchecked: true });
+    }
+  });
+});
+
 describe("a taf's versions (kiff/tafs#107)", () => {
   const twoVersions = () => {
     const w = world();
@@ -6515,6 +6601,8 @@ describe("a taf's versions (kiff/tafs#107)", () => {
         body: { code: "view_only", error: "This device can only view, so nothing was done. Do it on a device that approves, or add this one from that device." } });
     }
     expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(1);
+    // Trying it out doesn't change what the yes is for: the version, and the one it was compared with.
+    expect(await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana", body: { against: 7 } })).toMatchObject({ status: 409, body: { code: "change_moved" } });
     expect(await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" })).toMatchObject({ status: 200, body: { live: 2, ended: { why: "installed", calls: 0 } } });
     expect(w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.live)?.n).toBe(2);
 
@@ -8095,7 +8183,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const put = { body: JSON.parse(sent.body) as { version: number; words: string[] } };
     expect(put.body.words[0]).toBe("Every day at 19:00 · Central European Time");
     const waiting = await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana" });
-    expect(waiting.body.draft.wakes[0]).toBe("Every day at 19:00 · Central European Time");
+    expect(waiting.body.draft.wakes).toEqual(["New · Every day at 19:00 · Central European Time", "Before: Every 30 minutes"]);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${put.body.version}/live`, { token: "ana" })).status).toBe(200);
     expect(w.agents.schedules.get(`t_acme|${RAE}`)).toMatchObject({ cron: "0 19 * * *", time_zone: "Europe/Paris" });
   });
@@ -8123,10 +8211,11 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(asDraft.body.shown).toBe(n);
     expect(asDraft.body.setting.busy).toBe("latest");
     expect((await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana", query: "version=99" })).status).toBe(404);
-    expect(waiting.body.draft.groups).toEqual([{ name: "This taf", wakes: ["Every day at 09:00, 15:00, 12:30 · UTC", "Wakes on its door", "If busy, runs the latest once it's free"], what: [], results: ["Replies to whoever wrote", "Shows each result in the app"] }]);
-    delete waiting.body.draft.groups;
-    expect(waiting.body.draft).toEqual({ version: n, words: put.body.words, wakes: ["Every day at 09:00, 15:00, 12:30 · UTC", "Wakes on its door"],
-      when: ["If busy, runs the latest once it's free"], results: ["Replies to whoever wrote", "Shows each result in the app"], what: [] });
+    // Only what differs from the taf that runs, each beside what it was, and against which version.
+    const wakes = ["New · Every day at 09:00, 15:00, 12:30 · UTC", "New · Wakes on its door", "Before: Every 30 minutes"];
+    const when = ["New · If busy, runs the latest once it's free", "Before: If busy, skips the run"], shows = ["New · Shows each result in the app"];
+    expect(waiting.body.draft).toEqual({ version: n, against: 1, words: ["A change to Rae", ...wakes, ...when, ...shows], wakes, when, results: shows, what: [],
+      groups: [{ name: "A change to Rae", wakes: [...wakes, ...when], what: [], results: shows }] });
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana" })).body).toEqual({ live: n });
     const writes = w.agents.calls.slice(before).filter((c: string) => /(create|update)Schedule/.test(c));
     expect(writes).toEqual([`updateSchedule ${RAE} cron 0 9,15 * * * latest`, `createSchedule ${RAE}-t2 30 12 * * * UTC`]);
@@ -8441,7 +8530,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     // A taf whose Cards grant no checkout pay doesn't buy: its profile isn't read, so a store that's down refuses nothing.
     w.account.mandates = [{ id: "card_rae", subject: "rae", active: true, grants: [{ action: "drive_upload_file_d1aa" }] } as Mandate];
     const get = coach.get;
-    coach.get = async () => { throw new Error("store down"); };
+    coach.get = async (key: string) => { if (key.includes("#buying")) throw new Error("store down"); return get(key); };
     const askedBefore = asked.length;
     expect((await go("POST", `/v1/tafs/${RAE}/versions/${bare}/live`)).status).toBe(200);
     // Nor is planque asked whose its places' tools are.
@@ -17020,9 +17109,20 @@ describe("Coach's improve builds on the newest version", () => {
       await note();
       expect(answer()!.answer.version).toBeDefined();
       const card = async (lang: string) => ((await call(w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", headers: { "Accept-Language": lang }, deps })).body.components as Array<{ component: { id: string; taf: { note: string } } }>).find((c) => c.component.id === "v")!.component.taf.note;
-      expect(await card("en")).toBe(`${REWRITTEN.note} Its instructions change in this version.`);
-      expect(await card("fr")).toBe(`${REWRITTEN.note} Ses instructions changent dans cette version.`);
+      // What tafs cloud finds different stands first, the new instructions whole; Coach's own sentence after it, never in its place.
+      expect(await card("en")).toBe(`A change to Rae\nIts instructions change in this version.\n${REWRITTEN.notes}\n\n${REWRITTEN.note}`);
+      expect(await card("fr")).toBe(`${wordsIn("fr").knob_change_title("Rae")}\nSes instructions changent dans cette version.\n${REWRITTEN.notes}\n\n${REWRITTEN.note}`);
       expect(JSON.stringify(w.agents.events.get(run.session))).not.toContain("instructions change");
+      // Another version went live after they read it: the card's yes was for a change to the one before.
+      const n = answer()!.answer.version!, key = `t_acme|${RAE}`, listed = w.agents.versions.get(key)!;
+      w.agents.versions.set(key, [...listed.map((v) => ({ ...v, live: false })), { ...listed.at(-1)!, n: n + 1, live: true }] as never);
+      const yes = () => call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana", deps });
+      expect(await yes()).toMatchObject({ status: 409, body: { code: "change_moved" } });
+      // What it changes couldn't be read: the card says so, above Coach's own words.
+      w.agents.versions.set(key, listed);
+      w.agents.api.getVersion = async () => { throw new AgentsError(503, "down"); };
+      expect(await card("en")).toBe(`A change to Rae\n${wordsIn("en").knob_change_unchecked}\n\n${REWRITTEN.note}`);
+      expect(await yes()).toMatchObject({ status: 503, body: { code: "change_unread" } });
     });
   });
 });

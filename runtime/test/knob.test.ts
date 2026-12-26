@@ -376,7 +376,7 @@ describe("a change to a taf that runs", () => {
 
   it("says that it couldn't be compared, and nothing else of the version", () => {
     const d = changed({ wakes: [{ kind: "schedule", form: "daily", at: "07:00" }] }, { change: { unchecked: true, same: true } });
-    expect(d).toMatchObject({ unchecked: true, against: 3, words: ["A change to Refunds", "We couldn't check what changes. Try again."] });
+    expect(d).toMatchObject({ unchecked: true, words: ["A change to Refunds", "We couldn't check what changes. Try again."] });
     expect(JSON.stringify(d)).not.toContain("07:00");
   });
 

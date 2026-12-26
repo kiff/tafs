@@ -309,7 +309,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     },
     async getVersion(tenant, id, n) {
       const version = (versions.get(k(tenant, id)) ?? []).find((v) => v.n === n);
-      const definition = versionDefs.get(`${k(tenant, id)}|${n}`);
+      // As the engine: a version that's listed has a definition. One a test only put in the list has the taf's own.
+      const definition = versionDefs.get(`${k(tenant, id)}|${n}`) ?? agents.get(k(tenant, id));
       if (!version || !definition) throw gone();
       return { version: { ...version }, definition: { ...definition } };
     },

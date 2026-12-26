@@ -913,8 +913,10 @@ so Coach isn't asked whether it read them. Unread, or read before a newer versio
 to read. A figure's change sends neither text, keeps both, and needs no read. A chat whose version was made knows that one.
 
 Whatever Coach's note says, a version whose texts aren't the live one's says "Its instructions change in this version."
-after it, on Versions and on Coach's card, in the reader's language. That's found by comparing the two when the version is
-made (`rewords`), and it's served in `note`, so every app shows it. A rule that Coach adds of its own goes in that note as
+after it on Versions, in the reader's language. That's found by comparing the two when the version is made (`rewords`), and
+it's served in `note`, so every app shows it. On Coach's card, while the version waits for its yes, `note` starts with what
+the version changes, as tafs cloud and KIFF compare them (the dial's `draft` in [api.md](api.md) has the same lines): "A
+change to {taf}", what's new or wider marked, the new instructions whole, and Coach's own note under it. A rule that Coach adds of its own goes in that note as
 well, since it's what the person reads before they approve.
 
 ### What a new taf's card says of its first try
