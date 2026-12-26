@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("ro"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const ro: Words = {
+  change_is_on: (taf: string) => `Modificarea la ${taf} este activă.`,
   work_working: "Lucrează la asta",
   work_waiting_approval: "Așteaptă aprobarea dvs.",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const ro: Words = {
   approval_out_of_date: "Ceea ce vi se cere să aprobați s-a schimbat de când a fost afișat. Nu s-a aprobat nimic. Citiți din nou, apoi aprobați.",
   approval_words_unread: "Formularea KIFF pentru această conexiune nu a fost încă citită. Citiți din nou, apoi aprobați.",
   approval_already: "Deja aprobat",
+  approval_gone: "Această solicitare nu mai este deschisă, așa că aici nu este nimic de aprobat. Cereți-i din nou lui Coach dacă o mai doriți.",
   approval_nothing_new: (vendor: string) => `${vendor} este deja conectat. Nu e nimic nou de aprobat, așa că nu s-a aprobat nimic.`,
   approval_digest_mismatch: "Această cerere nu corespunde cu ceea ce solicită. Nu s-a aprobat nimic.",
   approval_no_grant: "Nu există nicio conexiune cu acest ID.",
@@ -947,6 +949,13 @@ export const ro: Words = {
   dial_once: "O dată",
   dial_place_sender: "Expeditor",
   dial_place_sender_words: "Răspunde celui care a scris",
+  dial_place_chat_words: "Rezultatele lui sunt în conversația lui din tafs.",
+  knob_change_title: (taf: string) => `O modificare la ${taf}`,
+  knob_mark_new: "Nou",
+  knob_mark_more: "Mai mult decât înainte",
+  knob_before: (before: string) => `Înainte: ${before}`,
+  knob_allowed_same: "Ce are voie să facă nu se schimbă.",
+  knob_change_unchecked: "Nu am putut verifica ce se schimbă. Încercați din nou.",
   dial_place_you: "Dvs.",
   dial_place_you_words: "Arată fiecare rezultat în aplicație",
   dial_place_email: "E-mail",

@@ -9,6 +9,7 @@ const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
 /** tafs cloud's words in Catalan: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const ca: Partial<Words> = {
+  change_is_on: (taf: string) => `El canvi a ${taf} ja està activat.`,
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
   // use in words they can't read. kiff.dev's Privacy page quotes the seven lines "in these words", word for word
   // (/<lang>/privacy, "ai-in-tafs", lines 1 and 2 joined): the page follows the app, so change one only with the other.
@@ -136,6 +137,7 @@ export const ca: Partial<Words> = {
   approval_out_of_date: "El que se't demana que aprovis ha canviat des que es va mostrar. No s'ha aprovat res. Torna-ho a llegir i després aprova-ho.",
   approval_words_unread: "Les paraules de KIFF per a aquesta connexió encara no s'han llegit. Torna-ho a llegir i després aprova-ho.",
   approval_already: "Ja aprovat",
+  approval_gone: "Aquesta sol·licitud ja no està oberta, així que aquí no hi ha res per aprovar. Torna a demanar-ho a Coach si encara ho vols.",
   approval_nothing_new: (vendor: string) => `${vendor} ja està connectat. No hi ha res de nou per aprovar, així que no s'ha aprovat res.`,
   approval_digest_mismatch: "Aquesta sol·licitud no coincideix amb el que demana. No s'ha aprovat res.",
   approval_no_grant: "No hi ha cap connexió amb aquest identificador.",
@@ -303,6 +305,13 @@ export const ca: Partial<Words> = {
   dial_once: "Una vegada",
   dial_place_sender: "Remitent",
   dial_place_sender_words: "Respon a qui ha escrit",
+  dial_place_chat_words: "Els seus resultats són al seu xat, a tafs.",
+  knob_change_title: (taf: string) => `Un canvi a ${taf}`,
+  knob_mark_new: "Nou",
+  knob_mark_more: "Més que abans",
+  knob_before: (before: string) => `Abans: ${before}`,
+  knob_allowed_same: "El que pot fer no canvia.",
+  knob_change_unchecked: "No hem pogut comprovar què canvia. Torna-ho a provar.",
   dial_place_you: "Tu",
   dial_place_you_words: "Mostra cada resultat a l'aplicació",
   dial_place_email: "Correu",

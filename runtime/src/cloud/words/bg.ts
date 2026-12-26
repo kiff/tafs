@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("bg"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const bg: Words = {
+  change_is_on: (taf: string) => `Промяната в ${taf} е включена.`,
   work_working: "Работи по това",
   work_waiting_approval: "Чака вашето одобрение",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const bg: Words = {
   approval_out_of_date: "Това, което се иска да одобрите, се е променило от показването му. Нищо не беше одобрено. Прочетете го отново и след това одобрете.",
   approval_words_unread: "Формулировката на KIFF за тази връзка още не е прочетена. Прочетете я отново и след това одобрете.",
   approval_already: "Вече одобрено",
+  approval_gone: "Тази заявка вече не е отворена, така че тук няма какво да одобрите. Помолете Coach отново, ако все още я искате.",
   approval_nothing_new: (vendor: string) => `${vendor} вече е свързан. Няма нищо ново за одобрение, затова нищо не беше одобрено.`,
   approval_digest_mismatch: "Тази заявка не съответства на онова, което иска. Нищо не беше одобрено.",
   approval_no_grant: "Няма връзка с този идентификатор.",
@@ -947,6 +949,13 @@ export const bg: Words = {
   dial_once: "Веднъж",
   dial_place_sender: "Подател",
   dial_place_sender_words: "Отговаря на този, който е писал",
+  dial_place_chat_words: "Резултатите му са в неговия чат в tafs.",
+  knob_change_title: (taf: string) => `Промяна в ${taf}`,
+  knob_mark_new: "Ново",
+  knob_mark_more: "Повече от преди",
+  knob_before: (before: string) => `Преди: ${before}`,
+  knob_allowed_same: "Каквото му е позволено, не се променя.",
+  knob_change_unchecked: "Не успяхме да проверим какво се променя. Опитайте отново.",
   dial_place_you: "Вие",
   dial_place_you_words: "Показва всеки резултат в приложението",
   dial_place_email: "Имейл",

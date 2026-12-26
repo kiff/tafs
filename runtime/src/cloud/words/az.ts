@@ -9,6 +9,7 @@ const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
 /** tafs cloud's words in Azerbaijani: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const az: Partial<Words> = {
+  change_is_on: (taf: string) => `Dəyişiklik aktivdir: ${taf}.`,
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
   // use in words they can't read. kiff.dev's Privacy page quotes the seven lines "in these words", word for word
   // (/<lang>/privacy, "ai-in-tafs", lines 1 and 2 joined): the page follows the app, so change one only with the other.
@@ -136,6 +137,7 @@ export const az: Partial<Words> = {
   approval_out_of_date: "Təsdiq etməyiniz istənilən şey göstərildikdən sonra dəyişib. Heç nə təsdiqlənmədi. Onu yenidən oxuyun, sonra təsdiq edin.",
   approval_words_unread: "KIFF-in bu bağlantı üçün sözləri hələ oxunmayıb. Onu yenidən oxuyun, sonra təsdiq edin.",
   approval_already: "Artıq təsdiqlənib",
+  approval_gone: "Bu sorğu artıq açıq deyil, ona görə burada təsdiq ediləcək bir şey yoxdur. Hələ də istəyirsinizsə, Coach-dan yenidən xahiş edin.",
   approval_nothing_new: (vendor: string) => `${vendor} artıq qoşulub. Təsdiq ediləcək yeni heç nə yoxdur, ona görə də heç nə təsdiqlənmədi.`,
   approval_digest_mismatch: "Bu sorğu istədiyi şeylə uyğun gəlmir. Heç nə təsdiqlənmədi.",
   approval_no_grant: "Bu identifikatorla bağlantı yoxdur.",
@@ -303,6 +305,13 @@ export const az: Partial<Words> = {
   dial_once: "Bir dəfə",
   dial_place_sender: "Göndərən",
   dial_place_sender_words: "Yazan şəxsə cavab verir",
+  dial_place_chat_words: "Nəticələri tafs-dakı söhbətindədir.",
+  knob_change_title: (taf: string) => `${taf} üçün dəyişiklik`,
+  knob_mark_new: "Yeni",
+  knob_mark_more: "Əvvəlkindən çox",
+  knob_before: (before: string) => `Əvvəl: ${before}`,
+  knob_allowed_same: "Onun edə biləcəkləri dəyişmir.",
+  knob_change_unchecked: "Nəyin dəyişdiyini yoxlaya bilmədik. Yenidən cəhd edin.",
   dial_place_you: "Siz",
   dial_place_you_words: "Hər nəticəni tətbiqdə göstərir",
   dial_place_email: "E-poçt",

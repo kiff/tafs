@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("vi"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const vi: Words = {
+  change_is_on: (taf: string) => `Thay đổi cho ${taf} đã bật.`,
   work_working: "Đang xử lý",
   work_waiting_approval: "Đang chờ bạn phê duyệt",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const vi: Words = {
   approval_out_of_date: "Nội dung bạn được yêu cầu phê duyệt đã thay đổi kể từ lúc hiển thị. Không có gì được phê duyệt. Hãy đọc lại, rồi phê duyệt.",
   approval_words_unread: "Cách diễn đạt của KIFF cho kết nối này chưa được đọc. Hãy đọc lại, rồi phê duyệt.",
   approval_already: "Đã phê duyệt",
+  approval_gone: "Yêu cầu này không còn mở nữa, nên ở đây không có gì để phê duyệt. Nếu bạn vẫn muốn, hãy nhờ Coach lại.",
   approval_nothing_new: (vendor: string) => `${vendor} đã được kết nối. Không có gì mới để phê duyệt, nên chưa có gì được phê duyệt.`,
   approval_digest_mismatch: "Yêu cầu này không khớp với nội dung nó đề nghị. Chưa có gì được phê duyệt.",
   approval_no_grant: "Không có kết nối nào với mã đó.",
@@ -947,6 +949,13 @@ export const vi: Words = {
   dial_once: "Một lần",
   dial_place_sender: "Người gửi",
   dial_place_sender_words: "Trả lời người đã viết",
+  dial_place_chat_words: "Kết quả nằm trong cuộc trò chuyện của nó trong tafs.",
+  knob_change_title: (taf: string) => `Một thay đổi cho ${taf}`,
+  knob_mark_new: "Mới",
+  knob_mark_more: "Nhiều hơn trước",
+  knob_before: (before: string) => `Trước đây: ${before}`,
+  knob_allowed_same: "Những gì nó được phép làm không thay đổi.",
+  knob_change_unchecked: "Không kiểm tra được những gì thay đổi. Hãy thử lại.",
   dial_place_you: "Bạn",
   dial_place_you_words: "Hiển thị từng kết quả trong ứng dụng",
   dial_place_email: "Thư điện tử",

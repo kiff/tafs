@@ -9,6 +9,7 @@ const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
 /** tafs cloud's words in Turkmen: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const tk: Partial<Words> = {
+  change_is_on: (taf: string) => `Üýtgeşme işleýär: ${taf}.`,
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
   // use in words they can't read. kiff.dev's Privacy page quotes the seven lines "in these words", word for word
   // (/<lang>/privacy, "ai-in-tafs", lines 1 and 2 joined): the page follows the app, so change one only with the other.
@@ -136,6 +137,7 @@ export const tk: Partial<Words> = {
   approval_out_of_date: "Sizden tassyklamagyňyz soralan zat görkezilenden soň üýtgedi. Hiç zat tassyklanmady. Ony täzeden okaň, soňra tassyklaň.",
   approval_words_unread: "KIFF-iň bu birikme üçin sözleri entek okalmady. Ony täzeden okaň, soňra tassyklaň.",
   approval_already: "Eýýäm tassyklandy",
+  approval_gone: "Bu haýyş indi açyk däl, şonuň üçin bu ýerde tassyklanjak zat ýok. Henizem isleýän bolsaňyz, Coach-dan täzeden haýyş ediň.",
   approval_nothing_new: (vendor: string) => `${vendor} eýýäm birikdirildi. Tassyklamak üçin täze zat ýok, şonuň üçin hiç zat tassyklanmady.`,
   approval_digest_mismatch: "Bu haýyş soraýan zadyna gabat gelmeýär. Hiç zat tassyklanmady.",
   approval_no_grant: "Bu belgili birikme ýok.",
@@ -303,6 +305,13 @@ export const tk: Partial<Words> = {
   dial_once: "Bir gezek",
   dial_place_sender: "Iberiji",
   dial_place_sender_words: "Ýazan adama jogap berýär",
+  dial_place_chat_words: "Onuň netijeleri tafs-daky söhbetinde.",
+  knob_change_title: (taf: string) => `Üýtgeşme: ${taf}`,
+  knob_mark_new: "Täze",
+  knob_mark_more: "Öňküden köp",
+  knob_before: (before: string) => `Öň: ${before}`,
+  knob_allowed_same: "Onuň edip biljek zatlary üýtgemeýär.",
+  knob_change_unchecked: "Näme üýtgeýändigini barlap bilmedik. Täzeden synanyşyň.",
   dial_place_you: "Siz",
   dial_place_you_words: "Her netijäni programmada görkezýär",
   dial_place_email: "E-poçta",

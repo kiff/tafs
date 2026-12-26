@@ -8,6 +8,7 @@ const days = (codes: string[]) =>
 
 /** tafs cloud's words in Hindi: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const hi: Partial<Words> = {
+  change_is_on: (taf: string) => `${taf} में बदलाव चालू है।`,
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
   // use in words they can't read. kiff.dev's Privacy page quotes the seven lines "in these words", word for word
   // (/<lang>/privacy, "ai-in-tafs", lines 1 and 2 joined): the page follows the app, so change one only with the other.
@@ -135,6 +136,7 @@ export const hi: Partial<Words> = {
   approval_out_of_date: "आपसे जो मंज़ूर करने को कहा गया है, वह दिखाए जाने के बाद बदल गया है। कुछ भी मंज़ूर नहीं हुआ। इसे फिर से पढ़ें, फिर मंज़ूर करें।",
   approval_words_unread: "इस कनेक्शन के लिए KIFF के शब्द अभी पढ़े नहीं गए हैं। इसे फिर से पढ़ें, फिर मंज़ूर करें।",
   approval_already: "पहले ही मंज़ूर",
+  approval_gone: "यह अनुरोध अब खुला नहीं है, इसलिए यहाँ मंज़ूर करने को कुछ नहीं है। अगर आप अब भी चाहते हैं, तो Coach से फिर कहें।",
   approval_nothing_new: (vendor: string) => `${vendor} पहले से जुड़ा है। मंज़ूर करने के लिए कुछ नया नहीं है, इसलिए कुछ भी मंज़ूर नहीं हुआ।`,
   approval_digest_mismatch: "यह अनुरोध उससे मेल नहीं खाता जो यह माँगता है। कुछ भी मंज़ूर नहीं हुआ।",
   approval_no_grant: "उस आईडी का कोई कनेक्शन नहीं है।",
@@ -302,6 +304,13 @@ export const hi: Partial<Words> = {
   dial_once: "एक बार",
   dial_place_sender: "भेजने वाला",
   dial_place_sender_words: "जिसने लिखा, उसे जवाब देता है",
+  dial_place_chat_words: "इसके नतीजे tafs में इसकी चैट में हैं।",
+  knob_change_title: (taf: string) => `${taf} में एक बदलाव`,
+  knob_mark_new: "नया",
+  knob_mark_more: "पहले से ज़्यादा",
+  knob_before: (before: string) => `पहले: ${before}`,
+  knob_allowed_same: "इसे जो करने की अनुमति है, वह नहीं बदलता।",
+  knob_change_unchecked: "यह जाँचा नहीं जा सका कि क्या बदलता है। फिर से कोशिश करें।",
   dial_place_you: "आप",
   dial_place_you_words: "हर नतीजा ऐप में दिखाता है",
   dial_place_email: "ईमेल",

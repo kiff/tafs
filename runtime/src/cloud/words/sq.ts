@@ -9,6 +9,7 @@ const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
 /** tafs cloud's words in Albanian: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const sq: Partial<Words> = {
+  change_is_on: (taf: string) => `Ndryshimi në ${taf} është aktiv.`,
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
   // use in words they can't read. kiff.dev's Privacy page quotes the seven lines "in these words", word for word
   // (/<lang>/privacy, "ai-in-tafs", lines 1 and 2 joined): the page follows the app, so change one only with the other.
@@ -136,6 +137,7 @@ export const sq: Partial<Words> = {
   approval_out_of_date: "Ajo që ju kërkohet të miratoni ka ndryshuar që kur u shfaq. Asgjë nuk u miratua. Lexojeni përsëri, pastaj miratoni.",
   approval_words_unread: "Fjalët e KIFF për këtë lidhje nuk janë lexuar ende. Lexojeni përsëri, pastaj miratoni.",
   approval_already: "Tashmë e miratuar",
+  approval_gone: "Kjo kërkesë nuk është më e hapur, ndaj këtu nuk ka asgjë për të miratuar. Kërkojini sërish Coach nëse e doni ende.",
   approval_nothing_new: (vendor: string) => `${vendor} është lidhur tashmë. Nuk ka asgjë të re për të miratuar, ndaj asgjë nuk u miratua.`,
   approval_digest_mismatch: "Kjo kërkesë nuk përputhet me atë që kërkon. Asgjë nuk u miratua.",
   approval_no_grant: "Nuk ka lidhje me këtë identifikues.",
@@ -303,6 +305,13 @@ export const sq: Partial<Words> = {
   dial_once: "Një herë",
   dial_place_sender: "Dërguesi",
   dial_place_sender_words: "I përgjigjet kujt ka shkruar",
+  dial_place_chat_words: "Rezultatet e tij janë në bisedën e tij në tafs.",
+  knob_change_title: (taf: string) => `Një ndryshim në ${taf}`,
+  knob_mark_new: "E re",
+  knob_mark_more: "Më shumë se më parë",
+  knob_before: (before: string) => `Më parë: ${before}`,
+  knob_allowed_same: "Ajo që i lejohet të bëjë nuk ndryshon.",
+  knob_change_unchecked: "Nuk mundëm të kontrollonim çfarë ndryshon. Provoni sërish.",
   dial_place_you: "Ju",
   dial_place_you_words: "Shfaq çdo rezultat në aplikacion",
   dial_place_email: "Postë elektronike",

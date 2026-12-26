@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("hr"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const hr: Words = {
+  change_is_on: (taf: string) => `Promjena tafa ${taf} je uključena.`,
   work_working: "Radi na tome",
   work_waiting_approval: "Čeka vaše odobrenje",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const hr: Words = {
   approval_out_of_date: "Ono što se od vas traži da odobrite promijenilo se otkad je prikazano. Ništa nije odobreno. Pročitajte ponovno, pa odobrite.",
   approval_words_unread: "KIFF-ov tekst za ovu vezu još nije pročitan. Pročitajte ponovno, pa odobrite.",
   approval_already: "Već odobreno",
+  approval_gone: "Ovaj zahtjev više nije otvoren, pa ovdje nema što odobriti. Ako ga još želite, zamolite Coacha ponovno.",
   approval_nothing_new: (vendor: string) => `${vendor} je već povezan. Nema ničega novog za odobriti, pa ništa nije odobreno.`,
   approval_digest_mismatch: "Ovaj zahtjev ne odgovara onome što traži. Ništa nije odobreno.",
   approval_no_grant: "Ne postoji veza s tim ID-jem.",
@@ -947,6 +949,13 @@ export const hr: Words = {
   dial_once: "Jednom",
   dial_place_sender: "Pošiljatelj",
   dial_place_sender_words: "Odgovara onome tko je pisao",
+  dial_place_chat_words: "Njegovi rezultati su u njegovom chatu u tafs.",
+  knob_change_title: (taf: string) => `Promjena tafa ${taf}`,
+  knob_mark_new: "Novo",
+  knob_mark_more: "Više nego prije",
+  knob_before: (before: string) => `Prije: ${before}`,
+  knob_allowed_same: "Ono što smije raditi ne mijenja se.",
+  knob_change_unchecked: "Nismo mogli provjeriti što se mijenja. Pokušajte ponovno.",
   dial_place_you: "Vi",
   dial_place_you_words: "Prikazuje svaki rezultat u aplikaciji",
   dial_place_email: "E-pošta",

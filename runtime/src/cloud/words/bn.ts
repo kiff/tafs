@@ -8,6 +8,7 @@ const days = (codes: string[]) =>
 
 /** tafs cloud's words in Bengali: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const bn: Partial<Words> = {
+  change_is_on: (taf: string) => `${taf}-এ পরিবর্তনটি চালু হয়েছে।`,
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
   // use in words they can't read. kiff.dev's Privacy page quotes the seven lines "in these words", word for word
   // (/<lang>/privacy, "ai-in-tafs", lines 1 and 2 joined): the page follows the app, so change one only with the other.
@@ -135,6 +136,7 @@ export const bn: Partial<Words> = {
   approval_out_of_date: "যা অনুমোদন করতে বলা হয়েছে তা দেখানোর পর বদলে গেছে। কিছুই অনুমোদিত হয়নি। আবার পড়ুন, তারপর অনুমোদন করুন।",
   approval_words_unread: "এই সংযোগের জন্য KIFF-এর লেখা এখনও পড়া হয়নি। আবার পড়ুন, তারপর অনুমোদন করুন।",
   approval_already: "ইতিমধ্যে অনুমোদিত",
+  approval_gone: "এই অনুরোধটি আর খোলা নেই, তাই এখানে অনুমোদন করার কিছু নেই। এখনও চাইলে Coach-কে আবার বলুন।",
   approval_nothing_new: (vendor: string) => `${vendor} ইতিমধ্যে সংযুক্ত। অনুমোদন করার মতো নতুন কিছু নেই, তাই কিছুই অনুমোদিত হয়নি।`,
   approval_digest_mismatch: "এই অনুরোধ যা চায় তার সঙ্গে মেলে না। কিছুই অনুমোদিত হয়নি।",
   approval_no_grant: "ওই আইডি দিয়ে কোনো সংযোগ নেই।",
@@ -302,6 +304,13 @@ export const bn: Partial<Words> = {
   dial_once: "একবার",
   dial_place_sender: "প্রেরক",
   dial_place_sender_words: "যিনি লিখেছেন তাঁকে উত্তর দেয়",
+  dial_place_chat_words: "এর ফলাফল tafs-এ এর চ্যাটে আছে।",
+  knob_change_title: (taf: string) => `${taf}-এ একটি পরিবর্তন`,
+  knob_mark_new: "নতুন",
+  knob_mark_more: "আগের চেয়ে বেশি",
+  knob_before: (before: string) => `আগে: ${before}`,
+  knob_allowed_same: "এটি যা করতে পারে, তা বদলায় না।",
+  knob_change_unchecked: "কী বদলাচ্ছে তা যাচাই করা যায়নি। আবার চেষ্টা করুন।",
   dial_place_you: "আপনি",
   dial_place_you_words: "প্রতিটি ফলাফল অ্যাপে দেখায়",
   dial_place_email: "ইমেল",

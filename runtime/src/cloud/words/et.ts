@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("et"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const et: Words = {
+  change_is_on: (taf: string) => `Muudatus on sees: ${taf}.`,
   work_working: "Töös",
   work_waiting_approval: "Ootab sinu kinnitust",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const et: Words = {
   approval_out_of_date: "See, mida sul palutakse kinnitada, muutus pärast selle kuvamist. Midagi ei kinnitatud. Loe see uuesti läbi ja kinnita siis.",
   approval_words_unread: "KIFFi sõnastust sellele ühendusele pole veel loetud. Loe see uuesti läbi ja kinnita siis.",
   approval_already: "Juba kinnitatud",
+  approval_gone: "See päring pole enam avatud, nii et siin pole midagi kinnitada. Kui soovid seda endiselt, palu Coachilt uuesti.",
   approval_nothing_new: (vendor: string) => `${vendor} on juba ühendatud. Pole midagi uut kinnitada, seega midagi ei kinnitatud.`,
   approval_digest_mismatch: "See taotlus ei vasta sellele, mida see küsib. Midagi ei kinnitatud.",
   approval_no_grant: "Sellise ID-ga ühendust pole.",
@@ -947,6 +949,13 @@ export const et: Words = {
   dial_once: "Üks kord",
   dial_place_sender: "Saatja",
   dial_place_sender_words: "Vastab sellele, kes kirjutas",
+  dial_place_chat_words: "Selle tulemused on selle vestluses tafsis.",
+  knob_change_title: (taf: string) => `Muudatus: ${taf}`,
+  knob_mark_new: "Uus",
+  knob_mark_more: "Rohkem kui enne",
+  knob_before: (before: string) => `Enne: ${before}`,
+  knob_allowed_same: "See, mida tal on lubatud teha, ei muutu.",
+  knob_change_unchecked: "Me ei saanud kontrollida, mis muutub. Proovi uuesti.",
   dial_place_you: "Sina",
   dial_place_you_words: "Näitab iga tulemust rakenduses",
   dial_place_email: "E-post",

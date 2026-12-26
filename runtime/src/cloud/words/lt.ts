@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("lt"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const lt: Words = {
+  change_is_on: (taf: string) => `Tafo ${taf} pakeitimas įjungtas.`,
   work_working: "Vykdoma",
   work_waiting_approval: "Laukia jūsų patvirtinimo",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const lt: Words = {
   approval_out_of_date: "Tai, ką prašoma patvirtinti, pasikeitė nuo to laiko, kai buvo parodyta. Niekas nepatvirtinta. Perskaitykite dar kartą ir tada patvirtinkite.",
   approval_words_unread: "KIFF formuluotės šiam ryšiui dar neperskaitytos. Perskaitykite dar kartą ir tada patvirtinkite.",
   approval_already: "Jau patvirtinta",
+  approval_gone: "Ši užklausa nebėra atvira, todėl čia nėra ką patvirtinti. Jei vis dar jos norite, paprašykite Coach dar kartą.",
   approval_nothing_new: (vendor: string) => `${vendor} jau prijungta. Nėra nieko naujo patvirtinti, todėl niekas nebuvo patvirtinta.`,
   approval_digest_mismatch: "Ši užklausa neatitinka to, ko ji prašo. Niekas nebuvo patvirtinta.",
   approval_no_grant: "Ryšio su tokiu ID nėra.",
@@ -947,6 +949,13 @@ export const lt: Words = {
   dial_once: "Vieną kartą",
   dial_place_sender: "Siuntėjas",
   dial_place_sender_words: "Atsako tam, kas rašė",
+  dial_place_chat_words: "Jo rezultatai yra jo pokalbyje tafs programoje.",
+  knob_change_title: (taf: string) => `Tafo ${taf} pakeitimas`,
+  knob_mark_new: "Nauja",
+  knob_mark_more: "Daugiau nei anksčiau",
+  knob_before: (before: string) => `Anksčiau: ${before}`,
+  knob_allowed_same: "Tai, ką jam leidžiama daryti, nesikeičia.",
+  knob_change_unchecked: "Nepavyko patikrinti, kas keičiasi. Bandykite dar kartą.",
   dial_place_you: "Jūs",
   dial_place_you_words: "Rodo kiekvieną rezultatą programėlėje",
   dial_place_email: "El. paštas",

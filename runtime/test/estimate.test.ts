@@ -390,6 +390,10 @@ describe("Coach's taf_estimate", () => {
     expect(seen.find((s) => s.path === "/v1/coach/credits")).toEqual({ path: "/v1/coach/credits", body: { permit: "permit-ana", agent: "agt-refunds" } });
     const de = await coachTool("taf_estimate", { taf: REFUNDS, lang: "de" }, person, w.deps) as Answer;
     expect(de.words!.startsWith("Etwa 400 Credits im Monat.")).toBe(true);
+    // Coach names no language: the taf's own before its account's, English too on a record from before it was written down.
+    await w.coach.put("t_acme#lang", "de", new Date(NOW.getTime() + DAY));
+    w.tafs.held.set(`t_acme#${REFUNDS}`, { ...w.tafs.held.get(`t_acme#${REFUNDS}`)!, ownerLang: undefined, ownerLangFrom: "owner" });
+    expect((await coachTool("taf_estimate", { taf: REFUNDS }, person, w.deps) as Answer).words).toBe(a.words);
   });
 
   it("takes a new version's trial runs from KIFF, with the credits KIFF says they would have used, and leaves failed ones out", async () => {
