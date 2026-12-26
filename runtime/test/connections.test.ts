@@ -349,6 +349,21 @@ describe("a browser connection's way", () => {
     expect(lines[1]).not.toContain("Chrome");
     expect(lines[1]).not.toContain("way");
   });
+
+  // 26 Dec: a shop its person had connected was picked from Coach's own card, and its address asked for again. planque names
+  // such a connection by its sites, which reads as a name; the line says that they're the ones its owner signed for.
+  it("says the sites its owner signed for, never one that waits for a yes or has ended", async () => {
+    const shop = { agent: "pens", vendor: "shop.example", kind: "browser", status: "connected", sites: ["shop.example"] };
+    const many = Array.from({ length: 7 }, (_, i) => `shop-${i + 1}.example`);
+    const read = async (c: object) => connectionLines(await accountConnections(async () => new Response(JSON.stringify({ connections: [c] })), "https://planque.test", "t1", "tok"), new Map([["pens", "Pens"]]))[0]!;
+    const said = "sites the owner named and signed for, never to be asked again: ";
+    expect(await read(shop)).toContain(`${said}shop.example`);
+    expect(await read({ ...shop, status: "needs_reconnect" })).toContain(`${said}shop.example`);
+    expect(await read({ ...shop, sites: many })).toContain(`${said}${many.slice(0, 5).join(", ")} and 2 more`);
+    for (const c of [{ ...shop, status: "pending" }, { ...shop, status: "listed" }, { ...shop, status: "revoked" }, { ...shop, sites: undefined, any_site: true }, { ...shop, kind: "key" }]) {
+      expect(await read(c), JSON.stringify(c)).not.toContain("signed for");
+    }
+  });
 });
 
 describe("the account's app connections, for Settings → Buying", () => {

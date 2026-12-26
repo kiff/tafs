@@ -1314,6 +1314,10 @@ This person can give work to 2 tafs (from tafs cloud). To hand a new taf's resul
 The owner says: I want a taf that chases overdue invoices
 ```
 
+**A browser connection's line says the sites its owner signed for** (`signedSites`, at most five, the rest counted), as named by
+them: planque names such a connection by its sites, which reads as a name alone, and Coach asked for the address of a shop it
+had just offered (26 December). Only while the yes stands: a connection that waits for one, or has ended, says none.
+
 **How many tafs this person may give work to** (`tafsCountLine`, `connections.ts`), and no name: until 23 December
 the 30 newest were named here, and names in other languages, ahead of the person's first words, had Coach answer an
 English sentence in German and in French. They are the ones KIFF lets this person use, since a hand-off gives a taf work:
