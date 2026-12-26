@@ -406,11 +406,13 @@ export function noBrowserLine(browser: AccountBrowser | undefined, chromes: Acco
 
 /**
  * How a purchase from a shop goes on this account: the fact alone, always said. In which currencies one may go by itself is
- * KIFF's (`card_pays` of the `purchases` in its account answer); where it says none, each asks.
+ * KIFF's (`card_pays` of the `purchases` in its account answer); where it says none, each asks. A shop is new to KIFF until
+ * the owner approved a purchase there themselves; said as "the first purchase at a shop", Coach told an owner who had that
+ * it would ask again.
  */
 export function purchaseLine(cardPays: readonly string[] = []): string {
   return cardPays.length
-    ? `A purchase from a shop (from KIFF): in ${cardPays.join(", ")}, one may go by itself up to a figure the owner gives for one, inside a total of theirs over a time; past either, for the first purchase at a shop, and in any other currency, it asks the owner.`
+    ? `A purchase from a shop (from KIFF): in ${cardPays.join(", ")}, one may go by itself up to a figure the owner gives for one, inside a total of theirs over a time; past either, at a shop where the owner has never approved a purchase themselves, and in any other currency, it asks the owner. Which shops those are isn't said here.`
     : "A purchase from a shop (from KIFF): each asks the owner, whatever figure they give; none on this account goes by itself.";
 }
 
