@@ -1203,8 +1203,15 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       expect(words.length).toBeLessThanOrEqual(160);
     }
     expect(await line({ cron: WORKDAYS, asked: ASKED, at_setup: { ...FIRST_RUN, asked: THEIRS } }, { "Accept-Language": "es" })).toContain(wordsIn("es").dial_at_setup(ON));
+    // A stop that Coach or its person wrote at the end isn't drawn twice, in any script.
+    for (const [on, lang, said] of [["the mail already waiting.", "en", "the mail already waiting."], ["which ones are open?!", "en", "which ones are open."], ["\u4eca\u9031\u306e\u652f\u6255\u3044\u3002", "ja", "\u4eca\u9031\u306e\u652f\u6255\u3044\u3002"]] as const) {
+      const words = await line({ cron: WORKDAYS, asked: ASKED, at_setup: { runs: true, on, asked: THEIRS } }, { "Accept-Language": lang });
+      const bare = on.replace(/[.?!\u3002]+$/, "");
+      expect(words, on).toContain(`${wordsIn(lang).dial_at_setup(bare)}${said.slice(-1)}`);
+      expect(words, on).not.toMatch(/[.?!\u3002]{2}/);
+    }
     // A no, a yes that doesn't say on what, or one that can't be drawn as it is: the card says its hour alone. One date is that date's alone.
-    for (const at_setup of [{ runs: false }, { runs: true }, { runs: true, on: "  " }, { runs: true, on: "x".repeat(AT_SETUP_ON_MAX + 1) }, { runs: true, on: "a\u202eb" }, { runs: "yes", on: ON }, "yes"]) {
+    for (const at_setup of [{ runs: false }, { runs: true }, { runs: true, on: "  " }, { runs: true, on: " ." }, { runs: true, on: "x".repeat(AT_SETUP_ON_MAX + 1) }, { runs: true, on: "a\u202eb" }, { runs: "yes", on: ON }, "yes"]) {
       const words = await line({ cron: WORKDAYS, asked: ASKED, at_setup });
       expect(words.startsWith(hour), JSON.stringify(at_setup)).toBe(true);
       expect(words, JSON.stringify(at_setup)).not.toContain("as soon as");
@@ -7935,21 +7942,17 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     });
 
     it("of an hour and a hand-off, only what the card had drawn before the yes: one that couldn't be drawn takes the other with it", async () => {
-      // A taf with too long a name: the hour stood on the card, and the hand-off didn't.
-      const named = await job(undefined, { card: { ...HOUR, ...HANDS } }), held = `t_acme#${HANDS.hands_off[0]}`;
-      named.w.tafs.held.set(held, { ...named.w.tafs.held.get(held)!, name: "N".repeat(170) });
-      // Drawn by a version that kept no hour: the hand-off stood there, and the hour, for all anybody knows, didn't.
-      const older = await job(undefined, { card: { ...HOUR, ...HANDS } });
-      for (const [what, j] of [["the hand-off", named], ["the hour", older]] as const) {
+      // One of the two missing from what its read drew: the other alone isn't what this card says.
+      for (const missing of ["cron", "hands_off"]) {
+        const j = await job(undefined, { card: { ...HOUR, ...HANDS } });
         await j.read();
-        if (j === older) {
-          const key = handsOffShownKey("t_acme", COACH, "a1"), { cron: _none, ...was } = (await j.w.coach.get(key)) as Record<string, unknown>;
-          await j.w.coach.put(key, was, new Date("2027-01-01"));
-        }
+        const key = handsOffShownKey("t_acme", COACH, "a1"), was = (await j.w.coach.get(key)) as Record<string, unknown>;
+        expect(was[missing], missing).toBeDefined();
+        await j.w.coach.put(key, { ...was, [missing]: undefined }, new Date("2027-01-01"));
         j.issue();
         await j.tap();
-        expect(String(j.w.told()?.answer), what).toMatch(/^failed: /);
-        expect(await approvedWith(j.w), what).toBeUndefined();
+        expect(String(j.w.told()?.answer), missing).toMatch(/^failed: /);
+        expect(await approvedWith(j.w), missing).toBeUndefined();
       }
     });
 

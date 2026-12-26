@@ -1412,14 +1412,27 @@ the time zone of the chat, else the person's, else the account's; with none know
 the hand-off's line; the zone's name gives way when both don't fit in 160 characters, and a hand-off that still doesn't fit is
 refused, with what Coach can do. A timetable the dial has no closer words for reads "On a schedule".
 
-**Whose idea the hour was** stands before it: "Coach's suggestion: Weekdays at 09:00 · …", unless the words Coach gives as the
+**Whether it also works as soon as it's set up** (`at_setup` beside `cron` or alone: `{runs: true, on}`, or `{runs: false}`). Its
+sentence follows the hour's, in the reader's language, with what that first run works on in Coach's words (`on`, one line of at
+most 60 characters): "Once as soon as it's set up: this week's payments." A no, or nothing said, draws no sentence, and nothing
+runs at the yes: a check then only notes where its list ends, so the first hour has what came since. A yes that doesn't say on
+what counts as nothing said, and a taf for one date works on that date alone. When the two sentences don't fit in 160 characters
+even without the zone's name, nobody signs them cut short: Coach is told to use fewer words (`time_long`).
+
+The taf goes by what was approved, and never by a `first` its result's check names (`makeTaf`). Its first run is its schedule
+fired once, off or on, and Coach hears of it twice. In the result's own answer (`first_run`): it's at work, or it looked and
+nothing is there, or it didn't begin and why. And when it ends, in the same chat, with the taf's answer whole, up to 4,000
+characters, since its person asked to have it then (`toldFiring`, the same way as [Start](chat.md#the-start-card)).
+
+**Whose idea each was** stands before it: "Coach's suggestion: Weekdays at 09:00 · …", unless the words Coach gives as the
 approval's `asked` are ones that the person typed in that chat before the card (`withSuggestions`, the same rule as for a tool).
+The first run has an `asked` of its own (`at_setup.asked`): the words for one never vouch for the other.
 It's a label only, and a yes to it is a yes. The quote itself is served to no app.
 
 **A card that names neither says that its taf starts nothing by itself,** and it's held to that: the taf then waits for a
 request in its chat. Approve keeps what a read drew, by the draft and beside the hand-off (`keepHandsOff`), before the person is
-sent on to a yes, on this device or on their phone; another timetable, or one where there was none, then needs a new draft (`time_fixed`, `time_approved`). An hour that
-no read drew is read again and never signed over (`time_unread`), and a day that went by while the card waited, or never comes in
+sent on to a yes, on this device or on their phone; another timetable or first run, or one where there was none, then needs a new draft (`time_fixed`, `time_approved`). An hour or a
+first run that no read drew is read again and never signed over (`time_unread`), and a day that went by while the card waited, or never comes in
 the person's zone, ends the card, with Coach told to ask for another (`time_passed`). The taf is made at that hour and in that zone:
 a result with another timetable, one where its card had none, none where it had one, or another zone is answered 409
 `time_unapproved`, with what was approved and the way on, and nothing is made. A draft whose approval kept nothing, as one from

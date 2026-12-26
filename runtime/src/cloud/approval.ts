@@ -2953,10 +2953,13 @@ export interface CardTime { once?: string; cron?: string; at_setup?: { runs: tru
 /** What a first run works on, at most, as the card's line says it. */
 export const AT_SETUP_ON_MAX = 60;
 
-/** The first run a card says, or a kept record: only one that says what it works on, in one line that can be drawn whole. */
+/**
+ * The first run a card says, or a kept record: only one that says what it works on, in one line that can be drawn whole. The
+ * stop at its end, in any script, is left to the sentence it's drawn in.
+ */
 function atSetupOf(v: unknown): CardTime["at_setup"] {
   const s = v as { runs?: unknown; on?: unknown } | null | undefined;
-  const on = s?.runs === true && typeof s.on === "string" ? s.on.trim() : "";
+  const on = s?.runs === true && typeof s.on === "string" ? s.on.trim().replace(/[\s\p{Sentence_Terminal}]+$/u, "") : "";
   return on && on.length <= AT_SETUP_ON_MAX && !HIDDEN.test(on) ? { runs: true, on } : undefined;
 }
 
