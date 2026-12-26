@@ -1661,9 +1661,9 @@ screen is **"Conta"**.
   and then said it was answering in English).
 - **When tafs cloud knows, it names the language** (23 Dec, `words/told.ts`, `chatLangSaid`): an English sentence was
   answered in French twice of twice with the rule above whole. Each paragraph of the person's own words of 20 letters or more
-  is read by two libraries, eld and franc (loaded when the first sentence has to be read, never as the server starts: eld
-  takes 156 MB, and most copies of the server never read one; where they can't be loaded, the language is untold, never
-  English); a language is told when both are sure of the same one for every such paragraph,
+  is read by two libraries, eld in its small size and franc (loaded as a copy of the server starts, before its first call:
+  loaded at the first sentence, its person waited 3.0 seconds; where they can't be loaded, the server starts all the same and
+  the language is untold, never English); a language is told when both are sure of the same one for every such paragraph,
   and under 40 letters when eld is sure and franc has it in its first three (both sure, still, for Turkish, Bulgarian and
   Hindi). Measured on 25,694 of our own lines of 20 to 39 letters: 67.2% told, 0.55% of those wrong, against 58.6% and
   0.49% with both sure; English sentences told rose from 51% to 82%. **Firm only in a language tafs cloud already has for
@@ -1684,7 +1684,8 @@ screen is **"Conta"**.
   is said as a fact, English as any other; a taf made before that was kept has none, and the rule chooses, unless its record
   says its language is its owner's own and names none: that's English. Paragraphs that differ, or none read:
   the rule above, word for word. tafs cloud's own lines (a tap on Continue) tell nothing. Close pairs (Croatian and
-  Serbian, Indonesian and Malay) are never named. What a message means is never read: only which language it's in.
+  Serbian, Indonesian and Malay) are never named, and words with ý or ň are never named Turkish: eld doesn't know Turkmen and
+  takes it for Turkish, so the app's language answers. What a message means is never read: only which language it's in.
 - **With the language goes its form of "you"** (`words/index.ts` `YOU`): "Say du to them, or Sie where they write to you that way."
   It's the one the catalogs use ("The voice", above, and each language's own section), so Coach and a taf write as the app
   around them does. A language with no choice settled here has nothing said of it.

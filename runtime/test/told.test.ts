@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TOLD_MIN_LETTERS, toldLanguage } from "../src/cloud/words/told.js";
 
@@ -52,26 +53,63 @@ describe("the language a person's words are in", () => {
   });
 });
 
-// 26 Dec: eld's data takes 156 MB, and it was loaded as the server started, in every copy, though most never read a
-// sentence. Now it's loaded when the first sentence has to be read, and stays.
+// 26 Dec: eld doesn't know Turkmen, and takes it for Turkish: 22 of our own Turkmen lines were told so.
+describe("Turkmen", () => {
+  const TURKMEN = "Programmalary birikdirmek bu hasap üçin bu telefondan gurnalmandyr, soňra ýene synap görüň.";
+  const TURKISH = "Uygulamaları bağlamak bu hesap için bu telefonda ayarlanmamış, lütfen daha sonra yeniden dene.";
+  afterEach(() => { vi.doUnmock("eld/small"); vi.doUnmock("franc"); vi.resetModules(); });
+
+  it("isn't told as Turkish by two libraries that say so, and Turkish still is", async () => {
+    vi.resetModules();
+    vi.doMock("eld/small", () => ({ eld: { detect: () => ({ language: "tr", isReliable: () => true }) } }));
+    vi.doMock("franc", () => ({ franc: () => "tur", francAll: () => [["tur", 1]] }));
+    const told = await import("../src/cloud/words/told.js");
+    for (const words of [TURKMEN, TURKMEN.toUpperCase(), TURKMEN.normalize("NFD")]) {
+      expect(await told.toldLanguage(words), words).toEqual({ untold: true });
+      expect(await told.ownWordsIn(words, ["tr"]), words).toBeUndefined();
+    }
+    expect(await told.toldLanguage(TURKISH)).toEqual({ told: "tr", whole: true });
+    expect(await told.ownWordsIn(TURKISH, ["tr"])).toBe("tr");
+  });
+
+  it("isn't told as Turkish in the apps' own Turkmen lines, by the libraries themselves", async () => {
+    const dir = new URL("../../app/strings/tk/", import.meta.url);
+    const lines = readdirSync(dir).filter((f) => f.endsWith(".json"))
+      .flatMap((f) => Object.values(JSON.parse(readFileSync(new URL(f, dir), "utf8")) as Record<string, unknown>))
+      .filter((l): l is string => typeof l === "string" && !/[{%]/.test(l) && (l.match(/\p{L}/gu)?.length ?? 0) >= TOLD_MIN_LETTERS);
+    expect(lines.length).toBeGreaterThan(400);
+    const turkish: string[] = [];
+    for (const l of lines) if ((await toldLanguage(l) as { told?: string }).told === "tr") turkish.push(l);
+    // What's left has neither letter in it.
+    expect(turkish.length, turkish.join("\n")).toBeLessThan(5);
+  }, 60_000);
+});
+
+// 26 Dec: loaded when the first sentence had to be read, the libraries kept its person waiting for 3.0 seconds on every new
+// copy of the server. They're loaded as a copy starts, before its first call, in eld's small size.
 describe("when the two libraries are loaded", () => {
   const SENTENCE = "Bitte prüfe jede neue Rechnung heute und sag mir, wer noch nicht bezahlt hat.";
   const fresh = async (eld: (original: () => Promise<unknown>) => Promise<unknown>) => {
     vi.resetModules();
-    vi.doMock("eld/medium", eld as never);
+    vi.doMock("eld/small", eld as never);
     return import("../src/cloud/words/told.js");
   };
-  afterEach(() => { vi.doUnmock("eld/medium"); vi.resetModules(); vi.restoreAllMocks(); });
+  /** The server's file, run as Lambda runs it when a copy starts: with its streaming global there. */
+  const started = () => {
+    vi.stubGlobal("awslambda", { streamifyResponse: (h: unknown) => h });
+    return import("../src/cloud/lambda.js");
+  };
+  afterEach(() => { vi.doUnmock("eld/small"); vi.unstubAllGlobals(); vi.resetModules(); vi.restoreAllMocks(); });
 
-  it("loads nothing as the server starts, or for a short line, and loads once for every sentence after", async () => {
+  it("loads them as a copy of the server starts, before its first call, and never again for a sentence", async () => {
     let loads = 0;
     const lines: string[] = [];
     vi.spyOn(console, "log").mockImplementation((line: string) => { lines.push(String(line)); });
     const told = await fresh((original) => { loads++; return original(); });
-    await import("../src/cloud/handler.js");
-    expect(await told.toldLanguage("yes")).toEqual({ short: true });
-    expect(await told.ownWordsIn("7h30", ["en"])).toBeUndefined();
-    expect(loads, "before a sentence").toBe(0);
+    const { handler } = await started();
+    // The module whole is what Lambda waits for before it hands over a call: by now they're loaded, and read.
+    expect(handler).toEqual(expect.any(Function));
+    expect(lines.filter((l) => l.includes("language_library")), "loaded and read before the first call").toHaveLength(1);
     expect(await told.toldLanguage(SENTENCE)).toEqual({ told: "de", whole: true });
     expect(await told.ownWordsIn(SENTENCE, ["de"])).toBe("de");
     expect(loads, "once for all of them").toBe(1);
@@ -79,9 +117,10 @@ describe("when the two libraries are loaded", () => {
     expect(said).toEqual([{ event: "language_library", ms: expect.any(Number), mb_before: expect.any(Number), mb_after: expect.any(Number) }]);
   }, 60_000);
 
-  it("says that the language isn't known when a library can't be loaded, and never English", async () => {
+  it("starts the server when a library can't be loaded, says that the language isn't known, and never English", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const told = await fresh(async () => { throw new Error("no such file"); });
+    expect((await started()).handler).toEqual(expect.any(Function));
     for (const s of [SENTENCE, "Please check every new invoice today and tell me who hasn't paid."]) {
       expect(await told.toldLanguage(s), s).toEqual({ untold: true });
       expect(await told.ownWordsIn(s, ["en", "de"]), s).toBeUndefined();
