@@ -39,6 +39,14 @@ final class AppModel: ObservableObject {
     /// Apps whose sign-in ended, for a taf this person manages, as Home lists them (`reconnects`): the brief's "Sign in
     /// again", with its row in Needs you.
     @Published var reconnects: [Reconnect] = []
+    /// Questions that ran out (`ran_out` on Home), of the last week: none from a tafs cloud before them.
+    @Published private(set) var ranOut: [RanOut] = []
+    /// tafs cloud couldn't read them (`ran_out_unread`): never the same as none.
+    @Published private(set) var ranOutUnread = false
+    /// A press on a question that ran out that didn't go through, by its id, in the app's words.
+    @Published private(set) var ranOutErrors: [String: String] = [:]
+    /// What tafs cloud said of one that was over already (answered elsewhere, or a week old), above the rest, till the next press.
+    @Published private(set) var ranOutNote: String?
     /// planque's live sign-in view, open now (Sign in again); nil when none is.
     @Published var siteSignInView: SiteSignInView?
     /// What went wrong on a sign-in item or row, by its id, in words: a view planque didn't give, a Later or a Skip refused.
@@ -872,7 +880,7 @@ final class AppModel: ObservableObject {
             cardUnitExceptions = []; dismissingCardUnits = []; setupContextTafID = nil; homeNeedsYou = nil; homeHeadline = nil
             homeLabels = []; homeLabelsAll = nil; listLabel = nil
             yourSteps = []; answeredSteps = []; answeringSteps = []; requestedStep = nil; answeredStillCounted = 0; coachWaitingListed = []; repliesWaiting = []
-            signInNeeds = []; reconnects = []; siteSignInView = nil; signInProblem = [:]; unusedRefused = [:]
+            signInNeeds = []; reconnects = []; ranOut = []; ranOutUnread = false; ranOutErrors = [:]; ranOutNote = nil; siteSignInView = nil; signInProblem = [:]; unusedRefused = [:]
             coachWaitingClear = nil; settingAside = []; setAsideChats = []
             haltErrors = [:]
             alertsOffered = false
@@ -2390,6 +2398,57 @@ final class AppModel: ObservableObject {
         requestedTafPage = TafPageRequest(taf: id, page: .chat)
     }
 
+    /// Do it now on a question that ran out (`POST …/holds/{id}/again`): the person's own message to its taf, in a chat of its
+    /// own, to do that one piece of work with what's true now. It answers nothing and approves nothing: KIFF decides each call
+    /// anew. The row goes, and the taf's page opens on its chat. One tafs cloud says is over (409) goes too, in its words.
+    func ranOutDoItNow(_ r: RanOut) async {
+        ranOutErrors[r.id] = nil
+        ranOutNote = nil
+        let gen = accountGeneration
+        do {
+            _ = try await cloud.ranOutAgain(taf: r.taf.id, id: r.id)
+            guard gen == accountGeneration else { return }
+            ranOut.removeAll { $0.id == r.id }
+            if let id = cloudTafs.first(where: { $0.value.id == r.taf.id }).flatMap({ holderIDs[$0.key] }) {
+                requestedTab = .tafs
+                requestedTafPage = TafPageRequest(taf: id, page: .chat)
+                await loadChat(id)
+            }
+        } catch let e as TafsCloud.CloudError where e.status == 409 {
+            guard gen == accountGeneration else { return }
+            ranOutOver(r, words: e.words)
+        } catch {
+            guard gen == accountGeneration else { return }
+            ranOutErrors[r.id] = Words.Common.didntGoThrough(what: r.title, why: error.localizedDescription)
+        }
+    }
+
+    /// Leave it on a question that ran out (`POST …/leave`): set aside, once for the whole account; the row goes. One tafs
+    /// cloud says is over goes too.
+    func ranOutLeave(_ r: RanOut) async {
+        ranOutErrors[r.id] = nil
+        ranOutNote = nil
+        let gen = accountGeneration
+        do {
+            try await cloud.ranOutLeave(taf: r.taf.id, id: r.id)
+            guard gen == accountGeneration else { return }
+            ranOut.removeAll { $0.id == r.id }
+        } catch let e as TafsCloud.CloudError where e.status == 409 {
+            guard gen == accountGeneration else { return }
+            ranOutOver(r, words: e.words)
+        } catch {
+            guard gen == accountGeneration else { return }
+            ranOutErrors[r.id] = Words.Common.didntGoThrough(what: r.title, why: error.localizedDescription)
+        }
+    }
+
+    /// A question that ran out and is over already (another device answered it, or it's a week old): it goes, and what tafs
+    /// cloud said of it stands above the rest till the next press.
+    private func ranOutOver(_ r: RanOut, words: String?) {
+        ranOut.removeAll { $0.id == r.id }
+        ranOutNote = words.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+    }
+
     /// Opens where a tapped alert points.
     func open(_ destination: String) {
         switch destination {
@@ -3250,6 +3309,8 @@ final class AppModel: ObservableObject {
         homeNeedsYou = home.needsYou
         signInNeeds = home.signIns?.items ?? []
         reconnects = home.reconnects?.items ?? []
+        ranOut = home.ranOut?.items ?? []
+        ranOutUnread = home.ranOutUnread?.value ?? false
         homeHeadline = home.headlineWords
         homeLabels = home.labels?.items ?? []
         homeLabelsAll = home.labelsWords?.all

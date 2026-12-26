@@ -3967,6 +3967,16 @@ enum Words {
         static var removed: String { Words.line("mission.removed") }
     }
     enum NeedsYou {
+        /// A question that ran out (docs/api.md): what it was, that nothing was done, Do it now and Leave it.
+        enum RanOut {
+            static var label: String { Words.line("needs_you.ran_out.label") }
+            static func asked(time: String) -> String { Words.line("needs_you.ran_out.asked", time) }
+            static func ranOut(time: String) -> String { Words.line("needs_you.ran_out.ran_out", time) }
+            static var nothingPaid: String { Words.line("needs_you.ran_out.nothing_paid") }
+            static var nothingDone: String { Words.line("needs_you.ran_out.nothing_done") }
+            static var doItNow: String { Words.line("needs_you.ran_out.do_it_now") }
+            static var leaveIt: String { Words.line("needs_you.ran_out.leave_it") }
+        }
         /// A taf
         static var aTaf: String { Words.line("needs_you.a_taf") }
         /// Allow this from now on
