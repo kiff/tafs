@@ -2611,7 +2611,9 @@ final class SetupTests: XCTestCase {
 
         let file = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
-        XCTAssertTrue(file.contains("guard polls < setupPollBudget || cardWaitsOnItsGrant || setupThread.steering?.waits == true else { continue }"))
+        XCTAssertTrue(file.contains("guard polls < setupPollBudget || cardWaitsOnItsGrant || steered else { continue }"))
+        XCTAssertTrue(file.contains("let steered = steeredSince.map { clock().timeIntervalSince($0) < chatFollowLimit } ?? false"),
+                      "a held message keeps Coach's thread read past its budget for a bounded time only")
         Keychain.delete(AppModel.planqueAccount)
     }
 

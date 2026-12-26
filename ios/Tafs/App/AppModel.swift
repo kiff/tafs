@@ -8341,7 +8341,9 @@ final class AppModel: ObservableObject {
             let start = since ?? clock()
             since = start
             let elapsed = clock().timeIntervalSince(start)
-            guard elapsed < chatFollowLimit || steered else {
+            // Bounded, a message the run holds too: 31 minutes from when it's followed, then nothing more is read until the
+            // chat is opened again, which reads it at once and starts over (docs/scale.md).
+            guard elapsed < chatFollowLimit else {
                 try? await Task.sleep(nanoseconds: chatIdleTick)
                 continue
             }
@@ -12111,6 +12113,9 @@ final class AppModel: ObservableObject {
         await loadSetup()
         var lastOwner: String?
         var polls = 0
+        // When a message the run holds was first seen waiting: past the read budget, it's read for chatFollowLimit from then,
+        // and no longer (docs/scale.md).
+        var steeredSince: Date?
         while !Task.isCancelled {
             // While Setup works, soon after it writes, then slower as the reads go on (never every second for long), with jitter. A card
             // waiting on its grant keeps the base pace: it's read only while it waits, and says so after a minute.
@@ -12125,8 +12130,11 @@ final class AppModel: ObservableObject {
             if mine != lastOwner { lastOwner = mine; polls = 0 }
             // A card whose grant planque hasn't listed yet, or whose Card KIFF hasn't given, keeps the thread
             // read, so both are read again and the card leaves "Reading…", however long ago the owner last wrote.
-            // A message the run holds unread is answered later: the thread is read past the budget while it waits.
-            guard polls < setupPollBudget || cardWaitsOnItsGrant || setupThread.steering?.waits == true else { continue }
+            // A message the run holds unread is answered later: the thread is read past the budget while it waits, for a
+            // bounded time from when it was first seen waiting.
+            if setupThread.steering?.waits == true { steeredSince = steeredSince ?? clock() } else { steeredSince = nil }
+            let steered = steeredSince.map { clock().timeIntervalSince($0) < chatFollowLimit } ?? false
+            guard polls < setupPollBudget || cardWaitsOnItsGrant || steered else { continue }
             polls += 1
             await loadSetupThread()
         }

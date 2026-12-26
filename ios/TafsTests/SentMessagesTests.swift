@@ -54,7 +54,8 @@ final class SentMessagesTests: XCTestCase {
             .appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
         XCTAssertTrue(model.contains("guard mode == .kiff, awaitingReply(tafID) || chatThinking(tafID) || resultToCome(tafID) || steered else {"),
                       "a taf's chat is followed while its steering waits")
-        XCTAssertTrue(model.contains("guard elapsed < chatFollowLimit || steered else {"), "past the follow's limit too")
+        XCTAssertTrue(model.contains("guard elapsed < chatFollowLimit else {"), "bounded: past the follow's limit, nothing more is read")
+        XCTAssertFalse(model.contains("chatFollowLimit || steered"), "a held message never reads past the limit")
     }
 
     /// The "…" after a message ends once the run holds it unread, in both chats: its own row says it'll be read, so the dots
