@@ -1,4 +1,4 @@
-import type { eld as Eld } from "eld/medium";
+import type { eld as Eld } from "eld/small";
 import type { franc as Franc, francAll as FrancAll } from "franc";
 import { errorKind } from "../logsafe.js";
 
@@ -13,17 +13,21 @@ interface Readers { eld: typeof Eld; franc: typeof Franc; francAll: typeof Franc
 let readers: Promise<Readers | undefined> | undefined;
 
 /**
- * The two libraries, loaded when the first sentence has to be read, and kept from then on: eld's data takes 156 MB, and a
- * copy of the server that never reads a sentence doesn't carry it (26 Dec: every copy stood at 493 of its 512 MB). Never
- * imported at the top of a file. Undefined when they can't be loaded, for as long as this copy lives, since a module that
- * failed isn't run again: the language is then not known, and never taken for English.
+ * The two libraries, loaded once and kept. The server loads them as a copy starts (lambda.ts), before its first call:
+ * loaded at the first sentence, somebody waited 3.0 seconds for them, since a call has a part of a processor and a start a
+ * whole one; and begun beside a call's reads, those reads stand still for as long as the load computes. eld in its small
+ * size: it reads our own sentences as the medium one does (0.55% and 0.54% wrong of 25,948 lines of 20 to 39 letters, 0.15%
+ * of 24,734 longer ones), for some 80 MB less (26 Dec: with the medium one every copy stood at 493 of its 512 MB). Never
+ * imported at the top of a file, so a library that can't be loaded never keeps the server from starting: undefined then,
+ * for as long as this copy lives, since a module that failed isn't run again. The language is then not known, and never
+ * taken for English.
  */
-function loadReaders(): Promise<Readers | undefined> {
+export function loadReaders(): Promise<Readers | undefined> {
   return readers ??= (async () => {
     const mb = () => Math.round(process.memoryUsage().rss / 1024 / 1024);
     const from = Date.now(), before = mb();
     try {
-      const [{ eld }, { franc, francAll }] = await Promise.all([import("eld/medium"), import("franc")]);
+      const [{ eld }, { franc, francAll }] = await Promise.all([import("eld/small"), import("franc")]);
       // Read once here: a library that loads and can't read is one that couldn't be loaded.
       eld.detect("hello").isReliable();
       franc("hello");
@@ -58,6 +62,17 @@ const FROM_ISO3: Record<string, string> = {
 /** Close pairs the two can't be trusted to tell apart, never named (Croatian, Serbian, Bosnian; Indonesian, Malay). */
 const NEVER_TOLD = new Set(["hr", "sr", "bs", "id", "ms"]);
 
+/**
+ * Two letters that Turkish doesn't have, and Turkmen has in nearly every sentence (of our lines of 40 letters or more, in
+ * 647 of 656, and in none of 647 Turkish ones). eld doesn't know Turkmen: it takes it for Turkish, and is sure of it.
+ */
+const NOT_TURKISH = /[ýň]/iu;
+
+/** Whether eld's answer may name the language of these words. */
+function nameable(lang: string, words: string): boolean {
+  return !!TOLD_NAMES[lang] && !NEVER_TOLD.has(lang) && !(lang === "tr" && NOT_TURKISH.test(words.normalize("NFC")));
+}
+
 /** Each language this tells, by its name in English, as the lines to Coach and the tafs are written. */
 export const TOLD_NAMES: Readonly<Record<string, string>> = {
   en: "English", de: "German", fr: "French", es: "Spanish", it: "Italian", pt: "Portuguese", nl: "Dutch", pl: "Polish",
@@ -89,7 +104,7 @@ const BOTH_SURE_WHEN_SHORT = new Set(["tr", "bg", "hi"]);
 function paragraphTold(by: Readers, p: string): string | undefined {
   const byEld = by.eld.detect(p);
   const lang = byEld.language;
-  if (!byEld.isReliable() || !TOLD_NAMES[lang] || NEVER_TOLD.has(lang)) return undefined;
+  if (!byEld.isReliable() || !nameable(lang, p)) return undefined;
   if (FROM_ISO3[by.franc(p)] === lang) return lang;
   return letters(p) < TOLD_MIN_LETTERS && !BOTH_SURE_WHEN_SHORT.has(lang) && francFirstThree(by, p).includes(lang) ? lang : undefined;
 }
@@ -119,7 +134,7 @@ export async function ownWordsIn(words: string, known: readonly (string | undefi
     const byEld = by.eld.detect(p);
     const lang = byEld.language;
     const eldSure = byEld.isReliable();
-    const reads = !!lang && known.includes(lang) && !!TOLD_NAMES[lang] && !NEVER_TOLD.has(lang) && (eldSure || francFirstThree(by, p).includes(lang));
+    const reads = !!lang && known.includes(lang) && nameable(lang, p) && (eldSure || francFirstThree(by, p).includes(lang));
     return { lang, eldSure, reads, n: letters(p) };
   });
   for (const lang of new Set(read.filter((r) => r.reads).map((r) => r.lang))) {
