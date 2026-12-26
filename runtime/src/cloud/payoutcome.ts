@@ -69,9 +69,11 @@ export const PAY_ENDED_CHANGED: ReadonlySet<string> = new Set(["checkout_differs
 export function payViewOf(view: PayView | undefined): PayView | undefined {
   if (!view || typeof view !== "object" || !PAY_STATUSES.has(view.status)) return undefined;
   if (view.money !== undefined && view.money !== null && !PAY_MONEY.has(view.money)) return undefined;
-  const { ended, ...rest } = view;
+  const { ended, paid, ...rest } = view;
   const step = view.status === "refused_by_tool" && typeof ended === "string" && PAY_ENDED.has(ended) ? ended : undefined;
-  return { ...rest, asked: view.asked === true, money: view.money ?? undefined, ...(step ? { ended: step } : {}) };
+  // What was paid stands only beside a captured pay, and only as an object: paidLine checks each of its fields.
+  const kept = view.money === "captured" && paid && typeof paid === "object" ? paid : undefined;
+  return { ...rest, asked: view.asked === true, money: view.money ?? undefined, ...(step ? { ended: step } : {}), ...(kept ? { paid: kept } : {}) };
 }
 
 /** Whether this sweep reads a pay whose run ended ageMs ago: every sweep from +4 minutes, for a day. */
@@ -820,7 +822,7 @@ export const PAY_PAID_LINES: Partial<Record<Lang, { captured: string; settled: s
 };
 
 /** What KIFF says was paid, beside `money: "captured"` (kiff/agents' pay view): the amount in the currency's smallest unit. */
-export type Paid = { amount: number; scale: number; currency: string; shop: string };
+export type Paid = NonNullable<PayView["paid"]>;
 
 /**
  * A captured pay's line with what was paid, in the person's language, or undefined where KIFF said nothing usable, so that

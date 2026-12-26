@@ -213,6 +213,30 @@ describe("the pays sweep", () => {
     expect([w.read, w.started, w.pushed]).toEqual([[], [], []]);
   });
 
+  it("says what was paid, the shop and the sum, in the chat alone, where KIFF says it whole beside a captured pay", async () => {
+    const paid = { amount: 250, scale: 2, currency: "EUR", shop: "Test Pens" };
+    const w = sweepWorld({ taf: { ownerLang: "de" } });
+    w.pays.set("inv_1", { ...view({ status: "done", money: "captured" }), paid });
+    expect((await sweepPays(w.deps)).map((s) => s.line)).toEqual(["captured"]);
+    expect(payLineIn(w.started[0]!.input)).toBe("Gekauft: \u2068Test Pens\u2069 hat die Bestellung angenommen, und die Zahlung ist durchgegangen. Betrag: 2,50\u00a0€.");
+    // The push names neither: it's the same as with no paid at all.
+    const body = JSON.stringify(w.pushed);
+    expect(body).not.toContain("Test Pens");
+    expect(body).not.toMatch(/2,50|2\.50|€/);
+  });
+
+  it("says today's line where KIFF's paid isn't whole, and never what was paid beside a pay only authorized", async () => {
+    const half = sweepWorld();
+    half.pays.set("inv_1", { ...view({ status: "done", money: "captured" }), paid: { amount: 250, scale: 2, currency: "EUR", shop: "" } });
+    await sweepPays(half.deps);
+    expect(payLineIn(half.started[0]!.input)).toBe(payLine("captured", "shop.example", "en"));
+    const auth = sweepWorld();
+    auth.pays.set("inv_1", { ...view({ status: "done", money: "authorized" }), paid: { amount: 250, scale: 2, currency: "EUR", shop: "Test Pens" } });
+    expect((await sweepPays(auth.deps)).map((s) => s.line)).toEqual(["authorized"]);
+    expect(payLineIn(auth.started[0]!.input)).toBe(payLine("authorized", "shop.example", "en"));
+    expect(payViewOf({ ...view({ status: "done", money: "authorized" }), paid: { amount: 1, scale: 0, currency: "EUR", shop: "x" } })?.paid).toBeUndefined();
+  });
+
   it("says a done pay once, in its own chat with no tool, with a push that names no amount and no shop", async () => {
     const w = sweepWorld();
     w.pays.set("inv_1", view({ status: "done", money: "captured" }));
