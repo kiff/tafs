@@ -2976,16 +2976,12 @@ async function handsOffRefused(ask: ApprovalAsk, ctx: DecideContext): Promise<De
   if (!live) return { outcome: "read_again", note: W.cardsUnread, code: "hands_off_unread" };
   const unknown = ids.length > HANDS_OFF_MAX || new Set(ids).size !== ids.length || ids.some((id) => !live.some((t) => t.id === id));
   if (unknown) return { outcome: "answered", answer: `failed: ${handsOffRefusedLine(live)}`, note: W.handsOffRefused, code: "hands_off_unknown" };
-  const shown = (await ctx.store.get(handsOffShownKey(ctx.tenant, ctx.taf, ctx.component)).catch(() => undefined)) as { hands_off?: unknown; words?: unknown } | undefined;
+  const shown = (await ctx.store.get(handsOffShownKey(ctx.tenant, ctx.taf, ctx.component)).catch(() => undefined)) as Drawn | undefined;
   // A line too long for the apps to draw whole is never approved: the owner would sign one cut short. Coach names fewer.
   // When the taf works stands before it, and takes its room first (markSigns).
   const line = W.handsOff(ids.map((id) => live.find((t) => t.id === id)!.name));
   const hour = typeof shown?.words === "string" ? shown.words.length + 1 : 0;
   if (line.length > HANDS_OFF_WORDS_MAX - hour) return { outcome: "answered", answer: `failed: ${handsOffRefusedLine(live)}${hour ? ` ${HANDS_OFF_NO_ROOM}` : ""}`, note: W.handsOffRefused, code: "hands_off_long" };
-  // The owner approves a hand-off only once the card's read drew its whole line for them (markHandsOff): a read with no
-  // signs, or none yet, drew nothing, so the card is read again, never approved over words never shown.
-  const drawn = Array.isArray(shown?.hands_off) ? shown!.hands_off as unknown[] : [];
-  if (!sameHandsOff(drawn, ids)) return { outcome: "read_again", note: W.cardsUnread, code: "hands_off_unread" };
   return undefined;
 }
 
@@ -3032,7 +3028,8 @@ function comes(once: string, zone: string, now: Date): boolean {
  * from the draft reads it here (handler.ts handsOffAt), whether or not the phone's report ever comes. The write failing gives
  * no ask, so nothing is signed that tafs cloud doesn't hold. The first ask of a draft fixes its hand-off, since its phone may
  * still sign it: a later card of that draft naming another is refused. A connection alone approves no Cards and keeps none.
- * A draft KIFF issued is "already approved" only with the hand-off it was signed with.
+ * A draft KIFF issued is "already approved" only with the hand-off it was signed with. A yes that comes from another device
+ * is held the same way, whether that device's person tapped here first or not.
  *
  * The timetable goes the same way (`once` or `cron`), and only as the card's read drew it for the owner (markSigns): the taf
  * is made at that hour, in that zone, or not at all (makeTaf). A card that says none says that its taf starts nothing by
@@ -3040,19 +3037,34 @@ function comes(once: string, zone: string, now: Date): boolean {
  */
 export async function keepHandsOff(ask: Pick<ApprovalAsk, "draft" | "card">, ctx: DecideContext, decision: Decision): Promise<Decision> {
   if (!ask.card || !ask.draft) return decision;
-  const signs = decision.outcome === "sign" && decision.ask.step !== "connect";
-  if (!signs && !(decision.outcome === "answered" && decision.code === "already_approved")) return decision;
+  // Each answer that sends its person on to a yes: here, or on their phone (PHONE_ONLY).
+  const asks = decision.outcome === "sign" || (decision.outcome === "read_again" && decision.code === PHONE_ONLY);
+  if (!asks && !(decision.outcome === "answered" && decision.code === "already_approved")) return decision;
   const named = ask.card.hands_off ?? [];
   const key = approvedHandsOffKey(ctx.tenant, ask.draft);
   const time = ask.card.draft === ask.draft ? ask.card.works : undefined;
-  const shown = time && (await ctx.store.get(handsOffShownKey(ctx.tenant, ctx.taf, ctx.component)).catch(() => undefined)) as { zone?: unknown } | undefined;
+  const shown = time || named.length ? (await ctx.store.get(handsOffShownKey(ctx.tenant, ctx.taf, ctx.component)).catch(() => undefined)) as Drawn | undefined : undefined;
   const drawn = time && typeof shown?.zone === "string" && sameTime(cardTimeOf(shown), time) ? { ...time, zone: shown.zone } : undefined;
+  const drew = sameHandsOff(Array.isArray(shown?.hands_off) ? shown.hands_off : [], named);
   const until = new Date(ctx.now.getTime() + APPROVED_DRAFT_KEPT_MS);
   const W = approvalWords(ctx.lang);
+  // The owner approves a hand-off only once the card's read drew its whole line for them (markHandsOff): a read with no
+  // signs, or none yet, drew nothing, so the card is read again, never approved over words never shown.
+  if (asks && named.length && !drew) return { outcome: "read_again", note: W.cardsUnread, code: "hands_off_unread" };
+  const signs = asks && !(decision.outcome === "sign" && decision.ask.step === "connect");
+  if (asks && !signs) return decision;
   if (signs && time && !drawn) return { outcome: "read_again", note: W.cardsUnread, code: "time_unread" };
   if (signs && drawn?.once && !comes(drawn.once, drawn.zone, ctx.now)) return { outcome: "answered", answer: `failed: ${CARD_TIME_PASSED}`, note: W.timePassed, code: "time_passed" };
   if (signs && await ctx.store.putAt(key, { hands_off: named, ...drawn, at: ctx.now.toISOString() }, until, 0)) return decision;
-  const kept = (await ctx.store.get(key)) as { hands_off?: unknown } | undefined;
+  let kept = (await ctx.store.get(key)) as { hands_off?: unknown } | undefined;
+  // Approved with nothing kept: its yes came from a device that never passed here, as a computer that asks the phone at once.
+  // What this card had drawn while the draft waited (Drawn) is what was approved. A draft that another replaced was never
+  // itself signed, so nothing its card said was.
+  if (!signs && !kept && shown?.draft === ask.draft && drew && (!time || drawn)
+    && !(await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now))?.replacedBy) {
+    if (await ctx.store.putAt(key, { hands_off: named, ...drawn, at: ctx.now.toISOString() }, until, 0)) return decision;
+    kept = (await ctx.store.get(key)) as { hands_off?: unknown } | undefined;
+  }
   const not = (fixed: string, approved: string, what: string): Decision => signs ? { outcome: "answered", answer: `failed: ${fixed}`, note: W.outOfDate, code: `${what}_fixed` }
     : { outcome: "answered", answer: `failed: ${approved}`, note: W.alreadyApproved, code: `${what}_approved`, ...(decision.outcome === "answered" && decision.connection ? { connection: decision.connection } : {}) };
   if (!sameHandsOff(Array.isArray(kept?.hands_off) ? kept.hands_off : [], named)) return not(HANDS_OFF_FIXED, HANDS_OFF_APPROVED, "hands_off");
@@ -3064,7 +3076,11 @@ export async function keepHandsOff(ask: Pick<ApprovalAsk, "draft" | "card">, ctx
   return decision;
 }
 
-/** What a card's read drew for its hand-off (markHandsOff): the list the owner read, whole, before they signed. */
+/**
+ * What a card's read drew (markSigns): its hand-off, the list the owner read whole, and when it said the taf works. `draft` is
+ * the one that waited for its yes at that read, so what stands here was drawn before the yes and never after it.
+ */
+interface Drawn { hands_off?: unknown; words?: unknown; zone?: unknown; draft?: unknown }
 export const handsOffShownKey = (tenant: string, taf: string, component: string) => `${tenant}#hands-off-shown#${taf}#${component}`;
 
 /** KIFF's id of Setup's read Card on a connection (kiff/cloud SetupReadsCardID): one Card per grant, issued again whole. */

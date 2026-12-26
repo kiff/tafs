@@ -6043,22 +6043,24 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   // They come first, whole, the hour before the hand-off, and the words after keep their whole sentences within the cap. What a read
   // drew is kept for Approve, which takes a hand-off only once a read drew its whole line (handsOffRefused) and an hour only
   // once one said it (keepHandsOff). A read whose proof gave no signs drew none, and clears it; one with no proof is a device's
-  // that has no Approve, and leaves what the one that has it drew.
+  // that has no Approve, and leaves what the one that has it drew. Once KIFF issued the draft, what its card drew before that
+  // yes stands: a read after it neither writes it nor clears it, since a yes on another device may never have passed here.
   for (const c of components) {
-    const card = c.component as { type?: unknown; id?: unknown; hands_off?: unknown; hands_off_words?: unknown; signs?: { card: boolean; words?: string } } | undefined;
+    const card = c.component as { type?: unknown; id?: unknown; draft?: unknown; hands_off?: unknown; hands_off_words?: unknown; signs?: { card: boolean; words?: string } } | undefined;
     const hour = when.get(c), handsOff = card?.hands_off_words;
     if (card?.type !== "approval" || (typeof handsOff !== "string" && !hour)) continue;
     const { hands_off_words: _drawn, ...rest } = card;
     const key = typeof rest.id === "string" && deps.coach ? handsOffShownKey(me.tenantID, taf.id, rest.id) : undefined;
+    const draft = str(rest.draft), status = draft ? drafts.get(draft)?.draft?.status : undefined;
     if (!rest.signs) {
       c.component = rest as ThreadComponent["component"];
-      if (key && event.headers?.["planque-device-signature"]) await deps.coach!.remove(key).catch(() => undefined);
+      if (key && !issued(status) && event.headers?.["planque-device-signature"]) await deps.coach!.remove(key).catch(() => undefined);
       continue;
     }
     const line = [hour?.line, handsOff].filter(Boolean).join(" ");
     const after = sentencesWithin(rest.signs.words ?? "", HANDS_OFF_WORDS_MAX - line.length - 1, langOf(event));
-    c.component = { ...rest, signs: { ...rest.signs, words: after ? `${line} ${after}` : line } } as ThreadComponent["component"];
-    if (key) await deps.coach!.put(key, { hands_off: handsOff ? handsOffOf(rest.hands_off) : [], ...(hour ? { ...hour.time, zone: hour.zone, words: hour.line } : {}), at: nowOf(deps).toISOString() }, new Date(nowOf(deps).getTime() + APPROVED_DRAFT_KEPT_MS)).catch(() => undefined);
+    c.component = { ...rest, signs: { ...rest.signs, words: [line, after].filter(Boolean).join(" ") } } as ThreadComponent["component"];
+    if (key && (!draft || status === "draft")) await deps.coach!.put(key, { hands_off: handsOff ? handsOffOf(rest.hands_off) : [], ...(hour ? { ...hour.time, zone: hour.zone, words: hour.line } : {}), ...(draft ? { draft } : {}), at: nowOf(deps).toISOString() }, new Date(nowOf(deps).getTime() + APPROVED_DRAFT_KEPT_MS)).catch(() => undefined);
   }
   return waits;
 }
@@ -16803,10 +16805,10 @@ export function timedEnough(cron: string): boolean {
  * between the minutes it fires at, including the one across the hour, is at
  * least 15. Steps and lists are expanded first, so equivalent forms agree.
  */
-  if (fields.length !== 5) return false;
-  const mins = firesAt(fields[0]!, "minute");
 export function calmEnough(cron: string): boolean {
   const fields = cron.trim().split(/\s+/);
+  if (fields.length !== 5) return false;
+  const mins = firesAt(fields[0]!, "minute");
   if (!mins || mins.length === 0) return false;
   if (mins.length === 1) return true;
   for (let i = 1; i < mins.length; i++) if ((mins[i] ?? 0) - (mins[i - 1] ?? 0) < 15) return false;
