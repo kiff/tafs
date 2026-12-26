@@ -717,6 +717,11 @@ export interface Taf {
   /** Versions Coach withdrew, made by mistake: never listed, tried or switched to. */
   withdrawn?: number[];
   /**
+   * By version, the chat with Coach it was made in and whose chat that is: once it's live, that chat says so, and no
+   * other (tellCoachLive). A version made elsewhere, or from before this was kept, isn't listed.
+   */
+  madeIn?: Record<string, MadeIn>;
+  /**
    * The version each version was built on (makeVersion's base: the newest, tried or not, when it was made), by version:
    * what it carries of its own. A version from before this was kept isn't listed: what it was built on isn't known.
    */
@@ -1842,7 +1847,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const work = openWork(event, me, taf, deps);
     const handling = await chatHandling(event, me, taf, doors, deps, work);
     const lines = await chatLines(event, me, taf, doors, deps, work);
-    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working ?? waits ?? null, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(latest.ended ? { ended: latest.ended } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}), ...(handling ?? {}), ...(lines ? { chat_lines: lines } : {}) };
+    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working ?? waits ?? null, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(latest.ended ? { ended: latest.ended } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, [...drawn.keys()], deps)), ...(doors ? await openKnocks(me, taf, deps) : {}), ...(handling ?? {}), ...(lines ? { chat_lines: lines } : {}) };
   }
   if (parts.length === 5 && method === "GET" && action === "conversation") {
     // What waits in this chat goes now, if the taf is done in it: only this chat's.
@@ -1854,7 +1859,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, drawn, deps, langOf(event));
     const voice = await chatVoice(event, me, taf, access, deps);
-    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working ?? waits ?? null, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(latest.ended ? { ended: latest.ended } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)) };
+    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working ?? waits ?? null, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(latest.ended ? { ended: latest.ended } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, [parts[4] ?? ""], deps)) };
   }
   if (parts.length === 4 && method === "GET" && action === "chats") {
     return { chats: await chats(me, taf, deps), delete: deleteWords(langOf(event)) };
@@ -8238,6 +8243,12 @@ async function agreementIn(tenant: string, events: Parameters<typeof rulesAgreem
   return rulesAgreement(events, (b) => noticeAsServed(b, account));
 }
 
+/** Where a version was made (Taf.madeIn): a chat with Coach, and the person whose chat it is. */
+interface MadeIn { chat: string; by: string }
+
+/** How many versions keep where they were made: the newest ten. A version older than that is put live without its line. */
+const MADE_IN_KEPT = 10;
+
 /** What a person agreed for a version, kept with it (Taf.agreedBy). */
 interface AgreedFor { by: string; rules: CardRule[]; marks: RuleMark[]; /** Where what it buys is delivered, where they gave one for this taf. */ deliver_to?: CardAddress }
 
@@ -8281,8 +8292,12 @@ async function takesACall(me: KIFFIdentity, session: string, tool: string, deps:
 
 /** The record's agreements with version n's among them, the newest versions' alone (AGREED_KEPT). */
 function withAgreed(cur: Taf, n: number, agreed: AgreedFor): Record<string, AgreedFor> {
-  const all = { ...cur.agreedBy, [String(n)]: agreed };
-  return Object.fromEntries(Object.entries(all).sort(([a], [b]) => Number(b) - Number(a)).slice(0, AGREED_KEPT));
+  return newestOf({ ...cur.agreedBy, [String(n)]: agreed }, AGREED_KEPT);
+}
+
+/** What's kept by version, the newest `kept` versions' alone. */
+function newestOf<T>(byVersion: Record<string, T>, kept: number): Record<string, T> {
+  return Object.fromEntries(Object.entries(byVersion).sort(([a], [b]) => Number(b) - Number(a)).slice(0, kept));
 }
 
 /** Both tries to write the record lost to another writer: the version stands, and its Card's yes will be refused later. */
@@ -8439,6 +8454,7 @@ async function holdForApproval(me: KIFFIdentity, taf: Taf, w: ApprovalWaiting, t
     // The app's message went into the approval's run: sent again, it's answered from here (sentBefore).
     if (key) await keepKeyed(me, key, { steered: { run: out.id, session: out.session } }, deps);
     await dealWithUnread(me, taf, { run: out.id }, out.session, deps);
+    await chatShownTaken(me, taf, out.session, deps);
     return out;
   } catch (err) {
     // Another message under the app's id is the app's mistake, never a sign the approval is over.
@@ -8946,6 +8962,24 @@ async function withChatNotes(me: KIFFIdentity, session: string, text: string, de
   const at = text.lastIndexOf("\nThe owner says:");
   if (text.startsWith(COACH_LINES) && at >= 0) return `${text.slice(0, at)}\n${said.join("\n")}${text.slice(at)}`;
   return `${COACH_LINES}\n${said.join("\n")}\nThe owner says: ${text}`;
+}
+
+/**
+ * The person's words went into a chat's run at work: what tafs showed in that chat goes with them, as it does with a new
+ * message (withChatNotes), or it would stand under every later one. A note for Coach stays, for the chat's next message.
+ */
+async function chatShownTaken(me: KIFFIdentity, taf: Taf, session: string, deps: Deps): Promise<void> {
+  if (taf.job !== SETUP_JOB || !deps.coach) return;
+  const store = deps.coach, key = coachKeys.chatNotes(me.tenantID, me.subject, session);
+  try {
+    if (!((await store.get(key)) as CoachLine[] | undefined)?.some((l) => l?.said && !l.text)) return;
+    for (const line of await store.take(key) as CoachLine[]) {
+      // What's put back keeps its own period, never a new one.
+      if (line?.text) await store.appendKept(key, line, new Date((Date.parse(line.at ?? "") || nowOf(deps).getTime()) + TASK_KEPT_MS));
+    }
+  } catch (err) {
+    console.error("a chat's shown lines not taken:", errorKind(err));
+  }
 }
 
 /** A taf that can be given work at all: never Setup, never one being removed. */
@@ -10264,7 +10298,7 @@ function keepBothOf(v: unknown): string[] | undefined {
   return apps.length ? apps : undefined;
 }
 
-async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf: Taf, deps: Deps, event?: HTTPEvent, said?: NewWords, agreed?: AgreedFor, dial?: KnobSetting): Promise<{ version: number }> {
+async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf: Taf, deps: Deps, event?: HTTPEvent, said?: NewWords, agreed?: AgreedFor, dial?: KnobSetting, chat?: string): Promise<{ version: number }> {
   const note = str(body.note).trim();
   if (!note || note.length > VERSION_NOTE) throw new HTTPError(400, `say what changed in 1 to ${VERSION_NOTE} characters`);
   const notesSent = body.notes === undefined || body.notes === null ? undefined : str(body.notes).trim();
@@ -10402,7 +10436,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
       const howBy = how ? { ...(live !== undefined && cur.howBy?.[String(live)] === undefined ? { [String(live)]: cur.work?.instructions ?? "" } : {}), ...cur.howBy, [String(n)]: how } : undefined;
       // What its person wrote to Coach, with the live version's own kept too.
       const ownWordsBy = ownWords || cur.ownWords ? { ...(live !== undefined && cur.ownWords ? { [String(live)]: cur.ownWords } : {}), ...cur.ownWordsBy, ...(ownWords ? { [String(n)]: ownWords } : {}) } : undefined;
-      const next = { ...cur, ...(ownWordsBy ? { ownWordsBy } : {}), ...(agreed ? { agreedBy: withAgreed(cur, n, agreed) } : {}), ...(base ? { builtOn: { ...cur.builtOn, [String(n)]: base.n } } : {}), ...(rewords ? { rewords: [...new Set([...(cur.rewords ?? []), n])] } : {}), ...(howBy ? { howBy } : {}), ...(from ? { versionsFrom: { ...cur.versionsFrom, [from]: n } } : {}), ...(tryWith ? { tries: { ...cur.tries, [String(n)]: tryWith } } : {}), ...(summaries ? { summaries } : {}), ...(sourcesBy ? { sourcesBy } : {}), ...(browseBy ? { browseBy } : {}), ...(keepBoth ? { keepBothBy: { ...cur.keepBothBy, [String(n)]: keepBoth } } : {}), ...(dialed ? { knobs: { ...cur.knobs, [String(n)]: dialed } } : {}) };
+      const next = { ...cur, ...(ownWordsBy ? { ownWordsBy } : {}), ...(agreed ? { agreedBy: withAgreed(cur, n, agreed) } : {}), ...(chat ? { madeIn: newestOf({ ...cur.madeIn, [String(n)]: { chat, by: me.subject } }, MADE_IN_KEPT) } : {}), ...(base ? { builtOn: { ...cur.builtOn, [String(n)]: base.n } } : {}), ...(rewords ? { rewords: [...new Set([...(cur.rewords ?? []), n])] } : {}), ...(howBy ? { howBy } : {}), ...(from ? { versionsFrom: { ...cur.versionsFrom, [from]: n } } : {}), ...(tryWith ? { tries: { ...cur.tries, [String(n)]: tryWith } } : {}), ...(summaries ? { summaries } : {}), ...(sourcesBy ? { sourcesBy } : {}), ...(browseBy ? { browseBy } : {}), ...(keepBoth ? { keepBothBy: { ...cur.keepBothBy, [String(n)]: keepBoth } } : {}), ...(dialed ? { knobs: { ...cur.knobs, [String(n)]: dialed } } : {}) };
       written = await deps.tafs.putIf(me.tenantID, next, cur);
     }
     if (agreed && !written) agreementNotKept(taf, n);
@@ -11037,8 +11071,12 @@ async function finishInstall(me: Pick<KIFFIdentity, "tenantID" | "subject" | "ti
   // never its event as waiting for the owner's approval (as it once did).
   // The version is live whatever it does: a failure there is answered after Coach and the apps are told, as before.
   const also = live ? await live() : undefined;
-  await tellChange(me.tenantID, "taf", taf.id, deps);
-  await tellCoachLive(me, taf, n, deps, lang, also);
+  // The line first, then the apps: one that reads its chat at that word finds the line there.
+  try {
+    await tellCoachLive(me, taf, n, deps, lang, also);
+  } finally {
+    await tellChange(me.tenantID, "taf", taf.id, deps);
+  }
 }
 
 /**
@@ -11687,7 +11725,7 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
     ?? latest?.zone ?? await scheduleZone(me.tenantID, taf, deps);
   const words = settingWords({ wakes, busy, results, zone, ...(check ? { check } : {}) });
   const { version } = await makeVersion({ note: oneLine(`The dial: ${words.join("; ")}`, VERSION_NOTE) }, me, taf, deps, event, undefined, undefined,
-    { wakes, busy, results, zone, ...(what?.length ? { what } : {}), ...(why ? { why } : {}), ...(check ? { check } : {}) });
+    { wakes, busy, results, zone, ...(what?.length ? { what } : {}), ...(why ? { why } : {}), ...(check ? { check } : {}) }, session);
   return { version, words };
 }
 
@@ -11819,10 +11857,11 @@ async function applyKnob(me: Pick<KIFFIdentity, "tenantID" | "timeZone">, taf: T
 }
 
 /**
- * A version is live: the owner's Coach hears it on its next turn, and the app shows it in Coach's
- * chat at once, so an improvement's plan can end. Every install says so, Coach's version or not (an
- * Upgrade's, a dial's, going back), so Coach's view of what runs never goes stale; the line says
- * which, with the version's own note when Coach didn't make it (a phone test: an Upgrade's
+ * A version is live: the owner's Coach hears it on its next turn, in whichever chat, and the app shows it at once in the
+ * chat the version was made in, so an improvement's plan can end. No other chat shows it (26 Dec: "The change is on"
+ * stood in a chat where its person had just said no to another change), and a version no chat made shows none. Every
+ * install says so, Coach's version or not (an Upgrade's, a dial's, going back), so Coach's view of what runs never goes
+ * stale; the line says which, with the version's own note when Coach didn't make it (a phone test: an Upgrade's
  * version went live with no line, and Coach still read the one before as live). The chat's line is in the
  * language of the app that put it live, and Coach's stays in English. Best effort: the switch stands either way.
  */
@@ -11831,15 +11870,19 @@ async function tellCoachLive(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf
   const at = deps.now?.() ?? new Date();
   const does = taf.summaries?.[String(n)];
   let whose = ", the one you made";
-  if (!Object.values(taf.versionsFrom ?? {}).includes(n)) {
+  const made = taf.madeIn?.[String(n)];
+  if (!made && !Object.values(taf.versionsFrom ?? {}).includes(n)) {
     const note = await deps.agents.getVersion(me.tenantID, taf.id, n).then((v) => oneLine(v.version.note ?? "", LIVE_NOTE_MAX), () => "");
     whose = `, which you didn't make${note ? ` (its note: ${JSON.stringify(note)})` : ""}`;
   }
   const waits = await afterInstall(me.tenantID, taf, n, deps);
   const waiting = waits.show ? ` ${waits.next}: ${JSON.stringify(waits.show)}.` : "";
   const line = `[taf ${taf.name} version ${n} live] The owner installed version ${n}${whose}; it runs now.${does ? ` It does: ${JSON.stringify(does)}` : ""}${also ? ` ${also}` : ""}${waiting}`;
-  await deps.coach.appendKept(coachKeys.notes(me.tenantID, me.subject), { at: at.toISOString(), text: line, taf: taf.name, taf_id: taf.id, said: wordsIn(lang).change_is_on(taf.name) },
-    new Date(at.getTime() + TASK_KEPT_MS)).catch((err) => console.error(`coach line, ${taf.id} v${n}:`, errorKind(err)));
+  const about = { at: at.toISOString(), taf: taf.name, taf_id: taf.id }, until = new Date(at.getTime() + TASK_KEPT_MS);
+  const failed = (err: unknown) => console.error(`coach line, ${taf.id} v${n}:`, errorKind(err));
+  await deps.coach.appendKept(coachKeys.notes(me.tenantID, me.subject), { ...about, text: line }, until).catch(failed);
+  // Shown in its own chat alone, with nothing for Coach to read there: it has the line above.
+  if (made) await deps.coach.appendKept(coachKeys.chatNotes(me.tenantID, made.by, made.chat), { ...about, text: "", said: wordsIn(lang).change_is_on(taf.name) }, until).catch(failed);
 }
 
 /**
@@ -12612,6 +12655,7 @@ async function steer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): 
     const typed = saidOf(text);
     const out = await deps.agents.steerRun(me.tenantID, taf.id, run, lines.text(text), member(me), key, typed);
     if (key) await keepKeyed(me, key, { steered: { run: out.id, session: out.session } }, deps);
+    await chatShownTaken(me, taf, out.session, deps);
     // What this run doesn't read, tafs cloud deals with once it's over: its chat says to look.
     if (hold) {
       await dealWithUnread(me, taf, { run: out.id }, out.session, deps);
@@ -17616,7 +17660,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       // A place at a connected app, or another taf: the taf's next version carries it, as taf_dial makes one.
       if (taf.job === SETUP_JOB) throw new ToolRefusal("Setup has no results of its own");
       try {
-        const made = await dialVersion({ results: all }, { tenantID: call.tenant, subject: call.person?.subject ?? call.coach, apiKey: false, agentID: "", capabilities: [] }, taf, deps);
+        const made = await dialVersion({ results: all }, { tenantID: call.tenant, subject: call.person?.subject ?? call.coach, apiKey: false, agentID: "", capabilities: [] }, taf, deps, undefined, await coachChat(call, deps));
         return { taf: taf.name, taf_id: taf.id, version: made.version, words: made.words,
           next: `show {type: "knob", version: ${made.version}, taf_id: "${taf.id}"}, then version_install ${made.version}: the owner confirms it in tafs, and its answer names any card still to show` };
       } catch (err) {
@@ -19412,7 +19456,7 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
       ...(typeof want.owner_lang === "string" ? { owner_lang: want.owner_lang } : {}),
       ...(want.keep_both !== undefined ? { keep_both: want.keep_both } : {}),
       ...(want.once !== undefined ? { once: want.once } : {}), ...(want.cron !== undefined ? { cron: want.cron } : {}), ...(zone ? { timezone: zone } : {}),
-    }, me, taf, deps, undefined, words, agreed);
+    }, me, taf, deps, undefined, words, agreed, undefined, r.session);
     // A chat that had read what this one builds on knows this one too: it wrote it from there.
     if (hasRead) {
       const now = await deps.tafs.get(tenant, taf.id).then((t) => t && setupTexts(tenant, t, deps)).catch(() => undefined);
@@ -19897,14 +19941,18 @@ async function liveCoachLines(tenant: string, all: CoachLine[], deps: Deps): Pro
     : typeof l?.taf === "string" ? names.has(l.taf) || ids.has(l.taf) : true);
 }
 
-/** The lines about Coach's tasks it hasn't read, for the app to show in Coach's chat. */
-async function coachLines(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<{ coach_lines?: Array<{ at: string; taf: string; said: string; away?: true }> }> {
+/** The lines about Coach's tasks it hasn't read, for the app to show in Coach's chat, and those of the chats shown alone. */
+async function coachLines(me: KIFFIdentity, taf: Taf, chats: readonly string[], deps: Deps): Promise<{ coach_lines?: Array<{ at: string; taf: string; said: string; away?: true }> }> {
   if (taf.job !== SETUP_JOB || !deps.coach) return {};
-  const kept = await liveCoachLines(me.tenantID, ((await deps.coach.get(coachKeys.notes(me.tenantID, me.subject))) ?? []) as CoachLine[], deps);
+  const store = deps.coach;
+  const [all, ...own] = await Promise.all([coachKeys.notes(me.tenantID, me.subject), ...chats.map((chat) => coachKeys.chatNotes(me.tenantID, me.subject, chat))]
+    .map(async (key) => ((await store.get(key)) ?? []) as CoachLine[]));
+  const kept = await liveCoachLines(me.tenantID, [...(all ?? []), ...own.flat()], deps);
   // Away: kept while the owner was away, so the app gathers it into "While you were away" (kiff/tafs#210).
   // A line with nothing said is Coach's alone (a dropped first check): the app draws no empty line for it.
   const lines = (kept ?? []).filter((l): l is { at: string; taf: string; said: string; away?: boolean } =>
     typeof l.at === "string" && typeof l.taf === "string" && typeof l.said === "string" && l.said !== "")
+    .sort((a, b) => a.at.localeCompare(b.at))
     .map(({ at, taf, said, away }) => ({ at, taf, said, ...(away === true ? { away: true as const } : {}) }));
   return lines.length ? { coach_lines: lines } : {};
 }

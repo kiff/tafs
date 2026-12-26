@@ -3007,7 +3007,11 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
     const s = services();
     const w = await asked(s);
     w.agents.calls.length = 0;
+    // "The change is on." shown in this chat goes with their words, as it does with any message.
+    const notes = `t_acme#coach-chat-notes#u_ana#${w.stored.session}`;
+    await w.coach.append(notes, { at: NOW.toISOString(), taf: "Rae", taf_id: "taf-rae", text: "", said: "The change to Rae is on." }, new Date(NOW.getTime() + 3600_000));
     const sent = await w.call("POST", `/v1/tafs/${COACH}/messages`, { text: "Also post weekly, please" });
+    expect(await w.coach.get(notes)).toBeFalsy();
     expect(sent.status).toBe(200);
     expect(sent.body).toMatchObject({ run: w.stored.id, new_session: false, held: "approval" });
     expect(w.agents.calls).toContain(`steerRun ${COACH} ${w.stored.id}`);

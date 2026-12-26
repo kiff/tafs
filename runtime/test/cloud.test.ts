@@ -8099,7 +8099,8 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const live = (await lines()).at(-1)!;
     expect(live.text).toContain(`[taf Rae version ${n} live]`);
     expect(live.text).toContain(JSON.stringify([{ type: "app_event", taf_id: RAE, version: n, trigger: "trg_event_1" }, { type: "app_event", taf_id: RAE, version: n, trigger: "trg_event_2" }]));
-    expect(live.said).toBe("The change to Rae is on.");
+    // Set on its page, and not in a chat: no chat shows it.
+    expect(live.said).toBeUndefined();
     // A newer dial change shown with ?version= still says what the live version waits for.
     const next = await go("PUT", `/v1/tafs/${RAE}/knob`, { wakes: [hub], results: ["app"] });
     expect((await go("GET", `/v1/tafs/${RAE}/knob`, undefined, `version=${next.body.version}`)).body.waits_on_owner).toEqual(both);
@@ -8131,8 +8132,14 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       expect((await go("PUT", `/v1/tafs/${RAE}/knob`, { wakes: [mail], results: ["app"] })).body.version).toBe(2);
       expect((await go("POST", `/v1/tafs/${RAE}/versions/2/live`)).status, lang).toBe(200);
       const live = ((await coach.get("t_acme#coach-notes#u_ana")) as Array<{ text: string; said?: string }>).at(-1)!;
-      expect(live.said, lang).toBe(said);
+      // Set on its page, and not in a chat: Coach hears it, and no chat shows it.
+      expect(live.said, lang).toBeUndefined();
       expect(live.text, lang).toContain("[taf Rae version 2 live] The owner installed version 2");
+      // Made in a chat, that chat says it.
+      w.tafs.held.get(`t_acme#${RAE}`)!.madeIn = { "2": { chat: "sess_1", by: "u_ana" } };
+      expect((await go("POST", `/v1/tafs/${RAE}/versions/1/live`)).status, lang).toBe(200);
+      expect((await go("POST", `/v1/tafs/${RAE}/versions/2/live`)).status, lang).toBe(200);
+      expect(await coach.get("t_acme#coach-chat-notes#u_ana#sess_1"), lang).toEqual([expect.objectContaining({ said, text: "", taf_id: RAE })]);
     }
   });
 
@@ -12316,15 +12323,64 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(await send(`/v1/tafs/${RAE}/versions/${n}/live`)).toEqual({ live: n });
     const said = await lines();
     expect(said).toHaveLength(1);
-    expect(said[0]).toMatchObject({ taf: "Rae", said: "The change to Rae is on." });
+    expect(said[0]).toMatchObject({ taf: "Rae" });
     expect(said[0]!.text).toBe(`[taf Rae version ${n} live] The owner installed version ${n}, the one you made; it runs now. It does: "Offers a free month to customers who cancel."`);
     // Version 1 wasn't Coach's: going back says so, with that version's own note, so Coach never reads the last one it made as live.
     w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.n === 1)!.note = "Its rules were updated";
     expect(await send(`/v1/tafs/${RAE}/versions/1/live`)).toEqual({ live: 1 });
     const back = await lines();
     expect(back).toHaveLength(2);
-    expect(back[1]).toMatchObject({ taf: "Rae", said: "The change to Rae is on." });
+    expect(back[1]).toMatchObject({ taf: "Rae" });
     expect(back[1]!.text).toBe(`[taf Rae version 1 live] The owner installed version 1, which you didn't make (its note: "Its rules were updated"); it runs now.`);
+  });
+
+  // 26 Dec: "The change to … is on." stood in a chat where its person had just said no to another change.
+  it("says that a change is on in the chat it was made in, and in no other, while Coach reads it in whichever comes next", async () => {
+    const better = { type: "result", id: "better", taf: { agent: "rae", improves: RAE, note: "Offers a free month first" } };
+    const { w, note, answer, deps, run } = await paused(better);
+    w.agents.access.set("u_ana", { cards_manage: true });
+    const ana = { requester: { kind: "member", id: "u_ana" } as const, owner: "member:u_ana" };
+    // The run paused at the hand-off is of Ana's own chat, as each chat of hers is.
+    const mine = Object.assign(w.agents.runs.find((r) => r.id === run)!, { owner: "member:u_ana" });
+    w.agents.sessions.find((s) => s.id === mine.session)!.owner = "member:u_ana";
+    const [here, there] = [mine.session, (await w.agents.api.startRun("t_acme", COACH, "Something else", ana)).session];
+    await note();
+    const n = (answer() as { answer: { version: number } }).answer.version;
+    const send = async (method: string, path: string, body?: unknown) => JSON.parse((await handle({ rawPath: path, requestContext: { http: { method } }, ...(body ? { body: JSON.stringify(body) } : {}),
+      headers: { Authorization: "Bearer ana", ...removalSig(method, path), ...installSigned(method, path) } }, deps)).body);
+    const shown = async (chat: string) => ((await send("GET", `/v1/tafs/${COACH}/conversation${chat && `/${chat}`}`)).coach_lines ?? []).map((l: { said: string }) => l.said);
+    expect(await send("POST", `/v1/tafs/${RAE}/versions/${n}/live`)).toEqual({ live: n });
+    expect(await shown(there)).toEqual([]);
+    expect(await shown(here)).toEqual(["The change to Rae is on."]);
+    // The thread that shows every chat shows this one's line too.
+    expect(await shown("")).toEqual(["The change to Rae is on."]);
+    // No chat made version 1: going back to it is said in none, and Coach knows of both.
+    expect(await send("POST", `/v1/tafs/${RAE}/versions/1/live`)).toEqual({ live: 1 });
+    expect(await shown(here)).toEqual(["The change to Rae is on."]);
+    expect(await shown(there)).toEqual([]);
+    expect((await deps.coach.get("t_acme#coach-notes#u_ana") as Array<{ text: string }>).map((l) => l.text)).toEqual([expect.stringContaining(`version ${n} live]`), expect.stringContaining("version 1 live]")]);
+    // Words in the other chat take what Coach reads, and leave this chat's line where it is.
+    await send("POST", `/v1/tafs/${COACH}/messages`, { text: "Thanks", session: there });
+    expect(await deps.coach.get("t_acme#coach-notes#u_ana")).toBeUndefined();
+    expect(await shown(here)).toEqual(["The change to Rae is on."]);
+    // Its person's next words here take it, as they take any line; Coach reads nothing of it in them.
+    await send("POST", `/v1/tafs/${COACH}/messages`, { text: "Good", session: here });
+    expect(await shown(here)).toEqual([]);
+    expect(JSON.stringify([...w.agents.runs, ...w.agents.steeredKeys])).not.toContain("The change to Rae is on.");
+  });
+
+  it("keeps where a version was made for the newest ten alone", async () => {
+    const better = { type: "result", id: "better", taf: { agent: "rae", improves: RAE, note: "Offers a free month first" } };
+    const { w, note, answer } = await paused(better);
+    w.agents.access.set("u_ana", { cards_manage: true });
+    const old = Object.fromEntries(Array.from({ length: 10 }, (_, i) => [String(i - 9), { chat: "sess_old", by: "u_ana" }]));
+    w.tafs.held.get(`t_acme#${RAE}`)!.madeIn = old;
+    await note();
+    const n = (answer() as { answer: { version: number } }).answer.version;
+    const kept = w.tafs.held.get(`t_acme#${RAE}`)!.madeIn!;
+    expect(Object.keys(kept)).toHaveLength(10);
+    expect(kept[String(n)]).toEqual({ chat: expect.stringMatching(/^sess/), by: "u_ana" });
+    expect(kept["-9"]).toBeUndefined();
   });
 
   it("brings back a taf's job's line when going back to a version from before it had a summary", async () => {
