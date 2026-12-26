@@ -1,0 +1,10 @@
+{
+  "about": "GET /v1/me/suggestions on an account with no taf at work: they show, and why, in words. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "suggestions": {
+      "show": true,
+      "reason": "on",
+      "words": "Suggestions show in a new conversation with Coach until the account's first taf is live."
+    }
+  }
+}
