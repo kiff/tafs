@@ -287,6 +287,7 @@ export const lo: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` ຈາກ ${between.from} ຫາ ${between.to}` : ""}${codes.length ? ` ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `ເທື່ອດຽວ, ${day} ເວລາ ${time}`,
+  dial_at_setup: (on: string) => `ເທື່ອດຽວ ທັນທີທີ່ຕັ້ງຄ່າແລ້ວ: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `ທຸກ ${n} ນາທີ ຈາກ ${from} ຫາ ${to}${weekdays ? " ໃນວັນເຮັດວຽກ" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} ເວລາ ${t}`,
   dial_next: (t: string) => `, ຄັ້ງຕໍ່ໄປ ${t}`,

@@ -940,6 +940,7 @@ export const et: Words = {
   dial_weekly_at: (codes: string[], t: string) => `${cap(list(codes.map((c) => day(code(c), "long"))))} kell ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? ` kell ${between.from} kuni ${between.to}` : ""}${codes.length ? `, ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Üks kord, ${day} kell ${time}`,
+  dial_at_setup: (on: string) => `Üks kord, kohe pärast seadistamist: ${on}`,
   dial_wakes_door: "Ärkab oma uksel",
   dial_wakes_vendor: "Ärkab teenusepakkuja sündmusele",
   dial_checks: (operation: string, every: string) => `Kontrollib ${operation} ${every} ja töötab ainult uuel`,

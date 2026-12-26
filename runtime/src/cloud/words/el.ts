@@ -287,6 +287,7 @@ export const el: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` από ${between.from} έως ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Μία φορά, ${day}, στις ${time}`,
+  dial_at_setup: (on: string) => `Μία φορά, μόλις ολοκληρωθεί η ρύθμιση: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Κάθε ${n} λεπτά από ${from} έως ${to}${weekdays ? " τις καθημερινές" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} στις ${t}`,
   dial_next: (t: string) => `, επόμενη ${t}`,

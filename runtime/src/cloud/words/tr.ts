@@ -940,6 +940,7 @@ export const tr: Words = {
   dial_weekly_at: (codes: string[], t: string) => `${cap(list(codes.map((c) => day(code(c), "long"))))} saat ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? `, ${between.from} ile ${between.to} arasında` : ""}${codes.length ? `, ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Bir kez, ${day} saat ${time}`,
+  dial_at_setup: (on: string) => `Kurulur kurulmaz bir kez: ${on}`,
   dial_wakes_door: "Kendi kapısında uyanır",
   dial_wakes_vendor: "Bir sağlayıcının olayıyla uyanır",
   dial_checks: (operation: string, every: string) => `${operation} işlemini ${every} kontrol eder ve yalnızca yeni olanla ilgilenir`,
