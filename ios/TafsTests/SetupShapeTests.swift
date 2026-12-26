@@ -65,6 +65,31 @@ final class SetupShapeTests: XCTestCase {
         XCTAssertEqual(failed.steps.last?.state, .failed)
     }
 
+    /// A card Coach drew again for the same connection is history, not a step: the newer card is the step, one that had its yes
+    /// before it stays, done, and a ready taf never reads "1 of 2" for good. The four ways it goes (as Windows has them).
+    func testACardCoachDrewAgainIsNoStepOfItsOwn() throws {
+        var thread = SetupThread()
+        thread.messages = [TafsCloud.ChatMessage(at: at(0), from: .owner, text: "Refunds, please", session: "s1")]
+        thread.components = [
+            try shown(#"{"type":"approval","id":"first","grant":"g_01"}"#, 2),
+            try shown(#"{"type":"approval","id":"again","grant":"g_01"}"#, 9),
+        ]
+        XCTAssertTrue(thread.replaced("first"))
+        let grants = [try grant("pending")]
+        func steps(_ states: [String: AppModel.CardState], waiting: String?) -> [SetupShape.Step.State] {
+            SetupShape(thread: thread, grants: grants, drafts: [:], waiting: waiting, states: states).steps.map(\.state)
+        }
+        XCTAssertEqual(steps(["first": .needsYou, "again": .needsYou], waiting: "again"), [.needsYou], "nobody answered: one step, the newer")
+        XCTAssertEqual(steps(["first": .needsYou, "again": .done], waiting: nil), [.done], "only the newer approved: 1 of 1, done")
+        XCTAssertEqual(steps(["first": .declined, "again": .done], waiting: nil), [.done], "declined, then approved: the no is history")
+        XCTAssertEqual(steps(["first": .done, "again": .needsYou], waiting: "again"), [.done, .needsYou],
+                       "approved, then asked for more: the yes stays, done, and the newer needs them")
+        let model = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(model.contains("return setupCardState(c) == .needsYou && !setupThread.replaced(c.id)"),
+                      "a card drawn again is never the one waiting for its person")
+    }
+
     /// The tools: each grant the conversation names, once, with where it stands; a
     /// connected one lists what the taf calls through it.
     func testTheToolsWhereTheyStand() throws {

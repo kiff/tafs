@@ -12276,7 +12276,8 @@ final class AppModel: ObservableObject {
             guard !answered.contains(shown.ref) else { return false }
             switch c.type {
             case .approval:
-                return setupCardState(c) == .needsYou
+                // A card Coach drew again is history: never the one said to need its person.
+                return setupCardState(c) == .needsYou && !setupThread.replaced(c.id)
             case .signIn:
                 return setupCardState(c) == .needsYou && !wroteSince(shown.firstAt)
             default:
