@@ -6946,7 +6946,7 @@ final class AppModel: ObservableObject {
         switch result {
         case .success(let thread):
             // What the owner sent stays on screen until the thread has it (kiff/tafs#138, 48).
-            let (messages, waiting) = SentMessages.merge(thread.messages, sent: chatSent[tafID] ?? [], now: clock())
+            let (messages, waiting) = SentMessages.merge(thread.messages, sent: chatSent[tafID] ?? [], steering: thread.steering, now: clock())
             chatSent[tafID] = waiting.isEmpty ? nil : waiting
             chats[tafID] = messages
             chatErrors[tafID] = nil
@@ -11445,7 +11445,7 @@ final class AppModel: ObservableObject {
     /// tafs cloud's thread, with what the owner sent that it doesn't have yet, by the rule
     /// both chats share (SentMessages).
     private func withSent(_ thread: SetupThread) -> SetupThread {
-        let (messages, waiting) = SentMessages.merge(thread.messages, sent: setupSent, now: clock())
+        let (messages, waiting) = SentMessages.merge(thread.messages, sent: setupSent, steering: thread.steering, now: clock())
         setupSent = waiting
         var out = thread
         out.messages = messages

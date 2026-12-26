@@ -28,6 +28,20 @@ final class SentMessagesTests: XCTestCase {
         XCTAssertEqual(one.waiting.count, 1)
     }
 
+    /// Written while a card waits, a message comes back as the run's steering and not among the messages: the chat draws it
+    /// there, so the app's own copy goes, never shown twice; one steering doesn't hold stays, as before.
+    func testAMessageTheRunKeepsAsSteeringStandsOnce() {
+        let sent = [owner("Also the March ones", t0), owner("Thanks", t0.addingTimeInterval(1))]
+        let steering = TafsCloud.Steering(run: "run_2", status: "PAUSED", untaken: [.init(text: "Also the March ones", at: t0.addingTimeInterval(1))])
+        let merged = SentMessages.merge([], sent: sent, steering: steering, now: t0.addingTimeInterval(5))
+        XCTAssertEqual(merged.waiting.map(\.text), ["Thanks"], "the steered one is had; the other still waits")
+        XCTAssertEqual(merged.messages.map(\.text), ["Thanks"])
+        let held = TafsCloud.Steering(run: "run_2", status: "RUNNING", untaken: [], held: .init(text: "Thanks", at: t0.addingTimeInterval(2)))
+        XCTAssertTrue(SentMessages.merge([], sent: [sent[1]], steering: held, now: t0.addingTimeInterval(5)).waiting.isEmpty, "held to go next: had")
+        XCTAssertEqual(SentMessages.merge([], sent: [sent[1]], steering: steering, now: t0.addingTimeInterval(5)).waiting.count, 1,
+                       "steering with other words: still waits")
+    }
+
     func testAMessageTheThreadNeverGetsGoesAfterAWhile() {
         let gone = SentMessages.merge([], sent: [owner("Hola", t0)], now: t0.addingTimeInterval(SentMessages.kept + 1))
         XCTAssertTrue(gone.messages.isEmpty)
