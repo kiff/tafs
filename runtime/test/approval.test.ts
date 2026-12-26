@@ -1233,6 +1233,15 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(await unread.kept()).toBeUndefined();
     await unread.w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
     expect((await unread.ask()).body).toMatchObject({ outcome: "sign" });
+    // A computer with no key of its own polls the same chat and has no Approve: what the phone drew stays, and its yes goes on.
+    // A device whose read planque refused drew none of it, so its card is read again.
+    for (const [proof, down, outcome] of [["", undefined, "sign"], [PROOF, 403, "read_again"]] as const) {
+      const s = services(), two = await handOffWorld(s, { draft: "drf_1", once: DAY });
+      s.grantsDown = down;
+      await two.w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, { "planque-device-signature": proof }, "can=signs");
+      s.grantsDown = undefined;
+      expect((await two.ask()).body, String(outcome)).toMatchObject({ outcome });
+    }
     // A day that went by while the card waited, or that never comes, ends the card: Coach asks for another.
     for (const once of ["2025-01-14T09:00", "2027-02-30T09:00"]) {
       const gone = await handOffWorld(services(), { draft: "drf_1", once });
