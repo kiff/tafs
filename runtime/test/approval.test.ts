@@ -6,7 +6,7 @@ import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
-import { CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, AT_SETUP_ON_MAX, CARD_TIME_APPROVED, CARD_TIME_FIXED, CARD_TIME_LONG, CARD_TIME_PASSED, cardTimeOf, handsOffShownKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
+import { CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, AT_SETUP_ON_MAX, CARD_TIME_APPROVED, CARD_TIME_FIXED, cardTimeLong, FIRST_RUN_UNAPPROVED, FIRST_RUN_UNDRAWN, CARD_TIME_PASSED, cardTimeOf, handsOffShownKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, handle, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
@@ -1251,6 +1251,32 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     }
   });
 
+  it("a yes to a card that names a first run it can't say is answered back, and never taken for its hour alone", async () => {
+    const undrawn = [{ runs: true }, { runs: true, on: " ." }, { runs: true, on: "x".repeat(AT_SETUP_ON_MAX + 1) }, { runs: true, on: "a\u202eb" }, { runs: true, on: "this week's thank-you mails \u2764\ufe0f" }];
+    for (const card of [...undrawn.flatMap((at_setup) => [{ cron: WORKDAYS, at_setup }, { at_setup }]), { once: DAY, at_setup: FIRST_RUN }]) {
+      const say = JSON.stringify(card), one = await handOffWorld(services(), { draft: "drf_1", ...card });
+      expect(await codeSaid(one.ask), say).toBe("first_run_undrawn");
+      expect((one.w.told() as { answer?: string }).answer, say).toBe(`failed: ${FIRST_RUN_UNDRAWN}`);
+      expect(await one.kept(), say).toBeUndefined();
+      // Approved another way, with KIFF: the approval stands for the hour its card said, and Coach hears that nobody approved a first run.
+      const s = services();
+      const over = await handOffWorld(s, { draft: "drf_1", ...card });
+      s.drafts.drf_1 = { status: "confirmed", version: "v3", agent_id: "refunds-x" };
+      await over.ask();
+      expect((over.w.told() as { answer?: string }).answer, say).toBe(`failed: ${FIRST_RUN_UNAPPROVED}`);
+      expect(cardTimeOf(await over.kept()), say).toEqual(cardTimeOf({ ...card, at_setup: undefined }));
+    }
+    // A character is one, however it is written, and a closing stop is none; and a no, or nothing said, is signed as before.
+    for (const at_setup of [{ runs: true, on: "\u{1f4e6}".repeat(40) }, { runs: true, on: `${"x".repeat(AT_SETUP_ON_MAX)}.` }]) {
+      const fits = await handOffWorld(services(), { draft: "drf_1", at_setup });
+      expect((await fits.ask()).body).toMatchObject({ outcome: "sign" });
+      expect(cardTimeOf(await fits.kept())?.at_setup).toBeDefined();
+    }
+    for (const at_setup of [{ runs: false }, undefined]) {
+      expect((await (await handOffWorld(services(), { draft: "drf_1", cron: WORKDAYS, ...(at_setup ? { at_setup } : {}) })).ask()).body).toMatchObject({ outcome: "sign" });
+    }
+  });
+
   it("a card whose hour and first run can't both be read whole is never signed: Coach says it in fewer words", async () => {
     const long = "w".repeat(AT_SETUP_ON_MAX), said = (cron: string) => ({ draft: "drf_1", cron, suggested: true, at_setup: { runs: true, on: long, suggested: true } });
     // The zone's name gives way first, where the zone is the person's own.
@@ -1264,8 +1290,17 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const over = await handOffWorld(services(), said("0 9,11,13,15,17 * * 1-5"));
     expect(over.words.length).toBeGreaterThan(160);
     expect(await codeSaid(over.ask)).toBe("time_long");
-    expect((over.w.told() as { answer?: string }).answer).toBe(`failed: ${CARD_TIME_LONG}`);
+    const FEWER = "say what at_setup works on in fewer words or say no to it (runs: false)", RANGE = "write hours that follow each other as a range (9-17), or name fewer of them";
+    expect((over.w.told() as { answer?: string }).answer).toContain(`the card: ${FEWER}, or ${RANGE}, and show it again.`);
     expect(await over.kept()).toBeUndefined();
+    // With no first run on it, only its hours can be shorter; and as a range they are.
+    const hours = await handOffWorld(services(), { draft: "drf_1", cron: "0 8,9,10,11,12,13,14,15,16,17,18,19 * * 1,2,3,4,6", suggested: true }, { "Accept-Language": "es" });
+    expect(hours.words.length).toBeGreaterThan(160);
+    expect(await codeSaid(hours.ask)).toBe("time_long");
+    expect((hours.w.told() as { answer?: string }).answer).toBe(`failed: what this approval says of when the taf works is too long to be read whole on the card: ${RANGE}, and show it again.`);
+    const range = await handOffWorld(services(), { draft: "drf_1", cron: "0 8-19 * * 1,2,3,4,6", suggested: true }, { "Accept-Language": "es" });
+    expect(range.words.length).toBeLessThanOrEqual(160);
+    expect((await range.ask()).body).toMatchObject({ outcome: "sign" });
   });
 
   it("a card's hour is the person's own, where their chat is", async () => {
@@ -1302,7 +1337,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     await read();
     const refused = (await one.ask()).body as { answer?: string };
     expect(refused).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_hands_off_refused });
-    expect(refused.answer).toContain("name one taf, say what at_setup works on in fewer words or say no to it (runs: false), or ask the owner to give that taf a shorter name");
+    expect(refused.answer).toContain("beside it: name one taf, or ask the owner to give that taf a shorter name");
   });
 
   it("Approve keeps the hour the card said, and the draft keeps it: another hour needs a new draft", async () => {

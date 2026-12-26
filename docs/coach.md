@@ -1422,9 +1422,15 @@ refused, with what Coach can do. A timetable the dial has no closer words for re
 **Whether it also works as soon as it's set up** (`at_setup` beside `cron` or alone: `{runs: true, on}`, or `{runs: false}`). Its
 sentence follows the hour's, in the reader's language, with what that first run works on in Coach's words (`on`, one line of at
 most 60 characters): "Once as soon as it's set up: this week's payments." A no, or nothing said, draws no sentence, and nothing
-runs at the yes: a check then only notes where its list ends, so the first hour has what came since. A yes that doesn't say on
-what counts as nothing said, and a taf for one date works on that date alone. When the two sentences don't fit in 160 characters
-even without the zone's name, nobody signs them cut short: Coach is told to use fewer words (`time_long`).
+runs at the yes: a check then only notes where its list ends, so the first hour has what came since. A taf for one date works on
+that date alone. When the sentences don't fit in 160 characters even without the zone's name, nobody signs them cut short: Coach
+is told what this card can shorten, the first run's words, the hours, or both (`time_long`).
+
+**A card that names a first run it can't say isn't signed for its hour alone:** one with no words for what it works on, with more
+than 60 characters, with a character that draws nothing (an emoji's included, `HIDDEN` in `brand.ts`), or beside one date. Coach is
+answered back at the yes with how to say it, nothing is kept, and the same draft is shown again (`first_run_undrawn`). Where KIFF
+had issued the draft already, that approval stands for the hour, and Coach is told that nobody approved a first run. Coach's own
+tool refuses most of these before anybody sees the card; both read the same cases (`contracts/first-run-words.json`).
 
 The taf goes by what was approved, and never by a `first` its result's check names (`makeTaf`). Its first run is its schedule
 fired once, off or on, and Coach hears of it twice. In the result's own answer (`first_run`): it's at work, or it looked and

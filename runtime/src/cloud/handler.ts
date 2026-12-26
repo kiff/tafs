@@ -138,7 +138,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, type CardTime, cardTimeOf, sameTime, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished, draftUnfinished, draftWhole, type FinishedDraft, notTheirsToApprove, unfinishedInTime } from "./approval.js";
+import { toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, type CardTime, cardTimeOf, firstRunUndrawn, sameTime, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished, draftUnfinished, draftWhole, type FinishedDraft, notTheirsToApprove, unfinishedInTime } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -6534,7 +6534,7 @@ async function connectOnRead(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Th
     if (got.state === "connecting") return got;
     if (got.connection) await keepApprovedConnection(event, me, got.connection, deps);
     // A card that names another hand-off than the one the job was signed with isn't what was approved, as on a tap.
-    const said = got.state === "failed" ? got : await keepHandsOff({ draft: card.draft, card: { draft: card.draft, hands_off: handsOffOf(card.hands_off), works: cardTimeOf(card) } }, ctx, { outcome: "answered", answer: "approved", note: "", code: "already_approved" });
+    const said = got.state === "failed" ? got : await keepHandsOff({ draft: card.draft, card: { draft: card.draft, hands_off: handsOffOf(card.hands_off), works: cardTimeOf(card), first_run_undrawn: firstRunUndrawn(card) } }, ctx, { outcome: "answered", answer: "approved", note: "", code: "already_approved" });
     const answer = "answer" in said ? said.answer : "approved";
     const note = "note" in said && said.note ? said.note : undefined;
     const told: PrecheckTold = { answer, at: now.toISOString(), ...(note ? { note } : {}) };
@@ -8497,7 +8497,7 @@ async function approvalAskRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, co
   // and Approve refuses it with the tafs listed (handsOffRefused).
   const handsOff = approval?.hands_off?.length ? handsOffIds(approval.hands_off, await handOffTafs(event, me, deps).catch(() => [])) ?? approval.hands_off : undefined;
   if (approval && await saidNo(me, taf, component, approval, deps)) throw saidNoAlready(event);
-  if (approval) ask.card = { ...(approval.draft ? { draft: approval.draft } : {}), ...(approval.grant ? { grant: approval.grant } : {}), ...(handsOff?.length ? { hands_off: handsOff } : {}), ...(approval.works ? { works: approval.works } : {}) };
+  if (approval) ask.card = { ...(approval.draft ? { draft: approval.draft } : {}), ...(approval.grant ? { grant: approval.grant } : {}), ...(handsOff?.length ? { hands_off: handsOff } : {}), ...(approval.works ? { works: approval.works } : {}), ...(approval.first_run_undrawn ? { first_run_undrawn: true } : {}) };
   const coded = await decideCoded(ask, withRules({ ...ctx, session: card.session }, me, card.session, deps)).catch((err) => {
     console.log(approvalAskLine(component, kind, ask, { outcome: "error", code: errorCode(err) }));
     return approvalFailure(err);
@@ -8834,10 +8834,10 @@ async function chatsToAnswer(me: KIFFIdentity, taf: Taf, session: string, deps: 
  * The card a person's chat showed with this id (and type, when given): the latest, in the
  * chat named, else in the chats the thread shows. Only their own chats are read.
  */
-async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; works?: CardTime; stop?: AppEventStop; starts?: string; answered?: true; declined?: true } | undefined> {
+async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; works?: CardTime; first_run_undrawn?: true; stop?: AppEventStop; starts?: string; answered?: true; declined?: true } | undefined> {
   if (!id) return undefined;
   const picked = await chatsToAnswer(me, taf, session, deps);
-  let found: { session: string; run: string; time: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; works?: CardTime; stop?: AppEventStop; starts?: string } | undefined;
+  let found: { session: string; run: string; time: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; works?: CardTime; first_run_undrawn?: true; stop?: AppEventStop; starts?: string } | undefined;
   // Each card's answer as kiff/agents recorded it (an answered event, by run and id), so a card already answered reads so.
   const answeredAt = new Map<string, { seq: number; no: boolean }>();
   for (const s of picked) {
@@ -8856,7 +8856,7 @@ async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | 
         found = { session: s.id, run: e.run, time: e.time, seq: e.seq, ...(typeof c.type === "string" ? { type: c.type } : {}),
           ...(typeof c.agrees === "string" && c.agrees ? { agrees: c.agrees } : {}),
           ...(typeof c.draft === "string" ? { draft: c.draft } : {}), ...(typeof c.grant === "string" && c.grant ? { grant: c.grant } : {}),
-          ...(Array.isArray(c.hands_off) ? { hands_off: handsOffOf(c.hands_off) } : {}), ...(works ? { works } : {}), ...(stop ? { stop } : {}), ...(starts ? { starts } : {}) };
+          ...(Array.isArray(c.hands_off) ? { hands_off: handsOffOf(c.hands_off) } : {}), ...(works ? { works } : {}), ...(firstRunUndrawn(c) ? { first_run_undrawn: true as const } : {}), ...(stop ? { stop } : {}), ...(starts ? { starts } : {}) };
       }
     }
   }
@@ -8864,7 +8864,7 @@ async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | 
   const last = found ? answeredAt.get(found.run) : undefined;
   const answered = found && last !== undefined && last.seq > found.seq;
   return found && { session: found.session, run: found.run, seq: found.seq, ...(found.type ? { type: found.type } : {}), ...(found.agrees ? { agrees: found.agrees } : {}),
-    ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}), ...(found.hands_off?.length ? { hands_off: found.hands_off } : {}), ...(found.works ? { works: found.works } : {}), ...(found.stop ? { stop: found.stop } : {}), ...(found.starts ? { starts: found.starts } : {}),
+    ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}), ...(found.hands_off?.length ? { hands_off: found.hands_off } : {}), ...(found.works ? { works: found.works } : {}), ...(found.first_run_undrawn ? { first_run_undrawn: found.first_run_undrawn } : {}), ...(found.stop ? { stop: found.stop } : {}), ...(found.starts ? { starts: found.starts } : {}),
     ...(answered ? { answered: true as const, ...(last.no ? { declined: true as const } : {}) } : {}) };
 }
 

@@ -1369,7 +1369,7 @@ export interface ApprovalAsk {
    * What the tapped card itself carries, as tafs cloud read it from the conversation (never the phone's word): with no
    * grant, the ask's draft must be the card's own, on a card with no grant.
    */
-  card?: { draft?: string; grant?: string; hands_off?: string[]; works?: CardTime };
+  card?: { draft?: string; grant?: string; hands_off?: string[]; works?: CardTime; first_run_undrawn?: boolean };
   shown_digest?: string;
   draft?: string;
   shown_draft?: string;
@@ -2960,8 +2960,12 @@ export const AT_SETUP_ON_MAX = 60;
 function atSetupOf(v: unknown): CardTime["at_setup"] {
   const s = v as { runs?: unknown; on?: unknown } | null | undefined;
   const on = s?.runs === true && typeof s.on === "string" ? s.on.trim().replace(/[\s\p{Sentence_Terminal}]+$/u, "") : "";
-  return on && on.length <= AT_SETUP_ON_MAX && !HIDDEN.test(on) ? { runs: true, on } : undefined;
+  return on && [...on].length <= AT_SETUP_ON_MAX && !HIDDEN.test(on) ? { runs: true, on } : undefined;
 }
+
+/** Whether a card names a first run that no card can say: a yes to it isn't taken for its hour alone (keepHandsOff). */
+export const firstRunUndrawn = (v: unknown): boolean =>
+  (v as { at_setup?: { runs?: unknown } } | null | undefined)?.at_setup?.runs === true && !cardTimeOf(v)?.at_setup;
 
 /**
  * When a card's taf works, or a kept record's: none when it says neither a timetable nor a first run. Both a date and a
@@ -3004,7 +3008,7 @@ async function handsOffRefused(ask: ApprovalAsk, ctx: DecideContext): Promise<De
   // When the taf works stands before it, and takes its room first (markSigns).
   const line = W.handsOff(ids.map((id) => live.find((t) => t.id === id)!.name));
   const hour = typeof shown?.words === "string" ? shown.words.length + 1 : 0;
-  if (line.length > HANDS_OFF_WORDS_MAX - hour) return { outcome: "answered", answer: `failed: ${handsOffRefusedLine(live)}${hour ? ` ${HANDS_OFF_NO_ROOM}` : ""}`, note: W.handsOffRefused, code: "hands_off_long" };
+  if (line.length > HANDS_OFF_WORDS_MAX - hour) return { outcome: "answered", answer: `failed: ${handsOffRefusedLine(live)}${hour ? ` ${handsOffNoRoom(ask.card?.works)}` : ""}`, note: W.handsOffRefused, code: "hands_off_long" };
   return undefined;
 }
 
@@ -3026,8 +3030,15 @@ export function handsOffRefusedLine(live: ReadonlyArray<{ id: string; name: stri
     .map((t) => `${JSON.stringify(t.name)} ${t.id}`).join("; ")}${more > 0 ? `; and ${more} more, not named here` : ""}.`;
 }
 
+/** What makes a card's line of when its taf works shorter: only what that card has. */
+const shorterTime = (t: CardTime | undefined): string[] => [
+  ...(t?.at_setup ? ["say what at_setup works on in fewer words or say no to it (runs: false)"] : []),
+  ...(t?.cron ? ["write hours that follow each other as a range (9-17), or name fewer of them"] : []),
+];
+
 /** Said after it when the card also says when the taf works: the two are read together, each whole. */
-export const HANDS_OFF_NO_ROOM = "The card says when the taf works too, and these names are too long to be read whole beside it: name one taf, say what at_setup works on in fewer words or say no to it (runs: false), or ask the owner to give that taf a shorter name.";
+export const handsOffNoRoom = (time: CardTime | undefined): string =>
+  `The card says when the taf works too, and these names are too long to be read whole beside it: ${["name one taf", ...shorterTime(time)].join(", ")}, or ask the owner to give that taf a shorter name.`;
 
 /** What Coach hears when a draft was put to a signature with another hand-off than its card names now. */
 export const HANDS_OFF_FIXED = "this draft was already put to the owner's approval with another hand-off, or with none, and a draft's hand-off doesn't change after that: draft the taf's Cards again and show an approval with the new draft and this hand-off.";
@@ -3039,7 +3050,12 @@ export const CARD_TIME_FIXED = "this draft was already put to the owner's approv
 /** The same for a draft KIFF issued: its approval stands, and the taf's dial changes when it works. */
 export const CARD_TIME_APPROVED = "this draft's Cards were approved already with another timetable or first run (at_setup), or with none, and that approval stands: hand the taf over with the draft and that timetable, unscheduled where it had none, tell the owner so, and change when it works on the taf's dial.";
 /** The same for a card whose line of when the taf works is longer than the apps draw whole: nobody signs one cut short. */
-export const CARD_TIME_LONG = "what this approval says of when the taf works is too long to be read whole on the card: show it again with fewer words in at_setup.on.";
+export const cardTimeLong = (time: CardTime): string =>
+  `what this approval says of when the taf works is too long to be read whole on the card: ${shorterTime(time).join(", or ")}, and show it again.`;
+/** The same for a card that names a first run it can't say (firstRunUndrawn): its owner would sign the hour alone, and be told of more. */
+export const FIRST_RUN_UNDRAWN = `at_setup says that this taf works as soon as it's set up, and the card can't say on what: show it again with at_setup.on in one line of 1 to ${AT_SETUP_ON_MAX} characters, words alone, with no emoji and nothing that can't be seen, or with no first run (runs: false). A job for one date runs on that date alone: leave at_setup out there.`;
+/** The same for a draft KIFF issued: its approval stands, for the hour its card said and for no first run. */
+export const FIRST_RUN_UNAPPROVED = "this draft's Cards were approved, and its card couldn't say the first run that at_setup named, so nobody approved one: hand the taf over with the draft and its timetable, unscheduled where it has none, tell the owner that nothing runs before then, and offer to have it work now from its chat.";
 /** The same for a card whose one date went by while it waited, or never comes where its person is: signed now, its taf couldn't be made. */
 export const CARD_TIME_PASSED = "the day and hour this approval says have passed, or never come where the owner is: ask the owner when it should work now, draft the taf's Cards again and show an approval with the new draft and that hour.";
 
@@ -3079,24 +3095,28 @@ export async function keepHandsOff(ask: Pick<ApprovalAsk, "draft" | "card">, ctx
   if (asks && named.length && !drew) return { outcome: "read_again", note: W.cardsUnread, code: "hands_off_unread" };
   const signs = asks && !(decision.outcome === "sign" && decision.ask.step === "connect");
   if (asks && !signs) return decision;
+  if (signs && ask.card.first_run_undrawn) return { outcome: "answered", answer: `failed: ${FIRST_RUN_UNDRAWN}`, note: W.outOfDate, code: "first_run_undrawn" };
   if (signs && time && !drawn) return { outcome: "read_again", note: W.cardsUnread, code: "time_unread" };
-  if (signs && drawn && String(shown?.words ?? "").length > HANDS_OFF_WORDS_MAX) return { outcome: "answered", answer: `failed: ${CARD_TIME_LONG}`, note: W.outOfDate, code: "time_long" };
+  if (signs && drawn && String(shown?.words ?? "").length > HANDS_OFF_WORDS_MAX) return { outcome: "answered", answer: `failed: ${cardTimeLong(drawn)}`, note: W.outOfDate, code: "time_long" };
   if (signs && drawn?.once && !comes(drawn.once, drawn.zone, ctx.now)) return { outcome: "answered", answer: `failed: ${CARD_TIME_PASSED}`, note: W.timePassed, code: "time_passed" };
   if (signs && await ctx.store.putAt(key, { hands_off: named, ...drawn, at: ctx.now.toISOString() }, until, 0)) return decision;
+  const already = (answer: string, what: string): Decision => ({ outcome: "answered", answer: `failed: ${answer}`, note: W.alreadyApproved, code: `${what}_approved`,
+    ...(decision.outcome === "answered" && decision.connection ? { connection: decision.connection } : {}) });
+  const not = (fixed: string, approved: string, what: string): Decision => signs ? { outcome: "answered", answer: `failed: ${fixed}`, note: W.outOfDate, code: `${what}_fixed` } : already(approved, what);
+  // As its card said it, and Coach hears of a first run that the card named and couldn't say.
+  const asDrawn = ask.card.first_run_undrawn ? already(FIRST_RUN_UNAPPROVED, "first_run_undrawn") : decision;
   let kept = (await ctx.store.get(key)) as { hands_off?: unknown } | undefined;
   // Approved with nothing kept: its yes came from a device that never passed here, as a computer that asks the phone at once.
   // What this card had drawn while the draft waited (Drawn) is what was approved. A draft that another replaced was never
   // itself signed, so nothing its card said was.
   if (!signs && !kept && shown?.draft === ask.draft && drew && (!time || drawn)
     && !(await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now))?.replacedBy) {
-    if (await ctx.store.putAt(key, { hands_off: named, ...drawn, at: ctx.now.toISOString() }, until, 0)) return decision;
+    if (await ctx.store.putAt(key, { hands_off: named, ...drawn, at: ctx.now.toISOString() }, until, 0)) return asDrawn;
     kept = (await ctx.store.get(key)) as { hands_off?: unknown } | undefined;
   }
-  const not = (fixed: string, approved: string, what: string): Decision => signs ? { outcome: "answered", answer: `failed: ${fixed}`, note: W.outOfDate, code: `${what}_fixed` }
-    : { outcome: "answered", answer: `failed: ${approved}`, note: W.alreadyApproved, code: `${what}_approved`, ...(decision.outcome === "answered" && decision.connection ? { connection: decision.connection } : {}) };
   if (!sameHandsOff(Array.isArray(kept?.hands_off) ? kept.hands_off : [], named)) return not(HANDS_OFF_FIXED, HANDS_OFF_APPROVED, "hands_off");
   const before = cardTimeOf(kept);
-  if (sameTime(before, time)) return decision;
+  if (sameTime(before, time)) return asDrawn;
   // Asked for before with no hour, and shown again with one: signed now with the hour the owner reads on it.
   if (!signs || before || !drawn) return not(CARD_TIME_FIXED, CARD_TIME_APPROVED, "time");
   await ctx.store.put(key, { ...kept, ...drawn }, until);
