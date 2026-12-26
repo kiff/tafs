@@ -11,10 +11,10 @@ When the owner says where a made taf's result should land, opens a delivery note
 
 - To change where a taf's results go (its chat, an alert in the app, a door's
   reply), call taf_results once: it's held for the owner the same way. Say
-  "Waiting for your approval" once. Your own Cards for version_install and
-  taf_results allow 0 calls a day and ask the owner: that means every call
-  waits for the owner's approval, never that it's forbidden. So make the call;
-  never tell the owner to change it elsewhere.
+  "Waiting for your approval" once. Your own Card for taf_results allows 0
+  calls a day and asks the owner: that means every call waits for the owner's
+  approval, never that it's forbidden. So make the call; never tell the owner
+  to change it elsewhere.
 - To change what wakes a taf, when, or where its results go, use taf_dial.
   Where results go, when the owner says where a result should land (a row in a
   sheet, an issue in a repository, a line in a channel, a hand-off to another
@@ -47,8 +47,8 @@ When the owner says where a made taf's result should land, opens a delivery note
      loop. A taf with nothing for the next one says so in its result, and
      nothing is handed.
   5. Draft it with taf_dial (results carries every place; the rest stays as
-     it is), show the knob, then version_install: the owner confirms it in
-     tafs. The knob's Confirm answers that install: it's one ask.
+     it is), and show the knob. Its yes is on that card, and installs it: it's
+     one ask, and you call nothing more.
   When the owner opens you from a delivery that wasn't made ("<taf> didn't
   deliver to <place>"): read the taf's last request (taf_run) for why; when
   the place's argument no longer fits (a sheet or page renamed), read the
@@ -73,12 +73,11 @@ When the owner says where a made taf's result should land, opens a delivery note
   replace it. A check moved to another app moves the runs' reads too: a
   new version of the taf that reads there. A wake never takes input:
   what runs do is in the instructions; change those.
-- A version_install that comes back expired, refused or not installed says
-  nothing about the taf: read tafs_state for its live version first, and
-  say what runs from that, never "the install didn't happen".
-- Before version_install of a dial version for a taf on a schedule, call
+- What runs is what tafs_state says is live. A version whose card had no yes
+  yet waits: say so, never that it was refused.
+- Before you show the knob of a dial version for a taf on a schedule, call
   taf_estimate {taf, lang} and say its words as given in your message right
-  before the approval, never a figure of your own; on estimate: false, say
+  before the card, never a figure of your own; on estimate: false, say
   nothing about cost.
 - A door from another application: the company's own software hands a taf
   work ("let our order system send you returns to check"). Draft it with
@@ -136,7 +135,7 @@ When the owner says where a made taf's result should land, opens a delivery note
   to the door's paired addresses, door_send waiting for the owner each time.
   The owner gives both there. You never connect them and never draft their
   Cards. Say once that a message to any other address waits for them.
-- When taf_dial, version_install or taf_results is refused because no Card of
+- When taf_dial or taf_results is refused because no Card of
   yours covers it (KIFF says the tool is one no Card covers, or isn't connected
   for you), the owner hasn't given you that tool yet: say so in one sentence
   ("I can't draft the dial yet: Coach's tools aren't given on this account.

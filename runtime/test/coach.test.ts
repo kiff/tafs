@@ -1116,11 +1116,39 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(refused).toMatchObject({ isError: true, text: expect.stringContaining("isn't shared with them: ask an admin to share it") });
     expect(refused.text).not.toContain("agents' own words");
     w.agents.api.startTrial = start;
-    expect((await w.tool("version_install", { taf: RAE, n: 2 })).json).toMatchObject({ installed: false, say: expect.stringContaining("Open Refunds in tafs") });
+    // The version its person has a card for: the yes there installs it, so there's nothing to open and nothing more to call.
+    const waits = (await w.tool("version_install", { taf: RAE, n: 2 })).json;
+    expect(waits).toEqual({ taf: "Refunds", taf_id: RAE, version: 2, installed: false, next: expect.stringContaining(`show {type: "knob", version: 2, taf_id: "${RAE}"}: its yes is on that card, and installs it. Call nothing more for it`) });
     w.agents.switching.set(`${T}|${RAE}`, { n: 2, draft: "drf_2", at: "2026-10-16T12:00:00Z" });
     expect((await w.tool("version_install", { taf: RAE, n: 2 })).json).toMatchObject({ installed: false, waiting_for: expect.stringContaining("confirm its Card") });
     expect((await w.tool("version_install", { taf: RAE, n: 1 })).json).toMatchObject({ installed: true, waits_on_owner: [] });
     expect(w.agents.calls.some((c) => c.startsWith("beginSwitch") || c.startsWith("switchVersion"))).toBe(false);
+  });
+
+  // Coach is told which version has its yes on its card, so that it shows that card and asks for no second yes beside it. An
+  // earlier one, one that a newer change replaced, and one whose Card has to be signed as well have none.
+  it("tafs_state marks the one version whose yes is on its card, and the install call says so of that one alone", async () => {
+    const w = world();
+    const marked = async () => ((await w.tool("tafs_state")).json.tafs.find((t: { id: string }) => t.id === RAE).versions as Array<{ n: number; yes_on_its_card?: true }>).flatMap((v) => v.yes_on_its_card ? [v.n] : []);
+    const said = async (n: number) => (await w.tool("version_install", { taf: RAE, n })).json;
+    expect(await marked()).toEqual([2]);
+    const made = (await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "weekly", days: ["mon"], at: "09:00" }] })).json;
+    expect(made.next).toContain(`show {type: "knob", version: 3, taf_id: "${RAE}"}: its yes is on that card, and installs it.`);
+    expect(made.next).not.toContain("version_install");
+    expect(await marked()).toEqual([3]);
+    expect((await said(3)).next).toContain("version: 3");
+    expect(await said(2)).toMatchObject({ installed: false, say: expect.stringContaining("Open Refunds in tafs") });
+    expect((await said(2)).next).toBeUndefined();
+    // Turned down: neither listed nor waiting, and the one before it waits again.
+    const taf = w.tafs.held.get(`${T}#${RAE}`)!;
+    w.tafs.held.set(`${T}#${RAE}`, { ...taf, withdrawn: [3] });
+    expect(await marked()).toEqual([2]);
+  });
+
+  // KIFF keeps the words a tool had when Coach's tools were connected, so what each answer says is what reaches everybody.
+  it("no tool of Coach's sends it to the install call for a version it drafted", async () => {
+    const list = await world().rpc("tools/list");
+    for (const t of list.result!.tools as Array<{ name: string; description: string }>) if (t.name !== "version_install") expect(t.description, t.name).not.toContain("version_install");
   });
 
   // A person's trial is their run, as their task is: it carries the run grant KIFF gave for this call, from which
