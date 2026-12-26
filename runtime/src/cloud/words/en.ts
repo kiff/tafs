@@ -18,6 +18,8 @@ const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri
 
 /** English: the source of every line (docs/languages.md). Another language has these keys, each in its own words. */
 export const en = {
+  /** In Coach's chat once a change's yes is in: the taf by its name, and no version number. */
+  change_is_on: (taf: string) => `The change to ${taf} is on.`,
   // A taf's work (work.ts): a request's line, the list's summary, and the firings it skipped.
   work_working: "Working on it",
   work_waiting_approval: "Waiting for your approval",

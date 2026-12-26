@@ -9,6 +9,7 @@ const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
 /** tafs cloud's words in Macedonian: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const mk: Partial<Words> = {
+  change_is_on: (taf: string) => `Промената на ${taf} е вклучена.`,
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
   // use in words they can't read. kiff.dev's Privacy page quotes the seven lines "in these words", word for word
   // (/<lang>/privacy, "ai-in-tafs", lines 1 and 2 joined): the page follows the app, so change one only with the other.

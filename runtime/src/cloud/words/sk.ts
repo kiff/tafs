@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("sk"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const sk: Words = {
+  change_is_on: (taf: string) => `Zmena tafu ${taf} je zapnutá.`,
   work_working: "Pracuje na tom",
   work_waiting_approval: "Čaká na vaše schválenie",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.

@@ -11,6 +11,7 @@ const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri
 
 /** Korean (합니다/하세요), in the glossary's terms (docs/languages.md, "Korean and Japanese"). Korean has no plural: one form. */
 export const ko: Words = {
+  change_is_on: (taf: string) => `${taf} 변경이 적용되었습니다.`,
   work_working: "작업 중",
   work_waiting_approval: "내 승인을 기다리는 중",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.

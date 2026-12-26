@@ -11,6 +11,7 @@ const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri
 
 /** French (vous), in the glossary's terms (docs/languages.md). */
 export const fr: Words = {
+  change_is_on: (taf: string) => `La modification de ${taf} est activée.`,
   work_working: "En cours",
   work_waiting_approval: "En attente de votre approbation",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.

@@ -12,6 +12,7 @@ const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri
 const by = (form: Intl.LDMLPluralRule, f: Partial<Record<Intl.LDMLPluralRule, string>>, other: string) => f[form] ?? other;
 
 export const ar: Partial<Words> = {
+  change_is_on: (taf: string) => `التغيير على ${taf} يعمل الآن.`,
   work_working: "يعمل عليه",
   work_waiting_approval: "بانتظار موافقتك",
   window_words: {

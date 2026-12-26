@@ -8,6 +8,7 @@ const days = (codes: string[]) =>
 
 /** tafs cloud's words in Greek: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const el: Partial<Words> = {
+  change_is_on: (taf: string) => `Η αλλαγή στο ${taf} είναι ενεργή.`,
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
   // use in words they can't read. kiff.dev's Privacy page quotes the seven lines "in these words", word for word
   // (/<lang>/privacy, "ai-in-tafs", lines 1 and 2 joined): the page follows the app, so change one only with the other.
