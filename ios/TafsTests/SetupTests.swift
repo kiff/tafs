@@ -2611,7 +2611,7 @@ final class SetupTests: XCTestCase {
 
         let file = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
-        XCTAssertTrue(file.contains("guard polls < setupPollBudget || cardWaitsOnItsGrant else { continue }"))
+        XCTAssertTrue(file.contains("guard polls < setupPollBudget || cardWaitsOnItsGrant || setupThread.steering?.waits == true else { continue }"))
         Keychain.delete(AppModel.planqueAccount)
     }
 

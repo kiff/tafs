@@ -8323,7 +8323,9 @@ final class AppModel: ObservableObject {
             if chatState(tafID).live != nil { continue }
             let mine = chats[tafID]?.last(where: { $0.from == .owner })?.id
             if mine != lastOwner { lastOwner = mine; since = nil }
-            guard mode == .kiff, awaitingReply(tafID) || chatThinking(tafID) || resultToCome(tafID) else {
+            // A message the run holds unread is answered later: the chat is read for as long as it waits.
+            let steered = chatState(tafID).steering?.waits == true
+            guard mode == .kiff, awaitingReply(tafID) || chatThinking(tafID) || resultToCome(tafID) || steered else {
                 since = nil
                 try? await Task.sleep(nanoseconds: chatIdleTick)
                 continue
@@ -8331,7 +8333,7 @@ final class AppModel: ObservableObject {
             let start = since ?? clock()
             since = start
             let elapsed = clock().timeIntervalSince(start)
-            guard elapsed < chatFollowLimit else {
+            guard elapsed < chatFollowLimit || steered else {
                 try? await Task.sleep(nanoseconds: chatIdleTick)
                 continue
             }
@@ -12114,7 +12116,8 @@ final class AppModel: ObservableObject {
             if mine != lastOwner { lastOwner = mine; polls = 0 }
             // A card whose grant planque hasn't listed yet, or whose Card KIFF hasn't given, keeps the thread
             // read, so both are read again and the card leaves "Reading…", however long ago the owner last wrote.
-            guard polls < setupPollBudget || cardWaitsOnItsGrant else { continue }
+            // A message the run holds unread is answered later: the thread is read past the budget while it waits.
+            guard polls < setupPollBudget || cardWaitsOnItsGrant || setupThread.steering?.waits == true else { continue }
             polls += 1
             await loadSetupThread()
         }
