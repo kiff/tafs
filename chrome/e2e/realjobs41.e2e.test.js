@@ -273,16 +273,16 @@ test(
 );
 
 test(
-  "Enter in a search sent by an image button is refused with nothing sent: an image submit's entries aren't said yet",
+  "Enter in a search sent by an image button goes to its site once: what the image sends can't be said, so the form says its site alone",
   { skip },
   async () => {
-    // Chromium sends q=lamp&go.x=0&go.y=0 here. The read marks the form, but the submit hold never lets an image submitter
-    // go (its click point counts and the read can't say it), so the job stops with form_mismatch and nothing leaves.
+    // Chromium sends q=lamp&go.x=0&go.y=0 here: the click point isn't the read's to say.
     const { r } = await typedEnter("image", "/shop-search", "Search", "lamp");
-    assert.equal(r.ok, false, "an image submit went unheld");
-    assert.equal(r.error.code, "form_mismatch", JSON.stringify(r.error));
+    assert.equal(r.ok, true, JSON.stringify(r.error));
     await wait(500);
-    assert.deepEqual(got("/search"), []);
+    const went = got("/search");
+    assert.equal(went.length, 1, JSON.stringify(went));
+    assert.ok(went[0].startsWith("GET shop.test /search?q=lamp&"), went[0]);
   },
 );
 
