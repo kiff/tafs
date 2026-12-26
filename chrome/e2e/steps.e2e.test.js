@@ -62,7 +62,7 @@ test("read: the page's text, fields and refs come back, and a password's value n
   assert.equal(byLabel["Full name"].kind, "text");
   assert.deepEqual(byLabel.Size.options, ["Small", "Medium", "Large"]);
   assert.equal(byLabel["Send me news"].kind, "checkbox");
-  assert.deepEqual(byLabel.Password, { ref: byLabel.Password.ref, label: "Password", kind: "password", masked: true });
+  assert.deepEqual(byLabel.Password, { ref: byLabel.Password.ref, label: "Password", kind: "password", masked: true, form: { host: new URL(h.sites.url("shop.test")).origin } });
   assert.ok(page.controls.some((c) => c.label === "Save details"));
   for (const f of page.fields) assert.match(f.ref, /^f\d+$/);
   assert.ok(!JSON.stringify(r).includes(PASSWORD), "the password is nowhere in the signed result");
