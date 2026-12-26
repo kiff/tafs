@@ -1,4 +1,4 @@
-import { type CardRule, type HeldOff, heldOff, marksIn, type RuleFor, type RuleMark, rulesDigest } from "./agreed-rules.js";
+import { type CardRule, type HeldOff, heldOff, marksIn, sameMark, type RuleFor, type RuleMark, rulesDigest } from "./agreed-rules.js";
 import { ITEM_ACTIONS } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { addressOf, cardsFromRules, covers, grantSuffix, isCheckoutPay, isKiffsGuard, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, ruleOf, ruleTitle, sameAddress, type RulesAgreement, unreadFields } from "./rules.js";
@@ -574,7 +574,7 @@ export async function draftFinished(draft: DraftRead, draftID: string, given: Gi
   let done = await say(marks);
   if (done && "unheld" in done) {
     const { unheld } = done;
-    done = await say(marks.filter((m) => !unheld.some((u) => u.tool === m.tool && (u.on ?? "") === (m.on ?? "") && u.limit === m.limit)));
+    done = await say(marks.filter((m) => !unheld.some((u) => sameMark(u, m))));
   }
   if (done && "draft" in done) return done;
   if (done && "refused" in done) return { draft, said: cantFinish(ctx.lang, done.refused, "draft_not_completed") };

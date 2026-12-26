@@ -171,6 +171,9 @@ function sweepWorld(o: { ended?: number; status?: string; taf?: Partial<Taf>; ha
   const started: Array<{ input: string; at: unknown }> = [];
   const startFails: Error[] = [];
   const pushed: unknown[] = [];
+  /** The silent word to the open screens that this taf changed. */
+  const quiet: Array<{ token: string; payload: unknown }> = [];
+  const phones: Array<{ token: string; subject?: string; answers: boolean }> = [{ token: "a".repeat(64), answers: true }];
   const listed: string[] = [];
   const recent = { runs: [run] as Run[] };
   const coach = memoryCoach(() => NOW);
@@ -198,11 +201,11 @@ function sweepWorld(o: { ended?: number; status?: string; taf?: Partial<Taf>; ha
         return { id: "run_2" };
       },
     },
-    push: { get: async () => ({ devices: [{ token: "a".repeat(64), answers: true }], secrets: [] }), removeDevice: async () => undefined },
-    apns: { send: async (_d: unknown, n: unknown) => { pushed.push(n); return "sent" as const; } },
+    push: { get: async () => ({ devices: phones, secrets: [] }), removeDevice: async () => undefined },
+    apns: { send: async (d: { token: string }, n: { kind?: string; payload: unknown }) => { if (n.kind === "background") quiet.push({ token: d.token, payload: n.payload }); else pushed.push(n); return "sent" as const; } },
   } as unknown as Deps;
   const at = (m: number) => { Object.assign(run, { updated: new Date(NOW.getTime() - m * MIN).toISOString() }); };
-  return { deps, pays, read, started, startFails, pushed, run, coach, at, taf, listed, recent };
+  return { deps, pays, read, started, startFails, pushed, quiet, phones, run, coach, at, taf, listed, recent };
 }
 
 describe("the pays sweep", () => {
@@ -235,6 +238,19 @@ describe("the pays sweep", () => {
     expect((await sweepPays(auth.deps)).map((s) => s.line)).toEqual(["authorized"]);
     expect(payLineIn(auth.started[0]!.input)).toBe(payLine("authorized", "shop.example", "en"));
     expect(payViewOf({ ...view({ status: "done", money: "authorized" }), paid: { amount: 1, scale: 0, currency: "EUR", shop: "x" } })?.paid).toBeUndefined();
+  });
+
+  it("tells the open screens of whoever the run was for that the line stands in its chat, and nobody else's", async () => {
+    const w = sweepWorld();
+    Object.assign(w.run, { requester: { kind: "member", id: "u_ana" } });
+    w.phones.splice(0, 1, { token: "ana-1", subject: "u_ana", answers: true }, { token: "ana-2", subject: "u_ana", answers: true }, { token: "bo", subject: "u_bo", answers: true });
+    w.pays.set("inv_1", view({ status: "done", money: "captured" }));
+    expect(await sweepPays(w.deps)).toMatchObject([{ said: true }]);
+    const word = { aps: { "content-available": 1 }, change: "taf", taf_id: RAE };
+    expect(w.quiet).toEqual([{ token: "ana-1", payload: word }, { token: "ana-2", payload: word }]);
+    // Said once: the next sweep tells nothing.
+    await sweepPays(w.deps);
+    expect(w.quiet).toHaveLength(2);
   });
 
   it("says a done pay once, in its own chat with no tool, with a push that names no amount and no shop", async () => {
