@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "Passkey dörediň",
   "pair.passkey_why_optional": "Ol hökmany däl. Onsuz hem bu {device} tafs-laryňyzy görkezýär, siz bolsa telefonda tassyklaýarsyňyz.",
   "pair.passkey_why_title": "Bu {device} üçin passkey dörediň",
+  "pair.phone.comes_to": "Bu {device} hasabyňyza goşulýar: {account}.",
   "pair.refused_key_registered": "Telefonyňyz bu {device}-iň hasabyňyz bilen eýýäm goşalanandygyny aýdýar. Täze kod görkeziň we täzeden skanirläň.",
   "pair.refused_other": "Telefonyňyz bu {device}-i goşup bilmedi. Täze kod görkeziň we täzeden skanirläň.",
   "pair.refused_title": "Telefonyňyz bu {device}-i goşmady",

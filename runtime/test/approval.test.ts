@@ -2985,7 +2985,7 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
 
   // Go-to-market job 3 (owner's phone, 13 Nov): a message typed while the owner approved GitHub (a fingerprint and a
   // sign-in) started a new run, the card stopped waiting, and it read "connected" beside Approve and "Your answer
-  // didn't reach Setup". A message during an approval waits until it's settled; it never voids the card.
+  // didn't reach Coach". A message during an approval waits until it's settled; it never voids the card.
   it("a message sent between the fingerprint and the report waits in the approval's run, and the approval goes through", async () => {
     const s = services();
     const w = await asked(s);
@@ -5260,7 +5260,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     noWays.rules("rules-1", payRules.map((r) => ({ ...r, ways: undefined })), true, text);
     const asked = await noWays.tap();
     expect(asked).toMatchObject({ outcome: "answered" });
-    expect(String(asked.answer)).toContain(`failed: "Pay a checkout" pays a checkout, and its rule names no way to pay, so no paying Card is drafted. Pick the ways this job's shops need`);
+    expect(String(asked.answer)).toContain(`failed: "Pay a checkout" pays a checkout, and its rule names no way to pay, so no paying Card is drafted. Put ways ["card_on_page"]`);
     expect(noWays.s.checks).toEqual([]);
     for (const wider of [{ ...agreed, per_purchase: 50000 }, { ...agreed, per_day: undefined }]) {
       const off = await setUp("owner", payTools);
@@ -5350,7 +5350,7 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
     const none = await run([]);
     const r = await none.tap();
     expect(r).toMatchObject({ outcome: "answered" });
-    expect(String(r.answer)).toContain(`failed: "Pay a checkout" pays a checkout, and its rule names no way to pay, so no paying Card is drafted. Pick the ways this job's shops need`);
+    expect(String(r.answer)).toContain(`failed: "Pay a checkout" pays a checkout, and its rule names no way to pay, so no paying Card is drafted. Put ways ["card_on_page"]`);
     expect(String(r.answer)).toContain("Never ask the person to pick them on a question card.");
     expect(none.s.checks).toEqual([]);
   });

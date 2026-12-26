@@ -88,7 +88,7 @@
   "approval.nothing_approved_request_kept_approve": "Asgjë nuk u miratua. Kërkesa ruhet: miratoni sërish kur të jeni gati.",
   "approval.on_my_phone": "Mirato në telefonin tim",
   "approval.open_settings": "Hapni cilësimet",
-  "approval.phone_signed_out": "Keni dalë nga tafs te pajisja {device}. Hyni përsëri atje, pastaj kërkoni përsëri.",
+  "approval.phone_signed_out": "Në telefonin “{device}” keni dalë nga llogaria. Hyni përsëri atje, pastaj kërkoni përsëri.",
   "approval.phone_signed_out_unnamed": "Keni dalë nga tafs te telefoni juaj. Hyni përsëri atje, pastaj kërkoni përsëri.",
   "approval.prompt.approve_on_kiff": "Miratoni në KIFF",
   "approval.ready_approve": "Kjo pajisje ({device}) është gati të miratojë me: {either}.",

@@ -326,16 +326,16 @@ export function placedWords(t: Trigger, zone: string | undefined, lang: Lang = "
  * The dial's form for a schedule kiff/agents keeps, exactly as PUT takes it, so an app can change
  * one stop and send the rest back as they are. A schedule the dial didn't set has none.
  */
-export function triggerOf(s: { cron: string; kind?: string; at?: string; skip?: string[] }, zone = "UTC"): Trigger | undefined {
+export function triggerOf(s: { cron?: string; kind?: string; at?: string; skip?: string[] }, zone = "UTC"): Trigger | undefined {
   const skip = s.skip?.length ? { skip: s.skip } : {};
   const hhmm = (h: string, m: string) => `${h.padStart(2, "0")}:${m.padStart(2, "0")}`;
-  const f = s.cron.trim().split(/\s+/);
   if (s.kind === "once") {
     if (!s.at) return undefined;
     const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
       .formatToParts(new Date(s.at)).map((x) => [x.type, x.value]));
     return { kind: "schedule", form: "once", date: `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`, ...skip };
   }
+  const f = (s.cron ?? "").trim().split(/\s+/);
   if (f.length !== 5) return undefined;
   const [min, hour, dom, mon, dow] = f as [string, string, string, string, string];
   if (mon !== "*") return undefined;

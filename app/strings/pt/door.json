@@ -87,7 +87,7 @@
   "door.do_it.title": "Diga a {taf} o que fazer",
   "door.do_it.title_your_taf": "Diga ao seu taf o que fazer",
   "door.do_it_button": "Fazer",
-  "door.door_dial": "Seletor de portas",
+  "door.door_dial": "Portas",
   "door.door_removed": "Esta porta foi removida.",
   "door.doors_turn_pick_press_open": "Portas · rode para escolher, prima para abrir",
   "door.footer": "Qualquer pessoa pode escrever para uma porta. Só as pessoas que associar podem dar trabalho a {taf}, e o seu Card decide o resto.",

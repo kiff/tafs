@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "Giriş açarı yaradın",
   "pair.passkey_why_optional": "İstəyə bağlıdır. Onsuz da bu {device} taf-larınızı göstərir, təsdiqi isə telefonda edirsiniz.",
   "pair.passkey_why_title": "Bu {device} üçün giriş açarı yaradın",
+  "pair.phone.comes_to": "Bu {device} hesabınıza qoşulur: {account}.",
   "pair.refused_key_registered": "Telefonunuz bildirir ki, bu {device} artıq hesabınızla cütləşib. Yeni kod göstərin və yenidən skan edin.",
   "pair.refused_other": "Telefonunuz bu {device} əlavə edə bilmədi. Yeni kod göstərin və yenidən skan edin.",
   "pair.refused_title": "Telefonunuz bu {device} əlavə etmədi",

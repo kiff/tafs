@@ -139,7 +139,7 @@ export function firings(s: Schedule, from: string, to: string, zone: string, now
   const upper = Date.parse(instantIn(`${plusDays(to, 1)}T00:00`, zone));
   const within = (at: string) => { const t = Date.parse(at); return t > lower && t < upper; };
   if (s.kind === "once") return s.at && within(s.at) ? [new Date(s.at).toISOString().replace(/\.000Z$/, "Z")] : [];
-  const cron = parseCron(s.cron);
+  const cron = parseCron(s.cron ?? "");
   if (!cron) return [];
   const sz = s.time_zone || "UTC";
   const skip = new Set((s.skip ?? []).map((x) => Date.parse(x)));

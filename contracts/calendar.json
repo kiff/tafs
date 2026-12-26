@@ -1,0 +1,28 @@
+{
+  "about": "GET /v1/calendar for two days, in Paris: one taf's scheduled work to come, at its hour in the account's zone and in words. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "time_zone": "Europe/Paris",
+    "from": "2026-11-05",
+    "to": "2026-11-06",
+    "events": [
+      {
+        "taf": "taf-aaaa0000000000000000",
+        "name": "Rae",
+        "color": 0,
+        "kind": "schedule",
+        "at": "2026-11-06T08:00:00Z",
+        "day": "2026-11-06",
+        "time": "09:00",
+        "minute": 540,
+        "words": "Every day at 09:00",
+        "count": 1
+      }
+    ],
+    "days": [
+      "2026-11-06"
+    ],
+    "more": false,
+    "halted": false,
+    "words": "1 to come"
+  }
+}

@@ -1735,7 +1735,7 @@ class PlanqueTest {
     coachWithCard(m)
     m.approveCoach(approvalComponent(), digest, null)
     assertTrue(auth.asked.isEmpty())
-    assertTrue(m.state.value.coachNotes["a1"]!!.startsWith("Your answer didn't reach Setup."))
+    assertTrue(m.state.value.coachNotes["a1"]!!.startsWith("Your answer didn't reach Coach."))
     assertNull(m.state.value.connecting)
   }
 

@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "Jelkulcs létrehozása",
   "pair.passkey_why_optional": "Nem kötelező. Nélküle is mutatja ez az eszköz ({device}) a tafjaidat, és a telefonodon hagysz jóvá.",
   "pair.passkey_why_title": "Jelkulcs létrehozása ehhez az eszközhöz ({device})",
+  "pair.phone.comes_to": "Ez az eszköz ({device}) a fiókodhoz kerül: {account}.",
   "pair.refused_key_registered": "A telefonod szerint ez az eszköz ({device}) már párosítva van a fiókoddal. Jeleníts meg új kódot, és olvasd be újra.",
   "pair.refused_other": "A telefonod nem tudta hozzáadni ezt az eszközt ({device}). Jeleníts meg új kódot, és olvasd be újra.",
   "pair.refused_title": "A telefonod nem adta hozzá ezt az eszközt ({device})",

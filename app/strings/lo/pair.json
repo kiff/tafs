@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "ສ້າງ passkey",
   "pair.passkey_why_optional": "ມັນບໍ່ບັງຄັບ. ເຖິງບໍ່ມີມັນ {device} ນີ້ຍັງສະແດງ taf ຂອງທ່ານ ແລະ ທ່ານອະນຸມັດໃນໂທລະສັບ.",
   "pair.passkey_why_title": "ສ້າງ passkey ສຳລັບ {device} ນີ້",
+  "pair.phone.comes_to": "{device} ນີ້ຈະເຂົ້າໃນບັນຊີຂອງທ່ານ: {account}.",
   "pair.refused_key_registered": "ໂທລະສັບຂອງທ່ານບອກວ່າ {device} ນີ້ຖືກຈັບຄູ່ກັບບັນຊີຂອງທ່ານແລ້ວ. ສະແດງລະຫັດໃໝ່ ແລ້ວສະແກນອີກ.",
   "pair.refused_other": "ໂທລະສັບຂອງທ່ານເພີ່ມ {device} ນີ້ບໍ່ໄດ້. ສະແດງລະຫັດໃໝ່ ແລ້ວສະແກນອີກ.",
   "pair.refused_title": "ໂທລະສັບຂອງທ່ານບໍ່ໄດ້ເພີ່ມ {device} ນີ້",
