@@ -49,6 +49,7 @@
     {"path": "/v1/kiff-deletion/erase", "acts": ["POST"]},
     {"path": "/v1/kiff-deletion/halt", "acts": ["POST"]},
     {"path": "/v1/kiff-deletion/resume", "acts": ["POST"]},
+    {"path": "/v1/kiff-halt", "acts": ["POST"]},
     {"path": "/v1/kiff/alerts", "acts": ["POST"]},
     {"path": "/v1/logos/{file}", "none": "a picture"},
     {"path": "/v1/mcp", "acts": ["POST"]},

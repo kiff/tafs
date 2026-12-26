@@ -552,6 +552,12 @@ export interface KIFFHalt {
   halted_at?: string;
   kiff_ack: boolean;
   planque_ack: boolean;
+  /** Whether KIFF holds the agent's own halt, and the account's, apart. */
+  own: boolean;
+  account: boolean;
+  /** When each was last lifted by a signature KIFF took; none where it never was. "Running" with neither isn't "resumed". */
+  own_resumed_at?: string;
+  account_resumed_at?: string;
 }
 
 /** KIFF's halt route for one agent, or with none for the whole account. */
@@ -572,6 +578,14 @@ export async function haltedInKIFF(token: string, agent: string | undefined, doF
   return halt(await ask<Partial<KIFFHalt>>(token, "GET", haltPath(agent), undefined, doFetch, base));
 }
 
+/**
+ * The halt that KIFF's signed step is about, read with the step itself (`GET /v1/resume-steps/{tenant}`, ./haltstep.ts). It
+ * answers as the halt's own GET does; anything but that throws, and then nothing is done.
+ */
+export async function haltByStep(step: string, tenant: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<KIFFHalt> {
+  return halt(await ask<Partial<KIFFHalt>>(step, "GET", `/v1/resume-steps/${encodeURIComponent(tenant)}`, undefined, doFetch, base));
+}
+
 /** KIFF's answer to a payment's report: when it was first reported, the taf's agent, and the halt it set. */
 export interface KIFFReport { trace_id: string; agent: string; reported_at: string; halt: KIFFHalt }
 
@@ -589,7 +603,10 @@ export async function reportInKIFF(token: string, trace: string, doFetch: Fetch 
 /** A halt as read, its acknowledgements false unless KIFF said true. */
 function halt(h: Partial<KIFFHalt>): KIFFHalt {
   const state = h.state === "halted" || h.state === "halting" ? h.state : "running";
-  return { state, ...(h.halted_at ? { halted_at: h.halted_at } : {}), kiff_ack: h.kiff_ack === true, planque_ack: h.planque_ack === true };
+  return { state, ...(h.halted_at ? { halted_at: h.halted_at } : {}), kiff_ack: h.kiff_ack === true, planque_ack: h.planque_ack === true,
+    own: h.own === true, account: h.account === true,
+    ...(typeof h.own_resumed_at === "string" ? { own_resumed_at: h.own_resumed_at } : {}),
+    ...(typeof h.account_resumed_at === "string" ? { account_resumed_at: h.account_resumed_at } : {}) };
 }
 
 /**

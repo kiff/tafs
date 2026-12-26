@@ -248,7 +248,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   /** Each agent's open trial (kiff/tafs#173), as kiff/agents keeps it. */
   const trials = new Map<string, Trial>();
   /** Halts by agent, "" for the account itself. */
-  const halts = new Map<string, { on: boolean; at: string }>();
+  const halts = new Map<string, { on: boolean; at: string; last?: string }>();
   /** Reads an agent surely hasn't, as kiff/agents' check-tool answers them (no_tool), by agent; "*" for one it can't read. */
   const missingTools = new Map<string, Set<string>>();
   /** The first looks made, and how the next ones go: an answered look when there is none, and an error is thrown. */
@@ -257,7 +257,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     const own = agent ? halts.get(k(tenant, agent)) : undefined;
     const all = halts.get(k(tenant, ""));
     const at = [own?.at, all?.at].filter(Boolean).sort().at(-1);
-    return { ...(agent ? { agent } : {}), halted: Boolean(own?.on || all?.on), own: Boolean(own?.on), tenant: Boolean(all?.on), ...(at ? { halted_at: at } : {}) };
+    return { ...(agent ? { agent } : {}), halted: Boolean(own?.on || all?.on), own: Boolean(own?.on), tenant: Boolean(all?.on), ...(at ? { halted_at: at } : {}),
+      ...(own ? { own_last_halted_at: own.last ?? own.at } : {}), ...(all ? { tenant_last_halted_at: all.last ?? all.at } : {}) };
   };
   const api: AgentsAPI = {
     async versions(tenant, id) {
@@ -722,17 +723,20 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       failing("halt");
       if (agent && !agents.has(k(tenant, agent))) throw gone();
       const was = halts.get(k(tenant, agent ?? ""));
-      if (!was?.on) halts.set(k(tenant, agent ?? ""), { on: true, at: now().toISOString() });
+      // Halting what's halted keeps its first hour, and moves the latest press alone.
+      halts.set(k(tenant, agent ?? ""), { on: true, at: was?.on ? was.at : now().toISOString(), last: now().toISOString() });
       const active = runs.filter((r) => r.tenant === tenant && (!agent || r.agent === agent) && ["PENDING", "RUNNING", "PAUSED"].includes(r.status));
       for (const r of active) if (r.status === "PENDING") r.status = "CANCELLED";
       return { ...halted(tenant, agent), stopped: active.length };
     },
-    async resume(tenant, agent) {
+    async resume(tenant, agent, before) {
       calls.push(`resume ${agent ?? "all"}`);
+      failing("resume");
       if (agent && !agents.has(k(tenant, agent))) throw gone();
       const h = halts.get(k(tenant, agent ?? ""));
-      if (h) h.on = false;
-      return halted(tenant, agent);
+      const lifted = h !== undefined && h.on && (!before || Date.parse(h.last ?? h.at) < Date.parse(before));
+      if (lifted) h.on = false;
+      return { ...halted(tenant, agent), lifted };
     },
     async halted(tenant, agent) {
       if (agent && !agents.has(k(tenant, agent))) throw gone();
