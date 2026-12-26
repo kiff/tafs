@@ -1,0 +1,5 @@
+Novidades:
+• Um cartão que aprova mostra primeiro para que serve o seu taf.
+• Uma pergunta a que só o utilizador pode responder abre logo um campo para escrever.
+• Uma conversa deixada aberta mostra as novas mensagens por si só.
+• Aprovar espera até que todas as linhas de um cartão estejam no ecrã.

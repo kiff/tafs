@@ -1,0 +1,5 @@
+Novità:
+• Una carta da approvare indica prima a cosa serve il suo taf.
+• Una domanda a cui puoi rispondere solo tu apre subito un campo in cui scrivere.
+• Una chat lasciata aperta mostra da sola i nuovi messaggi.
+• Approva attende che tutte le righe di una carta siano sullo schermo.
