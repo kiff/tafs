@@ -4864,8 +4864,8 @@ function openCardRuns(read: ReadonlyArray<{ events: ReadonlyArray<{ kind: string
 type Drawn = ReadonlyMap<string, SessionEvent | undefined>;
 
 async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Session, doors = false, titles: ToolTitles = new Map(), lang: Lang = "en", runs?: ReadonlySet<string>, token?: string): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; drawn: Drawn; usage?: ThreadUsage; results: ThreadResult[] }> {
-  /** Each rules notice's served-text record, kept before the read answers (noteServed). */
-  const servedNotes: Promise<void>[] = [];
+  /** Each rules notice as this read last serves it, by its chat and id: kept once each, before the read answers (noteServed). */
+  const servedNotes = new Map<string, { session: string; notice: unknown }>();
   // The language every rules notice here is served and recorded in (agreed-text.ts): the account's, never this reader's.
   const account = await accountLang(me.tenantID, deps, lang);
   if (!only) await moveArchived(me, taf, deps);
@@ -5044,7 +5044,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         const start = starts === undefined ? undefined : starting.get(starts);
         const shown = starts === undefined ? withLine(given, lang, titles, (g) => steps.appOf(g), account)
           : startCard(given, lang, start && answeredCard([r], e.run, given.id) ? { name: start.name } : start);
-        servedNotes.push(noteServed(deps, me.tenantID, r.session.id, shown));
+        if (rulesNotice(shown)) servedNotes.set(JSON.stringify([r.session.id, given.id]), { session: r.session.id, notice: shown });
         // A separate Agree is taken nowhere (agreeChecks), and the confirm says so: no app draws one.
         const served = asksAgree(shown) ? { ...shown, agreeable: false } : shown;
         const card: ThreadComponent = { at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: served };
@@ -5250,7 +5250,8 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   await phoneLineCardsShown(shown, me.tenantID, deps, lang);
   // Each rules notice's served text is kept before it's shown, or the read fails: an approval's tap is held to the text kept
   // as served (rulesServed), so a notice shown with nothing kept could never be approved under, and is read again instead.
-  if ((await Promise.allSettled(servedNotes)).some((r) => r.status === "rejected")) {
+  // One write for each notice, of its last words: shown twice under one id, two writes at once could leave the older ones.
+  if ((await Promise.allSettled([...servedNotes.values()].map((n) => noteServed(deps, me.tenantID, n.session, n.notice)))).some((r) => r.status === "rejected")) {
     throw new HTTPError(503, "the rules here couldn't be kept as shown, so nothing under them can be approved yet: read the chat again", { code: "served_unkept" });
   }
   return { messages: last, components: shown, held: held.slice(-CHAT.maxThread), drives: drives.slice(-CHAT.maxThread), sessions: picked, drawn, results, ...(usage ? { usage } : {}) };
