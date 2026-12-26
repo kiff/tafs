@@ -912,10 +912,11 @@ function conditionalPage(event: HTTPEvent, value: unknown): PageResponse {
 
 export async function handle(given: HTTPEvent, deps: Deps): Promise<HTTPResult> {
   const began = Date.now();
-  const event = await atTheDoor(given, deps);
-  // The Chrome extension's side panel, from its own origin: Chrome's preflight is answered before anything is read, and
-  // its answers carry its origin (extension-cors.ts).
-  const r = extensionPreflight(event) ?? await answer(event, withPlanqueLanguage(event, withKIFFLanguage(event, deps)));
+  // The Chrome extension's side panel, from its own origin: Chrome's preflight is answered before anything is read, how
+  // the call came among it, and its answers carry its origin (extension-cors.ts).
+  const preflight = extensionPreflight(given);
+  const event = preflight ? given : await atTheDoor(given, deps);
+  const r = preflight ?? await answer(event, withPlanqueLanguage(event, withKIFFLanguage(event, deps)));
   await sayWhatItCameTo(event, r.statusCode, deps);
   logRequest(event, r.statusCode, Date.now() - began, r.statusCode >= 500 ? codeOf(r) : undefined);
   return secured(withExtensionCORS(event, r));
