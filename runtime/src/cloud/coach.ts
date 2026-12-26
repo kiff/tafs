@@ -152,7 +152,7 @@ export const TOOLS: ToolDef[] = [
     },
     required: ["taf", "places"],
     description: "Sets where a taf's results go, all places at once. With a built-in place only, KIFF holds the change for the owner, who approves it in tafs: " +
-      "say \"Waiting for your approval\" once. With a place at an app or another taf, it drafts the taf's next version as taf_dial does, and you install it. tafs_state shows each taf's results.",
+      "say \"Waiting for your approval\" once. With a place at an app or another taf, it drafts the taf's next version as taf_dial does, with its yes on its card. tafs_state shows each taf's results.",
   },
   {
     name: "taf_dial", line: "Draft a change to a taf",
@@ -193,7 +193,7 @@ export const TOOLS: ToolDef[] = [
       "next version, and nothing runs from it. Call it once with everything as it should be. A taf on a schedule names the read that lists its " +
       "work (check), so a quiet firing wakes no AI; a taf from before without one gets it at its next dial change. A taf with a check keeps one timetable. " +
       "A time the scheduler can't keep exactly is refused with the nearest one: offer that. Then show {type: \"knob\", version, taf_id} so the owner sees the change on the dial, " +
-      "grouped by connection, and call version_install for that version.",
+      "grouped by connection. Their yes on that card installs it: call nothing more for it.",
   },
   {
     name: "taf_estimate", line: "Say what a taf will likely use", read: true,
@@ -289,7 +289,8 @@ export const TOOLS: ToolDef[] = [
     name: "version_install", line: "Install a version of a taf",
     properties: { taf: TAF, n: { type: "integer", minimum: 1 } },
     required: ["taf", "n"],
-    description: "Installs version n of a taf. KIFF holds this for the owner, who approves it in tafs: the app stops what's in the way, " +
+    description: "Installs a version of a taf that has no yes on a card, such as an earlier one to go back to. Never one whose yes is on its card " +
+      "(yes_on_its_card in tafs_state): show that card. KIFF holds this for the owner, who approves it in tafs: the app stops what's in the way, " +
       "confirms the version's Card and makes it live. Say \"Waiting for your approval\" once, and don't call it again for the same version. " +
       "Don't name how the owner approves.",
   },

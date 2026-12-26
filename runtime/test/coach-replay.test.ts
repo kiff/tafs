@@ -113,6 +113,30 @@ describe("Coach chats replayed with no model (contracts/coach-replays)", () => {
     for (const { s, body } of fakes) expect(/^(.)\1*$/.test(body) || body.endsWith("EXAMPLE"), s).toBe(true);
   });
 
+  // A version whose card holds its person's yes is installed by that yes. Coach's own call for it would wait beside the card
+  // for a second one, so a golden chat shows the card; the call is for a version with no yes on a card, an earlier one.
+  it("never calls version_install for a version whose yes is on its card", () => {
+    for (const f of files) {
+      const r = JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay;
+      for (const c of r.turns.flatMap((t) => t.calls)) if (c.tool === "version_install") expect(JSON.stringify(c.result), f).not.toContain("its yes is on that card");
+    }
+  });
+
+  // A version whose Cards are signed too has no yes on that card: it's taken from its Versions.
+  it("shows a version's card only where an answer said that its yes is there", () => {
+    let shown = 0;
+    for (const f of files) {
+      const r = JSON.parse(readFileSync(new URL(f, DIR), "utf8")) as Replay;
+      let said = "";
+      for (const c of r.turns.flatMap((t) => t.calls)) {
+        const card = c.input as { type?: string; version?: number; taf_id?: string };
+        if (c.tool === "show" && card.type === "knob") { shown++; expect(said, f).toContain(`version: ${card.version}, taf_id: "${card.taf_id}"}: its yes is on that card`); }
+        said += JSON.stringify(c.result).replaceAll('\\"', '"');
+      }
+    }
+    expect(shown).toBeGreaterThan(0);
+  });
+
   // taf_results replaces every place a taf's results go at once, so a turn that also drafts a change (taf_dial), whose
   // own steps may deliver them, can drop a place the owner kept (the door's reply) while meaning only to add one. A
   // replay is golden, so it must never record the two together: each is its own turn, with the owner's word between.
