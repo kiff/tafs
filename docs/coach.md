@@ -834,7 +834,15 @@ ends one way of three:
   takes the first (409 for the other), and the later read draws the version that the first made.
 - **It can't be finished:** the card is drawn as answered, in its person's language: "KIFF couldn't finish this Card.
   Nothing was approved. Coach drafts it again." Coach hears why, once, in KIFF's words. A draft still unfinished two
-  minutes after a read first found it so ends that way too.
+  minutes after a read first found it so ends that way too. Where Coach isn't told, the card doesn't say that Coach
+  drafts it again.
+
+Two such cards have no fault, so Coach is told not to draft them again:
+
+- **An editor's:** KIFF takes a draft's yes from who manages Cards and keys, an admin. The card says "An admin of your account
+  has to approve this Card. Nothing was approved.", and KIFF isn't asked. A 403 from KIFF says the same.
+- **One that changes nothing:** KIFF answers `nothing_to_sign` (409) where what the draft says is in force already, and the
+  card says "There's nothing to approve: this Card is already in force."
 
 A reader who can't manage Cards finishes no draft, and Coach hears nothing from their read. A draft that couldn't be read
 says nothing of itself: its card is served as before, with no version, and Approve reads the draft again. The time a draft

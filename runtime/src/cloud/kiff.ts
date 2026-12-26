@@ -354,10 +354,11 @@ function draftAs(d: KIFFDraft, now: Date): DraftRead {
  * and where what it buys is delivered. KIFF answers the draft at a new version, and only that one can be confirmed. It
  * confirms nothing. `unheld`: marks KIFF refused, since none of the draft's Cards holds what they mark (a figure past which
  * a call asks, on a tool whose every call asks). `moved`: the draft isn't at that version any more, since another device said
- * it first, say. `refused`: KIFF doesn't take it, whoever says it again: what was said is no good, or this session may not
- * confirm. Undefined when KIFF can't say it now.
+ * it first, say. `refused`: KIFF doesn't take what was said, whoever says it again. `notTheirs`: this session may not confirm
+ * a draft, so it may finish none: that takes managing Cards and keys both. `nothing`: what the draft changes stands already.
+ * Undefined when KIFF can't say it now.
  */
-export async function completeDraft(token: string, draftID: string, version: string, suggested: readonly RuleMark[], deliverTo: unknown, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<{ draft: DraftRead } | { unheld: RuleMark[] } | { moved: true } | { refused: string } | undefined> {
+export async function completeDraft(token: string, draftID: string, version: string, suggested: readonly RuleMark[], deliverTo: unknown, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<{ draft: DraftRead } | { unheld: RuleMark[] } | { moved: true } | { refused: string } | { notTheirs: true } | { nothing: true } | undefined> {
   const res = await doFetch(`${base}/v1/me/agent-drafts/${encodeURIComponent(draftID)}/complete`, {
     method: "POST", headers: { authorization: `Bearer ${token}`, accept: "application/json", "content-type": "application/json" },
     body: JSON.stringify({ version, suggested, ...(deliverTo ? { deliver_to: deliverTo } : {}) }),
@@ -366,8 +367,10 @@ export async function completeDraft(token: string, draftID: string, version: str
   const out = (await res.json().catch(() => ({}))) as KIFFDraft & { error?: string; unheld?: unknown };
   if (res.ok) return { draft: draftAs(out, now) };
   if (res.status === 422 && out.error === "suggested_not_held" && Array.isArray(out.unheld)) return { unheld: out.unheld as RuleMark[] };
+  if (res.status === 403) return { notTheirs: true };
+  if (res.status === 409 && out.error === "nothing_to_sign") return { nothing: true };
   if (res.status === 409 || res.status === 404) return { moved: true };
-  return res.status === 400 || res.status === 403 ? { refused: typeof out.error === "string" && out.error ? out.error : `KIFF answered ${res.status}` } : undefined;
+  return res.status === 400 ? { refused: typeof out.error === "string" && out.error ? out.error : `KIFF answered ${res.status}` } : undefined;
 }
 
 /**

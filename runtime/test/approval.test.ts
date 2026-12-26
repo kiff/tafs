@@ -27,7 +27,7 @@ import { type CardRule, type HeldTool, rulesDigest } from "../src/cloud/agreed-r
  * Coach hears "approved".
  */
 
-const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"] };
+const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage", "keys.manage"] };
 /** Ana's colleague, who may read but not manage Cards. */
 const CY = { tenant_id: "t_acme", subject: "u_cy", api_key: false, capabilities: ["read"] };
 const BO = { tenant_id: "t_other", subject: "u_bo", api_key: false, capabilities: ["read", "cards.manage"] };
@@ -186,8 +186,9 @@ function net(s: Services) {
     }
     const token = String(headers.authorization ?? "").replace("Bearer ", "");
     // ana-ro: Ana on a session whose role can't manage Cards (view only).
+    // ana-ed: Ana as an editor, who manages Cards and no keys: KIFF takes no draft's yes from her.
     // taf-key: a taf's own agent key, with every capability its account has.
-    const me = token === "ana" ? ME : token === "ana-ro" ? { ...ME, capabilities: ["read"] } : token === "bo" ? BO : token === "cy" ? CY
+    const me = token === "ana" ? ME : token === "ana-ro" ? { ...ME, capabilities: ["read"] } : token === "ana-ed" ? { ...ME, capabilities: ["read", "cards.manage"] } : token === "bo" ? BO : token === "cy" ? CY
       : token === "taf-key" ? { ...ME, subject: "mail-echo", api_key: true, agent_id: "mail-echo" } : undefined;
     if (!me) return new Response("{}", { status: 401 });
     if (url.endsWith("/v1/me/access")) return typeof s.refundsAccess === "number" ? new Response("{}", { status: s.refundsAccess })
@@ -8445,7 +8446,7 @@ describe("a draft KIFF made from the rules", () => {
     });
 
     it.each([
-      ["KIFF doesn't take it from this session", { missing: ["suggested"] }, () => refusing(403, "only one who may confirm a draft completes it"), "only one who may confirm a draft completes it"],
+      ["what was said is no good", { missing: ["suggested"] }, () => refusing(400, "suggested is unread"), "suggested is unread"],
       ["the draft was made from other rules", { missing: ["suggested"], rules_digest: "0".repeat(64) }, undefined, "made from other rules than the ones on the newest notice"],
     ])("ends a card nobody can finish at once, with its reason, and tells Coach once: %s", async (_why, draft, complete, says) => {
       const { s, w } = await opened(draft);
@@ -8456,6 +8457,60 @@ describe("a draft KIFF made from the rules", () => {
       const heard = told2(w);
       expect((await cards(w)).a2!.answer).toMatchObject({ words: first.answer!.words });
       expect(told2(w)).toBe(heard);
+    });
+
+    /** What Coach never hears of a draft that has no fault: that he should write another. */
+    const toldNoNewDraft = (w: Awaited<ReturnType<typeof world>>) => {
+      expect(told2(w)).toContain("don't draft it again");
+      expect(told2(w)).not.toContain("Draft it again from the notice");
+    };
+
+    it("ends an editor's card at once: an admin has to approve it, KIFF isn't asked, and Coach is told once, never to draft again", async () => {
+      const { s, w } = await opened({ missing: ["suggested"] });
+      const asked: Completing[] = [];
+      s.complete = refusing(403, "only one who may confirm a draft completes it", asked);
+      const before = w.agents.calls.length;
+      const first = (await Promise.all([cards(w, {}, "ana-ed"), cards(w, {}, "ana-ed")]))[0]!.a2!;
+      const next = (await cards(w, {}, "ana-ed")).a2!;
+      expect(asked).toEqual([]);
+      expect(w.agents.calls.slice(before).filter((c) => /^answerCard .* a2 /.test(c))).toHaveLength(1);
+      expect(told2(w)).toContain("an admin of the account has to");
+      toldNoNewDraft(w);
+      for (const c of [first, next]) expect(c.answer).toMatchObject({ state: "answered", words: expect.stringContaining("An admin of your account has to approve this Card. Nothing was approved.") });
+    });
+
+    it("says the same where KIFF is who says that this session may not", async () => {
+      const { s, w } = await opened({ missing: ["suggested"] });
+      s.complete = refusing(403, "only one who may confirm a draft completes it");
+      expect((await cards(w)).a2!.answer).toMatchObject({ state: "answered", words: expect.stringContaining("An admin of your account has to approve this Card.") });
+      expect(told2(w)).toContain("an admin of the account has to");
+      toldNoNewDraft(w);
+    });
+
+    it("ends the card at once where KIFF has nothing to sign, as what it changes stands already", async () => {
+      const { s, w } = await opened({ missing: ["suggested"] });
+      const asked: Completing[] = [];
+      s.complete = refusing(409, "nothing_to_sign", asked);
+      let waits = 0;
+      (s as { onWait?: () => void }).onWait = () => { waits++; };
+      const { a2 } = await cards(w);
+      expect(asked).toHaveLength(1);
+      // Nobody else made it: it isn't read again for a version that never comes.
+      expect(waits).toBe(0);
+      expect(a2!.answer).toMatchObject({ state: "answered", words: expect.stringContaining("There's nothing to approve: this Card is already in force.") });
+      toldNoNewDraft(w);
+    });
+
+    it("says that Coach drafts it again only where Coach was told", async () => {
+      const { s, w } = await opened({ missing: ["suggested"] });
+      s.complete = refusing(503, "holds_unread");
+      expect((await cards(w)).drawn).toEqual([]);
+      w.at(LATER);
+      w.requireConsent(true);
+      const { words } = (await cards(w)).a2!.answer!;
+      expect(told2(w)).toBeUndefined();
+      expect(words).toContain("KIFF couldn't finish this Card. Nothing was approved.");
+      expect(words).not.toContain("Coach drafts it again");
     });
 
     it("finishes it, or holds it back, for an app that signs nothing too", async () => {

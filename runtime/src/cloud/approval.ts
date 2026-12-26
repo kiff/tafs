@@ -440,8 +440,8 @@ const HELD_OFF: Record<HeldOff["what"], (o: HeldOff) => string> = {
   mark: (o) => `whose idea ${o.figure ? `a figure of "${o.tool}"` : `"${o.tool}"`} was isn't said as it is`,
 };
 
-/** What a check answers Coach in the person's place, on a card no yes can be taken on. */
-export type Refused = Extract<Unsigned, { outcome: "answered" }>;
+/** What a check answers Coach in the person's place, on a card no yes can be taken on. `untold`: its note where Coach isn't told, and so does nothing about it. */
+export type Refused = Extract<Unsigned, { outcome: "answered" }> & { untold?: string };
 const refusedAs = (answer: string, note: string, code: string): Refused => ({ outcome: "answered", answer: `failed: ${answer}`, note, code });
 
 type ApprovalWords = ReturnType<typeof approvalWords>;
@@ -532,8 +532,16 @@ async function rulesMade(draft: DraftRead, grant: ApprovalGrant, others: Approva
 export const draftUnfinished = (draft: DraftRead): boolean => draft.status === "draft" && !!draft.version && !!draft.made?.missing.length;
 
 /** The answer for a draft that can't be finished: `why` is for Coach, who drafts it again. */
-const cantFinish = (lang: Lang | undefined, why: string, code: string): Refused =>
-  refusedAs(`KIFF couldn't complete this draft: ${why}. Nothing is signed. Draft it again from the notice, then show its approval under a new id.`, approvalWords(lang).draftUnfinished, code);
+const cantFinish = (lang: Lang | undefined, why: string, code: string): Refused => ({
+  ...refusedAs(`KIFF couldn't complete this draft: ${why}. Nothing is signed. Draft it again from the notice, then show its approval under a new id.`, approvalWords(lang).draftUnfinished, code),
+  untold: approvalWords(lang).draftUnfinishedUntold,
+});
+/** The answer to who manages Cards and no keys, from whom KIFF takes no draft's yes. The draft has no fault: another would meet the same. */
+export const notTheirsToApprove = (lang: Lang | undefined): Refused =>
+  refusedAs("the person in this chat may not approve this Card: an admin of the account has to. Nothing is signed. Tell them so, and don't draft it again.", approvalWords(lang).draftAdmin, "not_theirs_to_approve");
+/** The answer for a draft that changes nothing of what's in force (KIFF's `nothing_to_sign`). */
+const nothingToSign = (lang: Lang | undefined): Refused =>
+  refusedAs("there's nothing to sign: what this draft says is in force already. Tell the owner so, and don't draft it again.", approvalWords(lang).draftNothing, "nothing_to_sign");
 /** The same, for one that was still unfinished when its time was over. */
 export const unfinishedInTime = (draft: DraftRead, lang: Lang): Refused => cantFinish(lang, `it still lacks ${(draft.made?.missing ?? []).join(", ")}`, "draft_unfinished_in_time");
 
@@ -570,6 +578,8 @@ export async function draftFinished(draft: DraftRead, draftID: string, given: Gi
   }
   if (done && "draft" in done) return done;
   if (done && "refused" in done) return { draft, said: cantFinish(ctx.lang, done.refused, "draft_not_completed") };
+  if (done && "notTheirs" in done) return { draft, said: notTheirsToApprove(ctx.lang) };
+  if (done && "nothing" in done) return { draft, said: nothingToSign(ctx.lang) };
   if (!done || !("moved" in done)) return { draft };
   // Another read said it first, and KIFF may answer that one only in a moment: this one takes what it made.
   const wait = ctx.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
@@ -1509,6 +1519,9 @@ export function approvalWords(lang: Lang = "en") {
     deliveryDiffers: w.approval_delivery_differs,
     cardUnworded: w.approval_card_unworded,
     draftUnfinished: w.approval_draft_unfinished,
+    draftUnfinishedUntold: w.approval_draft_unfinished_untold,
+    draftAdmin: w.approval_draft_admin,
+    draftNothing: w.approval_draft_nothing,
     criticalKey: w.approval_critical_key,
     driveKey: w.approval_drive_key,
     windowClosed: w.approval_window_closed,

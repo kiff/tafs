@@ -137,7 +137,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, type CardTime, cardTimeOf, sameTime, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished, draftUnfinished, draftWhole, type FinishedDraft, unfinishedInTime } from "./approval.js";
+import { toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, type CardTime, cardTimeOf, sameTime, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished, draftUnfinished, draftWhole, type FinishedDraft, notTheirsToApprove, unfinishedInTime } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -6117,15 +6117,17 @@ async function wholeCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, componen
   };
   const open = components.filter((c) => draftOfCard(c));
   const drafts: DraftsRead = new Map();
-  // Who can't manage Cards can finish none, and answers nothing for the person who can.
-  const may = !!deps.coach && me.capabilities.includes("cards.manage");
+  // KIFF takes a draft's yes, and what finishes it, from who manages Cards and keys both. An editor manages Cards alone: a
+  // card in the making is over for them at once, with who may. Who manages none answers nothing for the person who does.
+  const cards = !!deps.coach && me.capabilities.includes("cards.manage"), keysToo = me.capabilities.includes("keys.manage");
   const ends = new Map<string, Promise<FinishedDraft | undefined>>();
   const end = async (id: string, c: ThreadComponent): Promise<FinishedDraft | undefined> => {
     const began = Date.now();
     const read = await within(draftInfo(bearer(event), id, deps.fetch, deps.kiffBase).then((draft) => ({ draft })), SIGNS_READ_MS).catch(() => undefined);
     drafts.set(id, read);
     const draft = read?.draft;
-    if (!draft || !may || !draftUnfinished(draft)) return draft && { draft };
+    if (!draft || !cards || !draftUnfinished(draft)) return draft && { draft };
+    if (!keysToo) return { draft, said: notTheirsToApprove(lang) };
     const ctx = withRules({ ...checkContext(event, me, deps), taf: taf.id, session: c.session }, me, c.session, deps);
     const done = await within(draftWhole(draft, draft.replacedBy ?? id, ctx), Math.max(1, SIGNS_READ_MS - (Date.now() - began))).catch(() => undefined) ?? { draft };
     drafts.set(id, { draft: done.draft });
@@ -6149,8 +6151,8 @@ async function wholeCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, componen
       return;
     }
     const keys = { claim: wholeKeys.claim(me.tenantID, id, c.session, showing), told: wholeKeys.told(me.tenantID, id, c.session, showing) };
-    const told = may && tell && component ? await tellOnce(event, me, taf, c, component, keys, deps, async () => said, () => console.log(`approval precheck: ${said.code}`)) : undefined;
-    c.answer = told ?? toldAnswer({ answer: said.answer, at: now.toISOString(), note: said.note }, lang);
+    const told = cards && tell && component ? await tellOnce(event, me, taf, c, component, keys, deps, async () => said, () => console.log(`approval precheck: ${said.code}`)) : undefined;
+    c.answer = told ?? toldAnswer({ answer: said.answer, at: now.toISOString(), note: said.untold ?? said.note }, lang);
   }));
   return { drafts, ...(waits ? { waits } : {}) };
 }
