@@ -2608,12 +2608,13 @@ final class SetupTests: XCTestCase {
         StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, thread(cardAgo: 660))
         await model.loadSetupThread()
         XCTAssertFalse(model.cardWaitsOnItsGrant, "older than ten minutes")
-        // A card waiting for its answer is read for longer, so a yes given on another device takes its buttons away; never
-        // once answered, nor past `chatFollowLimit`.
+        // A card waiting for its answer is read past the budget, slowly, so a yes given on another device takes its buttons away;
+        // never once answered.
         XCTAssertTrue(model.cardWaitsForItsAnswer, "eleven minutes old and unanswered: still read")
-        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, thread(cardAgo: model.chatFollowLimit + 60))
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, thread(cardAgo: 6 * 3600))
         await model.loadSetupThread()
-        XCTAssertFalse(model.cardWaitsForItsAnswer, "past the follow limit")
+        XCTAssertTrue(model.cardWaitsForItsAnswer, "hours old and unanswered: read slowly, never stopped")
+        XCTAssertEqual(model.answerWaitPace, 120_000_000_000, "every two minutes past the budget")
         StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, thread(cardAgo: 30, answered: true))
         await model.loadSetupThread()
         XCTAssertFalse(model.cardWaitsForItsAnswer, "answered, on whichever device")
@@ -2621,6 +2622,8 @@ final class SetupTests: XCTestCase {
         let file = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
         XCTAssertTrue(file.contains("guard polls < setupPollBudget || cardWaitsOnItsGrant || steered || cardWaitsForItsAnswer else { continue }"))
+        XCTAssertTrue(file.contains("let onlyAnswer = polls >= setupPollBudget && !cardWaitsOnItsGrant && steeredSince == nil && cardWaitsForItsAnswer"),
+                      "past the budget, a card waiting only for its answer is read at the slow pace")
         XCTAssertTrue(file.contains("if setupTaf != nil, !setupThread.components.isEmpty { Task { [weak self] in await self?.loadSetupThread() } }"),
                       "back on screen, the chat is read again")
         let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()

@@ -12120,7 +12120,11 @@ final class AppModel: ObservableObject {
             // While Setup works, soon after it writes, then slower as the reads go on (never every second for long), with jitter. A card
             // waiting on its grant keeps the base pace: it's read only while it waits, and says so after a minute.
             let base = setupThinking ? setupWorkingPollInterval : setupPollInterval
-            try? await Task.sleep(nanoseconds: PollPace.jittered(PollPace.setupWait(base: base, afterReads: polls, cardWaits: cardWaitsOnItsGrant)))
+            // Past the budget, a card waiting only for its answer is read slowly and never stopped (`answerWaitPace`): a yes given
+            // on another device takes its buttons away, and the app reads at once when it comes to the front.
+            let onlyAnswer = polls >= setupPollBudget && !cardWaitsOnItsGrant && steeredSince == nil && cardWaitsForItsAnswer
+            try? await Task.sleep(nanoseconds: PollPace.jittered(onlyAnswer ? answerWaitPace
+                : PollPace.setupWait(base: base, afterReads: polls, cardWaits: cardWaitsOnItsGrant)))
             if Task.isCancelled { return }
             // A stream shows what Setup does, and reloads the thread itself, except a card still waiting on
             // its grant: planque can list it after the stream's last read, and a quiet stream reads nothing
@@ -12154,16 +12158,18 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// An approval or sign-in card that waits for its person's answer, shown within `chatFollowLimit`: the thread is read past the
-    /// poll budget while it waits, at the slowed pace, so a yes given on another device takes its buttons away, "Decline"
-    /// with them. Bounded by the card's age (docs/scale.md).
+    /// An approval or sign-in card that waits for its person's answer: the thread is read past the poll budget while it waits, so a
+    /// yes given on another device takes its buttons away, "Decline" with them. Quick while the person is likely at their phone
+    /// (the budget's pace), then every `answerWaitPace`, for as long as the chat is open and the card unanswered (docs/scale.md).
     var cardWaitsForItsAnswer: Bool {
         setupThread.components.contains { shown in
             let c = shown.component
-            guard c.type == .approval || c.type == .signIn, setupThread.answer(to: c.id) == nil, !answered.contains(shown.ref) else { return false }
-            return clock().timeIntervalSince(shown.firstAt) < chatFollowLimit
+            return (c.type == .approval || c.type == .signIn) && setupThread.answer(to: c.id) == nil && !answered.contains(shown.ref)
         }
     }
+
+    /// How often a card waiting only for its answer is read once the budget is spent: two minutes, with jitter.
+    var answerWaitPace: UInt64 = 120_000_000_000
 
     /// How long an open card may wait for its grant before it says it couldn't be read, with Try again,
     /// as Android's `CARD_NOT_READ_MS`.
