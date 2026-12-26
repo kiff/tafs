@@ -5796,7 +5796,7 @@ function pendingVersion(taf: Taf, versions: AgentVersion[] | undefined): number 
 
 /** What Coach does with a version whose yes is on its card: shows the card. Nothing of Coach's installs it, so no call of its own waits beside it. */
 const showItsCard = (taf: Taf, n: number) => `show {type: "knob", version: ${n}, taf_id: "${taf.id}"}: its yes is on that card, and installs it. ` +
-  "Call nothing more for it: tafs tells you once it's live, and names any card still to show";
+  "That yes is all it takes: call nothing more for it, and ask them to open or allow nothing. tafs tells you once it's live, and names any card still to show";
 
 /** What Coach does with a version that puts back what runs: nothing, and it says which changes wait no more. */
 function runsSoAlready(taf: Taf, versions: AgentVersion[], n: number): string {
@@ -19641,7 +19641,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
   // Only a taf made at or after this run's start is its own; one whose time can't be read is treated as made before.
   const madeAt = made ? Date.parse(made.created) : NaN;
   if (made && !(madeAt >= Date.parse(r.created))) {
-    return sentBack(r.id, "made_before", `${made.name} was set up before this conversation, so a new taf's result can't change it: show it as an improvement (taf.improves: "${made.id}"), with its new hour in it when that changes (taf.once or taf.cron). Its check, or more than one timetable, changes with taf_dial, then version_install. Tell the owner that either holds only once that version is installed.`);
+    return sentBack(r.id, "made_before", `${made.name} was set up before this conversation, so a new taf's result can't change it: show it as an improvement (taf.improves: "${made.id}"), with its new hour in it when that changes (taf.once or taf.cron). Its check, or more than one timetable, changes with taf_dial, whose answer names the card to show: the owner's yes on it installs it. Tell the owner that either holds only once that version is live.`);
   }
   if (made) return madeOutcome(made);
   // A tool its connections say sends outside the company is named in disclose (gap 14), whatever Coach remembered.

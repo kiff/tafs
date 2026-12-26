@@ -1145,7 +1145,7 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     // One that its person has a card for: the yes there installs it, so there's nothing to open and nothing more to call.
     w.agents.versions.get(`${T}|${RAE}`)!.find((v) => v.n === 2)!.draft = undefined;
     const waits = (await w.tool("version_install", { taf: RAE, n: 2 })).json;
-    expect(waits).toEqual({ taf: "Refunds", taf_id: RAE, version: 2, installed: false, next: expect.stringContaining(`show {type: "knob", version: 2, taf_id: "${RAE}"}: its yes is on that card, and installs it. Call nothing more for it`) });
+    expect(waits).toEqual({ taf: "Refunds", taf_id: RAE, version: 2, installed: false, next: expect.stringContaining(`show {type: "knob", version: 2, taf_id: "${RAE}"}: its yes is on that card, and installs it. That yes is all it takes: call nothing more for it`) });
     w.agents.switching.set(`${T}|${RAE}`, { n: 2, draft: "drf_2", at: "2026-10-16T12:00:00Z" });
     expect((await w.tool("version_install", { taf: RAE, n: 2 })).json).toMatchObject({ installed: false, waiting_for: expect.stringContaining("confirm its Card") });
     expect((await w.tool("version_install", { taf: RAE, n: 1 })).json).toMatchObject({ installed: true, waits_on_owner: [] });
@@ -1162,6 +1162,7 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(await marked()).toEqual([]);
     const made = (await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "weekly", days: ["mon"], at: "09:00" }] })).json;
     expect(made.next).toContain(`show {type: "knob", version: 3, taf_id: "${RAE}"}: its yes is on that card, and installs it.`);
+    expect(made.next).toContain("That yes is all it takes: call nothing more for it, and ask them to open or allow nothing.");
     expect(made.next).not.toContain("version_install");
     expect(await marked()).toEqual([3]);
     expect((await said(3)).next).toContain("version: 3");

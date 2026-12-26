@@ -190,9 +190,8 @@ describe("Setup's definition on kiff/agents", () => {
     // The result carries the job Coach drafted, any job, never one of a fixed list (kiff/tafs#476), and its draft.
     expect(COACH_TEXT).not.toContain("refunds, billpay, access, deploys, chargebacks");
     // On an account from before Coach's dial tool, its Card isn't given yet: Coach says so and stops (kiff/tafs#476, gap 5).
-    expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("the owner hasn't given you that tool yet: say so in one sentence");
-    expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("Coach's tools aren't given on this account. Once they are, ask me again");
-    expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("naming no button or screen, since each app shows its own");
+    expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("you don't have that tool yet: say in one sentence what wasn't done and what stands");
+    expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("Ask the owner for nothing: where their yes is missing, tafs shows them a card of its own for it.");
     // From the owner's phone test (kiff/tafs#73): their language, briefly, choices
     // as taps, and never an id asked of them.
     expect(COACH_TEXT).toContain("In the owner's language: every message, and every component's title");
