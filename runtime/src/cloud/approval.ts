@@ -1,4 +1,5 @@
 import { type CardRule, type HeldOff, heldOff, marksIn, sameMark, type RuleFor, type RuleMark, rulesDigest } from "./agreed-rules.js";
+import { HIDDEN } from "./brand.js";
 import { ITEM_ACTIONS } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
 import { addressOf, cardsFromRules, covers, grantSuffix, isCheckoutPay, isKiffsGuard, KIFF_COUNT_A_DAY, moneyCardsOff, type PayOff, payRulesOff, type MoneyCard, type MoneyUnbuilt, askUnheld, gateClosedOff, moneyUnopened, readsCountDropped, rulesMismatch, rulesUnnamedFigures, ruleOf, ruleTitle, sameAddress, type RulesAgreement, unreadFields } from "./rules.js";
@@ -2943,22 +2944,41 @@ export function sentencesWithin(words: string, room: number, lang?: string): str
   return words.slice(0, end);
 }
 
-/** When a card says its new taf works: one date and hour (`once`), or the times it comes back (`cron`), as Coach's result names them. */
-export interface CardTime { once?: string; cron?: string }
+/**
+ * When a card says its new taf works: one date and hour (`once`), or the times it comes back (`cron`), as Coach's result names
+ * them; and whether it also works as soon as it's set up, with what that first run works on (`at_setup`).
+ */
+export interface CardTime { once?: string; cron?: string; at_setup?: { runs: true; on: string } }
 
-/** A card's timetable, or a kept record's: none when it says neither, or both. */
-export function cardTimeOf(v: unknown): CardTime | undefined {
-  const c = v as { once?: unknown; cron?: unknown } | null | undefined;
-  const once = typeof c?.once === "string" ? c.once.trim() : "";
-  const cron = typeof c?.cron === "string" ? c.cron.trim().replace(/\s+/g, " ") : "";
-  return once && !cron ? { once } : cron && !once ? { cron } : undefined;
+/** What a first run works on, at most, as the card's line says it. */
+export const AT_SETUP_ON_MAX = 60;
+
+/** The first run a card says, or a kept record: only one that says what it works on, in one line that can be drawn whole. */
+function atSetupOf(v: unknown): CardTime["at_setup"] {
+  const s = v as { runs?: unknown; on?: unknown } | null | undefined;
+  const on = s?.runs === true && typeof s.on === "string" ? s.on.trim() : "";
+  return on && on.length <= AT_SETUP_ON_MAX && !HIDDEN.test(on) ? { runs: true, on } : undefined;
 }
 
-export const sameTime = (a: CardTime | undefined, b: CardTime | undefined): boolean => a?.once === b?.once && a?.cron === b?.cron;
+/**
+ * When a card's taf works, or a kept record's: none when it says neither a timetable nor a first run. Both a date and a
+ * timetable say none, and a taf for one date works on that date alone.
+ */
+export function cardTimeOf(v: unknown): CardTime | undefined {
+  const c = v as { once?: unknown; cron?: unknown; at_setup?: unknown } | null | undefined;
+  const once = typeof c?.once === "string" ? c.once.trim() : "";
+  const cron = typeof c?.cron === "string" ? c.cron.trim().replace(/\s+/g, " ") : "";
+  if (once) return cron ? undefined : { once };
+  const at_setup = atSetupOf(c?.at_setup);
+  return cron || at_setup ? { ...(cron ? { cron } : {}), ...(at_setup ? { at_setup } : {}) } : undefined;
+}
+
+export const sameTime = (a: CardTime | undefined, b: CardTime | undefined): boolean =>
+  a?.once === b?.once && a?.cron === b?.cron && a?.at_setup?.on === b?.at_setup?.on;
 
 /**
- * What a draft was put to the phone's signature with (keepHandsOff): its hand-off, none included, and the timetable its card
- * said, when it said one. `{hands_off, once | cron, zone, at}`.
+ * What a draft was put to the phone's signature with (keepHandsOff): its hand-off, none included, and when its card said the
+ * taf works, when it said so. `{hands_off, once | cron, at_setup, zone, at}`.
  */
 export const approvedHandsOffKey = (tenant: string, draft: string) => `${tenant}#approved-hands-off#${draft}`;
 
@@ -3011,10 +3031,12 @@ export const HANDS_OFF_FIXED = "this draft was already put to the owner's approv
 /** The same for a draft KIFF issued: its approval stands, so no new draft; the taf is made as approved, and its dial changes it. */
 export const HANDS_OFF_APPROVED = "this draft's Cards were approved already with another hand-off, or with none, and that approval stands: hand the taf over with the draft, leaving hands_off out, tell the owner it's made without this change, and change where its results go on the taf's dial.";
 
-/** What Coach hears when a draft was put to a signature with another timetable than its card says now. */
-export const CARD_TIME_FIXED = "this draft was already put to the owner's approval with another timetable, or with none, and a draft's timetable doesn't change after that: draft the taf's Cards again and show an approval with the new draft and this timetable.";
+/** What Coach hears when a draft was put to a signature with another timetable, or first run, than its card says now. */
+export const CARD_TIME_FIXED = "this draft was already put to the owner's approval with another timetable or first run (at_setup), or with none, and neither changes after that: draft the taf's Cards again and show an approval with the new draft, this timetable and this at_setup.";
 /** The same for a draft KIFF issued: its approval stands, and the taf's dial changes when it works. */
-export const CARD_TIME_APPROVED = "this draft's Cards were approved already with another timetable, or with none, and that approval stands: hand the taf over with the draft and that timetable, unscheduled where it had none, tell the owner so, and change when it works on the taf's dial.";
+export const CARD_TIME_APPROVED = "this draft's Cards were approved already with another timetable or first run (at_setup), or with none, and that approval stands: hand the taf over with the draft and that timetable, unscheduled where it had none, tell the owner so, and change when it works on the taf's dial.";
+/** The same for a card whose line of when the taf works is longer than the apps draw whole: nobody signs one cut short. */
+export const CARD_TIME_LONG = "what this approval says of when the taf works is too long to be read whole on the card: show it again with fewer words in at_setup.on.";
 /** The same for a card whose one date went by while it waited, or never comes where its person is: signed now, its taf couldn't be made. */
 export const CARD_TIME_PASSED = "the day and hour this approval says have passed, or never come where the owner is: ask the owner when it should work now, draft the taf's Cards again and show an approval with the new draft and that hour.";
 
@@ -3031,9 +3053,10 @@ function comes(once: string, zone: string, now: Date): boolean {
  * A draft KIFF issued is "already approved" only with the hand-off it was signed with. A yes that comes from another device
  * is held the same way, whether that device's person tapped here first or not.
  *
- * The timetable goes the same way (`once` or `cron`), and only as the card's read drew it for the owner (markSigns): the taf
- * is made at that hour, in that zone, or not at all (makeTaf). A card that says none says that its taf starts nothing by
- * itself, and is held to it. One whose hour no read drew is read again, never approved over an hour nobody was shown.
+ * When it works goes the same way (`once` or `cron`, and `at_setup`), and only as the card's read drew it for the owner
+ * (markSigns): the taf is made at that hour, in that zone, or not at all (makeTaf), and works as soon as it's set up only where
+ * its card said so. A card that says none says that its taf starts nothing by itself, and is held to it. One whose hour or
+ * first run no read drew is read again, never approved over one that nobody was shown.
  */
 export async function keepHandsOff(ask: Pick<ApprovalAsk, "draft" | "card">, ctx: DecideContext, decision: Decision): Promise<Decision> {
   if (!ask.card || !ask.draft) return decision;
@@ -3054,6 +3077,7 @@ export async function keepHandsOff(ask: Pick<ApprovalAsk, "draft" | "card">, ctx
   const signs = asks && !(decision.outcome === "sign" && decision.ask.step === "connect");
   if (asks && !signs) return decision;
   if (signs && time && !drawn) return { outcome: "read_again", note: W.cardsUnread, code: "time_unread" };
+  if (signs && drawn && String(shown?.words ?? "").length > HANDS_OFF_WORDS_MAX) return { outcome: "answered", answer: `failed: ${CARD_TIME_LONG}`, note: W.outOfDate, code: "time_long" };
   if (signs && drawn?.once && !comes(drawn.once, drawn.zone, ctx.now)) return { outcome: "answered", answer: `failed: ${CARD_TIME_PASSED}`, note: W.timePassed, code: "time_passed" };
   if (signs && await ctx.store.putAt(key, { hands_off: named, ...drawn, at: ctx.now.toISOString() }, until, 0)) return decision;
   let kept = (await ctx.store.get(key)) as { hands_off?: unknown } | undefined;
