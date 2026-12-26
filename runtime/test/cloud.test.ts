@@ -8063,6 +8063,25 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       expect(cron()).toBe("0 18 * * *");
     });
 
+    // A person who says no to what a version may do has said no to its hour too: nothing of it is in place.
+    it("a no on its Card leaves the hours as they were, and the version isn't live", async () => {
+      const { w, dial, cron } = await hourly();
+      const before = cron();
+      const n = await dial("18:00");
+      const versions = w.agents.versions.get(`t_acme|${RAE}`)!;
+      Object.assign(versions.find((v) => v.n === n)!, { revisions: ["rev_2"], draft: "drf_v2" });
+      w.account.drafts = { drf_v2: "draft" };
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/switch`, { token: "ana" })).status).toBe(200);
+      expect(cron()).toBe(before);
+      w.account.drafts = { drf_v2: "discarded" };
+      const r = await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" });
+      expect(r.body.switching).toBeUndefined();
+      expect((r.body.versions as Array<{ n: number; live: boolean }>).find((v) => v.live)?.n).not.toBe(n);
+      await sweepInstalls(depsOf(w));
+      expect(cron()).toBe(before);
+      expect(before).not.toBe("0 18 * * *");
+    });
+
     it("going back to one from before hours were kept leaves the schedule as it stands, and says so", async () => {
       const { w, dial, live, cron } = await hourly();
       const old = await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token: "ana", body: { note: "Says the total first" } });
