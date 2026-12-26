@@ -335,6 +335,8 @@ then shows its plan. Then, each step behind the owner's yes:
    `sources`, the form, sheet, folder or board the job names, each by its id, and
    `cron`, when it runs, with `check`, the read that lists its open work, `once`, the one day and hour it's for
    (`2026-12-26T09:00`, in the person's place), or `unscheduled`. A day that has passed is refused, and Coach is told to ask for another.
+   Its `tools` are ids, and the thread draws each by its title on the taf's Card, in the reader's language where tafs has one;
+   one with no title stays an id, which each app makes words of.
    Coach finds each source's id while the owner is there: by name from
    the connection's list, else it asks the owner which one or for its link. tafs cloud
    refuses a source with no id, and a job that leaves an id to fill in (`[form ID]`), so a
