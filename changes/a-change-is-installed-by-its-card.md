@@ -1,0 +1,1 @@
+- **A change is asked for once.** Coach shows the change's own card, and your yes on it installs the change. It no longer asks for the same install a second time beside that card, which could end with Coach saying that it had been refused. ([docs/coach.md](../docs/coach.md#the-next-version-coach-drafts))

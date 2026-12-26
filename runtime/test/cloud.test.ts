@@ -8475,6 +8475,15 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect((await call(w, "POST", `/v1/tafs/${RAE}/resume`, { token: "ana" })).status).toBe(200);
     expect([RAE, `${RAE}-t2`].map((id) => w.agents.schedules.get(`t_acme|${id}`)?.enabled)).toEqual([true, true]);
     expect(w.tafs.held.get(`t_acme#${RAE}`)!.paused).toBeUndefined();
+    // While a version is being installed, a look at the page leaves the hours to the install, which writes its own; after it, one not written is.
+    const written = async () => { const from = w.agents.calls.length; await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana" }); return w.agents.calls.slice(from).filter((c: string) => /(create|update|delete)Schedule/.test(c)); };
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, knobApplied: undefined });
+    w.agents.switching.set(`t_acme|${RAE}`, { n: n + 1, at: w.now.toISOString() });
+    expect(await written()).toEqual([]);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.knobApplied).toBeUndefined();
+    w.agents.switching.delete(`t_acme|${RAE}`);
+    expect(await written()).not.toEqual([]);
+    expect(w.tafs.held.get(`t_acme#${RAE}`)!.knobApplied).toBe(n);
     // One the scheduler couldn't switch, or follow-ups it couldn't list: not a quiet success, and asking again finishes it.
     const switchOne = w.agents.api.switchSchedule.bind(w.agents.api), listAll = w.agents.api.listSchedules.bind(w.agents.api);
     w.agents.api.switchSchedule = async (t: string, id: string, on: boolean) => {
