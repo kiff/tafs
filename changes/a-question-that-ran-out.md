@@ -1,1 +1,1 @@
-- **A question you didn't answer in time stays for a week,** and says that nothing was done. "Do it now" has the taf look again and ask you with what's true then; "Leave it" takes it away. You see it once your app shows it. ([docs/api.md](../docs/api.md#ran-out))
+- **A question you didn't answer in time stays for a week,** and says that nothing was done. "Do it now" has the taf look again and do it with what's true then, asking you where it still needs your yes; "Leave it" takes it away. You see it once your app shows it. ([docs/api.md](../docs/api.md#ran-out))
