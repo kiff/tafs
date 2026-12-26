@@ -17585,6 +17585,19 @@ describe("Coach's improve builds on the newest version", () => {
         }
       });
 
+      it("offers none for a dial set back to what the live one does, and one again once it differs", async () => {
+        const w = world(), at = (time: string) => ({ wakes: [{ kind: "schedule", form: "daily", at: time }], results: ["app"] });
+        const put = async (time: string) => (await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: at(time) })).body.version as number;
+        const dial = async () => (await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana", headers: { "Accept-Language": "en" } })).body;
+        const live = await put("08:00");
+        expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${live}/live`, { token: "ana" })).status).toBe(200);
+        const n = await put("09:00");
+        expect(await dial()).toMatchObject({ version: live, pending: { version: n }, draft: { version: n } });
+        const taf = w.tafs.held.get(`t_acme#${RAE}`)!;
+        w.tafs.held.set(`t_acme#${RAE}`, { ...taf, knobs: { ...taf.knobs, [String(n)]: taf.knobs![String(live)]! } });
+        expect(await dial()).toMatchObject({ version: live, pending: null, draft: null });
+      });
+
       it("says a new day on the same card, and that a change couldn't be compared, with no yes taken for it", async () => {
         const moved = await changed({ ...REWRITTEN, cron: "0 10 * * 4" });
         expect((await moved.chat("ios/8032")).component).toEqual(moved.card);
