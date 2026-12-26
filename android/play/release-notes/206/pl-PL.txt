@@ -1,0 +1,5 @@
+Nowości:
+• Karta do zatwierdzenia najpierw mówi, do czego służy jej taf.
+• Pytanie, na które tylko Ty możesz odpowiedzieć, od razu otwiera pole do wpisania.
+• Czat pozostawiony otwarty sam pokazuje nowe wiadomości.
+• Przycisk Zatwierdź czeka, aż wczytają się wszystkie wiersze karty.

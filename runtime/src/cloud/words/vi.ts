@@ -121,6 +121,7 @@ export const vi: Words = {
   gate_each: "mỗi lần",
   signin_no: "Để sau",
   approval_out_of_date: "Nội dung bạn được yêu cầu phê duyệt đã thay đổi kể từ lúc hiển thị. Không có gì được phê duyệt. Hãy đọc lại, rồi phê duyệt.",
+  approval_time_passed: "Ngày và giờ trên thẻ này đã qua. Không có gì được phê duyệt. Coach sẽ hỏi bạn một thời điểm khác.",
   approval_words_unread: "Cách diễn đạt của KIFF cho kết nối này chưa được đọc. Hãy đọc lại, rồi phê duyệt.",
   approval_already: "Đã phê duyệt",
   approval_gone: "Yêu cầu này không còn mở nữa, nên ở đây không có gì để phê duyệt. Nếu bạn vẫn muốn, hãy nhờ Coach lại.",

@@ -75,7 +75,8 @@ import { BRAND, brandKeys, HIDDEN, fitted, LOGO_DRAWN_STEPS_PX, hostsOf, jcs, jp
 import { late, lateAlert, oldestWaiting, PROMISE_MAX_HOURS, waitingView } from "./waiting.js";
 import { extensionOrigin, extensionPreflight, withExtensionCORS } from "./extension-cors.js";
 import { type Check, checkOf, instantIn, type PlannedSchedule, plannedOf, sameAppEvent, schedulesOf, onceOver, stillToCome, TRIGGER_KEYS, TriggerError, type Trigger, hoursLang, placedWords, triggerOf, triggerWords, wakeOf } from "./triggers.js";
-import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, plusDays, timesWords } from "./calendar.js";
+import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, momentOf, plusDays, timesWords } from "./calendar.js";
+import { firesAt } from "./cron.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
 import { type AccountConnection, type HeldGuides, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, tafNameLine, tafsCountLine, handsOffIds, accountConnectionsAndChromes, grantTools, browserLine, noBrowserLine, purchaseLine, offersHostedBrowser, chromeLine, bankLine, tafPageSites, signInConnections, type SignInConnection, endRequest } from "./connections.js";
@@ -2662,11 +2663,15 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // anything is made. One Coach names now and the approval didn't show is answered back, never made (handsOffAt).
   // However its key is claimed: the hand-off is the approved draft's, never the claim's.
   const handsOff = draftID ? await handsOffAt(me.tenantID, approved, body.hands_off, deps) : [];
-  // And at the hour the owner read on the card, where they read it: another one is answered back, by its name.
-  if (approvedTime && (!sameTime(approvedTime, once !== undefined ? { once } : unscheduled ? undefined : { cron: cron.replace(/\s+/g, " ") }) || (approvedZone && timezone !== approvedZone))) {
-    const at = `${approvedTime.once ? `once ${approvedTime.once}` : `cron ${approvedTime.cron}`}${approvedZone ? ` in ${approvedZone}` : ""}`;
-    throw new HTTPError(409, `the result has another timetable than the one the owner approved with this draft: hand the taf over with the approved one (${at}), or show the approval again with a new draft and this timetable`, { code: "time_unapproved" });
-  }
+  // And at the hour the owner read on the card: another one is answered back, by its name. A card that said none said that
+  // the taf starts nothing by itself, so a start that comes with the result is one its owner was never asked about.
+  const atItsHour = () => {
+    if (sameTime(approvedTime, once !== undefined ? { once } : unscheduled ? undefined : { cron: cron.replace(/\s+/g, " ") }) && (!approvedZone || timezone === approvedZone)) return;
+    const at = approvedTime ? `the approved one (${approvedTime.once ? `once ${approvedTime.once}` : `cron ${approvedTime.cron}`}${approvedZone ? ` in ${approvedZone}` : ""})` : "none, as its approval said none (taf.unscheduled), and tell the owner it waits for their request in its chat";
+    throw new HTTPError(409, `the result has another timetable than the one the owner approved with this draft: hand the taf over with ${at}, or show the approval again with a new draft and this timetable`, { code: "time_unapproved" });
+  };
+  // However its key is claimed, an hour that was approved is its hour. That none was is held for the taf Coach makes.
+  if (approved && (fromSetup || approvedTime)) atItsHour();
   const agentKey = draftID ? "" : str(body.agent_key).trim();
   if (!draftID && !agentKey) throw new HTTPError(400, "send draft_id and claim_secret, or agent_key");
   const check = async (key: string): Promise<CheckedKey> => {
@@ -2709,7 +2714,13 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
 
   let tafID = (deps.newID ?? newTafID)();
   try {
-    if (fromSetup) ({ agentID, tafID, waits } = await setupDraftKey(me, name, draftID, tafID, deps));
+    if (fromSetup) {
+      ({ agentID, tafID, waits } = await setupDraftKey(me, name, draftID, tafID, deps));
+      // Nothing was kept for this draft when it was read, and it's approved: either its yes came between the two, and the
+      // next try reads what it was for, or no card of it ever said an hour.
+      if (!approved && await approvedWith(me.tenantID, draftID, deps)) throw new HTTPError(409, WAITING_FOR_CONFIRMATION, { code: "draft_not_ready" });
+      if (!approved) atItsHour();
+    }
     else if (draftID) ({ agentID, tafID, waits } = await draftKey(me, name, draftID, claimSecret, tafID, deps, check));
     else await deps.keys.put(me.tenantID, tafID, agentKey);
   } catch (err) {
@@ -2807,9 +2818,8 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
 
 /** A one-date job's moment, from the day and hour its person said in their own zone. One that can't come any more is refused, never kept for nothing. */
 function onceIn(once: string, zone: string, now: Date): string {
-  try { schedulesOf({ kind: "schedule", form: "once", date: once }, "skip"); } catch (err) { throw new HTTPError(400, (err as Error).message); }
-  const at = instantIn(once, zone);
-  if (localOf(at, zone).day !== once.slice(0, 10) || localOf(at, zone).time !== once.slice(11)) throw new HTTPError(400, `there is no ${once} in ${zone}: give a day and an hour that exist there`);
+  let at: string;
+  try { at = momentOf(once, zone); } catch (err) { throw new HTTPError(400, (err as Error).message); }
   if (!stillToCome(at, now)) throw new HTTPError(400, `once is still to come, and ${once} in ${zone} has passed: ask the person for another day or hour`);
   return at;
 }
@@ -5986,13 +5996,15 @@ interface CardHour { time: CardTime; zone: string; line: string; short?: string 
 /**
  * When each waiting approval card's new taf works, from the value Coach's result is made with (`once` or `cron`), beside its
  * draft: "Once, on 14 January 2027 at 09:00", "Weekdays at 09:00", with the zone it's in, the person's own. The words are the
- * dial's, never Coach's. `short` leaves out the zone's name, for a hand-off that needs the room (markHandsOff): only a zone
- * that's known to be the person's, so an hour in UTC always says so. A timetable the dial has no words for, or a day that has passed, says nothing, and the card is as it was.
+ * dial's, never Coach's, "On a schedule" where it has no closer ones. An hour nobody asked for says that it's Coach's
+ * suggestion (withSuggestions). `short` leaves out the zone's name, for a hand-off that needs the room (markHandsOff): only a
+ * zone that's known to be the person's, so an hour in UTC always says so. A day or an hour that never comes there has an empty line,
+ * and is answered back at the yes (keepHandsOff).
  */
 async function hoursOfCards(event: HTTPEvent, me: KIFFIdentity, components: ThreadComponent[], deps: Deps): Promise<Map<ThreadComponent, CardHour>> {
   const lang = langOf(event), now = nowOf(deps), zones = new Map<string, string>(), out = new Map<ThreadComponent, CardHour>();
   for (const c of components) {
-    const card = c.component as { type?: unknown; draft?: unknown } | undefined;
+    const card = c.component as { type?: unknown; draft?: unknown; suggested?: unknown } | undefined;
     const time = card?.type === "approval" && typeof card.draft === "string" && card.draft && !c.answer ? cardTimeOf(card) : undefined;
     if (!time) continue;
     const theirs = zones.get(c.session) ?? await keptPersonZone(me.tenantID, me.subject, deps, c.session) ?? me.timeZone;
@@ -6000,10 +6012,11 @@ async function hoursOfCards(event: HTTPEvent, me: KIFFIdentity, components: Thre
     if (theirs) zones.set(c.session, theirs);
     let trigger: Trigger | undefined;
     if (time.once) {
-      try { onceIn(time.once, zone, now); trigger = { kind: "schedule", form: "once", date: time.once }; } catch { /* no day of theirs: no line */ }
-    } else trigger = triggerOf({ cron: time.cron! }, zone);
-    const said = (where?: string) => sentence(placedWords(trigger!, where, lang, now), hoursLang(lang));
-    if (trigger) out.set(c, { time, zone, line: said(zone), ...(theirs ? { short: said() } : {}) });
+      try { momentOf(time.once, zone); trigger = { kind: "schedule", form: "once", date: time.once }; } catch { /* it never comes: an empty line */ }
+    } else trigger = triggerOf({ cron: time.cron! }, zone) ?? wakeOf({ cron: time.cron! }, zone);
+    const whose = (line: string) => (card?.suggested === true ? wordsIn(hoursLang(lang)).suggest_label(line) : line);
+    const said = (where?: string) => (trigger ? sentence(whose(placedWords(trigger, where, lang, now)), hoursLang(lang)) : "");
+    out.set(c, { time, zone, line: said(zone), ...(theirs ? { short: said() } : {}) });
   }
   return out;
 }
@@ -6028,23 +6041,26 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   // When the taf works and its hand-off go where every app draws tafs cloud's words on an approval card (signs.words),
   // plain and capped: the owner reads them before signing (20 Dec: one rule in every app).
   // They come first, whole, the hour before the hand-off, and the words after keep their whole sentences within the cap. What a read
-  // drew is kept for Approve, which takes a hand-off only once a read drew its whole line (handsOffRefused) and keeps the hour
-  // the owner read (keepHandsOff); a read with no signs drew none, and clears it.
+  // drew is kept for Approve, which takes a hand-off only once a read drew its whole line (handsOffRefused) and an hour only
+  // once one said it (keepHandsOff). A read whose proof gave no signs drew none, and clears it; one with no proof is a device's
+  // that has no Approve, and leaves what the one that has it drew. Once KIFF issued the draft, what its card drew before that
+  // yes stands: a read after it neither writes it nor clears it, since a yes on another device may never have passed here.
   for (const c of components) {
-    const card = c.component as { type?: unknown; id?: unknown; hands_off?: unknown; hands_off_words?: unknown; signs?: { card: boolean; words?: string } } | undefined;
+    const card = c.component as { type?: unknown; id?: unknown; draft?: unknown; hands_off?: unknown; hands_off_words?: unknown; signs?: { card: boolean; words?: string } } | undefined;
     const hour = when.get(c), handsOff = card?.hands_off_words;
     if (card?.type !== "approval" || (typeof handsOff !== "string" && !hour)) continue;
     const { hands_off_words: _drawn, ...rest } = card;
     const key = typeof rest.id === "string" && deps.coach ? handsOffShownKey(me.tenantID, taf.id, rest.id) : undefined;
+    const draft = str(rest.draft), status = draft ? drafts.get(draft)?.draft?.status : undefined;
     if (!rest.signs) {
       c.component = rest as ThreadComponent["component"];
-      if (key) await deps.coach!.remove(key).catch(() => undefined);
+      if (key && !issued(status) && event.headers?.["planque-device-signature"]) await deps.coach!.remove(key).catch(() => undefined);
       continue;
     }
     const line = [hour?.line, handsOff].filter(Boolean).join(" ");
     const after = sentencesWithin(rest.signs.words ?? "", HANDS_OFF_WORDS_MAX - line.length - 1, langOf(event));
-    c.component = { ...rest, signs: { ...rest.signs, words: after ? `${line} ${after}` : line } } as ThreadComponent["component"];
-    if (key) await deps.coach!.put(key, { hands_off: handsOff ? handsOffOf(rest.hands_off) : [], ...(hour ? { ...hour.time, zone: hour.zone, words: hour.line } : {}), at: nowOf(deps).toISOString() }, new Date(nowOf(deps).getTime() + APPROVED_DRAFT_KEPT_MS)).catch(() => undefined);
+    c.component = { ...rest, signs: { ...rest.signs, words: [line, after].filter(Boolean).join(" ") } } as ThreadComponent["component"];
+    if (key && (!draft || status === "draft")) await deps.coach!.put(key, { hands_off: handsOff ? handsOffOf(rest.hands_off) : [], ...(hour ? { ...hour.time, zone: hour.zone, words: hour.line } : {}), ...(draft ? { draft } : {}), at: nowOf(deps).toISOString() }, new Date(nowOf(deps).getTime() + APPROVED_DRAFT_KEPT_MS)).catch(() => undefined);
   }
   return waits;
 }
@@ -16776,43 +16792,27 @@ function zoned(t: string, zone: string): string {
 }
 
 /**
- * True when a cron expression fires at most every 15 minutes: every gap
- * between the minutes it fires at, including the one across the hour, is at
- * least 15. Steps and lists are expanded first, so equivalent forms agree.
- */
-/**
  * Whether a timed job's cron fires at most once an hour (one minute in its minute field): with no check first, its AI wakes at
  * every firing, so it fires at most 24 times a day.
  */
 export function timedEnough(cron: string): boolean {
   const fields = cron.trim().split(/\s+/);
-  return fields.length === 5 && minutes(fields[0] ?? "")?.length === 1;
+  return fields.length === 5 && firesAt(fields[0]!, "minute")?.length === 1;
 }
 
+/**
+ * True when a cron expression fires at most every 15 minutes: every gap
+ * between the minutes it fires at, including the one across the hour, is at
+ * least 15. Steps and lists are expanded first, so equivalent forms agree.
+ */
 export function calmEnough(cron: string): boolean {
   const fields = cron.trim().split(/\s+/);
   if (fields.length !== 5) return false;
-  const mins = minutes(fields[0] ?? "");
+  const mins = firesAt(fields[0]!, "minute");
   if (!mins || mins.length === 0) return false;
   if (mins.length === 1) return true;
   for (let i = 1; i < mins.length; i++) if ((mins[i] ?? 0) - (mins[i - 1] ?? 0) < 15) return false;
   return 60 - (mins.at(-1) ?? 0) + (mins[0] ?? 0) >= 15;
-}
-
-/** The minutes a cron minute field fires at, sorted; undefined when not understood. */
-/** The hours a cron hour field fires at, sorted: "*" every hour, lists, ranges and steps; undefined when not understood. */
-function hoursOf(field: string): number[] | undefined {
-  const out = new Set<number>();
-  for (const part of field.split(",")) {
-    const m = /^(\*|\d{1,2})(?:-(\d{1,2}))?(?:\/(\d{1,2}))?$/.exec(part);
-    if (!m) return undefined;
-    const from = m[1] === "*" ? 0 : Number(m[1]);
-    const to = m[1] === "*" ? 23 : m[2] !== undefined ? Number(m[2]) : m[3] !== undefined ? 23 : from;
-    const by = m[3] !== undefined ? Number(m[3]) : 1;
-    if (by < 1 || from > 23 || to > 23 || to < from) return undefined;
-    for (let h = from; h <= to; h += by) out.add(h);
-  }
-  return [...out].sort((a, b) => a - b);
 }
 
 /** The most times a day these crons fire together (minutes × hours each); undefined when one isn't understood. */
@@ -16820,8 +16820,8 @@ export function firingsADay(crons: string[]): number | undefined {
   let total = 0;
   for (const cron of crons) {
     const f = cron.trim().split(/\s+/);
-    const m = f.length === 5 ? minutes(f[0]!) : undefined;
-    const h = f.length === 5 ? hoursOf(f[1]!) : undefined;
+    const m = f.length === 5 ? firesAt(f[0]!, "minute") : undefined;
+    const h = f.length === 5 ? firesAt(f[1]!, "hour") : undefined;
     if (!m || !h) return undefined;
     total += m.length * h.length;
   }
@@ -16848,24 +16848,6 @@ function checklessRefusal(taf: Pick<Taf, "timed">, cap: number): string {
   return taf.timed
     ? `a timed taf wakes at most ${cap} times a day across its timetables: choose times at most once an hour`
     : `a starter job checks nothing first, so it wakes at most ${cap} times a day across its timetables, as its job does: choose times no more often`;
-}
-
-function minutes(field: string): number[] | undefined {
-  const out = new Set<number>();
-  for (const part of field.split(",")) {
-    const step = /^(\*|\d+)\/(\d+)$/.exec(part);
-    if (step) {
-      const from = step[1] === "*" ? 0 : Number(step[1]);
-      const by = Number(step[2]);
-      if (by < 1 || from > 59) return undefined;
-      for (let m = from; m <= 59; m += by) out.add(m);
-    } else if (/^\d+$/.test(part) && Number(part) <= 59) {
-      out.add(Number(part));
-    } else {
-      return undefined; // "*", ranges and names fire too often or aren't worth reading
-    }
-  }
-  return [...out].sort((a, b) => a - b);
 }
 
 /**

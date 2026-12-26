@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkOf, instantIn, nearestEvery, onceOver, placedWords, plannedOf, schedulesOf, stillToCome, TriggerError, triggerOf, triggerWords, wakeOf, type Trigger } from "../src/cloud/triggers.js";
+import { sameCron } from "../src/cloud/cron.js";
 import { hasOwnWords, type Lang, LANGUAGES, wordsIn } from "../src/cloud/words/index.js";
 
 const crons = (t: Trigger, busy?: "skip" | "latest") => schedulesOf(t, busy).map((s) => s.cron ?? s.at);
@@ -89,6 +90,20 @@ describe("a schedule read back as the dial's form", () => {
     expect(triggerOf({ cron: s!.cron ?? "", kind: s!.kind, skip: s!.skip })).toEqual(t);
   });
 
+  it("a wake is the dial's own form for the same times, however the cron is written, and the cron itself where they differ", () => {
+    const WEEK = ["mon", "tue", "wed", "thu", "fri"];
+    expect(wakeOf({ cron: "0 9-17 * * 1-5" })).toEqual({ kind: "schedule", form: "every", every_minutes: 60, between: { from: "09:00", to: "18:00" }, days: WEEK });
+    expect(wakeOf({ cron: "0  9-17/1 * * 1,2,3,4,5" })).toEqual(wakeOf({ cron: "0 9-17 * * 1-5" }));
+    expect(wakeOf({ cron: "*/15 * * * 1-5" })).toEqual({ kind: "schedule", form: "every", every_minutes: 15, days: WEEK });
+    expect(wakeOf({ cron: "05 09 * * *" })).toEqual({ kind: "schedule", form: "daily", at: "09:05" });
+    // A step the dial has no stop for, and a day or a month it can't say, stay as they were written.
+    for (const cron of ["*/7 * * * *", "0 9 1 1 *", "0 9 * * 1-4"]) expect(wakeOf({ cron }), cron).toEqual({ kind: "schedule", form: "cron", cron });
+    // One word apart is another timetable.
+    for (const [a, b, same] of [["0 9 * * 1-5", "0 9 * * 5,4,3,2,1", true], ["0 9 * * 0", "0 9 * * 7", true], ["0 9 * * 1-5", "0 9 * * 1-6", false], ["0 9-17 * * *", "0 9-17/2 * * *", false], ["0 9 * *", "0 9 * *", false]] as const) {
+      expect(sameCron(a, b), `${a} ${b}`).toBe(same);
+    }
+  });
+
   it("a once time is read in the account's zone", () => {
     const at = instantIn("2026-11-05T09:00", "Europe/Paris");
     expect(triggerOf({ kind: "once", at }, "Europe/Paris")).toEqual({ kind: "schedule", form: "once", date: "2026-11-05T09:00" });
@@ -158,6 +173,12 @@ describe("a schedule read back as the dial's form", () => {
   });
 
   it("a schedule the dial can't set has no form", () => {
+    // Working hours, on working days or on every day.
+    const WORKING = ["mon", "tue", "wed", "thu", "fri"];
+    expect(triggerOf({ cron: "*/15 8-18 * * 1-5" })).toEqual({ kind: "schedule", form: "every", every_minutes: 15, between: { from: "08:00", to: "19:00" }, days: WORKING });
+    expect(triggerOf({ cron: "*/30 * * * 1-5" })).toEqual({ kind: "schedule", form: "every", every_minutes: 30, days: WORKING });
+    expect(triggerOf({ cron: "0 */2 * * 1-5" })).toEqual({ kind: "schedule", form: "every", every_minutes: 120, days: WORKING });
+    expect(triggerOf({ cron: "0 9-17 * * *" })).toEqual({ kind: "schedule", form: "every", every_minutes: 60, between: { from: "09:00", to: "18:00" } });
     expect(triggerOf({ cron: "5 4 * 2 *" })).toBeUndefined();
     expect(triggerOf({ cron: "0 9 * * 1-3" })).toBeUndefined();
   });

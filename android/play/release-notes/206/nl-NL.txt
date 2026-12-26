@@ -1,0 +1,5 @@
+Nieuw:
+• Een kaart die je goedkeurt, noemt eerst waarvoor de taf dient.
+• Een vraag die alleen jij kunt beantwoorden, opent meteen een vak om te typen.
+• Een chat die open blijft staan, toont nieuwe berichten vanzelf.
+• Goedkeuren wacht tot alle regels van een kaart geladen zijn.

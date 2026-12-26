@@ -134,6 +134,7 @@ export const ka: Partial<Words> = {
   act_end: "ამ ხედში უფრო ძველი არაფერია",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "ის, რისი დამტკიცებაც გთხოვენ, შეიცვალა მას შემდეგ, რაც ნაჩვენები იყო. არაფერი დამტკიცებულა. წაიკითხეთ ხელახლა, შემდეგ დაამტკიცეთ.",
+  approval_time_passed: "ამ ბარათის დღე და საათი უკვე გავიდა. არაფერი დამტკიცებულა. Coach სხვა დროს გკითხავთ.",
   approval_words_unread: "KIFF-ის სიტყვები ამ კავშირისთვის ჯერ არ არის წაკითხული. წაიკითხეთ ხელახლა, შემდეგ დაამტკიცეთ.",
   approval_already: "უკვე დამტკიცებულია",
   approval_gone: "ეს მოთხოვნა აღარ არის ღია, ამიტომ აქ დასამტკიცებელი არაფერია. თუ ჯერ კიდევ გსურთ, ხელახლა სთხოვეთ Coach-ს.",

@@ -291,7 +291,7 @@ those services, and the phone signs there. A card speaks for itself: Coach's mes
 | `steps` | The plan: the work ahead, each step pending, active, done, failed or skipped. It keeps its steps; only their status changes. A step whose call was refused or failed is failed, never done; one the owner declined is skipped; one waiting on the owner stays active. The rules give a read tool the call count its Card line will have, never "no limit" |
 | `notice` | Something to know |
 | `confirm` | A choice between a few answers. One that names a taf in `starts` is its [Start card](chat.md#the-start-card), in tafs cloud's words |
-| `questions` | Several questions at once, every word Coach's. The app adds "Something else…" under each, and "Chat about this" |
+| `questions` | Several questions at once, every word Coach's. The app adds "Something else…" under each, and "Chat about this". A question with no choice is what only its person can type (an address): its box stands open, with no "Something else…" to press (Android first; the other apps in their next versions) |
 | `approval` | A connection or a Card for the owner to approve, with planque's own text and KIFF's draft |
 | `sign_in` | The vendor's sign-in page, for a connection the owner approved |
 | `result` | The hand-over: a new taf to start, or a taf's new version to try |
@@ -453,6 +453,12 @@ and proposes the fix as a version; it never retries the delivery itself, which i
 on the taf's page (`docs/reliability.md`, "The taf's own places").
 
 ## Approving: tafs cloud decides
+
+**What the taf is for stands over what's signed.** A draft may carry the taf's job (KIFF's `job`), signed with its version and
+quoted in KIFF's `card_title`. On Android every card that shows a draft's lines heads them with that title, or with the job
+alone, quoted, where the title doesn't read; and where a job is signed that neither puts before the person, the card says it
+couldn't be read, with Try again, and Approve waits. A computer's ask in Needs you is headed by the same title already, so it
+isn't said twice there. The iPhone, the iPad and the computers head the card by its name for now.
 
 **A no ends the approval, not only its card** (`withdrawRefused`). **Decline** on an approval card, or its old form as a
 message, withdraws the Card draft at KIFF with the person's own session first, and only then does Coach hear it. So no
@@ -1404,10 +1410,25 @@ still there.
 in Coach's: "Once, on 14 January 2027 at 09:00 · Central European Time.", "Weekdays at 09:00 · …" (`hoursOfCards`). It's read in
 the time zone of the chat, else the person's, else the account's; with none known it's UTC, and says so. It stands whole before
 the hand-off's line; the zone's name gives way when both don't fit in 160 characters, and a hand-off that still doesn't fit is
-refused, with what Coach can do. Approve keeps what a read drew, by the draft and beside the hand-off (`keepHandsOff`), before
-the phone is asked to sign; another timetable then needs a new draft (`time_fixed`, `time_approved`). The taf is made at that
-hour and in that zone: a result with another timetable, none, or another zone is answered 409 `time_unapproved` with the
-approved one, and nothing is made. A card that names neither, or a timetable the dial has no words for, is taken as before.
+refused, with what Coach can do. A timetable the dial has no closer words for reads "On a schedule".
+
+**Whose idea the hour was** stands before it: "Coach's suggestion: Weekdays at 09:00 · …", unless the words Coach gives as the
+approval's `asked` are ones that the person typed in that chat before the card (`withSuggestions`, the same rule as for a tool).
+It's a label only, and a yes to it is a yes. The quote itself is served to no app.
+
+**A card that names neither says that its taf starts nothing by itself,** and it's held to that: the taf then waits for a
+request in its chat. Approve keeps what a read drew, by the draft and beside the hand-off (`keepHandsOff`), before the person is
+sent on to a yes, on this device or on their phone; another timetable, or one where there was none, then needs a new draft (`time_fixed`, `time_approved`). An hour that
+no read drew is read again and never signed over (`time_unread`), and a day that went by while the card waited, or never comes in
+the person's zone, ends the card, with Coach told to ask for another (`time_passed`). The taf is made at that hour and in that zone:
+a result with another timetable, one where its card had none, none where it had one, or another zone is answered 409
+`time_unapproved`, with what was approved and the way on, and nothing is made. A draft whose approval kept nothing, as one from
+before cards said an hour, counts as one that said none.
+
+**A yes that never passed here,** as from a computer that asks the phone at once, is for what the card had drawn while its draft
+waited: a read keeps that with the draft's id, and a read after the yes neither writes nor clears it. The next read of the chat, or a
+tap, finds the draft approved with nothing kept, and keeps it then. An hour or a hand-off that no card had drawn before the yes, or
+that stood on a draft another one replaced, isn't approved by it (`time_approved`, `hands_off_approved`).
 
 **The guides of the apps those tafs hold** follow the connections, under `[tafs app guides]`: each app's
 adapted guide as planque serves it (`GET /v1/accounts/{tenant}/catalog/{entry}/guide`, read with the same

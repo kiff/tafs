@@ -28,7 +28,7 @@
  */
 import { type MoneyMark, moneyAround } from "./currency.js";
 import type { ApprovalGrant } from "./approval.js";
-import { BUYS_WINDOW, cardRulesOf, type CardRule, inCardShape, marksOn, type RuleLimit, type RuleMark, withMarks } from "./agreed-rules.js";
+import { BUYS_WINDOW, cardRulesOf, type CardRule, inCardShape, marksOn, type RuleLimit, type RuleMark, theirWords, withMarks } from "./agreed-rules.js";
 import { HIDDEN } from "./brand.js";
 import { CARD_WINDOWS, defaultMeasure, isHoldExpiry, KIFF_GUARD, ON_EXCEED, ON_EXCEED_OWNER, QUANTITY } from "./card-grammar.js";
 import { type Way, WAYS } from "./buy-route.js";
@@ -336,7 +336,20 @@ function figuresOnCard(card: Record<string, unknown>): Array<{ quantity: string;
  * reader of a notice takes it from here first (what the apps are served, what Approve checks), so all of them read one text.
  */
 export function withSuggestions(body: Record<string, unknown>, events: readonly Event[], shown?: Event): Record<string, unknown> {
-  return suggestionsOn(body, events, shown).body;
+  return body.type === "approval" ? withWhoseHour(body, events, shown) : suggestionsOn(body, events, shown).body;
+}
+
+/**
+ * An approval that says when its new taf works (`once` or `cron`), with that hour marked as Coach's (`suggested`) unless the
+ * words Coach says it's from (`asked`) stand in what the person typed. The quote itself is Coach's to give and no app's to draw.
+ */
+function withWhoseHour(body: Record<string, unknown>, events: readonly Event[], shown?: Event): Record<string, unknown> {
+  if (typeof body.once !== "string" && typeof body.cron !== "string") return body;
+  const { asked, suggested, ...card } = body;
+  const order = drawn(events);
+  const { typed } = figuresGiven(shown ? order.slice(0, order.indexOf(shown)) : order);
+  const theirs = suggested !== true && typeof asked === "string" && theirWords(asked, typed) !== undefined;
+  return theirs ? card : { ...card, suggested: true };
 }
 
 /** withSuggestions, and with rules in KIFF's shape what KIFF is told of whose idea each was. */
