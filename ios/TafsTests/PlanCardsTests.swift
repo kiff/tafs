@@ -207,6 +207,18 @@ final class PlanCardsTests: XCTestCase {
         XCTAssertEqual(model.purchaseConfirm?.reads, false, "in its own words: not read again")
     }
 
+    /// KIFF marks the plan `scheduled` only on a later read, while the confirmation waits: its own line stands, never "not
+    /// added" when the reads run out.
+    func testAMoveAtTheRenewalKIFFMarksLaterStillSaysItsLine() async throws {
+        let scheduled = Self.noPlan.replacingOccurrences(of: #","buy":true"#, with: #","scheduled":true,"scheduled_line":"You'll move to Solo Plus on 3 Jan.""#)
+        let (model, plus) = try await buying(Self.noPlan, then: Self.noPlan)
+        _ = await model.subscribe(plus)
+        XCTAssertEqual(model.purchaseConfirm, PurchaseConfirm(item: "solo_plus", waiting: true), "not marked yet: frame 3, read again")
+        StubProtocol.responses["GET /v1/offering?channel=apple"] = (200, scheduled)
+        await model.awaitPurchaseConfirmed()
+        XCTAssertEqual(model.purchaseConfirm, PurchaseConfirm(item: "solo_plus", waiting: true, words: "You'll move to Solo Plus on 3 Jan."))
+    }
+
     /// Cancelled at the App Store: no confirmation, and Choose a plan stays.
     func testACancelledPurchaseConfirmsNothing() async throws {
         let (model, _) = try await model(Self.noPlan)

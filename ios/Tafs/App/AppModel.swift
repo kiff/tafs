@@ -5741,13 +5741,30 @@ final class AppModel: ObservableObject {
             let offered = try? await kiff.offering(country: await storefrontCountry())
             guard gen == accountGeneration, purchaseConfirm?.item == shown.item else { return }
             if let offered { offering = offered; offeringError = nil }
+            // Each read asks what it confirms again: KIFF can mark the plan `scheduled` (a move at the renewal) a few seconds
+            // after the purchase, and then its own line stands, never "not added".
+            if let settled = settledConfirm(item), settled.words != nil {
+                purchaseConfirm = settled
+                return
+            }
             if planCurrent(item) || confirmReads == confirmWaits.count {
                 await refreshUsage()
                 break
             }
         }
         guard gen == accountGeneration, let shown = purchaseConfirm, shown.item == item, shown.reads else { return }
-        purchaseConfirm = planCurrent(item) ? PurchaseConfirm(item: item, waiting: false) : PurchaseConfirm(item: item, waiting: true, notAdded: true)
+        if let settled = settledConfirm(item), !settled.reads {
+            purchaseConfirm = settled
+        } else {
+            purchaseConfirm = PurchaseConfirm(item: item, waiting: true, notAdded: true)
+        }
+    }
+
+    /// What a bought plan confirms by KIFF's offering as last read (`confirmation(of:outcome:read:)`, bought): frame 2 once
+    /// it's `current`, KIFF's own line once it's `scheduled`, else still waiting; nil when the offering no longer lists it.
+    private func settledConfirm(_ item: String) -> PurchaseConfirm? {
+        guard let plan = offering?.items.first(where: { $0.id == item }) else { return nil }
+        return Self.confirmation(of: plan, outcome: .done, read: offering)
     }
 
     /// Try again, once the reads ran out: they start over, and frame 2 follows if KIFF has added the plan by then.
