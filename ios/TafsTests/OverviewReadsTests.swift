@@ -117,7 +117,7 @@ final class OverviewReadsTests: XCTestCase {
         await model.refreshPeople()
         XCTAssertFalse(model.peopleRead)
         XCTAssertEqual(ShareLine.sharedWith(shares, model), try XCTUnwrap(model.peopleError))
-        StubProtocol.responses["GET /v1/groups"] = (200, #"{"groups":[{"id":"grp_1","name":"Support","members":[]}]}"#)
+        StubProtocol.responses["GET /v1/groups"] = (200, #"{"groups":[{"id":"grp_1","name":"Support","members":[],"agents":["rae-k3f9"]}]}"#)
         await model.refreshPeople()
         XCTAssertTrue(model.peopleRead)
         XCTAssertEqual(ShareLine.sharedWith(shares, model), Words.People.sharedWithPrefix + "Support")
