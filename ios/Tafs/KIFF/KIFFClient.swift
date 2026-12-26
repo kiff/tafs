@@ -1610,8 +1610,11 @@ final class KIFFClient {
         var kiffCardTitle: String? = nil
         /// What its one approval also connects, as KIFF serves it (`connections`): read for whether there's any, never drawn.
         var connects: [JSONValue]? = nil
+        /// The taf's job as its person said it (`job`, design/the-job-on-the-card.md): part of what's signed, and drawn only
+        /// inside KIFF's own title, quoted under KIFF's label, never by this app.
+        var job: String? = nil
         enum CodingKeys: String, CodingKey {
-            case id, status, version, reason, cards, label, retires
+            case id, status, version, reason, cards, label, retires, job
             case agentID = "agent_id", claimSecret = "claim_secret", cardIDs = "card_ids", noTools = "no_tools", fromHold = "from_hold"
             case mayDo = "category_lines", kiffCardTitle = "card_title", connects = "connections"
         }
@@ -1754,6 +1757,43 @@ final class KIFFClient {
             let name = (label ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             // "Stripe refunds' Card", not "Stripe refunds's" (kiff/tafs#138, item 54).
             return name.isEmpty ? Words.Card.theTafsCard : Words.Coach.cardOf(owner: name)
+        }
+
+        /// KIFF's own title where it draws (`card_title`), which carries the job quoted: nil where KIFF sent none, or none that
+        /// shows.
+        var kiffTitleShown: String? {
+            kiffCardTitle.map(KIFFMapping.visible).flatMap { KIFFMapping.showsNothing($0) ? nil : $0 }
+        }
+
+        /// The job's own words as they draw, quoted: nil where there's no job, or none that shows.
+        private var jobShown: String? {
+            job.map { KIFFMapping.visible($0).trimmingCharacters(in: .whitespacesAndNewlines) }
+                .flatMap { $0.isEmpty || KIFFMapping.showsNothing($0) ? nil : "\u{201C}\($0)\u{201D}" }
+        }
+
+        /// What heads a card with Approve, never in capitals: KIFF's own title, which quotes the job; where it doesn't read, the
+        /// job alone, quoted (as Android); before KIFF served either, the Card by its name.
+        var shownTitle: String { titleWithJob ?? jobShown ?? kiffTitleShown ?? cardTitle }
+
+        /// KIFF's title where it draws and holds the job's own words, or where there's no job: a title that leaves a signed job
+        /// out heads nothing over it (as Windows).
+        private var titleWithJob: String? {
+            guard let title = kiffTitleShown else { return nil }
+            guard let job = job?.trimmingCharacters(in: .whitespacesAndNewlines), !job.isEmpty else { return title }
+            return title.contains(job) ? title : nil
+        }
+
+        /// The heading that carries the job, for a screen that heads the draft its own way ("Its Card", "A new Card", a taf with
+        /// no app): nil where there's no job, or none that draws (`jobUnshown` says so then).
+        var jobHeading: String? {
+            guard let job = job?.trimmingCharacters(in: .whitespacesAndNewlines), !job.isEmpty else { return nil }
+            return titleWithJob ?? jobShown
+        }
+
+        /// A job is signed with this draft and neither KIFF's title nor the job itself can be put before its person: no Approve,
+        /// since nobody signs words they couldn't read (design/the-job-on-the-card.md).
+        var jobUnshown: Bool {
+            !(job ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && titleWithJob == nil && jobShown == nil
         }
     }
 

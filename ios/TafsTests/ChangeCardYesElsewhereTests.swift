@@ -89,6 +89,32 @@ final class ChangeCardYesElsewhereTests: XCTestCase {
         XCTAssertTrue(view.contains(".buttonStyle(PrimaryButtonStyle()).disabled(busy || moved)"), "the change card's yes waits")
     }
 
+    /// "This taf changed" for Coach itself (a card in its chat answered on another device): Coach isn't in Home's list, so its
+    /// own id reads its chat again and the dial of the change card waiting there, at once. Another taf's id doesn't read it.
+    func testCoachsOwnChangeReadsItsChatAndTheWaitingCardsDialAtOnce() async throws {
+        let (model, id) = try await model()
+        StubProtocol.responses["GET " + knobPath] = (200, #"{"version":7,"draft":{"version":8,"wakes":["Weekdays at 09:00"],"what":[],"results":[]}}"#)
+        await model.loadKnob(id)
+        XCTAssertEqual(model.knobCardsWaiting, [id], "the change card waits")
+
+        let read = { StubProtocol.sent.filter { $0.httpMethod == "GET" }.compactMap { $0.url?.path } }
+        StubProtocol.sent = []
+        await model.liveChange("taf", cloudTafID: "depl_1")
+        XCTAssertFalse(read().contains("/v1/tafs/taf-setup/conversation"), "another taf's change doesn't read Coach's chat")
+
+        // The yes was given on the phone: version 8 is live.
+        StubProtocol.responses["GET " + knobPath] = (200, #"{"version":8,"wakes":[]}"#)
+        StubProtocol.sent = []
+        await model.liveChange("taf", cloudTafID: "taf-setup")
+        XCTAssertTrue(read().contains("/v1/tafs/taf-setup/conversation"), "Coach's own change reads its chat again")
+        XCTAssertTrue(read().contains(knobPath), "and the waiting card's dial")
+        XCTAssertEqual(model.knobCardsWaiting, [], "so the card's buttons go here at once")
+
+        StubProtocol.sent = []
+        await model.liveChange("taf_chat", cloudTafID: "taf-setup")
+        XCTAssertTrue(read().contains("/v1/tafs/taf-setup/conversation"), "a line in Coach's chat with nobody writing reads it too")
+    }
+
     private func source(_ path: String) throws -> String {
         try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent(path), encoding: .utf8)

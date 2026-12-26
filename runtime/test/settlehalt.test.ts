@@ -62,6 +62,17 @@ describe("a halt settled by its one keeper", () => {
     expect((await settle(copy({ own: new Date(Date.parse(at("06:30:00")) - CLOCKS_MS - 1).toISOString() }), kiff)).lifted).toBe(true);
   });
 
+  it("stays halted by a press between the read and the resume, since the resume says its hour", async () => {
+    const kiff = await kiffSays("resumed"); // at 06:30:00
+    const on = { own: at("06:00:00") };
+    const agents = copy(on);
+    const read = agents.halted;
+    // Pressed again as soon as the copy was read, too near the resume to tell which came first.
+    agents.halted = async (t, agent) => { const was = await read(t, agent); on.own = at("06:29:59"); return was; };
+    expect(await settle(agents, kiff)).toMatchObject({ lifted: false, runtime: { halted: true } });
+    expect(agents.calls).toEqual([`resume ${TAF}`]);
+  });
+
   it("lifts nothing on KIFF's silence, on a halt it holds, or on \"running\" with no resume", async () => {
     for (const kiff of [undefined, await kiffSays("halted by itself"), await kiffSays("halted, and planque hasn't said so yet"), await kiffSays("never halted")]) {
       const agents = copy({ own: at("06:00:00") });
