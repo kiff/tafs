@@ -452,7 +452,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   // a way that no pay tool has. What only the person knows is asked once, together, in the same step.
   it("names the one way a taf pays, and asks once only what the person alone knows", () => {
     const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("A purchase's ways is [\"card_on_page\"], the one there is today: no question, and nothing to say of it.");
+    expect(body).toContain("A purchase's ways are [\"card_on_page\"], the one there is today: no question, and nothing to say of it.");
     expect(body).not.toMatch(/shop_system|chrome_ready|shop_page/);
     expect(body).toContain("Ask once, together, only what you don't know: the kinds of shop, the limits, the currency, and where it's delivered when no address is kept.");
   });
