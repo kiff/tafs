@@ -1110,7 +1110,7 @@ final class AppModel: ObservableObject {
         doorsOffered = []
         grants = []; planqueReadFor = nil
         // A computer's asks are this account's: none is drawn or answered under the next one.
-        asks = []; askFrames = [:]; askUnchecked = []; askError = nil
+        asks = []; askFrames = [:]; askTogether = [:]; askUnchecked = []; askError = nil
         connectApps = nil; connectStart = nil; connectAppsQuery = ""; connectAppsRequest = nil
         clearingRemoved = false; clearNote = nil
         grantsReadFor = []
@@ -2313,7 +2313,7 @@ final class AppModel: ObservableObject {
         doorsOffered = []
         grants = []; planqueReadFor = nil
         // A computer's asks are this account's: none is drawn or answered under the next one.
-        asks = []; askFrames = [:]; askUnchecked = []; askError = nil
+        asks = []; askFrames = [:]; askTogether = [:]; askUnchecked = []; askError = nil
         connectApps = nil; connectStart = nil; connectAppsQuery = ""; connectAppsRequest = nil
         clearingRemoved = false; clearNote = nil
         grantsReadFor = []
@@ -3761,6 +3761,9 @@ final class AppModel: ObservableObject {
     /// The asks waiting on this phone, and each one's frame by its id; none for an ask with no frame.
     @Published private(set) var asks: [Ask] = []
     @Published private(set) var askFrames: [String: AskFrame] = [:]
+    /// The asks for a switch whose frame draws the draft tafs cloud made ready to be signed with it (`ready` said `together`):
+    /// one Face ID answers both, the switch and that draft at that version (docs/secure-connection.md).
+    private(set) var askTogether: [String: TafsCloud.VersionReady] = [:]
     /// Why the last answer to an ask didn't go through, in words.
     @Published private(set) var askError: String?
 
@@ -3786,9 +3789,11 @@ final class AppModel: ObservableObject {
         }
         var frames: [String: AskFrame] = [:]
         var unchecked: Set<String> = []
-        for ask in read { if let frame = await askFrame(ask, unchecked: &unchecked) { frames[ask.id] = frame } }
+        var together: [String: TafsCloud.VersionReady] = [:]
+        for ask in read { if let frame = await askFrame(ask, unchecked: &unchecked, together: &together) { frames[ask.id] = frame } }
         guard gen == accountGeneration else { return }
         askFrames = frames
+        askTogether = together
         askUnchecked = unchecked
         asks = read
         asksUnread = false
@@ -3798,7 +3803,7 @@ final class AppModel: ObservableObject {
     /// so (`approval.digest_unchecked`) in place of "can't be approved here".
     @Published private(set) var askUnchecked: Set<String> = []
 
-    private func askFrame(_ ask: Ask, unchecked: inout Set<String>) async -> AskFrame? {
+    private func askFrame(_ ask: Ask, unchecked: inout Set<String>, together: inout [String: TafsCloud.VersionReady]) async -> AskFrame? {
         guard let act = askAct(ask) else { return nil }
         do {
             switch act {
@@ -3818,6 +3823,13 @@ final class AppModel: ObservableObject {
             // them, or for anything else, gets no frame.
             case .switchTo(let taf, let n):
                 guard Asks.asksOnlyTheAct(ask, known: ["stop_blocking", "redraft"]) else { return nil }
+                // A switch that drafts its Card again isn't signed with it; any other asks tafs cloud for the draft it would take
+                // with it, and draws that one.
+                if Asks.bodyFields(ask)?["redraft"] as? Bool != true,
+                   let (frame, ready) = try await askVersionTogether(taf: taf, n: n) {
+                    together[ask.id] = ready
+                    return frame
+                }
                 return try await askVersionFrame(taf: taf, n: n)
             case .live(let taf, let n):
                 guard Asks.asksOnlyTheAct(ask, known: ["check"]) else { return nil }
@@ -3988,6 +4000,18 @@ final class AppModel: ObservableObject {
         return true
     }
 
+    /// A computer's ask for a switch whose Card one signature can take with it: tafs cloud's `ready` names the draft and its
+    /// version, and the frame draws that draft as KIFF serves it, at that version, with Cards to read and a job it can draw.
+    /// Nil where it can't (not `together`, unread, moved, or nothing to draw): the frame is then as before, with two yeses.
+    private func askVersionTogether(taf: String, n: Int) async throws -> (AskFrame, TafsCloud.VersionReady)? {
+        guard let ready = try? await cloud.versionReady(taf, version: n), ready.together,
+              let id = ready.draft, !id.isEmpty, let at = ready.version,
+              let version = try await cloud.versionState(taf).versions.first(where: { $0.n == n }) else { return nil }
+        let draft = try await kiff.draft(id: id)
+        guard draft.version == at, draft.status == "draft", !(draft.cards ?? []).isEmpty, !draft.jobUnshown else { return nil }
+        return (.version(note: version.note, draft: draft), ready)
+    }
+
     private func askVersionFrame(taf: String, n: Int) async throws -> AskFrame? {
         guard let version = try await cloud.versionState(taf).versions.first(where: { $0.n == n }) else { return nil }
         var draft: KIFFClient.AgentDraft?
@@ -4051,6 +4075,12 @@ final class AppModel: ObservableObject {
             kiff.tenant = tenant
             if act.onKIFF {
                 _ = try await kiff.answerAsk(path: path, body: body, ask: ask.id, signedBy: { try sign($0) })
+            } else if case .switchTo? = askAct(ask), let ready = askTogether[ask.id],
+                      case .version(_, let drawn?)? = askFrames[ask.id], drawn.id == ready.draft, drawn.version == ready.version {
+                // The switch and the draft drawn from KIFF, at the version drawn, under the one Face ID above: the confirm's hash
+                // is written from what was drawn, never from tafs cloud's answer, and nothing else is signed.
+                try await cloud.answerAskTogether(path: path, body: body, ask: ask.id, tenant: tenant, draft: drawn.id,
+                                                  version: drawn.version, signedBy: sign)
             } else {
                 try await cloud.answerAsk(path: path, body: body, ask: ask.id, tenant: tenant, signedBy: sign)
             }

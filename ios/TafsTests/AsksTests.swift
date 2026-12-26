@@ -485,6 +485,62 @@ final class AsksModelTests: XCTestCase {
         }
     }
 
+    /// A computer's ask for a version whose Card tafs cloud can take with it (`ready` says `together`) is drawn with that very
+    /// draft, at its version, and answered under one Face ID by one signature over both: the switch as asked, naming KIFF's
+    /// confirm of the drawn draft at the drawn version (`with`), and that confirm's half beside it, naming the switch. A draft
+    /// that moved past the version `ready` named isn't drawn that way, and the ask is answered as before, alone. Fails without
+    /// the pair in `approveAsk` (no `KIFF-Confirm-Signature`), or with the version check in `askVersionTogether` dropped.
+    func testAComputersVersionAskTakesItsCardInOneSignatureOverTheDraftItDrew() async throws {
+        let signer = RecordingSigner()
+        let session = stubbedSession()
+        let model = AppModel(signer: signer, kiff: KIFFClient(baseURL: URL(string: "https://api.test")!, session: session),
+                             cloud: TafsCloud(baseURL: URL(string: "https://cloud.test")!, session: session))
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.list([HomeJSON.rae]))
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[{"id":"depl_1","name":"Rae","job":"refunds","kiff_agent":"rae-k3f9","status":"active"}]}"#)
+        await model.useSession("kiff_dev_x")
+        let tenant = try XCTUnwrap(model.kiffTenant)
+        let switchAsk = Self.ask("a1", url: "https://cloud.test/v1/tafs/depl_1/versions/2/switch", body: "{}",
+                                 sha: "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a")
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(switchAsk)]}"#)
+        StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, #"{"versions":[{"n":1,"by":"setup","created":"2026-10-19T09:00:00Z","digest":"d1","live":true},{"n":2,"note":"Refunds up to 30","by":"setup","created":"2026-10-20T09:00:00Z","digest":"d2","live":false,"draft":"d_2"}]}"#)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/ready"] = (200, #"{"together":true,"draft":"d_2","version":"5"}"#)
+        let draftJSON = #"{"id":"d_2","agent_id":"rae-k3f9","status":"draft","version":"5","cards":[{"id":"c1","grants":[{"action":"refund","tool_class":"irreversible","gate":"asks","kind_choices":["irreversible","delete"]}],"aggregates":[],"lines":["Refund an order: asks you first"]}]}"#
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_2"] = (200, draftJSON)
+        await model.loadAsks()
+        guard case .version(_, let drawn?)? = model.askFrames["a1"] else { return XCTFail("drawn with the draft ready says") }
+        XCTAssertEqual(drawn.version, "5")
+        XCTAssertEqual(model.askTogether["a1"], TafsCloud.VersionReady(together: true, draft: "d_2", version: "5"))
+
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/switch"] = (200, #"{"switching":{"n":2,"at":"2026-10-20T08:00:00Z"}}"#)
+        StubProtocol.sent = []
+        let approved = await model.approveAsk(model.asks[0], reason: "Approve")
+        XCTAssertTrue(approved, model.askError ?? "")
+        let sw = try XCTUnwrap(StubProtocol.sent.first { $0.url?.path == "/v1/tafs/depl_1/versions/2/switch" })
+        XCTAssertEqual(sw.value(forHTTPHeaderField: Asks.header), "a1")
+        let own = try XCTUnwrap(sw.value(forHTTPHeaderField: "KIFF-Device-Signature"))
+        let theirs = try XCTUnwrap(sw.value(forHTTPHeaderField: "KIFF-Confirm-Signature"), "KIFF's half goes beside the switch")
+        let at = try XCTUnwrap(own.split(separator: ",").first.map { String($0.dropFirst(2)) })
+        let switchHash = RequestsTogether.hash(KIFFClient.requestMessage(tenant: tenant, method: "POST", uri: "/v1/tafs/depl_1/versions/2/switch",
+                                                                         body: Data("{}".utf8), signedAt: at))
+        let confirmHash = RequestsTogether.hash(KIFFClient.requestMessage(tenant: tenant, method: "POST", uri: "/v1/me/agent-drafts/d_2/confirm",
+                                                                          body: Data(#"{"version":"5","after_with":true}"#.utf8), signedAt: at))
+        XCTAssertEqual(own, "t=\(at),v3=signature,with=sha256:\(confirmHash)", "the switch names the confirm of the draft drawn")
+        XCTAssertEqual(theirs, "t=\(at),v3=signature,with=sha256:\(switchHash)", "the confirm names the switch")
+        XCTAssertEqual(signer.signed.last, String(decoding: RequestsTogether.message(tenant: tenant, signedAt: at, switchHash, confirmHash), as: UTF8.self),
+                       "one signature over both")
+        XCTAssertFalse(StubProtocol.sent.contains { $0.url?.path == "/v1/me/agent-drafts/d_2/confirm" }, "tafs cloud sends the confirm")
+
+        // The draft moved past the version ready named: not drawn as a pair, and answered alone.
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_2"] = (200, draftJSON.replacingOccurrences(of: #""version":"5""#, with: #""version":"6""#))
+        await model.loadAsks()
+        XCTAssertNil(model.askTogether["a1"])
+        StubProtocol.sent = []
+        _ = await model.approveAsk(model.asks[0], reason: "Approve")
+        let alone = try XCTUnwrap(StubProtocol.sent.first { $0.url?.path == "/v1/tafs/depl_1/versions/2/switch" })
+        XCTAssertNil(alone.value(forHTTPHeaderField: "KIFF-Confirm-Signature"))
+    }
+
     func testEachAskIsReadWithItsFrameOrNoneAndAPushReadsThemAgain() async throws {
         let model = await kiffModel()
         let confirm = Self.ask("a1", url: "https://api.test/v1/me/agent-drafts/d_1/confirm", body: #"{"version":"3"}"#,
