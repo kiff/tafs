@@ -594,6 +594,10 @@ export const en = {
   version_first_note: "As it was set up",
   // Beside Coach's note of a version whose instructions aren't the live one's: said from comparing the two, never from the note.
   version_rewords: "Its instructions change in this version.",
+  /** When a version works once it's installed: its own hours, that they stay, or that it has none (hoursLine). */
+  version_hours: (when: string) => `When it works: ${when}.`,
+  version_hours_stay: "Its hours stay as they are now.",
+  version_hours_none: "It has no hours of its own.",
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `From version ${n}`,
   version_built_on_missing: (n: number, missing: number[]) => `From version ${n}: doesn't include ${missing.length === 1 ? `version ${missing[0]}'s change` : `the changes from versions ${new Intl.ListFormat("en", { type: "conjunction" }).format(missing.map(String))}`}`,
@@ -1276,10 +1280,9 @@ export const en = {
   runs_title: "Its runs",
   install_no_tool: (n: number) => `Version ${n} isn't installed: its scheduled check reads something none of this taf's connections reaches now. Ask Coach to change the check to something the taf can read, then install that version.`,
   install_check_changed: (n: number) => `Version ${n} isn't installed: what its check would read changed after you saw it. Look at the version again, then install it.`,
-  check_not_moved: (n: number) => `Version ${n} is live, but its check still reads the connection you removed, so its scheduled runs can't start. Move the check to try again.`,
-  check_not_moved_retry: "Move the check",
   check_not_live: (n: number) => `Version ${n} isn't live any more, so its check wasn't moved and nothing changed. Look at the versions again.`,
   install_not_a_read: (n: number) => `Version ${n} isn't installed: its scheduled check would change something, and a check may only read. Ask Coach to change the check to one that only reads, then install that version.`,
+  install_once_passed: (n: number, when: string) => `Version ${n} isn't installed: the one time it runs has passed (${when}). Ask Coach for another day or hour, then install that version.`,
   coach_line_answered: "It finished: open its run to see its answer.",
   runs_more: "Show all runs",
   runs_end: "Nothing older in the retained runs",

@@ -69,7 +69,7 @@ export function checkOf(v: unknown, tools?: readonly string[]): Check {
  * is refused, never written with the field dropped (the dial, dialVersion).
  */
 export const TRIGGER_KEYS: ReadonlySet<string> = new Set(["kind", "form", "at", "days", "times", "every_minutes", "between", "date", "skip",
-  "operation", "args", "items", "cursor", "grant", "event", "config", "subscription", "name"]);
+  "cron", "operation", "args", "items", "cursor", "grant", "event", "config", "subscription", "name"]);
 
 /**
  * A stored wake in a trigger's own form: TRIGGER_KEYS only. A version stored before the dial refused other fields can carry
@@ -83,7 +83,7 @@ export function triggerOnly<T extends object>(t: T): T {
 /** A trigger from the dial or Coach's draft. */
 export interface Trigger {
   kind: "schedule" | "app_check" | "door" | "vendor_event" | "before_event" | "app_event";
-  form?: "daily" | "weekdays" | "weekly" | "monthly" | "monthly_last_day" | "times_a_day" | "every" | "once";
+  form?: "daily" | "weekdays" | "weekly" | "monthly" | "monthly_last_day" | "times_a_day" | "every" | "once" | "cron";
   at?: string;
   days?: string[];
   times?: string[];
@@ -91,6 +91,8 @@ export interface Trigger {
   between?: { from: string; to: string };
   date?: string;
   skip?: string[];
+  /** form cron: a timetable no other form says, as kiff/agents keeps it (wakeOf). */
+  cron?: string;
   operation?: string;
   args?: Record<string, unknown>;
   items?: string;
@@ -206,6 +208,10 @@ export function schedulesOf(t: Trigger, busy: "skip" | "latest" = "skip"): Plann
     case "once": {
       if (!t.date || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(t.date)) throw new TriggerError("once is a date and time, such as 2026-11-05T09:00");
       return [{ kind: "once", at: t.date, ...base }];
+    }
+    case "cron": {
+      if (typeof t.cron !== "string" || !/^[0-9*,\/-]+( [0-9A-Za-z*,\/-]+){4}$/.test(t.cron)) throw new TriggerError("cron is five fields, such as 0 18 * * 5");
+      return [{ kind: "cron", cron: t.cron, ...base }];
     }
   }
   throw new TriggerError("form is daily, weekdays, weekly, monthly, monthly_last_day, times_a_day, every or once");
@@ -369,6 +375,20 @@ export function triggerOf(s: { cron?: string; kind?: string; at?: string; skip?:
   return days ? { kind: "schedule", form: "weekly", at, days, ...skip } : undefined;
 }
 
+/**
+ * A schedule as a wake that plans to that very schedule: the dial's own form where one says it exactly, else its cron as it
+ * is. A firing the owner skipped is that day's, and no part of the timetable.
+ */
+export function wakeOf(s: { cron?: string; kind?: string; at?: string }, zone = "UTC"): Trigger {
+  const cron = (s.cron ?? "").trim(); // one date has none
+  const said = triggerOf({ cron, ...(s.kind ? { kind: s.kind } : {}), ...(s.at ? { at: s.at } : {}) }, zone);
+  try {
+    const [p, ...more] = said ? schedulesOf(said) : [];
+    if (p && !more.length && p.kind === (s.kind || "cron") && (p.kind === "once" || p.cron === cron)) return said!;
+  } catch { /* a form the dial doesn't plan: its cron, as it is */ }
+  return { kind: "schedule", form: "cron", cron: cron.split(/\s+/).join(" ") };
+}
+
 /** The same app event: one connection, one event, the same filters (planque subscribes exactly these). */
 export function sameAppEvent(a: Trigger, b: Trigger): boolean {
   return a.kind === "app_event" && b.kind === "app_event" && a.grant === b.grant && a.event === b.event
@@ -376,7 +396,7 @@ export function sameAppEvent(a: Trigger, b: Trigger): boolean {
 }
 
 /** JSON with every object's keys sorted: the same filters written in another order are the same filters. */
-function canonical(v: unknown): string {
+export function canonical(v: unknown): string {
   if (Array.isArray(v)) return `[${v.map(canonical).join(",")}]`;
   if (v && typeof v === "object") return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical((v as Record<string, unknown>)[k])}`).join(",")}}`;
   return JSON.stringify(v);
