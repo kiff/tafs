@@ -368,4 +368,9 @@ export const mk: Partial<Words> = {
   dial_ask_coach_words: "Побарај од Coach да постави што прави",
   dial_ask: "Прашај",
   dial_step: (n: number) => `Чекор ${n}`,
+  // The Record by its tab's own name (record.title): its counts, its search and a door's concern.
+  counted_line: (n) => "Од Записот — " + ([[n.sent, "завршено"], [n.held, "ве чека"], [n.refused, "одбиено"], [n.failed, "неуспешно"], [n.unknown, "испратено, исходот е непознат"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  record_none: (q: string) => `Ништо во Записот не одговара на „${q}“`,
+  record_changed: "Записот се промени во меѓувреме. Пребарајте повторно за да го видите најновото.",
+  door_concern_record: "Записот покажува повик што не помина или чиј исход е непознат",
 };

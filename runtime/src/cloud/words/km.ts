@@ -367,4 +367,9 @@ export const km: Partial<Words> = {
   dial_ask_coach_words: "សុំឱ្យ Coach កំណត់អ្វីដែលវាធ្វើ",
   dial_ask: "សួរ",
   dial_step: (n: number) => `ជំហាន ${n}`,
+  // The Record by its tab's own name (record.title): its counts, its search and a door's concern.
+  counted_line: (n) => "ពីកំណត់ត្រា — " + ([[n.sent, "រួចរាល់"], [n.held, "កំពុងរង់ចាំអ្នក"], [n.refused, "ត្រូវបានបដិសេធ"], [n.failed, "បរាជ័យ"], [n.unknown, "បានផ្ញើ មិនដឹងលទ្ធផល"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  record_none: (q: string) => `គ្មានអ្វីក្នុងកំណត់ត្រាត្រូវនឹង "${q}" ទេ`,
+  record_changed: "កំណត់ត្រាបានផ្លាស់ប្តូរក្នុងពេលនេះ។ សូមស្វែងរកម្តងទៀតដើម្បីមើលថ្មីបំផុត។",
+  door_concern_record: "កំណត់ត្រាបង្ហាញការហៅដែលមិនបានឆ្លងកាត់ ឬដែលមិនដឹងលទ្ធផល",
 };
