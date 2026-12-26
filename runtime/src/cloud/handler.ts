@@ -5660,8 +5660,14 @@ async function titleResultTools(me: KIFFIdentity, components: ThreadComponent[],
     const agent = str(card?.taf?.agent);
     if (card?.type !== "result" || !agent || !Array.isArray(card.tools) || !card.tools.length) return;
     const titles = servedTitles(await toolTitles(token, me.tenantID, me.subject, agent, deps.fetch, deps.kiffBase), lang);
+    // With its server's prefix or without, on either side ("outlook__list" and "list"): its own name finds it, where only one tool has it.
+    const own = (name: string) => name.replace(/^.*__/, "");
+    const bare = new Map<string, string[]>();
+    for (const [action, title] of titles) bare.set(own(action), [...(bare.get(own(action)) ?? []), title]);
     const titled = (tool: unknown) => {
-      const title = typeof tool === "string" ? titles.get(tool)?.trim().replace(/\.$/, "") : undefined;
+      if (typeof tool !== "string") return tool;
+      const same = bare.get(own(tool)) ?? [];
+      const title = (titles.get(tool) ?? (same.length === 1 ? same[0] : undefined))?.trim().replace(/\.$/, "");
       return title && !/\.|__/.test(title) ? title : tool;
     };
     c.component = { ...card, tools: card.tools.map(titled) } as typeof c.component;
