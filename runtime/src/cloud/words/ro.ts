@@ -724,6 +724,7 @@ export const ro: Words = {
   door_reply_not_sent: (who: string, taf: string) => `Răspunsul dvs. către ${who} nu a fost trimis. Îl puteți trimite din nou din ${taf}.`,
   door_reply_holding: (who: string, taf: string) => `${taf} a pus asta pe pauză până când răspundeți în „Vă așteaptă”. ${who} nu a primit încă un răspuns.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} a scris un răspuns pentru ${who}. Așteaptă să îl trimiteți.`,
+  door_replies_waiting: (n, form, taf) => (form === "one" ? `${taf} a scris ${n} răspuns. Așteaptă să îl trimiteți.` : form === "few" ? `${taf} a scris ${n} răspunsuri. Așteaptă să le trimiteți.` : `${taf} a scris ${n} de răspunsuri. Așteaptă să le trimiteți.`),
   door_reply_send: "Trimite",
   door_reply_discard: "Nu trimite",
   door_reply_prompt: (who: string) => `Trimite acest răspuns către ${who}`,

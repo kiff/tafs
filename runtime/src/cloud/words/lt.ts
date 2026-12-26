@@ -724,6 +724,7 @@ export const lt: Words = {
   door_reply_not_sent: (who: string, taf: string) => `Jūsų atsakymas ${who} nebuvo išsiųstas. Galite jį išsiųsti dar kartą iš ${taf}.`,
   door_reply_holding: (who: string, taf: string) => `${taf} tai pristabdė, kol atsakysite skiltyje „Laukia jūsų“. Asmeniui ${who} dar neatsakyta.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} parašė atsakymą ${who}. Jis laukia, kol jį išsiųsite.`,
+  door_replies_waiting: (n, form, taf) => (form === "one" ? `${taf} parašė ${n} atsakymą. Jis laukia, kol jį išsiųsite.` : form === "few" ? `${taf} parašė ${n} atsakymus. Jie laukia, kol juos išsiųsite.` : `${taf} parašė ${n} atsakymų. Jie laukia, kol juos išsiųsite.`),
   door_reply_send: "Siųsti",
   door_reply_discard: "Nesiųsti",
   door_reply_prompt: (who: string) => `Siųsti šį atsakymą ${who}`,

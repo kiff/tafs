@@ -724,6 +724,7 @@ export const hu: Words = {
   door_reply_not_sent: (who: string, taf: string) => `A válaszod ${who} részére nem lett elküldve. Újra elküldheted innen: ${taf}.`,
   door_reply_holding: (who: string, taf: string) => `${taf} ezt szünetelteti, amíg nem válaszolsz a „Rád vár” részben. ${who} még nem kapott választ.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} választ írt neki: ${who}. Arra vár, hogy elküldd.`,
+  door_replies_waiting: (n, _form, taf) => `${taf} ${n} választ írt. Arra várnak, hogy elküldd őket.`,
   door_reply_send: "Küldés",
   door_reply_discard: "Ne küldd",
   door_reply_prompt: (who: string) => `A válasz küldése neki: ${who}`,

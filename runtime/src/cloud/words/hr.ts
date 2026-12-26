@@ -724,6 +724,7 @@ export const hr: Words = {
   door_reply_not_sent: (who: string, taf: string) => `Vaš odgovor korisniku ${who} nije poslan. Možete ga ponovno poslati iz ${taf}.`,
   door_reply_holding: (who: string, taf: string) => `${taf} ovo drži na čekanju dok ne odgovorite u „Treba vas“. Osobi ${who} još nije odgovoreno.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} je napisao odgovor za ${who}. Čeka da ga pošaljete.`,
+  door_replies_waiting: (n, form, taf) => (form === "one" ? `${taf} je napisao ${n} odgovor. Čeka da ga pošaljete.` : `${taf} je napisao ${n} odgovora. Čekaju da ih pošaljete.`),
   door_reply_send: "Pošalji",
   door_reply_discard: "Ne šalji",
   door_reply_prompt: (who: string) => `Pošalji ovaj odgovor za ${who}`,

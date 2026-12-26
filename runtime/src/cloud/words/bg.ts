@@ -724,6 +724,7 @@ export const bg: Words = {
   door_reply_not_sent: (who: string, taf: string) => `Вашият отговор до ${who} не беше изпратен. Можете да го изпратите отново от ${taf}.`,
   door_reply_holding: (who: string, taf: string) => `${taf} спря това на пауза, докато не отговорите в „Чака ви“. На ${who} все още не е отговорено.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} написа отговор до ${who}. Той чака да го изпратите.`,
+  door_replies_waiting: (n, form, taf) => (form === "one" ? `${taf} написа ${n} отговор. Той чака да го изпратите.` : `${taf} написа ${n} отговора. Те чакат да ги изпратите.`),
   door_reply_send: "Изпрати",
   door_reply_discard: "Не изпращай",
   door_reply_prompt: (who: string) => `Изпрати този отговор до ${who}`,

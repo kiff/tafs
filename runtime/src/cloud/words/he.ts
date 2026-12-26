@@ -777,6 +777,7 @@ export const he: Partial<Words> = {
   door_reply_not_sent: (who, taf) => `התשובה שלך ל-${who} לא נשלחה. אפשר לשלוח אותה שוב מ-${taf}.`,
   door_reply_holding: (who, taf) => `${taf} השהה את זה עד לתשובה שלך ב„צריך אותך“. עדיין לא נשלחה תשובה ל-${who}.`,
   door_reply_waiting: (who, taf) => `${taf} כתב תשובה ל-${who}. היא ממתינה לשליחה שלך.`,
+  door_replies_waiting: (n, form, taf) => (form === "one" ? `${taf} כתב תשובה אחת. היא ממתינה לשליחה שלך.` : form === "two" ? `${taf} כתב שתי תשובות. הן ממתינות לשליחה שלך.` : `${taf} כתב ${n} תשובות. הן ממתינות לשליחה שלך.`),
   door_mail_about: (subject: string) => ` בנושא "${subject}"`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: נשלחה תשובה ל-${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} ענה ל-${who}${about}:`,

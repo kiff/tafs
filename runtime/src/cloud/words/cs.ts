@@ -724,6 +724,7 @@ export const cs: Words = {
   door_reply_not_sent: (who: string, taf: string) => `Vaše odpověď uživateli ${who} nebyla odeslána. Můžete ji odeslat znovu z ${taf}.`,
   door_reply_holding: (who: string, taf: string) => `${taf} to pozastavuje, dokud neodpovíte v „Potřebuje vás“. Zpráva od ${who} zatím zůstává bez odpovědi.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} napsal odpověď pro ${who}. Čeká, až ji odešlete.`,
+  door_replies_waiting: (n, form, taf) => (form === "one" ? `${taf} napsal ${n} odpověď. Čeká, až ji odešlete.` : form === "few" ? `${taf} napsal ${n} odpovědi. Čekají, až je odešlete.` : `${taf} napsal ${n} odpovědí. Čekají, až je odešlete.`),
   door_reply_send: "Odeslat",
   door_reply_discard: "Neodesílat",
   door_reply_prompt: (who: string) => `Odeslat tuto odpověď pro ${who}`,

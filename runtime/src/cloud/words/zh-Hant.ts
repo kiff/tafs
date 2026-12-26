@@ -724,6 +724,7 @@ export const zhHant: Words = {
   door_reply_not_sent: (who: string, taf: string) => `您給 ${who} 的回覆未送出。您可以從 ${taf} 再送一次。`,
   door_reply_holding: (who: string, taf: string) => `${taf} 已暫停此事，直到您在「等您處理」中回覆。尚未回覆 ${who}。`,
   door_reply_waiting: (who: string, taf: string) => `${taf} 已撰寫給 ${who} 的回覆，正等待您傳送。`,
+  door_replies_waiting: (n, _form, taf) => `${taf} 已撰寫 ${n} 則回覆，正等待您傳送。`,
   door_reply_send: "傳送",
   door_reply_discard: "不要傳送",
   door_reply_prompt: (who: string) => `將此回覆傳送給 ${who}`,
