@@ -98,6 +98,17 @@ class PlayStatus(unittest.TestCase):
                 "listing: 0 languages: -",
                 "subscription: x",
             ], p.board("tok"))
+            # A refused read of the states says so, and the rest of the board stands.
+
+            def refused(token):
+                raise SystemExit("Play refused the releases' states: 403")
+            p.states = refused
+            self.assertEqual([
+                "wear:production: 0.4.0 · completed · 400000005",
+                "review: not read: Play refused the releases' states: 403",
+                "listing: 0 languages: -",
+                "subscription: x",
+            ], p.board("tok"))
         finally:
             p.read, p.states, p.read_subscriptions = kept
 

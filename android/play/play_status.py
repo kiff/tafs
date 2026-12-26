@@ -220,7 +220,12 @@ def board(token: str) -> list:
     as completed, the same as a live one: Wear 0.4.0 read so for four days before Google rejected it. So each production
     release's own state stands under the tracks, and one that Google approved says so while it waits for us."""
     tracks, listings = read(token)
-    return lines(tracks) + ["review: " + line for line in states(token)] + [languages(listings)] + read_subscriptions(token)
+    try:
+        own = states(token)
+    except SystemExit as e:
+        # Said as not read, never left out: with no line here, "completed" above would read as live.
+        own = [f"not read: {e}"]
+    return lines(tracks) + ["review: " + line for line in own] + [languages(listings)] + read_subscriptions(token)
 
 
 def main() -> None:
