@@ -10628,22 +10628,23 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const ON = "this week's payments";
     const LIST = ["Four payments came in this week.", "1. 120.00 EUR, Tuesday. 2. 90.00 EUR, Tuesday.", "3. 60.00 EUR, Friday.", "4. 12.50 EUR, Saturday."].join("\n");
     const TIMED = { ...RESULT.taf, cron: "0 9 * * 1", timed: true, check: undefined };
-    const over = async (taf: Record<string, unknown>, now: string | undefined, before: (w: World) => void = () => undefined) => {
+    const over = async (taf: Record<string, unknown>, now: string | undefined, before: (w: World, coach: ReturnType<typeof memoryCoach>) => void = () => undefined) => {
       const p = await paused({ ...RESULT, taf }, undefined, now);
       p.w.agents.access.set("u_ana", { cards_manage: true });
       // The chat is Ana's own, as each person's is.
       const own = await p.w.agents.api.startRun("t_acme", COACH, "Set up my payments", { requester: { kind: "member", id: "u_ana" } });
       p.w.agents.runs.find((r) => r.id === own.id)!.status = "COMPLETED";
       p.w.agents.runs.find((r) => r.id === p.run)!.session = own.session;
-      before(p.w);
+      before(p.w, p.deps.coach as ReturnType<typeof memoryCoach>);
       await p.note();
-      return { ...p, said: (p.answer()!.answer as { taf_id?: string; first_run?: string }) };
+      return { ...p, said: (p.answer()!.answer as { taf_id?: string; first_run?: string }),
+        kept: [...(p.deps.coach as ReturnType<typeof memoryCoach>).held.keys()].filter((key) => key.includes("#coach-task#")) };
     };
     // At work: its end is kept for this chat, and the answer says that it comes by itself.
     const t = await over(TIMED, ON);
     expect(t.said).toEqual({ taf_id: NEW, first_run: expect.stringMatching(/^Its first run, on "this week's payments", is at work now, and what it finds comes to this chat by itself/) });
     const first = t.w.agents.runs.find((r) => r.agent === NEW)!, ref = t.w.agents.notified.get(first.id)!.ref;
-    expect(await t.deps.coach.get(coachKeys.task("t_acme", ref))).toMatchObject({ taf: NEW, run: first.id, coachRun: t.run, person: "u_ana", whole: true });
+    expect(await t.deps.coach.get(coachKeys.task("t_acme", ref))).toMatchObject({ taf: NEW, coachRun: t.run, person: "u_ana", whole: true });
     // It ends once Coach's turn has: Coach goes on in the same chat, with every line of the list and not its first two.
     const chat = t.w.agents.runs.find((r) => r.id === t.run)!;
     Object.assign(chat, { status: "COMPLETED", requester: { kind: "member", id: "u_ana" } });
@@ -10674,6 +10675,26 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(none.w.tafs.held.has(`t_acme#${NEW}`)).toBe(true);
     const halted = await over(RESULT.taf, ON, (w) => { w.agents.outcomes.set(NEW, { outcome: "skipped_halted" }); });
     expect(halted.said.first_run).toContain("didn't begin: \"It's halted, or your account is: nothing was read.\"");
+    // What would tell its end is kept before anything is fired: where it can't be, nothing runs that nobody will hear of.
+    const unkept = await over(TIMED, ON, (_w, coach) => {
+      const put = coach.put.bind(coach);
+      coach.put = async (key, ...rest) => { if (key.includes("#coach-task#")) throw new Error("store down"); return put(key, ...rest); };
+    });
+    expect(unkept.said.first_run).toMatch(/didn't begin: "it couldn't be fired just now"/);
+    expect(unkept.w.agents.runs.filter((r) => r.agent === NEW)).toEqual([]);
+    // Taken back where none began, and left where that isn't known: one that did begin is still told.
+    expect((await over(RESULT.taf, ON, (w) => { w.agents.quiet.add(NEW); })).kept).toEqual([]);
+    expect(halted.kept).toEqual([]);
+    const lost = await over(TIMED, ON, (w) => {
+      const fire = w.agents.api.trigger.bind(w.agents.api);
+      w.agents.api.trigger = async (...a) => { await fire(...a); throw new AgentsError(502, "no answer came"); };
+    });
+    const began = lost.w.agents.runs.find((r) => r.agent === NEW)!;
+    Object.assign(lost.w.agents.runs.find((r) => r.id === lost.run)!, { status: "COMPLETED", requester: { kind: "member", id: "u_ana" } });
+    Object.assign(began, { status: "COMPLETED", output: LIST });
+    await handle({ rawPath: "/v1/runs/ended", requestContext: { http: { method: "POST" } }, headers: {}, body: JSON.stringify({ run: began.id, agent: NEW, status: "COMPLETED", ref: lost.w.agents.notified.get(began.id)!.ref }) }, lost.deps);
+    const heard = lost.w.agents.runs.find((r) => r.agent === COACH)!;
+    expect((lost.w.agents.events.get(heard.session)!.at(-1)!.body as { text: string }).text).toContain(JSON.stringify(LIST));
     // A card that said nothing of it: nothing runs, and nothing is said of a first run.
     for (const taf of [TIMED, RESULT.taf]) expect((await over(taf, undefined)).said).toEqual({ taf_id: NEW });
   });
@@ -18331,7 +18352,7 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     const first = t.w.agents.runs.find((x) => x.agent === t.BO)!;
     const note = t.w.agents.notified.get(first.id)!;
     expect(note.url).toBe("https://tafs.test/v1/runs/ended");
-    expect(await t.coach.get(coachKeys.task("t_acme", note.ref))).toMatchObject({ taf: t.BO, run: first.id, coachRun: t.run.id, person: "u_ana" });
+    expect(await t.coach.get(coachKeys.task("t_acme", note.ref))).toMatchObject({ taf: t.BO, coachRun: t.run.id, person: "u_ana" });
     // A second tap starts nothing more.
     expect((await t.answer("start")).body.code).toBe("card_not_waiting");
     expect(t.started).toHaveLength(1);
@@ -18889,7 +18910,7 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     const runs = t.w.agents.runs.filter((r) => r.agent === t.BO);
     expect(runs).toHaveLength(1);
     // Coach still hears how that run ends.
-    expect(await t.coach.get(coachKeys.task("t_acme", t.w.agents.notified.get(runs[0]!.id)!.ref))).toMatchObject({ taf: t.BO, run: runs[0]!.id });
+    expect(await t.coach.get(coachKeys.task("t_acme", t.w.agents.notified.get(runs[0]!.id)!.ref))).toMatchObject({ taf: t.BO });
   });
 
   it("finishes a Start cut off while its schedule goes on: the next tap switches it on and fires its one run", async () => {

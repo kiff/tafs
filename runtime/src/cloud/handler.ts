@@ -7930,15 +7930,16 @@ async function startTaf(event: HTTPEvent, me: KIFFIdentity, id: string, coachRun
 
 /**
  * A new taf's first firing, for the person who asked for it: at its making, where its card said so, or at their Start. Its run
- * is kept for their Coach, who hears how it ended, with its whole answer, in the chat it was set up in.
+ * is kept for their Coach, who hears how it ended, with its whole answer, in the chat it was set up in. It's kept before
+ * anything is fired, so no run is at work that nobody will hear of: what can't be kept fires nothing, and that's what's told.
  */
 async function toldFiring(tenant: string, taf: Taf, when: { schedule: string; cron: string; timezone: string; kickoff: string }, by: { key: string; coachRun: string; person: string; what: string }, deps: Deps, lang: Lang): Promise<FirstFiring> {
   const notify = by.coachRun ? coachNotify(tenant, deps) : undefined;
+  const kept = notify && deps.coach && coachKeys.task(tenant, notify.ref);
+  if (kept) await deps.coach!.put(kept, { taf: taf.id, coachRun: by.coachRun, what: by.what, whole: true, person: by.person } satisfies Task, new Date(nowOf(deps).getTime() + TASK_KEPT_MS));
   const first = await firstFiring(tenant, taf, when, deps, lang, { key: by.key, ...(notify ? { notify } : {}) });
-  if (first.run && notify && deps.coach) {
-    await deps.coach.put(coachKeys.task(tenant, notify.ref), { taf: taf.id, run: first.run, coachRun: by.coachRun, what: by.what, whole: true, person: by.person } satisfies Task,
-      new Date(nowOf(deps).getTime() + TASK_KEPT_MS));
-  }
+  // Taken back only where the answer says that none began: after a failure one may have, and its end is still told.
+  if (kept && first.said.session === null) await deps.coach!.remove(kept).catch((err: unknown) => console.error(`first run of ${taf.id}, kept for none: ${errorKind(err)}`));
   return first;
 }
 
@@ -18458,8 +18459,8 @@ async function runEndedTaken(note: ReturnType<typeof parseNote>, deps: Deps): Pr
   if (note.status === "PAUSED" && note.cards?.some((c) => c.type === "result")) return { taken: await handOverOrKeep(tenant, note.agent, note.run, deps) };
   const key = coachKeys.task(tenant, note.ref);
   const task = (await deps.coach.get(key)) as Task | undefined;
-  if (!task || task.run !== note.run || task.taf !== note.agent) return { taken: false };
-  const r = await agentsCall(() => deps.agents.getRun(tenant, task.taf, task.run));
+  if (!task || (task.run ?? note.run) !== note.run || task.taf !== note.agent) return { taken: false };
+  const r = await agentsCall(() => deps.agents.getRun(tenant, task.taf, note.run));
   const ended = r.status === "COMPLETED" || r.status === "ERROR" || r.status === "CANCELLED";
   if (!ended && r.status !== "PAUSED") return { taken: false };
   // kiff/agents sends a note at least once: the same note again, or two at once, acts once. The claim is the run's
