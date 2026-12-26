@@ -171,7 +171,8 @@ export function theirWords(quote: string | undefined, typed: readonly string[]):
 
 /**
  * What there is to say of whose idea a notice's rules were, in the notice's order. A figure is theirs when `figure` finds it
- * among their own; a tool when the words Coach says it's for are theirs. A limit that Coach says is from words of theirs is
+ * among their own; a tool when the words Coach says it's for are theirs, or those it says a limit of the tool's is from: who
+ * says how much a tool may do has asked for that tool. A limit that Coach says is from words of theirs is
  * said with those words where they typed them, its figure found or not: "never more than €410 a day" had stood on a card that
  * asked past it, with nothing beside it to hold it against. A figure that isn't found, with no such words, is Coach's. Coach's own mark only ever adds
  * one: that it's missing proves nothing. A tool or figure they signed before is theirs (`signed`).
@@ -179,7 +180,8 @@ export function theirWords(quote: string | undefined, typed: readonly string[]):
 export function marksOn(notice: Record<string, unknown>, typed: readonly string[], figure: (l: RuleLimit) => boolean, signed: ReadonlySet<string> = new Set()): RuleMark[] {
   return (noticeRules(notice) ?? []).flatMap(({ rule, asked, suggested, marked, said }): RuleMark[] => {
     const of = { tool: rule.tool, ...(rule.on ? { on: rule.on } : {}) };
-    const own = !suggested && (signed.has(rule.tool) || theirWords(asked, typed) !== undefined);
+    const limited = said.some((words, i) => !marked[i] && theirWords(words, typed) !== undefined);
+    const own = !suggested && (signed.has(rule.tool) || theirWords(asked, typed) !== undefined || limited);
     return [...(own ? [] : [of]), ...(rule.limits ?? []).flatMap((l, limit) => {
       const quote = marked[limit] ? undefined : theirWords(said[limit], typed);
       const words = quote && [...quote].length <= QUOTE_MAX ? { words: quote } : undefined;

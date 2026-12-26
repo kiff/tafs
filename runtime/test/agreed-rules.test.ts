@@ -59,6 +59,17 @@ describe("whose idea it was", () => {
     expect(marksOn(notice(READ), typed, none, new Set(["read_charge"]))).toEqual([]);
   });
 
+  // "Up to 20 euros a day by yourself, and above that ask me": Coach gave those words with the limit and none with the tool,
+  // so the card called a refund Coach's idea to the one who had just asked for it.
+  it("takes a tool for theirs when a limit of it is from words they typed, and not for a figure alone, nor for words they didn't type", () => {
+    const refund = (limit: object, rule: object = {}) => notice({ ...REFUND, ...rule, limits: [{ ...REFUND.limits![0], ...limit }] } as never), at = { tool: "refund_charge" };
+    expect(marksOn(refund({ asked: "up to €50" }), typed, () => true)).toEqual([{ ...at, limit: 0, words: "Up to €50" }]);
+    for (const limit of [{}, { asked: "at most €50" }]) expect(marksOn(refund(limit), typed, () => true)).toEqual([at]);
+    // Coach's own mark stands, on the limit or on the tool.
+    expect(marksOn(refund({ asked: "up to €50", suggested: true }), typed, () => true)).toEqual([at, { ...at, limit: 0 }]);
+    expect(marksOn(refund({ asked: "up to €50" }, { suggested: true }), typed, () => true)).toEqual([at, { ...at, limit: 0, words: "Up to €50" }]);
+  });
+
   it("marks each figure that isn't theirs, by its place in the rule", () => {
     const of = notice({ ...REFUND, asked: "refund customers" });
     expect(marksOn(of, typed, (l) => l.most === 5000)).toEqual([{ tool: "refund_charge", limit: 1 }]);
