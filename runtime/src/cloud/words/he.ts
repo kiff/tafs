@@ -78,6 +78,7 @@ export const he: Partial<Words> = {
   approval_browse_act_opens: (tool) => `ה-Card הזה לא יאמר ש-"${tool}" שואל אותך בטלפון לפני כל מילוי או לחיצה, כמו ש-KIFF עושה. שום דבר לא אושר. Coach מנסח אותו שוב.`,
   approval_no_card: "בטיוטת ה-Card הזו אין Card, ולכן היא לא מכסה אף אחד מהכלים של ה-taf. שום דבר לא אושר. Coach מנסח אותה שוב.",
   approval_card_unworded: "KIFF לא יכול לנסח במילים את כל מה שב-Card הזה, כדי שאפשר יהיה לקרוא ולהסכים. שום דבר לא אושר. Coach מנסח אותו שוב.",
+  approval_draft_unfinished: "KIFF לא הצליח להשלים את ה-Card הזה. שום דבר לא אושר. Coach מנסח אותו שוב.",
   approval_registered_name: (tool) => `ה-Card הזה קורא ל-"${tool}" בשם של חיבור אחר, לא בשם שהחיבור של ה-taf נותן לו. שום דבר לא אושר. Coach מנסח אותו שוב.`,
   approval_rules_on_exceed: (tool) => `ה-Card הזה יכריע מה קורה מעבר למגבלה של "${tool}" אחרת מהכללים שהוסכמו. שום דבר לא אושר. Coach מנסח אותו שוב.`,
   approval_hands_off: (names) => names.length > 1 ? `בסיום, הוא מעביר את התוצאה שלו אל "${names[0]}" ו-"${names[1]}", שכל אחד מהם פועל לפי ה-Card שלו.` : `בסיום, הוא מעביר את התוצאה שלו אל "${names[0]}", שפועל לפי ה-Card שלו.`,

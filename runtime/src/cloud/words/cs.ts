@@ -171,6 +171,7 @@ export const cs: Words = {
   approval_browse_act_opens: (tool: string) => `Tato Card by neříkala, že se „${tool}“ před každým vyplněním nebo kliknutím ptá na vašem telefonu, jak to dělá KIFF. Nic nebylo schváleno. Coach ji připraví znovu.`,
   approval_no_card: "Tento návrh Card žádnou Card neobsahuje, takže nepokrývá žádný nástroj tafu. Nic nebylo schváleno. Coach ji připraví znovu.",
   approval_card_unworded: "KIFF nedokáže slovy vyjádřit vše, co je v této Card, abyste si to mohli přečíst a souhlasit. Nic nebylo schváleno. Coach ji připraví znovu.",
+  approval_draft_unfinished: "KIFF tuto Card nedokázal dokončit. Nic nebylo schváleno. Coach ji připraví znovu.",
   approval_registered_name: (tool: string) => `Tato Card jmenuje „${tool}“ názvem z jiného připojení, ne tím, který mu dává připojení tafu. Nic nebylo schváleno. Coach ji připraví znovu.`,
   approval_rules_on_exceed: (tool: string) => `Tato Card by po překročení limitu pro „${tool}“ rozhodovala jinak než pravidla, se kterými jste souhlasili. Nic nebylo schváleno. Coach ji připraví znovu.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Až skončí, předá svůj výsledek tafům „${names[0]}“ a „${names[1]}“, z nichž každý jedná podle vlastní Card.` : `Až skončí, předá svůj výsledek tafu „${names[0]}“, který jedná podle vlastní Card.`,

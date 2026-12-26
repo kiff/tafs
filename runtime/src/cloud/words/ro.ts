@@ -171,6 +171,7 @@ export const ro: Words = {
   approval_browse_act_opens: (tool: string) => `Acest Card nu ar spune că „${tool}” vă întreabă pe telefon înainte de fiecare completare sau clic, așa cum face KIFF. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
   approval_no_card: "Această ciornă de Card nu are niciun Card, așa că nu acoperă niciun instrument al tafului. Nu s-a aprobat nimic. Coach o redactează din nou.",
   approval_card_unworded: "KIFF nu poate pune în cuvinte tot ce conține acest Card, ca să citiți și să acceptați. Nu s-a aprobat nimic. Coach îl redactează din nou.",
+  approval_draft_unfinished: "KIFF nu a putut finaliza acest Card. Nu s-a aprobat nimic. Coach îl redactează din nou.",
   approval_registered_name: (tool: string) => `Acest Card numește „${tool}” cu numele dintr-o altă conexiune, nu cu cel pe care i-l dă conexiunea tafului. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
   approval_rules_on_exceed: (tool: string) => `Acest Card ar decide depășirea limitei pentru „${tool}” altfel decât regulile asupra cărora ați convenit. Nu s-a aprobat nimic. Coach îl redactează din nou.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Când termină, își predă rezultatul către „${names[0]}” și „${names[1]}”, care acționează fiecare pe baza propriului Card.` : `Când termină, își predă rezultatul către „${names[0]}”, care acționează pe baza propriului Card.`,

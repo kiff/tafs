@@ -171,6 +171,7 @@ export const zhHant: Words = {
   approval_browse_act_opens: (tool: string) => `此 Card 不會說明「${tool}」在每次填寫或點按前都會在你的手機上詢問你，而 KIFF 會這樣做。未核准任何內容。Coach 會重新擬定。`,
   approval_no_card: "此 Card 草稿沒有 Card，因此不涵蓋 taf 的任何工具。未核准任何內容。Coach 會重新擬定。",
   approval_card_unworded: "KIFF 無法把此 Card 的所有內容寫成文字供您閱讀並同意。未核准任何內容。Coach 會重新擬定。",
+  approval_draft_unfinished: "KIFF 無法完成此 Card。未核准任何內容。Coach 會重新擬定。",
   approval_registered_name: (tool: string) => `此 Card 以另一個連線的名稱指名「${tool}」，而不是 taf 的連線給它的名稱。未核准任何內容。Coach 會重新擬定。`,
   approval_rules_on_exceed: (tool: string) => `此 Card 對「${tool}」超出上限的決定會與您同意的規則不同。未核准任何內容。Coach 會重新擬定。`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `完成後，它會將結果交給「${names[0]}」和「${names[1]}」，各自依自己的 Card 行事。` : `完成後，它會將結果交給「${names[0]}」，由其依自己的 Card 行事。`,

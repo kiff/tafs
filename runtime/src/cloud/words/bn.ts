@@ -165,6 +165,7 @@ export const bn: Partial<Words> = {
   approval_browse_act_opens: (tool: string) => `এই Card বলত না যে "${tool}" প্রতিটি পূরণ বা ক্লিকের আগে আপনার ফোনে আপনাকে জিজ্ঞেস করে, যেমন KIFF করে। কিছুই অনুমোদিত হয়নি। Coach এটি আবার খসড়া করে।`,
   approval_no_card: "এই Card খসড়ায় কোনো Card নেই, তাই এটি taf-এর কোনো টুলকে ধরে না। কিছুই অনুমোদিত হয়নি। Coach এটি আবার খসড়া করে।",
   approval_card_unworded: "KIFF এই Card-এর সবকিছু আপনার পড়া ও মেনে নেওয়ার মতো শব্দে বলতে পারে না। কিছুই অনুমোদিত হয়নি। Coach এটি আবার খসড়া করে।",
+  approval_draft_unfinished: "KIFF এই Card শেষ করতে পারেনি। কিছুই অনুমোদিত হয়নি। Coach এটি আবার খসড়া করে।",
   approval_registered_name: (tool: string) => `এই Card "${tool}"-কে অন্য একটি সংযোগের নামে ডাকে, এই taf-এর সংযোগ যে নাম দেয় তা নয়। কিছুই অনুমোদিত হয়নি। Coach এটি আবার খসড়া করে।`,
   approval_rules_on_exceed: (tool: string) => `এই Card "${tool}"-এর সীমার পরে আপনার মেনে নেওয়া নিয়ম থেকে আলাদা সিদ্ধান্ত নিত। কিছুই অনুমোদিত হয়নি। Coach এটি আবার খসড়া করে।`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `কাজ শেষ হলে এটি এর ফল "${names[0]}" ও "${names[1]}"-কে দেয়, যারা প্রত্যেকে নিজের Card-এর অধীনে কাজ করে।` : `কাজ শেষ হলে এটি এর ফল "${names[0]}"-কে দেয়, যা নিজের Card-এর অধীনে কাজ করে।`,

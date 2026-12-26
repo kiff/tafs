@@ -171,6 +171,7 @@ export const hr: Words = {
   approval_browse_act_opens: (tool: string) => `Ovaj Card ne bi rekao da vas „${tool}“ pita na telefonu prije svakog popunjavanja ili klika, kao što to čini KIFF. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_no_card: "Ovaj nacrt Carda nema Card, pa ne pokriva nijedan alat tafa. Ništa nije odobreno. Coach ga ponovno sastavlja.",
   approval_card_unworded: "KIFF ne može riječima izraziti sve što je u ovom Cardu da to pročitate i složite se. Ništa nije odobreno. Coach ga ponovno sastavlja.",
+  approval_draft_unfinished: "KIFF nije mogao dovršiti ovaj Card. Ništa nije odobreno. Coach ga ponovno sastavlja.",
   approval_registered_name: (tool: string) => `Ovaj Card navodi „${tool}“ imenom iz druge veze, a ne onim koje mu daje veza tafa. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_rules_on_exceed: (tool: string) => `Ovaj Card bi o prekoračenju ograničenja za „${tool}“ odlučivao drukčije od pravila s kojima ste se složili. Ništa nije odobreno. Coach ga ponovno sastavlja.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Kad završi, predaje svoj rezultat tafovima „${names[0]}“ i „${names[1]}“, od kojih svaki djeluje prema vlastitom Cardu.` : `Kad završi, predaje svoj rezultat tafu „${names[0]}“, koji djeluje prema vlastitom Cardu.`,

@@ -166,6 +166,7 @@ export const az: Partial<Words> = {
   approval_browse_act_opens: (tool: string) => `Bu Card "${tool}"-un hər doldurma və ya klikdən əvvəl telefonunuzda sizdən soruşduğunu, KIFF-in etdiyi kimi, demirdi. Heç nə təsdiqlənmədi. Coach onu yenidən hazırlayır.`,
   approval_no_card: "Bu Card qaralamasında Card yoxdur, ona görə də taf-ın heç bir alətini əhatə etmir. Heç nə təsdiqlənmədi. Coach onu yenidən hazırlayır.",
   approval_card_unworded: "KIFF bu Card-dakı hər şeyi oxuyub razılaşmağınız üçün sözlərə çevirə bilmir. Heç nə təsdiqlənmədi. Coach onu yenidən hazırlayır.",
+  approval_draft_unfinished: "KIFF bu Card-ı tamamlaya bilmədi. Heç nə təsdiqlənmədi. Coach onu yenidən hazırlayır.",
   approval_registered_name: (tool: string) => `Bu Card "${tool}"-u bu taf-ın bağlantısının verdiyi adla deyil, başqa bağlantının adı ilə çağırır. Heç nə təsdiqlənmədi. Coach onu yenidən hazırlayır.`,
   approval_rules_on_exceed: (tool: string) => `Bu Card "${tool}"-un limitindən sonra razılaşdığınız qaydalardan fərqli qərar verərdi. Heç nə təsdiqlənmədi. Coach onu yenidən hazırlayır.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `İş bitəndə nəticəsini "${names[0]}" və "${names[1]}"-ə ötürür, onların hər biri öz Card-ı altında işləyir.` : `İş bitəndə nəticəsini "${names[0]}"-ə ötürür, o, öz Card-ı altında işləyir.`,

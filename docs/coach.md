@@ -821,6 +821,25 @@ The marks and the address reach KIFF on the person's own session alone, as their
 (`draftFinished`). KIFF answers the draft at a new version, and only that one signs. A Card written by hand under such a notice
 signs nothing.
 
+### A card is served whole
+
+A draft made from rules is finished on its person's own session, by KIFF's `/complete`: what of the rules was Coach's idea, and
+where a purchase goes. An app reads a card's lines from KIFF by the draft's id. So a card served before that could draw the
+draft's first writing, with an Approve under it. tafs cloud finishes the draft first, when the chat is read, and the card
+ends one way of three:
+
+- **Whole:** it's served, with `draft_version`, the version it draws. Approve sends that version back as `shown_draft`.
+- **Not yet:** it's left out of the chat, and `working` names its run, so the app shows Coach at work and reads again. On a
+  stream it isn't sent, and nothing says that the chat waits for the person. When two reads finish one draft at once, KIFF
+  takes the first (409 for the other), and the later read draws the version that the first made.
+- **It can't be finished:** the card is drawn as answered, in its person's language: "KIFF couldn't finish this Card.
+  Nothing was approved. Coach drafts it again." Coach hears why, once, in KIFF's words. A draft still unfinished two
+  minutes after a read first found it so ends that way too.
+
+A reader who can't manage Cards finishes no draft, and Coach hears nothing from their read. A draft that couldn't be read
+says nothing of itself: its card is served as before, with no version, and Approve reads the draft again. The time a draft
+was first found unfinished, and why a card ended, are kept 24 hours.
+
 ## Connections
 
 Signed in, a taf's connections are tafs cloud's ring on its page (`ConnectedToolsRing`, both phones); the

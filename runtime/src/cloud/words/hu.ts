@@ -171,6 +171,7 @@ export const hu: Words = {
   approval_browse_act_opens: (tool: string) => `Ez a Card nem mondaná ki, hogy a(z) „${tool}” minden kitöltés vagy kattintás előtt megkérdez a telefonodon, ahogy a KIFF teszi. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
   approval_no_card: "Ebben a Card-piszkozatban nincs Card, így a taf egyik eszközét sem fedi le. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.",
   approval_card_unworded: "A KIFF nem tud mindent szavakba önteni ebben a Cardban, hogy elolvashasd és elfogadhasd. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.",
+  approval_draft_unfinished: "A KIFF nem tudta befejezni ezt a Cardot. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.",
   approval_registered_name: (tool: string) => `Ez a Card a(z) „${tool}” eszközt egy másik kapcsolat nevén nevezi meg, nem azon, amelyen a taf kapcsolata adja. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
   approval_rules_on_exceed: (tool: string) => `Ez a Card a(z) „${tool}” limitjének átlépéséről másként döntene, mint a szabályok, amelyeket elfogadtál. Semmi sem lett jóváhagyva. A Coach újra megfogalmazza.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Amikor végez, átadja az eredményét a(z) „${names[0]}” és a(z) „${names[1]}” tafnak, amelyek mind a saját Cardjuk szerint járnak el.` : `Amikor végez, átadja az eredményét a(z) „${names[0]}” tafnak, amely a saját Cardja szerint jár el.`,

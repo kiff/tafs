@@ -178,6 +178,7 @@ export const pl: Words = {
   approval_browse_act_opens: (tool: string) => `Ta Card nie mówiłaby, że „${tool}” pyta cię na telefonie przed każdym wypełnieniem lub kliknięciem, jak robi to KIFF. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_no_card: `Ten szkic nie ma żadnej Card, więc nie obejmuje żadnego narzędzia tafa. Nic nie zostało zatwierdzone. Coach przygotuje go ponownie.`,
   approval_card_unworded: "KIFF nie potrafi ująć w słowa wszystkiego, co jest w tej Card, aby można było to przeczytać i zaakceptować. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.",
+  approval_draft_unfinished: "KIFF nie mógł dokończyć tej Card. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.",
   approval_registered_name: (tool: string) => `Ta Card wymienia „${tool}” pod nazwą z innego połączenia, a nie pod tą, którą nadaje mu połączenie tafa. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_rules_on_exceed: (tool: string) => `Ta Card po przekroczeniu limitu „${tool}” zdecydowałaby inaczej, niż mówią zasady zaakceptowane przez Ciebie. Nic nie zostało zatwierdzone. Coach przygotuje ją ponownie.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Po zakończeniu przekazuje swój wynik do „${names[0]}” i „${names[1]}”, z których każdy działa na podstawie własnej Card.` : `Po zakończeniu przekazuje swój wynik do „${names[0]}”, który działa na podstawie własnej Card.`,

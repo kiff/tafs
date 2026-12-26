@@ -176,6 +176,7 @@ export const ko: Words = {
   approval_browse_act_opens: (tool: string) => `이 Card에는 KIFF가 그러듯 "${tool}"이(가) 입력이나 클릭마다 휴대폰으로 물어본다는 내용이 없습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_no_card: `이 Card 초안에는 Card가 없어 taf의 도구를 하나도 포함하지 않습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_card_unworded: "KIFF가 이 Card의 모든 내용을 읽고 합의할 수 있는 말로 나타낼 수 없습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.",
+  approval_draft_unfinished: "KIFF가 이 Card를 완성하지 못했습니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.",
   approval_registered_name: (tool: string) => `이 Card는 "${tool}"을(를) 다른 연결의 이름으로 적었고, taf의 연결이 붙인 이름이 아닙니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_rules_on_exceed: (tool: string) => `이 Card는 "${tool}"의 한도를 넘었을 때 내가 합의한 규칙과 다르게 결정합니다. 승인된 것은 없습니다. Coach가 다시 초안을 작성합니다.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `완료되면 결과를 "${names[0]}", "${names[1]}"에 넘기고, 각 taf는 자체 Card에 따라 동작합니다.` : `완료되면 결과를 "${names[0]}"에 넘기고, 넘겨받은 taf는 자체 Card에 따라 동작합니다.`,

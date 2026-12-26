@@ -209,6 +209,7 @@ export const en = {
   approval_browse_act_opens: (tool: string) => `This Card wouldn't say that "${tool}" asks you on your phone before each fill or click, as KIFF does. Nothing was approved. Coach drafts it again.`,
   approval_no_card: `This Card draft has no Card, so it covers none of the taf's tools. Nothing was approved. Coach drafts it again.`,
   approval_card_unworded: "KIFF can't put everything in this Card into words for you to read and agree to. Nothing was approved. Coach drafts it again.",
+  approval_draft_unfinished: "KIFF couldn't finish this Card. Nothing was approved. Coach drafts it again.",
   approval_registered_name: (tool: string) => `This Card names "${tool}" by another connection's name, not the one this taf's connection gives it. Nothing was approved. Coach drafts it again.`,
   approval_rules_on_exceed: (tool: string) => `This Card would decide past the limit of "${tool}" differently from the rules you agreed. Nothing was approved. Coach drafts it again.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `When it's done, it hands its result to "${names[0]}" and "${names[1]}", which each act under their own Card.` : `When it's done, it hands its result to "${names[0]}", which acts under its own Card.`,

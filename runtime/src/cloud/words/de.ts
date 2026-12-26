@@ -178,6 +178,7 @@ export const de: Words = {
   approval_browse_act_opens: (tool: string) => `Diese Card würde nicht sagen, dass „${tool}“ dich vor jedem Ausfüllen oder Klicken auf deinem Handy fragt, wie KIFF es tut. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
   approval_no_card: `Dieser Entwurf enthält keine Card und deckt damit kein Werkzeug des tafs ab. Es wurde nichts genehmigt. Coach entwirft ihn neu.`,
   approval_card_unworded: "KIFF kann nicht alles in dieser Card in Worte fassen, die du lesen und denen du zustimmen kannst. Es wurde nichts genehmigt. Coach entwirft sie neu.",
+  approval_draft_unfinished: "KIFF konnte diese Card nicht fertigstellen. Es wurde nichts genehmigt. Coach entwirft sie neu.",
   approval_registered_name: (tool: string) => `Diese Card nennt „${tool}“ mit dem Namen einer anderen Verbindung, nicht mit dem, den die Verbindung des taf ihm gibt. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
   approval_rules_on_exceed: (tool: string) => `Diese Card würde über dem Limit von „${tool}“ anders entscheiden als die Regeln, denen du zugestimmt hast. Es wurde nichts genehmigt. Coach entwirft sie neu.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Wenn er fertig ist, übergibt er sein Ergebnis an „${names[0]}“ und „${names[1]}“, die jeweils mit ihrer eigenen Card handeln.` : `Wenn er fertig ist, übergibt er sein Ergebnis an „${names[0]}“, der mit seiner eigenen Card handelt.`,

@@ -171,6 +171,7 @@ export const et: Words = {
   approval_browse_act_opens: (tool: string) => `See Card ei ütleks, et „${tool}” küsib enne iga täitmist või klõpsu sinu telefonis, nagu KIFF seda teeb. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_no_card: "Sellel Cardi mustandil pole Cardi, seega see ei kata ühtegi tafi tööriista. Midagi ei kinnitatud. Coach koostab selle uuesti.",
   approval_card_unworded: "KIFF ei oska kõike selles Cardis sõnadesse panna, et saaksid seda lugeda ja sellega nõustuda. Midagi ei kinnitatud. Coach koostab selle uuesti.",
+  approval_draft_unfinished: "KIFF ei saanud seda Cardi lõpetada. Midagi ei kinnitatud. Coach koostab selle uuesti.",
   approval_registered_name: (tool: string) => `See Card nimetab „${tool}” teise ühenduse nimega, mitte sellega, mille tafi ühendus talle annab. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_rules_on_exceed: (tool: string) => `See Card otsustaks tööriista „${tool}” piirist üle teisiti kui reeglid, mis sa kinnitasid. Midagi ei kinnitatud. Coach koostab selle uuesti.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Kui see on valmis, annab see oma tulemuse tafidele „${names[0]}” ja „${names[1]}”, millest kumbki tegutseb oma Cardi alusel.` : `Kui see on valmis, annab see oma tulemuse tafile „${names[0]}”, mis tegutseb oma Cardi alusel.`,

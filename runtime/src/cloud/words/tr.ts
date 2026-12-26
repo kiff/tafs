@@ -171,6 +171,7 @@ export const tr: Words = {
   approval_browse_act_opens: (tool: string) => `Bu Card, KIFF'in yaptığı gibi "${tool}" aracının her doldurma veya tıklamadan önce telefonunuzda size sorduğunu söylemezdi. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,
   approval_no_card: "Bu Card taslağında Card yok, bu yüzden taf'ın hiçbir aracını kapsamıyor. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.",
   approval_card_unworded: "KIFF, bu Card'daki her şeyi okuyup kabul edebileceğiniz sözlerle ifade edemiyor. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.",
+  approval_draft_unfinished: "KIFF bu Card'ı tamamlayamadı. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.",
   approval_registered_name: (tool: string) => `Bu Card "${tool}" aracını başka bir bağlantının adıyla adlandırıyor, taf'ın bağlantısının verdiği adla değil. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,
   approval_rules_on_exceed: (tool: string) => `Bu Card, "${tool}" limitinin aşılmasına dair, kabul ettiğiniz kurallardan farklı karar verirdi. Hiçbir şey onaylanmadı. Coach onu yeniden hazırlar.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `İşi bitince sonucunu "${names[0]}" ve "${names[1]}" taf'larına verir; her biri kendi Card'ı ile çalışır.` : `İşi bitince sonucunu "${names[0]}" taf'ına verir; o da kendi Card'ı ile çalışır.`,

@@ -6450,6 +6450,9 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
     let reads = 0;
     const joined = [{ grant: "g_1", digest: "d", app: "Stripe", account: "Demo Shop", profile: "", tools: ["refund_charge"] }];
     Object.defineProperty(s.drafts, "drf_door", { configurable: true, get: () => (++reads > 2 ? { ...DOOR, connections: joined } : { ...DOOR }) });
+    // The chat, as it's opened, reads the draft once: Approve's own two reads come after it.
+    await w.call("GET", `/v1/tafs/${COACH}/conversation`);
+    reads = 0;
     let answer: unknown;
     expect(await codeSaid(async () => { answer = (await w.call("POST", ASK, { draft: "drf_door", shown_draft: "v1" })).body; })).toBe("draft_has_apps");
     expect(reads).toBe(3);
@@ -7244,6 +7247,10 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
   }
   const askID = (r: { body: Record<string, unknown> }) => (r.body.ask as { id: string }).id;
   const MESSAGE = "tafs.cards.v1|t_acme|drf_1|v3";
+
+  it("a job's card names the version of the draft it draws", async () => {
+    expect((await (await job()).read()).component).toMatchObject({ draft: "drf_1", draft_version: "v3", signs: { card: true } });
+  });
 
   it("a job's one yes isn't asked while a figure of its Card isn't among the lines drawn", async () => {
     const terms = { c1: ["€135 in total a day, Paris time, then it asks you", "€410 in total a day, Paris time, then calls are refused"] };
@@ -8284,6 +8291,18 @@ describe("a draft KIFF made from the rules", () => {
         expect(none.answer).not.toMatch(/Settings|Oberkampf/);
       }
     });
+
+    it("tells Coach as the chat is read that nobody said where it goes, and never where the saved one couldn't be read", async () => {
+      const draws = async (t: Awaited<ReturnType<typeof buying>>) => ((await t.w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined)).body.components as Array<{ component: { id: string }; answer?: { words: string; answer?: string } }>)
+        .findLast((c) => c.component.id === "a2");
+      const unsaid = await buying([], { missing: ["suggested", "deliver_to"] });
+      expect((await draws(unsaid))?.answer).toMatchObject({ words: expect.stringContaining(wordsIn("en").approval_delivery_unsaid), answer: expect.stringContaining("Ask them where") });
+      const down = await buying([home], { missing: ["suggested", "deliver_to"] });
+      const get = down.w.coach.get.bind(down.w.coach);
+      down.w.coach.get = async (key) => { if (key === buyingKey("t_acme")) throw new Error("store down"); return get(key); };
+      expect(await draws(down)).toBeUndefined();
+      expect(await down.tap()).toMatchObject({ outcome: "read_again" });
+    });
   });
 
   describe("finished on its person's own session, as the chat is read", () => {
@@ -8353,6 +8372,128 @@ describe("a draft KIFF made from the rules", () => {
       mine.s.complete = () => new Response(JSON.stringify({ error: "only one who may confirm a draft completes it" }), { status: 403 });
       await read1(mine.w);
       expect(await mine.tap()).toMatchObject({ outcome: "read_again" });
+    });
+
+    /** The approval cards a read of the chat draws, by id: a draft's version, its answer, and what the app reads on for. */
+    type Drawn = { component: { type: string; id: string; draft_version?: string; signs?: unknown }; answer?: { state: string; answer?: string; words: string } };
+    const cards = async (w: Awaited<ReturnType<typeof world>>, headers: Record<string, string> = {}, token = "ana") => {
+      const { body } = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, headers, undefined, token);
+      const drawn = (body.components as Drawn[]).filter((c) => c.component.type === "approval");
+      return { drawn, a2: drawn.findLast((c) => c.component.id === "a2"), working: body.working as { session: string; run: string } | null };
+    };
+    /** What Coach was told on card a2: its answer. */
+    const told2 = (w: Awaited<ReturnType<typeof world>>) => ((w.stored.requirements ?? []).find((q) => (q.input as { id?: string }).id === "a2")?.result as { answer?: string } | undefined)?.answer;
+    const refusing = (status: number, error: string, asked: Completing[] = []) => (_id: string, body: Completing) => { asked.push(body); return new Response(JSON.stringify({ error }), { status }); };
+    const LATER = new Date(NOW.getTime() + 121_000);
+
+    it("draws the card with the version that has them, on the read that said them", async () => {
+      const { s, w } = await opened({ missing: ["suggested"] });
+      kiff(s, []);
+      expect((await cards(w)).a2?.component).toMatchObject({ draft: "drf_1", draft_version: "v4" });
+    });
+
+    it("draws the version another device's read made, which lands a moment after KIFF refused this one", async () => {
+      const { s, w } = await opened({ missing: ["suggested"] });
+      const asked: Completing[] = [];
+      s.complete = refusing(409, "the draft moved", asked);
+      let waits = 0;
+      (s as { onWait?: () => void }).onWait = () => { if (++waits === 2) s.drafts.drf_1 = { ...s.drafts.drf_1!, version: "v4", missing: undefined } as never; };
+      expect((await cards(w)).a2?.component).toMatchObject({ draft_version: "v4" });
+      expect(asked.length).toBeLessThanOrEqual(1);
+    });
+
+    it.each([
+      ["another read says it", () => refusing(409, "the draft moved")],
+      ["KIFF can't say it now", () => refusing(503, "holds_unread")],
+      ["KIFF isn't reached", () => () => { throw new TypeError("fetch failed"); }],
+    ])("holds a card back while its draft isn't whole, and says that somebody is at work: %s", async (_why, complete) => {
+      const { s, w } = await opened({ missing: ["suggested"] });
+      s.complete = complete() as never;
+      const held = await cards(w);
+      expect(held.drawn).toEqual([]);
+      expect(held.working).toEqual({ session: w.stored.session, run: w.stored.id });
+      expect(told2(w)).toBeUndefined();
+      // The next read that finds it whole draws it.
+      kiff(s, []);
+      expect((await cards(w)).a2?.component).toMatchObject({ draft_version: "v4" });
+    });
+
+    it("ends a card whose draft is never whole, two minutes on: Coach hears why once, and it can't be approved", async () => {
+      const { s, w } = await opened({ missing: ["suggested"] });
+      s.complete = refusing(503, "holds_unread");
+      expect((await cards(w)).drawn).toEqual([]);
+      w.at(LATER);
+      // Two phones read it at once.
+      const before = w.agents.calls.length;
+      const ended = (await Promise.all([cards(w), cards(w)]))[0]!.a2!;
+      expect(w.agents.calls.slice(before).filter((c) => /^answerCard .* a2 /.test(c))).toHaveLength(1);
+      expect(ended.answer).toMatchObject({ state: "answered", words: expect.stringContaining("KIFF couldn't finish this Card. Nothing was approved. Coach drafts it again.") });
+      expect(told2(w)).toBe("failed: KIFF couldn't complete this draft: it still lacks suggested. Nothing is signed. Draft it again from the notice, then show its approval under a new id.");
+      const steers = w.agents.calls.length;
+      expect((await cards(w)).a2!.answer).toMatchObject({ words: ended.answer!.words });
+      expect(w.agents.calls.slice(steers).filter((c) => c.startsWith("answer"))).toEqual([]);
+    });
+
+    it("gives a card first opened long after it was shown its two minutes too", async () => {
+      const { s, w } = await opened({ missing: ["suggested"] });
+      s.complete = refusing(503, "holds_unread");
+      w.at(new Date(NOW.getTime() + 3600_000));
+      expect((await cards(w)).drawn).toEqual([]);
+      expect(told2(w)).toBeUndefined();
+      w.at(new Date(NOW.getTime() + 3600_000 + 121_000));
+      expect((await cards(w)).a2?.answer).toMatchObject({ state: "answered" });
+    });
+
+    it.each([
+      ["KIFF doesn't take it from this session", { missing: ["suggested"] }, () => refusing(403, "only one who may confirm a draft completes it"), "only one who may confirm a draft completes it"],
+      ["the draft was made from other rules", { missing: ["suggested"], rules_digest: "0".repeat(64) }, undefined, "made from other rules than the ones on the newest notice"],
+    ])("ends a card nobody can finish at once, with its reason, and tells Coach once: %s", async (_why, draft, complete, says) => {
+      const { s, w } = await opened(draft);
+      if (complete) s.complete = complete();
+      const first = (await cards(w)).a2!;
+      expect(first.answer).toMatchObject({ state: "answered", answer: expect.stringMatching(/^failed: /) });
+      expect(told2(w)).toContain(says);
+      const heard = told2(w);
+      expect((await cards(w)).a2!.answer).toMatchObject({ words: first.answer!.words });
+      expect(told2(w)).toBe(heard);
+    });
+
+    it("finishes it, or holds it back, for an app that signs nothing too", async () => {
+      const { s, w } = await opened({ missing: ["suggested"] });
+      s.complete = refusing(503, "holds_unread");
+      const held = await cards(w, { "planque-device-signature": "" });
+      expect(held.drawn).toEqual([]);
+      expect(held.working).toEqual({ session: w.stored.session, run: w.stored.id });
+      kiff(s, []);
+      expect((await cards(w, { "planque-device-signature": "" })).a2?.component).toMatchObject({ draft_version: "v4" });
+    });
+
+    it("finishes nothing for a reader who can't manage Cards, who sees no card in the making, nor Coach hears of it", async () => {
+      const { s, w } = await opened({ missing: ["suggested"] });
+      const asked: Completing[] = [];
+      kiff(s, asked);
+      expect((await cards(w, {}, "ana-ro")).drawn).toEqual([]);
+      expect(asked).toEqual([]);
+      w.at(LATER);
+      expect((await cards(w, {}, "ana-ro")).a2?.answer).toMatchObject({ state: "answered" });
+      expect(told2(w)).toBeUndefined();
+      expect((await cards(w)).a2?.component).toMatchObject({ draft_version: "v4" });
+    });
+
+    it("leaves a card whose draft couldn't be read as it was", async () => {
+      const { s, w } = await opened({ missing: ["suggested"] });
+      s.draftDown = 503;
+      const { a2 } = await cards(w);
+      expect(a2).toBeDefined();
+      expect(a2!.component.draft_version).toBeUndefined();
+      expect(a2!.answer).toBeUndefined();
+    });
+
+    it("names the version on each kind of card: one app's Cards and a taf's with no app", async () => {
+      const whole = await opened();
+      expect((await cards(whole.w)).a2?.component.draft_version).toBe("v3");
+      whole.w.agents.ask(whole.w.stored, { type: "approval", id: "a3", draft: "drf_1" });
+      expect((await cards(whole.w)).drawn.find((c) => c.component.id === "a3")?.component.draft_version).toBe("v3");
     });
   });
 });

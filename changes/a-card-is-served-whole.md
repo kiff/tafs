@@ -1,0 +1,1 @@
+- **A card comes to you once it's ready to approve.** Coach's approval card is shown when KIFF has finished writing it, so what you read is what your yes signs. Until then Coach is shown at work. If KIFF can't finish it, the card says so, and Coach drafts it again. No app needs an update. ([docs/coach.md](../docs/coach.md#a-card-is-served-whole))

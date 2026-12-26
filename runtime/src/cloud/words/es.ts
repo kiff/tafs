@@ -178,6 +178,7 @@ export const es: Words = {
   approval_browse_act_opens: (tool: string) => `Esta Card no diría que «${tool}» te pregunta en el móvil antes de cada relleno o clic, como hace KIFF. No se aprobó nada. Coach la redacta de nuevo.`,
   approval_no_card: `Este borrador no tiene ninguna Card, así que no cubre ninguna herramienta del taf. No se aprobó nada. Coach lo redacta de nuevo.`,
   approval_card_unworded: "KIFF no puede poner en palabras todo lo que hay en esta Card para que lo leas y lo aceptes. No se aprobó nada. Coach la redacta de nuevo.",
+  approval_draft_unfinished: "KIFF no pudo terminar esta Card. No se aprobó nada. Coach la redacta de nuevo.",
   approval_registered_name: (tool: string) => `Esta Card nombra «${tool}» con el nombre de otra conexión, no con el que le da la conexión del taf. No se aprobó nada. Coach la redacta de nuevo.`,
   approval_rules_on_exceed: (tool: string) => `Esta Card decidiría pasado el límite de «${tool}» de forma distinta a las reglas que aceptaste. No se aprobó nada. Coach la redacta de nuevo.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Cuando termine, entrega su resultado a «${names[0]}» y «${names[1]}», que actúan cada uno con su propia Card.` : `Cuando termine, entrega su resultado a «${names[0]}», que actúa con su propia Card.`,

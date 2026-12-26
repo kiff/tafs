@@ -171,6 +171,7 @@ export const sl: Words = {
   approval_browse_act_opens: (tool: string) => `Ta Card ne bi povedal, da vas „${tool}“ pred vsakim izpolnjevanjem ali klikom vpraša na telefonu, kot to počne KIFF. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_no_card: "Ta osnutek Card nima Card, zato ne pokriva nobenega orodja tafa. Nič ni bilo odobreno. Coach ga pripravi znova.",
   approval_card_unworded: "KIFF ne more z besedami povedati vsega v tej Card, da bi to prebrali in se strinjali. Nič ni bilo odobreno. Coach jo pripravi znova.",
+  approval_draft_unfinished: "KIFF te Card ni mogel dokončati. Nič ni bilo odobreno. Coach jo pripravi znova.",
   approval_registered_name: (tool: string) => `Ta Card navaja „${tool}“ z imenom iz druge povezave, ne s tistim, ki mu ga daje povezava tafa. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_rules_on_exceed: (tool: string) => `Ta Card bi po preseganju omejitve orodja „${tool}“ odločal drugače kot pravila, s katerimi ste se strinjali. Nič ni bilo odobreno. Coach ga pripravi znova.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Ko konča, preda svoj rezultat tafoma „${names[0]}“ in „${names[1]}“, od katerih vsak deluje po svojem Card.` : `Ko konča, preda svoj rezultat tafu „${names[0]}“, ki deluje po svojem Card.`,

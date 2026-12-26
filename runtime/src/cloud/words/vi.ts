@@ -171,6 +171,7 @@ export const vi: Words = {
   approval_browse_act_opens: (tool: string) => `Card này sẽ không nói rằng "${tool}" hỏi bạn trên điện thoại trước mỗi lần điền hoặc nhấp, như KIFF làm. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_no_card: "Bản nháp Card này không có Card nào, nên không bao gồm công cụ nào của taf. Chưa có gì được phê duyệt. Coach soạn lại.",
   approval_card_unworded: "KIFF không thể diễn đạt mọi điều trong Card này thành lời để bạn đọc và đồng ý. Chưa có gì được phê duyệt. Coach soạn lại.",
+  approval_draft_unfinished: "KIFF không thể hoàn tất Card này. Chưa có gì được phê duyệt. Coach soạn lại.",
   approval_registered_name: (tool: string) => `Card này gọi "${tool}" bằng tên của một kết nối khác, không phải tên mà kết nối của taf đặt cho nó. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_rules_on_exceed: (tool: string) => `Card này sẽ quyết định khi vượt giới hạn của "${tool}" khác với các quy tắc bạn đã đồng ý. Chưa có gì được phê duyệt. Coach soạn lại.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Khi xong, taf này chuyển kết quả cho "${names[0]}" và "${names[1]}", mỗi taf hành động theo Card riêng của mình.` : `Khi xong, taf này chuyển kết quả cho "${names[0]}", taf đó hành động theo Card riêng của mình.`,
