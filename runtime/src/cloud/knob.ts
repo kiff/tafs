@@ -509,12 +509,12 @@ function changedLines(k: Pick<KnobInput, "change" | "tools">, live: KnobSetting,
  * the dial's (draftOf), for the card of the result that made it. `hours`: its own timetable beside the live version's, where
  * both are kept; `moved` says that one differs from the other, as its lines do.
  */
-export function changeWords(name: string, change: DraftChange, lang: Lang, hours?: { stands: KnobSetting; own: KnobSetting; zone: string }): { words: string[]; moved: boolean } {
+export function changeWords(name: string, change: DraftChange, lang: Lang, hours?: { stands: KnobSetting; own: KnobSetting; zone: string }): { words: string[]; moved?: true; unchecked?: true } {
   const w = wordsIn(lang), title = w.knob_change_title(name);
-  if (change.unchecked) return { words: [title, w.knob_change_unchecked], moved: false };
+  if (change.unchecked) return { words: [title, w.knob_change_unchecked], unchecked: true };
   const none: KnobSetting = { wakes: [], busy: "skip", results: [] };
   const said = changedLines({ change }, hours ? { ...none, ...timetable(hours.stands) } : none, hours ? { ...none, ...timetable(hours.own) } : none, hours?.zone ?? "UTC", lang, false);
-  return { words: [title, ...said.wakes, ...said.what], moved: said.wakes.length > 0 };
+  return { words: [title, ...said.wakes, ...said.what], ...(said.wakes.length ? { moved: true as const } : {}) };
 }
 
 /** What of a dial says when it works: its own hours and their place, never an app's event. */

@@ -14660,6 +14660,8 @@ describe("the account's connections a Coach conversation starts with", () => {
     const n = JSON.parse(v.body).version as number;
     expect((await w.agents.api.getVersion("t_acme", id, n)).definition.instructions).not.toContain("Your owner reads");
     const live = `/v1/tafs/${id}/versions/${n}/live`;
+    // kiff/agents puts no version live over a run that goes: the messages above are answered first.
+    for (const r of w.agents.runs) Object.assign(r, { status: "COMPLETED" });
     const went = await post(live, {}, installSigned("POST", live));
     expect(went.statusCode, went.body).toBe(200);
     expect(await w.tafs.get("t_acme", id)).toMatchObject({ ownerLang: "en", ownerLangFrom: "owner" });
@@ -17450,6 +17452,37 @@ describe("Coach's improve builds on the newest version", () => {
       // The person's own, from no chat, and a result that rewrites nothing go through as they did.
       expect((await post(REWRITTEN)).status).toBe(200);
       expect((await post({ note: "Up to €200.", from: "sess9/w" })).status).toBe(200);
+    });
+
+    // "Thursdays now", said of a taf that works on Wednesdays: its card has both days, as a change of its dial does.
+    it("says a new day beside the one it runs on now, above Coach's words, wherever its hours are kept", async () => {
+      for (const kept of ["the schedule", "the version", "nowhere to be read"]) {
+        const { w, deps, run, result, note, read, made } = await withNewer();
+        await deps.coach!.put("t_acme#person-zone#u_ana", { zone: "Europe/Paris", at: "" }, new Date(w.now.getTime() + 3600_000));
+        Object.assign(w.agents.schedules.get(`t_acme|${RAE}`)!, { cron: "0 10 * * 3", time_zone: "Europe/Paris" });
+        if (kept === "the version") w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, knobApplied: 1,
+          knobs: { "1": { wakes: [{ kind: "schedule", form: "weekly", days: ["wed"], at: "10:00" }], busy: "skip", results: ["chat"], zone: "Europe/Paris" } } } as never);
+        await read();
+        result({ ...REWRITTEN, cron: "0 10 * * 4" });
+        const stored = w.agents.runs.find((r) => r.id === run.id)!;
+        w.agents.show(stored, stored.requirements![0]!.input as Record<string, unknown>);
+        await note();
+        expect(made(), kept).toBeDefined();
+        if (kept === "nowhere to be read") w.agents.api.getSchedule = async () => { throw new AgentsError(503, "down"); };
+        const said = ((await call(w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", headers: { "Accept-Language": "en" }, deps })).body.components as Array<{ component: { id: string; taf: { note: string } } }>).find((c) => c.component.id === "v")!.component.taf.note;
+        const lines = said.split("\n");
+        expect(lines[0], kept).toBe("A change to Rae");
+        if (kept === "nowhere to be read") {
+          expect(said).toMatch(/\nWhen it works: .*Thursday.*10:00.*\.\n\n/);
+          expect(said).not.toContain("Before:");
+        } else {
+          expect(lines[1], kept).toMatch(/^New · .*Thursday.*10:00/);
+          expect(lines[2], kept).toMatch(/^Before: .*Wednesday.*10:00/);
+          expect(said, kept).not.toContain("When it works:");
+        }
+        expect(said, kept).not.toContain("Its hours stay as they are now.");
+        expect(said.endsWith(`\n\n${REWRITTEN.note}`), kept).toBe(true);
+      }
     });
 
     it("says it on Coach's card in the chat, in the reader's language, and leaves the stored card as Coach showed it", async () => {

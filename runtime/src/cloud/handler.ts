@@ -5671,10 +5671,12 @@ async function improvementWords(token: string, lang: Lang, me: KIFFIdentity, taf
   const live = versions?.find((v) => v.live)?.n;
   if (versions && (live === undefined || n <= live || taf.withdrawn?.includes(n))) return undefined;
   const change = await within(draftChangeOf(token, lang, me, taf, versions, n, deps), SIGNS_READ_MS) ?? { unchecked: true };
-  const own = taf.knobs?.[String(n)], stands = live !== undefined ? taf.knobs?.[String(live)] : undefined;
+  // Its own hours are held against those the taf runs at now. Where those can't be read, its own are said alone.
+  const own = taf.knobs?.[String(n)], stands = own && live !== undefined ? await within(standingDial(me, taf, live, deps).catch(() => undefined), SIGNS_READ_MS) : undefined;
   const lines = changeWords(taf.name, await heldToPair(change, me, taf.id, n, live, deps), lang, own && stands ? { stands, own, zone: taf.zone ?? me.timeZone ?? "UTC" } : undefined);
   // The day and hour it works at stand beside what else changes, or that they stay: Coach's own sentence may name another.
-  const hours = lines.moved ? undefined : hoursLine(taf, n, lang, deps.now?.() ?? new Date());
+  // Not where the two couldn't be compared: that card offers no yes, and says nothing of them as known.
+  const hours = lines.moved || lines.unchecked ? undefined : hoursLine(taf, n, lang, deps.now?.() ?? new Date());
   return [...lines.words, ...(hours ? [hours] : [])];
 }
 
