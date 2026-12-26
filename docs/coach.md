@@ -1401,10 +1401,20 @@ still there.
 in Coach's: "Once, on 14 January 2027 at 09:00 · Central European Time.", "Weekdays at 09:00 · …" (`hoursOfCards`). It's read in
 the time zone of the chat, else the person's, else the account's; with none known it's UTC, and says so. It stands whole before
 the hand-off's line; the zone's name gives way when both don't fit in 160 characters, and a hand-off that still doesn't fit is
-refused, with what Coach can do. Approve keeps what a read drew, by the draft and beside the hand-off (`keepHandsOff`), before
-the phone is asked to sign; another timetable then needs a new draft (`time_fixed`, `time_approved`). The taf is made at that
-hour and in that zone: a result with another timetable, none, or another zone is answered 409 `time_unapproved` with the
-approved one, and nothing is made. A card that names neither, or a timetable the dial has no words for, is taken as before.
+refused, with what Coach can do. A timetable the dial has no closer words for reads "On a schedule".
+
+**Whose idea the hour was** stands before it: "Coach's suggestion: Weekdays at 09:00 · …", unless the words Coach gives as the
+approval's `asked` are ones that the person typed in that chat before the card (`withSuggestions`, the same rule as for a tool).
+It's a label only, and a yes to it is a yes. The quote itself is served to no app.
+
+**A card that names neither says that its taf starts nothing by itself,** and it's held to that: the taf then waits for a
+request in its chat. Approve keeps what a read drew, by the draft and beside the hand-off (`keepHandsOff`), before the phone is
+asked to sign; another timetable, or one where there was none, then needs a new draft (`time_fixed`, `time_approved`). An hour that
+no read drew is read again and never signed over (`time_unread`), and a day that went by while the card waited, or never comes in
+the person's zone, ends the card, with Coach told to ask for another (`time_passed`). The taf is made at that hour and in that zone:
+a result with another timetable, one where its card had none, none where it had one, or another zone is answered 409
+`time_unapproved`, with what was approved and the way on, and nothing is made. A draft whose approval kept nothing, as one from
+before cards said an hour, counts as one that said none.
 
 **The guides of the apps those tafs hold** follow the connections, under `[tafs app guides]`: each app's
 adapted guide as planque serves it (`GET /v1/accounts/{tenant}/catalog/{entry}/guide`, read with the same
