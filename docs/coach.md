@@ -636,7 +636,9 @@ things (`runtime/src/cloud/approval.ts`):
   tafs. A limit whose figure is theirs in digits carries its words the same way, so a rule that asks past "never more than
   €410 a day" is read beside those words. Words they didn't type, or too many of them, are left out; a limit with no
   figure of theirs is then Coach's suggestion. A tool is marked by Coach
-  (`suggested` on its rule). It's a label only: signing it is a yes like any other, and nothing is refused for it. Where
+  (`suggested` on its rule), and by tafs cloud where Coach gave with it no words that they typed. A limit's words count for
+  the limit alone: the same ones can stand behind two tools, and only one of them was asked for. It's a label only: signing
+  it is a yes like any other, and nothing is refused for it. Where
   KIFF writes the Card from the rules, its own line on the approval says so, by the tool's title and in the person's language,
   and it takes no yes on a Card before it was told: the notice stays Coach's sentence alone (`servedNotice`).
   Rules in the shape from before that have no such line, so each is a line of its own after Coach's sentence, "Coach's
@@ -1072,6 +1074,9 @@ first, then re-pointed: Coach says so and never copies it into a new version.
 
 A browser taf's Card says it opens pages on its sites and reads them, never that it only
 reads: opening a page can act on a site (`a-browser-taf@10`).
+Where Coach asks which sites, it asks for their web address, with an example, and offers only a site as a choice:
+a shop said by its name alone took a second
+round of questions (`a-browser-taf@40`).
 Its Card names the tools by the names its grant's answer gave them (`browse_open_4vxj`),
 which KIFF requires, and its instructions open one page at a time, never several at once,
 in either browser; planque spaces the opens (`a-browser-taf@15`). From `a-browser-taf@16` the

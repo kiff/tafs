@@ -359,7 +359,8 @@ function window(raw: string | null | undefined, lang: Lang = "en"): { window: st
   return { window: w, window_words: windowWords(w, lang) };
 }
 
-const label = (action: string, title?: string | null) => title?.trim() || action;
+/** A tool as people read it: its title, else what it does in words. Never its raw name. */
+const label = (action: string, title?: string | null) => title?.trim() || toolWords(action);
 
 /**
  * Lines that would read the same get what tells them apart (kiff/tafs#138, item 53): two
@@ -370,7 +371,7 @@ const label = (action: string, title?: string | null) => title?.trim() || action
 export function distinct(rules: Rule[]): Rule[] {
   const tools = new Map<string, Set<string>>();
   for (const r of rules) tools.set(r.label, (tools.get(r.label) ?? new Set<string>()).add(r.action));
-  return rules.map((r) => ((tools.get(r.label)?.size ?? 0) > 1 ? { ...r, label: `${r.label} · ${toolWords(r.action)}` } : r));
+  return rules.map((r) => ((tools.get(r.label)?.size ?? 0) > 1 && r.label !== toolWords(r.action) ? { ...r, label: `${r.label} · ${toolWords(r.action)}` } : r));
 }
 
 /**
@@ -513,7 +514,7 @@ export function cardView(m: Mandate, lang: Lang = "en"): CardView {
   const counted = (m.counted ?? []).flatMap((c) => {
     const lines = (c.lines ?? []).filter((l): l is string => typeof l === "string" && showsWords(l));
     if (typeof c.tool !== "string" || !c.tool || lines.length === 0) return [];
-    const title = (m.grants ?? []).find((g) => g.action === c.tool)?.title?.trim() || c.tool;
+    const title = label(c.tool, (m.grants ?? []).find((g) => g.action === c.tool)?.title);
     return [{ tool: c.tool, title, lines }];
   });
   const each_item = (m.aggregates ?? []).filter((a) => a.per).map((a) => eachItemWords(a, lang));
