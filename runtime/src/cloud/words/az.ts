@@ -368,4 +368,9 @@ export const az: Partial<Words> = {
   dial_ask_coach_words: "Coach-dan onun nə edəcəyini təyin etməsini xahiş edin",
   dial_ask: "Soruş",
   dial_step: (n: number) => `Addım ${n}`,
+  // The Record by its tab's own name (record.title): its counts, its search and a door's concern.
+  counted_line: (n) => "Qeydlərdən — " + ([[n.sent, "edildi"], [n.held, "sizi gözləyir"], [n.refused, "rədd edildi"], [n.failed, "alınmadı"], [n.unknown, "göndərildi, nəticə bilinmir"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  record_none: (q: string) => `Qeydlərdə "${q}" ilə uyğun gələn heç nə yoxdur`,
+  record_changed: "Qeydlər bu arada dəyişdi. Ən yenisini görmək üçün yenidən axtarın.",
+  door_concern_record: "Qeydlər keçməyən və ya nəticəsi bilinməyən bir çağırış göstərir",
 };
