@@ -6477,6 +6477,23 @@ describe("a change to a taf that runs, above its yes", () => {
     expect(again.unchecked).toBeUndefined();
   });
 
+  it("counts a yes with no change drawn, and says whether the list of versions or an older card brought it", async () => {
+    const counted = async (listed: boolean) => {
+      const { go, n } = await dialled();
+      if (listed) expect((await go("GET", "versions")).status).toBe(200);
+      const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+      try {
+        expect((await go("POST", `versions/${n}/live`)).status).toBe(200);
+        return log.mock.calls.map(([line]) => String(line)).filter((line) => line.includes("yes_without_its_pair")).map((line) => JSON.parse(line));
+      } finally {
+        log.mockRestore();
+      }
+    };
+    const line = { event: "yes_without_its_pair", taf: expect.any(String), n: expect.any(Number), made: expect.stringMatching(/^\d{4}-\d\d-\d\d$/) };
+    expect(await counted(true)).toEqual([{ ...line, from: "list" }]);
+    expect(await counted(false)).toEqual([{ ...line, from: "card" }]);
+  });
+
   it("says when the two couldn't be compared, and takes no yes for it", async () => {
     const { w, draws, go, n } = await dialled();
     const real = w.agents.api.getVersion;

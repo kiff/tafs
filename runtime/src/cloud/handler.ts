@@ -9383,7 +9383,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     });
     // Going back is picked here, among the versions as they stand: what this person read of an older one before no longer counts.
     const live = state.versions.find((v) => v.live)?.n;
-    if (live !== undefined && listedNs.some((n) => n < live)) await keepShown(versionsShownKey(me, taf.id), live, taf.id, deps);
+    if (live !== undefined && listedNs.some((n) => n !== live)) await keepShown(versionsShownKey(me, taf.id), live, taf.id, deps);
     return { versions, ...(state.switching ? { switching: servedSwitch(state.switching) } : {}) };
   }
   if (action === "versions" && parts.length === 4 && method === "POST") {
@@ -10297,7 +10297,7 @@ async function draftChangeOf(token: string, lang: Lang, me: KIFFIdentity, taf: T
 /** How long the pair a person was last shown holds their yes: past any card that's still open. */
 const SHOWN_PAIR_MS = 90 * 24 * 3600_000;
 const shownPairKey = (me: KIFFIdentity, taf: string, n: number) => `${me.tenantID}#shown-pair#${me.subject}#${taf}#${n}`;
-/** Which version ran when this person last read the list a going back is picked from. */
+/** Which version ran when this person last read the list of versions: one picked there, an older one too, is drawn as no change. */
 const versionsShownKey = (me: KIFFIdentity, taf: string) => `${me.tenantID}#versions-shown#${me.subject}#${taf}`;
 
 /**
@@ -10334,9 +10334,13 @@ async function shownPairHolds(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: n
   })) as { live?: unknown } | undefined)?.live;
   const kept = typeof sent === "number" ? sent : await shown(shownPairKey(me, taf.id, n));
   if (typeof kept !== "number") {
-    // Nothing says what this person was shown: a card drawn before the pair was kept, or a version put on where none is drawn.
-    // Counted, so that the day none comes it can be refused too.
-    if (live !== undefined && n > live) console.log(JSON.stringify({ event: "yes_without_its_pair", taf: taf.id, n }));
+    // No change was drawn for this person: the version was put on from the list, which draws none, or its card is from before
+    // the pair was kept. Counted as which of the two, with the day it was made: once no card from before can be open, a
+    // change that neither shows is refused.
+    if (live !== undefined && n > live) {
+      const listed = (await shown(versionsShownKey(me, taf.id))) === live;
+      console.log(JSON.stringify({ event: "yes_without_its_pair", from: listed ? "list" : "card", taf: taf.id, n, made: versions.find((v) => v.n === n)?.created.slice(0, 10) }));
+    }
     return;
   }
   if (kept === live) return;
