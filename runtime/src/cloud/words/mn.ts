@@ -287,6 +287,7 @@ export const mn: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from}–${between.to} хооронд` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Нэг удаа, ${day}, ${time} цагт`,
+  dial_at_setup: (on: string) => `Тохируулж дуусмагц нэг удаа: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `${from}–${to} хооронд ${n} минут тутам${weekdays ? ", ажлын өдрүүдэд" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} ${t} цагт`,
   dial_next: (t: string) => `, дараагийнх ${t}`,

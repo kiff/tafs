@@ -998,6 +998,8 @@ export interface Task {
   coachRun?: string;
   /** What it was, in a few words, for the line Coach reads. */
   what: string;
+  /** Its answer is what its person asked to have now, a new taf's first run: Coach reads it whole, and not its first two sentences. */
+  whole?: true;
   trial?: boolean;
   /** The person whose Coach chat handed it over: only they hear how it went. */
   person?: string;

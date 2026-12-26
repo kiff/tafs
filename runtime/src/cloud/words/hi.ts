@@ -287,6 +287,7 @@ export const hi: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from} से ${between.to} तक` : ""}${codes.length ? `, ${list(days(codes))} को` : ""}`,
   dial_once_on: (day: string, time: string) => `एक बार, ${day} को ${time} बजे`,
+  dial_at_setup: (on: string) => `सेटअप पूरा होते ही एक बार: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `${from} से ${to} तक हर ${n} मिनट में${weekdays ? ", कार्यदिवसों में" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} को ${t} बजे`,
   dial_next: (t: string) => `, अगली बार ${t}`,

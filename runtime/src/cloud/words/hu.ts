@@ -940,6 +940,7 @@ export const hu: Words = {
   dial_weekly_at: (codes: string[], t: string) => `${cap(list(codes.map((c) => day(code(c), "long"))))} ${t}-kor`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? ` ${between.from} és ${between.to} között` : ""}${codes.length ? `, ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Egyszer, ${day} ${time}-kor`,
+  dial_at_setup: (on: string) => `Egyszer, rögtön a beállítás után: ${on}`,
   dial_wakes_door: "A saját ajtajánál ébred",
   dial_wakes_vendor: "A szolgáltató eseményére ébred",
   dial_checks: (operation: string, every: string) => `Ellenőrzi: ${operation}, ${every}, és csak az újon dolgozik`,

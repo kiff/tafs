@@ -940,6 +940,7 @@ export const bg: Words = {
   dial_weekly_at: (codes: string[], t: string) => `${cap(list(codes.map((c) => day(code(c), "long"))))} в ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? ` от ${between.from} до ${between.to}` : ""}${codes.length ? `, ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Веднъж, ${day} в ${time}`,
+  dial_at_setup: (on: string) => `Веднъж, веднага след настройката: ${on}`,
   dial_wakes_door: "Събужда се на вратата си",
   dial_wakes_vendor: "Събужда се при събитие на доставчик",
   dial_checks: (operation: string, every: string) => `Проверява ${operation} ${every} и работи само по новото`,

@@ -940,6 +940,7 @@ export const ro: Words = {
   dial_weekly_at: (codes: string[], t: string) => `${cap(list(codes.map((c) => day(code(c), "long"))))} la ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? ` între ${between.from} și ${between.to}` : ""}${codes.length ? `, ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,
   dial_once_on: (day: string, time: string) => `O singură dată, ${day} la ${time}`,
+  dial_at_setup: (on: string) => `O dată, imediat după configurare: ${on}`,
   dial_wakes_door: "Se trezește la ușa lui",
   dial_wakes_vendor: "Se trezește la un eveniment al furnizorului",
   dial_checks: (operation: string, every: string) => `Verifică ${operation} ${every} și lucrează doar la ce e nou`,

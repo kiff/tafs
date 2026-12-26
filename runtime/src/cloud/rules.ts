@@ -340,16 +340,19 @@ export function withSuggestions(body: Record<string, unknown>, events: readonly 
 }
 
 /**
- * An approval that says when its new taf works (`once` or `cron`), with that hour marked as Coach's (`suggested`) unless the
- * words Coach says it's from (`asked`) stand in what the person typed. The quote itself is Coach's to give and no app's to draw.
+ * An approval that says when its new taf works (`once` or `cron`), or that it works as soon as it's set up (`at_setup`), with
+ * each of the two marked as Coach's (`suggested`) unless the words Coach says it's from (`asked`) stand in what the person
+ * typed. The quote itself is Coach's to give and no app's to draw.
  */
 function withWhoseHour(body: Record<string, unknown>, events: readonly Event[], shown?: Event): Record<string, unknown> {
-  if (typeof body.once !== "string" && typeof body.cron !== "string") return body;
-  const { asked, suggested, ...card } = body;
+  const timed = typeof body.once === "string" || typeof body.cron === "string";
+  const now = body.at_setup as Record<string, unknown> | undefined;
+  if (!timed && now?.runs !== true) return body;
   const order = drawn(events);
   const { typed } = figuresGiven(shown ? order.slice(0, order.indexOf(shown)) : order);
-  const theirs = suggested !== true && typeof asked === "string" && theirWords(asked, typed) !== undefined;
-  return theirs ? card : { ...card, suggested: true };
+  const whose = ({ asked, suggested, ...said }: Record<string, unknown>) =>
+    suggested !== true && typeof asked === "string" && theirWords(asked, typed) !== undefined ? said : { ...said, suggested: true };
+  return { ...(timed ? whose(body) : body), ...(now?.runs === true ? { at_setup: whose(now) } : {}) };
 }
 
 /** withSuggestions, and with rules in KIFF's shape what KIFF is told of whose idea each was. */

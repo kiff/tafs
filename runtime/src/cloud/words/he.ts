@@ -965,6 +965,7 @@ export const he: Partial<Words> = {
   dial_weekly_at: (codes, t) => `בכל ${list(codes.map((c) => day(code(c))))} ב-${t}`,
   dial_every_on: (every, between, codes) => `${every}${between ? ` מ-${between.from} עד ${between.to}` : ""}${codes.length ? ` בימים ${list(codes.map((c) => day(code(c))))}` : ""}`,
   dial_once_on: (day, time) => `פעם אחת, ב-${day} בשעה ${time}`,
+  dial_at_setup: (on) => `פעם אחת, מיד בסיום ההגדרה: ${on}`,
   dial_wakes_door: "מתעורר בדלת שלו",
   dial_wakes_vendor: "מתעורר באירוע של ספק",
   dial_checks: (operation, every) => `בודק את ${operation} ${every}, ועובד רק על מה שחדש`,

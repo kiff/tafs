@@ -288,6 +288,7 @@ export const tk: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from}–${between.to} aralygynda` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Bir gezek, ${day} sagat ${time}`,
+  dial_at_setup: (on: string) => `Sazlanan badyna bir gezek: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `${from}–${to} aralygynda her ${n} minutdan${weekdays ? ", iş günleri" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} sagat ${t}`,
   dial_next: (t: string) => `, indiki ${t}`,

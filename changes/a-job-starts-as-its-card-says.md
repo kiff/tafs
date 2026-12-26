@@ -1,0 +1,2 @@
+- **A new taf's card says whether it works as soon as it's set up, and on what.** "Weekdays at 09:00. Once as soon as it's set up: this week's payments." Each of the two says whether it was your idea or Coach's, and a taf whose card doesn't say it starts nothing at your yes. ([docs/coach.md](../docs/coach.md#a-vendor-the-account-already-connects))
+- **What that first run finds comes to Coach's chat by itself,** the whole of it, and Coach says at once when there was nothing to find. ([docs/coach.md](../docs/coach.md#a-vendor-the-account-already-connects))

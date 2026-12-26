@@ -287,6 +287,7 @@ export const ka: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from}-დან ${between.to}-მდე` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `ერთხელ, ${day}, ${time}-ზე`,
+  dial_at_setup: (on: string) => `ერთხელ, დაყენებისთანავე: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `ყოველ ${n} წუთში, ${from}-დან ${to}-მდე${weekdays ? ", სამუშაო დღეებში" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} ${t}-ზე`,
   dial_next: (t: string) => `, შემდეგი ${t}`,

@@ -1085,6 +1085,7 @@ export const en = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` from ${between.from} to ${between.to}` : ""}${codes.length ? ` on ${list(codes.map((c) => day(code(c))))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Once, on ${day} at ${time}`,
+  dial_at_setup: (on: string) => `Once as soon as it's set up: ${on}`,
   dial_wakes_door: "Wakes on its door",
   dial_wakes_vendor: "Wakes on a vendor's event",
   // `every` is everyWords as it reads mid-line: "every 15 minutes", "every 4 hours".

@@ -288,6 +288,7 @@ export const hy: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from}-ից մինչև ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Մեկ անգամ, ${day}, ժամը ${time}`,
+  dial_at_setup: (on: string) => `Մեկ անգամ, կարգավորումն ավարտվելուն պես՝ ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Ամեն ${n} րոպեն մեկ՝ ${from}-ից մինչև ${to}${weekdays ? ", աշխատանքային օրերին" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} ժամը ${t}`,
   dial_next: (t: string) => `, հաջորդը՝ ${t}`,
