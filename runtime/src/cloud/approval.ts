@@ -34,7 +34,8 @@ import { connectJob } from "./connections.js";
 import { actionsInForce, ask as askKIFF, cardsListed, completeDraft, deliversInForce, draftInfo, type DraftRead, type DrawnLine, type Fetch, gatewayConnections, dropped, issued, type JobConnect, KIFF_API, KIFFError } from "./kiff.js";
 import { vendorName } from "./steps.js";
 import { type Lang, sentence, sentenceEnd, wordsIn } from "./words/index.js";
-import { instantIn, stillToCome } from "./triggers.js";
+import { momentOf } from "./calendar.js";
+import { stillToCome } from "./triggers.js";
 
 /** A grant as planque sends it, in what the decision reads. */
 export interface ApprovalGrant {
@@ -3017,8 +3018,13 @@ export const HANDS_OFF_APPROVED = "this draft's Cards were approved already with
 export const CARD_TIME_FIXED = "this draft was already put to the owner's approval with another timetable, or with none, and a draft's timetable doesn't change after that: draft the taf's Cards again and show an approval with the new draft and this timetable.";
 /** The same for a draft KIFF issued: its approval stands, and the taf's dial changes when it works. */
 export const CARD_TIME_APPROVED = "this draft's Cards were approved already with another timetable, or with none, and that approval stands: hand the taf over with the draft and that timetable, unscheduled where it had none, tell the owner so, and change when it works on the taf's dial.";
-/** The same for a card whose one date went by while it waited: signed now, its taf couldn't be made. */
-export const CARD_TIME_PASSED = "the day and hour this approval says have passed: ask the owner when it should work now, draft the taf's Cards again and show an approval with the new draft and that hour.";
+/** The same for a card whose one date went by while it waited, or never comes where its person is: signed now, its taf couldn't be made. */
+export const CARD_TIME_PASSED = "the day and hour this approval says have passed, or never come where the owner is: ask the owner when it should work now, draft the taf's Cards again and show an approval with the new draft and that hour.";
+
+/** Whether a day and hour are still to come in a zone; one that never comes there isn't. */
+function comes(once: string, zone: string, now: Date): boolean {
+  try { return stillToCome(momentOf(once, zone), now); } catch { return false; }
+}
 
 /**
  * Keeps the hand-off the phone is about to sign the draft's Cards with, none included, before the ask goes out: the taf made
@@ -3043,7 +3049,7 @@ export async function keepHandsOff(ask: Pick<ApprovalAsk, "draft" | "card">, ctx
   const until = new Date(ctx.now.getTime() + APPROVED_DRAFT_KEPT_MS);
   const W = approvalWords(ctx.lang);
   if (signs && time && !drawn) return { outcome: "read_again", note: W.cardsUnread, code: "time_unread" };
-  if (signs && drawn?.once && !stillToCome(instantIn(drawn.once, drawn.zone), ctx.now)) return { outcome: "answered", answer: `failed: ${CARD_TIME_PASSED}`, note: W.outOfDate, code: "time_passed" };
+  if (signs && drawn?.once && !comes(drawn.once, drawn.zone, ctx.now)) return { outcome: "answered", answer: `failed: ${CARD_TIME_PASSED}`, note: W.outOfDate, code: "time_passed" };
   if (signs && await ctx.store.putAt(key, { hands_off: named, ...drawn, at: ctx.now.toISOString() }, until, 0)) return decision;
   const kept = (await ctx.store.get(key)) as { hands_off?: unknown } | undefined;
   const not = (fixed: string, approved: string, what: string): Decision => signs ? { outcome: "answered", answer: `failed: ${fixed}`, note: W.outOfDate, code: `${what}_fixed` }
