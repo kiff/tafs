@@ -3498,14 +3498,14 @@ const CHAT_LANG_KEPT_MS = 90 * 24 * 3600_000;
  */
 async function chatLangSaid(me: KIFFIdentity, session: string | undefined, owner: string, taf: Taf, last: Lang, deps: Deps, keep = true): Promise<LangSaid> {
   // tafs cloud's own lines (a tap on Continue) are never the person's words: they tell nothing.
-  const said = owner === CONTINUE_SAID ? { short: true as const } : toldLanguage(owner);
+  const said = owner === CONTINUE_SAID ? { short: true as const } : await toldLanguage(owner);
   const kept = session && deps.coach ? await deps.coach.get(chatLangKey(me.tenantID, session)).catch(() => undefined) as { lang?: unknown } | undefined : undefined;
   const keptLang = typeof kept?.lang === "string" && TOLD_NAMES[kept.lang] ? kept.lang : undefined;
   // Firm, and kept, only in a language tafs cloud already has for this person, when a piece of their own words reads as
   // it (ownWordsIn): what they ask wins over what they paste, both ways.
   const setUp = taf.job !== SETUP_JOB ? setUpLang(taf) : undefined;
   const known = [toldCodeOf(last), keptLang, setUp ? toldCodeOf(setUp) : undefined];
-  const own = owner === CONTINUE_SAID ? undefined : ownWordsIn(owner, known);
+  const own = owner === CONTINUE_SAID ? undefined : await ownWordsIn(owner, known);
   if (own) {
     if (keep) {
       langTold.set(me, own);
