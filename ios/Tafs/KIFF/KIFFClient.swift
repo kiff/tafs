@@ -1705,7 +1705,7 @@ final class KIFFClient {
                     var rows: [Row] = []
                     for l in lines where l.group == g {
                         if fold && l.folded { folded.append(l.words); continue }
-                        let folds = { (t: Term) in t.folded && Self.foldableTerms.contains(t.kind) }
+                        let folds = { (t: Term) in t.folded && (Self.foldableTerms.contains(t.kind) || !t.kind.isEmpty) }
                         let terms = l.terms.contains { !folds($0) } ? l.terms : []
                         if terms.isEmpty {
                             rows.append(Row(words: l.words, category: l.category))
