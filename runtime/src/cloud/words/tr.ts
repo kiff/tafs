@@ -524,7 +524,7 @@ export const tr: Words = {
   version_rewords: "Bu sürümde talimatları değişiyor.",
   version_hours: (when) => `Ne zaman çalışır: ${when}.`,
   version_hours_stay: "Saatleri şu anki gibi kalır.",
-  version_hours_none: "Kendi saatleri yok: istendiğinde çalışır.",
+  version_hours_none: "Kendi saatleri yok.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Bir görev yanıtınızı beklerken ${n}. sürüm kurulamaz. Görevi durdurup kurun ya da bitmesini bekleyin. Durdurmak, beklediği çağrıyı geri çeker ve mesajı çalıştırılmaz.`,
   version_blocked_one_scheduled: (n) => `Zamanlanmış bir çalıştırma sürerken ${n}. sürüm kurulamaz. Çalıştırmayı durdurup kurun ya da bitmesini bekleyin.`,

@@ -524,7 +524,7 @@ export const hu: Words = {
   version_rewords: "Ebben a verzióban változnak az utasításai.",
   version_hours: (when) => `Mikor dolgozik: ${when}.`,
   version_hours_stay: "Az időpontjai maradnak, ahogy most vannak.",
-  version_hours_none: "Nincsenek saját időpontjai: akkor dolgozik, amikor kérik.",
+  version_hours_none: "Nincsenek saját időpontjai.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `A(z) ${n}. verzió nem telepíthető, amíg egy feladat a válaszodra vár. Állítsd le, és telepítsd, vagy várd meg, amíg befejeződik. A leállítása visszavonja a hívást, amire vár, és az üzenete nem fut le.`,
   version_blocked_one_scheduled: (n) => `A(z) ${n}. verzió nem telepíthető, amíg egy ütemezett futás dolgozik. Állítsd le, és telepítsd, vagy várd meg, amíg befejeződik.`,

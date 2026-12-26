@@ -524,7 +524,7 @@ export const bg: Words = {
   version_rewords: "В тази версия инструкциите му се променят.",
   version_hours: (when) => `Кога работи: ${when}.`,
   version_hours_stay: "Часовете му остават както са сега.",
-  version_hours_none: "Няма свои часове: работи, когато го помолят.",
+  version_hours_none: "Няма свои часове.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Версия ${n} не може да бъде инсталирана, докато задача чака вашия отговор. Спрете я и инсталирайте или изчакайте да приключи. Спирането ѝ оттегля извикването, което тя чака, и съобщението ѝ няма да бъде изпълнено.`,
   version_blocked_one_scheduled: (n) => `Версия ${n} не може да бъде инсталирана, докато тече планирано изпълнение. Спрете го и инсталирайте или изчакайте да приключи.`,

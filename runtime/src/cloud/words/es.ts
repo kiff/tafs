@@ -531,7 +531,7 @@ export const es: Words = {
   version_rewords: "Sus instrucciones cambian en esta versión.",
   version_hours: (when) => `Cuándo trabaja: ${when}.`,
   version_hours_stay: "Sus horas se quedan como están ahora.",
-  version_hours_none: "No tiene horas propias: trabaja cuando se le pide.",
+  version_hours_none: "No tiene horas propias.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `La versión ${n} no puede activarse mientras una tarea espera tu respuesta. Detenla e instala, o espera a que termine. Al detenerla se retira la llamada que espera, y su mensaje no se ejecutará.`,
   version_blocked_one_scheduled: (n) => `La versión ${n} no puede activarse mientras una ejecución programada está en marcha. Detenla e instala, o espera a que termine.`,

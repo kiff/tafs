@@ -524,7 +524,7 @@ export const lv: Words = {
   version_rewords: "Šajā versijā mainās tā norādījumi.",
   version_hours: (when) => `Kad tas strādā: ${when}.`,
   version_hours_stay: "Tā laiki paliek tādi, kādi ir tagad.",
-  version_hours_none: "Tam nav savu laiku: tas strādā, kad to palūdz.",
+  version_hours_none: "Tam nav savu laiku.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Versiju ${n} nevar instalēt, kamēr kāds uzdevums gaida tavu atbildi. Pārtrauc to un instalē vai pagaidi, līdz tas beidzas. Pārtraucot to, tiek atsaukts zvans, ko tas gaida, un tā ziņa netiks izpildīta.`,
   version_blocked_one_scheduled: (n) => `Versiju ${n} nevar instalēt, kamēr darbojas ieplānota izpilde. Pārtrauc to un instalē vai pagaidi, līdz tā beidzas.`,

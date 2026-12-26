@@ -524,7 +524,7 @@ export const id: Words = {
   version_rewords: "Instruksinya berubah di versi ini.",
   version_hours: (when) => `Kapan ia bekerja: ${when}.`,
   version_hours_stay: "Jamnya tetap seperti sekarang.",
-  version_hours_none: "Ia tidak punya jam sendiri: ia bekerja saat diminta.",
+  version_hours_none: "Ia tidak punya jam sendiri.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Versi ${n} tidak bisa dipasang selama sebuah tugas menunggu jawaban Anda. Hentikan tugas itu lalu pasang, atau tunggu sampai selesai. Menghentikannya menarik kembali panggilan yang ditunggunya, dan pesannya tidak akan dijalankan.`,
   version_blocked_one_scheduled: (n) => `Versi ${n} tidak bisa dipasang selama proses terjadwal sedang berjalan. Hentikan proses itu lalu pasang, atau tunggu sampai selesai.`,

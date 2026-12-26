@@ -524,7 +524,7 @@ export const th: Words = {
   version_rewords: "คำสั่งของมันเปลี่ยนไปในเวอร์ชันนี้",
   version_hours: (when) => `เวลาที่ทำงาน: ${when}`,
   version_hours_stay: "เวลาทำงานของมันยังคงเหมือนตอนนี้",
-  version_hours_none: "มันไม่มีเวลาของตัวเอง: มันทำงานเมื่อมีคนขอ",
+  version_hours_none: "มันไม่มีเวลาของตัวเอง",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `ยังติดตั้งเวอร์ชัน ${n} ไม่ได้ขณะที่มีงานหนึ่งรอคำตอบของคุณ หยุดงานนั้นแล้วติดตั้ง หรือรอจนกว่างานจะเสร็จ การหยุดงานจะถอนการเรียกที่งานนั้นรออยู่ และข้อความของงานจะไม่ถูกดำเนินการ`,
   version_blocked_one_scheduled: (n) => `ยังติดตั้งเวอร์ชัน ${n} ไม่ได้ขณะที่การทำงานตามกำหนดเวลากำลังทำงานอยู่ หยุดการทำงานนั้นแล้วติดตั้ง หรือรอจนกว่าจะเสร็จ`,

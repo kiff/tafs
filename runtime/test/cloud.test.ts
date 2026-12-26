@@ -7921,6 +7921,18 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(upgraded.find((u) => u.taf === RAE)?.outcome).toBe("current");
   });
 
+  it("a version woken by an app's event alone says that it has no hours, and never that it waits to be asked", async () => {
+    const w = world();
+    const ev = { kind: "app_event", grant: "grt_hub", event: "HUBSPOT_DEAL_CREATED", config: { pipeline: "1" }, name: "HubSpot · new deal" };
+    const put = await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [ev], results: ["app"] } });
+    expect(put.status).toBe(200);
+    for (const [lang, line] of [["en", "It has no hours of its own."], ["nl", "Het heeft geen eigen tijden."], ["ja", "決まった時間はありません。"]] as const) {
+      const listed = await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", headers: { "Accept-Language": lang } });
+      const note = (listed.body.versions as Array<{ n: number; note: string }>).find((v) => v.n === put.body.version)!.note;
+      expect(note.endsWith(line), `${lang}: ${note}`).toBe(true);
+    }
+  });
+
   it("an app event waits for the owner's approval at planque, and keeps it when the dial goes live again", async () => {
     const w = twoVersions();
     w.agents.versions.set(`t_acme|${RAE}`, []);

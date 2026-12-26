@@ -322,7 +322,7 @@ export const ptBR: Partial<Words> = {
   version_rewords: "As instruções dele mudam nesta versão.",
   version_hours: (when) => `Quando ele trabalha: ${when}.`,
   version_hours_stay: "Os horários dele continuam como estão agora.",
-  version_hours_none: "Ele não tem horários próprios: trabalha quando alguém pede.",
+  version_hours_none: "Ele não tem horários próprios.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `A versão ${n} não pode entrar em produção enquanto uma tarefa espera sua resposta. Pare a tarefa e instale, ou espere ela terminar. Parar a tarefa retira a chamada que ela está esperando, e a mensagem dela não será executada.`,
   version_blocked_one_scheduled: (n) => `A versão ${n} não pode entrar em produção enquanto uma execução agendada está em andamento. Pare a execução e instale, ou espere ela terminar.`,

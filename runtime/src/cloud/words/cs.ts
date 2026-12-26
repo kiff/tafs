@@ -524,7 +524,7 @@ export const cs: Words = {
   version_rewords: "V této verzi se mění jeho pokyny.",
   version_hours: (when) => `Kdy pracuje: ${when}.`,
   version_hours_stay: "Jeho časy zůstávají, jak jsou teď.",
-  version_hours_none: "Nemá vlastní časy: pracuje, když ho o to někdo požádá.",
+  version_hours_none: "Nemá vlastní časy.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Verzi ${n} nelze nainstalovat, dokud úkol čeká na vaši odpověď. Zastavte ho a nainstalujte, nebo počkejte, až skončí. Zastavením se stáhne volání, na které čeká, a jeho zpráva se neprovede.`,
   version_blocked_one_scheduled: (n) => `Verzi ${n} nelze nainstalovat, dokud probíhá naplánovaný běh. Zastavte ho a nainstalujte, nebo počkejte, až skončí.`,

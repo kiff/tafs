@@ -524,7 +524,7 @@ export const sl: Words = {
   version_rewords: "V tej različici se spremenijo njegova navodila.",
   version_hours: (when) => `Kdaj dela: ${when}.`,
   version_hours_stay: "Njegovi časi ostanejo, kot so zdaj.",
-  version_hours_none: "Nima svojih časov: dela, ko ga kdo prosi.",
+  version_hours_none: "Nima svojih časov.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Različice ${n} ni mogoče namestiti, dokler opravilo čaka na vaš odgovor. Ustavite ga in namestite ali počakajte, da se konča. Če ga ustavite, se umakne klic, na katerega čaka, njegovo sporočilo pa se ne bo izvedlo.`,
   version_blocked_one_scheduled: (n) => `Različice ${n} ni mogoče namestiti, dokler teče načrtovano izvajanje. Ustavite ga in namestite ali počakajte, da se konča.`,

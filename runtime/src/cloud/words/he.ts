@@ -623,7 +623,7 @@ export const he: Partial<Words> = {
   version_rewords: "ההוראות שלו משתנות בגרסה הזאת.",
   version_hours: (when) => `מתי הוא עובד: ${when}.`,
   version_hours_stay: "השעות שלו נשארות כפי שהן עכשיו.",
-  version_hours_none: "אין לו שעות משלו: הוא עובד כשמבקשים ממנו.",
+  version_hours_none: "אין לו שעות משלו.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `אי אפשר להתקין את גרסה ${n} כל עוד משימה מחכה לתשובה שלך. אפשר לעצור אותה ולהתקין, או לחכות עד שתסתיים. עצירתה מושכת את הקריאה שהיא מחכה לה, וההודעה שלה לא תבוצע.`,
   version_blocked_one_scheduled: (n) => `אי אפשר להתקין את גרסה ${n} כל עוד הפעלה מתוזמנת פועלת. אפשר לעצור אותה ולהתקין, או לחכות עד שתסתיים.`,

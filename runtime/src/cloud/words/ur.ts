@@ -623,7 +623,7 @@ export const ur: Partial<Words> = {
   version_rewords: "اس ورژن میں اس کی ہدایات بدلتی ہیں۔",
   version_hours: (when) => `یہ کب کام کرتا ہے: ${when}۔`,
   version_hours_stay: "اس کے اوقات وہی رہیں گے جو ابھی ہیں۔",
-  version_hours_none: "اس کے اپنے کوئی اوقات نہیں: جب کہا جائے تب کام کرتا ہے۔",
+  version_hours_none: "اس کے اپنے کوئی اوقات نہیں۔",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `جب تک کوئی کام آپ کے جواب کا منتظر ہے، ورژن ${n} انسٹال نہیں ہو سکتا۔ اسے روکیں اور انسٹال کریں، یا اس کے ختم ہونے کا انتظار کریں۔ اسے روکنے سے وہ کال واپس لے لی جاتی ہے جس کا یہ منتظر ہے، اور اس کا پیغام نہیں چلے گا۔`,
   version_blocked_one_scheduled: (n) => `جب تک طے شدہ رن کام کر رہا ہے، ورژن ${n} انسٹال نہیں ہو سکتا۔ اسے روکیں اور انسٹال کریں، یا اس کے ختم ہونے کا انتظار کریں۔`,

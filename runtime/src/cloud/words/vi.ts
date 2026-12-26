@@ -524,7 +524,7 @@ export const vi: Words = {
   version_rewords: "Chỉ dẫn của nó thay đổi trong phiên bản này.",
   version_hours: (when) => `Khi nào nó làm việc: ${when}.`,
   version_hours_stay: "Giờ làm việc của nó giữ nguyên như bây giờ.",
-  version_hours_none: "Nó không có giờ riêng: nó làm việc khi được yêu cầu.",
+  version_hours_none: "Nó không có giờ riêng.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `Không thể cài đặt phiên bản ${n} khi một tác vụ đang chờ câu trả lời của bạn. Hãy dừng tác vụ đó rồi cài đặt, hoặc đợi đến khi nó xong. Dừng nó sẽ rút lại lệnh gọi mà nó đang chờ, và tin nhắn của nó sẽ không được thực hiện.`,
   version_blocked_one_scheduled: (n) => `Không thể cài đặt phiên bản ${n} khi một lần chạy theo lịch đang hoạt động. Hãy dừng lần chạy đó rồi cài đặt, hoặc đợi đến khi nó xong.`,

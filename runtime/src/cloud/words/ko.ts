@@ -529,7 +529,7 @@ export const ko: Words = {
   version_rewords: "이 버전에서는 지침이 바뀝니다.",
   version_hours: (when) => `일하는 시간: ${when}.`,
   version_hours_stay: "일하는 시간은 지금 그대로입니다.",
-  version_hours_none: "정해진 시간이 없습니다. 요청을 받으면 일합니다.",
+  version_hours_none: "정해진 시간이 없습니다.",
   // Why version n can't go live: what's in the way, whole lines each, and while it's being stopped.
   version_blocked_one_waiting: (n) => `작업이 답변을 기다리고 있어 버전 ${n}을(를) 설치할 수 없습니다. 작업을 중지하고 설치하거나 끝날 때까지 기다리세요. 중지하면 작업이 기다리는 호출이 철회되고 메시지는 실행되지 않습니다.`,
   version_blocked_one_scheduled: (n) => `예약 실행이 진행 중이어서 버전 ${n}을(를) 설치할 수 없습니다. 예약 실행을 중지하고 설치하거나 끝날 때까지 기다리세요.`,
