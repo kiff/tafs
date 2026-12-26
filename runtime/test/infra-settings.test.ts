@@ -42,6 +42,20 @@ describe("infra/settings.tsv", () => {
     expect(named.filter((n) => !written.has(n))).toEqual([]);
     expect(script).toMatch(/\nENV="Variables=\{.*\$KEPT_ENV\$FLAGS_ENV\}"\n/);
   });
+
+  // The stream has no front door before it: with the key asked for, each of its calls would be said to have come past one.
+  it("gives the front door's key to the function behind the door alone, and every other setting to both", () => {
+    const line = script.match(/\nSTREAM_ENV=.*\n/)?.[0] ?? "";
+    const stream = (door: string) => {
+      const r = spawnSync("bash", ["-c", `${line}\nprintf %s "$STREAM_ENV"`], { encoding: "utf8", env: { PATH: process.env.PATH, FRONT_DOOR_ENV: door, ENV: `Variables={A=1${door},B=2}` } });
+      return r.stdout;
+    };
+    expect(stream(",FRONT_DOOR_SECRET_ID=one/door,FRONT_DOOR_SECRET_REGION=eu-west-1")).toBe("Variables={A=1,B=2}");
+    expect(stream("")).toBe("Variables={A=1,B=2}");
+    const [main, ofStream] = script.split("\nSFN=");
+    expect(main!.match(/--environment "\$ENV"/g)).toHaveLength(3);
+    expect(ofStream!.match(/--environment "\$\w+"/g)).toEqual(['--environment "$STREAM_ENV"', '--environment "$STREAM_ENV"']);
+  });
 });
 
 describe("infra/settings.sh", () => {
