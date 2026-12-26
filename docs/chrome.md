@@ -1186,7 +1186,8 @@ down when the act answers; only the sends stay fenced. An act that submits, or o
   - `{host}` alone for every other form: the site it goes to, as a whole origin, and nothing else of it. The person who's asked
     is told that site. It's what a POST says, whatever its body; a form that holds a password, card, code, personal or file
     field; and a GET whose address or names can't be said byte for byte (a page whose charset isn't UTF-8, an
-    `accept-charset`, a name with a control character in it, or more names than a mark holds). KIFF never lowers one.
+    `accept-charset`, a name with a control character in it, more names than a mark holds, or something in it that the read
+    can't say ahead, listed below). KIFF never lowers one.
   - `{host: ""}` where the address can't be read or isn't https. No step can name that one, so it always asks, and the
     question says no site.
   - **`{host}` alone** too on a GET form that shows no field to type in or choose from (page.js `shownField`). The fields that
@@ -1235,8 +1236,8 @@ down when the act answers; only the sends stay fenced. An act that submits, or o
     form, method and address, and its entries serialize to the same urlencoded bytes as the read's, with the step's
     typed value put in (a line typed into a one-line field and sent by its Enter). Line breaks count as CRLF, as the
     browser sends them. So a field the page added, dropped, renamed or repeated after the read fails, and so does a value
-    it changed, hidden or shown, or a `;` it put in one. A submit whose entries the read can't say is never let go:
-    an image submitter (its click point counts), a named submit input with no value (Chrome sends its own label, in the
+    it changed, hidden or shown, or a `;` it put in one. A submit whose entries the read can't say
+    says its site alone, and is held to that: an image submitter (its click point counts), a named submit input with no value (Chrome sends its own label, in the
     browser's language), a file field, a hard-wrapped textarea, a `dirname`, or a form element of the page's own. A typed
     value counts as the field holds it once typed: a URL or number field cleans what's typed as it's set, and the page
     types it the same way into a field of that kind that isn't on the page, to read it back. Chrome sends an input inside a `<datalist>`, though the standard says to skip it, and the page

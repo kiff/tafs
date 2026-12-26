@@ -684,7 +684,8 @@
    *  - `{method, action}` for a dialog, which sends nothing.
    *  - `{host}` alone, the site it goes to, for every other form: a POST, whose body no extension reads; one that holds a
    *    password, card, code, personal or file field; a GET that shows no field to type in or choose from (`shownField`: an
-   *    unsubscribe or a confirm sends what the page chose), or whose bytes or names can't be said. The site is a whole origin, from
+   *    unsubscribe or a confirm sends what the page chose), or whose names or bytes can't be said (`formNames`, `entriesOf`: this browser is held to a GET's exact
+   *    address, so an image button's click point is one of them). The site is a whole origin, from
    *    the submitter's own `formaction`, else the form's `action`. `{host: ""}` where it can't be read or isn't https: no step
    *    can name that one, so it always asks.
    *
@@ -731,7 +732,7 @@
     if (!host.mark.host || !shown || held || !fields.some(shownField)) return host;
     if (document.characterSet !== "UTF-8" || form.hasAttribute("accept-charset")) return host;
     const names = formNames(submitter, fields, form);
-    if (names === null) return host;
+    if (names === null || entriesOf(form, submitter) === null) return host;
     if (!Object.keys(names).length) return { mark: { method, action: shown }, method, action: raw };
     return { mark: { method, action: shown, enctype: URLENCODED, fields: names }, method, action: raw };
   }

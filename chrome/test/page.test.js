@@ -1095,7 +1095,7 @@ two</textarea><button name="go" value="t" formenctype="text/plain">T</button></f
   }
 });
 
-test("a submit the read can't say is refused form_mismatch before it", { skip: !playwright }, async () => {
+test("a GET the read can't say to the byte says its site alone, and is held to that", { skip: !playwright }, async () => {
   const page = await openHTML(`<!doctype html><html><body>
 <form id="i" action="/find"><input name="q" aria-label="Look"><input type="image" name="pic" alt="Find" title="Find" src="data:,"></form>
 <form id="f" action="/up"><input name="q" aria-label="Up"><input type="hidden" name="h" dirname="h.dir"><button>Send</button></form>
@@ -1105,14 +1105,14 @@ test("a submit the read can't say is refused form_mismatch before it", { skip: !
     for (const f of document.forms) f.addEventListener("submit", (e) => (e.preventDefault(), window.__sent.push(f.id)));
   });
   const image = await formAct(page, { kind: "click", submits: true }, "Find");
-  assert.deepEqual(image.item.form, { method: "get", action: "https://shop.example/find", enctype: "application/x-www-form-urlencoded", fields: { q: 1, "pic.x": 1, "pic.y": 1 } });
-  assert.deepEqual(await image.answer(), { ok: false, code: "form_mismatch" }, "an image button's click point counts");
+  // An image button's click point is one of the things it sends.
+  assert.deepEqual(image.item.form, { host: "https://shop.example" });
+  assert.deepEqual(await image.answer(), { ok: true }, "an image button");
   const dir = await formAct(page, { kind: "click", submits: true }, "Send");
-  assert.deepEqual(await page.evaluate(() => window.__sent), [], "nothing submitted");
-  // What a dirname sends has no name here to say, so the form says its site alone, and is held to that.
+  // Nor can what a dirname sends be said.
   assert.deepEqual(dir.item.form, { host: "https://shop.example" });
   assert.deepEqual(await dir.answer(), { ok: true }, "a dirname");
-  assert.deepEqual(await page.evaluate(() => window.__sent), ["f"]);
+  assert.deepEqual(await page.evaluate(() => window.__sent), ["i", "f"]);
   // Another read since: the address is the newer read's to say.
   const stale = await formAct(page, { kind: "click", submits: true }, "Send");
   await page.evaluate(() => TafsPage.read());

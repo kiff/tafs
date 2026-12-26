@@ -1,8 +1,9 @@
-// Real jobs, batch 28: each submit the read can't say is refused by the read itself, before the button is pressed, and not
-// only by the hold at the submit: the page's own click listener on that button pings the site at once, and the ping never
-// comes. An image button, a form-associated element of the page's own and a field that sends its writing direction
-// (`dirname`) are each held so; a form with a file field says its site alone, so a step that says it sends a GET is refused. Then two that go: an output and a named fieldset send nothing beside the fields,
-// and of two named buttons, only the one pressed sends its value. Each checks the extension's own half, whatever planque sent.
+// Real jobs, batch 28: a step that says a search, for a submit the read can't say to the byte, is refused by the read itself,
+// before the button is pressed, and not only by the hold at the submit: the page's own click listener on that button pings the
+// site at once, and the ping never comes. An image button, a form-associated element of the page's own, a field that sends its
+// writing direction (`dirname`) and a file field each say their form's site alone. Then two that go: an output and a named
+// fieldset send nothing beside the fields, and of two named buttons, only the one pressed sends its value. Each checks the
+// extension's own half, whatever planque sent.
 
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -122,25 +123,27 @@ async function job(name, path, fills, button) {
   return p;
 }
 
-async function held(name, path, fills, button, sent) {
+async function refusedAsASearch(name, path, fills, button, sent) {
   const run = newRun(name);
   asked.length = 0;
   let p = await open(run, path);
   for (const [label, value] of fills) p = await fill(run, p, label, value);
-  const r = await submit(run, p, button);
-  assert.equal(r.ok, false, "a submit whose entries can't be said was let go");
-  assert.equal(r.error.code, "form_mismatch");
+  const b = the(p, button, "controls");
+  assert.deepEqual(b.form, { host: new URL(h.sites.url("shop.test")).origin }, "what can't be said ahead was marked as a search");
+  const said = await act(run, p, { kind: "click", ref: b.ref, label: b.label, submits: true, form: { method: "get", action: h.sites.url("shop.test", sent) } });
+  assert.equal(said.ok, false, "a step that says it sends a GET was let go");
+  assert.equal(said.error.code, "form_mismatch");
   assert.deepEqual(got(sent), []);
   // Refused by the read, before the press: the page's own click listener never ran.
   assert.deepEqual(got("/pressed"), [], "the button was pressed: only the hold at the submit stopped it");
 }
 
-test("an image button: the read refuses it before the press, so the page's click listener never runs and nothing goes", { skip }, async () => {
-  await held("map", "/where", [["Place", "Annecy"]], "Search the map", "/map");
+test("an image button said as a search: refused before the press, so the page's click listener never runs and nothing goes", { skip }, async () => {
+  await refusedAsASearch("map", "/where", [["Place", "Annecy"]], "Search the map", "/map");
 });
 
-test("an element of the page's own that joins the form: refused before the press, so its button is never pressed and nothing goes", { skip }, async () => {
-  await held("rating", "/review", [["Review", "Lovely tea"]], "Send the review", "/rate");
+test("an element of the page's own that joins the form, said as a search: refused before the press, so its button is never pressed and nothing goes", { skip }, async () => {
+  await refusedAsASearch("rating", "/review", [["Review", "Lovely tea"]], "Send the review", "/rate");
 });
 
 test("a file field, even left empty: the read says its form's site alone, and a step that says it sends a GET is refused before the press", { skip }, async () => {
@@ -158,8 +161,8 @@ test("a file field, even left empty: the read says its form's site alone, and a 
   assert.deepEqual(got("/pressed"), [], "the button was pressed");
 });
 
-test("a field that sends its writing direction (dirname): refused before the press, and nothing goes", { skip }, async () => {
-  await held("note", "/gift", [["Your message", "Happy birthday"]], "Add the note", "/note");
+test("a field that sends its writing direction (dirname), said as a search: refused before the press, and nothing goes", { skip }, async () => {
+  await refusedAsASearch("note", "/gift", [["Your message", "Happy birthday"]], "Add the note", "/note");
 });
 
 test("an output and a named fieldset send nothing: only the field goes", { skip }, async () => {

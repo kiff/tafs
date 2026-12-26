@@ -1,7 +1,7 @@
 // Real jobs, batch 22: a box with no value of its own (it goes as "on"), two boxes of one name ticked (both go, in the
 // page's order), a choice the page requires left on its empty option (refused form_invalid, then chosen, it goes), a
 // postcode the page's pattern refuses (form_invalid) and one it takes, words with accents typed (they go as UTF-8), and a
-// search box that says its direction (dirname: what it sends can't be said ahead, so it's held and nothing goes). Each checks the extension's own half,
+// search box that says its direction (dirname: what it sends can't be said ahead, so it says its site alone and goes there). Each checks the extension's own half,
 // whatever planque sent.
 
 import { test, before, after } from "node:test";
@@ -169,13 +169,13 @@ test("words with accents typed go as UTF-8, exactly", { skip }, async () => {
   assert.deepEqual(got("/recipes"), ["GET shop.test /recipes?q=cr%C3%A8me+br%C3%BBl%C3%A9e"]);
 });
 
-test("a search box that says its direction (dirname): its entries can't be said ahead, so the submit is held form_mismatch and nothing goes", { skip }, async () => {
+test("a search box that says its direction (dirname): its entries can't be said ahead, so it says its site alone, and goes there once", { skip }, async () => {
   const run = newRun("answers");
   asked.length = 0;
   let p = await open(run, "/helpdesk");
   p = await fill(run, p, "Question", "late parcel");
+  assert.deepEqual(the(p, "Ask", "controls").form, { host: new URL(h.sites.url("shop.test")).origin });
   const r = await submit(run, p, "Ask");
-  assert.equal(r.ok, false, "a dirname form was let go");
-  assert.equal(r.error.code, "form_mismatch");
-  assert.deepEqual(got("/answers"), []);
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  assert.equal(got("/answers").length, 1, JSON.stringify(got("/answers")));
 });

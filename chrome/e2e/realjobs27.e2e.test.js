@@ -1,8 +1,8 @@
 // Real jobs, batch 27: a box in a disabled fieldset's first legend (the legend's fields stay enabled, so it goes, and the
-// fieldset's other box doesn't), an image button (its click point counts, which the read can't say, so the submit is
-// held), a dropdown and a list box with nothing marked chosen (the dropdown's first option goes, the list box sends
+// fieldset's other box doesn't), an image button (its click point counts, which the read can't say, so it says its
+// site alone and goes there), a dropdown and a list box with nothing marked chosen (the dropdown's first option goes, the list box sends
 // nothing), a field inside one form that names another (it goes with the one it names), an element of the page's own
-// that joins the form (what it sends can't be said, so the submit is held), and field names with a space and an accent
+// that joins the form (what it sends can't be said: its site alone, too), and field names with a space and an accent
 // (each escaped). Each checks the extension's own half, whatever planque sent.
 
 import { test, before, after } from "node:test";
@@ -122,15 +122,22 @@ async function job(name, path, fills, button) {
   return p;
 }
 
-async function held(name, path, fills, button, sent) {
+async function asksWithItsSite(name, path, fills, button, sent) {
   const run = newRun(name);
   asked.length = 0;
   let p = await open(run, path);
   for (const [label, value] of fills) p = await fill(run, p, label, value);
-  const r = await submit(run, p, button);
-  assert.equal(r.ok, false, "a submit whose entries can't be said was let go");
-  assert.equal(r.error.code, "form_mismatch");
+  const b = the(p, button, "controls");
+  assert.deepEqual(b.form, { host: new URL(h.sites.url("shop.test")).origin }, "what can't be said ahead was marked as a search");
+  const said = await act(run, p, { kind: "click", ref: b.ref, label: b.label, submits: true, form: { method: "get", action: h.sites.url("shop.test", sent) } });
+  assert.equal(said.ok, false, "a step that says it sends a GET was let go");
+  assert.equal(said.error.code, "form_mismatch");
   assert.deepEqual(got(sent), []);
+  const r = await submit(run, p, button);
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const went = got(sent);
+  assert.equal(went.length, 1, JSON.stringify(went));
+  assert.ok(went[0].startsWith("GET shop.test " + sent + "?"), went[0]);
 }
 
 test("a box in a disabled fieldset's first legend stays enabled and goes; the fieldset's other box never does", { skip }, async () => {
@@ -138,8 +145,8 @@ test("a box in a disabled fieldset's first legend stays enabled and goes; the fi
   assert.deepEqual(got("/recipes"), ["GET shop.test /recipes?q=soup&veg=1"]);
 });
 
-test("an image button sends its click point, which the read can't say: the submit is held form_mismatch and nothing goes", { skip }, async () => {
-  await held("map", "/where", [["Place", "Annecy"]], "Search the map", "/map");
+test("an image button sends its click point, which the read can't say: it says its site alone, and goes there once", { skip }, async () => {
+  await asksWithItsSite("map", "/where", [["Place", "Annecy"]], "Search the map", "/map");
 });
 
 test("nothing marked chosen: a dropdown sends its first option, and a list box sends nothing", { skip }, async () => {
@@ -153,8 +160,8 @@ test("a field inside one form that names another goes with the one it names, nev
   assert.deepEqual(got("/gift"), []);
 });
 
-test("an element of the page's own that joins the form: what it sends can't be said, so the submit is held form_mismatch and nothing goes", { skip }, async () => {
-  await held("rating", "/review", [["Review", "Lovely tea"]], "Send the review", "/rate");
+test("an element of the page's own that joins the form: what it sends can't be said, so it says its site alone, and goes there once", { skip }, async () => {
+  await asksWithItsSite("rating", "/review", [["Review", "Lovely tea"]], "Send the review", "/rate");
 });
 
 test("field names with a space and an accent: each is escaped, as the values are", { skip }, async () => {
