@@ -2674,6 +2674,34 @@ final class SetupTests: XCTestCase {
         XCTAssertEqual(sent, 1, "nothing said anywhere: the no goes, once")
     }
 
+    /// A card that only connects an app has no draft to ask: its grant unconnected at the tap and connected after the read says
+    /// the yes was given on the phone meanwhile, and no no goes; one still unconnected takes it.
+    func testALateDeclineOnAConnectCardReadsItsGrant() async throws {
+        let answerPath = "/v1/tafs/taf-setup/components/connect/answer"
+        func declined(grantAfter status: String) async throws -> Int {
+            let model = await model(signer: FaceIDSigner())
+            model.planqueSetUp(for: "t_01")
+            StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
+            StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(PlanqueTests.grantJSONFor(status: "pending"))]}"#)
+            let card = #"{"at":"2026-10-31T10:00:00.000Z","session":"s1","run":"r1","seq":1,"key":"k1","component":{"type":"approval","id":"connect","grant":"g_01"}}"#
+            StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, #"{"messages":[{"at":"2026-10-31T09:59:00.000Z","from":"owner","kind":"message","text":"Refunds, please","session":"s1"}],"components":[\#(card)]}"#)
+            StubProtocol.responses["POST \(answerPath)"] = (200, #"{"session":"s1","run":"r1","status":"RUNNING"}"#)
+            await model.loadSetup()
+            await model.refreshConnections()
+            XCTAssertEqual(model.grants.first?.connected, false, "unconnected at the tap")
+            let c = try XCTUnwrap(model.setupThread.components.first?.component)
+            StubProtocol.responses["GET /v1/accounts/t_01/grants"] = (200, #"{"grants":[\#(PlanqueTests.grantJSONFor(status: status))]}"#)
+            let before = StubProtocol.sent.filter { $0.httpMethod == "POST" && $0.url?.path == answerPath }.count
+            await model.declineUnlessAnswered(c)
+            Keychain.delete(AppModel.planqueAccount)
+            return StubProtocol.sent.filter { $0.httpMethod == "POST" && $0.url?.path == answerPath }.count - before
+        }
+        var sent = try await declined(grantAfter: "connected")
+        XCTAssertEqual(sent, 0, "connected since the tap: the yes was given, no no")
+        sent = try await declined(grantAfter: "pending")
+        XCTAssertEqual(sent, 1, "still unconnected: the no goes")
+    }
+
     /// A connect card that names no grant yet keeps the thread read too, and a card still unread a minute
     /// after it was shown says it couldn't be read, with Try again, never "Reading the request…" for ever:
     /// not before the minute, not once planque lists its grant, and not once it's answered.

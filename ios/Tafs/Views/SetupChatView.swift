@@ -2131,6 +2131,8 @@ struct SetupApproval: View {
                 HStack(spacing: 10) {
                     Button(Words.Coach.Approval.decline) { Task { await model.declineUnlessAnswered(component) } }
                         .buttonStyle(OutlineButtonStyle())
+                        // Taken at the tap while the chat is read: dimmed, so the press shows.
+                        .disabled(answered).opacity(answered ? 0.45 : 1)
                     // A taf with no app offers Approve only under tafs cloud's checked words: no words drawn, no
                     // signature offered, only Decline.
                     if Self.offersApprove(component, kiffDraft: kiffDraft) {

@@ -12315,11 +12315,6 @@ final class AppModel: ObservableObject {
         setupThread.messages.contains { $0.from == .owner && $0.at > at }
     }
 
-    /// The owner's answer to a card, as data (`POST …/components/{id}/answer`): tafs cloud has
-    /// kiff/agents check it against the card, and the run that waited goes on; the phone follows
-    /// it, as it does a message's. `text` is the answer as the card gives it ("live", "approved",
-    /// "failed: why", a questions card's JSON). A card that doesn't wait any more (409) is read
-    /// again; any other failure stays on the card, in the app's words.
     /// A no pressed on a card, read first: in the seconds between a yes on the phone and the chat's word of it, no no goes beside
     /// it. The card is taken at the tap (a second tap sends nothing), and the no goes only to the conversation and account it was
     /// pressed in. The chat's answer counts once there is one: a yes that stands sends nothing, one that failed still takes the
@@ -12330,22 +12325,36 @@ final class AppModel: ObservableObject {
         guard !answered.contains(ref) else { return }
         answered.insert(ref)
         let account = accountGeneration, conversation = setupConversationGeneration, chat = setupChat
+        // A card that only connects an app has no draft to ask: its grant, unconnected at the tap and connected after the read,
+        // says the yes was given meanwhile.
+        let connectedAtTap = component.grant.flatMap { g in grants.first { $0.id == g }?.connected } ?? false
         // A chat chosen by the read itself (none was known at the tap: Coach opens on its newest) is the same conversation.
         func same() -> Bool { account == accountGeneration && conversation == setupConversationGeneration && (chat == nil || chat == setupChat) }
         await loadSetupThread()
+        // The thread reads planque's grants only in a card's first minute: a card with no draft has them read here.
+        if component.grant != nil, component.draft == nil, setupThread.answer(to: component.id) == nil { await refreshConnections() }
         guard same(), !setupThread.replaced(component.id) else { answered.remove(ref); return }
         if let a = setupThread.answer(to: component.id) {
             guard a.failed else { answered.remove(ref); return }
+        } else if !connectedAtTap, let g = component.grant, grants.first(where: { $0.id == g })?.connected == true {
+            answered.remove(ref)
+            return
         } else if let id = component.draft, await readCardDraft(id),
                   setupDrafts[id]?.signed == true || setupDrafts[id]?.status == "confirming" {
             answered.remove(ref)
             return
         }
         answered.remove(ref)
-        guard same() else { return }
+        // The same conversation, and the same card in it: an id Coach used again in another chat is never answered here.
+        guard same(), cardRef(component.id) == ref else { return }
         await answer(component, "declined")
     }
 
+    /// The owner's answer to a card, as data (`POST …/components/{id}/answer`): tafs cloud has
+    /// kiff/agents check it against the card, and the run that waited goes on; the phone follows
+    /// it, as it does a message's. `text` is the answer as the card gives it ("live", "approved",
+    /// "failed: why", a questions card's JSON). A card that doesn't wait any more (409) is read
+    /// again; any other failure stays on the card, in the app's words.
     func answer(_ component: SetupComponent, _ text: String) async {
         setupUnsent.removeAll { SetupThread.Answer($0.text)?.id == component.id }
         guard let s = setupTaf, let value = Self.answerValue(component.type, text) else { return }
