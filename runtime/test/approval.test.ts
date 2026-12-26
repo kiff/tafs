@@ -5448,22 +5448,33 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
       }
     });
 
-    // Coach may show its rules again under the same id with other words. Every showing is served, and the store takes the
-    // writes in no order: what the tap is held to is whether the newest words were served, and not which write landed last.
-    it("signs under rules shown twice under one id, whichever of their words was kept last", async () => {
-      for (const last of ["Handles your refunds.", "Handles your refunds, up to 20 euros."]) {
-        const { t, tap } = await shown();
-        t.rules("rules-1", RULES, false, "Handles your refunds, up to 20 euros.");
-        const coach = t.w.coach as unknown as { put: (k: string, v: unknown, e: Date) => Promise<void> };
-        const put = coach.put.bind(coach);
-        const kept: Array<() => Promise<void>> = [];
-        coach.put = async (k, v, e) => { if (k.includes("#served#")) kept.push(() => put(k, v, e)); else await put(k, v, e); };
-        await t.w.call("GET", CONVERSATION);
-        expect(kept).toHaveLength(2);
-        for (const write of last === "Handles your refunds." ? kept.reverse() : kept) await write();
-        coach.put = put;
-        expect(await tap(), last).toMatchObject({ outcome: "sign" });
-      }
+    // Coach may show its rules again under the same id with other words. The store takes writes in no order, so a read keeps
+    // the last words it served, once: two writes at once could leave the older ones, and refuse a yes with nothing moved.
+    it("signs under rules shown twice under one id, whichever write lands last", async () => {
+      const { t, tap } = await shown();
+      t.rules("rules-1", RULES, false, "Handles your refunds, up to 20 euros.");
+      const coach = t.w.coach as unknown as { put: (k: string, v: unknown, e: Date) => Promise<void> };
+      const put = coach.put.bind(coach);
+      const kept: Array<() => Promise<void>> = [];
+      coach.put = async (k, v, e) => { if (k.includes("#served#")) kept.push(() => put(k, v, e)); else await put(k, v, e); };
+      await t.w.call("GET", CONVERSATION);
+      coach.put = put;
+      expect(kept.length).toBeGreaterThan(0);
+      for (const write of kept.reverse()) await write();
+      expect(await tap()).toMatchObject({ outcome: "sign" });
+    });
+
+    // What was read once and then served in other words isn't what stands on the screen: the last words alone count.
+    it("signs nothing on words that were served before, once others were served after them", async () => {
+      const { t, read, tap } = await shown();
+      await read();
+      const stored = t.w.agents.events.get(t.w.stored.session)!.find((e) => (e.body as { id?: unknown }).id === "rules-1")!.body as Record<string, unknown>;
+      stored.text = "Handles your payouts.";
+      await read();
+      stored.text = "Handles your refunds.";
+      expect(await tap()).toMatchObject({ outcome: "read_again", note: WORDS.outOfDate });
+      await read();
+      expect(await tap()).toMatchObject({ outcome: "sign" });
     });
 
     it("signs nothing where no store keeps what was served, and fails a read that can't keep it", async () => {

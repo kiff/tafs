@@ -4859,8 +4859,8 @@ function openCardRuns(read: ReadonlyArray<{ events: ReadonlyArray<{ kind: string
 type Drawn = ReadonlyMap<string, SessionEvent | undefined>;
 
 async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Session, doors = false, titles: ToolTitles = new Map(), lang: Lang = "en", runs?: ReadonlySet<string>, token?: string): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; drawn: Drawn; usage?: ThreadUsage; results: ThreadResult[] }> {
-  /** Each rules notice's served-text record, kept before the read answers (noteServed). */
-  const servedNotes: Promise<void>[] = [];
+  /** Each rules notice as this read last serves it, by its chat and id: kept once each, before the read answers (noteServed). */
+  const servedNotes = new Map<string, { session: string; notice: unknown }>();
   // The language every rules notice here is served and recorded in (agreed-text.ts): the account's, never this reader's.
   const account = await accountLang(me.tenantID, deps, lang);
   if (!only) await moveArchived(me, taf, deps);
@@ -5039,7 +5039,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         const start = starts === undefined ? undefined : starting.get(starts);
         const shown = starts === undefined ? withLine(given, lang, titles, (g) => steps.appOf(g), account)
           : startCard(given, lang, start && answeredCard([r], e.run, given.id) ? { name: start.name } : start);
-        servedNotes.push(noteServed(deps, me.tenantID, r.session.id, shown));
+        if (rulesNotice(shown)) servedNotes.set(JSON.stringify([r.session.id, given.id]), { session: r.session.id, notice: shown });
         // A separate Agree is taken nowhere (agreeChecks), and the confirm says so: no app draws one.
         const served = asksAgree(shown) ? { ...shown, agreeable: false } : shown;
         const card: ThreadComponent = { at: iso(e.time), session: r.session.id, run: e.run, seq: e.seq, component: served };
@@ -5245,7 +5245,8 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   await phoneLineCardsShown(shown, me.tenantID, deps, lang);
   // Each rules notice's served text is kept before it's shown, or the read fails: an approval's tap is held to the text kept
   // as served (rulesServed), so a notice shown with nothing kept could never be approved under, and is read again instead.
-  if ((await Promise.allSettled(servedNotes)).some((r) => r.status === "rejected")) {
+  // One write for each notice, of its last words: shown twice under one id, two writes at once could leave the older ones.
+  if ((await Promise.allSettled([...servedNotes.values()].map((n) => noteServed(deps, me.tenantID, n.session, n.notice)))).some((r) => r.status === "rejected")) {
     throw new HTTPError(503, "the rules here couldn't be kept as shown, so nothing under them can be approved yet: read the chat again", { code: "served_unkept" });
   }
   return { messages: last, components: shown, held: held.slice(-CHAT.maxThread), drives: drives.slice(-CHAT.maxThread), sessions: picked, drawn, results, ...(usage ? { usage } : {}) };
@@ -8115,7 +8116,7 @@ function withRules(ctx: import("./approval.js").DecideContext, me: KIFFIdentity,
       rulesSince: async () => rulesSince((await conversation()).events, ctx.component),
       rulesServed: async () => {
         const rules = await agreement();
-        return rules.state === "none" || (await deps.coach?.get(servedKey(me.tenantID, session, rules.notice, rules.text))) === true;
+        return rules.state === "none" || (await deps.coach?.get(servedKey(me.tenantID, session, rules.notice))) === servedDigest(rules.text);
       },
     } } : {}),
     sessionStarted: async () => (await conversation()).session.started,
@@ -8481,23 +8482,19 @@ function asksAgree(card: unknown): card is { type: "confirm"; id?: unknown; agre
   return (typeof c.agrees === "string" && c.agrees !== "") || (Array.isArray(c.options) && c.options.some((o) => (o as { value?: unknown } | undefined)?.value === "agree"));
 }
 
-/**
- * Where it's kept that a rules notice was served in these words: server-side only, per account, chat, notice and the digest
- * of its text. The words are in the key, so a notice shown again under its id with others takes no write of the first, and
- * the chat's reads and the stream may write in any order.
- */
-const servedKey = (tenant: string, session: string, notice: string, text: unknown) =>
-  `${tenant}#served#${session}#${notice}#${createHash("sha256").update(typeof text === "string" ? text : "").digest("hex")}`;
+/** Where the digest of a rules notice's served text is kept: server-side only, per account, chat and notice. */
+const servedKey = (tenant: string, session: string, notice: string) => `${tenant}#served#${session}#${notice}`;
 const SERVED_KEPT_MS = 30 * 86_400_000;
+const servedDigest = (text: unknown) => createHash("sha256").update(typeof text === "string" ? text : "").digest("hex");
 
 /**
- * Keeps the words a rules notice was served with, by their digest, so that a tap on the approval under it stands only on
+ * Keeps what a rules notice was served with, the digest of its text, so that a tap on the approval under it stands only on
  * the words the person read (rulesServed). What's a rules notice is known from the record it was served from (rulesNotice).
  */
 async function noteServed(deps: Deps, tenant: string, session: string, notice: unknown): Promise<void> {
   if (!deps.coach || !rulesNotice(notice) || typeof notice.id !== "string" || !notice.id) return;
   // A failed write throws: the read that served it fails (conversation), never a tap taken later with nothing to check.
-  await deps.coach.put(servedKey(tenant, session, notice.id, notice.text), true, new Date(Date.now() + SERVED_KEPT_MS));
+  await deps.coach.put(servedKey(tenant, session, notice.id), servedDigest(notice.text), new Date(Date.now() + SERVED_KEPT_MS));
 }
 
 /** Refuses an Agree, by whatever path it came: a person's card answer, or its old message form. No app draws one (asksAgree). */

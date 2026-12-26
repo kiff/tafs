@@ -1836,8 +1836,8 @@ export interface DecideContext {
     /** Whether rules were shown after the tapped card was (rules.ts rulesSince). */
     rulesSince: () => Promise<"asked" | "shown" | undefined>;
     /**
-     * Whether the newest rules were served to the person in the words Approve checks (handler.ts noteServed keeps each
-     * notice's words by their digest): a notice served while KIFF's classes couldn't be read leaves a gate unsaid. A failed read throws.
+     * Whether the newest rules were last served to the person in the words Approve checks (the digest handler.ts noteServed
+     * keeps): a notice served while KIFF's classes couldn't be read leaves a gate unsaid. A failed read throws.
      */
     rulesServed: () => Promise<boolean>;
   };

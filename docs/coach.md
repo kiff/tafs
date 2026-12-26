@@ -714,9 +714,9 @@ things (`runtime/src/cloud/approval.ts`):
   or KIFF's words for the connection aren't on the phone yet. Nothing is told to Coach; the
   card shows the note, and the app reads the connections and the draft again. The person reads one sentence, and the log's
   `approval_ask` line says which cause it was: `draft_version`, `draft_replaced`, `draft_has_apps`, `connection_digest`,
-  `setup_digest`, `other_connection`, `other_draft`, `rules_unserved` (the newest rules' words were never served),
+  `setup_digest`, `other_connection`, `other_draft`, `rules_unserved` (the newest rules were last served in other words, or never),
   `rules_newer_approval` or `rules_shown_after` (rules came after the tapped card), `check_signs`, `cards_unchecked`.
-  What was served is kept by its words, for each notice, so rules shown twice under one id stand whichever was kept last.
+  What a chat's read served is kept once for each notice, its last words, so rules shown twice under one id stand.
 - **sign**: one message for the device's key, under Face ID or the fingerprint, with the
   prompt's words, and the call it goes into exactly as the phone must make it: planque's
   approve with the body tafs cloud built (the digest, and `kiff_profile` for a connection with
