@@ -270,7 +270,6 @@ export const az: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} qoşuldu · açar …{last4}`,
   sheet_disconnect: "Bağlantını kəsin",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} qoşulub (yalnız oxuma)` : `${vendor} qoşulub`),
-  version_is_live: (n: number) => `Versiya ${n} quraşdırıldı və indi işləyir.`,
   // A taf's hours (triggers.ts), as its page and the line above its Card say them: the days by the language's own names.
   dial_on_schedule: "Cədvələ görə",
   dial_every_minutes: (n: number) => `Hər ${n} dəqiqədən bir`,

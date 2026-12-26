@@ -282,7 +282,6 @@ export const pt: Words = {
   version_card_whose_rules: (n: number) => `O Card da versão ${n} não pode ser assinado: a KIFF não sabe quais dos limites pediu e quais foram sugeridos pelo Coach. Nada foi assinado. Pode pedir ao Coach que faça a alteração outra vez.`,
   switch_waits_for_yes: (n: number) => `A versão ${n} espera pelo seu sim ao Card dela. Este taf não funciona até concluir ou cancelar a instalação.`,
   switch_cant_go_live: (n: number) => `A versão ${n} não pode ser instalada tal como está. Pode cancelá-la e perguntar ao Coach o que aconteceu.`,
-  version_is_live: (n) => `A versão ${n} está instalada e já funciona.`,
   switch_refused: (n: number) => `A versão ${n} não pode ser instalada tal como está. Nada foi alterado. Pode perguntar ao Coach o que aconteceu.`,
   version_agreed_by_another: (n: number) => `A versão ${n} foi acordada por outra pessoa da sua conta, por isso só essa pessoa pode assinar o seu Card. Também pode pedir ao Coach que faça a alteração outra vez.`,
   version_own_words: (n: number) => `A versão ${n} contém o que outra pessoa escreveu ao Coach, por isso só essa pessoa a pode experimentar. Pode pedir a mesma alteração ao Coach.`,

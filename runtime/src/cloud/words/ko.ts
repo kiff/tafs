@@ -280,7 +280,6 @@ export const ko: Words = {
   version_card_whose_rules: (n: number) => `버전 ${n}의 Card에 서명할 수 없습니다. 어떤 한도를 직접 요청했고 어떤 한도를 Coach가 제안했는지 KIFF가 알 수 없습니다. 서명된 것은 없습니다. Coach에게 변경을 다시 요청하세요.`,
   switch_waits_for_yes: (n: number) => `버전 ${n}이(가) Card에 대한 승인을 기다리고 있습니다. 설치를 마치거나 취소할 때까지 이 taf는 작동하지 않습니다.`,
   switch_cant_go_live: (n: number) => `버전 ${n}은(는) 이대로 설치할 수 없습니다. 취소한 뒤 Coach에게 확인해 달라고 요청하세요.`,
-  version_is_live: (n) => `버전 ${n}이(가) 설치되어 지금 실행 중입니다.`,
   switch_refused: (n: number) => `버전 ${n}은(는) 이대로 설치할 수 없습니다. 변경된 것은 없습니다. Coach에게 확인해 달라고 요청하세요.`,
   version_agreed_by_another: (n: number) => `버전 ${n}은(는) 계정의 다른 사람이 합의한 것이므로 그 사람만 Card에 서명할 수 있습니다. Coach에게 변경을 다시 해 달라고 요청할 수도 있습니다.`,
   version_own_words: (n: number) => `버전 ${n}에는 다른 사람이 Coach에게 쓴 내용이 들어 있어 그 사람만 시험해 볼 수 있습니다. 같은 변경을 Coach에게 직접 요청하세요.`,

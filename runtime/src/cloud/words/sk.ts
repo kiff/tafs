@@ -275,7 +275,6 @@ export const sk: Words = {
   version_card_whose_rules: (n: number) => `Card verzie ${n} sa nedá podpísať: KIFF nevie, ktoré z jej limitov ste chceli vy a ktoré navrhol Coach. Nič nebolo podpísané. Požiadajte Coacha o zmenu znova.`,
   switch_waits_for_yes: (n: number) => `Verzia ${n} čaká na váš súhlas s jej Card. Tento taf nebeží, kým inštaláciu nedokončíte alebo nezrušíte.`,
   switch_cant_go_live: (n: number) => `Verzia ${n} sa takto nedá nainštalovať. Zrušte ju a požiadajte Coacha, aby sa na to pozrel.`,
-  version_is_live: (n) => `Verzia ${n} je nainštalovaná a beží.`,
   switch_refused: (n: number) => `Verzia ${n} sa takto nedá nainštalovať. Nič sa nezmenilo. Požiadajte Coacha, aby sa na to pozrel.`,
   version_agreed_by_another: (n: number) => `Verziu ${n} odsúhlasil niekto iný z vášho účtu, takže jej Card môže podpísať iba táto osoba. Môžete tiež požiadať Coacha, aby zmenu urobil znova.`,
   version_own_words: (n: number) => `Verzia ${n} obsahuje, čo Coachovi napísal niekto iný, takže ju môže vyskúšať len on. Požiadajte Coacha o rovnakú zmenu sami.`,

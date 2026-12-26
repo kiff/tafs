@@ -275,7 +275,6 @@ export const hr: Words = {
   version_card_whose_rules: (n: number) => `Card za verziju ${n} ne može se potpisati: KIFF ne zna koja ste ograničenja tražili vi, a koja je predložio Coach. Ništa nije potpisano. Ponovno zatražite promjenu od Coacha.`,
   switch_waits_for_yes: (n: number) => `Verzija ${n} čeka vaš pristanak na svoju Card. Ovaj taf ne radi dok ne dovršite instalaciju ili je ne otkažete.`,
   switch_cant_go_live: (n: number) => `Verzija ${n} ne može se instalirati ovakva kakva jest. Otkažite je i zamolite Coacha da to pogleda.`,
-  version_is_live: (n) => `Verzija ${n} je instalirana i sada radi.`,
   switch_refused: (n: number) => `Verzija ${n} ne može se instalirati ovakva kakva jest. Ništa nije promijenjeno. Zamolite Coacha da to pogleda.`,
   version_agreed_by_another: (n: number) => `Verziju ${n} dogovorio je netko drugi na vašem računu, pa samo ta osoba može potpisati njezinu Card. Možete i zamoliti Coacha da ponovno napravi promjenu.`,
   version_own_words: (n: number) => `Verzija ${n} sadrži ono što je netko drugi napisao Coachu, pa je samo ta osoba može isprobati. Sami zatražite istu promjenu od Coacha.`,

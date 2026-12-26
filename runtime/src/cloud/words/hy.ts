@@ -270,7 +270,6 @@ export const hy: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor}-ը միացված է · բանալի …{last4}`,
   sheet_disconnect: "Անջատել",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor}-ը միացված է (միայն կարդալ)` : `${vendor}-ը միացված է`),
-  version_is_live: (n: number) => `${n} տարբերակը տեղադրված է և այժմ աշխատում է։`,
   // A taf's hours (triggers.ts), as its page and the line above its Card say them: the days by the language's own names.
   dial_on_schedule: "Ժամանակացույցով",
   dial_every_minutes: (n: number) => `Ամեն ${n} րոպեն մեկ`,

@@ -269,7 +269,6 @@ export const km: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} បានភ្ជាប់ · កូនសោ …{last4}`,
   sheet_disconnect: "ផ្តាច់",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} បានភ្ជាប់ (អានតែប៉ុណ្ណោះ)` : `${vendor} បានភ្ជាប់`),
-  version_is_live: (n: number) => `កំណែ ${n} ត្រូវបានដំឡើង ហើយកំពុងដំណើរការ។`,
   // A taf's hours (triggers.ts), as its page and the line above its Card say them: the days by the language's own names.
   dial_on_schedule: "តាមកាលវិភាគ",
   dial_every_minutes: (n: number) => `រៀងរាល់ ${n} នាទី`,

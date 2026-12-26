@@ -270,7 +270,6 @@ export const tk: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} birikdirildi · açar …{last4}`,
   sheet_disconnect: "Aýyryň",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} birikdirildi (diňe okamak)` : `${vendor} birikdirildi`),
-  version_is_live: (n: number) => `Wersiýa ${n} gurnaldy we häzir işleýär.`,
   // A taf's hours (triggers.ts), as its page and the line above its Card say them: the days by the language's own names.
   dial_on_schedule: "Meýilnama boýunça",
   dial_every_minutes: (n: number) => `Her ${n} minutdan`,

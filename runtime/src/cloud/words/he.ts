@@ -430,7 +430,6 @@ export const he: Partial<Words> = {
   version_card_whose_rules: (n: number) => `אי אפשר לחתום על ה-Card של גרסה ${n}: KIFF לא יודעת אילו מההגבלות שלו ביקשת ואילו Coach הציע. שום דבר לא נחתם. אפשר לבקש שוב מ-Coach את השינוי.`,
   switch_waits_for_yes: (n: number) => `גרסה ${n} ממתינה לאישור שלך ל-Card שלה. ה-taf הזה לא פועל עד שההתקנה תושלם או תבוטל.`,
   switch_cant_go_live: (n: number) => `אי אפשר להתקין את גרסה ${n} כמו שהיא. אפשר לבטל אותה ולבקש מ-Coach לבדוק את זה.`,
-  version_is_live: (n: number) => `גרסה ${n} הותקנה ופועלת עכשיו.`,
   switch_refused: (n: number) => `אי אפשר להתקין את גרסה ${n} כמו שהיא. שום דבר לא השתנה. אפשר לבקש מ-Coach לבדוק את זה.`,
   version_agreed_by_another: (n: number) => `מישהו אחר בחשבון שלך הסכים לגרסה ${n}, ולכן רק אותו אדם יכול לחתום על ה-Card שלה. אפשר גם לבקש מ-Coach לעשות את השינוי שוב.`,
   version_own_words: (n: number) => `גרסה ${n} כוללת את מה שמישהו אחר כתב ל-Coach, ולכן רק מי שכתב יכול לנסות אותה. אפשר לבקש מ-Coach את אותו שינוי בעצמך.`,

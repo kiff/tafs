@@ -270,7 +270,6 @@ export const mk: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} е поврзан · клуч …{last4}`,
   sheet_disconnect: "Прекини ја врската",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} е поврзан (само читање)` : `${vendor} е поврзан`),
-  version_is_live: (n: number) => `Верзијата ${n} е инсталирана и сега работи.`,
   // A taf's hours (triggers.ts), as its page and the line above its Card say them: the days by the language's own names.
   dial_on_schedule: "Според распоред",
   dial_every_minutes: (n: number) => (n === 1 ? "Секоја минута" : `Секои ${n} минути`),

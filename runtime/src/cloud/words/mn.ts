@@ -269,7 +269,6 @@ export const mn: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} холбогдсон · түлхүүр …{last4}`,
   sheet_disconnect: "Салгах",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} холбогдсон (зөвхөн унших)` : `${vendor} холбогдсон`),
-  version_is_live: (n: number) => `${n}-р хувилбар суулгагдаж, одоо ажиллаж байна.`,
   // A taf's hours (triggers.ts), as its page and the line above its Card say them: the days by the language's own names.
   dial_on_schedule: "Хуваарийн дагуу",
   dial_every_minutes: (n: number) => `${n} минут тутам`,

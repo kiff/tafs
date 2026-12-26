@@ -1309,7 +1309,7 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     const coachRun = w.agents.runs.find((r) => r.agent === SETUP)!;
     coachRun.status = "PAUSED";
     const line = (n: number) => ({ at: "2026-10-16T12:00:00.000Z", text: `[taf Refunds version ${n} live] The owner installed version ${n}, which you didn't make; it runs now.`,
-      taf: "Refunds", said: `Version ${n} is live.` });
+      taf: "Refunds", said: `The change to Refunds is on.` });
     await w.coach.append(`${T}#coach-notes#u_ana`, line(2), new Date("2026-10-17T12:00:00Z"));
     expect((await w.send("POST", `/v1/tafs/${SETUP}/steer`, { run: coachRun.id, text: "And the shared one" }, "ana")).status).toBe(200);
     expect(coachRun.steering?.at(-1)?.text).toBe(`[tafs coach lines]\n${line(2).text}\nThe owner says: And the shared one`);
@@ -1318,7 +1318,7 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     await w.coach.append(`${T}#coach-notes#u_ana`, line(3), new Date("2026-10-17T12:00:00Z"));
     coachRun.status = "COMPLETED";
     expect((await w.send("POST", `/v1/tafs/${SETUP}/steer`, { run: coachRun.id, text: "Still there?" }, "ana")).status).toBe(409);
-    expect((await w.send("GET", `/v1/tafs/${SETUP}/conversation`, undefined, "ana")).body.coach_lines).toEqual([{ at: line(3).at, taf: "Refunds", said: "Version 3 is live." }]);
+    expect((await w.send("GET", `/v1/tafs/${SETUP}/conversation`, undefined, "ana")).body.coach_lines).toEqual([{ at: line(3).at, taf: "Refunds", said: "The change to Refunds is on." }]);
   });
 
   it("a run that ends while the owner is away pushes nothing, and its line waits for \"While you were away\" (kiff/tafs#210)", async () => {

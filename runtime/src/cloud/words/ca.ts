@@ -270,7 +270,6 @@ export const ca: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} connectat · clau …{last4}`,
   sheet_disconnect: "Desconnecta",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} està connectat (només lectura)` : `${vendor} està connectat`),
-  version_is_live: (n: number) => `La versió ${n} s'ha instal·lat i ja funciona.`,
   // A taf's hours (triggers.ts), as its page and the line above its Card say them: the days by the language's own names.
   dial_on_schedule: "Segons un horari",
   dial_every_minutes: (n: number) => (n === 1 ? "Cada minut" : `Cada ${n} minuts`),

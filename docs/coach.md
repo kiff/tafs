@@ -974,8 +974,8 @@ unchecked: sites that can't be read, or haven't been read since this began, send
 Once tafs cloud answers with the version, Coach closes in one sentence: the
 version is ready to try, then to install from Versions. An approval carries only its grant and draft: its words are planque's and KIFF's, never Coach's.
 When the owner installs a version, tafs cloud tells the owner's Coach (`[taf <name> version N
-live]`): the app shows "Version N is live." in Coach's chat at once, in the language of the app that
-installed it, and Coach reads it on its next turn. For a version Coach made, Coach ends the improvement's plan. Any other install says
+live]`): the app shows "The change to {taf} is on." in Coach's chat at once, in the language of the app that
+installed it and with no version's number, and Coach reads its own line, with the number, on its next turn. For a version Coach made, Coach ends the improvement's plan. Any other install says
 which version it is, with that version's own note: an Upgrade's, a dial's, or going back. That way
 Coach never reads the last version it made as the one that runs. A message written to Coach's
 run while it is at work (a steer) carries these lines too, so they don't wait for the run to end.

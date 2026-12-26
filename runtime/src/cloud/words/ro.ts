@@ -275,7 +275,6 @@ export const ro: Words = {
   version_card_whose_rules: (n: number) => `Cardul versiunii ${n} nu poate fi semnat: KIFF nu știe care dintre limite le-ați cerut dumneavoastră și care au fost sugerate de Coach. Nu a fost semnat nimic. Cereți-i din nou lui Coach modificarea.`,
   switch_waits_for_yes: (n: number) => `Versiunea ${n} așteaptă acordul dumneavoastră pentru Cardul ei. Acest taf nu funcționează până când finalizați sau anulați instalarea.`,
   switch_cant_go_live: (n: number) => `Versiunea ${n} nu poate fi instalată așa cum este. Anulați-o și cereți-i lui Coach să verifice.`,
-  version_is_live: (n) => `Versiunea ${n} este instalată și funcționează acum.`,
   switch_refused: (n: number) => `Versiunea ${n} nu poate fi instalată așa cum este. Nu s-a schimbat nimic. Cereți-i lui Coach să verifice.`,
   version_agreed_by_another: (n: number) => `Versiunea ${n} a fost convenită de altcineva din contul dvs., așa că numai acea persoană îi poate semna Cardul. Îi puteți cere și lui Coach să facă din nou modificarea.`,
   version_own_words: (n: number) => `Versiunea ${n} conține ce i-a scris altcineva lui Coach, așa că doar acea persoană o poate încerca. Cereți-i lui Coach aceeași modificare.`,

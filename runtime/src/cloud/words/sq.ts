@@ -270,7 +270,6 @@ export const sq: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} u lidh · çelësi …{last4}`,
   sheet_disconnect: "Shkëputni",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} u lidh (vetëm lexim)` : `${vendor} u lidh`),
-  version_is_live: (n: number) => `Versioni ${n} u instalua dhe tani punon.`,
   // A taf's hours (triggers.ts), as its page and the line above its Card say them: the days by the language's own names.
   dial_on_schedule: "Sipas orarit",
   dial_every_minutes: (n: number) => (n === 1 ? "Çdo minutë" : `Çdo ${n} minuta`),

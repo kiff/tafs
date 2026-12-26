@@ -8042,7 +8042,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const live = (await lines()).at(-1)!;
     expect(live.text).toContain(`[taf Rae version ${n} live]`);
     expect(live.text).toContain(JSON.stringify([{ type: "app_event", taf_id: RAE, version: n, trigger: "trg_event_1" }, { type: "app_event", taf_id: RAE, version: n, trigger: "trg_event_2" }]));
-    expect(live.said).toBe(`Version ${n} is live.`);
+    expect(live.said).toBe("The change to Rae is on.");
     // A newer dial change shown with ?version= still says what the live version waits for.
     const next = await go("PUT", `/v1/tafs/${RAE}/knob`, { wakes: [hub], results: ["app"] });
     expect((await go("GET", `/v1/tafs/${RAE}/knob`, undefined, `version=${next.body.version}`)).body.waits_on_owner).toEqual(both);
@@ -8058,9 +8058,10 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(heard.said).toBeUndefined();
   });
 
-  // Coach's chat, all in German, closed an improvement with "Version 2 is live.".
-  it("says a version is live in the language of whoever put it live, and Coach's own line stays as it was", async () => {
-    for (const [lang, said] of [["de", "Version 2 ist jetzt installiert."], ["fr", "La version 2 est installée et fonctionne."], ["en", "Version 2 is live."]] as const) {
+  // Coach's chat, all in German, closed an improvement with "Version 2 is live.": in English, and with a number that a
+  // person who had just started a new conversation couldn't place.
+  it("says a change is on, by the taf's name, in the language of whoever put it on, and Coach's own line stays as it was", async () => {
+    for (const [lang, said] of [["de", "Die Änderung an Rae ist aktiv."], ["fr", "La modification de Rae est activée."], ["en", "The change to Rae is on."]] as const) {
       const w = twoVersions();
       w.agents.versions.set(`t_acme|${RAE}`, []);
       const coach = memoryCoach(() => w.now);
@@ -11960,14 +11961,14 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(await send(`/v1/tafs/${RAE}/versions/${n}/live`)).toEqual({ live: n });
     const said = await lines();
     expect(said).toHaveLength(1);
-    expect(said[0]).toMatchObject({ taf: "Rae", said: `Version ${n} is live.` });
+    expect(said[0]).toMatchObject({ taf: "Rae", said: "The change to Rae is on." });
     expect(said[0]!.text).toBe(`[taf Rae version ${n} live] The owner installed version ${n}, the one you made; it runs now. It does: "Offers a free month to customers who cancel."`);
     // Version 1 wasn't Coach's: going back says so, with that version's own note, so Coach never reads the last one it made as live.
     w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.n === 1)!.note = "Its rules were updated";
     expect(await send(`/v1/tafs/${RAE}/versions/1/live`)).toEqual({ live: 1 });
     const back = await lines();
     expect(back).toHaveLength(2);
-    expect(back[1]).toMatchObject({ taf: "Rae", said: "Version 1 is live." });
+    expect(back[1]).toMatchObject({ taf: "Rae", said: "The change to Rae is on." });
     expect(back[1]!.text).toBe(`[taf Rae version 1 live] The owner installed version 1, which you didn't make (its note: "Its rules were updated"); it runs now.`);
   });
 

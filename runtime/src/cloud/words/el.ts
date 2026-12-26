@@ -269,7 +269,6 @@ export const el: Partial<Words> = {
   sheet_receipt: (vendor: string) => `Το ${vendor} συνδέθηκε · κλειδί …{last4}`,
   sheet_disconnect: "Αποσύνδεση",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `Το ${vendor} είναι συνδεδεμένο (μόνο ανάγνωση)` : `Το ${vendor} είναι συνδεδεμένο`),
-  version_is_live: (n: number) => `Η έκδοση ${n} εγκαταστάθηκε και λειτουργεί τώρα.`,
   // A taf's hours (triggers.ts), as its page and the line above its Card say them: the days by the language's own names.
   dial_on_schedule: "Με πρόγραμμα",
   dial_every_minutes: (n: number) => (n === 1 ? "Κάθε λεπτό" : `Κάθε ${n} λεπτά`),

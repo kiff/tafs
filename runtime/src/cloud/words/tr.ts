@@ -275,7 +275,6 @@ export const tr: Words = {
   version_card_whose_rules: (n: number) => `${n}. sürümün Card'ı imzalanamıyor: KIFF hangi sınırları sizin istediğinizi, hangilerini Coach'un önerdiğini bilemiyor. Hiçbir şey imzalanmadı. Değişikliği Coach'tan yeniden isteyin.`,
   switch_waits_for_yes: (n: number) => `${n}. sürüm, Card'ı için onayınızı bekliyor. Yüklemeyi bitirene ya da iptal edene kadar bu taf çalışmaz.`,
   switch_cant_go_live: (n: number) => `${n}. sürüm bu hâliyle yüklenemiyor. İptal edin ve Coach'tan buna bakmasını isteyin.`,
-  version_is_live: (n) => `${n}. sürüm yüklendi ve şu anda çalışıyor.`,
   switch_refused: (n: number) => `${n}. sürüm bu hâliyle yüklenemiyor. Hiçbir şey değişmedi. Coach'tan buna bakmasını isteyin.`,
   version_agreed_by_another: (n: number) => `${n}. sürümü hesabınızdaki başka biri kabul etti, bu yüzden Card'ını yalnızca o imzalayabilir. Coach'tan değişikliği yeniden yapmasını da isteyebilirsiniz.`,
   version_own_words: (n: number) => `${n}. sürüm başka birinin Coach'a yazdıklarını içeriyor, bu yüzden onu yalnızca o kişi deneyebilir. Aynı değişikliği Coach'tan kendiniz isteyin.`,

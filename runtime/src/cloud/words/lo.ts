@@ -269,7 +269,6 @@ export const lo: Partial<Words> = {
   sheet_receipt: (vendor: string) => `ເຊື່ອມຕໍ່ ${vendor} ແລ້ວ · ກະແຈ …{last4}`,
   sheet_disconnect: "ຕັດການເຊື່ອມຕໍ່",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} ເຊື່ອມຕໍ່ແລ້ວ (ອ່ານຢ່າງດຽວ)` : `${vendor} ເຊື່ອມຕໍ່ແລ້ວ`),
-  version_is_live: (n: number) => `ເວີຊັນ ${n} ຖືກຕິດຕັ້ງແລ້ວ ແລະ ກຳລັງເຮັດວຽກ.`,
   // A taf's hours (triggers.ts), as its page and the line above its Card say them: the days by the language's own names.
   dial_on_schedule: "ຕາມກຳນົດເວລາ",
   dial_every_minutes: (n: number) => `ທຸກ ${n} ນາທີ`,

@@ -269,7 +269,6 @@ export const hi: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} जुड़ा · कुंजी …{last4}`,
   sheet_disconnect: "डिस्कनेक्ट करें",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} जुड़ा है (केवल पढ़ना)` : `${vendor} जुड़ा है`),
-  version_is_live: (n: number) => `संस्करण ${n} इंस्टॉल हो गया है और अब चल रहा है।`,
   // A taf's hours (triggers.ts), as its page and the line above its Card say them: the days by the language's own names.
   dial_on_schedule: "समय-सारिणी के अनुसार",
   dial_every_minutes: (n: number) => `हर ${n} मिनट में`,

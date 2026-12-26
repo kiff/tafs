@@ -269,7 +269,6 @@ export const ka: Partial<Words> = {
   sheet_receipt: (vendor: string) => `${vendor} დაკავშირებულია · გასაღები …{last4}`,
   sheet_disconnect: "გათიშვა",
   sheet_done: (vendor: string, readOnly: boolean) => (readOnly ? `${vendor} დაკავშირებულია (მხოლოდ წაკითხვა)` : `${vendor} დაკავშირებულია`),
-  version_is_live: (n: number) => `ვერსია ${n} დაინსტალირდა და ახლა მუშაობს.`,
   // A taf's hours (triggers.ts), as its page and the line above its Card say them: the days by the language's own names.
   dial_on_schedule: "განრიგით",
   dial_every_minutes: (n: number) => `ყოველ ${n} წუთში`,

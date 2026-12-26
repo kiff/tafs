@@ -282,7 +282,6 @@ export const nl: Words = {
   version_card_whose_rules: (n: number) => `De Card van versie ${n} kan niet worden ondertekend: KIFF weet niet welke limieten jij wilde en welke Coach heeft voorgesteld. Er is niets ondertekend. Je kunt Coach vragen de wijziging opnieuw te maken.`,
   switch_waits_for_yes: (n: number) => `Versie ${n} wacht op je akkoord voor zijn Card. Dit taf draait niet tot je de installatie afrondt of annuleert.`,
   switch_cant_go_live: (n: number) => `Versie ${n} kan zo niet worden geïnstalleerd. Annuleer hem. Je kunt Coach vragen ernaar te kijken.`,
-  version_is_live: (n) => `Versie ${n} is geïnstalleerd en draait nu.`,
   switch_refused: (n: number) => `Versie ${n} kan zo niet worden geïnstalleerd. Er is niets veranderd. Je kunt Coach vragen ernaar te kijken.`,
   version_agreed_by_another: (n: number) => `Versie ${n} is afgesproken door iemand anders in je account, dus alleen die persoon kan de Card ervan ondertekenen. Je kunt ook Coach vragen de wijziging opnieuw te maken.`,
   version_own_words: (n: number) => `Versie ${n} bevat wat iemand anders aan Coach schreef, dus alleen die persoon kan hem proberen. Je kunt Coach zelf om dezelfde wijziging vragen.`,

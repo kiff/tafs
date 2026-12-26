@@ -275,7 +275,6 @@ export const lv: Words = {
   version_card_whose_rules: (n: number) => `Versijas ${n} Card nevar parakstīt: KIFF nezina, kurus tās ierobežojumus prasīji tu un kurus ieteica Coach. Nekas netika parakstīts. Palūdz Coach šīs izmaiņas vēlreiz.`,
   switch_waits_for_yes: (n: number) => `Versija ${n} gaida tavu piekrišanu savai Card. Šis taf nedarbojas, kamēr nepabeidz instalēšanu vai to neatcel.`,
   switch_cant_go_live: (n: number) => `Versiju ${n} šādā veidā nevar instalēt. Atcel to un palūdz Coach to apskatīt.`,
-  version_is_live: (n) => `Versija ${n} ir instalēta un darbojas.`,
   switch_refused: (n: number) => `Versiju ${n} šādā veidā nevar instalēt. Nekas nav mainīts. Palūdz Coach to apskatīt.`,
   version_agreed_by_another: (n: number) => `Par versiju ${n} vienojās kāds cits tavā kontā, tāpēc tikai šis cilvēks var parakstīt tās Card. Vari arī palūgt Coach veikt izmaiņas vēlreiz.`,
   version_own_words: (n: number) => `Versijā ${n} ir tas, ko Coach rakstīja kāds cits, tāpēc to var izmēģināt tikai šis cilvēks. Palūdz Coach tās pašas izmaiņas.`,
