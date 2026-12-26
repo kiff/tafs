@@ -6582,27 +6582,6 @@ describe("a change to a taf that runs, above its yes", () => {
     w.agents.api.getVersion = real;
     expect((await go("POST", `versions/${n}/live`)).status).toBe(200);
   });
-
-  // What KIFF really sends of a draft that raises a limit (contracts/kiff-agent-draft-from-hold.json, from kiff/cloud).
-  it("marks what KIFF finds wider in its Card, in the flat words as in the groups", async () => {
-    const real = JSON.parse(readFileSync(new URL("../../contracts/kiff-agent-draft-from-hold.json", import.meta.url), "utf8")).answer as { status: string; created_at: string; widens: Array<{ words: string }> };
-    expect(real.status).toBe("draft");
-    const { w, at, draws } = runs();
-    w.now = new Date(real.created_at);
-    at([1, true], [2, false, { draft: "drf_v2" }]);
-    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, knobs: { 2: HOURS } } as never);
-    w.account.drafts = { drf_v2: real };
-    const d = await draws(), line = `More than before · ${real.widens[0]!.words}`;
-    expect(d.words[0]).toBe("A change to Rae");
-    expect(d.words).toContain(line);
-    expect(d.groups[0]!.what).toContain(line);
-    expect(d.words).not.toContain("What it's allowed to do doesn't change.");
-    // KIFF calls it wider and says nothing of how, or can't be read: not known to be the same.
-    for (const drafts of [{ drf_v2: { ...real, widens: undefined } }, { drf_v2: { ...real, widens: "?" } }, {}]) {
-      w.account.drafts = drafts as never;
-      expect(await draws(), JSON.stringify(drafts).slice(0, 40)).toMatchObject({ unchecked: true });
-    }
-  });
 });
 
 describe("a taf's versions (kiff/tafs#107)", () => {
@@ -11736,7 +11715,10 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const said = answer() as { answer?: { failed?: string } } | undefined;
     expect(said?.answer?.failed).toMatch(/^Fix this and show the result again: /);
     expect(said?.answer?.failed).toContain("improves");
-    expect(said?.answer?.failed).toContain("taf_dial");
+    // The change that taf_dial drafts has its yes on its card: Coach isn't sent to an install call for it.
+    expect(said?.answer?.failed).toContain("changes with taf_dial, whose answer names the card to show: the owner's yes on it installs it.");
+    expect(said?.answer?.failed).toContain("only once that version is live.");
+    expect(said?.answer?.failed).not.toContain("version_install");
   });
 
   // A taf whose creation time can't be read isn't taken for this run's own: it's refused the same way, never answered
@@ -13633,12 +13615,12 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,halting@3,the-mission@6,the-tafs@8`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,halting@3,the-mission@6,the-tafs@9`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,halting@3,the-mission@6,the-tafs@8`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,halting@3,the-mission@6,the-tafs@9`);
     // An improvement of a taf that works on websites brings the browser setup's rules, read from tafs cloud's record.
     const raeHeld = w.tafs.held.get(`t_acme#${RAE}`)!;
     // An account with another taf on websites has the skill too, on an improvement and on a new conversation, where a hosted
@@ -13655,7 +13637,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
     w.tafs.held.set(`t_acme#${RAE}`, { ...raeHeld, browse: { way: "chrome", reason: "occasional" } });
     await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add a second shop" } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@40,cards-and-holds@4,halting@3,the-mission@6,the-tafs@8`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@40,cards-and-holds@4,halting@3,the-mission@6,the-tafs@9`);
     // A new conversation on an account whose taf works on websites has the skill too, whatever its words name.
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: `can ${RAE} visit another shop?`, new_chat: true } });
     expect(w.agents.calls.at(-1)).toContain("a-browser-taf@40");
@@ -14129,25 +14111,25 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The tool's own answer (here KIFF's refusal of the permit's read, which the fake doesn't serve) is untouched.
     const a = await coachTool("tafs_state", {}, callOf, deps).catch((e: Error) => ({ error: e.message }));
     expect(JSON.stringify(a)).not.toContain("Skill");
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@8"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@9"]);
     // Again, and another tool of the same skill: nothing more is added.
     await coachTool("tafs_state", {}, callOf, deps).catch(() => undefined);
     await coachTool("taf_run", { taf: RAE }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@8"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@9"]);
     expect(w.agents.calls.slice(before).filter((c) => c.startsWith("addSessionSkills")).length).toBe(1);
     // A second skill joins in the definition's order; a tool with no procedure, or a vendor's, adds none.
     await coachTool("taf_dial", { taf: RAE }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@8", "the-dial@20"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@9", "the-dial@21"]);
     await coachTool("stripe_refund_k3f9", {}, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@8", "the-dial@20"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@9", "the-dial@21"]);
     // kiff/agents failing the add leaves the tool's answer as it is, and the skill isn't marked loaded: the
     // next call adds it.
     w.agents.fail.set("addSessionSkills", new AgentsError(503, "down"));
     const b = await coachTool("taf_pause", { taf: RAE, on: false }, callOf, deps).catch((e: Error) => ({ error: e.message }));
     expect(JSON.stringify(b)).not.toContain("Skill");
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@8", "the-dial@20"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@9", "the-dial@21"]);
     await coachTool("taf_pause", { taf: RAE, on: false }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@8", "the-dial@20", "halting@3"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@9", "the-dial@21", "halting@3"]);
   });
 
   it("shows what a Coach conversation cost, summed from kiff/agents' usage events", async () => {
@@ -14180,7 +14162,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const r = await call(w, "POST", "/v1/setup/check-call", { token: "ana", body: { proposal: "p_1" } });
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({ setup: COACH, new_session: true });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,did-this-happen@1,halting@3,the-tafs@8`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,did-this-happen@1,halting@3,the-tafs@9`);
     const input = (w.agents.events.get(r.body.session)?.[0]?.body as { text: string }).text;
     expect(input.startsWith("[did this happen p_1]\n")).toBe(true);
     expect(input).toContain("KIFF's record of the call, as data:\n- The call: Refund a payment, at Stripe, 400.00 EUR, on payment pi_1, sent today 10:14.");
@@ -17980,6 +17962,41 @@ describe("Coach's improve builds on the newest version", () => {
       w.agents.api.getVersion = async () => { throw new AgentsError(503, "down"); };
       expect(await card("en")).toBe(`A change to Rae\n${wordsIn("en").knob_change_unchecked}\n\n${REWRITTEN.note}`);
       expect(await yes()).toMatchObject({ status: 503, body: { code: "change_unread" } });
+    });
+
+    // What KIFF really sends of a draft that raises a limit (contracts/kiff-agent-draft-from-hold.json, from kiff/cloud).
+    it("says what KIFF finds wider in its Card on Coach's card, with new hours or none, and puts no yes there: no app signs a Card on it", async () => {
+      const real = JSON.parse(readFileSync(new URL("../../contracts/kiff-agent-draft-from-hold.json", import.meta.url), "utf8")).answer as { status: string; created_at: string; widens: Array<{ words: string }> };
+      expect(real.status).toBe("draft");
+      const { w, deps, run, result, note, read, answer } = await withNewer();
+      await read();
+      result(REWRITTEN);
+      const stored = w.agents.runs.find((r) => r.id === run.id)!;
+      w.agents.show(stored, stored.requirements![0]!.input as Record<string, unknown>);
+      await note();
+      const n = answer()!.answer.version!, key = `t_acme#${RAE}`, taf = w.tafs.held.get(key)!;
+      w.now = new Date(real.created_at);
+      w.account.drafts = { drf_v2: real };
+      const drawn = async () => ((await call(w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", query: "can=change_card", headers: { "Accept-Language": "en" }, deps })).body.components as Array<{ component: { id: string; type: string; taf?: { note: string } } }>).map((c) => c.component);
+      const pending = async () => (await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana", deps })).body;
+      // With no Card of its own its yes is on its card.
+      expect((await drawn()).find((c) => c.id === `knob-v${n}`)).toMatchObject({ type: "knob" });
+      for (const knobs of [undefined, { [n]: { wakes: [{ kind: "schedule", form: "weekdays", at: "10:00" }], busy: "skip", results: ["door_reply"] } }]) {
+        w.tafs.held.set(key, { ...taf, draftBy: { [n]: "drf_v2" }, ...(knobs ? { knobs } : {}) } as never);
+        const card = (await drawn()).find((c) => c.id === "v")!;
+        expect(card, JSON.stringify(knobs)).toMatchObject({ type: "result" });
+        expect(card.taf!.note).toContain(`More than before · ${real.widens[0]!.words}`);
+        expect(card.taf!.note).not.toContain("What it's allowed to do doesn't change.");
+        const dial = await pending();
+        // The change made before it still has its own yes; this one has none.
+        expect([dial.draft?.version, dial.pending?.version]).not.toContain(n);
+        // KIFF calls it wider and says nothing of how, or can't be read: not known to be the same.
+        for (const drafts of [{ drf_v2: { ...real, widens: undefined } }, { drf_v2: { ...real, widens: "?" } }, {}]) {
+          w.account.drafts = drafts as never;
+          expect((await drawn()).find((c) => c.id === "v")!.taf!.note, JSON.stringify(drafts).slice(0, 40)).toContain(wordsIn("en").knob_change_unchecked);
+        }
+        w.account.drafts = { drf_v2: real };
+      }
     });
 
     describe("a version that waits has its yes on its own card, whatever it changes", () => {

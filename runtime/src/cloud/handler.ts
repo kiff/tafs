@@ -5777,13 +5777,15 @@ function putsBack(taf: Taf, versions: AgentVersion[] | undefined, n: number): bo
 /**
  * Whether a version waits for its person's yes, whatever it changes: newer than the one that runs, never installed, not
  * turned down. One that does what the live one does, by its dial alone, waits for nothing. A version of a taf that runs
- * whose Cards have to be signed as well is taken from its Versions, where they're read first, unless its dial changes too.
+ * whose Cards have to be signed as well is taken from its Versions, where they're read first, its new hours with it: the
+ * apps sign no Card on a change's card, so a yes there would install nothing.
  */
 function waitsForYes(taf: Taf, versions: AgentVersion[] | undefined, n: number): boolean {
   const live = versions?.find((v) => v.live)?.n, v = versions?.find((x) => x.n === n), dial = taf.knobs?.[String(n)];
   if (taf.withdrawn?.includes(n) || (live !== undefined && n <= live) || (v && ranBefore(taf, v))) return false;
+  if (live !== undefined && v && versionDraft(taf, v)) return false;
   if (dial && !dial.kept && !sameDial(dial, live !== undefined ? taf.knobs![String(live)] : undefined)) return true;
-  return live !== undefined && !!v && !versionDraft(taf, v) && !dialAlone(taf, n);
+  return live !== undefined && !!v && !dialAlone(taf, n);
 }
 
 /**
@@ -5798,7 +5800,7 @@ function pendingVersion(taf: Taf, versions: AgentVersion[] | undefined): number 
 
 /** What Coach does with a version whose yes is on its card: shows the card. Nothing of Coach's installs it, so no call of its own waits beside it. */
 const showItsCard = (taf: Taf, n: number) => `show {type: "knob", version: ${n}, taf_id: "${taf.id}"}: its yes is on that card, and installs it. ` +
-  "Call nothing more for it: tafs tells you once it's live, and names any card still to show";
+  "That yes is all it takes: call nothing more for it, and ask them to open or allow nothing. tafs tells you once it's live, and names any card still to show";
 
 /** What Coach does with a version that puts back what runs: nothing, and it says which changes wait no more. */
 function runsSoAlready(taf: Taf, versions: AgentVersion[], n: number): string {
@@ -19611,7 +19613,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
   // Only a taf made at or after this run's start is its own; one whose time can't be read is treated as made before.
   const madeAt = made ? Date.parse(made.created) : NaN;
   if (made && !(madeAt >= Date.parse(r.created))) {
-    return sentBack(r.id, "made_before", `${made.name} was set up before this conversation, so a new taf's result can't change it: show it as an improvement (taf.improves: "${made.id}"), with its new hour in it when that changes (taf.once or taf.cron). Its check, or more than one timetable, changes with taf_dial, then version_install. Tell the owner that either holds only once that version is installed.`);
+    return sentBack(r.id, "made_before", `${made.name} was set up before this conversation, so a new taf's result can't change it: show it as an improvement (taf.improves: "${made.id}"), with its new hour in it when that changes (taf.once or taf.cron). Its check, or more than one timetable, changes with taf_dial, whose answer names the card to show: the owner's yes on it installs it. Tell the owner that either holds only once that version is live.`);
   }
   if (made) return madeOutcome(made);
   // A tool its connections say sends outside the company is named in disclose (gap 14), whatever Coach remembered.
