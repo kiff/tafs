@@ -978,7 +978,10 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 const ROUTE_WORDS = new Set(("v1 actions account ai alerts answer apps archive archived attachments calls chats coach components connect continue conversation drive " +
   "activity api delete deletions deliveries doors door email whatsapp ended estimate events follow-ups halt holds home improve install jobs keys kiff knob knocks live mcp " +
   "logos gallery recipes memory messages time-zones pause push requests results resume run runs send setup steer stop stream switch switching tafs trial trials try " +
-  "unarchive usage versions work webhooks app words test record cases receipts brief decisions later files download ready planque pictures hands kiff-deletion erase voice redeem session check end consent").split(" "));
+  "unarchive usage versions work webhooks app words test record cases receipts brief decisions later files download ready planque pictures hands kiff-deletion erase voice redeem session check end consent " +
+  "ai-consent allow approval asks available balance brand business buying calendar call check-call choices chromes claim coach-waiting connections credits credits.csv " +
+  "data-export days discard disconnect-check drafts export gpc grants handling held-sign-in hosted inbox items log logo me missions needs-you notice page-consent phone " +
+  "places preview promise removal replies report sections set-aside setting-up sheet sign-in skip subscriptions suggestions time-zone turns upgrade-seen watch welcome").split(" "));
 
 /**
  * One line per request, so a check can be confirmed from tafs cloud's own logs: the method, the route
@@ -992,9 +995,9 @@ export function logRequest(event: HTTPEvent, status: number, ms: number, code?: 
   console.log(JSON.stringify(line));
 }
 
-/** A call's route, with every part that isn't one of tafs cloud's fixed words masked. */
+/** A call's route, with every part that isn't one of tafs cloud's fixed words masked, and a note's name whatever it is. */
 function maskedRoute(event: HTTPEvent): string {
-  return event.rawPath.split("/").map((p) => (p === "" || ROUTE_WORDS.has(p) ? p : ":x")).join("/");
+  return event.rawPath.split("/").map((p, i, all) => (p === "" || (ROUTE_WORDS.has(p) && all[i - 1] !== "memory") ? p : ":x")).join("/");
 }
 
 /** A 5xx answer's typed code, when it has one: an identifier, never words. */
