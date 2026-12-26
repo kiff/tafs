@@ -110,13 +110,13 @@ test("a city typed key by key: the page's suggestions are read after the keys, a
   assert.match(r.page.text, /Pick-up points in Lyon/);
 });
 
-test("an unsubscribe form of one button and a hidden field: its submit gets no form mark, must say it submits, and then goes", { skip }, async () => {
+test("an unsubscribe form of one button and a hidden field: its submit says its site alone, must say it submits, and then goes there", { skip }, async () => {
   const run = newRun("unsubscribe");
   asked.length = 0;
   const p = await open(run, "/newsletter");
   const stop = the(p, "Stop the weekly email", "controls");
   assert.equal(stop.submits, true, "a form's own submit");
-  assert.equal(stop.form ?? null, null, "a GET that shows no field to type in gets no mark");
+  assert.deepEqual(stop.form, { host: new URL(h.sites.url("shop.test")).origin }, "a GET that shows no field to type in says its site alone");
   let r = await act(run, p, { kind: "click", ref: stop.ref, label: stop.label });
   assert.equal(r.ok, false, JSON.stringify(r).slice(0, 300));
   assert.equal(r.error.code, "label_mismatch", JSON.stringify(r.error));
@@ -124,7 +124,7 @@ test("an unsubscribe form of one button and a hidden field: its submit gets no f
   assert.equal(r.ok, false, JSON.stringify(r).slice(0, 300));
   assert.equal(r.error.code, "form_mismatch", JSON.stringify(r.error));
   assert.deepEqual(got("/unsubscribe"), [], "nothing went before the step said it submits");
-  r = await act(run, p, { kind: "click", ref: stop.ref, label: stop.label, submits: true });
+  r = await act(run, p, { kind: "click", ref: stop.ref, label: stop.label, submits: true, form: stop.form });
   assert.equal(r.ok, true, JSON.stringify(r.error));
   assert.deepEqual(got("/unsubscribe"), ["GET shop.test /unsubscribe?u=77"]);
   assert.match(r.page.text, /No more weekly email for 77/);

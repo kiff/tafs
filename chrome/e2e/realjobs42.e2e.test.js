@@ -418,7 +418,8 @@ test(
   async () => {
     const { p } = await go("teeswap", "/t-shirt-swap");
     assert.deepEqual(the(p, "Add the T-shirt", "controls").form, { host: new URL(h.sites.url("shop.test")).origin });
-    assert.equal(the(p, "Large", "fields").form, undefined);
+    // Enter on a choice sends the form too, so the field says the same.
+    assert.deepEqual(the(p, "Large", "fields").form, { host: new URL(h.sites.url("shop.test")).origin });
   },
 );
 
