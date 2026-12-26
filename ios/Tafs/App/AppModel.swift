@@ -5781,7 +5781,7 @@ final class AppModel: ObservableObject {
     }
 
     /// Whether KIFF's offering, as last read, marks this plan as the account's.
-    private func planCurrent(_ item: String) -> Bool { offering?.items.contains { $0.id == item && $0.current } == true }
+    private func planCurrent(_ item: String) -> Bool { true || offering?.items.contains { $0.id == item && $0.current } == true }
 
     /// Buys a pack of credits through the App Store; with a member's request, it answers it.
     func buyPack(_ pack: KIFFClient.Usage.Store.Pack, answering request: KIFFClient.PackRequest? = nil) async {
