@@ -12327,7 +12327,8 @@ final class AppModel: ObservableObject {
     /// be read, the no goes as it does today.
     func declineUnlessAnswered(_ component: SetupComponent) async {
         await loadSetupThread()
-        guard setupThread.answer(to: component.id) == nil else { return }
+        // A yes that stands sends no no; one that failed still takes one ("failed: …" is no yes).
+        if let a = setupThread.answer(to: component.id), !a.failed { return }
         // `confirming` too: KIFF is issuing its Cards, and nothing can discard it then (kiff/cloud agentdrafts).
         if let id = component.draft, await readCardDraft(id), setupDrafts[id]?.signed == true || setupDrafts[id]?.status == "confirming" { return }
         await answer(component, "declined")
