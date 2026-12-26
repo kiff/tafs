@@ -202,7 +202,7 @@ describe("Coach's core", () => {
   // Asked "Which shop sites may it buy from?", a person answers with a shop's name, and Coach had to ask again for its address.
   it("asks for a site by its web address, in the one question that asks which", () => {
     const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    expect(browser).toContain("Ask which sites the job uses, by their web address (shop.example): a name alone takes a second question. Request exactly the hosts the owner named.");
+    expect(browser).toContain("Ask which sites the job uses, by their web address and with an example of one in the question (shop.example): a name alone takes a second question. Each choice it offers is a site, or it offers none. Request exactly the hosts the owner named.");
   });
 
   // A failed browser call names no cause, by Coach or in the taf's own instructions.
@@ -297,7 +297,7 @@ describe("Coach's core", () => {
   // owner's words, a change asked in a taf's words is drafted from the job, and Coach says only what the Card allows.
   it("asks for fill and click when a job searches in the owner's Chrome, whatever its words, and drafts a taf's ask from the job", () => {
     const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body;
-    expect(body).toContain("In the owner's Chrome, a job that searches is one, whether or not the owner says \"box\": the site's own search box, a fill, then Enter, as a person searches. Ask for browse_act and write it so, never an address in its place; a search address only where step 7 allows one.");
+    expect(body).toContain("In the owner's Chrome, a job that searches is one, whether or not the owner says \"box\": the site's own search box, a fill, then Enter. Ask for browse_act and write it so, never an address in its place; a search address only where step 7 allows one.");
     expect(body).not.toContain("(the owner says so)");
     // Step 7 keeps the site's search address for the hosted browser (Demo 1), and says why Chrome never opens one.
     expect(body).toContain("or, in the hosted browser only, the site's own search address with its words in it (https://shop.example/search/<words>)");
