@@ -8030,6 +8030,9 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const second = await w.agents.api.startRun("t_acme", SETUP, "And new contacts", ana);
     w.agents.ask(w.agents.runs.find((r) => r.id === second.id)!, { type: "app_event", id: "ev_contact", taf_id: RAE, version: n, trigger: "trg_event_2" });
     const answers = () => w.agents.calls.filter((c) => c.startsWith("answerCard"));
+    w.phones.push(...["ana-1", "ana-2", "bo"].map((token) => ({ token, environment: "production" as const, subject: token === "bo" ? "u_bo" : "u_ana", answers: true, at: "" })));
+    /** The phones that heard, since the last look, that something ended in Ana's chat with Coach. */
+    const heard = () => w.pushed.splice(0).filter((p) => p.n.payload.taf_id === SETUP).map((p) => p.token);
     w.agents.calls.length = 0;
     // Before the dial's approval is recorded, a person's approved is refused and nothing is answered.
     const early = await call(w, "POST", `/v1/tafs/${SETUP}/components/ev_deal/answer`, { token: "ana", body: { answer: "approved" } });
@@ -8038,6 +8041,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     // The approval recorded, from whichever screen: that stop's card is answered approved as Ana, the other one waits.
     expect((await call(w, "POST", `/v1/tafs/${RAE}/knob/subscriptions`, { token: "ana", body: { trigger: "trg_event_1", subscription: "sub_1", version: n } })).status).toBe(200);
     expect(answers()).toEqual([`answerCard ${SETUP} ${first.id} ev_deal "approved"`]);
+    expect(heard()).toEqual(["ana-1", "ana-2"]);
     // An app that still answers approved after the sheet is answered as done, never a 409.
     w.agents.calls.length = 0;
     const late = await call(w, "POST", `/v1/tafs/${SETUP}/components/ev_deal/answer`, { token: "ana", body: { answer: "approved" } });
@@ -8047,10 +8051,17 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     w.agents.calls.length = 0;
     expect((await call(w, "POST", `/v1/tafs/${RAE}/knob/subscriptions`, { token: "ana", body: { trigger: "trg_event_1", subscription: "sub_1", version: n } })).status).toBe(200);
     expect(answers()).toEqual([]);
+    expect(heard()).toEqual([]);
     // Not now stays the person's own answer.
     const no = await call(w, "POST", `/v1/tafs/${SETUP}/components/ev_contact/answer`, { token: "ana", body: { answer: "declined" } });
     expect(no.status).toBe(200);
     expect(answers()).toEqual([`answerCard ${SETUP} ${second.id} ev_contact "declined"`]);
+    expect(heard()).toEqual(["ana-1", "ana-2"]);
+    // The first stop's card shown again after its approval: the app's approved ends it, and her phones hear that too.
+    const third = await w.agents.api.startRun("t_acme", SETUP, "Show me the deals again", ana);
+    w.agents.ask(w.agents.runs.find((r) => r.id === third.id)!, { type: "app_event", id: "ev_again", taf_id: RAE, version: n, trigger: "trg_event_1" });
+    expect((await call(w, "POST", `/v1/tafs/${SETUP}/components/ev_again/answer`, { token: "ana", body: { answer: "approved" } })).status).toBe(200);
+    expect(heard()).toEqual(["ana-1", "ana-2"]);
   });
 
   it("records the approval even when Coach's card can't be answered", async () => {
@@ -8112,7 +8123,8 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const live = (await lines()).at(-1)!;
     expect(live.text).toContain(`[taf Rae version ${n} live]`);
     expect(live.text).toContain(JSON.stringify([{ type: "app_event", taf_id: RAE, version: n, trigger: "trg_event_1" }, { type: "app_event", taf_id: RAE, version: n, trigger: "trg_event_2" }]));
-    expect(live.said).toBe("The change to Rae is on.");
+    // Set on its page, and not in a chat: no chat shows it.
+    expect(live.said).toBeUndefined();
     // A newer dial change shown with ?version= still says what the live version waits for.
     const next = await go("PUT", `/v1/tafs/${RAE}/knob`, { wakes: [hub], results: ["app"] });
     expect((await go("GET", `/v1/tafs/${RAE}/knob`, undefined, `version=${next.body.version}`)).body.waits_on_owner).toEqual(both);
@@ -8144,8 +8156,14 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       expect((await go("PUT", `/v1/tafs/${RAE}/knob`, { wakes: [mail], results: ["app"] })).body.version).toBe(2);
       expect((await go("POST", `/v1/tafs/${RAE}/versions/2/live`)).status, lang).toBe(200);
       const live = ((await coach.get("t_acme#coach-notes#u_ana")) as Array<{ text: string; said?: string }>).at(-1)!;
-      expect(live.said, lang).toBe(said);
+      // Set on its page, and not in a chat: Coach hears it, and no chat shows it.
+      expect(live.said, lang).toBeUndefined();
       expect(live.text, lang).toContain("[taf Rae version 2 live] The owner installed version 2");
+      // Made in a chat, that chat says it.
+      w.tafs.held.get(`t_acme#${RAE}`)!.madeIn = { "2": { chat: "sess_1", by: "u_ana" } };
+      expect((await go("POST", `/v1/tafs/${RAE}/versions/1/live`)).status, lang).toBe(200);
+      expect((await go("POST", `/v1/tafs/${RAE}/versions/2/live`)).status, lang).toBe(200);
+      expect(await coach.get("t_acme#coach-chat-notes#u_ana#sess_1"), lang).toEqual([expect.objectContaining({ said, text: "", taf_id: RAE })]);
     }
   });
 
@@ -12338,15 +12356,64 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(await send(`/v1/tafs/${RAE}/versions/${n}/live`)).toEqual({ live: n });
     const said = await lines();
     expect(said).toHaveLength(1);
-    expect(said[0]).toMatchObject({ taf: "Rae", said: "The change to Rae is on." });
+    expect(said[0]).toMatchObject({ taf: "Rae" });
     expect(said[0]!.text).toBe(`[taf Rae version ${n} live] The owner installed version ${n}, the one you made; it runs now. It does: "Offers a free month to customers who cancel."`);
     // Version 1 wasn't Coach's: going back says so, with that version's own note, so Coach never reads the last one it made as live.
     w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.n === 1)!.note = "Its rules were updated";
     expect(await send(`/v1/tafs/${RAE}/versions/1/live`)).toEqual({ live: 1 });
     const back = await lines();
     expect(back).toHaveLength(2);
-    expect(back[1]).toMatchObject({ taf: "Rae", said: "The change to Rae is on." });
+    expect(back[1]).toMatchObject({ taf: "Rae" });
     expect(back[1]!.text).toBe(`[taf Rae version 1 live] The owner installed version 1, which you didn't make (its note: "Its rules were updated"); it runs now.`);
+  });
+
+  // 26 Dec: "The change to … is on." stood in a chat where its person had just said no to another change.
+  it("says that a change is on in the chat it was made in, and in no other, while Coach reads it in whichever comes next", async () => {
+    const better = { type: "result", id: "better", taf: { agent: "rae", improves: RAE, note: "Offers a free month first" } };
+    const { w, note, answer, deps, run } = await paused(better);
+    w.agents.access.set("u_ana", { cards_manage: true });
+    const ana = { requester: { kind: "member", id: "u_ana" } as const, owner: "member:u_ana" };
+    // The run paused at the hand-off is of Ana's own chat, as each chat of hers is.
+    const mine = Object.assign(w.agents.runs.find((r) => r.id === run)!, { owner: "member:u_ana" });
+    w.agents.sessions.find((s) => s.id === mine.session)!.owner = "member:u_ana";
+    const [here, there] = [mine.session, (await w.agents.api.startRun("t_acme", COACH, "Something else", ana)).session];
+    await note();
+    const n = (answer() as { answer: { version: number } }).answer.version;
+    const send = async (method: string, path: string, body?: unknown) => JSON.parse((await handle({ rawPath: path, requestContext: { http: { method } }, ...(body ? { body: JSON.stringify(body) } : {}),
+      headers: { Authorization: "Bearer ana", ...removalSig(method, path), ...installSigned(method, path) } }, deps)).body);
+    const shown = async (chat: string) => ((await send("GET", `/v1/tafs/${COACH}/conversation${chat && `/${chat}`}`)).coach_lines ?? []).map((l: { said: string }) => l.said);
+    expect(await send("POST", `/v1/tafs/${RAE}/versions/${n}/live`)).toEqual({ live: n });
+    expect(await shown(there)).toEqual([]);
+    expect(await shown(here)).toEqual(["The change to Rae is on."]);
+    // The thread that shows every chat shows this one's line too.
+    expect(await shown("")).toEqual(["The change to Rae is on."]);
+    // No chat made version 1: going back to it is said in none, and Coach knows of both.
+    expect(await send("POST", `/v1/tafs/${RAE}/versions/1/live`)).toEqual({ live: 1 });
+    expect(await shown(here)).toEqual(["The change to Rae is on."]);
+    expect(await shown(there)).toEqual([]);
+    expect((await deps.coach.get("t_acme#coach-notes#u_ana") as Array<{ text: string }>).map((l) => l.text)).toEqual([expect.stringContaining(`version ${n} live]`), expect.stringContaining("version 1 live]")]);
+    // Words in the other chat take what Coach reads, and leave this chat's line where it is.
+    await send("POST", `/v1/tafs/${COACH}/messages`, { text: "Thanks", session: there });
+    expect(await deps.coach.get("t_acme#coach-notes#u_ana")).toBeUndefined();
+    expect(await shown(here)).toEqual(["The change to Rae is on."]);
+    // Its person's next words here take it, as they take any line; Coach reads nothing of it in them.
+    await send("POST", `/v1/tafs/${COACH}/messages`, { text: "Good", session: here });
+    expect(await shown(here)).toEqual([]);
+    expect(JSON.stringify([...w.agents.runs, ...w.agents.steeredKeys])).not.toContain("The change to Rae is on.");
+  });
+
+  it("keeps where a version was made for the newest ten alone", async () => {
+    const better = { type: "result", id: "better", taf: { agent: "rae", improves: RAE, note: "Offers a free month first" } };
+    const { w, note, answer } = await paused(better);
+    w.agents.access.set("u_ana", { cards_manage: true });
+    const old = Object.fromEntries(Array.from({ length: 10 }, (_, i) => [String(i - 9), { chat: "sess_old", by: "u_ana" }]));
+    w.tafs.held.get(`t_acme#${RAE}`)!.madeIn = old;
+    await note();
+    const n = (answer() as { answer: { version: number } }).answer.version;
+    const kept = w.tafs.held.get(`t_acme#${RAE}`)!.madeIn!;
+    expect(Object.keys(kept)).toHaveLength(10);
+    expect(kept[String(n)]).toEqual({ chat: expect.stringMatching(/^sess/), by: "u_ana" });
+    expect(kept["-9"]).toBeUndefined();
   });
 
   it("brings back a taf's job's line when going back to a version from before it had a summary", async () => {
@@ -13379,6 +13446,88 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(next.body.new_session).toBe(true);
     expect(next.body.session).not.toBe(done);
     expect(w.agents.calls.at(-1)).toMatch(new RegExp(`^startRun ${COACH} new`));
+  });
+
+  /** A Coach chat that made a taf before, and a message to it from an app that follows the new chat: where it went. */
+  async function handedOverBefore() {
+    const w = world(), said: string[] = [];
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const first = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "A weekly summary of my sent emails", new_chat: true } });
+    const chat = first.body.session as string;
+    w.agents.events.set(chat, w.agents.events.get(chat) ?? []);
+    const happened = (kind: string, body: Record<string, unknown>) => {
+      const all = w.agents.events.get(chat)!;
+      all.push({ session: chat, run: "r_x", seq: all.length + 1, time: w.now.toISOString(), kind, body } as never);
+    };
+    happened("answered", { id: "res1", type: "result", answer: { taf_id: "taf_9" }, answered_by: "tafs cloud" });
+    const goesOn = async () => {
+      const text = `Leave it as it is, at 08:00 (${said.push("said")})`;
+      const sent = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text, session: chat, new_chat_after_handover: true } });
+      expect(sent.status).toBe(200);
+      return sent.body.session === chat;
+    };
+    return { w, chat, happened, goesOn };
+  }
+
+  it("keeps a chat that handed a taf over open while a card waits in it: what's written there reaches it", async () => {
+    const { w, chat, goesOn } = await handedOverBefore();
+    const expires = new Date(w.now.getTime() + 3600_000).toISOString();
+    const waits = (id: string, type: string, session = chat) => {
+      const q = { call_id: `c_${id}`, tool: "show", operation: "", expires, kind: "card", answered: false, input: { type, id } };
+      w.agents.runs.push({ ...w.agents.runs[0]!, id: `r_${id}`, session, status: "PAUSED", requirements: [q] } as never);
+      return q;
+    };
+    // A card in another chat holds that one, and not this.
+    waits("s0", "sign_in", "ses_other");
+    expect(await goesOn()).toBe(false);
+    // Two cards wait here: until the last of them is answered, the chat is theirs.
+    const approval = waits("a1", "approval"), question = waits("q1", "questions");
+    expect(await goesOn()).toBe(true);
+    question.answered = true;
+    expect(await goesOn()).toBe(true);
+    approval.answered = true;
+    expect(await goesOn()).toBe(false);
+    // One that ran out waits for nobody.
+    waits("a2", "approval").expires = new Date(w.now.getTime() - 1000).toISOString();
+    expect(await goesOn()).toBe(false);
+  });
+
+  it("keeps a chat that handed a taf over open while a change made in it waits for its yes, and no longer", async () => {
+    const { w, chat, happened, goesOn } = await handedOverBefore();
+    const rae = () => w.tafs.held.get(`t_acme#${RAE}`)!;
+    const n = (await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token: "ana", body: { note: "Later", instructions: "Read the sent mail at 07:30.", tools: [] } })).body.version as number;
+    expect(n).toBeGreaterThan(1);
+    expect(await goesOn()).toBe(false);
+    happened("tool_result", { tool: "taf_dial", text: JSON.stringify({ taf_id: RAE, version: n }) });
+    expect(await goesOn()).toBe(true);
+    // One made from a result of Coach's holds its chat too.
+    w.agents.events.set(chat, w.agents.events.get(chat)!.filter((e) => e.kind !== "tool_result"));
+    happened("component", { id: "res2", type: "result", taf: { improves: RAE } });
+    expect(await goesOn()).toBe(false);
+    happened("answered", { id: "res2", type: "result", answer: { version: n }, answered_by: "tafs cloud" });
+    expect(await goesOn()).toBe(true);
+    // Turned down: nothing waits there any more.
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae(), withdrawn: [n] });
+    expect(await goesOn()).toBe(false);
+    w.tafs.held.set(`t_acme#${RAE}`, { ...rae(), withdrawn: [] });
+    expect(await goesOn()).toBe(true);
+    // Live: its yes was given.
+    const versions = w.agents.versions.get(`t_acme|${RAE}`)!;
+    for (const v of versions) v.live = v.n === n;
+    expect(await goesOn()).toBe(false);
+  });
+
+  it("leaves a message in the chat it was written in while what waits there can't be read", async () => {
+    const { w, goesOn } = await handedOverBefore();
+    const read = w.agents.api.pausedRuns;
+    w.agents.api.pausedRuns = async () => { throw new Error("down"); };
+    expect(await goesOn()).toBe(true);
+    // A list that isn't whole says nothing of what it left out.
+    w.agents.api.pausedRuns = async (...a) => ({ ...(await read(...a)), whole: false });
+    expect(await goesOn()).toBe(true);
+    w.agents.api.pausedRuns = read;
+    expect(await goesOn()).toBe(false);
   });
 
   // The Coach skills design: tafs cloud names the skills a conversation loads, by its entry point before
@@ -15817,6 +15966,37 @@ describe("GET /v1/brief and Later", () => {
     answer = () => new Response("{}", { status: 503 });
     const unread = await home();
     expect([unread.ran_out, unread.ran_out_unread, unread.tafs.length > 0]).toEqual([undefined, true, true]);
+  });
+
+  // 26 Dec: the brief said "Nothing else." while a question that nobody had answered in time stood in the list behind it.
+  it("counts no taf with a question that ran out among those that need nothing, and says how many to an app that lists them", async () => {
+    const w = world(), store = memoryCoach(() => w.now), base = depsOf(w);
+    const ago = (h: number) => new Date(w.now.getTime() - h * 3600_000).toISOString();
+    const lapsed = (id: string, subject: string) => ({ id, subject, kind: "hold", action: id, status: "expired", title: "Create an event", created_at: ago(9), expires_at: ago(8) });
+    let answer: () => Response = () => new Response(JSON.stringify({ exceptions: [lapsed("exc_1", "rae"), lapsed("exc_2", "rae")] }));
+    const deps = { ...base, coach: store, fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me") && new Headers(init?.headers).get("authorization") === "Bearer owner") return new Response(JSON.stringify({ ...OWNER, capabilities: [...OWNER.capabilities, "holds.answer"] }));
+      return String(url).includes("/v1/me/card-exceptions?status=expired") ? answer() : base.fetch!(url, init);
+    }) as Deps["fetch"] };
+    const rest = async (query = "can=ran_out", token = "owner", lang = "en") =>
+      JSON.parse((await handle({ rawPath: "/v1/brief", rawQueryString: query, requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}`, "accept-language": lang } }, deps)).body).rest;
+    expect(await rest()).toEqual({ count: 0, words: "Not answered in time: 2. They stay a week in Needs you." });
+    expect(await rest("can=ran_out", "owner", "fr")).toEqual({ count: 0, words: "Sans réponse à temps : 2. Elles restent une semaine dans « Vous attend »." });
+    // An app that lists none isn't sent to look for them, and Rae isn't one of those that need nothing there either.
+    expect(await rest("")).toEqual({ count: 0, words: "Nothing else." });
+    // Somebody who answers no held calls has none in their list, so nothing changes for them.
+    expect(await rest("can=ran_out", "viewer")).toEqual({ count: 1, words: "1 other taf needs nothing from you." });
+    // Beside a taf that needs nothing, both are said; under a label, only its own tafs' questions.
+    await w.tafs.put("t_acme", { id: NEW, name: "Bo", job: "refunds", kiffAgent: "bo", nameClaim: "c", created: "2026-10-16T09:00:00Z" });
+    expect(await rest()).toEqual({ count: 1, words: "1 other taf needs nothing from you. Not answered in time: 2. They stay a week in Needs you." });
+    expect((await rest("can=ran_out", "owner", "ja")).words).toBe("ほかのtaf1件は、あなたに求めるものはありません。時間内に回答がありませんでした：2。「要確認」に一週間残ります。");
+    expect(await rest("can=ran_out&label=lbl_none")).toEqual({ count: 0, words: "Nothing else." });
+    // One that somebody ended is gone from the line, as from the list.
+    await store.putAt("t_acme#ran-out#exc_2", { does: "leave", version: 1 }, new Date(w.now.getTime() + 3600_000), 0);
+    expect((await rest()).words).toBe("1 other taf needs nothing from you. Not answered in time: 1. It stays a week in Needs you.");
+    // A list that couldn't be read never stops the brief.
+    answer = () => new Response("{}", { status: 503 });
+    expect(await rest()).toEqual({ count: 2, words: "2 other tafs need nothing from you." });
   });
 
   it("lists a connection that needs signing in again in Needs you as well, for an app that draws it, with its sign-in's entry", async () => {
@@ -18372,6 +18552,17 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
       expect(t.started).toHaveLength(1);
     });
 
+    it("tells every phone of its person's that it ended, on Start as on Not now, and nobody else's", async () => {
+      for (const tap of ["start", "later"]) {
+        const t = await made();
+        t.w.phones.push(...["ana-1", "ana-2", "bo"].map((token) => ({ token, environment: "production" as const, subject: token === "bo" ? "u_bo" : "u_ana", answers: true, at: "" })));
+        const said = tap === "start" ? await t.begin() : tap;
+        t.w.pushed.length = 0;
+        expect((await t.tap(said)).status).toBe(200);
+        expect(t.w.pushed.filter((p) => p.n.payload.change === "taf" && p.n.payload.taf_id === COACH).map((p) => p.token), tap).toEqual(["ana-1", "ana-2"]);
+      }
+    });
+
     it("has Coach's alone while that one waits or was answered, and tafs cloud's once it closed with no answer", async () => {
       const ids = async (t: Awaited<ReturnType<typeof made>>) => (await t.all()).map((c) => c.component.id).filter((id) => id === "go" || id === t.id);
       const value = async () => (await made()).begin();
@@ -18461,6 +18652,21 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
       expect(await t.own()).toBeUndefined();
       expect((await call(t.w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", deps: t.deps })).status).toBe(200);
     });
+  });
+
+  // A Start tapped on one screen left its button standing on the others.
+  it("tells every phone of its person's that the card ended, on Start as on Not now, and nobody else's", async () => {
+    for (const tap of ["start", "later"]) {
+      const t = await waiting();
+      t.w.phones.push(...["ana-1", "ana-2", "bo"].map((token) => ({ token, environment: "production" as const, subject: token === "bo" ? "u_bo" : "u_ana", answers: true, at: "" })));
+      const said = tap === "start" ? await t.start() : tap;
+      t.w.pushed.length = 0;
+      expect((await t.answer(said)).status).toBe(200);
+      const heard = t.w.pushed.filter((p) => p.n.payload.taf_id === COACH);
+      expect(heard.map((p) => p.token), tap).toEqual(["ana-1", "ana-2"]);
+      for (const p of heard) expect(p.n.payload).toEqual({ aps: { "content-available": 1 }, change: "taf", taf_id: COACH });
+      expect((await t.read()).answer).toMatchObject({ state: "answered" });
+    }
   });
 
   it("leaves the taf waiting on Not now", async () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type CoachCall, newRef } from "../src/cloud/coach.js";
-import { coachTool, type Deps, handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { coachTool, type Deps, handle, handleStream, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { type Ask, checkedLine, dayTurns, LINE_MAX, shownAsk, watchCoachLine, watchKeys } from "../src/cloud/watch-ask.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
@@ -426,6 +426,41 @@ describe("a person's chat with a taf tells their phones, for the watch (call 2b)
     const w = world();
     await w.call("POST", `/v1/tafs/${COACH}/messages`, { text: "What can my tafs do?" }, {});
     expect(chatPushes(w)).toEqual([]);
+  });
+});
+
+describe("every phone of a person's hears that a card in their chat was answered in words", () => {
+  const changed = (w: ReturnType<typeof world>) => w.pushed.splice(0).filter((p) => p.payload.change === "taf");
+  const ways = {
+    send: async (w: ReturnType<typeof world>, body: Record<string, unknown>) => { expect((await w.call("POST", `/v1/tafs/${COACH}/messages`, body, {})).status).toBe(200); },
+    stream: async (w: ReturnType<typeof world>, body: Record<string, unknown>) => {
+      const r = await handleStream({ rawPath: `/v1/tafs/${COACH}/messages/stream`, requestContext: { http: { method: "POST" } }, headers: { authorization: "Bearer ana" }, body: JSON.stringify(body) }, w.deps);
+      for await (const _ of r.body) { /* read to its end */ }
+      expect(r.statusCode).toBe(200);
+    },
+  };
+  /** Ana's chat with Coach, a card waiting in it since a minute. */
+  const waiting = async () => {
+    const w = world();
+    const run = await w.agents.api.startRun(T, COACH, "Set up refunds", { requester: { kind: "member", id: ANA } });
+    const stored = w.agents.runs.find((r) => r.id === run.id)!;
+    w.agents.ask(stored, { type: "questions", id: "q1", questions: [{ id: "x", text: "Which day?" }] });
+    stored.created = new Date(w.deps.now!().getTime() - 60_000).toISOString();
+    w.pushed.length = 0;
+    return { w, stored };
+  };
+
+  it.each(["send", "stream"] as const)("by %s: the taf's id alone, to Ana's own phones, and no word for a plain message", async (via) => {
+    const { w, stored } = await waiting();
+    w.agents.cardWaits.run = stored;
+    await ways[via](w, { text: "On Friday", session: stored.session });
+    const heard = changed(w);
+    expect(heard.map((p) => p.token)).toEqual(["fcm-ana", "a".repeat(64)]);
+    for (const p of heard) expect(p.payload).toEqual({ aps: { "content-available": 1 }, change: "taf", taf_id: COACH });
+    // A message that answers no card ends none.
+    Object.assign(stored, { status: "COMPLETED" });
+    await ways[via](w, { text: "And the week after?", session: stored.session });
+    expect(changed(w)).toEqual([]);
   });
 });
 

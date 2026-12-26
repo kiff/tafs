@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
 import { CHAT, chatTitle, forgetOwnCredits, handle, HELD_FULL_WORDS, type HTTPEvent, knobCardOf, MEMORY, NOT_SENT_WORDS, oldFormCard, RESUMED_SINCE, type Taf } from "../src/cloud/handler.js";
 import { stepWhyKey } from "../src/cloud/steps.js";
@@ -52,7 +52,7 @@ function world() {
 }
 type World = ReturnType<typeof world>;
 
-async function call(w: World, method: string, path: string, opts: { token?: string; body?: unknown; fetch?: typeof fetch; headers?: Record<string, string>; now?: Date; planqueBase?: string } = {}) {
+async function call(w: World, method: string, path: string, opts: { token?: string; body?: unknown; fetch?: typeof fetch; headers?: Record<string, string>; now?: Date; told?: string[]; planqueBase?: string } = {}) {
   const event: HTTPEvent = {
     rawPath: path,
     requestContext: { http: { method } },
@@ -62,8 +62,9 @@ async function call(w: World, method: string, path: string, opts: { token?: stri
   const r = await handle(event, {
     agents: w.agents.api, keys: memoryKeys(), accounts: memoryAccounts(), tafs: w.tafs,
     names: memoryNames(), slots: w.slots, claims: memoryClaims(), removals: memoryRemovals(), archived: w.archived, coach: w.coach,
-    push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
-    apns: { send: async () => "sent" as const },
+    // With `told`, tafs is open on Ana's phone, on Bo's and on a colleague's, and each word that a taf changed is kept there.
+    push: { get: async () => ({ devices: opts.told ? ["u_ana", "u_bo", "u_cy"].map((subject) => ({ token: subject, environment: "production" as const, subject, answers: true, at: "" })) : [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
+    apns: { send: async (d, n) => { opts.told?.push(`${d.token} ${n.payload.change} ${n.payload.taf_id}`); return "sent" as const; } },
     forward: async () => undefined,
     fetch: opts.fetch ?? kiff({ ana: ME, viewer: VIEWER, approver: APPROVER, editor: EDITOR }),
     now: () => opts.now ?? NOW,
@@ -1280,6 +1281,24 @@ describe("A question that ran out: Do it now and Leave it", () => {
     expect(started(left)).toEqual([]);
   });
 
+  // It stands on the list of everybody who may see the taf: each reads it again once one of them has answered. A phone whose
+  // person's access isn't kept hears that something changed, and not in which taf.
+  it("tells every open screen that the question ended, whichever button ended it", async () => {
+    // One change of a taf is told once in a few seconds: each press here comes a minute after the one before.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      for (const does of ["again", "leave"]) {
+        vi.setSystemTime(Date.now() + 60_000);
+        const w = world(), told: string[] = [];
+        const r = await call(w, "POST", `/v1/tafs/${RAE}/holds/exc_1/${does}`, { token: "approver", body: {}, fetch: withLapsed([LATE]), told });
+        expect(r.status, does).toBe(200);
+        expect(told.filter((x) => x.includes(" taf ")), does).toEqual(["u_ana taf undefined", `u_bo taf ${RAE}`, "u_cy taf undefined"]);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   // Condition 4: only somebody who may answer held calls, and a person; condition 6: only one they see, which KIFF says.
   it("is pressed only by a person who answers held calls, on a question of this taf that they see", async () => {
     const w = world();
@@ -1727,10 +1746,13 @@ describe("a card answered as data (kiff/agents' cards wait for their answer)", (
   it("takes the app's old form of an answer as the card's answer, not as a message", async () => {
     const w = world();
     const run = await waiting(w);
-    const r = await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "[confirm which] test" } });
+    const told: string[] = [];
+    const r = await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "[confirm which] test" }, told });
     expect(r.status).toBe(200);
     expect(r.body).toEqual({ session: run.session, new_session: false, run: run.id });
     expect(w.agents.calls).toEqual([`answerCard ${RAE} ${run.id} which "test"`]);
+    // Its card ended, and her phones alone hear it, as after a tap.
+    expect(told).toEqual([`u_ana taf ${RAE}`]);
   });
 
   it("maps each old form to the answer its card takes", () => {
