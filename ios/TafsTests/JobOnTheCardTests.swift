@@ -4,6 +4,7 @@ import XCTest
 /// The taf's job on the card with Approve (design/the-job-on-the-card.md): KIFF puts it, quoted, in its own title
 /// (`card_title`), and the job is part of what's signed. So the card draws KIFF's title, never one made here from the
 /// label, and where a job is signed and that title can't be drawn, there's no Approve.
+@MainActor
 final class JobOnTheCardTests: XCTestCase {
     private func draft(_ fields: String) throws -> KIFFClient.AgentDraft {
         try KIFFClient.decoder.decode(KIFFClient.AgentDraft.self,
