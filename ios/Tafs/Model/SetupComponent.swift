@@ -66,7 +66,7 @@ struct SetupComponent: Decodable, Equatable {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             id = try c.decode(String.self, forKey: .id)
             text = try c.decode(String.self, forKey: .text)
-            options = try c.decodeIfPresent([Choice].self, forKey: .options) ?? []
+            options = try c.decode([Choice].self, forKey: .options)
             multi = try c.decodeIfPresent(Bool.self, forKey: .multi)
             note = try c.decodeIfPresent(String.self, forKey: .note)
         }
