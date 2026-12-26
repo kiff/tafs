@@ -4943,9 +4943,16 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
       expect(o.w.agents.calls, String(other)).toEqual([]);
     }
     // It hangs on the approved draft, never on who claims its key: made with the claim's secret, the same hand-off.
-    const claimed = await made({ name: "Refunds", draft_id: "drf_1", claim_secret: "dcs_1", kickoff: BODY.kickoff, unscheduled: true }, true, {}, [BILLING], "drf_1");
-    expect(claimed.r.status).toBe(200);
+    const SECRET = { name: "Refunds", draft_id: "drf_1", claim_secret: "dcs_1", kickoff: BODY.kickoff };
+    const claimed = await made({ ...SECRET, cron: BODY.cron, check: BODY.check, tools: BODY.tools }, true, {}, [BILLING], "drf_1");
+    expect(claimed.r.status, JSON.stringify(claimed.r.body)).toBe(200);
     expect(claimed.w.tafs.held.get(`t_acme#${NEW}`)!.actionResults).toEqual([{ place: "taf", taf: BILLING, name: "Billing" }]);
+    // And at the hour approved, by that way too: another one, or none, is answered back, and nothing is claimed.
+    for (const other of [{ cron: "0 9 * * *", check: BODY.check, tools: BODY.tools }, { unscheduled: true }]) {
+      const o = await made({ ...SECRET, ...other }, true, {}, [BILLING], "drf_1");
+      expect(o.r, JSON.stringify(other)).toMatchObject({ status: 409, body: { code: "time_unapproved" } });
+      expect(o.w.agents.calls, JSON.stringify(other)).toEqual([]);
+    }
     // The person reads it on the taf's dial, with no version made: its place, on, and in the setting a change starts from.
     const knob = (await call(w, "GET", `/v1/tafs/${NEW}/knob`, { token: "ana" })).body;
     expect(knob.results.find((x: { taf?: string }) => x.taf === BILLING)).toMatchObject({ place: "taf", label: "Billing", on: true });

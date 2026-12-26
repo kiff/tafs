@@ -2669,7 +2669,8 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     const at = approvedTime ? `the approved one (${approvedTime.once ? `once ${approvedTime.once}` : `cron ${approvedTime.cron}`}${approvedZone ? ` in ${approvedZone}` : ""})` : "none, as its approval said none (taf.unscheduled), and tell the owner it waits for their request in its chat";
     throw new HTTPError(409, `the result has another timetable than the one the owner approved with this draft: hand the taf over with ${at}, or show the approval again with a new draft and this timetable`, { code: "time_unapproved" });
   };
-  if (fromSetup && approved) atItsHour();
+  // However its key is claimed, an hour that was approved is its hour. That none was is held for the taf Coach makes.
+  if (approved && (fromSetup || approvedTime)) atItsHour();
   const agentKey = draftID ? "" : str(body.agent_key).trim();
   if (!draftID && !agentKey) throw new HTTPError(400, "send draft_id and claim_secret, or agent_key");
   const check = async (key: string): Promise<CheckedKey> => {
