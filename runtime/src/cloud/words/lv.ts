@@ -808,7 +808,7 @@ export const lv: Words = {
     if (not.length) parts.push(`Nenosūtīts: ${not.map((d) => (d.retrying ? `${d.name} vēl: mēģina vēlreiz` : d.name)).join(' un ')}`);
     return parts.join(". ") + ".";
   },
-  counted_line: (n) => "No Ieraksta — " + ([[n.sent, "izdarīts"], [n.held, "gaida tevi"], [n.refused, "atteikts"], [n.failed, "neizdevās"], [n.unknown, "nosūtīts, iznākums nezināms"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  counted_line: (n) => "No Žurnāla — " + ([[n.sent, "izdarīts"], [n.held, "gaida tevi"], [n.refused, "atteikts"], [n.failed, "neizdevās"], [n.unknown, "nosūtīts, iznākums nezināms"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
   step_received: "Saņemts",
   step_worked: "Strādāts",
   step_not_made: (t: string) => `Nav izdarīts · ${t}`,
@@ -876,7 +876,7 @@ export const lv: Words = {
   act_end: "Šajā skatā nav nekā vecāka",
   record_hint: "Meklē pēc pasūtījuma, rēķina, summas vai darbības",
   record_removed: (name: string) => `${name} (noņemts)`,
-  record_none: (q: string) => `Ierakstā nekas neatbilst “${q}”`,
+  record_none: (q: string) => `Žurnālā nekas neatbilst “${q}”`,
   record_case_failed: (step: string, detail: string) => `${step} neizdevās: ${detail}`,
   record_query_too_long: (max) => `Meklējums var būt ne garāks par ${max} rakstzīmēm. Saīsini to.`,
   record_changed: "Žurnāls pa to laiku mainījās. Meklē vēlreiz, lai redzētu jaunāko.",
@@ -1074,7 +1074,7 @@ export const lv: Words = {
   door_concern_names: (apps: string) => `tajā minēts: ${apps}`,
   door_concern_other_sender: "tajā minēts kāds cits, kas raksta šim taf",
   door_concern_off_list_link: (host: string) => `tajā ir saite uz vietni, ko šīs durvis neatļauj (${host})`,
-  door_concern_record: "Ierakstā redzams izsaukums, kas neizgāja cauri vai kura iznākums nav zināms",
+  door_concern_record: "Žurnālā redzams izsaukums, kas neizgāja cauri vai kura iznākums nav zināms",
   door_concern_record_post: (text: string) => `šī uzdevuma ieraksts netika nosūtīts: “${text}”`,
   door_concern_owner_line: "tas bija kaut ko atstājis tev, bet tā pēdējā ziņā tas vairs nav minēts",
   door_cant_do_partial: (taf: string, who: string) => `${taf} atbildēja uz daļu no tā, ko jautāja ${who}. Pārējais tevi gaida šeit.`,

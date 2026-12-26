@@ -808,7 +808,7 @@ export const et: Words = {
     if (not.length) parts.push(`Saatmata: ${not.map((d) => (d.retrying ? `${d.name} veel: proovib uuesti` : d.name)).join(' ja ')}`);
     return parts.join(". ") + ".";
   },
-  counted_line: (n) => "Kirjest — " + ([[n.sent, "tehtud"], [n.held, "ootab sind"], [n.refused, "keelatud"], [n.failed, "ebaõnnestus"], [n.unknown, "saadetud, tulemus teadmata"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  counted_line: (n) => "Logist — " + ([[n.sent, "tehtud"], [n.held, "ootab sind"], [n.refused, "keelatud"], [n.failed, "ebaõnnestus"], [n.unknown, "saadetud, tulemus teadmata"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
   step_received: "Kätte saadud",
   step_worked: "Tööd tehtud",
   step_not_made: (t: string) => `Tegemata · ${t}`,
@@ -876,7 +876,7 @@ export const et: Words = {
   act_end: "Selles vaates pole midagi vanemat",
   record_hint: "Otsi tellimuse, arve, summa või toimingu järgi",
   record_removed: (name: string) => `${name} (eemaldatud)`,
-  record_none: (q: string) => `Kirjes pole midagi, mis vastaks „${q}”`,
+  record_none: (q: string) => `Logis pole midagi, mis vastaks „${q}”`,
   record_case_failed: (step: string, detail: string) => `${step} ei läinud läbi: ${detail}`,
   record_query_too_long: (max) => `Otsing võib olla kuni ${max} märki pikk. Lühenda seda.`,
   record_changed: "Logi muutus vahepeal. Otsi uuesti, et näha uusimat.",
@@ -1074,7 +1074,7 @@ export const et: Words = {
   door_concern_names: (apps: string) => `see nimetab: ${apps}`,
   door_concern_other_sender: "see nimetab kedagi teist, kes sellele tafile kirjutab",
   door_concern_off_list_link: (host: string) => `see viitab saidile, mida see uks ei luba (${host})`,
-  door_concern_record: "kirje näitab kutset, mis ei läinud läbi või mille tulemus pole teada",
+  door_concern_record: "Logi näitab kutset, mis ei läinud läbi või mille tulemus pole teada",
   door_concern_record_post: (text: string) => `selle ülesande postitust ei saadetud: „${text}”`,
   door_concern_owner_line: "ta oli jätnud midagi sinu otsustada, aga tema viimane sõnum seda enam ei ütle",
   door_cant_do_partial: (taf: string, who: string) => `${taf} vastas osale sellest, mida ${who} küsis. Ülejäänu ootab sind siin.`,
