@@ -10,6 +10,7 @@ const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri
 const bare = (t: When) => (t.day ? `${t.day} ${t.hm}` : t.hm);
 
 export const ur: Partial<Words> = {
+  change_is_on: (taf: string) => `${taf} میں تبدیلی آن ہے۔`,
   work_working: "اس پر کام ہو رہا ہے",
   work_waiting_approval: "آپ کی منظوری کا منتظر",
   window_words: {
@@ -48,6 +49,7 @@ export const ur: Partial<Words> = {
   approval_out_of_date: "جس چیز کی منظوری مانگی گئی ہے وہ دکھائے جانے کے بعد بدل گئی ہے۔ کچھ منظور نہیں ہوا۔ اسے دوبارہ پڑھیں، پھر منظور کریں۔",
   approval_words_unread: "اس کنکشن کے لیے KIFF کے الفاظ ابھی پڑھے نہیں گئے۔ اسے دوبارہ پڑھیں، پھر منظور کریں۔",
   approval_already: "پہلے ہی منظور ہو چکا",
+  approval_gone: "یہ درخواست اب کھلی نہیں، اس لیے یہاں منظور کرنے کو کچھ نہیں۔ اگر آپ اب بھی چاہتے ہیں تو Coach سے دوبارہ کہیں۔",
   approval_nothing_new: (vendor) => `${vendor} پہلے سے منسلک ہے۔ منظور کرنے کو کچھ نیا نہیں، اس لیے کچھ منظور نہیں ہوا۔`,
   approval_digest_mismatch: "یہ درخواست اس سے میل نہیں کھاتی جو یہ مانگتی ہے۔ کچھ منظور نہیں ہوا۔",
   approval_no_grant: "اس شناخت کا کوئی کنکشن نہیں۔",
@@ -975,6 +977,13 @@ export const ur: Partial<Words> = {
   dial_once: "ایک بار",
   dial_place_sender: "بھیجنے والا",
   dial_place_sender_words: "جس نے لکھا اسے جواب دیتا ہے",
+  dial_place_chat_words: "اس کے نتائج tafs میں اس کی چیٹ میں ہیں۔",
+  knob_change_title: (taf: string) => `${taf} میں ایک تبدیلی`,
+  knob_mark_new: "نیا",
+  knob_mark_more: "پہلے سے زیادہ",
+  knob_before: (before: string) => `پہلے: ${before}`,
+  knob_allowed_same: "اسے جو کرنے کی اجازت ہے، وہ نہیں بدلتا۔",
+  knob_change_unchecked: "یہ جانچا نہیں جا سکا کہ کیا بدلتا ہے۔ دوبارہ کوشش کریں۔",
   dial_place_you: "آپ",
   dial_place_you_words: "ہر نتیجہ ایپ میں دکھاتا ہے",
   dial_place_email: "ای میل",

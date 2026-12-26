@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("ro"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const ro: Words = {
+  change_is_on: (taf: string) => `Modificarea la ${taf} este activă.`,
   work_working: "Lucrează la asta",
   work_waiting_approval: "Așteaptă aprobarea dvs.",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const ro: Words = {
   approval_out_of_date: "Ceea ce vi se cere să aprobați s-a schimbat de când a fost afișat. Nu s-a aprobat nimic. Citiți din nou, apoi aprobați.",
   approval_words_unread: "Formularea KIFF pentru această conexiune nu a fost încă citită. Citiți din nou, apoi aprobați.",
   approval_already: "Deja aprobat",
+  approval_gone: "Această solicitare nu mai este deschisă, așa că aici nu este nimic de aprobat. Cereți-i din nou lui Coach dacă o mai doriți.",
   approval_nothing_new: (vendor: string) => `${vendor} este deja conectat. Nu e nimic nou de aprobat, așa că nu s-a aprobat nimic.`,
   approval_digest_mismatch: "Această cerere nu corespunde cu ceea ce solicită. Nu s-a aprobat nimic.",
   approval_no_grant: "Nu există nicio conexiune cu acest ID.",
@@ -809,7 +811,7 @@ export const ro: Words = {
     if (not.length) parts.push(`Netrimis către ${not.map((d) => (d.retrying ? `${d.name} încă: se încearcă din nou` : d.name)).join(' și ')}`);
     return parts.join(". ") + ".";
   },
-  counted_line: (n) => "Din Registru — " + ([[n.sent, "făcute"], [n.held, "vă așteaptă"], [n.refused, "refuzate"], [n.failed, "eșuate"], [n.unknown, "trimise, rezultat necunoscut"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  counted_line: (n) => "Din Jurnal — " + ([[n.sent, "făcute"], [n.held, "vă așteaptă"], [n.refused, "refuzate"], [n.failed, "eșuate"], [n.unknown, "trimise, rezultat necunoscut"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
   step_received: "Primit",
   step_worked: "Lucrat",
   step_not_made: (t: string) => `Nefăcut · ${t}`,
@@ -877,10 +879,10 @@ export const ro: Words = {
   act_end: "Nimic mai vechi în această vedere",
   record_hint: "Căutați după comandă, factură, sumă sau acțiune",
   record_removed: (name: string) => `${name} (eliminat)`,
-  record_none: (q: string) => `Nimic din Registru nu se potrivește cu „${q}”`,
+  record_none: (q: string) => `Nimic din Jurnal nu se potrivește cu „${q}”`,
   record_case_failed: (step: string, detail: string) => `${step} nu a trecut: ${detail}`,
   record_query_too_long: (max) => `O căutare poate avea cel mult ${max} de caractere. Scurtați-o.`,
-  record_changed: "Registrul s-a schimbat între timp. Căutați din nou pentru a vedea cele mai noi.",
+  record_changed: "Jurnalul s-a schimbat între timp. Căutați din nou pentru a vedea cele mai noi.",
   record_export_order: "Ultima zi este înaintea primei. Alegeți din nou zilele.",
   record_export_days: (max) => `Un export poate cuprinde cel mult ${max} de zile. Alegeți mai puține zile.`,
   record_export_too_big: "S-au întâmplat prea multe în acele zile pentru un singur export. Exportați mai puține zile odată.",
@@ -950,6 +952,13 @@ export const ro: Words = {
   dial_once: "O dată",
   dial_place_sender: "Expeditor",
   dial_place_sender_words: "Răspunde celui care a scris",
+  dial_place_chat_words: "Rezultatele lui sunt în conversația lui din tafs.",
+  knob_change_title: (taf: string) => `O modificare la ${taf}`,
+  knob_mark_new: "Nou",
+  knob_mark_more: "Mai mult decât înainte",
+  knob_before: (before: string) => `Înainte: ${before}`,
+  knob_allowed_same: "Ce are voie să facă nu se schimbă.",
+  knob_change_unchecked: "Nu am putut verifica ce se schimbă. Încercați din nou.",
   dial_place_you: "Dvs.",
   dial_place_you_words: "Arată fiecare rezultat în aplicație",
   dial_place_email: "E-mail",
@@ -1068,7 +1077,7 @@ export const ro: Words = {
   door_concern_names: (apps: string) => `menționează ${apps}`,
   door_concern_other_sender: "menționează altă persoană care scrie acestui taf",
   door_concern_off_list_link: (host: string) => `conține un link către un site pe care această ușă nu îl permite (${host})`,
-  door_concern_record: "Registrul arată un apel care nu a trecut sau al cărui rezultat este necunoscut",
+  door_concern_record: "Jurnalul arată un apel care nu a trecut sau al cărui rezultat este necunoscut",
   door_concern_record_post: (text: string) => `o postare din această sarcină nu a fost trimisă: „${text}”`,
   door_concern_owner_line: "lăsase ceva pentru dvs., iar ultimul lui mesaj nu mai spune asta",
   door_cant_do_partial: (taf: string, who: string) => `${taf} a răspuns la o parte din ce a întrebat ${who}. Restul vă așteaptă aici.`,

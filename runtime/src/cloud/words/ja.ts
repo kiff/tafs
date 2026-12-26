@@ -14,6 +14,7 @@ const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri
  * app/strings/ja): "：" for a colon and "・" between parts, as the app writes them. Japanese has no plural: one form.
  */
 export const ja: Words = {
+  change_is_on: (taf: string) => `${taf}への変更がオンになりました。`,
   work_working: "作業中",
   work_waiting_approval: "あなたの承認を待っています",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -130,6 +131,7 @@ export const ja: Words = {
   approval_out_of_date: "承認を求められている内容が、表示後に変更されました。何も承認されていません。もう一度読んでから承認してください。",
   approval_words_unread: "この接続に関するKIFFの説明をまだ読み込めていません。もう一度読んでから承認してください。",
   approval_already: "承認済み",
+  approval_gone: "このリクエストはもう受け付けていないため、ここで承認するものはありません。まだ必要なら、もう一度Coachに頼んでください。",
   approval_nothing_new: (vendor: string) => `${vendor}はすでに接続されています。新たに承認するものがないため、何も承認されていません。`,
   approval_digest_mismatch: "このリクエストは、求めている内容と一致しません。何も承認されていません。",
   approval_no_grant: "そのIDの接続はありません。",
@@ -958,6 +960,13 @@ export const ja: Words = {
   dial_once: "1回",
   dial_place_sender: "送信者",
   dial_place_sender_words: "連絡してきた人に返信",
+  dial_place_chat_words: "結果は tafs のこの taf のチャットにあります。",
+  knob_change_title: (taf: string) => `${taf}への変更`,
+  knob_mark_new: "新規",
+  knob_mark_more: "以前より多い",
+  knob_before: (before: string) => `以前：${before}`,
+  knob_allowed_same: "許可されている操作は変わりません。",
+  knob_change_unchecked: "何が変わるかを確認できませんでした。もう一度お試しください。",
   dial_place_you: "あなた",
   dial_place_you_words: "各結果をアプリに表示",
   dial_place_email: "メール",

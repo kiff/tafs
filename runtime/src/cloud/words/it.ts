@@ -11,6 +11,7 @@ const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri
 
 /** Italian (tu), in the glossary's terms (docs/languages.md). */
 export const it: Words = {
+  change_is_on: (taf: string) => `La modifica a ${taf} è attiva.`,
   work_working: "In corso",
   work_waiting_approval: "In attesa della tua approvazione",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -129,6 +130,7 @@ export const it: Words = {
   approval_out_of_date: "Ciò che devi approvare è cambiato da quando è stato mostrato. Non è stato approvato nulla. Rileggilo, poi approva.",
   approval_words_unread: "Il testo di KIFF per questo collegamento non è ancora stato letto. Rileggilo, poi approva.",
   approval_already: "Già approvato",
+  approval_gone: "Questa richiesta non è più aperta, quindi qui non c'è nulla da approvare. Chiedi di nuovo a Coach se la vuoi ancora.",
   approval_nothing_new: (vendor: string) => `${vendor} è già collegato. Non c'è niente di nuovo da approvare, quindi non è stato approvato nulla.`,
   approval_digest_mismatch: "Questa richiesta non corrisponde a ciò che chiede. Non è stato approvato nulla.",
   approval_no_grant: "Non c'è nessun collegamento con quell'id.",
@@ -956,6 +958,13 @@ export const it: Words = {
   dial_once: "Una volta",
   dial_place_sender: "Mittente",
   dial_place_sender_words: "Risponde a chi ha scritto",
+  dial_place_chat_words: "I suoi risultati sono nella sua chat, in tafs.",
+  knob_change_title: (taf: string) => `Una modifica a ${taf}`,
+  knob_mark_new: "Nuovo",
+  knob_mark_more: "Più di prima",
+  knob_before: (before: string) => `Prima: ${before}`,
+  knob_allowed_same: "Ciò che può fare non cambia.",
+  knob_change_unchecked: "Non è stato possibile verificare cosa cambia. Riprova.",
   dial_place_you: "Tu",
   dial_place_you_words: "Mostra ogni risultato nell'app",
   dial_place_email: "Email",

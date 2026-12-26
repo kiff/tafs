@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("zh-
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const zhHant: Words = {
+  change_is_on: (taf: string) => `${taf} 的變更已開啟。`,
   work_working: "處理中",
   work_waiting_approval: "等待您核准",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const zhHant: Words = {
   approval_out_of_date: "要您核准的內容在顯示後已變更。未核准任何項目。請重新閱讀，再核准。",
   approval_words_unread: "KIFF 對此連線的說明尚未讀取。請重新閱讀，再核准。",
   approval_already: "已核准",
+  approval_gone: "此請求已不再開放，因此這裡沒有需要核准的內容。如果您仍需要，請再請 Coach 處理一次。",
   approval_nothing_new: (vendor: string) => `${vendor} 已連接。沒有新的內容需要核准，因此未核准任何內容。`,
   approval_digest_mismatch: "此請求與它所要求的內容不符。未核准任何內容。",
   approval_no_grant: "沒有該識別碼的連線。",
@@ -950,6 +952,13 @@ export const zhHant: Words = {
   dial_once: "一次",
   dial_place_sender: "寄件者",
   dial_place_sender_words: "回覆來信的人",
+  dial_place_chat_words: "結果在 tafs 中它的聊天裡。",
+  knob_change_title: (taf: string) => `${taf} 的變更`,
+  knob_mark_new: "新增",
+  knob_mark_more: "比之前更多",
+  knob_before: (before: string) => `之前：${before}`,
+  knob_allowed_same: "它被允許做的事不變。",
+  knob_change_unchecked: "無法確認有哪些變更。請再試一次。",
   dial_place_you: "您",
   dial_place_you_words: "在應用程式中顯示每個結果",
   dial_place_email: "電子郵件",

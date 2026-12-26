@@ -18,6 +18,8 @@ const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri
 
 /** English: the source of every line (docs/languages.md). Another language has these keys, each in its own words. */
 export const en = {
+  /** In Coach's chat once a change's yes is in: the taf by its name, and no version number. */
+  change_is_on: (taf: string) => `The change to ${taf} is on.`,
   // A taf's work (work.ts): a request's line, the list's summary, and the firings it skipped.
   work_working: "Working on it",
   work_waiting_approval: "Waiting for your approval",
@@ -151,6 +153,7 @@ export const en = {
   approval_out_of_date: "What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve.",
   approval_words_unread: "KIFF's words for this connection aren't read yet. Read it again, then approve.",
   approval_already: "Already approved",
+  approval_gone: "This request is no longer open, so there's nothing to approve here. If you still want it, tell Coach.",
   approval_nothing_new: (vendor: string) => `${vendor} is already connected. There's nothing new to approve, so nothing was approved.`,
   approval_digest_mismatch: "This request doesn't match what it asks for. Nothing was approved.",
   approval_no_grant: "There's no connection with that id.",
@@ -1097,6 +1100,15 @@ export const en = {
   dial_once: "Once",
   dial_place_sender: "Sender",
   dial_place_sender_words: "Replies to whoever wrote",
+  // Where a taf with no door says its results: its own chat, nobody wrote to it.
+  dial_place_chat_words: "Its results are in its chat in tafs.",
+  // The card of a change to a taf that runs, above its yes (knob.ts): the change first, each line marked, what stood before.
+  knob_change_title: (taf: string) => `A change to ${taf}`,
+  knob_mark_new: "New",
+  knob_mark_more: "More than before",
+  knob_before: (before: string) => `Before: ${before}`,
+  knob_allowed_same: "What it's allowed to do doesn't change.",
+  knob_change_unchecked: "We couldn't check what changes. Try again.",
   dial_place_you: "You",
   dial_place_you_words: "Shows each result in the app",
   dial_place_email: "Email",

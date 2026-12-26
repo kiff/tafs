@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("hu"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const hu: Words = {
+  change_is_on: (taf: string) => `A változás bekapcsolva: ${taf}.`,
   work_working: "Dolgozik rajta",
   work_waiting_approval: "A jóváhagyásodra vár",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const hu: Words = {
   approval_out_of_date: "Ami jóváhagyásra vár, megváltozott a megjelenítése óta. Semmi sem lett jóváhagyva. Olvasd el újra, majd hagyd jóvá.",
   approval_words_unread: "A KIFF megfogalmazását ehhez a kapcsolathoz még nem olvasta be a rendszer. Olvasd el újra, majd hagyd jóvá.",
   approval_already: "Már jóváhagyva",
+  approval_gone: "Ez a kérés már nincs nyitva, így itt nincs mit jóváhagyni. Ha még szeretnéd, kérd újra a Coachtól.",
   approval_nothing_new: (vendor: string) => `${vendor} már csatlakoztatva van. Nincs mit újat jóváhagyni, így semmi sem lett jóváhagyva.`,
   approval_digest_mismatch: "Ez a kérés nem egyezik azzal, amit kér. Semmi sem lett jóváhagyva.",
   approval_no_grant: "Nincs ilyen azonosítójú kapcsolat.",
@@ -809,7 +811,7 @@ export const hu: Words = {
     if (not.length) parts.push(`Nincs elküldve ide: ${not.map((d) => (d.retrying ? `${d.name} még: újrapróbálja` : d.name)).join(' és ')}`);
     return parts.join(". ") + ".";
   },
-  counted_line: (n) => "A Feljegyzésből — " + ([[n.sent, "kész"], [n.held, "rád vár"], [n.refused, "elutasítva"], [n.failed, "sikertelen"], [n.unknown, "elküldve, az eredmény ismeretlen"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  counted_line: (n) => "A Naplóból — " + ([[n.sent, "kész"], [n.held, "rád vár"], [n.refused, "elutasítva"], [n.failed, "sikertelen"], [n.unknown, "elküldve, az eredmény ismeretlen"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
   step_received: "Megérkezett",
   step_worked: "Dolgozott rajta",
   step_not_made: (t: string) => `Nem készült el · ${t}`,
@@ -877,10 +879,10 @@ export const hu: Words = {
   act_end: "Ebben a nézetben nincs régebbi",
   record_hint: "Keress rendelés, számla, összeg vagy művelet szerint",
   record_removed: (name: string) => `${name} (eltávolítva)`,
-  record_none: (q: string) => `A Feljegyzésben semmi sem felel meg ennek: „${q}”`,
+  record_none: (q: string) => `A Naplóban semmi sem felel meg ennek: „${q}”`,
   record_case_failed: (step: string, detail: string) => `${step} nem ment át: ${detail}`,
   record_query_too_long: (max) => `Egy keresés legfeljebb ${max} karakter lehet. Rövidítsd le.`,
-  record_changed: "A napló időközben megváltozott. Keress újra a legfrissebbekért.",
+  record_changed: "A Napló időközben megváltozott. Keress újra a legfrissebbekért.",
   record_export_order: "Az utolsó nap az első előtt van. Válaszd ki újra a napokat.",
   record_export_days: (max) => `Egy exportálás legfeljebb ${max} napot fedhet le. Válassz kevesebb napot.`,
   record_export_too_big: "Azokon a napokon túl sok minden történt egy exportáláshoz. Exportálj egyszerre kevesebb napot.",
@@ -950,6 +952,13 @@ export const hu: Words = {
   dial_once: "Egyszer",
   dial_place_sender: "Feladó",
   dial_place_sender_words: "Annak válaszol, aki írt",
+  dial_place_chat_words: "Az eredményei a tafsban, a csevegésében vannak.",
+  knob_change_title: (taf: string) => `Változás: ${taf}`,
+  knob_mark_new: "Új",
+  knob_mark_more: "Több, mint korábban",
+  knob_before: (before: string) => `Korábban: ${before}`,
+  knob_allowed_same: "Amit tehet, az nem változik.",
+  knob_change_unchecked: "Nem sikerült ellenőrizni, mi változik. Próbáld újra.",
   dial_place_you: "Te",
   dial_place_you_words: "Minden eredményt megmutat az alkalmazásban",
   dial_place_email: "E-mail",
@@ -1068,7 +1077,7 @@ export const hu: Words = {
   door_concern_names: (apps: string) => `megnevezi ezt: ${apps}`,
   door_concern_other_sender: "megnevez valaki mást, aki ennek a tafnak ír",
   door_concern_off_list_link: (host: string) => `olyan webhelyre mutató linket tartalmaz, amelyet ez az ajtó nem enged (${host})`,
-  door_concern_record: "a Feljegyzés olyan hívást mutat, amely nem ment át, vagy amelynek az eredménye ismeretlen",
+  door_concern_record: "a Napló olyan hívást mutat, amely nem ment át, vagy amelynek az eredménye ismeretlen",
   door_concern_record_post: (text: string) => `ennek a feladatnak egy bejegyzése nem ment el: „${text}”`,
   door_concern_owner_line: "valamit rád hagyott, és az utolsó üzenete ezt már nem mondja",
   door_cant_do_partial: (taf: string, who: string) => `${taf} megválaszolta ${who} kérdésének egy részét. A többi itt vár rád.`,

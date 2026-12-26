@@ -11,6 +11,7 @@ const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri
 
 /** Korean (합니다/하세요), in the glossary's terms (docs/languages.md, "Korean and Japanese"). Korean has no plural: one form. */
 export const ko: Words = {
+  change_is_on: (taf: string) => `${taf} 변경이 적용되었습니다.`,
   work_working: "작업 중",
   work_waiting_approval: "내 승인을 기다리는 중",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -127,6 +128,7 @@ export const ko: Words = {
   approval_out_of_date: "승인 요청 내용이 표시된 뒤 바뀌었습니다. 승인된 것은 없습니다. 다시 읽은 뒤 승인하세요.",
   approval_words_unread: "이 연결에 대한 KIFF의 설명을 아직 읽지 않았습니다. 다시 읽은 뒤 승인하세요.",
   approval_already: "이미 승인됨",
+  approval_gone: "이 요청은 더 이상 열려 있지 않아 여기서 승인할 것이 없습니다. 아직 필요하면 Coach에게 다시 요청하세요.",
   approval_nothing_new: (vendor: string) => `${vendor}은(는) 이미 연결되어 있습니다. 새로 승인할 것이 없어 승인된 것은 없습니다.`,
   approval_digest_mismatch: "이 요청은 요청 내용과 일치하지 않습니다. 승인된 것은 없습니다.",
   approval_no_grant: "그 ID의 연결이 없습니다.",
@@ -955,6 +957,13 @@ export const ko: Words = {
   dial_once: "한 번",
   dial_place_sender: "보낸 사람",
   dial_place_sender_words: "메시지를 보낸 사람에게 답장",
+  dial_place_chat_words: "결과는 tafs의 해당 채팅에 있습니다.",
+  knob_change_title: (taf: string) => `${taf} 변경`,
+  knob_mark_new: "새 항목",
+  knob_mark_more: "이전보다 많음",
+  knob_before: (before: string) => `이전: ${before}`,
+  knob_allowed_same: "할 수 있는 일은 바뀌지 않습니다.",
+  knob_change_unchecked: "무엇이 바뀌는지 확인할 수 없습니다. 다시 시도하세요.",
   dial_place_you: "나",
   dial_place_you_words: "각 결과를 앱에 표시",
   dial_place_email: "이메일",

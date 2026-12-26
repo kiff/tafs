@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("lv"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const lv: Words = {
+  change_is_on: (taf: string) => `Izmaiņas ieslēgtas: ${taf}.`,
   work_working: "Darbojas",
   work_waiting_approval: "Gaida tavu apstiprinājumu",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const lv: Words = {
   approval_out_of_date: "Tas, ko tev lūdz apstiprināt, ir mainījies kopš tā parādīšanas. Nekas netika apstiprināts. Izlasi to vēlreiz un tad apstiprini.",
   approval_words_unread: "KIFF formulējums šim savienojumam vēl nav izlasīts. Izlasi to vēlreiz un tad apstiprini.",
   approval_already: "Jau apstiprināts",
+  approval_gone: "Šis pieprasījums vairs nav atvērts, tāpēc šeit nav ko apstiprināt. Ja tas tev joprojām vajadzīgs, palūdz Coach vēlreiz.",
   approval_nothing_new: (vendor: string) => `${vendor} jau ir pievienots. Nav nekā jauna, ko apstiprināt, tāpēc nekas netika apstiprināts.`,
   approval_digest_mismatch: "Šis pieprasījums neatbilst tam, ko tas lūdz. Nekas netika apstiprināts.",
   approval_no_grant: "Savienojuma ar šādu ID nav.",
@@ -809,7 +811,7 @@ export const lv: Words = {
     if (not.length) parts.push(`Nenosūtīts: ${not.map((d) => (d.retrying ? `${d.name} vēl: mēģina vēlreiz` : d.name)).join(' un ')}`);
     return parts.join(". ") + ".";
   },
-  counted_line: (n) => "No Ieraksta — " + ([[n.sent, "izdarīts"], [n.held, "gaida tevi"], [n.refused, "atteikts"], [n.failed, "neizdevās"], [n.unknown, "nosūtīts, iznākums nezināms"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  counted_line: (n) => "No Žurnāla — " + ([[n.sent, "izdarīts"], [n.held, "gaida tevi"], [n.refused, "atteikts"], [n.failed, "neizdevās"], [n.unknown, "nosūtīts, iznākums nezināms"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
   step_received: "Saņemts",
   step_worked: "Strādāts",
   step_not_made: (t: string) => `Nav izdarīts · ${t}`,
@@ -877,7 +879,7 @@ export const lv: Words = {
   act_end: "Šajā skatā nav nekā vecāka",
   record_hint: "Meklē pēc pasūtījuma, rēķina, summas vai darbības",
   record_removed: (name: string) => `${name} (noņemts)`,
-  record_none: (q: string) => `Ierakstā nekas neatbilst “${q}”`,
+  record_none: (q: string) => `Žurnālā nekas neatbilst “${q}”`,
   record_case_failed: (step: string, detail: string) => `${step} neizdevās: ${detail}`,
   record_query_too_long: (max) => `Meklējums var būt ne garāks par ${max} rakstzīmēm. Saīsini to.`,
   record_changed: "Žurnāls pa to laiku mainījās. Meklē vēlreiz, lai redzētu jaunāko.",
@@ -950,6 +952,13 @@ export const lv: Words = {
   dial_once: "Vienreiz",
   dial_place_sender: "Sūtītājs",
   dial_place_sender_words: "Atbild tam, kurš rakstīja",
+  dial_place_chat_words: "Tā rezultāti ir tā tērzēšanā lietotnē tafs.",
+  knob_change_title: (taf: string) => `Izmaiņas: ${taf}`,
+  knob_mark_new: "Jauns",
+  knob_mark_more: "Vairāk nekā iepriekš",
+  knob_before: (before: string) => `Iepriekš: ${before}`,
+  knob_allowed_same: "Tas, ko tam atļauts darīt, nemainās.",
+  knob_change_unchecked: "Neizdevās pārbaudīt, kas mainās. Mēģini vēlreiz.",
   dial_place_you: "Tu",
   dial_place_you_words: "Rāda katru rezultātu lietotnē",
   dial_place_email: "E-pasts",
@@ -1068,7 +1077,7 @@ export const lv: Words = {
   door_concern_names: (apps: string) => `tajā minēts: ${apps}`,
   door_concern_other_sender: "tajā minēts kāds cits, kas raksta šim taf",
   door_concern_off_list_link: (host: string) => `tajā ir saite uz vietni, ko šīs durvis neatļauj (${host})`,
-  door_concern_record: "Ierakstā redzams izsaukums, kas neizgāja cauri vai kura iznākums nav zināms",
+  door_concern_record: "Žurnālā redzams izsaukums, kas neizgāja cauri vai kura iznākums nav zināms",
   door_concern_record_post: (text: string) => `šī uzdevuma ieraksts netika nosūtīts: “${text}”`,
   door_concern_owner_line: "tas bija kaut ko atstājis tev, bet tā pēdējā ziņā tas vairs nav minēts",
   door_cant_do_partial: (taf: string, who: string) => `${taf} atbildēja uz daļu no tā, ko jautāja ${who}. Pārējais tevi gaida šeit.`,

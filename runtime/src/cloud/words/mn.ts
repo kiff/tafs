@@ -8,6 +8,7 @@ const days = (codes: string[]) =>
 
 /** tafs cloud's words in Mongolian: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const mn: Partial<Words> = {
+  change_is_on: (taf: string) => `Өөрчлөлт асаалттай: ${taf}.`,
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
   // use in words they can't read. kiff.dev's Privacy page quotes the seven lines "in these words", word for word
   // (/<lang>/privacy, "ai-in-tafs", lines 1 and 2 joined): the page follows the app, so change one only with the other.
@@ -135,6 +136,7 @@ export const mn: Partial<Words> = {
   approval_out_of_date: "Таныг зөвшөөрөхийг хүссэн зүйл харуулсны дараа өөрчлөгдсөн байна. Юу ч зөвшөөрөгдөөгүй. Дахин уншаад, дараа нь зөвшөөрнө үү.",
   approval_words_unread: "Энэ холболтод зориулсан KIFF-ийн үгсийг хараахан уншаагүй байна. Дахин уншаад, дараа нь зөвшөөрнө үү.",
   approval_already: "Аль хэдийн зөвшөөрсөн",
+  approval_gone: "Энэ хүсэлт нээлттэй байхаа больсон тул энд зөвшөөрөх зүйл алга. Хэрэв одоо ч хүсэж байвал Coach-оос дахин хүснэ үү.",
   approval_nothing_new: (vendor: string) => `${vendor} аль хэдийн холбогдсон байна. Зөвшөөрөх шинэ зүйл алга тул юу ч зөвшөөрөгдөөгүй.`,
   approval_digest_mismatch: "Энэ хүсэлт өөрийн хүсч буй зүйлтэй таарахгүй байна. Юу ч зөвшөөрөгдөөгүй.",
   approval_no_grant: "Ийм таниулбартай холболт алга.",
@@ -302,6 +304,13 @@ export const mn: Partial<Words> = {
   dial_once: "Нэг удаа",
   dial_place_sender: "Илгээгч",
   dial_place_sender_words: "Бичсэн хүнд хариулна",
+  dial_place_chat_words: "Үр дүн нь tafs доторх түүний чатад байна.",
+  knob_change_title: (taf: string) => `Өөрчлөлт: ${taf}`,
+  knob_mark_new: "Шинэ",
+  knob_mark_more: "Өмнөхөөс их",
+  knob_before: (before: string) => `Өмнө нь: ${before}`,
+  knob_allowed_same: "Түүний хийж болох зүйл өөрчлөгдөхгүй.",
+  knob_change_unchecked: "Юу өөрчлөгдөхийг шалгаж чадсангүй. Дахин оролдоно уу.",
   dial_place_you: "Та",
   dial_place_you_words: "Үр дүн бүрийг аппад харуулна",
   dial_place_email: "Имэйл",

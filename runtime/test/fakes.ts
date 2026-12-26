@@ -251,8 +251,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   const halts = new Map<string, { on: boolean; at: string }>();
   /** Reads an agent surely hasn't, as kiff/agents' check-tool answers them (no_tool), by agent; "*" for one it can't read. */
   const missingTools = new Map<string, Set<string>>();
-  /** The first looks made, and how the next ones go (an answered look when there is none). */
-  const looks: { made: Look[]; answers: Looked[] } = { made: [], answers: [] };
+  /** The first looks made, and how the next ones go: an answered look when there is none, and an error is thrown. */
+  const looks: { made: Look[]; answers: Array<Looked | Error> } = { made: [], answers: [] };
   const halted = (tenant: string, agent?: string) => {
     const own = agent ? halts.get(k(tenant, agent)) : undefined;
     const all = halts.get(k(tenant, ""));
@@ -278,7 +278,9 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     async look(tenant, id, look) {
       calls.push(`look ${id} ${look.tool}`);
       looks.made.push(look);
-      return looks.answers.shift() ?? { tool: look.tool, looked: true };
+      const answer = looks.answers.shift() ?? { tool: look.tool, looked: true };
+      if (answer instanceof Error) throw answer;
+      return answer;
     },
     async switchVersion(tenant, id, n, cards) {
       calls.push(`switchVersion ${id} ${n}`);
@@ -309,7 +311,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     },
     async getVersion(tenant, id, n) {
       const version = (versions.get(k(tenant, id)) ?? []).find((v) => v.n === n);
-      const definition = versionDefs.get(`${k(tenant, id)}|${n}`);
+      // As the engine: a version that's listed has a definition. One a test only put in the list has the taf's own.
+      const definition = versionDefs.get(`${k(tenant, id)}|${n}`) ?? agents.get(k(tenant, id));
       if (!version || !definition) throw gone();
       return { version: { ...version }, definition: { ...definition } };
     },

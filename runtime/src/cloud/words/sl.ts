@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("sl"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const sl: Words = {
+  change_is_on: (taf: string) => `Sprememba tafa ${taf} je vklopljena.`,
   work_working: "V teku",
   work_waiting_approval: "Čaka na vašo odobritev",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const sl: Words = {
   approval_out_of_date: "To, kar naj bi odobrili, se je od prikaza spremenilo. Nič ni bilo odobreno. Preberite znova in nato odobrite.",
   approval_words_unread: "Besedilo KIFF za to povezavo še ni prebrano. Preberite znova in nato odobrite.",
   approval_already: "Že odobreno",
+  approval_gone: "Ta zahteva ni več odprta, zato tu ni ničesar za odobritev. Če jo še želite, znova prosite Coacha.",
   approval_nothing_new: (vendor: string) => `${vendor} je že povezan. Ni nič novega za odobritev, zato ni bilo nič odobreno.`,
   approval_digest_mismatch: "Ta zahteva ne ustreza temu, kar zahteva. Nič ni bilo odobreno.",
   approval_no_grant: "Povezave s tem ID-jem ni.",
@@ -809,7 +811,7 @@ export const sl: Words = {
     if (not.length) parts.push(`Ni poslano: ${not.map((d) => (d.retrying ? `${d.name} še: poskuša znova` : d.name)).join(' in ')}`);
     return parts.join(". ") + ".";
   },
-  counted_line: (n) => "Iz Zapisa — " + ([[n.sent, "opravljeno"], [n.held, "čaka nate"], [n.refused, "zavrnjeno"], [n.failed, "ni uspelo"], [n.unknown, "poslano, izid neznan"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  counted_line: (n) => "Iz Dnevnika — " + ([[n.sent, "opravljeno"], [n.held, "čaka nate"], [n.refused, "zavrnjeno"], [n.failed, "ni uspelo"], [n.unknown, "poslano, izid neznan"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
   step_received: "Prejeto",
   step_worked: "Obdelano",
   step_not_made: (t: string) => `Ni narejeno · ${t}`,
@@ -877,10 +879,10 @@ export const sl: Words = {
   act_end: "V tem pogledu ni nič starejšega",
   record_hint: "Išči po naročilu, računu, znesku ali dejanju",
   record_removed: (name: string) => `${name} (odstranjeno)`,
-  record_none: (q: string) => `V Zapisu ni ničesar, kar bi ustrezalo »${q}«`,
+  record_none: (q: string) => `V Dnevniku ni ničesar, kar bi ustrezalo »${q}«`,
   record_case_failed: (step: string, detail: string) => `${step} ni uspelo: ${detail}`,
   record_query_too_long: (max) => `Iskanje ima lahko največ ${max} znakov. Skrajšajte ga.`,
-  record_changed: "Zapis se je medtem spremenil. Iščite znova, da vidite najnovejše.",
+  record_changed: "Dnevnik se je medtem spremenil. Iščite znova, da vidite najnovejše.",
   record_export_order: "Zadnji dan je pred prvim. Znova izberite dneve.",
   record_export_days: (max) => `Izvoz lahko zajema največ ${max} dni. Izberite manj dni.`,
   record_export_too_big: "Tiste dni se je zgodilo preveč za en izvoz. Izvozite manj dni naenkrat.",
@@ -950,6 +952,13 @@ export const sl: Words = {
   dial_once: "Enkrat",
   dial_place_sender: "Pošiljatelj",
   dial_place_sender_words: "Odgovori tistemu, ki je pisal",
+  dial_place_chat_words: "Njegovi rezultati so v njegovem klepetu v tafs.",
+  knob_change_title: (taf: string) => `Sprememba tafa ${taf}`,
+  knob_mark_new: "Novo",
+  knob_mark_more: "Več kot prej",
+  knob_before: (before: string) => `Prej: ${before}`,
+  knob_allowed_same: "Kar sme početi, se ne spremeni.",
+  knob_change_unchecked: "Nismo mogli preveriti, kaj se spremeni. Poskusite znova.",
   dial_place_you: "Vi",
   dial_place_you_words: "Pokaže vsak rezultat v aplikaciji",
   dial_place_email: "E-pošta",
@@ -1068,7 +1077,7 @@ export const sl: Words = {
   door_concern_names: (apps: string) => `omenja ${apps}`,
   door_concern_other_sender: "omenja nekoga drugega, ki piše temu tafu",
   door_concern_off_list_link: (host: string) => `vsebuje povezavo do spletnega mesta, ki ga ta vrata ne dovolijo (${host})`,
-  door_concern_record: "Zapis kaže klic, ki ni šel skozi ali katerega izid ni znan",
+  door_concern_record: "Dnevnik kaže klic, ki ni šel skozi ali katerega izid ni znan",
   door_concern_record_post: (text: string) => `objava iz te naloge ni bila poslana: »${text}«`,
   door_concern_owner_line: "nekaj je pustil vam, njegovo zadnje sporočilo pa tega ne pove več",
   door_cant_do_partial: (taf: string, who: string) => `${taf} je odgovoril na del vprašanja od ${who}. Preostanek vas čaka tukaj.`,

@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("et"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const et: Words = {
+  change_is_on: (taf: string) => `Muudatus on sees: ${taf}.`,
   work_working: "Töös",
   work_waiting_approval: "Ootab sinu kinnitust",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const et: Words = {
   approval_out_of_date: "See, mida sul palutakse kinnitada, muutus pärast selle kuvamist. Midagi ei kinnitatud. Loe see uuesti läbi ja kinnita siis.",
   approval_words_unread: "KIFFi sõnastust sellele ühendusele pole veel loetud. Loe see uuesti läbi ja kinnita siis.",
   approval_already: "Juba kinnitatud",
+  approval_gone: "See päring pole enam avatud, nii et siin pole midagi kinnitada. Kui soovid seda endiselt, palu Coachilt uuesti.",
   approval_nothing_new: (vendor: string) => `${vendor} on juba ühendatud. Pole midagi uut kinnitada, seega midagi ei kinnitatud.`,
   approval_digest_mismatch: "See taotlus ei vasta sellele, mida see küsib. Midagi ei kinnitatud.",
   approval_no_grant: "Sellise ID-ga ühendust pole.",
@@ -809,7 +811,7 @@ export const et: Words = {
     if (not.length) parts.push(`Saatmata: ${not.map((d) => (d.retrying ? `${d.name} veel: proovib uuesti` : d.name)).join(' ja ')}`);
     return parts.join(". ") + ".";
   },
-  counted_line: (n) => "Kirjest — " + ([[n.sent, "tehtud"], [n.held, "ootab sind"], [n.refused, "keelatud"], [n.failed, "ebaõnnestus"], [n.unknown, "saadetud, tulemus teadmata"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  counted_line: (n) => "Logist — " + ([[n.sent, "tehtud"], [n.held, "ootab sind"], [n.refused, "keelatud"], [n.failed, "ebaõnnestus"], [n.unknown, "saadetud, tulemus teadmata"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
   step_received: "Kätte saadud",
   step_worked: "Tööd tehtud",
   step_not_made: (t: string) => `Tegemata · ${t}`,
@@ -877,7 +879,7 @@ export const et: Words = {
   act_end: "Selles vaates pole midagi vanemat",
   record_hint: "Otsi tellimuse, arve, summa või toimingu järgi",
   record_removed: (name: string) => `${name} (eemaldatud)`,
-  record_none: (q: string) => `Kirjes pole midagi, mis vastaks „${q}”`,
+  record_none: (q: string) => `Logis pole midagi, mis vastaks „${q}”`,
   record_case_failed: (step: string, detail: string) => `${step} ei läinud läbi: ${detail}`,
   record_query_too_long: (max) => `Otsing võib olla kuni ${max} märki pikk. Lühenda seda.`,
   record_changed: "Logi muutus vahepeal. Otsi uuesti, et näha uusimat.",
@@ -950,6 +952,13 @@ export const et: Words = {
   dial_once: "Üks kord",
   dial_place_sender: "Saatja",
   dial_place_sender_words: "Vastab sellele, kes kirjutas",
+  dial_place_chat_words: "Selle tulemused on selle vestluses tafsis.",
+  knob_change_title: (taf: string) => `Muudatus: ${taf}`,
+  knob_mark_new: "Uus",
+  knob_mark_more: "Rohkem kui enne",
+  knob_before: (before: string) => `Enne: ${before}`,
+  knob_allowed_same: "See, mida tal on lubatud teha, ei muutu.",
+  knob_change_unchecked: "Me ei saanud kontrollida, mis muutub. Proovi uuesti.",
   dial_place_you: "Sina",
   dial_place_you_words: "Näitab iga tulemust rakenduses",
   dial_place_email: "E-post",
@@ -1068,7 +1077,7 @@ export const et: Words = {
   door_concern_names: (apps: string) => `see nimetab: ${apps}`,
   door_concern_other_sender: "see nimetab kedagi teist, kes sellele tafile kirjutab",
   door_concern_off_list_link: (host: string) => `see viitab saidile, mida see uks ei luba (${host})`,
-  door_concern_record: "kirje näitab kutset, mis ei läinud läbi või mille tulemus pole teada",
+  door_concern_record: "Logi näitab kutset, mis ei läinud läbi või mille tulemus pole teada",
   door_concern_record_post: (text: string) => `selle ülesande postitust ei saadetud: „${text}”`,
   door_concern_owner_line: "ta oli jätnud midagi sinu otsustada, aga tema viimane sõnum seda enam ei ütle",
   door_cant_do_partial: (taf: string, who: string) => `${taf} vastas osale sellest, mida ${who} küsis. Ülejäänu ootab sind siin.`,

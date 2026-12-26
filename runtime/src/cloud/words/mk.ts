@@ -9,6 +9,7 @@ const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
 /** tafs cloud's words in Macedonian: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const mk: Partial<Words> = {
+  change_is_on: (taf: string) => `Промената на ${taf} е вклучена.`,
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
   // use in words they can't read. kiff.dev's Privacy page quotes the seven lines "in these words", word for word
   // (/<lang>/privacy, "ai-in-tafs", lines 1 and 2 joined): the page follows the app, so change one only with the other.
@@ -136,6 +137,7 @@ export const mk: Partial<Words> = {
   approval_out_of_date: "Она што се бара да го одобриш се промени откако беше прикажано. Ништо не е одобрено. Прочитај го повторно, па одобри.",
   approval_words_unread: "Зборовите на KIFF за оваа врска сè уште не се прочитани. Прочитај го повторно, па одобри.",
   approval_already: "Веќе одобрено",
+  approval_gone: "Ова барање повеќе не е отворено, па тука нема што да одобриш. Ако сè уште го сакаш, побарај од Coach повторно.",
   approval_nothing_new: (vendor: string) => `${vendor} е веќе поврзан. Нема ништо ново за одобрување, па ништо не е одобрено.`,
   approval_digest_mismatch: "Ова барање не се совпаѓа со она што го бара. Ништо не е одобрено.",
   approval_no_grant: "Нема врска со таа ознака.",
@@ -303,6 +305,13 @@ export const mk: Partial<Words> = {
   dial_once: "Еднаш",
   dial_place_sender: "Испраќач",
   dial_place_sender_words: "Одговара на тој што напишал",
+  dial_place_chat_words: "Неговите резултати се во неговиот разговор во tafs.",
+  knob_change_title: (taf: string) => `Промена на ${taf}`,
+  knob_mark_new: "Ново",
+  knob_mark_more: "Повеќе од претходно",
+  knob_before: (before: string) => `Претходно: ${before}`,
+  knob_allowed_same: "Она што смее да го прави не се менува.",
+  knob_change_unchecked: "Не можевме да провериме што се менува. Обидете се повторно.",
   dial_place_you: "Ти",
   dial_place_you_words: "Го прикажува секој резултат во апликацијата",
   dial_place_email: "Е-пошта",

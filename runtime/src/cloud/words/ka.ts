@@ -8,6 +8,7 @@ const days = (codes: string[]) =>
 
 /** tafs cloud's words in Georgian: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const ka: Partial<Words> = {
+  change_is_on: (taf: string) => `ცვლილება ჩართულია: ${taf}.`,
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
   // use in words they can't read. kiff.dev's Privacy page quotes the seven lines "in these words", word for word
   // (/<lang>/privacy, "ai-in-tafs", lines 1 and 2 joined): the page follows the app, so change one only with the other.
@@ -135,6 +136,7 @@ export const ka: Partial<Words> = {
   approval_out_of_date: "ის, რისი დამტკიცებაც გთხოვენ, შეიცვალა მას შემდეგ, რაც ნაჩვენები იყო. არაფერი დამტკიცებულა. წაიკითხეთ ხელახლა, შემდეგ დაამტკიცეთ.",
   approval_words_unread: "KIFF-ის სიტყვები ამ კავშირისთვის ჯერ არ არის წაკითხული. წაიკითხეთ ხელახლა, შემდეგ დაამტკიცეთ.",
   approval_already: "უკვე დამტკიცებულია",
+  approval_gone: "ეს მოთხოვნა აღარ არის ღია, ამიტომ აქ დასამტკიცებელი არაფერია. თუ ჯერ კიდევ გსურთ, ხელახლა სთხოვეთ Coach-ს.",
   approval_nothing_new: (vendor: string) => `${vendor} უკვე დაკავშირებულია. დასამტკიცებელი ახალი არაფერია, ამიტომ არაფერი დამტკიცებულა.`,
   approval_digest_mismatch: "ეს მოთხოვნა არ ემთხვევა იმას, რასაც ითხოვს. არაფერი დამტკიცებულა.",
   approval_no_grant: "ამ იდენტიფიკატორით კავშირი არ არსებობს.",
@@ -302,6 +304,13 @@ export const ka: Partial<Words> = {
   dial_once: "ერთხელ",
   dial_place_sender: "გამგზავნი",
   dial_place_sender_words: "პასუხობს მას, ვინც დაწერა",
+  dial_place_chat_words: "მისი შედეგები tafs-ში, მის ჩატშია.",
+  knob_change_title: (taf: string) => `ცვლილება: ${taf}`,
+  knob_mark_new: "ახალი",
+  knob_mark_more: "წინაზე მეტი",
+  knob_before: (before: string) => `ადრე: ${before}`,
+  knob_allowed_same: "რისი გაკეთებაც მას შეუძლია, არ იცვლება.",
+  knob_change_unchecked: "ვერ შევამოწმეთ, რა იცვლება. სცადეთ ხელახლა.",
   dial_place_you: "თქვენ",
   dial_place_you_words: "ყოველ შედეგს აჩვენებს აპში",
   dial_place_email: "ელფოსტა",

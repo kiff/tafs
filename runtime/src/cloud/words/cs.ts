@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("cs"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const cs: Words = {
+  change_is_on: (taf: string) => `Změna tafu ${taf} je zapnutá.`,
   work_working: "Pracuje na tom",
   work_waiting_approval: "Čeká na vaše schválení",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const cs: Words = {
   approval_out_of_date: "To, co máte schválit, se od zobrazení změnilo. Nic se neschválilo. Přečtěte si to znovu a pak schvalte.",
   approval_words_unread: "Znění KIFF pro toto připojení ještě nebylo přečteno. Přečtěte si to znovu a pak schvalte.",
   approval_already: "Už schváleno",
+  approval_gone: "Tato žádost už není otevřená, takže tu není co schválit. Pokud ji stále chcete, požádejte Coache znovu.",
   approval_nothing_new: (vendor: string) => `${vendor} je už připojeno. Není co nového schvalovat, takže nic nebylo schváleno.`,
   approval_digest_mismatch: "Tato žádost neodpovídá tomu, o co žádá. Nic nebylo schváleno.",
   approval_no_grant: "Připojení s tímto ID neexistuje.",
@@ -950,6 +952,13 @@ export const cs: Words = {
   dial_once: "Jednou",
   dial_place_sender: "Odesílatel",
   dial_place_sender_words: "Odpovídá tomu, kdo napsal",
+  dial_place_chat_words: "Jeho výsledky jsou v jeho chatu v tafs.",
+  knob_change_title: (taf: string) => `Změna tafu ${taf}`,
+  knob_mark_new: "Nové",
+  knob_mark_more: "Víc než dřív",
+  knob_before: (before: string) => `Dříve: ${before}`,
+  knob_allowed_same: "Co smí dělat, se nemění.",
+  knob_change_unchecked: "Nepodařilo se ověřit, co se mění. Zkuste to znovu.",
   dial_place_you: "Vy",
   dial_place_you_words: "Ukazuje každý výsledek v aplikaci",
   dial_place_email: "E-mail",

@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("hr"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const hr: Words = {
+  change_is_on: (taf: string) => `Promjena tafa ${taf} je uključena.`,
   work_working: "Radi na tome",
   work_waiting_approval: "Čeka vaše odobrenje",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const hr: Words = {
   approval_out_of_date: "Ono što se od vas traži da odobrite promijenilo se otkad je prikazano. Ništa nije odobreno. Pročitajte ponovno, pa odobrite.",
   approval_words_unread: "KIFF-ov tekst za ovu vezu još nije pročitan. Pročitajte ponovno, pa odobrite.",
   approval_already: "Već odobreno",
+  approval_gone: "Ovaj zahtjev više nije otvoren, pa ovdje nema što odobriti. Ako ga još želite, zamolite Coacha ponovno.",
   approval_nothing_new: (vendor: string) => `${vendor} je već povezan. Nema ničega novog za odobriti, pa ništa nije odobreno.`,
   approval_digest_mismatch: "Ovaj zahtjev ne odgovara onome što traži. Ništa nije odobreno.",
   approval_no_grant: "Ne postoji veza s tim ID-jem.",
@@ -809,7 +811,7 @@ export const hr: Words = {
     if (not.length) parts.push(`Nije poslano: ${not.map((d) => (d.retrying ? `${d.name} još: pokušava ponovno` : d.name)).join(' i ')}`);
     return parts.join(". ") + ".";
   },
-  counted_line: (n) => "Iz Zapisa — " + ([[n.sent, "gotovo"], [n.held, "čeka vas"], [n.refused, "odbijeno"], [n.failed, "nije uspjelo"], [n.unknown, "poslano, ishod nepoznat"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  counted_line: (n) => "Iz Zapisnika — " + ([[n.sent, "gotovo"], [n.held, "čeka vas"], [n.refused, "odbijeno"], [n.failed, "nije uspjelo"], [n.unknown, "poslano, ishod nepoznat"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
   step_received: "Primljeno",
   step_worked: "Obrađeno",
   step_not_made: (t: string) => `Nije napravljeno · ${t}`,
@@ -877,10 +879,10 @@ export const hr: Words = {
   act_end: "U ovom prikazu nema ničega starijeg",
   record_hint: "Tražite po narudžbi, računu, iznosu ili radnji",
   record_removed: (name: string) => `${name} (uklonjeno)`,
-  record_none: (q: string) => `Ništa u Zapisu ne odgovara izrazu „${q}”`,
+  record_none: (q: string) => `Ništa u Zapisniku ne odgovara izrazu „${q}”`,
   record_case_failed: (step: string, detail: string) => `${step} nije prošlo: ${detail}`,
   record_query_too_long: (max) => `Pretraživanje može imati najviše ${max} znakova. Skratite ga.`,
-  record_changed: "Zapis se u međuvremenu promijenio. Pretražite ponovno da biste vidjeli najnovije.",
+  record_changed: "Zapisnik se u međuvremenu promijenio. Pretražite ponovno da biste vidjeli najnovije.",
   record_export_order: "Posljednji dan je prije prvog. Ponovno odaberite dane.",
   record_export_days: (max) => `Izvoz može obuhvatiti najviše ${max} dana. Odaberite manje dana.`,
   record_export_too_big: "Tih se dana dogodilo previše za jedan izvoz. Izvezite manje dana odjednom.",
@@ -950,6 +952,13 @@ export const hr: Words = {
   dial_once: "Jednom",
   dial_place_sender: "Pošiljatelj",
   dial_place_sender_words: "Odgovara onome tko je pisao",
+  dial_place_chat_words: "Njegovi rezultati su u njegovom chatu u tafs.",
+  knob_change_title: (taf: string) => `Promjena tafa ${taf}`,
+  knob_mark_new: "Novo",
+  knob_mark_more: "Više nego prije",
+  knob_before: (before: string) => `Prije: ${before}`,
+  knob_allowed_same: "Ono što smije raditi ne mijenja se.",
+  knob_change_unchecked: "Nismo mogli provjeriti što se mijenja. Pokušajte ponovno.",
   dial_place_you: "Vi",
   dial_place_you_words: "Prikazuje svaki rezultat u aplikaciji",
   dial_place_email: "E-pošta",
@@ -1068,7 +1077,7 @@ export const hr: Words = {
   door_concern_names: (apps: string) => `spominje ${apps}`,
   door_concern_other_sender: "spominje nekoga drugog tko piše ovom tafu",
   door_concern_off_list_link: (host: string) => `sadrži poveznicu na web-mjesto koje ova vrata ne dopuštaju (${host})`,
-  door_concern_record: "Zapis pokazuje poziv koji nije prošao ili čiji je ishod nepoznat",
+  door_concern_record: "Zapisnik pokazuje poziv koji nije prošao ili čiji je ishod nepoznat",
   door_concern_record_post: (text: string) => `objava iz ovog zadatka nije poslana: „${text}”`,
   door_concern_owner_line: "nešto je ostavio vama, a njegova posljednja poruka to više ne kaže",
   door_cant_do_partial: (taf: string, who: string) => `${taf} je odgovorio na dio pitanja pošiljatelja ${who}. Ostatak vas čeka ovdje.`,

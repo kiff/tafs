@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("bg"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const bg: Words = {
+  change_is_on: (taf: string) => `Промяната в ${taf} е включена.`,
   work_working: "Работи по това",
   work_waiting_approval: "Чака вашето одобрение",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const bg: Words = {
   approval_out_of_date: "Това, което се иска да одобрите, се е променило от показването му. Нищо не беше одобрено. Прочетете го отново и след това одобрете.",
   approval_words_unread: "Формулировката на KIFF за тази връзка още не е прочетена. Прочетете я отново и след това одобрете.",
   approval_already: "Вече одобрено",
+  approval_gone: "Тази заявка вече не е отворена, така че тук няма какво да одобрите. Помолете Coach отново, ако все още я искате.",
   approval_nothing_new: (vendor: string) => `${vendor} вече е свързан. Няма нищо ново за одобрение, затова нищо не беше одобрено.`,
   approval_digest_mismatch: "Тази заявка не съответства на онова, което иска. Нищо не беше одобрено.",
   approval_no_grant: "Няма връзка с този идентификатор.",
@@ -809,7 +811,7 @@ export const bg: Words = {
     if (not.length) parts.push(`Не е изпратено до ${not.map((d) => (d.retrying ? `${d.name} още: опитва отново` : d.name)).join(' и ')}`);
     return parts.join(". ") + ".";
   },
-  counted_line: (n) => "От Записа — " + ([[n.sent, "готови"], [n.held, "чакат вас"], [n.refused, "отказани"], [n.failed, "неуспешни"], [n.unknown, "изпратени, изходът е неизвестен"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  counted_line: (n) => "От Дневника — " + ([[n.sent, "готови"], [n.held, "чакат вас"], [n.refused, "отказани"], [n.failed, "неуспешни"], [n.unknown, "изпратени, изходът е неизвестен"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
   step_received: "Получено",
   step_worked: "Обработено",
   step_not_made: (t: string) => `Не е направено · ${t}`,
@@ -877,10 +879,10 @@ export const bg: Words = {
   act_end: "В този изглед няма нищо по-старо",
   record_hint: "Търсете по поръчка, фактура, сума или действие",
   record_removed: (name: string) => `${name} (премахнат)`,
-  record_none: (q: string) => `Нищо в Записа не отговаря на „${q}“`,
+  record_none: (q: string) => `Нищо в Дневника не отговаря на „${q}“`,
   record_case_failed: (step: string, detail: string) => `${step} не мина: ${detail}`,
   record_query_too_long: (max) => `Търсенето може да е най-много ${max} знака. Съкратете го.`,
-  record_changed: "Записът се промени междувременно. Потърсете отново, за да видите най-новото.",
+  record_changed: "Дневникът се промени междувременно. Потърсете отново, за да видите най-новото.",
   record_export_order: "Последният ден е преди първия. Изберете дните отново.",
   record_export_days: (max) => `Експортът може да обхваща най-много ${max} дни. Изберете по-малко дни.`,
   record_export_too_big: "В тези дни се е случило твърде много за един експорт. Експортирайте по-малко дни наведнъж.",
@@ -950,6 +952,13 @@ export const bg: Words = {
   dial_once: "Веднъж",
   dial_place_sender: "Подател",
   dial_place_sender_words: "Отговаря на този, който е писал",
+  dial_place_chat_words: "Резултатите му са в неговия чат в tafs.",
+  knob_change_title: (taf: string) => `Промяна в ${taf}`,
+  knob_mark_new: "Ново",
+  knob_mark_more: "Повече от преди",
+  knob_before: (before: string) => `Преди: ${before}`,
+  knob_allowed_same: "Каквото му е позволено, не се променя.",
+  knob_change_unchecked: "Не успяхме да проверим какво се променя. Опитайте отново.",
   dial_place_you: "Вие",
   dial_place_you_words: "Показва всеки резултат в приложението",
   dial_place_email: "Имейл",
@@ -1068,7 +1077,7 @@ export const bg: Words = {
   door_concern_names: (apps: string) => `назовава ${apps}`,
   door_concern_other_sender: "назовава друг човек, който пише на този taf",
   door_concern_off_list_link: (host: string) => `съдържа връзка към сайт, който тази врата не позволява (${host})`,
-  door_concern_record: "Записът показва повикване, което не е преминало, или чийто изход е неизвестен",
+  door_concern_record: "Дневникът показва повикване, което не е преминало, или чийто изход е неизвестен",
   door_concern_record_post: (text: string) => `публикация от тази задача не е изпратена: „${text}“`,
   door_concern_owner_line: "беше оставил нещо за вас, а последното му съобщение вече не го казва",
   door_cant_do_partial: (taf: string, who: string) => `${taf} отговори на част от това, което попита ${who}. Останалото ви чака тук.`,

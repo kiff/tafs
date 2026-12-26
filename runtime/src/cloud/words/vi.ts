@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("vi"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const vi: Words = {
+  change_is_on: (taf: string) => `Thay đổi cho ${taf} đã bật.`,
   work_working: "Đang xử lý",
   work_waiting_approval: "Đang chờ bạn phê duyệt",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const vi: Words = {
   approval_out_of_date: "Nội dung bạn được yêu cầu phê duyệt đã thay đổi kể từ lúc hiển thị. Không có gì được phê duyệt. Hãy đọc lại, rồi phê duyệt.",
   approval_words_unread: "Cách diễn đạt của KIFF cho kết nối này chưa được đọc. Hãy đọc lại, rồi phê duyệt.",
   approval_already: "Đã phê duyệt",
+  approval_gone: "Yêu cầu này không còn mở nữa, nên ở đây không có gì để phê duyệt. Nếu bạn vẫn muốn, hãy nhờ Coach lại.",
   approval_nothing_new: (vendor: string) => `${vendor} đã được kết nối. Không có gì mới để phê duyệt, nên chưa có gì được phê duyệt.`,
   approval_digest_mismatch: "Yêu cầu này không khớp với nội dung nó đề nghị. Chưa có gì được phê duyệt.",
   approval_no_grant: "Không có kết nối nào với mã đó.",
@@ -809,7 +811,7 @@ export const vi: Words = {
     if (not.length) parts.push(`Chưa gửi đến ${not.map((d) => (d.retrying ? `${d.name} chưa xong: đang thử lại` : d.name)).join(' và ')}`);
     return parts.join(". ") + ".";
   },
-  counted_line: (n) => "Từ Bản ghi — " + ([[n.sent, "đã xong"], [n.held, "đang chờ bạn"], [n.refused, "bị từ chối"], [n.failed, "thất bại"], [n.unknown, "đã gửi, không rõ kết quả"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  counted_line: (n) => "Từ Sổ ghi — " + ([[n.sent, "đã xong"], [n.held, "đang chờ bạn"], [n.refused, "bị từ chối"], [n.failed, "thất bại"], [n.unknown, "đã gửi, không rõ kết quả"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
   step_received: "Đã nhận",
   step_worked: "Đã xử lý",
   step_not_made: (t: string) => `Chưa tạo · ${t}`,
@@ -877,10 +879,10 @@ export const vi: Words = {
   act_end: "Không có gì cũ hơn trong chế độ xem này",
   record_hint: "Tìm theo đơn hàng, hóa đơn, số tiền hoặc hành động",
   record_removed: (name: string) => `${name} (đã gỡ)`,
-  record_none: (q: string) => `Không có gì trong Bản ghi khớp với "${q}"`,
+  record_none: (q: string) => `Không có gì trong Sổ ghi khớp với "${q}"`,
   record_case_failed: (step: string, detail: string) => `${step} không thành công: ${detail}`,
   record_query_too_long: (max) => `Tìm kiếm tối đa ${max} ký tự. Hãy rút ngắn.`,
-  record_changed: "Nhật ký đã thay đổi trong lúc đó. Hãy tìm lại để xem mục mới nhất.",
+  record_changed: "Sổ ghi đã thay đổi trong lúc đó. Hãy tìm lại để xem mục mới nhất.",
   record_export_order: "Ngày cuối nằm trước ngày đầu. Hãy chọn lại các ngày.",
   record_export_days: (max) => `Một lần xuất có thể gồm tối đa ${max} ngày. Hãy chọn ít ngày hơn.`,
   record_export_too_big: "Có quá nhiều việc trong những ngày đó cho một lần xuất. Hãy xuất ít ngày hơn mỗi lần.",
@@ -950,6 +952,13 @@ export const vi: Words = {
   dial_once: "Một lần",
   dial_place_sender: "Người gửi",
   dial_place_sender_words: "Trả lời người đã viết",
+  dial_place_chat_words: "Kết quả nằm trong cuộc trò chuyện của nó trong tafs.",
+  knob_change_title: (taf: string) => `Một thay đổi cho ${taf}`,
+  knob_mark_new: "Mới",
+  knob_mark_more: "Nhiều hơn trước",
+  knob_before: (before: string) => `Trước đây: ${before}`,
+  knob_allowed_same: "Những gì nó được phép làm không thay đổi.",
+  knob_change_unchecked: "Không kiểm tra được những gì thay đổi. Hãy thử lại.",
   dial_place_you: "Bạn",
   dial_place_you_words: "Hiển thị từng kết quả trong ứng dụng",
   dial_place_email: "Thư điện tử",
@@ -1068,7 +1077,7 @@ export const vi: Words = {
   door_concern_names: (apps: string) => `thư nhắc đến ${apps}`,
   door_concern_other_sender: "thư nhắc đến một người khác viết cho taf này",
   door_concern_off_list_link: (host: string) => `thư có liên kết đến một trang web mà cửa này không cho phép (${host})`,
-  door_concern_record: "Bản ghi cho thấy một cuộc gọi không được thực hiện, hoặc không rõ kết quả",
+  door_concern_record: "Sổ ghi cho thấy một cuộc gọi không được thực hiện, hoặc không rõ kết quả",
   door_concern_record_post: (text: string) => `một bài đăng từ nhiệm vụ này không được gửi: "${text}"`,
   door_concern_owner_line: "nó đã để lại việc cho bạn, và tin nhắn cuối của nó không còn nói vậy",
   door_cant_do_partial: (taf: string, who: string) => `${taf} đã trả lời một phần câu hỏi của ${who}. Phần còn lại đang chờ bạn ở đây.`,

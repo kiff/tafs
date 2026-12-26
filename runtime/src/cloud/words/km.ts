@@ -8,6 +8,7 @@ const days = (codes: string[]) =>
 
 /** tafs cloud's words in Khmer: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const km: Partial<Words> = {
+  change_is_on: (taf: string) => `ការផ្លាស់ប្ដូរលើ ${taf} កំពុងដំណើរការ។`,
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
   // use in words they can't read. kiff.dev's Privacy page quotes the seven lines "in these words", word for word
   // (/<lang>/privacy, "ai-in-tafs", lines 1 and 2 joined): the page follows the app, so change one only with the other.
@@ -135,6 +136,7 @@ export const km: Partial<Words> = {
   approval_out_of_date: "អ្វីដែលអ្នកត្រូវបានស្នើឱ្យអនុម័តបានផ្លាស់ប្តូរ ចាប់តាំងពីវាត្រូវបានបង្ហាញ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។ សូមអានវាម្តងទៀត រួចអនុម័ត។",
   approval_words_unread: "ពាក្យរបស់ KIFF សម្រាប់ការតភ្ជាប់នេះ មិនទាន់ត្រូវបានអាននៅឡើយទេ។ សូមអានវាម្តងទៀត រួចអនុម័ត។",
   approval_already: "បានអនុម័តរួចហើយ",
+  approval_gone: "សំណើនេះលែងបើកទៀតហើយ ដូច្នេះគ្មានអ្វីត្រូវអនុម័តនៅទីនេះទេ។ បើអ្នកនៅតែចង់បាន សូមសុំ Coach ម្តងទៀត។",
   approval_nothing_new: (vendor: string) => `${vendor} បានតភ្ជាប់រួចហើយ។ គ្មានអ្វីថ្មីសម្រាប់អនុម័តទេ ដូច្នេះគ្មានអ្វីត្រូវបានអនុម័តទេ។`,
   approval_digest_mismatch: "សំណើនេះមិនត្រូវនឹងអ្វីដែលវាស្នើសុំទេ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។",
   approval_no_grant: "គ្មានការតភ្ជាប់ដែលមានលេខសម្គាល់នោះទេ។",
@@ -302,6 +304,13 @@ export const km: Partial<Words> = {
   dial_once: "ម្តង",
   dial_place_sender: "អ្នកផ្ញើ",
   dial_place_sender_words: "ឆ្លើយទៅអ្នកដែលបានសរសេរ",
+  dial_place_chat_words: "លទ្ធផលរបស់វានៅក្នុងការជជែករបស់វា ក្នុង tafs។",
+  knob_change_title: (taf: string) => `ការផ្លាស់ប្ដូរលើ ${taf}`,
+  knob_mark_new: "ថ្មី",
+  knob_mark_more: "ច្រើនជាងមុន",
+  knob_before: (before: string) => `មុន៖ ${before}`,
+  knob_allowed_same: "អ្វីដែលវាត្រូវបានអនុញ្ញាតឱ្យធ្វើ មិនផ្លាស់ប្ដូរទេ។",
+  knob_change_unchecked: "យើងមិនអាចពិនិត្យថាអ្វីផ្លាស់ប្ដូរបានទេ។ សូមព្យាយាមម្ដងទៀត។",
   dial_place_you: "អ្នក",
   dial_place_you_words: "បង្ហាញលទ្ធផលនីមួយៗក្នុងកម្មវិធី",
   dial_place_email: "អ៊ីមែល",

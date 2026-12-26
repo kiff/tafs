@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("th"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const th: Words = {
+  change_is_on: (taf: string) => `การเปลี่ยนแปลง ${taf} เปิดใช้แล้ว`,
   work_working: "กำลังทำอยู่",
   work_waiting_approval: "รอให้คุณอนุมัติ",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const th: Words = {
   approval_out_of_date: "สิ่งที่ขอให้คุณอนุมัติเปลี่ยนไปตั้งแต่แสดงให้ดู ไม่มีอะไรถูกอนุมัติ โปรดอ่านอีกครั้ง แล้วจึงอนุมัติ",
   approval_words_unread: "ถ้อยคำของ KIFF สำหรับการเชื่อมต่อนี้ยังไม่ได้อ่าน โปรดอ่านอีกครั้ง แล้วจึงอนุมัติ",
   approval_already: "อนุมัติแล้ว",
+  approval_gone: "คำขอนี้ไม่ได้เปิดอยู่แล้ว จึงไม่มีอะไรให้อนุมัติที่นี่ หากยังต้องการ ให้ขอ Coach อีกครั้ง",
   approval_nothing_new: (vendor: string) => `${vendor} เชื่อมต่อแล้ว ไม่มีอะไรใหม่ให้อนุมัติ จึงไม่มีสิ่งใดถูกอนุมัติ`,
   approval_digest_mismatch: "คำขอนี้ไม่ตรงกับสิ่งที่ขอ ไม่มีสิ่งใดถูกอนุมัติ",
   approval_no_grant: "ไม่มีการเชื่อมต่อที่มีรหัสนั้น",
@@ -950,6 +952,13 @@ export const th: Words = {
   dial_once: "ครั้งเดียว",
   dial_place_sender: "ผู้ส่ง",
   dial_place_sender_words: "ตอบผู้ที่เขียนมา",
+  dial_place_chat_words: "ผลลัพธ์อยู่ในแชตของมันใน tafs",
+  knob_change_title: (taf: string) => `การเปลี่ยนแปลง ${taf}`,
+  knob_mark_new: "ใหม่",
+  knob_mark_more: "มากกว่าเดิม",
+  knob_before: (before: string) => `ก่อนหน้า: ${before}`,
+  knob_allowed_same: "สิ่งที่ได้รับอนุญาตให้ทำไม่เปลี่ยน",
+  knob_change_unchecked: "ตรวจสอบไม่ได้ว่ามีอะไรเปลี่ยน ลองอีกครั้ง",
   dial_place_you: "คุณ",
   dial_place_you_words: "แสดงผลลัพธ์แต่ละรายการในแอป",
   dial_place_email: "อีเมล",

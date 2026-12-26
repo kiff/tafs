@@ -11,6 +11,7 @@ const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri
 
 /** German (du), in the glossary's terms (docs/languages.md). */
 export const de: Words = {
+  change_is_on: (taf: string) => `Die Änderung an ${taf} ist aktiv.`,
   work_working: "Wird bearbeitet",
   work_waiting_approval: "Wartet auf deine Genehmigung",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -129,6 +130,7 @@ export const de: Words = {
   approval_out_of_date: "Was du genehmigen sollst, hat sich geändert, seit es angezeigt wurde. Nichts wurde genehmigt. Lies es noch einmal, dann genehmige.",
   approval_words_unread: "KIFFs Text zu dieser Verbindung ist noch nicht gelesen. Lies sie noch einmal, dann genehmige.",
   approval_already: "Bereits genehmigt",
+  approval_gone: "Diese Anfrage ist nicht mehr offen, hier gibt es also nichts zu genehmigen. Frag Coach erneut, wenn du sie noch willst.",
   approval_nothing_new: (vendor: string) => `${vendor} ist bereits verbunden. Es gibt nichts Neues zu genehmigen, also wurde nichts genehmigt.`,
   approval_digest_mismatch: "Diese Anfrage passt nicht zu dem, worum sie bittet. Es wurde nichts genehmigt.",
   approval_no_grant: "Es gibt keine Verbindung mit dieser ID.",
@@ -956,6 +958,13 @@ export const de: Words = {
   dial_once: "Einmal",
   dial_place_sender: "Absender",
   dial_place_sender_words: "Antwortet dem, der geschrieben hat",
+  dial_place_chat_words: "Seine Ergebnisse stehen in seinem Chat in tafs.",
+  knob_change_title: (taf: string) => `Eine Änderung an ${taf}`,
+  knob_mark_new: "Neu",
+  knob_mark_more: "Mehr als vorher",
+  knob_before: (before: string) => `Vorher: ${before}`,
+  knob_allowed_same: "Was er darf, ändert sich nicht.",
+  knob_change_unchecked: "Wir konnten nicht prüfen, was sich ändert. Versuch es noch einmal.",
   dial_place_you: "Du",
   dial_place_you_words: "Zeigt jedes Ergebnis in der App",
   dial_place_email: "E-Mail",
@@ -1101,7 +1110,7 @@ export const de: Words = {
   cal_halted: "Angehalten: nichts läuft, bis fortgesetzt wird",
   cal_to_come: (n, more) => `${n} anstehend${more ? ", und mehr" : ""}`,
   cal_nothing: "Nichts geplant in diesen Tagen",
-  cal_unread: (names) => `${names}: Die Zeiten konnten gerade nicht gelesen werden`,
+  cal_unread: (names) => `${names}: die Zeiten konnten gerade nicht gelesen werden`,
   cal_follow_up: "Prüft erneut, wie selbst festgelegt",
   trial_label: "Test",
   practice_label: "Probelauf",
