@@ -6,7 +6,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { mismatch, submitting, formRefusal } from "../src/guard.js";
+import { mismatch, submitting } from "../src/guard.js";
 
 const require = createRequire(import.meta.url);
 let playwright = null;
@@ -88,10 +88,10 @@ for (const s of VECTOR.steps) {
 }
 
 // Row 5, `form`: what a submit sends, read from the page's structure only. Each page's marks are the same whatever its words or
-// language; a form no step may name gives none.
-test("the form pages are two unrelated pages in two languages, a rename, and forms that take no mark", () => {
+// language; a form no step may name says a site that can't be read.
+test("the form pages are two unrelated pages in two languages, a rename, and forms that say their site alone", () => {
   assert.ok(VECTOR.forms.length >= 4);
-  assert.ok(VECTOR.forms.some((f) => f.marks.some((m) => m.form === null)) && VECTOR.forms.some((f) => f.marks.some((m) => m.form && m.form.method === "get")));
+  assert.ok(VECTOR.forms.some((f) => f.marks.some((m) => m.form && m.form.host === "")) && VECTOR.forms.some((f) => f.marks.some((m) => m.form && m.form.method === "get")));
   assert.ok(VECTOR.form_steps.some((s) => s.answer === null) && VECTOR.form_steps.some((s) => s.answer === "form_mismatch"));
 });
 
@@ -102,7 +102,7 @@ for (const f of VECTOR.forms) {
     for (const m of f.marks) {
       const item = m.control !== undefined ? read.controls.find((c) => c.label === m.control) : read.fields.find((x) => x.label === m.field);
       assert.ok(item, "no " + (m.control ?? m.field) + " in " + JSON.stringify(read));
-      assert.deepEqual(item.form ?? null, m.form, m.control ?? m.field);
+      assert.deepEqual(item.form ?? null, m.chrome ?? m.form, m.control ?? m.field);
     }
     await page.close();
   });
@@ -115,38 +115,32 @@ for (const s of VECTOR.form_steps) {
   });
 }
 
-// Beyond the shared vector: the mark's `enctype`, which a step may leave out, and what `formRefusal` decides from the read.
-test("a step's form may leave out the mark's enctype or say it; another enctype, or another key, is form_mismatch", () => {
-  const go = { kind: "click", ref: "c1", label: "Go", submits: true };
-  const U = "application/x-www-form-urlencoded";
-  const at = "https://shop.example/search";
-  for (const [form, answer] of [
-    [{ method: "get", action: at }, null],
-    [{ method: "get", action: at, enctype: U }, null],
-    [{ method: "get", action: at, enctype: "multipart/form-data" }, "form_mismatch"],
-    [{ method: "get", action: at, enctype: "" }, "form_mismatch"],
-    [{ method: "get", action: at, enctype: U, target: "_self" }, "form_mismatch"],
-    [{ method: "get", enctype: U }, "form_mismatch"],
-  ]) {
-    const off = mismatch(VECTOR.form_page, { ...go, form });
-    assert.equal(off ? off.code : null, answer, JSON.stringify(form));
-  }
+// No extension reads the body Chrome sends, so a POST says its site alone here, and KIFF never takes one for something it knows.
+test("no read in the owner's Chrome says a POST whole", () => {
+  const said = VECTOR.forms.flatMap((f) => f.marks.map((m) => m.chrome ?? m.form));
+  assert.equal(said.filter((f) => f && f.method === "post").length, 0);
+  assert.ok(VECTOR.forms.some((f) => f.marks.some((m) => m.chrome)));
 });
 
-test("formRefusal: a POST form named is form_post_hosted; a submit that names no form, POST or GET, runs as before", () => {
-  const page = VECTOR.form_page;
-  for (const [act, code] of [
-    [{ kind: "click", ref: "c2", label: "Save", submits: true, form: { method: "post", action: "https://shop.example/save" } }, "form_post_hosted"],
-    [{ kind: "click", ref: "c2", label: "Save", submits: true }, null],
-    [{ kind: "click", ref: "c1", label: "Go", submits: true }, null],
-    [{ kind: "press", ref: "f1", value: "Enter", label: "Find", submits: true }, null],
-    [{ kind: "fill", ref: "f1", value: "boots\n", keys: true }, null],
-    [{ kind: "fill", ref: "f1", value: "boots" }, null],
-    [{ kind: "click", ref: "c1", label: "Go", submits: true, form: page.controls[0].form }, null],
-    [{ kind: "click", ref: "c3", label: "Send", submits: true }, null],
-    [{ kind: "click", ref: "c4", label: "More" }, null],
+// Beyond the shared vector: a GET that says its names, which a step says whole or not at all.
+test("a step says a GET by its method and address, or with every name and count the read gave", () => {
+  const at = "https://shop.example/search";
+  const U = "application/x-www-form-urlencoded";
+  const read = { method: "get", action: at, enctype: U, fields: { q: 1, size: 2 } };
+  const page = { ...VECTOR.form_page, controls: [{ ref: "c1", label: "Go", submits: true, form: read }] };
+  for (const [form, answer] of [
+    [{ method: "get", action: at }, null],
+    [read, null],
+    [{ ...read, fields: { size: 2, q: 1 } }, null],
+    [{ ...read, fields: { q: 1 } }, "form_mismatch"],
+    [{ ...read, fields: { q: 1, size: 1 } }, "form_mismatch"],
+    [{ ...read, fields: { q: 1, size: 2, extra: 1 } }, "form_mismatch"],
+    [{ ...read, fields: { q: 1, constructor: 2 } }, "form_mismatch"],
+    [{ ...read, enctype: "multipart/form-data" }, "form_mismatch"],
+    [{ method: "get", action: at, enctype: U }, "form_mismatch"],
+    [{ ...read, target: "_self" }, "form_mismatch"],
   ]) {
-    const got = formRefusal(page, act);
-    assert.equal(got ? got.code : null, code, JSON.stringify(act));
+    const off = mismatch(page, { kind: "click", ref: "c1", label: "Go", submits: true, form });
+    assert.equal(off ? off.code : null, answer, JSON.stringify(form));
   }
 });

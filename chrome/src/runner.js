@@ -288,11 +288,11 @@ export function refusalOf(code, done) {
 }
 
 /**
- * The address a held form's late redirect may load (`formHold` `late`), or null: an https address with no user info, and for a GET
- * form one on exactly the form's own host, as the send fence holds its tab (`sendFence` with `stay`). Anything else isn't loaded,
+ * The address a held form's late redirect may load (`formHold` `late`), or null: an https address with no user info, and for a form
+ * [to] an address (its own, or the site it says) one on exactly that host, as the send fence holds its tab (`sendFence` with `stay`). Anything else isn't loaded,
  * and the step fails form_mismatch.
  */
-export function lateLoad(url, getForm) {
+export function lateLoad(url, formTo) {
   let to = null;
   try {
     to = new URL(url);
@@ -300,10 +300,10 @@ export function lateLoad(url, getForm) {
     return null;
   }
   if (to.protocol !== "https:" || to.username || to.password) return null;
-  if (getForm) {
+  if (formTo) {
     let form = null;
     try {
-      form = new URL(getForm.action);
+      form = new URL(formTo);
     } catch {
       return null;
     }
@@ -2409,7 +2409,7 @@ export class Runner {
       // asked of an address the step couldn't land on: https only, and for a GET form only the form's own host (the fence's rule
       // for its tab, which would stop it too).
       if (hold && hold.held && hold.late) {
-        const to = lateLoad(hold.late, heldForm);
+        const to = lateLoad(hold.late, heldForm && formTo);
         if (!to) return { error: { code: "form_mismatch" } };
         await hold.lift();
         await this.chrome.tabs.update(tabId, { url: to });
@@ -2638,14 +2638,16 @@ export class Runner {
     // A mark that can't be held is refused as the step's answer, never thrown (a throw would read as Chrome being unavailable).
     const refusal = (code) => ({ refused: { code }, held: false, lift: async () => {} });
     if (!dnr || !wr || !wr.onBeforeRequest || !wr.onBeforeRequest.removeListener || !wr.onErrorOccurred) return refusal("browser_unavailable");
-    const method = String(form.method || "");
+    // A form that says its site alone is let through to that site, by whatever method and to whatever address there.
+    const siteOnly = form.host !== undefined;
+    const method = siteOnly ? "" : String(form.method || "");
     let u = null;
     try {
-      u = new URL(form.action);
+      u = new URL(siteOnly ? form.host : form.action);
     } catch {
       u = null;
     }
-    if (!u || u.protocol !== "https:" || u.username || u.password || !/^(get|dialog)$/.test(method)) return refusal(method === "post" ? "form_post_hosted" : "form_mismatch");
+    if (!u || u.protocol !== "https:" || u.username || u.password || (siteOnly ? u.origin !== form.host : !/^(get|dialog)$/.test(method))) return refusal("form_mismatch");
     // A GET is let through only at the exact address the read's form sends, on the mark's own origin and path.
     let want = null;
     if (method === "get") {
@@ -2668,7 +2670,9 @@ export class Runner {
     const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     // Exact, byte for byte and case for case: one more field, a value the page changed, an alias of a name (`%71` for `q`) or a
     // `;` inside a value is another address, and it's blocked. A request carries no fragment.
-    const own = { ...pages, requestDomains: [host], requestMethods: [method], isUrlFilterCaseSensitive: true, regexFilter: "^" + esc(want ? want.href : u.origin + path) + "$" };
+    const own = siteOnly
+      ? { ...pages, requestDomains: [host], regexFilter: "^" + esc(u.origin) + "/" }
+      : { ...pages, requestDomains: [host], requestMethods: [method], isUrlFilterCaseSensitive: true, regexFilter: "^" + esc(want ? want.href : u.origin + path) + "$" };
     if (own.regexFilter.length > HOLD_PATTERN_MAX) return refusal("form_mismatch");
     if (want && dnr.isRegexSupported) {
       const ok = await dnr.isRegexSupported({ regex: own.regexFilter, isCaseSensitive: true }).catch(() => null);
@@ -2692,6 +2696,7 @@ export class Runner {
         return false;
       }
       r.hash = "";
+      if (siteOnly) return r.origin === u.origin && !r.username && !r.password;
       if (want) return String(d.method || "").toLowerCase() === method && r.href === want.href;
       return String(d.method || "").toLowerCase() === method && r.protocol === "https:" && !r.username && !r.password && r.hostname.toLowerCase() === host && r.port === port && r.pathname === path;
     };
