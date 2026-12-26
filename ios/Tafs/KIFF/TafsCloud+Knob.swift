@@ -163,7 +163,6 @@ extension TafsCloud {
                 when = try c.decodeIfPresent([String].self, forKey: .when) ?? []
                 what = try c.decodeIfPresent([String].self, forKey: .what) ?? []
                 results = try c.decodeIfPresent([String].self, forKey: .results) ?? []
-                against = try? c.decodeIfPresent(Int.self, forKey: .against)
                 unchecked = ((try? c.decodeIfPresent(Bool.self, forKey: .unchecked)) ?? nil) ?? false
             }
             /// Whether it changes a taf that runs, as tafs cloud says: compared with a live version, or said it couldn't be.

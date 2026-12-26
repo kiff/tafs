@@ -69,7 +69,6 @@ struct SetupShape: Equatable {
             // step: the newer one is the step, and one that had its yes before it stays, done.
             steps = thread.asks.compactMap { ask -> Step? in
                 let c = ask.component
-                if thread.replaced(c.id), states[c.id] != .done { return nil }
                 let vendor = grants.first { $0.id == c.grant }?.vendor ?? c.service
                 let label: String
                 switch c.type {
