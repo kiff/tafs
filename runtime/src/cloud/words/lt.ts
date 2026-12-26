@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("lt"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const lt: Words = {
+  change_is_on: (taf: string) => `Tafo ${taf} pakeitimas įjungtas.`,
   work_working: "Vykdoma",
   work_waiting_approval: "Laukia jūsų patvirtinimo",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.

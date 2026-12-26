@@ -14,6 +14,7 @@ const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri
  * app/strings/ja): "：" for a colon and "・" between parts, as the app writes them. Japanese has no plural: one form.
  */
 export const ja: Words = {
+  change_is_on: (taf: string) => `${taf}への変更がオンになりました。`,
   work_working: "作業中",
   work_waiting_approval: "あなたの承認を待っています",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.

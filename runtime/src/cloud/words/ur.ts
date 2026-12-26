@@ -10,6 +10,7 @@ const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri
 const bare = (t: When) => (t.day ? `${t.day} ${t.hm}` : t.hm);
 
 export const ur: Partial<Words> = {
+  change_is_on: (taf: string) => `${taf} میں تبدیلی آن ہے۔`,
   work_working: "اس پر کام ہو رہا ہے",
   work_waiting_approval: "آپ کی منظوری کا منتظر",
   window_words: {

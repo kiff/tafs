@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("vi"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const vi: Words = {
+  change_is_on: (taf: string) => `Thay đổi cho ${taf} đã bật.`,
   work_working: "Đang xử lý",
   work_waiting_approval: "Đang chờ bạn phê duyệt",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.

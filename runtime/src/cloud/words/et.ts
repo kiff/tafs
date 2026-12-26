@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("et"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const et: Words = {
+  change_is_on: (taf: string) => `Muudatus on sees: ${taf}.`,
   work_working: "Töös",
   work_waiting_approval: "Ootab sinu kinnitust",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.

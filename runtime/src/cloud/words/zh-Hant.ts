@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("zh-
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const zhHant: Words = {
+  change_is_on: (taf: string) => `${taf} 的變更已開啟。`,
   work_working: "處理中",
   work_waiting_approval: "等待您核准",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
