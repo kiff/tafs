@@ -1,0 +1,1 @@
+- **When a new taf starts by itself is on its card before you say yes, and the card says so where that was Coach's idea.** An hour nobody asked for reads "Coach's suggestion: Weekdays at 09:00", and a card with no hour means that the taf waits for you to ask it in its chat. A taf is no longer made with a start that its card didn't show. ([docs/coach.md](../docs/coach.md))

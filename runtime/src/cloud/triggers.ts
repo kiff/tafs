@@ -356,12 +356,13 @@ export function triggerOf(s: { cron?: string; kind?: string; at?: string; skip?:
   const everyMin = /^\*\/(\d+)$/.exec(min);
   const everyHour = /^\*\/(\d+)$/.exec(hour);
   const window = /^(\d{1,2})-(\d{1,2})(?:\/(\d+))?$/.exec(hour);
-  if (days !== undefined) {
-    if (everyMin && hour === "*") return { kind: "schedule", form: "every", every_minutes: Number(everyMin[1]), ...onDays, ...skip };
-    if (min === "0" && everyHour) return { kind: "schedule", form: "every", every_minutes: Number(everyHour[1]) * 60, ...onDays, ...skip };
+  if (days !== undefined || dow === "1-5") {
+    const on = dow === "1-5" ? { days: [...WORKDAYS] } : onDays;
+    if (everyMin && hour === "*") return { kind: "schedule", form: "every", every_minutes: Number(everyMin[1]), ...on, ...skip };
+    if (min === "0" && everyHour) return { kind: "schedule", form: "every", every_minutes: Number(everyHour[1]) * 60, ...on, ...skip };
     const between = window ? { from: hhmm(window[1]!, "0"), to: hhmm(String(Number(window[2]) + 1), "0") } : undefined;
-    if (everyMin && window && !window[3]) return { kind: "schedule", form: "every", every_minutes: Number(everyMin[1]), between, ...onDays, ...skip };
-    if (min === "0" && window?.[3]) return { kind: "schedule", form: "every", every_minutes: Number(window[3]) * 60, between, ...onDays, ...skip };
+    if (everyMin && window && !window[3]) return { kind: "schedule", form: "every", every_minutes: Number(everyMin[1]), between, ...on, ...skip };
+    if (min === "0" && window) return { kind: "schedule", form: "every", every_minutes: Number(window[3] ?? 1) * 60, between, ...on, ...skip };
   }
   if (!plain(min) || !/^\d{1,2}(,\d{1,2})*$/.test(hour)) return undefined;
   const hours = hour.split(",");

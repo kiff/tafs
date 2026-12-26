@@ -34,6 +34,8 @@ import { connectJob } from "./connections.js";
 import { actionsInForce, ask as askKIFF, cardsListed, completeDraft, deliversInForce, draftInfo, type DraftRead, type DrawnLine, type Fetch, gatewayConnections, dropped, issued, type JobConnect, KIFF_API, KIFFError } from "./kiff.js";
 import { vendorName } from "./steps.js";
 import { type Lang, sentence, sentenceEnd, wordsIn } from "./words/index.js";
+import { momentOf } from "./calendar.js";
+import { stillToCome } from "./triggers.js";
 
 /** A grant as planque sends it, in what the decision reads. */
 export interface ApprovalGrant {
@@ -3013,9 +3015,16 @@ export const HANDS_OFF_FIXED = "this draft was already put to the owner's approv
 export const HANDS_OFF_APPROVED = "this draft's Cards were approved already with another hand-off, or with none, and that approval stands: hand the taf over with the draft, leaving hands_off out, tell the owner it's made without this change, and change where its results go on the taf's dial.";
 
 /** What Coach hears when a draft was put to a signature with another timetable than its card says now. */
-export const CARD_TIME_FIXED = "this draft was already put to the owner's approval with another timetable, and a draft's timetable doesn't change after that: draft the taf's Cards again and show an approval with the new draft and this timetable.";
+export const CARD_TIME_FIXED = "this draft was already put to the owner's approval with another timetable, or with none, and a draft's timetable doesn't change after that: draft the taf's Cards again and show an approval with the new draft and this timetable.";
 /** The same for a draft KIFF issued: its approval stands, and the taf's dial changes when it works. */
-export const CARD_TIME_APPROVED = "this draft's Cards were approved already with another timetable, and that approval stands: hand the taf over with the draft and that timetable, tell the owner so, and change when it works on the taf's dial.";
+export const CARD_TIME_APPROVED = "this draft's Cards were approved already with another timetable, or with none, and that approval stands: hand the taf over with the draft and that timetable, unscheduled where it had none, tell the owner so, and change when it works on the taf's dial.";
+/** The same for a card whose one date went by while it waited, or never comes where its person is: signed now, its taf couldn't be made. */
+export const CARD_TIME_PASSED = "the day and hour this approval says have passed, or never come where the owner is: ask the owner when it should work now, draft the taf's Cards again and show an approval with the new draft and that hour.";
+
+/** Whether a day and hour are still to come in a zone; one that never comes there isn't. */
+function comes(once: string, zone: string, now: Date): boolean {
+  try { return stillToCome(momentOf(once, zone), now); } catch { return false; }
+}
 
 /**
  * Keeps the hand-off the phone is about to sign the draft's Cards with, none included, before the ask goes out: the taf made
@@ -3025,8 +3034,8 @@ export const CARD_TIME_APPROVED = "this draft's Cards were approved already with
  * A draft KIFF issued is "already approved" only with the hand-off it was signed with.
  *
  * The timetable goes the same way (`once` or `cron`), and only as the card's read drew it for the owner (markSigns): the taf
- * is made at that hour, in that zone, or not at all (makeTaf). A card that says none, or whose hour was never drawn, keeps
- * none and is taken as before.
+ * is made at that hour, in that zone, or not at all (makeTaf). A card that says none says that its taf starts nothing by
+ * itself, and is held to it. One whose hour no read drew is read again, never approved over an hour nobody was shown.
  */
 export async function keepHandsOff(ask: Pick<ApprovalAsk, "draft" | "card">, ctx: DecideContext, decision: Decision): Promise<Decision> {
   if (!ask.card || !ask.draft) return decision;
@@ -3038,17 +3047,19 @@ export async function keepHandsOff(ask: Pick<ApprovalAsk, "draft" | "card">, ctx
   const shown = time && (await ctx.store.get(handsOffShownKey(ctx.tenant, ctx.taf, ctx.component)).catch(() => undefined)) as { zone?: unknown } | undefined;
   const drawn = time && typeof shown?.zone === "string" && sameTime(cardTimeOf(shown), time) ? { ...time, zone: shown.zone } : undefined;
   const until = new Date(ctx.now.getTime() + APPROVED_DRAFT_KEPT_MS);
+  const W = approvalWords(ctx.lang);
+  if (signs && time && !drawn) return { outcome: "read_again", note: W.cardsUnread, code: "time_unread" };
+  if (signs && drawn?.once && !comes(drawn.once, drawn.zone, ctx.now)) return { outcome: "answered", answer: `failed: ${CARD_TIME_PASSED}`, note: W.outOfDate, code: "time_passed" };
   if (signs && await ctx.store.putAt(key, { hands_off: named, ...drawn, at: ctx.now.toISOString() }, until, 0)) return decision;
   const kept = (await ctx.store.get(key)) as { hands_off?: unknown } | undefined;
-  const W = approvalWords(ctx.lang);
   const not = (fixed: string, approved: string, what: string): Decision => signs ? { outcome: "answered", answer: `failed: ${fixed}`, note: W.outOfDate, code: `${what}_fixed` }
     : { outcome: "answered", answer: `failed: ${approved}`, note: W.alreadyApproved, code: `${what}_approved`, ...(decision.outcome === "answered" && decision.connection ? { connection: decision.connection } : {}) };
   if (!sameHandsOff(Array.isArray(kept?.hands_off) ? kept.hands_off : [], named)) return not(HANDS_OFF_FIXED, HANDS_OFF_APPROVED, "hands_off");
   const before = cardTimeOf(kept);
-  if (!drawn || sameTime(before, time)) return decision;
-  if (before) return not(CARD_TIME_FIXED, CARD_TIME_APPROVED, "time");
-  // Asked for before with no hour said (a card from before cards said it, or one never drawn): signed now with the hour it says.
-  if (signs) await ctx.store.put(key, { ...kept, ...drawn }, until);
+  if (sameTime(before, time)) return decision;
+  // Asked for before with no hour, and shown again with one: signed now with the hour the owner reads on it.
+  if (!signs || before || !drawn) return not(CARD_TIME_FIXED, CARD_TIME_APPROVED, "time");
+  await ctx.store.put(key, { ...kept, ...drawn }, until);
   return decision;
 }
 

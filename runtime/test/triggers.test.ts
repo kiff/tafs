@@ -158,6 +158,12 @@ describe("a schedule read back as the dial's form", () => {
   });
 
   it("a schedule the dial can't set has no form", () => {
+    // Working hours, on working days or on every day.
+    const WORKING = ["mon", "tue", "wed", "thu", "fri"];
+    expect(triggerOf({ cron: "*/15 8-18 * * 1-5" })).toEqual({ kind: "schedule", form: "every", every_minutes: 15, between: { from: "08:00", to: "19:00" }, days: WORKING });
+    expect(triggerOf({ cron: "*/30 * * * 1-5" })).toEqual({ kind: "schedule", form: "every", every_minutes: 30, days: WORKING });
+    expect(triggerOf({ cron: "0 */2 * * 1-5" })).toEqual({ kind: "schedule", form: "every", every_minutes: 120, days: WORKING });
+    expect(triggerOf({ cron: "0 9-17 * * *" })).toEqual({ kind: "schedule", form: "every", every_minutes: 60, between: { from: "09:00", to: "18:00" } });
     expect(triggerOf({ cron: "5 4 * 2 *" })).toBeUndefined();
     expect(triggerOf({ cron: "0 9 * * 1-3" })).toBeUndefined();
   });

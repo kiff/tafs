@@ -6,7 +6,7 @@
  * itself, or a run's next try. Nothing past, nothing invented: a paused taf's schedules are off, so they're not here.
  */
 import type { Run, Schedule } from "./agents.js";
-import { hasHour, hoursLang, instantIn, placedWords, triggerOf, triggerWords } from "./triggers.js";
+import { hasHour, hoursLang, instantIn, placedWords, schedulesOf, TriggerError, triggerOf, triggerWords } from "./triggers.js";
 import { type Lang, wordsIn } from "./words/index.js";
 import { placeOfZone } from "./zonetime.js";
 
@@ -68,6 +68,14 @@ function formatter(zone: string): Intl.DateTimeFormat {
     formatters.set(zone, f);
   }
   return f;
+}
+
+/** The moment a day and hour are in a zone, passed or not; refused where that day or that hour never comes there. */
+export function momentOf(once: string, zone: string): string {
+  schedulesOf({ kind: "schedule", form: "once", date: once }, "skip");
+  const at = instantIn(once, zone);
+  if (localOf(at, zone).day !== once.slice(0, 10) || localOf(at, zone).time !== once.slice(11)) throw new TriggerError(`there is no ${once} in ${zone}: give a day and an hour that exist there`);
+  return at;
 }
 
 /** The date an instant falls on, and its time of day, in zone. */
