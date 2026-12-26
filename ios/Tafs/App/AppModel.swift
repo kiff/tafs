@@ -6946,7 +6946,7 @@ final class AppModel: ObservableObject {
         switch result {
         case .success(let thread):
             // What the owner sent stays on screen until the thread has it (kiff/tafs#138, 48).
-            let (messages, waiting) = SentMessages.merge(thread.messages, sent: chatSent[tafID] ?? [], now: clock())
+            let (messages, waiting) = SentMessages.merge(thread.messages, sent: chatSent[tafID] ?? [], steering: thread.steering, now: clock())
             chatSent[tafID] = waiting.isEmpty ? nil : waiting
             chats[tafID] = messages
             chatErrors[tafID] = nil
@@ -7514,13 +7514,21 @@ final class AppModel: ObservableObject {
     }
 
     /// The wait ends once tafs cloud says the taf is at work, once it answered after the
-    /// owner wrote, or after two minutes with no sign.
+    /// owner wrote, once the run holds the message unread (its row says so), or after two minutes with no sign.
     private func settleChatAwaiting(_ tafID: UUID) {
         guard let since = chatStates[tafID]?.awaiting else { return }
         let answered = chats[tafID]?.contains { $0.from == .taf && $0.at >= since } ?? false
-        if chatStates[tafID]?.working != nil || answered || clock().timeIntervalSince(since) > 120 {
+        if Self.awaitEnds(working: chatStates[tafID]?.working != nil, answered: answered,
+                          steered: chatStates[tafID]?.steering?.waits == true, since: since, now: clock()) {
             chatStates[tafID]?.awaiting = nil
         }
+    }
+
+    /// When the "…" after a message ends, in both chats: the run is at work (tafs cloud then says when it stops), it
+    /// answered, the run holds the message unread as steering (its own row says it'll read it, so dots would only wait
+    /// beside it), or two minutes passed with no sign.
+    nonisolated static func awaitEnds(working: Bool, answered: Bool, steered: Bool, since: Date, now: Date) -> Bool {
+        working || answered || steered || now.timeIntervalSince(since) > 120
     }
 
     /// Draws a taf's stream, as Setup's (#60): text into the live answer; at each tool
@@ -8323,7 +8331,9 @@ final class AppModel: ObservableObject {
             if chatState(tafID).live != nil { continue }
             let mine = chats[tafID]?.last(where: { $0.from == .owner })?.id
             if mine != lastOwner { lastOwner = mine; since = nil }
-            guard mode == .kiff, awaitingReply(tafID) || chatThinking(tafID) || resultToCome(tafID) else {
+            // A message the run holds unread is answered later: the chat is read for as long as it waits.
+            let steered = chatState(tafID).steering?.waits == true
+            guard mode == .kiff, awaitingReply(tafID) || chatThinking(tafID) || resultToCome(tafID) || steered else {
                 since = nil
                 try? await Task.sleep(nanoseconds: chatIdleTick)
                 continue
@@ -8331,6 +8341,8 @@ final class AppModel: ObservableObject {
             let start = since ?? clock()
             since = start
             let elapsed = clock().timeIntervalSince(start)
+            // Bounded, a message the run holds too: 31 minutes from when it's followed, then nothing more is read until the
+            // chat is opened again, which reads it at once and starts over (docs/scale.md).
             guard elapsed < chatFollowLimit else {
                 try? await Task.sleep(nanoseconds: chatIdleTick)
                 continue
@@ -11445,7 +11457,7 @@ final class AppModel: ObservableObject {
     /// tafs cloud's thread, with what the owner sent that it doesn't have yet, by the rule
     /// both chats share (SentMessages).
     private func withSent(_ thread: SetupThread) -> SetupThread {
-        let (messages, waiting) = SentMessages.merge(thread.messages, sent: setupSent, now: clock())
+        let (messages, waiting) = SentMessages.merge(thread.messages, sent: setupSent, steering: thread.steering, now: clock())
         setupSent = waiting
         var out = thread
         out.messages = messages
@@ -12091,7 +12103,8 @@ final class AppModel: ObservableObject {
         guard let since = setupAwaiting else { return }
         let answered = setupThread.messages.contains { $0.from == .taf && $0.at >= since } ||
             setupThread.components.contains { $0.firstAt >= since }
-        if setupThread.working != nil || answered || clock().timeIntervalSince(since) > 120 { setupAwaiting = nil }
+        if Self.awaitEnds(working: setupThread.working != nil, answered: answered, steered: setupThread.steering?.waits == true,
+                          since: since, now: clock()) { setupAwaiting = nil }
     }
 
     /// Loads Setup's thread, then reloads it while the chat is open and the owner wrote
@@ -12100,6 +12113,9 @@ final class AppModel: ObservableObject {
         await loadSetup()
         var lastOwner: String?
         var polls = 0
+        // When a message the run holds was first seen waiting: past the read budget, it's read for chatFollowLimit from then,
+        // and no longer (docs/scale.md).
+        var steeredSince: Date?
         while !Task.isCancelled {
             // While Setup works, soon after it writes, then slower as the reads go on (never every second for long), with jitter. A card
             // waiting on its grant keeps the base pace: it's read only while it waits, and says so after a minute.
@@ -12114,7 +12130,11 @@ final class AppModel: ObservableObject {
             if mine != lastOwner { lastOwner = mine; polls = 0 }
             // A card whose grant planque hasn't listed yet, or whose Card KIFF hasn't given, keeps the thread
             // read, so both are read again and the card leaves "Reading…", however long ago the owner last wrote.
-            guard polls < setupPollBudget || cardWaitsOnItsGrant else { continue }
+            // A message the run holds unread is answered later: the thread is read past the budget while it waits, for a
+            // bounded time from when it was first seen waiting.
+            if setupThread.steering?.waits == true { steeredSince = steeredSince ?? clock() } else { steeredSince = nil }
+            let steered = steeredSince.map { clock().timeIntervalSince($0) < chatFollowLimit } ?? false
+            guard polls < setupPollBudget || cardWaitsOnItsGrant || steered else { continue }
             polls += 1
             await loadSetupThread()
         }

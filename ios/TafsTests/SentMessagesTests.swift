@@ -28,6 +28,51 @@ final class SentMessagesTests: XCTestCase {
         XCTAssertEqual(one.waiting.count, 1)
     }
 
+    /// Written while a card waits, a message comes back as the run's steering and not among the messages: the chat draws it
+    /// there, so the app's own copy goes, never shown twice; one steering doesn't hold stays, as before.
+    func testAMessageTheRunKeepsAsSteeringStandsOnce() {
+        let sent = [owner("Also the March ones", t0), owner("Thanks", t0.addingTimeInterval(1))]
+        let steering = TafsCloud.Steering(run: "run_2", status: "PAUSED", untaken: [.init(text: "Also the March ones", at: t0.addingTimeInterval(1))])
+        let merged = SentMessages.merge([], sent: sent, steering: steering, now: t0.addingTimeInterval(5))
+        XCTAssertEqual(merged.waiting.map(\.text), ["Thanks"], "the steered one is had; the other still waits")
+        XCTAssertEqual(merged.messages.map(\.text), ["Thanks"])
+        let held = TafsCloud.Steering(run: "run_2", status: "RUNNING", untaken: [], held: .init(text: "Thanks", at: t0.addingTimeInterval(2)))
+        XCTAssertTrue(SentMessages.merge([], sent: [sent[1]], steering: held, now: t0.addingTimeInterval(5)).waiting.isEmpty, "held to go next: had")
+        XCTAssertEqual(SentMessages.merge([], sent: [sent[1]], steering: steering, now: t0.addingTimeInterval(5)).waiting.count, 1,
+                       "steering with other words: still waits")
+    }
+
+    /// With the app's copy gone, what keeps both chats read while the run holds the message is the steering itself: held to
+    /// go next, or unread while the run goes on; never once the run is over.
+    func testSteeringThatHoldsAMessageKeepsTheChatRead() throws {
+        let m = TafsCloud.Steering.Message(text: "Also the March ones", at: t0)
+        XCTAssertTrue(TafsCloud.Steering(run: "r", status: "PAUSED", untaken: [m]).waits)
+        XCTAssertTrue(TafsCloud.Steering(run: "r", status: "COMPLETED", untaken: [], held: m).waits, "held to go next")
+        XCTAssertFalse(TafsCloud.Steering(run: "r", status: "COMPLETED", untaken: [m]).waits, "over: it never will be read")
+        XCTAssertFalse(TafsCloud.Steering(run: "r", status: "RUNNING", untaken: []).waits)
+        let model = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(model.contains("guard mode == .kiff, awaitingReply(tafID) || chatThinking(tafID) || resultToCome(tafID) || steered else {"),
+                      "a taf's chat is followed while its steering waits")
+        XCTAssertTrue(model.contains("guard elapsed < chatFollowLimit else {"), "bounded: past the follow's limit, nothing more is read")
+        XCTAssertFalse(model.contains("chatFollowLimit || steered"), "a held message never reads past the limit")
+    }
+
+    /// The "…" after a message ends once the run holds it unread, in both chats: its own row says it'll be read, so the dots
+    /// never wait two minutes beside it; and as before at work, on an answer, or after two minutes.
+    func testTheDotsEndOnceTheRunHoldsTheMessage() throws {
+        let now = t0.addingTimeInterval(5)
+        XCTAssertTrue(AppModel.awaitEnds(working: false, answered: false, steered: true, since: t0, now: now))
+        XCTAssertFalse(AppModel.awaitEnds(working: false, answered: false, steered: false, since: t0, now: now), "no sign yet: the dots stay")
+        XCTAssertTrue(AppModel.awaitEnds(working: true, answered: false, steered: false, since: t0, now: now))
+        XCTAssertTrue(AppModel.awaitEnds(working: false, answered: true, steered: false, since: t0, now: now))
+        XCTAssertTrue(AppModel.awaitEnds(working: false, answered: false, steered: false, since: t0, now: t0.addingTimeInterval(121)))
+        let model = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(model.contains("steered: chatStates[tafID]?.steering?.waits == true, since: since, now: clock())"), "a taf's chat")
+        XCTAssertTrue(model.contains("steered: setupThread.steering?.waits == true,"), "Coach's")
+    }
+
     func testAMessageTheThreadNeverGetsGoesAfterAWhile() {
         let gone = SentMessages.merge([], sent: [owner("Hola", t0)], now: t0.addingTimeInterval(SentMessages.kept + 1))
         XCTAssertTrue(gone.messages.isEmpty)

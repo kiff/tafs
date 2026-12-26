@@ -1610,6 +1610,11 @@ final class TafsCloud {
 
         /// The run is over: what it didn't read, it never will.
         var over: Bool { ["COMPLETED", "ERROR", "CANCELLED"].contains(status) }
+
+        /// Something the owner wrote still waits on the run: one held to go next, or one unread while the run isn't over.
+        /// Its answer comes later, so the chat goes on reading (as Windows' `ChatFollow`): the app's own copy of the message
+        /// is gone by then (`SentMessages.merge`), so it can't be what keeps the chat read.
+        var waits: Bool { held != nil || !untaken.isEmpty && !over }
     }
 
     /// A taf's chat, with a call's turns (`?spoken_turns=1`): this app draws them (`SpokenTurn`).
