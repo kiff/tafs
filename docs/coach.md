@@ -1430,7 +1430,8 @@ is told what this card can shorten, the first run's words, the hours, or both (`
 than 60 characters, with a character that draws nothing (an emoji's included, `HIDDEN` in `brand.ts`), or beside one date. Coach is
 answered back at the yes with how to say it, nothing is kept, and the same draft is shown again (`first_run_undrawn`). Where KIFF
 had issued the draft already, that approval stands for the hour, and Coach is told that nobody approved a first run. Coach's own
-tool refuses most of these before anybody sees the card; both read the same cases (`contracts/first-run-words.json`).
+tool refuses most of these before anybody sees the card; both read the same cases
+(`runtime/test/fixtures/first-run-words.json`).
 
 The taf goes by what was approved, and never by a `first` its result's check names (`makeTaf`). Its first run is its schedule
 fired once, off or on, and Coach hears of it twice. In the result's own answer (`first_run`): it's at work, or it looked and

@@ -1251,6 +1251,13 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     }
   });
 
+  // kiff/agents' show tool refuses by the same cases, before anybody sees the card (tool/show/testdata/first-run-words.json).
+  it("reads what a first run works on as Coach's tool does, by one list of cases", () => {
+    const shared = JSON.parse(readFileSync(new URL("./fixtures/first-run-words.json", import.meta.url), "utf8")) as { max: number; cases: Array<{ name: string; on: string; drawn: string | null }> };
+    expect(AT_SETUP_ON_MAX).toBe(shared.max);
+    expect(shared.cases.map(({ name, on }) => [name, cardTimeOf({ at_setup: { runs: true, on } })?.at_setup?.on ?? null])).toEqual(shared.cases.map(({ name, drawn }) => [name, drawn]));
+  });
+
   it("a yes to a card that names a first run it can't say is answered back, and never taken for its hour alone", async () => {
     const undrawn = [{ runs: true }, { runs: true, on: " ." }, { runs: true, on: "x".repeat(AT_SETUP_ON_MAX + 1) }, { runs: true, on: "a\u202eb" }, { runs: true, on: "this week's thank-you mails \u2764\ufe0f" }];
     for (const card of [...undrawn.flatMap((at_setup) => [{ cron: WORKDAYS, at_setup }, { at_setup }]), { once: DAY, at_setup: FIRST_RUN }]) {

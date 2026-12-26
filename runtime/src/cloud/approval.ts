@@ -2959,8 +2959,9 @@ export const AT_SETUP_ON_MAX = 60;
  */
 function atSetupOf(v: unknown): CardTime["at_setup"] {
   const s = v as { runs?: unknown; on?: unknown } | null | undefined;
-  const on = s?.runs === true && typeof s.on === "string" ? s.on.trim().replace(/[\s\p{Sentence_Terminal}]+$/u, "") : "";
-  return on && [...on].length <= AT_SETUP_ON_MAX && !HIDDEN.test(on) ? { runs: true, on } : undefined;
+  if (s?.runs !== true || typeof s.on !== "string" || HIDDEN.test(s.on)) return undefined;
+  const on = s.on.trim().replace(/[\s\p{Sentence_Terminal}]+$/u, "");
+  return on && [...on].length <= AT_SETUP_ON_MAX ? { runs: true, on } : undefined;
 }
 
 /** Whether a card names a first run that no card can say: a yes to it isn't taken for its hour alone (keepHandsOff). */
