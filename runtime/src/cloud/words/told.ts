@@ -1,5 +1,6 @@
-import { eld } from "eld/medium";
-import { franc, francAll } from "franc";
+import type { eld as Eld } from "eld/medium";
+import type { franc as Franc, francAll as FrancAll } from "franc";
+import { errorKind } from "../logsafe.js";
 
 /**
  * Which language a person's words are in, told only when two libraries read it the same (23 Dec, a design
@@ -7,6 +8,33 @@ import { franc, francAll } from "franc";
  * read. Either alone named a wrong language for 2.6% to 15% of sentences; agreeing, 0.24% from 40 letters, and 0.07% from 90.
  * What a message means is never read, and no list of ours decides: this says which language, or nothing.
  */
+
+interface Readers { eld: typeof Eld; franc: typeof Franc; francAll: typeof FrancAll }
+let readers: Promise<Readers | undefined> | undefined;
+
+/**
+ * The two libraries, loaded when the first sentence has to be read, and kept from then on: eld's data takes 156 MB, and a
+ * copy of the server that never reads a sentence doesn't carry it (26 Dec: every copy stood at 493 of its 512 MB). Never
+ * imported at the top of a file. Undefined when they can't be loaded, for as long as this copy lives, since a module that
+ * failed isn't run again: the language is then not known, and never taken for English.
+ */
+function loadReaders(): Promise<Readers | undefined> {
+  return readers ??= (async () => {
+    const mb = () => Math.round(process.memoryUsage().rss / 1024 / 1024);
+    const from = Date.now(), before = mb();
+    try {
+      const [{ eld }, { franc, francAll }] = await Promise.all([import("eld/medium"), import("franc")]);
+      // Read once here: a library that loads and can't read is one that couldn't be loaded.
+      eld.detect("hello").isReliable();
+      franc("hello");
+      console.log(JSON.stringify({ event: "language_library", ms: Date.now() - from, mb_before: before, mb_after: mb() }));
+      return { eld, franc, francAll };
+    } catch (err) {
+      console.error(`language library: ${errorKind(err)}`);
+      return undefined;
+    }
+  })();
+}
 
 /** A paragraph this long, in letters, can be named firmly (0.14% wrong on our own catalogs, 23 Dec). */
 export const TOLD_MIN_LETTERS = 40;
@@ -45,7 +73,7 @@ export const toldCodeOf = (lang: string): string => lang.split("-")[0]!;
 const letters = (s: string): number => (s.match(/\p{L}/gu) ?? []).length;
 
 /** franc's first three answers, as eld's codes. */
-const francFirstThree = (p: string): (string | undefined)[] => francAll(p).slice(0, 3).map(([c]) => FROM_ISO3[c]);
+const francFirstThree = ({ francAll }: Readers, p: string): (string | undefined)[] => francAll(p).slice(0, 3).map(([c]) => FROM_ISO3[c]);
 
 /**
  * Languages read under TOLD_MIN_LETTERS only when both are sure, never on franc's first three: told wrong too often
@@ -58,12 +86,12 @@ const BOTH_SURE_WHEN_SHORT = new Set(["tr", "bg", "hi"]);
  * it in its first three is enough. Measured on 25,694 of our lines of 20 to 39 letters: 67.2% told, 0.55% of those wrong,
  * against 58.6% and 0.49% with both sure; English sentences told rose from 51% to 82%.
  */
-function paragraphTold(p: string): string | undefined {
-  const byEld = eld.detect(p);
+function paragraphTold(by: Readers, p: string): string | undefined {
+  const byEld = by.eld.detect(p);
   const lang = byEld.language;
   if (!byEld.isReliable() || !TOLD_NAMES[lang] || NEVER_TOLD.has(lang)) return undefined;
-  if (FROM_ISO3[franc(p)] === lang) return lang;
-  return letters(p) < TOLD_MIN_LETTERS && !BOTH_SURE_WHEN_SHORT.has(lang) && francFirstThree(p).includes(lang) ? lang : undefined;
+  if (FROM_ISO3[by.franc(p)] === lang) return lang;
+  return letters(p) < TOLD_MIN_LETTERS && !BOTH_SURE_WHEN_SHORT.has(lang) && francFirstThree(by, p).includes(lang) ? lang : undefined;
 }
 
 /** The shortest piece of a message read for a language the person is already known to use (ownWordsIn). */
@@ -83,13 +111,15 @@ export const PIECE_MIN_LETTERS = 10;
  * in the app's language of 20 letters or more named firmly, 99.25%; short whole messages in another language taken for
  * English, 1.28% from 10 to 19 letters (nearly all labels) and 0.36% from 20 to 39.
  */
-export function ownWordsIn(words: string, known: readonly (string | undefined)[]): string | undefined {
+export async function ownWordsIn(words: string, known: readonly (string | undefined)[]): Promise<string | undefined> {
   const pieces = words.split(/\n|[.!?:。！？：]|\s-\s|[–—]/u).map((p) => p.trim()).filter((p) => letters(p) >= PIECE_MIN_LETTERS);
+  const by = pieces.length ? await loadReaders() : undefined;
+  if (!by) return undefined;
   const read = pieces.map((p) => {
-    const byEld = eld.detect(p);
+    const byEld = by.eld.detect(p);
     const lang = byEld.language;
     const eldSure = byEld.isReliable();
-    const reads = !!lang && known.includes(lang) && !!TOLD_NAMES[lang] && !NEVER_TOLD.has(lang) && (eldSure || francFirstThree(p).includes(lang));
+    const reads = !!lang && known.includes(lang) && !!TOLD_NAMES[lang] && !NEVER_TOLD.has(lang) && (eldSure || francFirstThree(by, p).includes(lang));
     return { lang, eldSure, reads, n: letters(p) };
   });
   for (const lang of new Set(read.filter((r) => r.reads).map((r) => r.lang))) {
@@ -110,16 +140,19 @@ export type Told = { told: string; whole: boolean } | { untold: true } | { short
 /**
  * The language of the person's own words: told when every paragraph of TOLD_MIN_LETTERS or more is read as one language by
  * both; untold when one of those isn't, or two differ (an English ask over a French mail); short when none is that long
- * ("yes", "7h30", "Do it now.").
+ * ("yes", "7h30", "Do it now."), which needs no library; untold too when the libraries couldn't be loaded.
  */
-export function toldLanguage(words: string): Told {
+export async function toldLanguage(words: string): Promise<Told> {
   const paragraphs = words.split(/\n\s*\n/).map((p) => p.trim()).filter((p) => letters(p) > 0);
   const long = paragraphs.filter((p) => letters(p) >= TOLD_MIN_LETTERS);
   const read = paragraphs.filter((p) => letters(p) >= TOLD_SOFT_MIN_LETTERS);
-  const longTold = long.map(paragraphTold);
+  if (!read.length) return { short: true };
+  const by = await loadReaders();
+  if (!by) return { untold: true };
+  const longTold = long.map((p) => paragraphTold(by, p));
   // A long paragraph the two don't agree on, or two long ones told apart: the rule, word for word.
   if (longTold.some((l) => !l) || new Set(longTold).size > 1) return { untold: true };
-  const told = read.map(paragraphTold).filter((l): l is string => !!l);
+  const told = read.map((p) => paragraphTold(by, p)).filter((l): l is string => !!l);
   if (!told.length) return long.length ? { untold: true } : { short: true };
   if (new Set(told).size > 1) return { untold: true };
   // Whole only when every paragraph is long and told: a short ask over a long pasted mail ("What does this customer
