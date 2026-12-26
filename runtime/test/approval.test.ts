@@ -4170,6 +4170,25 @@ describe("one signature for a key and its Card (key_and_cards, docs/secure-conne
     expect(w.told()).toBeUndefined();
   });
 
+  // A Card that opens a money tool with a key: what a day may come to, and what happens past it, are read before the yes, as on
+  // every other Card. KIFF says which lines are its terms, so a drawing that lacks one is never signed, nor its key approved.
+  it("signs no key beside a Card whose figures aren't among the lines drawn", async () => {
+    const own = "Take deposit: €135 in total a day, Paris time, then it asks you", said = "Your words: €410 in total a day, Paris time, then calls are refused";
+    const line = (words: string, category = "limit") => ({ group: "goes_ahead", category, words });
+    const tap = async (drawn: ReturnType<typeof line>[], can: string[]) => {
+      const s = services();
+      s.grants = [keyGrant()];
+      s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD, category_lines: [line("Takes a deposit", "money"), ...drawn], terms: { c1: [own, said] } } as never;
+      return (await (await world(s, { draft: "drf_1" })).call("POST", ASK, { grant: "g_1", shown_digest: sha256(keyGrant().request), draft: "drf_1", shown_draft: "v3", can })).body;
+    };
+    for (const drawn of [[], [line(own)], [line(said)], [line(own), line(said, "money")]]) {
+      const r = await tap(drawn, ["key_and_cards"]);
+      expect(r, JSON.stringify(drawn)).toMatchObject({ outcome: "answered", note: WORDS.cardUnworded });
+      expect(r.ask, JSON.stringify(drawn)).toBeUndefined();
+    }
+    expect(await tap([line(own), line(said)], ["key_and_cards"])).toMatchObject({ outcome: "sign", ask: { step: "key_and_cards" } });
+  });
+
   it("never offers one signature for a key with no draft to sign beside it", () => {
     // The route fills the card's draft in, so this pins the step itself: a phone that can sign both, a key grant, no draft.
     const g = keyGrant() as unknown as ApprovalGrant;
@@ -7149,6 +7168,17 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
   }
   const askID = (r: { body: Record<string, unknown> }) => (r.body.ask as { id: string }).id;
   const MESSAGE = "tafs.cards.v1|t_acme|drf_1|v3";
+
+  it("a job's one yes isn't asked while a figure of its Card isn't among the lines drawn", async () => {
+    const terms = { c1: ["€135 in total a day, Paris time, then it asks you", "€410 in total a day, Paris time, then calls are refused"] };
+    const grants = [gmail(), sheets()], line = (words: string) => ({ group: "goes_ahead", category: "limit", words });
+    const over = (...drawn: string[]) => draftOver(grants, ["read_mail", "read_rows"], { terms, category_lines: [...grants.map(lineOf), ...drawn.map(line)] });
+    for (const drawn of [[], [terms.c1[0]!], [terms.c1[1]!]]) {
+      const { tap } = await job(grants, { draft: over(...drawn) });
+      expect((await tap()).body, JSON.stringify(drawn)).toMatchObject({ outcome: "answered", note: WORDS.cardUnworded });
+    }
+    expect((await (await job(grants, { draft: over(...terms.c1) })).tap()).body).toMatchObject({ outcome: "sign" });
+  });
 
   it("two apps: one card, one signature over the draft at its version, and approved once planque connected both", async () => {
     const { s, w, read, tap, report, issue, kept } = await job();
