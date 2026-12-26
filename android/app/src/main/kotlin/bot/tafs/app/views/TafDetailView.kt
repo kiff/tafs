@@ -134,6 +134,8 @@ class TafActions(
   val askCoachAbout: (String, String) -> Unit = { _, _ -> },
   /** Plan & usage, from a health fix that asks for credits, or a chat refused for no plan. */
   val openPlan: () -> Unit = {},
+  /** An open chat's own look (taf), each [OPEN_CHAT_LOOK_MS] while it's open: what a live update would have brought. */
+  val lookAgain: suspend (String) -> Unit = {},
   /** Talking to a taf (docs/voice.md): consent A and a call; none where calls aren't drawn. */
   val voice: bot.tafs.app.app.VoiceCalls? = null,
   /** Watching a run in planque's hosted browser (Coach step 4b); none where the watch isn't drawn. */

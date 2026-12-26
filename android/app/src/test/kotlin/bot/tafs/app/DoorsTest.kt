@@ -106,6 +106,32 @@ class DoorsTest {
     assertEquals(threadReads + 1, sent("GET /v1/tafs/taf_1/conversation").size)
   }
 
+  // A phone with no push address hears no live update: an open chat looks again by itself while the app is in front, and never
+  // a chat that isn't open, nor in the background (docs/approvals.md).
+  @Test fun anOpenChatLooksAgainByItselfOnlyInFrontAndOnlyWhenOpen() = runTest {
+    reads()
+    val thread = "GET /v1/tafs/taf_1/conversation"
+    transport.answer(thread, 200, """{"messages":[]}""")
+    val m = model()
+    m.refresh()
+    m.lookAgain("refunds-1")
+    assertTrue("a chat that isn't open isn't read", sent(thread).isEmpty())
+    m.loadChat("refunds-1")
+    val reads = sent(thread).size
+    m.lookAgain("refunds-1")
+    assertEquals("the open chat is read again", reads + 1, sent(thread).size)
+    m.wentToBackground()
+    m.lookAgain("refunds-1")
+    assertEquals("nor in the background", reads + 1, sent(thread).size)
+    m.cameToForeground()
+    m.lookAgain("refunds-1")
+    assertEquals(reads + 2, sent(thread).size)
+    // The chat on screen runs the look, each OPEN_CHAT_LOOK_MS, for as long as it's open.
+    val view = java.io.File("src/main/kotlin/bot/tafs/app/views/TafChatView.kt").readText()
+    assertTrue(Regex("""while \(true\) \{\s*kotlinx\.coroutines\.delay\(OPEN_CHAT_LOOK_MS\)\s*actions\.lookAgain\(tafId\)""").containsMatchIn(view))
+    assertTrue(bot.tafs.app.views.OPEN_CHAT_LOOK_MS in 1_000L..300_000L)
+  }
+
   @Test fun aTafOrHaltPushReadsTheListAgainAndAnUnknownTafReadsNoThread() = runTest {
     reads()
     val m = model()
