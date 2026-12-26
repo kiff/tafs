@@ -12066,11 +12066,26 @@ class AppModel(
     }
   }
 
+  /** The trial's Card draft as KIFF has it now, for the Install question to draw; null for a trial with no Card or one not read. */
+  suspend fun trialDraft(tafId: String): bot.tafs.app.kiff.AgentDraft? {
+    val open = _state.value.openTrials[tafId]?.takeIf { !it.cardless } ?: return null
+    if (_state.value.mode != Mode.kiff || kiffTenant == null) return null
+    return try {
+      kiff.tenant = kiffTenant
+      kiff.draft(open.draft)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      null
+    }
+  }
+
   /**
    * Install: one confirmation confirms the trial's Card live in KIFF, then the version goes live and the trial ends, its
-   * chat deleted.
+   * chat deleted. [shownDraft] is the version of the trial's Card that stood on the question: what the confirmation signs. A
+   * Card that changed since is drawn again and nothing is signed (docs/versions.md).
    */
-  suspend fun installTrial(tafId: String): Boolean {
+  suspend fun installTrial(tafId: String, shownDraft: String): Boolean {
     val s = _state.value
     val tenant = kiffTenant
     val taf = s.taf(tafId)
@@ -12107,6 +12122,12 @@ class AppModel(
       } else try {
         val draft = kiff.draft(open.draft)
         if (generation != accountGeneration) return false
+        // What the owner read is what the confirmation signs: changed since, or never shown, it's read again.
+        if (draft.version != shownDraft) {
+          _state.update { it.copy(changedVersionCards = it.changedVersionCards + (tafId to draft)) }
+          trialError(tafId, Words.Version.Trial.changed)
+          return false
+        }
         if (!draft.confirmed) {
           if (!_state.value.sessionHasKey) {
             trialError(tafId, Words.SignIn.againToSignDevice(bot.tafs.app.model.ThisDevice.word))

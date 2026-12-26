@@ -78,7 +78,10 @@ class VersionActions(
   /** tafs cloud's lines for trying a version with no Card, once [trialCard] read it so; null for a trial with a Card. */
   val cardlessTry: (String, Int) -> List<String>? = { _, _ -> null },
   val startTrying: suspend (Version, String, String) -> String?,
-  val installTrial: suspend (String) -> Boolean,
+  /** Install a trial, its Card's version as the question showed it (none for a trial with no Card): only that one is signed. */
+  val installTrial: suspend (String, String) -> Boolean,
+  /** The trial's Card as KIFF has it now, for the Install question to draw; null for one with no Card or not read. */
+  val trialDraft: suspend (String) -> AgentDraft? = { null },
   val goBack: suspend (String) -> Boolean,
   /** Move the check: the read `check_not_moved` named, sent back to the live version. */
   val moveCheck: suspend (String) -> Boolean = { false },
@@ -351,18 +354,44 @@ fun TrialScreen(tafId: String, state: AppState, actions: VersionActions, tafActi
     // Installing is an approval: while this phone can't approve, the dialog says why in the button's place.
     val readiness = LocalApprovalReadiness.current
     val ready = readiness == bot.tafs.app.model.ApprovalReadiness.Ready
+    // The Card its yes signs, read anew as the question opens and drawn on it: the yes signs that version and no other.
+    var installCard by remember { mutableStateOf<AgentDraft?>(null) }
+    var cardRead by remember { mutableStateOf(trial.cardless) }
+    LaunchedEffect(Unit) {
+      if (!trial.cardless) {
+        installCard = actions.trialDraft(tafId)
+        cardRead = true
+      }
+    }
+    val shown = installCard?.takeIf { it.cards != null }
     DriveAlert(
       onDismissRequest = { confirmInstall = false },
       title = { Text(Words.Version.installTitle(trial.n.toString())) },
       text = {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Text(if (trial.cardless) Words.Version.installBodyCardless(trial.n.toString()) else Words.Version.installBody(trial.n.toString()))
+          if (!trial.cardless) {
+            when {
+              shown != null -> {
+                Eyebrow(Words.Card.itsCard)
+                DraftCardsView(shown)
+              }
+              cardRead -> Text(Words.Version.trialCardUnreadable, style = scaled(13, color = Theme.no))
+              else -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = Theme.amber)
+            }
+          }
           // What its check will read once installed, when that moves onto a new connection: tafs cloud's words, before the confirmation.
           state.movedCheck(tafId, trial.n)?.let { Text(it.words, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("trial-check-moved")) }
           if (!ready) ApprovalsUnavailable(readiness)
         }
       },
-      confirmButton = { if (ready) TextButton({ confirmInstall = false; scope.launch { actions.installTrial(tafId) } }, modifier = Modifier.confirms()) { Text(Words.Version.installWith(biometry), color = Theme.amber) } },
+      confirmButton = {
+        // Nothing drawn, nothing signed: a trial with a Card installs only once that Card stands here.
+        if (ready && (trial.cardless || shown != null)) TextButton({
+          confirmInstall = false
+          scope.launch { actions.installTrial(tafId, shown?.version.orEmpty()) }
+        }, modifier = Modifier.confirms()) { Text(Words.Version.installWith(biometry), color = Theme.amber) }
+      },
       dismissButton = { TextButton({ confirmInstall = false }) { Text(Words.Common.cancel, color = Theme.soft) } },
       containerColor = Theme.panel,
     )
