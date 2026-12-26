@@ -3750,6 +3750,9 @@ final class AppModel: ObservableObject {
     enum AskFrame: Equatable {
         case draft(KIFFClient.AgentDraft)
         case version(note: String?, draft: KIFFClient.AgentDraft?)
+        /// A switch whose Card this yes doesn't sign (`ready` didn't say `together`): its note, and that the Card comes next for a
+        /// yes of its own, with none of the Card's lines above this one, which doesn't sign them.
+        case versionCardNext(note: String?)
         /// A held call's Approve once: the call as Needs you's own read of KIFF has it, never the computer's copy.
         case held(HeldCall)
         /// Coach's tools step: KIFF's own lines for this phone's own first start, never the computer's copy.
@@ -3830,7 +3833,9 @@ final class AppModel: ObservableObject {
                     together[ask.id] = ready
                     return frame
                 }
-                return try await askVersionFrame(taf: taf, n: n)
+                let alone = try await askVersionFrame(taf: taf, n: n)
+                if case .version(let note, _?)? = alone { return .versionCardNext(note: note) }
+                return alone
             case .live(let taf, let n):
                 guard Asks.asksOnlyTheAct(ask, known: ["check"]) else { return nil }
                 return try await askVersionFrame(taf: taf, n: n)

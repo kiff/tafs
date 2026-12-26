@@ -50,6 +50,13 @@ struct ComputerAskCard: View {
                         DraftJobLine(draft: draft)
                         lines(draft.lines)
                     }
+                case .versionCardNext(let note):
+                    // Signed alone: none of its Card's lines above this yes, which doesn't sign them.
+                    if let note, !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        Text(note).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text(Words.Version.cardComesNext).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("ask.card-next." + ask.id)
                 case .lines(let shown):
                     lines(shown)
                 case .grant(let grant):

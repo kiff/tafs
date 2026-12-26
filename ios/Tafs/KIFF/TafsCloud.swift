@@ -1999,7 +1999,11 @@ final class TafsCloud {
     /// The draft path as tafs cloud writes it for the confirm (`encodeURIComponent`): a hash over another spelling would
     /// refuse the yes.
     nonisolated static func confirmPath(_ draft: String) -> String {
-        let kept = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.!~*'()")
+        // encodeURIComponent's own: ASCII letters and digits, and these nine marks.
+        var kept = CharacterSet(charactersIn: Unicode.Scalar(65)...Unicode.Scalar(90))
+        kept.insert(charactersIn: Unicode.Scalar(97)...Unicode.Scalar(122))
+        kept.insert(charactersIn: Unicode.Scalar(48)...Unicode.Scalar(57))
+        kept.insert(charactersIn: "-_.!~*'()")
         return "/v1/me/agent-drafts/\(draft.addingPercentEncoding(withAllowedCharacters: kept) ?? draft)/confirm"
     }
 

@@ -498,7 +498,9 @@ final class AsksModelTests: XCTestCase {
         StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.list([HomeJSON.rae]))
         StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
         StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[{"id":"depl_1","name":"Rae","job":"refunds","kiff_agent":"rae-k3f9","status":"active"}]}"#)
-        await model.useSession("kiff_dev_x")
+        // Ready whatever runs the tests: a Mac with no Touch ID isn't, and the signer here records.
+        model.readApprovalReadiness = { .ready }; model.checkApprovalReadiness()
+        await model.useSession("kiff_dev_x", tenant: "t_01")
         let tenant = try XCTUnwrap(model.kiffTenant)
         let switchAsk = Self.ask("a1", url: "https://cloud.test/v1/tafs/depl_1/versions/2/switch", body: "{}",
                                  sha: "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a")
@@ -531,10 +533,15 @@ final class AsksModelTests: XCTestCase {
                        "one signature over both")
         XCTAssertFalse(StubProtocol.sent.contains { $0.url?.path == "/v1/me/agent-drafts/d_2/confirm" }, "tafs cloud sends the confirm")
 
-        // The draft moved past the version ready named: not drawn as a pair, and answered alone.
+        // The draft moved past the version ready named: not drawn as a pair, and answered alone, with none of its Card's lines.
         StubProtocol.responses["GET /v1/me/agent-drafts/d_2"] = (200, draftJSON.replacingOccurrences(of: #""version":"5""#, with: #""version":"6""#))
         await model.loadAsks()
         XCTAssertNil(model.askTogether["a1"])
+        XCTAssertEqual(model.askFrames["a1"], .versionCardNext(note: "Refunds up to 30"), "the note, and its Card next")
+        // ready says the Card takes its own yes: the same.
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/ready"] = (200, #"{"together":false}"#)
+        await model.loadAsks()
+        XCTAssertEqual(model.askFrames["a1"], .versionCardNext(note: "Refunds up to 30"))
         StubProtocol.sent = []
         _ = await model.approveAsk(model.asks[0], reason: "Approve")
         let alone = try XCTUnwrap(StubProtocol.sent.first { $0.url?.path == "/v1/tafs/depl_1/versions/2/switch" })
