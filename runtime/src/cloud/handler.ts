@@ -21,7 +21,7 @@ import { type BalanceView, balanceView, type CreditRun, CreditsError, runCredits
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState, servedSwitch, waitsForDraft } from "./agents.js";
 import { withoutRows } from "./notice-rows.js";
 import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
-import { onlyMember, actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, type DraftRead } from "./kiff.js";
+import { onlyMember, actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, type DraftRead } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, MEMBER_JOINED, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
@@ -89,6 +89,8 @@ import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProf
 import { COACH_CARDS, COACH_LINES, coachCardHeld, coachCardsDraft, coachCardsOffered, coachConnect, coachOffers, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, freshNotes, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal, coachFirstConsent, coachListed, coachStoppedFor, type GatewayConnection } from "./coach.js";
 import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_WAIT_GRANT, driveWait, driveKeys, driveWaitKey, DriveError, drivePaused, type DriveRecap, driveRecaps, DriveRefusal, driveSteps, driveStream, type DriveTool, endDrive, endSaid, endWhyOf, END_WORDS, pauseDrive, putResult, resumeDrive, startDrive } from "./drive.js";
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
+import { checkResumeStep } from "./haltstep.js";
+import { settleHalt } from "./settlehalt.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
 import { doorCardID, doorCardsDraft, doorSendConnect, serveDoorMCP } from "./doors/send.js";
 import { offerNumbers, PHONE_LINES, PHONE_OFFER_MINUTES, PhoneLineError, servePhoneMCP } from "./doors/phone.js";
@@ -959,6 +961,11 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
       if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
       return await kiffDeletionRoute(event, event.rawPath.slice("/v1/kiff-deletion/".length), deps);
     }
+    // A person resumed a taf, or all of them: KIFF's server alone, with its signed step (haltstep.ts).
+    if (event.rawPath === "/v1/kiff-halt") {
+      if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
+      return await kiffHaltRoute(event, deps);
+    }
     if (isDoorPath(event.rawPath)) return await doorWebhook(event, deps);
     // A door from another application: its key is the check, never a sign-in (doors/api.ts).
     if (isAPIDoorPath(event.rawPath)) return await apiDoorRoute(event, deps);
@@ -979,7 +986,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 const ROUTE_WORDS = new Set(("v1 actions account ai alerts answer apps archive archived attachments calls chats coach components connect continue conversation drive " +
   "activity api delete deletions deliveries doors door email whatsapp ended estimate events follow-ups halt holds home improve install jobs keys kiff knob knocks live mcp " +
   "logos gallery recipes memory messages time-zones pause push requests results resume run runs send setup steer stop stream switch switching tafs trial trials try " +
-  "unarchive usage versions work webhooks app words test record cases receipts brief decisions later files download ready planque pictures hands kiff-deletion erase voice redeem session check end consent " +
+  "unarchive usage versions work webhooks app words test record cases receipts brief decisions later files download ready planque pictures hands kiff-halt kiff-deletion erase voice redeem session check end consent " +
   "again ai-consent allow approval asks available balance brand business buying calendar call check-call choices chromes claim coach-waiting connections credits credits.csv " +
   "data-export days discard disconnect-check drafts export gpc grants handling held-sign-in hosted inbox items leave log logo me missions needs-you notice page-consent phone " +
   "places preview promise removal replies report sections set-aside setting-up sheet sign-in skip subscriptions suggestions time-zone turns upgrade-seen watch welcome").split(" "));
@@ -2300,8 +2307,12 @@ async function haltRoute(event: HTTPEvent, method: string, me: KIFFIdentity, taf
   const agent = taf?.kiffAgent;
   const inKIFF = (work: () => Promise<KIFFHalt>) => Promise.allSettled([work()]).then(([r]) => r!);
   if (method === "GET") {
-    const [kiff, runtime] = await Promise.all([inKIFF(() => haltedInKIFF(token, agent, deps.fetch, deps.kiffBase)),
+    const [asKIFF, asRun] = await Promise.all([inKIFF(() => haltedInKIFF(token, agent, deps.fetch, deps.kiffBase)),
       agentsCall(() => deps.agents.halted(me.tenantID, taf?.id))]);
+    // Whoever opens it finds it right, also where KIFF's word of a resume was lost: the copy is settled by KIFF's own answer
+    // (settlehalt.ts). What can't be settled is shown as read, and stays halted.
+    const [kiff, runtime] = asRun.halted && asKIFF.status === "fulfilled"
+      ? await settled(asKIFF.value, asRun, me, taf, token, deps).catch(() => [asKIFF, asRun] as const) : [asKIFF, asRun];
     // What runs first once it's resumed (Halt all's sheet, Resume): the doors' mail and app events kept meanwhile.
     const tafIDs = taf ? [taf.id] : (await deps.tafs.list(me.tenantID).catch(() => [] as Taf[])).filter((t) => !t.removing).map((t) => t.id);
     const held_count = deps.doors ? await heldCount(deps.doors.store, me.tenantID, tafIDs, deps.now?.() ?? new Date()) : 0;
@@ -2337,16 +2348,77 @@ async function haltRoute(event: HTTPEvent, method: string, me: KIFFIdentity, taf
       if (err instanceof KIFFError && (err.status === 401 || err.status === 403)) throw err;
       throw new HTTPError(502, "KIFF didn't say whether it is resumed; try again");
     }
-    if (kiff.state !== "running") throw new HTTPError(409, "resume it in KIFF first: the phone signs that with Face ID");
-    const runtime = await agentsCall(() => deps.agents.resume(me.tenantID, taf?.id));
-    // The halt's notification is replaced, quietly, so none says halted after a resume (kiff/tafs#236, item 21).
-    await tellPhones(deps, me.tenantID, (lang) => resumeNotification(taf, lang));
-    await logEvent(deps.events, me.tenantID, { kind: "resumed", ...(taf ? { taf: taf.id, name: taf.name } : {}) }, deps.now?.());
-    console.log(haltLine("lifted", kindOfAccount(deps.haltAccounts, me.tenantID), taf ? "taf" : "account", "resume"));
-    await tellChange(me.tenantID, "resumed", taf?.id, deps);
-    return { halt: haltView({ status: "fulfilled", value: kiff }, runtime) };
+    const first = () => new HTTPError(409, "resume it in KIFF first: the phone signs that with Face ID");
+    if (kiff.state !== "running") throw first();
+    const s = await agentsCall(() => settleHalt({ ...haltSettling(me.tenantID, taf, deps), kiff, bring: () => haltInKIFF(token, agent, deps.fetch, deps.kiffBase) }));
+    // KIFF runs it and has no resume later than its halt: it never held it. It does now, and Resume asks for the signature.
+    if (s.brought) throw first();
+    if (s.lifted) await tellResumed(me.tenantID, taf, deps);
+    return { halt: haltView({ status: "fulfilled", value: kiff }, s.runtime) };
   }
   throw new HTTPError(404, "not found");
+}
+
+/** What settleHalt needs of tafs cloud, for one taf's halt or the account's. */
+const haltSettling = (tenant: string, taf: Taf | undefined, deps: Deps) =>
+  ({ tenant, ...(taf ? { taf: taf.id } : {}), agents: deps.agents, ...(deps.deletions ? { deletions: deps.deletions } : {}), ...(deps.deletionHalts ? { deletionHalts: deps.deletionHalts } : {}) });
+
+/**
+ * A halt that a person opened, settled: the taf's own, and the account's that it stands under. Only somebody who may halt brings
+ * one to KIFF. It answers both sides as they are after.
+ */
+async function settled(kiff: KIFFHalt, runtime: AgentsHalt, me: KIFFIdentity, taf: Taf | undefined, token: string, deps: Deps): Promise<readonly [PromiseSettledResult<KIFFHalt>, AgentsHalt]> {
+  const may = me.capabilities.includes("cards.manage");
+  for (const of of taf ? [taf, undefined] : [undefined]) {
+    if (of ? !runtime.own : !runtime.tenant) continue;
+    const s = await settleHalt({ ...haltSettling(me.tenantID, of, deps), kiff, ...(may ? { bring: () => haltInKIFF(token, of?.kiffAgent, deps.fetch, deps.kiffBase) } : {}) });
+    if (s.lifted) await tellResumed(me.tenantID, of, deps);
+    if (s.lifted || s.brought) {
+      runtime = await deps.agents.halted(me.tenantID, taf?.id);
+      if (s.brought) kiff = await haltedInKIFF(token, taf?.kiffAgent, deps.fetch, deps.kiffBase);
+    }
+  }
+  return [{ status: "fulfilled", value: kiff }, runtime];
+}
+
+/** A resume, told once, by the call that lifted the halt: its notification is replaced, quietly, so none says halted after it (kiff/tafs#236, item 21). */
+async function tellResumed(tenant: string, taf: Taf | undefined, deps: Deps): Promise<void> {
+  await tellPhones(deps, tenant, (lang) => resumeNotification(taf, lang));
+  await logEvent(deps.events, tenant, { kind: "resumed", ...(taf ? { taf: taf.id, name: taf.name } : {}) }, deps.now?.());
+  console.log(haltLine("lifted", kindOfAccount(deps.haltAccounts, tenant), taf ? "taf" : "account", "resume"));
+  await tellChange(tenant, "resumed", taf?.id, deps);
+}
+
+/**
+ * POST /v1/kiff-halt {tenant, agent}: KIFF's word that a person resumed that agent, or with "" the whole account (haltstep.ts).
+ * The halt is read back from KIFF with the step itself, and what's read decides (settlehalt.ts). A 2xx says that it's taken,
+ * also where there was nothing to lift; anything not read is a 503, and KIFF sends it again.
+ */
+async function kiffHaltRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
+  // The audience is this server's set address only, never the Host header the caller sends.
+  const self = deps.publicURL;
+  if (!self) throw new HTTPError(503, "halts aren't settled here", { code: "halt_off" });
+  let body: Record<string, unknown>;
+  try { body = JSON.parse(rawBody(event) || "{}") as Record<string, unknown>; } catch { throw new HTTPError(400, "the body is not JSON"); }
+  const tenant = typeof body?.tenant === "string" ? body.tenant : "", agent = typeof body?.agent === "string" ? body.agent : "";
+  if (!tenant) throw new HTTPError(400, "send the account and the agent: {tenant, agent}");
+  const issuer = deps.kiffBase ?? KIFF_API;
+  kiffPermitKeys ??= publishedKeys(`${issuer}/.well-known/kiff-permit-keys.json`, deps.fetch);
+  const token = bearer(event);
+  try {
+    const { id } = await checkResumeStep(token, tenant, agent, { audience: `${self}/v1/kiff-halt`, issuer, keys: deps.permitKeys ?? kiffPermitKeys, now: deps.now?.() ?? new Date() });
+    // A taf that isn't here, or is being removed, has no run to start.
+    const taf = agent ? (await deps.tafs.list(tenant)).find((t) => t.kiffAgent === agent && !t.removing) : undefined;
+    if (agent && !taf) return json(200, { done: true, lifted: false });
+    const s = await settleHalt({ ...haltSettling(tenant, taf, deps), kiff: await haltByStep(token, tenant, deps.fetch, deps.kiffBase) });
+    if (s.lifted) await tellResumed(tenant, taf, deps);
+    console.log(JSON.stringify({ event: "kiff_halt", scope: taf ? "taf" : "account", lifted: s.lifted, signed: id }));
+    return json(200, { done: true, lifted: s.lifted });
+  } catch (err) {
+    if (err instanceof DeletionStepError) return json(err.status, { error: err.message, code: err.code });
+    console.log(JSON.stringify({ event: "kiff_halt_failed", kind: errorKind(err) }));
+    return json(503, { error: "the halt couldn't be read or lifted; send it again", code: "halt_unread" });
+  }
 }
 
 /**
