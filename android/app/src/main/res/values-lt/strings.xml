@@ -3545,6 +3545,7 @@
     <string name="version_brings_new_card">atneša naują Card</string>
     <string name="version_cant_any_more">Jūsų taf to nebegali daryti.</string>
     <string name="version_cant_go_live">%1$s versijos dabar aktyvuoti negalima. %2$s</string>
+    <string name="version_card_comes_next">Šios versijos Card bus parodyta vėliau, su tuo, ką ji leidžia, atskiram patvirtinimui.</string>
     <string name="version_card_not_read">Nepavyko nuskaityti šios versijos Card. %1$s</string>
     <string name="version_card_note_issues">Kol vyksta perjungimas, jūsų taf neveikia. Vienas patvirtinimas išduoda šias Card KIFF, tada ši versija tampa aktyvi.</string>
     <string name="version_card_note_issues_biometry">Kol vyksta perjungimas, jūsų taf neveikia. Vienas patvirtinimas (%1$s) išduoda šias Card KIFF, tada ši versija tampa aktyvi.</string>

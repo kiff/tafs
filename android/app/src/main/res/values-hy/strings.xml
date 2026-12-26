@@ -3365,6 +3365,7 @@
     <string name="version_brings_new_card">բերում է նոր Card</string>
     <string name="version_cant_any_more">Ձեր taf-ը այլևս չի կարող դա անել։</string>
     <string name="version_cant_go_live">Տարբերակ %1$s-ը հիմա չի կարող ակտիվ դառնալ։ %2$s</string>
+    <string name="version_card_comes_next">Այս տարբերակի Card-ը կգա հետո՝ այն, ինչ թույլ է տալիս, առանձին հաստատման համար։</string>
     <string name="version_card_not_read">Այս տարբերակի Card-ը չկարողացավ կարդացվել։ %1$s</string>
     <string name="version_card_note_issues">Փոխարկման ընթացքում ձեր taf-ը չի աշխատում։ Մեկ անգամ հաստատելը թողարկում է այս Card-երը KIFF-ում, ապա այս տարբերակը դառնում է ակտիվ։</string>
     <string name="version_card_note_issues_biometry">Փոխարկման ընթացքում ձեր taf-ը չի աշխատում։ Մեկ անգամ հաստատելը (%1$s) թողարկում է այս Card-երը KIFF-ում, ապա այս տարբերակը դառնում է ակտիվ։</string>

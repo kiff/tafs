@@ -3365,6 +3365,7 @@
     <string name="version_brings_new_card">მოაქვს ახალი Card</string>
     <string name="version_cant_any_more">თქვენს taf-ს ამის გაკეთება აღარ შეუძლია.</string>
     <string name="version_cant_go_live">ვერსია %1$s ახლა აქტიური ვერ გახდება. %2$s</string>
+    <string name="version_card_comes_next">ამ ვერსიის Card შემდეგ მოვა, იმით, რასაც ის უშვებს, ცალკე თანხმობისთვის.</string>
     <string name="version_card_not_read">ამ ვერსიის Card ვერ წაიკითხა. %1$s</string>
     <string name="version_card_note_issues">გადართვისას თქვენი taf არ მუშაობს. ერთხელ დადასტურება ამ Card-ებს KIFF-ში გასცემს, შემდეგ ეს ვერსია აქტიური ხდება.</string>
     <string name="version_card_note_issues_biometry">გადართვისას თქვენი taf არ მუშაობს. ერთხელ დადასტურება (%1$s) ამ Card-ებს KIFF-ში გასცემს, შემდეგ ეს ვერსია აქტიური ხდება.</string>

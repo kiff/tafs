@@ -3455,6 +3455,7 @@
     <string name="version_brings_new_card">aduce un Card nou</string>
     <string name="version_cant_any_more">Taful dvs. nu mai poate face asta.</string>
     <string name="version_cant_go_live">Versiunea %1$s nu poate deveni activă acum. %2$s</string>
+    <string name="version_card_comes_next">Cardul acestei versiuni urmează, cu ce permite, pentru un „da” separat.</string>
     <string name="version_card_not_read">Cardul acestei versiuni nu a putut fi citit. %1$s</string>
     <string name="version_card_note_issues">Cât timp se face trecerea, taful nu rulează. O singură confirmare emite aceste Carduri în KIFF, apoi această versiune devine activă.</string>
     <string name="version_card_note_issues_biometry">Cât timp se face trecerea, taful nu rulează. O singură confirmare cu %1$s emite aceste Carduri în KIFF, apoi această versiune devine activă.</string>

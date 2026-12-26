@@ -3,6 +3,7 @@
   "version.brings_new_card": "sjell një Card të ri",
   "version.cant_any_more": "Taf-i juaj nuk mund ta bëjë më këtë.",
   "version.cant_go_live": "Versioni {n} nuk mund të bëhet aktiv tani. {why}",
+  "version.card_comes_next": "Card-i i këtij versioni vjen më pas, me atë që lejon, për një miratim më vete.",
   "version.card_not_read": "Card-i i këtij versioni nuk u lexua dot. {why}",
   "version.card_note.issues": "Ndërsa ndërron, taf-i juaj nuk ekzekutohet. Konfirmimi një herë i lëshon këta Card në KIFF, pastaj ky version bëhet aktiv.",
   "version.card_note.issues_biometry": "Ndërsa ndërron, taf-i juaj nuk ekzekutohet. Konfirmimi me {biometry} një herë i lëshon këta Card në KIFF, pastaj ky version bëhet aktiv.",

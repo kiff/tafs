@@ -3,6 +3,7 @@
   "version.brings_new_card": "ievieš jaunu Card",
   "version.cant_any_more": "Tavs taf to vairs nevar izdarīt.",
   "version.cant_go_live": "Versiju {n} tagad nevar laist darbā. {why}",
+  "version.card_comes_next": "Šīs versijas Card sekos pēc tam ar to, ko tā atļauj, atsevišķai piekrišanai.",
   "version.card_not_read": "Neizdevās nolasīt šīs versijas Card. {why}",
   "version.card_note.issues": "Kamēr notiek pārslēgšana, tavs taf nedarbojas. Vienreizējs apstiprinājums izsniedz šīs Card KIFF, pēc tam šī versija tiek laista darbā.",
   "version.card_note.issues_biometry": "Kamēr notiek pārslēgšana, tavs taf nedarbojas. Vienreiz apstiprinot ar {biometry}, šīs Card tiek izsniegtas KIFF, pēc tam šī versija tiek laista darbā.",

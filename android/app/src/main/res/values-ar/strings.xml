@@ -3725,6 +3725,7 @@
     <string name="version_brings_new_card">يأتي بـ Card جديدة</string>
     <string name="version_cant_any_more">لم يعد الـ taf لديك يستطيع فعل هذا.</string>
     <string name="version_cant_go_live">لا يمكن تفعيل النسخة %1$s الآن. %2$s</string>
+    <string name="version_card_comes_next">تأتي Card هذه النسخة بعد ذلك، بما تسمح به، لموافقة مستقلة.</string>
     <string name="version_card_not_read">تعذّرت قراءة Card هذه النسخة. %1$s</string>
     <string name="version_card_note_issues">أثناء التبديل لا يعمل الـ taf لديك. التأكيد مرة واحدة يصدر هذه الـ Cards في KIFF، ثم تصبح هذه النسخة فعّالة.</string>
     <string name="version_card_note_issues_biometry">أثناء التبديل لا يعمل الـ taf لديك. التأكيد بـ %1$s مرة واحدة يصدر هذه الـ Cards في KIFF، ثم تصبح هذه النسخة فعّالة.</string>

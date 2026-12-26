@@ -3,6 +3,7 @@
   "version.brings_new_card": "একটি নতুন Card আনে",
   "version.cant_any_more": "আপনার taf আর এটি করতে পারে না।",
   "version.cant_go_live": "সংস্করণ {n} এখন চালু করা যাচ্ছে না। {why}",
+  "version.card_comes_next": "এই সংস্করণের Card এরপর আসবে, এটি কী অনুমতি দেয় তা সহ, আলাদা অনুমোদনের জন্য।",
   "version.card_not_read": "এই সংস্করণের Card পড়া যায়নি। {why}",
   "version.card_note.issues": "বদলানোর সময় আপনার taf চলে না। একবার নিশ্চিত করলে KIFF-এ এই Card দেওয়া হয়, তারপর এই সংস্করণ চালু হয়।",
   "version.card_note.issues_biometry": "বদলানোর সময় আপনার taf চলে না। {biometry} দিয়ে একবার নিশ্চিত করলে KIFF-এ এই Card দেওয়া হয়, তারপর এই সংস্করণ চালু হয়।",

@@ -3,6 +3,7 @@
   "version.brings_new_card": "porta un Card nou",
   "version.cant_any_more": "El teu taf ja no pot fer això.",
   "version.cant_go_live": "La versió {n} ara no pot entrar en producció. {why}",
+  "version.card_comes_next": "El Card d'aquesta versió ve després, amb el que permet, per a un sí a part.",
   "version.card_not_read": "No s'ha pogut llegir el Card d'aquesta versió. {why}",
   "version.card_note.issues": "Mentre canvia, el teu taf no s'executa. Confirmar una vegada emet aquests Card a KIFF, i després aquesta versió entra en producció.",
   "version.card_note.issues_biometry": "Mentre canvia, el teu taf no s'executa. Confirmar amb {biometry} una vegada emet aquests Card a KIFF, i després aquesta versió entra en producció.",

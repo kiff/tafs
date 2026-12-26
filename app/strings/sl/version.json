@@ -3,6 +3,7 @@
   "version.brings_new_card": "prinaša novo Card",
   "version.cant_any_more": "Vaš taf tega ne more več.",
   "version.cant_go_live": "Različica {n} zdaj ne more postati aktivna. {why}",
+  "version.card_comes_next": "Card te različice pride nato, s tem, kar dovoljuje, za ločeno privolitev.",
   "version.card_not_read": "Card te različice ni bilo mogoče prebrati. {why}",
   "version.card_note.issues": "Med preklopom vaš taf ne teče. Ena potrditev izda te Card v KIFF, nato ta različica postane aktivna.",
   "version.card_note.issues_biometry": "Med preklopom vaš taf ne teče. Ena potrditev z {biometry} izda te Card v KIFF, nato ta različica postane aktivna.",

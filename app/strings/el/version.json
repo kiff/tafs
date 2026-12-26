@@ -3,6 +3,7 @@
   "version.brings_new_card": "φέρνει νέα Card",
   "version.cant_any_more": "Το taf σου δεν μπορεί πια να το κάνει αυτό.",
   "version.cant_go_live": "Η έκδοση {n} δεν μπορεί να γίνει ενεργή τώρα. {why}",
+  "version.card_comes_next": "Η Card αυτής της έκδοσης έρχεται μετά, με ό,τι επιτρέπει, για ξεχωριστό «ναι».",
   "version.card_not_read": "Η Card αυτής της έκδοσης δεν διαβάστηκε. {why}",
   "version.card_note.issues": "Όσο γίνεται η αλλαγή, το taf σου δεν εκτελείται. Μία επιβεβαίωση εκδίδει αυτές τις Cards στην KIFF και μετά αυτή η έκδοση γίνεται ενεργή.",
   "version.card_note.issues_biometry": "Όσο γίνεται η αλλαγή, το taf σου δεν εκτελείται. Μία επιβεβαίωση με {biometry} εκδίδει αυτές τις Cards στην KIFF και μετά αυτή η έκδοση γίνεται ενεργή.",

@@ -3,6 +3,7 @@
   "version.brings_new_card": "přináší novou Card",
   "version.cant_any_more": "Váš taf už tohle dělat nemůže.",
   "version.cant_go_live": "Verze {n} teď nemůže být aktivována. {why}",
+  "version.card_comes_next": "Card této verze přijde potom, s tím, co povoluje, k samostatnému souhlasu.",
   "version.card_not_read": "Card této verze se nepodařilo načíst. {why}",
   "version.card_note.issues": "Během přepnutí váš taf neběží. Jedno potvrzení vydá tyto Card v KIFF a pak se tato verze aktivuje.",
   "version.card_note.issues_biometry": "Během přepnutí váš taf neběží. Jedno potvrzení přes {biometry} vydá tyto Card v KIFF a pak se tato verze aktivuje.",
