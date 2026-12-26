@@ -24,10 +24,12 @@ final class ChatPinUITests: TafsUITestCase {
 
         let thread = app.descendants(matching: .any)["chat-thread"]
         let sent = app.staticTexts.matching(identifier: "owner-message").matching(NSPredicate(format: "label == %@", words)).firstMatch
-        // A hosted runner's simulator can take over a minute to reach this point, and its first message after the sample's
-        // launch as long again (26 December: 64 s to type, then no message in 20 s, on main and on a pull request alike, where
-        // the same code had passed in 78 s): a minute, as the streaming answer below has.
-        XCTAssertTrue(sent.waitForExistence(timeout: 60), "the sent message")
+        // On hosted runners (26 December) this failed twice of three: the field typed and Send tapped, and no message in 20 s,
+        // while a run that typed later still passed. A minute, as the streaming answer below has, and a failure that says why.
+        // If it still isn't there, say what the field and the thread hold: words left in the field mean Send didn't take, an empty
+        // field and no message mean it went and wasn't drawn.
+        XCTAssertTrue(sent.waitForExistence(timeout: 60),
+                      "the sent message; field: \(field.value ?? "nil"), thread: \(thread.value ?? "nil"), send enabled: \(app.buttons["chat-send"].isEnabled)")
         /// How far the sent message is from the top of the thread.
         func fromTop() -> CGFloat { sent.frame.minY - thread.frame.minY }
         /// Where things are, and what the pin says, for a failure.
