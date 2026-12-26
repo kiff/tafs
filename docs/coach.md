@@ -426,7 +426,7 @@ in the taf's instructions. A version's note says only what its instructions or d
 summary alone changes no run (skill `the-dial`).
 
 **What it will likely use, before the owner approves.** `taf_estimate` says it in one line, in words Coach gives as they
-come, never a figure of its own. Before `version_install` of a dial version of a scheduled taf, Coach calls it and says its
+come, never a figure of its own. Before it shows the card of a dial version of a scheduled taf, Coach calls it and says its
 `words` right before the card; when it answers `estimate: false`, it says nothing about cost and goes on (skill `the-dial`).
 The line is from credits as KIFF counts them: the tool reads the taf's runs with its call's
 permit (`POST /v1/coach/credits`), and when KIFF can't answer, it falls to our tests or says it
@@ -821,6 +821,33 @@ The marks and the address reach KIFF on the person's own session alone, as their
 (`draftFinished`). KIFF answers the draft at a new version, and only that one signs. A Card written by hand under such a notice
 signs nothing.
 
+### A card is served whole
+
+A draft made from rules is finished on its person's own session, by KIFF's `/complete`: what of the rules was Coach's idea, and
+where a purchase goes. An app reads a card's lines from KIFF by the draft's id. So a card served before that could draw the
+draft's first writing, with an Approve under it. tafs cloud finishes the draft first, when the chat is read, and the card
+ends one way of three:
+
+- **Whole:** it's served, with `draft_version`, the version it draws. Approve sends that version back as `shown_draft`.
+- **Not yet:** it's left out of the chat, and `working` names its run, so the app shows Coach at work and reads again. On a
+  stream it isn't sent, and nothing says that the chat waits for the person. When two reads finish one draft at once, KIFF
+  takes the first (409 for the other), and the later read draws the version that the first made.
+- **It can't be finished:** the card is drawn as answered, in its person's language: "KIFF couldn't finish this Card.
+  Nothing was approved. Coach drafts it again." Coach hears why, once, in KIFF's words. A draft still unfinished two
+  minutes after a read first found it so ends that way too. Where Coach isn't told, the card doesn't say that Coach
+  drafts it again.
+
+Two such cards have no fault, so Coach is told not to draft them again:
+
+- **An editor's:** KIFF takes a draft's yes from who manages Cards and keys, an admin. The card says "An admin of your account
+  has to approve this Card. Nothing was approved.", and KIFF isn't asked. A 403 from KIFF says the same.
+- **One that changes nothing:** KIFF answers `nothing_to_sign` (409) where what the draft says is in force already, and the
+  card says "There's nothing to approve: this Card is already in force."
+
+A reader who can't manage Cards finishes no draft, and Coach hears nothing from their read. A draft that couldn't be read
+says nothing of itself: its card is served as before, with no version, and Approve reads the draft again. The time a draft
+was first found unfinished, and why a card ended, are kept 24 hours.
+
 ## Connections
 
 Signed in, a taf's connections are tafs cloud's ring on its page (`ConnectedToolsRing`, both phones); the
@@ -894,7 +921,7 @@ profile's are read (`AppState.profileWordsFor`, by the profile's digest). On And
 
 Coach drafts how a taf runs (what starts it, what it does when it's still busy, where its
 results go) with its `taf_dial` tool, which makes the taf's next version, and nothing runs
-from it. Then Coach shows `{type: "knob", taf_id, version}` in its chat. tafs cloud puts that same card in the chat itself from `taf_dial`'s (or `taf_results`') answer, as `knob-v<N>`, so a version Coach only wrote about still has its card. Coach's own card for that version, shown after, takes its place, so the chat shows one. Coach then calls `version_install`, which KIFF holds for the owner, so Needs you, the lock screen and the watch list it. The card's Confirm answers that held install (each app answers Coach's held install of the version it installs), so it's one ask (`the-dial@13`). A `version_install` that comes back expired, refused or not installed says nothing about the taf, so Coach reads `tafs_state` for the live version before it says what runs. The app draws that
+from it. Then Coach shows `{type: "knob", taf_id, version}` in its chat. tafs cloud puts that same card in the chat itself from `taf_dial`'s (or `taf_results`') answer, as `knob-v<N>`, so a version Coach only wrote about still has its card. Coach's own card for that version, shown after, takes its place, so the chat shows one. The owner's yes is on that card and installs the version: it's one ask, and Coach calls nothing for it. `tafs_state` marks the one version whose yes is there (`yes_on_its_card`), and `version_install` answers for it that the card has the yes. A change put back to what runs ("make it Tuesday", then "no, leave it on Monday") has nothing to say yes to, and ends the wait of those before it, since each version builds on the last: the answer then has no `version`, so no card comes, and tells Coach that the taf runs so already and which versions wait no more. Where what runs couldn't be read, or another version is being installed, it says that instead. Coach calls `version_install` only for another version, such as an earlier one to go back to, which KIFF holds for the owner. When that comes back expired, refused or not installed it says nothing about the taf, so Coach reads `tafs_state` for the live version before it says what runs. The app draws that
 card from the taf's knob `draft`, in tafs cloud's words. The apps group `draft.groups` by
 connection and This taf; older responses fall back to words by ring.
 **Confirm** makes it live with the usual version switch (with the fingerprint where the Card
@@ -1099,9 +1126,9 @@ if the secret can't be read.
 | `taf_pause` | Pauses a taf's schedule, and only that. Its Card, `coach-taf-pause` (a count of 0, asks), holds each one for the owner, who approves it in tafs |
 | `taf_resume` | Resumes a taf's paused schedule. It never lifts a halt: a halted taf stays halted, and its answer says so, with the mail held. Its Card, `coach-taf-resume` (a count of 0, asks), holds each one for the owner. It's its own tool, with its own Card, because a resume restarts what runs |
 | `taf_results` | Sets where a taf's results go, all places at once ([doors.md](doors.md#where-results-go)). With built-in places only, KIFF holds the change for the owner, who approves it in tafs; with a place at a connected app or another taf (`{place: "action", …, fill}`, `{place: "taf", taf, name, fill}`, as `PUT /v1/tafs/{id}/knob` takes them), it drafts the taf's next version as `taf_dial` does |
-| `taf_dial` | Drafts how a taf runs, all its triggers, what it does when busy and where results go, as `PUT /v1/tafs/{id}/knob` takes them ([api.md](api.md)): the taf's next version, nothing running from it. Coach shows `{type: "knob", version, taf_id}` and installs it with `version_install`, held for the owner. Its Card, `coach-taf-dial`, allows 20 a day and holds nothing |
+| `taf_dial` | Drafts how a taf runs, all its triggers, what it does when busy and where results go, as `PUT /v1/tafs/{id}/knob` takes them ([api.md](api.md)): the taf's next version, nothing running from it. Coach shows `{type: "knob", version, taf_id}`, and the owner's yes on that card installs it. Its Card, `coach-taf-dial`, allows 20 a day and holds nothing |
 | `version_try` | Tries a version: KIFF decides each of its writes and sends none. The trial is its asker's own, as a task is (the person in their chat, else Coach itself), so `taf_run` reads it back; the app's own trial (`POST /v1/tafs/{id}/versions/{n}/trial`) is the person's. A person's trial carries the run grant KIFF gave for the call, as `taf_task` does: with none for the call, nothing starts |
-| `version_install` | Installs a version. KIFF holds this for the owner, who approves it in tafs: the app stops what's in the way, confirms the version's Card and makes it live |
+| `version_install` | Installs a version whose yes is on no card, such as an earlier one to go back to; for one that has its card, it answers that the yes is there and installs nothing. KIFF holds this for the owner, who approves it in tafs: the app stops what's in the way, confirms the version's Card and makes it live |
 
 Answering a held call is never a tool.
 

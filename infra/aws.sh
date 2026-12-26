@@ -187,6 +187,22 @@ set_trust() {
   aws iam update-assume-role-policy --role-name "$1" --policy-document "$2"
 }
 
+# Whether a role's boundary lets it read each secret a policy is about to grant it. A role reads only what both allow, so a
+# grant the boundary doesn't have leaves a setting on that nothing can use, and says so nowhere. By the secret's name alone,
+# since the workflow's log is public.
+within_boundary() {
+  local boundary version missing
+  boundary=$(aws iam get-role --role-name "$1" --query Role.PermissionsBoundary.PermissionsBoundaryArn --output text)
+  [ "$boundary" = None ] && return
+  version=$(aws iam get-policy --policy-arn "$boundary" --query Policy.DefaultVersionId --output text)
+  missing=$(aws iam get-policy-version --policy-arn "$boundary" --version-id "$version" --query PolicyVersion.Document --output json |
+    jq -r --argjson policy "$2" 'def reads: [.Statement[] | select(.Effect == "Allow") | select([.Action] | flatten | index("secretsmanager:GetSecretValue")) | [.Resource] | flatten[]];
+      (($policy | reads) - reads)[] | sub(".*:secret:"; "")')
+  [ -z "$missing" ] && return
+  echo "$1's boundary, ${boundary##*/}, doesn't let it read: $(xargs <<<"$missing"). A person adds that first: nothing of the role or the functions changed" >&2
+  exit 1
+}
+
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 # Production's account builds production alone, and the test stack never builds there: by the account's hash, before
 # any change.
@@ -421,7 +437,7 @@ if [ -n "$FCM_SECRET_ID" ]; then
 fi
 # The function invoking itself, for "Download my data"'s job (runtime/src/cloud/data-export-job.ts): its own ARN only.
 # And assuming the phone door's claim role, kiff-phone-claim, alone (docs/doors.md): its boundary allows that one too.
-aws iam put-role-policy --role-name "$LAMBDA_ROLE" --policy-name tafs-cloud-access --policy-document "{
+LAMBDA_POLICY="{
   \"Version\": \"2012-10-17\",
   \"Statement\": [$APNS_READ
     {\"Effect\": \"Allow\", \"Action\": [\"dynamodb:GetItem\", \"dynamodb:PutItem\", \"dynamodb:UpdateItem\", \"dynamodb:DeleteItem\", \"dynamodb:Scan\"], \"Resource\": \"$TABLE_ARN\"},
@@ -435,6 +451,8 @@ aws iam put-role-policy --role-name "$LAMBDA_ROLE" --policy-name tafs-cloud-acce
     {\"Effect\": \"Allow\", \"Action\": \"sts:AssumeRole\", \"Resource\": \"arn:aws:iam::$ACCOUNT:role/kiff-phone-claim\"}
   ]
 }"
+within_boundary "$LAMBDA_ROLE" "$LAMBDA_POLICY"
+aws iam put-role-policy --role-name "$LAMBDA_ROLE" --policy-name tafs-cloud-access --policy-document "$LAMBDA_POLICY"
 LAMBDA_ROLE_ARN=$(aws iam get-role --role-name "$LAMBDA_ROLE" --query Role.Arn --output text)
 
 # The function.
@@ -503,15 +521,18 @@ fi
 # (POST /v1/tafs/{id}/messages/stream), and a URL that streams. A run can take
 # minutes, so it has 15; every other route stays on tafs-cloud's 60 seconds.
 SFN=tafs-cloud$S-stream
+# The apps call it at its own address, with no front door before it, so it isn't asked for the front door's key: each of its
+# calls would be said to have come past the door.
+STREAM_ENV=${ENV/"$FRONT_DOOR_ENV"/}
 if ! aws lambda get-function --function-name "$SFN" >/dev/null 2>&1; then
   aws lambda create-function --function-name "$SFN" --runtime nodejs22.x --architectures arm64 \
     --handler index.stream --role "$LAMBDA_ROLE_ARN" --zip-file "fileb://$ZIP" \
-    --memory-size 512 --timeout 900 --environment "$ENV" --tags project=tafs >/dev/null
+    --memory-size 512 --timeout 900 --environment "$STREAM_ENV" --tags project=tafs >/dev/null
   aws lambda wait function-active-v2 --function-name "$SFN"
   echo "created function $SFN"
 else
   aws lambda update-function-configuration --function-name "$SFN" --handler index.stream --memory-size 512 --timeout 900 \
-    --environment "$ENV" >/dev/null
+    --environment "$STREAM_ENV" >/dev/null
   aws lambda wait function-updated-v2 --function-name "$SFN"
   aws lambda update-function-code --function-name "$SFN" --zip-file "fileb://$ZIP" >/dev/null
   aws lambda wait function-updated-v2 --function-name "$SFN"
