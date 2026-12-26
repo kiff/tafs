@@ -828,7 +828,7 @@ export type Paid = { amount: number; scale: number; currency: string; shop: stri
  * its full stop where it belongs inside Arabic, Hebrew or Urdu; the amount is written by the language's own money format.
  */
 export function paidLine(lang: Lang, kind: "captured" | "settled", paid: Paid | undefined): string | undefined {
-  if (!paid || !Number.isSafeInteger(paid.amount) || paid.amount < 0 || !Number.isInteger(paid.scale) || paid.scale < 0 || paid.scale > 4) return undefined;
+  if (!paid || !Number.isSafeInteger(paid.amount) || paid.amount <= 0 || !Number.isInteger(paid.scale) || paid.scale < 0 || paid.scale > 4) return undefined;
   const shop = typeof paid.shop === "string" ? paid.shop.trim() : "";
   if (!shop || !/^[A-Z]{3}$/.test(paid.currency)) return undefined;
   let amount: string;
