@@ -1,0 +1,1 @@
+- **Coach goes by the card it showed you.** A change to a taf is installed by your yes on its card, and Coach makes no request of its own beside it. When something Coach tries is refused, it says what wasn't done and what stands, and leaves nothing for you to set up. ([docs/coach.md](../docs/coach.md#the-next-version-coach-drafts))

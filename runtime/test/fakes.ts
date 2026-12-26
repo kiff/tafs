@@ -195,6 +195,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       return f.ref;
     });
   };
+  /** The schedules whose first check has taken its cursor. */
+  const noted = new Set<string>();
   const newRun = (tenant: string, agent: string, session: string, trigger: string, input: string, source?: string, attached: AttachmentRef[] = []): Run & { tenant: string } => {
     const at = now().toISOString();
     const r = { tenant, id: `run${++n}`, agent, session, trigger, ...(source ? { source } : {}), status: "PENDING" as const, cost_micro_usd: 0, turns: 0, created: at, updated: at };
@@ -761,6 +763,11 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       const o = s.check ? outcomes.get(id) : undefined;
       if (o?.outcome === "failed_check") throw new AgentsError(409, o.reason ?? "the check couldn't read", undefined, "failed_check");
       if (o) return { outcome: o.outcome };
+      // A check whose first look only takes the cursor starts no run at its first firing, as in kiff/agents.
+      if (s.check?.first === "new" && !noted.has(k(tenant, id))) {
+        noted.add(k(tenant, id));
+        return { outcome: "quiet" };
+      }
       // One key, one run: asked again with it, the answer is the run it started, as kiff/agents answers it.
       const again = how?.key ? fired.get(`${k(tenant, id)}|${how.key}`) : undefined;
       if (again) return again;

@@ -356,8 +356,10 @@ extension TafsCloud {
         }
     }
 
+    /// `can=ran_out`, as Home asks: this app lists the questions that ran out in Needs you, so the brief's last line counts them
+    /// beside the tafs that need nothing (docs/api.md), and never says "Nothing else." over a list that shows some.
     func brief(label: String?) async throws -> Brief {
-        try await send("GET", "/v1/brief" + (label.map { "?label=" + ($0.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? $0) } ?? ""))
+        try await send("GET", "/v1/brief?can=ran_out" + (label.map { "&label=" + ($0.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? $0) } ?? ""))
     }
 
     /// "Later": the decision moves to the next brief (design v2.1 §7.5).

@@ -288,6 +288,7 @@ export const az: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from}–${between.to} arası` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Bir dəfə, ${day} saat ${time}`,
+  dial_at_setup: (on: string) => `Qurulan kimi bir dəfə: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `${from}–${to} arası hər ${n} dəqiqədən bir${weekdays ? ", iş günləri" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} saat ${t}`,
   dial_next: (t: string) => `, növbəti: ${t}`,

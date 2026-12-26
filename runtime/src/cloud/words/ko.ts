@@ -945,6 +945,7 @@ export const ko: Words = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${codes.length ? `${list(codes.map((c) => day(code(c), "long")))} ` : ""}${between ? `${between.from}~${between.to} ` : ""}${every}`,
   dial_once_on: (day: string, time: string) => `한 번, ${day} ${time}`,
+  dial_at_setup: (on: string) => `설정이 끝나는 즉시 한 번: ${on}`,
   dial_wakes_door: "창구에 메시지가 오면 깨어남",
   dial_wakes_vendor: "제공업체의 이벤트에 깨어남",
   dial_checks: (operation: string, every: string) => `${every} ${operation}을(를) 확인하고 새로운 것만 처리합니다`,

@@ -940,6 +940,7 @@ export const lv: Words = {
   dial_weekly_at: (codes: string[], t: string) => `${cap(list(codes.map((c) => day(code(c), "long"))))} plkst. ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? ` no ${between.from} līdz ${between.to}` : ""}${codes.length ? `, ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Vienu reizi, ${day} plkst. ${time}`,
+  dial_at_setup: (on: string) => `Vienreiz, uzreiz pēc iestatīšanas: ${on}`,
   dial_wakes_door: "Pamostas pie savām durvīm",
   dial_wakes_vendor: "Pamostas sniedzēja notikumam",
   dial_checks: (operation: string, every: string) => `Pārbauda ${operation} ${every} un strādā tikai ar jauno`,

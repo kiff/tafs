@@ -493,6 +493,7 @@ export const ptBR: Partial<Words> = {
   unit_coach: (unit, title, taf, card) => `Adiciona um limite em ${unit} a ${title} para ${taf}. ${card} Lê primeiro seu Card atual e me pede para aprovar a alteração.`,
   checked_halted: "Está bloqueado, ou sua conta está: nada foi lido.",
   dial_once_on: (day, time) => `Uma vez, em ${day} às ${time}`,
+  dial_at_setup: (on) => `Uma vez, assim que a configuração terminar: ${on}`,
   dial_an_app_event: "um evento de um app",
   dial_place_you_words: "Mostra cada resultado no app",
   dial_working: (n) => `${n} em andamento`,

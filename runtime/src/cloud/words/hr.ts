@@ -940,6 +940,7 @@ export const hr: Words = {
   dial_weekly_at: (codes: string[], t: string) => `${cap(list(codes.map((c) => day(code(c), "long"))))} u ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? ` od ${between.from} do ${between.to}` : ""}${codes.length ? `, ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Jednom, ${day} u ${time}`,
+  dial_at_setup: (on: string) => `Jednom, odmah nakon postavljanja: ${on}`,
   dial_wakes_door: "Budi se na svojim vratima",
   dial_wakes_vendor: "Budi se na događaj pružatelja",
   dial_checks: (operation: string, every: string) => `Provjerava ${operation} ${every} i radi samo na novome`,

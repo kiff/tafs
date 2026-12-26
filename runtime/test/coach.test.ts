@@ -1145,7 +1145,7 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     // One that its person has a card for: the yes there installs it, so there's nothing to open and nothing more to call.
     w.agents.versions.get(`${T}|${RAE}`)!.find((v) => v.n === 2)!.draft = undefined;
     const waits = (await w.tool("version_install", { taf: RAE, n: 2 })).json;
-    expect(waits).toEqual({ taf: "Refunds", taf_id: RAE, version: 2, installed: false, next: expect.stringContaining(`show {type: "knob", version: 2, taf_id: "${RAE}"}: its yes is on that card, and installs it. Call nothing more for it`) });
+    expect(waits).toEqual({ taf: "Refunds", taf_id: RAE, version: 2, installed: false, next: expect.stringContaining(`show {type: "knob", version: 2, taf_id: "${RAE}"}: its yes is on that card, and installs it. That yes is all it takes: call nothing more for it`) });
     w.agents.switching.set(`${T}|${RAE}`, { n: 2, draft: "drf_2", at: "2026-10-16T12:00:00Z" });
     expect((await w.tool("version_install", { taf: RAE, n: 2 })).json).toMatchObject({ installed: false, waiting_for: expect.stringContaining("confirm its Card") });
     expect((await w.tool("version_install", { taf: RAE, n: 1 })).json).toMatchObject({ installed: true, waits_on_owner: [] });
@@ -1162,6 +1162,7 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(await marked()).toEqual([]);
     const made = (await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "weekly", days: ["mon"], at: "09:00" }] })).json;
     expect(made.next).toContain(`show {type: "knob", version: 3, taf_id: "${RAE}"}: its yes is on that card, and installs it.`);
+    expect(made.next).toContain("That yes is all it takes: call nothing more for it, and ask them to open or allow nothing.");
     expect(made.next).not.toContain("version_install");
     expect(await marked()).toEqual([3]);
     expect((await said(3)).next).toContain("version: 3");
@@ -1177,6 +1178,21 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(await marked()).toEqual([2]);
     versions.push({ ...versions.find((v) => v.n === 2)!, n: 4 });
     expect(await marked()).toEqual([4]);
+  });
+
+  // An app signs no Card on a change's card: with new hours beside a new tool, a yes there would leave the version not installed.
+  it("a version with a Card to sign isn't marked when its hours change too, and Coach sends its person to where it's read", async () => {
+    const w = world(), key = `${T}#${RAE}`;
+    const marked = async () => ((await w.tool("tafs_state")).json.tafs.find((t: { id: string }) => t.id === RAE).versions as Array<{ n: number; yes_on_its_card?: true }>).flatMap((v) => v.yes_on_its_card ? [v.n] : []);
+    const made = (await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "weekly", days: ["mon"], at: "09:00" }] })).json;
+    expect(await marked()).toEqual([made.version]);
+    // The same hours, on the version whose Cards wait to be signed.
+    const taf = w.tafs.held.get(key)!;
+    w.tafs.held.set(key, { ...taf, withdrawn: [made.version], knobs: { "2": taf.knobs![String(made.version)]! } });
+    expect(await marked()).toEqual([]);
+    const said = (await w.tool("version_install", { taf: RAE, n: 2 })).json;
+    expect(said).toMatchObject({ installed: false, say: expect.stringContaining("Open Refunds in tafs") });
+    expect(said.next).toBeUndefined();
   });
 
   // "Make it Tuesday", then "no, leave it on Monday": the second change does what runs, so nothing is left to say yes to, and

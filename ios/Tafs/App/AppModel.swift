@@ -4828,6 +4828,8 @@ final class AppModel: ObservableObject {
     func confirmAllow() async -> Bool {
         guard let open = allow, let draft = open.draft, open.matches, !open.busy, !draft.confirmed, let tenant = kiffTenant else { return false }
         guard HoldAllow.allowable(open.call) else { return false }
+        // A job signed with it that can't be drawn: nothing signed unread.
+        guard !draft.jobUnshown else { return false }
         var hold: (id: String, version: Int)?
         if open.sendHeld {
             // The call goes only as the person saw it: without its version, nothing is signed.
@@ -6520,6 +6522,12 @@ final class AppModel: ObservableObject {
         // Whether this install itself just took a Face ID for its Card (a draft already confirmed or claimed takes none).
         var cardSigned = false
         // A claimed draft is later than confirmed, its Cards issued all the same.
+        if let draft, !draft.confirmed, draft.status != "claimed", draft.jobUnshown {
+            // A job signed with it that can't be drawn (`DraftJobLine` says so on the version): nothing signed unread.
+            guard gen == accountGeneration else { return false }
+            await cancelSwitch(tafID)
+            return false
+        }
         if let draft, !draft.confirmed, draft.status != "claimed" {
             do {
                 _ = try await signer.sign(Data("tafs.cards.v1|\(tenant)|\(draft.id)|\(draft.version)".utf8),
@@ -6913,6 +6921,11 @@ final class AppModel: ObservableObject {
                 let draft = try await kiff.draft(id: open.draft)
                 guard gen == accountGeneration else { return false }
                 if !draft.confirmed {
+                    // A job signed with it that can't be drawn: nothing signed unread, and the try says why.
+                    if draft.jobUnshown {
+                        trialErrors[tafID] = Words.Approval.askCantApproveHere
+                        return false
+                    }
                     do {
                         _ = try await signer.sign(Data("tafs.cards.v1|\(tenant)|\(draft.id)|\(draft.version)".utf8),
                                                   reason: Words.Version.Prompt.install(n: "\(open.n)", taf: "\(taf.name)"), grants: true)
@@ -8968,6 +8981,13 @@ final class AppModel: ObservableObject {
         if let tafID, change == "taf" || change == "knock" || change == "taf_chat", chats[tafID] != nil { await loadChat(tafID) }
         // Its work too, where its page has read it.
         if let tafID, change == "taf", works[tafID] != nil { await loadWork(tafID) }
+        // Coach isn't in Home's list: its own id reads its chat again where it has been read, and the dial of each change card
+        // waiting there, so a card answered on another device loses its buttons here at once (docs/approvals.md, "Live updates").
+        if change == "taf" || change == "taf_chat", let id = cloudTafID, id == setupTaf?.id,
+           !setupThread.messages.isEmpty || !setupThread.components.isEmpty {
+            await loadSetupThread()
+            for taf in knobCardsWaiting { await loadKnob(taf) }
+        }
     }
 
     // MARK: A taf's work (docs/reliability.md)

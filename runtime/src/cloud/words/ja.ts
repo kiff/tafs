@@ -948,6 +948,7 @@ export const ja: Words = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${codes.length ? `${list(codes.map((c) => day(code(c), "long")))}の` : ""}${between ? `${between.from}～${between.to}に` : ""}${every}`,
   dial_once_on: (day: string, time: string) => `1回のみ、${day} ${time}`,
+  dial_at_setup: (on: string) => `設定が済んだらすぐに1回：${on}`,
   dial_wakes_door: "窓口へのメッセージで起動",
   dial_wakes_vendor: "提供元のイベントで起動",
   dial_checks: (operation: string, every: string) => `${every}${operation}をチェックし、新しいものだけを処理します`,

@@ -78,6 +78,9 @@ final class BriefTests: XCTestCase {
         await model.useSession("kiff_dev_x")
         XCTAssertNotNil(model.brief, "read with the sign-in's refresh")
         XCTAssertTrue(StubProtocol.sent.contains { $0.url?.path == "/v1/brief" })
+        // This app lists the questions that ran out in Needs you, so the brief is asked as Home is, and counts them in its last line.
+        XCTAssertTrue(StubProtocol.sent.contains { $0.url?.path == "/v1/brief" && $0.url?.query?.hasPrefix("can=ran_out") == true },
+                      "the brief asks with can=ran_out")
         StubProtocol.responses["GET /v1/brief"] = (404, #"{"error":"not found"}"#)
         await model.refresh()
         XCTAssertNil(model.brief, "and dropped when tafs cloud stops serving it")

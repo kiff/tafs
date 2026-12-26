@@ -933,7 +933,7 @@ what Coach put there: "Start Bo?", its version, **Start** and **Not now**, in th
   anywhere before that leaves it waiting, so the same tap does it again, and one run is fired, never two. When KIFF
   refuses or doesn't know the taf, or anything on the way fails, it keeps waiting and the tap is 502 `start_failed`, with
   `words`. KIFF's own "this person may not" is 403 `manage_needed`.
-- **Coach hears when that first run ends,** in the chat where it was started, so it can say how it went. When no run
+- **Coach hears when that first run ends,** in the chat where it was started, with its whole answer (4,000 characters at most), so it can say how it went. When no run
   began (nothing new to read, or it couldn't be fired), Coach is told that with the person's next message. A later run,
   after a first check that found nothing, isn't announced: its result is in the taf's own chat.
 - **"Start it", typed or said, starts nothing:** Coach shows the card.
