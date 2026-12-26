@@ -12335,7 +12335,7 @@ final class AppModel: ObservableObject {
         await loadSetupThread()
         guard same(), !setupThread.replaced(component.id) else { answered.remove(ref); return }
         if let a = setupThread.answer(to: component.id) {
-            guard a.failed else { answered.remove(ref); return }
+            _ = a
         } else if let id = component.draft, await readCardDraft(id),
                   setupDrafts[id]?.signed == true || setupDrafts[id]?.status == "confirming" {
             answered.remove(ref)
