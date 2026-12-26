@@ -17,7 +17,7 @@ final class ChangeCardYesElsewhereTests: XCTestCase {
         super.tearDown()
     }
 
-    private func model() async throws -> (AppModel, UUID) {
+    private func model(versions: [Int] = [8]) async throws -> (AppModel, UUID) {
         StubProtocol.responses = [:]; StubProtocol.sent = []; StubProtocol.thenRespond = [:]
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [StubProtocol.self]
@@ -33,10 +33,12 @@ final class ChangeCardYesElsewhereTests: XCTestCase {
         await model.useSession("kiff_dev_x", tenant: "t_01")
         await model.refreshPeople()
         let id = try XCTUnwrap(model.tafs.first { $0.name == "Rae" }?.id)
-        let card = #"{"at":"2026-12-26T09:00:00.000Z","session":"s1","run":"r1","seq":2,"component":{"type":"knob","id":"dial-v8","taf_id":"depl_1","version":8}}"#
+        let cards = versions.enumerated().map { i, v in
+            #"{"at":"2026-12-26T09:0\#(i):00.000Z","session":"s1","run":"r1","seq":\#(i + 2),"component":{"type":"knob","id":"dial-v\#(v)","taf_id":"depl_1","version":\#(v)}}"#
+        }.joined(separator: ",")
         let asked = #"{"at":"2026-12-26T08:59:00.000Z","from":"owner","kind":"message","text":"Make it run at 9","session":"s1"}"#
         StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(SetupTests.setupJSON)}"#)
-        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, #"{"messages":[\#(asked)],"components":[\#(card)]}"#)
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, #"{"messages":[\#(asked)],"components":[\#(cards)]}"#)
         await model.loadSetup()
         return (model, id)
     }
@@ -69,6 +71,22 @@ final class ChangeCardYesElsewhereTests: XCTestCase {
         let view = try source("Tafs/Views/SetupChatView.swift")
         XCTAssertTrue(view.contains("if let version = component.version, let live, live == version {"),
                       "live only at its own version: one turned down, then another installed, is replaced")
+    }
+
+    /// A taf changed twice in one chat: the first change live, the second's card waiting. The second is followed, and a dial
+    /// moving under the waiting card holds its yes a moment.
+    func testASecondChangeToTheSameTafInOneChatIsFollowedToo() async throws {
+        let (model, id) = try await model(versions: [8, 9])
+        StubProtocol.responses["GET " + knobPath] = (200, #"{"version":8,"draft":{"version":9,"wakes":["Weekdays at 08:00"],"what":[],"results":[]}}"#)
+        await model.loadKnob(id)
+        XCTAssertEqual(model.knobCardsWaiting, [id], "the first card is live, the second waits: its taf is followed")
+        XCTAssertNil(model.knobsChanged[id], "the first read of the dial is no change")
+
+        StubProtocol.responses["GET " + knobPath] = (200, #"{"version":8,"draft":{"version":10,"wakes":["Weekdays at 07:00"],"what":[],"results":[]}}"#)
+        await model.loadKnob(id)
+        XCTAssertNotNil(model.knobsChanged[id], "the dial's draft moved while drawn: the yes waits a moment")
+        let view = try source("Tafs/Views/SetupChatView.swift")
+        XCTAssertTrue(view.contains(".buttonStyle(PrimaryButtonStyle()).disabled(busy || moved)"), "the change card's yes waits")
     }
 
     private func source(_ path: String) throws -> String {

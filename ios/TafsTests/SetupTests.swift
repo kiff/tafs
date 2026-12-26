@@ -2663,6 +2663,13 @@ final class SetupTests: XCTestCase {
         try await Task.sleep(nanoseconds: 3_400_000_000)
         XCTAssertFalse(model.draftChanged(card), "a moment later the hold is lifted")
 
+        // Only KIFF's own lines moved, the Cards the same: what's drawn changed, so the hold stands too.
+        let drawn = draft("v3", max: 50000).replacingOccurrences(of: #""no_tools":false,"#, with: #""no_tools":false,"category_lines":[{"group":"goes_ahead","category":"money","words":"Refund a payment: up to 500 each"}],"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/drf_1"] = (200, drawn)
+        _ = await model.readCardDraft("drf_1")
+        XCTAssertNotNil(model.setupDrafts["drf_1"]?.mayDo, "the lines read")
+        XCTAssertTrue(model.draftChanged(card), "KIFF's lines moved, the Cards didn't: still a change under the person's eyes")
+
         let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Tafs/Views/SetupChatView.swift"), encoding: .utf8)
         XCTAssertTrue(view.contains(".disabled(model.draftChanged(component) || !component.isNoApp && (grant == nil ||"), "Approve waits")

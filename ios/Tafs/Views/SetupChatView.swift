@@ -2392,9 +2392,15 @@ struct KnobDraftCard: View {
                 }
                 // Two versions that couldn't be compared take no yes: what changes isn't known (tafs cloud refuses it too).
                 if let tafID, model.manages(tafID), !draft.unchecked {
+                    // Its lines moved a moment ago under the person's eyes: said, and the yes waits (`knobsChanged`).
+                    let moved = model.knobsChanged[tafID] != nil
+                    if moved {
+                        Text(Words.Version.outOfDateCard).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     HStack(spacing: 8) {
                         Button(busy ? Words.Common.confirming : Words.Knob.confirmWith(biometry: "\(Biometry.name)")) { confirm(tafID, draft.version) }
-                            .buttonStyle(PrimaryButtonStyle()).disabled(busy)
+                            .buttonStyle(PrimaryButtonStyle()).disabled(busy || moved)
                         Button(Words.Knob.change) { model.openCoach() }.buttonStyle(OutlineButtonStyle())
                     }
                     Text(Words.Knob.oneConfirmation).scaledFont(12).foregroundColor(Theme.dim)

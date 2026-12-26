@@ -4413,7 +4413,9 @@ final class AppModel: ObservableObject {
                 }
             }
             guard gen == accountGeneration, presentation == presentationGeneration else { return }
+            let before = knobs[tafID]
             knobs[tafID] = knob
+            noteKnobChanged(tafID, from: before?.draft, to: knob.draft)
             if lastErrorFrom == .knob { lastError = nil }
             // Its change is live now: nothing left to switch to.
             if let made = knobChanges[tafID], let live = knob.version, live >= made.version { knobChanges[tafID] = nil }
@@ -9960,7 +9962,8 @@ final class AppModel: ObservableObject {
         // Drafts let go (an account change) take their hold with them.
         if draftsChanged.keys.contains(where: { setupDrafts[$0] == nil }) { draftsChanged = draftsChanged.filter { setupDrafts[$0.key] != nil } }
         for (id, now) in setupDrafts {
-            guard let before = old[id], before.version != now.version, before.cards != now.cards else { continue }
+            // What's drawn is the Cards' lines and KIFF's own (`mayDo`): either moving is a change under the person's eyes.
+            guard let before = old[id], before.version != now.version, before.cards != now.cards || before.mayDo != now.mayDo else { continue }
             draftChangeStamp += 1
             let stamp = draftChangeStamp
             draftsChanged[id] = stamp
@@ -9968,6 +9971,21 @@ final class AppModel: ObservableObject {
                 try? await Task.sleep(nanoseconds: UInt64(Self.draftChangedHold * 1_000_000_000))
                 if self?.draftsChanged[id] == stamp { self?.draftsChanged[id] = nil }
             }
+        }
+    }
+
+    /// The tafs whose change card's draft moved while it was drawn (the dial read again at another draft version with other
+    /// lines): its yes waits `draftChangedHold`, and it says so, as Windows holds a change's card. Stamped as `draftsChanged`.
+    @Published private(set) var knobsChanged: [UUID: Int] = [:]
+
+    private func noteKnobChanged(_ taf: UUID, from before: TafsCloud.Knob.Draft?, to now: TafsCloud.Knob.Draft?) {
+        guard let before, let now, before.version != now.version, before != now else { return }
+        draftChangeStamp += 1
+        let stamp = draftChangeStamp
+        knobsChanged[taf] = stamp
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(Self.draftChangedHold * 1_000_000_000))
+            if self?.knobsChanged[taf] == stamp { self?.knobsChanged[taf] = nil }
         }
     }
 
@@ -12274,9 +12292,11 @@ final class AppModel: ObservableObject {
         return setupThread.components.compactMap { shown -> UUID? in
             let c = shown.component
             guard c.type == .knob, !setupThread.replaced(c.id), let version = c.version,
-                  let taf = c.tafID.flatMap({ tafID(cloud: $0) }), seen.insert(taf).inserted else { return nil }
-            guard let knob = knobs[taf] else { return taf }
-            return knob.version != version && knob.draft?.version == version ? taf : nil
+                  let taf = c.tafID.flatMap({ tafID(cloud: $0) }) else { return nil }
+            // Whether this card waits comes first: a taf changed twice in one chat has a first card live and a second that waits,
+            // and only a card that waits takes its taf's place in the list.
+            let waits = knobs[taf].map { $0.version != version && $0.draft?.version == version } ?? true
+            return waits && seen.insert(taf).inserted ? taf : nil
         }
     }
 
