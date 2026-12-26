@@ -8328,6 +8328,21 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(w.agents.schedules.get(`t_acme|${RAE}`)).toMatchObject({ cron: "0 19 * * *", time_zone: "Europe/Paris" });
   });
 
+  // A taf that Coach made keeps no dial: its hours are read back from its schedule, whose cron Coach wrote its own way.
+  it("a change of where its results go says nothing of the hours, however the taf's cron is written", async () => {
+    for (const cron of ["0 9-17 * * 1-5", "*/30 * * * 1-5", "0 */2 * * 1-5", "*/20 8-17 * * 1,2,3,4,5", "0 9 * * 1-5", "15 7 1 * *", "0 9 1 1 *"]) {
+      const w = twoVersions();
+      w.agents.versions.set(`t_acme|${RAE}`, []);
+      w.agents.schedules.set(`t_acme|${RAE}`, { ...w.agents.schedules.get(`t_acme|${RAE}`)!, cron });
+      const shown = (await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana" })).body.setting as { wakes: unknown[]; results: unknown[] };
+      const put = await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: shown.wakes, results: [...shown.results, "owner_email"] } });
+      expect(put.status, `${cron} ${JSON.stringify(put.body)}`).toBe(200);
+      const { draft } = (await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana", deps: { ...depsOf(w), coach: memoryCoach(() => w.now) } })).body;
+      expect([draft.wakes, draft.when], cron).toEqual([[], []]);
+      expect(draft.results, cron).toEqual(["New · Emails you each result"]);
+    }
+  });
+
   // A version holds its hours, as it holds its words: kept from the one it's built on, or new.
   describe("a version's own hours", () => {
     const hourly = async () => {
