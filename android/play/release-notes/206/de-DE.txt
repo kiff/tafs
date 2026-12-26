@@ -1,0 +1,5 @@
+Neu:
+• Eine Karte, die du genehmigst, nennt zuerst, wofür ihr taf da ist.
+• Eine Frage, die nur du beantworten kannst, öffnet sofort ein Eingabefeld.
+• Ein offen gelassener Chat zeigt neue Nachrichten von selbst.
+• Genehmigen wartet, bis alle Zeilen einer Karte geladen sind.
