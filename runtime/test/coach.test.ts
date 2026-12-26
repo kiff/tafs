@@ -744,6 +744,30 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(w.tafs.held.get(`${T}#${RAE}`)!.knobs?.[String(withRecipe.version)]).toMatchObject({ why: "Refund double charges", what: [{ label: "Check", words: "Looks up the charge" }] });
   });
 
+  // 26 Dec: "The change is on" stood in every chat of its person, one where they had just said no among them.
+  it("a dial that Coach drafts in a chat is said to be on in that chat alone, and its person's next words there take the line", async () => {
+    const w = world();
+    w.agents.versions.set(`${T}|${RAE}`, []);
+    await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "Weekdays at nine" }, "ana");
+    const run = w.agents.runs.find((r) => r.agent === SETUP)!;
+    Object.assign(run, { status: "RUNNING", requester: { kind: "member", id: "u_ana" } });
+    const made = (await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "weekdays", at: "09:00" }] }, { act: "u_ana" })).json as { version: number };
+    expect(w.tafs.held.get(`${T}#${RAE}`)!.madeIn).toEqual({ [String(made.version)]: { chat: run.session, by: "u_ana" } });
+    const line = { at: "2026-10-16T12:00:00.000Z", taf: "Rae", taf_id: RAE, text: "", said: "The change to Rae is on." };
+    await w.coach.append(`${T}#coach-chat-notes#u_ana#${run.session}`, line, new Date("2026-10-17T12:00:00Z"));
+    const note = { at: "2026-10-16T12:00:01.000Z", text: "[approval a0] The owner's approval was settled after their message: approved" };
+    await w.coach.append(`${T}#coach-chat-notes#u_ana#${run.session}`, note, new Date("2026-10-17T12:00:00Z"));
+    const shown = async () => (await w.send("GET", `/v1/tafs/${SETUP}/conversation/${run.session}`, undefined, "ana")).body.coach_lines;
+    expect(await shown()).toEqual([{ at: line.at, taf: "Rae", said: line.said }]);
+    // Words to the run at work take it as a new message does, or it would stand under every later one.
+    run.status = "PAUSED";
+    expect((await w.send("POST", `/v1/tafs/${SETUP}/steer`, { run: run.id, text: "And Saturdays" }, "ana")).status).toBe(200);
+    expect(run.steering?.at(-1)?.text).toBe("And Saturdays");
+    expect(await shown()).toBeUndefined();
+    // What Coach has to read in this chat isn't in those words, so it stays for the chat's next message.
+    expect(await w.coach.get(`${T}#coach-chat-notes#u_ana#${run.session}`)).toEqual([note]);
+  });
+
   it("taf_dial writes the hours in the zone its person wrote from, and other changes leave them where they are", async () => {
     const w = world();
     w.agents.versions.set(`${T}|${RAE}`, []);
@@ -1378,6 +1402,8 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(w.pushed).toEqual([{ token: "a".repeat(64), payload: {
       aps: { alert: { title: "Refunds", body: "It failed. Open Coach mode to see why." }, "thread-id": "coach", "interruption-level": "passive" }, open: "coach",
     } }]);
+    // The line is in Coach's chat: every open screen of its person's reads it again, told which taf and nothing of what happened.
+    expect(w.quiet).toEqual([{ token: "a".repeat(64), payload: { aps: { "content-available": 1 }, change: "taf", taf_id: SETUP } }]);
     const before = await w.send("GET", `/v1/tafs/${SETUP}/conversation`, undefined, "ana");
     expect(before.body.coach_lines).toEqual([{ at: "2026-10-16T12:00:00.000Z", taf: "Refunds", said: "It failed: Stripe said no." }]);
     await w.send("POST", `/v1/tafs/${SETUP}/messages`, { text: "How did it go?" }, "ana");

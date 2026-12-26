@@ -36,7 +36,8 @@ On Android, Coach opens from ✦ Coach on the home list, as a screen of its own
   conversation with nothing in it yet, it keeps that one and shows its top; otherwise, an empty one
   about a taf ("Improve Refunds") included, it opens a plain new one (Android `CoachWords.newChatStays`,
   1.27.6; iOS's New conversation button keeps an empty one, `coachChatIsEmpty`, and follows). A message to a chat that
-  already handed a taf over goes to a new chat tafs cloud starts (`new_chat_after_handover`, [api.md](api.md)): Android
+  already handed a taf over goes to a new chat tafs cloud starts (`new_chat_after_handover`, [api.md](api.md)), once no
+  card and no change made there waits for the person; while one does, it stays where that card is. Android
   sends the flag and shows that chat from then on, with the message on its way (`AppModel.coachSession`, 1.27.7); iOS
   follows. Under it, the plan in tafs cloud's one line
   (`line`, [The plan in one line](#the-plan-in-one-line)); tapped, it opens to the steps. The
@@ -1020,8 +1021,10 @@ version is ready to try, and its yes is on its card in the chat: the same card a
 (`{type: "knob", taf_id, version}`), with what changes and when it works. A version whose Cards are signed too, and an
 app that draws no yes there yet, have the card that opens Versions ([api.md](api.md)). An approval carries only its grant and draft: its words are planque's and KIFF's, never Coach's.
 When the owner installs a version, tafs cloud tells the owner's Coach (`[taf <name> version N
-live]`): the app shows "The change to {taf} is on." in Coach's chat at once, in the language of the app that
-installed it and with no version's number, and Coach reads its own line, with the number, on its next turn. For a version Coach made, Coach ends the improvement's plan. Any other install says
+live]`), which Coach reads, with the number, on its next turn in whichever chat. The chat with Coach that the version was
+made in, by a result or by a dial of Coach's, shows "The change to {taf} is on." at once, in the language of the app that
+installed it and with no version's number, until its person writes there again. No other chat shows it, and a version
+that no chat made (an Upgrade's, a dial moved on the taf's own page) shows it in none (`Taf.madeIn`, the newest ten). For a version Coach made, Coach ends the improvement's plan. Any other install says
 which version it is, with that version's own note: an Upgrade's, a dial's, or going back. That way
 Coach never reads the last version it made as the one that runs. A message written to Coach's
 run while it is at work (a steer) carries these lines too, so they don't wait for the run to end.

@@ -23,7 +23,7 @@ import { withoutRows } from "./notice-rows.js";
 import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
 import { onlyMember, actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, type DraftRead } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
-import { alertTarget, MEMBER_JOINED, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
+import { alertTarget, changeNotification, MEMBER_JOINED, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
 import { setupDefinition } from "./setupdef.js";
 import { jobOf, SETUP_JOB, withDisclose } from "./definition-of.js";
@@ -716,6 +716,11 @@ export interface Taf {
   agreedBy?: Record<string, AgreedFor>;
   /** Versions Coach withdrew, made by mistake: never listed, tried or switched to. */
   withdrawn?: number[];
+  /**
+   * By version, the chat with Coach it was made in and whose chat that is: once it's live, that chat says so, and no
+   * other (tellCoachLive). A version made elsewhere, or from before this was kept, isn't listed.
+   */
+  madeIn?: Record<string, MadeIn>;
   /**
    * The version each version was built on (makeVersion's base: the newest, tried or not, when it was made), by version:
    * what it carries of its own. A version from before this was kept isn't listed: what it was built on isn't known.
@@ -1842,7 +1847,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const work = openWork(event, me, taf, deps);
     const handling = await chatHandling(event, me, taf, doors, deps, work);
     const lines = await chatLines(event, me, taf, doors, deps, work);
-    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working ?? waits ?? null, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(latest.ended ? { ended: latest.ended } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)), ...(doors ? await openKnocks(me, taf, deps) : {}), ...(handling ?? {}), ...(lines ? { chat_lines: lines } : {}) };
+    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working ?? waits ?? null, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(latest.ended ? { ended: latest.ended } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, [...drawn.keys()], deps)), ...(doors ? await openKnocks(me, taf, deps) : {}), ...(handling ?? {}), ...(lines ? { chat_lines: lines } : {}) };
   }
   if (parts.length === 5 && method === "GET" && action === "conversation") {
     // What waits in this chat goes now, if the taf is done in it: only this chat's.
@@ -1854,7 +1859,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, drawn, deps, langOf(event));
     const voice = await chatVoice(event, me, taf, access, deps);
-    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working ?? waits ?? null, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(latest.ended ? { ended: latest.ended } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, deps)) };
+    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working ?? waits ?? null, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(latest.ended ? { ended: latest.ended } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, [parts[4] ?? ""], deps)) };
   }
   if (parts.length === 4 && method === "GET" && action === "chats") {
     return { chats: await chats(me, taf, deps), delete: deleteWords(langOf(event)) };
@@ -7559,6 +7564,7 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
     logCardAnswer(card, "button", false);
     try {
       const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, "approved", member(me));
+      await tellOwnChange(me.tenantID, me.subject, taf.id, deps);
       return { session: card.session, run: run.id, status: run.status };
     } catch (err) {
       if (!(err instanceof AgentsError && err.status === 409)) throw agentsFailure(err);
@@ -7576,6 +7582,7 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
   try {
     // A taf's question is answered only from the chat it waits in: kiff/agents checks the session it's sent from.
     const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, body.answer, member(me), card.type === "ask_owner" ? card.session : undefined);
+    await tellOwnChange(me.tenantID, me.subject, taf.id, deps);
     return { session: card.session, run: run.id, status: run.status };
   } catch (err) {
     if (refused(err, "card_not_waiting")) {
@@ -7585,7 +7592,10 @@ async function answerRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, compone
         return { session: card.session, run: run.id, status: run.status };
       }
       // Its chat is over and hears nothing more, but the approval ended with this no.
-      if (ended) throw saidNoAlready(event);
+      if (ended) {
+        await tellOwnChange(me.tenantID, me.subject, taf.id, deps);
+        throw saidNoAlready(event);
+      }
       throw notWaitingAnyMore(event);
     }
     if (err instanceof AgentsError && err.status === 409) throw new HTTPError(409, err.message);
@@ -7763,6 +7773,7 @@ async function startTapped(event: HTTPEvent, me: KIFFIdentity, coach: Taf, compo
   await startAsRead(event, me, card.starts, card.run, digest, deps);
   try {
     const on = await deps.agents.answerCard(me.tenantID, coach.id, card.run, component, START, member(me));
+    await tellOwnChange(me.tenantID, me.subject, coach.id, deps);
     return { session: card.session, run: on.id, status: on.status };
   } catch (err) {
     if (!(err instanceof AgentsError && err.status === 409)) throw agentsFailure(err);
@@ -7856,6 +7867,7 @@ async function ownStartAnswered(event: HTTPEvent, me: KIFFIdentity, coach: Taf, 
   await deps.coach?.put(ownStartKey(me.tenantID, me.subject, made.taf), { answer: tapped ? START : LATER, at: at.toISOString() } satisfies OwnStartAnswer, new Date(at.getTime() + TASK_KEPT_MS))
     // Started is started: unkept, its card only goes from the chat.
     .catch((err: unknown) => { if (!tapped) throw err; console.error(`start of ${made.taf}, answer unkept: ${errorKind(err)}`); });
+  await tellOwnChange(me.tenantID, me.subject, coach.id, deps);
   return { session: made.session, run: run.id, status: run.status };
 }
 
@@ -8288,6 +8300,12 @@ async function agreementIn(tenant: string, events: Parameters<typeof rulesAgreem
   return rulesAgreement(events, (b) => noticeAsServed(b, account));
 }
 
+/** Where a version was made (Taf.madeIn): a chat with Coach, and the person whose chat it is. */
+interface MadeIn { chat: string; by: string }
+
+/** How many versions keep where they were made: the newest ten. A version older than that is put live without its line. */
+const MADE_IN_KEPT = 10;
+
 /** What a person agreed for a version, kept with it (Taf.agreedBy). */
 interface AgreedFor { by: string; rules: CardRule[]; marks: RuleMark[]; /** Where what it buys is delivered, where they gave one for this taf. */ deliver_to?: CardAddress }
 
@@ -8331,8 +8349,12 @@ async function takesACall(me: KIFFIdentity, session: string, tool: string, deps:
 
 /** The record's agreements with version n's among them, the newest versions' alone (AGREED_KEPT). */
 function withAgreed(cur: Taf, n: number, agreed: AgreedFor): Record<string, AgreedFor> {
-  const all = { ...cur.agreedBy, [String(n)]: agreed };
-  return Object.fromEntries(Object.entries(all).sort(([a], [b]) => Number(b) - Number(a)).slice(0, AGREED_KEPT));
+  return newestOf({ ...cur.agreedBy, [String(n)]: agreed }, AGREED_KEPT);
+}
+
+/** What's kept by version, the newest `kept` versions' alone. */
+function newestOf<T>(byVersion: Record<string, T>, kept: number): Record<string, T> {
+  return Object.fromEntries(Object.entries(byVersion).sort(([a], [b]) => Number(b) - Number(a)).slice(0, kept));
 }
 
 /** Both tries to write the record lost to another writer: the version stands, and its Card's yes will be refused later. */
@@ -8385,6 +8407,7 @@ function withShownRules(ctx: import("./approval.js").DecideContext, events: Read
 async function tellCoach(event: HTTPEvent, me: KIFFIdentity, taf: Taf, card: { session: string; run: string }, component: string, answer: string, deps: Deps) {
   try {
     const run = await deps.agents.answerCard(me.tenantID, taf.id, card.run, component, answerWithin(answer), member(me));
+    await tellOwnChange(me.tenantID, me.subject, taf.id, deps);
     return { session: card.session, run: run.id, status: run.status };
   } catch (err) {
     if (refused(err, "card_not_waiting")) throw notWaitingAnyMore(event);
@@ -8489,6 +8512,7 @@ async function holdForApproval(me: KIFFIdentity, taf: Taf, w: ApprovalWaiting, t
     // The app's message went into the approval's run: sent again, it's answered from here (sentBefore).
     if (key) await keepKeyed(me, key, { steered: { run: out.id, session: out.session } }, deps);
     await dealWithUnread(me, taf, { run: out.id }, out.session, deps);
+    await chatShownTaken(me, taf, out.session, deps);
     return out;
   } catch (err) {
     // Another message under the app's id is the app's mistake, never a sign the approval is over.
@@ -8551,6 +8575,7 @@ async function approvalReportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf,
     await deps.coach!.appendKept(coachKeys.chatNotes(me.tenantID, me.subject, card.session), { at: at.toISOString(), text: `[approval ${component}] The owner's approval was settled after their message: ${outcome.answer}`, taf: taf.name, taf_id: taf.id } satisfies CoachLine,
       new Date(at.getTime() + TASK_KEPT_MS));
     await approvalTold(askID, ctx);
+    await tellOwnChange(me.tenantID, me.subject, taf.id, deps);
     told = { session: card.session };
   }
   return { outcome: "answered", answer: outcome.answer, ...(outcome.note ? { note: outcome.note } : {}), ...told };
@@ -8859,6 +8884,7 @@ async function answerAppEventCards(me: KIFFIdentity, taf: Taf, version: number, 
       .filter((s) => phoneChat(s) && !s.archived).sort((a, b) => b.updated.localeCompare(a.updated)).slice(0, CHAT.chatsInThread);
     // Read together, not one by one: the approval's own answer waits on them, up to APP_EVENT_CARDS_MS.
     const reads = await Promise.all(chats.map((s) => deps.agents.session(me.tenantID, s.id, ownerKey(me)).catch(() => undefined)));
+    let ended = false;
     for (const read of reads) {
       const events = read?.events ?? [];
       const answered = new Set(events.filter((e) => e.kind === "answered").map((e) => `${e.run}\u0000${(e.body as { id?: unknown } | undefined)?.id}`));
@@ -8870,12 +8896,13 @@ async function answerAppEventCards(me: KIFFIdentity, taf: Taf, version: number, 
       for (const e of open) {
         const id = String((e.body as { id?: unknown }).id ?? "");
         if (!id) continue;
-        await deps.agents.answerCard(me.tenantID, setup.id, e.run, id, "approved", member(me)).catch((err: unknown) => {
+        await deps.agents.answerCard(me.tenantID, setup.id, e.run, id, "approved", member(me)).then(() => { ended = true; }, (err: unknown) => {
           if (err instanceof AgentsError && err.status === 409) return;
           console.error(`app event card ${taf.id} v${version} ${trigger}: ${errorKind(err)}`);
         });
       }
     }
+    if (ended) await tellOwnChange(me.tenantID, me.subject, setup.id, deps);
   } catch (err) {
     console.error(`app event cards ${taf.id} v${version} ${trigger}: ${errorKind(err)}`);
   }
@@ -8940,7 +8967,9 @@ async function oldFormAnswer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text:
   agreeChecks(shown, card.answer);
   if (card.answer === "declined") await withdrawRefused(event, me, taf, card.id, shown, deps);
   try {
-    return await deps.agents.answerCard(me.tenantID, taf.id, shown.run, card.id, card.answer, member(me));
+    const run = await deps.agents.answerCard(me.tenantID, taf.id, shown.run, card.id, card.answer, member(me));
+    await tellOwnChange(me.tenantID, me.subject, taf.id, deps);
+    return run;
   } catch (err) {
     if (err instanceof AgentsError && [400, 404, 409].includes(err.status)) return undefined;
     throw agentsFailure(err);
@@ -8996,6 +9025,24 @@ async function withChatNotes(me: KIFFIdentity, session: string, text: string, de
   const at = text.lastIndexOf("\nThe owner says:");
   if (text.startsWith(COACH_LINES) && at >= 0) return `${text.slice(0, at)}\n${said.join("\n")}${text.slice(at)}`;
   return `${COACH_LINES}\n${said.join("\n")}\nThe owner says: ${text}`;
+}
+
+/**
+ * The person's words went into a chat's run at work: what tafs showed in that chat goes with them, as it does with a new
+ * message (withChatNotes), or it would stand under every later one. A note for Coach stays, for the chat's next message.
+ */
+async function chatShownTaken(me: KIFFIdentity, taf: Taf, session: string, deps: Deps): Promise<void> {
+  if (taf.job !== SETUP_JOB || !deps.coach) return;
+  const store = deps.coach, key = coachKeys.chatNotes(me.tenantID, me.subject, session);
+  try {
+    if (!((await store.get(key)) as CoachLine[] | undefined)?.some((l) => l?.said && !l.text)) return;
+    for (const line of await store.take(key) as CoachLine[]) {
+      // What's put back keeps its own period, never a new one.
+      if (line?.text) await store.appendKept(key, line, new Date((Date.parse(line.at ?? "") || nowOf(deps).getTime()) + TASK_KEPT_MS));
+    }
+  } catch (err) {
+    console.error("a chat's shown lines not taken:", errorKind(err));
+  }
 }
 
 /** A taf that can be given work at all: never Setup, never one being removed. */
@@ -9437,12 +9484,17 @@ async function ranOutRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, id: str
   const key = ranOutKey(me.tenantID, id);
   const until = new Date(Date.parse(one.ran_out) + RAN_OUT_MS);
   if (!await store.putAt(key, { does, version: 1 }, until, 0)) throw over();
-  if (does === "leave") return { left: true };
+  // The question stands on everybody's Home, so everybody's is told that it went.
+  if (does === "leave") {
+    await tellChange(me.tenantID, "taf", taf.id, deps);
+    return { left: true };
+  }
   try {
     const button = (await bundledPack(wordsLanguage(langOf(event)) ?? "en"))?.lines["needs_you.ran_out.do_it_now"];
     // A chat of its own, whatever the app sent: in one where a card waits, the message would be taken as that card's answer, and in one
     // at work it would join that run (kiff/agents' wroteInstead, joins).
     const sent = await startMessage(withBody(event, { new_chat: true }), me, taf, doItNow(one, typeof button === "string" && button ? button : "Do it now"), deps, `ran-out:${id}`) as { session: string; run: string };
+    await tellChange(me.tenantID, "taf", taf.id, deps);
     return { session: sent.session, run: sent.run };
   } catch (err) {
     await store.remove(key).catch((e) => console.error("a ran-out claim not given back:", errorKind(e)));
@@ -9627,7 +9679,8 @@ async function startMessage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, text: 
   // Only a run this send started read the page: a card's answer went on in its own run, without it.
   const read = page && startedBy(run, began) ? page.host : undefined;
   if (read) await keepPageRead(me, run.id, read, deps);
-  await tellTafChat(me.tenantID, me.subject, taf, deps);
+  // A run from before this send: the words answered a card that waited there.
+  await (startedBy(run, began) ? tellTafChat(me.tenantID, me.subject, taf, deps) : tellOwnChange(me.tenantID, me.subject, taf.id, deps));
   return { session: run.session, new_session: newSession(at, run), run: run.id, message: { id: inputID(run.id), at: run.created, ...(read ? { reading: read } : {}) } };
 }
 
@@ -10314,7 +10367,7 @@ function keepBothOf(v: unknown): string[] | undefined {
   return apps.length ? apps : undefined;
 }
 
-async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf: Taf, deps: Deps, event?: HTTPEvent, said?: NewWords, agreed?: AgreedFor, dial?: KnobSetting): Promise<{ version: number }> {
+async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf: Taf, deps: Deps, event?: HTTPEvent, said?: NewWords, agreed?: AgreedFor, dial?: KnobSetting, chat?: string): Promise<{ version: number }> {
   const note = str(body.note).trim();
   if (!note || note.length > VERSION_NOTE) throw new HTTPError(400, `say what changed in 1 to ${VERSION_NOTE} characters`);
   const notesSent = body.notes === undefined || body.notes === null ? undefined : str(body.notes).trim();
@@ -10452,7 +10505,7 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
       const howBy = how ? { ...(live !== undefined && cur.howBy?.[String(live)] === undefined ? { [String(live)]: cur.work?.instructions ?? "" } : {}), ...cur.howBy, [String(n)]: how } : undefined;
       // What its person wrote to Coach, with the live version's own kept too.
       const ownWordsBy = ownWords || cur.ownWords ? { ...(live !== undefined && cur.ownWords ? { [String(live)]: cur.ownWords } : {}), ...cur.ownWordsBy, ...(ownWords ? { [String(n)]: ownWords } : {}) } : undefined;
-      const next = { ...cur, ...(ownWordsBy ? { ownWordsBy } : {}), ...(agreed ? { agreedBy: withAgreed(cur, n, agreed) } : {}), ...(base ? { builtOn: { ...cur.builtOn, [String(n)]: base.n } } : {}), ...(rewords ? { rewords: [...new Set([...(cur.rewords ?? []), n])] } : {}), ...(howBy ? { howBy } : {}), ...(from ? { versionsFrom: { ...cur.versionsFrom, [from]: n } } : {}), ...(tryWith ? { tries: { ...cur.tries, [String(n)]: tryWith } } : {}), ...(summaries ? { summaries } : {}), ...(sourcesBy ? { sourcesBy } : {}), ...(browseBy ? { browseBy } : {}), ...(keepBoth ? { keepBothBy: { ...cur.keepBothBy, [String(n)]: keepBoth } } : {}), ...(dialed ? { knobs: { ...cur.knobs, [String(n)]: dialed } } : {}) };
+      const next = { ...cur, ...(ownWordsBy ? { ownWordsBy } : {}), ...(agreed ? { agreedBy: withAgreed(cur, n, agreed) } : {}), ...(chat ? { madeIn: newestOf({ ...cur.madeIn, [String(n)]: { chat, by: me.subject } }, MADE_IN_KEPT) } : {}), ...(base ? { builtOn: { ...cur.builtOn, [String(n)]: base.n } } : {}), ...(rewords ? { rewords: [...new Set([...(cur.rewords ?? []), n])] } : {}), ...(howBy ? { howBy } : {}), ...(from ? { versionsFrom: { ...cur.versionsFrom, [from]: n } } : {}), ...(tryWith ? { tries: { ...cur.tries, [String(n)]: tryWith } } : {}), ...(summaries ? { summaries } : {}), ...(sourcesBy ? { sourcesBy } : {}), ...(browseBy ? { browseBy } : {}), ...(keepBoth ? { keepBothBy: { ...cur.keepBothBy, [String(n)]: keepBoth } } : {}), ...(dialed ? { knobs: { ...cur.knobs, [String(n)]: dialed } } : {}) };
       written = await deps.tafs.putIf(me.tenantID, next, cur);
     }
     if (agreed && !written) agreementNotKept(taf, n);
@@ -11087,8 +11140,12 @@ async function finishInstall(me: Pick<KIFFIdentity, "tenantID" | "subject" | "ti
   // never its event as waiting for the owner's approval (as it once did).
   // The version is live whatever it does: a failure there is answered after Coach and the apps are told, as before.
   const also = live ? await live() : undefined;
-  await tellChange(me.tenantID, "taf", taf.id, deps);
-  await tellCoachLive(me, taf, n, deps, lang, also);
+  // The line first, then the apps: one that reads its chat at that word finds the line there.
+  try {
+    await tellCoachLive(me, taf, n, deps, lang, also);
+  } finally {
+    await tellChange(me.tenantID, "taf", taf.id, deps);
+  }
 }
 
 /**
@@ -11737,7 +11794,7 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
     ?? latest?.zone ?? await scheduleZone(me.tenantID, taf, deps);
   const words = settingWords({ wakes, busy, results, zone, ...(check ? { check } : {}) });
   const { version } = await makeVersion({ note: oneLine(`The dial: ${words.join("; ")}`, VERSION_NOTE) }, me, taf, deps, event, undefined, undefined,
-    { wakes, busy, results, zone, ...(what?.length ? { what } : {}), ...(why ? { why } : {}), ...(check ? { check } : {}) });
+    { wakes, busy, results, zone, ...(what?.length ? { what } : {}), ...(why ? { why } : {}), ...(check ? { check } : {}) }, session);
   return { version, words };
 }
 
@@ -11869,10 +11926,11 @@ async function applyKnob(me: Pick<KIFFIdentity, "tenantID" | "timeZone">, taf: T
 }
 
 /**
- * A version is live: the owner's Coach hears it on its next turn, and the app shows it in Coach's
- * chat at once, so an improvement's plan can end. Every install says so, Coach's version or not (an
- * Upgrade's, a dial's, going back), so Coach's view of what runs never goes stale; the line says
- * which, with the version's own note when Coach didn't make it (a phone test: an Upgrade's
+ * A version is live: the owner's Coach hears it on its next turn, in whichever chat, and the app shows it at once in the
+ * chat the version was made in, so an improvement's plan can end. No other chat shows it (26 Dec: "The change is on"
+ * stood in a chat where its person had just said no to another change), and a version no chat made shows none. Every
+ * install says so, Coach's version or not (an Upgrade's, a dial's, going back), so Coach's view of what runs never goes
+ * stale; the line says which, with the version's own note when Coach didn't make it (a phone test: an Upgrade's
  * version went live with no line, and Coach still read the one before as live). The chat's line is in the
  * language of the app that put it live, and Coach's stays in English. Best effort: the switch stands either way.
  */
@@ -11881,15 +11939,19 @@ async function tellCoachLive(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf
   const at = deps.now?.() ?? new Date();
   const does = taf.summaries?.[String(n)];
   let whose = ", the one you made";
-  if (!Object.values(taf.versionsFrom ?? {}).includes(n)) {
+  const made = taf.madeIn?.[String(n)];
+  if (!made && !Object.values(taf.versionsFrom ?? {}).includes(n)) {
     const note = await deps.agents.getVersion(me.tenantID, taf.id, n).then((v) => oneLine(v.version.note ?? "", LIVE_NOTE_MAX), () => "");
     whose = `, which you didn't make${note ? ` (its note: ${JSON.stringify(note)})` : ""}`;
   }
   const waits = await afterInstall(me.tenantID, taf, n, deps);
   const waiting = waits.show ? ` ${waits.next}: ${JSON.stringify(waits.show)}.` : "";
   const line = `[taf ${taf.name} version ${n} live] The owner installed version ${n}${whose}; it runs now.${does ? ` It does: ${JSON.stringify(does)}` : ""}${also ? ` ${also}` : ""}${waiting}`;
-  await deps.coach.appendKept(coachKeys.notes(me.tenantID, me.subject), { at: at.toISOString(), text: line, taf: taf.name, taf_id: taf.id, said: wordsIn(lang).change_is_on(taf.name) },
-    new Date(at.getTime() + TASK_KEPT_MS)).catch((err) => console.error(`coach line, ${taf.id} v${n}:`, errorKind(err)));
+  const about = { at: at.toISOString(), taf: taf.name, taf_id: taf.id }, until = new Date(at.getTime() + TASK_KEPT_MS);
+  const failed = (err: unknown) => console.error(`coach line, ${taf.id} v${n}:`, errorKind(err));
+  await deps.coach.appendKept(coachKeys.notes(me.tenantID, me.subject), { ...about, text: line }, until).catch(failed);
+  // Shown in its own chat alone, with nothing for Coach to read there: it has the line above.
+  if (made) await deps.coach.appendKept(coachKeys.chatNotes(me.tenantID, made.by, made.chat), { ...about, text: "", said: wordsIn(lang).change_is_on(taf.name) }, until).catch(failed);
 }
 
 /**
@@ -12662,6 +12724,7 @@ async function steer(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): 
     const typed = saidOf(text);
     const out = await deps.agents.steerRun(me.tenantID, taf.id, run, lines.text(text), member(me), key, typed);
     if (key) await keepKeyed(me, key, { steered: { run: out.id, session: out.session } }, deps);
+    await chatShownTaken(me, taf, out.session, deps);
     // What this run doesn't read, tafs cloud deals with once it's over: its chat says to look.
     if (hold) {
       await dealWithUnread(me, taf, { run: out.id }, out.session, deps);
@@ -13487,9 +13550,10 @@ function ownerKey(me: KIFFIdentity): string {
  * this taf), else their live one, which kiff/agents picks. kiff/agents keeps
  * each person's flood guard too: past it, the message is 429.
  *
- * A Coach chat that already handed a taf over is finished: a message to it starts a new chat, so a new job never goes on
- * under the last one's plan ("Done · 4 of 4") or its name in Needs you. Only for an app that says it follows the new
- * chat (`new_chat_after_handover: true`); the run's `session` event names it (`new_session: true`).
+ * A Coach chat that already handed a taf over is finished, once nothing in it waits for its person: a message to it starts
+ * a new chat, so a new job never goes on under the last one's plan ("Done · 4 of 4") or its name in Needs you. While a card
+ * waits there, what they write is about that card, so it goes where Coach has it. Only for an app that says it follows the
+ * new chat (`new_chat_after_handover: true`); the run's `session` event names it (`new_session: true`).
  */
 async function chatAt(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<RunAt> {
   const [at, to] = await Promise.all([chatChosen(event, me, taf, deps), deliveredTo(me.tenantID, taf, deps)]);
@@ -13511,7 +13575,7 @@ async function chatChosen(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: De
   const chosen = str(body.session).trim();
   if (chosen) {
     const own = await ownChat(me, taf, chosen, deps);
-    if (taf.job === SETUP_JOB && body.new_chat_after_handover === true && await handedOverIn(me, own.id, deps)) {
+    if (taf.job === SETUP_JOB && body.new_chat_after_handover === true && await finishedChat(me, own.id, deps)) {
       console.log(JSON.stringify({ event: "coach_new_chat_after_handover", tenant: me.tenantID }));
       return granted(event, taf.kiffAgent, { requester: member(me) }, deps);
     }
@@ -13520,10 +13584,52 @@ async function chatChosen(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: De
   return granted(event, taf.kiffAgent, { requester: member(me), live: true }, deps);
 }
 
-/** Whether a Coach chat handed a taf over: a result card tafs cloud answered with the taf it made. A read that fails says no. */
-async function handedOverIn(me: KIFFIdentity, session: string, deps: Deps): Promise<boolean> {
+/**
+ * Whether a Coach chat is finished: it handed a taf over (a result card tafs cloud answered with the taf it made), and
+ * nothing in it waits for its person any more. A read that fails says no, and the chat goes on.
+ */
+async function finishedChat(me: KIFFIdentity, session: string, deps: Deps): Promise<boolean> {
   const read = await deps.agents.session(me.tenantID, session, ownerKey(me)).catch(() => undefined);
-  return handedOver(read?.events ?? []);
+  if (!read || !handedOver(read.events)) return false;
+  try {
+    return !(await waitsInChat(me, session, read.events, deps));
+  } catch (err) {
+    console.error("what waits in a chat not read:", errorKind(err));
+    return false;
+  }
+}
+
+/**
+ * Whether something in a Coach chat waits for its person, by what kiff/agents and the taf's versions say and never by the
+ * words: a card or a held call that a run of the chat is paused on, not yet run out, or a change made there whose yes is
+ * still asked. A change made since in another chat takes that yes with it.
+ */
+async function waitsInChat(me: KIFFIdentity, session: string, events: SessionEvent[], deps: Deps): Promise<boolean> {
+  const { runs, whole } = await deps.agents.pausedRuns(me.tenantID);
+  const now = nowOf(deps).getTime();
+  const here = await notEndedHere(deps, me.tenantID, runs.filter((r) => r.session === session));
+  if (!whole || here.some((r) => r.requirements?.some((q) => !q.answered && q.kind !== "event" && !(Date.parse(q.expires) <= now)))) return true;
+  const made = changesMadeIn(events);
+  if (!made.length) return false;
+  const tafs = await deps.tafs.list(me.tenantID);
+  return (await Promise.all(made.map(async ({ of, version }) => {
+    const taf = tafs.find((t) => t.id === of || t.kiffAgent === of);
+    return !!taf && pendingVersion(taf, (await deps.agents.versions(me.tenantID, taf.id)).versions) === version;
+  }))).includes(true);
+}
+
+/** The changes a chat's events show were made there: each version, with its taf's id or its agent's. */
+function changesMadeIn(events: SessionEvent[]): Array<{ of: string; version: number }> {
+  const out: Array<{ of: string; version: number }> = [], results = new Map<string, string>();
+  for (const e of events) {
+    const b = (e.body ?? {}) as { id?: unknown; type?: unknown; tool?: unknown; text?: unknown; version?: unknown; taf_id?: unknown; taf?: { improves?: unknown; agent?: unknown }; answer?: { version?: unknown } };
+    const drafted = e.kind === "tool_result" && (b.tool === "taf_dial" || b.tool === "taf_results") ? knobCardOf(b.text) : undefined;
+    if (drafted) out.push({ of: drafted.taf_id, version: drafted.version });
+    if (e.kind === "component" && b.type === "knob") out.push({ of: str(b.taf_id), version: Number(b.version) });
+    if (e.kind === "component" && b.type === "result") results.set(`${e.run}#${b.id}`, str(b.taf?.improves) || str(b.taf?.agent));
+    if (e.kind === "answered" && b.type === "result" && typeof b.answer?.version === "number") out.push({ of: results.get(`${e.run}#${b.id}`) ?? "", version: b.answer.version });
+  }
+  return out.filter((c) => c.of && c.version > 0);
 }
 
 /** A chat's events show a hand-over: an answered result card whose answer names the taf made. */
@@ -14004,8 +14110,11 @@ async function streamAnswer(event: HTTPEvent, given: Deps): Promise<StreamResult
         first = await run.next();
         timing.mark("first_event");
         if (!first.done && first.value.event === "run") await keepChatZone(me, (first.value.data as { session?: unknown } | undefined)?.session, deps);
-        if (!first.done && first.value.event === "run") await tellTafChat(me.tenantID, me.subject, taf, deps);
         const joined = !first.done && first.value.event === "run" ? joinedRun(first.value.data) : undefined;
+        // A run from before this send that it didn't join: the words answered a card that waited there.
+        if (!first.done && first.value.event === "run") {
+          await (joined || startedBy((first.value.data ?? {}) as { created?: unknown }, began) ? tellTafChat(me.tenantID, me.subject, taf, deps) : tellOwnChange(me.tenantID, me.subject, taf.id, deps));
+        }
         if (joined && key) {
           await keepJoined(me, taf, key, joined, coached.words, deps);
           // The app follows the run's own stream already, or reads it with the chat. A voice call has no other than this one.
@@ -15665,8 +15774,9 @@ async function notEndedHere(deps: Deps, tenant: string, runs: Run[]): Promise<Ru
  * What Your brief is built from (docs/missions.md, Your brief), read as Home reads it: the tafs this person may see, the
  * calls KIFF holds on them, the steps their recent runs handed their owner, the account's labels and what was put off
  * with Later by this person. A label or Later store that can't be read leaves the labels out and puts nothing off, never the brief.
+ * With `ranOutToo`, the questions that ran out as Home lists them (homeRanOut); undefined when they can't be read.
  */
-async function briefInputs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, now: Date) {
+async function briefInputs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, now: Date, ranOutToo = false) {
   const lang = langOf(event);
   const w = wordsIn(lang);
   const [records, kiff, access] = await Promise.all([
@@ -15677,7 +15787,7 @@ async function briefInputs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, now: 
   // A taf being removed, or one whose removal finished, is gone from the brief with its calls and steps (M7).
   const tafs = records.filter((t) => !t.removing && t.job !== SETUP_JOB && listable(access, t.kiffAgent));
   // The account's connections, from planque, for the ones that need signing in again: a list that can't be read adds none.
-  const [recent, fired, labelSet, kept, conns] = await Promise.all([
+  const [recent, fired, labelSet, kept, conns, ranOut] = await Promise.all([
     Promise.all(tafs.map((t) => deps.agents.runs(me.tenantID, t.id, false, 20).catch(() => [] as Run[]))),
     // Its schedule's last firings, as Home reads them, for a check that keeps failing: a slow or failed read adds no decision.
     Promise.all(tafs.map((t) => firingsFor(deps, me.tenantID, t))),
@@ -15685,6 +15795,7 @@ async function briefInputs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, now: 
     deps.coach ? deps.coach.get(briefLaterKey(me.tenantID, me.subject)).catch(() => undefined) : undefined,
     // With their grant ids, so a connection decision names this taf's own signed-out grant (signInConnections).
     deps.planqueBase ? signInConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [] as SignInConnection[]) : [],
+    ranOutToo ? within(homeRanOut(event, me, tafs, kiff.held, deps, now), SIGNS_READ_MS) : [],
   ]);
   const known = new Set(labelSet?.labels.map((l) => l.id) ?? []);
   const tafOf = (t: Taf) => ({ id: t.id, name: t.name, labels: (t.labels ?? []).filter((id) => known.has(id)) });
@@ -15718,7 +15829,7 @@ async function briefInputs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, now: 
       return r ? [checkDecision(tafOf(t), healthLine(r, lang, zone, now, checkAppOf(conns, t.kiffAgent)), r.since, dw)] : [];
     }),
   ];
-  return { lang, w, tafs: tafs.map(tafOf), decisions, labelSet, later: laterOf(kept, now), coach: records.find((t) => t.job === SETUP_JOB && !t.removing) };
+  return { lang, w, tafs: tafs.map(tafOf), decisions, labelSet, ranOut, later: laterOf(kept, now), coach: records.find((t) => t.job === SETUP_JOB && !t.removing) };
 }
 
 /** GET /v1/brief?label=: Your brief, built here (brief.ts), so the apps count and cut nothing. */
@@ -15729,28 +15840,33 @@ async function brief(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   const paused = label ? Promise.resolve(NONE_PAUSED) : deps.agents.pausedRuns(me.tenantID).catch(() => UNREAD);
   // The account's credits line, as Settings says it (credits.ts balanceView), read beside the rest: a balance that can't
   // be read leaves the line out, never the brief.
-  const [{ lang, w, tafs, decisions, labelSet, later, coach }, balance] = await Promise.all([
-    briefInputs(event, me, deps, now),
+  const [{ lang, w, tafs, decisions, labelSet, ranOut, later, coach }, balance] = await Promise.all([
+    briefInputs(event, me, deps, now, true),
     within(readBalance(bearer(event), deps.fetch, deps.kiffBase), SIGNS_READ_MS).catch(() => undefined),
   ]);
   // The account's zone, kept for the brief's push at its times (sweepBriefs has no person's session to ask KIFF with).
   if (deps.coach && me.timeZone) {
     await deps.coach.put(briefZoneKey(me.tenantID), { zone: me.timeZone }, new Date(now.getTime() + 30 * 24 * 3600_000)).catch(() => undefined);
   }
-  const waiting = new Set(decisions.map((d) => d.taf.id));
-  const rest = tafs.filter((t) => !waiting.has(t.id) && (!label || t.labels.includes(label))).length;
+  // A taf with a question that ran out isn't one that needs nothing: it's out of the rest for every app. The line that says
+  // how many goes only to an app that lists them, or its person would look for them in vain. A list that couldn't be read
+  // changes nothing here: Home says so itself (`ran_out_unread`).
+  const labelled = new Set(tafs.filter((t) => !label || t.labels.includes(label)).map((t) => t.id));
+  const over = (ranOut ?? []).filter((r) => labelled.has(r.taf.id));
+  const waiting = new Set([...decisions, ...over].map((d) => d.taf.id));
+  const rest = [...labelled].filter((id) => !waiting.has(id)).length;
   // Coach's chats that wait on this person, counted as Needs you counts them (its `coach` part), so the brief says what
   // that part of the number is: a read that fails counts none, and never stops the brief.
   const coachWaiting = coach && !label
     ? coachWaitingOf(await notEndedHere(deps, me.tenantID, (await paused).runs), coach.id, me.subject, now).length
     : 0;
   const b = buildBrief({
-    now, timeZone: me.timeZone ?? "UTC", decisions, cases: [], later, tafs, rest, coachWaiting, ...(label ? { label } : {}),
+    now, timeZone: me.timeZone ?? "UTC", decisions, cases: [], later, tafs, rest, coachWaiting, ranOut: cansOf(event).includes(RAN_OUT_CAN) ? over.length : 0, ...(label ? { label } : {}),
     labels: (labelSet?.labels ?? []).map((l) => ({ id: l.id, name: labelName(l, lang), color: l.color })),
     words: { decisions: w.brief_decisions, done: w.brief_done, rest: w.brief_rest, later: w.brief_later,
       ...(balance ? { credits: balanceView(balance, lang).balance.words } : {}),
       more: (n) => w.brief_more(n, plural(lang, n)), restLine: (n) => w.brief_rest_line(n, plural(lang, n)),
-      coachLine: (n) => w.brief_coach_line(n, plural(lang, n)) },
+      coachLine: (n) => w.brief_coach_line(n, plural(lang, n)), ranOutLine: (n) => w.brief_ran_out_line(n, plural(lang, n)) },
   });
   // The tab's own name, in the glossary's words ("Your brief"), with the headings; and each deadline in words ("by Fri
   // 12:00", in the account's zone and the person's language), beside the time itself, so the apps never draw the time raw.
@@ -17623,7 +17739,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       // A place at a connected app, or another taf: the taf's next version carries it, as taf_dial makes one.
       if (taf.job === SETUP_JOB) throw new ToolRefusal("Setup has no results of its own");
       try {
-        const made = await dialVersion({ results: all }, { tenantID: call.tenant, subject: call.person?.subject ?? call.coach, apiKey: false, agentID: "", capabilities: [] }, taf, deps);
+        const made = await dialVersion({ results: all }, { tenantID: call.tenant, subject: call.person?.subject ?? call.coach, apiKey: false, agentID: "", capabilities: [] }, taf, deps, undefined, await coachChat(call, deps));
         return { taf: taf.name, taf_id: taf.id, words: made.words, ...(await drafted(call.tenant, taf.id, made.version, deps)) };
       } catch (err) {
         if (err instanceof HTTPError) throw new ToolRefusal(err.message);
@@ -18433,6 +18549,8 @@ async function tellRunEnded(tenant: string, key: string, task: Task, r: Run, end
     await deps.coach!.appendKept(coachKeys.notes(tenant, task.person), { at: at.toISOString(), text: line, taf: name, taf_id: taf.id, said, ...(level === "later" ? { away: true } : {}) },
       new Date(at.getTime() + TASK_KEPT_MS));
   }
+  // Its line stands in Coach's chat now, or Coach's next turn does.
+  if (setup && task.person && taf && !taf.removing) await tellOwnChange(tenant, task.person, setup.id, deps);
   if (level === "quiet") await tellPhones(deps, tenant, (lang) => endedNotification(name, r, lang));
   if (ended) await deps.coach!.remove(key);
   return { taken: true };
@@ -19041,6 +19159,9 @@ export async function sweepPays(deps: Deps): Promise<Array<{ tenant: string; taf
               await store.remove(claim).catch(() => undefined);
               continue;
             }
+            // The line stands in the chat of whoever the run was for; a run on a schedule is the account's.
+            if (run.requester?.kind === "member") await tellOwnChange(tenant, run.requester.id, taf.id, deps);
+            else await tellChange(tenant, "taf", taf.id, deps);
           }
           if (step.slot === "bought") await store.put(payKeys.bought(tenant, pay.proposal), true, kept).catch(() => undefined);
           if (step.slot === "final") await store.put(payKeys.settled(tenant, pay.proposal), true, kept).catch(() => undefined);
@@ -19419,7 +19540,7 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
       ...(typeof want.owner_lang === "string" ? { owner_lang: want.owner_lang } : {}),
       ...(want.keep_both !== undefined ? { keep_both: want.keep_both } : {}),
       ...(want.once !== undefined ? { once: want.once } : {}), ...(want.cron !== undefined ? { cron: want.cron } : {}), ...(zone ? { timezone: zone } : {}),
-    }, me, taf, deps, undefined, words, agreed);
+    }, me, taf, deps, undefined, words, agreed, undefined, r.session);
     // A chat that had read what this one builds on knows this one too: it wrote it from there.
     if (hasRead) {
       const now = await deps.tafs.get(tenant, taf.id).then((t) => t && setupTexts(tenant, t, deps)).catch(() => undefined);
@@ -19904,14 +20025,18 @@ async function liveCoachLines(tenant: string, all: CoachLine[], deps: Deps): Pro
     : typeof l?.taf === "string" ? names.has(l.taf) || ids.has(l.taf) : true);
 }
 
-/** The lines about Coach's tasks it hasn't read, for the app to show in Coach's chat. */
-async function coachLines(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<{ coach_lines?: Array<{ at: string; taf: string; said: string; away?: true }> }> {
+/** The lines about Coach's tasks it hasn't read, for the app to show in Coach's chat, and those of the chats shown alone. */
+async function coachLines(me: KIFFIdentity, taf: Taf, chats: readonly string[], deps: Deps): Promise<{ coach_lines?: Array<{ at: string; taf: string; said: string; away?: true }> }> {
   if (taf.job !== SETUP_JOB || !deps.coach) return {};
-  const kept = await liveCoachLines(me.tenantID, ((await deps.coach.get(coachKeys.notes(me.tenantID, me.subject))) ?? []) as CoachLine[], deps);
+  const store = deps.coach;
+  const [all, ...own] = await Promise.all([coachKeys.notes(me.tenantID, me.subject), ...chats.map((chat) => coachKeys.chatNotes(me.tenantID, me.subject, chat))]
+    .map(async (key) => ((await store.get(key)) ?? []) as CoachLine[]));
+  const kept = await liveCoachLines(me.tenantID, [...(all ?? []), ...own.flat()], deps);
   // Away: kept while the owner was away, so the app gathers it into "While you were away" (kiff/tafs#210).
   // A line with nothing said is Coach's alone (a dropped first check): the app draws no empty line for it.
   const lines = (kept ?? []).filter((l): l is { at: string; taf: string; said: string; away?: boolean } =>
     typeof l.at === "string" && typeof l.taf === "string" && typeof l.said === "string" && l.said !== "")
+    .sort((a, b) => a.at.localeCompare(b.at))
     .map(({ at, taf, said, away }) => ({ at, taf, said, ...(away === true ? { away: true as const } : {}) }));
   return lines.length ? { coach_lines: lines } : {};
 }
@@ -21220,14 +21345,29 @@ async function tafChatNotify(event: HTTPEvent | undefined, me: KIFFIdentity, taf
  */
 async function tellTafChat(tenant: string, person: string, taf: Pick<Taf, "id" | "job">, deps: Deps): Promise<void> {
   if (taf.job === SETUP_JOB) return;
+  await tellOwnPhones(tenant, person, taf.id, tafChatNotification(taf.id), deps);
+}
+
+/**
+ * "This taf changed", to one person's phones (docs/approvals.md, "Live updates"): a card in their chat was answered, or a
+ * line came there with nobody writing. Coach's chat too. It's said once the thing stands, and says nothing of what
+ * happened: the app reads that taf again. tellChange says the same to the whole account, at most once every few seconds:
+ * this one is never held back, since each card ends once, and two that end together would leave one on an open screen.
+ */
+function tellOwnChange(tenant: string, person: string, tafID: string, deps: Deps): Promise<void> {
+  return tellOwnPhones(tenant, person, tafID, changeNotification("taf", tafID), deps);
+}
+
+/** A silent push to one person's phones, never in the way: what waits on it goes on after a second and a half. */
+async function tellOwnPhones(tenant: string, person: string, tafID: string, n: Notification, deps: Deps): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     await Promise.race([
-      tellPersonsPhones(tenant, person, tafChatNotification(taf.id), deps),
+      tellPersonsPhones(tenant, person, n, deps),
       new Promise((done) => { timer = setTimeout(done, 1500); }),
     ]);
   } catch (err) {
-    console.error(`taf chat ${taf.id} not told: ${errorKind(err)}`);
+    console.error(`taf chat ${tafID} not told: ${errorKind(err)}`);
   } finally {
     clearTimeout(timer);
   }

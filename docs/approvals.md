@@ -672,6 +672,9 @@ When something on the account changes, tafs cloud sends every phone of the accou
 (`tellChange` in `runtime/src/cloud/push.ts`), on APNs and FCM alike. It carries only `change` and
 the taf's id (`taf_id`), never words, names or amounts:
 - `taf`: a taf was made, changed (its version, where its results go, its schedule) or removed;
+- `taf` too, for what ended or was added in a chat: a card was answered, approved, declined or put
+  aside, on a phone or a computer, by its button or in words; a line came there that nobody wrote
+  (how a task of Coach's ended, how a payment ended); a question that ran out was pressed;
 - `halted` and `resumed`: a halt, of one taf or the account;
 - `knock`: someone unpaired wrote to a door.
 
@@ -679,3 +682,11 @@ A held call and its answer already arrive this way (`hold_id`, `answered`). The 
 what the kind names, with its own session, so a person who may not see the taf learns nothing from
 the push. The same change is told at most once every few seconds. While the app is open it also reads
 again when it comes to the front, which covers a push that came late or not at all.
+
+A chat is one person's, so what ends in it is told to that person's phones alone (`tellOwnChange` in
+`runtime/src/cloud/handler.ts`), and each time: two cards that end in the same second are told twice.
+The `taf_id` is the taf whose chat it is, which is Coach's own id for a card in Coach's chat. The app
+reads that chat again and draws what stands. It is said once the card's end or the line is kept, so
+that read has it. A question that ran out stands in the list of everybody who may see the taf, so all
+of the account's phones hear of it. A card that runs out by itself sends nothing: it carries its own
+end, and the app takes its buttons away then.
