@@ -1168,18 +1168,28 @@ down when the act answers; only the sends stay fenced. An act that submits, or o
   submitting control included, which activates nothing and runs fenced); another element's words; a link to another
   host. Spaces are folded, and case is kept. A step that names none of the three is checked by planque alone.
 - **What a form sends (`form`, row 5).** A read marks each control that sends a form, and each one-line field in a form
-  (where Enter sends it), with `form: {method, action}`: what that submit sends, as the browser decides it. That's the
-  submitter's own `formmethod` and `formaction` when it has them, else the form's; for a field, its form's default button
+  (where Enter sends it), with `form`: what that submit sends, as the browser decides it. That's the submitter's own
+  `formmethod` and `formaction` when it has them, else the form's; for a field, its form's default button
   is the submitter, and Enter submits with it (a disabled one, or one in a disabled fieldset, submits nothing, as the
   browser's own Enter, and its form's fields get no mark). A field of a form with no button gets no mark unless it's the form's only field that blocks Enter: Enter elsewhere there sends nothing.
-  - `method` is `get`, `post` or `dialog`. One that can't be read is `post`, the strictest.
-  - `action` is the https address with no query or fragment (a GET's fields replace its query), masked as a read masks any
-    address.
-  - Both are read with the form's and the button's own getters, so a field the page names `method` or `action` can't
-    stand in for them.
-  - **No mark** on a form that holds a password, card, code, personal or file field (KIFF can't see the fields), or whose
-    action isn't https. No step can name one.
-  - **No mark** either on a GET form that shows no field to type in or choose from (page.js `shownField`). The fields that
+  Both are read with the form's and the button's own getters, so a field the page names `method` or `action` can't stand in
+  for them. A method that can't be read is `post`, the strictest.
+
+  **The mark has one shape in both browsers,** the owner's Chrome and planque's hosted one, held to one file of cases
+  (`vectors/browser-acts.json`, the same bytes in both repositories):
+  - `{method, action, enctype, fields}` for a GET whose whole request can be said. `action` is its https address with no
+    query or fragment (its fields replace its query), masked as a read masks any address. `enctype` is
+    `application/x-www-form-urlencoded`, whatever the form or its button says, since a GET always goes as a query. `fields`
+    is each name it can send with how many of it, and never a value. A GET that can send no name says `{method, action}`.
+    KIFF lowers a GET's submit from irreversible to a write (counted on the Card, never asked) only with this mark.
+  - `{method, action}` for a `dialog`, which sends nothing.
+  - `{host}` alone for every other form: the site it goes to, as a whole origin, and nothing else of it. The person who's asked
+    is told that site. It's what a POST says, whatever its body; a form that holds a password, card, code, personal or file
+    field; and a GET whose address or names can't be said byte for byte (a page whose charset isn't UTF-8, an
+    `accept-charset`, a name with a control character in it, or more names than a mark holds). KIFF never lowers one.
+  - `{host: ""}` where the address can't be read or isn't https. No step can name that one, so it always asks, and the
+    question says no site.
+  - **`{host}` alone** too on a GET form that shows no field to type in or choose from (page.js `shownField`). The fields that
     count are a one-line text or search field (the input's own `type`, so one the browser doesn't know is text), a
     textarea or a select. Each has to be:
     - enabled (a disabled fieldset included), not read-only, and not under an `inert` box;
@@ -1193,11 +1203,8 @@ down when the act answers; only the sends stay fenced. An act that submits, or o
       the root, or on the body, which passes it to the page) doesn't, nor does a field placed off the page.
 
     A form of only buttons and hidden fields, such as an unsubscribe or a confirm, sends what the page chose, not a
-    search. KIFF lowers a GET form's submit from irreversible to a write (counted on the Card, never asked) only with
-    this mark; without it, the submit stays irreversible, the owner's to open. A POST or a dialog form keeps its mark,
-    since KIFF never lowers one, and a reviewed order's POST of only hidden fields is held to it as before. The vector's
-    `forms` test each case, in Dutch, Polish and Portuguese, and planque's hosted browser reads the same vector in its
-    own change.
+    search, so its submit stays irreversible, the owner's to open. The vector's `forms` test each case, in Dutch, Polish and
+    Portuguese.
 
     **What this doesn't see, so nothing relies on it:** a box the page paints over its own field, a field whose text,
     caret and box are each transparent, and one hidden by a `mask-image` or a `filter` such as `opacity(0)`. Only a page that hides its own field on purpose does either, and a
@@ -1207,32 +1214,21 @@ down when the act answers; only the sends stay fenced. An act that submits, or o
   **The page's structure decides; never a word on it.** A renamed or translated button gives the same mark (the vector's
   `forms`: two unrelated pages in Czech and Japanese with no tokens, and a rename).
 
-  **The mark says what goes out:** `{method, action, enctype}`. A GET's entries always go as a urlencoded query,
-  whatever the form's `enctype` or the submitter's `formenctype`, so a GET's mark says
-  `application/x-www-form-urlencoded`, and KIFF lowers on what is sent. A GET is marked only when its address can be
-  said byte for byte: on a page whose charset is UTF-8, from a form with no `accept-charset`. A POST's and a dialog's
-  `enctype` are the submitter's `formenctype`, else the form's (one the browser doesn't know is urlencoded, as it sends
-  it). A step's `form` may leave `enctype` out; one it says must be the read's.
-
-  **Every POST is marked; a POST form step isn't the owner's Chrome's.** The read marks every submit whose method is POST
-  (the submitter's `formmethod`, else the form's) to an https address, whatever it sends or holds: a multipart or
-  `text/plain` body, a password or file field, another charset. So KIFF sees the method that goes out, and it never lowers
-  a POST. One to an address that isn't https takes no mark, as any form's, and stays irreversible. A step that names a
-  `post` form is refused `form_post_hosted` before anything runs (guard.js `formRefusal`): no picture is taken, the
-  pointer never moves, no rule goes up and nothing is asked of the page. A POST's body is the write itself, and no
-  extension reads the body Chrome sends, so it can't be held to the read; the hosted browser holds both methods, so it
-  takes the step. A POST submit from a step that names no `form` runs as before: an irreversible submit the owner
-  approved on the Card, on the run's sites, never lowered (the owner's booking, cart and mail jobs).
+  **A POST step is held to its site.** A POST's body is the write itself, and no extension reads the body Chrome sends, so the
+  extension never says what's in it: the read says the site, KIFF asks the person with that site in its question, and the
+  extension lets the one page request go there and nowhere else (below). A step that names a POST whole names a mark that no
+  read here gives, and answers `form_mismatch` before anything runs. A POST submit from a step that names no `form` runs as
+  before: an irreversible submit the owner approved on the Card, on the run's sites, never lowered.
 
   **A form step whose form sends off the run's sites** is refused before its hold goes up, with the run's own refusal
-  (`site_not_listed`, `site_blocked`): the hold lets exactly the form's address through, and that address is never one
-  the run may reach.
+  (`site_not_listed`, `site_blocked`): the hold lets that form through, to an address that is never one the run may reach.
 
-  A step that says a `get` or `dialog` form is held to it four times, and anything else answers `form_mismatch`:
+  A step that says its form is held to it four times, and anything else answers `form_mismatch`:
   - **Before anything runs**, against the read (guard.js `mismatch`, the vector's `form_steps`). The step must be a click
-    on a control that submits, or Enter. Its `form` must be the read's mark: lower-case `get`, the same action, the
-    same `enctype` if it says one, and no other key.
-  - **At the submit itself**, in the page, against what the read saw. At each read the page keeps, for each marked
+    on a control that submits, or Enter. Its `form` must be the read's mark, key for key; a GET step may leave both `enctype` and
+    `fields` out. An empty `host` is never one a step can name.
+  - **At the submit itself**, in the page, against what the read saw. A form that says its site alone has to go to that site
+    still, whatever its fields hold by then. For a GET, at each read the page keeps, for each marked
     submit and only in the page, the entries it would send, built as the HTML standard builds a form's entry list but
     without firing the page's `formdata` event, so a read stays silent. A capture-phase listener on the window then reads
     the submit's own submitter and form. The submit is stopped before anything goes unless it has the same submitter,
@@ -1254,7 +1250,7 @@ down when the act answers; only the sends stay fenced. An act that submits, or o
     holds only the taf's own steps: a field the person types into or presses on is theirs from then on, a later step of
     the taf's sets its own pin again (a radio picked sets its whole group), and a click on a box or radio drops its pin.
     The field-kind check runs before the step (no hold goes up) and again at the submit, after the page's own click
-    listeners. The refusals before the act (a POST form named, a form sending off the run's sites) come after the
+    listeners. The refusal before the act (a form sending off the run's sites) comes after the
     owner's own checks, so a run that went on by itself still pauses for them first.
   - **At the request**, for any mark (runner.js `formHold`). The submit event alone isn't proof: a page's own
     `form.submit()` fires none, and a page's listener can stop the content script's. So while the act runs, three session
@@ -1270,11 +1266,14 @@ down when the act answers; only the sends stay fenced. An act that submits, or o
     what its script says, not what the mark says. A `dialog` mark is the one exception: its submit sends nothing, so
     every page stays held and it passes only when no page request was made. The tab's frames' pages are held too while the
     hold is up, and none is let through: a form sent into a frame (a `target` or a submitter's `formtarget` the page sets
-    after the click sets both to `_self`) sends nothing, and with no page request in the tab the step fails. The mark's action must be one the run's fence would open itself
+    after the click sets both to `_self`) sends nothing, and with no page request in the tab the step fails. For a site alone, the rules let through a page request to that exact
+    origin (scheme, host and port), by either method and to any address there, and the act's first page request must be one.
+    A request to another host, a name under it, another port or without encryption is stopped before it leaves. The mark's address must be one the run's fence would open itself
     (`refuseURL`), or the step is refused with the fence's own answer before anything runs.
-  - **While the act and its load run**, for a `get` mark. The send fence is up although the act submits, and two more
-    session rules hold the tab's pages to exactly the form's own host: no other host, and none of its subdomains. A page elsewhere
-    that the fence stops, or a send it stops to the run's sites or a payment host, fails the step. A tracker's beacon
+  - **While the act and its load run**, for a `get` mark or a site alone. The send fence is up although the act submits, and two
+    more session rules hold the tab's pages to exactly the form's own host: no other host, and none of its subdomains. A page
+    elsewhere that the fence stops, or a send it stops to the run's sites or a payment host, fails the step. So a page that takes
+    the form at its submit and posts it by its own script sends nothing: what's let through is the form's own page request. A tracker's beacon
     doesn't.
 
   **A redirect faster than the hold's take-down:** taking the rules out is a promise, and a server's redirect of the
@@ -1282,7 +1281,7 @@ down when the act answers; only the sends stay fenced. An act that submits, or o
   e2e run). Chrome stops it, and that stop isn't the page's doing: the hold keeps its address (`late`, only for that
   request), the send fence doesn't count it as the tab leaving the form's host, and once the hold is down the step loads
   it, as the server answered, with the fence still up. It's checked first (`lateLoad`): https with no user info, and for a
-  `get` mark exactly the form's own host, as the fence holds the tab. Anything else is never asked for, and the step fails
+  `get` mark or a site alone exactly the form's own host, as the fence holds the tab. Anything else is never asked for, and the step fails
   `form_mismatch`. Any other page stopped, at any time, still fails the step.
 
   **What it costs:** a search page that answers by its own script, with no page load, fails a step that says `form`. The

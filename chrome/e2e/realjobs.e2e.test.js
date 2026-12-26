@@ -224,8 +224,8 @@ test("purchase test, card on the page: the cart fills, the checkout reads, and n
 
 // Cash on delivery: no card on the page, so nothing the page can't rename proves the click pays (the owner's rulings of 5 Dec:
 // a payment is judged by what the click does, never by words). The order button is a submit whose effect isn't proved, so it
-// stays held to exactly what was approved: the read marks it as submitting and names the form it sends; a step that doesn't
-// say so, or names another form (the Card's booking form, say), is refused in the tab before anything leaves. Where the page
+// stays held to exactly what was approved: the read marks it as submitting and says the site it goes to; a step that doesn't
+// say so, or says another form (the Card's booking form, say), is refused in the tab before anything leaves. Where the page
 // does declare the order (schema.org Order), it's a payment in any language, and the taf never clicks it.
 for (const [lang, path, label] of [["fr", "/fr/commande", "Valider la commande"], ["ja", "/ja/order", "注文を確定する"], ["ar", "/ar/order", "تأكيد الطلب"], ["th", "/th/order", "ยืนยันคำสั่งซื้อ"]]) {
   test(`purchase test, cash on delivery (${lang}): "${label}" is held to the exact form approved, whatever its words`, { skip }, async () => {
@@ -234,7 +234,7 @@ for (const [lang, path, label] of [["fr", "/fr/commande", "Valider la commande"]
     const p = await open(run, "shop.test", path);
     const place = the(p, label, "controls");
     assert.equal(place.submits, true, "the read says it submits: " + JSON.stringify(place));
-    assert.deepEqual(place.form, { method: "post", action: h.sites.url("shop.test", "/paid"), enctype: "application/x-www-form-urlencoded" }, "and what it sends");
+    assert.deepEqual(place.form, { host: new URL(h.sites.url("shop.test")).origin }, "and the site it goes to");
     const unsaid = await act(run, p, { kind: "click", ref: place.ref, label: place.label });
     assert.equal(unsaid.ok, false);
     assert.ok(["label_mismatch", "payment_step"].includes(unsaid.error.code), JSON.stringify(unsaid.error));

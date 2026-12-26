@@ -1,7 +1,7 @@
 // Real jobs, batch 28: each submit the read can't say is refused by the read itself, before the button is pressed, and not
 // only by the hold at the submit: the page's own click listener on that button pings the site at once, and the ping never
 // comes. An image button, a form-associated element of the page's own and a field that sends its writing direction
-// (`dirname`) are each held so; a form with a file field takes no mark at all, so a step naming one is refused. Then two that go: an output and a named fieldset send nothing beside the fields,
+// (`dirname`) are each held so; a form with a file field says its site alone, so a step that says it sends a GET is refused. Then two that go: an output and a named fieldset send nothing beside the fields,
 // and of two named buttons, only the one pressed sends its value. Each checks the extension's own half, whatever planque sent.
 
 import { test, before, after } from "node:test";
@@ -143,14 +143,14 @@ test("an element of the page's own that joins the form: refused before the press
   await held("rating", "/review", [["Review", "Lovely tea"]], "Send the review", "/rate");
 });
 
-test("a file field, even left empty: the read gives its form no mark, and a step that names one anyway is refused before the press", { skip }, async () => {
+test("a file field, even left empty: the read says its form's site alone, and a step that says it sends a GET is refused before the press", { skip }, async () => {
   const run = newRun("returns");
   asked.length = 0;
   let p = await open(run, "/returns");
   p = await fill(run, p, "Order number", "A-1042");
   const b = the(p, "Start the return", "controls");
   assert.equal(b.submits, true);
-  assert.equal(b.form, undefined, "a form with a file field was marked");
+  assert.deepEqual(b.form, { host: new URL(h.sites.url("shop.test")).origin }, "a form with a file field was marked as a search");
   const r = await act(run, p, { kind: "click", ref: b.ref, label: b.label, submits: true, form: { method: "get", action: h.sites.url("shop.test", "/claim") } });
   assert.equal(r.ok, false, "a step naming a mark the read never gave was let go");
   assert.equal(r.error.code, "form_mismatch");

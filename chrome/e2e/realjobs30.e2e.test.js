@@ -182,13 +182,13 @@ test("a submit the page's own script takes over with a POST fetch is fenced: for
   assert.deepEqual(asked.filter((x) => !x.startsWith("GET shop.test /keywords")), []);
 });
 
-test("a form with only a date-and-time and a week field has no shown field, so its button takes no mark", { skip }, async () => {
+test("a form with only a date-and-time and a week field has no shown field, so its button says its site alone", { skip }, async () => {
   const run = newRun("visit");
   asked.length = 0;
   const p = await open(run, "/visits");
   const b = the(p, "Book the visit", "controls");
   assert.equal(b.submits, true);
-  assert.equal(b.form, undefined, "a form with no shown field was marked");
+  assert.deepEqual(b.form, { host: new URL(h.sites.url("shop.test")).origin }, "a form with no shown field was marked as a search");
 });
 
 test("a contenteditable box isn't offered as a field, and the form sends only its own entries", { skip }, async () => {

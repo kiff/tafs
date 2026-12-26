@@ -309,7 +309,7 @@ const GROWS = (body) => page("A form that grows", `<h1>A form that grows</h1><p 
 /** Search and note forms (row 5, `form`): a GET and a POST a page sends as they say; a GET whose own script sends a POST instead on
  * submit; one whose script takes the search to another of the run's sites; and a GET and a POST whose script calls form.submit()
  * to another path of this site, which fires no submit event. Two show nothing to type in by the time they send: an unsubscribe of
- * only a button and hidden fields, which takes no mark, and a search whose own script hides its only field at the click. */
+ * only a button and hidden fields, which says its site alone, and a search whose own script hides its only field at the click. */
 const SEARCH_FORMS = (port) => page("Find", `<h1>Find</h1>
 <form id="g" action="/results"><label for="q">Find</label><input id="q" name="q"><button>Look</button></form>
 <form id="s" action="/results"><label for="q2">Find too</label><input id="q2" name="q"><button>Look too</button></form>

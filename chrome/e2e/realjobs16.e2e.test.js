@@ -120,7 +120,7 @@ test("a booking form that says novalidate: the same values go, and the shop deci
   assert.deepEqual(got("/booked"), ["GET shop.test /booked?day=2026-12-01&people=12"]);
 });
 
-test("a return with a photo field: the order number is typed, the file is never attached, and the form is never sent", { skip }, async () => {
+test("a return with a photo field: the order number is typed, the file is never attached, and the return goes to its site once", { skip }, async () => {
   const run = newRun("returns");
   asked.length = 0;
   let p = await open(run, "/returns");
@@ -131,10 +131,10 @@ test("a return with a photo field: the order number is typed, the file is never 
   const photo = (p.fields || []).find((e) => e.label === "Photo of the item");
   const s = the(p, "Send the return", "controls");
   r = await act(run, p, { kind: "click", ref: s.ref, label: s.label, submits: true, form: s.form });
-  assert.equal(r.ok, false, JSON.stringify(r).slice(0, 300));
-  assert.equal(r.error.code, "form_post_hosted");
+  assert.deepEqual(s.form, { host: new URL(h.sites.url("shop.test")).origin }, "the read says the site it goes to");
+  assert.equal(r.ok, true, JSON.stringify(r.error));
   assert.equal(photo, undefined, "the file field isn't one a step can name");
-  assert.deepEqual(got("/return"), [], "the shop got no return");
+  assert.deepEqual(got("/return"), ["POST shop.test /return"], "the shop got the return, once");
 });
 
 test("a dialog's Close only closes it: said as the dialog's submit, nothing is sent; said as a plain click, it's refused", { skip }, async () => {
