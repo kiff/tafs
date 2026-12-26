@@ -84,7 +84,7 @@ describe("Install line B, removed", () => {
       if (v === undefined) delete process.env.TAFS_INSTALL_LINE_B; else process.env.TAFS_INSTALL_LINE_B = v;
       const w = await world();
       const r = await w.install();
-      expect(r, `switch ${v}`).toEqual({ taf: "Refunds", version: 2, installed: false, say: "Open Refunds in tafs to finish installing version 2." });
+      expect(r, `switch ${v}`).toEqual({ taf: "Refunds", taf_id: JOB, version: 2, installed: false, next: expect.stringContaining("its yes is on that card") });
       expect(w.live()).toBe(1);
       expect(w.pushed).toEqual([]);
       expect(w.agents.calls.filter((c) => c.startsWith("switchVersion"))).toEqual([]);
