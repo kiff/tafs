@@ -679,3 +679,8 @@ A held call and its answer already arrive this way (`hold_id`, `answered`). The 
 what the kind names, with its own session, so a person who may not see the taf learns nothing from
 the push. The same change is told at most once every few seconds. While the app is open it also reads
 again when it comes to the front, which covers a push that came late or not at all.
+
+Coach isn't in Home's list, so on iPhone and iPad a `taf` or `taf_chat` naming Coach's own id reads
+Coach's chat again where it has been read, and the dial of each change card waiting there: a card
+answered on another device loses its buttons at once. The brief is asked with `can=ran_out`, as
+Home is, so its last line counts the questions that ran out.

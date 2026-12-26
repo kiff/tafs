@@ -1,0 +1,1 @@
+- **iPhone and iPad:** a card answered in Coach's chat on another device loses its buttons here at once, as on other tafs' chats; and the brief's last line counts the questions that weren't answered in time, so it never says "Nothing else." over a list in Needs you that shows some ([approvals.md](../docs/approvals.md#live-updates)).
