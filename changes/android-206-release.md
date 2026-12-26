@@ -1,1 +1,1 @@
-- Android 206 (1.106.0): a card you approve is headed by what its taf is for; a question only you can answer opens a box to type in at once; a chat left open shows new messages by itself; Approve waits until all of a card's lines are on screen.
+- Android 206 (1.106.0): a card you approve is headed by what its taf is for; a question only you can answer opens a box to type in at once; a chat left open shows new messages by itself; Approve waits until all of a card's lines have loaded.

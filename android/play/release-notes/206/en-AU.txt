@@ -2,4 +2,4 @@ New:
 • A card you approve is headed by what its taf is for.
 • A question only you can answer opens a box to type in at once.
 • A chat left open shows new messages by itself.
-• Approve waits until all of a card's lines are on screen.
+• Approve waits until all of a card's lines have loaded.
