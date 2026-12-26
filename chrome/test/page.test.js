@@ -116,7 +116,7 @@ test("a mail page read for Coach keeps passwords, codes and typed values out, as
   const all = JSON.stringify(read);
   for (const secret of ["hunter22", "hunter33", "hunter44", "hunter55", "987654", "482913", "secret-token"]) assert.ok(!all.includes(secret), secret);
   const byLabel = Object.fromEntries(read.fields.map((f) => [f.label, f]));
-  assert.deepEqual(byLabel.Password, { ref: "f2", label: "Password", kind: "password", masked: true });
+  assert.deepEqual(byLabel.Password, { ref: "f2", label: "Password", kind: "password", masked: true, form: { host: "https://mail.google.com" } });
   assert.equal(byLabel.Code.value, undefined, "a one-time code field is never read");
   await page.close();
 });
@@ -150,8 +150,8 @@ test("a read names fields, controls and links by ref, and masks every secret", {
   assert.match(read.text, /api_key=\[masked\]/);
   const byLabel = Object.fromEntries(read.fields.map((f) => [f.label, f]));
   // An email field holds the person's own details: a fill into it counts as submitting (guard.js `submitting`).
-  assert.deepEqual(byLabel.Email, { ref: "f1", label: "Email", kind: "email", value: "ana@shop.example", personal: true });
-  assert.deepEqual(byLabel.Password, { ref: "f2", label: "Password", kind: "password", masked: true });
+  assert.deepEqual(byLabel.Email, { ref: "f1", label: "Email", kind: "email", value: "ana@shop.example", personal: true, form: { host: "https://shop.example" } });
+  assert.deepEqual(byLabel.Password, { ref: "f2", label: "Password", kind: "password", masked: true, form: { host: "https://shop.example" } });
   assert.equal(byLabel.Code.kind, "code");
   assert.equal(byLabel.Code.value, undefined, "a one-time code is never read");
   assert.ok(!JSON.stringify(read).includes("hunter22"));
@@ -788,12 +788,12 @@ test("a step that says what its form sends is held to it at the submit: a form t
   // The page's script turns the GET into a POST after the read: the act's form is the read's, so the submit is stopped.
   const read = await page.evaluate(() => TafsPage.read());
   const go = read.controls.find((c) => c.label === "Go");
-  assert.deepEqual(go.form, { method: "get", action: "https://shop.example/search", enctype: "application/x-www-form-urlencoded" });
+  assert.deepEqual(go.form, { method: "get", action: "https://shop.example/search" }, "no field with a name, so nothing but its address");
   await page.evaluate(() => document.forms.s.setAttribute("method", "post"));
   assert.deepEqual(await page.evaluate(([r, f, id]) => TafsPage.act({ kind: "click", ref: r, form: f }, id), [go.ref, go.form, read.read_id]), { ok: false, code: "form_mismatch" });
   // Enter sends its form as its default button does, the button's own formaction included, and its field's mark says so.
   const colour = (await page.evaluate(() => TafsPage.read())).fields.find((f) => f.label === "Colour");
-  assert.deepEqual(colour.form, { method: "get", action: "https://shop.example/filter", enctype: "application/x-www-form-urlencoded" });
+  assert.deepEqual(colour.form, { method: "get", action: "https://shop.example/filter" });
   assert.deepEqual(await act({ kind: "press", value: "Enter" }, "Colour"), { ok: true });
   // A disabled default button: the browser's Enter submits nothing, and neither does the taf's.
   assert.deepEqual(await act({ kind: "press", value: "Enter", form: undefined }, "Size"), { ok: true });
@@ -948,7 +948,7 @@ test("a typed Enter whose value the page rewrites at the submit is stopped; the 
   }
 });
 
-test("a GET is marked whatever its enctype, as the urlencoded query it sends; every POST is marked with the enctype it sends; a GET's other charset gets no mark", { skip: !playwright }, async () => {
+test("a GET says the urlencoded query it sends whatever its enctype, with its names; a POST, and a GET in another charset, say their site alone", { skip: !playwright }, async () => {
   const page = await openHTML(`<!doctype html><html><body>
 <form action="/a"><input name="q" aria-label="Plain"><button>A</button></form>
 <form action="/b" enctype="multipart/form-data"><input name="q" aria-label="Multi"><button>B</button></form>
@@ -964,21 +964,22 @@ test("a GET is marked whatever its enctype, as the urlencoded query it sends; ev
   const read = await page.evaluate(() => TafsPage.read());
   const mark = (label) => (read.controls.find((c) => c.label === label) || read.fields.find((f) => f.label === label) || {}).form;
   const U = "application/x-www-form-urlencoded";
-  assert.deepEqual(mark("A"), { method: "get", action: "https://shop.example/a", enctype: U });
-  assert.deepEqual(mark("B"), { method: "get", action: "https://shop.example/b", enctype: U }, "c5 on a GET: its entries go as a urlencoded query");
-  assert.deepEqual(mark("D"), { method: "get", action: "https://shop.example/d", enctype: U }, "a GET's formenctype changes nothing");
-  assert.deepEqual(mark("D2"), { method: "get", action: "https://shop.example/d", enctype: U });
-  assert.equal(mark("E"), undefined, "an accept-charset");
-  assert.deepEqual(mark("F"), { method: "get", action: "https://shop.example/f", enctype: U }, "an enctype the browser doesn't know is urlencoded");
-  assert.deepEqual(mark("C"), { method: "post", action: "https://shop.example/c", enctype: "text/plain" }, "a text/plain POST is marked, to be refused");
-  assert.deepEqual(mark("G"), { method: "post", action: "https://shop.example/g", enctype: "multipart/form-data" }, "a POST holding a password and a file is marked");
-  assert.deepEqual(mark("H"), { method: "post", action: "https://shop.example/h", enctype: "multipart/form-data" }, "the submitter's formmethod and formenctype");
-  assert.deepEqual(mark("Turned"), { method: "post", action: "https://shop.example/h", enctype: "multipart/form-data" }, "Enter in its field sends as its default button");
-  assert.deepEqual(mark("Outside"), { method: "post", action: "https://shop.example/o", enctype: U }, "a button outside its form, by form=");
-  assert.deepEqual(mark("Far"), { method: "post", action: "https://shop.example/o", enctype: U });
-  assert.equal(mark("I"), undefined, "a POST to plain http takes no mark, as any form's: it stays irreversible");
+  assert.deepEqual(mark("A"), { method: "get", action: "https://shop.example/a", enctype: U, fields: { q: 1 } });
+  assert.deepEqual(mark("B"), { method: "get", action: "https://shop.example/b", enctype: U, fields: { q: 1 } }, "c5 on a GET: its entries go as a urlencoded query");
+  assert.deepEqual(mark("D"), { method: "get", action: "https://shop.example/d", enctype: U, fields: { q: 1 } }, "a GET's formenctype changes nothing");
+  assert.deepEqual(mark("D2"), { method: "get", action: "https://shop.example/d", enctype: U, fields: { q: 1 } });
+  const SITE = { host: "https://shop.example" };
+  assert.deepEqual(mark("E"), SITE, "an accept-charset");
+  assert.deepEqual(mark("F"), { method: "get", action: "https://shop.example/f", enctype: U, fields: { q: 1 } }, "an enctype the browser doesn't know is urlencoded");
+  assert.deepEqual(mark("C"), SITE, "a text/plain POST");
+  assert.deepEqual(mark("G"), SITE, "a POST holding a password and a file");
+  assert.deepEqual(mark("H"), SITE, "the submitter's formmethod and formenctype");
+  assert.deepEqual(mark("Turned"), SITE, "Enter in its field sends as its default button");
+  assert.deepEqual(mark("Outside"), SITE, "a button outside its form, by form=");
+  assert.deepEqual(mark("Far"), SITE);
+  assert.deepEqual(mark("I"), { host: "" }, "a form to plain http: a site no step can name");
   await page.close();
-  // A page in another charset: a GET's bytes aren't UTF-8, so it's not marked; a POST still is.
+  // A page in another charset: a GET's bytes aren't UTF-8, so its names can't be said; its site can.
   const latin = await ctx.newPage();
   await latin.route("https://latin.example/**", (route) => route.fulfill({ status: 200, contentType: "text/html; charset=windows-1252", body: '<!doctype html><html><body><form action="/s"><input name="q" aria-label="Find"><button>Go</button></form><form action="/p" method="post"><input name="q" aria-label="Note"><button>Save</button></form></body></html>' }));
   await latin.goto("https://latin.example/");
@@ -986,8 +987,8 @@ test("a GET is marked whatever its enctype, as the urlencoded query it sends; ev
   await latin.addScriptTag({ content: SIGNS });
   await latin.addScriptTag({ content: PAGE });
   const there = await latin.evaluate(() => TafsPage.read());
-  assert.equal(there.controls.find((c) => c.label === "Go").form, undefined, "a windows-1252 page's GET");
-  assert.deepEqual(there.controls.find((c) => c.label === "Save").form, { method: "post", action: "https://latin.example/p", enctype: U });
+  assert.deepEqual(there.controls.find((c) => c.label === "Go").form, { host: "https://latin.example" }, "a windows-1252 page's GET");
+  assert.deepEqual(there.controls.find((c) => c.label === "Save").form, { host: "https://latin.example" });
   await latin.close();
 });
 
@@ -1094,9 +1095,8 @@ two</textarea><button name="go" value="t" formenctype="text/plain">T</button></f
   }
 });
 
-test("a POST step is refused form_post_hosted before its submit; a submit the read can't say is refused form_mismatch before it", { skip: !playwright }, async () => {
+test("a submit the read can't say is refused form_mismatch before it", { skip: !playwright }, async () => {
   const page = await openHTML(`<!doctype html><html><body>
-<form id="p" action="/save" method="post"><input name="q" aria-label="Note"><button>Save</button></form>
 <form id="i" action="/find"><input name="q" aria-label="Look"><input type="image" name="pic" alt="Find" title="Find" src="data:,"></form>
 <form id="f" action="/up"><input name="q" aria-label="Up"><input type="hidden" name="h" dirname="h.dir"><button>Send</button></form>
 </body></html>`);
@@ -1104,21 +1104,43 @@ test("a POST step is refused form_post_hosted before its submit; a submit the re
     window.__sent = [];
     for (const f of document.forms) f.addEventListener("submit", (e) => (e.preventDefault(), window.__sent.push(f.id)));
   });
-  const post = await formAct(page, { kind: "click", submits: true }, "Save");
-  assert.deepEqual(post.item.form, { method: "post", action: "https://shop.example/save", enctype: "application/x-www-form-urlencoded" }, "the read still says what it sends");
-  assert.deepEqual(post.exact, { ok: false, code: "form_post_hosted" });
-  assert.deepEqual(await post.answer(), { ok: false, code: "form_post_hosted" });
   const image = await formAct(page, { kind: "click", submits: true }, "Find");
-  assert.deepEqual(image.item.form, { method: "get", action: "https://shop.example/find", enctype: "application/x-www-form-urlencoded" });
+  assert.deepEqual(image.item.form, { method: "get", action: "https://shop.example/find", enctype: "application/x-www-form-urlencoded", fields: { q: 1, "pic.x": 1, "pic.y": 1 } });
   assert.deepEqual(await image.answer(), { ok: false, code: "form_mismatch" }, "an image button's click point counts");
   const dir = await formAct(page, { kind: "click", submits: true }, "Send");
-  assert.deepEqual(await dir.answer(), { ok: false, code: "form_mismatch" }, "a dirname");
   assert.deepEqual(await page.evaluate(() => window.__sent), [], "nothing submitted");
+  // What a dirname sends has no name here to say, so the form says its site alone, and is held to that.
+  assert.deepEqual(dir.item.form, { host: "https://shop.example" });
+  assert.deepEqual(await dir.answer(), { ok: true }, "a dirname");
+  assert.deepEqual(await page.evaluate(() => window.__sent), ["f"]);
   // Another read since: the address is the newer read's to say.
   const stale = await formAct(page, { kind: "click", submits: true }, "Send");
   await page.evaluate(() => TafsPage.read());
   assert.deepEqual(stale.exact.code, "form_mismatch");
   await page.close();
+});
+
+test("a form that says its site alone is held to that site at the submit, and to nothing else of it", { skip: !playwright }, async () => {
+  for (const [name, turn, answer, sent] of [
+    ["as it was read", () => {}, { ok: true }, ["p"]],
+    ["another address of the site", () => document.forms.p.setAttribute("action", "/elsewhere"), { ok: true }, ["p"]],
+    ["another site", () => document.forms.p.setAttribute("action", "https://pay.example/save"), { ok: false, code: "form_mismatch" }, []],
+    ["another port of the site", () => document.forms.p.setAttribute("action", "https://shop.example:8443/save"), { ok: false, code: "form_mismatch" }, []],
+    ["the site unencrypted", () => document.forms.p.setAttribute("action", "http://shop.example/save"), { ok: false, code: "form_mismatch" }, []],
+    ["the button's own address elsewhere", () => document.querySelector("button").setAttribute("formaction", "https://pay.example/save"), { ok: false, code: "form_mismatch" }, []],
+  ]) {
+    const page = await openHTML(`<!doctype html><html><body><form id="p" action="/save" method="post"><input name="q" aria-label="Note"><button>Save</button></form></body></html>`);
+    await page.evaluate(() => {
+      window.__sent = [];
+      document.forms.p.addEventListener("submit", (e) => (e.preventDefault(), window.__sent.push("p")));
+    });
+    const post = await formAct(page, { kind: "click", submits: true }, "Save");
+    assert.deepEqual(post.item.form, { host: "https://shop.example" });
+    await page.evaluate(turn);
+    assert.deepEqual(await post.answer(), answer, name);
+    assert.deepEqual(await page.evaluate(() => window.__sent), sent, name);
+    await page.close();
+  }
 });
 
 test("a submit input with no value sends Chrome's own label, so its step is refused before it; one with a value goes", { skip: !playwright }, async () => {
