@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "passkey बनाएँ",
   "pair.passkey_why_optional": "यह वैकल्पिक है। इसके बिना भी यह {device} आपके taf दिखाता है, और आप फ़ोन पर मंज़ूर करते हैं।",
   "pair.passkey_why_title": "इस {device} के लिए passkey बनाएँ",
+  "pair.phone.comes_to": "यह {device} आपके खाते में जुड़ेगा: {account}।",
   "pair.refused_key_registered": "आपका फ़ोन कहता है कि यह {device} आपके खाते से पहले ही जुड़ा है। नया कोड दिखाएँ और फिर स्कैन करें।",
   "pair.refused_other": "आपका फ़ोन इस {device} को जोड़ नहीं सका। नया कोड दिखाएँ और फिर स्कैन करें।",
   "pair.refused_title": "आपके फ़ोन ने इस {device} को नहीं जोड़ा",

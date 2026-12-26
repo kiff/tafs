@@ -88,7 +88,7 @@
   "approval.nothing_approved_request_kept_approve": "Nič sa neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť.",
   "approval.on_my_phone": "Schváliť v mojom telefóne",
   "approval.open_settings": "Otvoriť nastavenia",
-  "approval.phone_signed_out": "V zariadení {device} ste odhlásení z tafs. Prihláste sa tam znova a potom požiadajte znova.",
+  "approval.phone_signed_out": "Telefón „{device}“ je odhlásený. Prihláste sa tam znova a potom požiadajte znova.",
   "approval.phone_signed_out_unnamed": "Vo vašom telefóne ste odhlásení z tafs. Prihláste sa tam znova a potom požiadajte znova.",
   "approval.prompt.approve_on_kiff": "Schváliť v KIFF",
   "approval.ready_approve": "Tento {device} je pripravený schvaľovať cez {either}.",

@@ -9876,7 +9876,7 @@ final class AppModel: ObservableObject {
     /// Whether the owner answered this card on this phone.
     func isAnswered(_ c: SetupComponent) -> Bool { answered.contains(cardRef(c.id)) }
 
-    /// A message that didn't reach Setup: it stays in the thread, with why, to send
+    /// A message that didn't reach Coach: it stays in the thread, with why, to send
     /// again (kiff/tafs#58). Never lost to a failed send.
     struct UnsentMessage: Identifiable, Equatable {
         let id = UUID()

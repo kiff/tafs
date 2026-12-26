@@ -1979,7 +1979,7 @@ final class SetupTests: XCTestCase {
         StubProtocol.responses["POST /v1/tafs/taf-setup/components/which/answer"] = (503, #"{"error":"agents is down"}"#)
         await model.answer(which, "live")
         XCTAssertFalse(model.isAnswered(which), "the card can be answered again")
-        XCTAssertEqual(model.cardNotes["which"], "Your answer didn't reach Setup. Tap it again.")
+        XCTAssertEqual(model.cardNotes["which"], "Your answer didn't reach Coach. Tap it again.")
         XCTAssertTrue(model.setupUnsent.isEmpty, "never a message")
         XCTAssertTrue(sent("POST", "cloud.test", "/v1/tafs/taf-setup/messages").isEmpty)
 

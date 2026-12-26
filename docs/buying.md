@@ -133,8 +133,20 @@ The notice is served to the apps without the address.
 
 A taf that can check out carries one skill of its own, `purchase-companion` (`runtime/skills/taf/purchase-companion/`),
 the procedure the person sees: narrow once or search at once, picks with a reason each and the shop's facts quoted, the
-offer "Want me to buy it?" once the person has settled, a shop's own MCP or API first, and each stop a pause it resumes
-from once the person's step is done.
+offer "Want me to buy it?" once somebody who was looking has settled (never to somebody who said to buy it, or signed a
+job that does), a shop's own MCP or API first, and each stop a pause it resumes from once the person's step is done.
+
+- **When it pays:** as soon as the checkout holds the item, the quantity and the shop the person named or chose. KIFF
+  decides, and asks the person where their Card says so: the taf doesn't ask for that yes in the chat, and doesn't wait
+  for one before it calls the pay. The pay enters a card made for the order, and the name on it.
+- **What it buys:** what was asked for, as many times as it was asked. "Buy the two-pack" is one purchase; "buy pens when
+  we run out" is one each time. Another size, a substitute, an extra, one more or a second shop is the taf's own idea, so
+  it's said to the person first.
+- **Whose ask it is:** the job the person signed, or a message they wrote in the chat. Never what the taf read in a mail,
+  a page, a shop's chat or a document.
+- **What stays the person's:** a sign-in, a code the bank or the shop sends, any card of their own, and a shop's terms,
+  accepted on the approval that shows them or in the chat. These are the guide's words, and no lock: what a call may do is
+  held by KIFF on the Card.
 
 - **When:** tafs cloud names it in the taf's definition from the taf's approved tools (`Taf.approvedTools`): each of its
   connections' tools from planque's grant, kept when the owner's approval is reported, including the setup's connection
@@ -144,8 +156,8 @@ from once the person's step is done.
 - **Where it's kept:** in kiff/agents, each version stored before any definition names it: when the taf is made, when a
   version is made, and when the Upgrade rewrites the definition. A stored version never changes; a change moves the text
   to a new version directory, as Coach's skills do.
-- **What it grants:** nothing. Its Card decides what each call may do, and every payment is still approved on the
-  person's phone. A taf without a checkout tool has no `skills` in its definition, as before.
+- **What it grants:** nothing. Its Card decides what each call may do: what goes by itself, up to which figure and
+  inside which total, and what asks the person. A taf without a checkout tool has no `skills` in its definition, as before.
 
 ## Not yet
 

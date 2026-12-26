@@ -227,6 +227,7 @@ describe("consent A for voice calls", () => {
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({ on: true, consent: null, version_in_force: VOICE_CONSENT_VERSION, words: { lang: "fr", version: VOICE_CONSENT_VERSION, title: VOICE_CONSENT.fr!.title } });
     expect(r.body.words.sha256).toBe(voiceConsentWords("fr").sha256);
+    contract("voice-consent", "GET /v1/me/voice in French: live calls are on for the account, no consent yet, and the words it's asked in.", r.body);
     expect((await w.call("GET", "/v1/me/voice", { token: "ana", language: "pt-BR" })).body.words.lang).toBe("pt-BR");
     expect((await w.call("GET", "/v1/me/voice", { token: "ana", language: "xx" })).body.words.lang).toBe("en");
   });

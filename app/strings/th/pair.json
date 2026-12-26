@@ -16,6 +16,7 @@
   "pair.passkey_why_go": "สร้างพาสคีย์",
   "pair.passkey_why_optional": "ไม่บังคับ หากไม่มี {device}เครื่องนี้ยังแสดง taf ของคุณ และคุณอนุมัติบนโทรศัพท์",
   "pair.passkey_why_title": "สร้างพาสคีย์สำหรับ{device}เครื่องนี้",
+  "pair.phone.comes_to": "{device}เครื่องนี้จะเข้าบัญชีของคุณ: {account}",
   "pair.refused_key_registered": "โทรศัพท์ของคุณบอกว่า{device}เครื่องนี้จับคู่กับบัญชีของคุณแล้ว แสดงรหัสใหม่แล้วสแกนอีกครั้ง",
   "pair.refused_other": "โทรศัพท์ของคุณเพิ่ม{device}เครื่องนี้ไม่ได้ แสดงรหัสใหม่แล้วสแกนอีกครั้ง",
   "pair.refused_title": "โทรศัพท์ของคุณไม่ได้เพิ่ม{device}เครื่องนี้",

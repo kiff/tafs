@@ -378,7 +378,7 @@ export function chromeLine(chromes: AccountChromes | undefined): string[] {
 export function browserLine(browser: AccountBrowser | undefined): string[] {
   if (!browser) return [];
   return [browser.pay
-    ? `${HOSTED_BROWSER_OFFERED}; it pays, each pay held for the owner`
+    ? `${HOSTED_BROWSER_OFFERED}; it pays`
     : `${HOSTED_BROWSER_OFFERED}; paying off: it never pays (no browse_pay)`];
 }
 

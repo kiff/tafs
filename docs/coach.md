@@ -1035,13 +1035,14 @@ names its seller and whether it delivers (`a-browser-taf@18`). A job that compar
 `browse_product` beside its page reads, in the hosted browser only: planque offers it only when a request names it,
 and it keeps a product page's own facts for the taf's picks (`a-browser-taf@31`). A taf that pays has its pay granted with KIFF's
 purchase rule: money opened, asked each time unless the owner gave limits for buying within them,
-the owner's categories and limits in minor units, and never a sum, since a pay declares no amount
-(`a-browser-taf@19`). Its Card's total is KIFF's count, never a count of 0, since
+the owner's categories and limits in minor units, and never a sum, since a pay declares no amount.
+Its Card's total is KIFF's count, never a count of 0, since
 every purchase asking is the purchase rule's mode.
 Each of a pay's limits is in its rules, and on its Card.
-A pay's ways are part of packing the taf: Coach puts on the pay's rule the ways the job's shops need (`a-browser-taf@37`),
-and the person sees them on the Card they sign. A rule with no ways signs nothing, since a pay with none is refused at its
-first purchase, and Coach hears to pick them, never to ask (`pay_ways`). A streamed message's log line names the skills its run started with, as name@version, so a
+A taf pays one way today: a card made for the order, entered on the shop's page (`card_on_page`). Coach's page says so as
+a fact, with nothing to pick and nothing to say of it (`a-browser-taf@39`), and the person sees it on the Card they sign. A rule
+with no ways signs nothing, since a pay with none is refused at its first purchase, and Coach hears what to put, never to ask
+(`pay_ways`). Whether a purchase asks isn't on that page: the chat's own purchase line says it, from what KIFF answers. A streamed message's log line names the skills its run started with, as name@version, so a
 run shows which skills wrote its cards. A browser taf gets the product read whenever its job reports products with their
 prices, a search too, and Coach never asks
 planque for a browser grant's catalog, which it doesn't have: its tools are the ones its request named (`a-browser-taf@34`;
@@ -1603,8 +1604,7 @@ way, only when the start's `[tafs connections]` has a Chrome line ("- Chrome: pa
 paired Chromes (`chromes` in its connections answer, while the owner's own Chrome is offered), so
 Coach never offers a taf in Chrome while it's off. Likewise a Hosted browser line, while planque's hosted
 browser is offered to the account (`browser: {pay}` in its connections answer): "- Hosted browser: offered;
-paying off: it never pays (no browse_pay)", or "it pays, each pay held for the
-owner"; anything but `pay: true` reads as paying off. Where planque offers no browser at all,
+paying off: it never pays (no browse_pay)", or "it pays"; anything but `pay: true` reads as paying off. Where planque offers no browser at all,
 the start says so (`noBrowserLine`). How a purchase goes is a chat's fact, always said and said again when it changes, in a chat
 already open too (`purchaseLine`): that each asks, or in which currencies one may go by itself, which KIFF alone decides
 (`card_pays` of `purchases` in its `/v1/me`; absent, each asks). So Coach never promises what the account can't have. `a-browser-taf@8` reads it: a taf on websites runs
