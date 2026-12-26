@@ -6889,7 +6889,19 @@ final class AppModel: ObservableObject {
     /// has none to confirm: its install is `…/live`'s for a version with no Card draft, the
     /// approval key signing the POST behind Face ID (tafs cloud ignores it on a plain tap).
     @discardableResult
-    func installTrial(_ tafID: UUID) async -> Bool {
+    /// The open try's Card as KIFF holds it now, for the install's own question: what its yes signs is drawn there. Nil for a
+    /// try with no Card, or one that can't be read.
+    func trialInstallDraft(_ tafID: UUID) async -> KIFFClient.AgentDraft? {
+        guard mode == .kiff, let tenant = kiffTenant, let open = openTrials[tafID], !open.isCardless else { return nil }
+        let gen = accountGeneration
+        kiff.tenant = tenant
+        guard let draft = try? await kiff.draft(id: open.draft), gen == accountGeneration else { return nil }
+        return draft
+    }
+
+    /// `shownDraft`: the version of the try's Card that the install's question drew (`trialInstallDraft`). Its yes signs that
+    /// version alone: one that moved since, or a question that drew none, signs nothing and says so.
+    func installTrial(_ tafID: UUID, shownDraft: String? = nil) async -> Bool {
         guard mode == .kiff, let tenant = kiffTenant, let c = cloudTaf(for: tafID), let taf = taf(tafID),
               let open = openTrials[tafID] else { return false }
         // A view-only session installs no trial: nothing is asked or sent, and it says why.
@@ -6921,6 +6933,11 @@ final class AppModel: ObservableObject {
                 let draft = try await kiff.draft(id: open.draft)
                 guard gen == accountGeneration else { return false }
                 if !draft.confirmed {
+                    // Only the version its question drew: one that moved since, or none drawn, signs nothing.
+                    guard draft.version == shownDraft else {
+                        trialErrors[tafID] = Words.Version.outOfDateCard
+                        return false
+                    }
                     // A job signed with it that can't be drawn: nothing signed unread, and the try says why.
                     if draft.jobUnshown {
                         trialErrors[tafID] = Words.Approval.askCantApproveHere

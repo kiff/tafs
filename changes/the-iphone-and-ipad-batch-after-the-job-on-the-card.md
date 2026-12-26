@@ -1,0 +1,1 @@
+- **iPhone, iPad and the App Store's Mac app:** Install after a try with a Card of its own asks on a sheet that draws that Card as KIFF holds it, with the taf's job, and its Face ID signs that very version: one that changed since it was drawn signs nothing and says so ([approvals.md](../docs/approvals.md)).
