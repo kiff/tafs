@@ -635,8 +635,9 @@ things (`runtime/src/cloud/approval.ts`):
   tafs. A limit whose figure is theirs in digits carries its words the same way, so a rule that asks past "never more than
   €410 a day" is read beside those words. Words they didn't type, or too many of them, are left out; a limit with no
   figure of theirs is then Coach's suggestion. A tool is marked by Coach
-  (`suggested` on its rule), and by tafs cloud where Coach gave no words they typed for it: neither with the tool nor with a
-  limit of it, since who says how much a tool may do has asked for that tool. It's a label only: signing it is a yes like any other, and nothing is refused for it. Where
+  (`suggested` on its rule), and by tafs cloud where Coach gave with it no words that they typed. A limit's words count for
+  the limit alone: the same ones can stand behind two tools, and only one of them was asked for. It's a label only: signing
+  it is a yes like any other, and nothing is refused for it. Where
   KIFF writes the Card from the rules, its own line on the approval says so, by the tool's title and in the person's language,
   and it takes no yes on a Card before it was told: the notice stays Coach's sentence alone (`servedNotice`).
   Rules in the shape from before that have no such line, so each is a line of its own after Coach's sentence, "Coach's
