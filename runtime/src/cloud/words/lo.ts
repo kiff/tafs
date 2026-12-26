@@ -367,4 +367,9 @@ export const lo: Partial<Words> = {
   dial_ask_coach_words: "ຂໍໃຫ້ Coach ກຳນົດສິ່ງທີ່ມັນເຮັດ",
   dial_ask: "ຖາມ",
   dial_step: (n: number) => `ຂັ້ນຕອນ ${n}`,
+  // The Record by its tab's own name (record.title): its counts, its search and a door's concern.
+  counted_line: (n) => "ຈາກບັນທຶກ — " + ([[n.sent, "ສຳເລັດ"], [n.held, "ລໍຖ້າທ່ານ"], [n.refused, "ຖືກປະຕິເສດ"], [n.failed, "ລົ້ມເຫຼວ"], [n.unknown, "ສົ່ງແລ້ວ, ບໍ່ຮູ້ຜົນ"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  record_none: (q: string) => `ບໍ່ມີຫຍັງໃນບັນທຶກທີ່ກົງກັບ "${q}"`,
+  record_changed: "ບັນທຶກປ່ຽນໄປໃນລະຫວ່າງນີ້. ຄົ້ນຫາອີກຄັ້ງເພື່ອເບິ່ງອັນໃໝ່ສຸດ.",
+  door_concern_record: "ບັນທຶກສະແດງການເອີ້ນທີ່ບໍ່ຜ່ານ ຫຼື ທີ່ບໍ່ຮູ້ຜົນ",
 };

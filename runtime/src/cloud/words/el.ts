@@ -367,4 +367,9 @@ export const el: Partial<Words> = {
   dial_ask_coach_words: "Ζήτα από τον Coach να ορίσει τι κάνει",
   dial_ask: "Ρώτα",
   dial_step: (n: number) => `Βήμα ${n}`,
+  // The Record by its tab's own name (record.title): its counts, its search and a door's concern.
+  counted_line: (n) => "Από το Ιστορικό — " + ([[n.sent, "έγινε"], [n.held, "σε περιμένει"], [n.refused, "απορρίφθηκε"], [n.failed, "απέτυχε"], [n.unknown, "στάλθηκε, άγνωστο αποτέλεσμα"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  record_none: (q: string) => `Τίποτα στο Ιστορικό δεν ταιριάζει με «${q}»`,
+  record_changed: "Το Ιστορικό άλλαξε στο μεταξύ. Ψάξε ξανά για να δεις τα νεότερα.",
+  door_concern_record: "το Ιστορικό δείχνει μια κλήση που δεν πέρασε ή της οποίας το αποτέλεσμα είναι άγνωστο",
 };
