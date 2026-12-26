@@ -88,8 +88,9 @@ class PlayStatus(unittest.TestCase):
         # Wear 0.4.0 read "completed" on wear:production for four days while Google reviewed it, then rejected it.
         kept = p.read, p.states, p.read_subscriptions
         try:
-            p.read = lambda token: ([{"track": "wear:production", "releases": [{"name": "0.4.0", "status": "completed", "versionCodes": ["400000005"]}]}], [])
-            p.states = lambda token: ["production: 1.105.0 · RELEASE_LIFECYCLE_STATE_APPROVED", "wear:production: 0.4.0 · RELEASE_LIFECYCLE_STATE_IN_REVIEW"]
+            asked = []
+            p.read = lambda token: asked.append("the edit") or ([{"track": "wear:production", "releases": [{"name": "0.4.0", "status": "completed", "versionCodes": ["400000005"]}]}], [])
+            p.states = lambda token: asked.append("the states") or ["production: 1.105.0 · RELEASE_LIFECYCLE_STATE_APPROVED", "wear:production: 0.4.0 · RELEASE_LIFECYCLE_STATE_IN_REVIEW"]
             p.read_subscriptions = lambda token: ["subscription: x"]
             self.assertEqual([
                 "wear:production: 0.4.0 · completed · 400000005",
@@ -98,6 +99,7 @@ class PlayStatus(unittest.TestCase):
                 "listing: 0 languages: -",
                 "subscription: x",
             ], p.board("tok"))
+            self.assertEqual(["the states", "the edit"], asked)
             # A refused read of the states says so, and the rest of the board stands.
 
             def refused(token):
