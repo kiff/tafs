@@ -368,9 +368,10 @@ interface AlertBody {
   /**
    * KIFF's word, from the operation's owner-approved profile, whether the held call moves money (`money_out`) and whether it
    * may wait to be read with others (`can_wait`: true only for a read, a draft, a write or bookkeeping; false when it moves
-   * money or sends outside the company). Each is left out when KIFF can't tell.
+   * money or sends outside the company). Each is left out when KIFF can't tell. `title` is what people call the call's tool,
+   * never the name its person signed, which can hold an account's.
    */
-  hold?: { id?: unknown; expires_at?: unknown; money_out?: unknown; can_wait?: unknown } | null;
+  hold?: { id?: unknown; expires_at?: unknown; title?: unknown; money_out?: unknown; can_wait?: unknown } | null;
   /** On an ask's alert: its id, KIFF's id for the phone it waits on, and the person (their sign-in subject). */
   ask?: { id?: unknown; phone?: unknown; subject?: unknown; expires_at?: unknown } | null;
   /** On a pack request's alerts: the request, who asked (their sign-in subject) and an admin's note. */
@@ -576,14 +577,16 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
 
 function heldNotification(body: AlertBody, holdID: string, now: Date, lang: Lang = "en"): Notification {
   const w = wordsIn(lang);
-  const action = typeof body.action === "string" && body.action ? body.action.replace(/[_.]+/g, " ") : w.push_a_call;
+  // Never KIFF's `action`, the tool's name there ("outlook_create_draft_ab12"): Android shows this line as it comes.
+  const title = body.hold?.title;
+  const call = typeof title === "string" && title.trim() ? title.trim() : w.push_a_call;
   const expires = typeof body.hold?.expires_at === "string" ? new Date(body.hold.expires_at) : undefined;
   return {
     preference: "needs_you",
     kind: "alert",
     payload: {
       aps: {
-        alert: { title: w.push_held_title, body: w.push_held_body(capitalize(action)) },
+        alert: { title: w.push_held_title, body: w.push_held_body(call) },
         "thread-id": "held",
         // Approve and Refuse on the notification (kiff/tafs#210, part 2).
         category: "hold",
