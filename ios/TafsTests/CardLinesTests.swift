@@ -45,6 +45,51 @@ final class CardLinesTests: XCTestCase {
         XCTAssertEqual(try draft("[\(good)]").mayDo?.lines.count, 1)
     }
 
+    /// The owner's shorter card (design/card-before-the-yes): a line KIFF folds goes under Details on the same card, word for
+    /// word, with the names of the categories drawn on top; were every line folded, none is.
+    func testWhatKIFFFoldsGoesUnderDetailsAndNothingSignedIsLeftOut() throws {
+        let d = try XCTUnwrap(draft(#"""
+        [{"group":"goes_ahead","category":"read","words":"Read in Outlook"},
+         {"group":"cant","category":"unclear","words":"If it can't tell what a step would do, it doesn't do it.","folded":true},
+         {"group":"cant","category":"closed","words":"It can't send, change or share anything.","folded":"yes"}]
+        """#).mayDo)
+        let layout = d.layout()
+        XCTAssertEqual(layout.top.map(\.0), [.goesAhead, .cant])
+        XCTAssertEqual(layout.top.flatMap(\.1).map(\.words), ["Read in Outlook", "It can't send, change or share anything."],
+                       "only true folds: another value keeps a line on top")
+        XCTAssertEqual(layout.folded, ["If it can't tell what a step would do, it doesn't do it."])
+        XCTAssertEqual(layout.categories, ["read"], "a name for what it may do, none for what it can't")
+        let all = try XCTUnwrap(draft(#"[{"group":"goes_ahead","category":"read","words":"Read in Outlook","folded":true}]"#).mayDo)
+        XCTAssertEqual(all.layout().top.flatMap(\.1).map(\.words), ["Read in Outlook"], "every line folded: none is")
+        XCTAssertEqual(all.layout().folded, [])
+    }
+
+    /// A line that buys, term by term (kiff/cloud#1028): each term on its own row, a folded one under Details; drawn whole where
+    /// a term doesn't read, or where the terms don't join to exactly the line signed.
+    func testALineThatBuysIsDrawnTermByTermOnlyWhereItsTermsAreTheLine() throws {
+        let line = "Buys up to €30 a purchase without asking you · to buy, it fills in and clicks on the shop's pages by itself"
+        func buys(_ terms: String) throws -> KIFFClient.AgentDraft.MayDoLines {
+            try XCTUnwrap(draft(#"[{"group":"goes_ahead","category":"money","words":"\#(line)","terms":\#(terms)}]"#).mayDo)
+        }
+        let good = #"[{"kind":"buys","words":"Buys up to €30 a purchase without asking you"},{"kind":"fills_in","words":"to buy, it fills in and clicks on the shop's pages by itself","folded":true}]"#
+        let split = try buys(good).layout()
+        XCTAssertEqual(split.top.flatMap(\.1).map(\.words), ["Buys up to €30 a purchase without asking you"])
+        XCTAssertEqual(split.folded, ["to buy, it fills in and clicks on the shop's pages by itself"], "how it buys, under Details")
+        XCTAssertEqual(try buys(good).lines.first?.terms.map(\.kind), ["buys", "fills_in"])
+        for bad in [#"[{"kind":"buys","words":"Buys up to €300 a purchase without asking you"},{"kind":"fills_in","words":"to buy, it fills in and clicks on the shop's pages by itself"}]"#,
+                    #"[{"kind":"buys","words":"Buys up to €30 a purchase without asking you"}]"#,
+                    #"[{"words":"Buys up to €30 a purchase without asking you"},{"kind":"fills_in","words":"to buy, it fills in and clicks on the shop's pages by itself"}]"#,
+                    #""a string""#] {
+            let whole = try buys(bad)
+            XCTAssertEqual(whole.lines.count, 1, "the line still reads")
+            XCTAssertEqual(whole.layout().top.flatMap(\.1).map(\.words), [line], "drawn whole: \(bad)")
+        }
+        let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/Views/MayDoLinesView.swift"), encoding: .utf8)
+        XCTAssertTrue(view.contains("ForEach(layout.top, id: \\.0) { group, ls in"), "the card draws the layout")
+        XCTAssertTrue(view.contains("ForEach(Array((layout.folded + names).enumerated()), id: \\.offset)"), "and Details on the same card")
+    }
+
     /// With picks, the preview is what's signed: the approval draws only its lines, never the un-picked draft's groups.
     func testTheApprovalDrawsOnlyWhatsSignedsLines() throws {
         let src = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent()
