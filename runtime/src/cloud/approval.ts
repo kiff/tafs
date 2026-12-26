@@ -3024,7 +3024,7 @@ export function handsOffRefusedLine(live: ReadonlyArray<{ id: string; name: stri
 }
 
 /** Said after it when the card also says when the taf works: the two are read together, each whole. */
-export const HANDS_OFF_NO_ROOM = "The card says when the taf works too, and these names are too long to be read whole beside it: name one taf, or ask the owner to give it a shorter name.";
+export const HANDS_OFF_NO_ROOM = "The card says when the taf works too, and these names are too long to be read whole beside it: name one taf, say what at_setup works on in fewer words or say no to it (runs: false), or ask the owner to give that taf a shorter name.";
 
 /** What Coach hears when a draft was put to a signature with another hand-off than its card names now. */
 export const HANDS_OFF_FIXED = "this draft was already put to the owner's approval with another hand-off, or with none, and a draft's hand-off doesn't change after that: draft the taf's Cards again and show an approval with the new draft and this hand-off.";
