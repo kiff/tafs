@@ -9945,7 +9945,36 @@ final class AppModel: ObservableObject {
     /// Coach's refusal for want of a plan, kept while it's Coach's line (`setupPlanPrompt`, kiff/tafs#2190).
     @Published var setupPlanNeeded: String?
     /// The drafts Setup's approvals name, read from KIFF so the owner sees the Cards.
-    @Published private(set) var setupDrafts: [String: KIFFClient.AgentDraft] = [:]
+    @Published private(set) var setupDrafts: [String: KIFFClient.AgentDraft] = [:] {
+        didSet { noteDraftsChanged(from: oldValue) }
+    }
+
+    /// The drafts whose Cards changed on a card already drawn (a newer version read with other lines): for `draftChangedHold`
+    /// the card's Approve is held and it says it changed, so nobody signs lines they saw for less than a moment, as Android
+    /// and Windows. Each change is stamped, and only its own end lifts the hold.
+    @Published private(set) var draftsChanged: [String: Int] = [:]
+    private var draftChangeStamp = 0
+    static let draftChangedHold: TimeInterval = 3
+
+    private func noteDraftsChanged(from old: [String: KIFFClient.AgentDraft]) {
+        // Drafts let go (an account change) take their hold with them.
+        if draftsChanged.keys.contains(where: { setupDrafts[$0] == nil }) { draftsChanged = draftsChanged.filter { setupDrafts[$0.key] != nil } }
+        for (id, now) in setupDrafts {
+            guard let before = old[id], before.version != now.version, before.cards != now.cards else { continue }
+            draftChangeStamp += 1
+            let stamp = draftChangeStamp
+            draftsChanged[id] = stamp
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: UInt64(Self.draftChangedHold * 1_000_000_000))
+                if self?.draftsChanged[id] == stamp { self?.draftsChanged[id] = nil }
+            }
+        }
+    }
+
+    /// Whether this card's lines changed a moment ago under the person's eyes: its Approve waits, and it says so.
+    func draftChanged(_ c: SetupComponent) -> Bool {
+        c.draft.map { draftsChanged[$0] != nil } ?? false
+    }
     /// Why KIFF's draft of a card's Card couldn't be read, by draft id: KIFF's reason, for the card.
     @Published private(set) var setupDraftErrors: [String: String] = [:]
     /// The kinds the person picked on a setup approval ("It only reads"), by the draft's version (`kindPicksKey`), then
