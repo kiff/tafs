@@ -363,6 +363,14 @@ final class AppModel: ObservableObject {
     let purchases: Purchases
     /// What happened to the last purchase, request, raise or answer, when there's something to say.
     @Published private(set) var planMessage: String?
+    /// After a plan bought in Choose a plan (design/purchase-confirm-mockup, frames 2 and 3, as Android's): nil while none
+    /// is shown. Choose a plan shows it in its place, and Done closes both; it opens nothing else.
+    @Published private(set) var purchaseConfirm: PurchaseConfirm?
+    /// How many of `confirmWaits`' reads the confirmation shown has had: a wait started again goes on from there.
+    private var confirmReads = 0
+    /// The waits between KIFF's offering reads while a confirmation waits, backing off, under a minute in all (Android's
+    /// `CONFIRM_WAITS_MS`). Tests set none.
+    var confirmWaits: [UInt64] = [2, 3, 5, 8, 13, 21].map { $0 * 1_000_000_000 }
     /// The credits the tafs used, read only from tafs cloud (pricing phase 1): this period and
     /// the one before, each nil until read or where tafs cloud has no such read.
     @Published private(set) var credits: TafsCloud.Credits?
@@ -1103,7 +1111,7 @@ final class AppModel: ObservableObject {
         setupTaf = nil; coachTalkedFirst = false; dataExport = nil; dataExportOn = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; kindPicks = [:]; kindPreviews = [:]; kindPickWhy = [:]; reaskCards = [:]; reaskAsks = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
         setupUnsent = []; setupBoxes = [:]; setupBoxMoves = [:]; setupFreshSent = nil; setupSendingFrom = [:]; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
-        usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
+        usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; purchaseConfirm = nil; confirmReads = 0; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
         groups = []; people = []; access = [:]; peopleError = nil; peopleLastRead = nil; sharesByAgent = [:]; sharesLastRead = [:]
         knobReads.values.forEach { $0.cancel() }; knobReads = [:] // a dial read in flight is never shared with another account
         planque.deviceID = nil
@@ -2306,7 +2314,7 @@ final class AppModel: ObservableObject {
         setupTaf = nil; coachTalkedFirst = false; dataExport = nil; dataExportOn = false; setupThread = SetupThread(); setupAwaiting = nil; setupDrafts = [:]; kindPicks = [:]; kindPreviews = [:]; kindPickWhy = [:]; reaskCards = [:]; reaskAsks = [:]; setupDraftErrors = [:]; answered = []; setupError = nil
         setupUnsent = []; setupBoxes = [:]; setupBoxMoves = [:]; setupFreshSent = nil; setupSendingFrom = [:]; cardNotes = [:]; setupSettled = []; setupEnded = nil; setupChat = nil; setupHanded = false; coachStart = nil; coachTools = nil; coachToolsAsked = false; coachToolsError = nil; setupFresh = false; setupChats = []; archivedSetupChats = []; chatDeleteWords = nil; setupSent = []; chatSent = [:]; recipes = nil; gallery = nil; suggestions = nil; suggestionsBusy = false; suggestionsError = nil; calendarState = nil; calendarRead = nil; calendarError = nil
         chatStreams.values.forEach { $0.cancel() }; chatStreams = [:]; chatStates = [:]; kiffAccount = nil; chatFiles = [:]; fileNotices = [:]; Self.removeOpenedFiles()
-        usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
+        usage = nil; offering = nil; offeringError = nil; usageError = nil; balance = nil; balanceError = nil; balanceStale = false; planMessage = nil; purchaseConfirm = nil; confirmReads = 0; credits = nil; previousCredits = nil; tafCredits = [:]; creditsError = nil; previousCreditsError = nil; tafCreditsError = [:]
         groups = []; people = []; access = [:]; peopleError = nil; peopleLastRead = nil; sharesByAgent = [:]; sharesLastRead = [:]
         knobReads.values.forEach { $0.cancel() }; knobReads = [:] // a dial read in flight is never shared with another account
         remembered?.removeObject(forKey: Self.settledKey) // nothing of the chats stays on the phone (docs/data.md)
@@ -5661,9 +5669,10 @@ final class AppModel: ObservableObject {
 
     /// Buys Solo through the App Store, for this account.
     /// Buys one of KIFF's offering plans on the App Store, by the product KIFF names for it, only where KIFF says it can be
-    /// bought here (`buy`). True once KIFF's offering, read again after the purchase, marks that very plan as the account's
-    /// (`current`), never on the App Store's "purchased" alone, and never on a plan the account was on before (a tier
-    /// change from Solo reads Solo before it's bought); anything else keeps the page with its message.
+    /// bought here (`buy`). True once the App Store took it, and `purchaseConfirm` says what it confirms
+    /// (`confirmation(of:outcome:read:)`): "You're on …" only once KIFF's offering, read again after the purchase, marks that
+    /// very plan as the account's (`current`), never on the App Store's "purchased" alone; anything else keeps the page with
+    /// its message.
     @discardableResult
     func subscribe(_ tapped: Offering.Item) async -> Bool {
         // The item as the offering held now lists it, by id: never one it no longer lists, or a copy that differs.
@@ -5684,14 +5693,78 @@ final class AppModel: ObservableObject {
             if why == "store_account" { planMessage = Words.Billing.appStoreCouldNotConfirm }
             return false
         }
-        guard await buy(product, request: nil) == .done else { return false }
-        guard offering?.plans.first(where: \.current)?.id == item.id else {
-            if planMessage == nil, let why = usageError { planMessage = why }
-            return false
-        }
+        let outcome = await buy(product, request: nil)
+        guard let confirm = Self.confirmation(of: item, outcome: outcome, read: offering) else { return false }
+        // A plan the App Store took: Choose a plan shows the confirmation in its place, never a note on the list.
         planMessage = nil
+        confirmReads = 0
+        purchaseConfirm = confirm
         return true
     }
+
+    /// What a plan's purchase confirms, by how it ended and KIFF's offering read after it (`refreshUsage`), as Android's:
+    /// bought, and KIFF marks that plan `current` → frame 2; bought, not yet marked → frame 3, read again until it is;
+    /// bought, and KIFF marks it `scheduled` (the App Store moves the account to it at the renewal) → KIFF's own line for
+    /// it, kept and not read again; waiting on Apple (Ask to Buy) → its own line, the same way. Anything else (cancelled,
+    /// failed, not recorded, not added) is nil: Choose a plan stays, with its message.
+    static func confirmation(of item: Offering.Item, outcome: PurchaseOutcome?, read: Offering?) -> PurchaseConfirm? {
+        guard item.kind == .plan else { return nil }
+        switch outcome {
+        case .pending:
+            return PurchaseConfirm(item: item.id, waiting: true, words: Words.Billing.pendingCredits)
+        case .done:
+            let now = read?.items.first { $0.id == item.id }
+            if now?.current == true { return PurchaseConfirm(item: item.id, waiting: false) }
+            if now?.scheduled == true, let line = now?.scheduledLine ?? now?.changeNote, !line.isEmpty {
+                return PurchaseConfirm(item: item.id, waiting: true, words: line)
+            }
+            return PurchaseConfirm(item: item.id, waiting: true)
+        default:
+            return nil
+        }
+    }
+
+    /// While the confirmation waits on KIFF (frame 3): reads only KIFF's offering, after each of `confirmWaits` in turn,
+    /// since its `current` is all the wait looks at; once KIFF marks the bought plan current, or when the reads run out,
+    /// Plan & usage is read once in full. Then frame 2 if KIFF has the plan, or, the reads run out, that it hasn't, with
+    /// Try again. Run by the confirmation's own task, so it stops when it goes; a sign-out or another account stops it, and
+    /// a confirmation held in its own words is never read again.
+    func awaitPurchaseConfirmed() async {
+        let gen = accountGeneration
+        guard let item = purchaseConfirm?.item else { return }
+        while confirmReads < confirmWaits.count {
+            guard let shown = purchaseConfirm, shown.reads else { return }
+            if confirmWaits[confirmReads] > 0 { try? await Task.sleep(nanoseconds: confirmWaits[confirmReads]) }
+            if Task.isCancelled { return }
+            confirmReads += 1
+            // A read that failed counts as one and says nothing: the plans keep what their own reads left.
+            let offered = try? await kiff.offering(country: await storefrontCountry())
+            guard gen == accountGeneration, purchaseConfirm?.item == shown.item else { return }
+            if let offered { offering = offered; offeringError = nil }
+            if planCurrent(item) || confirmReads == confirmWaits.count {
+                await refreshUsage()
+                break
+            }
+        }
+        guard gen == accountGeneration, let shown = purchaseConfirm, shown.item == item, shown.reads else { return }
+        purchaseConfirm = planCurrent(item) ? PurchaseConfirm(item: item, waiting: false) : PurchaseConfirm(item: item, waiting: true, notAdded: true)
+    }
+
+    /// Try again, once the reads ran out: they start over, and frame 2 follows if KIFF has added the plan by then.
+    func checkPurchaseAgain() {
+        guard let shown = purchaseConfirm, shown.notAdded else { return }
+        confirmReads = 0
+        purchaseConfirm = PurchaseConfirm(item: shown.item, waiting: true)
+    }
+
+    /// Done: the confirmation closes, with Choose a plan under it; it opens nothing else.
+    func dismissPurchaseConfirm() {
+        purchaseConfirm = nil
+        confirmReads = 0
+    }
+
+    /// Whether KIFF's offering, as last read, marks this plan as the account's.
+    private func planCurrent(_ item: String) -> Bool { offering?.items.contains { $0.id == item && $0.current } == true }
 
     /// Buys a pack of credits through the App Store; with a member's request, it answers it.
     func buyPack(_ pack: KIFFClient.Usage.Store.Pack, answering request: KIFFClient.PackRequest? = nil) async {

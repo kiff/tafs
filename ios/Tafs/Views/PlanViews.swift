@@ -214,10 +214,17 @@ private struct SoloContent: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if let offering = model.offering, !offering.plans.isEmpty {
+                // A plan the App Store took: the confirmation in the plans' place, and Done closes both (Android's sheet).
+                if let confirm = model.purchaseConfirm {
+                    PurchaseConfirmView(confirm: confirm, offering: model.offering) {
+                        model.dismissPurchaseConfirm()
+                        dismiss()
+                    }
+                } else if let offering = model.offering, !offering.plans.isEmpty {
                     // A refresh that failed keeps these plans, and says so above them, with Read again.
                     if model.offeringError != nil { PlansUnread().accessibilityIdentifier("plans.readFailed") }
-                    PlanCards(purchases: purchases, offering: offering) { dismiss() }
+                    // Bought: the confirmation takes the page (`purchaseConfirm`), so nothing more to do here.
+                    PlanCards(purchases: purchases, offering: offering) {}
                     PlanLegalLinks()
                 } else {
                     PlansUnread()
@@ -319,6 +326,60 @@ extension SoloView {
     static func terms(_ plans: [(plan: String, product: StoreProduct)]) -> String? {
         guard !plans.isEmpty else { return nil }
         return (plans.map { sentence($0.product, plan: $0.plan) } + [Words.Billing.cancelAnyTimeLeastDay]).joined(separator: " ")
+    }
+}
+
+/// After a plan bought (design/purchase-confirm-mockup, frames 2 and 3, as Android's `PurchaseConfirmContent`). It
+/// confirms the purchase and nothing else: Done closes it with Choose a plan, and opens no other step.
+/// - **Frame 2**, once KIFF's offering marks the bought plan as the account's: a tick, "You're on {plan}" by KIFF's name for
+///   it, KIFF's credits line for it, "They start today." and Done. Never more than was bought, and no price.
+/// - **Frame 3**, until then: "Almost there" and the App Store's line, while it reads KIFF's plan again
+///   (`AppModel.awaitPurchaseConfirmed`); it turns into frame 2 in place. A purchase Apple still holds, or a move at the
+///   renewal, says so in its own words instead and isn't read again. When the reads run out and KIFF still doesn't read
+///   the plan as the account's, it says so, with Try again, which reads again from the start.
+struct PurchaseConfirmView: View {
+    @EnvironmentObject private var model: AppModel
+    let confirm: PurchaseConfirm
+    let offering: Offering?
+    let done: () -> Void
+
+    var body: some View {
+        let plan = offering?.items.first { $0.id == confirm.item }
+        let confirmed = !confirm.waiting && confirm.words == nil && plan != nil
+        VStack(spacing: 10) {
+            if confirmed, let plan {
+                Image(systemName: "checkmark").scaledFont(28, weight: .bold).foregroundColor(.white)
+                    .frame(width: 56, height: 56).background(Circle().fill(Theme.ok))
+                    .accessibilityHidden(true)
+                Text(Words.Billing.confirmedTitle(plan: plan.name)).scaledFont(22, weight: .bold).foregroundColor(Theme.ink)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                if !plan.line.isEmpty {
+                    Text(plan.line).scaledFont(15).foregroundColor(Theme.soft).multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text(Words.Billing.confirmedStart).scaledFont(15).foregroundColor(Theme.soft).multilineTextAlignment(.center)
+                Button(Words.Common.done, action: done).buttonStyle(PrimaryButtonStyle())
+                    .accessibilityIdentifier("purchase-done")
+            } else {
+                if confirm.reads { ProgressView() }
+                Text(Words.Billing.almostTitle).scaledFont(22, weight: .bold).foregroundColor(Theme.ink)
+                    .multilineTextAlignment(.center)
+                Text(confirm.words ?? (confirm.notAdded ? Words.Billing.notAddedPlay : Words.Billing.almostAppStore))
+                    .scaledFont(15).foregroundColor(Theme.soft).multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                if confirm.notAdded {
+                    Button(Words.Common.tryAgain) { model.checkPurchaseAgain() }.buttonStyle(PrimaryButtonStyle())
+                        .accessibilityIdentifier("purchase-try-again")
+                }
+                Button(Words.Common.done, action: done).buttonStyle(OutlineButtonStyle())
+                    .accessibilityIdentifier("purchase-done")
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+        .accessibilityIdentifier(confirmed ? "purchase-confirmed" : "purchase-waiting")
+        // Read again while it waits on KIFF's offering alone; Try again starts the reads over.
+        .task(id: confirm) { if confirm.reads { await model.awaitPurchaseConfirmed() } }
     }
 }
 
