@@ -14,9 +14,13 @@ enum SentMessages {
     static let kept: TimeInterval = 120
 
     /// The thread's messages with the sent ones it doesn't have yet, and those still waiting.
-    static func merge(_ messages: [TafsCloud.ChatMessage], sent: [TafsCloud.ChatMessage], now: Date)
+    /// `steering` is the thread's own: a message written while a card waits, or while the run is at work, can come back
+    /// there (untaken, held, or not sent) and not among the messages; the chat draws it there, so it's had too, never shown
+    /// twice. tafs cloud gives those no id, so they're found by their words, written about when it was sent.
+    static func merge(_ messages: [TafsCloud.ChatMessage], sent: [TafsCloud.ChatMessage], steering: TafsCloud.Steering? = nil, now: Date)
         -> (messages: [TafsCloud.ChatMessage], waiting: [TafsCloud.ChatMessage]) {
         var taken = Set<Int>()
+        var steered = (steering?.untaken ?? []) + (steering?.held.map { [$0] } ?? []) + (steering?.notSent.map(\.message) ?? [])
         let waiting = sent.filter { s in
             if now.timeIntervalSince(s.at) > kept { return false }
             let copy = messages.indices.first { i in
@@ -25,8 +29,12 @@ enum SentMessages {
                 if let id = s.serverID { return m.serverID == id }
                 return m.text == s.text && m.at >= s.at.addingTimeInterval(-kept)
             }
-            guard let copy else { return true }
-            taken.insert(copy)
+            if let copy {
+                taken.insert(copy)
+                return false
+            }
+            guard let held = steered.firstIndex(where: { $0.text == s.text && $0.at >= s.at.addingTimeInterval(-kept) }) else { return true }
+            steered.remove(at: held)
             return false
         }
         return (messages + waiting, waiting)
