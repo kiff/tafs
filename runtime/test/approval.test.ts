@@ -450,6 +450,18 @@ const ASK = `/v1/tafs/${COACH}/components/a1/approval`;
 const SERVED = JSON.parse(readFileSync(new URL("./fixtures/kiff-drafts-served.json", import.meta.url), "utf8")) as Array<{ name: string; cards: Array<{ id: string; lines: string[]; grants: Array<{ action: string; title: string }> }>;
   category_lines: Array<{ category: string; words: string }>; terms: Record<string, string[]>; rules: CardRule[]; rules_digest: string; holds: HeldTool[] }>;
 
+/** What the log's approval_ask line gives as the tap's code: the person reads one sentence for several causes. */
+async function codeSaid(tap: () => Promise<unknown>): Promise<unknown> {
+  const lines: string[] = [];
+  const log = vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => { lines.push(a.map(String).join(" ")); });
+  try {
+    await tap();
+  } finally {
+    log.mockRestore();
+  }
+  return lines.filter((l) => l.includes('"event":"approval_ask"')).map((l) => (JSON.parse(l) as { code?: unknown }).code).at(-1);
+}
+
 describe("an approval card: tafs cloud decides what needs signing", () => {
   it("a new connection: one message for the device's key, and planque's approve body as the phone must send it", async () => {
     const s = services();
@@ -790,6 +802,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     for (const shown of [g.digest, "sha256:reask-0"]) {
       const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: shown });
       expect(r.body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+      expect(await codeSaid(() => w.call("POST", ASK, { grant: "g_1", shown_digest: shown }))).toBe("setup_digest");
     }
     // A card that showed no digest at all is read again too.
     expect((await w.call("POST", ASK, { grant: "g_1" })).body).toMatchObject({ outcome: "read_again" });
@@ -1394,6 +1407,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       const r = await tap("a2");
       expect(r).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_out_of_date });
       expect(r.answer).toContain("Show the approval again");
+      expect(await codeSaid(() => tap("a2"))).toBe("rules_shown_after");
     });
 
     it("reads again, with nothing more for Coach to do, where a newer approval stands under the new rules, and that one signs", async () => {
@@ -1403,6 +1417,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
       notice("rules-b", A, [refunds(20_000), note]);
       approval("a3");
       expect(await tap("a2")).toMatchObject({ outcome: "read_again" });
+      expect(await codeSaid(() => tap("a2"))).toBe("rules_newer_approval");
       expect(await tap("a3")).toMatchObject({ outcome: "sign" });
     });
 
@@ -5435,17 +5450,11 @@ describe("the Cards follow the rules the owner agreed, as data (rules.ts)", () =
         (t.w.agents.events.get(t.w.stored.session)!.find((e) => (e.body as { id?: unknown }).id === "rules-1")!.body as Record<string, unknown>).text = "Handles your payouts.";
       }],
     ])("says in the log that %s: %s", async (_, code, moves) => {
-      const lines: string[] = [];
-      const log = vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => { lines.push(a.map(String).join(" ")); });
-      try {
-        const { t, read, tap } = await shown();
-        await read();
-        moves(t);
-        expect(await tap()).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
-        expect(lines.filter((l) => l.includes('"event":"approval_ask"')).map((l) => JSON.parse(l).code)).toEqual([code]);
-      } finally {
-        log.mockRestore();
-      }
+      const { t, read, tap } = await shown();
+      await read();
+      moves(t);
+      expect(await tap()).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+      expect(await codeSaid(tap)).toBe(code);
     });
 
     // Coach may show its rules again under the same id with other words. The store takes writes in no order, so a read keeps
@@ -7112,7 +7121,9 @@ describe("an approval for a taf with a Card names its grant", () => {
     const w = await world(s, CARD);
     const other = await w.call("POST", ASK, { grant: "g_2", shown_digest: sha256(grant({}, { agent: "other-x" }).request), draft: "drf_1", shown_draft: "v3" });
     expect(other.body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
-    const otherDraft = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_2", shown_draft: "v1" });
+    expect(await codeSaid(() => w.call("POST", ASK, { grant: "g_2", shown_digest: sha256(grant({}, { agent: "other-x" }).request), draft: "drf_1", shown_draft: "v3" }))).toBe("other_connection");
+    let otherDraft = other;
+    expect(await codeSaid(async () => { otherDraft = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_2", shown_draft: "v1" }); })).toBe("other_draft");
     expect(otherDraft.body).toMatchObject({ outcome: "answered", answer: expect.stringMatching(/^failed: this approval names a draft that isn't its card's own/) });
     s.grants = [connected({ status: "revoked" }), connected({ id: "g_2" }, { agent: "other-x" })];
     const revoked = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request), draft: "drf_1", shown_draft: "v3" });
@@ -7274,6 +7285,7 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     s.drafts.drf_2 = draftOver([gmail(), sheets()], ["read_mail", "read_rows"], { version: "v3" }) as never;
     // Even at the same version as the card showed.
     expect((await tap()).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    expect(await codeSaid(tap)).toBe("draft_replaced");
     // The old card says why it has nothing to sign: it was replaced.
     expect((await read()).component.signs).toEqual({ card: false, takes: "none", words: WORDS.outOfDate });
     expect(w.told()).toBeUndefined();
@@ -7284,6 +7296,7 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
   it("an old card's tap: neither a newer draft's id nor an older version is signed on it", async () => {
     const { s, tap, w } = await job();
     expect((await tap({ shown_draft: "v2" })).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    expect(await codeSaid(() => tap({ shown_draft: "v2" }))).toBe("draft_version");
     // Its version is read before its apps: an old card says it's out of date, and Coach isn't asked for a new draft by it.
     s.grants = [gmail()];
     expect((await tap({ shown_draft: "v2" })).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
@@ -7293,6 +7306,7 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     const r = await tap({ draft: "drf_2" });
     expect(r.body).toMatchObject({ outcome: "answered", answer: expect.stringMatching(/^failed: this approval names a draft that isn't its card's own/) });
     expect(r.body.ask).toBeUndefined();
+    expect(await codeSaid(() => tap({ draft: "drf_2" }))).toBe("other_draft");
   });
 
   it("two devices open: the second's tap once KIFF has the first's yes signs nothing, and Coach is told once", async () => {
@@ -7617,6 +7631,7 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     // A grant that isn't the draft's, sent on the tap, signs nothing.
     const { tap } = await job(undefined, { also: [app("grt_other", "Stripe", "refund", {}, { agent: "other-x" })] });
     expect((await tap({ grant: "grt_other" })).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
+    expect(await codeSaid(() => tap({ grant: "grt_other" }))).toBe("other_connection");
   });
 
   it("holds every app to its own approval's checks: pictures of websites, on the second one, need the account's picture yes", async () => {
