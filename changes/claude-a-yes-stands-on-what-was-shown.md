@@ -1,0 +1,1 @@
+- **A yes isn't refused as out of date when nothing on the card moved.** Where Coach had shown its rules twice with other words, Approve could say that what you're asked to approve had changed, and it hadn't. tafs cloud. ([docs/coach.md](../docs/coach.md))
