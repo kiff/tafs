@@ -12320,17 +12320,29 @@ final class AppModel: ObservableObject {
     /// it, as it does a message's. `text` is the answer as the card gives it ("live", "approved",
     /// "failed: why", a questions card's JSON). A card that doesn't wait any more (409) is read
     /// again; any other failure stays on the card, in the app's words.
-    /// A no pressed on a card: the thread is read first, so a card that was answered on another device (a yes on the phone)
-    /// shows that answer, and no late no is sent beside it.
-    /// In the seconds between a yes on the phone and the chat's word of it, KIFF's draft already reads it (`confirmed` or
-    /// `claimed`, or `confirming` while its Cards are issued): then no no is sent either, and the card says the yes once the chat has it, as Linux does. Where neither can
-    /// be read, the no goes as it does today.
+    /// A no pressed on a card, read first: in the seconds between a yes on the phone and the chat's word of it, no no goes beside
+    /// it. The card is taken at the tap (a second tap sends nothing), and the no goes only to the conversation and account it was
+    /// pressed in. The chat's answer counts once there is one: a yes that stands sends nothing, one that failed still takes the
+    /// no; a card Coach drew again since takes none. Only while the chat has no answer does KIFF's draft speak: `confirming`,
+    /// `confirmed` or `claimed`, no no. Where neither can be read, the no goes as it does today.
     func declineUnlessAnswered(_ component: SetupComponent) async {
+        let ref = cardRef(component.id)
+        guard !answered.contains(ref) else { return }
+        answered.insert(ref)
+        let account = accountGeneration, conversation = setupConversationGeneration, chat = setupChat
+        // A chat chosen by the read itself (none was known at the tap: Coach opens on its newest) is the same conversation.
+        func same() -> Bool { account == accountGeneration && conversation == setupConversationGeneration && (chat == nil || chat == setupChat) }
         await loadSetupThread()
-        // A yes that stands sends no no; one that failed still takes one ("failed: …" is no yes).
-        if let a = setupThread.answer(to: component.id), !a.failed { return }
-        // `confirming` too: KIFF is issuing its Cards, and nothing can discard it then (kiff/cloud agentdrafts).
-        if let id = component.draft, await readCardDraft(id), setupDrafts[id]?.signed == true || setupDrafts[id]?.status == "confirming" { return }
+        guard same(), !setupThread.replaced(component.id) else { answered.remove(ref); return }
+        if let a = setupThread.answer(to: component.id) {
+            guard a.failed else { answered.remove(ref); return }
+        } else if let id = component.draft, await readCardDraft(id),
+                  setupDrafts[id]?.signed == true || setupDrafts[id]?.status == "confirming" {
+            answered.remove(ref)
+            return
+        }
+        answered.remove(ref)
+        guard same() else { return }
         await answer(component, "declined")
     }
 

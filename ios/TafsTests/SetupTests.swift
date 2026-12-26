@@ -2634,13 +2634,44 @@ final class SetupTests: XCTestCase {
             .appendingPathComponent("Tafs/Views/SetupChatView.swift"), encoding: .utf8)
         XCTAssertTrue(view.contains("Button(Words.Coach.Approval.decline) { Task { await model.declineUnlessAnswered(component) } }"),
                       "Decline reads the thread first")
-        XCTAssertTrue(file.contains("if let id = component.draft, await readCardDraft(id), setupDrafts[id]?.signed == true || setupDrafts[id]?.status == \"confirming\" { return }"),
-                      "and KIFF's draft: a yes already signed on the phone sends no no")
-        XCTAssertTrue(file.contains("if let a = setupThread.answer(to: component.id), !a.failed { return }"),
-                      "a yes that failed still takes a no")
+        XCTAssertTrue(file.contains("func same() -> Bool { account == accountGeneration && conversation == setupConversationGeneration && (chat == nil || chat == setupChat) }"),
+                      "a no goes only to the conversation and account it was pressed in")
         XCTAssertTrue(file.contains("let steered = steeredSince.map { clock().timeIntervalSince($0) < chatFollowLimit } ?? false"),
                       "a held message keeps Coach's thread read past its budget for a bounded time only")
         Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// A late Decline reads first, and sends a no only where one may go: never beside a yes that stands, always after one that
+    /// failed (whatever KIFF's draft says then), never while KIFF's draft is `confirming`, `confirmed` or `claimed` and the chat has
+    /// no answer yet, and never twice.
+    func testALateDeclineReadsFirstAndSendsANoOnlyWhereItMay() async throws {
+        let answerPath = "/v1/tafs/taf-setup/components/connect/answer"
+        func declined(answer: String?, draft status: String) async throws -> Int {
+            let model = await model(signer: FaceIDSigner())
+            StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
+            let card = #"{"at":"2026-10-31T10:00:00.000Z","session":"s1","run":"r1","seq":1,"key":"k1","component":{"type":"approval","id":"connect","grant":"g_01","draft":"drf_1"}}"#
+            let said = answer.map { #",{"at":"2026-10-31T10:01:00.000Z","from":"owner","kind":"message","text":"[approval connect] \#($0)","session":"s1"}"# } ?? ""
+            StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, #"{"messages":[{"at":"2026-10-31T09:59:00.000Z","from":"owner","kind":"message","text":"Refunds, please","session":"s1"}\#(said)],"components":[\#(card)]}"#)
+            StubProtocol.responses["GET /v1/me/agent-drafts/drf_1"] = (200, #"{"id":"drf_1","agent_id":"refunds-x","status":"\#(status)","version":"v1","no_tools":false,"cards":[{"grants":[{"action":"refund_payment","per_action_max":[{"quantity":"sum(amount)","max":15000}]}],"aggregates":[{"quantity":"sum(amount)","limit":200000,"window":"calendar_day"}],"lines":["Refund a payment: up to 150 each","2,000 in total a day"]}]}"#)
+            StubProtocol.responses["POST \(answerPath)"] = (200, #"{"session":"s1","run":"r1","status":"RUNNING"}"#)
+            await model.loadSetup()
+            let c = try XCTUnwrap(model.setupThread.components.first?.component)
+            let before = StubProtocol.sent.filter { $0.httpMethod == "POST" && $0.url?.path == answerPath }.count
+            await model.declineUnlessAnswered(c)
+            await model.declineUnlessAnswered(c)
+            Keychain.delete(AppModel.planqueAccount)
+            return StubProtocol.sent.filter { $0.httpMethod == "POST" && $0.url?.path == answerPath }.count - before
+        }
+        var sent = try await declined(answer: "approved, signed in", draft: "confirmed")
+        XCTAssertEqual(sent, 0, "a yes that stands: no no")
+        sent = try await declined(answer: "failed: planque is down", draft: "confirmed")
+        XCTAssertEqual(sent, 1, "a yes that failed takes the no, whatever the draft says, and once")
+        sent = try await declined(answer: nil, draft: "confirming")
+        XCTAssertEqual(sent, 0, "no answer yet, KIFF issuing its Cards: no no")
+        sent = try await declined(answer: nil, draft: "claimed")
+        XCTAssertEqual(sent, 0, "no answer yet, the draft signed: no no")
+        sent = try await declined(answer: nil, draft: "draft")
+        XCTAssertEqual(sent, 1, "nothing said anywhere: the no goes, once")
     }
 
     /// A connect card that names no grant yet keeps the thread read too, and a card still unread a minute
