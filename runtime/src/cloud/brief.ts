@@ -112,6 +112,8 @@ export interface BriefWords {
   restLine: (n: number) => string;
   /** The line for Coach's chats that wait on the person ("17 Coach chats wait for your answer."). */
   coachLine?: (n: number) => string;
+  /** The line for the questions that nobody answered in time ("Not answered in time: 2. They stay a week in Needs you."). */
+  ranOutLine?: (n: number) => string;
   /** The day's credits line, when the balance could be read. */
   credits?: string;
 }
@@ -208,6 +210,8 @@ export function buildBrief(input: {
   rest: number;
   /** How many of Coach's chats wait on this person: Needs you's `coach` part. */
   coachWaiting?: number;
+  /** How many questions of these tafs ran out and still stand in Needs you, for an app that lists them there. */
+  ranOut?: number;
   label?: string;
   slots?: readonly string[];
   words: BriefWords;
@@ -238,13 +242,25 @@ export function buildBrief(input: {
     decisions: shown,
     ...(more > 0 ? { more: { count: more, words: input.words.more(more) } } : {}),
     done: [...groups.values()],
-    rest: { count: input.rest, words: input.words.restLine(input.rest) },
+    rest: { count: input.rest, words: restWords(input) },
     ...(!input.label && input.coachWaiting && input.coachWaiting > 0 && input.words.coachLine
       ? { coach_waiting: { count: input.coachWaiting, words: input.words.coachLine(input.coachWaiting) } } : {}),
     ...(input.words.credits ? { credits: { words: input.words.credits } } : {}),
     labels,
     words: { decisions: input.words.decisions, done: input.words.done, rest: input.words.rest },
   };
+}
+
+/**
+ * The brief's last line. With questions that ran out it says those too, so "Nothing else." never stands over a list that
+ * shows some: beside the tafs that need nothing, or alone where there are none.
+ */
+function restWords({ rest, ranOut, words }: { rest: number; ranOut?: number; words: BriefWords }): string {
+  if (!ranOut || !words.ranOutLine) return words.restLine(rest);
+  if (rest <= 0) return words.ranOutLine(ranOut);
+  const first = words.restLine(rest);
+  // Japanese and Chinese put no space after their full stop.
+  return `${first}${first.endsWith("。") ? "" : " "}${words.ranOutLine(ranOut)}`;
 }
 
 /** The words a decision made from tafs cloud's own reads is said in. */

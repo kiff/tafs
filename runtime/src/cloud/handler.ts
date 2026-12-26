@@ -15702,8 +15702,9 @@ async function notEndedHere(deps: Deps, tenant: string, runs: Run[]): Promise<Ru
  * What Your brief is built from (docs/missions.md, Your brief), read as Home reads it: the tafs this person may see, the
  * calls KIFF holds on them, the steps their recent runs handed their owner, the account's labels and what was put off
  * with Later by this person. A label or Later store that can't be read leaves the labels out and puts nothing off, never the brief.
+ * With `ranOutToo`, the questions that ran out as Home lists them (homeRanOut); undefined when they can't be read.
  */
-async function briefInputs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, now: Date) {
+async function briefInputs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, now: Date, ranOutToo = false) {
   const lang = langOf(event);
   const w = wordsIn(lang);
   const [records, kiff, access] = await Promise.all([
@@ -15714,7 +15715,7 @@ async function briefInputs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, now: 
   // A taf being removed, or one whose removal finished, is gone from the brief with its calls and steps (M7).
   const tafs = records.filter((t) => !t.removing && t.job !== SETUP_JOB && listable(access, t.kiffAgent));
   // The account's connections, from planque, for the ones that need signing in again: a list that can't be read adds none.
-  const [recent, fired, labelSet, kept, conns] = await Promise.all([
+  const [recent, fired, labelSet, kept, conns, ranOut] = await Promise.all([
     Promise.all(tafs.map((t) => deps.agents.runs(me.tenantID, t.id, false, 20).catch(() => [] as Run[]))),
     // Its schedule's last firings, as Home reads them, for a check that keeps failing: a slow or failed read adds no decision.
     Promise.all(tafs.map((t) => firingsFor(deps, me.tenantID, t))),
@@ -15722,6 +15723,7 @@ async function briefInputs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, now: 
     deps.coach ? deps.coach.get(briefLaterKey(me.tenantID, me.subject)).catch(() => undefined) : undefined,
     // With their grant ids, so a connection decision names this taf's own signed-out grant (signInConnections).
     deps.planqueBase ? signInConnections(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event)).catch(() => [] as SignInConnection[]) : [],
+    ranOutToo ? within(homeRanOut(event, me, tafs, kiff.held, deps, now), SIGNS_READ_MS) : [],
   ]);
   const known = new Set(labelSet?.labels.map((l) => l.id) ?? []);
   const tafOf = (t: Taf) => ({ id: t.id, name: t.name, labels: (t.labels ?? []).filter((id) => known.has(id)) });
@@ -15755,7 +15757,7 @@ async function briefInputs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, now: 
       return r ? [checkDecision(tafOf(t), healthLine(r, lang, zone, now, checkAppOf(conns, t.kiffAgent)), r.since, dw)] : [];
     }),
   ];
-  return { lang, w, tafs: tafs.map(tafOf), decisions, labelSet, later: laterOf(kept, now), coach: records.find((t) => t.job === SETUP_JOB && !t.removing) };
+  return { lang, w, tafs: tafs.map(tafOf), decisions, labelSet, ranOut, later: laterOf(kept, now), coach: records.find((t) => t.job === SETUP_JOB && !t.removing) };
 }
 
 /** GET /v1/brief?label=: Your brief, built here (brief.ts), so the apps count and cut nothing. */
@@ -15766,28 +15768,33 @@ async function brief(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   const paused = label ? Promise.resolve(NONE_PAUSED) : deps.agents.pausedRuns(me.tenantID).catch(() => UNREAD);
   // The account's credits line, as Settings says it (credits.ts balanceView), read beside the rest: a balance that can't
   // be read leaves the line out, never the brief.
-  const [{ lang, w, tafs, decisions, labelSet, later, coach }, balance] = await Promise.all([
-    briefInputs(event, me, deps, now),
+  const [{ lang, w, tafs, decisions, labelSet, ranOut, later, coach }, balance] = await Promise.all([
+    briefInputs(event, me, deps, now, true),
     within(readBalance(bearer(event), deps.fetch, deps.kiffBase), SIGNS_READ_MS).catch(() => undefined),
   ]);
   // The account's zone, kept for the brief's push at its times (sweepBriefs has no person's session to ask KIFF with).
   if (deps.coach && me.timeZone) {
     await deps.coach.put(briefZoneKey(me.tenantID), { zone: me.timeZone }, new Date(now.getTime() + 30 * 24 * 3600_000)).catch(() => undefined);
   }
-  const waiting = new Set(decisions.map((d) => d.taf.id));
-  const rest = tafs.filter((t) => !waiting.has(t.id) && (!label || t.labels.includes(label))).length;
+  // A taf with a question that ran out isn't one that needs nothing: it's out of the rest for every app. The line that says
+  // how many goes only to an app that lists them, or its person would look for them in vain. A list that couldn't be read
+  // changes nothing here: Home says so itself (`ran_out_unread`).
+  const labelled = new Set(tafs.filter((t) => !label || t.labels.includes(label)).map((t) => t.id));
+  const over = (ranOut ?? []).filter((r) => labelled.has(r.taf.id));
+  const waiting = new Set([...decisions, ...over].map((d) => d.taf.id));
+  const rest = [...labelled].filter((id) => !waiting.has(id)).length;
   // Coach's chats that wait on this person, counted as Needs you counts them (its `coach` part), so the brief says what
   // that part of the number is: a read that fails counts none, and never stops the brief.
   const coachWaiting = coach && !label
     ? coachWaitingOf(await notEndedHere(deps, me.tenantID, (await paused).runs), coach.id, me.subject, now).length
     : 0;
   const b = buildBrief({
-    now, timeZone: me.timeZone ?? "UTC", decisions, cases: [], later, tafs, rest, coachWaiting, ...(label ? { label } : {}),
+    now, timeZone: me.timeZone ?? "UTC", decisions, cases: [], later, tafs, rest, coachWaiting, ranOut: cansOf(event).includes(RAN_OUT_CAN) ? over.length : 0, ...(label ? { label } : {}),
     labels: (labelSet?.labels ?? []).map((l) => ({ id: l.id, name: labelName(l, lang), color: l.color })),
     words: { decisions: w.brief_decisions, done: w.brief_done, rest: w.brief_rest, later: w.brief_later,
       ...(balance ? { credits: balanceView(balance, lang).balance.words } : {}),
       more: (n) => w.brief_more(n, plural(lang, n)), restLine: (n) => w.brief_rest_line(n, plural(lang, n)),
-      coachLine: (n) => w.brief_coach_line(n, plural(lang, n)) },
+      coachLine: (n) => w.brief_coach_line(n, plural(lang, n)), ranOutLine: (n) => w.brief_ran_out_line(n, plural(lang, n)) },
   });
   // The tab's own name, in the glossary's words ("Your brief"), with the headings; and each deadline in words ("by Fri
   // 12:00", in the account's zone and the person's language), beside the time itself, so the apps never draw the time raw.

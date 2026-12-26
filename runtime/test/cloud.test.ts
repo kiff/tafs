@@ -15935,6 +15935,37 @@ describe("GET /v1/brief and Later", () => {
     expect([unread.ran_out, unread.ran_out_unread, unread.tafs.length > 0]).toEqual([undefined, true, true]);
   });
 
+  // 26 Dec: the brief said "Nothing else." while a question that nobody had answered in time stood in the list behind it.
+  it("counts no taf with a question that ran out among those that need nothing, and says how many to an app that lists them", async () => {
+    const w = world(), store = memoryCoach(() => w.now), base = depsOf(w);
+    const ago = (h: number) => new Date(w.now.getTime() - h * 3600_000).toISOString();
+    const lapsed = (id: string, subject: string) => ({ id, subject, kind: "hold", action: id, status: "expired", title: "Create an event", created_at: ago(9), expires_at: ago(8) });
+    let answer: () => Response = () => new Response(JSON.stringify({ exceptions: [lapsed("exc_1", "rae"), lapsed("exc_2", "rae")] }));
+    const deps = { ...base, coach: store, fetch: (async (url: string, init?: RequestInit) => {
+      if (String(url).endsWith("/v1/me") && new Headers(init?.headers).get("authorization") === "Bearer owner") return new Response(JSON.stringify({ ...OWNER, capabilities: [...OWNER.capabilities, "holds.answer"] }));
+      return String(url).includes("/v1/me/card-exceptions?status=expired") ? answer() : base.fetch!(url, init);
+    }) as Deps["fetch"] };
+    const rest = async (query = "can=ran_out", token = "owner", lang = "en") =>
+      JSON.parse((await handle({ rawPath: "/v1/brief", rawQueryString: query, requestContext: { http: { method: "GET" } }, headers: { Authorization: `Bearer ${token}`, "accept-language": lang } }, deps)).body).rest;
+    expect(await rest()).toEqual({ count: 0, words: "Not answered in time: 2. They stay a week in Needs you." });
+    expect(await rest("can=ran_out", "owner", "fr")).toEqual({ count: 0, words: "Sans réponse à temps : 2. Elles restent une semaine dans « Vous attend »." });
+    // An app that lists none isn't sent to look for them, and Rae isn't one of those that need nothing there either.
+    expect(await rest("")).toEqual({ count: 0, words: "Nothing else." });
+    // Somebody who answers no held calls has none in their list, so nothing changes for them.
+    expect(await rest("can=ran_out", "viewer")).toEqual({ count: 1, words: "1 other taf needs nothing from you." });
+    // Beside a taf that needs nothing, both are said; under a label, only its own tafs' questions.
+    await w.tafs.put("t_acme", { id: NEW, name: "Bo", job: "refunds", kiffAgent: "bo", nameClaim: "c", created: "2026-10-16T09:00:00Z" });
+    expect(await rest()).toEqual({ count: 1, words: "1 other taf needs nothing from you. Not answered in time: 2. They stay a week in Needs you." });
+    expect((await rest("can=ran_out", "owner", "ja")).words).toBe("ほかのtaf1件は、あなたに求めるものはありません。時間内に回答がありませんでした：2。「要確認」に一週間残ります。");
+    expect(await rest("can=ran_out&label=lbl_none")).toEqual({ count: 0, words: "Nothing else." });
+    // One that somebody ended is gone from the line, as from the list.
+    await store.putAt("t_acme#ran-out#exc_2", { does: "leave", version: 1 }, new Date(w.now.getTime() + 3600_000), 0);
+    expect((await rest()).words).toBe("1 other taf needs nothing from you. Not answered in time: 1. It stays a week in Needs you.");
+    // A list that couldn't be read never stops the brief.
+    answer = () => new Response("{}", { status: 503 });
+    expect(await rest()).toEqual({ count: 2, words: "2 other tafs need nothing from you." });
+  });
+
   it("lists a connection that needs signing in again in Needs you as well, for an app that draws it, with its sign-in's entry", async () => {
     const w = world();
     const conns = [
