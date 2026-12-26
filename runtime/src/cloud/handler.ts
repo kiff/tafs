@@ -35,7 +35,7 @@ import { stepPushLine } from "./step-push-words.js";
 import { definition, digest, keyRef, ownerNotesIn } from "./tafdef.js";
 import { answered, CHROME_CHOICES_VERSION, chromeChoicesOf, chromeChoicesView, chromeIdOk, keepChromeChoices, parseChoices, widens } from "./chrome-choices.js";
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
-import { type Access, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, MASCOT_MOTION, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readKIFF, readThisDevice, readUnsure, relevantNow, stateOf, summary } from "./home.js";
+import { type Access, type Held, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, MASCOT_MOTION, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readRanOut, readKIFF, readThisDevice, readUnsure, relevantNow, stateOf, summary } from "./home.js";
 import { AGENTS_MAX_INPUT, heldCards, improveContext, resignCards, resignOnce, figuresCards, figuresOnce, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
 import { endedLine, failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { cardDayLine, isoIn, offsetIn, placeOfZone } from "./zonetime.js";
@@ -56,6 +56,7 @@ import { changeWords, dayIn, DOES, doorFor, type DraftChange, heardThrough, knob
 import { goOnWith, wantsSignature } from "./go-on.js";
 import { fromOf, handedByOf, requestDetail } from "./request.js";
 import { cardsResult, checkedResult, countedLine, threadResult, type ThreadResult } from "./result.js";
+import { doItNow, RAN_OUT_CAN, RAN_OUT_MS, RAN_OUT_SHOWN, ranOutKey, ranOutOf, type RanOutView } from "./ranout.js";
 import { bundledPack, tagMatches, wordsLanguage, wordsTag, type WordsPack } from "./app-words.js";
 import { runEndedLine, runStop } from "./runcauses.js";
 import { HOSTED_CHOICES_VERSION, hostedAnswered, hostedChoicesOf, hostedChoicesView, hostedSendsGPC, hostedWidens, keepHostedChoices, parseHostedChoices } from "./hosted-choices.js";
@@ -979,8 +980,8 @@ const ROUTE_WORDS = new Set(("v1 actions account ai alerts answer apps archive a
   "activity api delete deletions deliveries doors door email whatsapp ended estimate events follow-ups halt holds home improve install jobs keys kiff knob knocks live mcp " +
   "logos gallery recipes memory messages time-zones pause push requests results resume run runs send setup steer stop stream switch switching tafs trial trials try " +
   "unarchive usage versions work webhooks app words test record cases receipts brief decisions later files download ready planque pictures hands kiff-deletion erase voice redeem session check end consent " +
-  "ai-consent allow approval asks available balance brand business buying calendar call check-call choices chromes claim coach-waiting connections credits credits.csv " +
-  "data-export days discard disconnect-check drafts export gpc grants handling held-sign-in hosted inbox items log logo me missions needs-you notice page-consent phone " +
+  "again ai-consent allow approval asks available balance brand business buying calendar call check-call choices chromes claim coach-waiting connections credits credits.csv " +
+  "data-export days discard disconnect-check drafts export gpc grants handling held-sign-in hosted inbox items leave log logo me missions needs-you notice page-consent phone " +
   "places preview promise removal replies report sections set-aside setting-up sheet sign-in skip subscriptions suggestions time-zone turns upgrade-seen watch welcome").split(" "));
 
 /**
@@ -1876,6 +1877,9 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     // The run goes on to its next model turn: the person who lets it go on has allowed AI use (docs/accounts.md).
     await requireAIConsent(event, me, deps);
     return goOn(me, taf, parts[4] ?? "", deps, langOf(event));
+  }
+  if (parts.length === 6 && method === "POST" && action === "holds" && (parts[5] === "again" || parts[5] === "leave")) {
+    return ranOutRoute(event, me, taf, parts[4] ?? "", parts[5], deps);
   }
   if (parts.length === 6 && method === "POST" && action === "holds" && parts[5] === "allow") {
     need(me, "cards.manage");
@@ -3834,7 +3838,7 @@ function startsWork(method: string, parts: string[]): boolean {
   if (method !== "POST") return false;
   const [action, , sub] = [parts[3], parts[4], parts[5]];
   if (parts.length === 4) return action === "messages" || action === "steer" || action === "attachments";
-  if (parts.length === 6) return (action === "components" && (sub === "answer" || sub === "approval")) || (action === "holds" && sub === "continue");
+  if (parts.length === 6) return (action === "components" && (sub === "answer" || sub === "approval")) || (action === "holds" && (sub === "continue" || sub === "again"));
   return parts.length === 7 && action === "components" && sub === "approval";
 }
 
@@ -9236,6 +9240,62 @@ function startsIn(chat: Taf, component: unknown): string | undefined {
 /** A press or a tool on a taf that waits for its Start: said in words, with where it's started. */
 function startFirst(taf: Taf, lang: Lang): void {
   if (taf.waits) throw new HTTPError(409, wordsIn(lang).start_first(taf.name), { code: START_CODE });
+}
+
+/**
+ * POST /v1/tafs/{id}/holds/{exception}/again and …/leave: "Do it now" and "Leave it" on a question that ran out (ranout.ts).
+ * Neither answers it: KIFF closed it, and no yes is sent. `again` is the person's own message to that taf, with that one piece
+ * of work by name; each call it leads to goes through KIFF as a new one. Only somebody who may answer held calls, and sees this
+ * one, presses either. One question ends once for the whole account, by whichever comes first: its claim is one conditional write,
+ * kept until its week is over. A message that wasn't taken gives the claim back, and goes under one id, so a second try after a
+ * lost answer finds the first run and starts none.
+ */
+async function ranOutRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, id: string, does: "again" | "leave", deps: Deps): Promise<unknown> {
+  if (me.voice || me.apiKey || me.agentID || !me.capabilities.includes("holds.answer")) throw new HTTPError(403, "your role on this KIFF account can't answer held calls");
+  const now = nowOf(deps), store = deps.coach;
+  if (!id || !store) throw new HTTPError(404, "not found");
+  if (does === "again") {
+    startFirst(taf, langOf(event));
+    await requireAIConsent(event, me, deps);
+  }
+  const over = () => new HTTPError(409, "this question isn't there any more", { code: "ran_out_over", words: wordsIn(langOf(event)).approval_not_waiting });
+  const token = bearer(event);
+  const [lapsed, held] = await Promise.all([readRanOut(token, new Date(now.getTime() - RAN_OUT_MS), langOf(event), deps.fetch, deps.kiffBase), readExceptions(token, deps.fetch, deps.kiffBase)]);
+  const one = ranOutOf(lapsed, held, [taf], now).find((r) => r.id === id);
+  if (!one) throw over();
+  const key = ranOutKey(me.tenantID, id);
+  const until = new Date(Date.parse(one.ran_out) + RAN_OUT_MS);
+  if (!await store.putAt(key, { does, version: 1 }, until, 0)) throw over();
+  if (does === "leave") return { left: true };
+  try {
+    const button = (await bundledPack(wordsLanguage(langOf(event)) ?? "en"))?.lines["needs_you.ran_out.do_it_now"];
+    // A chat of its own, whatever the app sent: in one where a card waits, the message would be taken as that card's answer, and in one
+    // at work it would join that run (kiff/agents' wroteInstead, joins).
+    const sent = await startMessage(withBody(event, { new_chat: true }), me, taf, doItNow(one, typeof button === "string" && button ? button : "Do it now"), deps, `ran-out:${id}`) as { session: string; run: string };
+    return { session: sent.session, run: sent.run };
+  } catch (err) {
+    await store.remove(key).catch((e) => console.error("a ran-out claim not given back:", errorKind(e)));
+    throw err;
+  }
+}
+
+/** Home's questions that ran out, for an app that draws them and a person who answers held calls; undefined when they can't be read. */
+async function homeRanOut(event: HTTPEvent, me: KIFFIdentity, tafs: Taf[], held: Held[], deps: Deps, now: Date): Promise<RanOutView[] | undefined> {
+  if (!deps.coach || !me.capabilities.includes("holds.answer")) return [];
+  try {
+    const all = ranOutOf(await readRanOut(bearer(event), new Date(now.getTime() - RAN_OUT_MS), langOf(event), deps.fetch, deps.kiffBase), held, tafs, now);
+    // Those that somebody ended take no place: read a page at a time, until enough of them still stand.
+    const stand: RanOutView[] = [];
+    for (let at = 0; at < all.length && stand.length < RAN_OUT_SHOWN; at += RAN_OUT_SHOWN) {
+      const page = all.slice(at, at + RAN_OUT_SHOWN);
+      const ended = await Promise.all(page.map((r) => deps.coach!.get(ranOutKey(me.tenantID, r.id))));
+      stand.push(...page.filter((_, i) => ended[i] === undefined));
+    }
+    return stand.slice(0, RAN_OUT_SHOWN);
+  } catch (err) {
+    console.error("the questions that ran out not read:", errorKind(err));
+    return undefined;
+  }
 }
 
 /**
@@ -15123,6 +15183,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // A step's link shows only for one of its taf's own vendors, from planque's list read above; one that couldn't be read
   // shows no link (yourstep.ts).
   const reconnecting = cansOf(event).includes("reconnect");
+  // The questions that ran out (ranout.ts), only to an app that says it draws them. They count in no number: nothing waits.
+  const ranOut = cansOf(event).includes(RAN_OUT_CAN) ? await homeRanOut(event, me, tafs, kiff.held, deps, now) : [];
   // Each with the chat that asked, only when it's this person's own chat with this taf (askingChat, as a held call's): a step
   // from another member's run, a door's or a schedule's gives none, and the app stays on Needs you once it's answered.
   const yourSteps = (await Promise.all(tafs.flatMap((t, i) => (recent[i] ?? []).flatMap((r) => {
@@ -15198,6 +15260,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     // How every app moves the mascot, so it changes without an app release.
     look: { mascot_motion: MASCOT_MOTION },
     ...(labels.length ? { labels, labels_words: { all: wordsIn(langOf(event)).labels_all } } : {}), ...(doors.length ? { doors_offered: doors } : {}),
+    ...(ranOut === undefined ? { ran_out_unread: true } : ranOut.length ? { ran_out: ranOut } : {}),
     ...(unitExceptions.length ? { card_unit_exceptions: unitExceptions } : {}), ...(yourSteps.length ? { your_steps: yourSteps } : {}), ...(yourTurns.length ? { your_turns: yourTurns } : {}), ...(heldSends.length ? { held_sends: heldSends } : {}), ...(signIns.length ? { sign_ins: signIns } : {}), ...(refusals.length ? { refusals } : {}), ...(phoneLines.length ? { phone_lines: phoneLines } : {}), ...(reconnects.length ? { reconnects } : {}), ...(repliesWaiting.length ? { replies_waiting: repliesWaiting } : {}), ...(coachWaiting.length ? { coach_waiting: coachWaiting } : {}), ...(coachWaitingAll ? { coach_waiting_clear: coachWaitingAll } : {}), ...(needsYou ? { needs_you: needsYou } : {}) };
 }
 
