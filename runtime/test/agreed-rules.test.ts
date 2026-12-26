@@ -59,6 +59,21 @@ describe("whose idea it was", () => {
     expect(marksOn(notice(READ), typed, none, new Set(["read_charge"]))).toEqual([]);
   });
 
+  it("says which of the rules a tool of Coach's was chosen for, and nothing of the kind where the tool is theirs", () => {
+    const none = () => true, look = { ...READ, for: { tool: "refund_charge" } }, asked = { ...REFUND, asked: "refund customers" };
+    const mark = { tool: "read_charge", for: { tool: "refund_charge" } };
+    expect(marksOn(notice(asked, look), typed, none)).toEqual([mark]);
+    // Shown, it carries the mark as well, and reads the same the next time.
+    const shown = withMarks(notice(asked, look), [mark]);
+    expect((shown.rules as unknown[])[1]).toEqual({ ...look, suggested: true });
+    expect(marksOn(shown, typed, none)).toEqual([mark]);
+    expect(marksOn(notice(asked, { ...look, asked: "refund customers" }), typed, none)).toEqual([]);
+    expect(marksOn(notice(asked, look), typed, none, new Set(["read_charge"]))).toEqual([]);
+    expect(rulesDigest(cardRulesOf(notice(asked, look))!)).toBe(rulesDigest([REFUND, READ]));
+    // Of no rule of this notice, of itself, or with more than a tool's name: the notice isn't read.
+    for (const bad of [{ tool: "gone" }, { tool: "read_charge" }, { tool: "refund_charge", on: "other" }, { tool: "refund_charge", why: "needed" }, "refund_charge", null]) expect([bad, cardRulesOf(notice(asked, { ...READ, for: bad }))]).toEqual([bad, undefined]);
+  });
+
   // One sentence can stand behind two tools' limits, and a tool that moves money says whose idea it was in no other place.
   it("never takes a tool for theirs by the words of its limit, with one tool or with two", () => {
     const limited = (tool: string) => ({ ...REFUND, tool, limits: [{ ...REFUND.limits![0], asked: "up to €50" }] }), of = (tool: string) => [{ tool }, { tool, limit: 0, words: "Up to €50" }];

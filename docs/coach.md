@@ -644,7 +644,11 @@ things (`runtime/src/cloud/approval.ts`):
   figure of theirs is then Coach's suggestion. A tool is marked by Coach
   (`suggested` on its rule), and by tafs cloud where Coach gave with it no words that they typed. A limit's words count for
   the limit alone: the same ones can stand behind two tools, and only one of them was asked for. It's a label only: signing
-  it is a yes like any other, and nothing is refused for it. Where
+  it is a yes like any other, and nothing is refused for it.
+  A tool of Coach's can be one that the asked-for one can't do without: the look that finds the payment to refund. Coach says
+  which tool it's for (`for` on its rule), tafs cloud passes that on with the mark, and KIFF alone says what the person reads:
+  "Needed for what you asked: …" where the tool only looks and the one it's for is on the same card and is no idea of Coach's,
+  and "Coach's suggestion: …" for anything else, a change, a message or a payment among them. Where
   KIFF writes the Card from the rules, its own line on the approval says so, by the tool's title and in the person's language,
   and it takes no yes on a Card before it was told: the notice stays Coach's sentence alone (`servedNotice`).
   Rules in the shape from before that have no such line, so each is a line of its own after Coach's sentence, "Coach's
