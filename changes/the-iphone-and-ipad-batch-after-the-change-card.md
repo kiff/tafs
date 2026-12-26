@@ -1,2 +1,3 @@
 - **iPhone, iPad and the Mac App Store app: a late Decline waits four seconds at most for what it reads first,** then goes on what's known, as on Linux, so a no never waits as long as a slow network does. ([docs/chat.md](../docs/chat.md))
 - **iPhone, iPad and the Mac App Store app: the line under the brief says how many need you by tafs cloud's own count,** less what the brief shows, so Home, the tab and the brief say one number. ([docs/chat.md](../docs/chat.md))
+- **iPhone, iPad and the Mac App Store app: a Card's lines that didn't come are asked for again by themselves,** past a card's first ten minutes too, for as long as it waits; nobody has to press Try again. ([docs/chat.md](../docs/chat.md))
