@@ -105,6 +105,19 @@ struct NeedsYouView: View {
                     // An app a taf uses whose sign-in ended (the brief's "Sign in again"), in tafs cloud's words, as on Android.
                     ForEach(model.reconnects) { r in ReconnectCard(reconnect: r).id("reconnect|" + r.id) }
                 }
+                // Questions that ran out, of the last week (docs/api.md): nothing was done; Do it now or Leave it. tafs cloud's word
+                // on one that was over already stands above them; a list it couldn't read says so, never none.
+                if let note = model.ranOutNote {
+                    Text(note).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                }
+                ForEach(model.ranOut) { r in RanOutCard(item: r).id("ran-out|" + r.id) }
+                if model.ranOutUnread {
+                    Panel {
+                        Text(Words.Common.couldNotReadWhy(what: Words.NeedsYou.RanOut.label, why: PlainError.words(status: 502)))
+                            .scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityIdentifier("needs-you.ran-out-unread")
+                }
                 // A reply its taf wrote that waits for the owner to send it, listed in its newest reply's line (tafs cloud's).
                 // A knock waits on nothing of the owner's: it stays on the door's light and in its doors (`Taf.waitsInNeedsYou`).
                 let replying = model.tafs.filter(\.waitsInNeedsYou)
@@ -115,7 +128,7 @@ struct NeedsYouView: View {
                 // held calls are read, whatever else is listed above.
                 if model.heldRead != .read {
                     NotRead(list: model.heldRead)
-                } else if model.held.isEmpty && model.heldUnread == 0 && replying.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.asks.isEmpty && !model.asksUnread && model.signInNeeds.isEmpty && model.reconnects.isEmpty && model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty {
+                } else if model.held.isEmpty && model.heldUnread == 0 && replying.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.asks.isEmpty && !model.asksUnread && model.signInNeeds.isEmpty && model.reconnects.isEmpty && model.ranOut.isEmpty && !model.ranOutUnread && model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty {
                     // Board 6, nothing waiting (docs/ios-app.md › Illustrations), above its words.
                     Illustration.nothingWaiting.frame(maxWidth: .infinity)
                     Panel {
