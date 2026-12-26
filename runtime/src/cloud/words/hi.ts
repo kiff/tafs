@@ -367,4 +367,9 @@ export const hi: Partial<Words> = {
   dial_ask_coach_words: "यह क्या करे, यह तय करने को Coach से कहें",
   dial_ask: "पूछें",
   dial_step: (n: number) => `चरण ${n}`,
+  // The Record by its tab's own name (record.title): its counts, its search and a door's concern.
+  counted_line: (n) => "रिकॉर्ड से — " + ([[n.sent, "हो गया"], [n.held, "आपका इंतज़ार"], [n.refused, "अस्वीकृत"], [n.failed, "विफल"], [n.unknown, "भेजा गया, नतीजा अज्ञात"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  record_none: (q: string) => `रिकॉर्ड में "${q}" से मेल खाता कुछ नहीं है`,
+  record_changed: "इस बीच रिकॉर्ड बदल गया। सबसे नया देखने के लिए फिर से खोजें।",
+  door_concern_record: "रिकॉर्ड में एक ऐसी कॉल दिख रही है जो नहीं हुई, या जिसका नतीजा अज्ञात है",
 };

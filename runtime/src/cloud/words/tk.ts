@@ -368,4 +368,9 @@ export const tk: Partial<Words> = {
   dial_ask_coach_words: "Coach-dan näme etjekdigini kesgitlemegini haýyş ediň",
   dial_ask: "Sora",
   dial_step: (n: number) => `Ädim ${n}`,
+  // The Record by its tab's own name (record.title): its counts, its search and a door's concern.
+  counted_line: (n) => "Ýazgydan — " + ([[n.sent, "edildi"], [n.held, "sizi garaşýar"], [n.refused, "ret edildi"], [n.failed, "başa barmady"], [n.unknown, "iberildi, netijesi näbelli"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  record_none: (q: string) => `Ýazgyda "${q}" bilen gabat gelýän zat ýok`,
+  record_changed: "Ýazgy bu aralykda üýtgedi. Iň täzesini görmek üçin gaýtadan gözläň.",
+  door_concern_record: "Ýazgy geçmedik ýa-da netijesi näbelli bir jaňy görkezýär",
 };
