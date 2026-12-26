@@ -1,8 +1,9 @@
 {
-  "about": "What every app does when it's told to slow down: a 429 with no code and no words of tafs cloud's, as a limit by caller in front of it answers (it can carry a page of its own, which is never shown). `reads`: each answer in turn, what the app says, and the seconds until it asks that look again by itself. `wait` is the wait before the chance: the app adds up to `chance_up_to` of it, drawn anew each time, so many apps told at the same second don't come back at the same second; the longest is `wait_at_most`, before the chance. An answer that arrives sets the wait back to the first. `retry_after` is the answer's Retry-After in seconds, and it wins where it's longer. The app says `says` (app/strings, error), keeps what's on the screen and what was typed, and asks one look once, never several side by side. `acts`: a send, a yes or any other change is never sent again by itself; its button comes back. `not_this`: a 429 with a code or with words keeps its own meaning. By hand; each app's own runner reads it from its pin.",
+  "about": "What every app does when it's told to slow down: a 429 with no code and no words of tafs cloud's, as a limit by caller in front of it answers (it can carry a page of its own, which is never shown). `reads`: each answer in turn, what the app says, and the seconds until it asks that look again by itself. `wait` is the wait before the chance: the app adds up to `chance_up_to` of it, drawn anew each time, so many apps told at the same second don't come back at the same second; the longest is `wait_at_most`, before the chance. An answer that arrives sets the wait back to the first. `retry_after` is the answer's Retry-After in seconds, and it wins where it's longer. No app waits longer than `never_longer`, the chance included, whatever the answer asked for: then it asks that look once more. The app says `says` (app/strings, error), keeps what's on the screen and what was typed, and asks one look once, never several side by side. `acts`: a send, a yes or any other change is never sent again by itself; its button comes back. `not_this`: a 429 with a code or with words keeps its own meaning; KIFF gives either one in `error`. By hand; each app's own runner reads it from its pin.",
   "says": "error.busy",
   "wait_first": 10,
   "wait_at_most": 120,
+  "never_longer": 600,
   "chance_up_to": 0.5,
   "reads": [
     {
@@ -70,6 +71,24 @@
       ]
     },
     {
+      "name": "a Retry-After of an hour is waited for ten minutes, and then the look is asked again",
+      "answers": [
+        {
+          "status": 429,
+          "retry_after": 3600,
+          "wait": 600
+        },
+        {
+          "status": 429,
+          "retry_after": 600,
+          "wait": 600
+        },
+        {
+          "status": 200
+        }
+      ]
+    },
+    {
       "name": "a page in the answer is never shown",
       "answers": [
         {
@@ -101,10 +120,18 @@
   ],
   "not_this": [
     {
-      "name": "KIFF's answer with a code",
+      "name": "KIFF's answer with a code, in `error`",
       "status": 429,
       "body": {
-        "code": "asks_stale"
+        "error": "asks_stale",
+        "detail": "this computer's asks went stale too often within an hour: what it asked about kept changing. It can ask again an hour after the first of them"
+      }
+    },
+    {
+      "name": "KIFF's answer in words alone, in `error`",
+      "status": 429,
+      "body": {
+        "error": "too many approval attempts; wait a few minutes and retry"
       }
     },
     {
