@@ -8367,10 +8367,10 @@ describe("a draft KIFF made from the rules", () => {
     const home = { line1: "12 rue Oberkampf", postal_code: "75011", city: "Paris", country: "FR" };
     const pay: CardRule = { tool: "browse_pay", each_call: "runs", limits: [{ of: "sum(total)", most: 3000, currency: "EUR", window: "each", past: "refused" }],
       purchase: { currency: "EUR", ways: ["card_on_page"], categories: ["book_stores"] } };
-    const buying = async (saved: unknown[], draft: Record<string, unknown> = {}, named?: unknown) => {
+    const buying = async (saved: unknown[], draft: Record<string, unknown> = {}, named?: unknown, { said = "Buy books up to €30", ...whose }: Record<string, unknown> = {}) => {
       const t = await opened({ rules: [pay], rules_digest: rulesDigest([pay]), holds: [{ action: "browse_pay", each_call: "asks", limits: pay.limits, purchase: pay.purchase, deliver_to: home }],
         cards: [card("buys", "browse_pay", "owner", { grants: [{ action: "browse_pay", opens: [{ class: "money" }], purchase: { mode: "ask_each_time", currency: "EUR", per_purchase: 3000, ways: ["card_on_page"], categories: ["book_stores"], deliver_to: home } }] })], ...draft },
-        { rules: [{ ...pay, asked: "Buy books" }], said: "Buy books up to €30", deliver_to: named });
+        { rules: [{ ...pay, asked: "Buy books", purchase: { ...pay.purchase, ...whose } }], said, deliver_to: named });
       t.s.grants = [grant({ status: "connected" }, { tools: [{ tool: "browse_pay", name: "browse_pay" }] })];
       if (saved.length) await t.w.coach.put(buyingKey("t_acme"), { version: 1, profile: { buyer: { name: "A. Martin" }, deliver_to: saved } }, new Date("2099-01-01T00:00:00Z"));
       return t;
@@ -8453,9 +8453,26 @@ describe("a draft KIFF made from the rules", () => {
         const asked: Completing[] = [];
         t.s.complete = (_id, body) => { asked.push(body); return new Response("{}", { status: 409 }); };
         const read = await t.w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
-        expect(asked).toEqual([{ version: "v3", suggested: [], deliver_to: home }]);
+        expect(asked).toEqual([{ version: "v3", suggested: [{ tool: "browse_pay", kinds: true }], deliver_to: home }]);
         expect(JSON.stringify(read.body)).toContain("Refunds customers who ask.");
         expect(JSON.stringify(read.body)).not.toContain("Oberkampf");
+      }
+    });
+
+    // "From stationery shops only" had come out as two kinds of shop, both said to be its person's: whatever Coach says, KIFF is
+    // told a kind as theirs only with words that they typed for it.
+    it("tells KIFF each kind of shop with its person's words for it, and as Coach's idea without them", async () => {
+      const said = "Buy books up to €30, from Book shops only", tool = "browse_pay";
+      for (const [asked, suggested] of [
+        [[{ kind: "book_stores", words: "from book shops only" }], [{ tool, kind: "book_stores", words: "from Book shops only" }]],
+        [[{ kind: "book_stores", words: "from any bookshop" }], [{ tool, kinds: true }]],
+        [[{ kind: "book_stores", words: "from book shops only" }, { kind: "department_stores", words: "book shops" }], [{ tool, kinds: true }]],
+      ]) {
+        const t = await buying([], { missing: ["suggested", "deliver_to"] }, home, { said, asked });
+        const told: Completing[] = [];
+        t.s.complete = (_id, body) => { told.push(body); return new Response("{}", { status: 409 }); };
+        await t.w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
+        expect(told).toEqual([{ version: "v3", suggested, deliver_to: home }]);
       }
     });
 
@@ -8473,7 +8490,7 @@ describe("a draft KIFF made from the rules", () => {
       const asked: Completing[] = [];
       t.s.complete = (_id, body) => { asked.push(body); return new Response("{}", { status: 409 }); };
       await t.w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
-      expect(asked).toEqual([{ version: "v3", suggested: [], deliver_to: home }]);
+      expect(asked).toEqual([{ version: "v3", suggested: [{ tool: "browse_pay", kinds: true }], deliver_to: home }]);
       for (const saved of [[], [home, other]]) {
         const none = await (await buying(saved, { missing: ["suggested", "deliver_to"] })).tap();
         expect(none).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_delivery_unsaid });

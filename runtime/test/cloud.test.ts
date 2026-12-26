@@ -10960,7 +10960,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     it.each(WAYS)("delivers where its person said for this taf, kept with the version until the yes: %s", async (_way, draft, go) => {
       const to = { name: "Ana", line1: "12 rue Oberkampf", postal_code: "75011", city: "Paris", country: "FR" };
       const pay: CardRule = { ...rule, tool: "browse_pay", limits: [each, day].map((l) => ({ ...l, of: "sum(total)" })), purchase: { currency: "EUR", ways: ["card_on_page"], categories: ["book_stores"] } };
-      const marks = [{ tool: "browse_pay", limit: 0 }];
+      const marks = [{ tool: "browse_pay", kinds: true }, { tool: "browse_pay", limit: 0 }];
       const t = await handed({
         notice: { ...NOTICE, rules: [{ ...pay, asked: SAID }], deliver_to: to },
         draft: { rules: [pay], rules_digest: rulesDigest([pay]), missing: ["suggested", "deliver_to"], cards: [{ id: "c_day", subject: "rae", on_exceed: "refuse", grants: [{ action: "browse_pay" }], aggregates: [{ quantity: "sum(amount)", limit: 4000, window: "calendar_day" }] }] },

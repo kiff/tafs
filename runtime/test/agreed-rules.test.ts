@@ -91,24 +91,45 @@ describe("whose idea it was", () => {
 
 // "Never more than three times a day" has no figure in it, so the limit was called Coach's to the one who had just said it. The
 // words it's from go to KIFF, which shows them beside it: whether they say the same is read by the person, and by nothing here.
-// Invariant: kinds of shop that Coach picked are said as its pick, and the person's own never are
+// Invariant: a kind of shop reads as the person's only beside words of theirs for that kind alone, and every other as Coach's pick
 // Category: truth
 // Attack: a Card that buys names some kinds of shop, so Coach picks them where nobody did, and its person signs them as their own
 describe("the kinds of shop a purchase may be at", () => {
-  const typed = ["Buy pens for the office at stationery shops, up to 30 euros by yourself"];
+  const typed = ["Buy pens for the office from Stationery shops only, or from a book shop, up to 30 euros by yourself", "文房具店だけで買って"];
+  const STATIONERY = "stationery_stores_office_and_school_supply_stores", PAPER = "stationary_office_supplies_printing_and_writing_paper";
+  const at = (kind: string, words: unknown) => ({ kind, words });
   const buys = (more: Record<string, unknown>) => ({ type: "notice", rules: [{ tool: "browse_pay", each_call: "asks", asked: "buy pens", purchase: { currency: "EUR", categories: ["book_stores"], ...more } }] });
   const picked = [{ tool: "browse_pay", kinds: true }];
 
   it("are Coach's where it says so, or where the words it says they're from aren't theirs", () => {
     expect(marksOn(buys({ suggested: true }), typed, () => false)).toEqual(picked);
-    expect(marksOn(buys({ suggested: true, asked: "stationery shops" }), typed, () => false)).toEqual(picked);
-    expect(marksOn(buys({ asked: "book shops" }), typed, () => false)).toEqual(picked);
-    expect(marksOn(buys({ asked: "Stationery shops" }), typed, () => false)).toEqual([]);
-    expect(marksOn(buys({}), typed, () => false)).toEqual([]);
+    expect(marksOn(buys({ suggested: true, asked: [at("book_stores", "book shop")] }), typed, () => false)).toEqual(picked);
+    // Words that aren't theirs, none at all, more than KIFF takes, a kind that isn't on the rule, one for the list, and an entry that can't be read.
+    const long = `book shop ${"a".repeat(120)}`;
+    for (const asked of [[at("book_stores", "papeterie")], [], [at("book_stores", "")], [at("book_stores", long)], [at(PAPER, "book shop")], "book shop", [null], ["book shop"], [at("book_stores", 3)]]) {
+      expect(marksOn(buys({ asked }), [...typed, long], () => false), JSON.stringify(asked)).toEqual(picked);
+    }
+    expect(marksOn(buys({}), typed, () => false)).toEqual(picked);
+  });
+
+  it("are the person's where each has their own words for it, said as they typed them and in the rule's order", () => {
+    expect(marksOn(buys({ asked: [at("book_stores", "BOOK  shop")] }), typed, () => false)).toEqual([{ tool: "browse_pay", kind: "book_stores", words: "book shop" }]);
+    expect(marksOn(buys({ categories: [STATIONERY, "book_stores"], asked: [at("book_stores", "from a book shop"), at(STATIONERY, "from stationery shops only")] }), typed, () => false)).toEqual([
+      { tool: "browse_pay", kind: STATIONERY, words: "from Stationery shops only" }, { tool: "browse_pay", kind: "book_stores", words: "from a book shop" }]);
+    expect(marksOn(buys({ categories: [STATIONERY], asked: [at(STATIONERY, "文房具店だけ")] }), typed, () => false)).toEqual([{ tool: "browse_pay", kind: STATIONERY, words: "文房具店だけ" }]);
+  });
+
+  it("are never the person's for a kind beyond the one they named", () => {
+    // One kind named and two on the rule: with no words for the second, with the same, with a part of them, or with the first said twice.
+    const first = at(STATIONERY, "from stationery shops only");
+    for (const more of [[], [at(PAPER, "from Stationery shops only")], [at(PAPER, "stationery shops")], [at(PAPER, "pens for the office from stationery shops only")], [first], [at(PAPER, "office supply shops")]]) {
+      expect(marksOn(buys({ categories: [STATIONERY, PAPER], asked: [first, ...more] }), typed, () => false), JSON.stringify(more)).toEqual(picked);
+    }
+    expect(marksOn(buys({ categories: [STATIONERY], asked: [first, at("book_stores", "a book shop")] }), typed, () => false)).toEqual(picked);
   });
 
   it("are no part of the rules, and a mark of theirs is none of the tool's", () => {
-    const plain = cardRulesOf(buys({}))!, said = cardRulesOf(buys({ suggested: true, asked: "x" }))!;
+    const plain = cardRulesOf(buys({}))!, said = cardRulesOf(buys({ suggested: true, asked: [at("book_stores", "x")] }))!;
     expect(rulesDigest(said)).toBe(rulesDigest(plain));
     const mark = [{ tool: "browse_pay", kinds: true as const }];
     const shown = withMarks(buys({}), mark).rules as Array<Record<string, unknown>>;
@@ -117,13 +138,19 @@ describe("the kinds of shop a purchase may be at", () => {
     expect(marksIn(plain, { rules: said, marks: mark })).toEqual(mark);
     const holds: HeldTool = { action: "pay", each_call: "asks", limits: [], purchase: { currency: "EUR", categories: ["book_stores"] } };
     expect(heldOff([{ rule: plain[0]!, action: "pay" }], [holds], mark)).toEqual([]);
+    const theirs = [{ tool: "browse_pay", kind: "book_stores", words: "book shop" }];
+    expect(withMarks(buys({}), theirs)).toEqual(buys({}));
+    expect(marksIn(plain, { rules: said, marks: theirs })).toEqual(theirs);
+    expect(heldOff([{ rule: plain[0]!, action: "pay" }], [holds], theirs)).toEqual([]);
     expect(heldOff([{ rule: plain[0]!, action: "pay" }], [{ ...holds, suggested: true }], mark).map((o) => o.what)).toEqual(["mark"]);
   });
 
   it("are one mark, and the tool, a figure of it and the same on another connection are others", () => {
     const kinds = { tool: "browse_pay", kinds: true as const };
     expect(sameMark(kinds, { ...kinds, words: "x" })).toBe(true);
-    for (const other of [{ tool: "browse_pay" }, { tool: "browse_pay", limit: 0 }, { ...kinds, on: "two" }, { ...kinds, tool: "pay" }]) expect(sameMark(kinds, other)).toBe(false);
+    for (const other of [{ tool: "browse_pay" }, { tool: "browse_pay", limit: 0 }, { ...kinds, on: "two" }, { ...kinds, tool: "pay" }, { tool: "browse_pay", kind: "book_stores" }]) expect(sameMark(kinds, other)).toBe(false);
+    expect(sameMark({ tool: "browse_pay", kind: "book_stores", words: "a" }, { tool: "browse_pay", kind: "book_stores", words: "b" })).toBe(true);
+    expect(sameMark({ tool: "browse_pay", kind: "book_stores" }, { tool: "browse_pay", kind: STATIONERY })).toBe(false);
   });
 });
 

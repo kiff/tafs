@@ -651,6 +651,9 @@ things (`runtime/src/cloud/approval.ts`):
   and "Coach's suggestion: …" for anything else, a change, a message or a payment among them. Where
   KIFF writes the Card from the rules, its own line on the approval says so, by the tool's title and in the person's language,
   and it takes no yes on a Card before it was told: the notice stays Coach's sentence alone (`servedNotice`).
+  The kinds of shop on a purchase are the person's only where Coach gives each of them words of its own that they typed, at
+  most 120 characters, no words for two and none a part of another's. KIFF is told each kind with its words and draws the two
+  side by side, since "from stationery shops only" once stood behind two kinds. In every other case they're Coach's suggestion.
   Rules in the shape from before that have no such line, so each is a line of its own after Coach's sentence, "Coach's
   suggestion: Refund charge: €50 a day", in the notice's own language, else the account's. There, a figure that can't be
   said truly (a count of 0, KIFF's own stop, an amount with no currency) leaves the tool named alone.

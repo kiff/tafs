@@ -27,19 +27,21 @@ export interface CardRule { tool: string; on?: string; each_call: "runs" | "asks
  * Whose idea a thing of the rules was, as KIFF takes it: a tool, or one limit by its place in its rule, that was Coach's; or
  * with `words` a limit of the person's own, by the words they gave it in, as they typed them. KIFF shows them
  * beside the limit, for the person to read before they sign. With `kinds`, it's the kinds of shop of a rule that buys: a Card
- * names some, so where the person said none, Coach picked them. With `for`, a tool of Coach's that it chose for another of the
+ * names some, so where the person said none, Coach picked them. With `kind`, it's one of them that they named, with `words`,
+ * what they typed for it: a quote shows that they said it, and not which kind they meant, so they read the two side by side.
+ * With `for`, a tool of Coach's that it chose for another of the
  * rules: whether the person reads it as needed or as an idea is KIFF's to say, which knows what each of the two does.
  */
-export interface RuleMark { tool: string; on?: string; limit?: number; words?: string; kinds?: true; for?: RuleName }
+export interface RuleMark { tool: string; on?: string; limit?: number; words?: string; kinds?: true; kind?: string; for?: RuleName }
 
 /** Whether a mark is of the tool itself, and of nothing on its rule. */
-const ofTool = (m: RuleMark) => m.limit === undefined && !m.kinds;
+const ofTool = (m: RuleMark) => m.limit === undefined && !m.kinds && m.kind === undefined;
 
-/** Whether two marks are of one thing: the same tool on the same connection, and there the tool, its kinds of shop or one figure. */
-export const sameMark = (a: RuleMark, b: RuleMark) => a.tool === b.tool && (a.on ?? "") === (b.on ?? "") && a.limit === b.limit && !!a.kinds === !!b.kinds;
+/** Whether two marks are of one thing: the same tool on the same connection, and there the tool, its kinds of shop, one of them or one figure. */
+export const sameMark = (a: RuleMark, b: RuleMark) => a.tool === b.tool && (a.on ?? "") === (b.on ?? "") && a.limit === b.limit && !!a.kinds === !!b.kinds && a.kind === b.kind;
 
 /** A rule on a notice: the rule, and beside it what is no part of it (the person's words it and its limits are for, and Coach's own marks). */
-interface NoticeRule { rule: CardRule; asked?: string; for?: RuleName; suggested: boolean; marked: boolean[]; said: Array<string | undefined>; /** What Coach says of the kinds of shop: that they were its pick, or the words they're from. */ kinds?: { suggested: boolean; asked?: string } }
+interface NoticeRule { rule: CardRule; asked?: string; for?: RuleName; suggested: boolean; marked: boolean[]; said: Array<string | undefined>; /** On a purchase, what Coach says of its kinds of shop: that they were its pick, or the words each is from. */ kinds?: { suggested: boolean; asked: Array<Record<string, unknown> | undefined> } }
 
 const RULES_MAX = 64;
 /** The most of what somebody typed that KIFF takes beside a limit, in characters. */
@@ -113,7 +115,7 @@ function noticeRule(v: unknown): NoticeRule | undefined {
     suggested: r.suggested === true,
     marked: given.map((l) => object(l)?.suggested === true),
     said: given.map((l) => { const a = object(l)?.asked; return typeof a === "string" ? a : undefined; }),
-    ...(p && (p.suggested !== undefined || p.asked !== undefined) ? { kinds: { suggested: p.suggested === true, ...(typeof p.asked === "string" ? { asked: p.asked } : {}) } } : {}),
+    ...(p ? { kinds: { suggested: p.suggested === true, asked: Array.isArray(p.asked) ? p.asked.map(object) : [] } } : {}),
   };
 }
 
@@ -185,20 +187,36 @@ export function theirWords(quote: string | undefined, typed: readonly string[]):
 }
 
 /**
+ * Each of a purchase's kinds of shop with the words its person named it in, or nothing unless every one has some: "from
+ * stationery shops only" had stood on a card for two kinds, and its person had named one. So no kind goes twice, and none by
+ * words that are another's or a part of them. That the words mean that kind is theirs to see.
+ */
+function kindsNamed(kinds: readonly string[], asked: ReadonlyArray<Record<string, unknown> | undefined>, typed: readonly string[]): Array<{ kind: string; words: string }> | undefined {
+  if (asked.length !== kinds.length) return undefined;
+  const each = kinds.flatMap((kind) => {
+    const said = asked.filter((a) => a?.kind === kind).map((a) => a!.words);
+    const words = said.length === 1 && typeof said[0] === "string" ? theirWords(said[0], typed) : undefined;
+    return words && [...words].length <= QUOTE_MAX ? [{ kind, words }] : [];
+  });
+  const plain = each.map((k) => plainly(k.words));
+  return each.length === kinds.length && !plain.some((a, i) => plain.some((b, j) => i !== j && b.includes(a))) ? each : undefined;
+}
+
+/**
  * What there is to say of whose idea a notice's rules were, in the notice's order. A figure is theirs when `figure` finds it
  * among their own; a tool when the words Coach says it's for are theirs, and never by a limit's, which can stand behind two
  * tools where they asked for one. A limit that Coach says is from words of theirs is
  * said with those words where they typed them, its figure found or not: "never more than €410 a day" had stood on a card that
  * asked past it, with nothing beside it to hold it against. A figure that isn't found, with no such words, is Coach's. Coach's own mark only ever adds
- * one: that it's missing proves nothing. A tool or figure they signed before is theirs (`signed`). Kinds of shop are Coach's
- * where it says so, or where the words it says they're from aren't theirs; where it says neither, nothing is said of them.
+ * one: that it's missing proves nothing. A tool or figure they signed before is theirs (`signed`). Kinds of shop are theirs
+ * only where each has words of its own among what they typed (`kindsNamed`), and Coach's in every other case.
  */
 export function marksOn(notice: Record<string, unknown>, typed: readonly string[], figure: (l: RuleLimit) => boolean, signed: ReadonlySet<string> = new Set()): RuleMark[] {
   return (noticeRules(notice) ?? []).flatMap(({ rule, asked, for: chosenFor, suggested, marked, said, kinds }): RuleMark[] => {
     const of = { tool: rule.tool, ...(rule.on ? { on: rule.on } : {}) };
     const own = !suggested && (signed.has(rule.tool) || theirWords(asked, typed) !== undefined);
-    const picked = kinds && (kinds.suggested || theirWords(kinds.asked, typed) === undefined);
-    return [...(own ? [] : [{ ...of, ...(chosenFor ? { for: chosenFor } : {}) }]), ...(picked ? [{ ...of, kinds: true as const }] : []), ...(rule.limits ?? []).flatMap((l, limit) => {
+    const quoted = kinds && !kinds.suggested ? kindsNamed(rule.purchase!.categories, kinds.asked, typed) : undefined;
+    return [...(own ? [] : [{ ...of, ...(chosenFor ? { for: chosenFor } : {}) }]), ...(quoted ? quoted.map((k) => ({ ...of, ...k })) : kinds ? [{ ...of, kinds: true as const }] : []), ...(rule.limits ?? []).flatMap((l, limit) => {
       const quote = marked[limit] ? undefined : theirWords(said[limit], typed);
       const words = quote && [...quote].length <= QUOTE_MAX ? { words: quote } : undefined;
       // A figure of their own needs no mark. With the words it's from beside it, they see where the rule says something else.
