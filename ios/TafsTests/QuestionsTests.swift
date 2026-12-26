@@ -59,6 +59,32 @@ final class QuestionsTests: XCTestCase {
         XCTAssertFalse(s.ownOpen.contains(tools.id), "picking a choice closes the own field")
         XCTAssertEqual(s.answer(tools), .choices([first]))
     }
+
+    /// A question with no choice is what only its person can type (an address), as Android and Windows: its box stands open
+    /// with nothing to press first, whether `options` comes empty, null or not at all; a blank box is no answer.
+    func testAQuestionWithNoChoiceStandsOpenToTypeIn() throws {
+        for options in [#","options":[]"#, #","options":null"#, ""] {
+            let json = #"{"type":"questions","id":"q2","questions":[{"id":"address","text":"Where should the pens be delivered?"\#(options)}]}"#
+            let c = try JSONDecoder().decode(SetupComponent.self, from: Data(json.utf8))
+            let address = try XCTUnwrap(c.questions?.first, options)
+            XCTAssertEqual(address.options, [], options)
+            var s = QuestionSelection()
+            XCTAssertTrue(s.writes(address), "its box stands with nothing pressed")
+            XCTAssertNil(s.answer(address), "an empty box is no answer")
+            s.own[address.id] = "   "
+            XCTAssertNil(s.answer(address), "a blank one either")
+            s.own[address.id] = "  1 Rue de Test, 75001 Paris  "
+            XCTAssertEqual(s.answer(address), .own("1 Rue de Test, 75001 Paris"))
+        }
+        let mode = try XCTUnwrap(JSONDecoder().decode(SetupComponent.self, from: Data(Self.card.utf8)).questions?.first)
+        XCTAssertFalse(QuestionSelection().writes(mode), "a question with choices waits for Something else…")
+        XCTAssertThrowsError(try JSONDecoder().decode(SetupComponent.Question.self, from: Data(#"{"id":"a","text":"b","options":"c"}"#.utf8)),
+                             "choices of another shape still fail")
+        let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/Views/QuestionsCard.swift"), encoding: .utf8)
+        XCTAssertTrue(view.contains("if !q.options.isEmpty {"), "no choice row, and no Something else…, where there's no choice")
+        XCTAssertTrue(view.contains("if selection.writes(q) {"), "the box stands")
+    }
 }
 
 /// KIFF hears the phone's languages, so its own words reach the owner in theirs (kiff/tafs#75).
