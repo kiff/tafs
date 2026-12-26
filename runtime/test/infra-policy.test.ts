@@ -116,7 +116,9 @@ describe("each role's boundary", () => {
 describe("the function's own policy (infra/aws.sh, tafs-cloud-access)", () => {
   it("assumes the phone door's claim role alone: one sts statement, one action, one role", () => {
     const script = readFileSync(new URL("../../infra/aws.sh", import.meta.url), "utf8");
-    const start = script.indexOf("--policy-name tafs-cloud-access");
+    const start = script.indexOf('\nLAMBDA_POLICY="{\n');
+    expect(start).toBeGreaterThan(0);
+    expect(script).toContain('--role-name "$LAMBDA_ROLE" --policy-name tafs-cloud-access --policy-document "$LAMBDA_POLICY"\n');
     const body = script.slice(start, script.indexOf('\n}"', start));
     const sts = body.split("\n").filter((l) => /sts:|\\"\*\\"/.test(l) && !l.includes("Principal"));
     expect(sts).toEqual(['    {\\"Effect\\": \\"Allow\\", \\"Action\\": \\"sts:AssumeRole\\", \\"Resource\\": \\"arn:aws:iam::$ACCOUNT:role/kiff-phone-claim\\"}']);
