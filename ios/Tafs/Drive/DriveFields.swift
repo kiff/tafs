@@ -44,11 +44,26 @@ struct ChatField: View {
     /// told from iOS 18, which says where it is.
     var cursor: ((Int) -> Void)? = nil
 
-    @ViewBuilder var body: some View {
+    /// The field's own copy of what's typed. The words are kept by the model, and a field bound straight to it read them
+    /// back while fast keys were still coming: a letter left its place and landed at the end ("Whch refunds went out this
+    /// morning?i", the chat pin test on a hosted runner). Each key writes this copy and the model together; the model comes
+    /// back into the field only when something else changed it (Send, dictation, an unsent message given back, another taf).
+    @State private var own = ""
+    private var typed: Binding<String> {
+        Binding(get: { own }, set: { own = $0; text = $0 })
+    }
+
+    var body: some View {
+        field
+            .onAppear { own = text }
+            .onChange(of: text) { now in if now != own { own = now } }
+    }
+
+    @ViewBuilder private var field: some View {
         if #available(iOS 18, *), let cursor {
-            SelectingField(title: title, text: $text, cursor: cursor)
+            SelectingField(title: title, text: typed, cursor: cursor)
         } else {
-            TextField(title, text: $text, axis: .vertical).lineLimit(1...6)
+            TextField(title, text: typed, axis: .vertical).lineLimit(1...6)
         }
     }
 }
