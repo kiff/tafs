@@ -141,6 +141,12 @@ describe("allowOffer", () => {
     ]);
   });
 
+  it("says a call whose tool has no title in KIFF's words, and never by the tool's raw name", async () => {
+    const k = kiffWith({ hold: { ...HOLD, title: undefined, action: "stripe_create_refund_ab12", summary: "create refund" }, draft: DRAFT, replay: { would_allow: { calls: 0 } } });
+    const out = await allowOffer("exc_1", false, k.deps);
+    expect("offer" in out && out.offer.changes[0]).toMatchObject({ words_before: "create refund: up to €150 each", words_after: "create refund: up to €320 each" });
+  });
+
   it("asks for the rounded figure only on round, and carries no second rounding then", async () => {
     const k = kiffWith({ hold: HOLD, draft: { ...DRAFT, changes: [each(35000, true)], round: undefined }, replay: { would_allow: { calls: 0 } } });
     const out = await allowOffer("exc_1", true, k.deps);
