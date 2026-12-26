@@ -42,6 +42,55 @@ final class JobOnTheCardTests: XCTestCase {
         XCTAssertFalse(try draft(#","job":"  ""#).jobUnshown, "blank is no job")
     }
 
+    /// What a screen that heads a draft its own way draws for the job: the heading that carries it, or nothing to sign.
+    func testTheJobsHeadingForAScreenWithItsOwnTitle() throws {
+        XCTAssertNil(try draft("").jobHeading, "no job: nothing more is drawn")
+        XCTAssertEqual(try draft(#","job":"follow up","card_title":"Card for Deliveries: \"follow up\"""#).jobHeading,
+                       #"Card for Deliveries: "follow up""#, "KIFF's title, where it holds the job")
+        XCTAssertEqual(try draft(#","job":"follow up","card_title":"Its Card""#).jobHeading, "\u{201C}follow up\u{201D}",
+                       "a title that leaves it out: the job alone")
+        let unseen = try draft(",\"job\":\"\\u00ad\"")
+        XCTAssertNil(unseen.jobHeading)
+        XCTAssertTrue(unseen.jobUnshown, "nothing to draw: DraftJobLine says it can't be approved here")
+    }
+
+    /// A computer's ask for a taf with no app, whose draft signs a job that can't be drawn: no heading, so no Approve. It was
+    /// headed as a taf with no app before the job was asked.
+    func testAComputersAskWithNoAppHoldsAJobItCantDraw() throws {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubProtocol.self]
+        let session = URLSession(configuration: config)
+        let model = AppModel(signer: StubSigner(), kiff: KIFFClient(baseURL: URL(string: "https://api.test")!, session: session),
+                             cloud: TafsCloud(baseURL: URL(string: "https://cloud.test")!, session: session))
+        let noApp = try draft(#","cards":[]"#)
+        XCTAssertEqual(ComputerAskCard.heading(.draft(noApp), act: nil, model: model), Words.Approval.NoApp.title)
+        let held = try draft(",\"cards\":[],\"job\":\"\\u00ad\"")
+        XCTAssertNil(ComputerAskCard.heading(.draft(held), act: nil, model: model), "a job it can't draw: no Approve")
+        let said = try draft(#","cards":[],"job":"follow up""#)
+        XCTAssertEqual(ComputerAskCard.heading(.draft(said), act: nil, model: model), Words.Approval.NoApp.title,
+                       "a job that draws: Approve stands, and the frame draws the job above its words")
+    }
+
+    /// Every screen that signs a draft goes through the one line and the one gate (`DraftJobLine`, `jobUnshown`).
+    func testEveryScreenThatSignsADraftDrawsTheJob() throws {
+        for path in ["Tafs/Views/ComputerAskCard.swift", "Tafs/Views/ConnectAppsView.swift", "Tafs/Views/TafDetailView.swift",
+                     "Tafs/Views/AllowSheetView.swift"] {
+            XCTAssertTrue(try source(path).contains("DraftJobLine(draft: draft)"), path + " draws the job")
+        }
+        XCTAssertTrue(try source("Tafs/Views/ConnectAppsView.swift").contains("            && !(cardDraft?.jobUnshown ?? false)"),
+                      "the connect sheet's Connect")
+        XCTAssertTrue(try source("Tafs/Views/TafDetailView.swift").contains("model.approvalBlocked || (draft?.jobUnshown ?? false))"),
+                      "a version's install")
+        XCTAssertTrue(try source("Tafs/Views/AllowSheetView.swift").contains(".disabled(open.busy || (open.draft?.jobUnshown ?? false))"),
+                      "Allow")
+        let app = try source("Tafs/App/AppModel.swift")
+        XCTAssertTrue(app.contains("        guard !draft.jobUnshown else { return false }"), "confirmAllow signs nothing unread")
+        XCTAssertTrue(app.contains(#"draft.status != "claimed", draft.jobUnshown {"#), "useVersion signs nothing unread")
+        XCTAssertTrue(app.contains("trialErrors[tafID] = Words.Approval.askCantApproveHere"), "installTrial says why")
+        let ask = try source("Tafs/Views/ComputerAskCard.swift")
+        XCTAssertTrue(ask.contains("if case .version(_, let draft?) = frame, draft.jobUnshown { return nil }"), "a computer's ask for a version")
+    }
+
     func testEveryCardWithApproveDrawsIt() throws {
         let setup = try source("Tafs/Views/SetupChatView.swift")
         XCTAssertFalse(setup.contains("Eyebrow(text: draft.cardTitle)"), "no card with Approve makes its own title")
@@ -56,7 +105,8 @@ final class JobOnTheCardTests: XCTestCase {
         XCTAssertTrue(setup.contains("if let draft = kiffDraft, draft.id == component.draft, draft.job != nil, !draft.jobUnshown {"),
                       "and draws KIFF's title, with the job, above its lines")
         let ask = try source("Tafs/Views/ComputerAskCard.swift")
-        XCTAssertTrue(ask.contains("if draft.jobUnshown { return nil }"), "a computer's ask the same: no heading, no Approve")
+        XCTAssertTrue(ask.contains("if case .draft(let draft) = frame, draft.jobUnshown { return nil }"),
+                      "a computer's ask the same: no heading, no Approve")
     }
 
     private func source(_ path: String) throws -> String {

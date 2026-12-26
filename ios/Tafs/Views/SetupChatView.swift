@@ -2478,6 +2478,21 @@ struct OtherDeviceCard: View {
     }
 }
 
+/// The job, on every screen that signs a draft and heads it its own way: the heading that carries it, or, where it can't be
+/// drawn, that this can't be approved here, beside a yes that each such screen holds back (`AgentDraft.jobUnshown`). Nothing
+/// for a draft with no job.
+struct DraftJobLine: View {
+    let draft: KIFFClient.AgentDraft
+    var body: some View {
+        if draft.jobUnshown {
+            Text(Words.Approval.askCantApproveHere).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
+                .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("draft.job-unshown")
+        } else if let heading = draft.jobHeading {
+            CardHeadline(text: heading).accessibilityIdentifier("draft.job")
+        }
+    }
+}
+
 /// What heads a card with Approve: KIFF's title, which quotes the taf's job, as written. Never in capitals, as an eyebrow is:
 /// the job is its person's own words.
 struct CardHeadline: View {

@@ -1783,6 +1783,13 @@ final class KIFFClient {
             return title.contains(job) ? title : nil
         }
 
+        /// The heading that carries the job, for a screen that heads the draft its own way ("Its Card", "A new Card", a taf with
+        /// no app): nil where there's no job, or none that draws (`jobUnshown` says so then).
+        var jobHeading: String? {
+            guard let job = job?.trimmingCharacters(in: .whitespacesAndNewlines), !job.isEmpty else { return nil }
+            return titleWithJob ?? jobShown
+        }
+
         /// A job is signed with this draft and neither KIFF's title nor the job itself can be put before its person: no Approve,
         /// since nobody signs words they couldn't read (design/the-job-on-the-card.md).
         var jobUnshown: Bool {
