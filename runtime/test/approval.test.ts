@@ -7817,6 +7817,14 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     expect(heard()).toBe(1);
   });
 
+  it("a read that connects an approved job tells Coach of a first run that its card named and couldn't say, as a tap does", async () => {
+    const { w, read, issue, kept } = await job(undefined, { card: { at_setup: { runs: true } } });
+    issue();
+    await read();
+    expect(w.told()?.answer).toBe(`failed: ${FIRST_RUN_UNAPPROVED}`);
+    expect(kept()).toEqual(["read_mail", "read_rows"]);
+  });
+
   it("a read that connects an approved job holds its card to the hand-off the job was signed with, as a tap does", async () => {
     const { w, read, issue, kept } = await job();
     await w.coach.put(approvedHandsOffKey("t_acme", "drf_1"), { hands_off: ["taf-eeee0000000000000000"] }, new Date("2027-01-01"));
