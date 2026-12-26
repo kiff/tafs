@@ -1095,6 +1095,15 @@ export const en = {
   dial_once: "Once",
   dial_place_sender: "Sender",
   dial_place_sender_words: "Replies to whoever wrote",
+  // Where a taf with no door says its results: its own chat, nobody wrote to it.
+  dial_place_chat_words: "Its results are in its chat in tafs.",
+  // The card of a change to a taf that runs, above its yes (knob.ts): the change first, each line marked, what stood before.
+  knob_change_title: (taf: string) => `A change to ${taf}`,
+  knob_mark_new: "New",
+  knob_mark_more: "More than before",
+  knob_before: (before: string) => `Before: ${before}`,
+  knob_allowed_same: "What it's allowed to do doesn't change.",
+  knob_change_unchecked: "We couldn't check what changes. Try again.",
   dial_place_you: "You",
   dial_place_you_words: "Shows each result in the app",
   dial_place_email: "Email",

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cronWords, dayIn, knobOf, type KnobInput, recipeOf, ringWords } from "../src/cloud/knob.js";
 import { timesWords } from "../src/cloud/calendar.js";
@@ -321,5 +322,81 @@ describe("Pause every start's sheet", () => {
     expect(knobOf({ ...base, lang: "de" }).pause_sheet).toBeDefined();
     // The fifteen languages added since have it in their own words now, never English's.
     for (const lang of ["az", "el", "hi"] as const) expect(knobOf({ ...base, lang }).pause_sheet?.title, lang).toBe(wordsIn(lang).sheet_pause_title);
+  });
+});
+
+// A change to a taf that runs says so above its yes: the change first, only what differs, each line marked, and what
+// stood before. Every app draws a group's name and lines, and the Mac's draws `words` alone: both carry all of it.
+describe("a change to a taf that runs", () => {
+  const live = { wakes: [{ kind: "schedule" as const, form: "weekdays" as const, at: "09:00" }], busy: "skip" as const, results: ["app" as const], zone: "Europe/Paris" };
+  const on = { ...base, version: 3, setting: live };
+  const changed = (next: object, more: object = {}, k: object = on) => knobOf({ ...k, draft: { version: 4, setting: { ...live, ...next } }, ...more } as Parameters<typeof knobOf>[0]).draft!;
+
+  it("says the change, the taf's name and only what differs, in both words and groups", () => {
+    const d = changed({ wakes: [{ kind: "schedule", form: "weekdays", at: "10:00" }] }, { change: { same: true } });
+    expect(d.against).toBe(3);
+    expect(d.unchecked).toBeUndefined();
+    expect(d.words).toEqual(["A change to Refunds", "New · Weekdays at 10:00 · Central European Time", "Before: Weekdays at 09:00 · Central European Time", "What it's allowed to do doesn't change."]);
+    expect(d.groups).toEqual([{ name: "A change to Refunds", wakes: d.words.slice(1, 3), what: d.words.slice(3), results: [] }]);
+  });
+
+  it("marks each thing a taf may do now and couldn't, and each limit it raises, in KIFF's own words", () => {
+    const real = JSON.parse(readFileSync(new URL("../../contracts/kiff-agent-draft-from-hold.json", import.meta.url), "utf8")).answer.widens as Array<{ kind: string; words: string }>;
+    expect(real[0]!.kind).toBe("per_action");
+    const d = changed({}, { change: { widens: [...real, { kind: "action", words: "Adds a tool: Send an email" }] } });
+    expect(d.words).toEqual(["A change to Refunds", `More than before · ${real[0]!.words}`, "New · Adds a tool: Send an email"]);
+    expect(d.groups[0]!.what).toEqual(d.words.slice(1));
+    expect(d.words.join(" ")).not.toContain("doesn't change");
+  });
+
+  it("shows new instructions whole, under the line that says they change", () => {
+    const told = "Read each refund first.\nNever answer the customer.";
+    const d = changed({}, { change: { instructions: [told] } });
+    expect(d.words).toEqual(["A change to Refunds", wordsIn("en").version_rewords, told]);
+    expect(d.groups[0]!.what).toEqual([wordsIn("en").version_rewords, told]);
+  });
+
+  it("says a place added, a place gone, and a source changed", () => {
+    const sheet = { place: "action" as const, grant: "grt_sheet", action: "append_row", args: {}, name: "Google Sheets" };
+    const more = changed({ results: ["app", sheet] });
+    expect(more.results).toEqual(["New · Results go to Google Sheets"]);
+    const less = changed({ results: ["app"] }, {}, { ...on, setting: { ...live, results: ["app", sheet] } });
+    expect(less.results).toEqual(["Shows each result in the app", "Before: Shows each result in the app; Results go to Google Sheets"]);
+    // The same place given something else to write is a change, though its line reads the same.
+    const other = changed({ results: [{ ...sheet, args: { tab: "2" } }] }, {}, { ...on, setting: { ...live, results: [sheet] } });
+    expect(other.results[0]).toBe("New · Results go to Google Sheets");
+    expect(changed({}, { change: { sources: { was: ["Orders"], will: ["Returns"] } } }).what).toEqual(["New · Returns", "Before: Orders"]);
+  });
+
+  it("says one hour in another place is a change, and one the live dial never named isn't", () => {
+    expect(changed({ zone: "America/Lima" }).wakes).toEqual(["New · Weekdays at 09:00 · Peru Standard Time", "Before: Weekdays at 09:00 · Central European Time"]);
+    const { zone: _z, ...noZone } = live;
+    expect(changed({}, {}, { ...on, setting: noZone }).wakes).toEqual([]);
+  });
+
+  it("says that it couldn't be compared, and nothing else of the version", () => {
+    const d = changed({ wakes: [{ kind: "schedule", form: "daily", at: "07:00" }] }, { change: { unchecked: true, same: true } });
+    expect(d).toMatchObject({ unchecked: true, against: 3, words: ["A change to Refunds", "We couldn't check what changes. Try again."] });
+    expect(JSON.stringify(d)).not.toContain("07:00");
+  });
+
+  it("leaves a taf that isn't running yet as it was: its whole dial, and no change", () => {
+    const d = knobOf({ ...base, draft: { version: 1, setting: live } }).draft!;
+    expect(d.against).toBeUndefined();
+    expect(d.words.join(" ")).not.toContain("A change to");
+    expect(d.wakes[0]).toContain("Weekdays at 09:00");
+  });
+
+  it("says it in the person's language", () => {
+    expect(changed({}, { change: { same: true }, lang: "fr" }).words).toEqual(["Une modification de Refunds", "Ce qu'il a le droit de faire ne change pas."]);
+    expect(changed({}, { change: { unchecked: true }, lang: "pt-BR" }).words[0]).toBe("Uma alteração a Refunds");
+  });
+
+  it("says results stay in its chat where a taf has no door, never that it replies to somebody", () => {
+    const noDoor = knobOf({ ...base, doors: [], places: ["door_reply"], draft: { version: 1, setting: { wakes: live.wakes, busy: "skip", results: ["door_reply"] } } });
+    expect(noDoor.draft!.results).toEqual(["Its results are in its chat in tafs."]);
+    expect(noDoor.draft!.words.join(" ")).not.toContain("whoever wrote");
+    const door = knobOf({ ...base, draft: { version: 1, setting: { wakes: [{ kind: "door" }], busy: "skip", results: ["door_reply"] } } });
+    expect(door.draft!.results).toEqual(["Replies to whoever wrote"]);
   });
 });

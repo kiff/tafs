@@ -104,6 +104,13 @@ export interface Knob {
     version: number; words: string[]; wakes: string[]; when: string[]; results: string[]; what: string[];
     /** The same lines by connection, for Coach's card: each connected app's, then This taf's (no `grant`). */
     groups: Array<{ grant?: string; name: string; wakes: string[]; what: string[]; results: string[] }>;
+    /**
+     * On a change to a taf that runs: the live version it was compared with. Its yes is for the two together, so a yes
+     * is refused once another version is live.
+     */
+    against?: number;
+    /** The two couldn't be compared: the card says so and offers Try again, never the yes (which is refused too). */
+    unchecked?: true;
   };
   /** The shown version's dial as PUT takes it: a tap copies it, changes one thing and sends it back. */
   setting: KnobSetting;
@@ -175,6 +182,21 @@ export interface KnobDoor {
   unanswered?: string;
 }
 
+/** What a version changes beside its dial, as the two versions and their Cards are compared. */
+export interface DraftChange {
+  /** The versions, or their Cards, couldn't be read, so nothing may be said of what changes. */
+  unchecked?: boolean;
+  /** Compared, and what the taf may do is the same: no Card of its own, no source, browser or tool changed. */
+  same?: boolean;
+  /** Each way its Cards widen what the taf may do, in KIFF's words. */
+  widens?: Array<{ kind: string; words: string }>;
+  /** What it's told, whole, where that changes: its job's instructions, its owner's. */
+  instructions?: string[];
+  /** What it works from, and how it browses, by name: as it is now, and as it will be. */
+  sources?: { was: string[]; will: string[] };
+  browse?: { was: string[]; will: string[] };
+}
+
 export interface KnobInput {
   name: string;
   /** What it does, in one word ("Refund"), and in a line. */
@@ -196,6 +218,8 @@ export interface KnobInput {
   followUps?: Schedule[];
   /** A newer version's dial, made and not yet live: what waits for the owner's confirmation. */
   draft?: { version: number; setting: KnobSetting };
+  /** What that version changes beside its dial, compared with the live one. */
+  change?: DraftChange;
   /** The taf's tools through KIFF, by tool, with KIFF's title: the recipe when Coach wrote none. */
   tools?: ReadonlyMap<string, string>;
   shown?: number;
@@ -252,11 +276,11 @@ export function cronWords(cron: string, lang: Lang = "en"): { label: string; wor
   return { label: w.dial_schedule, words: w.dial_on_schedule };
 }
 
-/** tafs' own places, in the person's language. */
-function placeOf(lang: Lang): Record<ResultPlace, { label: string; words: string }> {
+/** tafs' own places, in the person's language. A taf with no door has nobody to reply to: its results are in its chat. */
+function placeOf(lang: Lang, hasDoor = true): Record<ResultPlace, { label: string; words: string }> {
   const w = wordsIn(lang);
   return {
-    door_reply: { label: w.dial_place_sender, words: w.dial_place_sender_words },
+    door_reply: { label: w.dial_place_sender, words: hasDoor ? w.dial_place_sender_words : w.dial_place_chat_words },
     app: { label: w.dial_place_you, words: w.dial_place_you_words },
     owner_email: { label: w.dial_place_email, words: w.dial_place_email_words },
   };
@@ -268,7 +292,8 @@ export function knobOf(input: KnobInput): Knob {
   const k: KnobInput = { ...input, ...(input.setting ? { setting: clean(input.setting) } : {}), ...(input.draft ? { draft: { ...input.draft, setting: clean(input.draft.setting) } } : {}) };
   const lang = k.lang ?? "en";
   const w = wordsIn(lang);
-  const PLACE = placeOf(lang);
+  const hasDoor = k.doors.length > 0;
+  const PLACE = placeOf(lang, hasDoor || opensDoor(k.setting));
   const time = (at: string) => timeIn(at, k.zone, k.now, lang);
   const own = k.schedule?.time_zone || "UTC";
   const wakes: RingItem[] = [];
@@ -354,10 +379,12 @@ export function knobOf(input: KnobInput): Knob {
     results.push({ id: `res_${p.place}_${i + 1}`, place: p.place, ...who, ...pw, on: true, state: w.dial_on, tap: w.dial_turn_stop(pw.words) });
   }
 
-  const setting: KnobSetting = k.setting ?? {
+  // The taf's dial as it runs, where no version kept one.
+  const readBack: KnobSetting = {
     wakes: [...(k.doors.length ? [{ kind: "door" as const }] : []), ...(fromSchedule ? [fromSchedule] : [])],
     busy, results: k.places, ...(k.check ? { check: k.check } : {}),
   };
+  const setting = k.setting ?? readBack;
   sizeStops(wakes, results, setting, lang);
 
   const t = k.today;
@@ -378,8 +405,7 @@ export function knobOf(input: KnobInput): Knob {
     ] } } : {}),
     connections: connectionsOf(wakes, results),
     waits_on_owner: waitsOnOwner(k.live ?? (k.shown === undefined ? k.setting : undefined), k.appEvents, k.heard),
-    draft: k.draft ? { version: k.draft.version, words: settingWords(k.draft.setting, lang), ...ringWords(k.draft.setting, lang),
-      what: (k.draft.setting.what ?? []).map((s, i) => `${i + 1} · ${s.label}: ${s.words}`), groups: groupsOf(k.draft.setting, lang) } : null,
+    draft: draftOf(k, k.live ? clean(k.live) : k.shown === undefined ? setting : readBack, own, lang),
     setting,
     pending: k.draft ? { version: k.draft.version, changes: Math.max(1, changesOf(k.setting, k.draft.setting)) } : null,
   };
@@ -397,8 +423,87 @@ function changesOf(live: KnobSetting | undefined, next: KnobSetting): number {
     + (key(live.check ?? null) !== key(next.check ?? null) ? 1 : 0);
 }
 
+/** Whether a dial wakes on a door. */
+const opensDoor = (s: KnobSetting | undefined) => s?.wakes.some((t) => t.kind === "door") === true;
+
+/** The waiting version as it's served: a taf that isn't running yet shows its whole dial, one that runs only what changes. */
+function draftOf(k: KnobInput, live: KnobSetting, zone: string, lang: Lang): Knob["draft"] {
+  if (!k.draft) return null;
+  const { version, setting: next } = k.draft;
+  const hasDoor = k.doors.length > 0 || opensDoor(next);
+  if (k.version === undefined) {
+    return { version, words: settingWords(next, lang, hasDoor), ...ringWords(next, lang, hasDoor),
+      what: (next.what ?? []).map((s, i) => `${i + 1} · ${s.label}: ${s.words}`), groups: groupsOf(next, lang, hasDoor) };
+  }
+  const w = wordsIn(lang);
+  const title = w.knob_change_title(k.name);
+  const said = k.change?.unchecked ? { wakes: [], what: [w.knob_change_unchecked], when: [], results: [] } : changedLines(k, live, next, zone, lang, hasDoor);
+  // One group, headed by the taf it changes: every app draws a group's name and then its lines, and one that draws only
+  // `words` reads the same lines under the same heading. Its busy line stands with when it runs, as in groupsOf.
+  const group = { name: title, wakes: [...said.wakes, ...said.when], what: said.what, results: said.results };
+  return { version, against: k.version, ...(k.change?.unchecked ? { unchecked: true as const } : {}),
+    words: [title, ...group.wakes, ...group.what, ...group.results], ...said, groups: [group] };
+}
+
+/** One thing a dial says: what it is, for the comparison, and its line. */
+interface Said { key: string; line: string }
+
+/**
+ * Only what differs between the live version and the waiting one, by ring. A line the live version doesn't have is marked
+ * new, and what it replaces is said after it. Where something only goes, or moves, the ring is said as it will be, then as
+ * it was. Each way KIFF says its Cards widen is marked as more than before.
+ */
+function changedLines(k: KnobInput, live: KnobSetting, next: KnobSetting, zone: string, lang: Lang, hasDoor: boolean): { wakes: string[]; when: string[]; what: string[]; results: string[] } {
+  const w = wordsIn(lang);
+  const marked = (mark: string, line: string) => `${mark} · ${line}`;
+  const changed = (was: Said[], will: Said[], none: string): string[] => {
+    const has = (all: Said[], x: Said) => all.some((y) => y.key === x.key);
+    const added = will.filter((x) => !has(was, x)), gone = was.filter((x) => !has(will, x));
+    if (!added.length && !gone.length && was.every((x, i) => x.key === will[i]?.key)) return [];
+    const now = added.length ? added.map((x) => marked(w.knob_mark_new, x.line)) : will.length ? will.map((x) => x.line) : [none];
+    const before = (added.length ? gone : was).map((x) => x.line);
+    return [...now, ...(before.length ? [w.knob_before(before.join("; "))] : [])];
+  };
+  const was = live.zone ?? zone, will = next.zone ?? was;
+  const wakes = (s: KnobSetting, at: string): Said[] => s.wakes.map((t) => ({ key: stable(hasHour(t) ? [t, at] : t), line: placedWords(t, at, lang) }));
+  const check = (c: Check | undefined): Said[] => {
+    const title = c && k.tools?.get(c.tool);
+    return c ? [{ key: stable(c), line: title ? `${w.dial_checks_first}: ${title}` : w.dial_checks_first }] : [];
+  };
+  const steps = (s: KnobSetting): Said[] => (s.what ?? []).map((x, i) => ({ key: stable(x), line: `${i + 1} · ${x.label}: ${x.words}` }));
+  const places = (s: KnobSetting): Said[] => s.results.map((p) => ({ key: typeof p === "string" ? p : stable({ ...p, name: undefined }), line: placeLine(p, lang, hasDoor) }));
+  const busy = (s: KnobSetting): Said[] => [{ key: s.busy, line: s.busy === "latest" ? w.dial_busy_latest_line : w.dial_busy_skip_line }];
+  const named = (x: { was: string[]; will: string[] } | undefined) => x ? changed(x.was.map((n) => ({ key: n, line: n })), x.will.map((n) => ({ key: n, line: n })), w.dial_off) : [];
+  const c = k.change ?? {};
+  return {
+    wakes: [...changed(wakes(live, was), wakes(next, will), w.from_run_now), ...changed(check(live.check), check(next.check), `${w.dial_check}: ${w.dial_off}`)],
+    when: changed(busy(live), busy(next), ""),
+    what: [
+      ...changed(steps(live), steps(next), w.dial_ask_coach_words), ...named(c.sources), ...named(c.browse),
+      // Never summed up: the new instructions stand whole under the line that says they change.
+      ...(c.instructions?.length ? [w.version_rewords, ...c.instructions] : []),
+      ...(c.widens ?? []).map((x) => marked(x.kind === "action" || x.kind === "opens" ? w.knob_mark_new : w.knob_mark_more, x.words)),
+      ...(c.same ? [w.knob_allowed_same] : []),
+    ],
+    results: changed(places(live), places(next), w.dial_off),
+  };
+}
+
+/** A value's JSON with its fields in one order, so two that say the same compare as the same. */
+function stable(v: unknown): string {
+  return JSON.stringify(v, (_, x: unknown) => x && typeof x === "object" && !Array.isArray(x)
+    ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) : x) ?? "";
+}
+
+/** One place's line: tafs' own by its words ("Replies to whoever wrote"), never its code (`door_reply`); another taf, an app by name. */
+function placeLine(p: KnobSetting["results"][number], lang: Lang, hasDoor: boolean): string {
+  const w = wordsIn(lang);
+  if (typeof p === "string") return placeOf(lang, hasDoor)[p]?.words ?? w.dial_results_go(p);
+  return p.place === "taf" ? w.dial_results_handed(p.name) : w.dial_results_go(p.name);
+}
+
 /** A dial change's lines by connection: a connected app's events and actions under it, everything else under This taf. */
-function groupsOf(s: KnobSetting, lang: Lang = "en"): NonNullable<Knob["draft"]>["groups"] {
+function groupsOf(s: KnobSetting, lang: Lang = "en", hasDoor = true): NonNullable<Knob["draft"]>["groups"] {
   const w = wordsIn(lang);
   const by = new Map<string, NonNullable<Knob["draft"]>["groups"][number]>();
   const own = { name: w.dial_this_taf, wakes: [] as string[], what: [] as string[], results: [] as string[] };
@@ -411,10 +516,7 @@ function groupsOf(s: KnobSetting, lang: Lang = "en"): NonNullable<Knob["draft"]>
   for (const t of s.wakes) of(t.kind === "app_event" ? t.grant : undefined, t.name).wakes.push(checkedWords(t, s.check, s.zone, lang));
   for (const [i, w] of (s.what ?? []).entries()) own.what.push(`${i + 1} · ${w.label}: ${w.words}`);
   for (const p of s.results) {
-    // One of tafs' own places by its words ("Replies to whoever wrote"), never its code (`door_reply`).
-    if (typeof p === "string") own.results.push(placeOf(lang)[p]?.words ?? w.dial_results_go(p));
-    else if (p.place === "taf") own.results.push(w.dial_results_handed(p.name));
-    else of(p.grant, p.name).results.push(w.dial_results_go(p.name));
+    (typeof p !== "string" && p.place === "action" ? of(p.grant, p.name) : own).results.push(placeLine(p, lang, hasDoor));
   }
   own.wakes.push(s.busy === "latest" ? w.dial_busy_latest_line : w.dial_busy_skip_line);
   return [...by.values(), own];
@@ -495,19 +597,19 @@ function connectionsOf(wakes: RingItem[], results: Knob["results"]): Knob["conne
 }
 
 /** What a dial change does, by ring, for the owner to confirm. */
-export function ringWords(k: KnobSetting, lang: Lang = "en"): { wakes: string[]; when: string[]; results: string[] } {
+export function ringWords(k: KnobSetting, lang: Lang = "en", hasDoor = true): { wakes: string[]; when: string[]; results: string[] } {
   const w = wordsIn(lang);
   return {
     wakes: k.wakes.map((t) => checkedWords(t, k.check, k.zone, lang)),
     when: [k.busy === "latest" ? w.dial_busy_latest_line : w.dial_busy_skip_line],
     // tafs' own places by their words, never their codes; an app's place by its name.
-    results: k.results.map((p) => (typeof p === "string" ? (placeOf(lang)[p]?.words ?? w.dial_results_go(p)) : w.dial_results_go(p.name))),
+    results: k.results.map((p) => (typeof p === "string" ? (placeOf(lang, hasDoor)[p]?.words ?? w.dial_results_go(p)) : w.dial_results_go(p.name))),
   };
 }
 
 /** The same words in one list, as a dial change answers them (a version's note keeps them in English). */
-export function settingWords(k: KnobSetting, lang: Lang = "en"): string[] {
-  const r = ringWords(k, lang);
+export function settingWords(k: KnobSetting, lang: Lang = "en", hasDoor = true): string[] {
+  const r = ringWords(k, lang, hasDoor);
   return [...r.wakes, ...r.when, ...r.results];
 }
 
