@@ -39,6 +39,10 @@ import { type JsonWebKey, type VoiceConfig, type VoiceDeps, voiceAccess } from "
 import { eventLog } from "./events.js";
 import type { ReportsDeps } from "./reports.js";
 import { errorKind } from "./logsafe.js";
+import { loadReaders } from "./words/told.js";
+
+// Before the first call is taken: nobody's message waits for the language libraries (words/told.ts).
+await loadReaders();
 
 /**
  * kiff/agents, where every taf runs: its API (AWS_IAM function URL, signed

@@ -148,6 +148,29 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(await waiting({ type: "notice", id: "n1", text: "Connected" })).toBe(false);
   });
 
+  // A phone reads a card's lines from KIFF by its draft's id: one streamed before the draft was whole drew the first writing,
+  // and offered a yes to it (26 Dec). The chat's read, which the app makes as the stream ends, draws it once it is.
+  it("streams an approval card once its draft is whole, with its version, and leaves out one that isn't", async () => {
+    const card = { type: "approval", id: "a1", grant: "g_1", draft: "drf_1", waits: "owner" };
+    const rules = [{ tool: "read_mail", kind: "reads" }];
+    const draft = { status: "draft", agent_id: "refunds-x", version: "v4", cards: [], rules, rules_digest: "d" };
+    const streamed = async (answers: () => Response) => {
+      const me = kiff({ ana: ME });
+      const w = world();
+      w.agents.streamed.push({ event: "delta", data: { kind: "component", component: card } });
+      const r = await stream(w, PATH, { token: "ana", body: { text: "Set up refunds" }, fetch: (async (url: string, init?: RequestInit) =>
+        /\/v1\/me\/agent-drafts\/drf_1$/.test(String(url)) ? answers() : me(url, init)) as typeof fetch });
+      return { cards: r.events.filter((e) => e.event === "component").map((e) => e.data.component), waits: r.states.some((s) => s.state === "waiting_for_you") };
+    };
+    const served = (d: object) => () => new Response(JSON.stringify(d), { status: 200 });
+    expect(await streamed(served(draft))).toEqual({ cards: [expect.objectContaining({ ...card, draft_version: "v4" })], waits: true });
+    expect(await streamed(served({ ...draft, version: "v3", missing: ["suggested"] }))).toEqual({ cards: [], waits: false });
+    // One that couldn't be read says nothing of its draft: the card comes as it did, with no version.
+    const unread = await streamed(() => new Response("{}", { status: 503 }));
+    expect(unread).toEqual({ cards: [expect.objectContaining(card)], waits: true });
+    expect(unread.cards[0]).not.toHaveProperty("draft_version");
+  });
+
   // A run's result (result.ts) streams as its own event, checked again, keyed as the thread keys it: the app replaces
   // its card in place. One that doesn't check is never streamed.
   it("streams a run's result, checked again, under the id its thread item has", async () => {
