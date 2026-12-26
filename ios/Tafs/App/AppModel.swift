@@ -9982,7 +9982,7 @@ final class AppModel: ObservableObject {
         guard let before, let now, before.version != now.version, before != now else { return }
         draftChangeStamp += 1
         let stamp = draftChangeStamp
-        knobsChanged[taf] = stamp
+        _ = stamp
         Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(Self.draftChangedHold * 1_000_000_000))
             if self?.knobsChanged[taf] == stamp { self?.knobsChanged[taf] = nil }
@@ -12296,7 +12296,8 @@ final class AppModel: ObservableObject {
             // Whether this card waits comes first: a taf changed twice in one chat has a first card live and a second that waits,
             // and only a card that waits takes its taf's place in the list.
             let waits = knobs[taf].map { $0.version != version && $0.draft?.version == version } ?? true
-            return waits && seen.insert(taf).inserted ? taf : nil
+            let first = seen.insert(taf).inserted
+            return waits && first ? taf : nil
         }
     }
 
