@@ -35,8 +35,8 @@ describe("a call that came through the front door", () => {
     }
     await handle(call({ via: "1.1 abc.cloudfront.net (CloudFront)" }, "/v1/tafs/taf_of_ana/messages"), deps(door([NOW])));
     expect(past()).toEqual([
-      { event: "past_front_door", method: "POST", route: "/v1/account/:x", header: "none", by: "another" },
-      { event: "past_front_door", method: "POST", route: "/v1/account/:x", header: "wrong", by: "another" },
+      { event: "past_front_door", method: "POST", route: "/v1/account/time-zone", header: "none", by: "another" },
+      { event: "past_front_door", method: "POST", route: "/v1/account/time-zone", header: "wrong", by: "another" },
       { event: "past_front_door", method: "POST", route: "/v1/tafs/:x/messages", header: "none", by: "cloudfront" },
     ]);
     const all = JSON.stringify(lines);
