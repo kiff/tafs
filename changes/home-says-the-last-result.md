@@ -1,0 +1,1 @@
+- **Home says what each taf's job last came to.** Each taf in your list comes with its last result: the first line of its report, or why it stopped, in your language. An app that shows it no longer asks for every taf one by one. ([docs/tafs.md](../docs/tafs.md#its-last-result))

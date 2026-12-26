@@ -4756,6 +4756,46 @@ function report(run: Run, lang: Lang = "en") {
   return { status, text: run.output ?? "", ...(counted ? { counted } : {}) };
 }
 
+/** How many of each taf's latest runs Home reads. */
+const HOME_RUNS = 20;
+
+/** How long a taf's last result can be on Home, in characters: one line of a list. */
+const LAST_RESULT_MAX = 200;
+
+/** The first line a report says something in, as a list shows it: its heading, quote and list marks and its bold ones off. */
+function reportLine(text: string): string {
+  for (const l of text.split("\n")) {
+    const line = summaryLine(l.replace(/^\s*(?:(?:#+|>|[*-])\s+)+/, "").replace(/\*\*/g, ""), LAST_RESULT_MAX);
+    if (/[\p{L}\p{N}]/u.test(line)) return line;
+  }
+  return "";
+}
+
+/**
+ * What came of a taf's job the last time it ran, as Home's list says it: the newest run its schedule started, by the
+ * clock or by hand, that opened a session, with its report's first line, or why it stopped where it wrote none; with
+ * none started, the newest one's error. `null`: its job hasn't run yet. Undefined: its runs couldn't be read, which is
+ * never said as "none". From the runs Home already read (`recent`), so an app asks for no taf's runs one by one; only
+ * where every run read there is another's (a busy chat or door) is the job's own list read, for that taf alone.
+ */
+async function lastResultOf(me: KIFFIdentity, taf: Taf, recent: Run[] | undefined, full: number, lang: Lang, now: Date, deps: Deps) {
+  if (!recent) return undefined;
+  let runs = recent.filter((r) => r.trigger === "schedule" && r.source === taf.id);
+  if (!runs.length && recent.length >= full) {
+    try {
+      runs = await deps.agents.scheduleRuns(me.tenantID, taf.id, full);
+    } catch (err) {
+      if (err instanceof AgentsError && err.status === 404) return null;
+      return undefined;
+    }
+  }
+  const run = runs.find((r) => r.session) ?? runs[0];
+  if (!run) return null;
+  const line = run.session ? reportLine(run.output ?? "") : "";
+  const error = run.error ? runFailure(run, lang, { zone: me.timeZone ?? "UTC", now })?.words ?? oneLine(run.error, LAST_RESULT_MAX) : "";
+  return { session: run.session, at: iso(run.created), status: report(run, lang).status, ...(line ? { line } : {}), ...(error ? { error } : {}) };
+}
+
 /** A message in a taf's thread. A run's opening instruction is the owner's, of kind "kickoff". */
 /**
  * A component the agent showed in the chat (kiff/agents#91, contract 1): the
@@ -15386,9 +15426,10 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // Its schedule's last firings too, for its health: read beside its runs, and never waited for long. A read
   // that fails or is slow leaves the health out, and the taf shows as it did before.
   const [recent, fired] = await Promise.all([
-    Promise.all(tafs.map((t) => deps.agents.runs(me.tenantID, t.id, false, 20).catch(() => undefined))),
+    Promise.all(tafs.map((t) => deps.agents.runs(me.tenantID, t.id, false, HOME_RUNS).catch(() => undefined))),
     Promise.all(tafs.map((t) => firingsFor(deps, me.tenantID, t))),
   ]);
+  const lastResults = await Promise.all(tafs.map((t, i) => lastResultOf(me, t, recent[i], HOME_RUNS, langOf(event), now, deps)));
   // planque's list of the account's connections, read once: a taf whose app needs signing in again says so (signedOutApp),
   // a check that couldn't read names the app it reads (only when one did), and Needs you's steps and reconnects use it.
   // Read with their grant ids for Needs you's reconnect rows alone (signInConnections); every other reader here gets them
@@ -15441,7 +15482,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     // Beside "Times in …", said when its hours aren't in the account's zone: where the day its Card limits starts.
     const day = v.schedule_time_zone_words && limitsADay((cards.get(t.kiffAgent) ?? []).filter((c) => c.active))
       ? { schedule_time_zone_words: `${v.schedule_time_zone_words} \u00b7 ${cardDayLine(me.timeZone ?? "UTC", langOf(event))}` } : {};
-    return { ...v, ...day, ...(words ? { job_summary: words } : {}), ...(labelsOf.get(t.id)!.length ? { labels: labelsOf.get(t.id) } : {}), ...(trial ? { trial } : {}), ...(lastChange ? { last_change: lastChange } : {}), color: t.color ?? colors.get(t.id) ?? 0, state, waiting: held, card, ...(lights[i]!.length ? { doors: lights[i], avatar_rim: avatarRim(lights[i]!) } : {}), ...(work ? { work } : {}), ...(health ? { health: healthView(health, langOf(event), { billing: me.capabilities.includes("billing.manage") }, me.timeZone ?? "UTC", now, undefined, checkTools[i]) } : {}),
+    return { ...v, ...day, ...(words ? { job_summary: words } : {}), ...(labelsOf.get(t.id)!.length ? { labels: labelsOf.get(t.id) } : {}), ...(trial ? { trial } : {}), ...(lastChange ? { last_change: lastChange } : {}), ...(lastResults[i] !== undefined ? { last_result: lastResults[i] } : {}), color: t.color ?? colors.get(t.id) ?? 0, state, waiting: held, card, ...(lights[i]!.length ? { doors: lights[i], avatar_rim: avatarRim(lights[i]!) } : {}), ...(work ? { work } : {}), ...(health ? { health: healthView(health, langOf(event), { billing: me.capabilities.includes("billing.manage") }, me.timeZone ?? "UTC", now, undefined, checkTools[i]) } : {}),
       // The promise is a setting: said even when the runs couldn't be read, so the apps' "Answer within" holds.
       ...(runs ? waitingOf(runs, fired[i], t, now, langOf(event)) : (t.respondWithin ? { promise: { hours: t.respondWithin } } : {})) };
   });

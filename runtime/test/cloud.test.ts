@@ -2340,6 +2340,91 @@ describe("tafs cloud", () => {
     runs.mockRestore();
   });
 
+  describe("a taf's last result on the home list", () => {
+    type Row = { id: string | null; last_result?: { session: string; at: string; status: string; line?: string; error?: string } | null };
+    const listed = async (w: World, lang = "en") =>
+      ((await call(w, "GET", "/v1/home", { token: "ana", headers: { "Accept-Language": lang } })).body.tafs as Row[]).find((t) => t.id === RAE)!;
+    /** Its job's run, by hand, as it ended. */
+    const ran = async (w: World, over: object) => Object.assign((await w.agents.api.trigger("t_acme", RAE)) as Run, { status: "COMPLETED", ...over });
+
+    it("is its newest job run's report, by its first line, with no app asking for its runs", async () => {
+      const w = world();
+      await ran(w, { output: "Yesterday's." });
+      w.now = new Date("2026-10-29T11:00:00Z");
+      const run = await ran(w, { output: "\n---\n## **3 refunds** made, 120 €\n\n- One waits for you." });
+      const own = vi.spyOn(w.agents.api, "scheduleRuns");
+      expect((await listed(w)).last_result).toEqual({ session: run.session, at: run.created, status: "idle", line: "3 refunds made, 120 €" });
+      expect(own).not.toHaveBeenCalled();
+    });
+
+    it("keeps an amount's own sign, and one line's length", async () => {
+      const w = world();
+      const run = await ran(w, { output: "-12 € since Monday" });
+      expect((await listed(w)).last_result?.line).toBe("-12 € since Monday");
+      run.output = `Paid ${"nine ".repeat(80)}`;
+      const line = (await listed(w)).last_result!.line!;
+      expect(line.length).toBeLessThanOrEqual(200);
+      expect(line.endsWith("…")).toBe(true);
+    });
+
+    it("says why it stopped, in the person's words, where it wrote nothing", async () => {
+      const w = world();
+      const run = await ran(w, { status: "ERROR", output: "", error: "the AI provider is down", code: "ai_unavailable" });
+      const asked = await call(w, "GET", `/v1/tafs/${RAE}/runs`, { token: "ana", headers: { "Accept-Language": "fr" } });
+      const row = await listed(w, "fr");
+      expect(row.last_result).toEqual({ session: run.session, at: run.created, status: "terminated", error: asked.body.runs[0].error });
+      expect(row.last_result!.error).not.toContain("provider is down");
+    });
+
+    it("is the newest run that started, never one that couldn't", async () => {
+      const w = world();
+      const run = await ran(w, { output: "Two refunds made." });
+      w.now = new Date("2026-10-29T11:00:00Z");
+      const late = await ran(w, { status: "ERROR", output: "", error: "It couldn't start.", session: "" });
+      expect((await listed(w)).last_result?.session).toBe(run.session);
+      run.session = "";
+      expect((await listed(w)).last_result).toEqual({ session: "", at: late.created, status: "terminated", error: "It couldn't start." });
+    });
+
+    it("isn't a chat's answer or another schedule's, and a job that hasn't run yet has none", async () => {
+      const w = world();
+      expect((await listed(w)).last_result).toBeNull();
+      const chat = await w.agents.api.startRun("t_acme", RAE, "Refund ch_1.");
+      Object.assign(w.agents.runs.find((r) => r.id === chat.id)!, { status: "COMPLETED", output: "Refunded." });
+      expect((await listed(w)).last_result).toBeNull();
+      const run = await ran(w, { output: "None today." });
+      w.now = new Date("2026-10-29T11:00:00Z");
+      await w.agents.api.startRun("t_acme", RAE, "And ch_2?");
+      expect((await listed(w)).last_result?.session).toBe(run.session);
+      run.source = "another";
+      expect((await listed(w)).last_result).toBeNull();
+    });
+
+    it("is left out where its runs couldn't be read, never said as none", async () => {
+      const w = world();
+      await ran(w, { output: "Two refunds made." });
+      w.agents.fail.set("runs", new AgentsError(503, "down"));
+      expect(await listed(w)).not.toHaveProperty("last_result");
+    });
+
+    it("reads the job's own runs for a taf whose last twenty are its chat's, and for no other", async () => {
+      const w = world();
+      const run = await ran(w, { output: "Two refunds made." });
+      for (let i = 0; i < 20; i++) {
+        w.now = new Date(Date.parse("2026-10-29T11:00:00Z") + i * 60_000);
+        await w.agents.api.startRun("t_acme", RAE, `Refund ch_${i}.`);
+      }
+      const own = vi.spyOn(w.agents.api, "scheduleRuns");
+      expect((await listed(w)).last_result?.session).toBe(run.session);
+      expect(own).toHaveBeenCalledTimes(1);
+      own.mockRejectedValueOnce(new AgentsError(503, "down"));
+      expect(await listed(w)).not.toHaveProperty("last_result");
+      // It has no schedule, so its job never ran.
+      own.mockRejectedValueOnce(new AgentsError(404, "no such schedule"));
+      expect((await listed(w)).last_result).toBeNull();
+    });
+  });
+
   it("treats another account's taf, or an id that isn't one, as missing", async () => {
     const w = world();
     for (const path of [`/v1/tafs/${MAX}/runs`, `/v1/tafs/${MAX}/run`, "/v1/tafs/depl_1/runs", `/v1/tafs/${RAE}x/runs`]) {
@@ -2810,6 +2895,8 @@ describe("the home list", () => {
       color: 0, state: "working", waiting: 0,
       // Its last change: no version yet, so when it was made.
       last_change: "2026-10-15T09:00:00Z",
+      // Its job hasn't run yet: said, so an app asks nothing more for it.
+      last_result: null,
       // Nothing of it waits, and it neither ran nor changed in the last 24 hours: not in a "relevant now" sidebar.
       relevant_now: false,
       // Where its work stands, in words (docs/reliability.md).
