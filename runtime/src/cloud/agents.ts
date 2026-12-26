@@ -557,6 +557,12 @@ export interface PayView {
    * page's words); absent for none. payViewOf keeps it only on a refused pay and only from the list.
    */
   ended?: string;
+  /**
+   * What was paid, beside a captured pay (KIFF's word, passed on whole or not at all by kiff/agents): the amount in the
+   * currency's smallest unit, its decimals, the currency and the shop's name as its order was drawn. payViewOf keeps it
+   * only beside `money: "captured"`; paidLine says it, in the chat alone.
+   */
+  paid?: { amount: number; scale: number; currency: string; shop: string };
 }
 
 /** What a dedup key named in kiff/agents (runByKey). */

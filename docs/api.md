@@ -806,13 +806,20 @@ KIFF's word on each such pay and says it once in the chat the pay was made in.
   `refused_by_tool` and only from the list: anything else is dropped, and the word stands. The line comes from the code:
   the checkout-changed line for `checkout_changed` and `checkout_differs`, the general one for every other step or none.
   No not-bought line says the shop refused, since a pay can end before the shop is asked.
-- **{shop}** is the checkout address's host, without `www.`, or "the shop". No line names an amount: the Record carries
-  KIFF's figure.
-- **The language** is the account's: each of the 26 full languages has its own nine lines and its words for "the shop"
-  (`PAY_LINES` in `payoutcome.ts`), and a partial language reads English's. Where a past tense would take the shop's
+- **{shop}** is the checkout address's host, without `www.`, or "the shop".
+- **What was paid:** beside a captured pay, KIFF's word may carry `paid` (`{amount, scale, currency, shop}`, the amount in
+  the currency's smallest unit, passed on whole or not at all by kiff/agents). Then the captured and settled lines say it,
+  in the chat alone: the sentence that sends to the Record for the amount gives the amount itself, "Amount: €2.50.", as
+  the language writes money (`Intl.NumberFormat`, with KIFF's decimals for its currency, never the format's own), and `{shop}` is KIFF's name for the shop, set apart in its own
+  direction (U+2068…U+2069) so that its punctuation stays with it in Arabic, Hebrew or Urdu (`paidLine`,
+  `PAY_PAID_LINES`). With no `paid`, or one that isn't whole (an empty shop, a currency that isn't three capitals, an
+  amount that isn't a whole count above nothing, more than four decimals), the line is as above. No other line names an
+  amount: the Record carries KIFF's figure.
+- **The language** is the taf's (`ownerLang`, set when it's made): every language tafs speaks has its own nine lines and
+  its words for "the shop" (`PAY_LINES` in `payoutcome.ts`), and the shop-and-sum lines too. Where a past tense would take the shop's
   gender (Polish, Czech, Slovak, Slovenian, Croatian), the line names the shop after a preposition instead.
 - **The push** is "{taf}: A payment's outcome is in.", or "{taf}: Check a payment." for a payment that differs, with no
-  amount and no shop. It opens the taf.
+  amount and no shop, even where the chat's line says them. It opens the taf.
 - **The chat** shows the line alone, word for word, in place of the turn's first words, and nothing more of that turn:
   the pay's chat holds the shop's pages, so the turn's own words could carry a page's. It never shows the turn's input.
   A turn counts as a pay's only when its run carries the pay's source (`pay.` and 32 hex of the proposal's sha256), which only the sweep sets. An

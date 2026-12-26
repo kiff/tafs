@@ -11,7 +11,7 @@ import { type CardRule, countsCalls, type RuleMark, rulesDigest } from "./agreed
 import { limitsADay, anotherConnectionsTool, asDrawn, type CardAddress, asksEachTime, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesSince, sameJobElsewhere, waysQuestionOf, withSuggestions } from "./rules.js";
 import { payWayWords } from "./pay-way-words.js";
 import type { Way } from "./buy-route.js";
-import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, readsNow, shopOf } from "./payoutcome.js";
+import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, paidLine, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, payViewOf, readsNow, shopOf } from "./payoutcome.js";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { appBuildOf, voiceTurnsRead, checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, keepCallChat, mintCall, redeemTicket, relayCall, spokenTurns, takeTurns, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent, endOwnVoiceCall } from "./voice.js";
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
@@ -18974,7 +18974,11 @@ export async function sweepPays(deps: Deps): Promise<Array<{ tenant: string; taf
           const claim = payKeys.line(tenant, pay.proposal, step.slot);
           if (!(await store.once(claim, kept))) continue;
           if (!halted) {
-            const line = payLine(step.line, shopOf(pay.input), taf.ownerLang ?? "en");
+            // Captured, with what KIFF says was paid: the shop and the sum, in the chat alone; never in the push, which is
+            // payNotification's. Where KIFF gives no whole `paid`, today's line, which sends to the Record.
+            const lang = taf.ownerLang ?? "en";
+            const said = step.line === "captured" || step.line === "settled" ? paidLine(lang, step.line, payViewOf(view)?.paid) : undefined;
+            const line = said ?? payLine(step.line, shopOf(pay.input), lang);
             const started = await deps.agents.startRun(tenant, taf.id, payInput(pay.proposal, line),
               { session: run.session, noTools: true, dedupKey: `${paySource(pay.proposal)}:${step.slot}`, source: paySource(pay.proposal) })
               .then(() => true, (err) => { console.error(`pays: the turn for ${taf.id}: ${errorKind(err)}`); return false; });
