@@ -78,7 +78,7 @@ interface Account {
   /** Each draft's trial, as KIFF keeps it (kiff/tafs#173): trying, or ended with its counts. */
   trials?: Record<string, { status: "trying" | "ended"; ended_by?: string; calls: number; held: number; refused: number }>;
   /** KIFF's halts, by agent, "" for the account; `status` makes KIFF answer that instead. */
-  halts?: Record<string, { state: string; kiff_ack?: boolean; planque_ack?: boolean; halted_at?: string }>; haltStatus?: number;
+  halts?: Record<string, { state: string; kiff_ack?: boolean; planque_ack?: boolean; halted_at?: string; resumed_at?: string }>; haltStatus?: number;
   /** Whether a halt KIFF takes is acknowledged by its gateway and planque at once. */
   acksAtOnce?: boolean;
   /** The person's answer per agent (GET /v1/me/access); by default they may use every agent there is. */
@@ -150,7 +150,7 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
           ? { state: "halted", kiff_ack: true, planque_ack: true, halted_at: "2026-10-16T12:00:00Z" }
           : { state: "halting", kiff_ack: true, planque_ack: false, halted_at: "2026-10-16T12:00:00Z" };
       }
-      return new Response(JSON.stringify(account.halts[who] ?? { state: "running", kiff_ack: false, planque_ack: false }), { status: 200 });
+      return new Response(JSON.stringify(kiffHalt(account.halts, who)), { status: 200 });
     }
     if (url.endsWith("/v1/me/agent-drafts/restore")) {
       if (!byToken[token]) return new Response("{}", { status: 401 });
@@ -460,6 +460,19 @@ const botPosts = () => BOT_POSTS.map((b) => ({ tool: b.tool, fields: [...b.field
 // Phone lines offered to every account here, as these tests were written; the test that reads TAFS_PHONE_TENANTS sets its own.
 beforeEach(() => { process.env.TAFS_PHONE_TENANTS = "on"; });
 afterEach(() => { delete process.env.TAFS_PHONE_TENANTS; });
+
+/** A halt as KIFF's GET answers it: the agent's own and the account's, each with when it was last resumed. */
+const kiffHalt = (halts: NonNullable<Account["halts"]>, who: string) => {
+  const { resumed_at: _own, ...of } = halts[who] ?? { state: "running", kiff_ack: false, planque_ack: false };
+  const on = (h?: { state: string }) => h !== undefined && h.state !== "running";
+  return { ...of, own: who !== "" && on(halts[who]), account: on(halts[""]),
+    ...(who !== "" && halts[who]?.resumed_at ? { own_resumed_at: halts[who]!.resumed_at } : {}), ...(halts[""]?.resumed_at ? { account_resumed_at: halts[""]!.resumed_at } : {}) };
+};
+
+/** The person signs the resume in KIFF, a minute after now; nobody has told tafs cloud. */
+const resumeInKIFF = (w: { now: Date; account: Account }, who: string, at = new Date(w.now.getTime() + 60_000)) => {
+  (w.account.halts ??= {})[who] = { state: "running", kiff_ack: false, planque_ack: false, resumed_at: at.toISOString() };
+};
 
 describe("tafs cloud", () => {
   it("lists the jobs without signing in", async () => {
@@ -2847,7 +2860,7 @@ describe("the home list", () => {
     await call(w, "POST", `/v1/tafs/${RAE}/halt`, { token: "ana" });
     expect((await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs[0]).toMatchObject({ state: "halted", waiting: 1 });
     // Resumed (KIFF first, as the phone signs it): its own state again.
-    w.account.halts!.rae = { state: "running", kiff_ack: false, planque_ack: false };
+    resumeInKIFF(w, "rae");
     expect((await call(w, "DELETE", `/v1/tafs/${RAE}/halt`, { token: "ana" })).status).toBe(200);
     expect((await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs[0].state).toBe("waiting");
     await call(w, "POST", "/v1/halt", { token: "ana" });
@@ -9781,7 +9794,7 @@ describe("a schedule whose runs keep failing to start", () => {
     expect(await sweepFailingSchedules(deps)).toEqual([]);
     w.agents.api.halted = halted;
     // Resumed: said, once.
-    w.account.halts!.rae = { state: "running", kiff_ack: false, planque_ack: false };
+    resumeInKIFF(w, "rae");
     expect((await call(w, "DELETE", `/v1/tafs/${RAE}/halt`, { token: "ana" })).status).toBe(200);
     expect(await sweepFailingSchedules(deps)).toEqual([{ tenant: "t_acme", schedule: RAE }]);
     // The whole account halted: nothing for any taf in it.
@@ -9837,7 +9850,7 @@ describe("halting", () => {
     } });
     expect(alerts()[1]!.n).toMatchObject({ collapseID: "halt-all", payload: { aps: { alert: { title: "All your tafs halted" } }, open: "halt" } });
     // A resume replaces the halt's notification, quietly (kiff/tafs#236, item 21).
-    w.account.halts!.rae = { state: "running", kiff_ack: false, planque_ack: false };
+    resumeInKIFF(w, "rae");
     expect((await call(w, "DELETE", `/v1/tafs/${RAE}/halt`, { token: "ana" })).status).toBe(200);
     expect(alerts().at(-1)!.n).toMatchObject({ collapseID: "halt-Rae", payload: {
       aps: { alert: { title: "Rae resumed" }, "interruption-level": "passive" }, open: `halt:${RAE}`,
@@ -9871,9 +9884,9 @@ describe("halting", () => {
     // All of them, then one: "bloqués" for the tafs, "bloqué" for Rae. The body says "resume" as the button does.
     expect(titles("f".repeat(64)).map((a) => a.title)).toEqual(["Tous vos tafs bloqués", "Rae bloqué"]);
     expect(titles("f".repeat(64))[0]!.body).toBe("Rien de nouveau n'est envoyé jusqu'à ce que vous repreniez dans tafs.");
-    w.account.halts!.rae = { state: "running", kiff_ack: false, planque_ack: false };
+    resumeInKIFF(w, "rae");
     expect((await call(w, "DELETE", `/v1/tafs/${RAE}/halt`, { token: "ana" })).status).toBe(200);
-    w.account.halts![""] = { state: "running", kiff_ack: false, planque_ack: false };
+    resumeInKIFF(w, "");
     expect((await call(w, "DELETE", "/v1/halt", { token: "ana" })).status).toBe(200);
     expect(titles("f".repeat(64)).slice(2)).toEqual([
       { title: "Rae repris", body: "Il fonctionne à nouveau comme avant le blocage." },
@@ -9915,7 +9928,7 @@ describe("halting", () => {
     expect(early.body.error).toContain("Face ID");
     expect(w.agents.calls).not.toContain(`resume ${RAE}`);
 
-    w.account.halts!.rae = { state: "running", kiff_ack: false, planque_ack: false };
+    resumeInKIFF(w, "rae");
     const resumed = await call(w, "DELETE", `/v1/tafs/${RAE}/halt`, { token: "ana" });
     expect(resumed.status).toBe(200);
     expect(resumed.body.halt).toMatchObject({ state: "running", runtime: false });
@@ -9936,7 +9949,7 @@ describe("halting", () => {
     expect((await call(w, "GET", `/v1/tafs/${RAE}/halt`, { token: "ana" })).body.halt).toMatchObject({ state: "halted", account: true });
 
     expect((await call(w, "DELETE", "/v1/halt", { token: "ana" })).status).toBe(409);
-    w.account.halts![""] = { state: "running", kiff_ack: false, planque_ack: false };
+    resumeInKIFF(w, "");
     expect((await call(w, "DELETE", "/v1/halt", { token: "ana" })).body.halt).toMatchObject({ state: "running", account: false });
     expect((await call(w, "POST", "/v1/halt", { token: "viewer" })).status).toBe(403);
   });
@@ -14925,9 +14938,9 @@ describe("reporting a payment the owner didn't expect (Q26)", () => {
       const review = { ...depsOf(w), haltAccounts: { review: ["t_acme"], test: [] } };
       await call(w, "POST", "/v1/halt", { token: "ana", deps: review });
       await call(w, "POST", `/v1/tafs/${RAE}/halt`, { token: "ana", deps: review });
-      w.account.halts!.rae = { state: "running", kiff_ack: false, planque_ack: false };
+      resumeInKIFF(w, "rae");
       expect((await call(w, "DELETE", `/v1/tafs/${RAE}/halt`, { token: "ana", deps: review })).status).toBe(200);
-      w.account.halts![""] = { state: "running", kiff_ack: false, planque_ack: false };
+      resumeInKIFF(w, "");
       expect((await call(w, "DELETE", "/v1/halt", { token: "ana", deps: review })).status).toBe(200);
       expect((await call(w, "POST", "/v1/record/tr-pay/report", { token: "ana", deps: { ...depsOf(w), haltAccounts: { review: [], test: ["t_acme"] } } })).status).toBe(200);
       // Unlisted, or nothing set: a customer's.
@@ -16117,6 +16130,129 @@ describe("Your turn in the hosted browser", () => {
   });
 });
 
+// Invariant: a halt pressed in tafs is lifted by KIFF's signed resume alone, whoever tells of it, and told once
+// Category: authority
+// Attack: a halt pressed while KIFF was down is resumed on a session; a step nobody signed, or for another taf, starts one
+// Refused: it's brought to KIFF, and Resume asks for the signature; the step is refused, and nothing is read or lifted
+describe("a halt has one keeper", () => {
+  const SELF = "https://tafs.test", ISSUER = "https://kiff.test";
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const signed = (w: World, agent: string, tenant = "t_acme") => {
+    const enc = (v: unknown) => Buffer.from(JSON.stringify(v)).toString("base64url");
+    const iat = Math.floor(w.now.getTime() / 1000);
+    const t = `${enc({ alg: "Ed25519", typ: "kiff-resume-step+jwt", kid: "k1" })}.${enc({ iss: ISSUER, aud: `${SELF}/v1/kiff-halt`, iat, exp: iat + 60, jti: "j1", tenant, ...(agent ? { agent } : {}) })}`;
+    return `${t}.${sign(null, Buffer.from(t), privateKey).toString("base64url")}`;
+  };
+  /** KIFF's server tells of a resume; the halt read back is KIFF's own, or KIFF is down. */
+  const told = async (w: World, agent: string, o: { token?: string; down?: boolean; method?: string } = {}) => {
+    const token = o.token ?? signed(w, agent), reads: string[] = [];
+    const inner = depsOf(w).fetch!;
+    const deps: Deps = { ...depsOf(w), publicURL: SELF, kiffBase: ISSUER, permitKeys: async () => publicKey,
+      fetch: (async (url: string, init?: RequestInit) => {
+        const u = new URL(String(url));
+        if (!u.pathname.startsWith("/v1/resume-steps/")) return inner(url as never, init);
+        reads.push(`${u.pathname} ${new Headers(init?.headers).get("authorization") === `Bearer ${token}`}`);
+        return o.down ? new Response("{}", { status: 503 }) : new Response(JSON.stringify(kiffHalt(w.account.halts ?? {}, agent)), { status: 200 });
+      }) as typeof fetch };
+    const r = await handle({ rawPath: "/v1/kiff-halt", requestContext: { http: { method: o.method ?? "POST" } },
+      headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ tenant: "t_acme", agent }) }, deps);
+    return { status: r.statusCode, body: JSON.parse(r.body), reads };
+  };
+  const halted = async (w: World, taf?: string) => (await w.agents.api.halted("t_acme", taf)).halted;
+  const resumedEvents = async (w: World) => (await call(w, "GET", "/v1/events", { token: "ana" })).body.events.filter((e: { kind: string }) => e.kind === "resumed").length;
+
+  it("resumes the taf on KIFF's word with no app open, and says it once", async () => {
+    const w = world();
+    w.account.acksAtOnce = true;
+    await call(w, "POST", `/v1/tafs/${RAE}/halt`, { token: "ana" });
+    resumeInKIFF(w, "rae");
+    const first = await told(w, "rae");
+    expect([first.status, first.body, first.reads]).toEqual([200, { done: true, lifted: true }, ["/v1/resume-steps/t_acme true"]]);
+    expect(await halted(w, RAE)).toBe(false);
+    expect((await told(w, "rae")).body).toEqual({ done: true, lifted: false });
+    expect((await call(w, "DELETE", `/v1/tafs/${RAE}/halt`, { token: "ana" })).status).toBe(200);
+    expect(await resumedEvents(w)).toBe(1);
+  });
+
+  it("resumes all of them, and leaves one that was halted by itself", async () => {
+    const w = world();
+    w.account.acksAtOnce = true;
+    await call(w, "POST", `/v1/tafs/${RAE}/halt`, { token: "ana" });
+    await call(w, "POST", "/v1/halt", { token: "ana" });
+    resumeInKIFF(w, "");
+    expect((await told(w, "")).body).toEqual({ done: true, lifted: true });
+    expect(await halted(w)).toBe(false);
+    expect(await halted(w, RAE)).toBe(true);
+  });
+
+  it("lifts nothing on a step that isn't KIFF's for that taf, on a halt KIFF holds, or while KIFF can't be read", async () => {
+    const w = world();
+    w.account.acksAtOnce = true;
+    await call(w, "POST", `/v1/tafs/${RAE}/halt`, { token: "ana" });
+    // Halted in KIFF still: taken, and nothing lifted.
+    expect((await told(w, "rae")).body).toEqual({ done: true, lifted: false });
+    resumeInKIFF(w, "rae");
+    for (const token of [signed(w, "max"), signed(w, ""), signed(w, "rae", "t_other"), "nonsense"]) {
+      const r = await told(w, "rae", { token });
+      expect([r.status, r.body.code, r.reads]).toEqual([401, "bad_step", []]);
+    }
+    // KIFF sends it again.
+    expect((await told(w, "rae", { down: true })).status).toBe(503);
+    expect((await told(w, "rae", { method: "GET" })).status).toBe(404);
+    expect(await halted(w, RAE)).toBe(true);
+    // A taf that isn't here has no run to start.
+    expect((await told(w, "gone")).body).toEqual({ done: true, lifted: false });
+  });
+
+  it("settles it for whoever opens the halt, where KIFF's word was lost", async () => {
+    const w = world();
+    w.account.acksAtOnce = true;
+    await call(w, "POST", `/v1/tafs/${RAE}/halt`, { token: "ana" });
+    resumeInKIFF(w, "rae");
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/halt`, { token: "viewer" })).body.halt).toMatchObject({ state: "running", runtime: false });
+    expect(await halted(w, RAE)).toBe(false);
+    expect(await resumedEvents(w)).toBe(1);
+  });
+
+  it("brings a halt that KIFF never took to it when somebody who may halt opens it, and Resume then asks for the signature", async () => {
+    const w = world();
+    w.account.haltStatus = 503;
+    await call(w, "POST", `/v1/tafs/${RAE}/halt`, { token: "ana" });
+    w.account.haltStatus = undefined;
+    w.account.acksAtOnce = true;
+    // A viewer brings nothing, and it stays halted.
+    await call(w, "GET", `/v1/tafs/${RAE}/halt`, { token: "viewer" });
+    expect(w.account.halts?.rae).toBeUndefined();
+    // Resumed on a session alone: refused, and KIFF holds it from now.
+    expect((await call(w, "DELETE", `/v1/tafs/${RAE}/halt`, { token: "ana" })).status).toBe(409);
+    expect(w.account.halts?.rae?.state).toBe("halted");
+    expect(await halted(w, RAE)).toBe(true);
+    expect((await call(w, "GET", `/v1/tafs/${RAE}/halt`, { token: "ana" })).body.halt).toMatchObject({ state: "halted", runtime: true, kiff: true });
+    resumeInKIFF(w, "rae");
+    expect((await call(w, "DELETE", `/v1/tafs/${RAE}/halt`, { token: "ana" })).status).toBe(200);
+    expect(await halted(w, RAE)).toBe(false);
+  });
+
+  // Each place that halts in kiff/agents, by its function, and what lifts it. A new one is named here with what brings it to
+  // KIFF, or its halt is one that nobody's signature lifts.
+  it("knows every place that halts in kiff/agents", () => {
+    const src = readFileSync(new URL("../src/cloud/handler.ts", import.meta.url), "utf8").split("\n");
+    let within = "";
+    const found: string[] = [];
+    for (const line of src) {
+      within = /^(?:export )?(?:async )?function (\w+)/.exec(line)?.[1] ?? within;
+      if (/\bagents\.halt\(/.test(line)) found.push(within);
+    }
+    expect(found.sort()).toEqual([
+      "deleteByIntent", // the app's deletion: until it's erased
+      "haltRoute", // KIFF's halt beside it, or brought to KIFF
+      "kiffDeletionRoute", // the dashboard's deletion: its own resume
+      "paymentReportRoute", // KIFF halted it first, with the report
+      "sweepDeletions", // the app's deletion, taken up again
+    ]);
+  });
+});
+
 // An account deleted from KIFF's dashboard: KIFF's server halts it at once, resumes it on a restore inside the
 // window, and erases it once the window has ended, each step with its own permit and KIFF's state read back.
 describe("an account deleted from KIFF's dashboard", () => {
@@ -16138,7 +16274,7 @@ describe("an account deleted from KIFF's dashboard", () => {
     const deps: Deps = { ...depsOf(w), publicURL: SELF, kiffBase: ISSUER,
       permitKeys: async (kid) => { if (kid !== "k1") throw new Error("unknown key"); return publicKey; },
       deletionHalts: {
-        get: async (t) => w.halts.get(t), put: async (x) => { if (!w.halts.has(x.tenant)) w.halts.set(x.tenant, x); }, remove: async (t) => { w.halts.delete(t); },
+        get: async (t) => w.halts.get(t), put: async (x) => { if (!w.halts.has(x.tenant)) w.halts.set(x.tenant, x); }, remove: async (t) => { w.halts.delete(t); }, resumed: async (t) => { const h = w.halts.get(t); if (h) w.halts.set(t, { ...h, was_halted: false }); },
       },
       fetch: (async (url: string, init?: RequestInit) => {
         const u = new URL(String(url));
@@ -16290,7 +16426,7 @@ describe("an account deleted from KIFF's dashboard", () => {
     const w = worldWithHalts();
     const r = await handle({ rawPath: "/v1/kiff-deletion/halt", requestContext: { http: { method: "POST" } },
       headers: { Authorization: `Bearer ${permit(w, "halt")}`, host: "tafs.test" }, body: JSON.stringify({ tenant: "t_acme" }) },
-      { ...depsOf(w), kiffBase: ISSUER, deletionHalts: { get: async () => undefined, put: async () => undefined, remove: async () => undefined } });
+      { ...depsOf(w), kiffBase: ISSUER, deletionHalts: { get: async () => undefined, put: async () => undefined, resumed: async () => undefined, remove: async () => undefined } });
     expect(r.statusCode).toBe(503);
     expect(w.agents.calls).toEqual([]);
   });
