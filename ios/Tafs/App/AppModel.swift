@@ -2414,7 +2414,7 @@ final class AppModel: ObservableObject {
                 requestedTafPage = TafPageRequest(taf: id, page: .chat)
                 await loadChat(id)
             }
-        } catch let e as TafsCloud.CloudError where e.code == "ran_out_over" {
+        } catch let e as TafsCloud.CloudError where e.status == 409 {
             guard gen == accountGeneration else { return }
             ranOutOver(r, words: e.words)
         } catch {
@@ -2433,7 +2433,7 @@ final class AppModel: ObservableObject {
             try await cloud.ranOutLeave(taf: r.taf.id, id: r.id)
             guard gen == accountGeneration else { return }
             ranOut.removeAll { $0.id == r.id }
-        } catch let e as TafsCloud.CloudError where e.code == "ran_out_over" {
+        } catch let e as TafsCloud.CloudError where e.status == 409 {
             guard gen == accountGeneration else { return }
             ranOutOver(r, words: e.words)
         } catch {
