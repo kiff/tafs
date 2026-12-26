@@ -1116,7 +1116,10 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(refused).toMatchObject({ isError: true, text: expect.stringContaining("isn't shared with them: ask an admin to share it") });
     expect(refused.text).not.toContain("agents' own words");
     w.agents.api.startTrial = start;
-    // The version its person has a card for: the yes there installs it, so there's nothing to open and nothing more to call.
+    // Its Cards are signed too, so its yes is in its Versions.
+    expect((await w.tool("version_install", { taf: RAE, n: 2 })).json).toEqual({ taf: "Refunds", version: 2, installed: false, say: "Open Refunds in tafs to finish installing version 2." });
+    // One that its person has a card for: the yes there installs it, so there's nothing to open and nothing more to call.
+    w.agents.versions.get(`${T}|${RAE}`)!.find((v) => v.n === 2)!.draft = undefined;
     const waits = (await w.tool("version_install", { taf: RAE, n: 2 })).json;
     expect(waits).toEqual({ taf: "Refunds", taf_id: RAE, version: 2, installed: false, next: expect.stringContaining(`show {type: "knob", version: 2, taf_id: "${RAE}"}: its yes is on that card, and installs it. Call nothing more for it`) });
     w.agents.switching.set(`${T}|${RAE}`, { n: 2, draft: "drf_2", at: "2026-10-16T12:00:00Z" });
@@ -1131,7 +1134,8 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     const w = world();
     const marked = async () => ((await w.tool("tafs_state")).json.tafs.find((t: { id: string }) => t.id === RAE).versions as Array<{ n: number; yes_on_its_card?: true }>).flatMap((v) => v.yes_on_its_card ? [v.n] : []);
     const said = async (n: number) => (await w.tool("version_install", { taf: RAE, n })).json;
-    expect(await marked()).toEqual([2]);
+    // Version 2's Cards are signed too: its yes is in its Versions.
+    expect(await marked()).toEqual([]);
     const made = (await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "weekly", days: ["mon"], at: "09:00" }] })).json;
     expect(made.next).toContain(`show {type: "knob", version: 3, taf_id: "${RAE}"}: its yes is on that card, and installs it.`);
     expect(made.next).not.toContain("version_install");
@@ -1139,10 +1143,16 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect((await said(3)).next).toContain("version: 3");
     expect(await said(2)).toMatchObject({ installed: false, say: expect.stringContaining("Open Refunds in tafs") });
     expect((await said(2)).next).toBeUndefined();
-    // Turned down: neither listed nor waiting, and the one before it waits again.
+    // Turned down: it waits for nothing.
     const taf = w.tafs.held.get(`${T}#${RAE}`)!;
     w.tafs.held.set(`${T}#${RAE}`, { ...taf, withdrawn: [3] });
+    expect(await marked()).toEqual([]);
+    // Two that change words alone: the newest is the one its person is asked about.
+    const versions = w.agents.versions.get(`${T}|${RAE}`)!;
+    versions.find((v) => v.n === 2)!.draft = undefined;
     expect(await marked()).toEqual([2]);
+    versions.push({ ...versions.find((v) => v.n === 2)!, n: 4 });
+    expect(await marked()).toEqual([4]);
   });
 
   // KIFF keeps the words a tool had when Coach's tools were connected, so what each answer says is what reaches everybody.

@@ -142,7 +142,7 @@ describe("Setup's definition on kiff/agents", () => {
     // Opened from a delivery note: diagnose, propose a version, never retry.
     expect(flat).toContain("read the taf's last request (taf_run) for why");
     expect(flat).toContain("Never retry the delivery yourself: Send again is the owner's, on the taf's page.");
-    expect(flat).toContain("allow 0 calls a day and ask the owner: that means every call waits for the owner's approval, never that it's forbidden. So make the call");
+    expect(flat).toContain("allows 0 calls a day and asks the owner: that means every call waits for the owner's approval, never that it's forbidden. So make the call");
   });
 
   // 21 Nov (the emulator's Moneybird pass): "Use none_until_approved for the draft." reached the owner as a Coach line.

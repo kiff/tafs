@@ -1,5 +1,5 @@
 {
-  "about": "A real job, as a person types it: Refunds should ask before any refund over 50 euros. Coach reads the taf, gives the estimate, tries version 2 sending nothing, and shows its card, whose yes installs it. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "about": "A real job, as a person types it: Refunds should ask before any refund over 50 euros. Coach reads the taf, gives the estimate, tries version 2 sending nothing, and asks to install it, which KIFF holds for the person. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
   "source": "hand-written",
   "state": {
     "tafs": []
@@ -114,18 +114,21 @@
     },
     {
       "owner": "Looks right, put it live.",
-      "text": "Your yes is on this card.",
+      "text": "Waiting for your approval.",
       "calls": [
         {
-          "tool": "show",
-          "side": "agents",
+          "tool": "version_install",
           "input": {
-            "type": "knob",
-            "id": "knob-v2",
-            "taf_id": "taf-aaaa0000000000000000",
-            "version": 2
+            "taf": "Refunds",
+            "n": 2
           },
-          "result": "shown: knob knob-v2"
+          "result": {
+            "taf": "Refunds",
+            "version": 2,
+            "installed": false,
+            "say": "Open Refunds in tafs to finish installing version 2."
+          },
+          "is_error": false
         }
       ]
     }

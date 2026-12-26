@@ -1,5 +1,5 @@
 {
-  "about": "Cases batch 32, a real ask in Spanish: the owner installed Refunds' version 2, which asks before refunds over 50, and finds it asks too often, so they want version 1 back. Coach shows version 2's card, whose yes installs it, then puts version 1 back when asked, held for the owner, and reads the taf after to say which version is live. Coach says it's waiting and never that it's done before tafs answers. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
+  "about": "Cases batch 32, a real ask in Spanish: the owner installed Refunds' version 2, which asks before refunds over 50, and finds it asks too often, so they want version 1 back. Coach installs version 2 when asked, then version 1, each held for the owner, and reads the taf after to say which version is live. Coach says it's waiting and never that it's done before tafs answers. Hand-written; each result is golden: write them again with UPDATE_REPLAYS=1, never by hand.",
   "source": "hand-written",
   "lang": "es",
   "state": {
@@ -8,18 +8,21 @@
   "turns": [
     {
       "owner": "Instala la versión 2 de Refunds, la que pregunta antes de reembolsos de más de 50.",
-      "text": "Tu aprobación está en esta tarjeta.",
+      "text": "Esperando tu aprobación.",
       "calls": [
         {
-          "tool": "show",
-          "side": "agents",
+          "tool": "version_install",
           "input": {
-            "type": "knob",
-            "id": "knob-v2",
-            "taf_id": "taf-aaaa0000000000000000",
-            "version": 2
+            "taf": "Refunds",
+            "n": 2
           },
-          "result": "shown: knob knob-v2"
+          "result": {
+            "taf": "Refunds",
+            "version": 2,
+            "installed": false,
+            "say": "Open Refunds in tafs to finish installing version 2."
+          },
+          "is_error": false
         }
       ]
     },
