@@ -571,7 +571,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (keyed) return keyed;
       const again = joinedBefore(tenant, agent, input, at);
       if (again) return again;
-      if (cardWaits.run) { const waiting = cardWaits.run; cardWaits.run = undefined; return waiting; }
+      // Only a message with a chat answers the card that waits there (kiff/agents' wroteInstead); one that opens a chat never does.
+      if (cardWaits.run && (at.live || at.session)) { const waiting = cardWaits.run; cardWaits.run = undefined; return waiting; }
       const attached = take(tenant, agent, at);
       const { session, opened, follows } = place(tenant, agent, at);
       const into = joining(tenant, agent, session, input, at);
