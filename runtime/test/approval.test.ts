@@ -968,6 +968,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const elsewhere = await world(s, { draft: "drf_1", hands_off: [REFUNDS] });
     await elsewhere.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
     expect((await elsewhere.call("POST", ASK, { grant: "g_1", draft: "drf_2", shown_draft: "v3" })).body).toMatchObject({ outcome: "read_again" });
+    expect(await codeSaid(() => elsewhere.call("POST", ASK, { grant: "g_1", draft: "drf_2", shown_draft: "v3" }))).toBe("other_draft");
     expect(await elsewhere.coach.get(approvedHandsOffKey("t_acme", "drf_2"))).toBeUndefined();
     // The apps draw 160 characters of these words: a line that can't fit whole there is never drawn nor approved, and one
     // that fits comes first, whole, before any other words.
@@ -6420,6 +6421,21 @@ describe("a taf with no app: its agent, with no Card, approved as it is", () => 
     const rep = await w.call("POST", `${ASK}/${id}`, { result: "confirmed" }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
     expect(rep.body).toMatchObject({ outcome: "answered", answer: "approved" });
     expect(w.told()).toMatchObject({ answer: "approved" });
+  });
+
+  // One tap reads KIFF's draft three times. One that names an app only by the last read is a job, and never signed as a taf with none.
+  it("signs nothing where the draft comes to name an app while Approve reads it, and the log says so", async () => {
+    const s = services();
+    s.drafts.drf_door = { ...DOOR };
+    const w = await world(s, { grant: undefined, draft: "drf_door" });
+    let reads = 0;
+    const joined = [{ grant: "g_1", digest: "d", app: "Stripe", account: "Demo Shop", profile: "", tools: ["refund_charge"] }];
+    Object.defineProperty(s.drafts, "drf_door", { configurable: true, get: () => (++reads > 2 ? { ...DOOR, connections: joined } : { ...DOOR }) });
+    let answer: unknown;
+    expect(await codeSaid(async () => { answer = (await w.call("POST", ASK, { draft: "drf_door", shown_draft: "v1" })).body; })).toBe("draft_has_apps");
+    expect(reads).toBe(3);
+    expect(answer).toMatchObject({ outcome: "read_again", note: wordsIn("en").approval_out_of_date });
+    expect(answer).not.toHaveProperty("ask");
   });
 
   // The phones sign a card with no grant only on tafs cloud's mark: the chat marks it as Approve would take it.
