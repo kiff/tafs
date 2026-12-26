@@ -13772,6 +13772,26 @@ describe("the calendar (kiff/tafs#534)", () => {
     expect(await names()).toBe("3 to come · Bo");
   });
 
+  it("names a taf whose halt can't be read, and doesn't say that its work is to come", async () => {
+    const w = world();
+    w.now = new Date("2026-11-05T10:00:00Z");
+    w.agents.schedules.set(`t_acme|${RAE}`, daily);
+    const BO = "taf-bo00000000000000000";
+    w.tafs.held.set(`t_acme#${BO}`, { id: BO, name: "Bo", job: "refunds", kiffAgent: "bo", nameClaim: "claim-bo", created: "2026-10-16T09:00:00Z", color: 1 });
+    await w.agents.api.putAgent("t_acme", BO, {} as never);
+    w.agents.schedules.set(`t_acme|${BO}`, { ...daily, id: BO, agent: BO });
+    const real = w.agents.api.halted.bind(w.agents.api);
+    let fails: Error = new Error("halt down");
+    w.agents.api.halted = async (tenant, agent) => { if (agent === BO) throw fails; return real(tenant, agent); };
+    const read = async () => (await call(w, "GET", "/v1/calendar", { token: "ana_paris", query: "from=2026-11-05&to=2026-11-06" })).body;
+    const one = await read();
+    expect(one.events.map((e: { name: string }) => e.name)).toEqual(["Rae"]);
+    expect(one.words).toBe("1 to come · Bo: the times couldn't be read just now");
+    // One that kiff/agents doesn't hold has no halt either.
+    fails = new AgentsError(404, "no such agent");
+    expect((await read()).words).toBe("2 to come");
+  });
+
   it("shows nothing to come while the account is halted, and nothing of a halted taf beside a running one", async () => {
     const w = world();
     w.now = new Date("2026-11-05T10:00:00Z");

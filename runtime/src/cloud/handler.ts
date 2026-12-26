@@ -14596,7 +14596,7 @@ async function calendar(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   const tafs = records.filter((t) => !t.removing && t.job !== SETUP_JOB && listable(access, t.kiffAgent))
     .sort((a, b) => a.created.localeCompare(b.created) || a.id.localeCompare(b.id));
   // Each taf is read on its own: one whose schedules or runs can't be read is said by its name, and takes no other down
-  // with it. A halted taf shows none, as nothing of it runs.
+  // with it. A halted taf shows none, as nothing of it runs; one whose halt can't be read isn't said to have work to come.
   const unread = new Set<string>();
   const each = await Promise.all(tafs.map(async (t) => {
     const missed = (err: unknown): [] => {
@@ -14606,11 +14606,13 @@ async function calendar(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
       return [];
     };
     const [halt, schedules, runs] = await Promise.all([
-      deps.agents.halted(me.tenantID, t.id).catch(() => undefined),
+      deps.agents.halted(me.tenantID, t.id).catch(missed),
       deps.agents.listSchedules(me.tenantID, t.id).catch(missed),
       deps.agents.runs(me.tenantID, t.id, true, 20).catch(missed),
     ]);
-    if (halt?.halted) {
+    if (Array.isArray(halt)) {
+      if (unread.has(t.id)) return [];
+    } else if (halt.halted) {
       unread.delete(t.id);
       return [];
     }

@@ -1107,7 +1107,7 @@ export const de: Words = {
   cal_halted: "Angehalten: nichts läuft, bis fortgesetzt wird",
   cal_to_come: (n, more) => `${n} anstehend${more ? ", und mehr" : ""}`,
   cal_nothing: "Nichts geplant in diesen Tagen",
-  cal_unread: (names) => `${names}: Die Zeiten konnten gerade nicht gelesen werden`,
+  cal_unread: (names) => `${names}: die Zeiten konnten gerade nicht gelesen werden`,
   cal_follow_up: "Prüft erneut, wie selbst festgelegt",
   trial_label: "Test",
   practice_label: "Probelauf",
