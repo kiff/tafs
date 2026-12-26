@@ -209,6 +209,8 @@ export interface DraftChange {
   /** What it works from, and how it browses, by name: as it is now, and as it will be. */
   sources?: { was: string[]; will: string[] };
   browse?: { was: string[]; will: string[] };
+  /** When it works, for a change made of words: its hours, or that they stay. Said where no line of its own says it moves. */
+  hours?: string;
 }
 
 export interface KnobInput {
@@ -230,8 +232,8 @@ export interface KnobInput {
   addDoor?: boolean;
   /** The follow-ups the taf set itself, waiting to fire. */
   followUps?: Schedule[];
-  /** A newer version's dial, made and not yet live: what waits for the owner's confirmation. */
-  draft?: { version: number; setting: KnobSetting };
+  /** A newer version, made and not yet live: what waits for the owner's confirmation. No `setting`: it works as the live one does. */
+  draft?: { version: number; setting?: KnobSetting };
   /** What that version changes beside its dial, compared with the live one. */
   change?: DraftChange;
   /** The taf's tools through KIFF, by tool, with KIFF's title: the recipe when Coach wrote none. */
@@ -303,7 +305,7 @@ function placeOf(lang: Lang, hasDoor = true): Record<ResultPlace, { label: strin
 export function knobOf(input: KnobInput): Knob {
   // Stored wakes in a trigger's own form (triggerOnly): the stops and size choices hand them back, and the dial takes them.
   const clean = (s: KnobSetting): KnobSetting => ({ ...s, wakes: s.wakes.map((t) => triggerOnly(t)) });
-  const k: KnobInput = { ...input, ...(input.setting ? { setting: clean(input.setting) } : {}), ...(input.draft ? { draft: { ...input.draft, setting: clean(input.draft.setting) } } : {}) };
+  const k: KnobInput = { ...input, ...(input.setting ? { setting: clean(input.setting) } : {}), ...(input.draft ? { draft: { ...input.draft, ...(input.draft.setting ? { setting: clean(input.draft.setting) } : {}) } } : {}) };
   const lang = k.lang ?? "en";
   const w = wordsIn(lang);
   const hasDoor = k.doors.length > 0;
@@ -421,7 +423,7 @@ export function knobOf(input: KnobInput): Knob {
     waits_on_owner: waitsOnOwner(k.live ?? (k.shown === undefined ? k.setting : undefined), k.appEvents, k.heard),
     draft: draftOf(k, k.live ? clean(k.live) : k.shown === undefined ? setting : readBack, own, lang),
     setting,
-    pending: k.draft ? { version: k.draft.version, changes: Math.max(1, changesOf(k.setting, k.draft.setting)) } : null,
+    pending: k.draft ? { version: k.draft.version, changes: Math.max(1, k.draft.setting ? changesOf(k.setting, k.draft.setting) : 0) } : null,
   };
 }
 
@@ -443,7 +445,7 @@ const opensDoor = (s: KnobSetting | undefined) => s?.wakes.some((t) => t.kind ==
 /** The waiting version as it's served: a taf that isn't running yet shows its whole dial, one that runs only what changes. */
 function draftOf(k: KnobInput, live: KnobSetting, zone: string, lang: Lang): Knob["draft"] {
   if (!k.draft) return null;
-  const { version, setting: next } = k.draft;
+  const { version, setting: next = live } = k.draft;
   const hasDoor = k.doors.length > 0 || opensDoor(next);
   if (k.version === undefined && !k.change?.unchecked) {
     return { version, words: settingWords(next, lang, hasDoor), ...ringWords(next, lang, hasDoor),
@@ -490,9 +492,11 @@ function changedLines(k: Pick<KnobInput, "change" | "tools">, live: KnobSetting,
   const busy = (s: KnobSetting): Said[] => [{ key: s.busy, line: s.busy === "latest" ? w.dial_busy_latest_line : w.dial_busy_skip_line }];
   const named = (x: { was: string[]; will: string[] } | undefined) => x ? changed(x.was.map((n) => ({ key: n, line: n })), x.will.map((n) => ({ key: n, line: n })), w.dial_off) : [];
   const c = k.change ?? {};
+  const woken = changed(wakes(live, was), wakes(next, will), w.from_run_now);
   return {
-    wakes: [...changed(wakes(live, was), wakes(next, will), w.from_run_now), ...changed(check(live.check), check(next.check), `${w.dial_check}: ${w.dial_off}`)],
-    when: changed(busy(live), busy(next), ""),
+    wakes: [...woken, ...changed(check(live.check), check(next.check), `${w.dial_check}: ${w.dial_off}`)],
+    // Where nothing that wakes it moves, that is said too, if asked: Coach's own words may have named another hour.
+    when: [...changed(busy(live), busy(next), ""), ...(c.hours && !woken.length ? [c.hours] : [])],
     what: [
       ...changed(steps(live), steps(next), w.dial_ask_coach_words), ...named(c.sources), ...named(c.browse),
       // Never summed up: the new instructions stand whole under the line that says they change.
@@ -507,14 +511,14 @@ function changedLines(k: Pick<KnobInput, "change" | "tools">, live: KnobSetting,
 /**
  * A change with no dial of its own, as a version Coach improved a taf into has it: the same heading and the same lines as
  * the dial's (draftOf), for the card of the result that made it. `hours`: its own timetable beside the live version's, where
- * both are kept; `moved` says that one differs from the other, as its lines do.
+ * both are kept.
  */
-export function changeWords(name: string, change: DraftChange, lang: Lang, hours?: { stands: KnobSetting; own: KnobSetting; zone: string }): { words: string[]; moved?: true; unchecked?: true } {
+export function changeWords(name: string, change: DraftChange, lang: Lang, hours?: { stands: KnobSetting; own: KnobSetting; zone: string }): string[] {
   const w = wordsIn(lang), title = w.knob_change_title(name);
-  if (change.unchecked) return { words: [title, w.knob_change_unchecked], unchecked: true };
+  if (change.unchecked) return [title, w.knob_change_unchecked];
   const none: KnobSetting = { wakes: [], busy: "skip", results: [] };
   const said = changedLines({ change }, hours ? { ...none, ...timetable(hours.stands) } : none, hours ? { ...none, ...timetable(hours.own) } : none, hours?.zone ?? "UTC", lang, false);
-  return { words: [title, ...said.wakes, ...said.what], ...(said.wakes.length ? { moved: true as const } : {}) };
+  return [title, ...said.wakes, ...said.what, ...said.when];
 }
 
 /** What of a dial says when it works: its own hours and their place, never an app's event. */

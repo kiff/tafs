@@ -1501,7 +1501,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       if (seen.runs) {
         // Only the turns of the runs that worked here: the message that started each, its steps and its answer.
         const [only, titles] = await Promise.all([ownChat(me, taf, id, deps), titlesOf(event, me, taf, deps)]);
-        const { messages, components, held, drives, sessions, drawn } = await conversation(me, taf, deps, only, false, titles, langOf(event), seen.runs, bearer(event));
+        const { messages, components, held, drives, sessions, drawn } = await conversation(me, taf, deps, only, false, titles, langOf(event), seen.runs, bearer(event), drawsChangeCard(event));
         await markSigns(event, me, taf, components, deps, messages);
         await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
         lineForOldIPhones(event, components, messages);
@@ -1822,7 +1822,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     // What the person wrote that waits for the taf to be done goes now, in each chat where it's done (docs/chat.md).
     await settleChats(event, me, taf, deps).catch(() => undefined);
     const [doors, titles, posted] = await Promise.all([managing, titlesOf(event, me, taf, deps), weekOne]);
-    const { messages, components, held, drives, sessions, drawn, usage, results } = await conversation(me, posted ? { ...taf, weekOne: posted } : taf, deps, undefined, doors, titles, langOf(event), undefined, bearer(event));
+    const { messages, components, held, drives, sessions, drawn, usage, results } = await conversation(me, posted ? { ...taf, weekOne: posted } : taf, deps, undefined, doors, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event));
     await handOverShown(me.tenantID, taf, components, deps);
     await markSigns(event, me, taf, components, deps, messages);
     await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
@@ -4867,7 +4867,7 @@ function openCardRuns(read: ReadonlyArray<{ events: ReadonlyArray<{ kind: string
 /** Each chat of a thread by the last of its events the thread was drawn from: what latestRun holds a run's status against. */
 type Drawn = ReadonlyMap<string, SessionEvent | undefined>;
 
-async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Session, doors = false, titles: ToolTitles = new Map(), lang: Lang = "en", runs?: ReadonlySet<string>, token?: string): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; drawn: Drawn; usage?: ThreadUsage; results: ThreadResult[] }> {
+async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Session, doors = false, titles: ToolTitles = new Map(), lang: Lang = "en", runs?: ReadonlySet<string>, token?: string, changeCard = false): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; drawn: Drawn; usage?: ThreadUsage; results: ThreadResult[] }> {
   /** Each rules notice as this read last serves it, by its chat and id: kept once each, before the read answers (noteServed). */
   const servedNotes = new Map<string, { session: string; notice: unknown }>();
   // The language every rules notice here is served and recorded in (agreed-text.ts): the account's, never this reader's.
@@ -5233,7 +5233,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   await markConnected(me.tenantID, shown, deps, lang);
   waysQuestionWords(shown, lang);
   await markPlanNeeded(me.tenantID, shown, deps, lang);
-  await markMade(me, shown, deps, lang, token);
+  await markMade(me, shown, deps, lang, token, changeCard);
   if (token) await titleResultTools(me, shown, token, deps, lang);
   const last = messages.slice(-CHAT.maxThread);
   // The site each of the person's messages to Coach or a taf went with (PAGE), and which answers came from a turn that read
@@ -5637,10 +5637,11 @@ async function markPlanNeeded(tenant: string, components: ThreadComponent[], dep
 
 /**
  * Coach wrote a result's card before tafs cloud made what it names, so what's known since is said on it, in the reader's
- * language. For a version, what Versions says of it: above its note, what it changes (improvementWords). For a
+ * language. A version is a change with a yes on its own card (yesOnCard), for an app that draws one (`changeCard`); else
+ * what Versions says of it: above its note, what it changes (improvementWords). For a
  * new taf whose first try on its app failed, or was never made, that, in place of Coach's words that it's ready.
  */
-async function markMade(me: KIFFIdentity, components: ThreadComponent[], deps: Deps, lang: Lang, token?: string): Promise<void> {
+async function markMade(me: KIFFIdentity, components: ThreadComponent[], deps: Deps, lang: Lang, token?: string, changeCard = false): Promise<void> {
   const made = components.flatMap((c) => {
     const card = c.component as { type?: unknown; taf?: { note?: unknown; improves?: unknown; agent?: unknown } } | undefined;
     return card?.type === "result" && c.answer?.outcome ? [{ c, card, outcome: c.answer.outcome }] : [];
@@ -5654,7 +5655,14 @@ async function markMade(me: KIFFIdentity, components: ThreadComponent[], deps: D
     } else if ("version" in outcome && card.taf) {
       const of = card.taf, taf = tafs.find((t) => t.id === of.improves || (!!of.agent && t.kiffAgent === of.agent));
       if (!taf) return;
-      const changes = token ? await improvementWords(token, lang, me, taf, outcome.version, deps) : undefined;
+      const versions = await deps.agents.versions(me.tenantID, taf.id).then((v) => v.versions, () => undefined);
+      // The card with the yes on it, as a dial change has: the app reads its lines and its version from the taf's dial.
+      if (changeCard && yesOnCard(taf, versions, outcome.version)) {
+        c.component = { type: "knob", id: `knob-v${outcome.version}`, version: outcome.version, taf_id: taf.id } as typeof c.component;
+        delete c.answer;
+        return;
+      }
+      const changes = token ? await improvementWords(token, lang, me, taf, versions, outcome.version, deps) : undefined;
       // With nothing left to say yes to, its hours aren't said as those to come.
       c.component = { ...card, taf: { ...of, note: changes ? [changes.join("\n"), str(of.note).trim()].filter(Boolean).join("\n\n")
         : versionNote(str(of.note), outcome.version, taf, true, lang, deps) } } as typeof c.component;
@@ -5662,22 +5670,50 @@ async function markMade(me: KIFFIdentity, components: ThreadComponent[], deps: D
   }));
 }
 
+/** Whether a version has a dial of its own and changes nothing else: what it's told, works from and browses with are the live one's. */
+const dialAlone = (taf: Taf, n: number) => !!taf.knobs?.[String(n)] && !taf.knobs[String(n)]!.kept && !taf.rewords?.includes(n) && versionSettings(taf, n).every((s) => s === "dial");
+
+/** Whether a version was installed once: it holds the Cards it ran under, or the hours it left with. Going back from it isn't a change that waits. */
+const ranBefore = (taf: Taf, v: AgentVersion) => !!v.cards?.length || taf.knobs?.[String(v.n)]?.kept === true;
+
+/**
+ * Whether a version waits for its person's yes, whatever it changes: newer than the one that runs, never installed, not
+ * turned down. One that does what the live one does, by its dial alone, waits for nothing. A version of a taf that runs
+ * whose Cards have to be signed as well is taken from its Versions, where they're read first, unless its dial changes too.
+ */
+function waitsForYes(taf: Taf, versions: AgentVersion[] | undefined, n: number): boolean {
+  const live = versions?.find((v) => v.live)?.n, v = versions?.find((x) => x.n === n), dial = taf.knobs?.[String(n)];
+  if (taf.withdrawn?.includes(n) || (live !== undefined && n <= live) || (v && ranBefore(taf, v))) return false;
+  if (dial && !dial.kept && !sameDial(dial, live !== undefined ? taf.knobs![String(live)] : undefined)) return true;
+  return live !== undefined && !!v && !versionDraft(taf, v) && !dialAlone(taf, n);
+}
+
+/** Whether the card of a version made from Coach's words carries its yes, or says that it's live: not where its Cards are signed too, nor once its person went back from it. */
+function yesOnCard(taf: Taf, versions: AgentVersion[] | undefined, n: number): boolean {
+  const live = versions?.find((v) => v.live)?.n;
+  return live !== undefined && (n <= live || waitsForYes(taf, versions, n));
+}
+
+/**
+ * The apps that draw a change's yes on its own card, by the name each gives itself. Another says so once it does
+ * (`?can=change_card`): until then its card opens the taf's Versions, where the yes is.
+ */
+const CHANGE_CARD_APPS: ReadonlyArray<string | undefined> = ["ios", "maccatalyst", "macos", "android"];
+const drawsChangeCard = (event: HTTPEvent) => CHANGE_CARD_APPS.includes(appOf(event)?.platform) || cansOf(event).includes("change_card");
+
 /**
  * What a version that waits for its yes changes, for the card of the result it was made from: undefined once it's live, or
  * another one after it is, when there's nothing left to say yes to. What Coach wrote of it stands under it, never in its place.
  */
-async function improvementWords(token: string, lang: Lang, me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<string[] | undefined> {
-  const versions = await deps.agents.versions(me.tenantID, taf.id).then((v) => v.versions, () => undefined);
+async function improvementWords(token: string, lang: Lang, me: KIFFIdentity, taf: Taf, versions: AgentVersion[] | undefined, n: number, deps: Deps): Promise<string[] | undefined> {
   const live = versions?.find((v) => v.live)?.n;
   if (versions && (live === undefined || n <= live || taf.withdrawn?.includes(n))) return undefined;
   const change = await within(draftChangeOf(token, lang, me, taf, versions, n, deps), SIGNS_READ_MS) ?? { unchecked: true };
   // Its own hours are held against those the taf runs at now. Where those can't be read, its own are said alone.
   const own = taf.knobs?.[String(n)], stands = own && live !== undefined ? await within(standingDial(me, taf, live, deps).catch(() => undefined), SIGNS_READ_MS) : undefined;
-  const lines = changeWords(taf.name, await heldToPair(change, me, taf.id, n, live, deps), lang, own && stands ? { stands, own, zone: taf.zone ?? me.timeZone ?? "UTC" } : undefined);
-  // The day and hour it works at stand beside what else changes, or that they stay: Coach's own sentence may name another.
-  // Not where the two couldn't be compared: that card offers no yes, and says nothing of them as known.
-  const hours = lines.moved || lines.unchecked ? undefined : hoursLine(taf, n, lang, deps.now?.() ?? new Date());
-  return [...lines.words, ...(hours ? [hours] : [])];
+  const hours = hoursLine(taf, n, lang, deps.now?.() ?? new Date());
+  return changeWords(taf.name, await heldToPair({ ...change, ...(hours ? { hours } : {}) }, me, taf.id, n, live, deps), lang,
+    own && stands ? { stands, own, zone: taf.zone ?? me.timeZone ?? "UTC" } : undefined);
 }
 
 /**
@@ -8541,7 +8577,7 @@ function agreeChecks(card: { type?: string }, answer: unknown): void {
  */
 async function chatThread(event: HTTPEvent, me: KIFFIdentity, taf: Taf, session: string, deps: Deps) {
   const [only, titles] = await Promise.all([ownChat(me, taf, session, deps), titlesOf(event, me, taf, deps)]);
-  const read = await conversation(me, taf, deps, only, false, titles, langOf(event), undefined, bearer(event));
+  const read = await conversation(me, taf, deps, only, false, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event));
   await handOverShown(me.tenantID, taf, read.components, deps);
   await markSigns(event, me, taf, read.components, deps, read.messages);
   return read;
@@ -9689,7 +9725,7 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     const open = await openTrialOf(me, taf, deps);
     if (!open.session) return { messages: [], components: [], working: false, steering: [] };
     const [only, titles] = await Promise.all([ownChat(me, taf, open.session, deps, "trial"), titlesOf(event, me, taf, deps)]);
-    const { messages, components, held, drives, sessions, drawn } = await conversation(me, taf, deps, only, false, titles, langOf(event), undefined, bearer(event));
+    const { messages, components, held, drives, sessions, drawn } = await conversation(me, taf, deps, only, false, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event));
     const latest = await latestRun(me, taf, sessions, drawn, deps, langOf(event));
     return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(latest.ended ? { ended: latest.ended } : {}) };
   }
@@ -11139,10 +11175,9 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
   });
   const followUps = await deps.agents.listSchedules(me.tenantID, taf.id)
     .then((all) => all.filter((s) => s.follow_up && s.id.startsWith("fu-") && s.enabled && s.at && Date.parse(s.at) > now.getTime()), () => []);
-  // The newest dial change made after the live version and not yet live: it waits for the owner. One that does what the
-  // live one does changes nothing, so nothing waits.
-  const waiting = (n: number) => !taf.knobs![String(n)]!.kept && !sameDial(taf.knobs![String(n)], live !== undefined ? taf.knobs![String(live)] : undefined);
-  const pending = Object.keys(taf.knobs ?? {}).map(Number).filter((n) => (live === undefined || n > live) && waiting(n)).sort((a, b) => b - a)[0];
+  // The newest version that waits for the owner, whatever it changes: the card in the chat draws its yes from here.
+  const newer = versions?.map((v) => v.n) ?? Object.keys(taf.knobs ?? {}).map(Number);
+  const pending = newer.filter((n) => waitsForYes(taf, versions, n)).sort((a, b) => b - a)[0];
   // ?version=N shows a dial change not yet live, so the next − or + builds on it instead of on the live dial.
   const asked = new URLSearchParams(event.rawQueryString ?? "").get("version");
   const shown = asked !== null ? Number(asked) : undefined;
@@ -11164,7 +11199,9 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
   const daily = !!schedule && (schedule.time_zone || "UTC") !== zone && limitsADay(await readMandates(bearer(event), deps.fetch, deps.kiffBase).then((all) => heldCards(all, taf.kiffAgent), () => []));
   // What the waiting change does to the taf that runs, beside its dial, drawn above its yes (draftOf).
   const read = pending !== undefined ? await draftChangeOf(bearer(event), lang, me, taf, versions, pending, deps) : undefined;
-  const change = read && pending !== undefined ? await heldToPair(read, me, taf.id, pending, live, deps) : undefined;
+  // A change made of words says when it works too: Coach's own sentence may have named another hour.
+  const own = pending !== undefined ? taf.knobs?.[String(pending)] : undefined, hours = pending !== undefined && !dialAlone(taf, pending) ? hoursLine(taf, pending, lang, now) : undefined;
+  const change = read && pending !== undefined ? await heldToPair({ ...read, ...(hours ? { hours } : {}) }, me, taf.id, pending, live, deps) : undefined;
   return knobOf({
     name: taf.name,
     does: { label: taf.does ?? DOES[taf.job] ?? job?.name ?? taf.name, line: tafPurpose(taf, job) },
@@ -11172,7 +11209,7 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
     ...(taf.appEvents ? { appEvents: taf.appEvents } : {}), ...(unansweredEvents.length ? { unansweredEvents } : {}), heard: await heardOf(deps, me.tenantID, taf.id),
     ...(taf.check ? { check: taf.check } : {}), ...(setting ? { setting } : {}), ...(live !== undefined ? { version: live } : {}), ...(shown !== undefined ? { shown } : {}),
     ...(live !== undefined && taf.knobs?.[String(live)] ? { live: taf.knobs[String(live)] } : {}),
-    ...(pending !== undefined ? { draft: { version: pending, setting: taf.knobs![String(pending)]! } } : {}), ...(change ? { change } : {}),
+    ...(pending !== undefined ? { draft: { version: pending, ...(own ? { setting: own } : {}) } } : {}), ...(change ? { change } : {}),
     today: { done: counts.done, working: counts.working, retrying: counts.retrying, needs_you: counts.needs_you },
     zone, now, lang: langOf(event), ...(daily ? { limitsADay: true } : {}),
   });
