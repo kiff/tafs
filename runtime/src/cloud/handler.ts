@@ -1,3 +1,4 @@
+import { cameBy, FRONT_DOOR_HEADER, type CameBy, type FrontDoor } from "./front-door.js";
 import { reconnectsOf } from "./reconnects.js";
 import { type HaltAccounts, haltLine, kindOfAccount, watchReviewHalts } from "./haltwatch.js";
 import { SECTION_KINDS, type SectionKind, SectionCursorError, sectionPage, sectionTitle } from "./record-sections.js";
@@ -324,6 +325,8 @@ export interface HTTPEvent {
   body?: string | null;
   isBase64Encoded?: boolean;
   requestContext: { http: { method: string } };
+  /** How it came, as `handle` finds it (front-door.ts), and never as a caller says it. Absent where that isn't asked. */
+  cameBy?: CameBy;
 }
 
 export interface HTTPResult {
@@ -345,6 +348,8 @@ export type AgentsAPI = Pick<Agents,
 
 export interface Deps {
   agents: AgentsAPI;
+  /** What tells a call that came through CloudFront from one that came past it (front-door.ts). Unset: none is asked. */
+  frontDoor?: FrontDoor;
   /**
    * Offer a connection no version uses for removal (docs/api.md, "A connection no version uses"). On in production
    * (lambda.ts). Off, the setup sends no `unused`, and the check at the tap answers 409 in_use, so no app, whatever its
@@ -905,14 +910,30 @@ function conditionalPage(event: HTTPEvent, value: unknown): PageResponse {
     : { statusCode: 200, headers, body: JSON.stringify(value) });
 }
 
-export async function handle(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
+export async function handle(given: HTTPEvent, deps: Deps): Promise<HTTPResult> {
   const began = Date.now();
+  const event = await atTheDoor(given, deps);
   // The Chrome extension's side panel, from its own origin: Chrome's preflight is answered before anything is read, and
   // its answers carry its origin (extension-cors.ts).
   const r = extensionPreflight(event) ?? await answer(event, withPlanqueLanguage(event, withKIFFLanguage(event, deps)));
   await sayWhatItCameTo(event, r.statusCode, deps);
   logRequest(event, r.statusCode, Date.now() - began, r.statusCode >= 500 ? codeOf(r) : undefined);
   return secured(withExtensionCORS(event, r));
+}
+
+/**
+ * The call with how it came (front-door.ts), found before anything else is read. One that came past the front door is said
+ * in one line: its method, its route as `logRequest` masks it, and whether CloudFront is named in its `via`. Never an address
+ * and never the key.
+ */
+async function atTheDoor(event: HTTPEvent, deps: Deps): Promise<HTTPEvent> {
+  if (!deps.frontDoor) return event;
+  const { by, header: key } = await cameBy(header(event, FRONT_DOOR_HEADER), deps.frontDoor);
+  if (by === "past") {
+    console.log(JSON.stringify({ event: "past_front_door", method: event.requestContext.http.method.toUpperCase(), route: maskedRoute(event), header: key,
+      by: /\(CloudFront\)/.test(header(event, "via")) ? "cloudfront" : "another" }));
+  }
+  return { ...event, cameBy: by };
 }
 
 /**
@@ -965,10 +986,14 @@ const ROUTE_WORDS = new Set(("v1 actions account ai alerts answer apps archive a
  * kiff/agents'), a token, a query, an id, an address or a name.
  */
 export function logRequest(event: HTTPEvent, status: number, ms: number, code?: string): void {
-  const route = event.rawPath.split("/").map((p) => (p === "" || ROUTE_WORDS.has(p) ? p : ":x")).join("/");
-  const line: Record<string, unknown> = { event: "request", method: event.requestContext.http.method.toUpperCase(), route, status, ms };
+  const line: Record<string, unknown> = { event: "request", method: event.requestContext.http.method.toUpperCase(), route: maskedRoute(event), status, ms };
   if (code && status >= 500) line.code = code;
   console.log(JSON.stringify(line));
+}
+
+/** A call's route, with every part that isn't one of tafs cloud's fixed words masked. */
+function maskedRoute(event: HTTPEvent): string {
+  return event.rawPath.split("/").map((p) => (p === "" || ROUTE_WORDS.has(p) ? p : ":x")).join("/");
 }
 
 /** A 5xx answer's typed code, when it has one: an identifier, never words. */
@@ -2066,6 +2091,8 @@ function bearer(event: HTTPEvent): string {
 }
 
 async function person(event: HTTPEvent, deps: Deps, deleting = false): Promise<KIFFIdentity> {
+  // Past the front door, what's said of where a person is can be anybody's word: refused before KIFF is asked who they are.
+  if (event.cameBy === "past" && deps.frontDoor?.only) throw new HTTPError(403, "this address isn't tafs cloud's: use the one the app has", { code: "front_door" });
   const me = await whoIs(bearer(event), deps.fetch, deps.kiffBase);
   if (me.apiKey) throw new HTTPError(403, "sign in as a person, not with a key");
   // A Chrome's side panel calls only its own routes (chrome-chats.ts): any other is closed to it, here, for every route.

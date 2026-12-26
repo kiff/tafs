@@ -23,6 +23,8 @@ DOORS_SECRET_ID	own	only where there's no one secret
 DOORS_WHATSAPP_REGION	same
 FCM_PROJECT_ID	own	the test server sends no phone an alert
 FCM_SECRET_ID	own	the test server sends no phone an alert
+FRONT_DOOR_SECRET_ID	own	the test server has no front door
+FRONT_DOOR_SECRET_REGION	own	the test server has no front door
 KIFF_ACCOUNTS_PREFIX	own	where its kiff/agents reads an account's secret; production goes by the code's own
 KIFF_API_URL	same
 NAMES_TABLE	each	its own table
@@ -36,6 +38,7 @@ TAFS_CHAT_STATE_LINES	same
 TAFS_CHAT_STATE_LINES_TENANTS	own	accounts, by name
 TAFS_DOOR_STEER	same
 TAFS_DOOR_STEER_TENANTS	own	accounts, by name
+TAFS_FRONT_DOOR_ONLY	own	the test server has no front door
 TAFS_PHONE_LIVE	own	accounts, by name
 TAFS_PHONE_ONE_APPROVAL	own	accounts, by name
 TAFS_PHONE_TENANTS	own	accounts, by name

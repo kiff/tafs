@@ -1,3 +1,4 @@
+import { frontDoorKeys, type FrontDoor } from "./front-door.js";
 import { connectLines, connectLinesConfig } from "./doors/connect.js";
 import { chatHandlingAccess } from "./handling.js";
 import { chatLinesAccess } from "./chatlines.js";
@@ -78,6 +79,19 @@ const ownKeys = appSecret(
 const sealedClaimSecret = process.env.SEALED_CLAIM_SECRET_ID
   ? sealedClaimKey(async () => (await new SecretsManagerClient({ region: process.env.SEALED_CLAIM_SECRET_REGION || AGENTS_REGION })
     .send(new GetSecretValueCommand({ SecretId: process.env.SEALED_CLAIM_SECRET_ID }))).SecretString?.trim() || undefined)
+  : undefined;
+
+/**
+ * What tells a call that came through CloudFront from one that came past it (front-door.ts): the front door's key, in its own
+ * secret, FRONT_DOOR_SECRET_ID (FRONT_DOOR_SECRET_REGION for another region). Unset: nothing is asked. TAFS_FRONT_DOOR_ONLY
+ * "on" has a person's routes refuse what came past it; until then it's counted.
+ */
+const frontDoor: FrontDoor | undefined = process.env.FRONT_DOOR_SECRET_ID
+  ? {
+    keys: frontDoorKeys(async () => (await new SecretsManagerClient({ region: process.env.FRONT_DOOR_SECRET_REGION || AGENTS_REGION })
+      .send(new GetSecretValueCommand({ SecretId: process.env.FRONT_DOOR_SECRET_ID }))).SecretString),
+    only: process.env.TAFS_FRONT_DOOR_ONLY === "on",
+  }
   : undefined;
 
 /**
@@ -879,7 +893,7 @@ function deps(): Deps {
   // The control transport KIFF's gateway sends (ownKeys part `control_transport`): required on POST /v1/mcp and
   // /v1/doors/mcp once the part holds one; read once, again after a failed read.
   const controlTransport = ownKeys.configured("control_transport") ? async () => (await ownKeys.text("control_transport"))?.trim() || undefined : undefined;
-  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, haltAccounts: haltAccountsFrom(process.env), keys, accounts, tafs, forward, ...(forwardHandTo ? { forwardHand: forwardHandTo } : {}), names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, ...(sealedClaimSecret ? { sealedClaim: { key: sealedClaimSecret, open: hpkeOpen } } : {}), events, reports, planqueBase: planqueURL(), planquePicturesKeys, planqueProductsKey, ...(doors ? { doors } : {}), voice, chatHandling: chatHandlingAccess(process.env), chatLines: chatLinesAccess(process.env), dataExport: { invoke: invokeDataExport }, ...(publicURL ? { publicURL } : {}) };
+  return { ...(controlTransport ? { controlTransport } : {}), ...(frontDoor ? { frontDoor } : {}), agents: agents(), aiConsent: true, offerUnused: true, haltAccounts: haltAccountsFrom(process.env), keys, accounts, tafs, forward, ...(forwardHandTo ? { forwardHand: forwardHandTo } : {}), names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, ...(sealedClaimSecret ? { sealedClaim: { key: sealedClaimSecret, open: hpkeOpen } } : {}), events, reports, planqueBase: planqueURL(), planquePicturesKeys, planqueProductsKey, ...(doors ? { doors } : {}), voice, chatHandling: chatHandlingAccess(process.env), chatLines: chatLinesAccess(process.env), dataExport: { invoke: invokeDataExport }, ...(publicURL ? { publicURL } : {}) };
 }
 
 /**

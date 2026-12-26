@@ -15,6 +15,10 @@ the two streams, and `lambda.ts` wires the stores.
   cloud's 401, which every app answers by signing out. A 403 from KIFF (it knows the session and
   forbids this) is answered 403 with KIFF's `code` (`forbidden` when KIFF sent none) and its message
   as `error`: the person stays signed in (`sessionRefusal`, `kiff.ts`).
+- **403 with `code: "front_door"`:** the call came to tafs cloud's own address and not through the front door the apps
+  use (`x-kiff-origin`, `front-door.ts`). Only where `TAFS_FRONT_DOOR_ONLY` is on, on a person's routes, and before KIFF is
+  asked who it is. While it's off, such a call is answered as any other and counted (`past_front_door`: its method and
+  masked route).
 - **Only the account's tafs:** another account's taf answers exactly like a missing one
   (404, `owned`).
 - **Managing a taf** (marked *manages* below) takes `cards.manage` and KIFF saying the
