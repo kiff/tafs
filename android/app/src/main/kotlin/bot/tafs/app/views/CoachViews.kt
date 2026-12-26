@@ -988,14 +988,15 @@ internal fun QuestionsCard(c: SetupComponent, answered: String?, error: String?,
       Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(q.text, style = scaled(15, FontWeight.SemiBold, Theme.ink))
         q.note?.let { Text(it, style = scaled(12, color = Theme.dim)) }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // A question with no choice is what only its person can type: its box stands open, with no "Something else…" to press.
+        if (q.options.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
           q.options.forEach { option ->
             Choice(option.label, selected = option.value in selection.picked[q.id].orEmpty(), many = q.multi == true) { selection = selection.pick(q, option.value) }
           }
           Choice(Words.Coach.Questions.somethingElse, selected = q.id in selection.ownOpen, many = true) { selection = selection.toggleOwn(q) }
         }
         q.options.firstOrNull { it.value in selection.picked[q.id].orEmpty() }?.description?.let { Text(it, style = scaled(12, color = Theme.soft)) }
-        if (q.id in selection.ownOpen) OwnAnswer(selection.own[q.id].orEmpty()) { selection = selection.write(q, it) }
+        if (selection.writes(q)) OwnAnswer(selection.own[q.id].orEmpty()) { selection = selection.write(q, it) }
       }
     }
     PrimaryButton(Words.Coach.Questions.send, { onAnswer("questions", c.id, selection.message(questions)) }, Modifier.confirms(), enabled = selection.complete(questions))

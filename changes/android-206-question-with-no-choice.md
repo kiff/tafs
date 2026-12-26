@@ -1,0 +1,1 @@
+- Android: a question from Coach that offers no choice, such as a delivery address, shows its box to type in at once, with no "Something else…" to press first ([docs/coach.md](../docs/coach.md)).

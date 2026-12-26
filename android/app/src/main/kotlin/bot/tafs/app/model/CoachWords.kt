@@ -117,9 +117,12 @@ data class QuestionSelection(
 
   fun write(q: SetupQuestion, text: String): QuestionSelection = copy(own = own + (q.id to text))
 
+  /** Its box stands: opened by "Something else…", or always, for a question that offers no choice (what only its person can type). */
+  fun writes(q: SetupQuestion): Boolean = q.options.isEmpty() || q.id in ownOpen
+
   /** The question's answer, if it has one. */
   fun answer(q: SetupQuestion): QuestionAnswers.Answer? {
-    if (q.id in ownOpen) return own[q.id]?.trim()?.takeIf { it.isNotEmpty() }?.let { QuestionAnswers.Answer.Own(it) }
+    if (writes(q)) return own[q.id]?.trim()?.takeIf { it.isNotEmpty() }?.let { QuestionAnswers.Answer.Own(it) }
     val picks = picked[q.id].orEmpty()
     if (picks.isEmpty()) return null
     // In the agent's order, not the order they were tapped.
