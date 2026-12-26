@@ -2634,7 +2634,7 @@ final class SetupTests: XCTestCase {
             .appendingPathComponent("Tafs/Views/SetupChatView.swift"), encoding: .utf8)
         XCTAssertTrue(view.contains("Button(Words.Coach.Approval.decline) { Task { await model.declineUnlessAnswered(component) } }"),
                       "Decline reads the thread first")
-        XCTAssertTrue(file.contains("if let id = component.draft, await readCardDraft(id), setupDrafts[id]?.signed == true { return }"),
+        XCTAssertTrue(file.contains("if let id = component.draft, await readCardDraft(id), setupDrafts[id]?.signed == true || setupDrafts[id]?.status == \"confirming\" { return }"),
                       "and KIFF's draft: a yes already signed on the phone sends no no")
         XCTAssertTrue(file.contains("let steered = steeredSince.map { clock().timeIntervalSince($0) < chatFollowLimit } ?? false"),
                       "a held message keeps Coach's thread read past its budget for a bounded time only")
