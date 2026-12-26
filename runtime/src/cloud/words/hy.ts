@@ -368,4 +368,9 @@ export const hy: Partial<Words> = {
   dial_ask_coach_words: "Խնդրեք Coach-ին սահմանել, թե ինչ է այն անում",
   dial_ask: "Հարցնել",
   dial_step: (n: number) => `Քայլ ${n}`,
+  // The Record by its tab's own name (record.title): its counts, its search and a door's concern.
+  counted_line: (n) => "Գրանցամատյանից — " + ([[n.sent, "կատարված է"], [n.held, "սպասում է ձեզ"], [n.refused, "մերժված է"], [n.failed, "ձախողվեց"], [n.unknown, "ուղարկված է, արդյունքն անհայտ է"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  record_none: (q: string) => `Գրանցամատյանում ոչինչ չի համապատասխանում «${q}»-ին`,
+  record_changed: "Գրանցամատյանը միջանկյալ փոխվեց։ Որոնեք կրկին՝ ամենանորը տեսնելու համար։",
+  door_concern_record: "Գրանցամատյանը ցույց է տալիս կանչ, որը չի անցել, կամ որի արդյունքն անհայտ է",
 };

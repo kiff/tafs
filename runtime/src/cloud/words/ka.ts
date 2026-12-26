@@ -367,4 +367,9 @@ export const ka: Partial<Words> = {
   dial_ask_coach_words: "სთხოვეთ Coach-ს განსაზღვროს, რას აკეთებს",
   dial_ask: "კითხვა",
   dial_step: (n: number) => `ნაბიჯი ${n}`,
+  // The Record by its tab's own name (record.title): its counts, its search and a door's concern.
+  counted_line: (n) => "ჩანაწერიდან — " + ([[n.sent, "შესრულდა"], [n.held, "გელოდებათ"], [n.refused, "უარყოფილია"], [n.failed, "ვერ შესრულდა"], [n.unknown, "გაიგზავნა, შედეგი უცნობია"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  record_none: (q: string) => `ჩანაწერში არაფერი ემთხვევა „${q}“-ს`,
+  record_changed: "ჩანაწერი ამასობაში შეიცვალა. მოძებნეთ ხელახლა უახლესის სანახავად.",
+  door_concern_record: "ჩანაწერი აჩვენებს გამოძახებას, რომელიც არ შესრულდა ან რომლის შედეგიც უცნობია",
 };

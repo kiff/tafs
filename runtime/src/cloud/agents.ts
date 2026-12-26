@@ -66,7 +66,7 @@ export interface Look { tool: string; arguments?: Record<string, unknown>; items
  */
 export interface Looked { looked?: boolean; holds?: string; reason?: string; refused?: true; vendor?: string; check?: string; checked?: false }
 
-export type ResultOutcome = { taf_id: string; check?: string; look?: string; waits_for_start?: true } | { version: number } | { failed: string };
+export type ResultOutcome = { taf_id: string; check?: string; look?: string; waits_for_start?: true } | { version: number; hours?: string } | { failed: string };
 
 /** A run that keeps a switch from beginning, as kiff/agents names it in the 409 (kiff/tafs#206). */
 export interface BlockingRun {

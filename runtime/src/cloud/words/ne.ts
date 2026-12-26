@@ -367,4 +367,9 @@ export const ne: Partial<Words> = {
   dial_ask_coach_words: "यसले के गर्छ भनेर तय गर्न Coach लाई भन्नुहोस्",
   dial_ask: "सोध्नुहोस्",
   dial_step: (n: number) => `चरण ${n}`,
+  // The Record by its tab's own name (record.title): its counts, its search and a door's concern.
+  counted_line: (n) => "अभिलेखबाट — " + ([[n.sent, "भयो"], [n.held, "तपाईंको प्रतीक्षामा"], [n.refused, "अस्वीकृत"], [n.failed, "असफल"], [n.unknown, "पठाइयो, नतिजा अज्ञात"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  record_none: (q: string) => `अभिलेखमा "${q}" सँग मेल खाने केही छैन`,
+  record_changed: "यसैबीच अभिलेख बदलियो। सबैभन्दा नयाँ हेर्न फेरि खोज्नुहोस्।",
+  door_concern_record: "अभिलेखले पार नभएको वा नतिजा थाहा नभएको कल देखाउँछ",
 };

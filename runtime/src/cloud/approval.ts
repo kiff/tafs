@@ -190,7 +190,7 @@ async function cardsReady(ask: ApprovalAsk, draftID: string, grant: ApprovalGran
   if (issued(draft.status)) return { outcome: "answered", answer: `already approved: ${vendor} is connected and its Card is confirmed`, note: W.approved, code: "already_approved" };
   const past = draftPast(draft.status, W);
   if (past) return past;
-  if (!draft.version || draft.version !== ask.shown_draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  if (!draft.version || draft.version !== ask.shown_draft) return { outcome: "read_again", note: W.outOfDate, code: "draft_version" };
   const since = await rulesShownSince(ctx, W);
   if (since) return since;
   const refused = await cardsChecked(draftID, draft, grant, ctx, others, job?.named);
@@ -2189,7 +2189,7 @@ export async function checkNoApp(ask: { draft: string; shown_draft: string; card
   }
   const checked = await noAppChecks({ grant: "", draft: ask.draft, shown_draft: ask.shown_draft, ...(ask.card ? { card: ask.card } : {}) }, ctx);
   if (!("outcome" in checked)) return { outcome: "ok", version: checked.draft.version };
-  if (checked.outcome === "sign") return { outcome: "read_again", note: approvalWords(ctx.lang).outOfDate, code: "out_of_date" };
+  if (checked.outcome === "sign") return { outcome: "read_again", note: approvalWords(ctx.lang).outOfDate, code: "check_signs" };
   return { ...checked, code: checked.code ?? "refused" };
 }
 
@@ -2208,9 +2208,9 @@ async function rulesShownSince(ctx: DecideContext, W: { cardsUnread: string; out
     return { outcome: "read_again", note: W.cardsUnread, code: "rules_unread" };
   }
   // The rules as the chat last showed them lack a sentence, or say one that has changed: reading the chat again shows them whole.
-  if (!served) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
-  if (since === "asked") return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
-  if (since === "shown") return { outcome: "answered", answer: "failed: the rules were shown again after this approval, so the owner's yes wasn't for them, and nothing was signed. Show the approval again under a new id, below the rules as they are now: they agree to both with that one tap.", note: W.outOfDate, code: "out_of_date" };
+  if (!served) return { outcome: "read_again", note: W.outOfDate, code: "rules_unserved" };
+  if (since === "asked") return { outcome: "read_again", note: W.outOfDate, code: "rules_newer_approval" };
+  if (since === "shown") return { outcome: "answered", answer: "failed: the rules were shown again after this approval, so the owner's yes wasn't for them, and nothing was signed. Show the approval again under a new id, below the rules as they are now: they agree to both with that one tap.", note: W.outOfDate, code: "rules_shown_after" };
   return undefined;
 }
 
@@ -2225,11 +2225,11 @@ async function noAppChecks(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisi
   const draft = await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now);
   if (!draft) return { outcome: "answered", answer: `failed: KIFF has no draft ${ask.draft} on this account`, note: W.noDraft, code: "no_draft" };
   // One that names apps is never signed as a taf with none: its own checks are the job's (jobChecks).
-  if (isJob(draft)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  if (isJob(draft)) return { outcome: "read_again", note: W.outOfDate, code: "draft_has_apps" };
   if (issued(draft.status)) return { outcome: "answered", answer: "already approved: the taf is set up with no app", note: W.approved, code: "already_approved" };
   if (draft.status !== "draft" && !dropped(draft.status)) return { outcome: "read_again", note: W.outOfDate, code: "draft_moving" };
   if (draft.status !== "draft") return { outcome: "answered", answer: `failed: the draft is ${draft.status}`, note: W.draftIs(draft.status), code: "draft_status" };
-  if (!draft.version || draft.version !== ask.shown_draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  if (!draft.version || draft.version !== ask.shown_draft) return { outcome: "read_again", note: W.outOfDate, code: "draft_version" };
   const since = await rulesShownSince(ctx, W);
   if (since) return since;
   if (!draft.cards) return { outcome: "read_again", note: W.cardsUnread, code: "cards_unread" };
@@ -2301,7 +2301,7 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
       return { outcome: "answered", answer: "failed: this approval names a draft that isn't its card's own: show an approval with the taf's own grant and draft", note: W.outOfDate, code: "other_draft" };
     }
     if (!draft || !Array.isArray(draft.cards) || draft.cards.length === 0 || cardGrantOf(draft.agent, grants) !== grant.id) {
-      return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+      return { outcome: "read_again", note: W.outOfDate, code: "other_connection" };
     }
   }
   const vendor = vendorOf(grant);
@@ -2332,7 +2332,7 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
       },
     };
   }
-  if (reask && !ask.draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  if (reask && !ask.draft) return { outcome: "read_again", note: W.outOfDate, code: "setup_digest" };
   // The waiting app's approval tapped with no draft, though its connection and the Card go under one approval
   // (splitApproval): never signed apart, whatever the phone showed (a read that drew Approve before the chat's check).
   if (!ask.draft) {
@@ -2355,7 +2355,7 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
     if (!ask.draft) return { outcome: "answered", answer: `failed: ${vendor} is already connected; nothing new to approve`, note: W.nothingToApprove(vendor), code: "nothing_to_approve" };
     const checked = await cardsReady(ask, ask.draft, grant, vendor, ctx, sameTaf);
     if ("outcome" in checked) return checked;
-    if (!("draft" in checked)) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+    if (!("draft" in checked)) return { outcome: "read_again", note: W.outOfDate, code: "cards_unchecked" };
     const { draft } = checked;
     const id = ctx.newID();
     // KIFF says which key confirms the draft (kiff/tafs#494); until it does, the fingerprint.
@@ -2377,7 +2377,7 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
   // The digest is recomputed from what planque sent, never taken from it: the phone shows Approve only when it matches,
   // and so does tafs cloud. A version it doesn't know, or v2 without its words, matches nothing.
   if (grantDigest(grant) !== grant.digest) return { outcome: "answered", answer: `failed: ${W.digestMismatch}`, note: W.digestMismatch, code: "digest_mismatch" };
-  if (grant.digest !== ask.shown_digest) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  if (grant.digest !== ask.shown_digest) return { outcome: "read_again", note: W.outOfDate, code: "connection_digest" };
   // A connection with a profile is approved only with KIFF's words for exactly that profile, as the owner read them.
   let kiffProfile: KiffProfile | undefined;
   if (grant.request.profile !== undefined) {
@@ -2502,10 +2502,11 @@ async function jobChecks(ask: ApprovalAsk, draft: JobDraft, grants: ApprovalGran
   const past = draftPast(draft.status, W);
   if (past) return past;
   // Replaced by a newer draft: KIFF takes no yes under this id, and the newer one has its own card.
-  if (draft.replacedBy) return again(W.outOfDate, "out_of_date");
+  if (draft.replacedBy) return again(W.outOfDate, "draft_replaced");
   const { connects, worded } = draft.job;
   if (!connects.length || !worded || !draft.cards) return again(W.cardsUnread, "connects_unread");
-  if (!draft.version || draft.version !== ask.shown_draft || !connects.some((c) => c.grant === ask.grant)) return again(W.outOfDate, "out_of_date");
+  if (!draft.version || draft.version !== ask.shown_draft) return again(W.outOfDate, "draft_version");
+  if (!connects.some((c) => c.grant === ask.grant)) return again(W.outOfDate, "other_connection");
   const changed = jobChange(draft, grants);
   if (changed) {
     const app = jobApp(changed, connects);
@@ -2890,7 +2891,7 @@ async function handsOffRefused(ask: ApprovalAsk, ctx: DecideContext): Promise<De
   if (!ids?.length) return undefined;
   const W = approvalWords(ctx.lang);
   // The hand-off is this card's draft's: a phone that asks to sign another draft on it is asked to read the card again.
-  if (ask.draft && ask.card?.draft !== ask.draft) return { outcome: "read_again", note: W.outOfDate, code: "out_of_date" };
+  if (ask.draft && ask.card?.draft !== ask.draft) return { outcome: "read_again", note: W.outOfDate, code: "other_draft" };
   const live = ctx.handOffTafs ? await ctx.handOffTafs().catch(() => undefined) : undefined;
   if (!live) return { outcome: "read_again", note: W.cardsUnread, code: "hands_off_unread" };
   const unknown = ids.length > HANDS_OFF_MAX || new Set(ids).size !== ids.length || ids.some((id) => !live.some((t) => t.id === id));

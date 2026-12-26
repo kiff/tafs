@@ -145,7 +145,12 @@ extension TafsCloud {
             var when: [String] = []
             var what: [String] = []
             var results: [String] = []
-            enum CodingKeys: String, CodingKey { case version, words, wakes, when, what, results, groups }
+            /// The live version this waiting one was compared with, where it changes a taf that runs: then it's a change, and the
+            /// card is headed so ("A change to {taf}"), with only what changes under it. Nil for a taf's first dial.
+            var against: Int? = nil
+            /// The two versions couldn't be compared: the card says so, and offers no yes (tafs cloud refuses one too).
+            var unchecked = false
+            enum CodingKeys: String, CodingKey { case version, words, wakes, when, what, results, groups, against, unchecked }
             init(version: Int, words: [String] = [], wakes: [String] = [], when: [String] = [], what: [String] = [], results: [String] = []) {
                 self.version = version; self.words = words; self.wakes = wakes; self.when = when; self.what = what; self.results = results
             }
@@ -158,7 +163,11 @@ extension TafsCloud {
                 when = try c.decodeIfPresent([String].self, forKey: .when) ?? []
                 what = try c.decodeIfPresent([String].self, forKey: .what) ?? []
                 results = try c.decodeIfPresent([String].self, forKey: .results) ?? []
+                against = try? c.decodeIfPresent(Int.self, forKey: .against)
+                unchecked = ((try? c.decodeIfPresent(Bool.self, forKey: .unchecked)) ?? nil) ?? false
             }
+            /// Whether it changes a taf that runs, as tafs cloud says: compared with a live version, or said it couldn't be.
+            var isChange: Bool { against != nil || unchecked }
             /// Each ring's lines, inside to out, the empty ones left out.
             var rings: [(Ring, [String])] {
                 [(Ring.wakes, wakes), (.what, what), (.results, results)].filter { !$0.1.isEmpty }
