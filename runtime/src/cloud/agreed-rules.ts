@@ -34,6 +34,9 @@ export interface RuleMark { tool: string; on?: string; limit?: number; words?: s
 /** Whether a mark is of the tool itself, and of nothing on its rule. */
 const ofTool = (m: RuleMark) => m.limit === undefined && !m.kinds;
 
+/** Whether two marks are of one thing: the same tool on the same connection, and there the tool, its kinds of shop or one figure. */
+export const sameMark = (a: RuleMark, b: RuleMark) => a.tool === b.tool && (a.on ?? "") === (b.on ?? "") && a.limit === b.limit && !!a.kinds === !!b.kinds;
+
 /** A rule on a notice: the rule, and beside it what is no part of it (the person's words it and its limits are for, and Coach's own marks). */
 interface NoticeRule { rule: CardRule; asked?: string; suggested: boolean; marked: boolean[]; said: Array<string | undefined>; /** What Coach says of the kinds of shop: that they were its pick, or the words they're from. */ kinds?: { suggested: boolean; asked?: string } }
 

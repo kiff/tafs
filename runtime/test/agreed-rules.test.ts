@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cardRulesOf, type CardRule, heldOff, heldTools, type HeldTool, inCardShape, marksIn, marksOn, type RuleLimit, rulesDigest, theirWords, withMarks } from "../src/cloud/agreed-rules.js";
+import { cardRulesOf, type CardRule, heldOff, heldTools, type HeldTool, inCardShape, marksIn, marksOn, type RuleLimit, rulesDigest, sameMark, theirWords, withMarks } from "../src/cloud/agreed-rules.js";
 
 const KIFF = JSON.parse(readFileSync(new URL("./fixtures/kiff-rules.json", import.meta.url), "utf8")) as { cases: Array<{ name: string; rules: CardRule[]; digest: string }> };
 const REFUND: CardRule = { tool: "refund_charge", each_call: "runs", limits: [
@@ -103,6 +103,12 @@ describe("the kinds of shop a purchase may be at", () => {
     const holds: HeldTool = { action: "pay", each_call: "asks", limits: [], purchase: { currency: "EUR", categories: ["book_stores"] } };
     expect(heldOff([{ rule: plain[0]!, action: "pay" }], [holds], mark)).toEqual([]);
     expect(heldOff([{ rule: plain[0]!, action: "pay" }], [{ ...holds, suggested: true }], mark).map((o) => o.what)).toEqual(["mark"]);
+  });
+
+  it("are one mark, and the tool, a figure of it and the same on another connection are others", () => {
+    const kinds = { tool: "browse_pay", kinds: true as const };
+    expect(sameMark(kinds, { ...kinds, words: "x" })).toBe(true);
+    for (const other of [{ tool: "browse_pay" }, { tool: "browse_pay", limit: 0 }, { ...kinds, on: "two" }, { ...kinds, tool: "pay" }]) expect(sameMark(kinds, other)).toBe(false);
   });
 });
 
