@@ -5665,8 +5665,7 @@ async function improvementWords(token: string, lang: Lang, me: KIFFIdentity, taf
   const live = versions?.find((v) => v.live)?.n;
   if (versions && (live === undefined || n <= live || taf.withdrawn?.includes(n))) return undefined;
   const change = await within(draftChangeOf(token, lang, me, taf, versions, n, deps), SIGNS_READ_MS) ?? { unchecked: true };
-  if (live !== undefined && !change.unchecked) await keepShown(shownPairKey(me, taf.id, n), live, taf.id, deps);
-  return changeWords(taf.name, change, lang);
+  return changeWords(taf.name, await heldToPair(change, me, taf.id, n, live, deps), lang);
 }
 
 /**
@@ -10301,17 +10300,30 @@ const shownPairKey = (me: KIFFIdentity, taf: string, n: number) => `${me.tenantI
 /** Which version ran when this person last read the list a going back is picked from. */
 const versionsShownKey = (me: KIFFIdentity, taf: string) => `${me.tenantID}#versions-shown#${me.subject}#${taf}`;
 
-/** Keeps which running version this person was shown a change against. One that isn't kept refuses nothing, so it never fails the read. */
-async function keepShown(key: string, live: number, taf: string, deps: Deps): Promise<void> {
-  await deps.coach?.put(key, { live }, new Date((deps.now?.() ?? new Date()).getTime() + SHOWN_PAIR_MS))
-    .catch((err) => console.error(`what was shown of ${taf} not kept:`, errorKind(err)));
+/**
+ * Keeps which running version this person was shown a change against, and says whether it's kept. A yes has nothing to be
+ * held to where it isn't, so that change is drawn as one that couldn't be compared, which offers none (heldToPair).
+ */
+async function keepShown(key: string, live: number, taf: string, deps: Deps): Promise<boolean> {
+  if (!deps.coach) return false;
+  return deps.coach.put(key, { live }, new Date((deps.now?.() ?? new Date()).getTime() + SHOWN_PAIR_MS)).then(() => true, (err) => {
+    console.error(`what was shown of ${taf} not kept:`, errorKind(err));
+    return false;
+  });
+}
+
+/** A change as its card may draw it: the one compared, once the pair its yes is held to is kept, or else one that couldn't be. */
+async function heldToPair<C extends { unchecked?: boolean }>(change: C, me: KIFFIdentity, taf: string, n: number, live: number | undefined, deps: Deps): Promise<C | { unchecked: true }> {
+  if (live === undefined || change.unchecked || await keepShown(shownPairKey(me, taf, n), live, taf, deps)) return change;
+  return { unchecked: true };
 }
 
 /**
  * A yes to a change is a yes to both sides of it: the version, and the one it was compared with. Refused when another
  * version runs now than the one the person was shown (as this server drew it, or as the app sends it back in `against`),
  * so the change they read isn't the change they'd make. An older version is picked from the list too: read as it stands
- * now, it shows them what runs. What was shown and can't be read isn't taken for nothing shown: 503.
+ * now, it shows them what runs. What was shown and can't be read isn't taken for nothing shown: 503. Nor is a change drawn
+ * where its pair couldn't be kept: that card offered no yes (heldToPair).
  */
 async function shownPairHolds(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, versions: AgentVersion[], deps: Deps): Promise<void> {
   const live = versions.find((v) => v.live)?.n;
@@ -10321,7 +10333,13 @@ async function shownPairHolds(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: n
     throw changeUnread(event, n);
   })) as { live?: unknown } | undefined)?.live;
   const kept = typeof sent === "number" ? sent : await shown(shownPairKey(me, taf.id, n));
-  if (typeof kept !== "number" || kept === live) return;
+  if (typeof kept !== "number") {
+    // Nothing says what this person was shown: a card drawn before the pair was kept, or a version put on where none is drawn.
+    // Counted, so that the day none comes it can be refused too.
+    if (live !== undefined && n > live) console.log(JSON.stringify({ event: "yes_without_its_pair", taf: taf.id, n }));
+    return;
+  }
+  if (kept === live) return;
   if (typeof sent !== "number" && live !== undefined && n < live && (await shown(versionsShownKey(me, taf.id))) === live) return;
   throw new HTTPError(409, `version ${n} was shown as a change to version ${kept}, which isn't the one that runs now: read it again`,
     { code: "change_moved", words: wordsIn(langOf(event)).approval_out_of_date });
@@ -10958,8 +10976,8 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
   // Its Cards are read only when its hours are in another place than the account's days: nothing to say otherwise.
   const daily = !!schedule && (schedule.time_zone || "UTC") !== zone && limitsADay(await readMandates(bearer(event), deps.fetch, deps.kiffBase).then((all) => heldCards(all, taf.kiffAgent), () => []));
   // What the waiting change does to the taf that runs, beside its dial, drawn above its yes (draftOf).
-  const change = pending !== undefined ? await draftChangeOf(bearer(event), lang, me, taf, versions, pending, deps) : undefined;
-  if (pending !== undefined && live !== undefined && !change?.unchecked) await keepShown(shownPairKey(me, taf.id, pending), live, taf.id, deps);
+  const read = pending !== undefined ? await draftChangeOf(bearer(event), lang, me, taf, versions, pending, deps) : undefined;
+  const change = read && pending !== undefined ? await heldToPair(read, me, taf.id, pending, live, deps) : undefined;
   return knobOf({
     name: taf.name,
     does: { label: taf.does ?? DOES[taf.job] ?? job?.name ?? taf.name, line: tafPurpose(taf, job) },

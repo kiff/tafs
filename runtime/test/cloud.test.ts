@@ -6464,6 +6464,19 @@ describe("a change to a taf that runs, above its yes", () => {
     expect((await go("POST", `versions/${n}/live`)).status).toBe(200);
   });
 
+  it("offers no yes on a change whose pair couldn't be kept, and offers it at the next read that keeps it", async () => {
+    const { coach, draws } = await dialled();
+    const put = coach.put;
+    coach.put = async (key: string, ...rest: unknown[]) => { if (key.includes("#shown-pair#")) throw new Error("down"); return (put as (...a: unknown[]) => Promise<void>)(key, ...rest); };
+    const d = await draws();
+    expect(d).toMatchObject({ unchecked: true, words: ["A change to Rae", wordsIn("en").knob_change_unchecked] });
+    expect(d.against).toBeUndefined();
+    coach.put = put;
+    const again = await draws();
+    expect(again).toMatchObject({ against: 1 });
+    expect(again.unchecked).toBeUndefined();
+  });
+
   it("says when the two couldn't be compared, and takes no yes for it", async () => {
     const { w, draws, go, n } = await dialled();
     const real = w.agents.api.getVersion;
@@ -8183,7 +8196,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(sent.statusCode).toBe(200);
     const put = { body: JSON.parse(sent.body) as { version: number; words: string[] } };
     expect(put.body.words[0]).toBe("Every day at 19:00 · Central European Time");
-    const waiting = await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana" });
+    const waiting = await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana", deps: { ...depsOf(w), coach } });
     expect(waiting.body.draft.wakes).toEqual(["New · Every day at 19:00 · Central European Time", "Before: Every 30 minutes"]);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${put.body.version}/live`, { token: "ana" })).status).toBe(200);
     expect(w.agents.schedules.get(`t_acme|${RAE}`)).toMatchObject({ cron: "0 19 * * *", time_zone: "Europe/Paris" });
@@ -8206,7 +8219,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     // Nothing reached the scheduler yet.
     expect(w.agents.calls.slice(before).filter((c: string) => /Schedule/.test(c))).toEqual([]);
     // Until it's live, the dial shows it as the change waiting for the owner.
-    const waiting = await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana" });
+    const waiting = await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana", deps: { ...depsOf(w), coach: memoryCoach(() => w.now) } });
     // The waiting change can be shown in full, so a next − or + builds on it; anything else isn't a draft.
     const asDraft = await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana", query: `version=${n}` });
     expect(asDraft.body.shown).toBe(n);
@@ -17148,6 +17161,12 @@ describe("Coach's improve builds on the newest version", () => {
       expect(await card("en")).toBe(`A change to Rae\nIts instructions change in this version.\n${REWRITTEN.notes}\n\n${REWRITTEN.note}`);
       expect(await card("fr")).toBe(`${wordsIn("fr").knob_change_title("Rae")}\nSes instructions changent dans cette version.\n${REWRITTEN.notes}\n\n${REWRITTEN.note}`);
       expect(JSON.stringify(w.agents.events.get(run.session))).not.toContain("instructions change");
+      // The pair its yes is held to can't be kept: the card says it couldn't be compared, as one with no yes.
+      const store = deps.coach!, put = store.put;
+      store.put = async (key: string, ...rest: unknown[]) => { if (key.includes("#shown-pair#")) throw new Error("down"); return (put as (...a: unknown[]) => Promise<void>)(key, ...rest); };
+      expect(await card("en")).toBe(`A change to Rae\n${wordsIn("en").knob_change_unchecked}\n\n${REWRITTEN.note}`);
+      store.put = put;
+      expect(await card("en")).toContain("Its instructions change in this version.");
       // Another version went live after they read it: the card's yes was for a change to the one before.
       const n = answer()!.answer.version!, key = `t_acme|${RAE}`, listed = w.agents.versions.get(key)!;
       w.agents.versions.set(key, [...listed.map((v) => ({ ...v, live: false })), { ...listed.at(-1)!, n: n + 1, live: true }] as never);
