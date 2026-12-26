@@ -5,12 +5,14 @@ import SwiftUI
 /// design/card-lines-apple-mockup. Every word is KIFF's or the shared words: nothing here is the app's own.
 struct MayDoLinesView: View {
     let lines: KIFFClient.AgentDraft.MayDoLines
+    @State private var detailsOpen = false
 
     var body: some View {
+        let layout = lines.layout()
         VStack(alignment: .leading, spacing: 6) {
             Text(Words.MayDo.heading).scaledFont(17, weight: .semibold, relativeTo: .headline).foregroundColor(Theme.ink)
                 .accessibilityAddTraits(.isHeader)
-            ForEach(lines.groups, id: \.0) { group, ls in
+            ForEach(layout.top, id: \.0) { group, ls in
                 HStack(spacing: 6) {
                     Circle().fill(Self.color(group)).frame(width: 7, height: 7)
                     Text(Self.title(group).uppercased()).scaledFont(11, weight: .semibold, relativeTo: .caption2)
@@ -22,17 +24,28 @@ struct MayDoLinesView: View {
                     VStack(alignment: .leading, spacing: 5) {
                         Text(line.words).scaledFont(14, relativeTo: .subheadline).foregroundColor(Theme.ink)
                             .fixedSize(horizontal: false, vertical: true)
-                        if let name = Self.categoryName(line.category) {
-                            Text(name).scaledFont(11, relativeTo: .caption2).foregroundColor(Theme.soft)
-                                .padding(.horizontal, 7).padding(.vertical, 2)
-                                .background(Capsule().fill(Theme.raised))
-                        }
                     }
                     .padding(.horizontal, 12).padding(.vertical, 9)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.panel))
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("may-do.\(group.rawValue).\(line.category)")
+                }
+            }
+            // Details, on the same card and before the yes: every line and term KIFF folds, word for word, then the names of the
+            // categories drawn above (design/card-before-the-yes, Security's condition 2). Nothing signed is left out.
+            let names = layout.categories.compactMap(Self.categoryName)
+            if !layout.folded.isEmpty || !names.isEmpty {
+                Button(detailsOpen ? Words.Coach.detailsOpen : Words.Coach.detailsClosed) { detailsOpen.toggle() }
+                    .scaledFont(13, weight: .semibold, relativeTo: .footnote).foregroundColor(Theme.soft)
+                    .padding(.top, 8)
+                    .accessibilityIdentifier("may-do.details")
+                if detailsOpen {
+                    ForEach(Array((layout.folded + names).enumerated()), id: \.offset) { _, line in
+                        Text(line).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.soft)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityIdentifier("may-do.details.lines")
                 }
             }
             // Right above Approve: the approval is the agreement (a condition of tafs#3559's words review).

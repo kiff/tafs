@@ -2628,7 +2628,7 @@ final class SetupTests: XCTestCase {
         XCTAssertTrue(file.contains("guard polls < setupPollBudget || cardWaitsOnItsGrant || steered || cardWaitsForItsAnswer else { continue }"))
         XCTAssertTrue(file.contains("let onlyAnswer = polls >= setupPollBudget && !cardWaitsOnItsGrant && steeredSince == nil && cardWaitsForItsAnswer"),
                       "past the budget, a card waiting only for its answer is read at the slow pace")
-        XCTAssertTrue(file.contains("if setupTaf != nil, !setupThread.components.isEmpty { Task { [weak self] in await self?.loadSetupThread() } }"),
+        XCTAssertTrue(file.contains("if setupTaf != nil, !setupThread.components.isEmpty {\n            Task { [weak self] in\n                await self?.loadSetupThread()"),
                       "back on screen, the chat is read again")
         let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Tafs/Views/SetupChatView.swift"), encoding: .utf8)
@@ -2639,6 +2639,41 @@ final class SetupTests: XCTestCase {
         XCTAssertTrue(file.contains("let steered = steeredSince.map { clock().timeIntervalSince($0) < chatFollowLimit } ?? false"),
                       "a held message keeps Coach's thread read past its budget for a bounded time only")
         Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// A card whose lines change while it's shown (KIFF's draft read again at a newer version with other Cards) holds its
+    /// Approve a moment and says so, as Android and Windows: never on the first read, never for the same version read again, and
+    /// only that change's own end lifts the hold.
+    func testACardWhoseLinesChangeWhileShownHoldsItsApproveAMoment() async throws {
+        let model = await model(signer: FaceIDSigner())
+        func draft(_ version: String, max: Int) -> String {
+            #"{"id":"drf_1","agent_id":"refunds-x","status":"draft","version":"\#(version)","no_tools":false,"cards":[{"grants":[{"action":"refund_payment","per_action_max":[{"quantity":"sum(amount)","max":\#(max)}]}],"lines":["Refund a payment: up to \#(max / 100) each"]}]}"#
+        }
+        let card = try SetupTests.component(#"{"type":"approval","id":"connect","grant":"g_01","draft":"drf_1"}"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/drf_1"] = (200, draft("v1", max: 15000))
+        _ = await model.readCardDraft("drf_1")
+        XCTAssertFalse(model.draftChanged(card), "the first read is no change")
+        _ = await model.readCardDraft("drf_1")
+        XCTAssertFalse(model.draftChanged(card), "the same version read again is no change")
+
+        StubProtocol.responses["GET /v1/me/agent-drafts/drf_1"] = (200, draft("v2", max: 50000))
+        _ = await model.readCardDraft("drf_1")
+        XCTAssertTrue(model.draftChanged(card), "a newer version with other lines: Approve waits, and it says so")
+        XCTAssertEqual(AppModel.draftChangedHold, 3)
+        try await Task.sleep(nanoseconds: 3_400_000_000)
+        XCTAssertFalse(model.draftChanged(card), "a moment later the hold is lifted")
+
+        // Only KIFF's own lines moved, the Cards the same: what's drawn changed, so the hold stands too.
+        let drawn = draft("v3", max: 50000).replacingOccurrences(of: #""no_tools":false,"#, with: #""no_tools":false,"category_lines":[{"group":"goes_ahead","category":"money","words":"Refund a payment: up to 500 each"}],"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/drf_1"] = (200, drawn)
+        _ = await model.readCardDraft("drf_1")
+        XCTAssertNotNil(model.setupDrafts["drf_1"]?.mayDo, "the lines read")
+        XCTAssertTrue(model.draftChanged(card), "KIFF's lines moved, the Cards didn't: still a change under the person's eyes")
+
+        let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/Views/SetupChatView.swift"), encoding: .utf8)
+        XCTAssertTrue(view.contains(".disabled(model.draftChanged(component) || !component.isNoApp && (grant == nil ||"), "Approve waits")
+        XCTAssertTrue(view.contains("if model.draftChanged(component) {\n                    Text(Words.Version.outOfDateCard)"), "and the card says why")
     }
 
     /// A late Decline reads first, and sends a no only where one may go: never beside a yes that stands, always after one that

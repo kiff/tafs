@@ -4413,7 +4413,9 @@ final class AppModel: ObservableObject {
                 }
             }
             guard gen == accountGeneration, presentation == presentationGeneration else { return }
+            let before = knobs[tafID]
             knobs[tafID] = knob
+            noteKnobChanged(tafID, from: before?.draft, to: knob.draft)
             if lastErrorFrom == .knob { lastError = nil }
             // Its change is live now: nothing left to switch to.
             if let made = knobChanges[tafID], let live = knob.version, live >= made.version { knobChanges[tafID] = nil }
@@ -9945,7 +9947,52 @@ final class AppModel: ObservableObject {
     /// Coach's refusal for want of a plan, kept while it's Coach's line (`setupPlanPrompt`, kiff/tafs#2190).
     @Published var setupPlanNeeded: String?
     /// The drafts Setup's approvals name, read from KIFF so the owner sees the Cards.
-    @Published private(set) var setupDrafts: [String: KIFFClient.AgentDraft] = [:]
+    @Published private(set) var setupDrafts: [String: KIFFClient.AgentDraft] = [:] {
+        didSet { noteDraftsChanged(from: oldValue) }
+    }
+
+    /// The drafts whose Cards changed on a card already drawn (a newer version read with other lines): for `draftChangedHold`
+    /// the card's Approve is held and it says it changed, so nobody signs lines they saw for less than a moment, as Android
+    /// and Windows. Each change is stamped, and only its own end lifts the hold.
+    @Published private(set) var draftsChanged: [String: Int] = [:]
+    private var draftChangeStamp = 0
+    static let draftChangedHold: TimeInterval = 3
+
+    private func noteDraftsChanged(from old: [String: KIFFClient.AgentDraft]) {
+        // Drafts let go (an account change) take their hold with them.
+        if draftsChanged.keys.contains(where: { setupDrafts[$0] == nil }) { draftsChanged = draftsChanged.filter { setupDrafts[$0.key] != nil } }
+        for (id, now) in setupDrafts {
+            // What's drawn is the Cards' lines and KIFF's own (`mayDo`): either moving is a change under the person's eyes.
+            guard let before = old[id], before.version != now.version, before.cards != now.cards || before.mayDo != now.mayDo else { continue }
+            draftChangeStamp += 1
+            let stamp = draftChangeStamp
+            draftsChanged[id] = stamp
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: UInt64(Self.draftChangedHold * 1_000_000_000))
+                if self?.draftsChanged[id] == stamp { self?.draftsChanged[id] = nil }
+            }
+        }
+    }
+
+    /// The tafs whose change card's draft moved while it was drawn (the dial read again at another draft version with other
+    /// lines): its yes waits `draftChangedHold`, and it says so, as Windows holds a change's card. Stamped as `draftsChanged`.
+    @Published private(set) var knobsChanged: [UUID: Int] = [:]
+
+    private func noteKnobChanged(_ taf: UUID, from before: TafsCloud.Knob.Draft?, to now: TafsCloud.Knob.Draft?) {
+        guard let before, let now, before.version != now.version, before != now else { return }
+        draftChangeStamp += 1
+        let stamp = draftChangeStamp
+        knobsChanged[taf] = stamp
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(Self.draftChangedHold * 1_000_000_000))
+            if self?.knobsChanged[taf] == stamp { self?.knobsChanged[taf] = nil }
+        }
+    }
+
+    /// Whether this card's lines changed a moment ago under the person's eyes: its Approve waits, and it says so.
+    func draftChanged(_ c: SetupComponent) -> Bool {
+        c.draft.map { draftsChanged[$0] != nil } ?? false
+    }
     /// Why KIFF's draft of a card's Card couldn't be read, by draft id: KIFF's reason, for the card.
     @Published private(set) var setupDraftErrors: [String: String] = [:]
     /// The kinds the person picked on a setup approval ("It only reads"), by the draft's version (`kindPicksKey`), then
@@ -12207,6 +12254,7 @@ final class AppModel: ObservableObject {
             guard polls < setupPollBudget || cardWaitsOnItsGrant || steered || cardWaitsForItsAnswer else { continue }
             polls += 1
             await loadSetupThread()
+            for taf in knobCardsWaiting { await loadKnob(taf) }
         }
     }
 
@@ -12233,6 +12281,22 @@ final class AppModel: ObservableObject {
             // Never for a card Coach drew again: the newer one is the card that waits.
             return (c.type == .approval || c.type == .signIn) && setupThread.answer(to: c.id) == nil && !answered.contains(shown.ref)
                 && !setupThread.replaced(c.id)
+        } || !knobCardsWaiting.isEmpty
+    }
+
+    /// The tafs whose change card in Coach's thread still waits for its yes: the dial's draft is that card's version and it
+    /// isn't live, or the dial isn't read yet. The thread is read for as long as one waits, and so is that taf's dial, since a
+    /// yes given on another device installs the version without a word in the thread: the card's buttons go with it.
+    var knobCardsWaiting: [UUID] {
+        var seen = Set<UUID>()
+        return setupThread.components.compactMap { shown -> UUID? in
+            let c = shown.component
+            guard c.type == .knob, !setupThread.replaced(c.id), let version = c.version,
+                  let taf = c.tafID.flatMap({ tafID(cloud: $0) }) else { return nil }
+            // Whether this card waits comes first: a taf changed twice in one chat has a first card live and a second that waits,
+            // and only a card that waits takes its taf's place in the list.
+            let waits = knobs[taf].map { $0.version != version && $0.draft?.version == version } ?? true
+            return waits && seen.insert(taf).inserted ? taf : nil
         }
     }
 
@@ -13276,7 +13340,13 @@ final class AppModel: ObservableObject {
         // the app comes to the front, whichever screen is open, the brief too.
         Task { [weak self] in await self?.loadAsks() }
         // A card answered on another device while the app was away (or the Mac's window was behind) says so on return.
-        if setupTaf != nil, !setupThread.components.isEmpty { Task { [weak self] in await self?.loadSetupThread() } }
+        if setupTaf != nil, !setupThread.components.isEmpty {
+            Task { [weak self] in
+                await self?.loadSetupThread()
+                // A change's yes given on another device while away: its dial says so, and the card's buttons go.
+                for taf in self?.knobCardsWaiting ?? [] { await self?.loadKnob(taf) }
+            }
+        }
         guard kiff.window != nil, windowClosing == nil else { return }
         Task { [weak self] in await self?.readWindowWords() }
     }
