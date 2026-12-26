@@ -1967,19 +1967,19 @@
         <item quantity="one">Pôr em produção %1$s alteração com %2$s</item>
         <item quantity="other">Pôr em produção %1$s alterações com %2$s</item>
     </plurals>
-    <string name="knob_make_new_instead">Criar antes um taf novo</string>
+    <string name="knob_make_new_instead">Criar um taf novo em vez disso</string>
     <string name="knob_mark_more">Mais do que antes</string>
     <string name="knob_mark_new">Novo</string>
     <string name="knob_no_requests">Ainda sem pedidos.</string>
     <string name="knob_no_stops">, sem paragens</string>
     <string name="knob_not_live">RASCUNHO · V%1$s · NÃO ESTÁ EM PRODUÇÃO</string>
     <string name="knob_not_read_back">A alteração foi feita, mas não foi possível lê-la de novo. Toque para a ler outra vez.</string>
-    <string name="knob_not_recorded">A conexão está escutando, mas o seletor ainda não registrou isso. Aprove novamente para registrar.</string>
+    <string name="knob_not_recorded">A conexão está escutando, mas ainda não foi registrada. Aprove novamente para registrá-la.</string>
     <string name="knob_on_from">Está ativo a partir de %1$s.</string>
     <string name="knob_one_confirmation">Um só sim abrange tudo o que está neste cartão.</string>
     <string name="knob_pause">Pausar</string>
     <string name="knob_raise">Aumentar</string>
-    <string name="knob_reading_draft">Lendo o seletor que o Coach preparou…</string>
+    <string name="knob_reading_draft">Lendo o que o Coach preparou…</string>
     <string name="knob_replaced">Um cartão mais recente substituiu este.</string>
     <string name="knob_request_title">Pedido</string>
     <string name="knob_resume">Retomar</string>
@@ -1990,8 +1990,8 @@
     <string name="knob_showing">Mostrando</string>
     <string name="knob_showing_filter">Mostrando %1$s</string>
     <string name="knob_showing_filter_label">Mostrando, %1$s</string>
-    <string name="knob_subscription_made_dial_has_not">A assinatura foi feita, mas o seletor ainda não a registrou. Tente novamente.</string>
-    <string name="knob_tap_a_ring">Toque em um anel</string>
+    <string name="knob_subscription_made_dial_has_not">A assinatura foi feita, mas ainda não foi registrada. Tente novamente.</string>
+    <string name="knob_tap_a_ring">Toque em uma parte para ver mais</string>
     <string name="knob_this_taf">Este taf</string>
     <string name="knob_use_size">Use − e +</string>
     <string name="knob_why">PORQUÊ</string>

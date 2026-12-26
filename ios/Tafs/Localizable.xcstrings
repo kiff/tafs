@@ -486934,7 +486934,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Criar antes um taf novo"
+            "value": "Criar um taf novo em vez disso"
           }
         },
         "ro": {
@@ -488775,7 +488775,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A conexão está escutando, mas o seletor ainda não registrou isso. Aprove novamente para registrar."
+            "value": "A conexão está escutando, mas ainda não foi registrada. Aprove novamente para registrá-la."
           }
         },
         "ro": {
@@ -490090,7 +490090,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lendo o seletor que o Coach preparou…"
+            "value": "Lendo o que o Coach preparou…"
           }
         },
         "ro": {
@@ -492983,7 +492983,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A assinatura foi feita, mas o seletor ainda não a registrou. Tente novamente."
+            "value": "A assinatura foi feita, mas ainda não foi registrada. Tente novamente."
           }
         },
         "ro": {
@@ -493246,7 +493246,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toque em um anel"
+            "value": "Toque em uma parte para ver mais"
           }
         },
         "ro": {
