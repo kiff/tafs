@@ -832,7 +832,9 @@ export type Paid = NonNullable<PayView["paid"]>;
 export function paidLine(lang: Lang, kind: "captured" | "settled", paid: Paid | undefined): string | undefined {
   if (!paid || !Number.isSafeInteger(paid.amount) || paid.amount <= 0 || !Number.isInteger(paid.scale) || paid.scale < 0 || paid.scale > 4) return undefined;
   const shop = typeof paid.shop === "string" ? paid.shop.trim() : "";
-  if (!shop || !/^[A-Z]{3}$/.test(paid.currency)) return undefined;
+  // A name with a character that draws nothing, breaks the line or turns its direction is not said: one could close its own
+  // isolate (as kiff/agents' and KIFF's own checks drop it before it gets here).
+  if (!shop || /[\p{Cc}\p{Cf}\u2028\u2029]/u.test(shop) || !/^[A-Z]{3}$/.test(paid.currency)) return undefined;
   let amount: string;
   try {
     amount = new Intl.NumberFormat(lang, { style: "currency", currency: paid.currency }).format(paid.amount / 10 ** paid.scale);

@@ -513,7 +513,7 @@ describe("paidLine: what was paid, said in the person's language", () => {
     expect(line.split("\u2068").length - 1).toBe(1);
   });
   it("says nothing where KIFF's word can't be said whole, so today's line stands", () => {
-    for (const bad of [undefined, { ...paid, shop: " " }, { ...paid, currency: "eur" }, { ...paid, amount: -1 }, { ...paid, amount: 0 }, { ...paid, amount: 2.5 }, { ...paid, scale: 9 }]) {
+    for (const bad of [undefined, { ...paid, shop: " " }, { ...paid, shop: "Pens\u2069 & Co" }, { ...paid, shop: "Pens\u200b" }, { ...paid, shop: "Pens\nCo" }, { ...paid, currency: "eur" }, { ...paid, amount: -1 }, { ...paid, amount: 0 }, { ...paid, amount: 2.5 }, { ...paid, scale: 9 }]) {
       expect(paidLine("en", "captured", bad as never), JSON.stringify(bad)).toBeUndefined();
     }
   });
