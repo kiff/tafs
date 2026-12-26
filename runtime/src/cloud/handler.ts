@@ -5775,13 +5775,15 @@ function putsBack(taf: Taf, versions: AgentVersion[] | undefined, n: number): bo
 /**
  * Whether a version waits for its person's yes, whatever it changes: newer than the one that runs, never installed, not
  * turned down. One that does what the live one does, by its dial alone, waits for nothing. A version of a taf that runs
- * whose Cards have to be signed as well is taken from its Versions, where they're read first, unless its dial changes too.
+ * whose Cards have to be signed as well is taken from its Versions, where they're read first, its new hours with it: the
+ * apps sign no Card on a change's card, so a yes there would install nothing.
  */
 function waitsForYes(taf: Taf, versions: AgentVersion[] | undefined, n: number): boolean {
   const live = versions?.find((v) => v.live)?.n, v = versions?.find((x) => x.n === n), dial = taf.knobs?.[String(n)];
   if (taf.withdrawn?.includes(n) || (live !== undefined && n <= live) || (v && ranBefore(taf, v))) return false;
+  if (live !== undefined && v && versionDraft(taf, v)) return false;
   if (dial && !dial.kept && !sameDial(dial, live !== undefined ? taf.knobs![String(live)] : undefined)) return true;
-  return live !== undefined && !!v && !versionDraft(taf, v) && !dialAlone(taf, n);
+  return live !== undefined && !!v && !dialAlone(taf, n);
 }
 
 /**

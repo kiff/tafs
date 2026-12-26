@@ -6575,27 +6575,6 @@ describe("a change to a taf that runs, above its yes", () => {
     w.agents.api.getVersion = real;
     expect((await go("POST", `versions/${n}/live`)).status).toBe(200);
   });
-
-  // What KIFF really sends of a draft that raises a limit (contracts/kiff-agent-draft-from-hold.json, from kiff/cloud).
-  it("marks what KIFF finds wider in its Card, in the flat words as in the groups", async () => {
-    const real = JSON.parse(readFileSync(new URL("../../contracts/kiff-agent-draft-from-hold.json", import.meta.url), "utf8")).answer as { status: string; created_at: string; widens: Array<{ words: string }> };
-    expect(real.status).toBe("draft");
-    const { w, at, draws } = runs();
-    w.now = new Date(real.created_at);
-    at([1, true], [2, false, { draft: "drf_v2" }]);
-    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, knobs: { 2: HOURS } } as never);
-    w.account.drafts = { drf_v2: real };
-    const d = await draws(), line = `More than before · ${real.widens[0]!.words}`;
-    expect(d.words[0]).toBe("A change to Rae");
-    expect(d.words).toContain(line);
-    expect(d.groups[0]!.what).toContain(line);
-    expect(d.words).not.toContain("What it's allowed to do doesn't change.");
-    // KIFF calls it wider and says nothing of how, or can't be read: not known to be the same.
-    for (const drafts of [{ drf_v2: { ...real, widens: undefined } }, { drf_v2: { ...real, widens: "?" } }, {}]) {
-      w.account.drafts = drafts as never;
-      expect(await draws(), JSON.stringify(drafts).slice(0, 40)).toMatchObject({ unchecked: true });
-    }
-  });
 });
 
 describe("a taf's versions (kiff/tafs#107)", () => {
@@ -17961,6 +17940,41 @@ describe("Coach's improve builds on the newest version", () => {
       w.agents.api.getVersion = async () => { throw new AgentsError(503, "down"); };
       expect(await card("en")).toBe(`A change to Rae\n${wordsIn("en").knob_change_unchecked}\n\n${REWRITTEN.note}`);
       expect(await yes()).toMatchObject({ status: 503, body: { code: "change_unread" } });
+    });
+
+    // What KIFF really sends of a draft that raises a limit (contracts/kiff-agent-draft-from-hold.json, from kiff/cloud).
+    it("says what KIFF finds wider in its Card on Coach's card, with new hours or none, and puts no yes there: no app signs a Card on it", async () => {
+      const real = JSON.parse(readFileSync(new URL("../../contracts/kiff-agent-draft-from-hold.json", import.meta.url), "utf8")).answer as { status: string; created_at: string; widens: Array<{ words: string }> };
+      expect(real.status).toBe("draft");
+      const { w, deps, run, result, note, read, answer } = await withNewer();
+      await read();
+      result(REWRITTEN);
+      const stored = w.agents.runs.find((r) => r.id === run.id)!;
+      w.agents.show(stored, stored.requirements![0]!.input as Record<string, unknown>);
+      await note();
+      const n = answer()!.answer.version!, key = `t_acme#${RAE}`, taf = w.tafs.held.get(key)!;
+      w.now = new Date(real.created_at);
+      w.account.drafts = { drf_v2: real };
+      const drawn = async () => ((await call(w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", query: "can=change_card", headers: { "Accept-Language": "en" }, deps })).body.components as Array<{ component: { id: string; type: string; taf?: { note: string } } }>).map((c) => c.component);
+      const pending = async () => (await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana", deps })).body;
+      // With no Card of its own its yes is on its card.
+      expect((await drawn()).find((c) => c.id === `knob-v${n}`)).toMatchObject({ type: "knob" });
+      for (const knobs of [undefined, { [n]: { wakes: [{ kind: "schedule", form: "weekdays", at: "10:00" }], busy: "skip", results: ["door_reply"] } }]) {
+        w.tafs.held.set(key, { ...taf, draftBy: { [n]: "drf_v2" }, ...(knobs ? { knobs } : {}) } as never);
+        const card = (await drawn()).find((c) => c.id === "v")!;
+        expect(card, JSON.stringify(knobs)).toMatchObject({ type: "result" });
+        expect(card.taf!.note).toContain(`More than before · ${real.widens[0]!.words}`);
+        expect(card.taf!.note).not.toContain("What it's allowed to do doesn't change.");
+        const dial = await pending();
+        // The change made before it still has its own yes; this one has none.
+        expect([dial.draft?.version, dial.pending?.version]).not.toContain(n);
+        // KIFF calls it wider and says nothing of how, or can't be read: not known to be the same.
+        for (const drafts of [{ drf_v2: { ...real, widens: undefined } }, { drf_v2: { ...real, widens: "?" } }, {}]) {
+          w.account.drafts = drafts as never;
+          expect((await drawn()).find((c) => c.id === "v")!.taf!.note, JSON.stringify(drafts).slice(0, 40)).toContain(wordsIn("en").knob_change_unchecked);
+        }
+        w.account.drafts = { drf_v2: real };
+      }
     });
 
     describe("a version that waits has its yes on its own card, whatever it changes", () => {
