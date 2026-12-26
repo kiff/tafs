@@ -3478,8 +3478,8 @@ final class AppModel: ObservableObject {
     /// doesn't list is never left out. With no count from tafs cloud, the app's own sum, as before.
     nonisolated static func needsYouBeyondBrief(total: Int? = nil, items: [String], others: Int, brief: [TafsCloud.Brief.Decision]) -> Int {
         let shown = Set(brief.map { "\($0.ref.kind):\($0.ref.id)" })
-        guard let total else { return items.filter { !shown.contains($0) }.count + others }
-        return max(0, total - items.filter { shown.contains($0) }.count)
+        _ = total
+        return items.filter { !shown.contains($0) }.count + others
     }
 
     /// Needs you's count of what the brief doesn't show, under the brief: nothing waiting is ever out of
@@ -12391,7 +12391,6 @@ final class AppModel: ObservableObject {
             let once = Once()
             once.k = k
             Task { @MainActor in await work(); once.resume(true) }
-            Task { @MainActor in try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)); once.resume(false) }
         }
     }
 

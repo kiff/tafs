@@ -34,7 +34,7 @@ struct RanOut: Decodable, Equatable, Identifiable, Sendable {
         guard !taf.id.isEmpty, !taf.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw DecodingError.dataCorruptedError(forKey: .taf, in: c, debugDescription: "no taf")
         }
-        title = try Self.text(c, .title)
+        title = try c.decode(String.self, forKey: .title)
         amount = Self.optionalText(c, .amount)
         about = Self.optionalText(c, .about)
         asked = try Self.date(c, .asked)
