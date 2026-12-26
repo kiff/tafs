@@ -1,7 +1,7 @@
 // Real jobs, batch 26: a submit input that carries its own name and value (only the one clicked goes), a value with
 // characters the address reserves (each escaped), a submit input with no value (it shows Chrome's own label, which the
 // read can't say, so a click on it is held and nothing goes), a hard-wrapped text area (its breaks can't be said ahead,
-// so it's held), a plain button and a reset button with names (neither goes), and a chosen option that is disabled (it
+// so it says its site alone and goes there), a plain button and a reset button with names (neither goes), and a chosen option that is disabled (it
 // never goes). Each checks the extension's own half, whatever planque sent.
 
 import { test, before, after } from "node:test";
@@ -114,15 +114,17 @@ async function job(name, path, fills, button) {
   return p;
 }
 
-async function held(name, path, fills, button, sent) {
+async function goesToItsSite(name, path, fills, button, sent) {
   const run = newRun(name);
   asked.length = 0;
   let p = await open(run, path);
   for (const [label, value] of fills) p = await fill(run, p, label, value);
+  assert.deepEqual(the(p, button, "controls").form, { host: new URL(h.sites.url("shop.test")).origin }, "what can't be said ahead was marked as a search");
   const r = await submit(run, p, button);
-  assert.equal(r.ok, false, "a submit whose entries can't be said was let go");
-  assert.equal(r.error.code, "form_mismatch");
-  assert.deepEqual(got(sent), []);
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const went = got(sent);
+  assert.equal(went.length, 1, JSON.stringify(went));
+  assert.ok(went[0].startsWith("GET shop.test " + sent + "?"), went[0]);
 }
 
 test("a submit input with its own name and value: only the one clicked goes", { skip }, async () => {
@@ -140,7 +142,7 @@ test("a submit input with no value shows Chrome's own label, which the read can'
   asked.length = 0;
   let p = await open(run, "/news");
   p = await fill(run, p, "Town", "Lille");
-  const b = (p.controls || []).find((c) => c.form && c.form.action && c.form.action.includes("/join"));
+  const b = (p.controls || []).find((c) => c.submits && c.form && c.form.host === new URL(h.sites.url("shop.test")).origin);
   assert.ok(b, "no submit control for the newsletter form in " + JSON.stringify(p.controls));
   assert.equal(b.label, "", "the read named a label the page never wrote");
   const r = await act(run, p, { kind: "click", ref: b.ref, label: b.label, submits: true, form: b.form });
@@ -149,8 +151,8 @@ test("a submit input with no value shows Chrome's own label, which the read can'
   assert.deepEqual(got("/join"), []);
 });
 
-test("a hard-wrapped text area: its breaks can't be said ahead, so the submit is held form_mismatch and nothing goes", { skip }, async () => {
-  await held("letter", "/write", [["Letter", "Dear shop, the parcel came open and two of the plates were broken."]], "Post the letter", "/letter");
+test("a hard-wrapped text area: its breaks can't be said ahead, so it says its site alone, and goes there once", { skip }, async () => {
+  await goesToItsSite("letter", "/write", [["Letter", "Dear shop, the parcel came open and two of the plates were broken."]], "Post the letter", "/letter");
 });
 
 test("a plain button and a reset button with names never go", { skip }, async () => {
