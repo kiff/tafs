@@ -121,6 +121,7 @@ export const cs: Words = {
   gate_each: "za použití",
   signin_no: "Teď ne",
   approval_out_of_date: "To, co máte schválit, se od zobrazení změnilo. Nic se neschválilo. Přečtěte si to znovu a pak schvalte.",
+  approval_time_passed: "Den a hodina na této kartě už uplynuly. Nic se neschválilo. Coach se vás zeptá na jiný termín.",
   approval_words_unread: "Znění KIFF pro toto připojení ještě nebylo přečteno. Přečtěte si to znovu a pak schvalte.",
   approval_already: "Už schváleno",
   approval_gone: "Tato žádost už není otevřená, takže tu není co schválit. Pokud ji stále chcete, požádejte Coache znovu.",

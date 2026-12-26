@@ -121,6 +121,7 @@ export const id: Words = {
   gate_each: "per penggunaan",
   signin_no: "Nanti saja",
   approval_out_of_date: "Hal yang diminta untuk Anda setujui telah berubah sejak ditampilkan. Tidak ada yang disetujui. Baca lagi, lalu setujui.",
+  approval_time_passed: "Hari dan jam di kartu ini sudah lewat. Tidak ada yang disetujui. Coach akan menanyakan waktu lain kepada Anda.",
   approval_words_unread: "Kata-kata KIFF untuk koneksi ini belum dibaca. Baca lagi, lalu setujui.",
   approval_already: "Sudah disetujui",
   approval_gone: "Permintaan ini sudah tidak terbuka, jadi tidak ada yang perlu disetujui di sini. Minta lagi ke Coach jika Anda masih menginginkannya.",

@@ -121,6 +121,7 @@ export const tr: Words = {
   gate_each: "kullanım başına",
   signin_no: "Şimdi değil",
   approval_out_of_date: "Onaylamanız istenen şey gösterildiğinden beri değişti. Hiçbir şey onaylanmadı. Tekrar okuyun, sonra onaylayın.",
+  approval_time_passed: "Bu karttaki gün ve saat geçti. Hiçbir şey onaylanmadı. Coach size başka bir zaman soracak.",
   approval_words_unread: "KIFF'in bu bağlantı için ifadesi henüz okunmadı. Tekrar okuyun, sonra onaylayın.",
   approval_already: "Zaten onaylandı",
   approval_gone: "Bu istek artık açık değil, bu yüzden burada onaylanacak bir şey yok. Hâlâ istiyorsanız Coach'tan yeniden isteyin.",

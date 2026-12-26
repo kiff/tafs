@@ -4943,9 +4943,16 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
       expect(o.w.agents.calls, String(other)).toEqual([]);
     }
     // It hangs on the approved draft, never on who claims its key: made with the claim's secret, the same hand-off.
-    const claimed = await made({ name: "Refunds", draft_id: "drf_1", claim_secret: "dcs_1", kickoff: BODY.kickoff, unscheduled: true }, true, {}, [BILLING], "drf_1");
-    expect(claimed.r.status).toBe(200);
+    const SECRET = { name: "Refunds", draft_id: "drf_1", claim_secret: "dcs_1", kickoff: BODY.kickoff };
+    const claimed = await made({ ...SECRET, cron: BODY.cron, check: BODY.check, tools: BODY.tools }, true, {}, [BILLING], "drf_1");
+    expect(claimed.r.status, JSON.stringify(claimed.r.body)).toBe(200);
     expect(claimed.w.tafs.held.get(`t_acme#${NEW}`)!.actionResults).toEqual([{ place: "taf", taf: BILLING, name: "Billing" }]);
+    // And at the hour approved, by that way too: another one, or none, is answered back, and nothing is claimed.
+    for (const other of [{ cron: "0 9 * * *", check: BODY.check, tools: BODY.tools }, { unscheduled: true }]) {
+      const o = await made({ ...SECRET, ...other }, true, {}, [BILLING], "drf_1");
+      expect(o.r, JSON.stringify(other)).toMatchObject({ status: 409, body: { code: "time_unapproved" } });
+      expect(o.w.agents.calls, JSON.stringify(other)).toEqual([]);
+    }
     // The person reads it on the taf's dial, with no version made: its place, on, and in the setting a change starts from.
     const knob = (await call(w, "GET", `/v1/tafs/${NEW}/knob`, { token: "ana" })).body;
     expect(knob.results.find((x: { taf?: string }) => x.taf === BILLING)).toMatchObject({ place: "taf", label: "Billing", on: true });
@@ -8319,6 +8326,21 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     expect(waiting.body.draft.wakes).toEqual(["New · Every day at 19:00 · Central European Time", "Before: Every 30 minutes"]);
     expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${put.body.version}/live`, { token: "ana" })).status).toBe(200);
     expect(w.agents.schedules.get(`t_acme|${RAE}`)).toMatchObject({ cron: "0 19 * * *", time_zone: "Europe/Paris" });
+  });
+
+  // A taf that Coach made keeps no dial: its hours are read back from its schedule, whose cron Coach wrote its own way.
+  it("a change of where its results go says nothing of the hours, however the taf's cron is written", async () => {
+    for (const cron of ["0 9-17 * * 1-5", "*/30 * * * 1-5", "0 */2 * * 1-5", "*/20 8-17 * * 1,2,3,4,5", "0 9 * * 1-5", "15 7 1 * *", "0 9 1 1 *"]) {
+      const w = twoVersions();
+      w.agents.versions.set(`t_acme|${RAE}`, []);
+      w.agents.schedules.set(`t_acme|${RAE}`, { ...w.agents.schedules.get(`t_acme|${RAE}`)!, cron });
+      const shown = (await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana" })).body.setting as { wakes: unknown[]; results: unknown[] };
+      const put = await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: shown.wakes, results: [...shown.results, "owner_email"] } });
+      expect(put.status, `${cron} ${JSON.stringify(put.body)}`).toBe(200);
+      const { draft } = (await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana", deps: { ...depsOf(w), coach: memoryCoach(() => w.now) } })).body;
+      expect([draft.wakes, draft.when], cron).toEqual([[], []]);
+      expect(draft.results, cron).toEqual(["New · Emails you each result"]);
+    }
   });
 
   // A version holds its hours, as it holds its words: kept from the one it's built on, or new.

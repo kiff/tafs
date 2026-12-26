@@ -121,6 +121,7 @@ export const et: Words = {
   gate_each: "kasutuse kohta",
   signin_no: "Mitte praegu",
   approval_out_of_date: "See, mida sul palutakse kinnitada, muutus pärast selle kuvamist. Midagi ei kinnitatud. Loe see uuesti läbi ja kinnita siis.",
+  approval_time_passed: "Selle kaardi päev ja kellaaeg on möödas. Midagi ei kinnitatud. Coach küsib sinult uut aega.",
   approval_words_unread: "KIFFi sõnastust sellele ühendusele pole veel loetud. Loe see uuesti läbi ja kinnita siis.",
   approval_already: "Juba kinnitatud",
   approval_gone: "See päring pole enam avatud, nii et siin pole midagi kinnitada. Kui soovid seda endiselt, palu Coachilt uuesti.",

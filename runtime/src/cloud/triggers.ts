@@ -4,6 +4,7 @@
  * exactly is refused with the nearest one in words, for Coach and the apps to offer before the owner
  * confirms. Nothing here reaches the scheduler: only a version made live does.
  */
+import { sameCron } from "./cron.js";
 import { placeOfZone } from "./zonetime.js";
 import { everyWords, type Lang, lineLang, midLine, wordsIn } from "./words/index.js";
 
@@ -377,15 +378,15 @@ export function triggerOf(s: { cron?: string; kind?: string; at?: string; skip?:
 }
 
 /**
- * A schedule as a wake that plans to that very schedule: the dial's own form where one says it exactly, else its cron as it
- * is. A firing the owner skipped is that day's, and no part of the timetable.
+ * A schedule as a wake that fires at that schedule's very times: the dial's own form where one says them exactly, however its
+ * cron is written (sameCron), else its cron as it is. A firing the owner skipped is that day's, and no part of the timetable.
  */
 export function wakeOf(s: { cron?: string; kind?: string; at?: string }, zone = "UTC"): Trigger {
   const cron = (s.cron ?? "").trim(); // one date has none
   const said = triggerOf({ cron, ...(s.kind ? { kind: s.kind } : {}), ...(s.at ? { at: s.at } : {}) }, zone);
   try {
     const [p, ...more] = said ? schedulesOf(said) : [];
-    if (p && !more.length && p.kind === (s.kind || "cron") && (p.kind === "once" || p.cron === cron)) return said!;
+    if (p && !more.length && p.kind === (s.kind || "cron") && (p.kind === "once" || sameCron(p.cron ?? "", cron))) return said!;
   } catch { /* a form the dial doesn't plan: its cron, as it is */ }
   return { kind: "schedule", form: "cron", cron: cron.split(/\s+/).join(" ") };
 }

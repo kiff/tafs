@@ -128,6 +128,7 @@ export const pl: Words = {
   signin_no: "Nie teraz",
   // An approval card's notes (approval.ts), from the approving request's Accept-Language.
   approval_out_of_date: "To, co masz zatwierdzić, zmieniło się od chwili wyświetlenia. Nic nie zostało zatwierdzone. Przeczytaj to ponownie, a potem zatwierdź.",
+  approval_time_passed: "Dzień i godzina z tej karty już minęły. Nic nie zostało zatwierdzone. Coach zapyta cię o inny termin.",
   approval_words_unread: "Tekst KIFF dla tego połączenia nie został jeszcze odczytany. Przeczytaj ponownie, a potem zatwierdź.",
   approval_already: "Już zatwierdzone",
   approval_gone: "Ta prośba nie jest już otwarta, więc nie ma tu nic do zatwierdzenia. Jeśli nadal tego chcesz, poproś Coacha ponownie.",
