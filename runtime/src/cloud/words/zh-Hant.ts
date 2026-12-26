@@ -1092,6 +1092,7 @@ export const zhHant: Words = {
   cal_halted: "已停止：在恢復之前不會執行任何東西",
   cal_to_come: (n: number, more: boolean) => `還有 ${n} 次${more ? "，以及更多" : ""}`,
   cal_nothing: "這幾天沒有排程任何東西",
+  cal_unread: (names: string) => `${names}：目前讀取不到時間`,
   cal_follow_up: "按它自己設定的再檢查一次",
   trial_label: "試用",
   practice_label: "演練",

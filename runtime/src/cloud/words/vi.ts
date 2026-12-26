@@ -1092,6 +1092,7 @@ export const vi: Words = {
   cal_halted: "Đã dừng: không có gì chạy cho đến khi được tiếp tục",
   cal_to_come: (n: number, more: boolean) => `Còn ${n}${more ? " và nhiều hơn" : ""}`,
   cal_nothing: "Không có gì được lên lịch trong những ngày này",
+  cal_unread: (names: string) => `${names}: hiện không đọc được giờ chạy`,
   cal_follow_up: "Kiểm tra lại, như nó đã tự đặt",
   trial_label: "Dùng thử",
   practice_label: "Chạy thử",

@@ -1092,6 +1092,7 @@ export const cs: Words = {
   cal_halted: "Zastaveno: nic neběží, dokud se nepovolí",
   cal_to_come: (n: number, more: boolean) => `Ještě ${n}${more ? " a další" : ""}`,
   cal_nothing: "V těchto dnech není nic naplánováno",
+  cal_unread: (names: string) => `${names}: časy se teď nepodařilo načíst`,
   cal_follow_up: "Zkontroluje znovu, jak si sám nastavil",
   trial_label: "Zkouška",
   practice_label: "Zkušební běh",

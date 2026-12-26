@@ -1104,6 +1104,7 @@ export const ur: Partial<Words> = {
   cal_halted: "روکا ہوا: دوبارہ شروع ہونے تک کچھ نہیں چلتا",
   cal_to_come: (n, more) => `${n} آنے والے${more ? "، اور مزید" : ""}`,
   cal_nothing: "ان دنوں میں کچھ طے نہیں",
+  cal_unread: (names) => `${names}: اوقات ابھی پڑھے نہیں جا سکے`,
   cal_follow_up: "دوبارہ چیک کرتا ہے، جیسا اس نے خود طے کیا",
   trial_label: "آزمائش",
   practice_label: "مشقی دور",

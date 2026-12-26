@@ -1092,6 +1092,7 @@ export const id: Words = {
   cal_halted: "Dihentikan: tidak ada yang berjalan sampai dilanjutkan",
   cal_to_come: (n: number, more: boolean) => `${n} lagi${more ? ", dan lebih banyak" : ""}`,
   cal_nothing: "Tidak ada yang dijadwalkan pada hari-hari ini",
+  cal_unread: (names: string) => `${names}: jadwalnya tidak bisa dibaca sekarang`,
   cal_follow_up: "Memeriksa lagi, seperti yang ia atur sendiri",
   trial_label: "Uji coba",
   practice_label: "Uji coba",

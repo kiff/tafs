@@ -1097,6 +1097,7 @@ export const ko: Words = {
   cal_halted: "차단됨: 재개할 때까지 아무것도 실행되지 않습니다",
   cal_to_come: (n: number, more: boolean) => `예정 ${n}건${more ? ", 그 외 더 있음" : ""}`,
   cal_nothing: "이 기간에 예약된 것이 없습니다",
+  cal_unread: (names: string) => `${names}: 지금 예정된 시간을 읽지 못했습니다`,
   cal_follow_up: "스스로 정한 대로 다시 확인합니다",
   trial_label: "시험",
   practice_label: "연습 실행",

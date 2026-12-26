@@ -80,6 +80,11 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   };
   const agents = new Map<string, AgentDefinition>();
   const schedules = new Map<string, Schedule>();
+  // A schedule as kiff/agents answers it: it leaves an empty kind, cron or zone out (schedule/schedule.go, omitempty), so one for one date has no cron at all.
+  const answered = (s: Schedule): Schedule => {
+    const { kind, cron, time_zone, ...rest } = s;
+    return { ...rest, ...(kind ? { kind } : {}), ...(cron ? { cron } : {}), ...(time_zone ? { time_zone } : {}) };
+  };
   const runs: Array<Run & { tenant: string }> = [];
   const sessions: Array<Session & { tenant: string }> = [];
   const events = new Map<string, SessionEvent[]>();
@@ -688,13 +693,14 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (schedules.has(k(tenant, sc.id))) throw new AgentsError(409, "the schedule exists");
       const s = { ...sc, tenant, ...(sc.enabled ? { next: "2026-10-16T12:30:00Z" } : {}) };
       schedules.set(k(tenant, sc.id), s);
-      return s;
+      return answered(s);
     },
     async getSchedule(tenant, id) {
-      return schedules.get(k(tenant, id));
+      const s = schedules.get(k(tenant, id));
+      return s && answered(s);
     },
     async listSchedules(tenant, agent) {
-      return [...schedules.values()].filter((s) => s.tenant === tenant && (!agent || s.agent === agent));
+      return [...schedules.values()].filter((s) => s.tenant === tenant && (!agent || s.agent === agent)).map(answered);
     },
     async deleteSchedule(tenant, id) {
       calls.push(`deleteSchedule ${id}`);
@@ -705,7 +711,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (!schedules.has(k(tenant, sc.id))) throw gone();
       const s = { ...sc, tenant, ...(sc.enabled ? { next: "2026-10-16T12:30:00Z" } : {}) };
       schedules.set(k(tenant, sc.id), s);
-      return s;
+      return answered(s);
     },
     // Halts, as kiff/agents keeps them: by agent, "" for the account.
     async halt(tenant, agent) {
@@ -736,7 +742,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       const { next: _next, ...rest } = s;
       const out = { ...rest, enabled: on, ...(on ? { next: "2026-10-16T12:30:00Z" } : {}) };
       schedules.set(k(tenant, id), out);
-      return out;
+      return answered(out);
     },
     async trigger(tenant, id, how) {
       calls.push(`trigger ${id}`);
