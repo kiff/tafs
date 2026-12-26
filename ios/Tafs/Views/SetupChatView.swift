@@ -2129,8 +2129,10 @@ struct SetupApproval: View {
                     .scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
             } else if !replaced, state == .needsYou || state == .working || state.isFailure {
                 HStack(spacing: 10) {
-                    Button(Words.Coach.Approval.decline) { Task { await model.answer(component, "declined") } }
+                    Button(Words.Coach.Approval.decline) { Task { await model.declineUnlessAnswered(component) } }
                         .buttonStyle(OutlineButtonStyle())
+                        // Taken at the tap while the chat is read: dimmed, so the press shows.
+                        .disabled(answered).opacity(answered ? 0.45 : 1)
                     // A taf with no app offers Approve only under tafs cloud's checked words: no words drawn, no
                     // signature offered, only Decline.
                     if Self.offersApprove(component, kiffDraft: kiffDraft) {
@@ -2358,7 +2360,9 @@ struct KnobDraftCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let tafID, let taf = model.taf(tafID) {
-                Eyebrow(text: taf.name + Words.Coach.willWorkLike)
+                // A change to a taf that runs says so above the yes, by tafs cloud's word for it (`against`); a first dial as
+                // before.
+                Eyebrow(text: draft?.isChange == true ? Words.Knob.changeTitle(taf: taf.name) : taf.name + Words.Coach.willWorkLike)
             }
             if let version = component.version, let live, live >= version {
                 Text(Words.Knob.live).scaledFont(14).foregroundColor(Theme.ok)
@@ -2366,7 +2370,10 @@ struct KnobDraftCard: View {
                 if !draft.groups.isEmpty {
                     ForEach(draft.groups) { group in
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(group.name).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
+                            // A change's one group is headed by the change itself, already said above: never twice.
+                            if !(draft.isChange && draft.groups.count == 1) {
+                                Text(group.name).scaledFont(14, weight: .semibold).foregroundColor(Theme.ink)
+                            }
                             lines(group.rings)
                         }
                     }
@@ -2377,7 +2384,8 @@ struct KnobDraftCard: View {
                         Text(line).scaledFont(15).foregroundColor(Theme.ink)
                     }
                 }
-                if let tafID, model.manages(tafID) {
+                // Two versions that couldn't be compared take no yes: what changes isn't known (tafs cloud refuses it too).
+                if let tafID, model.manages(tafID), !draft.unchecked {
                     HStack(spacing: 8) {
                         Button(busy ? Words.Common.confirming : Words.Knob.confirmWith(biometry: "\(Biometry.name)")) { confirm(tafID, draft.version) }
                             .buttonStyle(PrimaryButtonStyle()).disabled(busy)
