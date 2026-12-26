@@ -12134,7 +12134,7 @@ final class AppModel: ObservableObject {
             // bounded time from when it was first seen waiting.
             if setupThread.steering?.waits == true { steeredSince = steeredSince ?? clock() } else { steeredSince = nil }
             let steered = steeredSince.map { clock().timeIntervalSince($0) < chatFollowLimit } ?? false
-            guard polls < setupPollBudget || cardWaitsOnItsGrant || steered else { continue }
+            guard polls < setupPollBudget || cardWaitsOnItsGrant || steered || cardWaitsForItsAnswer else { continue }
             polls += 1
             await loadSetupThread()
         }
@@ -12151,6 +12151,17 @@ final class AppModel: ObservableObject {
             // Its grant, or KIFF's draft of its Card, not read yet: Approve waits on both.
             let unread = grantUnread(c) || c.draft.map { setupDrafts[$0] == nil } == true
             return unread && clock().timeIntervalSince(shown.firstAt) < 600
+        }
+    }
+
+    /// An approval or sign-in card that waits for its person's answer, shown within `chatFollowLimit`: the thread is read past the
+    /// poll budget while it waits, at the slowed pace, so a yes given on another device takes its buttons away, "Decline"
+    /// with them. Bounded by the card's age (docs/scale.md).
+    var cardWaitsForItsAnswer: Bool {
+        setupThread.components.contains { shown in
+            let c = shown.component
+            guard c.type == .approval || c.type == .signIn, setupThread.answer(to: c.id) == nil, !answered.contains(shown.ref) else { return false }
+            return clock().timeIntervalSince(shown.firstAt) < chatFollowLimit
         }
     }
 
@@ -12300,6 +12311,14 @@ final class AppModel: ObservableObject {
     /// it, as it does a message's. `text` is the answer as the card gives it ("live", "approved",
     /// "failed: why", a questions card's JSON). A card that doesn't wait any more (409) is read
     /// again; any other failure stays on the card, in the app's words.
+    /// A no pressed on a card: the thread is read first, so a card that was answered on another device (a yes on the phone)
+    /// shows that answer, and no late no is sent beside it.
+    func declineUnlessAnswered(_ component: SetupComponent) async {
+        await loadSetupThread()
+        guard setupThread.answer(to: component.id) == nil else { return }
+        await answer(component, "declined")
+    }
+
     func answer(_ component: SetupComponent, _ text: String) async {
         setupUnsent.removeAll { SetupThread.Answer($0.text)?.id == component.id }
         guard let s = setupTaf, let value = Self.answerValue(component.type, text) else { return }
@@ -13132,6 +13151,8 @@ final class AppModel: ObservableObject {
         // A computer's request lives minutes, and its silent push isn't promised (low power, many at once): read again whenever
         // the app comes to the front, whichever screen is open, the brief too.
         Task { [weak self] in await self?.loadAsks() }
+        // A card answered on another device while the app was away (or the Mac's window was behind) says so on return.
+        if setupTaf != nil, !setupThread.components.isEmpty { Task { [weak self] in await self?.loadSetupThread() } }
         guard kiff.window != nil, windowClosing == nil else { return }
         Task { [weak self] in await self?.readWindowWords() }
     }

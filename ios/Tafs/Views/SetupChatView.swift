@@ -2129,7 +2129,7 @@ struct SetupApproval: View {
                     .scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
             } else if !replaced, state == .needsYou || state == .working || state.isFailure {
                 HStack(spacing: 10) {
-                    Button(Words.Coach.Approval.decline) { Task { await model.answer(component, "declined") } }
+                    Button(Words.Coach.Approval.decline) { Task { await model.declineUnlessAnswered(component) } }
                         .buttonStyle(OutlineButtonStyle())
                     // A taf with no app offers Approve only under tafs cloud's checked words: no words drawn, no
                     // signature offered, only Decline.

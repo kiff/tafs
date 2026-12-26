@@ -2608,10 +2608,25 @@ final class SetupTests: XCTestCase {
         StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, thread(cardAgo: 660))
         await model.loadSetupThread()
         XCTAssertFalse(model.cardWaitsOnItsGrant, "older than ten minutes")
+        // A card waiting for its answer is read for longer, so a yes given on another device takes its buttons away; never
+        // once answered, nor past `chatFollowLimit`.
+        XCTAssertTrue(model.cardWaitsForItsAnswer, "eleven minutes old and unanswered: still read")
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, thread(cardAgo: model.chatFollowLimit + 60))
+        await model.loadSetupThread()
+        XCTAssertFalse(model.cardWaitsForItsAnswer, "past the follow limit")
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, thread(cardAgo: 30, answered: true))
+        await model.loadSetupThread()
+        XCTAssertFalse(model.cardWaitsForItsAnswer, "answered, on whichever device")
 
         let file = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
-        XCTAssertTrue(file.contains("guard polls < setupPollBudget || cardWaitsOnItsGrant || steered else { continue }"))
+        XCTAssertTrue(file.contains("guard polls < setupPollBudget || cardWaitsOnItsGrant || steered || cardWaitsForItsAnswer else { continue }"))
+        XCTAssertTrue(file.contains("if setupTaf != nil, !setupThread.components.isEmpty { Task { [weak self] in await self?.loadSetupThread() } }"),
+                      "back on screen, the chat is read again")
+        let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/Views/SetupChatView.swift"), encoding: .utf8)
+        XCTAssertTrue(view.contains("Button(Words.Coach.Approval.decline) { Task { await model.declineUnlessAnswered(component) } }"),
+                      "Decline reads the thread first")
         XCTAssertTrue(file.contains("let steered = steeredSince.map { clock().timeIntervalSince($0) < chatFollowLimit } ?? false"),
                       "a held message keeps Coach's thread read past its budget for a bounded time only")
         Keychain.delete(AppModel.planqueAccount)
