@@ -64,6 +64,10 @@ struct QuestionSelection: Equatable {
     var own: [String: String] = [:]
     var ownOpen: Set<String> = []
 
+    /// Its box stands: opened by "Something else…", or always for a question that offers no choice (what only its person can
+    /// type, an address), as Android and Windows.
+    func writes(_ q: SetupComponent.Question) -> Bool { q.options.isEmpty || ownOpen.contains(q.id) }
+
     mutating func toggleOwn(_ q: SetupComponent.Question) {
         if ownOpen.contains(q.id) { ownOpen.remove(q.id) } else { ownOpen.insert(q.id); picked[q.id] = [] }
     }
@@ -81,7 +85,7 @@ struct QuestionSelection: Equatable {
 
     /// The question's answer, if it has one.
     func answer(_ q: SetupComponent.Question) -> QuestionAnswers.Answer? {
-        if ownOpen.contains(q.id) {
+        if writes(q) {
             let words = (own[q.id] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             return words.isEmpty ? nil : .own(words)
         }
