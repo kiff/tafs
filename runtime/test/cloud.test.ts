@@ -17515,6 +17515,92 @@ describe("Coach's improve builds on the newest version", () => {
       expect(await card("en")).toBe(`A change to Rae\n${wordsIn("en").knob_change_unchecked}\n\n${REWRITTEN.note}`);
       expect(await yes()).toMatchObject({ status: 503, body: { code: "change_unread" } });
     });
+
+    describe("a version that waits has its yes on its own card, whatever it changes", () => {
+      /** A change of words that Coach made, as version 3, with version 2 left behind it; `chat` reads Coach's chat as one app does. */
+      async function changed(rewritten: Record<string, unknown> = REWRITTEN) {
+        const x = await withNewer(), { w, deps, run, result, note, read, answer } = x;
+        await read();
+        result(rewritten);
+        const stored = w.agents.runs.find((r) => r.id === run.id)!;
+        w.agents.show(stored, stored.requirements![0]!.input as Record<string, unknown>);
+        await note();
+        const n = answer()!.answer.version!, key = `t_acme|${RAE}`;
+        const chat = async (app?: string, query = "") => {
+          const r = await call(w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", ...(query ? { query } : {}), headers: { "Accept-Language": "en", ...(app ? { "X-Tafs-App": app } : {}) }, deps });
+          expect(r.status, JSON.stringify(r.body)).toBe(200);
+          const of = (r.body.components as Array<{ component: { type: string; id: string }; answer?: unknown }>).filter((c) => ["knob", "result"].includes(c.component.type));
+          expect(of).toHaveLength(1);
+          return of[0]!;
+        };
+        const dial = async () => (await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana", headers: { "Accept-Language": "en" }, deps })).body;
+        const edit = (n: number, more: Record<string, unknown>) => w.agents.versions.set(key, w.agents.versions.get(key)!.map((v) => (v.n === n ? { ...v, ...more } : v)) as never);
+        return { ...x, n, chat, dial, edit, card: { type: "knob", id: `knob-v${n}`, version: n, taf_id: RAE } };
+      }
+
+      it("is the card a dial change has, its lines and its version on the taf's dial, and it says it's live once it is", async () => {
+        const { w, deps, n, chat, dial, card } = await changed();
+        const shown = await chat("android/209");
+        expect(shown.component).toEqual(card);
+        // The result's own answer says that a version was made, which isn't its person's yes: the card isn't drawn as answered.
+        expect(shown.answer).toBeUndefined();
+        const lines = ["Its instructions change in this version.", REWRITTEN.notes];
+        const read = await dial();
+        expect(read).toMatchObject({ version: 1, pending: { version: n, changes: 1 } });
+        expect(read.draft).toMatchObject({ version: n, against: 1, wakes: [], when: ["Its hours stay as they are now."], results: [] });
+        expect(read.draft.what.slice(0, 2)).toEqual(lines);
+        expect(read.draft.groups).toEqual([{ name: "A change to Rae", wakes: read.draft.when, what: read.draft.what, results: [] }]);
+        expect(read.draft.unchecked).toBeUndefined();
+        // The version the card names is the one its yes installs, with nothing of Coach's answered.
+        expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana", deps, body: { against: read.draft.against } })).status).toBe(200);
+        expect((await chat("android/209")).component).toEqual(card);
+        expect(await dial()).toMatchObject({ version: n, draft: null, pending: null });
+      });
+
+      it("goes to each app that draws a yes on it; another keeps the card that opens Versions until it says so", async () => {
+        const { chat, card, n } = await changed();
+        for (const app of ["ios/8032", "maccatalyst/8032", "macos/31", "android/209"]) expect((await chat(app)).component, app).toEqual(card);
+        for (const app of ["windows/1.2.44", "linux/1.2.37", "web/1", undefined]) {
+          const kept = await chat(app);
+          expect(kept.component, app).toMatchObject({ type: "result", id: "v" });
+          expect(kept.answer, app).toMatchObject({ outcome: { version: n } });
+          expect((await chat(app, "can=change_card")).component, app).toEqual(card);
+        }
+      });
+
+      it("offers none where its Cards are signed too, where it was turned down, or once its person went back from it", async () => {
+        const kinds: Array<[string, (x: Awaited<ReturnType<typeof changed>>) => void]> = [
+          ["a new Card", (x) => x.edit(x.n, { draft: "drf_1" })],
+          ["turned down", (x) => { const t = x.w.tafs.held.get(`t_acme#${RAE}`)!; x.w.tafs.held.set(`t_acme#${RAE}`, { ...t, withdrawn: [x.n] }); }],
+          ["ran before", (x) => x.edit(x.n, { cards: [{ id: "crd_1", revision: "r1" }] })],
+        ];
+        for (const [kind, make] of kinds) {
+          const x = await changed();
+          make(x);
+          expect((await x.chat("android/209")).component, kind).toMatchObject({ type: "result", id: "v" });
+          // The one before it, never installed, is then the newest that waits.
+          expect((await x.dial()).pending, kind).toEqual({ version: 2, changes: 1 });
+          x.edit(2, { cards: [{ id: "crd_1", revision: "r1" }] });
+          expect(await x.dial(), kind).toMatchObject({ pending: null, draft: null });
+        }
+      });
+
+      it("says a new day on the same card, and that a change couldn't be compared, with no yes taken for it", async () => {
+        const moved = await changed({ ...REWRITTEN, cron: "0 10 * * 4" });
+        expect((await moved.chat("ios/8032")).component).toEqual(moved.card);
+        const read = await moved.dial();
+        expect(read.draft.wakes[0]).toMatch(/^New · .*Thursday.*10:00/);
+        expect(read.draft.when).toEqual([]);
+        expect(read.draft.what).toContain(REWRITTEN.notes);
+        const { w, deps, n, chat, dial, card } = await changed();
+        w.agents.api.getVersion = async () => { throw new AgentsError(503, "down"); };
+        expect((await chat("ios/8032")).component).toEqual(card);
+        const unread = await dial();
+        expect(unread.draft).toMatchObject({ version: n, unchecked: true, what: [wordsIn("en").knob_change_unchecked], when: [] });
+        expect(unread.draft.against).toBeUndefined();
+        expect(await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana", deps })).toMatchObject({ status: 503, body: { code: "change_unread" } });
+      });
+    });
   });
 });
 
