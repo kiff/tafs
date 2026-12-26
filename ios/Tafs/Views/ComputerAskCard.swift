@@ -131,9 +131,10 @@ struct ComputerAskCard: View {
             // Whatever card it is, a no-app one included: each connection named, or no Approve.
             if !connectionsNamed(draft) { return nil }
             if noApp(draft) { return Words.Approval.NoApp.title }
-            if let kiff = draft.kiffCardTitle.map(KIFFMapping.visible), !KIFFMapping.showsNothing(kiff) { return kiff }
-            // Before KIFF served its own, or where it draws nothing: the Card by the name the draft was submitted with.
-            return draft.cardTitle
+            // A job signed with it, and KIFF's title that carries it not drawn: no Approve.
+            if draft.jobUnshown { return nil }
+            // KIFF's own title, or before KIFF served its own, or where it draws nothing: the Card by the name it was submitted with.
+            return draft.shownTitle
         }
         return act.flatMap(title(model: model))
     }

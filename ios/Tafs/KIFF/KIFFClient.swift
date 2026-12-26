@@ -1610,8 +1610,11 @@ final class KIFFClient {
         var kiffCardTitle: String? = nil
         /// What its one approval also connects, as KIFF serves it (`connections`): read for whether there's any, never drawn.
         var connects: [JSONValue]? = nil
+        /// The taf's job as its person said it (`job`, design/the-job-on-the-card.md): part of what's signed, and drawn only
+        /// inside KIFF's own title, quoted under KIFF's label, never by this app.
+        var job: String? = nil
         enum CodingKeys: String, CodingKey {
-            case id, status, version, reason, cards, label, retires
+            case id, status, version, reason, cards, label, retires, job
             case agentID = "agent_id", claimSecret = "claim_secret", cardIDs = "card_ids", noTools = "no_tools", fromHold = "from_hold"
             case mayDo = "category_lines", kiffCardTitle = "card_title", connects = "connections"
         }
@@ -1754,6 +1757,21 @@ final class KIFFClient {
             let name = (label ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             // "Stripe refunds' Card", not "Stripe refunds's" (kiff/tafs#138, item 54).
             return name.isEmpty ? Words.Card.theTafsCard : Words.Coach.cardOf(owner: name)
+        }
+
+        /// KIFF's own title where it draws (`card_title`), which carries the job quoted: nil where KIFF sent none, or none that
+        /// shows.
+        var kiffTitleShown: String? {
+            kiffCardTitle.map(KIFFMapping.visible).flatMap { KIFFMapping.showsNothing($0) ? nil : $0 }
+        }
+
+        /// What heads a card with Approve: KIFF's own title, or before KIFF served one, the Card by its name.
+        var shownTitle: String { kiffTitleShown ?? cardTitle }
+
+        /// A job is signed with this draft and KIFF's title, the one place it's drawn, can't be: no Approve, since nobody
+        /// signs words they couldn't read (design/the-job-on-the-card.md, as Windows).
+        var jobUnshown: Bool {
+            !(job ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && kiffTitleShown == nil
         }
     }
 
