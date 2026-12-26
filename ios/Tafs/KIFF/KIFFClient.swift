@@ -1621,12 +1621,32 @@ final class KIFFClient {
         /// still reads. Groups come in the order the approval draws them (design/card-lines-apple-mockup).
         struct MayDoLines: Decodable, Equatable {
             enum Group: String, CaseIterable { case goesAhead = "goes_ahead", asksFirst = "asks_first", handsToYou = "hands_to_you", cant }
-            struct Line: Equatable { let group: Group; let category: String; let words: String }
+            /// One term of a line that buys, as KIFF sends it beside the line (kiff/cloud#1028): its kind, its words, and whether it
+            /// goes under Details. The line is always the join of exactly these words.
+            struct Term: Equatable { let kind: String; let words: String; var folded = false }
+            /// A line, and what KIFF says of it: `folded` puts it under Details on the same card (the owner's shorter card,
+            /// design/card-before-the-yes); `terms` lets a line that buys be drawn term by term.
+            struct Line: Equatable { let group: Group; let category: String; let words: String; var folded = false; var terms: [Term] = [] }
+            /// A term as KIFF sends it, before it's read (`terms(_:joinedAs:)`).
+            struct RawTermShape: Decodable { let kind: String?; let words: String?; let folded: Bool? }
             var lines: [Line] = []
 
             init(_ lines: [Line]) { self.lines = lines }
             init(from decoder: Decoder) throws {
-                struct Raw: Decodable { let group: String?; let category: String?; let words: String? }
+                struct Raw: Decodable {
+                    let group: String?; let category: String?; let words: String?; let folded: Bool?
+                    let terms: [RawTermShape]?
+                    enum CodingKeys: String, CodingKey { case group, category, words, folded, terms }
+                    init(from decoder: Decoder) throws {
+                        let c = try decoder.container(keyedBy: CodingKeys.self)
+                        group = try c.decodeIfPresent(String.self, forKey: .group)
+                        category = try c.decodeIfPresent(String.self, forKey: .category)
+                        words = try c.decodeIfPresent(String.self, forKey: .words)
+                        // Anything but true keeps a line on top; terms of another shape are no terms, and the line is drawn whole.
+                        folded = (try? c.decodeIfPresent(Bool.self, forKey: .folded)) ?? nil
+                        terms = (try? c.decodeIfPresent([RawTermShape].self, forKey: .terms)) ?? nil
+                    }
+                }
                 struct Lenient: Decodable {
                     let raw: Raw?
                     init(from decoder: Decoder) throws { raw = try? Raw(from: decoder) }
@@ -1636,10 +1656,25 @@ final class KIFFClient {
                     guard let raw = item.raw, let group = raw.group.flatMap(Group.init(rawValue:)),
                           let category = raw.category?.trimmingCharacters(in: .whitespaces), !KIFFMapping.showsNothing(category),
                           let words = raw.words?.trimmingCharacters(in: .whitespacesAndNewlines), !KIFFMapping.showsNothing(words) else { return nil }
-                    return Line(group: group, category: category, words: words)
+                    return Line(group: group, category: category, words: words, folded: raw.folded == true,
+                                terms: Self.terms(raw.terms, joinedAs: words))
                 }
                 // One line that doesn't read and none are kept: never a list with a permission missing.
                 lines = read.contains { $0 == nil } ? [] : read.compactMap { $0 }
+            }
+
+            /// A line's terms, only where every one reads and their words joined with " · " are exactly the line's: else none, and
+            /// the line is drawn whole, so a term is never drawn that the signed line doesn't say.
+            static func terms(_ raw: [RawTermShape]?, joinedAs line: String) -> [Term] {
+                guard let raw, !raw.isEmpty else { return [] }
+                let read: [Term?] = raw.map { t in
+                    guard let kind = t.kind?.trimmingCharacters(in: .whitespaces), !kind.isEmpty,
+                          let words = t.words, !KIFFMapping.showsNothing(words) else { return nil }
+                    return Term(kind: kind, words: words, folded: t.folded == true)
+                }
+                guard !read.contains(where: { $0 == nil }) else { return [] }
+                let terms = read.compactMap { $0 }
+                return terms.map(\.words).joined(separator: " · ") == line ? terms : []
             }
 
             /// The groups that have a line, in the approval's order, each with its lines as served.
@@ -1648,6 +1683,43 @@ final class KIFFClient {
                 return ls.isEmpty ? nil : (g, ls)
             } }
             var isEmpty: Bool { lines.isEmpty }
+
+            /// A row the card draws on top: a line's words, or one term of a line that buys.
+            struct Row: Equatable { let words: String; let category: String }
+            /// The categories whose name says more than their line does, as Linux has them; "unclear" and "closed" only repeat
+            /// their line, and an id KIFF adds later has no name.
+            static let namedCategories = ["read", "search", "change", "send", "identity", "data_out", "money"]
+            /// The one kind of term that may go under Details: how it buys (design/card-before-the-yes, B7). A figure, a total, a
+            /// way to pay, the shops, the address, whom the order names and what asks stay on top whatever their mark, so a fault
+            /// that folds a sum away never reaches the screen; a kind KIFF adds later stays on top too.
+            static let foldableTerms: Set<String> = ["fills_in"]
+
+            /// What the card draws before the yes (the owner's shorter card, design/card-before-the-yes): on top, by group, each
+            /// line that isn't folded, a line that buys term by term with its folded terms left out; under Details, on the same
+            /// card and word for word, every folded line and term, then the names of the categories drawn on top, once each and
+            /// none of what it can't do. Were every line folded, none is; a line whose every term is folded is drawn whole.
+            func layout() -> (top: [(Group, [Row])], folded: [String], categories: [String]) {
+                let fold = lines.contains { !$0.folded }
+                var folded: [String] = [], categories: [String] = []
+                let top: [(Group, [Row])] = Group.allCases.compactMap { g in
+                    var rows: [Row] = []
+                    for l in lines where l.group == g {
+                        if fold && l.folded { folded.append(l.words); continue }
+                        let folds = { (t: Term) in t.folded && Self.foldableTerms.contains(t.kind) }
+                        let terms = l.terms.contains { !folds($0) } ? l.terms : []
+                        if terms.isEmpty {
+                            rows.append(Row(words: l.words, category: l.category))
+                        } else {
+                            for t in terms {
+                                if folds(t) { folded.append(t.words) } else { rows.append(Row(words: t.words, category: l.category)) }
+                            }
+                        }
+                        if g != .cant, Self.namedCategories.contains(l.category), !categories.contains(l.category) { categories.append(l.category) }
+                    }
+                    return rows.isEmpty ? nil : (g, rows)
+                }
+                return (top, folded, categories)
+            }
         }
         struct Retired: Decodable, Equatable {
             let id: String
