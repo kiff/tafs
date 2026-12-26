@@ -1,12 +1,15 @@
 {
   "knob.all_services": "모든 서비스",
+  "knob.allowed_same": "할 수 있는 일은 바뀌지 않습니다.",
   "knob.approve_event": "이벤트 승인",
   "knob.approve_once": "탭하여 한 번 승인",
   "knob.ask_coach_to_change": "Coach에게 변경 요청",
   "knob.back_to_why": "‹ 이유",
+  "knob.before": "이전: {before}",
   "knob.caption": "언제 시작하는지, 무엇을 순서대로 하는지, 결과를 어디로 보내는지.",
   "knob.change": "변경",
   "knob.change_title": "{taf} 변경",
+  "knob.change_unchecked": "무엇이 바뀌는지 확인할 수 없습니다. 다시 시도하세요.",
   "knob.confirm_with": "{biometry}(으)로 확인",
   "knob.connect_first": "이벤트를 승인하기 전에 taf에 이 앱을 연결하세요.",
   "knob.dial_could_not_read": "설정을 읽을 수 없습니다: {why}",
@@ -24,6 +27,9 @@
   "knob.make_live": {
     "other": "{biometry}(으)로 변경 사항 {count}개 적용"
   },
+  "knob.make_new_instead": "대신 새 taf 만들기",
+  "knob.mark_more": "이전보다 많음",
+  "knob.mark_new": "새 항목",
   "knob.no_requests": "아직 요청이 없습니다.",
   "knob.no_stops": ", 눈금 없음",
   "knob.not_live": "초안 · V{version} · 적용 안 됨",

@@ -1,12 +1,15 @@
 {
   "knob.all_services": "សេវាកម្មទាំងអស់",
+  "knob.allowed_same": "អ្វីដែលវាត្រូវបានអនុញ្ញាតឱ្យធ្វើ មិនផ្លាស់ប្ដូរទេ។",
   "knob.approve_event": "អនុម័តព្រឹត្តិការណ៍",
   "knob.approve_once": "ចុចដើម្បីអនុម័តម្តង",
   "knob.ask_coach_to_change": "សុំ Coach ឱ្យផ្លាស់ប្តូរ",
   "knob.back_to_why": "‹ ហេតុអ្វី",
+  "knob.before": "មុន៖ {before}",
   "knob.caption": "ពេលណាចាប់ផ្តើម អ្វីដែលវាធ្វើតាមលំដាប់ កន្លែងដែលលទ្ធផលទៅ។",
   "knob.change": "ផ្លាស់ប្តូរ",
   "knob.change_title": "ការផ្លាស់ប្ដូរលើ {taf}",
+  "knob.change_unchecked": "យើងមិនអាចពិនិត្យថាអ្វីផ្លាស់ប្ដូរបានទេ។ សូមព្យាយាមម្ដងទៀត។",
   "knob.confirm_with": "បញ្ជាក់ដោយ {biometry}",
   "knob.connect_first": "ភ្ជាប់កម្មវិធីនេះសម្រាប់ taf មុនពេលអនុម័តព្រឹត្តិការណ៍របស់វា។",
   "knob.dial_could_not_read": "មិនអាចអានការកំណត់បានទេ៖ {why}",
@@ -24,6 +27,9 @@
   "knob.make_live": {
     "other": "ធ្វើឱ្យការផ្លាស់ប្តូរ {count} ដំណើរការដោយ {biometry}"
   },
+  "knob.make_new_instead": "បង្កើត taf ថ្មីជំនួសវិញ",
+  "knob.mark_more": "ច្រើនជាងមុន",
+  "knob.mark_new": "ថ្មី",
   "knob.no_requests": "មិនទាន់មានសំណើនៅឡើយ។",
   "knob.no_stops": " គ្មានការឈប់",
   "knob.not_live": "សេចក្តីព្រាង · V{version} · មិនទាន់ដំណើរការ",

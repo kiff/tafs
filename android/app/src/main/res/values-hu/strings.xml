@@ -1939,13 +1939,16 @@
     <string name="kiff_kiff_did_not_answer_expected">A KIFF nem a várt módon válaszolt. Próbáld újra.</string>
     <string name="kiff_kiff_words_do_not_match">A KIFF szövege nem egyezik az ellenőrzésével. Semmit sem lehet jóváhagyni.</string>
     <string name="knob_all_services">Összes szolgáltatás</string>
+    <string name="knob_allowed_same">Amit tehet, az nem változik.</string>
     <string name="knob_approve_event">Esemény jóváhagyása</string>
     <string name="knob_approve_once">Koppints az egyszeri jóváhagyáshoz</string>
     <string name="knob_ask_coach_to_change">Módosítás kérése a Coachtól</string>
     <string name="knob_back_to_why">‹ Miért</string>
+    <string name="knob_before">Korábban: %1$s</string>
     <string name="knob_caption">Mikor indul, Mit csinál sorrendben, Hova megy az eredmény.</string>
     <string name="knob_change">Módosítás</string>
     <string name="knob_change_title">Változás: %1$s</string>
+    <string name="knob_change_unchecked">Nem sikerült ellenőrizni, mi változik. Próbáld újra.</string>
     <string name="knob_confirm_with">Megerősítés ezzel: %1$s</string>
     <string name="knob_connect_first">Az esemény jóváhagyása előtt csatlakoztasd ezt az alkalmazást a tafhoz.</string>
     <string name="knob_dial_could_not_read">A beállításokat nem sikerült beolvasni: %1$s</string>
@@ -1964,6 +1967,9 @@
         <item quantity="one">%1$s módosítás élesítése ezzel: %2$s</item>
         <item quantity="other">%1$s módosítás élesítése ezzel: %2$s</item>
     </plurals>
+    <string name="knob_make_new_instead">Inkább új taf létrehozása</string>
+    <string name="knob_mark_more">Több, mint korábban</string>
+    <string name="knob_mark_new">Új</string>
     <string name="knob_no_requests">Még nincsenek kérések.</string>
     <string name="knob_no_stops">, megállók nélkül</string>
     <string name="knob_not_live">VÁZLAT · V%1$s · NEM ÉLŐ</string>

@@ -2073,13 +2073,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF ni odgovoril po pričakovanjih. Poskusite znova.</string>
     <string name="kiff_kiff_words_do_not_match">Besede KIFF se ne ujemajo z njihovim preverjanjem. Ničesar ni mogoče odobriti.</string>
     <string name="knob_all_services">Vse storitve</string>
+    <string name="knob_allowed_same">Kar sme početi, se ne spremeni.</string>
     <string name="knob_approve_event">Odobri dogodek</string>
     <string name="knob_approve_once">Tapnite za enkratno odobritev</string>
     <string name="knob_ask_coach_to_change">Prosi Coacha za spremembo</string>
     <string name="knob_back_to_why">‹ Zakaj</string>
+    <string name="knob_before">Prej: %1$s</string>
     <string name="knob_caption">Kdaj ga zažene, Kaj naredi po vrsti, Kam gre rezultat.</string>
     <string name="knob_change">Spremeni</string>
     <string name="knob_change_title">Sprememba tafa %1$s</string>
+    <string name="knob_change_unchecked">Nismo mogli preveriti, kaj se spremeni. Poskusite znova.</string>
     <string name="knob_confirm_with">Potrdi z %1$s</string>
     <string name="knob_connect_first">Pred odobritvijo dogodka povežite to aplikacijo za taf.</string>
     <string name="knob_dial_could_not_read">Nastavitev ni bilo mogoče prebrati: %1$s</string>
@@ -2100,6 +2103,9 @@
         <item quantity="few">Aktiviraj %1$s spremembe z %2$s</item>
         <item quantity="other">Aktiviraj %1$s sprememb z %2$s</item>
     </plurals>
+    <string name="knob_make_new_instead">Namesto tega ustvari nov taf</string>
+    <string name="knob_mark_more">Več kot prej</string>
+    <string name="knob_mark_new">Novo</string>
     <string name="knob_no_requests">Še ni zahtev.</string>
     <string name="knob_no_stops">, brez postankov</string>
     <string name="knob_not_live">OSNUTEK · V%1$s · NI AKTIVNO</string>

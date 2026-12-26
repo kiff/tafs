@@ -1872,13 +1872,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF មិនបានឆ្លើយតបតាមការរំពឹងទុកទេ។ សូមព្យាយាមម្តងទៀត។</string>
     <string name="kiff_kiff_words_do_not_match">ពាក្យរបស់ KIFF មិនត្រូវនឹងការត្រួតពិនិត្យរបស់វាទេ។ មិនអាចអនុម័តអ្វីបានទេ។</string>
     <string name="knob_all_services">សេវាកម្មទាំងអស់</string>
+    <string name="knob_allowed_same">អ្វីដែលវាត្រូវបានអនុញ្ញាតឱ្យធ្វើ មិនផ្លាស់ប្ដូរទេ។</string>
     <string name="knob_approve_event">អនុម័តព្រឹត្តិការណ៍</string>
     <string name="knob_approve_once">ចុចដើម្បីអនុម័តម្តង</string>
     <string name="knob_ask_coach_to_change">សុំ Coach ឱ្យផ្លាស់ប្តូរ</string>
     <string name="knob_back_to_why">‹ ហេតុអ្វី</string>
+    <string name="knob_before">មុន៖ %1$s</string>
     <string name="knob_caption">ពេលណាចាប់ផ្តើម អ្វីដែលវាធ្វើតាមលំដាប់ កន្លែងដែលលទ្ធផលទៅ។</string>
     <string name="knob_change">ផ្លាស់ប្តូរ</string>
     <string name="knob_change_title">ការផ្លាស់ប្ដូរលើ %1$s</string>
+    <string name="knob_change_unchecked">យើងមិនអាចពិនិត្យថាអ្វីផ្លាស់ប្ដូរបានទេ។ សូមព្យាយាមម្ដងទៀត។</string>
     <string name="knob_confirm_with">បញ្ជាក់ដោយ %1$s</string>
     <string name="knob_connect_first">ភ្ជាប់កម្មវិធីនេះសម្រាប់ taf មុនពេលអនុម័តព្រឹត្តិការណ៍របស់វា។</string>
     <string name="knob_dial_could_not_read">មិនអាចអានការកំណត់បានទេ៖ %1$s</string>
@@ -1896,6 +1899,9 @@
     <plurals name="knob_make_live">
         <item quantity="other">ធ្វើឱ្យការផ្លាស់ប្តូរ %1$s ដំណើរការដោយ %2$s</item>
     </plurals>
+    <string name="knob_make_new_instead">បង្កើត taf ថ្មីជំនួសវិញ</string>
+    <string name="knob_mark_more">ច្រើនជាងមុន</string>
+    <string name="knob_mark_new">ថ្មី</string>
     <string name="knob_no_requests">មិនទាន់មានសំណើនៅឡើយ។</string>
     <string name="knob_no_stops">" គ្មានការឈប់"</string>
     <string name="knob_not_live">សេចក្តីព្រាង · V%1$s · មិនទាន់ដំណើរការ</string>

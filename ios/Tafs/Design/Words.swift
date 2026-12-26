@@ -3731,6 +3731,8 @@ enum Words {
     enum Knob {
         /// All services
         static var allServices: String { Words.line("knob.all_services") }
+        /// What it's allowed to do doesn't change.
+        static var allowedSame: String { Words.line("knob.allowed_same") }
         /// Approve event
         static var approveEvent: String { Words.line("knob.approve_event") }
         /// Tap to approve once
@@ -3739,12 +3741,16 @@ enum Words {
         static var askCoachToChange: String { Words.line("knob.ask_coach_to_change") }
         /// ‹ Why
         static var backToWhy: String { Words.line("knob.back_to_why") }
+        /// Before: {before}
+        static func before(before: String) -> String { Words.line("knob.before", before) }
         /// When starts it, What it does in order, Where the result goes.
         static var caption: String { Words.line("knob.caption") }
         /// Change
         static var change: String { Words.line("knob.change") }
         /// A change to {taf}
         static func changeTitle(taf: String) -> String { Words.line("knob.change_title", taf) }
+        /// We couldn't check what changes. Try again.
+        static var changeUnchecked: String { Words.line("knob.change_unchecked") }
         /// Confirm with {biometry}
         static func confirmWith(biometry: String) -> String { Words.line("knob.confirm_with", biometry) }
         /// Connect this app for the taf before approving its event.
@@ -3775,6 +3781,12 @@ enum Words {
         static var lower: String { Words.line("knob.lower") }
         /// Make {count} changes live with {biometry}
         static func makeLive(count: Int, biometry: String) -> String { Words.count("knob.make_live", count, biometry) }
+        /// Make a new taf instead
+        static var makeNewInstead: String { Words.line("knob.make_new_instead") }
+        /// More than before
+        static var markMore: String { Words.line("knob.mark_more") }
+        /// New
+        static var markNew: String { Words.line("knob.mark_new") }
         /// No requests yet.
         static var noRequests: String { Words.line("knob.no_requests") }
         /// , no stops

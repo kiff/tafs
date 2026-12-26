@@ -1,12 +1,15 @@
 {
   "knob.all_services": "所有服務",
+  "knob.allowed_same": "它被允許做的事不變。",
   "knob.approve_event": "核准事件",
   "knob.approve_once": "輕點以核准一次",
   "knob.ask_coach_to_change": "請 Coach 變更",
   "knob.back_to_why": "‹ 原因",
+  "knob.before": "之前：{before}",
   "knob.caption": "何時啟動，依序做什麼，結果送往何處。",
   "knob.change": "變更",
   "knob.change_title": "{taf} 的變更",
+  "knob.change_unchecked": "無法確認有哪些變更。請再試一次。",
   "knob.confirm_with": "用{biometry}確認",
   "knob.connect_first": "請先為 taf 連接此 App，再核准它的事件。",
   "knob.dial_could_not_read": "無法讀取設定：{why}",
@@ -24,6 +27,9 @@
   "knob.make_live": {
     "other": "用{biometry}讓 {count} 項變更生效"
   },
+  "knob.make_new_instead": "改為建立新的 taf",
+  "knob.mark_more": "比之前更多",
+  "knob.mark_new": "新增",
   "knob.no_requests": "目前沒有請求。",
   "knob.no_stops": "，沒有停止點",
   "knob.not_live": "草稿 · V{version} · 尚未生效",

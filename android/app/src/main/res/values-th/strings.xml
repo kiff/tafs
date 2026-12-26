@@ -1872,13 +1872,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF ไม่ได้ตอบตามที่คาดไว้ ลองอีกครั้ง</string>
     <string name="kiff_kiff_words_do_not_match">ข้อความของ KIFF ไม่ตรงกับการตรวจสอบ จึงอนุมัติอะไรไม่ได้</string>
     <string name="knob_all_services">ทุกบริการ</string>
+    <string name="knob_allowed_same">สิ่งที่ได้รับอนุญาตให้ทำไม่เปลี่ยน</string>
     <string name="knob_approve_event">อนุมัติเหตุการณ์</string>
     <string name="knob_approve_once">แตะเพื่ออนุมัติครั้งเดียว</string>
     <string name="knob_ask_coach_to_change">ขอให้ Coach เปลี่ยน</string>
     <string name="knob_back_to_why">‹ เหตุผล</string>
+    <string name="knob_before">ก่อนหน้า: %1$s</string>
     <string name="knob_caption">เมื่อไรที่มันเริ่ม สิ่งที่มันทำตามลำดับ ผลลัพธ์ไปที่ไหน</string>
     <string name="knob_change">เปลี่ยน</string>
     <string name="knob_change_title">การเปลี่ยนแปลง %1$s</string>
+    <string name="knob_change_unchecked">ตรวจสอบไม่ได้ว่ามีอะไรเปลี่ยน ลองอีกครั้ง</string>
     <string name="knob_confirm_with">ยืนยันด้วย %1$s</string>
     <string name="knob_connect_first">เชื่อมต่อแอปนี้ให้ taf ก่อนอนุมัติเหตุการณ์ของมัน</string>
     <string name="knob_dial_could_not_read">อ่านการตั้งค่าไม่ได้: %1$s</string>
@@ -1896,6 +1899,9 @@
     <plurals name="knob_make_live">
         <item quantity="other">ใช้งานจริง %1$s การเปลี่ยนแปลงด้วย %2$s</item>
     </plurals>
+    <string name="knob_make_new_instead">สร้าง taf ใหม่แทน</string>
+    <string name="knob_mark_more">มากกว่าเดิม</string>
+    <string name="knob_mark_new">ใหม่</string>
     <string name="knob_no_requests">ยังไม่มีคำขอ</string>
     <string name="knob_no_stops">, ไม่มีจุดหยุด</string>
     <string name="knob_not_live">ฉบับร่าง · V%1$s · ยังไม่ใช้งานจริง</string>

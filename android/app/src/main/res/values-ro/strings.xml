@@ -2006,13 +2006,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF nu a răspuns cum era de așteptat. Încercați din nou.</string>
     <string name="kiff_kiff_words_do_not_match">Textul KIFF nu corespunde verificării sale. Nimic nu poate fi aprobat.</string>
     <string name="knob_all_services">Toate serviciile</string>
+    <string name="knob_allowed_same">Ce are voie să facă nu se schimbă.</string>
     <string name="knob_approve_event">Aprobați evenimentul</string>
     <string name="knob_approve_once">Atingeți pentru a aproba o dată</string>
     <string name="knob_ask_coach_to_change">Cereți-i lui Coach să schimbe</string>
     <string name="knob_back_to_why">‹ De ce</string>
+    <string name="knob_before">Înainte: %1$s</string>
     <string name="knob_caption">Când pornește, Ce face în ordine, Unde merge rezultatul.</string>
     <string name="knob_change">Schimbați</string>
     <string name="knob_change_title">O modificare la %1$s</string>
+    <string name="knob_change_unchecked">Nu am putut verifica ce se schimbă. Încercați din nou.</string>
     <string name="knob_confirm_with">Confirmați cu %1$s</string>
     <string name="knob_connect_first">Conectați această aplicație pentru taf înainte de a-i aproba evenimentul.</string>
     <string name="knob_dial_could_not_read">Setările nu au putut fi citite: %1$s</string>
@@ -2032,6 +2035,9 @@
         <item quantity="few">Activați %1$s modificări cu %2$s</item>
         <item quantity="other">Activați %1$s de modificări cu %2$s</item>
     </plurals>
+    <string name="knob_make_new_instead">Creați în schimb un taf nou</string>
+    <string name="knob_mark_more">Mai mult decât înainte</string>
+    <string name="knob_mark_new">Nou</string>
     <string name="knob_no_requests">Nicio solicitare deocamdată.</string>
     <string name="knob_no_stops">, fără opriri</string>
     <string name="knob_not_live">SCHIȚĂ · V%1$s · INACTIV</string>

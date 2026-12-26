@@ -1,12 +1,15 @@
 {
   "knob.all_services": "Mọi dịch vụ",
+  "knob.allowed_same": "Những gì nó được phép làm không thay đổi.",
   "knob.approve_event": "Phê duyệt sự kiện",
   "knob.approve_once": "Chạm để phê duyệt một lần",
   "knob.ask_coach_to_change": "Nhờ Coach thay đổi",
   "knob.back_to_why": "‹ Lý do",
+  "knob.before": "Trước đây: {before}",
   "knob.caption": "Khi nào nó bắt đầu, Nó làm gì theo thứ tự, Kết quả đi đâu.",
   "knob.change": "Thay đổi",
   "knob.change_title": "Một thay đổi cho {taf}",
+  "knob.change_unchecked": "Không kiểm tra được những gì thay đổi. Hãy thử lại.",
   "knob.confirm_with": "Xác nhận bằng {biometry}",
   "knob.connect_first": "Hãy kết nối ứng dụng này cho taf trước khi phê duyệt sự kiện của nó.",
   "knob.dial_could_not_read": "Không đọc được phần cài đặt: {why}",
@@ -24,6 +27,9 @@
   "knob.make_live": {
     "other": "Áp dụng {count} thay đổi bằng {biometry}"
   },
+  "knob.make_new_instead": "Tạo taf mới thay vào đó",
+  "knob.mark_more": "Nhiều hơn trước",
+  "knob.mark_new": "Mới",
   "knob.no_requests": "Chưa có yêu cầu nào.",
   "knob.no_stops": ", không có điểm dừng",
   "knob.not_live": "BẢN NHÁP · V{version} · CHƯA ÁP DỤNG",

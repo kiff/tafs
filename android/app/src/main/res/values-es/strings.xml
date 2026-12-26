@@ -1939,13 +1939,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF no respondió como se esperaba. Vuelve a intentarlo.</string>
     <string name="kiff_kiff_words_do_not_match">Las palabras de KIFF no coinciden con su comprobación. No se puede aprobar nada.</string>
     <string name="knob_all_services">Todos los servicios</string>
+    <string name="knob_allowed_same">Lo que puede hacer no cambia.</string>
     <string name="knob_approve_event">Aprobar evento</string>
     <string name="knob_approve_once">Toca para aprobar una vez</string>
     <string name="knob_ask_coach_to_change">Pedir a Coach que lo cambie</string>
     <string name="knob_back_to_why">‹ Por qué</string>
+    <string name="knob_before">Antes: %1$s</string>
     <string name="knob_caption">Cuándo empieza, Qué hace en orden, Dónde va el resultado.</string>
     <string name="knob_change">Cambiar</string>
     <string name="knob_change_title">Un cambio en %1$s</string>
+    <string name="knob_change_unchecked">No pudimos comprobar qué cambia. Inténtalo de nuevo.</string>
     <string name="knob_confirm_with">Confirmar con %1$s</string>
     <string name="knob_connect_first">Conecta esta app para el taf antes de aprobar su evento.</string>
     <string name="knob_dial_could_not_read">No se pudieron leer los ajustes: %1$s</string>
@@ -1964,6 +1967,9 @@
         <item quantity="one">Activar %1$s cambio con %2$s</item>
         <item quantity="other">Activar %1$s cambios con %2$s</item>
     </plurals>
+    <string name="knob_make_new_instead">Crear un taf nuevo en su lugar</string>
+    <string name="knob_mark_more">Más que antes</string>
+    <string name="knob_mark_new">Nuevo</string>
     <string name="knob_no_requests">Aún no hay solicitudes.</string>
     <string name="knob_no_stops">, sin paradas</string>
     <string name="knob_not_live">BORRADOR · VERSIÓN %1$s · NO ACTIVA</string>

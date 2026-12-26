@@ -1872,13 +1872,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF tidak menjawab seperti yang diharapkan. Coba lagi.</string>
     <string name="kiff_kiff_words_do_not_match">Kata-kata KIFF tidak cocok dengan pemeriksaannya. Tidak ada yang dapat disetujui.</string>
     <string name="knob_all_services">Semua layanan</string>
+    <string name="knob_allowed_same">Apa yang boleh dilakukannya tidak berubah.</string>
     <string name="knob_approve_event">Setujui peristiwa</string>
     <string name="knob_approve_once">Ketuk untuk menyetujui sekali</string>
     <string name="knob_ask_coach_to_change">Minta Coach mengubah</string>
     <string name="knob_back_to_why">‹ Mengapa</string>
+    <string name="knob_before">Sebelumnya: %1$s</string>
     <string name="knob_caption">Kapan dimulai, Apa yang dilakukan berurutan, Ke mana hasil pergi.</string>
     <string name="knob_change">Ubah</string>
     <string name="knob_change_title">Perubahan pada %1$s</string>
+    <string name="knob_change_unchecked">Kami tidak dapat memeriksa apa yang berubah. Coba lagi.</string>
     <string name="knob_confirm_with">Konfirmasi dengan %1$s</string>
     <string name="knob_connect_first">Hubungkan aplikasi ini untuk taf sebelum menyetujui peristiwanya.</string>
     <string name="knob_dial_could_not_read">Pengaturan tidak dapat dibaca: %1$s</string>
@@ -1896,6 +1899,9 @@
     <plurals name="knob_make_live">
         <item quantity="other">Aktifkan %1$s perubahan dengan %2$s</item>
     </plurals>
+    <string name="knob_make_new_instead">Buat taf baru saja</string>
+    <string name="knob_mark_more">Lebih dari sebelumnya</string>
+    <string name="knob_mark_new">Baru</string>
     <string name="knob_no_requests">Belum ada permintaan.</string>
     <string name="knob_no_stops">, tanpa titik berhenti</string>
     <string name="knob_not_live">DRAF · V%1$s · BELUM AKTIF</string>

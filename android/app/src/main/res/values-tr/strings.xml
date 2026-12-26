@@ -1939,13 +1939,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF beklendiği gibi yanıt vermedi. Tekrar deneyin.</string>
     <string name="kiff_kiff_words_do_not_match">KIFF\'in metni kendi doğrulamasıyla eşleşmiyor. Hiçbir şey onaylanamaz.</string>
     <string name="knob_all_services">Tüm hizmetler</string>
+    <string name="knob_allowed_same">Yapmasına izin verilenler değişmiyor.</string>
     <string name="knob_approve_event">Olayı onayla</string>
     <string name="knob_approve_once">Bir kez onaylamak için dokunun</string>
     <string name="knob_ask_coach_to_change">Coach\'tan değiştirmesini iste</string>
     <string name="knob_back_to_why">‹ Neden</string>
+    <string name="knob_before">Önce: %1$s</string>
     <string name="knob_caption">Ne zaman başlar, Ne yapar (sırayla), Sonuç nereye gider.</string>
     <string name="knob_change">Değiştir</string>
     <string name="knob_change_title">Değişiklik: %1$s</string>
+    <string name="knob_change_unchecked">Neyin değiştiğini kontrol edemedik. Yeniden deneyin.</string>
     <string name="knob_confirm_with">Onayla: %1$s</string>
     <string name="knob_connect_first">Olayını onaylamadan önce bu uygulamayı taf için bağlayın.</string>
     <string name="knob_dial_could_not_read">Ayarlar okunamadı: %1$s</string>
@@ -1964,6 +1967,9 @@
         <item quantity="one">%1$s değişikliği yayına al: %2$s</item>
         <item quantity="other">%1$s değişikliği yayına al: %2$s</item>
     </plurals>
+    <string name="knob_make_new_instead">Bunun yerine yeni bir taf oluşturun</string>
+    <string name="knob_mark_more">Öncekinden fazla</string>
+    <string name="knob_mark_new">Yeni</string>
     <string name="knob_no_requests">Henüz istek yok.</string>
     <string name="knob_no_stops">, durak yok</string>
     <string name="knob_not_live">TASLAK · V%1$s · YAYINDA DEĞİL</string>

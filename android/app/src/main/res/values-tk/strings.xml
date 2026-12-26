@@ -1939,13 +1939,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF garaşylyşy ýaly jogap bermedi. Täzeden synanyşyň.</string>
     <string name="kiff_kiff_words_do_not_match">KIFF-iň sözleri barlagyna gabat gelmeýär. Hiç zat tassyklanyp bilinmeýär.</string>
     <string name="knob_all_services">Ähli hyzmatlar</string>
+    <string name="knob_allowed_same">Onuň edip biljek zatlary üýtgemeýär.</string>
     <string name="knob_approve_event">Wakany tassyklaň</string>
     <string name="knob_approve_once">Bir gezek tassyklamak üçin basyň</string>
     <string name="knob_ask_coach_to_change">Coach-dan üýtgetmegi soraň</string>
     <string name="knob_back_to_why">‹ Näme üçin</string>
+    <string name="knob_before">Öň: %1$s</string>
     <string name="knob_caption">Haçan başlaýar, Näme edýär yzygiderlikde, Netije nirä gidýär.</string>
     <string name="knob_change">Üýtgediň</string>
     <string name="knob_change_title">Üýtgeşme: %1$s</string>
+    <string name="knob_change_unchecked">Näme üýtgeýändigini barlap bilmedik. Täzeden synanyşyň.</string>
     <string name="knob_confirm_with">%1$s bilen tassyklaň</string>
     <string name="knob_connect_first">Wakany tassyklamazdan öň bu programmany taf üçin birikdiriň.</string>
     <string name="knob_dial_could_not_read">Sazlamalary okap bolmady: %1$s</string>
@@ -1964,6 +1967,9 @@
         <item quantity="one">%1$s üýtgetmäni %2$s bilen işjeň ediň</item>
         <item quantity="other">%1$s üýtgetmäni %2$s bilen işjeň ediň</item>
     </plurals>
+    <string name="knob_make_new_instead">Onuň ýerine täze taf dörediň</string>
+    <string name="knob_mark_more">Öňküden köp</string>
+    <string name="knob_mark_new">Täze</string>
     <string name="knob_no_requests">Heniz haýyş ýok.</string>
     <string name="knob_no_stops">, duralga ýok</string>
     <string name="knob_not_live">GARALAMA · V%1$s · IŞJEŇ DÄL</string>

@@ -1939,13 +1939,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF ei vastanud ootuspäraselt. Proovi uuesti.</string>
     <string name="kiff_kiff_words_do_not_match">KIFFi sõnad ei vasta nende kontrollile. Midagi ei saa kinnitada.</string>
     <string name="knob_all_services">Kõik teenused</string>
+    <string name="knob_allowed_same">See, mida tal on lubatud teha, ei muutu.</string>
     <string name="knob_approve_event">Kinnita sündmus</string>
     <string name="knob_approve_once">Puuduta, et kinnitada üks kord</string>
     <string name="knob_ask_coach_to_change">Palu Coachil muuta</string>
     <string name="knob_back_to_why">‹ Miks</string>
+    <string name="knob_before">Enne: %1$s</string>
     <string name="knob_caption">Millal: mis selle käivitab. Mida: mida see järjest teeb. Kuhu: kuhu tulemus läheb.</string>
     <string name="knob_change">Muuda</string>
     <string name="knob_change_title">Muudatus: %1$s</string>
+    <string name="knob_change_unchecked">Me ei saanud kontrollida, mis muutub. Proovi uuesti.</string>
     <string name="knob_confirm_with">Kinnita %1$s abil</string>
     <string name="knob_connect_first">Enne selle sündmuse kinnitamist ühenda see rakendus tafi jaoks.</string>
     <string name="knob_dial_could_not_read">Seadeid ei õnnestunud lugeda: %1$s</string>
@@ -1964,6 +1967,9 @@
         <item quantity="one">Võta %1$s muudatus kasutusele %2$s abil</item>
         <item quantity="other">Võta %1$s muudatust kasutusele %2$s abil</item>
     </plurals>
+    <string name="knob_make_new_instead">Loo selle asemel uus taf</string>
+    <string name="knob_mark_more">Rohkem kui enne</string>
+    <string name="knob_mark_new">Uus</string>
     <string name="knob_no_requests">Veel pole päringuid.</string>
     <string name="knob_no_stops">, etappideta</string>
     <string name="knob_not_live">MUSTAND · V%1$s · POLE KASUTUSEL</string>

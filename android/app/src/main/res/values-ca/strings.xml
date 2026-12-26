@@ -1939,13 +1939,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF no ha respost com s\'esperava. Torna-ho a provar.</string>
     <string name="kiff_kiff_words_do_not_match">Les paraules de KIFF no coincideixen amb la seva comprovació. No es pot aprovar res.</string>
     <string name="knob_all_services">Tots els serveis</string>
+    <string name="knob_allowed_same">El que pot fer no canvia.</string>
     <string name="knob_approve_event">Aprova l\'esdeveniment</string>
     <string name="knob_approve_once">Toca per aprovar una vegada</string>
     <string name="knob_ask_coach_to_change">Demana a Coach que ho canviï</string>
     <string name="knob_back_to_why">‹ Per què</string>
+    <string name="knob_before">Abans: %1$s</string>
     <string name="knob_caption">Quan comença, Què fa per ordre, On va el resultat.</string>
     <string name="knob_change">Canvia</string>
     <string name="knob_change_title">Un canvi a %1$s</string>
+    <string name="knob_change_unchecked">No hem pogut comprovar què canvia. Torna-ho a provar.</string>
     <string name="knob_confirm_with">Confirma amb %1$s</string>
     <string name="knob_connect_first">Connecta aquesta aplicació per al taf abans d\'aprovar el seu esdeveniment.</string>
     <string name="knob_dial_could_not_read">No s\'han pogut llegir els ajustos: %1$s</string>
@@ -1964,6 +1967,9 @@
         <item quantity="one">Activa %1$s canvi amb %2$s</item>
         <item quantity="other">Activa %1$s canvis amb %2$s</item>
     </plurals>
+    <string name="knob_make_new_instead">Crea un taf nou en lloc d\'això</string>
+    <string name="knob_mark_more">Més que abans</string>
+    <string name="knob_mark_new">Nou</string>
     <string name="knob_no_requests">Encara no hi ha sol·licituds.</string>
     <string name="knob_no_stops">, sense parades</string>
     <string name="knob_not_live">ESBORRANY · V%1$s · NO ACTIU</string>

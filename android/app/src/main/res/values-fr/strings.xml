@@ -1939,13 +1939,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF n\'a pas répondu comme prévu. Réessayez.</string>
     <string name="kiff_kiff_words_do_not_match">Les textes de KIFF ne correspondent pas à leur vérification. Rien ne peut être approuvé.</string>
     <string name="knob_all_services">Tous les services</string>
+    <string name="knob_allowed_same">Ce qu\'il a le droit de faire ne change pas.</string>
     <string name="knob_approve_event">Approuver l\'événement</string>
     <string name="knob_approve_once">Touchez pour approuver une fois</string>
     <string name="knob_ask_coach_to_change">Demander à Coach de modifier</string>
     <string name="knob_back_to_why">‹ Pourquoi</string>
+    <string name="knob_before">Avant : %1$s</string>
     <string name="knob_caption">Quand : ce qui le lance. Quoi : ce qu\'il fait, dans l\'ordre. Où : où va le résultat.</string>
     <string name="knob_change">Modifier</string>
     <string name="knob_change_title">Une modification de %1$s</string>
+    <string name="knob_change_unchecked">Nous n\'avons pas pu vérifier ce qui change. Réessayez.</string>
     <string name="knob_confirm_with">Confirmer avec %1$s</string>
     <string name="knob_connect_first">Connectez cette app pour le taf avant d\'approuver son événement.</string>
     <string name="knob_dial_could_not_read">Les réglages n\'ont pas pu être lus : %1$s</string>
@@ -1964,6 +1967,9 @@
         <item quantity="one">Mettre en service %1$s modification avec %2$s</item>
         <item quantity="other">Mettre en service %1$s modifications avec %2$s</item>
     </plurals>
+    <string name="knob_make_new_instead">Créer plutôt un nouveau taf</string>
+    <string name="knob_mark_more">Plus qu\'avant</string>
+    <string name="knob_mark_new">Nouveau</string>
     <string name="knob_no_requests">Aucune demande pour l\'instant.</string>
     <string name="knob_no_stops">, aucun cran</string>
     <string name="knob_not_live">BROUILLON · V%1$s · PAS EN SERVICE</string>

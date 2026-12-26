@@ -1939,13 +1939,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF-მა ისე არ უპასუხა, როგორც მოსალოდნელი იყო. სცადეთ ხელახლა.</string>
     <string name="kiff_kiff_words_do_not_match">KIFF-ის სიტყვები არ ემთხვევა მათ შემოწმებას. არაფრის დამტკიცება შეუძლებელია.</string>
     <string name="knob_all_services">ყველა სერვისი</string>
+    <string name="knob_allowed_same">რისი გაკეთებაც მას შეუძლია, არ იცვლება.</string>
     <string name="knob_approve_event">დაამტკიცეთ მოვლენა</string>
     <string name="knob_approve_once">შეეხეთ ერთხელ დასამტკიცებლად</string>
     <string name="knob_ask_coach_to_change">სთხოვეთ Coach-ს შეცვლა</string>
     <string name="knob_back_to_why">‹ რატომ</string>
+    <string name="knob_before">ადრე: %1$s</string>
     <string name="knob_caption">როდის იწყებს, რას აკეთებს თანმიმდევრობით, სად მიდის შედეგი.</string>
     <string name="knob_change">შეცვლა</string>
     <string name="knob_change_title">ცვლილება: %1$s</string>
+    <string name="knob_change_unchecked">ვერ შევამოწმეთ, რა იცვლება. სცადეთ ხელახლა.</string>
     <string name="knob_confirm_with">დაადასტურეთ: %1$s</string>
     <string name="knob_connect_first">ჯერ დააკავშირეთ ეს აპი taf-ისთვის, სანამ მის მოვლენას დაამტკიცებთ.</string>
     <string name="knob_dial_could_not_read">პარამეტრების წაკითხვა ვერ მოხერხდა: %1$s</string>
@@ -1964,6 +1967,9 @@
         <item quantity="one">გაააქტიურეთ %1$s ცვლილება: %2$s</item>
         <item quantity="other">გაააქტიურეთ %1$s ცვლილება: %2$s</item>
     </plurals>
+    <string name="knob_make_new_instead">ამის ნაცვლად ახალი taf-ის შექმნა</string>
+    <string name="knob_mark_more">წინაზე მეტი</string>
+    <string name="knob_mark_new">ახალი</string>
     <string name="knob_no_requests">მოთხოვნები ჯერ არ არის.</string>
     <string name="knob_no_stops">, გაჩერებების გარეშე</string>
     <string name="knob_not_live">დრაფტი · V%1$s · არ არის აქტიური</string>

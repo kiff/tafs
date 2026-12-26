@@ -1939,13 +1939,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF ने अपेक्षा के अनुसार उत्तर नहीं दिया। फिर कोशिश करें।</string>
     <string name="kiff_kiff_words_do_not_match">KIFF के शब्द उनकी जाँच से मेल नहीं खाते। कुछ भी मंज़ूर नहीं किया जा सकता।</string>
     <string name="knob_all_services">सभी सेवाएँ</string>
+    <string name="knob_allowed_same">इसे जो करने की अनुमति है, वह नहीं बदलता।</string>
     <string name="knob_approve_event">इवेंट मंज़ूर करें</string>
     <string name="knob_approve_once">एक बार मंज़ूर करने के लिए टैप करें</string>
     <string name="knob_ask_coach_to_change">Coach से बदलने को कहें</string>
     <string name="knob_back_to_why">‹ क्यों</string>
+    <string name="knob_before">पहले: %1$s</string>
     <string name="knob_caption">कब शुरू होता है, क्या करता है क्रम से, नतीजा कहाँ जाता है।</string>
     <string name="knob_change">बदलें</string>
     <string name="knob_change_title">%1$s में एक बदलाव</string>
+    <string name="knob_change_unchecked">यह जाँचा नहीं जा सका कि क्या बदलता है। फिर से कोशिश करें।</string>
     <string name="knob_confirm_with">%1$s से पुष्टि करें</string>
     <string name="knob_connect_first">इसका इवेंट मंज़ूर करने से पहले इस ऐप को taf के लिए जोड़ें।</string>
     <string name="knob_dial_could_not_read">सेटिंग पढ़ी नहीं जा सकीं: %1$s</string>
@@ -1964,6 +1967,9 @@
         <item quantity="one">%1$s बदलाव %2$s से चालू करें</item>
         <item quantity="other">%1$s बदलाव %2$s से चालू करें</item>
     </plurals>
+    <string name="knob_make_new_instead">इसके बजाय नया taf बनाएँ</string>
+    <string name="knob_mark_more">पहले से ज़्यादा</string>
+    <string name="knob_mark_new">नया</string>
     <string name="knob_no_requests">अभी कोई अनुरोध नहीं।</string>
     <string name="knob_no_stops">, कोई पड़ाव नहीं</string>
     <string name="knob_not_live">मसौदा · V%1$s · चालू नहीं</string>

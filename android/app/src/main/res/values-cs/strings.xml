@@ -2073,13 +2073,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF neodpověděl podle očekávání. Zkuste to znovu.</string>
     <string name="kiff_kiff_words_do_not_match">Slova od KIFF neodpovídají jejich kontrole. Nelze nic schválit.</string>
     <string name="knob_all_services">Všechny služby</string>
+    <string name="knob_allowed_same">Co smí dělat, se nemění.</string>
     <string name="knob_approve_event">Schválit událost</string>
     <string name="knob_approve_once">Klepnutím schválíte jednou</string>
     <string name="knob_ask_coach_to_change">Požádat Coache o změnu</string>
     <string name="knob_back_to_why">‹ Proč</string>
+    <string name="knob_before">Dříve: %1$s</string>
     <string name="knob_caption">Kdy ho spouští, Co dělá a v jakém pořadí, Kam jde výsledek.</string>
     <string name="knob_change">Změnit</string>
     <string name="knob_change_title">Změna tafu %1$s</string>
+    <string name="knob_change_unchecked">Nepodařilo se ověřit, co se mění. Zkuste to znovu.</string>
     <string name="knob_confirm_with">Potvrdit přes %1$s</string>
     <string name="knob_connect_first">Před schválením události připojte tuto aplikaci pro taf.</string>
     <string name="knob_dial_could_not_read">Nastavení se nepodařilo přečíst: %1$s</string>
@@ -2100,6 +2103,9 @@
         <item quantity="many">Aktivovat %1$s změn přes %2$s</item>
         <item quantity="other">Aktivovat %1$s změn přes %2$s</item>
     </plurals>
+    <string name="knob_make_new_instead">Místo toho vytvořit nový taf</string>
+    <string name="knob_mark_more">Víc než dřív</string>
+    <string name="knob_mark_new">Nové</string>
     <string name="knob_no_requests">Zatím žádné žádosti.</string>
     <string name="knob_no_stops">, bez zastávek</string>
     <string name="knob_not_live">NÁVRH · V%1$s · NEAKTIVNÍ</string>

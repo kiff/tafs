@@ -1872,13 +1872,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFFが想定どおりに応答しませんでした。もう一度お試しください。</string>
     <string name="kiff_kiff_words_do_not_match">KIFFの説明が確認値と一致しません。何も承認できません。</string>
     <string name="knob_all_services">すべてのサービス</string>
+    <string name="knob_allowed_same">許可されている操作は変わりません。</string>
     <string name="knob_approve_event">イベントを承認</string>
     <string name="knob_approve_once">タップして1回だけ承認</string>
     <string name="knob_ask_coach_to_change">Coachに変更を依頼</string>
     <string name="knob_back_to_why">‹ 理由</string>
+    <string name="knob_before">以前：%1$s</string>
     <string name="knob_caption">いつ始まるか、何を順に行うか、結果をどこに送るか。</string>
     <string name="knob_change">変更</string>
     <string name="knob_change_title">%1$sへの変更</string>
+    <string name="knob_change_unchecked">何が変わるかを確認できませんでした。もう一度お試しください。</string>
     <string name="knob_confirm_with">%1$sで確認</string>
     <string name="knob_connect_first">イベントを承認する前に、このアプリをtafに接続してください。</string>
     <string name="knob_dial_could_not_read">設定を読み込めませんでした：%1$s</string>
@@ -1896,6 +1899,9 @@
     <plurals name="knob_make_live">
         <item quantity="other">%2$sで%1$s件の変更を適用</item>
     </plurals>
+    <string name="knob_make_new_instead">代わりに新しい taf を作成</string>
+    <string name="knob_mark_more">以前より多い</string>
+    <string name="knob_mark_new">新規</string>
     <string name="knob_no_requests">まだ依頼はありません。</string>
     <string name="knob_no_stops">、目盛りなし</string>
     <string name="knob_not_live">下書き・V%1$s・未適用</string>

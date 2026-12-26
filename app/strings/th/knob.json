@@ -1,12 +1,15 @@
 {
   "knob.all_services": "ทุกบริการ",
+  "knob.allowed_same": "สิ่งที่ได้รับอนุญาตให้ทำไม่เปลี่ยน",
   "knob.approve_event": "อนุมัติเหตุการณ์",
   "knob.approve_once": "แตะเพื่ออนุมัติครั้งเดียว",
   "knob.ask_coach_to_change": "ขอให้ Coach เปลี่ยน",
   "knob.back_to_why": "‹ เหตุผล",
+  "knob.before": "ก่อนหน้า: {before}",
   "knob.caption": "เมื่อไรที่มันเริ่ม สิ่งที่มันทำตามลำดับ ผลลัพธ์ไปที่ไหน",
   "knob.change": "เปลี่ยน",
   "knob.change_title": "การเปลี่ยนแปลง {taf}",
+  "knob.change_unchecked": "ตรวจสอบไม่ได้ว่ามีอะไรเปลี่ยน ลองอีกครั้ง",
   "knob.confirm_with": "ยืนยันด้วย {biometry}",
   "knob.connect_first": "เชื่อมต่อแอปนี้ให้ taf ก่อนอนุมัติเหตุการณ์ของมัน",
   "knob.dial_could_not_read": "อ่านการตั้งค่าไม่ได้: {why}",
@@ -24,6 +27,9 @@
   "knob.make_live": {
     "other": "ใช้งานจริง {count} การเปลี่ยนแปลงด้วย {biometry}"
   },
+  "knob.make_new_instead": "สร้าง taf ใหม่แทน",
+  "knob.mark_more": "มากกว่าเดิม",
+  "knob.mark_new": "ใหม่",
   "knob.no_requests": "ยังไม่มีคำขอ",
   "knob.no_stops": ", ไม่มีจุดหยุด",
   "knob.not_live": "ฉบับร่าง · V{version} · ยังไม่ใช้งานจริง",

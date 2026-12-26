@@ -1939,13 +1939,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF не одговори како што се очекуваше. Обиди се повторно.</string>
     <string name="kiff_kiff_words_do_not_match">Зборовите на KIFF не се совпаѓаат со својата проверка. Ништо не може да се одобри.</string>
     <string name="knob_all_services">Сите услуги</string>
+    <string name="knob_allowed_same">Она што смее да го прави не се менува.</string>
     <string name="knob_approve_event">Одобри настан</string>
     <string name="knob_approve_once">Допри за да одобриш еднаш</string>
     <string name="knob_ask_coach_to_change">Побарај од Coach да промени</string>
     <string name="knob_back_to_why">‹ Зошто</string>
+    <string name="knob_before">Претходно: %1$s</string>
     <string name="knob_caption">Кога почнува, Што прави по ред, Каде оди резултатот.</string>
     <string name="knob_change">Промени</string>
     <string name="knob_change_title">Промена на %1$s</string>
+    <string name="knob_change_unchecked">Не можевме да провериме што се менува. Обидете се повторно.</string>
     <string name="knob_confirm_with">Потврди со %1$s</string>
     <string name="knob_connect_first">Поврзи ја оваа апликација за tafот пред да го одобриш нејзиниот настан.</string>
     <string name="knob_dial_could_not_read">Поставките не можеа да се прочитаат: %1$s</string>
@@ -1964,6 +1967,9 @@
         <item quantity="one">Активирај %1$s промена со %2$s</item>
         <item quantity="other">Активирај %1$s промени со %2$s</item>
     </plurals>
+    <string name="knob_make_new_instead">Наместо тоа, создадете нов taf</string>
+    <string name="knob_mark_more">Повеќе од претходно</string>
+    <string name="knob_mark_new">Ново</string>
     <string name="knob_no_requests">Сè уште нема барања.</string>
     <string name="knob_no_stops">, без запирања</string>
     <string name="knob_not_live">НАЦРТ · V%1$s · НЕ Е АКТИВЕН</string>

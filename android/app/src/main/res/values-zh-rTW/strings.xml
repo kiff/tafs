@@ -1872,13 +1872,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF 的回應不如預期。請再試一次。</string>
     <string name="kiff_kiff_words_do_not_match">KIFF 的文字與其檢查碼不符。無法核准任何項目。</string>
     <string name="knob_all_services">所有服務</string>
+    <string name="knob_allowed_same">它被允許做的事不變。</string>
     <string name="knob_approve_event">核准事件</string>
     <string name="knob_approve_once">輕點以核准一次</string>
     <string name="knob_ask_coach_to_change">請 Coach 變更</string>
     <string name="knob_back_to_why">‹ 原因</string>
+    <string name="knob_before">之前：%1$s</string>
     <string name="knob_caption">何時啟動，依序做什麼，結果送往何處。</string>
     <string name="knob_change">變更</string>
     <string name="knob_change_title">%1$s 的變更</string>
+    <string name="knob_change_unchecked">無法確認有哪些變更。請再試一次。</string>
     <string name="knob_confirm_with">用%1$s確認</string>
     <string name="knob_connect_first">請先為 taf 連接此 App，再核准它的事件。</string>
     <string name="knob_dial_could_not_read">無法讀取設定：%1$s</string>
@@ -1896,6 +1899,9 @@
     <plurals name="knob_make_live">
         <item quantity="other">用%2$s讓 %1$s 項變更生效</item>
     </plurals>
+    <string name="knob_make_new_instead">改為建立新的 taf</string>
+    <string name="knob_mark_more">比之前更多</string>
+    <string name="knob_mark_new">新增</string>
     <string name="knob_no_requests">目前沒有請求。</string>
     <string name="knob_no_stops">，沒有停止點</string>
     <string name="knob_not_live">草稿 · V%1$s · 尚未生效</string>

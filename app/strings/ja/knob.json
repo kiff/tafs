@@ -1,12 +1,15 @@
 {
   "knob.all_services": "すべてのサービス",
+  "knob.allowed_same": "許可されている操作は変わりません。",
   "knob.approve_event": "イベントを承認",
   "knob.approve_once": "タップして1回だけ承認",
   "knob.ask_coach_to_change": "Coachに変更を依頼",
   "knob.back_to_why": "‹ 理由",
+  "knob.before": "以前：{before}",
   "knob.caption": "いつ始まるか、何を順に行うか、結果をどこに送るか。",
   "knob.change": "変更",
   "knob.change_title": "{taf}への変更",
+  "knob.change_unchecked": "何が変わるかを確認できませんでした。もう一度お試しください。",
   "knob.confirm_with": "{biometry}で確認",
   "knob.connect_first": "イベントを承認する前に、このアプリをtafに接続してください。",
   "knob.dial_could_not_read": "設定を読み込めませんでした：{why}",
@@ -24,6 +27,9 @@
   "knob.make_live": {
     "other": "{biometry}で{count}件の変更を適用"
   },
+  "knob.make_new_instead": "代わりに新しい taf を作成",
+  "knob.mark_more": "以前より多い",
+  "knob.mark_new": "新規",
   "knob.no_requests": "まだ依頼はありません。",
   "knob.no_stops": "、目盛りなし",
   "knob.not_live": "下書き・V{version}・未適用",

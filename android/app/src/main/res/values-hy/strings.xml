@@ -1939,13 +1939,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF-ը չպատասխանեց ինչպես սպասվում էր։ Փորձեք նորից։</string>
     <string name="kiff_kiff_words_do_not_match">KIFF-ի բառերը չեն համապատասխանում իրենց ստուգմանը։ Ոչինչ չի կարող հաստատվել։</string>
     <string name="knob_all_services">Բոլոր ծառայությունները</string>
+    <string name="knob_allowed_same">Այն, ինչ նրան թույլատրված է անել, չի փոխվում։</string>
     <string name="knob_approve_event">Հաստատեք իրադարձությունը</string>
     <string name="knob_approve_once">Հպեք՝ մեկ անգամ հաստատելու համար</string>
     <string name="knob_ask_coach_to_change">Խնդրեք Coach-ին փոխել</string>
     <string name="knob_back_to_why">‹ Ինչու</string>
+    <string name="knob_before">Նախկինում՝ %1$s</string>
     <string name="knob_caption">Երբ է սկսվում, Ինչ է անում հերթականությամբ, Ուր է գնում արդյունքը։</string>
     <string name="knob_change">Փոխել</string>
     <string name="knob_change_title">Փոփոխություն՝ %1$s</string>
+    <string name="knob_change_unchecked">Չհաջողվեց ստուգել, թե ինչն է փոխվում։ Նորից փորձեք։</string>
     <string name="knob_confirm_with">Հաստատեք՝ %1$s</string>
     <string name="knob_connect_first">Նախ միացրեք այս հավելվածը taf-ի համար, նախքան նրա իրադարձությունը հաստատելը։</string>
     <string name="knob_dial_could_not_read">Կարգավորումները հնարավոր չեղավ կարդալ՝ %1$s</string>
@@ -1964,6 +1967,9 @@
         <item quantity="one">Ակտիվացրեք %1$s փոփոխությունը՝ %2$s</item>
         <item quantity="other">Ակտիվացրեք %1$s փոփոխությունները՝ %2$s</item>
     </plurals>
+    <string name="knob_make_new_instead">Փոխարենը ստեղծել նոր taf</string>
+    <string name="knob_mark_more">Ավելին, քան նախկինում</string>
+    <string name="knob_mark_new">Նոր</string>
     <string name="knob_no_requests">Հարցումներ դեռ չկան։</string>
     <string name="knob_no_stops">, առանց կանգառների</string>
     <string name="knob_not_live">ՍԵՎԱԳԻՐ · V%1$s · ԱԿՏԻՎ ՉԷ</string>

@@ -1,12 +1,15 @@
 {
   "knob.all_services": "Semua layanan",
+  "knob.allowed_same": "Apa yang boleh dilakukannya tidak berubah.",
   "knob.approve_event": "Setujui peristiwa",
   "knob.approve_once": "Ketuk untuk menyetujui sekali",
   "knob.ask_coach_to_change": "Minta Coach mengubah",
   "knob.back_to_why": "‹ Mengapa",
+  "knob.before": "Sebelumnya: {before}",
   "knob.caption": "Kapan dimulai, Apa yang dilakukan berurutan, Ke mana hasil pergi.",
   "knob.change": "Ubah",
   "knob.change_title": "Perubahan pada {taf}",
+  "knob.change_unchecked": "Kami tidak dapat memeriksa apa yang berubah. Coba lagi.",
   "knob.confirm_with": "Konfirmasi dengan {biometry}",
   "knob.connect_first": "Hubungkan aplikasi ini untuk taf sebelum menyetujui peristiwanya.",
   "knob.dial_could_not_read": "Pengaturan tidak dapat dibaca: {why}",
@@ -24,6 +27,9 @@
   "knob.make_live": {
     "other": "Aktifkan {count} perubahan dengan {biometry}"
   },
+  "knob.make_new_instead": "Buat taf baru saja",
+  "knob.mark_more": "Lebih dari sebelumnya",
+  "knob.mark_new": "Baru",
   "knob.no_requests": "Belum ada permintaan.",
   "knob.no_stops": ", tanpa titik berhenti",
   "knob.not_live": "DRAF · V{version} · BELUM AKTIF",

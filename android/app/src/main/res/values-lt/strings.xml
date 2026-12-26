@@ -2073,13 +2073,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF neatsakė taip, kaip tikėtasi. Bandykite dar kartą.</string>
     <string name="kiff_kiff_words_do_not_match">KIFF formuluotė neatitinka jos patikros. Nieko negalima patvirtinti.</string>
     <string name="knob_all_services">Visos paslaugos</string>
+    <string name="knob_allowed_same">Tai, ką jam leidžiama daryti, nesikeičia.</string>
     <string name="knob_approve_event">Patvirtinti įvykį</string>
     <string name="knob_approve_once">Palieskite, kad patvirtintumėte vieną kartą</string>
     <string name="knob_ask_coach_to_change">Paprašyti Coach pakeisti</string>
     <string name="knob_back_to_why">‹ Kodėl</string>
+    <string name="knob_before">Anksčiau: %1$s</string>
     <string name="knob_caption">Kada: kas jį paleidžia. Ką: ką jis daro iš eilės. Kur: kur patenka rezultatas.</string>
     <string name="knob_change">Keisti</string>
     <string name="knob_change_title">Tafo %1$s pakeitimas</string>
+    <string name="knob_change_unchecked">Nepavyko patikrinti, kas keičiasi. Bandykite dar kartą.</string>
     <string name="knob_confirm_with">Patvirtinti: %1$s</string>
     <string name="knob_connect_first">Prieš tvirtindami įvykį, prijunkite šią programėlę šiam taf.</string>
     <string name="knob_dial_could_not_read">Nepavyko perskaityti nustatymų: %1$s</string>
@@ -2100,6 +2103,9 @@
         <item quantity="many">Aktyvuoti %1$s pakeitimų: %2$s</item>
         <item quantity="other">Aktyvuoti %1$s pakeitimų: %2$s</item>
     </plurals>
+    <string name="knob_make_new_instead">Vietoj to sukurti naują taf</string>
+    <string name="knob_mark_more">Daugiau nei anksčiau</string>
+    <string name="knob_mark_new">Nauja</string>
     <string name="knob_no_requests">Prašymų dar nėra.</string>
     <string name="knob_no_stops">, be sustojimų</string>
     <string name="knob_not_live">JUODRAŠTIS · V%1$s · NEAKTYVUS</string>

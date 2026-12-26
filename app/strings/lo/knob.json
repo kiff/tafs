@@ -1,12 +1,15 @@
 {
   "knob.all_services": "ທຸກບໍລິການ",
+  "knob.allowed_same": "ສິ່ງທີ່ມັນໄດ້ຮັບອະນຸຍາດໃຫ້ເຮັດ ບໍ່ປ່ຽນແປງ.",
   "knob.approve_event": "ອະນຸມັດເຫດການ",
   "knob.approve_once": "ແຕະເພື່ອອະນຸມັດຄັ້ງດຽວ",
   "knob.ask_coach_to_change": "ຂໍໃຫ້ Coach ປ່ຽນ",
   "knob.back_to_why": "‹ ເປັນຫຍັງ",
+  "knob.before": "ກ່ອນໜ້າ: {before}",
   "knob.caption": "ເລີ່ມເມື່ອໃດ, ເຮັດຫຍັງຕາມລຳດັບ, ຜົນລັບໄປໃສ.",
   "knob.change": "ປ່ຽນ",
   "knob.change_title": "ການປ່ຽນແປງ {taf}",
+  "knob.change_unchecked": "ພວກເຮົາບໍ່ສາມາດກວດເບິ່ງວ່າຫຍັງປ່ຽນແປງ. ລອງໃໝ່ອີກຄັ້ງ.",
   "knob.confirm_with": "ຢືນຢັນດ້ວຍ {biometry}",
   "knob.connect_first": "ເຊື່ອມຕໍ່ແອັບນີ້ໃຫ້ taf ກ່ອນອະນຸມັດເຫດການຂອງມັນ.",
   "knob.dial_could_not_read": "ບໍ່ສາມາດອ່ານການຕັ້ງຄ່າໄດ້: {why}",
@@ -24,6 +27,9 @@
   "knob.make_live": {
     "other": "ເປີດໃຊ້ {count} ການປ່ຽນແປງດ້ວຍ {biometry}"
   },
+  "knob.make_new_instead": "ສ້າງ taf ໃໝ່ແທນ",
+  "knob.mark_more": "ຫຼາຍກວ່າເກົ່າ",
+  "knob.mark_new": "ໃໝ່",
   "knob.no_requests": "ຍັງບໍ່ມີຄຳຂໍ.",
   "knob.no_stops": ", ບໍ່ມີການຢຸດ",
   "knob.not_live": "ຮ່າງ · V{version} · ຍັງບໍ່ໃຊ້ງານ",

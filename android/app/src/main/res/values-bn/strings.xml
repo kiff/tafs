@@ -1939,13 +1939,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF প্রত্যাশামতো উত্তর দেয়নি। আবার চেষ্টা করুন।</string>
     <string name="kiff_kiff_words_do_not_match">KIFF-এর কথা তার যাচাইয়ের সঙ্গে মেলে না। কিছুই অনুমোদন করা যায় না।</string>
     <string name="knob_all_services">সব সেবা</string>
+    <string name="knob_allowed_same">এটি যা করতে পারে, তা বদলায় না।</string>
     <string name="knob_approve_event">ঘটনা অনুমোদন করুন</string>
     <string name="knob_approve_once">একবার অনুমোদন করতে ট্যাপ করুন</string>
     <string name="knob_ask_coach_to_change">Coach-কে বদলাতে বলুন</string>
     <string name="knob_back_to_why">‹ কেন</string>
+    <string name="knob_before">আগে: %1$s</string>
     <string name="knob_caption">কখন শুরু হয়, ক্রমানুসারে কী করে, ফলাফল কোথায় যায়।</string>
     <string name="knob_change">বদলান</string>
     <string name="knob_change_title">%1$s-এ একটি পরিবর্তন</string>
+    <string name="knob_change_unchecked">কী বদলাচ্ছে তা যাচাই করা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="knob_confirm_with">%1$s দিয়ে নিশ্চিত করুন</string>
     <string name="knob_connect_first">ঘটনা অনুমোদনের আগে taf-এর জন্য এই অ্যাপ সংযুক্ত করুন।</string>
     <string name="knob_dial_could_not_read">সেটিংস পড়া যায়নি: %1$s</string>
@@ -1964,6 +1967,9 @@
         <item quantity="one">%2$s দিয়ে %1$sটি পরিবর্তন চালু করুন</item>
         <item quantity="other">%2$s দিয়ে %1$sটি পরিবর্তন চালু করুন</item>
     </plurals>
+    <string name="knob_make_new_instead">এর বদলে একটি নতুন taf তৈরি করুন</string>
+    <string name="knob_mark_more">আগের চেয়ে বেশি</string>
+    <string name="knob_mark_new">নতুন</string>
     <string name="knob_no_requests">এখনও কোনো অনুরোধ নেই।</string>
     <string name="knob_no_stops">, কোনো বিরতি নেই</string>
     <string name="knob_not_live">খসড়া · V%1$s · চালু নয়</string>

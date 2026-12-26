@@ -2006,13 +2006,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF neatbildēja, kā gaidīts. Mēģini vēlreiz.</string>
     <string name="kiff_kiff_words_do_not_match">KIFF formulējums neatbilst tā pārbaudei. Neko nevar apstiprināt.</string>
     <string name="knob_all_services">Visi pakalpojumi</string>
+    <string name="knob_allowed_same">Tas, ko tam atļauts darīt, nemainās.</string>
     <string name="knob_approve_event">Apstiprināt notikumu</string>
     <string name="knob_approve_once">Pieskaries, lai apstiprinātu vienreiz</string>
     <string name="knob_ask_coach_to_change">Palūgt Coach mainīt</string>
     <string name="knob_back_to_why">‹ Kāpēc</string>
+    <string name="knob_before">Iepriekš: %1$s</string>
     <string name="knob_caption">Kad tas sākas, Ko tas dara pēc kārtas, Kur nonāk rezultāts.</string>
     <string name="knob_change">Mainīt</string>
     <string name="knob_change_title">Izmaiņas: %1$s</string>
+    <string name="knob_change_unchecked">Neizdevās pārbaudīt, kas mainās. Mēģini vēlreiz.</string>
     <string name="knob_confirm_with">Apstiprināt ar %1$s</string>
     <string name="knob_connect_first">Pirms apstiprini tās notikumu, pievieno šo lietotni šim taf.</string>
     <string name="knob_dial_could_not_read">Iestatījumus neizdevās nolasīt: %1$s</string>
@@ -2032,6 +2035,9 @@
         <item quantity="one">Laist darbā %1$s izmaiņu ar %2$s</item>
         <item quantity="other">Laist darbā %1$s izmaiņas ar %2$s</item>
     </plurals>
+    <string name="knob_make_new_instead">Tā vietā izveidot jaunu taf</string>
+    <string name="knob_mark_more">Vairāk nekā iepriekš</string>
+    <string name="knob_mark_new">Jauns</string>
     <string name="knob_no_requests">Vēl nav pieprasījumu.</string>
     <string name="knob_no_stops">, bez pieturām</string>
     <string name="knob_not_live">MELNRAKSTS · V%1$s · NAV DARBĀ</string>

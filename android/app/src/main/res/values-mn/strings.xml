@@ -1939,13 +1939,16 @@
     <string name="kiff_kiff_did_not_answer_expected">KIFF хүлээсэн хэлбэрээр хариулсангүй. Дахин оролдоно уу.</string>
     <string name="kiff_kiff_words_do_not_match">KIFF-ийн үгс өөрсдийн шалгалттай таарахгүй байна. Юу ч зөвшөөрөх боломжгүй.</string>
     <string name="knob_all_services">Бүх үйлчилгээ</string>
+    <string name="knob_allowed_same">Түүний хийж болох зүйл өөрчлөгдөхгүй.</string>
     <string name="knob_approve_event">Үйл явдлыг зөвшөөрөх</string>
     <string name="knob_approve_once">Нэг удаа зөвшөөрөх бол товшино уу</string>
     <string name="knob_ask_coach_to_change">Coach-аас өөрчлөхийг хүсэх</string>
     <string name="knob_back_to_why">‹ Яагаад</string>
+    <string name="knob_before">Өмнө нь: %1$s</string>
     <string name="knob_caption">Хэзээ эхэлдэг, Юу хийдэг дарааллаар, Үр дүн хаашаа очдог.</string>
     <string name="knob_change">Өөрчлөх</string>
     <string name="knob_change_title">Өөрчлөлт: %1$s</string>
+    <string name="knob_change_unchecked">Юу өөрчлөгдөхийг шалгаж чадсангүй. Дахин оролдоно уу.</string>
     <string name="knob_confirm_with">%1$s-ээр баталгаажуулах</string>
     <string name="knob_connect_first">Үйл явдлыг зөвшөөрөхөөс өмнө энэ аппыг taf-д холбоно уу.</string>
     <string name="knob_dial_could_not_read">Тохиргоог уншиж чадсангүй: %1$s</string>
@@ -1964,6 +1967,9 @@
         <item quantity="one">%1$s өөрчлөлтийг %2$s-ээр идэвхжүүлэх</item>
         <item quantity="other">%1$s өөрчлөлтийг %2$s-ээр идэвхжүүлэх</item>
     </plurals>
+    <string name="knob_make_new_instead">Оронд нь шинэ taf үүсгэх</string>
+    <string name="knob_mark_more">Өмнөхөөс их</string>
+    <string name="knob_mark_new">Шинэ</string>
     <string name="knob_no_requests">Одоогоор хүсэлт алга.</string>
     <string name="knob_no_stops">, зогсолтгүй</string>
     <string name="knob_not_live">НООРОГ · V%1$s · ИДЭВХГҮЙ</string>
