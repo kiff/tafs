@@ -12315,31 +12315,53 @@ final class AppModel: ObservableObject {
         setupThread.messages.contains { $0.from == .owner && $0.at > at }
     }
 
+    /// How long a late Decline waits for its reads, as Linux's (`REFUSAL_READS_FOR`): past it, what's known by then decides,
+    /// and the no goes as it does today.
+    static let lateNoReadsFor: TimeInterval = 4
+
+    /// Waits at most `seconds` for `work`: true when it finished in time. The work itself goes on after that; only the wait ends.
+    static func waitAtMost(_ seconds: TimeInterval, _ work: @escaping @MainActor () async -> Void) async -> Bool {
+        final class Once { var k: CheckedContinuation<Bool, Never>?; func resume(_ v: Bool) { k?.resume(returning: v); k = nil } }
+        return await withCheckedContinuation { (k: CheckedContinuation<Bool, Never>) in
+            let once = Once()
+            once.k = k
+            Task { @MainActor in await work(); once.resume(true) }
+            Task { @MainActor in try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)); once.resume(false) }
+        }
+    }
+
     /// A no pressed on a card, read first: in the seconds between a yes on the phone and the chat's word of it, no no goes beside
     /// it. The card is taken at the tap (a second tap sends nothing), and the no goes only to the conversation and account it was
     /// pressed in. The chat's answer counts once there is one: a yes that stands sends nothing, one that failed still takes the
-    /// no; a card Coach drew again since takes none. Only while the chat has no answer does KIFF's draft speak: `confirming`,
-    /// `confirmed` or `claimed`, no no. Where neither can be read, the no goes as it does today.
+    /// no; a card Coach drew again since takes none. Only while the chat has no answer does KIFF's draft speak, read afresh:
+    /// `confirming`, `confirmed` or `claimed`, no no. The reads wait `lateNoReadsFor` at most; where they can't be had by then,
+    /// the no goes as it does today.
     func declineUnlessAnswered(_ component: SetupComponent) async {
         let ref = cardRef(component.id)
         guard !answered.contains(ref) else { return }
         answered.insert(ref)
         let account = accountGeneration, conversation = setupConversationGeneration, chat = setupChat
+        // A chat chosen by the read itself (none was known at the tap: Coach opens on its newest) is the same conversation.
+        func same() -> Bool { account == accountGeneration && conversation == setupConversationGeneration && (chat == nil || chat == setupChat) }
         // A card that only connects an app has no draft to ask: its grant, unconnected at the tap and connected after the read,
         // says the yes was given meanwhile.
         let connectedAtTap = component.grant.flatMap { g in grants.first { $0.id == g }?.connected } ?? false
-        // A chat chosen by the read itself (none was known at the tap: Coach opens on its newest) is the same conversation.
-        func same() -> Bool { account == accountGeneration && conversation == setupConversationGeneration && (chat == nil || chat == setupChat) }
-        await loadSetupThread()
-        // The thread reads planque's grants only in a card's first minute: a card with no draft has them read here.
-        if component.grant != nil, component.draft == nil, setupThread.answer(to: component.id) == nil { await refreshConnections() }
+        final class Read { var draft = false }
+        let read = Read()
+        _ = await Self.waitAtMost(Self.lateNoReadsFor) { [self] in
+            await loadSetupThread()
+            guard setupThread.answer(to: component.id) == nil else { return }
+            // The thread reads planque's grants only in a card's first minute: a card with no draft has them read here.
+            if component.grant != nil, component.draft == nil { await refreshConnections() }
+            if let id = component.draft { read.draft = await readCardDraft(id) }
+        }
         guard same(), !setupThread.replaced(component.id) else { answered.remove(ref); return }
         if let a = setupThread.answer(to: component.id) {
             guard a.failed else { answered.remove(ref); return }
         } else if !connectedAtTap, let g = component.grant, grants.first(where: { $0.id == g })?.connected == true {
             answered.remove(ref)
             return
-        } else if let id = component.draft, await readCardDraft(id),
+        } else if read.draft, let id = component.draft,
                   setupDrafts[id]?.signed == true || setupDrafts[id]?.status == "confirming" {
             answered.remove(ref)
             return

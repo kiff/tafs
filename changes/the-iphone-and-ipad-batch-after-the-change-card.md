@@ -1,0 +1,1 @@
+- **iPhone, iPad and the Mac App Store app: a late Decline waits four seconds at most for what it reads first,** then goes on what's known, as on Linux, so a no never waits as long as a slow network does. ([docs/chat.md](../docs/chat.md))

@@ -2674,6 +2674,17 @@ final class SetupTests: XCTestCase {
         XCTAssertEqual(sent, 1, "nothing said anywhere: the no goes, once")
     }
 
+    /// A late Decline waits four seconds at most for its reads, as Linux's: past that, what's known decides, and the reads go on.
+    func testALateDeclineWaitsForItsReadsFourSecondsAtMost() async {
+        XCTAssertEqual(AppModel.lateNoReadsFor, 4)
+        let start = Date()
+        let slow = await AppModel.waitAtMost(0.05) { try? await Task.sleep(nanoseconds: 2_000_000_000) }
+        XCTAssertFalse(slow, "the wait ends before the work does")
+        XCTAssertLessThan(Date().timeIntervalSince(start), 1.5)
+        let quick = await AppModel.waitAtMost(1) {}
+        XCTAssertTrue(quick, "work done in time says so")
+    }
+
     /// A card that only connects an app has no draft to ask: its grant unconnected at the tap and connected after the read says
     /// the yes was given on the phone meanwhile, and no no goes; one still unconnected takes it.
     func testALateDeclineOnAConnectCardReadsItsGrant() async throws {
