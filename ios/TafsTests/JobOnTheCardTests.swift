@@ -32,7 +32,8 @@ final class JobOnTheCardTests: XCTestCase {
         XCTAssertFalse(older.jobUnshown)
         XCTAssertEqual(try draft(#","card_title":"Card for Deliveries""#).shownTitle, "Card for Deliveries", "with no job, KIFF's title as it is")
 
-        let nothing = try draft(",\"job\":\"\\u200b\"")
+        // A soft hyphen draws nothing and isn't white space: a zero-width space is, to Foundation, so it reads as no job at all.
+        let nothing = try draft(",\"job\":\"\\u00ad\"")
         XCTAssertTrue(nothing.jobUnshown, "neither KIFF's title nor the job draws: no Approve")
 
         let before = try draft("")
