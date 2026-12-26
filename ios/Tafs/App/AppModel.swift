@@ -9963,7 +9963,7 @@ final class AppModel: ObservableObject {
             guard let before = old[id], before.version != now.version, before.cards != now.cards else { continue }
             draftChangeStamp += 1
             let stamp = draftChangeStamp
-            draftsChanged[id] = stamp
+            _ = stamp
             Task { @MainActor [weak self] in
                 try? await Task.sleep(nanoseconds: UInt64(Self.draftChangedHold * 1_000_000_000))
                 if self?.draftsChanged[id] == stamp { self?.draftsChanged[id] = nil }
