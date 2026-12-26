@@ -1095,6 +1095,7 @@ export const et: Words = {
   cal_halted: "Peatatud: midagi ei käivitu, kuni see jätkub",
   cal_to_come: (n: number, more: boolean) => `${n} tulemas${more ? " ja veel" : ""}`,
   cal_nothing: "Nendel päevadel pole midagi ajastatud",
+  cal_unread: (names: string) => `${names}: aegu ei saanud praegu lugeda`,
   cal_follow_up: "Kontrollib uuesti, nagu ta endale seadis",
   trial_label: "Prooviversioon",
   practice_label: "Proovikäivitus",

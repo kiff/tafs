@@ -1,0 +1,119 @@
+{
+  "about": "What every app does when it's told to slow down: a 429 with no code and no words of tafs cloud's, as a limit by caller in front of it answers (it can carry a page of its own, which is never shown). `reads`: each answer in turn, what the app says, and the seconds until it asks that look again by itself. `wait` is the wait before the chance: the app adds up to `chance_up_to` of it, drawn anew each time, so many apps told at the same second don't come back at the same second; the longest is `wait_at_most`, before the chance. An answer that arrives sets the wait back to the first. `retry_after` is the answer's Retry-After in seconds, and it wins where it's longer. The app says `says` (app/strings, error), keeps what's on the screen and what was typed, and asks one look once, never several side by side. `acts`: a send, a yes or any other change is never sent again by itself; its button comes back. `not_this`: a 429 with a code or with words keeps its own meaning. By hand; each app's own runner reads it from its pin.",
+  "says": "error.busy",
+  "wait_first": 10,
+  "wait_at_most": 120,
+  "chance_up_to": 0.5,
+  "reads": [
+    {
+      "name": "each busy answer in a row waits twice as long, to two minutes at most",
+      "answers": [
+        {
+          "status": 429,
+          "wait": 10
+        },
+        {
+          "status": 429,
+          "wait": 20
+        },
+        {
+          "status": 429,
+          "wait": 40
+        },
+        {
+          "status": 429,
+          "wait": 80
+        },
+        {
+          "status": 429,
+          "wait": 120
+        },
+        {
+          "status": 429,
+          "wait": 120
+        }
+      ]
+    },
+    {
+      "name": "an answer sets the wait back to the first",
+      "answers": [
+        {
+          "status": 429,
+          "wait": 10
+        },
+        {
+          "status": 429,
+          "wait": 20
+        },
+        {
+          "status": 200
+        },
+        {
+          "status": 429,
+          "wait": 10
+        }
+      ]
+    },
+    {
+      "name": "a longer Retry-After wins, and a shorter one doesn't",
+      "answers": [
+        {
+          "status": 429,
+          "retry_after": 300,
+          "wait": 300
+        },
+        {
+          "status": 429,
+          "retry_after": 1,
+          "wait": 20
+        }
+      ]
+    },
+    {
+      "name": "a page in the answer is never shown",
+      "answers": [
+        {
+          "status": 429,
+          "body": "<html><body>Request blocked</body></html>",
+          "wait": 10
+        }
+      ]
+    }
+  ],
+  "acts": [
+    {
+      "name": "a message",
+      "method": "POST",
+      "path": "/v1/tafs/{taf}/messages",
+      "status": 429,
+      "sent_again": false,
+      "typed_kept": true,
+      "button_back": true
+    },
+    {
+      "name": "a yes",
+      "method": "POST",
+      "path": "/v1/tafs/{taf}/versions/{version}/live",
+      "status": 429,
+      "sent_again": false,
+      "button_back": true
+    }
+  ],
+  "not_this": [
+    {
+      "name": "KIFF's answer with a code",
+      "status": 429,
+      "body": {
+        "code": "asks_stale"
+      }
+    },
+    {
+      "name": "tafs cloud's own, with its words and its code",
+      "status": 429,
+      "body": {
+        "error": "Too many previews in a minute. Wait a moment, then try again.",
+        "code": "brand_preview_rate"
+      }
+    }
+  ]
+}

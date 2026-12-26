@@ -1103,6 +1103,7 @@ export const ja: Words = {
   cal_halted: "遮断中：再開するまで何も実行されません",
   cal_to_come: (n: number, more: boolean) => `今後${n}件${more ? "、さらにあり" : ""}`,
   cal_nothing: "この期間の予定はありません",
+  cal_unread: (names: string) => `${names}：現在、予定を読み込めませんでした`,
   cal_follow_up: "自分で設定したとおりに再チェックします",
   trial_label: "試用",
   practice_label: "練習実行",

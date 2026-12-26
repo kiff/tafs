@@ -686,8 +686,8 @@ export interface Schedule {
   tenant?: string;
   id: string;
   agent: string;
-  /** Five-field cron, read in time_zone (IANA; empty is UTC). */
-  cron: string;
+  /** Five-field cron, read in time_zone (IANA; empty is UTC). A schedule for one date has none, and kiff/agents leaves the field out. */
+  cron?: string;
   time_zone?: string;
   input: string;
   enabled: boolean;

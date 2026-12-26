@@ -1095,6 +1095,7 @@ export const th: Words = {
   cal_halted: "หยุดอยู่: ไม่มีอะไรทำงานจนกว่าจะเปิดต่อ",
   cal_to_come: (n: number, more: boolean) => `อีก ${n}${more ? " และมากกว่านั้น" : ""}`,
   cal_nothing: "ไม่มีอะไรกำหนดไว้ในวันเหล่านี้",
+  cal_unread: (names: string) => `${names}: ตอนนี้อ่านเวลาไม่ได้`,
   cal_follow_up: "ตรวจอีกครั้งตามที่มันตั้งไว้เอง",
   trial_label: "ทดลอง",
   practice_label: "รอบฝึกซ้อม",

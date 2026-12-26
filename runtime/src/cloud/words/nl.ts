@@ -1101,6 +1101,7 @@ export const nl: Words = {
   cal_halted: "Stilgezet: er draait niets tot het hervat wordt",
   cal_to_come: (n, more) => `${n} gepland${more ? ", en meer" : ""}`,
   cal_nothing: "Niets gepland in deze dagen",
+  cal_unread: (names) => `${names}: de tijden konden nu niet worden gelezen`,
   cal_follow_up: "Controleert opnieuw, zoals het zelf instelde",
   trial_label: "Proef",
   practice_label: "Proefdraai",

@@ -1095,6 +1095,7 @@ export const sl: Words = {
   cal_halted: "Ustavljeno: nič ne teče, dokler ni nadaljevano",
   cal_to_come: (n: number, more: boolean) => `Še ${n}${more ? " in več" : ""}`,
   cal_nothing: "V teh dneh ni nič načrtovano",
+  cal_unread: (names: string) => `${names}: ur zdaj ni bilo mogoče prebrati`,
   cal_follow_up: "Znova preveri, kot si je sam določil",
   trial_label: "Preizkus",
   practice_label: "Poskusni zagon",

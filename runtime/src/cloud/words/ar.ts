@@ -1109,6 +1109,7 @@ export const ar: Partial<Words> = {
   cal_halted: "موقوف: لا يعمل أي شيء حتى يُستأنف",
   cal_to_come: (n, more) => `${n} قادمة${more ? "، وأكثر" : ""}`,
   cal_nothing: "لا شيء مجدول في هذه الأيام",
+  cal_unread: (names) => `${names}: تعذّرت قراءة المواعيد الآن`,
   cal_follow_up: "يتحقق مرة أخرى، كما حدّد لنفسه",
   trial_label: "تجربة",
   practice_label: "تشغيل تدريبي",

@@ -1095,6 +1095,7 @@ export const lt: Words = {
   cal_halted: "Sustabdyta: nieko nevyksta, kol neatnaujinta",
   cal_to_come: (n: number, more: boolean) => `Dar ${n}${more ? " ir daugiau" : ""}`,
   cal_nothing: "Šiomis dienomis nieko nesuplanuota",
+  cal_unread: (names: string) => `${names}: laikų šiuo metu nepavyko perskaityti`,
   cal_follow_up: "Tikrina dar kartą, kaip pats nusistatė",
   trial_label: "Bandomoji versija",
   practice_label: "Bandomasis paleidimas",

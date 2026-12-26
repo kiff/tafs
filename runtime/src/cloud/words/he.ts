@@ -1107,6 +1107,7 @@ export const he: Partial<Words> = {
   cal_halted: "מושבת: שום דבר לא רץ עד שיחודש",
   cal_to_come: (n, more) => `${n} בהמשך${more ? ", ועוד" : ""}`,
   cal_nothing: "שום דבר לא מתוזמן בימים האלה",
+  cal_unread: (names) => `${names}: לא ניתן היה לקרוא עכשיו את הזמנים`,
   cal_follow_up: "בודק שוב, כפי שקבע לעצמו",
   trial_label: "ניסיון",
   practice_label: "הרצת תרגול",

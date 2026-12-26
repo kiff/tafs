@@ -1095,6 +1095,7 @@ export const hu: Words = {
   cal_halted: "Leállítva: semmi sem fut, amíg újra nem engedélyezed",
   cal_to_come: (n: number, more: boolean) => `Még ${n}${more ? " és több" : ""}`,
   cal_nothing: "Ezeken a napokon nincs semmi ütemezve",
+  cal_unread: (names: string) => `${names}: az időpontokat most nem sikerült beolvasni`,
   cal_follow_up: "Újra ellenőriz, ahogy magának beállította",
   trial_label: "Próba",
   practice_label: "Próbafuttatás",

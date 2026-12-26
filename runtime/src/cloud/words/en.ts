@@ -1251,6 +1251,7 @@ export const en = {
   cal_halted: "Halted: nothing runs until it's resumed",
   cal_to_come: (n: number, more: boolean) => `${n} to come${more ? ", and more" : ""}`,
   cal_nothing: "Nothing scheduled in these days",
+  cal_unread: (names: string) => `${names}: the times couldn't be read just now`,
   cal_follow_up: "Checks again, as it set itself",
   // A trial, a taf's runs page, and the account's time zone.
   trial_label: "Trial",

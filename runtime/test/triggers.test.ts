@@ -91,7 +91,7 @@ describe("a schedule read back as the dial's form", () => {
 
   it("a once time is read in the account's zone", () => {
     const at = instantIn("2026-11-05T09:00", "Europe/Paris");
-    expect(triggerOf({ cron: "", kind: "once", at }, "Europe/Paris")).toEqual({ kind: "schedule", form: "once", date: "2026-11-05T09:00" });
+    expect(triggerOf({ kind: "once", at }, "Europe/Paris")).toEqual({ kind: "schedule", form: "once", date: "2026-11-05T09:00" });
   });
 
   it("says a once time's day as people write it in each language, with its year only when it isn't this one", () => {

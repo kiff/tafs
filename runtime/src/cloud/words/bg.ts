@@ -1095,6 +1095,7 @@ export const bg: Words = {
   cal_halted: "Спрян: нищо не работи, докато не бъде възобновен",
   cal_to_come: (n: number, more: boolean) => `Още ${n}${more ? " и повече" : ""}`,
   cal_nothing: "През тези дни няма нищо планирано",
+  cal_unread: (names: string) => `${names}: часовете не можаха да бъдат прочетени сега`,
   cal_follow_up: "Проверява отново, както сам си е задал",
   trial_label: "Проба",
   practice_label: "Пробно изпълнение",

@@ -1095,6 +1095,7 @@ export const ro: Words = {
   cal_halted: "Oprit: nimic nu rulează până nu este reluat",
   cal_to_come: (n: number, more: boolean) => `Încă ${n}${more ? " și mai multe" : ""}`,
   cal_nothing: "Nimic programat în aceste zile",
+  cal_unread: (names: string) => `${names}: orele nu au putut fi citite acum`,
   cal_follow_up: "Verifică din nou, cum și-a setat singur",
   trial_label: "Probă",
   practice_label: "Rulare de probă",

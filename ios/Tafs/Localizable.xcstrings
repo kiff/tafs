@@ -388291,259 +388291,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "قرص الباب"
+            "value": "الأبواب"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qapı çeviricisi"
+            "value": "Qapılar"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скала на вратите"
+            "value": "Врати"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "দরজার ডায়াল"
+            "value": "দরজা"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Selector de portes"
+            "value": "Portes"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Číselník dveří"
+            "value": "Dveře"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Türrad"
+            "value": "Türen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Door dial"
+            "value": "Doors"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rueda de puertas"
+            "value": "Puertas"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uste valikuketas"
+            "value": "Uksed"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Molette des portes"
+            "value": "Portes"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "חוגת הדלתות"
+            "value": "דלתות"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "द्वार डायल"
+            "value": "दरवाज़े"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Brojčanik vrata"
+            "value": "Vrata"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajtótárcsa"
+            "value": "Ajtók"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Դռների թվատախտակ"
+            "value": "Դռներ"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dial pintu"
+            "value": "Pintu"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quadrante delle porte"
+            "value": "Porte"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "窓口ダイヤル"
+            "value": "ドア"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "კარების ციფერბლატი"
+            "value": "კარები"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ឧបករណ៍ជ្រើសទ្វារ"
+            "value": "ទ្វារ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "창구 다이얼"
+            "value": "문"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ແປ້ນໝຸນປະຕູ"
+            "value": "ປະຕູ"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Durų ratukas"
+            "value": "Durys"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Durvju ripa"
+            "value": "Durvis"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Селектор за врати"
+            "value": "Врати"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Хаалганы товчлуур"
+            "value": "Хаалга"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "ढोका डायल"
+            "value": "ढोकाहरू"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deurenknop"
+            "value": "Deuren"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pokrętło drzwi"
+            "value": "Drzwi"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seletor de portas"
+            "value": "Portas"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seletor de portas"
+            "value": "Portas"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cadranul ușilor"
+            "value": "Uși"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Číselník dverí"
+            "value": "Dvere"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Številčnica vrat"
+            "value": "Vrata"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cilësimi i portave"
+            "value": "Dyert"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Brojčanik vrata"
+            "value": "Vrata"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ปุ่มหมุนประตู"
+            "value": "ประตู"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gapy tekeri"
+            "value": "Gapylar"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kapı kadranı"
+            "value": "Kapılar"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "دروازے کا ڈائل"
+            "value": "دروازے"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Núm xoay cửa"
+            "value": "Cửa"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "門旋鈕"
+            "value": "門"
           }
         }
       }
@@ -479836,6 +479836,269 @@
         }
       }
     },
+    "knob.allowed_same": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما يُسمح له بفعله لا يتغيّر."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onun edə biləcəkləri dəyişmir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Каквото му е позволено, не се променя."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এটি যা করতে পারে, তা বদলায় না।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El que pot fer no canvia."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Co smí dělat, se nemění."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was er darf, ändert sich nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What it's allowed to do doesn't change."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que puede hacer no cambia."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See, mida tal on lubatud teha, ei muutu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qu'il a le droit de faire ne change pas."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מה שמותר לו לעשות לא משתנה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसे जो करने की अनुमति है, वह नहीं बदलता।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ono što smije raditi ne mijenja se."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amit tehet, az nem változik."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այն, ինչ նրան թույլատրված է անել, չի փոխվում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apa yang boleh dilakukannya tidak berubah."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciò che può fare non cambia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可されている操作は変わりません。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "რისი გაკეთებაც მას შეუძლია, არ იცვლება."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "អ្វីដែលវាត្រូវបានអនុញ្ញាតឱ្យធ្វើ មិនផ្លាស់ប្ដូរទេ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할 수 있는 일은 바뀌지 않습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ສິ່ງທີ່ມັນໄດ້ຮັບອະນຸຍາດໃຫ້ເຮັດ ບໍ່ປ່ຽນແປງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tai, ką jam leidžiama daryti, nesikeičia."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tas, ko tam atļauts darīt, nemainās."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Она што смее да го прави не се менува."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Түүний хийж болох зүйл өөрчлөгдөхгүй."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यसलाई गर्न दिइएको कुरा बदलिँदैन।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat hij mag doen, verandert niet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To, co może robić, się nie zmienia."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que pode fazer não muda."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que pode fazer não muda."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce are voie să facă nu se schimbă."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čo smie robiť, sa nemení."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kar sme početi, se ne spremeni."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajo që i lejohet të bëjë nuk ndryshon."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ono što sme da radi se ne menja."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สิ่งที่ได้รับอนุญาตให้ทำไม่เปลี่ยน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onuň edip biljek zatlary üýtgemeýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yapmasına izin verilenler değişmiyor."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسے جو کرنے کی اجازت ہے، وہ نہیں بدلتا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Những gì nó được phép làm không thay đổi."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它被允許做的事不變。"
+          }
+        }
+      }
+    },
     "knob.approve_event": {
       "extractionState": "manual",
       "localizations": {
@@ -480888,6 +481151,269 @@
         }
       }
     },
+    "knob.before": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سابقًا: %1$@"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Əvvəl: %1$@"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Преди: %1$@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আগে: %1$@"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abans: %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dříve: %1$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorher: %1$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before: %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes: %1$@"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enne: %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant : %1$@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קודם: %1$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पहले: %1$@"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prije: %1$@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korábban: %1$@"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Նախկինում՝ %1$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sebelumnya: %1$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima: %1$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以前：%1$@"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ადრე: %1$@"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "មុន៖ %1$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전: %1$@"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ກ່ອນໜ້າ: %1$@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anksčiau: %1$@"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iepriekš: %1$@"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Претходно: %1$@"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өмнө нь: %1$@"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पहिले: %1$@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eerst: %1$@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wcześniej: %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes: %1$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes: %1$@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Înainte: %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Predtým: %1$@"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prej: %1$@"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Më parë: %1$@"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pre: %1$@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ก่อนหน้า: %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öň: %1$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önce: %1$@"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پہلے: %1$@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trước đây: %1$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之前：%1$@"
+          }
+        }
+      }
+    },
     "knob.caption": {
       "extractionState": "manual",
       "localizations": {
@@ -481410,6 +481936,532 @@
           "stringUnit": {
             "state": "translated",
             "value": "變更"
+          }
+        }
+      }
+    },
+    "knob.change_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيير على %1$@"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ üçün dəyişiklik"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Промяна в %1$@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-এ একটি পরিবর্তন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un canvi a %1$@"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Změna tafu %1$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Änderung an %1$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A change to %1$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cambio en %1$@"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muudatus: %1$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une modification de %1$@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שינוי ב-%1$@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ में एक बदलाव"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Promjena tafa %1$@"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Változás: %1$@"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Փոփոխություն՝ %1$@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perubahan pada %1$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una modifica a %1$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@への変更"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ცვლილება: %1$@"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ការផ្លាស់ប្ដូរលើ %1$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 변경"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ການປ່ຽນແປງ %1$@"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tafo %1$@ pakeitimas"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izmaiņas: %1$@"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Промена на %1$@"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өөрчлөлт: %1$@"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ मा एउटा परिवर्तन"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een wijziging in %1$@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmiana tafu %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma alteração a %1$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma alteração a %1$@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O modificare la %1$@"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmena tafu %1$@"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprememba tafa %1$@"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Një ndryshim në %1$@"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Promena tafa %1$@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การเปลี่ยนแปลง %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Üýtgeşme: %1$@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Değişiklik: %1$@"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ میں ایک تبدیلی"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Một thay đổi cho %1$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 的變更"
+          }
+        }
+      }
+    },
+    "knob.change_unchecked": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر التحقق مما يتغيّر. حاول مرة أخرى."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nəyin dəyişdiyini yoxlaya bilmədik. Yenidən cəhd edin."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не успяхме да проверим какво се променя. Опитайте отново."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কী বদলাচ্ছে তা যাচাই করা যায়নি। আবার চেষ্টা করুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hem pogut comprovar què canvia. Torna-ho a provar."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepodařilo se ověřit, co se mění. Zkuste to znovu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir konnten nicht prüfen, was sich ändert. Versuch es noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn't check what changes. Try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pudimos comprobar qué cambia. Inténtalo de nuevo."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Me ei saanud kontrollida, mis muutub. Proovi uuesti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous n'avons pas pu vérifier ce qui change. Réessayez."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה לבדוק מה משתנה. יש לנסות שוב."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह जाँचा नहीं जा सका कि क्या बदलता है। फिर से कोशिश करें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nismo mogli provjeriti što se mijenja. Pokušajte ponovno."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nem sikerült ellenőrizni, mi változik. Próbáld újra."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Չհաջողվեց ստուգել, թե ինչն է փոխվում։ Նորից փորձեք։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kami tidak dapat memeriksa apa yang berubah. Coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile verificare cosa cambia. Riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "何が変わるかを確認できませんでした。もう一度お試しください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ვერ შევამოწმეთ, რა იცვლება. სცადეთ ხელახლა."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "យើងមិនអាចពិនិត្យថាអ្វីផ្លាស់ប្ដូរបានទេ។ សូមព្យាយាមម្ដងទៀត។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "무엇이 바뀌는지 확인할 수 없습니다. 다시 시도하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ພວກເຮົາບໍ່ສາມາດກວດເບິ່ງວ່າຫຍັງປ່ຽນແປງ. ລອງໃໝ່ອີກຄັ້ງ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepavyko patikrinti, kas keičiasi. Bandykite dar kartą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neizdevās pārbaudīt, kas mainās. Mēģini vēlreiz."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не можевме да провериме што се менува. Обидете се повторно."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Юу өөрчлөгдөхийг шалгаж чадсангүй. Дахин оролдоно уу."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "के बदलिन्छ भनेर जाँच्न सकिएन। फेरि प्रयास गर्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We konden niet nagaan wat er verandert. Probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się sprawdzić, co się zmienia. Spróbuj ponownie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível verificar o que muda. Tente de novo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível verificar o que muda. Tente de novo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu am putut verifica ce se schimbă. Încercați din nou."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepodarilo sa overiť, čo sa mení. Skúste to znova."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nismo mogli preveriti, kaj se spremeni. Poskusite znova."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuk mundëm të kontrollonim çfarë ndryshon. Provoni sërish."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nismo mogli da proverimo šta se menja. Pokušajte ponovo."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตรวจสอบไม่ได้ว่ามีอะไรเปลี่ยน ลองอีกครั้ง"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Näme üýtgeýändigini barlap bilmedik. Täzeden synanyşyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neyin değiştiğini kontrol edemedik. Yeniden deneyin."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ جانچا نہیں جا سکا کہ کیا بدلتا ہے۔ دوبارہ کوشش کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không kiểm tra được những gì thay đổi. Hãy thử lại."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法確認有哪些變更。請再試一次。"
           }
         }
       }
@@ -481946,259 +482998,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّرت قراءة القرص: %1$@"
+            "value": "تعذّرت قراءة الإعدادات: %1$@"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çevirici oxuna bilmədi: %1$@"
+            "value": "Ayarları oxumaq mümkün olmadı: %1$@"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скалата не можа да бъде прочетена: %1$@"
+            "value": "Настройките не можаха да бъдат прочетени: %1$@"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "ডায়াল পড়া যায়নি: %1$@"
+            "value": "সেটিংস পড়া যায়নি: %1$@"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "No s'ha pogut llegir el selector: %1$@"
+            "value": "No s'han pogut llegir els ajustos: %1$@"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Číselník se nepodařilo načíst: %1$@"
+            "value": "Nastavení se nepodařilo přečíst: %1$@"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Rad konnte nicht gelesen werden: %1$@"
+            "value": "Die Einstellungen konnten nicht gelesen werden: %1$@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The dial couldn't be read: %1$@"
+            "value": "The settings couldn't be read: %1$@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo leer la rueda: %1$@"
+            "value": "No se pudieron leer los ajustes: %1$@"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Valikukettat ei õnnestunud lugeda: %1$@"
+            "value": "Seadeid ei õnnestunud lugeda: %1$@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La molette n'a pas pu être lue : %1$@"
+            "value": "Les réglages n'ont pas pu être lus : %1$@"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "לא ניתן היה לקרוא את החוגה: %1$@"
+            "value": "לא ניתן היה לקרוא את ההגדרות: %1$@"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "डायल पढ़ा नहीं जा सका: %1$@"
+            "value": "सेटिंग पढ़ी नहीं जा सकीं: %1$@"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Brojčanik nije bilo moguće pročitati: %1$@"
+            "value": "Postavke se nisu mogle pročitati: %1$@"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A tárcsát nem sikerült beolvasni: %1$@"
+            "value": "A beállításokat nem sikerült beolvasni: %1$@"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Թվատախտակը չկարողացավ կարդացվել՝ %1$@"
+            "value": "Կարգավորումները հնարավոր չեղավ կարդալ՝ %1$@"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dial tidak dapat dibaca: %1$@"
+            "value": "Pengaturan tidak dapat dibaca: %1$@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non è stato possibile leggere il quadrante: %1$@"
+            "value": "Non è stato possibile leggere le impostazioni: %1$@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ダイヤルを読み込めませんでした：%1$@"
+            "value": "設定を読み込めませんでした：%1$@"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ციფერბლატი ვერ წაიკითხა: %1$@"
+            "value": "პარამეტრების წაკითხვა ვერ მოხერხდა: %1$@"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "មិនអាចអានកុងតាក់បានទេ៖ %1$@"
+            "value": "មិនអាចអានការកំណត់បានទេ៖ %1$@"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "다이얼을 읽지 못했습니다: %1$@"
+            "value": "설정을 읽을 수 없습니다: %1$@"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ອ່ານປຸ່ມໝຸນບໍ່ໄດ້: %1$@"
+            "value": "ບໍ່ສາມາດອ່ານການຕັ້ງຄ່າໄດ້: %1$@"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nepavyko nuskaityti ratuko: %1$@"
+            "value": "Nepavyko perskaityti nustatymų: %1$@"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ripu nevarēja nolasīt: %1$@"
+            "value": "Iestatījumus neizdevās nolasīt: %1$@"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Селекторот не можеше да се прочита: %1$@"
+            "value": "Поставките не можеа да се прочитаат: %1$@"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Товчлуурыг уншиж чадсангүй: %1$@"
+            "value": "Тохиргоог уншиж чадсангүй: %1$@"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "डायल पढ्न सकिएन: %1$@"
+            "value": "सेटिङहरू पढ्न सकिएन: %1$@"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De draaiknop kon niet worden gelezen: %1$@"
+            "value": "De instellingen konden niet worden gelezen: %1$@"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nie udało się odczytać pokrętła: %1$@"
+            "value": "Nie udało się odczytać ustawień: %1$@"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não foi possível ler o seletor: %1$@"
+            "value": "Não foi possível ler as definições: %1$@"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não foi possível ler o seletor: %1$@"
+            "value": "Não foi possível ler as definições: %1$@"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cadranul nu a putut fi citit: %1$@"
+            "value": "Setările nu au putut fi citite: %1$@"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Číselník sa nepodarilo načítať: %1$@"
+            "value": "Nastavenia sa nepodarilo prečítať: %1$@"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Številčnice ni bilo mogoče prebrati: %1$@"
+            "value": "Nastavitev ni bilo mogoče prebrati: %1$@"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cilësimi nuk u lexua dot: %1$@"
+            "value": "Cilësimet nuk mund të lexoheshin: %1$@"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Brojčanik nije bilo moguće pročitati: %1$@"
+            "value": "Podešavanja nisu mogla da se pročitaju: %1$@"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "อ่านปุ่มหมุนไม่ได้: %1$@"
+            "value": "อ่านการตั้งค่าไม่ได้: %1$@"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tekeri okap bolmady: %1$@"
+            "value": "Sazlamalary okap bolmady: %1$@"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kadran okunamadı: %1$@"
+            "value": "Ayarlar okunamadı: %1$@"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "ڈائل پڑھا نہیں جا سکا: %1$@"
+            "value": "سیٹنگز پڑھی نہیں جا سکیں: %1$@"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không thể đọc núm xoay: %1$@"
+            "value": "Không đọc được phần cài đặt: %1$@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "無法讀取旋鈕：%1$@"
+            "value": "無法讀取設定：%1$@"
           }
         }
       }
@@ -482209,259 +483261,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يتغير القرص: %1$@"
+            "value": "لم تتغيّر الإعدادات: %1$@"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çevirici dəyişmədi: %1$@"
+            "value": "Ayarlar dəyişmədi: %1$@"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скалата не се промени: %1$@"
+            "value": "Настройките не се промениха: %1$@"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "ডায়াল বদলায়নি: %1$@"
+            "value": "সেটিংস বদলায়নি: %1$@"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "El selector no ha canviat: %1$@"
+            "value": "Els ajustos no han canviat: %1$@"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Číselník se nezměnil: %1$@"
+            "value": "Nastavení se nezměnilo: %1$@"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Rad hat sich nicht geändert: %1$@"
+            "value": "Die Einstellungen haben sich nicht geändert: %1$@"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The dial didn't change: %1$@"
+            "value": "The settings didn't change: %1$@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La rueda no cambió: %1$@"
+            "value": "Los ajustes no cambiaron: %1$@"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Valikuketas ei muutunud: %1$@"
+            "value": "Seaded ei muutunud: %1$@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La molette n'a pas changé : %1$@"
+            "value": "Les réglages n'ont pas changé : %1$@"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "החוגה לא השתנתה: %1$@"
+            "value": "ההגדרות לא השתנו: %1$@"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "डायल नहीं बदला: %1$@"
+            "value": "सेटिंग नहीं बदलीं: %1$@"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Brojčanik se nije promijenio: %1$@"
+            "value": "Postavke se nisu promijenile: %1$@"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A tárcsa nem változott: %1$@"
+            "value": "A beállítások nem változtak: %1$@"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Թվատախտակը չփոխվեց՝ %1$@"
+            "value": "Կարգավորումները չփոխվեցին՝ %1$@"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dial tidak berubah: %1$@"
+            "value": "Pengaturan tidak berubah: %1$@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il quadrante non è cambiato: %1$@"
+            "value": "Le impostazioni non sono cambiate: %1$@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ダイヤルは変更されませんでした：%1$@"
+            "value": "設定は変わりませんでした：%1$@"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ციფერბლატი არ შეცვლილა: %1$@"
+            "value": "პარამეტრები არ შეცვლილა: %1$@"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "កុងតាក់មិនបានផ្លាស់ប្តូរទេ៖ %1$@"
+            "value": "ការកំណត់មិនបានផ្លាស់ប្ដូរទេ៖ %1$@"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "다이얼이 바뀌지 않았습니다: %1$@"
+            "value": "설정이 바뀌지 않았습니다: %1$@"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ປຸ່ມໝຸນບໍ່ໄດ້ປ່ຽນ: %1$@"
+            "value": "ການຕັ້ງຄ່າບໍ່ໄດ້ປ່ຽນ: %1$@"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ratukas nepakeistas: %1$@"
+            "value": "Nustatymai nepasikeitė: %1$@"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ripa nemainījās: %1$@"
+            "value": "Iestatījumi nemainījās: %1$@"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Селекторот не се промени: %1$@"
+            "value": "Поставките не се променија: %1$@"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Товчлуур өөрчлөгдсөнгүй: %1$@"
+            "value": "Тохиргоо өөрчлөгдөөгүй: %1$@"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "डायल परिवर्तन भएन: %1$@"
+            "value": "सेटिङहरू बदलिएनन्: %1$@"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De draaiknop is niet gewijzigd: %1$@"
+            "value": "De instellingen zijn niet veranderd: %1$@"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pokrętło się nie zmieniło: %1$@"
+            "value": "Ustawienia się nie zmieniły: %1$@"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O seletor não mudou: %1$@"
+            "value": "As definições não mudaram: %1$@"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O seletor não mudou: %1$@"
+            "value": "As definições não mudaram: %1$@"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cadranul nu s-a schimbat: %1$@"
+            "value": "Setările nu s-au schimbat: %1$@"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Číselník sa nezmenil: %1$@"
+            "value": "Nastavenia sa nezmenili: %1$@"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Številčnica se ni spremenila: %1$@"
+            "value": "Nastavitve se niso spremenile: %1$@"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cilësimi nuk ndryshoi: %1$@"
+            "value": "Cilësimet nuk ndryshuan: %1$@"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Brojčanik se nije promenio: %1$@"
+            "value": "Podešavanja se nisu promenila: %1$@"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ปุ่มหมุนไม่ได้เปลี่ยน: %1$@"
+            "value": "การตั้งค่าไม่เปลี่ยน: %1$@"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tekeri üýtgemedi: %1$@"
+            "value": "Sazlamalar üýtgemedi: %1$@"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kadran değişmedi: %1$@"
+            "value": "Ayarlar değişmedi: %1$@"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "ڈائل نہیں بدلا: %1$@"
+            "value": "سیٹنگز نہیں بدلیں: %1$@"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Núm xoay không thay đổi: %1$@"
+            "value": "Phần cài đặt không thay đổi: %1$@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "旋鈕未變更：%1$@"
+            "value": "設定沒有變更：%1$@"
           }
         }
       }
@@ -482735,259 +483787,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "القرص الذي صاغه Coach"
+            "value": "ما أعدّه Coach"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach-un hazırladığı çevirici"
+            "value": "Coach-un hazırladığı"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скалата, подготвена от Coach"
+            "value": "Каквото подготви Coach"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach-এর খসড়া করা ডায়াল"
+            "value": "Coach যা তৈরি করেছে"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "El selector que Coach ha preparat"
+            "value": "El que ha preparat Coach"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Číselník, který navrhl Coach"
+            "value": "Co připravil Coach"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Rad, das Coach entworfen hat"
+            "value": "Was Coach entworfen hat"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The dial Coach drafted"
+            "value": "What Coach drafted"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La rueda que preparó Coach"
+            "value": "Lo que Coach preparó"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coachi koostatud valikuketas"
+            "value": "Mida Coach koostas"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La molette préparée par Coach"
+            "value": "Ce que Coach a préparé"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "החוגה ש-Coach הכין"
+            "value": "מה ש-Coach הכין"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach का बनाया डायल"
+            "value": "Coach ने जो तैयार किया"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Brojčanik koji je Coach skicirao"
+            "value": "Što je Coach pripremio"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Coach által tervezett tárcsa"
+            "value": "Amit a Coach előkészített"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Թվատախտակը, որ Coach-ը կազմեց"
+            "value": "Այն, ինչ պատրաստեց Coach-ը"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dial yang dirancang Coach"
+            "value": "Yang disiapkan Coach"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il quadrante preparato da Coach"
+            "value": "Quello che Coach ha preparato"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coachが作成したダイヤルの下書き"
+            "value": "Coach が用意した内容"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ციფერბლატი, რომელიც Coach-მა შეადგინა"
+            "value": "რაც Coach-მა მოამზადა"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "កុងតាក់ដែល Coach បានរៀបចំ"
+            "value": "អ្វីដែល Coach បានរៀបចំ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach가 만든 다이얼 초안"
+            "value": "Coach가 준비한 내용"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ປຸ່ມໝຸນທີ່ Coach ຮ່າງໄວ້"
+            "value": "ສິ່ງທີ່ Coach ກະກຽມໄວ້"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach parengtas ratukas"
+            "value": "Ką paruošė Coach"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach sagatavotā ripa"
+            "value": "Ko sagatavoja Coach"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Селекторот што го подготви Coach"
+            "value": "Она што го подготви Coach"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach-ийн боловсруулсан товчлуур"
+            "value": "Coach-ын бэлтгэсэн зүйл"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach ले तयार गरेको डायल"
+            "value": "Coach ले तयार पारेको"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De draaiknop die Coach heeft opgesteld"
+            "value": "Wat Coach heeft opgesteld"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pokrętło przygotowane przez Coacha"
+            "value": "To, co przygotował Coach"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O seletor que o Coach preparou"
+            "value": "O que o Coach preparou"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O seletor que o Coach preparou"
+            "value": "O que o Coach preparou"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cadranul schițat de Coach"
+            "value": "Ce a pregătit Coach"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Číselník, ktorý navrhol Coach"
+            "value": "Čo pripravil Coach"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Številčnica, ki jo je pripravil Coach"
+            "value": "Kar je pripravil Coach"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cilësimi që hartoi Coach"
+            "value": "Ajo që përgatiti Coach"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Brojčanik koji je Coach skicirao"
+            "value": "Ono što je Coach pripremio"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ปุ่มหมุนที่ Coach ร่างไว้"
+            "value": "สิ่งที่ Coach เตรียมไว้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach-yň garalan tekeri"
+            "value": "Coach-yň taýýarlan zady"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach'un taslak hazırladığı kadran"
+            "value": "Coach'un hazırladığı"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "وہ ڈائل جو Coach نے تیار کیا"
+            "value": "جو Coach نے تیار کیا"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Núm xoay Coach đã soạn"
+            "value": "Những gì Coach đã chuẩn bị"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach 草擬的旋鈕"
+            "value": "Coach 準備的內容"
           }
         }
       }
@@ -483524,259 +484576,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تغيّر هذا الحدث. اقرأ القرص مرة أخرى قبل الموافقة عليه."
+            "value": "تغيّر هذا الحدث. اقرأ الإعدادات مرة أخرى قبل أن توافق عليها."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu hadisə dəyişdi. Təsdiq etməzdən əvvəl çeviricini yenidən oxuyun."
+            "value": "Bu hadisə dəyişdi. Təsdiq etməzdən əvvəl ayarları yenidən oxuyun."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Това събитие се промени. Прочетете скалата отново, преди да го одобрите."
+            "value": "Това събитие се промени. Прочетете настройките отново, преди да ги одобрите."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই ঘটনা বদলেছে। অনুমোদনের আগে ডায়াল আবার পড়ুন।"
+            "value": "এই ইভেন্টটি বদলেছে। অনুমোদন দেওয়ার আগে সেটিংস আবার পড়ুন।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aquest esdeveniment ha canviat. Torna a llegir el selector abans d'aprovar-lo."
+            "value": "Aquest esdeveniment ha canviat. Torna a llegir els ajustos abans d'aprovar-los."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tato událost se změnila. Před schválením si číselník přečtěte znovu."
+            "value": "Tato událost se změnila. Než ho schválíte, přečtěte si nastavení znovu."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Ereignis hat sich geändert. Lies das Rad erneut, bevor du es genehmigst."
+            "value": "Dieses Ereignis hat sich geändert. Lies die Einstellungen noch einmal, bevor du sie genehmigst."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This event changed. Read the dial again before approving it."
+            "value": "This event changed. Read the settings again before you approve them."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este evento cambió. Vuelve a leer la rueda antes de aprobarlo."
+            "value": "Este evento cambió. Vuelve a leer los ajustes antes de aprobarlos."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "See sündmus muutus. Enne kinnitamist loe valikuketas uuesti läbi."
+            "value": "See sündmus muutus. Loe seaded enne kinnitamist uuesti läbi."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet événement a changé. Relisez la molette avant de l'approuver."
+            "value": "Cet évènement a changé. Relisez les réglages avant de les approuver."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "האירוע הזה השתנה. יש לקרוא את החוגה שוב לפני האישור."
+            "value": "האירוע הזה השתנה. יש לקרוא שוב את ההגדרות לפני שמאשרים אותן."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह इवेंट बदल गया। मंज़ूर करने से पहले डायल फिर पढ़ें।"
+            "value": "यह इवेंट बदल गया। मंज़ूरी देने से पहले सेटिंग फिर से पढ़ें।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj se događaj promijenio. Pročitajte brojčanik ponovno prije odobravanja."
+            "value": "Ovaj se događaj promijenio. Ponovno pročitajte postavke prije nego što ih odobrite."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ez az esemény megváltozott. Jóváhagyás előtt olvasd el újra a tárcsát."
+            "value": "Ez az esemény megváltozott. Olvasd el újra a beállításokat, mielőtt jóváhagyod őket."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Այս իրադարձությունը փոխվել է։ Նորից կարդացեք թվատախտակը, նախքան հաստատելը։"
+            "value": "Այս իրադարձությունը փոխվեց։ Հաստատելուց առաջ նորից կարդացեք կարգավորումները։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Peristiwa ini berubah. Baca dial lagi sebelum menyetujuinya."
+            "value": "Acara ini berubah. Baca lagi pengaturannya sebelum Anda menyetujuinya."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo evento è cambiato. Rileggi il quadrante prima di approvarlo."
+            "value": "Questo evento è cambiato. Rileggi le impostazioni prima di approvarle."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このイベントは変更されました。承認する前にダイヤルを再読み込みしてください。"
+            "value": "この予定が変わりました。承認する前に設定をもう一度確認してください。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ეს მოვლენა შეიცვალა. წაიკითხეთ ციფერბლატი ხელახლა, სანამ დაამტკიცებთ."
+            "value": "ეს მოვლენა შეიცვალა. დამტკიცებამდე პარამეტრები ხელახლა წაიკითხეთ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ព្រឹត្តិការណ៍នេះបានផ្លាស់ប្តូរ។ អានកុងតាក់ម្តងទៀត មុនពេលអនុម័តវា។"
+            "value": "ព្រឹត្តិការណ៍នេះបានផ្លាស់ប្ដូរ។ សូមអានការកំណត់ម្ដងទៀត មុនពេលអ្នកយល់ព្រម។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 이벤트가 바뀌었습니다. 승인하기 전에 다이얼을 다시 읽으세요."
+            "value": "이 일정이 바뀌었습니다. 승인하기 전에 설정을 다시 확인하세요."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ເຫດການນີ້ປ່ຽນແປງ. ອ່ານປຸ່ມໝຸນອີກກ່ອນອະນຸມັດ."
+            "value": "ເຫດການນີ້ປ່ຽນແລ້ວ. ກະລຸນາອ່ານການຕັ້ງຄ່າອີກຄັ້ງກ່ອນທີ່ທ່ານຈະອະນຸມັດ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šis įvykis pasikeitė. Prieš tvirtindami dar kartą nuskaitykite ratuką."
+            "value": "Šis įvykis pasikeitė. Prieš patvirtindami perskaitykite nustatymus dar kartą."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šis notikums mainījās. Pirms to apstiprini, vēlreiz nolasi ripu."
+            "value": "Šis notikums mainījās. Pirms apstiprini, izlasi iestatījumus vēlreiz."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Овој настан се промени. Прочитај го селекторот повторно пред да го одобриш."
+            "value": "Овој настан се промени. Прочитајте ги поставките повторно пред да ги одобрите."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Энэ үйл явдал өөрчлөгдсөн. Зөвшөөрөхөөс өмнө товчлуурыг дахин уншина уу."
+            "value": "Энэ үйл явдал өөрчлөгдсөн. Зөвшөөрөхөөсөө өмнө тохиргоог дахин уншина уу."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "यो घटना परिवर्तन भयो। स्वीकृत गर्नुअघि डायल फेरि पढ्नुहोस्।"
+            "value": "यो घटना बदलियो। स्वीकृति दिनुअघि सेटिङहरू फेरि पढ्नुहोस्।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dit event is gewijzigd. Lees de draaiknop opnieuw voordat je het goedkeurt."
+            "value": "Deze gebeurtenis is veranderd. Lees de instellingen opnieuw voordat je ze goedkeurt."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "To zdarzenie się zmieniło. Odczytaj pokrętło ponownie, zanim je zatwierdzisz."
+            "value": "To wydarzenie się zmieniło. Przeczytaj ustawienia jeszcze raz, zanim je zatwierdzisz."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este evento mudou. Leia o seletor novamente antes de o aprovar."
+            "value": "Este evento mudou. Leia de novo as definições antes de as aprovar."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este evento mudou. Leia o seletor novamente antes de o aprovar."
+            "value": "Este evento mudou. Leia de novo as definições antes de as aprovar."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acest eveniment s-a schimbat. Citiți din nou cadranul înainte de a-l aproba."
+            "value": "Acest eveniment s-a schimbat. Citiți din nou setările înainte să le aprobați."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Táto udalosť sa zmenila. Pred schválením si číselník prečítajte znova."
+            "value": "Táto udalosť sa zmenila. Pred schválením si nastavenia prečítajte znova."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ta dogodek se je spremenil. Pred odobritvijo znova preberite številčnico."
+            "value": "Ta dogodek se je spremenil. Preden jih odobrite, nastavitve preberite znova."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kjo ngjarje ndryshoi. Lexoni sërish cilësimin para se ta miratoni."
+            "value": "Ky event ndryshoi. Lexoni sërish cilësimet para se t’i miratoni."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj se događaj promenio. Pročitajte brojčanik ponovo pre odobravanja."
+            "value": "Ovaj događaj se promenio. Ponovo pročitajte podešavanja pre nego što ih odobrite."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เหตุการณ์นี้เปลี่ยนไป อ่านปุ่มหมุนอีกครั้งก่อนอนุมัติ"
+            "value": "เหตุการณ์นี้เปลี่ยนแล้ว อ่านการตั้งค่าอีกครั้งก่อนอนุมัติ"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu waka üýtgedi. Tassyklamazdan öň tekeri täzeden okaň."
+            "value": "Bu waka üýtgedi. Tassyklamazdan öň sazlamalary täzeden okaň."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu olay değişti. Onaylamadan önce kadranı tekrar okuyun."
+            "value": "Bu etkinlik değişti. Onaylamadan önce ayarları yeniden okuyun."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "یہ ایونٹ بدل گیا۔ منظور کرنے سے پہلے ڈائل دوبارہ پڑھیں۔"
+            "value": "یہ ایونٹ بدل گیا۔ منظوری دینے سے پہلے سیٹنگز دوبارہ پڑھیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sự kiện này đã thay đổi. Hãy đọc lại núm xoay trước khi phê duyệt."
+            "value": "Sự kiện này đã thay đổi. Hãy đọc lại phần cài đặt trước khi bạn duyệt."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "此事件已變更。核准之前，請重新讀取旋鈕。"
+            "value": "這個活動已變更。核准前請再讀一次設定。"
           }
         }
       }
@@ -484576,259 +485628,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "هذا القرص فعّال."
+            "value": "إنه يعمل."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu çevirici işləkdir."
+            "value": "Aktivdir."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тази скала е активна."
+            "value": "Включено е."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই ডায়াল চালু আছে।"
+            "value": "এটি চালু আছে।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aquest selector és actiu."
+            "value": "Està activat."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tento číselník je aktivní."
+            "value": "Je zapnuto."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Rad ist live."
+            "value": "Es ist an."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This dial is live."
+            "value": "It's on."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta rueda está activa."
+            "value": "Está activado."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "See valikuketas on kasutusel."
+            "value": "See on sees."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette molette est en service."
+            "value": "C'est activé."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "החוגה הזו פעילה."
+            "value": "זה פעיל."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह डायल चालू है।"
+            "value": "यह चालू है।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj je brojčanik u radu."
+            "value": "Uključeno je."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ez a tárcsa élő."
+            "value": "Be van kapcsolva."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Այս թվատախտակը ակտիվ է։"
+            "value": "Միացված է։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dial ini aktif."
+            "value": "Sudah aktif."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo quadrante è attivo."
+            "value": "È attivo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このダイヤルは適用中です。"
+            "value": "オンです。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ეს ციფერბლატი აქტიურია."
+            "value": "ჩართულია."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "កុងតាក់នេះកំពុងដំណើរការ។"
+            "value": "វាកំពុងដំណើរការ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 다이얼이 적용되어 있습니다."
+            "value": "켜져 있습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ປຸ່ມໝຸນນີ້ກຳລັງໃຊ້ງານ."
+            "value": "ມັນເປີດຢູ່."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šis ratukas aktyvus."
+            "value": "Įjungta."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šī ripa ir darbā."
+            "value": "Ieslēgts."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Овој селектор е активен."
+            "value": "Вклучено е."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Энэ товчлуур идэвхтэй."
+            "value": "Асаалттай байна."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "यो डायल सक्रिय छ।"
+            "value": "यो सक्रिय छ।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deze draaiknop is live."
+            "value": "Het staat aan."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "To pokrętło działa na żywo."
+            "value": "Działa."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este seletor está em produção."
+            "value": "Está ativo."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Este seletor está em produção."
+            "value": "Está ativo."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acest cadran este activ."
+            "value": "Este activ."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tento číselník je aktívny."
+            "value": "Je zapnuté."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ta številčnica je aktivna."
+            "value": "Vklopljeno je."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ky cilësim është aktiv."
+            "value": "Është aktiv."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ovaj je brojčanik u radu."
+            "value": "Uključeno je."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ปุ่มหมุนนี้ใช้งานจริงแล้ว"
+            "value": "เปิดอยู่"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu teker işjeň."
+            "value": "Ol işleýär."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu kadran yayında."
+            "value": "Açık."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "یہ ڈائل لائیو ہے۔"
+            "value": "یہ آن ہے۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Núm xoay này đang hoạt động."
+            "value": "Đã bật."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這個旋鈕已生效。"
+            "value": "已開啟。"
           }
         }
       }
@@ -485690,6 +486742,795 @@
         }
       }
     },
+    "knob.make_new_instead": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنشئ taf جديدًا بدلًا من ذلك"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunun əvəzinə yeni taf yaradın"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Създайте нов taf вместо това"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এর বদলে একটি নতুন taf তৈরি করুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea un taf nou en lloc d'això"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Místo toho vytvořit nový taf"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stattdessen einen neuen Taf anlegen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make a new taf instead"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear un taf nuevo en su lugar"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loo selle asemel uus taf"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer plutôt un nouveau taf"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יצירת taf חדש במקום זאת"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इसके बजाय नया taf बनाएँ"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umjesto toga izradite novi taf"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inkább új taf létrehozása"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Փոխարենը ստեղծել նոր taf"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buat taf baru saja"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea invece un nuovo taf"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "代わりに新しい taf を作成"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამის ნაცვლად ახალი taf-ის შექმნა"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "បង្កើត taf ថ្មីជំនួសវិញ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대신 새 taf 만들기"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ສ້າງ taf ໃໝ່ແທນ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vietoj to sukurti naują taf"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tā vietā izveidot jaunu taf"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наместо тоа, создадете нов taf"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оронд нь шинэ taf үүсгэх"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यसको सट्टा नयाँ taf बनाउनुहोस्"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maak in plaats daarvan een nieuw taf"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamiast tego utwórz nowy taf"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criar antes um taf novo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criar um taf novo em vez disso"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creați în schimb un taf nou"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Namiesto toho vytvoriť nový taf"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Namesto tega ustvari nov taf"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krijo një taf të ri në vend të kësaj"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umesto toga napravite novi taf"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สร้าง taf ใหม่แทน"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onuň ýerine täze taf dörediň"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bunun yerine yeni bir taf oluşturun"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس کے بجائے نیا taf بنائیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạo taf mới thay vào đó"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改為建立新的 taf"
+          }
+        }
+      }
+    },
+    "knob.mark_more": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكثر من قبل"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Əvvəlkindən çox"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повече от преди"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আগের চেয়ে বেশি"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Més que abans"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Víc než dřív"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr als vorher"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More than before"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más que antes"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rohkem kui enne"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus qu'avant"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יותר מקודם"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पहले से ज़्यादा"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Više nego prije"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Több, mint korábban"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ավելին, քան նախկինում"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lebih dari sebelumnya"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Più di prima"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以前より多い"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "წინაზე მეტი"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ច្រើនជាងមុន"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이전보다 많음"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ຫຼາຍກວ່າເກົ່າ"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daugiau nei anksčiau"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vairāk nekā iepriekš"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повеќе од претходно"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Өмнөхөөс их"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पहिलेभन्दा बढी"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meer dan eerst"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Więcej niż wcześniej"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais do que antes"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais do que antes"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mai mult decât înainte"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viac ako predtým"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Več kot prej"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Më shumë se më parë"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Više nego pre"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "มากกว่าเดิม"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öňküden köp"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öncekinden fazla"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پہلے سے زیادہ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhiều hơn trước"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "比之前更多"
+          }
+        }
+      }
+    },
+    "knob.mark_new": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جديد"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ново"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "নতুন"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nou"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nové"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uus"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "חדש"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नया"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Új"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Նոր"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baru"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuovo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新規"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ახალი"
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ថ្មី"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 항목"
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ໃໝ່"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nauja"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jauns"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ново"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шинэ"
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नयाँ"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuw"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nowe"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nou"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nové"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E re"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใหม่"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Täze"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yeni"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نیا"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mới"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新增"
+          }
+        }
+      }
+    },
     "knob.no_requests": {
       "extractionState": "manual",
       "localizations": {
@@ -486485,259 +488326,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تم التغيير لكن تعذّرت قراءته مجددًا. اضغط لقراءة القرص مرة أخرى."
+            "value": "تمّ التغيير، لكن تعذّرت قراءته مرة أخرى. اضغط لقراءته من جديد."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dəyişiklik edildi, amma geri oxuna bilmədi. Çeviricini yenidən oxumaq üçün toxunun."
+            "value": "Dəyişiklik edildi, amma onu geri oxumaq mümkün olmadı. Yenidən oxumaq üçün toxunun."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Промяната е направена, но не можа да бъде прочетена обратно. Докоснете, за да прочетете скалата отново."
+            "value": "Промяната е направена, но не можа да бъде прочетена обратно. Докоснете, за да я прочетете отново."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "পরিবর্তন করা হয়েছে, কিন্তু আবার পড়া যায়নি। ডায়াল আবার পড়তে ট্যাপ করুন।"
+            "value": "পরিবর্তনটি করা হয়েছে, কিন্তু আবার পড়া যায়নি। আবার পড়তে ট্যাপ করুন।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "El canvi s'ha fet però no s'ha pogut tornar a llegir. Toca per tornar a llegir el selector."
+            "value": "El canvi s'ha fet, però no s'ha pogut tornar a llegir. Toca per llegir-lo de nou."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Změna proběhla, ale nepodařilo se ji zpětně načíst. Klepnutím načtete číselník znovu."
+            "value": "Změna proběhla, ale nepodařilo se ji znovu přečíst. Klepnutím ji přečtete znovu."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Änderung wurde vorgenommen, konnte aber nicht zurückgelesen werden. Tippe, um das Rad erneut zu lesen."
+            "value": "Die Änderung wurde gemacht, konnte aber nicht zurückgelesen werden. Tippe, um sie noch einmal zu lesen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The change was made but couldn't be read back. Tap to read the dial again."
+            "value": "The change was made but couldn't be read back. Tap to read it again."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El cambio se hizo, pero no se pudo volver a leer. Toca para leer la rueda de nuevo."
+            "value": "El cambio se hizo, pero no se pudo volver a leer. Toca para leerlo de nuevo."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Muudatus tehti, kuid seda ei õnnestunud tagasi lugeda. Puuduta, et valikuketas uuesti lugeda."
+            "value": "Muudatus tehti, aga seda ei õnnestunud tagasi lugeda. Puuduta, et seda uuesti lugeda."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La modification a été faite mais n'a pas pu être relue. Touchez pour relire la molette."
+            "value": "La modification a été faite, mais n'a pas pu être relue. Touchez pour la relire."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "השינוי בוצע אבל לא ניתן היה לקרוא אותו בחזרה. יש ללחוץ כדי לקרוא את החוגה שוב."
+            "value": "השינוי בוצע, אבל לא ניתן היה לקרוא אותו שוב. אפשר להקיש כדי לקרוא אותו שוב."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "बदलाव हो गया पर वापस पढ़ा नहीं जा सका। डायल फिर पढ़ने के लिए टैप करें।"
+            "value": "बदलाव हो गया, लेकिन उसे फिर से पढ़ा नहीं जा सका। फिर से पढ़ने के लिए टैप करें।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Promjena je napravljena, ali je nije bilo moguće pročitati natrag. Dodirnite da ponovno pročitate brojčanik."
+            "value": "Promjena je napravljena, ali se nije mogla ponovno pročitati. Dodirnite da je ponovno pročitate."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A módosítás megtörtént, de nem sikerült visszaolvasni. Koppints a tárcsa újraolvasásához."
+            "value": "A módosítás megtörtént, de nem sikerült visszaolvasni. Koppints az újraolvasáshoz."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Փոփոխությունը կատարվեց, բայց հետ չկարդացվեց։ Հպեք՝ թվատախտակը նորից կարդալու համար։"
+            "value": "Փոփոխությունը կատարվեց, բայց հնարավոր չեղավ այն նորից կարդալ։ Հպեք՝ նորից կարդալու համար։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Perubahan dibuat tetapi tidak dapat dibaca kembali. Ketuk untuk membaca dial lagi."
+            "value": "Perubahan sudah dibuat, tetapi tidak dapat dibaca ulang. Ketuk untuk membacanya lagi."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La modifica è stata fatta ma non è stato possibile rileggerla. Tocca per rileggere il quadrante."
+            "value": "La modifica è stata fatta, ma non è stato possibile rileggerla. Tocca per rileggerla."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "変更は行われましたが、再読み込みできませんでした。タップしてダイヤルを再読み込みしてください。"
+            "value": "変更はされましたが、読み直せませんでした。タップしてもう一度読み込みます。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ცვლილება შესრულდა, მაგრამ უკან ვერ წაიკითხა. შეეხეთ, რომ ციფერბლატი ხელახლა წაიკითხოთ."
+            "value": "ცვლილება შესრულდა, მაგრამ მისი ხელახლა წაკითხვა ვერ მოხერხდა. შეეხეთ, რომ ხელახლა წაიკითხოთ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ការផ្លាស់ប្តូរត្រូវបានធ្វើ ប៉ុន្តែមិនអាចអានត្រឡប់វិញបានទេ។ ចុចដើម្បីអានកុងតាក់ម្តងទៀត។"
+            "value": "ការផ្លាស់ប្ដូរត្រូវបានធ្វើ ប៉ុន្តែមិនអាចអានវាឡើងវិញបានទេ។ ចុចដើម្បីអានវាម្ដងទៀត។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "변경은 되었지만 다시 읽지 못했습니다. 탭하여 다이얼을 다시 읽으세요."
+            "value": "변경은 되었지만 다시 읽을 수 없습니다. 다시 읽으려면 탭하세요."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ການປ່ຽນແປງເຮັດແລ້ວ ແຕ່ອ່ານຄືນບໍ່ໄດ້. ແຕະເພື່ອອ່ານປຸ່ມໝຸນອີກ."
+            "value": "ການປ່ຽນແປງເຮັດແລ້ວ ແຕ່ບໍ່ສາມາດອ່ານຄືນໄດ້. ແຕະເພື່ອອ່ານອີກຄັ້ງ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pakeitimas atliktas, bet jo nepavyko nuskaityti. Palieskite, kad dar kartą nuskaitytumėte ratuką."
+            "value": "Pakeitimas atliktas, bet jo nepavyko perskaityti iš naujo. Bakstelėkite, kad perskaitytumėte dar kartą."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Izmaiņa tika veikta, bet to nevarēja nolasīt atpakaļ. Pieskaries, lai vēlreiz nolasītu ripu."
+            "value": "Izmaiņas veiktas, bet tās neizdevās nolasīt atkārtoti. Pieskaries, lai nolasītu vēlreiz."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Промената е направена, но не можеше да се прочита назад. Допри за да го прочиташ селекторот повторно."
+            "value": "Промената е направена, но не можеше повторно да се прочита. Допрете за повторно читање."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Өөрчлөлт хийгдсэн боловч буцааж уншиж чадсангүй. Товчлуурыг дахин унших бол товшино уу."
+            "value": "Өөрчлөлт хийгдсэн ч дахин уншиж чадсангүй. Дахин уншихын тулд товшино уу."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "परिवर्तन गरियो तर फिर्ता पढ्न सकिएन। डायल फेरि पढ्न ट्याप गर्नुहोस्।"
+            "value": "परिवर्तन गरियो, तर फेरि पढ्न सकिएन। फेरि पढ्न ट्याप गर्नुहोस्।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De wijziging is gemaakt maar kon niet worden teruggelezen. Tik om de draaiknop opnieuw te lezen."
+            "value": "De wijziging is gedaan, maar kon niet worden teruggelezen. Tik om hem opnieuw te lezen."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zmiana została wprowadzona, ale nie udało się jej odczytać. Dotknij, aby odczytać pokrętło ponownie."
+            "value": "Zmiana została wprowadzona, ale nie udało się jej odczytać. Stuknij, aby odczytać ją ponownie."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A alteração foi feita mas não foi possível relê-la. Toque para ler o seletor novamente."
+            "value": "A alteração foi feita, mas não foi possível lê-la de novo. Toque para a ler outra vez."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A alteração foi feita mas não foi possível relê-la. Toque para ler o seletor novamente."
+            "value": "A alteração foi feita, mas não foi possível lê-la de novo. Toque para a ler outra vez."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modificarea s-a făcut, dar nu a putut fi recitită. Atingeți pentru a citi din nou cadranul."
+            "value": "Modificarea a fost făcută, dar nu a putut fi recitită. Atingeți pentru a o citi din nou."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zmena prebehla, ale nepodarilo sa ju spätne načítať. Ťuknutím načítate číselník znova."
+            "value": "Zmena sa vykonala, ale nepodarilo sa ju znova prečítať. Ťuknutím ju prečítate znova."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sprememba je bila narejena, a je ni bilo mogoče prebrati nazaj. Tapnite, da znova preberete številčnico."
+            "value": "Sprememba je narejena, vendar je ni bilo mogoče znova prebrati. Tapnite, da jo preberete znova."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ndryshimi u bë, por nuk u lexua dot prapë. Prekni për ta lexuar sërish cilësimin."
+            "value": "Ndryshimi u bë, por nuk mund të rilexohej. Prekni për ta lexuar sërish."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Promena je napravljena, ali je nije bilo moguće pročitati natrag. Dodirnite da ponovo pročitate brojčanik."
+            "value": "Promena je napravljena, ali nije mogla ponovo da se pročita. Dodirnite da je ponovo pročitate."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ทำการเปลี่ยนแปลงแล้วแต่อ่านกลับไม่ได้ แตะเพื่ออ่านปุ่มหมุนอีกครั้ง"
+            "value": "เปลี่ยนแล้ว แต่อ่านกลับไม่ได้ แตะเพื่ออ่านอีกครั้ง"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Üýtgetme edildi, ýöne yzyna okalyp bilinmedi. Tekeri täzeden okamak üçin basyň."
+            "value": "Üýtgetme edildi, ýöne ony täzeden okap bolmady. Täzeden okamak üçin basyň."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Değişiklik yapıldı ama geri okunamadı. Kadranı tekrar okumak için dokunun."
+            "value": "Değişiklik yapıldı ama yeniden okunamadı. Yeniden okumak için dokunun."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "تبدیلی ہو گئی مگر واپس پڑھی نہیں جا سکی۔ ڈائل دوبارہ پڑھنے کے لیے ٹیپ کریں۔"
+            "value": "تبدیلی ہو گئی، لیکن اسے دوبارہ پڑھا نہیں جا سکا۔ دوبارہ پڑھنے کے لیے ٹیپ کریں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thay đổi đã được thực hiện nhưng không đọc lại được. Chạm để đọc lại núm xoay."
+            "value": "Thay đổi đã được thực hiện nhưng không đọc lại được. Chạm để đọc lại."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "變更已完成，但無法讀回。輕點以重新讀取旋鈕。"
+            "value": "已完成變更，但無法再次讀取。點一下即可重新讀取。"
           }
         }
       }
@@ -486748,259 +488589,522 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الاتصال يستمع، لكن القرص لم يسجّله بعد. وافق مرة أخرى لتسجيله."
+            "value": "الاتصال يستمع، لكنه لم يُسجَّل بعد. وافق مرة أخرى لتسجيله."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qoşulma dinləyir, amma çevirici onu hələ qeyd etməyib. Qeyd etmək üçün yenidən təsdiq edin."
+            "value": "Bağlantı dinləyir, amma hələ qeydə alınmayıb. Qeydə almaq üçün yenidən təsdiq edin."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Връзката следи, но скалата още не я е записала. Одобрете отново, за да я запише."
+            "value": "Връзката слуша, но още не е записана. Одобрете отново, за да я запишете."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "সংযোগ শুনছে, কিন্তু ডায়াল এখনও তা রেকর্ড করেনি। রেকর্ড করতে আবার অনুমোদন করুন।"
+            "value": "সংযোগটি শুনছে, কিন্তু এখনও রেকর্ড হয়নি। রেকর্ড করতে আবার অনুমোদন দিন।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "La connexió està escoltant, però el selector encara no l'ha registrada. Torna a aprovar per registrar-la."
+            "value": "La connexió escolta, però encara no consta. Torna a aprovar per registrar-la."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Připojení naslouchá, ale číselník to ještě nezaznamenal. Schvalte znovu, aby se to zaznamenalo."
+            "value": "Připojení naslouchá, ale ještě není zaznamenáno. Schvalte znovu, aby se zaznamenalo."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Verbindung hört zu, aber das Rad hat es noch nicht festgehalten. Genehmige erneut, um es festzuhalten."
+            "value": "Die Verbindung hört zu, ist aber noch nicht erfasst. Genehmige noch einmal, um sie zu erfassen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The connection is listening, but the dial hasn't recorded it yet. Approve again to record it."
+            "value": "The connection is listening, but it isn't recorded yet. Approve again to record it."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La conexión está escuchando, pero la rueda aún no lo ha registrado. Vuelve a aprobar para registrarlo."
+            "value": "La conexión está escuchando, pero aún no consta. Aprueba de nuevo para que conste."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ühendus ootab sündmusi, kuid valikuketas pole seda veel salvestanud. Salvestamiseks kinnita uuesti."
+            "value": "Ühendus kuulab, kuid pole veel salvestatud. Kinnita uuesti, et see salvestada."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La connexion écoute, mais la molette ne l'a pas encore enregistré. Approuvez à nouveau pour l'enregistrer."
+            "value": "La connexion écoute, mais n'est pas encore enregistrée. Approuvez de nouveau pour l'enregistrer."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "החיבור מאזין, אבל החוגה עדיין לא רשמה אותו. יש לאשר שוב כדי לרשום אותו."
+            "value": "החיבור מאזין, אבל עדיין לא נרשם. יש לאשר שוב כדי לרשום אותו."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कनेक्शन सुन रहा है, पर डायल ने अभी इसे दर्ज नहीं किया। दर्ज करने के लिए फिर मंज़ूर करें।"
+            "value": "कनेक्शन सुन रहा है, लेकिन अभी दर्ज नहीं हुआ है। दर्ज करने के लिए फिर से मंज़ूरी दें।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Veza osluškuje, ali je brojčanik još nije zabilježio. Odobrite ponovno da je zabilježite."
+            "value": "Veza sluša, ali još nije zabilježena. Ponovno odobrite da se zabilježi."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A kapcsolat figyel, de a tárcsa még nem rögzítette. Hagyd jóvá újra a rögzítéshez."
+            "value": "A kapcsolat figyel, de még nincs rögzítve. Hagyd jóvá újra a rögzítéshez."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Կապը լսում է, բայց թվատախտակը դեռ չի գրանցել այն։ Հաստատեք նորից՝ գրանցելու համար։"
+            "value": "Կապը լսում է, բայց դեռ գրանցված չէ։ Նորից հաստատեք՝ գրանցելու համար։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Koneksi mendengarkan, tetapi dial belum mencatatnya. Setujui lagi untuk mencatatnya."
+            "value": "Koneksi sedang mendengarkan, tetapi belum tercatat. Setujui lagi untuk mencatatnya."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il collegamento è in ascolto, ma il quadrante non l'ha ancora registrato. Approva di nuovo per registrarlo."
+            "value": "La connessione è in ascolto, ma non è ancora registrata. Approva di nuovo per registrarla."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "接続は受信中ですが、まだダイヤルに記録されていません。記録するにはもう一度承認してください。"
+            "value": "接続は待ち受けていますが、まだ記録されていません。記録するにはもう一度承認してください。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "კავშირი უსმენს, მაგრამ ციფერბლატს ის ჯერ არ ჩაუწერია. დაამტკიცეთ ხელახლა ჩასაწერად."
+            "value": "კავშირი უსმენს, მაგრამ ჯერ არ არის აღრიცხული. აღსარიცხად ხელახლა დაამტკიცეთ."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ការតភ្ជាប់កំពុងស្តាប់ ប៉ុន្តែកុងតាក់មិនទាន់កត់ត្រាវានៅឡើយ។ អនុម័តម្តងទៀតដើម្បីកត់ត្រា។"
+            "value": "ការតភ្ជាប់កំពុងស្ដាប់ ប៉ុន្តែមិនទាន់បានកត់ត្រានៅឡើយទេ។ សូមយល់ព្រមម្ដងទៀតដើម្បីកត់ត្រាវា។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "연결은 수신 중이지만 다이얼에 아직 기록되지 않았습니다. 기록하려면 다시 승인하세요."
+            "value": "연결이 대기 중이지만 아직 기록되지 않았습니다. 기록하려면 다시 승인하세요."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ການເຊື່ອມຕໍ່ກຳລັງຟັງ ແຕ່ປຸ່ມໝຸນຍັງບໍ່ໄດ້ບັນທຶກມັນ. ອະນຸມັດອີກເພື່ອບັນທຶກ."
+            "value": "ການເຊື່ອມຕໍ່ກຳລັງຟັງຢູ່ ແຕ່ຍັງບໍ່ທັນໄດ້ບັນທຶກ. ອະນຸມັດອີກຄັ້ງເພື່ອບັນທຶກ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ryšys klausosi, bet ratukas to dar neįrašė. Patvirtinkite dar kartą, kad tai būtų įrašyta."
+            "value": "Ryšys klausosi, bet dar neužregistruotas. Patvirtinkite dar kartą, kad jis būtų užregistruotas."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Savienojums klausās, bet ripa to vēl nav reģistrējusi. Apstiprini vēlreiz, lai to reģistrētu."
+            "value": "Savienojums klausās, bet vēl nav reģistrēts. Apstiprini vēlreiz, lai to reģistrētu."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Врската слуша, но селекторот сè уште не го запишал тоа. Одобри повторно за да се запише."
+            "value": "Врската слуша, но сè уште не е запишана. Одобрете повторно за да се запише."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Холболт сонсож байгаа ч товчлуур үүнийг одоохондоо бүртгээгүй. Бүртгүүлэхийн тулд дахин зөвшөөрнө үү."
+            "value": "Холболт сонсож байгаа ч хараахан бүртгэгдээгүй. Бүртгэхийн тулд дахин зөвшөөрнө үү."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "जडानले सुनिरहेको छ, तर डायलले अहिलेसम्म यो दर्ता गरेको छैन। दर्ता गर्न फेरि स्वीकृत गर्नुहोस्।"
+            "value": "जडानले सुनिरहेको छ, तर अझै दर्ता भएको छैन। दर्ता गर्न फेरि स्वीकृति दिनुहोस्।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De koppeling luistert, maar de draaiknop heeft het nog niet vastgelegd. Je moet het opnieuw goedkeuren om het vast te leggen."
+            "value": "De verbinding luistert, maar is nog niet vastgelegd. Keur opnieuw goed om hem vast te leggen."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Połączenie nasłuchuje, ale pokrętło jeszcze tego nie zapisało. Zatwierdź ponownie, aby to zapisać."
+            "value": "Połączenie nasłuchuje, ale nie zostało jeszcze zapisane. Zatwierdź ponownie, aby je zapisać."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A ligação está à escuta, mas o seletor ainda não o registou. Aprove novamente para o registar."
+            "value": "A ligação está à escuta, mas ainda não ficou registada. Aprove de novo para a registar."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A conexão está escutando, mas o seletor ainda não registrou isso. Aprove novamente para registrar."
+            "value": "A conexão está escutando, mas ainda não foi registrada. Aprove novamente para registrá-la."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conexiunea ascultă, dar cadranul nu a înregistrat-o încă. Aprobați din nou pentru a o înregistra."
+            "value": "Conexiunea ascultă, dar nu este încă înregistrată. Aprobați din nou pentru a o înregistra."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pripojenie počúva, ale číselník to ešte nezaznamenal. Schváľte znova, aby sa to zaznamenalo."
+            "value": "Pripojenie počúva, ale ešte nie je zaznamenané. Schváľte znova, aby sa zaznamenalo."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Povezava posluša, a številčnica tega še ni zabeležila. Znova odobrite, da se zabeleži."
+            "value": "Povezava posluša, vendar še ni zabeležena. Znova odobrite, da se zabeleži."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lidhja po dëgjon, por cilësimi ende nuk e ka regjistruar. Miratoni sërish për ta regjistruar."
+            "value": "Lidhja po dëgjon, por ende nuk është regjistruar. Miratoni sërish për ta regjistruar."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Veza osluškuje, ali je brojčanik još nije zabeležio. Odobrite ponovo da je zabeležite."
+            "value": "Veza sluša, ali još nije zabeležena. Ponovo odobrite da se zabeleži."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การเชื่อมต่อกำลังรับฟังอยู่ แต่ปุ่มหมุนยังไม่ได้บันทึก อนุมัติอีกครั้งเพื่อบันทึก"
+            "value": "การเชื่อมต่อกำลังรอฟังอยู่ แต่ยังไม่ได้บันทึก อนุมัติอีกครั้งเพื่อบันทึก"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Birikme diňleýär, ýöne teker ony heniz ýazmady. Ýazmak üçin täzeden tassyklaň."
+            "value": "Baglanyşyk diňleýär, ýöne entek bellige alynmady. Bellige almak üçin täzeden tassyklaň."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bağlantı dinliyor ama kadran henüz kaydetmedi. Kaydetmek için tekrar onaylayın."
+            "value": "Bağlantı dinliyor ama henüz kaydedilmedi. Kaydetmek için yeniden onaylayın."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "کنکشن سن رہا ہے، مگر ڈائل نے اسے ابھی درج نہیں کیا۔ درج کرنے کے لیے دوبارہ منظور کریں۔"
+            "value": "کنکشن سن رہا ہے، لیکن ابھی ریکارڈ نہیں ہوا۔ ریکارڈ کرنے کے لیے دوبارہ منظوری دیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kết nối đang lắng nghe, nhưng núm xoay chưa ghi lại. Hãy phê duyệt lại để ghi."
+            "value": "Kết nối đang lắng nghe nhưng chưa được ghi nhận. Hãy duyệt lại để ghi nhận."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "連線正在監聽，但旋鈕尚未記錄。請再次核准以記錄。"
+            "value": "連線正在等待，但尚未記錄。請再核准一次以記錄。"
+          }
+        }
+      }
+    },
+    "knob.on_from": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنه يعمل اعتبارًا من %1$@."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tarixindən aktivdir."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включено е от %1$@."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ থেকে এটি চালু।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Està activat des de %1$@."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je zapnuto od %1$@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es ist ab %1$@ an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's on from %1$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está activado desde %1$@."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See on sees alates %1$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est activé à partir de %1$@."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "זה פעיל החל מ-%1$@."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ से चालू है।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uključeno je od %1$@."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Be van kapcsolva ekkortól: %1$@."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Միացված է՝ սկսած %1$@։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktif mulai %1$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È attivo da %1$@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@からオンです。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ჩართულია %1$@-დან."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "វាដំណើរការចាប់ពី %1$@។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@부터 켜져 있습니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ມັນເປີດຕັ້ງແຕ່ %1$@."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Įjungta nuo %1$@."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ieslēgts no %1$@."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вклучено е од %1$@."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@-с асаалттай."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ देखि सक्रिय छ।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het staat aan vanaf %1$@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Działa od %1$@."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está ativo a partir de %1$@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está ativo a partir de %1$@."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este activ de la %1$@."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je zapnuté od %1$@."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vklopljeno je od %1$@."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Është aktiv nga %1$@."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uključeno je od %1$@."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดตั้งแต่ %1$@"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ başlap işleýär."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şu tarihten itibaren açık: %1$@."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ سے آن ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã bật từ %1$@."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自 %1$@ 起開啟。"
           }
         }
       }
@@ -487011,259 +489115,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تأكيد واحد يضبط الحلقات الثلاث كلها."
+            "value": "موافقة واحدة تشمل كل ما في هذه البطاقة."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir təsdiq üç halqanın hamısını təyin edir."
+            "value": "Bir “bəli” bu kartdakı hər şeyi əhatə edir."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Едно потвърждение задава и трите пръстена."
+            "value": "Едно „да“ покрива всичко в тази карта."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "একটি নিশ্চিতকরণ তিনটি রিংই ঠিক করে।"
+            "value": "একটি হ্যাঁ এই কার্ডের সবকিছুর জন্য।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una sola confirmació estableix els tres anells."
+            "value": "Un sol sí cobreix tot el que hi ha en aquesta targeta."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jedno potvrzení nastaví všechny tři kruhy."
+            "value": "Jedno „ano“ platí pro vše na této kartě."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine Bestätigung stellt alle drei Ringe ein."
+            "value": "Ein Ja gilt für alles auf dieser Karte."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "One confirmation sets all three rings."
+            "value": "One yes covers everything on this card."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una sola confirmación ajusta los tres anillos."
+            "value": "Un solo sí cubre todo lo que hay en esta tarjeta."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Üks kinnitus seab kõik kolm rõngast."
+            "value": "Üks „jah“ kehtib kõigele sellel kaardil."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une seule confirmation règle les trois anneaux."
+            "value": "Un seul oui couvre tout ce qui est sur cette carte."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אישור אחד קובע את שלוש הטבעות."
+            "value": "״כן״ אחד חל על כל מה שבכרטיס הזה."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "एक पुष्टि तीनों घेरे तय करती है।"
+            "value": "एक हाँ इस कार्ड की हर चीज़ पर लागू होती है।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jedna potvrda postavlja sva tri prstena."
+            "value": "Jedno „da” vrijedi za sve na ovoj kartici."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Egy megerősítés beállítja mindhárom gyűrűt."
+            "value": "Egy igen mindenre vonatkozik ezen a kártyán."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Մեկ հաստատումը սահմանում է երեք օղակները։"
+            "value": "Մեկ «այո»-ն ընդգրկում է այս քարտի ամեն ինչը։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Satu konfirmasi mengatur ketiga cincin."
+            "value": "Satu ya berlaku untuk semua yang ada di kartu ini."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una sola conferma imposta tutti e tre gli anelli."
+            "value": "Un solo sì vale per tutto ciò che c'è su questa scheda."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "1回の確認で3つのリングすべてが設定されます。"
+            "value": "1回の「はい」でこのカードのすべてに同意します。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ერთი დადასტურება სამივე რგოლს ადგენს."
+            "value": "ერთი „დიახ“ ამ ბარათზე ყველაფერს მოიცავს."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ការបញ្ជាក់មួយ កំណត់រង្វង់ទាំងបី។"
+            "value": "«បាទ/ចាស» មួយគ្របដណ្ដប់លើអ្វីៗទាំងអស់នៅលើកាតនេះ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "한 번 확인하면 세 링이 모두 설정됩니다."
+            "value": "한 번의 '예'로 이 카드의 모든 내용에 동의합니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ການຢືນຢັນຄັ້ງດຽວຕັ້ງທັງສາມວົງ."
+            "value": "ການຕອບຮັບຄັ້ງດຽວກວມເອົາທຸກຢ່າງໃນບັດນີ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vienas patvirtinimas nustato visus tris žiedus."
+            "value": "Vienas „taip“ galioja viskam šioje kortelėje."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Viens apstiprinājums iestata visus trīs gredzenus."
+            "value": "Viens “jā” attiecas uz visu šajā kartē."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Една потврда ги поставува сите три прстени."
+            "value": "Едно „да“ важи за сè на оваа картичка."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нэг баталгаажуулалт гурван цагирагийг бүгдийг нь тохируулна."
+            "value": "Нэг “тийм” энэ картан дээрх бүх зүйлд хамаарна."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "एउटै पुष्टिले तीनै घेरा सेट गर्छ।"
+            "value": "एउटा “हो” ले यो कार्डका सबै कुरा समेट्छ।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eén bevestiging stelt alle drie de ringen in."
+            "value": "Eén ja geldt voor alles op deze kaart."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jedno potwierdzenie ustawia wszystkie trzy pierścienie."
+            "value": "Jedno „tak” obejmuje wszystko na tej karcie."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uma confirmação define os três anéis."
+            "value": "Um só sim abrange tudo o que está neste cartão."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uma confirmação define os três anéis."
+            "value": "Um só sim abrange tudo o que está neste cartão."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "O singură confirmare setează toate cele trei inele."
+            "value": "Un singur „da” acoperă tot ce este pe acest card."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jedno potvrdenie nastaví všetky tri kruhy."
+            "value": "Jedno „áno“ platí pre všetko na tejto karte."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ena potrditev nastavi vse tri obroče."
+            "value": "En »da« velja za vse na tej kartici."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Një konfirmim vendos të tre unazat."
+            "value": "Një “po” vlen për gjithçka në këtë kartë."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jedna potvrda podešava sva tri prstena."
+            "value": "Jedno „da“ važi za sve na ovoj kartici."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การยืนยันครั้งเดียวตั้งค่าทั้งสามวง"
+            "value": "การตอบรับครั้งเดียวครอบคลุมทุกอย่างบนการ์ดนี้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir tassyklama ähli üç halkany belleýär."
+            "value": "Bir “hawa” bu kartdaky ähli zada degişlidir."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tek bir onay üç halkayı da ayarlar."
+            "value": "Tek bir evet bu karttaki her şeyi kapsar."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "ایک تصدیق تینوں حلقے طے کر دیتی ہے۔"
+            "value": "ایک ہاں اس کارڈ کی ہر چیز پر لاگو ہوتی ہے۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Một lần xác nhận đặt cả ba vòng."
+            "value": "Một lần đồng ý áp dụng cho mọi thứ trên thẻ này."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "一次確認即可設定三個環。"
+            "value": "一次「同意」即涵蓋這張卡片上的所有內容。"
           }
         }
       }
@@ -487800,259 +489904,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "جارٍ قراءة القرص الذي صاغه Coach…"
+            "value": "جارٍ قراءة ما أعدّه Coach…"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach-un hazırladığı çevirici oxunur…"
+            "value": "Coach-un hazırladığı oxunur…"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Четене на скалата, подготвена от Coach…"
+            "value": "Чете се каквото подготви Coach…"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach-এর খসড়া করা ডায়াল পড়া হচ্ছে…"
+            "value": "Coach যা তৈরি করেছে তা পড়া হচ্ছে…"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Llegint el selector que Coach ha preparat…"
+            "value": "S'està llegint el que ha preparat Coach…"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Načítám číselník, který navrhl Coach…"
+            "value": "Čte se, co připravil Coach…"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Rad, das Coach entworfen hat, wird gelesen…"
+            "value": "Lese, was Coach entworfen hat…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reading the dial Coach drafted…"
+            "value": "Reading what Coach drafted…"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leyendo la rueda que preparó Coach…"
+            "value": "Leyendo lo que Coach preparó…"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coachi koostatud valikuketta lugemine…"
+            "value": "Loen, mida Coach koostas…"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lecture de la molette préparée par Coach…"
+            "value": "Lecture de ce que Coach a préparé…"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "קורא את החוגה ש-Coach הכין…"
+            "value": "קורא את מה ש-Coach הכין…"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach का बनाया डायल पढ़ा जा रहा है…"
+            "value": "Coach ने जो तैयार किया, वह पढ़ा जा रहा है…"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čitanje brojčanika koji je Coach skicirao…"
+            "value": "Čita se što je Coach pripremio…"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A Coach által tervezett tárcsa beolvasása…"
+            "value": "Beolvasás: amit a Coach előkészített…"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Կարդացվում է թվատախտակը, որ Coach-ը կազմեց…"
+            "value": "Կարդացվում է այն, ինչ պատրաստեց Coach-ը…"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Membaca dial yang dirancang Coach…"
+            "value": "Membaca yang disiapkan Coach…"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lettura del quadrante preparato da Coach…"
+            "value": "Lettura di quello che Coach ha preparato…"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coachが作成したダイヤルの下書きを読み込んでいます…"
+            "value": "Coach が用意した内容を読み込んでいます…"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "იკითხება ციფერბლატი, რომელიც Coach-მა შეადგინა…"
+            "value": "იკითხება, რაც Coach-მა მოამზადა…"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "កំពុងអានកុងតាក់ដែល Coach បានរៀបចំ…"
+            "value": "កំពុងអានអ្វីដែល Coach បានរៀបចំ…"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach가 만든 다이얼 초안을 읽는 중…"
+            "value": "Coach가 준비한 내용을 읽는 중…"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ກຳລັງອ່ານປຸ່ມໝຸນທີ່ Coach ຮ່າງໄວ້…"
+            "value": "ກຳລັງອ່ານສິ່ງທີ່ Coach ກະກຽມໄວ້…"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skaitomas Coach parengtas ratukas…"
+            "value": "Skaitoma, ką paruošė Coach…"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lasa Coach sagatavoto ripu…"
+            "value": "Nolasa, ko sagatavoja Coach…"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Го читам селекторот што го подготви Coach…"
+            "value": "Се чита она што го подготви Coach…"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach-ийн боловсруулсан товчлуурыг уншиж байна…"
+            "value": "Coach-ын бэлтгэсэн зүйлийг уншиж байна…"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach ले तयार गरेको डायल पढ्दैछ…"
+            "value": "Coach ले तयार पारेको पढ्दै…"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "De draaiknop lezen die Coach heeft opgesteld…"
+            "value": "Lezen wat Coach heeft opgesteld…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odczytywanie pokrętła przygotowanego przez Coacha…"
+            "value": "Odczytywanie tego, co przygotował Coach…"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A ler o seletor que o Coach preparou…"
+            "value": "A ler o que o Coach preparou…"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lendo o seletor que o Coach preparou…"
+            "value": "Lendo o que o Coach preparou…"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se citește cadranul schițat de Coach…"
+            "value": "Se citește ce a pregătit Coach…"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Načítavam číselník, ktorý navrhol Coach…"
+            "value": "Číta sa, čo pripravil Coach…"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Berem številčnico, ki jo je pripravil Coach…"
+            "value": "Bere se, kar je pripravil Coach …"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Po lexohet cilësimi që hartoi Coach…"
+            "value": "Po lexohet ajo që përgatiti Coach…"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Čitanje brojčanika koji je Coach skicirao…"
+            "value": "Čita se ono što je Coach pripremio…"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "กำลังอ่านปุ่มหมุนที่ Coach ร่างไว้…"
+            "value": "กำลังอ่านสิ่งที่ Coach เตรียมไว้…"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach-yň garalan tekeri okalýar…"
+            "value": "Coach-yň taýýarlan zady okalýar…"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach'un taslak hazırladığı kadran okunuyor…"
+            "value": "Coach'un hazırladığı okunuyor…"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "Coach کا تیار کردہ ڈائل پڑھا جا رہا ہے…"
+            "value": "جو Coach نے تیار کیا، وہ پڑھا جا رہا ہے…"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang đọc núm xoay Coach đã soạn…"
+            "value": "Đang đọc những gì Coach đã chuẩn bị…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在讀取 Coach 草擬的旋鈕…"
+            "value": "正在讀取 Coach 準備的內容…"
           }
         }
       }
@@ -488063,259 +490167,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حلّ قرص أحدث محل هذا."
+            "value": "حلّت بطاقة أحدث محل هذه."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu çeviricini daha yeni çevirici əvəz etdi."
+            "value": "Daha yeni kart bunu əvəz etdi."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "По-нова скала замени тази."
+            "value": "По-нова карта замени тази."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "একটি নতুন ডায়াল এটির জায়গা নিয়েছে।"
+            "value": "একটি নতুন কার্ড এটির জায়গা নিয়েছে।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un selector més nou ha substituït aquest."
+            "value": "Una targeta més recent ha substituït aquesta."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Novější číselník nahradil tento."
+            "value": "Novější karta nahradila tuto."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein neueres Rad hat dieses ersetzt."
+            "value": "Eine neuere Karte hat diese ersetzt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A newer dial replaced this one."
+            "value": "A newer card replaced this one."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una rueda más reciente sustituyó a esta."
+            "value": "Una tarjeta más reciente sustituyó a esta."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uuem valikuketas asendas selle."
+            "value": "Uuem kaart asendas selle."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une molette plus récente a remplacé celle-ci."
+            "value": "Une carte plus récente a remplacé celle-ci."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "חוגה חדשה יותר החליפה את זו."
+            "value": "כרטיס חדש יותר החליף את זה."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "नए डायल ने इसकी जगह ले ली।"
+            "value": "एक नए कार्ड ने इसकी जगह ले ली।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Novi brojčanik zamijenio je ovaj."
+            "value": "Novija kartica zamijenila je ovu."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Egy újabb tárcsa váltotta fel ezt."
+            "value": "Egy újabb kártya váltotta fel ezt."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ավելի նոր թվատախտակ փոխարինեց սրան։"
+            "value": "Ավելի նոր քարտը փոխարինեց սրան։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dial yang lebih baru menggantikan yang ini."
+            "value": "Kartu yang lebih baru menggantikan kartu ini."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un quadrante più recente ha sostituito questo."
+            "value": "Una scheda più recente ha sostituito questa."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "新しいダイヤルに置き換えられました。"
+            "value": "新しいカードに置き換えられました。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ამ ციფერბლატი უფრო ახალმა ჩაანაცვლა."
+            "value": "უფრო ახალმა ბარათმა ეს ჩაანაცვლა."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "កុងតាក់ថ្មីជាងបានជំនួសវា។"
+            "value": "កាតថ្មីជាងបានជំនួសកាតនេះ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "더 새로운 다이얼이 이것을 대체했습니다."
+            "value": "더 새로운 카드가 이 카드를 대신합니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ປຸ່ມໝຸນໃໝ່ກວ່າໄດ້ແທນທີ່ອັນນີ້."
+            "value": "ບັດທີ່ໃໝ່ກວ່າໄດ້ແທນບັດນີ້ແລ້ວ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šį ratuką pakeitė naujesnis."
+            "value": "Naujesnė kortelė pakeitė šią."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šo ripu aizstāja jaunāka."
+            "value": "Jaunāka karte aizstāja šo."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Понов селектор го замени овој."
+            "value": "Понова картичка ја замени оваа."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Үүнийг шинэ товчлуур сольсон."
+            "value": "Илүү шинэ карт үүнийг орлосон."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "नयाँ डायलले यसलाई प्रतिस्थापन गर्‍यो।"
+            "value": "नयाँ कार्डले यसको ठाउँ लियो।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Een nieuwere draaiknop heeft deze vervangen."
+            "value": "Een nieuwere kaart heeft deze vervangen."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nowsze pokrętło zastąpiło to."
+            "value": "Nowsza karta zastąpiła tę."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um seletor mais recente substituiu este."
+            "value": "Um cartão mais recente substituiu este."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um seletor mais recente substituiu este."
+            "value": "Um cartão mais recente substituiu este."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un cadran mai nou l-a înlocuit pe acesta."
+            "value": "Un card mai nou l-a înlocuit pe acesta."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Novší číselník nahradil tento."
+            "value": "Novšia karta nahradila túto."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "To številčnico je zamenjala novejša."
+            "value": "Novejša kartica je zamenjala to."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Një cilësim më i ri e zëvendësoi këtë."
+            "value": "Një kartë më e re e zëvendësoi këtë."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Novi brojčanik zamenio je ovaj."
+            "value": "Novija kartica je zamenila ovu."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ปุ่มหมุนที่ใหม่กว่าเข้ามาแทนที่ปุ่มนี้แล้ว"
+            "value": "การ์ดที่ใหม่กว่าแทนที่การ์ดนี้แล้ว"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Täze teker muny çalyşdy."
+            "value": "Has täze kart muny çalşyrdy."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daha yeni bir kadran bunun yerini aldı."
+            "value": "Daha yeni bir kart bunun yerini aldı."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اس کی جگہ نیا ڈائل آ گیا۔"
+            "value": "ایک نئے کارڈ نے اس کی جگہ لے لی۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Một núm xoay mới hơn đã thay thế núm này."
+            "value": "Một thẻ mới hơn đã thay thế thẻ này."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "較新的旋鈕已取代這一個。"
+            "value": "較新的卡片已取代這張。"
           }
         }
       }
@@ -490693,259 +492797,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تم إنشاء الاشتراك، لكن القرص لم يسجّله بعد. حاول مرة أخرى."
+            "value": "تمّ الاشتراك، لكنه لم يُسجَّل بعد. حاول مرة أخرى."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abunəlik yaradıldı, amma çevirici onu hələ qeyd etməyib. Yenidən cəhd edin."
+            "value": "Abunə edildi, amma hələ qeydə alınmayıb. Yenidən cəhd edin."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Абонаментът е създаден, но скалата още не го е записала. Опитайте отново."
+            "value": "Абонаментът е направен, но още не е записан. Опитайте отново."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "সাবস্ক্রিপশন তৈরি হয়েছে, কিন্তু ডায়াল এখনও তা রেকর্ড করেনি। আবার চেষ্টা করুন।"
+            "value": "সাবস্ক্রিপশন করা হয়েছে, কিন্তু এখনও রেকর্ড হয়নি। আবার চেষ্টা করুন।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "La subscripció s'ha creat, però el selector encara no l'ha registrada. Torna-ho a provar."
+            "value": "La subscripció s'ha fet, però encara no consta. Torna-ho a provar."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odběr se vytvořil, ale číselník ho ještě nezaznamenal. Zkuste to znovu."
+            "value": "Předplatné bylo sjednáno, ale ještě není zaznamenáno. Zkuste to znovu."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Abonnement wurde angelegt, aber das Rad hat es noch nicht festgehalten. Versuch es erneut."
+            "value": "Das Abo wurde abgeschlossen, ist aber noch nicht erfasst. Versuch es noch einmal."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The subscription was made, but the dial hasn't recorded it yet. Try again."
+            "value": "The subscription was made, but it isn't recorded yet. Try again."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La suscripción se hizo, pero la rueda aún no la ha registrado. Vuelve a intentarlo."
+            "value": "La suscripción se hizo, pero aún no consta. Inténtalo de nuevo."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tellimus loodi, kuid valikuketas pole seda veel salvestanud. Proovi uuesti."
+            "value": "Tellimus tehti, kuid see pole veel salvestatud. Proovi uuesti."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'abonnement a été créé, mais la molette ne l'a pas encore enregistré. Réessayez."
+            "value": "L'abonnement a été pris, mais n'est pas encore enregistré. Réessayez."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "המנוי נוצר, אבל החוגה עדיין לא רשמה אותו. יש לנסות שוב."
+            "value": "המינוי נעשה, אבל עדיין לא נרשם. יש לנסות שוב."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "सदस्यता बन गई, पर डायल ने अभी इसे दर्ज नहीं किया। फिर कोशिश करें।"
+            "value": "सदस्यता हो गई, लेकिन अभी दर्ज नहीं हुई है। फिर से कोशिश करें।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pretplata je napravljena, ali je brojčanik još nije zabilježio. Pokušajte ponovno."
+            "value": "Pretplata je sklopljena, ali još nije zabilježena. Pokušajte ponovno."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Az előfizetés létrejött, de a tárcsa még nem rögzítette. Próbáld újra."
+            "value": "Az előfizetés megtörtént, de még nincs rögzítve. Próbáld újra."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Բաժանորդագրությունը ստեղծվեց, բայց թվատախտակը դեռ չի գրանցել այն։ Փորձեք նորից։"
+            "value": "Բաժանորդագրությունը կատարվեց, բայց դեռ գրանցված չէ։ Նորից փորձեք։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Langganan dibuat, tetapi dial belum mencatatnya. Coba lagi."
+            "value": "Langganan sudah dibuat, tetapi belum tercatat. Coba lagi."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'iscrizione è stata fatta, ma il quadrante non l'ha ancora registrata. Riprova."
+            "value": "L'abbonamento è stato fatto, ma non è ancora registrato. Riprova."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "購読は作成されましたが、まだダイヤルに記録されていません。もう一度お試しください。"
+            "value": "サブスクリプションは登録されましたが、まだ記録されていません。もう一度お試しください。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "გამოწერა შეიქმნა, მაგრამ ციფერბლატს ის ჯერ არ ჩაუწერია. სცადეთ ხელახლა."
+            "value": "გამოწერა გაკეთდა, მაგრამ ჯერ არ არის აღრიცხული. სცადეთ ხელახლა."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ការជាវត្រូវបានធ្វើ ប៉ុន្តែកុងតាក់មិនទាន់កត់ត្រាវានៅឡើយ។ សូមព្យាយាមម្តងទៀត។"
+            "value": "ការជាវត្រូវបានធ្វើ ប៉ុន្តែមិនទាន់បានកត់ត្រានៅឡើយទេ។ សូមព្យាយាមម្ដងទៀត។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "구독은 만들어졌지만 다이얼에 아직 기록되지 않았습니다. 다시 시도하세요."
+            "value": "구독은 되었지만 아직 기록되지 않았습니다. 다시 시도하세요."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ການສະໝັກຖືກສ້າງແລ້ວ ແຕ່ປຸ່ມໝຸນຍັງບໍ່ໄດ້ບັນທຶກມັນ. ລອງໃໝ່."
+            "value": "ການສະໝັກເຮັດແລ້ວ ແຕ່ຍັງບໍ່ທັນໄດ້ບັນທຶກ. ລອງໃໝ່ອີກຄັ້ງ."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prenumerata sukurta, bet ratukas jos dar neįrašė. Bandykite dar kartą."
+            "value": "Prenumerata atlikta, bet dar neužregistruota. Bandykite dar kartą."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abonements tika izveidots, bet ripa to vēl nav reģistrējusi. Mēģini vēlreiz."
+            "value": "Abonements noformēts, bet vēl nav reģistrēts. Mēģini vēlreiz."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Претплатата е направена, но селекторот сè уште не ја запишал. Обиди се повторно."
+            "value": "Претплатата е направена, но сè уште не е запишана. Обидете се повторно."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Бүртгэл үүссэн боловч товчлуур үүнийг одоохондоо бүртгээгүй. Дахин оролдоно уу."
+            "value": "Захиалга хийгдсэн ч хараахан бүртгэгдээгүй. Дахин оролдоно уу."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "सदस्यता बन्यो, तर डायलले अहिलेसम्म यो दर्ता गरेको छैन। फेरि प्रयास गर्नुहोस्।"
+            "value": "सदस्यता लिइयो, तर अझै दर्ता भएको छैन। फेरि प्रयास गर्नुहोस्।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Het abonnement is gemaakt, maar de draaiknop heeft het nog niet vastgelegd. Probeer het opnieuw."
+            "value": "Het abonnement is afgesloten, maar nog niet vastgelegd. Probeer het opnieuw."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Subskrypcja została utworzona, ale pokrętło jeszcze jej nie zapisało. Spróbuj ponownie."
+            "value": "Subskrypcja została zawarta, ale nie jest jeszcze zapisana. Spróbuj ponownie."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "A subscrição foi feita, mas o seletor ainda não a registou. Tente novamente."
+            "value": "A subscrição foi feita, mas ainda não ficou registada. Tente de novo."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A assinatura foi feita, mas o seletor ainda não a registrou. Tente novamente."
+            "value": "A assinatura foi feita, mas ainda não foi registrada. Tente novamente."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abonamentul a fost creat, dar cadranul nu l-a înregistrat încă. Încercați din nou."
+            "value": "Abonamentul a fost făcut, dar nu este încă înregistrat. Încercați din nou."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odber sa vytvoril, ale číselník ho ešte nezaznamenal. Skúste to znova."
+            "value": "Predplatné bolo uzavreté, ale ešte nie je zaznamenané. Skúste to znova."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Naročnina je bila ustvarjena, a je številčnica še ni zabeležila. Poskusite znova."
+            "value": "Naročnina je sklenjena, vendar še ni zabeležena. Poskusite znova."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abonimi u bë, por cilësimi ende nuk e ka regjistruar. Provoni sërish."
+            "value": "Abonimi u bë, por ende nuk është regjistruar. Provoni sërish."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pretplata je napravljena, ali je brojčanik još nije zabeležio. Pokušajte ponovo."
+            "value": "Pretplata je sklopljena, ali još nije zabeležena. Pokušajte ponovo."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "สร้างการสมัครรับข้อมูลแล้ว แต่ปุ่มหมุนยังไม่ได้บันทึก ลองอีกครั้ง"
+            "value": "สมัครแล้ว แต่ยังไม่ได้บันทึก ลองอีกครั้ง"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abuna edildi, ýöne teker ony heniz ýazmady. Täzeden synanyşyň."
+            "value": "Abuna edildi, ýöne entek bellige alynmady. Täzeden synanyşyň."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abonelik yapıldı ama kadran henüz kaydetmedi. Tekrar deneyin."
+            "value": "Abonelik yapıldı ama henüz kaydedilmedi. Yeniden deneyin."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "سبسکرپشن بن گئی، مگر ڈائل نے اسے ابھی درج نہیں کیا۔ دوبارہ کوشش کریں۔"
+            "value": "سبسکرپشن ہو گئی، لیکن ابھی ریکارڈ نہیں ہوئی۔ دوبارہ کوشش کریں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đăng ký đã được tạo, nhưng núm xoay chưa ghi lại. Hãy thử lại."
+            "value": "Đã đăng ký nhưng chưa được ghi nhận. Hãy thử lại."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "訂閱已建立，但旋鈕尚未記錄。請再試一次。"
+            "value": "已完成訂閱，但尚未記錄。請再試一次。"
           }
         }
       }
@@ -490956,259 +493060,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اضغط على حلقة"
+            "value": "اضغط على جزء لترى المزيد"
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Halqaya toxunun"
+            "value": "Daha çoxunu görmək üçün bir hissəyə toxunun"
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Докоснете пръстен"
+            "value": "Докоснете част, за да видите още"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "একটি রিংয়ে ট্যাপ করুন"
+            "value": "আরও দেখতে একটি অংশে ট্যাপ করুন"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toca un anell"
+            "value": "Toca una part per veure'n més"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klepněte na kruh"
+            "value": "Klepnutím na část zobrazíte víc"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tippe auf einen Ring"
+            "value": "Tippe auf einen Teil, um mehr zu sehen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap a ring"
+            "value": "Tap one to see more"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toca un anillo"
+            "value": "Toca una parte para ver más"
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puuduta rõngast"
+            "value": "Puuduta osa, et näha rohkem"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touchez un anneau"
+            "value": "Touchez une partie pour en voir plus"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "יש ללחוץ על טבעת"
+            "value": "אפשר להקיש על חלק כדי לראות עוד"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "किसी घेरे पर टैप करें"
+            "value": "और देखने के लिए किसी हिस्से पर टैप करें"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dodirnite prsten"
+            "value": "Dodirnite dio za više"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Koppints egy gyűrűre"
+            "value": "Koppints egy részre a továbbiakhoz"
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Հպեք օղակին"
+            "value": "Հպեք մի մասի՝ ավելին տեսնելու համար"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ketuk sebuah cincin"
+            "value": "Ketuk salah satu bagian untuk melihat lebih banyak"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tocca un anello"
+            "value": "Tocca una parte per vedere di più"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "リングをタップ"
+            "value": "タップすると詳しく表示されます"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "შეეხეთ რგოლს"
+            "value": "შეეხეთ ნაწილს მეტის სანახავად"
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "ចុចរង្វង់មួយ"
+            "value": "ចុចលើផ្នែកមួយដើម្បីមើលបន្ថែម"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "링을 탭하세요"
+            "value": "자세히 보려면 한 부분을 탭하세요"
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ແຕະວົງໜຶ່ງ"
+            "value": "ແຕະສ່ວນໃດສ່ວນໜຶ່ງເພື່ອເບິ່ງເພີ່ມ"
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Palieskite žiedą"
+            "value": "Bakstelėkite dalį, kad pamatytumėte daugiau"
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pieskaries gredzenam"
+            "value": "Pieskaries daļai, lai redzētu vairāk"
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Допри прстен"
+            "value": "Допрете дел за да видите повеќе"
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Цагираг товшино уу"
+            "value": "Илүү ихийг харахын тулд нэг хэсгийг товшино уу"
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "घेरा ट्याप गर्नुहोस्"
+            "value": "थप हेर्न कुनै भागमा ट्याप गर्नुहोस्"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tik op een ring"
+            "value": "Tik op een deel voor meer"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dotknij pierścienia"
+            "value": "Stuknij część, aby zobaczyć więcej"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toque num anel"
+            "value": "Toque numa parte para ver mais"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toque em um anel"
+            "value": "Toque em uma parte para ver mais"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atingeți un inel"
+            "value": "Atingeți o parte pentru a vedea mai mult"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ťuknite na kruh"
+            "value": "Ťuknutím na časť zobrazíte viac"
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tapnite obroč"
+            "value": "Tapnite del za več"
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prekni një unazë"
+            "value": "Prekni një pjesë për të parë më shumë"
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dodirnite prsten"
+            "value": "Dodirnite deo za više"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "แตะวงหนึ่งวง"
+            "value": "แตะส่วนใดส่วนหนึ่งเพื่อดูเพิ่ม"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Halka basyň"
+            "value": "Has köp görmek üçin bir bölege basyň"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir halkaya dokunun"
+            "value": "Daha fazlası için bir bölüme dokunun"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "ایک حلقے پر ٹیپ کریں"
+            "value": "مزید دیکھنے کے لیے کسی حصے پر ٹیپ کریں"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chạm vào một vòng"
+            "value": "Chạm vào một phần để xem thêm"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "輕點一個環"
+            "value": "點一下某個部分即可查看更多"
           }
         }
       }

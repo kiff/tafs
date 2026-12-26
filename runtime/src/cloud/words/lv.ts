@@ -1095,6 +1095,7 @@ export const lv: Words = {
   cal_halted: "Apturēts: nekas nedarbojas, kamēr tas netiek atsākts",
   cal_to_come: (n: number, more: boolean) => `Vēl ${n}${more ? " un vairāk" : ""}`,
   cal_nothing: "Šajās dienās nekas nav ieplānots",
+  cal_unread: (names: string) => `${names}: laikus šobrīd nevarēja nolasīt`,
   cal_follow_up: "Pārbauda vēlreiz, kā pats iestatīja",
   trial_label: "Izmēģinājums",
   practice_label: "Izmēģinājuma palaišana",

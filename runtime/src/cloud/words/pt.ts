@@ -1101,6 +1101,7 @@ export const pt: Words = {
   cal_halted: "Bloqueado: nada é executado até ser retomado",
   cal_to_come: (n, more) => `${n} por vir${more ? ", e mais" : ""}`,
   cal_nothing: "Nada agendado nestes dias",
+  cal_unread: (names) => `${names}: não foi possível ler os horários agora`,
   cal_follow_up: "Verifica novamente, como definiu",
   trial_label: "Experiência",
   practice_label: "Ensaio",

@@ -7545,7 +7545,7 @@ async function firstWork(tenant: string, taf: Taf, coachRun: string, person: str
   const s = times.find(recurs);
   if (!s) return undefined;
   const notify = coachNotify(tenant, deps);
-  const first = await firstFiring(tenant, taf, { schedule: s.id, cron: s.cron, timezone: s.time_zone ?? "UTC", kickoff: s.input }, deps, lang, { key: START, ...(notify ? { notify } : {}) });
+  const first = await firstFiring(tenant, taf, { schedule: s.id, cron: s.cron ?? "", timezone: s.time_zone ?? "UTC", kickoff: s.input }, deps, lang, { key: START, ...(notify ? { notify } : {}) });
   if (!first.run) {
     const { words, reason, plan_needed: plan } = first.said;
     return { why: reason ?? plan?.words ?? words ?? "no reason given", said: words ?? plan?.words ?? "" };
@@ -12022,7 +12022,7 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
     : await deps.agents.listSchedules(me.tenantID, taf.id).then((all) => all.filter((s) => !s.follow_up).map((s) => {
       const zone = s.time_zone || "UTC";
       const t = triggerOf(s, zone);
-      return { when: t ? triggerWords(t, "en", deps.now?.()) : `cron "${s.cron}"`, zone, on: s.enabled, ...(s.next ? { next: s.next } : {}) };
+      return { when: t ? triggerWords(t, "en", deps.now?.()) : `cron "${s.cron ?? ""}"`, zone, on: s.enabled, ...(s.next ? { next: s.next } : {}) };
     }), () => "unread" as const);
   const card = summary(byHolder(kiff.mandates, kiff.held).cards.get(taf.kiffAgent) ?? []);
   const versions = state?.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => ({ n: v.n, note: v.note, live: v.live }));
@@ -14565,19 +14565,38 @@ async function calendar(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   if (account?.halted) return { time_zone: zone, from, to, events: [], days: [], more: false, halted: true, words: w.cal_halted };
   const tafs = records.filter((t) => !t.removing && t.job !== SETUP_JOB && listable(access, t.kiffAgent))
     .sort((a, b) => a.created.localeCompare(b.created) || a.id.localeCompare(b.id));
-  // A taf whose schedules or runs can't be read today shows none, never a guess; a halted taf shows none, as nothing of it runs.
+  // Each taf is read on its own: one whose schedules or runs can't be read is said by its name, and takes no other down
+  // with it. A halted taf shows none, as nothing of it runs.
+  const unread = new Set<string>();
   const each = await Promise.all(tafs.map(async (t) => {
-    const [schedules, runs, halt] = await Promise.all([
-      deps.agents.listSchedules(me.tenantID, t.id).catch(() => [] as Schedule[]),
-      deps.agents.runs(me.tenantID, t.id, true, 20).catch(() => [] as Run[]),
+    const missed = (err: unknown): [] => {
+      if (err instanceof AgentsError && err.status === 404) return []; // Nothing of it is held there.
+      console.error(JSON.stringify({ event: "calendar_unread", taf: t.id, error: errorKind(err) }));
+      unread.add(t.id);
+      return [];
+    };
+    const [halt, schedules, runs] = await Promise.all([
       deps.agents.halted(me.tenantID, t.id).catch(() => undefined),
+      deps.agents.listSchedules(me.tenantID, t.id).catch(missed),
+      deps.agents.runs(me.tenantID, t.id, true, 20).catch(missed),
     ]);
-    if (halt?.halted) return [];
-    return eventsOf({ id: t.id, name: t.name, color: t.color ?? 0 }, schedules, runs, from, to, zone, now, langOf(event));
+    if (halt?.halted) {
+      unread.delete(t.id);
+      return [];
+    }
+    try {
+      return eventsOf({ id: t.id, name: t.name, color: t.color ?? 0 }, schedules, runs, from, to, zone, now, langOf(event));
+    } catch (err) {
+      return missed(err);
+    }
   }));
   const { events, days, more } = calendarOf(each.flat());
   const count = events.reduce((n, e) => n + e.count, 0);
-  return { time_zone: zone, from, to, events, days, more, halted: false, words: count ? w.cal_to_come(count, more) : w.cal_nothing };
+  // "Nothing scheduled" is said only where every taf was read.
+  const names = tafs.filter((t) => unread.has(t.id)).map((t) => t.name);
+  const said = [...(count || !names.length ? [count ? w.cal_to_come(count, more) : w.cal_nothing] : []),
+    ...(names.length ? [w.cal_unread(`${names.slice(0, 3).join(", ")}${names.length > 3 ? ` +${names.length - 3}` : ""}`)] : [])];
+  return { time_zone: zone, from, to, events, days, more, halted: false, words: said.join(" · ") };
 }
 
 /**
