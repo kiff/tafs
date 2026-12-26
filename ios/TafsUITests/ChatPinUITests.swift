@@ -24,7 +24,10 @@ final class ChatPinUITests: TafsUITestCase {
 
         let thread = app.descendants(matching: .any)["chat-thread"]
         let sent = app.staticTexts.matching(identifier: "owner-message").matching(NSPredicate(format: "label == %@", words)).firstMatch
-        XCTAssertTrue(sent.waitForExistence(timeout: 20), "the sent message")
+        // A hosted runner's simulator can take over a minute to reach this point, and its first message after the sample's
+        // launch as long again (26 December: 64 s to type, then no message in 20 s, on main and on a pull request alike, where
+        // the same code had passed in 78 s): a minute, as the streaming answer below has.
+        XCTAssertTrue(sent.waitForExistence(timeout: 60), "the sent message")
         /// How far the sent message is from the top of the thread.
         func fromTop() -> CGFloat { sent.frame.minY - thread.frame.minY }
         /// Where things are, and what the pin says, for a failure.
