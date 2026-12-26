@@ -158,6 +158,9 @@ describe("buying from a shop, as Coach reads it", () => {
     }
     expect(purchaseLine(["EUR", "GBP"])).toContain("in EUR, GBP, one may go by itself up to a figure the owner gives for one, inside a total of theirs");
     expect(purchaseLine(["EUR", "GBP"])).toContain("in any other currency, it asks the owner.");
+    // KIFF's own rule for a new shop, as its Card says it, and that nobody told Coach which shops are.
+    expect(purchaseLine(["EUR"])).toContain("at a shop where the owner has never approved a purchase themselves");
+    expect(purchaseLine(["EUR"])).toContain("Which shops those are isn't said here.");
   });
 });
 
