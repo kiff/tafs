@@ -777,9 +777,27 @@ data class SteerSent(val run: String = "", val session: String = "")
 @Serializable
 data class SteerWords(val text: String = "", val at: String = "", val why: String? = null)
 
-/** The thread's `steering`, as the app shows it: what waits for the taf to be done, and what a stopped run never read. */
+/**
+ * The thread's `steering`, as the app shows it: what the run at work hasn't read yet ([untaken], with the run's [status]), what waits
+ * for the taf to be done, and what a stopped run never read.
+ */
 @Serializable
-data class WireSteering(val run: String? = null, val held: SteerWords? = null, @SerialName("not_sent") val notSent: List<SteerWords> = emptyList())
+data class WireSteering(
+  val run: String? = null,
+  val status: String = "",
+  val untaken: List<SteerWords> = emptyList(),
+  val held: SteerWords? = null,
+  @SerialName("not_sent") val notSent: List<SteerWords> = emptyList(),
+) {
+  /** What the run hasn't read yet and still can: none once it's over (as iOS reads the same statuses). */
+  val unread: List<SteerWords> get() = if (status in RUN_OVER) emptyList() else untaken.filter { it.text.isNotBlank() }
+
+  /** The run waits on its person: it reads what's written once it carries on. */
+  val paused: Boolean get() = status == "PAUSED"
+}
+
+/** A run's statuses once it's over, as tafs cloud says them. */
+private val RUN_OVER = setOf("COMPLETED", "ERROR", "CANCELLED")
 
 // MARK: Alerts
 

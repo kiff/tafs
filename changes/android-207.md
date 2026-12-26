@@ -1,0 +1,1 @@
+- Android: a message written while a taf or Coach is at work stays in the chat until it's read, with "reads this at its next step" under it, as on iPhone and iPad. Until now it went from the screen after two minutes when the run hadn't read it yet.

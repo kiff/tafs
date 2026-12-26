@@ -501,6 +501,42 @@ class ChatKiffTest {
     assertTrue(m.state.value.chatSent["refunds-1"].isNullOrEmpty())
   }
 
+  private val unreadWords = """{"text":"also check #2","at":"2026-10-28T09:00:05Z"}"""
+
+  @Test fun aMessageTheRunTookAndHasntReadStaysOnScreenAsTafsCloudSaysIt() = runTest {
+    readsOf()
+    transport.answer(conversation, 200, thread(owner("go", "2026-10-28T08:00:00Z"), working = working))
+    transport.answer(steer, 200, """{"run":"run_1","status":"RUNNING"}""")
+    transport.answer(conversation, 200, thread(owner("go", "2026-10-28T08:00:00Z"), working = working + steering("""{"run":"run_1","status":"RUNNING","untaken":[$unreadWords]}""")))
+    val m = model()
+    m.loadChat("refunds-1")
+    assertTrue(m.deliverChat("also check #2", "refunds-1"))
+    // Its own copy went at the steer; the thread's `untaken` is what keeps it in sight until the run reads it.
+    assertTrue(m.state.value.chatSent["refunds-1"].isNullOrEmpty())
+    val st = m.state.value.chatSteering["refunds-1"]
+    assertEquals(listOf("also check #2"), st?.unread?.map { it.text })
+    assertFalse(st!!.paused)
+    assertTrue("once, as what the run hasn't read", m.messages().none { it.text == "also check #2" })
+  }
+
+  @Test fun aMessageUnreadByARunThatWaitsOnItsPersonIsReadWhenItCarriesOn() = runTest {
+    readsOf()
+    transport.answer(conversation, 200, thread(owner("go", "2026-10-28T08:00:00Z"), working = steering("""{"run":"run_1","status":"PAUSED","untaken":[$unreadWords]}""")))
+    val m = model()
+    m.loadChat("refunds-1")
+    assertTrue(m.state.value.chatSteering["refunds-1"]!!.paused)
+  }
+
+  @Test fun whatAnOverRunNeverReadIsntShownAsToBeRead() = runTest {
+    readsOf()
+    for (over in listOf("COMPLETED", "ERROR", "CANCELLED")) {
+      transport.answer(conversation, 200, thread(owner("go", "2026-10-28T08:00:00Z"), working = steering("""{"run":"run_1","status":"$over","untaken":[$unreadWords]}""")))
+      val m = model()
+      m.loadChat("refunds-1")
+      assertNull(over, m.state.value.chatSteering["refunds-1"])
+    }
+  }
+
   @Test fun aMessageTafsCloudSentAtOnceAsTheNextMessageIsTheThreadsNotSentAgain() = runTest {
     readsOf()
     transport.answer(conversation, 200, thread(owner("go", "2026-10-28T08:00:00Z"), working = working))
@@ -965,6 +1001,15 @@ class ChatKiffTest {
     val sent = msg("Sí", ChatMessage.From.owner, "2026-10-28T09:00:00Z")
     val (_, waiting) = SentMessages.merge(listOf(msg("Sí", ChatMessage.From.taf, "2026-10-28T09:00:01Z")), listOf(sent), t0.plusSeconds(5))
     assertEquals(1, waiting.size)
+  }
+
+  @Test fun aSentMessageTheThreadsSteeringDrawsIsHadThereOneCopyEach() {
+    val a = msg("Sí", ChatMessage.From.owner, "2026-10-28T09:00:00Z")
+    val b = msg("Sí", ChatMessage.From.owner, "2026-10-28T09:00:02Z")
+    val (all, waiting) = SentMessages.merge(emptyList(), listOf(a, b), t0.plusSeconds(5), steered = listOf("Sí"))
+    assertEquals("one copy for each word drawn there", 1, waiting.size)
+    assertEquals(1, all.size)
+    assertTrue(SentMessages.merge(emptyList(), listOf(a), t0.plusSeconds(5), steered = listOf("No")).second.isNotEmpty())
   }
 }
 

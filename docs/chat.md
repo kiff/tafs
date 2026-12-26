@@ -566,6 +566,14 @@ Without `hold`, nothing changes for an older app:
 - the app keeps its own queue, as before.
 
 **What the app shows (Android):** it sends `hold: true` on every steer, and never resends.
+- **Taken by the run, not read yet:** the thread's `untaken` stands, dimmed as the person's
+  own, until the run reads it; the message's pending copy is had there, so it's never shown
+  twice (one copy for each, by its words, as iOS's merge does). Under
+  it: "Coach reads this at its next step", the taf's own ("Refunds reads this at its next
+  step", or "It reads this…" with no name), or "…when it carries on" while the run's
+  `status` is `PAUSED`. Once the run is over (`COMPLETED`, `ERROR` or `CANCELLED`) it isn't
+  drawn there any more, as on iOS. A message just sent stays at the top of the chat through
+  it, as any other.
 - **A `202`:** the message's pending copy goes. The thread shows it as sent, or as what waits:
   `held`'s words, dimmed as the person's own, with "Waits until it's done, then goes as your
   next message" under them.

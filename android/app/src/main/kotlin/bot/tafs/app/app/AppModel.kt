@@ -3996,7 +3996,9 @@ class AppModel(
     _state.update { read ->
       val s = alongside?.invoke(read) ?: read
       // What the owner sent stays on screen until the thread has it (kiff/tafs#138, 48).
-      val (messages, waiting) = SentMessages.merge(thread.messages, s.chatSent[tafId].orEmpty(), now)
+      // What the thread's `steering` draws (not read yet, held, not sent) is had there, never shown twice.
+      val steered = thread.steering?.let { st -> (st.unread + listOfNotNull(st.held) + st.notSent).map { it.text } }.orEmpty()
+      val (messages, waiting) = SentMessages.merge(thread.messages, s.chatSent[tafId].orEmpty(), now, steered)
       // The wait ends once tafs cloud says the taf is at work, once it answered after the owner wrote, or after
       // two minutes with no sign.
       val since = s.chatAwaiting[tafId]
@@ -4020,7 +4022,7 @@ class AppModel(
         chatFailed = thread.failed?.let { s.chatFailed + (tafId to it) } ?: (s.chatFailed - tafId),
         chatWorking = thread.working?.let { s.chatWorking + (tafId to ChatRun(it, thread.workingRun)) } ?: (s.chatWorking - tafId),
         chatAwaiting = if (settled || handedOver || quiet) s.chatAwaiting - tafId else s.chatAwaiting,
-        chatSteering = thread.steering?.takeIf { it.held != null }?.let { s.chatSteering + (tafId to it) } ?: (s.chatSteering - tafId),
+        chatSteering = thread.steering?.takeIf { it.held != null || it.unread.isNotEmpty() }?.let { s.chatSteering + (tafId to it) } ?: (s.chatSteering - tafId),
         chatUnsent = s.chatUnsent[s.chatKey(tafId)].orEmpty().let { kept ->
           // One already on screen isn't added again.
           val fresh = notSent.filter { (_, key) -> kept.none { it.notSentKey == key } }
