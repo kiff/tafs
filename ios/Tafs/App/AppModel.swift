@@ -12247,7 +12247,7 @@ final class AppModel: ObservableObject {
             guard c.type == .knob, !setupThread.replaced(c.id), let version = c.version,
                   let taf = c.tafID.flatMap({ tafID(cloud: $0) }), seen.insert(taf).inserted else { return nil }
             guard let knob = knobs[taf] else { return taf }
-            return knob.version != version && knob.draft?.version == version ? taf : nil
+            return knob.draft?.version == version || knob.version == version ? taf : nil
         }
     }
 
