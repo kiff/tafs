@@ -94,12 +94,16 @@ tafs cloud stores one agent definition per taf in kiff/agents
 
 ### What a taf says of what it found
 
-Every taf's shared instructions (`runtime/src/jobs.ts`) hold these, so a taf set up or changed from now on has them, and
+Every taf's shared instructions (`runtime/src/jobs.ts`, `runtime/src/cloud/tafdef.ts`) hold these, so a taf set up or changed from now on has them, and
 one already at work gets them at the Upgrade:
 - **What it finds is true only of where it looked.** With a list, a count or "nothing new", it says in one clause where it
   looked and since when, and the place it left out where the app keeps the same things (junk mail, an archive). Where it
   looked is what its calls named, never what a tool says of itself; when they named no place, it says it searched, and
   names none.
+- **What's asked by meaning is read, and not searched for.** "Which reviews sound unhappy" names nothing to search by, and
+  a search for words finds only those words, in one language. The taf lists what's in the place and time asked about, reads
+  each, and says how many it read. A thing asked for by its name is still searched for (`FIND_INSTRUCTIONS`,
+  `runtime/src/cloud/tafdef.ts`).
 - **The junk is read only when its person says so.** Mail there can be made to deceive, and an invoice from it looks like a real
   one in a total. The taf says it didn't look there and offers to. Once asked, for the junk or for everything, it says of
   each thing found there that it came from the junk.
