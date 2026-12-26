@@ -1198,6 +1198,91 @@ describe("steer with hold: tafs cloud holds what the run doesn't take (docs/chat
   });
 });
 
+describe("A question that ran out: Do it now and Leave it", () => {
+  const BO = { ...APPROVER }, LATE = { id: "exc_1", subject: "rae", kind: "hold", action: "refund", status: "expired", title: "Refund a payment", moves: { words: "€120.00" },
+    parameters: { amount: 12000 }, created_at: "2026-10-16T06:01:00Z", expires_at: "2026-10-16T06:11:00Z" };
+  const started = (w: World) => w.agents.calls.filter((x) => x.startsWith("startRun"));
+  /** The people's KIFF, with its closed and its waiting questions. */
+  function withLapsed(lapsed: object[] | number, held: object[] = [], asked: string[] = []) {
+    const people = kiff({ ana: ME, viewer: VIEWER, approver: BO, both: { ...ME, subject: "u_di", capabilities: ["read", "holds.answer"] }, key: { ...BO, api_key: true } });
+    return (async (url: string, init?: RequestInit) => {
+      const at = new URL(String(url));
+      asked.push(`${init?.method ?? "GET"} ${at.pathname}${at.search}`);
+      if (at.pathname !== "/v1/me/card-exceptions") return people(url, init);
+      const list = at.searchParams.get("status") === "expired" ? lapsed : held;
+      return typeof list === "number" ? new Response("{}", { status: list }) : new Response(JSON.stringify({ exceptions: list }));
+    }) as typeof fetch;
+  }
+  const press = (w: World, does: string, token = "approver", fetch = withLapsed([LATE]), id = "exc_1") => call(w, "POST", `/v1/tafs/${RAE}/holds/${id}/${does}`, { token, body: {}, fetch });
+
+  // Conditions 2 and 3: no yes is sent; that taf alone, as its person, with the work by name and none of the old call's arguments.
+  it("starts that taf with that one piece of work, as the person who pressed, and sends no yes", async () => {
+    const w = world(), asked: string[] = [];
+    const r = await press(w, "again", "approver", withLapsed([LATE], [], asked));
+    expect(r.status).toBe(200);
+    expect(started(w)).toHaveLength(1);
+    const run = w.agents.runs.at(-1)!, input = w.agents.saids.at(-1)!.text;
+    expect(r.body).toEqual({ session: run.session, run: run.id });
+    expect(run).toMatchObject({ agent: RAE, requester: { kind: "member", id: "u_bo" } });
+    expect(input).toContain('"Refund a payment"');
+    expect(input).not.toMatch(/120|12000|exc_1/);
+    expect(ownerWords(input)).toBe("Do it now: Refund a payment");
+    // KIFF is asked who the run acts for, as for any message, and told nothing about the question.
+    expect(asked.filter((x) => !x.startsWith("GET "))).toEqual(["POST /v1/me/run-grants"]);
+  });
+
+  // Condition 5: once, whoever presses and however often, and each button ends it.
+  it("starts one run at most, and either button ends the question", async () => {
+    const w = world();
+    const both = await Promise.all([press(w, "again"), press(w, "again", "both"), press(w, "again")]);
+    expect(both.map((r) => r.status).sort()).toEqual([200, 409, 409]);
+    expect(started(w)).toHaveLength(1);
+    expect((await press(w, "leave")).body.code).toBe("ran_out_over");
+    // The two at once: one of them holds, and never both.
+    const race = world(), ends = await Promise.all([press(race, "again"), press(race, "leave", "both")]);
+    expect(ends.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(started(race)).toHaveLength(ends[0].status === 200 ? 1 : 0);
+    const left = world();
+    expect((await press(left, "leave")).body).toEqual({ left: true });
+    expect((await press(left, "again")).status).toBe(409);
+    expect(started(left)).toEqual([]);
+  });
+
+  // Condition 4: only somebody who may answer held calls, and a person; condition 6: only one they see, which KIFF says.
+  it("is pressed only by a person who answers held calls, on a question of this taf that they see", async () => {
+    const w = world();
+    for (const token of ["viewer", "ana", "key"]) for (const does of ["again", "leave"]) expect((await press(w, does, token)).status, `${token} ${does}`).toBe(403);
+    expect((await press(w, "again", "approver", withLapsed([]))).status).toBe(409);
+    expect((await press(w, "again", "approver", withLapsed([{ ...LATE, subject: "other" }]))).status).toBe(409);
+    expect((await press(w, "again", "approver", withLapsed([LATE]), "exc_9")).status).toBe(409);
+    expect(started(w)).toEqual([]);
+    expect((await press(w, "again")).status).toBe(200);
+  });
+
+  // Conditions 1 and 5: nothing starts from one that waits, was asked again, or is a week old; and none when KIFF can't be read.
+  it("starts nothing from a question that isn't over, or is gone, or couldn't be read", async () => {
+    const w = world();
+    const cases: Array<[string, object[] | number, object[]?]> = [["waits", [{ ...LATE, status: "held", expires_at: "2026-10-16T13:00:00Z" }]], ["asked again", [LATE], [{ ...LATE, id: "exc_2", status: "held" }]],
+      ["a week old", [{ ...LATE, created_at: "2026-10-09T11:00:00Z", expires_at: "2026-10-09T12:00:00Z" }]], ["unread", 503]];
+    for (const [what, lapsed, held] of cases) {
+      const r = await press(w, "again", "approver", withLapsed(lapsed, held));
+      expect(r.status, what).toBe(what === "unread" ? 502 : 409);
+    }
+    expect(started(w)).toEqual([]);
+    // None of them used it up.
+    expect((await press(w, "again")).status).toBe(200);
+  });
+
+  it("gives the question back when the taf couldn't be started, and a second try starts one run", async () => {
+    const w = world();
+    w.agents.fail.set("startRun", new AgentsError(503, "try again"));
+    expect((await press(w, "again")).status).toBeGreaterThanOrEqual(500);
+    w.agents.fail.clear();
+    expect((await press(w, "again")).status).toBe(200);
+    expect(w.agents.runs).toHaveLength(1);
+  });
+});
+
 describe("Allow this from now on, the route (docs/allow-from-now-on.md)", () => {
   /** The people's KIFF, plus the held call, allow-draft and the replay. */
   function withHold(asked: string[]) {

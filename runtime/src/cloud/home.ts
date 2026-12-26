@@ -8,6 +8,7 @@
  * An amount carries the unit and decimal places KIFF declares for it, or none:
  * nothing here guesses a currency or a scale from a parameter's name.
  */
+import type { LapsedHeld } from "./ranout.js";
 import { type Lang, plural, wordsIn } from "./words/index.js";
 import { amountWords } from "./activity.js";
 import { type Fetch, KIFF_API, KIFFError, sessionRefusal } from "./kiff.js";
@@ -252,6 +253,13 @@ export async function readMandates(token: string, doFetch: Fetch = fetch, base =
 export async function readExceptions(token: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<Held[]> {
   const result = await read<{ exceptions?: Held[] }>("/v1/me/card-exceptions?status=held", token, doFetch, base, "the waiting calls");
   if (!Array.isArray(result.exceptions)) throw new KIFFError(502, "KIFF's waiting calls could not be read");
+  return result.exceptions;
+}
+
+/** The questions that ran out since `since`, as this person may see them: KIFF closed each, and nothing was done. */
+export async function readRanOut(token: string, since: Date, doFetch: Fetch = fetch, base = KIFF_API): Promise<LapsedHeld[]> {
+  const result = await read<{ exceptions?: LapsedHeld[] }>(`/v1/me/card-exceptions?status=expired&since=${encodeURIComponent(since.toISOString())}`, token, doFetch, base, "the questions that ran out");
+  if (!Array.isArray(result.exceptions)) throw new KIFFError(502, "KIFF's questions that ran out could not be read");
   return result.exceptions;
 }
 
