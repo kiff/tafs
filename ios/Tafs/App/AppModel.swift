@@ -12120,7 +12120,11 @@ final class AppModel: ObservableObject {
             // While Setup works, soon after it writes, then slower as the reads go on (never every second for long), with jitter. A card
             // waiting on its grant keeps the base pace: it's read only while it waits, and says so after a minute.
             let base = setupThinking ? setupWorkingPollInterval : setupPollInterval
-            try? await Task.sleep(nanoseconds: PollPace.jittered(PollPace.setupWait(base: base, afterReads: polls, cardWaits: cardWaitsOnItsGrant)))
+            // Past the budget, a card waiting only for its answer is read slowly and never stopped (`answerWaitPace`): a yes given
+            // on another device takes its buttons away, and the app reads at once when it comes to the front.
+            let onlyAnswer = polls >= setupPollBudget && !cardWaitsOnItsGrant && steeredSince == nil && cardWaitsForItsAnswer
+            try? await Task.sleep(nanoseconds: PollPace.jittered(onlyAnswer ? answerWaitPace
+                : PollPace.setupWait(base: base, afterReads: polls, cardWaits: cardWaitsOnItsGrant)))
             if Task.isCancelled { return }
             // A stream shows what Setup does, and reloads the thread itself, except a card still waiting on
             // its grant: planque can list it after the stream's last read, and a quiet stream reads nothing
@@ -12134,7 +12138,7 @@ final class AppModel: ObservableObject {
             // bounded time from when it was first seen waiting.
             if setupThread.steering?.waits == true { steeredSince = steeredSince ?? clock() } else { steeredSince = nil }
             let steered = steeredSince.map { clock().timeIntervalSince($0) < chatFollowLimit } ?? false
-            guard polls < setupPollBudget || cardWaitsOnItsGrant || steered else { continue }
+            guard polls < setupPollBudget || cardWaitsOnItsGrant || steered || cardWaitsForItsAnswer else { continue }
             polls += 1
             await loadSetupThread()
         }
@@ -12153,6 +12157,21 @@ final class AppModel: ObservableObject {
             return unread && clock().timeIntervalSince(shown.firstAt) < 600
         }
     }
+
+    /// An approval or sign-in card that waits for its person's answer: the thread is read past the poll budget while it waits, so a
+    /// yes given on another device takes its buttons away, "Decline" with them. Quick while the person is likely at their phone
+    /// (the budget's pace), then every `answerWaitPace`, for as long as the chat is open and the card unanswered (docs/scale.md).
+    var cardWaitsForItsAnswer: Bool {
+        setupThread.components.contains { shown in
+            let c = shown.component
+            // Never for a card Coach drew again: the newer one is the card that waits.
+            return (c.type == .approval || c.type == .signIn) && setupThread.answer(to: c.id) == nil && !answered.contains(shown.ref)
+                && !setupThread.replaced(c.id)
+        }
+    }
+
+    /// How often a card waiting only for its answer is read once the budget is spent: two minutes, with jitter.
+    var answerWaitPace: UInt64 = 120_000_000_000
 
     /// How long an open card may wait for its grant before it says it couldn't be read, with Try again,
     /// as Android's `CARD_NOT_READ_MS`.
@@ -12259,7 +12278,8 @@ final class AppModel: ObservableObject {
             guard !answered.contains(shown.ref) else { return false }
             switch c.type {
             case .approval:
-                return setupCardState(c) == .needsYou
+                // A card Coach drew again is history: never the one said to need its person.
+                return setupCardState(c) == .needsYou && !setupThread.replaced(c.id)
             case .signIn:
                 return setupCardState(c) == .needsYou && !wroteSince(shown.firstAt)
             default:
@@ -12293,6 +12313,41 @@ final class AppModel: ObservableObject {
 
     private func wroteSince(_ at: Date) -> Bool {
         setupThread.messages.contains { $0.from == .owner && $0.at > at }
+    }
+
+    /// A no pressed on a card, read first: in the seconds between a yes on the phone and the chat's word of it, no no goes beside
+    /// it. The card is taken at the tap (a second tap sends nothing), and the no goes only to the conversation and account it was
+    /// pressed in. The chat's answer counts once there is one: a yes that stands sends nothing, one that failed still takes the
+    /// no; a card Coach drew again since takes none. Only while the chat has no answer does KIFF's draft speak: `confirming`,
+    /// `confirmed` or `claimed`, no no. Where neither can be read, the no goes as it does today.
+    func declineUnlessAnswered(_ component: SetupComponent) async {
+        let ref = cardRef(component.id)
+        guard !answered.contains(ref) else { return }
+        answered.insert(ref)
+        let account = accountGeneration, conversation = setupConversationGeneration, chat = setupChat
+        // A card that only connects an app has no draft to ask: its grant, unconnected at the tap and connected after the read,
+        // says the yes was given meanwhile.
+        let connectedAtTap = component.grant.flatMap { g in grants.first { $0.id == g }?.connected } ?? false
+        // A chat chosen by the read itself (none was known at the tap: Coach opens on its newest) is the same conversation.
+        func same() -> Bool { account == accountGeneration && conversation == setupConversationGeneration && (chat == nil || chat == setupChat) }
+        await loadSetupThread()
+        // The thread reads planque's grants only in a card's first minute: a card with no draft has them read here.
+        if component.grant != nil, component.draft == nil, setupThread.answer(to: component.id) == nil { await refreshConnections() }
+        guard same(), !setupThread.replaced(component.id) else { answered.remove(ref); return }
+        if let a = setupThread.answer(to: component.id) {
+            guard a.failed else { answered.remove(ref); return }
+        } else if !connectedAtTap, let g = component.grant, grants.first(where: { $0.id == g })?.connected == true {
+            answered.remove(ref)
+            return
+        } else if let id = component.draft, await readCardDraft(id),
+                  setupDrafts[id]?.signed == true || setupDrafts[id]?.status == "confirming" {
+            answered.remove(ref)
+            return
+        }
+        answered.remove(ref)
+        // The same conversation, and the same card in it: an id Coach used again in another chat is never answered here.
+        guard same(), cardRef(component.id) == ref else { return }
+        await answer(component, "declined")
     }
 
     /// The owner's answer to a card, as data (`POST …/components/{id}/answer`): tafs cloud has
@@ -13132,6 +13187,8 @@ final class AppModel: ObservableObject {
         // A computer's request lives minutes, and its silent push isn't promised (low power, many at once): read again whenever
         // the app comes to the front, whichever screen is open, the brief too.
         Task { [weak self] in await self?.loadAsks() }
+        // A card answered on another device while the app was away (or the Mac's window was behind) says so on return.
+        if setupTaf != nil, !setupThread.components.isEmpty { Task { [weak self] in await self?.loadSetupThread() } }
         guard kiff.window != nil, windowClosing == nil else { return }
         Task { [weak self] in await self?.readWindowWords() }
     }
