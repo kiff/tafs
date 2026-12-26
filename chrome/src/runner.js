@@ -26,7 +26,7 @@ function sameAddress(a, b) {
     return false;
   }
 }
-import { refuse, mismatch, submitting, formRefusal, writeKind } from "./guard.js";
+import { refuse, mismatch, submitting, writeKind } from "./guard.js";
 import { installDialogGuard } from "./dialogs.js";
 import { installPrivacyControl, removePrivacyControl } from "./gpc.js";
 import { randomId } from "./crypto.js";
@@ -2321,17 +2321,11 @@ export class Runner {
     // The person's own tab is checked again as it is now: they may have moved it since the read, or switched its site off.
     const theirs = await this.joinedNow(run, run.tab);
     if (theirs) return { error: { code: theirs } };
-    // After the owner's own pause and their tab's check, so a run that should pause still does. A POST form step isn't the
-    // owner's Chrome's: a POST's body is the write itself, and no extension reads the body Chrome
-    // sends, so it can't be held to the read. A step that names a POST `form` is refused before anything runs, the pointer and
-    // the picture included, and the hosted browser, which holds both methods, takes it (`form_post_hosted`, guard.js
-    // `formRefusal`).
-    const formOut = formRefusal(page, step.act);
-    if (formOut) return { error: { code: formOut.code } };
     // A form step whose form sends off the run's sites is refused before its hold goes up: the hold lets exactly the form's
     // address through, and that address is never one the run may reach.
-    if (step.act.form && typeof step.act.form.action === "string") {
-      const off = refuseURL(step.act.form.action, run.sites, run.allowed, run.full);
+    const formTo = step.act.form && (step.act.form.host ? step.act.form.host + "/" : step.act.form.action);
+    if (typeof formTo === "string") {
+      const off = refuseURL(formTo, run.sites, run.allowed, run.full);
       if (off) return { error: { code: off.code } };
     }
     // Back (gap 7): where the tab was before, read and fenced as any page is; nothing is clicked or typed. It submits nothing, so
@@ -2379,10 +2373,11 @@ export class Runner {
     let fence = null;
     // A step that says its form sends a GET (`form`, row 5; guard.js `mismatch` held it to the read, and page.js holds it to the
     // submit) runs under the send fence too, with the tab's pages held to that form's own host: a script that sends anything
-    // else instead, or takes the tab elsewhere, is stopped, and the step fails form_mismatch.
-    const getForm = step.act.form && step.act.form.method === "get" ? step.act.form : null;
-    // And a step that says its form (a GET or a dialog: a POST never gets here) has its submit held at the request (`formHold`):
-    // a GET's first page request in the act must be the exact address the read's form sends, and a dialog's makes none. A page's
+    // else instead, or takes the tab elsewhere, is stopped, and the step fails form_mismatch. A form that says its site alone
+    // (`{host}`) runs so too, whatever its method: only its own page request to that site goes out.
+    const heldForm = step.act.form && (step.act.form.method === "get" || step.act.form.host !== undefined) ? step.act.form : null;
+    // And a step that says its form has its submit held at the request (`formHold`): a GET's first page request in the act must be
+    // the exact address the read's form sends, a site's the first to that site, and a dialog's makes none. A page's
     // own `form.submit()` fires no submit event, a page's listener can stop ours, and a page's `formdata` listener adds entries
     // after ours has looked, so the event alone isn't proof of what was sent.
     let hold = null;
@@ -2399,7 +2394,7 @@ export class Runner {
         hold = await this.formHold(run, tabId, step.act.form, exact);
       }
       if (hold && hold.refused) return { error: hold.refused };
-      if (!submitting(page, step.act) || getForm) fence = await this.sendFence(run, tabId, getForm && { url: getForm.action }, hold && hold.claims);
+      if (!submitting(page, step.act) || heldForm) fence = await this.sendFence(run, tabId, heldForm && { url: formTo }, hold && hold.claims);
       // In the person's tab, the run's sites go with the act: a link or a form's submit that would leave them is refused in the page
       // before it fires, so Chrome never puts its "blocked" page in place of theirs. A tab of the run's own is left to the fence,
       // which sends it to its blank page.
@@ -2414,7 +2409,7 @@ export class Runner {
       // asked of an address the step couldn't land on: https only, and for a GET form only the form's own host (the fence's rule
       // for its tab, which would stop it too).
       if (hold && hold.held && hold.late) {
-        const to = lateLoad(hold.late, getForm);
+        const to = lateLoad(hold.late, heldForm);
         if (!to) return { error: { code: "form_mismatch" } };
         await hold.lift();
         await this.chrome.tabs.update(tabId, { url: to });
@@ -2422,7 +2417,7 @@ export class Runner {
       }
       if (hold && !hold.held) return { error: { code: "form_mismatch" } };
       if (fence) await fence.settled();
-      if (getForm && fence && (fence.off || fence.sent)) return { error: { code: "form_mismatch" } };
+      if (heldForm && fence && (fence.off || fence.sent)) return { error: { code: "form_mismatch" } };
       if (fence && fence.sent) return { error: { code: "sent_data" } };
       if (run.stepError) return { error: { code: run.stepError } };
       // The person moved their tab in the act's wait (their Back, say): it's theirs again, and nothing of it is read.

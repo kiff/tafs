@@ -536,10 +536,10 @@
   // A form's and a submitter's own getters, from their prototypes: a field the page names "method" or "action" is also a
   // property of its form, and must never stand in for what the browser sends.
   const getterOf = (proto, name) => Object.getOwnPropertyDescriptor(proto, name).get;
-  const FORM_GETS = { method: getterOf(HTMLFormElement.prototype, "method"), action: getterOf(HTMLFormElement.prototype, "action"), enctype: getterOf(HTMLFormElement.prototype, "enctype"), elements: getterOf(HTMLFormElement.prototype, "elements") };
+  const FORM_GETS = { method: getterOf(HTMLFormElement.prototype, "method"), action: getterOf(HTMLFormElement.prototype, "action"), elements: getterOf(HTMLFormElement.prototype, "elements") };
   const SUBMITTER_GETS = {
-    BUTTON: { method: getterOf(HTMLButtonElement.prototype, "formMethod"), action: getterOf(HTMLButtonElement.prototype, "formAction"), enctype: getterOf(HTMLButtonElement.prototype, "formEnctype") },
-    INPUT: { method: getterOf(HTMLInputElement.prototype, "formMethod"), action: getterOf(HTMLInputElement.prototype, "formAction"), enctype: getterOf(HTMLInputElement.prototype, "formEnctype") },
+    BUTTON: { method: getterOf(HTMLButtonElement.prototype, "formMethod"), action: getterOf(HTMLButtonElement.prototype, "formAction") },
+    INPUT: { method: getterOf(HTMLInputElement.prototype, "formMethod"), action: getterOf(HTMLInputElement.prototype, "formAction") },
   };
   /** The one body a form step may send: the bytes its hold compares are this serializer's, in UTF-8. */
   const URLENCODED = "application/x-www-form-urlencoded";
@@ -547,6 +547,8 @@
   const FORM_UNHELD = new Set(["hidden", "submit", "button", "image", "reset"]);
   const FORM_SHOWN_TYPES = new Set(["text", "search"]);
   const FORM_SHOWN_MIN = 8;
+  /** KIFF's bounds on the names a GET says: a form past them says its site alone. */
+  const FORM_MAX = { names: 64, count: 64, name: 128, total: 2048 };
 
   /**
    * Whether [x] is a field the person can see and type in or choose from: a one-line text or search field (by the input's own
@@ -621,31 +623,73 @@
   }
 
   /**
-   * What a submit of [form] by [submitter] sends, as the browser decides it (row 5, `form`): `{method, action, enctype}`, from
-   * the submitter's own `formmethod`, `formaction` and `formenctype` when it has them, else the form's. `method` is `get`, `post`
-   * or `dialog`; one that can't be read is `post`, the strictest. `action` is the absolute https address with no query or
-   * fragment (a GET's fields replace its query), as a read shows an address. Every POST is marked (`formSends`). A GET or a
-   * dialog is null, so no step can say it, when the form holds a password, card, code, personal or file field (KIFF can't see
-   * the fields), when it's a GET that shows no field to type in or choose from (`shownField`: KIFF lowers a GET form's submit to
-   * a write only with its mark, and a GET of only buttons and hidden fields, an unsubscribe or a confirm, sends what the page
-   * chose, not a search), when a GET's bytes can't be said (another charset), or when its action isn't https. The page's
-   * structure decides; never a word on the page.
+   * What a GET of [form] by [submitter] can send, by its structure at the read, as planque's hosted browser says it (its page.js
+   * `formNames`, case for case): each name with the most times it can go out. Every enabled field with a name counts once (a
+   * hidden one too, a radio group once in all, a multiple select once per option that can be picked), and of the buttons only the
+   * submitter, by its own name (an image button as name.x and name.y). Never a value. Null for a form with a custom element or a
+   * `dirname`, which send names the structure doesn't show, and past what KIFF reads (`FORM_MAX`).
    */
-  function formMark(submitter, form) {
-    const sent = formSends(submitter, form);
-    return sent ? sent.mark : null;
+  function formNames(submitter, fields, form) {
+    if (Array.from(FORM_GETS.elements.call(form)).some((e) => e.localName.includes("-"))) return null;
+    if ([...fields, ...(submitter ? [submitter] : [])].some((x) => x.hasAttribute("dirname"))) return null;
+    // No prototype: a field named constructor, toString or __proto__ is a name like any other.
+    const names = Object.create(null);
+    const radios = new Set();
+    const add = (name) => {
+      if (name) names[name] = (names[name] || 0) + 1;
+    };
+    for (const x of fields) {
+      if (x.matches(":disabled")) continue;
+      const name = x.getAttribute("name") || "";
+      const type = x.tagName === "INPUT" ? (x.getAttribute("type") || "").toLowerCase() : "";
+      if (ENTRY_BUTTONS.has(type)) continue;
+      if (type === "radio") {
+        if (name && !radios.has(name)) {
+          radios.add(name);
+          add(name);
+        }
+      } else if (x.tagName === "SELECT" && x.multiple) {
+        for (const o of Array.from(x.options)) if (!o.matches(":disabled")) add(name);
+      } else {
+        add(name);
+      }
+    }
+    if (submitter && !submitter.matches(":disabled")) {
+      const name = submitter.getAttribute("name") || "";
+      if (submitter.tagName === "INPUT" && (submitter.getAttribute("type") || "").toLowerCase() === "image") {
+        add(name ? name + ".x" : "x");
+        add(name ? name + ".y" : "y");
+      } else {
+        add(name);
+      }
+    }
+    const list = Object.keys(names);
+    let total = 0;
+    for (const name of list) {
+      const bytes = new TextEncoder().encode(name).length;
+      if (names[name] > FORM_MAX.count || bytes > FORM_MAX.name || !name.isWellFormed() || /[\u0000-\u001f\u007f-\u009f]/.test(name)) return null;
+      total += bytes;
+    }
+    return list.length > FORM_MAX.names || total > FORM_MAX.total ? null : names;
   }
 
   /**
-   * What [formMark] reads, with what only this page keeps (`formSends`): `{mark, method, action}`, `action` the submit's own
-   * absolute address as the browser has it (unmasked, its query and fragment kept), or null as formMark. The mark says the
-   * `enctype` that goes out: a GET's entries always go as a urlencoded query, whatever the form's `enctype` or the submitter's
-   * `formenctype`; a POST's and a dialog's are the submitter's `formenctype`, else the form's `enctype`.
+   * What a submit of [form] by [submitter] sends, as the browser decides it, with what only this page keeps: `{mark, method,
+   * action}`, `action` the submit's own absolute address as the browser has it (unmasked, its query and fragment kept), or null.
+   * `mark` is what a read says of it, in one shape for both browsers (planque's; vectors/browser-acts.json `forms`):
    *
-   * Every submit whose method is POST to an https address is marked, whatever it holds or sends (a multipart or `text/plain`
-   * body, a password or file field, another charset), so KIFF sees the method that goes out and never lowers it; one to an
-   * address that isn't https takes no mark, as any form's, and stays irreversible. A GET is marked only when its address can be
-   * said byte for byte: on a UTF-8 page, from a form with no `accept-charset`.
+   *  - `{method, action, enctype, fields}` for a GET whose whole request can be said: its https address with no query or fragment
+   *    (its fields replace its query), and each name it can send with its count, never a value; `{method, action}` where it has
+   *    none. KIFF lowers a GET's submit to a write only with this one.
+   *  - `{method, action}` for a dialog, which sends nothing.
+   *  - `{host}` alone, the site it goes to, for every other form: a POST, whose body no extension reads; one that holds a
+   *    password, card, code, personal or file field; a GET that shows no field to type in or choose from (`shownField`: an
+   *    unsubscribe or a confirm sends what the page chose), or whose bytes or names can't be said. The site is a whole origin, from
+   *    the submitter's own `formaction`, else the form's `action`. `{host: ""}` where it can't be read or isn't https: no step
+   *    can name that one, so it always asks.
+   *
+   * `method` and `action` are the submitter's own `formmethod` and `formaction` when it has them, else the form's; a method that
+   * can't be read is `post`, the strictest. The page's structure decides; never a word on the page.
    */
   function formSends(submitter, form) {
     if (!(form instanceof HTMLFormElement)) return null;
@@ -656,30 +700,19 @@
       method = own && submitter.hasAttribute("formmethod") ? own.method.call(submitter) : FORM_GETS.method.call(form);
       action = own && submitter.hasAttribute("formaction") ? own.action.call(submitter) : FORM_GETS.action.call(form);
     } catch {
-      method = "post";
-      action = "";
+      return { mark: { host: "" }, method: "post", action: "" };
     }
     method = typeof method === "string" ? method.toLowerCase() : "";
     if (!FORM_METHODS.includes(method)) method = "post";
-    let enctype;
+    let to = null;
     try {
-      enctype = String(own && submitter.hasAttribute("formenctype") ? own.enctype.call(submitter) : FORM_GETS.enctype.call(form));
+      to = new URL(String(action));
     } catch {
-      enctype = "";
+      to = null;
     }
-    if (method === "get") enctype = URLENCODED;
-    let raw = "";
-    let shown = "";
-    try {
-      const to = new URL(String(action));
-      raw = to.href;
-      to.search = "";
-      to.hash = "";
-      shown = M.maskURL(to.href);
-    } catch {
-      raw = "";
-    }
-    if (method === "post") return shown ? { mark: { method, action: shown, enctype }, method, action: raw } : null;
+    const raw = to ? to.href : "";
+    const host = { mark: { host: to && to.protocol === "https:" ? to.origin : "" }, method, action: raw };
+    if (method === "post") return host;
     const fields = Array.from(document.querySelectorAll("input, textarea, select")).filter((x) => x.form === form);
     const held = fields.some((x) => {
       const type = (x.getAttribute("type") || "").toLowerCase();
@@ -688,10 +721,19 @@
       const kind = kindOf(x);
       return kind === "password" || kind === "card" || kind === "code" || personalField(x);
     });
-    if (held) return null;
-    if (method === "get" && !fields.some(shownField)) return null;
-    if (method === "get" && (document.characterSet !== "UTF-8" || form.hasAttribute("accept-charset"))) return null;
-    return shown ? { mark: { method, action: shown, enctype }, method, action: raw } : null;
+    let shown = "";
+    if (to) {
+      to.search = "";
+      to.hash = "";
+      shown = M.maskURL(to.href);
+    }
+    if (method === "dialog") return held || !shown ? null : { mark: { method, action: shown }, method, action: raw };
+    if (!host.mark.host || !shown || held || !fields.some(shownField)) return host;
+    if (document.characterSet !== "UTF-8" || form.hasAttribute("accept-charset")) return host;
+    const names = formNames(submitter, fields, form);
+    if (names === null) return host;
+    if (!Object.keys(names).length) return { mark: { method, action: shown }, method, action: raw };
+    return { mark: { method, action: shown, enctype: URLENCODED, fields: names }, method, action: raw };
   }
 
   // The kinds of a form's listed elements that send nothing, and those whose entries `entriesOf` builds.
@@ -759,15 +801,19 @@
     return { form, submitter, mark: sent.mark, method: sent.method, action: sent.action, entries: entriesOf(form, submitter) };
   }
 
-  /** Whether a step's `form` is the mark the page gives: its `method` and `action`, and its `enctype` when it says one, and
-   * nothing else (guard.js `sameForm`). */
+  /** Whether a step's `form` is the mark the page gives, key for key; the names and counts of a GET may be left out with its
+   * `enctype`, as a step that says its method and address alone does. A site that couldn't be read is never named (guard.js
+   * `sameForm`). */
   function sameMark(got, want) {
     if (!got || !want || typeof want !== "object" || Array.isArray(want)) return false;
-    const keys = Object.keys(want);
-    const extra = keys.filter((k) => k !== "method" && k !== "action" && k !== "enctype");
-    if (extra.length || !keys.includes("method") || !keys.includes("action")) return false;
-    if (keys.includes("enctype") && want.enctype !== got.enctype) return false;
-    return want.method === got.method && want.action === got.action;
+    const keys = Object.keys(want).sort().join();
+    if (keys === "host") return !!got.host && got.host === want.host;
+    if (keys !== "action,method" && keys !== "action,enctype,fields,method") return false;
+    if (got.host !== undefined || want.method !== got.method || want.action !== got.action) return false;
+    if (keys === "action,method") return true;
+    const said = got.fields || {};
+    const names = want.fields && typeof want.fields === "object" ? Object.keys(want.fields) : null;
+    return want.enctype === got.enctype && !!names && names.length === Object.keys(said).length && names.every((n) => Object.hasOwn(said, n) && said[n] === want.fields[n]);
   }
 
   function controlsOf() {
@@ -1563,7 +1609,7 @@
     }
     // A step that says what its form sends (`form`, row 5) is held to it at the submit itself: the page's script may have changed
     // the form since the read. A submit that would send otherwise than the read saw, its entries' bytes included, is stopped
-    // before it goes, and the act answers form_mismatch. One the read couldn't say, or a POST, doesn't start.
+    // before it goes, and the act answers form_mismatch. One the read couldn't say doesn't start.
     let expected = null;
     if (a.form !== undefined) {
       const got = expectedFor(a, readId);
@@ -1637,15 +1683,14 @@
   /**
    * What act [a] on the read [readId] would send, as that read saw it (`expects`), the act's own typed value put in (a line typed
    * into a one-line field and sent by its Enter): `{expected: {form, submitter, method, action, body}}`, `body` the urlencoded
-   * bytes, or `{code}`. A POST isn't one the owner's Chrome sends: no extension reads the body Chrome sends, so it can't be held to
-   * the read, and the hosted browser takes it (`form_post_hosted`). A submit whose entries the read couldn't say (`entriesOf`), or
-   * whose mark isn't the step's, is form_mismatch.
+   * bytes, or `{code}`. A form that says its site alone is held to that site and to nothing else: `{expected: {host}}`. A submit
+   * whose entries the read couldn't say (`entriesOf`), or whose mark isn't the step's, is form_mismatch.
    */
   function expectedFor(a, readId) {
     if (!current || current.read_id !== readId || current.href !== location.href) return { code: "page_changed" };
     const seen = expects.get(a.ref);
     if (!seen || !sameMark(seen.mark, a.form)) return { code: "form_mismatch" };
-    if (seen.method === "post") return { code: "form_post_hosted" };
+    if (seen.mark.host !== undefined) return { expected: { host: seen.mark.host } };
     if (!seen.entries) return { code: "form_mismatch" };
     const el = refs.get(a.ref);
     // What the taf typed or chose in this form must still be what it set (`actPinsHold`); the field this act types into is set
@@ -1778,19 +1823,29 @@
   /**
    * While an act whose step says `form` runs: every submit the page makes is checked first (capture phase, on the window), and
    * one whose submitter, form, mark, address or entries' bytes aren't what the read saw ([expected], `expectedFor`) is stopped
-   * before anything goes. A page's `formdata` listener that adds an entry after this check is the request hold's to stop.
+   * before anything goes. One held to its site alone is stopped where it goes to any other, whichever form sends it. A page's
+   * `formdata` listener that adds an entry after this check is the request hold's to stop.
    */
   function watchSubmit(want, expected) {
     const state = { off: false, stop: null };
+    const stop = (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      state.off = true;
+    };
     const check = (e) => {
       const submitter = e.submitter || null;
+      if (expected.host !== undefined) {
+        const goes = formSends(submitter, e.target);
+        if (goes && goes.action && new URL(goes.action).origin === expected.host) return;
+        stop(e);
+        return;
+      }
       const sent = e.target === expected.form && submitter === expected.submitter ? formSends(submitter, e.target) : null;
       const entries = sent && sent.method === expected.method && sent.action === expected.action ? entriesOf(e.target, submitter) : null;
       const same = entries && shapeOf(entries) === expected.shape && entries.every((x, i) => x.el === expected.els[i]);
       if (same && sameMark(sent.mark, want) && urlencoded(entries) === expected.body) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      state.off = true;
+      stop(e);
     };
     window.addEventListener("submit", check, true);
     state.stop = () => window.removeEventListener("submit", check, true);
