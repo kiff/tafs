@@ -135,6 +135,7 @@ export const hy: Partial<Words> = {
   act_end: "Այս դիտման մեջ ավելի հին բան չկա",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "Այն, ինչ ձեզ խնդրում են հաստատել, փոխվել է ցուցադրվելուց հետո։ Ոչինչ չի հաստատվել։ Կարդացեք այն նորից, ապա հաստատեք։",
+  approval_time_passed: "Այս քարտի օրն ու ժամն արդեն անցել են։ Ոչինչ չի հաստատվել։ Coach-ը ձեզ կհարցնի այլ ժամ։",
   approval_words_unread: "KIFF-ի բառերն այս կապի համար դեռ կարդացված չեն։ Կարդացեք այն նորից, ապա հաստատեք։",
   approval_already: "Արդեն հաստատված է",
   approval_gone: "Այս հարցումն այլևս բաց չէ, ուստի այստեղ հաստատելու բան չկա։ Եթե դեռ ուզում եք, նորից խնդրեք Coach-ին։",

@@ -121,6 +121,7 @@ export const lt: Words = {
   gate_each: "už naudojimą",
   signin_no: "Ne dabar",
   approval_out_of_date: "Tai, ką prašoma patvirtinti, pasikeitė nuo to laiko, kai buvo parodyta. Niekas nepatvirtinta. Perskaitykite dar kartą ir tada patvirtinkite.",
+  approval_time_passed: "Šios kortelės diena ir valanda jau praėjo. Niekas nepatvirtinta. Coach paklaus jūsų kito laiko.",
   approval_words_unread: "KIFF formuluotės šiam ryšiui dar neperskaitytos. Perskaitykite dar kartą ir tada patvirtinkite.",
   approval_already: "Jau patvirtinta",
   approval_gone: "Ši užklausa nebėra atvira, todėl čia nėra ką patvirtinti. Jei vis dar jos norite, paprašykite Coach dar kartą.",

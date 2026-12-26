@@ -1,0 +1,1 @@
+- **A card whose day and hour went by while it waited says so.** It read "What you're asked to approve changed since it was shown", where nothing had changed; now it says that the day and hour have passed, that nothing was approved, and that Coach will ask for another, in every language tafs speaks. ([docs/coach.md](../docs/coach.md))

@@ -1248,7 +1248,8 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     // A day that went by while the card waited, or that never comes, ends the card: Coach asks for another.
     for (const once of ["2025-01-14T09:00", "2027-02-30T09:00"]) {
       const gone = await handOffWorld(services(), { draft: "drf_1", once });
-      expect((await gone.ask()).body, once).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_out_of_date });
+      expect((await gone.ask()).body, once).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_time_passed });
+      expect(wordsIn("en").approval_time_passed).not.toBe(wordsIn("en").approval_out_of_date);
       expect((gone.w.told() as { answer?: string }).answer).toBe(`failed: ${CARD_TIME_PASSED}`);
       expect(await gone.kept(), once).toBeUndefined();
     }

@@ -1477,6 +1477,7 @@ export function approvalWords(lang: Lang = "en") {
   const w = wordsIn(lang);
   return {
     outOfDate: w.approval_out_of_date,
+    timePassed: w.approval_time_passed,
     wordsUnread: w.approval_words_unread,
     approved: w.approval_answer_approved,
     alreadyApproved: w.approval_already,
@@ -3049,7 +3050,7 @@ export async function keepHandsOff(ask: Pick<ApprovalAsk, "draft" | "card">, ctx
   const until = new Date(ctx.now.getTime() + APPROVED_DRAFT_KEPT_MS);
   const W = approvalWords(ctx.lang);
   if (signs && time && !drawn) return { outcome: "read_again", note: W.cardsUnread, code: "time_unread" };
-  if (signs && drawn?.once && !comes(drawn.once, drawn.zone, ctx.now)) return { outcome: "answered", answer: `failed: ${CARD_TIME_PASSED}`, note: W.outOfDate, code: "time_passed" };
+  if (signs && drawn?.once && !comes(drawn.once, drawn.zone, ctx.now)) return { outcome: "answered", answer: `failed: ${CARD_TIME_PASSED}`, note: W.timePassed, code: "time_passed" };
   if (signs && await ctx.store.putAt(key, { hands_off: named, ...drawn, at: ctx.now.toISOString() }, until, 0)) return decision;
   const kept = (await ctx.store.get(key)) as { hands_off?: unknown } | undefined;
   const not = (fixed: string, approved: string, what: string): Decision => signs ? { outcome: "answered", answer: `failed: ${fixed}`, note: W.outOfDate, code: `${what}_fixed` }

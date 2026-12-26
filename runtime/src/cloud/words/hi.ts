@@ -134,6 +134,7 @@ export const hi: Partial<Words> = {
   act_end: "इस दृश्य में इससे पुराना कुछ नहीं",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "आपसे जो मंज़ूर करने को कहा गया है, वह दिखाए जाने के बाद बदल गया है। कुछ भी मंज़ूर नहीं हुआ। इसे फिर से पढ़ें, फिर मंज़ूर करें।",
+  approval_time_passed: "इस कार्ड का दिन और समय बीत चुका है। कुछ भी मंज़ूर नहीं हुआ। Coach आपसे कोई और समय पूछेगा।",
   approval_words_unread: "इस कनेक्शन के लिए KIFF के शब्द अभी पढ़े नहीं गए हैं। इसे फिर से पढ़ें, फिर मंज़ूर करें।",
   approval_already: "पहले ही मंज़ूर",
   approval_gone: "यह अनुरोध अब खुला नहीं है, इसलिए यहाँ मंज़ूर करने को कुछ नहीं है। अगर आप अब भी चाहते हैं, तो Coach से फिर कहें।",
