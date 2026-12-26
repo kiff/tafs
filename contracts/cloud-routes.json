@@ -40,7 +40,7 @@
     {"path": "/v1/files/{file}", "files": ["files-file.json"], "acts": ["DELETE"]},
     {"path": "/v1/files/{file}/download", "files": ["files-download.json"]},
     {"path": "/v1/halt", "owed": ["iphone", "android", "mac", "windows", "linux", "web"], "acts": ["DELETE", "POST"]},
-    {"path": "/v1/home", "files": ["home-paused.json", "home-refusals.json", "home-sign-ins.json", "home.json"]},
+    {"path": "/v1/home", "files": ["home-paused.json", "home-ran-out.json", "home-refusals.json", "home-sign-ins.json", "home.json"]},
     {"path": "/v1/home/coach-waiting/set-aside", "acts": ["POST"]},
     {"path": "/v1/home/coach-waiting/{id}/set-aside", "acts": ["POST"]},
     {"path": "/v1/home/setting-up/{draft}/discard", "acts": ["POST"]},
