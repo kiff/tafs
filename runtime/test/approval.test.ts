@@ -56,7 +56,7 @@ function grantV2(over: Record<string, unknown> = {}) {
 }
 
 /** What a draft of rules is completed with. */
-interface Completing { version: string; suggested: Array<{ tool: string; on?: string; limit?: number; words?: string }>; deliver_to?: unknown }
+interface Completing { version: string; suggested: Array<{ tool: string; on?: string; limit?: number; words?: string; for?: { tool: string } }>; deliver_to?: unknown }
 
 interface Services {
   /** The account's connections KIFF's gateway lists (GET /v1/connections), for the item tools' read. */
@@ -8449,6 +8449,15 @@ describe("a draft KIFF made from the rules", () => {
       kiff(s, asked);
       await read1(w);
       expect(asked[0]!.suggested).toEqual([{ tool: "refund_charge", limit: 1 }, { tool: "list_charges" }]);
+      expect(await tap("v4")).toMatchObject({ outcome: "sign" });
+    });
+
+    it("tells KIFF which tool a look of Coach's was chosen for, and signs the draft that KIFF finishes with it", async () => {
+      const { s, w, tap } = await opened({ missing: ["suggested"] }, { rules: [RULES[0], { ...read, for: { tool: "refund_charge" } }] });
+      const asked: Completing[] = [];
+      kiff(s, asked);
+      await read1(w);
+      expect(asked).toEqual([{ version: "v3", suggested: [{ tool: "list_charges", for: { tool: "refund_charge" } }] }]);
       expect(await tap("v4")).toMatchObject({ outcome: "sign" });
     });
 

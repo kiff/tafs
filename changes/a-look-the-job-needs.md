@@ -1,0 +1,1 @@
+- **A card says when a taf needs a look for what you asked, and no longer calls it Coach's suggestion.** A taf that refunds has to find the payment first: that look reads "Needed for what you asked: …". Everything that does more than look, and that you didn't ask for, still reads "Coach's suggestion: …". ([docs/coach.md](../docs/coach.md))
