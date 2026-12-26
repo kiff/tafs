@@ -3413,9 +3413,12 @@ final class AppModel: ObservableObject {
     /// How much of Needs you the brief doesn't show, matched item by item, never by number: a held call or a
     /// step the brief shows is matched by its `ref` (`hold:<id>`, `step:<handoff>`), and anything the brief
     /// can't carry (`others`) counts. Equal counts of different items still leave something to link to.
-    nonisolated static func needsYouBeyondBrief(items: [String], others: Int, brief: [TafsCloud.Brief.Decision]) -> Int {
+    /// `total` is tafs cloud's count as Home shows it: then the line is that, less what the brief shows of it, so a kind the app
+    /// doesn't list is never left out. With no count from tafs cloud, the app's own sum, as before.
+    nonisolated static func needsYouBeyondBrief(total: Int? = nil, items: [String], others: Int, brief: [TafsCloud.Brief.Decision]) -> Int {
         let shown = Set(brief.map { "\($0.ref.kind):\($0.ref.id)" })
-        return items.filter { !shown.contains($0) }.count + others
+        guard let total else { return items.filter { !shown.contains($0) }.count + others }
+        return max(0, total - items.filter { shown.contains($0) }.count)
     }
 
     /// Needs you's count of what the brief doesn't show, under the brief: nothing waiting is ever out of
@@ -3423,7 +3426,8 @@ final class AppModel: ObservableObject {
     var briefNeedsYouLine: String? {
         let items = held.compactMap { $0.kiffID.map { "hold:" + $0 } } + yourSteps.map { "step:" + $0.handoff }
         let others = held.filter { $0.kiffID == nil }.count + cardUnitExceptions.count + unproven.count + coachWaiting.count
-        let beyond = Self.needsYouBeyondBrief(items: items, others: others, brief: briefDecisions)
+        // Home's own number (tafs cloud's count, less what was answered here), so Home, the tab and this line say one number.
+        let beyond = Self.needsYouBeyondBrief(total: homeNeedsYou == nil ? nil : needsYouCount, items: items, others: others, brief: briefDecisions)
         return beyond > 0 ? Words.NeedsYou.count(count: beyond) : nil
     }
 

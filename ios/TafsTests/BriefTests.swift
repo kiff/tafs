@@ -169,6 +169,12 @@ final class BriefTests: XCTestCase {
         XCTAssertEqual(AppModel.needsYouBeyondBrief(items: ["hold:ce_1", "step:h1"], others: 0, brief: brief), 0, "the brief shows it all")
         XCTAssertEqual(AppModel.needsYouBeyondBrief(items: ["hold:ce_1"], others: 2, brief: brief), 2, "what the brief can't carry counts")
         XCTAssertEqual(AppModel.needsYouBeyondBrief(items: ["step:ce_1"], others: 0, brief: brief), 1, "matched by kind too")
+        // With tafs cloud's count, the line is that count less what the brief shows of it: 25 waiting, two of them in the brief,
+        // says 23, though the app itself lists only three kinds of them.
+        XCTAssertEqual(AppModel.needsYouBeyondBrief(total: 25, items: ["hold:ce_1", "step:h1", "hold:ce_9"], others: 0, brief: brief), 23,
+                       "tafs cloud's count, less what the brief shows")
+        XCTAssertEqual(AppModel.needsYouBeyondBrief(total: 2, items: ["hold:ce_1", "step:h1"], others: 0, brief: brief), 0, "the brief shows it all")
+        XCTAssertEqual(AppModel.needsYouBeyondBrief(total: 0, items: ["hold:ce_1", "step:h1"], others: 0, brief: brief), 0, "never under nothing")
     }
 
     func testLaterMovesItOnlyOnceTafsCloudHas() async throws {
