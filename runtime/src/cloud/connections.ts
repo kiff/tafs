@@ -324,6 +324,7 @@ export function connectionLines(conns: AccountConnection[], tafs: Map<string, st
     // A browser connection in the owner's Chrome says so: Coach's pick of the way (browse) is that connection's.
     const way = c.kind === "browser" && c.driver === "extension" ? ", in the owner's Chrome (browse way chrome)" : "";
     const mode = c.mode_words ? `; mode: ${c.mode_words}` : "";
+    const sites = signedSites(c);
     // Said as what it means, not as planque's code, so Coach never offers the app as if a taf could use it now.
     const status = c.status === "needs_reconnect" ? "; signed out: no taf can use it until it's signed in again"
       : c.status && c.status !== "connected" ? `; ${c.status}` : "";
@@ -332,10 +333,23 @@ export function connectionLines(conns: AccountConnection[], tafs: Map<string, st
     const holds = holdsWords(c, w);
     // The account it's signed in to, as planque names it (data): two sign-ins to one app read apart by it.
     const account = c.account ? `; account: ${c.account}` : "";
-    out.push(`- ${c.vendor}, for ${line(taf, 60)}: ${c.kind}${how}${way}${account}${holds ? `; holds: ${holds}` : ""}${mode}${status}${held}`);
+    out.push(`- ${c.vendor}, for ${line(taf, 60)}: ${c.kind}${how}${way}${account}${sites}${holds ? `; holds: ${holds}` : ""}${mode}${status}${held}`);
     if (out.length === MAX_CONNECTIONS) break;
   }
   return out;
+}
+
+/** At most this many of a connection's sites stand on its line, the rest counted. */
+const SITES_SAID = 5;
+
+/**
+ * The sites a browser connection's owner signed for, said as named by them: Coach asks for no host the owner named, and a
+ * shop offered by its connection's name alone was asked for again (26 Dec). None before the owner's yes, or once it ended.
+ */
+function signedSites(c: AccountConnection): string {
+  if (c.kind !== "browser" || !c.sites?.length || (c.status !== "connected" && c.status !== "needs_reconnect")) return "";
+  const more = c.sites.length - SITES_SAID;
+  return `; sites the owner named and signed for, never to be asked again: ${c.sites.slice(0, SITES_SAID).join(", ")}${more > 0 ? ` and ${more} more` : ""}`;
 }
 
 /**
