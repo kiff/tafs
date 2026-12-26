@@ -128,6 +128,7 @@ export const nl: Words = {
   signin_no: "Niet nu",
   // An approval card's notes (approval.ts), from the approving request's Accept-Language.
   approval_out_of_date: "Wat je moet goedkeuren is veranderd sinds het werd getoond. Er is niets goedgekeurd. Lees het opnieuw en keur het dan goed.",
+  approval_time_passed: "De dag en het uur op deze kaart zijn voorbij. Er is niets goedgekeurd. Coach vraagt je om een ander moment.",
   approval_words_unread: "De tekst van KIFF voor deze koppeling is nog niet gelezen. Lees hem opnieuw en keur hem dan goed.",
   approval_already: "Al goedgekeurd",
   approval_gone: "Dit verzoek staat niet meer open, dus hier valt niets goed te keuren. Vraag het Coach opnieuw als je het nog wilt.",

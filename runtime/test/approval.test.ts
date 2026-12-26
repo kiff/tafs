@@ -1248,7 +1248,8 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     // A day that went by while the card waited, or that never comes, ends the card: Coach asks for another.
     for (const once of ["2025-01-14T09:00", "2027-02-30T09:00"]) {
       const gone = await handOffWorld(services(), { draft: "drf_1", once });
-      expect((await gone.ask()).body, once).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_out_of_date });
+      expect((await gone.ask()).body, once).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_time_passed });
+      expect(wordsIn("en").approval_time_passed).not.toBe(wordsIn("en").approval_out_of_date);
       expect((gone.w.told() as { answer?: string }).answer).toBe(`failed: ${CARD_TIME_PASSED}`);
       expect(await gone.kept(), once).toBeUndefined();
     }
@@ -7782,6 +7783,86 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     expect(answer).toEqual({ outcome: "read_again", note: en.approval_on_phone, code: "phone_only" });
     contract("approval-on-the-phone", "POST /v1/tafs/{id}/components/{component}/approval for a whole job's card, from a computer that approves with a passkey: every check passed, nothing to sign there, and `code` says the yes is the phone's. A computer that can ask the phone does it on this code, for the card's draft at the version it showed, and never on the sentence. No other reason code is in an app's answer.", answer);
     expect(w.told()).toBeUndefined();
+  });
+
+  // What a card says beside its draft, an hour or a hand-off, is what was approved by each way to a yes: this device's key, a
+  // phone asked after a tap here, and a phone asked at once, whose yes passes tafs cloud only once it's given.
+  describe("what a job's card says is kept by every way to its yes", () => {
+    const HOUR = { cron: "0 9 * * 1-5" }, HANDS = { hands_off: ["taf-rrrr0000000000000000"] };
+    const approvedWith = (w: { coach: { get(k: string): Promise<unknown> } }) => w.coach.get(approvedHandsOffKey("t_acme", "drf_1"));
+    const WAYS = {
+      "this device's key": async (j: Awaited<ReturnType<typeof job>>) => { const r = await j.tap(); expect(r.body).toMatchObject({ outcome: "sign" }); j.issue(); expect((await j.report(askID(r))).body.answer).toBe("approved"); },
+      "the phone, asked after a tap here": async (j: Awaited<ReturnType<typeof job>>) => { j.s.approvalMode = "passkey"; expect((await j.tap()).body).toMatchObject({ code: "phone_only" }); j.issue(); await j.tap(); },
+      "the phone, asked at once, then a tap here": async (j: Awaited<ReturnType<typeof job>>) => { j.issue(); await j.tap(); },
+      "the phone, asked at once, then the chat read": async (j: Awaited<ReturnType<typeof job>>) => { j.issue(); await j.read(); },
+    };
+    for (const [way, yes] of Object.entries(WAYS)) {
+      it(way, async () => {
+        for (const said of [HOUR, HANDS, { ...HOUR, ...HANDS }, {}]) {
+          const j = await job(undefined, { card: said });
+          await j.read();
+          await yes(j);
+          expect(j.w.told()?.answer, JSON.stringify(said)).toMatch(/^(already )?approved/);
+          const kept = await approvedWith(j.w);
+          expect(cardTimeOf(kept), JSON.stringify(said)).toEqual("cron" in said ? HOUR : undefined);
+          expect((kept as { hands_off?: unknown } | undefined)?.hands_off ?? [], JSON.stringify(said)).toEqual("hands_off" in said ? HANDS.hands_off : []);
+        }
+      });
+    }
+
+    it("still, where its apps take a while: a read after the yes neither moves nor clears what its card drew before it", async () => {
+      const j = await job(undefined, { card: HOUR });
+      await j.read();
+      j.issue();
+      j.s.connectDown = 502;
+      await j.read();
+      j.s.grantsDown = 403; // its device's proof refused: a read with no signs
+      expect((await j.read()).component.signs).toBeUndefined();
+      delete j.s.grantsDown;
+      delete j.s.connectDown;
+      await j.tap();
+      expect(j.w.told()?.answer).toMatch(/^already approved/);
+      expect(cardTimeOf(await approvedWith(j.w))).toEqual(HOUR);
+    });
+
+    it("never an hour or a hand-off that no card had drawn before the yes, nor a draft's that another replaced", async () => {
+      for (const said of [HOUR, HANDS]) {
+        // Its card is read for the first time once KIFF issued the draft: the yes was for no hour, and for no hand-off.
+        const after = await job(undefined, { card: said });
+        after.issue();
+        await after.read();
+        await after.tap();
+        expect(String(after.w.told()?.answer), JSON.stringify(said)).toMatch(/^failed: /);
+        expect(await approvedWith(after.w), JSON.stringify(said)).toBeUndefined();
+        // Kept by a version that didn't say for which draft, or that it still waited: nobody knows whether the yes came first.
+        const older = await job(undefined, { card: said });
+        await older.read();
+        const key = handsOffShownKey("t_acme", COACH, "a1"), { draft: _none, ...was } = (await older.w.coach.get(key)) as { draft?: string };
+        await older.w.coach.put(key, was, new Date("2027-01-01"));
+        older.issue();
+        await older.tap();
+        expect(String(older.w.told()?.answer), JSON.stringify(said)).toMatch(/^failed: /);
+        // Drawn before, on a draft that another replaced: the yes was the other's.
+        const other = await job(undefined, { card: said });
+        await other.read();
+        other.s.drafts.drf_2 = { ...other.s.drafts.drf_1!, status: "confirmed" };
+        other.s.drafts.drf_1 = { ...other.s.drafts.drf_1!, status: "replaced", replaced_by: "drf_2" } as never;
+        await other.tap();
+        expect(String(other.w.told()?.answer), JSON.stringify(said)).toMatch(/^failed: /);
+        expect(await approvedWith(other.w), JSON.stringify(said)).toBeUndefined();
+      }
+    });
+
+    it("on a computer that sends its person to the phone, an hour that went by, or that no read drew, is said before the yes", async () => {
+      const gone = await job(undefined, { card: { once: "2025-01-14T09:00" }, set: { approvalMode: "passkey" } });
+      await gone.read();
+      expect((await gone.tap()).body).toMatchObject({ outcome: "answered", note: en.approval_time_passed });
+      // A day that never comes says no hour, and the words after it begin at their own first letter.
+      const never = await job(undefined, { card: { once: "2027-02-30T09:00" }, set: { approvalMode: "passkey" } });
+      expect((await never.read()).component.signs?.words).toBe(en.approval_on_phone);
+      const unread = await job(undefined, { card: HOUR, set: { approvalMode: "passkey" } });
+      expect((await unread.tap()).body).toEqual({ outcome: "read_again", note: WORDS.cardsUnread });
+    });
   });
 
   it("whatever grant Coach named on the card, it's the whole job's: the draft's own grant is served, and one signature taken", async () => {

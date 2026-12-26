@@ -135,6 +135,7 @@ export const ca: Partial<Words> = {
   act_end: "No hi ha res més antic en aquesta vista",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "El que se't demana que aprovis ha canviat des que es va mostrar. No s'ha aprovat res. Torna-ho a llegir i després aprova-ho.",
+  approval_time_passed: "El dia i l'hora d'aquesta targeta ja han passat. No s'ha aprovat res. Coach et demanarà un altre moment.",
   approval_words_unread: "Les paraules de KIFF per a aquesta connexió encara no s'han llegit. Torna-ho a llegir i després aprova-ho.",
   approval_already: "Ja aprovat",
   approval_gone: "Aquesta sol·licitud ja no està oberta, així que aquí no hi ha res per aprovar. Torna a demanar-ho a Coach si encara ho vols.",

@@ -6,6 +6,7 @@
  * itself, or a run's next try. Nothing past, nothing invented: a paused taf's schedules are off, so they're not here.
  */
 import type { Run, Schedule } from "./agents.js";
+import { parseCron } from "./cron.js";
 import { hasHour, hoursLang, instantIn, placedWords, schedulesOf, TriggerError, triggerOf, triggerWords } from "./triggers.js";
 import { type Lang, wordsIn } from "./words/index.js";
 import { placeOfZone } from "./zonetime.js";
@@ -93,39 +94,6 @@ function offsetAt(at: number, zone: string): number {
 }
 
 const iso = (t: number) => new Date(t).toISOString().replace(/\.000Z$/, "Z");
-
-/** A cron's five fields as sets, as kiff/agents parses them (schedule/cron.go): "*", lists, ranges and steps. */
-export interface Cron { minute: Set<number>; hour: Set<number>; dom: Set<number>; month: Set<number>; dow: Set<number> }
-
-const FIELDS: Array<[keyof Cron, number, number]> = [["minute", 0, 59], ["hour", 0, 23], ["dom", 1, 31], ["month", 1, 12], ["dow", 0, 7]];
-
-function field(s: string, min: number, max: number): Set<number> | undefined {
-  const out = new Set<number>();
-  for (const part of s.split(",")) {
-    const m = /^(\*|\d{1,2}(?:-\d{1,2})?)(?:\/(\d{1,2}))?$/.exec(part);
-    if (!m) return undefined;
-    let lo = min, hi = max;
-    if (m[1] !== "*") {
-      const [a, b] = m[1]!.split("-").map(Number) as [number, number | undefined];
-      lo = a; hi = b ?? (m[2] ? max : a);
-    }
-    const step = m[2] ? Number(m[2]) : 1;
-    if (lo < min || hi > max || lo > hi || step < 1) return undefined;
-    for (let v = lo; v <= hi; v += step) out.add(v);
-  }
-  return out;
-}
-
-/** The cron parsed, or undefined for one kiff/agents wouldn't keep. */
-export function parseCron(expr: string): Cron | undefined {
-  const parts = expr.trim().split(/\s+/);
-  if (parts.length !== 5) return undefined;
-  const sets = FIELDS.map(([, min, max], i) => field(parts[i]!, min, max));
-  if (sets.some((s) => !s)) return undefined;
-  const c = { minute: sets[0]!, hour: sets[1]!, dom: sets[2]!, month: sets[3]!, dow: sets[4]! };
-  if (c.dow.has(7)) { c.dow.delete(7); c.dow.add(0); }
-  return c;
-}
 
 /** The day of the week of a date (0 is Sunday), and whether it's its month's last day. */
 function dayFacts(date: string): { dow: number; dom: number; month: number; last: boolean } {

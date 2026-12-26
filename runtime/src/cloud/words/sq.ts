@@ -135,6 +135,7 @@ export const sq: Partial<Words> = {
   act_end: "Asgjë më e vjetër në këtë pamje",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "Ajo që ju kërkohet të miratoni ka ndryshuar që kur u shfaq. Asgjë nuk u miratua. Lexojeni përsëri, pastaj miratoni.",
+  approval_time_passed: "Dita dhe ora në këtë kartë kanë kaluar. Asgjë nuk u miratua. Coach do t'ju pyesë për një kohë tjetër.",
   approval_words_unread: "Fjalët e KIFF për këtë lidhje nuk janë lexuar ende. Lexojeni përsëri, pastaj miratoni.",
   approval_already: "Tashmë e miratuar",
   approval_gone: "Kjo kërkesë nuk është më e hapur, ndaj këtu nuk ka asgjë për të miratuar. Kërkojini sërish Coach nëse e doni ende.",

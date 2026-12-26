@@ -126,6 +126,7 @@ export const ko: Words = {
   gate_each: "회당",
   signin_no: "지금은 안 함",
   approval_out_of_date: "승인 요청 내용이 표시된 뒤 바뀌었습니다. 승인된 것은 없습니다. 다시 읽은 뒤 승인하세요.",
+  approval_time_passed: "이 카드의 날짜와 시간이 지났습니다. 승인된 것은 없습니다. Coach가 다른 시간을 여쭤봅니다.",
   approval_words_unread: "이 연결에 대한 KIFF의 설명을 아직 읽지 않았습니다. 다시 읽은 뒤 승인하세요.",
   approval_already: "이미 승인됨",
   approval_gone: "이 요청은 더 이상 열려 있지 않아 여기서 승인할 것이 없습니다. 아직 필요하면 Coach에게 다시 요청하세요.",
