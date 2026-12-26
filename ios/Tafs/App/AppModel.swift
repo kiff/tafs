@@ -2414,7 +2414,7 @@ final class AppModel: ObservableObject {
                 requestedTafPage = TafPageRequest(taf: id, page: .chat)
                 await loadChat(id)
             }
-        } catch let e as TafsCloud.CloudError where e.status == 409 {
+        } catch let e as TafsCloud.CloudError where e.code == "ran_out_over" {
             guard gen == accountGeneration else { return }
             ranOutOver(r, words: e.words)
         } catch {
@@ -2433,7 +2433,7 @@ final class AppModel: ObservableObject {
             try await cloud.ranOutLeave(taf: r.taf.id, id: r.id)
             guard gen == accountGeneration else { return }
             ranOut.removeAll { $0.id == r.id }
-        } catch let e as TafsCloud.CloudError where e.status == 409 {
+        } catch let e as TafsCloud.CloudError where e.code == "ran_out_over" {
             guard gen == accountGeneration else { return }
             ranOutOver(r, words: e.words)
         } catch {
@@ -2442,8 +2442,9 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// A question that ran out and is over already (another device answered it, or it's a week old): it goes, and what tafs
-    /// cloud said of it stands above the rest till the next press.
+    /// A question that ran out and is over already (another device answered it, or it's a week old): tafs cloud says so by its
+    /// code, `ran_out_over`, and nothing else ends the row; any other refusal, a 409 for a taf that waits for its Start among
+    /// them, is said on the row and leaves it. It goes, and what tafs cloud said of it stands above the rest till the next press.
     private func ranOutOver(_ r: RanOut, words: String?) {
         ranOut.removeAll { $0.id == r.id }
         ranOutNote = words.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }

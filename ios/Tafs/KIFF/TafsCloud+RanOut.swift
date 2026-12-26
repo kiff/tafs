@@ -39,7 +39,8 @@ struct RanOut: Decodable, Equatable, Identifiable, Sendable {
         about = Self.optionalText(c, .about)
         asked = try Self.date(c, .asked)
         ranOut = try Self.date(c, .ranOut)
-        nothing = try c.decode(Nothing.self, forKey: .nothing)
+        // A word this app doesn't know yet keeps the row: "Nothing was done." is true of any question that ran out.
+        nothing = (try? c.decode(String.self, forKey: .nothing)).flatMap(Nothing.init(rawValue:)) ?? .done
     }
 
     private static func text(_ c: KeyedDecodingContainer<CodingKeys>, _ key: CodingKeys) throws -> String {

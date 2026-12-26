@@ -47,6 +47,8 @@ final class RanOutTests: XCTestCase {
         XCTAssertEqual(rows.items.first?.nothing, .paid)
         XCTAssertNil(rows.items.last?.amount, "no sum held: none drawn, and none made up")
         XCTAssertEqual(rows.items.last?.nothing, .done)
+        let unknown = try JSONDecoder().decode(RanOuts.self, from: Data(("[" + Self.row.replacingOccurrences(of: #""nothing":"paid""#, with: #""nothing":"sent""#) + "]").utf8))
+        XCTAssertEqual(unknown.items.map(\.nothing), [.done], "a word this app doesn't know keeps the row, as nothing done")
         let broken = #"{"id":"exc_3","taf":{"id":"depl_1","name":"Rae"},"title":" ","asked":"2026-10-28T08:00:00.000Z","ran_out":"2026-10-29T08:00:00.000Z","nothing":"done"}"#
         let mixed = try JSONDecoder().decode(RanOuts.self, from: Data("[\(Self.row),\(broken),\(Self.row)]".utf8))
         XCTAssertEqual(mixed.items.map(\.id), ["exc_2"], "a blank title is left out alone, and one id is one row")
@@ -91,6 +93,17 @@ final class RanOutTests: XCTestCase {
         await m.ranOutDoItNow(try XCTUnwrap(m.ranOut.first))
         XCTAssertTrue(m.ranOut.isEmpty, "over already: it goes")
         XCTAssertEqual(m.ranOutNote, "This question isn't waiting any more.", "in tafs cloud's words")
+
+        // Another refusal on the same route, a 409 too (a taf that waits for its Start), leaves the question and says why.
+        m = try await model(home: home(ranOut: #""ran_out":[\#(Self.row)]"#))
+        StubProtocol.responses[again] = (409, #"{"error":"this taf waits for its Start","code":"start_first","words":"Start this taf first."}"#)
+        await m.ranOutDoItNow(try XCTUnwrap(m.ranOut.first))
+        XCTAssertEqual(m.ranOut.map(\.id), ["exc_2"], "not over: the question stays")
+        XCTAssertNil(m.ranOutNote)
+        XCTAssertTrue(m.ranOutErrors["exc_2"]?.contains("Start this taf first.") == true, "said on its row, in tafs cloud's words")
+        StubProtocol.responses[leave] = (409, #"{"error":"this taf waits for its Start","code":"start_first","words":"Start this taf first."}"#)
+        await m.ranOutLeave(try XCTUnwrap(m.ranOut.first))
+        XCTAssertEqual(m.ranOut.map(\.id), ["exc_2"], "Leave it too")
     }
 
     /// Needs you draws them, and never says nothing is waiting while one is listed or they couldn't be read.
