@@ -36,14 +36,15 @@ export function world() {
   ]);
   agents.calls.length = 0;
   let jti = 0;
-  /** What was pushed to the account's one phone. */
+  /** What was pushed to the account's one phone: what shows on it, and the silent word that something changed. */
   const pushed: Array<{ token: string; payload: Record<string, unknown> }> = [];
+  const quiet: typeof pushed = [];
   const phone = { token: "a".repeat(64), environment: "production" as const, subject: "u_ana", answers: true, at: "" };
   const deps: Deps = {
     agents: agents.api, keys: memoryKeys(), accounts: memoryAccounts(), tafs, names: memoryNames(), slots: memorySlots(), claims: memoryClaims(),
     removals: memoryRemovals(), archived: memoryArchived(),
     push: { get: async () => ({ devices: [phone], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
-    apns: { send: async (d, n) => { pushed.push({ token: d.token, payload: n.payload }); return "sent" as const; } },
+    apns: { send: async (d, n) => { (n.kind === "background" ? quiet : pushed).push({ token: d.token, payload: n.payload }); return "sent" as const; } },
     forward: async () => undefined,
     coach, permitKeys: async (kid) => { if (kid !== "k1") throw new Error("unknown"); return publicKey; },
     kiffBase: ISSUER, now: () => new Date("2026-10-16T12:00:00Z"),
@@ -94,6 +95,6 @@ export function world() {
     const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { host: HOST, ...(token ? { Authorization: `Bearer ${token}` } : {}), ...removalSig(method, path) }, body: body === undefined ? undefined : JSON.stringify(body) }, deps);
     return { status: r.statusCode, body: r.body ? JSON.parse(r.body) : undefined };
   };
-  return { agents, tafs, coach, deps, permit, rpc, tool, send, pushed, extra };
+  return { agents, tafs, coach, deps, permit, rpc, tool, send, pushed, quiet, extra };
 }
 

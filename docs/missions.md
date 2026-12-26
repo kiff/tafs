@@ -111,6 +111,9 @@ Later at `POST /v1/brief/decisions/{id}/later` ([api.md](api.md)).
 - **Later** moves a decision to the next brief, in that person's brief only. It's offered only for what can wait; one that can't says why
   (`now_why`). A decision put off comes back early if it turns urgent.
 - **Done** is said per case ("reminder sent Tuesday · waiting for payment · next check Friday"), grouped by mission.
+- **What ran out**: a question nobody answered in time isn't a decision any more, and its taf isn't one that needs nothing
+  either. The last line says how many there are, in an app that lists them, so "Nothing else." never stands over a list
+  that shows some.
 - **Labels**: the brief narrows to one label's tafs; each label's count and waiting are over the whole account, before
   the filter, and a decision put off with Later still counts as waiting.
 - A recommendation is shown, never acted on: every answer goes through the place it already goes.
