@@ -12207,6 +12207,7 @@ final class AppModel: ObservableObject {
             guard polls < setupPollBudget || cardWaitsOnItsGrant || steered || cardWaitsForItsAnswer else { continue }
             polls += 1
             await loadSetupThread()
+            for taf in knobCardsWaiting { await loadKnob(taf) }
         }
     }
 
@@ -12233,6 +12234,20 @@ final class AppModel: ObservableObject {
             // Never for a card Coach drew again: the newer one is the card that waits.
             return (c.type == .approval || c.type == .signIn) && setupThread.answer(to: c.id) == nil && !answered.contains(shown.ref)
                 && !setupThread.replaced(c.id)
+        } || !knobCardsWaiting.isEmpty
+    }
+
+    /// The tafs whose change card in Coach's thread still waits for its yes: the dial's draft is that card's version and it
+    /// isn't live, or the dial isn't read yet. The thread is read for as long as one waits, and so is that taf's dial, since a
+    /// yes given on another device installs the version without a word in the thread: the card's buttons go with it.
+    var knobCardsWaiting: [UUID] {
+        var seen = Set<UUID>()
+        return setupThread.components.compactMap { shown -> UUID? in
+            let c = shown.component
+            guard c.type == .knob, !setupThread.replaced(c.id), let version = c.version,
+                  let taf = c.tafID.flatMap({ tafID(cloud: $0) }), seen.insert(taf).inserted else { return nil }
+            guard let knob = knobs[taf] else { return taf }
+            return knob.version != version && knob.draft?.version == version ? taf : nil
         }
     }
 
@@ -13276,7 +13291,13 @@ final class AppModel: ObservableObject {
         // the app comes to the front, whichever screen is open, the brief too.
         Task { [weak self] in await self?.loadAsks() }
         // A card answered on another device while the app was away (or the Mac's window was behind) says so on return.
-        if setupTaf != nil, !setupThread.components.isEmpty { Task { [weak self] in await self?.loadSetupThread() } }
+        if setupTaf != nil, !setupThread.components.isEmpty {
+            Task { [weak self] in
+                await self?.loadSetupThread()
+                // A change's yes given on another device while away: its dial says so, and the card's buttons go.
+                for taf in self?.knobCardsWaiting ?? [] { await self?.loadKnob(taf) }
+            }
+        }
         guard kiff.window != nil, windowClosing == nil else { return }
         Task { [weak self] in await self?.readWindowWords() }
     }

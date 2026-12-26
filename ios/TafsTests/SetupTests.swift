@@ -2628,7 +2628,7 @@ final class SetupTests: XCTestCase {
         XCTAssertTrue(file.contains("guard polls < setupPollBudget || cardWaitsOnItsGrant || steered || cardWaitsForItsAnswer else { continue }"))
         XCTAssertTrue(file.contains("let onlyAnswer = polls >= setupPollBudget && !cardWaitsOnItsGrant && steeredSince == nil && cardWaitsForItsAnswer"),
                       "past the budget, a card waiting only for its answer is read at the slow pace")
-        XCTAssertTrue(file.contains("if setupTaf != nil, !setupThread.components.isEmpty { Task { [weak self] in await self?.loadSetupThread() } }"),
+        XCTAssertTrue(file.contains("if setupTaf != nil, !setupThread.components.isEmpty {\n            Task { [weak self] in\n                await self?.loadSetupThread()"),
                       "back on screen, the chat is read again")
         let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Tafs/Views/SetupChatView.swift"), encoding: .utf8)

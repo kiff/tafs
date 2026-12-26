@@ -2364,7 +2364,8 @@ struct KnobDraftCard: View {
                 // before.
                 Eyebrow(text: draft?.isChange == true ? Words.Knob.changeTitle(taf: taf.name) : taf.name + Words.Coach.willWorkLike)
             }
-            if let version = component.version, let live, live >= version {
+            // Live only at its own version: one turned down, and a later one installed, is replaced, never "live".
+            if let version = component.version, let live, live == version {
                 Text(Words.Knob.live).scaledFont(14).foregroundColor(Theme.ok)
             } else if let draft, draft.version == component.version {
                 if !draft.groups.isEmpty {
