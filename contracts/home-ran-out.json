@@ -1,0 +1,31 @@
+{
+  "about": "Home's questions that ran out (GET /v1/home?can=ran_out): what each was, when it was asked and when it ran out; `nothing` picks the app's own line, \"Nothing was paid.\" or \"Nothing was done.\". Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "ran_out": [
+      {
+        "id": "exc_2",
+        "taf": {
+          "id": "taf-aaaa0000000000000000",
+          "name": "Rae"
+        },
+        "title": "Refund a payment",
+        "amount": "€120.00",
+        "about": "Order 1042, the wrong size",
+        "asked": "2026-10-28T08:00:00.000Z",
+        "ran_out": "2026-10-29T08:00:00.000Z",
+        "nothing": "paid"
+      },
+      {
+        "id": "exc_1",
+        "taf": {
+          "id": "taf-aaaa0000000000000000",
+          "name": "Rae"
+        },
+        "title": "Create an event",
+        "asked": "2026-10-29T01:00:00.000Z",
+        "ran_out": "2026-10-29T02:00:00.000Z",
+        "nothing": "done"
+      }
+    ]
+  }
+}

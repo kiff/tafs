@@ -35,7 +35,7 @@ final class ReconnectsTests: XCTestCase {
     func testHomeAsksForThemAndANeedsYouRowDrawsThem() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         let cloud = try String(contentsOf: root.appendingPathComponent("Tafs/KIFF/TafsCloud.swift"), encoding: .utf8)
-        XCTAssertTrue(cloud.contains(#"try await send("GET", "/v1/home?can=reconnect")"#), "this app says it draws them")
+        XCTAssertTrue(cloud.contains(#"try await send("GET", "/v1/home?can=reconnect,ran_out")"#), "this app says it draws them")
         let view = try String(contentsOf: root.appendingPathComponent("Tafs/Views/NeedsYouView.swift"), encoding: .utf8)
         XCTAssertTrue(view.contains("ForEach(model.reconnects) { r in ReconnectCard(reconnect: r).id(\"reconnect|\" + r.id) }"))
         XCTAssertTrue(view.contains("model.reconnects.isEmpty"), "never \"Nothing is waiting\" while one does")

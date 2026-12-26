@@ -555,6 +555,8 @@ class CoachActions(
   val doorDraft: suspend (String, String) -> bot.tafs.app.kiff.DoorDraft? = { _, _ -> null },
   val approveDoorDraft: suspend (String, bot.tafs.app.kiff.DoorDraft, String) -> bot.tafs.app.kiff.AddedApiDoor? = { _, _, _ -> null },
   val endpoint: (bot.tafs.app.kiff.Door) -> String = { it.address },
+  /** The drafts whose lines changed on a card already drawn ([bot.tafs.app.app.AppModel.draftsChanged]): Approve held, and said. */
+  val draftsChanged: kotlinx.coroutines.flow.StateFlow<Map<String, Long>>? = null,
 )
 
 /** A notice's text, and a confirm held back because the rules it agrees to weren't drawn. */
@@ -637,6 +639,8 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
   val draft = c.draft?.let { state.setupDrafts[it] }
   val busy = approvalHeld(state, c.grant)
   var details by remember { mutableStateOf(false) }
+  // Its lines changed while it was shown: Approve is held a moment, and the card says so (AppModel.draftsChanged).
+  val changed = c.draft != null && c.draft in actions.draftsChanged?.collectAsState()?.value.orEmpty()
   // Answered, it keeps one line saying what it was: several in a row each say what was approved. One line, whatever the words'
   // length: with no title, planque's text can run to paragraphs. With a Card, a tap opens it again to read the Card that was
   // approved, KIFF's draft at the version signed, with nothing to answer; another tap folds it. planque's grant isn't shown
@@ -768,6 +772,12 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
               draft?.let { DraftLinesFolded(it, scaled(13, color = Theme.dim.copy(alpha = 0.7f))) }
             }
           }
+          // Whatever tafs cloud marks it, Approve waits for the draft the card names (AppModel.approveWaits): said, never a button that
+          // stays off unexplained.
+          if (!signsCard && draft == null) {
+            val why = state.draftErrors[c.draft]
+            if (why != null) DraftNotRead(why) { actions.loadDraft(c.draft) } else Text(CoachWords.READING_KIFF_WORDS, style = scaled(13, color = Theme.soft))
+          }
         } else if (c.draft == null && c.signs?.card != true && done == null) {
           // An app's first sign-in has no draft yet (a Card is drafted over the tools it brings): tafs cloud's words still say a
           // Card comes next ("Its Card: you approve it next"), so the owner knows a second approval follows.
@@ -775,6 +785,7 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
         }
         // A sign-in that asks for more than the job, said above the buttons, in tafs cloud's words (docs/chat.md).
         c.wider?.let { WiderLine(it) }
+        if (changed) Text(bot.tafs.app.model.VersionWords.OUT_OF_DATE_CARD, style = scaled(13, color = Theme.amberText))
         if (!grant.digestMatches) {
           Text(CoachWords.DIGEST_MISMATCH, style = scaled(13, color = Theme.no))
         } else {
@@ -800,8 +811,12 @@ private fun ApprovalCard(c: SetupComponent, setup: String?, state: AppState, ans
               },
               { if (needsKey) actions.openKeySheet(c, draft?.version) else if (reask != null) actions.approve(c, reask.digest, null) else actions.approve(c, grant.digest, draft?.version) },
               Modifier.weight(1f).confirms(),
-              // With a profile, nothing is approved before KIFF's words for it are read and shown; with a Card, nor before its draft.
-              enabled = !busy && (!profiled || words != null) && (if (reask != null) reaskCard != null else (!signsCard || draft != null)),
+              // With a profile, nothing is approved before KIFF's words for it are read and shown; with a draft, nor before it's read,
+              // whatever the card's mark, nor for a moment after its lines changed.
+              enabled = !busy && !bot.tafs.app.app.AppModel.approveWaits(
+                c, draftRead = draft != null, profiled = profiled, wordsRead = words != null,
+                reask = reask != null, reaskRead = reaskCard != null, changed = changed,
+              ),
             )
             OutlineButton(Words.Coach.Approval.decline, { actions.answer("approval", c.id, "declined") }, Modifier.weight(1f), color = Theme.no, enabled = !busy)
           }
