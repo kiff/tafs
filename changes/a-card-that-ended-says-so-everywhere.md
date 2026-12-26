@@ -1,0 +1,4 @@
+- **A card answered on one phone goes quiet on your others at once.** Approve or decline on one, and the buttons go on the other by themselves, where alerts are on. A line that comes while nobody writes, how a payment ended for one, shows by itself in an open chat too. ([docs/approvals.md](../docs/approvals.md#live-updates))
+- **What you write about a card reaches the Coach that drew it.** In a chat where Coach had already made a taf, words about a card that waited there went to a new chat, and the card stayed as it was. Now the chat goes on until nothing in it waits for you. ([docs/coach.md](../docs/coach.md))
+- **"The change is on" stands in the chat where you asked for that change,** and in no other. ([docs/coach.md](../docs/coach.md))
+- **Your brief says how many questions weren't answered in time,** where it said "Nothing else." over a list that showed one. ([docs/missions.md](../docs/missions.md#your-brief))
