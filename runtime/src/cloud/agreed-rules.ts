@@ -194,8 +194,8 @@ export function theirWords(quote: string | undefined, typed: readonly string[]):
 function kindsNamed(kinds: readonly string[], asked: ReadonlyArray<Record<string, unknown> | undefined>, typed: readonly string[]): Array<{ kind: string; words: string }> | undefined {
   if (asked.length !== kinds.length) return undefined;
   const each = kinds.flatMap((kind) => {
-    const said = asked.filter((a) => a?.kind === kind).map((a) => a!.words);
-    const words = said.length === 1 && typeof said[0] === "string" ? theirWords(said[0], typed) : undefined;
+    const said = asked.find((a) => a?.kind === kind)?.words;
+    const words = typeof said === "string" ? theirWords(said, typed) : undefined;
     return words && [...words].length <= QUOTE_MAX ? [{ kind, words }] : [];
   });
   const plain = each.map((k) => plainly(k.words));
