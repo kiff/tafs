@@ -3797,11 +3797,13 @@ test("a send the fence stopped during an act fails it with sent_data; a tracker'
 
 // Row 5, `form`: a step that says its form sends a GET runs under the send fence, with the tab's pages held to that form's own host.
 const SEARCH = { method: "get", action: "https://shop.example/search" };
+// A POST says the site it goes to, and nothing else of it.
+const SAVE = { host: "https://shop.example" };
 async function formRun(c, more = {}) {
   c.setPage({
     ...ACT_PAGE("rd_form"),
     fields: [{ ref: "f1", label: "Search", kind: "search", form: SEARCH }],
-    controls: [{ ref: "c2", label: "Send", submits: true, form: SEARCH }, { ref: "c3", label: "Save", submits: true, form: { method: "post", action: "https://shop.example/save" } }],
+    controls: [{ ref: "c2", label: "Send", submits: true, form: SEARCH }, { ref: "c3", label: "Save", submits: true, form: SAVE }],
   });
   const r = runner(c, more);
   const opened = await r.handle(step());
@@ -3937,20 +3939,20 @@ test("a page that sends the step's form elsewhere, or otherwise, or sends nothin
   assert.equal((await r.handle(fencedAct(read, get))).error.code, "form_mismatch", "a page the hold stopped");
 });
 
-// Every POST is marked by the read (page.js `formSends`): a multipart submit, a urlencoded POST's field, and a GET form's button
-// that posts by its own formmethod. A step that names that POST mark is refused; one that names no form runs as an approved
-// irreversible submit, as before, never lowered.
+// Every POST is marked by the read with its site alone (page.js `formSends`): a multipart submit, a urlencoded POST's field, and a
+// GET form's button that posts by its own formmethod. A step that names that site runs held to it; one that names a POST whole
+// names a mark no read here gives; one that names no form runs as an approved irreversible submit, as before, never lowered.
 const POST_MULTI = { method: "post", action: "https://shop.example/upload", enctype: "multipart/form-data" };
 const POST_NOTE = { method: "post", action: "https://shop.example/note", enctype: "application/x-www-form-urlencoded" };
 const POST_KEEP = { method: "post", action: "https://shop.example/keep", enctype: "application/x-www-form-urlencoded" };
 async function postRun(c, events) {
   c.setPage({
     ...ACT_PAGE("rd_post"),
-    fields: [{ ref: "f1", label: "Search", kind: "search", form: SEARCH }, { ref: "f2", label: "Note", kind: "text", form: POST_NOTE }],
+    fields: [{ ref: "f1", label: "Search", kind: "search", form: SEARCH }, { ref: "f2", label: "Note", kind: "text", form: SAVE }],
     controls: [
       { ref: "c2", label: "Send", submits: true, form: SEARCH },
-      { ref: "c4", label: "Upload", submits: true, form: POST_MULTI },
-      { ref: "c5", label: "Keep", submits: true, form: POST_KEEP },
+      { ref: "c4", label: "Upload", submits: true, form: SAVE },
+      { ref: "c5", label: "Keep", submits: true, form: SAVE },
     ],
   });
   const shots = { capture: async () => (events.push("capture"), { png: "data:image/png;base64,AAAA" }), send: async () => "sent" };
@@ -3968,9 +3970,14 @@ const POST_ACTS = [
   [{ kind: "click", ref: "c5", submits: true, label: "Keep" }, POST_KEEP, "a GET form's button that posts by its formmethod"],
 ];
 
-test("a GET form step whose form sends off the run's sites is refused before its hold goes up, and nothing is asked of the page", async () => {
-  for (const [action, code] of [["https://other.example/search", "site_not_listed"], ["https://bank.shop.example/search", "site_blocked"]]) {
-    const form = { method: "get", action, enctype: "application/x-www-form-urlencoded" };
+test("a form step whose form sends off the run's sites is refused before its hold goes up, and nothing is asked of the page", async () => {
+  for (const [form, code] of [
+    [{ method: "get", action: "https://other.example/search" }, "site_not_listed"],
+    [{ method: "get", action: "https://bank.shop.example/search" }, "site_blocked"],
+    [{ host: "https://other.example" }, "site_not_listed"],
+    [{ host: "https://bank.shop.example" }, "site_blocked"],
+  ]) {
+    const action = JSON.stringify(form);
     const c = fakeChrome();
     c.setPage({ ...ACT_PAGE("rd_off"), fields: [{ ref: "f1", label: "Search", kind: "search", form }], controls: [{ ref: "c2", label: "Send", submits: true, form }] });
     const r = runner(c);
@@ -3984,10 +3991,11 @@ test("a GET form step whose form sends off the run's sites is refused before its
   }
 });
 
-test("a run that went on by itself pauses for the owner before a form step's own refusals: off its sites, or a POST form named", async () => {
+test("a run that went on by itself pauses for the owner before a form step's own refusals: off its sites, or a POST", async () => {
   for (const [form, why] of [
-    [{ method: "get", action: "https://other.example/search", enctype: "application/x-www-form-urlencoded" }, "off the run's sites"],
-    [{ method: "post", action: "https://shop.example/save", enctype: "application/x-www-form-urlencoded" }, "a POST form"],
+    [{ method: "get", action: "https://other.example/search" }, "off the run's sites"],
+    [{ host: "https://other.example" }, "a site that isn't the run's"],
+    [SAVE, "a POST's site"],
   ]) {
     const c = fakeChrome();
     c.setPage({ ...ACT_PAGE("rd_went"), fields: [{ ref: "f1", label: "Search", kind: "search", form }], controls: [{ ref: "c2", label: "Send", submits: true, form }] });
@@ -4003,7 +4011,7 @@ test("a run that went on by itself pauses for the owner before a form step's own
   }
 });
 
-test("a step that names the POST mark the read gives is refused form_post_hosted: no picture, no pointer, nothing asked of the page", async () => {
+test("a step that names a POST whole is refused form_mismatch, since a read here says its site alone: no picture, no pointer, nothing asked of the page", async () => {
   for (const [act, form, why] of POST_ACTS) {
     const events = [];
     const c = fakeChrome();
@@ -4011,7 +4019,7 @@ test("a step that names the POST mark the read gives is refused form_post_hosted
     const before = c.calls.length;
     c.requests = [OWN_SAVE];
     const out = await r.handle(fencedAct(read, { ...act, form }));
-    assert.deepEqual(out.error, { code: "form_post_hosted" }, why);
+    assert.deepEqual(out.error, { code: "form_mismatch" }, why);
     const after = c.calls.slice(before);
     assert.deepEqual(events, [], why + ": no picture");
     assert.equal(after.filter(ranInPage).length, 0, why + ": nothing ran in the page, no pointer, no outline");
@@ -4032,19 +4040,65 @@ test("a POST submit from a step that names no form runs as an approved submit, a
   }
 });
 
-test("a POST form step is refused form_post_hosted before anything runs: no hold, no fence, nothing asked of the page", async () => {
-  const post = { kind: "click", ref: "c3", submits: true, label: "Save", form: { method: "post", action: "https://shop.example/save" } };
+test("a step that names a POST's site holds the tab to that site: its one page request goes, whatever its address there", async () => {
+  for (const [act, , why] of POST_ACTS) {
+    const events = [];
+    const c = fakeChrome();
+    const { r, read } = await postRun(c, events);
+    c.requests = [OWN_SAVE];
+    const out = await r.handle(fencedAct(read, { ...act, form: SAVE }));
+    assert.equal(out.error, undefined, why + ": " + JSON.stringify(out.error));
+    const [up] = holdUps(c);
+    assert.ok(up, why + ": the hold went up");
+    const [block, allow, header] = up[1].addRules;
+    assert.deepEqual([block.priority, allow.priority, header.priority], [10, 10, 11]);
+    assert.deepEqual(allow.condition.resourceTypes, ["main_frame"], why + ": the tab's own page alone, never a frame's");
+    assert.equal(allow.condition.requestMethods, undefined, why + ": the site is what's held, by either method");
+    assert.deepEqual(allow.condition.requestDomains, ["shop.example"]);
+    assert.deepEqual(header.condition, allow.condition, "the request let through still says it's an agent");
+    const re = new RegExp(allow.condition.regexFilter);
+    assert.deepEqual(
+      ["https://shop.example/save", "https://shop.example/any?x=1", "https://a.shop.example/save", "https://shop.example:8443/save", "http://shop.example/save", "https://shop.example.evil/save", "https://u@shop.example/save"].map((u) => re.test(u)),
+      [true, true, false, false, false, false, false],
+      why,
+    );
+    assert.equal(sendFenceUps(c).length, 1, why + ": every other send is stopped");
+    assert.ok(!c.calls.some((x) => x[0] === "page" && x[1] === "formRequest"), why + ": the page is asked for no address");
+    assert.equal(c.webRequest.onBeforeRequest.added.length, 1, why + ": only the runner's standing listener is left");
+  }
+});
+
+test("a step that names a POST's site fails with form_mismatch where what goes out isn't that site's one page request", async () => {
+  const save = { kind: "click", ref: "c3", submits: true, label: "Save", form: SAVE };
+  const stopped = (d) => ({ method: "POST", type: "main_frame", error: "net::ERR_BLOCKED_BY_CLIENT", tabId: 100, ...d });
+  for (const [requests, blocked, code, why] of [
+    [[OWN_SAVE], [], undefined, "its own request"],
+    [[{ requestId: "r1", method: "GET", url: "https://shop.example/save?note=x" }], [], undefined, "the same site, by a GET"],
+    [[{ requestId: "r1", method: "POST", url: "https://pay.example/save" }], [], "form_mismatch", "another site"],
+    [[{ requestId: "r1", method: "POST", url: "https://a.shop.example/save" }], [], "form_mismatch", "a name under the site's"],
+    [[{ requestId: "r1", method: "POST", url: "https://shop.example:8443/save" }], [], "form_mismatch", "another port"],
+    [[{ requestId: "r1", method: "POST", url: "http://shop.example/save" }], [], "form_mismatch", "unencrypted"],
+    [[], [], "form_mismatch", "no request at all"],
+    [[], [stopped({ url: "https://pay.example/save" })], "form_mismatch", "a page elsewhere, stopped"],
+    [[OWN_SAVE], [stopped({ url: "https://pay.example/collect", type: "xmlhttprequest" })], undefined, "a script's own send to a site that isn't the run's: stopped, as a tracker's beacon is, and the form's own went"],
+    [[OWN_SAVE], [stopped({ url: "https://shop.example/api", type: "xmlhttprequest" })], "form_mismatch", "a script's own send to the same site, stopped"],
+  ]) {
+    const c = fakeChrome();
+    const { r, read } = await formRun(c);
+    c.requests = requests;
+    c.blocked = blocked;
+    const out = await r.handle(fencedAct(read, save));
+    assert.equal(out.error && out.error.code, code, why);
+    assert.equal(c.webRequest.onBeforeRequest.added.length, 1, why + ": the act's listener is removed");
+  }
+  // A site no step can name: the form couldn't be read, so the owner is asked, and nothing runs.
   const c = fakeChrome();
-  const { r, read } = await formRun(c);
+  c.setPage({ ...ACT_PAGE("rd_none"), controls: [{ ref: "c3", label: "Save", submits: true, form: { host: "" } }] });
+  const r = runner(c);
+  const opened = await r.handle(step());
   const before = c.calls.length;
-  c.requests = [OWN_SAVE];
-  const out = await r.handle(fencedAct(read, post));
-  assert.deepEqual(out.error, { code: "form_post_hosted" });
-  const after = c.calls.slice(before);
-  assert.equal(after.filter((x) => x[0] === "dnr" && x[1].addRules).length, 0, "no rule went up");
-  assert.equal(after.filter((x) => x[0] === "page" && /act|formRequest/.test(x[1])).length, 0, "the page was asked nothing");
-  assert.equal(after.filter(ranInPage).length, 0, "nothing ran in the page: no pointer, no outline");
-  assert.equal(c.webRequest.onBeforeRequest.added.length, 1, "only the runner's standing listener");
+  assert.deepEqual((await r.handle(fencedAct(opened.page, { ...save, form: { host: "" } }))).error, { code: "form_mismatch" });
+  assert.equal(c.calls.slice(before).filter(ranInPage).length, 0, "nothing ran in the page");
 });
 
 test("a GET step whose page can't say the exact address, or says one off the mark, is refused before the act", async () => {
@@ -5296,12 +5350,13 @@ test("a late redirect the step does load goes while the GET form's fence still h
 // the run's own checks decide where it may land, as for any page the run's act opens. Chrome's fence for the run's tab still holds
 // when the address loads, and the run's own navigation check stops it: the tab goes to its blank page, the step answers why, and
 // nothing there is read.
-test("lateLoad: https only, no user info, and for a GET form exactly its host; a POST form's redirect keeps to the run's own checks", () => {
-  const get = { method: "get", action: "https://shop.example/search" };
+test("lateLoad: https only, no user info, and for a form exactly the host it goes to; with none, the run's own checks", () => {
+  const get = "https://shop.example/search";
+  assert.equal(lateLoad("https://shop.example/thanks", "https://shop.example/"), "https://shop.example/thanks", "a form that says its site alone");
   assert.equal(lateLoad("https://shop.example/results?q=1", get), "https://shop.example/results?q=1");
   assert.equal(lateLoad("https://SHOP.example/x", get), "https://shop.example/x");
   for (const bad of ["https://a.shop.example/x", "https://other.example/x", "http://shop.example/x", "https://u@shop.example/x", "javascript:alert(1)", "data:text/html,x", "not a url"]) assert.equal(lateLoad(bad, get), null, bad);
-  assert.equal(lateLoad("https://other.example/x", null), "https://other.example/x", "POST: the run's fence and site checks decide, as for any page");
+  assert.equal(lateLoad("https://other.example/x", null), "https://other.example/x", "no form named: the run's fence and site checks decide, as for any page");
   assert.equal(lateLoad("http://other.example/x", null), null);
 });
 
