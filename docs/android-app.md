@@ -2245,11 +2245,15 @@ draws only those words and Its Card, never the connection's text again.
 phone's planque read proof (the device's key, no prompt) and `?can=tools_and_cards,key_and_cards,signs`, so tafs
 cloud marks each waiting approval card with `signs: {card, words?}` (read leniently: any other shape is no mark).
 - `card: true`: Its Card, KIFF's own lines, stays on screen until the fingerprint, connected or not, and
-  Approve waits until KIFF's draft is read. While the card waits, its draft is read again, read before or not (as
-  planque's grants are, `CARD_GRANT_READ_DELAYS`: 3 s apart for a minute, then 10 s, ten minutes in all), so a draft
-  read before Coach had written all of it, under the same id, is replaced by what KIFF holds now, and Approve signs the
-  version drawn (`draft?.version`); on 26 Dec a money tool's card showed neither of its person's figures until the chat
-  was opened again (`AppModel.draftsCardsWaitOn`, `CoachStartTest`). A read KIFF refused or didn't answer says so on
+  Approve waits until KIFF's draft is read, and so does every approval card that names a draft, whatever its mark
+  (`AppModel.approveWaits`): on 26 Dec a key's card, which waited for nothing, stood with its Approve before its
+  person's two figures were drawn. While the card waits, its draft is read again, read before or not (as planque's
+  grants are, `CARD_GRANT_READ_DELAYS`: 3 s apart for a minute, then 10 s, ten minutes in all; then every two minutes
+  for as long as it waits, `CARD_WAITING_READ_MS`, as on the iPhone). KIFF writes a new taf's draft twice, seconds
+  apart, so a card drawn from the first writing is replaced by what KIFF holds now, and Approve signs the version drawn
+  (`draft?.version`). Where the lines on the screen change, Approve is held for three seconds and the card says that it
+  changed (`AppModel.draftsChanged`, `CARD_CHANGED_HOLD_MS`), so nobody signs lines they saw for less than a moment
+  (`AppModel.draftsCardsWaitOn`, `CoachStartTest`). A read KIFF refused or didn't answer says so on
   the card in KIFF's reason, with **Try again** (`AppModel.loadDraft`, `AppState.draftErrors`,
   `coach.card_draft_not_read`). It used to stay on "Reading KIFF's words…".
   A Card is drawn only in KIFF's lines (cardwords, in the reader's language), which word its limits, an opening ("May do
