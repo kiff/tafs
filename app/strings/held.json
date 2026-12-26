@@ -123,6 +123,8 @@
     "files.delete_body",
     "files.delete_question",
     "files.deleted",
+    "knob.change_title",
+    "knob.one_confirmation",
     "needs_you.asked_in_chat",
     "needs_you.asked_in_coach",
     "needs_you.asks_unread",
