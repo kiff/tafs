@@ -5,7 +5,7 @@
  */
 import type { Schedule } from "./agents.js";
 import type { ResultPlace } from "./handler.js";
-import { triggerOnly, type Check, plannedOf, type Trigger, triggerOf, triggerWords, placedWords, hasHour, hoursLang, onceOver, sameAppEvent } from "./triggers.js";
+import { canonical, triggerOnly, type Check, plannedOf, type Trigger, triggerOf, wakeOf, triggerWords, placedWords, hasHour, hoursLang, onceOver, sameAppEvent } from "./triggers.js";
 import { placeWords, type VendorPlace } from "./places.js";
 import { timeIn } from "./work.js";
 import { cardDayLine, placeOfZone } from "./zonetime.js";
@@ -26,6 +26,20 @@ export interface KnobSetting {
   zone?: string;
   /** The read each of its schedules makes first (triggers.ts, `Check`): kept from version to version, applied when the version goes live. */
   check?: Check;
+  /**
+   * What a version ran with, written down as another one took its place, so going back to it brings that back. Nobody asked
+   * for it as a change, so a version built on this one doesn't take it: its hours follow the live one's.
+   */
+  kept?: true;
+  /** It ran with no check: the taf's own isn't taken for it. */
+  unchecked?: true;
+}
+
+/** Whether two dials do the same: what wakes the taf, when and where, what it reads first, and where its results go. */
+export function sameDial(a: KnobSetting | undefined, b: KnobSetting | undefined): boolean {
+  // An app event is the same one before and after planque's subscription is written on it.
+  const does = (k: KnobSetting) => canonical({ wakes: k.wakes.map((t) => { const { subscription: _, ...own } = triggerOnly(t); return own; }), busy: k.busy, results: k.results, zone: k.zone ?? null, check: k.check ?? null });
+  return a === b || (!!a && !!b && does(a) === does(b));
 }
 
 /** One stop on a ring. */
@@ -195,6 +209,8 @@ export interface DraftChange {
   /** What it works from, and how it browses, by name: as it is now, and as it will be. */
   sources?: { was: string[]; will: string[] };
   browse?: { was: string[]; will: string[] };
+  /** When it works, for a change made of words: its hours, or that they stay. Said where no line of its own says it moves. */
+  hours?: string;
 }
 
 export interface KnobInput {
@@ -216,8 +232,8 @@ export interface KnobInput {
   addDoor?: boolean;
   /** The follow-ups the taf set itself, waiting to fire. */
   followUps?: Schedule[];
-  /** A newer version's dial, made and not yet live: what waits for the owner's confirmation. */
-  draft?: { version: number; setting: KnobSetting };
+  /** A newer version, made and not yet live: what waits for the owner's confirmation. No `setting`: it works as the live one does. */
+  draft?: { version: number; setting?: KnobSetting };
   /** What that version changes beside its dial, compared with the live one. */
   change?: DraftChange;
   /** The taf's tools through KIFF, by tool, with KIFF's title: the recipe when Coach wrote none. */
@@ -289,7 +305,7 @@ function placeOf(lang: Lang, hasDoor = true): Record<ResultPlace, { label: strin
 export function knobOf(input: KnobInput): Knob {
   // Stored wakes in a trigger's own form (triggerOnly): the stops and size choices hand them back, and the dial takes them.
   const clean = (s: KnobSetting): KnobSetting => ({ ...s, wakes: s.wakes.map((t) => triggerOnly(t)) });
-  const k: KnobInput = { ...input, ...(input.setting ? { setting: clean(input.setting) } : {}), ...(input.draft ? { draft: { ...input.draft, setting: clean(input.draft.setting) } } : {}) };
+  const k: KnobInput = { ...input, ...(input.setting ? { setting: clean(input.setting) } : {}), ...(input.draft ? { draft: { ...input.draft, ...(input.draft.setting ? { setting: clean(input.draft.setting) } : {}) } } : {}) };
   const lang = k.lang ?? "en";
   const w = wordsIn(lang);
   const hasDoor = k.doors.length > 0;
@@ -303,7 +319,7 @@ export function knobOf(input: KnobInput): Knob {
       look: d.knocks ? "knock" : d.resting && d.open ? "resting" : d.open ? "open" : "closed" });
   }
   // The dial's triggers: as the live version set them, or the taf's own schedule read back.
-  const fromSchedule = !k.unscheduled && k.schedule ? triggerOf(k.schedule, own) : undefined;
+  const fromSchedule = !k.unscheduled && k.schedule ? triggerOf(k.schedule, own) ?? wakeOf(k.schedule, own) : undefined;
   const timed = k.setting ? k.setting.wakes.filter((t) => t.kind === "schedule" || t.kind === "app_check") : [];
   // The taf's check, unless the live version has none of its own and more than one timetable: that version was
   // written unchecked (applyKnob), so its schedules don't check first and the words don't say they do.
@@ -320,7 +336,7 @@ export function knobOf(input: KnobInput): Knob {
       const place = (t.trigger && hasHour(t.trigger) ? ` \u00b7 ${placeOfZone(own, hoursLang(lang))}` : "") + day;
       const words = paused ? `${t.words}${w.dial_paused_after}${place}${first}` : `${t.words}${i === 0 ? next : ""}${place}${first}`;
       wakes.push({ id: i === 0 ? "trg_schedule" : `trg_${i + 1}`, kind: t.trigger?.kind === "app_check" ? "app_check" : "schedule", label: t.label, words,
-        on: s.enabled, state: paused ? w.dial_paused : t.label, ...(t.trigger ? { trigger: t.trigger } : {}) });
+        on: s.enabled, state: paused ? w.dial_paused : t.label, ...(t.trigger && t.trigger.form !== "cron" ? { trigger: t.trigger } : {}) });
     }
   }
   // Any connected app's event the live version wakes on: its own stop, named as the owner picked it.
@@ -407,7 +423,7 @@ export function knobOf(input: KnobInput): Knob {
     waits_on_owner: waitsOnOwner(k.live ?? (k.shown === undefined ? k.setting : undefined), k.appEvents, k.heard),
     draft: draftOf(k, k.live ? clean(k.live) : k.shown === undefined ? setting : readBack, own, lang),
     setting,
-    pending: k.draft ? { version: k.draft.version, changes: Math.max(1, changesOf(k.setting, k.draft.setting)) } : null,
+    pending: k.draft ? { version: k.draft.version, changes: Math.max(1, k.draft.setting ? changesOf(k.setting, k.draft.setting) : 0) } : null,
   };
 }
 
@@ -429,7 +445,7 @@ const opensDoor = (s: KnobSetting | undefined) => s?.wakes.some((t) => t.kind ==
 /** The waiting version as it's served: a taf that isn't running yet shows its whole dial, one that runs only what changes. */
 function draftOf(k: KnobInput, live: KnobSetting, zone: string, lang: Lang): Knob["draft"] {
   if (!k.draft) return null;
-  const { version, setting: next } = k.draft;
+  const { version, setting: next = live } = k.draft;
   const hasDoor = k.doors.length > 0 || opensDoor(next);
   if (k.version === undefined && !k.change?.unchecked) {
     return { version, words: settingWords(next, lang, hasDoor), ...ringWords(next, lang, hasDoor),
@@ -476,9 +492,11 @@ function changedLines(k: Pick<KnobInput, "change" | "tools">, live: KnobSetting,
   const busy = (s: KnobSetting): Said[] => [{ key: s.busy, line: s.busy === "latest" ? w.dial_busy_latest_line : w.dial_busy_skip_line }];
   const named = (x: { was: string[]; will: string[] } | undefined) => x ? changed(x.was.map((n) => ({ key: n, line: n })), x.will.map((n) => ({ key: n, line: n })), w.dial_off) : [];
   const c = k.change ?? {};
+  const woken = changed(wakes(live, was), wakes(next, will), w.from_run_now);
   return {
-    wakes: [...changed(wakes(live, was), wakes(next, will), w.from_run_now), ...changed(check(live.check), check(next.check), `${w.dial_check}: ${w.dial_off}`)],
-    when: changed(busy(live), busy(next), ""),
+    wakes: [...woken, ...changed(check(live.check), check(next.check), `${w.dial_check}: ${w.dial_off}`)],
+    // Where nothing that wakes it moves, that is said too, if asked: Coach's own words may have named another hour.
+    when: [...changed(busy(live), busy(next), ""), ...(c.hours && !woken.length ? [c.hours] : [])],
     what: [
       ...changed(steps(live), steps(next), w.dial_ask_coach_words), ...named(c.sources), ...named(c.browse),
       // Never summed up: the new instructions stand whole under the line that says they change.
@@ -492,12 +510,19 @@ function changedLines(k: Pick<KnobInput, "change" | "tools">, live: KnobSetting,
 
 /**
  * A change with no dial of its own, as a version Coach improved a taf into has it: the same heading and the same lines as
- * the dial's (draftOf), for the card of the result that made it.
+ * the dial's (draftOf), for the card of the result that made it. `hours`: its own timetable beside the live version's, where
+ * both are kept.
  */
-export function changeWords(name: string, change: DraftChange, lang: Lang): string[] {
-  const w = wordsIn(lang), none: KnobSetting = { wakes: [], busy: "skip", results: [] };
-  return [w.knob_change_title(name), ...(change.unchecked ? [w.knob_change_unchecked] : changedLines({ change }, none, none, "UTC", lang, false).what)];
+export function changeWords(name: string, change: DraftChange, lang: Lang, hours?: { stands: KnobSetting; own: KnobSetting; zone: string }): string[] {
+  const w = wordsIn(lang), title = w.knob_change_title(name);
+  if (change.unchecked) return [title, w.knob_change_unchecked];
+  const none: KnobSetting = { wakes: [], busy: "skip", results: [] };
+  const said = changedLines({ change }, hours ? { ...none, ...timetable(hours.stands) } : none, hours ? { ...none, ...timetable(hours.own) } : none, hours?.zone ?? "UTC", lang, false);
+  return [title, ...said.wakes, ...said.what, ...said.when];
 }
+
+/** What of a dial says when it works: its own hours and their place, never an app's event. */
+const timetable = (s: KnobSetting): Pick<KnobSetting, "wakes" | "zone"> => ({ wakes: s.wakes.filter((t) => t.kind !== "app_event"), ...(s.zone ? { zone: s.zone } : {}) });
 
 /** A value's JSON with its fields in one order, so two that say the same compare as the same. */
 function stable(v: unknown): string {

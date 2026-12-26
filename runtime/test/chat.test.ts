@@ -805,6 +805,21 @@ describe("steer with hold: tafs cloud holds what the run doesn't take (docs/chat
   /** The runs of one chat, as kiff/agents keeps them. */
   const runsIn = (w: ReturnType<typeof world>, session: string) => w.agents.runs.filter((x) => x.session === session);
 
+  // A run that waits for its owner's yes reads nothing until it goes on, and the chat is neither at work nor over: an app that
+  // reads a chat only while its run is at work would show the message, and never the answer that comes after the yes.
+  it("says what the owner wrote to a run that waits for their approval, which hasn't read it", async () => {
+    const w = world();
+    w.at(new Date(NOW.getTime() - 60_000));
+    const chat = await w.agents.api.startRun("t_acme", RAE, "Refund the last order", ANA);
+    Object.assign(w.agents.runs.find((x) => x.id === chat.id)!, { status: "PAUSED", requirements: [{ call_id: "c1", tool: "refund", input: {}, kind: "hold", exception: "exc_1" }] });
+    w.at(NOW);
+    expect((await steer(w, chat.id, "And tell them it's on its way")).status).toBe(200);
+    const { body } = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" });
+    expect(body.working).toBeNull();
+    expect(body.steering).toEqual({ run: chat.id, status: "PAUSED", untaken: [{ text: "And tell them it's on its way", at: expect.any(String) }] });
+    contract("conversation-waiting-unread", "GET /v1/tafs/{id}/conversation while its run waits for its owner's approval and hasn't read what they wrote meanwhile: `steering` with the run PAUSED and the message in `untaken`, and `working` null. The answer comes once the run goes on, so an app goes on reading this chat.", body);
+  });
+
   it("sends a message the run didn't take as the next message at once, when the run is over", async () => {
     const w = world();
     const chat = await w.agents.api.startRun("t_acme", RAE, "Work the queue", ANA);

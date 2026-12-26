@@ -397,7 +397,18 @@ then shows its plan. Then, each step behind the owner's yes:
    (Android: `CoachWords.handOver`, `HandOverCard`; for a taf set up that isn't listed yet it reads the list
    again, and, while Home doesn't list it, up to 3 more times 3 seconds apart (`AppModel.SET_UP_READS`), so the
    card never stays on "Setting up…" until a pull, Android 1.27.6). The iPhone app reads the list again once.
-   A taf's next version is still made by the app, from an improvement's result.
+   A taf's next version is made by tafs cloud the same way, from an improvement's result; an app that makes it first gets
+   the same one.
+
+**A change carries its hour.** An improvement's result takes `once` or `cron`, as a new taf's does, and never both. tafs cloud
+holds it to what a new taf's hour is held to, in the time zone of the person who asked, and refuses by name one that has
+passed, one that comes too often, and one hour for a taf with several timetables (those change with `taf_dial`). The hour is
+kept with the version, so:
+- the change's card and Versions say it after Coach's note ("When it works: Every Friday at 18:00"), or that its hours stay
+  as they are now. That's worked out from the hours kept, at each read, never from the note's words;
+- Coach hears that same line in the answer to its result, before it writes to the person;
+- installing the version puts its hours and its words in place, or neither ([api.md](api.md));
+- going back to a version brings back the hours it worked with. A version from before hours were kept leaves them as they are.
 
 A taf whose tools can't find its work by themselves is made **unscheduled**: it works
 from its chat.
@@ -712,7 +723,11 @@ things (`runtime/src/cloud/approval.ts`):
   refused here.
 - **read_again**: the card is out of date (its terms or its draft changed since it was shown)
   or KIFF's words for the connection aren't on the phone yet. Nothing is told to Coach; the
-  card shows the note, and the app reads the connections and the draft again.
+  card shows the note, and the app reads the connections and the draft again. The person reads one sentence, and the log's
+  `approval_ask` line says which cause it was: `draft_version`, `draft_replaced`, `draft_has_apps`, `connection_digest`,
+  `setup_digest`, `other_connection`, `other_draft`, `rules_unserved` (the newest rules were last served in other words, or never),
+  `rules_newer_approval` or `rules_shown_after` (rules came after the tapped card), `check_signs`, `cards_unchecked`.
+  What a chat's read served is kept once for each notice, its last words, so rules shown twice under one id stand.
 - **sign**: one message for the device's key, under Face ID or the fingerprint, with the
   prompt's words, and the call it goes into exactly as the phone must make it: planque's
   approve with the body tafs cloud built (the digest, and `kiff_profile` for a connection with
@@ -972,7 +987,9 @@ unchecked: sites that can't be read, or haven't been read since this began, send
 (`sites_unread`), saying to try again, or to have the owner open the taf once.
 
 Once tafs cloud answers with the version, Coach closes in one sentence: the
-version is ready to try, then to install from Versions. An approval carries only its grant and draft: its words are planque's and KIFF's, never Coach's.
+version is ready to try, and its yes is on its card in the chat: the same card a dial change has
+(`{type: "knob", taf_id, version}`), with what changes and when it works. A version whose Cards are signed too, and an
+app that draws no yes there yet, have the card that opens Versions ([api.md](api.md)). An approval carries only its grant and draft: its words are planque's and KIFF's, never Coach's.
 When the owner installs a version, tafs cloud tells the owner's Coach (`[taf <name> version N
 live]`): the app shows "The change to {taf} is on." in Coach's chat at once, in the language of the app that
 installed it and with no version's number, and Coach reads its own line, with the number, on its next turn. For a version Coach made, Coach ends the improvement's plan. Any other install says

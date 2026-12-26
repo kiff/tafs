@@ -368,4 +368,9 @@ export const sq: Partial<Words> = {
   dial_ask_coach_words: "Kërkojini Coach të caktojë çfarë bën",
   dial_ask: "Pyet",
   dial_step: (n: number) => `Hapi ${n}`,
+  // The Record by its tab's own name (record.title): its counts, its search and a door's concern.
+  counted_line: (n) => "Nga Regjistri — " + ([[n.sent, "kryer"], [n.held, "ju pret"], [n.refused, "refuzuar"], [n.failed, "dështuar"], [n.unknown, "dërguar, rezultati i panjohur"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  record_none: (q: string) => `Asgjë në Regjistër nuk përputhet me „${q}”`,
+  record_changed: "Regjistri ndryshoi ndërkohë. Kërkoni sërish për të parë më të rejat.",
+  door_concern_record: "Regjistri tregon një thirrje që nuk kaloi ose rezultati i së cilës nuk dihet",
 };

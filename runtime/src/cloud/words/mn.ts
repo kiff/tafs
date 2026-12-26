@@ -367,4 +367,9 @@ export const mn: Partial<Words> = {
   dial_ask_coach_words: "Coach-оос юу хийхийг тохируулахыг хүснэ үү",
   dial_ask: "Асуух",
   dial_step: (n: number) => `Алхам ${n}`,
+  // The Record by its tab's own name (record.title): its counts, its search and a door's concern.
+  counted_line: (n) => "Бүртгэлээс — " + ([[n.sent, "хийгдсэн"], [n.held, "таныг хүлээж байна"], [n.refused, "татгалзсан"], [n.failed, "амжилтгүй"], [n.unknown, "илгээсэн, үр дүн тодорхойгүй"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  record_none: (q: string) => `Бүртгэлд "${q}"-тэй таарах зүйл алга`,
+  record_changed: "Бүртгэл энэ хооронд өөрчлөгдсөн. Хамгийн сүүлийнхийг харахын тулд дахин хайна уу.",
+  door_concern_record: "Бүртгэлд дамжаагүй, эсвэл үр дүн нь тодорхойгүй дуудлага харагдаж байна",
 };

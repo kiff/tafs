@@ -368,4 +368,9 @@ export const srLatn: Partial<Words> = {
   dial_ask_coach_words: "Zamolite Coach da odredi šta radi",
   dial_ask: "Pitaj",
   dial_step: (n: number) => `Korak ${n}`,
+  // The Record by its tab's own name (record.title): its counts, its search and a door's concern.
+  counted_line: (n) => "Iz Zapisnika — " + ([[n.sent, "urađeno"], [n.held, "čeka vas"], [n.refused, "odbijeno"], [n.failed, "nije uspelo"], [n.unknown, "poslato, ishod nepoznat"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  record_none: (q: string) => `Ništa u Zapisniku ne odgovara izrazu „${q}”`,
+  record_changed: "Zapisnik se u međuvremenu promenio. Pretražite ponovo da biste videli najnovije.",
+  door_concern_record: "Zapisnik pokazuje poziv koji nije prošao ili čiji je ishod nepoznat",
 };

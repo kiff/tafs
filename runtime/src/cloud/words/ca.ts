@@ -368,4 +368,9 @@ export const ca: Partial<Words> = {
   dial_ask_coach_words: "Demana a Coach que defineixi què fa",
   dial_ask: "Pregunta",
   dial_step: (n: number) => `Pas ${n}`,
+  // The Record by its tab's own name (record.title): its counts, its search and a door's concern.
+  counted_line: (n) => "Segons el Registre — " + ([[n.sent, "fet"], [n.held, "t'espera"], [n.refused, "rebutjat"], [n.failed, "ha fallat"], [n.unknown, "enviat, resultat desconegut"]] as const).filter(([k]) => k > 0).map(([k, w]) => `${w}: ${k}`).join(" · "),
+  record_none: (q: string) => `Res del Registre no coincideix amb «${q}»`,
+  record_changed: "El Registre ha canviat mentrestant. Torna a cercar per veure el més recent.",
+  door_concern_record: "el Registre mostra una crida que no ha passat, o el resultat de la qual es desconeix",
 };
