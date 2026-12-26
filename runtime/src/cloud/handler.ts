@@ -5225,6 +5225,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   waysQuestionWords(shown, lang);
   await markPlanNeeded(me.tenantID, shown, deps, lang);
   await markMade(me.tenantID, shown, deps, lang);
+  if (token) await titleResultTools(me, shown, token, deps, lang);
   const last = messages.slice(-CHAT.maxThread);
   // The site each of the person's messages to Coach or a taf went with (PAGE), and which answers came from a turn that read
   // a page (`page_turn`): tafs cloud's record of the host, never the page. One read per run in view and one of the old
@@ -5645,6 +5646,26 @@ async function markMade(tenant: string, components: ThreadComponent[], deps: Dep
       if (taf?.rewords?.includes(outcome.version)) c.component = { ...card, taf: { ...of, note: rewordNote(str(of.note), outcome.version, taf, w) } } as typeof c.component;
     }
   }
+}
+
+/**
+ * A ready card's tools by their titles, as the taf's Cards carry them (titlesOf), in the reader's language: Coach names them
+ * by id, and every app made words of the id ("outlook query emails mmu3"). Drawn only: the hand-over reads the card at
+ * kiff/agents, by id. A tool with no title stays as Coach wrote it, and so does one whose title the apps would cut, since
+ * they read a dot or two underscores as a server's prefix.
+ */
+async function titleResultTools(me: KIFFIdentity, components: ThreadComponent[], token: string, deps: Deps, lang: Lang): Promise<void> {
+  await Promise.all(components.map(async (c) => {
+    const card = c.component as { type?: unknown; tools?: unknown; taf?: { agent?: unknown } } | undefined;
+    const agent = str(card?.taf?.agent);
+    if (card?.type !== "result" || !agent || !Array.isArray(card.tools) || !card.tools.length) return;
+    const titles = servedTitles(await toolTitles(token, me.tenantID, me.subject, agent, deps.fetch, deps.kiffBase), lang);
+    const titled = (tool: unknown) => {
+      const title = typeof tool === "string" ? titles.get(tool)?.trim().replace(/\.$/, "") : undefined;
+      return title && !/\.|__/.test(title) ? title : tool;
+    };
+    c.component = { ...card, tools: card.tools.map(titled) } as typeof c.component;
+  }));
 }
 
 async function markConnected(tenant: string, components: ThreadComponent[], deps: Deps, lang: Lang): Promise<void> {

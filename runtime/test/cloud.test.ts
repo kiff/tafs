@@ -10203,6 +10203,28 @@ describe("Coach's result, handed over by tafs cloud", () => {
     }
   });
 
+  // Attack: "Your taf is ready", and under it "outlook query emails mmu3" (26 Dec).
+  it("names a ready card's tools by their titles, each app's own words for an id left with nothing to do", async () => {
+    const w = world();
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const run = await w.agents.api.startRun("t_acme", COACH, "The week's files", { requester: { kind: "member", id: "u_ana" } });
+    const tools = ["emails_with_files_mmu3", "file_names_mmu3", "cut_mmu3", "untitled_mmu3"];
+    w.agents.show(w.agents.runs.find((r) => r.id === run.id)!, { type: "result", id: "done", text: "Ready.", tools, taf: { agent: "refunds-x", name: "Files", draft: "drf_s1" } });
+    const asked: string[] = [];
+    const grants = [{ action: tools[0], title: "List this week's emails that have attachments" }, { action: tools[1], title: "List an email's attachment names." }, { action: tools[2], title: "Reads v2.1 of it" }];
+    const base = depsOf(w);
+    const deps = { ...base, coach: memoryCoach(() => w.now), fetch: (async (input: string | URL | Request, init?: RequestInit) => {
+      if (!String(input).endsWith("/v1/me/mandates")) return base.fetch!(input, init);
+      asked.push(new Headers(init?.headers).get("authorization") ?? "");
+      return new Response(JSON.stringify({ mandates: [{ subject: "refunds-x", grants }, { subject: "other-x", grants: [{ action: tools[3], title: "Another taf's" }] }] }));
+    }) as typeof fetch };
+    const read = JSON.parse((await handle({ rawPath: `/v1/tafs/${COACH}/conversation`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps)).body) as { components: Array<{ component: { id: string; tools?: string[] } }> };
+    expect(read.components.find((c) => c.component.id === "done")!.component.tools)
+      .toEqual(["List this week's emails that have attachments", "List an email's attachment names", "cut_mmu3", "untitled_mmu3"]);
+    expect(new Set(asked)).toEqual(new Set(["Bearer ana"]));
+  });
+
   it("answers a kiff/agents from before `look` without it, and still says what kept the taf from being ready", async () => {
     const { w, note, answer } = await paused();
     w.agents.access.set("u_ana", { cards_manage: true });
