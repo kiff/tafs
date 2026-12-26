@@ -17487,7 +17487,7 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
   it("says on the card, before any tap, whatever a tap on its Start would be refused for, in the refusal's own words", async () => {
     for (const [code, c] of Object.entries(REFUSALS).filter(([, x]) => x.needs)) {
       const t = await waiting(c.opts);
-      if (c.passed) Object.assign(t.w.agents.schedules.get(`t_acme|${t.BO}`)!, { kind: "once", cron: "", at: "2026-10-29T10:30:00Z" });
+      if (c.passed) Object.assign(t.w.agents.schedules.get(`t_acme|${t.BO}`)!, { kind: "once", cron: undefined, at: "2026-10-29T10:30:00Z" });
       const value = await t.start();
       if (c.passed) t.w.now = new Date("2026-10-29T10:30:00Z");
       if (c.unread) t.w.agents.api.versions = async () => { throw new AgentsError(503, "down"); };
@@ -17554,7 +17554,7 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
   it("says the one day a taf is for, and its tap runs nothing before that day", async () => {
     const t = await waiting();
     const own = () => t.w.agents.schedules.get(`t_acme|${t.BO}`)!;
-    Object.assign(own(), { kind: "once", cron: "", at: "2026-12-26T08:00:00Z" });
+    Object.assign(own(), { kind: "once", cron: undefined, at: "2026-12-26T08:00:00Z" });
     const text = async (headers: Record<string, string> = {}) => (await t.read(headers)).component.text as string;
     expect(await text()).toBe("Start Bo? Version 1. Once you start it, its work is real. Once, on 26 December at 09:00 · Central European Time.");
     expect(await text({ "Accept-Language": "de" })).toMatch(/ Einmal, am 26\. Dezember um 09:00 · Mitteleuropäische Zeit\.$/);
@@ -17569,7 +17569,7 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
 
   it("starts the timetable that comes back at the tap, and not the one for a single day beside it", async () => {
     const t = await waiting();
-    Object.assign(t.w.agents.schedules.get(`t_acme|${t.BO}`)!, { kind: "once", cron: "", at: "2026-12-26T08:00:00Z" });
+    Object.assign(t.w.agents.schedules.get(`t_acme|${t.BO}`)!, { kind: "once", cron: undefined, at: "2026-12-26T08:00:00Z" });
     const second = { id: `${t.BO}-t2`, agent: t.BO, cron: "0 17 * * 5", time_zone: "Europe/Paris", input: "Answer the new leads.", enabled: false };
     await t.w.agents.api.createSchedule("t_acme", second);
     t.w.tafs.held.set(`t_acme#${t.BO}`, { ...t.w.tafs.held.get(`t_acme#${t.BO}`)!, scheduleIds: [second.id] });
@@ -17581,13 +17581,13 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
   it("keeps the one day as it is when the check of the timetable beside it couldn't find its work", async () => {
     const t = await waiting();
     const own = t.w.agents.schedules.get(`t_acme|${t.BO}`)!;
-    Object.assign(own, { kind: "once", cron: "", at: "2026-12-26T08:00:00Z" });
+    Object.assign(own, { kind: "once", cron: undefined, at: "2026-12-26T08:00:00Z" });
     const second = { id: `${t.BO}-t2`, agent: t.BO, cron: "0 17 * * 5", time_zone: "Europe/Paris", input: "Answer the new leads.", enabled: false, check: WORK_CHECK as never };
     await t.w.agents.api.createSchedule("t_acme", second);
     t.w.tafs.held.set(`t_acme#${t.BO}`, { ...t.w.tafs.held.get(`t_acme#${t.BO}`)!, scheduleIds: [second.id], check: WORK_CHECK as never });
     t.w.agents.outcomes.set(second.id, { outcome: "failed_check", reason: 'schedule: the check\'s items have no "created" field' });
     expect((await t.answer(await t.start())).status).toBe(200);
-    expect(t.w.agents.schedules.get(`t_acme|${t.BO}`)).toMatchObject({ kind: "once", cron: "", at: "2026-12-26T08:00:00Z", enabled: true });
+    expect(t.w.agents.schedules.get(`t_acme|${t.BO}`)).toMatchObject({ kind: "once", cron: undefined, at: "2026-12-26T08:00:00Z", enabled: true });
     const kept = t.w.agents.schedules.get(`t_acme|${second.id}`)!;
     expect(kept).toMatchObject({ cron: "0 17 * * 5", enabled: true });
     expect(kept).not.toHaveProperty("check");

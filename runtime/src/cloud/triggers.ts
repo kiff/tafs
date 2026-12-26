@@ -368,13 +368,14 @@ export function triggerOf(s: { cron?: string; kind?: string; at?: string; skip?:
  * A schedule as a wake that plans to that very schedule: the dial's own form where one says it exactly, else its cron as it
  * is. A firing the owner skipped is that day's, and no part of the timetable.
  */
-export function wakeOf(s: { cron: string; kind?: string; at?: string }, zone = "UTC"): Trigger {
-  const said = triggerOf({ cron: s.cron, ...(s.kind ? { kind: s.kind } : {}), ...(s.at ? { at: s.at } : {}) }, zone);
+export function wakeOf(s: { cron?: string; kind?: string; at?: string }, zone = "UTC"): Trigger {
+  const cron = (s.cron ?? "").trim(); // one date has none
+  const said = triggerOf({ cron, ...(s.kind ? { kind: s.kind } : {}), ...(s.at ? { at: s.at } : {}) }, zone);
   try {
     const [p, ...more] = said ? schedulesOf(said) : [];
-    if (p && !more.length && p.kind === (s.kind || "cron") && (p.kind === "once" || p.cron === s.cron.trim())) return said!;
+    if (p && !more.length && p.kind === (s.kind || "cron") && (p.kind === "once" || p.cron === cron)) return said!;
   } catch { /* a form the dial doesn't plan: its cron, as it is */ }
-  return { kind: "schedule", form: "cron", cron: s.cron.trim().split(/\s+/).join(" ") };
+  return { kind: "schedule", form: "cron", cron: cron.split(/\s+/).join(" ") };
 }
 
 /** The same app event: one connection, one event, the same filters (planque subscribes exactly these). */

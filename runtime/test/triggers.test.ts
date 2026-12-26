@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkOf, instantIn, nearestEvery, onceOver, plannedOf, schedulesOf, stillToCome, TriggerError, triggerOf, triggerWords, type Trigger } from "../src/cloud/triggers.js";
+import { checkOf, instantIn, nearestEvery, onceOver, plannedOf, schedulesOf, stillToCome, TriggerError, triggerOf, triggerWords, wakeOf, type Trigger } from "../src/cloud/triggers.js";
 import { type Lang, LANGUAGES } from "../src/cloud/words/index.js";
 
 const crons = (t: Trigger, busy?: "skip" | "latest") => schedulesOf(t, busy).map((s) => s.cron ?? s.at);
@@ -92,6 +92,12 @@ describe("a schedule read back as the dial's form", () => {
   it("a once time is read in the account's zone", () => {
     const at = instantIn("2026-11-05T09:00", "Europe/Paris");
     expect(triggerOf({ kind: "once", at }, "Europe/Paris")).toEqual({ kind: "schedule", form: "once", date: "2026-11-05T09:00" });
+  });
+
+  it("a wake for one date reads what kiff/agents writes, which has no cron at all", () => {
+    // Its own bytes: schedule.Schedule as encoding/json writes it.
+    const kept = JSON.parse('{"tenant":"t_acme","id":"taf-1","agent":"taf-1","kind":"once","time_zone":"Europe/Paris","at":"2026-12-26T08:00:00Z","input":"Go","enabled":true}');
+    expect(wakeOf(kept, kept.time_zone)).toEqual({ kind: "schedule", form: "once", date: "2026-12-26T09:00" });
   });
 
   it("says a once time's day as people write it in each language, with its year only when it isn't this one", () => {
