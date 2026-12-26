@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { AgentsError, type PayView, type Run } from "../src/cloud/agents.js";
 import { type Deps, sweepPays, type Taf } from "../src/cloud/handler.js";
 import { ownerWords } from "../src/cloud/improve.js";
-import { PAY_ENDED, PAY_ENDED_CHANGED, PAY_FIRST_MS, PAY_LAST_MS, PAY_LINE_KINDS, PAY_LINES, PAY_LOOK_MS, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, payViewOf, readsNow, shopOf } from "../src/cloud/payoutcome.js";
+import { PAY_ENDED, PAY_ENDED_CHANGED, PAY_FIRST_MS, PAY_LAST_MS, PAY_LINE_KINDS, PAY_LINES, PAY_LOOK_MS, PAY_PAID_LINES, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, payViewOf, readsNow, shopOf } from "../src/cloud/payoutcome.js";
 import { FULL_LANGUAGES, LANGUAGES } from "../src/cloud/words/index.js";
 import { memoryCoach, runSourceOK } from "./fakes.js";
 
@@ -453,5 +453,26 @@ describe("the pays sweep", () => {
     removed.pays.set("inv_1", view({ status: "done", money: "captured" }));
     expect(await sweepPays(removed.deps)).toEqual([]);
     expect(removed.read).toEqual([]);
+  });
+});
+
+describe("a captured pay's lines with what was paid", () => {
+  it("every language with pay lines has both, each its own line with the amount for the Record's sentence", () => {
+    for (const [lang, own] of Object.entries(PAY_LINES)) {
+      const paid = PAY_PAID_LINES[lang as keyof typeof PAY_PAID_LINES];
+      expect(paid, lang).toBeDefined();
+      for (const kind of ["captured", "settled"] as const) {
+        const line = paid![kind];
+        expect(line.split("{s}").length - 1, `${lang} ${kind} {s}`).toBe(1);
+        expect(line.split("{a}").length - 1, `${lang} ${kind} {a}`).toBe(1);
+        // The line of today up to a sentence's end, word for word: only the last sentence, where the amount is said, changes.
+        const today = own!.lines[kind]("{s}");
+        let i = 0;
+        while (i < line.length && line[i] === today[i]) i++;
+        const kept = line.slice(0, i).trimEnd();
+        expect(/[.:。։।។۔]$|[\p{L}\p{M}]$/u.test(kept) && i > line.length / 2, `${lang} ${kind}: ${line}`).toBe(true);
+        expect(line.length - i, `${lang} ${kind}: one short sentence`).toBeLessThan(24);
+      }
+    }
   });
 });

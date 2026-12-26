@@ -767,6 +767,58 @@ export const PAY_LINES: Partial<Record<Lang, { lines: Record<PayLine, (shop: str
   },
 };
 
+/**
+ * A captured pay's two lines once KIFF says what was paid (`paid`: amount, scale, currency, shop): each is that language's
+ * own captured or settled line with its last sentence, which sends to the Record for the amount, given as the amount
+ * itself. {s} is the shop as KIFF names it and {a} the amount as the locale writes money; neither ever goes in a push.
+ */
+export const PAY_PAID_LINES: Partial<Record<Lang, { captured: string; settled: string }>> = {
+  en: { captured: "Bought: {s} took the order, and the payment went through. Amount: {a}.", settled: "The payment went through: {s} received it. Amount: {a}." },
+  de: { captured: "Gekauft: {s} hat die Bestellung angenommen, und die Zahlung ist durchgegangen. Betrag: {a}.", settled: "Zahlung durchgegangen: {s} hat sie erhalten. Betrag: {a}." },
+  fr: { captured: "Acheté : {s} a accepté la commande, et le paiement est passé. Montant : {a}.", settled: "Paiement passé : {s} l'a reçu. Montant : {a}." },
+  es: { captured: "Comprado: {s} aceptó el pedido y el pago se completó. Importe: {a}.", settled: "Pago completado: {s} lo recibió. Importe: {a}." },
+  it: { captured: "Acquistato: {s} ha accettato l'ordine e il pagamento è andato a buon fine. Importo: {a}.", settled: "Pagamento andato a buon fine: {s} lo ha ricevuto. Importo: {a}." },
+  pt: { captured: "Comprado: {s} aceitou a encomenda e o pagamento foi concluído. Valor: {a}.", settled: "Pagamento concluído: {s} recebeu-o. Valor: {a}." },
+  "pt-BR": { captured: "Comprado: {s} aceitou o pedido e o pagamento foi concluído. Valor: {a}.", settled: "Pagamento concluído: {s} o recebeu. Valor: {a}." },
+  nl: { captured: "Gekocht: {s} heeft de bestelling aangenomen en de betaling is gelukt. Bedrag: {a}.", settled: "Betaling gelukt: {s} heeft die ontvangen. Bedrag: {a}." },
+  pl: { captured: "Kupione: zamówienie przyjęte przez {s}, płatność przeszła. Kwota: {a}.", settled: "Płatność przeszła: pobrana przez {s}. Kwota: {a}." },
+  ko: { captured: "구매 완료: {s}에서 주문을 받았고 결제가 완료되었습니다. 금액: {a}.", settled: "결제 완료: {s}에서 결제를 받았습니다. 금액: {a}." },
+  ja: { captured: "購入済み：{s}が注文を受け付け、支払いが完了しました。金額：{a}。", settled: "支払い完了：{s}が支払いを受け取りました。金額：{a}。" },
+  et: { captured: "Ostetud: {s} võttis tellimuse vastu ja makse läks läbi. Summa: {a}.", settled: "Makse läks läbi: {s} sai selle kätte. Summa: {a}." },
+  lt: { captured: "Nupirkta: {s} priėmė užsakymą, ir mokėjimas praėjo. Suma: {a}.", settled: "Mokėjimas praėjo: {s} jį gavo. Suma: {a}." },
+  lv: { captured: "Nopirkts: {s} pieņēma pasūtījumu, un maksājums izdevās. Summa: {a}.", settled: "Maksājums izdevās: {s} to saņēma. Summa: {a}." },
+  cs: { captured: "Koupeno: objednávka u {s} byla přijata a platba proběhla. Částka: {a}.", settled: "Platba proběhla: platba u {s} je dokončena. Částka: {a}." },
+  sk: { captured: "Kúpené: objednávka u {s} bola prijatá a platba prešla. Suma: {a}.", settled: "Platba prešla: platba u {s} je dokončená. Suma: {a}." },
+  sl: { captured: "Kupljeno: naročilo pri {s} je bilo sprejeto in plačilo je uspelo. Znesek: {a}.", settled: "Plačilo je uspelo: plačilo pri {s} je zaključeno. Znesek: {a}." },
+  hu: { captured: "Megvéve: {s} elfogadta a rendelést, és a fizetés sikerült. Összeg: {a}.", settled: "A fizetés sikerült: {s} megkapta. Összeg: {a}." },
+  ro: { captured: "Cumpărat: {s} a acceptat comanda, iar plata a fost efectuată. Suma: {a}.", settled: "Plata a fost efectuată: {s} a primit-o. Suma: {a}." },
+  bg: { captured: "Купено: {s} прие поръчката и плащането мина. Сума: {a}.", settled: "Плащането мина: {s} го получи. Сума: {a}." },
+  hr: { captured: "Kupljeno: narudžba u {s} je prihvaćena i plaćanje je prošlo. Iznos: {a}.", settled: "Plaćanje je prošlo: plaćanje u {s} je završeno. Iznos: {a}." },
+  tr: { captured: "Satın alındı: {s} siparişi kabul etti ve ödeme gerçekleşti. Tutar: {a}.", settled: "Ödeme gerçekleşti: {s} ödemeyi aldı. Tutar: {a}." },
+  id: { captured: "Dibeli: {s} menerima pesanan, dan pembayarannya berhasil. Jumlah: {a}.", settled: "Pembayaran berhasil: {s} sudah menerimanya. Jumlah: {a}." },
+  vi: { captured: "Đã mua: {s} đã nhận đơn hàng và thanh toán đã thành công. Số tiền: {a}.", settled: "Thanh toán đã thành công: {s} đã nhận khoản thanh toán. Số tiền: {a}." },
+  th: { captured: "ซื้อแล้ว: {s} รับคำสั่งซื้อแล้ว และการชำระเงินสำเร็จ ยอดเงิน: {a}", settled: "ชำระเงินสำเร็จ: {s} ได้รับการชำระเงินแล้ว ยอดเงิน: {a}" },
+  "zh-Hant": { captured: "已購買：{s}已接受訂單，付款已完成。金額：{a}。", settled: "付款已完成：{s}已收到付款。金額：{a}。" },
+  ar: { captured: "تم الشراء: قبل {s} الطلب، وتم الدفع. المبلغ: {a}.", settled: "تم الدفع: استلمه {s}. المبلغ: {a}." },
+  el: { captured: "Αγοράστηκε: το {s} δέχτηκε την παραγγελία και η πληρωμή ολοκληρώθηκε. Ποσό: {a}.", settled: "Η πληρωμή ολοκληρώθηκε: το {s} την έλαβε. Ποσό: {a}." },
+  "sr-Latn": { captured: "Kupljeno: porudžbina kod {s} je prihvaćena i plaćanje je prošlo. Iznos: {a}.", settled: "Plaćanje je prošlo: kod {s} je primljeno. Iznos: {a}." },
+  sq: { captured: "U ble: {s} e pranoi porosinë dhe pagesa u krye. Shuma: {a}.", settled: "Pagesa u krye: {s} e mori. Shuma: {a}." },
+  ka: { captured: "ნაყიდია: {s} — შეკვეთა მიღებულია და გადახდა შესრულდა. თანხა: {a}.", settled: "გადახდა შესრულდა: {s} — მიღებულია. თანხა: {a}." },
+  hy: { captured: "Գնված է՝ {s} — պատվերն ընդունված է, և վճարումն անցավ։ Գումարը՝ {a}։", settled: "Վճարումն անցավ՝ {s} — ստացված է։ Գումարը՝ {a}։" },
+  az: { captured: "Alındı: {s} sifarişi qəbul etdi və ödəniş keçdi. Məbləğ: {a}.", settled: "Ödəniş keçdi: {s} onu aldı. Məbləğ: {a}." },
+  bn: { captured: "কেনা হয়েছে: {s} অর্ডারটি নিয়েছে, এবং পেমেন্ট হয়ে গেছে। পরিমাণ: {a}।", settled: "পেমেন্ট হয়ে গেছে: {s} এটি পেয়েছে। পরিমাণ: {a}।" },
+  he: { captured: "נקנה: {s} קיבלה את ההזמנה, והתשלום עבר. הסכום: {a}.", settled: "התשלום עבר: {s} קיבלה אותו. הסכום: {a}." },
+  ca: { captured: "Comprat: {s} ha acceptat la comanda i el pagament s'ha fet. Import: {a}.", settled: "Pagament fet: {s} l'ha rebut. Import: {a}." },
+  mk: { captured: "Купено: нарачката кај {s} е прифатена и плаќањето помина. Износ: {a}.", settled: "Плаќањето помина: кај {s} е примено. Износ: {a}." },
+  mn: { captured: "Худалдан авлаа: {s} захиалгыг хүлээн авч, төлбөр гүйцэтгэгдлээ. Дүн: {a}.", settled: "Төлбөр гүйцэтгэгдлээ: {s} хүлээн авсан. Дүн: {a}." },
+  ne: { captured: "किनियो: {s} ले अर्डर लियो, र भुक्तानी भयो। रकम: {a}।", settled: "भुक्तानी भयो: {s} ले पायो। रकम: {a}।" },
+  km: { captured: "បានទិញ៖ {s} បានទទួលការបញ្ជាទិញ ហើយការទូទាត់បានជោគជ័យ។ ចំនួនទឹកប្រាក់៖ {a}។", settled: "ការទូទាត់បានជោគជ័យ៖ {s} បានទទួលវា។ ចំនួនទឹកប្រាក់៖ {a}។" },
+  lo: { captured: "ຊື້ແລ້ວ: {s} ຮັບຄຳສັ່ງຊື້ແລ້ວ ແລະ ການຈ່າຍເງິນສຳເລັດ. ຈຳນວນເງິນ: {a}.", settled: "ການຈ່າຍເງິນສຳເລັດ: {s} ໄດ້ຮັບແລ້ວ. ຈຳນວນເງິນ: {a}." },
+  tk: { captured: "Satyn alyndy: {s} sargyty kabul etdi we töleg geçdi. Mukdary: {a}.", settled: "Töleg geçdi: {s} ony aldy. Mukdary: {a}." },
+  hi: { captured: "खरीदा गया: {s} ने ऑर्डर ले लिया, और भुगतान हो गया। राशि: {a}।", settled: "भुगतान हो गया: {s} को मिल गया। राशि: {a}।" },
+  ur: { captured: "خرید لیا گیا: {s} نے آرڈر لے لیا، اور ادائیگی ہو گئی۔ رقم: {a}۔", settled: "ادائیگی ہو گئی: {s} کو مل گئی۔ رقم: {a}۔" },
+};
+
 /** A pay's fixed line in the account's language, naming the shop, or "the shop" when the checkout names none. */
 export function payLine(line: PayLine, shop: string | undefined, lang: Lang): string {
   const own = PAY_LINES[lang] ?? PAY_LINES.en!;
