@@ -503,15 +503,18 @@ fi
 # (POST /v1/tafs/{id}/messages/stream), and a URL that streams. A run can take
 # minutes, so it has 15; every other route stays on tafs-cloud's 60 seconds.
 SFN=tafs-cloud$S-stream
+# The apps call it at its own address, with no front door before it, so it isn't asked for the front door's key: each of its
+# calls would be said to have come past the door.
+STREAM_ENV=${ENV/"$FRONT_DOOR_ENV"/}
 if ! aws lambda get-function --function-name "$SFN" >/dev/null 2>&1; then
   aws lambda create-function --function-name "$SFN" --runtime nodejs22.x --architectures arm64 \
     --handler index.stream --role "$LAMBDA_ROLE_ARN" --zip-file "fileb://$ZIP" \
-    --memory-size 512 --timeout 900 --environment "$ENV" --tags project=tafs >/dev/null
+    --memory-size 512 --timeout 900 --environment "$STREAM_ENV" --tags project=tafs >/dev/null
   aws lambda wait function-active-v2 --function-name "$SFN"
   echo "created function $SFN"
 else
   aws lambda update-function-configuration --function-name "$SFN" --handler index.stream --memory-size 512 --timeout 900 \
-    --environment "$ENV" >/dev/null
+    --environment "$STREAM_ENV" >/dev/null
   aws lambda wait function-updated-v2 --function-name "$SFN"
   aws lambda update-function-code --function-name "$SFN" --zip-file "fileb://$ZIP" >/dev/null
   aws lambda wait function-updated-v2 --function-name "$SFN"
