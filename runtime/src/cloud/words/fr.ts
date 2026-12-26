@@ -1098,6 +1098,7 @@ export const fr: Words = {
   cal_halted: "Bloqué : rien ne tourne jusqu'à la reprise",
   cal_to_come: (n, more) => `${n} à venir${more ? ", et plus" : ""}`,
   cal_nothing: "Rien de prévu ces jours-ci",
+  cal_unread: (names) => `${names} : les horaires n'ont pas pu être lus pour l'instant`,
   cal_follow_up: "Vérifie à nouveau, comme il l'a prévu",
   trial_label: "Essai",
   practice_label: "Essai à blanc",

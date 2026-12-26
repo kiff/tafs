@@ -1092,6 +1092,7 @@ export const hr: Words = {
   cal_halted: "Zaustavljeno: ništa ne radi dok se ne nastavi",
   cal_to_come: (n: number, more: boolean) => `Još ${n}${more ? " i više" : ""}`,
   cal_nothing: "Ovih dana ništa nije zakazano",
+  cal_unread: (names: string) => `${names}: termini se sada nisu mogli pročitati`,
   cal_follow_up: "Ponovno provjerava, kako si je sam postavio",
   trial_label: "Probno",
   practice_label: "Probni rad",

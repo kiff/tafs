@@ -13548,7 +13548,60 @@ describe("the calendar (kiff/tafs#534)", () => {
     expect((await call(w, "GET", "/v1/calendar", { token: "ana", query: "from=2026-11-05&to=2026-11-06" })).body.events).toEqual([]);
     w.agents.schedules.set(`t_acme|${RAE}`, daily);
     w.agents.api.listSchedules = async () => { throw new Error("scheduler down"); };
-    expect((await call(w, "GET", "/v1/calendar", { token: "ana", query: "from=2026-11-05&to=2026-11-06" })).body.events).toEqual([]);
+    const down = await call(w, "GET", "/v1/calendar", { token: "ana", query: "from=2026-11-05&to=2026-11-06" });
+    expect(down.status).toBe(200);
+    // Not read isn't nothing: the line says whose times it's missing, and never that nothing is scheduled.
+    expect(down.body).toMatchObject({ events: [], days: [], words: "Rae: the times couldn't be read just now" });
+  });
+
+  it("shows a taf that works once, on its date, beside one that works each day", async () => {
+    const w = world();
+    w.now = new Date("2026-11-05T10:00:00Z");
+    w.agents.schedules.set(`t_acme|${RAE}`, daily);
+    const BO = "taf-bo00000000000000000";
+    w.tafs.held.set(`t_acme#${BO}`, { id: BO, name: "Bo", job: "refunds", kiffAgent: "bo", nameClaim: "claim-bo", created: "2026-10-16T09:00:00Z", color: 1 });
+    await w.agents.api.putAgent("t_acme", BO, {} as never);
+    // As kiff/agents answers it: no cron at all. So is a follow-up that a taf set for itself.
+    w.agents.schedules.set(`t_acme|${BO}`, { tenant: "t_acme", id: BO, agent: BO, kind: "once", at: "2026-11-06T10:00:00Z", time_zone: "Europe/Paris", input: "Go", enabled: true });
+    w.agents.schedules.set("t_acme|fu-1", { tenant: "t_acme", id: "fu-1", agent: RAE, kind: "once", at: "2026-11-06T14:00:00Z", input: "Look again", enabled: true, follow_up: true });
+    const r = await call(w, "GET", "/v1/calendar", { token: "ana_paris", query: "from=2026-11-05&to=2026-11-06" });
+    expect(r.status).toBe(200);
+    expect(r.body.words).toBe("3 to come");
+    expect(r.body.events.map((e: { name: string; kind: string; time: string; words: string }) => [e.name, e.kind, e.time, e.words])).toEqual([
+      ["Rae", "schedule", "09:00", "Every day at 09:00"], ["Bo", "schedule", "11:00", "Once, on 6 November at 11:00"], ["Rae", "follow_up", "15:00", "Checks again, as it set itself"]]);
+    // The dial of one that works once reads too, with its date.
+    w.agents.schedules.set(`t_acme|${RAE}`, { ...w.agents.schedules.get(`t_acme|${BO}`)!, id: RAE, agent: RAE });
+    const dial = await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana_paris" });
+    expect(dial.status).toBe(200);
+    expect(JSON.stringify(dial.body)).toContain("Once, on 6 November at 11:00");
+  });
+
+  it("says by its name a taf whose times can't be read, and shows the others' work", async () => {
+    const w = world();
+    w.now = new Date("2026-11-05T10:00:00Z");
+    w.agents.schedules.set(`t_acme|${RAE}`, daily);
+    const ids = ["Bo", "Cy", "Di", "Ed"].map((name, i) => ({ id: `taf-odd${i}0000000000000000`, name }));
+    for (const [i, { id, name }] of ids.entries()) {
+      w.tafs.held.set(`t_acme#${id}`, { id, name, job: "refunds", kiffAgent: name.toLowerCase(), nameClaim: `c${i}`, created: `2026-10-1${i}T09:00:00Z` });
+      await w.agents.api.putAgent("t_acme", id, {} as never);
+      w.agents.schedules.set(`t_acme|${id}`, { ...daily, id, agent: id });
+    }
+    // A date that isn't one: reading it throws, whatever the next kind of schedule is.
+    w.agents.schedules.set(`t_acme|${ids[0]!.id}`, { tenant: "t_acme", id: ids[0]!.id, agent: ids[0]!.id, kind: "once", at: "soon", input: "Go", enabled: true });
+    const q = { token: "ana_paris", query: "from=2026-11-05&to=2026-11-06" };
+    const one = await call(w, "GET", "/v1/calendar", q);
+    expect(one.status).toBe(200);
+    expect(one.body.events.map((e: { name: string }) => e.name)).toEqual(["Cy", "Di", "Ed", "Rae"]);
+    expect(one.body.words).toBe("4 to come · Bo: the times couldn't be read just now");
+    // Runs unread are next tries unread: what's scheduled still shows. More than three are counted, and a halted one isn't among them.
+    w.agents.api.runs = async () => { throw new Error("runs down"); };
+    const names = async () => ((await call(w, "GET", "/v1/calendar", q)).body.words as string).split(": ")[0];
+    expect(await names()).toBe("4 to come · Bo, Cy, Di +2");
+    await w.agents.api.halt("t_acme", ids[1]!.id);
+    expect(await names()).toBe("3 to come · Bo, Di, Ed +1");
+    // One that kiff/agents doesn't hold has nothing to read, and isn't said as unread.
+    w.agents.api.runs = async () => { throw new AgentsError(404, "no such agent"); };
+    expect(await names()).toBe("3 to come · Bo");
   });
 
   it("shows nothing to come while the account is halted, and nothing of a halted taf beside a running one", async () => {

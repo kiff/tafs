@@ -286,7 +286,7 @@ export function knobOf(input: KnobInput): Knob {
   if (!k.unscheduled && k.schedule && (!k.setting || timed.length)) {
     const s = k.schedule;
     const next = s.enabled && s.next ? w.dial_next(timeIn(s.next, own, k.now, lang)) : "";
-    const stops = k.setting ? timed.map((t) => ({ trigger: t, ...wordsOf(t, lang, k.now) })) : [{ trigger: fromSchedule, ...(fromSchedule?.form === "once" ? wordsOf(fromSchedule, lang, k.now) : cronWords(s.cron, lang)) }];
+    const stops = k.setting ? timed.map((t) => ({ trigger: t, ...wordsOf(t, lang, k.now) })) : [{ trigger: fromSchedule, ...(fromSchedule?.form === "once" ? wordsOf(fromSchedule, lang, k.now) : cronWords(s.cron ?? "", lang)) }];
     const paused = !s.enabled && (k.paused === true || !onceOver(s, k.now));
     for (const [i, t] of stops.entries()) {
       // The scheduler says when the taf's own schedule fires next; that's the first trigger's.

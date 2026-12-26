@@ -1098,6 +1098,7 @@ export const it: Words = {
   cal_halted: "Bloccato: nulla viene eseguito finché non riprende",
   cal_to_come: (n, more) => `${n} in arrivo${more ? ", e altro" : ""}`,
   cal_nothing: "Nulla di pianificato in questi giorni",
+  cal_unread: (names) => `${names}: non è stato possibile leggere gli orari in questo momento`,
   cal_follow_up: "Ricontrolla, come ha pianificato",
   trial_label: "Prova",
   practice_label: "Prova",

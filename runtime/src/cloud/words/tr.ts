@@ -1092,6 +1092,7 @@ export const tr: Words = {
   cal_halted: "Durduruldu: devam ettirilene kadar hiçbir şey çalışmaz",
   cal_to_come: (n: number, more: boolean) => `${n} tane daha${more ? " ve fazlası" : ""}`,
   cal_nothing: "Bu günlerde zamanlanmış bir şey yok",
+  cal_unread: (names: string) => `${names}: saatler şu an okunamadı`,
   cal_follow_up: "Kendi kurduğu gibi yeniden kontrol eder",
   trial_label: "Deneme",
   practice_label: "Deneme çalışması",

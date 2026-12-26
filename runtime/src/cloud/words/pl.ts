@@ -1098,6 +1098,7 @@ export const pl: Words = {
   cal_halted: "Zablokowane: nic nie działa do wznowienia",
   cal_to_come: (n, more) => `Zaplanowane: ${n}${more ? " i więcej" : ""}`,
   cal_nothing: "Nic nie zaplanowano w tych dniach",
+  cal_unread: (names) => `${names}: nie udało się teraz odczytać terminów`,
   cal_follow_up: "Sprawdzi ponownie, jak sam ustalił",
   trial_label: "Próba",
   practice_label: "Próba",

@@ -94,7 +94,7 @@ describe("the dial", () => {
   });
 
   it("a taf that works once shows its day on the dial, and isn't called paused once that day is over", () => {
-    const once = { ...base.schedule!, cron: "", kind: "once" as const, at: "2099-12-26T08:00:00Z", time_zone: "Europe/Paris" };
+    const once = { ...base.schedule!, cron: undefined, kind: "once" as const, at: "2099-12-26T08:00:00Z", time_zone: "Europe/Paris" };
     const stop = (schedule: typeof once) => knobOf({ ...base, setting: undefined, schedule }).wakes.find((w) => w.kind === "schedule")!;
     const set = { kind: "schedule", form: "once", date: "2099-12-26T09:00" };
     expect(stop({ ...once, enabled: true })).toMatchObject({ on: true, label: "Once", state: "Once", trigger: set, words: expect.stringMatching(/^Once, on 26 December 2099 at 09:00/) });
