@@ -980,8 +980,8 @@ const ROUTE_WORDS = new Set(("v1 actions account ai alerts answer apps archive a
   "activity api delete deletions deliveries doors door email whatsapp ended estimate events follow-ups halt holds home improve install jobs keys kiff knob knocks live mcp " +
   "logos gallery recipes memory messages time-zones pause push requests results resume run runs send setup steer stop stream switch switching tafs trial trials try " +
   "unarchive usage versions work webhooks app words test record cases receipts brief decisions later files download ready planque pictures hands kiff-deletion erase voice redeem session check end consent " +
-  "ai-consent allow approval asks available balance brand business buying calendar call check-call choices chromes claim coach-waiting connections credits credits.csv " +
-  "data-export days discard disconnect-check drafts export gpc grants handling held-sign-in hosted inbox items log logo me missions needs-you notice page-consent phone " +
+  "again ai-consent allow approval asks available balance brand business buying calendar call check-call choices chromes claim coach-waiting connections credits credits.csv " +
+  "data-export days discard disconnect-check drafts export gpc grants handling held-sign-in hosted inbox items leave log logo me missions needs-you notice page-consent phone " +
   "places preview promise removal replies report sections set-aside setting-up sheet sign-in skip subscriptions suggestions time-zone turns upgrade-seen watch welcome").split(" "));
 
 /**
@@ -9221,7 +9221,9 @@ async function ranOutRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, id: str
   if (does === "leave") return { left: true };
   try {
     const button = (await bundledPack(wordsLanguage(langOf(event)) ?? "en"))?.lines["needs_you.ran_out.do_it_now"];
-    const sent = await startMessage(event, me, taf, doItNow(one, typeof button === "string" && button ? button : "Do it now"), deps, `ran-out:${id}`) as { session: string; run: string };
+    // A chat of its own, whatever the app sent: in one where a card waits, the message would be taken as that card's answer, and in one
+    // at work it would join that run (kiff/agents' wroteInstead, joins).
+    const sent = await startMessage(withBody(event, { new_chat: true }), me, taf, doItNow(one, typeof button === "string" && button ? button : "Do it now"), deps, `ran-out:${id}`) as { session: string; run: string };
     return { session: sent.session, run: sent.run };
   } catch (err) {
     await store.remove(key).catch((e) => console.error("a ran-out claim not given back:", errorKind(e)));
@@ -9233,9 +9235,15 @@ async function ranOutRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, id: str
 async function homeRanOut(event: HTTPEvent, me: KIFFIdentity, tafs: Taf[], held: Held[], deps: Deps, now: Date): Promise<RanOutView[] | undefined> {
   if (!deps.coach || !me.capabilities.includes("holds.answer")) return [];
   try {
-    const shown = ranOutOf(await readRanOut(bearer(event), new Date(now.getTime() - RAN_OUT_MS), langOf(event), deps.fetch, deps.kiffBase), held, tafs, now).slice(0, RAN_OUT_SHOWN);
-    const ended = await Promise.all(shown.map((r) => deps.coach!.get(ranOutKey(me.tenantID, r.id))));
-    return shown.filter((_, i) => ended[i] === undefined);
+    const all = ranOutOf(await readRanOut(bearer(event), new Date(now.getTime() - RAN_OUT_MS), langOf(event), deps.fetch, deps.kiffBase), held, tafs, now);
+    // Those that somebody ended take no place: read a page at a time, until enough of them still stand.
+    const stand: RanOutView[] = [];
+    for (let at = 0; at < all.length && stand.length < RAN_OUT_SHOWN; at += RAN_OUT_SHOWN) {
+      const page = all.slice(at, at + RAN_OUT_SHOWN);
+      const ended = await Promise.all(page.map((r) => deps.coach!.get(ranOutKey(me.tenantID, r.id))));
+      stand.push(...page.filter((_, i) => ended[i] === undefined));
+    }
+    return stand.slice(0, RAN_OUT_SHOWN);
   } catch (err) {
     console.error("the questions that ran out not read:", errorKind(err));
     return undefined;

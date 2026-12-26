@@ -1231,6 +1231,23 @@ describe("A question that ran out: Do it now and Leave it", () => {
     expect(asked.filter((x) => !x.startsWith("GET "))).toEqual(["POST /v1/me/run-grants"]);
   });
 
+  // Attack: another card waits in the person's chat with that taf. Said there, "Do it now" is kept as that card's answer, sets it
+  // aside, and starts nothing of its own; and with a run at work there, it joins that one.
+  it("begins its own turn, in a chat of its own, whichever chat the app names", async () => {
+    const w = world();
+    const chat = (await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "approver", body: { text: "Hello" }, fetch: withLapsed([LATE]) })).body.session;
+    const waiting = w.agents.runs.at(-1)!;
+    w.agents.cardWaits.run = waiting;
+    for (const [id, body] of [["exc_1", {}], ["exc_2", { session: chat, attachments: ["att_1"], text: "Yes" }]] as const) {
+      const r = await call(w, "POST", `/v1/tafs/${RAE}/holds/${id}/again`, { token: "approver", body, fetch: withLapsed([{ ...LATE, id }]) });
+      expect(r.status).toBe(200);
+      expect(started(w).at(-1)).toMatch(new RegExp(`^startRun ${RAE} new`));
+      expect(r.body.session).not.toBe(chat);
+      expect(r.body.run).not.toBe(waiting.id);
+      expect(ownerWords(w.agents.saids.at(-1)!.text)).toBe("Do it now: Refund a payment");
+    }
+  });
+
   // Condition 5: once, whoever presses and however often, and each button ends it.
   it("starts one run at most, and either button ends the question", async () => {
     const w = world();

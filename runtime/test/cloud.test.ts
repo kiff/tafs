@@ -15472,6 +15472,11 @@ describe("GET /v1/brief and Later", () => {
     // One that was ended isn't there any more.
     await store.putAt("t_acme#ran-out#exc_2", { does: "leave", version: 1 }, new Date(w.now.getTime() + 3600_000), 0);
     expect((await home()).ran_out.map((r: { id: string }) => r.id)).toEqual(["exc_1"]);
+    // Attack: twenty were ended, and the one behind them, which still stands, was never shown.
+    const many = Array.from({ length: 45 }, (_, i) => lapsed(`exc_m${i}`, { title: `Event ${i}`, expires_at: new Date(w.now.getTime() - (i + 1) * 60_000).toISOString() }));
+    answer = () => new Response(JSON.stringify({ exceptions: many }));
+    for (let i = 0; i < 22; i++) await store.putAt(`t_acme#ran-out#exc_m${i}`, { does: "leave", version: 1 }, new Date(w.now.getTime() + 3600_000), 0);
+    expect((await home()).ran_out.map((r: { id: string }) => r.id)).toEqual(many.slice(22, 42).map((e) => e.id));
     // Not read is its own answer, and Home stands.
     answer = () => new Response("{}", { status: 503 });
     const unread = await home();
