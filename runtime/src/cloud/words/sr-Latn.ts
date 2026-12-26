@@ -9,6 +9,7 @@ const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
 /** tafs cloud's words in Serbian (Latin): a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const srLatn: Partial<Words> = {
+  change_is_on: (taf: string) => `Promena tafa ${taf} je uključena.`,
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
   // use in words they can't read. kiff.dev's Privacy page quotes the seven lines "in these words", word for word
   // (/<lang>/privacy, "ai-in-tafs", lines 1 and 2 joined): the page follows the app, so change one only with the other.
@@ -136,6 +137,7 @@ export const srLatn: Partial<Words> = {
   approval_out_of_date: "Ono što se od vas traži da odobrite promenilo se otkad je prikazano. Ništa nije odobreno. Pročitajte ponovo, pa odobrite.",
   approval_words_unread: "KIFF-ove reči za ovu vezu još nisu pročitane. Pročitajte ponovo, pa odobrite.",
   approval_already: "Već odobreno",
+  approval_gone: "Ovaj zahtev više nije otvoren, pa ovde nema šta da se odobri. Ako ga još želite, zamolite Coacha ponovo.",
   approval_nothing_new: (vendor: string) => `${vendor} je već povezan. Nema ništa novo za odobravanje, pa ništa nije odobreno.`,
   approval_digest_mismatch: "Ovaj zahtev se ne poklapa sa onim što traži. Ništa nije odobreno.",
   approval_no_grant: "Nema veze sa tom oznakom.",
@@ -303,6 +305,13 @@ export const srLatn: Partial<Words> = {
   dial_once: "Jednom",
   dial_place_sender: "Pošiljalac",
   dial_place_sender_words: "Odgovara onome ko je pisao",
+  dial_place_chat_words: "Njegovi rezultati su u njegovom četu u tafs-u.",
+  knob_change_title: (taf: string) => `Promena tafa ${taf}`,
+  knob_mark_new: "Novo",
+  knob_mark_more: "Više nego pre",
+  knob_before: (before: string) => `Pre: ${before}`,
+  knob_allowed_same: "Ono što sme da radi se ne menja.",
+  knob_change_unchecked: "Nismo mogli da proverimo šta se menja. Pokušajte ponovo.",
   dial_place_you: "Vi",
   dial_place_you_words: "Prikazuje svaki rezultat u aplikaciji",
   dial_place_email: "E-pošta",

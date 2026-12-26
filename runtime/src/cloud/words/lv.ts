@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("lv"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const lv: Words = {
+  change_is_on: (taf: string) => `Izmaiņas ieslēgtas: ${taf}.`,
   work_working: "Darbojas",
   work_waiting_approval: "Gaida tavu apstiprinājumu",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const lv: Words = {
   approval_out_of_date: "Tas, ko tev lūdz apstiprināt, ir mainījies kopš tā parādīšanas. Nekas netika apstiprināts. Izlasi to vēlreiz un tad apstiprini.",
   approval_words_unread: "KIFF formulējums šim savienojumam vēl nav izlasīts. Izlasi to vēlreiz un tad apstiprini.",
   approval_already: "Jau apstiprināts",
+  approval_gone: "Šis pieprasījums vairs nav atvērts, tāpēc šeit nav ko apstiprināt. Ja tas tev joprojām vajadzīgs, palūdz Coach vēlreiz.",
   approval_nothing_new: (vendor: string) => `${vendor} jau ir pievienots. Nav nekā jauna, ko apstiprināt, tāpēc nekas netika apstiprināts.`,
   approval_digest_mismatch: "Šis pieprasījums neatbilst tam, ko tas lūdz. Nekas netika apstiprināts.",
   approval_no_grant: "Savienojuma ar šādu ID nav.",
@@ -947,6 +949,13 @@ export const lv: Words = {
   dial_once: "Vienreiz",
   dial_place_sender: "Sūtītājs",
   dial_place_sender_words: "Atbild tam, kurš rakstīja",
+  dial_place_chat_words: "Tā rezultāti ir tā tērzēšanā lietotnē tafs.",
+  knob_change_title: (taf: string) => `Izmaiņas: ${taf}`,
+  knob_mark_new: "Jauns",
+  knob_mark_more: "Vairāk nekā iepriekš",
+  knob_before: (before: string) => `Iepriekš: ${before}`,
+  knob_allowed_same: "Tas, ko tam atļauts darīt, nemainās.",
+  knob_change_unchecked: "Neizdevās pārbaudīt, kas mainās. Mēģini vēlreiz.",
   dial_place_you: "Tu",
   dial_place_you_words: "Rāda katru rezultātu lietotnē",
   dial_place_email: "E-pasts",

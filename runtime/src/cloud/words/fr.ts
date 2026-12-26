@@ -11,6 +11,7 @@ const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri
 
 /** French (vous), in the glossary's terms (docs/languages.md). */
 export const fr: Words = {
+  change_is_on: (taf: string) => `La modification de ${taf} est activée.`,
   work_working: "En cours",
   work_waiting_approval: "En attente de votre approbation",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -129,6 +130,7 @@ export const fr: Words = {
   approval_out_of_date: "Ce que vous devez approuver a changé depuis son affichage. Rien n'a été approuvé. Relisez-le, puis approuvez.",
   approval_words_unread: "Le texte de KIFF pour cette connexion n'est pas encore lu. Relisez-la, puis approuvez.",
   approval_already: "Déjà approuvé",
+  approval_gone: "Cette demande n'est plus ouverte, il n'y a donc rien à approuver ici. Redemandez à Coach si vous la voulez toujours.",
   approval_nothing_new: (vendor: string) => `${vendor} est déjà connecté. Il n'y a rien de nouveau à approuver, donc rien n'a été approuvé.`,
   approval_digest_mismatch: "Cette demande ne correspond pas à ce qu'elle demande. Rien n'a été approuvé.",
   approval_no_grant: "Aucune connexion ne porte cet identifiant.",
@@ -953,6 +955,13 @@ export const fr: Words = {
   dial_once: "Une fois",
   dial_place_sender: "Expéditeur",
   dial_place_sender_words: "Répond à la personne qui a écrit",
+  dial_place_chat_words: "Ses résultats sont dans sa conversation, dans tafs.",
+  knob_change_title: (taf: string) => `Une modification de ${taf}`,
+  knob_mark_new: "Nouveau",
+  knob_mark_more: "Plus qu'avant",
+  knob_before: (before: string) => `Avant : ${before}`,
+  knob_allowed_same: "Ce qu'il a le droit de faire ne change pas.",
+  knob_change_unchecked: "Nous n'avons pas pu vérifier ce qui change. Réessayez.",
   dial_place_you: "Vous",
   dial_place_you_words: "Affiche chaque résultat dans l'app",
   dial_place_email: "E-mail",

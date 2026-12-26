@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("tr"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const tr: Words = {
+  change_is_on: (taf: string) => `Değişiklik açık: ${taf}.`,
   work_working: "Üzerinde çalışıyor",
   work_waiting_approval: "Onayınızı bekliyor",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const tr: Words = {
   approval_out_of_date: "Onaylamanız istenen şey gösterildiğinden beri değişti. Hiçbir şey onaylanmadı. Tekrar okuyun, sonra onaylayın.",
   approval_words_unread: "KIFF'in bu bağlantı için ifadesi henüz okunmadı. Tekrar okuyun, sonra onaylayın.",
   approval_already: "Zaten onaylandı",
+  approval_gone: "Bu istek artık açık değil, bu yüzden burada onaylanacak bir şey yok. Hâlâ istiyorsanız Coach'tan yeniden isteyin.",
   approval_nothing_new: (vendor: string) => `${vendor} zaten bağlı. Onaylanacak yeni bir şey yok, bu yüzden hiçbir şey onaylanmadı.`,
   approval_digest_mismatch: "Bu istek, istediği şeyle uyuşmuyor. Hiçbir şey onaylanmadı.",
   approval_no_grant: "Bu kimliğe sahip bir bağlantı yok.",
@@ -947,6 +949,13 @@ export const tr: Words = {
   dial_once: "Bir kez",
   dial_place_sender: "Gönderen",
   dial_place_sender_words: "Yazan kişiye yanıt verir",
+  dial_place_chat_words: "Sonuçları tafs'taki sohbetinde.",
+  knob_change_title: (taf: string) => `Değişiklik: ${taf}`,
+  knob_mark_new: "Yeni",
+  knob_mark_more: "Öncekinden fazla",
+  knob_before: (before: string) => `Önce: ${before}`,
+  knob_allowed_same: "Yapmasına izin verilenler değişmiyor.",
+  knob_change_unchecked: "Neyin değiştiğini kontrol edemedik. Yeniden deneyin.",
   dial_place_you: "Siz",
   dial_place_you_words: "Her sonucu uygulamada gösterir",
   dial_place_email: "E-posta",

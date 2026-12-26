@@ -9,6 +9,7 @@ const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 
 /** tafs cloud's words in Armenian: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const hy: Partial<Words> = {
+  change_is_on: (taf: string) => `Փոփոխությունը միացված է՝ ${taf}։`,
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
   // use in words they can't read. kiff.dev's Privacy page quotes the seven lines "in these words", word for word
   // (/<lang>/privacy, "ai-in-tafs", lines 1 and 2 joined): the page follows the app, so change one only with the other.
@@ -136,6 +137,7 @@ export const hy: Partial<Words> = {
   approval_out_of_date: "Այն, ինչ ձեզ խնդրում են հաստատել, փոխվել է ցուցադրվելուց հետո։ Ոչինչ չի հաստատվել։ Կարդացեք այն նորից, ապա հաստատեք։",
   approval_words_unread: "KIFF-ի բառերն այս կապի համար դեռ կարդացված չեն։ Կարդացեք այն նորից, ապա հաստատեք։",
   approval_already: "Արդեն հաստատված է",
+  approval_gone: "Այս հարցումն այլևս բաց չէ, ուստի այստեղ հաստատելու բան չկա։ Եթե դեռ ուզում եք, նորից խնդրեք Coach-ին։",
   approval_nothing_new: (vendor: string) => `${vendor}-ն արդեն միացված է։ Հաստատելու նոր բան չկա, ուստի ոչինչ չի հաստատվել։`,
   approval_digest_mismatch: "Այս հարցումը չի համապատասխանում իր խնդրածին։ Ոչինչ չի հաստատվել։",
   approval_no_grant: "Այդ նույնացուցիչով կապ չկա։",
@@ -303,6 +305,13 @@ export const hy: Partial<Words> = {
   dial_once: "Մեկ անգամ",
   dial_place_sender: "Ուղարկող",
   dial_place_sender_words: "Պատասխանում է նրան, ով գրել է",
+  dial_place_chat_words: "Դրա արդյունքները tafs-ում՝ դրա զրույցում են։",
+  knob_change_title: (taf: string) => `Փոփոխություն՝ ${taf}`,
+  knob_mark_new: "Նոր",
+  knob_mark_more: "Ավելին, քան նախկինում",
+  knob_before: (before: string) => `Նախկինում՝ ${before}`,
+  knob_allowed_same: "Այն, ինչ նրան թույլատրված է անել, չի փոխվում։",
+  knob_change_unchecked: "Չհաջողվեց ստուգել, թե ինչն է փոխվում։ Նորից փորձեք։",
   dial_place_you: "Դուք",
   dial_place_you_words: "Յուրաքանչյուր արդյունք ցույց է տալիս հավելվածում",
   dial_place_email: "Էլ. փոստ",

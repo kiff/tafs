@@ -8,6 +8,7 @@ const days = (codes: string[]) =>
 
 /** tafs cloud's words in Nepali: a partial language (index.ts, PARTIAL_LANGUAGES) until every line is written. */
 export const ne: Partial<Words> = {
+  change_is_on: (taf: string) => `${taf} मा परिवर्तन सक्रिय छ।`,
   // The AI-data consent (en.ts, docs/accounts.md "Your data and the AI"), written before any other line: no one allows AI
   // use in words they can't read. kiff.dev's Privacy page quotes the seven lines "in these words", word for word
   // (/<lang>/privacy, "ai-in-tafs", lines 1 and 2 joined): the page follows the app, so change one only with the other.
@@ -135,6 +136,7 @@ export const ne: Partial<Words> = {
   approval_out_of_date: "तपाईंलाई स्वीकृत गर्न भनिएको कुरा देखाइएपछि बदलिएको छ। केही पनि स्वीकृत भएन। यसलाई फेरि पढ्नुहोस्, अनि स्वीकृत गर्नुहोस्।",
   approval_words_unread: "यो जडानका लागि KIFF का शब्दहरू अझै पढिएका छैनन्। यसलाई फेरि पढ्नुहोस्, अनि स्वीकृत गर्नुहोस्।",
   approval_already: "पहिले नै स्वीकृत",
+  approval_gone: "यो अनुरोध अब खुला छैन, त्यसैले यहाँ स्वीकृत गर्ने केही छैन। अझै चाहनुहुन्छ भने Coach लाई फेरि भन्नुहोस्।",
   approval_nothing_new: (vendor: string) => `${vendor} पहिले नै जोडिएको छ। स्वीकृत गर्ने नयाँ केही छैन, त्यसैले केही पनि स्वीकृत भएन।`,
   approval_digest_mismatch: "यो अनुरोध यसले मागेको कुरासँग मेल खाँदैन। केही पनि स्वीकृत भएन।",
   approval_no_grant: "त्यो आईडी भएको कुनै जडान छैन।",
@@ -302,6 +304,13 @@ export const ne: Partial<Words> = {
   dial_once: "एक पटक",
   dial_place_sender: "पठाउने",
   dial_place_sender_words: "जसले लेख्नुभयो उहाँलाई जवाफ दिन्छ",
+  dial_place_chat_words: "यसका नतिजाहरू tafs मा यसको च्याटमा छन्।",
+  knob_change_title: (taf: string) => `${taf} मा एउटा परिवर्तन`,
+  knob_mark_new: "नयाँ",
+  knob_mark_more: "पहिलेभन्दा बढी",
+  knob_before: (before: string) => `पहिले: ${before}`,
+  knob_allowed_same: "यसलाई गर्न दिइएको कुरा बदलिँदैन।",
+  knob_change_unchecked: "के बदलिन्छ भनेर जाँच्न सकिएन। फेरि प्रयास गर्नुहोस्।",
   dial_place_you: "तपाईं",
   dial_place_you_words: "हरेक नतिजा एपमा देखाउँछ",
   dial_place_email: "इमेल",

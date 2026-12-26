@@ -10,6 +10,7 @@ const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri
 const bare = (t: When) => (t.day ? `${t.day} ${t.hm}` : t.hm);
 
 export const he: Partial<Words> = {
+  change_is_on: (taf: string) => `השינוי ב-${taf} פעיל.`,
   work_working: "עובד על זה",
   work_waiting_approval: "ממתין לאישור שלך",
   window_words: {
@@ -48,6 +49,7 @@ export const he: Partial<Words> = {
   approval_out_of_date: "מה שמבקשים ממך לאשר השתנה מאז שהוצג. שום דבר לא אושר. יש לקרוא שוב ואז לאשר.",
   approval_words_unread: "המילים של KIFF לחיבור הזה עוד לא נקראו. יש לקרוא שוב ואז לאשר.",
   approval_already: "כבר אושר",
+  approval_gone: "הבקשה הזו כבר לא פתוחה, כך שאין כאן מה לאשר. אפשר לבקש שוב מ-Coach אם עדיין רוצים בה.",
   approval_nothing_new: (vendor) => `${vendor} כבר מחובר. אין שום דבר חדש לאשר, ולכן שום דבר לא אושר.`,
   approval_digest_mismatch: "הבקשה הזו לא תואמת את מה שהיא מבקשת. שום דבר לא אושר.",
   approval_no_grant: "אין חיבור עם המזהה הזה.",
@@ -972,6 +974,13 @@ export const he: Partial<Words> = {
   dial_once: "פעם אחת",
   dial_place_sender: "השולח",
   dial_place_sender_words: "עונה למי שכתב",
+  dial_place_chat_words: "התוצאות שלו נמצאות בצ'אט שלו ב-tafs.",
+  knob_change_title: (taf: string) => `שינוי ב-${taf}`,
+  knob_mark_new: "חדש",
+  knob_mark_more: "יותר מקודם",
+  knob_before: (before: string) => `קודם: ${before}`,
+  knob_allowed_same: "מה שמותר לו לעשות לא משתנה.",
+  knob_change_unchecked: "לא ניתן היה לבדוק מה משתנה. יש לנסות שוב.",
   dial_place_you: "אצלך",
   dial_place_you_words: "מציג כל תוצאה באפליקציה",
   dial_place_email: "דוא״ל",

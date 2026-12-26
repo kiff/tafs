@@ -12,6 +12,7 @@ const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri
 const by = (form: Intl.LDMLPluralRule, f: Partial<Record<Intl.LDMLPluralRule, string>>, other: string) => f[form] ?? other;
 
 export const ar: Partial<Words> = {
+  change_is_on: (taf: string) => `التغيير على ${taf} يعمل الآن.`,
   work_working: "يعمل عليه",
   work_waiting_approval: "بانتظار موافقتك",
   window_words: {
@@ -50,6 +51,7 @@ export const ar: Partial<Words> = {
   approval_out_of_date: "تغيّر ما يُطلب منك الموافقة عليه منذ عرضه. لم تتم الموافقة على شيء. اقرأه مرة أخرى، ثم وافق.",
   approval_words_unread: "لم تُقرأ كلمات KIFF لهذا الاتصال بعد. اقرأه مرة أخرى، ثم وافق.",
   approval_already: "تمت الموافقة مسبقًا",
+  approval_gone: "لم يعد هذا الطلب مفتوحًا، لذا لا يوجد ما توافق عليه هنا. اطلب من Coach مرة أخرى إن كنت لا تزال تريده.",
   approval_nothing_new: (vendor) => `${vendor} متصل مسبقًا. لا يوجد شيء جديد للموافقة عليه، لذا لم تتم الموافقة على أي شيء.`,
   approval_digest_mismatch: "هذا الطلب لا يطابق ما يطلبه. لم تتم الموافقة على أي شيء.",
   approval_no_grant: "لا يوجد اتصال بهذا المعرّف.",
@@ -974,6 +976,13 @@ export const ar: Partial<Words> = {
   dial_once: "مرة واحدة",
   dial_place_sender: "المرسل",
   dial_place_sender_words: "يردّ على من كتب",
+  dial_place_chat_words: "نتائجه في محادثته داخل tafs.",
+  knob_change_title: (taf: string) => `تغيير على ${taf}`,
+  knob_mark_new: "جديد",
+  knob_mark_more: "أكثر من قبل",
+  knob_before: (before: string) => `سابقًا: ${before}`,
+  knob_allowed_same: "ما يُسمح له بفعله لا يتغيّر.",
+  knob_change_unchecked: "تعذّر التحقق مما يتغيّر. حاول مرة أخرى.",
   dial_place_you: "أنت",
   dial_place_you_words: "يعرض كل نتيجة في التطبيق",
   dial_place_email: "البريد الإلكتروني",

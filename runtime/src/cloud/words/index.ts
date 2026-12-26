@@ -99,6 +99,9 @@ export function hasOwnWords(lang: Lang, key: keyof Words): boolean {
   return !isPartial(lang) || PARTIAL[lang][key] !== undefined;
 }
 
+/** The language a line is said in, whole: the person's where it's written in theirs, else English, so a day or a zone put in it is English too. */
+export const lineLang = (lang: Lang, key: keyof Words): Lang => (hasOwnWords(lang, key) ? lang : "en");
+
 /** A partial language's own lines, as written (the coverage test reads them). */
 export function writtenIn(lang: Lang): Partial<Words> {
   return isPartial(lang) ? PARTIAL[lang] : CATALOGS[lang];

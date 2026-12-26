@@ -14,6 +14,7 @@ const day = (d: number, style: "long" | "short") => new Intl.DateTimeFormat("hu"
 const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri", "sat"].indexOf(c));
 
 export const hu: Words = {
+  change_is_on: (taf: string) => `A változás bekapcsolva: ${taf}.`,
   work_working: "Dolgozik rajta",
   work_waiting_approval: "A jóváhagyásodra vár",
   // The owner approved a held call after the run that paused on it had ended: nothing ran, and they are told so.
@@ -122,6 +123,7 @@ export const hu: Words = {
   approval_out_of_date: "Ami jóváhagyásra vár, megváltozott a megjelenítése óta. Semmi sem lett jóváhagyva. Olvasd el újra, majd hagyd jóvá.",
   approval_words_unread: "A KIFF megfogalmazását ehhez a kapcsolathoz még nem olvasta be a rendszer. Olvasd el újra, majd hagyd jóvá.",
   approval_already: "Már jóváhagyva",
+  approval_gone: "Ez a kérés már nincs nyitva, így itt nincs mit jóváhagyni. Ha még szeretnéd, kérd újra a Coachtól.",
   approval_nothing_new: (vendor: string) => `${vendor} már csatlakoztatva van. Nincs mit újat jóváhagyni, így semmi sem lett jóváhagyva.`,
   approval_digest_mismatch: "Ez a kérés nem egyezik azzal, amit kér. Semmi sem lett jóváhagyva.",
   approval_no_grant: "Nincs ilyen azonosítójú kapcsolat.",
@@ -947,6 +949,13 @@ export const hu: Words = {
   dial_once: "Egyszer",
   dial_place_sender: "Feladó",
   dial_place_sender_words: "Annak válaszol, aki írt",
+  dial_place_chat_words: "Az eredményei a tafsban, a csevegésében vannak.",
+  knob_change_title: (taf: string) => `Változás: ${taf}`,
+  knob_mark_new: "Új",
+  knob_mark_more: "Több, mint korábban",
+  knob_before: (before: string) => `Korábban: ${before}`,
+  knob_allowed_same: "Amit tehet, az nem változik.",
+  knob_change_unchecked: "Nem sikerült ellenőrizni, mi változik. Próbáld újra.",
   dial_place_you: "Te",
   dial_place_you_words: "Minden eredményt megmutat az alkalmazásban",
   dial_place_email: "E-mail",
