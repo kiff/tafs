@@ -3743,6 +3743,8 @@ enum Words {
         static var caption: String { Words.line("knob.caption") }
         /// Change
         static var change: String { Words.line("knob.change") }
+        /// A change to {taf}
+        static func changeTitle(taf: String) -> String { Words.line("knob.change_title", taf) }
         /// Confirm with {biometry}
         static func confirmWith(biometry: String) -> String { Words.line("knob.confirm_with", biometry) }
         /// Connect this app for the taf before approving its event.
@@ -3785,6 +3787,8 @@ enum Words {
         static var notRecorded: String { Words.line("knob.not_recorded") }
         /// One confirmation sets all three rings.
         static var oneConfirmation: String { Words.line("knob.one_confirmation") }
+        /// One confirmation sets every ring.
+        static var oneConfirmationEvery: String { Words.line("knob.one_confirmation_every") }
         /// Pause
         static var pause: String { Words.line("knob.pause") }
         /// Raise

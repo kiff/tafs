@@ -2012,6 +2012,7 @@
     <string name="knob_back_to_why">‹ Kāpēc</string>
     <string name="knob_caption">Kad tas sākas, Ko tas dara pēc kārtas, Kur nonāk rezultāts.</string>
     <string name="knob_change">Mainīt</string>
+    <string name="knob_change_title">Izmaiņas: %1$s</string>
     <string name="knob_confirm_with">Apstiprināt ar %1$s</string>
     <string name="knob_connect_first">Pirms apstiprini tās notikumu, pievieno šo lietotni šim taf.</string>
     <string name="knob_dial_could_not_read">Ripu nevarēja nolasīt: %1$s</string>
@@ -2037,6 +2038,7 @@
     <string name="knob_not_read_back">Izmaiņa tika veikta, bet to nevarēja nolasīt atpakaļ. Pieskaries, lai vēlreiz nolasītu ripu.</string>
     <string name="knob_not_recorded">Savienojums klausās, bet ripa to vēl nav reģistrējusi. Apstiprini vēlreiz, lai to reģistrētu.</string>
     <string name="knob_one_confirmation">Viens apstiprinājums iestata visus trīs gredzenus.</string>
+    <string name="knob_one_confirmation_every">Viens apstiprinājums iestata visus gredzenus.</string>
     <string name="knob_pause">Iepauzēt</string>
     <string name="knob_raise">Palielināt</string>
     <string name="knob_reading_draft">Lasa Coach sagatavoto ripu…</string>

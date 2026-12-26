@@ -1945,6 +1945,7 @@
     <string name="knob_back_to_why">‹ Por qué</string>
     <string name="knob_caption">Cuándo empieza, Qué hace en orden, Dónde va el resultado.</string>
     <string name="knob_change">Cambiar</string>
+    <string name="knob_change_title">Un cambio en %1$s</string>
     <string name="knob_confirm_with">Confirmar con %1$s</string>
     <string name="knob_connect_first">Conecta esta app para el taf antes de aprobar su evento.</string>
     <string name="knob_dial_could_not_read">No se pudo leer la rueda: %1$s</string>
@@ -1969,6 +1970,7 @@
     <string name="knob_not_read_back">El cambio se hizo, pero no se pudo volver a leer. Toca para leer la rueda de nuevo.</string>
     <string name="knob_not_recorded">La conexión está escuchando, pero la rueda aún no lo ha registrado. Vuelve a aprobar para registrarlo.</string>
     <string name="knob_one_confirmation">Una sola confirmación ajusta los tres anillos.</string>
+    <string name="knob_one_confirmation_every">Una sola confirmación ajusta todos los anillos.</string>
     <string name="knob_pause">Pausar</string>
     <string name="knob_raise">Subir</string>
     <string name="knob_reading_draft">Leyendo la rueda que preparó Coach…</string>

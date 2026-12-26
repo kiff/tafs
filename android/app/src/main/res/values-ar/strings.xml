@@ -2213,6 +2213,7 @@
     <string name="knob_back_to_why">‹ لماذا</string>
     <string name="knob_caption">متى يبدأ، ماذا يفعل بالترتيب، أين تذهب النتيجة.</string>
     <string name="knob_change">تغيير</string>
+    <string name="knob_change_title">تغيير على %1$s</string>
     <string name="knob_confirm_with">التأكيد بـ %1$s</string>
     <string name="knob_connect_first">اربط هذا التطبيق للـ taf قبل الموافقة على حدثه.</string>
     <string name="knob_dial_could_not_read">تعذّرت قراءة القرص: %1$s</string>
@@ -2241,6 +2242,7 @@
     <string name="knob_not_read_back">تم التغيير لكن تعذّرت قراءته مجددًا. اضغط لقراءة القرص مرة أخرى.</string>
     <string name="knob_not_recorded">الاتصال يستمع، لكن القرص لم يسجّله بعد. وافق مرة أخرى لتسجيله.</string>
     <string name="knob_one_confirmation">تأكيد واحد يضبط الحلقات الثلاث كلها.</string>
+    <string name="knob_one_confirmation_every">تأكيد واحد يضبط كل الحلقات.</string>
     <string name="knob_pause">إيقاف مؤقت</string>
     <string name="knob_raise">زيادة</string>
     <string name="knob_reading_draft">جارٍ قراءة القرص الذي صاغه Coach…</string>

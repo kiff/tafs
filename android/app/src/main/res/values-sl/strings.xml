@@ -2079,6 +2079,7 @@
     <string name="knob_back_to_why">‹ Zakaj</string>
     <string name="knob_caption">Kdaj ga zažene, Kaj naredi po vrsti, Kam gre rezultat.</string>
     <string name="knob_change">Spremeni</string>
+    <string name="knob_change_title">Sprememba tafa %1$s</string>
     <string name="knob_confirm_with">Potrdi z %1$s</string>
     <string name="knob_connect_first">Pred odobritvijo dogodka povežite to aplikacijo za taf.</string>
     <string name="knob_dial_could_not_read">Številčnice ni bilo mogoče prebrati: %1$s</string>
@@ -2105,6 +2106,7 @@
     <string name="knob_not_read_back">Sprememba je bila narejena, a je ni bilo mogoče prebrati nazaj. Tapnite, da znova preberete številčnico.</string>
     <string name="knob_not_recorded">Povezava posluša, a številčnica tega še ni zabeležila. Znova odobrite, da se zabeleži.</string>
     <string name="knob_one_confirmation">Ena potrditev nastavi vse tri obroče.</string>
+    <string name="knob_one_confirmation_every">Ena potrditev nastavi vse obroče.</string>
     <string name="knob_pause">Začasno ustavi</string>
     <string name="knob_raise">Zvišaj</string>
     <string name="knob_reading_draft">Berem številčnico, ki jo je pripravil Coach…</string>

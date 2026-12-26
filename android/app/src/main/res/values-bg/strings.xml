@@ -1945,6 +1945,7 @@
     <string name="knob_back_to_why">‹ Защо</string>
     <string name="knob_caption">Кога стартира, Какво прави по ред, Къде отива резултатът.</string>
     <string name="knob_change">Промяна</string>
+    <string name="knob_change_title">Промяна в %1$s</string>
     <string name="knob_confirm_with">Потвърждаване с %1$s</string>
     <string name="knob_connect_first">Свържете това приложение за taf, преди да одобрите събитието му.</string>
     <string name="knob_dial_could_not_read">Скалата не можа да бъде прочетена: %1$s</string>
@@ -1969,6 +1970,7 @@
     <string name="knob_not_read_back">Промяната е направена, но не можа да бъде прочетена обратно. Докоснете, за да прочетете скалата отново.</string>
     <string name="knob_not_recorded">Връзката следи, но скалата още не я е записала. Одобрете отново, за да я запише.</string>
     <string name="knob_one_confirmation">Едно потвърждение задава и трите пръстена.</string>
+    <string name="knob_one_confirmation_every">Едно потвърждение задава всички пръстени.</string>
     <string name="knob_pause">Пауза</string>
     <string name="knob_raise">Увеличаване</string>
     <string name="knob_reading_draft">Четене на скалата, подготвена от Coach…</string>

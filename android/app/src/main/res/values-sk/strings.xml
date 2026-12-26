@@ -2079,6 +2079,7 @@
     <string name="knob_back_to_why">‹ Prečo</string>
     <string name="knob_caption">Kedy ho spúšťa, Čo robí a v akom poradí, Kam ide výsledok.</string>
     <string name="knob_change">Zmeniť</string>
+    <string name="knob_change_title">Zmena tafu %1$s</string>
     <string name="knob_confirm_with">Potvrdiť cez %1$s</string>
     <string name="knob_connect_first">Pred schválením udalosti pripojte túto aplikáciu pre taf.</string>
     <string name="knob_dial_could_not_read">Číselník sa nepodarilo načítať: %1$s</string>
@@ -2105,6 +2106,7 @@
     <string name="knob_not_read_back">Zmena prebehla, ale nepodarilo sa ju spätne načítať. Ťuknutím načítate číselník znova.</string>
     <string name="knob_not_recorded">Pripojenie počúva, ale číselník to ešte nezaznamenal. Schváľte znova, aby sa to zaznamenalo.</string>
     <string name="knob_one_confirmation">Jedno potvrdenie nastaví všetky tri kruhy.</string>
+    <string name="knob_one_confirmation_every">Jedno potvrdenie nastaví všetky kruhy.</string>
     <string name="knob_pause">Pozastaviť</string>
     <string name="knob_raise">Zvýšiť</string>
     <string name="knob_reading_draft">Načítavam číselník, ktorý navrhol Coach…</string>

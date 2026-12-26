@@ -1945,6 +1945,7 @@
     <string name="knob_back_to_why">‹ Waarom</string>
     <string name="knob_caption">Wanneer het start, Wat het op volgorde doet, Waar het resultaat heen gaat.</string>
     <string name="knob_change">Wijzigen</string>
+    <string name="knob_change_title">Een wijziging in %1$s</string>
     <string name="knob_confirm_with">Bevestigen met %1$s</string>
     <string name="knob_connect_first">Koppel deze app voor het taf voordat je het event goedkeurt.</string>
     <string name="knob_dial_could_not_read">De draaiknop kon niet worden gelezen: %1$s</string>
@@ -1969,6 +1970,7 @@
     <string name="knob_not_read_back">De wijziging is gemaakt maar kon niet worden teruggelezen. Tik om de draaiknop opnieuw te lezen.</string>
     <string name="knob_not_recorded">De koppeling luistert, maar de draaiknop heeft het nog niet vastgelegd. Je moet het opnieuw goedkeuren om het vast te leggen.</string>
     <string name="knob_one_confirmation">Eén bevestiging stelt alle drie de ringen in.</string>
+    <string name="knob_one_confirmation_every">Eén bevestiging stelt alle ringen in.</string>
     <string name="knob_pause">Pauzeren</string>
     <string name="knob_raise">Verhogen</string>
     <string name="knob_reading_draft">De draaiknop lezen die Coach heeft opgesteld…</string>

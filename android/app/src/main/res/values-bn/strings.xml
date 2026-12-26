@@ -1945,6 +1945,7 @@
     <string name="knob_back_to_why">‹ কেন</string>
     <string name="knob_caption">কখন শুরু হয়, ক্রমানুসারে কী করে, ফলাফল কোথায় যায়।</string>
     <string name="knob_change">বদলান</string>
+    <string name="knob_change_title">%1$s-এ একটি পরিবর্তন</string>
     <string name="knob_confirm_with">%1$s দিয়ে নিশ্চিত করুন</string>
     <string name="knob_connect_first">ঘটনা অনুমোদনের আগে taf-এর জন্য এই অ্যাপ সংযুক্ত করুন।</string>
     <string name="knob_dial_could_not_read">ডায়াল পড়া যায়নি: %1$s</string>
@@ -1969,6 +1970,7 @@
     <string name="knob_not_read_back">পরিবর্তন করা হয়েছে, কিন্তু আবার পড়া যায়নি। ডায়াল আবার পড়তে ট্যাপ করুন।</string>
     <string name="knob_not_recorded">সংযোগ শুনছে, কিন্তু ডায়াল এখনও তা রেকর্ড করেনি। রেকর্ড করতে আবার অনুমোদন করুন।</string>
     <string name="knob_one_confirmation">একটি নিশ্চিতকরণ তিনটি রিংই ঠিক করে।</string>
+    <string name="knob_one_confirmation_every">একটি নিশ্চিতকরণ সব রিং ঠিক করে।</string>
     <string name="knob_pause">বিরতি দিন</string>
     <string name="knob_raise">বাড়ান</string>
     <string name="knob_reading_draft">Coach-এর খসড়া করা ডায়াল পড়া হচ্ছে…</string>

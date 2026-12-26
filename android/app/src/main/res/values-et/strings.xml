@@ -1945,6 +1945,7 @@
     <string name="knob_back_to_why">‹ Miks</string>
     <string name="knob_caption">Millal: mis selle käivitab. Mida: mida see järjest teeb. Kuhu: kuhu tulemus läheb.</string>
     <string name="knob_change">Muuda</string>
+    <string name="knob_change_title">Muudatus: %1$s</string>
     <string name="knob_confirm_with">Kinnita %1$s abil</string>
     <string name="knob_connect_first">Enne selle sündmuse kinnitamist ühenda see rakendus tafi jaoks.</string>
     <string name="knob_dial_could_not_read">Valikukettat ei õnnestunud lugeda: %1$s</string>
@@ -1969,6 +1970,7 @@
     <string name="knob_not_read_back">Muudatus tehti, kuid seda ei õnnestunud tagasi lugeda. Puuduta, et valikuketas uuesti lugeda.</string>
     <string name="knob_not_recorded">Ühendus ootab sündmusi, kuid valikuketas pole seda veel salvestanud. Salvestamiseks kinnita uuesti.</string>
     <string name="knob_one_confirmation">Üks kinnitus seab kõik kolm rõngast.</string>
+    <string name="knob_one_confirmation_every">Üks kinnitus seab kõik rõngad.</string>
     <string name="knob_pause">Pausile</string>
     <string name="knob_raise">Suurenda</string>
     <string name="knob_reading_draft">Coachi koostatud valikuketta lugemine…</string>

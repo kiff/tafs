@@ -1945,6 +1945,7 @@
     <string name="knob_back_to_why">‹ Neden</string>
     <string name="knob_caption">Ne zaman başlar, Ne yapar (sırayla), Sonuç nereye gider.</string>
     <string name="knob_change">Değiştir</string>
+    <string name="knob_change_title">Değişiklik: %1$s</string>
     <string name="knob_confirm_with">Onayla: %1$s</string>
     <string name="knob_connect_first">Olayını onaylamadan önce bu uygulamayı taf için bağlayın.</string>
     <string name="knob_dial_could_not_read">Kadran okunamadı: %1$s</string>
@@ -1969,6 +1970,7 @@
     <string name="knob_not_read_back">Değişiklik yapıldı ama geri okunamadı. Kadranı tekrar okumak için dokunun.</string>
     <string name="knob_not_recorded">Bağlantı dinliyor ama kadran henüz kaydetmedi. Kaydetmek için tekrar onaylayın.</string>
     <string name="knob_one_confirmation">Tek bir onay üç halkayı da ayarlar.</string>
+    <string name="knob_one_confirmation_every">Tek bir onay tüm halkaları ayarlar.</string>
     <string name="knob_pause">Duraklat</string>
     <string name="knob_raise">Artır</string>
     <string name="knob_reading_draft">Coach\'un taslak hazırladığı kadran okunuyor…</string>

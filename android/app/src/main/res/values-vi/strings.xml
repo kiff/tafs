@@ -1878,6 +1878,7 @@
     <string name="knob_back_to_why">‹ Lý do</string>
     <string name="knob_caption">Khi nào nó bắt đầu, Nó làm gì theo thứ tự, Kết quả đi đâu.</string>
     <string name="knob_change">Thay đổi</string>
+    <string name="knob_change_title">Một thay đổi cho %1$s</string>
     <string name="knob_confirm_with">Xác nhận bằng %1$s</string>
     <string name="knob_connect_first">Hãy kết nối ứng dụng này cho taf trước khi phê duyệt sự kiện của nó.</string>
     <string name="knob_dial_could_not_read">Không thể đọc núm xoay: %1$s</string>
@@ -1901,6 +1902,7 @@
     <string name="knob_not_read_back">Thay đổi đã được thực hiện nhưng không đọc lại được. Chạm để đọc lại núm xoay.</string>
     <string name="knob_not_recorded">Kết nối đang lắng nghe, nhưng núm xoay chưa ghi lại. Hãy phê duyệt lại để ghi.</string>
     <string name="knob_one_confirmation">Một lần xác nhận đặt cả ba vòng.</string>
+    <string name="knob_one_confirmation_every">Một lần xác nhận đặt tất cả các vòng.</string>
     <string name="knob_pause">Tạm dừng</string>
     <string name="knob_raise">Tăng</string>
     <string name="knob_reading_draft">Đang đọc núm xoay Coach đã soạn…</string>

@@ -1878,6 +1878,7 @@
     <string name="knob_back_to_why">‹ ເປັນຫຍັງ</string>
     <string name="knob_caption">ເລີ່ມເມື່ອໃດ, ເຮັດຫຍັງຕາມລຳດັບ, ຜົນລັບໄປໃສ.</string>
     <string name="knob_change">ປ່ຽນ</string>
+    <string name="knob_change_title">ການປ່ຽນແປງ %1$s</string>
     <string name="knob_confirm_with">ຢືນຢັນດ້ວຍ %1$s</string>
     <string name="knob_connect_first">ເຊື່ອມຕໍ່ແອັບນີ້ໃຫ້ taf ກ່ອນອະນຸມັດເຫດການຂອງມັນ.</string>
     <string name="knob_dial_could_not_read">ອ່ານປຸ່ມໝຸນບໍ່ໄດ້: %1$s</string>
@@ -1901,6 +1902,7 @@
     <string name="knob_not_read_back">ການປ່ຽນແປງເຮັດແລ້ວ ແຕ່ອ່ານຄືນບໍ່ໄດ້. ແຕະເພື່ອອ່ານປຸ່ມໝຸນອີກ.</string>
     <string name="knob_not_recorded">ການເຊື່ອມຕໍ່ກຳລັງຟັງ ແຕ່ປຸ່ມໝຸນຍັງບໍ່ໄດ້ບັນທຶກມັນ. ອະນຸມັດອີກເພື່ອບັນທຶກ.</string>
     <string name="knob_one_confirmation">ການຢືນຢັນຄັ້ງດຽວຕັ້ງທັງສາມວົງ.</string>
+    <string name="knob_one_confirmation_every">ການຢືນຢັນຄັ້ງດຽວຕັ້ງທຸກວົງ.</string>
     <string name="knob_pause">ຢຸດຊົ່ວຄາວ</string>
     <string name="knob_raise">ເພີ່ມ</string>
     <string name="knob_reading_draft">ກຳລັງອ່ານປຸ່ມໝຸນທີ່ Coach ຮ່າງໄວ້…</string>

@@ -2012,6 +2012,7 @@
     <string name="knob_back_to_why">‹ De ce</string>
     <string name="knob_caption">Când pornește, Ce face în ordine, Unde merge rezultatul.</string>
     <string name="knob_change">Schimbați</string>
+    <string name="knob_change_title">O modificare la %1$s</string>
     <string name="knob_confirm_with">Confirmați cu %1$s</string>
     <string name="knob_connect_first">Conectați această aplicație pentru taf înainte de a-i aproba evenimentul.</string>
     <string name="knob_dial_could_not_read">Cadranul nu a putut fi citit: %1$s</string>
@@ -2037,6 +2038,7 @@
     <string name="knob_not_read_back">Modificarea s-a făcut, dar nu a putut fi recitită. Atingeți pentru a citi din nou cadranul.</string>
     <string name="knob_not_recorded">Conexiunea ascultă, dar cadranul nu a înregistrat-o încă. Aprobați din nou pentru a o înregistra.</string>
     <string name="knob_one_confirmation">O singură confirmare setează toate cele trei inele.</string>
+    <string name="knob_one_confirmation_every">O singură confirmare setează toate inelele.</string>
     <string name="knob_pause">Întrerupeți</string>
     <string name="knob_raise">Măriți</string>
     <string name="knob_reading_draft">Se citește cadranul schițat de Coach…</string>

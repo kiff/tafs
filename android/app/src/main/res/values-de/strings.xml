@@ -1945,6 +1945,7 @@
     <string name="knob_back_to_why">‹ Warum</string>
     <string name="knob_caption">Wann: was ihn startet. Was: was er der Reihe nach tut. Wohin: wohin das Ergebnis geht.</string>
     <string name="knob_change">Ändern</string>
+    <string name="knob_change_title">Eine Änderung an %1$s</string>
     <string name="knob_confirm_with">Mit %1$s bestätigen</string>
     <string name="knob_connect_first">Verbinde diese App für den taf, bevor du ihr Ereignis genehmigst.</string>
     <string name="knob_dial_could_not_read">Das Rad konnte nicht gelesen werden: %1$s</string>
@@ -1969,6 +1970,7 @@
     <string name="knob_not_read_back">Die Änderung wurde vorgenommen, konnte aber nicht zurückgelesen werden. Tippe, um das Rad erneut zu lesen.</string>
     <string name="knob_not_recorded">Die Verbindung hört zu, aber das Rad hat es noch nicht festgehalten. Genehmige erneut, um es festzuhalten.</string>
     <string name="knob_one_confirmation">Eine Bestätigung stellt alle drei Ringe ein.</string>
+    <string name="knob_one_confirmation_every">Eine Bestätigung stellt alle Ringe ein.</string>
     <string name="knob_pause">Pausieren</string>
     <string name="knob_raise">Erhöhen</string>
     <string name="knob_reading_draft">Das Rad, das Coach entworfen hat, wird gelesen…</string>

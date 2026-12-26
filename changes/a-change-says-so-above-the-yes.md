@@ -1,0 +1,1 @@
+- **A card that changes a taf you have says so in its heading,** "A change to {taf}", where it said "{taf} will work like this" as if the taf were new, and the line under a dial no longer counts three rings where it shows two: "One confirmation sets every ring." Each app draws them in its next version. ([docs/coach.md](../docs/coach.md))

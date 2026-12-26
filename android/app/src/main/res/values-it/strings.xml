@@ -1945,6 +1945,7 @@
     <string name="knob_back_to_why">‹ Perché</string>
     <string name="knob_caption">Quando lo avvia, Cosa fa in ordine, Dove va il risultato.</string>
     <string name="knob_change">Modifica</string>
+    <string name="knob_change_title">Una modifica a %1$s</string>
     <string name="knob_confirm_with">Conferma con %1$s</string>
     <string name="knob_connect_first">Collega questa app per il taf prima di approvarne l\'evento.</string>
     <string name="knob_dial_could_not_read">Non è stato possibile leggere il quadrante: %1$s</string>
@@ -1969,6 +1970,7 @@
     <string name="knob_not_read_back">La modifica è stata fatta ma non è stato possibile rileggerla. Tocca per rileggere il quadrante.</string>
     <string name="knob_not_recorded">Il collegamento è in ascolto, ma il quadrante non l\'ha ancora registrato. Approva di nuovo per registrarlo.</string>
     <string name="knob_one_confirmation">Una sola conferma imposta tutti e tre gli anelli.</string>
+    <string name="knob_one_confirmation_every">Una sola conferma imposta tutti gli anelli.</string>
     <string name="knob_pause">Metti in pausa</string>
     <string name="knob_raise">Aumenta</string>
     <string name="knob_reading_draft">Lettura del quadrante preparato da Coach…</string>

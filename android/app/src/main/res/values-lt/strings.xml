@@ -2079,6 +2079,7 @@
     <string name="knob_back_to_why">‹ Kodėl</string>
     <string name="knob_caption">Kada: kas jį paleidžia. Ką: ką jis daro iš eilės. Kur: kur patenka rezultatas.</string>
     <string name="knob_change">Keisti</string>
+    <string name="knob_change_title">Tafo %1$s pakeitimas</string>
     <string name="knob_confirm_with">Patvirtinti: %1$s</string>
     <string name="knob_connect_first">Prieš tvirtindami įvykį, prijunkite šią programėlę šiam taf.</string>
     <string name="knob_dial_could_not_read">Nepavyko nuskaityti ratuko: %1$s</string>
@@ -2105,6 +2106,7 @@
     <string name="knob_not_read_back">Pakeitimas atliktas, bet jo nepavyko nuskaityti. Palieskite, kad dar kartą nuskaitytumėte ratuką.</string>
     <string name="knob_not_recorded">Ryšys klausosi, bet ratukas to dar neįrašė. Patvirtinkite dar kartą, kad tai būtų įrašyta.</string>
     <string name="knob_one_confirmation">Vienas patvirtinimas nustato visus tris žiedus.</string>
+    <string name="knob_one_confirmation_every">Vienas patvirtinimas nustato visus žiedus.</string>
     <string name="knob_pause">Pristabdyti</string>
     <string name="knob_raise">Didinti</string>
     <string name="knob_reading_draft">Skaitomas Coach parengtas ratukas…</string>

@@ -1945,6 +1945,7 @@
     <string name="knob_back_to_why">‹ क्यों</string>
     <string name="knob_caption">कब शुरू होता है, क्या करता है क्रम से, नतीजा कहाँ जाता है।</string>
     <string name="knob_change">बदलें</string>
+    <string name="knob_change_title">%1$s में एक बदलाव</string>
     <string name="knob_confirm_with">%1$s से पुष्टि करें</string>
     <string name="knob_connect_first">इसका इवेंट मंज़ूर करने से पहले इस ऐप को taf के लिए जोड़ें।</string>
     <string name="knob_dial_could_not_read">डायल पढ़ा नहीं जा सका: %1$s</string>
@@ -1969,6 +1970,7 @@
     <string name="knob_not_read_back">बदलाव हो गया पर वापस पढ़ा नहीं जा सका। डायल फिर पढ़ने के लिए टैप करें।</string>
     <string name="knob_not_recorded">कनेक्शन सुन रहा है, पर डायल ने अभी इसे दर्ज नहीं किया। दर्ज करने के लिए फिर मंज़ूर करें।</string>
     <string name="knob_one_confirmation">एक पुष्टि तीनों घेरे तय करती है।</string>
+    <string name="knob_one_confirmation_every">एक पुष्टि सभी घेरे तय करती है।</string>
     <string name="knob_pause">थामें</string>
     <string name="knob_raise">बढ़ाएँ</string>
     <string name="knob_reading_draft">Coach का बनाया डायल पढ़ा जा रहा है…</string>

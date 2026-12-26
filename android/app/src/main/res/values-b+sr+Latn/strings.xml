@@ -2012,6 +2012,7 @@
     <string name="knob_back_to_why">‹ Zašto</string>
     <string name="knob_caption">Kad počinje, Šta radi redom, Kamo ide rezultat.</string>
     <string name="knob_change">Promenite</string>
+    <string name="knob_change_title">Promena tafa %1$s</string>
     <string name="knob_confirm_with">Potvrdite: %1$s</string>
     <string name="knob_connect_first">Povežite ovu aplikaciju za taf pre odobravanja njena događaja.</string>
     <string name="knob_dial_could_not_read">Brojčanik nije bilo moguće pročitati: %1$s</string>
@@ -2037,6 +2038,7 @@
     <string name="knob_not_read_back">Promena je napravljena, ali je nije bilo moguće pročitati natrag. Dodirnite da ponovo pročitate brojčanik.</string>
     <string name="knob_not_recorded">Veza osluškuje, ali je brojčanik još nije zabeležio. Odobrite ponovo da je zabeležite.</string>
     <string name="knob_one_confirmation">Jedna potvrda podešava sva tri prstena.</string>
+    <string name="knob_one_confirmation_every">Jedna potvrda podešava sve prstenove.</string>
     <string name="knob_pause">Pauzirajte</string>
     <string name="knob_raise">Povećajte</string>
     <string name="knob_reading_draft">Čitanje brojčanika koji je Coach skicirao…</string>

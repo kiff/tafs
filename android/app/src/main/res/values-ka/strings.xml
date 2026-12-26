@@ -1945,6 +1945,7 @@
     <string name="knob_back_to_why">‹ რატომ</string>
     <string name="knob_caption">როდის იწყებს, რას აკეთებს თანმიმდევრობით, სად მიდის შედეგი.</string>
     <string name="knob_change">შეცვლა</string>
+    <string name="knob_change_title">ცვლილება: %1$s</string>
     <string name="knob_confirm_with">დაადასტურეთ: %1$s</string>
     <string name="knob_connect_first">ჯერ დააკავშირეთ ეს აპი taf-ისთვის, სანამ მის მოვლენას დაამტკიცებთ.</string>
     <string name="knob_dial_could_not_read">ციფერბლატი ვერ წაიკითხა: %1$s</string>
@@ -1969,6 +1970,7 @@
     <string name="knob_not_read_back">ცვლილება შესრულდა, მაგრამ უკან ვერ წაიკითხა. შეეხეთ, რომ ციფერბლატი ხელახლა წაიკითხოთ.</string>
     <string name="knob_not_recorded">კავშირი უსმენს, მაგრამ ციფერბლატს ის ჯერ არ ჩაუწერია. დაამტკიცეთ ხელახლა ჩასაწერად.</string>
     <string name="knob_one_confirmation">ერთი დადასტურება სამივე რგოლს ადგენს.</string>
+    <string name="knob_one_confirmation_every">ერთი დადასტურება ყველა რგოლს ადგენს.</string>
     <string name="knob_pause">დააპაუზეთ</string>
     <string name="knob_raise">გაზრდა</string>
     <string name="knob_reading_draft">იკითხება ციფერბლატი, რომელიც Coach-მა შეადგინა…</string>

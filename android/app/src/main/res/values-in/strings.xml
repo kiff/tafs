@@ -1878,6 +1878,7 @@
     <string name="knob_back_to_why">‹ Mengapa</string>
     <string name="knob_caption">Kapan dimulai, Apa yang dilakukan berurutan, Ke mana hasil pergi.</string>
     <string name="knob_change">Ubah</string>
+    <string name="knob_change_title">Perubahan pada %1$s</string>
     <string name="knob_confirm_with">Konfirmasi dengan %1$s</string>
     <string name="knob_connect_first">Hubungkan aplikasi ini untuk taf sebelum menyetujui peristiwanya.</string>
     <string name="knob_dial_could_not_read">Dial tidak dapat dibaca: %1$s</string>
@@ -1901,6 +1902,7 @@
     <string name="knob_not_read_back">Perubahan dibuat tetapi tidak dapat dibaca kembali. Ketuk untuk membaca dial lagi.</string>
     <string name="knob_not_recorded">Koneksi mendengarkan, tetapi dial belum mencatatnya. Setujui lagi untuk mencatatnya.</string>
     <string name="knob_one_confirmation">Satu konfirmasi mengatur ketiga cincin.</string>
+    <string name="knob_one_confirmation_every">Satu konfirmasi mengatur semua cincin.</string>
     <string name="knob_pause">Jeda</string>
     <string name="knob_raise">Naikkan</string>
     <string name="knob_reading_draft">Membaca dial yang dirancang Coach…</string>
