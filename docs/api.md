@@ -810,7 +810,7 @@ KIFF's word on each such pay and says it once in the chat the pay was made in.
 - **What was paid:** beside a captured pay, KIFF's word may carry `paid` (`{amount, scale, currency, shop}`, the amount in
   the currency's smallest unit, passed on whole or not at all by kiff/agents). Then the captured and settled lines say it,
   in the chat alone: the sentence that sends to the Record for the amount gives the amount itself, "Amount: €2.50.", as
-  the language writes money (`Intl.NumberFormat`), and `{shop}` is KIFF's name for the shop, set apart in its own
+  the language writes money (`Intl.NumberFormat`, with KIFF's decimals for its currency, never the format's own), and `{shop}` is KIFF's name for the shop, set apart in its own
   direction (U+2068…U+2069) so that its punctuation stays with it in Arabic, Hebrew or Urdu (`paidLine`,
   `PAY_PAID_LINES`). With no `paid`, or one that isn't whole (an empty shop, a currency that isn't three capitals, an
   amount that isn't a whole count above nothing, more than four decimals), the line is as above. No other line names an

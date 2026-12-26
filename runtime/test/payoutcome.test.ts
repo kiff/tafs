@@ -507,6 +507,14 @@ describe("paidLine: what was paid, said in the person's language", () => {
     expect(paidLine("en", "captured", paid)).toBe("Bought: \u2068Test Pens\u2069 took the order, and the payment went through. Amount: €2.50.");
     expect(paidLine("de", "settled", paid)).toBe("Zahlung durchgegangen: \u2068Test Pens\u2069 hat sie erhalten. Betrag: 2,50\u00a0€.");
   });
+  it("says the sum paid with KIFF's decimals, never the format's own: forints, yen and dinars as KIFF counts them", () => {
+    const at = (amount: number, scale: number, currency: string) => paidLine("en", "captured", { amount, scale, currency, shop: "Test Pens" })!;
+    // KIFF counts forints in hundredths; the format would round them away (1,251).
+    expect(at(125050, 2, "HUF")).toContain("Amount: HUF\u00a01,250.50.");
+    expect(at(1250, 0, "JPY")).toContain("Amount: ¥1,250.");
+    expect(at(1250, 3, "KWD")).toContain("Amount: KWD\u00a01.250.");
+  });
+
   it("keeps a shop's full stop inside its isolate in Hebrew", () => {
     const line = paidLine("he", "captured", { ...paid, shop: "Pens & Co." })!;
     expect(line).toContain("\u2068Pens & Co.\u2069");

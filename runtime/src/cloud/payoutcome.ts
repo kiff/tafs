@@ -837,7 +837,9 @@ export function paidLine(lang: Lang, kind: "captured" | "settled", paid: Paid | 
   if (!shop || /[\p{Cc}\p{Cf}\u2028\u2029]/u.test(shop) || !/^[A-Z]{3}$/.test(paid.currency)) return undefined;
   let amount: string;
   try {
-    amount = new Intl.NumberFormat(lang, { style: "currency", currency: paid.currency }).format(paid.amount / 10 ** paid.scale);
+    // KIFF's decimals, never the format's own table: in sixteen currencies they differ, and the sum said would be rounded.
+    amount = new Intl.NumberFormat(lang, { style: "currency", currency: paid.currency, minimumFractionDigits: paid.scale, maximumFractionDigits: paid.scale })
+      .format(paid.amount / 10 ** paid.scale);
   } catch {
     return undefined;
   }
