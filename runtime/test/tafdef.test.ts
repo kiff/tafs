@@ -323,7 +323,7 @@ describe("a section of the kiff skill", () => {
     expect(byMeaning).toBeGreaterThan(byName);
     expect(flat).toContain("don't search for words: that finds only the words you typed, in the language you typed them, and never shows that there is nothing.");
     expect(flat).toContain("List what's in the place and time asked about, by what the app itself keeps (a date, a folder, who it's from), read on to the end of that list, and judge each one by reading it, in whatever language it's written.");
-    expect(flat).toContain('Say how many you read. If you read only some, say how many and since when, and never "none" of the rest.');
+    expect(flat).toContain('Say how many you read: a list that comes with its count has the number, and pages of it are added up. If you read only some, say how many and since when, and never "none" of the rest.');
   });
 
   // Chargebacks: a taf typed a dispute's id wrong, the app said there was no such dispute, and the taf left that dispute
