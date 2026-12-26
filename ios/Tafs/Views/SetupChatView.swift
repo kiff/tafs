@@ -1860,7 +1860,7 @@ struct SetupApproval: View {
     /// before the fingerprint. Nothing to answer.
     private func signedCardView(_ draft: KIFFClient.AgentDraft) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Eyebrow(text: draft.shownTitle)
+            CardHeadline(text: draft.shownTitle)
             ForEach(Array(draft.lines.enumerated()), id: \.offset) { _, line in
                 Text(line).scaledFont(12, design: .monospaced, relativeTo: .caption).foregroundColor(Theme.ink)
             }
@@ -1996,8 +1996,9 @@ struct SetupApproval: View {
                     // Its Cards, in KIFF's own lines, drawn whole as on any card that signs one (a phone line's number,
                     // price and callers' notice): what the fingerprint approves when no app is named.
                     // A job signed with it stands where KIFF puts it, in KIFF's own title, above its lines.
-                    if let draft = kiffDraft, draft.id == component.draft, draft.job != nil, let title = draft.kiffTitleShown {
-                        Eyebrow(text: title).accessibilityIdentifier("approval.no-app-job")
+                    if let draft = kiffDraft, draft.id == component.draft, draft.job != nil, !draft.jobUnshown {
+                        let title = draft.shownTitle
+                        CardHeadline(text: title).accessibilityIdentifier("approval.no-app-job")
                     }
                     if let draft = kiffDraft, draft.id == component.draft, let lines = SetupComponent.lines(draft) {
                         MayDoLinesView(lines: lines).accessibilityIdentifier("approval.no-app-lines")
@@ -2064,7 +2065,7 @@ struct SetupApproval: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("approval.card-next")
                     } else {
-                        Eyebrow(text: draft.shownTitle)
+                        CardHeadline(text: draft.shownTitle)
                     }
                     // With the person's picks, KIFF's preview of the draft: its "You said…" lines are what's drawn, and signed.
                     let picksKey = AppModel.kindPicksKey(draft)
@@ -2474,5 +2475,15 @@ struct OtherDeviceCard: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// What heads a card with Approve: KIFF's title, which quotes the taf's job, as written. Never in capitals, as an eyebrow is:
+/// the job is its person's own words.
+struct CardHeadline: View {
+    let text: String
+    var body: some View {
+        Text(verbatim: text).scaledFont(14, weight: .semibold, relativeTo: .subheadline).foregroundColor(Theme.ink)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }

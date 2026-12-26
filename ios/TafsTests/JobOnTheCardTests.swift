@@ -19,11 +19,15 @@ final class JobOnTheCardTests: XCTestCase {
         XCTAssertFalse(shown.jobUnshown, "the job is drawn: Approve stands")
 
         let untitled = try draft(#","job":"follow up on late parcels""#)
-        XCTAssertTrue(untitled.jobUnshown, "a job signed with no title of KIFF's to carry it: no Approve")
-        XCTAssertEqual(untitled.shownTitle, untitled.cardTitle, "the name alone is drawn, so the job would go unread")
+        XCTAssertFalse(untitled.jobUnshown, "no title of KIFF's: the job itself is drawn, so Approve stands (as Android)")
+        XCTAssertEqual(untitled.shownTitle, "\u{201C}follow up on late parcels\u{201D}", "the job alone, quoted, heads the card")
 
         let unseen = try draft(",\"job\":\"follow up\",\"card_title\":\"\\u200b\"")
-        XCTAssertTrue(unseen.jobUnshown, "a title of KIFF's that draws nothing is no title")
+        XCTAssertEqual(unseen.shownTitle, "\u{201C}follow up\u{201D}", "a title of KIFF's that draws nothing is no title: the job is drawn")
+        XCTAssertFalse(unseen.jobUnshown)
+
+        let nothing = try draft(",\"job\":\"\\u200b\"")
+        XCTAssertTrue(nothing.jobUnshown, "neither KIFF's title nor the job draws: no Approve")
 
         let before = try draft("")
         XCTAssertFalse(before.jobUnshown, "a draft from before the job, or with none, signs as it did")
@@ -34,14 +38,15 @@ final class JobOnTheCardTests: XCTestCase {
     func testEveryCardWithApproveDrawsIt() throws {
         let setup = try source("Tafs/Views/SetupChatView.swift")
         XCTAssertFalse(setup.contains("Eyebrow(text: draft.cardTitle)"), "no card with Approve makes its own title")
-        XCTAssertTrue(setup.contains("Eyebrow(text: draft.shownTitle)"), "it draws KIFF's")
+        XCTAssertTrue(setup.contains("CardHeadline(text: draft.shownTitle)"), "it draws KIFF's, never in capitals as an eyebrow is")
+        XCTAssertFalse(setup.contains("Eyebrow(text: draft.shownTitle)"), "the job is its person's words, as written")
         XCTAssertTrue(setup.contains("                                  || (draft?.jobUnshown ?? false))"),
                       "Approve waits where a job can't be drawn")
         XCTAssertTrue(setup.contains("if draft?.jobUnshown ?? false {") && setup.contains("} else if kiffDraft?.jobUnshown ?? false {"),
                       "and says why, on a card with an app and on one with none")
         XCTAssertTrue(try source("Tafs/Model/SetupComponent.swift").contains("              !draft.jobUnshown else { return nil }"),
                       "a taf with no app offers no Approve over a job it can't draw either")
-        XCTAssertTrue(setup.contains("if let draft = kiffDraft, draft.id == component.draft, draft.job != nil, let title = draft.kiffTitleShown {"),
+        XCTAssertTrue(setup.contains("if let draft = kiffDraft, draft.id == component.draft, draft.job != nil, !draft.jobUnshown {"),
                       "and draws KIFF's title, with the job, above its lines")
         let ask = try source("Tafs/Views/ComputerAskCard.swift")
         XCTAssertTrue(ask.contains("if draft.jobUnshown { return nil }"), "a computer's ask the same: no heading, no Approve")

@@ -1057,7 +1057,7 @@ struct ConnectApprovalSheet: View {
         // Connect then signs the key and this Card together, when tafs cloud asks for that.
         if let draft = cardDraft {
             VStack(alignment: .leading, spacing: 6) {
-                Eyebrow(text: sheet.cardTitle ?? draft.shownTitle)
+                CardHeadline(text: sheet.cardTitle ?? draft.shownTitle)
                 ForEach(Array(draft.lines.enumerated()), id: \.offset) { _, line in
                     Text(line).scaledFont(12, design: .monospaced, relativeTo: .caption).foregroundColor(Theme.ink)
                         .fixedSize(horizontal: false, vertical: true)

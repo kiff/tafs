@@ -1765,13 +1765,20 @@ final class KIFFClient {
             kiffCardTitle.map(KIFFMapping.visible).flatMap { KIFFMapping.showsNothing($0) ? nil : $0 }
         }
 
-        /// What heads a card with Approve: KIFF's own title, or before KIFF served one, the Card by its name.
-        var shownTitle: String { kiffTitleShown ?? cardTitle }
+        /// The job's own words as they draw, quoted: nil where there's no job, or none that shows.
+        private var jobShown: String? {
+            job.map { KIFFMapping.visible($0).trimmingCharacters(in: .whitespacesAndNewlines) }
+                .flatMap { $0.isEmpty || KIFFMapping.showsNothing($0) ? nil : "\u{201C}\($0)\u{201D}" }
+        }
 
-        /// A job is signed with this draft and KIFF's title, the one place it's drawn, can't be: no Approve, since nobody
-        /// signs words they couldn't read (design/the-job-on-the-card.md, as Windows).
+        /// What heads a card with Approve, never in capitals: KIFF's own title, which quotes the job; where it doesn't read, the
+        /// job alone, quoted (as Android); before KIFF served either, the Card by its name.
+        var shownTitle: String { kiffTitleShown ?? jobShown ?? cardTitle }
+
+        /// A job is signed with this draft and neither KIFF's title nor the job itself can be put before its person: no Approve,
+        /// since nobody signs words they couldn't read (design/the-job-on-the-card.md).
         var jobUnshown: Bool {
-            !(job ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && kiffTitleShown == nil
+            !(job ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && kiffTitleShown == nil && jobShown == nil
         }
     }
 
