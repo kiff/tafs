@@ -2750,17 +2750,18 @@ interface FirstLook { fault?: LookFault; holds?: string }
 /**
  * A new taf's first look: one read, through its own Card and without the model. No fault when its app answered, whatever
  * it answered: an empty list is a good answer. Otherwise why it isn't known to work: `refused`, its app's side answered with
- * an error; `misfit`, its app answered, and its check can't find its work in that; `gone`, the taf has no such read; or no look could be made. Tried again while the taf's tools can't be listed, as its first check is: its key may
- * only just have been claimed.
+ * an error; `misfit`, its app answered, and its check can't find its work in that; `gone`, the taf has no such read; or no look could be made. Tried again while the taf's tools can't be listed, as its first check is, and while none has
+ * this name: its key may only just have been claimed, and its tools come seconds after the yes that named them.
  */
 async function firstLook(tenant: string, id: string, look: Look, deps: Deps, tries = FIRST_CHECK_TRIES): Promise<FirstLook> {
   const wait = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   for (let i = 1; ; i++) {
     let r: Looked;
     try { r = await deps.agents.look(tenant, id, look); } catch (err) {
-      console.warn(JSON.stringify({ event: "first_look", taf: id, looked: false, error: errorKind(err) }));
       const code = err instanceof AgentsError ? err.code : undefined;
-      return { fault: code === "no_tool" ? { refused: false, gone: true, why: "it has no tool by that name" }
+      if (code === "no_tool" && i < tries) { await wait(FIRST_CHECK_WAIT_MS * i); continue; }
+      console.warn(JSON.stringify({ event: "first_look", taf: id, looked: false, error: errorKind(err) }));
+      return { fault: code === "no_tool" ? { refused: false, gone: true, why: "none of its tools has that name so far" }
         : code === "not_a_read" ? { refused: false, gone: true, why: "that tool isn't one that only reads" } : { refused: false, why: "it couldn't be made just now" } };
     }
     if (r.checked === false && i < tries) { await wait(FIRST_CHECK_WAIT_MS * i); continue; }

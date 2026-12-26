@@ -10150,7 +10150,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
   // Nobody's told a taf is ready before its own app answered it once (firstLook).
   it("looks once when a taf that waits is made, and tells Coach what kept it from being ready", async () => {
     const taf = { agent: "refunds-x", name: "Agenda", draft: "drf_s1", kickoff: "Sum up my day.", cron: "0 8 * * *", timed: true, look: { tool: "cal__list", arguments: { max: 1 } } };
-    const made = async (looked?: Looked[], over: Record<string, unknown> = {}) => {
+    const made = async (looked?: Array<Looked | Error>, over: Record<string, unknown> = {}) => {
       const { w, note, answer } = await paused({ type: "result", id: "done", text: "Ready.", tools: ["cal__list"], taf: { ...taf, ...over } });
       w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x", waits: true });
       w.agents.access.set("u_ana", { cards_manage: true });
@@ -10174,6 +10174,20 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(unmade.w.agents.looks.made).toHaveLength(2);
     expect(unmade.answer.check).toMatch(/couldn't be made: KIFF makes this one only once it's started\..*never that it's ready/);
     expect(unmade.kept).not.toHaveProperty("lookRefused");
+
+    // Seconds after the yes that named the tool, a name nobody has yet is waited for as well, and said as not there so far at the last.
+    const noTool = () => new AgentsError(409, "the look asks for cal__list, which none of the agent's connections has now", undefined, "no_tool");
+    const late = await made([noTool(), noTool(), { looked: true }]);
+    expect(late.w.agents.looks.made).toHaveLength(3);
+    expect(late.answer).toEqual({ taf_id: NEW, waits_for_start: true });
+    const never = await made([noTool(), noTool(), noTool(), noTool()]);
+    expect(never.w.agents.looks.made).toHaveLength(4);
+    expect(never.answer.check).toMatch(/couldn't be made: none of its tools has that name so far\. Say it hasn't been tried on its app yet, and never that it's ready/);
+    expect(never.kept).not.toHaveProperty("lookRefused");
+    // A tool that isn't a read stays one: said at once.
+    const writes = await made([new AgentsError(409, "cal__list isn't a read", undefined, "not_a_read")]);
+    expect(writes.w.agents.looks.made).toHaveLength(1);
+    expect(writes.answer.check).toMatch(/that tool isn't one that only reads/);
 
     // A checked taf's look is its check's read; a taf none of whose tools reads makes none.
     const checked = await made([], { timed: undefined, look: undefined, check: { tool: "cal__list", items: "", cursor: "updated", arguments: { q: "new" } } });
