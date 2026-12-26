@@ -1069,6 +1069,8 @@ first, then re-pointed: Coach says so and never copies it into a new version.
 
 A browser taf's Card says it opens pages on its sites and reads them, never that it only
 reads: opening a page can act on a site (`a-browser-taf@10`).
+Where Coach asks which sites, it asks for their web address: a shop said by its name alone took a second
+round of questions (`a-browser-taf@40`).
 Its Card names the tools by the names its grant's answer gave them (`browse_open_4vxj`),
 which KIFF requires, and its instructions open one page at a time, never several at once,
 in either browser; planque spaces the opens (`a-browser-taf@15`). From `a-browser-taf@16` the
