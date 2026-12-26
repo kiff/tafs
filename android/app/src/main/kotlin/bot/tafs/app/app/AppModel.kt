@@ -5462,16 +5462,31 @@ class AppModel(
       if (_state.value.setupDrafts[id]?.confirmed == true) continue
       loadDraft(id)
     }
-    // A card whose draft KIFF didn't give: read again while it waits, as for planque's grants (CARD_GRANT_READ_DELAYS), so a
-    // read that failed once doesn't leave the card on "Reading KIFF's words…" with Approve waiting until the chat is read again.
-    val unreadDrafts = draftsCardsWaitOn(_state.value.coachComponents, _state.value.setupDrafts.keys).filter { draftsFollowed.add(it) }
-    if (unreadDrafts.isNotEmpty()) scope.launch {
+    // A card's draft, read again while the card waits, whether this phone read it or not, as for planque's grants
+    // (CARD_GRANT_READ_DELAYS): a read that failed once doesn't leave the card on "Reading KIFF's words…", and a draft read before
+    // Coach had written all of it (its Card's lines, under the same id) is replaced by what KIFF holds now. On 26 Dec a money tool's
+    // card showed neither of its person's figures until the chat was opened again. Approve signs the version drawn (draft?.version).
+    val waitedDrafts = draftsCardsWaitOn(_state.value.coachComponents, emptySet()).filter { draftsFollowed.add(it) }
+    if (waitedDrafts.isNotEmpty()) scope.launch {
       for (wait in CARD_GRANT_READ_DELAYS) {
         delay(wait)
         if (generation != accountGeneration) return@launch
-        val still = draftsCardsWaitOn(_state.value.coachComponents, _state.value.setupDrafts.keys).filter { it in unreadDrafts }
+        val still = draftsCardsWaitOn(_state.value.coachComponents, emptySet())
+          .filter { it in waitedDrafts && _state.value.setupDrafts[it]?.confirmed != true }
         if (still.isEmpty()) return@launch
         still.forEach { loadDraft(it) }
+      }
+    }
+    // KIFF's words for a waiting card's connection, read again while they're missing and KIFF gave no reason: Approve waits on
+    // them, and on 26 Dec a card said "Reading KIFF's words for this connection…" for minutes, until the chat was opened again.
+    val waitedWords = profilesCardsWaitOn(_state.value).filter { profilesFollowed.add(it) }
+    if (waitedWords.isNotEmpty()) scope.launch {
+      for (wait in CARD_GRANT_READ_DELAYS) {
+        delay(wait)
+        if (generation != accountGeneration) return@launch
+        val still = profilesCardsWaitOn(_state.value).filter { it in waitedWords }
+        if (still.isEmpty()) return@launch
+        still.forEach(::readProfileWords)
       }
     }
   }
@@ -8805,8 +8820,11 @@ class AppModel(
     scope.launch { readThread(COACH_CHAT) }
   }
 
-  /** The drafts an open approval card names that KIFF didn't give yet, read again for once each. */
+  /** The drafts an open approval card names, each followed once: read again while its card waits. */
   private val draftsFollowed = mutableSetOf<String>()
+
+  /** The grants whose KIFF words an open approval card waits on, each followed once: read again while they're missing. */
+  private val profilesFollowed = mutableSetOf<String>()
 
   /** The versions tafs cloud said it made from an improvement, by taf and number, that the taf's Versions were read again for. */
   private val versionsRead = mutableSetOf<String>()
@@ -13867,6 +13885,20 @@ class AppModel(
         .filter { it.answer == null && it.component.type == "approval" }
         .mapNotNull { it.component.draft?.takeIf { d -> d.isNotEmpty() } }
         .filter { it !in read }
+        .toSet()
+
+    /**
+     * The grants whose KIFF words an unanswered approval card waits on ([AppState.profileWordsFor]): its connection has a profile,
+     * its words aren't read, and no reason was given for that ([AppState.profileWordsErrors], said on the card). Read again while so.
+     */
+    fun profilesCardsWaitOn(s: AppState): Set<String> =
+      s.coachComponents.asSequence()
+        .filter { it.answer == null && it.component.type == "approval" }
+        .mapNotNull { it.component.grant }
+        .filter { id ->
+          s.profileWordsErrors[id] == null &&
+            s.grants.firstOrNull { it.id == id }?.let { g -> g.request.profile != null && s.profileWordsFor(g) == null } == true
+        }
         .toSet()
 
     /** The stops of the run's own: it ends with no words for it. */

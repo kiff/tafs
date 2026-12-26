@@ -2245,10 +2245,13 @@ draws only those words and Its Card, never the connection's text again.
 phone's planque read proof (the device's key, no prompt) and `?can=tools_and_cards,key_and_cards,signs`, so tafs
 cloud marks each waiting approval card with `signs: {card, words?}` (read leniently: any other shape is no mark).
 - `card: true`: Its Card, KIFF's own lines, stays on screen until the fingerprint, connected or not, and
-  Approve waits until KIFF's draft is read. While it isn't, the draft is read again (as planque's grants are,
-  `CARD_GRANT_READ_DELAYS`: 3 s apart for a minute, then 10 s, ten minutes in all), and a read KIFF refused or
-  didn't answer says so on the card in KIFF's reason, with **Try again** (`AppModel.loadDraft`,
-  `AppState.draftErrors`, `coach.card_draft_not_read`). It used to stay on "Reading KIFF's words…".
+  Approve waits until KIFF's draft is read. While the card waits, its draft is read again, read before or not (as
+  planque's grants are, `CARD_GRANT_READ_DELAYS`: 3 s apart for a minute, then 10 s, ten minutes in all), so a draft
+  read before Coach had written all of it, under the same id, is replaced by what KIFF holds now, and Approve signs the
+  version drawn (`draft?.version`); on 26 Dec a money tool's card showed neither of its person's figures until the chat
+  was opened again (`AppModel.draftsCardsWaitOn`, `CoachStartTest`). A read KIFF refused or didn't answer says so on
+  the card in KIFF's reason, with **Try again** (`AppModel.loadDraft`, `AppState.draftErrors`,
+  `coach.card_draft_not_read`). It used to stay on "Reading KIFF's words…".
   A Card is drawn only in KIFF's lines (cardwords, in the reader's language), which word its limits, an opening ("May do
   what can't be undone") and a scope. The app never words a Card itself (`DraftCard.lines` is KIFF's alone), so a draft
   with a Card that has terms (grants or totals) and no line of KIFF's (a new Card, the terms in force it revises, or a
@@ -2268,7 +2271,9 @@ grant's profile digest (`AppState.profileWordsFor`). They're read when Coach's t
 card's at once, and again when a card is drawn, each time in the model's own scope (`AppModel.readProfileWords`), once
 per grant and profile. A card's own read used to be lost when the card was drawn again (two cards arriving in the same
 second, Coach's thread read while its run streams), and it said "Reading KIFF's words…" with Approve greyed until the
-card left the screen and came back (`ProfileWordsCardsTest`).
+card left the screen and came back (`ProfileWordsCardsTest`). While a waiting card's words are missing and KIFF gave no
+reason, they're read again on the same delays as a draft (`AppModel.profilesCardsWaitOn`, `CoachStartTest`): on 26 Dec a
+card said "Reading KIFF's words for this connection…" for minutes, until the chat was opened again.
 - No mark (a tafs cloud from before it): as before, Its Card once the grant is connected.
 
 **A sign-in wider than the job** (`wider: {words}`, docs/chat.md): when planque couldn't narrow an app's sign-in to
