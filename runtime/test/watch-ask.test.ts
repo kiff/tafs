@@ -178,6 +178,20 @@ describe("the watch's conversation", () => {
     expect(JSON.stringify(await w.tool("tafs_state", {}, "s_phone_chat"))).not.toContain("\"can\"");
   });
 
+  it("never offers a taf that the person oversees and can't give work to, in the list or by its name", async () => {
+    const { w, session } = await asked(), SEEN = "taf-5ee00000000000000000";
+    w.tafs.held.set(`${T}#${SEEN}`, { ...w.tafs.held.get(`${T}#${INBOX}`)!, id: SEEN, name: "Payroll", kiffAgent: "agent_seen" });
+    await w.agents.api.putAgent(T, SEEN, {} as never);
+    const kiff = w.deps.fetch!, may = { use: true, oversee: false, manage: false };
+    w.deps.fetch = (async (url: string, init?: RequestInit) => (String(url).endsWith("/v1/coach/act") && !JSON.parse(String(init?.body)).agent
+      ? new Response(JSON.stringify({ agents: { agent_cal: may, agent_inbox: may, agent_seen: { use: false, oversee: true, manage: false } } })) : kiff(url, init))) as typeof fetch;
+    const names = async (chat: string) => ((await w.tool("tafs_state", {}, chat)) as { tafs: Array<{ name: string }> }).tafs.map((t) => t.name);
+    expect(await names(session)).toEqual(["Calendar", "Inbox"]);
+    await expect(w.tool("tafs_state", { taf: "Payroll" }, session)).rejects.toThrow(/there is no taf "Payroll"/);
+    // On the phone it's in the list: there, Coach answers what the person asks about it.
+    expect(await names("s_phone_chat")).toContain("Payroll");
+  });
+
   // The list is cut at 32 KB by kiff/agents: a taf lost there was one that "none can do", with nothing saying so.
   it("says how many tafs a long list leaves out, and reads one of those by its name", async () => {
     const { w, session } = await asked();
