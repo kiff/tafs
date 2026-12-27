@@ -79,7 +79,7 @@ import { calendarOf, dateOf, eventsOf, localOf, MAX_DAYS, momentOf, plusDays, ti
 import { firesAt } from "./cron.js";
 
 /** A version's dial: its triggers, what a busy taf does, and where results go. */
-import { type AccountConnection, type HeldGuides, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, tafNameLine, tafsCountLine, handsOffIds, accountConnectionsAndChromes, grantTools, browserLine, noBrowserLine, purchaseLine, offersHostedBrowser, chromeLine, bankLine, tafPageSites, signInConnections, type SignInConnection, endRequest } from "./connections.js";
+import { type AccountConnection, type HeldGuides, accountConnections, answeredAgent, chatLeftAgents, sessionAgents, otherForm, requestedAgents, checkAppOf, signedOutApp, connectionAgents, connectionLines, documentConnections, type EndedConnections, endConnections, heldGuides, leftoverAgents, removedAgent, withConnections, ITEM_TOOLS_LINE, tafNameLine, changeLine, tafsCountLine, toldNoTools, handsOffIds, accountConnectionsAndChromes, grantTools, browserLine, noBrowserLine, purchaseLine, offersHostedBrowser, chromeLine, bankLine, tafPageSites, signInConnections, type SignInConnection, endRequest } from "./connections.js";
 import { maskedPath, normalHost, onSites, pageSiteRefused, earlierMailSite } from "./page-sites.js";
 import { maskedCodes } from "./page-codes.js";
 import { maskSecrets } from "./page-secrets.js";
@@ -108,7 +108,7 @@ import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { factsOf, tafSkillFiles, tafSkills } from "./taf-skills.js";
 import { servedTitles } from "./served-names.js";
 import { attachWhys, CHROME_OFFLINE, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalCode, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
-import { heldCount, replayHeld, type Unanswered, unansweredOf, unansweredWhy, unansweredWords, waitsForCredits, START_CODE } from "./doors/hold.js";
+import { heldCount, replayHeld, type Unanswered, unansweredOf, unansweredWhy, unansweredWords, waitsForCredits, waitsToStart, START_CODE } from "./doors/hold.js";
 import { plain, showsWords, UNSEEN, withoutMarks } from "./plain.js";
 import { actOnCase, caseRecords, knockRecords, type CaseStatus, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, openCasesOf, SIGNED_ACTIONS } from "./doors/cases.js";
 import { type ChatHandlingAccess, type Handling, handlingCountOf, HandlingCursorError, handlingFor, handlingOf, handlingPage } from "./handling.js";
@@ -9104,13 +9104,31 @@ async function chatTafs(me: KIFFIdentity, event: HTTPEvent, deps: Deps): Promise
 /**
  * What tafs cloud's own records tell a Coach chat, by what each line is of: how a purchase goes on the account, as KIFF's
  * answer about the person said it (purchaseLine), always there; how many delivery addresses are kept
- * (BUYING_LINES), and how many tafs this person may give work to (tafsCountLine), so a new taf can hand its result to one they name whether
- * or not Coach has its own tools. One that can't be read has no line, and Coach asks. One place for a start and a chat that goes on.
+ * (BUYING_LINES), how many tafs this person may give work to (tafsCountLine), so a new taf can hand its result to one they name whether
+ * or not Coach has its own tools, and how one of them is changed (changeLine). One that can't be read has no line, and Coach asks.
+ * One place for a start and a chat that goes on.
  */
-async function chatFacts(me: KIFFIdentity, deps: Deps, tafs: Promise<ChatTafs>): Promise<Record<string, string>> {
-  const [buying, named] = await Promise.all([buyingRead(deps, me.tenantID).then((b) => BUYING_LINES[b.addresses], () => undefined),
-    tafs.then((t) => tafsCountLine(t.takes.length), () => undefined)]);
-  return { purchase: purchaseLine(me.cardPays), ...(buying ? { buying } : {}), ...(named ? { tafs: named } : {}) };
+async function chatFacts(me: KIFFIdentity, coach: Taf, event: HTTPEvent, deps: Deps, tafs: Promise<ChatTafs>): Promise<Record<string, string>> {
+  const count = tafs.then((t) => t.takes.length, () => 0);
+  const [buying, many, reads] = await Promise.all([buyingRead(deps, me.tenantID).then((b) => BUYING_LINES[b.addresses], () => undefined),
+    count, coachReads(me, coach, event, deps, count)]);
+  const named = tafsCountLine(many);
+  return { purchase: purchaseLine(me.cardPays), ...(buying ? { buying } : {}), ...(named ? { tafs: named } : {}),
+    ...(named && reads !== undefined ? { change: changeLine(reads) } : {}) };
+}
+
+/**
+ * Whether Coach can read what a taf is told: KIFF has a Card in force for it that lets it call taf_check. Asked beside the
+ * chat's other reads. What a job's one yes gave it and KIFF hasn't carried out yet is carried out here, so the message that
+ * waits on it finds the tools there. Undefined with no taf to change, or when it can't be read: never said as either.
+ */
+async function coachReads(me: KIFFIdentity, coach: Taf, event: HTTPEvent, deps: Deps, tafs: Promise<number>): Promise<boolean | undefined> {
+  const token = bearer(event);
+  const cards = await cardsListed(token, deps.fetch, deps.kiffBase).catch((err: unknown) => { console.error(`coach reads a taf: unread, ${errorKind(err)}`); return undefined; });
+  if (!cards || !(await tafs)) return undefined;
+  if (cards.some((c) => c.active && c.holders.includes(coach.kiffAgent) && c.actions?.includes("taf_check"))) return true;
+  const signed = await coachToolsGoOn(token, me, deps);
+  return signed === "waits" ? undefined : signed === "done";
 }
 
 /**
@@ -9136,13 +9154,13 @@ export async function withFactsSaid(me: KIFFIdentity, session: string, text: str
  * A message in a Setup chat that goes on, before the lines every Coach message carries: the chat's own notes, then the
  * facts that changed.
  */
-async function continuedTurn(me: KIFFIdentity, session: string, text: string, event: HTTPEvent, deps: Deps): Promise<string> {
-  const [noted, facts] = await Promise.all([withChatNotes(me, session, text, deps), chatFacts(me, deps, chatTafs(me, event, deps))]);
+async function continuedTurn(me: KIFFIdentity, coach: Taf, session: string, text: string, event: HTTPEvent, deps: Deps): Promise<string> {
+  const [noted, facts] = await Promise.all([withChatNotes(me, session, text, deps), chatFacts(me, coach, event, deps, chatTafs(me, event, deps))]);
   return withFactsSaid(me, session, noted, facts, deps);
 }
 
 async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, event: HTTPEvent, lang: Lang, deps: Deps): Promise<string> {
-  if (at.session) return continuedTurn(me, at.session, text, event, deps);
+  if (at.session) return continuedTurn(me, taf, at.session, text, event, deps);
   // The apps name no session for the live chat: a message that goes on in it is no new chat, and reads
   // nothing more nor carries the start's lines. It goes on in that chat by name.
   if (at.live) {
@@ -9150,11 +9168,11 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
     if (live) {
       at.session = live;
       delete at.live;
-      return continuedTurn(me, live, text, event, deps);
+      return continuedTurn(me, taf, live, text, event, deps);
     }
   }
   const entry = entryOf(text);
-  const [{ state, held, itemsReady, facts }, live] = await Promise.all([setupStartReads(me, event, deps, text, entry),
+  const [{ state, held, itemsReady, facts }, live] = await Promise.all([setupStartReads(me, taf, event, deps, text, entry),
     // The skills at the versions Coach's live definition names: kiff/agents loads no other (asNamed).
     deps.agents.getAgent(me.tenantID, taf.id).catch(() => undefined),
     // Beside the start's reads, never after them: a chat's first words wait on none of it (#574).
@@ -9169,13 +9187,13 @@ async function coachStart(me: KIFFIdentity, taf: Taf, at: RunAt, text: string, e
 /**
  * What a Setup chat's start reads.
  */
-async function setupStartReads(me: KIFFIdentity, event: HTTPEvent, deps: Deps, text: string, entry: ReturnType<typeof entryOf>) {
+async function setupStartReads(me: KIFFIdentity, coach: Taf, event: HTTPEvent, deps: Deps, text: string, entry: ReturnType<typeof entryOf>) {
   const tafs = chatTafs(me, event, deps);
   const [state, held, itemsReady, facts] = await Promise.all([coachStartState(me, event, deps, text),
     entry === "door" ? { lines: [] as string[], guides: { guides: [], left: [] } as HeldGuides } : startConnections(me, event, deps, tafs),
     // Whether the account's item tools are ready, on tafs cloud's own read: only then is Coach told so (ITEM_TOOLS_LINE).
     itemsReadyFor(event, deps).catch(() => false),
-    chatFacts(me, deps, tafs)]);
+    chatFacts(me, coach, event, deps, tafs)]);
   return { state, held, itemsReady, facts };
 }
 
@@ -16541,14 +16559,18 @@ async function estimateRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps:
  * way (no permit, KIFF unreachable, any answer but a 200 with runs, a 404 from a KIFF without the route yet)
  * leaves its sources out: the line falls to our tests', or says it can't tell yet. The whole tool answers within
  * ESTIMATE_MS, or says there's no estimate this time: Coach then says nothing about cost. Never a figure from
- * anywhere else.
+ * anywhere else. No taf of that name, two of it, or one that isn't shared with them is no estimate either, and never a
+ * refusal: Coach takes one for the end of the whole job, and gave a change of hour back to its person (27 Dec).
  */
 async function estimateTool(args: Record<string, unknown>, call: CoachCall, deps: Deps): Promise<ToolAnswer> {
   const none: ToolAnswer = { estimate: false, say: "There's no estimate this time: say nothing about cost, and go on." };
   const now = deps.now?.() ?? new Date();
   const asked = str(args.lang).trim();
+  const noneFor = (why: "not_found" | "two_of_the_name" | "not_shared") => { console.log(JSON.stringify({ event: "taf_estimate_none", why })); return none; };
   try {
-    const taf = args.taf !== undefined && str(args.taf).trim() ? await coachTaf(call.tenant, args.taf, deps) : undefined;
+    const named = args.taf !== undefined && str(args.taf).trim() ? await tafsNamed(call.tenant, args.taf, deps) : undefined;
+    if (named && named.length !== 1) return noneFor(named.length ? "two_of_the_name" : "not_found");
+    const taf = named?.[0];
     const recipe = typeof args.recipe === "string" && args.recipe ? args.recipe : taf?.recipe;
     const out = await within((async () => {
       const permit = call.person?.permit;
@@ -16565,18 +16587,17 @@ async function estimateTool(args: Record<string, unknown>, call: CoachCall, deps
         testsFor(recipe, deps.coach),
       ]);
       if (may === undefined) return undefined;
-      if (may && taf && !may.use && !may.oversee && !may.manage) throw new ToolRefusal(`${taf.name} isn't shared with them`);
+      if (may && taf && !may.use && !may.oversee && !may.manage) return "not_shared" as const;
       return estimate({
         ...(taf && runs ? { own: ownOf(runs, taf, now), trial: trialsFromKIFF(runs) } : {}),
         tests, plan, now,
       }, kept);
     })(), ESTIMATE_MS);
     if (!out) return none;
+    if (out === "not_shared") return noneFor(out);
     return { estimate: true, source: out.source, words: out.words,
       say: "Say words as given, in your message right before the approval card. Never a figure of your own, and never a different one." };
   } catch (err) {
-    // A taf that isn't there, or isn't theirs, is Coach's to hear; anything else is no estimate this time.
-    if (err instanceof ToolRefusal) throw err;
     console.warn(`taf estimate: ${errorKind(err)}`);
     return none;
   }
@@ -17139,15 +17160,21 @@ const NAMED_IN_CHAT = "named: that taf's whole name stands in what was written t
   "you judge which taf they mean, and when two could be meant, ask which.";
 
 async function coachTaf(tenant: string, ref: unknown, deps: Deps): Promise<Taf> {
-  const want = str(ref).trim();
-  const tafs = (await deps.tafs.list(tenant)).filter((t) => !t.removing && t.job !== SETUP_JOB);
-  const byID = tafs.find((t) => t.id === want);
-  if (byID) return byID;
-  const key = nameKey(want), named = tafs.filter((t) => nameKey(t.name) === key);
+  const want = str(ref).trim(), named = await tafsNamed(tenant, ref, deps);
   if (!named.length) throw new ToolRefusal(`there is no taf "${want}" on this account: tafs_state lists them`);
   // Two tafs of one name: the first was taken, in silence.
   if (named.length > 1) throw new ToolRefusal(`${named.length} tafs on this account are called "${want}": tafs_state gives each one's id and what it does. Ask which one they mean unless this chat says it, then name it by its id`);
   return named[0]!;
+}
+
+/** The account's tafs that Coach's `ref` names: the one with that id, or every one of that name. */
+async function tafsNamed(tenant: string, ref: unknown, deps: Deps): Promise<Taf[]> {
+  const want = str(ref).trim();
+  const tafs = (await deps.tafs.list(tenant)).filter((t) => !t.removing && t.job !== SETUP_JOB);
+  const byID = tafs.find((t) => t.id === want);
+  if (byID) return [byID];
+  const key = nameKey(want);
+  return tafs.filter((t) => nameKey(t.name) === key);
 }
 
 /**
@@ -18172,6 +18199,8 @@ async function phoneLineRoute(event: HTTPEvent, step: "notice" | "claim", me: KI
     if (waitsForConsent(err)) throw new HTTPError(409, `${taf.name} is paused: AI use for its runs isn't allowed`, { code: "consent_needed" });
     throw err;
   }
+  // Read before the press is counted: a person KIFF says may not use this taf spends none.
+  const at = await granted(event, taf.kiffAgent, { requester: member(me), live: false, only: { tools: ["phone_number_claim"] } }, deps);
   // Once per proposal: a second press (a double tap, two devices) would ask the person twice and hold the month twice.
   // Keyed to the proposal's number and offer, so a line proposed again can be claimed again; and to its attempt, which
   // a run kiff/agents refused moves on, so that press can be made again with no new proposal.
@@ -18183,7 +18212,7 @@ async function phoneLineRoute(event: HTTPEvent, step: "notice" | "claim", me: KI
   // nothing was asked or held, and the next press may start one. A 5xx or a dropped connection may have started it
   // (startRun has no idempotency key): the once stays, so a run that exists is never started twice, and the proposal
   // lapsing (p.until) frees the number for a new one.
-  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, text, { requester: member(me), live: false, only: { tools: ["phone_number_claim"] } }).catch(async (err: unknown) => {
+  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, text, at).catch(async (err: unknown) => {
     if (err instanceof AgentsError && err.status < 500) await deps.coach!.put(`${claimKey}#attempt`, attempt + 1, new Date(p.until));
     throw err;
   }));
@@ -18540,12 +18569,12 @@ async function tellRunEnded(tenant: string, key: string, task: Task, r: Run, end
   if (setup && task.coachRun) {
     told = await deps.agents.steerRun(tenant, setup.id, task.coachRun, line).then(() => true, () => false);
   }
-  // Coach's turn had ended: the task's end starts its next turn in the same chat, so what it said it would do once the
-  // answer came back, it does, and the person sees it there. Not for a taf removed meanwhile, nor a pause (a hold is
+  // Coach's turn had ended: the task's end starts one more in the same chat, with no tool, so what Coach said it would
+  // tell once the answer came back, it tells, and the person sees it there. Not for a taf removed meanwhile, nor a pause (a hold is
   // the owner's to answer).
   if (!told && ended && setup && task.coachRun && task.person && taf && !taf.removing) {
     told = await goOnAfterTask(tenant, setup, task, r, line, deps).catch((err) => {
-      console.error(`go on ${task.coachRun}: ${errorKind(err)}`);
+      turnRefused("go_on", `go on ${task.coachRun}`, err);
       return false;
     });
   }
@@ -18563,24 +18592,44 @@ async function tellRunEnded(tenant: string, key: string, task: Task, r: Run, end
   return { taken: true };
 }
 
-/** How many turns tafs cloud starts in a row in one chat (goOnAfterTask), and over how long: a task's turn may hand over another. */
+/** How many turns tafs cloud starts in a row in one chat (goOnAfterTask), and over how long: one turn of the person's may hand over several tasks. */
 export const GO_ON_TURNS = 3;
 export const GO_ON_WINDOW_MS = 30 * 60_000;
 
 /**
- * Starts Coach's next turn in the chat that handed a task over, with the line of how it went: one Coach turn, on the
- * person's own AI consent while they're still on the account, at most GO_ON_TURNS in a row per chat in GO_ON_WINDOW_MS
- * (counted best effort: two ends at the same moment can each take the last turn). Once per run (its dedup key).
- * False when it starts nothing: the line then waits for the person's next message, as before.
+ * A turn of Coach's that tafs cloud starts by itself wasn't started. Waiting for the account's credits or for a halt to
+ * be lifted is how things stand; any other refusal is a fault of ours, logged by its name for the ops alarm
+ * (infra/review-halt-alarm.sh), with no account, person or words in it.
+ */
+function turnRefused(turn: "go_on" | "watch", what: string, err: unknown): void {
+  console.error(`${what}: ${errorKind(err)}`);
+  if (waitsToStart(err)) return;
+  const refused = err instanceof AgentsError ? err : undefined;
+  console.log(JSON.stringify({ event: "coach_turn_refused", turn, status: refused?.status ?? null, code: refused?.code ?? null }));
+}
+
+/** Whether tafs cloud may begin a turn for a person who isn't there: on their own AI consent, and never once they've left the account (consent.ts markGone). */
+async function mayBeginFor(tenant: string, person: string, deps: Deps): Promise<boolean> {
+  if (!deps.coach) return false;
+  if (deps.aiConsent && !(await aiConsentOf(deps.coach, tenant, person))) return false;
+  return !(await deps.coach.get(consentGoneKey(tenant, person)).catch(() => undefined));
+}
+
+/**
+ * Starts Coach's next turn in the chat that handed a task over, with the line of how it went: it tells the person and
+ * asks what they'd want next. The turn is tafs cloud's own and offered no tool at all (kiff/agents' no_tools), as the
+ * one that says a payment's end is: nobody is there to prove who it's for (a run grant is asked with the person's own
+ * sign-in), and what a taf read must set nothing going. Their next message begins a turn with Coach's tools.
+ * On the person's own AI consent while they're still on the account, at most GO_ON_TURNS in a row per chat in
+ * GO_ON_WINDOW_MS (counted best effort: two ends at the same moment can each take the last turn). Once per run (its
+ * dedup key). False when it starts nothing: the line then waits for the person's next message, as before.
  */
 async function goOnAfterTask(tenant: string, setup: Taf, task: Task, r: Run, line: string, deps: Deps): Promise<boolean> {
   if (!deps.coach || !task.coachRun || !task.person) return false;
   const coach = await deps.agents.getRun(tenant, setup.id, task.coachRun);
   // The person's own chat, never another's: the run that handed it over is theirs.
   if (!coach.session || coach.requester?.kind !== "member" || coach.requester.id !== task.person) return false;
-  if (deps.aiConsent && !(await aiConsentOf(deps.coach, tenant, task.person))) return false;
-  // A person who has left the account since (consent.ts markGone) is never started a turn for.
-  if (await deps.coach.get(consentGoneKey(tenant, task.person)).catch(() => undefined)) return false;
+  if (!(await mayBeginFor(tenant, task.person, deps))) return false;
   const now = deps.now?.() ?? new Date();
   const key = `${tenant}#coach-go-on#${coach.session}`;
   const kept = (await deps.coach.get(key)) as { n: number; until: string } | undefined;
@@ -18589,7 +18638,7 @@ async function goOnAfterTask(tenant: string, setup: Taf, task: Task, r: Run, lin
   const until = fresh ? new Date(fresh.until) : new Date(now.getTime() + GO_ON_WINDOW_MS);
   await deps.coach.put(key, { n: (fresh?.n ?? 0) + 1, until: until.toISOString() }, until);
   await deps.agents.startRun(tenant, setup.id, `${COACH_LINES}\n${line}\n${GO_ON}`,
-    { session: coach.session, requester: { kind: "member", id: task.person }, dedupKey: `go-on:${r.id}`, source: "go-on", ...(await deliveredTo(tenant, setup, deps)) }, undefined, coachNotify(tenant, deps));
+    { session: coach.session, noTools: true, dedupKey: `go-on:${r.id}`, source: "go-on" });
   return true;
 }
 
@@ -19463,13 +19512,29 @@ function openResult(r: Pick<Run, "requirements">): boolean {
 /** What an improvement result names: the taf it improves, and the version it describes. */
 interface ImprovedTaf { agent?: string; name?: string; owner_lang?: string; draft?: string; improves?: string; note?: string; notes?: string; how?: string; try?: string; summary?: string; disclose?: unknown; writes_for?: unknown; sources?: unknown; browse?: unknown; keep_both?: unknown; repoints?: unknown; withdraws?: unknown; cron?: unknown; once?: unknown; tools?: string[] }
 
-/** Said to Coach, never to the person (COACH_FIXES): this chat hasn't read what it would write anew, and where to read it. */
-const unreadSetup = (taf: Taf, t: SetupTexts) =>
+/**
+ * Said to Coach, never to the person (COACH_FIXES): this chat hasn't read what it would write anew, and where to read it.
+ * Where the change is made otherwise is said only in a chat that was told Coach can't read a taf from it (`noTools`).
+ */
+const unreadSetup = (taf: Taf, t: SetupTexts, noTools: boolean) =>
   `this chat hasn't read what ${taf.name} is told at version ${t.version}${t.live ? "" : " (not installed yet)"}, which a change builds on, so nothing was made. ` +
   `Read taf_check {taf: "${taf.id}"}: its setup holds ${t.how === undefined ? "notes" : "how and notes"} as they are. Then show the result again: change in that text only what the person asked for, ` +
   "keep every other line as it is, and leave out the one that doesn't change. For a figure or a tool alone, send neither. " +
-  "If its answer has no setup, or you don't have taf_check, tell them you can't change what this taf is told from here: they open the taf, press Improve and say it there. " +
-  "Write them the change in one sentence, ready to say, and never ask them for its instructions: they've never seen them.";
+  (noTools
+    ? "If its answer has no setup, or you don't have taf_check, tell them you can't change what this taf is told from here: they open the taf, press Improve and say it there. " +
+      "Write them the change in one sentence, ready to say, and never ask them for its instructions: they've never seen them."
+    : "If its answer has no setup, read it once more. Never ask them for its instructions: they've never seen them, and never hand them the change to make.");
+
+/** Whether this chat was told that Coach can't read a taf from it (toldNoTools). A chat that can't be read says nothing of it. */
+async function chatHasNoTools(tenant: string, session: string, deps: Deps): Promise<boolean> {
+  try {
+    const { events } = await deps.agents.session(tenant, session);
+    return toldNoTools(events.flatMap((e) => (e.kind === "owner_message" ? [str((e.body as { text?: unknown } | undefined)?.text)] : [])));
+  } catch (err) {
+    console.error(`what a chat was told of coach's tools: ${errorKind(err)}`);
+    return false;
+  }
+}
 
 /**
  * The version an improvement result hands over, made once per result for the person whose run it
@@ -19509,7 +19574,7 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
   const from = `${cardID}|${what}`;
   const told = want.repoints === undefined && taf.versionsFrom?.[from] === undefined ? await setupTexts(tenant, taf, deps) : undefined;
   const hasRead = !!told && !!await deps.coach?.get(setupReadKey(tenant, r.session, taf.id, told));
-  if (told && !hasRead && rewrites(want, told)) return sentBack(r.id, "setup_unread", unreadSetup(taf, told));
+  if (told && !hasRead && rewrites(want, told)) return sentBack(r.id, "setup_unread", unreadSetup(taf, told, await chatHasNoTools(tenant, r.session, deps)));
   // The tools it names are the taf's from now on, for a dial's check to read (Taf.tools).
   const named = (want.tools ?? []).filter((t) => typeof t === "string" && t);
   if (named.length) {
@@ -19975,8 +20040,9 @@ async function sentBefore(event: HTTPEvent, me: KIFFIdentity, taf: Taf, key: str
     if (found.steered) return { steered: kept?.steered ?? { run: found.id, session: found.session_id, unkept: true } };
     // A run no invocation took yet (the first send went away before it began) is handed on once more, by
     // kiff/agents' own answer to a request sent again: one run, never two.
-    const run = found.status === "PENDING"
-      ? await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, taf.job === SETUP_JOB ? owner : sent, { requester: member(me), dedupKey: key, source: APP_SOURCE }))
+    const again = found.status === "PENDING" ? await granted(event, taf.kiffAgent, { requester: member(me), dedupKey: key, source: APP_SOURCE }, deps) : undefined;
+    const run = again
+      ? await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, taf.job === SETUP_JOB ? owner : sent, again))
       : await agentsCall(() => deps.agents.getRun(me.tenantID, taf.id, found.id));
     return { run };
   }
@@ -21548,7 +21614,8 @@ async function watchCoachEnded(tenant: string, id: string, note: { run: string; 
 
 /**
  * The taf a watch request went to paused or ended: Coach's watch conversation writes it as one line, in a turn of
- * its own. If kiff/agents won't start that turn, the taf's own words, checked, are the line.
+ * tafs cloud's own offered no tool (goOnAfterTask says why). Where that turn may not begin, or kiff/agents won't start
+ * it, tafs cloud's own plain line for that end, checked, is the line.
  */
 async function watchTaskEnded(tenant: string, setup: Taf | undefined, task: Task, r: Run, line: string, said: string, deps: Deps): Promise<void> {
   if (!deps.coach || !task.ask) return;
@@ -21558,18 +21625,26 @@ async function watchTaskEnded(tenant: string, setup: Taf | undefined, task: Task
   const ref = newRef(tenant);
   // The note's own request isn't at hand here (it's claimed and told once): tafs cloud's public address names the route.
   const notify = watchNotify(undefined, ref, deps);
-  if (setup && ask.session && notify) {
+  // What this telling did, and never what the request says: an earlier end's turn (a pause's) may be at work still.
+  let begun = false;
+  if (setup && ask.session && notify && (await mayBeginFor(tenant, ask.person, deps))) {
     try {
-      await deps.agents.startRun(tenant, setup.id, line, { session: ask.session, requester: { kind: "member", id: ask.person } }, undefined, notify);
+      // Kept before the start: where this handling dies in between, the same end told again is the same turn (its dedup
+      // key), and that turn's own end still finds its request.
       await deps.coach.put(watchKeys.ref(tenant, ref), ask.id, new Date((deps.now?.() ?? new Date()).getTime() + ASK_KEPT_MS));
-      Object.assign(ask, { turn: "result", next });
-      await keepAsk(deps.coach, tenant, ask, deps.now?.() ?? new Date());
-      return;
+      await deps.agents.startRun(tenant, setup.id, line,
+        { session: ask.session, noTools: true, dedupKey: `watch:${textDigest(noteClaim(tenant, ask.id, r))}`, source: "watch" }, undefined, notify);
+      begun = true;
     } catch (err) {
-      console.error(`watch ask ${ask.id}: Coach's line not started: ${errorKind(err)}`);
+      turnRefused("watch", `watch ask ${ask.id}: Coach's line not started`, err);
     }
+    // Past the start, a request that couldn't be kept fails this telling, and the next one finds the same turn.
+    if (begun) return keepAsk(deps.coach, tenant, { ...ask, turn: "result", next }, deps.now?.() ?? new Date());
   }
   const own = checkedLine(said);
+  // Told here: the end of a turn that's still at work changes nothing after it, and a reply is taken.
+  delete ask.turn;
+  delete ask.next;
   Object.assign(ask, { state: next, ...(own ? { line: own } : {}) });
   await watchChanged(tenant, ask, deps);
 }

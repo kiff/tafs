@@ -1,0 +1,14 @@
+{
+  "about": "What tafs cloud sends kiff/agents to begin a turn of Coach's that nobody typed, once a run has ended: POST /v1/agents/{agent}/runs. It names nobody and offers no tool. kiff/agents' tests put the same requests to its server with a run grant required.",
+  "go_on": {
+    "query": "?as=service",
+    "body": { "input": "How it went.", "session_id": "s-coach", "no_tools": true, "dedup_key": "go-on:1", "source": "go-on", "background": true }
+  },
+  "watch": {
+    "query": "?as=service",
+    "body": {
+      "input": "How it went.", "session_id": "s-coach", "no_tools": true, "dedup_key": "watch:1", "source": "watch", "background": true,
+      "notify": { "url": "https://tafs.test/v1/runs/ended", "ref": "a-ref-of-the-watchs" }
+    }
+  }
+}

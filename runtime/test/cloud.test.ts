@@ -41,6 +41,7 @@ import { sealFor, testKeys } from "./sealed-claim-keys.js";
 import { stepWhyKey } from "../src/cloud/steps.js";
 import { connectsToday, servedToday } from "../src/cloud/recipes.js";
 import { boundWords, keptWordsIn, readWords } from "../src/cloud/own-words.js";
+import { changeLine } from "../src/cloud/connections.js";
 import { COACH_SKILLS } from "../src/coach-skills.js";
 
 const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"], approval_mode: "key" };
@@ -10655,7 +10656,8 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await ends(LIST);
     const next = t.w.agents.runs.find((r) => r.agent === COACH)!; // the newest
     expect(next.id).not.toBe(t.run);
-    expect(next).toMatchObject({ session: chat.session, requester: { kind: "member", id: "u_ana" } });
+    expect(next).toMatchObject({ session: chat.session, source: "go-on" });
+    expect(next.requester).toBeUndefined();
     const input = (t.w.agents.events.get(next.session)!.at(-1)!.body as { text: string }).text;
     expect(input).toContain(`its first run, on "${ON}", as its approval said] It finished. answer: ${JSON.stringify(LIST)} ${WHOLE_SAID}`);
     // An answer with no end is cut, and says so by its last mark.
@@ -14565,9 +14567,10 @@ describe("the account's connections a Coach conversation starts with", () => {
   // How many tafs this person may give work to, and no name (23 Dec: names before a person's words turned Coach's language).
   // How a purchase goes, always said, whether or not planque is read.
   const PURCHASE_ASKS = "A purchase from a shop (from KIFF): each asks the owner, whatever figure they give; none on this account goes by itself.";
-  const TAFS_SEEN = "This person can give work to 3 tafs (from tafs cloud). To hand a new taf's result to one, name it in hands_off as the person names it. " +
-    "To change what one of them is told, read it first: taf_check's setup, or what this chat opened with. " +
-    "With neither (taf_check may not be among your tools), say so in your first answer: you can't change that from here, so they open the taf, press Improve and say it there. " +
+  const TAFS_SEEN = "This person can give work to 3 tafs (from tafs cloud). To hand a new taf's result to one, name it in hands_off as the person names it." +
+    // No Card of KIFF's lets Coach read a taf here: where a change is made instead.
+    "\nTo change what one of this person's tafs is told, you need what this chat opened with: taf_check isn't among your tools yet (from KIFF). " +
+    "Without it, say so in your first answer: you can't change that from here, so they open the taf, press Improve and say it there. " +
     "Write them the change in one sentence, ready to say. Never ask them for its instructions: they've never seen them. A figure or a tool alone needs no read.";
   const setUp = () => {
     const w = world();
@@ -14760,6 +14763,68 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(await said(session)).toContain("This person can give work to 1 taf (from tafs cloud).");
     expect(await said(session)).not.toMatch(/Billing|Payroll|Leaving|taf-nn0/);
     expect(ownerWords(await said(session))).toBe("hand it to billing");
+  });
+
+  // 27 Dec, in production: a Coach with its tools was told that it may lack them, and gave a change back as homework.
+  describe("how a taf that's there is changed is said by what KIFF lets Coach do", () => {
+    const CHECKS = (o: object = {}) => ({ id: "coach-checks", subject: "setup-acme", active: true, grants: [{ action: "tafs_state" }, { action: "taf_check" }], ...o });
+    const HOME = "press Improve and say it there", HERE = "read taf_check's setup first";
+    const chat = async (ready: (w: World) => void = () => undefined) => {
+      const w = setUp();
+      await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+      ready(w);
+      const deps = { ...planque(w, () => new Response(JSON.stringify({ connections }), { status: 200 })), coach: memoryCoach(() => w.now) };
+      let session: string | undefined;
+      const say = async (text: string) => {
+        ({ session } = await send(deps, `/v1/tafs/${COACH}/messages`, session ? { text, session } : { text, new_chat: true }));
+        return ((await w.agents.api.session("t_acme", session)).events.filter((e) => e.kind === "owner_message").map((e) => (e.body as { text?: string }).text ?? "")).at(-1)!;
+      };
+      return { w, say };
+    };
+
+    it("with a Card in force for taf_check, Coach reads it and changes it: no word of Improve, at the start or later", async () => {
+      const { w, say } = await chat((x) => { x.account.mandates = [CHECKS()] as never; });
+      const first = await say("run Rae at 9 instead of 8");
+      expect(first).toContain(HERE);
+      expect(first).not.toContain("Improve");
+      // Said again only once it changes: the Card taken back, then given again.
+      await say("yes");
+      expect(await say("go on")).not.toContain("taf_check");
+      w.account.mandates = [CHECKS({ active: false })] as never;
+      expect(await say("and on Fridays")).toContain(HOME);
+      w.account.mandates = [CHECKS()] as never;
+      const again = await say("now?");
+      expect(again).toContain(HERE);
+      expect(again).not.toContain("Improve");
+      expect(ownerWords(again)).toBe("now?");
+    });
+
+    it("with none, or another agent's, it says where the change is made", async () => {
+      for (const mandates of [[], [CHECKS({ subject: "bo" })], [CHECKS({ grants: [{ action: "taf_estimate" }] })]]) {
+        const said = await (await chat((x) => { x.account.mandates = mandates as never; })).say("run Rae at 9 instead of 8");
+        expect(said).toContain(HOME);
+        expect(said).not.toContain(HERE);
+      }
+    });
+
+    it("what a job's yes gave and KIFF hasn't carried out is carried out first, and nobody is sent elsewhere for it", async () => {
+      const { w, say } = await chat((x) => { x.account.coachSigned = ["taf_check"]; });
+      expect(await say("run Rae at 9 instead of 8")).toContain(HERE);
+      expect(w.account.coachSent).toEqual([{}]);
+    });
+
+    it("says neither where KIFF can't say, still counts the tafs, and says it on the message after", async () => {
+      // KIFF doesn't answer about the Cards; then about what the yes gave.
+      for (const down of [(x: World) => { x.account.status = 503; }, (x: World) => { x.account.coachGivenStatus = 503; }]) {
+        const { w, say } = await chat(down);
+        const first = await say("run Rae at 9 instead of 8");
+        expect(first).toContain("This person can give work to 3 tafs");
+        expect(first).not.toMatch(/taf_check|Improve/);
+        delete w.account.status; delete w.account.coachGivenStatus;
+        w.account.mandates = [CHECKS()] as never;
+        expect(await say("so?")).toContain(HERE);
+      }
+    });
   });
 
   it("puts the account's Stripe sign-in first, naming Chargebacks, read with the person's session", async () => {
@@ -17774,8 +17839,10 @@ describe("Coach's improve builds on the newest version", () => {
       expect(failed).toContain(`taf_check {taf: "${RAE}"}`);
       expect(failed).toContain("at version 2 (not installed yet)");
       expect(failed).not.toContain("Kiff Agents OÜ");
-      expect(failed).toContain("they open the taf, press Improve and say it there");
-      expect(failed).toContain("never ask them for its instructions");
+      // Coach has its tools as far as this chat says: read again, and nothing given back to the person to do.
+      expect(failed).toContain("read it once more");
+      expect(failed).toContain("Never ask them for its instructions");
+      expect(failed).not.toContain("Improve");
       expect((await read()).setup).toEqual({ version: 2, live: false, notes: NEWEST });
       result(REWRITTEN);
       await note();
@@ -17784,6 +17851,22 @@ describe("Coach's improve builds on the newest version", () => {
       expect(w.tafs.held.get(`t_acme#${RAE}`)?.rewords).toEqual([v.n]);
       expect(await said(v.n)).toBe("Says who sent each one. Everything else stays the same. Its instructions change in this version. Its hours stay as they are now.");
       expect(await said(v.n, "de")).toBe("Says who sent each one. Everything else stays the same. In dieser Version ändern sich seine Anweisungen. Seine Zeiten bleiben, wie sie jetzt sind.");
+    });
+
+    it("says where the change is made only in a chat that was told Coach has no such tool, by what it was told last", async () => {
+      const { w, run, result, note, answer } = await withNewer();
+      const told = (...lines: string[]) => w.agents.events.set(run.session, lines.map((line, i) => ({ session: run.session, run: run.id, seq: i + 1, time: w.now.toISOString(),
+        kind: "owner_message", body: { text: `[tafs coach lines]\n${line}\nThe owner says: at 9, not at 8` } })) as never);
+      told(changeLine(false));
+      result(REWRITTEN);
+      await note();
+      expect(answer()!.answer.failed).toContain("they open the taf, press Improve and say it there");
+      expect(answer()!.answer.failed).toContain("never ask them for its instructions");
+      told(changeLine(false), changeLine(true));
+      result(REWRITTEN);
+      await note();
+      expect(answer()!.answer.failed).toContain("read it once more");
+      expect(answer()!.answer.failed).not.toContain("Improve");
     });
 
     // 24 December, in production: a person named "Mails à répondre du soir", and its neighbour "Mails à répondre ce soir" was

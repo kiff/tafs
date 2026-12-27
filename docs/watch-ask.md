@@ -18,8 +18,8 @@ relay are in [watch-wear.md](watch-wear.md).
 4. **Coach** reads the tafs (`tafs_state`) with what each **can** do: its own words and the tools it holds. It hands the
    request to the one taf that can do it (`taf_task`), or, when none can or more than one could, hands it to none and
    says so in one sentence.
-5. **The taf's run** pauses (a call held for the owner) or ends, and Coach's watch conversation gets one more turn to say how
-   it went in one line.
+5. **The taf's run** pauses (a call held for the owner) or ends, and Coach's watch conversation gets one more turn, offered
+   no tool, to say how it went in one line. Where that turn may not begin or is refused, tafs cloud's own line says how it ended.
 6. **tafs cloud checks the line** and keeps it on the request. Each change of state is a background push to the person's
    phones, Android and iPhone, with the request's id alone; the relay reads the request and passes it to the watch.
 

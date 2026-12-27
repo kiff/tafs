@@ -12,9 +12,10 @@ const ID = "0b6f1d3e-8f42-4c1a-9a57-3d2e8b1c7f00";
 const NOTES = "t_acme#coach-notes#u_ana";
 
 function kiff(byToken: Record<string, object>) {
-  return (async (_url: string, init?: RequestInit) => {
+  return (async (url: string, init?: RequestInit) => {
     const token = String((init?.headers as Record<string, string>).authorization).replace("Bearer ", "");
     const me = byToken[token];
+    if (me && String(url).endsWith("/v1/me/run-grants")) return new Response(JSON.stringify({ grant: `krg_${(me as { subject: string }).subject}` }), { status: 200 });
     return me ? new Response(JSON.stringify(me), { status: 200 }) : new Response("{}", { status: 401 });
   }) as typeof fetch;
 }
@@ -358,6 +359,8 @@ describe("Coach's message sent again while its run is still PENDING", () => {
   // never equals the words alone: a resend is told apart by tafs cloud's own record, and never refused by the digest.
   it("is handed on as the same run, once, and Coach's line goes only with the first", async () => {
     const w = await world();
+    // As kiff/agents has it wherever people are: handing it on is the person's by their own run grant.
+    w.agents.grants.required = true;
     const first = await send(w, COACH, { text: "Set up refunds", client_message_id: ID });
     expect(first.status).toBe(200);
     const run = w.agents.runs.find((r) => r.id === first.body.run)!;
