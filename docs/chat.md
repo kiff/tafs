@@ -566,6 +566,14 @@ Without `hold`, nothing changes for an older app:
 - the app keeps its own queue, as before.
 
 **What the app shows (Android):** it sends `hold: true` on every steer, and never resends.
+- **Taken by the run, not read yet:** the thread's `untaken` stands, dimmed as the person's
+  own, until the run reads it; the message's pending copy is had there, so it's never shown
+  twice (one copy for each, by its words, as iOS's merge does). Under
+  it: "Coach reads this at its next step", the taf's own ("Refunds reads this at its next
+  step", or "It reads this…" with no name), or "…when it carries on" while the run's
+  `status` is `PAUSED`. Once the run is over (`COMPLETED`, `ERROR` or `CANCELLED`) it isn't
+  drawn there any more, as on iOS. A message just sent stays at the top of the chat through
+  it, as any other.
 - **A `202`:** the message's pending copy goes. The thread shows it as sent, or as what waits:
   `held`'s words, dimmed as the person's own, with "Waits until it's done, then goes as your
   next message" under them.
@@ -933,7 +941,7 @@ what Coach put there: "Start Bo?", its version, **Start** and **Not now**, in th
   anywhere before that leaves it waiting, so the same tap does it again, and one run is fired, never two. When KIFF
   refuses or doesn't know the taf, or anything on the way fails, it keeps waiting and the tap is 502 `start_failed`, with
   `words`. KIFF's own "this person may not" is 403 `manage_needed`.
-- **Coach hears when that first run ends,** in the chat where it was started, so it can say how it went. When no run
+- **Coach hears when that first run ends,** in the chat where it was started, with its whole answer (4,000 characters at most), so it can say how it went. When no run
   began (nothing new to read, or it couldn't be fired), Coach is told that with the person's next message. A later run,
   after a first check that found nothing, isn't announced: its result is in the taf's own chat.
 - **"Start it", typed or said, starts nothing:** Coach shows the card.

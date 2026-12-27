@@ -28,7 +28,7 @@
  */
 import { type MoneyMark, moneyAround } from "./currency.js";
 import type { ApprovalGrant } from "./approval.js";
-import { BUYS_WINDOW, cardRulesOf, type CardRule, inCardShape, marksOn, type RuleLimit, type RuleMark, withMarks } from "./agreed-rules.js";
+import { BUYS_WINDOW, cardRulesOf, type CardRule, inCardShape, marksOn, type RuleLimit, type RuleMark, theirWords, withMarks } from "./agreed-rules.js";
 import { HIDDEN } from "./brand.js";
 import { CARD_WINDOWS, defaultMeasure, isHoldExpiry, KIFF_GUARD, ON_EXCEED, ON_EXCEED_OWNER, QUANTITY } from "./card-grammar.js";
 import { type Way, WAYS } from "./buy-route.js";
@@ -336,7 +336,23 @@ function figuresOnCard(card: Record<string, unknown>): Array<{ quantity: string;
  * reader of a notice takes it from here first (what the apps are served, what Approve checks), so all of them read one text.
  */
 export function withSuggestions(body: Record<string, unknown>, events: readonly Event[], shown?: Event): Record<string, unknown> {
-  return suggestionsOn(body, events, shown).body;
+  return body.type === "approval" ? withWhoseHour(body, events, shown) : suggestionsOn(body, events, shown).body;
+}
+
+/**
+ * An approval that says when its new taf works (`once` or `cron`), or that it works as soon as it's set up (`at_setup`), with
+ * each of the two marked as Coach's (`suggested`) unless the words Coach says it's from (`asked`) stand in what the person
+ * typed. The quote itself is Coach's to give and no app's to draw.
+ */
+function withWhoseHour(body: Record<string, unknown>, events: readonly Event[], shown?: Event): Record<string, unknown> {
+  const timed = typeof body.once === "string" || typeof body.cron === "string";
+  const now = body.at_setup as Record<string, unknown> | undefined;
+  if (!timed && now?.runs !== true) return body;
+  const order = drawn(events);
+  const { typed } = figuresGiven(shown ? order.slice(0, order.indexOf(shown)) : order);
+  const whose = ({ asked, suggested, ...said }: Record<string, unknown>) =>
+    suggested !== true && typeof asked === "string" && theirWords(asked, typed) !== undefined ? said : { ...said, suggested: true };
+  return { ...(timed ? whose(body) : body), ...(now?.runs === true ? { at_setup: whose(now) } : {}) };
 }
 
 /** withSuggestions, and with rules in KIFF's shape what KIFF is told of whose idea each was. */

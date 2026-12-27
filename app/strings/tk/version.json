@@ -3,6 +3,7 @@
   "version.brings_new_card": "täze Card getirýär",
   "version.cant_any_more": "Taf-yňyz muny indi edip bilmeýär.",
   "version.cant_go_live": "{n} wersiýa häzir işjeň bolup bilmeýär. {why}",
+  "version.card_comes_next": "Bu wersiýanyň Card-y soňra gelýär: rugsat berýän zatlary bilen, aýratyn tassyklamak üçin.",
   "version.card_not_read": "Bu wersiýanyň Card-y okalyp bilinmedi. {why}",
   "version.card_note.issues": "Ol çalşylýarka taf-yňyz işlemeýär. Bir gezek tassyklamak bu Card-lary KIFF-de berýär, soňra bu wersiýa işjeň bolýar.",
   "version.card_note.issues_biometry": "Ol çalşylýarka taf-yňyz işlemeýär. {biometry} bilen bir gezek tassyklamak bu Card-lary KIFF-de berýär, soňra bu wersiýa işjeň bolýar.",

@@ -119,7 +119,7 @@ describe("phone_connect's steps", () => {
   });
 });
 
-function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean; inForceFor?: string; inForceID?: string; inactive?: boolean; consent?: boolean; found?: string[] } = {}) {
+function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean; inForceFor?: string; inForceID?: string; inactive?: boolean; consent?: boolean; found?: string[]; unshared?: boolean } = {}) {
   const l = lines(opts.found);
   const tafs = memoryTafs();
   tafs.held.set(`t_desk#${TAF}`, { id: TAF, name: "Desk", job: "custom", kiffAgent: "agt_desk", nameClaim: "c", created: "2026-12-15T09:00:00Z" } as Taf);
@@ -135,6 +135,9 @@ function world(opts: { phone?: boolean; connected?: boolean; inForce?: boolean; 
     if (u.endsWith("/v1/me/access")) {
       const manage = (me as { manage?: boolean }).manage ?? (me as { capabilities: string[] }).capabilities.includes("cards.manage");
       return new Response(JSON.stringify({ agents: { agt_desk: { use: true, oversee: false, manage } } }), { status: 200 });
+    }
+    if (u.endsWith("/v1/me/run-grants")) {
+      return opts.unshared ? new Response(JSON.stringify({ error: "no_access" }), { status: 403 }) : new Response(JSON.stringify({ grant: `krg_${(me as { subject: string }).subject}` }), { status: 200 });
     }
     if (u.endsWith("/v1/connections")) {
       return new Response(JSON.stringify({ connections: opts.connected ? [{ name: "phone_number_claim", url: RELAY }, { name: "phone_number_release", url: RELAY }] : [] }), { status: 200 });
@@ -253,6 +256,8 @@ describe("POST /v1/tafs/{id}/phone/notice | claim", () => {
 
   it("with both, starts the taf's run that claims the Card's number, offered that one tool alone; Connect isn't called here", async () => {
     const w = world({ connected: true, inForce: true });
+    // As kiff/agents has it wherever people are: the run is the person's by their own run grant, never by a name alone.
+    w.agents.grants.required = true;
     await w.propose();
     await w.call("POST", `/v1/tafs/${TAF}/phone/notice`);
     const r = await w.call("POST", `/v1/tafs/${TAF}/phone/claim`);
@@ -325,6 +330,18 @@ describe("POST /v1/tafs/{id}/phone/notice | claim", () => {
     expect(again.status, JSON.stringify(again.body)).toBe(200);
     // And once started, a further press is the same 409 as before.
     expect((await w.call("POST", `/v1/tafs/${TAF}/phone/claim`)).body.code).toBe("phone_claim_started");
+  });
+
+  it("spends no press of a person KIFF says may not use the taf", async () => {
+    const opts: Parameters<typeof world>[0] = { connected: true, inForce: true, unshared: true };
+    const w = world(opts);
+    w.agents.grants.required = true;
+    await w.propose();
+    await w.call("POST", `/v1/tafs/${TAF}/phone/notice`);
+    expect((await w.call("POST", `/v1/tafs/${TAF}/phone/claim`)).status).toBe(403);
+    expect(w.agents.calls.filter((c) => c.startsWith("startRun"))).toEqual([]);
+    opts!.unshared = false;
+    expect((await w.call("POST", `/v1/tafs/${TAF}/phone/claim`)).status).toBe(200);
   });
 
   it("keeps the once when kiff/agents didn't answer: its run may have started, so a second press starts none", async () => {

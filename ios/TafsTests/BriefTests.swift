@@ -78,6 +78,9 @@ final class BriefTests: XCTestCase {
         await model.useSession("kiff_dev_x")
         XCTAssertNotNil(model.brief, "read with the sign-in's refresh")
         XCTAssertTrue(StubProtocol.sent.contains { $0.url?.path == "/v1/brief" })
+        // This app lists the questions that ran out in Needs you, so the brief is asked as Home is, and counts them in its last line.
+        XCTAssertTrue(StubProtocol.sent.contains { $0.url?.path == "/v1/brief" && $0.url?.query?.hasPrefix("can=ran_out") == true },
+                      "the brief asks with can=ran_out")
         StubProtocol.responses["GET /v1/brief"] = (404, #"{"error":"not found"}"#)
         await model.refresh()
         XCTAssertNil(model.brief, "and dropped when tafs cloud stops serving it")
@@ -169,6 +172,12 @@ final class BriefTests: XCTestCase {
         XCTAssertEqual(AppModel.needsYouBeyondBrief(items: ["hold:ce_1", "step:h1"], others: 0, brief: brief), 0, "the brief shows it all")
         XCTAssertEqual(AppModel.needsYouBeyondBrief(items: ["hold:ce_1"], others: 2, brief: brief), 2, "what the brief can't carry counts")
         XCTAssertEqual(AppModel.needsYouBeyondBrief(items: ["step:ce_1"], others: 0, brief: brief), 1, "matched by kind too")
+        // With tafs cloud's count, the line is that count less what the brief shows of it: 25 waiting, two of them in the brief,
+        // says 23, though the app itself lists only three kinds of them.
+        XCTAssertEqual(AppModel.needsYouBeyondBrief(total: 25, items: ["hold:ce_1", "step:h1", "hold:ce_9"], others: 0, brief: brief), 23,
+                       "tafs cloud's count, less what the brief shows")
+        XCTAssertEqual(AppModel.needsYouBeyondBrief(total: 2, items: ["hold:ce_1", "step:h1"], others: 0, brief: brief), 0, "the brief shows it all")
+        XCTAssertEqual(AppModel.needsYouBeyondBrief(total: 0, items: ["hold:ce_1", "step:h1"], others: 0, brief: brief), 0, "never under nothing")
     }
 
     func testLaterMovesItOnlyOnceTafsCloudHas() async throws {

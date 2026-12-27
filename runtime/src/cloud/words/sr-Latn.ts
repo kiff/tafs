@@ -135,6 +135,7 @@ export const srLatn: Partial<Words> = {
   act_end: "Ništa starije u ovom prikazu",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "Ono što se od vas traži da odobrite promenilo se otkad je prikazano. Ništa nije odobreno. Pročitajte ponovo, pa odobrite.",
+  approval_time_passed: "Dan i sat na ovoj kartici su prošli. Ništa nije odobreno. Coach će vas pitati za drugi termin.",
   approval_words_unread: "KIFF-ove reči za ovu vezu još nisu pročitane. Pročitajte ponovo, pa odobrite.",
   approval_already: "Već odobreno",
   approval_gone: "Ovaj zahtev više nije otvoren, pa ovde nema šta da se odobri. Ako ga još želite, zamolite Coacha ponovo.",
@@ -166,6 +167,10 @@ export const srLatn: Partial<Words> = {
   approval_browse_act_opens: (tool: string) => `Ovaj Card ne bi rekao da vas „${tool}“ pita na telefonu pre svakog popunjavanja ili klika, kao što to radi KIFF. Ništa nije odobreno. Coach ga ponovo sastavlja.`,
   approval_no_card: "Ovaj nacrt Card-a nema nijedan Card, pa ne obuhvata nijedan alat taf-a. Ništa nije odobreno. Coach ga ponovo sastavlja.",
   approval_card_unworded: "KIFF ne može da izrazi rečima sve što je u ovom Card-u, da biste pročitali i složili se. Ništa nije odobreno. Coach ga ponovo sastavlja.",
+  approval_draft_unfinished: "KIFF nije mogao da završi ovaj Card. Ništa nije odobreno. Coach ga ponovo sastavlja.",
+  approval_draft_unfinished_untold: "KIFF nije mogao da završi ovaj Card. Ništa nije odobreno.",
+  approval_draft_admin: "Administrator vašeg naloga mora da odobri ovaj Card. Ništa nije odobreno.",
+  approval_draft_nothing: "Nema šta da se odobri: ovaj Card već važi.",
   approval_registered_name: (tool: string) => `Ovaj Card naziva „${tool}“ imenom druge veze, a ne onim koje mu daje veza ovog taf-a. Ništa nije odobreno. Coach ga ponovo sastavlja.`,
   approval_rules_on_exceed: (tool: string) => `Ovaj Card bi iznad limita za „${tool}“ odlučivao drugačije od pravila sa kojima ste se složili. Ništa nije odobreno. Coach ga ponovo sastavlja.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Kada završi, predaje svoj rezultat taf-ovima „${names[0]}“ i „${names[1]}“, koji rade svaki po svom Card-u.` : `Kada završi, predaje svoj rezultat taf-u „${names[0]}“, koji radi po svom Card-u.`,
@@ -283,6 +288,7 @@ export const srLatn: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` od ${between.from} do ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Jednom, ${day} u ${time}`,
+  dial_at_setup: (on: string) => `Jednom, odmah posle podešavanja: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Svakih ${n} minuta od ${from} do ${to}${weekdays ? " radnim danima" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} u ${t}`,
   dial_next: (t: string) => `, sledeće ${t}`,

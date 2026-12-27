@@ -20,9 +20,14 @@ describe("a taf's Card summary", () => {
       "List available accounts or orgs",
       "Read Stripe API data · list charges",
       "Read Stripe API data · get charge",
-      "create_refund",
+      "create refund", // a tool with no title is said in words, never by its raw name
     ]);
     expect(s.tools).toEqual(s.rules.map((r) => r.label));
+  });
+
+  it("says two tools with no title that read the same once, with nothing added that tells them no further apart", () => {
+    const reads: Mandate = { id: "c1", subject: "s", active: true, aggregates: [], grants: [{ action: "bxkwf7vi_list_charges" }, { action: "ab12cd3e_list_charges", title: null }] };
+    expect(summary([reads]).rules.map((r) => r.label)).toEqual(["list charges", "list charges"]);
   });
 
   // 17 Dec, Android 199 on the test account: the approval's lines read "Stripe refund · stripe refund xkyq: …" where the
@@ -173,7 +178,7 @@ describe("each Card on its own (kiff/tafs#211)", () => {
     ] };
     expect(cardView(counted).counted).toEqual([
       { tool: "get_charge", title: "Look up a charge", lines: ["Look up a charge: reads in Stripe."] },
-      { tool: "unknown_tool", title: "unknown_tool", lines: ["Some tool: reads."] },
+      { tool: "unknown_tool", title: "unknown tool", lines: ["Some tool: reads."] },
     ]);
     expect(cardView(reads)).not.toHaveProperty("counted");
   });

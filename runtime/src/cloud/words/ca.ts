@@ -135,6 +135,7 @@ export const ca: Partial<Words> = {
   act_end: "No hi ha res més antic en aquesta vista",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "El que se't demana que aprovis ha canviat des que es va mostrar. No s'ha aprovat res. Torna-ho a llegir i després aprova-ho.",
+  approval_time_passed: "El dia i l'hora d'aquesta targeta ja han passat. No s'ha aprovat res. Coach et demanarà un altre moment.",
   approval_words_unread: "Les paraules de KIFF per a aquesta connexió encara no s'han llegit. Torna-ho a llegir i després aprova-ho.",
   approval_already: "Ja aprovat",
   approval_gone: "Aquesta sol·licitud ja no està oberta, així que aquí no hi ha res per aprovar. Torna a demanar-ho a Coach si encara ho vols.",
@@ -166,6 +167,10 @@ export const ca: Partial<Words> = {
   approval_browse_act_opens: (tool: string) => `Aquest Card no diria que «${tool}» et pregunta al telèfon abans de cada emplenament o clic, com fa KIFF. No s'ha aprovat res. Coach el torna a redactar.`,
   approval_no_card: "Aquest esborrany de Card no té cap Card, així que no cobreix cap eina del taf. No s'ha aprovat res. Coach el torna a redactar.",
   approval_card_unworded: "KIFF no pot posar en paraules tot el que hi ha en aquest Card perquè ho llegeixis i hi estiguis d'acord. No s'ha aprovat res. Coach el torna a redactar.",
+  approval_draft_unfinished: "KIFF no ha pogut acabar aquest Card. No s'ha aprovat res. Coach el torna a redactar.",
+  approval_draft_unfinished_untold: "KIFF no ha pogut acabar aquest Card. No s'ha aprovat res.",
+  approval_draft_admin: "Un administrador del teu compte ha d'aprovar aquest Card. No s'ha aprovat res.",
+  approval_draft_nothing: "No hi ha res per aprovar: aquest Card ja és vigent.",
   approval_registered_name: (tool: string) => `Aquest Card anomena «${tool}» amb el nom d'una altra connexió, no amb el que li dona la connexió d'aquest taf. No s'ha aprovat res. Coach el torna a redactar.`,
   approval_rules_on_exceed: (tool: string) => `Aquest Card decidiria més enllà del límit de «${tool}» d'una altra manera que les regles que vas acordar. No s'ha aprovat res. Coach el torna a redactar.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Quan acaba, passa el seu resultat a «${names[0]}» i «${names[1]}», que actuen cadascun sota el seu propi Card.` : `Quan acaba, passa el seu resultat a «${names[0]}», que actua sota el seu propi Card.`,
@@ -283,6 +288,7 @@ export const ca: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` de ${between.from} a ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Una vegada, el ${day} a les ${time}`,
+  dial_at_setup: (on: string) => `Un cop, tan bon punt acabi la configuració: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Cada ${n} minuts de ${from} a ${to}${weekdays ? " els dies feiners" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} a les ${t}`,
   dial_next: (t: string) => `, propera ${t}`,

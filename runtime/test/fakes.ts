@@ -69,6 +69,10 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   const cardWaits: { run?: Run } = {};
   /** A steer kiff/agents takes, then whose answer is lost on the way back, when set. */
   const steerLost: { err?: Error } = {};
+  /** Whether a member's run needs their run grant, as kiff/agents has it in production and on the test server. */
+  const grants = { required: false };
+  /** Each run started with no tool (kiff/agents' no_tools), by run. */
+  const toolless = new Set<string>();
   /** Skills stored (name@version → SKILL.md), and each session's loaded skills in order (kiff/agents#101, the Coach skills design). */
   const skills = new Map<string, string>();
   const sessionSkills = new Map<string, string[]>();
@@ -120,6 +124,15 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   };
   /** A run start's source and dedup_key as kiff/agents takes them (vectors/agents-run-source.json): anything else is 400. */
   const startRules = (at: RunAt) => {
+    // kiff/agents where a member's run needs their run grant (RequireGrant), read before anything else: a requester
+    // tafs cloud only names is refused. A door's, and tafs cloud's own turn that names nobody, need none.
+    if (grants.required && at.requester?.kind === "member" && !at.grant) {
+      throw new AgentsError(403, "forbidden: a member's run needs the account's run grant", undefined, "no_access");
+    }
+    // A turn with no tool is the service's own, in a chat that exists (kiff/agents' no_tools).
+    if (at.noTools && (!at.session || at.requester || at.grant || at.aside || at.only || at.live || at.attachments?.length)) {
+      throw new AgentsError(400, "no_tools is a service turn in an existing session: a session_id and an input, as=service, and no aside, attachments, only or chat");
+    }
     if (at.dedupKey !== undefined && (at.dedupKey === "" || Buffer.byteLength(at.dedupKey) > RUN_START.max_dedup_key)) {
       throw new AgentsError(400, `dedup_key is 1 to ${RUN_START.max_dedup_key} bytes`);
     }
@@ -195,6 +208,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       return f.ref;
     });
   };
+  /** The schedules whose first check has taken its cursor. */
+  const noted = new Set<string>();
   const newRun = (tenant: string, agent: string, session: string, trigger: string, input: string, source?: string, attached: AttachmentRef[] = []): Run & { tenant: string } => {
     const at = now().toISOString();
     const r = { tenant, id: `run${++n}`, agent, session, trigger, ...(source ? { source } : {}), status: "PENDING" as const, cost_micro_usd: 0, turns: 0, created: at, updated: at };
@@ -248,7 +263,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   /** Each agent's open trial (kiff/tafs#173), as kiff/agents keeps it. */
   const trials = new Map<string, Trial>();
   /** Halts by agent, "" for the account itself. */
-  const halts = new Map<string, { on: boolean; at: string }>();
+  const halts = new Map<string, { on: boolean; at: string; last?: string }>();
   /** Reads an agent surely hasn't, as kiff/agents' check-tool answers them (no_tool), by agent; "*" for one it can't read. */
   const missingTools = new Map<string, Set<string>>();
   /** The first looks made, and how the next ones go: an answered look when there is none, and an error is thrown. */
@@ -257,7 +272,8 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     const own = agent ? halts.get(k(tenant, agent)) : undefined;
     const all = halts.get(k(tenant, ""));
     const at = [own?.at, all?.at].filter(Boolean).sort().at(-1);
-    return { ...(agent ? { agent } : {}), halted: Boolean(own?.on || all?.on), own: Boolean(own?.on), tenant: Boolean(all?.on), ...(at ? { halted_at: at } : {}) };
+    return { ...(agent ? { agent } : {}), halted: Boolean(own?.on || all?.on), own: Boolean(own?.on), tenant: Boolean(all?.on), ...(at ? { halted_at: at } : {}),
+      ...(own ? { own_last_halted_at: own.last ?? own.at } : {}), ...(all ? { tenant_last_halted_at: all.last ?? all.at } : {}) };
   };
   const api: AgentsAPI = {
     async versions(tenant, id) {
@@ -572,13 +588,14 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       const again = joinedBefore(tenant, agent, input, at);
       if (again) return again;
       // Only a message with a chat answers the card that waits there (kiff/agents' wroteInstead); one that opens a chat never does.
-      if (cardWaits.run && (at.live || at.session)) { const waiting = cardWaits.run; cardWaits.run = undefined; return waiting; }
+      if (cardWaits.run && !at.noTools && (at.live || at.session)) { const waiting = cardWaits.run; cardWaits.run = undefined; return waiting; }
       const attached = take(tenant, agent, at);
       const { session, opened, follows } = place(tenant, agent, at);
       const into = joining(tenant, agent, session, input, at);
       if (into) return into;
       const run = newRun(tenant, agent, session, "owner", input, undefined, attached);
       if (follows) run.follows = follows;
+      if (at.noTools) toolless.add(run.id);
       if (at.requester) run.requester = { ...at.requester };
       // As the client sends it (agents.ts runAt): a source only with a dedup key.
       if (at.source && at.dedupKey) run.source = at.source;
@@ -723,17 +740,20 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       failing("halt");
       if (agent && !agents.has(k(tenant, agent))) throw gone();
       const was = halts.get(k(tenant, agent ?? ""));
-      if (!was?.on) halts.set(k(tenant, agent ?? ""), { on: true, at: now().toISOString() });
+      // Halting what's halted keeps its first hour, and moves the latest press alone.
+      halts.set(k(tenant, agent ?? ""), { on: true, at: was?.on ? was.at : now().toISOString(), last: now().toISOString() });
       const active = runs.filter((r) => r.tenant === tenant && (!agent || r.agent === agent) && ["PENDING", "RUNNING", "PAUSED"].includes(r.status));
       for (const r of active) if (r.status === "PENDING") r.status = "CANCELLED";
       return { ...halted(tenant, agent), stopped: active.length };
     },
-    async resume(tenant, agent) {
+    async resume(tenant, agent, before) {
       calls.push(`resume ${agent ?? "all"}`);
+      failing("resume");
       if (agent && !agents.has(k(tenant, agent))) throw gone();
       const h = halts.get(k(tenant, agent ?? ""));
-      if (h) h.on = false;
-      return halted(tenant, agent);
+      const lifted = h !== undefined && h.on && (!before || Date.parse(h.last ?? h.at) < Date.parse(before));
+      if (lifted) h.on = false;
+      return { ...halted(tenant, agent), lifted };
     },
     async halted(tenant, agent) {
       if (agent && !agents.has(k(tenant, agent))) throw gone();
@@ -757,6 +777,11 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       const o = s.check ? outcomes.get(id) : undefined;
       if (o?.outcome === "failed_check") throw new AgentsError(409, o.reason ?? "the check couldn't read", undefined, "failed_check");
       if (o) return { outcome: o.outcome };
+      // A check whose first look only takes the cursor starts no run at its first firing, as in kiff/agents.
+      if (s.check?.first === "new" && !noted.has(k(tenant, id))) {
+        noted.add(k(tenant, id));
+        return { outcome: "quiet" };
+      }
       // One key, one run: asked again with it, the answer is the run it started, as kiff/agents answers it.
       const again = how?.key ? fired.get(`${k(tenant, id)}|${how.key}`) : undefined;
       if (again) return again;
@@ -956,7 +981,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     run.status = "PAUSED";
     run.requirements = [...(run.requirements ?? []), { call_id: `call_${component.id}`, tool: "show", input: component, operation: "", expires: "2026-10-23T12:00:00Z", kind: "card" }];
   };
-  return { api, calls, joins, deliver, delivered, breakFirst, asides, saids, cardWaits, steerLost, byKey, steeredKeys, spent, aiSent, notified, agents, schedules, runs, sessions, events, notes, fail, quiet, outcomes, old, cut, credits, say, show, ask, setupDrafts, access, streamed, resumed, versions, trialWrites, switching, versionDefs, halts, trials, firings, skills, sessionSkills, missingTools, looks };
+  return { api, calls, grants, toolless, joins, deliver, delivered, breakFirst, asides, saids, cardWaits, steerLost, byKey, steeredKeys, spent, aiSent, notified, agents, schedules, runs, sessions, events, notes, fail, quiet, outcomes, old, cut, credits, say, show, ask, setupDrafts, access, streamed, resumed, versions, trialWrites, switching, versionDefs, halts, trials, firings, skills, sessionSkills, missingTools, looks };
 }
 
 /** Names claimed atomically for an owner; released only by that owner, or by anyone for a claim without one. */

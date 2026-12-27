@@ -2628,7 +2628,7 @@ final class SetupTests: XCTestCase {
         XCTAssertTrue(file.contains("guard polls < setupPollBudget || cardWaitsOnItsGrant || steered || cardWaitsForItsAnswer else { continue }"))
         XCTAssertTrue(file.contains("let onlyAnswer = polls >= setupPollBudget && !cardWaitsOnItsGrant && steeredSince == nil && cardWaitsForItsAnswer"),
                       "past the budget, a card waiting only for its answer is read at the slow pace")
-        XCTAssertTrue(file.contains("if setupTaf != nil, !setupThread.components.isEmpty { Task { [weak self] in await self?.loadSetupThread() } }"),
+        XCTAssertTrue(file.contains("if setupTaf != nil, !setupThread.components.isEmpty {\n            Task { [weak self] in\n                await self?.loadSetupThread()"),
                       "back on screen, the chat is read again")
         let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Tafs/Views/SetupChatView.swift"), encoding: .utf8)
@@ -2639,6 +2639,41 @@ final class SetupTests: XCTestCase {
         XCTAssertTrue(file.contains("let steered = steeredSince.map { clock().timeIntervalSince($0) < chatFollowLimit } ?? false"),
                       "a held message keeps Coach's thread read past its budget for a bounded time only")
         Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// A card whose lines change while it's shown (KIFF's draft read again at a newer version with other Cards) holds its
+    /// Approve a moment and says so, as Android and Windows: never on the first read, never for the same version read again, and
+    /// only that change's own end lifts the hold.
+    func testACardWhoseLinesChangeWhileShownHoldsItsApproveAMoment() async throws {
+        let model = await model(signer: FaceIDSigner())
+        func draft(_ version: String, max: Int) -> String {
+            #"{"id":"drf_1","agent_id":"refunds-x","status":"draft","version":"\#(version)","no_tools":false,"cards":[{"grants":[{"action":"refund_payment","per_action_max":[{"quantity":"sum(amount)","max":\#(max)}]}],"lines":["Refund a payment: up to \#(max / 100) each"]}]}"#
+        }
+        let card = try SetupTests.component(#"{"type":"approval","id":"connect","grant":"g_01","draft":"drf_1"}"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/drf_1"] = (200, draft("v1", max: 15000))
+        _ = await model.readCardDraft("drf_1")
+        XCTAssertFalse(model.draftChanged(card), "the first read is no change")
+        _ = await model.readCardDraft("drf_1")
+        XCTAssertFalse(model.draftChanged(card), "the same version read again is no change")
+
+        StubProtocol.responses["GET /v1/me/agent-drafts/drf_1"] = (200, draft("v2", max: 50000))
+        _ = await model.readCardDraft("drf_1")
+        XCTAssertTrue(model.draftChanged(card), "a newer version with other lines: Approve waits, and it says so")
+        XCTAssertEqual(AppModel.draftChangedHold, 3)
+        try await Task.sleep(nanoseconds: 3_400_000_000)
+        XCTAssertFalse(model.draftChanged(card), "a moment later the hold is lifted")
+
+        // Only KIFF's own lines moved, the Cards the same: what's drawn changed, so the hold stands too.
+        let drawn = draft("v3", max: 50000).replacingOccurrences(of: #""no_tools":false,"#, with: #""no_tools":false,"category_lines":[{"group":"goes_ahead","category":"money","words":"Refund a payment: up to 500 each"}],"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/drf_1"] = (200, drawn)
+        _ = await model.readCardDraft("drf_1")
+        XCTAssertNotNil(model.setupDrafts["drf_1"]?.mayDo, "the lines read")
+        XCTAssertTrue(model.draftChanged(card), "KIFF's lines moved, the Cards didn't: still a change under the person's eyes")
+
+        let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/Views/SetupChatView.swift"), encoding: .utf8)
+        XCTAssertTrue(view.contains(".disabled(model.draftChanged(component) || !component.isNoApp && (grant == nil ||"), "Approve waits")
+        XCTAssertTrue(view.contains("if model.draftChanged(component) {\n                    Text(Words.Version.outOfDateCard)"), "and the card says why")
     }
 
     /// A late Decline reads first, and sends a no only where one may go: never beside a yes that stands, always after one that
@@ -2672,6 +2707,41 @@ final class SetupTests: XCTestCase {
         XCTAssertEqual(sent, 0, "no answer yet, the draft signed: no no")
         sent = try await declined(answer: nil, draft: "draft")
         XCTAssertEqual(sent, 1, "nothing said anywhere: the no goes, once")
+    }
+
+    /// KIFF's draft of a card's Card that didn't come is asked for again by itself past the card's first ten minutes: the card
+    /// waits for its answer, so the thread goes on being read, and each read asks KIFF for a draft not yet confirmed. Nobody has to
+    /// press Try again, nor open the chat again.
+    func testADraftThatDidntComeIsAskedForAgainPastTenMinutes() async throws {
+        let model = await model(signer: FaceIDSigner())
+        StubProtocol.responses["GET /v1/setup"] = (200, #"{"setup":\#(Self.setupJSON)}"#)
+        let iso = ISO8601DateFormatter()
+        iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let at = iso.string(from: Date().addingTimeInterval(-20 * 60))
+        let card = #"{"at":"\#(at)","session":"s1","run":"r1","seq":1,"key":"k1","component":{"type":"approval","id":"connect","grant":"g_01","draft":"drf_1"}}"#
+        StubProtocol.responses["GET /v1/tafs/taf-setup/conversation"] = (200, #"{"messages":[],"components":[\#(card)]}"#)
+        StubProtocol.responses["GET /v1/me/agent-drafts/drf_1"] = (503, #"{"error":"KIFF is busy"}"#)
+        await model.loadSetup()
+        XCTAssertFalse(model.cardWaitsOnItsGrant, "past ten minutes, the grant's own wait is over")
+        XCTAssertTrue(model.cardWaitsForItsAnswer, "but the card waits for its answer, so the thread is read on")
+        let asked = { StubProtocol.sent.filter { $0.httpMethod == "GET" && $0.url?.path == "/v1/me/agent-drafts/drf_1" }.count }
+        let before = asked()
+        StubProtocol.responses["GET /v1/me/agent-drafts/drf_1"] = (200, #"{"id":"drf_1","agent_id":"refunds-x","status":"draft","version":"v1","no_tools":false,"cards":[{"grants":[{"action":"refund_payment","per_action_max":[{"quantity":"sum(amount)","max":15000}]}],"aggregates":[{"quantity":"sum(amount)","limit":200000,"window":"calendar_day"}],"lines":["Refund a payment: up to 150 each","2,000 in total a day"]}]}"#)
+        await model.loadSetupThread()
+        XCTAssertEqual(asked() - before, 1, "each read of the thread asks KIFF again")
+        XCTAssertNotNil(model.setupDrafts["drf_1"], "and the draft that came is drawn")
+        Keychain.delete(AppModel.planqueAccount)
+    }
+
+    /// A late Decline waits four seconds at most for its reads, as Linux's: past that, what's known decides, and the reads go on.
+    func testALateDeclineWaitsForItsReadsFourSecondsAtMost() async {
+        XCTAssertEqual(AppModel.lateNoReadsFor, 4)
+        let start = Date()
+        let slow = await AppModel.waitAtMost(0.05) { try? await Task.sleep(nanoseconds: 2_000_000_000) }
+        XCTAssertFalse(slow, "the wait ends before the work does")
+        XCTAssertLessThan(Date().timeIntervalSince(start), 1.5)
+        let quick = await AppModel.waitAtMost(1) {}
+        XCTAssertTrue(quick, "work done in time says so")
     }
 
     /// A card that only connects an app has no draft to ask: its grant unconnected at the tap and connected after the read says

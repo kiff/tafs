@@ -1,0 +1,1 @@
+- **iPhone, iPad and the Mac App Store app: a question with no choice stands open to type in.** What only its person can type, such as an address, has its box open on Coach's card with no "Something else…" to press first, whether its choices come empty, null or not at all; a blank box is no answer, as on Android and Windows ([docs/coach.md](../docs/coach.md)).

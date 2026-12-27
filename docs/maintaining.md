@@ -175,6 +175,11 @@ within the hour: `infra/review-halt-alarm.sh` puts a metric filter on tafs cloud
 name, and an alarm at one or more in an hour on the ops alert topic. A person runs it once with the account's own
 credentials (`--dry-run` says what it would put); the Infra workflow's role has no CloudWatch or SNS reach.
 
+A turn of Coach's that tafs cloud begins by itself, once a task or a watch request's taf has ended, and that kiff/agents
+refuses, logs `{event: "coach_turn_refused", turn: "go_on" | "watch", status, code}`, with no account, person or words in
+it. The person loses nothing kept (the line waits for their next message, or the watch gets tafs cloud's own plain line), so
+nobody would write to us: the same script puts its alarm. An account out of credits, or a halt, is no fault and logs none.
+
 The groups run side by side, so **no two groups write the same items**. What each sweep writes, read from its code and its
 helpers' (a new sweep goes in the group of any sweep that writes what it does):
 

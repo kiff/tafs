@@ -1062,6 +1062,7 @@ export const HELD = Object.freeze({
     "taf.remove_body",
     "taf.revoke_body",
     "taf.unless_you_approve_tools_sign",
+    "version.card_comes_next",
     "version.card_out_of_date",
     "version.go_back_body",
     "version.go_back_body_cardless",

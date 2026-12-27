@@ -3545,6 +3545,7 @@
     <string name="version_brings_new_card">prinaša novo Card</string>
     <string name="version_cant_any_more">Vaš taf tega ne more več.</string>
     <string name="version_cant_go_live">Različica %1$s zdaj ne more postati aktivna. %2$s</string>
+    <string name="version_card_comes_next">Card te različice pride nato, s tem, kar dovoljuje, za ločeno privolitev.</string>
     <string name="version_card_not_read">Card te različice ni bilo mogoče prebrati. %1$s</string>
     <string name="version_card_note_issues">Med preklopom vaš taf ne teče. Ena potrditev izda te Card v KIFF, nato ta različica postane aktivna.</string>
     <string name="version_card_note_issues_biometry">Med preklopom vaš taf ne teče. Ena potrditev z %1$s izda te Card v KIFF, nato ta različica postane aktivna.</string>

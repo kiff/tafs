@@ -135,6 +135,7 @@ export const tk: Partial<Words> = {
   act_end: "Bu görnüşde mundan köne zat ýok",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "Sizden tassyklamagyňyz soralan zat görkezilenden soň üýtgedi. Hiç zat tassyklanmady. Ony täzeden okaň, soňra tassyklaň.",
+  approval_time_passed: "Bu kartdaky gün we sagat geçdi. Hiç zat tassyklanmady. Coach sizden başga wagt sorar.",
   approval_words_unread: "KIFF-iň bu birikme üçin sözleri entek okalmady. Ony täzeden okaň, soňra tassyklaň.",
   approval_already: "Eýýäm tassyklandy",
   approval_gone: "Bu haýyş indi açyk däl, şonuň üçin bu ýerde tassyklanjak zat ýok. Henizem isleýän bolsaňyz, Coach-dan täzeden haýyş ediň.",
@@ -166,6 +167,10 @@ export const tk: Partial<Words> = {
   approval_browse_act_opens: (tool: string) => `Bu Card "${tool}"-yň, KIFF-iň edişi ýaly, her doldurmadan ýa-da basmadan öň telefonyňyzda sizden soraýandygyny aýtmazdy. Hiç zat tassyklanmady. Coach ony täzeden taýýarlaýar.`,
   approval_no_card: "Bu Card garalamasynda hiç hili Card ýok, şonuň üçin ol taf-yň hiç bir guralyny öz içine almaýar. Hiç zat tassyklanmady. Coach ony täzeden taýýarlaýar.",
   approval_card_unworded: "KIFF bu Card-daky ähli zady siziň okap ylalaşyp biljek sözleriňize geçirip bilmeýär. Hiç zat tassyklanmady. Coach ony täzeden taýýarlaýar.",
+  approval_draft_unfinished: "KIFF bu Card-y tamamlap bilmedi. Hiç zat tassyklanmady. Coach ony täzeden taýýarlaýar.",
+  approval_draft_unfinished_untold: "KIFF bu Card-y tamamlap bilmedi. Hiç zat tassyklanmady.",
+  approval_draft_admin: "Bu Card-y hasabyňyzyň admini tassyklamaly. Hiç zat tassyklanmady.",
+  approval_draft_nothing: "Tassyklara zat ýok: bu Card eýýäm güýjünde.",
   approval_registered_name: (tool: string) => `Bu Card "${tool}"-y bu taf-yň birikmesiniň berýän ady bilen däl-de, başga bir birikmäniň ady bilen atlandyrýar. Hiç zat tassyklanmady. Coach ony täzeden taýýarlaýar.`,
   approval_rules_on_exceed: (tool: string) => `Bu Card "${tool}"-yň çäginden geçende siziň ylalaşan düzgünleriňizden başgaça karar bererdi. Hiç zat tassyklanmady. Coach ony täzeden taýýarlaýar.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Işini gutaranda netijesini "${names[0]}" we "${names[1]}"-e berýär, olaryň her biri öz Card-y boýunça hereket edýär.` : `Işini gutaranda netijesini "${names[0]}"-e berýär, ol öz Card-y boýunça hereket edýär.`,
@@ -283,6 +288,7 @@ export const tk: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from}–${between.to} aralygynda` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Bir gezek, ${day} sagat ${time}`,
+  dial_at_setup: (on: string) => `Sazlanan badyna bir gezek: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `${from}–${to} aralygynda her ${n} minutdan${weekdays ? ", iş günleri" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} sagat ${t}`,
   dial_next: (t: string) => `, indiki ${t}`,

@@ -135,6 +135,7 @@ export const az: Partial<Words> = {
   act_end: "Bu görünüşdə daha köhnə heç nə yoxdur",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "Təsdiq etməyiniz istənilən şey göstərildikdən sonra dəyişib. Heç nə təsdiqlənmədi. Onu yenidən oxuyun, sonra təsdiq edin.",
+  approval_time_passed: "Bu kartdakı gün və saat artıq keçib. Heç nə təsdiqlənmədi. Coach sizdən başqa vaxt soruşacaq.",
   approval_words_unread: "KIFF-in bu bağlantı üçün sözləri hələ oxunmayıb. Onu yenidən oxuyun, sonra təsdiq edin.",
   approval_already: "Artıq təsdiqlənib",
   approval_gone: "Bu sorğu artıq açıq deyil, ona görə burada təsdiq ediləcək bir şey yoxdur. Hələ də istəyirsinizsə, Coach-dan yenidən xahiş edin.",
@@ -166,6 +167,10 @@ export const az: Partial<Words> = {
   approval_browse_act_opens: (tool: string) => `Bu Card "${tool}"-un hər doldurma və ya klikdən əvvəl telefonunuzda sizdən soruşduğunu, KIFF-in etdiyi kimi, demirdi. Heç nə təsdiqlənmədi. Coach onu yenidən hazırlayır.`,
   approval_no_card: "Bu Card qaralamasında Card yoxdur, ona görə də taf-ın heç bir alətini əhatə etmir. Heç nə təsdiqlənmədi. Coach onu yenidən hazırlayır.",
   approval_card_unworded: "KIFF bu Card-dakı hər şeyi oxuyub razılaşmağınız üçün sözlərə çevirə bilmir. Heç nə təsdiqlənmədi. Coach onu yenidən hazırlayır.",
+  approval_draft_unfinished: "KIFF bu Card-ı tamamlaya bilmədi. Heç nə təsdiqlənmədi. Coach onu yenidən hazırlayır.",
+  approval_draft_unfinished_untold: "KIFF bu Card-ı tamamlaya bilmədi. Heç nə təsdiqlənmədi.",
+  approval_draft_admin: "Bu Card-ı hesabınızın admini təsdiqləməlidir. Heç nə təsdiqlənmədi.",
+  approval_draft_nothing: "Təsdiqlənəcək heç nə yoxdur: bu Card artıq qüvvədədir.",
   approval_registered_name: (tool: string) => `Bu Card "${tool}"-u bu taf-ın bağlantısının verdiyi adla deyil, başqa bağlantının adı ilə çağırır. Heç nə təsdiqlənmədi. Coach onu yenidən hazırlayır.`,
   approval_rules_on_exceed: (tool: string) => `Bu Card "${tool}"-un limitindən sonra razılaşdığınız qaydalardan fərqli qərar verərdi. Heç nə təsdiqlənmədi. Coach onu yenidən hazırlayır.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `İş bitəndə nəticəsini "${names[0]}" və "${names[1]}"-ə ötürür, onların hər biri öz Card-ı altında işləyir.` : `İş bitəndə nəticəsini "${names[0]}"-ə ötürür, o, öz Card-ı altında işləyir.`,
@@ -283,6 +288,7 @@ export const az: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from}–${between.to} arası` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Bir dəfə, ${day} saat ${time}`,
+  dial_at_setup: (on: string) => `Qurulan kimi bir dəfə: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `${from}–${to} arası hər ${n} dəqiqədən bir${weekdays ? ", iş günləri" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} saat ${t}`,
   dial_next: (t: string) => `, növbəti: ${t}`,

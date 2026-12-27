@@ -135,6 +135,7 @@ export const mk: Partial<Words> = {
   act_end: "Нема ништо постаро во овој приказ",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "Она што се бара да го одобриш се промени откако беше прикажано. Ништо не е одобрено. Прочитај го повторно, па одобри.",
+  approval_time_passed: "Денот и часот на оваа картичка поминаа. Ништо не е одобрено. Coach ќе те праша за друг термин.",
   approval_words_unread: "Зборовите на KIFF за оваа врска сè уште не се прочитани. Прочитај го повторно, па одобри.",
   approval_already: "Веќе одобрено",
   approval_gone: "Ова барање повеќе не е отворено, па тука нема што да одобриш. Ако сè уште го сакаш, побарај од Coach повторно.",
@@ -166,6 +167,10 @@ export const mk: Partial<Words> = {
   approval_browse_act_opens: (tool: string) => `Овој Card не би кажал дека „${tool}“ те прашува на телефонот пред секое пополнување или кликнување, како што прави KIFF. Ништо не е одобрено. Coach повторно го подготвува.`,
   approval_no_card: "Овој нацрт на Card нема Card, па не опфаќа ниту една алатка на taf-от. Ништо не е одобрено. Coach повторно го подготвува.",
   approval_card_unworded: "KIFF не може да стави во зборови сè што има во овој Card за да го прочиташ и да се согласиш. Ништо не е одобрено. Coach повторно го подготвува.",
+  approval_draft_unfinished: "KIFF не можеше да го заврши овој Card. Ништо не е одобрено. Coach повторно го подготвува.",
+  approval_draft_unfinished_untold: "KIFF не можеше да го заврши овој Card. Ништо не е одобрено.",
+  approval_draft_admin: "Администратор на твојата сметка мора да го одобри овој Card. Ништо не е одобрено.",
+  approval_draft_nothing: "Нема што да се одобри: овој Card веќе важи.",
   approval_registered_name: (tool: string) => `Овој Card го именува „${tool}“ со името на друга врска, а не со она што му го дава врската на овој taf. Ништо не е одобрено. Coach повторно го подготвува.`,
   approval_rules_on_exceed: (tool: string) => `Овој Card би одлучувал над лимитот на „${tool}“ поинаку од правилата со кои се согласи. Ништо не е одобрено. Coach повторно го подготвува.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Кога ќе заврши, го предава својот резултат на „${names[0]}“ и „${names[1]}“, кои дејствуваат секој според својот Card.` : `Кога ќе заврши, го предава својот резултат на „${names[0]}“, кој дејствува според својот Card.`,
@@ -283,6 +288,7 @@ export const mk: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` од ${between.from} до ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Еднаш, на ${day} во ${time}`,
+  dial_at_setup: (on: string) => `Еднаш, веднаш по поставувањето: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Секои ${n} минути од ${from} до ${to}${weekdays ? " во работните денови" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} во ${t}`,
   dial_next: (t: string) => `, следно ${t}`,

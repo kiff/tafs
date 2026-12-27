@@ -219,12 +219,13 @@ def board(token: str) -> list:
     """The whole board. Play's tracks read a production release that waits for review, or that waits for us to publish it,
     as completed, the same as a live one: Wear 0.4.0 read so for four days before Google rejected it. So each production
     release's own state stands under the tracks, and one that Google approved says so while it waits for us."""
-    tracks, listings = read(token)
+    # Asked before the edit is opened, as the download pages' read does: asked after one, Play answered 403.
     try:
         own = states(token)
     except SystemExit as e:
         # Said as not read, never left out: with no line here, "completed" above would read as live.
         own = [f"not read: {e}"]
+    tracks, listings = read(token)
     return lines(tracks) + ["review: " + line for line in own] + [languages(listings)] + read_subscriptions(token)
 
 

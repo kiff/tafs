@@ -3365,6 +3365,7 @@
     <string name="version_brings_new_card">apporte une nouvelle Card</string>
     <string name="version_cant_any_more">Votre taf ne peut plus faire ceci.</string>
     <string name="version_cant_go_live">La version %1$s ne peut pas être mise en service maintenant. %2$s</string>
+    <string name="version_card_comes_next">La Card de cette version vient ensuite, avec ce qu\'elle permet, pour un oui à part.</string>
     <string name="version_card_not_read">Impossible de lire la Card de cette version. %1$s</string>
     <string name="version_card_note_issues">Pendant le changement, votre taf ne s\'exécute pas. Une seule confirmation émet ces Cards dans KIFF, puis cette version est mise en service.</string>
     <string name="version_card_note_issues_biometry">Pendant le changement, votre taf ne s\'exécute pas. Une seule confirmation avec %1$s émet ces Cards dans KIFF, puis cette version est mise en service.</string>

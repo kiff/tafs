@@ -151,6 +151,7 @@ export const en = {
   signin_no: "Not now",
   // An approval card's notes (approval.ts), from the approving request's Accept-Language.
   approval_out_of_date: "What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve.",
+  approval_time_passed: "The day and hour on this card have passed. Nothing was approved. Coach will ask you for another.",
   approval_words_unread: "KIFF's words for this connection aren't read yet. Read it again, then approve.",
   approval_already: "Already approved",
   approval_gone: "This request is no longer open, so there's nothing to approve here. If you still want it, tell Coach.",
@@ -209,6 +210,10 @@ export const en = {
   approval_browse_act_opens: (tool: string) => `This Card wouldn't say that "${tool}" asks you on your phone before each fill or click, as KIFF does. Nothing was approved. Coach drafts it again.`,
   approval_no_card: `This Card draft has no Card, so it covers none of the taf's tools. Nothing was approved. Coach drafts it again.`,
   approval_card_unworded: "KIFF can't put everything in this Card into words for you to read and agree to. Nothing was approved. Coach drafts it again.",
+  approval_draft_unfinished: "KIFF couldn't finish this Card. Nothing was approved. Coach drafts it again.",
+  approval_draft_unfinished_untold: "KIFF couldn't finish this Card. Nothing was approved.",
+  approval_draft_admin: "An admin of your account has to approve this Card. Nothing was approved.",
+  approval_draft_nothing: "There's nothing to approve: this Card is already in force.",
   approval_registered_name: (tool: string) => `This Card names "${tool}" by another connection's name, not the one this taf's connection gives it. Nothing was approved. Coach drafts it again.`,
   approval_rules_on_exceed: (tool: string) => `This Card would decide past the limit of "${tool}" differently from the rules you agreed. Nothing was approved. Coach drafts it again.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `When it's done, it hands its result to "${names[0]}" and "${names[1]}", which each act under their own Card.` : `When it's done, it hands its result to "${names[0]}", which acts under its own Card.`,
@@ -514,6 +519,8 @@ export const en = {
   brief_more: (n: number, _form: Intl.LDMLPluralRule) => `${n} more`,
   brief_rest_line: (n: number, _form: Intl.LDMLPluralRule) => (n === 0 ? "Nothing else." : n === 1 ? "1 other taf needs nothing from you." : `${n} other tafs need nothing from you.`),
   brief_coach_line: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 Coach chat waits for your answer." : `${n} Coach chats wait for your answer.`),
+  /** The brief's line for questions that ran out, in Needs you for a week: the apps' own label for them, and how many. */
+  brief_ran_out_line: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `Not answered in time: ${n}. It stays a week in Needs you.` : `Not answered in time: ${n}. They stay a week in Needs you.`),
   brief_hold_question: (taf: string) => `${taf} waits for your approval`,
   brief_hold_meanwhile: "Nothing is done until you answer.",
   brief_step_meanwhile: "Its run waits for this step.",
@@ -1078,6 +1085,7 @@ export const en = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` from ${between.from} to ${between.to}` : ""}${codes.length ? ` on ${list(codes.map((c) => day(code(c))))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Once, on ${day} at ${time}`,
+  dial_at_setup: (on: string) => `Once as soon as it's set up: ${on}`,
   dial_wakes_door: "Wakes on its door",
   dial_wakes_vendor: "Wakes on a vendor's event",
   // `every` is everyWords as it reads mid-line: "every 15 minutes", "every 4 hours".

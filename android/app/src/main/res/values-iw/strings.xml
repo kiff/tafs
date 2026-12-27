@@ -3455,6 +3455,7 @@
     <string name="version_brings_new_card">מביאה Card חדש</string>
     <string name="version_cant_any_more">ה-taf שלך כבר לא יכול לעשות את זה.</string>
     <string name="version_cant_go_live">לא ניתן להפעיל כעת את גרסה %1$s. %2$s</string>
+    <string name="version_card_comes_next">ה-Card של הגרסה הזו מגיע אחר כך, עם מה שהוא מתיר, לאישור נפרד.</string>
     <string name="version_card_not_read">לא ניתן היה לקרוא את ה-Card של הגרסה הזו. %1$s</string>
     <string name="version_card_note_issues">בזמן המעבר ה-taf שלך לא רץ. אישור חד-פעמי מנפיק את ה-Card האלה ב-KIFF, ואז הגרסה הזו נהיית פעילה.</string>
     <string name="version_card_note_issues_biometry">בזמן המעבר ה-taf שלך לא רץ. אישור חד-פעמי באמצעות %1$s מנפיק את ה-Card האלה ב-KIFF, ואז הגרסה הזו נהיית פעילה.</string>

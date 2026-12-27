@@ -3,6 +3,7 @@
   "version.brings_new_card": "มาพร้อม Card ใหม่",
   "version.cant_any_more": "taf ของคุณทำสิ่งนี้ไม่ได้อีกแล้ว",
   "version.cant_go_live": "ตอนนี้เวอร์ชัน {n} เริ่มใช้งานไม่ได้ {why}",
+  "version.card_comes_next": "Card ของเวอร์ชันนี้จะตามมา พร้อมสิ่งที่อนุญาต เพื่อให้อนุมัติแยกต่างหาก",
   "version.card_not_read": "อ่าน Card ของเวอร์ชันนี้ไม่ได้ {why}",
   "version.card_note.issues": "ระหว่างการสลับ taf ของคุณจะไม่ทำงาน การยืนยันครั้งเดียวจะออก Card เหล่านี้ใน KIFF แล้วเวอร์ชันนี้จะเริ่มใช้งาน",
   "version.card_note.issues_biometry": "ระหว่างการสลับ taf ของคุณจะไม่ทำงาน การยืนยันด้วย {biometry} ครั้งเดียวจะออก Card เหล่านี้ใน KIFF แล้วเวอร์ชันนี้จะเริ่มใช้งาน",

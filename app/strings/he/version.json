@@ -3,6 +3,7 @@
   "version.brings_new_card": "מביאה Card חדש",
   "version.cant_any_more": "ה-taf שלך כבר לא יכול לעשות את זה.",
   "version.cant_go_live": "לא ניתן להפעיל כעת את גרסה {n}. {why}",
+  "version.card_comes_next": "ה-Card של הגרסה הזו מגיע אחר כך, עם מה שהוא מתיר, לאישור נפרד.",
   "version.card_not_read": "לא ניתן היה לקרוא את ה-Card של הגרסה הזו. {why}",
   "version.card_note.issues": "בזמן המעבר ה-taf שלך לא רץ. אישור חד-פעמי מנפיק את ה-Card האלה ב-KIFF, ואז הגרסה הזו נהיית פעילה.",
   "version.card_note.issues_biometry": "בזמן המעבר ה-taf שלך לא רץ. אישור חד-פעמי באמצעות {biometry} מנפיק את ה-Card האלה ב-KIFF, ואז הגרסה הזו נהיית פעילה.",

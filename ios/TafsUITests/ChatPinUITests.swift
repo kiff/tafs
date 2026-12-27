@@ -24,7 +24,18 @@ final class ChatPinUITests: TafsUITestCase {
 
         let thread = app.descendants(matching: .any)["chat-thread"]
         let sent = app.staticTexts.matching(identifier: "owner-message").matching(NSPredicate(format: "label == %@", words)).firstMatch
-        XCTAssertTrue(sent.waitForExistence(timeout: 20), "the sent message")
+        // On hosted runners (26 December) this failed twice of three: the field typed and Send tapped, and no message in 20 s,
+        // while a run that typed later still passed. A minute, as the streaming answer below has, and a failure that says why.
+        // If it still isn't there, say what the field and the thread hold: words left in the field mean Send didn't take, an empty
+        // field and no message mean it went and wasn't drawn.
+        // And what owner messages are drawn, with their words and where: none means the pinned row wasn't laid out where the
+        // thread scrolled; one with other words means the words that went aren't the ones typed.
+        func drawn() -> String {
+            app.staticTexts.matching(identifier: "owner-message").allElementsBoundByIndex.map { "\"\($0.label)\" at \(Int($0.frame.minY))" }
+                .joined(separator: "; ")
+        }
+        XCTAssertTrue(sent.waitForExistence(timeout: 60),
+                      "the sent message; field: \(field.value ?? "nil"), thread: \(thread.value ?? "nil"), send enabled: \(app.buttons["chat-send"].isEnabled), owner messages drawn: [\(drawn())], thread at \(Int(thread.frame.minY))…\(Int(thread.frame.maxY))")
         /// How far the sent message is from the top of the thread.
         func fromTop() -> CGFloat { sent.frame.minY - thread.frame.minY }
         /// Where things are, and what the pin says, for a failure.

@@ -1,9 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { AgentsError } from "../src/cloud/agents.js";
 import { type CoachCall, newRef } from "../src/cloud/coach.js";
-import { coachTool, type Deps, handle, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
+import { coachTool, type Deps, handle, handleStream, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { type Ask, checkedLine, dayTurns, LINE_MAX, shownAsk, watchCoachLine, watchKeys } from "../src/cloud/watch-ask.js";
 import { withAccess, fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
+import { sentAs, startsOf } from "./as-sent.js";
 
 /**
  * A request from the watch (docs/watch-ask.md): the paired phone signs it with its device key, and only this
@@ -23,6 +25,8 @@ const SIGNED = { "kiff-device-signature": "t=2026-11-16T19:00:00Z,v1=sig" };
 function world(opts: { signed?: boolean } = {}) {
   let clock = NOW;
   const agents = fakeAgents(() => clock);
+  // As kiff/agents has it wherever people are: a member's run needs their run grant.
+  agents.grants.required = true;
   const tafs = memoryTafs();
   for (const taf of [
     { id: COACH, name: "Coach", job: "setup", kiffAgent: "agent_coach", nameClaim: "c0", created: "2026-11-01T09:00:00Z" },
@@ -195,12 +199,19 @@ describe("the watch's conversation", () => {
     // The taf ends: Coach's result turn is pending, still too soon, and its hand-over would be refused as this request's second.
     const tafRun = w.agents.runs.find((r) => r.agent === CAL)!;
     Object.assign(tafRun, { status: "COMPLETED", output: "Moved it.", stop: "answered" });
+    const starts = startsOf(w.agents);
     await w.ended(w.agents.notified.get(tafRun.id)!.ref, tafRun.id, CAL, "COMPLETED");
+    expect(starts).toHaveLength(1);
+    await sentAs("watch", starts[0]!);
     expect(await w.call("POST", "/v1/watch/asks", reply)).toMatchObject({ status: 409 });
     // The result turn reports and hands nothing over, whatever the taf's words asked for.
     await expect(w.tool("taf_task", { taf: INBOX, text: "tell the guests" }, session)).rejects.toThrow(/hands nothing over/);
+    // That turn is tafs cloud's own: offered no tool, and it names nobody (kiff/agents refuses a member with no run grant).
+    const lineRun = w.agents.runs.find((r) => r.agent === COACH)!;
+    expect(lineRun).toMatchObject({ session, source: "watch" });
+    expect(lineRun.requester).toBeUndefined();
+    expect(w.agents.toolless.has(lineRun.id)).toBe(true);
     // The line comes back: final, and the reply goes on in the same conversation as a request of its own.
-    const lineRun = w.agents.runs.filter((r) => r.agent === COACH).at(-1)!;
     Object.assign(lineRun, { status: "COMPLETED", output: "Moved your call to 18:00." });
     await w.ended(w.agents.notified.get(lineRun.id)!.ref, lineRun.id, COACH, "COMPLETED");
     const r = await w.call("POST", "/v1/watch/asks", reply);
@@ -209,6 +220,88 @@ describe("the watch's conversation", () => {
     expect(next).toMatchObject({ session, reply_to: id, state: "accepted" });
     expect((await w.tool("taf_task", { taf: INBOX, text: "tell the guests" }, session)) as { taf: string }).toMatchObject({ taf: "Inbox" });
     expect(await w.askOf(id)).toMatchObject({ state: "done", taf: { name: "Calendar" } });
+  });
+
+  /** The request handed to the calendar taf, whose run ended; `end` tells tafs cloud so. */
+  async function handedAndEnded() {
+    const got = await asked();
+    const { w, session } = got;
+    await w.tool("taf_task", { taf: CAL, text: ASK.text }, session);
+    const tafRun = w.agents.runs.find((r) => r.agent === CAL)!;
+    Object.assign(tafRun, { status: "COMPLETED", output: "Moved it.", stop: "answered" });
+    const before = w.agents.runs.length;
+    const end = () => w.ended(w.agents.notified.get(tafRun.id)!.ref, tafRun.id, CAL, "COMPLETED");
+    return { ...got, end, begun: () => w.agents.runs.length - before };
+  }
+
+  it("is Coach's line once for one end, where the first telling of it died after the turn began", async () => {
+    const { w, id, end, begun } = await handedAndEnded();
+    // That telling writes nothing more once the turn has begun, and throws: kiff/agents tells the same end again.
+    const put = w.coach.put.bind(w.coach);
+    w.coach.put = async (key, value, until) => {
+      if (begun() > 0) throw new Error("the store didn't answer");
+      return put(key, value, until);
+    };
+    const first = await end().then((r) => r.statusCode, () => 500);
+    w.coach.put = put;
+    expect(first).toBeGreaterThanOrEqual(500);
+    expect(begun()).toBe(1);
+    const lineRun = w.agents.runs.find((r) => r.agent === COACH)!;
+    // Told again once the first telling's lease is over: the same turn, and that turn's own end still finds the request.
+    w.tick(3 * 60_000);
+    await end();
+    expect(begun()).toBe(1);
+    Object.assign(lineRun, { status: "COMPLETED", output: "Moved your call to 18:00." });
+    await w.ended(w.agents.notified.get(lineRun.id)!.ref, lineRun.id, COACH, "COMPLETED");
+    expect(await w.askOf(id)).toMatchObject({ state: "done", line: "Moved your call to 18:00." });
+  });
+
+  it("is tafs cloud's own plain line for a person who has left or taken their consent back: no turn of Coach's begins", async () => {
+    for (const gone of ["left", "consent"] as const) {
+      const { w, id, end, begun } = await handedAndEnded();
+      if (gone === "left") await w.coach.put(`${T}#ai-consent-gone#${ANA}`, { at: "2026-11-17T10:00:00Z" }, new Date("2027-01-01T00:00:00Z"));
+      else w.deps.aiConsent = true;
+      await end();
+      expect(begun(), gone).toBe(0);
+      expect(await w.askOf(id), gone).toMatchObject({ state: "done", line: "It finished: open its run to see its answer." });
+    }
+  });
+
+  it("is tafs cloud's own plain line where kiff/agents refuses Coach's turn, and that refusal is logged for the alarm", async () => {
+    const { w, id, end, begun } = await handedAndEnded();
+    w.agents.fail.set("startRun", new AgentsError(403, "forbidden", undefined, "no_access"));
+    const lines: string[] = [];
+    const log = vi.spyOn(console, "log").mockImplementation((l: string) => { lines.push(l); });
+    try { await end(); } finally { log.mockRestore(); }
+    expect(begun()).toBe(0);
+    expect(await w.askOf(id)).toMatchObject({ state: "done", line: "It finished: open its run to see its answer." });
+    // It's told: a reply to it is taken.
+    w.agents.fail.delete("startRun");
+    expect(await w.call("POST", "/v1/watch/asks", { client_id: "77777777-7777-4777-8777-777777777777", text: "And tell the guests.", reply_to: id })).toMatchObject({ status: 200 });
+    expect(lines.filter((l) => l.includes("coach_turn_refused")).map((l) => JSON.parse(l))).toEqual([{ event: "coach_turn_refused", turn: "watch", status: 403, code: "no_access" }]);
+  });
+
+  it("ends with its taf's run where that run paused first, and Coach's turn on the pause is still at work when the end's own is refused", async () => {
+    const { w, id, session } = await asked();
+    await w.tool("taf_task", { taf: CAL, text: ASK.text }, session);
+    const tafRun = w.agents.runs.find((r) => r.agent === CAL)!, ref = w.agents.notified.get(tafRun.id)!.ref;
+    // Paused: Coach's turn says so, and is at work.
+    Object.assign(tafRun, { status: "PAUSED" });
+    await w.ended(ref, tafRun.id, CAL, "PAUSED");
+    const pauseRun = w.agents.runs.find((r) => r.agent === COACH)!;
+    expect(pauseRun).toMatchObject({ session, source: "watch" });
+    expect(await w.askOf(id)).toMatchObject({ state: "working" });
+    // The taf's run ends before that turn has, and the chat takes no second one.
+    Object.assign(tafRun, { status: "COMPLETED", output: "Moved it.", stop: "answered" });
+    w.agents.fail.set("startRun", new AgentsError(409, "a run is at work in this session"));
+    await w.ended(ref, tafRun.id, CAL, "COMPLETED");
+    w.agents.fail.delete("startRun");
+    const told = { state: "done", line: "It finished: open its run to see its answer." };
+    expect(await w.askOf(id)).toMatchObject(told);
+    // The first turn's own end comes after it, and takes nothing back.
+    Object.assign(pauseRun, { status: "COMPLETED", output: "Calendar waits for your yes." });
+    await w.ended(w.agents.notified.get(pauseRun.id)!.ref, pauseRun.id, COACH, "COMPLETED");
+    expect(await w.askOf(id)).toMatchObject(told);
   });
 
   it("tells only the person's phones, Android and iPhone, with the request's id alone", async () => {
@@ -426,6 +519,41 @@ describe("a person's chat with a taf tells their phones, for the watch (call 2b)
     const w = world();
     await w.call("POST", `/v1/tafs/${COACH}/messages`, { text: "What can my tafs do?" }, {});
     expect(chatPushes(w)).toEqual([]);
+  });
+});
+
+describe("every phone of a person's hears that a card in their chat was answered in words", () => {
+  const changed = (w: ReturnType<typeof world>) => w.pushed.splice(0).filter((p) => p.payload.change === "taf");
+  const ways = {
+    send: async (w: ReturnType<typeof world>, body: Record<string, unknown>) => { expect((await w.call("POST", `/v1/tafs/${COACH}/messages`, body, {})).status).toBe(200); },
+    stream: async (w: ReturnType<typeof world>, body: Record<string, unknown>) => {
+      const r = await handleStream({ rawPath: `/v1/tafs/${COACH}/messages/stream`, requestContext: { http: { method: "POST" } }, headers: { authorization: "Bearer ana" }, body: JSON.stringify(body) }, w.deps);
+      for await (const _ of r.body) { /* read to its end */ }
+      expect(r.statusCode).toBe(200);
+    },
+  };
+  /** Ana's chat with Coach, a card waiting in it since a minute. */
+  const waiting = async () => {
+    const w = world();
+    const run = await w.agents.api.startRun(T, COACH, "Set up refunds", { requester: { kind: "member", id: ANA }, grant: `krg_${ANA}` });
+    const stored = w.agents.runs.find((r) => r.id === run.id)!;
+    w.agents.ask(stored, { type: "questions", id: "q1", questions: [{ id: "x", text: "Which day?" }] });
+    stored.created = new Date(w.deps.now!().getTime() - 60_000).toISOString();
+    w.pushed.length = 0;
+    return { w, stored };
+  };
+
+  it.each(["send", "stream"] as const)("by %s: the taf's id alone, to Ana's own phones, and no word for a plain message", async (via) => {
+    const { w, stored } = await waiting();
+    w.agents.cardWaits.run = stored;
+    await ways[via](w, { text: "On Friday", session: stored.session });
+    const heard = changed(w);
+    expect(heard.map((p) => p.token)).toEqual(["fcm-ana", "a".repeat(64)]);
+    for (const p of heard) expect(p.payload).toEqual({ aps: { "content-available": 1 }, change: "taf", taf_id: COACH });
+    // A message that answers no card ends none.
+    Object.assign(stored, { status: "COMPLETED" });
+    await ways[via](w, { text: "And the week after?", session: stored.session });
+    expect(changed(w)).toEqual([]);
   });
 });
 

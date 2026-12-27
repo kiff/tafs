@@ -135,6 +135,7 @@ export const hy: Partial<Words> = {
   act_end: "Այս դիտման մեջ ավելի հին բան չկա",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "Այն, ինչ ձեզ խնդրում են հաստատել, փոխվել է ցուցադրվելուց հետո։ Ոչինչ չի հաստատվել։ Կարդացեք այն նորից, ապա հաստատեք։",
+  approval_time_passed: "Այս քարտի օրն ու ժամն արդեն անցել են։ Ոչինչ չի հաստատվել։ Coach-ը ձեզ կհարցնի այլ ժամ։",
   approval_words_unread: "KIFF-ի բառերն այս կապի համար դեռ կարդացված չեն։ Կարդացեք այն նորից, ապա հաստատեք։",
   approval_already: "Արդեն հաստատված է",
   approval_gone: "Այս հարցումն այլևս բաց չէ, ուստի այստեղ հաստատելու բան չկա։ Եթե դեռ ուզում եք, նորից խնդրեք Coach-ին։",
@@ -166,6 +167,10 @@ export const hy: Partial<Words> = {
   approval_browse_act_opens: (tool: string) => `Այս Card-ը չէր ասի, որ «${tool}»-ը յուրաքանչյուր լրացումից կամ սեղմումից առաջ հարցնում է ձեզ հեռախոսում, ինչպես անում է KIFF-ը։ Ոչինչ չի հաստատվել։ Coach-ը նորից է կազմում այն։`,
   approval_no_card: "Այս Card-ի սևագիրը Card չունի, ուստի չի ընդգրկում taf-ի ոչ մի գործիք։ Ոչինչ չի հաստատվել։ Coach-ը նորից է կազմում այն։",
   approval_card_unworded: "KIFF-ը չի կարող այս Card-ի ամեն ինչը դնել բառերի մեջ, որ կարդաք և համաձայնեք։ Ոչինչ չի հաստատվել։ Coach-ը նորից է կազմում այն։",
+  approval_draft_unfinished: "KIFF-ը չկարողացավ ավարտել այս Card-ը։ Ոչինչ չի հաստատվել։ Coach-ը նորից է կազմում այն։",
+  approval_draft_unfinished_untold: "KIFF-ը չկարողացավ ավարտել այս Card-ը։ Ոչինչ չի հաստատվել։",
+  approval_draft_admin: "Այս Card-ը պետք է հաստատի ձեր հաշվի ադմինը։ Ոչինչ չի հաստատվել։",
+  approval_draft_nothing: "Հաստատելու ոչինչ չկա. այս Card-ն արդեն ուժի մեջ է։",
   approval_registered_name: (tool: string) => `Այս Card-ը «${tool}»-ը կոչում է այլ կապի անունով, ոչ թե այն անունով, որ տալիս է այս taf-ի կապը։ Ոչինչ չի հաստատվել։ Coach-ը նորից է կազմում այն։`,
   approval_rules_on_exceed: (tool: string) => `Այս Card-ը «${tool}»-ի սահմանից այն կողմ կորոշեր այլ կերպ, քան ձեր համաձայնած կանոնները։ Ոչինչ չի հաստատվել։ Coach-ը նորից է կազմում այն։`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Ավարտելիս այն իր արդյունքը փոխանցում է «${names[0]}»-ին և «${names[1]}»-ին, որոնցից յուրաքանչյուրը գործում է իր սեփական Card-ով։` : `Ավարտելիս այն իր արդյունքը փոխանցում է «${names[0]}»-ին, որը գործում է իր սեփական Card-ով։`,
@@ -283,6 +288,7 @@ export const hy: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from}-ից մինչև ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Մեկ անգամ, ${day}, ժամը ${time}`,
+  dial_at_setup: (on: string) => `Մեկ անգամ, կարգավորումն ավարտվելուն պես՝ ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Ամեն ${n} րոպեն մեկ՝ ${from}-ից մինչև ${to}${weekdays ? ", աշխատանքային օրերին" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} ժամը ${t}`,
   dial_next: (t: string) => `, հաջորդը՝ ${t}`,

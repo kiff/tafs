@@ -118,7 +118,7 @@ class DriveContractTest {
       "views/TafPresentationViews.kt" to "actions.connections.replaceKey(grant)",
       "views/NeedsYouView.kt" to "send(Answer.Refuse)",
       "views/NeedsYouView.kt" to "send(Answer.NextStep(step))",
-      "views/VersionViews.kt" to "actions.installTrial(tafId)",
+      "views/VersionViews.kt" to "actions.installTrial(tafId, ",
       "views/VersionViews.kt" to "actions.goBack(tafId)",
       "views/DoorViews.kt" to "onPair(sender, name)",
     )

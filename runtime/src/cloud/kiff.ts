@@ -272,6 +272,10 @@ export interface DraftRead {
   made?: { digest: string; rules: CardRule[]; missing: string[]; holds?: HeldTool[] };
   /** The Cards in force that its yes ends, by id. */
   retires?: string[];
+  /** Once KIFF confirmed it: who gave its yes, when, and the Cards that yes put in force, by id. */
+  confirmedBy?: string;
+  confirmedAt?: string;
+  cardIDs?: string[];
 }
 
 /** A draft's rules as KIFF serves them (DraftRead.made): none on a draft of Cards. */
@@ -324,7 +328,7 @@ async function draftRead(token: string, draftID: string, doFetch: Fetch = fetch,
 }
 
 /** What KIFF serves of a draft, as far as it's read here. */
-interface KIFFDraft { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; replaced_by?: unknown; connections?: unknown; category_lines?: unknown; terms?: unknown; rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown; retires?: unknown; widens?: unknown }
+interface KIFFDraft { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; replaced_by?: unknown; connections?: unknown; category_lines?: unknown; terms?: unknown; rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown; retires?: unknown; widens?: unknown; confirmed_by?: unknown; confirmed_at?: unknown; card_ids?: unknown }
 
 function draftAs(d: KIFFDraft, now: Date): DraftRead {
   const expired = d.status === "draft" && d.expires_at && new Date(d.expires_at).getTime() <= now.getTime();
@@ -346,6 +350,9 @@ function draftAs(d: KIFFDraft, now: Date): DraftRead {
     // The rules its Cards were written from, and what they hold.
     ...madeOf(d),
     ...(Array.isArray(d.retires) ? { retires: d.retires.flatMap((c) => { const id = (c as { id?: unknown } | null)?.id; return typeof id === "string" ? [id] : []; }) } : {}),
+    ...(typeof d.confirmed_by === "string" && d.confirmed_by ? { confirmedBy: d.confirmed_by } : {}),
+    ...(typeof d.confirmed_at === "string" && d.confirmed_at ? { confirmedAt: d.confirmed_at } : {}),
+    ...(Array.isArray(d.card_ids) ? { cardIDs: d.card_ids.filter((c): c is string => typeof c === "string") } : {}),
     ...(widensOf(d.widens) ? { widens: widensOf(d.widens) } : {}) };
 }
 
@@ -353,18 +360,24 @@ function draftAs(d: KIFFDraft, now: Date): DraftRead {
  * Says of a draft of rules what only its person's own session can (KIFF's POST …/complete): what of them wasn't their idea,
  * and where what it buys is delivered. KIFF answers the draft at a new version, and only that one can be confirmed. It
  * confirms nothing. `unheld`: marks KIFF refused, since none of the draft's Cards holds what they mark (a figure past which
- * a call asks, on a tool whose every call asks). Undefined when KIFF took nothing: another device said it first, or this
- * session may not confirm.
+ * a call asks, on a tool whose every call asks). `moved`: the draft isn't at that version any more, since another device said
+ * it first, say. `refused`: KIFF doesn't take what was said, whoever says it again. `notTheirs`: this session may not confirm
+ * a draft, so it may finish none: that takes managing Cards and keys both. `nothing`: what the draft changes stands already.
+ * Undefined when KIFF can't say it now.
  */
-export async function completeDraft(token: string, draftID: string, version: string, suggested: readonly RuleMark[], deliverTo: unknown, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<DraftRead | { unheld: RuleMark[] } | undefined> {
+export async function completeDraft(token: string, draftID: string, version: string, suggested: readonly RuleMark[], deliverTo: unknown, doFetch: Fetch = fetch, base = KIFF_API, now: Date = new Date()): Promise<{ draft: DraftRead } | { unheld: RuleMark[] } | { moved: true } | { refused: string } | { notTheirs: true } | { nothing: true } | undefined> {
   const res = await doFetch(`${base}/v1/me/agent-drafts/${encodeURIComponent(draftID)}/complete`, {
     method: "POST", headers: { authorization: `Bearer ${token}`, accept: "application/json", "content-type": "application/json" },
     body: JSON.stringify({ version, suggested, ...(deliverTo ? { deliver_to: deliverTo } : {}) }),
   });
-  { const refused = await sessionRefusal(res); if (refused) throw refused; }
+  if (res.status !== 403) { const refused = await sessionRefusal(res); if (refused) throw refused; }
   const out = (await res.json().catch(() => ({}))) as KIFFDraft & { error?: string; unheld?: unknown };
-  if (res.ok) return draftAs(out, now);
-  return res.status === 422 && out.error === "suggested_not_held" && Array.isArray(out.unheld) ? { unheld: out.unheld as RuleMark[] } : undefined;
+  if (res.ok) return { draft: draftAs(out, now) };
+  if (res.status === 422 && out.error === "suggested_not_held" && Array.isArray(out.unheld)) return { unheld: out.unheld as RuleMark[] };
+  if (res.status === 403) return { notTheirs: true };
+  if (res.status === 409 && out.error === "nothing_to_sign") return { nothing: true };
+  if (res.status === 409 || res.status === 404) return { moved: true };
+  return res.status === 400 ? { refused: typeof out.error === "string" && out.error ? out.error : `KIFF answered ${res.status}` } : undefined;
 }
 
 /**
@@ -388,11 +401,6 @@ export function issued(status: string | undefined): boolean {
 /** Whether a draft will never be confirmed: discarded, failed, expired, or not there. */
 export function dropped(status: string | undefined): boolean {
   return status === undefined || status === "discarded" || status === "failed" || status === "expired" || status === "replaced";
-}
-
-/** Whether a KIFF draft is confirmed (see issued), read with the owner's own session. */
-export async function draftConfirmed(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<boolean> {
-  return issued(await draftStatus(token, draftID, doFetch, base));
 }
 
 /**
@@ -552,6 +560,12 @@ export interface KIFFHalt {
   halted_at?: string;
   kiff_ack: boolean;
   planque_ack: boolean;
+  /** Whether KIFF holds the agent's own halt, and the account's, apart. */
+  own: boolean;
+  account: boolean;
+  /** When each was last lifted by a signature KIFF took; none where it never was. "Running" with neither isn't "resumed". */
+  own_resumed_at?: string;
+  account_resumed_at?: string;
 }
 
 /** KIFF's halt route for one agent, or with none for the whole account. */
@@ -572,6 +586,14 @@ export async function haltedInKIFF(token: string, agent: string | undefined, doF
   return halt(await ask<Partial<KIFFHalt>>(token, "GET", haltPath(agent), undefined, doFetch, base));
 }
 
+/**
+ * The halt that KIFF's signed step is about, read with the step itself (`GET /v1/resume-steps/{tenant}`, ./haltstep.ts). It
+ * answers as the halt's own GET does; anything but that throws, and then nothing is done.
+ */
+export async function haltByStep(step: string, tenant: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<KIFFHalt> {
+  return halt(await ask<Partial<KIFFHalt>>(step, "GET", `/v1/resume-steps/${encodeURIComponent(tenant)}`, undefined, doFetch, base));
+}
+
 /** KIFF's answer to a payment's report: when it was first reported, the taf's agent, and the halt it set. */
 export interface KIFFReport { trace_id: string; agent: string; reported_at: string; halt: KIFFHalt }
 
@@ -589,7 +611,10 @@ export async function reportInKIFF(token: string, trace: string, doFetch: Fetch 
 /** A halt as read, its acknowledgements false unless KIFF said true. */
 function halt(h: Partial<KIFFHalt>): KIFFHalt {
   const state = h.state === "halted" || h.state === "halting" ? h.state : "running";
-  return { state, ...(h.halted_at ? { halted_at: h.halted_at } : {}), kiff_ack: h.kiff_ack === true, planque_ack: h.planque_ack === true };
+  return { state, ...(h.halted_at ? { halted_at: h.halted_at } : {}), kiff_ack: h.kiff_ack === true, planque_ack: h.planque_ack === true,
+    own: h.own === true, account: h.account === true,
+    ...(typeof h.own_resumed_at === "string" ? { own_resumed_at: h.own_resumed_at } : {}),
+    ...(typeof h.account_resumed_at === "string" ? { account_resumed_at: h.account_resumed_at } : {}) };
 }
 
 /**

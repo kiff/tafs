@@ -134,6 +134,7 @@ export const lo: Partial<Words> = {
   act_end: "ບໍ່ມີຫຍັງເກົ່າກວ່ານີ້ໃນມຸມມອງນີ້",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "ສິ່ງທີ່ທ່ານຖືກຂໍໃຫ້ອະນຸມັດໄດ້ປ່ຽນໄປ ນັບຕັ້ງແຕ່ມັນຖືກສະແດງ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ. ກະລຸນາອ່ານມັນອີກ ແລ້ວອະນຸມັດ.",
+  approval_time_passed: "ມື້ ແລະ ເວລາໃນບັດນີ້ໄດ້ຜ່ານໄປແລ້ວ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ. Coach ຈະຖາມທ່ານເຖິງເວລາອື່ນ.",
   approval_words_unread: "ຖ້ອຍຄຳຂອງ KIFF ສຳລັບການເຊື່ອມຕໍ່ນີ້ ຍັງບໍ່ທັນຖືກອ່ານ. ກະລຸນາອ່ານມັນອີກ ແລ້ວອະນຸມັດ.",
   approval_already: "ອະນຸມັດແລ້ວ",
   approval_gone: "ຄຳຂໍນີ້ບໍ່ໄດ້ເປີດຢູ່ແລ້ວ, ສະນັ້ນບໍ່ມີຫຍັງໃຫ້ອະນຸມັດຢູ່ນີ້. ຖ້າທ່ານຍັງຕ້ອງການ, ຂໍ Coach ອີກຄັ້ງ.",
@@ -165,6 +166,10 @@ export const lo: Partial<Words> = {
   approval_browse_act_opens: (tool: string) => `Card ນີ້ຈະບໍ່ບອກວ່າ "${tool}" ຖາມທ່ານໃນໂທລະສັບ ກ່ອນທຸກການຕື່ມ ຫຼືການຄລິກ, ຄືກັບທີ່ KIFF ເຮັດ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ. Coach ຮ່າງມັນອີກ.`,
   approval_no_card: "ຮ່າງ Card ນີ້ບໍ່ມີ Card, ສະນັ້ນມັນບໍ່ຄອບຄຸມເຄື່ອງມືໃດຂອງ taf. ບໍ່ມີຫຍັງຖືກອະນຸມັດ. Coach ຮ່າງມັນອີກ.",
   approval_card_unworded: "KIFF ບໍ່ສາມາດເອົາທຸກຢ່າງໃນ Card ນີ້ເປັນຖ້ອຍຄຳ ໃຫ້ທ່ານອ່ານ ແລະຕົກລົງໄດ້. ບໍ່ມີຫຍັງຖືກອະນຸມັດ. Coach ຮ່າງມັນອີກ.",
+  approval_draft_unfinished: "KIFF ບໍ່ສາມາດເຮັດ Card ນີ້ໃຫ້ສຳເລັດໄດ້. ບໍ່ມີຫຍັງຖືກອະນຸມັດ. Coach ຮ່າງມັນອີກ.",
+  approval_draft_unfinished_untold: "KIFF ບໍ່ສາມາດເຮັດ Card ນີ້ໃຫ້ສຳເລັດໄດ້. ບໍ່ມີຫຍັງຖືກອະນຸມັດ.",
+  approval_draft_admin: "ຜູ້ດູແລບັນຊີຂອງທ່ານຕ້ອງອະນຸມັດ Card ນີ້. ບໍ່ມີຫຍັງຖືກອະນຸມັດ.",
+  approval_draft_nothing: "ບໍ່ມີຫຍັງຕ້ອງອະນຸມັດ: Card ນີ້ມີຜົນບັງຄັບໃຊ້ແລ້ວ.",
   approval_registered_name: (tool: string) => `Card ນີ້ເອີ້ນ "${tool}" ດ້ວຍຊື່ຂອງການເຊື່ອມຕໍ່ອື່ນ, ບໍ່ແມ່ນຊື່ທີ່ການເຊື່ອມຕໍ່ຂອງ taf ນີ້ໃຫ້ມັນ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ. Coach ຮ່າງມັນອີກ.`,
   approval_rules_on_exceed: (tool: string) => `Card ນີ້ຈະຕັດສິນເກີນຂີດຈຳກັດຂອງ "${tool}" ແຕກຕ່າງຈາກກົດທີ່ທ່ານຕົກລົງ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ. Coach ຮ່າງມັນອີກ.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `ເມື່ອເຮັດແລ້ວ, ມັນສົ່ງຜົນຂອງມັນໃຫ້ "${names[0]}" ແລະ "${names[1]}", ທີ່ແຕ່ລະອັນເຮັດວຽກພາຍໃຕ້ Card ຂອງຕົນເອງ.` : `ເມື່ອເຮັດແລ້ວ, ມັນສົ່ງຜົນຂອງມັນໃຫ້ "${names[0]}", ທີ່ເຮັດວຽກພາຍໃຕ້ Card ຂອງຕົນເອງ.`,
@@ -282,6 +287,7 @@ export const lo: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` ຈາກ ${between.from} ຫາ ${between.to}` : ""}${codes.length ? ` ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `ເທື່ອດຽວ, ${day} ເວລາ ${time}`,
+  dial_at_setup: (on: string) => `ເທື່ອດຽວ ທັນທີທີ່ຕັ້ງຄ່າແລ້ວ: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `ທຸກ ${n} ນາທີ ຈາກ ${from} ຫາ ${to}${weekdays ? " ໃນວັນເຮັດວຽກ" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} ເວລາ ${t}`,
   dial_next: (t: string) => `, ຄັ້ງຕໍ່ໄປ ${t}`,

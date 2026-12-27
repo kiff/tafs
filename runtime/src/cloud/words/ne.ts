@@ -134,6 +134,7 @@ export const ne: Partial<Words> = {
   act_end: "यो दृश्यमा योभन्दा पुरानो केही छैन",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "तपाईंलाई स्वीकृत गर्न भनिएको कुरा देखाइएपछि बदलिएको छ। केही पनि स्वीकृत भएन। यसलाई फेरि पढ्नुहोस्, अनि स्वीकृत गर्नुहोस्।",
+  approval_time_passed: "यो कार्डको दिन र समय बितिसकेको छ। केही पनि स्वीकृत भएन। Coach ले तपाईंलाई अर्को समय सोध्नेछ।",
   approval_words_unread: "यो जडानका लागि KIFF का शब्दहरू अझै पढिएका छैनन्। यसलाई फेरि पढ्नुहोस्, अनि स्वीकृत गर्नुहोस्।",
   approval_already: "पहिले नै स्वीकृत",
   approval_gone: "यो अनुरोध अब खुला छैन, त्यसैले यहाँ स्वीकृत गर्ने केही छैन। अझै चाहनुहुन्छ भने Coach लाई फेरि भन्नुहोस्।",
@@ -165,6 +166,10 @@ export const ne: Partial<Words> = {
   approval_browse_act_opens: (tool: string) => `यो Card ले "${tool}" ले हरेक भराइ वा क्लिकअघि KIFF ले जस्तै तपाईंको फोनमा तपाईंलाई सोध्छ भनेर भन्ने थिएन। केही पनि स्वीकृत भएन। Coach यसलाई फेरि तयार गर्छ।`,
   approval_no_card: "यो Card मस्यौदामा कुनै Card छैन, त्यसैले यसले taf का कुनै पनि उपकरण समेट्दैन। केही पनि स्वीकृत भएन। Coach यसलाई फेरि तयार गर्छ।",
   approval_card_unworded: "KIFF ले यो Card मा भएका सबै कुरा तपाईंले पढेर मान्न सक्ने शब्दमा राख्न सक्दैन। केही पनि स्वीकृत भएन। Coach यसलाई फेरि तयार गर्छ।",
+  approval_draft_unfinished: "KIFF ले यो Card पूरा गर्न सकेन। केही पनि स्वीकृत भएन। Coach यसलाई फेरि तयार गर्छ।",
+  approval_draft_unfinished_untold: "KIFF ले यो Card पूरा गर्न सकेन। केही पनि स्वीकृत भएन।",
+  approval_draft_admin: "तपाईंको खाताको प्रशासकले यो Card स्वीकृत गर्नुपर्छ। केही पनि स्वीकृत भएन।",
+  approval_draft_nothing: "स्वीकृत गर्नुपर्ने केही छैन: यो Card पहिले नै लागू छ।",
   approval_registered_name: (tool: string) => `यो Card ले "${tool}" लाई यो taf को जडानले दिएको नामले होइन, अर्को जडानको नामले बोलाउँछ। केही पनि स्वीकृत भएन। Coach यसलाई फेरि तयार गर्छ।`,
   approval_rules_on_exceed: (tool: string) => `यो Card ले "${tool}" को सीमापछि तपाईंले मान्नुभएका नियमभन्दा फरक निर्णय गर्ने थियो। केही पनि स्वीकृत भएन। Coach यसलाई फेरि तयार गर्छ।`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `काम सकिएपछि यसले आफ्नो नतिजा "${names[0]}" र "${names[1]}" लाई दिन्छ, जसमध्ये हरेकले आफ्नै Card अन्तर्गत काम गर्छ।` : `काम सकिएपछि यसले आफ्नो नतिजा "${names[0]}" लाई दिन्छ, जसले आफ्नै Card अन्तर्गत काम गर्छ।`,
@@ -282,6 +287,7 @@ export const ne: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from} देखि ${between.to} सम्म` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `एक पटक, ${day}, ${time} बजे`,
+  dial_at_setup: (on: string) => `सेटअप सकिनेबित्तिकै एक पटक: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `${from} देखि ${to} सम्म हरेक ${n} मिनेटमा${weekdays ? ", कार्यदिनहरूमा" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} ${t} बजे`,
   dial_next: (t: string) => `, अर्को ${t}`,

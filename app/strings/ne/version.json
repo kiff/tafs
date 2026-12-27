@@ -3,6 +3,7 @@
   "version.brings_new_card": "नयाँ Card ल्याउँछ",
   "version.cant_any_more": "तपाईंको taf ले अब यो गर्न सक्दैन।",
   "version.cant_go_live": "संस्करण {n} अहिले सक्रिय हुन सक्दैन। {why}",
+  "version.card_comes_next": "यो संस्करणको Card यसपछि आउँछ, यसले के अनुमति दिन्छ त्यससहित, छुट्टै स्वीकृतिका लागि।",
   "version.card_not_read": "यो संस्करणको Card पढ्न सकिएन। {why}",
   "version.card_note.issues": "स्विच हुँदा तपाईंको taf चल्दैन। एकपटक पुष्टि गर्दा यी Card KIFF मा जारी हुन्छन्, त्यसपछि यो संस्करण सक्रिय हुन्छ।",
   "version.card_note.issues_biometry": "स्विच हुँदा तपाईंको taf चल्दैन। {biometry} ले एकपटक पुष्टि गर्दा यी Card KIFF मा जारी हुन्छन्, त्यसपछि यो संस्करण सक्रिय हुन्छ।",

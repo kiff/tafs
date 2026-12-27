@@ -134,6 +134,7 @@ export const km: Partial<Words> = {
   act_end: "គ្មានអ្វីចាស់ជាងនេះក្នុងទិដ្ឋភាពនេះទេ",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "អ្វីដែលអ្នកត្រូវបានស្នើឱ្យអនុម័តបានផ្លាស់ប្តូរ ចាប់តាំងពីវាត្រូវបានបង្ហាញ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។ សូមអានវាម្តងទៀត រួចអនុម័ត។",
+  approval_time_passed: "ថ្ងៃ និងម៉ោងនៅលើកាតនេះបានកន្លងផុតហើយ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។ Coach នឹងសួរអ្នកអំពីពេលវេលាផ្សេងទៀត។",
   approval_words_unread: "ពាក្យរបស់ KIFF សម្រាប់ការតភ្ជាប់នេះ មិនទាន់ត្រូវបានអាននៅឡើយទេ។ សូមអានវាម្តងទៀត រួចអនុម័ត។",
   approval_already: "បានអនុម័តរួចហើយ",
   approval_gone: "សំណើនេះលែងបើកទៀតហើយ ដូច្នេះគ្មានអ្វីត្រូវអនុម័តនៅទីនេះទេ។ បើអ្នកនៅតែចង់បាន សូមសុំ Coach ម្តងទៀត។",
@@ -165,6 +166,10 @@ export const km: Partial<Words> = {
   approval_browse_act_opens: (tool: string) => `Card នេះនឹងមិននិយាយថា "${tool}" សួរអ្នកលើទូរសព្ទរបស់អ្នក មុនរាល់ការបំពេញ ឬការចុច ដូចដែល KIFF ធ្វើនោះទេ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។ Coach ព្រាងវាម្តងទៀត។`,
   approval_no_card: "សេចក្តីព្រាង Card នេះគ្មាន Card ទេ ដូច្នេះវាមិនគ្របដណ្តប់ឧបករណ៍ណាមួយរបស់ taf ទេ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។ Coach ព្រាងវាម្តងទៀត។",
   approval_card_unworded: "KIFF មិនអាចដាក់អ្វីៗទាំងអស់ក្នុង Card នេះជាពាក្យ ដើម្បីឱ្យអ្នកអាន និងយល់ព្រមបានទេ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។ Coach ព្រាងវាម្តងទៀត។",
+  approval_draft_unfinished: "KIFF មិនអាចបញ្ចប់ Card នេះបានទេ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។ Coach ព្រាងវាម្តងទៀត។",
+  approval_draft_unfinished_untold: "KIFF មិនអាចបញ្ចប់ Card នេះបានទេ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។",
+  approval_draft_admin: "អ្នកគ្រប់គ្រងគណនីរបស់អ្នកត្រូវអនុម័ត Card នេះ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។",
+  approval_draft_nothing: "គ្មានអ្វីត្រូវអនុម័តទេ៖ Card នេះមានសុពលភាពរួចហើយ។",
   approval_registered_name: (tool: string) => `Card នេះហៅ "${tool}" តាមឈ្មោះនៃការតភ្ជាប់ផ្សេង មិនមែនឈ្មោះដែលការតភ្ជាប់របស់ taf នេះផ្តល់ឱ្យវាទេ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។ Coach ព្រាងវាម្តងទៀត។`,
   approval_rules_on_exceed: (tool: string) => `Card នេះនឹងសម្រេចហួសដែនកំណត់របស់ "${tool}" ខុសពីច្បាប់ដែលអ្នកបានយល់ព្រម។ គ្មានអ្វីត្រូវបានអនុម័តទេ។ Coach ព្រាងវាម្តងទៀត។`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `ពេលវាធ្វើរួច វាប្រគល់លទ្ធផលរបស់វាទៅ "${names[0]}" និង "${names[1]}" ដែលនីមួយៗធ្វើការក្រោម Card ផ្ទាល់របស់ខ្លួន។` : `ពេលវាធ្វើរួច វាប្រគល់លទ្ធផលរបស់វាទៅ "${names[0]}" ដែលធ្វើការក្រោម Card ផ្ទាល់របស់ខ្លួន។`,
@@ -282,6 +287,7 @@ export const km: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` ពី ${between.from} ដល់ ${between.to}` : ""}${codes.length ? ` ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `ម្តង នៅ ${day} ម៉ោង ${time}`,
+  dial_at_setup: (on: string) => `ម្តង ភ្លាមៗពេលរៀបចំរួច៖ ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `រៀងរាល់ ${n} នាទី ពី ${from} ដល់ ${to}${weekdays ? " នៅថ្ងៃធ្វើការ" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} ម៉ោង ${t}`,
   dial_next: (t: string) => `, បន្ទាប់ ${t}`,

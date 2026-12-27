@@ -134,6 +134,7 @@ export const bn: Partial<Words> = {
   act_end: "এই ভিউতে আর পুরোনো কিছু নেই",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "যা অনুমোদন করতে বলা হয়েছে তা দেখানোর পর বদলে গেছে। কিছুই অনুমোদিত হয়নি। আবার পড়ুন, তারপর অনুমোদন করুন।",
+  approval_time_passed: "এই কার্ডের দিন ও সময় পেরিয়ে গেছে। কিছুই অনুমোদিত হয়নি। Coach আপনাকে অন্য একটি সময় জিজ্ঞেস করবে।",
   approval_words_unread: "এই সংযোগের জন্য KIFF-এর লেখা এখনও পড়া হয়নি। আবার পড়ুন, তারপর অনুমোদন করুন।",
   approval_already: "ইতিমধ্যে অনুমোদিত",
   approval_gone: "এই অনুরোধটি আর খোলা নেই, তাই এখানে অনুমোদন করার কিছু নেই। এখনও চাইলে Coach-কে আবার বলুন।",
@@ -165,6 +166,10 @@ export const bn: Partial<Words> = {
   approval_browse_act_opens: (tool: string) => `এই Card বলত না যে "${tool}" প্রতিটি পূরণ বা ক্লিকের আগে আপনার ফোনে আপনাকে জিজ্ঞেস করে, যেমন KIFF করে। কিছুই অনুমোদিত হয়নি। Coach এটি আবার খসড়া করে।`,
   approval_no_card: "এই Card খসড়ায় কোনো Card নেই, তাই এটি taf-এর কোনো টুলকে ধরে না। কিছুই অনুমোদিত হয়নি। Coach এটি আবার খসড়া করে।",
   approval_card_unworded: "KIFF এই Card-এর সবকিছু আপনার পড়া ও মেনে নেওয়ার মতো শব্দে বলতে পারে না। কিছুই অনুমোদিত হয়নি। Coach এটি আবার খসড়া করে।",
+  approval_draft_unfinished: "KIFF এই Card শেষ করতে পারেনি। কিছুই অনুমোদিত হয়নি। Coach এটি আবার খসড়া করে।",
+  approval_draft_unfinished_untold: "KIFF এই Card শেষ করতে পারেনি। কিছুই অনুমোদিত হয়নি।",
+  approval_draft_admin: "আপনার অ্যাকাউন্টের একজন অ্যাডমিনকে এই Card অনুমোদন করতে হবে। কিছুই অনুমোদিত হয়নি।",
+  approval_draft_nothing: "অনুমোদন করার কিছু নেই: এই Card ইতিমধ্যেই কার্যকর।",
   approval_registered_name: (tool: string) => `এই Card "${tool}"-কে অন্য একটি সংযোগের নামে ডাকে, এই taf-এর সংযোগ যে নাম দেয় তা নয়। কিছুই অনুমোদিত হয়নি। Coach এটি আবার খসড়া করে।`,
   approval_rules_on_exceed: (tool: string) => `এই Card "${tool}"-এর সীমার পরে আপনার মেনে নেওয়া নিয়ম থেকে আলাদা সিদ্ধান্ত নিত। কিছুই অনুমোদিত হয়নি। Coach এটি আবার খসড়া করে।`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `কাজ শেষ হলে এটি এর ফল "${names[0]}" ও "${names[1]}"-কে দেয়, যারা প্রত্যেকে নিজের Card-এর অধীনে কাজ করে।` : `কাজ শেষ হলে এটি এর ফল "${names[0]}"-কে দেয়, যা নিজের Card-এর অধীনে কাজ করে।`,
@@ -282,6 +287,7 @@ export const bn: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from} থেকে ${between.to} পর্যন্ত` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `একবার, ${day} ${time}-এ`,
+  dial_at_setup: (on: string) => `সেটআপ শেষ হলেই একবার: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `${from} থেকে ${to} পর্যন্ত প্রতি ${n} মিনিটে${weekdays ? ", কাজের দিনগুলোতে" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} ${t}-এ`,
   dial_next: (t: string) => `, পরবর্তী ${t}`,

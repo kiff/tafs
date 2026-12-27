@@ -134,6 +134,7 @@ export const ka: Partial<Words> = {
   act_end: "ამ ხედში უფრო ძველი არაფერია",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "ის, რისი დამტკიცებაც გთხოვენ, შეიცვალა მას შემდეგ, რაც ნაჩვენები იყო. არაფერი დამტკიცებულა. წაიკითხეთ ხელახლა, შემდეგ დაამტკიცეთ.",
+  approval_time_passed: "ამ ბარათის დღე და საათი უკვე გავიდა. არაფერი დამტკიცებულა. Coach სხვა დროს გკითხავთ.",
   approval_words_unread: "KIFF-ის სიტყვები ამ კავშირისთვის ჯერ არ არის წაკითხული. წაიკითხეთ ხელახლა, შემდეგ დაამტკიცეთ.",
   approval_already: "უკვე დამტკიცებულია",
   approval_gone: "ეს მოთხოვნა აღარ არის ღია, ამიტომ აქ დასამტკიცებელი არაფერია. თუ ჯერ კიდევ გსურთ, ხელახლა სთხოვეთ Coach-ს.",
@@ -165,6 +166,10 @@ export const ka: Partial<Words> = {
   approval_browse_act_opens: (tool: string) => `ეს Card არ იტყოდა, რომ „${tool}“ ყოველი შევსების ან დაწკაპუნების წინ გეკითხებათ ტელეფონზე, როგორც ამას KIFF აკეთებს. არაფერი დამტკიცებულა. Coach მას ხელახლა ადგენს.`,
   approval_no_card: "ამ Card-ის დრაფტს Card არ აქვს, ამიტომ არ მოიცავს taf-ის არცერთ ხელსაწყოს. არაფერი დამტკიცებულა. Coach მას ხელახლა ადგენს.",
   approval_card_unworded: "KIFF ვერ გადმოსცემს სიტყვებით ყველაფერს, რაც ამ Card-შია, რომ წაიკითხოთ და დაეთანხმოთ. არაფერი დამტკიცებულა. Coach მას ხელახლა ადგენს.",
+  approval_draft_unfinished: "KIFF-მა ვერ დაასრულა ეს Card. არაფერი დამტკიცებულა. Coach მას ხელახლა ადგენს.",
+  approval_draft_unfinished_untold: "KIFF-მა ვერ დაასრულა ეს Card. არაფერი დამტკიცებულა.",
+  approval_draft_admin: "ეს Card თქვენი ანგარიშის ადმინისტრატორმა უნდა დაამტკიცოს. არაფერი დამტკიცებულა.",
+  approval_draft_nothing: "დასამტკიცებელი არაფერია: ეს Card უკვე ძალაშია.",
   approval_registered_name: (tool: string) => `ეს Card „${tool}“-ს სხვა კავშირის სახელით მოიხსენიებს და არა იმით, რასაც მას ამ taf-ის კავშირი აძლევს. არაფერი დამტკიცებულა. Coach მას ხელახლა ადგენს.`,
   approval_rules_on_exceed: (tool: string) => `ეს Card „${tool}“-ის ლიმიტის მიღმა სხვაგვარად გადაწყვეტდა, ვიდრე თქვენ მიერ შეთანხმებული წესები. არაფერი დამტკიცებულა. Coach მას ხელახლა ადგენს.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `დასრულებისას ის თავის შედეგს გადასცემს „${names[0]}“-ს და „${names[1]}“-ს, რომელთაგან თითოეული მოქმედებს საკუთარი Card-ით.` : `დასრულებისას ის თავის შედეგს გადასცემს „${names[0]}“-ს, რომელიც მოქმედებს საკუთარი Card-ით.`,
@@ -282,6 +287,7 @@ export const ka: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from}-დან ${between.to}-მდე` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `ერთხელ, ${day}, ${time}-ზე`,
+  dial_at_setup: (on: string) => `ერთხელ, დაყენებისთანავე: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `ყოველ ${n} წუთში, ${from}-დან ${to}-მდე${weekdays ? ", სამუშაო დღეებში" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} ${t}-ზე`,
   dial_next: (t: string) => `, შემდეგი ${t}`,

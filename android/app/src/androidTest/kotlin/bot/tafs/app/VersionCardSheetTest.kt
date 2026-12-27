@@ -28,8 +28,9 @@ class VersionCardSheetTest {
   private val version = KiffClient.json.decodeFromString<Version>(
     """{"n":2,"note":"Also tells customers where their refund is","created":"2026-11-01T08:40:00Z","draft":"dr_2"}""",
   )
+  // A Card with KIFF's own line, as every draft that reaches the sheet has: one that would draw nothing gives no yes.
   private val draft = KiffClient.json.decodeFromString<AgentDraft>(
-    """{"id":"dr_2","agent_id":"refunds-1","status":"draft","version":"v2","cards":[{"grants":[{"action":"get_refund","title":"Read a refund"}]}]}""",
+    """{"id":"dr_2","agent_id":"refunds-1","status":"draft","version":"v2","cards":[{"grants":[{"action":"get_refund","title":"Read a refund"}],"lines":["Read a refund"]}]}""",
   )
 
   private fun show() = rule.setShown {

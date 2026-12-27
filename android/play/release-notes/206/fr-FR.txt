@@ -1,0 +1,5 @@
+Nouveau :
+• Une carte à approuver indique d'abord à quoi sert son taf.
+• Une question à laquelle vous seul pouvez répondre ouvre tout de suite un champ de saisie.
+• Une conversation restée ouverte affiche les nouveaux messages d'elle-même.
+• Approuver attend que toutes les lignes d'une carte soient chargées.

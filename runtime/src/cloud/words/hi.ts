@@ -134,6 +134,7 @@ export const hi: Partial<Words> = {
   act_end: "इस दृश्य में इससे पुराना कुछ नहीं",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "आपसे जो मंज़ूर करने को कहा गया है, वह दिखाए जाने के बाद बदल गया है। कुछ भी मंज़ूर नहीं हुआ। इसे फिर से पढ़ें, फिर मंज़ूर करें।",
+  approval_time_passed: "इस कार्ड का दिन और समय बीत चुका है। कुछ भी मंज़ूर नहीं हुआ। Coach आपसे कोई और समय पूछेगा।",
   approval_words_unread: "इस कनेक्शन के लिए KIFF के शब्द अभी पढ़े नहीं गए हैं। इसे फिर से पढ़ें, फिर मंज़ूर करें।",
   approval_already: "पहले ही मंज़ूर",
   approval_gone: "यह अनुरोध अब खुला नहीं है, इसलिए यहाँ मंज़ूर करने को कुछ नहीं है। अगर आप अब भी चाहते हैं, तो Coach से फिर कहें।",
@@ -165,6 +166,10 @@ export const hi: Partial<Words> = {
   approval_browse_act_opens: (tool: string) => `यह Card नहीं कहता कि "${tool}" हर भरने या क्लिक से पहले आपके फ़ोन पर आपसे पूछता है, जैसा KIFF करता है। कुछ भी मंज़ूर नहीं हुआ। Coach इसे फिर से तैयार करता है।`,
   approval_no_card: "इस Card मसौदे में कोई Card नहीं है, इसलिए यह taf के किसी टूल को शामिल नहीं करता। कुछ भी मंज़ूर नहीं हुआ। Coach इसे फिर से तैयार करता है।",
   approval_card_unworded: "KIFF इस Card की हर बात को ऐसे शब्दों में नहीं रख सकता जिन्हें आप पढ़कर मान सकें। कुछ भी मंज़ूर नहीं हुआ। Coach इसे फिर से तैयार करता है।",
+  approval_draft_unfinished: "KIFF इस Card को पूरा नहीं कर सका। कुछ भी मंज़ूर नहीं हुआ। Coach इसे फिर से तैयार करता है।",
+  approval_draft_unfinished_untold: "KIFF इस Card को पूरा नहीं कर सका। कुछ भी मंज़ूर नहीं हुआ।",
+  approval_draft_admin: "आपके खाते के किसी एडमिन को यह Card मंज़ूर करना होगा। कुछ भी मंज़ूर नहीं हुआ।",
+  approval_draft_nothing: "मंज़ूर करने के लिए कुछ नहीं है: यह Card पहले से लागू है।",
   approval_registered_name: (tool: string) => `यह Card "${tool}" को किसी दूसरे कनेक्शन के नाम से बुलाता है, उस नाम से नहीं जो इस taf का कनेक्शन उसे देता है। कुछ भी मंज़ूर नहीं हुआ। Coach इसे फिर से तैयार करता है।`,
   approval_rules_on_exceed: (tool: string) => `यह Card "${tool}" की सीमा के बाद आपके माने हुए नियमों से अलग फ़ैसला करता। कुछ भी मंज़ूर नहीं हुआ। Coach इसे फिर से तैयार करता है।`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `काम पूरा होने पर यह अपना परिणाम "${names[0]}" और "${names[1]}" को देता है, जो दोनों अपने-अपने Card के तहत काम करते हैं।` : `काम पूरा होने पर यह अपना परिणाम "${names[0]}" को देता है, जो अपने Card के तहत काम करता है।`,
@@ -282,6 +287,7 @@ export const hi: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from} से ${between.to} तक` : ""}${codes.length ? `, ${list(days(codes))} को` : ""}`,
   dial_once_on: (day: string, time: string) => `एक बार, ${day} को ${time} बजे`,
+  dial_at_setup: (on: string) => `सेटअप पूरा होते ही एक बार: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `${from} से ${to} तक हर ${n} मिनट में${weekdays ? ", कार्यदिवसों में" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} को ${t} बजे`,
   dial_next: (t: string) => `, अगली बार ${t}`,

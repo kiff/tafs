@@ -134,6 +134,7 @@ export const mn: Partial<Words> = {
   act_end: "Энэ харагдацад үүнээс хуучин юм алга",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "Таныг зөвшөөрөхийг хүссэн зүйл харуулсны дараа өөрчлөгдсөн байна. Юу ч зөвшөөрөгдөөгүй. Дахин уншаад, дараа нь зөвшөөрнө үү.",
+  approval_time_passed: "Энэ картын өдөр, цаг өнгөрсөн байна. Юу ч зөвшөөрөгдөөгүй. Coach танаас өөр цаг асууна.",
   approval_words_unread: "Энэ холболтод зориулсан KIFF-ийн үгсийг хараахан уншаагүй байна. Дахин уншаад, дараа нь зөвшөөрнө үү.",
   approval_already: "Аль хэдийн зөвшөөрсөн",
   approval_gone: "Энэ хүсэлт нээлттэй байхаа больсон тул энд зөвшөөрөх зүйл алга. Хэрэв одоо ч хүсэж байвал Coach-оос дахин хүснэ үү.",
@@ -165,6 +166,10 @@ export const mn: Partial<Words> = {
   approval_browse_act_opens: (tool: string) => `Энэ Card нь "${tool}" бөглөх эсвэл дарах бүрийн өмнө KIFF-ийн адилаар таны утсан дээр танаас асуудаг гэдгийг хэлэхгүй байсан. Юу ч зөвшөөрөгдөөгүй. Coach үүнийг дахин ноороглоно.`,
   approval_no_card: "Энэ Card-ын ноорогт Card алга тул taf-ын ямар ч хэрэгслийг хамрахгүй. Юу ч зөвшөөрөгдөөгүй. Coach үүнийг дахин ноороглоно.",
   approval_card_unworded: "KIFF энэ Card дахь бүх зүйлийг таныг уншиж, зөвшөөрөх үгээр илэрхийлж чадахгүй байна. Юу ч зөвшөөрөгдөөгүй. Coach үүнийг дахин ноороглоно.",
+  approval_draft_unfinished: "KIFF энэ Card-ыг дуусгаж чадсангүй. Юу ч зөвшөөрөгдөөгүй. Coach үүнийг дахин ноороглоно.",
+  approval_draft_unfinished_untold: "KIFF энэ Card-ыг дуусгаж чадсангүй. Юу ч зөвшөөрөгдөөгүй.",
+  approval_draft_admin: "Таны бүртгэлийн админ энэ Card-ыг зөвшөөрөх ёстой. Юу ч зөвшөөрөгдөөгүй.",
+  approval_draft_nothing: "Зөвшөөрөх зүйл алга: энэ Card аль хэдийн хүчинтэй байна.",
   approval_registered_name: (tool: string) => `Энэ Card нь "${tool}"-ыг энэ taf-ын холболтын өгсөн нэрээр биш, өөр холболтын нэрээр нэрлэдэг. Юу ч зөвшөөрөгдөөгүй. Coach үүнийг дахин ноороглоно.`,
   approval_rules_on_exceed: (tool: string) => `Энэ Card нь "${tool}"-ын хязгаараас цааш таны зөвшөөрсөн дүрмээс өөрөөр шийдэх байсан. Юу ч зөвшөөрөгдөөгүй. Coach үүнийг дахин ноороглоно.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Дуусахдаа үр дүнгээ "${names[0]}" болон "${names[1]}"-д шилжүүлдэг бөгөөд тэд тус бүр өөрийн Card-ын дагуу ажилладаг.` : `Дуусахдаа үр дүнгээ "${names[0]}"-д шилжүүлдэг бөгөөд тэр өөрийн Card-ын дагуу ажилладаг.`,
@@ -282,6 +287,7 @@ export const mn: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? `, ${between.from}–${between.to} хооронд` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Нэг удаа, ${day}, ${time} цагт`,
+  dial_at_setup: (on: string) => `Тохируулж дуусмагц нэг удаа: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `${from}–${to} хооронд ${n} минут тутам${weekdays ? ", ажлын өдрүүдэд" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} ${t} цагт`,
   dial_next: (t: string) => `, дараагийнх ${t}`,

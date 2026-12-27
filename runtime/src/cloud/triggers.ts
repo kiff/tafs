@@ -4,6 +4,7 @@
  * exactly is refused with the nearest one in words, for Coach and the apps to offer before the owner
  * confirms. Nothing here reaches the scheduler: only a version made live does.
  */
+import { sameCron } from "./cron.js";
 import { placeOfZone } from "./zonetime.js";
 import { everyWords, type Lang, lineLang, midLine, wordsIn } from "./words/index.js";
 
@@ -356,12 +357,13 @@ export function triggerOf(s: { cron?: string; kind?: string; at?: string; skip?:
   const everyMin = /^\*\/(\d+)$/.exec(min);
   const everyHour = /^\*\/(\d+)$/.exec(hour);
   const window = /^(\d{1,2})-(\d{1,2})(?:\/(\d+))?$/.exec(hour);
-  if (days !== undefined) {
-    if (everyMin && hour === "*") return { kind: "schedule", form: "every", every_minutes: Number(everyMin[1]), ...onDays, ...skip };
-    if (min === "0" && everyHour) return { kind: "schedule", form: "every", every_minutes: Number(everyHour[1]) * 60, ...onDays, ...skip };
+  if (days !== undefined || dow === "1-5") {
+    const on = dow === "1-5" ? { days: [...WORKDAYS] } : onDays;
+    if (everyMin && hour === "*") return { kind: "schedule", form: "every", every_minutes: Number(everyMin[1]), ...on, ...skip };
+    if (min === "0" && everyHour) return { kind: "schedule", form: "every", every_minutes: Number(everyHour[1]) * 60, ...on, ...skip };
     const between = window ? { from: hhmm(window[1]!, "0"), to: hhmm(String(Number(window[2]) + 1), "0") } : undefined;
-    if (everyMin && window && !window[3]) return { kind: "schedule", form: "every", every_minutes: Number(everyMin[1]), between, ...onDays, ...skip };
-    if (min === "0" && window?.[3]) return { kind: "schedule", form: "every", every_minutes: Number(window[3]) * 60, between, ...onDays, ...skip };
+    if (everyMin && window && !window[3]) return { kind: "schedule", form: "every", every_minutes: Number(everyMin[1]), between, ...on, ...skip };
+    if (min === "0" && window) return { kind: "schedule", form: "every", every_minutes: Number(window[3] ?? 1) * 60, between, ...on, ...skip };
   }
   if (!plain(min) || !/^\d{1,2}(,\d{1,2})*$/.test(hour)) return undefined;
   const hours = hour.split(",");
@@ -376,15 +378,15 @@ export function triggerOf(s: { cron?: string; kind?: string; at?: string; skip?:
 }
 
 /**
- * A schedule as a wake that plans to that very schedule: the dial's own form where one says it exactly, else its cron as it
- * is. A firing the owner skipped is that day's, and no part of the timetable.
+ * A schedule as a wake that fires at that schedule's very times: the dial's own form where one says them exactly, however its
+ * cron is written (sameCron), else its cron as it is. A firing the owner skipped is that day's, and no part of the timetable.
  */
 export function wakeOf(s: { cron?: string; kind?: string; at?: string }, zone = "UTC"): Trigger {
   const cron = (s.cron ?? "").trim(); // one date has none
   const said = triggerOf({ cron, ...(s.kind ? { kind: s.kind } : {}), ...(s.at ? { at: s.at } : {}) }, zone);
   try {
     const [p, ...more] = said ? schedulesOf(said) : [];
-    if (p && !more.length && p.kind === (s.kind || "cron") && (p.kind === "once" || p.cron === cron)) return said!;
+    if (p && !more.length && p.kind === (s.kind || "cron") && (p.kind === "once" || sameCron(p.cron ?? "", cron))) return said!;
   } catch { /* a form the dial doesn't plan: its cron, as it is */ }
   return { kind: "schedule", form: "cron", cron: cron.split(/\s+/).join(" ") };
 }

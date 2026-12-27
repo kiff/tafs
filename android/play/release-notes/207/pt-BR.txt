@@ -1,0 +1,5 @@
+Novidades:
+• Uma mensagem que você escreve enquanto um taf trabalha fica no chat até ser lida.
+• Depois de um teste, Instalar mostra o Cartão que o seu sim assina.
+• Uma versão que tira algo diz o que sai e o que fica.
+• Um pedido do seu computador mostra para que serve o taf dele.

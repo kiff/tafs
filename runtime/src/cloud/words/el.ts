@@ -134,6 +134,7 @@ export const el: Partial<Words> = {
   act_end: "Τίποτα παλαιότερο σε αυτή την προβολή",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "Αυτό που σου ζητείται να εγκρίνεις άλλαξε αφότου εμφανίστηκε. Δεν εγκρίθηκε τίποτα. Διάβασέ το ξανά και μετά ενέκρινέ το.",
+  approval_time_passed: "Η μέρα και η ώρα αυτής της κάρτας έχουν περάσει. Δεν εγκρίθηκε τίποτα. Ο Coach θα σε ρωτήσει για άλλη.",
   approval_words_unread: "Οι λέξεις του KIFF για αυτή τη σύνδεση δεν έχουν διαβαστεί ακόμα. Διάβασέ το ξανά και μετά ενέκρινέ το.",
   approval_already: "Έχει ήδη εγκριθεί",
   approval_gone: "Αυτό το αίτημα δεν είναι πια ανοιχτό, οπότε δεν υπάρχει κάτι να εγκρίνεις εδώ. Ζήτα το ξανά από τον Coach αν το θέλεις ακόμα.",
@@ -165,6 +166,10 @@ export const el: Partial<Words> = {
   approval_browse_act_opens: (tool: string) => `Αυτή η Card δεν θα έλεγε ότι το «${tool}» σε ρωτά στο τηλέφωνό σου πριν από κάθε συμπλήρωση ή κλικ, όπως κάνει το KIFF. Δεν εγκρίθηκε τίποτα. Ο Coach τη συντάσσει ξανά.`,
   approval_no_card: "Αυτό το προσχέδιο Card δεν έχει καμία Card, οπότε δεν καλύπτει κανένα εργαλείο του taf. Δεν εγκρίθηκε τίποτα. Ο Coach το συντάσσει ξανά.",
   approval_card_unworded: "Το KIFF δεν μπορεί να βάλει σε λέξεις όλα όσα έχει αυτή η Card για να τα διαβάσεις και να συμφωνήσεις. Δεν εγκρίθηκε τίποτα. Ο Coach τη συντάσσει ξανά.",
+  approval_draft_unfinished: "Το KIFF δεν μπόρεσε να ολοκληρώσει αυτή την Card. Δεν εγκρίθηκε τίποτα. Ο Coach τη συντάσσει ξανά.",
+  approval_draft_unfinished_untold: "Το KIFF δεν μπόρεσε να ολοκληρώσει αυτή την Card. Δεν εγκρίθηκε τίποτα.",
+  approval_draft_admin: "Ένας διαχειριστής του λογαριασμού σου πρέπει να εγκρίνει αυτή την Card. Δεν εγκρίθηκε τίποτα.",
+  approval_draft_nothing: "Δεν υπάρχει κάτι για έγκριση: αυτή η Card ισχύει ήδη.",
   approval_registered_name: (tool: string) => `Αυτή η Card ονομάζει το «${tool}» με το όνομα άλλης σύνδεσης, όχι με αυτό που του δίνει η σύνδεση αυτού του taf. Δεν εγκρίθηκε τίποτα. Ο Coach τη συντάσσει ξανά.`,
   approval_rules_on_exceed: (tool: string) => `Αυτή η Card θα αποφάσιζε πέρα από το όριο του «${tool}» διαφορετικά από τους κανόνες που συμφώνησες. Δεν εγκρίθηκε τίποτα. Ο Coach τη συντάσσει ξανά.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Όταν τελειώσει, δίνει το αποτέλεσμά του στα «${names[0]}» και «${names[1]}», που το καθένα δρα με τη δική του Card.` : `Όταν τελειώσει, δίνει το αποτέλεσμά του στο «${names[0]}», που δρα με τη δική του Card.`,
@@ -282,6 +287,7 @@ export const el: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` από ${between.from} έως ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Μία φορά, ${day}, στις ${time}`,
+  dial_at_setup: (on: string) => `Μία φορά, μόλις ολοκληρωθεί η ρύθμιση: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Κάθε ${n} λεπτά από ${from} έως ${to}${weekdays ? " τις καθημερινές" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} στις ${t}`,
   dial_next: (t: string) => `, επόμενη ${t}`,

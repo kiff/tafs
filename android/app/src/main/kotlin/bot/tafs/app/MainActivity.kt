@@ -671,6 +671,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       cardlessTry = { taf, n -> model.cardlessTry(taf, n) },
       startTrying = { version, taf, shown -> model.startTrying(version, taf, shown) },
       installTrial = model::installTrial,
+      trialDraft = model::trialDraft,
       goBack = model::goBackFromTrial,
       moveCheck = model::moveCheck,
     )
@@ -836,6 +837,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       loadMemory = model::loadMemory,
       forget = model::forget,
       loadChat = model::loadChat,
+      lookAgain = model::lookAgain,
       loadVersions = model::loadVersions,
       sendChat = { text, tafId, withFiles, onNotSent -> model.sendChat(text, tafId, withFiles, onNotSent) },
       issuer = model.issuer,

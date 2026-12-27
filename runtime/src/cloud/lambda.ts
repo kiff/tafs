@@ -39,6 +39,10 @@ import { type JsonWebKey, type VoiceConfig, type VoiceDeps, voiceAccess } from "
 import { eventLog } from "./events.js";
 import type { ReportsDeps } from "./reports.js";
 import { errorKind } from "./logsafe.js";
+import { loadReaders } from "./words/told.js";
+
+// Before the first call is taken: nobody's message waits for the language libraries (words/told.ts).
+await loadReaders();
 
 /**
  * kiff/agents, where every taf runs: its API (AWS_IAM function URL, signed
@@ -870,6 +874,19 @@ const deletionHalts: DeletionHalts = {
     try {
       await dynamo.send(new PutItemCommand({
         TableName: TABLE, Item: { ...deletionHaltKey(h.tenant), halt: { S: JSON.stringify(h) } }, ConditionExpression: "attribute_not_exists(id)",
+      }));
+    } catch (err) {
+      if (!(err instanceof ConditionalCheckFailedException)) throw err;
+    }
+  },
+  async resumed(tenant) {
+    const h = await deletionHalts.get(tenant);
+    if (!h?.was_halted) return;
+    try {
+      // Only over the record as read: one that a restore took away, or a later deletion's, stays as it is.
+      await dynamo.send(new PutItemCommand({
+        TableName: TABLE, Item: { ...deletionHaltKey(tenant), halt: { S: JSON.stringify({ ...h, was_halted: false }) } },
+        ConditionExpression: "halt = :was", ExpressionAttributeValues: { ":was": { S: JSON.stringify(h) } },
       }));
     } catch (err) {
       if (!(err instanceof ConditionalCheckFailedException)) throw err;

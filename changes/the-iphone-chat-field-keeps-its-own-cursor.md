@@ -1,0 +1,1 @@
+- **iPhone, iPad and the App Store's Mac app:** a letter typed fast in a chat, a taf's or Coach's, stays where it was typed. From iOS 18 the field was handed back an older place for its insertion point, so the letters typed after it went before the one just typed. And the box empties after Send again, as it did before the last batch.

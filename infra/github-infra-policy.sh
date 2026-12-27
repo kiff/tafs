@@ -13,10 +13,11 @@
 # which infra/aws.sh attaches: the names table's items; kiff/agents' API, by its
 # function URL alone; the function invoking itself (a person's data download);
 # kiff/agents' key and alert secrets, made, set, described and deleted (never read);
-# and reading exactly the secrets its live policy reads today (READS, a JSON array of
-# their ARNs, which infra/github-infra.sh takes from that policy): never a guess at a
-# name, so the boundary is never narrower than the policy, nor wider. And assuming the
-# phone door's one claim role, kiff-phone-claim (docs/doors.md), the only sts action.
+# and reading exactly the secrets its live policy reads today, and those named to
+# infra/github-infra.sh for it to read next (READS, a JSON array of their ARNs, each read
+# from that policy or looked up): never a guess at a name, so the boundary is never
+# narrower than the policy, and wider only by what was named. And assuming the phone
+# door's one claim role, kiff-phone-claim (docs/doors.md), the only sts action.
 tafs_lambda_boundary() {
   local region=$1 account=$2 reads=$3
   local secret="arn:aws:secretsmanager:$region:$account:secret"
@@ -42,7 +43,8 @@ POLICY
 
 # tafs_deploy_boundary REGION ACCOUNT: the deploy role (tafs-github-deploy, the
 # production environment only). Its own policy, deploy-tafs-cloud: both
-# functions' code, nothing else.
+# functions' code, nothing else. It never runs a function: the Upgrade does, under
+# its own role and environment.
 tafs_deploy_boundary() {
   local region=$1 account=$2
   local fn="arn:aws:lambda:$region:$account:function"
@@ -79,8 +81,8 @@ POLICY
 # person's run. It may pass only
 # the function's role, and only to Lambda. GitHub's OIDC provider it may read, never
 # make or change. It reads no secret's value: it describes only the secrets infra/aws.sh
-# names in a policy (DESCRIBES, a JSON array of ARNs: the function's reads and the upload
-# key, as infra/github-infra.sh found them).
+# names in a policy (DESCRIBES, a JSON array of ARNs: the function's boundary's reads and
+# the upload key, as infra/github-infra.sh found them), so a run never stops at one it may grant.
 infra_role_policy() {
   local region=$1 account=$2 describes=$3
   local role="arn:aws:iam::$account:role"

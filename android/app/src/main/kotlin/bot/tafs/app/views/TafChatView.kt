@@ -157,10 +157,21 @@ val LocalComposerLock = androidx.compose.runtime.compositionLocalOf<ComposerLock
 /** The locked box's line, for the screen tests. */
 const val COMPOSER_LOCKED = "composer_locked"
 
+/** How often an open chat looks again by itself: within a minute, which the computers' five at most stays inside. */
+internal const val OPEN_CHAT_LOOK_MS = 60_000L
+
 @Composable
 private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, modifier: Modifier) {
   val taf = state.taf(tafId)
   LaunchedEffect(tafId) { actions.loadChat(tafId) }
+  // A phone with no push address, or whose person said no to alerts, hears no live update: the open chat looks again by itself,
+  // so a line written elsewhere shows within a minute, as on the computers (docs/approvals.md).
+  LaunchedEffect(tafId) {
+    while (true) {
+      kotlinx.coroutines.delay(OPEN_CHAT_LOOK_MS)
+      actions.lookAgain(tafId)
+    }
+  }
   // Talking to the taf (docs/voice.md): never Coach, and only on tafs cloud's word that calls are on.
   val voice = actions.voice?.takeIf { tafId != COACH_CHAT && state.mode == Mode.kiff }
   val voiceUi = voice?.ui?.collectAsState()?.value
@@ -276,13 +287,17 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
   var newBelow by remember(tafId) { mutableStateOf(false) }
   val scope = rememberCoroutineScope()
   // The list's rows by key, in its order, so a pinned row is found by its index even when it's off the screen.
-  val heldWords = state.chatSteering[tafId]?.held?.text
+  val steering = state.chatSteering[tafId]
+  val heldWords = steering?.held?.text
+  // Written to the run at work and not read yet (docs/chat.md): each stands as the person's own, with when it's read under it.
+  val unread = steering?.unread.orEmpty()
   val ended = !thinking && state.chatEnded[tafId] != null
   val keys = buildList {
     if (items.isEmpty()) add("empty")
     rows.forEach { add(it.key) }
     if (extras == 1) add("coach-lines")
     if (live != null || thinking) add(Chat.liveKey(items, live, WORKING))
+    unread.indices.forEach { add(steerKey(it)) }
     if (heldWords != null) add("held")
     if (ended) add("ended")
   }
@@ -389,6 +404,9 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
     pinText?.let { text ->
       // The message just sent, matched by its words among the rows new since: its own row, or the words held for the run at work.
       val sent = ownerRow(text) { it !in sentBefore }
+        ?: unread.indices.firstOrNull { i ->
+          steerKey(i).let { it in keys && it !in sentBefore } && sentWords(unread[i].text.trim(), text)
+        }?.let(::steerKey)
         ?: "held".takeIf { "held" in keys && "held" !in sentBefore && heldWords?.let { sentWords(it.trim(), text) } == true }
       if (sent != null) {
         pinText = null
@@ -559,6 +577,12 @@ private fun TafChatScreen(tafId: String, state: AppState, actions: TafActions, m
         if (live != null || thinking) item(key = Chat.liveKey(items, live, WORKING)) {
           Box(Modifier.fillMaxWidth().heightIn(min = 28.dp), contentAlignment = Alignment.CenterStart) {
             if (live != null) LiveWork(live) else TypingDots()
+          }
+        }
+        // What the run at work hasn't read yet (docs/chat.md), and when it reads it, as tafs cloud says the run is.
+        steering?.let { st ->
+          unread.forEachIndexed { i, m ->
+            item(key = steerKey(i)) { SteeredWords(m.text, steerLine(st.paused, coach = tafId == COACH_CHAT, name = taf?.name)) }
           }
         }
         // What tafs cloud holds of the owner's in this chat (docs/chat.md): it goes by itself once the taf is done.
@@ -1206,6 +1230,16 @@ private fun AskCoachCard(text: String, ask: ((String) -> Unit)?) {
     Text(text, style = scaled(15, color = Theme.ink))
     ask?.let { bot.tafs.app.design.OutlineButton(bot.tafs.app.model.ChatWords.ASK_COACH, { it(text) }, Modifier.fillMaxWidth()) }
   }
+}
+
+/** The row of the [i]th message the run at work hasn't read yet. */
+internal fun steerKey(i: Int): String = "steer|$i"
+
+/** The line under a message the run hasn't read yet: Coach's, a named taf's, or a taf with no name; at its next step, or once it carries on. */
+internal fun steerLine(paused: Boolean, coach: Boolean, name: String?): String = when {
+  coach -> if (paused) Words.Chat.Steer.coachReadsPaused else Words.Chat.Steer.coachReadsNext
+  name != null -> if (paused) Words.Chat.Steer.tafReadsPaused(name) else Words.Chat.Steer.tafReadsNext(name)
+  else -> if (paused) Words.Chat.Steer.itReadsPaused else Words.Chat.Steer.itReadsNext
 }
 
 /** Whether a message in the thread is the one the owner sent with [sent]: the same words, or them after its files' lines. */

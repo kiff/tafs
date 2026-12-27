@@ -39,6 +39,14 @@ final class AppModel: ObservableObject {
     /// Apps whose sign-in ended, for a taf this person manages, as Home lists them (`reconnects`): the brief's "Sign in
     /// again", with its row in Needs you.
     @Published var reconnects: [Reconnect] = []
+    /// Questions that ran out (`ran_out` on Home), of the last week: none from a tafs cloud before them.
+    @Published private(set) var ranOut: [RanOut] = []
+    /// tafs cloud couldn't read them (`ran_out_unread`): never the same as none.
+    @Published private(set) var ranOutUnread = false
+    /// A press on a question that ran out that didn't go through, by its id, in the app's words.
+    @Published private(set) var ranOutErrors: [String: String] = [:]
+    /// What tafs cloud said of one that was over already (answered elsewhere, or a week old), above the rest, till the next press.
+    @Published private(set) var ranOutNote: String?
     /// planque's live sign-in view, open now (Sign in again); nil when none is.
     @Published var siteSignInView: SiteSignInView?
     /// What went wrong on a sign-in item or row, by its id, in words: a view planque didn't give, a Later or a Skip refused.
@@ -872,7 +880,7 @@ final class AppModel: ObservableObject {
             cardUnitExceptions = []; dismissingCardUnits = []; setupContextTafID = nil; homeNeedsYou = nil; homeHeadline = nil
             homeLabels = []; homeLabelsAll = nil; listLabel = nil
             yourSteps = []; answeredSteps = []; answeringSteps = []; requestedStep = nil; answeredStillCounted = 0; coachWaitingListed = []; repliesWaiting = []
-            signInNeeds = []; reconnects = []; siteSignInView = nil; signInProblem = [:]; unusedRefused = [:]
+            signInNeeds = []; reconnects = []; ranOut = []; ranOutUnread = false; ranOutErrors = [:]; ranOutNote = nil; siteSignInView = nil; signInProblem = [:]; unusedRefused = [:]
             coachWaitingClear = nil; settingAside = []; setAsideChats = []
             haltErrors = [:]
             alertsOffered = false
@@ -1102,7 +1110,7 @@ final class AppModel: ObservableObject {
         doorsOffered = []
         grants = []; planqueReadFor = nil
         // A computer's asks are this account's: none is drawn or answered under the next one.
-        asks = []; askFrames = [:]; askUnchecked = []; askError = nil
+        asks = []; askFrames = [:]; askTogether = [:]; askUnchecked = []; askError = nil
         connectApps = nil; connectStart = nil; connectAppsQuery = ""; connectAppsRequest = nil
         clearingRemoved = false; clearNote = nil
         grantsReadFor = []
@@ -2305,7 +2313,7 @@ final class AppModel: ObservableObject {
         doorsOffered = []
         grants = []; planqueReadFor = nil
         // A computer's asks are this account's: none is drawn or answered under the next one.
-        asks = []; askFrames = [:]; askUnchecked = []; askError = nil
+        asks = []; askFrames = [:]; askTogether = [:]; askUnchecked = []; askError = nil
         connectApps = nil; connectStart = nil; connectAppsQuery = ""; connectAppsRequest = nil
         clearingRemoved = false; clearNote = nil
         grantsReadFor = []
@@ -2388,6 +2396,58 @@ final class AppModel: ObservableObject {
         // As a route opens a taf's page (`openTaf`): Home pushes it, or the sidebar selects it, on the chat.
         requestedTab = .tafs
         requestedTafPage = TafPageRequest(taf: id, page: .chat)
+    }
+
+    /// Do it now on a question that ran out (`POST …/holds/{id}/again`): the person's own message to its taf, in a chat of its
+    /// own, to do that one piece of work with what's true now. It answers nothing and approves nothing: KIFF decides each call
+    /// anew. The row goes, and the taf's page opens on its chat. One tafs cloud says is over (409) goes too, in its words.
+    func ranOutDoItNow(_ r: RanOut) async {
+        ranOutErrors[r.id] = nil
+        ranOutNote = nil
+        let gen = accountGeneration
+        do {
+            _ = try await cloud.ranOutAgain(taf: r.taf.id, id: r.id)
+            guard gen == accountGeneration else { return }
+            ranOut.removeAll { $0.id == r.id }
+            if let id = cloudTafs.first(where: { $0.value.id == r.taf.id }).flatMap({ holderIDs[$0.key] }) {
+                requestedTab = .tafs
+                requestedTafPage = TafPageRequest(taf: id, page: .chat)
+                await loadChat(id)
+            }
+        } catch let e as TafsCloud.CloudError where e.code == "ran_out_over" {
+            guard gen == accountGeneration else { return }
+            ranOutOver(r, words: e.words)
+        } catch {
+            guard gen == accountGeneration else { return }
+            ranOutErrors[r.id] = Words.Common.didntGoThrough(what: r.title, why: error.localizedDescription)
+        }
+    }
+
+    /// Leave it on a question that ran out (`POST …/leave`): set aside, once for the whole account; the row goes. One tafs
+    /// cloud says is over goes too.
+    func ranOutLeave(_ r: RanOut) async {
+        ranOutErrors[r.id] = nil
+        ranOutNote = nil
+        let gen = accountGeneration
+        do {
+            try await cloud.ranOutLeave(taf: r.taf.id, id: r.id)
+            guard gen == accountGeneration else { return }
+            ranOut.removeAll { $0.id == r.id }
+        } catch let e as TafsCloud.CloudError where e.code == "ran_out_over" {
+            guard gen == accountGeneration else { return }
+            ranOutOver(r, words: e.words)
+        } catch {
+            guard gen == accountGeneration else { return }
+            ranOutErrors[r.id] = Words.Common.didntGoThrough(what: r.title, why: error.localizedDescription)
+        }
+    }
+
+    /// A question that ran out and is over already (another device answered it, or it's a week old): tafs cloud says so by its
+    /// code, `ran_out_over`, and nothing else ends the row; any other refusal, a 409 for a taf that waits for its Start among
+    /// them, is said on the row and leaves it. It goes, and what tafs cloud said of it stands above the rest till the next press.
+    private func ranOutOver(_ r: RanOut, words: String?) {
+        ranOut.removeAll { $0.id == r.id }
+        ranOutNote = words.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
     }
 
     /// Opens where a tapped alert points.
@@ -3250,6 +3310,8 @@ final class AppModel: ObservableObject {
         homeNeedsYou = home.needsYou
         signInNeeds = home.signIns?.items ?? []
         reconnects = home.reconnects?.items ?? []
+        ranOut = home.ranOut?.items ?? []
+        ranOutUnread = home.ranOutUnread?.value ?? false
         homeHeadline = home.headlineWords
         homeLabels = home.labels?.items ?? []
         homeLabelsAll = home.labelsWords?.all
@@ -3413,9 +3475,12 @@ final class AppModel: ObservableObject {
     /// How much of Needs you the brief doesn't show, matched item by item, never by number: a held call or a
     /// step the brief shows is matched by its `ref` (`hold:<id>`, `step:<handoff>`), and anything the brief
     /// can't carry (`others`) counts. Equal counts of different items still leave something to link to.
-    nonisolated static func needsYouBeyondBrief(items: [String], others: Int, brief: [TafsCloud.Brief.Decision]) -> Int {
+    /// `total` is tafs cloud's count as Home shows it: then the line is that, less what the brief shows of it, so a kind the app
+    /// doesn't list is never left out. With no count from tafs cloud, the app's own sum, as before.
+    nonisolated static func needsYouBeyondBrief(total: Int? = nil, items: [String], others: Int, brief: [TafsCloud.Brief.Decision]) -> Int {
         let shown = Set(brief.map { "\($0.ref.kind):\($0.ref.id)" })
-        return items.filter { !shown.contains($0) }.count + others
+        guard let total else { return items.filter { !shown.contains($0) }.count + others }
+        return max(0, total - items.filter { shown.contains($0) }.count)
     }
 
     /// Needs you's count of what the brief doesn't show, under the brief: nothing waiting is ever out of
@@ -3423,7 +3488,8 @@ final class AppModel: ObservableObject {
     var briefNeedsYouLine: String? {
         let items = held.compactMap { $0.kiffID.map { "hold:" + $0 } } + yourSteps.map { "step:" + $0.handoff }
         let others = held.filter { $0.kiffID == nil }.count + cardUnitExceptions.count + unproven.count + coachWaiting.count
-        let beyond = Self.needsYouBeyondBrief(items: items, others: others, brief: briefDecisions)
+        // Home's own number (tafs cloud's count, less what was answered here), so Home, the tab and this line say one number.
+        let beyond = Self.needsYouBeyondBrief(total: homeNeedsYou == nil ? nil : needsYouCount, items: items, others: others, brief: briefDecisions)
         return beyond > 0 ? Words.NeedsYou.count(count: beyond) : nil
     }
 
@@ -3684,6 +3750,9 @@ final class AppModel: ObservableObject {
     enum AskFrame: Equatable {
         case draft(KIFFClient.AgentDraft)
         case version(note: String?, draft: KIFFClient.AgentDraft?)
+        /// A switch whose Card this yes doesn't sign (`ready` didn't say `together`): its note, and that the Card comes next for a
+        /// yes of its own, with none of the Card's lines above this one, which doesn't sign them.
+        case versionCardNext(note: String?)
         /// A held call's Approve once: the call as Needs you's own read of KIFF has it, never the computer's copy.
         case held(HeldCall)
         /// Coach's tools step: KIFF's own lines for this phone's own first start, never the computer's copy.
@@ -3695,6 +3764,9 @@ final class AppModel: ObservableObject {
     /// The asks waiting on this phone, and each one's frame by its id; none for an ask with no frame.
     @Published private(set) var asks: [Ask] = []
     @Published private(set) var askFrames: [String: AskFrame] = [:]
+    /// The asks for a switch whose frame draws the draft tafs cloud made ready to be signed with it (`ready` said `together`):
+    /// one Face ID answers both, the switch and that draft at that version (docs/secure-connection.md).
+    private(set) var askTogether: [String: TafsCloud.VersionReady] = [:]
     /// Why the last answer to an ask didn't go through, in words.
     @Published private(set) var askError: String?
 
@@ -3720,9 +3792,11 @@ final class AppModel: ObservableObject {
         }
         var frames: [String: AskFrame] = [:]
         var unchecked: Set<String> = []
-        for ask in read { if let frame = await askFrame(ask, unchecked: &unchecked) { frames[ask.id] = frame } }
+        var together: [String: TafsCloud.VersionReady] = [:]
+        for ask in read { if let frame = await askFrame(ask, unchecked: &unchecked, together: &together) { frames[ask.id] = frame } }
         guard gen == accountGeneration else { return }
         askFrames = frames
+        askTogether = together
         askUnchecked = unchecked
         asks = read
         asksUnread = false
@@ -3732,7 +3806,7 @@ final class AppModel: ObservableObject {
     /// so (`approval.digest_unchecked`) in place of "can't be approved here".
     @Published private(set) var askUnchecked: Set<String> = []
 
-    private func askFrame(_ ask: Ask, unchecked: inout Set<String>) async -> AskFrame? {
+    private func askFrame(_ ask: Ask, unchecked: inout Set<String>, together: inout [String: TafsCloud.VersionReady]) async -> AskFrame? {
         guard let act = askAct(ask) else { return nil }
         do {
             switch act {
@@ -3752,7 +3826,17 @@ final class AppModel: ObservableObject {
             // them, or for anything else, gets no frame.
             case .switchTo(let taf, let n):
                 guard Asks.asksOnlyTheAct(ask, known: ["stop_blocking", "redraft"]) else { return nil }
-                return try await askVersionFrame(taf: taf, n: n)
+                // A switch that drafts its Card again isn't signed with it; any other asks tafs cloud for the draft it would take
+                // with it, and draws that one.
+                if Asks.bodyFields(ask)?["redraft"] as? Bool != true,
+                   let (frame, ready) = try await askVersionTogether(taf: taf, n: n) {
+                    together[ask.id] = ready
+                    return frame
+                }
+                let alone = try await askVersionFrame(taf: taf, n: n)
+                // A Card confirmed already has had its yes, so no other comes: its lines are drawn as before.
+                if case .version(let note, let card?)? = alone, !card.confirmed { return .versionCardNext(note: note) }
+                return alone
             case .live(let taf, let n):
                 guard Asks.asksOnlyTheAct(ask, known: ["check"]) else { return nil }
                 return try await askVersionFrame(taf: taf, n: n)
@@ -3922,6 +4006,18 @@ final class AppModel: ObservableObject {
         return true
     }
 
+    /// A computer's ask for a switch whose Card one signature can take with it: tafs cloud's `ready` names the draft and its
+    /// version, and the frame draws that draft as KIFF serves it, at that version, with Cards to read and a job it can draw.
+    /// Nil where it can't (not `together`, unread, moved, or nothing to draw): the frame is then as before, with two yeses.
+    private func askVersionTogether(taf: String, n: Int) async throws -> (AskFrame, TafsCloud.VersionReady)? {
+        guard let ready = try? await cloud.versionReady(taf, version: n), ready.together,
+              let id = ready.draft, !id.isEmpty, let at = ready.version,
+              let version = try await cloud.versionState(taf).versions.first(where: { $0.n == n }) else { return nil }
+        let draft = try await kiff.draft(id: id)
+        guard draft.version == at, draft.status == "draft", !(draft.cards ?? []).isEmpty, !draft.jobUnshown else { return nil }
+        return (.version(note: version.note, draft: draft), ready)
+    }
+
     private func askVersionFrame(taf: String, n: Int) async throws -> AskFrame? {
         guard let version = try await cloud.versionState(taf).versions.first(where: { $0.n == n }) else { return nil }
         var draft: KIFFClient.AgentDraft?
@@ -3974,6 +4070,11 @@ final class AppModel: ObservableObject {
         let body = Data(ask.body.utf8)
         askError = nil
         let gen = accountGeneration
+        // What was drawn when Approve was pressed, taken before Face ID: a read of the asks while its prompt is up (coming back to
+        // the app, another ask arriving) can draw a newer draft, and the yes signs what its person read, never that one. If the
+        // draft moved, tafs cloud refuses the pair by name.
+        let drawnFrame = askFrames[ask.id]
+        let drawnPair = askTogether[ask.id]
         do {
             _ = try await signer.sign(Data("tafs.ask.v1|\(tenant)|\(ask.id)".utf8), reason: reason, grants: true)
         } catch { return false }
@@ -3985,6 +4086,12 @@ final class AppModel: ObservableObject {
             kiff.tenant = tenant
             if act.onKIFF {
                 _ = try await kiff.answerAsk(path: path, body: body, ask: ask.id, signedBy: { try sign($0) })
+            } else if case .switchTo? = askAct(ask), let ready = drawnPair,
+                      case .version(_, let drawn?)? = drawnFrame, drawn.id == ready.draft, drawn.version == ready.version {
+                // The switch and the draft drawn from KIFF, at the version drawn, under the one Face ID above: the confirm's hash
+                // is written from what was drawn, never from tafs cloud's answer, and nothing else is signed.
+                try await cloud.answerAskTogether(path: path, body: body, ask: ask.id, tenant: tenant, draft: drawn.id,
+                                                  version: drawn.version, signedBy: sign)
             } else {
                 try await cloud.answerAsk(path: path, body: body, ask: ask.id, tenant: tenant, signedBy: sign)
             }
@@ -4347,7 +4454,9 @@ final class AppModel: ObservableObject {
                 }
             }
             guard gen == accountGeneration, presentation == presentationGeneration else { return }
+            let before = knobs[tafID]
             knobs[tafID] = knob
+            noteKnobChanged(tafID, from: before?.draft, to: knob.draft)
             if lastErrorFrom == .knob { lastError = nil }
             // Its change is live now: nothing left to switch to.
             if let made = knobChanges[tafID], let live = knob.version, live >= made.version { knobChanges[tafID] = nil }
@@ -4760,6 +4869,8 @@ final class AppModel: ObservableObject {
     func confirmAllow() async -> Bool {
         guard let open = allow, let draft = open.draft, open.matches, !open.busy, !draft.confirmed, let tenant = kiffTenant else { return false }
         guard HoldAllow.allowable(open.call) else { return false }
+        // A job signed with it that can't be drawn: nothing signed unread.
+        guard !draft.jobUnshown else { return false }
         var hold: (id: String, version: Int)?
         if open.sendHeld {
             // The call goes only as the person saw it: without its version, nothing is signed.
@@ -6452,6 +6563,12 @@ final class AppModel: ObservableObject {
         // Whether this install itself just took a Face ID for its Card (a draft already confirmed or claimed takes none).
         var cardSigned = false
         // A claimed draft is later than confirmed, its Cards issued all the same.
+        if let draft, !draft.confirmed, draft.status != "claimed", draft.jobUnshown {
+            // A job signed with it that can't be drawn (`DraftJobLine` says so on the version): nothing signed unread.
+            guard gen == accountGeneration else { return false }
+            await cancelSwitch(tafID)
+            return false
+        }
         if let draft, !draft.confirmed, draft.status != "claimed" {
             do {
                 _ = try await signer.sign(Data("tafs.cards.v1|\(tenant)|\(draft.id)|\(draft.version)".utf8),
@@ -6808,12 +6925,24 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// The open try's Card as KIFF holds it now, for the install's own question: what its yes signs is drawn there. Nil for a
+    /// try with no Card, or one that can't be read.
+    func trialInstallDraft(_ tafID: UUID) async -> KIFFClient.AgentDraft? {
+        guard mode == .kiff, let tenant = kiffTenant, let open = openTrials[tafID], !open.isCardless else { return nil }
+        let gen = accountGeneration
+        kiff.tenant = tenant
+        guard let draft = try? await kiff.draft(id: open.draft), gen == accountGeneration else { return nil }
+        return draft
+    }
+
     /// Install (kiff/tafs#173): one Face ID confirms the trial's Card live in KIFF, then the
     /// version goes live and the trial ends, its chat deleted. A trial with no Card of its own
     /// has none to confirm: its install is `…/live`'s for a version with no Card draft, the
     /// approval key signing the POST behind Face ID (tafs cloud ignores it on a plain tap).
+    /// `shownDraft`: the version of the try's Card that the install's question drew (`trialInstallDraft`). Its yes signs that
+    /// version alone: one that moved since, or a question that drew none, signs nothing and says so.
     @discardableResult
-    func installTrial(_ tafID: UUID) async -> Bool {
+    func installTrial(_ tafID: UUID, shownDraft: String? = nil) async -> Bool {
         guard mode == .kiff, let tenant = kiffTenant, let c = cloudTaf(for: tafID), let taf = taf(tafID),
               let open = openTrials[tafID] else { return false }
         // A view-only session installs no trial: nothing is asked or sent, and it says why.
@@ -6845,6 +6974,16 @@ final class AppModel: ObservableObject {
                 let draft = try await kiff.draft(id: open.draft)
                 guard gen == accountGeneration else { return false }
                 if !draft.confirmed {
+                    // Only the version its question drew: one that moved since, or none drawn, signs nothing.
+                    guard draft.version == shownDraft else {
+                        trialErrors[tafID] = Words.Version.outOfDateCard
+                        return false
+                    }
+                    // A job signed with it that can't be drawn: nothing signed unread, and the try says why.
+                    if draft.jobUnshown {
+                        trialErrors[tafID] = Words.Approval.askCantApproveHere
+                        return false
+                    }
                     do {
                         _ = try await signer.sign(Data("tafs.cards.v1|\(tenant)|\(draft.id)|\(draft.version)".utf8),
                                                   reason: Words.Version.Prompt.install(n: "\(open.n)", taf: "\(taf.name)"), grants: true)
@@ -8900,6 +9039,13 @@ final class AppModel: ObservableObject {
         if let tafID, change == "taf" || change == "knock" || change == "taf_chat", chats[tafID] != nil { await loadChat(tafID) }
         // Its work too, where its page has read it.
         if let tafID, change == "taf", works[tafID] != nil { await loadWork(tafID) }
+        // Coach isn't in Home's list: its own id reads its chat again where it has been read, and the dial of each change card
+        // waiting there, so a card answered on another device loses its buttons here at once (docs/approvals.md, "Live updates").
+        if change == "taf" || change == "taf_chat", let id = cloudTafID, id == setupTaf?.id,
+           !setupThread.messages.isEmpty || !setupThread.components.isEmpty {
+            await loadSetupThread()
+            for taf in knobCardsWaiting { await loadKnob(taf) }
+        }
     }
 
     // MARK: A taf's work (docs/reliability.md)
@@ -9879,7 +10025,52 @@ final class AppModel: ObservableObject {
     /// Coach's refusal for want of a plan, kept while it's Coach's line (`setupPlanPrompt`, kiff/tafs#2190).
     @Published var setupPlanNeeded: String?
     /// The drafts Setup's approvals name, read from KIFF so the owner sees the Cards.
-    @Published private(set) var setupDrafts: [String: KIFFClient.AgentDraft] = [:]
+    @Published private(set) var setupDrafts: [String: KIFFClient.AgentDraft] = [:] {
+        didSet { noteDraftsChanged(from: oldValue) }
+    }
+
+    /// The drafts whose Cards changed on a card already drawn (a newer version read with other lines): for `draftChangedHold`
+    /// the card's Approve is held and it says it changed, so nobody signs lines they saw for less than a moment, as Android
+    /// and Windows. Each change is stamped, and only its own end lifts the hold.
+    @Published private(set) var draftsChanged: [String: Int] = [:]
+    private var draftChangeStamp = 0
+    static let draftChangedHold: TimeInterval = 3
+
+    private func noteDraftsChanged(from old: [String: KIFFClient.AgentDraft]) {
+        // Drafts let go (an account change) take their hold with them.
+        if draftsChanged.keys.contains(where: { setupDrafts[$0] == nil }) { draftsChanged = draftsChanged.filter { setupDrafts[$0.key] != nil } }
+        for (id, now) in setupDrafts {
+            // What's drawn is the Cards' lines and KIFF's own (`mayDo`): either moving is a change under the person's eyes.
+            guard let before = old[id], before.version != now.version, before.cards != now.cards || before.mayDo != now.mayDo else { continue }
+            draftChangeStamp += 1
+            let stamp = draftChangeStamp
+            draftsChanged[id] = stamp
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: UInt64(Self.draftChangedHold * 1_000_000_000))
+                if self?.draftsChanged[id] == stamp { self?.draftsChanged[id] = nil }
+            }
+        }
+    }
+
+    /// The tafs whose change card's draft moved while it was drawn (the dial read again at another draft version with other
+    /// lines): its yes waits `draftChangedHold`, and it says so, as Windows holds a change's card. Stamped as `draftsChanged`.
+    @Published private(set) var knobsChanged: [UUID: Int] = [:]
+
+    private func noteKnobChanged(_ taf: UUID, from before: TafsCloud.Knob.Draft?, to now: TafsCloud.Knob.Draft?) {
+        guard let before, let now, before.version != now.version, before != now else { return }
+        draftChangeStamp += 1
+        let stamp = draftChangeStamp
+        knobsChanged[taf] = stamp
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(Self.draftChangedHold * 1_000_000_000))
+            if self?.knobsChanged[taf] == stamp { self?.knobsChanged[taf] = nil }
+        }
+    }
+
+    /// Whether this card's lines changed a moment ago under the person's eyes: its Approve waits, and it says so.
+    func draftChanged(_ c: SetupComponent) -> Bool {
+        c.draft.map { draftsChanged[$0] != nil } ?? false
+    }
     /// Why KIFF's draft of a card's Card couldn't be read, by draft id: KIFF's reason, for the card.
     @Published private(set) var setupDraftErrors: [String: String] = [:]
     /// The kinds the person picked on a setup approval ("It only reads"), by the draft's version (`kindPicksKey`), then
@@ -12141,6 +12332,7 @@ final class AppModel: ObservableObject {
             guard polls < setupPollBudget || cardWaitsOnItsGrant || steered || cardWaitsForItsAnswer else { continue }
             polls += 1
             await loadSetupThread()
+            for taf in knobCardsWaiting { await loadKnob(taf) }
         }
     }
 
@@ -12167,6 +12359,22 @@ final class AppModel: ObservableObject {
             // Never for a card Coach drew again: the newer one is the card that waits.
             return (c.type == .approval || c.type == .signIn) && setupThread.answer(to: c.id) == nil && !answered.contains(shown.ref)
                 && !setupThread.replaced(c.id)
+        } || !knobCardsWaiting.isEmpty
+    }
+
+    /// The tafs whose change card in Coach's thread still waits for its yes: the dial's draft is that card's version and it
+    /// isn't live, or the dial isn't read yet. The thread is read for as long as one waits, and so is that taf's dial, since a
+    /// yes given on another device installs the version without a word in the thread: the card's buttons go with it.
+    var knobCardsWaiting: [UUID] {
+        var seen = Set<UUID>()
+        return setupThread.components.compactMap { shown -> UUID? in
+            let c = shown.component
+            guard c.type == .knob, !setupThread.replaced(c.id), let version = c.version,
+                  let taf = c.tafID.flatMap({ tafID(cloud: $0) }) else { return nil }
+            // Whether this card waits comes first: a taf changed twice in one chat has a first card live and a second that waits,
+            // and only a card that waits takes its taf's place in the list.
+            let waits = knobs[taf].map { $0.version != version && $0.draft?.version == version } ?? true
+            return waits && seen.insert(taf).inserted ? taf : nil
         }
     }
 
@@ -12315,31 +12523,53 @@ final class AppModel: ObservableObject {
         setupThread.messages.contains { $0.from == .owner && $0.at > at }
     }
 
+    /// How long a late Decline waits for its reads, as Linux's (`REFUSAL_READS_FOR`): past it, what's known by then decides,
+    /// and the no goes as it does today.
+    static let lateNoReadsFor: TimeInterval = 4
+
+    /// Waits at most `seconds` for `work`: true when it finished in time. The work itself goes on after that; only the wait ends.
+    static func waitAtMost(_ seconds: TimeInterval, _ work: @escaping @MainActor () async -> Void) async -> Bool {
+        final class Once { var k: CheckedContinuation<Bool, Never>?; func resume(_ v: Bool) { k?.resume(returning: v); k = nil } }
+        return await withCheckedContinuation { (k: CheckedContinuation<Bool, Never>) in
+            let once = Once()
+            once.k = k
+            Task { @MainActor in await work(); once.resume(true) }
+            Task { @MainActor in try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)); once.resume(false) }
+        }
+    }
+
     /// A no pressed on a card, read first: in the seconds between a yes on the phone and the chat's word of it, no no goes beside
     /// it. The card is taken at the tap (a second tap sends nothing), and the no goes only to the conversation and account it was
     /// pressed in. The chat's answer counts once there is one: a yes that stands sends nothing, one that failed still takes the
-    /// no; a card Coach drew again since takes none. Only while the chat has no answer does KIFF's draft speak: `confirming`,
-    /// `confirmed` or `claimed`, no no. Where neither can be read, the no goes as it does today.
+    /// no; a card Coach drew again since takes none. Only while the chat has no answer does KIFF's draft speak, read afresh:
+    /// `confirming`, `confirmed` or `claimed`, no no. The reads wait `lateNoReadsFor` at most; where they can't be had by then,
+    /// the no goes as it does today.
     func declineUnlessAnswered(_ component: SetupComponent) async {
         let ref = cardRef(component.id)
         guard !answered.contains(ref) else { return }
         answered.insert(ref)
         let account = accountGeneration, conversation = setupConversationGeneration, chat = setupChat
+        // A chat chosen by the read itself (none was known at the tap: Coach opens on its newest) is the same conversation.
+        func same() -> Bool { account == accountGeneration && conversation == setupConversationGeneration && (chat == nil || chat == setupChat) }
         // A card that only connects an app has no draft to ask: its grant, unconnected at the tap and connected after the read,
         // says the yes was given meanwhile.
         let connectedAtTap = component.grant.flatMap { g in grants.first { $0.id == g }?.connected } ?? false
-        // A chat chosen by the read itself (none was known at the tap: Coach opens on its newest) is the same conversation.
-        func same() -> Bool { account == accountGeneration && conversation == setupConversationGeneration && (chat == nil || chat == setupChat) }
-        await loadSetupThread()
-        // The thread reads planque's grants only in a card's first minute: a card with no draft has them read here.
-        if component.grant != nil, component.draft == nil, setupThread.answer(to: component.id) == nil { await refreshConnections() }
+        final class Read { var draft = false }
+        let read = Read()
+        _ = await Self.waitAtMost(Self.lateNoReadsFor) { [self] in
+            await loadSetupThread()
+            guard setupThread.answer(to: component.id) == nil else { return }
+            // The thread reads planque's grants only in a card's first minute: a card with no draft has them read here.
+            if component.grant != nil, component.draft == nil { await refreshConnections() }
+            if let id = component.draft { read.draft = await readCardDraft(id) }
+        }
         guard same(), !setupThread.replaced(component.id) else { answered.remove(ref); return }
         if let a = setupThread.answer(to: component.id) {
             guard a.failed else { answered.remove(ref); return }
         } else if !connectedAtTap, let g = component.grant, grants.first(where: { $0.id == g })?.connected == true {
             answered.remove(ref)
             return
-        } else if let id = component.draft, await readCardDraft(id),
+        } else if read.draft, let id = component.draft,
                   setupDrafts[id]?.signed == true || setupDrafts[id]?.status == "confirming" {
             answered.remove(ref)
             return
@@ -13188,7 +13418,13 @@ final class AppModel: ObservableObject {
         // the app comes to the front, whichever screen is open, the brief too.
         Task { [weak self] in await self?.loadAsks() }
         // A card answered on another device while the app was away (or the Mac's window was behind) says so on return.
-        if setupTaf != nil, !setupThread.components.isEmpty { Task { [weak self] in await self?.loadSetupThread() } }
+        if setupTaf != nil, !setupThread.components.isEmpty {
+            Task { [weak self] in
+                await self?.loadSetupThread()
+                // A change's yes given on another device while away: its dial says so, and the card's buttons go.
+                for taf in self?.knobCardsWaiting ?? [] { await self?.loadKnob(taf) }
+            }
+        }
         guard kiff.window != nil, windowClosing == nil else { return }
         Task { [weak self] in await self?.readWindowWords() }
     }

@@ -59,15 +59,20 @@ private struct SelectingField: View {
     let title: String
     @Binding var text: String
     let cursor: (Int) -> Void
-    @State private var selection: TextSelection?
 
     var body: some View {
-        TextField(title, text: $text, selection: $selection, axis: .vertical).lineLimit(1...6)
-            .onChange(of: selection) { _, now in
-                // Gone when the box loses focus (the mic's tap): the last point stays.
-                guard let now, case .selection(let range) = now.indices, range.upperBound <= text.endIndex else { return }
-                cursor(text.distance(from: text.startIndex, to: range.upperBound))
-            }
+        TextField(title, text: $text, selection: told, axis: .vertical).lineLimit(1...6)
+    }
+
+    /// Where the insertion point is, told by the field and never given back to it. Over a state, the field was handed back the
+    /// last place it had told, and with a key between the two it took that older place: each letter after it went before the
+    /// one just typed ("Whch refunds went out this morning?i", the chat pin test). It reads nothing, so the field keeps its own.
+    private var told: Binding<TextSelection?> {
+        Binding(get: { nil }, set: { now in
+            // Gone when the box loses focus (the mic's tap): the last point stays.
+            guard let now, case .selection(let range) = now.indices, range.upperBound <= text.endIndex else { return }
+            cursor(text.distance(from: text.startIndex, to: range.upperBound))
+        })
     }
 }
 

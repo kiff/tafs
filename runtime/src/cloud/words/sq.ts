@@ -135,6 +135,7 @@ export const sq: Partial<Words> = {
   act_end: "Asgjë më e vjetër në këtë pamje",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "Ajo që ju kërkohet të miratoni ka ndryshuar që kur u shfaq. Asgjë nuk u miratua. Lexojeni përsëri, pastaj miratoni.",
+  approval_time_passed: "Dita dhe ora në këtë kartë kanë kaluar. Asgjë nuk u miratua. Coach do t'ju pyesë për një kohë tjetër.",
   approval_words_unread: "Fjalët e KIFF për këtë lidhje nuk janë lexuar ende. Lexojeni përsëri, pastaj miratoni.",
   approval_already: "Tashmë e miratuar",
   approval_gone: "Kjo kërkesë nuk është më e hapur, ndaj këtu nuk ka asgjë për të miratuar. Kërkojini sërish Coach nëse e doni ende.",
@@ -166,6 +167,10 @@ export const sq: Partial<Words> = {
   approval_browse_act_opens: (tool: string) => `Ky Card nuk do të thoshte se „${tool}“ ju pyet në telefon para çdo plotësimi ose klikimi, siç bën KIFF. Asgjë nuk u miratua. Coach e harton përsëri.`,
   approval_no_card: "Ky draft Card-i nuk ka asnjë Card, ndaj nuk mbulon asnjë mjet të taf-it. Asgjë nuk u miratua. Coach e harton përsëri.",
   approval_card_unworded: "KIFF nuk mund ta vërë në fjalë gjithçka që ka ky Card, që ta lexoni dhe të bini dakord. Asgjë nuk u miratua. Coach e harton përsëri.",
+  approval_draft_unfinished: "KIFF nuk mundi ta përfundonte këtë Card. Asgjë nuk u miratua. Coach e harton përsëri.",
+  approval_draft_unfinished_untold: "KIFF nuk mundi ta përfundonte këtë Card. Asgjë nuk u miratua.",
+  approval_draft_admin: "Një administrator i llogarisë suaj duhet ta miratojë këtë Card. Asgjë nuk u miratua.",
+  approval_draft_nothing: "Nuk ka asgjë për të miratuar: kjo Card është tashmë në fuqi.",
   approval_registered_name: (tool: string) => `Ky Card e quan „${tool}“ me emrin e një lidhjeje tjetër, jo me atë që i jep lidhja e këtij taf-i. Asgjë nuk u miratua. Coach e harton përsëri.`,
   approval_rules_on_exceed: (tool: string) => `Ky Card do të vendoste përtej kufirit të „${tool}“ ndryshe nga rregullat për të cilat ratë dakord. Asgjë nuk u miratua. Coach e harton përsëri.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `Kur mbaron, ua kalon rezultatin e vet „${names[0]}“ dhe „${names[1]}“, që veprojnë secili sipas Card-it të vet.` : `Kur mbaron, ia kalon rezultatin e vet „${names[0]}“, që vepron sipas Card-it të vet.`,
@@ -283,6 +288,7 @@ export const sq: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` nga ${between.from} deri në ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Një herë, më ${day} në ${time}`,
+  dial_at_setup: (on: string) => `Një herë, sapo të përfundojë konfigurimi: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Çdo ${n} minuta nga ${from} deri në ${to}${weekdays ? " ditëve të punës" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} në ${t}`,
   dial_next: (t: string) => `, e radhës ${t}`,

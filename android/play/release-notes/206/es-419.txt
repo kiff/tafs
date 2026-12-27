@@ -1,0 +1,5 @@
+Novedades:
+• Una tarjeta que apruebas indica primero para qué sirve su taf.
+• Una pregunta que solo tú puedes responder abre al momento un cuadro para escribir.
+• Un chat que dejas abierto muestra los mensajes nuevos por sí solo.
+• Aprobar espera a que se carguen todas las líneas de una tarjeta.
