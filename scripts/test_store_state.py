@@ -48,6 +48,22 @@ class StoreState(unittest.TestCase):
         with self.assertRaises(ValueError):
             s.merge(None, APPLE, PLAY, "now")
 
+    def test_the_version_that_waits_is_said_and_kept_while_its_store_isnt_read(self):
+        apple = {"iphone": {"live": True, "version": "1.3.1", "next": {"version": "1.3.5", "state": "approved", "build": 7}},
+                 "mac": {"live": False, "next": {"version": "1.0", "state": "in_review"}}}
+        first = s.merge(None, apple, PLAY, BEFORE)
+        self.assertEqual(first["app_store"]["iphone"],
+                         {"live": True, "version": "1.3.1", "next": {"version": "1.3.5", "state": "approved"}})
+        self.assertEqual(first["app_store"]["mac"], {"live": False, "next": {"version": "1.0", "state": "in_review"}})
+        self.assertEqual(s.merge(first, None, PLAY, NOW)["app_store"], first["app_store"])
+        # Released since: the next read says nothing of it.
+        self.assertNotIn("next", s.merge(first, APPLE, PLAY, NOW)["app_store"]["iphone"])
+
+    def test_a_next_version_that_isnt_plain_is_refused(self):
+        for bad in ("1.3.5", {"version": "1.3.5"}, {"version": "<b>", "state": "approved"}, {"version": "1.3.5", "state": "Approved!"}):
+            with self.assertRaises(ValueError, msg=bad):
+                s.merge(None, {**APPLE, "iphone": {**APPLE["iphone"], "next": bad}}, PLAY, NOW)
+
     def test_an_app_not_live_carries_no_version(self):
         out = s.merge(None, {"iphone": {"live": False, "version": "1.4"}, "mac": APPLE["mac"]}, PLAY, NOW)
         self.assertEqual(out["app_store"]["iphone"], {"live": False})

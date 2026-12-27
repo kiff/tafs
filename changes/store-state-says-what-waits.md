@@ -1,0 +1,1 @@
+- **`stores.json` says what waits at each store,** beside what's on sale: the newest version that people don't have yet, and whether it's in review, approved and waiting for our release, or refused ([docs/android-app.md](../docs/android-app.md), [docs/ios-app.md](../docs/ios-app.md)).
