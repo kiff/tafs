@@ -224,4 +224,30 @@ class VersionAskOnNeedsYouTest {
     assertTrue(m.asks.value.isEmpty())
     assertNull(m.askFrames.value["ask_11"])
   }
+
+  /**
+   * The Cards a yes leaves in force are every one KIFF holds for the taf's agent, from KIFF's own list, and not only those the
+   * phone's list of the taf names; one of them with no lines in KIFF draws nothing, so there's no yes.
+   */
+  @Test fun theCardsInForceAreAllKiffHoldsForTheAgent() = runTest {
+    val m = model()
+    val words = ask("ask_12", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/2/switch")
+    val two = """{"mandates":[{"id":"c1","subject":"report-1","lines":["Read in Outlook: goes ahead"]},""" +
+      """{"id":"c7","subjects":["report-1","other"],"lines":["Send one reply a day: asks you first"]},{"id":"c9","subject":"other","lines":["Not this taf's"]}]}"""
+    loadWith(m, 2, 200, """{"together":false}""", words, cards = two)
+    assertEquals(listOf(listOf("Read in Outlook: goes ahead"), listOf("Send one reply a day: asks you first")), (m.askFrames.value["ask_12"] as AskFrame.Version).kept)
+    val bare = """{"mandates":[{"id":"c1","subject":"report-1","lines":["Read in Outlook: goes ahead"]},{"id":"c7","subject":"report-1","lines":[]}]}"""
+    loadWith(m, 2, 200, """{"together":false}""", words, cards = bare)
+    assertFalse(versionAskDrawable(m.askFrames.value["ask_12"] as AskFrame.Version))
+  }
+
+  /** Only a 409 with tafs cloud's words is its "can't be made ready"; any other failure is no frame, Decline alone, asked again later. */
+  @Test fun aReadyThatFailedOtherwiseDrawsNoWords() = runTest {
+    val m = model()
+    loadWith(m, 1, 500, """{"error":"down","words":"Something went wrong."}""", ask("ask_13", switch1))
+    assertNull(m.askFrames.value["ask_13"])
+    loadWith(m, 1, 409, """{"error":"that version is live already"}""", ask("ask_13", switch1))
+    assertNull(m.askFrames.value["ask_13"])
+    assertFalse(m.approveAsk(m.asks.value.single(), "x"))
+  }
 }

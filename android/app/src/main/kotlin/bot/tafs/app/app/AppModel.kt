@@ -6312,7 +6312,7 @@ class AppModel(
     if (generation != accountGeneration) return
     askAnswered.value = answered
     askRefused.value = refused
-    runCatching { android.util.Log.i(ASKS_LOG, "asks read: ${open.size} open, ${frames.size} ready") }
+    runCatching { android.util.Log.i(ASKS_LOG, "asks read: ${asks.size} open, ${frames.size} ready") }
     _askFrames.value = frames
     _askUnchecked.value = unchecked
     _asks.value = open
@@ -6417,7 +6417,9 @@ class AppModel(
     } catch (e: CancellationException) {
       throw e
     } catch (e: bot.tafs.app.kiff.CloudError) {
-      return bot.tafs.app.kiff.AskFrame.Version(version.note, null, refused = e.words ?: e.message.orEmpty())
+      // tafs cloud saying it can't be made ready is a 409 with its words; anything else is no frame, and the next look asks again.
+      val words = e.words?.takeIf { e.status == 409 && it.isNotBlank() } ?: return null
+      return bot.tafs.app.kiff.AskFrame.Version(version.note, null, refused = words)
     } catch (e: Exception) {
       return null
     }
@@ -6425,11 +6427,12 @@ class AppModel(
       val draft = kiff.draft(id).takeIf { !it.cards.isNullOrEmpty() } ?: return null
       return bot.tafs.app.kiff.AskFrame.Version(version.note, draft)
     }
-    // No draft: the taf's Cards in force stay, each drawn in KIFF's own lines, read from KIFF here. One that can't be read, or
-    // has none, leaves nothing drawn, and so no yes (versionAskDrawable).
-    val ids = _state.value.tafs.firstOrNull { it.cloudId == taf }?.kiffCardIds.orEmpty()
-    val inForce = try { kiff.cardLinesInForce() } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
-    val kept = inForce?.let { lines -> ids.map { lines[it].orEmpty() } }?.takeIf { ids.isNotEmpty() && it.none(List<String>::isEmpty) }
+    // No draft: the taf's Cards in force stay, every one KIFF holds for its agent, each drawn in KIFF's own lines, read from KIFF
+    // here and never from another's list of them. One that can't be read, or has none, leaves nothing drawn, and so no yes
+    // (versionAskDrawable).
+    val agent = _state.value.tafs.firstOrNull { it.cloudId == taf }?.id?.takeIf { it.isNotBlank() }
+    val inForce = agent?.let { a -> try { kiff.cardLinesInForce(a) } catch (e: CancellationException) { throw e } catch (e: Exception) { null } }
+    val kept = inForce?.takeIf { it.isNotEmpty() && it.none(List<String>::isEmpty) }
     // Nothing to draw (no note, no Cards): the title alone is no frame, so it offers Decline only.
     if (kept == null && version.note.isNullOrBlank()) return null
     return bot.tafs.app.kiff.AskFrame.Version(version.note, null, kept = kept)

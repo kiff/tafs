@@ -232,6 +232,7 @@ class AsksModelTest {
     transport.answer(asksRead, 200, asksJson(*asks.toTypedArray()))
     transport.answer("GET /v1/me/agent-drafts/dr_7", 200, draft)
     transport.answer("GET /v1/tafs/tf_1/versions", 200, """{"versions":[{"n":3,"note":"Answers in French","created":"2026-12-12T20:00:00Z"}]}""")
+    transport.answer("POST /v1/tafs/tf_1/versions/3/ready", 200, """{"together":false}""")
     m.loadAsks()
     assertEquals(setOf("plain", "same"), m.askFrames.value.keys)
     // A string "false" isn't JSON false: it asks for something the frame doesn't show.
