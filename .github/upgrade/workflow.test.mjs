@@ -57,3 +57,16 @@ test("nothing in front of a write reads another repository", () => {
   for (const f of ["gate.mjs", "git.mjs", "read.mjs", "run.mjs", "sources.mjs", "who.mjs"]) assert.doesNotMatch(readFileSync(new URL(f, import.meta.url), "utf8"), /kiff\/agents/);
   assert.doesNotMatch(code, /kiff\/agents/);
 });
+test("the test stack's Upgrade follows its own deploy, under a role that isn't the deploy's, and calls that one function", () => {
+  const all = readFileSync(new URL("../workflows/runtime.yml", import.meta.url), "utf8").split("\n").filter((l) => !/^\s*#/.test(l)).join("\n").split(/^jobs:$/m)[1];
+  const by = Object.fromEntries(all.split(/^(?=  [a-z-]+:$)/m).filter((j) => j.trim()).map((j) => [/^ {2}([a-z-]+):$/m.exec(j)[1], j]));
+  const j = by["upgrade-test"];
+  assert.match(j, /^ {4}needs: deploy-test\n {4}if: needs\.deploy-test\.outputs\.deployed == 'true'$/m);
+  assert.equal(environment(j), "test-upgrade");
+  assert.deepEqual(j.match(/secrets\.\w+/g), ["secrets.AWS_TEST_UPGRADE_ROLE"]);
+  assert.deepEqual(j.match(/^ +- run: .*$/gm).map((l) => l.trim()), ["- run: bash .github/upgrade/write.sh every real tafs-cloud-test"]);
+  assert.doesNotMatch(j, /continue-on-error|cancel-in-progress: true/);
+  // Nothing else in that file upgrades, and production waits for no Upgrade.
+  for (const [name, other] of Object.entries(by)) if (name !== "upgrade-test") assert.doesNotMatch(other, /write\.sh|AWS_TEST_UPGRADE_ROLE|test-upgrade/);
+  assert.match(by["deploy-production"], /^ {4}needs: deploy-test$/m);
+});

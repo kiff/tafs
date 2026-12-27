@@ -153,6 +153,37 @@ jobs:
         # The job runs in runtime/, where lambda.zip is built.
         run: bash ../.github/runtime-deploy.sh eu-west-1 "tafs-cloud-test tafs-cloud-test-stream" "$TEST_URL"
 
+  # A deploy brings Coach's pages to the test stack, and each Coach there goes on reading those its own definition names
+  # until an Upgrade: a sentence tried after a merge would be answered from the pages before it. The stack holds our own
+  # test accounts alone, so every account there has it. Beside production's deploy, never in front of it. Its role is its
+  # own environment's and may call the one function: what deploys never invokes, and what upgrades never puts code.
+  upgrade-test:
+    name: the test stack's Coaches read this commit's pages
+    needs: deploy-test
+    if: needs.deploy-test.outputs.deployed == 'true'
+    environment: test-upgrade
+    concurrency:
+      group: tafs-cloud-upgrade-test
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      id-token: write
+      contents: read
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_TEST_UPGRADE_ROLE }}
+          aws-region: eu-west-1
+      - run: bash .github/upgrade/write.sh every real tafs-cloud-test
+
   deploy-production:
     needs: deploy-test
     # Only after the test stack took this commit and answered as it should, and only once the reviewer of the
