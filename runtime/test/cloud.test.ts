@@ -6916,10 +6916,13 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       const { asked, deps } = deleted(w);
       const no = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/decline`, { token: "ana", deps });
       expect(no).toMatchObject({ status: 200, body: { declined: [2], words: "Declined" } });
+      contract("version-declined", "POST /v1/tafs/{id}/versions/{n}/decline: Decline on a change's card, the versions it ended and the word for it.", no.body);
       expect(asked.some((u) => u.endsWith("/v1/me/agent-drafts/drf_v2"))).toBe(true);
       expect(record(w).declined).toEqual([{ n: 2, by: expect.any(String), at: w.now.toISOString() }]);
       // Listed, with the word, and never withdrawn: a version withdrawn answers 404, this one says it was declined.
-      const listed = (await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" })).body.versions as Array<{ n: number; declined?: true; declined_words?: string }>;
+      const versions = (await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" })).body;
+      contract("taf-versions-declined", "GET /v1/tafs/{id}/versions, with a version its person declined: declined and declined_words on it.", versions);
+      const listed = versions.versions as Array<{ n: number; declined?: true; declined_words?: string }>;
       expect(listed.find((v) => v.n === 2)).toMatchObject({ declined: true, declined_words: "Declined" });
       expect(listed.find((v) => v.n === 1)?.declined).toBeUndefined();
       // The button of an old card, the install from the list, a try: each is the same refusal, with its own code.
@@ -6928,9 +6931,12 @@ describe("a taf's versions (kiff/tafs#107)", () => {
         const yes = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/${sub}`, { token: "ana", body: {} });
         expect([sub, yes.status, yes.body.code]).toEqual([sub, 409, "version_declined"]);
         expect(yes.body.words).toBe("You said no to this one, so it can't be approved any more. Ask Coach for a new one.");
+        if (sub === "live") contract("version-declined-yes", "A yes to a declined version (live, switch, try, trial, ready, a trial's open and install): 409 version_declined, with its words.", yes.body);
       }
       expect(w.agents.calls).not.toContain(`switchVersion ${RAE} 2`);
-      expect((await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana", query: "version=2" })).body).toMatchObject({ version: 2, declined: true, words: "Declined" });
+      const dial = (await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana", query: "version=2" })).body;
+      expect(dial).toMatchObject({ version: 2, declined: true, words: "Declined" });
+      contract("knob-declined", "GET /v1/tafs/{id}/knob?version=n of a declined version: it says so, and offers nothing to install.", dial);
     });
 
     it("says the same when it's said twice, and nothing more is withdrawn", async () => {
