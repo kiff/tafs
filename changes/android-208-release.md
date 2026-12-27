@@ -1,0 +1,1 @@
+- Android 208 (1.108.0): a version your computer asks you to approve shows what your yes signs, or offers only Decline; what you've answered leaves the screen at once.
