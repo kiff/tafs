@@ -7,8 +7,8 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { type CardRule, countsCalls, type RuleMark, rulesDigest } from "./agreed-rules.js";
-import { limitsADay, anotherConnectionsTool, asDrawn, type CardAddress, asksEachTime, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesSince, sameJobElsewhere, waysQuestionOf, withSuggestions } from "./rules.js";
+import { type CardRule, type RuleMark, rulesDigest } from "./agreed-rules.js";
+import { type EachCall, eachCallOf, limitsADay, anotherConnectionsTool, asDrawn, type CardAddress, asksEachTime, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesSince, sameJobElsewhere, waysQuestionOf, withSuggestions } from "./rules.js";
 import { payWayWords } from "./pay-way-words.js";
 import type { Way } from "./buy-route.js";
 import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, paidLine, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, payViewOf, readsNow, shopOf } from "./payoutcome.js";
@@ -49,7 +49,7 @@ import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from ".
 import { ownerMail, replyMail } from "./mail.js";
 import { cameAfter, LATER, type MadeTaf, madeIn, ownStartID, ownStartOf, START, startCard, startDigest, type StartNeed, type Starting, startsOf, tappedStart, VIEW_ONLY } from "./start.js";
 import { baseLanguage, brandWordsIn, hasOwnWords, type ConnectRoute, LANGUAGES, type Lang, type LangSaid, languageFrom, lineLang, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withStart, withReplyLanguage, withZone, sentence, wordsIn } from "./words/index.js";
-import { lineWhereNoWordsAre, NOTE_UNREAD, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
+import { lineWhereNoWordsAre, NOTE_UNREAD, notedNames, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
 import { changeWords, dayIn, DOES, doorFor, type DraftChange, heardThrough, knobOf, type KnobSetting, recipeOf, sameDial, settingWords, SLACK_DOOR_EVENTS, type WaitOnOwner, waitsOnOwner } from "./knob.js";
@@ -623,8 +623,11 @@ export interface Taf {
    * app refused its look or its check can't read the answer; `none`, nothing was tried. Absent once its app answered.
    */
   firstLook?: "failed" | "none";
-  /** Its first check couldn't read the app, so its schedule runs as plain timing without one: when, and why. */
-  checkDropped?: { at: string; why: string; check?: Check };
+  /**
+   * The check it was drafted with and its schedule runs without, as plain timing: when, and why. Its first one couldn't read
+   * the app or, with `asks`, its person is asked for each call of that read, so a run makes it, and waits for their answer.
+   */
+  checkDropped?: { at: string; why: string; check?: Check; asks?: true };
   /**
    * Its tools in KIFF, as Coach's results named them (the taf's, then each improvement's): what a dial's check
    * may read when no Card can be read with the person's session (Coach's taf_dial). Absent on a taf from before.
@@ -2549,7 +2552,7 @@ async function start(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<un
 }
 
 /** POST /v1/tafs's work, for the person me: from their request, or from a result tafs cloud hands over for them. */
-async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: Deps, lang?: Lang, token?: string, said?: NewWords, mayLook?: boolean, coachRun = ""): Promise<{ taf: unknown; session: string | null; outcome?: string; words?: string; reason?: string; check_dropped?: boolean; plan_needed?: { words: string }; not_ready?: string; looked?: string; at_setup?: { on: string; run?: string } }> {
+async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: Deps, lang?: Lang, token?: string, said?: NewWords, looks?: EachCall, coachRun = ""): Promise<{ taf: unknown; session: string | null; outcome?: string; words?: string; reason?: string; check_dropped?: boolean; plan_needed?: { words: string }; not_ready?: string; looked?: string; slowed?: string; at_setup?: { on: string; run?: string } }> {
   // A name draws what it says: one with a character that draws nothing or can't be seen (HIDDEN, a byte-order mark or
   // a line break included) is refused as sent, before the trim, as every field of the buying profile is.
   if (HIDDEN.test(str(body.name))) throw new HTTPError(400, "give the taf a name of one line with no hidden characters");
@@ -2748,6 +2751,13 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // The queue that's there is the first check's to hand over only where the taf works now, or at its Start's tap; else that
   // check notes where the list ends, and the taf works on what comes after.
   if (workCheck) workCheck = { ...workCheck, first: !draftID || waits ? workCheck.first ?? "all" : worksNow ? "all" : "new" };
+  // A read that asks its person each time opens a card, and the check of a schedule has no run that waits for the yes: such a
+  // taf has none. Its run starts at its hour and asks there. With no check to keep it quiet, that's at most once an hour.
+  const asked = looks === "asks" ? workCheck : undefined;
+  if (asked) workCheck = undefined;
+  const firesAt = asked ? atMostHourly(cron) : cron;
+  // The hours its person approved have moved: whoever makes it hears so, and which they are now.
+  const slowed = firesAt !== cron ? { slowed: slowedSaid(cron, firesAt, timezone) } : {};
   // From the definition on, what this start made is undone if it fails before
   // the taf is on record, and only then is the name freed: a definition or a
   // schedule nobody can see would otherwise run, or block the name for good.
@@ -2771,6 +2781,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     budgetCents: def.max_cost_micro_usd / 10_000, ...(notesText ? { ownerNotes: notesText } : {}), ...(ownWords ? { ownWords } : {}), definition: digest(def), color,
     ...(waits ? { waits: true } : {}), ...(unscheduled ? { unscheduled: true } : {}), ...(timed ? { timed: true } : {}), ...(summary ? { summary } : {}), ...(work ? { work } : {}), ...(disclose?.length ? { disclose } : {}),
     ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ownerLang, ...(ownerLangFrom ? { ownerLangFrom } : {}), ...(workCheck ? { check: workCheck } : {}),
+    ...(asked ? { checkDropped: { at: (deps.now?.() ?? new Date()).toISOString(), why: "its person is asked for each call of it", check: asked, asks: true as const } } : {}),
     ...(tools.length ? { tools } : {}), ...(approvedTools.length ? { approvedTools } : {}), ...(recipe ? { recipe } : {}), ...(browse ? { browse } : {}),
     ...(handsOff.length ? { actionResults: handsOff } : {}), zone: timezone,
     // No run of its start's to leave out of its pace (estimate.ts): its first one is its timetable's.
@@ -2781,7 +2792,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     await deps.agents.putAgent(me.tenantID, tafID, def);
     // Kept off for a taf that works from its chat, so the rest of tafs reads it as any other, and for one that waits for its
     // person's Start, which turns it on.
-    const schedule: Schedule = { id: tafID, agent: tafID, ...(onceAt ? { cron: "", kind: "once" as const, at: onceAt } : { cron }), time_zone: timezone, input: job.kickoff, enabled: !unscheduled && !waits, ...(workCheck ? { check: workCheck } : {}) };
+    const schedule: Schedule = { id: tafID, agent: tafID, ...(onceAt ? { cron: "", kind: "once" as const, at: onceAt } : { cron: firesAt }), time_zone: timezone, input: job.kickoff, enabled: !unscheduled && !waits, ...(workCheck ? { check: workCheck } : {}) };
     await deps.agents.createSchedule(me.tenantID, schedule).catch(async (err) => {
       // A retry of a start whose schedule was made: the same schedule.
       if (refused(err, "schedule_exists") && await deps.agents.getSchedule(me.tenantID, tafID)) return;
@@ -2810,8 +2821,9 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   if (draftID) await deps.claims.remove(me.tenantID, draftID).catch(() => undefined);
 
   // Its first look, by its check's read or the one Coach names, so its person hears whether its app answers, and with what,
-  // before they rely on it. An app that makes a taf itself has nobody to tell (`mayLook`).
-  const look = !(mayLook ?? waits) ? undefined : workCheck ? { tool: workCheck.tool, ...(workCheck.arguments ? { arguments: workCheck.arguments } : {}),
+  // before they rely on it: none where it would be a call they count or are asked for (`looks`). An app that makes a taf
+  // itself has nobody to tell.
+  const look = !(looks ? looks === "free" : waits) ? undefined : workCheck ? { tool: workCheck.tool, ...(workCheck.arguments ? { arguments: workCheck.arguments } : {}),
     cursor: workCheck.cursor, ...(workCheck.items ? { items: workCheck.items } : {}) } : lookOf(body.look);
   // It waits for its person's Start: nothing is fired, and no plan is asked for until then.
   if (waits) {
@@ -2821,7 +2833,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     const came = seen ? lookCameTo(seen) : none ? "none" as const : undefined;
     const kept = came ? await changeTaf(me.tenantID, tafID, (cur) => ({ ...cur, firstLook: came,
       ...(refusal ? { lookRefused: { look: look!, at: (deps.now?.() ?? new Date()).toISOString(), why: refusal, version: 1 } } : {}) }), deps) : taf;
-    return { taf: await view(kept, me, deps), session: null, ...(seen ? lookSaid(look!.tool, seen, true) : none ? { not_ready: NOTHING_TO_LOOK_AT } : {}) };
+    return { taf: await view(kept, me, deps), session: null, ...(seen ? lookSaid(look!.tool, seen, true) : none ? { not_ready: NOTHING_TO_LOOK_AT } : {}), ...slowed };
   }
   // One that goes to work now looks once too, before anything runs.
   const saw = look && await firstLook(me.tenantID, tafID, look, deps);
@@ -2833,9 +2845,9 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // the same: it starts no run and only notes where the list ends, so its first hour has what came since.
   // With no plan yet, nothing runs: the taf is made, and the answer says so in words (the first run's item 7).
   const plan = token ? await planNeeded(token, deps, lang ?? ownerLang) : {};
-  const asked = atSetup ? { at_setup: { on: atSetup.on } } : {};
-  if (plan.plan_needed || !(worksNow || workCheck)) return { taf: await view(taf, me, deps), session: null, ...plan, ...seen, ...asked };
-  const when = { schedule: taf.id, cron, timezone, kickoff: job.kickoff };
+  const agreedStart = atSetup ? { at_setup: { on: atSetup.on } } : {};
+  if (plan.plan_needed || !(worksNow || workCheck)) return { taf: await view(taf, me, deps), session: null, ...plan, ...seen, ...agreedStart, ...slowed };
+  const when = { schedule: taf.id, cron: firesAt, timezone, kickoff: job.kickoff };
   const by = { key: AT_SETUP, coachRun, person: me.subject, what: atSetup ? `its first run, on ${JSON.stringify(atSetup.on)}, as its approval said` : "its first run" };
   const first = await (worksNow ? toldFiring(me.tenantID, taf, when, by, deps, lang ?? ownerLang) : firstFiring(me.tenantID, taf, when, deps, lang ?? ownerLang)).catch((err: unknown): FirstFiring => {
     // Coach answers for its taf, which stands with its schedule on: it says that nothing began. Any other caller is told by the failure.
@@ -2846,7 +2858,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   const { session, ...why } = first.said, failed = why.outcome === "failed_check";
   if (failed && came !== "failed") await keepFirstLook(me.tenantID, tafID, "failed", deps);
   // A check that only noted where the list ends has nothing to say, unless it couldn't read.
-  return { taf: await view(first.taf, me, deps), session, ...(worksNow || failed || why.plan_needed ? why : {}), ...seen,
+  return { taf: await view(first.taf, me, deps), session, ...(worksNow || failed || why.plan_needed ? why : {}), ...seen, ...slowed,
     ...(atSetup ? { at_setup: { on: atSetup.on, ...(first.run ? { run: first.run } : {}) } } : {}) };
 }
 
@@ -2920,7 +2932,13 @@ const notReady = (tool: string, l: LookFault, waits: boolean): string => l.misfi
 const lookHeld = (tool: string, holds: string): string => `its app answered its first look, ${tool}. By its fields' names, never their values, the answer holds: ${holds}. Hold that against the job before you say that it's ready. When something the job goes by isn't there, it isn't ready: say plainly what's missing and what it can do without it, or put it right in a new version when another of its tools has it.`;
 
 /** What Coach reads of a look that wasn't made, since its person counts that tool's calls or is asked for each: a look would have taken one of theirs. */
-const lookNotSpent = (tool: string): string => `nothing was tried on its app: its person's rules count or ask for each call of ${tool}, so none was spent on a first look. Its first run is the first that reads it. Say that it's set up, and never that it's ready.`;
+const lookNotSpent = (tool: string, each: EachCall): string => each === "asks"
+  ? `nothing was tried on its app: its person is asked for each call of ${tool}, so nothing calls it before a run does. Its run starts at its time and asks them there, and waits for their answer. Say that it's set up and will ask them at its first run, and never that it's ready.`
+  : `nothing was tried on its app: its person's rules count each call of ${tool}, so none was spent on a first look. Its first run is the first that reads it. Say that it's set up, and never that it's ready.`;
+
+/** What Coach reads where a taf starts less often than its person approved, since each start is a run that asks them. */
+const slowedSaid = (approved: string, now: string, zone: string): string =>
+  `Its start was approved as ${JSON.stringify(approved)}, and with nothing checked first each start is a run, so it starts at most once an hour: its timetable is ${JSON.stringify(now)} in ${zone} time now. Tell its person that, with those times.`;
 
 /** A first look as a new taf's making answers it: `not_ready`, why its app isn't known to work, or `looked`, what its answer holds. */
 const lookSaid = (tool: string, seen: FirstLook, waits: boolean): { not_ready?: string; looked?: string } =>
@@ -8553,15 +8571,32 @@ async function agreementOf(me: KIFFIdentity, session: string, deps: Deps): Promi
 }
 
 /**
- * Whether one call of `tool` is something its person counts, or is asked for each time, by the rules they agreed in this
- * chat: then a first look isn't made with it. "Never more than once a day" is one read a day, and it's the first run's.
- * Rules that can't be read are taken for counted.
+ * What one call of `tool`, on the taf of `agent`, is by the rules its person agreed in this chat: a first look isn't made
+ * with one they count or are asked for. "Never more than once a day" is one read a day, and it's the first run's. Rules that
+ * can't be read are taken for counted, and undefined says that none were agreed here.
  */
-async function takesACall(me: KIFFIdentity, session: string, tool: string, deps: Deps): Promise<boolean> {
+async function eachCallIn(me: KIFFIdentity, session: string, tool: string, agent: string, deps: Deps): Promise<EachCall | undefined> {
   const agreement = await agreementOf(me, session, deps);
-  if (agreement?.state !== "agreed") return agreement?.state === "unread";
-  return agreement.given ? countsCalls(agreement.given.rules, tool)
-    : agreement.rules.some((x) => x.tool === tool && (asksEachTime(x) || (x.limits ?? []).some((l) => l.quantity === "count")));
+  if (agreement?.state !== "agreed") return agreement?.state === "unread" ? "counted" : undefined;
+  return eachCallOf(tool, agreement, await namesOf(me.tenantID, agent, deps));
+}
+
+/** The connections noted for a taf's agent, by their names. A note that can't be read is none: a tool is then found by its ending. */
+async function namesOf(tenant: string, agent: string, deps: Deps): ReturnType<typeof notedNames> {
+  return deps.coach ? notedNames(deps.coach, tenant, agent).catch((err) => { console.error(`connections' names, ${agent}: ${errorKind(err)}`); return []; }) : [];
+}
+
+/**
+ * Whether each call of a version's check would ask its person: by what they agreed in the chat that drafts it, else by the
+ * newest agreement kept with the taf, else as its making found it.
+ */
+async function checkAsks(me: KIFFIdentity, taf: Taf, tool: string, session: string | undefined, deps: Deps): Promise<boolean> {
+  // A chat that can't be read leaves the agreement that's kept: a dial isn't refused for it.
+  const here = session ? await eachCallIn(me, session, tool, taf.kiffAgent, deps).catch((err) => { console.error(`${taf.id}'s rules for its check: ${errorKind(err)}`); return undefined; }) : undefined;
+  if (here) return here === "asks";
+  const kept = Object.entries(taf.agreedBy ?? {}).sort(([a], [b]) => Number(b) - Number(a))[0]?.[1];
+  if (kept) return eachCallOf(tool, { rules: [], given: kept }, await namesOf(me.tenantID, taf.kiffAgent, deps)) === "asks";
+  return taf.checkDropped?.asks === true && taf.checkDropped.check?.tool === tool;
 }
 
 /** The record's agreements with version n's among them, the newest versions' alone (AGREED_KEPT). */
@@ -11132,7 +11167,7 @@ function cardsAfter(event: HTTPEvent, taf: Taf, draftID: string, deps: Deps): Ca
 async function checkReadAfter(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, draft: string, deps: Deps): Promise<boolean> {
   const brings = await draftActions(event, draft, deps);
   const dial = taf.knobs?.[String(n)];
-  const tool = (dial ? dial.check ?? taf.check : (await deps.agents.getSchedule(me.tenantID, taf.id).catch(() => undefined))?.check)?.tool?.trim().toLowerCase();
+  const tool = (dial ? dial.check ?? (dial.unchecked ? undefined : taf.check) : (await deps.agents.getSchedule(me.tenantID, taf.id).catch(() => undefined))?.check)?.tool?.trim().toLowerCase();
   if (tool && brings.has(tool) && !(await agentActionsInForce(event, taf, deps)).has(tool)) return true;
   return !!await planCheckMove(event, me, taf, n, brings, deps);
 }
@@ -11267,7 +11302,7 @@ async function standingDial(me: Pick<KIFFIdentity, "tenantID" | "timeZone">, taf
   const own = taf.knobs?.[String(live)];
   if (own) {
     const check = checkInForce(taf, own);
-    return { ...own, ...(check ? { check } : { unchecked: true as const }) };
+    return { ...own, ...(check ? { check } : { unchecked: own.unchecked ?? (true as const) }) };
   }
   if (taf.unscheduled) return undefined;
   const s = await agentsCall(() => deps.agents.getSchedule(me.tenantID, taf.id));
@@ -11948,7 +11983,7 @@ async function hoursGiven(body: Record<string, unknown>, me: KIFFIdentity, taf: 
   return given;
 }
 
-async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf: Taf, deps: Deps, event?: HTTPEvent, session?: string): Promise<{ version: number; words: string[] }> {
+async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf: Taf, deps: Deps, event?: HTTPEvent, session?: string): Promise<{ version: number; words: string[]; /** The check it named asks its person each time, so the version has none. */ asked?: true }> {
   const wakes = Array.isArray(body.wakes) ? body.wakes as Trigger[] : [];
   // A check is the dial's own, beside its wakes: one written inside a wake was dropped without a word, so the version
   // kept the old read while Coach told the owner it had moved (Nov 2026). It's refused, so the call is made again right.
@@ -11978,7 +12013,8 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   // The latest version, even a draft not yet live: the next version builds on the one being edited.
   // One its person turned down, or one Coach withdrew, is no base: the next change is built on the one before it.
   const latest = taf.knobs?.[String(Object.keys(taf.knobs ?? {}).map(Number).filter((k) => !isDeclined(taf, k) && !taf.withdrawn?.includes(k)).sort((a, b) => b - a)[0])];
-  let check: Check | undefined = latest?.check ?? taf.check;
+  let check: Check | undefined = latest?.check ?? (latest?.unchecked === "asks" ? undefined : taf.check);
+  let asked = false;
   if (body.check !== undefined) {
     if (taf.unscheduled) throw new HTTPError(400, "a taf that works from its chat checks nothing on a schedule: leave check out");
     // Its read is one of the taf's tools: on its Cards, read with the person's session (the dial), else as Coach's
@@ -12022,7 +12058,17 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   for (const t of wakes) {
     try { schedulesOf(t, busy); } catch (err) { throw nearest(err); }
   }
-  try { plannedOf(wakes, busy, check); } catch (err) { throw nearest(err); }
+  // Its person is asked for each call of the read Coach names: no schedule makes it, as on a new taf (makeTaf). The version
+  // is made all the same, with no check: its runs ask. One sent back from the app as it stands is left as it is.
+  if (body.check !== undefined && check && (!event || check.tool !== (latest?.check ?? taf.check)?.tool)) asked = await checkAsks(me, taf, check.tool, session, deps);
+  if (asked) check = undefined;
+  let planned: PlannedSchedule[];
+  try { planned = plannedOf(wakes, busy, check); } catch (err) { throw nearest(err); }
+  const unchecked = !check && (asked || latest?.unchecked === "asks" || ((!latest || latest.kept === true) && taf.checkDropped?.asks === true));
+  if (unchecked) {
+    const day = firingsADay(planned.flatMap((p) => (p.cron ? [p.cron] : [])));
+    if (day === undefined || day > TIMED_FIRINGS_A_DAY) throw new HTTPError(400, ASKING_REFUSAL);
+  }
   // The built-in places tafs cloud delivers, and the vendor places the taf writes itself (places.ts).
   let results: KnobSetting["results"];
   if (body.results === undefined) results = everyPlaceOf(taf);
@@ -12062,8 +12108,8 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
     ?? latest?.zone ?? await scheduleZone(me.tenantID, taf, deps);
   const words = settingWords({ wakes, busy, results, zone, ...(check ? { check } : {}) });
   const { version } = await makeVersion({ note: oneLine(`The dial: ${words.join("; ")}`, VERSION_NOTE) }, me, taf, deps, event, undefined, undefined,
-    { wakes, busy, results, zone, ...(what?.length ? { what } : {}), ...(why ? { why } : {}), ...(check ? { check } : {}) }, session);
-  return { version, words };
+    { wakes, busy, results, zone, ...(what?.length ? { what } : {}), ...(why ? { why } : {}), ...(check ? { check } : unchecked ? { unchecked: "asks" as const } : {}) }, session);
+  return { version, words, ...(asked ? { asked: true as const } : {}) };
 }
 
 /** The zone a taf's hours are in: its schedule's own, else the one it was made in, else the account's. */
@@ -17237,6 +17283,9 @@ export function checklessCap(taf: Pick<Taf, "timed" | "job" | "unscheduled">): n
   return Math.max(TIMED_FIRINGS_A_DAY, own ?? TIMED_FIRINGS_A_DAY);
 }
 
+/** The same, for a taf with no check since its person is asked for each call of its read. */
+const ASKING_REFUSAL = `its person is asked for each call of the read it would check with, so nothing is checked first and each firing is a run: it wakes at most ${TIMED_FIRINGS_A_DAY} times a day across its timetables: choose times at most once an hour`;
+
 function checklessRefusal(taf: Pick<Taf, "timed">, cap: number): string {
   return taf.timed
     ? `a timed taf wakes at most ${cap} times a day across its timetables: choose times at most once an hour`
@@ -18194,7 +18243,8 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
       const made = await dialVersion(args, { tenantID: call.tenant, subject: call.person?.subject ?? call.coach, apiKey: false, agentID: "", capabilities: [] }, taf, deps, undefined, await coachChat(call, deps));
       // What its check reads, as the version stored it: what Coach tells the owner about the check, never what it meant to set.
       const stored = (await deps.tafs.get(call.tenant, taf.id))?.knobs?.[String(made.version)]?.check;
-      return { taf: taf.name, taf_id: taf.id, words: made.words, check_reads: stored?.tool ?? null, ...(await drafted(call.tenant, taf.id, made.version, deps)) };
+      return { taf: taf.name, taf_id: taf.id, words: made.words, check_reads: stored?.tool ?? null,
+        ...(made.asked ? { check_left_out: "its person is asked for each call of that read, so no schedule makes it first: each run starts at its time and asks them there. Say that, and never that it checks first" } : {}), ...(await drafted(call.tenant, taf.id, made.version, deps)) };
     } catch (err) {
       if (err instanceof HTTPError) throw new ToolRefusal(err.message);
       throw err;
@@ -20092,8 +20142,9 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
   const me: KIFFIdentity = { tenantID: tenant, subject: access.requester.id, apiKey: false, agentID: "", capabilities: ["cards.manage"], ...(zone ? { timeZone: zone } : {}) };
   try {
     const words = await newWordsOf(tenant, r.session, me.subject, deps);
-    const first = (taf.check as { tool?: unknown } | undefined)?.tool ?? lookOf(taf.look)?.tool;
-    const counted = typeof first === "string" && await takesACall(me, r.session, first, deps);
+    const reads = (taf.check as { tool?: unknown } | undefined)?.tool ?? lookOf(taf.look)?.tool;
+    const first = typeof reads === "string" ? reads : "";
+    const each = first ? await eachCallIn(me, r.session, first, typeof taf.agent === "string" ? taf.agent : "", deps) ?? "free" : "free";
     const out = await makeTaf({
       name: taf.name, from_setup: true, draft_id: taf.draft,
       // A hand-off the result names is held to the one the owner approved with this draft (handsOffAt).
@@ -20114,9 +20165,9 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
       ...(taf.tools ? { tools: taf.tools } : {}),
       // The recipe Coach built it from, when the result names one: kept for its estimate.
       ...(typeof taf.recipe === "string" ? { recipe: taf.recipe } : {}),
-    }, me, deps, undefined, undefined, words, !counted, r.id);
+    }, me, deps, undefined, undefined, words, each, r.id);
     const id = (out.taf as { id: string }).id;
-    if (counted && out.outcome !== "failed_check") await keepFirstLook(tenant, id, "none", deps);
+    if (each !== "free" && out.outcome !== "failed_check") await keepFirstLook(tenant, id, "none", deps);
     // The answer to a result carries only the taf's id, so a first check that couldn't read reaches Coach as a line
     // it reads with the owner's next message: Coach drafted that check, and fixes it.
     if (out.outcome === "failed_check" && deps.coach) {
@@ -20135,7 +20186,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
     // The hand-over card says when the taf was made with no plan (the first run's item 7). kiff/agents takes a result's
     // answer with its known fields only, so tafs cloud keeps this itself and adds it where the card's answer is read.
     await keepPlanNeeded(tenant, id, out.plan_needed, deps);
-    return madeOutcome({ id, waits: (out.taf as { waits_for_start?: unknown }).waits_for_start !== undefined }, out.not_ready, counted ? lookNotSpent(first) : out.looked, firstRunSaid(out));
+    return madeOutcome({ id, waits: (out.taf as { waits_for_start?: unknown }).waits_for_start !== undefined }, out.not_ready, each !== "free" ? [lookNotSpent(first, each), out.slowed].filter(Boolean).join(" ") : out.looked, firstRunSaid(out));
   } catch (err) {
     if (err instanceof HTTPError && err.status >= 400 && err.status < 500) {
       // Made meanwhile by an app, under this draft: done, not failed.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NOTE_CLAIM_MS, NOTE_RELEASE_MARGIN_MS, lineWhereNoWordsAre, noteSendingOutside, notedSendingOutside, sendingOutside, sendingProfileOf, sendsOutsideKey, undisclosedSending } from "../src/cloud/sends-outside.js";
+import { NOTE_CLAIM_MS, NOTE_RELEASE_MARGIN_MS, lineWhereNoWordsAre, notedNames, noteSendingOutside, notedSendingOutside, sendingOutside, sendingProfileOf, sendsOutsideKey, undisclosedSending } from "../src/cloud/sends-outside.js";
 import { memoryCoach } from "./fakes.js";
 
 const NOW = new Date("2026-11-09T12:00:00Z");
@@ -76,6 +76,23 @@ describe("tools that send outside the company (gap 14)", () => {
     await noteSendingOutside(store, "t1", "rae", "g_key", { operations: [] }, NOW);
     expect(await notedSendingOutside(store, "t1", "rae")).toEqual({ tools: ["send_email"], fields: {} });
     expect(await store.get(sendsOutsideKey("t1", "rae"))).not.toHaveProperty("fields");
+  });
+
+  it("are noted beside every tool's names, by connection, each Approve replacing its own", async () => {
+    const store = memoryCoach(() => NOW);
+    const shop = { tools: [{ tool: "PAY_LIST", name: "pay_list_3qa1" }] }, mail = { tools: [{ name: "send_k3f9" }] };
+    const grown = { tools: [...shop.tools, { tool: "PAY_GET", name: "pay_get_3qa1" }] };
+    expect(await notedNames(store, "t1", "rae")).toEqual([]);
+    await noteSendingOutside(store, "t1", "rae", "g_shop", { operations: [], names: shop }, NOW);
+    await noteSendingOutside(store, "t1", "rae", "g_mail", { operations: [], names: mail }, NOW);
+    expect(await notedNames(store, "t1", "rae")).toEqual([{ grant: "g_shop", ...shop }, { grant: "g_mail", ...mail }]);
+    await noteSendingOutside(store, "t1", "rae", "g_shop", { operations: [], names: grown }, NOW);
+    expect((await notedNames(store, "t1", "rae")).find((c) => c.grant === "g_shop")).toEqual({ grant: "g_shop", ...grown });
+    // A note from before the names has none; one that can't be read is said, never none.
+    await store.put(sendsOutsideKey("t1", "max"), { grants: { g_mail: ["send"] }, at: "x" }, new Date("2027-01-01"));
+    expect(await notedNames(store, "t1", "max")).toEqual([]);
+    store.get = async () => { throw new Error("timeout"); };
+    await expect(notedNames(store, "t1", "rae")).rejects.toThrow("timeout");
   });
 
   it("are noted per grant for the taf's agent, each Approve replacing its own grant's, never another's", async () => {

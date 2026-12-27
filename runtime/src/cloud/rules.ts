@@ -723,6 +723,34 @@ export function ruleOf<R extends { tool: string }>(t: GrantTool, suffix: string,
     (job ? rules.find((r) => job.covers(fold(r.tool))) : undefined);
 }
 
+/** A connection by its tools' names, in the app (`tool`) and at KIFF (`name`), as its approval had them. */
+export interface ConnectionNames { tools: Array<{ tool?: string; name?: string }> }
+
+/** What one call of a tool is by its person's rules: asked for each time, one of a number they count over a time, or neither. */
+export type EachCall = "asks" | "counted" | "free";
+
+/**
+ * What one call of `tool`, KIFF's name for it, is by what its person agreed. A rule may name the tool in any of the ways
+ * ruleOf pairs, so it's found through `connections`, as they were approved, or by the tool's own ending where its connection
+ * isn't among them. A rule on one connection of two says which by its title (`on`), which can hold a person's address and
+ * isn't kept to compare: so every rule that may be the tool's is looked at, and where they differ its calls are taken for counted.
+ */
+export function eachCallOf(tool: string, agreed: { rules: readonly AgreedRule[]; given?: { rules: readonly CardRule[] } }, connections: ReadonlyArray<ConnectionNames & { grant: string }>): EachCall {
+  const of = (t: { tool?: string; name?: string }) => fold(t.name || t.tool) === fold(tool);
+  const its = connections.find((c) => c.tools.some(of));
+  const known: GrantTool = its?.tools.find(of) ?? { name: tool };
+  const suffix = its ? grantSuffix(its.grant) : connectionTail(tool) ?? "";
+  const mine = <R extends { tool: string }>(rules: readonly R[]): R[] => rules.filter((r) => ruleOf(known, suffix, [r]));
+  const said = (rules: number, asking: number, counts: boolean): EachCall => rules > 0 && asking === rules ? "asks" : asking > 0 || counts ? "counted" : "free";
+  if (!agreed.given) {
+    const own = mine(agreed.rules);
+    return said(own.length, own.filter(asksEachTime).length, own.some((r) => (r.limits ?? []).some((l) => l.quantity === "count")));
+  }
+  const own = mine(agreed.given.rules);
+  return said(own.length, own.filter((r) => r.each_call === "asks").length, agreed.given.rules.some((r) => (r.limits ?? []).some((l) =>
+    l.of === "count" && l.window !== "each" && (own.includes(r) || mine(l.with ?? []).length > 0))));
+}
+
 /** Whether a drafted Card covers a tool (its KIFF name, folded). */
 export function covers(raw: unknown, name: string): boolean {
   const card = raw as { grants?: unknown };

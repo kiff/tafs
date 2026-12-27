@@ -597,11 +597,13 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const tools = [{ tool: "createDraft", name: "create_draft_k3", title: "Create a draft", text_fields: ["body"] },
       { tool: "setStatus", name: "set_status_k3", title: "Set a status" },
       { tool: "listMail", name: "list_mail_k3", title: "List mail", read_only: true }];
-    s.grants = [grant({}, { api: { url: "https://mail.example/openapi.json" }, tools })];
+    s.grants = [grant({ title: "Mail · ana@shop.example" }, { api: { url: "https://mail.example/openapi.json" }, tools })];
     const w = await world(s);
     const digest = sha256(grant({}, { api: { url: "https://mail.example/openapi.json" }, tools }).request);
     expect((await w.call("POST", ASK, { grant: "g_1", shown_digest: digest })).body).toMatchObject({ outcome: "sign", ask: { step: "connect" } });
     expect(await w.coach.get("t_acme#sends-outside#refunds-x")).toMatchObject({ grants: { g_1: ["create_draft_k3"] }, fields: { g_1: { create_draft_k3: { words: ["body"] }, set_status_k3: { never: [] }, list_mail_k3: { never: [] } } } });
+    // And every tool's names, since a rule may name a tool by either: never the connection's title, which can hold an address.
+    expect(await w.coach.get("t_acme#sends-outside#refunds-x")).toHaveProperty("names", { g_1: { tools: tools.map(({ tool, name }) => ({ tool, name })) } });
   });
 
   it("a card whose terms changed since it was shown is read again, and Coach hears nothing", async () => {
