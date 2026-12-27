@@ -202,7 +202,7 @@ test("what a press sends is one digest: it moves with whatever the press would s
 // element of the page's own. So whatever is written there counts for every press on the page, a form's too.
 test("what a press sends moves with what's written in the page's own editors, wherever they stand", { skip: !playwright }, async () => {
   // The hosted browser holds the same cases.
-  const { page: body, built, moves, stays, unsaid } = JSON.parse(readFileSync(new URL("../../vectors/browser-sends.json", import.meta.url), "utf8"));
+  const { page: body, built, moves, script, stays, unsaid } = JSON.parse(readFileSync(new URL("../../vectors/browser-sends.json", import.meta.url), "utf8"));
   const sends = async (change) => {
     const page = await openHTML(`<!doctype html><html><head><title>Reply</title></head><body>${body}</body></html>`);
     await page.evaluate(`{ ${built} } ${change}`);
@@ -218,6 +218,12 @@ test("what a press sends moves with what's written in the page's own editors, wh
     assert.notEqual(now.send, was.send, what + ", by the form's button");
     assert.notEqual(now.script, was.script, what + ", by a script's");
     assert.ok(now.send && now.script, what);
+  }
+  for (const [what, change] of Object.entries(script)) {
+    const now = await sends(change);
+    assert.equal(now.send, was.send, what + ", by the form's button");
+    assert.notEqual(now.script, was.script, what + ", by a script's");
+    assert.ok(now.script, what);
   }
   for (const [what, change] of Object.entries(stays)) assert.deepEqual(await sends(change), was, what);
   for (const [what, change] of Object.entries(unsaid)) assert.deepEqual(await sends(change), { send: undefined, script: undefined }, what);
