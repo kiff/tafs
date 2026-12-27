@@ -39,7 +39,14 @@ final class FastTypingUITests: TafsUITestCase {
             if got != typed { wrong.append("\(round): \"\(got)\"") }
             // The next answer begins: a short line sent, so the chat is redrawn under the next sentence too.
             field.typeText("Go on")
-            if app.buttons["chat-send"].waitForExistence(timeout: 5), app.buttons["chat-send"].isHittable { app.buttons["chat-send"].tap() }
+            if app.buttons["chat-send"].waitForExistence(timeout: 5), app.buttons["chat-send"].isHittable {
+                app.buttons["chat-send"].tap()
+            } else {
+                // Not sendable while the answer runs: the line is emptied, so the next sentence starts in an empty box. A tap
+                // into a box that holds text puts the cursor where iOS puts it, on main's code as with the mend (run
+                // 52062966670: 9 of 10 typed before what was there), and that isn't the letter this test is about.
+                _ = readAndEmpty(field, typed: "Go on")
+            }
         }
         XCTAssertTrue(wrong.isEmpty, "letters out of place in \(wrong.count) of 10: \(wrong.prefix(5).joined(separator: "; "))")
     }
