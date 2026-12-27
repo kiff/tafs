@@ -20138,12 +20138,13 @@ async function repointVersion(tenant: string, taf: Taf, want: ImprovedTaf, agree
  * can't be read refuses with words Coach can retry on, never lets the result through. No store, or no agent: nothing to
  * check against. `before` is what the taf discloses already: it counts as named, and its fields aren't the result's to answer for.
  */
-async function sendingCheck(tenant: string, agent: string | undefined, tools: string[] | undefined, disclose: ReadonlyArray<{ tool?: unknown; fields?: unknown }>,
+async function sendingCheck(tenant: string, agent: string | undefined, tools: string[] | undefined, disclose: ReadonlyArray<{ tool?: unknown; fields?: unknown; fallback?: unknown }>,
   deps: Deps, before: ReadonlyArray<{ tool: string }> = []): Promise<{ why: "undisclosed" | "line_misplaced"; words: string } | undefined> {
   if (!deps.coach || !agent) return undefined;
   let noted: Awaited<ReturnType<typeof notedSendingOutside>>;
   try { noted = await notedSendingOutside(deps.coach, tenant, agent); } catch { return { why: "undisclosed", words: NOTE_UNREAD }; }
-  const named = disclose.map((d) => ({ tool: typeof d?.tool === "string" ? d.tool.trim() : "", fields: Array.isArray(d?.fields) ? d.fields.filter((f): f is string => typeof f === "string") : [] }))
+  const paths = (v: unknown) => (Array.isArray(v) ? v.filter((f): f is string => typeof f === "string") : []);
+  const named = disclose.map((d) => ({ tool: typeof d?.tool === "string" ? d.tool.trim() : "", fields: paths(d?.fields), fallback: paths(d?.fallback) }))
     .filter((d) => d.tool);
   const missing = undisclosedSending(noted.tools, Array.isArray(tools) ? tools.filter((t) => typeof t === "string") : undefined, [...before, ...named].map((d) => d.tool), noted.fields);
   const misplaced = lineWhereNoWordsAre(noted.fields, named);

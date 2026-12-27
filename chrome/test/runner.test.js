@@ -4004,6 +4004,23 @@ test("a form step whose form sends off the run's sites is refused before its hol
   }
 });
 
+// The read and the step agree here, so it's the hold itself that refuses: a site is a whole origin and nothing after it.
+test("a site said with a path, with its own scheme's port or in capitals is no site: the hold refuses it, and the act never runs", async () => {
+  for (const host of ["https://shop.example/pay", "https://shop.example/", "https://shop.example:443", "https://SHOP.example"]) {
+    const form = { host };
+    const c = fakeChrome();
+    c.setPage({ ...ACT_PAGE("rd_path"), fields: [], controls: [{ ref: "c2", label: "Send", submits: true, form }] });
+    const r = runner(c);
+    const opened = await r.handle(step());
+    const before = c.calls.length;
+    const out = await r.handle(fencedAct(opened.page, { kind: "click", ref: "c2", submits: true, label: "Send", form }));
+    const after = c.calls.slice(before);
+    assert.deepEqual(out.error, { code: "form_mismatch" }, host);
+    assert.equal(after.filter((x) => x[0] === "dnr" && x[1].addRules).length, 0, host + ": no rule went up");
+    assert.ok(!after.some((x) => x[0] === "page" && x[1].startsWith("act")), host + ": the act never ran");
+  }
+});
+
 test("a run that went on by itself pauses for the owner before a form step's own refusals: off its sites, or a POST", async () => {
   for (const [form, why] of [
     [{ method: "get", action: "https://other.example/search" }, "off the run's sites"],

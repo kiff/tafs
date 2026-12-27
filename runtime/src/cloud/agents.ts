@@ -117,10 +117,11 @@ export interface AgentDefinition {
   instructions: string;
   /**
    * A line saying an AI agent wrote it, put by kiff/agents at the top of each call of `in`'s tools,
-   * in the first of their free-text fields the call carries, whatever the model wrote (kiff/agents#352),
+   * in each of their free-text fields the call carries words in, whatever the model wrote (kiff/agents#352), in one of
+   * `fallback` (a mail's subject) only when it carries none of those,
    * and in the message's language when `lines` has it (kiff/agents#363).
    */
-  disclose?: { line: string; lines?: Record<string, string>; in: Array<{ tool: string; fields: string[] }> };
+  disclose?: { line: string; lines?: Record<string, string>; in: Array<{ tool: string; fields: string[]; fallback?: string[] }> };
   model: string;
   price: Price;
   max_tokens: number;

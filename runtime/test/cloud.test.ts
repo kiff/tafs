@@ -10988,7 +10988,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
       expect(kept).toMatchObject({ tries: { [String(n)]: "Find a 55-inch TV under 600 EUR on otto.de." }, summaries: { [String(n)]: "Finds the cheapest offers on six shops." },
         browseBy: { [String(n)]: { way: "cloud", reason: "schedule", time: "09:30" } }, keepBothBy: { [String(n)]: ["otto"] }, sourcesBy: { [String(n)]: [{ kind: "sheet", name: "Finds", id: "Sh33t1d" }] },
         howBy: { [String(n)]: "Only public pages of these six sites; you may open a site's own search address." } });
-      expect(kept.disclose).toEqual([{ tool: "browse_read_aaa1", fields: ["url"] }]);
+      expect(kept.disclose).toEqual([{ tool: "browse_read_aaa1", fields: ["url"], fallback: ["title"] }]);
     });
 
     it("re-points the version being tried from the contract's repoint, and withdraws the one made by mistake", async () => {
@@ -13352,6 +13352,11 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(withDisclose(full, [{ tool: "send", fields: ["f"] }])).toEqual(full);
     expect(withDisclose(full, [{ tool: "send", fields: ["e", "f"] }])).toEqual([{ tool: "send", fields: ["e", "a", "b", "c", "d"] }]);
     expect(withDisclose(own, undefined)).toBe(own);
+    // A subject that an earlier version put the line before is left as written once the newer one names it apart; and a field
+    // named as the message's text again carries the line again. Neither is in both places.
+    expect(withDisclose([{ tool: "mail", fields: ["body", "subject"] }], [{ tool: "mail", fields: ["body"], fallback: ["subject"] }])).toEqual([{ tool: "mail", fields: ["body"], fallback: ["subject"] }]);
+    expect(withDisclose([{ tool: "mail", fields: ["body"], fallback: ["subject"] }], [{ tool: "mail", fields: ["html"] }])).toEqual([{ tool: "mail", fields: ["html", "body"], fallback: ["subject"] }]);
+    expect(withDisclose([{ tool: "mail", fields: ["body"], fallback: ["title"] }], [{ tool: "mail", fields: ["title"] }])).toEqual([{ tool: "mail", fields: ["title", "body"] }]);
   });
 
   // Gap 14: a tool its connections say sends outside the company is in disclose, whatever Coach remembered.
