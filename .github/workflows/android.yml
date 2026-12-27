@@ -530,6 +530,7 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_ANDROID_RELEASE_ROLE }}
           aws-region: eu-west-1
+          mask-aws-account-id: true
       - name: Firebase's settings
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
@@ -642,6 +643,7 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_ANDROID_RELEASE_ROLE }}
           aws-region: eu-west-1
+          mask-aws-account-id: true
       - name: The signed watch bundle
         env:
           # The upload key as GitHub holds it: the same JSON ({keystore, store_password, key_password, alias}). Until it's
