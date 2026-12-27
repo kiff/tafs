@@ -62,9 +62,10 @@ class JobOnTheCardTest {
     val versions = File("src/main/kotlin/bot/tafs/app/views/VersionViews.kt").readText()
     assertTrue(versions.contains("if (titled) draft.headline?.let"))
     val needsYou = File("src/main/kotlin/bot/tafs/app/views/NeedsYouView.kt").readText()
-    // A computer's ask heads its draft with what the taf is for wherever its own title doesn't say it, and never approves one
-    // whose job can't be shown.
-    assertEquals("each ask frame titles its draft by drawsJob", 3, Regex("""DraftCardsView\([^)]*titled = drawsJob\(""").findAll(needsYou).count())
+    // A computer's ask draws what the taf is for, from the job KIFF keeps with its draft, wherever its own title doesn't hold it
+    // word for word (KIFF's title names the taf), and never approves one whose job can't be shown.
+    assertEquals("each ask frame draws its job above its draft", 4, Regex("""AskJob\((frame\.draft|it), title\)""").findAll(needsYou).count())
+    assertTrue(needsYou.contains("return if (title?.contains(job) == true) null else"))
     assertTrue(needsYou.contains("else if (askFrameDraft(frame)?.jobUnshown == true) null"))
   }
 }

@@ -98,8 +98,12 @@ sealed interface AskFrame {
    */
   data class NoApp(val draft: AgentDraft) : AskFrame
 
-  /** A version's switch or live: its note, and the Cards its draft brings; with no draft, the taf's Cards don't change. */
-  data class Version(val note: String?, val draft: AgentDraft?) : AskFrame
+  /**
+   * A version's switch or live, as tafs cloud makes it ready for its yes (`POST …/versions/{n}/ready`): its note, and the Cards
+   * its draft brings; with no draft, [kept] are the taf's Cards in force, each in KIFF's own lines, which the yes leaves as they
+   * are. [refused] is tafs cloud's word that it can't be made ready: no yes, and its words drawn.
+   */
+  data class Version(val note: String?, val draft: AgentDraft?, val kept: List<List<String>>? = null, val refused: String? = null) : AskFrame
 
   /**
    * A held call's Approve once: KIFF's held call [exception], drawn as Needs you holds it from this phone's own read of KIFF,

@@ -1,5 +1,4 @@
 Nouveautés :
 • Un message écrit pendant qu'un taf travaille reste dans le chat jusqu'à ce qu'il soit lu.
-• Après un essai, Installer montre la Carte que signe votre oui.
+• Après un essai, Installer montre la Card que signe votre oui.
 • Une version qui retire quelque chose dit ce qui part et ce qui reste.
-• Une demande venue de votre ordinateur montre à quoi sert son taf.
