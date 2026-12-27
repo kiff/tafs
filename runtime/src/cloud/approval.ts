@@ -42,6 +42,8 @@ import { stillToCome } from "./triggers.js";
 export interface ApprovalGrant {
   id: string;
   status: string;
+  /** Why a `failed` request ended, as planque's code: `declined`, its person said no to it. Absent: anything else, or an older one. */
+  failed_cause?: string;
   digest: string;
   /**
    * What `digest` covers, as planque says: absent for the request alone; 2 for `{lang, request, text}`, the
@@ -165,6 +167,20 @@ const toolsNext = (vendor: string): `failed: ${string}` => `failed: ${vendor} is
 function connectionOver(reason: string | undefined): `failed: ${string}` {
   const why = reason?.trim() || "the connection failed at the app";
   return `failed: ${why}${/\p{Sentence_Terminal}$/u.test(why) ? "" : "."} ${CONNECT_AGAIN}`;
+}
+/**
+ * How the answer ends when its person had said no to the request already, on another device or to Coach: they ended it, and
+ * nothing broke. planque's code says so (`failed_cause`), never its reason's words.
+ */
+export const SAID_NO = "nothing was connected and this request is over: they had said no to it before. Ask for the app again only if they still want it, and show its new approval.";
+/** Whether an approval's answer is a request that its person had said no to (SAID_NO). */
+export function saidNoAnswer(answer: string): boolean {
+  return answer === `failed: ${SAID_NO}`;
+}
+/** A connection planque ended for good, to Coach and to its person: a no is said as a no, and anything else as it was. */
+function connectionEnded(grant: ApprovalGrant, vendor: string, W: ReturnType<typeof approvalWords>, seen?: string): { answer: `failed: ${string}`; note: string } {
+  if (grant.failed_cause === "declined") return { answer: `failed: ${SAID_NO}`, note: W.declined };
+  return { answer: connectionOver(grant.reason ?? seen), note: W.connectFailed(vendor) };
 }
 export const RULES_AGAIN = "Show the rules again, put right, then draft it again and show a new approval: the owner agrees to both with that one tap.";
 /** How RULES_AGAIN opened while the rules had a separate Agree: an answer kept in an older chat still reads as rules first. */
@@ -1493,6 +1509,7 @@ export function approvalWords(lang: Lang = "en") {
     connectedCardNext: w.approval_connected_card_next,
     signedInNext: (vendor: string) => w.approval_signed_in_next(vendor),
     connectFailed: (vendor: string) => w.approval_connect_failed(vendor),
+    declined: w.approval_answer_declined,
     otherAppFirst: w.approval_other_app_first,
     connecting: w.approval_connecting,
     onPhone: w.approval_on_phone,
@@ -2451,7 +2468,7 @@ async function decideStep(ask: ApprovalAsk, ctx: DecideContext): Promise<Decisio
   // Signed in already, its tools listed and none of them given: an earlier tap went through even if its report didn't
   // reach here (the phone lost it, or it was refused), so Approve again answers what holds, as the report would have.
   if (grant.status === "listed" && !ask.draft) return { outcome: "answered", answer: toolsNext(vendor), note: W.signedInNext(vendor), code: "tools_next" };
-  if (grant.status === "failed") return { outcome: "answered", answer: connectionOver(grant.reason), note: W.connectFailed(vendor), code: "not_approvable" };
+  if (grant.status === "failed") return { outcome: "answered", ...connectionEnded(grant, vendor, W), code: "not_approvable" };
   if (!APPROVABLE.has(grant.status)) {
     // Coach hears planque's status and reason, to act on; the person reads plain words (14 Nov: "This connection is listed.").
     const why = `This connection is ${grant.status.replace(/_/g, " ")}${grant.reason ? `: ${grant.reason}` : "."}`;
@@ -3274,7 +3291,7 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
     const waiting = grant && draft?.cards ? appsWaiting(grant, sameTafOf(grant, grants), draft.cards) : [];
     if (connected && draft && issued(draft.status) && waiting.length) return { answer: `failed: ${pending.vendor} is connected and its Card is issued, but ${waitsLine(waiting[0]!)}`, note: W.otherAppFirst(waiting[0]!.name) };
     if (connected && draft && issued(draft.status)) return { answer: "approved", ...connectionOf(grant) };
-    if (grant?.status === "failed") return { answer: connectionOver(grant.reason ?? report.why), note: W.connectFailed(pending.vendor) };
+    if (grant?.status === "failed") return connectionEnded(grant, pending.vendor, W, report.why);
     if (!connected) {
       const why = report.result === "failed" && report.why ? W.failed(report.why) : W.notConnected(pending.vendor);
       return { answer: `failed: ${why}`, note: why };
@@ -3398,7 +3415,7 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
   }
   const vendor = pending.vendor;
   // planque ended it for good, whatever the device saw of it: Coach hears why, and the person one plain sentence.
-  if (grant?.status === "failed") return { answer: connectionOver(grant.reason ?? report.why), note: W.connectFailed(vendor) };
+  if (grant?.status === "failed") return connectionEnded(grant, vendor, W, report.why);
   let why: string;
   switch (report.result) {
     case "sign_in_closed": why = W.signInClosed; break;
