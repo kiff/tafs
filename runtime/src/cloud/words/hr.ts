@@ -328,6 +328,7 @@ export const hr: Words = {
   approval_no_not_kept: "Vaše odbijanje još nije spremljeno, pa bi se ovo još moglo odobriti. Pokušajte ponovno za trenutak.",
   approval_said_no: "Ovo ste odbili, pa se više ne može odobriti. Zatražite novo od Coacha.",
   approval_not_waiting: "Ovo više ne čeka odgovor. Ponovno pročitajte razgovor da vidite kako stoji.",
+  version_decline_in_use: "Ova se verzija već koristi pa se ne može odbiti. Da biste je zaustavili, pauzirajte taf ili se vratite na raniju verziju.",
   approval_answer_failed: (why?: string) => why ? `Odobrite · nije uspjelo: ${why}` : `Odobrite · nije uspjelo`,
   approval_reason_connect: (vendor: string, taf: string) => `Povežite ${vendor} s tafom ${taf}`,
   approval_reason_card: (taf: string) => `Dajte tafu ${taf} njegov Card`,

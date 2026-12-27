@@ -328,6 +328,7 @@ export const bg: Words = {
   approval_no_not_kept: "Вашият отказ още не е запазен, така че това все още може да бъде одобрено. Опитайте отново след малко.",
   approval_said_no: "Вие отказахте това, така че то вече не може да бъде одобрено. Поискайте ново от Coach.",
   approval_not_waiting: "Това вече не чака отговор. Прочетете чата отново, за да видите докъде е стигнало.",
+  version_decline_in_use: "Тази версия вече се използва, затова не може да бъде отхвърлена. За да я спрете, поставете taf на пауза или се върнете към по-ранна версия.",
   approval_answer_failed: (why?: string) => why ? `Одобряване · не стана: ${why}` : `Одобряване · не стана`,
   approval_reason_connect: (vendor: string, taf: string) => `Свържете ${vendor} с taf ${taf}`,
   approval_reason_card: (taf: string) => `Дайте на taf ${taf} неговата Card`,

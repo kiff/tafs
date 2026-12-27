@@ -209,6 +209,7 @@ export const bn: Partial<Words> = {
   approval_no_not_kept: "আপনার \"না\" এখনও রাখা হয়নি, তাই এটি এখনও অনুমোদিত হতে পারে। একটু পরে আবার চেষ্টা করুন।",
   approval_said_no: "আপনি এটিকে \"না\" বলেছেন, তাই এটি আর অনুমোদন করা যায় না। Coach-এর কাছে নতুন একটি চান।",
   approval_not_waiting: "এটি আর উত্তরের অপেক্ষায় নেই। এটি কোথায় আছে দেখতে চ্যাটটি আবার পড়ুন।",
+  version_decline_in_use: "এই সংস্করণটি ইতিমধ্যে ব্যবহার হচ্ছে, তাই এটি প্রত্যাখ্যান করা যাবে না। এটি থামাতে taf-টি বিরতি দিন বা আগের কোনো সংস্করণে ফিরে যান।",
   approval_answer_failed: (why?: string) => why ? `অনুমোদন করুন · এটি সম্পন্ন হয়নি: ${why}` : "অনুমোদন করুন · এটি সম্পন্ন হয়নি",
   approval_reason_connect: (vendor: string, taf: string) => `${vendor}-কে ${taf}-এর সঙ্গে সংযুক্ত করুন`,
   approval_reason_card: (taf: string) => `${taf}-কে তার Card দিন`,

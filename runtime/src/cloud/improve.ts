@@ -50,7 +50,7 @@ export interface ImprovedTaf {
   /** A taf with its own job: that job's instructions as its live version has them (written at setup, or by a version's `how`). */
   how?: string;
   /** Its versions, oldest first, without the ones Coach withdrew; undefined when they couldn't be read. */
-  versions?: ReadonlyArray<{ n: number; note: string; live: boolean }>;
+  versions?: ReadonlyArray<{ n: number; note: string; live: boolean; declined?: boolean }>;
   /** The version the owner is trying now (its open trial), if any. */
   trying?: number;
   /** Its Cards KIFF says ask on money calls only because they were signed before within (resignCards). */
@@ -80,7 +80,7 @@ function versionLines(taf: ImprovedTaf): string[] {
   if (!taf.versions?.length) return taf.trying ? [trying(taf.trying)] : [];
   return [
     "Its versions, oldest first:",
-    ...taf.versions.map((v) => `- version ${v.n}${v.live ? " (live)" : ""}${v.n === taf.trying ? " (the owner is trying it now)" : ""}: ${v.note.replace(/\s+/g, " ").trim()}`),
+    ...taf.versions.map((v) => `- version ${v.n}${v.live ? " (live)" : ""}${v.n === taf.trying ? " (the owner is trying it now)" : ""}${v.declined ? " (the owner said no to it: never build on it)" : ""}: ${v.note.replace(/\s+/g, " ").trim()}`),
     ...(taf.trying ? [trying(taf.trying)] : []),
   ];
 }

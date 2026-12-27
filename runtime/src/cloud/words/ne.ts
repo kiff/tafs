@@ -209,6 +209,7 @@ export const ne: Partial<Words> = {
   approval_no_not_kept: "तपाईंको \"होइन\" अझै राखिएको छैन, त्यसैले यो अझै स्वीकृत हुन सक्छ। केही बेरमा फेरि प्रयास गर्नुहोस्।",
   approval_said_no: "तपाईंले यसलाई \"होइन\" भन्नुभयो, त्यसैले यो अब स्वीकृत गर्न सकिँदैन। Coach सँग नयाँ माग्नुहोस्।",
   approval_not_waiting: "यो अब जवाफ कुरिरहेको छैन। यो कहाँ पुग्यो हेर्न च्याट फेरि पढ्नुहोस्।",
+  version_decline_in_use: "यो संस्करण पहिले नै प्रयोगमा छ, त्यसैले यसलाई अस्वीकार गर्न सकिँदैन। यसलाई रोक्न taf लाई रोक्नुहोस् वा अघिल्लो संस्करणमा फर्कनुहोस्।",
   approval_answer_failed: (why?: string) => why ? `स्वीकृत गर्नुहोस् · यो पूरा भएन: ${why}` : "स्वीकृत गर्नुहोस् · यो पूरा भएन",
   approval_reason_connect: (vendor: string, taf: string) => `${vendor} लाई ${taf} सँग जोड्नुहोस्`,
   approval_reason_card: (taf: string) => `${taf} लाई यसको Card दिनुहोस्`,

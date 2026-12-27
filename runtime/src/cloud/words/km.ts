@@ -209,6 +209,7 @@ export const km: Partial<Words> = {
   approval_no_not_kept: "ចម្លើយ \"ទេ\" របស់អ្នកមិនទាន់ត្រូវបានរក្សាទុកនៅឡើយទេ ដូច្នេះវានៅតែអាចត្រូវបានអនុម័ត។ សូមព្យាយាមម្តងទៀតបន្តិចទៀត។",
   approval_said_no: "អ្នកបាននិយាយថា \"ទេ\" ចំពោះវា ដូច្នេះវាមិនអាចអនុម័តបានទៀតទេ។ សូមស្នើ Coach រកថ្មីមួយ។",
   approval_not_waiting: "វាលែងរង់ចាំចម្លើយទៀតហើយ។ សូមអានការសន្ទនាម្តងទៀត ដើម្បីមើលថាវាស្ថិតនៅត្រង់ណា។",
+  version_decline_in_use: "កំណែនេះកំពុងប្រើរួចហើយ ដូច្នេះមិនអាចបដិសេធបានទេ។ ដើម្បីបញ្ឈប់វា សូមផ្អាក taf ឬត្រឡប់ទៅកំណែមុន។",
   approval_answer_failed: (why?: string) => why ? `អនុម័ត · វាមិនបានសម្រេចទេ៖ ${why}` : "អនុម័ត · វាមិនបានសម្រេចទេ",
   approval_reason_connect: (vendor: string, taf: string) => `តភ្ជាប់ ${vendor} ទៅ ${taf}`,
   approval_reason_card: (taf: string) => `ផ្តល់ Card របស់វាទៅ ${taf}`,

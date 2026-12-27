@@ -335,6 +335,7 @@ export const de: Words = {
   approval_no_not_kept: "Dein Nein ist noch nicht gespeichert, dies könnte also noch genehmigt werden. Versuche es gleich noch einmal.",
   approval_said_no: "Du hast hierzu Nein gesagt, es kann also nicht mehr genehmigt werden. Bitte Coach um eine neue Karte.",
   approval_not_waiting: "Hier wird keine Antwort mehr erwartet. Lies den Chat noch einmal, um den Stand zu sehen.",
+  version_decline_in_use: "Diese Version ist schon in Gebrauch, daher kann sie nicht abgelehnt werden. Um sie zu stoppen, pausiere den taf oder geh zu einer früheren Version zurück.",
   approval_answer_failed: (why?: string) => why ? `Genehmigen · hat nicht geklappt: ${why}` : `Genehmigen · hat nicht geklappt`,
   approval_reason_connect: (vendor: string, taf: string) => `${vendor} mit ${taf} verbinden`,
   approval_reason_card: (taf: string) => `${taf} seine Card geben`,

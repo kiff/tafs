@@ -328,6 +328,7 @@ export const sl: Words = {
   approval_no_not_kept: "Vaša zavrnitev še ni shranjena, zato je to še mogoče odobriti. Poskusite znova čez trenutek.",
   approval_said_no: "To ste zavrnili, zato tega ni več mogoče odobriti. Prosite Coacha za novo.",
   approval_not_waiting: "To ne čaka več na odgovor. Znova preberite klepet, da vidite, kako je.",
+  version_decline_in_use: "Ta različica se že uporablja, zato je ni mogoče zavrniti. Če jo želite ustaviti, zaustavite taf ali se vrnite na prejšnjo različico.",
   approval_answer_failed: (why?: string) => why ? `Odobri · ni uspelo: ${why}` : `Odobri · ni uspelo`,
   approval_reason_connect: (vendor: string, taf: string) => `Poveži ${vendor} s tafom ${taf}`,
   approval_reason_card: (taf: string) => `Daj tafu ${taf} njegov Card`,
