@@ -140,6 +140,32 @@ class AsksModelTest {
     looking.cancel()
   }
 
+  /**
+   * A look that finds what the last one found changes nothing the screen draws from, so nothing redraws and a list that was
+   * scrolled stays where it was: on Android 204 a read put Needs you back at its top, under a finger reaching for Approve.
+   */
+  @Test fun aLookThatFindsNothingNewChangesNothingOnScreen() = runTest {
+    val m = model()
+    val card = ask("ask_1", "https://api.kiff.dev/v1/me/mandates", """{"agent":"ag_1"}""")
+    repeat(2) {
+      transport.answer(asksRead, 200, asksJson(card))
+      transport.answer("POST /v1/me/mandates/preview", 200, """{"id":"m_new","lines":["Reads your Gmail"]}""")
+    }
+    val looking = launch { m.lookForAsksWhileInFront(30_000) }
+    advanceTimeBy(30_500)
+    runCurrent()
+    val asks = m.asks.value
+    val frames = m.askFrames.value
+    assertEquals(listOf("ask_1"), asks.map { it.id })
+    assertEquals(setOf("ask_1"), frames.keys)
+    advanceTimeBy(30_000)
+    runCurrent()
+    assertTrue("the second look read the asks", transport.requestsTo(asksRead).size >= 2)
+    org.junit.Assert.assertSame("the same asks, untouched", asks, m.asks.value)
+    org.junit.Assert.assertSame("the same frames, untouched", frames, m.askFrames.value)
+    looking.cancel()
+  }
+
   /** A drafted Card's confirm shows the draft read by its id, as the version sheet shows it. */
   @Test fun aConfirmShowsTheDraftItConfirms() = runTest {
     val m = model()
