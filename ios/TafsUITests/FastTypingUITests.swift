@@ -31,7 +31,8 @@ final class FastTypingUITests: TafsUITestCase {
         var wrong: [String] = []
         for round in 0..<50 {
             let typed = sentences[round % sentences.count]
-            field.typeText(typed)
+            // Send puts the keyboard down: the box is tapped again, as a person does, and typed into at once.
+            typeInto(field, text: typed)
             let got = readAndEmpty(field, typed: typed)
             if got != typed { wrong.append("\(round): \"\(got)\"") }
             // The next answer begins: a short line sent, so the chat is redrawn under the next sentence too.
