@@ -506,6 +506,14 @@ signed step for one account and one draft, and orders nothing: tafs cloud reads 
 answered as taken where nothing waits for it here, as for a taf that's made already. One that couldn't be read, or whose
 Cards aren't in force yet, comes again from KIFF.
 
+**A card that holds its taf whole** (a new taf's approval with `taf` on it) has that word as the one thing that makes its
+taf: from what the card held for that draft at that version, with no turn of Coach's, once. Before anybody can say yes,
+tafs cloud checks that the taf can be made as it's written, and Coach gets every fault of it at once. From the yes on, the
+card reads approved wherever it was given, with nothing to press, until its taf is made and the card shows it. An app that
+reports the yes answers its person alone: it connects nothing and tells Coach nothing, so nobody writes the taf a second
+time. KIFF tells a yes for a day. Where no taf came of it by then, the yes is spent (`YES_TOLD_MS`): Coach asks again with a
+new draft, and a later word of the old one makes nothing.
+
 ## Alerts while tafs is closed
 
 KIFF tells tafs cloud when a call is held, and tafs cloud tells the account's phones

@@ -1875,6 +1875,8 @@ export interface DecideContext {
   newID: () => string;
   /** The approving request's language (its Accept-Language): the notes and the reasons in an answer are in it. */
   lang?: Lang;
+  /** The card holds its taf whole: once KIFF issued its draft, what makes that taf connects its apps, and nothing here does. */
+  whole?: true;
   /** The session signs with a passkey (a computer's): a job's one approval takes the phone's own key, so it's sent there. */
   passkey?: boolean;
   /** A taf's name by its KIFF agent, as its owner reads it: what the phone's signing prompt names, never the agent id. */
@@ -2630,6 +2632,7 @@ async function decideJob(ask: ApprovalAsk, draft: JobDraft, ctx: DecideContext):
     return { outcome: "answered", answer: "failed: this approval names a draft that isn't its card's own: show an approval with the taf's own draft", note: W.outOfDate, code: "other_draft" };
   }
   const grants = await readGrants(ctx.planqueBase, ctx.tenant, ctx.proof, ctx.fetch);
+  if (issued(draft.status) && ctx.whole) return { outcome: "answered", answer: "already approved: its taf is being set up", note: W.approved, code: "already_approved" };
   if (issued(draft.status)) {
     const got = await connectApproved(ask.draft!, draft, draft.job.connects, grants, ctx);
     if (got.state === "connecting") return { outcome: "read_again", note: got.note, code: "connecting" };
@@ -3282,6 +3285,7 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
   }
   if (pending.step === "cards") {
     const draft = pending.draft ? await draftInfo(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now) : undefined;
+    if (ctx.whole && draft && issued(draft.status)) return { answer: "approved" };
     // A job's one approval: KIFF issued its rules, and planque connects its apps now. Until every one is in it's "not yet",
     // never approved and never failed: the ask waits again, and the chat's next read goes on with it (handler.ts markJob).
     if (pending.draft && draft && issued(draft.status) && (pending.connects || draft.job)) {
