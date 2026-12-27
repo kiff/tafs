@@ -226,6 +226,9 @@ against the phone's key (`ApprovalSigner`). A server never vouches for an owner'
   **Sign in again** alone (no Approve again, which KIFF would refuse), keep Refuse, and ask KIFF
   nothing more until a new sign-in (`approvalViewOnly`). Pairing the phone from the other one is the
   way to approve on it (KIFF's pairing contract §5.8).
+  **What its person approved on their phone, it finishes:** an install the phone said yes to goes on from the computer
+  that asked for it, because KIFF's confirmed draft is the yes and the session only carries it home
+  ([api.md](api.md), `POST …/versions/{n}/live`).
   A view-only session isn't offered **Revoke** either, on any device: where it would be, a taf's
   Card tab says "To revoke this Card, use a device that can approve." (`taf.revoke_needs_approver`).
   Revoking only takes authority away, but a session that can stop every Card shouldn't be one that
