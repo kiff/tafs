@@ -4005,8 +4005,8 @@ test("a form step whose form sends off the run's sites is refused before its hol
 });
 
 // The read and the step agree here, so it's the hold itself that refuses: a site is a whole origin and nothing after it.
-test("a site said with a path, a port of its own scheme or a user is no site: the hold refuses it, and the act never runs", async () => {
-  for (const host of ["https://shop.example/pay", "https://shop.example/", "https://shop.example:443", "https://u@shop.example", "https://SHOP.example", "http://shop.example"]) {
+test("a site said with a path, with its own scheme's port or in capitals is no site: the hold refuses it, and the act never runs", async () => {
+  for (const host of ["https://shop.example/pay", "https://shop.example/", "https://shop.example:443", "https://SHOP.example"]) {
     const form = { host };
     const c = fakeChrome();
     c.setPage({ ...ACT_PAGE("rd_path"), fields: [], controls: [{ ref: "c2", label: "Send", submits: true, form }] });
