@@ -4,7 +4,7 @@
  * may do on which account.
  */
 import { cardRulesOf, type CardRule, heldTools, type HeldTool, keptByKIFF, type RuleMark } from "./agreed-rules.js";
-import { WRITES_FOR_MAX_BYTES } from "../jobs.js";
+import { WRITES_FOR_MAX_BYTES, neverAName, readsAsAddress } from "../jobs.js";
 
 export interface KIFFIdentity {
   tenantID: string;
@@ -19,7 +19,7 @@ export interface KIFFIdentity {
   /** The account's time zone (IANA), when KIFF gives it: the zone every time tafs cloud writes out is in. */
   timeZone?: string;
   /**
-   * A company account's name, as KIFF gives it (tenant_display_name, account_kind "company"): who a taf's
+   * A company account's name, as somebody gave it (account_name, account_kind "company"): who a taf's
    * messages come from when the owner names no one else (kiff/tafs#476, gaps 16 and 18). Never a personal
    * account's, whose name can be an email.
    */
@@ -100,7 +100,7 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     capabilities?: string[];
     email?: string;
     time_zone?: string;
-    tenant_display_name?: string;
+    account_name?: string;
     shown_name?: string;
     account_kind?: string;
     device_session?: boolean;
@@ -128,7 +128,7 @@ export async function whoIs(token: string, doFetch: Fetch = fetch, base = KIFF_A
     ...(me.waits_for_start === true ? { waitsForStart: true } : {}),
     ...(typeof me.email === "string" && me.email ? { email: me.email } : {}),
     ...(typeof me.time_zone === "string" && me.time_zone ? { timeZone: me.time_zone } : {}),
-    ...(companyNameOf(me.account_kind, me.tenant_display_name) ? { companyName: companyNameOf(me.account_kind, me.tenant_display_name) } : {}),
+    ...(companyNameOf(me.account_kind, me.account_name) ? { companyName: companyNameOf(me.account_kind, me.account_name) } : {}),
     ...(shownNameOf(me.shown_name) ? { shownName: shownNameOf(me.shown_name) } : {}),
     ...(me.account_kind === "company" || me.account_kind === "personal" ? { accountKind: me.account_kind } : {}),
     ...(me.account_kind === undefined || me.account_kind === null || me.account_kind === "" ? { accountKindUnset: true } : {}),
@@ -151,18 +151,22 @@ function cardPaysOf(purchases: unknown): string[] | undefined {
   return Array.isArray(said) && said.length > 0 && said.every((c) => typeof c === "string" && /^[A-Z]{3}$/.test(c)) ? said as string[] : undefined;
 }
 
-/** A company account's name, one line of at most 100 characters, or undefined: never a personal account's. */
+/**
+ * A company account's name, one line of at most 100 characters, or undefined: never a personal account's, nor what reads
+ * as an address. It's KIFF's `account_name`, the name somebody gave the account, absent when nobody did. What KIFF shows on
+ * a screen (`tenant_display_name`) can be its reader's own address or a label, so it's never a sender.
+ */
 export function companyNameOf(kind: unknown, name: unknown): string | undefined {
   if (kind !== "company" || typeof name !== "string") return;
   const one = name.replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ").replace(/\s+/g, " ").trim();
-  return one && [...one].length <= 100 && Buffer.byteLength(one) <= 272 ? one : undefined;
+  return one && [...one].length <= 100 && Buffer.byteLength(one) <= 272 && !neverAName(one) ? one : undefined;
 }
 
 /**
  * The account's shown name as KIFF sent it, checked again as KIFF checks it (kiff/cloud `ParseShownName`): one line of
  * 1 to 80 characters that fit the AI line (WRITES_FOR_MAX_BYTES), nothing a reader can't see (a control, a line or paragraph separator, a format character or any
  * other default-ignorable one, by Unicode's own property, other than the two joiners and the variation selectors), and at least one letter, number, symbol or
- * punctuation that isn't the Braille blank. Anything else is no name: it's quoted to people outside the account.
+ * punctuation that isn't the Braille blank, and never an address. Anything else is no name: it's quoted to people outside the account.
  */
 export function shownNameOf(v: unknown): string | undefined {
   if (typeof v !== "string") return;
@@ -171,7 +175,7 @@ export function shownNameOf(v: unknown): string | undefined {
   // KIFF caps it at 80 characters; past what the AI line takes in bytes (four-byte characters), it would name no one.
   if (n < 1 || n > 80 || Buffer.byteLength(name) > WRITES_FOR_MAX_BYTES) return;
   if (/[\p{Cc}\u2028\u2029]|(?![\u200C\u200D])\p{Cf}|(?![\u200C\u200D\u180B-\u180D\u180F\uFE00-\uFE0F\u{E0100}-\u{E01EF}])\p{Default_Ignorable_Code_Point}/u.test(name)) return;
-  if (!/(?!\u2800)[\p{L}\p{N}\p{S}\p{P}]/u.test(name)) return;
+  if (!/(?!\u2800)[\p{L}\p{N}\p{S}\p{P}]/u.test(name) || readsAsAddress(name)) return;
   return name;
 }
 

@@ -1,0 +1,1 @@
+- **A taf writes on your company's behalf by the name you gave it.** That's the name in KIFF's Settings. Where nobody has named the account, the line that opens a taf's messages names no one, as it does for a personal account with no name. Tafs you already have follow it too, without an Upgrade. ([docs/coach.md](../docs/coach.md))
