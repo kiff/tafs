@@ -5870,7 +5870,7 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     for (const id of ["taf-c", "taf-a", "taf-b"]) w.tafs.held.set(`t_acme#${id}`, { ...rae, id, budgetCents: 150 });
     // More than a pass holds in the second account too: one that stops there never does the first account again.
     const max = w.tafs.held.get(`t_other#${MAX}`)!;
-    for (const id of ["taf-b", "taf-a", "taf-z"]) w.tafs.held.set(`t_other#${id}`, { ...max, id, budgetCents: 150 });
+    for (const id of ["taf-1", "taf-0", "taf-2"]) w.tafs.held.set(`t_other#${id}`, { ...max, id, budgetCents: 150 });
     await w.agents.api.putAgent("t_acme", RAE, definition(RAE, jobById("refunds")));
     await w.agents.api.putAgent("t_other", MAX, definition(MAX, jobById("refunds")));
     const whole = (await runUpgrade({}, () => depsOf(w), skillStores, inTime)).upgraded;
