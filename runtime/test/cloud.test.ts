@@ -43,6 +43,7 @@ import { connectsToday, servedToday } from "../src/cloud/recipes.js";
 import { boundWords, keptWordsIn, readWords } from "../src/cloud/own-words.js";
 import { changeLine } from "../src/cloud/connections.js";
 import { COACH_SKILLS } from "../src/coach-skills.js";
+import { noteSendingOutside } from "../src/cloud/sends-outside.js";
 
 const ME = { tenant_id: "t_acme", subject: "u_ana", api_key: false, capabilities: ["read", "cards.manage"], approval_mode: "key" };
 const VIEWER = { ...ME, capabilities: ["read"] };
@@ -11193,6 +11194,94 @@ describe("Coach's result, handed over by tafs cloud", () => {
       expect(w.agents.looks.made, what).toHaveLength(free ? 1 : 0);
       expect(answer()!.answer, what).toEqual({ taf_id: NEW, first_run: expect.stringContaining("is at work now"), ...(free ? {} : { look: expect.stringMatching(/^nothing was tried on its app:.*pay__list.*never that it's ready\.$/) }) });
       expect(w.agents.calls, what).toContain(`trigger ${NEW}`);
+    }
+  });
+
+  /** Coach's hand-over of `card` in a chat whose person agreed `rules`, its connection's tools noted at its Approve as `noted`. */
+  async function madeUnder(card: Record<string, unknown>, rules: object[], noted?: { title?: string; tools: Array<{ tool?: string; name?: string }> }, now?: string) {
+    const made = await paused(card, undefined, now);
+    const { w, run, note, deps } = made;
+    w.agents.access.set("u_ana", { cards_manage: true });
+    const chat = await w.agents.api.startRun("t_acme", COACH, "Set it up", { requester: { kind: "member", id: "u_ana" } });
+    const stored = w.agents.runs.find((r) => r.id === chat.id)!;
+    stored.status = "COMPLETED";
+    w.agents.runs.find((r) => r.id === run)!.session = chat.session;
+    w.agents.show(stored, { type: "notice", id: "rules", text: "The rules", rules });
+    if (noted) await noteSendingOutside(deps.coach, "t_acme", "refunds-x", "grt_3Qa1abcd5678", { operations: [], names: noted }, w.now);
+    await note();
+    return { ...made, chat: chat.session, taf: w.tafs.held.get(`t_acme#${NEW}`)!, schedule: w.agents.schedules.get(`t_acme|${NEW}`)! };
+  }
+
+  const DAILY = { of: "count", most: 1, window: "calendar_day", past: "refused" };
+
+  // A rule names a tool as its app does, as KIFF does, or as KIFF does with the connection's ending off: each is that tool.
+  it("holds a first look to the rule of its tool, by each name a rule may give it, on its own connection", async () => {
+    const tool = "pay_list_3qa1", noted = { title: "Shop", tools: [{ tool: "PAY_LIST", name: tool }, { tool: "PAY_GET", name: "pay_get_3qa1" }] };
+    const asks = (name: string, on?: string) => ({ tool: name, ...(on ? { on } : {}), each_call: "asks" }), runs = (name: string, on?: string) => ({ tool: name, ...(on ? { on } : {}), each_call: "runs" });
+    const CASES: Array<[string, object[], typeof noted | undefined, boolean, string?]> = [
+      ["its app's name", [asks("PAY_LIST")], noted, false],
+      ["KIFF's name", [asks(tool)], noted, false],
+      ["KIFF's name with the ending off", [asks("pay_list")], noted, false],
+      ["its app's name, where Coach chose KIFF's", [asks("PAY_LIST")], { title: "Shop", tools: [{ tool: "PAY_LIST", name: "week_payments" }] }, false, "week_payments"],
+      ["a connection approved before its names were noted", [asks("pay_list")], undefined, false],
+      ["asked on this connection, and free on the other", [asks("PAY_LIST", "Shop"), runs("PAY_LIST", "Old shop")], noted, false],
+      ["free on this connection, and asked on the other", [runs("PAY_LIST", "Shop"), asks("PAY_LIST", "Old shop")], noted, true],
+      ["asked on one of two, and which is this one isn't known", [asks("PAY_LIST", "Shop"), runs("PAY_LIST", "Old shop")], { tools: noted.tools }, false],
+      ["its own count, by its app's name", [{ ...runs("PAY_LIST"), limits: [DAILY] }], noted, false],
+      ["a count shared by its app's name", [{ ...runs("PAY_GET"), limits: [{ ...DAILY, with: [{ tool: "PAY_LIST" }] }] }, runs("PAY_LIST")], noted, false],
+      ["a count shared with the ending off", [{ ...runs("pay_get"), limits: [{ ...DAILY, with: [{ tool: "pay_list" }] }] }, runs("pay_list")], noted, false],
+      ["a count shared on the other connection alone", [{ ...runs("PAY_GET", "Old shop"), limits: [{ ...DAILY, with: [{ tool: "PAY_LIST", on: "Old shop" }] }] }, runs("PAY_LIST", "Shop")], noted, true],
+      ["asked, in the rules before these", [{ tool: "PAY_LIST", over: "ask" }], noted, false],
+      ["another tool asked for", [asks("PAY_GET"), runs("PAY_LIST")], noted, true],
+    ];
+    for (const [what, rules, names, looked, named = tool] of CASES) {
+      const { w, answer } = await madeUnder({ type: "result", id: "done", text: "Ready.", tools: [named],
+        taf: { agent: "refunds-x", name: "Week", draft: "drf_s1", kickoff: "Sum up the week's payments.", cron: "0 8 * * 1", timed: true, look: { tool: named } } }, rules, names);
+      expect((answer()!.answer as { taf_id?: string }).taf_id, what).toBe(NEW);
+      expect(w.agents.looks.made, what).toHaveLength(looked ? 1 : 0);
+    }
+  });
+
+  // A read that asks its person opens a card. Made by a schedule's check it's nobody's: no run waits for the yes.
+  it("gives a taf that asks before each look no check on its schedule: its run starts at its hour and asks there", async () => {
+    const other = "read_orders_k3f9";
+    const asked = [{ tool: WORK_TOOL, each_call: "asks" }, { tool: other, each_call: "runs" }];
+    const card = { ...RESULT, tools: [WORK_TOOL, other] };
+    const { w, taf, schedule, answer } = await madeUnder(card, asked);
+    expect(schedule).toMatchObject({ enabled: true });
+    expect(schedule).not.toHaveProperty("check");
+    // With no check to keep it quiet, each firing is a run: at most once an hour, whatever the approved timetable.
+    expect(schedule.cron).toBe(atMostHourly("*/30 * * * *"));
+    expect(taf.check).toBeUndefined();
+    expect(taf.checkDropped).toMatchObject({ asks: true, check: { tool: WORK_TOOL } });
+    expect(w.agents.looks.made).toEqual([]);
+    expect(w.agents.calls).not.toContain(`trigger ${NEW}`);
+    expect(answer()!.answer).toEqual({ taf_id: NEW, look: expect.stringMatching(new RegExp(`^nothing was tried on its app:.*${WORK_TOOL}.*asks them there.*never that it's ready\\.$`)) });
+    // The same taf, whose check is its other read: its check and its first look are made as ever.
+    const free = await madeUnder({ ...card, taf: { ...RESULT.taf, check: { ...WORK_CHECK, tool: other } } }, asked);
+    expect(free.schedule).toMatchObject({ cron: "*/30 * * * *", check: { tool: other } });
+    expect(free.taf.checkDropped).toBeUndefined();
+    expect(free.w.agents.calls).toContain(`trigger ${NEW}`);
+    // A read that's only counted keeps its check, and no first look is made with it.
+    const counted = await madeUnder(RESULT, [{ tool: WORK_TOOL, each_call: "runs", limits: [DAILY] }]);
+    expect(counted.schedule).toMatchObject({ cron: "*/30 * * * *", check: { tool: WORK_TOOL } });
+    expect(counted.w.agents.looks.made).toEqual([]);
+    expect(counted.answer()!.answer).toMatchObject({ look: expect.stringMatching(/^nothing was tried on its app:.*count/) });
+    // Rules that can't be read are taken for counted.
+    expect((await madeUnder(RESULT, [{ tool: WORK_TOOL, each_call: "sometimes" }])).schedule).toMatchObject({ check: { tool: WORK_TOOL } });
+  });
+
+  it("begins the first run its approval names with no check in front, so what it asks is asked by a run that waits", async () => {
+    const asked = [{ tool: WORK_TOOL, each_call: "asks" }];
+    // It works now and again at its hours, or from its chat with no hour: each begins at the yes.
+    for (const taf of [RESULT.taf, { ...RESULT.taf, cron: undefined, check: undefined, unscheduled: true, look: { tool: WORK_TOOL } }]) {
+      const { w, answer, schedule } = await madeUnder({ ...RESULT, taf: JSON.parse(JSON.stringify(taf)) as object }, asked, undefined, "the open refunds");
+      expect(w.agents.runs.filter((r) => r.agent === NEW)).toHaveLength(1);
+      expect(schedule).not.toHaveProperty("check");
+      expect(w.agents.looks.made).toEqual([]);
+      const said = answer()!.answer as { first_run?: string; look?: string };
+      expect(said.first_run).toContain("is at work now");
+      expect(said.look).toMatch(/^nothing was tried on its app:.*asks them there/);
     }
   });
 
