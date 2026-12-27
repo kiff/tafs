@@ -21,6 +21,8 @@ NOVETATS DE LA 1.3.9
 • Una sol·licitud d'aprovació d'un ordinador es mostra sencera en aquest dispositiu: una connexió o un taf, en l'idioma en què es va fer. Si ha caducat, o si un sí ha arribat massa tard, ho diu, i no s'ha aprovat res.
 • L'inici de sessió es fa des d'un sol lloc: la pantalla de benvinguda, un cop acceptades les condicions.
 • Una foto en un xat es mostra com a imatge. Amb un toc s'obre en gran, per ampliar-la, desar-la a les fotos o compartir-la.
+• Pots dir que no a un canvi que Coach proposa per a un taf: la seva targeta té el botó «Rebutja» i, un cop premut, aquella versió apareix com a rebutjada.
+• «El teu resum» es queda tal com el llegeixes: res de nou no n'ocupa el lloc mentre és obert i, si una actualització falla, es queda el que es mostra.
 
 NOVETATS DE LA 1.3.8
 • El xat de cada taf també té el seu propi quadre: el que hi has escrit i adjuntat t'espera quan obres una altra conversa, i hi continua quan hi tornes.

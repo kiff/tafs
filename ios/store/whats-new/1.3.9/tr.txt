@@ -21,6 +21,8 @@ NELER GÖRÜRSÜNÜZ
 • Bir bilgisayardan gelen onay isteği bu cihazda eksiksiz görünür: bir bağlantı ya da bir taf, istendiği dilde. Süresi dolduysa ya da bir evet çok geç geldiyse bu yazılır ve hiçbir şey onaylanmamıştır.
 • Oturum açma tek bir yerden başlar: koşullar kabul edildikten sonra karşılama ekranından.
 • Sohbetteki fotoğraf resim olarak görünür. Bir dokunuşla büyük açılır; yakınlaştırmak, Fotoğraflar'a kaydetmek ya da paylaşmak için.
+• Coach'un bir taf için önerdiği bir değişikliğe hayır diyebilirsiniz: kartında “Reddet” düğmesi var ve ona bastıktan sonra o sürüm reddedilmiş olarak görünür.
+• “Özetiniz” okuduğunuz gibi kalır: açık olduğu sürece yerine yeni bir şey gelmez ve bir yenileme başarısız olursa gösterilen kalır.
 
 1.3.8'DEKİ YENİLİKLER
 • Her taf'ın sohbetinin de kendi kutusu var: yazdıklarınız ve eklediğiniz dosyalar, başka bir sohbet açtığınızda orada bekler ve geri döndüğünüzde hâlâ oradadır.
