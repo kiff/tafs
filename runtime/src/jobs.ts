@@ -27,7 +27,7 @@ export interface Job {
    * disclosure line at the top of every such call, whatever the model wrote (its `disclose`).
    * `credit: false` is still read, and means nothing now: no call carries a credit line.
    */
-  disclose?: ReadonlyArray<{ tool: string; fields: readonly string[]; credit?: false }>;
+  disclose?: ReadonlyArray<{ tool: string; fields: readonly string[]; fallback?: readonly string[]; credit?: false }>;
   /**
    * Who the job's messages come from, as the owner answered Coach (the account's company unless they
    * said otherwise): its disclosure line names it (kiff/tafs#476, gaps 16 and 18).
@@ -677,7 +677,8 @@ export const DISCLOSE_MAX = { tools: 10, fields: 5, length: 120 } as const;
 
 /**
  * A job's `disclose` as Coach's result gives it, checked: each tool by its name in KIFF, and its
- * free-text fields by dotted path. Throws, in words for Coach, when one doesn't fit.
+ * free-text fields by dotted path, its subject or title apart in `fallback`, where the line goes only when a call has
+ * none of the others. Throws, in words for Coach, when one doesn't fit.
  */
 export function discloseOf(v: unknown): Job["disclose"] {
   if (v === undefined) return undefined;
@@ -687,11 +688,15 @@ export function discloseOf(v: unknown): Job["disclose"] {
     const fields = Array.isArray(d?.fields) ? d.fields : [];
     if (!tool || tool.length > DISCLOSE_MAX.length) throw new Error("each of disclose names its tool, as KIFF names it");
     if (!fields.length || fields.length > DISCLOSE_MAX.fields) throw new Error(`each of disclose has 1 to ${DISCLOSE_MAX.fields} fields`);
-    for (const f of fields) {
+    if (d?.fallback !== undefined && (!Array.isArray(d.fallback) || d.fallback.length > DISCLOSE_MAX.fields)) throw new Error(`each of disclose has at most ${DISCLOSE_MAX.fields} in fallback`);
+    const fallback = (d?.fallback ?? []) as unknown[];
+    const both = fallback.filter((f) => fields.includes(f));
+    if (both.length) throw new Error(`disclose has ${both.join(", ")} of ${tool} in fields and in fallback: a subject or a title goes in fallback alone, the text its reader reads in fields`);
+    for (const f of [...fields, ...fallback]) {
       if (typeof f !== "string" || !f || f.length > DISCLOSE_MAX.length || f.split(".").some((part) => !part)) throw new Error("a field of disclose is a dotted path, such as body or evidence.uncategorized_text");
     }
     if (d?.credit !== undefined && typeof d.credit !== "boolean") throw new Error("disclose's credit is false, for evidence or a filing, or left out");
-    return { tool, fields: [...fields] as string[], ...(d?.credit === false ? { credit: false as const } : {}) };
+    return { tool, fields: [...fields] as string[], ...(fallback.length ? { fallback: [...fallback] as string[] } : {}), ...(d?.credit === false ? { credit: false as const } : {}) };
   });
 }
 

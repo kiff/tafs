@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DISCLOSURE_LINE, disclosureLines, JOBS, jobById, SHARED_INSTRUCTIONS, systemPrompt } from "../src/jobs.js";
+import { DISCLOSURE_LINE, discloseOf, disclosureLines, JOBS, jobById, SHARED_INSTRUCTIONS, systemPrompt } from "../src/jobs.js";
 import { KIFF_SKILL } from "../src/kiff-skill.js";
 import {
   BOT_POSTS,
@@ -90,6 +90,17 @@ describe("a taf's definition on kiff/agents", () => {
     // A job that names one of them itself keeps its own fields, and the shared entry isn't added twice.
     const own = discloseIn({ disclose: [{ tool: "SLACK_SEND_MESSAGE", fields: ["markdown_text", "blocks"] }] });
     expect(own.filter((d) => d.tool === "SLACK_SEND_MESSAGE")).toEqual([{ tool: "SLACK_SEND_MESSAGE", fields: ["markdown_text", "blocks"] }]);
+  });
+
+  // The line stood before a subject that its person had read and approved, wherever Coach named the subject beside the body.
+  it("sends a mail's subject apart from its body, as Coach's result names it", () => {
+    const disclose = discloseOf([{ tool: "send_mail_k3", fields: ["body.content"], fallback: ["subject"] }]);
+    expect(disclose).toEqual([{ tool: "send_mail_k3", fields: ["body.content"], fallback: ["subject"] }]);
+    expect(definition(ID, { ...jobById("chargebacks"), disclose }).disclose?.in[0]).toEqual({ tool: "send_mail_k3", fields: ["body.content"], fallback: ["subject"] });
+    expect(discloseOf([{ tool: "send_mail_k3", fields: ["body"], fallback: [] }])).toEqual([{ tool: "send_mail_k3", fields: ["body"] }]);
+    expect(() => discloseOf([{ tool: "send_mail_k3", fields: ["body", "subject"], fallback: ["subject"] }])).toThrow("disclose has subject of send_mail_k3 in fields and in fallback");
+    expect(() => discloseOf([{ tool: "send_mail_k3", fields: ["body"], fallback: "subject" }])).toThrow("in fallback");
+    expect(() => discloseOf([{ tool: "send_mail_k3", fields: ["body"], fallback: ["a..b"] }])).toThrow("dotted path");
   });
 
   // Eval 42193895936: a dispute's evidence reached the card network with no word that an AI agent wrote it.

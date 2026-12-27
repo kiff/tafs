@@ -170,7 +170,7 @@ export function undisclosedSending(noted: string[], tools: string[] | undefined,
     const f = Object.hasOwn(fields, t) ? fields[t] : undefined;
     return f && "words" in f ? f.words : [];
   };
-  const names = missing.map((t) => (words(t).length ? `${t} (its words go in ${words(t).join(", ")})` : t)).join(", ");
+  const names = missing.map((t) => (words(t).length ? `${t} (its words go in ${words(t).join(", ")}${words(t).length > 1 ? "; a subject or a title among them goes in fallback" : ""})` : t)).join(", ");
   return `disclose doesn't name ${names}, which ${missing.length === 1 ? "reaches" : "reach"} people outside the company, a draft once it's sent included (its connection says so): add ${missing.length === 1 ? "it" : "each"} to disclose with the line it carries, and send the result again`;
 }
 
@@ -180,11 +180,11 @@ export function undisclosedSending(noted: string[], tools: string[] | undefined,
  * The line would be written into it, and the call would fail at the first refund, after a yes. The words name every such
  * field at once, each with what to name instead.
  */
-export function lineWhereNoWordsAre(fields: WordFields, disclose: ReadonlyArray<{ tool: string; fields: readonly string[] }>): string | undefined {
+export function lineWhereNoWordsAre(fields: WordFields, disclose: ReadonlyArray<{ tool: string; fields: readonly string[]; fallback?: readonly string[] }>): string | undefined {
   const wrong = disclose.flatMap((d) => {
     const f = Object.hasOwn(fields, d.tool) ? fields[d.tool] : undefined;
     if (!f) return [];
-    const other = d.fields.filter((x) => ("words" in f ? !f.words.includes(x) : f.never.includes(x)));
+    const other = [...d.fields, ...(d.fallback ?? [])].filter((x) => ("words" in f ? !f.words.includes(x) : f.never.includes(x)));
     if (!other.length) return [];
     const said = `${other.join(", ")} of ${d.tool} ${other.length === 1 ? "doesn't carry" : "don't carry"} words that somebody reads`;
     return ["words" in f ? `${said}: name ${f.words.join(", ")} instead`
