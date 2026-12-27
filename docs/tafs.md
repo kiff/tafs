@@ -169,6 +169,12 @@ which holds our own test accounts alone: after a deploy that moved a page, its U
 `GET /v1/setup?pages=1` says which pages the account's Coach reads, each with the `version`
 its definition names and the one that this server holds (`here`).
 
+**Known limits.** The gate checks that the owner's words are quoted, when they were said, about
+which commit, and which login sent them. It can't tell that the owner wrote them: that rests on
+whoever holds a login in `OWNER_GO_ACTORS`. A yes signed on the owner's own phone, through KIFF,
+would close that, and is what should take its place. It checks that the look links something,
+never that it's a picture.
+
 ## Starting a taf
 
 A taf starts from a KIFF agent draft that holds its Cards:
