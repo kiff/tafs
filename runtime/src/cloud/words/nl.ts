@@ -1188,6 +1188,7 @@ export const nl: Words = {
   plan_needed: "Kies een abonnement om het te starten.",
   made_try_failed: (taf: string) => `${taf} is ingesteld, maar de eerste poging met de app is niet gelukt. Coach zegt in deze chat waarom.`,
   made_not_tried: (taf: string) => `${taf} is ingesteld. De eerste run is de eerste die de app gebruikt.`,
+  made_set_up: (taf: string) => `${taf} is ingesteld.`,
   handover_not_finished: "de overdracht door Coach is niet afgerond",
   cts_title: "Geef Coach zijn tools",
   cts_intro: "Coach heeft deze nodig om voor je tafs te zorgen.",

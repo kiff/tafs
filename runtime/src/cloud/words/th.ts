@@ -1180,6 +1180,7 @@ export const th: Words = {
   plan_needed: "เลือกแพ็กเกจเพื่อเริ่ม",
   made_try_failed: (taf: string) => `ตั้งค่า ${taf} แล้ว แต่การลองใช้แอปครั้งแรกไม่สำเร็จ Coach บอกเหตุผลไว้ในแชทนี้`,
   made_not_tried: (taf: string) => `ตั้งค่า ${taf} แล้ว การทำงานครั้งแรกจะเป็นครั้งแรกที่ใช้แอปของมัน`,
+  made_set_up: (taf: string) => `ตั้งค่า ${taf} แล้ว`,
   handover_not_finished: "การส่งมอบของ Coach ยังไม่เสร็จ",
   cts_title: "ให้เครื่องมือแก่ Coach",
   cts_intro: "Coach ต้องใช้สิ่งเหล่านี้เพื่อดูแล taf ของคุณ",

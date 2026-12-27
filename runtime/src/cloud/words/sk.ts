@@ -1180,6 +1180,7 @@ export const sk: Words = {
   plan_needed: "Vyberte tarif, aby ste to mohli spustiť.",
   made_try_failed: (taf: string) => `${taf} je nastavený, ale jeho prvý pokus s aplikáciou sa nepodaril. Coach v tomto chate píše prečo.`,
   made_not_tried: (taf: string) => `${taf} je nastavený. Aplikáciu prvýkrát použije až pri svojom prvom behu.`,
+  made_set_up: (taf: string) => `${taf} je nastavený.`,
   handover_not_finished: "odovzdanie od Coacha nebolo dokončené",
   cts_title: "Dajte Coach jeho nástroje",
   cts_intro: "Coach ich potrebuje, aby sa staral o vaše tafy.",

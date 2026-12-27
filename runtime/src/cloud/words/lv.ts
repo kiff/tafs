@@ -1180,6 +1180,7 @@ export const lv: Words = {
   plan_needed: "Izvēlies plānu, lai sāktu.",
   made_try_failed: (taf: string) => `${taf} ir iestatīts, bet tā pirmais mēģinājums ar lietotni neizdevās. Coach šajā čatā pasaka, kāpēc.`,
   made_not_tried: (taf: string) => `${taf} ir iestatīts. Tā pirmā palaišana ir pirmā, kas izmanto lietotni.`,
+  made_set_up: (taf: string) => `${taf} ir iestatīts.`,
   handover_not_finished: "Coach nodošana netika pabeigta",
   cts_title: "Dod Coach tā rīkus",
   cts_intro: "Coach tie vajadzīgi, lai pieskatītu tavus taf.",

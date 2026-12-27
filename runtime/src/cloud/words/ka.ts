@@ -102,6 +102,7 @@ export const ka: Partial<Words> = {
   approval_delivery_differs: "ეს Card სხვა მისამართზე აგზავნის და არა თქვენსაზე. არაფერი დამტკიცებულა. Coach მას თავიდან ადგენს.",
   made_try_failed: (taf: string) => `${taf} მომზადებულია, მაგრამ მისი პირველი ცდა მის აპში არ გამოვიდა. Coach ამ ჩატში ამბობს, რატომ.`,
   made_not_tried: (taf: string) => `${taf} მომზადებულია. მისი პირველი გაშვება იქნება პირველი, რომელიც მის აპს გამოიყენებს.`,
+  made_set_up: (taf: string) => `${taf} მომზადებულია.`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "ყველა",
   act_f_done: "მზადაა",

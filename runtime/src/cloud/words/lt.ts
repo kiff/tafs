@@ -1180,6 +1180,7 @@ export const lt: Words = {
   plan_needed: "Pasirinkite planą, kad pradėtumėte.",
   made_try_failed: (taf: string) => `${taf} nustatytas, bet pirmas jo bandymas su programa nepavyko. Coach šiame pokalbyje pasako kodėl.`,
   made_not_tried: (taf: string) => `${taf} nustatytas. Jo pirmas paleidimas pirmą kartą naudos programą.`,
+  made_set_up: (taf: string) => `${taf} nustatytas.`,
   handover_not_finished: "Coach perdavimas nebaigtas",
   cts_title: "Suteikite Coach jo įrankius",
   cts_intro: "Coach jų reikia, kad prižiūrėtų jūsų taf.",

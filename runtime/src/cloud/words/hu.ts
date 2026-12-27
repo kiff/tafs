@@ -1180,6 +1180,7 @@ export const hu: Words = {
   plan_needed: "Az indításhoz válassz csomagot.",
   made_try_failed: (taf: string) => `A(z) ${taf} be van állítva, de az első próbája az alkalmazással nem sikerült. Coach ebben a csevegésben megírja, miért.`,
   made_not_tried: (taf: string) => `A(z) ${taf} be van állítva. Az első futása az első, amely az alkalmazást használja.`,
+  made_set_up: (taf: string) => `A(z) ${taf} be van állítva.`,
   handover_not_finished: "a Coach átadása nem fejeződött be",
   cts_title: "Add oda a Coachnak az eszközeit",
   cts_intro: "A Coachnak ezekre van szüksége, hogy gondoskodjon a tafjaidról.",

@@ -103,6 +103,7 @@ export const az: Partial<Words> = {
   approval_delivery_differs: "Bu Card sizinkindən başqa ünvana çatdırır. Heç nə təsdiqlənmədi. Coach onu yenidən hazırlayır.",
   made_try_failed: (taf: string) => `${taf} quruldu, lakin onun tətbiqdəki ilk cəhdi alınmadı. Coach səbəbini bu çatda deyir.`,
   made_not_tried: (taf: string) => `${taf} quruldu. Onun tətbiqdən istifadə edən ilk işi ilk işə salınmasıdır.`,
+  made_set_up: (taf: string) => `${taf} quruldu.`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "Hamısı",
   act_f_done: "Tamamlandı",

@@ -102,6 +102,7 @@ export const hi: Partial<Words> = {
   approval_delivery_differs: "यह Card आपके पते के बजाय किसी और पते पर पहुँचाता है। कुछ भी मंज़ूर नहीं हुआ। Coach इसे फिर से तैयार करता है।",
   made_try_failed: (taf: string) => `${taf} सेट हो गया है, लेकिन उसके ऐप पर उसकी पहली कोशिश काम नहीं आई। क्यों, यह Coach इस चैट में बताता है।`,
   made_not_tried: (taf: string) => `${taf} सेट हो गया है। उसका पहला रन ही पहली बार उसके ऐप का इस्तेमाल करेगा।`,
+  made_set_up: (taf: string) => `${taf} सेट हो गया है।`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "सभी",
   act_f_done: "हो गया",

@@ -1187,6 +1187,7 @@ export const ar: Partial<Words> = {
   plan_needed: "اختر خطة لبدئه.",
   made_try_failed: (taf: string) => `أُعدّ ${taf}، لكن محاولته الأولى مع تطبيقه لم تنجح. يوضّح Coach السبب في هذه المحادثة.`,
   made_not_tried: (taf: string) => `أُعدّ ${taf}. تشغيله الأول هو أول ما يستخدم تطبيقه.`,
+  made_set_up: (taf: string) => `أُعدّ ${taf}.`,
   handover_not_finished: "لم يكتمل تسليم Coach",
   cts_title: "منح Coach أدواته",
   cts_intro: "يحتاج Coach هذه للعناية بالـ tafs الخاصة بك.",

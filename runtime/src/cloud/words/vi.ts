@@ -1180,6 +1180,7 @@ export const vi: Words = {
   plan_needed: "Hãy chọn một gói để bắt đầu.",
   made_try_failed: (taf: string) => `${taf} đã được thiết lập, nhưng lần thử đầu tiên với ứng dụng của nó không thành công. Coach nói lý do trong cuộc trò chuyện này.`,
   made_not_tried: (taf: string) => `${taf} đã được thiết lập. Lần chạy đầu tiên của nó là lần đầu dùng ứng dụng.`,
+  made_set_up: (taf: string) => `${taf} đã được thiết lập.`,
   handover_not_finished: "Coach chưa trao xong",
   cts_title: "Trao công cụ cho Coach",
   cts_intro: "Coach cần chúng để chăm sóc các taf của bạn.",

@@ -1180,6 +1180,7 @@ export const et: Words = {
   plan_needed: "Alustamiseks vali pakett.",
   made_try_failed: (taf: string) => `${taf} on seadistatud, aga selle esimene katse rakendusega ei õnnestunud. Coach ütleb selles vestluses, miks.`,
   made_not_tried: (taf: string) => `${taf} on seadistatud. Selle esimene käivitus on esimene, mis rakendust kasutab.`,
+  made_set_up: (taf: string) => `${taf} on seadistatud.`,
   handover_not_finished: "Coachi üleandmine jäi lõpetamata",
   cts_title: "Anna Coachile selle tööriistad",
   cts_intro: "Coach vajab neid, et sinu tafe hoolega hoida.",

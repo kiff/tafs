@@ -103,6 +103,7 @@ export const ca: Partial<Words> = {
   approval_delivery_differs: "Aquest Card lliura en una altra adreça que no és la teva. No s'ha aprovat res. Coach el torna a redactar.",
   made_try_failed: (taf: string) => `${taf} està configurat, però el seu primer intent amb la seva app no ha funcionat. Coach diu per què en aquest xat.`,
   made_not_tried: (taf: string) => `${taf} està configurat. La seva primera execució és la primera que fa servir la seva app.`,
+  made_set_up: (taf: string) => `${taf} està configurat.`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "Tots",
   act_f_done: "Fet",

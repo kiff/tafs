@@ -1356,6 +1356,8 @@ export const en = {
   made_try_failed: (taf: string) => `${taf} is set up, but its first try on its app didn't work. Coach says why in this chat.`,
   /** The same card when nothing was tried on its app before Coach handed it over. */
   made_not_tried: (taf: string) => `${taf} is set up. Its first run is the first that uses its app.`,
+  /** Coach's card for a new taf that tafs cloud made at its yes, with nothing left to say of its first try. */
+  made_set_up: (taf: string) => `${taf} is set up.`,
   /** A result Coach handed over that a field of its own kept from being made, past the hand-over's hold: after "{name} wasn't set up:". */
   handover_not_finished: "Coach's hand-over wasn't finished",
   cts_title: "Give Coach its tools",

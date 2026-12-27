@@ -17811,6 +17811,35 @@ describe("KIFF's word that a person approved a draft", () => {
       expect(answer()?.answer).toEqual({ failed: expect.stringMatching(/show the approval again, with a new draft: the check's items, .* isn't a list/) });
     });
 
+    /** The chat as Ana reads it after her yes: the approval's answer, and every card under it. */
+    const chat = async (w: World, deps: Deps, lang = "en") => {
+      const { body } = await call(w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", deps, headers: { "accept-language": lang } });
+      const cards = body.components as Array<{ component: { type: string; id: string; text?: string }; answer?: Record<string, unknown> }>;
+      return cards.map((c) => [c.component.type, c.component.id, c.component.text, c.answer?.answer, c.answer?.words, c.answer?.outcome]);
+    };
+
+    it("shows the approval as approved, and under it the card of the taf that was made, in its reader's language", async () => {
+      const { w, deps, yes, taf } = await drawn();
+      await yes();
+      expect(await chat(w, deps)).toEqual([["approval", "ask", undefined, "approved", "Approved", undefined], ["result", "made-ask", "Refunds is set up.", undefined, "", { taf_id: taf()[0]!.id }]]);
+      expect((await chat(w, deps, "es"))[1]![2]).toBe("Refunds está configurado.");
+    });
+
+    it("shows that card too where a message came before the yes, and the message stays the approval's answer", async () => {
+      const { w, run, deps, yes, taf } = await drawn();
+      Object.assign(run.requirements![0]!, { answered: w.now.toISOString(), result: { wrote: "Is it daily?" } });
+      run.status = "RUNNING";
+      await yes();
+      const [approval, made] = await chat(w, deps);
+      expect([approval![0], approval![5], made![0], made![5]]).toEqual(["approval", undefined, "result", { taf_id: taf()[0]!.id }]);
+    });
+
+    it("says that it's asked for again where the taf can't be made as written, and none of the words that are Coach's", async () => {
+      const { w, deps, yes } = await drawn({ ...CARD, taf: { ...TAF, sources: [{ kind: "form", name: "Leads" }] } });
+      await yes();
+      expect(await chat(w, deps)).toEqual([["approval", "ask", undefined, "asked again", "Approve · it didn't go through", undefined]]);
+    });
+
     it("makes one taf, however often it's told", async () => {
       const { yes, taf, asked } = await drawn();
       expect([await yes(), await yes(), await yes()]).toEqual([[200, true], [200, false], [200, false]]);

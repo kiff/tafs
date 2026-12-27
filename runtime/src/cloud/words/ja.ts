@@ -1188,6 +1188,7 @@ export const ja: Words = {
   plan_needed: "開始するにはプランを選択してください。",
   made_try_failed: (taf: string) => `${taf}は設定されましたが、アプリでの最初の試行はうまくいきませんでした。理由はこのチャットでCoachが説明しています。`,
   made_not_tried: (taf: string) => `${taf}は設定されました。アプリを使うのは最初の実行が初めてです。`,
+  made_set_up: (taf: string) => `${taf}は設定されました。`,
   handover_not_finished: "Coach の引き渡しが完了しませんでした",
   cts_title: "Coachにツールを渡す",
   cts_intro: "Coachがtafsを管理するには、これらが必要です。",

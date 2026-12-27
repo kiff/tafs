@@ -102,6 +102,7 @@ export const lo: Partial<Words> = {
   approval_delivery_differs: "Card ນີ້ສົ່ງໄປທີ່ຢູ່ອື່ນທີ່ບໍ່ແມ່ນຂອງເຈົ້າ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ. Coach ຮ່າງມັນໃໝ່.",
   made_try_failed: (taf: string) => `${taf} ຕັ້ງຄ່າແລ້ວ ແຕ່ການລອງຄັ້ງທຳອິດກັບແອັບຂອງມັນບໍ່ສຳເລັດ. Coach ບອກເຫດຜົນໃນການສົນທະນານີ້.`,
   made_not_tried: (taf: string) => `${taf} ຕັ້ງຄ່າແລ້ວ. ການແລ່ນຄັ້ງທຳອິດຂອງມັນ ແມ່ນຄັ້ງທຳອິດທີ່ໃຊ້ແອັບຂອງມັນ.`,
+  made_set_up: (taf: string) => `${taf} ຕັ້ງຄ່າແລ້ວ.`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "ທັງໝົດ",
   act_f_done: "ສຳເລັດ",

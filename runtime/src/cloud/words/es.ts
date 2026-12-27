@@ -1188,6 +1188,7 @@ export const es: Words = {
   plan_needed: "Elige un plan para ponerlo en marcha.",
   made_try_failed: (taf: string) => `${taf} está configurado, pero su primera prueba con la app no funcionó. Coach explica por qué en este chat.`,
   made_not_tried: (taf: string) => `${taf} está configurado. Su primera ejecución es la primera que usa la app.`,
+  made_set_up: (taf: string) => `${taf} está configurado.`,
   handover_not_finished: "la entrega de Coach no se completó",
   cts_title: "Dale a Coach sus herramientas",
   cts_intro: "Coach las necesita para ocuparse de tus tafs.",

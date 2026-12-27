@@ -102,6 +102,7 @@ export const mn: Partial<Words> = {
   approval_delivery_differs: "Энэ Card таны хаягаас өөр хаяг руу хүргэдэг. Юу ч зөвшөөрөгдөөгүй. Coach үүнийг дахин боловсруулна.",
   made_try_failed: (taf: string) => `${taf} тохируулагдсан ч аппдаа хийсэн анхны оролдлого нь бүтсэнгүй. Яагаад гэдгийг Coach энэ чатад хэлж байна.`,
   made_not_tried: (taf: string) => `${taf} тохируулагдсан. Түүний анхны ажиллагаа нь аппаа ашиглах анхны удаа болно.`,
+  made_set_up: (taf: string) => `${taf} тохируулагдсан.`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "Бүгд",
   act_f_done: "Болсон",

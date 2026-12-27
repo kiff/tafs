@@ -102,6 +102,7 @@ export const ne: Partial<Words> = {
   approval_delivery_differs: "यो Card ले तपाईंको ठेगानामा होइन, अर्को ठेगानामा पुर्‍याउँछ। केही पनि स्वीकृत भएन। Coach ले यसलाई फेरि तयार गर्छ।",
   made_try_failed: (taf: string) => `${taf} सेट भयो, तर यसको एपमा यसको पहिलो प्रयास सफल भएन। किन, Coach यो च्याटमा भन्छ।`,
   made_not_tried: (taf: string) => `${taf} सेट भयो। यसको पहिलो रन नै यसको एप प्रयोग गर्ने पहिलो हो।`,
+  made_set_up: (taf: string) => `${taf} सेट भयो।`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "सबै",
   act_f_done: "भयो",

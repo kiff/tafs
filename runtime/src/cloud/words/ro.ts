@@ -1180,6 +1180,7 @@ export const ro: Words = {
   plan_needed: "Alegeți un plan ca să porniți.",
   made_try_failed: (taf: string) => `${taf} este configurat, dar prima încercare cu aplicația nu a reușit. Coach spune de ce în acest chat.`,
   made_not_tried: (taf: string) => `${taf} este configurat. Prima lui rulare este prima care folosește aplicația.`,
+  made_set_up: (taf: string) => `${taf} este configurat.`,
   handover_not_finished: "predarea de către Coach nu a fost finalizată",
   cts_title: "Dați-i lui Coach instrumentele lui",
   cts_intro: "Coach are nevoie de ele ca să aibă grijă de tafurile dvs.",

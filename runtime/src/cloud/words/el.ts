@@ -102,6 +102,7 @@ export const el: Partial<Words> = {
   approval_delivery_differs: "Αυτή η Card παραδίδει σε άλλη διεύθυνση από τη δική σου. Δεν εγκρίθηκε τίποτα. Ο Coach τη συντάσσει ξανά.",
   made_try_failed: (taf: string) => `Το ${taf} ρυθμίστηκε, αλλά η πρώτη του δοκιμή στην εφαρμογή του δεν πέτυχε. Ο Coach λέει γιατί σε αυτή τη συνομιλία.`,
   made_not_tried: (taf: string) => `Το ${taf} ρυθμίστηκε. Η πρώτη του εκτέλεση είναι η πρώτη που χρησιμοποιεί την εφαρμογή του.`,
+  made_set_up: (taf: string) => `Το ${taf} ρυθμίστηκε.`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "Όλα",
   act_f_done: "Έγινε",

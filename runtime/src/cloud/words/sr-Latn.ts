@@ -103,6 +103,7 @@ export const srLatn: Partial<Words> = {
   approval_delivery_differs: "Ovaj Card dostavlja na drugu adresu, a ne na vašu. Ništa nije odobreno. Coach ga ponovo sastavlja.",
   made_try_failed: (taf: string) => `${taf} je podešen, ali njegov prvi pokušaj u njegovoj aplikaciji nije uspeo. Coach u ovom četu kaže zašto.`,
   made_not_tried: (taf: string) => `${taf} je podešen. Njegovo prvo pokretanje je prvo koje koristi njegovu aplikaciju.`,
+  made_set_up: (taf: string) => `${taf} je podešen.`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "Sve",
   act_f_done: "Gotovo",

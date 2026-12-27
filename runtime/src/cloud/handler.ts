@@ -5476,6 +5476,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     ? (await Promise.all(picked.filter((x) => x.kind === "chat").map((x) => driveRecaps(deps.coach!, me.tenantID, x.id).catch(() => [])))).flat().map((r) => ({ ...r, words: endSaid(r.why, lang) }))
     : [];
   drives.sort((a, b) => a.at.localeCompare(b.at));
+  if (taf.job === SETUP_JOB) await drawMade(me.tenantID, components, deps, lang);
   const shown = oneHandOver(components.slice(-CHAT.maxThread), deps.now?.() ?? new Date(), lang, messages);
   await markConnected(me.tenantID, shown, deps, lang);
   waysQuestionWords(shown, lang);
@@ -5882,6 +5883,26 @@ async function markPlanNeeded(tenant: string, components: ThreadComponent[], dep
     }
     c.answer!.outcome = { ...c.answer!.outcome!, plan_needed: { words: wordsIn(lang).plan_needed } };
   }
+}
+
+/**
+ * The card of a taf that was made at its yes, right after the approval that held it whole: Coach shows none. An approval its
+ * person wrote under before they said yes has their message as its answer, so what came of it is read where it's kept.
+ */
+async function drawMade(tenant: string, components: ThreadComponent[], deps: Deps, lang: Lang): Promise<void> {
+  const cards = await Promise.all(components.map(async (c): Promise<ThreadComponent[]> => {
+    const card = c.component as WholeCard & { id?: unknown; draft?: unknown };
+    if (!holdsTaf(card) || !c.answer) return [c];
+    const { outcome: told, ...answer } = c.answer;
+    const kept = told || answer.state !== "wrote" ? undefined
+      : await deps.coach?.get(approvedMadeKey(tenant, str(card.draft))).catch(() => undefined) as { outcome?: ResultOutcome; at?: string } | undefined;
+    const outcome = told ?? kept?.outcome;
+    if (!outcome || !("taf_id" in outcome)) return [c];
+    const name = str(card.taf.name), at = kept?.at ?? answer.at;
+    return [{ ...c, answer }, { at, session: c.session, run: c.run, seq: c.seq, component: { type: "result", id: `made-${str(card.id)}`, text: wordsIn(lang).made_set_up(name), taf: { name, ...(card.taf.agent ? { agent: card.taf.agent } : {}) } },
+      answer: { state: "answered", words: "", at, by: "tafs cloud", outcome: { taf_id: outcome.taf_id } } }];
+  }));
+  components.splice(0, components.length, ...cards.flat().sort(asDrawn));
 }
 
 /**
@@ -7123,6 +7144,15 @@ async function reaskNothingOpens(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c
   return tellOnce(event, me, taf, c, component, keys, deps, async () => said, () => console.log(`approval precheck: ${said.code}`));
 }
 
+/** The answer of an approval that holds its taf whole, once its yes was carried out: approved, or asked for again. Its `outcome` goes to the card of what was made (drawMade). */
+function madeAnswer(answer: unknown, lang: Lang): Partial<CardAnswer> | undefined {
+  const o = answer as { taf_id?: unknown; failed?: unknown } | null | undefined, w = wordsIn(lang);
+  if (typeof o?.taf_id === "string") return { answer: "approved", words: w.approval_answer_approved, outcome: { taf_id: o.taf_id } };
+  if (typeof o?.failed !== "string") return undefined;
+  // What's written for Coach is never its person's to read: it shows another approval.
+  return o.failed.startsWith(APPROVAL_FIXES) ? { answer: "asked again", words: w.approval_answer_failed() } : { answer: `failed: ${o.failed}`, words: w.approval_answer_failed(o.failed) };
+}
+
 /** An `answered` event's body as the app shows it. */
 function cardAnswer(b: { type?: unknown; answer?: unknown; words?: unknown; wrote?: unknown; unanswered?: unknown; answered_by?: unknown }, at: string, lang: Lang = "en"): CardAnswer {
   if (b.unanswered === true) return { state: "no_answer", words: "", at };
@@ -7130,6 +7160,7 @@ function cardAnswer(b: { type?: unknown; answer?: unknown; words?: unknown; wrot
   const out: CardAnswer = { state: "answered", words: approvalAnswerWords(b, lang) ?? (typeof b.words === "string" ? b.words : ""), at };
   const settled = b.type === "approval" ? settledApprovalAnswer(b.answer) : undefined;
   if (settled) out.answer = settled;
+  if (b.type === "approval") Object.assign(out, madeAnswer(b.answer, lang));
   if (typeof b.answered_by === "string" && b.answered_by) out.by = b.answered_by;
   const o = b.answer as { taf_id?: unknown; version?: unknown; failed?: unknown } | null | undefined;
   if (b.type === "result" && o && typeof o === "object") {

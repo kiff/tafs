@@ -103,6 +103,7 @@ export const sq: Partial<Words> = {
   approval_delivery_differs: "Ky Card dorëzon në një adresë tjetër, jo në tuajën. Asgjë nuk u miratua. Coach e harton përsëri.",
   made_try_failed: (taf: string) => `${taf} është konfiguruar, por prova e tij e parë në aplikacionin e tij nuk funksionoi. Coach thotë pse në këtë bisedë.`,
   made_not_tried: (taf: string) => `${taf} është konfiguruar. Ekzekutimi i tij i parë është i pari që përdor aplikacionin e tij.`,
+  made_set_up: (taf: string) => `${taf} është konfiguruar.`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "Të gjitha",
   act_f_done: "U krye",

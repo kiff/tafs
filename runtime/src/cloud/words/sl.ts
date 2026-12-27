@@ -1180,6 +1180,7 @@ export const sl: Words = {
   plan_needed: "Za zagon izberite paket.",
   made_try_failed: (taf: string) => `${taf} je nastavljen, a njegov prvi poskus z aplikacijo ni uspel. Coach v tem klepetu pove, zakaj.`,
   made_not_tried: (taf: string) => `${taf} je nastavljen. Njegov prvi zagon je prvi, ki uporabi aplikacijo.`,
+  made_set_up: (taf: string) => `${taf} je nastavljen.`,
   handover_not_finished: "Coachova predaja ni bila dokončana",
   cts_title: "Dajte Coach njegova orodja",
   cts_intro: "Coach jih potrebuje, da skrbi za vaše tafe.",

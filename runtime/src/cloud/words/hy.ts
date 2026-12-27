@@ -103,6 +103,7 @@ export const hy: Partial<Words> = {
   approval_delivery_differs: "Այս Card-ը առաքում է ոչ թե ձեր, այլ մեկ ուրիշ հասցեով։ Ոչինչ չի հաստատվել։ Coach-ը այն նորից է կազմում։",
   made_try_failed: (taf: string) => `${taf}-ը կարգավորված է, բայց իր հավելվածում առաջին փորձը չստացվեց։ Coach-ը այս զրույցում ասում է՝ ինչու։`,
   made_not_tried: (taf: string) => `${taf}-ը կարգավորված է։ Նրա առաջին գործարկումն է առաջինը, որ օգտագործում է իր հավելվածը։`,
+  made_set_up: (taf: string) => `${taf}-ը կարգավորված է։`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "Բոլորը",
   act_f_done: "Պատրաստ է",

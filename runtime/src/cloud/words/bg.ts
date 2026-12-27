@@ -1180,6 +1180,7 @@ export const bg: Words = {
   plan_needed: "Изберете план, за да започнете.",
   made_try_failed: (taf: string) => `${taf} е настроен, но първият му опит с приложението не успя. Coach обяснява защо в този чат.`,
   made_not_tried: (taf: string) => `${taf} е настроен. Първото му пускане е първото, което използва приложението му.`,
+  made_set_up: (taf: string) => `${taf} е настроен.`,
   handover_not_finished: "предаването от Coach не беше завършено",
   cts_title: "Дайте на Coach неговите инструменти",
   cts_intro: "Coach има нужда от тях, за да се грижи за вашите tafs.",

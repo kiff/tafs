@@ -102,6 +102,7 @@ export const km: Partial<Words> = {
   approval_delivery_differs: "Card នេះដឹកជញ្ជូនទៅអាសយដ្ឋានផ្សេង មិនមែនរបស់អ្នកទេ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។ Coach រៀបចំវាម្ដងទៀត។",
   made_try_failed: (taf: string) => `${taf} ត្រូវបានរៀបចំហើយ ប៉ុន្តែការសាកល្បងលើកដំបូងរបស់វាលើកម្មវិធីរបស់វាមិនដំណើរការទេ។ Coach ប្រាប់មូលហេតុនៅក្នុងការជជែកនេះ។`,
   made_not_tried: (taf: string) => `${taf} ត្រូវបានរៀបចំហើយ។ ការដំណើរការលើកដំបូងរបស់វា គឺជាលើកដំបូងដែលប្រើកម្មវិធីរបស់វា។`,
+  made_set_up: (taf: string) => `${taf} ត្រូវបានរៀបចំហើយ។`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "ទាំងអស់",
   act_f_done: "រួចរាល់",

@@ -103,6 +103,7 @@ export const tk: Partial<Words> = {
   approval_delivery_differs: "Bu Card siziňkiden başga salga eltýär. Hiç zat tassyklanmady. Coach ony täzeden taýýarlaýar.",
   made_try_failed: (taf: string) => `${taf} sazlandy, emma onuň programmasyndaky ilkinji synanyşygy başartmady. Coach munuň sebäbini şu söhbetdeşlikde aýdýar.`,
   made_not_tried: (taf: string) => `${taf} sazlandy. Onuň ilkinji işledilişi programmasyny ulanýan ilkinjisidir.`,
+  made_set_up: (taf: string) => `${taf} sazlandy.`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "Hemmesi",
   act_f_done: "Taýýar",
