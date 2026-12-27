@@ -80,13 +80,14 @@ describe("tools that send outside the company (gap 14)", () => {
 
   it("are noted beside every tool's names, by connection, each Approve replacing its own", async () => {
     const store = memoryCoach(() => NOW);
-    const shop = { title: "Shop", tools: [{ tool: "PAY_LIST", name: "pay_list_3qa1" }] }, mail = { tools: [{ name: "send_k3f9" }] };
+    const shop = { tools: [{ tool: "PAY_LIST", name: "pay_list_3qa1" }] }, mail = { tools: [{ name: "send_k3f9" }] };
+    const grown = { tools: [...shop.tools, { tool: "PAY_GET", name: "pay_get_3qa1" }] };
     expect(await notedNames(store, "t1", "rae")).toEqual([]);
     await noteSendingOutside(store, "t1", "rae", "g_shop", { operations: [], names: shop }, NOW);
     await noteSendingOutside(store, "t1", "rae", "g_mail", { operations: [], names: mail }, NOW);
     expect(await notedNames(store, "t1", "rae")).toEqual([{ grant: "g_shop", ...shop }, { grant: "g_mail", ...mail }]);
-    await noteSendingOutside(store, "t1", "rae", "g_shop", { operations: [], names: { ...shop, title: "New shop" } }, NOW);
-    expect((await notedNames(store, "t1", "rae")).find((c) => c.grant === "g_shop")).toEqual({ grant: "g_shop", ...shop, title: "New shop" });
+    await noteSendingOutside(store, "t1", "rae", "g_shop", { operations: [], names: grown }, NOW);
+    expect((await notedNames(store, "t1", "rae")).find((c) => c.grant === "g_shop")).toEqual({ grant: "g_shop", ...grown });
     // A note from before the names has none; one that can't be read is said, never none.
     await store.put(sendsOutsideKey("t1", "max"), { grants: { g_mail: ["send"] }, at: "x" }, new Date("2027-01-01"));
     expect(await notedNames(store, "t1", "max")).toEqual([]);

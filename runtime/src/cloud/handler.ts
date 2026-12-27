@@ -2549,7 +2549,7 @@ async function start(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<un
 }
 
 /** POST /v1/tafs's work, for the person me: from their request, or from a result tafs cloud hands over for them. */
-async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: Deps, lang?: Lang, token?: string, said?: NewWords, looks?: EachCall, coachRun = ""): Promise<{ taf: unknown; session: string | null; outcome?: string; words?: string; reason?: string; check_dropped?: boolean; plan_needed?: { words: string }; not_ready?: string; looked?: string; at_setup?: { on: string; run?: string } }> {
+async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: Deps, lang?: Lang, token?: string, said?: NewWords, looks?: EachCall, coachRun = ""): Promise<{ taf: unknown; session: string | null; outcome?: string; words?: string; reason?: string; check_dropped?: boolean; plan_needed?: { words: string }; not_ready?: string; looked?: string; slowed?: string; at_setup?: { on: string; run?: string } }> {
   // A name draws what it says: one with a character that draws nothing or can't be seen (HIDDEN, a byte-order mark or
   // a line break included) is refused as sent, before the trim, as every field of the buying profile is.
   if (HIDDEN.test(str(body.name))) throw new HTTPError(400, "give the taf a name of one line with no hidden characters");
@@ -2753,6 +2753,8 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   const asked = looks === "asks" ? workCheck : undefined;
   if (asked) workCheck = undefined;
   const firesAt = asked ? atMostHourly(cron) : cron;
+  // The hours its person approved have moved: whoever makes it hears so, and which they are now.
+  const slowed = firesAt !== cron ? { slowed: slowedSaid(cron, firesAt, timezone) } : {};
   // From the definition on, what this start made is undone if it fails before
   // the taf is on record, and only then is the name freed: a definition or a
   // schedule nobody can see would otherwise run, or block the name for good.
@@ -2828,7 +2830,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     const came = seen ? lookCameTo(seen) : none ? "none" as const : undefined;
     const kept = came ? await changeTaf(me.tenantID, tafID, (cur) => ({ ...cur, firstLook: came,
       ...(refusal ? { lookRefused: { look: look!, at: (deps.now?.() ?? new Date()).toISOString(), why: refusal, version: 1 } } : {}) }), deps) : taf;
-    return { taf: await view(kept, me, deps), session: null, ...(seen ? lookSaid(look!.tool, seen, true) : none ? { not_ready: NOTHING_TO_LOOK_AT } : {}) };
+    return { taf: await view(kept, me, deps), session: null, ...(seen ? lookSaid(look!.tool, seen, true) : none ? { not_ready: NOTHING_TO_LOOK_AT } : {}), ...slowed };
   }
   // One that goes to work now looks once too, before anything runs.
   const saw = look && await firstLook(me.tenantID, tafID, look, deps);
@@ -2841,7 +2843,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // With no plan yet, nothing runs: the taf is made, and the answer says so in words (the first run's item 7).
   const plan = token ? await planNeeded(token, deps, lang ?? ownerLang) : {};
   const agreedStart = atSetup ? { at_setup: { on: atSetup.on } } : {};
-  if (plan.plan_needed || !(worksNow || workCheck)) return { taf: await view(taf, me, deps), session: null, ...plan, ...seen, ...agreedStart };
+  if (plan.plan_needed || !(worksNow || workCheck)) return { taf: await view(taf, me, deps), session: null, ...plan, ...seen, ...agreedStart, ...slowed };
   const when = { schedule: taf.id, cron: firesAt, timezone, kickoff: job.kickoff };
   const by = { key: AT_SETUP, coachRun, person: me.subject, what: atSetup ? `its first run, on ${JSON.stringify(atSetup.on)}, as its approval said` : "its first run" };
   const first = await (worksNow ? toldFiring(me.tenantID, taf, when, by, deps, lang ?? ownerLang) : firstFiring(me.tenantID, taf, when, deps, lang ?? ownerLang)).catch((err: unknown): FirstFiring => {
@@ -2853,7 +2855,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   const { session, ...why } = first.said, failed = why.outcome === "failed_check";
   if (failed && came !== "failed") await keepFirstLook(me.tenantID, tafID, "failed", deps);
   // A check that only noted where the list ends has nothing to say, unless it couldn't read.
-  return { taf: await view(first.taf, me, deps), session, ...(worksNow || failed || why.plan_needed ? why : {}), ...seen,
+  return { taf: await view(first.taf, me, deps), session, ...(worksNow || failed || why.plan_needed ? why : {}), ...seen, ...slowed,
     ...(atSetup ? { at_setup: { on: atSetup.on, ...(first.run ? { run: first.run } : {}) } } : {}) };
 }
 
@@ -2930,6 +2932,10 @@ const lookHeld = (tool: string, holds: string): string => `its app answered its 
 const lookNotSpent = (tool: string, each: EachCall): string => each === "asks"
   ? `nothing was tried on its app: its person is asked for each call of ${tool}, so nothing calls it before a run does. Its run starts at its time and asks them there, and waits for their answer. Say that it's set up and will ask them at its first run, and never that it's ready.`
   : `nothing was tried on its app: its person's rules count each call of ${tool}, so none was spent on a first look. Its first run is the first that reads it. Say that it's set up, and never that it's ready.`;
+
+/** What Coach reads where a taf starts less often than its person approved, since each start is a run that asks them. */
+const slowedSaid = (approved: string, now: string, zone: string): string =>
+  `Its start was approved as ${JSON.stringify(approved)}, and with nothing checked first each start is a run, so it starts at most once an hour: its timetable is ${JSON.stringify(now)} in ${zone} time now. Tell its person that, with those times.`;
 
 /** A first look as a new taf's making answers it: `not_ready`, why its app isn't known to work, or `looked`, what its answer holds. */
 const lookSaid = (tool: string, seen: FirstLook, waits: boolean): { not_ready?: string; looked?: string } =>
@@ -20166,7 +20172,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
     // The hand-over card says when the taf was made with no plan (the first run's item 7). kiff/agents takes a result's
     // answer with its known fields only, so tafs cloud keeps this itself and adds it where the card's answer is read.
     await keepPlanNeeded(tenant, id, out.plan_needed, deps);
-    return madeOutcome({ id, waits: (out.taf as { waits_for_start?: unknown }).waits_for_start !== undefined }, out.not_ready, each !== "free" ? lookNotSpent(first, each) : out.looked, firstRunSaid(out));
+    return madeOutcome({ id, waits: (out.taf as { waits_for_start?: unknown }).waits_for_start !== undefined }, out.not_ready, each !== "free" ? [lookNotSpent(first, each), out.slowed].filter(Boolean).join(" ") : out.looked, firstRunSaid(out));
   } catch (err) {
     if (err instanceof HTTPError && err.status >= 400 && err.status < 500) {
       // Made meanwhile by an app, under this draft: done, not failed.

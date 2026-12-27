@@ -2729,8 +2729,7 @@ export async function connectApproved(draftID: string, draft: DraftRead, connect
  */
 async function noteSending(grant: ApprovalGrant, ctx: DecideContext): Promise<void> {
   if (typeof grant.request.agent !== "string" || !grant.request.agent) return;
-  const names = { ...(grant.title ? { title: grant.title } : {}),
-    tools: (grant.request.tools ?? []).map((t) => ({ ...(t.tool ? { tool: t.tool } : {}), ...(t.name ? { name: t.name } : {}) })) };
+  const names = { tools: (grant.request.tools ?? []).map((t) => ({ ...(t.tool ? { tool: t.tool } : {}), ...(t.name ? { name: t.name } : {}) })) };
   await noteSendingOutside(ctx.store, ctx.tenant, grant.request.agent, grant.id, { ...sendingProfileOf(grant.request), names }, ctx.now);
 }
 

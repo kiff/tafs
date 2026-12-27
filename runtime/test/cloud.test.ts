@@ -11198,7 +11198,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
   });
 
   /** Coach's hand-over of `card` in a chat whose person agreed `rules`, its connection's tools noted at its Approve as `noted`. */
-  async function madeUnder(card: Record<string, unknown>, rules: object[], noted?: { title?: string; tools: Array<{ tool?: string; name?: string }> }, now?: string) {
+  async function madeUnder(card: Record<string, unknown>, rules: object[], noted?: { tools: Array<{ tool?: string; name?: string }> }, now?: string) {
     const made = await paused(card, undefined, now);
     const { w, run, note, deps } = made;
     w.agents.access.set("u_ana", { cards_manage: true });
@@ -11216,21 +11216,20 @@ describe("Coach's result, handed over by tafs cloud", () => {
 
   // A rule names a tool as its app does, as KIFF does, or as KIFF does with the connection's ending off: each is that tool.
   it("holds a first look to the rule of its tool, by each name a rule may give it, on its own connection", async () => {
-    const tool = "pay_list_3qa1", noted = { title: "Shop", tools: [{ tool: "PAY_LIST", name: tool }, { tool: "PAY_GET", name: "pay_get_3qa1" }] };
+    const tool = "pay_list_3qa1", noted = { tools: [{ tool: "PAY_LIST", name: tool }, { tool: "PAY_GET", name: "pay_get_3qa1" }] };
     const asks = (name: string, on?: string) => ({ tool: name, ...(on ? { on } : {}), each_call: "asks" }), runs = (name: string, on?: string) => ({ tool: name, ...(on ? { on } : {}), each_call: "runs" });
     const CASES: Array<[string, object[], typeof noted | undefined, boolean, string?]> = [
       ["its app's name", [asks("PAY_LIST")], noted, false],
       ["KIFF's name", [asks(tool)], noted, false],
       ["KIFF's name with the ending off", [asks("pay_list")], noted, false],
-      ["its app's name, where Coach chose KIFF's", [asks("PAY_LIST")], { title: "Shop", tools: [{ tool: "PAY_LIST", name: "week_payments" }] }, false, "week_payments"],
+      ["its app's name, where Coach chose KIFF's", [asks("PAY_LIST")], { tools: [{ tool: "PAY_LIST", name: "week_payments" }] }, false, "week_payments"],
       ["a connection approved before its names were noted", [asks("pay_list")], undefined, false],
-      ["asked on this connection, and free on the other", [asks("PAY_LIST", "Shop"), runs("PAY_LIST", "Old shop")], noted, false],
-      ["free on this connection, and asked on the other", [runs("PAY_LIST", "Shop"), asks("PAY_LIST", "Old shop")], noted, true],
-      ["asked on one of two, and which is this one isn't known", [asks("PAY_LIST", "Shop"), runs("PAY_LIST", "Old shop")], { tools: noted.tools }, false],
+      ["asked on one connection of two", [asks("PAY_LIST", "Shop"), runs("PAY_LIST", "Old shop")], noted, false],
+      ["free on both of two", [runs("PAY_LIST", "Shop"), runs("PAY_LIST", "Old shop")], noted, true],
       ["its own count, by its app's name", [{ ...runs("PAY_LIST"), limits: [DAILY] }], noted, false],
       ["a count shared by its app's name", [{ ...runs("PAY_GET"), limits: [{ ...DAILY, with: [{ tool: "PAY_LIST" }] }] }, runs("PAY_LIST")], noted, false],
       ["a count shared with the ending off", [{ ...runs("pay_get"), limits: [{ ...DAILY, with: [{ tool: "pay_list" }] }] }, runs("pay_list")], noted, false],
-      ["a count shared on the other connection alone", [{ ...runs("PAY_GET", "Old shop"), limits: [{ ...DAILY, with: [{ tool: "PAY_LIST", on: "Old shop" }] }] }, runs("PAY_LIST", "Shop"), runs("PAY_LIST", "Old shop")], noted, true],
+      ["a count shared on one connection of two", [{ ...runs("PAY_GET", "Old shop"), limits: [{ ...DAILY, with: [{ tool: "PAY_LIST", on: "Old shop" }] }] }, runs("PAY_LIST", "Shop"), runs("PAY_LIST", "Old shop")], noted, false],
       ["asked, in the rules before these", [{ tool: "PAY_LIST", over: "ask" }], noted, false],
       ["another tool asked for", [asks("PAY_GET"), runs("PAY_LIST")], noted, true],
     ];
@@ -11256,7 +11255,17 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(taf.checkDropped).toMatchObject({ asks: true, check: { tool: WORK_TOOL } });
     expect(w.agents.looks.made).toEqual([]);
     expect(w.agents.calls).not.toContain(`trigger ${NEW}`);
-    expect(answer()!.answer).toEqual({ taf_id: NEW, look: expect.stringMatching(new RegExp(`^nothing was tried on its app:.*${WORK_TOOL}.*asks them there.*never that it's ready\\.$`)) });
+    expect(answer()!.answer).toEqual({ taf_id: NEW, look: expect.stringMatching(new RegExp(`^nothing was tried on its app:.*${WORK_TOOL}.*asks them there.*never that it's ready\\. `)) });
+    // The hours its person approved have moved, so Coach reads that, and which ones it starts at now, for its person to hear.
+    const lookSaid = (made: { answer: typeof answer }) => (made.answer()!.answer as { look: string }).look;
+    expect(lookSaid({ answer })).toMatch(/approved as "\*\/30 \* \* \* \*".*at most once an hour: its timetable is "0 \* \* \* \*" in \S+ time now\. Tell its person that, with those times\.$/);
+    // Hours that stand as approved are said by nobody: once a day, or each hour at its minute.
+    for (const cron of ["0 8 * * *", "45 * * * *"]) {
+      const kept = await madeUnder({ ...card, taf: { ...RESULT.taf, cron } }, asked);
+      expect(kept.schedule).toMatchObject({ cron });
+      expect(kept.schedule).not.toHaveProperty("check");
+      expect(lookSaid(kept)).toMatch(/never that it's ready\.$/);
+    }
     // The same taf, whose check is its other read: its check and its first look are made as ever.
     const free = await madeUnder({ ...card, taf: { ...RESULT.taf, check: { ...WORK_CHECK, tool: other } } }, asked);
     expect(free.schedule).toMatchObject({ cron: "*/30 * * * *", check: { tool: other } });
@@ -11267,8 +11276,20 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(counted.schedule).toMatchObject({ cron: "*/30 * * * *", check: { tool: WORK_TOOL } });
     expect(counted.w.agents.looks.made).toEqual([]);
     expect(counted.answer()!.answer).toMatchObject({ look: expect.stringMatching(/^nothing was tried on its app:.*count/) });
-    // Rules that can't be read are taken for counted.
-    expect((await madeUnder(RESULT, [{ tool: WORK_TOOL, each_call: "sometimes" }])).schedule).toMatchObject({ check: { tool: WORK_TOOL } });
+    // Rules that can't be read are taken for counted. So is a read asked for on one mailbox of two, since which of them this
+    // one is isn't kept: its check stays, and no first look is made with it.
+    const work = { tools: [{ tool: "READ_WORK", name: WORK_TOOL }] };
+    const on = (title: string, each_call: string) => ({ tool: "READ_WORK", on: title, each_call });
+    for (const [rules, noted] of [[[{ tool: WORK_TOOL, each_call: "sometimes" }], undefined], [[on("Mail A", "asks"), on("Mail B", "runs")], work], [[on("Mail A", "runs"), on("Mail B", "asks")], work],
+      [[on("Mail A", "asks"), { ...on("Mail B", "runs"), limits: [DAILY] }], work],
+      // One that names no connection beside one that does, whichever comes first.
+      [[{ tool: "READ_WORK", each_call: "runs" }, on("Mail A", "asks")], work], [[on("Mail A", "asks"), { tool: "READ_WORK", each_call: "runs" }], work]] as const) {
+      const made = await madeUnder(RESULT, [...rules], noted);
+      expect(made.schedule, JSON.stringify(rules)).toMatchObject({ check: { tool: WORK_TOOL } });
+      expect(made.w.agents.looks.made).toEqual([]);
+    }
+    // Asked for on both, or on its only connection by a title it no longer has, it's asked for.
+    for (const rules of [[on("Mail A", "asks"), on("Mail B", "asks")], [on("The title it had", "asks")]]) expect((await madeUnder(RESULT, rules, work)).schedule, JSON.stringify(rules)).not.toHaveProperty("check");
   });
 
   it("begins the first run its approval names with no check in front, so what it asks is asked by a run that waits", async () => {

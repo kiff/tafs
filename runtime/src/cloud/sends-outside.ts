@@ -20,8 +20,9 @@ import type { ConnectionNames } from "./rules.js";
  * amount, a number, a choice): a message with no line is worse than a call its app refuses. A profile says which tools
  * send and never which fields, so its tools are held to their names alone.
  *
- * The note keeps each connection's title and its tools' names too, in the app and at KIFF: what its person agreed may
- * name a tool by either, and a new taf's first look is held to that rule before anything of the taf is made.
+ * The note keeps every tool's names too, in the app and at KIFF: what its person agreed may name a tool by either, and a
+ * new taf's first look is held to that rule before anything of the taf is made. Never the connection's title, which can
+ * name the account it's signed in to.
  */
 
 /** How long a note is kept: past any Card's approval and the result that follows, and refreshed by each Approve. */
@@ -33,7 +34,7 @@ export const sendsOutsideKey = (tenant: string, agent: string) => `${tenant}#sen
 export type WordFields = Record<string, { words: string[] } | { never: string[] }>;
 
 /** `fields`, for each grant by a key; a note from before them has none, and its tools are held to their names alone. */
-interface Note { grants: Record<string, string[]>; fields?: Record<string, WordFields>; /** Each grant's title and its tools' names; none in a note from before them. */ names?: Record<string, ConnectionNames>; at: string }
+interface Note { grants: Record<string, string[]>; fields?: Record<string, WordFields>; /** Each grant's tools' names; none in a note from before them. */ names?: Record<string, ConnectionNames>; at: string }
 
 /**
  * The tools a grant's profile says reach people outside the company: each operation's tool that `sends` with
@@ -150,7 +151,7 @@ export async function notedSendingOutside(store: CoachStore, tenant: string, age
   return { tools: [...new Set(Object.values(read?.grants ?? {}).flat())].sort(), fields: Object.assign({}, ...Object.values(read?.fields ?? {})) as WordFields };
 }
 
-/** The connections noted for an agent, each with its title and its tools' names; throws when the note can't be read. */
+/** The connections noted for an agent, each with its tools' names; throws when the note can't be read. */
 export async function notedNames(store: CoachStore, tenant: string, agent: string): Promise<Array<ConnectionNames & { grant: string }>> {
   const read = (await store.get(sendsOutsideKey(tenant, agent))) as Note | undefined;
   return Object.entries(read?.names ?? {}).map(([grant, c]) => ({ grant, ...c }));

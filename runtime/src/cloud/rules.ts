@@ -723,27 +723,24 @@ export function ruleOf<R extends { tool: string }>(t: GrantTool, suffix: string,
     (job ? rules.find((r) => job.covers(fold(r.tool))) : undefined);
 }
 
-/** A connection by its title and its tools' names, in the app (`tool`) and at KIFF (`name`), as its approval had them. */
-export interface ConnectionNames { title?: string; tools: Array<{ tool?: string; name?: string }> }
+/** A connection by its tools' names, in the app (`tool`) and at KIFF (`name`), as its approval had them. */
+export interface ConnectionNames { tools: Array<{ tool?: string; name?: string }> }
 
 /** What one call of a tool is by its person's rules: asked for each time, one of a number they count over a time, or neither. */
 export type EachCall = "asks" | "counted" | "free";
 
 /**
  * What one call of `tool`, KIFF's name for it, is by what its person agreed. A rule may name the tool in any of the ways
- * ruleOf pairs, and on one connection of two, so it's found through `connections`, as they were approved. On one that isn't
- * among them, the tool's own ending says which it is, and every rule that may be its is looked at: where they differ, its
- * calls are taken for counted.
+ * ruleOf pairs, so it's found through `connections`, as they were approved, or by the tool's own ending where its connection
+ * isn't among them. A rule on one connection of two says which by its title (`on`), which can hold a person's address and
+ * isn't kept to compare: so every rule that may be the tool's is looked at, and where they differ its calls are taken for counted.
  */
 export function eachCallOf(tool: string, agreed: { rules: readonly AgreedRule[]; given?: { rules: readonly CardRule[] } }, connections: ReadonlyArray<ConnectionNames & { grant: string }>): EachCall {
   const of = (t: { tool?: string; name?: string }) => fold(t.name || t.tool) === fold(tool);
   const its = connections.find((c) => c.tools.some(of));
   const known: GrantTool = its?.tools.find(of) ?? { name: tool };
   const suffix = its ? grantSuffix(its.grant) : connectionTail(tool) ?? "";
-  const mine = <R extends { tool: string; on?: string }>(rules: readonly R[]): R[] => {
-    const one = (some: readonly R[]) => { const r = ruleOf(known, suffix, some); return r ? [r] : []; };
-    return its?.title !== undefined ? one(rules.filter((r) => !r.on || r.on === its.title)) : rules.flatMap((r) => one([r]));
-  };
+  const mine = <R extends { tool: string }>(rules: readonly R[]): R[] => rules.filter((r) => ruleOf(known, suffix, [r]));
   const said = (rules: number, asking: number, counts: boolean): EachCall => rules > 0 && asking === rules ? "asks" : asking > 0 || counts ? "counted" : "free";
   if (!agreed.given) {
     const own = mine(agreed.rules);
