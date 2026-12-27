@@ -48,7 +48,8 @@ message carries.
 - **Under the taf's own Cards.** `taf_task` is Coach's, under `coach-taf-task` (`{limit: 50, asks: true}`), and the taf's
   run is under its own Cards. Nothing on this path creates a grant, approves a Card, widens one or signs anything. A
   call the taf's Cards hold waits for the owner on the phone, and the watch's line says so.
-- **Only the tafs the person may use.** `tafs_state` in a watch conversation lists only those KIFF says they may use.
+- **Only the tafs the person may use.** `tafs_state` in a watch conversation lists only those KIFF says they may use. A long
+  list says how many it leaves out ([coach.md](coach.md#a-long-list-of-tafs)), and Coach then never says that no taf can do it.
 - **No guessing.** A request no taf can do, or more than one could, is never handed to a taf: it ends `done`, with Coach's
   sentence saying so (`no_taf` only when Coach said nothing). One taf can do it when its `can` names the request's own
   job (renewing a domain is the taf that manages domains, not one that pays bills); one whose job is only near it
