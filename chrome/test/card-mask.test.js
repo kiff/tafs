@@ -65,7 +65,7 @@ test("each separator joins a card number's groups, alone and three in a row, and
   }
 });
 
-test("a run is read in one pass: a million characters for each kind of digit and separator", () => {
+test("a run is read in one pass: 128,000 characters for each kind of digit and separator", () => {
   for (const unit of [
     "4 ", "4\u00a0\u00a0", "4242 ", "4.", "4\n\n\n", // ASCII digits: space, no-break space, dot, line feed
     "\uff14\u3000", // fullwidth, ideographic space (Zs)
@@ -75,31 +75,23 @@ test("a run is read in one pass: a million characters for each kind of digit and
     "4\u0301\ufe0f\u20dd", // combining marks (Mn, Me)
     "4\u200b\u200b\u200b\u200b", // four in a row: no run spans them
   ]) {
-    const long = unit.repeat(Math.floor(1_000_000 / [...unit].length));
-    // The bound is relative to this runner, measured beside the mask: a pass that only reads each character once (the
-    // middle of three, so one pause doesn't set it). A loaded runner slows both alike. Here the mask takes 8 to 25 times
-    // that pass; one that read a run again for each character would take thousands of times it at a million.
-    const scans = [0, 1, 2].map(() => {
-      const t = performance.now();
-      linearScan(long);
-      return performance.now() - t;
-    }).sort((a, b) => a - b);
-    const start = performance.now();
-    maskText(long);
-    secretSpans(long);
-    const took = performance.now() - start;
-    const times = took / Math.max(scans[1], 1);
-    assert.ok(times < LINEAR_TIMES, `${JSON.stringify(unit)} repeated: ${Math.round(took)} ms, ${times.toFixed(1)}\u00d7 a linear scan of the same text (${Math.round(scans[1])} ms), not under \u00d7${LINEAR_TIMES}`);
-    console.log(`${JSON.stringify(unit)} repeated to 1M characters: ${Math.round(took)} ms, ${times.toFixed(1)}\u00d7 a linear scan`);
+    // Held against itself at an eighth of the length, so no machine's pace decides it: one pass takes some eight times as long,
+    // and one that read a run again for each character would take 64. The best of three at each length, so a pause sets neither.
+    const read = (characters) => {
+      const text = unit.repeat(Math.floor(characters / [...unit].length));
+      return Math.min(...[0, 1, 2].map(() => {
+        const start = performance.now();
+        maskText(text);
+        secretSpans(text);
+        return performance.now() - start;
+      }));
+    };
+    const [short, long] = [read(16_000), read(128_000)];
+    const grew = long / Math.max(short, 1);
+    assert.ok(grew < GREW_AT_MOST, `${JSON.stringify(unit)} repeated: ${Math.round(short)} ms, and ${Math.round(long)} ms for eight times the text, ${grew.toFixed(1)}\u00d7, not under \u00d7${GREW_AT_MOST}`);
+    console.log(`${JSON.stringify(unit)} repeated to 128,000 characters: ${Math.round(long)} ms, ${grew.toFixed(1)}\u00d7 an eighth of it`);
   }
 });
 
-// The one-pass bound: how many times a linear scan of the same text the mask may take.
-const LINEAR_TIMES = 100;
-
-/** A pass that reads each character once and asks whether it's a decimal digit: the linear work the mask is held to. */
-function linearScan(text) {
-  let digits = 0;
-  for (const c of text) if (/\p{Nd}/u.test(c)) digits++;
-  return digits;
-}
+// The one-pass bound: how much longer eight times the text may take. Eight is one pass, 64 one pass for each character.
+const GREW_AT_MOST = 32;
