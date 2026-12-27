@@ -113,6 +113,20 @@ final class ChatTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(chats, 2, "Coach's chat and a taf's are walked")
     }
 
+    /// The chat field types into its own copy, written with the model's in the same key, and takes the model's back only when
+    /// something else changed it: bound straight to the model, a letter typed fast left its place and landed at the end
+    /// ("Whch refunds went out this morning?i", the chat pin test). Fails with the field bound to `$text` again, or with the
+    /// model read back into it at every change.
+    func testTheChatFieldTypesIntoItsOwnCopy() throws {
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/Drive/DriveFields.swift"), encoding: .utf8)
+        let field = try XCTUnwrap(source.components(separatedBy: "struct ChatField: View {").dropFirst().first?
+            .components(separatedBy: "private struct SelectingField").first)
+        XCTAssertTrue(field.contains("Binding(get: { own }, set: { own = $0; text = $0 })"), "each key writes the copy and the model")
+        XCTAssertTrue(field.contains(".onChange(of: text) { now in if now != own { own = now } }"), "the model comes back only when it differs")
+        XCTAssertFalse(field.contains("text: $text"), "the field isn't bound to the model")
+    }
+
     func testASampleTafSaysHelloAndAnswers() async throws {
         let model = AppModel(signer: StubSigner())
         model.sampleReplyDelay = 0

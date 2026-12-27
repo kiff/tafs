@@ -3365,6 +3365,7 @@
     <string name="version_brings_new_card">نیا Card لاتا ہے</string>
     <string name="version_cant_any_more">آپ کا taf اب یہ نہیں کر سکتا۔</string>
     <string name="version_cant_go_live">ورژن %1$s ابھی لائیو نہیں ہو سکتا۔ %2$s</string>
+    <string name="version_card_comes_next">اس ورژن کا Card اس کے بعد آئے گا، اس کی اجازتوں کے ساتھ، الگ منظوری کے لیے۔</string>
     <string name="version_card_not_read">اس ورژن کا Card پڑھا نہیں جا سکا۔ %1$s</string>
     <string name="version_card_note_issues">بدلتے وقت آپ کا taf نہیں چلتا۔ ایک بار تصدیق KIFF میں یہ Cards جاری کرتی ہے، پھر یہ ورژن لائیو ہو جاتا ہے۔</string>
     <string name="version_card_note_issues_biometry">بدلتے وقت آپ کا taf نہیں چلتا۔ %1$s سے ایک بار تصدیق KIFF میں یہ Cards جاری کرتی ہے، پھر یہ ورژن لائیو ہو جاتا ہے۔</string>

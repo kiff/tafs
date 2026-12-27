@@ -223,7 +223,13 @@ struct TrialScreen: View {
                     .buttonStyle(OutlineButtonStyle())
                     .confirming()
                     .disabled(busy || model.approvalBlocked || model.approvalViewOnly)
-                    .confirmationDialog(Words.Version.installTitle(version: "\(trial.n)"), isPresented: $confirmInstall, titleVisibility: .visible) {
+                    // A try with a Card asks on a sheet that draws that Card, as its yes signs it (`TrialInstallSheet`).
+                    .sheet(isPresented: Binding(get: { confirmInstall && !trial.isCardless }, set: { confirmInstall = $0 })) {
+                        TrialInstallSheet(trial: trial, tafID: tafID) { ended() }
+                    }
+                    .confirmationDialog(Words.Version.installTitle(version: "\(trial.n)"),
+                                        isPresented: Binding(get: { confirmInstall && trial.isCardless }, set: { confirmInstall = $0 }),
+                                        titleVisibility: .visible) {
                         Button(Words.Version.installWith(biometry: "\(Biometry.name)")) { Task { if await model.installTrial(tafID) { ended() } } }
                     } message: {
                         // What its check will read once installed, when that moves onto a new connection (tafs cloud's
@@ -239,6 +245,73 @@ struct TrialScreen: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
         .background(Theme.amber.opacity(0.08))
+    }
+}
+
+/// Install after a try with a Card of its own: the question draws that Card as KIFF holds it now, with its job, and its yes signs
+/// that version alone. One that can't be read, or that carries a job it can't draw, offers no Install, and says why.
+struct TrialInstallSheet: View {
+    @EnvironmentObject private var model: AppModel
+    @Environment(\.dismiss) private var dismiss
+    let trial: TafsCloud.OpenTrial
+    let tafID: UUID
+    var onInstalled: () -> Void
+    @State private var draft: KIFFClient.AgentDraft?
+    @State private var loaded = false
+
+    var body: some View {
+        let busy = model.trialBusy.contains(tafID)
+        NavStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    // What its check will read once installed, when that moves onto a new connection (tafs cloud's words from
+                    // its Try), read before Face ID.
+                    Text(Words.Version.installBody(version: "\(trial.n)")
+                         + (model.trialChecks[tafID].flatMap { $0.n == trial.n ? "\n\n" + $0.moved.words : nil } ?? ""))
+                        .scaledFont(15).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    if let draft {
+                        DraftCardsView(draft: draft)
+                    } else if loaded {
+                        Text(Words.Coach.cardDraftNotRead(why: Words.Error.onOurSide))
+                            .scaledFont(13).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("trial.install.not-read")
+                    } else {
+                        ProgressView()
+                    }
+                    if let error = model.trialErrors[tafID] {
+                        Text(error).scaledFont(13).foregroundColor(Theme.no).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(16)
+            }
+            .screenBackground()
+            .navigationTitle(Words.Version.installTitle(version: "\(trial.n)"))
+            .inlineTitle()
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(Words.Common.cancel) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(Words.Version.installWith(biometry: "\(Biometry.name)")) {
+                        let shown = draft?.version
+                        Task {
+                            if await model.installTrial(tafID, shownDraft: shown) {
+                                dismiss()
+                                onInstalled()
+                            } else if model.trialErrors[tafID] == Words.Version.outOfDateCard {
+                                // "Read it again": the Card as KIFF holds it now, so what's drawn is what the next yes signs.
+                                draft = await model.trialInstallDraft(tafID)
+                            }
+                        }
+                    }
+                    .confirming()
+                    .disabled(busy || draft == nil || (draft?.jobUnshown ?? false) || model.approvalBlocked || model.approvalViewOnly)
+                    .accessibilityIdentifier("trial.install.confirm")
+                }
+            }
+        }
+        .task {
+            draft = await model.trialInstallDraft(tafID)
+            loaded = true
+        }
     }
 }
 

@@ -3365,6 +3365,7 @@
     <string name="version_brings_new_card">porta un Card nou</string>
     <string name="version_cant_any_more">El teu taf ja no pot fer això.</string>
     <string name="version_cant_go_live">La versió %1$s ara no pot entrar en producció. %2$s</string>
+    <string name="version_card_comes_next">El Card d\'aquesta versió ve després, amb el que permet, per a un sí a part.</string>
     <string name="version_card_not_read">No s\'ha pogut llegir el Card d\'aquesta versió. %1$s</string>
     <string name="version_card_note_issues">Mentre canvia, el teu taf no s\'executa. Confirmar una vegada emet aquests Card a KIFF, i després aquesta versió entra en producció.</string>
     <string name="version_card_note_issues_biometry">Mentre canvia, el teu taf no s\'executa. Confirmar amb %1$s una vegada emet aquests Card a KIFF, i després aquesta versió entra en producció.</string>

@@ -3,6 +3,7 @@
   "version.brings_new_card": "kèm một Card mới",
   "version.cant_any_more": "Taf của bạn không thể làm việc này nữa.",
   "version.cant_go_live": "Hiện chưa thể đưa phiên bản {n} vào hoạt động. {why}",
+  "version.card_comes_next": "Card của phiên bản này sẽ đến tiếp theo, kèm những gì nó cho phép, để phê duyệt riêng.",
   "version.card_not_read": "Không thể đọc Card của phiên bản này. {why}",
   "version.card_note.issues": "Trong lúc chuyển đổi, taf của bạn không chạy. Một lần xác nhận sẽ cấp các Card này trong KIFF, rồi phiên bản này đi vào hoạt động.",
   "version.card_note.issues_biometry": "Trong lúc chuyển đổi, taf của bạn không chạy. Một lần xác nhận bằng {biometry} sẽ cấp các Card này trong KIFF, rồi phiên bản này đi vào hoạt động.",

@@ -3,6 +3,7 @@
   "version.brings_new_card": "atneša naują Card",
   "version.cant_any_more": "Jūsų taf to nebegali daryti.",
   "version.cant_go_live": "{n} versijos dabar aktyvuoti negalima. {why}",
+  "version.card_comes_next": "Šios versijos Card bus parodyta vėliau, su tuo, ką ji leidžia, atskiram patvirtinimui.",
   "version.card_not_read": "Nepavyko nuskaityti šios versijos Card. {why}",
   "version.card_note.issues": "Kol vyksta perjungimas, jūsų taf neveikia. Vienas patvirtinimas išduoda šias Card KIFF, tada ši versija tampa aktyvi.",
   "version.card_note.issues_biometry": "Kol vyksta perjungimas, jūsų taf neveikia. Vienas patvirtinimas ({biometry}) išduoda šias Card KIFF, tada ši versija tampa aktyvi.",

@@ -104,7 +104,7 @@ final class CheckMoveTests: XCTestCase {
 
         _ = await model.trialCard(Self.v2, of: id)
         XCTAssertEqual(model.trialChecks[id]?.moved.words, "Check: List client invoices")
-        let done = await model.installTrial(id)
+        let done = await model.installTrial(id, shownDraft: "v7")
         XCTAssertTrue(done, model.trialErrors[id] ?? "")
         let install = try XCTUnwrap(sent("POST", "/v1/tafs/depl_1/trial/install").first)
         XCTAssertEqual(body(install)["check"] as? [String: String], ["tool": "list_client_invoices_ccc3", "grant": "grt_ddd4x"])

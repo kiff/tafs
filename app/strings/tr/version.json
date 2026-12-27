@@ -3,6 +3,7 @@
   "version.brings_new_card": "yeni bir Card getirir",
   "version.cant_any_more": "Taf'ınız artık bunu yapamaz.",
   "version.cant_go_live": "{n}. sürüm şu an yayına alınamaz. {why}",
+  "version.card_comes_next": "Bu sürümün Card'ı, izin verdikleriyle birlikte ayrı bir onay için ardından gelir.",
   "version.card_not_read": "Bu sürümün Card'ı okunamadı. {why}",
   "version.card_note.issues": "Geçiş sırasında taf'ınız çalışmaz. Bir kez onaylamak bu Card'ları KIFF'te verir, sonra bu sürüm yayına girer.",
   "version.card_note.issues_biometry": "Geçiş sırasında taf'ınız çalışmaz. Bir kez onaylamak ({biometry}) bu Card'ları KIFF'te verir, sonra bu sürüm yayına girer.",

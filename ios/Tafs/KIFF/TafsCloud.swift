@@ -1980,6 +1980,55 @@ final class TafsCloud {
         return try KIFFClient.decoder.decode(ApprovalDecision.self, from: try await sendData("POST", path, body: KIFFClient.RawJSON(data: payload), headers: headers))
     }
 
+    /// Version n's Card made ready for its yes, before it's drawn (`POST /v1/tafs/{id}/versions/{n}/ready`, docs/api.md):
+    /// `together` when one signature takes the switch and this draft at this version.
+    struct VersionReady: Decodable, Equatable {
+        let together: Bool
+        let draft: String?
+        let version: String?
+    }
+
+    func versionReady(_ id: String, version n: Int) async throws -> VersionReady {
+        try await send("POST", "/v1/tafs/\(escaped(id))/versions/\(n)/ready", body: [String: String](), headers: [:])
+    }
+
+    /// The draft path as tafs cloud writes it for the confirm (`encodeURIComponent`): a hash over another spelling would
+    /// refuse the yes.
+    nonisolated static func confirmPath(_ draft: String) -> String {
+        // encodeURIComponent's own: ASCII letters and digits, and these nine marks.
+        var kept = CharacterSet(charactersIn: Unicode.Scalar(65)...Unicode.Scalar(90))
+        kept.insert(charactersIn: Unicode.Scalar(97)...Unicode.Scalar(122))
+        kept.insert(charactersIn: Unicode.Scalar(48)...Unicode.Scalar(57))
+        kept.insert(charactersIn: "-_.!~*'()")
+        return "/v1/me/agent-drafts/\(draft.addingPercentEncoding(withAllowedCharacters: kept) ?? draft)/confirm"
+    }
+
+    /// KIFF's confirm of the draft at `version`, to the byte as tafs cloud writes it (`confirmBody`): it counts only after the
+    /// switch it was signed with (`after_with`).
+    nonisolated static func confirmBody(version: String) -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .withoutEscapingSlashes
+        let quoted = (try? encoder.encode(version)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"\""
+        return Data("{\"version\":\(quoted),\"after_with\":true}".utf8)
+    }
+
+    /// A computer's ask for a switch, answered with its version's Card in one signature (`kiff.requests.v1`,
+    /// docs/secure-connection.md): the switch as the computer asked it, and KIFF's confirm of `draft` at `version`. Each half
+    /// names the other's hash; KIFF's half goes beside the switch (`KIFF-Confirm-Signature`), and tafs cloud writes the confirm
+    /// itself from the draft as KIFF serves it.
+    func answerAskTogether(path: String, body: Data, ask: String, tenant: String, draft: String, version: String,
+                           signedBy sign: (Data) throws -> String) async throws {
+        let signedAt = SigningTime.next()
+        let own = RequestsTogether.hash(KIFFClient.requestMessage(tenant: tenant, method: "POST", uri: path, body: body, signedAt: signedAt))
+        let card = RequestsTogether.hash(KIFFClient.requestMessage(tenant: tenant, method: "POST", uri: Self.confirmPath(draft),
+                                                                   body: Self.confirmBody(version: version), signedAt: signedAt))
+        let signature = try sign(RequestsTogether.message(tenant: tenant, signedAt: signedAt, own, card))
+        let headers = ["KIFF-Device-Signature": RequestsTogether.header(signedAt: signedAt, signature: signature, with: card),
+                       "KIFF-Confirm-Signature": RequestsTogether.header(signedAt: signedAt, signature: signature, with: own),
+                       Asks.header: ask]
+        _ = try await sendData("POST", path, body: KIFFClient.RawJSON(data: body), headers: headers)
+    }
+
     /// Answers a computer's ask on one of tafs cloud's routes (`path`, from `Asks.act`: a version's switch, go-back or live,
     /// or a trial's install): the stored request sent by this phone, its `body` byte for byte as KIFF stored it, signed with
     /// the approval key over that exact body (`signedBy`, behind Face ID), and naming the `ask` (`Kiff-Ask`), which tafs cloud

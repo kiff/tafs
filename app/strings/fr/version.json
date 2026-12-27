@@ -3,6 +3,7 @@
   "version.brings_new_card": "apporte une nouvelle Card",
   "version.cant_any_more": "Votre taf ne peut plus faire ceci.",
   "version.cant_go_live": "La version {n} ne peut pas être mise en service maintenant. {why}",
+  "version.card_comes_next": "La Card de cette version vient ensuite, avec ce qu'elle permet, pour un oui à part.",
   "version.card_not_read": "Impossible de lire la Card de cette version. {why}",
   "version.card_note.issues": "Pendant le changement, votre taf ne s'exécute pas. Une seule confirmation émet ces Cards dans KIFF, puis cette version est mise en service.",
   "version.card_note.issues_biometry": "Pendant le changement, votre taf ne s'exécute pas. Une seule confirmation avec {biometry} émet ces Cards dans KIFF, puis cette version est mise en service.",

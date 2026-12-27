@@ -3275,6 +3275,7 @@
     <string name="version_brings_new_card">membawa Card baru</string>
     <string name="version_cant_any_more">Taf Anda tidak dapat melakukan ini lagi.</string>
     <string name="version_cant_go_live">Versi %1$s tidak dapat diaktifkan sekarang. %2$s</string>
+    <string name="version_card_comes_next">Card versi ini menyusul, dengan apa yang diizinkannya, untuk persetujuan tersendiri.</string>
     <string name="version_card_not_read">Card versi ini tidak dapat dibaca. %1$s</string>
     <string name="version_card_note_issues">Selama peralihan, taf Anda tidak berjalan. Mengonfirmasi sekali menerbitkan Card ini di KIFF, lalu versi ini aktif.</string>
     <string name="version_card_note_issues_biometry">Selama peralihan, taf Anda tidak berjalan. Mengonfirmasi dengan %1$s sekali menerbitkan Card ini di KIFF, lalu versi ini aktif.</string>

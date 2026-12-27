@@ -3,6 +3,7 @@
   "version.brings_new_card": "نیا Card لاتا ہے",
   "version.cant_any_more": "آپ کا taf اب یہ نہیں کر سکتا۔",
   "version.cant_go_live": "ورژن {n} ابھی لائیو نہیں ہو سکتا۔ {why}",
+  "version.card_comes_next": "اس ورژن کا Card اس کے بعد آئے گا، اس کی اجازتوں کے ساتھ، الگ منظوری کے لیے۔",
   "version.card_not_read": "اس ورژن کا Card پڑھا نہیں جا سکا۔ {why}",
   "version.card_note.issues": "بدلتے وقت آپ کا taf نہیں چلتا۔ ایک بار تصدیق KIFF میں یہ Cards جاری کرتی ہے، پھر یہ ورژن لائیو ہو جاتا ہے۔",
   "version.card_note.issues_biometry": "بدلتے وقت آپ کا taf نہیں چلتا۔ {biometry} سے ایک بار تصدیق KIFF میں یہ Cards جاری کرتی ہے، پھر یہ ورژن لائیو ہو جاتا ہے۔",
