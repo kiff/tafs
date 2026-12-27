@@ -644,9 +644,16 @@ things (`runtime/src/cloud/approval.ts`):
   figure of theirs is then Coach's suggestion. A tool is marked by Coach
   (`suggested` on its rule), and by tafs cloud where Coach gave with it no words that they typed. A limit's words count for
   the limit alone: the same ones can stand behind two tools, and only one of them was asked for. It's a label only: signing
-  it is a yes like any other, and nothing is refused for it. Where
+  it is a yes like any other, and nothing is refused for it.
+  A tool of Coach's can be one that the asked-for one can't do without: the look that finds the payment to refund. Coach says
+  which tool it's for (`for` on its rule), tafs cloud passes that on with the mark, and KIFF alone says what the person reads:
+  "Needed for what you asked: …" where the tool only looks and the one it's for is on the same card and is no idea of Coach's,
+  and "Coach's suggestion: …" for anything else, a change, a message or a payment among them. Where
   KIFF writes the Card from the rules, its own line on the approval says so, by the tool's title and in the person's language,
   and it takes no yes on a Card before it was told: the notice stays Coach's sentence alone (`servedNotice`).
+  The kinds of shop on a purchase are the person's only where Coach gives each of them words of its own that they typed, at
+  most 120 characters, no words for two and none a part of another's. KIFF is told each kind with its words and draws the two
+  side by side, since "from stationery shops only" once stood behind two kinds. In every other case they're Coach's suggestion.
   Rules in the shape from before that have no such line, so each is a line of its own after Coach's sentence, "Coach's
   suggestion: Refund charge: €50 a day", in the notice's own language, else the account's. There, a figure that can't be
   said truly (a count of 0, KIFF's own stop, an amount with no currency) leaves the tool named alone.
@@ -1415,14 +1422,22 @@ refused, with what Coach can do. A timetable the dial has no closer words for re
 **Whether it also works as soon as it's set up** (`at_setup` beside `cron` or alone: `{runs: true, on}`, or `{runs: false}`). Its
 sentence follows the hour's, in the reader's language, with what that first run works on in Coach's words (`on`, one line of at
 most 60 characters): "Once as soon as it's set up: this week's payments." A no, or nothing said, draws no sentence, and nothing
-runs at the yes: a check then only notes where its list ends, so the first hour has what came since. A yes that doesn't say on
-what counts as nothing said, and a taf for one date works on that date alone. When the two sentences don't fit in 160 characters
-even without the zone's name, nobody signs them cut short: Coach is told to use fewer words (`time_long`).
+runs at the yes: a check then only notes where its list ends, so the first hour has what came since. A taf for one date works on
+that date alone. When the sentences don't fit in 160 characters even without the zone's name, nobody signs them cut short: Coach
+is told what this card can shorten, the first run's words, the hours, or both (`time_long`).
+
+**A card that names a first run it can't say isn't signed for its hour alone:** one with no words for what it works on, with more
+than 60 characters, with a character that draws nothing (an emoji's included, `HIDDEN` in `brand.ts`), or beside one date. Coach is
+answered back at the yes with how to say it, nothing is kept, and the same draft is shown again (`first_run_undrawn`). Where KIFF
+had issued the draft already, that approval stands for the hour, and Coach is told that nobody approved a first run. Coach's own
+tool refuses most of these before anybody sees the card; both read the same cases
+(`runtime/test/fixtures/first-run-words.json`).
 
 The taf goes by what was approved, and never by a `first` its result's check names (`makeTaf`). Its first run is its schedule
 fired once, off or on, and Coach hears of it twice. In the result's own answer (`first_run`): it's at work, or it looked and
 nothing is there, or it didn't begin and why. And when it ends, in the same chat, with the taf's answer whole, up to 4,000
-characters, since its person asked to have it then (`toldFiring`, the same way as [Start](chat.md#the-start-card)).
+characters, since its person asked to have it then (`toldFiring`, the same way as [Start](chat.md#the-start-card)). What
+tells its end is kept before anything is fired: where it can't be, nothing runs, and that's what Coach is told.
 
 **Whose idea each was** stands before it: "Coach's suggestion: Weekdays at 09:00 · …", unless the words Coach gives as the
 approval's `asked` are ones that the person typed in that chat before the card (`withSuggestions`, the same rule as for a tool).
