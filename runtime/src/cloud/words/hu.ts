@@ -439,6 +439,7 @@ export const hu: Words = {
   home_discard_yes: "Elvetés",
   home_discard_no: "Megtartás",
   home_setting_up_theirs: "Ezt valaki más állítja be. Csak ő fejezheti be vagy vetheti el.",
+  home_setting_up_now: "Beállítás folyamatban.",
   home_setting_up_managers: "Csak az vetheti el, aki kezelheti a Cardjait.",
   home_discard_text_kept: "A Cardja visszavonásra kerül. Semmi sem fut.",
   home_needs_you_none: "Senki sem vár rád.",

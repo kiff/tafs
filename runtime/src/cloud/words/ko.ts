@@ -444,6 +444,7 @@ export const ko: Words = {
   home_discard_yes: "폐기",
   home_discard_no: "그대로 두기",
   home_setting_up_theirs: "다른 사람이 설정 중입니다. 그 사람만 마치거나 폐기할 수 있습니다.",
+  home_setting_up_now: "설정하는 중입니다.",
   home_setting_up_managers: "이 설정의 Card를 관리할 수 있는 사람만 폐기할 수 있습니다.",
   home_discard_text_kept: "Card가 취소됩니다. 아무것도 실행되지 않습니다.",
   home_needs_you_none: "확인이 필요한 것이 없습니다.",

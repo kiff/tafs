@@ -439,6 +439,7 @@ export const bg: Words = {
   home_discard_yes: "Отхвърляне",
   home_discard_no: "Запазване",
   home_setting_up_theirs: "Някой друг настройва това. Само този човек може да го завърши или отхвърли.",
+  home_setting_up_now: "Настройва се.",
   home_setting_up_managers: "Само някой, който може да управлява нейните Cards, може да я отхвърли.",
   home_discard_text_kept: "Нейната Card се оттегля. Нищо не работи.",
   home_needs_you_none: "Нищо не ви чака.",

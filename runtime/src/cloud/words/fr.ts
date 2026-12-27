@@ -446,6 +446,7 @@ export const fr: Words = {
   home_discard_yes: "Abandonner",
   home_discard_no: "La garder",
   home_setting_up_theirs: "Une autre personne fait cette configuration. Elle seule peut la terminer ou l'abandonner.",
+  home_setting_up_now: "Configuration en cours.",
   home_setting_up_managers: "Seule une personne qui peut gérer ses Cards peut l'abandonner.",
   home_discard_text_kept: "Sa Card est révoquée. Rien ne s'exécute.",
   home_needs_you_none: "Rien ne vous attend.",

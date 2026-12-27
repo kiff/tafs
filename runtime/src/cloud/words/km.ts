@@ -48,6 +48,7 @@ export const km: Partial<Words> = {
   home_discard_yes: "បោះបង់",
   home_discard_no: "រក្សាទុក",
   home_setting_up_theirs: "អ្នកផ្សេងកំពុងរៀបចំវា។ មានតែគាត់ទេដែលអាចបញ្ចប់ ឬបោះបង់វាបាន។",
+  home_setting_up_now: "កំពុងរៀបចំ។",
   home_setting_up_managers: "មានតែអ្នកដែលអាចគ្រប់គ្រង Card របស់វាប៉ុណ្ណោះ ដែលអាចបោះបង់វាបាន។",
   home_discard_text_kept: "Card របស់វាត្រូវបានដកហូត។ គ្មានអ្វីដំណើរការទេ។",
   home_needs_you_none: "គ្មានអ្វីត្រូវការអ្នកទេ។",

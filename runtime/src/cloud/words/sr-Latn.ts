@@ -49,6 +49,7 @@ export const srLatn: Partial<Words> = {
   home_discard_yes: "Odbaci",
   home_discard_no: "Zadrži",
   home_setting_up_theirs: "Ovo podešava neko drugi. Samo on može da ga završi ili odbaci.",
+  home_setting_up_now: "Upravo se podešava.",
   home_setting_up_managers: "Samo neko ko može da upravlja njegovim Cards može da ga odbaci.",
   home_discard_text_kept: "Njegov Card se opoziva. Ništa se ne pokreće.",
   home_needs_you_none: "Ništa vas ne čeka.",

@@ -49,6 +49,7 @@ export const hy: Partial<Words> = {
   home_discard_yes: "Մերժել",
   home_discard_no: "Պահել",
   home_setting_up_theirs: "Ուրիշն է սա կարգավորում։ Միայն նա կարող է այն ավարտել կամ մերժել։",
+  home_setting_up_now: "Կարգավորվում է։",
   home_setting_up_managers: "Միայն նա, ով կարող է կառավարել դրա Card-երը, կարող է այն մերժել։",
   home_discard_text_kept: "Դրա Card-ը հետ է կանչվում։ Ոչինչ չի աշխատում։",
   home_needs_you_none: "Ոչինչ ձեր կարիքը չունի։",

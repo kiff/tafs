@@ -154,6 +154,7 @@ export const ar: Partial<Words> = {
   home_discard_yes: "تجاهل",
   home_discard_no: "الإبقاء عليه",
   home_setting_up_theirs: "شخص آخر يُعدّ هذا، ولا يمكن إنهاؤه أو تجاهله إلا من قِبله.",
+  home_setting_up_now: "يجري إعداده الآن.",
   home_setting_up_managers: "لا يمكن تجاهله إلا لمن يستطيع إدارة الـ Cards الخاصة به.",
   home_discard_text_kept: "تُلغى الـ Card الخاصة به. لا يعمل أي شيء.",
   home_needs_you_none: "لا شيء يحتاجك.",

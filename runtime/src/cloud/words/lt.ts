@@ -439,6 +439,7 @@ export const lt: Words = {
   home_discard_yes: "Atmesti",
   home_discard_no: "Palikti",
   home_setting_up_theirs: "Tai nustato kitas asmuo. Tik tas asmuo gali tai baigti arba atmesti.",
+  home_setting_up_now: "Šiuo metu nustatoma.",
   home_setting_up_managers: "Atmesti jį gali tik tas, kas gali tvarkyti jo Card.",
   home_discard_text_kept: "Jo Card atšaukiamas. Niekas neveikia.",
   home_needs_you_none: "Niekas jūsų nelaukia.",

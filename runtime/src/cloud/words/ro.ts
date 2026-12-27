@@ -439,6 +439,7 @@ export const ro: Words = {
   home_discard_yes: "Renunțați",
   home_discard_no: "Păstrați",
   home_setting_up_theirs: "Altă persoană face această configurare. Doar acea persoană o poate finaliza sau poate renunța la ea.",
+  home_setting_up_now: "Se configurează acum.",
   home_setting_up_managers: "Doar cineva care îi poate gestiona Cardurile poate renunța la ea.",
   home_discard_text_kept: "Cardul ei este revocat. Nu rulează nimic.",
   home_needs_you_none: "Nimic nu vă așteaptă.",

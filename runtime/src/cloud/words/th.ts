@@ -439,6 +439,7 @@ export const th: Words = {
   home_discard_yes: "ทิ้ง",
   home_discard_no: "เก็บไว้",
   home_setting_up_theirs: "มีคนอื่นกำลังตั้งค่านี้ มีเพียงคนนั้นที่ทำให้เสร็จหรือทิ้งได้",
+  home_setting_up_now: "กำลังตั้งค่า",
   home_setting_up_managers: "เฉพาะผู้ที่จัดการ Card ของมันได้เท่านั้นที่ทิ้งได้",
   home_discard_text_kept: "Card ของมันจะถูกเพิกถอน ไม่มีสิ่งใดทำงาน",
   home_needs_you_none: "ไม่มีอะไรรอคุณอยู่",

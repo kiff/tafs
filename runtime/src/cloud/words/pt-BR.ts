@@ -286,6 +286,7 @@ export const ptBR: Partial<Words> = {
   alert_needs_you_words: "Para uma chamada que aguarda sua resposta",
   home_discard_text: "Seu Card é revogado e o chat que o configurou termina. Nada é executado.",
   home_setting_up_theirs: "Outra pessoa está configurando isto. Só essa pessoa pode concluir ou descartar a configuração.",
+  home_setting_up_now: "Está sendo configurado.",
   home_setting_up_managers: "Só quem pode gerenciar os Cards dele pode descartá-lo.",
   home_discard_text_kept: "Seu Card é revogado. Nada é executado.",
   home_needs_you_none: "Nada precisa de você.",

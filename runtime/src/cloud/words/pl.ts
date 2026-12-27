@@ -446,6 +446,7 @@ export const pl: Words = {
   home_discard_yes: "Odrzuć",
   home_discard_no: "Zachowaj",
   home_setting_up_theirs: "Konfiguruje to ktoś inny. Tylko ta osoba może to dokończyć lub odrzucić.",
+  home_setting_up_now: "Trwa konfiguracja.",
   home_setting_up_managers: "Odrzucić ją może tylko osoba, która może zarządzać jej Card.",
   home_discard_text_kept: "Jej Card zostanie cofnięta. Nic nie zostanie uruchomione.",
   home_needs_you_none: "Nic nie czeka na Ciebie.",

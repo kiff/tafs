@@ -446,6 +446,7 @@ export const nl: Words = {
   home_discard_yes: "Verwerpen",
   home_discard_no: "Bewaren",
   home_setting_up_theirs: "Iemand anders stelt dit in. Alleen die persoon kan het afronden of verwerpen.",
+  home_setting_up_now: "Wordt nu ingesteld.",
   home_setting_up_managers: "Alleen wie de Cards ervan mag beheren, kan dit verwerpen.",
   home_discard_text_kept: "De Card wordt ingetrokken. Er draait niets.",
   home_needs_you_none: "Niets wacht op jou.",

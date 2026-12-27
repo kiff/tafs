@@ -48,6 +48,7 @@ export const ne: Partial<Words> = {
   home_discard_yes: "रद्द गर्नुहोस्",
   home_discard_no: "राख्नुहोस्",
   home_setting_up_theirs: "अरू कसैले यो सेट गर्दैछ। उहाँ मात्र यसलाई सक्न वा रद्द गर्न सक्नुहुन्छ।",
+  home_setting_up_now: "सेट हुँदैछ।",
   home_setting_up_managers: "यसका Card व्यवस्थापन गर्न सक्ने व्यक्तिले मात्र यसलाई रद्द गर्न सक्छ।",
   home_discard_text_kept: "यसको Card फिर्ता लिइन्छ। केही पनि चल्दैन।",
   home_needs_you_none: "कुनै कुराले तपाईंलाई पर्खिरहेको छैन।",

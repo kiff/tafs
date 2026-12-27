@@ -504,6 +504,7 @@ export const en = {
   home_discard_yes: "Discard",
   home_discard_no: "Keep it",
   home_setting_up_theirs: "Someone else is setting this up. Only they can finish or discard it.",
+  home_setting_up_now: "It's being set up.",
   home_setting_up_managers: "Only someone who can manage its Cards can discard it.",
   home_discard_text_kept: "Its Card is revoked. Nothing runs.",
   home_needs_you_none: "Nothing needs you.",

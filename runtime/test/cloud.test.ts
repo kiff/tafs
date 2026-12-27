@@ -17992,6 +17992,102 @@ describe("KIFF's word that a person approved a draft", () => {
         await after(61);
         expect(await deps.coach!.get("t_acme#half-made#refunds-x")).toEqual({ name: "Refunds" });
       });
+
+      // A yes whose taf isn't made in the same breath: from KIFF's first word of it nothing waits for its person, and the row says so.
+      describe("while they aren't connected yet", () => {
+        const NOTE = "It's being set up.";
+        type Row = { kiff_agent: string; name: string; note?: string; finish?: unknown; discard?: { cards: string[] } };
+        async function home() {
+          const d = await naming(connected("failed"));
+          d.w.account.mandates = [{ id: "card_refunds", subject: "refunds-x", active: true, grants: [{ action: "lookup" }], aggregates: [] }];
+          const ask = async (method: string, path: string, token = "ana") => {
+            const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, ...removalSig(method, path) } } as HTTPEvent, d.deps);
+            return { status: r.statusCode, body: JSON.parse(r.body) };
+          };
+          const read = async (token?: string) => {
+            const { body } = await ask("GET", "/v1/home", token);
+            return { waits: (body.coach_waiting ?? []).length as number, rows: (body.setting_up ?? []) as Row[] };
+          };
+          return { ...d, ask, read };
+        }
+
+        it("no longer waits for its person, and says that it's being set up, beside its Discard", async () => {
+          const h = await home();
+          const before = await h.read();
+          expect([before.waits, before.rows[0]?.note]).toEqual([1, undefined]);
+          expect((await h.ask("GET", "/v1/brief")).body.coach_waiting).toMatchObject({ count: 1 });
+          expect(await h.after(1)).toEqual([503, "yes_unread"]);
+          expect(h.w.agents.setupDrafts.get("drf_s1")).toHaveProperty("keyRef");
+          const { waits, rows } = await h.read();
+          expect([waits, rows.length]).toEqual([0, 1]);
+          expect(rows[0]).toMatchObject({ kiff_agent: "refunds-x", name: "Refunds", note: NOTE, discard: { cards: ["card_refunds"] } });
+          expect(rows[0]).not.toHaveProperty("finish");
+          expect((await h.ask("GET", "/v1/brief")).body.coach_waiting).toBeUndefined();
+        });
+
+        it("says the same to somebody else, with no Discard", async () => {
+          const h = await home();
+          await h.after(1);
+          const { rows } = await h.read("owner");
+          expect(rows).toMatchObject([{ name: "Refunds", note: NOTE }]);
+          expect(rows[0]).not.toHaveProperty("discard");
+        });
+
+        it("is left alone when every waiting chat is set aside", async () => {
+          const h = await home();
+          await h.after(1);
+          expect((await h.ask("POST", "/v1/home/coach-waiting/set-aside")).body).toMatchObject({ set_aside: [] });
+          h.draft.connects = connected("connected");
+          expect(await h.after(2)).toEqual([200, true]);
+        });
+
+        it("is ended by its Discard, and a later word of the same yes makes nothing", async () => {
+          const h = await home();
+          await h.after(1);
+          expect((await h.ask("POST", "/v1/home/setting-up/refunds-x/discard")).body).toMatchObject({ code: "cards_in_force" });
+          expect((await h.ask("POST", "/v1/home/setting-up/refunds-x/discard", "owner")).status).toBe(404);
+          h.w.account.mandates = [];
+          expect(await h.ask("POST", "/v1/home/setting-up/refunds-x/discard")).toMatchObject({ status: 200, body: { discarded: true } });
+          h.draft.connects = connected("connected");
+          expect([await h.after(2), h.taf()]).toEqual([[200, false], []]);
+          expect((await h.read()).rows).toEqual([]);
+        });
+
+        it("isn't discarded in the very minute it's made", async () => {
+          const h = await home();
+          await h.after(1);
+          h.w.account.mandates = [];
+          h.deps.sleep = async () => undefined;
+          await h.deps.coach!.once("t_acme#approved-made#drf_s1", new Date(h.w.now.getTime() + 600_000));
+          expect(await h.ask("POST", "/v1/home/setting-up/refunds-x/discard")).toMatchObject({ status: 503, body: { code: "being_made" } });
+          expect(await h.deps.coach!.get(`t_acme#coach-ended#${h.run.id}`)).toBeUndefined();
+        });
+
+        it("waits for its person again with the card of a new draft, and once KIFF tells its yes no more", async () => {
+          const h = await home();
+          await h.after(1);
+          const old = h.run.requirements![0]!;
+          h.run.requirements = [{ ...old, input: { ...(old.input as object), draft: "drf_s2" } }];
+          expect((await h.read()).waits).toBe(1);
+          // One card still open beside it is enough to wait for.
+          for (const beside of [{ type: "questions", id: "q", questions: [{ id: "a", text: "Which day?" }] }, { ...(old.input as object), id: "ask2", draft: "drf_s2" }]) {
+            h.run.requirements = [old, { ...old, call_id: "s2", input: beside }];
+            expect((await h.read()).waits).toBe(1);
+          }
+          h.run.requirements = [old];
+          expect((await h.read()).waits).toBe(0);
+          h.w.now = new Date(h.w.now.getTime() + 25 * 3600_000);
+          expect((await h.read()).waits).toBe(1);
+        });
+
+        it("waits still where its yes can't be read", async () => {
+          const h = await home();
+          await h.after(1);
+          const get = h.deps.coach!.get;
+          h.deps.coach!.get = async (key) => { if (key.includes("#approved-yes#")) throw new Error("throttled"); return get(key); };
+          expect((await h.read()).waits).toBe(1);
+        });
+      });
     });
 
     it("sends a taf that can't be made as written back to Coach, once", async () => {

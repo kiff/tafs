@@ -439,6 +439,7 @@ export const vi: Words = {
   home_discard_yes: "Bỏ",
   home_discard_no: "Giữ lại",
   home_setting_up_theirs: "Người khác đang thiết lập mục này. Chỉ người đó mới có thể hoàn tất hoặc bỏ nó.",
+  home_setting_up_now: "Đang được thiết lập.",
   home_setting_up_managers: "Chỉ người có thể quản lý các Card của nó mới có thể bỏ nó.",
   home_discard_text_kept: "Card của nó bị thu hồi. Không có gì chạy.",
   home_needs_you_none: "Không có gì đang chờ bạn.",

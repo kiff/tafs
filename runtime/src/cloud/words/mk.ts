@@ -49,6 +49,7 @@ export const mk: Partial<Words> = {
   home_discard_yes: "Отфрли",
   home_discard_no: "Задржи",
   home_setting_up_theirs: "Ова го поставува некој друг. Само тој може да го заврши или отфрли.",
+  home_setting_up_now: "Се поставува.",
   home_setting_up_managers: "Само некој што може да управува со неговите Cards може да го отфрли.",
   home_discard_text_kept: "Неговиот Card се повлекува. Ништо не работи.",
   home_needs_you_none: "Ништо не те чека.",

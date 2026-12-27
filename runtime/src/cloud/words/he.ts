@@ -152,6 +152,7 @@ export const he: Partial<Words> = {
   home_discard_yes: "ביטול",
   home_discard_no: "להשאיר",
   home_setting_up_theirs: "אדם אחר מגדיר את זה. רק אותו אדם יכול לסיים את ההגדרה או לבטל אותה.",
+  home_setting_up_now: "ההגדרה מתבצעת כעת.",
   home_setting_up_managers: "רק מי שיכול לנהל את ה-Cards שלה יכול לבטל אותה.",
   home_discard_text_kept: "ה-Card שלה מבוטל. שום דבר לא פועל.",
   home_needs_you_none: "שום דבר לא ממתין לך.",

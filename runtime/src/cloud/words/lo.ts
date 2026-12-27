@@ -48,6 +48,7 @@ export const lo: Partial<Words> = {
   home_discard_yes: "ຍົກເລີກ",
   home_discard_no: "ເກັບໄວ້",
   home_setting_up_theirs: "ຄົນອື່ນກຳລັງຕັ້ງອັນນີ້. ມີແຕ່ລາວທີ່ຕັ້ງໃຫ້ສຳເລັດ ຫຼື ຍົກເລີກໄດ້.",
+  home_setting_up_now: "ກຳລັງຕັ້ງ.",
   home_setting_up_managers: "ມີແຕ່ຄົນທີ່ຈັດການ Card ຂອງມັນໄດ້ ທີ່ຍົກເລີກມັນໄດ້.",
   home_discard_text_kept: "Card ຂອງມັນຖືກຖອນຄືນ. ບໍ່ມີຫຍັງເຮັດວຽກ.",
   home_needs_you_none: "ບໍ່ມີຫຍັງຕ້ອງການທ່ານ.",

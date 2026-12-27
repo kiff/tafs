@@ -152,6 +152,7 @@ export const ur: Partial<Words> = {
   home_discard_yes: "رد کریں",
   home_discard_no: "اسے رکھیں",
   home_setting_up_theirs: "کوئی اور اسے سیٹ اپ کر رہا ہے۔ صرف وہی اسے مکمل یا رد کر سکتا ہے۔",
+  home_setting_up_now: "سیٹ اپ ہو رہا ہے۔",
   home_setting_up_managers: "صرف وہی اسے رد کر سکتا ہے جو اس کے Cards کا انتظام کر سکتا ہو۔",
   home_discard_text_kept: "اس کا Card منسوخ ہو جاتا ہے۔ کچھ نہیں چلتا۔",
   home_needs_you_none: "کچھ بھی آپ کا منتظر نہیں۔",

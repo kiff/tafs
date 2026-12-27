@@ -3330,8 +3330,8 @@ async function coachToolsAsked(me: KIFFIdentity, setup: Taf, deps: Deps, gaveOnc
     // Why it isn't asked, in the log: the step looks the same to a person whichever it is.
     const notNow = (why: "no_taf_ready" | "nothing_stopped" | "card_waits") => { console.log(JSON.stringify({ event: "coach_tools_not_asked", tenant: me.tenantID, why })); return undefined; };
     const cardWaits = async () => {
-      const { runs, whole } = await coachPaused(deps, me.tenantID, setup.id);
-      return !whole || waitingRuns(runs, setup.id, me.subject, nowOf(deps)).length > 0;
+      const { waiting, whole } = await coachPaused(deps, me.tenantID, setup.id);
+      return !whole || waitingRuns(waiting, setup.id, me.subject, nowOf(deps)).length > 0;
     };
     if (!gaveOnce) {
       const ready = (await deps.tafs.list(me.tenantID)).some((t) => !t.removing && !t.waits && t.job !== SETUP_JOB);
@@ -8968,6 +8968,7 @@ async function approvalReportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf,
   if (settledApprovalAnswer(outcome.answer) === "approved") await within(coachToolsGoOn(bearer(event), me, deps), COACH_GOES_ON_MS);
   // KIFF's word of the yes makes the taf the card holds, and answers the card with it: Coach would write that taf again.
   if (card.whole && approvedAnswer(outcome.answer)) {
+    if (card.draft) await keepYes(deps, me.tenantID, card.draft, nowOf(deps));
     await approvalTold(askID, ctx);
     return said;
   }
@@ -16026,7 +16027,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   const coach = records.find((t) => t.job === SETUP_JOB && !t.removing);
   // A run tafs cloud ended (set aside, stale or discarded) that kiff/agents keeps PAUSED waits on no one.
   const open = coach ? await coachPaused(deps, me.tenantID, coach.id).catch(() => UNREAD) : NONE_PAUSED;
-  const coachOpen = open.runs;
+  const coachOpen = open.waiting;
   const halfMade = agents.length ? await halfMadeTafs(me, records, new Set(agents), deps, open) : new Map<string, HalfMade>();
   // A card Coach waits on its person with (an approval, a sign-in, questions): in Needs you and its count, one per chat, so
   // Home never says "Nothing needs you." while Coach waits (docs/api.md, Coach waiting).
@@ -16062,7 +16063,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     // A row with no way in and no Discard for this reader says who can act on it (`note`), so the apps draw it under the name
     // and the row takes no tap: someone else's setup, or one known by its kept name for someone who can't manage its Cards.
     // A row whose starter can't be told (a read failed) says nothing.
-    const note = finish || mayDiscard ? undefined : half.kept ? w.home_setting_up_managers : half.theirs ? w.home_setting_up_theirs : undefined;
+    // One whose yes is given says that it's being made, to everybody who sees it, and beside its Discard.
+    const note = half.making ? w.home_setting_up_now : finish || mayDiscard ? undefined : half.kept ? w.home_setting_up_managers : half.theirs ? w.home_setting_up_theirs : undefined;
     return [{ name: half.name, kiff_agent: agent, color, ...(finish ? { finish } : {}), ...(mayDiscard ? {
       // No chat is left to end on a row known by its kept name: its confirm says only what a discard does there.
       discard: { cards: (cards.get(agent) ?? []).map((c) => c.id), words: { button: w.home_discard, title: w.home_discard_title, text: half.kept ? w.home_discard_text_kept : w.home_discard_text, yes: w.home_discard_yes, no: w.home_discard_no } },
@@ -16173,8 +16175,9 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
  * `own`: its starter is the person reading, so Home offers Discard (and Finish, with the chat). `kept`: shown by the name
  * tafs cloud kept alone, read when Coach's paused chats and the setup's unclaimed drafts were both read and neither names
  * it any more, so no one is its starter on record. `theirs`: a chat or draft names another member as its starter.
+ * `making`: its yes is given, and tafs cloud makes it without anybody (beingMade).
  */
-interface HalfMade { name: string; coach?: string; session?: string; own?: boolean; kept?: boolean; theirs?: boolean }
+interface HalfMade { name: string; coach?: string; session?: string; own?: boolean; kept?: boolean; theirs?: boolean; making?: true }
 
 /**
  * POST /v1/home/setting-up/{kiff_agent}/discard: a taf being set up, dropped by the person who started it (a Discard
@@ -16191,9 +16194,11 @@ async function discardHalfMade(event: HTTPEvent, me: KIFFIdentity, agent: string
   const coach = records.find((t) => t.job === SETUP_JOB && !t.removing);
   // A chat already ended here (kiff/agents keeps a run paused on its result PAUSED) is a discard already done.
   const paused = coach ? await agentsCall(() => coachPaused(deps, me.tenantID, coach.id)) : NONE_PAUSED;
-  let found: Run | undefined;
+  let found: Run | undefined, yes: string | undefined;
   for (const r of paused.runs) {
     if (!coach || r.agent !== coach.id || r.requester?.kind !== "member" || r.requester.id !== me.subject) continue;
+    const making = paused.making.get(r.id);
+    if (making?.agent === agent) [found, yes] = [r, making.draft];
     for (const q of r.requirements ?? []) {
       const card = q.input as { type?: string; taf?: { agent?: unknown; draft?: unknown; improves?: unknown } } | undefined;
       if (q.kind !== "card" || q.answered || card?.type !== "result" || !card.taf || card.taf.improves || card.taf.agent !== agent || typeof card.taf.draft !== "string") continue;
@@ -16237,6 +16242,12 @@ async function discardHalfMade(event: HTTPEvent, me: KIFFIdentity, agent: string
     console.log(JSON.stringify({ event: "half_made_discard", refused: "cards_in_force", tenant: me.tenantID, agent, cards: left.length }));
     throw new HTTPError(409, `${left.length} Card${left.length === 1 ? "" : "s"} still in force on this agent: revoke ${left.length === 1 ? "it" : "them"} first`, { code: "cards_in_force", cards: left.map((m) => m.id) });
   }
+  // Its yes is given: what makes the taf is held first, so none is made behind the discard. One that's being made this minute
+  // is waited for, and asked again.
+  for (let i = 0; yes && deps.coach && !(await deps.coach.once(approvedMadeKey(me.tenantID, yes), new Date(nowOf(deps).getTime() + HANDOVER_HELD_MS))); i++) {
+    if (i >= DISCARD_REREADS) throw new HTTPError(503, "this taf is being made right now: discard it again in a minute", { code: "being_made" });
+    await wait(DISCARD_REREAD_MS);
+  }
   // A run that already moved on is a chat that no longer waits: that's done too. One kiff/agents can't cancel (paused on its
   // result card) is kept as ended here (endCoachRun).
   if (found && coach) await endCoachRun(deps, me.tenantID, coach.id, found, deps.now?.() ?? new Date(), member(me)).catch((err) => agentsCall(() => Promise.reject(err)));
@@ -16260,7 +16271,7 @@ async function setAsideCoach(event: HTTPEvent, me: KIFFIdentity, session: string
   const records = await deps.tafs.list(me.tenantID);
   const coach = records.find((t) => t.job === SETUP_JOB && !t.removing);
   const now = deps.now?.() ?? new Date();
-  const runs = coach ? waitingRuns((await agentsCall(() => coachPaused(deps, me.tenantID, coach.id))).runs, coach.id, me.subject, now)
+  const runs = coach ? waitingRuns((await agentsCall(() => coachPaused(deps, me.tenantID, coach.id))).waiting, coach.id, me.subject, now)
     .filter((r) => session === undefined || r.session === session) : [];
   if (session !== undefined && !runs.length) {
     // The same chat set aside again (a phone resends a POST on a dropped connection): done, marked already.
@@ -16352,13 +16363,45 @@ async function retryKeptEnds(deps: Deps, tenant: string, coach: string, runs: Ru
 }
 
 /** No paused runs to read, and a list that couldn't be read: an empty one that isn't whole. */
-const NONE_PAUSED: PausedRuns = { runs: [], whole: true };
-const UNREAD: PausedRuns = { runs: [], whole: false };
+const NONE_PAUSED: CoachPaused = { runs: [], whole: true, making: new Map(), waiting: [] };
+const UNREAD: CoachPaused = { runs: [], whole: false, making: new Map(), waiting: [] };
 
-/** Coach's paused runs in the account, without those ended here. */
-async function coachPaused(deps: Deps, tenant: string, coach: string): Promise<PausedRuns> {
-  const { runs, whole } = await deps.agents.pausedRuns(tenant);
-  return { runs: await notEndedHere(deps, tenant, runs.filter((r) => r.agent === coach)), whole };
+/** A taf whose yes is given and that isn't made yet: its draft, and its agent once KIFF has told it. */
+interface Making { draft: string; name: string; agent?: string }
+/** Coach's paused runs: `making`, by run, those whose yes is given and whose taf is being made; `waiting`, the ones that do wait on somebody. */
+interface CoachPaused extends PausedRuns { making: Map<string, Making>; waiting: Run[] }
+
+/** Coach's paused runs in the account, without those ended here. `read`: the account's paused runs, where they're read already. */
+async function coachPaused(deps: Deps, tenant: string, coach: string, read?: PausedRuns): Promise<CoachPaused> {
+  const { runs: all, whole } = read ?? await deps.agents.pausedRuns(tenant);
+  const runs = await notEndedHere(deps, tenant, all.filter((r) => r.agent === coach));
+  const making = await beingMade(deps, tenant, runs);
+  return { runs, whole, making, waiting: runs.filter((r) => !making.has(r.id)) };
+}
+
+/**
+ * Where it's kept that the yes to a draft's whole card came in, by KIFF's word or by the app that gave it. For as long as KIFF
+ * tells that yes and no longer: after it the chat waits again, and reading it says that the yes came to nothing (yesUnderWay).
+ */
+const approvedYesKey = (tenant: string, draft: string) => `${tenant}#approved-yes#${draft}`;
+async function keepYes(deps: Deps, tenant: string, draft: string, at: Date, agent?: string): Promise<void> {
+  const key = approvedYesKey(tenant, draft), until = new Date(at.getTime() + YES_TOLD_MS);
+  // The app's word never takes the place of KIFF's, which names the agent.
+  await (agent ? deps.coach?.put(key, { agent }, until) : deps.coach?.putAt(key, {}, until, 0))?.catch(() => undefined);
+}
+
+/** The runs whose every open card holds its taf whole and has its yes, with the taf each is making. A mark that can't be read leaves its chat waiting. */
+async function beingMade(deps: Deps, tenant: string, runs: Run[]): Promise<Map<string, Making>> {
+  const out = new Map<string, Making>(), now = nowOf(deps);
+  await Promise.all(runs.map(async (r) => {
+    const cards = waitingCards(r, now);
+    if (!deps.coach || !cards.length || cards.some((c) => !c.whole || !c.draft)) return;
+    const yes = await Promise.all(cards.map((c) => deps.coach!.get(approvedYesKey(tenant, c.draft!)).catch(() => undefined))) as Array<{ agent?: string } | undefined>;
+    if (yes.some((y) => !y)) return;
+    const { draft, id } = cards[0]!, shown = r.requirements?.map((q) => q.input as { id?: unknown; taf?: { name?: unknown } }).find((c) => c?.id === id);
+    out.set(r.id, { draft: draft!, name: typeof shown?.taf?.name === "string" ? shown.taf.name.trim() : "", ...(yes[0]!.agent ? { agent: yes[0]!.agent } : {}) });
+  }));
+  return out;
 }
 
 /** Coach's paused runs, less those tafs cloud already ended (endCoachRun) that still wait on the same cards. */
@@ -16465,7 +16508,7 @@ async function brief(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // Coach's chats that wait on this person, counted as Needs you counts them (its `coach` part), so the brief says what
   // that part of the number is: a read that fails counts none, and never stops the brief.
   const coachWaiting = coach && !label
-    ? coachWaitingOf(await notEndedHere(deps, me.tenantID, (await paused).runs), coach.id, me.subject, now).length
+    ? coachWaitingOf((await coachPaused(deps, me.tenantID, coach.id, await paused)).waiting, coach.id, me.subject, now).length
     : 0;
   const b = buildBrief({
     now, timeZone: me.timeZone ?? "UTC", decisions, cases: [], later, tafs, rest, coachWaiting, ranOut: cansOf(event).includes(RAN_OUT_CAN) ? over.length : 0, ...(label ? { label } : {}),
@@ -16678,7 +16721,7 @@ const HALF_MADE_KEPT_MS = 180 * 24 * 3600_000;
  * it). Reading that chat again hands it over (handOverShown). One read of the account's paused runs; a read that
  * fails finds none, and the agent shows as before. The chat to finish it in is given only to the person who started it.
  */
-async function halfMadeTafs(me: KIFFIdentity, records: Taf[], agents: Set<string>, deps: Deps, open?: PausedRuns): Promise<Map<string, HalfMade>> {
+async function halfMadeTafs(me: KIFFIdentity, records: Taf[], agents: Set<string>, deps: Deps, open?: CoachPaused): Promise<Map<string, HalfMade>> {
   const tenant = me.tenantID;
   const out = new Map<string, HalfMade>();
   const coach = records.find((t) => t.job === SETUP_JOB && !t.removing);
@@ -16689,6 +16732,12 @@ async function halfMadeTafs(me: KIFFIdentity, records: Taf[], agents: Set<string
   let read = paused.whole;
   for (const r of paused.runs) {
     if (!coach || r.agent !== coach.id) continue;
+    // KIFF told the yes of this one, so its agent is KIFF's word and no proof is asked: it's being made, its key claimed or not.
+    const made = paused.making.get(r.id);
+    if (made?.agent && made.name && agents.has(made.agent)) {
+      named.add(made.agent);
+      out.set(made.agent, { name: made.name, making: true, ...(r.requester?.kind !== "member" ? {} : r.requester.id === me.subject ? { own: true } : { theirs: true }) });
+    }
     for (const q of r.requirements ?? []) {
       const card = q.input as { type?: string; taf?: { agent?: unknown; name?: unknown; draft?: unknown; improves?: unknown } } | undefined;
       if (q.kind !== "card" || q.answered || card?.type !== "result" || !card.taf || card.taf.improves) continue;
@@ -16723,7 +16772,8 @@ async function halfMadeTafs(me: KIFFIdentity, records: Taf[], agents: Set<string
     if (!shown) continue;
     named.add(d.agent_id);
     const theirs = d.requester?.kind === "member" && d.requester.id !== me.subject;
-    out.set(d.agent_id, { name: shown, ...(own ? { own } : theirs ? { theirs } : {}) });
+    const making = [...paused.making.values()].some((m) => m.draft === d.draft_id);
+    out.set(d.agent_id, { name: shown, ...(making ? { making: true as const } : {}), ...(own ? { own } : theirs ? { theirs } : {}) });
   }
   if (!deps.coach) return out;
   const store = deps.coach;
@@ -20116,6 +20166,7 @@ const approvedMadeKey = (tenant: string, draft: string) => `${tenant}#approved-m
  */
 async function makeApproved(tenant: string, coach: string, r: Run, at: CardAt, card: WholeCard, draft: string, approved: ApprovedDraft, events: SessionEvent[], tafs: Taf[], deps: Deps, waits: boolean): Promise<"already" | "made" | "sent_back"> {
   const store = deps.coach!, held = approvedMadeKey(tenant, draft), now = nowOf(deps);
+  await keepYes(deps, tenant, draft, approved.at ? new Date(approved.at) : now, approved.agent);
   if (!(await store.once(held, new Date(now.getTime() + HANDOVER_HELD_MS)))) {
     if ((await store.get(held) as { outcome?: unknown } | undefined)?.outcome) return "already";
     throw new Error("an earlier word of this yes is still being finished");

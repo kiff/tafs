@@ -446,6 +446,7 @@ export const de: Words = {
   home_discard_yes: "Verwerfen",
   home_discard_no: "Behalten",
   home_setting_up_theirs: "Jemand anderes richtet das ein. Nur diese Person kann es abschließen oder verwerfen.",
+  home_setting_up_now: "Wird gerade eingerichtet.",
   home_setting_up_managers: "Nur wer ihre Cards verwalten darf, kann sie verwerfen.",
   home_discard_text_kept: "Ihre Card wird widerrufen. Nichts läuft.",
   home_needs_you_none: "Nichts braucht dich.",

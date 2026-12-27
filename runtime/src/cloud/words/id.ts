@@ -439,6 +439,7 @@ export const id: Words = {
   home_discard_yes: "Buang",
   home_discard_no: "Simpan",
   home_setting_up_theirs: "Orang lain sedang mengatur ini. Hanya dia yang dapat menyelesaikan atau membuangnya.",
+  home_setting_up_now: "Sedang diatur.",
   home_setting_up_managers: "Hanya orang yang dapat mengelola Card-nya yang dapat membuangnya.",
   home_discard_text_kept: "Card-nya dicabut. Tidak ada yang berjalan.",
   home_needs_you_none: "Tidak ada yang menunggu Anda.",

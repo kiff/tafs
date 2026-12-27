@@ -49,6 +49,7 @@ export const ca: Partial<Words> = {
   home_discard_yes: "Descarta",
   home_discard_no: "Conserva-ho",
   home_setting_up_theirs: "Una altra persona ho està configurant. Només ella ho pot acabar o descartar.",
+  home_setting_up_now: "S'està configurant.",
   home_setting_up_managers: "Només qui pot gestionar els seus Cards ho pot descartar.",
   home_discard_text_kept: "El seu Card es revoca. No s'executa res.",
   home_needs_you_none: "Res no et necessita.",

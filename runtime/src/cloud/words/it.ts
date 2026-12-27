@@ -446,6 +446,7 @@ export const it: Words = {
   home_discard_yes: "Scarta",
   home_discard_no: "Tienila",
   home_setting_up_theirs: "Un'altra persona sta facendo questa configurazione. Solo quella persona può completarla o scartarla.",
+  home_setting_up_now: "Configurazione in corso.",
   home_setting_up_managers: "Solo chi può gestire le sue Card può scartarla.",
   home_discard_text_kept: "La sua Card viene revocata. Non viene eseguito nulla.",
   home_needs_you_none: "Niente ti aspetta.",

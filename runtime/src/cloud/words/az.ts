@@ -49,6 +49,7 @@ export const az: Partial<Words> = {
   home_discard_yes: "Ləğv edin",
   home_discard_no: "Saxlayın",
   home_setting_up_theirs: "Bunu başqası qurur. Yalnız o bitirə və ya ləğv edə bilər.",
+  home_setting_up_now: "Qurulur.",
   home_setting_up_managers: "Onu yalnız Card-larını idarə edə bilən biri ləğv edə bilər.",
   home_discard_text_kept: "Onun Card-ı geri götürülür. Heç nə işləmir.",
   home_needs_you_none: "Sizə heç nə lazım deyil.",

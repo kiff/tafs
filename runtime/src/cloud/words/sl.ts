@@ -439,6 +439,7 @@ export const sl: Words = {
   home_discard_yes: "Zavrzi",
   home_discard_no: "Obdrži",
   home_setting_up_theirs: "To nastavlja nekdo drug. Samo ta oseba lahko to dokonča ali zavrže.",
+  home_setting_up_now: "Se nastavlja.",
   home_setting_up_managers: "Zavreči ga lahko le nekdo, ki sme upravljati njegove Card.",
   home_discard_text_kept: "Njegov Card se odvzame. Nič ne teče.",
   home_needs_you_none: "Nihče ne čaka na vas.",

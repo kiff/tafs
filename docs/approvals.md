@@ -524,6 +524,10 @@ planque with that key, and planque connects what KIFF says was approved. No taf 
 
 A yes that made nothing leaves its name in the list for its Discard, since its key may be claimed by then.
 
+**Nobody is waited for meanwhile.** From the first word of such a yes, KIFF's or the app's own report, the chat leaves Needs
+you and the brief, and the taf's row on Home says that it's being set up, also once its key is claimed. tafs cloud keeps that
+the yes came (`approvedYesKey`: the draft, and its agent once KIFF has named it) for the day KIFF tells it, and no longer.
+
 ## Alerts while tafs is closed
 
 KIFF tells tafs cloud when a call is held, and tafs cloud tells the account's phones

@@ -439,6 +439,7 @@ export const zhHant: Words = {
   home_discard_yes: "捨棄",
   home_discard_no: "保留",
   home_setting_up_theirs: "其他人正在設定此項目。只有對方能完成或捨棄。",
+  home_setting_up_now: "正在設定。",
   home_setting_up_managers: "只有能管理其 Card 的人才能捨棄。",
   home_discard_text_kept: "它的 Card 會被撤銷。不會執行任何內容。",
   home_needs_you_none: "沒有等您處理的項目。",

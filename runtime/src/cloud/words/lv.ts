@@ -439,6 +439,7 @@ export const lv: Words = {
   home_discard_yes: "Atmest",
   home_discard_no: "Paturēt",
   home_setting_up_theirs: "To iestata kāds cits. Tikai šī persona var to pabeigt vai atmest.",
+  home_setting_up_now: "Notiek iestatīšana.",
   home_setting_up_managers: "To var atmest tikai tas, kurš drīkst pārvaldīt tā Card.",
   home_discard_text_kept: "Tā Card tiek atsaukta. Nekas nedarbojas.",
   home_needs_you_none: "Neviens tevi negaida.",

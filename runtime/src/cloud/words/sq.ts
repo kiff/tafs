@@ -49,6 +49,7 @@ export const sq: Partial<Words> = {
   home_discard_yes: "Hiqe",
   home_discard_no: "Mbaje",
   home_setting_up_theirs: "Këtë po e konfiguron dikush tjetër. Vetëm ai mund ta përfundojë ose ta heqë.",
+  home_setting_up_now: "Po konfigurohet.",
   home_setting_up_managers: "Vetëm dikush që mund të menaxhojë Card-et e tij mund ta heqë.",
   home_discard_text_kept: "Card-i i tij revokohet. Asgjë nuk ekzekutohet.",
   home_needs_you_none: "Asgjë nuk ka nevojë për ju.",

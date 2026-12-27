@@ -439,6 +439,7 @@ export const et: Words = {
   home_discard_yes: "Loobu",
   home_discard_no: "Jäta alles",
   home_setting_up_theirs: "Seda seadistab keegi teine. Ainult tema saab selle lõpetada või sellest loobuda.",
+  home_setting_up_now: "Seda seadistatakse praegu.",
   home_setting_up_managers: "Sellest saab loobuda ainult see, kes saab selle Carde hallata.",
   home_discard_text_kept: "Selle Card tühistatakse. Midagi ei tööta.",
   home_needs_you_none: "Keegi ei vaja sind.",

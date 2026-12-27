@@ -447,6 +447,7 @@ export const ja: Words = {
   home_discard_yes: "破棄",
   home_discard_no: "残す",
   home_setting_up_theirs: "別の人がセットアップ中です。完了または破棄できるのはその人だけです。",
+  home_setting_up_now: "セットアップ中です。",
   home_setting_up_managers: "破棄できるのは、そのCardを管理できる人だけです。",
   home_discard_text_kept: "Cardは取り消されます。何も実行されません。",
   home_needs_you_none: "確認が必要なものはありません。",

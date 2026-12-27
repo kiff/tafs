@@ -49,6 +49,7 @@ export const tk: Partial<Words> = {
   home_discard_yes: "Taşla",
   home_discard_no: "Galdyr",
   home_setting_up_theirs: "Muny başga biri gurnaýar. Ony diňe şol tamamlap ýa-da taşlap biler.",
+  home_setting_up_now: "Gurnalýar.",
   home_setting_up_managers: "Ony diňe onuň Card-laryny dolandyryp bilýän biri taşlap biler.",
   home_discard_text_kept: "Onuň Card-y yzyna alynýar. Hiç zat işlemeýär.",
   home_needs_you_none: "Size garaşýan hiç zat ýok.",

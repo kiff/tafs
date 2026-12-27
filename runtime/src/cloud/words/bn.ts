@@ -48,6 +48,7 @@ export const bn: Partial<Words> = {
   home_discard_yes: "বাতিল করুন",
   home_discard_no: "রেখে দিন",
   home_setting_up_theirs: "অন্য কেউ এটি সেট আপ করছেন। শুধু তিনিই এটি শেষ বা বাতিল করতে পারেন।",
+  home_setting_up_now: "এটি সেট আপ হচ্ছে।",
   home_setting_up_managers: "এর Card পরিচালনা করতে পারেন এমন কেউই শুধু এটি বাতিল করতে পারেন।",
   home_discard_text_kept: "এর Card প্রত্যাহার করা হয়। কিছুই চলে না।",
   home_needs_you_none: "কিছুই আপনার অপেক্ষায় নেই।",

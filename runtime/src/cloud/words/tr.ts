@@ -439,6 +439,7 @@ export const tr: Words = {
   home_discard_yes: "Vazgeç",
   home_discard_no: "Tut",
   home_setting_up_theirs: "Bu kurulumu başka biri yapıyor. Yalnızca o kişi bitirebilir ya da ondan vazgeçebilir.",
+  home_setting_up_now: "Kuruluyor.",
   home_setting_up_managers: "Yalnızca Card'larını yönetebilen biri bundan vazgeçebilir.",
   home_discard_text_kept: "Card'ı iptal edilir. Hiçbir şey çalışmaz.",
   home_needs_you_none: "Sizi bekleyen yok.",

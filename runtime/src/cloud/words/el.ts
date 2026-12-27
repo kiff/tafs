@@ -48,6 +48,7 @@ export const el: Partial<Words> = {
   home_discard_yes: "Απόρριψη",
   home_discard_no: "Κράτησέ το",
   home_setting_up_theirs: "Κάποιος άλλος το ρυθμίζει. Μόνο αυτός μπορεί να το ολοκληρώσει ή να το απορρίψει.",
+  home_setting_up_now: "Ρυθμίζεται τώρα.",
   home_setting_up_managers: "Μόνο όποιος μπορεί να διαχειρίζεται τις Cards του μπορεί να το απορρίψει.",
   home_discard_text_kept: "Η Card του ανακαλείται. Τίποτα δεν εκτελείται.",
   home_needs_you_none: "Τίποτα δεν σε χρειάζεται.",

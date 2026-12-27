@@ -48,6 +48,7 @@ export const hi: Partial<Words> = {
   home_discard_yes: "छोड़ें",
   home_discard_no: "रखें",
   home_setting_up_theirs: "कोई और इसे सेट कर रहा है। सिर्फ़ वही इसे पूरा कर सकता है या छोड़ सकता है।",
+  home_setting_up_now: "इसे सेट किया जा रहा है।",
   home_setting_up_managers: "सिर्फ़ वही इसे छोड़ सकता है जो इसके Card संभाल सकता है।",
   home_discard_text_kept: "इसका Card वापस ले लिया जाता है। कुछ नहीं चलता।",
   home_needs_you_none: "किसी को आपकी ज़रूरत नहीं है।",

@@ -439,6 +439,7 @@ export const hr: Words = {
   home_discard_yes: "Odbacite",
   home_discard_no: "Zadržite",
   home_setting_up_theirs: "Ovo postavlja netko drugi. Samo ta osoba može to dovršiti ili odbaciti.",
+  home_setting_up_now: "Upravo se postavlja.",
   home_setting_up_managers: "Odbaciti ga može samo netko tko smije upravljati njegovim Cardovima.",
   home_discard_text_kept: "Njegov Card se opoziva. Ništa ne radi.",
   home_needs_you_none: "Ništa vas ne čeka.",

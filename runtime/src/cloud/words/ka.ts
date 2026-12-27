@@ -48,6 +48,7 @@ export const ka: Partial<Words> = {
   home_discard_yes: "გაუქმება",
   home_discard_no: "დატოვება",
   home_setting_up_theirs: "ამას სხვა ამზადებს. მხოლოდ მას შეუძლია მისი დასრულება ან გაუქმება.",
+  home_setting_up_now: "მზადდება.",
   home_setting_up_managers: "მისი გაუქმება მხოლოდ მას შეუძლია, ვისაც მისი Card-ების მართვა შეუძლია.",
   home_discard_text_kept: "მისი Card უქმდება. არაფერი ეშვება.",
   home_needs_you_none: "არაფერი გელოდებათ.",

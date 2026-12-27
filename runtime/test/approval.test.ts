@@ -7178,6 +7178,16 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
     expect(j.answers()).toBe(1);
   });
 
+  it("for a change of a taf at work too, whose row is gone from Home with the chat never opened again", async () => {
+    const j = await setup();
+    j.w.tafs.held.set("t_acme#taf-c1ea0000000000000000", { id: "taf-c1ea0000000000000000", name: "Cleaning", job: "custom", kiffAgent: "cleaning-x", nameClaim: "cl", created: "2026-10-15T09:00:00Z" });
+    await j.read();
+    expect(await j.waiting()).toHaveLength(1);
+    expect(await j.yes()).toEqual(TAKEN);
+    expect(j.w.told()?.answer).toBe("approved");
+    expect(await j.waiting()).toEqual([]);
+  });
+
   it("not for a version that no card drew, nor one that nobody was shown", async () => {
     const moved = await setup();
     await moved.read();
@@ -7279,6 +7289,26 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
       expect((await j.w.call("POST", ASK, { draft: "drf_items", shown_draft: "v1", can: ["signs"] })).body).toMatchObject({ outcome: "answered", answer: expect.stringMatching(/^already approved: /) });
       expect(j.answers()).toBe(0);
       expect(j.w.agents.calls.filter((c) => c.startsWith("answerResult "))).toEqual([]);
+    });
+
+    it("no longer waits for its person once the app reported their yes, and that report never takes the place of KIFF's word", async () => {
+      const j = await setup(WHOLE);
+      await j.read();
+      const asked = await j.w.call("POST", ASK, { draft: "drf_items", shown_draft: "v1", can: ["signs"] });
+      issue(j);
+      expect(await j.waiting()).toHaveLength(1);
+      const report = () => j.w.call("POST", `${ASK}/${(asked.body.ask as { id: string }).id}`, { result: "confirmed" }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
+      await report();
+      expect(await j.waiting()).toEqual([]);
+      const mark = "t_acme#approved-yes#drf_items";
+      expect(await j.w.coach.get(mark)).toEqual({});
+      const other = await setup(WHOLE);
+      await other.read();
+      await other.w.coach.put(mark, { agent: "cleaning-x" }, new Date(NOW.getTime() + 3600_000));
+      const again = await other.w.call("POST", ASK, { draft: "drf_items", shown_draft: "v1", can: ["signs"] });
+      issue(other);
+      await other.w.call("POST", `${ASK}/${(again.body.ask as { id: string }).id}`, { result: "confirmed" }, { "kiff-device-signature": "t=2026-10-16T12:00:30Z,v1=sig" });
+      expect(await other.w.coach.get(mark)).toEqual({ agent: "cleaning-x" });
     });
 
     it("is drawn approved from the yes on, with nothing to press, and a read of it tells Coach nothing", async () => {

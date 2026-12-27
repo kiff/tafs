@@ -48,6 +48,7 @@ export const mn: Partial<Words> = {
   home_discard_yes: "Хаях",
   home_discard_no: "Үлдээх",
   home_setting_up_theirs: "Үүнийг өөр хүн тохируулж байна. Зөвхөн тэр дуусгах эсвэл хаях боломжтой.",
+  home_setting_up_now: "Тохируулж байна.",
   home_setting_up_managers: "Үүнийг зөвхөн түүний Card-уудыг удирдаж чадах хүн хаяж болно.",
   home_discard_text_kept: "Түүний Card цуцлагдана. Юу ч ажиллахгүй.",
   home_needs_you_none: "Таныг юу ч хүлээгээгүй байна.",

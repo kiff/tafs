@@ -439,6 +439,7 @@ export const sk: Words = {
   home_discard_yes: "Zahodiť",
   home_discard_no: "Ponechať",
   home_setting_up_theirs: "Toto nastavuje niekto iný. Dokončiť alebo zahodiť to môže len ten, kto to nastavuje.",
+  home_setting_up_now: "Práve sa nastavuje.",
   home_setting_up_managers: "Zahodiť ho môže len ten, kto smie spravovať jeho Cardy.",
   home_discard_text_kept: "Jeho Card sa odvolá. Nič nebeží.",
   home_needs_you_none: "Nikto na vás nečaká.",
