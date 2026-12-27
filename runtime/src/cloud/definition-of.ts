@@ -31,19 +31,22 @@ export function jobOf(taf: Pick<Taf, "name" | "job" | "summary" | "work" | "disc
 /**
  * A taf's disclosure with more of it, only ever wider (#572): per tool, the newer fields
  * in their order, then the earlier ones not named again. An earlier field is never dropped: when the
- * two are over DISCLOSE_MAX.fields, the newer ones that are new are left out first.
+ * two are over DISCLOSE_MAX.fields, the newer ones that are new are left out first. A field is in one place: where the
+ * newer names it, so a subject that an earlier version put the line before is left as written from the next one.
  */
 export function withDisclose(base: Job["disclose"], more: Job["disclose"]): Job["disclose"] {
   if (!more?.length) return base;
   // A tool's credit: false stays, whichever named it: evidence never gains the credit line.
-  const by = new Map((base ?? []).map((d) => [d.tool, { fields: [...d.fields], credit: d.credit }] as const));
+  const by = new Map((base ?? []).map((d) => [d.tool, { fields: [...d.fields], fallback: [...(d.fallback ?? [])], credit: d.credit }] as const));
   for (const m of more) {
     const was = by.get(m.tool);
-    const earlier = was?.fields ?? [];
+    const earlier = (was?.fields ?? []).filter((f) => !m.fallback?.includes(f));
     const named = [...new Set(m.fields)];
     const added = named.filter((f) => !earlier.includes(f)).slice(0, Math.max(0, DISCLOSE_MAX.fields - earlier.length));
     const newer = named.filter((f) => earlier.includes(f) || added.includes(f));
-    by.set(m.tool, { fields: [...newer, ...earlier.filter((f) => !newer.includes(f))], credit: was?.credit === false || m.credit === false ? false : undefined });
+    const fields = [...newer, ...earlier.filter((f) => !newer.includes(f))];
+    const fallback = [...new Set([...(m.fallback ?? []), ...(was?.fallback ?? [])])].filter((f) => !fields.includes(f)).slice(0, DISCLOSE_MAX.fields);
+    by.set(m.tool, { fields, fallback, credit: was?.credit === false || m.credit === false ? false : undefined });
   }
-  return [...by].map(([tool, d]) => ({ tool, fields: d.fields, ...(d.credit === false ? { credit: false as const } : {}) }));
+  return [...by].map(([tool, d]) => ({ tool, fields: d.fields, ...(d.fallback.length ? { fallback: d.fallback } : {}), ...(d.credit === false ? { credit: false as const } : {}) }));
 }

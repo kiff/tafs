@@ -1672,7 +1672,9 @@ refuses, so any field goes there but one that can't hold words, by what the sign
 call acts on (the charge to refund), its amount, a number, a yes or no, a choice from a list, and what planque
 read so in the operation's schema (`wordless_fields`). Written there, the
 line would fail the taf's first call, after its person said yes. An improvement answers only for what it names
-itself. A connection approved before this has no fields noted until its next Approve, and one by a sign-in has
+itself. A mail's subject, or another title, is named apart, in `fallback`: it's left as its person approved it, and
+takes the line only when a call has none of the other fields. An improvement that names it there moves it out of a
+taf's earlier `fields`. A connection approved before this has no fields noted until its next Approve, and one by a sign-in has
 none, since its profile says which tools send and not where their words go.
 
 A taf hands setting changes to Coach (gap 15): a connection or its key, its Card, tools or schedule.
