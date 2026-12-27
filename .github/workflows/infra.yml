@@ -44,7 +44,8 @@ jobs:
       - name: The code the main function runs now
         run: |
           set -euo pipefail
-          fn=$(sed -n 's/^FN=//p' infra/aws.sh)
+          # Production's own name: aws.sh's $S is the test stack's ending, and empty here.
+          fn=$(sed -n 's/^FN=\([a-z-]*\).*/\1/p' infra/aws.sh)
           curl -sfL "$(aws lambda get-function --function-name "$fn" --query Code.Location --output text)" -o live.zip
           unzip -p live.zip commit > live.commit 2>/dev/null && echo "it runs $(cat live.commit)" || echo "its code names no commit"
       - name: infra/aws.sh
