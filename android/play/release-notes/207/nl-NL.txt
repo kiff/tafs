@@ -1,4 +1,4 @@
 Nieuw:
 • Een bericht dat je schrijft terwijl een taf aan het werk is, blijft in de chat tot het gelezen is.
-• Na een proef toont Installeren de Kaart die je ja ondertekent.
+• Na een proef toont Installeren de Card die je ja ondertekent.
 • Een versie die iets weghaalt, zegt wat verdwijnt en wat blijft.

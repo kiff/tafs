@@ -1,4 +1,4 @@
 Novidades:
 • Uma mensagem que escreve enquanto um taf trabalha fica no chat até ser lida.
-• Depois de um teste, Instalar mostra o Cartão que o seu sim assina.
+• Depois de um teste, Instalar mostra o Card que o seu sim assina.
 • Uma versão que retira algo diz o que sai e o que fica.
