@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { LANGUAGES, withLanguage, withZone, wordsIn } from "../src/cloud/words/index.js";
 import { describe, expect, it, vi } from "vitest";
-import { COACH_CARDS, COACH_LINES, COACH_LISTED, COACH_TOOL_GROUPS, COACH_WITH_JOB, coachCardHeld, coachCardsDraft, coachFirstConsent, coachListed, coachToolsStep, GO_ON, keys as coachKeys, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
+import { COACH_CARDS, COACH_LINES, COACH_LISTED, COACH_TOOL_GROUPS, COACH_WITH_JOB, coachCardHeld, coachCardsDraft, coachFirstConsent, coachListed, coachToolsPlan, coachToolsStep, GO_ON, keys as coachKeys, listed, OP_ARG, PAGE_TOOLS, SESSION_ARG, TASK_KEPT_MS, TOOLS } from "../src/cloud/coach.js";
 import { startDrive } from "../src/cloud/drive.js";
 import { AgentsError } from "../src/cloud/agents.js";
 import { coachTool, knobCardOf, GO_ON_TURNS, GO_ON_WINDOW_MS, handle, NOTE_LEASE_MS, noteClaim, OFFERING_UNREADABLE, type Taf, forCoach, withNothingToBuy, COACH_ITEM_KEYS, COACH_WORD_KEYS, priced } from "../src/cloud/handler.js";
@@ -64,6 +64,49 @@ describe("KIFF's list of Coach's own tools (kiff/cloud's contract/coach.json)", 
     expect(coachFirstConsent([at("tafs_state"), at("taf_run", "https://old.tafs.test/v1/mcp")], mcp)).toBe(false);
     // A vendor's tool at another address, off the control server, isn't one of Coach's: it changes nothing.
     expect(coachFirstConsent([at("tafs_state"), { name: "web_read", url: "https://vendor.test/mcp", mode: "sealed" }], mcp)).toBe(true);
+  });
+
+  it("connects a tool again for any argument KIFF keeps it without, one inside another too, and for no word of it", () => {
+    const mcp = "https://tafs.test/v1/mcp";
+    type Schema = { properties?: Record<string, Schema>; items?: Schema; description?: string };
+    const kept = (t: (typeof TOOLS)[number]) => structuredClone(listed(t).inputSchema) as Schema;
+    const plan = (change?: string, schema?: unknown) => coachToolsPlan(TOOLS.map((t) => ({ name: t.name, url: mcp, control: true, input_schema: t.name === change ? schema : kept(t) })), mcp).replace;
+    expect(plan()).toEqual([]);
+    /** Each object of a schema that names arguments, however deep. */
+    const levels = (s: Schema): Array<Record<string, Schema>> => [
+      ...(s.properties ? [s.properties, ...Object.values(s.properties).flatMap(levels)] : []), ...(s.items ? levels(s.items) : [])];
+    let inside = 0;
+    for (const t of TOOLS) {
+      for (const [i, level] of levels(kept(t)).entries()) {
+        for (const name of Object.keys(level)) {
+          const old = kept(t);
+          delete levels(old)[i]![name];
+          expect(plan(t.name, old), `${t.name} without ${name}`).toEqual([t.name]);
+          if (i) inside++;
+        }
+      }
+      // Its words alone, and an argument it no longer takes, are no reason: off KIFF's list its person would be asked for them.
+      const other = kept(t);
+      for (const level of levels(other)) for (const p of Object.values(level)) p.description = "Said another way.";
+      other.properties!.gone_since = {};
+      expect(plan(t.name, other), t.name).toEqual([]);
+      expect(plan(t.name, { type: "object" }), t.name).toEqual([t.name]);
+      expect(plan(t.name, undefined), t.name).toEqual([]);
+    }
+    // The tools do take arguments inside others, so the line above tried some.
+    expect(inside).toBeGreaterThan(0);
+    // None takes a list of them today: one that comes to is no different.
+    const task = TOOLS.find((t) => t.name === "taf_task")!, before = kept(task);
+    task.properties.rows = { type: "array", items: { type: "object", properties: { id: { type: "string" }, note: { type: "string" } } } };
+    try {
+      const old = kept(task);
+      expect(plan("taf_task", old)).toEqual([]);
+      delete old.properties!.rows!.items!.properties!.note;
+      expect(plan("taf_task", old)).toEqual(["taf_task"]);
+      expect(plan("taf_task", before)).toEqual(["taf_task"]);
+    } finally {
+      delete task.properties.rows;
+    }
   });
 
   it("drafts no ceiling on any of Coach's Cards, and counts a Card in force given by its own terms", () => {
