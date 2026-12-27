@@ -136,6 +136,11 @@ describe("the Infra workflow", () => {
     expect(workflow).toContain("infra/aws.sh live.zip");
     expect(workflow).not.toMatch(/npm (ci|run)/);
   });
+  it("reads production's function by its own name out of infra/aws.sh, as a shell reads it", () => {
+    const line = workflow.split("\n").map((l) => l.trim()).find((l) => l.startsWith("fn=$("));
+    const said = execFileSync("bash", ["-euo", "pipefail", "-c", `${line}\nprintf %s "$fn"`], { cwd: new URL("../..", import.meta.url), encoding: "utf8" });
+    expect(said).toBe("tafs-cloud");
+  });
   it("adds a function's permission only when it's missing, so a missing one is a person's run", () => {
     const script = readFileSync(new URL("../../infra/aws.sh", import.meta.url), "utf8");
     const adds = script.split("\n").filter((l) => l.includes("aws lambda add-permission"));
