@@ -12226,20 +12226,23 @@ async function draftReady(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: numbe
   const now = (deps.now ?? (() => new Date()))();
   const draft = read ?? await draftInfo(bearer(event), draftID, deps.fetch, deps.kiffBase, now);
   if (draft?.status !== "draft") return draftID;
-  const headed = headedByItsTaf(taf, n, draft);
-  if (headed && !draft.made?.missing.length) return draftID;
+  const heading = headingOf(taf, n, draft);
+  const whole = !draft.made?.missing.length;
+  if (heading === "own" && whole) return draftID;
   const why = draft.made ? whyNotTheirs(me, taf, n, draft) : undefined;
   if (why) {
     console.log(JSON.stringify({ event: "version_card_unfinished", taf: taf.id, n, why }));
     throw notTheirsToSay(event, n, why);
   }
-  if (!headed) {
-    // Made again once KIFF has the name, for KIFF heads a draft as it's made. One that still names another isn't drawn.
-    if (again || !(await tellName(bearer(event), me, taf, deps))) throw namesAnother(event, taf, n);
-    return draftAgain(event, me, taf, n, draft.replacedBy ?? draftID, deps);
+  if (heading !== "own") {
+    // Made again once KIFF has the name, for KIFF heads a draft as it's made. One that still names another isn't drawn. Nor is
+    // one that names none, for a computer: its phone draws the card alone, where the phone's own page of the taf names it.
+    if (!again && await tellName(bearer(event), me, taf, deps)) return draftAgain(event, me, taf, n, draft.replacedBy ?? draftID, deps);
+    if (heading === "another") throw namesAnother(event, taf, n);
+    if (!approves(me)) throw namesNone(event, taf, n);
   }
   // Only a session that approves says whose idea each rule was. Any other hands the draft back as it stands.
-  if (!approves(me)) return draftID;
+  if (whole || !approves(me)) return draftID;
   const { by: _by, ...given } = taf.agreedBy![String(n)]!;
   const { draft: done } = await draftFinished(draft, draft.replacedBy ?? draftID, given, checkContext(event, me, deps));
   if (!done.made?.missing.length) return draftID;
@@ -12351,7 +12354,7 @@ async function readyForItsYes(event: HTTPEvent, me: KIFFIdentity, taf: Taf, vers
 async function whyNotTogether(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, id: string, draft: DraftRead, deps: Deps):
   Promise<"draft_not_open" | "names_another" | "draft_unfinished" | "connects_app" | "door_to_make" | "check_moves" | undefined> {
   if (draft.status !== "draft" || !draft.version || draft.agent !== taf.kiffAgent) return "draft_not_open";
-  if (!headedByItsTaf(taf, n, draft)) return "names_another";
+  if (headingOf(taf, n, draft) === "another") return "names_another";
   if (draft.made?.missing.length) return "draft_unfinished";
   // KIFF signs a connection with a confirm of its own.
   if (draft.job) return "connects_app";
@@ -12563,13 +12566,20 @@ async function firstDraftAnswered(event: HTTPEvent, me: KIFFIdentity, taf: Taf, 
 }
 
 /**
- * Whether a waiting draft's card is headed by the name its person knows this taf by: that name, or what a way back is asked
- * with. One that names nobody names no other taf either.
+ * Whose name a waiting draft's card is headed by: the one its person knows this taf by (or what a way back is asked with),
+ * another's, or none, which KIFF draws as "The taf's Card".
  */
-function headedByItsTaf(taf: Taf, n: number, draft: DraftRead): boolean {
+function headingOf(taf: Taf, n: number, draft: DraftRead): "own" | "another" | "none" {
   const flat = (words: string) => words.replace(/\s+/g, " ").trim();
   const label = flat(draft.label ?? "");
-  return !label || [taf.name, `${taf.name}, version ${n}`, `${taf.name}, trying version ${n}`].some((own) => flat(own) === label);
+  if (!label) return "none";
+  return [taf.name, `${taf.name}, version ${n}`, `${taf.name}, trying version ${n}`].some((own) => flat(own) === label) ? "own" : "another";
+}
+
+/** A computer calls no phone to a card that doesn't say which taf it's for: its person approves it on that taf's own page there. */
+function namesNone(event: HTTPEvent, taf: Taf, n: number): HTTPError {
+  console.log(JSON.stringify({ event: "version_card_names_none", taf: taf.id, n }));
+  return new HTTPError(409, `version ${n}'s Card doesn't say which taf it's for yet: approve it in tafs on the phone`, { code: "card_names_none", words: wordsIn(langOf(event)).approval_on_phone });
 }
 
 /** A card headed by another name isn't drawn, and nothing begins. It's no fault of the person's: the next try tells KIFF again. */

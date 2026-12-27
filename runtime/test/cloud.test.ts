@@ -98,6 +98,9 @@ interface Account {
   asked?: string[];
 }
 
+/** The name that heads each agent's drafts, unless a test gives another. */
+const HEADS: Record<string, string> = { rae: "Rae", max: "Max" };
+
 /**
  * KIFF's /v1/me, answering per bearer token, its draft claims, and the account's Cards and
  * held calls. `agentsOf` names the account's agents, for the person's access to each.
@@ -181,7 +184,7 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
       // One made from rules is made from the same ones, and nobody has said yet whose idea each was.
       const from = account.drafts?.[re[1]!] as { rules?: unknown; label?: string } | undefined;
       const label = account.names?.rae ?? from?.label;
-      (account.drafts ??= {})[id] = { ...(label ? { label } : {}), ...(from?.rules ? { ...from, version: "v3", missing: ["suggested"], expires_at: undefined, ...(label ? { label } : {}) } : {}), status: "draft", agent_id: "rae" };
+      (account.drafts ??= {})[id] = { ...(from?.rules ? { ...from, version: "v3", missing: ["suggested"], expires_at: undefined } : {}), ...(label || (from && "label" in from) ? { label } : {}), status: "draft", agent_id: "rae" };
       return new Response(JSON.stringify({ id, status: "draft" }), { status: 201 });
     }
     const completes = /\/v1\/me\/agent-drafts\/([^/?]+)\/complete$/.exec(url);
@@ -295,8 +298,8 @@ function kiff(byToken: Record<string, object>, drafts: Drafts, claimed: string[]
     if (draft) {
       if (!byToken[token]) return new Response("{}", { status: 401 });
       const d = account.drafts?.[decodeURIComponent(draft[1]!)];
-      // As KIFF shows a draft: its cards always, null for none.
-      return d ? new Response(JSON.stringify({ id: draft[1], cards: null, ...(typeof d === "string" ? { status: d } : asKIFFDraws(d as object)) }), { status: 200 }) : new Response("{}", { status: 404 });
+      // As KIFF shows a draft: its cards always, null for none, and the name that heads it. One that names nobody says so (`label: undefined`).
+      return d ? new Response(JSON.stringify({ id: draft[1], cards: null, label: HEADS[(d as { agent_id?: string }).agent_id ?? "rae"], ...(typeof d === "string" ? { status: d } : asKIFFDraws(d as object)) }), { status: 200 }) : new Response("{}", { status: 404 });
     }
     if (url.endsWith("/v1/me/did-this-happen")) {
       if (!byToken[token]) return new Response("{}", { status: 401 });
@@ -11542,6 +11545,46 @@ describe("Coach's result, handed over by tafs cloud", () => {
           expect(t.w.agents.calls.filter((c) => c.startsWith("cancelSwitch") || c.startsWith("beginSwitch"))).toEqual([]);
         });
 
+        // Seen by hand on 27 December: an install asked from a computer reached the phone as "The taf's Card", with no name on it.
+        describe("a card that names no taf", () => {
+          const nameless = async () => { const t = await handed(); Object.assign(t.w.account.drafts!.drf_v2!, { label: undefined }); return t; };
+
+          it("is made again with the name, for a phone and for a computer once KIFF has been told", async () => {
+            const t = await nameless();
+            for (let i = 0; i < 3; i++) expect((await ready(t)).body).toEqual({ together: true, draft: "drf_again1", version: "v4" });
+            expect([t.w.account.named, t.w.account.redrafted, heading(t, "drf_again1")]).toEqual([[["rae", "Rae"]], ["drf_v2"], "Rae"]);
+
+            const c = await nameless();
+            held(c.w).nameTold = "Rae";
+            c.w.account.names = { rae: "Rae" };
+            const { draft } = (await ready(c, { token: "ana_view" })).body as { draft: string };
+            expect([draft, heading(c, draft), c.w.account.redrafted]).toEqual(["drf_again1", "Rae", ["drf_v2"]]);
+          });
+
+          it("calls no phone from a computer while KIFF doesn't know the name: nothing begins", async () => {
+            for (const path of ["/versions/2/ready", "/versions/2/try"]) {
+              const t = await nameless();
+              expect([path, await t.go("POST", path, { token: "ana_view" })]).toEqual([path, expect.objectContaining({ status: 409, body: expect.objectContaining({ code: "card_names_none", words: "Approve this one in tafs on your phone." }) })]);
+              expect([path, t.w.account.named ?? [], t.w.account.redrafted ?? [], live(t), standing(t), t.w.agents.trials.get(`t_acme|${RAE}`)]).toEqual([path, [], [], 1, undefined, undefined]);
+            }
+          });
+
+          it("is as it was on the phone's own page of the taf, while KIFF can't be told", async () => {
+            const t = await nameless();
+            t.w.account.nameStatus = 404;
+            expect((await ready(t)).body).toEqual({ together: true, draft: "drf_v2", version: "v4" });
+            expect(await t.go("POST", "/versions/2/switch", together("drf_v2", "v4"))).toMatchObject({ status: 200, body: { live: 2 } });
+            expect(t.w.account.redrafted ?? []).toEqual([]);
+          });
+
+          it("isn't made again a second time, and no computer draws it, where KIFF leaves it with no name", async () => {
+            const t = await nameless();
+            held(t.w).nameTold = "Rae";
+            expect(await ready(t, { token: "ana_view" })).toMatchObject({ status: 409, body: { code: "card_names_none" } });
+            expect(t.w.account.redrafted).toEqual(["drf_v2"]);
+          });
+        });
+
         it("makes none again of a draft that somebody else agreed", async () => {
           const t = await neighbours();
           held(t.w).agreedBy!["2"]!.by = "u_owner";
@@ -11549,8 +11592,8 @@ describe("Coach's result, handed over by tafs cloud", () => {
           expect(t.w.account.redrafted ?? []).toEqual([]);
         });
 
-        it("takes the names its own way back is asked with, and one that names nobody", async () => {
-          for (const label of [undefined, "Rae", " Rae ", "Rae, version 2", "Rae, trying version 2"]) {
+        it("takes the names its own way back is asked with", async () => {
+          for (const label of ["Rae", " Rae ", "Rae, version 2", "Rae, trying version 2"]) {
             const t = await handed();
             Object.assign(t.w.account.drafts!.drf_v2!, { label });
             expect([label, (await ready(t)).body, t.w.account.redrafted ?? []]).toEqual([label, { together: true, draft: "drf_v2", version: "v4" }, []]);
