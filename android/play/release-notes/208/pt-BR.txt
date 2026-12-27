@@ -1,0 +1,3 @@
+Novidades:
+• Uma versão que o seu computador pede para você aprovar mostra o que o seu sim assina; quando não pode, você só pode recusá-la.
+• O que você respondeu sai da tela na hora.
