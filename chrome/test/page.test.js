@@ -188,6 +188,8 @@ test("what a press sends is one digest: it moves with whatever the press would s
     assert.equal(now.other, was.other, what + ": another form's press stays");
     if (!["the address's query", "the method", "how it's written"].includes(what)) assert.notEqual(now.script, was.script, what + ": a script may send any field");
   }
+  const bare = `${el("cart")}.action = "https://shop.example/buy"`; // no query, so a GET's address is a POST's
+  assert.notEqual((await sends(`${bare}; ${el("cart")}.method = "get"`)).buy, (await sends(bare)).buy, "the method by itself");
   assert.notEqual((await sends(`${el("buy")}.value = "3"`)).buy, was.buy, "the button's own value");
   assert.notEqual((await sends(`${el("buy")}.setAttribute("formaction", "https://shop.example/other")`)).buy, was.buy, "the button's own address");
   assert.deepEqual(await sends(`${el("h")}.textContent = "Offer ends in 09:58"`), was, "the page's words send nothing");
