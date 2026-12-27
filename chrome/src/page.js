@@ -842,8 +842,9 @@
    * value, and every field with what's in it. planque holds a yes that comes late to it, so nothing has moved unseen since. A
    * press that sends no form of its own is a script's, which may send anything here: the page's address and all its fields. What's
    * written in the page's own editors, in the fields that belong to no form, and in those of its open shadow roots and its own
-   * site's frames, is in every press's: no form sends those, and a mail's script reads its message there as its form goes. "" where a form can send what its fields
-   * don't show (an element of the page's own, a `dirname`), its address can't be read, or what's written is past MAX_WRITTEN.
+   * site's frames, is in every press's: no form sends those, and a mail's script reads its message there as its form goes. ""
+   * where a form can send what its fields don't show (an element of the page's own, a `dirname`), its address can't be read, or
+   * what's written is past MAX_WRITTEN.
    * The values never leave this page, and the digest never leaves this Chrome as it is (sends.js).
    */
   function pressesOf() {
