@@ -68,7 +68,7 @@ describe("tools that send outside the company (gap 14)", () => {
     expect(lineWhereNoWordsAre(fields, [{ tool: "refund_k3", fields: ["charge"] }]))
       .toBe("disclose puts the line where its connection says no words are. charge of refund_k3 doesn't carry words that somebody reads: name the field that does, or, when refund_k3 sends nobody any words, take it out of disclose. Send the result again");
     const two = lineWhereNoWordsAre(fields, [{ tool: "create_draft_k3", fields: ["body", "to", "id"] }, { tool: "refund_k3", fields: ["amount", "partial", "account"] }]);
-    expect(two).toContain("to, id of create_draft_k3 don't carry words that somebody reads: name body, subject instead");
+    expect(two).toContain("to, id of create_draft_k3 don't carry words that somebody reads. Its words go in body, subject; a subject or a title among them goes in fallback");
     expect(two).toContain("amount, partial, account of refund_k3 don't carry words");
     // A subject named apart is among the marked fields too, and one that isn't is refused the same way.
     expect(lineWhereNoWordsAre(fields, [{ tool: "create_draft_k3", fields: ["body"], fallback: ["subject"] }])).toBeUndefined();

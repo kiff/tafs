@@ -13427,7 +13427,9 @@ describe("Coach's result, handed over by tafs cloud", () => {
       await p.note();
       return p.answer();
     };
-    expect(await change([{ tool: "note_k3f9", fields: ["id"] }])).toMatchObject({ answer: { failed: expect.stringMatching(/id of note_k3f9 doesn't carry words that somebody reads: name body instead/) } });
+    expect(await change([{ tool: "note_k3f9", fields: ["id"] }])).toMatchObject({ answer: { failed: expect.stringMatching(/id of note_k3f9 doesn't carry words that somebody reads\. Its words go in body\. Send the result again/) } });
+    // The field named apart is held to the same: a recipient there would get the line where the message has no text.
+    expect(await change([{ tool: "note_k3f9", fields: ["body"], fallback: ["id"] }])).toMatchObject({ answer: { failed: expect.stringMatching(/id of note_k3f9 doesn't carry words that somebody reads/) } });
     expect(await change([{ tool: "note_k3f9", fields: ["body"] }])).toMatchObject({ answer: { version: expect.any(Number) } });
   });
 

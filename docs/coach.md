@@ -1681,7 +1681,7 @@ provider's tool counts only once its profile says it sends outside.
 
 **The line goes in a field that can carry words.** On a connection by a key, planque marks which of a write's
 fields a person reads (`text_fields`), and the note keeps them. A `disclose` that names another field of that
-write is refused by its name, with the marked ones ("name body instead"). A write with none marked may still have
+write is refused by its name, with the marked ones ("Its words go in body"). A write with none marked may still have
 a message in a field whose name planque doesn't know, and a message with no line is worse than a call its app
 refuses, so any field goes there but one that can't hold words, by what the signed request says it is: what the
 call acts on (the charge to refund), its amount, a number, a yes or no, a choice from a list, and what planque
