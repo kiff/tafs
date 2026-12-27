@@ -21,6 +21,8 @@ NEW IN 1.3.9
 • A computer's request to approve is shown whole on this device: a connection or a taf, in the language it was asked in. One that ran out, or a yes that came too late, says so, and nothing was approved.
 • You sign in from one place: the welcome screen, once you've agreed to the terms.
 • A photo in a chat shows as a picture. A tap opens it large, to zoom, save to your photos or share it.
+• You can say no to a change Coach offers for a taf: its card has a “Decline” button, and once you press it, that version shows as declined.
+• “Your brief” stays as you're reading it: nothing new takes its place while it's open, and if a refresh fails, what's shown stays.
 
 NEW IN 1.3.8
 • A taf's own chat keeps its box too: what you've typed and attached waits there when you open another conversation, and is still there when you come back.

@@ -21,6 +21,8 @@ NOUVEAUTÉS DE LA 1.3.9
 • Une demande d'approbation venue d'un ordinateur s'affiche en entier sur cet appareil : une connexion ou un taf, dans la langue où elle a été faite. Si elle a expiré, ou si un oui est arrivé trop tard, c'est dit, et rien n'a été approuvé.
 • La connexion se fait à un seul endroit : l'écran d'accueil, une fois les conditions acceptées.
 • Une photo dans une conversation s'affiche en image. D'un toucher, elle s'ouvre en grand, pour zoomer, l'enregistrer dans Photos ou la partager.
+• Vous pouvez dire non à un changement que Coach propose pour un taf : sa carte a un bouton « Refuser », et ensuite cette version apparaît comme refusée.
+• « Votre briefing » reste tel que vous le lisez : rien de nouveau ne prend sa place tant qu'il est ouvert, et si une actualisation échoue, ce qui est affiché reste.
 
 NOUVEAUTÉS DE LA 1.3.8
 • Le chat de chaque taf a lui aussi sa propre zone de saisie : ce que vous y avez écrit et joint vous attend quand vous ouvrez une autre conversation, et y est toujours à votre retour.
