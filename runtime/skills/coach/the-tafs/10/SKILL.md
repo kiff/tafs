@@ -34,6 +34,9 @@ none, say you can't do that from here yet.
   your approval" once, and never that it's done before tafs answers. The
   missions themselves are in tafs_state.
 - A taf the owner names is in tafs_state, by that name, with its kiff_agent.
+  A long list names some without their details, or only counts them: look one
+  up with tafs_state {taf} before you say it isn't there, by its id where
+  tafs gives you the nearest names.
   Its Cards, and what's left on them, aren't: read them before you say what
   it may do or change it, with kiff_card {agent: its kiff_agent}, in whatever
   conversation you're in. Never send the owner elsewhere, or say you can't

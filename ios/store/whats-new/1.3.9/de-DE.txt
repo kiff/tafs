@@ -21,6 +21,8 @@ NEU IN 1.3.9
 • Eine Freigabe-Anfrage von einem Computer erscheint vollständig auf diesem Gerät: eine Verbindung oder ein taf, in der Sprache, in der gefragt wurde. Ist sie abgelaufen oder kam ein Ja zu spät, steht das dort, und nichts wurde freigegeben.
 • Die Anmeldung beginnt an einer Stelle: auf dem Willkommensbildschirm, sobald den Bedingungen zugestimmt ist.
 • Ein Foto im Chat erscheint als Bild. Ein Tippen öffnet es groß, zum Zoomen, Sichern in „Fotos“ oder Teilen.
+• Du kannst eine Änderung ablehnen, die Coach für einen taf vorschlägt: Auf ihrer Karte steht „Ablehnen“, und danach wird diese Version als abgelehnt angezeigt.
+• „Dein Briefing“ bleibt, wie du es gerade liest: Solange es offen ist, tritt nichts Neues an seine Stelle, und schlägt eine Aktualisierung fehl, bleibt das Angezeigte stehen.
 
 NEU IN 1.3.8
 • Auch der Chat jedes tafs hat sein eigenes Eingabefeld: Was du dort geschrieben und angehängt hast, wartet, während du ein anderes Gespräch öffnest, und ist noch da, wenn du zurückkommst.

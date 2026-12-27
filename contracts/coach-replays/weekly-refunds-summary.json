@@ -41,13 +41,13 @@
           "result": {
             "taf": "Refunds",
             "taf_id": "taf-aaaa0000000000000000",
-            "version": 3,
             "words": [
               "Friday at 17:00 · UTC",
               "If busy, skips the run",
               "Replies to whoever wrote"
             ],
             "check_reads": null,
+            "version": 3,
             "next": "show {type: \"knob\", version: 3, taf_id: \"taf-aaaa0000000000000000\"}: its yes is on that card, and installs it. That yes is all it takes: call nothing more for it, and ask them to open or allow nothing. tafs tells you once it's live, and names any card still to show"
           },
           "is_error": false

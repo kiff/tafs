@@ -87,7 +87,7 @@ function world(opts: { signed?: boolean } = {}) {
     rawPath: "/v1/runs/ended", requestContext: { http: { method: "POST" } }, headers: {}, body: JSON.stringify({ ref, run, agent, status }),
   }, deps);
   const askOf = async (id: string) => (await coach.get(watchKeys.ask(T, id))) as Ask;
-  return { agents, deps, coach, call, tool, ended, pushed, signs, askOf, tick: (ms: number) => { clock = new Date(clock.getTime() + ms); } };
+  return { agents, tafs, deps, coach, call, tool, ended, pushed, signs, askOf, tick: (ms: number) => { clock = new Date(clock.getTime() + ms); } };
 }
 
 const ASK = { client_id: "c_watch_0001", text: "Move my four o'clock call to six" };
@@ -176,6 +176,22 @@ describe("the watch's conversation", () => {
     ]);
     // A phone conversation reads tafs_state as before: no `can`.
     expect(JSON.stringify(await w.tool("tafs_state", {}, "s_phone_chat"))).not.toContain("\"can\"");
+  });
+
+  // The list is cut at 32 KB by kiff/agents: a taf lost there was one that "none can do", with nothing saying so.
+  it("says how many tafs a long list leaves out, and reads one of those by its name", async () => {
+    const { w, session } = await asked();
+    const inbox = w.tafs.held.get(`${T}#${INBOX}`)!;
+    for (let i = 0; i < 400; i++) {
+      const id = `taf-1b0c${String(i).padStart(16, "0")}`;
+      w.tafs.held.set(`${T}#${id}`, { ...inbox, id, name: `Boîte de l'équipe ${i}`, summary: "Répond aux messages de l'équipe, chacun dans sa langue. ".repeat(3).trim() });
+    }
+    const out = (await w.tool("tafs_state", {}, session)) as { tafs: Array<{ id: string; can: { does: string } }>; others: { tafs: Array<{ id: string; name: string }>; not_shown: number; reading: string } };
+    expect(Buffer.byteLength(JSON.stringify(out), "utf8")).toBeLessThan(30_000);
+    expect(out.tafs.length + out.others.tafs.length + out.others.not_shown).toBe(402);
+    expect(out.others.reading).toContain("say that you couldn't look through them all, never that none can");
+    const left = out.others.tafs.at(-1)!;
+    expect(((await w.tool("tafs_state", { taf: left.name }, session)) as { tafs: unknown[] }).tafs).toEqual([expect.objectContaining({ id: left.id, can: expect.objectContaining({ tools: ["mail.send"] }) })]);
   });
 
   it("hands the request to one taf, once: a second taf is refused (checks 1 and 3)", async () => {
