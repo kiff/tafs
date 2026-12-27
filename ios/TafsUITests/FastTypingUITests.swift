@@ -1,31 +1,62 @@
 import XCTest
 
-/// A letter typed fast in a chat stays where it was typed. From iOS 18 the field was handed back an older place for its
-/// insertion point, so the letters after it went before the one just typed: "Whch refunds went out this morning?i", the chat
-/// pin test on a hosted runner, at times only. So it's typed fifty times in one run, each sentence read back from the field
-/// before the next. A taf's chat and Coach's both type into `ChatField`, the box this types into (`ChatTests` pins that
-/// Coach's is the same).
+/// A letter typed fast in a chat stays where it was typed. Each time it went wrong on a hosted runner it was right after the chat
+/// opened, with the app still reading and drawing ("Whch refunds went out this morning?i", the chat pin test): a sentence typed
+/// into a chat where nothing moves meets nothing (fifty of fifty, on code that has the fault). So these type while the chat is
+/// redrawn: under an answer that comes in word by word, as a person types their next line while a taf answers; and the moment
+/// a chat opens, anew each time. A taf's chat and Coach's type into the same `ChatField` (`ChatTests` pins that).
 final class FastTypingUITests: TafsUITestCase {
+    private let sentences = ["Which refunds went out this morning?", "List every invoice from last week, please.",
+                             "Tell me when a new order comes in.", "Answer each support mail before noon.",
+                             "What did the shop sell yesterday?"]
+
+    /// The field's words, and the box emptied for the next one, by the keyboard as a person does.
+    private func readAndEmpty(_ field: XCUIElement, typed: String) -> String {
+        let got = field.value as? String ?? ""
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: max(got.count, typed.count) + 2))
+        return got
+    }
+
+    /// Fifty sentences, each typed right after the one before is sent, while the sample's answer to it thinks, works and
+    /// comes in word by word (slowed, so the chat is redrawn the whole time the keys go).
     @MainActor
-    func testFiftySentencesTypedFastKeepEveryLetterInPlace() throws {
+    func testFiftySentencesTypedWhileAnAnswerComesInKeepEveryLetterInPlace() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-screenshots", "YES", "-tab", "tafs", "-screen", "chat", "-sampleReplySeconds", "3"]
+        launch(app)
+        let field = app.descendants(matching: .any)["chat-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 30), "the chat's field")
+        typeInto(field, text: "Hello")
+        app.buttons["chat-send"].tap()
+        var wrong: [String] = []
+        for round in 0..<50 {
+            let typed = sentences[round % sentences.count]
+            field.typeText(typed)
+            let got = readAndEmpty(field, typed: typed)
+            if got != typed { wrong.append("\(round): \"\(got)\"") }
+            // The next answer begins: a short line sent, so the chat is redrawn under the next sentence too.
+            field.typeText("Go on")
+            if app.buttons["chat-send"].waitForExistence(timeout: 5), app.buttons["chat-send"].isHittable { app.buttons["chat-send"].tap() }
+        }
+        XCTAssertTrue(wrong.isEmpty, "letters out of place in \(wrong.count) of 50: \(wrong.prefix(5).joined(separator: "; "))")
+    }
+
+    /// Twenty times, the chat opened anew and a sentence typed at once, while it's still being read and drawn.
+    @MainActor
+    func testASentenceTypedAsTheChatOpensKeepsEveryLetterInPlace() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-screenshots", "YES", "-tab", "tafs", "-screen", "chat"]
         launch(app)
         let field = app.descendants(matching: .any)["chat-field"]
-        XCTAssertTrue(field.waitForExistence(timeout: 30), "the chat's field")
-        let sentences = ["Which refunds went out this morning?", "List every invoice from last week, please.",
-                         "Tell me when a new order comes in.", "Answer each support mail before noon.",
-                         "What did the shop sell yesterday?"]
-        typeInto(field, text: sentences[0])
         var wrong: [String] = []
-        for round in 0..<50 {
+        for round in 0..<20 {
+            if round > 0 { app.terminate(); app.launch() }
+            XCTAssertTrue(field.waitForExistence(timeout: 30), "the chat's field, opening \(round)")
             let typed = sentences[round % sentences.count]
-            if round > 0 { field.typeText(typed) }
-            let got = field.value as? String ?? ""
+            typeInto(field, text: typed)
+            let got = readAndEmpty(field, typed: typed)
             if got != typed { wrong.append("\(round): \"\(got)\"") }
-            // Emptied for the next one, by the keyboard as a person does.
-            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: max(got.count, typed.count) + 2))
         }
-        XCTAssertTrue(wrong.isEmpty, "letters out of place in \(wrong.count) of 50: \(wrong.prefix(5).joined(separator: "; "))")
+        XCTAssertTrue(wrong.isEmpty, "letters out of place in \(wrong.count) of 20: \(wrong.prefix(5).joined(separator: "; "))")
     }
 }
