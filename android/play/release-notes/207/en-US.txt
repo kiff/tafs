@@ -1,0 +1,5 @@
+New:
+• A message you write while a taf is at work stays in the chat until it's read.
+• After a try, Install shows the Card your yes signs.
+• A version that takes something away says what goes and what stays.
+• A request from your computer shows what its taf is for.

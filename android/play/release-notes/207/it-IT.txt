@@ -1,0 +1,5 @@
+Novità:
+• Un messaggio scritto mentre un taf lavora resta nella chat finché non viene letto.
+• Dopo una prova, Installa mostra la Carta che il tuo sì firma.
+• Una versione che toglie qualcosa dice cosa se ne va e cosa resta.
+• Una richiesta dal tuo computer mostra a cosa serve il suo taf.
