@@ -53,15 +53,21 @@ final class SampleAsksUITests: TafsUITestCase {
         shot("a request that can't be read, Decline alone", app)
     }
 
-    /// A held call whose taf this device doesn't name says so, and offers Refuse alone: one Refuse more than there are Approves.
+    /// A held call whose taf this device doesn't name says so, and offers Refuse alone: no Approve, no next step, no Change.
+    /// Its card is read between its own line and its Refuse, the first below that line, where its buttons stand.
     @MainActor
     func testAHeldCallWhoseTafIsntNamedHasRefuseAlone() {
         let app = needsYou()
         let unnamed = app.descendants(matching: .any)["held.unnamed"]
         XCTAssertTrue(reach(unnamed, in: app), "the held call of a taf that isn't named here")
-        let refuses = app.buttons.matching(identifier: "held.refuse").count
-        let approves = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Approve once")).count
-        XCTAssertEqual(approves, refuses - 1, "every held call has Refuse, and the one whose taf isn't named has no Approve")
+        let top = unnamed.frame.minY
+        let refuse = app.buttons.matching(identifier: "held.refuse").allElementsBoundByIndex
+            .filter { $0.frame.minY > top }.min { $0.frame.minY < $1.frame.minY }
+        guard let refuse else { return XCTFail("the unnamed call's Refuse") }
+        let others = app.buttons.allElementsBoundByIndex.filter {
+            $0.frame.minY >= top && $0.frame.maxY <= refuse.frame.maxY + 1 && $0.identifier != "held.refuse"
+        }
+        XCTAssertEqual(others.map(\.label), [], "Refuse alone on the call whose taf isn't named: no Approve, next step or Change")
         shot("a held call whose taf isn't named, Refuse alone", app)
     }
 }

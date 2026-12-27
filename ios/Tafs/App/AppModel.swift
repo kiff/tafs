@@ -4887,6 +4887,8 @@ final class AppModel: ObservableObject {
         // A held purchase is answered once, never allowed from now on (Thune).
         mode == .kiff && Self.allowIsLive(kiffAccount?.capabilities) && canManageCards && cloudTaf(for: call.tafID) != nil && HoldAllow.allowable(call)
             && call.purchase == nil && call.purchaseUnreadable != true && call.partlyRead != true
+            // A call whose taf isn't named here is refused, nothing else (`answer`).
+            && holderName(call.tafID) != nil
     }
 
     /// Whether "Allow this from now on" is live: the account's capabilities name `holds.allow`.
@@ -8995,7 +8997,7 @@ final class AppModel: ObservableObject {
         let unread = Ask(id: "sample-ask-unread", status: "open", computer: "mac-sample", method: "POST",
                          url: versions.appendingPathComponent("3/switch").absoluteString, body: "{}", bodySha256: Self.sampleAskBody)
         asks = [stays, unread]
-        askFrames = [stays.id: .versionKept(note: nil, kept: [support.card.rules.map(\.summary)])]
+        askFrames = [stays.id: .versionKept(note: nil, kept: [support.card.rules.map { "\($0.label): \($0.summary)" }])]
         if var other = held.first {
             other.id = UUID()
             other.tafID = UUID()
