@@ -37,6 +37,18 @@ final class DeclineTests: XCTestCase {
         XCTAssertEqual(said, TafsCloud.VersionDeclined(declined: [2], words: "Declined"))
     }
 
+    /// A version's note on a computer's request is drawn whole and as every served word is (`KIFFMapping.visibleLines`): its line
+    /// breaks kept, a direction mark or a control character never standing in what the person reads before Face ID.
+    func testARequestsNoteIsDrawnAsServedWordsAre() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/Views/ComputerAskCard.swift")
+        let card = try String(contentsOf: url, encoding: .utf8)
+        XCTAssertFalse(card.contains("Text(note)"), "no note drawn raw")
+        XCTAssertEqual(card.components(separatedBy: "Text(KIFFMapping.visibleLines(note))").count - 1, 4, "each frame's note")
+        XCTAssertEqual(KIFFMapping.visibleLines("Refunds up to 30\nIts hours stay"), "Refunds up to 30\nIts hours stay", "a line break kept")
+        XCTAssertFalse(KIFFMapping.visibleLines("Refunds \u{202E}03 ot pu").unicodeScalars.contains { $0.value == 0x202E }, "a direction mark gone")
+    }
+
     /// Decline posts the no, then reads the versions again, so the card says it was declined; a refusal says tafs cloud's words.
     func testDeclineEndsTheVersionAndTheCardSaysSo() async throws {
         let session = stubbedSession()
