@@ -3507,18 +3507,25 @@ final class AppModel: ObservableObject {
         }
         guard mode == .kiff else { brief = nil; return }
         let gen = accountGeneration
-        let read = try? await cloud.brief(label: briefLabel)
-        guard gen == accountGeneration else { return }
+        // Only an answer takes the brief away, a 404 among them; a read that failed says nothing of it, and what's shown stays, so a
+        // page somebody reads isn't swapped for Needs you by one dropped request.
+        func answered(_ label: String?) async -> (read: TafsCloud.Brief?, ok: Bool) {
+            do { return (try await cloud.brief(label: label), true) }
+            catch let error as TafsCloud.CloudError where error.status == 404 { return (nil, true) }
+            catch { return (nil, false) }
+        }
+        let read = await answered(briefLabel)
+        guard gen == accountGeneration, read.ok else { return }
         let drawn: (TafsCloud.Brief?) -> TafsCloud.Brief? = { $0.flatMap { $0.decisions.isEmpty && $0.done.isEmpty && $0.nextMove == nil ? nil : $0 } }
         // Narrowed to a label that has nothing left in it: the whole brief is read, as Windows' does, never Needs you in its place.
-        if read != nil, drawn(read) == nil, briefLabel != nil {
+        if read.read != nil, drawn(read.read) == nil, briefLabel != nil {
+            let whole = await answered(nil)
+            guard gen == accountGeneration, whole.ok else { return }
             briefLabel = nil
-            let whole = try? await cloud.brief(label: nil)
-            guard gen == accountGeneration else { return }
-            brief = drawn(whole)
+            brief = drawn(whole.read)
             return
         }
-        brief = drawn(read)
+        brief = drawn(read.read)
     }
 
     /// Where a decision is answered: the route it already has, where its own signed answer is given. A held
@@ -6431,7 +6438,6 @@ final class AppModel: ObservableObject {
         return checksNotMoved[tafID] == nil
     }
 
-    /// Reloads a taf's versions from tafs cloud.
     /// Decline on a change's card: tafs cloud ends version `n` and any older one waiting with it, then the versions and the dial are
     /// read again, so the card says it was declined and offers no yes. tafs cloud's own words when it refuses (a version in use,
     /// one that waits for nothing, a draft approved meanwhile). False when it didn't go through, why in `lastError`.
@@ -6439,8 +6445,9 @@ final class AppModel: ObservableObject {
     func declineVersion(_ n: Int, of tafID: UUID) async -> Bool {
         guard mode == .kiff, manages(tafID), let c = cloudTaf(for: tafID) else { return false }
         let gen = accountGeneration
+        let said: TafsCloud.VersionDeclined
         do {
-            _ = try await cloud.declineVersion(c.id, version: n)
+            said = try await cloud.declineVersion(c.id, version: n)
         } catch let refusal as TafsCloud.CloudError {
             guard gen == accountGeneration else { return false }
             lastError = refusal.words ?? Words.Common.notSentUnconfirmed
@@ -6451,6 +6458,14 @@ final class AppModel: ObservableObject {
             return false
         }
         guard gen == accountGeneration else { return false }
+        // What tafs cloud answered is said at once, so the card says it was declined though the read after it fails.
+        versions[tafID] = versions[tafID]?.map { v in
+            guard said.declined.contains(v.n) else { return v }
+            var ended = v
+            ended.declined = true
+            ended.declinedWords = said.words ?? ended.declinedWords
+            return ended
+        }
         await loadVersions(tafID)
         await loadKnob(tafID)
         return true
@@ -6462,6 +6477,7 @@ final class AppModel: ObservableObject {
         return v.declinedWords ?? Words.Coach.Approval.decline
     }
 
+    /// Reloads a taf's versions from tafs cloud.
     func loadVersions(_ tafID: UUID) async {
         guard mode == .kiff, let c = cloudTaf(for: tafID) else { return }
         let gen = accountGeneration

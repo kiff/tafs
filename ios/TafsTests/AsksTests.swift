@@ -576,17 +576,21 @@ final class AsksModelTests: XCTestCase {
         StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(switchAsk)]}"#)
         StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, #"{"versions":[{"n":1,"by":"setup","created":"2026-10-19T09:00:00Z","digest":"d1","live":true},{"n":2,"note":"Refunds up to 30","by":"setup","created":"2026-10-20T09:00:00Z","digest":"d2","live":false,"draft":"d_2"}]}"#)
         StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/ready"] = (200, #"{"together":false}"#)
-        StubProtocol.responses["GET /v1/me/mandates"] = (200, #"{"mandates":[{"id":"c1","subject":"rae-k3f9","lines":["Refund up to €30: goes ahead"]},{"id":"c7","subjects":["rae-k3f9","other"],"lines":["Read charges: goes ahead"]},{"id":"c9","subject":"other","lines":["Not this taf's"]},{"id":"c4","subject":"rae-k3f9","lines":["Ended"],"revoked_at":"2026-10-01T00:00:00Z"}]}"#)
+        StubProtocol.responses["GET /v1/me/mandates"] = (200, #"{"mandates":[{"id":"c1","subject":"rae-k3f9","active":true,"lines":["Refund up to €30: goes ahead"]},{"id":"c7","subjects":["rae-k3f9","other"],"active":true,"lines":["Read charges: goes ahead"]},{"id":"c9","subject":"other","active":true,"lines":["Not this taf's"]},{"id":"c4","subject":"rae-k3f9","active":false,"lines":["Revoked"],"revoked_at":"2026-10-01T00:00:00Z"},{"id":"c5","subject":"rae-k3f9","active":false,"lines":["Ended by its date"],"valid_until":"2026-10-15T00:00:00Z"}]}"#)
         await model.loadAsks()
         XCTAssertEqual(model.askFrames["a1"], .versionKept(note: "Refunds up to 30", kept: [["Refund up to €30: goes ahead"], ["Read charges: goes ahead"]]),
-                       "every Card KIFF holds for the agent, a shared one too; another agent's and a revoked one left out")
+                       "every Card KIFF says is in force for the agent, a shared one too; another agent's, a revoked one and one past its end left out")
         StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/switch"] = (200, #"{"switching":{"n":2,"at":"2026-10-20T08:00:00Z"}}"#)
         StubProtocol.sent = []
         let approved = await model.approveAsk(model.asks[0], reason: "Approve")
         XCTAssertTrue(approved, model.askError ?? "")
         XCTAssertNil(try XCTUnwrap(StubProtocol.sent.first { $0.url?.path == "/v1/tafs/depl_1/versions/2/switch" }).value(forHTTPHeaderField: "KIFF-Confirm-Signature"))
         // One Card KIFF gives no lines for: nothing stands in for it, so no frame.
-        StubProtocol.responses["GET /v1/me/mandates"] = (200, #"{"mandates":[{"id":"c1","subject":"rae-k3f9","lines":["Refund up to €30: goes ahead"]},{"id":"c7","subject":"rae-k3f9","lines":[]}]}"#)
+        StubProtocol.responses["GET /v1/me/mandates"] = (200, #"{"mandates":[{"id":"c1","subject":"rae-k3f9","active":true,"lines":["Refund up to €30: goes ahead"]},{"id":"c7","subject":"rae-k3f9","active":true,"lines":[]}]}"#)
+        await model.loadAsks()
+        XCTAssertNil(model.askFrames["a1"])
+        // One of the agent's Cards that doesn't say whether it's in force: KIFF's word is missing, so no frame.
+        StubProtocol.responses["GET /v1/me/mandates"] = (200, #"{"mandates":[{"id":"c1","subject":"rae-k3f9","active":true,"lines":["Refund up to €30: goes ahead"]},{"id":"c8","subject":"rae-k3f9","lines":["Says nothing of being in force"]}]}"#)
         await model.loadAsks()
         XCTAssertNil(model.askFrames["a1"])
         // KIFF's list unread: no frame.

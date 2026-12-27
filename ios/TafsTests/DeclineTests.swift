@@ -63,6 +63,18 @@ final class DeclineTests: XCTestCase {
         XCTAssertTrue(model.manages(try XCTUnwrap(model.tafs.first { $0.name == "Rae" }?.id)), "its manager says no")
         let tafID = try XCTUnwrap(model.tafs.first { $0.name == "Rae" }?.id)
         StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/decline"] = (200, String(decoding: try answer("version-declined"), as: UTF8.self))
+        // The versions as they stood, then a read after the no that fails: tafs cloud's answer alone says it was declined.
+        var plain = try XCTUnwrap(JSONSerialization.jsonObject(with: try answer("taf-versions-declined")) as? [String: Any])
+        plain["versions"] = (plain["versions"] as? [[String: Any]])?.map { v in
+            v.filter { $0.key != "declined" && $0.key != "declined_words" }
+        }
+        let before = String(decoding: try JSONSerialization.data(withJSONObject: plain), as: UTF8.self)
+        StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, before)
+        await model.loadVersions(tafID)
+        XCTAssertNil(model.declinedWords(2, of: tafID), "waiting before the no")
+        StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (500, #"{"error":"down"}"#)
+        XCTAssertTrue(await model.declineVersion(2, of: tafID))
+        XCTAssertEqual(model.declinedWords(2, of: tafID), "Declined", "said from tafs cloud's answer, though the read after it failed")
         StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, String(decoding: try answer("taf-versions-declined"), as: UTF8.self))
         StubProtocol.sent = []
         let done = await model.declineVersion(2, of: tafID)

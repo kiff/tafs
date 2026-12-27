@@ -81,6 +81,10 @@ final class BriefTests: XCTestCase {
         // This app lists the questions that ran out in Needs you, so the brief is asked as Home is, and counts them in its last line.
         XCTAssertTrue(StubProtocol.sent.contains { $0.url?.path == "/v1/brief" && $0.url?.query?.hasPrefix("can=ran_out") == true },
                       "the brief asks with can=ran_out")
+        // A read that fails keeps it; an answer that there's none (404) drops it.
+        StubProtocol.responses["GET /v1/brief"] = (500, #"{"error":"down"}"#)
+        await model.refresh()
+        XCTAssertNotNil(model.brief, "a failed read says nothing of the brief")
         StubProtocol.responses["GET /v1/brief"] = (404, #"{"error":"not found"}"#)
         await model.refresh()
         XCTAssertNil(model.brief, "and dropped when tafs cloud stops serving it")
@@ -99,10 +103,17 @@ final class BriefTests: XCTestCase {
         XCTAssertNil(model.briefLabel, "the label let go")
         XCTAssertEqual(StubProtocol.sent.filter { $0.url?.path == "/v1/brief" }.compactMap { $0.url?.query },
                        ["can=ran_out&label=refunds", "can=ran_out"], "the label's read, then the whole one")
-        // A read that fails says nothing about the label: it stays, and so does what was shown.
+        // A read that fails says nothing about the label or the brief: what was shown stays.
         StubProtocol.responses["GET /v1/brief?can=ran_out&label=refunds"] = (500, #"{"error":"down"}"#)
         await model.filterBrief("refunds")
         XCTAssertEqual(model.briefLabel, "refunds")
+        XCTAssertNotNil(model.brief, "one dropped read takes no page away")
+        // The label's read answers empty and the whole one fails: the label stays, and so does the brief.
+        StubProtocol.responses["GET /v1/brief?can=ran_out&label=refunds"] = (200, #"{"decisions":[]}"#)
+        StubProtocol.responses["GET /v1/brief"] = (500, #"{"error":"down"}"#)
+        await model.filterBrief("refunds")
+        XCTAssertEqual(model.briefLabel, "refunds")
+        XCTAssertNotNil(model.brief)
     }
 
     /// Needs you open when a first brief comes in stays, as if opened from the brief, until the screen is left (Windows'
