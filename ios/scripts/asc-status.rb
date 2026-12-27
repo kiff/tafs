@@ -73,8 +73,21 @@ module AscStatus
     out.puts "Read at #{Time.now.utc.strftime("%Y-%m-%d %H:%M")} UTC"
   end
 
-  # What the site shows: per store app, whether a version is on sale (READY_FOR_SALE) and the newest such version's
-  # string. Only those, so the file the site reads carries nothing else of the account.
+  # What a newer version than the one on sale waits for, by Apple's state for it: Apple's review, or our release once
+  # Apple said yes, or us since Apple said no. IDLE is with nobody: not sent, taken back by us, on its way to the store
+  # or off it. A state in none of them is one we don't know, and it's said as that.
+  WAITS = {
+    "WAITING_FOR_REVIEW" => "in_review", "IN_REVIEW" => "in_review", "WAITING_FOR_EXPORT_COMPLIANCE" => "in_review",
+    "PENDING_DEVELOPER_RELEASE" => "approved",
+    "REJECTED" => "refused", "METADATA_REJECTED" => "refused", "INVALID_BINARY" => "refused",
+  }.freeze
+  IDLE = %w[PREPARE_FOR_SUBMISSION READY_FOR_REVIEW DEVELOPER_REJECTED PENDING_APPLE_RELEASE PROCESSING_FOR_APP_STORE
+            PREORDER_READY_FOR_SALE READY_FOR_SALE REPLACED_WITH_NEW_VERSION DEVELOPER_REMOVED_FROM_SALE
+            REMOVED_FROM_SALE].freeze
+
+  # What stores.json says: per store app, whether a version is on sale (READY_FOR_SALE) and the newest such version's
+  # string; and in "next", the newest version where that's another one, with what it waits for. Only those, so the file
+  # carries nothing else of the account.
   STORE_KEYS = { "IOS" => "iphone", "MAC_OS" => "mac" }.freeze
   VERSION = /\A[0-9A-Za-z][0-9A-Za-z.() -]{0,31}\z/
 
@@ -82,12 +95,23 @@ module AscStatus
     app = api.("get", "/v1/apps?filter[bundleId]=#{BUNDLE_ID}", "the app")[1]["data"].first or raise Failure, "no app #{BUNDLE_ID}"
     versions = api.("get", "/v1/apps/#{app["id"]}/appStoreVersions?limit=30", "the versions")[1]["data"] || []
     STORE_KEYS.to_h do |platform, key|
-      on_sale = versions.select { |v| v.dig("attributes", "platform") == platform && v.dig("attributes", "appStoreState") == "READY_FOR_SALE" }
-                        .max_by { |v| v.dig("attributes", "createdDate").to_s }
+      mine = versions.select { |v| v.dig("attributes", "platform") == platform }.sort_by { |v| v.dig("attributes", "createdDate").to_s }
+      on_sale = mine.reverse.find { |v| v.dig("attributes", "appStoreState") == "READY_FOR_SALE" }
       version = on_sale&.dig("attributes", "versionString").to_s
       raise Failure, "a version on sale has no plain version string" if on_sale && !VERSION.match?(version)
-      [key, on_sale ? { "live" => true, "version" => version } : { "live" => false }]
+      said = on_sale ? { "live" => true, "version" => version } : { "live" => false }
+      newer = waits(mine.last)
+      [key, newer ? said.merge("next" => newer) : said]
     end
+  end
+
+  # What the newest version waits for, or nil where it waits for nobody.
+  def waits(newest)
+    state = newest&.dig("attributes", "appStoreState").to_s
+    return nil if newest.nil? || IDLE.include?(state)
+    version = newest.dig("attributes", "versionString").to_s
+    raise Failure, "a version that waits has no plain version string" unless VERSION.match?(version)
+    { "version" => version, "state" => WAITS.fetch(state, "unknown") }
   end
 
   # The build a version is made of, by its number: which build is on sale, or in review. Nil with no build chosen yet

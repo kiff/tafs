@@ -1,11 +1,12 @@
 name: Store state
 
-# What kiff.dev's download pages say of the app stores, as data: stores.json, attached to the fixed prerelease
-# "store-state", which the site reads every 10 minutes (kiff/cloud web/internal/content/stores). For Google Play, whether
-# the phone and the watch have a published production release (Play's own lifecycle state: in review, approved and not
-# yet published, or not approved is never published) and in how many countries production is offered; for the App Store,
-# whether the iPhone and iPad app and the Mac App Store's are on sale. Read only toward both stores: it uploads, changes
-# and submits nothing there, and prints only versions, states and a count.
+# What kiff.dev's download pages say of the app stores, as data: stores.json, attached to the fixed prerelease "store-
+# state", which the site reads every 10 minutes (kiff/cloud web/internal/content/stores). For Google Play, whether the
+# phone and the watch have a published production release (Play's own lifecycle state: in review, approved and not yet
+# published, or not approved is never published) and in how many countries production is offered; for the App Store,
+# whether the iPhone and iPad app and the Mac App Store's are on sale; and for each, in "next", the version that waits
+# for its store or for our release. Read only toward both stores: it uploads, changes and submits nothing there, and
+# prints only versions, states and a count.
 #
 # A store whose read fails or is skipped keeps what the last stores.json said of it and when, so the page never loses a
 # claim to a failed read; the site's download check reads each store's read_at and says when one is too old.

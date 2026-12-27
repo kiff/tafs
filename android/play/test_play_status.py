@@ -251,20 +251,36 @@ class PlayStore(unittest.TestCase):
 
     def test_only_a_published_release_is_live(self):
         out = p.store("t")
-        self.assertEqual(out, {"phone": {"live": True, "version": "1.2.6"}, "wear": {"live": True, "version": "0.4.12"}, "countries": 3})
+        self.assertEqual(out, {"phone": {"live": True, "version": "1.2.6", "next": {"version": "1.2.7", "state": "in_review"}}, "wear": {"live": True, "version": "0.4.12"}, "countries": 3})
 
     def test_the_newest_published_release_is_the_one_shown_whatever_the_order(self):
         self.answers["/tracks/production/releases"] = {"releases": [
             {"releaseName": "180 (1.2.2)", "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_PUBLISHED", "activeArtifacts": [{"versionCode": 180}]},
             {"releaseName": "184 (1.2.6)", "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_PUBLISHED", "activeArtifacts": [{"versionCode": "184"}]},
             {"releaseName": "186 (1.2.7)", "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_IN_REVIEW", "activeArtifacts": [{"versionCode": 186}]}]}
-        self.assertEqual(p.store("t", kept_countries=110)["phone"], {"live": True, "version": "1.2.6"})
+        self.assertEqual(p.store("t", kept_countries=110)["phone"],
+                         {"live": True, "version": "1.2.6", "next": {"version": "1.2.7", "state": "in_review"}})
 
     def test_in_review_approved_or_refused_is_never_live(self):
         for state in ("IN_REVIEW", "APPROVED_NOT_PUBLISHED", "NOT_APPROVED", "DRAFT", "NOT_SENT_FOR_REVIEW"):
             self.answers["/tracks/wear:production/releases"] = {"releases": [
                 {"releaseName": "400000000 (0.4.0)", "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_" + state}]}
-            self.assertEqual(p.store("t")["wear"], {"live": False}, state)
+            self.assertIs(p.store("t")["wear"]["live"], False, state)
+
+    def test_what_the_newest_release_waits_for(self):
+        for state, said in (("IN_REVIEW", "in_review"), ("APPROVED_NOT_PUBLISHED", "approved"), ("NOT_APPROVED", "refused"),
+                            ("A_STATE_OF_TOMORROW", "unknown"), ("DRAFT", None), ("NOT_SENT_FOR_REVIEW", None), ("PUBLISHED", None)):
+            # Listed last and with no artifact: its name says that it's the newest.
+            self.answers["/tracks/production/releases"] = {"releases": [
+                {"releaseName": "184 (1.2.6)", "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_PUBLISHED", "activeArtifacts": [{"versionCode": 184}]},
+                {"releaseName": "186 (1.2.7)", "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_" + state}]}
+            self.assertEqual(p.store("t")["phone"].get("next"), said and {"version": "1.2.7", "state": said}, state)
+
+    def test_an_older_refused_release_says_nothing(self):
+        self.answers["/tracks/production/releases"] = {"releases": [
+            {"releaseName": "183 (1.2.5)", "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_NOT_APPROVED", "activeArtifacts": [{"versionCode": 183}]},
+            {"releaseName": "184 (1.2.6)", "releaseLifecycleState": "RELEASE_LIFECYCLE_STATE_PUBLISHED", "activeArtifacts": [{"versionCode": 184}]}]}
+        self.assertNotIn("next", p.store("t")["phone"])
 
     def test_the_states_are_read_with_no_edit(self):
         p.store("t", kept_countries=110)
