@@ -405,8 +405,9 @@ then shows its plan. Then, each step behind the owner's yes:
 holds it to what a new taf's hour is held to, in the time zone of the person who asked, and refuses by name one that has
 passed, one that comes too often, and one hour for a taf with several timetables (those change with `taf_dial`). The hour is
 kept with the version, so:
-- the change's card and Versions say it after Coach's note ("When it works: Every Friday at 18:00"), or that its hours stay
-  as they are now. That's worked out from the hours kept, at each read, never from the note's words;
+- the change's card and Versions say it after Coach's note ("When it works: Every Friday at 18:00."). Where nothing moves them, the
+  hours the taf runs at are said just the same, and then that they stay as they are now; where those can't be read, that
+  alone. It's worked out from the hours kept, at each read, never from the note's words;
 - Coach hears that same line in the answer to its result, before it writes to the person;
 - installing the version puts its hours and its words in place, or neither ([api.md](api.md));
 - going back to a version brings back the hours it worked with. A version from before hours were kept leaves them as they are.

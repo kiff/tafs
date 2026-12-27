@@ -209,7 +209,7 @@ export interface DraftChange {
   /** What it works from, and how it browses, by name: as it is now, and as it will be. */
   sources?: { was: string[]; will: string[] };
   browse?: { was: string[]; will: string[] };
-  /** When it works, for a change made of words: its hours, or that they stay. Said where no line of its own says it moves. */
+  /** When it works, for a change made of words: its hours, and that they stay where they do. Said where no line of its own says it moves. */
   hours?: string;
 }
 

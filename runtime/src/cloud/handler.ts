@@ -5909,8 +5909,8 @@ async function improvementWords(token: string, lang: Lang, me: KIFFIdentity, taf
   if (versions && (live === undefined || n <= live || taf.withdrawn?.includes(n))) return undefined;
   const change = await within(draftChangeOf(token, lang, me, taf, versions, n, deps), SIGNS_READ_MS) ?? { unchecked: true };
   // Its own hours are held against those the taf runs at now. Where those can't be read, its own are said alone.
-  const own = taf.knobs?.[String(n)], stands = own && live !== undefined ? await within(standingDial(me, taf, live, deps).catch(() => undefined), SIGNS_READ_MS) : undefined;
-  const hours = hoursLine(taf, n, lang, deps.now?.() ?? new Date());
+  const own = taf.knobs?.[String(n)], stands = await hoursNow(me, taf, live, deps);
+  const hours = hoursLine(taf, n, lang, deps.now?.() ?? new Date(), stands);
   return changeWords(taf.name, await heldToPair({ ...change, ...(hours ? { hours } : {}) }, me, taf.id, n, live, deps), lang,
     own && stands ? { stands, own, zone: taf.zone ?? me.timeZone ?? "UTC" } : undefined);
 }
@@ -9787,14 +9787,15 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // person's language, never the text kiff/agents stored with it.
     const w = wordsIn(langOf(event));
     const listedNs = state.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => v.n);
+    const live = state.versions.find((v) => v.live)?.n;
+    const stands = listedNs.some((n) => n !== live) ? await hoursNow(me, taf, live, deps) : undefined;
     const versions = state.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => {
       const by = versionBy(v, me, w);
       const created = v.n === 1 && taf.created && Date.parse(taf.created) < Date.parse(v.created) ? taf.created : v.created;
       const built = builtOnOf(v.n, taf, listedNs, w);
-      return { ...v, created, ...(v.n === 1 && !v.by ? { note: versionNote(w.version_first_note, 1, taf, v.live === true, langOf(event), deps) } : { note: versionNote(v.note, v.n, taf, v.live === true, langOf(event), deps) }), ...(by ? { by_words: by } : {}), ...(built ? { built_on: built } : {}) };
+      return { ...v, created, ...(v.n === 1 && !v.by ? { note: versionNote(w.version_first_note, 1, taf, v.live === true, langOf(event), deps, stands) } : { note: versionNote(v.note, v.n, taf, v.live === true, langOf(event), deps, stands) }), ...(by ? { by_words: by } : {}), ...(built ? { built_on: built } : {}) };
     });
     // Going back is picked here, among the versions as they stand: what this person read of an older one before no longer counts.
-    const live = state.versions.find((v) => v.live)?.n;
     if (live !== undefined && listedNs.some((n) => n !== live)) await keepShown(versionsShownKey(me, taf.id), live, taf.id, deps);
     return { versions, ...(state.switching ? { switching: servedSwitch(state.switching) } : {}) };
   }
@@ -10382,28 +10383,33 @@ function cardNotPrepared(w: ReturnType<typeof wordsIn>, n: number, err: KIFFErro
  * works once installed (hoursLine; the live one's hours are on its page). The note is Coach's own words: one said
  * "Everything else stays the same" of instructions written anew (24 Dec).
  */
-function versionNote(note: string, n: number, taf: Taf, live: boolean, lang: Lang, deps: Deps): string {
+function versionNote(note: string, n: number, taf: Taf, live: boolean, lang: Lang, deps: Deps, stands?: KnobSetting): string {
   const w = wordsIn(lang);
-  const more = [taf.rewords?.includes(n) ? w.version_rewords : undefined, live ? undefined : hoursLine(taf, n, lang, deps.now?.() ?? new Date())].filter(Boolean);
+  const more = [taf.rewords?.includes(n) ? w.version_rewords : undefined, live ? undefined : hoursLine(taf, n, lang, deps.now?.() ?? new Date(), stands)].filter(Boolean);
   const own = note.trim();
   // A note that ends in no full stop, in any script, isn't run into the line after it.
   return more.length ? `${own}${own ? /\p{P}$/u.test(own) ? " " : " · " : ""}${more.join(" ")}` : note;
 }
 
 /**
- * When a version works once it's installed, from its own dial as kept, read now against the live version's: its hours, or
- * that they stay as they are. Never from its note, which said "every Friday at 6 pm" of a taf that went on at four (25 Dec).
+ * When a version works once it's installed, from its own dial as kept, read now against the live version's: its hours, and
+ * that they stay where nothing moves them: whoever signs reads the hours themselves. Never from its note, which said
+ * "every Friday at 6 pm" of a taf that went on at four (25 Dec). `stands`: what the taf runs at now, for one whose live
+ * version keeps no dial; without it, only that they stay is said.
  */
-function hoursLine(taf: Taf, n: number, lang: Lang, now: Date): string | undefined {
+function hoursLine(taf: Taf, n: number, lang: Lang, now: Date, stands?: KnobSetting): string | undefined {
   const w = wordsIn(lang);
-  const own = taf.knobs?.[String(n)], live = taf.knobs?.[String(taf.knobApplied)];
+  const own = taf.knobs?.[String(n)], live = taf.knobs?.[String(taf.knobApplied)] ?? stands;
   const timed = (k: KnobSetting) => k.wakes.filter((t) => t.kind !== "app_event");
   const at = (k: KnobSetting) => canonical([timed(k), k.zone ?? taf.zone ?? null]);
+  const said = (k: KnobSetting | undefined) => k && timed(k).map((t) => placedWords(t, k.zone ?? taf.zone, lang, now)).join("; ");
   if (own && (taf.knobApplied === n || !live || at(own) !== at(live))) {
-    const hours = timed(own).map((t) => placedWords(t, own.zone ?? taf.zone, lang, now));
-    return hours.length ? w.version_hours(hours.join("; ")) : w.version_hours_none;
+    const hours = said(own);
+    return hours ? w.version_hours(hours) : w.version_hours_none;
   }
-  return taf.unscheduled || taf.untimed ? undefined : w.version_hours_stay;
+  if (taf.unscheduled || taf.untimed) return undefined;
+  const hours = said(live);
+  return hours ? `${w.version_hours(hours)} ${w.version_hours_stay}` : w.version_hours_stay;
 }
 
 /** Most characters a version's note and its instructions from the owner may have. */
@@ -11092,6 +11098,10 @@ async function standingDial(me: Pick<KIFFIdentity, "tenantID" | "timeZone">, taf
     results: everyPlaceOf(taf), zone, ...(s?.check ? { check: s.check } : { unchecked: true as const }), kept: true };
 }
 
+/** What the taf runs on now, for the line that says its hours (hoursLine): undefined where that couldn't be read, or not in time. */
+const hoursNow = async (me: Pick<KIFFIdentity, "tenantID" | "timeZone">, taf: Taf, live: number | undefined, deps: Deps): Promise<KnobSetting | undefined> =>
+  live === undefined ? undefined : within(standingDial(me, taf, live, deps).catch(() => undefined), SIGNS_READ_MS);
+
 /** Whether what a version runs on is where it acts: a dial of its own is, once applyKnob has written it. */
 const dialWritten = (taf: Taf, n: number) => !taf.knobs?.[String(n)] || taf.knobApplied === n;
 
@@ -11567,7 +11577,7 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
   // What the waiting change does to the taf that runs, beside its dial, drawn above its yes (draftOf).
   const read = pending !== undefined ? await draftChangeOf(bearer(event), lang, me, taf, versions, pending, deps) : undefined;
   // A change made of words says when it works too: Coach's own sentence may have named another hour.
-  const own = pending !== undefined ? taf.knobs?.[String(pending)] : undefined, hours = pending !== undefined && !dialAlone(taf, pending) ? hoursLine(taf, pending, lang, now) : undefined;
+  const own = pending !== undefined ? taf.knobs?.[String(pending)] : undefined, hours = pending !== undefined && !dialAlone(taf, pending) ? hoursLine(taf, pending, lang, now, await hoursNow(me, taf, live, deps)) : undefined;
   const change = read && pending !== undefined ? await heldToPair({ ...read, ...(hours ? { hours } : {}) }, me, taf.id, pending, live, deps) : undefined;
   return knobOf({
     name: taf.name,
@@ -19599,7 +19609,8 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
     }
     // Coach hears the line its card shows, before it writes its own sentence.
     const made = await deps.tafs.get(tenant, taf.id).catch(() => undefined);
-    const hours = made && hoursLine(made, version, saidLang(want.owner_lang) ?? made.ownerLang ?? "en", deps.now?.() ?? new Date());
+    const live = made && await deps.agents.versions(tenant, taf.id).then((v) => v.versions.find((x) => x.live)?.n, () => undefined);
+    const hours = made && hoursLine(made, version, saidLang(want.owner_lang) ?? made.ownerLang ?? "en", deps.now?.() ?? new Date(), await hoursNow(me, made, live, deps));
     return { version, ...(hours ? { hours } : {}) };
   } catch (err) {
     if (err instanceof HTTPError && err.status >= 400 && err.status < 500) return { failed: err.message };
