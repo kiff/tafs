@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { shownNameOf } from "../src/cloud/kiff.js";
+import { companyNameOf, shownNameOf } from "../src/cloud/kiff.js";
 
 // The account's shown name is quoted at the top of messages to people outside the account: tafs cloud checks what KIFF
 // sends again, the same way KIFF does, so a name a reader can't see all of is never written.
@@ -23,6 +23,26 @@ describe("shownNameOf", () => {
     expect(shownNameOf(String.fromCodePoint(0x20000).repeat(48))).toBe(String.fromCodePoint(0x20000).repeat(48)); // 192 bytes, within WRITES_FOR_MAX_BYTES (195)
     for (const v of ["", "   ", "\u200D", "\uFE0F", "\u0301\u0301", "\u2800", "a".repeat(81), 42, undefined, null]) {
       expect(shownNameOf(v)).toBeUndefined();
+    }
+  });
+
+  it("is never an address, in any width, and nor is a company's name", () => {
+    for (const v of ["ana@example.com", " Ana <ana@example.com> ", "ana\uFF20example\uFF0Ecom", "ana@example\u3002com"]) {
+      expect(shownNameOf(v), v).toBeUndefined();
+      expect(companyNameOf("company", v), v).toBeUndefined();
+    }
+    for (const v of ["Caf\u00E9 @ Home", "@nordfold", "Mr. Fix @ Work Co."]) {
+      expect(shownNameOf(v), v).toBe(v);
+      expect(companyNameOf("company", v), v).toBe(v);
+    }
+  });
+});
+
+describe("companyNameOf", () => {
+  it("is the name somebody gave a company account, and never KIFF's label for one that nobody named", () => {
+    expect(companyNameOf("company", " Kiff  Agents O\u00DC ")).toBe("Kiff Agents O\u00DC");
+    for (const [kind, name] of [["company", undefined], ["company", "Unnamed account"], ["personal", "Ana Lopez"], [undefined, "Acme"]] as const) {
+      expect(companyNameOf(kind, name)).toBeUndefined();
     }
   });
 });

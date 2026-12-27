@@ -43,14 +43,31 @@ export interface Job {
  */
 export const DISCLOSURE_LINE = "Written by an AI agent.";
 
+/** Whether a name reads as an address: an @ with a dot after it, in any width. It's somebody's own, and names no business. */
+export const readsAsAddress = (name: string): boolean => /@[^\s@]*[.\u3002]/u.test(name.normalize("NFKC"));
+
+/** What KIFF shows a colleague in place of a name that nobody gave the account. */
+const UNNAMED = "Unnamed account";
+
 /**
- * Who the line names: the business a taf writes for. "tafs", stored when Coach once offered
- * it first, names the product, not the business that answers for the mail, so it names no one, and the line is
+ * Whether what's kept as a sender never was a name: somebody's address, or KIFF's label for an account nobody named. Both
+ * stood there while a company's name was read from the one KIFF shows on a screen. No line ever says one.
+ */
+export const neverAName = (who: string): boolean => who === UNNAMED || readsAsAddress(who);
+
+/**
+ * Whether a line names no one for this. "tafs", stored when Coach once offered it first, names the product, not the
+ * business that answers for the mail.
+ */
+const namesNobody = (who: string): boolean => who.toLowerCase() === "tafs" || neverAName(who);
+
+/**
+ * Who the line names: the business a taf writes for. With nothing kept, or what names nobody (namesNobody), the line is
  * the plain one until the owner gives the company's name.
  */
 function writesForNamed(job: Pick<Job, "writesFor">): string | undefined {
   const who = job.writesFor?.replace(/\s+/g, " ").trim();
-  return who && who.toLowerCase() !== "tafs" ? who : undefined;
+  return who && !namesNobody(who) ? who : undefined;
 }
 
 /**
@@ -711,6 +728,7 @@ export function writesForOf(v: unknown): string | undefined {
   if (typeof v !== "string" || v.trim() !== v || /[\u0000-\u001f\u007f-\u009f]/.test(v) || [...v].length > WRITES_FOR_MAX || Buffer.byteLength(v) > WRITES_FOR_MAX_BYTES) {
     throw new Error(`writes_for is who the taf's messages come from, a name on one line of at most ${WRITES_FOR_MAX} characters`);
   }
+  if (readsAsAddress(v)) throw new Error("writes_for is a name, never an address: the people the taf writes to read it. Leave it out where the owner gave no name");
   return v;
 }
 
@@ -720,18 +738,41 @@ export function writesForOf(v: unknown): string | undefined {
  */
 export const OLD_DISCLOSURE_LINE = "Written by an AI agent for the company.";
 
-/** Who a disclosure line names, as disclosureLine wrote it; undefined for a line that names no one, the old one too. */
-export function writesForIn(line: string | undefined): string | undefined {
+/** Who a disclosure line says it's for, as it was written; undefined for a line that names no one, the old one too. */
+function saidIn(line: string | undefined): string | undefined {
   if (line === OLD_DISCLOSURE_LINE) return undefined;
   // "on behalf of" since 13 Nov; "for" in a version built before.
   const m = /^Written by an AI agent (?:on behalf of|for) (.+)\.$/.exec(line ?? "");
   return m?.[1];
 }
 
-export function systemPrompt(job: Job): string {
+/** Who a disclosure line names, where that's a name: one written while an address stood for one names nobody. */
+export function writesForIn(line: string | undefined): string | undefined {
+  const who = saidIn(line);
+  return who !== undefined && !namesNobody(who) ? who : undefined;
+}
+
+/** The disclosure lines as a taf's instructions say them, each kind on a line of its own (withSender). */
+function senderLines(job: Pick<Job, "writesFor">): string {
   const lines = Object.entries(disclosureLines(job)).map(([lang, line]) => `${lang} "${line}"`).join(", ");
+  return `Your disclosure line: "${disclosureLine(job)}"${lines ? `\nIn other languages: ${lines}` : ""}`;
+}
+
+/** The disclosure lines in a taf's instructions, as senderLines says them. */
+const SENDER_LINES = /^Your disclosure line: "([^\n]*)"(?:\nIn other languages: [^\n]*)?$/m;
+
+/** Whether a built definition says as its sender what never was one (neverAName), in its line or in its instructions. */
+export const saysNoName = (def: { instructions: string; disclose?: { line: string } }): boolean =>
+  [def.disclose?.line, SENDER_LINES.exec(def.instructions)?.[1]].some((line) => neverAName(saidIn(line) ?? ""));
+
+/** A taf's instructions with its disclosure lines naming who it writes for now, and nothing else of them changed. */
+export function withSender(instructions: string, job: Pick<Job, "writesFor">): string {
+  return instructions.replace(SENDER_LINES, () => senderLines(job));
+}
+
+export function systemPrompt(job: Job): string {
   const owner = job.ownerLang ? ownerLanguageLine(job.ownerLang) : undefined;
-  return `${SHARED_INSTRUCTIONS}\n\nYour job: ${job.name}.\n\nYour disclosure line: "${disclosureLine(job)}"${lines ? `\nIn other languages: ${lines}` : ""}${owner ? `\n\n${owner}` : ""}\n\n${job.instructions}`;
+  return `${SHARED_INSTRUCTIONS}\n\nYour job: ${job.name}.\n\n${senderLines(job)}${owner ? `\n\n${owner}` : ""}\n\n${job.instructions}`;
 }
 
 /**

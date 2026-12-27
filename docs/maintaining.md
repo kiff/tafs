@@ -187,6 +187,7 @@ helpers' (a new sweep goes in the group of any sweep that writes what it does):
 | `tick-1` | live_doors | a phone door's mode, back to voicemail, and its words at chutchut (cleared or served again); its own list of live doors |
 | `tick-1` | deliveries | a run's delivery records |
 | `tick-1` | open_items | the expiry (only) of a taf's items that aren't done, and of its items index; its own mark per account |
+| `tick-1` | senders | once for each account, a taf's entry and its live definition's disclosure lines; the account's kept names, removed; its own mark when every account is passed |
 | `tick-2` | failing | its own notice keys (once per schedule); phones' alerts |
 | `tick-2` | health | its own health keys per schedule; phones' alerts |
 | `tick-2` | api_gone | a removed api door's requests, their idempotency answers and runs' refs, its queue, running mark and day indexes, deleted; its own list of removed doors |
@@ -206,7 +207,9 @@ the accounts it passed, the records it lifted and the accounts whose pass threw,
 after tick is an account whose old open items can still go at their old date. The sweep can go 60 days after it's live, when no record kept the old way is left. If the change is rolled back and
 deployed again within those 60 days, an account already marked isn't passed again, so an open item written under the
 rolled-back code would go at its 30 days: rename the mark's key (`tenant#items-lifted`) in that deploy so every account
-is passed again. `handovers` and `installs` write a taf's entry, so they share `tick-1`. The hourly
+is passed again. `senders` takes an address, or KIFF's label for an account nobody named, out of who a taf writes for: one pass over
+every account, then one read a tick. A pass logs `{"event":"senders","mended","failed"}`, counts alone, and one with a
+`failed` above 0 passes again with the next tick; it can go once a pass had none. `handovers`, `installs` and `senders` write a taf's entry, so they share `tick-1`. The hourly
 check of the account index is claimed before its scan, so of the groups starting together one scans and the others read
 the index alone. A tick that grows toward the function's timeout shows which sweep grew; one that stops
 partway shows where. It never logs an account, a taf or an error's words.

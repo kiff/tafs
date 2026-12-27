@@ -1620,16 +1620,20 @@ new `writes_for` is at most `WRITES_FOR_MAX_BYTES` (195 bytes, what the longest 
 any language whose line doesn't fit left out, and English heads its messages there. With no name from Coach, a taf writes for the
 account's shown name, the name its owner or an admin sets in KIFF's Settings for its tafs to write for (`shown_name`
 on `/v1/me`, such as a trading name or, on Solo, the person's own), else, on a company account, the company's name
-as KIFF gives it, else no one. A personal account's display name is never used, since it can be an email. A shown
-name that isn't one plain line, or carries a character a reader can't see, is no name (`shownNameOf`). A name filled
+that somebody gave it (`account_name` on `/v1/me`, absent when nobody did), else no one. The name KIFF shows on a screen
+(`tenant_display_name`) is never used, on any account: it can be its reader's own address, or a label. A shown
+name that isn't one plain line, or carries a character a reader can't see, is no name (`shownNameOf`). Nor is what reads
+as an address: wherever one was kept as a sender, no line says it (`neverAName`), and `writes_for` with one goes back to
+Coach. A name filled
 this way is marked `writesForFrom: "account"`. tafs cloud reads the account's names at each Home read and Coach chat,
 keeps them (removing a cleared shown name, and a company name once KIFF gives none, as when the account is made
 personal), and when one changed rewrites each marked taf's line at once
-(`renameAccountSenders`): its record and only its live definition's `disclose`, never an Upgrade. So a shown name set,
+(`renameAccountSenders`): its record and, in its live definition, only `disclose` and the same line in its instructions, never an Upgrade. So a shown name set,
 changed or cleared in Settings reaches every such taf from the next time the app or Coach is opened; the Upgrade
 gives the same name too. A name the owner gave the taf, by Coach's `writes_for` or an installed version's
 line, is never changed by tafs cloud. The Upgrade also gives the account's name to a taf from before that names no one. A version built before gap 18 says
-"for the company": installing it, or switching back to it, names no one. Evidence or a filing (Chargebacks'
+"for the company": installing it, or switching back to it, names no one. One built while an address stood for the company's name writes for
+the account from then on (`keepNotes`). Evidence or a filing (Chargebacks'
 dispute evidence) carries the disclosure as every message does. For a mail app that can set
 it, Coach sets the inbox's sender name, and offers sending from the company's own domain when the app
 takes one, showing the DNS records for the owner to add and checking them before it says the domain

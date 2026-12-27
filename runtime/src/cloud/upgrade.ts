@@ -9,6 +9,7 @@ import type { Deps } from "./handler.js";
 import { type Lang, LANGUAGES } from "./languages.js";
 import { errorKind } from "./logsafe.js";
 import { digest, ownerNotesIn } from "./tafdef.js";
+import { neverAName } from "../jobs.js";
 
 /**
  * What an upgrade did with one taf (kiff/tafs#69): its definition was current,
@@ -172,13 +173,13 @@ export const shownNameKey = (tenant: string) => `${tenant}#shown-name`;
 /** The account's name a taf writes for when its owner named none, as tafs cloud keeps it: the shown name, else the company's. */
 export async function accountNameKept(tenant: string, deps: Deps): Promise<string | undefined> {
   const shown = await deps.coach?.get(shownNameKey(tenant)).catch(() => undefined);
-  return typeof shown === "string" && shown ? shown : companyOf(tenant, deps);
+  return typeof shown === "string" && shown && !neverAName(shown) ? shown : companyOf(tenant, deps);
 }
 
 /** The account's company name tafs cloud keeps, or undefined. */
 async function companyOf(tenant: string, deps: Deps): Promise<string | undefined> {
   const v = await deps.coach?.get(companyKey(tenant)).catch(() => undefined);
-  return typeof v === "string" && v ? v : undefined;
+  return typeof v === "string" && v && !neverAName(v) ? v : undefined;
 }
 
 export const companyKey = (tenant: string) => `${tenant}#company`;
