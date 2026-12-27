@@ -1,1 +1,2 @@
 - **Home says what each taf's job last came to.** Each taf in your list comes with its last result: the first line of its report, or why it stopped, in your language. An app that shows it no longer asks for every taf one by one. ([docs/tafs.md](../docs/tafs.md#its-last-result))
+- **Several replies that wait are one row, with how many.** Needs you counts a taf's waiting replies in one line, and Set aside puts aside all that it counted. One that comes later still shows. ([docs/doors.md](../docs/doors.md#cases))

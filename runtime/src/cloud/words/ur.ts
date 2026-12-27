@@ -779,6 +779,7 @@ export const ur: Partial<Words> = {
   door_reply_not_sent: (who, taf) => `${who} کو آپ کا جواب نہیں بھیجا گیا۔ اسے ${taf} سے دوبارہ بھیجا جا سکتا ہے۔`,
   door_reply_holding: (who, taf) => `${taf} نے اسے روک رکھا ہے جب تک آپ "آپ کی ضرورت ہے" میں جواب نہ دیں۔ ${who} کو ابھی تک جواب نہیں دیا گیا۔`,
   door_reply_waiting: (who, taf) => `${taf} نے ${who} کے لیے ایک جواب لکھا۔ یہ آپ کے بھیجنے کا منتظر ہے۔`,
+  door_replies_waiting: (n, _form, taf) => `${taf} نے ${n} جواب لکھے۔ یہ آپ کے بھیجنے کے منتظر ہیں۔`,
   door_mail_about: (subject: string) => ` ("${subject}" کے بارے میں)`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: ${who} کو جواب دیا`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `${taf} نے ${who} کو جواب دیا${about}:`,

@@ -1131,7 +1131,8 @@ someone who manages the taf (Activity is the record, with no buttons: "Activity'
   own word: tafs cloud sends none for it yet), behind Face ID with tafs cloud's prompt, signs `{action: "send", text,
   text_sha256}`: the text exactly as typed and the phone's own hash of it. Send stays off while the field is blank, and
   a refusal keeps the writer and says why. **Ignore** signs nothing.
-- **Needs you** lists a taf with a held reply in its newest reply's line (Home's `doors[].reply_line`), opening the
+- **Needs you** lists a taf with a held reply in the line tafs cloud wrote (Home's `doors[].reply_line`: the newest reply's, or
+  how many where several wait), opening the
   taf's door page, where the reply is (its Setup, where its doors are listed, before its doors are read).
 
 `DoorsModel.send`, `discard`, `answer`, `ignore`. As on Android. Tests: `HeldReplyTests`.

@@ -731,6 +731,7 @@ export const ko: Words = {
   door_reply_not_sent: (who: string, taf: string) => `${who}에게 보낸 내 답장이 전송되지 않았습니다. ${taf}에서 다시 보낼 수 있습니다.`,
   door_reply_holding: (who: string, taf: string) => `${taf}이(가) '확인 필요'에서 답할 때까지 이 일을 멈췄어요. ${who}에게는 아직 답장하지 않았어요.`,
   door_reply_waiting: (who: string, taf: string) => `${taf}이(가) ${who}에게 보낼 답장을 썼습니다. 보내기를 기다리고 있습니다.`,
+  door_replies_waiting: (n, _form, taf) => `${taf}이(가) 보낼 답장 ${n}개를 썼습니다. 보내기를 기다리고 있습니다.`,
   door_reply_send: "보내기",
   door_reply_discard: "보내지 않기",
   door_reply_prompt: (who: string) => `${who}에게 이 답장 보내기`,

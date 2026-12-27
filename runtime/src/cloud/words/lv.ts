@@ -726,6 +726,7 @@ export const lv: Words = {
   door_reply_not_sent: (who: string, taf: string) => `Tava atbilde ${who} netika nosūtīta. Tu vari to nosūtīt vēlreiz no ${taf}.`,
   door_reply_holding: (who: string, taf: string) => `${taf} to apturēja, līdz tu atbildēsi sadaļā “Gaida tevi”. Personai ${who} vēl nav atbildēts.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} uzrakstīja atbildi ${who}. Tā gaida, kad tu to nosūtīsi.`,
+  door_replies_waiting: (n, form, taf) => (form === "one" ? `${taf} uzrakstīja ${n} atbildi. Tā gaida, kad tu to nosūtīsi.` : form === "zero" ? `${taf} uzrakstīja ${n} atbilžu. Tās gaida, kad tu tās nosūtīsi.` : `${taf} uzrakstīja ${n} atbildes. Tās gaida, kad tu tās nosūtīsi.`),
   door_reply_send: "Sūtīt",
   door_reply_discard: "Nesūtīt",
   door_reply_prompt: (who: string) => `Sūtīt šo atbildi ${who}`,

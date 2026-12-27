@@ -2398,6 +2398,9 @@ describe("tafs cloud", () => {
       expect((await listed(w)).last_result?.session).toBe(run.session);
       run.source = "another";
       expect((await listed(w)).last_result).toBeNull();
+      // One that another taf handed over isn't its schedule's either, whatever it names as its source.
+      Object.assign(run, { source: RAE, trigger: "agent" });
+      expect((await listed(w)).last_result).toBeNull();
     });
 
     it("is left out where its runs couldn't be read, never said as none", async () => {
@@ -2417,6 +2420,12 @@ describe("tafs cloud", () => {
       const own = vi.spyOn(w.agents.api, "scheduleRuns");
       expect((await listed(w)).last_result?.session).toBe(run.session);
       expect(own).toHaveBeenCalledTimes(1);
+      // A new taf with a chat or two has nothing older to look for.
+      const young = world();
+      await young.agents.api.startRun("t_acme", RAE, "Refund ch_1.");
+      const none = vi.spyOn(young.agents.api, "scheduleRuns");
+      expect((await listed(young)).last_result).toBeNull();
+      expect(none).not.toHaveBeenCalled();
       own.mockRejectedValueOnce(new AgentsError(503, "down"));
       expect(await listed(w)).not.toHaveProperty("last_result");
       // It has no schedule, so its job never ran.

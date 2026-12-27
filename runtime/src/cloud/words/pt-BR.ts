@@ -26,6 +26,7 @@ export const ptBR: Partial<Words> = {
   door_need_file: "um arquivo",
   door_need_link: "um link",
   door_reply_waiting: (who: string, taf: string) => `${taf} escreveu uma resposta para ${who}. Ela está esperando você enviar.`,
+  door_replies_waiting: (n, form, taf) => (form === "one" ? `${taf} escreveu ${n} resposta. Ela está esperando você enviar.` : `${taf} escreveu ${n} respostas. Elas estão esperando você enviar.`),
   door_reply_prompt: (who: string) => `Enviar esta resposta para ${who}`,
   door_reply_changed: "Esta resposta mudou desde que você a leu. Leia de novo antes de enviar.",
   case_undo: "Desfazer",

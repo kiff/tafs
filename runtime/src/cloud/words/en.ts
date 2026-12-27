@@ -832,6 +832,8 @@ export const en = {
   // A case whose run is paused on a call KIFF holds for the owner (cases.ts holding): where the answer goes.
   door_reply_holding: (who: string, taf: string) => `${taf} paused this until you answer it in Needs you. ${who} hasn't been answered yet.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} wrote a reply to ${who}. It waits for you to send it.`,
+  /** Needs you's row where one taf has several replies waiting: how many, by the taf's name (a single one names who it's for). */
+  door_replies_waiting: (n: number, form: Intl.LDMLPluralRule, taf: string) => (form === "one" ? `${taf} wrote ${n} reply. It waits for you to send it.` : `${taf} wrote ${n} replies. They wait for you to send them.`),
   door_reply_send: "Send",
   door_reply_discard: "Don't send",
   door_reply_prompt: (who: string) => `Send this reply to ${who}`,
