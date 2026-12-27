@@ -328,6 +328,7 @@ export const hu: Words = {
   approval_no_not_kept: "Az elutasításod még nincs elmentve, így ezt még jóvá lehet hagyni. Próbáld újra egy pillanat múlva.",
   approval_said_no: "Erre nemet mondtál, így már nem lehet jóváhagyni. Kérd meg a Coachot, hogy készítsen újat.",
   approval_not_waiting: "Ez már nem vár válaszra. Olvasd el újra a csevegést, hogy lásd, hol tart.",
+  version_decline_in_use: "Ez a verzió már használatban van, ezért nem utasítható el. A leállításához szüneteltesd a tafot, vagy térj vissza egy korábbi verzióhoz.",
   approval_answer_failed: (why?: string) => why ? `Jóváhagyás · nem sikerült: ${why}` : `Jóváhagyás · nem sikerült`,
   approval_reason_connect: (vendor: string, taf: string) => `${vendor} csatlakoztatása ehhez: ${taf}`,
   approval_reason_card: (taf: string) => `Card adása ennek: ${taf}`,

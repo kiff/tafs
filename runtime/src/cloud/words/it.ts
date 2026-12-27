@@ -335,6 +335,7 @@ export const it: Words = {
   approval_no_not_kept: "Il tuo no non è ancora stato salvato, quindi questo potrebbe ancora essere approvato. Riprova tra un attimo.",
   approval_said_no: "Hai detto di no a questa richiesta, quindi non può più essere approvata. Chiedine una nuova a Coach.",
   approval_not_waiting: "Qui non si attende più una risposta. Rileggi la chat per vedere a che punto è.",
+  version_decline_in_use: "Questa versione è già in uso, quindi non può essere rifiutata. Per fermarla, metti in pausa il taf o torna a una versione precedente.",
   approval_answer_failed: (why?: string) => why ? `Approva · non è andata a buon fine: ${why}` : `Approva · non è andata a buon fine`,
   approval_reason_connect: (vendor: string, taf: string) => `Collega ${vendor} a ${taf}`,
   approval_reason_card: (taf: string) => `Dai a ${taf} la sua Card`,

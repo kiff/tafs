@@ -1289,6 +1289,11 @@ line: the phone counts nothing.
 ended), the app says KIFF's reason as before and reads Your brief again at once (`AppModel.answer`, `loadBrief`), so a decision
 tafs cloud no longer lists leaves it now, not at the next full refresh. Any other refusal doesn't read it again.
 
+**A held call answered here.** An answer KIFF took, yes or no, takes that call's decision off Your brief at once, before anything
+is drawn again, and the brief is read again with the refresh after it. tafs cloud's brief can still list it for a moment, so it
+stays off every read that lists it, and is forgotten once a read leaves it out (`AppModel.briefAnswered`, `AnswerKiffTest`). An
+answer that didn't go through leaves the card where it was.
+
 **A held reply, set aside from Needs you.** Its row (`KnockedRow`) shows tafs cloud's Set aside (`reply_set_aside`) under the
 line when Home's door light carries it with the reply's run (`reply_run`); both, or no button. It posts
 `{action: "set_aside"}` to the reply (`TafsCloud.setAsideHeldReply`, no signature: nothing is sent), and Home is read again.
@@ -2694,11 +2699,18 @@ how many are open and how many are ready to draw (a frame was made for them, not
   (`AppModel.noAppDraft`, the rows of `vectors/approve-offered.json`); its Cards unread (null or absent) is never none, so
   no frame. It's titled "Set up a taf with no app", with the phone's own line under it ("No app is connected and it has no
   Card, so it can't act in any app or move money. Approve to set it up.", `approval.no_app.text`), since a computer's ask brings no card of tafs cloud's to take words
-  from; Approve sends the stored confirm, as for any draft. A version's switch or live shows its note and the Cards its draft brings, or
-  none when it keeps the taf's Cards; one with neither a note nor a draft has nothing to show, so no frame. **What the taf is
-  for stands on all three** (a new Card's, a taf with no app's, a version's): it's signed with the draft, so its headline,
-  KIFF's title quoting the job, is drawn over what the ask shows wherever the ask's own title doesn't say it already
-  (`drawsJob`). A draft whose job can't be shown here (`AgentDraft.jobUnshown`) is never approved here: it says it can't be
+  from; Approve sends the stored confirm, as for any draft. **A version's switch or live is asked of tafs cloud first** (`POST /v1/tafs/{id}/versions/{n}/ready`, by this phone's
+  own session, `TafsCloud.versionReady`), and drawn by what it answers: a `draft` is read from KIFF and drawn whole under its
+  note; with no `draft` the taf's Cards in force stay, so each of them is drawn under "Unchanged" in KIFF's own lines, read
+  here from `GET /v1/me/mandates` by the Card ids the taf holds (`KiffClient.cardLinesInForce`); a refusal (a version whose
+  Card has ended, say) draws tafs cloud's `words` under "can't be approved here". A `ready` that wasn't read is no frame.
+  **It's approved here only with what it signs drawn whole** (`versionAskDrawable`): its draft `drawable` and not
+  `takesAwayUnsaid`, or, with no draft, every Card in force drawn with KIFF's lines. Anything else offers only Decline, and
+  `approveAsk` sends nothing for it. One with neither a note nor anything to draw has no frame. **What the taf is
+  for stands on all three** (a new Card's, a taf with no app's, a version's): it's signed with the draft, so the job KIFF
+  keeps with it is drawn, quoted, over what the ask shows wherever the ask's own title doesn't hold it word for word
+  (`askJobLine`, `AskJob`). KIFF's title names the taf ("Thursday discount emails' Card") and isn't taken to say its job.
+  A draft with no job (Coach sends none yet) draws none. A draft whose job can't be shown here (`AgentDraft.jobUnshown`) is never approved here: it says it can't be
   approved here and offers only Decline, as Coach's own card does (`askFrameDraft`). Coach's tools
   step is drawn from this phone's own start, never from the ask (`AppModel.coachToolsAsked`): only while Coach isn't set
   up, the start signs the batch and the draft together and passes its own checks, and the asked batch is the very JSON of
@@ -2709,7 +2721,12 @@ how many are open and how many are ready to draw (a frame was made for them, not
   the phone's own checks, and the asked batch the very JSON of the step's. Its frame is the step's Cards in KIFF's words;
   Approve runs `giveCoachTools`, sending the asked batch's stored bytes with `Kiff-Ask`, then the draft under its own
   approval. A batch alone, with no Cards to give, has no frame: Decline only. Extra room and a trial have no frame here yet, and an ask whose frame
-  couldn't be read is drawn the same way: Decline only, and `approveAsk` sends nothing for it. The stored body is what's
+  couldn't be read is drawn the same way: Decline only, and `approveAsk` sends nothing for it. **A yes a server refused**
+  (KIFF's or tafs cloud's answer, not a dropped network or a cancelled fingerprint) takes that ask's Approve away: its frame
+  is dropped, the reason stands above the list, and later reads of the same open ask draw it with Decline alone
+  (`AppModel.askRefused`). Only a new request brings a yes back (`VersionAskOnNeedsYouTest`). **An answer a server took**,
+  Approve or Decline, takes the request off Needs you at once, frame and all, before anything is read again: the read after it
+  may fail, or still list it for a moment, and it stays off until a read leaves it out (`AppModel.askAnswered`). The stored body is what's
   signed, so a frame is drawn only when it asks for nothing more (`Asks.bodyFields`): a confirm names only the drawn draft's
   `version` (no `as` or `hold`), and a switch or going live carries no `stop_blocking`, `redraft` or `check`.
 - **Approve** sends the stored request itself: its body byte for byte, signed with the approval key behind the fingerprint,

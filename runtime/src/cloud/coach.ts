@@ -182,6 +182,12 @@ export const TOOLS: ToolDef[] = [
           "needed when the taf has that app on two connections, with that connection's own read}. Omitted, the taf's check stays as it is. It goes here, beside wakes, never inside a wake. " +
           "The answer's check_reads is the read the version stored: say only that one to the owner.",
       },
+      declines: {
+        type: "integer", minimum: 1,
+        description: "Their no to a change, in place of a draft: the number of the version they turned down, when what they said is a no to it. " +
+          "That version ends, and every older one that still waits with it; nothing of it is installed, and the next change is built on the live one. " +
+          "Give taf and declines alone. One whose Card waits at KIFF is declined on its card: show it.",
+      },
       results: {
         type: "array",
         description: "Every place its results go; omitted, as they are. At least one of door_reply, app, owner_email, which tafs delivers; " +
@@ -189,7 +195,7 @@ export const TOOLS: ToolDef[] = [
           "{place: \"action\", grant: <connection>, action: <its tool name>, args: {<the fixed arguments: page, channel…>}, name: \"App · what it is\"}.",
       },
     },
-    required: ["taf", "wakes"],
+    required: ["taf"],
     description: "Drafts a taf's dial, the same three rings on every taf: When (what starts it), What (its recipe, in order) and Where " +
       "(where results go), with its Why on the face. Give each stop at most one choice. All its triggers and result places at once, from any of the taf's connections: it becomes the taf's " +
       "next version, and nothing runs from it. Call it once with everything as it should be. A taf on a schedule names the read that lists its " +

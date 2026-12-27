@@ -328,6 +328,7 @@ export const id: Words = {
   approval_no_not_kept: "Penolakan Anda belum tersimpan, jadi ini masih bisa disetujui. Coba lagi sebentar lagi.",
   approval_said_no: "Anda menolak ini, jadi tidak bisa disetujui lagi. Minta yang baru kepada Coach.",
   approval_not_waiting: "Ini tidak lagi menunggu jawaban. Baca obrolan lagi untuk melihat keadaannya.",
+  version_decline_in_use: "Versi ini sudah dipakai, jadi tidak bisa ditolak. Untuk menghentikannya, jeda taf atau kembali ke versi sebelumnya.",
   approval_answer_failed: (why?: string) => why ? `Setujui · tidak berhasil: ${why}` : `Setujui · tidak berhasil`,
   approval_reason_connect: (vendor: string, taf: string) => `Hubungkan ${vendor} ke ${taf}`,
   approval_reason_card: (taf: string) => `Beri ${taf} Card-nya`,

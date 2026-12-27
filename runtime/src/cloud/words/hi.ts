@@ -209,6 +209,7 @@ export const hi: Partial<Words> = {
   approval_no_not_kept: "आपकी \"नहीं\" अभी रखी नहीं गई है, इसलिए यह अब भी मंज़ूर हो सकता है। थोड़ी देर में फिर से कोशिश करें।",
   approval_said_no: "आपने इसे \"नहीं\" कहा, इसलिए यह अब मंज़ूर नहीं हो सकता। Coach से नया माँगें।",
   approval_not_waiting: "यह अब किसी जवाब की प्रतीक्षा में नहीं है। यह कहाँ है, देखने के लिए चैट फिर से पढ़ें।",
+  version_decline_in_use: "यह संस्करण पहले से उपयोग में है, इसलिए इसे अस्वीकार नहीं किया जा सकता। इसे रोकने के लिए taf को रोकें या किसी पिछले संस्करण पर वापस जाएँ।",
   approval_answer_failed: (why?: string) => why ? `मंज़ूर करें · यह पूरा नहीं हुआ: ${why}` : "मंज़ूर करें · यह पूरा नहीं हुआ",
   approval_reason_connect: (vendor: string, taf: string) => `${vendor} को ${taf} से जोड़ें`,
   approval_reason_card: (taf: string) => `${taf} को उसका Card दें`,
