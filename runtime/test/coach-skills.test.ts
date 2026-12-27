@@ -177,6 +177,21 @@ describe("Coach's core", () => {
     expect(SETUP_CORE).toContain("Ask each thing once. What the owner already told you, a limit included");
   });
 
+  // By hand in production, 26 Dec: "today's emails" got "Which emails should the list cover?", with "Keep yesterday's" among the
+  // answers. The account had a taf that lists yesterday's, and nothing said so. What's asked now is said, whatever a taf does today.
+  it("takes what they ask for now as said, and names the taf that's there where a question is about it, in the core", () => {
+    const core = SETUP_CORE.replace(/\s+/g, " ");
+    expect(core).toContain("So is what they ask for now, where a taf they have does otherwise.");
+    expect(core).toContain("A question about that taf opens with its name and what it does today:");
+  });
+
+  // A second job drafted for the taf that's there leaves KIFF nothing to sign, and its person with no card.
+  it("gives another job a taf of its own, and a change of words or hours no draft, in the core", () => {
+    const core = SETUP_CORE.replace(/\s+/g, " ");
+    expect(core).toContain("Another job is a taf of its own, even with the same rules.");
+    expect(core).toContain("New words or hours are that taf's next version: no draft if its rules stay.");
+  });
+
   // A door from another application (the-dial@7 on): Coach drafts it with taf_door_api, asks only what's missing, refuses a
   // field that carries instructions, says the risk of sending the taf's words back, and never sees or writes a key.
   it("drafts a door from another application with fields that are data, and never handles its key", () => {
