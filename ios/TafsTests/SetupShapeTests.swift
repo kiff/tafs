@@ -41,6 +41,27 @@ final class SetupShapeTests: XCTestCase {
     }
 
     /// No plan shown: what Setup asked of the owner, and where each stands.
+    /// A second taf begun in the same chat isn't headed by the first one's name: from its card on, KIFF's name for it (its draft's
+    /// label), and the first one's again after a no to it. Before any taf is made, none, as before. As Windows' v1.2.55.
+    func testASecondTafInTheSameChatIsHeadedByItsOwnName() throws {
+        var thread = SetupThread()
+        thread.components = [
+            try shown(#"{"type":"approval","id":"first","draft":"drf_1"}"#, 1),
+        ]
+        let second = try JSONDecoder().decode(KIFFClient.AgentDraft.self, from: Data(
+            #"{"id":"drf_2","agent_id":"invoices-y","status":"draft","version":"v1","label":"Invoices","cards":[]}"#.utf8))
+        let drafts = ["drf_1": try draft("draft"), "drf_2": second]
+        XCTAssertNil(SetupShape(thread: thread, grants: [], drafts: drafts, waiting: "first", states: ["first": .needsYou]).name,
+                     "no taf made yet: none, as before")
+        thread.components.append(try shown(#"{"type":"result","id":"done","taf":{"agent":"refunds-x","name":"Refunds","job":"refunds","draft":"drf_1"},"text":"Done."}"#, 2))
+        XCTAssertEqual(SetupShape(thread: thread, grants: [], drafts: drafts, waiting: nil, states: ["first": .done]).name, "Refunds")
+        thread.components.append(try shown(#"{"type":"approval","id":"second","draft":"drf_2"}"#, 3))
+        XCTAssertEqual(SetupShape(thread: thread, grants: [], drafts: drafts, waiting: "second", states: ["first": .done, "second": .needsYou]).name,
+                       "Invoices", "the second taf's card: KIFF's name for it, never the first one's")
+        XCTAssertEqual(SetupShape(thread: thread, grants: [], drafts: drafts, waiting: nil, states: ["first": .done, "second": .declined]).name,
+                       "Refunds", "after a no to it: the one made before")
+    }
+
     func testWithoutAPlanTheAsks() throws {
         var thread = SetupThread()
         thread.messages = [

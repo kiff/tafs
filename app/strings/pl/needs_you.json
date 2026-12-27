@@ -48,6 +48,7 @@
   "needs_you.extra_room": "Dodatkowy zapas",
   "needs_you.extra_room_with": "Dodatkowy zapas przez {biometry}",
   "needs_you.get_alert_when_call_waits": "Otrzymuj alert, gdy wywołanie czeka na Twoją odpowiedź, nawet gdy tafs jest zamknięte.",
+  "needs_you.held_unnamed": "Taf tego oczekującego wywołania nie jest tu jeszcze podany z nazwy, więc nie można go zatwierdzić. Nadal możesz je odrzucić.",
   "needs_you.held_unread": {
     "few": "Oczekujące wywołania, których nie da się tu pokazać: {count}. Nic wstrzymanego nie zostanie wykonane bez Twojej zgody.",
     "many": "Oczekujące wywołania, których nie da się tu pokazać: {count}. Nic wstrzymanego nie zostanie wykonane bez Twojej zgody.",

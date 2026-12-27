@@ -213,39 +213,31 @@ function sameWords(a, b) {
   return fold(a) === fold(b);
 }
 
-/** Whether a step's `form` is the mark the read gave: its `method` and `action`, and its `enctype` when it says one, and nothing
- * else (page.js `sameMark`). */
+/** Whether a step's `form` is the mark the read gave, key for key: a site alone, or the method and address, with a GET's names and
+ * their counts or without them. A site that couldn't be read is never named (page.js `sameMark`). */
 function sameForm(read, step) {
   if (!read || !step || typeof step !== "object" || Array.isArray(step)) return false;
-  const keys = Object.keys(step);
-  if (keys.some((k) => k !== "method" && k !== "action" && k !== "enctype") || !keys.includes("method") || !keys.includes("action")) return false;
-  if (keys.includes("enctype") && step.enctype !== read.enctype) return false;
-  return step.method === read.method && step.action === read.action;
+  const keys = Object.keys(step).sort().join();
+  if (keys === "host") return !!read.host && read.host === step.host;
+  if (keys !== "action,method" && keys !== "action,enctype,fields,method") return false;
+  if (read.host !== undefined || step.method !== read.method || step.action !== read.action) return false;
+  if (keys === "action,method") return true;
+  const said = read.fields || {};
+  const names = step.fields && typeof step.fields === "object" ? Object.keys(step.fields) : null;
+  return step.enctype === read.enctype && !!names && names.length === Object.keys(said).length && names.every((n) => Object.hasOwn(said, n) && said[n] === step.fields[n]);
 }
 
 /**
- * Why a step that names its form isn't the owner's Chrome's to run: `{code, why}`, or null. A step that names a POST `form`
- * is `form_post_hosted`: no extension reads the body Chrome sends, so the hosted browser takes it. A POST submit from a step
- * that names no `form` runs as before: an irreversible submit the owner approved on the Card, never lowered, on the run's
- * sites. Every POST to an https address is marked (page.js `formSends`), so KIFF sees what goes out.
- */
-export function formRefusal(page, act) {
-  if (!act || !act.ref) return null;
-  if (act.form && typeof act.form === "object" && act.form.method === "post") return { code: "form_post_hosted", why: act.ref + " names a POST form" };
-  return null;
-}
-
-/**
- * Why a step's `form` (row 5: what the submit sends, `{method, action}`) isn't the page's: `{code: "form_mismatch", why}`, or
+ * Why a step's `form` (row 5: what the submit sends, or the site it goes to) isn't the page's: `{code: "form_mismatch", why}`, or
  * null. Only an act that sends a form says it: a click on a control that submits, or Enter. The read's mark decides (page.js
- * `formMark`); a form it gives no mark (one holding a personal, secret or file field, or with an action that isn't https)
- * takes none, and the page checks it again at the submit itself.
+ * `formSends`), and the page checks it again at the submit itself.
  */
 function formOff(act, item, sends) {
   if (act.form === undefined) return null;
   const off = (why) => ({ code: "form_mismatch", why });
   if (!sends) return off(act.ref + " sends no form here: form goes with the act that submits one");
   if (!item || !item.form) return off(act.ref + " has no form a step may name");
+  if (item.form.host === "") return off(act.ref + " sends its form where it can't be read, so no step names it");
   if (!sameForm(item.form, act.form)) return off(act.ref + " sends " + JSON.stringify(item.form) + ", not " + JSON.stringify(act.form));
   return null;
 }

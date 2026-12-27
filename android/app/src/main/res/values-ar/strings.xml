@@ -2391,6 +2391,7 @@
     <string name="needs_you_extra_room">مساحة إضافية</string>
     <string name="needs_you_extra_room_with">مساحة إضافية بـ %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">احصل على تنبيه عندما ينتظر طلب استدعاء ردك، حتى مع إغلاق tafs.</string>
+    <string name="needs_you_held_unnamed">لم يظهر اسم الـtaf الخاص بهذا الاستدعاء المعلّق هنا بعد، لذا لا يمكن الموافقة عليه. لا يزال بإمكانك رفضه.</string>
     <plurals name="needs_you_held_unread">
         <item quantity="zero">استدعاءات معلّقة لا يمكن عرضها هنا: %1$s. لا يمضي أي شيء معلّق دون موافقتك.</item>
         <item quantity="one">استدعاءات معلّقة لا يمكن عرضها هنا: %1$s. لا يمضي أي شيء معلّق دون موافقتك.</item>

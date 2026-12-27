@@ -2036,6 +2036,7 @@
     <string name="needs_you_extra_room">កន្លែងបន្ថែម</string>
     <string name="needs_you_extra_room_with">កន្លែងបន្ថែមដោយ %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">ទទួលការជូនដំណឹងនៅពេលការហៅមួយរង់ចាំចម្លើយរបស់អ្នក ទោះ tafs បិទក៏ដោយ។</string>
+    <string name="needs_you_held_unnamed">taf នៃការហៅដែលផ្អាកទុកនេះ មិនទាន់មានឈ្មោះនៅទីនេះនៅឡើយទេ ដូច្នេះមិនអាចយល់ព្រមបានទេ។ អ្នកនៅតែអាចបដិសេធវាបាន។</string>
     <plurals name="needs_you_held_unread">
         <item quantity="other">ការហៅដែលផ្អាកទុក ដែលមិនអាចបង្ហាញនៅទីនេះ៖ %1$s។ គ្មានអ្វីដែលផ្អាកទុកបន្តដោយគ្មានការយល់ព្រមរបស់អ្នកទេ។</item>
     </plurals>

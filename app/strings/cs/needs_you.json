@@ -47,6 +47,7 @@
   "needs_you.extra_room": "Více prostoru",
   "needs_you.extra_room_with": "Více prostoru přes {biometry}",
   "needs_you.get_alert_when_call_waits": "Dostávejte upozornění, když volání čeká na vaši odpověď, i když je tafs zavřený.",
+  "needs_you.held_unnamed": "Taf tohoto zadrženého volání tu zatím není uveden jménem, proto ho nelze schválit. Stále ho můžete odmítnout.",
   "needs_you.held_unread": {
     "few": "Zadržená volání, která tu nelze zobrazit: {count}. Nic zadrženého neproběhne bez vašeho souhlasu.",
     "one": "Zadržená volání, která tu nelze zobrazit: {count}. Nic zadrženého neproběhne bez vašeho souhlasu.",

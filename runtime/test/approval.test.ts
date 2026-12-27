@@ -597,11 +597,13 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     const tools = [{ tool: "createDraft", name: "create_draft_k3", title: "Create a draft", text_fields: ["body"] },
       { tool: "setStatus", name: "set_status_k3", title: "Set a status" },
       { tool: "listMail", name: "list_mail_k3", title: "List mail", read_only: true }];
-    s.grants = [grant({}, { api: { url: "https://mail.example/openapi.json" }, tools })];
+    s.grants = [grant({ title: "Mail · ana@shop.example" }, { api: { url: "https://mail.example/openapi.json" }, tools })];
     const w = await world(s);
     const digest = sha256(grant({}, { api: { url: "https://mail.example/openapi.json" }, tools }).request);
     expect((await w.call("POST", ASK, { grant: "g_1", shown_digest: digest })).body).toMatchObject({ outcome: "sign", ask: { step: "connect" } });
     expect(await w.coach.get("t_acme#sends-outside#refunds-x")).toMatchObject({ grants: { g_1: ["create_draft_k3"] }, fields: { g_1: { create_draft_k3: { words: ["body"] }, set_status_k3: { never: [] }, list_mail_k3: { never: [] } } } });
+    // And every tool's names, since a rule may name a tool by either: never the connection's title, which can hold an address.
+    expect(await w.coach.get("t_acme#sends-outside#refunds-x")).toHaveProperty("names", { g_1: { tools: tools.map(({ tool, name }) => ({ tool, name })) } });
   });
 
   it("a card whose terms changed since it was shown is read again, and Coach hears nothing", async () => {
@@ -8518,7 +8520,7 @@ describe("a draft KIFF made from the rules", () => {
 
   describe("one that buys", () => {
     const home = { line1: "12 rue Oberkampf", postal_code: "75011", city: "Paris", country: "FR" };
-    const pay: CardRule = { tool: "browse_pay", each_call: "runs", limits: [{ of: "sum(total)", most: 3000, currency: "EUR", window: "each", past: "refused" }],
+    const pay: CardRule = { tool: "browse_pay", each_call: "asks", limits: [{ of: "sum(total)", most: 3000, currency: "EUR", window: "each", past: "refused" }],
       purchase: { currency: "EUR", ways: ["card_on_page"], categories: ["book_stores"] } };
     const buying = async (saved: unknown[], draft: Record<string, unknown> = {}, named?: unknown, { said = "Buy books up to €30", ...whose }: Record<string, unknown> = {}) => {
       const t = await opened({ rules: [pay], rules_digest: rulesDigest([pay]), holds: [{ action: "browse_pay", each_call: "asks", limits: pay.limits, purchase: pay.purchase, deliver_to: home }],

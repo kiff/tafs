@@ -250,8 +250,8 @@ describe("what KIFF's Cards hold against what was agreed", () => {
   });
 
   // Category: money. Attack: a Card that buys by itself passes on a yes to "ask me each time", or up to another figure than
-  // theirs, or past one they said is never passed; or they agree to "by yourself up to €30" and sign a Card that always asks.
-  it("lets a purchase go by itself only up to the figure they agreed, past which it asks", () => {
+  // theirs, or past one they said is never passed; or they agree to "€100 a week, by yourself" and sign a Card that always asks.
+  it("lets a purchase go by itself only inside the total they agreed, up to their figure for one where they gave it", () => {
     const upTo = { of: "sum(total)", most: 3000, currency: "EUR", window: "each", past: "asks" } as const;
     const month = { of: "sum(total)", most: 20000, currency: "EUR", window: "rolling_30d", past: "asks" } as const;
     const purchase = { currency: "EUR", ways: ["card_on_page"], categories: ["book_stores"] };
@@ -260,11 +260,21 @@ describe("what KIFF's Cards hold against what was agreed", () => {
     expect(what({}, {})).toEqual([]);
     expect(what({}, { each_call: "some" })).toEqual([]);
     expect(what({ each_call: "asks" }, {})).toEqual(["each_call"]);
-    expect(what({ limits: [month] }, { limits: [month] })).toEqual(["each_call"]);
+    // Which figures let one go by itself is KIFF's to say: their total alone does, and where none does, they hear that each asks.
+    expect(what({ limits: [month] }, { limits: [month] })).toEqual([]);
+    expect(what({ limits: [month] }, { each_call: "asks", limits: [] })).toEqual(["asks"]);
+    expect(what({ limits: [month] }, { limits: [{ ...month, most: 30000 }] })).toEqual(["limit", "extra_limit"]);
+    expect(what({ limits: [upTo] }, { each_call: "asks", limits: [] })).toEqual(["asks"]);
+    expect(what({ limits: [] }, { each_call: "asks", limits: [] })).toEqual(["asks"]);
     expect(what({}, { limits: [{ ...upTo, most: 5000 }, month] })).toEqual(["limit", "extra_limit"]);
     expect(what({}, { limits: [{ ...upTo, currency: "USD" }, month] })).toEqual(["limit", "extra_limit"]);
     expect(what({}, { limits: [upTo] })).toEqual(["limit"]);
-    expect(what({ limits: [{ ...upTo, past: "refused" }, month] }, {})).toEqual(["each_call", "limit", "extra_limit"]);
+    expect(what({ limits: [{ ...upTo, past: "refused" }, month] }, {})).toEqual(["limit", "extra_limit"]);
+    // "Never more than €30 each, and €100 in all": KIFF says whether one goes, and a figure that never gives way is held as it is.
+    const never = { ...upTo, past: "refused" } as const;
+    expect(what({ limits: [never, month] }, { limits: [never, month] })).toEqual([]);
+    expect(what({ limits: [never, month] }, { each_call: "asks", limits: [never] })).toEqual(["asks"]);
+    expect(what({ limits: [never, month] }, { limits: [month] })).toEqual(["limit"]);
     // KIFF pays none by itself for this account: they hear that each asks, before they agree.
     expect(what({}, { each_call: "asks", limits: [] })).toEqual(["asks"]);
     expect(what({ each_call: "asks" }, { each_call: "asks", limits: [] })).toEqual([]);

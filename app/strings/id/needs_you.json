@@ -45,6 +45,7 @@
   "needs_you.extra_room": "Ruang tambahan",
   "needs_you.extra_room_with": "Ruang tambahan dengan {biometry}",
   "needs_you.get_alert_when_call_waits": "Dapatkan peringatan saat sebuah panggilan menunggu jawaban Anda, bahkan saat tafs ditutup.",
+  "needs_you.held_unnamed": "Taf dari panggilan yang ditahan ini belum disebut namanya di sini, jadi tidak bisa disetujui. Anda tetap bisa menolaknya.",
   "needs_you.held_unread": {
     "other": "Panggilan yang ditahan yang tidak bisa ditampilkan di sini: {count}. Tidak ada yang ditahan berlanjut tanpa persetujuan Anda."
   },

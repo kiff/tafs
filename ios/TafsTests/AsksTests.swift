@@ -451,12 +451,20 @@ final class AsksModelTests: XCTestCase {
                      "KIFF's lines without a connection line: no Approve")
         XCTAssertNil(ComputerAskCard.heading(.draft(try draft(#","cards":[]"# + connects)), act: .newCard, model: model),
                      "a no-app draft that names a connection without its line: no Approve either")
-        XCTAssertEqual(ComputerAskCard.heading(.draft(try draft(#","cards":[]"#)), act: .newCard, model: model),
+        XCTAssertEqual(ComputerAskCard.heading(.draft(try draft(titled + #","cards":[]"#)), act: .newCard, model: model),
                        Words.Approval.NoApp.title, "a no-app draft that connects nothing keeps its own title")
+        XCTAssertNil(ComputerAskCard.heading(.draft(try draft(#","cards":[]"#)), act: .newCard, model: model),
+                     "one that names no taf at all: no Approve, no-app or not")
         XCTAssertEqual(ComputerAskCard.heading(.draft(try draft(titled)), act: .newCard, model: model),
                        "Morning charges total's Card", "it connects nothing: its title, with the Cards' own lines")
-        XCTAssertEqual(ComputerAskCard.heading(.draft(try draft(#","card_title":"\u200B""# + line)), act: .newCard, model: model),
-                       Words.Card.theTafsCard, "a title that draws nothing is none: the draft's own, with no name, never \"a new Card\"")
+        // A title that draws nothing is none, and with no label and no job the card reads "The taf's Card": it names no taf, so
+        // no Approve (the rule on every phone, the last screen before Face ID). Named by its label, it's headed by it.
+        let nameless = try draft(#","card_title":"\u200B""# + line)
+        XCTAssertEqual(nameless.shownTitle, Words.Card.theTafsCard, "drawn as it reads today")
+        XCTAssertTrue(nameless.namesNoTaf)
+        XCTAssertNil(ComputerAskCard.heading(.draft(nameless), act: .newCard, model: model), "\"The taf's Card\": no Approve")
+        XCTAssertEqual(ComputerAskCard.heading(.draft(try draft(#","card_title":"\u200B","label":"Morning charges""# + line)), act: .newCard, model: model),
+                       Words.Coach.cardOf(owner: "Morning charges"), "named by its label: headed by it")
     }
 
     func testANoAppDraftIsDrawnOnlyWithItsCardsReadAndNoneStillADraft() async throws {
@@ -539,13 +547,73 @@ final class AsksModelTests: XCTestCase {
         XCTAssertNil(model.askTogether["a1"])
         XCTAssertEqual(model.askFrames["a1"], .versionCardNext(note: "Refunds up to 30"), "the note, and its Card next")
         // ready says the Card takes its own yes: the same.
-        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/ready"] = (200, #"{"together":false}"#)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/ready"] = (200, #"{"together":false,"draft":"d_2","version":"5"}"#)
         await model.loadAsks()
         XCTAssertEqual(model.askFrames["a1"], .versionCardNext(note: "Refunds up to 30"))
         StubProtocol.sent = []
         _ = await model.approveAsk(model.asks[0], reason: "Approve")
         let alone = try XCTUnwrap(StubProtocol.sent.first { $0.url?.path == "/v1/tafs/depl_1/versions/2/switch" })
         XCTAssertNil(alone.value(forHTTPHeaderField: "KIFF-Confirm-Signature"))
+    }
+
+    /// A version whose yes signs no draft (`ready` names none): the Cards that stay are every one KIFF holds for the taf's agent,
+    /// in KIFF's own lines, and Approve sends the switch. One of them with no lines, or none read, is no frame. A 409 with words
+    /// is tafs cloud saying it can't be made ready: those words, Decline alone, and nothing sent. Anything else is no frame.
+    func testAVersionAskAsksReadyFirstAndDrawsWhatStaysOrWhyNot() async throws {
+        let signer = RecordingSigner()
+        let session = stubbedSession()
+        let model = AppModel(signer: signer, kiff: KIFFClient(baseURL: URL(string: "https://api.test")!, session: session),
+                             cloud: TafsCloud(baseURL: URL(string: "https://cloud.test")!, session: session))
+        StubProtocol.responses["GET /v1/home"] = (200, HomeJSON.list([HomeJSON.rae]))
+        StubProtocol.responses["GET /v1/me/card-exceptions?status=held"] = (200, #"{"exceptions":[]}"#)
+        StubProtocol.responses["GET /v1/tafs"] = (200, #"{"tafs":[{"id":"depl_1","name":"Rae","job":"refunds","kiff_agent":"rae-k3f9","status":"active"}]}"#)
+        // Ready whatever runs the tests: a Mac with no Touch ID isn't, and the signer here records.
+        model.readApprovalReadiness = { .ready }; model.checkApprovalReadiness()
+        await model.useSession("kiff_dev_x", tenant: "t_01")
+        let tenant = try XCTUnwrap(model.kiffTenant)
+        let switchAsk = Self.ask("a1", url: "https://cloud.test/v1/tafs/depl_1/versions/2/switch", body: "{}",
+                                 sha: "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a")
+        StubProtocol.responses["GET /v1/me/asks?for=me"] = (200, #"{"asks":[\#(switchAsk)]}"#)
+        StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, #"{"versions":[{"n":1,"by":"setup","created":"2026-10-19T09:00:00Z","digest":"d1","live":true},{"n":2,"note":"Refunds up to 30","by":"setup","created":"2026-10-20T09:00:00Z","digest":"d2","live":false,"draft":"d_2"}]}"#)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/ready"] = (200, #"{"together":false}"#)
+        StubProtocol.responses["GET /v1/me/mandates"] = (200, #"{"mandates":[{"id":"c1","subject":"rae-k3f9","active":true,"lines":["Refund up to €30: goes ahead"]},{"id":"c7","subjects":["rae-k3f9","other"],"active":true,"lines":["Read charges: goes ahead"]},{"id":"c9","subject":"other","active":true,"lines":["Not this taf's"]},{"id":"c4","subject":"rae-k3f9","active":false,"lines":["Revoked"],"revoked_at":"2026-10-01T00:00:00Z"},{"id":"c5","subject":"rae-k3f9","active":false,"lines":["Ended by its date"],"valid_until":"2026-10-15T00:00:00Z"}]}"#)
+        await model.loadAsks()
+        XCTAssertEqual(model.askFrames["a1"], .versionKept(note: "Refunds up to 30", kept: [["Refund up to €30: goes ahead"], ["Read charges: goes ahead"]]),
+                       "every Card KIFF says is in force for the agent, a shared one too; another agent's, a revoked one and one past its end left out")
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/switch"] = (200, #"{"switching":{"n":2,"at":"2026-10-20T08:00:00Z"}}"#)
+        StubProtocol.sent = []
+        let approved = await model.approveAsk(model.asks[0], reason: "Approve")
+        XCTAssertTrue(approved, model.askError ?? "")
+        XCTAssertNil(try XCTUnwrap(StubProtocol.sent.first { $0.url?.path == "/v1/tafs/depl_1/versions/2/switch" }).value(forHTTPHeaderField: "KIFF-Confirm-Signature"))
+        // One Card KIFF gives no lines for: nothing stands in for it, so no frame.
+        StubProtocol.responses["GET /v1/me/mandates"] = (200, #"{"mandates":[{"id":"c1","subject":"rae-k3f9","active":true,"lines":["Refund up to €30: goes ahead"]},{"id":"c7","subject":"rae-k3f9","active":true,"lines":[]}]}"#)
+        await model.loadAsks()
+        XCTAssertNil(model.askFrames["a1"])
+        // One of the agent's Cards that doesn't say whether it's in force: KIFF's word is missing, so no frame.
+        StubProtocol.responses["GET /v1/me/mandates"] = (200, #"{"mandates":[{"id":"c1","subject":"rae-k3f9","active":true,"lines":["Refund up to €30: goes ahead"]},{"id":"c8","subject":"rae-k3f9","lines":["Says nothing of being in force"]}]}"#)
+        await model.loadAsks()
+        XCTAssertNil(model.askFrames["a1"])
+        // KIFF's list unread: no frame.
+        StubProtocol.responses["GET /v1/me/mandates"] = (500, #"{"error":"down"}"#)
+        await model.loadAsks()
+        XCTAssertNil(model.askFrames["a1"])
+        // tafs cloud can't make it ready: its words, no heading, and Approve sends nothing.
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/ready"] = (409, #"{"error":"version_declined","words":"You said no to this one, so it can't be approved any more."}"#)
+        await model.loadAsks()
+        let refused = try XCTUnwrap(model.askFrames["a1"])
+        XCTAssertEqual(refused, .versionRefused(note: "Refunds up to 30", words: "You said no to this one, so it can't be approved any more."))
+        XCTAssertNil(ComputerAskCard.heading(refused, act: model.askAct(model.asks[0]), model: model), "Decline alone")
+        StubProtocol.sent = []
+        let refusedYes = await model.approveAsk(model.asks[0], reason: "Approve")
+        XCTAssertFalse(refusedYes)
+        XCTAssertFalse(StubProtocol.sent.contains { $0.url?.path == "/v1/tafs/depl_1/versions/2/switch" }, "nothing sent")
+        // A 409 with no words, or any other failure: no frame, asked again at the next read.
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/ready"] = (409, #"{"error":"that version is live already"}"#)
+        await model.loadAsks()
+        XCTAssertNil(model.askFrames["a1"])
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/ready"] = (500, #"{"error":"down","words":"Something went wrong."}"#)
+        await model.loadAsks()
+        XCTAssertNil(model.askFrames["a1"])
     }
 
     /// The yes signs what was drawn when Approve was pressed, whatever a read of the asks draws while Face ID is up (coming back to
@@ -592,7 +660,7 @@ final class AsksModelTests: XCTestCase {
         XCTAssertNotNil(sw.value(forHTTPHeaderField: "KIFF-Confirm-Signature"))
 
         // Drawn alone, as "comes next"; during the prompt ready says together: it goes alone.
-        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/ready"] = (200, #"{"together":false}"#)
+        StubProtocol.responses["POST /v1/tafs/depl_1/versions/2/ready"] = (200, #"{"together":false,"draft":"d_2","version":"5"}"#)
         StubProtocol.responses["GET /v1/me/agent-drafts/d_2"] = (200, draftJSON)
         await model.loadAsks()
         XCTAssertEqual(model.askFrames["a1"], .versionCardNext(note: "Refunds up to 30"))

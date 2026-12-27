@@ -1,0 +1,3 @@
+Nowości:
+• Wersja, o której zatwierdzenie prosi Twój komputer, podaje teraz nazwę swojego tafa i pokazuje każdy wiersz tego, co ten taf może robić.
+• To, na co odpowiesz, od razu znika z ekranu.

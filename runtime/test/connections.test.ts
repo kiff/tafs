@@ -156,7 +156,7 @@ describe("buying from a shop, as Coach reads it", () => {
     for (const none of [undefined, []]) {
       expect(purchaseLine(none)).toBe("A purchase from a shop (from KIFF): each asks the owner, whatever figure they give; none on this account goes by itself.");
     }
-    expect(purchaseLine(["EUR", "GBP"])).toContain("in EUR, GBP, one may go by itself up to a figure the owner gives for one, inside a total of theirs");
+    expect(purchaseLine(["EUR", "GBP"])).toContain("in EUR, GBP, one may go by itself inside a total the owner gives over a time, with a figure for one only where they give it");
     expect(purchaseLine(["EUR", "GBP"])).toContain("in any other currency, it asks the owner.");
   });
 });

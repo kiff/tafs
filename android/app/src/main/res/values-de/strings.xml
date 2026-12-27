@@ -2107,6 +2107,7 @@
     <string name="needs_you_extra_room">Zusatzspielraum</string>
     <string name="needs_you_extra_room_with">Zusatzspielraum mit %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Lass dich benachrichtigen, wenn ein Aufruf auf deine Antwort wartet, auch wenn tafs geschlossen ist.</string>
+    <string name="needs_you_held_unnamed">Der taf dieses zurückgehaltenen Aufrufs ist hier noch nicht mit Namen genannt, daher kann er nicht genehmigt werden. Ablehnen kannst du ihn trotzdem.</string>
     <plurals name="needs_you_held_unread">
         <item quantity="one">Zurückgehaltene Aufrufe, die hier nicht angezeigt werden können: %1$s. Nichts Zurückgehaltenes läuft ohne deine Zustimmung.</item>
         <item quantity="other">Zurückgehaltene Aufrufe, die hier nicht angezeigt werden können: %1$s. Nichts Zurückgehaltenes läuft ohne deine Zustimmung.</item>

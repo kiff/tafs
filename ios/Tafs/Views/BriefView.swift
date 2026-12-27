@@ -10,8 +10,23 @@ struct BriefView: View {
     /// A screenshot's `-screen mission-log`: the first mission's log, opened over the brief.
     @State private var screenshotLog = Screenshots.brief && Screenshots.screen == "mission-log"
 
+    /// Needs you was open when a first brief came in: it stays, as if opened from the brief, until this screen is left (as Windows'
+    /// `BriefPlace`). A page somebody reads is theirs; a read never puts the other in its place.
+    @State private var needsYouUnderIt = false
+
     var body: some View {
-        if let brief = model.brief {
+        page
+            // It changes only from one to the other: a brief there now means there was none before, so Needs you was the page.
+            .onChange(of: model.brief != nil) { has in needsYouUnderIt = Self.needsYouStays(wasNeedsYou: has, hasBriefNow: has) }
+            .onDisappear { needsYouUnderIt = false }
+    }
+
+    /// Whether Needs you stays after a read: it was the page open, and a brief is there now. A brief that empties leaves Needs you
+    /// as the page anyway.
+    nonisolated static func needsYouStays(wasNeedsYou: Bool, hasBriefNow: Bool) -> Bool { wasNeedsYou && hasBriefNow }
+
+    @ViewBuilder private var page: some View {
+        if let brief = model.brief, !needsYouUnderIt {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     // A computer's open request first, above the brief, in its scroll (`ComputerAsks`).

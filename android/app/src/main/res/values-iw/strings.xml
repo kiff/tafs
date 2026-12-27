@@ -2178,6 +2178,7 @@
     <string name="needs_you_extra_room">מקום נוסף</string>
     <string name="needs_you_extra_room_with">מקום נוסף באמצעות %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">קבלת התראה כשקריאה ממתינה לתשובה שלך, גם כש-tafs סגור.</string>
+    <string name="needs_you_held_unnamed">ה־taf של הקריאה המוחזקת הזאת עדיין לא מופיע כאן בשמו, ולכן אי אפשר לאשר אותה. עדיין אפשר לסרב לה.</string>
     <plurals name="needs_you_held_unread">
         <item quantity="one">קריאות מוחזקות שאי אפשר להציג כאן: %1$s. שום דבר מוחזק לא מתקדם בלי האישור שלך.</item>
         <item quantity="two">קריאות מוחזקות שאי אפשר להציג כאן: %1$s. שום דבר מוחזק לא מתקדם בלי האישור שלך.</item>

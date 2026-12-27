@@ -1,0 +1,3 @@
+New:
+• A version your computer asks you to approve now names its taf, and shows each line of what that taf may do.
+• What you've answered leaves the screen at once.

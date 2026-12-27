@@ -1567,6 +1567,49 @@ final class KIFFClient {
         let _: Empty = try await send("POST", "/v1/me/mandates/\(escaped(cardID))/revoke", body: [String: String]())
     }
 
+    /// Every Card in force that `agent` holds, from KIFF's own list (`GET /v1/me/mandates`, held by `subject` or among
+    /// `subjects`), each as its lines in KIFF's own words, read beside the account's other Cards as a call is decided. In force is
+    /// KIFF's word for it (`active`), never this app's: a Card past its end or revoked isn't there, and one of the agent's that
+    /// doesn't say makes the whole read one that can't be trusted (`CardsUnread`). One KIFF gives no lines for is there with
+    /// none, so nothing stands in for it. As Android's `cardLinesInForce`.
+    func cardLinesInForce(agent: String) async throws -> [[String]] {
+        let list: CardsInForce = try await send("GET", "/v1/me/mandates")
+        let theirs = list.mandates.filter { $0.holders.contains(agent) }
+        guard !theirs.contains(where: { $0.active == nil }) else { throw CardsUnread() }
+        return theirs.filter { $0.active == true }.map { card in
+            card.lines.map(KIFFMapping.shownText).filter { !$0.isEmpty }
+        }
+    }
+
+    /// A Card of the agent's whose being in force KIFF didn't say (`active`): nothing of the list is drawn as staying.
+    struct CardsUnread: Error {}
+
+    /// KIFF's list of Cards, as `cardLinesInForce` reads it: each read on its own, one that isn't an object left out.
+    private struct CardsInForce: Decodable {
+        let mandates: [Card]
+        struct Card: Decodable {
+            let holders: [String]
+            let lines: [String]
+            /// KIFF's own word that it's in force now (`mandateView`'s `active`); nil where it didn't say.
+            let active: Bool?
+            enum CodingKeys: String, CodingKey { case subject, subjects, lines, active }
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                let one = (try? c.decodeIfPresent(String.self, forKey: .subject)) ?? nil
+                let many = (try? c.decodeIfPresent([String].self, forKey: .subjects)) ?? nil
+                holders = [one].compactMap { $0 } + (many ?? [])
+                lines = ((try? c.decodeIfPresent([String].self, forKey: .lines)) ?? nil) ?? []
+                active = (try? c.decodeIfPresent(Bool.self, forKey: .active)) ?? nil
+            }
+        }
+        enum CodingKeys: String, CodingKey { case mandates }
+        struct One: Decodable { let card: Card?; init(from decoder: Decoder) throws { card = try? Card(from: decoder) } }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            mandates = try c.decode([One].self, forKey: .mandates).compactMap(\.card)
+        }
+    }
+
     // MARK: Drafts
 
     /// A new agent and its Cards, submitted as one draft. Submitted
@@ -1774,6 +1817,11 @@ final class KIFFClient {
         /// What heads a card with Approve, never in capitals: KIFF's own title, which quotes the job; where it doesn't read, the
         /// job alone, quoted (as Android); before KIFF served either, the Card by its name.
         var shownTitle: String { titleWithJob ?? jobShown ?? kiffTitleShown ?? cardTitle }
+
+        /// Whether what heads this draft names no taf: KIFF sent no title that shows, it carries no job that draws, and it has no
+        /// label, so it reads "The taf's Card". A yes under it is a yes to nobody its person can tell: no Approve (the rule on every
+        /// phone, as the last screen before Face ID).
+        var namesNoTaf: Bool { titleWithJob == nil && jobShown == nil && kiffTitleShown == nil && (label ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
         /// KIFF's title where it draws and holds the job's own words, or where there's no job: a title that leaves a signed job
         /// out heads nothing over it (as Windows).

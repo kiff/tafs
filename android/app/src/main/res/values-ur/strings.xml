@@ -2107,6 +2107,7 @@
     <string name="needs_you_extra_room">اضافی گنجائش</string>
     <string name="needs_you_extra_room_with">%1$s سے اضافی گنجائش</string>
     <string name="needs_you_get_alert_when_call_waits">جب کوئی کال آپ کے جواب کی منتظر ہو تو الرٹ پائیں، چاہے tafs بند ہو۔</string>
+    <string name="needs_you_held_unnamed">اس روکی گئی کال کے taf کا نام ابھی یہاں نہیں آیا، اس لیے اسے منظور نہیں کیا جا سکتا۔ اسے اب بھی مسترد کیا جا سکتا ہے۔</string>
     <plurals name="needs_you_held_unread">
         <item quantity="one">روکی گئی کالیں جو یہاں نہیں دکھائی جا سکتیں: %1$s۔ روکی گئی کوئی چیز آپ کی منظوری کے بغیر آگے نہیں بڑھتی۔</item>
         <item quantity="other">روکی گئی کالیں جو یہاں نہیں دکھائی جا سکتیں: %1$s۔ روکی گئی کوئی چیز آپ کی منظوری کے بغیر آگے نہیں بڑھتی۔</item>

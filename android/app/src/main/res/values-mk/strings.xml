@@ -2107,6 +2107,7 @@
     <string name="needs_you_extra_room">Дополнителен простор</string>
     <string name="needs_you_extra_room_with">Дополнителен простор со %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Добиј известување кога некое барање чека на твојот одговор, дури и кога tafs е затворен.</string>
+    <string name="needs_you_held_unnamed">Taf-от на ова задржано барање сѐ уште не е наведен по име тука, па не може да се одобри. Сѐ уште можеш да го одбиеш.</string>
     <plurals name="needs_you_held_unread">
         <item quantity="one">Задржани барања што не можат да се прикажат тука: %1$s. Ништо задржано не продолжува без твое одобрување.</item>
         <item quantity="other">Задржани барања што не можат да се прикажат тука: %1$s. Ништо задржано не продолжува без твое одобрување.</item>

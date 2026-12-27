@@ -11,6 +11,9 @@ import bot.tafs.app.model.Words
 import bot.tafs.app.views.askTitle
 import java.security.MessageDigest
 import java.time.Instant
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -115,15 +118,81 @@ class AsksModelTest {
     assertTrue(transport.requestsTo("POST /v1/me/mandates").isEmpty())
   }
 
+  /** An open phone looks for a computer's ask by itself, every half minute, with nothing pressed: no alert, pull or return. */
+  @Test fun anOpenPhoneLooksForAsksByItself() = runTest {
+    val m = model()
+    val before = transport.requestsTo(asksRead).size
+    val looking = launch { m.lookForAsksWhileInFront(30_000) }
+    advanceTimeBy(29_000)
+    runCurrent()
+    assertEquals(before, transport.requestsTo(asksRead).size)
+    val card = ask("ask_1", "https://api.kiff.dev/v1/me/mandates", """{"agent":"ag_1"}""")
+    transport.answer(asksRead, 200, asksJson(card))
+    transport.answer("POST /v1/me/mandates/preview", 200, """{"id":"m_new","lines":["Reads your Gmail"]}""")
+    advanceTimeBy(1_500)
+    runCurrent()
+    assertEquals(before + 1, transport.requestsTo(asksRead).size)
+    assertEquals(listOf("ask_1"), m.asks.value.map { it.id })
+    transport.answer(asksRead, 200, """{"asks":[]}""")
+    advanceTimeBy(30_000)
+    runCurrent()
+    assertEquals(before + 2, transport.requestsTo(asksRead).size)
+    looking.cancel()
+  }
+
+  /**
+   * A look that finds what the last one found changes nothing the screen draws from, so nothing redraws and a list that was
+   * scrolled stays where it was: on Android 204 a read put Needs you back at its top, under a finger reaching for Approve.
+   */
+  @Test fun aLookThatFindsNothingNewChangesNothingOnScreen() = runTest {
+    val m = model()
+    val card = ask("ask_1", "https://api.kiff.dev/v1/me/mandates", """{"agent":"ag_1"}""")
+    repeat(2) {
+      transport.answer(asksRead, 200, asksJson(card))
+      transport.answer("POST /v1/me/mandates/preview", 200, """{"id":"m_new","lines":["Reads your Gmail"]}""")
+    }
+    val looking = launch { m.lookForAsksWhileInFront(30_000) }
+    advanceTimeBy(30_500)
+    runCurrent()
+    val asks = m.asks.value
+    val frames = m.askFrames.value
+    assertEquals(listOf("ask_1"), asks.map { it.id })
+    assertEquals(setOf("ask_1"), frames.keys)
+    advanceTimeBy(30_000)
+    runCurrent()
+    assertTrue("the second look read the asks", transport.requestsTo(asksRead).size >= 2)
+    org.junit.Assert.assertSame("the same asks, untouched", asks, m.asks.value)
+    org.junit.Assert.assertSame("the same frames, untouched", frames, m.askFrames.value)
+    looking.cancel()
+  }
+
   /** A drafted Card's confirm shows the draft read by its id, as the version sheet shows it. */
   @Test fun aConfirmShowsTheDraftItConfirms() = runTest {
     val m = model()
     val confirm = ask("ask_1", "https://api.kiff.dev/v1/me/agent-drafts/dr_7/confirm", """{"version":"v3"}""")
     transport.answer(asksRead, 200, asksJson(confirm))
-    transport.answer("GET /v1/me/agent-drafts/dr_7", 200, """{"id":"dr_7","status":"draft","version":"v3","cards":[{"lines":["Sends invoices from Stripe"]}]}""")
+    transport.answer("GET /v1/me/agent-drafts/dr_7", 200, """{"id":"dr_7","status":"draft","version":"v3","label":"Invoices when a job is done","cards":[{"lines":["Sends invoices from Stripe"]}]}""")
     m.loadAsks()
     val frame = m.askFrames.value["ask_1"] as AskFrame.Draft
     assertEquals(listOf(listOf("Sends invoices from Stripe")), frame.draft.cardLines)
+  }
+
+  /**
+   * A confirm whose draft KIFF heads by no taf's name (no label: "The taf's Card") is Decline alone, and Approve sends nothing,
+   * however whole its Cards are. Read from KIFF's label, never from the title's words.
+   */
+  @Test fun aConfirmWhoseCardNamesNoTafIsDeclineAlone() = runTest {
+    val m = model()
+    val confirm = ask("ask_1", "https://api.kiff.dev/v1/me/agent-drafts/dr_7/confirm", """{"version":"v3"}""")
+    transport.answer(asksRead, 200, asksJson(confirm))
+    transport.answer("GET /v1/me/agent-drafts/dr_7", 200, """{"id":"dr_7","status":"draft","version":"v3","card_title":"The taf's Card","cards":[{"lines":["Sends invoices from Stripe"]}]}""")
+    m.loadAsks()
+    assertNull(m.askFrames.value["ask_1"])
+    assertFalse(m.approveAsk(m.asks.value.single(), "x"))
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts/dr_7/confirm").isEmpty())
+    // A label of marks alone names nothing either.
+    assertFalse(bot.tafs.app.kiff.AgentDraft(id = "dr_7", label = "\u200B\u202E").namesTaf)
+    assertTrue(bot.tafs.app.kiff.AgentDraft(id = "dr_7", label = "Friday document requests").namesTaf)
   }
 
   /**
@@ -173,7 +242,7 @@ class AsksModelTest {
     assertTrue(m.asks.value.isEmpty())
   }
 
-  /** A version's switch shows its note and the Cards its draft brings; with no draft, the taf's Cards don't change. */
+  /** A version's switch shows its note; a draft its yes doesn't sign comes next, for a yes of its own; with none, its Cards stay. */
   @Test fun aVersionAskShowsItsNoteAndItsCardsOrNoneWhenItKeepsThem() = runTest {
     val m = model()
     val keeps = ask("ask_1", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/3/switch", """{}""")
@@ -193,7 +262,9 @@ class AsksModelTest {
     assertEquals(AskFrame.Version("Answers in French", null), m.askFrames.value["ask_1"])
     val four = m.askFrames.value["ask_2"] as AskFrame.Version
     assertEquals("Adds Stripe", four.note)
-    assertEquals(listOf(listOf("Reads Stripe")), four.draft!!.cardLines)
+    // Going live isn't signed with its draft: none of the Card's lines stand above this yes, and the Card comes next.
+    assertTrue(four.cardNext)
+    assertNull(four.draft)
     // Its draft wouldn't read: its Cards can't be shown, so it offers Decline only.
     assertNull(m.askFrames.value["ask_3"])
   }
@@ -218,7 +289,7 @@ class AsksModelTest {
    */
   @Test fun aBodyThatAsksForMoreThanTheFrameShowsGetsNoFrame() = runTest {
     val m = model()
-    val draft = """{"id":"dr_7","status":"draft","version":"v3","cards":[{"lines":["Sends invoices from Stripe"]}]}"""
+    val draft = """{"id":"dr_7","status":"draft","version":"v3","label":"Invoices when a job is done","cards":[{"lines":["Sends invoices from Stripe"]}]}"""
     val asks = listOf(
       ask("later", "https://api.kiff.dev/v1/me/agent-drafts/dr_7/confirm", """{"version":"v4"}"""),
       ask("trial", "https://api.kiff.dev/v1/me/agent-drafts/dr_7/confirm", """{"version":"v3","as":"trial"}"""),

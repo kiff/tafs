@@ -70,7 +70,7 @@ describe("Coach's skills, as files", () => {
   // One skill sets up and changes a taf: the job, what each part does, the floor, and the person's say. What a tool needs,
   // the tool says, in its description and its refusal, so no skill repeats it.
   it("are ten, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@40", "ask-a-taf@7", "cards-and-holds@4", "did-this-happen@1", "drive-the-app@4", "halting@3", "the-dial@22", "the-mission@6", "the-tafs@9", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@41", "ask-a-taf@7", "cards-and-holds@4", "did-this-happen@1", "drive-the-app@4", "halting@3", "the-dial@22", "the-mission@6", "the-tafs@9", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -351,7 +351,9 @@ describe("Coach's core", () => {
 
   it("keeps Site access Limited, with Full not offered", () => {
     const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    expect(browser).toContain('This is **Site access, Limited** (a site includes its subdomains; at most 20). Full access isn\'t offered: never propose it. Asked for any site, or for Full, say "For now, a taf works only on the sites you list." and ask which ones.');
+    expect(browser).toContain('This is **Site access, Limited** (a site includes its subdomains; at most 20). Full access isn\'t offered: never propose it.');
+    // "Which site?" is asked once: "any shop" was answered with the same question again, and no card came.
+    expect(browser).toContain("The question says that the taf works on the sites they give it and on no other, and it's asked once. Where the answer still names none (any shop, wherever it's cheapest), don't ask again: say in one line that a site's address is the one thing missing");
     // No line runs ahead of the code: Full, where a taf may pay under it, and a new list waiting on the phone come with the change that offers them.
     for (const early of ["Full access is only for", "can't pay", "keeps its old list", "approve the new one"]) expect(browser).not.toContain(early);
   });
@@ -543,12 +545,12 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@4", "halting@3", "the-mission@6", "the-tafs@9"]);
     expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@4", "halting@3", "the-mission@6", "the-tafs@9"]);
     // An improvement of a browser taf adds its setup's skill; the flag means nothing to any other start.
-    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@40", "cards-and-holds@4", "halting@3", "the-mission@6", "the-tafs@9"]);
+    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@41", "cards-and-holds@4", "halting@3", "the-mission@6", "the-tafs@9"]);
     expect(startSkills("free", { hasTaf: true, browserTaf: true })).toEqual(startSkills("free", { hasTaf: true }));
     // An account with a taf on websites has its skill on a free start and an improvement, where a hosted browser's tool may
     // be asked for, and on no other start: a coach line, a delivery, a "Did this happen?" or the watch stays light.
-    expect(startSkills("free", { hasTaf: true, hasBrowserTaf: true })).toContain("a-browser-taf@40");
-    expect(startSkills("improve", { hasTaf: true, hasBrowserTaf: true })).toContain("a-browser-taf@40");
+    expect(startSkills("free", { hasTaf: true, hasBrowserTaf: true })).toContain("a-browser-taf@41");
+    expect(startSkills("improve", { hasTaf: true, hasBrowserTaf: true })).toContain("a-browser-taf@41");
     for (const entry of ["coach_lines", "delivery", "did_this_happen", "watch", "recipe", "door"] as const) {
       expect(startSkills(entry, { hasTaf: true, hasBrowserTaf: true }).some((k) => k.startsWith("a-browser-taf@"))).toBe(false);
     }

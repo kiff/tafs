@@ -2107,6 +2107,7 @@
     <string name="needs_you_extra_room">Marge addicional</string>
     <string name="needs_you_extra_room_with">Marge addicional amb %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Rep una alerta quan una crida espera la teva resposta, fins i tot amb tafs tancat.</string>
+    <string name="needs_you_held_unnamed">El taf d\'aquesta crida retinguda encara no té nom aquí, així que no es pot aprovar. Encara la pots rebutjar.</string>
     <plurals name="needs_you_held_unread">
         <item quantity="one">Crides retingudes que no es poden mostrar aquí: %1$s. Res del que està retingut tira endavant sense la teva aprovació.</item>
         <item quantity="other">Crides retingudes que no es poden mostrar aquí: %1$s. Res del que està retingut tira endavant sense la teva aprovació.</item>

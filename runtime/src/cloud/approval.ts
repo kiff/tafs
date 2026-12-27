@@ -2725,11 +2725,12 @@ export async function connectApproved(draftID: string, draft: DraftRead, connect
  * The grant's tools that send outside the company, as its profile says (or, on an API-key connection, planque's text
  * fields: sendingProfileOf), noted for its taf's agent as the owner is
  * about to sign (gap 14): Coach's result is checked against them. Read as the phone, so only here, and each Approve
- * of the grant replaces its entry, so a later connection's sending tool counts.
+ * of the grant replaces its entry, so a later connection's sending tool counts. Its tools' names are noted with it.
  */
 async function noteSending(grant: ApprovalGrant, ctx: DecideContext): Promise<void> {
   if (typeof grant.request.agent !== "string" || !grant.request.agent) return;
-  await noteSendingOutside(ctx.store, ctx.tenant, grant.request.agent, grant.id, sendingProfileOf(grant.request), ctx.now);
+  const names = { tools: (grant.request.tools ?? []).map((t) => ({ ...(t.tool ? { tool: t.tool } : {}), ...(t.name ? { name: t.name } : {}) })) };
+  await noteSendingOutside(ctx.store, ctx.tenant, grant.request.agent, grant.id, { ...sendingProfileOf(grant.request), names }, ctx.now);
 }
 
 /** What the phone reports came of the call it made with the signature. */

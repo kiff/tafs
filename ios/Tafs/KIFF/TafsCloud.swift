@@ -1988,6 +1988,19 @@ final class TafsCloud {
         let version: String?
     }
 
+    /// What a no to a version answers (`POST /v1/tafs/{id}/versions/{n}/decline`, contracts/version-declined.json): the versions
+    /// it ended, newest first, and tafs cloud's word for it.
+    struct VersionDeclined: Decodable, Equatable {
+        let declined: [Int]
+        let words: String?
+    }
+
+    /// Decline on a change's card: version n ends, with every older one that still waits with it; asked again, it answers the
+    /// same. Nothing is signed: a no takes nothing a yes would.
+    func declineVersion(_ id: String, version n: Int) async throws -> VersionDeclined {
+        try await send("POST", "/v1/tafs/\(escaped(id))/versions/\(n)/decline", body: [String: String](), headers: [:])
+    }
+
     func versionReady(_ id: String, version n: Int) async throws -> VersionReady {
         try await send("POST", "/v1/tafs/\(escaped(id))/versions/\(n)/ready", body: [String: String](), headers: [:])
     }
@@ -3540,8 +3553,12 @@ final class TafsCloud {
         let draft: String?
         /// Its trials that ended, oldest first (kiff/tafs#173).
         var trials: [TrialSummary]? = nil
+        /// Its person said no to it (Decline on its card, or to Coach): it takes no yes any more, and `declinedWords` says so, in
+        /// tafs cloud's words (contracts/taf-versions-declined.json).
+        var declined: Bool? = nil
+        var declinedWords: String? = nil
         var id: Int { n }
-        enum CodingKeys: String, CodingKey { case n, note, by, created, live, draft, trials, byWords = "by_words" }
+        enum CodingKeys: String, CodingKey { case n, note, by, created, live, draft, trials, declined, byWords = "by_words", declinedWords = "declined_words" }
     }
 
     /// A switch to version n under way (kiff/tafs#107): nothing of the taf runs until it

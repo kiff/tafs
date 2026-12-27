@@ -57,12 +57,6 @@ export function inCardShape(notice: Record<string, unknown>): boolean {
   return notice.type === "notice" && Array.isArray(notice.rules) && notice.rules.some((r) => object(r)?.each_call !== undefined);
 }
 
-/** Whether these rules count the calls of `tool` over a time, on its own or in a total with others, or ask for each. */
-export function countsCalls(rules: readonly CardRule[], tool: string): boolean {
-  return rules.some((r) => (r.tool === tool && r.each_call === "asks")
-    || (r.limits ?? []).some((l) => l.of === "count" && l.window !== "each" && (r.tool === tool || (l.with ?? []).some((w) => w.tool === tool))));
-}
-
 /** The longest time a total is over, on what a taf buys and on nothing else: KIFF has it for no other limit, so its grammar doesn't list it. */
 export const BUYS_WINDOW = "rolling_30d";
 
@@ -341,9 +335,7 @@ export function heldOff(rules: readonly RuleFor[], holds: readonly HeldTool[], m
       const a = rule.purchase, b = h.purchase;
       if (!a || !b || a.currency.toUpperCase() !== b.currency.toUpperCase() || (a.ways ?? []).join() !== (b.ways ?? []).join() || !sameSet(a.categories, b.categories)) off("purchase");
     }
-    // One that goes by itself does so up to a figure of theirs, past which it asks.
-    const upTo = !rule.purchase || limits.some((l) => l.figure.window === "each" && l.figure.of !== "count" && l.figure.past === "asks");
-    if (rule.each_call === "asks" || !upTo ? h.each_call !== "asks" : h.each_call !== "runs" && h.each_call !== "some") {
+    if (rule.each_call === "asks" ? h.each_call !== "asks" : h.each_call !== "runs" && h.each_call !== "some") {
       off(rule.each_call === "runs" && h.each_call === "asks" ? "asks" : "each_call", { held: h.each_call });
     }
     for (const l of limits) if (!needless(l) && !h.limits.some((x) => holdsIt(l, x))) off("limit", { figure: l.figure });

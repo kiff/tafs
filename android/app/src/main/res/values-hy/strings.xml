@@ -2107,6 +2107,7 @@
     <string name="needs_you_extra_room">Լրացուցիչ տարածք</string>
     <string name="needs_you_extra_room_with">Լրացուցիչ տարածք՝ %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Ստացեք ծանուցում, երբ զանգը սպասում է ձեր պատասխանին, նույնիսկ երբ tafs-ը փակ է։</string>
+    <string name="needs_you_held_unnamed">Այս պահված զանգի taf-ը դեռ անունով նշված չէ այստեղ, ուստի այն հնարավոր չէ հաստատել։ Դուք դեռ կարող եք մերժել այն։</string>
     <plurals name="needs_you_held_unread">
         <item quantity="one">Պահված զանգեր, որոնք այստեղ հնարավոր չէ ցույց տալ՝ %1$s։ Պահված ոչինչ առանց ձեր հաստատման չի շարունակվում։</item>
         <item quantity="other">Պահված զանգեր, որոնք այստեղ հնարավոր չէ ցույց տալ՝ %1$s։ Պահված ոչինչ առանց ձեր հաստատման չի շարունակվում։</item>

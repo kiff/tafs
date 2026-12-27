@@ -2107,6 +2107,7 @@
     <string name="needs_you_extra_room">थप ठाउँ</string>
     <string name="needs_you_extra_room_with">%1$s ले थप ठाउँ</string>
     <string name="needs_you_get_alert_when_call_waits">कुनै कल तपाईंको जवाफको प्रतीक्षामा हुँदा tafs बन्द भए पनि सूचना पाउनुहोस्।</string>
+    <string name="needs_you_held_unnamed">यो रोकिएको कलको taf को नाम यहाँ अझै देखिएको छैन, त्यसैले स्वीकृत गर्न सकिँदैन। तपाईं अझै यसलाई अस्वीकार गर्न सक्नुहुन्छ।</string>
     <plurals name="needs_you_held_unread">
         <item quantity="one">यहाँ देखाउन नसकिने रोकिएका कलहरू: %1$s। रोकिएको केही पनि तपाईंको स्वीकृतिबिना अघि बढ्दैन।</item>
         <item quantity="other">यहाँ देखाउन नसकिने रोकिएका कलहरू: %1$s। रोकिएको केही पनि तपाईंको स्वीकृतिबिना अघि बढ्दैन।</item>

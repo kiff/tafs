@@ -2107,6 +2107,7 @@
     <string name="needs_you_extra_room">Нэмэлт зай</string>
     <string name="needs_you_extra_room_with">%1$s-ээр нэмэлт зай</string>
     <string name="needs_you_get_alert_when_call_waits">Дуудлага таны хариуг хүлээх үед tafs хаалттай байсан ч мэдэгдэл аваарай.</string>
+    <string name="needs_you_held_unnamed">Энэ түр барьсан дуудлагын taf-ын нэр энд хараахан гараагүй тул батлах боломжгүй. Та татгалзаж болно.</string>
     <plurals name="needs_you_held_unread">
         <item quantity="one">Энд харуулах боломжгүй түр барьсан дуудлага: %1$s. Түр барьсан юу ч таны зөвшөөрөлгүйгээр үргэлжлэхгүй.</item>
         <item quantity="other">Энд харуулах боломжгүй түр барьсан дуудлага: %1$s. Түр барьсан юу ч таны зөвшөөрөлгүйгээр үргэлжлэхгүй.</item>

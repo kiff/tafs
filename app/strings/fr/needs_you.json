@@ -46,6 +46,7 @@
   "needs_you.extra_room": "Marge supplémentaire",
   "needs_you.extra_room_with": "Marge supplémentaire avec {biometry}",
   "needs_you.get_alert_when_call_waits": "Recevez une alerte quand un appel attend votre réponse, même si tafs est fermé.",
+  "needs_you.held_unnamed": "Le taf de cet appel retenu n'est pas encore nommé ici, il ne peut donc pas être approuvé. Vous pouvez toujours le refuser.",
   "needs_you.held_unread": {
     "one": "Appels retenus qui ne peuvent pas s'afficher ici : {count}. Rien de ce qui est retenu ne se fait sans votre accord.",
     "other": "Appels retenus qui ne peuvent pas s'afficher ici : {count}. Rien de ce qui est retenu ne se fait sans votre accord."

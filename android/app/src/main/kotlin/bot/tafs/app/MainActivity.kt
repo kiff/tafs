@@ -3,6 +3,7 @@ package bot.tafs.app
 import bot.tafs.app.kiff.displayName
 import bot.tafs.app.design.tapping
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import bot.tafs.app.model.Words
 import bot.tafs.app.drive.DriveAlert
 import bot.tafs.app.drive.confirms
@@ -152,6 +153,10 @@ class MainActivity : FragmentActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    // A computer's ask is looked for by itself while this screen is in front, and never in the background.
+    lifecycleScope.launch {
+      repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { app.model.lookForAsksWhileInFront() }
+    }
     // The words in this screen's language, which follows the app's own when the person picked one: a language changed while
     // the app was away recreates the screen, and with it this (docs/languages.md).
     words = bot.tafs.app.model.ServedSource.over(bot.tafs.app.design.AndroidWords.of(this))

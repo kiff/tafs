@@ -46,6 +46,7 @@
   "needs_you.extra_room": "Marge addicional",
   "needs_you.extra_room_with": "Marge addicional amb {biometry}",
   "needs_you.get_alert_when_call_waits": "Rep una alerta quan una crida espera la teva resposta, fins i tot amb tafs tancat.",
+  "needs_you.held_unnamed": "El taf d'aquesta crida retinguda encara no té nom aquí, així que no es pot aprovar. Encara la pots rebutjar.",
   "needs_you.held_unread": {
     "one": "Crides retingudes que no es poden mostrar aquí: {count}. Res del que està retingut tira endavant sense la teva aprovació.",
     "other": "Crides retingudes que no es poden mostrar aquí: {count}. Res del que està retingut tira endavant sense la teva aprovació."

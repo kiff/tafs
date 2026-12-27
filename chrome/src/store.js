@@ -1,5 +1,5 @@
 // What the extension keeps (docs/chrome.md, "What's kept"): its key pair, whose private half can't be exported, the
-// pairing (this Chrome's id and name, and the phone's key), and the ids of the Coach chats begun here (sw.js `coachBegan`).
+// pairing (this Chrome's id and name, and the phone's key), the pairing's own keys (seal.js, sends.js), and the ids of the Coach chats begun here (sw.js `coachBegan`).
 // Nothing else is written to disk: no page, no step, no message, no value read. Unpairing wipes all of it. A code being typed waits in chrome.storage.session, which Chrome keeps in memory only.
 
 const DB = "tafs";

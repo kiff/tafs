@@ -2036,6 +2036,7 @@
     <string name="needs_you_extra_room">ພື້ນທີ່ເພີ່ມ</string>
     <string name="needs_you_extra_room_with">ພື້ນທີ່ເພີ່ມດ້ວຍ %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">ຮັບການແຈ້ງເຕືອນເມື່ອມີການໂທລໍຖ້າຄຳຕອບຂອງທ່ານ ເຖິງວ່າ tafs ປິດຢູ່.</string>
+    <string name="needs_you_held_unnamed">taf ຂອງການໂທທີ່ພັກໄວ້ນີ້ຍັງບໍ່ມີຊື່ຢູ່ນີ້ ຈຶ່ງອະນຸມັດບໍ່ໄດ້. ທ່ານຍັງປະຕິເສດມັນໄດ້.</string>
     <plurals name="needs_you_held_unread">
         <item quantity="other">ການໂທທີ່ພັກໄວ້ ທີ່ສະແດງຢູ່ນີ້ບໍ່ໄດ້: %1$s. ບໍ່ມີສິ່ງທີ່ພັກໄວ້ໃດດຳເນີນຕໍ່ໂດຍບໍ່ມີການອະນຸມັດຂອງທ່ານ.</item>
     </plurals>

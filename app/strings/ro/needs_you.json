@@ -47,6 +47,7 @@
   "needs_you.extra_room": "Spațiu suplimentar",
   "needs_you.extra_room_with": "Spațiu suplimentar cu {biometry}",
   "needs_you.get_alert_when_call_waits": "Primiți o alertă când un apel așteaptă răspunsul dvs., chiar și cu tafs închis.",
+  "needs_you.held_unnamed": "Taf-ul acestui apel reținut nu este încă numit aici, deci nu poate fi aprobat. Îl poți refuza în continuare.",
   "needs_you.held_unread": {
     "few": "Apeluri reținute care nu pot fi afișate aici: {count}. Nimic reținut nu merge mai departe fără aprobarea ta.",
     "one": "Apeluri reținute care nu pot fi afișate aici: {count}. Nimic reținut nu merge mai departe fără aprobarea ta.",
