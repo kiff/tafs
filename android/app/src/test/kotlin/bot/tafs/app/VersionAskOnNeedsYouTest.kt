@@ -154,15 +154,78 @@ class VersionAskOnNeedsYouTest {
     assertFalse(versionAskDrawable(AskFrame.Version("Adds Stripe", draft)))
   }
 
-  /** The draft that `ready` names, drawn whole in KIFF's own lines: approved and sent once. */
+  /** Going live with a draft that isn't signed with it: the version's yes alone, its Card next, approved and sent once. */
   @Test fun aVersionWithItsCardDrawnIsApprovedAndSent() = runTest {
     val m = model()
     loadWith(m, 4, 200, """{"together":true,"draft":"dr_4"}""", ask("ask_5", live4), draft = drawn)
-    assertTrue(versionAskDrawable(m.askFrames.value["ask_5"] as AskFrame.Version))
+    val frame = m.askFrames.value["ask_5"] as AskFrame.Version
+    assertTrue(frame.cardNext)
+    assertTrue(versionAskDrawable(frame))
     transport.answer("POST /v1/tafs/tf_1/versions/4/live", 200)
     transport.answer(asksRead, 200, """{"asks":[]}""")
     assertTrue(m.approveAsk(m.asks.value.single(), "Adds Stripe"))
     assertEquals(1, transport.requestsTo("POST /v1/tafs/tf_1/versions/4/live").size)
+  }
+
+  private val switch4 = "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/4/switch"
+  private val pair = """{"id":"dr_4","status":"draft","version":"v4","cards":[{"lines":["Reads Stripe"]}],"category_lines":[{"group":"goes_ahead","category":"plain","words":"Reads Stripe"}]}"""
+  private fun parts(header: String) = header.split(",").associate { it.substringBefore("=") to it.substringAfter("=") }
+
+  /**
+   * Where tafs cloud says one signature takes both, the switch and its draft at that version go under one fingerprint: each half
+   * names the other's hash, KIFF's beside the switch, and the confirm hashed is the one tafs cloud writes.
+   */
+  @Test fun aVersionAndItsCardTogetherTakeOneFingerprint() = runTest {
+    val m = model()
+    loadWith(m, 4, 200, """{"together":true,"draft":"dr_4","version":"v4"}""", ask("ask_14", switch4), draft = pair)
+    val frame = m.askFrames.value["ask_14"] as AskFrame.Version
+    assertEquals("dr_4", frame.draft?.id)
+    assertNotNull(frame.together)
+    assertTrue(versionAskDrawable(frame))
+    transport.answer("POST /v1/tafs/tf_1/versions/4/switch", 200)
+    transport.answer(asksRead, 200, """{"asks":[]}""")
+    assertTrue(m.approveAsk(m.asks.value.single(), "Adds Stripe"))
+    val sent = transport.requestsTo("POST /v1/tafs/tf_1/versions/4/switch").single()
+    val own = parts(sent.headers.getValue("KIFF-Device-Signature"))
+    val theirs = parts(sent.headers.getValue("KIFF-Confirm-Signature"))
+    val at = own.getValue("t")
+    assertEquals(at, theirs["t"])
+    assertEquals(own.getValue("v3"), theirs["v3"])
+    val card = KiffClient.messageHash(KiffClient.requestMessage("t_01", "POST", "/v1/me/agent-drafts/dr_4/confirm", """{"version":"v4","after_with":true}""".toByteArray(), at))
+    val act = KiffClient.messageHash(KiffClient.requestMessage("t_01", "POST", "/v1/tafs/tf_1/versions/4/switch", "{}".toByteArray(), at))
+    assertEquals("sha256:$card", own["with"])
+    assertEquals("sha256:$act", theirs["with"])
+    assertEquals("ask_14", sent.headers[bot.tafs.app.kiff.Asks.HEADER])
+    // KIFF's confirm goes through tafs cloud alone: nothing is sent to KIFF from the phone.
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts/dr_4/confirm").isEmpty())
+  }
+
+  /**
+   * Not one signature, or not the draft tafs cloud named at its version: this yes signs the version alone, none of the Card's
+   * lines stand above it, and its Card comes next for a yes of its own.
+   */
+  @Test fun aCardThatIsntSignedWithItsVersionComesNext() = runTest {
+    val m = model()
+    loadWith(m, 4, 200, """{"together":false,"draft":"dr_4","version":"v4"}""", ask("ask_15", switch4), draft = pair)
+    val alone = m.askFrames.value["ask_15"] as AskFrame.Version
+    assertTrue(alone.cardNext)
+    assertNull(alone.draft)
+    assertNull(alone.together)
+    assertEquals("Adds Stripe", alone.note)
+    assertTrue(versionAskDrawable(alone))
+    // Named together, and KIFF serves the draft at another version: not the pair, so the same.
+    loadWith(m, 4, 200, """{"together":true,"draft":"dr_4","version":"v3"}""", ask("ask_15", switch4), draft = pair)
+    val moved = m.askFrames.value["ask_15"] as AskFrame.Version
+    assertTrue(moved.cardNext)
+    assertNull(moved.together)
+    // With nothing to read above it, the version alone is Decline alone.
+    assertFalse(versionAskDrawable(AskFrame.Version(null, null, cardNext = true)))
+    transport.answer("POST /v1/tafs/tf_1/versions/4/switch", 200)
+    transport.answer(asksRead, 200, """{"asks":[]}""")
+    assertTrue(m.approveAsk(m.asks.value.single(), "Adds Stripe"))
+    val sent = transport.requestsTo("POST /v1/tafs/tf_1/versions/4/switch").single()
+    assertTrue(sent.headers.getValue("KIFF-Device-Signature").contains(",v1="))
+    assertNull(sent.headers["KIFF-Confirm-Signature"])
   }
 
   /** `ready` that never answered: nothing is known of what the yes signs, so no frame, Decline only. */

@@ -173,7 +173,7 @@ class AsksModelTest {
     assertTrue(m.asks.value.isEmpty())
   }
 
-  /** A version's switch shows its note and the Cards its draft brings; with no draft, the taf's Cards don't change. */
+  /** A version's switch shows its note; a draft its yes doesn't sign comes next, for a yes of its own; with none, its Cards stay. */
   @Test fun aVersionAskShowsItsNoteAndItsCardsOrNoneWhenItKeepsThem() = runTest {
     val m = model()
     val keeps = ask("ask_1", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/3/switch", """{}""")
@@ -193,7 +193,9 @@ class AsksModelTest {
     assertEquals(AskFrame.Version("Answers in French", null), m.askFrames.value["ask_1"])
     val four = m.askFrames.value["ask_2"] as AskFrame.Version
     assertEquals("Adds Stripe", four.note)
-    assertEquals(listOf(listOf("Reads Stripe")), four.draft!!.cardLines)
+    // Going live isn't signed with its draft: none of the Card's lines stand above this yes, and the Card comes next.
+    assertTrue(four.cardNext)
+    assertNull(four.draft)
     // Its draft wouldn't read: its Cards can't be shown, so it offers Decline only.
     assertNull(m.askFrames.value["ask_3"])
   }

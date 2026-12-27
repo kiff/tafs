@@ -6426,9 +6426,17 @@ class AppModel(
     } catch (e: Exception) {
       return null
     }
+    // One fingerprint for the version and its Card, where tafs cloud says one signature takes both: the draft it named, as KIFF
+    // serves it, open at that version, with Cards to read and a job it can draw. Then the yes signs both.
+    val together = ready.draft?.takeIf { ready.together && it.isNotBlank() && !ready.version.isNullOrBlank() }?.let { id ->
+      kiff.draft(id).takeIf { d -> d.version == ready.version && d.status == "draft" && !d.cards.isNullOrEmpty() && !d.jobUnshown }
+    }
+    if (together != null) return bot.tafs.app.kiff.AskFrame.Version(note, together, together = ready)
     ready.draft?.let { id ->
       val draft = kiff.draft(id).takeIf { !it.cards.isNullOrEmpty() } ?: return null
-      return bot.tafs.app.kiff.AskFrame.Version(note, draft)
+      // Signed already: its lines are the Card in force, drawn as they are. Otherwise this yes signs the version alone, and the
+      // Card comes next for a yes of its own, so none of its lines stand above this one.
+      return if (draft.signed) bot.tafs.app.kiff.AskFrame.Version(note, draft) else bot.tafs.app.kiff.AskFrame.Version(note, null, cardNext = true)
     }
     // No draft: the taf's Cards in force stay, every one KIFF holds for its agent, each drawn in KIFF's own lines, read from KIFF
     // here and never from another's list of them. One that can't be read, or has none, leaves nothing drawn, and so no yes
@@ -6539,7 +6547,18 @@ class AppModel(
           kiff.setupSigner = { signer.signConfirmed(it) }
           try { kiff.answerAsk(path, body, ask.id) } finally { kiff.setupSigner = null; approvalReason = Words.Approval.Prompt.approveOnKiff }
         }
-        else -> cloud.answerAsk(path, body, ask.id, tenant) { built -> signer.signCritical(reason) { built() } }
+        else -> {
+          // The pair as drawn when Approve was pressed: the switch and that draft at that version, under one fingerprint. The
+          // confirm is written from what was drawn, never from tafs cloud's answer; anything else signs the switch alone.
+          val shown = frame as? bot.tafs.app.kiff.AskFrame.Version
+          val pair = shown?.together
+          val drawn = shown?.draft
+          if (act is bot.tafs.app.kiff.AskAct.Switch && pair != null && drawn != null && drawn.id == pair.draft && drawn.version == pair.version) {
+            cloud.answerAskTogether(path, body, ask.id, tenant, drawn.id, drawn.version) { built -> signer.signCritical(reason) { built() } }
+          } else {
+            cloud.answerAsk(path, body, ask.id, tenant) { built -> signer.signCritical(reason) { built() } }
+          }
+        }
       }
     } catch (e: CancellationException) {
       throw e
