@@ -859,6 +859,8 @@ Two such cards have no fault, so Coach is told not to draft them again:
   has to approve this Card. Nothing was approved.", and KIFF isn't asked. A 403 from KIFF says the same.
 - **One that changes nothing:** KIFF answers `nothing_to_sign` (409) where what the draft says is in force already, and the
   card says "There's nothing to approve: this Card is already in force."
+  Coach is told how the job goes on from there too, since that says nothing against what was asked: a change to this taf's job or
+  its hours is a version with no draft, with its own card and yes, and another job is a taf of its own with its own draft.
 
 A reader who can't manage Cards finishes no draft, and Coach hears nothing from their read. A draft that couldn't be read
 says nothing of itself: its card is served as before, with no version, and Approve reads the draft again. The time a draft

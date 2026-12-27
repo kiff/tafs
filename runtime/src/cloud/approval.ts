@@ -542,9 +542,14 @@ const cantFinish = (lang: Lang | undefined, why: string, code: string): Refused 
 /** The answer to who manages Cards and no keys, from whom KIFF takes no draft's yes. The draft has no fault: another would meet the same. */
 export const notTheirsToApprove = (lang: Lang | undefined): Refused =>
   refusedAs("the person in this chat may not approve this Card: an admin of the account has to. Nothing is signed. Tell them so, and don't draft it again.", approvalWords(lang).draftAdmin, "not_theirs_to_approve");
-/** The answer for a draft that changes nothing of what's in force (KIFF's `nothing_to_sign`). */
+/**
+ * The answer for a draft that changes nothing of what's in force (KIFF's `nothing_to_sign`). It speaks of the Card alone, so
+ * it says how the job goes on from there: what was asked is done all the same.
+ */
 const nothingToSign = (lang: Lang | undefined): Refused =>
-  refusedAs("there's nothing to sign: what this draft says is in force already. Tell the owner so, and don't draft it again.", approvalWords(lang).draftNothing, "nothing_to_sign");
+  refusedAs("there's nothing to sign: what this draft says is in force already, so the Card stands as it is: don't draft it again, and don't stop here. "
+    + "Where what the owner asked changes this taf's job or its hours, make its version with no draft: the version's own card asks for their yes. "
+    + "Where it's another job, make it a taf of its own, with its own draft. Only where they asked for nothing more, tell them it's in force already.", approvalWords(lang).draftNothing, "nothing_to_sign");
 /** The same, for one that was still unfinished when its time was over. */
 export const unfinishedInTime = (draft: DraftRead, lang: Lang): Refused => cantFinish(lang, `it still lacks ${(draft.made?.missing ?? []).join(", ")}`, "draft_unfinished_in_time");
 

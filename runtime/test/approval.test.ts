@@ -8867,6 +8867,9 @@ describe("a draft KIFF made from the rules", () => {
       expect(waits).toBe(0);
       expect(a2!.answer).toMatchObject({ state: "answered", words: expect.stringContaining("There's nothing to approve: this Card is already in force.") });
       toldNoNewDraft(w);
+      // It says nothing against the job: Coach reads how each thing that was asked goes on from here.
+      expect(told2(w)).toContain("changes this taf's job or its hours, make its version with no draft");
+      expect(told2(w)).toContain("another job, make it a taf of its own, with its own draft");
     });
 
     it("says that Coach drafts it again only where Coach was told", async () => {
