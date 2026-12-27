@@ -6432,6 +6432,36 @@ final class AppModel: ObservableObject {
     }
 
     /// Reloads a taf's versions from tafs cloud.
+    /// Decline on a change's card: tafs cloud ends version `n` and any older one waiting with it, then the versions and the dial are
+    /// read again, so the card says it was declined and offers no yes. tafs cloud's own words when it refuses (a version in use,
+    /// one that waits for nothing, a draft approved meanwhile). False when it didn't go through, why in `lastError`.
+    @discardableResult
+    func declineVersion(_ n: Int, of tafID: UUID) async -> Bool {
+        guard mode == .kiff, manages(tafID), let c = cloudTaf(for: tafID) else { return false }
+        let gen = accountGeneration
+        do {
+            _ = try await cloud.declineVersion(c.id, version: n)
+        } catch let refusal as TafsCloud.CloudError {
+            guard gen == accountGeneration else { return false }
+            lastError = refusal.words ?? Words.Common.notSentUnconfirmed
+            return false
+        } catch {
+            guard gen == accountGeneration else { return false }
+            lastError = Words.Common.notSentUnconfirmed
+            return false
+        }
+        guard gen == accountGeneration else { return false }
+        await loadVersions(tafID)
+        await loadKnob(tafID)
+        return true
+    }
+
+    /// tafs cloud's word for version `n` of `tafID` once its person said no to it, or nil while it hasn't (`declined`).
+    func declinedWords(_ n: Int, of tafID: UUID) -> String? {
+        guard let v = versions[tafID]?.first(where: { $0.n == n }), v.declined == true else { return nil }
+        return v.declinedWords ?? Words.Coach.Approval.decline
+    }
+
     func loadVersions(_ tafID: UUID) async {
         guard mode == .kiff, let c = cloudTaf(for: tafID) else { return }
         let gen = accountGeneration
