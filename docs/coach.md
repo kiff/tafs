@@ -312,7 +312,9 @@ made so far: the taf's name, the plan, the tools it connects and the Card KIFF d
 ## Making a taf
 
 Coach asks what the job is, where the work comes from and which systems are involved,
-then shows its plan. Then, each step behind the owner's yes:
+then shows its plan. What the owner's words already say isn't asked, also where a taf they
+have does otherwise; a question about that taf opens with its name and what it does today.
+Then, each step behind the owner's yes:
 
 1. **Connect.** Coach asks planque for a connection to the vendor's MCP server, for the
    taf's own agent. The owner approves planque's grant (one Face ID), signs in on the
