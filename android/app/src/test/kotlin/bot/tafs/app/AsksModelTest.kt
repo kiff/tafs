@@ -120,10 +120,28 @@ class AsksModelTest {
     val m = model()
     val confirm = ask("ask_1", "https://api.kiff.dev/v1/me/agent-drafts/dr_7/confirm", """{"version":"v3"}""")
     transport.answer(asksRead, 200, asksJson(confirm))
-    transport.answer("GET /v1/me/agent-drafts/dr_7", 200, """{"id":"dr_7","status":"draft","version":"v3","cards":[{"lines":["Sends invoices from Stripe"]}]}""")
+    transport.answer("GET /v1/me/agent-drafts/dr_7", 200, """{"id":"dr_7","status":"draft","version":"v3","label":"Invoices when a job is done","cards":[{"lines":["Sends invoices from Stripe"]}]}""")
     m.loadAsks()
     val frame = m.askFrames.value["ask_1"] as AskFrame.Draft
     assertEquals(listOf(listOf("Sends invoices from Stripe")), frame.draft.cardLines)
+  }
+
+  /**
+   * A confirm whose draft KIFF heads by no taf's name (no label: "The taf's Card") is Decline alone, and Approve sends nothing,
+   * however whole its Cards are. Read from KIFF's label, never from the title's words.
+   */
+  @Test fun aConfirmWhoseCardNamesNoTafIsDeclineAlone() = runTest {
+    val m = model()
+    val confirm = ask("ask_1", "https://api.kiff.dev/v1/me/agent-drafts/dr_7/confirm", """{"version":"v3"}""")
+    transport.answer(asksRead, 200, asksJson(confirm))
+    transport.answer("GET /v1/me/agent-drafts/dr_7", 200, """{"id":"dr_7","status":"draft","version":"v3","card_title":"The taf's Card","cards":[{"lines":["Sends invoices from Stripe"]}]}""")
+    m.loadAsks()
+    assertNull(m.askFrames.value["ask_1"])
+    assertFalse(m.approveAsk(m.asks.value.single(), "x"))
+    assertTrue(transport.requestsTo("POST /v1/me/agent-drafts/dr_7/confirm").isEmpty())
+    // A label of marks alone names nothing either.
+    assertFalse(bot.tafs.app.kiff.AgentDraft(id = "dr_7", label = "\u200B\u202E").namesTaf)
+    assertTrue(bot.tafs.app.kiff.AgentDraft(id = "dr_7", label = "Friday document requests").namesTaf)
   }
 
   /**
@@ -220,7 +238,7 @@ class AsksModelTest {
    */
   @Test fun aBodyThatAsksForMoreThanTheFrameShowsGetsNoFrame() = runTest {
     val m = model()
-    val draft = """{"id":"dr_7","status":"draft","version":"v3","cards":[{"lines":["Sends invoices from Stripe"]}]}"""
+    val draft = """{"id":"dr_7","status":"draft","version":"v3","label":"Invoices when a job is done","cards":[{"lines":["Sends invoices from Stripe"]}]}"""
     val asks = listOf(
       ask("later", "https://api.kiff.dev/v1/me/agent-drafts/dr_7/confirm", """{"version":"v4"}"""),
       ask("trial", "https://api.kiff.dev/v1/me/agent-drafts/dr_7/confirm", """{"version":"v3","as":"trial"}"""),

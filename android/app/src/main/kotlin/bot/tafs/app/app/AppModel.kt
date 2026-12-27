@@ -6344,6 +6344,8 @@ class AppModel(
           val draft = kiff.draft(act.draft)
           when {
             draft.version != named -> null
+            // A card that names no taf is Decline alone, whatever it holds: the phone is the last screen before the fingerprint.
+            !draft.cards.isNullOrEmpty() && !draft.namesTaf -> null
             !draft.cards.isNullOrEmpty() -> bot.tafs.app.kiff.AskFrame.Draft(draft)
             // A taf with no app: its Cards read and none, by the draft half of the phone's own no-app rule. Unread is never none.
             noAppDraft(draft, act.draft, named) -> bot.tafs.app.kiff.AskFrame.NoApp(draft)

@@ -489,6 +489,12 @@ data class AgentDraft(
 ) {
   val confirmed: Boolean get() = status == "confirmed"
 
+  /**
+   * Whether KIFF heads this draft's card by a taf's name: KIFF keeps that name as its [label], and with none it draws "The taf's
+   * Card". Read from KIFF's field, never guessed from the title's words; a computer's ask for one with none is Decline alone.
+   */
+  val namesTaf: Boolean get() = label?.let { KiffMapping.shows(it) } == true
+
   /** KIFF's title as it's drawn over the lines, cleaned as every served line is; none where it sends none or none that reads. */
   val shownTitle: String?
     get() = cardTitle?.let { KiffMapping.visible(it).trim() }?.takeIf { KiffMapping.shows(it) }
