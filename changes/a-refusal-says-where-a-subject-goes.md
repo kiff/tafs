@@ -1,0 +1,1 @@
+- **Coach is told where a mail's subject goes, each time it's sent back.** When Coach put the line that says an AI wrote a message in a field that can't carry it, the answer named the subject beside the text, which is the form whose approved mail was refused. It says now that a subject or a title is named apart. No app needs an update. ([docs/coach.md](../docs/coach.md))
