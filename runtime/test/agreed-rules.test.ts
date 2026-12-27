@@ -260,13 +260,12 @@ describe("what KIFF's Cards hold against what was agreed", () => {
     expect(what({}, {})).toEqual([]);
     expect(what({}, { each_call: "some" })).toEqual([]);
     expect(what({ each_call: "asks" }, {})).toEqual(["each_call"]);
-    // Their total is enough by itself. A figure for one, a count, or a total they never want passed isn't.
-    const never = { ...month, past: "refused" } as const;
-    const three = { of: "count", most: 3, window: "calendar_day", past: "asks" } as const;
+    // Which figures let one go by itself is KIFF's to say: their total alone does, and where none does, they hear that each asks.
     expect(what({ limits: [month] }, { limits: [month] })).toEqual([]);
     expect(what({ limits: [month] }, { each_call: "asks", limits: [] })).toEqual(["asks"]);
     expect(what({ limits: [month] }, { limits: [{ ...month, most: 30000 }] })).toEqual(["limit", "extra_limit"]);
-    for (const limits of [[upTo], [three], [never], [upTo, three], []]) expect(what({ limits }, { limits })).toEqual(["each_call"]);
+    expect(what({ limits: [upTo] }, { each_call: "asks", limits: [] })).toEqual(["asks"]);
+    expect(what({ limits: [] }, { each_call: "asks", limits: [] })).toEqual(["asks"]);
     expect(what({}, { limits: [{ ...upTo, most: 5000 }, month] })).toEqual(["limit", "extra_limit"]);
     expect(what({}, { limits: [{ ...upTo, currency: "USD" }, month] })).toEqual(["limit", "extra_limit"]);
     expect(what({}, { limits: [upTo] })).toEqual(["limit"]);
