@@ -2036,6 +2036,7 @@
     <string name="needs_you_extra_room">增加額度</string>
     <string name="needs_you_extra_room_with">用%1$s增加額度</string>
     <string name="needs_you_get_alert_when_call_waits">當有呼叫等待您回覆時收到通知，即使 tafs 已關閉。</string>
+    <string name="needs_you_held_unnamed">這次已保留的呼叫所屬的 taf 尚未在此顯示名稱，因此無法核准。您仍可拒絕。</string>
     <plurals name="needs_you_held_unread">
         <item quantity="other">無法在此顯示的已保留呼叫：%1$s 次。已保留的內容未經您核准不會執行。</item>
     </plurals>

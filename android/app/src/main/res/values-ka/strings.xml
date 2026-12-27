@@ -2107,6 +2107,7 @@
     <string name="needs_you_extra_room">დამატებითი სივრცე</string>
     <string name="needs_you_extra_room_with">დამატებითი სივრცე: %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">მიიღეთ შეტყობინება, როცა ზარი თქვენს პასუხს ელოდება, tafs დახურულიც რომ იყოს.</string>
+    <string name="needs_you_held_unnamed">ამ დაკავებული ზარის taf-ის სახელი აქ ჯერ არ ჩანს, ამიტომ მისი დამტკიცება შეუძლებელია. მისი უარყოფა მაინც შეგიძლიათ.</string>
     <plurals name="needs_you_held_unread">
         <item quantity="one">დაკავებული ზარები, რომელთა ჩვენებაც აქ შეუძლებელია: %1$s. არაფერი დაკავებული არ გაგრძელდება თქვენი თანხმობის გარეშე.</item>
         <item quantity="other">დაკავებული ზარები, რომელთა ჩვენებაც აქ შეუძლებელია: %1$s. არაფერი დაკავებული არ გაგრძელდება თქვენი თანხმობის გარეშე.</item>

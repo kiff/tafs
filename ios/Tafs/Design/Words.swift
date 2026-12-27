@@ -4057,6 +4057,8 @@ enum Words {
         static func extraRoomWith(biometry: String) -> String { Words.line("needs_you.extra_room_with", biometry) }
         /// Get an alert when a call waits for your answer, even with tafs closed.
         static var getAlertWhenCallWaits: String { Words.line("needs_you.get_alert_when_call_waits") }
+        /// This held call's taf isn't named here yet, so it can't be approved. You can still refuse it.
+        static var heldUnnamed: String { Words.line("needs_you.held_unnamed") }
         /// {count} held calls can't be shown here. None of them goes ahead without your approval.
         static func heldUnread(count: Int) -> String { Words.count("needs_you.held_unread", count) }
         /// This held call can't be read, so it can't be approved. You can still refuse it.

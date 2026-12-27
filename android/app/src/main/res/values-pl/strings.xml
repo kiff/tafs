@@ -2249,6 +2249,7 @@
     <string name="needs_you_extra_room">Dodatkowy zapas</string>
     <string name="needs_you_extra_room_with">Dodatkowy zapas przez %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Otrzymuj alert, gdy wywołanie czeka na Twoją odpowiedź, nawet gdy tafs jest zamknięte.</string>
+    <string name="needs_you_held_unnamed">Taf tego oczekującego wywołania nie jest tu jeszcze podany z nazwy, więc nie można go zatwierdzić. Nadal możesz je odrzucić.</string>
     <plurals name="needs_you_held_unread">
         <item quantity="one">Oczekujące wywołania, których nie da się tu pokazać: %1$s. Nic wstrzymanego nie zostanie wykonane bez Twojej zgody.</item>
         <item quantity="few">Oczekujące wywołania, których nie da się tu pokazać: %1$s. Nic wstrzymanego nie zostanie wykonane bez Twojej zgody.</item>

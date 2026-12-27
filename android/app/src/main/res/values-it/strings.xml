@@ -2107,6 +2107,7 @@
     <string name="needs_you_extra_room">Margine extra</string>
     <string name="needs_you_extra_room_with">Margine extra con %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Ricevi un avviso quando una chiamata aspetta la tua risposta, anche con tafs chiusa.</string>
+    <string name="needs_you_held_unnamed">Il taf di questa chiamata trattenuta non ha ancora un nome qui, quindi non può essere approvata. Puoi comunque rifiutarla.</string>
     <plurals name="needs_you_held_unread">
         <item quantity="one">Chiamate trattenute che non si possono mostrare qui: %1$s. Niente di trattenuto va avanti senza la tua approvazione.</item>
         <item quantity="other">Chiamate trattenute che non si possono mostrare qui: %1$s. Niente di trattenuto va avanti senza la tua approvazione.</item>

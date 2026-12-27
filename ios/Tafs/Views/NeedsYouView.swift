@@ -300,7 +300,7 @@ struct HeldCallCard: View {
             } else if model.holderName(call.tafID) == nil {
                 // Its taf isn't named here ("A taf"): a yes to nobody its person can tell, so Refuse only, below, until the name
                 // is read, the rule on every app.
-                Text(Words.NeedsYou.heldUnreadable)
+                Text(Words.NeedsYou.heldUnnamed)
                     .scaledFont(13).foregroundColor(Theme.soft)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("held.unnamed")

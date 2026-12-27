@@ -5102,7 +5102,7 @@ final class AppModel: ObservableObject {
         }
         // A call whose taf isn't named here gets no yes of any kind, from any caller, until the name is read.
         if answer != .refuse, holderName(call.tafID) == nil {
-            lastError = Words.NeedsYou.heldUnreadable
+            lastError = Words.NeedsYou.heldUnnamed
             return
         }
         // A held purchase (Thune): only Approve once and Refuse, never Extra room, a next step or Allow. Approve only when

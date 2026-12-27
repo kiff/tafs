@@ -164,7 +164,7 @@ final class KIFFAnswerTests: XCTestCase {
         }
         XCTAssertEqual(answersSent, [], "no yes reaches KIFF")
         XCTAssertEqual(signer.signed, [], "nor is one signed")
-        XCTAssertEqual(model.lastError, Words.NeedsYou.heldUnreadable)
+        XCTAssertEqual(model.lastError, Words.NeedsYou.heldUnnamed)
         await model.answer(call, with: .refuse)
         XCTAssertEqual(answersSent, ["/v1/me/card-exceptions/ce_1/reject"], "Refuse goes")
     }
