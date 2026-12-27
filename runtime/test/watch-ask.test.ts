@@ -236,10 +236,10 @@ describe("the watch's conversation", () => {
 
   it("is Coach's line once for one end, where the first telling of it died after the turn began", async () => {
     const { w, id, end, begun } = await handedAndEnded();
-    // The request can't be kept as the turn's: that telling throws, and kiff/agents tells the same end again.
+    // That telling writes nothing more once the turn has begun, and throws: kiff/agents tells the same end again.
     const put = w.coach.put.bind(w.coach);
     w.coach.put = async (key, value, until) => {
-      if (key.includes("#watch-ask#") && (value as { turn?: string }).turn === "result") throw new Error("the store didn't answer");
+      if (begun() > 0) throw new Error("the store didn't answer");
       return put(key, value, until);
     };
     const first = await end().then((r) => r.statusCode, () => 500);
