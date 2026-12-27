@@ -6,7 +6,7 @@ import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
-import { CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, AT_SETUP_ON_MAX, CARD_TIME_APPROVED, CARD_TIME_FIXED, cardTimeLong, FIRST_RUN_UNAPPROVED, FIRST_RUN_UNDRAWN, CARD_TIME_PASSED, cardTimeOf, handsOffShownKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
+import { SAID_NO, CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, AT_SETUP_ON_MAX, CARD_TIME_APPROVED, CARD_TIME_FIXED, cardTimeLong, FIRST_RUN_UNAPPROVED, FIRST_RUN_UNDRAWN, CARD_TIME_PASSED, cardTimeOf, handsOffShownKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, handle, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
@@ -3435,6 +3435,36 @@ describe("the report: Coach hears approved only after KIFF says the phone signed
         expect(r.body).toMatchObject({ outcome: "answered", answer: `failed: ${heard} ${CONNECT_AGAIN}`, note: plain });
         expect(w.told()).toMatchObject({ answer: `failed: ${heard} ${CONNECT_AGAIN}` });
       }
+    }
+  });
+
+  it("says a request that its person had said no to as a no, at Approve and at the report, and goes by planque's code alone", async () => {
+    const no = `failed: ${SAID_NO}`;
+    const said = grant({ status: "failed", failed_cause: "declined", reason: "declined: the owner said no to this request" });
+    const s = services();
+    s.grants = [said];
+    const w = await world(s);
+    const tapped = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
+    expect(tapped.body).toMatchObject({ outcome: "answered", answer: no, note: "Declined" });
+    expect(w.told()).toMatchObject({ answer: no });
+    for (const body of [{ result: "failed", why: "planque answered 409" }, { result: "sign_in_closed" }]) {
+      const s = services();
+      const w = await asked(s);
+      s.grants = [said];
+      expect((await w.report(body)).body).toMatchObject({ outcome: "answered", answer: no, note: "Declined" });
+      expect(w.told()).toMatchObject({ answer: no });
+    }
+    // Every app reads it as the no it was, in the words it has for one.
+    expect(settledApprovalAnswer(no)).toBe("declined");
+    for (const lang of ["en", "de", "ja"] as const) expect(approvalAnswerWords({ type: "approval", answer: no, note: "kept" }, lang)).toBe(approvalWords(lang).declined);
+    // Neither the reason's words nor a code it doesn't know makes one: those read as they did.
+    for (const g of [{ reason: "declined: the owner said no to this request" }, { failed_cause: "timed_out", reason: "it ran out" }]) {
+      const s = services();
+      s.grants = [grant({ status: "failed", ...g })];
+      const w = await world(s);
+      const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
+      expect(r.body).toMatchObject({ answer: `failed: ${g.reason}. ${CONNECT_AGAIN}`, note: "The connection to Stripe didn't work, so nothing was connected. You can try again, or ask Coach why." });
+      expect(settledApprovalAnswer(r.body.answer)).toBe(r.body.answer);
     }
   });
 
