@@ -1568,8 +1568,10 @@ A `check_not_moved` missing a part, or in another shape, reads as none (as on th
 panel, **A new Card** (KIFF's draft has one Card per tool, which read as five Cards to approve). Each Card's lines stay
 together, and only a whole Card exactly like an earlier one shows once: a line is never dropped for being on an earlier
 Card, since a total names no tool ("20 calls a day"), so two Cards with the same total each show it after their own tool
-and the owner never reads less than they sign (`draftCardsShown`). A Card the draft changes keeps its own panel, now then after, and one it removes its own (Android 1.27.6;
-iPhone and iPad follow).
+and the owner never reads less than they sign (`draftCardsShown`). A Card the draft changes keeps its own panel, now then after (Android 1.27.6;
+iPhone and iPad follow). What a version takes away and what stays as before are KIFF's own lines among the others
+("No longer: …", "As before: …"): the app draws no Card of its own as removed, and never strikes a line through, since
+a read that stays would read as gone (Android 207; `CardLinesDrawnTest`).
 
 **An app's event** (`kind: app_event`) waits for the owner while its `approval` is `needed`:
 Approve opens its filters, as tafs cloud gives them, and **Approve with your fingerprint**

@@ -3599,7 +3599,6 @@ object Words {
   object Version {
     val after: String get() = Res.s(R.string.version_after)
     val bringsNewCard: String get() = Res.s(R.string.version_brings_new_card)
-    val cantAnyMore: String get() = Res.s(R.string.version_cant_any_more)
     fun cantGoLive(n: String, why: String): String = Res.s(R.string.version_cant_go_live, n, why)
     fun cardNotRead(why: String): String = Res.s(R.string.version_card_not_read, why)
     object CardNote {
@@ -3662,7 +3661,6 @@ object Words {
       fun useWithCardCoach(n: String, taf: String): String = Res.s(R.string.version_prompt_use_with_card_coach, n, taf)
     }
     val redraft: String get() = Res.s(R.string.version_redraft)
-    val removesCard: String get() = Res.s(R.string.version_removes_card)
     val resumeTrial: String get() = Res.s(R.string.version_resume_trial)
     val startTrying: String get() = Res.s(R.string.version_start_trying)
     val stopAndInstall: String get() = Res.s(R.string.version_stop_and_install)

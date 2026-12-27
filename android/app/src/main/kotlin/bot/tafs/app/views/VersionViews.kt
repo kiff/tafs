@@ -38,7 +38,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import bot.tafs.app.app.AppState
 import bot.tafs.app.design.Eyebrow
@@ -55,7 +54,6 @@ import bot.tafs.app.app.trialChatId
 import bot.tafs.app.design.LocalBiometry
 import bot.tafs.app.kiff.AgentDraft
 import bot.tafs.app.kiff.DraftCard
-import bot.tafs.app.kiff.DraftRetired
 import bot.tafs.app.kiff.Switching
 import bot.tafs.app.kiff.Version
 import bot.tafs.app.model.VersionWords
@@ -507,7 +505,8 @@ fun DraftCardsView(draft: AgentDraft, titled: Boolean = true) {
         is DraftCardShown.One -> CardView(shown.card, shown.lines)
       }
     }
-    draft.retires.orEmpty().forEach { Retired(it) }
+    // What a version takes away, and what it leaves as before, are KIFF's lines among the others ("No longer", "As before"):
+    // the app draws no Card of its own as gone, so a read that stays is never struck through.
   }
 }
 
@@ -610,16 +609,6 @@ private fun NewCards(lines: List<String>) {
   Panel {
     Eyebrow(Words.Version.newCard)
     lines.forEach { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink)) }
-  }
-}
-
-/** A Card this version doesn't have: confirming removes it, so what it allows stops. */
-@Composable
-private fun Retired(card: DraftRetired) {
-  Panel {
-    Eyebrow(Words.Version.removesCard)
-    card.current?.lines.orEmpty().forEach { Text(it, style = scaled(14, color = Theme.soft).copy(textDecoration = TextDecoration.LineThrough)) }
-    Text(Words.Version.cantAnyMore, style = scaled(12, color = Theme.dim))
   }
 }
 
