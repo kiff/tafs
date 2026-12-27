@@ -1,0 +1,1 @@
+- **tafs on the test stack:** after each deploy there, its Coaches are moved to the pages that deploy brought, by a job and a role of its own, so a sentence tried there is answered from what is on main.
