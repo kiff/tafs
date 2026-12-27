@@ -135,6 +135,9 @@ fun ComputerAsks(
             // What the taf is for is signed with its draft: one that can't be shown here is never approved here, a taf with
             // no app's included.
             else if (askFrameDraft(frame)?.jobUnshown == true) null
+            // A version is signed with its Card: one whose Card isn't here, can't be drawn whole, or takes away what KIFF's lines
+            // don't say is never approved here, whatever its note says. Decline alone.
+            else if (frame is bot.tafs.app.kiff.AskFrame.Version && !versionAskDrawable(frame)) null
             // A taf with no app's confirm isn't a new Card: titled as what it sets up.
             else if (frame is bot.tafs.app.kiff.AskFrame.NoApp) Words.Approval.NoApp.title
             // A draft is headed by KIFF's own title for it, which names its taf, known to this phone or not.
@@ -1077,6 +1080,10 @@ internal fun askComputer(ask: bot.tafs.app.kiff.Ask): String =
 internal const val ASK_COMPUTER_MAX = 64
 
 /** The draft an ask signs, where its frame has one: a new Card, a taf with no app's, or a version's. */
+/** Whether a computer's ask for a version draws the Card its yes would sign: one is there, drawable, and says all it takes away. */
+internal fun versionAskDrawable(frame: bot.tafs.app.kiff.AskFrame.Version): Boolean =
+  frame.draft?.let { it.drawable && !it.takesAwayUnsaid } == true
+
 internal fun askFrameDraft(frame: bot.tafs.app.kiff.AskFrame?): bot.tafs.app.kiff.AgentDraft? = when (frame) {
   is bot.tafs.app.kiff.AskFrame.Draft -> frame.draft
   is bot.tafs.app.kiff.AskFrame.NoApp -> frame.draft

@@ -1,0 +1,1 @@
+- Android: a computer's request for a version is approved on Needs you only with its Card drawn whole; one with no Card, or one a server refused, offers Decline alone.

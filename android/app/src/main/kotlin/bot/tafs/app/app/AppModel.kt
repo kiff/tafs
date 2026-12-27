@@ -1664,6 +1664,12 @@ class AppModel(
   /** What each open ask shows before it's signed, by its id ([loadAsks]); one with none is drawn with Decline only. */
   val askFrames: StateFlow<Map<String, bot.tafs.app.kiff.AskFrame>> = _askFrames
 
+  /**
+   * The open asks whose yes a server refused: each is drawn with Decline alone from then on, and only a new request, drawn whole,
+   * has a yes again. A yes that never reached a server (no network, the fingerprint cancelled) keeps its Approve.
+   */
+  private val askRefused = MutableStateFlow<Set<String>>(emptySet())
+
   /** Why the last answer to an ask didn't go through, in the app's words; null when it did. */
   private val _askError = MutableStateFlow<String?>(null)
   val askError: StateFlow<String?> = _askError
@@ -6268,8 +6274,10 @@ class AppModel(
       return
     }
     val unchecked = mutableSetOf<String>()
-    val frames = asks.mapNotNull { ask -> askFrame(ask, unchecked)?.let { ask.id to it } }.toMap()
+    val refused = askRefused.value.filterTo(mutableSetOf()) { id -> asks.any { it.id == id } }
+    val frames = asks.filter { it.id !in refused }.mapNotNull { ask -> askFrame(ask, unchecked)?.let { ask.id to it } }.toMap()
     if (generation != accountGeneration) return
+    askRefused.value = refused
     runCatching { android.util.Log.i(ASKS_LOG, "asks read: ${asks.size} open, ${frames.size} ready") }
     _askFrames.value = frames
     _askUnchecked.value = unchecked
@@ -6435,7 +6443,9 @@ class AppModel(
   suspend fun approveAsk(ask: bot.tafs.app.kiff.Ask, reason: String): Boolean {
     val act = askAct(ask) ?: return false
     // Signed only as drawn: an ask with no frame shown offers Decline only, and is never sent from here either.
-    if (_askFrames.value[ask.id] == null) return false
+    val frame = _askFrames.value[ask.id] ?: return false
+    // A version whose Card isn't drawn whole is Decline alone here, and never sent from here either.
+    if (frame is bot.tafs.app.kiff.AskFrame.Version && !bot.tafs.app.views.versionAskDrawable(frame)) return false
     val tenant = kiffTenant ?: return false
     if (act is bot.tafs.app.kiff.AskAct.ApproveOnce) return approveHeldAsk(ask, act)
     if (act is bot.tafs.app.kiff.AskAct.PlanqueGrant) return approvePlanqueAsk(ask, act)
@@ -6479,6 +6489,11 @@ class AppModel(
       return false
     } catch (e: Exception) {
       _askError.value = Words.Common.didntGoThrough(what = reason, why = ErrorWords.of(e))
+      // Refused by KIFF or tafs cloud: this request has no yes here any more, only Decline.
+      if (e is bot.tafs.app.kiff.KiffError.Server || e is bot.tafs.app.kiff.CloudError) {
+        askRefused.update { it + ask.id }
+        _askFrames.update { it - ask.id }
+      }
       return false
     }
     loadAsks()
