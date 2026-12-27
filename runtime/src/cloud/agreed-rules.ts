@@ -341,9 +341,9 @@ export function heldOff(rules: readonly RuleFor[], holds: readonly HeldTool[], m
       const a = rule.purchase, b = h.purchase;
       if (!a || !b || a.currency.toUpperCase() !== b.currency.toUpperCase() || (a.ways ?? []).join() !== (b.ways ?? []).join() || !sameSet(a.categories, b.categories)) off("purchase");
     }
-    // One that goes by itself does so up to a figure of theirs, past which it asks.
-    const upTo = !rule.purchase || limits.some((l) => l.figure.window === "each" && l.figure.of !== "count" && l.figure.past === "asks");
-    if (rule.each_call === "asks" || !upTo ? h.each_call !== "asks" : h.each_call !== "runs" && h.each_call !== "some") {
+    // One that goes by itself does so inside a total of theirs in money, past which it asks. That total is enough by itself.
+    const inside = !rule.purchase || limits.some((l) => l.figure.window !== "each" && l.figure.of !== "count" && l.figure.past === "asks");
+    if (rule.each_call === "asks" || !inside ? h.each_call !== "asks" : h.each_call !== "runs" && h.each_call !== "some") {
       off(rule.each_call === "runs" && h.each_call === "asks" ? "asks" : "each_call", { held: h.each_call });
     }
     for (const l of limits) if (!needless(l) && !h.limits.some((x) => holdsIt(l, x))) off("limit", { figure: l.figure });

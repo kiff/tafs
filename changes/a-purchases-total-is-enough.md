@@ -1,0 +1,1 @@
+- **A taf can buy inside your total alone.** "Up to €100 in any 7 days, by yourself" is enough for a taf that buys from a shop: it needs no figure for each purchase beside it, and past the total it asks you. ([docs/coach.md](../docs/coach.md))
