@@ -162,17 +162,12 @@ fails the run, and what it wrote stays: the run after it finds those current. A 
 switching versions keeps its definition until the switch ends, so it's counted as
 `switching`, and a later Upgrade writes it.
 
-**The test stack** has an Upgrade behind each deploy (`upgrade-test` in `runtime.yml`), with
-no gate: it holds our own test accounts alone. Without it a Coach there would go on
-reading the pages from before the deploy. `GET /v1/setup?pages=1` says which pages the
-account's Coach reads, each with the `version` its definition names and the one that this
-server holds (`here`).
-
-**Known limits.** The gate checks that the owner's words are quoted, when they were said, about
-which commit, and which login sent them. It can't tell that the owner wrote them: that rests on
-whoever holds a login in `OWNER_GO_ACTORS`. A yes signed on the owner's own phone, through KIFF,
-would close that, and is what should take its place. It checks that the look links something,
-never that it's a picture.
+**Which pages a Coach reads.** A deploy brings Coach's new pages to a server, and a Coach goes
+on reading those its own definition names until an Upgrade. That's so on the test stack too,
+which holds our own test accounts alone: after a deploy that moved a page, its Upgrade is
+`write.sh every real tafs-cloud-test`, by hand, since what deploys never invokes.
+`GET /v1/setup?pages=1` says which pages the account's Coach reads, each with the `version`
+its definition names and the one that this server holds (`here`).
 
 ## Starting a taf
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # tafs cloud's upgradePass, called until none is left: which accounts, and whether it writes or only counts. In production it
-# comes after the gate (run.mjs); the test stack, which holds our own test accounts alone, has it behind each deploy.
+# comes after the gate (run.mjs); on the test stack, which holds our own test accounts alone, by hand.
 # Says its counts per outcome and job, and fails on any failed write. The log is public: never an account or a taf.
 #   write.sh five|every dry|real [function]        TEST_TENANTS: our five accounts' ids, comma-separated, from a secret
 set -euo pipefail
