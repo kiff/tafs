@@ -27,7 +27,7 @@ describe("Setup's definition on kiff/agents", () => {
   // The owner's first words came after every tool turn, about 22 s on 5 Nov: one short line first.
   it("says what it's doing in one short line before its first tool, then nothing until its message", () => {
     const core = SETUP_CORE.replace(/\s+/g, " ");
-    expect(core).toContain("When a reply will use tools, first write one short line in their language saying what you're doing now");
+    expect(core).toContain("Before you read or change something, write one short line in their language saying what you're doing now");
     expect(core).toContain("then write nothing more until your message.");
     expect(core).toContain("never the names of your tools or KIFF's and planque's parts");
     expect(core).not.toContain("write none, or write it in their language");
@@ -111,6 +111,15 @@ describe("Setup's definition on kiff/agents", () => {
   // The owner's retest of 605 (kiff/tafs#214, item 10): the opening said three times.
   it("says each thing once", () => {
     expect(COACH_TEXT).toContain("your message doesn't say it too");
+  });
+
+  // By hand in production, 26 Dec: under a question stood a second line that said Coach waits for the choice. The core asked for
+  // a line before any tool, and a card is shown with one. Under a card that was on by then stood what stays as it is until the yes.
+  it("writes no line with a card: neither that it waits for the answer, nor what stays as it is until then", () => {
+    const core = SETUP_CORE.replace(/\s+/g, " ");
+    expect(core).toContain("then write nothing more until your message. A card needs no such line.");
+    expect(core).toContain("never that you wait for its answer, nor what stays as it is until they give it.");
+    expect(core).not.toContain("When a reply will use tools");
   });
 
   it("calls taf_results and lets it be held, never reading its 0 a day as forbidden", () => {
@@ -209,7 +218,7 @@ describe("Setup's definition on kiff/agents", () => {
     // No closing offer of more help (Eval 41024236766: "if you want to change them, tell me here").
     expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("End when it's said: no offer of more help");
     expect(COACH_TEXT).not.toMatch(/\d+ words/);
-    expect(COACH_TEXT).toContain("Don't ask for a choice in a paragraph");
+    expect(COACH_TEXT).toContain("When you need the owner to choose, show it to tap.");
     expect(COACH_TEXT).toContain("The owner also sees any text you write between tool calls");
     expect(COACH_TEXT).not.toContain("a new agent id for the taf");
     // The owner's phone test (#82): no planque to the owner, a failed approval is
@@ -230,12 +239,12 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain(`An option's value is a lower-case id (a-z 0-9 - _) and its label carries the words: value eur, label "EUR".`);
     expect(flat).not.toContain("A taf can't move to a new version yet");
     // The question is asked once, by the confirm (item 39).
-    expect(flat).toContain("Not \"Should I make this change?\" in the message and \"Make this change?\" in the confirm");
+    expect(flat).toContain("The question is in the card's text alone.");
     // A second choice beside a confirm went into prose (measure of #138): it goes in the card.
     expect(flat).toContain("While a card asks something, the message asks nothing else, and a choice among a few options (by email, a form or support) goes in the card, never written out beside it");
     // Several questions at once (kiff/tafs#138, item 57): independent ones in one questions
     // card; one that depends on an earlier answer, or agreeing to the rules, on its own.
-    expect(flat).toContain("When you have several questions and none depends on another's answer (such as test or live, which account, and a limit they didn't give), ask them together in one questions card (kiff/tafs#138): one to four questions");
+    expect(flat).toContain("When you have several questions and none depends on another's answer (such as test or live, which account, and a limit they didn't give), ask them together in one questions card: one to four questions");
     expect(flat).not.toContain("One question at a time");
     expect(flat).not.toContain("one or two questions at a time");
     // In roles, not one vendor's nouns (kiff/agents#293); a REST vendor is connected by its key,
