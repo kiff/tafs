@@ -3,7 +3,7 @@ import { buyingKey } from "../src/cloud/buying.js";
 import { hasOwnWords, LANGUAGES, type Lang, wordsIn } from "../src/cloud/words/index.js";
 import { PAY_WAY_WORDS, payWayWords } from "../src/cloud/pay-way-words.js";
 import { en } from "../src/cloud/words/en.js";
-import { createHash } from "node:crypto";
+import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
 import { CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, AT_SETUP_ON_MAX, CARD_TIME_APPROVED, CARD_TIME_FIXED, cardTimeLong, FIRST_RUN_UNAPPROVED, FIRST_RUN_UNDRAWN, CARD_TIME_PASSED, cardTimeOf, handsOffShownKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
@@ -440,7 +440,7 @@ async function world(s: Services, card: Record<string, unknown> = {}, opts: { it
   return { agents, tafs, stored, call, told, boTold, coach, phones, screens: heard, at: (d: Date) => { clock = d; }, requireConsent: (on: boolean) => { aiConsent = on; },
     /** The taps to come are on a chat no app read first, but where the test reads it itself. */
     neverRead: () => { opts.unread = true; },
-    losesStore: () => { opts.noStore = true; } };
+    losesStore: () => { opts.noStore = true; }, deps };
 }
 
 const ASK = `/v1/tafs/${COACH}/components/a1/approval`;
@@ -7130,6 +7130,90 @@ describe("a taf with no app whose draft holds a Card", () => {
 
 // A removed taf's agent is never approved over, and a read of KIFF's archived agents that fails is never "not removed":
 // on either path (a grant's, or a taf with no app) nothing is signed until it reads; the card is read again.
+// The yes is given on a phone with Coach's chat closed (27 Dec): KIFF tells tafs cloud, and no app has to be open for it.
+describe("a yes that KIFF tells of answers the card it was given to", () => {
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const SELF = "https://tafs.test", ISSUER = "https://api.test", CARD = { grant: undefined, draft: "drf_items" };
+  const enc = (v: unknown) => Buffer.from(JSON.stringify(v)).toString("base64url");
+  const setup = async (card: Record<string, unknown> = {}) => {
+    const s = services();
+    s.drafts.drf_items = { status: "draft", version: "v1", agent_id: "cleaning-x", label: "Cleaning reminder", cards: [] };
+    const w = await world(s, { ...CARD, ...card });
+    let clock = NOW;
+    const read = () => w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    /** KIFF's own word of the yes, read back as KIFF answers it. */
+    const yes = async (over: Record<string, unknown> = {}) => {
+      s.drafts.drf_items = { ...s.drafts.drf_items!, status: "confirmed" };
+      const iat = Math.floor(clock.getTime() / 1000);
+      const t = `${enc({ alg: "Ed25519", typ: "kiff-approved-step+jwt", kid: "k1" })}.${enc({ iss: ISSUER, aud: `${SELF}/v1/kiff-yes`, iat, exp: iat + 60, jti: "j1", tenant: "t_acme", draft: "drf_items" })}`;
+      const token = `${t}.${sign(null, Buffer.from(t), privateKey).toString("base64url")}`, inner = net(s);
+      const r = await handle({ rawPath: "/v1/kiff-yes", requestContext: { http: { method: "POST" } }, headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ tenant: "t_acme", draft: "drf_items" }) },
+        { ...w.deps(), publicURL: SELF, permitKeys: async () => publicKey, fetch: (async (url: string, init?: RequestInit) => new URL(String(url)).pathname.startsWith("/v1/approved-steps/")
+          ? new Response(JSON.stringify({ id: "drf_items", agent_id: "cleaning-x", status: "confirmed", version: "v1", confirmed_by: "u_ana", confirmed_at: clock.toISOString(), retires: [], ...over }), { status: 200 }) : inner(url as never, init)) as typeof fetch });
+      return [r.statusCode, JSON.parse(r.body)];
+    };
+    /** Home's rows for the chats Coach waits in; KIFF holds no Card of this account, and waits on nothing. */
+    const waiting = async () => {
+      const inner = net(s), empty: Record<string, unknown> = { "/v1/me/mandates": { mandates: [] }, "/v1/me/card-exceptions": { exceptions: [] } };
+      const r = await handle({ rawPath: "/v1/home", requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, { ...w.deps(),
+        fetch: (async (url: string, init?: RequestInit) => { const e = empty[new URL(String(url)).pathname]; if (e) return new Response(JSON.stringify(e), { status: 200 }); return inner(url as never, init); }) as typeof fetch });
+      if (r.statusCode !== 200) throw new Error(r.body);
+      return (JSON.parse(r.body) as { coach_waiting?: unknown[] }).coach_waiting ?? [];
+    };
+    const answers = () => w.agents.calls.filter((c) => c.startsWith("answerCard ")).length;
+    return { s, w, read, yes, waiting, answers, later: (ms: number) => { clock = new Date(clock.getTime() + ms); w.at(clock); } };
+  };
+  const TAKEN = [200, { done: true, made: false }];
+
+  it("with every app closed, once, and Coach's row is gone from Home at its next read", async () => {
+    const j = await setup();
+    await j.read();
+    expect(await j.waiting()).toHaveLength(1);
+    expect(await j.yes()).toEqual(TAKEN);
+    expect(j.w.told()?.answer).toBe("approved");
+    expect(await j.waiting()).toEqual([]);
+    // KIFF tells it again until it's taken: Coach hears it once.
+    j.later(60_000);
+    expect(await j.yes()).toEqual(TAKEN);
+    expect(j.answers()).toBe(1);
+  });
+
+  it("not for a version that no card drew, nor one that nobody was shown", async () => {
+    const moved = await setup();
+    await moved.read();
+    expect(await moved.yes({ version: "v2" })).toEqual(TAKEN);
+    expect(moved.w.told()).toBeUndefined();
+    const unseen = await setup();
+    expect(await unseen.yes()).toEqual(TAKEN);
+    expect(unseen.w.told()).toBeUndefined();
+  });
+
+  it("never in the name of somebody who didn't answer it", async () => {
+    const j = await setup();
+    await j.read();
+    expect(await j.yes({ confirmed_by: "u_max" })).toEqual(TAKEN);
+    expect(j.w.told()).toBeUndefined();
+  });
+
+  it("keeps the hour that its card had drawn, and none that nobody was shown", async () => {
+    const HOUR = { cron: "0 9 * * 1-5" };
+    const j = await setup(HOUR);
+    await j.read();
+    await j.yes();
+    expect(cardTimeOf(await j.w.coach.get(approvedHandsOffKey("t_acme", "drf_items")))).toEqual(HOUR);
+  });
+
+  it("is told again where Coach couldn't be reached, and then answers it", async () => {
+    const j = await setup();
+    await j.read();
+    j.w.agents.fail.set("answerCard", new AgentsError(502, "down"));
+    expect((await j.yes())[0]).toBe(503);
+    j.w.agents.fail.delete("answerCard");
+    expect(await j.yes()).toEqual(TAKEN);
+    expect(j.w.told()?.answer).toBe("approved");
+  });
+});
+
 describe("a failed read of the archived agents never lets an approval through", () => {
   it("reads again on the grant path and on a taf with no app, and signs once the read answers", async () => {
     const grantPath = services();

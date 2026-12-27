@@ -21,7 +21,7 @@ import { type BalanceView, balanceView, type CreditRun, CreditsError, runCredits
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState, servedSwitch, waitsForDraft } from "./agents.js";
 import { withoutRows } from "./notice-rows.js";
 import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
-import { onlyMember, actionsInForce, activeCards, approvedByStep, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, nameAgent, type DraftRead } from "./kiff.js";
+import { type ApprovedDraft, onlyMember, actionsInForce, activeCards, approvedByStep, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, nameAgent, type DraftRead } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, changeNotification, MEMBER_JOINED, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
@@ -2470,8 +2470,9 @@ async function kiffYesRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
     const approved = await approvedByStep(token, tenant, draft, deps.fetch, deps.kiffBase);
     const gone = !approved || dropped(approved.status);
     if (!gone && !issued(approved.status)) throw new KIFFError(503, "the draft's Cards aren't in force yet");
-    console.log(JSON.stringify({ event: "kiff_yes", made: false, gone, signed: id }));
-    return json(200, { done: true, made: false });
+    const what = gone ? "gone" : await finishApproved(tenant, draft, approved, deps);
+    console.log(JSON.stringify({ event: "kiff_yes", what, signed: id }));
+    return json(200, { done: true, made: what === "made" });
   } catch (err) {
     if (err instanceof DeletionStepError) return json(err.status, { error: err.message, code: err.code });
     console.log(JSON.stringify({ event: "kiff_yes_failed", kind: errorKind(err) }));
@@ -6117,6 +6118,14 @@ async function approvedWith(tenant: string, draft: string, deps: Deps): Promise<
 }
 
 /**
+ * Where the card stands that asked for a draft at one version: written once, as a read draws that card for its person before their
+ * yes (markSigns), and never changed. KIFF's word of a yes names the version it was given to (kiffYesRoute), so one that no card
+ * drew has none here, and nothing is made by it. What the card says is kiff/agents' own record of the chat, and isn't copied.
+ */
+const approvedCardKey = (tenant: string, draft: string, version: string) => `${tenant}#approved-card#${draft}#${version}`;
+interface CardAt { session: string; run: string; seq: number; component: string }
+
+/**
  * The places a taf made from a setup's draft hands its result to: exactly the hand-off the owner approved with that draft
  * (approvedHandsOffKey), each still a live taf of the account, by its name as tafs cloud holds it. Whether the person may
  * give each work was checked where they signed (handsOffRefused), with their own session: a taf made from Coach's result
@@ -6212,6 +6221,13 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   for (const c of components) {
     const card = c.component as { type?: unknown; id?: unknown; draft?: unknown; hands_off?: unknown; hands_off_words?: unknown; signs?: { card: boolean; words?: string } } | undefined;
     const hour = when.get(c), handsOff = card?.hands_off_words;
+    if (card?.type === "approval" && typeof card.id === "string" && card.signs && taf.job === SETUP_JOB && deps.coach) {
+      const asked = drafts.get(str(card.draft))?.draft;
+      if (asked?.status === "draft" && asked.version) {
+        await deps.coach.putAt(approvedCardKey(me.tenantID, str(card.draft), asked.version), { session: c.session, run: c.run, seq: c.seq, component: card.id } satisfies CardAt,
+          new Date(nowOf(deps).getTime() + APPROVED_DRAFT_KEPT_MS), 0).catch((err: unknown) => console.error("approval card's place not kept:", errorKind(err)));
+      }
+    }
     if (card?.type !== "approval" || (typeof handsOff !== "string" && !hour)) continue;
     const { hands_off_words: _drawn, ...rest } = card;
     const key = typeof rest.id === "string" && deps.coach ? handsOffShownKey(me.tenantID, taf.id, rest.id) : undefined;
@@ -19863,6 +19879,51 @@ const HANDOVER_FIRST_HOUR_MS = 3600_000;
 function handOverWait(p: PendingHandOver, now: Date): number {
   const since = Date.parse(p.since ?? p.tried);
   return Number.isFinite(since) && now.getTime() - since < HANDOVER_FIRST_HOUR_MS ? HANDOVER_RETRY_MS : backoffMs(p.tries);
+}
+
+/**
+ * What a person's yes sets going, once KIFF says that it verified it (kiffYesRoute): the card that asked for that draft, at the
+ * version they signed, is answered here, so no app has to be open for it. A card that holds its taf whole has it made from the
+ * card itself, with no turn of Coach's; one that doesn't is answered "approved", and Coach goes on and hands over as before.
+ * What couldn't be read or made throws, and KIFF tells it again; told twice, or told by an app first, it's one answer and one taf.
+ */
+async function finishApproved(tenant: string, draft: string, approved: ApprovedDraft, deps: Deps): Promise<"undrawn" | "over" | "already" | "theirs" | "told" | "made" | "sent_back"> {
+  const tafs = await deps.tafs.list(tenant);
+  const coach = tafs.find((t) => t.job === SETUP_JOB && !t.removing);
+  if (!coach || !deps.coach) return "undrawn";
+  const at = await deps.coach.get(approvedCardKey(tenant, draft, approved.version)) as CardAt | undefined;
+  if (!at) return "undrawn";
+  const r = await deps.agents.getRun(tenant, coach.id, at.run);
+  const waits = r.status === "PAUSED" ? r.requirements?.find((q) => q.kind === "card" && !q.answered && (q.input as { id?: unknown } | undefined)?.id === at.component) : undefined;
+  if (await deps.coach.get(coachEndedKey(tenant, r.id))) return "over";
+  const toldKey = jobKeys.told(tenant, at.session, `${at.component}#${at.run}#${at.seq}`);
+  if (await deps.coach.get(toldKey)) return "already";
+  if (!waits) return "already";
+  const card = waits.input as { grant?: unknown };
+  // One that connects its apps is finished by whoever connects them (connectOnRead).
+  if (card.grant) return "theirs";
+  // kiff/agents takes an answer from the person who asked alone: another manager's yes is never said as theirs.
+  if (!r.requester || r.requester.id !== approved.by) return "theirs";
+  await keepAsDrawn(tenant, coach.id, at.component, draft, deps);
+  const now = nowOf(deps);
+  // Kept before Coach is told, as a read that connects does, so an app's own report of this yes isn't said to it twice.
+  await deps.coach.put(toldKey, { answer: "approved", at: now.toISOString() } satisfies PrecheckTold, new Date(now.getTime() + PRECHECK_KEPT_MS));
+  try { await deps.agents.answerCard(tenant, coach.id, r.id, at.component, "approved", r.requester); } catch (err) {
+    if (err instanceof AgentsError && err.status === 409) return "already";
+    await deps.coach.remove(toldKey).catch(() => undefined);
+    throw err;
+  }
+  await tellOwnChange(tenant, r.requester.id, coach.id, deps);
+  return "told";
+}
+
+/** A yes that passed no route of ours (a phone that KIFF asked itself): what its card had drawn before it is what was approved. */
+async function keepAsDrawn(tenant: string, coach: string, component: string, draft: string, deps: Deps): Promise<void> {
+  const drawn = await deps.coach!.get(handsOffShownKey(tenant, coach, component)) as (ApprovedWith & { draft?: unknown; words?: unknown }) | undefined;
+  if (drawn?.draft !== draft) return;
+  const { draft: _draft, words: _words, ...kept } = drawn;
+  const now = nowOf(deps);
+  await deps.coach!.putAt(approvedHandsOffKey(tenant, draft), { ...kept, at: now.toISOString() }, new Date(now.getTime() + APPROVED_DRAFT_KEPT_MS), 0);
 }
 
 /** handOver, and when a server error left some undone, kept for the sweep. */
