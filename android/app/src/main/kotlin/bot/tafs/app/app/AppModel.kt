@@ -6295,6 +6295,18 @@ class AppModel(
    * Reads this phone's open asks again (KIFF's `GET /v1/me/asks?for=me`). One that won't load leaves the list as it was and says
    * so ([asksUnread]), never as nothing asked; the log keeps the read's outcome, its status and never its content.
    */
+  /**
+   * While tafs is in front, a computer's ask is looked for by itself, every [every] ms: a phone that's open and left alone needs
+   * no alert, pull or return to show one. Signed out, it reads nothing ([loadAsks]). It runs until its caller's scope ends: the
+   * screen's while it's resumed, so nothing is read in the background.
+   */
+  suspend fun lookForAsksWhileInFront(every: Long = ASKS_LOOK_MS) {
+    while (true) {
+      kotlinx.coroutines.delay(every)
+      loadAsks()
+    }
+  }
+
   suspend fun loadAsks() {
     if (_state.value.mode != Mode.kiff) return
     val generation = accountGeneration
@@ -13781,6 +13793,9 @@ class AppModel(
   }
 
   companion object {
+    /** How often an open phone looks for a computer's ask by itself, while tafs is in front. */
+    const val ASKS_LOOK_MS = 30_000L
+
     /**
      * The grant planque answered for an ask's [digest], only where this phone worked that same digest out again over the words
      * that came ([Grant.digestMatches]): never one whose words it couldn't check, nor another digest than the ask's. As the iPhone's.

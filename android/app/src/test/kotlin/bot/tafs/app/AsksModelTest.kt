@@ -11,6 +11,9 @@ import bot.tafs.app.model.Words
 import bot.tafs.app.views.askTitle
 import java.security.MessageDigest
 import java.time.Instant
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -113,6 +116,28 @@ class AsksModelTest {
     assertFalse(m.approveAsk(m.asks.value[1], Words.Version.newCard))
     assertTrue(transport.requestsTo("POST /v1/me/mandates/c_9/extra-room").isEmpty())
     assertTrue(transport.requestsTo("POST /v1/me/mandates").isEmpty())
+  }
+
+  /** An open phone looks for a computer's ask by itself, every half minute, with nothing pressed: no alert, pull or return. */
+  @Test fun anOpenPhoneLooksForAsksByItself() = runTest {
+    val m = model()
+    val before = transport.requestsTo(asksRead).size
+    val looking = launch { m.lookForAsksWhileInFront(30_000) }
+    advanceTimeBy(29_000)
+    runCurrent()
+    assertEquals(before, transport.requestsTo(asksRead).size)
+    val card = ask("ask_1", "https://api.kiff.dev/v1/me/mandates", """{"agent":"ag_1"}""")
+    transport.answer(asksRead, 200, asksJson(card))
+    transport.answer("POST /v1/me/mandates/preview", 200, """{"id":"m_new","lines":["Reads your Gmail"]}""")
+    advanceTimeBy(1_500)
+    runCurrent()
+    assertEquals(before + 1, transport.requestsTo(asksRead).size)
+    assertEquals(listOf("ask_1"), m.asks.value.map { it.id })
+    transport.answer(asksRead, 200, """{"asks":[]}""")
+    advanceTimeBy(30_000)
+    runCurrent()
+    assertEquals(before + 2, transport.requestsTo(asksRead).size)
+    looking.cancel()
   }
 
   /** A drafted Card's confirm shows the draft read by its id, as the version sheet shows it. */
