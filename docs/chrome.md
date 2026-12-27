@@ -1336,8 +1336,8 @@ field and control of a read carries `sends`, one digest of all of it (`page.js` 
 it's written, the button's own name and value, and each field with what's in it. A press that sends no form is a script's, which
 may send anything there: the page's address and all its fields. A password, a card number, a code and a value the phone filled
 are in it only as filled or empty. What's written in no field of a form counts for every press, since the page's script may read
-it as the form goes: an editor (`contenteditable`, `role=textbox`), and the fields of an open shadow root and of a frame of the
-page's own site. So a mail whose message changed asks again.
+it as the form goes: an editor (`contenteditable`, `role=textbox`), a field that belongs to no form, a hidden one too, and the
+fields of an open shadow root and of a frame of the page's own site. So a mail whose message changed asks again.
 
 - **Nothing of the page can be read from it, or guessed.** The values stay in the page, which gives the worker its digest alone.
   The worker keys that one before the read goes to planque (`sends.js`), under a key of this pairing's that can't be exported:

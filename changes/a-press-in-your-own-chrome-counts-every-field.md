@@ -1,0 +1,1 @@
+- **In your own Chrome, a yes that comes late counts every field the page has.** A field that stands beside a form, a hidden one too, wasn't counted, so a page could change it between the question and your yes. Now a yes counts for what stood there when you were asked, and otherwise the taf reads the page and asks again. ([docs/chrome.md](../docs/chrome.md))
