@@ -62,6 +62,9 @@ class JobOnTheCardTest {
     val versions = File("src/main/kotlin/bot/tafs/app/views/VersionViews.kt").readText()
     assertTrue(versions.contains("if (titled) draft.headline?.let"))
     val needsYou = File("src/main/kotlin/bot/tafs/app/views/NeedsYouView.kt").readText()
-    assertEquals("Needs you's frames head the draft already", 3, Regex("""DraftCardsView\([^)]*titled = false\)""").findAll(needsYou).count())
+    // A computer's ask heads its draft with what the taf is for wherever its own title doesn't say it, and never approves one
+    // whose job can't be shown.
+    assertEquals("each ask frame titles its draft by drawsJob", 3, Regex("""DraftCardsView\([^)]*titled = drawsJob\(""").findAll(needsYou).count())
+    assertTrue(needsYou.contains("else if (askFrameDraft(frame)?.jobUnshown == true) null"))
   }
 }

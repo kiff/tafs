@@ -1,2 +1,3 @@
 - Android: a message written while a taf or Coach is at work stays in the chat until it's read, with "reads this at its next step" under it, as on iPhone and iPad. Until now it went from the screen after two minutes when the run hadn't read it yet.
 - Android: after a try, Install shows the Card its yes signs, and signs that version alone; one that changed since is shown again first.
+- Android: a computer's request shows what its taf is for wherever the card signs it, and has no Approve where that can't be shown, a taf with no app's included.

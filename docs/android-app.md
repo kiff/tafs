@@ -2688,7 +2688,11 @@ how many are open and how many are ready to draw (a frame was made for them, not
   no frame. It's titled "Set up a taf with no app", with the phone's own line under it ("No app is connected and it has no
   Card, so it can't act in any app or move money. Approve to set it up.", `approval.no_app.text`), since a computer's ask brings no card of tafs cloud's to take words
   from; Approve sends the stored confirm, as for any draft. A version's switch or live shows its note and the Cards its draft brings, or
-  none when it keeps the taf's Cards; one with neither a note nor a draft has nothing to show, so no frame. Coach's tools
+  none when it keeps the taf's Cards; one with neither a note nor a draft has nothing to show, so no frame. **What the taf is
+  for stands on all three** (a new Card's, a taf with no app's, a version's): it's signed with the draft, so its headline,
+  KIFF's title quoting the job, is drawn over what the ask shows wherever the ask's own title doesn't say it already
+  (`drawsJob`). A draft whose job can't be shown here (`AgentDraft.jobUnshown`) is never approved here: it says it can't be
+  approved here and offers only Decline, as Coach's own card does (`askFrameDraft`). Coach's tools
   step is drawn from this phone's own start, never from the ask (`AppModel.coachToolsAsked`): only while Coach isn't set
   up, the start signs the batch and the draft together and passes its own checks, and the asked batch is the very JSON of
   the start's own. Its frame is KIFF's own lines for the start's draft (`SignCheck`). Approve runs this phone's own Coach
