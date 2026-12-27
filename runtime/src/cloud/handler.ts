@@ -21,7 +21,7 @@ import { type BalanceView, balanceView, type CreditRun, CreditsError, runCredits
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState, servedSwitch, waitsForDraft } from "./agents.js";
 import { withoutRows } from "./notice-rows.js";
 import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
-import { onlyMember, actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftConfirmed, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, type DraftRead } from "./kiff.js";
+import { onlyMember, actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, type DraftRead } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, changeNotification, MEMBER_JOINED, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
@@ -4076,12 +4076,62 @@ async function sayWhatItCameTo(event: HTTPEvent, status: number, deps: Deps): Pr
 /**
  * A view-only device changes nothing of which version runs: a switch begun (it stops the taf's runs, and can withdraw a
  * held call), a version made live with or without its Card, a trial installed. Nor does a session KIFF names no approval
- * mode for. Refused before anything is read or begun (403, `view_only`, in the person's words).
+ * mode for. Refused before anything is read or begun (403, `view_only`, in the person's words). What its person approved
+ * on their phone is the one thing such a session finishes (finishesTheirYes).
  */
 function approvingSession(event: HTTPEvent, me: KIFFIdentity, route: string): void {
-  if (APPROVING_MODES.has(me.approvalMode ?? "")) return;
+  if (approves(me)) return;
   console.log(JSON.stringify({ event: "view_only_refused", route }));
   throw new HTTPError(403, wordsIn(langOf(event)).approval_sign_view_only, { code: "view_only" });
+}
+
+/** Whether KIFF says this session approves. */
+const approves = (me: KIFFIdentity): boolean => APPROVING_MODES.has(me.approvalMode ?? "");
+
+/** How long a yes given on the phone can be finished from another session of its person: a KIFF draft's own life. */
+const YES_LIVES_MS = 24 * 3600_000;
+
+/**
+ * Whether KIFF has this very person's yes on `draft`: confirmed by them, for this taf, within a draft's life. KIFF's
+ * confirmed draft is the yes, and the session is only who carries it home.
+ */
+async function theirYesOn(event: HTTPEvent, me: KIFFIdentity, taf: Taf, draft: string, deps: Deps): Promise<boolean> {
+  const now = (deps.now ?? (() => new Date()))();
+  const d = await draftInfo(bearer(event), draft, deps.fetch, deps.kiffBase, now);
+  if (!d || d.agent !== taf.kiffAgent || !issued(d.status) || !d.confirmedBy || d.confirmedBy !== me.subject) return false;
+  // A minute for two clocks. A yes with no time on it isn't carried.
+  const age = now.getTime() - Date.parse(d.confirmedAt ?? "");
+  return age >= -60_000 && age <= YES_LIVES_MS;
+}
+
+/** A session that doesn't approve finishes what its person approved on their phone, and brings nothing of its own to it. */
+async function finishesTheirYes(event: HTTPEvent, me: KIFFIdentity, route: string, taf: Taf, draft: string | undefined, deps: Deps): Promise<void> {
+  const body = parseBody(event);
+  const plain = body.check === undefined && body.door === undefined && body.redraft !== true && !kiffAskOf(event) && event.headers?.[CONFIRM_SIGNATURE] === undefined;
+  if (!draft || !plain || !(await theirYesOn(event, me, taf, draft, deps))) return approvingSession(event, me, route);
+  console.log(JSON.stringify({ event: "yes_carried_home", route, taf: taf.id }));
+}
+
+/**
+ * The draft a version is tried under, where that draft is the version's own or was made to try it. Undefined for any other,
+ * whose yes isn't this version's, and for its own once it ran under it and left: that yes was spent.
+ */
+function triedUnder(taf: Taf, version: AgentVersion, draft: string | null | undefined): string | undefined {
+  if (!draft) return undefined;
+  if (taf.wayBack?.n === version.n && taf.wayBack.draft === draft) return draft;
+  return versionDraft(taf, version) === draft && (version.live || !version.cards?.length) ? draft : undefined;
+}
+
+/** A switch that stands and has its person's yes, answered to any session of theirs as it is: nothing begins, stops or is made. */
+async function switchAsItStands(event: HTTPEvent, me: KIFFIdentity, taf: Taf, version: AgentVersion, deps: Deps): Promise<unknown> {
+  const sw = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).switching;
+  const draft = sw && sw.n === version.n ? waitsForDraft(sw) : undefined;
+  await finishesTheirYes(event, me, "switch", taf, draft, deps);
+  const [moved, change] = await Promise.all([
+    planCheckMove(event, me, taf, version.n, await draftActions(event, draft!, deps), deps),
+    versionChangeOf(event, me, taf, version.n, draft, deps),
+  ]);
+  return { switching: servedSwitch(sw!), ...checkMovedOf(moved), change };
 }
 
 /**
@@ -9779,6 +9829,8 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
   }
   if (action === "versions" && parts.length === 4 && method === "POST") {
     await needTaf(event, me, taf, deps);
+    // One that names a KIFF draft brings terms to sign: from a session that approves.
+    if (parseBody(event).draft !== undefined) approvingSession(event, me, "version_draft");
     return createVersion(event, me, taf, deps);
   }
   if (action === "switching" && parts.length === 4 && method === "DELETE") {
@@ -9835,7 +9887,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     return readyForItsYes(event, me, taf, version, deps);
   }
   if (sub === "switch") {
-    approvingSession(event, me, "switch");
+    if (!approves(me)) return switchAsItStands(event, me, taf, version, deps);
     const confirm = event.headers?.[CONFIRM_SIGNATURE];
     if (confirm !== undefined) return switchTogether(event, me, taf, version, confirm, deps);
     await askedSigned(event, "POST", deps);
@@ -9913,17 +9965,23 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     return { live: n, door };
   }
   if (sub === "live") {
-    approvingSession(event, me, "live");
+    const carries = !approves(me);
     // A Slack door made by this install (install-door.ts): the pair is checked, and the install's signature with it, before
     // anything else is read or begun. A mismatch refuses the whole install, so no install is ever half-tied to another door.
-    const pair = await doorPairChecked(event, me, taf, n, deps);
+    const pair = carries ? undefined : await doorPairChecked(event, me, taf, n, deps);
     // Asked by a computer: signed and checked now, before anything is read or begun, whatever the install needs after.
-    await askedSigned(event, "POST", deps);
+    if (!carries) await askedSigned(event, "POST", deps);
     // The draft whose yes is this install's: the one the switch waits for, or the version's own while it's the first time it
     // goes live (an install sent again finds it live). One signed for an earlier install is no yes to going back: that
     // version is signed for as any with no Card to confirm.
     const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id)), sw = state.switching;
     const pending = sw && sw.n === n;
+    const draft = pending ? waitsForDraft(sw) : version.cards?.length && !version.live ? undefined : versionDraft(taf, version);
+    if (carries) {
+      await finishesTheirYes(event, me, "live", taf, draft, deps);
+      // Its second press: the first one put it live, and nothing runs twice.
+      if (version.live) return { live: n };
+    }
     const shown = shownCheckOf(parseBody(event).check);
     // Move the check on a version that isn't live any more (another device made another version live since the button
     // was shown): refused, nothing switched. Without this it fell through to an ordinary go-live, so a stale tap could
@@ -9935,7 +9993,6 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // A switch under way had its yes checked where it began.
     const weighed = !pending && !version.live;
     if (weighed) await shownPairHolds(event, me, taf, n, state.versions, deps);
-    const draft = pending ? waitsForDraft(sw) : version.cards?.length && !version.live ? undefined : versionDraft(taf, version);
     if (draft) {
       await confirmedHolds(event, taf, version, draft, deps);
     } else {
@@ -9970,11 +10027,27 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
   throw new HTTPError(404, "not found");
 }
 
+/**
+ * A version goes on under the Cards its yes put in force, as they were signed: each is in force still, on the terms that
+ * draft gave it (KIFF names the draft with the Card). One that changed or ended since is refused with nothing switched. A
+ * version that ran and left goes by the Cards it recorded, and one that's live has nothing left to put on.
+ */
+async function yesInForce(event: HTTPEvent, taf: Taf, version: AgentVersion, draft: string, d: DraftRead, deps: Deps): Promise<void> {
+  if (!d.cardIDs?.length || version.live || (version.cards?.length && draft === versionDraft(taf, version))) return;
+  const w = wordsIn(langOf(event));
+  const cards = await readMandates(bearer(event), deps.fetch, deps.kiffBase).catch((err: unknown) => { throw cardsUnread(w, taf, version.n, err); });
+  const signed = d.replacedBy ?? draft;
+  if (d.cardIDs.every((id) => cards.some((c) => c.id === id && c.active !== false && c.draft_id === signed))) return;
+  throw new HTTPError(409, `the Card that version ${version.n}'s yes put in force changed or ended since: improve the taf again`,
+    { code: "card_replaced", words: w.version_card_draft_gone(version.n) });
+}
+
 /** A version goes live under its own draft only once KIFF has it confirmed, for this taf, and held to the same checks as at try and switch. */
 async function confirmedHolds(event: HTTPEvent, taf: Taf, version: AgentVersion, draft: string, deps: Deps): Promise<void> {
   const d = await draftInfo(bearer(event), draft, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))());
   if (d?.agent && d.agent !== taf.kiffAgent) throw new HTTPError(409, "that draft isn't this taf's");
   if (!d || !issued(d.status)) throw new HTTPError(409, "confirm this version's Card first");
+  await yesInForce(event, taf, version, draft, d, deps);
   // A re-pointed Card confirmed in KIFF straight away is held to the same check as at try and switch.
   await keepsVersionTools(event, taf, version, draft, deps);
   await payShapeHolds(event, version.n, draft, deps, d);
@@ -10123,14 +10196,17 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     return { session: run.session, run: run.id, trial };
   }
   if (sub === "install" && method === "POST") {
-    approvingSession(event, me, "trial_install");
-    await askedSigned(event, "POST", deps);
+    if (approves(me)) await askedSigned(event, "POST", deps);
     const open = await openTrialOf(me, taf, deps);
     // The phone confirmed the trial's draft live in KIFF: the version goes live
     // under it, and KIFF ended the trial with it. A trial with no Card of its own has none to confirm: its version goes
     // live as /live installs one with no Card draft, on a plain tap only when nothing widens, else signed.
     const listed = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions;
     const running = listed.some((v) => v.n === open.n && v.live);
+    if (!approves(me)) {
+      const tried = listed.find((v) => v.n === open.n);
+      await finishesTheirYes(event, me, "trial_install", taf, tried && triedUnder(taf, tried, open.draft), deps);
+    }
     if (!running) await shownPairHolds(event, me, taf, open.n, listed, deps);
     if (!open.draft) {
       // As /live holds a version with no Card draft: a version that ran under other Card revisions goes live only once a
@@ -10146,12 +10222,10 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
       if (!running) changeWasRead(event, open.n, listed, change);
       await versionSigned(event, me, taf, open.n, change, deps);
     } else {
-      if (!(await draftConfirmed(token, open.draft, deps.fetch, deps.kiffBase))) throw new HTTPError(409, "confirm this version's Card first");
       // Held as /live holds a confirmed draft before it goes live: a trial opened before its open checked it is too.
       const version = listed.find((v) => v.n === open.n);
       if (!version) throw new HTTPError(404, "no such version");
-      await keepsVersionTools(event, taf, version, open.draft, deps);
-      await payShapeHolds(event, open.n, open.draft, deps);
+      await confirmedHolds(event, taf, version, open.draft, deps);
     }
     // A retry after the version went live but the trial didn't end only ends the trial.
     const live = (await agentsCall(() => deps.agents.versions(me.tenantID, taf.id))).versions.find((v) => v.live)?.n;
@@ -10341,7 +10415,10 @@ async function trialDraftFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, versi
     throw new HTTPError(409, "this taf has no Cards to try a version under", { code: "no_cards", words: w.version_no_cards_to_try(version.n) });
   }
   try {
-    return await restoreDraft(bearer(event), taf.kiffAgent, cards, `${taf.name}, trying version ${version.n}`, deps.fetch, deps.kiffBase);
+    const made = await restoreDraft(bearer(event), taf.kiffAgent, cards, `${taf.name}, trying version ${version.n}`, deps.fetch, deps.kiffBase);
+    // Kept as this version's, so its yes is known for one to it when the try is installed.
+    await keepWayBack(me, taf, { n: version.n, draft: made, of: wayBackOf(version, cards) }, deps);
+    return made;
   } catch (err) {
     if (err instanceof KIFFError && (err.status === 404 || err.status === 409)) throw cardNotPrepared(w, version.n, err);
     throw err;
