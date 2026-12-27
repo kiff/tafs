@@ -16,6 +16,7 @@ require "json"
 require "base64"
 require "net/http"
 require "uri"
+require_relative "asc_state"
 
 module AscStatus
   BUNDLE_ID = "bot.tafs.app"
@@ -47,7 +48,7 @@ module AscStatus
         next
       end
       mine.each do |v|
-        state = v.dig("attributes", "appStoreState").to_s
+        state = AscState.of(v["attributes"])
         asked ||= ASKS.include?(state)
         build = version_build(api, v["id"])
         out.puts "  #{label} #{v.dig("attributes", "versionString")}: #{state.empty? ? "unknown" : state}#{build ? " (build #{build})" : ""}"
@@ -96,7 +97,7 @@ module AscStatus
     versions = api.("get", "/v1/apps/#{app["id"]}/appStoreVersions?limit=30", "the versions")[1]["data"] || []
     STORE_KEYS.to_h do |platform, key|
       mine = versions.select { |v| v.dig("attributes", "platform") == platform }.sort_by { |v| v.dig("attributes", "createdDate").to_s }
-      on_sale = mine.reverse.find { |v| v.dig("attributes", "appStoreState") == "READY_FOR_SALE" }
+      on_sale = mine.reverse.find { |v| AscState.of(v["attributes"]) == "READY_FOR_SALE" }
       version = on_sale&.dig("attributes", "versionString").to_s
       raise Failure, "a version on sale has no plain version string" if on_sale && !VERSION.match?(version)
       said = on_sale ? { "live" => true, "version" => version } : { "live" => false }
@@ -107,8 +108,9 @@ module AscStatus
 
   # What the newest version waits for, or nil where it waits for nobody.
   def waits(newest)
-    state = newest&.dig("attributes", "appStoreState").to_s
-    return nil if newest.nil? || IDLE.include?(state)
+    return nil if newest.nil?
+    state = AscState.of(newest["attributes"])
+    return nil if IDLE.include?(state)
     version = newest.dig("attributes", "versionString").to_s
     raise Failure, "a version that waits has no plain version string" unless VERSION.match?(version)
     { "version" => version, "state" => WAITS.fetch(state, "unknown") }

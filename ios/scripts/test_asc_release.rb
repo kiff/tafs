@@ -541,6 +541,7 @@ class AscPrepareTest < Minitest::Test
     api, calls = fake
     text = prep(api)
     assert_includes text, "iPhone and iPad 1.1 (build 4792): prepared, release type MANUAL, What's New in en-US, fr-FR"
+    assert_includes text, "iPhone and iPad 1.1: now PREPARE_FOR_SUBMISSION\n"
     made = calls.find { |m, p, _| m == "post" && p == "/v1/appStoreVersions" }
     assert_equal "MANUAL", made[2][:data][:attributes][:releaseType]
     assert_includes writes(calls), "patch /v1/appStoreVersionLocalizations/SECRET-L-fr-FR"
@@ -1152,3 +1153,45 @@ class AscWithdrawTest < Minitest::Test
     assert_includes steps.find { |s| s["name"] == "Release or submit" }["run"], %("$DEVICES" "$RENAME_TO")
   end
 end
+
+# Every case above once more, with Apple's answers carrying the newer field alone.
+module NewerField
+  class << self
+    attr_accessor :on, :answers
+  end
+
+  def self.of(value)
+    case value
+    when Array then value.map { |v| of(v) }
+    when Hash
+      value.to_h do |k, v|
+        next [k, of(v)] unless k == "appStoreState"
+        NewerField.answers = NewerField.answers.to_i + 1
+        ["appVersionState", AscState::RENAMED.key(v) || v]
+      end
+    else value
+    end
+  end
+
+  def run(api, *args, **named)
+    return super unless NewerField.on
+    super(->(*a) { status, data = api.(*a); [status, NewerField.of(data)] }, *args, **named)
+  end
+end
+AscRelease.singleton_class.prepend(NewerField)
+
+Minitest::Runnable.runnables.select { |c| c < Minitest::Test && c.name.to_s.start_with?("Asc") }.each do |cases|
+  again = Class.new(cases) do
+    def setup
+      super
+      NewerField.on = true
+    end
+
+    def teardown
+      NewerField.on = false
+      super
+    end
+  end
+  Object.const_set("#{cases.name}OnTheNewerField", again)
+end
+Minitest.after_run { abort "no answer carried the newer field: the second pass read nothing" if NewerField.answers.to_i.zero? }

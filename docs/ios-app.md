@@ -2044,6 +2044,8 @@ state (`WAITING_FOR_REVIEW`, `IN_REVIEW`, `READY_FOR_SALE`, `REJECTED`, …) and
 (`(build N)`, from `GET /v1/appStoreVersions/{id}/build`; a number of another shape isn't printed), whether Apple has asked for something (a rejected
 version), and the latest TestFlight builds with their processing, internal and external states. It's `ios/scripts/asc-status.rb`,
 tested against canned answers (`test_asc_status.rb`, in `ios.yml`'s tests).
+A state is read from Apple's `appStoreState`, and from `appVersionState`, which takes its place, once an answer carries that one
+alone (`ios/scripts/asc_state.rb`, for the store release below too). The newer field can't say that a version was removed from sale.
 
 - **Read only:** it calls only `GET`; it uploads, marks and submits nothing, and has no way to.
 - **Prints only versions, build numbers and states:** no id, key, token, email or account detail, because the repository and
