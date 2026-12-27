@@ -1,0 +1,1 @@
+- Android 209: a version a computer asks for is approved with its Card under one fingerprint where tafs cloud says one signature takes both, and otherwise says its Card comes next; a card that names no taf has Decline alone; a version's note loses marks that turn text; an open phone looks for a computer's request by itself.

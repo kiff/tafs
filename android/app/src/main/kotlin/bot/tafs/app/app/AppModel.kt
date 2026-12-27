@@ -6295,6 +6295,18 @@ class AppModel(
    * Reads this phone's open asks again (KIFF's `GET /v1/me/asks?for=me`). One that won't load leaves the list as it was and says
    * so ([asksUnread]), never as nothing asked; the log keeps the read's outcome, its status and never its content.
    */
+  /**
+   * While tafs is in front, a computer's ask is looked for by itself, every [every] ms: a phone that's open and left alone needs
+   * no alert, pull or return to show one. Signed out, it reads nothing ([loadAsks]). It runs until its caller's scope ends: the
+   * screen's while it's resumed, so nothing is read in the background.
+   */
+  suspend fun lookForAsksWhileInFront(every: Long = ASKS_LOOK_MS) {
+    while (true) {
+      kotlinx.coroutines.delay(every)
+      loadAsks()
+    }
+  }
+
   suspend fun loadAsks() {
     if (_state.value.mode != Mode.kiff) return
     val generation = accountGeneration
@@ -6344,6 +6356,8 @@ class AppModel(
           val draft = kiff.draft(act.draft)
           when {
             draft.version != named -> null
+            // A card that names no taf is Decline alone, whatever it holds: the phone is the last screen before the fingerprint.
+            !draft.cards.isNullOrEmpty() && !draft.namesTaf -> null
             !draft.cards.isNullOrEmpty() -> bot.tafs.app.kiff.AskFrame.Draft(draft)
             // A taf with no app: its Cards read and none, by the draft half of the phone's own no-app rule. Unread is never none.
             noAppDraft(draft, act.draft, named) -> bot.tafs.app.kiff.AskFrame.NoApp(draft)
@@ -6410,6 +6424,9 @@ class AppModel(
 
   private suspend fun versionFrame(taf: String, n: Int): bot.tafs.app.kiff.AskFrame? {
     val version = cloud.versionState(taf).versions.firstOrNull { it.n == n } ?: return null
+    // The version's note is drawn above a yes, so it's drawn as KIFF's lines are: marks that turn text out, and words that show
+    // nothing are no note.
+    val note = version.note?.let(bot.tafs.app.kiff.KiffMapping::visibleLines)?.takeIf(bot.tafs.app.kiff.KiffMapping::shows)
     // What its yes signs, asked of tafs cloud as this phone's person: the draft it makes ready, none where the Cards in force stay,
     // or its words for why it can't be. Unread, it's no frame: Decline only.
     val ready = try {
@@ -6419,13 +6436,21 @@ class AppModel(
     } catch (e: bot.tafs.app.kiff.CloudError) {
       // tafs cloud saying it can't be made ready is a 409 with its words; anything else is no frame, and the next look asks again.
       val words = e.words?.takeIf { e.status == 409 && it.isNotBlank() } ?: return null
-      return bot.tafs.app.kiff.AskFrame.Version(version.note, null, refused = words)
+      return bot.tafs.app.kiff.AskFrame.Version(note, null, refused = words)
     } catch (e: Exception) {
       return null
     }
+    // One fingerprint for the version and its Card, where tafs cloud says one signature takes both: the draft it named, as KIFF
+    // serves it, open at that version, with Cards to read and a job it can draw. Then the yes signs both.
+    val together = ready.draft?.takeIf { ready.together && it.isNotBlank() && !ready.version.isNullOrBlank() }?.let { id ->
+      kiff.draft(id).takeIf { d -> d.version == ready.version && d.status == "draft" && !d.cards.isNullOrEmpty() && !d.jobUnshown }
+    }
+    if (together != null) return bot.tafs.app.kiff.AskFrame.Version(note, together, together = ready)
     ready.draft?.let { id ->
       val draft = kiff.draft(id).takeIf { !it.cards.isNullOrEmpty() } ?: return null
-      return bot.tafs.app.kiff.AskFrame.Version(version.note, draft)
+      // Signed already: its lines are the Card in force, drawn as they are. Otherwise this yes signs the version alone, and the
+      // Card comes next for a yes of its own, so none of its lines stand above this one.
+      return if (draft.signed) bot.tafs.app.kiff.AskFrame.Version(note, draft) else bot.tafs.app.kiff.AskFrame.Version(note, null, cardNext = true)
     }
     // No draft: the taf's Cards in force stay, every one KIFF holds for its agent, each drawn in KIFF's own lines, read from KIFF
     // here and never from another's list of them. One that can't be read, or has none, leaves nothing drawn, and so no yes
@@ -6434,8 +6459,8 @@ class AppModel(
     val inForce = agent?.let { a -> try { kiff.cardLinesInForce(a) } catch (e: CancellationException) { throw e } catch (e: Exception) { null } }
     val kept = inForce?.takeIf { it.isNotEmpty() && it.none(List<String>::isEmpty) }
     // Nothing to draw (no note, no Cards): the title alone is no frame, so it offers Decline only.
-    if (kept == null && version.note.isNullOrBlank()) return null
-    return bot.tafs.app.kiff.AskFrame.Version(version.note, null, kept = kept)
+    if (kept == null && note == null) return null
+    return bot.tafs.app.kiff.AskFrame.Version(note, null, kept = kept)
   }
 
   /** What [ask] asks for, when this phone has a screen for it; null draws it as one a phone can't approve. */
@@ -6536,7 +6561,18 @@ class AppModel(
           kiff.setupSigner = { signer.signConfirmed(it) }
           try { kiff.answerAsk(path, body, ask.id) } finally { kiff.setupSigner = null; approvalReason = Words.Approval.Prompt.approveOnKiff }
         }
-        else -> cloud.answerAsk(path, body, ask.id, tenant) { built -> signer.signCritical(reason) { built() } }
+        else -> {
+          // The pair as drawn when Approve was pressed: the switch and that draft at that version, under one fingerprint. The
+          // confirm is written from what was drawn, never from tafs cloud's answer; anything else signs the switch alone.
+          val shown = frame as? bot.tafs.app.kiff.AskFrame.Version
+          val pair = shown?.together
+          val drawn = shown?.draft
+          if (act is bot.tafs.app.kiff.AskAct.Switch && pair != null && drawn != null && drawn.id == pair.draft && drawn.version == pair.version) {
+            cloud.answerAskTogether(path, body, ask.id, tenant, drawn.id, drawn.version) { built -> signer.signCritical(reason) { built() } }
+          } else {
+            cloud.answerAsk(path, body, ask.id, tenant) { built -> signer.signCritical(reason) { built() } }
+          }
+        }
       }
     } catch (e: CancellationException) {
       throw e
@@ -13757,6 +13793,9 @@ class AppModel(
   }
 
   companion object {
+    /** How often an open phone looks for a computer's ask by itself, while tafs is in front. */
+    const val ASKS_LOOK_MS = 30_000L
+
     /**
      * The grant planque answered for an ask's [digest], only where this phone worked that same digest out again over the words
      * that came ([Grant.digestMatches]): never one whose words it couldn't check, nor another digest than the ask's. As the iPhone's.

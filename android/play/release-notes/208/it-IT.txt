@@ -1,3 +1,3 @@
 Novità:
-• Una versione che il tuo computer ti chiede di approvare mostra ciò che il tuo sì firma; se non può, puoi solo rifiutarla.
+• Una versione che il tuo computer ti chiede di approvare ora indica il suo taf e mostra ogni riga di ciò che quel taf può fare.
 • Ciò a cui hai risposto sparisce subito dallo schermo.
