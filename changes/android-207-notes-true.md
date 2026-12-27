@@ -1,1 +1,0 @@
-- Android 207 (1.107.0): its notes no longer say that a request from your computer shows what its taf is for. On 207 that request's card doesn't show it yet; it comes in a later version.
