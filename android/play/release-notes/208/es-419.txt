@@ -1,3 +1,3 @@
 Novedades:
-• Una versión que tu computadora te pide aprobar muestra lo que firma tu sí; si no puede, solo puedes rechazarla.
+• Una versión que tu computadora te pide aprobar ahora indica su taf y muestra cada línea de lo que ese taf puede hacer.
 • Lo que respondiste desaparece de la pantalla al instante.

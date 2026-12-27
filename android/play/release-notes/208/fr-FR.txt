@@ -1,3 +1,3 @@
 Nouveautés :
-• Une version que votre ordinateur vous demande d'approuver montre ce que signe votre oui ; sinon, vous ne pouvez que la refuser.
+• Une version que votre ordinateur vous demande d'approuver nomme maintenant son taf et montre chaque ligne de ce que ce taf peut faire.
 • Ce à quoi vous avez répondu quitte l'écran aussitôt.
