@@ -171,6 +171,7 @@ test("what a press sends is one digest: it moves with whatever the press would s
   const moves = {
     "a hidden value": `document.querySelector("[name=item]").value = "gold pen"`,
     "a hidden field with no name": `${el("unnamed")}.value = "u2"`,
+    "the id of a field with no name": `${el("unnamed")}.id = "renamed"`,
     "a new hidden field": `${el("cart")}.insertAdjacentHTML("beforeend", '<input type="hidden" name="extra" value="1">')`,
     "a quantity": `${el("q")}.value = "2"`,
     "a box": `${el("gift")}.checked = true`,
@@ -191,6 +192,7 @@ test("what a press sends is one digest: it moves with whatever the press would s
   assert.notEqual((await sends(`${el("buy")}.setAttribute("formaction", "https://shop.example/other")`)).buy, was.buy, "the button's own address");
   assert.deepEqual(await sends(`${el("h")}.textContent = "Offer ends in 09:58"`), was, "the page's words send nothing");
   assert.deepEqual(await sends(`${el("pw")}.value = "another"`), was, "a password says only that it's filled");
+  assert.deepEqual(await sends(`history.replaceState(null, "", "#reviews")`), was, "a place on the page is no other page");
   assert.notEqual((await sends(`history.replaceState(null, "", "?page=2")`)).script, was.script, "the page a script stands on");
 });
 

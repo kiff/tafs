@@ -1,5 +1,5 @@
-import { keptSendsKey } from "../src/sends.js";
 import { test } from "node:test";
+import { keptSendsKey } from "../src/sends.js";
 import { installPrivacyControl, removePrivacyControl } from "../src/gpc.js";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -1290,7 +1290,7 @@ test("a read's presses leave under the pairing's key, and say nothing with none"
   const plain = "a".repeat(64);
   const read = { read_id: "rd_1", url: "https://shop.example/", title: "t", text: "", fields: [], controls: [{ ref: "c1", label: "Buy", sends: plain }], links: [] };
   const key = await keptSendsKey(memoryStore());
-  const said = async (more) => (await runner(fakeChrome({ page: structuredClone(read) }), more).run(step({ op: "open", url: "https://shop.example/" }))).page.controls[0].sends;
+  const said = async (more) => (await runner(fakeChrome({ page: structuredClone(read) }), more).handle(step({ op: "open", url: "https://shop.example/" }))).page.controls[0].sends;
   const keyed = await said({ sendsKey: () => key });
   assert.match(keyed, /^[A-Za-z0-9_-]{22}$/);
   assert.equal(await said({ sendsKey: () => key }), keyed);
