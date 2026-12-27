@@ -12,8 +12,8 @@ android {
     applicationId = "dev.kiff.tafs"
     minSdk = 30
     targetSdk = 37
-    versionCode = 207
-    versionName = "1.107.0"
+    versionCode = 208
+    versionName = "1.108.0"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 

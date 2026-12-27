@@ -442,6 +442,11 @@ export async function startAgent(token: string, agent: string, doFetch: Fetch = 
   await ask(token, "POST", `/v1/me/agents/${encodeURIComponent(agent)}/start`, {}, doFetch, base);
 }
 
+/** Tells KIFF the name its person gave this agent: KIFF heads the card of every later change by it. It grants nothing. */
+export async function nameAgent(token: string, agent: string, name: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<void> {
+  await ask(token, "PUT", `/v1/me/agents/${encodeURIComponent(agent)}/name`, { name }, doFetch, base);
+}
+
 /** KIFF keeps no revision of a held Card: not a passing failure, so a retry won't help (said as the Card not prepared). */
 export class NoRevision extends KIFFError {
   constructor(readonly card: string) {

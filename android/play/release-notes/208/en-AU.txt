@@ -1,0 +1,3 @@
+New:
+• A version your computer asks you to approve shows what your yes signs; where it can't, you can only decline it.
+• What you've answered leaves the screen at once.

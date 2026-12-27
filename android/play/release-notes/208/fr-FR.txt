@@ -1,0 +1,3 @@
+Nouveautés :
+• Une version que votre ordinateur vous demande d'approuver montre ce que signe votre oui ; sinon, vous ne pouvez que la refuser.
+• Ce à quoi vous avez répondu quitte l'écran aussitôt.
