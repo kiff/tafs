@@ -2673,7 +2673,9 @@ thing in its own scroll, above its title, so a card drawn whole, Approve and Dec
 (`ComputerAsksTest`). Once tafs cloud sent a brief the tab was the brief alone, and only Needs you's list drew the asks: on a
 test phone the ask was read, ran out twice, and nothing on the tab showed it. The line that they couldn't be read and a yes
 that didn't go through come with them, and the list doesn't say nothing waits while they stand. The tab reads them again
-when it's opened, when the app comes back, on a pull of the brief or the list, and on a push. The asks are read from KIFF's `GET /v1/me/asks?for=me` with every refresh, and again when a push says
+when it's opened, when the app comes back, on a pull of the brief or the list, on a push, and every half minute while
+tafs is in front (`AppModel.lookForAsksWhileInFront`, run while the screen is resumed, never in the background), so a
+request shows with nothing pressed, and one that came while a read failed comes back by itself. The asks are read from KIFF's `GET /v1/me/asks?for=me` with every refresh, and again when a push says
 `change: "computer_ask"`, each time with its frame (`AppModel.loadAsks`). A read that fails is never taken for nothing
 asked: the list stays as last read, Needs you says "Requests from your computers couldn't be read. Nothing they ask goes ahead without your approval." with Try again
 (`AppModel.asksUnread`), and the screen doesn't say nothing waits. The log keeps each read's outcome under `tafs.asks`:
@@ -2692,7 +2694,9 @@ how many are open and how many are ready to draw (a frame was made for them, not
   stored body (`POST /v1/me/mandates/preview`, which issues nothing). A drafted Card's confirm shows the draft read by its id,
   as the version sheet does (`DraftCardsView`), headed by KIFF's own title for it (`card_title`, in the reader's words,
   naming its taf, `draftAskTitle`), whether this phone lists that taf or not: the phone's "A new Card" stands there only when
-  KIFF sends no title. A draft that connects an app (its `connections`) is drawn only with as many of KIFF's `connection`
+  KIFF sends no title. **A draft KIFF heads by no taf's name is Decline alone** (`AgentDraft.namesTaf`): KIFF keeps the name
+  it heads a card by as the draft's `label`, and with none draws "The taf's Card", so a confirm for such a draft has no frame
+  here, however whole its Cards are. It's read from KIFF's field, never from the title's words. A draft that connects an app (its `connections`) is drawn only with as many of KIFF's `connection`
   lines as it has connections (`AgentDraft.connectsUnworded`): with fewer, or no lines at all, it says it can't be approved
   here and offers only Decline, since a yes that connects an app is given only on a card that names it. A taf with no app's confirm (`AskFrame.NoApp`) is drawn when KIFF's draft
   was read holding no Card, unsigned, at the version the ask names, by the same draft check as the phone's own no-app card
@@ -2700,12 +2704,19 @@ how many are open and how many are ready to draw (a frame was made for them, not
   no frame. It's titled "Set up a taf with no app", with the phone's own line under it ("No app is connected and it has no
   Card, so it can't act in any app or move money. Approve to set it up.", `approval.no_app.text`), since a computer's ask brings no card of tafs cloud's to take words
   from; Approve sends the stored confirm, as for any draft. **A version's switch or live is asked of tafs cloud first** (`POST /v1/tafs/{id}/versions/{n}/ready`, by this phone's
-  own session, `TafsCloud.versionReady`), and drawn by what it answers: a `draft` is read from KIFF and drawn whole under its
-  note; with no `draft` the taf's Cards in force stay, so each of them is drawn under "Unchanged" in KIFF's own lines, read
+  own session, `TafsCloud.versionReady`), and drawn by what it answers. Where it says `together`, and KIFF serves the draft it
+  names open at the `version` it names, with Cards to read and a job that can be drawn, that draft is drawn whole under the
+  note, and **Approve signs both with one fingerprint** (`kiff.requests.v1`, `TafsCloud.answerAskTogether`): the switch as the
+  computer asked it, and KIFF's confirm of that draft at that version, each half naming the other's hash, KIFF's beside the
+  switch (`KIFF-Confirm-Signature`). The confirm hashed is the one tafs cloud writes (`TafsCloud.confirmBody`, with
+  `after_with`), from the draft as drawn when Approve was pressed. A draft that isn't signed with it (not `together`, another
+  version, or going live) isn't drawn: the note stands with "This version's Card comes next, with what it allows, for a yes
+  of its own." (`AskFrame.Version.cardNext`), and the yes signs the version alone. The note itself is drawn as KIFF's lines
+  are: marks that turn text are taken out, and a note of such marks alone is no note; with no `draft` the taf's Cards in force stay, so each of them is drawn under "Unchanged" in KIFF's own lines, read
   here from `GET /v1/me/mandates` by the Card ids the taf holds (`KiffClient.cardLinesInForce`); a refusal (a version whose
   Card has ended, say) draws tafs cloud's `words` under "can't be approved here". A `ready` that wasn't read is no frame.
   **It's approved here only with what it signs drawn whole** (`versionAskDrawable`): its draft `drawable` and not
-  `takesAwayUnsaid`, or, with no draft, every Card in force drawn with KIFF's lines. Anything else offers only Decline, and
+  `takesAwayUnsaid`, or a note above a Card that comes next, or, with no draft, every Card in force drawn with KIFF's lines. Anything else offers only Decline, and
   `approveAsk` sends nothing for it. One with neither a note nor anything to draw has no frame. **What the taf is
   for stands on all three** (a new Card's, a taf with no app's, a version's): it's signed with the draft, so the job KIFF
   keeps with it is drawn, quoted, over what the ask shows wherever the ask's own title doesn't hold it word for word
