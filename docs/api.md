@@ -444,8 +444,9 @@ held against the plan's included credits on its own.
 
 **Coach's `taf_estimate`** (a read, on its own Card, `coach-estimates`, 200 a day) takes `{taf}` for an
 existing taf, or a new taf's draft, `{recipe?}`, and `lang?`. It answers `{estimate: true, source,
-words}`, or `{estimate: false}` when KIFF can't say what the person may see, or the whole tool takes
-longer than 3 seconds: Coach then says nothing about cost and goes on. The plan is the account's last
+words}`, or `{estimate: false}` when no taf has that name, two have it, it isn't shared with the person,
+KIFF can't say what they may see, or the whole tool takes longer than 3 seconds: Coach then says nothing
+about cost and goes on. It never refuses, and one word in the log says which of the first three it was. The plan is the account's last
 balance read, which tafs cloud keeps two days (`tenant#plan`, [data.md](data.md)). No approval, result
 or install waits on an estimate: nothing but this route, the tool, Plan & usage and the conversation
 read below reads one.

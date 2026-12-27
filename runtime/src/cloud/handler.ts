@@ -16559,14 +16559,18 @@ async function estimateRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps:
  * way (no permit, KIFF unreachable, any answer but a 200 with runs, a 404 from a KIFF without the route yet)
  * leaves its sources out: the line falls to our tests', or says it can't tell yet. The whole tool answers within
  * ESTIMATE_MS, or says there's no estimate this time: Coach then says nothing about cost. Never a figure from
- * anywhere else.
+ * anywhere else. No taf of that name, two of it, or one that isn't shared with them is no estimate either, and never a
+ * refusal: Coach takes one for the end of the whole job, and gave a change of hour back to its person (27 Dec).
  */
 async function estimateTool(args: Record<string, unknown>, call: CoachCall, deps: Deps): Promise<ToolAnswer> {
   const none: ToolAnswer = { estimate: false, say: "There's no estimate this time: say nothing about cost, and go on." };
   const now = deps.now?.() ?? new Date();
   const asked = str(args.lang).trim();
+  const noneFor = (why: "not_found" | "two_of_the_name" | "not_shared") => { console.log(JSON.stringify({ event: "taf_estimate_none", why })); return none; };
   try {
-    const taf = args.taf !== undefined && str(args.taf).trim() ? await coachTaf(call.tenant, args.taf, deps) : undefined;
+    const named = args.taf !== undefined && str(args.taf).trim() ? await tafsNamed(call.tenant, args.taf, deps) : undefined;
+    if (named && named.length !== 1) return noneFor(named.length ? "two_of_the_name" : "not_found");
+    const taf = named?.[0];
     const recipe = typeof args.recipe === "string" && args.recipe ? args.recipe : taf?.recipe;
     const out = await within((async () => {
       const permit = call.person?.permit;
@@ -16583,18 +16587,17 @@ async function estimateTool(args: Record<string, unknown>, call: CoachCall, deps
         testsFor(recipe, deps.coach),
       ]);
       if (may === undefined) return undefined;
-      if (may && taf && !may.use && !may.oversee && !may.manage) throw new ToolRefusal(`${taf.name} isn't shared with them`);
+      if (may && taf && !may.use && !may.oversee && !may.manage) return "not_shared" as const;
       return estimate({
         ...(taf && runs ? { own: ownOf(runs, taf, now), trial: trialsFromKIFF(runs) } : {}),
         tests, plan, now,
       }, kept);
     })(), ESTIMATE_MS);
     if (!out) return none;
+    if (out === "not_shared") return noneFor(out);
     return { estimate: true, source: out.source, words: out.words,
       say: "Say words as given, in your message right before the approval card. Never a figure of your own, and never a different one." };
   } catch (err) {
-    // A taf that isn't there, or isn't theirs, is Coach's to hear; anything else is no estimate this time.
-    if (err instanceof ToolRefusal) throw err;
     console.warn(`taf estimate: ${errorKind(err)}`);
     return none;
   }
@@ -17157,15 +17160,21 @@ const NAMED_IN_CHAT = "named: that taf's whole name stands in what was written t
   "you judge which taf they mean, and when two could be meant, ask which.";
 
 async function coachTaf(tenant: string, ref: unknown, deps: Deps): Promise<Taf> {
-  const want = str(ref).trim();
-  const tafs = (await deps.tafs.list(tenant)).filter((t) => !t.removing && t.job !== SETUP_JOB);
-  const byID = tafs.find((t) => t.id === want);
-  if (byID) return byID;
-  const key = nameKey(want), named = tafs.filter((t) => nameKey(t.name) === key);
+  const want = str(ref).trim(), named = await tafsNamed(tenant, ref, deps);
   if (!named.length) throw new ToolRefusal(`there is no taf "${want}" on this account: tafs_state lists them`);
   // Two tafs of one name: the first was taken, in silence.
   if (named.length > 1) throw new ToolRefusal(`${named.length} tafs on this account are called "${want}": tafs_state gives each one's id and what it does. Ask which one they mean unless this chat says it, then name it by its id`);
   return named[0]!;
+}
+
+/** The account's tafs that Coach's `ref` names: the one with that id, or every one of that name. */
+async function tafsNamed(tenant: string, ref: unknown, deps: Deps): Promise<Taf[]> {
+  const want = str(ref).trim();
+  const tafs = (await deps.tafs.list(tenant)).filter((t) => !t.removing && t.job !== SETUP_JOB);
+  const byID = tafs.find((t) => t.id === want);
+  if (byID) return [byID];
+  const key = nameKey(want);
+  return tafs.filter((t) => nameKey(t.name) === key);
 }
 
 /**
