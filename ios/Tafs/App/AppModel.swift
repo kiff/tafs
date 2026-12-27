@@ -4082,9 +4082,9 @@ final class AppModel: ObservableObject {
     /// never from another's list of them. None read, none there, or one KIFF gives no lines for: no frame, so Decline alone.
     private func askVersionKept(taf: String, n: Int) async throws -> AskFrame? {
         guard let version = try await cloud.versionState(taf).versions.first(where: { $0.n == n }),
-              let agent = tafs.first(where: { $0.id == taf })?.kiffAgent, !agent.isEmpty,
+              let agent = cloudTafs.first(where: { $0.value.id == taf })?.key, !agent.isEmpty,
               let kept = try? await kiff.cardLinesInForce(agent: agent),
-              !kept.isEmpty, !kept.contains(where: \.isEmpty) else { return nil }
+              !kept.isEmpty, !kept.contains(where: { $0.isEmpty }) else { return nil }
         return .versionKept(note: version.note, kept: kept)
     }
 
