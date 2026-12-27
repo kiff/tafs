@@ -133,6 +133,7 @@ export const he: Partial<Words> = {
   approval_no_not_kept: "הסירוב שלך עדיין לא נשמר, ולכן עדיין אפשר לאשר את זה. יש לנסות שוב בעוד רגע.",
   approval_said_no: "סירבת לזה, ולכן כבר אי אפשר לאשר את זה. אפשר לבקש חדש מ־Coach.",
   approval_not_waiting: "זה כבר לא מחכה לתשובה. כדאי לקרוא שוב את הצ'אט כדי לראות מה המצב.",
+  version_decline_in_use: "הגרסה הזו כבר בשימוש, ולכן אי אפשר לדחות אותה. כדי לעצור אותה, השהו את ה-taf או חזרו לגרסה קודמת.",
   approval_answer_failed: (why) => (why ? `אישור · זה לא עבר: ${why}` : "אישור · זה לא עבר"),
   approval_reason_connect: (vendor, taf) => `חיבור ${vendor} ל-${taf}`,
   approval_reason_card: (taf) => `מתן ה-Card ל-${taf}`,

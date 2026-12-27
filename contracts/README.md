@@ -13,6 +13,7 @@ read it: in CI, in seconds, never first on a phone or in an Eval.
 | `web-cloud-routes.json` | by hand, with the web change that first calls a route (tafs on the web, docs/web.md): the tafs cloud routes the web calls and their methods | `runtime/src/cloud/extension-cors.ts` (its CORS for `https://tafs.kiff.dev`), `web/fake/server.mjs` (refuses any other call), `web/scripts/routes-called.mjs` (a listed route no test calls) |
 | `brief.json` | `runtime/test/cloud.test.ts` (Your brief: an urgent step with its deadline in words, a held call with Later) | every app's Your brief, in place of a sample of its own, with its next pin |
 | `calendar.json`, `record.json`, `suggestions.json`, `taf-dial.json`, `taf-versions.json`, `taf-work.json` | `runtime/test/cloud.test.ts` (the Calendar, the Record's search, Coach's suggestions, a taf's dial, its versions and its work) | every app that draws them, with its next pin |
+| `version-declined.json`, `version-declined-yes.json`, `taf-versions-declined.json`, `knob-declined.json` | `runtime/test/cloud.test.ts` (Decline on a change's card: what it ended, a yes after it, the versions with one declined, and its dial) | every app that draws a change's card or its versions, with its next pin |
 | `voice-consent.json` | `runtime/test/voice-call.test.ts` (the live call's consent, in French) | the same |
 | `setup-start.json`, `setup-start-draft-alone.json` | `runtime/test/cloud.test.ts` (Coach's first start) | the same two |
 | `setup-time-zone.json` | `runtime/test/cloud.test.ts` (a new account's zone) | the same two |

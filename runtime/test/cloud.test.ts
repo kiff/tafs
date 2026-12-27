@@ -5929,6 +5929,15 @@ describe("improving a taf (kiff/tafs#107)", () => {
     w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, withdrawn: [3] });
     expect((await state()).versions.map((v) => v.n)).toEqual([1, 2]);
     expect(await improveText()).not.toContain("version 3");
+    // Version 3 declined by its person: listed as that, and never among the versions to build on, its own words included.
+    const own = (await w.agents.api.getAgent("t_acme", RAE))!;
+    w.agents.versionDefs.set(`t_acme|${RAE}|3`, { ...own, instructions: `${own.instructions ?? ""}\n\nWhat the owner said about this job when they started you:\nOnly version 3's words.` });
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, withdrawn: [], declined: [{ n: 3, by: "u_ana", at: w.now.toISOString() }] });
+    const declined = await improveText();
+    expect(declined).toContain("- version 3 (the owner said no to it: never build on it): Lists client invoices on the new GitHub sign-in");
+    expect(declined.match(/version 3\b/g)).toHaveLength(1);
+    expect(declined).not.toContain("Only version 3's words.");
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, declined: [] });
     // No trial open: no version is said to be tried.
     w.agents.trials.delete(`t_acme|${RAE}`);
     const none = await improveText();
@@ -6987,6 +6996,159 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     const refused = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/trial`, { token: "ana", body: {} });
     expect(refused).toMatchObject({ status: 403, body: { code: "not_shared" } });
     expect(JSON.stringify(refused.body)).not.toContain("agents' own words");
+  });
+
+  describe("Decline on a change's card", () => {
+    const threeVersions = () => {
+      const w = twoVersions();
+      w.agents.versions.get(`t_acme|${RAE}`)!.push({ n: 3, note: "Refunds a second charge too", by: "setup", created: "2026-10-21T09:00:00Z", digest: "d3", live: false });
+      return w;
+    };
+    const record = (w: World) => w.tafs.held.get(`t_acme#${RAE}`)!;
+    const deleted = (w: World) => {
+      const asked: string[] = [];
+      const base = depsOf(w), was = base.fetch!;
+      return { asked, deps: { ...base, fetch: (async (url: string, init?: RequestInit) => { if (init?.method === "DELETE") asked.push(String(url)); return was(url, init); }) as typeof fetch } };
+    };
+
+    it("ends the version pressed, withdraws its draft at KIFF first, and every yes to it after is refused", async () => {
+      const w = twoVersions();
+      w.account.drafts = { drf_v2: "draft" };
+      const { asked, deps } = deleted(w);
+      const no = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/decline`, { token: "ana", deps });
+      expect(no).toMatchObject({ status: 200, body: { declined: [2], words: "Declined" } });
+      contract("version-declined", "POST /v1/tafs/{id}/versions/{n}/decline: Decline on a change's card, the versions it ended and the word for it.", no.body);
+      expect(asked.some((u) => u.endsWith("/v1/me/agent-drafts/drf_v2"))).toBe(true);
+      expect(record(w).declined).toEqual([{ n: 2, by: expect.any(String), at: w.now.toISOString() }]);
+      // Listed, with the word, and never withdrawn: a version withdrawn answers 404, this one says it was declined.
+      const versions = (await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" })).body;
+      contract("taf-versions-declined", "GET /v1/tafs/{id}/versions, with a version its person declined: declined and declined_words on it.", versions);
+      const listed = versions.versions as Array<{ n: number; declined?: true; declined_words?: string }>;
+      expect(listed.find((v) => v.n === 2)).toMatchObject({ declined: true, declined_words: "Declined" });
+      expect(listed.find((v) => v.n === 1)?.declined).toBeUndefined();
+      // The button of an old card, the install from the list, a try: each is the same refusal, with its own code.
+      w.account.drafts = { drf_v2: "confirmed" };
+      for (const sub of ["live", "switch", "try", "trial"]) {
+        const yes = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/${sub}`, { token: "ana", body: {} });
+        expect([sub, yes.status, yes.body.code]).toEqual([sub, 409, "version_declined"]);
+        expect(yes.body.words).toBe("You said no to this one, so it can't be approved any more. Ask Coach for a new one.");
+        if (sub === "live") contract("version-declined-yes", "A yes to a declined version (live, switch, try, trial, ready, a trial's open and install): 409 version_declined, with its words.", yes.body);
+      }
+      expect(w.agents.calls).not.toContain(`switchVersion ${RAE} 2`);
+      const dial = (await call(w, "GET", `/v1/tafs/${RAE}/knob`, { token: "ana", query: "version=2" })).body;
+      expect(dial).toMatchObject({ version: 2, declined: true, words: "Declined" });
+      contract("knob-declined", "GET /v1/tafs/{id}/knob?version=n of a declined version: it says so, and offers nothing to install.", dial);
+    });
+
+    it("says the same when it's said twice, and nothing more is withdrawn", async () => {
+      const w = twoVersions();
+      w.account.drafts = { drf_v2: "draft" };
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/decline`, { token: "ana" })).body).toMatchObject({ declined: [2] });
+      const { asked, deps } = deleted(w);
+      const again = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/decline`, { token: "ana", deps });
+      expect(again).toMatchObject({ status: 200, body: { declined: [2], words: "Declined" } });
+      expect(asked).toEqual([]);
+      expect(record(w).declined).toHaveLength(1);
+    });
+
+    it("ends every older version that waits with it, and a no to an older one leaves the newer one waiting", async () => {
+      const w = threeVersions();
+      w.account.drafts = { drf_v2: "draft" };
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/3/decline`, { token: "ana" })).body).toMatchObject({ declined: [2, 3] });
+      const v = threeVersions();
+      v.account.drafts = { drf_v2: "draft" };
+      const older = await call(v, "POST", `/v1/tafs/${RAE}/versions/2/decline`, { token: "ana" });
+      expect(older.body).toMatchObject({ declined: [2], newer: 3 });
+      expect(record(v).declined?.map((d) => d.n)).toEqual([2]);
+    });
+
+    it("refuses a no to a version that's live or being installed, in the person's words", async () => {
+      const w = twoVersions();
+      const live = await call(w, "POST", `/v1/tafs/${RAE}/versions/1/decline`, { token: "ana" });
+      expect(live).toMatchObject({ status: 409, body: { code: "version_in_use" } });
+      expect(live.body.words).toBe("This version is already in use, so it can't be declined. To stop it, pause the taf or go back to an earlier version.");
+      expect(record(w).declined).toBeUndefined();
+    });
+
+    it("marks nothing where the draft was approved meanwhile, and nothing for somebody who only uses the taf", async () => {
+      const w = twoVersions();
+      w.account.drafts = { drf_v2: "confirmed" };
+      expect(await call(w, "POST", `/v1/tafs/${RAE}/versions/2/decline`, { token: "ana" })).toMatchObject({ status: 409, body: { code: "already_approved" } });
+      expect(record(w).declined).toBeUndefined();
+      w.account.drafts = { drf_v2: "draft" };
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/decline`, { token: "viewer" })).status).toBe(403);
+      expect(record(w).declined).toBeUndefined();
+    });
+
+    it("keeps a no to the newest version where an older one was approved meanwhile, and leaves that one as it is", async () => {
+      const w = threeVersions();
+      w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.n === 3)!.draft = "drf_v3";
+      w.account.drafts = { drf_v2: "confirmed", drf_v3: "draft" };
+      const no = await call(w, "POST", `/v1/tafs/${RAE}/versions/3/decline`, { token: "ana" });
+      expect(no).toMatchObject({ status: 200, body: { declined: [3] } });
+      expect(record(w).declined?.map((d) => d.n)).toEqual([3]);
+    });
+
+    it("ends a try of the version first, as going back does, with its Card or with none", async () => {
+      const w = twoVersions();
+      w.account.drafts = { drf_v2: "draft" };
+      w.agents.trials.set(`t_acme|${RAE}`, { id: "tr_2", n: 2, draft: "drf_v2", started: "2026-10-20T10:00:00Z", used: "2026-10-20T10:00:00Z" });
+      (w.account as { trials?: Record<string, unknown> }).trials = { drf_v2: { status: "trying", agent_id: "rae", counts: { calls: 0, held: 0, refused: 0 } } };
+      expect(await call(w, "POST", `/v1/tafs/${RAE}/versions/2/decline`, { token: "ana" })).toMatchObject({ status: 200, body: { declined: [2] } });
+      expect(w.agents.calls.some((c) => c.startsWith(`endTrial ${RAE}`))).toBe(true);
+      expect(w.agents.trials.get(`t_acme|${RAE}`)).toBeUndefined();
+      // A try with no Card of its own has nothing at KIFF to end: it ends, and the no is kept.
+      const v = twoVersions();
+      v.agents.versions.get(`t_acme|${RAE}`)!.find((x) => x.n === 2)!.draft = undefined as never;
+      v.agents.trials.set(`t_acme|${RAE}`, { id: "tr_2", n: 2, started: "2026-10-20T10:00:00Z", used: "2026-10-20T10:00:00Z" } as never);
+      expect(await call(v, "POST", `/v1/tafs/${RAE}/versions/2/decline`, { token: "ana" })).toMatchObject({ status: 200, body: { declined: [2] } });
+      expect(v.agents.trials.get(`t_acme|${RAE}`)).toBeUndefined();
+    });
+
+    it("refuses the install of a try of a declined version", async () => {
+      const w = twoVersions();
+      w.tafs.held.set(`t_acme#${RAE}`, { ...record(w), declined: [{ n: 2, by: "u_ana", at: w.now.toISOString() }] });
+      w.agents.trials.set(`t_acme|${RAE}`, { id: "tr_2", n: 2, draft: "drf_v2", started: "2026-10-20T10:00:00Z", used: "2026-10-20T10:00:00Z" });
+      w.account.drafts = { drf_v2: "confirmed" };
+      expect(await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" })).toMatchObject({ status: 409, body: { code: "version_declined" } });
+      expect(w.agents.calls).not.toContain(`switchVersion ${RAE} 2`);
+    });
+
+    it("builds the next change on the live version, never on the one turned down", async () => {
+      const w = twoVersions();
+      w.account.drafts = { drf_v2: "draft" };
+      const liveCheck = { tool: "list_emails", arguments: {}, items: "messages", cursor: "messageId" };
+      const theirs = { tool: "list_calendar_events", arguments: {}, items: "items", cursor: "created" };
+      const wakes = [{ kind: "schedule", form: "weekdays", at: "08:00" }];
+      w.tafs.held.set(`t_acme#${RAE}`, { ...record(w), knobs: { "1": { wakes, busy: "skip", results: [], check: liveCheck, zone: "Europe/Paris" }, "2": { wakes, busy: "skip", results: [], check: theirs, zone: "Asia/Tokyo" } } } as never);
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/decline`, { token: "ana" })).status).toBe(200);
+      const put = await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "weekdays", at: "09:00" }] } });
+      expect(put.status).toBe(200);
+      const made = record(w).knobs?.[String(put.body.version)] as { check?: unknown; zone?: string } | undefined;
+      expect(made?.check).toEqual(liveCheck);
+      expect(made?.zone).toBe("Europe/Paris");
+    });
+
+    it("takes the next change's words from the live version, never from the one turned down", async () => {
+      const w = world();
+      w.agents.versions.set(`t_acme|${RAE}`, []);
+      const live = (await w.agents.api.getAgent("t_acme", RAE))!;
+      const n = await w.agents.api.createVersion("t_acme", RAE, { note: "Only the blue pens", by: "setup", definition: { ...live, instructions: `${live.instructions ?? ""}\n\nWhat the owner said about this job when they started you:\nOnly the blue pens.` } });
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/decline`, { token: "ana" })).body).toMatchObject({ declined: [n] });
+      const put = await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "weekdays", at: "09:00" }] } });
+      expect(put.status).toBe(200);
+      const made = await w.agents.api.getVersion("t_acme", RAE, put.body.version as number);
+      expect(ownerNotesIn(made.definition.instructions ?? "")).not.toBe("Only the blue pens.");
+    });
+
+    it("tells Coach that nothing of it is installed, and its card waits no more", async () => {
+      const w = twoVersions();
+      w.account.drafts = { drf_v2: "draft" };
+      const coach = memoryCoach(() => w.now);
+      await call(w, "POST", `/v1/tafs/${RAE}/versions/2/decline`, { token: "ana", deps: { ...depsOf(w), coach } });
+      const lines = ((await coach.get("t_acme#coach-notes#u_ana")) as Array<{ text: string }> | undefined) ?? [];
+      expect(lines.at(-1)?.text).toMatch(/^\[taf Rae version 2 declined\] The owner said no to version 2: nothing of it is installed/);
+    });
   });
 
   it("makes a version live only once KIFF says its Card revision is confirmed", async () => {
@@ -11503,6 +11665,29 @@ describe("Coach's result, handed over by tafs cloud", () => {
           expect([live(t), standing(t), t.w.account.confirms ?? []]).toEqual([1, undefined, []]);
         });
 
+        it("is declined with the first one: no card of the version can be approved after, and one approved meanwhile stands", async () => {
+          const withdrawn = (t: Awaited<ReturnType<typeof neighbours>>) => {
+            const asked: string[] = [];
+            const base = depsOf(t.w), was = base.fetch!;
+            return { asked, deps: { ...base, fetch: (async (url: string, init?: RequestInit) => { if (init?.method === "DELETE") asked.push(String(url).split("/").pop()!); return was(url, init); }) as typeof fetch } };
+          };
+          const no = await neighbours();
+          expect((await ready(no)).body.draft).toBe("drf_again1");
+          const { asked, deps } = withdrawn(no);
+          expect(await call(no.w, "POST", `/v1/tafs/${RAE}/versions/2/decline`, { token: "ana", deps })).toMatchObject({ status: 200, body: { declined: [2] } });
+          expect(asked).toEqual(["drf_v2", "drf_again1"]);
+          for (const path of ["ready", "switch", "try", "live"]) {
+            expect([path, await no.go("POST", `/versions/2/${path}`)]).toEqual([path, expect.objectContaining({ status: 409, body: expect.objectContaining({ code: "version_declined" }) })]);
+          }
+          for (const approved of ["drf_v2", "drf_again1"]) {
+            const yes = await neighbours();
+            await ready(yes);
+            Object.assign(yes.w.account.drafts![approved]!, { status: "confirmed", confirmed_by: "u_ana", confirmed_at: yes.w.now.toISOString() });
+            expect([approved, await call(yes.w, "POST", `/v1/tafs/${RAE}/versions/2/decline`, { token: "ana" })]).toEqual([approved, expect.objectContaining({ status: 409, body: expect.objectContaining({ code: "already_approved" }) })]);
+            expect(held(yes.w).declined).toBeUndefined();
+          }
+        });
+
         // Its first card stays in the chat it was made in, and its person may answer there.
         it("goes by the answer the first one gets in its chat: a yes installs it, and a no leaves nothing to say yes to", async () => {
           const yes = await neighbours();
@@ -14776,17 +14961,17 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.calls.slice(before).filter((c) => c.startsWith("addSessionSkills")).length).toBe(1);
     // A second skill joins in the definition's order; a tool with no procedure, or a vendor's, adds none.
     await coachTool("taf_dial", { taf: RAE }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@9", "the-dial@21"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@9", "the-dial@22"]);
     await coachTool("stripe_refund_k3f9", {}, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@9", "the-dial@21"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@9", "the-dial@22"]);
     // kiff/agents failing the add leaves the tool's answer as it is, and the skill isn't marked loaded: the
     // next call adds it.
     w.agents.fail.set("addSessionSkills", new AgentsError(503, "down"));
     const b = await coachTool("taf_pause", { taf: RAE, on: false }, callOf, deps).catch((e: Error) => ({ error: e.message }));
     expect(JSON.stringify(b)).not.toContain("Skill");
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@9", "the-dial@21"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@9", "the-dial@22"]);
     await coachTool("taf_pause", { taf: RAE, on: false }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@9", "the-dial@21", "halting@3"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@9", "the-dial@22", "halting@3"]);
   });
 
   it("shows what a Coach conversation cost, summed from kiff/agents' usage events", async () => {

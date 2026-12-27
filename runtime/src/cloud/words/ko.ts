@@ -333,6 +333,7 @@ export const ko: Words = {
   approval_no_not_kept: "거부가 아직 저장되지 않아 이 항목은 여전히 승인될 수 있습니다. 잠시 후 다시 시도하세요.",
   approval_said_no: "이 항목은 거부하셨으므로 더 이상 승인할 수 없습니다. Coach에게 새로 요청하세요.",
   approval_not_waiting: "이 항목은 더 이상 답변을 기다리지 않습니다. 채팅을 다시 읽고 상태를 확인하세요.",
+  version_decline_in_use: "이 버전은 이미 사용 중이라 거절할 수 없습니다. 멈추려면 taf를 일시 중지하거나 이전 버전으로 돌아가세요.",
   approval_answer_failed: (why?: string) => why ? `승인 · 처리되지 않았습니다: ${why}` : `승인 · 처리되지 않았습니다`,
   approval_reason_connect: (vendor: string, taf: string) => `${taf}에 ${vendor} 연결`,
   approval_reason_card: (taf: string) => `${taf}에 Card 주기`,

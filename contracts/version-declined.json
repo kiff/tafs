@@ -1,0 +1,9 @@
+{
+  "about": "POST /v1/tafs/{id}/versions/{n}/decline: Decline on a change's card, the versions it ended and the word for it. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "declined": [
+      2
+    ],
+    "words": "Declined"
+  }
+}
