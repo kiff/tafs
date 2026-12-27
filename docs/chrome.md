@@ -1335,15 +1335,19 @@ its press would send is as it was shown, and the part a page hides (a hidden fie
 field and control of a read carries `sends`, one digest of all of it (`page.js` `pressesOf`): the method, the whole address, how
 it's written, the button's own name and value, and each field with what's in it. A press that sends no form is a script's, which
 may send anything there: the page's address and all its fields. A password, a card number, a code and a value the phone filled
-are in it only as filled or empty.
+are in it only as filled or empty. What's written in no field of a form counts for every press, since the page's script may read
+it as the form goes: an editor (`contenteditable`, `role=textbox`), and the fields of an open shadow root and of a frame of the
+page's own site. So a mail whose message changed asks again.
 
 - **Nothing of the page can be read from it, or guessed.** The values stay in the page, which gives the worker its digest alone.
   The worker keys that one before the read goes to planque (`sends.js`), under a key of this pairing's that can't be exported:
   without it, nobody can hold a guess against it. planque keeps its own salted digest of it, and gives a taf none.
-- **It says nothing where it can't say all:** a form with an element of the page's own or a `dirname`, an address that can't be
-  read, no key, and a read after a hand-over, which leaves out what its person typed (`withoutValues`). A late yes then runs only
-  on a page that reads exactly as it was shown, as with an extension before this one.
-- What a page's own script adds as the form goes can't be read before the press. The send fence holds where it may go.
+- **It says nothing where it can't say all:** a form with an element of the page's own or a `dirname`, an address that can't
+  be read, editors that hold more than a million characters, no key, and a read after a hand-over, which leaves out what its
+  person typed (`withoutValues`). A late yes then runs only on a page that reads exactly as it was shown, as with an
+  extension before this one.
+- What a page's own script adds as the form goes can't be read before the press. Nor can an editor in a frame of another site, in
+  a closed shadow root, or drawn as a picture: what's written there isn't in it. The send fence holds where it may go.
 
 ## Masking
 
