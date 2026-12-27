@@ -63,7 +63,7 @@ class VersionAskOnNeedsYouTest {
       {"n":2,"note":"Its instructions change","created":"2026-12-26T10:00:00Z"},
       {"n":4,"note":"Adds Stripe","created":"2026-12-27T07:00:00Z","draft":"dr_4"}]}"""
   private val drawn = """{"id":"dr_4","status":"draft","cards":[{"lines":["Reads Stripe"]}],"category_lines":[{"group":"goes_ahead","category":"plain","words":"Reads Stripe"}]}"""
-  private val inForce = """{"mandates":[{"id":"c1","subject":"report-1","lines":["Read in Outlook: goes ahead","It can't send, change or share anything."]},{"id":"c9","subject":"other","lines":["Not this taf's"]}]}"""
+  private val inForce = """{"mandates":[{"id":"c1","active":true,"subject":"report-1","lines":["Read in Outlook: goes ahead","It can't send, change or share anything."]},{"id":"c9","active":true,"subject":"other","lines":["Not this taf's"]}]}"""
 
   /** Reads the asks again, with tafs cloud's `ready` for version [n] answered [status] [ready], and KIFF's draft and Cards as given. */
   private suspend fun loadWith(m: AppModel, n: Int, status: Int, ready: String, vararg asks: Ask, draft: String? = null, cards: String? = null) {
@@ -126,7 +126,7 @@ class VersionAskOnNeedsYouTest {
   @Test fun aWordsOnlyVersionWhoseCardsArentReadIsDeclineAlone() = runTest {
     val m = model()
     val words = ask("ask_3", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/2/switch")
-    loadWith(m, 2, 200, """{"together":false}""", words, cards = """{"mandates":[{"id":"c9","subject":"other","lines":["Not this taf's"]}]}""")
+    loadWith(m, 2, 200, """{"together":false}""", words, cards = """{"mandates":[{"id":"c9","active":true,"subject":"other","lines":["Not this taf's"]}]}""")
     assertFalse(versionAskDrawable(m.askFrames.value["ask_3"] as AskFrame.Version))
     transport.answer(asksRead, 200, asksJson(words))
     transport.answer(versionsRead, 200, versions)
@@ -315,13 +315,27 @@ class VersionAskOnNeedsYouTest {
   @Test fun theCardsInForceAreAllKiffHoldsForTheAgent() = runTest {
     val m = model()
     val words = ask("ask_12", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/2/switch")
-    val two = """{"mandates":[{"id":"c1","subject":"report-1","lines":["Read in Outlook: goes ahead"]},""" +
-      """{"id":"c7","subjects":["report-1","other"],"lines":["Send one reply a day: asks you first"]},{"id":"c9","subject":"other","lines":["Not this taf's"]}]}"""
+    val two = """{"mandates":[{"id":"c1","active":true,"subject":"report-1","lines":["Read in Outlook: goes ahead"]},""" +
+      """{"id":"c7","active":true,"subjects":["report-1","other"],"lines":["Send one reply a day: asks you first"]},{"id":"c9","active":true,"subject":"other","lines":["Not this taf's"]}]}"""
     loadWith(m, 2, 200, """{"together":false}""", words, cards = two)
     assertEquals(listOf(listOf("Read in Outlook: goes ahead"), listOf("Send one reply a day: asks you first")), (m.askFrames.value["ask_12"] as AskFrame.Version).kept)
-    val bare = """{"mandates":[{"id":"c1","subject":"report-1","lines":["Read in Outlook: goes ahead"]},{"id":"c7","subject":"report-1","lines":[]}]}"""
+    val bare = """{"mandates":[{"id":"c1","active":true,"subject":"report-1","lines":["Read in Outlook: goes ahead"]},{"id":"c7","active":true,"subject":"report-1","lines":[]}]}"""
     loadWith(m, 2, 200, """{"together":false}""", words, cards = bare)
     assertFalse(versionAskDrawable(m.askFrames.value["ask_12"] as AskFrame.Version))
+  }
+
+  /**
+   * What stays is what KIFF says is in force: a Card of the taf's that ended by its date, never revoked, isn't drawn as what stays,
+   * and neither is one KIFF says nothing of.
+   */
+  @Test fun aCardThatEndedIsntDrawnAsWhatStays() = runTest {
+    val m = model()
+    val words = ask("ask_14", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/2/switch")
+    val ended = """{"mandates":[{"id":"c1","active":true,"subject":"report-1","lines":["Read in Outlook: goes ahead"]},""" +
+      """{"id":"c4","active":false,"subject":"report-1","lines":["Buys by itself up to 100 euros a week"]},""" +
+      """{"id":"c5","subject":"report-1","lines":["Sends one reply a day by itself"]}]}"""
+    loadWith(m, 2, 200, """{"together":false}""", words, cards = ended)
+    assertEquals(listOf(listOf("Read in Outlook: goes ahead")), (m.askFrames.value["ask_14"] as AskFrame.Version).kept)
   }
 
   /** Only a 409 with tafs cloud's words is its "can't be made ready"; any other failure is no frame, Decline alone, asked again later. */

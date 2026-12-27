@@ -11,6 +11,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.jsonObject
@@ -894,7 +895,9 @@ class KiffClient(
     fun text(e: kotlinx.serialization.json.JsonElement?) = (e as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull
     return cards.mapNotNull { c ->
       val o = c as? JsonObject ?: return@mapNotNull null
-      if (o["revoked_at"].let { it != null && it !is kotlinx.serialization.json.JsonNull }) return@mapNotNull null
+      // In force by KIFF's own word, which counts its dates as well as a revocation: a Card that ended last week, or one that
+      // says nothing of it, isn't drawn as what stays.
+      if ((o["active"] as? kotlinx.serialization.json.JsonPrimitive)?.booleanOrNull != true) return@mapNotNull null
       val holders = listOfNotNull(text(o["subject"])) + (o["subjects"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { text(it) }.orEmpty()
       if (agent !in holders) return@mapNotNull null
       KiffMapping.shownLines((o["lines"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { text(it)?.takeIf(String::isNotBlank) })

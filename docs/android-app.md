@@ -2713,7 +2713,7 @@ how many are open and how many are ready to draw (a frame was made for them, not
   version, or going live) isn't drawn: the note stands with "This version's Card comes next, with what it allows, for a yes
   of its own." (`AskFrame.Version.cardNext`), and the yes signs the version alone. The note itself is drawn as KIFF's lines
   are: marks that turn text are taken out, and a note of such marks alone is no note; with no `draft` the taf's Cards in force stay, so each of them is drawn under "Unchanged" in KIFF's own lines, read
-  here from `GET /v1/me/mandates` by the Card ids the taf holds (`KiffClient.cardLinesInForce`); a refusal (a version whose
+  here from `GET /v1/me/mandates`, each of the taf's agent's Cards that KIFF says is `active` (`KiffClient.cardLinesInForce`): one that ended by its date, or that KIFF says nothing of, isn't drawn as what stays; a refusal (a version whose
   Card has ended, say) draws tafs cloud's `words` under "can't be approved here". A `ready` that wasn't read is no frame.
   **It's approved here only with what it signs drawn whole** (`versionAskDrawable`): its draft `drawable` and not
   `takesAwayUnsaid`, or a note above a Card that comes next, or, with no draft, every Card in force drawn with KIFF's lines. Anything else offers only Decline, and
