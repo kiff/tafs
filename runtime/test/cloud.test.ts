@@ -5913,6 +5913,15 @@ describe("improving a taf (kiff/tafs#107)", () => {
     w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, withdrawn: [3] });
     expect((await state()).versions.map((v) => v.n)).toEqual([1, 2]);
     expect(await improveText()).not.toContain("version 3");
+    // Version 3 declined by its person: listed as that, and never among the versions to build on, its own words included.
+    const own = (await w.agents.api.getAgent("t_acme", RAE))!;
+    w.agents.versionDefs.set(`t_acme|${RAE}|3`, { ...own, instructions: `${own.instructions ?? ""}\n\nWhat the owner said about this job when they started you:\nOnly version 3's words.` });
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, withdrawn: [], declined: [{ n: 3, by: "u_ana", at: w.now.toISOString() }] });
+    const declined = await improveText();
+    expect(declined).toContain("- version 3 (the owner said no to it: never build on it): Lists client invoices on the new GitHub sign-in");
+    expect(declined.match(/version 3\b/g)).toHaveLength(1);
+    expect(declined).not.toContain("Only version 3's words.");
+    w.tafs.held.set(`t_acme#${RAE}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, declined: [] });
     // No trial open: no version is said to be tried.
     w.agents.trials.delete(`t_acme|${RAE}`);
     const none = await improveText();
@@ -6977,6 +6986,67 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       w.account.drafts = { drf_v2: "draft" };
       expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/decline`, { token: "viewer" })).status).toBe(403);
       expect(record(w).declined).toBeUndefined();
+    });
+
+    it("keeps a no to the newest version where an older one was approved meanwhile, and leaves that one as it is", async () => {
+      const w = threeVersions();
+      w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.n === 3)!.draft = "drf_v3";
+      w.account.drafts = { drf_v2: "confirmed", drf_v3: "draft" };
+      const no = await call(w, "POST", `/v1/tafs/${RAE}/versions/3/decline`, { token: "ana" });
+      expect(no).toMatchObject({ status: 200, body: { declined: [3] } });
+      expect(record(w).declined?.map((d) => d.n)).toEqual([3]);
+    });
+
+    it("ends a try of the version first, as going back does, with its Card or with none", async () => {
+      const w = twoVersions();
+      w.account.drafts = { drf_v2: "draft" };
+      w.agents.trials.set(`t_acme|${RAE}`, { id: "tr_2", n: 2, draft: "drf_v2", started: "2026-10-20T10:00:00Z", used: "2026-10-20T10:00:00Z" });
+      (w.account as { trials?: Record<string, unknown> }).trials = { drf_v2: { status: "trying", agent_id: "rae", counts: { calls: 0, held: 0, refused: 0 } } };
+      expect(await call(w, "POST", `/v1/tafs/${RAE}/versions/2/decline`, { token: "ana" })).toMatchObject({ status: 200, body: { declined: [2] } });
+      expect(w.agents.calls.some((c) => c.startsWith(`endTrial ${RAE}`))).toBe(true);
+      expect(w.agents.trials.get(`t_acme|${RAE}`)).toBeUndefined();
+      // A try with no Card of its own has nothing at KIFF to end: it ends, and the no is kept.
+      const v = twoVersions();
+      v.agents.versions.get(`t_acme|${RAE}`)!.find((x) => x.n === 2)!.draft = undefined as never;
+      v.agents.trials.set(`t_acme|${RAE}`, { id: "tr_2", n: 2, started: "2026-10-20T10:00:00Z", used: "2026-10-20T10:00:00Z" } as never);
+      expect(await call(v, "POST", `/v1/tafs/${RAE}/versions/2/decline`, { token: "ana" })).toMatchObject({ status: 200, body: { declined: [2] } });
+      expect(v.agents.trials.get(`t_acme|${RAE}`)).toBeUndefined();
+    });
+
+    it("refuses the install of a try of a declined version", async () => {
+      const w = twoVersions();
+      w.tafs.held.set(`t_acme#${RAE}`, { ...record(w), declined: [{ n: 2, by: "u_ana", at: w.now.toISOString() }] });
+      w.agents.trials.set(`t_acme|${RAE}`, { id: "tr_2", n: 2, draft: "drf_v2", started: "2026-10-20T10:00:00Z", used: "2026-10-20T10:00:00Z" });
+      w.account.drafts = { drf_v2: "confirmed" };
+      expect(await call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token: "ana" })).toMatchObject({ status: 409, body: { code: "version_declined" } });
+      expect(w.agents.calls).not.toContain(`switchVersion ${RAE} 2`);
+    });
+
+    it("builds the next change on the live version, never on the one turned down", async () => {
+      const w = twoVersions();
+      w.account.drafts = { drf_v2: "draft" };
+      const liveCheck = { tool: "list_emails", arguments: {}, items: "messages", cursor: "messageId" };
+      const theirs = { tool: "list_calendar_events", arguments: {}, items: "items", cursor: "created" };
+      const wakes = [{ kind: "schedule", form: "weekdays", at: "08:00" }];
+      w.tafs.held.set(`t_acme#${RAE}`, { ...record(w), knobs: { "1": { wakes, busy: "skip", results: [], check: liveCheck, zone: "Europe/Paris" }, "2": { wakes, busy: "skip", results: [], check: theirs, zone: "Asia/Tokyo" } } } as never);
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/decline`, { token: "ana" })).status).toBe(200);
+      const put = await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "weekdays", at: "09:00" }] } });
+      expect(put.status).toBe(200);
+      const made = record(w).knobs?.[String(put.body.version)] as { check?: unknown; zone?: string } | undefined;
+      expect(made?.check).toEqual(liveCheck);
+      expect(made?.zone).toBe("Europe/Paris");
+    });
+
+    it("takes the next change's words from the live version, never from the one turned down", async () => {
+      const w = world();
+      w.agents.versions.set(`t_acme|${RAE}`, []);
+      const live = (await w.agents.api.getAgent("t_acme", RAE))!;
+      const n = await w.agents.api.createVersion("t_acme", RAE, { note: "Only the blue pens", by: "setup", definition: { ...live, instructions: `${live.instructions ?? ""}\n\nWhat the owner said about this job when they started you:\nOnly the blue pens.` } });
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/decline`, { token: "ana" })).body).toMatchObject({ declined: [n] });
+      const put = await call(w, "PUT", `/v1/tafs/${RAE}/knob`, { token: "ana", body: { wakes: [{ kind: "schedule", form: "weekdays", at: "09:00" }] } });
+      expect(put.status).toBe(200);
+      const made = await w.agents.api.getVersion("t_acme", RAE, put.body.version as number);
+      expect(ownerNotesIn(made.definition.instructions ?? "")).not.toBe("Only the blue pens.");
     });
 
     it("tells Coach that nothing of it is installed, and its card waits no more", async () => {

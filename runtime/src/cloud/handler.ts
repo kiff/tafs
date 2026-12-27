@@ -7734,7 +7734,8 @@ function declinedAlready(event: HTTPEvent, n: number): HTTPError {
  * withdraw a draft with, so a version with one is declined on its card. Coach hears it, and the person's other screens.
  */
 async function declineOf(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf: Taf, n: number, deps: Deps, lang: Lang,
-  withdraw?: (draft: string) => Promise<Awaited<ReturnType<typeof withdrawDraft>>>): Promise<{ declined: number[]; newer?: number }> {
+  withdraw?: (draft: string) => Promise<Awaited<ReturnType<typeof withdrawDraft>>>,
+  endTry?: (draft: string) => ReturnType<typeof endTrialIn>): Promise<{ declined: number[]; newer?: number }> {
   const state = await agentsCall(() => deps.agents.versions(me.tenantID, taf.id));
   const of = (k: number) => state.versions.find((v) => v.n === k);
   const live = state.versions.find((v) => v.live)?.n;
@@ -7752,9 +7753,20 @@ async function declineOf(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf: Ta
     throw new HTTPError(409, `version ${n} is live or being installed: stop the taf or go back to another version instead`, { code: "version_in_use", words: wordsIn(lang).version_decline_in_use });
   }
   if (!waits(n)) throw new HTTPError(409, `version ${n} doesn't wait for a yes`, { code: "card_not_waiting", words: wordsIn(lang).approval_not_waiting });
-  const ends = state.versions.filter((x) => x.n <= n && waits(x.n)).map((x) => x.n).sort((a, b) => b - a);
+  let ends = state.versions.filter((x) => x.n <= n && waits(x.n)).map((x) => x.n).sort((a, b) => b - a);
+  // A try of one of them ends first, as going back ends it: they said no once, and its Card can't be withdrawn while it's
+  // tried. One with no Card of its own has nothing at KIFF to end; one with a Card is ended with its person's session.
+  const tried = await agentsCall(() => deps.agents.openedTrial(me.tenantID, taf.id));
+  if (tried && ends.includes(tried.n)) {
+    if (tried.draft && !endTry) throw new HTTPError(409, `version ${tried.n} is being tried: its person declines it on its card, which ends the try`, { code: "decline_on_its_card" });
+    const counts = tried.draft ? await endTry!(tried.draft).catch((err: unknown) => {
+      if (err instanceof KIFFError && err.status === 409) throw new HTTPError(503, "the no isn't kept: KIFF couldn't end the try yet, try again", { code: "no_not_kept", words: wordsIn(lang).approval_no_not_kept });
+      throw err;
+    }) : { calls: 0, held: 0, refused: 0 };
+    await agentsCall(() => deps.agents.endTrial(me.tenantID, taf.id, "back", counts));
+  }
   // Its draft at KIFF first, the version turned down before the older ones: a no that KIFF doesn't take marks nothing.
-  for (const k of ends) {
+  for (const k of [...ends]) {
     const draft = versionDraft(taf, of(k)!);
     if (!draft) continue;
     if (!withdraw) throw new HTTPError(409, `version ${k} has a Card waiting at KIFF: its person declines it on its card`, { code: "decline_on_its_card" });
@@ -7763,6 +7775,9 @@ async function declineOf(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf: Ta
       console.error(`version ${k}'s draft not withdrawn:`, errorKind(err));
       return { out: "unread" as const };
     });
+    // Only the version pressed refuses on its approval: an older one approved meanwhile isn't waiting for this no, and
+    // stays as it is, out of what ends.
+    if (out.out === "approved" && k !== n) { ends = ends.filter((x) => x !== k); continue; }
     if (out.out === "approved") throw new HTTPError(409, "this was approved already: read the conversation", { code: "already_approved", words: wordsIn(lang).approval_already });
     if (out.out !== "withdrawn" && out.out !== "gone") throw new HTTPError(503, "the no isn't kept: KIFF didn't withdraw the draft, try again", { code: "no_not_kept", words: wordsIn(lang).approval_no_not_kept });
   }
@@ -7782,7 +7797,8 @@ async function declineOf(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf: Ta
 
 /** Decline pressed on a change's card: the person's own no, with their session to withdraw its draft at KIFF. */
 async function declineVersion(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<unknown> {
-  const out = await declineOf(me, taf, n, deps, langOf(event), (draft) => withdrawDraft(bearer(event), draft, true, deps.fetch, deps.kiffBase, deps.now?.()));
+  const out = await declineOf(me, taf, n, deps, langOf(event), (draft) => withdrawDraft(bearer(event), draft, true, deps.fetch, deps.kiffBase, deps.now?.()),
+    (draft) => endTrialIn(bearer(event), draft, deps.fetch, deps.kiffBase));
   return { ...out, words: wordsIn(langOf(event)).approval_answer_declined };
 }
 
@@ -11538,7 +11554,7 @@ async function versionsUse(token: string, tenant: string, taf: Taf, state: Versi
     const trial = await deps.agents.openedTrial(tenant, taf.id);
     if (trial?.draft) drafts.add(trial.draft);
     for (const v of state.versions) {
-      if (v.live || taf.withdrawn?.includes(v.n)) continue;
+      if (v.live || taf.withdrawn?.includes(v.n) || isDeclined(taf, v.n)) continue;
       const d = versionDraft(taf, v);
       if (d) drafts.add(d);
     }
@@ -11866,7 +11882,8 @@ async function dialVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   // The read its schedules make first: the one asked for, else the last version's or the taf's, so a tap that
   // changes the times never drops it. A taf from before has none until Coach names one.
   // The latest version, even a draft not yet live: the next version builds on the one being edited.
-  const latest = taf.knobs?.[String(Object.keys(taf.knobs ?? {}).map(Number).sort((a, b) => b - a)[0])];
+  // One its person turned down, or one Coach withdrew, is no base: the next change is built on the one before it.
+  const latest = taf.knobs?.[String(Object.keys(taf.knobs ?? {}).map(Number).filter((k) => !isDeclined(taf, k) && !taf.withdrawn?.includes(k)).sort((a, b) => b - a)[0])];
   let check: Check | undefined = latest?.check ?? taf.check;
   if (body.check !== undefined) {
     if (taf.unscheduled) throw new HTTPError(400, "a taf that works from its chat checks nothing on a schedule: leave check out");
@@ -12782,14 +12799,15 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
       return { when: t ? triggerWords(t, "en", deps.now?.()) : `cron "${s.cron ?? ""}"`, zone, on: s.enabled, ...(s.next ? { next: s.next } : {}) };
     }), () => "unread" as const);
   const card = summary(byHolder(kiff.mandates, kiff.held).cards.get(taf.kiffAgent) ?? []);
-  const versions = state?.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => ({ n: v.n, note: v.note, live: v.live }));
+  const versions = state?.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => ({ n: v.n, note: v.note, live: v.live, ...(isDeclined(taf, v.n) ? { declined: true } : {}) }));
   const trying = trial && !taf.withdrawn?.includes(trial.n) ? trial.n : undefined;
   // The versions made since the live one and not live, the last NEWER_SHOWN, each with its own job instructions and
   // owner's instructions, so Coach builds on the one the owner names, never only on the live one, nor on the newest when
   // that's the one nobody wants (29 Nov: asked to keep version 5's, Coach saw only version 3's; version 6 was a regression).
   // A version that can't be read is left out.
   const liveN = versions?.find((v) => v.live)?.n ?? 0;
-  const newerVs = (versions ?? []).filter((v) => !v.live && v.n > liveN).sort((a, b) => a.n - b.n).slice(-NEWER_SHOWN);
+  // One its person turned down isn't offered to build on: it's listed above as declined.
+  const newerVs = (versions ?? []).filter((v) => !v.live && v.n > liveN && !isDeclined(taf, v.n)).sort((a, b) => a.n - b.n).slice(-NEWER_SHOWN);
   const newer = (await Promise.all(newerVs.map((v) => deps.agents.getVersion(me.tenantID, taf.id, v.n).then((got) => ({
     n: v.n, note: v.note,
     ...(taf.job === CUSTOM && taf.howBy?.[String(v.n)] ? { how: taf.howBy[String(v.n)] } : {}),
@@ -19764,6 +19782,7 @@ async function repointVersion(tenant: string, taf: Taf, want: ImprovedTaf, agree
   const of = (k: number) => state.versions.find((v) => v.n === k);
   const target = of(n);
   if (!target || taf.withdrawn?.includes(n)) return { failed: `${taf.name} has no version ${n}` };
+  if (isDeclined(taf, n)) return { failed: `the owner said no to version ${n}: it isn't re-pointed, and the next change is built on the live version` };
   if (target.live) return { failed: `version ${n} is live already: improve it as a new version` };
   if (state.switching?.n === n) return { failed: `the owner is switching to version ${n}: wait until it's done` };
   // Only the version the owner is trying, as kiff/agents keeps its open trial: never one a chat, a door or a tool's answer
