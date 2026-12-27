@@ -26,7 +26,7 @@ import { KIFF_API } from "./kiff.js";
 import { planqueURL } from "./setupdef.js";
 import { forwardAlert, forwardHand, handsAddress, type ReadyRun } from "./forward.js";
 import { type AccountData, type Accounts, dataExportDeps, type Archived, type Claims, type Deps, handle, handleStream, sweepConsent, type HTTPEvent, type HTTPResult, type Keys, type Names, type Removals, type Slots, type Taf, type Tafs, skillStores } from "./handler.js";
-import { runUpgrade, type UpgradeAsked, type UpgradeOutcome } from "./upgrade.js";
+import { runUpgrade, type UpgradeAsked, type UpgradePass } from "./upgrade.js";
 import { routing, silencing, type Device, type PushStore } from "./push.js";
 import { appendKeptPut, appendKeptUpdate, appendKeptWrites, type CoachStore, extendUpdate } from "./coach.js";
 import { type DoorsConfig, type DoorsDeps, loadedDoors } from "./doors/doors.js";
@@ -954,7 +954,7 @@ const invokeDataExport = (payload: DataExportPayload) => invokeSelf({
   fn: need("AWS_LAMBDA_FUNCTION_NAME"), region: process.env.AWS_REGION ?? AGENTS_REGION, credentials: envCredentials,
 }, payload);
 
-export async function handler(event: HTTPEvent | UpgradeEvent | SweepEvent | DataExportPayload): Promise<{ done: true } | { refused: string } | { failed: string } | HTTPResult | { upgraded: UpgradeOutcome[] } | { swept: unknown[]; handovers?: unknown[]; replies?: unknown[]; deliveries?: unknown[]; failing?: unknown[]; health?: unknown[]; held?: unknown[]; late?: unknown[]; your_steps?: unknown[]; consent?: unknown[]; stale_coach?: unknown[]; mission_log?: number; briefs?: unknown[] }> {
+export async function handler(event: HTTPEvent | UpgradeEvent | SweepEvent | DataExportPayload, context: { getRemainingTimeInMillis(): number }): Promise<{ done: true } | { refused: string } | { failed: string } | HTTPResult | UpgradePass | { swept: unknown[]; handovers?: unknown[]; replies?: unknown[]; deliveries?: unknown[]; failing?: unknown[]; health?: unknown[]; held?: unknown[]; late?: unknown[]; your_steps?: unknown[]; consent?: unknown[]; stale_coach?: unknown[]; mission_log?: number; briefs?: unknown[] }> {
   // Checked first, and only ever from Lambda's own invoke: an event from the function URL has requestContext and is refused.
   if (isDataExportJob(event)) {
     const job = dataExportDeps(deps());
@@ -969,7 +969,7 @@ export async function handler(event: HTTPEvent | UpgradeEvent | SweepEvent | Dat
     const { deletions, ...rest } = await tick(deps(), sweepsFor(event.sweep, SWEEPS));
     return { swept: (deletions ?? []) as unknown[], ...rest };
   }
-  if (isUpgrade(event)) return { upgraded: await runUpgrade(event.upgrade, deps, skillStores) };
+  if (isUpgrade(event)) return runUpgrade(event.upgrade, deps, skillStores, () => context.getRemainingTimeInMillis());
   return withCommit(await handle(event, deps()));
 }
 

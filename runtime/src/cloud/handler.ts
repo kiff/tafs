@@ -26,7 +26,7 @@ import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, changeNotification, MEMBER_JOINED, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
 import { setupDefinition } from "./setupdef.js";
-import { jobOf, SETUP_JOB, withDisclose } from "./definition-of.js";
+import { definitionOf, jobOf, SETUP_JOB, withDisclose } from "./definition-of.js";
 import { accountNameKept, companyKey, languageKept, languageKey, shownNameKey, type SkillStores } from "./upgrade.js";
 import { ownerLanguageIn } from "./languages.js";
 import { alertChoices } from "./alert-preferences.js";
@@ -192,7 +192,8 @@ import { errorKind } from "./logsafe.js";
  *   GET  /v1/me/hosted/choices          the hosted browser's choice for the account, with its line (hosted-choices.ts)
  *   PUT  /v1/me/hosted/choices          {choices, version, after}: on takes the fingerprint and managing the tafs, off the session alone
  *   POST /v1/account/time-zone          reapply KIFF's confirmed account zone to recurring taf schedules; no zone accepted from the caller
- *   GET  /v1/setup                      the account's Setup (Coach), or null
+ *   GET  /v1/setup                      the account's Setup (Coach), or null; with ?pages=1 also `pages`, each page
+ *                                       (skill) its definition names: `version`, and `here`, this tafs cloud's own
  *   POST /v1/setup                      {draft_id, claim_secret}: start it once (kiff/agents#91)
  *   GET  /v1/tafs
  *   POST /v1/tafs                       {name, draft_id + claim_secret | from_setup + draft_id | agent_key, summary?, kickoff, instructions?, sources?, cron | once | unscheduled, timezone?, budget_cents?, notes?, recipe?}: a taf with its own job (kiff/tafs#476); `job` names one of the five starter jobs instead, never with from_setup
@@ -1398,8 +1399,10 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       await rememberAccountZone(me, deps);
       const setup = await setupOf(me, deps);
       if (!setup) return { setup: null, tools: null, ...(await zoneFromPhone(event, me, deps)), ...(await coachFirstStart(event, me, deps)) };
-      const [shown, tools] = await Promise.all([view(setup, me, deps), coachTools(event, setup, deps, me)]);
-      return { setup: shown, tools };
+      // Its pages are one more read of kiff/agents, which no app has a use for: only when asked.
+      const [shown, tools, pages] = await Promise.all([view(setup, me, deps), coachTools(event, setup, deps, me),
+        new URLSearchParams(event.rawQueryString ?? "").get("pages") === "1" ? coachPages(setup, me, deps) : undefined]);
+      return { setup: pages ? { ...shown, pages } : shown, tools };
     }
     if (parts.length === 2 && method === "POST") {
       need(me, "cards.manage");
@@ -3769,6 +3772,17 @@ async function sealedClaimOpened(wire: string, me: KIFFIdentity, draftID: string
     if (err instanceof SealedClaimRefused) throw new HTTPError(403, err.message, { code: "sealed_claim_refused" });
     throw err;
   }
+}
+
+/**
+ * The pages (skills) the account's Coach reads, in its definition's order, at the version that definition names, with the one
+ * this tafs cloud holds: only an Upgrade brings the first to the second. A definition that can't be read is an error, never no pages.
+ */
+async function coachPages(setup: Taf, me: KIFFIdentity, deps: Deps): Promise<{ name: string; version: string; here: string | null }[]> {
+  const stored = await agentsCall(() => deps.agents.getAgent(me.tenantID, setup.id));
+  if (!stored) throw new HTTPError(502, "kiff/agents holds no definition for Coach");
+  const here = new Map((definitionOf(setup).skills ?? []).map((s) => [s.name, s.version]));
+  return (stored.skills ?? []).map((s) => ({ name: s.name, version: s.version, here: here.get(s.name) ?? null }));
 }
 
 async function setupOf(me: KIFFIdentity, deps: Deps): Promise<Taf | undefined> {

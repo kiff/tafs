@@ -8,18 +8,19 @@ import { fileURLToPath } from "node:url";
 
 const dir = mkdtempSync(join(tmpdir(), "write-"));
 after(() => rmSync(dir, { recursive: true, force: true }));
-// A stand-in for aws: keeps the payload it was given, and answers $ANSWER in the file it was named.
+// A stand-in for aws: keeps each payload it was given and the function it called, and answers one more of $ANSWERS each time.
 writeFileSync(join(dir, "aws"), `#!/usr/bin/env bash
-while [ $# -gt 0 ]; do case "$1" in --payload) printf '%s' "$2" > "$DIR/payload"; shift 2 ;; --*) shift 2 ;; *) last=$1; shift ;; esac; done
-printf '%s' "$ANSWER" > "$last"
+while [ $# -gt 0 ]; do case "$1" in --payload) printf '%s\\n' "$2" >> "$DIR/payloads"; shift 2 ;; --function-name) printf '%s' "$2" > "$DIR/fn"; shift 2 ;; --*) shift 2 ;; *) last=$1; shift ;; esac; done
+n=$(wc -l < "$DIR/payloads"); printf '%s' "$ANSWERS" | jq -c --argjson i "$((n - 1))" '.[$i] // error("asked too often")' > "$last"
 `);
 chmodSync(join(dir, "aws"), 0o755);
 const script = fileURLToPath(new URL("write.sh", import.meta.url));
 const CURRENT = { upgraded: [{ tenant: "t_one", taf: "taf-abc", job: "setup", outcome: "current" }] };
-function write(args, { answer = CURRENT, tenants = " t_one,t_two ,,t_one" } = {}) {
-  rmSync(join(dir, "payload"), { force: true });
-  const r = spawnSync("bash", [script, ...args], { encoding: "utf8", env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, DIR: dir, ANSWER: JSON.stringify(answer), TEST_TENANTS: tenants, GITHUB_STEP_SUMMARY: join(dir, "summary") } });
-  return { code: r.status, said: r.stdout + r.stderr, payload: existsSync(join(dir, "payload")) ? JSON.parse(readFileSync(join(dir, "payload"), "utf8")) : undefined };
+function write(args, { answer = CURRENT, answers = [answer], tenants = " t_one,t_two ,,t_one" } = {}) {
+  rmSync(join(dir, "payloads"), { force: true });
+  const r = spawnSync("bash", [script, ...args], { encoding: "utf8", env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, DIR: dir, ANSWERS: JSON.stringify(answers), TEST_TENANTS: tenants, GITHUB_STEP_SUMMARY: join(dir, "summary") } });
+  const payloads = existsSync(join(dir, "payloads")) ? readFileSync(join(dir, "payloads"), "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
+  return { code: r.status, said: r.stdout + r.stderr, payload: payloads[0], payloads, fn: payloads.length ? readFileSync(join(dir, "fn"), "utf8") : undefined };
 }
 
 test("our five are named, every account names none, and only a real pass writes", () => {
@@ -39,4 +40,31 @@ test("one failed write, an error, or no answer to count fails the pass, and no a
   assert.equal(write(["every", "real"], { answer: { errorMessage: "Task timed out" } }).code, 1);
   assert.notEqual(write(["every", "real"], { answer: {} }).code, 0);
   assert.equal(write(["every", "real"]).code, 0);
+});
+test("it asks again from where each pass stopped until none is left, and its counts are the sum", () => {
+  const one = (taf, outcome, more = {}) => ({ upgraded: [{ tenant: "t_one", taf, job: "custom", outcome }], ...more });
+  const next = (taf) => ({ next: { tenant: "t_one", taf } });
+  const got = write(["five", "real"], { answers: [one("taf-a", "written", next("taf-a")), one("taf-b", "switching", next("taf-b")), one("taf-c", "written")] });
+  assert.equal(got.code, 0, got.said);
+  assert.deepEqual(got.payloads.map((p) => p.upgrade.after), [undefined, next("taf-a").next, next("taf-b").next]);
+  for (const p of got.payloads) assert.deepEqual([p.upgrade.dry_run, p.upgrade.tenants], [false, ["t_one", "t_two"]]);
+  assert.match(got.said, /passes: 3\n/);
+  assert.match(got.said, /switching: 1 \(custom 1\)\nwritten: 2 \(custom 2\)/);
+  assert.doesNotMatch(got.said, /t_one|taf-[abc]/);
+  // A write that failed in an early pass fails the whole, after the rest is done.
+  const early = write(["every", "real"], { answers: [one("taf-a", "failed", { ...next("taf-a"), upgraded: [{ tenant: "t_one", taf: "taf-a", job: "custom", outcome: "failed", error: "an error" }] }), one("taf-b", "written")] });
+  assert.deepEqual([early.code, early.payloads.length], [1, 2]);
+});
+test("a pass that is cut off, or stops where the last one did, ends it red", () => {
+  const stuck = { ...CURRENT, next: { tenant: "t_one", taf: "taf-abc" } };
+  const cut = write(["every", "real"], { answers: [stuck, { errorMessage: "Task timed out" }] });
+  assert.deepEqual([cut.code, cut.payloads.length], [1, 2]);
+  assert.match(cut.said, /pass 2: Task timed out/);
+  const same = write(["every", "real"], { answers: [stuck, stuck] });
+  assert.deepEqual([same.code, same.payloads.length], [1, 2]);
+  assert.match(same.said, /pass 2 stopped where the one before it did/);
+});
+test("it calls production's function, or the one it's told", () => {
+  assert.equal(write(["every", "dry"]).fn, "tafs-cloud");
+  assert.equal(write(["every", "real", "tafs-cloud-test"]).fn, "tafs-cloud-test");
 });

@@ -154,6 +154,20 @@ and in no other way, so nobody's Coach changes while somebody is trying it.
 tafs cloud upgrades exactly the accounts the run names (`upgrade.tenants`). A list that
 names none is refused, never read as every account.
 
+**Pass by pass.** One call of the function lasts 60 seconds, which is about a hundred written
+tafs. So a call is one pass (`upgradePass`): it takes accounts and tafs in the order of their
+ids, begins no taf in its last 15 seconds, and answers with where it stopped (`next`).
+`write.sh` asks again from there until none is left, and its counts are the sum. A pass that's cut off
+fails the run, and what it wrote stays: the run after it finds those current. A taf that's
+switching versions keeps its definition until the switch ends, so it's counted as
+`switching`, and a later Upgrade writes it.
+
+**The test stack** has an Upgrade behind each deploy (`upgrade-test` in `runtime.yml`), with
+no gate: it holds our own test accounts alone. Without it a Coach there would go on
+reading the pages from before the deploy. `GET /v1/setup?pages=1` says which pages the
+account's Coach reads, each with the `version` its definition names and the one that this
+server holds (`here`).
+
 **Known limits.** The gate checks that the owner's words are quoted, when they were said, about
 which commit, and which login sent them. It can't tell that the owner wrote them: that rests on
 whoever holds a login in `OWNER_GO_ACTORS`. A yes signed on the owner's own phone, through KIFF,
