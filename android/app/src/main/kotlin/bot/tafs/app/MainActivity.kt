@@ -671,6 +671,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       cardlessTry = { taf, n -> model.cardlessTry(taf, n) },
       startTrying = { version, taf, shown -> model.startTrying(version, taf, shown) },
       installTrial = model::installTrial,
+      trialDraft = model::trialDraft,
       goBack = model::goBackFromTrial,
       moveCheck = model::moveCheck,
     )

@@ -1501,6 +1501,11 @@ before its confirmation (`trial-check-moved`). The install carries `{tool, grant
 `/trial/install`, and tafs cloud moves the check only to that read. The app keeps the first answer for that version, because
 its own Install asks for the switch again. It forgets it on Cancel, on Go back, and once the version is live. Any other shape
 reads as none, and the install carries nothing (Android 155; iPhone, iPad and Mac follow).
+**The trial's install dialog draws the Card its yes signs:** it reads the
+trial's draft from KIFF as it opens (`trialDraft`) and draws its lines under "Its Card", and its Install button stands only
+once they're drawn ("This trial's Card couldn't be read." in its place otherwise). The install signs that version alone: a draft
+that changed since, or one never shown, isn't signed, the trial says it changed, and the version KIFF has now is drawn at the
+next Install (`installTrial(taf, shown)`, as Start trying does; Windows does the same).
 **A version with no Card draft goes live signed:** Install sends `POST …/versions/{n}/live` with `KIFF-Device-Signature`, which is
 `kiff.request.v1` over the request and its exact body, signed by the approval key behind the screen lock, as a removal is.
 tafs cloud asks KIFF whether this phone signed it, and refuses an unsigned one. Backed out of the prompt,
@@ -1563,8 +1568,15 @@ A `check_not_moved` missing a part, or in another shape, reads as none (as on th
 panel, **A new Card** (KIFF's draft has one Card per tool, which read as five Cards to approve). Each Card's lines stay
 together, and only a whole Card exactly like an earlier one shows once: a line is never dropped for being on an earlier
 Card, since a total names no tool ("20 calls a day"), so two Cards with the same total each show it after their own tool
-and the owner never reads less than they sign (`draftCardsShown`). A Card the draft changes keeps its own panel, now then after, and one it removes its own (Android 1.27.6;
-iPhone and iPad follow).
+and the owner never reads less than they sign (`draftCardsShown`). A Card the draft changes keeps its own panel, now then after (Android 1.27.6;
+iPhone and iPad follow). What a version takes away and what stays as before are KIFF's own lines among the others
+("No longer: …", "As before: …"): the app draws no Card of its own as removed, and never strikes a line through, since
+a read that stays would read as gone (Android 207; `CardLinesDrawnTest`).
+So a version that takes a Card away and of whose lines not one was read (`AgentDraft.takesAwayUnsaid`) is refused
+where the draft is read (`KiffClient`), in Coach's chat and in Versions alike: "This needs a newer tafs. Open it on another device, or update
+the app." Which lines doesn't matter: KIFF never serves a change it can't say whole, and one that moves a sum retires a Card
+and says it by its new lines. A sheet that would draw nothing (`drawsNothing`: no Card with a line, no line served) gives no
+yes either, the try's, the Install question's and Versions' alike (`drawable`; `VersionTakesAwayTest`).
 
 **An app's event** (`kind: app_event`) waits for the owner while its `approval` is `needed`:
 Approve opens its filters, as tafs cloud gives them, and **Approve with your fingerprint**
@@ -2683,7 +2695,11 @@ how many are open and how many are ready to draw (a frame was made for them, not
   no frame. It's titled "Set up a taf with no app", with the phone's own line under it ("No app is connected and it has no
   Card, so it can't act in any app or move money. Approve to set it up.", `approval.no_app.text`), since a computer's ask brings no card of tafs cloud's to take words
   from; Approve sends the stored confirm, as for any draft. A version's switch or live shows its note and the Cards its draft brings, or
-  none when it keeps the taf's Cards; one with neither a note nor a draft has nothing to show, so no frame. Coach's tools
+  none when it keeps the taf's Cards; one with neither a note nor a draft has nothing to show, so no frame. **What the taf is
+  for stands on all three** (a new Card's, a taf with no app's, a version's): it's signed with the draft, so its headline,
+  KIFF's title quoting the job, is drawn over what the ask shows wherever the ask's own title doesn't say it already
+  (`drawsJob`). A draft whose job can't be shown here (`AgentDraft.jobUnshown`) is never approved here: it says it can't be
+  approved here and offers only Decline, as Coach's own card does (`askFrameDraft`). Coach's tools
   step is drawn from this phone's own start, never from the ask (`AppModel.coachToolsAsked`): only while Coach isn't set
   up, the start signs the batch and the draft together and passes its own checks, and the asked batch is the very JSON of
   the start's own. Its frame is KIFF's own lines for the start's draft (`SignCheck`). Approve runs this phone's own Coach

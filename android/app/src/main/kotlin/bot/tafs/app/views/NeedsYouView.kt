@@ -132,6 +132,9 @@ fun ComputerAsks(
             // nothing drawn.
             else if ((frame as? bot.tafs.app.kiff.AskFrame.Draft)?.draft?.connectsUnworded == true ||
               (frame as? bot.tafs.app.kiff.AskFrame.NoApp)?.draft?.connectsUnworded == true) null
+            // What the taf is for is signed with its draft: one that can't be shown here is never approved here, a taf with
+            // no app's included.
+            else if (askFrameDraft(frame)?.jobUnshown == true) null
             // A taf with no app's confirm isn't a new Card: titled as what it sets up.
             else if (frame is bot.tafs.app.kiff.AskFrame.NoApp) Words.Approval.NoApp.title
             // A draft is headed by KIFF's own title for it, which names its taf, known to this phone or not.
@@ -1008,15 +1011,21 @@ internal fun AskPanel(
       is bot.tafs.app.kiff.AskFrame.Lines -> Column(Modifier.testTag(ASK_FRAME + ask.id)) {
         frame.lines.forEach { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink)) }
       }
-      is bot.tafs.app.kiff.AskFrame.Draft -> Box(Modifier.testTag(ASK_FRAME + ask.id)) { DraftCardsView(frame.draft, titled = false) }
+      // What the taf is for heads its lines wherever the ask's own title doesn't say it already: it's signed with them.
+      is bot.tafs.app.kiff.AskFrame.Draft -> Box(Modifier.testTag(ASK_FRAME + ask.id)) { DraftCardsView(frame.draft, titled = drawsJob(frame.draft, title)) }
       // No Card to draw: the phone's own line says what a taf with no app can't do.
       is bot.tafs.app.kiff.AskFrame.NoApp -> Column(Modifier.testTag(ASK_FRAME + ask.id)) {
         // Its Cards in KIFF's own lines when it holds some (a phone line's), else the phone's own line for a taf with no app.
-        if (frame.draft.cards.isNullOrEmpty()) Text(Words.Approval.NoApp.text, style = scaled(14, color = Theme.ink)) else DraftCardsView(frame.draft, titled = false)
+        if (frame.draft.cards.isNullOrEmpty()) {
+          if (drawsJob(frame.draft, title)) frame.draft.headline?.let {
+            Text(it, style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag(DRAFT_HEADLINE))
+          }
+          Text(Words.Approval.NoApp.text, style = scaled(14, color = Theme.ink))
+        } else DraftCardsView(frame.draft, titled = drawsJob(frame.draft, title))
       }
       is bot.tafs.app.kiff.AskFrame.Version -> Column(Modifier.testTag(ASK_FRAME + ask.id)) {
         frame.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(14, color = Theme.ink)) }
-        frame.draft?.let { DraftCardsView(it, titled = false) }
+        frame.draft?.let { DraftCardsView(it, titled = drawsJob(it, title)) }
       }
       is bot.tafs.app.kiff.AskFrame.Held -> if (held != null) Box(Modifier.testTag(ASK_FRAME + ask.id)) { HeldAskFace(held, state) }
       // planque's own words for the request, from this phone's own read: what the fingerprint approves.
@@ -1066,6 +1075,18 @@ internal fun askComputer(ask: bot.tafs.app.kiff.Ask): String =
 
 /** The most of a computer's name an ask draws. */
 internal const val ASK_COMPUTER_MAX = 64
+
+/** The draft an ask signs, where its frame has one: a new Card, a taf with no app's, or a version's. */
+internal fun askFrameDraft(frame: bot.tafs.app.kiff.AskFrame?): bot.tafs.app.kiff.AgentDraft? = when (frame) {
+  is bot.tafs.app.kiff.AskFrame.Draft -> frame.draft
+  is bot.tafs.app.kiff.AskFrame.NoApp -> frame.draft
+  is bot.tafs.app.kiff.AskFrame.Version -> frame.draft
+  else -> null
+}
+
+/** Whether [draft]'s headline is drawn over what an ask shows: it carries what the taf is for, and [title] isn't already it. */
+internal fun drawsJob(draft: bot.tafs.app.kiff.AgentDraft, title: String?): Boolean =
+  !draft.job.isNullOrBlank() && draft.headline != null && draft.headline != title
 
 /**
  * A computer's ask for a draft, headed by KIFF's own title for it (`card_title`, in the reader's words, naming its taf), whole and

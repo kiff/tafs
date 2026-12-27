@@ -533,6 +533,26 @@ data class AgentDraft(
         retires.orEmpty().any { unworded(it.current) }
     }
 
+  /**
+   * Takes a Card away ([retires]) and not one of KIFF's lines was read: nothing on the phone says what goes. The app never works out
+   * what goes by itself, so such a draft is never approved here ([KiffClient]'s read refuses it, in Coach's chat and in Versions
+   * alike). Lines are read whole or not at all ([DraftLines]), so one this build can't read leaves none. A change KIFF can't say
+   * whole is never served (kiff/cloud `changeUnread`), and one that moves a sum retires a Card with neither "No longer" nor "As
+   * before" and is said by its new lines: so the rule asks whether lines were read, and not which. The name is Windows' (`GoesUnsaid`).
+   */
+  val takesAwayUnsaid: Boolean
+    get() = !retires.isNullOrEmpty() && lines.isNullOrEmpty()
+
+  /**
+   * Draws nothing at all where its yes would be given: served lines that are none, or, with none served, no Card with a line that
+   * shows. A version's sheet gives no yes over it ([drawable]). The name is Windows' (`Blank`).
+   */
+  val drawsNothing: Boolean
+    get() = if (lines != null) lines.isEmpty() else cardLines.all { KiffMapping.shownLines(it).isEmpty() }
+
+  /** Read, with something to read: what a version's sheet and its Install question give a yes over. */
+  val drawable: Boolean get() = cards != null && !drawsNothing
+
   /** The served lines by group, in the drawn order: only groups with a line, each line in KIFF's order. */
   val linesByGroup: List<Pair<String, List<DraftLine>>>
     get() = lines.orEmpty().let { ls -> DraftLine.GROUPS.mapNotNull { g -> ls.filter { it.group == g }.takeIf { it.isNotEmpty() }?.let { g to it } } }

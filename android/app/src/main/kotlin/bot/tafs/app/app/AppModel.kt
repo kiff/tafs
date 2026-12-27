@@ -3996,7 +3996,9 @@ class AppModel(
     _state.update { read ->
       val s = alongside?.invoke(read) ?: read
       // What the owner sent stays on screen until the thread has it (kiff/tafs#138, 48).
-      val (messages, waiting) = SentMessages.merge(thread.messages, s.chatSent[tafId].orEmpty(), now)
+      // What the thread's `steering` draws (not read yet, held, not sent) is had there, never shown twice.
+      val steered = thread.steering?.let { st -> (st.unread + listOfNotNull(st.held) + st.notSent).map { it.text } }.orEmpty()
+      val (messages, waiting) = SentMessages.merge(thread.messages, s.chatSent[tafId].orEmpty(), now, steered)
       // The wait ends once tafs cloud says the taf is at work, once it answered after the owner wrote, or after
       // two minutes with no sign.
       val since = s.chatAwaiting[tafId]
@@ -4020,7 +4022,7 @@ class AppModel(
         chatFailed = thread.failed?.let { s.chatFailed + (tafId to it) } ?: (s.chatFailed - tafId),
         chatWorking = thread.working?.let { s.chatWorking + (tafId to ChatRun(it, thread.workingRun)) } ?: (s.chatWorking - tafId),
         chatAwaiting = if (settled || handedOver || quiet) s.chatAwaiting - tafId else s.chatAwaiting,
-        chatSteering = thread.steering?.takeIf { it.held != null }?.let { s.chatSteering + (tafId to it) } ?: (s.chatSteering - tafId),
+        chatSteering = thread.steering?.takeIf { it.held != null || it.unread.isNotEmpty() }?.let { s.chatSteering + (tafId to it) } ?: (s.chatSteering - tafId),
         chatUnsent = s.chatUnsent[s.chatKey(tafId)].orEmpty().let { kept ->
           // One already on screen isn't added again.
           val fresh = notSent.filter { (_, key) -> kept.none { it.notSentKey == key } }
@@ -12064,11 +12066,26 @@ class AppModel(
     }
   }
 
+  /** The trial's Card draft as KIFF has it now, for the Install question to draw; null for a trial with no Card or one not read. */
+  suspend fun trialDraft(tafId: String): bot.tafs.app.kiff.AgentDraft? {
+    val open = _state.value.openTrials[tafId]?.takeIf { !it.cardless } ?: return null
+    if (_state.value.mode != Mode.kiff || kiffTenant == null) return null
+    return try {
+      kiff.tenant = kiffTenant
+      kiff.draft(open.draft)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      null
+    }
+  }
+
   /**
    * Install: one confirmation confirms the trial's Card live in KIFF, then the version goes live and the trial ends, its
-   * chat deleted.
+   * chat deleted. [shownDraft] is the version of the trial's Card that stood on the question: what the confirmation signs. A
+   * Card that changed since is drawn again and nothing is signed (docs/versions.md).
    */
-  suspend fun installTrial(tafId: String): Boolean {
+  suspend fun installTrial(tafId: String, shownDraft: String): Boolean {
     val s = _state.value
     val tenant = kiffTenant
     val taf = s.taf(tafId)
@@ -12105,6 +12122,12 @@ class AppModel(
       } else try {
         val draft = kiff.draft(open.draft)
         if (generation != accountGeneration) return false
+        // What the owner read is what the confirmation signs: changed since, or never shown, it's read again.
+        if (draft.version != shownDraft) {
+          _state.update { it.copy(changedVersionCards = it.changedVersionCards + (tafId to draft)) }
+          trialError(tafId, Words.Version.Trial.changed)
+          return false
+        }
         if (!draft.confirmed) {
           if (!_state.value.sessionHasKey) {
             trialError(tafId, Words.SignIn.againToSignDevice(bot.tafs.app.model.ThisDevice.word))

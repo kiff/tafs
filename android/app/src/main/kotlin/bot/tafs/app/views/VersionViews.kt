@@ -38,7 +38,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import bot.tafs.app.app.AppState
 import bot.tafs.app.design.Eyebrow
@@ -55,7 +54,6 @@ import bot.tafs.app.app.trialChatId
 import bot.tafs.app.design.LocalBiometry
 import bot.tafs.app.kiff.AgentDraft
 import bot.tafs.app.kiff.DraftCard
-import bot.tafs.app.kiff.DraftRetired
 import bot.tafs.app.kiff.Switching
 import bot.tafs.app.kiff.Version
 import bot.tafs.app.model.VersionWords
@@ -78,7 +76,10 @@ class VersionActions(
   /** tafs cloud's lines for trying a version with no Card, once [trialCard] read it so; null for a trial with a Card. */
   val cardlessTry: (String, Int) -> List<String>? = { _, _ -> null },
   val startTrying: suspend (Version, String, String) -> String?,
-  val installTrial: suspend (String) -> Boolean,
+  /** Install a trial, its Card's version as the question showed it (none for a trial with no Card): only that one is signed. */
+  val installTrial: suspend (String, String) -> Boolean,
+  /** The trial's Card as KIFF has it now, for the Install question to draw; null for one with no Card or not read. */
+  val trialDraft: suspend (String) -> AgentDraft? = { null },
   val goBack: suspend (String) -> Boolean,
   /** Move the check: the read `check_not_moved` named, sent back to the live version. */
   val moveCheck: suspend (String) -> Boolean = { false },
@@ -248,9 +249,11 @@ private fun TrialStartSheet(version: Version, tafId: String, state: AppState, ac
     val shown = draft
     if (cardless != null) {
       state.trialErrors[tafId]?.let { Text(it, style = scaled(13, color = Theme.no)) }
-    } else if (shown?.cards != null) {
+    } else if (shown?.drawable == true) {
       Eyebrow(Words.Card.itsCard)
       DraftCardsView(shown)
+    } else if (shown != null && shown.cards != null) {
+      Text(Words.Coach.cardOtherDevice, style = scaled(13, color = Theme.no))
     } else if (loaded) {
       Text(state.trialErrors[tafId] ?: Words.Version.trialCardUnreadable, style = scaled(13, color = Theme.no))
     } else {
@@ -275,7 +278,7 @@ private fun TrialStartSheet(version: Version, tafId: String, state: AppState, ac
         }
       },
       Modifier.fillMaxWidth(),
-      enabled = (cardless != null || draft?.cards != null) && !busy,
+      enabled = (cardless != null || draft?.drawable == true) && !busy,
     )
     OutlineButton(Words.Common.cancel, onClose, Modifier.fillMaxWidth(), color = Theme.soft)
   }
@@ -351,18 +354,45 @@ fun TrialScreen(tafId: String, state: AppState, actions: VersionActions, tafActi
     // Installing is an approval: while this phone can't approve, the dialog says why in the button's place.
     val readiness = LocalApprovalReadiness.current
     val ready = readiness == bot.tafs.app.model.ApprovalReadiness.Ready
+    // The Card its yes signs, read anew as the question opens and drawn on it: the yes signs that version and no other.
+    var installCard by remember { mutableStateOf<AgentDraft?>(null) }
+    var cardRead by remember { mutableStateOf(trial.cardless) }
+    LaunchedEffect(Unit) {
+      if (!trial.cardless) {
+        installCard = actions.trialDraft(tafId)
+        cardRead = true
+      }
+    }
+    val shown = installCard?.takeIf { it.drawable }
     DriveAlert(
       onDismissRequest = { confirmInstall = false },
       title = { Text(Words.Version.installTitle(trial.n.toString())) },
       text = {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
           Text(if (trial.cardless) Words.Version.installBodyCardless(trial.n.toString()) else Words.Version.installBody(trial.n.toString()))
+          if (!trial.cardless) {
+            when {
+              shown != null -> {
+                Eyebrow(Words.Card.itsCard)
+                DraftCardsView(shown)
+              }
+              installCard?.cards != null -> Text(Words.Coach.cardOtherDevice, style = scaled(13, color = Theme.no))
+              cardRead -> Text(Words.Version.trialCardUnreadable, style = scaled(13, color = Theme.no))
+              else -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = Theme.amber)
+            }
+          }
           // What its check will read once installed, when that moves onto a new connection: tafs cloud's words, before the confirmation.
           state.movedCheck(tafId, trial.n)?.let { Text(it.words, fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("trial-check-moved")) }
           if (!ready) ApprovalsUnavailable(readiness)
         }
       },
-      confirmButton = { if (ready) TextButton({ confirmInstall = false; scope.launch { actions.installTrial(tafId) } }, modifier = Modifier.confirms()) { Text(Words.Version.installWith(biometry), color = Theme.amber) } },
+      confirmButton = {
+        // Nothing drawn, nothing signed: a trial with a Card installs only once that Card stands here.
+        if (ready && (trial.cardless || shown != null)) TextButton({
+          confirmInstall = false
+          scope.launch { actions.installTrial(tafId, shown?.version.orEmpty()) }
+        }, modifier = Modifier.confirms()) { Text(Words.Version.installWith(biometry), color = Theme.amber) }
+      },
       dismissButton = { TextButton({ confirmInstall = false }) { Text(Words.Common.cancel, color = Theme.soft) } },
       containerColor = Theme.panel,
     )
@@ -440,17 +470,20 @@ fun VersionCardSheet(
       ) {
         Text(version.note?.let { Words.Version.numberNote(version.n.toString(), it) } ?: Words.Version.number(version.n.toString()), style = scaled(17, FontWeight.SemiBold, Theme.ink))
         val shown = draft
-        if (shown?.cards != null) {
+        if (shown?.drawable == true) {
           DraftCardsView(shown)
           Text(VersionWords.cardNote(shown.retires?.isNotEmpty() == true), style = scaled(12, color = Theme.soft))
           // What its check will read once installed, when that moves onto a new connection: tafs cloud's words, before the confirmation.
           state.movedCheck(tafId, version.n)?.let { Text(it.words, style = scaled(13, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag("check-moved")) }
+        } else if (shown?.cards != null) {
+          // Read, and nothing in it to read: no yes is given over a blank sheet.
+          Text(Words.Coach.cardOtherDevice, style = scaled(13, color = Theme.no))
         } else if (loaded) {
           Text(state.versionErrors[tafId] ?: Words.Version.cardUnreadable, style = scaled(13, color = Theme.no))
         } else {
           CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = Theme.amber)
         }
-        val readable = draft?.cards != null
+        val readable = draft?.drawable == true
         ApprovalGate { OutlineButton(Words.Version.installThis, { onInstall(draft?.version) }, Modifier.fillMaxWidth(), enabled = readable) }
       }
     }
@@ -478,7 +511,8 @@ fun DraftCardsView(draft: AgentDraft, titled: Boolean = true) {
         is DraftCardShown.One -> CardView(shown.card, shown.lines)
       }
     }
-    draft.retires.orEmpty().forEach { Retired(it) }
+    // What a version takes away, and what it leaves as before, are KIFF's lines among the others ("No longer", "As before"):
+    // the app draws no Card of its own as gone, so a read that stays is never struck through.
   }
 }
 
@@ -581,16 +615,6 @@ private fun NewCards(lines: List<String>) {
   Panel {
     Eyebrow(Words.Version.newCard)
     lines.forEach { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink)) }
-  }
-}
-
-/** A Card this version doesn't have: confirming removes it, so what it allows stops. */
-@Composable
-private fun Retired(card: DraftRetired) {
-  Panel {
-    Eyebrow(Words.Version.removesCard)
-    card.current?.lines.orEmpty().forEach { Text(it, style = scaled(14, color = Theme.soft).copy(textDecoration = TextDecoration.LineThrough)) }
-    Text(Words.Version.cantAnyMore, style = scaled(12, color = Theme.dim))
   }
 }
 

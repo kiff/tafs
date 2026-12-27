@@ -172,4 +172,34 @@ class ComputerAsksTest {
     compose.onNodeWithText(Words.Approval.askCantApproveHere).assertIsDisplayed()
     compose.onNodeWithText(Words.Approval.NoApp.title).assertDoesNotExist()
   }
+
+  private fun noAppAsk(draft: bot.tafs.app.kiff.AgentDraft) = compose.setContent {
+    TafsTheme {
+      ComputerAsks(
+        AppState(mode = Mode.kiff), listOf(ask), askAct = { bot.tafs.app.kiff.AskAct.ConfirmDraft("dr_1") }, askFrame = { AskFrame.NoApp(draft) },
+        onAsk = { _, _, _ -> },
+      ) { first -> Column { first?.invoke() } }
+    }
+  }
+
+  /** What a taf with no app is for is signed with its confirm: it stands on the ask, above Approve. */
+  @Test fun aNoAppConfirmShowsWhatItsTafIsForAboveApprove() {
+    noAppAsk(bot.tafs.app.kiff.AgentDraft(id = "dr_1", agentId = "a", status = "draft", version = "v1", cards = emptyList(), job = "answer refunds"))
+    compose.onNodeWithText(Words.Approval.NoApp.title).assertIsDisplayed()
+    compose.onNodeWithText("\u201Canswer refunds\u201D").assertIsDisplayed()
+    compose.onNodeWithText(Words.Approval.askCantApproveHere).assertDoesNotExist()
+  }
+
+  /** One whose job can't be shown here is never approved here: Decline alone, as on Coach's card. */
+  @Test fun aNoAppConfirmWhoseJobCantBeShownIsNeverApprovedHere() {
+    noAppAsk(bot.tafs.app.kiff.AgentDraft(id = "dr_1", agentId = "a", status = "draft", version = "v1", cards = emptyList(), job = "\u200B"))
+    compose.onNodeWithText(Words.Approval.askCantApproveHere).assertIsDisplayed()
+    compose.onNodeWithText(Words.Approval.NoApp.title).assertDoesNotExist()
+  }
+
+  /** A new Card's ask whose job can't be shown is held the same way, whatever KIFF's title. */
+  @Test fun aDraftAskWhoseJobCantBeShownIsNeverApprovedHere() {
+    draftAsk(bot.tafs.app.kiff.AgentDraft(id = "dr_1", agentId = "a", status = "draft", version = "v1", lines = listOf(readLine), job = "\u200B"))
+    compose.onNodeWithText(Words.Approval.askCantApproveHere).assertIsDisplayed()
+  }
 }
