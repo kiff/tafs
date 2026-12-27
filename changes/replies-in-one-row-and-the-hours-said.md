@@ -1,0 +1,1 @@
+- **Several replies that wait are one row, with how many.** Needs you counts a taf's waiting replies in one line, and Set aside puts aside all that it counted. One that comes later still shows. ([docs/doors.md](../docs/doors.md#cases))
