@@ -1,0 +1,1 @@
+- **The App Store's states are read each hour,** where it was twice a day, so a version that Apple approved or refused shows within the hour (`store-status.yml`, read only; [docs/ios-app.md](../docs/ios-app.md)).

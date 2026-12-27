@@ -2038,7 +2038,7 @@ window narrower than the width nothing changes, so the iPhone is as it was. No p
 
 ## Store status: a read-only look at App Store Connect
 
-`.github/workflows/store-status.yml` (by hand, and twice a day at 06:17 and 17:17 UTC) says where the App Store stands without
+`.github/workflows/store-status.yml` (by hand, and each hour at 17 minutes past) says where the App Store stands without
 anyone signing in to App Store Connect: for iPhone and iPad and for macOS, the newest two App Store versions with Apple's review
 state (`WAITING_FOR_REVIEW`, `IN_REVIEW`, `READY_FOR_SALE`, `REJECTED`, …) and the build each is made of, once one is chosen
 (`(build N)`, from `GET /v1/appStoreVersions/{id}/build`; a number of another shape isn't printed), whether Apple has asked for something (a rejected
