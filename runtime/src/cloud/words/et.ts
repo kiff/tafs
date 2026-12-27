@@ -964,6 +964,7 @@ export const et: Words = {
   knob_mark_new: "Uus",
   knob_mark_more: "Rohkem kui enne",
   knob_before: (before: string) => `Enne: ${before}`,
+  knob_new_name: (name: string) => `Nimi: ${name}`,
   knob_allowed_same: "See, mida tal on lubatud teha, ei muutu.",
   knob_change_unchecked: "Me ei saanud kontrollida, mis muutub. Proovi uuesti.",
   dial_place_you: "Sina",

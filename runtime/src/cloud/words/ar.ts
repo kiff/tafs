@@ -991,6 +991,7 @@ export const ar: Partial<Words> = {
   knob_mark_new: "جديد",
   knob_mark_more: "أكثر من قبل",
   knob_before: (before: string) => `سابقًا: ${before}`,
+  knob_new_name: (name: string) => `الاسم: ${name}`,
   knob_allowed_same: "ما يُسمح له بفعله لا يتغيّر.",
   knob_change_unchecked: "تعذّر التحقق مما يتغيّر. حاول مرة أخرى.",
   dial_place_you: "أنت",

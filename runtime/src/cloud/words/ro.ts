@@ -964,6 +964,7 @@ export const ro: Words = {
   knob_mark_new: "Nou",
   knob_mark_more: "Mai mult decât înainte",
   knob_before: (before: string) => `Înainte: ${before}`,
+  knob_new_name: (name: string) => `Nume: ${name}`,
   knob_allowed_same: "Ce are voie să facă nu se schimbă.",
   knob_change_unchecked: "Nu am putut verifica ce se schimbă. Încercați din nou.",
   dial_place_you: "Dvs.",

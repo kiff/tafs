@@ -316,6 +316,7 @@ export const mk: Partial<Words> = {
   knob_mark_new: "Ново",
   knob_mark_more: "Повеќе од претходно",
   knob_before: (before: string) => `Претходно: ${before}`,
+  knob_new_name: (name: string) => `Име: ${name}`,
   knob_allowed_same: "Она што смее да го прави не се менува.",
   knob_change_unchecked: "Не можевме да провериме што се менува. Обидете се повторно.",
   dial_place_you: "Ти",

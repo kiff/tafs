@@ -989,6 +989,7 @@ export const he: Partial<Words> = {
   knob_mark_new: "חדש",
   knob_mark_more: "יותר מקודם",
   knob_before: (before: string) => `קודם: ${before}`,
+  knob_new_name: (name: string) => `שם: ${name}`,
   knob_allowed_same: "מה שמותר לו לעשות לא משתנה.",
   knob_change_unchecked: "לא ניתן היה לבדוק מה משתנה. יש לנסות שוב.",
   dial_place_you: "אצלך",

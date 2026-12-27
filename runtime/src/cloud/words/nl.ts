@@ -970,6 +970,7 @@ export const nl: Words = {
   knob_mark_new: "Nieuw",
   knob_mark_more: "Meer dan eerst",
   knob_before: (before: string) => `Eerst: ${before}`,
+  knob_new_name: (name: string) => `Naam: ${name}`,
   knob_allowed_same: "Wat hij mag doen, verandert niet.",
   knob_change_unchecked: "We konden niet nagaan wat er verandert. Probeer het opnieuw.",
   dial_place_you: "Jij",

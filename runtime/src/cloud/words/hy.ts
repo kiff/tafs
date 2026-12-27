@@ -316,6 +316,7 @@ export const hy: Partial<Words> = {
   knob_mark_new: "Նոր",
   knob_mark_more: "Ավելին, քան նախկինում",
   knob_before: (before: string) => `Նախկինում՝ ${before}`,
+  knob_new_name: (name: string) => `Անունը՝ ${name}`,
   knob_allowed_same: "Այն, ինչ նրան թույլատրված է անել, չի փոխվում։",
   knob_change_unchecked: "Չհաջողվեց ստուգել, թե ինչն է փոխվում։ Նորից փորձեք։",
   dial_place_you: "Դուք",

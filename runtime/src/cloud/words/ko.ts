@@ -969,6 +969,7 @@ export const ko: Words = {
   knob_mark_new: "새 항목",
   knob_mark_more: "이전보다 많음",
   knob_before: (before: string) => `이전: ${before}`,
+  knob_new_name: (name: string) => `이름: ${name}`,
   knob_allowed_same: "할 수 있는 일은 바뀌지 않습니다.",
   knob_change_unchecked: "무엇이 바뀌는지 확인할 수 없습니다. 다시 시도하세요.",
   dial_place_you: "나",

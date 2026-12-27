@@ -316,6 +316,7 @@ export const sq: Partial<Words> = {
   knob_mark_new: "E re",
   knob_mark_more: "Më shumë se më parë",
   knob_before: (before: string) => `Më parë: ${before}`,
+  knob_new_name: (name: string) => `Emri: ${name}`,
   knob_allowed_same: "Ajo që i lejohet të bëjë nuk ndryshon.",
   knob_change_unchecked: "Nuk mundëm të kontrollonim çfarë ndryshon. Provoni sërish.",
   dial_place_you: "Ju",

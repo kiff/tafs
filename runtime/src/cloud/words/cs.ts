@@ -964,6 +964,7 @@ export const cs: Words = {
   knob_mark_new: "Nové",
   knob_mark_more: "Víc než dřív",
   knob_before: (before: string) => `Dříve: ${before}`,
+  knob_new_name: (name: string) => `Název: ${name}`,
   knob_allowed_same: "Co smí dělat, se nemění.",
   knob_change_unchecked: "Nepodařilo se ověřit, co se mění. Zkuste to znovu.",
   dial_place_you: "Vy",

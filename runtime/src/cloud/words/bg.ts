@@ -964,6 +964,7 @@ export const bg: Words = {
   knob_mark_new: "Ново",
   knob_mark_more: "Повече от преди",
   knob_before: (before: string) => `Преди: ${before}`,
+  knob_new_name: (name: string) => `Име: ${name}`,
   knob_allowed_same: "Каквото му е позволено, не се променя.",
   knob_change_unchecked: "Не успяхме да проверим какво се променя. Опитайте отново.",
   dial_place_you: "Вие",

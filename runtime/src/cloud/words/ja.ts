@@ -972,6 +972,7 @@ export const ja: Words = {
   knob_mark_new: "新規",
   knob_mark_more: "以前より多い",
   knob_before: (before: string) => `以前：${before}`,
+  knob_new_name: (name: string) => `名前：${name}`,
   knob_allowed_same: "許可されている操作は変わりません。",
   knob_change_unchecked: "何が変わるかを確認できませんでした。もう一度お試しください。",
   dial_place_you: "あなた",

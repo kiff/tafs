@@ -159,7 +159,7 @@ export const TOOLS: ToolDef[] = [
     properties: {
       taf: TAF,
       wakes: {
-        type: "array", description: "Every trigger, as it should be: {kind: \"schedule\", form: daily|weekdays|weekly|monthly|monthly_last_day|times_a_day|every|once, " +
+        type: "array", description: "Every trigger, as it should be; omitted, as they are: {kind: \"schedule\", form: daily|weekdays|weekly|monthly|monthly_last_day|times_a_day|every|once, " +
           "at?: \"09:00\", days?: [\"mon\"…], times?: [\"09:00\"…], every_minutes?: 15|20|30|60·k, between?: {from, to} on the hour, date?: day of month or \"2026-11-05T09:00\"}, " +
           "{kind: \"app_check\", operation, args, items, cursor, every_minutes}, {kind: \"door\"}, or any connected app's event: " +
           "{kind: \"app_event\", grant: <connection>, event: <its event, as the connection lists it>, config?: {<filters>}, name: \"App · what happens\"}. Times are in the account's zone. " +
@@ -180,6 +180,10 @@ export const TOOLS: ToolDef[] = [
           "needed when the taf has that app on two connections, with that connection's own read}. Omitted, the taf's check stays as it is. It goes here, beside wakes, never inside a wake. " +
           "The answer's check_reads is the read the version stored: say only that one to the owner.",
       },
+      new_name: {
+        type: "string",
+        description: "The taf's new name, in at most 60 characters, when its person asks for one: it stands on the version's card, and the taf takes it once that version is installed. Alone, it leaves everything else as it is.",
+      },
       results: {
         type: "array",
         description: "Every place its results go; omitted, as they are. At least one of door_reply, app, owner_email, which tafs delivers; " +
@@ -187,7 +191,7 @@ export const TOOLS: ToolDef[] = [
           "{place: \"action\", grant: <connection>, action: <its tool name>, args: {<the fixed arguments: page, channel…>}, name: \"App · what it is\"}.",
       },
     },
-    required: ["taf", "wakes"],
+    required: ["taf"],
     description: "Drafts a taf's dial, the same three rings on every taf: When (what starts it), What (its recipe, in order) and Where " +
       "(where results go), with its Why on the face. Give each stop at most one choice. All its triggers and result places at once, from any of the taf's connections: it becomes the taf's " +
       "next version, and nothing runs from it. Call it once with everything as it should be. A taf on a schedule names the read that lists its " +

@@ -964,6 +964,7 @@ export const lv: Words = {
   knob_mark_new: "Jauns",
   knob_mark_more: "Vairāk nekā iepriekš",
   knob_before: (before: string) => `Iepriekš: ${before}`,
+  knob_new_name: (name: string) => `Nosaukums: ${name}`,
   knob_allowed_same: "Tas, ko tam atļauts darīt, nemainās.",
   knob_change_unchecked: "Neizdevās pārbaudīt, kas mainās. Mēģini vēlreiz.",
   dial_place_you: "Tu",

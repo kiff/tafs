@@ -316,6 +316,7 @@ export const az: Partial<Words> = {
   knob_mark_new: "Yeni",
   knob_mark_more: "Əvvəlkindən çox",
   knob_before: (before: string) => `Əvvəl: ${before}`,
+  knob_new_name: (name: string) => `Ad: ${name}`,
   knob_allowed_same: "Onun edə biləcəkləri dəyişmir.",
   knob_change_unchecked: "Nəyin dəyişdiyini yoxlaya bilmədik. Yenidən cəhd edin.",
   dial_place_you: "Siz",

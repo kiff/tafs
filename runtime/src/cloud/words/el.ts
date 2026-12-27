@@ -315,6 +315,7 @@ export const el: Partial<Words> = {
   knob_mark_new: "Νέο",
   knob_mark_more: "Περισσότερα από πριν",
   knob_before: (before: string) => `Πριν: ${before}`,
+  knob_new_name: (name: string) => `Όνομα: ${name}`,
   knob_allowed_same: "Όσα επιτρέπεται να κάνει δεν αλλάζουν.",
   knob_change_unchecked: "Δεν ήταν δυνατό να ελεγχθεί τι αλλάζει. Δοκιμάστε ξανά.",
   dial_place_you: "Εσύ",

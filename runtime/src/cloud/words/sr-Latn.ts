@@ -316,6 +316,7 @@ export const srLatn: Partial<Words> = {
   knob_mark_new: "Novo",
   knob_mark_more: "Više nego pre",
   knob_before: (before: string) => `Pre: ${before}`,
+  knob_new_name: (name: string) => `Naziv: ${name}`,
   knob_allowed_same: "Ono što sme da radi se ne menja.",
   knob_change_unchecked: "Nismo mogli da proverimo šta se menja. Pokušajte ponovo.",
   dial_place_you: "Vi",

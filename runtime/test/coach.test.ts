@@ -744,6 +744,40 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(w.tafs.held.get(`${T}#${RAE}`)!.knobs?.[String(withRecipe.version)]).toMatchObject({ why: "Refund double charges", what: [{ label: "Check", words: "Looks up the charge" }] });
   });
 
+  // 27 Dec: its places alone, changed by Coach, made a version with no wakes at all: installed, it ended the taf's hours.
+  it("leaves a taf's hours as they stand where a change says nothing of them, its places' or its steps'", async () => {
+    const w = world();
+    w.agents.versions.set(`${T}|${RAE}`, []);
+    const dialOf = (n: number) => w.tafs.held.get(`${T}#${RAE}`)!.knobs![String(n)]!;
+    const sent = { place: "action", grant: "grt_3ojwQx7Lm2", action: "send_invoice_3ojw", args: {}, name: "Invoices · send" };
+    w.tafs.held.set(`${T}#${RAE}`, { ...w.tafs.held.get(`${T}#${RAE}`)!, tools: ["send_invoice_3ojw"] });
+    const wakes = [{ kind: "schedule", form: "weekdays", at: "09:00" }];
+    // From its schedule alone, never having had a dial of its own.
+    w.agents.schedules.set(`${T}|${RAE}`, { id: RAE, agent: RAE, tenant: T, cron: "0 8 * * 1", time_zone: "Europe/Paris", enabled: true, input: "Check." } as never);
+    const steps = (await w.tool("taf_dial", { taf: RAE, what: [{ label: "Check", words: "Looks up the charge" }] })).json as { version: number };
+    expect(dialOf(steps.version)).toMatchObject({ wakes: [{ kind: "schedule", form: "weekly", days: ["mon"], at: "08:00" }], zone: "Europe/Paris" });
+    // From the change before, not installed yet.
+    const timed = (await w.tool("taf_dial", { taf: RAE, wakes, when: { busy: "latest" }, why: "Refund double charges" })).json as { version: number };
+    const placed = (await w.tool("taf_results", { taf: RAE, places: ["door_reply", sent] })).json as { version: number };
+    expect(placed.version).toBeGreaterThan(timed.version);
+    expect(dialOf(placed.version)).toMatchObject({ wakes, busy: "latest", why: "Refund double charges" });
+    // Wakes that are sent stand for all of them, an empty list too.
+    const none = (await w.tool("taf_dial", { taf: RAE, wakes: [] })).json as { version: number };
+    expect(dialOf(none.version).wakes).toEqual([]);
+  });
+
+  it("taf_dial gives a taf its new name, with its hours or alone, and says what it takes where it's given nothing", async () => {
+    const w = world();
+    w.agents.versions.set(`${T}|${RAE}`, []);
+    const alone = (await w.tool("taf_dial", { taf: RAE, new_name: "Friday report reminder" })).json as { version: number; words: string[] };
+    expect(alone.words).toEqual(["Its new name: Friday report reminder"]);
+    expect(w.tafs.held.get(`${T}#${RAE}`)!.nameBy?.[String(alone.version)]).toBe("Friday report reminder");
+    expect(w.tafs.held.get(`${T}#${RAE}`)!.name).not.toBe("Friday report reminder");
+    const both = (await w.tool("taf_dial", { taf: RAE, new_name: "Friday reminders", wakes: [{ kind: "schedule", form: "weekly", days: ["fri"], at: "09:00" }] })).json as { version: number; words: string[] };
+    expect(both.words.slice(0, 2)).toEqual(["Its new name: Friday reminders", "Friday at 09:00 · UTC"]);
+    expect(await w.tool("taf_dial", { taf: RAE })).toMatchObject({ isError: true, text: expect.stringContaining("or its new_name") });
+  });
+
   // 26 Dec: "The change is on" stood in every chat of its person, one where they had just said no among them.
   it("a dial that Coach drafts in a chat is said to be on in that chat alone, and its person's next words there take the line", async () => {
     const w = world();

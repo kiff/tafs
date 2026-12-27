@@ -964,6 +964,7 @@ export const zhHant: Words = {
   knob_mark_new: "新增",
   knob_mark_more: "比之前更多",
   knob_before: (before: string) => `之前：${before}`,
+  knob_new_name: (name: string) => `名稱：${name}`,
   knob_allowed_same: "它被允許做的事不變。",
   knob_change_unchecked: "無法確認有哪些變更。請再試一次。",
   dial_place_you: "您",

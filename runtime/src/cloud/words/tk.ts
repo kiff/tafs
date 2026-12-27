@@ -316,6 +316,7 @@ export const tk: Partial<Words> = {
   knob_mark_new: "Täze",
   knob_mark_more: "Öňküden köp",
   knob_before: (before: string) => `Öň: ${before}`,
+  knob_new_name: (name: string) => `Ady: ${name}`,
   knob_allowed_same: "Onuň edip biljek zatlary üýtgemeýär.",
   knob_change_unchecked: "Näme üýtgeýändigini barlap bilmedik. Täzeden synanyşyň.",
   dial_place_you: "Siz",

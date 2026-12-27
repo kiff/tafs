@@ -964,6 +964,7 @@ export const lt: Words = {
   knob_mark_new: "Nauja",
   knob_mark_more: "Daugiau nei anksčiau",
   knob_before: (before: string) => `Anksčiau: ${before}`,
+  knob_new_name: (name: string) => `Pavadinimas: ${name}`,
   knob_allowed_same: "Tai, ką jam leidžiama daryti, nesikeičia.",
   knob_change_unchecked: "Nepavyko patikrinti, kas keičiasi. Bandykite dar kartą.",
   dial_place_you: "Jūs",

@@ -315,6 +315,7 @@ export const mn: Partial<Words> = {
   knob_mark_new: "Шинэ",
   knob_mark_more: "Өмнөхөөс их",
   knob_before: (before: string) => `Өмнө нь: ${before}`,
+  knob_new_name: (name: string) => `Нэр: ${name}`,
   knob_allowed_same: "Түүний хийж болох зүйл өөрчлөгдөхгүй.",
   knob_change_unchecked: "Юу өөрчлөгдөхийг шалгаж чадсангүй. Дахин оролдоно уу.",
   dial_place_you: "Та",

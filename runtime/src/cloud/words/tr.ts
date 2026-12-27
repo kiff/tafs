@@ -964,6 +964,7 @@ export const tr: Words = {
   knob_mark_new: "Yeni",
   knob_mark_more: "Öncekinden fazla",
   knob_before: (before: string) => `Önce: ${before}`,
+  knob_new_name: (name: string) => `Ad: ${name}`,
   knob_allowed_same: "Yapmasına izin verilenler değişmiyor.",
   knob_change_unchecked: "Neyin değiştiğini kontrol edemedik. Yeniden deneyin.",
   dial_place_you: "Siz",

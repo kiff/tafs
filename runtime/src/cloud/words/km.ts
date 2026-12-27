@@ -315,6 +315,7 @@ export const km: Partial<Words> = {
   knob_mark_new: "ថ្មី",
   knob_mark_more: "ច្រើនជាងមុន",
   knob_before: (before: string) => `មុន៖ ${before}`,
+  knob_new_name: (name: string) => `ឈ្មោះ៖ ${name}`,
   knob_allowed_same: "អ្វីដែលវាត្រូវបានអនុញ្ញាតឱ្យធ្វើ មិនផ្លាស់ប្ដូរទេ។",
   knob_change_unchecked: "យើងមិនអាចពិនិត្យថាអ្វីផ្លាស់ប្ដូរបានទេ។ សូមព្យាយាមម្ដងទៀត។",
   dial_place_you: "អ្នក",

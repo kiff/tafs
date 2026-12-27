@@ -970,6 +970,7 @@ export const fr: Words = {
   knob_mark_new: "Nouveau",
   knob_mark_more: "Plus qu'avant",
   knob_before: (before: string) => `Avant : ${before}`,
+  knob_new_name: (name: string) => `Nom : ${name}`,
   knob_allowed_same: "Ce qu'il a le droit de faire ne change pas.",
   knob_change_unchecked: "Nous n'avons pas pu vérifier ce qui change. Réessayez.",
   dial_place_you: "Vous",

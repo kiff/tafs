@@ -964,6 +964,7 @@ export const id: Words = {
   knob_mark_new: "Baru",
   knob_mark_more: "Lebih dari sebelumnya",
   knob_before: (before: string) => `Sebelumnya: ${before}`,
+  knob_new_name: (name: string) => `Nama: ${name}`,
   knob_allowed_same: "Apa yang boleh dilakukannya tidak berubah.",
   knob_change_unchecked: "Kami tidak dapat memeriksa apa yang berubah. Coba lagi.",
   dial_place_you: "Anda",

@@ -964,6 +964,7 @@ export const hu: Words = {
   knob_mark_new: "Új",
   knob_mark_more: "Több, mint korábban",
   knob_before: (before: string) => `Korábban: ${before}`,
+  knob_new_name: (name: string) => `Név: ${name}`,
   knob_allowed_same: "Amit tehet, az nem változik.",
   knob_change_unchecked: "Nem sikerült ellenőrizni, mi változik. Próbáld újra.",
   dial_place_you: "Te",

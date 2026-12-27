@@ -964,6 +964,7 @@ export const hr: Words = {
   knob_mark_new: "Novo",
   knob_mark_more: "Više nego prije",
   knob_before: (before: string) => `Prije: ${before}`,
+  knob_new_name: (name: string) => `Naziv: ${name}`,
   knob_allowed_same: "Ono što smije raditi ne mijenja se.",
   knob_change_unchecked: "Nismo mogli provjeriti što se mijenja. Pokušajte ponovno.",
   dial_place_you: "Vi",

@@ -316,6 +316,7 @@ export const ca: Partial<Words> = {
   knob_mark_new: "Nou",
   knob_mark_more: "Més que abans",
   knob_before: (before: string) => `Abans: ${before}`,
+  knob_new_name: (name: string) => `Nom: ${name}`,
   knob_allowed_same: "El que pot fer no canvia.",
   knob_change_unchecked: "No hem pogut comprovar què canvia. Torna-ho a provar.",
   dial_place_you: "Tu",

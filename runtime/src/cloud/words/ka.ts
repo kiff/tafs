@@ -315,6 +315,7 @@ export const ka: Partial<Words> = {
   knob_mark_new: "ახალი",
   knob_mark_more: "წინაზე მეტი",
   knob_before: (before: string) => `ადრე: ${before}`,
+  knob_new_name: (name: string) => `სახელი: ${name}`,
   knob_allowed_same: "რისი გაკეთებაც მას შეუძლია, არ იცვლება.",
   knob_change_unchecked: "ვერ შევამოწმეთ, რა იცვლება. სცადეთ ხელახლა.",
   dial_place_you: "თქვენ",

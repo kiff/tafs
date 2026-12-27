@@ -315,6 +315,7 @@ export const ne: Partial<Words> = {
   knob_mark_new: "नयाँ",
   knob_mark_more: "पहिलेभन्दा बढी",
   knob_before: (before: string) => `पहिले: ${before}`,
+  knob_new_name: (name: string) => `नाम: ${name}`,
   knob_allowed_same: "यसलाई गर्न दिइएको कुरा बदलिँदैन।",
   knob_change_unchecked: "के बदलिन्छ भनेर जाँच्न सकिएन। फेरि प्रयास गर्नुहोस्।",
   dial_place_you: "तपाईं",

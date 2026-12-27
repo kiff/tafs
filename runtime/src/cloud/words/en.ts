@@ -1115,6 +1115,7 @@ export const en = {
   knob_mark_new: "New",
   knob_mark_more: "More than before",
   knob_before: (before: string) => `Before: ${before}`,
+  knob_new_name: (name: string) => `Name: ${name}`,
   knob_allowed_same: "What it's allowed to do doesn't change.",
   knob_change_unchecked: "We couldn't check what changes. Try again.",
   dial_place_you: "You",

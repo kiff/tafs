@@ -315,6 +315,7 @@ export const lo: Partial<Words> = {
   knob_mark_new: "ໃໝ່",
   knob_mark_more: "ຫຼາຍກວ່າເກົ່າ",
   knob_before: (before: string) => `ກ່ອນໜ້າ: ${before}`,
+  knob_new_name: (name: string) => `ຊື່: ${name}`,
   knob_allowed_same: "ສິ່ງທີ່ມັນໄດ້ຮັບອະນຸຍາດໃຫ້ເຮັດ ບໍ່ປ່ຽນແປງ.",
   knob_change_unchecked: "ພວກເຮົາບໍ່ສາມາດກວດເບິ່ງວ່າຫຍັງປ່ຽນແປງ. ລອງໃໝ່ອີກຄັ້ງ.",
   dial_place_you: "ທ່ານ",

@@ -299,6 +299,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     },
     async createVersion(tenant, id, v) {
       calls.push(`createVersion ${id}`);
+      failing("createVersion");
       const live = agents.get(k(tenant, id));
       if (!live) throw gone();
       const list = versions.get(k(tenant, id)) ?? [];

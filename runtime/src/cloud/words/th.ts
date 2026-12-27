@@ -964,6 +964,7 @@ export const th: Words = {
   knob_mark_new: "ใหม่",
   knob_mark_more: "มากกว่าเดิม",
   knob_before: (before: string) => `ก่อนหน้า: ${before}`,
+  knob_new_name: (name: string) => `ชื่อ: ${name}`,
   knob_allowed_same: "สิ่งที่ได้รับอนุญาตให้ทำไม่เปลี่ยน",
   knob_change_unchecked: "ตรวจสอบไม่ได้ว่ามีอะไรเปลี่ยน ลองอีกครั้ง",
   dial_place_you: "คุณ",

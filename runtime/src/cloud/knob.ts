@@ -202,6 +202,8 @@ export interface DraftChange {
   unchecked?: boolean;
   /** Compared, and what the taf may do is the same: no Card of its own, no source, browser or tool changed. */
   same?: boolean;
+  /** Its name, where the version gives it another: the one it has, and the one it will have. */
+  name?: { was: string; will: string };
   /** Each way its Cards widen what the taf may do, in KIFF's words. */
   widens?: Array<{ kind: string; words: string }>;
   /** What it's told, whole, where that changes: its job's instructions, its owner's. Empty when they only go. */
@@ -498,6 +500,7 @@ function changedLines(k: Pick<KnobInput, "change" | "tools">, live: KnobSetting,
     // Where nothing that wakes it moves, that is said too, if asked: Coach's own words may have named another hour.
     when: [...changed(busy(live), busy(next), ""), ...(c.hours && !woken.length ? [c.hours] : [])],
     what: [
+      ...(c.name ? [marked(w.knob_mark_new, w.knob_new_name(c.name.will)), w.knob_before(c.name.was)] : []),
       ...changed(steps(live), steps(next), w.dial_ask_coach_words), ...named(c.sources), ...named(c.browse),
       // Never summed up: the new instructions stand whole under the line that says they change.
       ...(c.instructions ? [w.version_rewords, ...c.instructions] : []),

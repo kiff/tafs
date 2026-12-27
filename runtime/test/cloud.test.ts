@@ -6549,6 +6549,112 @@ describe("a change to a taf that runs, above its yes", () => {
     expect((await go("POST", `versions/${n}/live`)).status).toBe(200);
   });
 
+  // 27 Dec: "Also call it Friday report reminder." was given back to its person as something to do by hand.
+  describe("a new name", () => {
+    const held = (w: ReturnType<typeof runs>["w"]) => w.tafs.held.get(`t_acme#${RAE}`)!;
+    const calls = async (go: ReturnType<typeof runs>["go"], body: object) => (await go("PUT", "knob", body)).body.version as number;
+
+    it("is on the change's card, and the taf's once that version is installed, not before; going back brings the old one", async () => {
+      const { w, go, draws } = runs();
+      const r = await go("PUT", "knob", { ...HOURS, new_name: "  Friday   report\nreminder " });
+      expect(r).toMatchObject({ status: 200, body: { words: expect.arrayContaining(["Its new name: Friday report reminder", "Weekdays at 10:00 · UTC"]) } });
+      const n = r.body.version as number;
+      expect(await draws()).toMatchObject({ version: n,
+        words: ["A change to Rae", "New · Weekdays at 10:00 · UTC", "Before: Every 30 minutes", "New · Name: Friday report reminder", "Before: Rae", "What it's allowed to do doesn't change."] });
+      expect(held(w).name).toBe("Rae");
+      const listed = (await go("GET", "versions")).body.versions as Array<{ n: number; note: string }>;
+      expect(listed.find((v) => v.n === n)!.note).toContain("Name: Friday report reminder");
+      expect(listed.find((v) => v.n === 1)!.note).not.toContain("Name:");
+      expect((await go("POST", `versions/${n}/live`)).body).toEqual({ live: n });
+      expect(held(w).name).toBe("Friday report reminder");
+      const home = (await call(w, "GET", "/v1/home", { token: "ana" })).body.tafs as Array<{ id: string; name: string }>;
+      expect(home.find((x) => x.id === RAE)?.name).toBe("Friday report reminder");
+      expect((await go("GET", "versions")).status).toBe(200);
+      expect((await go("POST", "versions/1/live")).body).toEqual({ live: 1 });
+      expect(held(w).name).toBe("Rae");
+      expect((await go("GET", "versions")).status).toBe(200);
+      expect((await go("POST", `versions/${n}/live`)).body).toEqual({ live: n });
+      expect(held(w).name).toBe("Friday report reminder");
+    });
+
+    it("alone leaves its hours as they are, and a plain yes installs it", async () => {
+      const { w, go, draws } = runs();
+      const r = await go("PUT", "knob", { new_name: "Friday report reminder" });
+      expect(r).toMatchObject({ status: 200, body: { words: ["Its new name: Friday report reminder"] } });
+      const n = r.body.version as number;
+      expect(held(w).knobs?.[String(n)]).toBeUndefined();
+      expect(await draws()).toMatchObject({ version: n, words: ["A change to Rae", "Its hours stay as they are now.", "New · Name: Friday report reminder", "Before: Rae", "What it's allowed to do doesn't change."] });
+      expect((await go("GET", `versions/${n}/change`)).body).not.toMatchObject({ change: "widen" });
+      expect((await go("POST", `versions/${n}/live`)).status).toBe(200);
+      expect(held(w).name).toBe("Friday report reminder");
+      expect(w.agents.calls.filter((c: string) => /(create|update|delete)Schedule/.test(c))).toEqual([]);
+    });
+
+    it("goes on with every version made after it, one that's gone back to and on again, and one made from an older name", async () => {
+      const { w, go } = runs();
+      const named = await calls(go, { new_name: "Friday report reminder" });
+      await go("GET", "versions");
+      await go("POST", `versions/${named}/live`);
+      const later = await calls(go, HOURS);
+      expect(held(w).nameBy?.[String(later)]).toBe("Friday report reminder");
+      for (const [n, name] of [[later, "Friday report reminder"], [1, "Rae"], [later, "Friday report reminder"], [1, "Rae"]] as const) {
+        await go("GET", "versions");
+        expect((await go("POST", `versions/${n}/live`)).body).toEqual({ live: n });
+        expect(held(w).name).toBe(name);
+      }
+      // An Upgrade's version, made with no word of a name, leaves the one the taf has.
+      const up = await w.agents.api.createVersion("t_acme", RAE, { definition: w.agents.versionDefs.get(`t_acme|${RAE}|1`)!, note: "Upgraded", by: "" } as never);
+      await go("GET", "versions");
+      expect((await go("POST", `versions/${up}/live`)).status).toBe(200);
+      expect(held(w).name).toBe("Rae");
+      expect((await go("POST", "versions/1/live")).status).toBe(200);
+      // Changed from version 1, it has version 1's name.
+      const old = await calls(go, { ...HOURS, wakes: [{ kind: "schedule", form: "weekdays", at: "11:00" }] });
+      expect(held(w).nameBy).toEqual({ "1": "Rae", [String(named)]: "Friday report reminder", [String(later)]: "Friday report reminder", [String(old)]: "Rae" });
+    });
+
+    it("that a change's waiting version gives goes on with the change made on it, and can be taken back", async () => {
+      const { w, go, draws } = runs();
+      await calls(go, { new_name: "Friday report reminder" });
+      const next = await calls(go, HOURS);
+      expect(await draws()).toMatchObject({ version: next, words: expect.arrayContaining(["New · Name: Friday report reminder"]) });
+      const kept = await calls(go, { new_name: "Rae" });
+      expect(((await draws()).words).join(" ")).not.toContain("Name:");
+      await go("GET", "versions");
+      expect((await go("POST", `versions/${kept}/live`)).status).toBe(200);
+      expect(held(w).name).toBe("Rae");
+    });
+
+    it("that another taf has, or is to have, is answered back in words, and nothing is made", async () => {
+      const { w, go } = runs();
+      w.tafs.held.set(`t_acme#${NEW}`, { ...held(w), id: NEW, name: "Bo", kiffAgent: "bo", nameBy: { "1": "Bo", "2": "Bea" } });
+      for (const name of ["Bo", "Bea"]) {
+        expect(await go("PUT", "knob", { new_name: name }), name).toMatchObject({ status: 409, body: { code: "name_taken", error: expect.stringContaining(`another taf on this account is called ${name}`) } });
+      }
+      // Held by one that's being made this moment.
+      w.names.held.set("t_acme#Mia", "someone");
+      expect(await go("PUT", "knob", { new_name: "Mia" })).toMatchObject({ status: 409, body: { code: "name_taken" } });
+      expect(w.names.held.get("t_acme#Mia")).toBe("someone");
+      expect(await go("PUT", "knob", { new_name: "Rae" })).toMatchObject({ status: 400, body: { error: expect.stringContaining("it's called Rae already") } });
+      for (const bad of ["", "   ", 7, "x".repeat(61)]) expect(await go("PUT", "knob", { new_name: bad }), String(bad)).toMatchObject({ status: 400, body: { error: expect.stringContaining("in 1 to 60 characters") } });
+      expect(w.agents.calls.filter((c: string) => c.startsWith("createVersion"))).toEqual([]);
+      expect(held(w).nameBy).toBeUndefined();
+    });
+
+    it("is held for this taf from the version on, freed where the version isn't made, and freed with the taf", async () => {
+      const { w, go } = runs();
+      w.agents.fail.set("createVersion", new AgentsError(503, "away"));
+      expect((await go("PUT", "knob", { new_name: "Friday report reminder" })).status).toBeGreaterThanOrEqual(500);
+      expect(w.names.held.has("t_acme#Friday report reminder")).toBe(false);
+      w.agents.fail.delete("createVersion");
+      await calls(go, { new_name: "Friday report reminder" });
+      expect(w.names.held.get("t_acme#Friday report reminder")).toBe(held(w).nameClaim);
+      w.names.held.set("t_acme#Rae", held(w).nameClaim);
+      expect((await call(w, "DELETE", `/v1/tafs/${RAE}`, { token: "ana" })).status).toBe(200);
+      expect([...w.names.held.keys()].filter((k) => /Rae|Friday/.test(k))).toEqual([]);
+    });
+  });
+
   it("takes no yes to a change that was shown against another version than the one that runs now, until it's read again", async () => {
     const { w, at, draws, go, n } = await dialled();
     await draws();
@@ -12544,6 +12650,26 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(back).toHaveLength(2);
     expect(back[1]).toMatchObject({ taf: "Rae" });
     expect(back[1]!.text).toBe(`[taf Rae version 1 live] The owner installed version 1, which you didn't make (its note: "Its rules were updated"); it runs now.`);
+  });
+
+  it("takes a new name from an improvement's own field alone, and tells Coach the taf's new name once it's live", async () => {
+    const better = { type: "result", id: "better", taf: { agent: "rae", improves: RAE, name: "Rae's reminders", note: "Reminds on Fridays", new_name: "Friday report reminder" } };
+    const { w, note, answer, deps } = await paused(better);
+    w.agents.access.set("u_ana", { cards_manage: true });
+    await note();
+    const n = (answer() as { answer: { version: number } }).answer.version;
+    expect(w.tafs.held.get(`t_acme#${RAE}`)?.nameBy).toEqual({ "1": "Rae", [String(n)]: "Friday report reminder" });
+    const path = `/v1/tafs/${RAE}/versions/${n}/live`;
+    expect((await handle({ rawPath: path, requestContext: { http: { method: "POST" } }, headers: { Authorization: "Bearer ana", ...removalSig("POST", path), ...installSigned("POST", path) } }, deps)).statusCode).toBe(200);
+    const [line] = await deps.coach.get(`t_acme#coach-notes#u_ana`) as Array<{ text: string; said: string; taf: string }>;
+    expect(line).toMatchObject({ taf: "Friday report reminder" });
+    expect(line!.text).toContain(`[taf Friday report reminder version ${n} live] The owner installed version ${n}, the one you made; it runs now. It's called "Friday report reminder" now; before, it was "Rae".`);
+    // The name a change is addressed to is no wish for another.
+    const loose = await paused({ ...better, taf: { ...better.taf, new_name: undefined } });
+    loose.w.agents.access.set("u_ana", { cards_manage: true });
+    await loose.note();
+    expect(loose.w.tafs.held.get(`t_acme#${RAE}`)).toMatchObject({ name: "Rae" });
+    expect(loose.w.tafs.held.get(`t_acme#${RAE}`)?.nameBy).toBeUndefined();
   });
 
   // 26 Dec: "The change to … is on." stood in a chat where its person had just said no to another change.

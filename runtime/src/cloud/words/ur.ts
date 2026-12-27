@@ -989,6 +989,7 @@ export const ur: Partial<Words> = {
   knob_mark_new: "نیا",
   knob_mark_more: "پہلے سے زیادہ",
   knob_before: (before: string) => `پہلے: ${before}`,
+  knob_new_name: (name: string) => `نام: ${name}`,
   knob_allowed_same: "اسے جو کرنے کی اجازت ہے، وہ نہیں بدلتا۔",
   knob_change_unchecked: "یہ جانچا نہیں جا سکا کہ کیا بدلتا ہے۔ دوبارہ کوشش کریں۔",
   dial_place_you: "آپ",

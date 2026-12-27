@@ -964,6 +964,7 @@ export const vi: Words = {
   knob_mark_new: "Mới",
   knob_mark_more: "Nhiều hơn trước",
   knob_before: (before: string) => `Trước đây: ${before}`,
+  knob_new_name: (name: string) => `Tên: ${name}`,
   knob_allowed_same: "Những gì nó được phép làm không thay đổi.",
   knob_change_unchecked: "Không kiểm tra được những gì thay đổi. Hãy thử lại.",
   dial_place_you: "Bạn",
