@@ -1,0 +1,8 @@
+{
+  "about": "A yes to a declined version (live, switch, try, trial, ready, a trial's open and install): 409 version_declined, with its words. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "error": "the person said no to version 2: it can't be installed",
+    "code": "version_declined",
+    "words": "You said no to this one, so it can't be approved any more. Ask Coach for a new one."
+  }
+}

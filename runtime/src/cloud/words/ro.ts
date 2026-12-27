@@ -328,6 +328,7 @@ export const ro: Words = {
   approval_no_not_kept: "Refuzul dvs. nu este încă salvat, așa că acest lucru mai poate fi aprobat. Încercați din nou peste o clipă.",
   approval_said_no: "Ați refuzat acest lucru, așa că nu mai poate fi aprobat. Cereți unul nou de la Coach.",
   approval_not_waiting: "Aici nu se mai așteaptă un răspuns. Citiți din nou conversația ca să vedeți cum stau lucrurile.",
+  version_decline_in_use: "Această versiune este deja folosită, deci nu poate fi refuzată. Pentru a o opri, pune taf-ul pe pauză sau revino la o versiune anterioară.",
   approval_answer_failed: (why?: string) => why ? `Aprobați · nu a reușit: ${why}` : `Aprobați · nu a reușit`,
   approval_reason_connect: (vendor: string, taf: string) => `Conectați ${vendor} la taful ${taf}`,
   approval_reason_card: (taf: string) => `Dați tafului ${taf} Cardul lui`,

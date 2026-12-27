@@ -840,8 +840,10 @@
    * What each press on this read sends. `sent(submitter, form)` is `formSends`, worked out once. `said(submitter, form)` is all of
    * it as one digest, what the page hides included: the method, the whole address, the enctype, the submitter's own name and
    * value, and every field with what's in it. planque holds a yes that comes late to it, so nothing has moved unseen since. A
-   * press that sends no form of its own is a script's, which may send anything here: the page's address and all its fields. ""
-   * where a form can send what its fields don't show (an element of the page's own, a `dirname`) or its address can't be read.
+   * press that sends no form of its own is a script's, which may send anything here: the page's address and all its fields. What's
+   * written in the page's own editors, and in the fields of its open shadow roots and its own site's frames, is in every press's:
+   * no form sends those, and a mail's script reads its message there as its form goes. "" where a form can send what its fields
+   * don't show (an element of the page's own, a `dirname`), its address can't be read, or what's written is past MAX_WRITTEN.
    * The values never leave this page, and the digest never leaves this Chrome as it is (sends.js).
    */
   function pressesOf() {
@@ -850,7 +852,12 @@
       if (!map.has(key)) map.set(key, make());
       return map.get(key);
     };
-    const all = Array.from(document.querySelectorAll("input, textarea, select"));
+    const docs = documentsOf(document);
+    const all = docs.flatMap((d) => deepAll(d, FIELDS));
+    const editors = docs.flatMap((d) => [...deepAll(d, EDITORS), ...(d.designMode === "on" ? [d.body] : [])]).filter((x) => x && !x.matches(FIELDS));
+    const texts = editors.map((x) => x.innerHTML);
+    const written =
+      texts.reduce((n, x) => n + x.length, 0) > MAX_WRITTEN ? null : digest([texts, all.filter((x) => x.getRootNode() !== document).flatMap(givenOf)]);
     const forms = new Map();
     const lists = new Map();
     const said = new Map();
@@ -866,14 +873,15 @@
       if (to.method === "get") url.search = ""; // its fields replace it
       url.hash = "";
       const enctype = submitter && submitter.hasAttribute("formenctype") ? submitter.formEnctype : Element.prototype.getAttribute.call(form, "enctype") || "";
-      return digest([to.method, url.href, enctype, submitter ? [submitter.getAttribute("name") || "", submitter.value] : null, given(form, fields)]);
+      return digest([to.method, url.href, enctype, submitter ? [submitter.getAttribute("name") || "", submitter.value] : null, given(form, fields), written]);
     };
+    if (written === null) return { sent, said: () => "" };
     return {
       sent,
       said: (submitter, form) =>
         form instanceof HTMLFormElement
           ? once(said, submitter || form, () => formSaid(submitter, form))
-          : once(said, document, () => digest(["page", location.href.split("#")[0], given(document, all)])),
+          : once(said, document, () => digest(["page", location.href.split("#")[0], given(document, all), written])),
     };
   }
 
@@ -1295,6 +1303,27 @@
     return parts.join("\n");
   }
 
+  const FIELDS = "input, textarea, select";
+  /** The editable regions: where somebody writes in no field. */
+  const EDITORS = '[contenteditable]:not([contenteditable="false"]), [role="textbox"]';
+  /** The most a page's editors may hold, in characters, for a press to say what it sends. */
+  const MAX_WRITTEN = 1 << 20;
+
+  /** `doc` and the documents of its frames that its own scripts can read, nested ones included. */
+  function documentsOf(doc) {
+    const out = [doc];
+    for (const f of deepAll(doc, "iframe, frame")) {
+      let inner = null;
+      try {
+        inner = f.contentDocument;
+      } catch {
+        inner = null;
+      }
+      if (inner) out.push(...documentsOf(inner));
+    }
+    return out;
+  }
+
   /** Every element matching `selector` in `root` and in each open shadow root under it, nested roots included. */
   function deepAll(root, selector) {
     const out = Array.from(root.querySelectorAll(selector));
@@ -1311,7 +1340,7 @@
     const hidden = [];
     // What the person typed stays out of the read after a hand-over, in the page and in every open shadow root: the field
     // rules hold inside web components too.
-    for (const el of deepAll(document, '[contenteditable]:not([contenteditable="false"]), [role="textbox"]')) {
+    for (const el of deepAll(document, EDITORS)) {
       hidden.push([el, el.style.getPropertyValue("display"), el.style.getPropertyPriority("display")]);
       el.style.setProperty("display", "none", "important"); // a page's own !important can't keep it showing
     }
@@ -2246,7 +2275,7 @@
   function editableRects() {
     const out = [];
     for (const root of roots()) {
-      for (const el of root.querySelectorAll('[contenteditable]:not([contenteditable="false"]), [role="textbox"]')) {
+      for (const el of root.querySelectorAll(EDITORS)) {
         if (visible(el)) out.push(el.getBoundingClientRect());
       }
     }
@@ -2472,7 +2501,7 @@
           if (kind !== "password" && el.tagName !== "SELECT" && el.value && !sealedNow(el) && !showsSealed) texts.push(String(el.value));
         }
         if (coverFields) {
-          for (const el of r.querySelectorAll('[contenteditable]:not([contenteditable="false"]), [role="textbox"]')) {
+          for (const el of r.querySelectorAll(EDITORS)) {
             if (drawn(el)) lookCovers.push({ el, chain });
           }
         }

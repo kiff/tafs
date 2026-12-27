@@ -328,6 +328,7 @@ export const sk: Words = {
   approval_no_not_kept: "Vaše odmietnutie ešte nie je uložené, takže to stále môže byť schválené. Skúste to o chvíľu znova.",
   approval_said_no: "Toto ste odmietli, takže to už nemožno schváliť. Požiadajte Coacha o nové.",
   approval_not_waiting: "Toto už na odpoveď nečaká. Prečítajte si chat znova a uvidíte, ako to vyzerá.",
+  version_decline_in_use: "Táto verzia sa už používa, takže ju nemožno odmietnuť. Ak ju chcete zastaviť, pozastavte taf alebo sa vráťte k staršej verzii.",
   approval_answer_failed: (why?: string) => why ? `Schváliť · nepodarilo sa: ${why}` : `Schváliť · nepodarilo sa`,
   approval_reason_connect: (vendor: string, taf: string) => `Pripojiť ${vendor} k tafu ${taf}`,
   approval_reason_card: (taf: string) => `Dať tafu ${taf} jeho Card`,

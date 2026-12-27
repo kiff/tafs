@@ -770,4 +770,59 @@ class AnswerKiffTest {
     assertEquals("KIFF's", record.single().title)
     assertEquals(setOf("a"), settled)
   }
+
+  // MARK: Your brief, after an answer
+
+  private fun briefWith(vararg holds: String) =
+    """{"at":"2026-10-28T08:00:00Z","decisions":[""" + (holds.map { h ->
+      """{"id":"hold:$h","question":"Refund $h?","answers":[{"words":"Approve","answer":"approve"},{"words":"Refuse","answer":"refuse"}],""" +
+        """"meanwhile":"KIFF holds it.","ref":{"kind":"hold","id":"$h","taf":"id_a-1"}}"""
+    } + """{"id":"step:s1","question":"Send the form?","answers":[{"words":"Done","answer":"done"}],"meanwhile":"The run waits.","ref":{"kind":"step","id":"s1","taf":"id_a-1"}}""")
+      .joinToString(",") + "]}"
+
+  /**
+   * An answer takes its card off Your brief at once, and the brief is read again; while tafs cloud's brief still lists the answered
+   * call, it stays off; once a read leaves it out, nothing is kept of it.
+   */
+  @Test fun anAnswerTakesItsCardOffYourBriefAtOnce() = runTest {
+    reads(); answeredOk(route = "reject")
+    transport.answer("GET /v1/brief", 200, briefWith("ce_1"))
+    val m = model()
+    m.loadBrief()
+    assertEquals(listOf("hold:ce_1", "step:s1"), m.state.value.brief?.decisions?.map { it.id })
+    val before = transport.requestsTo("GET /v1/brief").size
+    assertTrue(m.answer(m.state.value.held.single(), Answer.Refuse))
+    assertEquals("off at once, with what else waits kept", listOf("step:s1"), m.state.value.brief?.decisions?.map { it.id })
+    assertTrue("the brief read again", transport.requestsTo("GET /v1/brief").size > before)
+    // tafs cloud still lists it on the next read: it stays off.
+    m.loadBrief()
+    assertEquals(listOf("step:s1"), m.state.value.brief?.decisions?.map { it.id })
+    // A read that leaves it out forgets it, so the same id listed later (a new hold) is drawn.
+    transport.answer("GET /v1/brief", 200, briefWith())
+    m.loadBrief()
+    transport.answer("GET /v1/brief", 200, briefWith("ce_1"))
+    m.loadBrief()
+    assertEquals(listOf("hold:ce_1", "step:s1"), m.state.value.brief?.decisions?.map { it.id })
+  }
+
+  /** An approval that went through takes its card off the same way. */
+  @Test fun anApprovalTakesItsCardOffYourBriefToo() = runTest {
+    reads(); answeredOk()
+    transport.answer("GET /v1/brief", 200, briefWith("ce_1"))
+    val m = model()
+    m.loadBrief()
+    assertTrue(m.answer(m.state.value.held.single(), Answer.ApproveOnce))
+    assertEquals(listOf("step:s1"), m.state.value.brief?.decisions?.map { it.id })
+  }
+
+  /** An answer KIFF refused didn't happen: its card stays on the brief, with its answers. */
+  @Test fun anAnswerThatDidntGoThroughKeepsItsCard() = runTest {
+    reads()
+    transport.answer("POST /v1/me/card-exceptions/ce_1/reject", 403, """{"error":"self_review"}""")
+    transport.answer("GET /v1/brief", 200, briefWith("ce_1"))
+    val m = model()
+    m.loadBrief()
+    assertFalse(m.answer(m.state.value.held.single(), Answer.Refuse))
+    assertEquals(listOf("hold:ce_1", "step:s1"), m.state.value.brief?.decisions?.map { it.id })
+  }
 }

@@ -1,5 +1,4 @@
 Neu:
 • Eine Nachricht, die du schreibst, während ein taf arbeitet, bleibt im Chat, bis sie gelesen ist.
-• Nach einem Test zeigt Installieren die Karte, die dein Ja unterschreibt.
+• Nach einem Test zeigt Installieren die Card, die dein Ja unterschreibt.
 • Eine Version, die etwas wegnimmt, sagt, was wegfällt und was bleibt.
-• Eine Anfrage von deinem Computer zeigt, wofür ihr taf da ist.

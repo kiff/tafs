@@ -335,6 +335,7 @@ export const fr: Words = {
   approval_no_not_kept: "Votre refus n'est pas encore enregistré, ceci pourrait donc encore être approuvé. Réessayez dans un instant.",
   approval_said_no: "Vous avez refusé cette demande, elle ne peut donc plus être approuvée. Demandez-en une nouvelle à Coach.",
   approval_not_waiting: "Aucune réponse n'est plus attendue ici. Relisez la discussion pour voir où cela en est.",
+  version_decline_in_use: "Cette version est déjà utilisée, elle ne peut donc pas être refusée. Pour l'arrêter, mettez le taf en pause ou revenez à une version précédente.",
   approval_answer_failed: (why?: string) => why ? `Approuver · cela n'a pas abouti : ${why}` : `Approuver · cela n'a pas abouti`,
   approval_reason_connect: (vendor: string, taf: string) => `Connecter ${vendor} à ${taf}`,
   approval_reason_card: (taf: string) => `Donner sa Card à ${taf}`,
