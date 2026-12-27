@@ -11,13 +11,14 @@ test("the taf's words are plain text of 1 to 280 characters, with no control or 
 });
 
 test("a page read after the person typed has none of what is in its fields", () => {
-  const page = { read_id: "rd", url: "https://shop.example/", title: "Pay", text: "t", fields: [{ ref: "f1", label: "Name", kind: "text", value: "Ana" }, { ref: "f2", label: "Gift", kind: "checkbox", value: "checked" }, { ref: "f3", label: "Pw", kind: "password", masked: true }, { ref: "f4", label: "Size", kind: "select", value: "Large", options: ["Small", "Large"] }], controls: [{ ref: "c1", label: "Pay" }] };
+  const page = { read_id: "rd", url: "https://shop.example/", title: "Pay", text: "t", fields: [{ ref: "f1", label: "Name", kind: "text", value: "Ana", sends: "d1" }, { ref: "f2", label: "Gift", kind: "checkbox", value: "checked" }, { ref: "f3", label: "Pw", kind: "password", masked: true }, { ref: "f4", label: "Size", kind: "select", value: "Large", options: ["Small", "Large"] }], controls: [{ ref: "c1", label: "Pay", sends: "d2" }] };
   const out = withoutValues(page);
   assert.ok(out.fields.every((f) => !("value" in f)));
   assert.deepEqual(out.fields.map((f) => f.ref), ["f1", "f2", "f3", "f4"]);
   assert.deepEqual(out.fields[3].options, ["Small", "Large"], "a select's choices are the page's, not the person's");
   assert.equal(out.fields[2].masked, true);
-  assert.deepEqual(out.controls, page.controls);
+  assert.ok(!("sends" in out.fields[0]), "nor what a press would send, which holds it");
+  assert.deepEqual(out.controls, [{ ref: "c1", label: "Pay" }]);
   assert.equal(page.fields[0].value, "Ana", "the read itself isn't changed");
   assert.equal(withoutValues(null), null);
   assert.deepEqual(withoutValues({ title: "x" }), { title: "x", fields: [] });

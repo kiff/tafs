@@ -309,7 +309,7 @@ const GROWS = (body) => page("A form that grows", `<h1>A form that grows</h1><p 
 /** Search and note forms (row 5, `form`): a GET and a POST a page sends as they say; a GET whose own script sends a POST instead on
  * submit; one whose script takes the search to another of the run's sites; and a GET and a POST whose script calls form.submit()
  * to another path of this site, which fires no submit event. Two show nothing to type in by the time they send: an unsubscribe of
- * only a button and hidden fields, which takes no mark, and a search whose own script hides its only field at the click. */
+ * only a button and hidden fields, which says its site alone, and a search whose own script hides its only field at the click. */
 const SEARCH_FORMS = (port) => page("Find", `<h1>Find</h1>
 <form id="g" action="/results"><label for="q">Find</label><input id="q" name="q"><button>Look</button></form>
 <form id="s" action="/results"><label for="q2">Find too</label><input id="q2" name="q"><button>Look too</button></form>
@@ -336,6 +336,11 @@ document.getElementById("cvb").addEventListener("click", () => { document.getEle
 <form id="p" method="post" action="/save"><label for="n1">Note</label><input id="n1" name="note"><button id="pb">Keep it</button></form>
 <form id="pa" method="post" action="/save"><label for="n2">Note too</label><input id="n2" name="note"><button id="pab">Keep it there</button></form>
 <form id="mp" method="post" enctype="multipart/form-data" action="/save"><label for="n3">Note multi</label><input id="n3" name="note"><button>Keep multi</button></form>
+<form id="pw" method="post" action="/save"><label for="n5">Note off</label><input id="n5" name="note"><button id="pwb">Keep it off</button></form>
+<form id="pf" method="post" action="/save"><label for="n6">Note by script</label><input id="n6" name="note"><button>Keep by script</button></form>
+<script>// After the read: one form is sent to another of the run's sites, and one is taken by the page's own script, which posts it itself.
+document.getElementById("pwb").addEventListener("click", () => { document.getElementById("pw").action = "https://news.test:${port}/save"; });
+document.getElementById("pf").addEventListener("submit", (e) => { e.preventDefault(); fetch("/api/swap", { method: "POST", body: "note=" + document.getElementById("n6").value }); });</script>
 <form id="pe" method="post" action="/save"><label for="n4">Note enter</label><input id="n4" name="note"><button>Keep enter</button></form>
 <form id="gp" action="/results"><label for="q11">Find posted</label><input id="q11" name="q"><button formmethod="post" formaction="/save">Keep posted</button></form>
 <script>// The page's own form.submit() fires no submit event: each sends its form to another path of this site instead.

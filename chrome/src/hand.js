@@ -25,12 +25,12 @@ export function validWords(words) {
 /**
  * A read for the taf after the person typed into the page: the same read without **what is in the fields**. Every field's
  * `value` (a text, the checked state, a select's chosen option) is left out, so the taf learns the field is there and nothing of
- * what was typed. A page that echoes what was typed into its own text is read as text, as any read is.
+ * what was typed, and so is what a press would send (`sends`), which holds it. A page that echoes what was typed into its own text is read as text, as any read is.
  */
 export function withoutValues(page) {
   if (!page || typeof page !== "object") return null;
-  const { fields, ...rest } = page;
-  return { ...rest, fields: (Array.isArray(fields) ? fields : []).map(({ value, ...field }) => field) }; // eslint-disable-line no-unused-vars
+  const without = (list) => (Array.isArray(list) ? list : []).map(({ value, sends, ...rest }) => rest); // eslint-disable-line no-unused-vars
+  return { ...page, fields: without(page.fields), ...(page.controls && { controls: without(page.controls) }) };
 }
 
 /** How many of a checkout's lines the Your turn card lists; the rest are counted. */
