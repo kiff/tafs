@@ -11230,7 +11230,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
       ["its own count, by its app's name", [{ ...runs("PAY_LIST"), limits: [DAILY] }], noted, false],
       ["a count shared by its app's name", [{ ...runs("PAY_GET"), limits: [{ ...DAILY, with: [{ tool: "PAY_LIST" }] }] }, runs("PAY_LIST")], noted, false],
       ["a count shared with the ending off", [{ ...runs("pay_get"), limits: [{ ...DAILY, with: [{ tool: "pay_list" }] }] }, runs("pay_list")], noted, false],
-      ["a count shared on the other connection alone", [{ ...runs("PAY_GET", "Old shop"), limits: [{ ...DAILY, with: [{ tool: "PAY_LIST", on: "Old shop" }] }] }, runs("PAY_LIST", "Shop")], noted, true],
+      ["a count shared on the other connection alone", [{ ...runs("PAY_GET", "Old shop"), limits: [{ ...DAILY, with: [{ tool: "PAY_LIST", on: "Old shop" }] }] }, runs("PAY_LIST", "Shop"), runs("PAY_LIST", "Old shop")], noted, true],
       ["asked, in the rules before these", [{ tool: "PAY_LIST", over: "ask" }], noted, false],
       ["another tool asked for", [asks("PAY_GET"), runs("PAY_LIST")], noted, true],
     ];
@@ -11282,6 +11282,66 @@ describe("Coach's result, handed over by tafs cloud", () => {
       const said = answer()!.answer as { first_run?: string; look?: string };
       expect(said.first_run).toContain("is at work now");
       expect(said.look).toMatch(/^nothing was tried on its app:.*asks them there/);
+    }
+  });
+
+  // A change brings a check back in a version's dial: the same rule, whoever sends it.
+  it("leaves the check off a version's dial too, where its person is asked for each call of its read", async () => {
+    const other = "read_orders_k3f9", asked = [{ tool: WORK_TOOL, each_call: "asks" }, { tool: other, each_call: "runs" }];
+    const card = { ...RESULT, tools: [WORK_TOOL, other] };
+    const daily = [{ kind: "schedule", form: "daily", at: "08:00" }], often = [{ kind: "schedule", form: "every", every_minutes: 15 }];
+    const callOf = { tenant: "t_acme", coach: "setup-acme", notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }), person: { subject: "u_ana", permit: "p" } };
+    const dial = async (made: Awaited<ReturnType<typeof madeUnder>>, args: object, session?: string) => {
+      const kiff = made.deps.fetch!;
+      const as = (async (url: string, init?: RequestInit) => (String(url).endsWith("/v1/coach/act") ? new Response(JSON.stringify({ use: true, oversee: true, manage: true })) : kiff(url, init))) as typeof fetch;
+      const said = await coachTool("taf_dial", { taf: NEW, ...args }, { ...callOf, ...(session ? { session } : {}) }, { ...made.deps, fetch: as }) as { check_reads: string | null; check_left_out?: string };
+      return { said, knob: Object.values(made.w.tafs.held.get(`t_acme#${NEW}`)!.knobs!).at(-1)! };
+    };
+    // Said in the chat its rules were agreed in, and in a later one that agreed none.
+    for (const here of [true, false]) {
+      const made = await madeUnder(card, asked);
+      const { said, knob } = await dial(made, { wakes: daily, check: WORK_CHECK }, here ? made.chat : "a-later-chat");
+      expect(said).toMatchObject({ check_reads: null, check_left_out: expect.stringContaining("asks them there") });
+      expect(knob, String(here)).toMatchObject({ wakes: daily, unchecked: "asks" });
+      expect(knob).not.toHaveProperty("check");
+      // The next change of its hours stays without one, and its other read is a check like any other.
+      const next = await dial(made, { wakes: [{ ...daily[0], at: "09:00" }] }, made.chat);
+      expect(next.said).toMatchObject({ check_reads: null });
+      expect(next.said).not.toHaveProperty("check_left_out");
+      expect(next.knob).toMatchObject({ unchecked: "asks" });
+      const read = await dial(made, { wakes: daily, check: { ...WORK_CHECK, tool: other } }, made.chat);
+      expect(read.said).toMatchObject({ check_reads: other });
+      expect(read.knob).toMatchObject({ check: { tool: other } });
+      expect(read.knob).not.toHaveProperty("unchecked");
+    }
+    // Made with its other read as its check, given these rules by a version since, and changed in a later chat: that
+    // version's agreement is kept with the taf.
+    const grown = await madeUnder({ ...card, taf: { ...RESULT.taf, check: { ...WORK_CHECK, tool: other } } }, asked);
+    const rec = grown.w.tafs.held.get(`t_acme#${NEW}`)!;
+    grown.w.tafs.held.set(`t_acme#${NEW}`, { ...rec, agreedBy: { "2": { by: "u_ana", rules: asked as never, marks: [] } } });
+    expect((await dial(grown, { wakes: daily, check: WORK_CHECK }, "a-later-chat")).knob).toMatchObject({ unchecked: "asks" });
+    // Each firing is a run then: at most once an hour, on the dial that leaves the check off and on each after it.
+    const made = await madeUnder(card, asked);
+    await expect(dial(made, { wakes: often, check: WORK_CHECK }, made.chat)).rejects.toThrow("asked for each call");
+    await expect(dial(made, { wakes: often }, made.chat)).rejects.toThrow("asked for each call");
+    expect(made.w.tafs.held.get(`t_acme#${NEW}`)!.knobs).toBeUndefined();
+    // From the app's dial, by the person.
+    const put = await call(made.w, "PUT", `/v1/tafs/${NEW}/knob`, { token: "ana", body: { wakes: daily, check: WORK_CHECK }, deps: made.deps });
+    expect(put.status).toBe(200);
+    expect(Object.values(made.w.tafs.held.get(`t_acme#${NEW}`)!.knobs!).at(-1)).toMatchObject({ unchecked: "asks" });
+    // Installed, its schedule has none; and with the next change installed, what it ran on is still that.
+    const n = Number(Object.keys(made.w.tafs.held.get(`t_acme#${NEW}`)!.knobs!).at(-1));
+    const live = await call(made.w, "POST", `/v1/tafs/${NEW}/versions/${n}/live`, { token: "ana", deps: made.deps });
+    expect(live.status, JSON.stringify(live.body)).toBe(200);
+    expect(made.w.agents.schedules.get(`t_acme|${NEW}`)).toMatchObject({ cron: "0 8 * * *" });
+    expect(made.w.agents.schedules.get(`t_acme|${NEW}`)).not.toHaveProperty("check");
+    const later = await call(made.w, "PUT", `/v1/tafs/${NEW}/knob`, { token: "ana", body: { wakes: [{ ...daily[0], at: "10:00" }] }, deps: made.deps });
+    expect((await call(made.w, "POST", `/v1/tafs/${NEW}/versions/${later.body.version}/live`, { token: "ana", deps: made.deps })).status).toBe(200);
+    expect(made.w.tafs.held.get(`t_acme#${NEW}`)!.knobs![String(n)]).toMatchObject({ unchecked: "asks" });
+    // One that's counted, or that can't be read, keeps its check.
+    for (const rules of [[{ tool: WORK_TOOL, each_call: "runs", limits: [DAILY] }], [{ tool: WORK_TOOL, each_call: "sometimes" }]]) {
+      const kept = await madeUnder(RESULT, rules);
+      expect((await dial(kept, { wakes: daily, check: WORK_CHECK }, kept.chat)).knob).toMatchObject({ check: { tool: WORK_TOOL } });
     }
   });
 

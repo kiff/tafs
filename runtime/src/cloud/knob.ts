@@ -31,8 +31,8 @@ export interface KnobSetting {
    * for it as a change, so a version built on this one doesn't take it: its hours follow the live one's.
    */
   kept?: true;
-  /** It ran with no check: the taf's own isn't taken for it. */
-  unchecked?: true;
+  /** It ran with no check: the taf's own isn't taken for it. "asks" is one whose person is asked for each call of its read. */
+  unchecked?: true | "asks";
 }
 
 /** Whether two dials do the same: what wakes the taf, when and where, what it reads first, and where its results go. */

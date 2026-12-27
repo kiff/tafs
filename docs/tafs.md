@@ -180,7 +180,8 @@ A taf starts from a KIFF agent draft that holds its Cards:
    the owner, and one for a single date (`once`) for that day. A taf of its own on a schedule checks its work first (`check`): its schedule
    reads the work list without the model and wakes the AI only for what's new. Its first
    run is that schedule fired once, so the first check hands it the open queue; an empty
-   queue starts no run, and the start still succeeds.
+   queue starts no run, and the start still succeeds. Where its person is asked for each call of that read, its schedule has
+   no check: each firing is a run, at most once an hour, and it asks there ([coach.md](coach.md)).
 
 `POST /v1/tafs` ([api.md](api.md)) does all of it. A taf runs at most every 15 minutes.
 Its name is at most 60 characters and unique on the account; a name Coach chose that's

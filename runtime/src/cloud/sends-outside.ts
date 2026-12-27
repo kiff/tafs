@@ -1,4 +1,5 @@
 import type { CoachStore } from "./coach.js";
+import type { ConnectionNames } from "./rules.js";
 
 /**
  * The AI disclosure, closed structurally (kiff/tafs#476, gap 14). A connection's profile (KIFF's
@@ -18,6 +19,9 @@ import type { CoachStore } from "./coach.js";
  * a field whose name planque doesn't know, so any field goes but one that can't hold words (what the call acts on, its
  * amount, a number, a choice): a message with no line is worse than a call its app refuses. A profile says which tools
  * send and never which fields, so its tools are held to their names alone.
+ *
+ * The note keeps each connection's title and its tools' names too, in the app and at KIFF: what its person agreed may
+ * name a tool by either, and a new taf's first look is held to that rule before anything of the taf is made.
  */
 
 /** How long a note is kept: past any Card's approval and the result that follows, and refreshed by each Approve. */
@@ -29,7 +33,7 @@ export const sendsOutsideKey = (tenant: string, agent: string) => `${tenant}#sen
 export type WordFields = Record<string, { words: string[] } | { never: string[] }>;
 
 /** `fields`, for each grant by a key; a note from before them has none, and its tools are held to their names alone. */
-interface Note { grants: Record<string, string[]>; fields?: Record<string, WordFields>; at: string }
+interface Note { grants: Record<string, string[]>; fields?: Record<string, WordFields>; /** Each grant's title and its tools' names; none in a note from before them. */ names?: Record<string, ConnectionNames>; at: string }
 
 /**
  * The tools a grant's profile says reach people outside the company: each operation's tool that `sends` with
@@ -101,7 +105,7 @@ const NOTE_TRIES = 6;
 const NOTE_WAIT_MS = 50;
 
 /**
- * Notes a grant's sending tools for its agent, and the fields its words go in, replacing what the last Approve of that grant noted and keeping every
+ * Notes a grant's sending tools for its agent, the fields its words go in and its tools' names, replacing what the last Approve of that grant noted and keeping every
  * other grant's. The read, merge and write hold a claim on the note (`once`), so two Approves of the same taf at
  * once can't lose one of their entries (#606); one that finds the claim held waits and tries again,
  * and past its tries throws, so the Approve fails and is tapped again rather than noting nothing.
@@ -109,7 +113,7 @@ const NOTE_WAIT_MS = 50;
  * It runs as tafs cloud answers "sign", before the owner signs: a note can only make Coach's result checked more
  * strictly, never less, so an Approve the owner never completes costs nothing, and the report keeps no write.
  */
-export async function noteSendingOutside(store: CoachStore, tenant: string, agent: string, grant: string, profile: { operations?: unknown; fields?: WordFields }, now: Date,
+export async function noteSendingOutside(store: CoachStore, tenant: string, agent: string, grant: string, profile: { operations?: unknown; fields?: WordFields; names?: ConnectionNames }, now: Date,
   wait: (ms: number) => Promise<void> = (ms) => new Promise((done) => setTimeout(done, ms)), clock: () => number = Date.now): Promise<void> {
   if (!agent || !grant) return;
   const key = sendsOutsideKey(tenant, agent);
@@ -123,7 +127,9 @@ export async function noteSendingOutside(store: CoachStore, tenant: string, agen
         const grants = { ...(read?.grants ?? {}), [grant]: sendingOutside(profile) };
         const { [grant]: _last, ...others } = read?.fields ?? {};
         const fields = { ...others, ...(profile.fields ? { [grant]: profile.fields } : {}) };
-        await store.put(key, { grants, ...(Object.keys(fields).length ? { fields } : {}), at: now.toISOString() } satisfies Note, new Date(now.getTime() + SENDS_OUTSIDE_KEPT_MS));
+        const { [grant]: _named, ...rest } = read?.names ?? {};
+        const names = { ...rest, ...(profile.names ? { [grant]: profile.names } : {}) };
+        await store.put(key, { grants, ...(Object.keys(fields).length ? { fields } : {}), ...(Object.keys(names).length ? { names } : {}), at: now.toISOString() } satisfies Note, new Date(now.getTime() + SENDS_OUTSIDE_KEPT_MS));
       } finally {
         // Given back only while it's still this write's: past its 10 seconds another write may hold it now, and the
         // store can't remove only its own, so it's left to expire (#607).
@@ -142,6 +148,12 @@ export async function noteSendingOutside(store: CoachStore, tenant: string, agen
 export async function notedSendingOutside(store: CoachStore, tenant: string, agent: string): Promise<{ tools: string[]; fields: WordFields }> {
   const read = (await store.get(sendsOutsideKey(tenant, agent))) as Note | undefined;
   return { tools: [...new Set(Object.values(read?.grants ?? {}).flat())].sort(), fields: Object.assign({}, ...Object.values(read?.fields ?? {})) as WordFields };
+}
+
+/** The connections noted for an agent, each with its title and its tools' names; throws when the note can't be read. */
+export async function notedNames(store: CoachStore, tenant: string, agent: string): Promise<Array<ConnectionNames & { grant: string }>> {
+  const read = (await store.get(sendsOutsideKey(tenant, agent))) as Note | undefined;
+  return Object.entries(read?.names ?? {}).map(([grant, c]) => ({ grant, ...c }));
 }
 
 /**
