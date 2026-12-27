@@ -21582,6 +21582,8 @@ async function watchTaskEnded(tenant: string, setup: Taf | undefined, task: Task
   const ref = newRef(tenant);
   // The note's own request isn't at hand here (it's claimed and told once): tafs cloud's public address names the route.
   const notify = watchNotify(undefined, ref, deps);
+  // What this telling did, and never what the request says: an earlier end's turn (a pause's) may be at work still.
+  let begun = false;
   if (setup && ask.session && notify && (await mayBeginFor(tenant, ask.person, deps))) {
     try {
       // Kept before the start: where this handling dies in between, the same end told again is the same turn (its dedup
@@ -21589,14 +21591,17 @@ async function watchTaskEnded(tenant: string, setup: Taf | undefined, task: Task
       await deps.coach.put(watchKeys.ref(tenant, ref), ask.id, new Date((deps.now?.() ?? new Date()).getTime() + ASK_KEPT_MS));
       await deps.agents.startRun(tenant, setup.id, line,
         { session: ask.session, noTools: true, dedupKey: `watch:${textDigest(noteClaim(tenant, ask.id, r))}`, source: "watch" }, undefined, notify);
-      Object.assign(ask, { turn: "result", next });
+      begun = true;
     } catch (err) {
       turnRefused("watch", `watch ask ${ask.id}: Coach's line not started`, err);
     }
     // Past the start, a request that couldn't be kept fails this telling, and the next one finds the same turn.
-    if (ask.turn === "result") return keepAsk(deps.coach, tenant, ask, deps.now?.() ?? new Date());
+    if (begun) return keepAsk(deps.coach, tenant, { ...ask, turn: "result", next }, deps.now?.() ?? new Date());
   }
   const own = checkedLine(said);
+  // Told here: the end of a turn that's still at work changes nothing after it, and a reply is taken.
+  delete ask.turn;
+  delete ask.next;
   Object.assign(ask, { state: next, ...(own ? { line: own } : {}) });
   await watchChanged(tenant, ask, deps);
 }

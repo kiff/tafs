@@ -275,7 +275,33 @@ describe("the watch's conversation", () => {
     try { await end(); } finally { log.mockRestore(); }
     expect(begun()).toBe(0);
     expect(await w.askOf(id)).toMatchObject({ state: "done", line: "It finished: open its run to see its answer." });
+    // It's told: a reply to it is taken.
+    w.agents.fail.delete("startRun");
+    expect(await w.call("POST", "/v1/watch/asks", { client_id: "77777777-7777-4777-8777-777777777777", text: "And tell the guests.", reply_to: id })).toMatchObject({ status: 200 });
     expect(lines.filter((l) => l.includes("coach_turn_refused")).map((l) => JSON.parse(l))).toEqual([{ event: "coach_turn_refused", turn: "watch", status: 403, code: "no_access" }]);
+  });
+
+  it("ends with its taf's run where that run paused first, and Coach's turn on the pause is still at work when the end's own is refused", async () => {
+    const { w, id, session } = await asked();
+    await w.tool("taf_task", { taf: CAL, text: ASK.text }, session);
+    const tafRun = w.agents.runs.find((r) => r.agent === CAL)!, ref = w.agents.notified.get(tafRun.id)!.ref;
+    // Paused: Coach's turn says so, and is at work.
+    Object.assign(tafRun, { status: "PAUSED" });
+    await w.ended(ref, tafRun.id, CAL, "PAUSED");
+    const pauseRun = w.agents.runs.find((r) => r.agent === COACH)!;
+    expect(pauseRun).toMatchObject({ session, source: "watch" });
+    expect(await w.askOf(id)).toMatchObject({ state: "working" });
+    // The taf's run ends before that turn has, and the chat takes no second one.
+    Object.assign(tafRun, { status: "COMPLETED", output: "Moved it.", stop: "answered" });
+    w.agents.fail.set("startRun", new AgentsError(409, "a run is at work in this session"));
+    await w.ended(ref, tafRun.id, CAL, "COMPLETED");
+    w.agents.fail.delete("startRun");
+    const told = { state: "done", line: "It finished: open its run to see its answer." };
+    expect(await w.askOf(id)).toMatchObject(told);
+    // The first turn's own end comes after it, and takes nothing back.
+    Object.assign(pauseRun, { status: "COMPLETED", output: "Calendar waits for your yes." });
+    await w.ended(w.agents.notified.get(pauseRun.id)!.ref, pauseRun.id, COACH, "COMPLETED");
+    expect(await w.askOf(id)).toMatchObject(told);
   });
 
   it("tells only the person's phones, Android and iPhone, with the request's id alone", async () => {

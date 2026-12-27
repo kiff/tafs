@@ -1,2 +1,2 @@
 - **What a taf's run found comes to your chat with Coach by itself.** Once a task that Coach handed over has ended, Coach says there what came of it, and asks what you'd like next. That message uses no tools, so nothing is sent, changed or bought by it: your answer is what sets the next thing going. ([docs/coach.md](../docs/coach.md#coachs-own-tools))
-- **A request from your watch comes back with how it ended, and a taf's phone number is claimed as the person who pressed.** ([docs/watch-ask.md](../docs/watch-ask.md))
+- **A request from your watch comes back with how it ended, and a taf's phone number is claimed in the name of the person who pressed.** Someone who may not use that taf spends nothing on it. ([docs/watch-ask.md](../docs/watch-ask.md))

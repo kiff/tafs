@@ -10655,7 +10655,8 @@ describe("Coach's result, handed over by tafs cloud", () => {
     await ends(LIST);
     const next = t.w.agents.runs.find((r) => r.agent === COACH)!; // the newest
     expect(next.id).not.toBe(t.run);
-    expect(next).toMatchObject({ session: chat.session, requester: { kind: "member", id: "u_ana" } });
+    expect(next).toMatchObject({ session: chat.session, source: "go-on" });
+    expect(next.requester).toBeUndefined();
     const input = (t.w.agents.events.get(next.session)!.at(-1)!.body as { text: string }).text;
     expect(input).toContain(`its first run, on "${ON}", as its approval said] It finished. answer: ${JSON.stringify(LIST)} ${WHOLE_SAID}`);
     // An answer with no end is cut, and says so by its last mark.
