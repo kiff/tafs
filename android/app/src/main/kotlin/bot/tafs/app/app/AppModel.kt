@@ -6410,6 +6410,9 @@ class AppModel(
 
   private suspend fun versionFrame(taf: String, n: Int): bot.tafs.app.kiff.AskFrame? {
     val version = cloud.versionState(taf).versions.firstOrNull { it.n == n } ?: return null
+    // The version's note is drawn above a yes, so it's drawn as KIFF's lines are: marks that turn text out, and words that show
+    // nothing are no note.
+    val note = version.note?.let(bot.tafs.app.kiff.KiffMapping::visibleLines)?.takeIf(bot.tafs.app.kiff.KiffMapping::shows)
     // What its yes signs, asked of tafs cloud as this phone's person: the draft it makes ready, none where the Cards in force stay,
     // or its words for why it can't be. Unread, it's no frame: Decline only.
     val ready = try {
@@ -6419,13 +6422,13 @@ class AppModel(
     } catch (e: bot.tafs.app.kiff.CloudError) {
       // tafs cloud saying it can't be made ready is a 409 with its words; anything else is no frame, and the next look asks again.
       val words = e.words?.takeIf { e.status == 409 && it.isNotBlank() } ?: return null
-      return bot.tafs.app.kiff.AskFrame.Version(version.note, null, refused = words)
+      return bot.tafs.app.kiff.AskFrame.Version(note, null, refused = words)
     } catch (e: Exception) {
       return null
     }
     ready.draft?.let { id ->
       val draft = kiff.draft(id).takeIf { !it.cards.isNullOrEmpty() } ?: return null
-      return bot.tafs.app.kiff.AskFrame.Version(version.note, draft)
+      return bot.tafs.app.kiff.AskFrame.Version(note, draft)
     }
     // No draft: the taf's Cards in force stay, every one KIFF holds for its agent, each drawn in KIFF's own lines, read from KIFF
     // here and never from another's list of them. One that can't be read, or has none, leaves nothing drawn, and so no yes
@@ -6434,8 +6437,8 @@ class AppModel(
     val inForce = agent?.let { a -> try { kiff.cardLinesInForce(a) } catch (e: CancellationException) { throw e } catch (e: Exception) { null } }
     val kept = inForce?.takeIf { it.isNotEmpty() && it.none(List<String>::isEmpty) }
     // Nothing to draw (no note, no Cards): the title alone is no frame, so it offers Decline only.
-    if (kept == null && version.note.isNullOrBlank()) return null
-    return bot.tafs.app.kiff.AskFrame.Version(version.note, null, kept = kept)
+    if (kept == null && note == null) return null
+    return bot.tafs.app.kiff.AskFrame.Version(note, null, kept = kept)
   }
 
   /** What [ask] asks for, when this phone has a screen for it; null draws it as one a phone can't approve. */

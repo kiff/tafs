@@ -102,6 +102,26 @@ class VersionAskOnNeedsYouTest {
     assertEquals(1, transport.requestsTo("POST /v1/tafs/tf_1/versions/2/switch").size)
   }
 
+  /** A note drawn above a yes reads as KIFF's lines do: a mark that turns text is out, and a note of marks alone is no note. */
+  @Test fun aVersionsNoteIsDrawnWithoutMarksThatTurnOrHideText() = runTest {
+    val m = model()
+    val words = ask("ask_9", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/2/switch")
+    transport.answer(asksRead, 200, asksJson(words))
+    transport.answer(versionsRead, 200, """{"versions":[{"n":2,"note":"Pays \u202Eyna ot\u202C nothing","created":"2026-12-26T10:00:00Z"}]}""")
+    transport.answer("POST /v1/tafs/tf_1/versions/2/ready", 200, """{"together":false}""")
+    transport.answer(cardsRead, 200, inForce)
+    m.loadAsks()
+    assertEquals("Pays yna ot nothing", (m.askFrames.value["ask_9"] as AskFrame.Version).note)
+    // Marks alone, and no Card read: nothing to draw, so no frame and Decline alone.
+    transport.answer(asksRead, 200, asksJson(words))
+    transport.answer(versionsRead, 200, """{"versions":[{"n":2,"note":"\u200B\u2066","created":"2026-12-26T10:00:00Z"}]}""")
+    transport.answer("POST /v1/tafs/tf_1/versions/2/ready", 200, """{"together":false}""")
+    transport.answer(cardsRead, 503, """{"error":"try again"}""")
+    m.loadAsks()
+    assertNull(m.askFrames.value["ask_9"])
+    assertFalse(m.approveAsk(m.asks.value.single(), "x"))
+  }
+
   /** With no draft, Cards in force that KIFF doesn't answer for, or can't be read, draw nothing: Decline alone. */
   @Test fun aWordsOnlyVersionWhoseCardsArentReadIsDeclineAlone() = runTest {
     val m = model()
