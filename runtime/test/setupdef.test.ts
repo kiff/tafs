@@ -118,7 +118,7 @@ describe("Setup's definition on kiff/agents", () => {
   it("writes no line with a card: neither that it waits for the answer, nor what stays as it is until then", () => {
     const core = SETUP_CORE.replace(/\s+/g, " ");
     expect(core).toContain("then write nothing more until your message. A card needs no such line.");
-    expect(core).toContain("never that you wait for its answer, nor what stays as it is until they give it.");
+    expect(core).toContain("never that you wait for its answer, nor what stays till then.");
     expect(core).not.toContain("When a reply will use tools");
   });
 
@@ -235,8 +235,6 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).not.toContain("approves with Face ID");
     expect(flat).toContain("Don't name how the owner approves (Face ID, Touch ID or a passcode), where a card, the plan or anything else is on the screen (above, below, beside, in the panel) or a button's words");
     expect(flat).not.toContain("Each has a short title saying what it approves");
-    // Option values are ids, the words go in the label: show refuses "EUR" (kiff/tafs#323).
-    expect(flat).toContain(`An option's value is a lower-case id (a-z 0-9 - _) and its label carries the words: value eur, label "EUR".`);
     expect(flat).not.toContain("A taf can't move to a new version yet");
     // The question is asked once, by the confirm (item 39).
     expect(flat).toContain("The question is in the card's text alone.");
