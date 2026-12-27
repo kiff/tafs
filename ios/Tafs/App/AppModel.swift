@@ -8979,7 +8979,7 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// `-sampleAsks`: what a phone meets that the sample has no server for. A computer asks to switch Support replies to its
+    /// `-sampleAsks`: what a phone meets that the sample has no server for. A computer with no name (shown by KIFF's id for it) asks to switch Support replies to its
     /// version 2, drawn with its Card in force as what stays, and Approve; it asks for version 3 too, a request this phone can't
     /// read, so it has no frame and Decline alone. And one of the sample's held calls is held again for a taf this device doesn't
     /// name, which takes Refuse alone. Words of the sample's own: nothing new to say.
@@ -8990,9 +8990,9 @@ final class AppModel: ObservableObject {
         cloudTafs[agent] = TafsCloud.CloudTaf(id: cloudID, name: support.name, job: support.job, kiffAgent: agent, status: "live",
                                               nextRun: nil, lastRun: nil)
         let versions = cloud.baseURL.appendingPathComponent("v1/tafs/\(cloudID)/versions")
-        let stays = Ask(id: "sample-ask-version", status: "open", computerName: "Mac", method: "POST",
+        let stays = Ask(id: "sample-ask-version", status: "open", computer: "mac-sample", method: "POST",
                         url: versions.appendingPathComponent("2/switch").absoluteString, body: "{}")
-        let unread = Ask(id: "sample-ask-unread", status: "open", computerName: "Mac", method: "POST",
+        let unread = Ask(id: "sample-ask-unread", status: "open", computer: "mac-sample", method: "POST",
                          url: versions.appendingPathComponent("3/switch").absoluteString, body: "{}")
         asks = [stays, unread]
         askFrames = [stays.id: .versionKept(note: nil, kept: [support.card.rules.map(\.summary)])]
