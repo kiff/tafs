@@ -108,7 +108,7 @@ import { PageRefusal, readPage, type PageFetch } from "./webread.js";
 import { factsOf, tafSkillFiles, tafSkills } from "./taf-skills.js";
 import { servedTitles } from "./served-names.js";
 import { attachWhys, CHROME_OFFLINE, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TOOL, connectsRefused, foldRetried, failedStep, type Refused, refusalCode, refusalKind, takeRefused, whyOf, STEP_WHY_KEPT_MS, STEP_WHYS_KEPT, stepWhyKey, type StepWhys, signInApp, cloudHost, stepWords, Steps, type ToolTitles, vendorName } from "./steps.js";
-import { heldCount, replayHeld, type Unanswered, unansweredOf, unansweredWhy, unansweredWords, waitsForCredits, START_CODE } from "./doors/hold.js";
+import { heldCount, replayHeld, type Unanswered, unansweredOf, unansweredWhy, unansweredWords, waitsForCredits, waitsToStart, START_CODE } from "./doors/hold.js";
 import { plain, showsWords, UNSEEN, withoutMarks } from "./plain.js";
 import { actOnCase, caseRecords, knockRecords, type CaseStatus, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, openCasesOf, SIGNED_ACTIONS } from "./doors/cases.js";
 import { type ChatHandlingAccess, type Handling, handlingCountOf, HandlingCursorError, handlingFor, handlingOf, handlingPage } from "./handling.js";
@@ -18172,6 +18172,8 @@ async function phoneLineRoute(event: HTTPEvent, step: "notice" | "claim", me: KI
     if (waitsForConsent(err)) throw new HTTPError(409, `${taf.name} is paused: AI use for its runs isn't allowed`, { code: "consent_needed" });
     throw err;
   }
+  // Read before the press is counted: a person KIFF says may not use this taf spends none.
+  const at = await granted(event, taf.kiffAgent, { requester: member(me), live: false, only: { tools: ["phone_number_claim"] } }, deps);
   // Once per proposal: a second press (a double tap, two devices) would ask the person twice and hold the month twice.
   // Keyed to the proposal's number and offer, so a line proposed again can be claimed again; and to its attempt, which
   // a run kiff/agents refused moves on, so that press can be made again with no new proposal.
@@ -18183,7 +18185,7 @@ async function phoneLineRoute(event: HTTPEvent, step: "notice" | "claim", me: KI
   // nothing was asked or held, and the next press may start one. A 5xx or a dropped connection may have started it
   // (startRun has no idempotency key): the once stays, so a run that exists is never started twice, and the proposal
   // lapsing (p.until) frees the number for a new one.
-  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, text, { requester: member(me), live: false, only: { tools: ["phone_number_claim"] } }).catch(async (err: unknown) => {
+  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, text, at).catch(async (err: unknown) => {
     if (err instanceof AgentsError && err.status < 500) await deps.coach!.put(`${claimKey}#attempt`, attempt + 1, new Date(p.until));
     throw err;
   }));
@@ -18540,12 +18542,12 @@ async function tellRunEnded(tenant: string, key: string, task: Task, r: Run, end
   if (setup && task.coachRun) {
     told = await deps.agents.steerRun(tenant, setup.id, task.coachRun, line).then(() => true, () => false);
   }
-  // Coach's turn had ended: the task's end starts its next turn in the same chat, so what it said it would do once the
-  // answer came back, it does, and the person sees it there. Not for a taf removed meanwhile, nor a pause (a hold is
+  // Coach's turn had ended: the task's end starts one more in the same chat, with no tool, so what Coach said it would
+  // tell once the answer came back, it tells, and the person sees it there. Not for a taf removed meanwhile, nor a pause (a hold is
   // the owner's to answer).
   if (!told && ended && setup && task.coachRun && task.person && taf && !taf.removing) {
     told = await goOnAfterTask(tenant, setup, task, r, line, deps).catch((err) => {
-      console.error(`go on ${task.coachRun}: ${errorKind(err)}`);
+      turnRefused("go_on", `go on ${task.coachRun}`, err);
       return false;
     });
   }
@@ -18563,24 +18565,44 @@ async function tellRunEnded(tenant: string, key: string, task: Task, r: Run, end
   return { taken: true };
 }
 
-/** How many turns tafs cloud starts in a row in one chat (goOnAfterTask), and over how long: a task's turn may hand over another. */
+/** How many turns tafs cloud starts in a row in one chat (goOnAfterTask), and over how long: one turn of the person's may hand over several tasks. */
 export const GO_ON_TURNS = 3;
 export const GO_ON_WINDOW_MS = 30 * 60_000;
 
 /**
- * Starts Coach's next turn in the chat that handed a task over, with the line of how it went: one Coach turn, on the
- * person's own AI consent while they're still on the account, at most GO_ON_TURNS in a row per chat in GO_ON_WINDOW_MS
- * (counted best effort: two ends at the same moment can each take the last turn). Once per run (its dedup key).
- * False when it starts nothing: the line then waits for the person's next message, as before.
+ * A turn of Coach's that tafs cloud starts by itself wasn't started. Waiting for the account's credits or for a halt to
+ * be lifted is how things stand; any other refusal is a fault of ours, logged by its name for the ops alarm
+ * (infra/review-halt-alarm.sh), with no account, person or words in it.
+ */
+function turnRefused(turn: "go_on" | "watch", what: string, err: unknown): void {
+  console.error(`${what}: ${errorKind(err)}`);
+  if (waitsToStart(err)) return;
+  const refused = err instanceof AgentsError ? err : undefined;
+  console.log(JSON.stringify({ event: "coach_turn_refused", turn, status: refused?.status ?? null, code: refused?.code ?? null }));
+}
+
+/** Whether tafs cloud may begin a turn for a person who isn't there: on their own AI consent, and never once they've left the account (consent.ts markGone). */
+async function mayBeginFor(tenant: string, person: string, deps: Deps): Promise<boolean> {
+  if (!deps.coach) return false;
+  if (deps.aiConsent && !(await aiConsentOf(deps.coach, tenant, person))) return false;
+  return !(await deps.coach.get(consentGoneKey(tenant, person)).catch(() => undefined));
+}
+
+/**
+ * Starts Coach's next turn in the chat that handed a task over, with the line of how it went: it tells the person and
+ * asks what they'd want next. The turn is tafs cloud's own and offered no tool at all (kiff/agents' no_tools), as the
+ * one that says a payment's end is: nobody is there to prove who it's for (a run grant is asked with the person's own
+ * sign-in), and what a taf read must set nothing going. Their next message begins a turn with Coach's tools.
+ * On the person's own AI consent while they're still on the account, at most GO_ON_TURNS in a row per chat in
+ * GO_ON_WINDOW_MS (counted best effort: two ends at the same moment can each take the last turn). Once per run (its
+ * dedup key). False when it starts nothing: the line then waits for the person's next message, as before.
  */
 async function goOnAfterTask(tenant: string, setup: Taf, task: Task, r: Run, line: string, deps: Deps): Promise<boolean> {
   if (!deps.coach || !task.coachRun || !task.person) return false;
   const coach = await deps.agents.getRun(tenant, setup.id, task.coachRun);
   // The person's own chat, never another's: the run that handed it over is theirs.
   if (!coach.session || coach.requester?.kind !== "member" || coach.requester.id !== task.person) return false;
-  if (deps.aiConsent && !(await aiConsentOf(deps.coach, tenant, task.person))) return false;
-  // A person who has left the account since (consent.ts markGone) is never started a turn for.
-  if (await deps.coach.get(consentGoneKey(tenant, task.person)).catch(() => undefined)) return false;
+  if (!(await mayBeginFor(tenant, task.person, deps))) return false;
   const now = deps.now?.() ?? new Date();
   const key = `${tenant}#coach-go-on#${coach.session}`;
   const kept = (await deps.coach.get(key)) as { n: number; until: string } | undefined;
@@ -18589,7 +18611,7 @@ async function goOnAfterTask(tenant: string, setup: Taf, task: Task, r: Run, lin
   const until = fresh ? new Date(fresh.until) : new Date(now.getTime() + GO_ON_WINDOW_MS);
   await deps.coach.put(key, { n: (fresh?.n ?? 0) + 1, until: until.toISOString() }, until);
   await deps.agents.startRun(tenant, setup.id, `${COACH_LINES}\n${line}\n${GO_ON}`,
-    { session: coach.session, requester: { kind: "member", id: task.person }, dedupKey: `go-on:${r.id}`, source: "go-on", ...(await deliveredTo(tenant, setup, deps)) }, undefined, coachNotify(tenant, deps));
+    { session: coach.session, noTools: true, dedupKey: `go-on:${r.id}`, source: "go-on" });
   return true;
 }
 
@@ -19975,8 +19997,9 @@ async function sentBefore(event: HTTPEvent, me: KIFFIdentity, taf: Taf, key: str
     if (found.steered) return { steered: kept?.steered ?? { run: found.id, session: found.session_id, unkept: true } };
     // A run no invocation took yet (the first send went away before it began) is handed on once more, by
     // kiff/agents' own answer to a request sent again: one run, never two.
-    const run = found.status === "PENDING"
-      ? await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, taf.job === SETUP_JOB ? owner : sent, { requester: member(me), dedupKey: key, source: APP_SOURCE }))
+    const again = found.status === "PENDING" ? await granted(event, taf.kiffAgent, { requester: member(me), dedupKey: key, source: APP_SOURCE }, deps) : undefined;
+    const run = again
+      ? await agentsCall(() => deps.agents.startRun(me.tenantID, taf.id, taf.job === SETUP_JOB ? owner : sent, again))
       : await agentsCall(() => deps.agents.getRun(me.tenantID, taf.id, found.id));
     return { run };
   }
@@ -21548,7 +21571,8 @@ async function watchCoachEnded(tenant: string, id: string, note: { run: string; 
 
 /**
  * The taf a watch request went to paused or ended: Coach's watch conversation writes it as one line, in a turn of
- * its own. If kiff/agents won't start that turn, the taf's own words, checked, are the line.
+ * tafs cloud's own offered no tool (goOnAfterTask says why). Where that turn may not begin, or kiff/agents won't start
+ * it, tafs cloud's own plain line for that end, checked, is the line.
  */
 async function watchTaskEnded(tenant: string, setup: Taf | undefined, task: Task, r: Run, line: string, said: string, deps: Deps): Promise<void> {
   if (!deps.coach || !task.ask) return;
@@ -21558,16 +21582,19 @@ async function watchTaskEnded(tenant: string, setup: Taf | undefined, task: Task
   const ref = newRef(tenant);
   // The note's own request isn't at hand here (it's claimed and told once): tafs cloud's public address names the route.
   const notify = watchNotify(undefined, ref, deps);
-  if (setup && ask.session && notify) {
+  if (setup && ask.session && notify && (await mayBeginFor(tenant, ask.person, deps))) {
     try {
-      await deps.agents.startRun(tenant, setup.id, line, { session: ask.session, requester: { kind: "member", id: ask.person } }, undefined, notify);
+      // Kept before the start: where this handling dies in between, the same end told again is the same turn (its dedup
+      // key), and that turn's own end still finds its request.
       await deps.coach.put(watchKeys.ref(tenant, ref), ask.id, new Date((deps.now?.() ?? new Date()).getTime() + ASK_KEPT_MS));
+      await deps.agents.startRun(tenant, setup.id, line,
+        { session: ask.session, noTools: true, dedupKey: `watch:${textDigest(noteClaim(tenant, ask.id, r))}`, source: "watch" }, undefined, notify);
       Object.assign(ask, { turn: "result", next });
-      await keepAsk(deps.coach, tenant, ask, deps.now?.() ?? new Date());
-      return;
     } catch (err) {
-      console.error(`watch ask ${ask.id}: Coach's line not started: ${errorKind(err)}`);
+      turnRefused("watch", `watch ask ${ask.id}: Coach's line not started`, err);
     }
+    // Past the start, a request that couldn't be kept fails this telling, and the next one finds the same turn.
+    if (ask.turn === "result") return keepAsk(deps.coach, tenant, ask, deps.now?.() ?? new Date());
   }
   const own = checkedLine(said);
   Object.assign(ask, { state: next, ...(own ? { line: own } : {}) });

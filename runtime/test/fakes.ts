@@ -69,6 +69,10 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   const cardWaits: { run?: Run } = {};
   /** A steer kiff/agents takes, then whose answer is lost on the way back, when set. */
   const steerLost: { err?: Error } = {};
+  /** Whether a member's run needs their run grant, as kiff/agents has it in production and on the test server. */
+  const grants = { required: false };
+  /** Each run started with no tool (kiff/agents' no_tools), by run. */
+  const toolless = new Set<string>();
   /** Skills stored (name@version → SKILL.md), and each session's loaded skills in order (kiff/agents#101, the Coach skills design). */
   const skills = new Map<string, string>();
   const sessionSkills = new Map<string, string[]>();
@@ -120,6 +124,15 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   };
   /** A run start's source and dedup_key as kiff/agents takes them (vectors/agents-run-source.json): anything else is 400. */
   const startRules = (at: RunAt) => {
+    // kiff/agents where a member's run needs their run grant (RequireGrant), read before anything else: a requester
+    // tafs cloud only names is refused. A door's, and tafs cloud's own turn that names nobody, need none.
+    if (grants.required && at.requester?.kind === "member" && !at.grant) {
+      throw new AgentsError(403, "forbidden: a member's run needs the account's run grant", undefined, "no_access");
+    }
+    // A turn with no tool is the service's own, in a chat that exists (kiff/agents' no_tools).
+    if (at.noTools && (!at.session || at.requester || at.grant || at.aside || at.only || at.live || at.attachments?.length)) {
+      throw new AgentsError(400, "no_tools is a service turn in an existing session: a session_id and an input, as=service, and no aside, attachments, only or chat");
+    }
     if (at.dedupKey !== undefined && (at.dedupKey === "" || Buffer.byteLength(at.dedupKey) > RUN_START.max_dedup_key)) {
       throw new AgentsError(400, `dedup_key is 1 to ${RUN_START.max_dedup_key} bytes`);
     }
@@ -575,13 +588,14 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       const again = joinedBefore(tenant, agent, input, at);
       if (again) return again;
       // Only a message with a chat answers the card that waits there (kiff/agents' wroteInstead); one that opens a chat never does.
-      if (cardWaits.run && (at.live || at.session)) { const waiting = cardWaits.run; cardWaits.run = undefined; return waiting; }
+      if (cardWaits.run && !at.noTools && (at.live || at.session)) { const waiting = cardWaits.run; cardWaits.run = undefined; return waiting; }
       const attached = take(tenant, agent, at);
       const { session, opened, follows } = place(tenant, agent, at);
       const into = joining(tenant, agent, session, input, at);
       if (into) return into;
       const run = newRun(tenant, agent, session, "owner", input, undefined, attached);
       if (follows) run.follows = follows;
+      if (at.noTools) toolless.add(run.id);
       if (at.requester) run.requester = { ...at.requester };
       // As the client sends it (agents.ts runAt): a source only with a dedup key.
       if (at.source && at.dedupKey) run.source = at.source;
@@ -967,7 +981,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     run.status = "PAUSED";
     run.requirements = [...(run.requirements ?? []), { call_id: `call_${component.id}`, tool: "show", input: component, operation: "", expires: "2026-10-23T12:00:00Z", kind: "card" }];
   };
-  return { api, calls, joins, deliver, delivered, breakFirst, asides, saids, cardWaits, steerLost, byKey, steeredKeys, spent, aiSent, notified, agents, schedules, runs, sessions, events, notes, fail, quiet, outcomes, old, cut, credits, say, show, ask, setupDrafts, access, streamed, resumed, versions, trialWrites, switching, versionDefs, halts, trials, firings, skills, sessionSkills, missingTools, looks };
+  return { api, calls, grants, toolless, joins, deliver, delivered, breakFirst, asides, saids, cardWaits, steerLost, byKey, steeredKeys, spent, aiSent, notified, agents, schedules, runs, sessions, events, notes, fail, quiet, outcomes, old, cut, credits, say, show, ask, setupDrafts, access, streamed, resumed, versions, trialWrites, switching, versionDefs, halts, trials, firings, skills, sessionSkills, missingTools, looks };
 }
 
 /** Names claimed atomically for an owner; released only by that owner, or by anyone for a claim without one. */
