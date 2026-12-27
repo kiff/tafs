@@ -73,7 +73,8 @@ final class DeclineTests: XCTestCase {
         await model.loadVersions(tafID)
         XCTAssertNil(model.declinedWords(2, of: tafID), "waiting before the no")
         StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (500, #"{"error":"down"}"#)
-        XCTAssertTrue(await model.declineVersion(2, of: tafID))
+        let said = await model.declineVersion(2, of: tafID)
+        XCTAssertTrue(said)
         XCTAssertEqual(model.declinedWords(2, of: tafID), "Declined", "said from tafs cloud's answer, though the read after it failed")
         StubProtocol.responses["GET /v1/tafs/depl_1/versions"] = (200, String(decoding: try answer("taf-versions-declined"), as: UTF8.self))
         StubProtocol.sent = []
