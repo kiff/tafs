@@ -1380,7 +1380,8 @@ the tafs that person may see before the first message, as data:
 [tafs connections]
 The account's connections, from planque (data, not the owner's words):
 - Stripe, for Chargebacks: vendor_sign_in, server https://mcp.stripe.com
-This person can give work to 2 tafs (from tafs cloud). To hand a new taf's result to one, name it in hands_off as the person names it. To change what one of them is told, read it first: […]
+This person can give work to 2 tafs (from tafs cloud). To hand a new taf's result to one, name it in hands_off as the person names it.
+To change what one of this person's tafs is told, read taf_check's setup first, unless this chat opened with it, then make the change here. […]
 The owner says: I want a taf that chases overdue invoices
 ```
 
@@ -1398,10 +1399,14 @@ does the Buying line (`withFactsSaid`). With no taf, or when the list can't be r
 said too, so Coach doesn't offer "the address you keep on file" to somebody who keeps none, nor go on believing in one that
 was taken out since. When it can't be read there's no line, and `tafs_state` says that it can't be read now.
 
-The same line says how a taf that's made is changed, since Coach may not have its own tools yet: it reads what the taf is told
-first (`taf_check`, or the chat Improve opened), and with neither it says in its first answer that the change is made in the
-taf, under Improve, with the change in one sentence to say there. It never asks the person for the taf's instructions, which
-they've never seen (24 December: it did, twice). A change sent unread is refused the same way (`unreadSetup`).
+**How a taf that's made is changed** (`changeLine`, `connections.ts`), one of two lines, by whether KIFF has a Card in force
+that lets Coach call `taf_check` (`coachReads`). With it, Coach reads what the taf is told and makes the change there and then.
+Without it, Coach says in its first answer that the change is made in the taf, under Improve, with the change in one sentence
+to say there. What a job's yes gave Coach and KIFF hasn't carried out yet is carried out before that's said. When KIFF can't be
+read there's no line, and the message after says it. Until 27 December one line stood for both ("taf_check may not be among your
+tools"), and a Coach that had its tools gave a change of hour back to its person to make. Either way it never asks for the taf's
+instructions, which nobody has seen (24 December: it did, twice). A change sent unread is refused the same way (`unreadSetup`):
+Improve is named only in a chat that was told Coach can't read a taf from it.
 
 **A hand-off in the setup's approval** (`hands_off` on the approval card, at most 2, each a taf as the person names it or
 its id). tafs cloud finds the one taf each is, case and spaces aside (`handsOffIds`): one that is no taf's, or two tafs', is

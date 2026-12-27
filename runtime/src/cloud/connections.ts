@@ -551,13 +551,26 @@ const TAF_NAME_MAX = 60;
 export const tafNameLine = (name: string): string => line(name, TAF_NAME_MAX);
 
 /**
- * Coach may not have its own tools yet, and then it can't read what a taf is told: it asked a person to paste their taf's
- * instructions, which nobody has seen, and Improve was named only after a refusal (24 Dec). Said to every Coach, and true
- * with its tools or without.
+ * How a taf that's there is changed, as Coach reads it: one of two lines, by whether KIFF has a Card in force that lets it
+ * read one (coachReads). With it, Coach reads the taf and changes it. Without, it can't: it asked a person to paste their
+ * taf's instructions, which nobody has seen (24 Dec), so it says where the change is made. One line for both left Coach to
+ * guess, and it gave a change back as homework with its tools there (27 Dec). Not known: no line.
  */
-const CHANGE_READS_FIRST = "To change what one of them is told, read it first: taf_check's setup, or what this chat opened with. " +
-  "With neither (taf_check may not be among your tools), say so in your first answer: you can't change that from here, so they open the taf, press Improve and say it there. " +
-  "Write them the change in one sentence, ready to say. Never ask them for its instructions: they've never seen them. A figure or a tool alone needs no read.";
+const NEVER_ITS_INSTRUCTIONS = "Never ask them for its instructions: they've never seen them. A figure or a tool alone needs no read.";
+const CHANGE_WITH_TOOLS = "To change what one of this person's tafs is told, read taf_check's setup first, unless this chat opened with it, then make the change here. " +
+  `taf_check is one of your tools (from KIFF). ${NEVER_ITS_INSTRUCTIONS}`;
+const CHANGE_WITHOUT_TOOLS = "To change what one of this person's tafs is told, you need what this chat opened with: taf_check isn't among your tools yet (from KIFF). " +
+  "Without it, say so in your first answer: you can't change that from here, so they open the taf, press Improve and say it there. " +
+  `Write them the change in one sentence, ready to say. ${NEVER_ITS_INSTRUCTIONS}`;
+
+export const changeLine = (reads: boolean): string => (reads ? CHANGE_WITH_TOOLS : CHANGE_WITHOUT_TOOLS);
+
+/** Whether a chat was last told that Coach can't read a taf from it (changeLine), from tafs cloud's own part of what it was sent. */
+export function toldNoTools(sent: readonly string[]): boolean {
+  const said = sent.map((t) => { const at = t.indexOf("\nThe owner says:"); return at < 0 ? "" : t.slice(0, at); });
+  const last = said.findLast((t) => t.includes(CHANGE_WITH_TOOLS) || t.includes(CHANGE_WITHOUT_TOOLS));
+  return !!last?.includes(CHANGE_WITHOUT_TOOLS);
+}
 
 /**
  * How many tafs the person may give work to, as Coach reads it, and no name: names in other languages, said ahead of the
@@ -566,7 +579,7 @@ const CHANGE_READS_FIRST = "To change what one of them is told, read it first: t
  */
 export function tafsCountLine(count: number): string | undefined {
   if (count < 1) return undefined;
-  return `This person can give work to ${count} ${count === 1 ? "taf" : "tafs"} (from tafs cloud). To hand a new taf's result to one, name it in hands_off as the person names it. ${CHANGE_READS_FIRST}`;
+  return `This person can give work to ${count} ${count === 1 ? "taf" : "tafs"} (from tafs cloud). To hand a new taf's result to one, name it in hands_off as the person names it.`;
 }
 
 /**
