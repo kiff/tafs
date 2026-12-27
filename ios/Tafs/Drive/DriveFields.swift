@@ -44,26 +44,11 @@ struct ChatField: View {
     /// told from iOS 18, which says where it is.
     var cursor: ((Int) -> Void)? = nil
 
-    /// The field's own copy of what's typed. The words are kept by the model, and a field bound straight to it read them
-    /// back while fast keys were still coming: a letter left its place and landed at the end ("Whch refunds went out this
-    /// morning?i", the chat pin test on a hosted runner). Each key writes this copy and the model together; the model comes
-    /// back into the field only when something else changed it (Send, dictation, an unsent message given back, another taf).
-    @State private var own = ""
-    private var typed: Binding<String> {
-        Binding(get: { own }, set: { own = $0; text = $0 })
-    }
-
-    var body: some View {
-        field
-            .onAppear { own = text }
-            .onChange(of: text) { now in if now != own { own = now } }
-    }
-
-    @ViewBuilder private var field: some View {
+    @ViewBuilder var body: some View {
         if #available(iOS 18, *), let cursor {
-            SelectingField(title: title, text: typed, cursor: cursor)
+            SelectingField(title: title, text: $text, cursor: cursor)
         } else {
-            TextField(title, text: typed, axis: .vertical).lineLimit(1...6)
+            TextField(title, text: $text, axis: .vertical).lineLimit(1...6)
         }
     }
 }
@@ -74,15 +59,20 @@ private struct SelectingField: View {
     let title: String
     @Binding var text: String
     let cursor: (Int) -> Void
-    @State private var selection: TextSelection?
 
     var body: some View {
-        TextField(title, text: $text, selection: $selection, axis: .vertical).lineLimit(1...6)
-            .onChange(of: selection) { _, now in
-                // Gone when the box loses focus (the mic's tap): the last point stays.
-                guard let now, case .selection(let range) = now.indices, range.upperBound <= text.endIndex else { return }
-                cursor(text.distance(from: text.startIndex, to: range.upperBound))
-            }
+        TextField(title, text: $text, selection: told, axis: .vertical).lineLimit(1...6)
+    }
+
+    /// Where the insertion point is, told by the field and never given back to it. Over a state, the field was handed back the
+    /// last place it had told, and with a key between the two it took that older place: each letter after it went before the
+    /// one just typed ("Whch refunds went out this morning?i", the chat pin test). It reads nothing, so the field keeps its own.
+    private var told: Binding<TextSelection?> {
+        Binding(get: { nil }, set: { now in
+            // Gone when the box loses focus (the mic's tap): the last point stays.
+            guard let now, case .selection(let range) = now.indices, range.upperBound <= text.endIndex else { return }
+            cursor(text.distance(from: text.startIndex, to: range.upperBound))
+        })
     }
 }
 
