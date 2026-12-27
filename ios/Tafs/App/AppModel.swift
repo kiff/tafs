@@ -3362,11 +3362,14 @@ final class AppModel: ObservableObject {
     /// Coach's own agent, which no taf in the list is; nil when neither.
     func holderName(_ tafID: UUID) -> String? {
         if let name = taf(tafID)?.name { return name }
-        return holderIDs[Self.setupAgent] == tafID ? Words.Coach.title : nil
+        return isCoach(tafID) ? Words.Coach.title : nil
     }
 
-    /// Whether `tafID` is Coach's own agent.
-    func isCoach(_ tafID: UUID) -> Bool { holderIDs[Self.setupAgent] == tafID }
+    /// Whether `tafID` is Coach's own agent: the one named `setup`, or this account's Setup agent (`coachAgent`), whose holds
+    /// were headed "A taf" before.
+    func isCoach(_ tafID: UUID) -> Bool {
+        holderIDs[Self.setupAgent] == tafID || coachAgent.map { holderIDs[$0] == tafID } == true
+    }
 
     private func holderID(_ agent: String) -> UUID {
         if let id = holderIDs[agent] { return id }
@@ -3753,6 +3756,11 @@ final class AppModel: ObservableObject {
         /// A switch whose Card this yes doesn't sign (`ready` didn't say `together`): its note, and that the Card comes next for a
         /// yes of its own, with none of the Card's lines above this one, which doesn't sign them.
         case versionCardNext(note: String?)
+        /// A version whose yes signs no draft (tafs cloud's `ready` names none): the taf's Cards in force stay as they are, every one
+        /// KIFF holds for its agent, each in KIFF's own lines (`KIFFClient.cardLinesInForce`), drawn under "Unchanged".
+        case versionKept(note: String?, kept: [[String]])
+        /// A version tafs cloud can't make ready for its yes (`ready`'s 409, with its words): those words, and Decline alone.
+        case versionRefused(note: String?, words: String)
         /// A held call's Approve once: the call as Needs you's own read of KIFF has it, never the computer's copy.
         case held(HeldCall)
         /// Coach's tools step: KIFF's own lines for this phone's own first start, never the computer's copy.
@@ -3828,10 +3836,17 @@ final class AppModel: ObservableObject {
                 guard Asks.asksOnlyTheAct(ask, known: ["stop_blocking", "redraft"]) else { return nil }
                 // A switch that drafts its Card again isn't signed with it; any other asks tafs cloud for the draft it would take
                 // with it, and draws that one.
-                if Asks.bodyFields(ask)?["redraft"] as? Bool != true,
-                   let (frame, ready) = try await askVersionTogether(taf: taf, n: n) {
-                    together[ask.id] = ready
-                    return frame
+                if Asks.bodyFields(ask)?["redraft"] as? Bool != true {
+                    switch await askVersionReady(taf: taf, n: n) {
+                    case .unread: return nil
+                    case .refused(let words): return try await askVersionRefused(taf: taf, n: n, words: words)
+                    case .ready(let ready):
+                        if let (frame, ready) = try await askVersionTogether(taf: taf, n: n, ready: ready) {
+                            together[ask.id] = ready
+                            return frame
+                        }
+                        if (ready.draft ?? "").isEmpty { return try await askVersionKept(taf: taf, n: n) }
+                    }
                 }
                 let alone = try await askVersionFrame(taf: taf, n: n)
                 // A Card confirmed already has had its yes, so no other comes: its lines are drawn as before.
@@ -3839,10 +3854,16 @@ final class AppModel: ObservableObject {
                 return alone
             case .live(let taf, let n):
                 guard Asks.asksOnlyTheAct(ask, known: ["check"]) else { return nil }
-                return try await askVersionFrame(taf: taf, n: n)
+                switch await askVersionReady(taf: taf, n: n) {
+                case .unread: return nil
+                case .refused(let words): return try await askVersionRefused(taf: taf, n: n, words: words)
+                case .ready(let ready) where (ready.draft ?? "").isEmpty: return try await askVersionKept(taf: taf, n: n)
+                case .ready: return try await askVersionFrame(taf: taf, n: n)
+                }
             case .approveOnce(let id):
                 // Needs you's own read of KIFF, by the hold's id; a hold this phone can't approve whole gets no frame.
-                guard let call = held.first(where: { $0.kiffID == id }), Self.askableHeld(call, now: clock()) else { return nil }
+                guard let call = held.first(where: { $0.kiffID == id }), Self.askableHeld(call, now: clock()),
+                      holderName(call.tafID) != nil else { return nil }
                 return .held(call)
             case .coachTools:
                 // Drawn from this phone's own start and KIFF's own lines for its draft, never from the ask: read first when
@@ -4009,13 +4030,62 @@ final class AppModel: ObservableObject {
     /// A computer's ask for a switch whose Card one signature can take with it: tafs cloud's `ready` names the draft and its
     /// version, and the frame draws that draft as KIFF serves it, at that version, with Cards to read and a job it can draw.
     /// Nil where it can't (not `together`, unread, moved, or nothing to draw): the frame is then as before, with two yeses.
-    private func askVersionTogether(taf: String, n: Int) async throws -> (AskFrame, TafsCloud.VersionReady)? {
-        guard let ready = try? await cloud.versionReady(taf, version: n), ready.together,
+    private func askVersionTogether(taf: String, n: Int, ready: TafsCloud.VersionReady) async throws -> (AskFrame, TafsCloud.VersionReady)? {
+        guard ready.together,
               let id = ready.draft, !id.isEmpty, let at = ready.version,
               let version = try await cloud.versionState(taf).versions.first(where: { $0.n == n }) else { return nil }
         let draft = try await kiff.draft(id: id)
         guard draft.version == at, draft.status == "draft", !(draft.cards ?? []).isEmpty, !draft.jobUnshown else { return nil }
         return (.version(note: version.note, draft: draft), ready)
+    }
+
+    /// Whether a yes may be given under `frame`: never where a job signed with its draft can't be drawn, where the card names no
+    /// taf ("The taf's Card"), or where tafs cloud can't make a version ready. The card draws no Approve for these
+    /// (`ComputerAskCard.heading`), and `approveAsk` sends nothing for them.
+    nonisolated static func askSignable(_ frame: AskFrame) -> Bool {
+        switch frame {
+        case .draft(let draft): return !draft.jobUnshown && !draft.namesNoTaf
+        // A version's heading names its taf and number from the act itself, so only a job it can't draw takes the yes away.
+        case .version(_, let draft?): return !draft.jobUnshown
+        case .versionRefused: return false
+        default: return true
+        }
+    }
+
+    /// What tafs cloud's `ready` said of a version before a computer's ask for it is drawn, asked as this phone's person: as often
+    /// as it's drawn, it changes nothing. A 409 with words is that it can't be made ready; anything else unread is no frame,
+    /// Decline alone, and the next read asks again. As Android's `askFrame` for a version.
+    enum VersionReadiness: Equatable {
+        case ready(TafsCloud.VersionReady)
+        case refused(String)
+        case unread
+    }
+
+    private func askVersionReady(taf: String, n: Int) async -> VersionReadiness {
+        do {
+            return .ready(try await cloud.versionReady(taf, version: n))
+        } catch let error as TafsCloud.CloudError where error.status == 409 {
+            let words = KIFFMapping.shownText(error.words ?? "")
+            return words.isEmpty ? .unread : .refused(words)
+        } catch {
+            return .unread
+        }
+    }
+
+    /// A version tafs cloud can't make ready: its note, and tafs cloud's words, with Decline alone.
+    private func askVersionRefused(taf: String, n: Int, words: String) async throws -> AskFrame? {
+        let note = try await cloud.versionState(taf).versions.first(where: { $0.n == n })?.note
+        return .versionRefused(note: note, words: words)
+    }
+
+    /// A version whose yes signs no draft: the Cards in force stay, every one KIFF holds for the taf's agent, read from KIFF and
+    /// never from another's list of them. None read, none there, or one KIFF gives no lines for: no frame, so Decline alone.
+    private func askVersionKept(taf: String, n: Int) async throws -> AskFrame? {
+        guard let version = try await cloud.versionState(taf).versions.first(where: { $0.n == n }),
+              let agent = tafs.first(where: { $0.id == taf })?.kiffAgent, !agent.isEmpty,
+              let kept = try? await kiff.cardLinesInForce(agent: agent),
+              !kept.isEmpty, !kept.contains(where: \.isEmpty) else { return nil }
+        return .versionKept(note: version.note, kept: kept)
     }
 
     private func askVersionFrame(taf: String, n: Int) async throws -> AskFrame? {
@@ -4064,6 +4134,8 @@ final class AppModel: ObservableObject {
             return connected != nil
         }
         // planque's grant approve is never sent to KIFF or tafs cloud: it has its own way to planque, or none.
+        // What the card draws no Approve for is never sent, whatever the screen did.
+        if let frame = askFrames[ask.id], !Self.askSignable(frame) { return false }
         guard let act = askAct(ask), !act.onPlanque, askFrames[ask.id] != nil, mode == .kiff, sessionHasKey, let tenant = kiffTenant,
               let parts = URLComponents(string: ask.url) else { return false }
         let path = parts.percentEncodedPath
@@ -5017,6 +5089,11 @@ final class AppModel: ObservableObject {
         if call.needsRelease == true || held.first(where: { same($0, call) })?.needsRelease == true,
            answer == .approveOnce || answer == .extraRoom {
             lastError = Words.Chrome.releaseUnreadable
+            return
+        }
+        // A call whose taf isn't named here gets no yes of any kind, from any caller, until the name is read.
+        if answer != .refuse, holderName(call.tafID) == nil {
+            lastError = Words.NeedsYou.heldUnreadable
             return
         }
         // A held purchase (Thune): only Approve once and Refuse, never Extra room, a next step or Allow. Approve only when
