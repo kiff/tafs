@@ -6376,10 +6376,29 @@ class AppModel(
 
   private suspend fun versionFrame(taf: String, n: Int): bot.tafs.app.kiff.AskFrame? {
     val version = cloud.versionState(taf).versions.firstOrNull { it.n == n } ?: return null
-    val draft = version.draft?.let { id -> kiff.draft(id).takeIf { !it.cards.isNullOrEmpty() } ?: return null }
+    // What its yes signs, asked of tafs cloud as this phone's person: the draft it makes ready, none where the Cards in force stay,
+    // or its words for why it can't be. Unread, it's no frame: Decline only.
+    val ready = try {
+      cloud.versionReady(taf, n)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: bot.tafs.app.kiff.CloudError) {
+      return bot.tafs.app.kiff.AskFrame.Version(version.note, null, refused = e.words ?: e.message.orEmpty())
+    } catch (e: Exception) {
+      return null
+    }
+    ready.draft?.let { id ->
+      val draft = kiff.draft(id).takeIf { !it.cards.isNullOrEmpty() } ?: return null
+      return bot.tafs.app.kiff.AskFrame.Version(version.note, draft)
+    }
+    // No draft: the taf's Cards in force stay, each drawn in KIFF's own lines, read from KIFF here. One that can't be read, or
+    // has none, leaves nothing drawn, and so no yes (versionAskDrawable).
+    val ids = _state.value.tafs.firstOrNull { it.cloudId == taf }?.kiffCardIds.orEmpty()
+    val inForce = try { kiff.cardLinesInForce() } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+    val kept = inForce?.let { lines -> ids.map { lines[it].orEmpty() } }?.takeIf { ids.isNotEmpty() && it.none(List<String>::isEmpty) }
     // Nothing to draw (no note, no Cards): the title alone is no frame, so it offers Decline only.
-    if (draft == null && version.note.isNullOrBlank()) return null
-    return bot.tafs.app.kiff.AskFrame.Version(version.note, draft)
+    if (kept == null && version.note.isNullOrBlank()) return null
+    return bot.tafs.app.kiff.AskFrame.Version(version.note, null, kept = kept)
   }
 
   /** What [ask] asks for, when this phone has a screen for it; null draws it as one a phone can't approve. */

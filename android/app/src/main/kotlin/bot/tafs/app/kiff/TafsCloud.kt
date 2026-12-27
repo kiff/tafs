@@ -19,6 +19,10 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 
+/** tafs cloud's answer to a version's `ready`: [draft] is what its yes signs, absent where the Cards in force stay. */
+@kotlinx.serialization.Serializable
+data class VersionReady(val together: Boolean = false, val draft: String? = null, val version: String? = null)
+
 /** tafs cloud's refusal: its words. */
 /** [words]: tafs cloud's own words for what's in the way, where it sends them (a switch a run blocks). */
 class CloudError(
@@ -1450,6 +1454,13 @@ class TafsCloud(
     }
     return mapOf("KIFF-Device-Signature" to "t=$signedAt,v1=$signature")
   }
+
+  /**
+   * Version [n] of [id] made ready for its yes, before this phone draws a computer's ask for it (`POST …/versions/{n}/ready`): the
+   * draft its yes signs, or none where the Cards in force are the ones it runs under. Asked again and again, it changes nothing.
+   */
+  suspend fun versionReady(id: String, n: Int): VersionReady =
+    KiffClient.json.decodeFromString(String(send("POST", "/v1/tafs/${escaped(id)}/versions/$n/ready", "{}".toByteArray())))
 
   /** Go back: KIFF ends the trial Cards, the trial's chat is deleted, and the live version stays as it was. */
   suspend fun endTrial(id: String): TrialSummary =

@@ -185,6 +185,10 @@ class AsksModelTest {
       {"n":4,"note":"Adds Stripe","created":"2026-12-12T20:10:00Z","draft":"dr_4"},
       {"n":5,"note":"Adds Slack","created":"2026-12-12T20:20:00Z","draft":"dr_5"}]}""")
     transport.answer("GET /v1/me/agent-drafts/dr_4", 200, """{"id":"dr_4","status":"draft","cards":[{"lines":["Reads Stripe"]}]}""")
+    // tafs cloud makes each ready for its yes: the draft it signs, or none where the Cards in force stay.
+    transport.answer("POST /v1/tafs/tf_1/versions/3/ready", 200, """{"together":false}""")
+    transport.answer("POST /v1/tafs/tf_1/versions/4/ready", 200, """{"together":true,"draft":"dr_4"}""")
+    transport.answer("POST /v1/tafs/tf_1/versions/5/ready", 200, """{"together":true,"draft":"dr_5"}""")
     m.loadAsks()
     assertEquals(AskFrame.Version("Answers in French", null), m.askFrames.value["ask_1"])
     val four = m.askFrames.value["ask_2"] as AskFrame.Version
@@ -200,6 +204,7 @@ class AsksModelTest {
     val bare = ask("ask_1", "https://cloud.tafs.kiff.dev/v1/tafs/tf_1/versions/6/switch", """{}""")
     transport.answer(asksRead, 200, asksJson(bare))
     transport.answer("GET /v1/tafs/tf_1/versions", 200, """{"versions":[{"n":6,"note":"  ","created":"2026-12-12T20:30:00Z"}]}""")
+    transport.answer("POST /v1/tafs/tf_1/versions/6/ready", 200, """{"together":false}""")
     m.loadAsks()
     assertNull(m.askFrames.value["ask_1"])
     assertFalse(m.approveAsk(m.asks.value.single(), "x"))

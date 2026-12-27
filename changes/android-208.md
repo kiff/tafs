@@ -1,1 +1,1 @@
-- Android: a computer's request for a version is approved on Needs you only with its Card drawn whole; one with no Card, or one a server refused, offers Decline alone.
+- Android: a computer's request for a version is approved on Needs you only with what it signs drawn whole: its new Card, or, where only its words change, the Cards in force in KIFF's words; one that can't be made ready says why, and one a server refused offers Decline alone. A request for a new taf draws its job wherever KIFF's title doesn't hold it.

@@ -884,6 +884,22 @@ class KiffClient(
   suspend fun usage(): Usage = call("GET", "/v1/me/usage")
 
   /**
+   * Each Card in force on this account, by its id, with its lines in KIFF's own words (`GET /v1/me/mandates`), read beside the
+   * account's other Cards as a call is decided. A revoked Card, or one with no lines, isn't there.
+   */
+  suspend fun cardLinesInForce(): Map<String, List<String>> {
+    val cards = call<JsonObject>("GET", "/v1/me/mandates")["mandates"] as? kotlinx.serialization.json.JsonArray
+      ?: throw IllegalStateException("/v1/me/mandates has no mandates list")
+    return cards.mapNotNull { c ->
+      val o = c as? JsonObject ?: return@mapNotNull null
+      if (o["revoked_at"].let { it != null && it !is kotlinx.serialization.json.JsonNull }) return@mapNotNull null
+      val id = (o["id"] as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull ?: return@mapNotNull null
+      val lines = (o["lines"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull?.takeIf(String::isNotBlank) }
+      lines?.takeIf { it.isNotEmpty() }?.let { id to KiffMapping.shownLines(it) }
+    }.toMap()
+  }
+
+  /**
    * What KIFF sells this account on Google Play, in display order, in KIFF's words ([Offering]); no price is in it. [country] is
    * Play's billing country, for KIFF's words only (whether "VAT included" is true); it never changes what's sold or charged.
    */
