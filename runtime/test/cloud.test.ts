@@ -9659,6 +9659,197 @@ describe("trying a version (kiff/tafs#173)", () => {
     expect((await call(w, "GET", `/v1/tafs/${RAE}/trial`, { token: "ana" })).body.trial).toBeNull();
   });
 
+  // 27 Dec: a yes given on the phone came to KIFF, and the computer that had asked for it was turned away as a session that
+  // only views. KIFF's confirmed draft is the yes; any session of that person carries it home, and brings nothing else.
+  describe("what its person approved on their phone, finished from a session that only views", () => {
+    const COMPUTERS = ["ana_view", "ana_phone"];
+    const YES = { status: "confirmed", agent_id: "rae", confirmed_by: "u_ana", confirmed_at: "2026-10-29T09:58:00Z", card_ids: ["mnd_new"] };
+    const card = (id: string, draft_id?: string) => ({ id, subject: "rae", active: true, grants: [], ...(draft_id ? { draft_id } : {}) }) as unknown as Mandate;
+    const moved = (w: World) => w.agents.calls.filter((c) => /^(switchVersion|beginSwitch|cancelSwitch|replaceSwitchDraft)/.test(c));
+    const say = (w: World, yes: object, id = "drf_v2") => { w.account.drafts![id] = yes as never; };
+
+    /** Version 2 tried under its own draft, which the phone then approves. */
+    const tried = async (yes: object = YES) => {
+      const w = trying();
+      w.account.mandates = [card("mnd_new", "drf_v2")];
+      say(w, { status: "trying", agent_id: "rae" });
+      w.account.trials = { drf_v2: { status: "trying", calls: 2, held: 0, refused: 0 } };
+      expect((await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2, draft: "drf_v2" } })).status).toBe(200);
+      say(w, yes);
+      w.account.trials.drf_v2 = { status: "ended", ended_by: "install", calls: 2, held: 0, refused: 0 };
+      return w;
+    };
+    const install = (w: World, token: string, body: object = {}, headers: Record<string, string> = {}) =>
+      call(w, "POST", `/v1/tafs/${RAE}/trial/install`, { token, body, headers, unsigned: true });
+    const live = (w: World, token: string, body: object = {}, n = 2) =>
+      call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token, body, unsigned: true });
+
+    it.each(COMPUTERS)("installs the version that was tried, once (%s)", async (token) => {
+      const w = await tried();
+      expect(await install(w, token)).toMatchObject({ status: 200, body: { live: 2, ended: { why: "installed", calls: 2 } } });
+      expect(w.agents.versions.get(`t_acme|${RAE}`)?.find((v) => v.live)?.n).toBe(2);
+      const before = moved(w).length;
+      expect((await install(w, token)).status).toBe(404);
+      expect(moved(w)).toHaveLength(before);
+    });
+
+    it.each(COMPUTERS)("puts a version live from the list, and a second press runs nothing twice (%s)", async (token) => {
+      const w = trying();
+      w.account.mandates = [card("mnd_new", "drf_v2")];
+      say(w, YES);
+      expect(await live(w, token)).toMatchObject({ status: 200, body: { live: 2 } });
+      const before = w.agents.calls.filter((c) => c.startsWith("switchVersion")).length;
+      expect(before).toBe(1);
+      expect(await live(w, token)).toMatchObject({ status: 200, body: { live: 2 } });
+      expect(w.agents.calls.filter((c) => c.startsWith("switchVersion"))).toHaveLength(before);
+    });
+
+    it.each<[string, object]>([
+      ["not given yet", { ...YES, status: "trying" }],
+      ["somebody else's", { ...YES, confirmed_by: "u_other" }],
+      ["with nobody named", { ...YES, confirmed_by: undefined }],
+      ["for another taf", { ...YES, agent_id: "max" }],
+      ["older than a day", { ...YES, confirmed_at: "2026-10-28T09:59:59Z" }],
+      ["from a time to come", { ...YES, confirmed_at: "2026-10-29T10:02:00Z" }],
+      ["with no time on it", { ...YES, confirmed_at: undefined }],
+    ])("turns it away as before where the yes is %s", async (_why, yes) => {
+      for (const token of COMPUTERS) {
+        const w = await tried(yes);
+        expect(await install(w, token)).toMatchObject({ status: 403, body: { code: "view_only" } });
+        expect(await live(w, token)).toMatchObject({ status: 403, body: { code: "view_only" } });
+        expect(moved(w)).toEqual([]);
+      }
+    });
+
+    it("turns it away where it brings anything of its own: a check, a door, a draft again, an ask", async () => {
+      for (const body of [{ check: { tool: "a_read", grant: "g" } }, { door: { provider: "slack" } }, { redraft: true }]) {
+        const w = await tried();
+        expect(await install(w, "ana_view", body), JSON.stringify(body)).toMatchObject({ status: 403, body: { code: "view_only" } });
+        expect(await live(w, "ana_view", body), JSON.stringify(body)).toMatchObject({ status: 403, body: { code: "view_only" } });
+        expect(moved(w)).toEqual([]);
+      }
+      const w = await tried();
+      expect(await install(w, "ana_view", {}, { "kiff-ask": "ask_1" })).toMatchObject({ status: 403, body: { code: "view_only" } });
+      expect(moved(w)).toEqual([]);
+    });
+
+    it("turns it away where the yes isn't that version's: another's draft, or its own once it ran under it and left", async () => {
+      const w = await tried();
+      const v2 = w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.n === 2)!;
+      v2.draft = "drf_other";
+      expect(await install(w, "ana_view")).toMatchObject({ status: 403, body: { code: "view_only" } });
+      v2.draft = "drf_v2";
+      (v2 as { cards?: unknown }).cards = [{ id: "mnd_new", revision: 1 }];
+      expect(await install(w, "ana_view")).toMatchObject({ status: 403, body: { code: "view_only" } });
+      expect(await live(w, "ana_view")).toMatchObject({ status: 403, body: { code: "view_only" } });
+      expect(moved(w)).toEqual([]);
+    });
+
+    it("turns away a try with no Card of its own, and a version with none: there's no yes at KIFF to carry", async () => {
+      const w = trying();
+      const v2 = w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.n === 2)!;
+      delete (v2 as { draft?: string }).draft;
+      expect(await live(w, "ana_view")).toMatchObject({ status: 403, body: { code: "view_only" } });
+      w.account.mandates = [];
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana", query: "can=cardless" })).status).toBe(200);
+      await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2 } });
+      expect(await install(w, "ana_view")).toMatchObject({ status: 403, body: { code: "view_only" } });
+      expect(moved(w)).toEqual([]);
+    });
+
+    it("finishes a try that ran on a copy of the Cards in force: the copy is kept as that version's", async () => {
+      const w = trying();
+      const v2 = w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.n === 2)!;
+      delete (v2 as { draft?: string }).draft;
+      w.account.mandates = [card("mnd_new")];
+      w.account.revisions = { mnd_new: 1 };
+      const open = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/try`, { token: "ana" });
+      expect(open.status).toBe(200);
+      const draft = open.body.draft as string;
+      say(w, { status: "trying", agent_id: "rae" }, draft);
+      w.account.trials = { [draft]: { status: "trying", calls: 1, held: 0, refused: 0 } };
+      expect((await call(w, "PUT", `/v1/tafs/${RAE}/trial`, { token: "ana", body: { n: 2, draft } })).status).toBe(200);
+      say(w, YES, draft);
+      w.account.mandates = [card("mnd_new", draft)];
+      expect(await install(w, "ana_view")).toMatchObject({ status: 200, body: { live: 2 } });
+    });
+
+    it("answers a switch that has its yes as it stands, and begins, ends or drafts none", async () => {
+      const w = trying();
+      w.account.mandates = [card("mnd_new", "drf_v2")];
+      say(w, { status: "draft", agent_id: "rae" });
+      const turn = (token: string, body: object = {}) => call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token, body, unsigned: true });
+      expect(await turn("ana_view")).toMatchObject({ status: 403, body: { code: "view_only" } });
+      expect(moved(w)).toEqual([]);
+      expect((await turn("ana")).status).toBe(200);
+      const before = moved(w).length;
+      expect(await turn("ana_view")).toMatchObject({ status: 403, body: { code: "view_only" } });
+      say(w, YES);
+      expect(await turn("ana_view", { redraft: true })).toMatchObject({ status: 403, body: { code: "view_only" } });
+      expect(await turn("ana_view")).toMatchObject({ status: 200, body: { switching: { n: 2, draft: "drf_v2" } } });
+      expect(moved(w)).toHaveLength(before);
+      expect(await live(w, "ana_view")).toMatchObject({ status: 200, body: { live: 2 } });
+    });
+
+    it("leaves Cancel to every session of its person: it puts a stopped taf back to work", async () => {
+      const w = trying();
+      say(w, { status: "draft", agent_id: "rae" });
+      expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana", body: {}, unsigned: true })).status).toBe(200);
+      expect((await call(w, "DELETE", `/v1/tafs/${RAE}/switching`, { token: "ana_view" })).status).toBe(200);
+      expect(w.agents.calls).toContain(`cancelSwitch ${RAE}`);
+    });
+
+    it("makes no version that names a draft, whichever computer asks", async () => {
+      const w = trying();
+      for (const token of COMPUTERS) {
+        expect(await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token, body: { note: "New", draft: "drf_v2" } })).toMatchObject({ status: 403, body: { code: "view_only" } });
+      }
+      expect(w.agents.versions.get(`t_acme|${RAE}`)).toHaveLength(2);
+    });
+  });
+
+  // What a yes put in force is what the version goes on under: a Card changed or ended since then isn't what was signed.
+  describe("the Cards a version's yes put in force, held again before it goes on", () => {
+    const YES = { status: "confirmed", agent_id: "rae", confirmed_by: "u_ana", confirmed_at: "2026-10-29T09:58:00Z", card_ids: ["mnd_a", "mnd_b"] };
+    const card = (id: string, draft_id?: string, active = true) => ({ id, subject: "rae", active, grants: [], ...(draft_id ? { draft_id } : {}) }) as unknown as Mandate;
+    const setUp = (cards: Mandate[]) => {
+      const w = trying();
+      w.account.drafts!.drf_v2 = YES as never;
+      w.account.mandates = cards;
+      return w;
+    };
+    const at = async (w: World, route: string, token = "ana") => call(w, "POST", `/v1/tafs/${RAE}/${route}`, { token, body: {} });
+
+    it.each<[string, Mandate[]]>([
+      ["changed by a later yes", [card("mnd_a", "drf_v2"), card("mnd_b", "drf_later")]],
+      ["changed by hand", [card("mnd_a", "drf_v2"), card("mnd_b")]],
+      ["ended", [card("mnd_a", "drf_v2"), card("mnd_b", "drf_v2", false)]],
+      ["not there", [card("mnd_a", "drf_v2")]],
+    ])("refuses with nothing switched where one was %s", async (_why, cards) => {
+      for (const route of ["versions/2/live", "versions/2/ready"]) {
+        const w = setUp(cards);
+        const r = await at(w, route);
+        expect(r, route).toMatchObject({ status: 409, body: { code: "card_replaced" } });
+        expect(r.body.words, route).toBe(wordsIn("en").version_card_draft_gone(2));
+        expect(w.agents.calls.filter((c) => /^(switchVersion|beginSwitch)/.test(c)), route).toEqual([]);
+      }
+      const w = setUp(cards);
+      expect(await at(w, "versions/2/live", "ana_view")).toMatchObject({ status: 409, body: { code: "card_replaced" } });
+      expect(w.agents.calls.filter((c) => /^(switchVersion|beginSwitch)/.test(c))).toEqual([]);
+    });
+
+    it("goes on where each stands as it was signed", async () => {
+      expect(await at(setUp([card("mnd_a", "drf_v2"), card("mnd_b", "drf_v2"), card("mnd_c", "drf_later")]), "versions/2/live")).toMatchObject({ status: 200, body: { live: 2 } });
+    });
+
+    it("says Cards that can't be read as that, and switches nothing", async () => {
+      const w = setUp([card("mnd_a", "drf_v2"), card("mnd_b", "drf_v2")]);
+      w.account.status = 503;
+      expect((await at(w, "versions/2/live")).status).toBeGreaterThanOrEqual(500);
+      expect(w.agents.calls.filter((c) => c.startsWith("switchVersion"))).toEqual([]);
+    });
+  });
+
   it("finishes an install whose version went live but whose trial didn't end, without going live again", async () => {
     const w = trying();
     w.account.drafts!.drf_v2 = { status: "trying", agent_id: "rae" };

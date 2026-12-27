@@ -272,6 +272,10 @@ export interface DraftRead {
   made?: { digest: string; rules: CardRule[]; missing: string[]; holds?: HeldTool[] };
   /** The Cards in force that its yes ends, by id. */
   retires?: string[];
+  /** Once KIFF confirmed it: who gave its yes, when, and the Cards that yes put in force, by id. */
+  confirmedBy?: string;
+  confirmedAt?: string;
+  cardIDs?: string[];
 }
 
 /** A draft's rules as KIFF serves them (DraftRead.made): none on a draft of Cards. */
@@ -324,7 +328,7 @@ async function draftRead(token: string, draftID: string, doFetch: Fetch = fetch,
 }
 
 /** What KIFF serves of a draft, as far as it's read here. */
-interface KIFFDraft { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; replaced_by?: unknown; connections?: unknown; category_lines?: unknown; terms?: unknown; rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown; retires?: unknown; widens?: unknown }
+interface KIFFDraft { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; replaced_by?: unknown; connections?: unknown; category_lines?: unknown; terms?: unknown; rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown; retires?: unknown; widens?: unknown; confirmed_by?: unknown; confirmed_at?: unknown; card_ids?: unknown }
 
 function draftAs(d: KIFFDraft, now: Date): DraftRead {
   const expired = d.status === "draft" && d.expires_at && new Date(d.expires_at).getTime() <= now.getTime();
@@ -346,6 +350,9 @@ function draftAs(d: KIFFDraft, now: Date): DraftRead {
     // The rules its Cards were written from, and what they hold.
     ...madeOf(d),
     ...(Array.isArray(d.retires) ? { retires: d.retires.flatMap((c) => { const id = (c as { id?: unknown } | null)?.id; return typeof id === "string" ? [id] : []; }) } : {}),
+    ...(typeof d.confirmed_by === "string" && d.confirmed_by ? { confirmedBy: d.confirmed_by } : {}),
+    ...(typeof d.confirmed_at === "string" && d.confirmed_at ? { confirmedAt: d.confirmed_at } : {}),
+    ...(Array.isArray(d.card_ids) ? { cardIDs: d.card_ids.filter((c): c is string => typeof c === "string") } : {}),
     ...(widensOf(d.widens) ? { widens: widensOf(d.widens) } : {}) };
 }
 
@@ -394,11 +401,6 @@ export function issued(status: string | undefined): boolean {
 /** Whether a draft will never be confirmed: discarded, failed, expired, or not there. */
 export function dropped(status: string | undefined): boolean {
   return status === undefined || status === "discarded" || status === "failed" || status === "expired" || status === "replaced";
-}
-
-/** Whether a KIFF draft is confirmed (see issued), read with the owner's own session. */
-export async function draftConfirmed(token: string, draftID: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<boolean> {
-  return issued(await draftStatus(token, draftID, doFetch, base));
 }
 
 /**
