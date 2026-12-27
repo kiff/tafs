@@ -38,7 +38,9 @@ final class SampleAsksUITests: TafsUITestCase {
     func testAComputersRequestForAVersionShowsWhatStaysOrDeclineAlone() {
         let app = needsYou()
         let title = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Use version 2 of ")).firstMatch
-        XCTAssertTrue(title.waitForExistence(timeout: 30), "the request, titled with its taf and version")
+        let titled = title.waitForExistence(timeout: 30)
+        if !titled { print("SAMPLE-ASKS SCREEN:\n" + app.debugDescription) } // what was drawn, in the log, where no film is opened
+        XCTAssertTrue(titled, "the request, titled with its taf and version")
         XCTAssertTrue(app.staticTexts["Unchanged"].exists, "what stays, drawn under Unchanged")
         let approves = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Approve with "))
         XCTAssertEqual(approves.count, 1, "Approve on the request drawn whole, and on no other")

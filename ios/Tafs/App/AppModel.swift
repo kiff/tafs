@@ -8991,9 +8991,9 @@ final class AppModel: ObservableObject {
                                               nextRun: nil, lastRun: nil)
         let versions = cloud.baseURL.appendingPathComponent("v1/tafs/\(cloudID)/versions")
         let stays = Ask(id: "sample-ask-version", status: "open", computer: "mac-sample", method: "POST",
-                        url: versions.appendingPathComponent("2/switch").absoluteString, body: "{}")
+                        url: versions.appendingPathComponent("2/switch").absoluteString, body: "{}", bodySha256: Self.sampleAskBody)
         let unread = Ask(id: "sample-ask-unread", status: "open", computer: "mac-sample", method: "POST",
-                         url: versions.appendingPathComponent("3/switch").absoluteString, body: "{}")
+                         url: versions.appendingPathComponent("3/switch").absoluteString, body: "{}", bodySha256: Self.sampleAskBody)
         asks = [stays, unread]
         askFrames = [stays.id: .versionKept(note: nil, kept: [support.card.rules.map(\.summary)])]
         if var other = held.first {
@@ -9002,6 +9002,10 @@ final class AppModel: ObservableObject {
             held.append(other)
         }
     }
+
+    /// The SHA-256 of the sample requests' body, `{}`: a request is read only where its body is the one its hash names
+    /// (`Asks.bodyMatches`), the sample's as any other.
+    static let sampleAskBody = "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
 
     /// The replies Support replies has sent today in the sample: as many as the Card screen's
     /// live Card counts (`Screenshots.cards`), so every screen says the same 28 left of 40.
