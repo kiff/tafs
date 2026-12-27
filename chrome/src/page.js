@@ -823,8 +823,8 @@
    * it as one digest, what the page hides included: the method, the whole address, the enctype, the submitter's own name and
    * value, and every field with what's in it. planque holds a yes that comes late to it, so nothing has moved unseen since. A
    * press that sends no form of its own is a script's, which may send anything here: the page's address and all its fields. What's
-   * written in the page's own editors, and in the fields of its open shadow roots and its own site's frames, is in every press's:
-   * no form sends those, and a mail's script reads its message there as its form goes. "" where a form can send what its fields
+   * written in the page's own editors, in the fields that belong to no form, and in those of its open shadow roots and its own
+   * site's frames, is in every press's: no form sends those, and a mail's script reads its message there as its form goes. "" where a form can send what its fields
    * don't show (an element of the page's own, a `dirname`), its address can't be read, or what's written is past MAX_WRITTEN.
    * The values never leave this page, and the digest never leaves this Chrome as it is (sends.js).
    */
@@ -839,7 +839,7 @@
     const editors = docs.flatMap((d) => [...deepAll(d, EDITORS), ...(d.designMode === "on" ? [d.body] : [])]).filter((x) => x && !x.matches(FIELDS));
     const texts = editors.map((x) => x.innerHTML);
     const written =
-      texts.reduce((n, x) => n + x.length, 0) > MAX_WRITTEN ? null : digest([texts, all.filter((x) => x.getRootNode() !== document).flatMap(givenOf)]);
+      texts.reduce((n, x) => n + x.length, 0) > MAX_WRITTEN ? null : digest([texts, all.filter((x) => !x.form || x.getRootNode() !== document).flatMap(givenOf)]);
     const forms = new Map();
     const lists = new Map();
     const said = new Map();
