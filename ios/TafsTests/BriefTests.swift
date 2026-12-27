@@ -87,6 +87,32 @@ final class BriefTests: XCTestCase {
         XCTAssertEqual(model.needsYouTabTitle, Words.NeedsYou.title)
     }
 
+    /// Narrowed to a label that has nothing left in it, the whole brief is read and shown, as Windows' does: never Needs you in
+    /// its place, and the label is let go.
+    func testALabelThatRunsEmptyShowsTheWholeBrief() async {
+        let model = await kiffModel()
+        StubProtocol.responses["GET /v1/brief"] = (200, Self.liveBrief)
+        StubProtocol.responses["GET /v1/brief?can=ran_out&label=refunds"] = (200, #"{"decisions":[]}"#)
+        StubProtocol.sent = []
+        await model.filterBrief("refunds")
+        XCTAssertNotNil(model.brief, "the whole brief, not Needs you")
+        XCTAssertNil(model.briefLabel, "the label let go")
+        XCTAssertEqual(StubProtocol.sent.filter { $0.url?.path == "/v1/brief" }.compactMap { $0.url?.query },
+                       ["can=ran_out&label=refunds", "can=ran_out"], "the label's read, then the whole one")
+        // A read that fails says nothing about the label: it stays, and so does what was shown.
+        StubProtocol.responses["GET /v1/brief?can=ran_out&label=refunds"] = (500, #"{"error":"down"}"#)
+        await model.filterBrief("refunds")
+        XCTAssertEqual(model.briefLabel, "refunds")
+    }
+
+    /// Needs you open when a first brief comes in stays, as if opened from the brief, until the screen is left (Windows'
+    /// `BriefPlace`); with no brief, Needs you is the page anyway.
+    func testAPageSomebodyReadsIsntSwappedForTheBrief() {
+        XCTAssertTrue(BriefView.needsYouStays(wasNeedsYou: true, hasBriefNow: true), "a first brief while Needs you is read")
+        XCTAssertFalse(BriefView.needsYouStays(wasNeedsYou: false, hasBriefNow: true), "the brief that was open stays the brief")
+        XCTAssertFalse(BriefView.needsYouStays(wasNeedsYou: true, hasBriefNow: false), "no brief: Needs you as the page, no flag needed")
+    }
+
     func testNoRouteYetMeansNoBriefAndNeedsYouAsToday() async {
         let model = await kiffModel()
         StubProtocol.responses["GET /v1/brief"] = (404, #"{"error":"not found"}"#)

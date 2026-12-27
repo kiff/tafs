@@ -3509,7 +3509,16 @@ final class AppModel: ObservableObject {
         let gen = accountGeneration
         let read = try? await cloud.brief(label: briefLabel)
         guard gen == accountGeneration else { return }
-        brief = read.flatMap { $0.decisions.isEmpty && $0.done.isEmpty && $0.nextMove == nil ? nil : $0 }
+        let drawn: (TafsCloud.Brief?) -> TafsCloud.Brief? = { $0.flatMap { $0.decisions.isEmpty && $0.done.isEmpty && $0.nextMove == nil ? nil : $0 } }
+        // Narrowed to a label that has nothing left in it: the whole brief is read, as Windows' does, never Needs you in its place.
+        if read != nil, drawn(read) == nil, briefLabel != nil {
+            briefLabel = nil
+            let whole = try? await cloud.brief(label: nil)
+            guard gen == accountGeneration else { return }
+            brief = drawn(whole)
+            return
+        }
+        brief = drawn(read)
     }
 
     /// Where a decision is answered: the route it already has, where its own signed answer is given. A held
