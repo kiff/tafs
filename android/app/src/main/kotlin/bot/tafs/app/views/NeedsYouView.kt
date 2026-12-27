@@ -1037,6 +1037,7 @@ internal fun AskPanel(
       }
       is bot.tafs.app.kiff.AskFrame.Version -> Column(Modifier.testTag(ASK_FRAME + ask.id)) {
         frame.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(14, color = Theme.ink)) }
+        if (frame.cardNext) Text(Words.Version.cardComesNext, style = scaled(13, color = Theme.soft), modifier = Modifier.testTag(ASK_CARD_NEXT + ask.id))
         frame.draft?.let { AskJob(it, title); DraftCardsView(it, titled = false) }
         // No draft: what the yes leaves as it is, each Card in force in KIFF's own lines.
         frame.kept?.takeIf { frame.draft == null }?.let { kept ->
@@ -1069,6 +1070,7 @@ const val ASK_FRAME = "ask-frame-"
 
 /** The tag on the Cards in force that a version's yes leaves as they are, with the ask's id after it. */
 const val ASK_KEPT = "ask-kept-"
+const val ASK_CARD_NEXT = "ask-card-next-"
 
 /** The tag on tafs cloud's words for why a version can't be made ready, with the ask's id after it. */
 const val ASK_REFUSED = "ask-refused-"
@@ -1106,6 +1108,8 @@ internal const val ASK_COMPUTER_MAX = 64
  */
 internal fun versionAskDrawable(frame: bot.tafs.app.kiff.AskFrame.Version): Boolean = when {
   frame.refused != null -> false
+  // The version alone, its Card next: what this yes signs is the version, drawn in its note.
+  frame.cardNext -> frame.draft == null && frame.note != null
   frame.draft != null -> frame.draft.drawable && !frame.draft.takesAwayUnsaid
   else -> frame.kept?.let { kept -> kept.isNotEmpty() && kept.none { it.isEmpty() } } == true
 }

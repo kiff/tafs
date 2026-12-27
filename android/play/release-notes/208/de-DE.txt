@@ -1,3 +1,3 @@
 Neu:
-• Eine Version, die dein Computer dir zum Bestätigen schickt, zeigt, was dein Ja unterschreibt; wo das nicht geht, kannst du sie nur ablehnen.
+• Eine Version, die dein Computer dir zum Bestätigen schickt, nennt jetzt ihren taf und zeigt jede Zeile dessen, was dieser taf tun darf.
 • Was du beantwortet hast, verschwindet sofort vom Bildschirm.
