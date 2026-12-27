@@ -2589,12 +2589,16 @@ async function start(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<un
 }
 
 /** POST /v1/tafs's work, for the person me: from their request, or from a result tafs cloud hands over for them. */
-async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: Deps, lang?: Lang, token?: string, said?: NewWords, looks?: EachCall, coachRun = ""): Promise<{ taf: unknown; session: string | null; outcome?: string; words?: string; reason?: string; check_dropped?: boolean; plan_needed?: { words: string }; not_ready?: string; looked?: string; slowed?: string; at_setup?: { on: string; run?: string } }> {
+async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: Deps, lang?: Lang, token?: string, said?: NewWords, looks?: EachCall, coachRun?: string): Promise<{ taf: unknown; session: string | null; outcome?: string; words?: string; reason?: string; check_dropped?: boolean; plan_needed?: { words: string }; not_ready?: string; looked?: string; slowed?: string; at_setup?: { on: string; run?: string } }>;
+/** The same checks with nothing made: every fault of what was sent goes in `faults`. */
+async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: Deps, lang: undefined, token: undefined, said: undefined, looks: undefined, coachRun: string, faults: string[]): Promise<undefined>;
+async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: Deps, lang?: Lang, token?: string, said?: NewWords, looks?: EachCall, coachRun = "", faults?: string[]): Promise<{ taf: unknown; session: string | null; outcome?: string; words?: string; reason?: string; check_dropped?: boolean; plan_needed?: { words: string }; not_ready?: string; looked?: string; slowed?: string; at_setup?: { on: string; run?: string } } | undefined> {
+  const bad = (why: string): void => { if (!faults) throw new HTTPError(400, why); faults.push(why); };
   // A name draws what it says: one with a character that draws nothing or can't be seen (HIDDEN, a byte-order mark or
   // a line break included) is refused as sent, before the trim, as every field of the buying profile is.
-  if (HIDDEN.test(str(body.name))) throw new HTTPError(400, "give the taf a name of one line with no hidden characters");
+  if (HIDDEN.test(str(body.name))) bad("give the taf a name of one line with no hidden characters");
   let name = str(body.name).trim();
-  if (!name || name.length > MAX_NAME) throw new HTTPError(400, `give the taf a name of ${MAX_NAME} characters at most`);
+  if (!name || name.length > MAX_NAME) bad(`give the taf a name of ${MAX_NAME} characters at most`);
   // Setup's word that the taf's tools can't find its work (kiff/tafs#138): no
   // running schedule and no first run; the owner hands it work in its chat.
   const unscheduled = body.unscheduled === true;
@@ -2603,8 +2607,8 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // So does a job for one date (`once`): it works on that day at that hour, and never again.
   const once = body.once === undefined ? undefined : str(body.once).trim();
   const timed = body.timed === true || once !== undefined;
-  if (once !== undefined && body.cron !== undefined) throw new HTTPError(400, "a job works once (once) or comes back (cron): send one of them");
-  if (timed && unscheduled) throw new HTTPError(400, "a timed job runs at its times: leave unscheduled out");
+  if (once !== undefined && body.cron !== undefined) bad("a job works once (once) or comes back (cron): send one of them");
+  if (timed && unscheduled) bad("a timed job runs at its times: leave unscheduled out");
   // What it does, from Coach's result: one line, never a reason to refuse the taf.
   const summary = body.summary === undefined ? undefined : summaryLine(str(body.summary), MAX_SUMMARY) || undefined;
   // Its job: its own, as Coach drafted it (kiff/tafs#476), with no `job` or `job: "custom"`,
@@ -2615,7 +2619,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   let workCheck: Check | undefined;
   let tools: string[] = [];
   let writesFor: string | undefined;
-  try { writesFor = writesForOf(body.writes_for); } catch (err) { throw new HTTPError(400, (err as Error).message); }
+  try { writesFor = writesForOf(body.writes_for); } catch (err) { bad((err as Error).message); }
   // No one named: the account's shown name, else its company, as KIFF names them (gap 18), never "for the company".
   let writesForFrom: Taf["writesForFrom"];
   if (writesFor === undefined) {
@@ -2625,49 +2629,49 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   }
   // How it browses, as Coach picked it: a way and a reason from the closed list (browse.ts), refused otherwise.
   let browse: Browse | undefined;
-  try { browse = browseOf(body.browse); } catch (err) { throw new HTTPError(400, (err as Error).message); }
+  try { browse = browseOf(body.browse); } catch (err) { bad((err as Error).message); }
   if (body.job === undefined || body.job === CUSTOM) {
     const kickoff = str(body.kickoff).trim();
-    if (!kickoff || kickoff.length > MAX_KICKOFF) throw new HTTPError(400, `a job of its own says what each run does (kickoff), in ${MAX_KICKOFF} characters at most`);
+    if (!kickoff || kickoff.length > MAX_KICKOFF) bad(`a job of its own says what each run does (kickoff), in ${MAX_KICKOFF} characters at most`);
     const instructions = body.instructions === undefined ? undefined : str(body.instructions).trim();
-    if (instructions !== undefined && instructions.length > MAX_KICKOFF) throw new HTTPError(400, `keep the job's instructions to ${MAX_KICKOFF} characters`);
+    if (instructions !== undefined && instructions.length > MAX_KICKOFF) bad(`keep the job's instructions to ${MAX_KICKOFF} characters`);
     // What the job works from (a form, a sheet, a folder, a board), each by its id (kiff/tafs#2227): resolved
     // during setup, never left for the taf's first run to ask for. An id left as a placeholder is refused too.
     let sources: Source[] | undefined;
-    try { sources = sourcesOf(body.sources); } catch (err) { throw new HTTPError(400, (err as Error).message); }
+    try { sources = sourcesOf(body.sources); } catch (err) { bad((err as Error).message); }
     const placeholder = [kickoff, instructions ?? ""].map((t) => t.match(ID_PLACEHOLDER)?.[0]).find(Boolean);
     if (placeholder) {
-      throw new HTTPError(400, `the job leaves an id to fill in (${placeholder}): find it in its connection's list by name, or ask the owner, and give it in sources as {kind, name, id}`);
+      bad(`the job leaves an id to fill in (${placeholder}): find it in its connection's list by name, or ask the owner, and give it in sources as {kind, name, id}`);
     }
-    if (body.cron === undefined && once === undefined && !unscheduled) throw new HTTPError(400, "a job of its own says when it runs (cron, or once for one date), or that it works from its chat (unscheduled)");
-    try { disclose = discloseOf(body.disclose); } catch (err) { throw new HTTPError(400, (err as Error).message); }
+    if (body.cron === undefined && once === undefined && !unscheduled) bad("a job of its own says when it runs (cron, or once for one date), or that it works from its chat (unscheduled)");
+    try { disclose = discloseOf(body.disclose); } catch (err) { bad((err as Error).message); }
     tools = Array.isArray(body.tools) ? body.tools.filter((t): t is string => typeof t === "string") : [];
     // On a schedule, it checks its work first: each firing reads the work list without the model, and the AI
     // runs only when there is something new. What its first check does with the queue that's there is its approval's (below).
     if (unscheduled) {
-      if (body.check !== undefined) throw new HTTPError(400, "a taf that works from its chat checks nothing on a schedule: leave check out");
+      if (body.check !== undefined) bad("a taf that works from its chat checks nothing on a schedule: leave check out");
     } else if (timed) {
-      if (body.check !== undefined) throw new HTTPError(400, "a timed job wakes at its times and checks nothing first: leave check out");
+      if (body.check !== undefined) bad("a timed job wakes at its times and checks nothing first: leave check out");
     } else {
-      if (body.check === undefined) throw new HTTPError(400, CHECK_NEEDED);
-      try { workCheck = checkOf(body.check, tools); } catch (err) { throw new HTTPError(400, (err as Error).message); }
+      if (body.check === undefined) bad(CHECK_NEEDED);
+      try { workCheck = checkOf(body.check, tools); } catch (err) { bad((err as Error).message); }
     }
     // Each tool it names is one of the taf's: a name that isn't would be kept and do nothing (#572).
     if (disclose?.length) {
       const unknown = disclose.filter((d) => !tools.includes(d.tool)).map((d) => d.tool);
-      if (unknown.length) throw new HTTPError(400, `disclose names ${unknown.join(", ")}, which isn't among the taf's tools (${tools.join(", ") || "none named"}): name each as the result's tools do`);
+      if (unknown.length) bad(`disclose names ${unknown.join(", ")}, which isn't among the taf's tools (${tools.join(", ") || "none named"}): name each as the result's tools do`);
     }
     work = { kickoff, ...(instructions ? { instructions } : {}), ...(sources?.length ? { sources } : {}) };
     job = ownJob({ name, summary: summary ?? "", kickoff, instructions, sources, disclose });
   } else {
-    if (body.check !== undefined) throw new HTTPError(400, "check is for a job of its own, which says what it checks first; a starter job has none");
-    if (once !== undefined) throw new HTTPError(400, "once is for a job of its own; a starter job comes back");
-    try { job = jobById(str(body.job)); } catch (err) { throw new HTTPError(400, (err as Error).message); }
+    if (body.check !== undefined) bad("check is for a job of its own, which says what it checks first; a starter job has none");
+    if (once !== undefined) bad("once is for a job of its own; a starter job comes back");
+    try { job = jobById(str(body.job)); } catch (err) { bad((err as Error).message); return undefined; }
   }
   // A taf that works from its chat keeps a schedule that is off; one of its own with none is given a calm one.
   const cron = body.cron === undefined ? job.cron || "0 9 * * 1-5" : str(body.cron).trim();
-  if (!calmEnough(cron)) throw new HTTPError(400, "a taf runs at most every 15 minutes");
-  if (timed && once === undefined && (body.cron === undefined || !timedEnough(cron))) throw new HTTPError(400, "a timed job says its times (cron), at most once an hour: one minute in its cron, such as 0 9 * * 1-5");
+  if (!calmEnough(cron)) bad("a taf runs at most every 15 minutes");
+  if (timed && once === undefined && (body.cron === undefined || !timedEnough(cron))) bad("a timed job says its times (cron), at most once an hour: one minute in its cron, such as 0 9 * * 1-5");
   if (job.id !== CUSTOM && body.cron !== undefined) {
     const cap = checklessCap({ job: job.id, unscheduled });
     const day = firingsADay([cron]);
@@ -2681,7 +2685,8 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   const approvedZone = approvedTime && (approved!.zone === "UTC" || (typeof approved!.zone === "string" && validZone(approved!.zone))) ? approved!.zone as string : undefined;
   const timezone = body.timezone === undefined ? approvedZone ?? me.timeZone ?? "UTC" : str(body.timezone).trim();
   if (timezone !== "UTC" && !validZone(timezone)) throw new HTTPError(400, "timezone is an IANA name, such as Europe/Paris");
-  const onceAt = once === undefined ? undefined : onceIn(once, timezone, deps.now?.() ?? new Date());
+  let onceAt: string | undefined;
+  try { onceAt = once === undefined ? undefined : onceIn(once, timezone, deps.now?.() ?? new Date()); } catch (err) { bad((err as Error).message); }
   const notesText = body.notes === undefined ? undefined : str(body.notes).trim();
   if (notesText !== undefined && notesText.length > MEMORY.maxNotes) {
     throw new HTTPError(400, `keep the notes to ${MEMORY.maxNotes} characters`);
@@ -2730,6 +2735,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   if (approved && (fromSetup || approvedTime)) atItsHour();
   const agentKey = draftID ? "" : str(body.agent_key).trim();
   if (!draftID && !agentKey) throw new HTTPError(400, "send draft_id and claim_secret, or agent_key");
+  if (faults) return undefined;
   const check = async (key: string): Promise<CheckedKey> => {
     // The agent key must be an agent's key on this same KIFF account. KIFF says with it whether its taf waits for its Start.
     let agent: KIFFIdentity;
@@ -5745,7 +5751,8 @@ export function settledApprovalAnswer(answer: unknown): string | undefined {
     if (rulesFirstAnswer(answer)) return "rules first";
     // A connection from an earlier chat or another taf, not resumed here: Coach asks for the app again. Never a failure.
     // So is an app signed in to with no actions given yet: its tools are the next approval, and nothing was approved here.
-    return earlierConnectionAnswer(answer) || toolsNextAnswer(answer) ? "asked again" : answer;
+    // And one whose taf couldn't be made as written: Coach puts it right and asks with a new draft.
+    return earlierConnectionAnswer(answer) || toolsNextAnswer(answer) || why.startsWith(APPROVAL_FIXES) ? "asked again" : answer;
   }
   return undefined;
 }
@@ -6248,7 +6255,11 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
       const asked = drafts.get(str(card.draft))?.draft;
       if (asked?.status === "draft" && asked.version) {
         await deps.coach.putAt(approvedCardKey(me.tenantID, str(card.draft), asked.version), { session: c.session, run: c.run, seq: c.seq, component: card.id } satisfies CardAt,
-          new Date(nowOf(deps).getTime() + APPROVED_DRAFT_KEPT_MS), 0).catch((err: unknown) => console.error("approval card's place not kept:", errorKind(err)));
+          new Date(nowOf(deps).getTime() + APPROVED_DRAFT_KEPT_MS), 0).catch((err: unknown) => {
+          console.error("approval card's place not kept:", errorKind(err));
+          // The yes to a card that holds its taf finds it by that place alone: with none kept, nobody is asked for one yet.
+          if (holdsTaf(card)) delete card.signs;
+        });
       }
     }
     if (card?.type !== "approval" || (typeof handsOff !== "string" && !hour)) continue;
@@ -6364,7 +6375,17 @@ const wholeKeys = {
   since: (tenant: string, draft: string, session: string, showing: string) => `${tenant}#draft-whole-since#${draft}#${session}#${showing}`,
   claim: (tenant: string, draft: string, session: string, showing: string) => `${tenant}#draft-whole#${draft}#${session}#${showing}`,
   told: (tenant: string, draft: string, session: string, showing: string) => `${tenant}#draft-whole-told#${draft}#${session}#${showing}`,
+  checked: (tenant: string, draft: string, version: string, session: string, showing: string) => `${tenant}#draft-whole-checked#${draft}#${version}#${session}#${showing}`,
 };
+
+/** What's wrong with the taf a whole card holds, for Coach, once for a showing: one that was found sound isn't checked again. */
+async function tafFault(me: KIFFIdentity, coach: string, c: ThreadComponent, card: WholeCard, id: string, agent: string, checked: string, deps: Deps): Promise<FinishedDraft["said"]> {
+  if (await deps.coach!.get(checked)) return undefined;
+  const why = await wholeCardFaults(me, coach, c, card, id, agent, deps);
+  if (why) return { outcome: "answered", answer: `failed: ${APPROVAL_FIXES}${why}`, note: "", code: "whole_card_fault" };
+  await deps.coach!.put(checked, { at: nowOf(deps).toISOString() }, new Date(nowOf(deps).getTime() + PRECHECK_KEPT_MS));
+  return undefined;
+}
 
 /**
  * An approval card is served once its draft is whole, and names that version. A draft KIFF made from the rules is finished
@@ -6375,6 +6396,7 @@ const wholeKeys = {
  * So each open card ends one way of three. Whole: served, with `draft_version`. Not yet: left out of the chat, whose reader
  * is told Coach is still at work (what this answers), so that its app comes back for it. Or never: drawn answered, with
  * why, and Coach hears it once (`tell`); a draft still unfinished two minutes after a read first found it so ends that way too.
+ * So does a card that holds a taf which can't be made as it's written: its person never says yes to one that comes to nothing.
  * A draft that couldn't be read says nothing of itself, and its card is left as it was: the tap reads it again.
  */
 async function wholeCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, tell = true): Promise<{ drafts: DraftsRead; waits?: { session: string; run: string } }> {
@@ -6407,12 +6429,23 @@ async function wholeCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, componen
     const done = await (ends.get(id) ?? ends.set(id, end(id, c)).get(id)!);
     if (!done) return;
     const { draft } = done;
-    if (!done.said && !draftUnfinished(draft)) {
-      if (draft.status === "draft" && draft.version) c.component = { ...(c.component as object), draft_version: draft.version } as ThreadComponent["component"];
-      return;
-    }
     const component = str((c.component as { id?: unknown }).id), showing = showingOf(component, c);
-    const said = done.said ?? (await wholeTimeOver(wholeKeys.since(me.tenantID, id, c.session, showing), c.at, now, deps) ? unfinishedInTime(draft, lang) : undefined);
+    let said = done.said;
+    if (!said && !draftUnfinished(draft)) {
+      const waiting = draft.status === "draft" && draft.version ? draft.version : "";
+      const card = c.component as unknown, checked = wholeKeys.checked(me.tenantID, id, waiting, c.session, showing);
+      const fault = waiting && cards && taf.job === SETUP_JOB && holdsTaf(card) ? await within(tafFault(me, taf.id, c, card, id, draft.agent, checked, deps), SIGNS_READ_MS).catch((err: unknown) => {
+        console.error("a whole card's taf not checked:", errorKind(err));
+        return "unread" as const;
+      }) : undefined;
+      // A check that can't be read holds its card back as an unfinished draft does, and no longer: past that the yes makes the same check.
+      if (!fault || (fault === "unread" && await wholeTimeOver(wholeKeys.since(me.tenantID, id, c.session, showing), c.at, now, deps))) {
+        if (waiting) c.component = { ...(c.component as object), draft_version: waiting } as ThreadComponent["component"];
+        return;
+      }
+      if (fault !== "unread") said = fault;
+    }
+    said ??= draftUnfinished(draft) && await wholeTimeOver(wholeKeys.since(me.tenantID, id, c.session, showing), c.at, now, deps) ? unfinishedInTime(draft, lang) : undefined;
     if (!said) {
       components.splice(components.indexOf(c), 1);
       waits = { session: c.session, run: c.run };
@@ -19989,7 +20022,7 @@ async function makeApproved(tenant: string, coach: string, r: Run, at: CardAt, c
     await keepAsDrawn(tenant, coach, at.component, draft, deps);
     const misfit = checkMisfitSeen(events, card.taf.check);
     const outcome = askedAgain(card.taf.agent !== undefined && card.taf.agent !== approved.agent
-      ? sentBack(r.id, "another_agent", "the taf on this approval names another agent than its draft's")
+      ? sentBack(r.id, "another_agent", ANOTHER_AGENT)
       : misfit ? sentBack(r.id, "check_misfit", misfit)
       : await newTafFor(tenant, coach, r, { ...tafOnCard(card, draft), agent: approved.agent }, tafs, deps));
     const told = waits && await deps.agents.answerResult(tenant, coach, r.id, at.component, outcome).then(() => true, (err: unknown) => {
@@ -20306,6 +20339,57 @@ const madeOutcome = (taf: { id: string; waits?: boolean }, not_ready?: string, l
  */
 interface NewTaf { agent?: string; name?: string; owner_lang?: string; job?: string; draft?: string; unscheduled?: boolean; timed?: boolean; summary?: string; kickoff?: string; instructions?: string; sources?: unknown; cron?: string; once?: string; check?: unknown; look?: unknown; disclose?: unknown; writes_for?: unknown; browse?: unknown; tools?: string[]; recipe?: unknown }
 
+/** What Coach reads where a new taf's agent has a taf already, from before this conversation. */
+const madeBefore = (made: Taf): string => `${made.name} was set up before this conversation, so a new taf's result can't change it: show it as an improvement (taf.improves: "${made.id}"), with its new hour in it when that changes (taf.once or taf.cron). Its check, or more than one timetable, changes with taf_dial, whose answer names the card to show: the owner's yes on it installs it. Tell the owner that either holds only once that version is live.`;
+
+const ANOTHER_AGENT = "the taf on this approval names another agent than its draft's";
+
+/** What a result says of its new taf, as makeTaf takes it. */
+const resultBody = (taf: NewTaf): Record<string, unknown> => ({
+  name: taf.name, from_setup: true, draft_id: taf.draft,
+  // A hand-off the result names is held to the one the owner approved with this draft (handsOffAt).
+  ...(Array.isArray((taf as { hands_off?: unknown }).hands_off) ? { hands_off: (taf as { hands_off: unknown[] }).hands_off } : {}), ...(taf.unscheduled ? { unscheduled: true } : {}), ...(taf.timed === true ? { timed: true } : {}),
+  ...(typeof taf.job === "string" ? { job: taf.job } : {}),
+  ...(typeof taf.summary === "string" ? { summary: taf.summary } : {}),
+  ...(typeof taf.owner_lang === "string" ? { owner_lang: taf.owner_lang } : {}),
+  ...(typeof taf.kickoff === "string" ? { kickoff: taf.kickoff } : {}),
+  ...(typeof taf.instructions === "string" ? { instructions: taf.instructions } : {}),
+  ...(taf.sources !== undefined ? { sources: taf.sources } : {}),
+  ...(typeof taf.cron === "string" ? { cron: taf.cron } : {}),
+  ...(typeof taf.once === "string" ? { once: taf.once } : {}),
+  ...(taf.check !== undefined ? { check: taf.check } : {}),
+  ...(taf.look !== undefined ? { look: taf.look } : {}),
+  ...(Array.isArray(taf.disclose) ? { disclose: taf.disclose } : {}),
+  ...(typeof taf.writes_for === "string" ? { writes_for: taf.writes_for } : {}),
+  ...(taf.browse !== undefined ? { browse: taf.browse } : {}),
+  ...(taf.tools ? { tools: taf.tools } : {}),
+  // The recipe Coach built it from, when the result names one: kept for its estimate.
+  ...(typeof taf.recipe === "string" ? { recipe: taf.recipe } : {}),
+});
+
+/**
+ * Why a whole card can't be made as it's written, everything at once: read before anybody is shown it, so that Coach mends it
+ * and its person never says yes to one that comes to nothing. Undefined where nothing stands in its way.
+ */
+async function wholeCardFaults(me: KIFFIdentity, coach: string, c: ThreadComponent, card: WholeCard, draft: string, agent: string, deps: Deps): Promise<string | undefined> {
+  const [r, { events }, tafs] = await Promise.all([deps.agents.getRun(me.tenantID, coach, c.run), deps.agents.session(me.tenantID, c.session), deps.tafs.list(me.tenantID)]);
+  const made = tafs.find((t) => t.kiffAgent && t.kiffAgent === agent && !t.removing);
+  if (made) return Date.parse(made.created) >= Date.parse(r.created) ? undefined : madeBefore(made);
+  const taf = { ...tafOnCard(card, draft), agent };
+  const faults = [card.taf.agent !== undefined && card.taf.agent !== agent ? ANOTHER_AGENT : undefined, checkMisfitSeen(events, card.taf.check)].filter((f): f is string => !!f);
+  const zone = await keptPersonZone(me.tenantID, r.requester?.id ?? me.subject, deps, c.session);
+  const undisclosed = await sendingCheck(me.tenantID, agent, taf.tools, Array.isArray(taf.disclose) ? taf.disclose : [], deps);
+  if (undisclosed?.words === NOTE_UNREAD) throw new Error("what its tools send outside couldn't be read");
+  if (undisclosed) faults.push(undisclosed.words);
+  try {
+    await makeTaf(resultBody(taf), { ...me, ...(zone ? { timeZone: zone } : {}) }, deps, undefined, undefined, undefined, undefined, r.id, faults);
+  } catch (err) {
+    if (!(err instanceof HTTPError && err.status < 500)) throw err;
+    faults.push(err.message);
+  }
+  return faults.length ? [...new Set(faults)].join(". ") : undefined;
+}
+
 async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, tafs: Taf[], deps: Deps): Promise<ResultOutcome> {
   // Made already, by an app from before this or an earlier try: the same taf, never a second.
   const made = tafs.find((t) => t.kiffAgent && t.kiffAgent === taf.agent && !t.removing);
@@ -20315,7 +20399,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
   // Only a taf made at or after this run's start is its own; one whose time can't be read is treated as made before.
   const madeAt = made ? Date.parse(made.created) : NaN;
   if (made && !(madeAt >= Date.parse(r.created))) {
-    return sentBack(r.id, "made_before", `${made.name} was set up before this conversation, so a new taf's result can't change it: show it as an improvement (taf.improves: "${made.id}"), with its new hour in it when that changes (taf.once or taf.cron). Its check, or more than one timetable, changes with taf_dial, whose answer names the card to show: the owner's yes on it installs it. Tell the owner that either holds only once that version is live.`);
+    return sentBack(r.id, "made_before", madeBefore(made));
   }
   if (made) return madeOutcome(made);
   // A tool its connections say sends outside the company is named in disclose (gap 14), whatever Coach remembered.
@@ -20341,27 +20425,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
     const reads = (taf.check as { tool?: unknown } | undefined)?.tool ?? lookOf(taf.look)?.tool;
     const first = typeof reads === "string" ? reads : "";
     const each = first ? await eachCallIn(me, r.session, first, typeof taf.agent === "string" ? taf.agent : "", deps) ?? "free" : "free";
-    const out = await makeTaf({
-      name: taf.name, from_setup: true, draft_id: taf.draft,
-      // A hand-off the result names is held to the one the owner approved with this draft (handsOffAt).
-      ...(Array.isArray((taf as { hands_off?: unknown }).hands_off) ? { hands_off: (taf as { hands_off: unknown[] }).hands_off } : {}), ...(taf.unscheduled ? { unscheduled: true } : {}), ...(taf.timed === true ? { timed: true } : {}),
-      ...(typeof taf.job === "string" ? { job: taf.job } : {}),
-      ...(typeof taf.summary === "string" ? { summary: taf.summary } : {}),
-      ...(typeof taf.owner_lang === "string" ? { owner_lang: taf.owner_lang } : {}),
-      ...(typeof taf.kickoff === "string" ? { kickoff: taf.kickoff } : {}),
-      ...(typeof taf.instructions === "string" ? { instructions: taf.instructions } : {}),
-      ...(taf.sources !== undefined ? { sources: taf.sources } : {}),
-      ...(typeof taf.cron === "string" ? { cron: taf.cron } : {}),
-      ...(typeof taf.once === "string" ? { once: taf.once } : {}),
-      ...(taf.check !== undefined ? { check: taf.check } : {}),
-      ...(taf.look !== undefined ? { look: taf.look } : {}),
-      ...(Array.isArray(taf.disclose) ? { disclose: taf.disclose } : {}),
-      ...(typeof taf.writes_for === "string" ? { writes_for: taf.writes_for } : {}),
-      ...(taf.browse !== undefined ? { browse: taf.browse } : {}),
-      ...(taf.tools ? { tools: taf.tools } : {}),
-      // The recipe Coach built it from, when the result names one: kept for its estimate.
-      ...(typeof taf.recipe === "string" ? { recipe: taf.recipe } : {}),
-    }, me, deps, undefined, undefined, words, each, r.id);
+    const out = await makeTaf(resultBody(taf), me, deps, undefined, undefined, words, each, r.id);
     const id = (out.taf as { id: string }).id;
     if (each !== "free" && out.outcome !== "failed_check") await keepFirstLook(tenant, id, "none", deps);
     // The answer to a result carries only the taf's id, so a first check that couldn't read reaches Coach as a line

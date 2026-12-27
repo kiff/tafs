@@ -7203,6 +7203,67 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
     expect(cardTimeOf(await j.w.coach.get(approvedHandsOffKey("t_acme", "drf_items")))).toEqual(HOUR);
   });
 
+  describe("and holds its taf whole", () => {
+    const TAF = { name: "Cleaning", kickoff: "Remind the team to clean the machine.", timed: true };
+    const WHOLE = { cron: "0 9 * * 1-5", taf: TAF, tools: [] as string[] };
+    const card = async (j: Awaited<ReturnType<typeof setup>>) => (await j.read()).body.components.at(-1);
+
+    it("is drawn with its yes once its taf is known to be one that can be made, checked once", async () => {
+      const j = await setup(WHOLE);
+      let runs = 0;
+      const getRun = j.w.agents.api.getRun.bind(j.w.agents.api);
+      j.w.agents.api.getRun = async (...a) => { runs++; return getRun(...a); };
+      expect((await card(j)).component).toMatchObject({ draft_version: "v1", signs: { card: true } });
+      const once = runs;
+      expect((await card(j)).component).toMatchObject({ draft_version: "v1", signs: { card: true } });
+      expect(runs - once).toBeLessThan(once);
+      expect(j.w.told()).toBeUndefined();
+    });
+
+    it("goes back to Coach before anybody can say yes, with everything that's wrong at once", async () => {
+      const j = await setup({ ...WHOLE, taf: { ...TAF, kickoff: "", sources: [{ kind: "sheet", name: "Rota" }], check: { tool: "x" } } });
+      const c = await card(j);
+      expect(c.component.signs).toBeUndefined();
+      expect(c.answer).toMatchObject({ state: "answered", answer: "asked again" });
+      const told = String(j.w.told()?.answer);
+      expect(told.startsWith("failed: Fix this and show the approval again, with a new draft: ")).toBe(true);
+      expect(told).toMatch(/kickoff/);
+      expect(told).toMatch(/sources|source/);
+      expect(told).toMatch(/leave check out/);
+      await card(j);
+      expect(j.answers()).toBe(1);
+      expect(await j.yes()).toEqual(TAKEN);
+    });
+
+    it("goes back where its taf names another agent than its draft's, or one that has a taf from before", async () => {
+      const other = await setup({ ...WHOLE, taf: { ...TAF, agent: "refunds-x" } });
+      await card(other);
+      expect(other.w.told()?.answer).toMatch(/another agent/);
+      const before = await setup(WHOLE);
+      before.w.tafs.held.set("t_acme#taf-c1ea0000000000000000", { id: "taf-c1ea0000000000000000", name: "Cleaner", job: "custom", kiffAgent: "cleaning-x", nameClaim: "x", created: "2026-10-01T09:00:00Z" });
+      await card(before);
+      expect(before.w.told()?.answer).toMatch(/Cleaner was set up before this conversation/);
+    });
+
+    it("waits out of the chat while its check can't be read, for two minutes, and Coach isn't told of a fault", async () => {
+      const j = await setup(WHOLE);
+      j.w.agents.api.getRun = async () => { throw new AgentsError(502, "down"); };
+      expect((await j.read()).body.components).toEqual([]);
+      j.later(2 * 60_000);
+      expect((await card(j)).component).toMatchObject({ draft_version: "v1" });
+      expect(j.w.told()).toBeUndefined();
+    });
+
+    it("takes no yes on a screen until it's kept where the card stands", async () => {
+      const j = await setup(WHOLE);
+      const putAt = j.w.coach.putAt.bind(j.w.coach);
+      j.w.coach.putAt = async (key, ...rest) => { if (key.includes("#approved-card#")) throw new Error("down"); return putAt(key, ...rest); };
+      expect((await card(j)).component.signs).toBeUndefined();
+      j.w.coach.putAt = putAt;
+      expect((await card(j)).component).toMatchObject({ signs: { card: true } });
+    });
+  });
+
   it("is told again where Coach couldn't be reached, and then answers it", async () => {
     const j = await setup();
     await j.read();
