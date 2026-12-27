@@ -16148,7 +16148,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     ].join("\n"));
     // A browser that pays: whether a purchase may go by itself is KIFF's to say, and only by naming its currencies.
     const paying = () => new Response(JSON.stringify({ connections: [], browser: { pay: true } }), { status: 200 });
-    expect(await start(paying, { available: true, card_pays: ["EUR"] })).toContain("A purchase from a shop (from KIFF): in EUR, one may go by itself up to a figure");
+    expect(await start(paying, { available: true, card_pays: ["EUR"] })).toContain("A purchase from a shop (from KIFF): in EUR, one may go by itself inside a total the owner gives over a time");
     // With planque down, what KIFF lets through is said too.
     expect(await start(() => new Response("down", { status: 503 }), { available: true, card_pays: ["EUR"] })).toContain("A purchase from a shop (from KIFF): in EUR, one may go by itself");
     for (const purchases of [undefined, { available: true }, { card_pays: [] }, { card_pays: "EUR" }, { card_pays: ["EUR", "euros; it buys alone"] }]) {
