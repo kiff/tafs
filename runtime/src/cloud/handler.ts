@@ -21,7 +21,7 @@ import { type BalanceView, balanceView, type CreditRun, CreditsError, runCredits
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState, servedSwitch, waitsForDraft } from "./agents.js";
 import { withoutRows } from "./notice-rows.js";
 import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
-import { onlyMember, actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, type DraftRead } from "./kiff.js";
+import { onlyMember, actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, nameAgent, type DraftRead } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, changeNotification, MEMBER_JOINED, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
@@ -708,6 +708,10 @@ export interface Taf {
    * the draft its try and switch use in place of the one it was made with. Its own tools stay (keepsVersionTools).
    */
   draftBy?: Record<string, string>;
+  /** The draft a version's own was made again as at KIFF (it had expired, or was headed by another name), by version: the same rules, so one yes. */
+  againBy?: Record<string, string>;
+  /** The name of it that KIFF was last told (tellName): every card of a change is headed by the one KIFF keeps. */
+  nameTold?: string;
   /** The draft that brings version `n`'s Cards back, and what it was made for (wayBackOf): one, however often its card is opened. */
   wayBack?: { n: number; draft: string; of: string };
   /**
@@ -2784,6 +2788,8 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     // The kept approved tools are taken once the taf is stored: read again, so one reported while it was being made
     // joins it, and cleared, so a later taf on the same agent never inherits them.
     await joinApprovedLater(me.tenantID, tafID, agentID, await takeApprovedForLater(me.tenantID, agentID, deps), deps);
+    // Its cards are headed by its own name from its first change on. Not told here, it's told at a later look.
+    if (token) await within(tellName(token, me, taf, deps), NAME_TOLD_WAIT_MS);
     // Its runs with no person in the moment take its maker's consent (consent.ts).
     await recordMaker(deps.coach, me.tenantID, taf.id, me.subject, deps.now?.() ?? new Date());
     await tellChange(me.tenantID, "taf", tafID, deps);
@@ -4085,9 +4091,9 @@ async function sayWhatItCameTo(event: HTTPEvent, status: number, deps: Deps): Pr
  * mode for. Refused before anything is read or begun (403, `view_only`, in the person's words). What its person approved
  * on their phone is the one thing such a session finishes (finishesTheirYes).
  */
-function approvingSession(event: HTTPEvent, me: KIFFIdentity, route: string): void {
+function approvingSession(event: HTTPEvent, me: KIFFIdentity, route: string, why?: string): void {
   if (approves(me)) return;
-  console.log(JSON.stringify({ event: "view_only_refused", route }));
+  console.log(JSON.stringify({ event: "view_only_refused", route, ...(why ? { why } : {}) }));
   throw new HTTPError(403, wordsIn(langOf(event)).approval_sign_view_only, { code: "view_only" });
 }
 
@@ -4098,23 +4104,26 @@ const approves = (me: KIFFIdentity): boolean => APPROVING_MODES.has(me.approvalM
 const YES_LIVES_MS = 24 * 3600_000;
 
 /**
- * Whether KIFF has this very person's yes on `draft`: confirmed by them, for this taf, within a draft's life. KIFF's
- * confirmed draft is the yes, and the session is only who carries it home.
+ * Why this very person's yes isn't on `draft` in KIFF, as a code for the log: confirmed by them, for this taf, within a
+ * draft's life, or undefined where it is. KIFF's confirmed draft is the yes, and the session is only who carries it home.
  */
-async function theirYesOn(event: HTTPEvent, me: KIFFIdentity, taf: Taf, draft: string, deps: Deps): Promise<boolean> {
+async function whyNotTheirYes(event: HTTPEvent, me: KIFFIdentity, taf: Taf, draft: string, deps: Deps): Promise<string | undefined> {
   const now = (deps.now ?? (() => new Date()))();
   const d = await draftInfo(bearer(event), draft, deps.fetch, deps.kiffBase, now);
-  if (!d || d.agent !== taf.kiffAgent || !issued(d.status) || !d.confirmedBy || d.confirmedBy !== me.subject) return false;
+  if (!d || d.agent !== taf.kiffAgent) return "no_such_draft";
+  if (!issued(d.status)) return "not_confirmed";
+  if (!d.confirmedBy || d.confirmedBy !== me.subject) return "another_person";
   // A minute for two clocks. A yes with no time on it isn't carried.
   const age = now.getTime() - Date.parse(d.confirmedAt ?? "");
-  return age >= -60_000 && age <= YES_LIVES_MS;
+  return age >= -60_000 && age <= YES_LIVES_MS ? undefined : "too_old";
 }
 
 /** A session that doesn't approve finishes what its person approved on their phone, and brings nothing of its own to it. */
 async function finishesTheirYes(event: HTTPEvent, me: KIFFIdentity, route: string, taf: Taf, draft: string | undefined, deps: Deps): Promise<void> {
   const body = parseBody(event);
   const plain = body.check === undefined && body.door === undefined && body.redraft !== true && !kiffAskOf(event) && event.headers?.[CONFIRM_SIGNATURE] === undefined;
-  if (!draft || !plain || !(await theirYesOn(event, me, taf, draft, deps))) return approvingSession(event, me, route);
+  const why = !draft ? "not_this_versions" : !plain ? "brings_its_own" : await whyNotTheirYes(event, me, taf, draft, deps);
+  if (why) return approvingSession(event, me, route, why);
   console.log(JSON.stringify({ event: "yes_carried_home", route, taf: taf.id }));
 }
 
@@ -7816,9 +7825,8 @@ async function declineOf(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf: Ta
     await agentsCall(() => deps.agents.endTrial(me.tenantID, taf.id, "back", counts));
   }
   // Its draft at KIFF first, the version turned down before the older ones: a no that KIFF doesn't take marks nothing.
-  for (const k of [...ends]) {
-    const draft = versionDraft(taf, of(k)!);
-    if (!draft) continue;
+  // One made again is withdrawn with the first, whose card may still be in a chat.
+  for (const { k, draft } of ends.flatMap((k) => draftsWaiting(taf, of(k)!).map((draft) => ({ k, draft })))) {
     if (!withdraw) throw new HTTPError(409, `version ${k} has a Card waiting at KIFF: its person declines it on its card`, { code: "decline_on_its_card" });
     const out = await withdraw(draft).catch((err) => {
       if (err instanceof KIFFError && (err.status === 401 || err.status === 403)) return approvalFailure(err);
@@ -9956,6 +9964,7 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
   if (sub === "decline") return declineVersion(event, me, taf, n, deps);
   // A yes to a version its person turned down: refused, whichever way it comes.
   if (isDeclined(taf, n) && ["trial", "try", "ready", "switch", "live"].includes(sub ?? "")) throw declinedAlready(event, n);
+  await firstDraftAnswered(event, me, taf, version, deps);
   if (sub === "trial" || sub === "try") triesOwnWords(event, me, taf, n);
   if (sub === "trial") {
     await requireAIConsent(event, me, deps);
@@ -9992,7 +10001,6 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     return { draft, ...checkMovedOf(plan) };
   }
   if (sub === "ready") {
-    approvingSession(event, me, "ready");
     return readyForItsYes(event, me, taf, version, deps);
   }
   if (sub === "switch") {
@@ -10021,7 +10029,8 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     const asked = kiffAskOf(event) !== "";
     if (sw && sw.n === n && !again && !(asked && !waitsForDraft(sw))) {
       const waits = waitsForDraft(sw);
-      if (waits) await draftReady(event, me, taf, n, waits, deps);
+      const ready = waits && await draftReady(event, me, taf, n, waits, deps);
+      if (ready && ready !== waits) return { switching: await agentsCall(() => deps.agents.replaceSwitchDraft(me.tenantID, taf.id, n, ready)), ...(await movedFor(ready)) };
       return { switching: servedSwitch(sw), ...(await movedFor(waits)) };
     }
     // The version it leaves keeps the Cards it ran under, for going back to it.
@@ -10316,6 +10325,7 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     const running = listed.some((v) => v.n === open.n && v.live);
     if (!approves(me)) {
       const tried = listed.find((v) => v.n === open.n);
+      if (tried) await firstDraftAnswered(event, me, taf, tried, deps);
       await finishesTheirYes(event, me, "trial_install", taf, tried && triedUnder(taf, tried, open.draft), deps);
     }
     if (!running) await shownPairHolds(event, me, taf, open.n, listed, deps);
@@ -10525,15 +10535,8 @@ async function trialDraftFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, versi
     if (cardless) return null;
     throw new HTTPError(409, "this taf has no Cards to try a version under", { code: "no_cards", words: w.version_no_cards_to_try(version.n) });
   }
-  try {
-    const made = await restoreDraft(bearer(event), taf.kiffAgent, cards, `${taf.name}, trying version ${version.n}`, deps.fetch, deps.kiffBase);
-    // Kept as this version's, so its yes is known for one to it when the try is installed.
-    await keepWayBack(me, taf, { n: version.n, draft: made, of: wayBackOf(version, cards) }, deps);
-    return made;
-  } catch (err) {
-    if (err instanceof KIFFError && (err.status === 404 || err.status === 409)) throw cardNotPrepared(w, version.n, err);
-    throw err;
-  }
+  // Kept as this version's, so its yes is known for one to it when the try is installed.
+  return wayBackDraft(event, me, taf, version.n, cards, `${taf.name}, trying version ${version.n}`, wayBackOf(version, cards), deps);
 }
 
 /**
@@ -12239,9 +12242,15 @@ function cardsKey(cards: CardRevision[]): string {
  *   (going back), a draft that restores those revisions;
  * - none when the Cards in force are the ones it runs under.
  */
-/** The draft a version's try and switch use: its re-pointed one (draftBy), else the one it was made with. */
+/** The draft a version's try and switch use: its re-pointed one (draftBy), else the one it was made with, as it was last made again. */
 function versionDraft(taf: Taf, version: AgentVersion): string | undefined {
-  return taf.draftBy?.[String(version.n)] ?? version.draft;
+  return taf.againBy?.[String(version.n)] ?? taf.draftBy?.[String(version.n)] ?? version.draft;
+}
+
+/** Each draft of a version that a yes may still be given to: the first, and the one made again. */
+function draftsWaiting(taf: Taf, version: AgentVersion): string[] {
+  const all = [taf.draftBy?.[String(version.n)] ?? version.draft, taf.againBy?.[String(version.n)]];
+  return [...new Set(all.filter((id): id is string => !!id))];
 }
 
 /**
@@ -12333,15 +12342,27 @@ async function keepsVersionTools(event: HTTPEvent, taf: Taf, version: AgentVersi
  * nothing begun, where nobody can say it: another person's session, a version from before it was kept, other rules than
  * the draft's. Never finished as if all of them were theirs.
  */
-async function draftReady(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, draftID: string, deps: Deps, read?: DraftRead): Promise<string> {
+async function draftReady(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, draftID: string, deps: Deps, read?: DraftRead, again = false): Promise<string> {
   const now = (deps.now ?? (() => new Date()))();
   const draft = read ?? await draftInfo(bearer(event), draftID, deps.fetch, deps.kiffBase, now);
-  if (draft?.status !== "draft" || !draft.made?.missing.length) return draftID;
-  const why = whyNotTheirs(me, taf, n, draft);
+  if (draft?.status !== "draft") return draftID;
+  const heading = headingOf(taf, n, draft);
+  const whole = !draft.made?.missing.length;
+  if (heading === "own" && whole) return draftID;
+  const why = draft.made ? whyNotTheirs(me, taf, n, draft) : undefined;
   if (why) {
     console.log(JSON.stringify({ event: "version_card_unfinished", taf: taf.id, n, why }));
     throw notTheirsToSay(event, n, why);
   }
+  if (heading !== "own") {
+    // Made again once KIFF has the name, for KIFF heads a draft as it's made. One that still names another isn't drawn. Nor is
+    // one that names none, for a computer: its phone draws the card alone, where the phone's own page of the taf names it.
+    if (!again && await tellName(bearer(event), me, taf, deps)) return draftAgain(event, me, taf, n, draft.replacedBy ?? draftID, deps);
+    if (heading === "another") throw namesAnother(event, taf, n);
+    if (!approves(me)) throw namesNone(event, taf, n);
+  }
+  // Only a session that approves says whose idea each rule was. Any other hands the draft back as it stands.
+  if (whole || !approves(me)) return draftID;
   const { by: _by, ...given } = taf.agreedBy![String(n)]!;
   const { draft: done } = await draftFinished(draft, draft.replacedBy ?? draftID, given, checkContext(event, me, deps));
   if (!done.made?.missing.length) return draftID;
@@ -12451,8 +12472,9 @@ async function readyForItsYes(event: HTTPEvent, me: KIFFIdentity, taf: Taf, vers
 
 /** Why one signature can't take a version and this draft together, or undefined when it can: then the Card's yes comes after. */
 async function whyNotTogether(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, id: string, draft: DraftRead, deps: Deps):
-  Promise<"draft_not_open" | "draft_unfinished" | "connects_app" | "door_to_make" | "check_moves" | undefined> {
+  Promise<"draft_not_open" | "names_another" | "draft_unfinished" | "connects_app" | "door_to_make" | "check_moves" | undefined> {
   if (draft.status !== "draft" || !draft.version || draft.agent !== taf.kiffAgent) return "draft_not_open";
+  if (headingOf(taf, n, draft) === "another") return "names_another";
   if (draft.made?.missing.length) return "draft_unfinished";
   // KIFF signs a connection with a confirm of its own.
   if (draft.job) return "connects_app";
@@ -12573,16 +12595,22 @@ function wayBackOf(version: AgentVersion, now: CardRevision[]): string {
 
 /** Keeps a way back's draft with the taf, so the next look at its card reads the same one. One that isn't kept is made again. */
 async function keepWayBack(me: KIFFIdentity, taf: Taf, wayBack: NonNullable<Taf["wayBack"]>, deps: Deps): Promise<void> {
+  await keepOnTaf(me, taf, () => ({ wayBack }), `way back, ${taf.id} v${wayBack.n}:`, deps);
+}
+
+/** Keeps a few fields on the taf's record as it is now, and on the one read here. What isn't kept is said in the log and done again. */
+async function keepOnTaf(me: KIFFIdentity, taf: Taf, change: (cur: Taf) => Partial<Taf>, note: string, deps: Deps): Promise<void> {
   try {
     for (let attempt = 0; attempt < 2; attempt++) {
       const cur = await deps.tafs.get(me.tenantID, taf.id);
       if (!cur) return;
-      if (!await deps.tafs.putIf(me.tenantID, { ...cur, wayBack }, cur)) continue;
-      taf.wayBack = wayBack;
+      const kept = change(cur);
+      if (!await deps.tafs.putIf(me.tenantID, { ...cur, ...kept }, cur)) continue;
+      Object.assign(taf, kept);
       return;
     }
   } catch (err) {
-    console.error(`way back, ${taf.id} v${wayBack.n}:`, errorKind(err));
+    console.error(note, errorKind(err));
   }
 }
 
@@ -12590,12 +12618,6 @@ async function draftFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, version: A
   const token = bearer(event);
   const now = (deps.now ?? (() => new Date()))();
   const w = wordsIn(langOf(event));
-  const kiffCall = async <T>(work: () => Promise<T>): Promise<T> => {
-    try { return await work(); } catch (err) {
-      if (err instanceof KIFFError && (err.status === 404 || err.status === 409)) throw cardNotPrepared(w, version.n, err);
-      throw err;
-    }
-  };
   const own = versionDraft(taf, version);
   if (own) {
     const d = await draftInfo(token, own, deps.fetch, deps.kiffBase, now);
@@ -12606,7 +12628,7 @@ async function draftFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, version: A
     if (d.agent && d.agent !== taf.kiffAgent) throw new HTTPError(409, "that draft isn't this taf's");
     if (!issued(d.status)) {
       if (d.status === "draft" && !again) return draftReady(event, me, taf, version.n, own, deps, d);
-      return draftReady(event, me, taf, version.n, await kiffCall(() => redraft(token, own, deps.fetch, deps.kiffBase)), deps);
+      return draftAgain(event, me, taf, version.n, own, deps);
     }
     // Issued: it says how the version first went live. Going back to it is
     // then as for any version: by the Cards it recorded.
@@ -12618,11 +12640,112 @@ async function draftFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, version: A
   const kept = again ? undefined : taf.wayBack;
   if (kept && kept.n === version.n && kept.of === of) {
     const d = await draftInfo(token, kept.draft, deps.fetch, deps.kiffBase, now);
-    if (d?.status === "draft" && d.agent === taf.kiffAgent) return d.replacedBy ?? kept.draft;
+    if (d?.status === "draft" && d.agent === taf.kiffAgent) return draftReady(event, me, taf, version.n, d.replacedBy ?? kept.draft, deps, d);
   }
-  const made = await kiffCall(() => restoreDraft(token, taf.kiffAgent, version.cards!, `${taf.name}, version ${version.n}`, deps.fetch, deps.kiffBase));
-  await keepWayBack(me, taf, { n: version.n, draft: made, of }, deps);
-  return made;
+  return wayBackDraft(event, me, taf, version.n, version.cards, `${taf.name}, version ${version.n}`, of, deps);
+}
+
+/** What KIFF answers when it can't make a version's Card, in words: one it can't make isn't a server that's down. */
+async function preparedByKIFF<T>(event: HTTPEvent, n: number, work: () => Promise<T>): Promise<T> {
+  try { return await work(); } catch (err) {
+    if (err instanceof KIFFError && (err.status === 404 || err.status === 409)) throw cardNotPrepared(wordsIn(langOf(event)), n, err);
+    throw err;
+  }
+}
+
+/** A draft that brings these Cards back, made once and kept (wayBack). KIFF is told the taf's name first, for it heads the draft as it's made. */
+async function wayBackDraft(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, cards: CardRevision[], label: string, of: string, deps: Deps): Promise<string> {
+  const told = await tellName(bearer(event), me, taf, deps);
+  const made = await preparedByKIFF(event, n, () => restoreDraft(bearer(event), taf.kiffAgent, cards, label, deps.fetch, deps.kiffBase));
+  await keepWayBack(me, taf, { n, draft: made, of }, deps);
+  return told ? made : draftReady(event, me, taf, n, made, deps, undefined, true);
+}
+
+/** A version's draft made again at KIFF, on the same rules, and kept in its place, so its next look and its yes are over this one. */
+async function draftAgain(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, draft: string, deps: Deps): Promise<string> {
+  await tellName(bearer(event), me, taf, deps);
+  const made = await preparedByKIFF(event, n, () => redraft(bearer(event), draft, deps.fetch, deps.kiffBase));
+  const back = taf.wayBack;
+  if (back?.n === n && back.draft === draft) await keepWayBack(me, taf, { ...back, draft: made }, deps);
+  else await keepOnTaf(me, taf, (cur) => ({ againBy: { ...cur.againBy, [String(n)]: made } }), `draft again, ${taf.id} v${n}:`, deps);
+  return draftReady(event, me, taf, n, made, deps, undefined, true);
+}
+
+/**
+ * A version whose draft was made again may still have the first one's card in a chat, and its person answers there. That
+ * answer is the version's: a yes installs it under the first, and a no leaves it with no draft to say yes to. One made
+ * again that has its own yes stands, for a no undoes nobody's yes.
+ */
+async function firstDraftAnswered(event: HTTPEvent, me: KIFFIdentity, taf: Taf, version: AgentVersion, deps: Deps): Promise<void> {
+  const key = String(version.n), again = taf.againBy?.[key], [first] = draftsWaiting(taf, version);
+  if (!again || !first || first === again || version.live || version.cards?.length) return;
+  const now = (deps.now ?? (() => new Date()))();
+  const [theirs, made] = await Promise.all([first, again].map((id) => draftInfo(bearer(event), id, deps.fetch, deps.kiffBase, now)));
+  if (issued(made?.status) || !(issued(theirs?.status) || theirs?.status === "discarded")) return;
+  await keepOnTaf(me, taf, (cur) => ({ againBy: Object.fromEntries(Object.entries(cur.againBy ?? {}).filter(([k]) => k !== key)) }), `first draft answered, ${taf.id} v${key}:`, deps);
+}
+
+/**
+ * Whose name a waiting draft's card is headed by: the one its person knows this taf by (or what a way back is asked with),
+ * another's, or none, which KIFF draws as "The taf's Card".
+ */
+function headingOf(taf: Taf, n: number, draft: DraftRead): "own" | "another" | "none" {
+  const flat = (words: string) => words.replace(/\s+/g, " ").trim();
+  const label = flat(draft.label ?? "");
+  if (!label) return "none";
+  return [taf.name, `${taf.name}, version ${n}`, `${taf.name}, trying version ${n}`].some((own) => flat(own) === label) ? "own" : "another";
+}
+
+/** A computer calls no phone to a card that doesn't say which taf it's for: its person approves it on that taf's own page there. */
+function namesNone(event: HTTPEvent, taf: Taf, n: number): HTTPError {
+  console.log(JSON.stringify({ event: "version_card_names_none", taf: taf.id, n }));
+  return new HTTPError(409, `version ${n}'s Card doesn't say which taf it's for yet: approve it in tafs on the phone`, { code: "card_names_none", words: wordsIn(langOf(event)).approval_on_phone });
+}
+
+/** A card headed by another name isn't drawn, and nothing begins. It's no fault of the person's: the next try tells KIFF again. */
+function namesAnother(event: HTTPEvent, taf: Taf, n: number): HTTPError {
+  console.log(JSON.stringify({ event: "version_card_names_another", taf: taf.id, n }));
+  return new HTTPError(503, `version ${n}'s Card isn't headed by this taf's name yet: try again`, { code: "card_names_another", words: wordsIn(langOf(event)).cards_unread });
+}
+
+/**
+ * KIFF heads every card of a change by the name it keeps for the taf, so it's told the one its person knows the taf by, once
+ * for each name. Whether KIFF has it now: false where it can't be told, and then it's told at a later look.
+ */
+async function tellName(token: string, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<boolean> {
+  const name = taf.name;
+  if (taf.nameTold === name) return true;
+  if (!approves(me) || !taf.kiffAgent || taf.job === SETUP_JOB) return false;
+  try {
+    await nameAgent(token, taf.kiffAgent, name, deps.fetch, deps.kiffBase);
+  } catch (err) {
+    console.error(`name told, ${taf.id}:`, errorKind(err));
+    return false;
+  }
+  await keepOnTaf(me, taf, () => ({ nameTold: name }), `name kept as told, ${taf.id}:`, deps);
+  return true;
+}
+
+/** How many names one look at Home tells KIFF, and how long after one that failed it's tried again from there. */
+const NAMES_A_LOOK = 5;
+const NAME_TOLD_WAIT_MS = 1500;
+const HOME_NAMES_MS = 300;
+const NAME_TOLD_AGAIN_MS = 3600_000;
+const namesFailed = new WeakMap<object, Map<string, number>>();
+
+/** The names KIFF hasn't been told yet, a few at each look at Home: once for each taf and name, so soon there are none. */
+async function tellNames(token: string, me: KIFFIdentity, tafs: Taf[], deps: Deps): Promise<void> {
+  // One that can't tell a name hasn't failed to: its look leaves the next one's telling alone.
+  if (!approves(me)) return;
+  const now = nowOf(deps).getTime();
+  const failed = namesFailed.get(deps.tafs) ?? new Map<string, number>();
+  namesFailed.set(deps.tafs, failed);
+  const key = (t: Taf) => `${me.tenantID}#${t.id}`;
+  const untold = tafs.filter((t) => t.nameTold !== t.name && now - (failed.get(key(t)) ?? -Infinity) >= NAME_TOLD_AGAIN_MS).slice(0, NAMES_A_LOOK);
+  await Promise.all(untold.map(async (t) => {
+    if (await tellName(token, me, t, deps)) failed.delete(key(t));
+    else failed.set(key(t), now);
+  }));
 }
 
 /**
@@ -12865,6 +12988,8 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
     // that fails leaves them out, never fails the chat.
     deps.agents.versions(me.tenantID, taf.id).catch(() => undefined),
     deps.agents.openedTrial(me.tenantID, taf.id).catch(() => undefined),
+    // KIFF heads the card of the change this chat makes by the name it keeps.
+    within(tellName(token, me, taf, deps), NAME_TOLD_WAIT_MS),
   ]);
   // When it runs, as kiff/agents holds it, so Coach never says from memory that a schedule isn't set up (or is).
   const schedule: ImproveInput["schedule"] = taf.unscheduled ? "chat" : taf.untimed ? "untimed"
@@ -15592,6 +15717,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // list's order, after the colours, which are still handed out oldest first so each taf keeps the one it started with.
   const tafs = all.filter((t) => listable(access, t.kiffAgent))
     .sort((a, b) => b.created.localeCompare(a.created) || b.id.localeCompare(a.id));
+  // Told beside the reads below, and never waited for past them.
+  const named = tellNames(bearer(event), me, tafs.filter((t) => me.capabilities.includes("cards.manage") && access.get(t.kiffAgent)?.manage), deps);
   // Where each taf's work stands (docs/reliability.md): one read of its recent runs, for its
   // last run and its work line. A read that fails leaves both out.
   const now = deps.now?.() ?? new Date();
@@ -15800,6 +15927,7 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   });
   // Home's first line, in tafs cloud's words: the apps draw it and count nothing themselves.
   const headline = headlineOf(listed, langOf(event));
+  await within(named, HOME_NAMES_MS);
   // The filter row's labels, with no taf labelled none: the apps then draw no row, and Home is as before.
   const labels = labelSet ? labelsView(labelSet, listed, labelsOf, langOf(event)) : [];
   return { tafs: withRelevance, headline, setting_up: settingUp, others, removing, limits,
@@ -19880,7 +20008,7 @@ async function repointVersion(tenant: string, taf: Taf, want: ImprovedTaf, agree
     // What was agreed for the draft it had says nothing of the new one, and a version withdrawn has no yes to come.
     const others = Object.fromEntries(Object.entries(cur.agreedBy ?? {}).filter(([k]) => Number(k) !== n && !withdraws.includes(Number(k))));
     const agreedBy = agreed ? withAgreed({ ...cur, agreedBy: others }, n, agreed) : cur.agreedBy && others;
-    const next = { ...cur, draftBy: { ...cur.draftBy, [String(n)]: draft }, agreedBy, ...(withdraws.length ? { withdrawn: [...new Set([...(cur.withdrawn ?? []), ...withdraws])] } : {}) };
+    const next = { ...cur, draftBy: { ...cur.draftBy, [String(n)]: draft }, againBy: cur.againBy && Object.fromEntries(Object.entries(cur.againBy).filter(([k]) => Number(k) !== n)), agreedBy, ...(withdraws.length ? { withdrawn: [...new Set([...(cur.withdrawn ?? []), ...withdraws])] } : {}) };
     written = await deps.tafs.putIf(tenant, next, cur);
   }
   if (agreed && !written) agreementNotKept(taf, n);
