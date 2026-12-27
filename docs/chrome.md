@@ -1183,6 +1183,10 @@ down when the act answers; only the sends stay fenced. An act that submits, or o
     `application/x-www-form-urlencoded`, whatever the form or its button says, since a GET always goes as a query. `fields`
     is each name it can send with how many of it, and never a value. A GET that can send no name says `{method, action}`.
     KIFF lowers a GET's submit from irreversible to a write (counted on the Card, never asked) only with this mark.
+    It has `search: true` beside them where the page itself says that the form is a search (page.js `searchForm`): the form
+    or a box around it is a search landmark (`role=search`, or the `search` element), or each field in it that a person
+    types in is of type `search`. A form with a field of several lines, or an editable box in it, never
+    is one, and no word on the page counts.
   - `{method, action}` for a `dialog`, which sends nothing.
   - `{host}` alone for every other form: the site it goes to, as a whole origin, and nothing else of it. The person who's asked
     is told that site. It's what a POST says, whatever its body; a form that holds a password, card, code, personal or file
@@ -1228,7 +1232,7 @@ down when the act answers; only the sends stay fenced. An act that submits, or o
   A step that says its form is held to it four times, and anything else answers `form_mismatch`:
   - **Before anything runs**, against the read (guard.js `mismatch`, the vector's `form_steps`). The step must be a click
     on a control that submits, or Enter. Its `form` must be the read's mark, key for key; a GET step may leave both `enctype` and
-    `fields` out. An empty `host` is never one a step can name.
+    `fields` out, or `search` alone, and never says `search` of a form whose mark doesn't. An empty `host` is never one a step can name.
   - **At the submit itself**, in the page, against what the read saw. A form that says its site alone has to go to that site
     still, whatever its fields hold by then. For a GET, at each read the page keeps, for each marked
     submit and only in the page, the entries it would send, built as the HTML standard builds a form's entry list but
