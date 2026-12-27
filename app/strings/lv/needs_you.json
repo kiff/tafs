@@ -47,6 +47,7 @@
   "needs_you.extra_room": "Papildu rezerve",
   "needs_you.extra_room_with": "Papildu rezerve ar {biometry}",
   "needs_you.get_alert_when_call_waits": "Saņem paziņojumu, kad izsaukums gaida tavu atbildi, pat ja tafs ir aizvērts.",
+  "needs_you.held_unnamed": "Šī aizturētā izsaukuma taf šeit vēl nav nosaukts vārdā, tāpēc to nevar apstiprināt. Tu joprojām vari to noraidīt.",
   "needs_you.held_unread": {
     "one": "Aizturētie izsaukumi, ko šeit nevar parādīt: {count}. Nekas aizturēts netiek izpildīts bez tava apstiprinājuma.",
     "other": "Aizturētie izsaukumi, ko šeit nevar parādīt: {count}. Nekas aizturēts netiek izpildīts bez tava apstiprinājuma.",

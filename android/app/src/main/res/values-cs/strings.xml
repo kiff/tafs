@@ -2249,6 +2249,7 @@
     <string name="needs_you_extra_room">Více prostoru</string>
     <string name="needs_you_extra_room_with">Více prostoru přes %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Dostávejte upozornění, když volání čeká na vaši odpověď, i když je tafs zavřený.</string>
+    <string name="needs_you_held_unnamed">Taf tohoto zadrženého volání tu zatím není uveden jménem, proto ho nelze schválit. Stále ho můžete odmítnout.</string>
     <plurals name="needs_you_held_unread">
         <item quantity="one">Zadržená volání, která tu nelze zobrazit: %1$s. Nic zadrženého neproběhne bez vašeho souhlasu.</item>
         <item quantity="few">Zadržená volání, která tu nelze zobrazit: %1$s. Nic zadrženého neproběhne bez vašeho souhlasu.</item>

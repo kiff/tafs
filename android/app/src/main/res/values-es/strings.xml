@@ -2107,6 +2107,7 @@
     <string name="needs_you_extra_room">Margen extra</string>
     <string name="needs_you_extra_room_with">Margen extra con %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Recibe una alerta cuando una llamada espere tu respuesta, aunque tafs esté cerrado.</string>
+    <string name="needs_you_held_unnamed">El taf de esta llamada retenida aún no tiene nombre aquí, así que no se puede aprobar. Aún puedes rechazarla.</string>
     <plurals name="needs_you_held_unread">
         <item quantity="one">Llamadas retenidas que no se pueden mostrar aquí: %1$s. Nada retenido sigue adelante sin tu aprobación.</item>
         <item quantity="other">Llamadas retenidas que no se pueden mostrar aquí: %1$s. Nada retenido sigue adelante sin tu aprobación.</item>

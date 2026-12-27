@@ -74,7 +74,7 @@ final class KIFFUnitsTests: XCTestCase {
 @MainActor
 final class KIFFAnswerTests: XCTestCase {
     private let heldJSON = """
-    {"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"refund-agent","action":"refund_order","entity_id":"ord_4502",
+    {"exceptions":[{"id":"ce_1","proposal_id":"p1","subject":"rae-k3f9","action":"refund_order","entity_id":"ord_4502",
       "status":"held","reason_text":"Over the Card's limit for one call","breaches":[{"mandate_id":"m1","outcome":"per_action_exceeded","quantity":"sum(amount_cents)","limit":15000}],
       "parameters":{"amount_cents":48000},"created_at":"2026-10-14T10:41:00Z","expires_at":"2099-10-14T10:51:00Z",
       "accounting_version":2}]}
@@ -97,7 +97,9 @@ final class KIFFAnswerTests: XCTestCase {
         let model = AppModel(signer: signer, kiff: client, clock: { fixed })
         model.kiffTenant = "t1"
         model.sessionHasKey = keyed
-        model.show(TafsCloud.Home(tafs: [], others: [], removing: []), try await client.heldCalls())
+        // Its taf is named here (Rae): a call whose taf isn't takes no yes (testAHeldCallWhoseTafIsntNamedTakesNoYes).
+        let home = try KIFFClient.decoder.decode(TafsCloud.Home.self, from: Data(HomeJSON.list([HomeJSON.rae]).utf8))
+        model.show(home, try await client.heldCalls())
         StubProtocol.sent = []
         return model
     }
@@ -147,6 +149,24 @@ final class KIFFAnswerTests: XCTestCase {
         let signature = try XCTUnwrap(body["signature"] as? [String: String])
         XCTAssertEqual(signature, ["signed_at": "2026-10-14T10:45:00Z", "value": "signature"])
         XCTAssertTrue(model.held.isEmpty)
+    }
+
+    /// A held call whose taf isn't named here ("A taf") takes no yes of any kind, from any caller, until the name is read: Approve
+    /// once, Extra room and a next step send nothing and sign nothing, and Refuse still goes.
+    func testAHeldCallWhoseTafIsntNamedTakesNoYes() async throws {
+        let signer = RecordingSigner()
+        let model = try await makeModel(verifies: true, signer: signer)
+        model.show(TafsCloud.Home(tafs: [], others: [], removing: []), try await model.kiff.heldCalls())
+        let call = try XCTUnwrap(model.held.first)
+        XCTAssertNil(model.holderName(call.tafID), "not named here")
+        for answer in [Answer.approveOnce, .extraRoom, .nextStep("return first")] {
+            await model.answer(call, with: answer)
+        }
+        XCTAssertEqual(answersSent, [], "no yes reaches KIFF")
+        XCTAssertEqual(signer.signed, [], "nor is one signed")
+        XCTAssertEqual(model.lastError, Words.NeedsYou.heldUnnamed)
+        await model.answer(call, with: .refuse)
+        XCTAssertEqual(answersSent, ["/v1/me/card-exceptions/ce_1/reject"], "Refuse goes")
     }
 
     func testApproveOnceSignsTheApproval() async throws {

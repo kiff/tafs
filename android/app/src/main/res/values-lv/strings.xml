@@ -2178,6 +2178,7 @@
     <string name="needs_you_extra_room">Papildu rezerve</string>
     <string name="needs_you_extra_room_with">Papildu rezerve ar %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Saņem paziņojumu, kad izsaukums gaida tavu atbildi, pat ja tafs ir aizvērts.</string>
+    <string name="needs_you_held_unnamed">Šī aizturētā izsaukuma taf šeit vēl nav nosaukts vārdā, tāpēc to nevar apstiprināt. Tu joprojām vari to noraidīt.</string>
     <plurals name="needs_you_held_unread">
         <item quantity="zero">Aizturētie izsaukumi, ko šeit nevar parādīt: %1$s. Nekas aizturēts netiek izpildīts bez tava apstiprinājuma.</item>
         <item quantity="one">Aizturētie izsaukumi, ko šeit nevar parādīt: %1$s. Nekas aizturēts netiek izpildīts bez tava apstiprinājuma.</item>

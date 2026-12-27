@@ -297,6 +297,13 @@ struct HeldCallCard: View {
                     .scaledFont(13).foregroundColor(Theme.soft)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("held.unreadable")
+            } else if model.holderName(call.tafID) == nil {
+                // Its taf isn't named here ("A taf"): a yes to nobody its person can tell, so Refuse only, below, until the name
+                // is read, the rule on every app.
+                Text(Words.NeedsYou.heldUnnamed)
+                    .scaledFont(13).foregroundColor(Theme.soft)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("held.unnamed")
             } else if model.showsApprovalKeyLost, call.kiffID != nil {
                 // Approving or extra room would fail: the way out instead. Refuse stays below.
                 ApprovalKeyLostLine()

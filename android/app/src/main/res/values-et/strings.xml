@@ -2107,6 +2107,7 @@
     <string name="needs_you_extra_room">Lisaruum</string>
     <string name="needs_you_extra_room_with">Lisaruum %1$s abil</string>
     <string name="needs_you_get_alert_when_call_waits">Saa teavitus, kui päring ootab sinu vastust, isegi kui tafs on suletud.</string>
+    <string name="needs_you_held_unnamed">Selle kinni peetud päringu taf ei ole siin veel nimega kirjas, seega ei saa seda kinnitada. Keelduda saad ikka.</string>
     <plurals name="needs_you_held_unread">
         <item quantity="one">Kinni peetud päringud, mida siin näidata ei saa: %1$s. Midagi kinni peetut ei tehta ilma sinu nõusolekuta.</item>
         <item quantity="other">Kinni peetud päringud, mida siin näidata ei saa: %1$s. Midagi kinni peetut ei tehta ilma sinu nõusolekuta.</item>

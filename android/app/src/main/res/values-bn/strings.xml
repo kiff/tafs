@@ -2107,6 +2107,7 @@
     <string name="needs_you_extra_room">বাড়তি জায়গা</string>
     <string name="needs_you_extra_room_with">%1$s দিয়ে বাড়তি জায়গা</string>
     <string name="needs_you_get_alert_when_call_waits">কোনো কল আপনার উত্তরের অপেক্ষায় থাকলে, tafs বন্ধ থাকলেও, অ্যালার্ট পান।</string>
+    <string name="needs_you_held_unnamed">এই ধরে রাখা কলটির taf-এর নাম এখনো এখানে দেখানো হয়নি, তাই অনুমোদন দেওয়া যাবে না। আপনি এখনো এটি প্রত্যাখ্যান করতে পারেন।</string>
     <plurals name="needs_you_held_unread">
         <item quantity="one">এখানে দেখানো যায় না এমন ধরে রাখা কল: %1$sটি। ধরে রাখা কিছুই আপনার অনুমোদন ছাড়া এগোয় না।</item>
         <item quantity="other">এখানে দেখানো যায় না এমন ধরে রাখা কল: %1$sটি। ধরে রাখা কিছুই আপনার অনুমোদন ছাড়া এগোয় না।</item>

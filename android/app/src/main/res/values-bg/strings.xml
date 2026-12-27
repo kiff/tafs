@@ -2107,6 +2107,7 @@
     <string name="needs_you_extra_room">Допълнителен лимит</string>
     <string name="needs_you_extra_room_with">Допълнителен лимит с %1$s</string>
     <string name="needs_you_get_alert_when_call_waits">Получавайте известие, когато заявка чака вашия отговор, дори когато tafs е затворен.</string>
+    <string name="needs_you_held_unnamed">Taf-ът на тази задържана заявка още не е посочен тук по име, затова не може да се одобри. Все пак можете да я откажете.</string>
     <plurals name="needs_you_held_unread">
         <item quantity="one">Задържани заявки, които не могат да се покажат тук: %1$s. Нищо задържано не продължава без вашето одобрение.</item>
         <item quantity="other">Задържани заявки, които не могат да се покажат тук: %1$s. Нищо задържано не продължава без вашето одобрение.</item>

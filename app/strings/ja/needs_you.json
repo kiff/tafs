@@ -45,6 +45,7 @@
   "needs_you.extra_room": "枠を追加",
   "needs_you.extra_room_with": "{biometry}で枠を追加",
   "needs_you.get_alert_when_call_waits": "tafsを閉じていても、呼び出しが回答を待っているときに通知を受け取ります。",
+  "needs_you.held_unnamed": "この保留中の呼び出しの taf の名前がまだここに表示されていないため、承認できません。拒否はできます。",
   "needs_you.held_unread": {
     "other": "ここに表示できない保留中の呼び出し：{count}件。保留中のものは、あなたの承認なしには実行されません。"
   },

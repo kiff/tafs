@@ -2387,6 +2387,9 @@ struct KnobDraftCard: View {
             // Live only at its own version: one turned down, and a later one installed, is replaced, never "live".
             if let version = component.version, let live, live == version {
                 Text(Words.Knob.live).scaledFont(14).foregroundColor(Theme.ok)
+            } else if let version = component.version, let tafID, let said = model.declinedWords(version, of: tafID) {
+                // Its person said no: tafs cloud's word for it, and no yes.
+                Text(said).scaledFont(14).foregroundColor(Theme.dim).accessibilityIdentifier("knob.declined")
             } else if let draft, draft.version == component.version {
                 if !draft.groups.isEmpty {
                     ForEach(draft.groups) { group in
@@ -2418,6 +2421,10 @@ struct KnobDraftCard: View {
                             .buttonStyle(PrimaryButtonStyle()).disabled(busy || moved)
                         Button(Words.Knob.change) { model.openCoach() }.buttonStyle(OutlineButtonStyle())
                     }
+                    // A no is said here as the yes is: tafs cloud ends the version, and the card says so.
+                    Button(Words.Coach.Approval.decline) { decline(tafID, draft.version) }
+                        .buttonStyle(OutlineButtonStyle()).disabled(busy)
+                        .accessibilityIdentifier("knob.decline")
                     Text(Words.Knob.oneConfirmation).scaledFont(12).foregroundColor(Theme.dim)
                 }
             } else if draft != nil || live != nil {
@@ -2444,6 +2451,15 @@ struct KnobDraftCard: View {
                     Text(line).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                 }
             }
+        }
+    }
+
+    /// Decline: tafs cloud ends the version, then the card reads it again and says it was declined.
+    private func decline(_ tafID: UUID, _ n: Int) {
+        busy = true
+        Task {
+            defer { busy = false }
+            await model.declineVersion(n, of: tafID)
         }
     }
 
