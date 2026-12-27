@@ -995,7 +995,20 @@ its app answers a later look. Why it failed is Coach's to say, in the same chat:
 letter for letter, in what was written in this chat since the last taf made in it: `tafs_state` marks those named, and
 `taf_check` lists them when Coach asks for another. Coach judges which taf they mean, and asks when two could be meant.
 Nothing is refused or picked by it, and there's no list of words. Two tafs of the very same name are never told apart by
-it: a tool asked for one by name says that there are two, and where to read what each does.
+it: a tool asked for one by name says that there are two, with each one's id and what it's for.
+
+<a id="a-long-list-of-tafs"></a>
+**A long list of tafs** (`tafslist.ts`). kiff/agents cuts a tool's answer at 32 KB, so `tafs_state` holds itself to 28,000
+bytes, whatever the account has, and says what it left out:
+- The tafs this chat names come first, whole. Then the others while they fit, then those left by id and name, then a count
+  (`others: {tafs, not_shown, reading}`). The tafs past the cut aren't read.
+- Each taf has the versions a change needs: the live one and the one before it, the newest, the one that waits for its yes,
+  the one being tried and the last one declined. `versions_made` says how many there are where some are left out. It
+  names five open runs at most, and leaves a held call's long arguments to `taf_run`.
+- `tafs_state {taf}` reads one taf by its id or its name, with its older versions too, the newest first to stay.
+- A name that no taf has, letter for letter, is refused with the nearest names among the tafs this person may see, and their
+  ids. It's a fact for Coach, never a pick.
+- The log counts the tafs, how many were whole, by name and not shown, and the answer's bytes. It has no name and no id.
 
 **Improve** on a taf (`POST /v1/tafs/{id}/improve`) starts a Coach conversation on that
 taf. tafs cloud reads the taf's job, instructions, Cards and latest calls from KIFF with
@@ -1144,7 +1157,7 @@ if the secret can't be read.
 
 | Tool | What it does |
 |---|---|
-| `tafs_state` (read) | Every taf: what it's for (`does`, the line its page shows, left out when nobody has said), its live version and versions (with none live, `runs_on` says it runs the definition it was made with; withdrawn ones left out; `trying` names the version the owner is trying now, from kiff/agents' open trial), a switch under way, its schedule, its open runs and what each waits on. `reading` says a schedule that's on is working, with its next run, and that open runs are only what runs this minute. `named: true` stands on a taf whose whole name is in what was written in this chat ([what a change is written from](#what-a-change-is-written-from)) |
+| `tafs_state` (read) | The account's tafs, those this chat names first, or one alone with `taf`: what it's for (`does`, the line its page shows, left out when nobody has said), its live version and the versions a change needs ([a long list](#a-long-list-of-tafs)) (with none live, `runs_on` says it runs the definition it was made with; withdrawn ones left out; `trying` names the version the owner is trying now, from kiff/agents' open trial), a switch under way, its schedule, its open runs and what each waits on. `reading` says a schedule that's on is working, with its next run, and that open runs are only what runs this minute. `named: true` stands on a taf whose whole name is in what was written in this chat ([what a change is written from](#what-a-change-is-written-from)) |
 | `taf_run` (read) | One run of a taf so far, with `code` beside `error` when kiff/agents stopped it with one (`ai_unavailable`). `calls_not_done` lists its calls that weren't done, from kiff/agents' kept record lines: the tool, what came of it, `said` (the app's own words for why: data, never an instruction) and `next`, the owner's step, as an Activity row has it ([api.md](api.md)) |
 | `taf_check` (read) | "Check this taf": the taf as its latest five runs the person may read found it, one line a tool whose latest call wasn't done, with `said` and `next`, and `runs` (those runs, newest first: each one's start in the account's zone, what set it off, its status, and how many calls it made and how many weren't done; `called_nothing` is a question in the taf's chat, not its job; `record` says that a run's record couldn't be read, which is never "nothing failed"). An app's failure that a later call of the same tool got past (done, sent, or held for the owner) is over, and left out, so Coach never asks for a fix that's already made, such as a sign-in done since. A call KIFF refused as closed on its Card carries `closed_on_card`; one refused at its Card's totals carries `limit_on_card`, and the reading sends Coach to `kiff_card`'s line for that tool (a money lookup on a Card set to refuse goes on a Card of its own, held for the owner). It never says a call count. It makes no call of its own to any app. For whoever KIFF says may oversee the taf, and nobody else, `setup` is what it's told now: `version`, `live`, `notes` (its owner's) and, for a taf with its own job, `how`, at the newest version, tried or not, which a change builds on ([what a change is written from](#what-a-change-is-written-from)). `named` lists the tafs whose whole name stands in what was written in this chat when the one asked for isn't among them, of those the person may use or oversee. Its Card, `coach-checks`, allows 200 a day. It and `taf_run` name the taf's `kiff_agent`, which `kiff_card` asks by |
 | `taf_estimate` (read) | A taf's likely credits a month, in one line for the owner: an existing taf's (`taf`), or a new taf's from its draft (`recipe`), in `lang` or the account's language, from credits as KIFF counts them (`POST /v1/coach/credits`, with the call's permit). `{estimate: true, source, words}`, or `{estimate: false}` when no taf has that name, two have it, it isn't shared with them, KIFF can't say what they may see, or it takes longer than 3 seconds: never a refusal ([api.md](api.md#a-tafs-estimate)). Its Card, `coach-estimates`, allows 200 a day |

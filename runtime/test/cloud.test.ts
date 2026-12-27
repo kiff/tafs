@@ -14704,12 +14704,12 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // one didn't (kiff/agents Eval 42788659962).
     w.tafs.held.set(`t_acme#${RAE}`, rae);
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Rae hasn't done anything since this morning", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,halting@3,the-mission@6,the-tafs@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,halting@3,the-mission@6,the-tafs@10`);
     // An improvement opens on the taf: its skill.
     w.account.mandates = [];
     const improve = await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add disputes" } });
     expect(improve.status).toBe(200);
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,halting@3,the-mission@6,the-tafs@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,halting@3,the-mission@6,the-tafs@10`);
     // An improvement of a taf that works on websites brings the browser setup's rules, read from tafs cloud's record.
     const raeHeld = w.tafs.held.get(`t_acme#${RAE}`)!;
     // An account with another taf on websites has the skill too, on an improvement and on a new conversation, where a hosted
@@ -14726,7 +14726,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
     w.tafs.held.set(`t_acme#${RAE}`, { ...raeHeld, browse: { way: "chrome", reason: "occasional" } });
     await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add a second shop" } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@41,cards-and-holds@4,halting@3,the-mission@6,the-tafs@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@41,cards-and-holds@4,halting@3,the-mission@6,the-tafs@10`);
     // A new conversation on an account whose taf works on websites has the skill too, whatever its words name.
     await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: `can ${RAE} visit another shop?`, new_chat: true } });
     expect(w.agents.calls.at(-1)).toContain("a-browser-taf@41");
@@ -15200,25 +15200,25 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The tool's own answer (here KIFF's refusal of the permit's read, which the fake doesn't serve) is untouched.
     const a = await coachTool("tafs_state", {}, callOf, deps).catch((e: Error) => ({ error: e.message }));
     expect(JSON.stringify(a)).not.toContain("Skill");
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@9"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@10"]);
     // Again, and another tool of the same skill: nothing more is added.
     await coachTool("tafs_state", {}, callOf, deps).catch(() => undefined);
     await coachTool("taf_run", { taf: RAE }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@9"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@10"]);
     expect(w.agents.calls.slice(before).filter((c) => c.startsWith("addSessionSkills")).length).toBe(1);
     // A second skill joins in the definition's order; a tool with no procedure, or a vendor's, adds none.
     await coachTool("taf_dial", { taf: RAE }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@9", "the-dial@22"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@10", "the-dial@22"]);
     await coachTool("stripe_refund_k3f9", {}, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@9", "the-dial@22"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@10", "the-dial@22"]);
     // kiff/agents failing the add leaves the tool's answer as it is, and the skill isn't marked loaded: the
     // next call adds it.
     w.agents.fail.set("addSessionSkills", new AgentsError(503, "down"));
     const b = await coachTool("taf_pause", { taf: RAE, on: false }, callOf, deps).catch((e: Error) => ({ error: e.message }));
     expect(JSON.stringify(b)).not.toContain("Skill");
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@9", "the-dial@22"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@10", "the-dial@22"]);
     await coachTool("taf_pause", { taf: RAE, on: false }, callOf, deps).catch(() => undefined);
-    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@9", "the-dial@22", "halting@3"]);
+    expect(w.agents.sessionSkills.get(`t_acme#${run.session}`)).toEqual(["the-tafs@10", "the-dial@22", "halting@3"]);
   });
 
   it("shows what a Coach conversation cost, summed from kiff/agents' usage events", async () => {
@@ -15251,7 +15251,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const r = await call(w, "POST", "/v1/setup/check-call", { token: "ana", body: { proposal: "p_1" } });
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({ setup: COACH, new_session: true });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,did-this-happen@1,halting@3,the-tafs@9`);
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@4,did-this-happen@1,halting@3,the-tafs@10`);
     const input = (w.agents.events.get(r.body.session)?.[0]?.body as { text: string }).text;
     expect(input.startsWith("[did this happen p_1]\n")).toBe(true);
     expect(input).toContain("KIFF's record of the call, as data:\n- The call: Refund a payment, at Stripe, 400.00 EUR, on payment pi_1, sent today 10:14.");
@@ -18889,6 +18889,146 @@ describe("Coach's improve builds on the newest version", () => {
       it("has Coach say a rule of its own in the note, which is what the person approves", async () => {
         const { ask } = await twins("Change it");
         expect((await ask("taf_check", { taf: RAE })).reading).toContain("A rule the change can't do without and they didn't say (how many are kept, what's left out) is said in the result's note");
+      });
+
+      // 27 December, in production: a person named a taf that stood in their list, on an account that has many with many
+      // versions, and Coach said it hadn't found it and asked them to check that the change sat on the right one.
+      describe("on an account that has many", () => {
+        const BOUND = 32 * 1024; // kiff/agents' DefaultMaxToolResult
+        type List = { tafs: Array<{ id: string; name: string; named?: true; versions: Array<{ n: number; live: boolean; yes_on_its_card?: true; trying?: true; declined?: string }>; versions_made?: number; open_runs: Array<{ waits_on?: Array<{ arguments: unknown }> }>; open_runs_more?: number }>; others?: { tafs?: Array<{ id: string; name: string }>; not_shown?: number; reading: string } };
+        const LAST = "Demandes de documents du vendredi";
+        const many = async (words: string, tafs = 200, versions = 6) => {
+          const p = await twins(words), rae = p.w.tafs.held.get(`t_acme#${RAE}`)!;
+          const ids = [RAE, TWIN];
+          for (let i = 2; i < tafs; i++) {
+            const id = `taf-ab12${String(i).padStart(12, "0")}ab12`;
+            ids.push(id);
+            p.w.tafs.held.set(`t_acme#${id}`, { ...rae, id, name: i === tafs - 1 ? LAST : `Relevé numéro ${i}, été`, kiffAgent: `many-${i}`, summary: `Lit les messages de la boîte ${i} et en fait un relevé pour l'équipe, chaque soir de la semaine` });
+            await p.w.agents.api.putAgent("t_acme", id, definition(id, jobOf(rae)));
+          }
+          const made = (n: number) => ({ n, note: `Version ${n}: ce que la personne a demandé, dit dans ses mots à elle, en une phrase entière`, by: "setup", by_kind: "agent" as const, created: "2026-10-18T09:00:00Z", digest: `d${n}`, live: n === versions - 1 });
+          for (const id of ids) p.w.agents.versions.set(`t_acme|${id}`, Array.from({ length: versions }, (_, i) => made(i + 1)));
+          p.only(...ids.map((id) => p.w.tafs.held.get(`t_acme#${id}`)!.kiffAgent));
+          const list = async (args = {}) => (await p.ask("tafs_state", args)) as unknown as List;
+          return { ...p, ids, list, last: ids.at(-1)! };
+        };
+        const size = (v: unknown) => Buffer.byteLength(JSON.stringify(v), "utf8");
+
+        it("gives the one the chat names first and whole, the others by name, all of it under what kiff/agents keeps", async () => {
+          const { list, ids, last } = await many(`Ma taf « ${LAST} » peut ouvrir 20 mails par jour, pas plus.`);
+          const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+          const state = await list();
+          const said = log.mock.calls.map((c) => String(c[0])).filter((l) => l.includes('"tafs_state"'));
+          log.mockRestore();
+          expect(size(state)).toBeLessThan(BOUND - 2_000);
+          expect(state.tafs[0]).toMatchObject({ id: last, name: LAST, named: true });
+          expect(state.tafs[0]!.versions.length).toBeGreaterThan(0);
+          expect(state.tafs.length).toBeGreaterThan(3);
+          // Every other one is there by its name or counted, and none twice.
+          const seen = [...state.tafs.map((t) => t.id), ...(state.others!.tafs ?? []).map((t) => t.id)];
+          expect(new Set(seen).size).toBe(seen.length);
+          expect(seen.length + (state.others!.not_shown ?? 0)).toBe(ids.length);
+          expect(state.others!.not_shown).toBeGreaterThan(0);
+          expect(state.others!.reading).toContain(`${state.others!.not_shown} not shown at all`);
+          expect(state.others!.reading).toContain("taf_check {taf}");
+          // The log says how long it was and what it left out, and nothing of what's in it.
+          expect(said.map((l) => JSON.parse(l))).toEqual([{ event: "tafs_state", one: false, tafs: 200, whole: state.tafs.length, by_name: state.others!.tafs!.length, not_shown: state.others!.not_shown, bytes: size(state) }]);
+        });
+
+        it("finds each of them by its name or its id, shown in the list or not", async () => {
+          const { ask, list, ids } = await many("Dis aussi qui a écrit.");
+          const state = await list(), seen = new Set([...state.tafs, ...(state.others!.tafs ?? [])].map((t) => t.id));
+          const unseen = ids.find((id) => !seen.has(id))!;
+          expect(unseen).toBeDefined();
+          const own = (await list({ taf: unseen })).tafs;
+          expect(own.map((t) => t.id)).toEqual([unseen]);
+          expect((await list({ taf: own[0]!.name.toUpperCase() })).tafs.map((t) => t.id)).toEqual([unseen]);
+          expect((await ask("taf_check", { taf: own[0]!.name })).taf).toBe(own[0]!.name);
+        });
+
+        it("reads no more tafs than it shows, but for the last few", async () => {
+          const { w, list } = await many("Dis aussi qui a écrit.");
+          const versions = vi.spyOn(w.agents.api, "versions");
+          const state = await list();
+          expect(versions.mock.calls.length).toBeLessThanOrEqual(state.tafs.length + 10);
+        });
+
+        it("shows an account whose tafs all fit whole, with nothing said of others", async () => {
+          const { list, ids } = await many("Dis aussi qui a écrit.", 6);
+          const state = await list();
+          expect(state.tafs.map((t) => t.id).sort()).toEqual([...ids].sort());
+          expect(state).not.toHaveProperty("others");
+        });
+
+        it("gives a taf of 40 versions with those a change needs and how many there are, and the older ones when it's read alone", async () => {
+          const { w, list } = await many("Change « Mails à répondre du soir ».", 3, 40);
+          w.tafs.held.set(`t_acme#${TWIN}`, { ...w.tafs.held.get(`t_acme#${TWIN}`)!, withdrawn: [37], declined: [12, 38].map((n) => ({ n, by: "u_ana", at: w.now.toISOString() })) });
+          w.agents.trials.set(`t_acme|${TWIN}`, { ...(w.agents.trials.get(`t_acme|${RAE}`) ?? {}), n: 20 } as never);
+          const twin = (await list()).tafs.find((t) => t.id === TWIN)!;
+          // Tried, before the live one (37 withdrawn, 38 declined), last declined, live, newest.
+          expect(twin.versions.map((v) => v.n)).toEqual([20, 36, 38, 39, 40]);
+          expect(twin.versions.filter((v) => v.live).map((v) => v.n)).toEqual([39]);
+          expect(twin.versions.find((v) => v.n === 20)!.trying).toBe(true);
+          expect(twin.versions.find((v) => v.n === 38)!.declined).toBeDefined();
+          expect(twin.versions_made).toBe(39);
+          const alone = await list({ taf: "Mails à répondre du soir" });
+          expect(alone.tafs[0]!.versions.map((v) => v.n)).toEqual(Array.from({ length: 40 }, (_, i) => i + 1).filter((n) => n !== 37));
+          expect(alone.tafs[0]).not.toHaveProperty("versions_made");
+          expect(size(alone)).toBeLessThan(BOUND);
+        });
+
+        it("keeps one taf's own read under the same length, however many versions it has", async () => {
+          const { list } = await many("Change « Mails à répondre du soir ».", 2, 400);
+          const alone = await list({ taf: TWIN });
+          expect(size(alone)).toBeLessThan(BOUND - 2_000);
+          const ns = alone.tafs[0]!.versions.map((v) => v.n);
+          expect(ns.slice(-3)).toEqual([398, 399, 400]);
+          expect(alone.tafs[0]!.versions_made).toBe(400);
+          expect(ns.length).toBeGreaterThan(20);
+        });
+
+        it("says the nearest names where none is that one, and none that this person can't see", async () => {
+          const { ask, only, w } = await many("Dis aussi qui a écrit.", 20);
+          const near = `there is no taf "Demandes de document le vendredi" on this account`;
+          for (const tool of ["taf_check", "tafs_state"]) {
+            const err = await ask(tool, { taf: "Demandes de document le vendredi" }).then(() => "", (e: Error) => e.message);
+            expect(err, tool).toContain(near);
+            expect(err, tool).toContain(`"${LAST}" (`);
+            expect(err, tool).toContain("name it by its id and go on");
+          }
+          only(w.tafs.held.get(`t_acme#${RAE}`)!.kiffAgent);
+          for (const tool of ["taf_check", "tafs_state"]) {
+            const err = await ask(tool, { taf: "Demandes de document le vendredi" }).then(() => "", (e: Error) => e.message);
+            expect(err, tool).toContain(near);
+            expect(err, tool).not.toContain(LAST);
+          }
+          // Its very name is no way round it in the list's own read.
+          await expect(ask("tafs_state", { taf: LAST })).rejects.toThrow(/there is no taf/);
+        });
+
+        it("says of two with one name which ids they have and what each is for, since the list may show neither", async () => {
+          const { ask } = await twins("Change Mails à répondre ce soir", "Mails à répondre ce soir");
+          for (const tool of ["taf_check", "tafs_state"]) {
+            const err = await ask(tool, { taf: "Mails à répondre ce soir" }).then(() => "", (e: Error) => e.message);
+            expect(err, tool).toContain(RAE);
+            expect(err, tool).toContain(TWIN);
+          }
+        });
+
+        it("leaves a held call's long arguments, and a sixth open run, to taf_run", async () => {
+          const { w, list } = await many("Dis aussi qui a écrit.", 2);
+          for (let i = 0; i < 7; i++) {
+            const { id } = await w.agents.api.startRun("t_acme", RAE, "go");
+            Object.assign(w.agents.runs.find((r) => r.id === id)!, { status: "PAUSED", requester: { kind: "member", id: "u_ana" }, requirements: [{ tool: "gmail_send", input: { body: i % 2 ? "x".repeat(20_000) : "court" }, expires: "2026-10-30T09:00:00Z" }] });
+          }
+          const rae = (await list()).tafs.find((t) => t.id === RAE)!;
+          expect(rae.open_runs).toHaveLength(5);
+          expect(rae.open_runs_more).toBe(2);
+          const given = rae.open_runs.flatMap((r) => r.waits_on!.map((q) => q.arguments));
+          expect(given).toContainEqual({ body: "court" });
+          expect(given).toContainEqual("too long for this list: read them with taf_run {taf, run}");
+          expect(JSON.stringify(rae)).not.toContain("xxxx");
+        });
       });
     });
 
