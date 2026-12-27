@@ -1293,6 +1293,27 @@ test("a read builds its entries silently: the page's formdata listener isn't cal
   await page.close();
 });
 
+test("a step names a search as the read gives it, or without saying that it's one; it never says so of another form", { skip: !playwright }, async () => {
+  const html = `<!doctype html><html><body><form action="/find"><input type="search" name="q" aria-label="Find" value="boots"><button>Look</button></form><form action="/ask"><input name="q" aria-label="Question" value="boots"><button>Ask</button></form></body></html>`;
+  const mark = (path) => ({ method: "get", action: "https://shop.example" + path, enctype: "application/x-www-form-urlencoded", fields: { q: 1 } });
+  for (const [label, path, form, goes] of [
+    ["Look", "/find", { ...mark("/find"), search: true }, true],
+    ["Look", "/find", mark("/find"), true],
+    ["Look", "/find", { ...mark("/find"), search: false }, false],
+    ["Look", "/find", { method: "get", action: "https://shop.example/find", search: true }, false],
+    ["Ask", "/ask", mark("/ask"), true],
+    ["Ask", "/ask", { ...mark("/ask"), search: true }, false],
+  ]) {
+    const why = label + " " + JSON.stringify(form);
+    const page = await openHTML(html);
+    const { item, exact, answer } = await formAct(page, { kind: "click", submits: true, form }, label);
+    assert.deepEqual(item.form, { ...mark(path), ...(path === "/find" && { search: true }) }, why);
+    assert.equal(exact.ok, goes, why);
+    assert.deepEqual(await answer(), goes ? { ok: true } : { ok: false, code: "form_mismatch" }, why);
+    await page.close();
+  }
+});
+
 test("a page that handles Enter itself is left to it; ArrowDown and Escape reach the field as keys", { skip: !playwright }, async () => {
   const page = await openHTML(`<!doctype html><html><body><form id="s"><input id="q" aria-label="City"></form></body></html>`);
   await page.evaluate(() => {

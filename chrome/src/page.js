@@ -675,6 +675,22 @@
     return list.length > FORM_MAX.names || total > FORM_MAX.total ? null : names;
   }
 
+  // The kinds of input that nobody types in: one of them beside a search field leaves a form a search.
+  const FORM_UNTYPED = new Set([...FORM_UNHELD, "checkbox", "radio", "range", "color"]);
+
+  /**
+   * Whether the page itself says that [form] is a search, as planque's hosted browser reads it (its page.js `searchForm`, case for
+   * case): the form, or a box around it, is a search landmark (`role=search`, or the `search` element), or each of its fields that
+   * a person types in is of type `search`. Never one with a field of several lines, which takes a message. No word on the page is
+   * read.
+   */
+  function searchForm(fields, form) {
+    if (fields.some((x) => x.tagName === "TEXTAREA")) return false;
+    if (Element.prototype.closest.call(form, "search:not([role]), [role=search i]")) return true;
+    const typed = fields.filter((x) => x.tagName === "INPUT" && !FORM_UNTYPED.has(x.type));
+    return typed.length > 0 && typed.every((x) => x.type === "search");
+  }
+
   /**
    * What a submit of [form] by [submitter] sends, as the browser decides it, with what only this page keeps: `{mark, method,
    * action}`, `action` the submit's own absolute address as the browser has it (unmasked, its query and fragment kept), or null.
@@ -682,7 +698,8 @@
    *
    *  - `{method, action, enctype, fields}` for a GET whose whole request can be said: its https address with no query or fragment
    *    (its fields replace its query), and each name it can send with its count, never a value; `{method, action}` where it has
-   *    none. KIFF lowers a GET's submit to a write only with this one.
+   *    none. KIFF lowers a GET's submit to a write only with this one. With `search: true` beside them where the page says that the
+   *    form is a search (`searchForm`).
    *  - `{method, action}` for a dialog, which sends nothing.
    *  - `{host}` alone, the site it goes to, for every other form: a POST, whose body no extension reads; one that holds a
    *    password, card, code, personal or file field; a GET that shows no field to type in or choose from (`shownField`: an
@@ -736,7 +753,8 @@
     const names = formNames(submitter, fields, form);
     if (names === null || entriesOf(form, submitter) === null) return host;
     if (!Object.keys(names).length) return { mark: { method, action: shown }, method, action: raw };
-    return { mark: { method, action: shown, enctype: URLENCODED, fields: names }, method, action: raw };
+    const mark = { method, action: shown, enctype: URLENCODED, fields: names, ...(searchForm(fields, form) && { search: true }) };
+    return { mark, method, action: raw };
   }
 
   // The kinds of a form's listed elements that send nothing, and those whose entries `entriesOf` builds.
@@ -860,13 +878,16 @@
   }
 
   /** Whether a step's `form` is the mark the page gives, key for key; the names and counts of a GET may be left out with its
-   * `enctype`, as a step that says its method and address alone does. A site that couldn't be read is never named (guard.js
+   * `enctype`, as a step that says its method and address alone does, and so may `search`, which no step may say of a form whose
+   * mark doesn't. A site that couldn't be read is never named (guard.js
    * `sameForm`). */
   function sameMark(got, want) {
     if (!got || !want || typeof want !== "object" || Array.isArray(want)) return false;
     const keys = Object.keys(want).sort().join();
     if (keys === "host") return !!got.host && got.host === want.host;
-    if (keys !== "action,method" && keys !== "action,enctype,fields,method") return false;
+    const search = keys === "action,enctype,fields,method,search";
+    if (keys !== "action,method" && keys !== "action,enctype,fields,method" && !search) return false;
+    if (search && (want.search !== true || got.search !== true)) return false;
     if (got.host !== undefined || want.method !== got.method || want.action !== got.action) return false;
     if (keys === "action,method") return true;
     const said = got.fields || {};

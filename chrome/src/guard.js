@@ -214,12 +214,14 @@ function sameWords(a, b) {
 }
 
 /** Whether a step's `form` is the mark the read gave, key for key: a site alone, or the method and address, with a GET's names and
- * their counts or without them. A site that couldn't be read is never named (page.js `sameMark`). */
+ * their counts or without them, and with `search` or without it where the read says it. A site that couldn't be read is never named (page.js `sameMark`). */
 function sameForm(read, step) {
   if (!read || !step || typeof step !== "object" || Array.isArray(step)) return false;
   const keys = Object.keys(step).sort().join();
   if (keys === "host") return !!read.host && read.host === step.host;
-  if (keys !== "action,method" && keys !== "action,enctype,fields,method") return false;
+  const search = keys === "action,enctype,fields,method,search";
+  if (keys !== "action,method" && keys !== "action,enctype,fields,method" && !search) return false;
+  if (search && (step.search !== true || read.search !== true)) return false;
   if (read.host !== undefined || step.method !== read.method || step.action !== read.action) return false;
   if (keys === "action,method") return true;
   const said = read.fields || {};
