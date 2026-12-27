@@ -88,7 +88,9 @@ final class JobOnTheCardTests: XCTestCase {
         XCTAssertTrue(app.contains(#"draft.status != "claimed", draft.jobUnshown {"#), "useVersion signs nothing unread")
         XCTAssertTrue(app.contains("trialErrors[tafID] = Words.Approval.askCantApproveHere"), "installTrial says why")
         let ask = try source("Tafs/Views/ComputerAskCard.swift")
-        XCTAssertTrue(ask.contains("if case .version(_, let draft?) = frame, draft.jobUnshown { return nil }"), "a computer's ask for a version")
+        // The card draws no heading, so no Approve, where the model never sends (AppModel.askSignable), a version's job among it.
+        XCTAssertTrue(ask.contains("if !AppModel.askSignable(frame) { return nil }"), "a computer's ask for a version")
+        XCTAssertTrue(app.contains("case .version(_, let draft?): return !draft.jobUnshown"), "a computer's ask for a version, as the model has it")
     }
 
     func testEveryCardWithApproveDrawsIt() throws {
@@ -105,8 +107,9 @@ final class JobOnTheCardTests: XCTestCase {
         XCTAssertTrue(setup.contains("if let draft = kiffDraft, draft.id == component.draft, draft.job != nil, !draft.jobUnshown {"),
                       "and draws KIFF's title, with the job, above its lines")
         let ask = try source("Tafs/Views/ComputerAskCard.swift")
-        XCTAssertTrue(ask.contains("if case .draft(let draft) = frame, draft.jobUnshown { return nil }"),
-                      "a computer's ask the same: no heading, no Approve")
+        XCTAssertTrue(ask.contains("if !AppModel.askSignable(frame) { return nil }"), "a computer's ask the same: no heading, no Approve")
+        XCTAssertTrue(try source("Tafs/App/AppModel.swift").contains("case .draft(let draft): return !draft.jobUnshown && !draft.namesNoTaf"),
+                      "as the model has it, which sends none either")
     }
 
     private func source(_ path: String) throws -> String {
