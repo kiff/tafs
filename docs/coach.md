@@ -483,6 +483,9 @@ other card of that draft, in any chat or on any device, can be approved afterwar
 - **Approved meanwhile:** 409 `already_approved`, with `words`. A no undoes nobody's yes.
 - **A change to a taf at work:** the change is dropped, and the version people have goes on.
 - **Approve on a card they said no to** answers 409 `said_no`, with `words`, for a connection's approval with no draft too.
+- **Approve on a request that planque already ended with a no,** said on another device or in another chat (its grant is `failed`,
+  with `failed_cause` `declined`): the card's answer is `declined` and reads "Declined". Coach hears that they had said no, and
+  asks for the app again only if they still want it. Any other `failed` one reads as a connection that didn't work.
 - **Every device draws the same answer.** A turn with two cards waits for both, and its chat records the answers when it goes
   on; until then the conversation reads them from the run (the five newest runs with a card open).
 - **To have something changed,** the person says so and Coach drafts again: a new draft, with a new card.
