@@ -21,6 +21,8 @@ NOVEDADES DE LA 1.3.9
 • Una solicitud de aprobación de un ordenador se muestra completa en este dispositivo: una conexión o un taf, en el idioma en que se pidió. Si caducó, o si un sí llegó demasiado tarde, lo dice, y no se aprobó nada.
 • Se inicia sesión desde un solo lugar: la pantalla de bienvenida, una vez aceptadas las condiciones.
 • Una foto en un chat se ve como imagen. Con un toque se abre en grande, para ampliarla, guardarla en Fotos o compartirla.
+• Puedes decir que no a un cambio que Coach propone para un taf: su tarjeta tiene el botón «Rechazar» y, una vez pulsado, esa versión aparece como rechazada.
+• «Tu resumen» se queda tal como lo estás leyendo: nada nuevo ocupa su lugar mientras está abierto y, si una actualización falla, se queda lo que se muestra.
 
 NOVEDADES DE LA 1.3.8
 • El chat de cada taf también tiene su propio cuadro: lo que has escrito y adjuntado te espera ahí cuando abres otra conversación, y sigue ahí cuando vuelves.

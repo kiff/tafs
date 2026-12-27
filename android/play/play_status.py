@@ -158,9 +158,10 @@ def version_of(name: str) -> str:
 
 
 def top_code(r: dict) -> int:
-    """A release's highest version code, from its active artifacts: 0 when it says none."""
+    """A release's highest version code, from its active artifacts, else from its name ("185 (1.2.6)" is 185): 0 with neither."""
     codes = [a.get("versionCode") for a in r.get("activeArtifacts") or [] if isinstance(a, dict)]
-    return max([int(c) for c in codes if isinstance(c, (int, str)) and str(c).isdigit()], default=0)
+    named = re.match(r"([0-9]{1,10}) \(", str(r.get("releaseName", "")))
+    return max([int(c) for c in codes if isinstance(c, (int, str)) and str(c).isdigit()], default=int(named[1]) if named else 0)
 
 
 def published(rs: list) -> dict:
@@ -175,6 +176,33 @@ def published(rs: list) -> dict:
     if not v:
         sys.exit("a published release has no plain version in its name")
     return {"live": True, "version": v}
+
+
+# What a release newer than the published one waits for, by Play's own state for it (all seven of its states are here or
+# in IDLE): Google's review, or our Publish once Google said yes, or us since Google said no.
+WAITS = {
+    "RELEASE_LIFECYCLE_STATE_IN_REVIEW": "in_review",
+    "RELEASE_LIFECYCLE_STATE_APPROVED_NOT_PUBLISHED": "approved",
+    "RELEASE_LIFECYCLE_STATE_NOT_APPROVED": "refused",
+}
+IDLE = {PUBLISHED, "RELEASE_LIFECYCLE_STATE_DRAFT", "RELEASE_LIFECYCLE_STATE_NOT_SENT_FOR_REVIEW"}
+
+
+def waiting(rs: list) -> dict | None:
+    """What the track's newest release waits for, or None where it waits for nobody or people have it."""
+    newest = max(rs, key=top_code, default=None)
+    if newest is None or newest.get("releaseLifecycleState") in IDLE:
+        return None
+    v = version_of(str(newest.get("releaseName", "")))
+    if not v:
+        sys.exit("a release that waits has no plain version in its name")
+    return {"version": v, "state": WAITS.get(newest.get("releaseLifecycleState"), "unknown")}
+
+
+def app_of(rs: list) -> dict:
+    """One app as stores.json has it: what's published, and what waits beside it, in "next"."""
+    said, newer = published(rs), waiting(rs)
+    return {**said, "next": newer} if newer else said
 
 
 def countries(token: str) -> int:
@@ -192,7 +220,7 @@ def countries(token: str) -> int:
 
 def store(token: str, kept_countries=None) -> dict:
     """What stores.json says of Google Play."""
-    out = {key: published(releases(token, track)) for key, track in STORE_TRACKS.items()}
+    out = {key: app_of(releases(token, track)) for key, track in STORE_TRACKS.items()}
     if not out["phone"]["live"]:
         out["countries"] = 0
     elif kept_countries is not None:

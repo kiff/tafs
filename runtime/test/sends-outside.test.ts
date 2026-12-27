@@ -70,8 +70,11 @@ describe("tools that send outside the company (gap 14)", () => {
     const two = lineWhereNoWordsAre(fields, [{ tool: "create_draft_k3", fields: ["body", "to", "id"] }, { tool: "refund_k3", fields: ["amount", "partial", "account"] }]);
     expect(two).toContain("to, id of create_draft_k3 don't carry words that somebody reads: name body, subject instead");
     expect(two).toContain("amount, partial, account of refund_k3 don't carry words");
+    // A subject named apart is among the marked fields too, and one that isn't is refused the same way.
+    expect(lineWhereNoWordsAre(fields, [{ tool: "create_draft_k3", fields: ["body"], fallback: ["subject"] }])).toBeUndefined();
+    expect(lineWhereNoWordsAre(fields, [{ tool: "create_draft_k3", fields: ["body"], fallback: ["to"] }])).toContain("to of create_draft_k3 doesn't carry words that somebody reads");
     // Left out of disclose altogether, its fields are named at once, so the second try is the right one.
-    expect(undisclosedSending(tools, ["create_draft_k3"], [], fields)).toContain("disclose doesn't name create_draft_k3 (its words go in body, subject), which reaches people");
+    expect(undisclosedSending(tools, ["create_draft_k3"], [], fields)).toContain("disclose doesn't name create_draft_k3 (its words go in body, subject; a subject or a title among them goes in fallback), which reaches people");
     // A connection approved again as a sign-in has no fields of its own to hold anybody to; a note from before them neither.
     await noteSendingOutside(store, "t1", "rae", "g_key", { operations: [] }, NOW);
     expect(await notedSendingOutside(store, "t1", "rae")).toEqual({ tools: ["send_email"], fields: {} });

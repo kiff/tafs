@@ -21,6 +21,8 @@ NOUTĂȚI ÎN 1.3.9
 • O cerere de aprobare venită de la un computer apare întreagă pe acest dispozitiv: o conexiune sau un taf, în limba în care a fost cerută. Dacă a expirat sau un „da” a venit prea târziu, scrie acest lucru, și nimic nu a fost aprobat.
 • Conectarea începe dintr-un singur loc: ecranul de bun venit, după acceptarea condițiilor.
 • O fotografie dintr-un chat apare ca imagine. O atingere o deschide mare, pentru zoom, salvare în Poze sau distribuire.
+• Puteți refuza o modificare pe care Coach o propune pentru un taf: cardul ei are butonul „Refuzați”, iar după ce îl apăsați, acea versiune apare ca refuzată.
+• „Rezumatul dvs.” rămâne așa cum îl citiți: cât timp e deschis, nimic nou nu îi ia locul, iar dacă o reîmprospătare eșuează, rămâne ce se vede.
 
 NOUTĂȚI ÎN 1.3.8
 • Și chatul fiecărui taf are propria casetă: ce ați scris și ați atașat vă așteaptă acolo când deschideți altă conversație și e tot acolo când reveniți.

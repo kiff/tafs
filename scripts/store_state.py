@@ -16,18 +16,27 @@ import re
 import sys
 
 VERSION = re.compile(r"^[0-9A-Za-z][0-9A-Za-z.() -]{0,31}$")
+# What a version that isn't on sale yet waits for: the store's review; our release, since the store said yes; us, since
+# it said no; or a word of the store's that its reader doesn't know.
+STATES = ("in_review", "approved", "refused", "unknown")
 TIME = re.compile(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
 
 
 def app(a) -> dict:
-    """One store app, as stores.json holds it: live with its version, or not live."""
+    """One store app, as stores.json holds it: live with its version, or not live; and in "next" the version that waits."""
     if not isinstance(a, dict) or not isinstance(a.get("live"), bool):
         raise ValueError("an app isn't {live, version}")
-    if not a["live"]:
-        return {"live": False}
-    if not VERSION.match(str(a.get("version", ""))):
-        raise ValueError("a live app has no plain version")
-    return {"live": True, "version": a["version"]}
+    out = {"live": a["live"]}
+    if a["live"]:
+        if not VERSION.match(str(a.get("version", ""))):
+            raise ValueError("a live app has no plain version")
+        out["version"] = a["version"]
+    if "next" in a:
+        n = a["next"]
+        if not isinstance(n, dict) or not VERSION.match(str(n.get("version", ""))) or n.get("state") not in STATES:
+            raise ValueError("a next version isn't {version, state}")
+        out["next"] = {"version": n["version"], "state": n["state"]}
+    return out
 
 
 def play_of(p: dict, at: str) -> dict:

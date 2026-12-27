@@ -164,8 +164,9 @@ switching versions keeps its definition until the switch ends, so it's counted a
 
 **Which pages a Coach reads.** A deploy brings Coach's new pages to a server, and a Coach goes
 on reading those its own definition names until an Upgrade. That's so on the test stack too,
-which holds our own test accounts alone: after a deploy that moved a page, its Upgrade is
-`write.sh every real tafs-cloud-test`, by hand, since what deploys never invokes.
+which holds our own test accounts alone: there each deploy is followed by its Upgrade
+(`upgrade-test` in `runtime.yml`), under a role of its own that may call the one function,
+since what deploys never invokes. So a sentence is tried there once that job has ended.
 `GET /v1/setup?pages=1` says which pages the account's Coach reads, each with the `version`
 its definition names and the one that this server holds (`here`).
 

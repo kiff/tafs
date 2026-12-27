@@ -90,6 +90,7 @@ jobs:
           # The account id stays out of this public repository.
           role-to-assume: ${{ secrets.AWS_UPGRADE_ROLE }}
           aws-region: eu-west-1
+          mask-aws-account-id: true
       - name: What would change
         env:
           TEST_TENANTS: ${{ secrets.UPGRADE_TEST_TENANTS }}
@@ -135,6 +136,7 @@ jobs:
           # The account id stays out of this public repository.
           role-to-assume: ${{ secrets.AWS_UPGRADE_ROLE }}
           aws-region: eu-west-1
+          mask-aws-account-id: true
       - name: Write our five accounts
         if: steps.gate.outputs.go == 'five'
         env:
@@ -192,6 +194,7 @@ jobs:
           # The account id stays out of this public repository.
           role-to-assume: ${{ secrets.AWS_UPGRADE_ROLE }}
           aws-region: eu-west-1
+          mask-aws-account-id: true
       # Red without it, never skipped: a green job of this name is what the next run counts from.
       - name: The gate said every account
         env:

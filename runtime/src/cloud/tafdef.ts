@@ -369,8 +369,8 @@ export const BOT_POSTS: ReadonlyArray<{ tool: string; fields: readonly string[] 
 ];
 
 /** Where the disclosure goes: the job's own sending tools, then each door bot's send tool the job doesn't already name. */
-export function discloseIn(job: Pick<Job, "disclose">): Array<{ tool: string; fields: string[] }> {
-  const own = (job.disclose ?? []).map((d) => ({ tool: d.tool, fields: [...d.fields] }));
+export function discloseIn(job: Pick<Job, "disclose">): Array<{ tool: string; fields: string[]; fallback?: string[] }> {
+  const own = (job.disclose ?? []).map((d) => ({ tool: d.tool, fields: [...d.fields], ...(d.fallback?.length ? { fallback: [...d.fallback] } : {}) }));
   return [...own, ...BOT_POSTS.filter((b) => !own.some((d) => d.tool === b.tool)).map((b) => ({ tool: b.tool, fields: [...b.fields] }))];
 }
 
