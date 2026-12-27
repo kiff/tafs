@@ -1,14 +1,13 @@
 name: Store status
 
 # Where the App Store stands, read only: each platform's newest versions with Apple's review state, and the latest
-# TestFlight builds. Each hour, and on demand, so a version that Apple approved or refused shows within the hour. It
-# writes, uploads and submits nothing, and prints only versions, build numbers and states (ios/scripts/asc-status.rb).
-# The key is the apple-release environment's, which a run from main can read.
+# TestFlight builds. Twice a day, and on demand. It writes, uploads and submits nothing, and prints only versions, build
+# numbers and states (ios/scripts/asc-status.rb). The key is the apple-release environment's, which a run from main can read.
 
 on:
   workflow_dispatch:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "17 6,17 * * *"
 
 permissions:
   contents: read

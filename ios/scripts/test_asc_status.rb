@@ -104,9 +104,36 @@ class AscStatusTest < Minitest::Test
     ] }]
     calls = []
     out = AscStatus.store(api(r, calls))
-    assert_equal({ "iphone" => { "live" => true, "version" => "1.3" }, "mac" => { "live" => false } }, out)
+    assert_equal({ "iphone" => { "live" => true, "version" => "1.3", "next" => { "version" => "1.3.1", "state" => "in_review" } },
+                   "mac" => { "live" => false, "next" => { "version" => "1.0", "state" => "in_review" } } }, out)
     refute_includes JSON.generate(out), "SECRET"
     assert(calls.all? { |m, _| m == "get" })
+  end
+
+  # The newest version, with one on sale before it: what each of Apple's states says of it.
+  def next_of(state, version: "1.3.5")
+    r = routes
+    r["/v1/apps/SECRET-APP-ID/appStoreVersions?limit=30"] = [200, { "data" => [
+      { "attributes" => { "platform" => "IOS", "versionString" => version, "appStoreState" => state, "createdDate" => "2026-12-18T10:00:00Z" } },
+      { "attributes" => { "platform" => "IOS", "versionString" => "1.3.1", "appStoreState" => "READY_FOR_SALE", "createdDate" => "2026-12-12T10:00:00Z" } },
+    ] }]
+    AscStatus.store(api(r))["iphone"]["next"]
+  end
+
+  def test_store_says_what_the_next_version_waits_for
+    { "WAITING_FOR_REVIEW" => "in_review", "IN_REVIEW" => "in_review", "PENDING_DEVELOPER_RELEASE" => "approved",
+      "REJECTED" => "refused", "METADATA_REJECTED" => "refused", "INVALID_BINARY" => "refused",
+      "A_STATE_OF_TOMORROW" => "unknown", nil => "unknown" }.each do |state, said|
+      assert_equal({ "version" => "1.3.5", "state" => said }, next_of(state), state.inspect)
+    end
+  end
+
+  def test_store_says_nothing_of_a_next_version_that_waits_for_nobody
+    AscStatus::IDLE.each { |state| assert_nil next_of(state), state }
+  end
+
+  def test_store_refuses_a_next_version_that_isnt_a_plain_string
+    assert_raises(AscStatus::Failure) { next_of("IN_REVIEW", version: "<b>1</b>") }
   end
 
   def test_store_refuses_a_version_string_that_isnt_one

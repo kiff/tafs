@@ -2038,7 +2038,7 @@ window narrower than the width nothing changes, so the iPhone is as it was. No p
 
 ## Store status: a read-only look at App Store Connect
 
-`.github/workflows/store-status.yml` (by hand, and each hour at 17 minutes past) says where the App Store stands without
+`.github/workflows/store-status.yml` (by hand, and twice a day at 06:17 and 17:17 UTC) says where the App Store stands without
 anyone signing in to App Store Connect: for iPhone and iPad and for macOS, the newest two App Store versions with Apple's review
 state (`WAITING_FOR_REVIEW`, `IN_REVIEW`, `READY_FOR_SALE`, `REJECTED`, …) and the build each is made of, once one is chosen
 (`(build N)`, from `GET /v1/appStoreVersions/{id}/build`; a number of another shape isn't printed), whether Apple has asked for something (a rejected
@@ -2051,7 +2051,8 @@ tested against canned answers (`test_asc_status.rb`, in `ios.yml`'s tests).
 - **The key** is the `apple-release` environment's `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8`, which a run from `main` can read
   (the scheduled and manual runs both are). It is written to the runner's temporary folder and removed at the end.
 - **For kiff.dev's download pages:** `asc-status.rb --json` prints only, for the iPhone and iPad app and the Mac App Store's,
-  whether a version is `READY_FOR_SALE` and which. `store-state.yml` writes it into `stores.json` with Play's
+  whether a version is `READY_FOR_SALE` and which, and in `next` the newest version where that's another one, with what it
+  waits for: `in_review`, `approved` (it waits for our release), `refused` or `unknown`. `store-state.yml` writes it into `stores.json` with Play's
   ([android-app.md](android-app.md)), so the pages say what's on sale without anyone typing it.
 
 ## Store release: releasing or submitting without App Store Connect
