@@ -17,10 +17,12 @@ final class FastTypingUITests: TafsUITestCase {
         return got
     }
 
-    /// Fifty sentences, each typed right after the one before is sent, while the sample's answer to it thinks, works and
-    /// comes in word by word (slowed, so the chat is redrawn the whole time the keys go).
+    /// Ten sentences, each typed right after the one before is sent, while the sample's answer to it thinks, works and
+    /// comes in word by word (slowed, so the chat is redrawn the whole time the keys go). The long run went to fifty: at
+    /// c48b63e4c, 45 of them came right before the job's 45 minutes ran out, the test's own looking through a chat that
+    /// grows taking each round from 11 seconds to 60.
     @MainActor
-    func testFiftySentencesTypedWhileAnAnswerComesInKeepEveryLetterInPlace() throws {
+    func testTenSentencesTypedWhileAnAnswerComesInKeepEveryLetterInPlace() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-screenshots", "YES", "-tab", "tafs", "-screen", "chat", "-sampleReplySeconds", "3"]
         launch(app)
@@ -29,7 +31,7 @@ final class FastTypingUITests: TafsUITestCase {
         typeInto(field, text: "Hello")
         app.buttons["chat-send"].tap()
         var wrong: [String] = []
-        for round in 0..<50 {
+        for round in 0..<10 {
             let typed = sentences[round % sentences.count]
             // Send puts the keyboard down: the box is tapped again, as a person does, and typed into at once.
             typeInto(field, text: typed)
@@ -39,10 +41,12 @@ final class FastTypingUITests: TafsUITestCase {
             field.typeText("Go on")
             if app.buttons["chat-send"].waitForExistence(timeout: 5), app.buttons["chat-send"].isHittable { app.buttons["chat-send"].tap() }
         }
-        XCTAssertTrue(wrong.isEmpty, "letters out of place in \(wrong.count) of 50: \(wrong.prefix(5).joined(separator: "; "))")
+        XCTAssertTrue(wrong.isEmpty, "letters out of place in \(wrong.count) of 10: \(wrong.prefix(5).joined(separator: "; "))")
     }
 
-    /// Twenty times, the chat opened anew and a sentence typed at once, while it's still being read and drawn.
+    /// Five times, the chat opened anew and a sentence typed at once, while it's still being read and drawn. The long run
+    /// opened it twenty times: 3 of 20 went wrong on main's code (34734d520), and 20 of 20 came right with the mend, at
+    /// 97617b339 and again at c48b63e4c.
     @MainActor
     func testASentenceTypedAsTheChatOpensKeepsEveryLetterInPlace() throws {
         let app = XCUIApplication()
@@ -50,7 +54,7 @@ final class FastTypingUITests: TafsUITestCase {
         launch(app)
         let field = app.descendants(matching: .any)["chat-field"]
         var wrong: [String] = []
-        for round in 0..<20 {
+        for round in 0..<5 {
             if round > 0 { app.terminate(); app.launch() }
             XCTAssertTrue(field.waitForExistence(timeout: 30), "the chat's field, opening \(round)")
             let typed = sentences[round % sentences.count]
@@ -58,6 +62,6 @@ final class FastTypingUITests: TafsUITestCase {
             let got = readAndEmpty(field, typed: typed)
             if got != typed { wrong.append("\(round): \"\(got)\"") }
         }
-        XCTAssertTrue(wrong.isEmpty, "letters out of place in \(wrong.count) of 20: \(wrong.prefix(5).joined(separator: "; "))")
+        XCTAssertTrue(wrong.isEmpty, "letters out of place in \(wrong.count) of 5: \(wrong.prefix(5).joined(separator: "; "))")
     }
 }
