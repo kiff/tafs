@@ -516,13 +516,22 @@ export function coachFirstConsent(there: GatewayConnection[], mcp: string): bool
 }
 
 /**
- * Whether KIFF kept a tool's schema from before it asked for its chat (SESSION_ARG): kiff/agents then never says the chat,
- * so a watch conversation's hand-over can't find its request (the 17:33 ask). Unknown (no schema listed) counts as kept.
+ * Whether KIFF keeps a tool's schema from before it took one of its arguments, the chat it's called from (SESSION_ARG)
+ * among them. KIFF hands Coach the schema it kept when the tool was connected, so Coach never learns of the argument. The
+ * names alone are compared, inside other arguments too: a tool off KIFF's list is its person's to give again, and no one is
+ * asked for a yes over words. Unknown (no schema listed) counts as kept.
  */
-function keptWithoutChat(t: ToolDef, c: GatewayConnection): boolean {
-  if (!t.session || !c.input_schema || typeof c.input_schema !== "object") return false;
-  const props = (c.input_schema as { properties?: unknown }).properties;
-  return !props || typeof props !== "object" || !(SESSION_ARG in props);
+function keptWithoutArgument(t: ToolDef, c: GatewayConnection): boolean {
+  if (!c.input_schema || typeof c.input_schema !== "object") return false;
+  const kept = new Set(argumentsOf(c.input_schema));
+  return argumentsOf(listed(t).inputSchema).some((name) => !kept.has(name));
+}
+
+/** The arguments a schema names, each by its path: `check.first`, and `tools[].id` for one inside a list. */
+function argumentsOf(schema: unknown, at = ""): string[] {
+  const { properties, items } = (schema && typeof schema === "object" ? schema : {}) as { properties?: unknown; items?: unknown };
+  const named = properties && typeof properties === "object" ? Object.entries(properties) : [];
+  return [...named.flatMap(([name, inner]) => [`${at}${name}`, ...argumentsOf(inner, `${at}${name}.`)]), ...(items ? argumentsOf(items, `${at.replace(/\.$/, "")}[].`) : [])];
 }
 
 /**
@@ -555,8 +564,8 @@ export function coachCardsOffered(offered: (tool: string) => boolean): typeof CO
  * the first of Coach's names another connection holds. One there counts as Coach's only when it's
  * this server (`mcp`) as the control server: Coach's Cards grant by name, so any other would put a
  * vendor's tool on them. One that's the control server at another address (connected before tafs
- * cloud moved), one KIFF keeps without the chat argument it now asks for, or one whose read-only mark
- * isn't the tool's, is connected again here, replacing it: `replace` names those.
+ * cloud moved), one KIFF keeps without an argument it takes now, or one whose read-only mark isn't
+ * the tool's, is connected again here, replacing it: `replace` names those.
  */
 export function coachToolsPlan(there: GatewayConnection[], mcp: string, offered: (tool: string) => boolean = () => true): { missing: ToolDef[]; replace: string[]; taken?: string } {
   const byName = new Map(there.map((c) => [c.name, c]));
@@ -567,7 +576,7 @@ export function coachToolsPlan(there: GatewayConnection[], mcp: string, offered:
     const c = byName.get(t.name);
     if (!c) { missing.push(t); continue; }
     if (c.control !== true) return { missing: [], replace: [], taken: t.name };
-    if (c.url !== mcp || keptWithoutChat(t, c) || readMarkDiffers(t, c)) { missing.push(t); replace.push(t.name); }
+    if (c.url !== mcp || keptWithoutArgument(t, c) || readMarkDiffers(t, c)) { missing.push(t); replace.push(t.name); }
   }
   return { missing, replace };
 }
@@ -900,7 +909,7 @@ export async function serveMCP(raw: string, headers: Record<string, string | und
   }
 }
 
-function listed(t: ToolDef) {
+export function listed(t: ToolDef) {
   return {
     name: t.name,
     description: t.description,

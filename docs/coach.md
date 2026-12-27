@@ -112,8 +112,10 @@ Before the first message, one Face ID (`AppModel.startSetup`):
    again, both sending nothing. A replaced connection's line says what it replaces.
    **A tool the account gave already is never asked for again.** Two kinds are missing without being new: one a job's yes
    gave Coach that KIFF hasn't connected yet ([With the job's own yes](#with-the-jobs-own-yes)), and one connected here, as
-   the control server in verify mode, that KIFF keeps an older way. The second is connected again as it is now, with no new
-   signature, where it's on KIFF's list (`runtime/src/cloud/coach-listed.json`, a copy of kiff/cloud's
+   the control server in verify mode, that KIFF keeps an older way: at another address, with another read mark, or without
+   an argument the tool takes now (`keptWithoutArgument` in `runtime/src/cloud/coach.ts`; KIFF hands Coach the arguments it
+   kept, so Coach never learns of a new one otherwise). New words alone are no reason. The second is connected again as it is
+   now, with no new signature, where it's on KIFF's list (`runtime/src/cloud/coach-listed.json`, a copy of kiff/cloud's
    `contract/coach.json`): the gateway's `POST /v1/connections/coach` with the batch's body for those tools alone, with the
    person's session. `to_give` names the rest. A tool never given here is the person's to give, on the list or off it. If
    the gateway refuses, every missing tool is to give.

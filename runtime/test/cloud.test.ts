@@ -18,7 +18,7 @@ import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, c
 import { runUpgrade, UPGRADE_ROOM_MS, upgradeAfter, type UpgradeOutcome, upgradePass, upgradeTenants } from "../src/cloud/upgrade.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
-import { COACH_CARDS, COACH_WITH_JOB, coachConnect, keys as coachKeys, TOOLS } from "../src/cloud/coach.js";
+import { COACH_CARDS, COACH_WITH_JOB, coachConnect, keys as coachKeys, listed as toolListed, TOOLS } from "../src/cloud/coach.js";
 import { consentPauseOf } from "../src/cloud/consent.js";
 import { ITEM_CONNECTIONS, ITEM_LINES, itemConnections } from "../src/cloud/items-mcp.js";
 import { BOT_POSTS, definition, digest, instructions, KIFF_GATEWAY, MODEL, ownerNotesIn } from "../src/cloud/tafdef.js";
@@ -4465,11 +4465,13 @@ describe("Setup (kiff/agents#91)", () => {
     expect(sent.every((c) => c.url === mcp && c.replace === true)).toBe(true);
     sent.forEach((c, i) => expect(moved.connect.lines[i]).toBe(`${TOOLS.find((t) => t.name === c.name)!.line} · ${en.ct_replaces}`));
     // Connected here, but KIFF kept a tool's schema from before it asked for its chat (the 17:33 watch ask): that tool
-    // alone is connected again, replacing it, so kiff/agents says the chat. One kept with it, or listed with no schema, stays.
-    const withChat = { type: "object", properties: { text: { type: "string" }, agent_session: { type: "string" } } };
-    const withoutChat = { type: "object", properties: { text: { type: "string" } } };
+    // alone is connected again, replacing it, so kiff/agents says the chat. One kept as it is, or listed with no schema, stays.
+    const kept = (name: string, gone?: string) => {
+      const { properties, ...rest } = toolListed(TOOLS.find((t) => t.name === name)!).inputSchema;
+      return { input_schema: { ...rest, properties: Object.fromEntries(Object.entries(properties).filter(([k]) => k !== gone)) } };
+    };
     w.account.connections = TOOLS.map((t) => ({ name: t.name, url: mcp, control: true,
-      ...(t.name === "taf_task" ? { input_schema: withoutChat } : t.name === "tafs_state" ? { input_schema: withChat } : t.name === "taf_run" ? { input_schema: withoutChat } : {}) }));
+      ...(t.name === "taf_task" ? kept("taf_task", "agent_session") : t.name === "tafs_state" || t.name === "taf_run" ? kept(t.name) : {}) }));
     const stale = await tools();
     expect(stale.state).toBe("to_give");
     expect(stale.connect.body.connections).toEqual([expect.objectContaining({ name: "taf_task", url: mcp, replace: true })]);
@@ -4569,6 +4571,24 @@ describe("Setup (kiff/agents#91)", () => {
       w.account.connections = without("taf_offering");
       expect(names(await read(w))).toEqual(["taf_offering"]);
       expect(w.account.coachSent).toBeUndefined();
+    });
+
+    it("connects again one that KIFF keeps from before it took an argument, once, and asks nobody for it", async () => {
+      const { w, without } = await account();
+      const schema = (name: string) => structuredClone(toolListed(tool(name)).inputSchema) as { properties: Record<string, { description?: string }> };
+      // Kept from before Coach could ask for one taf by its name: without this it never learns that it can.
+      const old = schema("tafs_state");
+      delete old.properties.taf;
+      // Beside it a tool off KIFF's list, whose argument is only worded anew: nobody is asked for a yes over words.
+      const worded = schema("app_act");
+      for (const p of Object.values(worded.properties)) p.description = "As it was worded before.";
+      w.account.connections = without().map((c) => ({ ...c, input_schema: c.name === "tafs_state" ? old : c.name === "app_act" ? worded : schema(c.name) }));
+      expect(await read(w)).toEqual({ state: "given" });
+      expect(sent(w)).toEqual([["tafs_state"]]);
+      // KIFF keeps it as it's listed now: a later read sends nothing.
+      w.account.connections = w.account.connections.map((c) => (c.name === "tafs_state" ? { ...c, input_schema: schema("tafs_state") } : c));
+      expect(await read(w)).toEqual({ state: "given" });
+      expect(sent(w)).toEqual([["tafs_state"]]);
     });
 
     it("connects one again, and still asks for a Card of its own nobody signed: nothing grows a Card unsigned", async () => {
