@@ -1,0 +1,1 @@
+- **tafs no longer turns down an approval for a purchase inside your total alone.** "Up to €100 in any 7 days, by yourself" needed a figure for each purchase beside it. KIFF alone now says which figures let a taf buy by itself, and where it asks you each time, Coach hears it before you're asked for a yes. ([docs/coach.md](../docs/coach.md))
