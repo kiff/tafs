@@ -31,21 +31,23 @@ final class SampleAsksUITests: TafsUITestCase {
         add(attachment)
     }
 
-    /// A computer's request for a version: the Cards that stay are drawn under "Unchanged", and it has Approve and Decline.
-    /// Its twin that this phone can't read has no frame, and Decline alone.
+    /// A computer's request for a version: titled with its taf and version, the Cards that stay drawn under "Unchanged", and
+    /// Approve and Decline. Its twin that this phone can't read says so, with Decline alone. Found by what's drawn: the requests'
+    /// list and each card carry an identifier of their own, which stands in for the ones inside on the elements it holds.
     @MainActor
     func testAComputersRequestForAVersionShowsWhatStaysOrDeclineAlone() {
         let app = needsYou()
-        let stays = app.descendants(matching: .any)["ask.kept.sample-ask-version"]
-        XCTAssertTrue(stays.waitForExistence(timeout: 30), "the request drawn with what stays")
-        XCTAssertTrue(app.buttons["ask.approve.sample-ask-version"].exists, "Approve, where all it signs is drawn")
-        XCTAssertTrue(app.buttons["ask.decline.sample-ask-version"].exists)
+        let title = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Use version 2 of ")).firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 30), "the request, titled with its taf and version")
+        XCTAssertTrue(app.staticTexts["Unchanged"].exists, "what stays, drawn under Unchanged")
+        let approves = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Approve with "))
+        XCTAssertEqual(approves.count, 1, "Approve on the request drawn whole, and on no other")
         shot("a version's request, with what stays", app)
 
-        let unreadNo = app.buttons["ask.decline.sample-ask-unread"]
-        XCTAssertTrue(reach(unreadNo, in: app), "the request this phone can't read")
-        XCTAssertFalse(app.buttons["ask.approve.sample-ask-unread"].exists, "no Approve where nothing is drawn")
-        XCTAssertFalse(app.descendants(matching: .any)["ask.frame.sample-ask-unread"].exists)
+        let cant = app.staticTexts["This request can't be approved here. You can decline it."]
+        XCTAssertTrue(reach(cant, in: app), "the request this phone can't read says so")
+        XCTAssertGreaterThanOrEqual(app.buttons.matching(NSPredicate(format: "label == %@", "Decline")).count, 2, "a Decline on each request")
+        XCTAssertEqual(approves.count, 1, "still the one Approve: none on the request that can't be read")
         shot("a request that can't be read, Decline alone", app)
     }
 
