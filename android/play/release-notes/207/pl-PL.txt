@@ -1,0 +1,5 @@
+Nowości:
+• Wiadomość napisana, gdy taf pracuje, zostaje w czacie, aż zostanie przeczytana.
+• Po próbie Zainstaluj pokazuje Kartę, którą podpisuje Twoje tak.
+• Wersja, która coś odbiera, mówi, co znika, a co zostaje.
+• Prośba z Twojego komputera pokazuje, do czego służy jej taf.
