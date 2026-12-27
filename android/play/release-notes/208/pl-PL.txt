@@ -1,3 +1,3 @@
 Nowości:
 • Wersja, o której zatwierdzenie prosi Twój komputer, pokazuje, co podpisuje Twoje tak; jeśli nie może, możesz ją tylko odrzucić.
-• Prośba, na którą odpowiesz, od razu znika z ekranu.
+• To, na co odpowiesz, od razu znika z ekranu.
