@@ -8956,6 +8956,7 @@ final class AppModel: ObservableObject {
         }
         // Browser batch 2's Needs you over the sample: a stopped sign-in holding a run, and one that needs you soon.
         if Screenshots.browser { signInNeeds = SampleScreens.browserSignIns }
+        if Screenshots.asks { loadSampleAsks() }
         if Screenshots.enabled, Screenshots.screen == "card", let i = tafs.firstIndex(where: { $0.name == TafTemplates.support.name }) {
             tafs[i].kiffCards = Screenshots.cards(tafs[i])
         }
@@ -8975,6 +8976,30 @@ final class AppModel: ObservableObject {
                 held.removeAll { $0.tafID == support.id }
                 if let i = tafs.firstIndex(where: { $0.id == support.id }) { tafs[i].state = .working }
             }
+        }
+    }
+
+    /// `-sampleAsks`: what a phone meets that the sample has no server for. A computer asks to switch Support replies to its
+    /// version 2, drawn with its Card in force as what stays, and Approve; it asks for version 3 too, a request this phone can't
+    /// read, so it has no frame and Decline alone. And one of the sample's held calls is held again for a taf this device doesn't
+    /// name, which takes Refuse alone. Words of the sample's own: nothing new to say.
+    private func loadSampleAsks() {
+        guard let support = tafs.first(where: { $0.name == TafTemplates.support.name }) else { return }
+        let agent = "sample-support", cloudID = "tf_sample_support"
+        holderIDs[agent] = support.id
+        cloudTafs[agent] = TafsCloud.CloudTaf(id: cloudID, name: support.name, job: support.job, kiffAgent: agent, status: "live",
+                                              nextRun: nil, lastRun: nil)
+        let versions = cloud.baseURL.appendingPathComponent("v1/tafs/\(cloudID)/versions")
+        let stays = Ask(id: "sample-ask-version", status: "open", computerName: "Mac", method: "POST",
+                        url: versions.appendingPathComponent("2/switch").absoluteString, body: "{}")
+        let unread = Ask(id: "sample-ask-unread", status: "open", computerName: "Mac", method: "POST",
+                         url: versions.appendingPathComponent("3/switch").absoluteString, body: "{}")
+        asks = [stays, unread]
+        askFrames = [stays.id: .versionKept(note: nil, kept: [support.card.rules.map(\.summary)])]
+        if var other = held.first {
+            other.id = UUID()
+            other.tafID = UUID()
+            held.append(other)
         }
     }
 
@@ -14142,6 +14167,9 @@ enum Screenshots {
     /// the sample's App Store prices, with no plan yet: for a UI test that Plan & usage's row, Settings and the iPad's
     /// sidebar all open the one plan cards screen.
     static var plans: Bool { enabled && UserDefaults.standard.bool(forKey: "samplePlans") }
+    /// `-sampleAsks YES`: Needs you over the sample holds a computer's two requests for a version, one drawn with what stays and
+    /// one that can't be read, and a held call of a taf this device doesn't name (`AppModel.loadSampleAsks`), for their UI tests.
+    static var asks: Bool { enabled && UserDefaults.standard.bool(forKey: "sampleAsks") }
     /// `-samplePlansOn solo`: the sample's account is on that plan already, so Plan & usage says Change plan and the others
     /// are its upgrades.
     static var plansOn: String? { plans ? UserDefaults.standard.string(forKey: "samplePlansOn") : nil }
