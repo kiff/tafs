@@ -12065,21 +12065,21 @@ describe("Coach's result, handed over by tafs cloud", () => {
       describe("asked for by a computer's session", () => {
         const VIEWS = ["ana_view", "ana_phone", "ana_nomode"];
 
-        it("reads the version's draft and says whose idea no limit was: the phone finishes it", async () => {
+        it("has whose idea each limit was said as for the phone, once, and puts nothing in force", async () => {
           for (const token of VIEWS) {
             const t = await handed();
-            expect([token, await ready(t, { token })]).toEqual([token, expect.objectContaining({ status: 200, body: { together: false, draft: "drf_v2", version: "v3" } })]);
-            expect([token, t.w.account.completed ?? [], live(t), standing(t), began(t.w), t.w.account.confirms ?? []]).toEqual([token, [], 1, undefined, [], []]);
-            expect([token, (await ready(t)).body]).toEqual([token, { together: true, draft: "drf_v2", version: "v4" }]);
-            // Finished by the phone, it's read as it stands.
-            expect([token, (await ready(t, { token })).body]).toEqual([token, { together: true, draft: "drf_v2", version: "v4" }]);
+            const whole = { together: true, draft: "drf_v2", version: "v4" };
+            expect([token, await ready(t, { token })]).toEqual([token, expect.objectContaining({ status: 200, body: whole })]);
+            expect([token, t.w.account.completed, live(t), standing(t), began(t.w), t.w.account.confirms ?? []]).toEqual([token, [{ id: "drf_v2", suggested: MARKS }], 1, undefined, [], []]);
+            // Its phone reads the same card, and nothing is said again.
+            expect([token, (await ready(t)).body, t.w.account.completed!.length]).toEqual([token, whole, 1]);
           }
         });
 
         it("has an expired one made again, once, and moves nothing", async () => {
           const t = await handed();
           Object.assign(t.w.account.drafts!.drf_v2!, { expires_at: "2020-01-01T00:00:00Z" });
-          for (let i = 0; i < 3; i++) expect((await ready(t, { token: "ana_view" })).body).toMatchObject({ together: false, draft: "drf_again1" });
+          for (let i = 0; i < 3; i++) expect((await ready(t, { token: "ana_view" })).body).toMatchObject({ together: true, draft: "drf_again1", version: "v4" });
           expect([t.w.account.redrafted, live(t), standing(t), began(t.w)]).toEqual([["drf_v2"], 1, undefined, []]);
           expect((await ready(t)).body).toEqual({ together: true, draft: "drf_again1", version: "v4" });
         });
@@ -12087,8 +12087,19 @@ describe("Coach's result, handed over by tafs cloud", () => {
         it("goes by nothing the computer sends", async () => {
           const t = await handed();
           const body = { suggested: [], marks: [], rules: [], by: "u_owner", draft: "drf_other", deliver_to: { name: "Somebody" }, redraft: true };
-          expect((await ready(t, { token: "ana_view", body })).body).toEqual({ together: false, draft: "drf_v2", version: "v3" });
-          expect([t.w.account.completed ?? [], t.w.account.redrafted ?? [], held(t.w).agreedBy]).toEqual([[], [], { "2": { by: "u_ana", rules: [rule], marks: MARKS } }]);
+          expect((await ready(t, { token: "ana_view", body })).body).toEqual({ together: true, draft: "drf_v2", version: "v4" });
+          expect([t.w.account.completed, t.w.account.redrafted ?? [], held(t.w).agreedBy]).toEqual([[{ id: "drf_v2", suggested: MARKS }], [], { "2": { by: "u_ana", rules: [rule], marks: MARKS } }]);
+        });
+
+        it("answers as its phone would where KIFF takes nothing of it, and shows no shorter card", async () => {
+          for (const status of [403, 409, 503]) {
+            const t = await handed();
+            t.w.account.completeStatus = status;
+            for (const token of ["ana_view", undefined]) {
+              expect([status, token, await ready(t, token ? { token } : {})]).toEqual([status, token, expect.objectContaining({ status: 409, body: expect.objectContaining({ code: "card_not_prepared" }) })]);
+            }
+            expect([status, live(t), standing(t), began(t.w)]).toEqual([status, 1, undefined, []]);
+          }
         });
 
         it("is refused to whoever may not change this taf, and where its yes would be refused, before the phone is called", async () => {

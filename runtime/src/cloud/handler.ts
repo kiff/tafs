@@ -12586,8 +12586,9 @@ async function draftReady(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: numbe
     if (heading === "another") throw namesAnother(event, taf, n);
     if (!approves(me)) throw namesNone(event, taf, n);
   }
-  // Only a session that approves says whose idea each rule was. Any other hands the draft back as it stands.
-  if (whole || !approves(me)) return draftID;
+  if (whole) return draftID;
+  // Whose idea each rule was comes from what's kept with the version, never from who asks. So a computer that can't approve
+  // has it finished too, and shows the card its phone will.
   const { by: _by, ...given } = taf.agreedBy![String(n)]!;
   const { draft: done } = await draftFinished(draft, draft.replacedBy ?? draftID, given, checkContext(event, me, deps));
   if (!done.made?.missing.length) return draftID;
