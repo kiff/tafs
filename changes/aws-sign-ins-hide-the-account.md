@@ -1,0 +1,2 @@
+- **A sign-in to AWS in this repository's workflows** keeps the account's number out of the public log, all nine of them.
+- **The Infra workflow** reads tafs cloud's name as `infra/aws.sh` writes it, so it says again which commit production runs before it changes a setting.

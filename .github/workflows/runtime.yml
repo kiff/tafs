@@ -143,6 +143,7 @@ jobs:
           # The test account's role, from the `test` environment's secret: the account id stays out of this public repository.
           role-to-assume: ${{ secrets.AWS_TEST_DEPLOY_ROLE }}
           aws-region: eu-west-1
+          mask-aws-account-id: true
       # The test stack's two functions, in eu-west-1. Its function URL, read back for the commit, is the `test`
       # environment's variable TAFS_TEST_URL: unset, the script refuses, so nothing deploys to the test stack and
       # nothing reaches production either.
@@ -182,6 +183,7 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_TEST_UPGRADE_ROLE }}
           aws-region: eu-west-1
+          mask-aws-account-id: true
       - run: bash .github/upgrade/write.sh every real tafs-cloud-test
 
   deploy-production:
@@ -230,6 +232,7 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE }}
           aws-region: us-east-1
+          mask-aws-account-id: true
       - name: Deploy tafs cloud to production, check it live, and put the old code back on a 5xx
         if: steps.newest.outputs.deploy == 'true'
         run: |

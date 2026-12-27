@@ -41,6 +41,7 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_INFRA_ROLE }}
           aws-region: eu-west-1
+          mask-aws-account-id: true
       - name: The code the main function runs now
         run: |
           set -euo pipefail

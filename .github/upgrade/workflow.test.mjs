@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 import { EVERY, FIVE, LOOK, LOOK_FIRST } from "./gate.mjs";
 
@@ -63,10 +63,17 @@ test("the test stack's Upgrade follows its own deploy, under a role that isn't t
   const j = by["upgrade-test"];
   assert.match(j, /^ {4}needs: deploy-test\n {4}if: needs\.deploy-test\.outputs\.deployed == 'true'$/m);
   assert.equal(environment(j), "test-upgrade");
-  assert.deepEqual(j.match(/secrets\.\w+/g), ["secrets.AWS_TEST_UPGRADE_ROLE"]);
-  assert.deepEqual(j.match(/^ +- run: .*$/gm).map((l) => l.trim()), ["- run: bash .github/upgrade/write.sh every real tafs-cloud-test"]);
+  assert.deepEqual(j.match(/\b(secrets|vars)\b.*/g), ["secrets.AWS_TEST_UPGRADE_ROLE }}"]);
+  assert.deepEqual(j.match(/^ +(- )?(run|uses):.*$/gm).map((l) => l.trim().split("@")[0]), ["run:", "- uses: actions/checkout", "- uses: aws-actions/configure-aws-credentials", "- run: bash .github/upgrade/write.sh every real tafs-cloud-test"]);
+  assert.equal(/^ {4}permissions:\n((?: {6}.*\n)+)/m.exec(j)[1], "      id-token: write\n      contents: read\n");
   assert.doesNotMatch(j, /continue-on-error|cancel-in-progress: true/);
   // Nothing else in that file upgrades, and production waits for no Upgrade.
   for (const [name, other] of Object.entries(by)) if (name !== "upgrade-test") assert.doesNotMatch(other, /write\.sh|AWS_TEST_UPGRADE_ROLE|test-upgrade/);
   assert.match(by["deploy-production"], /^ {4}needs: deploy-test$/m);
+});
+test("every sign-in to AWS keeps the account's number out of the public log", () => {
+  const dir = new URL("../workflows/", import.meta.url);
+  const steps = readdirSync(dir).flatMap((f) => readFileSync(new URL(f, dir), "utf8").split(/^ +- (?=\w+:)/m).filter((s) => /^(?!\s*#).*uses: aws-actions\/configure-aws-credentials@/m.test(s)).map((s) => [f, s]));
+  assert.ok(steps.length >= 9);
+  assert.deepEqual(steps.filter(([, s]) => !/^ +mask-aws-account-id: true$/m.test(s)).map(([f]) => f), []);
 });
