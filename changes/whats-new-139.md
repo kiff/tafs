@@ -1,0 +1,1 @@
+- **iPhone and iPad 1.3.9's What's New** says that a change's card has Decline, and that the version then shows as declined, and that “Your brief” stays as you're reading it, in 30 App Store languages. ([ios/store/whats-new/README.md](../ios/store/whats-new/README.md))
