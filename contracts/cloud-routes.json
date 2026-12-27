@@ -159,6 +159,7 @@
     {"path": "/v1/tafs/{taf}/trial/messages", "acts": ["POST"]},
     {"path": "/v1/tafs/{taf}/trials/{trial}", "none": "no app reads it"},
     {"path": "/v1/tafs/{taf}/versions", "files": ["taf-versions.json"], "acts": ["POST"]},
+    {"path": "/v1/tafs/{taf}/versions/{version}/decline", "acts": ["POST"]},
     {"path": "/v1/tafs/{taf}/versions/{version}/door", "acts": ["POST"]},
     {"path": "/v1/tafs/{taf}/versions/{version}/live", "acts": ["POST"]},
     {"path": "/v1/tafs/{taf}/versions/{version}/ready", "acts": ["POST"]},

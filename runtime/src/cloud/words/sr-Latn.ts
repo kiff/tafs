@@ -210,6 +210,7 @@ export const srLatn: Partial<Words> = {
   approval_no_not_kept: "Vaše „ne“ još nije sačuvano, pa ovo još može biti odobreno. Pokušajte ponovo za trenutak.",
   approval_said_no: "Na ovo ste rekli „ne“, pa više ne može da se odobri. Zatražite od Coach-a novi.",
   approval_not_waiting: "Ovo više ne čeka odgovor. Pročitajte ponovo razgovor da vidite gde stoji.",
+  version_decline_in_use: "Ova verzija se već koristi, pa ne može da se odbije. Da biste je zaustavili, pauzirajte taf ili se vratite na raniju verziju.",
   approval_answer_failed: (why?: string) => why ? `Odobrite · nije prošlo: ${why}` : "Odobrite · nije prošlo",
   approval_reason_connect: (vendor: string, taf: string) => `Povežite ${vendor} sa ${taf}`,
   approval_reason_card: (taf: string) => `Dajte taf-u ${taf} njegov Card`,

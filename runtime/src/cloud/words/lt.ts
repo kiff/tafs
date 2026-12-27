@@ -328,6 +328,7 @@ export const lt: Words = {
   approval_no_not_kept: "Jūsų atsisakymas dar neišsaugotas, todėl tai vis dar gali būti patvirtinta. Bandykite dar kartą po akimirkos.",
   approval_said_no: "Jūs to atsisakėte, todėl to patvirtinti nebegalima. Paprašykite Coach naujo.",
   approval_not_waiting: "Čia atsakymo nebelaukiama. Perskaitykite pokalbį dar kartą, kad pamatytumėte, kaip yra.",
+  version_decline_in_use: "Ši versija jau naudojama, todėl jos atmesti negalima. Norėdami ją sustabdyti, pristabdykite taf arba grįžkite prie ankstesnės versijos.",
   approval_answer_failed: (why?: string) => why ? `Patvirtinti · nepavyko: ${why}` : `Patvirtinti · nepavyko`,
   approval_reason_connect: (vendor: string, taf: string) => `Prijungti ${vendor} prie taf ${taf}`,
   approval_reason_card: (taf: string) => `Suteikti taf ${taf} jo Card`,

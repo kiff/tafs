@@ -209,6 +209,7 @@ export const lo: Partial<Words> = {
   approval_no_not_kept: "ຄຳວ່າ \"ບໍ່\" ຂອງທ່ານຍັງບໍ່ທັນຖືກເກັບໄວ້, ສະນັ້ນອັນນີ້ຍັງອາດຖືກອະນຸມັດໄດ້. ກະລຸນາລອງອີກໃນອີກບໍ່ດົນ.",
   approval_said_no: "ທ່ານໄດ້ບອກວ່າ \"ບໍ່\" ກັບອັນນີ້, ສະນັ້ນມັນບໍ່ສາມາດອະນຸມັດໄດ້ອີກແລ້ວ. ກະລຸນາຂໍອັນໃໝ່ຈາກ Coach.",
   approval_not_waiting: "ອັນນີ້ບໍ່ໄດ້ລໍຖ້າຄຳຕອບອີກແລ້ວ. ກະລຸນາອ່ານການສົນທະນາອີກ ເພື່ອເບິ່ງວ່າມັນຢູ່ໃສ.",
+  version_decline_in_use: "ເວີຊັນນີ້ກຳລັງໃຊ້ຢູ່ແລ້ວ ຈຶ່ງປະຕິເສດບໍ່ໄດ້. ເພື່ອຢຸດມັນ, ໃຫ້ຢຸດ taf ຊົ່ວຄາວ ຫຼື ກັບໄປໃຊ້ເວີຊັນກ່ອນໜ້າ.",
   approval_answer_failed: (why?: string) => why ? `ອະນຸມັດ · ມັນບໍ່ສຳເລັດ: ${why}` : "ອະນຸມັດ · ມັນບໍ່ສຳເລັດ",
   approval_reason_connect: (vendor: string, taf: string) => `ເຊື່ອມຕໍ່ ${vendor} ກັບ ${taf}`,
   approval_reason_card: (taf: string) => `ໃຫ້ Card ຂອງມັນແກ່ ${taf}`,

@@ -328,6 +328,7 @@ export const zhHant: Words = {
   approval_no_not_kept: "你的拒絕尚未儲存，因此這仍可能被核准。請稍後再試。",
   approval_said_no: "你已拒絕這一項，因此無法再核准。請向 Coach 要求新的。",
   approval_not_waiting: "這一項已不再等待回覆。請重新閱讀聊天以了解目前狀況。",
+  version_decline_in_use: "這個版本已在使用中，因此無法拒絕。若要停止，請暫停 taf，或回到較早的版本。",
   approval_answer_failed: (why?: string) => why ? `核准 · 未成功：${why}` : `核准 · 未成功`,
   approval_reason_connect: (vendor: string, taf: string) => `將 ${vendor} 連接到 ${taf}`,
   approval_reason_card: (taf: string) => `給 ${taf} 它的 Card`,
