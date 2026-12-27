@@ -201,52 +201,32 @@ test("what a press sends is one digest: it moves with whatever the press would s
 // A mail's message is often no field: the page's script reads it from an editor as its button is pressed, or from a field inside an
 // element of the page's own. So whatever is written there counts for every press on the page, a form's too.
 test("what a press sends moves with what's written in the page's own editors, wherever they stand", { skip: !playwright }, async () => {
-  const html = `<!doctype html><html><head><title>Reply</title></head><body>
-<form id="mail" method="post" action="https://mail.example/send"><input name="to" aria-label="To" value="ana@shop.example">
-<div id="body" contenteditable aria-label="Message">See you at <a id="map" href="https://maps.example/a">the office</a></div><button>Send</button></form>
-<div id="plain" contenteditable="plaintext-only">Ana</div><div id="role" role="textbox">Best</div>
-<div id="off" contenteditable="false">Read only</div><div id="nested"></div><iframe id="frame"></iframe><iframe id="design"></iframe>
-<button id="script" type="button">By script</button></body></html>`;
+  // The hosted browser holds the same cases.
+  const { page: body, built, moves, script, stays, unsaid } = JSON.parse(readFileSync(new URL("../../vectors/browser-sends.json", import.meta.url), "utf8"));
   const sends = async (change) => {
-    const page = await openHTML(html);
-    await page.evaluate(() => {
-      const root = document.getElementById("nested").attachShadow({ mode: "open" });
-      root.innerHTML = `<input id="in" value="1"><div><span id="deeper"></span></div>`;
-      root.getElementById("deeper").attachShadow({ mode: "open" }).innerHTML = `<p contenteditable>Deep</p>`;
-      document.getElementById("frame").contentDocument.body.innerHTML = `<div contenteditable>Framed</div><textarea>Note</textarea>`;
-      const d = document.getElementById("design").contentDocument;
-      d.body.innerHTML = "Designed";
-      d.designMode = "on";
-    });
-    if (change) await page.evaluate(change);
+    const page = await openHTML(`<!doctype html><html><head><title>Reply</title></head><body>${body}</body></html>`);
+    await page.evaluate(`{ ${built} } ${change}`);
     const read = await page.evaluate(() => TafsPage.read());
     await page.close();
     const of = (label) => read.controls.find((c) => c.label === label).sends;
     return { send: of("Send"), script: of("By script") };
   };
-  const was = await sends();
+  const was = await sends("");
   for (const [k, v] of Object.entries(was)) assert.match(v, /^[0-9a-f]{64}$/, k);
-  assert.deepEqual(await sends(), was, "the same page says the same");
-  const el = (id) => `document.getElementById("${id}")`;
-  const nested = `${el("nested")}.shadowRoot`;
-  for (const [what, change] of Object.entries({
-    "the message": `${el("body")}.append(" at five")`,
-    "where a link in it goes": `${el("map")}.href = "https://maps.example/b"`,
-    "an editor that takes plain text": `${el("plain")}.textContent = "Bob"`,
-    "an editor by its role": `${el("role")}.textContent = "Worst"`,
-    "a field in an open shadow root": `${nested}.getElementById("in").value = "2"`,
-    "an editor in a shadow root's own": `${nested}.getElementById("deeper").shadowRoot.firstChild.textContent = "Deeper"`,
-    "an editor in a frame of the page's site": `${el("frame")}.contentDocument.querySelector("div").textContent = "Moved"`,
-    "a field in such a frame": `${el("frame")}.contentDocument.querySelector("textarea").value = "Moved"`,
-    "a frame that's an editor whole": `${el("design")}.contentDocument.body.textContent = "Moved"`,
-  })) {
+  for (const [what, change] of Object.entries(moves)) {
     const now = await sends(change);
     assert.notEqual(now.send, was.send, what + ", by the form's button");
     assert.notEqual(now.script, was.script, what + ", by a script's");
+    assert.ok(now.send && now.script, what);
   }
-  assert.deepEqual(await sends(`${el("off")}.textContent = "Moved"`), was, "what nobody can write in is the page's own words");
-  const long = await sends(`${el("body")}.textContent = "x".repeat((1 << 20) + 1)`);
-  assert.deepEqual(long, { send: undefined, script: undefined }, "what's too long to say isn't said");
+  for (const [what, change] of Object.entries(script)) {
+    const now = await sends(change);
+    assert.equal(now.send, was.send, what + ", by the form's button");
+    assert.notEqual(now.script, was.script, what + ", by a script's");
+    assert.ok(now.script, what);
+  }
+  for (const [what, change] of Object.entries(stays)) assert.deepEqual(await sends(change), was, what);
+  for (const [what, change] of Object.entries(unsaid)) assert.deepEqual(await sends(change), { send: undefined, script: undefined }, what);
 });
 
 test("a press whose form can send what its fields don't show says nothing of what it sends", { skip: !playwright }, async () => {

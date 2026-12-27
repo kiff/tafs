@@ -15,7 +15,7 @@ import { confirmBody, confirmPath, kiffMessage } from "../src/cloud/signed-toget
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { jobOf, SETUP_JOB, withDisclose } from "../src/cloud/definition-of.js";
 import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, WHOLE_MAX, WHOLE_SAID, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepInstalls, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
-import { runUpgrade, upgradeDefinitions, upgradeTenants } from "../src/cloud/upgrade.js";
+import { runUpgrade, UPGRADE_ROOM_MS, upgradeAfter, type UpgradeOutcome, upgradePass, upgradeTenants } from "../src/cloud/upgrade.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, COACH_WITH_JOB, coachConnect, keys as coachKeys, TOOLS } from "../src/cloud/coach.js";
@@ -511,6 +511,10 @@ const kiffHalt = (halts: NonNullable<Account["halts"]>, who: string) => {
 const resumeInKIFF = (w: { now: Date; account: Account }, who: string, at = new Date(w.now.getTime() + 60_000)) => {
   (w.account.halts ??= {})[who] = { state: "running", kiff_ack: false, planque_ack: false, resumed_at: at.toISOString() };
 };
+
+/** An Upgrade in one pass, for the tests of what it writes. */
+const upgradeDefinitions = async (...asked: Parameters<typeof upgradePass>) => (await upgradePass(...asked)).upgraded;
+const inTime = () => 60_000;
 
 describe("tafs cloud", () => {
   it("lists the jobs without signing in", async () => {
@@ -3909,6 +3913,19 @@ describe("Setup (kiff/agents#91)", () => {
     expect(w.agents.calls.filter((c) => c.startsWith("putSkill ")).length).toBe(def.skills?.length);
     expect(def.skills?.length).toBe(10); // one skill sets up and changes a taf
     expect((await call(w, "GET", "/v1/setup", { token: "ana" })).body.setup).toMatchObject({ id: NEW, name: "Setup" });
+    // The pages its own definition names, beside what this server holds: only when asked, since it's a read at kiff/agents.
+    expect((await call(w, "GET", "/v1/setup", { token: "ana" })).body.setup).not.toHaveProperty("pages");
+    const pagesOf = async () => await call(w, "GET", "/v1/setup", { token: "ana", query: "pages=1" });
+    const stored = (await w.agents.api.getAgent("t_acme", NEW))!;
+    expect((await pagesOf()).body.setup).toMatchObject({ id: NEW, pages: stored.skills!.map(({ name, version }) => ({ name, version, here: version })) });
+    const [first, ...rest] = stored.skills!;
+    await w.agents.api.putAgent("t_acme", NEW, { ...stored, skills: [{ name: "a-page-gone", version: "3" }, { ...first!, version: "0" }, ...rest] });
+    expect((await pagesOf()).body.setup.pages.slice(0, 2)).toEqual([{ name: "a-page-gone", version: "3", here: null }, { name: first!.name, version: "0", here: first!.version }]);
+    const whole = w.agents.api.getAgent;
+    w.agents.api.getAgent = async () => undefined;
+    expect((await pagesOf()).status, "not read is an error, and never no pages").toBe(502);
+    w.agents.api.getAgent = whole;
+    await w.agents.api.putAgent("t_acme", NEW, stored);
     // It's not listed with the tafs, and its chat uses the taf routes by its id.
     expect((await call(w, "GET", "/v1/tafs", { token: "ana" })).body.tafs.map((t: { name: string }) => t.name)).toEqual(["Rae"]);
     expect((await call(w, "GET", `/v1/tafs/${NEW}/conversation`, { token: "ana" })).status).toBe(200);
@@ -5839,12 +5856,72 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     }
     // Asked for as the workflow does: a list reaches those accounts alone, a bad one is refused before anything is read, and
     // only `dry_run: false` writes.
-    expect((await runUpgrade({ dry_run: false, tenants: ["t_other"] }, () => depsOf(w), skillStores)).map((o) => o.tenant)).toEqual(only.map((o) => o.tenant));
+    expect((await runUpgrade({ dry_run: false, tenants: ["t_other"] }, () => depsOf(w), skillStores, inTime)).upgraded.map((o) => o.tenant)).toEqual(only.map((o) => o.tenant));
     expect(only.map((o) => o.tenant)).toContain("t_other");
     const read = vi.fn(() => depsOf(w));
-    await expect(runUpgrade({ dry_run: false, tenants: [] }, read, skillStores)).rejects.toThrow(/one or more ids/);
+    await expect(runUpgrade({ dry_run: false, tenants: [] }, read, skillStores, inTime)).rejects.toThrow(/one or more ids/);
     expect(read).not.toHaveBeenCalled();
-    expect((await runUpgrade({}, () => depsOf(w), skillStores)).find((o) => o.taf === RAE)?.outcome).toBe("would write");
+    expect((await runUpgrade({}, () => depsOf(w), skillStores, inTime)).upgraded.find((o) => o.taf === RAE)?.outcome).toBe("would write");
+  });
+
+  // One call holds about a hundred writes before its 60 seconds are up (27 Dec): it was cut off half done, and its answer lost.
+  it("goes on pass by pass from where the last one stopped, each taf once and none left out", async () => {
+    const w = world();
+    const rae = w.tafs.held.get(`t_acme#${RAE}`)!;
+    for (const id of ["taf-c", "taf-a", "taf-b"]) w.tafs.held.set(`t_acme#${id}`, { ...rae, id, budgetCents: 150 });
+    // More than a pass holds in the second account too: one that stops there never does the first account again.
+    const max = w.tafs.held.get(`t_other#${MAX}`)!;
+    for (const id of ["taf-1", "taf-0", "taf-2"]) w.tafs.held.set(`t_other#${id}`, { ...max, id, budgetCents: 150 });
+    await w.agents.api.putAgent("t_acme", RAE, definition(RAE, jobById("refunds")));
+    await w.agents.api.putAgent("t_other", MAX, definition(MAX, jobById("refunds")));
+    const whole = (await runUpgrade({}, () => depsOf(w), skillStores, inTime)).upgraded;
+    expect(whole.length).toBeGreaterThan(4);
+    for (const dry_run of [true, false]) {
+      w.agents.calls.length = 0;
+      const all: UpgradeOutcome[] = [];
+      let after: unknown, passes = 0;
+      do {
+        // Time for two tafs each: the first is always done, and the third finds the room gone.
+        const left = [UPGRADE_ROOM_MS, UPGRADE_ROOM_MS - 1];
+        const pass = await runUpgrade({ dry_run, ...(after ? { after } : {}) }, () => depsOf(w), skillStores, () => left.shift()!);
+        expect(pass.upgraded).toHaveLength(Math.min(2, whole.length - all.length));
+        all.push(...pass.upgraded);
+        after = pass.next;
+        passes++;
+      } while (after);
+      expect(passes).toBe(Math.ceil(whole.length / 2));
+      expect(all.map((o) => `${o.tenant} ${o.taf}`)).toEqual(whole.map((o) => `${o.tenant} ${o.taf}`));
+      const wrote = w.agents.calls.filter((c) => c.startsWith("putAgent"));
+      expect(new Set(wrote).size, "none is written twice").toBe(wrote.length);
+      expect(wrote.length > 0).toBe(!dry_run);
+    }
+    // With no time at all a pass still does one, so passes come to an end.
+    expect((await runUpgrade({}, () => depsOf(w), skillStores, () => 0)).upgraded).toHaveLength(1);
+  });
+
+  it("refuses a mark it can't read before anything is read, and never begins anew for it", async () => {
+    const read = vi.fn(() => depsOf(world()));
+    for (const after of [null, "", "taf-a", {}, { tenant: "t_acme" }, { tenant: "", taf: "taf-a" }, { tenant: "t_acme", taf: 1 }]) {
+      await expect(runUpgrade({ after }, read, skillStores, inTime), JSON.stringify(after)).rejects.toThrow(/where the last pass stopped/);
+    }
+    expect(read).not.toHaveBeenCalled();
+    expect(upgradeAfter({})).toBeUndefined();
+  });
+
+  it("says that a switching taf keeps its definition, and still that any other refusal failed", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const w = world();
+    const old = definition(RAE, jobById("refunds"), { budgetCents: 150 });
+    await w.agents.api.putAgent("t_acme", RAE, { ...old, instructions: old.instructions.replace("five ways", "four ways") });
+    const said = async (code?: string) => {
+      const deps = depsOf(w);
+      vi.spyOn(deps.agents, "putAgent").mockRejectedValueOnce(new AgentsError(409, "refused", undefined, code));
+      return (await upgradePass(deps, { dryRun: false, tenants: ["t_acme"] }, skillStores)).upgraded.find((o) => o.taf === RAE);
+    };
+    expect(await said("switching")).toMatchObject({ outcome: "switching" });
+    expect((await w.tafs.get("t_acme", RAE))?.definition, "it's written by a later Upgrade").toBeUndefined();
+    expect(await said("halted")).toMatchObject({ outcome: "failed", error: "kiff/agents answered 409" });
+    expect(await said()).toMatchObject({ outcome: "failed" });
   });
 
   it("builds Setup from its own definition, skips a taf being removed, and says why one fails", async () => {

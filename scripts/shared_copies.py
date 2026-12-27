@@ -32,6 +32,7 @@ SHARED = [
     ("contracts/sign-in-view-signing-in.json", PLANQUE, "internal/planque/testdata/sign-in-view-signing-in.json"),
     ("vectors/browser-acts.json", PLANQUE, "internal/browser/testdata/browser-acts.json"),
     ("vectors/browser-read.json", PLANQUE, "internal/browser/testdata/browser-read.json"),
+    ("vectors/browser-sends.json", PLANQUE, "internal/browser/testdata/browser-sends.json"),
     ("vectors/card-mask.json", PLANQUE, "internal/browser/testdata/card-mask.json"),
     ("vectors/chrome-look-seal.json", PLANQUE, "internal/planque/testdata/chrome-look-seal.json"),
     ("vectors/chrome-relay.json", PLANQUE, "internal/planque/testdata/chrome-relay.json"),
