@@ -5796,9 +5796,11 @@ export function approvalAnswerWords(b: { type?: unknown; answer?: unknown; note?
  * schedule, a disclosure). Coach reads it whole and shows the result again; the owner never reads it (oneHandOver).
  */
 export const COACH_FIXES = "Fix this and show the result again: ";
+/** The same of an approval that holds its taf whole: its yes was that draft's, so the taf put right asks for one with a draft of its own. */
+export const APPROVAL_FIXES = "Fix this and show the approval again, with a new draft: ";
 
 /** A result sent back to Coach to fix, with why in the log as a code: without it, a try that ended there can't be told apart. */
-function sentBack(run: string, why: "check_misfit" | "undisclosed" | "line_misplaced" | "setup_unread" | "made_before" | "field", words: string): { failed: string } {
+function sentBack(run: string, why: "check_misfit" | "undisclosed" | "line_misplaced" | "setup_unread" | "made_before" | "another_agent" | "field", words: string): { failed: string } {
   console.log(JSON.stringify({ event: "handover_sent_back", run, why }));
   return { failed: COACH_FIXES + words };
 }
@@ -19896,6 +19898,10 @@ async function finishApproved(tenant: string, draft: string, approved: ApprovedD
   const r = await deps.agents.getRun(tenant, coach.id, at.run);
   const waits = r.status === "PAUSED" ? r.requirements?.find((q) => q.kind === "card" && !q.answered && (q.input as { id?: unknown } | undefined)?.id === at.component) : undefined;
   if (await deps.coach.get(coachEndedKey(tenant, r.id))) return "over";
+  // The very card its person read, by where it stands: a later one under the same id is another.
+  const { events } = await deps.agents.session(tenant, at.session);
+  const shown = events.find((e) => e.kind === "component" && e.run === at.run && e.seq === at.seq)?.body;
+  if (holdsTaf(shown)) return makeApproved(tenant, coach.id, r, at, shown, draft, approved, events, tafs, deps, !!waits);
   const toldKey = jobKeys.told(tenant, at.session, `${at.component}#${at.run}#${at.seq}`);
   if (await deps.coach.get(toldKey)) return "already";
   if (!waits) return "already";
@@ -19915,6 +19921,68 @@ async function finishApproved(tenant: string, draft: string, approved: ApprovedD
   }
   await tellOwnChange(tenant, r.requester.id, coach.id, deps);
   return "told";
+}
+
+/** An approval card that holds its new taf whole: everything a result's `taf` says, but for what the approval says itself (its draft, its hour, its hand-off). */
+type WholeCard = { taf: NewTaf; tools?: unknown };
+const holdsTaf = (v: unknown): v is WholeCard => {
+  const c = v as { type?: unknown; taf?: unknown } | null | undefined;
+  return c?.type === "approval" && !!c.taf && typeof c.taf === "object" && !Array.isArray(c.taf) && !(c.taf as { improves?: unknown }).improves;
+};
+
+/** The taf a whole card asks for, as a result would name it. Its draft and its hour are the card's own whatever its `taf` says of them, and its hand-off is the one that was approved (handsOffAt). */
+function tafOnCard(card: WholeCard, draft: string): NewTaf {
+  const { cron: _cron, once: _once, unscheduled: _unscheduled, hands_off: _handsOff, ...taf } = card.taf as NewTaf & { hands_off?: unknown }, time = cardTimeOf(card);
+  return { ...taf, draft, ...(time?.once ? { once: time.once } : time?.cron ? { cron: time.cron } : { unscheduled: true }),
+    ...(Array.isArray(card.tools) ? { tools: card.tools.filter((t): t is string => typeof t === "string") } : {}) };
+}
+
+/** What Coach reads of a whole card that can't be made as written: the yes it asked for was that draft's, so another one asks again. */
+const askedAgain = (outcome: ResultOutcome): ResultOutcome =>
+  "failed" in outcome && outcome.failed.startsWith(COACH_FIXES) ? { failed: APPROVAL_FIXES + outcome.failed.slice(COACH_FIXES.length) } : outcome;
+
+/** Where it's held that an approved draft's taf is being made, or was, with what came of it: one taf for one yes, however often it's told. */
+const approvedMadeKey = (tenant: string, draft: string) => `${tenant}#approved-made#${draft}`;
+
+/**
+ * The taf of a whole card, made at its yes, from that card and nothing written since. Its card is answered with what came of
+ * it, or, where a message set Coach going before the yes came in, Coach reads it with the person's next one.
+ */
+async function makeApproved(tenant: string, coach: string, r: Run, at: CardAt, card: WholeCard, draft: string, approved: ApprovedDraft, events: SessionEvent[], tafs: Taf[], deps: Deps, waits: boolean): Promise<"already" | "made" | "sent_back"> {
+  const store = deps.coach!, held = approvedMadeKey(tenant, draft), now = nowOf(deps);
+  if (!(await store.once(held, new Date(now.getTime() + HANDOVER_HELD_MS)))) {
+    if ((await store.get(held) as { outcome?: unknown } | undefined)?.outcome) return "already";
+    throw new Error("an earlier word of this yes is still being finished");
+  }
+  try {
+    await keepAsDrawn(tenant, coach, at.component, draft, deps);
+    const misfit = checkMisfitSeen(events, card.taf.check);
+    const outcome = askedAgain(card.taf.agent !== undefined && card.taf.agent !== approved.agent
+      ? sentBack(r.id, "another_agent", "the taf on this approval names another agent than its draft's")
+      : misfit ? sentBack(r.id, "check_misfit", misfit)
+      : await newTafFor(tenant, coach, r, { ...tafOnCard(card, draft), agent: approved.agent }, tafs, deps));
+    const told = waits && await deps.agents.answerResult(tenant, coach, r.id, at.component, outcome).then(() => true, (err: unknown) => {
+      if (err instanceof AgentsError && err.status === 409) return false;
+      throw err;
+    });
+    if (!told && r.requester) {
+      await store.appendKept(coachKeys.chatNotes(tenant, r.requester.id, at.session), { at: now.toISOString(), text: `[approval ${at.component}] ${settledLater(outcome, card.taf.name)}`,
+        ...("taf_id" in outcome ? { taf: card.taf.name, taf_id: outcome.taf_id } : {}) }, new Date(now.getTime() + TASK_KEPT_MS));
+    }
+    await store.put(held, { outcome, at: now.toISOString() }, new Date(now.getTime() + APPROVED_DRAFT_KEPT_MS));
+    if (r.requester) await tellOwnChange(tenant, r.requester.id, coach, deps);
+    return "failed" in outcome ? "sent_back" : "made";
+  } catch (err) {
+    await store.remove(held).catch(() => undefined);
+    throw err;
+  }
+}
+
+/** What came of a yes whose card had stopped waiting, for Coach alone. */
+function settledLater(outcome: ResultOutcome, name: string | undefined): string {
+  if ("failed" in outcome) return `The owner approved it after their message, and its taf wasn't made. ${outcome.failed}`;
+  const more = "taf_id" in outcome ? [outcome.check && `Its first check couldn't read its work: ${outcome.check}`, outcome.look, outcome.first_run, outcome.waits_for_start && "It waits for its person's Start"].filter(Boolean) : [];
+  return [`The owner approved it after their message, and ${name ?? "its taf"} is set up`, ...more].join(". ");
 }
 
 /** A yes that passed no route of ours (a phone that KIFF asked itself): what its card had drawn before it is what was approved. */

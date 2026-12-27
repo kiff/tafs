@@ -17678,10 +17678,10 @@ describe("KIFF's word that a person approved a draft", () => {
   };
   const APPROVED = { id: "drf_new", agent_id: "new", status: "confirmed", version: "1", rules_digest: "sha256:aa", confirmed_by: "u_ana", confirmed_at: "2026-10-29T09:59:00Z", retires: [] };
   /** KIFF's server tells of a yes; the draft read back is KIFF's own, `answer` in its place, or nothing where KIFF is down. */
-  const told = async (w: World, o: { token?: string; answer?: Response; method?: string; body?: string; self?: string | null } = {}) => {
+  const told = async (w: World, o: { token?: string; answer?: Response; method?: string; body?: string; self?: string | null; deps?: Deps } = {}) => {
     const token = o.token ?? signed(w), reads: string[] = [];
-    const inner = depsOf(w).fetch!;
-    const deps: Deps = { ...depsOf(w), publicURL: o.self === null ? undefined : SELF, kiffBase: ISSUER, permitKeys: async () => publicKey,
+    const base = o.deps ?? depsOf(w), inner = base.fetch!;
+    const deps: Deps = { ...base, publicURL: o.self === null ? undefined : SELF, kiffBase: ISSUER, permitKeys: async () => publicKey,
       fetch: (async (url: string, init?: RequestInit) => {
         const u = new URL(String(url));
         if (!u.pathname.startsWith("/v1/approved-steps/")) return inner(url as never, init);
@@ -17749,6 +17749,122 @@ describe("KIFF's word that a person approved a draft", () => {
     expect((await told(w, { method: "GET" })).status).toBe(404);
     const off = await told(w, { self: null });
     expect([off.status, off.body.code, off.reads]).toEqual([503, "yes_off", []]);
+  });
+
+  // The approval carries the whole taf, so its yes makes it: no turn of Coach's comes between, and no app has to be open.
+  describe("given to a card that holds its taf whole", () => {
+    const COACH = "taf-c0ac4000000000000000";
+    const TAF = { agent: "refunds-x", name: "Refunds", kickoff: "Work the refund queue: every open refund request since your last run.", check: WORK_CHECK };
+    const CARD = { type: "approval", id: "ask", draft: "drf_s1", cron: "*/30 * * * *", tools: [WORK_TOOL], taf: TAF };
+
+    /** Coach's run paused on that card, drawn for Ana at version 1, with what the card said of its hour kept as her yes left it. */
+    async function drawn(card: Record<string, unknown> = CARD, now?: string) {
+      const w = world();
+      w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+      await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+      w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+      w.agents.access.set("u_ana", { cards_manage: true });
+      const { id } = await w.agents.api.startRun("t_acme", COACH, "Set up refunds", { requester: { kind: "member", id: "u_ana" } });
+      const run = w.agents.runs.find((r) => r.id === id)!;
+      w.agents.show(run, card);
+      const seq = w.agents.events.get(run.session)!.at(-1)!.seq;
+      Object.assign(run, { status: "PAUSED", updated: w.now.toISOString(), requester: { kind: "member", id: "u_ana" },
+        requirements: [{ call_id: "s1", tool: "show", input: card, operation: "", expires: "2026-11-05T12:00:00Z", kind: "card" }] });
+      const deps: Deps = { ...depsOf(w), coach: memoryCoach(() => w.now) };
+      await signedAt(deps.coach!, w, "drf_s1", card, now);
+      await deps.coach!.put("t_acme#approved-card#drf_s1#1", { session: run.session, run: run.id, seq, component: "ask" }, new Date(w.now.getTime() + 7 * 24 * 3600_000));
+      w.agents.calls.length = 0;
+      const yes = async (over: Record<string, unknown> = {}) => {
+        const r = await told(w, { deps, token: signed(w, { draft: "drf_s1" }), body: JSON.stringify({ tenant: "t_acme", draft: "drf_s1" }),
+          answer: answered(200, { ...APPROVED, id: "drf_s1", agent_id: "refunds-x", ...over }) });
+        return [r.status, r.status === 200 ? r.body.made : r.body.code];
+      };
+      const taf = () => [...w.tafs.held.values()].filter((t) => t.kiffAgent === "refunds-x");
+      const asked = (what: string) => w.agents.calls.filter((c) => c.startsWith(`${what} `));
+      return { w, run, deps, yes, taf, asked, answer: () => run.requirements![0]!.result as { answer?: unknown; answered_by?: string } | undefined };
+    }
+
+    it("makes that taf from the card, with every app closed and no turn of Coach's", async () => {
+      const { yes, taf, asked, answer } = await drawn();
+      expect(await yes()).toEqual([200, true]);
+      expect(taf()).toMatchObject([{ name: "Refunds" }]);
+      expect(answer()).toEqual({ answer: { taf_id: taf()[0]!.id }, answered_by: "tafs cloud" });
+      expect(asked("startRun")).toEqual([]);
+    });
+
+    it("hands off to the taf that the approval said, and never to one the taf's own words name", async () => {
+      const { w, deps, yes, taf } = await drawn({ ...CARD, taf: { ...TAF, hands_off: [{ id: "taf-dddd0000000000000000" }] } });
+      for (const id of ["taf-dddd0000000000000000", "taf-eeee0000000000000000"]) w.tafs.held.set(`t_acme#${id}`, { ...RAE, id, name: id });
+      await deps.coach!.put("t_acme#approved-hands-off#drf_s1", { hands_off: ["taf-eeee0000000000000000"], cron: CARD.cron }, new Date(w.now.getTime() + 86_400_000));
+      expect(await yes()).toEqual([200, true]);
+      expect(taf()[0]!.actionResults).toMatchObject([{ place: "taf", taf: "taf-eeee0000000000000000" }]);
+    });
+
+    it("sends the card back where its list isn't in what Coach's own reads found, and makes nothing", async () => {
+      const { w, run, yes, taf, asked, answer } = await drawn();
+      const time = w.now.toISOString();
+      w.agents.events.get(run.session)!.push(
+        { session: run.session, run: run.id, seq: 90, time, kind: "tool_call", body: { tool: "planque", call_id: "r1", input: { action: "read", grant: "grt_Desk123456", tool: "list_x" } } },
+        { session: run.session, run: run.id, seq: 91, time, kind: "tool_result", body: { tool: "planque", call_id: "r1", text: JSON.stringify({ results: [{ id: "a" }] }) } });
+      expect(await yes()).toEqual([200, false]);
+      expect([taf(), asked("claimTafDraft")]).toEqual([[], []]);
+      expect(answer()?.answer).toEqual({ failed: expect.stringMatching(/show the approval again, with a new draft: the check's items, .* isn't a list/) });
+    });
+
+    it("makes one taf, however often it's told", async () => {
+      const { yes, taf, asked } = await drawn();
+      expect([await yes(), await yes(), await yes()]).toEqual([[200, true], [200, false], [200, false]]);
+      expect([taf().length, asked("answerResult").length, asked("claimTafDraft").length]).toEqual([1, 1, 1]);
+    });
+
+    // A sentence written with the yes sets Coach going again, so its card waits no more: the yes was given all the same.
+    it("makes it also where a sentence of the person's came before the yes, and Coach reads so with their next one", async () => {
+      const { w, run, deps, yes, taf, asked } = await drawn();
+      Object.assign(run.requirements![0]!, { answered: w.now.toISOString(), result: { wrote: "and thank you" } });
+      run.status = "RUNNING";
+      expect([await yes(), await yes()]).toEqual([[200, true], [200, false]]);
+      expect([taf().length, asked("answerResult")]).toEqual([1, []]);
+      expect(await deps.coach!.get(coachKeys.chatNotes("t_acme", "u_ana", run.session))).toMatchObject([{ text: expect.stringContaining("Refunds is set up"), taf_id: taf()[0]!.id }]);
+    });
+
+    it("makes nothing for another version of the draft, or another taf than the one its card names", async () => {
+      const moved = await drawn();
+      expect(await moved.yes({ version: "2" })).toEqual([200, false]);
+      expect([moved.taf(), moved.answer()]).toEqual([[], undefined]);
+      const other = await drawn();
+      expect(await other.yes({ agent_id: "invoices-x" })).toEqual([200, false]);
+      expect([other.taf(), other.w.tafs.held.size]).toEqual([[], moved.w.tafs.held.size]);
+      expect(other.answer()).toMatchObject({ answer: { failed: expect.stringContaining("show the approval again, with a new draft") } });
+    });
+
+    it("makes nothing for a run that was stopped", async () => {
+      const { w, run, deps, yes, taf } = await drawn();
+      await deps.coach!.put(`t_acme#coach-ended#${run.id}`, { how: "stopped", waits: [] }, new Date(w.now.getTime() + 3600_000));
+      expect([await yes(), taf()]).toEqual([[200, false], []]);
+    });
+
+    it("is told again after a fault, and makes it then", async () => {
+      const { w, yes, taf, answer } = await drawn();
+      w.agents.fail.set("claimTafDraft", new AgentsError(503, "down"));
+      expect(await yes()).toEqual([503, "yes_unread"]);
+      expect([taf(), answer()]).toEqual([[], undefined]);
+      w.agents.fail.delete("claimTafDraft");
+      expect(await yes()).toEqual([200, true]);
+      expect(taf().length).toBe(1);
+    });
+
+    it("sends a taf that can't be made as written back to Coach, once", async () => {
+      const { yes, taf, asked, answer } = await drawn({ ...CARD, taf: { ...TAF, sources: [{ kind: "form", name: "Leads" }] } });
+      expect([await yes(), await yes()]).toEqual([[200, false], [200, false]]);
+      expect([taf(), asked("answerResult").length]).toEqual([[], 1]);
+      expect(answer()).toMatchObject({ answer: { failed: expect.stringContaining('the form "Leads" has no id') } });
+    });
+
+    it("works at the hour that its person approved, and never at one the taf's own words name", async () => {
+      const { w, yes, taf } = await drawn({ ...CARD, taf: { ...TAF, cron: "0 3 * * *" } });
+      expect(await yes()).toEqual([200, true]);
+      expect(w.agents.calls.filter((c) => c.startsWith("createSchedule "))).toEqual([expect.stringContaining(`${taf()[0]!.id} */30 * * * *`)]);
+    });
   });
 });
 

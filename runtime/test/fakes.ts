@@ -898,19 +898,19 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       r.status = "RUNNING";
       return r;
     },
-    /** A result answered in tafs cloud's name, as kiff/agents takes it: only a result card of the paused run that still waits (else 409). */
+    /** A card answered in tafs cloud's name, as kiff/agents takes it: only a result, or an approval that holds its taf whole, of the paused run that still waits (else 409). */
     async answerResult(tenant, agent, id, card, outcome) {
       calls.push(`answerResult ${agent} ${id} ${card} ${JSON.stringify(outcome)}`);
       failing("answerResult");
       if ("taf_id" in outcome && ((old.rejectCheck && ("check" in outcome || "waits_for_start" in outcome)) || ((old.rejectCheck || old.rejectLook) && "look" in outcome))) throw new AgentsError(400, "a result's answer is {\"taf_id\": \"…\"}, {\"version\": n} or {\"failed\": \"<why>\"}");
       const r = runs.find((x) => x.tenant === tenant && x.agent === agent && x.id === id);
-      const q = r?.status === "PAUSED" ? (r.requirements ?? []).find((x) => x.kind === "card" && !x.answered && (x.input as { id?: string; type?: string })?.id === card && (x.input as { type?: string }).type === "result") : undefined;
+      const q = r?.status === "PAUSED" ? (r.requirements ?? []).find((x) => x.kind === "card" && !x.answered && (x.input as { id?: string; type?: string })?.id === card && ((x.input as { type?: string }).type === "result" || ((x.input as { type?: string }).type === "approval" && !!(x.input as { taf?: unknown }).taf))) : undefined;
       if (!r || !q) throw new AgentsError(409, "no card of this run waits for an answer by that id", undefined, "card_not_waiting");
       q.answered = now().toISOString();
       q.result = { answer: outcome, answered_by: "tafs cloud" };
       const words = "taf_id" in outcome ? (outcome.check ? `Refunds is set up, but its first check couldn't read its work: ${outcome.check}` : "Refunds is set up") : "version" in outcome ? `Version ${outcome.version} is ready to try` : `It didn't go through: ${outcome.failed}`;
       const list = events.get(r.session) ?? [];
-      list.push({ session: r.session, run: r.id, seq: list.length + 1, time: now().toISOString(), kind: "answered", body: { id: card, type: "result", answer: outcome, words, answered_by: "tafs cloud" } });
+      list.push({ session: r.session, run: r.id, seq: list.length + 1, time: now().toISOString(), kind: "answered", body: { id: card, type: (q.input as { type?: string }).type, answer: outcome, words, answered_by: "tafs cloud" } });
       events.set(r.session, list);
       return r;
     },
