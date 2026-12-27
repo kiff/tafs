@@ -677,15 +677,17 @@
 
   // The kinds of input that nobody types in: one of them beside a search field leaves a form a search.
   const FORM_UNTYPED = new Set([...FORM_UNHELD, "checkbox", "radio", "range", "color"]);
+  // A box that takes text and is no field of any form.
+  const FORM_EDITABLE = '[contenteditable]:not([contenteditable="false" i])';
 
   /**
    * Whether the page itself says that [form] is a search, as planque's hosted browser reads it (its page.js `searchForm`, case for
    * case): the form, or a box around it, is a search landmark (`role=search`, or the `search` element), or each of its fields that
-   * a person types in is of type `search`. Never one with a field of several lines, which takes a message. No word on the page is
-   * read.
+   * a person types in is of type `search`. Never one with a field of several lines or an editable box in it, which take a message.
+   * No word on the page is read.
    */
   function searchForm(fields, form) {
-    if (fields.some((x) => x.tagName === "TEXTAREA")) return false;
+    if (fields.some((x) => x.tagName === "TEXTAREA") || Element.prototype.querySelector.call(form, FORM_EDITABLE)) return false;
     if (Element.prototype.closest.call(form, "search:not([role]), [role=search i]")) return true;
     const typed = fields.filter((x) => x.tagName === "INPUT" && !FORM_UNTYPED.has(x.type));
     return typed.length > 0 && typed.every((x) => x.type === "search");

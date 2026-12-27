@@ -1185,7 +1185,8 @@ down when the act answers; only the sends stay fenced. An act that submits, or o
     KIFF lowers a GET's submit from irreversible to a write (counted on the Card, never asked) only with this mark.
     It has `search: true` beside them where the page itself says that the form is a search (page.js `searchForm`): the form
     or a box around it is a search landmark (`role=search`, or the `search` element), or each field in it that a person
-    types in is of type `search`. A form with a field of several lines never is one, and no word on the page counts.
+    types in is of type `search`. A form with a field of several lines, or an editable box in it, never
+    is one, and no word on the page counts.
   - `{method, action}` for a `dialog`, which sends nothing.
   - `{host}` alone for every other form: the site it goes to, as a whole origin, and nothing else of it. The person who's asked
     is told that site. It's what a POST says, whatever its body; a form that holds a password, card, code, personal or file
