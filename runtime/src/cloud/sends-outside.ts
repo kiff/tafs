@@ -157,6 +157,9 @@ export async function notedNames(store: CoachStore, tenant: string, agent: strin
   return Object.entries(read?.names ?? {}).map(([grant, c]) => ({ grant, ...c }));
 }
 
+/** The fields a tool's words go in, as each refusal says them: with a subject put back among them, its approved mail would be refused. */
+const theFields = (words: readonly string[]) => `${words.join(", ")}${words.length > 1 ? "; a subject or a title among them goes in fallback" : ""}`;
+
 /**
  * Why a result is refused, or undefined: a noted sending tool the taf has (`tools`, as the result names them;
  * all noted ones when it names none) that `disclosed` doesn't name. The words name each tool, so Coach fixes
@@ -170,7 +173,7 @@ export function undisclosedSending(noted: string[], tools: string[] | undefined,
     const f = Object.hasOwn(fields, t) ? fields[t] : undefined;
     return f && "words" in f ? f.words : [];
   };
-  const names = missing.map((t) => (words(t).length ? `${t} (its words go in ${words(t).join(", ")}${words(t).length > 1 ? "; a subject or a title among them goes in fallback" : ""})` : t)).join(", ");
+  const names = missing.map((t) => (words(t).length ? `${t} (its words go in ${theFields(words(t))})` : t)).join(", ");
   return `disclose doesn't name ${names}, which ${missing.length === 1 ? "reaches" : "reach"} people outside the company, a draft once it's sent included (its connection says so): add ${missing.length === 1 ? "it" : "each"} to disclose with the line it carries, and send the result again`;
 }
 
@@ -187,7 +190,7 @@ export function lineWhereNoWordsAre(fields: WordFields, disclose: ReadonlyArray<
     const other = [...d.fields, ...(d.fallback ?? [])].filter((x) => ("words" in f ? !f.words.includes(x) : f.never.includes(x)));
     if (!other.length) return [];
     const said = `${other.join(", ")} of ${d.tool} ${other.length === 1 ? "doesn't carry" : "don't carry"} words that somebody reads`;
-    return ["words" in f ? `${said}: name ${f.words.join(", ")} instead`
+    return ["words" in f ? `${said}. Its words go in ${theFields(f.words)}`
       : `${said}: name the field that does, or, when ${d.tool} sends nobody any words, take it out of disclose`];
   });
   return wrong.length ? `disclose puts the line where its connection says no words are. ${wrong.join(". ")}. Send the result again` : undefined;
