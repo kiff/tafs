@@ -4515,6 +4515,14 @@ describe("one signature for a key and its Card (key_and_cards, docs/secure-conne
     expect(await again.w.coach.get(connectedKey("t_acme", "g_1"))).toEqual({ vendor: "Stripe", read_only: false });
   });
 
+  it("says a no to the app as a no, also on a card that holds the app and its Card", async () => {
+    const { s, w, r } = await keyWorld();
+    s.grants = [keyGrant({ status: "failed", failed_cause: "declined", reason: "declined: the owner said no to this request" })];
+    const id = (r.body.ask as { id: string }).id;
+    expect((await w.call("POST", `${ASK}/${id}`, { result: "failed", why: "planque answered 409" }, SIGNED)).body).toMatchObject({ outcome: "answered", answer: `failed: ${SAID_NO}`, note: "Declined" });
+    expect(w.told()).toMatchObject({ answer: `failed: ${SAID_NO}` });
+  });
+
   it("asks the key and its Card as one signature with no setting: it's the one way, everywhere", async () => {
     const { r } = await keyWorld();
     expect(r.body).toMatchObject({ outcome: "sign", ask: { step: "key_and_cards" } });
