@@ -51,6 +51,20 @@ test("a GET search said with its form runs and lands on its results; nothing is 
   assert.deepEqual(h.sites.posts.filter((x) => x.includes("/api/swap")), []);
 });
 
+test("a read says what a press sends as one word: the same for the same page, another once a field moved, and never a value", { skip }, async () => {
+  const run = newRun("form-sends");
+  const page = await openFind(run);
+  const { sends } = control(page, "Look");
+  assert.match(sends, /^[A-Za-z0-9_-]{22}$/);
+  assert.equal(page.fields.find((f) => f.label === "Find").sends, sends, "Enter sends the same");
+  assert.equal(control(await openFind(newRun("form-sends-again")), "Look").sends, sends, "the page opened anew says the same");
+  const filled = await h.planque.sendStep({ op: "act", run, read_id: page.read_id, act: { kind: "fill", ref: ref(page, "Find"), value: "boots" } });
+  assert.equal(filled.ok, true, JSON.stringify(filled.error));
+  assert.match(control(filled.page, "Look").sends, /^[A-Za-z0-9_-]{22}$/);
+  assert.notEqual(control(filled.page, "Look").sends, sends);
+  assert.deepEqual(control(filled.page, "Look").form, control(page, "Look").form, "what the read shows of it is as it was");
+});
+
 test("a page whose script sends a POST instead of the GET its form says fails the step with form_mismatch, and the POST never leaves", { skip }, async () => {
   const run = newRun("form-swap");
   const page = await openFind(run);

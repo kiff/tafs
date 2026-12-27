@@ -205,7 +205,7 @@
   // after the step sends nothing.
   const CHOSEN = new WeakMap();
 
-  /** SHA-256 of `bytes`, as hex: synchronous, for the per-document digest of a sealed value (never sent anywhere). */
+  /** SHA-256 of `bytes`, as hex: synchronous, for the digests a read makes of what no answer may say (`sealDigest`, `pressesOf`). */
   function sha256Hex(bytes) {
     const K = new Uint32Array([0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
       0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786,
@@ -393,7 +393,7 @@
   }
 
   // The answer's own names, never page text: left as they are.
-  const SCRUB_SKIP = new Set(["read_id", "ref", "kind", "role", "next_ref", "next_print", "code", "error"]);
+  const SCRUB_SKIP = new Set(["read_id", "ref", "sends", "kind", "role", "next_ref", "next_print", "code", "error"]);
 
   /** A read's answer with each sealed value in any of its strings masked (maskSealed), for the document's life. */
   // A read's field whose value is just what the taf's own act typed: its value is given back as typed (`typedByTaf`).
@@ -441,7 +441,7 @@
    * The page's fields. `withoutValues` (a read after a hand-over, at the address the person filled) leaves every value out; a
    * field Chrome autofilled never has its value read.
    */
-  function fieldsOf(opts) {
+  function fieldsOf(opts, presses) {
     const bare = !!(opts && opts.withoutValues);
     const out = [];
     const marks = new Map(); // form → what Enter in its fields sends, by its default button
@@ -474,7 +474,7 @@
       if (el.tagName === "INPUT" && el.form && enterSubmits(el.form, el)) {
         if (!marks.has(el.form)) {
           const button = defaultButton(el.form);
-          const sent = formSends(button, el.form);
+          const sent = presses.sent(button, el.form);
           marks.set(el.form, sent && expectOf(button, el.form, sent));
         }
         const expected = marks.get(el.form);
@@ -483,6 +483,8 @@
           expects.set(ref, expected);
         }
       }
+      const press = !bare && presses.said(el.form && defaultButton(el.form), el.form);
+      if (press) field.sends = press;
       out.push(field);
     }
     return out;
@@ -802,6 +804,61 @@
     return { form, submitter, mark: sent.mark, method: sent.method, action: sent.action, entries: entriesOf(form, submitter) };
   }
 
+  /** What a field gives a form, or a script that sends it, as `[name, value]` pairs. A password, card or code the person types in,
+   * and a field the phone filled, say only whether they hold anything; what a hidden one holds is the page's own. */
+  function givenOf(el) {
+    if (el.matches(":disabled")) return [];
+    const type = el.tagName === "INPUT" ? String(el.type) : "";
+    if (ENTRY_BUTTONS.has(type)) return [];
+    const name = el.getAttribute("name") || "#" + (el.getAttribute("id") || ""); // one with no name stands by its id: a script can send it
+    if (el.tagName === "SELECT") return Array.from(el.options).filter((o) => o.selected && !o.matches(":disabled")).map((o) => [name, o.value]);
+    if (type === "checkbox" || type === "radio") return el.checked ? [[name, el.value]] : [];
+    if (type === "file") return Array.from(el.files || []).map((f) => [name, f.name, f.size]);
+    const secret = type !== "hidden" && (["password", "card", "code"].includes(kindOf(el)) || sealedNow(el));
+    return [[name, secret ? el.value !== "" : el.value]];
+  }
+
+  /**
+   * What each press on this read sends. `sent(submitter, form)` is `formSends`, worked out once. `said(submitter, form)` is all of
+   * it as one digest, what the page hides included: the method, the whole address, the enctype, the submitter's own name and
+   * value, and every field with what's in it. planque holds a yes that comes late to it, so nothing has moved unseen since. A
+   * press that sends no form of its own is a script's, which may send anything here: the page's address and all its fields. ""
+   * where a form can send what its fields don't show (an element of the page's own, a `dirname`) or its address can't be read.
+   * The values never leave this page, and the digest never leaves this Chrome as it is (sends.js).
+   */
+  function pressesOf() {
+    const digest = (x) => sha256Hex(new TextEncoder().encode(JSON.stringify(x)));
+    const once = (map, key, make) => {
+      if (!map.has(key)) map.set(key, make());
+      return map.get(key);
+    };
+    const all = Array.from(document.querySelectorAll("input, textarea, select"));
+    const forms = new Map();
+    const lists = new Map();
+    const said = new Map();
+    const given = (key, fields) => once(lists, key, () => digest(fields.flatMap(givenOf)));
+    const sent = (submitter, form) => once(forms, submitter || form, () => formSends(submitter, form));
+    const formSaid = (submitter, form) => {
+      const fields = all.filter((x) => x.form === form);
+      const to = sent(submitter, form);
+      if (!to || !to.action) return "";
+      if (Array.from(FORM_GETS.elements.call(form)).some((x) => x.localName.includes("-"))) return "";
+      if ([...fields, ...(submitter ? [submitter] : [])].some((x) => x.hasAttribute("dirname"))) return "";
+      const url = new URL(to.action);
+      if (to.method === "get") url.search = ""; // its fields replace it
+      url.hash = "";
+      const enctype = submitter && submitter.hasAttribute("formenctype") ? submitter.formEnctype : Element.prototype.getAttribute.call(form, "enctype") || "";
+      return digest([to.method, url.href, enctype, submitter ? [submitter.getAttribute("name") || "", submitter.value] : null, given(form, fields)]);
+    };
+    return {
+      sent,
+      said: (submitter, form) =>
+        form instanceof HTMLFormElement
+          ? once(said, submitter || form, () => formSaid(submitter, form))
+          : once(said, document, () => digest(["page", location.href.split("#")[0], given(document, all)])),
+    };
+  }
+
   /** Whether a step's `form` is the mark the page gives, key for key; the names and counts of a GET may be left out with its
    * `enctype`, as a step that says its method and address alone does. A site that couldn't be read is never named (guard.js
    * `sameForm`). */
@@ -817,7 +874,7 @@
     return want.enctype === got.enctype && !!names && names.length === Object.keys(said).length && names.every((n) => Object.hasOwn(said, n) && said[n] === want.fields[n]);
   }
 
-  function controlsOf() {
+  function controlsOf(presses) {
     const out = [];
     for (const el of document.querySelectorAll(CONTROLS)) {
       if (out.length >= MAX_CONTROLS) break;
@@ -831,12 +888,14 @@
       const control = { ref, label: M.maskText(label), submits };
       if (placesOrder(el, formSubmit)) control.places_order = true;
       if (formSubmit && el.form) {
-        const sent = formSends(el, el.form);
+        const sent = presses.sent(el, el.form);
         if (sent) {
           control.form = sent.mark;
           expects.set(ref, expectOf(el, el.form, sent));
         }
       }
+      const press = formSubmit ? presses.said(el, el.form) : presses.said(null, null);
+      if (press) control.sends = press;
       out.push(control);
     }
     return out;
@@ -866,7 +925,7 @@
     }
   }
 
-  function linksOf(controls) {
+  function linksOf(controls, presses) {
     const out = [];
     for (const el of document.querySelectorAll("a[href]")) {
       if (out.length >= MAX_LINKS) break;
@@ -882,6 +941,7 @@
         const named = clean(el.innerText || el.getAttribute("aria-label") || el.title || "");
         const control = { ref, label: M.maskText(named), submits: writes || submitsByName(named) };
         if (placesOrder(el, false)) control.places_order = true;
+        control.sends = presses.said(null, null);
         controls.push(control);
         continue;
       }
@@ -1265,13 +1325,14 @@
       const last = text.charCodeAt(end - 1);
       if (last >= 0xd800 && last <= 0xdbff) end -= 1;
     }
+    const presses = pressesOf();
     const page = {
       read_id: newId(),
       url: bare(location.href),
       title: M.maskText(clean(document.title, 300)),
       text: text.slice(start, end),
-      fields: fieldsOf(opts),
-      controls: controlsOf(),
+      fields: fieldsOf(opts, presses),
+      controls: controlsOf(presses),
     };
     if (start > 0) page.offset = start;
     // The rest of a page that got shorter since the read the offset came from: nothing is left at that offset, and the
@@ -1281,7 +1342,7 @@
       page.more = true;
       page.next_offset = end;
     }
-    page.links = linksOf(page.controls);
+    page.links = linksOf(page.controls, presses);
     const search = searchOf();
     if (search) page.search = search;
     const offer = offerOf();

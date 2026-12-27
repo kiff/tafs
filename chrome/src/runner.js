@@ -9,6 +9,7 @@
 
 import { RUN_STATES } from "./runstate.js";
 import { refuseURL, bareURL, joinRefusal, joinedRefusal, fenceDomains, SENSITIVE, SENSITIVE_LABELS_URLS, NEVER_OPENED, LOCAL_SUFFIXES, sensitive, hostOf, FULL, NAMED_ONLY_LABELS_URLS, ADDRESS_URLS, siteOf } from "./sites.js";
+import { keySends } from "./sends.js";
 import { HAND_MAX_MS, checkoutCard, checkoutOnly, pageSays, takesPayment, validWords, withoutValues } from "./hand.js";
 import { emptyRead, newLoads, noteLoad, pageLoads, refusedOfLoads } from "./refused.js";
 
@@ -349,7 +350,7 @@ export class Runner {
    * `chrome` is the extension API (a fake in tests); `onChange(state)` hears every change the side panel shows.
    * `sleep` waits, so tests can run without real time.
    */
-  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, looks = null, onHandAnswer = () => {}, onRunState = () => {}, waitsOnPerson = async () => false, goOnAfterUse = async () => false, doneStore = null, panel = null, drawnStore = null, askNoSale = async () => false, userAgent = globalThis.navigator && globalThis.navigator.userAgent, sealedFill = false, sealKey = () => null, sealNonces = null }) {
+  constructor({ chrome, onChange = () => {}, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), say = (key, sub) => (globalThis.chrome && globalThis.chrome.i18n ? globalThis.chrome.i18n.getMessage(key, sub) : ""), paired = () => null, now = () => Date.now(), shots = null, looks = null, onHandAnswer = () => {}, onRunState = () => {}, waitsOnPerson = async () => false, goOnAfterUse = async () => false, doneStore = null, panel = null, drawnStore = null, askNoSale = async () => false, userAgent = globalThis.navigator && globalThis.navigator.userAgent, sealedFill = false, sealKey = () => null, sendsKey = () => null, sealNonces = null }) {
     /** Chrome's own User-Agent, for the KIFF-User rule (`agentUA`). */
     this.userAgent = userAgent;
     this.chrome = chrome;
@@ -362,6 +363,7 @@ export class Runner {
     // signed}, seal.js keptSealKey) and the releases' nonces already taken (in `chrome.storage.session`, as step nonces are).
     this.sealedFill = sealedFill === true;
     this.sealKey = sealKey;
+    this.sendsKey = sendsKey; // the pairing's key for what a press sends (sends.js), or null: a read then says none
     this.sealNonces = sealNonces || new Nonces(now);
     this.onChange = onChange;
     this.sleep = sleep;
@@ -2186,6 +2188,7 @@ export class Runner {
     }
     const page = await this.inTab(run.tab, (o, p) => globalThis.TafsPage.read(o, p), [offset, opts]);
     if (!page) return { error: { code: "page_unresponsive" } };
+    await keySends(page, this.sendsKey());
     // A read of the page from its start says whether the site refused the run (refused.js, vectors/page-refused.json): a captcha
     // or a bot check it loaded, in any frame, a 401, 403 or 429 to the page itself, or a 2xx page with nothing on it. Then only
     // the reason leaves: never the page, nor what it loaded. Without Chrome's network events it can't be told, so nothing is

@@ -1,3 +1,4 @@
+import { keptSendsKey } from "../src/sends.js";
 import { test } from "node:test";
 import { installPrivacyControl, removePrivacyControl } from "../src/gpc.js";
 import { readFileSync } from "node:fs";
@@ -1283,6 +1284,18 @@ async function filledForm() {
   await r.handle(step({ id: "h1", op: "hand", read_id: "rd_h", hand: { words: "Write your message, then tap Done", ref: "f1" } }));
   return { c, r, at, taken, FORM };
 }
+
+// Invariant: what a press sends leaves this Chrome keyed, or not at all.
+test("a read's presses leave under the pairing's key, and say nothing with none", async () => {
+  const plain = "a".repeat(64);
+  const read = { read_id: "rd_1", url: "https://shop.example/", title: "t", text: "", fields: [], controls: [{ ref: "c1", label: "Buy", sends: plain }], links: [] };
+  const key = await keptSendsKey(memoryStore());
+  const said = async (more) => (await runner(fakeChrome({ page: structuredClone(read) }), more).run(step({ op: "open", url: "https://shop.example/" }))).page.controls[0].sends;
+  const keyed = await said({ sendsKey: () => key });
+  assert.match(keyed, /^[A-Za-z0-9_-]{22}$/);
+  assert.equal(await said({ sendsKey: () => key }), keyed);
+  assert.equal(await said({}), undefined);
+});
 
 const valuesOf = (out) => out.page.fields.filter((f) => "value" in f).map((f) => f.value);
 

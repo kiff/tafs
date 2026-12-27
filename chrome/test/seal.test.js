@@ -246,7 +246,7 @@ test("the sealed fill ships off, and the service worker hands the runner the swi
   for (const [name, env] of Object.entries(ENVIRONMENTS)) assert.equal(env.sealedFill, false, name + " ships it off");
   assert.equal(config().sealedFill, false);
   const sw = readFileSync(new URL("../src/sw.js", import.meta.url), "utf8");
-  assert.match(sw, /new Runner\(\{[^\n]*sealedFill: config\(\)\.sealedFill, sealKey: \(\) => kept\.sealKey, sealNonces,/);
+  assert.match(sw, /new Runner\(\{[^\n]*sealedFill: config\(\)\.sealedFill, sealKey: \(\) => kept\.sealKey, sendsKey: \(\) => kept\.sendsKey, sealNonces,/);
   assert.match(sw, /const sealNonces = new Nonces\(Date\.now, \{ get: async \(\) => \(await chrome\.storage\.session\.get\("sealNonces"\)\)\.sealNonces/);
   assert.ok(!/storage\.local[^\n]*sealNonces/.test(sw), "never on disk");
 });

@@ -115,7 +115,7 @@ test("a mail page read for Coach keeps passwords, codes and typed values out, as
   assert.equal(read.url, "https://mail.google.com/mail/u/0/", "no fragment");
   const all = JSON.stringify(read);
   for (const secret of ["hunter22", "hunter33", "hunter44", "hunter55", "987654", "482913", "secret-token"]) assert.ok(!all.includes(secret), secret);
-  const byLabel = Object.fromEntries(read.fields.map((f) => [f.label, f]));
+  const byLabel = Object.fromEntries(read.fields.map(({ sends, ...f }) => [f.label, f])); // eslint-disable-line no-unused-vars
   assert.deepEqual(byLabel.Password, { ref: "f2", label: "Password", kind: "password", masked: true, form: { host: "https://mail.google.com" } });
   assert.equal(byLabel.Code.value, undefined, "a one-time code field is never read");
   await page.close();
@@ -133,10 +133,84 @@ test("a read asked for no values (after a hand-over) names every field and carri
   const read = await page.evaluate(() => TafsPage.read(0, { withoutValues: true, withoutEditable: true }));
   assert.deepEqual(read.fields.map((f) => f.label), ["Full name", "Message", "Size", "Gift"]);
   for (const f of read.fields) assert.equal(f.value, undefined, f.label);
+  assert.ok(read.fields.every((f) => f.sends === undefined), "nor what each would send, which holds them");
   const all = JSON.stringify(read);
   for (const typed of ["Ana Typed", "Ring twice", "A private note"]) assert.ok(!all.includes(typed), typed);
   assert.ok(read.text.includes("Contact us"));
   await page.close();
+});
+
+// Invariant: a yes that comes late runs only where everything its press would send is as it was shown, what the page hides too.
+// So each read says all of it as one digest, which moves with any of it and with nothing else, and holds no value.
+test("what a press sends is one digest: it moves with whatever the press would send, and with nothing else", { skip: !playwright }, async () => {
+  const html = `<!doctype html><html><head><title>Cart</title></head><body><h1 id="h">Cart</h1>
+<form id="cart" method="post" action="https://shop.example/buy?step=1">
+<input type="hidden" name="item" value="pen"><input type="hidden" id="unnamed" value="u1">
+<label for="q">Quantity</label><input id="q" name="q" value="1">
+<label for="pw">Password</label><input id="pw" name="pw" type="password" value="hunter22">
+<label for="gift">Gift</label><input id="gift" name="gift" type="checkbox" value="yes">
+<select id="size" name="size" aria-label="Size"><option value="s">S</option><option value="m">M</option></select>
+<button id="buy" name="go" value="1">Buy</button><button id="later" name="go" value="2">Later</button></form>
+<form id="other"><input id="o" name="o" aria-label="Other" value="x"><button>Other go</button></form>
+<button id="script" type="button">By script</button></body></html>`;
+  const sends = async (change) => {
+    const page = await openHTML(html);
+    if (change) await page.evaluate(change);
+    const read = await page.evaluate(() => TafsPage.read());
+    await page.close();
+    assert.ok(!JSON.stringify(read).includes("hunter22"));
+    const of = (label) => [...read.controls, ...read.fields].find((x) => x.label === label).sends;
+    return { buy: of("Buy"), later: of("Later"), enter: of("Quantity"), other: of("Other go"), script: of("By script") };
+  };
+  const was = await sends();
+  for (const [k, v] of Object.entries(was)) assert.match(v, /^[0-9a-f]{64}$/, k);
+  assert.deepEqual(await sends(), was, "the same page says the same");
+  assert.equal(was.enter, was.buy, "Enter sends the form by its default button");
+  assert.notEqual(was.later, was.buy, "each button sends its own value");
+  const el = (id) => `document.getElementById("${id}")`;
+  const moves = {
+    "a hidden value": `document.querySelector("[name=item]").value = "gold pen"`,
+    "a hidden field with no name": `${el("unnamed")}.value = "u2"`,
+    "a new hidden field": `${el("cart")}.insertAdjacentHTML("beforeend", '<input type="hidden" name="extra" value="1">')`,
+    "a quantity": `${el("q")}.value = "2"`,
+    "a box": `${el("gift")}.checked = true`,
+    "a choice": `${el("size")}.value = "m"`,
+    "a password that's emptied": `${el("pw")}.value = ""`,
+    "the address's query": `${el("cart")}.action = "https://shop.example/buy?step=2"`,
+    "the method": `${el("cart")}.method = "get"`,
+    "how it's written": `${el("cart")}.enctype = "multipart/form-data"`,
+    "a field that's off": `${el("q")}.disabled = true`,
+  };
+  for (const [what, change] of Object.entries(moves)) {
+    const now = await sends(change);
+    assert.notEqual(now.buy, was.buy, what);
+    assert.equal(now.other, was.other, what + ": another form's press stays");
+    if (!["the address's query", "the method", "how it's written"].includes(what)) assert.notEqual(now.script, was.script, what + ": a script may send any field");
+  }
+  assert.notEqual((await sends(`${el("buy")}.value = "3"`)).buy, was.buy, "the button's own value");
+  assert.notEqual((await sends(`${el("buy")}.setAttribute("formaction", "https://shop.example/other")`)).buy, was.buy, "the button's own address");
+  assert.deepEqual(await sends(`${el("h")}.textContent = "Offer ends in 09:58"`), was, "the page's words send nothing");
+  assert.deepEqual(await sends(`${el("pw")}.value = "another"`), was, "a password says only that it's filled");
+  assert.notEqual((await sends(`history.replaceState(null, "", "?page=2")`)).script, was.script, "the page a script stands on");
+});
+
+test("a press whose form can send what its fields don't show says nothing of what it sends", { skip: !playwright }, async () => {
+  for (const [what, inside] of Object.entries({
+    "an element of the page's own": `<my-field name="m"></my-field>`,
+    "a dirname": `<input name="d" dirname="d.dir" aria-label="D">`,
+  })) {
+    const page = await openHTML(`<!doctype html><html><body><form action="https://shop.example/a" method="post">${inside}<button>Send</button></form></body></html>`);
+    if (what.startsWith("an element")) await page.evaluate(() => {
+      class MyField extends HTMLElement {
+        static formAssociated = true;
+        constructor() { super(); this.attachInternals().setFormValue("x"); }
+      }
+      customElements.define("my-field", MyField);
+    });
+    const read = await page.evaluate(() => TafsPage.read());
+    assert.equal(read.controls.find((c) => c.label === "Send").sends, undefined, what);
+    await page.close();
+  }
 });
 
 test("a read names fields, controls and links by ref, and masks every secret", { skip: !playwright }, async () => {
@@ -148,7 +222,7 @@ test("a read names fields, controls and links by ref, and masks every secret", {
   assert.match(read.text, /Saved card •••• 4242\./);
   assert.match(read.text, /Order 1234567890123/);
   assert.match(read.text, /api_key=\[masked\]/);
-  const byLabel = Object.fromEntries(read.fields.map((f) => [f.label, f]));
+  const byLabel = Object.fromEntries(read.fields.map(({ sends, ...f }) => [f.label, f])); // eslint-disable-line no-unused-vars
   // An email field holds the person's own details: a fill into it counts as submitting (guard.js `submitting`).
   assert.deepEqual(byLabel.Email, { ref: "f1", label: "Email", kind: "email", value: "ana@shop.example", personal: true, form: { host: "https://shop.example" } });
   assert.deepEqual(byLabel.Password, { ref: "f2", label: "Password", kind: "password", masked: true, form: { host: "https://shop.example" } });
