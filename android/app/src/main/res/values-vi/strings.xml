@@ -3275,6 +3275,7 @@
     <string name="version_brings_new_card">kèm một Card mới</string>
     <string name="version_cant_any_more">Taf của bạn không thể làm việc này nữa.</string>
     <string name="version_cant_go_live">Hiện chưa thể đưa phiên bản %1$s vào hoạt động. %2$s</string>
+    <string name="version_card_comes_next">Card của phiên bản này sẽ đến tiếp theo, kèm những gì nó cho phép, để phê duyệt riêng.</string>
     <string name="version_card_not_read">Không thể đọc Card của phiên bản này. %1$s</string>
     <string name="version_card_note_issues">Trong lúc chuyển đổi, taf của bạn không chạy. Một lần xác nhận sẽ cấp các Card này trong KIFF, rồi phiên bản này đi vào hoạt động.</string>
     <string name="version_card_note_issues_biometry">Trong lúc chuyển đổi, taf của bạn không chạy. Một lần xác nhận bằng %1$s sẽ cấp các Card này trong KIFF, rồi phiên bản này đi vào hoạt động.</string>

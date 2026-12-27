@@ -1860,7 +1860,7 @@ struct SetupApproval: View {
     /// before the fingerprint. Nothing to answer.
     private func signedCardView(_ draft: KIFFClient.AgentDraft) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Eyebrow(text: draft.cardTitle)
+            CardHeadline(text: draft.shownTitle)
             ForEach(Array(draft.lines.enumerated()), id: \.offset) { _, line in
                 Text(line).scaledFont(12, design: .monospaced, relativeTo: .caption).foregroundColor(Theme.ink)
             }
@@ -1995,6 +1995,11 @@ struct SetupApproval: View {
                     }
                     // Its Cards, in KIFF's own lines, drawn whole as on any card that signs one (a phone line's number,
                     // price and callers' notice): what the fingerprint approves when no app is named.
+                    // A job signed with it stands where KIFF puts it, in KIFF's own title, above its lines.
+                    if let draft = kiffDraft, draft.id == component.draft, draft.job != nil, !draft.jobUnshown {
+                        let title = draft.shownTitle
+                        CardHeadline(text: title).accessibilityIdentifier("approval.no-app-job")
+                    }
                     if let draft = kiffDraft, draft.id == component.draft, let lines = SetupComponent.lines(draft) {
                         MayDoLinesView(lines: lines).accessibilityIdentifier("approval.no-app-lines")
                     }
@@ -2007,6 +2012,9 @@ struct SetupApproval: View {
                                 .scaledFont(13, weight: .semibold, relativeTo: .footnote)
                         } else if kiffDraft == nil {
                             Text(Words.Coach.readingKiffWords).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.dim)
+                        } else if kiffDraft?.jobUnshown ?? false {
+                            Text(Words.Approval.askCantApproveHere).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
+                                .fixedSize(horizontal: false, vertical: true)
                         } else {
                             Text(Words.Version.outOfDateCard).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -2057,7 +2065,7 @@ struct SetupApproval: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("approval.card-next")
                     } else {
-                        Eyebrow(text: draft.cardTitle)
+                        CardHeadline(text: draft.shownTitle)
                     }
                     // With the person's picks, KIFF's preview of the draft: its "You said…" lines are what's drawn, and signed.
                     let picksKey = AppModel.kindPicksKey(draft)
@@ -2133,6 +2141,11 @@ struct SetupApproval: View {
                     Text(Words.Version.outOfDateCard).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                // A job signed with it that this card can't draw: said, never a silent missing yes (`jobUnshown`).
+                if draft?.jobUnshown ?? false {
+                    Text(Words.Approval.askCantApproveHere).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
+                        .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("approval.job-unshown")
+                }
                 HStack(spacing: 10) {
                     Button(Words.Coach.Approval.decline) { Task { await model.declineUnlessAnswered(component) } }
                         .buttonStyle(OutlineButtonStyle())
@@ -2157,7 +2170,9 @@ struct SetupApproval: View {
                         // A card with the taf's Card waits until that Card is read and drawn above: what's signed is seen first.
                         // A taf with no app is offered Approve only with its words drawn above (`offersApprove`).
                         .disabled(model.draftChanged(component) || !component.isNoApp && (grant == nil || (!connected && !(grant?.digestMatches ?? false)) || (component.draft != nil && draft == nil) || (connected && draft == nil)
-                                  || (!connected && grant.map { $0.profile != nil && model.shownWords(for: $0) == nil } ?? false)))
+                                  || (!connected && grant.map { $0.profile != nil && model.shownWords(for: $0) == nil } ?? false))
+                                  // A job signed with it, and KIFF's title that carries it not drawn: nothing to sign unread.
+                                  || (draft?.jobUnshown ?? false))
                         .fullScreenCover(isPresented: $givingKey) {
                             if let grant {
                                 // Once the key is given there, the card is approved as any other: tafs cloud
@@ -2460,5 +2475,30 @@ struct OtherDeviceCard: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The job, on every screen that signs a draft and heads it its own way: the heading that carries it, or, where it can't be
+/// drawn, that this can't be approved here, beside a yes that each such screen holds back (`AgentDraft.jobUnshown`). Nothing
+/// for a draft with no job.
+struct DraftJobLine: View {
+    let draft: KIFFClient.AgentDraft
+    var body: some View {
+        if draft.jobUnshown {
+            Text(Words.Approval.askCantApproveHere).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.no)
+                .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("draft.job-unshown")
+        } else if let heading = draft.jobHeading {
+            CardHeadline(text: heading).accessibilityIdentifier("draft.job")
+        }
+    }
+}
+
+/// What heads a card with Approve: KIFF's title, which quotes the taf's job, as written. Never in capitals, as an eyebrow is:
+/// the job is its person's own words.
+struct CardHeadline: View {
+    let text: String
+    var body: some View {
+        Text(verbatim: text).scaledFont(14, weight: .semibold, relativeTo: .subheadline).foregroundColor(Theme.ink)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }

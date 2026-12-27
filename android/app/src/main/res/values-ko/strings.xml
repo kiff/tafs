@@ -3275,6 +3275,7 @@
     <string name="version_brings_new_card">새 Card를 가져옴</string>
     <string name="version_cant_any_more">taf가 더 이상 이 일을 할 수 없습니다.</string>
     <string name="version_cant_go_live">지금은 버전 %1$s을(를) 적용할 수 없습니다. %2$s</string>
+    <string name="version_card_comes_next">이 버전의 Card는 허용하는 내용과 함께 이어서 표시되며, 따로 승인해야 합니다.</string>
     <string name="version_card_not_read">이 버전의 Card를 읽지 못했습니다. %1$s</string>
     <string name="version_card_note_issues">전환하는 동안 taf는 실행되지 않습니다. 한 번 확인하면 KIFF에서 이 Card들을 발급한 뒤 이 버전이 적용됩니다.</string>
     <string name="version_card_note_issues_biometry">전환하는 동안 taf는 실행되지 않습니다. %1$s(으)로 한 번 확인하면 KIFF에서 이 Card들을 발급한 뒤 이 버전이 적용됩니다.</string>

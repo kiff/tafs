@@ -156,7 +156,7 @@ final class TrialTests: XCTestCase {
         StubProtocol.responses["POST /v1/me/agent-drafts/d_02/confirm"] = (200, #"{"id":"d_02","agent_id":"rae-k3f9","status":"confirmed","version":"v7"}"#)
         StubProtocol.responses["POST /v1/tafs/depl_1/trial/install"] = (200, #"{"live":2,"ended":\#(Self.ended.replacingOccurrences(of: "back", with: "installed"))}"#)
 
-        let done = await model.installTrial(id)
+        let done = await model.installTrial(id, shownDraft: "v7")
         XCTAssertTrue(done, model.trialErrors[id] ?? "")
         XCTAssertEqual(signer.signed.first, "tafs.cards.v1|t_01|d_02|v7")
         let confirm = try XCTUnwrap(sent("POST", "/v1/me/agent-drafts/d_02/confirm").first)
@@ -165,6 +165,30 @@ final class TrialTests: XCTestCase {
         XCTAssertLessThan(try XCTUnwrap(order.firstIndex(of: "/v1/me/agent-drafts/d_02/confirm")),
                           try XCTUnwrap(order.firstIndex(of: "/v1/tafs/depl_1/trial/install")), "the Card first, then live")
         XCTAssertNil(model.openTrials[id])
+    }
+
+    /// Install signs only the version of the try's Card that its question drew: one that moved since it was drawn, or a
+    /// question that drew none, signs nothing, sends nothing, keeps the try open and says why. The question draws KIFF's draft.
+    func testInstallSignsOnlyTheCardItsQuestionDrew() async throws {
+        let signer = RecordingSigner()
+        let (model, id) = await kiffModel(signer: signer, trial: Self.openTrial)
+        StubProtocol.responses["GET /v1/me/agent-drafts/d_02"] = (200, #"{"id":"d_02","agent_id":"rae-k3f9","status":"trying","version":"v8"}"#)
+        let drawn = await model.trialInstallDraft(id)
+        XCTAssertEqual(drawn?.version, "v8", "the question draws the Card as KIFF holds it now")
+
+        for shown in ["v7", nil] as [String?] {
+            let done = await model.installTrial(id, shownDraft: shown)
+            XCTAssertFalse(done, "\(shown ?? "none") drawn, v8 held")
+            XCTAssertTrue(signer.signed.isEmpty, "nothing signed: \(signer.signed)")
+            XCTAssertTrue(sent("POST", "/v1/me/agent-drafts/d_02/confirm").isEmpty)
+            XCTAssertTrue(sent("POST", "/v1/tafs/depl_1/trial/install").isEmpty)
+            XCTAssertNotNil(model.openTrials[id], "the try stays open")
+            XCTAssertEqual(model.trialErrors[id], Words.Version.outOfDateCard, "and says why")
+        }
+        let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/Views/TrialViews.swift"), encoding: .utf8)
+        XCTAssertTrue(view.contains("if await model.installTrial(tafID, shownDraft: shown) {"), "the sheet signs what it drew")
+        XCTAssertTrue(view.contains("                        DraftCardsView(draft: draft)\n"), "and draws it")
     }
 
     // MARK: A trial with no Card of its own (a taf that works only from its doors)

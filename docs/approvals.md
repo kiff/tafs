@@ -694,3 +694,8 @@ reads that chat again and draws what stands. It is said once the card's end or t
 that read has it. A question that ran out stands in the list of everybody who may see the taf, so all
 of the account's phones hear of it. A card that runs out by itself sends nothing: it carries its own
 end, and the app takes its buttons away then.
+
+Coach isn't in Home's list, so on iPhone and iPad a `taf` or `taf_chat` naming Coach's own id reads
+Coach's chat again where it has been read, and the dial of each change card waiting there: a card
+answered on another device loses its buttons at once. The brief is asked with `can=ran_out`, as
+Home is, so its last line counts the questions that ran out.

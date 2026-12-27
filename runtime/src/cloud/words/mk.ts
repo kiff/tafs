@@ -288,6 +288,7 @@ export const mk: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` од ${between.from} до ${between.to}` : ""}${codes.length ? `, ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Еднаш, на ${day} во ${time}`,
+  dial_at_setup: (on: string) => `Еднаш, веднаш по поставувањето: ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `Секои ${n} минути од ${from} до ${to}${weekdays ? " во работните денови" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${cap(list(days(nums(ds))))} во ${t}`,
   dial_next: (t: string) => `, следно ${t}`,

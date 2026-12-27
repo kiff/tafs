@@ -946,6 +946,7 @@ export const nl: Words = {
   dial_weekly_at: (codes, t) => `${cap(list(codes.map((c) => day(code(c), "long"))))} ${at({ hm: t })}`,
   dial_every_on: (every, between, codes) => `${every}${between ? ` van ${between.from} tot ${between.to}` : ""}${codes.length ? ` op ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,
   dial_once_on: (day, time) => `Eenmalig, op ${day} ${at({ hm: time })}`,
+  dial_at_setup: (on) => `Eén keer, zodra het is ingesteld: ${on}`,
   dial_wakes_door: "Wordt wakker bij zijn deur",
   dial_wakes_vendor: "Wordt wakker bij een event van een leverancier",
   dial_checks: (operation, every) => `Controleert ${operation} ${every} en werkt alleen aan wat nieuw is`,

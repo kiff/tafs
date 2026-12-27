@@ -3,6 +3,7 @@
   "version.brings_new_card": "aduce un Card nou",
   "version.cant_any_more": "Taful dvs. nu mai poate face asta.",
   "version.cant_go_live": "Versiunea {n} nu poate deveni activă acum. {why}",
+  "version.card_comes_next": "Cardul acestei versiuni urmează, cu ce permite, pentru un „da” separat.",
   "version.card_not_read": "Cardul acestei versiuni nu a putut fi citit. {why}",
   "version.card_note.issues": "Cât timp se face trecerea, taful nu rulează. O singură confirmare emite aceste Carduri în KIFF, apoi această versiune devine activă.",
   "version.card_note.issues_biometry": "Cât timp se face trecerea, taful nu rulează. O singură confirmare cu {biometry} emite aceste Carduri în KIFF, apoi această versiune devine activă.",

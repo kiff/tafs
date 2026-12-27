@@ -3,6 +3,7 @@
   "version.brings_new_card": "traz um novo Card",
   "version.cant_any_more": "O seu taf já não pode fazer isto.",
   "version.cant_go_live": "A versão {n} não pode entrar em produção agora. {why}",
+  "version.card_comes_next": "O Card desta versão vem a seguir, com o que permite, para um sim à parte.",
   "version.card_not_read": "Não foi possível ler o Card desta versão. {why}",
   "version.card_note.issues": "Durante a mudança, o seu taf não é executado. Confirmar uma vez emite estes Cards no KIFF, e depois esta versão entra em produção.",
   "version.card_note.issues_biometry": "Durante a mudança, o seu taf não é executado. Confirmar uma vez com {biometry} emite estes Cards no KIFF, e depois esta versão entra em produção.",

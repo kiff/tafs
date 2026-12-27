@@ -6,7 +6,7 @@ import { en } from "../src/cloud/words/en.js";
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
-import { CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, CARD_TIME_APPROVED, CARD_TIME_FIXED, CARD_TIME_PASSED, cardTimeOf, handsOffShownKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
+import { CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, AT_SETUP_ON_MAX, CARD_TIME_APPROVED, CARD_TIME_FIXED, cardTimeLong, FIRST_RUN_UNAPPROVED, FIRST_RUN_UNDRAWN, CARD_TIME_PASSED, cardTimeOf, handsOffShownKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, handle, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
@@ -56,7 +56,7 @@ function grantV2(over: Record<string, unknown> = {}) {
 }
 
 /** What a draft of rules is completed with. */
-interface Completing { version: string; suggested: Array<{ tool: string; on?: string; limit?: number; words?: string }>; deliver_to?: unknown }
+interface Completing { version: string; suggested: Array<{ tool: string; on?: string; limit?: number; words?: string; for?: { tool: string } }>; deliver_to?: unknown }
 
 interface Services {
   /** The account's connections KIFF's gateway lists (GET /v1/connections), for the item tools' read. */
@@ -1182,6 +1182,134 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     expect(served.find((c) => c.component.id === "a1")!.component).not.toHaveProperty("asked");
   });
 
+  // 26 Dec: "this week's payments, and again every Monday": the taf ran at its yes, and no card had ever said that a new one does.
+  const ON = "this week's payments", FIRST_RUN = { runs: true, on: ON };
+  it("a setup's card says that its taf works as soon as it's set up, on what, and whose idea that was, beside its hour or alone", async () => {
+    const line = async (card: Record<string, unknown>, headers: Record<string, string> = {}) => (await handOffWorld(services(), { draft: "drf_1", ...card }, headers)).words;
+    const first = `${wordsIn("en").dial_at_setup(ON)}.`, coachs = `Coach's suggestion: ${first}`, hour = "Weekdays at 09:00 \u00b7 UTC.", THEIRS = "Work my refunds";
+    expect(first).toBe("Once as soon as it's set up: this week's payments.");
+    // Each of the two is its person's by a quote of its own: the hour's words never vouch for the first run, nor the other way.
+    for (const [card, said] of [
+      [{ cron: WORKDAYS, asked: ASKED, at_setup: { ...FIRST_RUN, asked: THEIRS } }, `${hour} ${first}`],
+      [{ cron: WORKDAYS, asked: ASKED, at_setup: { ...FIRST_RUN, suggested: true } }, `${hour} ${coachs}`],
+      [{ cron: WORKDAYS, asked: ASKED, at_setup: FIRST_RUN }, `${hour} ${coachs}`],
+      [{ cron: WORKDAYS, asked: ASKED, at_setup: { ...FIRST_RUN, asked: "right now as well" } }, `${hour} ${coachs}`],
+      [{ cron: WORKDAYS, suggested: true, at_setup: { ...FIRST_RUN, asked: THEIRS } }, `Coach's suggestion: ${hour} ${first}`],
+      [{ at_setup: { ...FIRST_RUN, asked: THEIRS } }, first],
+      [{ at_setup: { ...FIRST_RUN, suggested: true, asked: THEIRS } }, coachs],
+    ] as Array<[Record<string, unknown>, string]>) {
+      const words = await line(card);
+      expect(words.startsWith(said), `${JSON.stringify(card)}: ${words}`).toBe(true);
+      expect(words.length).toBeLessThanOrEqual(160);
+    }
+    expect(await line({ cron: WORKDAYS, asked: ASKED, at_setup: { ...FIRST_RUN, asked: THEIRS } }, { "Accept-Language": "es" })).toContain(wordsIn("es").dial_at_setup(ON));
+    // A stop that Coach or its person wrote at the end isn't drawn twice, in any script.
+    for (const [on, lang, said] of [["the mail already waiting.", "en", "the mail already waiting."], ["which ones are open?!", "en", "which ones are open."], ["\u4eca\u9031\u306e\u652f\u6255\u3044\u3002", "ja", "\u4eca\u9031\u306e\u652f\u6255\u3044\u3002"]] as const) {
+      const words = await line({ cron: WORKDAYS, asked: ASKED, at_setup: { runs: true, on, asked: THEIRS } }, { "Accept-Language": lang });
+      const bare = on.replace(/[.?!\u3002]+$/, "");
+      expect(words, on).toContain(`${wordsIn(lang).dial_at_setup(bare)}${said.slice(-1)}`);
+      expect(words, on).not.toMatch(/[.?!\u3002]{2}/);
+    }
+    // A no, a yes that doesn't say on what, or one that can't be drawn as it is: the card says its hour alone. One date is that date's alone.
+    for (const at_setup of [{ runs: false }, { runs: true }, { runs: true, on: "  " }, { runs: true, on: " ." }, { runs: true, on: "x".repeat(AT_SETUP_ON_MAX + 1) }, { runs: true, on: "a\u202eb" }, { runs: "yes", on: ON }, "yes"]) {
+      const words = await line({ cron: WORKDAYS, asked: ASKED, at_setup });
+      expect(words.startsWith(hour), JSON.stringify(at_setup)).toBe(true);
+      expect(words, JSON.stringify(at_setup)).not.toContain("as soon as");
+    }
+    expect(await line({ once: DAY, asked: ASKED, at_setup: FIRST_RUN })).not.toContain("as soon as");
+    // The quote is no app's to draw.
+    const { w } = await handOffWorld(services(), { draft: "drf_1", at_setup: { ...FIRST_RUN, asked: THEIRS } });
+    const served = (await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs")).body.components as Array<{ component: { id?: string; at_setup?: unknown } }>;
+    expect(served.find((c) => c.component.id === "a1")!.component.at_setup).toEqual(FIRST_RUN);
+  });
+
+  it("a yes keeps the first run its card said, and no other: a changed one needs a new draft, and one that no read drew is read again", async () => {
+    const both = await handOffWorld(services(), { draft: "drf_1", cron: WORKDAYS, at_setup: { ...FIRST_RUN, suggested: true } });
+    expect((await both.ask()).body).toMatchObject({ outcome: "sign" });
+    expect(cardTimeOf(await both.kept())).toEqual({ cron: WORKDAYS, at_setup: FIRST_RUN });
+    const alone = await handOffWorld(services(), { draft: "drf_1", at_setup: FIRST_RUN });
+    expect((await alone.ask()).body).toMatchObject({ outcome: "sign" });
+    expect(cardTimeOf(await alone.kept())).toEqual({ at_setup: FIRST_RUN });
+    for (const at_setup of [{ runs: false }, undefined]) {
+      const no = await handOffWorld(services(), { draft: "drf_1", cron: WORKDAYS, ...(at_setup ? { at_setup } : {}) });
+      expect((await no.ask()).body).toMatchObject({ outcome: "sign" });
+      expect(cardTimeOf(await no.kept())).toEqual({ cron: WORKDAYS });
+    }
+    // Drawn with its hour alone, as a card shown before did: the first run was never read.
+    const unread = await handOffWorld(services(), { draft: "drf_1", cron: WORKDAYS, at_setup: FIRST_RUN });
+    const key = handsOffShownKey("t_acme", COACH, "a1"), { at_setup: _none, ...was } = (await unread.w.coach.get(key)) as Record<string, unknown>;
+    await unread.w.coach.put(key, was, new Date("2027-01-01"));
+    expect(await codeSaid(unread.ask)).toBe("time_unread");
+    expect(await unread.kept()).toBeUndefined();
+    // Signed for with another, or with none: this card isn't what was approved.
+    for (const before of [{ cron: WORKDAYS }, { cron: WORKDAYS, at_setup: { runs: true, on: "every payment so far" } }]) {
+      const signed = await handOffWorld(services(), { draft: "drf_1", cron: WORKDAYS, at_setup: FIRST_RUN });
+      await signed.w.coach.put(approvedHandsOffKey("t_acme", "drf_1"), { hands_off: [], ...before, zone: "UTC" }, new Date("2027-01-01"));
+      await signed.ask();
+      expect((signed.w.told() as { answer?: string }).answer, JSON.stringify(before)).toBe(`failed: ${CARD_TIME_FIXED}`);
+      expect(await signed.kept()).toMatchObject(before);
+    }
+  });
+
+  // kiff/agents' show tool refuses by the same cases, before anybody sees the card (tool/show/testdata/first-run-words.json).
+  it("reads what a first run works on as Coach's tool does, by one list of cases", () => {
+    const shared = JSON.parse(readFileSync(new URL("./fixtures/first-run-words.json", import.meta.url), "utf8")) as { max: number; cases: Array<{ name: string; on: string; drawn: string | null }> };
+    expect(AT_SETUP_ON_MAX).toBe(shared.max);
+    expect(shared.cases.map(({ name, on }) => [name, cardTimeOf({ at_setup: { runs: true, on } })?.at_setup?.on ?? null])).toEqual(shared.cases.map(({ name, drawn }) => [name, drawn]));
+  });
+
+  it("a yes to a card that names a first run it can't say is answered back, and never taken for its hour alone", async () => {
+    const undrawn = [{ runs: true }, { runs: true, on: " ." }, { runs: true, on: "x".repeat(AT_SETUP_ON_MAX + 1) }, { runs: true, on: "a\u202eb" }, { runs: true, on: "this week's thank-you mails \u2764\ufe0f" }];
+    for (const card of [...undrawn.flatMap((at_setup) => [{ cron: WORKDAYS, at_setup }, { at_setup }]), { once: DAY, at_setup: FIRST_RUN }]) {
+      const say = JSON.stringify(card), one = await handOffWorld(services(), { draft: "drf_1", ...card });
+      expect(await codeSaid(one.ask), say).toBe("first_run_undrawn");
+      expect((one.w.told() as { answer?: string }).answer, say).toBe(`failed: ${FIRST_RUN_UNDRAWN}`);
+      expect(await one.kept(), say).toBeUndefined();
+      // Approved another way, with KIFF: the approval stands for the hour its card said, and Coach hears that nobody approved a first run.
+      const s = services();
+      const over = await handOffWorld(s, { draft: "drf_1", ...card });
+      s.drafts.drf_1 = { status: "confirmed", version: "v3", agent_id: "refunds-x" };
+      await over.ask();
+      expect((over.w.told() as { answer?: string }).answer, say).toBe(`failed: ${FIRST_RUN_UNAPPROVED}`);
+      expect(cardTimeOf(await over.kept()), say).toEqual(cardTimeOf({ ...card, at_setup: undefined }));
+    }
+    // A character is one, however it is written, and a closing stop is none; and a no, or nothing said, is signed as before.
+    for (const at_setup of [{ runs: true, on: "\u{1f4e6}".repeat(40) }, { runs: true, on: `${"x".repeat(AT_SETUP_ON_MAX)}.` }]) {
+      const fits = await handOffWorld(services(), { draft: "drf_1", at_setup });
+      expect((await fits.ask()).body).toMatchObject({ outcome: "sign" });
+      expect(cardTimeOf(await fits.kept())?.at_setup).toBeDefined();
+    }
+    for (const at_setup of [{ runs: false }, undefined]) {
+      expect((await (await handOffWorld(services(), { draft: "drf_1", cron: WORKDAYS, ...(at_setup ? { at_setup } : {}) })).ask()).body).toMatchObject({ outcome: "sign" });
+    }
+  });
+
+  it("a card whose hour and first run can't both be read whole is never signed: Coach says it in fewer words", async () => {
+    const long = "w".repeat(AT_SETUP_ON_MAX), said = (cron: string) => ({ draft: "drf_1", cron, suggested: true, at_setup: { runs: true, on: long, suggested: true } });
+    // The zone's name gives way first, where the zone is the person's own.
+    const own = await handOffWorld(services(), said(WORKDAYS));
+    await own.w.coach.put(`t_acme#chat-zone#${own.w.stored.session}`, { zone: "Asia/Tokyo" }, new Date("2027-01-01"));
+    const read = await own.w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, {}, "can=signs");
+    const words = (read.body.components as Array<{ component: { id?: string; signs?: { words?: string } } }>).find((c) => c.component.id === "a1")!.component.signs!.words!;
+    expect(words.startsWith(`Coach's suggestion: Weekdays at 09:00. Coach's suggestion: ${wordsIn("en").dial_at_setup(long)}.`), words).toBe(true);
+    expect(words.length).toBeLessThanOrEqual(160);
+    expect((await own.ask()).body).toMatchObject({ outcome: "sign" });
+    const over = await handOffWorld(services(), said("0 9,11,13,15,17 * * 1-5"));
+    expect(over.words.length).toBeGreaterThan(160);
+    expect(await codeSaid(over.ask)).toBe("time_long");
+    const FEWER = "say what at_setup works on in fewer words or say no to it (runs: false)", RANGE = "write hours that follow each other as a range (9-17), or name fewer of them";
+    expect((over.w.told() as { answer?: string }).answer).toContain(`the card: ${FEWER}, or ${RANGE}, and show it again.`);
+    expect(await over.kept()).toBeUndefined();
+    // With no first run on it, only its hours can be shorter; and as a range they are.
+    const hours = await handOffWorld(services(), { draft: "drf_1", cron: "0 8,9,10,11,12,13,14,15,16,17,18,19 * * 1,2,3,4,6", suggested: true }, { "Accept-Language": "es" });
+    expect(hours.words.length).toBeGreaterThan(160);
+    expect(await codeSaid(hours.ask)).toBe("time_long");
+    expect((hours.w.told() as { answer?: string }).answer).toBe(`failed: what this approval says of when the taf works is too long to be read whole on the card: ${RANGE}, and show it again.`);
+    const range = await handOffWorld(services(), { draft: "drf_1", cron: "0 8-19 * * 1,2,3,4,6", suggested: true }, { "Accept-Language": "es" });
+    expect(range.words.length).toBeLessThanOrEqual(160);
+    expect((await range.ask()).body).toMatchObject({ outcome: "sign" });
+  });
+
   it("a card's hour is the person's own, where their chat is", async () => {
     const h = await handOffWorld(services(), { draft: "drf_1", once: DAY, asked: ASKED });
     await h.w.coach.put(`t_acme#chat-zone#${h.w.stored.session}`, { zone: "Asia/Tokyo" }, new Date("2027-01-01"));
@@ -1216,7 +1344,7 @@ describe("an approval card: tafs cloud decides what needs signing", () => {
     await read();
     const refused = (await one.ask()).body as { answer?: string };
     expect(refused).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_hands_off_refused });
-    expect(refused.answer).toContain("name one taf, or ask the owner to give it a shorter name");
+    expect(refused.answer).toContain("beside it: name one taf, or ask the owner to give that taf a shorter name");
   });
 
   it("Approve keeps the hour the card said, and the draft keeps it: another hour needs a new draft", async () => {
@@ -7689,6 +7817,14 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     expect(heard()).toBe(1);
   });
 
+  it("a read that connects an approved job tells Coach of a first run that its card named and couldn't say, as a tap does", async () => {
+    const { w, read, issue, kept } = await job(undefined, { card: { at_setup: { runs: true } } });
+    issue();
+    await read();
+    expect(w.told()?.answer).toBe(`failed: ${FIRST_RUN_UNAPPROVED}`);
+    expect(kept()).toEqual(["read_mail", "read_rows"]);
+  });
+
   it("a read that connects an approved job holds its card to the hand-off the job was signed with, as a tap does", async () => {
     const { w, read, issue, kept } = await job();
     await w.coach.put(approvedHandsOffKey("t_acme", "drf_1"), { hands_off: ["taf-eeee0000000000000000"] }, new Date("2027-01-01"));
@@ -7788,7 +7924,9 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
   // What a card says beside its draft, an hour or a hand-off, is what was approved by each way to a yes: this device's key, a
   // phone asked after a tap here, and a phone asked at once, whose yes passes tafs cloud only once it's given.
   describe("what a job's card says is kept by every way to its yes", () => {
-    const HOUR = { cron: "0 9 * * 1-5" }, HANDS = { hands_off: ["taf-rrrr0000000000000000"] };
+    const HOUR = { cron: "0 9 * * 1-5" }, HANDS = { hands_off: ["taf-rrrr0000000000000000"] }, FIRST = { at_setup: { runs: true, on: "open refunds" } };
+    // Three sentences on one card fit only as their person's own words: marked as Coach's, the hand-off has no room (HANDS_OFF_NO_ROOM).
+    const THEIRS = { ...HOUR, asked: "Set up refunds", at_setup: { ...FIRST.at_setup, asked: "Set up refunds" }, ...HANDS };
     const approvedWith = (w: { coach: { get(k: string): Promise<unknown> } }) => w.coach.get(approvedHandsOffKey("t_acme", "drf_1"));
     const WAYS = {
       "this device's key": async (j: Awaited<ReturnType<typeof job>>) => { const r = await j.tap(); expect(r.body).toMatchObject({ outcome: "sign" }); j.issue(); expect((await j.report(askID(r))).body.answer).toBe("approved"); },
@@ -7798,13 +7936,13 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     };
     for (const [way, yes] of Object.entries(WAYS)) {
       it(way, async () => {
-        for (const said of [HOUR, HANDS, { ...HOUR, ...HANDS }, {}]) {
+        for (const said of [HOUR, HANDS, { ...HOUR, ...HANDS }, {}, FIRST, { ...HOUR, ...FIRST }, THEIRS]) {
           const j = await job(undefined, { card: said });
           await j.read();
           await yes(j);
           expect(j.w.told()?.answer, JSON.stringify(said)).toMatch(/^(already )?approved/);
           const kept = await approvedWith(j.w);
-          expect(cardTimeOf(kept), JSON.stringify(said)).toEqual("cron" in said ? HOUR : undefined);
+          expect(cardTimeOf(kept), JSON.stringify(said)).toEqual("cron" in said || "at_setup" in said ? { ...("cron" in said ? HOUR : {}), ...("at_setup" in said ? FIRST : {}) } : undefined);
           expect((kept as { hands_off?: unknown } | undefined)?.hands_off ?? [], JSON.stringify(said)).toEqual("hands_off" in said ? HANDS.hands_off : []);
         }
       });
@@ -7826,7 +7964,7 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     });
 
     it("never an hour or a hand-off that no card had drawn before the yes, nor a draft's that another replaced", async () => {
-      for (const said of [HOUR, HANDS]) {
+      for (const said of [HOUR, HANDS, FIRST]) {
         // Its card is read for the first time once KIFF issued the draft: the yes was for no hour, and for no hand-off.
         const after = await job(undefined, { card: said });
         after.issue();
@@ -7850,6 +7988,21 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
         await other.tap();
         expect(String(other.w.told()?.answer), JSON.stringify(said)).toMatch(/^failed: /);
         expect(await approvedWith(other.w), JSON.stringify(said)).toBeUndefined();
+      }
+    });
+
+    it("of an hour and a hand-off, only what the card had drawn before the yes: one that couldn't be drawn takes the other with it", async () => {
+      // One of the two missing from what its read drew: the other alone isn't what this card says.
+      for (const missing of ["cron", "hands_off"]) {
+        const j = await job(undefined, { card: { ...HOUR, ...HANDS } });
+        await j.read();
+        const key = handsOffShownKey("t_acme", COACH, "a1"), was = (await j.w.coach.get(key)) as Record<string, unknown>;
+        expect(was[missing], missing).toBeDefined();
+        await j.w.coach.put(key, { ...was, [missing]: undefined }, new Date("2027-01-01"));
+        j.issue();
+        await j.tap();
+        expect(String(j.w.told()?.answer), missing).toMatch(/^failed: /);
+        expect(await approvedWith(j.w), missing).toBeUndefined();
       }
     });
 
@@ -8367,10 +8520,10 @@ describe("a draft KIFF made from the rules", () => {
     const home = { line1: "12 rue Oberkampf", postal_code: "75011", city: "Paris", country: "FR" };
     const pay: CardRule = { tool: "browse_pay", each_call: "runs", limits: [{ of: "sum(total)", most: 3000, currency: "EUR", window: "each", past: "refused" }],
       purchase: { currency: "EUR", ways: ["card_on_page"], categories: ["book_stores"] } };
-    const buying = async (saved: unknown[], draft: Record<string, unknown> = {}, named?: unknown) => {
+    const buying = async (saved: unknown[], draft: Record<string, unknown> = {}, named?: unknown, { said = "Buy books up to €30", ...whose }: Record<string, unknown> = {}) => {
       const t = await opened({ rules: [pay], rules_digest: rulesDigest([pay]), holds: [{ action: "browse_pay", each_call: "asks", limits: pay.limits, purchase: pay.purchase, deliver_to: home }],
         cards: [card("buys", "browse_pay", "owner", { grants: [{ action: "browse_pay", opens: [{ class: "money" }], purchase: { mode: "ask_each_time", currency: "EUR", per_purchase: 3000, ways: ["card_on_page"], categories: ["book_stores"], deliver_to: home } }] })], ...draft },
-        { rules: [{ ...pay, asked: "Buy books" }], said: "Buy books up to €30", deliver_to: named });
+        { rules: [{ ...pay, asked: "Buy books", purchase: { ...pay.purchase, ...whose } }], said, deliver_to: named });
       t.s.grants = [grant({ status: "connected" }, { tools: [{ tool: "browse_pay", name: "browse_pay" }] })];
       if (saved.length) await t.w.coach.put(buyingKey("t_acme"), { version: 1, profile: { buyer: { name: "A. Martin" }, deliver_to: saved } }, new Date("2099-01-01T00:00:00Z"));
       return t;
@@ -8453,9 +8606,26 @@ describe("a draft KIFF made from the rules", () => {
         const asked: Completing[] = [];
         t.s.complete = (_id, body) => { asked.push(body); return new Response("{}", { status: 409 }); };
         const read = await t.w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
-        expect(asked).toEqual([{ version: "v3", suggested: [], deliver_to: home }]);
+        expect(asked).toEqual([{ version: "v3", suggested: [{ tool: "browse_pay", kinds: true }], deliver_to: home }]);
         expect(JSON.stringify(read.body)).toContain("Refunds customers who ask.");
         expect(JSON.stringify(read.body)).not.toContain("Oberkampf");
+      }
+    });
+
+    // "From stationery shops only" had come out as two kinds of shop, both said to be its person's: whatever Coach says, KIFF is
+    // told a kind as theirs only with words that they typed for it.
+    it("tells KIFF each kind of shop with its person's words for it, and as Coach's idea without them", async () => {
+      const said = "Buy books up to €30, from Book shops only", tool = "browse_pay";
+      for (const [asked, suggested] of [
+        [[{ kind: "book_stores", words: "from book shops only" }], [{ tool, kind: "book_stores", words: "from Book shops only" }]],
+        [[{ kind: "book_stores", words: "from any bookshop" }], [{ tool, kinds: true }]],
+        [[{ kind: "book_stores", words: "from book shops only" }, { kind: "department_stores", words: "book shops" }], [{ tool, kinds: true }]],
+      ]) {
+        const t = await buying([], { missing: ["suggested", "deliver_to"] }, home, { said, asked });
+        const told: Completing[] = [];
+        t.s.complete = (_id, body) => { told.push(body); return new Response("{}", { status: 409 }); };
+        await t.w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
+        expect(told).toEqual([{ version: "v3", suggested, deliver_to: home }]);
       }
     });
 
@@ -8473,7 +8643,7 @@ describe("a draft KIFF made from the rules", () => {
       const asked: Completing[] = [];
       t.s.complete = (_id, body) => { asked.push(body); return new Response("{}", { status: 409 }); };
       await t.w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined);
-      expect(asked).toEqual([{ version: "v3", suggested: [], deliver_to: home }]);
+      expect(asked).toEqual([{ version: "v3", suggested: [{ tool: "browse_pay", kinds: true }], deliver_to: home }]);
       for (const saved of [[], [home, other]]) {
         const none = await (await buying(saved, { missing: ["suggested", "deliver_to"] })).tap();
         expect(none).toMatchObject({ outcome: "answered", note: wordsIn("en").approval_delivery_unsaid });
@@ -8530,6 +8700,15 @@ describe("a draft KIFF made from the rules", () => {
       kiff(s, asked);
       await read1(w);
       expect(asked[0]!.suggested).toEqual([{ tool: "refund_charge", limit: 1 }, { tool: "list_charges" }]);
+      expect(await tap("v4")).toMatchObject({ outcome: "sign" });
+    });
+
+    it("tells KIFF which tool a look of Coach's was chosen for, and signs the draft that KIFF finishes with it", async () => {
+      const { s, w, tap } = await opened({ missing: ["suggested"] }, { rules: [RULES[0], { ...read, for: { tool: "refund_charge" } }] });
+      const asked: Completing[] = [];
+      kiff(s, asked);
+      await read1(w);
+      expect(asked).toEqual([{ version: "v3", suggested: [{ tool: "list_charges", for: { tool: "refund_charge" } }] }]);
       expect(await tap("v4")).toMatchObject({ outcome: "sign" });
     });
 

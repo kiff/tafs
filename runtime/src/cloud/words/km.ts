@@ -287,6 +287,7 @@ export const km: Partial<Words> = {
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` ពី ${between.from} ដល់ ${between.to}` : ""}${codes.length ? ` ${list(days(codes))}` : ""}`,
   dial_once_on: (day: string, time: string) => `ម្តង នៅ ${day} ម៉ោង ${time}`,
+  dial_at_setup: (on: string) => `ម្តង ភ្លាមៗពេលរៀបចំរួច៖ ${on}`,
   dial_every_between: (n: number, from: string, to: string, weekdays: boolean) => `រៀងរាល់ ${n} នាទី ពី ${from} ដល់ ${to}${weekdays ? " នៅថ្ងៃធ្វើការ" : ""}`,
   dial_days_at: (ds: number[], t: string) => `${list(days(nums(ds)))} ម៉ោង ${t}`,
   dial_next: (t: string) => `, បន្ទាប់ ${t}`,

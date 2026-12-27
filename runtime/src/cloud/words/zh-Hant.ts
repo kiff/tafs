@@ -940,6 +940,7 @@ export const zhHant: Words = {
   dial_weekly_at: (codes: string[], t: string) => `${list(codes.map((c) => day(code(c), "long")))} ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? `，${between.from} 至 ${between.to}` : ""}${codes.length ? `，${list(codes.map((c) => day(code(c), "long")))}` : ""}`,
   dial_once_on: (day: string, time: string) => `一次，${day} ${time}`,
+  dial_at_setup: (on: string) => `設定完成後立即執行一次：${on}`,
   dial_wakes_door: "在它的門被喚醒",
   dial_wakes_vendor: "在提供者的事件發生時被喚醒",
   dial_checks: (operation: string, every: string) => `${every}檢查${operation}，且只處理新的內容`,

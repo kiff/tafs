@@ -940,6 +940,7 @@ export const vi: Words = {
   dial_weekly_at: (codes: string[], t: string) => `${cap(list(codes.map((c) => day(code(c), "long"))))} lúc ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? ` từ ${between.from} đến ${between.to}` : ""}${codes.length ? `, ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,
   dial_once_on: (day: string, time: string) => `Một lần, ${day} lúc ${time}`,
+  dial_at_setup: (on: string) => `Một lần, ngay khi thiết lập xong: ${on}`,
   dial_wakes_door: "Thức dậy ở cửa của nó",
   dial_wakes_vendor: "Thức dậy khi có sự kiện của nhà cung cấp",
   dial_checks: (operation: string, every: string) => `Kiểm tra ${operation} ${every}, và chỉ xử lý những gì mới`,

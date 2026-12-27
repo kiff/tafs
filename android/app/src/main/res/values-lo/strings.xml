@@ -3275,6 +3275,7 @@
     <string name="version_brings_new_card">ມາພ້ອມ Card ໃໝ່</string>
     <string name="version_cant_any_more">taf ຂອງທ່ານເຮັດສິ່ງນີ້ບໍ່ໄດ້ອີກແລ້ວ.</string>
     <string name="version_cant_go_live">ເວີຊັນ %1$s ເປີດໃຊ້ດຽວນີ້ບໍ່ໄດ້. %2$s</string>
+    <string name="version_card_comes_next">Card ຂອງເວີຊັນນີ້ຈະມາຕໍ່ໄປ ພ້ອມສິ່ງທີ່ມັນອະນຸຍາດ ເພື່ອການອະນຸມັດແຍກຕ່າງຫາກ.</string>
     <string name="version_card_not_read">ອ່ານ Card ຂອງເວີຊັນນີ້ບໍ່ໄດ້. %1$s</string>
     <string name="version_card_note_issues">ໃນຂະນະທີ່ປ່ຽນ taf ຂອງທ່ານບໍ່ເຮັດວຽກ. ການຢືນຢັນຄັ້ງດຽວອອກ Card ເຫຼົ່ານີ້ໃນ KIFF ແລ້ວເວີຊັນນີ້ເລີ່ມໃຊ້ງານ.</string>
     <string name="version_card_note_issues_biometry">ໃນຂະນະທີ່ປ່ຽນ taf ຂອງທ່ານບໍ່ເຮັດວຽກ. ການຢືນຢັນດ້ວຍ %1$s ຄັ້ງດຽວອອກ Card ເຫຼົ່ານີ້ໃນ KIFF ແລ້ວເວີຊັນນີ້ເລີ່ມໃຊ້ງານ.</string>

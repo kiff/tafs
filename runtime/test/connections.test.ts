@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type AccountConnection, accountConnections, accountConnectionsAndChromes, browserLine, noBrowserLine, purchaseLine, chatLeftAgents, chromeLine, requestedAgents, connectionLines, documentConnections, DOCUMENT_CONNECTIONS_TIMEOUT_MS, grantTools, GRANT_TOOLS_TIMEOUT_MS, MAX_CHROMES, MAX_DOCUMENT_CONNECTIONS, GUIDES_LINES, heldGuides, MAX_CONNECTIONS, tafsCountLine, handsOffIds, MAX_GUIDES, withConnections, connectJob, endRequest } from "../src/cloud/connections.js";
+import { type AccountConnection, accountConnections, accountConnectionsAndChromes, browserLine, noBrowserLine, purchaseLine, chatLeftAgents, chromeLine, requestedAgents, connectionLines, documentConnections, DOCUMENT_CONNECTIONS_TIMEOUT_MS, grantTools, GRANT_TOOLS_TIMEOUT_MS, MAX_CHROMES, MAX_DOCUMENT_CONNECTIONS, GUIDES_LINES, heldGuides, MAX_CONNECTIONS, changeLine, tafsCountLine, toldNoTools, handsOffIds, MAX_GUIDES, withConnections, connectJob, endRequest } from "../src/cloud/connections.js";
 import { ownerWords } from "../src/cloud/improve.js";
 import { entryOf } from "../src/cloud/coach-skills.js";
 import { wordsIn } from "../src/cloud/words/index.js";
@@ -462,17 +462,35 @@ describe("the account's app connections, for Settings → Buying", () => {
 // 23 Dec: Coach is told how many tafs, and no name; a hand-off names a taf as the person does, and tafs cloud finds it.
 describe("the tafs a Coach chat counts", () => {
   it("says how many, and no name; none, no line", () => {
-    expect(tafsCountLine(1)).toContain("This person can give work to 1 taf (from tafs cloud). To hand a new taf's result to one, name it in hands_off as the person names it. ");
+    expect(tafsCountLine(1)).toContain("This person can give work to 1 taf (from tafs cloud). To hand a new taf's result to one, name it in hands_off as the person names it.");
     expect(tafsCountLine(3)).toContain("give work to 3 tafs");
     expect(tafsCountLine(0)).toBeUndefined();
   });
 
   // 24 Dec: with none of its own tools, Coach asked a person to paste their taf's instructions, then again.
   it("says where a change is made when Coach can't read the taf, and never to ask the person for its instructions", () => {
-    const said = tafsCountLine(2)!;
-    expect(said).toContain("read it first: taf_check's setup, or what this chat opened with");
+    const said = changeLine(false);
+    expect(said).toContain("taf_check isn't among your tools yet");
     expect(said).toContain("say so in your first answer: you can't change that from here, so they open the taf, press Improve and say it there");
     expect(said).toContain("Never ask them for its instructions");
+  });
+
+  // 27 Dec: "run at 9 instead of 8" came back as homework from a Coach that had its tools, since one line guessed for both.
+  it("has Coach read the taf and make the change where it has its tools, with no word of Improve", () => {
+    const said = changeLine(true);
+    expect(said).toContain("read taf_check's setup first");
+    expect(said).toContain("then make the change here");
+    expect(said).toContain("Never ask them for its instructions");
+    expect(said).not.toMatch(/Improve|can't change|may not|ready to say/);
+  });
+
+  it("goes by what a chat was told last, and only in tafs cloud's own part of a message", () => {
+    const sent = (line: string, words = "ok") => `[tafs coach lines]\n${line}\nThe owner says: ${words}`;
+    expect(toldNoTools([sent(changeLine(false))])).toBe(true);
+    expect(toldNoTools([sent(changeLine(false)), sent("Something else.")])).toBe(true);
+    expect(toldNoTools([sent(changeLine(false)), sent(changeLine(true))])).toBe(false);
+    expect(toldNoTools([sent(changeLine(true)), sent("Something else.", changeLine(false)), changeLine(false)])).toBe(false);
+    expect(toldNoTools([])).toBe(false);
   });
 });
 

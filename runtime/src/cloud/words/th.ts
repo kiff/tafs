@@ -940,6 +940,7 @@ export const th: Words = {
   dial_weekly_at: (codes: string[], t: string) => `${cap(list(codes.map((c) => day(code(c), "long"))))} เวลา ${t}`,
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) => `${every}${between ? ` ตั้งแต่ ${between.from} ถึง ${between.to}` : ""}${codes.length ? ` ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,
   dial_once_on: (day: string, time: string) => `ครั้งเดียว ${day} เวลา ${time}`,
+  dial_at_setup: (on: string) => `หนึ่งครั้ง ทันทีที่ตั้งค่าเสร็จ: ${on}`,
   dial_wakes_door: "ตื่นที่ประตูของมัน",
   dial_wakes_vendor: "ตื่นเมื่อมีอีเวนต์จากผู้ให้บริการ",
   dial_checks: (operation: string, every: string) => `ตรวจสอบ ${operation} ${every} และทำงานเฉพาะสิ่งที่ใหม่`,

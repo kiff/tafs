@@ -844340,6 +844340,269 @@
         }
       }
     },
+    "version.card_comes_next": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأتي Card هذه النسخة بعد ذلك، بما تسمح به، لموافقة مستقلة."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu versiyanın Card-ı sonra gəlir: icazə verdikləri ilə, ayrıca təsdiq üçün."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card на тази версия идва след това, с това, което позволява, за отделно одобрение."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই সংস্করণের Card এরপর আসবে, এটি কী অনুমতি দেয় তা সহ, আলাদা অনুমোদনের জন্য।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Card d'aquesta versió ve després, amb el que permet, per a un sí a part."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card této verze přijde potom, s tím, co povoluje, k samostatnému souhlasu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Card dieser Version kommt danach, mit dem, was sie erlaubt, für ein eigenes Ja."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This version's Card comes next, with what it allows, for a yes of its own."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La Card de esta versión viene después, con lo que permite, para un sí aparte."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selle versiooni Card tuleb järgmisena koos sellega, mida see lubab, eraldi nõusoleku jaoks."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La Card de cette version vient ensuite, avec ce qu'elle permet, pour un oui à part."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ה-Card של הגרסה הזו מגיע אחר כך, עם מה שהוא מתיר, לאישור נפרד."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस संस्करण का Card इसके बाद आएगा, वह क्या अनुमति देता है उसके साथ, अलग मंज़ूरी के लिए।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card ove verzije dolazi zatim, s onim što dopušta, za zasebno odobrenje."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ennek a verziónak a Cardja ezután jön, azzal, amit megenged, külön jóváhagyásra."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Այս տարբերակի Card-ը կգա հետո՝ այն, ինչ թույլ է տալիս, առանձին հաստատման համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card versi ini menyusul, dengan apa yang diizinkannya, untuk persetujuan tersendiri."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La Card di questa versione arriva dopo, con ciò che consente, per un sì a parte."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このバージョンのCardは、許可する内容とともに、この後に別の承認として表示されます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ამ ვერსიის Card შემდეგ მოვა, იმით, რასაც ის უშვებს, ცალკე თანხმობისთვის."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card របស់កំណែនេះនឹងមកបន្ទាប់ ជាមួយអ្វីដែលវាអនុញ្ញាត សម្រាប់ការយល់ព្រមដាច់ដោយឡែក។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 버전의 Card는 허용하는 내용과 함께 이어서 표시되며, 따로 승인해야 합니다."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card ຂອງເວີຊັນນີ້ຈະມາຕໍ່ໄປ ພ້ອມສິ່ງທີ່ມັນອະນຸຍາດ ເພື່ອການອະນຸມັດແຍກຕ່າງຫາກ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šios versijos Card bus parodyta vėliau, su tuo, ką ji leidžia, atskiram patvirtinimui."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šīs versijas Card sekos pēc tam ar to, ko tā atļauj, atsevišķai piekrišanai."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card на оваа верзија доаѓа потоа, со тоа што го дозволува, за посебно одобрување."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Энэ хувилбарын Card дараа нь зөвшөөрөх зүйлсийн хамт тусдаа баталгаажуулахаар ирнэ."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यो संस्करणको Card यसपछि आउँछ, यसले के अनुमति दिन्छ त्यससहित, छुट्टै स्वीकृतिका लागि।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De Card van deze versie komt hierna, met wat ze toestaat, voor een eigen ja."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card tej wersji pojawi się potem, z tym, na co pozwala, do osobnej zgody."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Card desta versão vem a seguir, com o que permite, para um sim à parte."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Card desta versão vem a seguir, com o que permite, para um sim à parte."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardul acestei versiuni urmează, cu ce permite, pentru un „da” separat."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card tejto verzie príde potom, s tým, čo povoľuje, na samostatný súhlas."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card te različice pride nato, s tem, kar dovoljuje, za ločeno privolitev."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card-i i këtij versioni vjen më pas, me atë që lejon, për një miratim më vete."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card ove verzije dolazi zatim, sa onim što dozvoljava, za posebno odobrenje."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card ของเวอร์ชันนี้จะตามมา พร้อมสิ่งที่อนุญาต เพื่อให้อนุมัติแยกต่างหาก"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu wersiýanyň Card-y soňra gelýär: rugsat berýän zatlary bilen, aýratyn tassyklamak üçin."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu sürümün Card'ı, izin verdikleriyle birlikte ayrı bir onay için ardından gelir."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس ورژن کا Card اس کے بعد آئے گا، اس کی اجازتوں کے ساتھ، الگ منظوری کے لیے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card của phiên bản này sẽ đến tiếp theo, kèm những gì nó cho phép, để phê duyệt riêng."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此版本的 Card 隨後顯示，連同它允許的內容，需另行核准。"
+          }
+        }
+      }
+    },
     "version.card_not_read": {
       "extractionState": "manual",
       "localizations": {

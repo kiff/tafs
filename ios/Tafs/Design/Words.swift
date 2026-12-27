@@ -6691,6 +6691,8 @@ enum Words {
         static var cantAnyMore: String { Words.line("version.cant_any_more") }
         /// Version {n} can't go live now. {why}
         static func cantGoLive(n: String, why: String) -> String { Words.line("version.cant_go_live", n, why) }
+        /// This version's Card comes next, with what it allows, for a yes of its own.
+        static var cardComesNext: String { Words.line("version.card_comes_next") }
         /// Couldn't read this version's Card. {why}
         static func cardNotRead(why: String) -> String { Words.line("version.card_not_read", why) }
         enum CardNote {

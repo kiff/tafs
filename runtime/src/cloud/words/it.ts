@@ -946,6 +946,7 @@ export const it: Words = {
   dial_weekly_at: (codes, t) => `${cap(list(codes.map((c) => day(code(c), "long"))))} ${at({ hm: t })}`,
   dial_every_on: (every, between, codes) => `${every}${between ? ` dalle ${between.from} alle ${between.to}` : ""}${codes.length ? `, ${list(codes.map((c) => day(code(c), "long")))}` : ""}`,
   dial_once_on: (day, time) => `Una volta, ${/^(8|11)\b/.test(day) ? "l'" : "il "}${day} ${at({ hm: time })}`,
+  dial_at_setup: (on) => `Una volta, appena finita la configurazione: ${on}`,
   dial_wakes_door: "Si attiva alla sua porta",
   dial_wakes_vendor: "Si attiva su un evento di un fornitore",
   dial_checks: (operation, every) => `Controlla ${operation} ${every} e lavora solo su ciò che è nuovo`,

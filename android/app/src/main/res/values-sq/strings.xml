@@ -3365,6 +3365,7 @@
     <string name="version_brings_new_card">sjell një Card të ri</string>
     <string name="version_cant_any_more">Taf-i juaj nuk mund ta bëjë më këtë.</string>
     <string name="version_cant_go_live">Versioni %1$s nuk mund të bëhet aktiv tani. %2$s</string>
+    <string name="version_card_comes_next">Card-i i këtij versioni vjen më pas, me atë që lejon, për një miratim më vete.</string>
     <string name="version_card_not_read">Card-i i këtij versioni nuk u lexua dot. %1$s</string>
     <string name="version_card_note_issues">Ndërsa ndërron, taf-i juaj nuk ekzekutohet. Konfirmimi një herë i lëshon këta Card në KIFF, pastaj ky version bëhet aktiv.</string>
     <string name="version_card_note_issues_biometry">Ndërsa ndërron, taf-i juaj nuk ekzekutohet. Konfirmimi me %1$s një herë i lëshon këta Card në KIFF, pastaj ky version bëhet aktiv.</string>

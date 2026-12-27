@@ -3365,6 +3365,7 @@
     <string name="version_brings_new_card">új Cardot hoz</string>
     <string name="version_cant_any_more">A tafod ezt már nem teheti meg.</string>
     <string name="version_cant_go_live">A(z) %1$s. verzió most nem élesíthető. %2$s</string>
+    <string name="version_card_comes_next">Ennek a verziónak a Cardja ezután jön, azzal, amit megenged, külön jóváhagyásra.</string>
     <string name="version_card_not_read">Ennek a verziónak a Cardját nem sikerült beolvasni. %1$s</string>
     <string name="version_card_note_issues">Amíg átvált, a tafod nem fut. Egyetlen megerősítés kiadja ezeket a Cardokat a KIFF-ben, majd ez a verzió élesedik.</string>
     <string name="version_card_note_issues_biometry">Amíg átvált, a tafod nem fut. Egyetlen megerősítés ezzel (%1$s) kiadja ezeket a Cardokat a KIFF-ben, majd ez a verzió élesedik.</string>

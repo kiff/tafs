@@ -3275,6 +3275,7 @@
     <string name="version_brings_new_card">มาพร้อม Card ใหม่</string>
     <string name="version_cant_any_more">taf ของคุณทำสิ่งนี้ไม่ได้อีกแล้ว</string>
     <string name="version_cant_go_live">ตอนนี้เวอร์ชัน %1$s เริ่มใช้งานไม่ได้ %2$s</string>
+    <string name="version_card_comes_next">Card ของเวอร์ชันนี้จะตามมา พร้อมสิ่งที่อนุญาต เพื่อให้อนุมัติแยกต่างหาก</string>
     <string name="version_card_not_read">อ่าน Card ของเวอร์ชันนี้ไม่ได้ %1$s</string>
     <string name="version_card_note_issues">ระหว่างการสลับ taf ของคุณจะไม่ทำงาน การยืนยันครั้งเดียวจะออก Card เหล่านี้ใน KIFF แล้วเวอร์ชันนี้จะเริ่มใช้งาน</string>
     <string name="version_card_note_issues_biometry">ระหว่างการสลับ taf ของคุณจะไม่ทำงาน การยืนยันด้วย %1$s ครั้งเดียวจะออก Card เหล่านี้ใน KIFF แล้วเวอร์ชันนี้จะเริ่มใช้งาน</string>

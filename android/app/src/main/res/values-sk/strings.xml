@@ -3545,6 +3545,7 @@
     <string name="version_brings_new_card">prináša novú Card</string>
     <string name="version_cant_any_more">Váš taf už toto robiť nemôže.</string>
     <string name="version_cant_go_live">Verzia %1$s teraz nemôže byť aktivovaná. %2$s</string>
+    <string name="version_card_comes_next">Card tejto verzie príde potom, s tým, čo povoľuje, na samostatný súhlas.</string>
     <string name="version_card_not_read">Card tejto verzie sa nepodarilo načítať. %1$s</string>
     <string name="version_card_note_issues">Počas prepnutia váš taf nebeží. Jedno potvrdenie vydá tieto Card v KIFF a potom sa táto verzia aktivuje.</string>
     <string name="version_card_note_issues_biometry">Počas prepnutia váš taf nebeží. Jedno potvrdenie cez %1$s vydá tieto Card v KIFF a potom sa táto verzia aktivuje.</string>
