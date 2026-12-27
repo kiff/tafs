@@ -17882,6 +17882,82 @@ describe("KIFF's word that a person approved a draft", () => {
       expect(taf().length).toBe(1);
     });
 
+    describe("and names apps to connect", () => {
+      const connected = (...status: string[]) => ({ connect: "answered" as const, connections: status.map((s, i) => ({ grant: `grt_${i}`, app: ["Outlook", "Asana"][i]!, status: s as "connected" })) });
+      /** That card, its apps named by its draft, and what came of them: a yes given a minute ago, or `minutes` of it. */
+      async function naming(connects: ReturnType<typeof connected> | { connect: "none" | "refused" | "unread" }) {
+        const d = await drawn();
+        const place = "t_acme#approved-card#drf_s1#1", kept = await d.deps.coach!.get(place) as object;
+        await d.deps.coach!.put(place, { ...kept, connects: true }, new Date(d.w.now.getTime() + 7 * 24 * 3600_000));
+        const draft = d.w.agents.setupDrafts.get("drf_s1")!;
+        draft.connects = connects;
+        const after = (minutes: number) => d.yes({ confirmed_at: new Date(d.w.now.getTime() - minutes * 60_000).toISOString() });
+        return { ...d, draft, after };
+      }
+
+      it("has them connected as its key is claimed, and then makes it", async () => {
+        const { after, taf, asked } = await naming(connected("connected", "connected"));
+        expect(await after(1)).toEqual([200, true]);
+        expect(asked("claimTafDraft")).toEqual([`claimTafDraft drf_s1 kiff/${taf()[0]!.id} connect`]);
+      });
+
+      it("asks for no app to be connected where its draft names none", async () => {
+        const { yes, taf, asked } = await drawn();
+        await yes();
+        expect(asked("claimTafDraft")).toEqual([`claimTafDraft drf_s1 kiff/${taf()[0]!.id}`]);
+      });
+
+      it.each([
+        ["an app that isn't as its card said", connected("connected", "changed"), /show the approval again, with a new draft: "Asana" isn't as/],
+        ["one that changed beside one that fails", connected("failed", "changed"), /show the approval again, with a new draft: "Asana" isn't as/],
+        ["a yes that doesn't check", { connect: "refused" as const }, /show the approval again, with a new draft: its yes doesn't connect/],
+        ["a yes that names no app", { connect: "none" as const }, /show the approval again, with a new draft: its yes doesn't connect/],
+      ])("goes back to Coach at once, and makes nothing, for %s", async (_what, connects, said) => {
+        const { after, taf, answer } = await naming(connects);
+        expect([await after(1), taf()]).toEqual([[200, false], []]);
+        expect(answer()).toMatchObject({ answer: { failed: expect.stringMatching(said) } });
+      });
+
+      it.each([
+        ["an app that fails", connected("connected", "failed"), /"Asana" couldn't be connected/],
+        ["an answer nobody could read", { connect: "unread" as const }, /its apps couldn't be connected/],
+        ["an answer that names no app", connected(), /its apps couldn't be connected/],
+      ])("is tried again for an hour for %s, and is then said as over", async (_what, connects, said) => {
+        const { after, taf, answer, draft } = await naming(connects);
+        expect([await after(1), await after(59), taf(), answer()]).toEqual([[503, "yes_unread"], [503, "yes_unread"], [], undefined]);
+        expect([await after(60), taf()]).toEqual([[200, false], []]);
+        expect((answer()!.answer as { failed: string }).failed).toMatch(/show the approval again, with a new draft: /);
+        expect((answer()!.answer as { failed: string }).failed).toMatch(said);
+        // Over is over: the apps come back, and that yes makes nothing by itself hours later.
+        draft.connects = connected("connected", "connected");
+        expect([await after(120), taf()]).toEqual([[200, false], []]);
+      });
+
+      it("makes one taf, by one name, once the app that failed is connected", async () => {
+        const { after, taf, draft, asked } = await naming(connected("failed"));
+        expect(await after(1)).toEqual([503, "yes_unread"]);
+        draft.connects = connected("connected");
+        expect(await after(2)).toEqual([200, true]);
+        expect(taf()).toMatchObject([{ name: "Refunds" }]);
+        expect(new Set(asked("claimTafDraft")).size).toBe(1);
+      });
+
+      it("keeps its chat waiting meanwhile, though its key is claimed", async () => {
+        const { run, deps, after } = await naming(connected("failed"));
+        await after(1);
+        expect(await sweepStaleCoach(deps)).toEqual([]);
+        expect(await deps.coach!.get(`t_acme#coach-ended#${run.id}`)).toBeUndefined();
+      });
+
+      it("keeps the name of one that's over, for the list to show with its Discard", async () => {
+        const { deps, after } = await naming(connected("failed"));
+        await after(1);
+        expect(await deps.coach!.get("t_acme#half-made#refunds-x")).toBeUndefined();
+        await after(61);
+        expect(await deps.coach!.get("t_acme#half-made#refunds-x")).toEqual({ name: "Refunds" });
+      });
+    });
+
     it("sends a taf that can't be made as written back to Coach, once", async () => {
       const { yes, taf, asked, answer } = await drawn({ ...CARD, taf: { ...TAF, sources: [{ kind: "form", name: "Leads" }] } });
       expect([await yes(), await yes()]).toEqual([[200, false], [200, false]]);

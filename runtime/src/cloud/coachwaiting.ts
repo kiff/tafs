@@ -33,17 +33,18 @@ export interface CoachWaiting {
   words: { line: string; open: string; set_aside: string };
 }
 
-/** The cards of a run that wait on its person now, with the connection or draft each names. */
-export function waitingCards(r: Run, now: Date): Array<{ id: string; type: string; grant?: string; draft?: string }> {
+/** The cards of a run that wait on its person now, with the connection or draft each names, and `whole` on an approval that holds its new taf. */
+export function waitingCards(r: Run, now: Date): Array<{ id: string; type: string; grant?: string; draft?: string; whole?: true }> {
   return (r.requirements ?? []).flatMap((q) => {
     if (q.kind !== "card" || q.answered) return [];
-    const card = (q.input ?? {}) as { id?: unknown; type?: unknown; grant?: unknown; draft?: unknown };
+    const card = (q.input ?? {}) as { id?: unknown; type?: unknown; grant?: unknown; draft?: unknown; taf?: unknown };
     if (typeof card.type !== "string" || !WAITS_ON_YOU.has(card.type)) return [];
     const expires = Date.parse(q.expires);
     if (!Number.isNaN(expires) && expires <= now.getTime()) return [];
     return [{ id: typeof card.id === "string" ? card.id : q.call_id, type: card.type,
       ...(typeof card.grant === "string" && card.grant ? { grant: card.grant } : {}),
-      ...(typeof card.draft === "string" && card.draft ? { draft: card.draft } : {}) }];
+      ...(typeof card.draft === "string" && card.draft ? { draft: card.draft } : {}),
+      ...(card.type === "approval" && card.taf && typeof card.taf === "object" ? { whole: true as const } : {}) }];
   });
 }
 

@@ -48,6 +48,19 @@ describe("the setup's unclaimed drafts", () => {
   });
 });
 
+describe("a draft's claim", () => {
+  it("asks for its apps to be connected only where it's told to, and hands on what each came to", async () => {
+    const answered = { agent_id: "a-one", connect: "answered", connections: [{ grant: "g1", app: "Gmail", status: "failed" }] };
+    const { agents, sent } = server(() => new Response(JSON.stringify(answered), { status: 200 }));
+    await agents.claimTafDraft("t_acme", "d1", "kiff/taf-x");
+    expect(await agents.claimTafDraft("t_acme", "d1", "kiff/taf-x", true)).toEqual(answered);
+    expect(sent.map((s) => [s.method, s.url.pathname.replace(/^.*\/drafts/, "/drafts"), JSON.parse(s.body!)])).toEqual([
+      ["POST", "/drafts/d1/claim", { key_ref: "kiff/taf-x" }],
+      ["POST", "/drafts/d1/claim", { key_ref: "kiff/taf-x", connect: true }],
+    ]);
+  });
+});
+
 const hex = (d: string) => createHash("sha256").update(d).digest("hex");
 const hmac = (k: string | Buffer, d: string) => createHmac("sha256", k).update(d).digest();
 /** RFC 3986 escaping, as SigV4 wants it. */

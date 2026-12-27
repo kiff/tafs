@@ -7220,6 +7220,15 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
       expect(j.w.told()).toBeUndefined();
     });
 
+    // Its yes then has nothing to connect: asked to all the same, kiff/agents answers "none", and a good yes would be spent.
+    it("is kept with no word of apps where its draft names none", async () => {
+      const j = await setup(WHOLE);
+      await card(j);
+      const kept = await j.w.coach.get("t_acme#approved-card#drf_items#v1");
+      expect(kept).toMatchObject({ component: "a1" });
+      expect(kept).not.toHaveProperty("connects");
+    });
+
     it("goes back to Coach before anybody can say yes, with everything that's wrong at once", async () => {
       const j = await setup({ ...WHOLE, taf: { ...TAF, kickoff: "", sources: [{ kind: "sheet", name: "Rota" }], check: { tool: "x" } } });
       const c = await card(j);
@@ -7294,6 +7303,7 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
       expect(String(j.w.told()?.answer)).toMatch(/^failed: Fix this and show the approval again, with a new draft: .*over a day/);
       await card(j);
       expect(j.answers()).toBe(1);
+      expect(await j.w.coach.get("t_acme#half-made#cleaning-x")).toEqual({ name: "Cleaning" });
       // What the taf needs is there by now, so nothing but the end holds it back.
       j.w.agents.setupDrafts.set("drf_items", { tenant: "t_acme", agent: "cleaning-x" });
       j.w.tafs.held.delete("t_acme#taf-rrrr0000000000000000");
@@ -7699,6 +7709,19 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
 
   it("a job's card names the version of the draft it draws", async () => {
     expect((await (await job()).read()).component).toMatchObject({ draft: "drf_1", draft_version: "v3", signs: { card: true } });
+  });
+
+  it("a card that holds its taf whole is kept with whether its draft names apps, for its yes to connect them", async () => {
+    const place = async (card: Record<string, unknown>) => {
+      const j = await job([gmail()], { card: { tools: ["read_mail"], ...card } });
+      j.w.tafs.held.delete("t_acme#taf-rrrr0000000000000000");
+      expect((await j.read()).component).toMatchObject({ draft_version: "v3", signs: { card: true } });
+      return j.w.coach.get("t_acme#approved-card#drf_1#v3");
+    };
+    const whole = { cron: "0 9 * * 1-5", taf: { name: "Refunds", kickoff: "Read the new mail and list the refunds asked for.", timed: true } };
+    expect(await place(whole)).toMatchObject({ component: "a1", connects: true });
+    // One that doesn't hold it has its apps connected as before, by the app that carries its yes.
+    expect(await place({})).not.toHaveProperty("connects");
   });
 
   it("a job's one yes isn't asked while a figure of its Card isn't among the lines drawn", async () => {

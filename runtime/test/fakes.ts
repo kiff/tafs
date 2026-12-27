@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { AgentsError, type AIBound, type AttachmentRef, type DeliveredFile, type Notify, type AgentDefinition, type AgentVersion, type Fired, type Look, type Looked, type Note, type Requester, type Run, type RunAt, type Schedule, type Session, type SessionEvent, type Switching, type Trial, type TrialSummary, type TrialWrite } from "../src/cloud/agents.js";
+import { AgentsError, type AIBound, type AttachmentRef, type DeliveredFile, type Notify, type AgentDefinition, type AgentVersion, type TafDraftClaim, type Fired, type Look, type Looked, type Note, type Requester, type Run, type RunAt, type Schedule, type Session, type SessionEvent, type Switching, type Trial, type TrialSummary, type TrialWrite } from "../src/cloud/agents.js";
 import type { CoachStore } from "../src/cloud/coach.js";
 
 import type { DoorStore } from "../src/cloud/doors/model.js";
@@ -94,7 +94,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   const events = new Map<string, SessionEvent[]>();
   const notes = new Map<string, Note[]>();
   /** Drafts Setup submitted (kiff/agents#94): draft id → its agent, and where its key was claimed. */
-  const setupDrafts = new Map<string, { tenant: string; agent: string; keyRef?: string; name?: string; requester?: Requester; waits?: boolean }>();
+  const setupDrafts = new Map<string, { tenant: string; agent: string; keyRef?: string; name?: string; requester?: Requester; waits?: boolean; connects?: Pick<TafDraftClaim, "connect" | "connections"> }>();
   const fail = new Map<string, AgentsError | Error>();
   /** Schedules whose check finds nothing new: firing one by hand starts no run, as a quiet firing in kiff/agents. */
   const quiet = new Set<string>();
@@ -803,14 +803,14 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (!d || d.tenant !== tenant) throw gone();
       return { agent_id: d.agent, claimed: !!d.keyRef };
     },
-    async claimTafDraft(tenant, draftID, keyRef) {
-      calls.push(`claimTafDraft ${draftID} ${keyRef}`);
+    async claimTafDraft(tenant, draftID, keyRef, connect) {
+      calls.push(`claimTafDraft ${draftID} ${keyRef}${connect ? " connect" : ""}`);
       failing("claimTafDraft");
       const d = setupDrafts.get(draftID);
       if (!d || d.tenant !== tenant) throw gone();
       if (d.keyRef && d.keyRef !== keyRef) throw new AgentsError(409, "this draft's key was already claimed into another key_ref");
       d.keyRef = keyRef;
-      return { agent_id: d.agent, ...(d.waits ? { waits_for_start: true } : {}) };
+      return { agent_id: d.agent, ...(d.waits ? { waits_for_start: true } : {}), ...(connect ? d.connects ?? { connect: "none" } : {}) };
     },
     async getRun(tenant, agent, id) {
       failing("getRun");

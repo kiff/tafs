@@ -461,6 +461,13 @@ export interface Session {
   only?: { skills?: boolean; tools?: string[] };
 }
 
+/** What claiming a draft's key answers. `connect` and `connections` are there only where its apps were to be connected: "answered" says what became of each. */
+export interface TafDraftClaim {
+  agent_id: string; waits_for_start?: boolean;
+  connect?: "answered" | "none" | "refused" | "unread";
+  connections?: Array<{ grant: string; app: string; status: "connected" | "changed" | "failed" }>;
+}
+
 /** Who asks for a run: a member of the account, by their KIFF subject, a door's sender, or an agent asking on its own. */
 /** A draft the account's setup submitted, not claimed by a taf yet (`GET /drafts?claimed=false`). */
 export interface UnclaimedDraft { draft_id: string; agent_id: string; name?: string; requester?: Requester }
@@ -1194,9 +1201,12 @@ export class Agents {
    * under keyRef, where the taf's definition will name it. The key never comes here.
    * The same keyRef again answers the same; another is 409. `waits_for_start` is the mark the person signed on the
    * draft (kiff/cloud): the taf is made, and does no real work until their Start. A kiff/agents from before it says none.
+   *
+   * With `connect`, the apps that the draft's one approval names are connected too, by the key just claimed, and the answer says
+   * what became of each. The claim stands whatever came of them: sent again under the same key, it asks for them again.
    */
-  claimTafDraft(tenant: string, draftID: string, keyRef: string): Promise<{ agent_id: string; waits_for_start?: boolean }> {
-    return this.call("POST", tenant, ["drafts", draftID, "claim"], { key_ref: keyRef });
+  claimTafDraft(tenant: string, draftID: string, keyRef: string, connect?: boolean): Promise<TafDraftClaim> {
+    return this.call("POST", tenant, ["drafts", draftID, "claim"], { key_ref: keyRef, ...(connect ? { connect: true } : {}) });
   }
 
   /**

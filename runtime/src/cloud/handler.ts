@@ -18,7 +18,7 @@ import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
-import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState, servedSwitch, waitsForDraft } from "./agents.js";
+import { type AgentDefinition, type TafDraftClaim, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState, servedSwitch, waitsForDraft } from "./agents.js";
 import { withoutRows } from "./notice-rows.js";
 import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
 import { type ApprovedDraft, onlyMember, actionsInForce, activeCards, approvedByStep, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, nameAgent, type DraftRead } from "./kiff.js";
@@ -2589,10 +2589,10 @@ async function start(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<un
 }
 
 /** POST /v1/tafs's work, for the person me: from their request, or from a result tafs cloud hands over for them. */
-async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: Deps, lang?: Lang, token?: string, said?: NewWords, looks?: EachCall, coachRun?: string): Promise<{ taf: unknown; session: string | null; outcome?: string; words?: string; reason?: string; check_dropped?: boolean; plan_needed?: { words: string }; not_ready?: string; looked?: string; slowed?: string; at_setup?: { on: string; run?: string } }>;
+async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: Deps, lang?: Lang, token?: string, said?: NewWords, looks?: EachCall, coachRun?: string, faults?: undefined, connect?: boolean): Promise<{ taf: unknown; session: string | null; outcome?: string; words?: string; reason?: string; check_dropped?: boolean; plan_needed?: { words: string }; not_ready?: string; looked?: string; slowed?: string; at_setup?: { on: string; run?: string } }>;
 /** The same checks with nothing made: every fault of what was sent goes in `faults`. */
 async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: Deps, lang: undefined, token: undefined, said: undefined, looks: undefined, coachRun: string, faults: string[]): Promise<undefined>;
-async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: Deps, lang?: Lang, token?: string, said?: NewWords, looks?: EachCall, coachRun = "", faults?: string[]): Promise<{ taf: unknown; session: string | null; outcome?: string; words?: string; reason?: string; check_dropped?: boolean; plan_needed?: { words: string }; not_ready?: string; looked?: string; slowed?: string; at_setup?: { on: string; run?: string } } | undefined> {
+async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: Deps, lang?: Lang, token?: string, said?: NewWords, looks?: EachCall, coachRun = "", faults?: string[], connect?: boolean): Promise<{ taf: unknown; session: string | null; outcome?: string; words?: string; reason?: string; check_dropped?: boolean; plan_needed?: { words: string }; not_ready?: string; looked?: string; slowed?: string; at_setup?: { on: string; run?: string } } | undefined> {
   const bad = (why: string): void => { if (!faults) throw new HTTPError(400, why); faults.push(why); };
   // A name draws what it says: one with a character that draws nothing or can't be seen (HIDDEN, a byte-order mark or
   // a line break included) is refused as sent, before the trim, as every field of the buying profile is.
@@ -2777,7 +2777,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   let tafID = (deps.newID ?? newTafID)();
   try {
     if (fromSetup) {
-      ({ agentID, tafID, waits } = await setupDraftKey(me, name, draftID, tafID, deps));
+      ({ agentID, tafID, waits } = await setupDraftKey(me, name, draftID, tafID, deps, connect));
       // Nothing was kept for this draft when it was read, and it's approved: either its yes came between the two, and the
       // next try reads what it was for, or no card of it ever said an hour.
       if (!approved && await approvedWith(me.tenantID, draftID, deps)) throw new HTTPError(409, WAITING_FOR_CONFIRMATION, { code: "draft_not_ready" });
@@ -3918,7 +3918,7 @@ async function startSetup(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promi
  * retry resumes with the same taf id, which kiff/agents answers the same.
  */
 async function setupDraftKey(me: KIFFIdentity, name: string, draftID: string, tafID: string,
-  deps: Deps): Promise<{ agentID: string; tafID: string; waits: boolean }> {
+  deps: Deps, connect?: boolean): Promise<{ agentID: string; tafID: string; waits: boolean }> {
   const held = await deps.claims.get(me.tenantID, draftID);
   if (held) {
     if (held.name !== name) throw new HTTPError(409, `this draft is starting the taf ${held.name}; start it with that name`);
@@ -3929,12 +3929,9 @@ async function setupDraftKey(me: KIFFIdentity, name: string, draftID: string, ta
     await deps.claims.put(me.tenantID, draftID, { secret: "", name, agentID: "", tafID })
       .catch((err) => { throw new HTTPError(502, (err as Error).message); });
   }
-  let agentID: string;
-  let waits: boolean;
+  let claimed: TafDraftClaim;
   try {
-    const claimed = await deps.agents.claimTafDraft(me.tenantID, draftID, keyRef(tafID));
-    agentID = claimed.agent_id;
-    waits = claimed.waits_for_start === true;
+    claimed = await deps.agents.claimTafDraft(me.tenantID, draftID, keyRef(tafID), connect);
   } catch (err) {
     if (err instanceof AgentsError && err.status === 404) {
       // Not Setup's: nothing was claimed, so the record goes and can't stand in the draft's own claim.
@@ -3945,10 +3942,27 @@ async function setupDraftKey(me: KIFFIdentity, name: string, draftID: string, ta
     if (err instanceof AgentsError && err.status === 409) throw new HTTPError(409, err.message);
     throw new HTTPError(502, `the taf's key couldn't be claimed: ${(err as Error).message}`);
   }
+  const agentID = claimed.agent_id;
   if (!agentID) throw new HTTPError(502, "kiff/agents claimed the key but named no agent");
   // The taf id is already on record, so losing this write only loses the agent id there.
   await deps.claims.put(me.tenantID, draftID, { secret: "", name, agentID, tafID }).catch(() => undefined);
-  return { agentID, tafID, waits };
+  if (connect) allConnected(claimed);
+  return { agentID, tafID, waits: claimed.waits_for_start === true };
+}
+
+/**
+ * Throws unless every app that a taf's approval names is connected, so none is made that can't reach what its person approved.
+ * An app that isn't as it was signed for, or a yes that connects none, is for a new approval (`apps_changed`): asking again
+ * changes nothing. Any other is asked for again with the next word of the same yes (`apps_not_connected`).
+ */
+function allConnected(claimed: TafDraftClaim): void {
+  const apps = claimed.connections ?? [], named = (status: string) => apps.filter((a) => a.status === status).map((a) => `"${a.app}"`).join(", ");
+  const changed = named("changed");
+  if (changed) throw new HTTPError(409, `${changed} isn't as its card said any more`, { code: "apps_changed" });
+  if (claimed.connect === "refused" || claimed.connect === "none") throw new HTTPError(409, "its yes doesn't connect the apps its card named", { code: "apps_changed" });
+  if (claimed.connect === "answered" && apps.length && apps.every((a) => a.status === "connected")) return;
+  const missing = apps.filter((a) => a.status !== "connected").map((a) => `"${a.app}"`).join(", ");
+  throw new HTTPError(503, `${missing || "its apps"} couldn't be connected`, { code: "apps_not_connected" });
 }
 
 /** A taf's id on kiff/agents. */
@@ -5808,7 +5822,7 @@ export const COACH_FIXES = "Fix this and show the result again: ";
 export const APPROVAL_FIXES = "Fix this and show the approval again, with a new draft: ";
 
 /** A result sent back to Coach to fix, with why in the log as a code: without it, a try that ended there can't be told apart. */
-function sentBack(run: string, why: "check_misfit" | "undisclosed" | "line_misplaced" | "setup_unread" | "made_before" | "another_agent" | "field", words: string): { failed: string } {
+function sentBack(run: string, why: "check_misfit" | "undisclosed" | "line_misplaced" | "setup_unread" | "made_before" | "another_agent" | "apps_changed" | "apps_not_connected" | "field", words: string): { failed: string } {
   console.log(JSON.stringify({ event: "handover_sent_back", run, why }));
   return { failed: COACH_FIXES + words };
 }
@@ -6153,7 +6167,8 @@ async function approvedWith(tenant: string, draft: string, deps: Deps): Promise<
  * drew has none here, and nothing is made by it. What the card says is kiff/agents' own record of the chat, and isn't copied.
  */
 const approvedCardKey = (tenant: string, draft: string, version: string) => `${tenant}#approved-card#${draft}#${version}`;
-interface CardAt { session: string; run: string; seq: number; component: string }
+/** `connects`: the card holds its taf whole and that version of its draft names apps, so its yes connects them too. */
+interface CardAt { session: string; run: string; seq: number; component: string; connects?: true }
 
 /**
  * The places a taf made from a setup's draft hands its result to: exactly the hand-off the owner approved with that draft
@@ -6254,7 +6269,8 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     if (card?.type === "approval" && typeof card.id === "string" && card.signs && taf.job === SETUP_JOB && deps.coach) {
       const asked = drafts.get(str(card.draft))?.draft;
       if (asked?.status === "draft" && asked.version) {
-        await deps.coach.putAt(approvedCardKey(me.tenantID, str(card.draft), asked.version), { session: c.session, run: c.run, seq: c.seq, component: card.id } satisfies CardAt,
+        await deps.coach.putAt(approvedCardKey(me.tenantID, str(card.draft), asked.version), { session: c.session, run: c.run, seq: c.seq, component: card.id,
+          ...(holdsTaf(card) && asked.job?.connects.length ? { connects: true as const } : {}) } satisfies CardAt,
           new Date(nowOf(deps).getTime() + APPROVED_DRAFT_KEPT_MS), 0).catch((err: unknown) => {
           console.error("approval card's place not kept:", errorKind(err));
           // The yes to a card that holds its taf finds it by that place alone: with none kept, nobody is asked for one yet.
@@ -6479,6 +6495,7 @@ async function yesUnderWay(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Thre
   const keys = { claim: wholeKeys.claim(me.tenantID, id, c.session, showing), told: wholeKeys.told(me.tenantID, id, c.session, showing) };
   const told = await tellOnce(event, me, taf, c, component, keys, deps, async () => ({ answer: `failed: ${failed}` }), () => console.log("approval precheck: yes_unfinished"));
   await (told ? store.put(held, { outcome: { failed }, at: now.toISOString() }, new Date(now.getTime() + APPROVED_DRAFT_KEPT_MS)) : store.remove(held)).catch(() => undefined);
+  if (told && holdsTaf(c.component)) await keepUnmade(me.tenantID, draft.agent, c.component, deps);
   return told ?? approved;
 }
 
@@ -16609,7 +16626,8 @@ export async function sweepStaleCoach(deps: Deps): Promise<Array<{ run: string; 
       if (!cards.length) continue;
       let why: "stale" | "replaced" | "removed" | undefined = now.getTime() - Date.parse(r.updated || r.created) > COACH_WAITING_KEPT_MS ? "stale" : undefined;
       for (const c of cards) {
-        if (why || !c.draft) continue;
+        // One that holds its taf whole is claimed by its own yes, and still waits for what that makes (finishApproved).
+        if (why || !c.draft || c.whole) continue;
         const held = await deps.agents.tafDraft(tenant, c.draft).catch(() => undefined);
         if (held?.claimed) why = "replaced";
         else if (held && removing.has(held.agent_id)) why = "removed";
@@ -20056,7 +20074,12 @@ async function makeApproved(tenant: string, coach: string, r: Run, at: CardAt, c
     const outcome = askedAgain(card.taf.agent !== undefined && card.taf.agent !== approved.agent
       ? sentBack(r.id, "another_agent", ANOTHER_AGENT)
       : misfit ? sentBack(r.id, "check_misfit", misfit)
-      : await newTafFor(tenant, coach, r, { ...tafOnCard(card, draft), agent: approved.agent }, tafs, deps));
+      : await newTafFor(tenant, coach, r, { ...tafOnCard(card, draft), agent: approved.agent }, tafs, deps, at.connects).catch((err: unknown) => {
+        // KIFF tells the yes again each minute, which connects an app that was down for a moment. Past its first hour the next
+        // failing try is its last, as a hand-over's is: its person is told which app, and asked again.
+        if (!(err instanceof HTTPError && err.extra?.code === "apps_not_connected" && now.getTime() - Date.parse(approved.at ?? "") >= HANDOVER_FIRST_HOUR_MS)) throw err;
+        return sentBack(r.id, "apps_not_connected", `${err.message} for an hour after the yes, so that yes is spent. Tell your person so`);
+      }));
     const told = waits && await deps.agents.answerResult(tenant, coach, r.id, at.component, outcome).then(() => true, (err: unknown) => {
       if (err instanceof AgentsError && err.status === 409) return false;
       throw err;
@@ -20066,12 +20089,19 @@ async function makeApproved(tenant: string, coach: string, r: Run, at: CardAt, c
         ...("taf_id" in outcome ? { taf: card.taf.name, taf_id: outcome.taf_id } : {}) }, new Date(now.getTime() + TASK_KEPT_MS));
     }
     await store.put(held, { outcome, at: now.toISOString() }, new Date(now.getTime() + APPROVED_DRAFT_KEPT_MS));
+    if ("failed" in outcome) await keepUnmade(tenant, approved.agent, card, deps);
     if (r.requester) await tellOwnChange(tenant, r.requester.id, coach, deps);
     return "failed" in outcome ? "sent_back" : "made";
   } catch (err) {
     await store.remove(held).catch(() => undefined);
     throw err;
   }
+}
+
+/** A yes that made nothing: its key may be claimed, so no unclaimed draft lists its agent. By this name it stays in the list, with its Discard (halfMadeTafs). */
+async function keepUnmade(tenant: string, agent: string, card: WholeCard, deps: Deps): Promise<void> {
+  if (!agent || !card.taf.name) return;
+  await deps.coach!.put(halfMadeKey(tenant, agent), { name: card.taf.name }, new Date(nowOf(deps).getTime() + HALF_MADE_KEPT_MS)).catch(() => undefined);
 }
 
 /** What came of a yes whose card had stopped waiting, for Coach alone. */
@@ -20423,7 +20453,8 @@ async function wholeCardFaults(me: KIFFIdentity, coach: string, c: ThreadCompone
   return faults.length ? [...new Set(faults)].join(". ") : undefined;
 }
 
-async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, tafs: Taf[], deps: Deps): Promise<ResultOutcome> {
+/** `connect`: the taf's draft names apps, which its own key connects as it's claimed (allConnected). */
+async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, tafs: Taf[], deps: Deps, connect?: boolean): Promise<ResultOutcome> {
   // Made already, by an app from before this or an earlier try: the same taf, never a second.
   const made = tafs.find((t) => t.kiffAgent && t.kiffAgent === taf.agent && !t.removing);
   // A taf that existed before this run isn't this result's to make: what the result changes (its schedule, its check, its
@@ -20458,7 +20489,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
     const reads = (taf.check as { tool?: unknown } | undefined)?.tool ?? lookOf(taf.look)?.tool;
     const first = typeof reads === "string" ? reads : "";
     const each = first ? await eachCallIn(me, r.session, first, typeof taf.agent === "string" ? taf.agent : "", deps) ?? "free" : "free";
-    const out = await makeTaf(resultBody(taf), me, deps, undefined, undefined, words, each, r.id);
+    const out = await makeTaf(resultBody(taf), me, deps, undefined, undefined, words, each, r.id, undefined, connect);
     const id = (out.taf as { id: string }).id;
     if (each !== "free" && out.outcome !== "failed_check") await keepFirstLook(tenant, id, "none", deps);
     // The answer to a result carries only the taf's id, so a first check that couldn't read reaches Coach as a line
@@ -20488,6 +20519,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
       // The owner hasn't approved the Card yet: nothing failed, and the result waits for them.
       // By its code, never its words: a reworded line still waits (#773).
       if (err.status === 409 && err.extra?.code === "draft_not_ready") throw new CardNotApproved();
+      if (err.extra?.code === "apps_changed") return sentBack(r.id, "apps_changed", err.message);
       // A field Coach wrote that tafs cloud refused (a 400: the check, the schedule, the kickoff…) is Coach's to fix, and
       // the owner never reads it (oneHandOver).
       return err.status === 400 ? sentBack(r.id, "field", err.message) : { failed: err.message };

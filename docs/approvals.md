@@ -514,6 +514,16 @@ reports the yes answers its person alone: it connects nothing and tells Coach no
 time. KIFF tells a yes for a day. Where no taf came of it by then, the yes is spent (`YES_TOLD_MS`): Coach asks again with a
 new draft, and a later word of the old one makes nothing.
 
+**The apps that such a card names** are connected as the taf's key is claimed (`claimTafDraft` with `connect`): kiff/agents asks
+planque with that key, and planque connects what KIFF says was approved. No taf is made before all of them are connected:
+
+- **One that failed, or that couldn't be read,** is asked for again with KIFF's next word of the same yes, a minute later. Past
+  the first hour (`HANDOVER_FIRST_HOUR_MS`) the next failing try is the last: Coach is told which app it is and that this yes is
+  spent, and asks again with a new draft.
+- **One that isn't as its card said any more, or a yes that connects none,** goes back to Coach at once: only a new approval helps.
+
+A yes that made nothing leaves its name in the list for its Discard, since its key may be claimed by then.
+
 ## Alerts while tafs is closed
 
 KIFF tells tafs cloud when a call is held, and tafs cloud tells the account's phones
