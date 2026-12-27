@@ -74,7 +74,7 @@ export async function checkStep(token: string | undefined, step: KIFFDeletionSte
 export interface StepWanted { audience: string; issuer: string; keys: Keys; now: Date }
 
 /** A step of KIFF's of one type, signed for this account and server and a minute at most: its claims. */
-export async function checkSigned(token: string | undefined, type: string, tenant: string, want: StepWanted): Promise<{ jti: string; step?: unknown; agent?: unknown }> {
+export async function checkSigned(token: string | undefined, type: string, tenant: string, want: StepWanted): Promise<{ jti: string; step?: unknown; agent?: unknown; draft?: unknown }> {
   const bad = (why: string) => new DeletionStepError(401, "bad_step", why);
   const parts = (token ?? "").trim().split(".");
   if (parts.length !== 3) throw bad("no signed step from KIFF");
@@ -86,7 +86,7 @@ export async function checkSigned(token: string | undefined, type: string, tenan
     ok = verifySignature(null, Buffer.from(`${h64}.${c64}`), await want.keys(header.kid), Buffer.from(s64, "base64url"));
   } catch { ok = false; }
   if (!ok) throw bad("the step's signature does not verify with a key KIFF publishes");
-  const c = decode(c64) as { iss?: unknown; aud?: unknown; iat?: unknown; exp?: unknown; jti?: unknown; tenant?: unknown; step?: unknown; agent?: unknown } | undefined;
+  const c = decode(c64) as { iss?: unknown; aud?: unknown; iat?: unknown; exp?: unknown; jti?: unknown; tenant?: unknown; step?: unknown; agent?: unknown; draft?: unknown } | undefined;
   if (!c || typeof c.iat !== "number" || typeof c.exp !== "number" || typeof c.jti !== "string" || !c.jti) throw bad("not a signed step from KIFF");
   if (c.iss !== want.issuer) throw bad("the step is not from KIFF");
   if (c.aud !== want.audience) throw bad("the step is for another server");
@@ -94,7 +94,7 @@ export async function checkSigned(token: string | undefined, type: string, tenan
   const iat = c.iat * 1000, exp = c.exp * 1000, t = want.now.getTime();
   if (exp < iat || exp - iat > LIFETIME_MS || iat > t + TOLERANCE_MS) throw bad("the step's lifetime is not one this server accepts");
   if (t >= exp + TOLERANCE_MS) throw bad("the step has expired");
-  return { jti: c.jti, step: c.step, agent: c.agent };
+  return { jti: c.jti, step: c.step, agent: c.agent, draft: c.draft };
 }
 
 function decode(part: string): unknown {

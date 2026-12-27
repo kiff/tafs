@@ -17415,6 +17415,96 @@ describe("a halt has one keeper", () => {
   });
 });
 
+// Invariant: KIFF's word of a yes is taken only as KIFF signed it, for that account and that draft, and says nothing by itself:
+//            what was approved is read back from KIFF with it
+// Category: authority
+// Attack: a word nobody signed, or signed for another account, draft, server or act, has a taf made; one told twice makes two
+// Refused: 401 with nothing read; a taf that's made already is answered as taken; what can't be read is told again
+describe("KIFF's word that a person approved a draft", () => {
+  const SELF = "https://tafs.test", ISSUER = "https://kiff.test";
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const signed = (w: World, claims: Record<string, unknown> = {}, typ = "kiff-approved-step+jwt", key = privateKey) => {
+    const enc = (v: unknown) => Buffer.from(JSON.stringify(v)).toString("base64url");
+    const iat = Math.floor(w.now.getTime() / 1000);
+    const t = `${enc({ alg: "Ed25519", typ, kid: "k1" })}.${enc({ iss: ISSUER, aud: `${SELF}/v1/kiff-yes`, iat, exp: iat + 60, jti: "j1", tenant: "t_acme", draft: "drf_new", ...claims })}`;
+    return `${t}.${sign(null, Buffer.from(t), key).toString("base64url")}`;
+  };
+  const APPROVED = { id: "drf_new", agent_id: "new", status: "confirmed", version: "1", rules_digest: "sha256:aa", confirmed_by: "u_ana", confirmed_at: "2026-10-29T09:59:00Z", retires: [] };
+  /** KIFF's server tells of a yes; the draft read back is KIFF's own, `answer` in its place, or nothing where KIFF is down. */
+  const told = async (w: World, o: { token?: string; answer?: Response; method?: string; body?: string; self?: string | null } = {}) => {
+    const token = o.token ?? signed(w), reads: string[] = [];
+    const inner = depsOf(w).fetch!;
+    const deps: Deps = { ...depsOf(w), publicURL: o.self === null ? undefined : SELF, kiffBase: ISSUER, permitKeys: async () => publicKey,
+      fetch: (async (url: string, init?: RequestInit) => {
+        const u = new URL(String(url));
+        if (!u.pathname.startsWith("/v1/approved-steps/")) return inner(url as never, init);
+        reads.push(`${init?.method} ${u.pathname} ${new Headers(init?.headers).get("authorization") === `Bearer ${token}`}`);
+        return o.answer ?? new Response(JSON.stringify(APPROVED), { status: 200 });
+      }) as typeof fetch };
+    const r = await handle({ rawPath: "/v1/kiff-yes", requestContext: { http: { method: o.method ?? "POST" } },
+      headers: { Authorization: `Bearer ${token}` }, body: o.body ?? JSON.stringify({ tenant: "t_acme", draft: "drf_new" }) }, deps);
+    return { status: r.statusCode, body: JSON.parse(r.body), reads };
+  };
+  const READ = ["GET /v1/approved-steps/t_acme true"];
+  const answered = (status: number, body: unknown = {}) => new Response(JSON.stringify(body), { status });
+
+  it("is read back once, with KIFF's own step, and taken where nothing here waits for it", async () => {
+    const w = world(), before = w.tafs.held.size;
+    const r = await told(w);
+    expect([r.status, r.body, r.reads]).toEqual([200, { done: true, made: false }, READ]);
+    expect(w.tafs.held.size).toBe(before);
+  });
+
+  it("makes no second taf where that one is made, however often it's told", async () => {
+    const w = world(), before = w.tafs.held.size;
+    for (let i = 0; i < 2; i++) {
+      const r = await told(w, { answer: answered(200, { ...APPROVED, agent_id: "rae" }) });
+      expect([r.status, r.body]).toEqual([200, { done: true, made: false }]);
+    }
+    expect(w.tafs.held.size).toBe(before);
+  });
+
+  it("reads nothing for a step that isn't KIFF's, for that account, that draft, this server and this act", async () => {
+    const w = world(), iat = Math.floor(w.now.getTime() / 1000);
+    for (const token of [
+      signed(w, { tenant: "t_other" }), signed(w, { draft: "drf_other" }), signed(w, { draft: undefined }), signed(w, { aud: `${SELF}/v1/kiff-halt` }),
+      signed(w, { iss: "https://elsewhere.test" }), signed(w, { iat: iat - 3600, exp: iat - 3540 }), signed(w, { exp: iat + 3600 }),
+      signed(w, {}, "kiff-resume-step+jwt"), signed(w, {}, undefined, generateKeyPairSync("ed25519").privateKey), "nonsense",
+    ]) {
+      const r = await told(w, { token });
+      expect([r.status, r.body.code, r.reads]).toEqual([401, "bad_step", []]);
+    }
+  });
+
+  it("is told again while KIFF can't be read, or hasn't the draft in force yet", async () => {
+    const w = world();
+    for (const answer of [answered(503), answered(200, {}), answered(200, { ...APPROVED, id: "drf_other" }), answered(200, { ...APPROVED, status: "" }),
+      answered(200, { ...APPROVED, status: "draft" }), answered(200, { ...APPROVED, status: "confirming" })]) {
+      const r = await told(w, { answer });
+      expect([r.status, r.body.code, r.reads]).toEqual([503, "yes_unread", READ]);
+    }
+  });
+
+  it("is taken where KIFF has no such draft any more, or it was dropped, and makes nothing", async () => {
+    const w = world(), before = w.tafs.held.size;
+    for (const answer of [answered(404, { code: "no_draft" }), ...["discarded", "failed", "expired"].map((status) => answered(200, { ...APPROVED, status }))]) {
+      const r = await told(w, { answer });
+      expect([r.status, r.body]).toEqual([200, { done: true, made: false }]);
+    }
+    expect(w.tafs.held.size).toBe(before);
+  });
+
+  it("asks for an account and a draft, takes no other method, and stands off where this server has no address of its own", async () => {
+    const w = world();
+    expect((await told(w, { body: "{" })).status).toBe(400);
+    expect((await told(w, { body: JSON.stringify({ tenant: "t_acme" }) })).status).toBe(400);
+    expect((await told(w, { body: JSON.stringify({ draft: "drf_new" }) })).status).toBe(400);
+    expect((await told(w, { method: "GET" })).status).toBe(404);
+    const off = await told(w, { self: null });
+    expect([off.status, off.body.code, off.reads]).toEqual([503, "yes_off", []]);
+  });
+});
+
 // An account deleted from KIFF's dashboard: KIFF's server halts it at once, resumes it on a restore inside the
 // window, and erases it once the window has ended, each step with its own permit and KIFF's state read back.
 describe("an account deleted from KIFF's dashboard", () => {

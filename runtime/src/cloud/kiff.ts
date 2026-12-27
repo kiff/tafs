@@ -599,6 +599,25 @@ export async function haltByStep(step: string, tenant: string, doFetch: Fetch = 
   return halt(await ask<Partial<KIFFHalt>>(step, "GET", `/v1/resume-steps/${encodeURIComponent(tenant)}`, undefined, doFetch, base));
 }
 
+/** An approved draft as KIFF says it to its own step's holder: what was approved by its version and digest, never its words. */
+export interface ApprovedDraft { status: string; agent: string; version: string; digest: string; by: string; at?: string; retires: string[] }
+
+/**
+ * The draft that KIFF's signed step is about, read with the step itself (`GET /v1/approved-steps/{tenant}`, ./approvedstep.ts).
+ * Undefined where KIFF has no such draft. Anything else that isn't the draft throws, and then nothing is done.
+ */
+export async function approvedByStep(step: string, tenant: string, draft: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<ApprovedDraft | undefined> {
+  let d: Record<string, unknown>;
+  try { d = await ask<Record<string, unknown>>(step, "GET", `/v1/approved-steps/${encodeURIComponent(tenant)}`, undefined, doFetch, base); } catch (err) {
+    if (err instanceof KIFFError && err.status === 404) return undefined;
+    throw err;
+  }
+  const s = (k: string) => (typeof d[k] === "string" ? (d[k] as string) : "");
+  if (d.id !== draft || !s("status") || !s("agent_id")) throw new KIFFError(502, "KIFF's answer on the approved draft isn't readable");
+  return { status: s("status"), agent: s("agent_id"), version: s("version"), digest: s("rules_digest"), by: s("confirmed_by"), ...(s("confirmed_at") ? { at: s("confirmed_at") } : {}),
+    retires: Array.isArray(d.retires) ? d.retires.filter((x): x is string => typeof x === "string") : [] };
+}
+
 /** KIFF's answer to a payment's report: when it was first reported, the taf's agent, and the halt it set. */
 export interface KIFFReport { trace_id: string; agent: string; reported_at: string; halt: KIFFHalt }
 

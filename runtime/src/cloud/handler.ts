@@ -21,7 +21,7 @@ import { type BalanceView, balanceView, type CreditRun, CreditsError, runCredits
 import { type AgentDefinition, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState, servedSwitch, waitsForDraft } from "./agents.js";
 import { withoutRows } from "./notice-rows.js";
 import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
-import { onlyMember, actionsInForce, activeCards, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, nameAgent, type DraftRead } from "./kiff.js";
+import { onlyMember, actionsInForce, activeCards, approvedByStep, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, nameAgent, type DraftRead } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { alertTarget, changeNotification, MEMBER_JOINED, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
@@ -90,6 +90,7 @@ import { BuyingRefusal, documentsPlaceUnsigned, keepProfile, profileOf, readProf
 import { COACH_CARDS, COACH_LINES, coachCardHeld, coachCardsDraft, coachCardsOffered, coachConnect, coachOffers, coachToolsPlan, OP_ARG, coachToolsStep, type CoachCall, type CoachStore, freshNotes, GO_ON, keys as coachKeys, newRef, PAGE_TOOLS, parseNote, refTenant, Rich, serveMCP, type Task, TASK_KEPT_MS, type ToolAnswer, ToolRefusal, coachFirstConsent, coachListed, coachStoppedFor, type GatewayConnection } from "./coach.js";
 import { answerContent, askApp, CONTINUE_SAID, currentDrive, DRIVE_TOOLS, DRIVE_WAIT_GRANT, driveWait, driveKeys, driveWaitKey, DriveError, drivePaused, type DriveRecap, driveRecaps, DriveRefusal, driveSteps, driveStream, type DriveTool, endDrive, endSaid, endWhyOf, END_WORDS, pauseDrive, putResult, resumeDrive, startDrive } from "./drive.js";
 import { type Keys as PermitKeys, publishedKeys } from "./permit.js";
+import { checkApprovedStep } from "./approvedstep.js";
 import { checkResumeStep } from "./haltstep.js";
 import { settleHalt } from "./settlehalt.js";
 import { checkStep, allowed as deletionStepAllowed, DeletionStepError, type DeletionHalts, readState as deletionStateOf, stepOf as deletionStepOf } from "./kiffdeletion.js";
@@ -982,6 +983,11 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
       if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
       return await kiffHaltRoute(event, deps);
     }
+    // A person approved a draft: KIFF's server alone, with its signed step (approvedstep.ts).
+    if (event.rawPath === "/v1/kiff-yes") {
+      if (event.requestContext.http.method.toUpperCase() !== "POST") throw new HTTPError(404, "not found");
+      return await kiffYesRoute(event, deps);
+    }
     if (isDoorPath(event.rawPath)) return await doorWebhook(event, deps);
     // A door from another application: its key is the check, never a sign-in (doors/api.ts).
     if (isAPIDoorPath(event.rawPath)) return await apiDoorRoute(event, deps);
@@ -1002,7 +1008,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 const ROUTE_WORDS = new Set(("v1 actions account ai alerts answer apps archive archived attachments calls chats coach components connect continue conversation drive " +
   "activity api decline delete deletions deliveries doors door email whatsapp ended estimate events follow-ups halt holds home improve install jobs keys kiff knob knocks live mcp " +
   "logos gallery recipes memory messages time-zones pause push requests results resume run runs send setup steer stop stream switch switching tafs trial trials try " +
-  "unarchive usage versions work webhooks app words test record cases receipts brief decisions later files download ready planque pictures hands kiff-halt kiff-deletion erase voice redeem session check end consent " +
+  "unarchive usage versions work webhooks app words test record cases receipts brief decisions later files download ready planque pictures hands kiff-halt kiff-yes kiff-deletion erase voice redeem session check end consent " +
   "again ai-consent allow approval asks available balance brand business buying calendar call check-call choices chromes claim coach-waiting connections credits credits.csv " +
   "data-export days discard disconnect-check drafts export gpc grants handling held-sign-in hosted inbox items leave log logo me missions needs-you notice page-consent phone " +
   "places preview promise removal replies report sections set-aside setting-up sheet sign-in skip subscriptions suggestions time-zone turns upgrade-seen watch welcome").split(" "));
@@ -2434,6 +2440,36 @@ async function kiffHaltRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> 
     if (err instanceof DeletionStepError) return json(err.status, { error: err.message, code: err.code });
     console.log(JSON.stringify({ event: "kiff_halt_failed", kind: errorKind(err) }));
     return json(503, { error: "the halt couldn't be read or lifted; send it again", code: "halt_unread" });
+  }
+}
+
+/**
+ * POST /v1/kiff-yes {tenant, draft}: KIFF's word that a person approved that draft, by a yes it verified (approvedstep.ts). What
+ * was approved is read back from KIFF with the step itself. A 2xx says that it's taken, also where nothing here waits for it: a
+ * taf that's made already, or a draft that KIFF dropped. Anything not read, or not in force yet, is a 503, and KIFF sends it again.
+ */
+async function kiffYesRoute(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
+  // The audience is this server's set address only, never the Host header the caller sends.
+  const self = deps.publicURL;
+  if (!self) throw new HTTPError(503, "a yes isn't taken here", { code: "yes_off" });
+  let body: Record<string, unknown>;
+  try { body = JSON.parse(rawBody(event) || "{}") as Record<string, unknown>; } catch { throw new HTTPError(400, "the body is not JSON"); }
+  const tenant = typeof body?.tenant === "string" ? body.tenant : "", draft = typeof body?.draft === "string" ? body.draft : "";
+  if (!tenant || !draft) throw new HTTPError(400, "send the account and the draft: {tenant, draft}");
+  const issuer = deps.kiffBase ?? KIFF_API;
+  kiffPermitKeys ??= publishedKeys(`${issuer}/.well-known/kiff-permit-keys.json`, deps.fetch);
+  const token = bearer(event);
+  try {
+    const { id } = await checkApprovedStep(token, tenant, draft, { audience: `${self}/v1/kiff-yes`, issuer, keys: deps.permitKeys ?? kiffPermitKeys, now: deps.now?.() ?? new Date() });
+    const approved = await approvedByStep(token, tenant, draft, deps.fetch, deps.kiffBase);
+    const gone = !approved || dropped(approved.status);
+    if (!gone && !issued(approved.status)) throw new KIFFError(503, "the draft's Cards aren't in force yet");
+    console.log(JSON.stringify({ event: "kiff_yes", made: false, gone, signed: id }));
+    return json(200, { done: true, made: false });
+  } catch (err) {
+    if (err instanceof DeletionStepError) return json(err.status, { error: err.message, code: err.code });
+    console.log(JSON.stringify({ event: "kiff_yes_failed", kind: errorKind(err) }));
+    return json(503, { error: "what was approved couldn't be read; send it again", code: "yes_unread" });
   }
 }
 

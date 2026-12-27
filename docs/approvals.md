@@ -501,6 +501,11 @@ now**. One that couldn't be shown has its line and **OK**.
    "Done within the Card", the same as KIFF's own trail on its receipt (Android:
    `KiffMapping.record`).
 
+A draft's yes is told by KIFF's server too, with every app closed (`POST /v1/kiff-yes`, `approvedstep.ts`). The word is a
+signed step for one account and one draft, and orders nothing: tafs cloud reads back from KIFF what was approved. It's
+answered as taken where nothing waits for it here, as for a taf that's made already. One that couldn't be read, or whose
+Cards aren't in force yet, comes again from KIFF.
+
 ## Alerts while tafs is closed
 
 KIFF tells tafs cloud when a call is held, and tafs cloud tells the account's phones
