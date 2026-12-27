@@ -249,9 +249,11 @@ private fun TrialStartSheet(version: Version, tafId: String, state: AppState, ac
     val shown = draft
     if (cardless != null) {
       state.trialErrors[tafId]?.let { Text(it, style = scaled(13, color = Theme.no)) }
-    } else if (shown?.cards != null) {
+    } else if (shown?.drawable == true) {
       Eyebrow(Words.Card.itsCard)
       DraftCardsView(shown)
+    } else if (shown != null && shown.cards != null) {
+      Text(Words.Coach.cardOtherDevice, style = scaled(13, color = Theme.no))
     } else if (loaded) {
       Text(state.trialErrors[tafId] ?: Words.Version.trialCardUnreadable, style = scaled(13, color = Theme.no))
     } else {
@@ -276,7 +278,7 @@ private fun TrialStartSheet(version: Version, tafId: String, state: AppState, ac
         }
       },
       Modifier.fillMaxWidth(),
-      enabled = (cardless != null || draft?.cards != null) && !busy,
+      enabled = (cardless != null || draft?.drawable == true) && !busy,
     )
     OutlineButton(Words.Common.cancel, onClose, Modifier.fillMaxWidth(), color = Theme.soft)
   }
@@ -361,7 +363,7 @@ fun TrialScreen(tafId: String, state: AppState, actions: VersionActions, tafActi
         cardRead = true
       }
     }
-    val shown = installCard?.takeIf { it.cards != null }
+    val shown = installCard?.takeIf { it.drawable }
     DriveAlert(
       onDismissRequest = { confirmInstall = false },
       title = { Text(Words.Version.installTitle(trial.n.toString())) },
@@ -374,6 +376,7 @@ fun TrialScreen(tafId: String, state: AppState, actions: VersionActions, tafActi
                 Eyebrow(Words.Card.itsCard)
                 DraftCardsView(shown)
               }
+              installCard?.cards != null -> Text(Words.Coach.cardOtherDevice, style = scaled(13, color = Theme.no))
               cardRead -> Text(Words.Version.trialCardUnreadable, style = scaled(13, color = Theme.no))
               else -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = Theme.amber)
             }
@@ -467,17 +470,20 @@ fun VersionCardSheet(
       ) {
         Text(version.note?.let { Words.Version.numberNote(version.n.toString(), it) } ?: Words.Version.number(version.n.toString()), style = scaled(17, FontWeight.SemiBold, Theme.ink))
         val shown = draft
-        if (shown?.cards != null) {
+        if (shown?.drawable == true) {
           DraftCardsView(shown)
           Text(VersionWords.cardNote(shown.retires?.isNotEmpty() == true), style = scaled(12, color = Theme.soft))
           // What its check will read once installed, when that moves onto a new connection: tafs cloud's words, before the confirmation.
           state.movedCheck(tafId, version.n)?.let { Text(it.words, style = scaled(13, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag("check-moved")) }
+        } else if (shown?.cards != null) {
+          // Read, and nothing in it to read: no yes is given over a blank sheet.
+          Text(Words.Coach.cardOtherDevice, style = scaled(13, color = Theme.no))
         } else if (loaded) {
           Text(state.versionErrors[tafId] ?: Words.Version.cardUnreadable, style = scaled(13, color = Theme.no))
         } else {
           CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = Theme.amber)
         }
-        val readable = draft?.cards != null
+        val readable = draft?.drawable == true
         ApprovalGate { OutlineButton(Words.Version.installThis, { onInstall(draft?.version) }, Modifier.fillMaxWidth(), enabled = readable) }
       }
     }

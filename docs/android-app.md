@@ -1572,6 +1572,11 @@ and the owner never reads less than they sign (`draftCardsShown`). A Card the dr
 iPhone and iPad follow). What a version takes away and what stays as before are KIFF's own lines among the others
 ("No longer: …", "As before: …"): the app draws no Card of its own as removed, and never strikes a line through, since
 a read that stays would read as gone (Android 207; `CardLinesDrawnTest`).
+So a version that takes a Card away and of whose lines not one was read (`AgentDraft.takesAwayUnsaid`) is refused
+where the draft is read (`KiffClient`), in Coach's chat and in Versions alike: "This needs a newer tafs. Open it on another device, or update
+the app." Which lines doesn't matter: KIFF never serves a change it can't say whole, and one that moves a sum retires a Card
+and says it by its new lines. A sheet that would draw nothing (`drawsNothing`: no Card with a line, no line served) gives no
+yes either, the try's, the Install question's and Versions' alike (`drawable`; `VersionTakesAwayTest`).
 
 **An app's event** (`kind: app_event`) waits for the owner while its `approval` is `needed`:
 Approve opens its filters, as tafs cloud gives them, and **Approve with your fingerprint**

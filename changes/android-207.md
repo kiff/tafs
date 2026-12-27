@@ -2,3 +2,4 @@
 - Android: after a try, Install shows the Card its yes signs, and signs that version alone; one that changed since is shown again first.
 - Android: a computer's request shows what its taf is for wherever the card signs it, and has no Approve where that can't be shown, a taf with no app's included.
 - Android: a version that takes a Card away says what goes and what stays in KIFF's own words, and no longer strikes through a read that stays, with "Your taf can't do this any more" under it.
+- Android: a version that takes a Card away, of whose lines the phone could read none, or whose sheet would draw nothing, takes no yes here, and says to open it on another device or update the app.

@@ -658,6 +658,8 @@ class KiffClient(
    */
   private fun worded(draft: AgentDraft): AgentDraft {
     if (!draft.signed && draft.opensUnworded) throw bot.tafs.app.model.OwnWords(Words.Approval.cardWordsMissing)
+    // A version that takes something away and doesn't say so: nothing here says what goes, so it needs a newer app, or another device.
+    if (!draft.signed && draft.takesAwayUnsaid) throw bot.tafs.app.model.OwnWords(Words.Coach.cardOtherDevice)
     return draft
   }
 
