@@ -1301,6 +1301,7 @@ test("a step names a search as the read gives it, or without saying that it's on
     ["Look", "/find", mark("/find"), true],
     ["Look", "/find", { ...mark("/find"), search: false }, false],
     ["Look", "/find", { method: "get", action: "https://shop.example/find", search: true }, false],
+    ["Look", "/find", { ...mark("/find"), search: true, id: "s1" }, false],
     ["Ask", "/ask", mark("/ask"), true],
     ["Ask", "/ask", { ...mark("/ask"), search: true }, false],
   ]) {
