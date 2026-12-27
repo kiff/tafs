@@ -210,6 +210,7 @@ export const az: Partial<Words> = {
   approval_no_not_kept: "\"Xeyr\" cavabınız hələ saxlanılmayıb, ona görə də bu hələ təsdiq edilə bilər. Bir az sonra yenidən cəhd edin.",
   approval_said_no: "Buna \"xeyr\" dediniz, ona görə də artıq təsdiq edilə bilməz. Coach-dan yenisini istəyin.",
   approval_not_waiting: "Bu artıq cavab gözləmir. Vəziyyətini görmək üçün çatı yenidən oxuyun.",
+  version_decline_in_use: "Bu versiya artıq istifadədədir, ona görə də rədd edilə bilməz. Onu dayandırmaq üçün taf-ı fasilə verin və ya əvvəlki versiyaya qayıdın.",
   approval_answer_failed: (why?: string) => why ? `Təsdiq edin · keçmədi: ${why}` : "Təsdiq edin · keçmədi",
   approval_reason_connect: (vendor: string, taf: string) => `${vendor}-u ${taf}-a qoşun`,
   approval_reason_card: (taf: string) => `${taf}-a öz Card-ını verin`,

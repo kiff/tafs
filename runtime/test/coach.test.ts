@@ -727,6 +727,27 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(await w.tool("taf_results", { taf: RAE, places: ["sms"] })).toMatchObject({ isError: true });
   });
 
+  it("taf_dial's declines is a no in words: the same act as Decline, and one with a Card at KIFF is declined on its card", async () => {
+    const w = world();
+    w.agents.versions.set(`${T}|${RAE}`, [
+      { n: 1, note: "As set up", by: "setup", created: "2026-10-18T09:00:00Z", digest: "d1", live: true },
+      { n: 2, note: "Every hour", by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false },
+      { n: 3, note: "With a refund tool", by: "setup", created: "2026-10-21T09:00:00Z", digest: "d3", live: false, draft: "drf_v3" },
+    ] as never);
+    // A no needs no wakes; anything else still does.
+    expect(await w.tool("taf_dial", { taf: RAE })).toMatchObject({ isError: true, text: expect.stringContaining("wakes is every trigger") });
+    expect(await w.tool("taf_dial", { taf: RAE, declines: "2" })).toMatchObject({ isError: true, text: expect.stringContaining("declines is the number") });
+    // Version 3 has a Card waiting at KIFF, which Coach has no session to withdraw: its card's Decline ends it.
+    expect(await w.tool("taf_dial", { taf: RAE, declines: 3 })).toMatchObject({ isError: true, text: expect.stringContaining("show its card, whose Decline ends it") });
+    const no = (await w.tool("taf_dial", { taf: RAE, declines: 2 })).json as { declined: number[]; still_waits?: number; next?: string };
+    expect(no.declined).toEqual([2]);
+    expect(no.still_waits).toBe(3);
+    // What Coach reads of the taf says it, and its install answers that nothing of it is installed.
+    const state = (await w.tool("tafs_state", {})).json as { tafs: Array<{ id: string; versions?: Array<{ n: number; declined?: string }> }> };
+    expect(state.tafs.find((t) => t.id === RAE)?.versions?.find((v) => v.n === 2)?.declined).toContain("the owner said no to it");
+    expect((await w.tool("version_install", { taf: RAE, n: 2 })).json).toMatchObject({ declined: true, installed: false });
+  });
+
   it("taf_dial drafts the dial as the taf's next version, checked like a tap, and runs nothing", async () => {
     const w = world();
     w.agents.versions.set(`${T}|${RAE}`, []);

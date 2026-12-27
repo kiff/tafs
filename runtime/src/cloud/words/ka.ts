@@ -209,6 +209,7 @@ export const ka: Partial<Words> = {
   approval_no_not_kept: "თქვენი „არა“ ჯერ არ არის შენახული, ამიტომ ეს ჯერ კიდევ შეიძლება დამტკიცდეს. სცადეთ ხელახლა ცოტა ხანში.",
   approval_said_no: "ამაზე „არა“ თქვით, ამიტომ მისი დამტკიცება აღარ შეიძლება. სთხოვეთ Coach-ს ახალი.",
   approval_not_waiting: "ეს აღარ ელოდება პასუხს. წაიკითხეთ საუბარი ხელახლა, რომ ნახოთ, სად დგას.",
+  version_decline_in_use: "ეს ვერსია უკვე გამოიყენება, ამიტომ მისი უარყოფა შეუძლებელია. მის შესაჩერებლად შეაჩერეთ taf ან დაბრუნდით წინა ვერსიაზე.",
   approval_answer_failed: (why?: string) => why ? `დამტკიცება · ვერ შესრულდა: ${why}` : "დამტკიცება · ვერ შესრულდა",
   approval_reason_connect: (vendor: string, taf: string) => `დააკავშირეთ ${vendor} ${taf}-თან`,
   approval_reason_card: (taf: string) => `მიეცით ${taf}-ს თავისი Card`,

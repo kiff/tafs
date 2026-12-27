@@ -1,0 +1,8 @@
+{
+  "about": "GET /v1/tafs/{id}/knob?version=n of a declined version: it says so, and offers nothing to install. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "version": 2,
+    "declined": true,
+    "words": "Declined"
+  }
+}

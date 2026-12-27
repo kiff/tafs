@@ -335,6 +335,7 @@ export const nl: Words = {
   approval_no_not_kept: "Je nee is nog niet bewaard, dus dit kan nog worden goedgekeurd. Probeer het zo opnieuw.",
   approval_said_no: "Je hebt hier nee op gezegd, dus het kan niet meer worden goedgekeurd. Vraag Coach om een nieuwe.",
   approval_not_waiting: "Hier wordt geen antwoord meer verwacht. Lees de chat opnieuw om te zien hoe het ervoor staat.",
+  version_decline_in_use: "Deze versie is al in gebruik, dus je kunt hem niet afwijzen. Pauzeer het taf of ga terug naar een eerdere versie om hem te stoppen.",
   approval_answer_failed: (why?: string) => why ? `Goedkeuren · het is niet gelukt: ${why}` : `Goedkeuren · het is niet gelukt`,
   approval_reason_connect: (vendor: string, taf: string) => `${vendor} koppelen aan ${taf}`,
   approval_reason_card: (taf: string) => `${taf} zijn Card geven`,

@@ -48,7 +48,8 @@ When the owner says where a made taf's result should land, opens a delivery note
      nothing is handed.
   5. Draft it with taf_dial (results carries every place; the rest stays as
      it is), and show the knob. Its yes is on that card, and installs it: it's
-     one ask, and you call nothing more.
+     one ask, and you call nothing more. Its Decline ends it; a no they say
+     to you is taf_dial with taf and declines alone.
   When the owner opens you from a delivery that wasn't made ("<taf> didn't
   deliver to <place>"): read the taf's last request (taf_run) for why; when
   the place's argument no longer fits (a sheet or page renamed), read the

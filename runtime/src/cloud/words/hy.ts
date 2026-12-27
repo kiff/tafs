@@ -210,6 +210,7 @@ export const hy: Partial<Words> = {
   approval_no_not_kept: "Ձեր «ոչ»-ը դեռ պահված չէ, ուստի սա դեռ կարող է հաստատվել։ Փորձեք նորից մի փոքր ուշ։",
   approval_said_no: "Դուք «ոչ» ասացիք սրան, ուստի այն այլևս չի կարող հաստատվել։ Խնդրեք Coach-ից նորը։",
   approval_not_waiting: "Սա այլևս պատասխանի չի սպասում։ Կարդացեք զրույցը նորից՝ տեսնելու, թե որտեղ է այն։",
+  version_decline_in_use: "Այս տարբերակն արդեն օգտագործվում է, ուստի այն չի կարող մերժվել։ Այն դադարեցնելու համար դադարեցրեք taf-ը կամ վերադարձեք ավելի վաղ տարբերակին։",
   approval_answer_failed: (why?: string) => why ? `Հաստատել · այն չանցավ. ${why}` : "Հաստատել · այն չանցավ",
   approval_reason_connect: (vendor: string, taf: string) => `Միացրեք ${vendor}-ը ${taf}-ին`,
   approval_reason_card: (taf: string) => `Տվեք ${taf}-ին իր Card-ը`,
