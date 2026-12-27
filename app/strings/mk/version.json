@@ -3,6 +3,7 @@
   "version.brings_new_card": "носи нов Card",
   "version.cant_any_more": "Твојот taf повеќе не може да го прави ова.",
   "version.cant_go_live": "Верзијата {n} сега не може да стане активна. {why}",
+  "version.card_comes_next": "Card на оваа верзија доаѓа потоа, со тоа што го дозволува, за посебно одобрување.",
   "version.card_not_read": "Card на оваа верзија не можеше да се прочита. {why}",
   "version.card_note.issues": "Додека се префрла, твојот taf не работи. Потврдата еднаш ги издава овие Card во KIFF, па оваа верзија станува активна.",
   "version.card_note.issues_biometry": "Додека се префрла, твојот taf не работи. Потврдата со {biometry} еднаш ги издава овие Card во KIFF, па оваа верзија станува активна.",

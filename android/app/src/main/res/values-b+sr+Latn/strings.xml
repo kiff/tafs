@@ -3455,6 +3455,7 @@
     <string name="version_brings_new_card">donosi novi Card</string>
     <string name="version_cant_any_more">Vaš taf ovo više ne može.</string>
     <string name="version_cant_go_live">Verzija %1$s sada ne može u rad. %2$s</string>
+    <string name="version_card_comes_next">Card ove verzije dolazi zatim, sa onim što dozvoljava, za posebno odobrenje.</string>
     <string name="version_card_not_read">Card ove verzije nije bilo moguće pročitati. %1$s</string>
     <string name="version_card_note_issues">Dok se prebacuje, vaš taf ne radi. Potvrda jednom izdaje ove Cardove u KIFF-u, zatim ova verzija ide u rad.</string>
     <string name="version_card_note_issues_biometry">Dok se prebacuje, vaš taf ne radi. Potvrda (%1$s) jednom izdaje ove Cardove u KIFF-u, zatim ova verzija ide u rad.</string>

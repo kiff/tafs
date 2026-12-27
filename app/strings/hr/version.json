@@ -3,6 +3,7 @@
   "version.brings_new_card": "donosi novi Card",
   "version.cant_any_more": "Vaš taf ovo više ne može.",
   "version.cant_go_live": "Verzija {n} sada ne može u rad. {why}",
+  "version.card_comes_next": "Card ove verzije dolazi zatim, s onim što dopušta, za zasebno odobrenje.",
   "version.card_not_read": "Card ove verzije nije bilo moguće pročitati. {why}",
   "version.card_note.issues": "Dok se prebacuje, vaš taf ne radi. Potvrda jednom izdaje ove Cardove u KIFF-u, zatim ova verzija ide u rad.",
   "version.card_note.issues_biometry": "Dok se prebacuje, vaš taf ne radi. Potvrda ({biometry}) jednom izdaje ove Cardove u KIFF-u, zatim ova verzija ide u rad.",

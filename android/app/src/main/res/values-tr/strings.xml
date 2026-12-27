@@ -3365,6 +3365,7 @@
     <string name="version_brings_new_card">yeni bir Card getirir</string>
     <string name="version_cant_any_more">Taf\'ınız artık bunu yapamaz.</string>
     <string name="version_cant_go_live">%1$s. sürüm şu an yayına alınamaz. %2$s</string>
+    <string name="version_card_comes_next">Bu sürümün Card\'ı, izin verdikleriyle birlikte ayrı bir onay için ardından gelir.</string>
     <string name="version_card_not_read">Bu sürümün Card\'ı okunamadı. %1$s</string>
     <string name="version_card_note_issues">Geçiş sırasında taf\'ınız çalışmaz. Bir kez onaylamak bu Card\'ları KIFF\'te verir, sonra bu sürüm yayına girer.</string>
     <string name="version_card_note_issues_biometry">Geçiş sırasında taf\'ınız çalışmaz. Bir kez onaylamak (%1$s) bu Card\'ları KIFF\'te verir, sonra bu sürüm yayına girer.</string>

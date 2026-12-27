@@ -240,6 +240,11 @@ What stays two: a phone from before this; a Card that connects an app, since KIF
 a Slack door still to be made, since that's a third request; one whose check moves to another read, since its person is
 shown that read first; and a computer that signs with a passkey of its own.
 
+On the iPhone, the iPad and the App Store's Mac app it's a computer's ask for a version that takes it: the ask's frame asks
+`ready` and draws the draft it names (`askVersionTogether`), and its one Face ID sends the pair (`answerAskTogether`). A
+draft that moved past the version `ready` named, or a switch asked with `redraft`, is answered alone: its ask draws the
+version's note and that its Card comes next for a yes of its own (`version.card_comes_next`), and none of the Card's lines.
+
 **Until this ships:** an approval card whose connection is already connected never repeats
 the connection's text. tafs cloud marks it on Coach's approval component in the conversation
 (`connection: {done: true, words: "GitHub is connected"}`), and the apps draw only

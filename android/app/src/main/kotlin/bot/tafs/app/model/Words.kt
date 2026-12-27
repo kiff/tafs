@@ -3601,6 +3601,7 @@ object Words {
     val bringsNewCard: String get() = Res.s(R.string.version_brings_new_card)
     val cantAnyMore: String get() = Res.s(R.string.version_cant_any_more)
     fun cantGoLive(n: String, why: String): String = Res.s(R.string.version_cant_go_live, n, why)
+    val cardComesNext: String get() = Res.s(R.string.version_card_comes_next)
     fun cardNotRead(why: String): String = Res.s(R.string.version_card_not_read, why)
     object CardNote {
       val issues: String get() = Res.s(R.string.version_card_note_issues)

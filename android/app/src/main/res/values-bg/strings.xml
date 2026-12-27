@@ -3365,6 +3365,7 @@
     <string name="version_brings_new_card">носи нова Card</string>
     <string name="version_cant_any_more">Вашият taf вече не може да прави това.</string>
     <string name="version_cant_go_live">Версия %1$s не може да стане активна сега. %2$s</string>
+    <string name="version_card_comes_next">Card на тази версия идва след това, с това, което позволява, за отделно одобрение.</string>
     <string name="version_card_not_read">Card на тази версия не можа да бъде прочетена. %1$s</string>
     <string name="version_card_note_issues">Докато превключва, вашият taf не работи. Едно потвърждение издава тези Cards в KIFF и после тази версия става активна.</string>
     <string name="version_card_note_issues_biometry">Докато превключва, вашият taf не работи. Едно потвърждение с %1$s издава тези Cards в KIFF и после тази версия става активна.</string>

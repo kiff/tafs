@@ -3,6 +3,7 @@
   "version.brings_new_card": "porta una nuova Card",
   "version.cant_any_more": "Il tuo taf non può più farlo.",
   "version.cant_go_live": "La versione {n} non può diventare attiva ora. {why}",
+  "version.card_comes_next": "La Card di questa versione arriva dopo, con ciò che consente, per un sì a parte.",
   "version.card_not_read": "Impossibile leggere la Card di questa versione. {why}",
   "version.card_note.issues": "Durante il passaggio, il tuo taf non lavora. Una sola conferma emette queste Card in KIFF, poi questa versione diventa attiva.",
   "version.card_note.issues_biometry": "Durante il passaggio, il tuo taf non lavora. Una sola conferma con {biometry} emette queste Card in KIFF, poi questa versione diventa attiva.",

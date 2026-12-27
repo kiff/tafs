@@ -3365,6 +3365,7 @@
     <string name="version_brings_new_card">brengt een nieuwe Card</string>
     <string name="version_cant_any_more">Je taf kan dit niet meer.</string>
     <string name="version_cant_go_live">Versie %1$s kan nu niet live gaan. %2$s</string>
+    <string name="version_card_comes_next">De Card van deze versie komt hierna, met wat ze toestaat, voor een eigen ja.</string>
     <string name="version_card_not_read">Kon de Card van deze versie niet lezen. %1$s</string>
     <string name="version_card_note_issues">Tijdens het overschakelen draait je taf niet. Eén keer bevestigen geeft deze Cards uit in KIFF, daarna gaat deze versie live.</string>
     <string name="version_card_note_issues_biometry">Tijdens het overschakelen draait je taf niet. Eén keer bevestigen met %1$s geeft deze Cards uit in KIFF, daarna gaat deze versie live.</string>

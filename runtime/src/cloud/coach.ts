@@ -993,7 +993,8 @@ async function callOnce(name: unknown, tool: ToolDef | undefined, rawArgs: unkno
 /** A task Coach handed a taf, kept under its ref until its run ends. */
 export interface Task {
   taf: string;
-  run: string;
+  /** Its run. A new taf's first is kept before it's fired and so has none yet: the note that comes under its ref, given to that firing alone, names it. */
+  run?: string;
   /** Coach's run that handed it over, if one was at work: told first. */
   coachRun?: string;
   /** What it was, in a few words, for the line Coach reads. */

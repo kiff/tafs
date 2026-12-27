@@ -3,6 +3,7 @@
   "version.brings_new_card": "brengt een nieuwe Card",
   "version.cant_any_more": "Je taf kan dit niet meer.",
   "version.cant_go_live": "Versie {n} kan nu niet live gaan. {why}",
+  "version.card_comes_next": "De Card van deze versie komt hierna, met wat ze toestaat, voor een eigen ja.",
   "version.card_not_read": "Kon de Card van deze versie niet lezen. {why}",
   "version.card_note.issues": "Tijdens het overschakelen draait je taf niet. Eén keer bevestigen geeft deze Cards uit in KIFF, daarna gaat deze versie live.",
   "version.card_note.issues_biometry": "Tijdens het overschakelen draait je taf niet. Eén keer bevestigen met {biometry} geeft deze Cards uit in KIFF, daarna gaat deze versie live.",

@@ -3455,6 +3455,7 @@
     <string name="version_brings_new_card">ievieš jaunu Card</string>
     <string name="version_cant_any_more">Tavs taf to vairs nevar izdarīt.</string>
     <string name="version_cant_go_live">Versiju %1$s tagad nevar laist darbā. %2$s</string>
+    <string name="version_card_comes_next">Šīs versijas Card sekos pēc tam ar to, ko tā atļauj, atsevišķai piekrišanai.</string>
     <string name="version_card_not_read">Neizdevās nolasīt šīs versijas Card. %1$s</string>
     <string name="version_card_note_issues">Kamēr notiek pārslēgšana, tavs taf nedarbojas. Vienreizējs apstiprinājums izsniedz šīs Card KIFF, pēc tam šī versija tiek laista darbā.</string>
     <string name="version_card_note_issues_biometry">Kamēr notiek pārslēgšana, tavs taf nedarbojas. Vienreiz apstiprinot ar %1$s, šīs Card tiek izsniegtas KIFF, pēc tam šī versija tiek laista darbā.</string>
