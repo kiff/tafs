@@ -185,4 +185,43 @@ class VersionAskOnNeedsYouTest {
     assertFalse(m.approveAsk(m.asks.value.single(), "Adds Stripe"))
     assertNotNull(m.askFrames.value["ask_9"])
   }
+
+  /**
+   * An answer a server took takes its request off Needs you at once, before anything is read again: the read after it may fail, or
+   * still list it, and neither brings its card back with an Approve under it. Once a read leaves it out, it's forgotten.
+   */
+  @Test fun anAnsweredRequestLeavesAtOnceEvenWhenTheNextReadFails() = runTest {
+    val m = model()
+    val asked = ask("ask_10", live4)
+    loadWith(m, 4, 200, """{"together":true,"draft":"dr_4"}""", asked, draft = drawn)
+    transport.answer("POST /v1/tafs/tf_1/versions/4/live", 200)
+    transport.answer(asksRead, 500, """{"error":"down"}""")
+    assertTrue(m.approveAsk(m.asks.value.single(), "Adds Stripe"))
+    assertTrue("gone at once, though the read after it failed", m.asks.value.isEmpty())
+    assertNull(m.askFrames.value["ask_10"])
+    // KIFF still lists it a moment longer: it stays off, and nothing is sent again.
+    loadWith(m, 4, 200, """{"together":true,"draft":"dr_4"}""", asked, draft = drawn)
+    assertTrue(m.asks.value.isEmpty())
+    assertEquals(1, transport.requestsTo("POST /v1/tafs/tf_1/versions/4/live").size)
+    // A read that leaves it out forgets it.
+    transport.answer(asksRead, 200, """{"asks":[]}""")
+    m.loadAsks()
+    loadWith(m, 4, 200, """{"together":true,"draft":"dr_4"}""", asked, draft = drawn)
+    assertEquals(listOf("ask_10"), m.asks.value.map { it.id })
+  }
+
+  /** A Decline a server took leaves the same way. One that didn't go through leaves the request where it was. */
+  @Test fun aDeclineLeavesAtOnceAndOneThatFailedStays() = runTest {
+    val m = model()
+    val asked = ask("ask_11", live4)
+    loadWith(m, 4, 200, """{"together":true,"draft":"dr_4"}""", asked, draft = drawn)
+    transport.answer("POST /v1/me/asks/ask_11/decline", 500, """{"error":"down"}""")
+    assertFalse(m.declineAsk(m.asks.value.single(), "Decline"))
+    assertEquals(listOf("ask_11"), m.asks.value.map { it.id })
+    transport.answer("POST /v1/me/asks/ask_11/decline", 200)
+    transport.answer(asksRead, 500, """{"error":"down"}""")
+    assertTrue(m.declineAsk(m.asks.value.single(), "Decline"))
+    assertTrue(m.asks.value.isEmpty())
+    assertNull(m.askFrames.value["ask_11"])
+  }
 }

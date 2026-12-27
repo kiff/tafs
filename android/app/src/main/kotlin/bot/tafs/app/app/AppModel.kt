@@ -1670,6 +1670,36 @@ class AppModel(
    */
   private val askRefused = MutableStateFlow<Set<String>>(emptySet())
 
+  /**
+   * A computer's requests answered here that a server took, by id: off Needs you at once, and kept off while a read still lists them
+   * (KIFF closes a request a moment after its answer, and a read can fail meanwhile), so an answered card never stands again with
+   * its Approve under it.
+   */
+  private val askAnswered = MutableStateFlow<Set<String>>(emptySet())
+
+  /** [ask] was answered, and a server took it: it leaves the list and its frame now, before anything is drawn again. */
+  private fun answeredAsk(ask: String) {
+    askAnswered.update { it + ask }
+    _asks.update { list -> list.filterNot { it.id == ask } }
+    _askFrames.update { it - ask }
+  }
+
+  /**
+   * Held calls answered here, by KIFF's id, whose decision tafs cloud's brief may still list for a moment: kept off the brief until
+   * a read of it no longer lists them, so an answered card never stands there again with its answers.
+   */
+  private val briefAnswered = MutableStateFlow<Set<String>>(emptySet())
+
+  /** [brief] without the decisions on held calls answered here ([briefAnswered]). */
+  private fun withoutAnswered(brief: bot.tafs.app.kiff.Brief?): bot.tafs.app.kiff.Brief? =
+    brief?.copy(decisions = brief.decisions.filterNot { it.ref.kind == "hold" && it.ref.id in briefAnswered.value })
+
+  /** A held call KIFF took an answer for: its card leaves the brief at once, before anything is drawn again. */
+  private fun answeredOnBrief(kiffId: String) {
+    briefAnswered.update { it + kiffId }
+    _state.update { s -> withoutAnswered(s.brief)?.takeIf { it.drawable }.let { b -> s.copy(brief = b, briefOpen = if (b == null) null else s.briefOpen) } }
+  }
+
   /** Why the last answer to an ask didn't go through, in the app's words; null when it did. */
   private val _askError = MutableStateFlow<String?>(null)
   val askError: StateFlow<String?> = _askError
@@ -6274,14 +6304,18 @@ class AppModel(
       return
     }
     val unchecked = mutableSetOf<String>()
-    val refused = askRefused.value.filterTo(mutableSetOf()) { id -> asks.any { it.id == id } }
-    val frames = asks.filter { it.id !in refused }.mapNotNull { ask -> askFrame(ask, unchecked)?.let { ask.id to it } }.toMap()
+    // One answered here stays off while KIFF still lists it; once a read leaves it out, it's forgotten.
+    val answered = askAnswered.value.filterTo(mutableSetOf()) { id -> asks.any { it.id == id } }
+    val open = asks.filter { it.id !in answered }
+    val refused = askRefused.value.filterTo(mutableSetOf()) { id -> open.any { it.id == id } }
+    val frames = open.filter { it.id !in refused }.mapNotNull { ask -> askFrame(ask, unchecked)?.let { ask.id to it } }.toMap()
     if (generation != accountGeneration) return
+    askAnswered.value = answered
     askRefused.value = refused
-    runCatching { android.util.Log.i(ASKS_LOG, "asks read: ${asks.size} open, ${frames.size} ready") }
+    runCatching { android.util.Log.i(ASKS_LOG, "asks read: ${open.size} open, ${frames.size} ready") }
     _askFrames.value = frames
     _askUnchecked.value = unchecked
-    _asks.value = asks
+    _asks.value = open
     _asksUnread.value = false
   }
 
@@ -6481,7 +6515,7 @@ class AppModel(
       _askError.value = null
       val done = if (_state.value.coachCloudId != null) giveCoachTools(asked = ask)
         else _state.value.coachStart?.let { startCoachTogether(it, asked = ask) } ?: false
-      if (!done) _askError.value = _state.value.coachToolsError ?: Words.Common.notSentUnconfirmed
+      if (!done) _askError.value = _state.value.coachToolsError ?: Words.Common.notSentUnconfirmed else answeredAsk(ask.id)
       loadAsks()
       return done
     }
@@ -6515,6 +6549,7 @@ class AppModel(
       }
       return false
     }
+    answeredAsk(ask.id)
     loadAsks()
     refresh()
     return true
@@ -6537,6 +6572,7 @@ class AppModel(
       Connected.Stopped -> { _askError.value = _state.value.coachNotes[key]; false }
     }
     _state.update { it.copy(coachNotes = it.coachNotes - key) }
+    if (done) answeredAsk(ask.id)
     loadAsks()
     return done
   }
@@ -6552,7 +6588,7 @@ class AppModel(
     _askError.value = null
     val before = _state.value.lastError
     val done = answer(call, Answer.ApproveOnce, ask = ask.id)
-    if (!done) _askError.value = _state.value.lastError?.takeIf { it != before } ?: Words.Common.notSentUnconfirmed
+    if (!done) _askError.value = _state.value.lastError?.takeIf { it != before } ?: Words.Common.notSentUnconfirmed else answeredAsk(ask.id)
     loadAsks()
     return done
   }
@@ -6577,6 +6613,7 @@ class AppModel(
       _askError.value = Words.Common.didntGoThrough(what = reason, why = ErrorWords.of(e))
       return false
     }
+    answeredAsk(ask.id)
     loadAsks()
     return true
   }
@@ -9243,7 +9280,9 @@ class AppModel(
     val read = attempt { cloud.brief(label) }
     // Another account, or another label chosen meanwhile: that read is the one that shows.
     if (generation != accountGeneration || _state.value.briefLabel != label) return
-    val brief = read?.takeIf { it.drawable }
+    // A held call answered here stays off it while tafs cloud still lists it; once a read leaves it out, it's forgotten.
+    read?.let { r -> briefAnswered.update { ids -> ids.filterTo(mutableSetOf()) { id -> r.decisions.any { it.ref.kind == "hold" && it.ref.id == id } } } }
+    val brief = withoutAnswered(read)?.takeIf { it.drawable }
     // With no brief, nothing stays open over it.
     _state.update { it.copy(brief = brief, briefOpen = if (brief == null) null else it.briefOpen) }
   }
@@ -10463,6 +10502,7 @@ class AppModel(
     }
     if (approvedWithCard && kiffId != null) {
       // KIFF holds the answer already: the Record says so, and the paused run goes on.
+      answeredOnBrief(kiffId)
       applyAnswer(call, answer, null)
       goOn(call.tafId, kiffId, backAfter)
       refresh()
@@ -10537,6 +10577,8 @@ class AppModel(
         return false
       }
     }
+    // KIFF took it: its card leaves Your brief now, and the brief is read again with the refresh below.
+    if (kiffId != null) answeredOnBrief(kiffId)
     // Gone from the list meanwhile (a read of KIFF while the prompt was up, or KIFF's own news of the answer, landed first): nothing
     // to apply here. A call KIFF took this answer for still goes on, or its run waits for a continue nobody sends.
     if (_state.value.held.none { it.id == call.id }) {

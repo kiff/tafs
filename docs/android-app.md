@@ -1289,6 +1289,11 @@ line: the phone counts nothing.
 ended), the app says KIFF's reason as before and reads Your brief again at once (`AppModel.answer`, `loadBrief`), so a decision
 tafs cloud no longer lists leaves it now, not at the next full refresh. Any other refusal doesn't read it again.
 
+**A held call answered here.** An answer KIFF took, yes or no, takes that call's decision off Your brief at once, before anything
+is drawn again, and the brief is read again with the refresh after it. tafs cloud's brief can still list it for a moment, so it
+stays off every read that lists it, and is forgotten once a read leaves it out (`AppModel.briefAnswered`, `AnswerKiffTest`). An
+answer that didn't go through leaves the card where it was.
+
 **A held reply, set aside from Needs you.** Its row (`KnockedRow`) shows tafs cloud's Set aside (`reply_set_aside`) under the
 line when Home's door light carries it with the reply's run (`reply_run`); both, or no button. It posts
 `{action: "set_aside"}` to the reply (`TafsCloud.setAsideHeldReply`, no signature: nothing is sent), and Home is read again.
@@ -2719,7 +2724,9 @@ how many are open and how many are ready to draw (a frame was made for them, not
   couldn't be read is drawn the same way: Decline only, and `approveAsk` sends nothing for it. **A yes a server refused**
   (KIFF's or tafs cloud's answer, not a dropped network or a cancelled fingerprint) takes that ask's Approve away: its frame
   is dropped, the reason stands above the list, and later reads of the same open ask draw it with Decline alone
-  (`AppModel.askRefused`). Only a new request brings a yes back (`VersionAskOnNeedsYouTest`). The stored body is what's
+  (`AppModel.askRefused`). Only a new request brings a yes back (`VersionAskOnNeedsYouTest`). **An answer a server took**,
+  Approve or Decline, takes the request off Needs you at once, frame and all, before anything is read again: the read after it
+  may fail, or still list it for a moment, and it stays off until a read leaves it out (`AppModel.askAnswered`). The stored body is what's
   signed, so a frame is drawn only when it asks for nothing more (`Asks.bodyFields`): a confirm names only the drawn draft's
   `version` (no `as` or `hold`), and a switch or going live carries no `stop_blocking`, `redraft` or `check`.
 - **Approve** sends the stored request itself: its body byte for byte, signed with the approval key behind the fingerprint,
