@@ -36,3 +36,9 @@ test("the first page keeps one column, centred, whatever the window's width", ()
   assert.match(welcome, /max-width: 560px/);
   assert.match(welcome, /margin: 0 auto/);
 });
+
+test("in a short window the first page's drawing is smaller, so Continue stands in view", () => {
+  const short = css.match(/@media \(max-height: 760px\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
+  assert.match(short, /\.welcome \.first-run-art \{ max-width: 104px;/);
+  assert.match(short, /\.sign-in\.welcome \{ padding-top: 16px; gap: 10px; \}/);
+});
