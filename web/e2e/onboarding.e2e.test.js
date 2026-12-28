@@ -127,3 +127,18 @@ test("How tafs works from Account, and Back to Account; the cards' Get started g
   assert.deepEqual(problems, []);
   await ctx.close();
 });
+
+test("the welcome holds a middle column on a wide window, as the iPad's, and Continue isn't the whole window across", async () => {
+  const ctx = await browser.newContext({ locale: "en-US", viewport: { width: 1280, height: 800 } });
+  try {
+    const p = await ctx.newPage();
+    await p.goto(`${fake.url}/web/?fake`);
+    await p.waitForSelector("#continue");
+    const box = await p.locator(".sign-in.welcome").boundingBox();
+    assert.ok(box.width <= 560, `the column is ${box.width} wide`);
+    assert.ok(Math.abs(box.x - (1280 - box.width - box.x)) <= 2, "it stands in the middle");
+    assert.ok((await p.locator("#continue").boundingBox()).width <= 560, "Continue keeps to the column");
+  } finally {
+    await ctx.close();
+  }
+});
