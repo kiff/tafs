@@ -59,7 +59,7 @@ export const he: Partial<Words> = {
   approval_look_not_consented: "החיבור הזה ישלח ל-AI תמונות של אתרים, והחשבון שלך לא אישר זאת. יש לאשר זאת בחשבון › הנתונים שלך וה-AI, ואז לאשר שוב.",
   approval_removed_tafs_connection: (app) => `חיבור ה-${app} הזה שייך ל-taf שהוסר, ולכן הוא לא משמש את ה-taf הזה. Coach מחבר את ${app} ל-taf הזה במקומו.`,
   approval_other_tafs_connection: (app) => `ה-Card הזה שייך ל-taf אחר מזה של חיבור ה-${app} הזה. Coach מציג שוב את האישור עם החיבור של ה-taf הזה.`,
-  approval_earlier_connection: (app) => `חיבור ה-${app} הזה התחיל בשיחה קודמת, ולכן הוא לא ממשיך כאן. Coach מבקש שוב את ${app}, בשביל ה-taf הזה.`,
+  approval_earlier_connection: (app) => `חיבור ה-${app} הזה התחיל בשיחה קודמת, ולכן הוא לא ממשיך כאן.`,
   approval_cards_not_issued: (why) => `KIFF לא הנפיק את ה-Cards של ה-taf: ${why}`,
   approval_connected_card_next: (vendor) => `${vendor} מחובר. הבא בתור: ה-Card שלו.`,
   approval_other_app_first: (vendor) => `${vendor} עדיין ממתין לאישור משלו. יש לאשר קודם את ${vendor}; ה-Card הזה מגיע עם האפליקציה האחרונה.`,

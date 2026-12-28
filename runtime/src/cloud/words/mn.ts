@@ -145,7 +145,7 @@ export const mn: Partial<Words> = {
   approval_no_grant: "Ийм таниулбартай холболт алга.",
   approval_removed_tafs_connection: (app: string) => `Энэ ${app} холболт устгагдсан taf-ынх тул энэ taf-д ашиглагдахгүй. Coach оронд нь энэ taf-д ${app}-ыг холбоно.`,
   approval_other_tafs_connection: (app: string) => `Энэ Card энэ ${app} холболтынхоос өөр taf-д зориулагдсан. Coach зөвшөөрлийг энэ taf-ын өөрийн холболттой дахин харуулна.`,
-  approval_earlier_connection: (app: string) => `Энэ ${app} холболт өмнөх чатад эхэлсэн тул энд үргэлжлэхгүй. Coach энэ taf-д ${app}-ыг дахин хүснэ.`,
+  approval_earlier_connection: (app: string) => `Энэ ${app} холболт өмнөх чатад эхэлсэн тул энд үргэлжлэхгүй.`,
   approval_cards_not_issued: (why: string) => `KIFF taf-ын Card-уудыг олгосонгүй: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} холбогдлоо. Дараа нь түүний Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} өөрийн зөвшөөрлийг хүлээсээр байна. Эхлээд ${vendor}-ыг зөвшөөрнө үү; энэ Card сүүлийн апптай хамт ирнэ.`,

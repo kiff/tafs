@@ -140,7 +140,7 @@ export const nl: Words = {
   approval_look_not_consented: "Deze koppeling zou de AI afbeeldingen van websites sturen, en je account heeft dat niet toegestaan. Sta het toe in Account › Je gegevens en de AI en keur daarna opnieuw goed.",
   approval_removed_tafs_connection: (app: string) => `Deze ${app}-koppeling hoort bij een verwijderd taf en wordt dus niet voor dit gebruikt. Coach koppelt ${app} voor dit taf.`,
   approval_other_tafs_connection: (app: string) => `Deze kaart is voor een ander taf dan deze ${app}-koppeling. Coach toont de goedkeuring opnieuw met de eigen koppeling van dit taf.`,
-  approval_earlier_connection: (app: string) => `Deze ${app}-koppeling is in een eerdere chat begonnen en wordt hier dus niet hervat. Coach vraagt ${app} opnieuw aan voor dit taf.`,
+  approval_earlier_connection: (app: string) => `Deze ${app}-koppeling is in een eerdere chat begonnen en wordt hier dus niet hervat.`,
   approval_cards_not_issued: (why: string) => `KIFF heeft de Cards van het taf niet uitgegeven: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} is verbonden. Nu de Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} wacht nog op een eigen goedkeuring. Eerst ${vendor} goedkeuren; deze Card komt met de laatste app.`,

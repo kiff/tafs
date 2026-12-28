@@ -133,7 +133,7 @@ export const hu: Words = {
   approval_look_not_consented: "Ez a kapcsolat webhelyekről készült képeket küldene az MI-nek, a fiókod pedig ezt nem engedélyezte. Engedélyezd a Fiók › Az adataid és az MI részben, majd hagyd jóvá újra.",
   approval_removed_tafs_connection: (app: string) => `Ez a(z) ${app} kapcsolat egy eltávolított tafhoz tartozott, ezért itt nem használjuk. A Coach helyette csatlakoztatja a(z) ${app} alkalmazást ehhez a tafhoz.`,
   approval_other_tafs_connection: (app: string) => `Ez a Card másik tafhoz tartozik, mint ez a(z) ${app} kapcsolat. A Coach újra megmutatja a jóváhagyást ennek a tafnak a saját kapcsolatával.`,
-  approval_earlier_connection: (app: string) => `Ez a(z) ${app} kapcsolat egy korábbi csevegésben indult, ezért itt nem folytatjuk. A Coach újra kéri a(z) ${app} alkalmazást ehhez a tafhoz.`,
+  approval_earlier_connection: (app: string) => `Ez a(z) ${app} kapcsolat egy korábbi csevegésben indult, ezért itt nem folytatjuk.`,
   approval_cards_not_issued: (why: string) => `A KIFF nem adta ki a taf Cardjait: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} csatlakoztatva. Következik a Cardja.`,
   approval_other_app_first: (vendor: string) => `${vendor} még a saját jóváhagyására vár. Előbb hagyd jóvá: ${vendor}; ez a Card az utolsó alkalmazással érkezik.`,

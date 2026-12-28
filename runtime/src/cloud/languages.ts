@@ -36,14 +36,13 @@ export const LANGUAGE_NAMES: Record<Lang, string> = {
   tk: "Turkmen", hi: "Hindi", ur: "Urdu",
 };
 
-/** What a taf's instructions say of its owner's language, when it isn't English: its reports and alerts to them go in it. */
-export function ownerLanguageLine(lang: Lang): string | undefined {
-  if (lang === "en") return undefined;
+/** What a taf's instructions say of its owner's language: its reports and alerts to them go in it, whatever it reads. */
+export function ownerLanguageLine(lang: Lang): string {
   return `Your owner reads ${LANGUAGE_NAMES[lang]} (${lang}): write what's for them in it (your reports, summaries and alerts; a chat answer follows the language of their message). A message to anyone else, such as a customer, keeps that person's language. Names stay as they are: taf, Coach, Card.`;
 }
 
 /** The owner's language as ownerLanguageLine wrote it into instructions, or undefined. */
 export function ownerLanguageIn(text: string): Lang | undefined {
-  const m = /Your owner reads [A-Za-z ]+ \(([a-z]{2}(?:-[A-Z]{2})?)\):/.exec(text);
+  const m = /Your owner reads .+? \(([a-z]{2}(?:-[A-Za-z]{2,4})?)\):/.exec(text);
   return m && (LANGUAGES as readonly string[]).includes(m[1]!) ? (m[1] as Lang) : undefined;
 }
