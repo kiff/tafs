@@ -18210,6 +18210,147 @@ describe("KIFF's word that a person approved a draft", () => {
       });
     });
 
+    // Invariant: a yes connects the apps that its draft names before anybody hears of it, and no taf is made while one waits,
+    //            wherever that yes was given and however its taf is handed over
+    // Category: authority
+    // Attack: a yes given away from the chat (from a list, on another device than the one that asked, with every app closed) is
+    //         said to Coach at once, whose result then makes a taf that has none of its apps
+    // Refused: its key is claimed with the apps first; one that can't be reached is tried again, and Coach hears nothing until then
+    describe("and only its draft names the apps, its taf coming as a result of its own", () => {
+      const CARD_ALONE = { type: "approval", id: "ask", draft: "drf_s1", cron: "*/30 * * * *" };
+      const RESULT = { type: "result", id: "made", tools: [WORK_TOOL], taf: { ...TAF, draft: "drf_s1", cron: "*/30 * * * *" } };
+      const answer = (status: "connected" | "failed" | "changed") => ({ connect: "answered" as const, connections: [{ grant: "grt_0", app: "Outlook", status }] });
+      async function alone(status?: "connected" | "failed" | "changed", card: Record<string, unknown> = CARD_ALONE) {
+        const d = await drawn(card), place = "t_acme#approved-card#drf_s1#1", draft = d.w.agents.setupDrafts.get("drf_s1")!;
+        if (status) {
+          await d.deps.coach!.put(place, { ...await d.deps.coach!.get(place) as object, connects: true }, new Date(d.w.now.getTime() + 86_400_000));
+          draft.connects = answer(status);
+        }
+        /** Coach's result comes next, and its chat is read. */
+        const result = async () => {
+          d.w.agents.show(d.run, RESULT);
+          Object.assign(d.run, { status: "PAUSED", requirements: [{ call_id: "s2", tool: "show", input: RESULT, operation: "", expires: "2026-11-05T12:00:00Z", kind: "card" }] });
+          await chat(d.w, d.deps);
+        };
+        const after = (minutes: number, over: Record<string, unknown> = {}) => d.yes({ confirmed_at: new Date(d.w.now.getTime() - minutes * 60_000).toISOString(), ...over });
+        /** Each time the draft's key was asked for, and whether with its apps. */
+        const claims = () => d.asked("claimTafDraft").map((c) => c.endsWith(" connect"));
+        return { ...d, draft, result, after, claims, heard: () => d.answer() as unknown, said: () => d.run.requirements!.at(-1)!.result as { answer?: { taf_id?: string; failed?: string } } | undefined };
+      }
+
+      it.each([["its draft alone", CARD_ALONE], ["one of the apps too", { ...CARD_ALONE, grant: "grt_0" }]])("connects them, and Coach hears of the yes after it, for a card that names %s", async (_what, card) => {
+        const { w, yes, after, result, taf, claims, heard, said } = await alone("connected", card);
+        expect(await yes()).toEqual([200, false]);
+        expect(heard()).toMatchObject({ answer: "approved" });
+        const order = w.agents.calls.filter((c) => /^(claimTafDraft|answerCard) /.test(c)).map((c) => c.split(" ")[0]);
+        expect(order).toEqual(["claimTafDraft", "answerCard"]);
+        // Told again: neither asked again nor said again.
+        await after(2);
+        expect([claims(), w.agents.calls.filter((c) => c.startsWith("answerCard ")).length]).toEqual([[true], 1]);
+        // The key was claimed for the taf that comes, and is never claimed into another place.
+        await result();
+        expect(said()).toMatchObject({ answer: { taf_id: taf()[0]!.id } });
+        expect(new Set(w.agents.calls.filter((c) => c.startsWith("claimTafDraft ")).map((c) => c.split(" ")[2])).size).toBe(1);
+        await yes();
+        expect(taf()).toMatchObject([{ name: "Refunds" }]);
+      });
+
+      it("claims the key into one place where KIFF tells the same yes twice at once", async () => {
+        const { w, yes, taf, result, claims } = await alone("connected");
+        const get = w.claims.get.bind(w.claims);
+        // Neither has written where it goes when the other reads it.
+        let reads = 0, both = () => {};
+        const met = new Promise<void>((r) => { both = r; });
+        w.claims.get = async (...a) => { const held = await get(...a); if (++reads === 2) both(); if (reads <= 2) await met; return held; };
+        expect(await Promise.all([yes(), yes()])).toEqual([[200, false], [200, false]]);
+        expect(claims()).toEqual([true, true]);
+        await result();
+        expect(taf()).toMatchObject([{ name: "Refunds" }]);
+      });
+
+      it("says nothing to Coach while one can't be reached, and says it once it's in", async () => {
+        const { draft, after, heard, claims, w, deps } = await alone("failed");
+        expect(await after(1)).toEqual([503, "yes_unread"]);
+        expect(await after(2)).toEqual([503, "yes_unread"]);
+        expect(heard()).toBeUndefined();
+        draft.connects = answer("connected");
+        expect(await after(3)).toEqual([200, false]);
+        expect(heard()).toMatchObject({ answer: "approved" });
+        expect(claims()).toEqual([true, true, true]);
+        expect((await chat(w, deps))[0]!.slice(0, 5)).toEqual(["approval", "ask", undefined, "approved", "Approved"]);
+      });
+
+      it("makes no taf of a result that comes while one waits, and makes it by itself once the app answers", async () => {
+        const { w, deps, draft, after, result, taf, said } = await alone("failed");
+        await after(1);
+        await result();
+        expect([taf(), said()]).toEqual([[], undefined]);
+        draft.connects = answer("connected");
+        w.now = new Date(w.now.getTime() + 60_000);
+        await sweepHandOvers(deps);
+        expect(taf()).toMatchObject([{ name: "Refunds" }]);
+        expect(said()).toMatchObject({ answer: { taf_id: taf()[0]!.id } });
+      });
+
+      it("gives it the next free name where another taf has its own", async () => {
+        const { w, yes, result, taf } = await alone("connected");
+        w.tafs.held.set("t_acme#taf-eeee0000000000000000", { ...RAE, id: "taf-eeee0000000000000000", name: "Refunds", kiffAgent: "other-x" });
+        await yes();
+        await result();
+        expect(taf()).toMatchObject([{ name: "Refunds 2" }]);
+      });
+
+      it("says which app of a result's it was once an hour went by, and makes nothing", async () => {
+        const { w, deps, after, result, taf, said } = await alone("failed");
+        await after(1);
+        await result();
+        w.now = new Date(w.now.getTime() + 61 * 60_000);
+        await sweepHandOvers(deps);
+        expect(taf()).toEqual([]);
+        expect(said()!.answer!.failed).toContain('"Outlook" couldn\'t be connected for an hour after the yes');
+      });
+
+      it.each([
+        ["one that isn't reached within the hour", "failed" as const, 60, /"Outlook" couldn't be connected for an hour after the yes/, "Not connected yet: Outlook. Coach asks for your approval again."],
+        ["one that isn't as the card said", "changed" as const, 1, /"Outlook" isn't as its card said any more/, "Outlook changed since you read it, so it isn't connected. Coach shows it again."],
+      ])("has Coach ask for the approval again, and its person reads which app, for %s", async (_what, status, minutes, why, words) => {
+        const { w, deps, after, heard, taf } = await alone(status);
+        expect(await after(minutes)).toEqual([200, false]);
+        expect((heard() as { answer: string }).answer).toMatch(/^failed: Fix this and show the approval again, with a new draft: /);
+        expect((heard() as { answer: string }).answer).toMatch(why);
+        expect((await chat(w, deps))[0]![4]).toContain(words);
+        expect(taf()).toEqual([]);
+      });
+
+      it("connects them on a colleague's yes too, and leaves the word on it to the chat of the person who asked", async () => {
+        const { after, heard, claims } = await alone("connected");
+        expect(await after(1, { confirmed_by: "u_max" })).toEqual([200, false]);
+        expect([claims(), heard()]).toEqual([[true], undefined]);
+      });
+
+      it("claims nothing for a change of a taf that's made already, and leaves it to its chat", async () => {
+        const { w, yes, heard, claims } = await alone("connected");
+        w.tafs.held.set("t_acme#taf-eeee0000000000000000", { ...RAE, id: "taf-eeee0000000000000000", name: "Refunds", kiffAgent: "refunds-x" });
+        expect(await yes()).toEqual([200, false]);
+        expect([claims(), heard()]).toEqual([[], undefined]);
+      });
+
+      it("keeps its name in the list of what's being set up, though its key is claimed", async () => {
+        const { deps, w, yes } = await alone("connected");
+        w.agents.setupDrafts.get("drf_s1")!.name = "Refunds";
+        await yes();
+        expect(await deps.coach!.get("t_acme#half-made#refunds-x")).toEqual({ name: "Refunds" });
+      });
+
+      it("claims no key before the result where its draft names none", async () => {
+        const { yes, result, taf, claims } = await alone();
+        await yes();
+        expect(claims()).toEqual([]);
+        await result();
+        expect([taf().length, claims()]).toEqual([1, [false]]);
+      });
+    });
+
     it("makes it for the person who asked where a colleague may approve, and says that a colleague did", async () => {
       const { w, deps, yes, taf, answer } = await drawn();
       expect(await yes({ confirmed_by: "u_max" })).toEqual([200, true]);
