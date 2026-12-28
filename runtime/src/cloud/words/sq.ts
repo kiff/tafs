@@ -146,7 +146,7 @@ export const sq: Partial<Words> = {
   approval_no_grant: "Nuk ka lidhje me këtë identifikues.",
   approval_removed_tafs_connection: (app: string) => `Kjo lidhje me ${app} i përket një taf-i që u hoq, ndaj nuk përdoret për këtë. Coach lidh ${app} për këtë taf në vend të saj.`,
   approval_other_tafs_connection: (app: string) => `Ky Card është për një taf tjetër nga ai i kësaj lidhjeje me ${app}. Coach e shfaq përsëri miratimin me lidhjen e vetë këtij taf-i.`,
-  approval_earlier_connection: (app: string) => `Kjo lidhje me ${app} nisi në një bisedë të mëparshme, ndaj nuk vazhdon këtu. Coach e kërkon përsëri ${app} për këtë taf.`,
+  approval_earlier_connection: (app: string) => `Kjo lidhje me ${app} nisi në një bisedë të mëparshme, ndaj nuk vazhdon këtu.`,
   approval_cards_not_issued: (why: string) => `KIFF nuk i lëshoi Card-et e taf-it: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} u lidh. Më pas, Card-i i tij.`,
   approval_other_app_first: (vendor: string) => `${vendor} ende pret miratimin e vet. Miratoni së pari ${vendor}; ky Card vjen me aplikacionin e fundit.`,

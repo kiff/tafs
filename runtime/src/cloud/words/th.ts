@@ -133,7 +133,7 @@ export const th: Words = {
   approval_look_not_consented: "การเชื่อมต่อนี้จะส่งภาพของเว็บไซต์ให้ AI และบัญชีของคุณยังไม่ได้อนุญาต อนุญาตได้ใน บัญชี › ข้อมูลของคุณและ AI แล้วอนุมัติอีกครั้ง",
   approval_removed_tafs_connection: (app: string) => `การเชื่อมต่อ ${app} นี้เป็นของ taf ที่ถูกลบไปแล้ว จึงไม่ใช้ที่นี่ Coach จะเชื่อมต่อ ${app} ให้ taf นี้แทน`,
   approval_other_tafs_connection: (app: string) => `Card นี้เป็นของ taf อื่น ไม่ใช่ของการเชื่อมต่อ ${app} นี้ Coach จะแสดงการอนุมัติอีกครั้งพร้อมการเชื่อมต่อของ taf นี้เอง`,
-  approval_earlier_connection: (app: string) => `การเชื่อมต่อ ${app} นี้เริ่มในแชตก่อนหน้า จึงไม่ดำเนินการต่อที่นี่ Coach จะขอ ${app} อีกครั้งสำหรับ taf นี้`,
+  approval_earlier_connection: (app: string) => `การเชื่อมต่อ ${app} นี้เริ่มในแชตก่อนหน้า จึงไม่ดำเนินการต่อที่นี่`,
   approval_cards_not_issued: (why: string) => `KIFF ไม่ได้ออก Card ของ taf: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} เชื่อมต่อแล้ว ถัดไปคือ Card ของมัน`,
   approval_other_app_first: (vendor: string) => `${vendor} ยังรอการอนุมัติของตัวเอง โปรดอนุมัติ ${vendor} ก่อน Card นี้จะมาพร้อมแอปสุดท้าย`,

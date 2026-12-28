@@ -145,7 +145,7 @@ export const lo: Partial<Words> = {
   approval_no_grant: "ບໍ່ມີການເຊື່ອມຕໍ່ທີ່ມີລະຫັດນັ້ນ.",
   approval_removed_tafs_connection: (app: string) => `ການເຊື່ອມຕໍ່ ${app} ນີ້ເປັນຂອງ taf ທີ່ຖືກລຶບອອກແລ້ວ, ສະນັ້ນມັນບໍ່ຖືກໃຊ້ສຳລັບ taf ນີ້. Coach ເຊື່ອມຕໍ່ ${app} ສຳລັບ taf ນີ້ແທນ.`,
   approval_other_tafs_connection: (app: string) => `Card ນີ້ເປັນຂອງ taf ອື່ນ ບໍ່ແມ່ນ taf ຂອງການເຊື່ອມຕໍ່ ${app} ນີ້. Coach ສະແດງການອະນຸມັດອີກ ດ້ວຍການເຊື່ອມຕໍ່ຂອງ taf ນີ້ເອງ.`,
-  approval_earlier_connection: (app: string) => `ການເຊື່ອມຕໍ່ ${app} ນີ້ເລີ່ມໃນການສົນທະນາກ່ອນໜ້າ, ສະນັ້ນມັນບໍ່ສືບຕໍ່ຢູ່ນີ້. Coach ຂໍ ${app} ອີກ ສຳລັບ taf ນີ້.`,
+  approval_earlier_connection: (app: string) => `ການເຊື່ອມຕໍ່ ${app} ນີ້ເລີ່ມໃນການສົນທະນາກ່ອນໜ້າ, ສະນັ້ນມັນບໍ່ສືບຕໍ່ຢູ່ນີ້.`,
   approval_cards_not_issued: (why: string) => `KIFF ບໍ່ໄດ້ອອກ Card ຂອງ taf: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} ເຊື່ອມຕໍ່ແລ້ວ. ຕໍ່ໄປ, Card ຂອງມັນ.`,
   approval_other_app_first: (vendor: string) => `${vendor} ຍັງລໍຖ້າການອະນຸມັດຂອງມັນເອງ. ກະລຸນາອະນຸມັດ ${vendor} ກ່ອນ; Card ນີ້ມາພ້ອມກັບແອັບສຸດທ້າຍ.`,

@@ -133,7 +133,7 @@ export const tr: Words = {
   approval_look_not_consented: "Bu bağlantı yapay zekâya web sitelerinin görüntülerini gönderecek ve hesabınız buna izin vermedi. Hesap › Verileriniz ve yapay zekâ bölümünde izin verin, sonra yeniden onaylayın.",
   approval_removed_tafs_connection: (app: string) => `Bu ${app} bağlantısı kaldırılmış bir taf'a ait, bu yüzden burada kullanılmıyor. Coach bunun yerine bu taf için ${app} uygulamasını bağlar.`,
   approval_other_tafs_connection: (app: string) => `Bu Card, bu ${app} bağlantısından farklı bir taf için. Coach onayı bu taf'ın kendi bağlantısıyla tekrar gösterir.`,
-  approval_earlier_connection: (app: string) => `Bu ${app} bağlantısı daha önceki bir sohbette başlatılmış, bu yüzden burada sürdürülmüyor. Coach bu taf için ${app} uygulamasını tekrar ister.`,
+  approval_earlier_connection: (app: string) => `Bu ${app} bağlantısı daha önceki bir sohbette başlatılmış, bu yüzden burada sürdürülmüyor.`,
   approval_cards_not_issued: (why: string) => `KIFF taf'ın Card'larını vermedi: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} bağlandı. Sırada Card'ı var.`,
   approval_other_app_first: (vendor: string) => `${vendor} kendi onayını bekliyor. Önce ${vendor} uygulamasını onaylayın; bu Card son uygulamayla birlikte gelir.`,

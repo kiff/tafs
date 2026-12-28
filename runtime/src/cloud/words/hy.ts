@@ -146,7 +146,7 @@ export const hy: Partial<Words> = {
   approval_no_grant: "Այդ նույնացուցիչով կապ չկա։",
   approval_removed_tafs_connection: (app: string) => `Այս ${app} կապը պատկանում է հեռացված taf-ի, ուստի այս մեկի համար չի օգտագործվում։ Coach-ը փոխարենը միացնում է ${app}-ն այս taf-ի համար։`,
   approval_other_tafs_connection: (app: string) => `Այս Card-ը այլ taf-ի համար է, քան այս ${app} կապինը։ Coach-ը նորից ցույց է տալիս հաստատումը այս taf-ի սեփական կապով։`,
-  approval_earlier_connection: (app: string) => `Այս ${app} կապը սկսվել է ավելի վաղ զրույցում, ուստի այստեղ չի շարունակվում։ Coach-ը նորից խնդրում է ${app}-ն այս taf-ի համար։`,
+  approval_earlier_connection: (app: string) => `Այս ${app} կապը սկսվել է ավելի վաղ զրույցում, ուստի այստեղ չի շարունակվում։`,
   approval_cards_not_issued: (why: string) => `KIFF-ը չթողարկեց taf-ի Card-երը. ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor}-ն միացված է։ Հաջորդը՝ նրա Card-ը։`,
   approval_other_app_first: (vendor: string) => `${vendor}-ն դեռ սպասում է իր սեփական հաստատմանը։ Նախ հաստատեք ${vendor}-ն. այս Card-ը գալիս է վերջին հավելվածի հետ։`,

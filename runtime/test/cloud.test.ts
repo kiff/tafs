@@ -1121,6 +1121,16 @@ describe("tafs cloud", () => {
     expect(of(plainly)).toMatchObject({ state: "done", answer: "Nothing new." });
     expect(of(tooLong)).toMatchObject({ state: "done", answer: "Fifty-one emails." });
     expect(of(tooLong)!.result).toBeUndefined();
+    // Said as a message as well, a plain answer stands once: in the message, which the web draws too. One with a result keeps
+    // its card, and a run that goes on or waits keeps its line.
+    const again = (run: Run, text: string, kind = "report") => w.agents.events.set(run.session, [...(w.agents.events.get(run.session) ?? []),
+      { session: run.session, run: run.id, seq: 9, time: "2026-10-29T10:00:01.000Z", kind, body: { text } } as SessionEvent]);
+    again(plainly, "Nothing new.");
+    again(done, "Done: one email.");
+    again(waiting, "I wait for Outlook.");
+    const once = (await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "viewer" })).body;
+    expect(once.messages.filter((m: { text: string }) => m.text === "Nothing new.")).toHaveLength(1);
+    expect(once.results.map((x: { run: string }) => x.run).sort()).toEqual([done.id, working.id, waiting.id, tooLong.id].sort());
     // A thread read that can't list the runs still answers, with no results.
     w.agents.fail.set("runs", new Error("kiff/agents is down"));
     const failed = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "viewer" });
@@ -13596,7 +13606,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const { w, note, answer } = await paused(better);
     w.agents.access.set("u_ana", { cards_manage: true });
     await note();
-    expect(answer()).toMatchObject({ answer: { failed: expect.stringContaining("post_x1, which isn't among the taf's tools") } });
+    expect(answer()).toMatchObject({ answer: { failed: expect.stringMatching(/^Fix this and show the result again: .*post_x1, which isn't among the taf's tools/) } });
     expect(w.tafs.held.get(`t_acme#${RAE}`)?.disclose).toBeUndefined();
   });
 
@@ -13811,6 +13821,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
       ]);
       await note();
       expect(JSON.stringify(answer()), JSON.stringify(taf)).toContain(says);
+      expect(JSON.stringify(answer()), "for Coach to mend, never its person's to read").toContain("Fix this and show the result again: ");
     }
   });
 
@@ -17581,37 +17592,37 @@ describe("a result whose hand-over failed on a field Coach wrote, as the apps re
   it("is one card for one taf: the try that was refused is left out once Coach shows it again", () => {
     const now = new Date("2026-11-26T02:35:00Z");
     const again = "2026-11-26T02:34:28Z";
-    const made = oneHandOver([result("result-1", 1, fixed), result("result-2", 2, { taf_id: "taf_1" }, again)], now, "en", []);
+    const made = oneHandOver([result("result-1", 1, fixed), result("result-2", 2, { taf_id: "taf_1" }, again)], now, () => "en", []);
     expect(ids(made)).toEqual(["result-2"]);
     expect(made[0]!.answer!.outcome).toEqual({ taf_id: "taf_1" });
     // Refused twice: the last try stands alone, as setting up.
-    const twice = oneHandOver([result("result-1", 1, fixed), result("result-2", 2, fixed, again)], now, "en", []);
+    const twice = oneHandOver([result("result-1", 1, fixed), result("result-2", 2, fixed, again)], now, () => "en", []);
     expect(ids(twice)).toEqual(["result-2"]);
     expect(twice[0]!.answer!.outcome).toBeUndefined();
     // Shown again and not answered yet: the one being handed over stands.
     const { answer: _none, ...open } = result("result-2", 2, undefined, again);
-    expect(ids(oneHandOver([result("result-1", 1, fixed), open], now, "en", []))).toEqual(["result-2"]);
+    expect(ids(oneHandOver([result("result-1", 1, fixed), open], now, () => "en", []))).toEqual(["result-2"]);
     // Shown again, and refused for a reason that's the person's own: that reason stands, once.
     const role = { failed: "your role on this KIFF account can't manage Cards now" };
-    expect(oneHandOver([result("result-1", 1, fixed), result("result-2", 2, role, again)], now, "en", []).map((c) => c.answer!.outcome)).toEqual([role]);
+    expect(oneHandOver([result("result-1", 1, fixed), result("result-2", 2, role, again)], now, () => "en", []).map((c) => c.answer!.outcome)).toEqual([role]);
   });
 
   it("is one card when Coach hands over a taf that's made already, and one for each version", () => {
     const now = new Date("2026-11-26T02:35:00Z");
-    expect(ids(oneHandOver([result("result-1", 1, { taf_id: "taf_1" }), result("result-2", 2, { taf_id: "taf_1" })], now, "en", []))).toEqual(["result-1"]);
-    expect(ids(oneHandOver([result("result-1", 1, { taf_id: "taf_1" }), result("result-2", 2, { version: 2 }), result("result-3", 3, { version: 3 })], now, "en", []))).toEqual(["result-1", "result-2", "result-3"]);
+    expect(ids(oneHandOver([result("result-1", 1, { taf_id: "taf_1" }), result("result-2", 2, { taf_id: "taf_1" })], now, () => "en", []))).toEqual(["result-1"]);
+    expect(ids(oneHandOver([result("result-1", 1, { taf_id: "taf_1" }), result("result-2", 2, { version: 2 }), result("result-3", 3, { version: 3 })], now, () => "en", []))).toEqual(["result-1", "result-2", "result-3"]);
   });
 
   it("reads as setting up within the hand-over's hold, with nothing failed shown", () => {
     const shown = [result("result-1", 1, fixed)];
-    oneHandOver(shown, new Date("2026-11-26T02:40:00Z"), "en", []);
+    oneHandOver(shown, new Date("2026-11-26T02:40:00Z"), () => "en", []);
     expect(shown[0]!.answer!.outcome).toBeUndefined();
   });
 
   it("with no retry past the hold, says in the reader's language that Coach's hand-over wasn't finished", () => {
     for (const [lang, words] of [["en", "Coach's hand-over wasn't finished"], ["fr", "la transmission par Coach n'a pas été terminée"]] as const) {
       const shown = [result("result-1", 1, fixed)];
-      oneHandOver(shown, new Date("2026-11-26T02:45:00Z"), lang, []);
+      oneHandOver(shown, new Date("2026-11-26T02:45:00Z"), () => lang, []);
       expect(shown[0]!.answer!.outcome).toEqual({ failed: words });
       expect(JSON.stringify(shown)).not.toContain("check.items");
     }
@@ -17621,10 +17632,10 @@ describe("a result whose hand-over failed on a field Coach wrote, as the apps re
     const owner = { failed: "your role on this KIFF account can't manage Cards now" };
     const other: ThreadComponent = { ...result("result-2", 2, { taf_id: "taf_2" }), component: { type: "result", id: "result-2", taf: { agent: "other-x", name: "Other" } } };
     const shown = [result("result-1", 1, owner), other];
-    oneHandOver(shown, new Date("2026-11-26T03:00:00Z"), "en", []);
+    oneHandOver(shown, new Date("2026-11-26T03:00:00Z"), () => "en", []);
     expect(shown[0]!.answer!.outcome).toEqual(owner);
     const lone = [result("result-1", 1, fixed), other];
-    oneHandOver(lone, new Date("2026-11-26T03:00:00Z"), "en", []);
+    oneHandOver(lone, new Date("2026-11-26T03:00:00Z"), () => "en", []);
     expect(lone[0]!.answer!.outcome).toEqual({ failed: "Coach's hand-over wasn't finished" });
   });
 
@@ -17632,7 +17643,7 @@ describe("a result whose hand-over failed on a field Coach wrote, as the apps re
   // again." (coach.coach_knows), in builds that can't change: the line past the hold is a fact that reads right between them.
   it("past the hold, the line reads as a fact before the apps' fixed \"Coach knows, and hands it over again.\"", () => {
     const shown = [result("result-1", 1, fixed)];
-    oneHandOver(shown, new Date("2026-11-26T02:45:00Z"), "en", []);
+    oneHandOver(shown, new Date("2026-11-26T02:45:00Z"), () => "en", []);
     const why = (shown[0]!.answer!.outcome as { failed: string }).failed;
     expect(`Order rows wasn't set up: ${why}. Coach knows, and hands it over again.`).toBe(
       "Order rows wasn't set up: Coach's hand-over wasn't finished. Coach knows, and hands it over again.");
@@ -17647,13 +17658,13 @@ describe("a result whose hand-over failed on a field Coach wrote, as the apps re
       component: { type: "result", id, taf: { agent: "order-rows-x", name: "Order rows", improves: "taf_1" } },
       answer: { state: "answered", words: "", at: when, outcome: outcome as never },
     });
-    const made = oneHandOver([improves("result-1", 1, fixed), improves("result-2", 2, { version: 3 }, "2026-11-26T02:34:28Z")], new Date("2026-11-26T02:35:00Z"), "en", []);
+    const made = oneHandOver([improves("result-1", 1, fixed), improves("result-2", 2, { version: 3 }, "2026-11-26T02:34:28Z")], new Date("2026-11-26T02:35:00Z"), () => "en", []);
     expect(made.map((c) => c.answer!.outcome)).toEqual([{ version: 3 }]);
     const waiting = [improves("result-1", 1, fixed)];
-    oneHandOver(waiting, new Date("2026-11-26T02:40:00Z"), "en", []);
+    oneHandOver(waiting, new Date("2026-11-26T02:40:00Z"), () => "en", []);
     expect(waiting[0]!.answer!.outcome).toBeUndefined();
     const lapsed = [improves("result-1", 1, fixed)];
-    oneHandOver(lapsed, new Date("2026-11-26T02:45:00Z"), "de", []);
+    oneHandOver(lapsed, new Date("2026-11-26T02:45:00Z"), () => "de", []);
     expect(lapsed[0]!.answer!.outcome).toEqual({ failed: "die Übergabe von Coach wurde nicht abgeschlossen" });
     expect(JSON.stringify([made, waiting, lapsed])).not.toContain("check.items");
   });
@@ -17667,7 +17678,7 @@ describe("a result whose hand-over failed on a field Coach wrote, as the apps re
       component: { type: "result", id: "result-1", taf: { name: "Order rows", improves: "taf_1", ...taf } },
       answer: { state: "answered", words: "", at, outcome: outcome as never },
     });
-    const shown = (c: ThreadComponent, said: ThreadMessage[], now = "2026-11-26T02:35:00Z") => oneHandOver([c], new Date(now), "en", said).map((x) => x.answer!.outcome);
+    const shown = (c: ThreadComponent, said: ThreadMessage[], now = "2026-11-26T02:35:00Z") => oneHandOver([c], new Date(now), () => "en", said).map((x) => x.answer!.outcome);
     expect(shown(improves(), [words()])).toEqual([]);
     expect(shown(improves(), [words()], "2026-11-26T02:45:00Z")).toEqual([]);
     for (const other of [words({ at }), words({ from: "owner" }), words({ session: "s2" }), words({ kind: "continued", note: true })]) {
@@ -17681,11 +17692,11 @@ describe("a result whose hand-over failed on a field Coach wrote, as the apps re
     expect(shown(result("result-1", 1, fixed), [words()])).toEqual([undefined]);
     // Two tafs changed in one chat are two changes: a later card for the other taf takes neither away.
     const other = { agent: "", improves: "taf_2" };
-    expect(oneHandOver([improves(fixed, {}), { ...improves({ version: 3 }, other), seq: 2 }], new Date(later), "en", []).map((x) => x.answer!.outcome)).toEqual([undefined, { version: 3 }]);
-    expect(oneHandOver([improves(), { ...improves(fixed, { agent: "refunds-x", improves: "taf_2" }), seq: 2 }], new Date(later), "en", [])).toHaveLength(2);
+    expect(oneHandOver([improves(fixed, {}), { ...improves({ version: 3 }, other), seq: 2 }], new Date(later), () => "en", []).map((x) => x.answer!.outcome)).toEqual([undefined, { version: 3 }]);
+    expect(oneHandOver([improves(), { ...improves(fixed, { agent: "refunds-x", improves: "taf_2" }), seq: 2 }], new Date(later), () => "en", [])).toHaveLength(2);
     // Named by `improves` alone, Coach's own words to fix are nobody's to read, and a later one takes its place.
     expect(shown(improves(fixed, {}), [])).toEqual([undefined]);
-    expect(oneHandOver([improves(fixed, {}), { ...improves({ version: 3 }, {}), seq: 2 }], new Date(later), "en", []).map((x) => x.answer!.outcome)).toEqual([{ version: 3 }]);
+    expect(oneHandOver([improves(fixed, {}), { ...improves({ version: 3 }, {}), seq: 2 }], new Date(later), () => "en", []).map((x) => x.answer!.outcome)).toEqual([{ version: 3 }]);
   });
 });
 

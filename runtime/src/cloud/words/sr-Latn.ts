@@ -146,7 +146,7 @@ export const srLatn: Partial<Words> = {
   approval_no_grant: "Nema veze sa tom oznakom.",
   approval_removed_tafs_connection: (app: string) => `Ova veza sa ${app} pripada taf-u koji je uklonjen, pa se ne koristi za ovaj. Coach umesto toga povezuje ${app} za ovaj taf.`,
   approval_other_tafs_connection: (app: string) => `Ovaj Card je za drugi taf, a ne za taf ove veze sa ${app}. Coach ponovo prikazuje odobrenje sa sopstvenom vezom ovog taf-a.`,
-  approval_earlier_connection: (app: string) => `Ova veza sa ${app} započeta je u ranijem razgovoru, pa se ovde ne nastavlja. Coach ponovo traži ${app} za ovaj taf.`,
+  approval_earlier_connection: (app: string) => `Ova veza sa ${app} započeta je u ranijem razgovoru, pa se ovde ne nastavlja.`,
   approval_cards_not_issued: (why: string) => `KIFF nije izdao Cards ovog taf-a: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} je povezan. Sledeće, njegov Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} još čeka sopstveno odobrenje. Prvo odobrite ${vendor}; ovaj Card dolazi sa poslednjom aplikacijom.`,

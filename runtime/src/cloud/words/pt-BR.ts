@@ -114,7 +114,7 @@ export const ptBR: Partial<Words> = {
   approval_no_grant: "Não existe nenhuma conexão com esse id.",
   approval_removed_tafs_connection: (app: string) => `Esta conexão com ${app} pertence a um taf que foi removido, por isso não é usada para este. O Coach conecta ${app} para este taf.`,
   approval_other_tafs_connection: (app: string) => `Este cartão é para outro taf que não o desta conexão com ${app}. O Coach mostra de novo a aprovação com a conexão própria deste taf.`,
-  approval_earlier_connection: (app: string) => `Esta conexão com ${app} foi começada em uma conversa anterior, por isso não é retomada aqui. O Coach volta a pedir ${app} para este taf.`,
+  approval_earlier_connection: (app: string) => `Esta conexão com ${app} foi começada em uma conversa anterior, por isso não é retomada aqui.`,
   approval_connected_card_next: (vendor: string) => `${vendor} está conectado. Em seguida, o Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} ainda aguarda sua própria aprovação. Aprove primeiro ${vendor}; este Card vem com o último app.`,
   approval_connecting: (apps: string) => `Conectando ${apps}…`,

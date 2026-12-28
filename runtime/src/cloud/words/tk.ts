@@ -146,7 +146,7 @@ export const tk: Partial<Words> = {
   approval_no_grant: "Bu belgili birikme ýok.",
   approval_removed_tafs_connection: (app: string) => `Bu ${app} birikmesi aýrylan taf-a degişli, şonuň üçin bu taf üçin ulanylmaýar. Coach munuň deregine bu taf üçin ${app}-y birikdirýär.`,
   approval_other_tafs_connection: (app: string) => `Bu Card bu ${app} birikmesiniň taf-yndan başga taf üçin. Coach tassyklamany bu taf-yň öz birikmesi bilen täzeden görkezýär.`,
-  approval_earlier_connection: (app: string) => `Bu ${app} birikmesi öňki söhbetdeşlikde başlandy, şonuň üçin bu ýerde dowam etdirilmeýär. Coach bu taf üçin ${app}-y täzeden soraýar.`,
+  approval_earlier_connection: (app: string) => `Bu ${app} birikmesi öňki söhbetdeşlikde başlandy, şonuň üçin bu ýerde dowam etdirilmeýär.`,
   approval_cards_not_issued: (why: string) => `KIFF taf-yň Card-laryny bermedi: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} birikdirildi. Indiki, onuň Card-y.`,
   approval_other_app_first: (vendor: string) => `${vendor} henizem öz tassyklamasyna garaşýar. Ilki ${vendor}-y tassyklaň; bu Card iň soňky programma bilen gelýär.`,

@@ -145,7 +145,7 @@ export const bn: Partial<Words> = {
   approval_no_grant: "ওই আইডি দিয়ে কোনো সংযোগ নেই।",
   approval_removed_tafs_connection: (app: string) => `এই ${app} সংযোগটি সরিয়ে দেওয়া একটি taf-এর, তাই এটি এর জন্য ব্যবহার হয় না। Coach বরং এই taf-এর জন্য ${app} সংযুক্ত করে।`,
   approval_other_tafs_connection: (app: string) => `এই Card এই ${app} সংযোগের থেকে আলাদা একটি taf-এর জন্য। Coach এই taf-এর নিজের সংযোগ দিয়ে অনুমোদনটি আবার দেখায়।`,
-  approval_earlier_connection: (app: string) => `এই ${app} সংযোগটি আগের একটি চ্যাটে শুরু হয়েছিল, তাই এখানে আবার চালু হয় না। Coach এই taf-এর জন্য আবার ${app} চায়।`,
+  approval_earlier_connection: (app: string) => `এই ${app} সংযোগটি আগের একটি চ্যাটে শুরু হয়েছিল, তাই এখানে আবার চালু হয় না।`,
   approval_cards_not_issued: (why: string) => `KIFF taf-এর Card দেয়নি: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} সংযুক্ত হয়েছে। এরপর, এর Card।`,
   approval_other_app_first: (vendor: string) => `${vendor} এখনও নিজের অনুমোদনের অপেক্ষায়। আগে ${vendor} অনুমোদন করুন; এই Card শেষ অ্যাপের সঙ্গে আসে।`,

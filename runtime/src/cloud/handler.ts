@@ -1547,7 +1547,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       if (seen.runs) {
         // Only the turns of the runs that worked here: the message that started each, its steps and its answer.
         const [only, titles] = await Promise.all([ownChat(me, taf, id, deps), titlesOf(event, me, taf, deps)]);
-        const { messages, components, held, drives, sessions, drawn } = await conversation(me, taf, deps, only, false, titles, langOf(event), seen.runs, bearer(event), drawsChangeCard(event), (id) => cardLangIn(event, me, id, deps));
+        const { messages, components, held, drives, sessions, drawn } = await conversation(me, taf, deps, only, false, titles, langOf(event), seen.runs, bearer(event), drawsChangeCard(event), (ids) => cardLangsIn(event, me, ids, deps));
         const waits = await markSigns(event, me, taf, components, deps, messages);
         await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
         lineForOldIPhones(event, components, messages);
@@ -1869,7 +1869,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const work = openWork(event, me, taf, deps);
     const handled = managing.then((m) => chatHandling(event, taf, m, work)).catch(() => ({}));
     const [doors, titles, posted] = await Promise.all([managing, titlesOf(event, me, taf, deps), weekOne]);
-    const { messages, components, held, drives, sessions, drawn, usage, results } = await conversation(me, posted ? { ...taf, weekOne: posted } : taf, deps, undefined, doors, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event), (id) => cardLangIn(event, me, id, deps));
+    const { messages, components, held, drives, sessions, drawn, usage, results } = await conversation(me, posted ? { ...taf, weekOne: posted } : taf, deps, undefined, doors, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event), (ids) => cardLangsIn(event, me, ids, deps));
     await handOverShown(me.tenantID, taf, components, deps);
     const waits = await markSigns(event, me, taf, components, deps, messages);
     await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
@@ -3676,9 +3676,10 @@ async function readCardLangs(event: HTTPEvent, me: KIFFIdentity, sessions: strin
 /** What a card of this chat is worded in, as readCardLangs read it: the app's, where nothing was. */
 const cardLang = (event: HTTPEvent, session: string): Lang => cardLangs.get(event)?.get(session) ?? langOf(event);
 
-async function cardLangIn(event: HTTPEvent, me: KIFFIdentity, session: string, deps: Deps): Promise<Lang> {
-  await readCardLangs(event, me, [session], deps);
-  return cardLang(event, session);
+/** What the cards of these chats are worded in, read at once. */
+async function cardLangsIn(event: HTTPEvent, me: KIFFIdentity, sessions: string[], deps: Deps): Promise<(session: string) => Lang> {
+  await readCardLangs(event, me, sessions, deps);
+  return (session) => cardLang(event, session);
 }
 
 /** Keeps the language a chat's own words told with it, for its next short message (chatLangSaid). */
@@ -5208,7 +5209,7 @@ function openCardRuns(read: ReadonlyArray<{ events: ReadonlyArray<{ kind: string
 type Drawn = ReadonlyMap<string, SessionEvent | undefined>;
 
 async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Session, doors = false, titles: ToolTitles = new Map(), lang: Lang = "en", runs?: ReadonlySet<string>, token?: string, changeCard = false,
-  cardLangOf?: (session: string) => Promise<Lang>): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; drawn: Drawn; usage?: ThreadUsage; results: ThreadResult[] }> {
+  cardLangsOf?: (sessions: string[]) => Promise<(session: string) => Lang>): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; drawn: Drawn; usage?: ThreadUsage; results: ThreadResult[] }> {
   /** Each rules notice as this read last serves it, by its chat and id: kept once each, before the read answers (noteServed). */
   const servedNotes = new Map<string, { session: string; notice: unknown }>();
   // The language every rules notice here is served and recorded in (agreed-text.ts): the account's, never this reader's.
@@ -5267,6 +5268,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     const id = e.kind === "component" ? startsIn(taf, e.body) : undefined;
     if (id) starts.set(id, starts.get(id) === true || !answeredCard(read, e.run, (e.body as { id?: unknown }).id));
   }
+  const cardLangHere = await cardLangsOf?.(picked.map((s) => s.id)) ?? (() => lang);
   const starting = new Map(await Promise.all([...starts].map(async ([id, open]) =>
     [id, await startingOf(open ? token : undefined, me, id, deps, lang).catch(() => undefined)] as const)));
   for (const r of read) {
@@ -5288,7 +5290,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
     }
     const seenRun = new Set<string>();
     // A card's own words are in its chat's language, and everything around it in the app's.
-    const cardIn = await cardLangOf?.(r.session.id) ?? lang;
+    const cardIn = cardLangHere(r.session.id);
     // A pay's outcome turns (payoutcome.ts), by run, with their fixed line: only those the sweep started, whose run carries
     // the pay's source, which only the sweep sets. Any other input that opens like one (Coach's ask, a person's message)
     // shows as itself. The chat shows the line alone in the turn's place, once.
@@ -5575,9 +5577,9 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
   if (taf.job === SETUP_JOB) {
     // A late yes whose day is over ends as somebody reads the chat, as one whose card waits does (yesUnderWay).
     await lateYeses(deps, me.tenantID, me.subject).catch((err: unknown) => console.error("late yeses not read:", errorKind(err)));
-    await drawMade(me.tenantID, components, deps, lang);
+    await drawMade(me.tenantID, components, deps, cardLangHere);
   }
-  const shown = oneHandOver(components.slice(-CHAT.maxThread), deps.now?.() ?? new Date(), lang, messages);
+  const shown = oneHandOver(components.slice(-CHAT.maxThread), deps.now?.() ?? new Date(), cardLangHere, messages);
   await markConnected(me.tenantID, shown, deps, lang);
   waysQuestionWords(shown, lang);
   await markPlanNeeded(me.tenantID, shown, deps, lang);
@@ -5598,7 +5600,10 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
       else m.page_turn = true;
     }
   }
-  const results = runs ? [] : await resultsOf(me, taf, deps, read.filter((r) => r?.session.kind === "run").map((r) => r!), lang);
+  // What a run said stands once. With no result of its own, its answer is its message, which every app and the web draw,
+  // with its steps and where it went: no card says it again (28 Dec: an evening's list, under "Its schedule" and below it).
+  const results = (runs ? [] : await resultsOf(me, taf, deps, read.filter((r) => r?.session.kind === "run").map((r) => r!), lang))
+    .filter((r) => r.answer === undefined || !last.some((m) => m.from === "taf" && m.id.startsWith(`${r.run}.`)));
   await phoneLineCardsShown(shown, me.tenantID, deps, lang);
   // Each rules notice's served text is kept before it's shown, or the read fails: an approval's tap is held to the text kept
   // as served (rulesServed), so a notice shown with nothing kept could never be approved under, and is read again instead.
@@ -5922,7 +5927,7 @@ function sentBack(run: string, why: "check_misfit" | "undisclosed" | "line_mispl
  * A second result for a taf that's made already names the same taf, and is left out too. Two versions are two cards.
  * The owner's own failures (their role, no person, KIFF not answering) are left as they are.
  */
-export function oneHandOver(components: ThreadComponent[], now: Date, lang: Lang, said: readonly ThreadMessage[]): ThreadComponent[] {
+export function oneHandOver(components: ThreadComponent[], now: Date, langOfCard: (session: string) => Lang, said: readonly ThreadMessage[]): ThreadComponent[] {
   const tafOf = (c: ThreadComponent) => {
     const card = c.component as { type?: unknown; taf?: { agent?: unknown; improves?: unknown } } | undefined;
     return card?.type === "result" ? { agent: str(card.taf?.agent), improves: str(card.taf?.improves) } : undefined;
@@ -5940,7 +5945,7 @@ export function oneHandOver(components: ThreadComponent[], now: Date, lang: Lang
     // What Coach is told to fix stands in the answer's own line too.
     c.answer!.words = "";
     if (now.getTime() - Date.parse(c.answer!.at) < HANDOVER_HELD_MS) delete c.answer!.outcome;
-    else c.answer!.outcome = { failed: wordsIn(lang).handover_not_finished };
+    else c.answer!.outcome = { failed: wordsIn(langOfCard(c.session)).handover_not_finished };
     return true;
   });
 }
@@ -5997,7 +6002,7 @@ async function markPlanNeeded(tenant: string, components: ThreadComponent[], dep
  * person wrote under before they said yes has their message as its answer, so what came of it is read where it's kept, and
  * drawn also where the yes came to nothing: Coach reads that with their next message, and nobody else would say it.
  */
-async function drawMade(tenant: string, components: ThreadComponent[], deps: Deps, lang: Lang): Promise<void> {
+async function drawMade(tenant: string, components: ThreadComponent[], deps: Deps, langOfCard: (session: string) => Lang): Promise<void> {
   const cards = await Promise.all(components.map(async (c): Promise<ThreadComponent[]> => {
     const card = c.component as WholeCard & { id?: unknown; draft?: unknown };
     if (!holdsTaf(card) || !c.answer) return [c];
@@ -6007,7 +6012,7 @@ async function drawMade(tenant: string, components: ThreadComponent[], deps: Dep
     // A draft shown on two cards has its yes on the one that stood.
     const outcome = told ?? (kept?.run === c.run && kept.seq === c.seq ? kept.outcome : undefined);
     if (!outcome || "version" in outcome || (told && !("taf_id" in outcome))) return [c];
-    const name = str(card.taf.name), at = kept?.at ?? answer.at, w = wordsIn(lang);
+    const name = str(card.taf.name), at = kept?.at ?? answer.at, w = wordsIn(langOfCard(c.session));
     const words = kept && outcome.by_colleague ? w.approval_answer_approved_by_colleague : "";
     if ("failed" in outcome) {
       // What's written for Coach is never its person's to read.
@@ -9238,7 +9243,7 @@ async function approvalAskRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, co
   if (approval && await saidNo(me, taf, component, approval, deps)) throw saidNoAlready(event);
   if (approval?.changed && await changedSince(event, me, approval.changed.card, approval.changed.since, deps)) throw changedAlready(event);
   if (approval) ask.card = { ...(approval.draft ? { draft: approval.draft } : {}), ...(approval.grant ? { grant: approval.grant } : {}), ...(handsOff?.length ? { hands_off: handsOff } : {}), ...(approval.works ? { works: approval.works } : {}), ...(approval.first_run_undrawn ? { first_run_undrawn: true } : {}) };
-  const coded = await decideCoded(ask, { ...withRules({ ...ctx, session: card.session, ...(approval?.whole ? { whole: true as const } : {}) }, me, card.session, deps), lang: await cardLangIn(event, me, card.session, deps) }).catch((err) => {
+  const coded = await decideCoded(ask, { ...withRules({ ...ctx, session: card.session, ...(approval?.whole ? { whole: true as const } : {}) }, me, card.session, deps), lang: (await cardLangsIn(event, me, [card.session], deps))(card.session) }).catch((err) => {
     console.log(approvalAskLine(component, kind, ask, { outcome: "error", code: errorCode(err) }));
     return approvalFailure(err);
   });
@@ -9335,7 +9340,7 @@ async function approvalReportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf,
   if (!card) throw new HTTPError(404, "no card of yours by that id");
   const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
   const signed = { method: "POST", uri, body: rawBody(event), ...signedBy(event) };
-  const outcome = await settleApproval(askID, report, { ...ctx, signed, session: card.session, ...(card.whole ? { whole: true as const } : {}), lang: await cardLangIn(event, me, card.session, deps) }).catch(approvalFailure);
+  const outcome = await settleApproval(askID, report, { ...ctx, signed, session: card.session, ...(card.whole ? { whole: true as const } : {}), lang: (await cardLangsIn(event, me, [card.session], deps))(card.session) }).catch(approvalFailure);
   // Settled by an earlier report of it (the sign-in's return, then the fingerprint): the phone hears that outcome again,
   // as "Already approved" reads, and Coach isn't told twice. One Coach never got (telling it failed) is told now.
   const said = { outcome: "answered", answer: outcome.answer, ...(outcome.note ? { note: outcome.note } : {}), session: card.session };
@@ -9575,7 +9580,7 @@ function agreeChecks(card: { type?: string }, answer: unknown): void {
  */
 async function chatThread(event: HTTPEvent, me: KIFFIdentity, taf: Taf, session: string, deps: Deps) {
   const [only, titles] = await Promise.all([ownChat(me, taf, session, deps), titlesOf(event, me, taf, deps)]);
-  const read = await conversation(me, taf, deps, only, false, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event), (id) => cardLangIn(event, me, id, deps));
+  const read = await conversation(me, taf, deps, only, false, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event), (ids) => cardLangsIn(event, me, ids, deps));
   await handOverShown(me.tenantID, taf, read.components, deps);
   const waits = await markSigns(event, me, taf, read.components, deps, read.messages);
   return { ...read, waits };
@@ -10867,7 +10872,7 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     const open = await openTrialOf(me, taf, deps);
     if (!open.session) return { messages: [], components: [], working: false, steering: [] };
     const [only, titles] = await Promise.all([ownChat(me, taf, open.session, deps, "trial"), titlesOf(event, me, taf, deps)]);
-    const { messages, components, held, drives, sessions, drawn } = await conversation(me, taf, deps, only, false, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event), (id) => cardLangIn(event, me, id, deps));
+    const { messages, components, held, drives, sessions, drawn } = await conversation(me, taf, deps, only, false, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event), (ids) => cardLangsIn(event, me, ids, deps));
     const latest = await latestRun(me, taf, sessions, drawn, deps, langOf(event));
     return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(latest.ended ? { ended: latest.ended } : {}) };
   }
@@ -20911,9 +20916,9 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
   // adds, or for a taf from before disclosures. Never one taken away (kiff/agents#354).
   let more: Job["disclose"];
   if (want.disclose !== undefined) {
-    try { more = discloseOf(want.disclose); } catch (err) { return { failed: (err as Error).message }; }
+    try { more = discloseOf(want.disclose); } catch (err) { return sentBack(r.id, "field", (err as Error).message); }
     const unknown = (more ?? []).filter((d) => !(want.tools ?? []).includes(d.tool)).map((d) => d.tool);
-    if (unknown.length) return { failed: `disclose names ${unknown.join(", ")}, which isn't among the taf's tools: name each as the result's tools do` };
+    if (unknown.length) return sentBack(r.id, "field", `disclose names ${unknown.join(", ")}, which isn't among the taf's tools: name each as the result's tools do`);
   }
   // A tool its connections say sends outside the company is disclosed, by the taf already or by this improvement (gap 14).
   const undisclosed = await sendingCheck(tenant, taf.kiffAgent, want.tools, more ?? [], deps, taf.disclose);
@@ -20946,10 +20951,13 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
   // Who it writes for, when the improvement says (a taf from before gap 18 names no one): the next version's
   // line alone. The live taf takes it when that version is installed (keepNotes), never before (#574).
   let writesFor: string | undefined;
-  try { writesFor = writesForOf(want.writes_for); } catch (err) { return { failed: (err as Error).message }; }
+  try { writesFor = writesForOf(want.writes_for); } catch (err) { return sentBack(r.id, "field", (err as Error).message); }
   // A fresh sign-in while the owner tries a version is for that version: its Card re-pointed, never a new version.
   const agreed = want.draft ? await agreedRules(me, r.session, deps) : undefined;
-  if (want.repoints !== undefined) return repointVersion(tenant, taf, want, agreed, deps);
+  if (want.repoints !== undefined) {
+    const out = await repointVersion(tenant, taf, want, agreed, deps);
+    return "failed" in out ? sentBack(r.id, "field", out.failed) : out;
+  }
   try {
     const words = await newWordsOf(tenant, r.session, me.subject, deps);
     // An hour is where its person said it, as a new taf's is.

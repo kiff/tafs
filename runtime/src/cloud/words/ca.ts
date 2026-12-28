@@ -146,7 +146,7 @@ export const ca: Partial<Words> = {
   approval_no_grant: "No hi ha cap connexió amb aquest identificador.",
   approval_removed_tafs_connection: (app: string) => `Aquesta connexió de ${app} és d'un taf que s'ha eliminat, així que no s'utilitza per a aquest. Coach connecta ${app} per a aquest taf.`,
   approval_other_tafs_connection: (app: string) => `Aquest Card és per a un altre taf que no és el d'aquesta connexió de ${app}. Coach torna a mostrar l'aprovació amb la connexió pròpia d'aquest taf.`,
-  approval_earlier_connection: (app: string) => `Aquesta connexió de ${app} es va començar en un xat anterior, així que aquí no es reprèn. Coach torna a demanar ${app} per a aquest taf.`,
+  approval_earlier_connection: (app: string) => `Aquesta connexió de ${app} es va començar en un xat anterior, així que aquí no es reprèn.`,
   approval_cards_not_issued: (why: string) => `KIFF no ha emès els Cards del taf: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} està connectat. Ara, el seu Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} encara espera la seva pròpia aprovació. Aprova primer ${vendor}; aquest Card arriba amb l'última app.`,

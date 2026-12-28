@@ -740,7 +740,9 @@ on, and a task Coach hands the taf in a person's chat that person's words, so no
   - `state` is `working` from the run's start, `waiting` (with `waits_on: "app"` when it waits on an app's event;
     otherwise on the person, as Needs you says), `done` or `stopped` (failed, stopped or cut short).
   - `result` once the run kept one; with none, or one that doesn't check, a `done` run carries `answer` (the run's
-    plain answer, at most 20,000 characters, with `answer_cut` when longer), as a request does.
+    plain answer, at most 20,000 characters, with `answer_cut` when longer), as a request does. **Such a run has no item
+    once its answer stands among the `messages`** (it does in any chat it was read from): it's said once, where every app
+    and the web draw it, with its steps, its count and where it went.
   - `counted` is the run's count from kiff/agents' record (its `tally`), summed over its tools, in tafs cloud's words
     and the person's language ("From the Record — done: 1 · waiting for you: 2"), as a job run's report carries it. It's
     on a run that waits or ended, and absent while it works or when it counted nothing. The result is the taf's own

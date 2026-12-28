@@ -133,7 +133,7 @@ export const zhHant: Words = {
   approval_look_not_consented: "這個連線會把網站的圖片傳送給 AI，而您的帳號尚未允許。請在「帳號 › 您的資料與 AI」中允許，然後再核准一次。",
   approval_removed_tafs_connection: (app: string) => `此 ${app} 連線屬於已移除的 taf，因此這裡不會使用。Coach 會改為為此 taf 連接 ${app}。`,
   approval_other_tafs_connection: (app: string) => `此 Card 是給另一個 taf 的，不是給此 ${app} 連線的。Coach 會以此 taf 自己的連線再次顯示核准。`,
-  approval_earlier_connection: (app: string) => `此 ${app} 連線是在較早的對話中開始的，因此不會在這裡繼續。Coach 會為此 taf 再次要求 ${app}。`,
+  approval_earlier_connection: (app: string) => `此 ${app} 連線是在較早的對話中開始的，因此不會在這裡繼續。`,
   approval_cards_not_issued: (why: string) => `KIFF 未發出此 taf 的 Card：${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} 已連接。接下來是它的 Card。`,
   approval_other_app_first: (vendor: string) => `${vendor} 仍在等待自己的核准。請先核准 ${vendor}；此 Card 會隨最後一個應用程式一起出現。`,

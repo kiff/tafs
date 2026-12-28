@@ -333,6 +333,15 @@ describe("tafs cloud's words in eight languages (docs/languages.md)", () => {
     expect(ownerWords(both)).toBe("quelle date ?");
   });
 
+  // 28 Dec: it promised that Coach would ask for the app again, and Coach had tried and couldn't.
+  it("says of a connection from an earlier chat what's so, in every language, and nothing of what Coach does next", () => {
+    for (const lang of LANGUAGES) {
+      const line = wordsIn(lang).approval_earlier_connection("Outlook");
+      expect(line, lang).toContain("Outlook");
+      expect(line, lang).not.toMatch(/Coach/i);
+    }
+  });
+
   it("says a taf's owner's language in its instructions, English too, and reads each back", () => {
     const job = jobById("refunds");
     expect(systemPrompt(job)).not.toContain("Your owner reads");

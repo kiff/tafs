@@ -138,7 +138,7 @@ export const ko: Words = {
   approval_look_not_consented: "이 연결은 AI에 웹사이트 이미지를 보내는데, 계정에서 이를 허용하지 않았습니다. 계정 › 내 데이터와 AI에서 허용한 다음 다시 승인하세요.",
   approval_removed_tafs_connection: (app: string) => `이 ${app} 연결은 삭제된 taf의 것이므로 이 taf에는 사용하지 않습니다. 대신 Coach가 이 taf를 위해 ${app}을(를) 연결합니다.`,
   approval_other_tafs_connection: (app: string) => `이 Card는 이 ${app} 연결과 다른 taf를 위한 것입니다. Coach가 이 taf 자체의 연결로 승인을 다시 보여 줍니다.`,
-  approval_earlier_connection: (app: string) => `이 ${app} 연결은 이전 채팅에서 시작되었으므로 여기서 이어 가지 않습니다. Coach가 이 taf를 위해 ${app}을(를) 다시 요청합니다.`,
+  approval_earlier_connection: (app: string) => `이 ${app} 연결은 이전 채팅에서 시작되었으므로 여기서 이어 가지 않습니다.`,
   approval_cards_not_issued: (why: string) => `KIFF가 taf의 Card를 발급하지 않았습니다: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor}이(가) 연결되었습니다. 다음은 Card입니다.`,
   approval_other_app_first: (vendor: string) => `${vendor}은(는) 아직 자체 승인을 기다리고 있습니다. 먼저 ${vendor}을(를) 승인하세요. 이 Card는 마지막 앱과 함께 옵니다.`,
