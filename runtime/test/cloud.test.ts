@@ -18306,6 +18306,17 @@ describe("KIFF's word that a person approved a draft", () => {
         expect(said()).toMatchObject({ answer: { taf_id: taf()[0]!.id } });
       });
 
+      // As the hand-over that was refused on 28 December left it: its yes claimed the key into one place, and the record names another.
+      it("makes it where the record names another place than its yes claimed the key into", async () => {
+        const { w, yes, result, taf, said } = await alone("connected");
+        await yes();
+        const place = (await w.claims.get("t_acme", "drf_s1"))!.tafID;
+        await w.claims.put("t_acme", "drf_s1", { secret: "", name: "Refunds", agentID: "", tafID: "taf-dddd0000000000000000" });
+        await result();
+        expect(taf()).toMatchObject([{ id: place, name: "Refunds" }]);
+        expect(said()).toMatchObject({ answer: { taf_id: place } });
+      });
+
       it("leaves the taf as it was made where the same start comes again after it, from an app or a hand-over", async () => {
         const { w, deps, yes, result, taf, said } = await alone("connected");
         await yes();
