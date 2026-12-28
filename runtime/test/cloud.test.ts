@@ -20892,6 +20892,27 @@ describe("an open computer hears that something changed", () => {
     expect((await t.home()).changed).toBe(moved);
   });
 
+  it("keeps the mark as a contract: Home's own, the same one, another after a change on the phone, and one that couldn't be read", async () => {
+    const t = setup();
+    // The answers are tafs cloud's own. Each part of a mark is random, so it's numbered here in the order it came.
+    const parts: string[] = [];
+    const numbered = <T>(v: T): T => JSON.parse(JSON.stringify(v).replace(/\b[0-9a-f]{16}\b/g, (p) => {
+      if (!parts.includes(p)) parts.push(p);
+      return String(parts.indexOf(p) + 1).padStart(16, "0");
+    })) as T;
+    await t.phonePromises(2);
+    const home = { changed: (await t.home()).changed };
+    const same = (await t.changed()).body;
+    await t.phonePromises(4);
+    const moved = (await t.changed()).body;
+    const next = { changed: (await t.home()).changed };
+    const down: Deps = { ...t.deps, coach: { ...t.coach, get: async (k: string) => { if (k.includes("#changed")) throw new Error("down"); return t.coach.get(k); } } };
+    const unread = (await call(t.w, "GET", "/v1/home/changed", { token: "ana", deps: down })).body;
+    const answer = numbered({ home, same, moved, next, unread });
+    expect(parts).toHaveLength(2);
+    contract("home-changed", "GET /v1/home's changed (the rest of Home is left out), then GET /v1/home/changed: nothing changed since (same), after a change on another device (moved), Home read again on it (next), and a 503 for one that couldn't be read (unread). An app compares the marks and reads nothing else in them.", answer);
+  });
+
   it("moves at each change, also at two in one second that are one push, and with no phone on the account", async () => {
     const t = setup();
     expect(t.w.phones).toEqual([]);
