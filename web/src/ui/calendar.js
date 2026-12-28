@@ -119,7 +119,7 @@ export function calendarView({ w, m, on, listed, lang }) {
       empty ? h("p", { class: "soft cal-none", id: "cal-none" }, w(NOTHING[mode])) : null,
     ];
   }
-  return h("main", { class: "calendar" },
+  return h("main", { class: "calendar wide" },
     // Its title in the bar, inline and centred, as the iPad's `.navigationBarTitleDisplayMode(.inline)`.
     h("header", { class: "top chat-bar" }, h("h1", { class: "chat-title" }, w("calendar.heading"))),
     h("div", { class: "cal-wide" },

@@ -25,8 +25,8 @@ export function homeView({ w, home, time, held = [], chosen = {}, lastResult = (
   };
   // The iPad's header: the title in its rounded face, its line dimmed under it (`OverviewView`).
   const top = h("header", { class: "top" }, h("div", {}, h("h1", { class: "display" }, w("home.overview.title")), h("p", { class: "dim subtitle" }, w("home.overview.subtitle"))));
-  if (!home) return h("main", {}, top, h("p", { class: "soft" }, w("common.loading")));
-  if (home.unreadable) return h("main", {}, top, h("p", { role: "alert", class: "no" }, w("home.couldnt_load_tafs")), h("button", { onclick: onRetry }, w("common.try_again")));
+  if (!home) return h("main", { class: "wide" }, top, h("p", { class: "soft" }, w("common.loading")));
+  if (home.unreadable) return h("main", { class: "wide" }, top, h("p", { role: "alert", class: "no" }, w("home.couldnt_load_tafs")), h("button", { onclick: onRetry }, w("common.try_again")));
   // Board 10 under the header, at an iPad's width only (app.css). The iPad's Overview draws no headline: that's
   // the iPhone's Home.
   const parts = [top, overviewArt()];
@@ -88,5 +88,5 @@ export function homeView({ w, home, time, held = [], chosen = {}, lastResult = (
       h("div", {}, h("div", { class: "name" }, s.name), s.finishWords ? h("div", { class: "amber small" }, s.finishWords) : null)))));
   }
   if (home.tafs.length) parts.push(h("p", { class: "soft small overview-foot" }, w("home.overview.each_line_opens")));
-  return h("main", {}, parts);
+  return h("main", { class: "wide" }, parts);
 }
