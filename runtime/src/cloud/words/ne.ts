@@ -48,6 +48,7 @@ export const ne: Partial<Words> = {
   home_discard_yes: "रद्द गर्नुहोस्",
   home_discard_no: "राख्नुहोस्",
   home_setting_up_theirs: "अरू कसैले यो सेट गर्दैछ। उहाँ मात्र यसलाई सक्न वा रद्द गर्न सक्नुहुन्छ।",
+  home_setting_up_now: "सेट हुँदैछ।",
   home_setting_up_managers: "यसका Card व्यवस्थापन गर्न सक्ने व्यक्तिले मात्र यसलाई रद्द गर्न सक्छ।",
   home_discard_text_kept: "यसको Card फिर्ता लिइन्छ। केही पनि चल्दैन।",
   home_needs_you_none: "कुनै कुराले तपाईंलाई पर्खिरहेको छैन।",
@@ -102,6 +103,7 @@ export const ne: Partial<Words> = {
   approval_delivery_differs: "यो Card ले तपाईंको ठेगानामा होइन, अर्को ठेगानामा पुर्‍याउँछ। केही पनि स्वीकृत भएन। Coach ले यसलाई फेरि तयार गर्छ।",
   made_try_failed: (taf: string) => `${taf} सेट भयो, तर यसको एपमा यसको पहिलो प्रयास सफल भएन। किन, Coach यो च्याटमा भन्छ।`,
   made_not_tried: (taf: string) => `${taf} सेट भयो। यसको पहिलो रन नै यसको एप प्रयोग गर्ने पहिलो हो।`,
+  made_set_up: (taf: string) => `${taf} सेट भयो।`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "सबै",
   act_f_done: "भयो",
@@ -205,6 +207,7 @@ export const ne: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `${vendor} सँगको जडानले काम गरेन, त्यसैले केही पनि जोडिएन। तपाईं फेरि प्रयास गर्न, वा Coach लाई कारण सोध्न सक्नुहुन्छ।`,
   approval_failed_default: "यो पूरा भएन",
   approval_answer_approved: "स्वीकृत",
+  approval_answer_approved_by_colleague: "एक सहकर्मीले स्वीकृत गर्नुभयो",
   approval_answer_declined: "अस्वीकृत",
   approval_no_not_kept: "तपाईंको \"होइन\" अझै राखिएको छैन, त्यसैले यो अझै स्वीकृत हुन सक्छ। केही बेरमा फेरि प्रयास गर्नुहोस्।",
   approval_said_no: "तपाईंले यसलाई \"होइन\" भन्नुभयो, त्यसैले यो अब स्वीकृत गर्न सकिँदैन। Coach सँग नयाँ माग्नुहोस्।",

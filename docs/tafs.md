@@ -245,6 +245,11 @@ when the draft it names is one the setup submitted (kiff/agents' `GET /drafts/{i
 the hand-over claims), names that agent, and isn't claimed yet. A KIFF agent tafs didn't draft
 is never listed, and nothing is when kiff/agents can't be asked.
 
+A taf that's made at its yes, from the card that holds it whole ([approvals.md](approvals.md)), has
+nothing for its person to finish. Until it's made its row says "It's being set up." to everybody who
+sees it (`note`), beside its `discard` for the person who started it, and its chat no longer waits in
+`coach_waiting`. Once KIFF tells that yes no more, a day later, the chat waits again and says why.
+
 A Card can also be approved after the chat stopped showing its result: the chat ended first, or
 its result was answered "never approved" 15 minutes in, and the Card went through later. No result
 names that agent then, but kiff/agents still holds the setup's draft for it, unclaimed

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { AgentsError, type AIBound, type AttachmentRef, type DeliveredFile, type Notify, type AgentDefinition, type AgentVersion, type Fired, type Look, type Looked, type Note, type Requester, type Run, type RunAt, type Schedule, type Session, type SessionEvent, type Switching, type Trial, type TrialSummary, type TrialWrite } from "../src/cloud/agents.js";
+import { AgentsError, type AIBound, type AttachmentRef, type DeliveredFile, type Notify, type AgentDefinition, type AgentVersion, type TafDraftClaim, type Fired, type Look, type Looked, type Note, type Requester, type Run, type RunAt, type Schedule, type Session, type SessionEvent, type Switching, type Trial, type TrialSummary, type TrialWrite } from "../src/cloud/agents.js";
 import type { CoachStore } from "../src/cloud/coach.js";
 
 import type { DoorStore } from "../src/cloud/doors/model.js";
@@ -94,7 +94,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
   const events = new Map<string, SessionEvent[]>();
   const notes = new Map<string, Note[]>();
   /** Drafts Setup submitted (kiff/agents#94): draft id → its agent, and where its key was claimed. */
-  const setupDrafts = new Map<string, { tenant: string; agent: string; keyRef?: string; name?: string; requester?: Requester; waits?: boolean }>();
+  const setupDrafts = new Map<string, { tenant: string; agent: string; keyRef?: string; name?: string; requester?: Requester; waits?: boolean; connects?: Pick<TafDraftClaim, "connect" | "connections"> }>();
   const fail = new Map<string, AgentsError | Error>();
   /** Schedules whose check finds nothing new: firing one by hand starts no run, as a quiet firing in kiff/agents. */
   const quiet = new Set<string>();
@@ -803,14 +803,14 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       if (!d || d.tenant !== tenant) throw gone();
       return { agent_id: d.agent, claimed: !!d.keyRef };
     },
-    async claimTafDraft(tenant, draftID, keyRef) {
-      calls.push(`claimTafDraft ${draftID} ${keyRef}`);
+    async claimTafDraft(tenant, draftID, keyRef, connect) {
+      calls.push(`claimTafDraft ${draftID} ${keyRef}${connect ? " connect" : ""}`);
       failing("claimTafDraft");
       const d = setupDrafts.get(draftID);
       if (!d || d.tenant !== tenant) throw gone();
       if (d.keyRef && d.keyRef !== keyRef) throw new AgentsError(409, "this draft's key was already claimed into another key_ref");
       d.keyRef = keyRef;
-      return { agent_id: d.agent, ...(d.waits ? { waits_for_start: true } : {}) };
+      return { agent_id: d.agent, ...(d.waits ? { waits_for_start: true } : {}), ...(connect ? d.connects ?? { connect: "none" } : {}) };
     },
     async getRun(tenant, agent, id) {
       failing("getRun");
@@ -898,19 +898,19 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       r.status = "RUNNING";
       return r;
     },
-    /** A result answered in tafs cloud's name, as kiff/agents takes it: only a result card of the paused run that still waits (else 409). */
+    /** A card answered in tafs cloud's name, as kiff/agents takes it: only a result, or an approval that holds its taf whole, of the paused run that still waits (else 409). */
     async answerResult(tenant, agent, id, card, outcome) {
       calls.push(`answerResult ${agent} ${id} ${card} ${JSON.stringify(outcome)}`);
       failing("answerResult");
       if ("taf_id" in outcome && ((old.rejectCheck && ("check" in outcome || "waits_for_start" in outcome)) || ((old.rejectCheck || old.rejectLook) && "look" in outcome))) throw new AgentsError(400, "a result's answer is {\"taf_id\": \"…\"}, {\"version\": n} or {\"failed\": \"<why>\"}");
       const r = runs.find((x) => x.tenant === tenant && x.agent === agent && x.id === id);
-      const q = r?.status === "PAUSED" ? (r.requirements ?? []).find((x) => x.kind === "card" && !x.answered && (x.input as { id?: string; type?: string })?.id === card && (x.input as { type?: string }).type === "result") : undefined;
+      const q = r?.status === "PAUSED" ? (r.requirements ?? []).find((x) => x.kind === "card" && !x.answered && (x.input as { id?: string; type?: string })?.id === card && ((x.input as { type?: string }).type === "result" || ((x.input as { type?: string }).type === "approval" && !!(x.input as { taf?: unknown }).taf))) : undefined;
       if (!r || !q) throw new AgentsError(409, "no card of this run waits for an answer by that id", undefined, "card_not_waiting");
       q.answered = now().toISOString();
       q.result = { answer: outcome, answered_by: "tafs cloud" };
       const words = "taf_id" in outcome ? (outcome.check ? `Refunds is set up, but its first check couldn't read its work: ${outcome.check}` : "Refunds is set up") : "version" in outcome ? `Version ${outcome.version} is ready to try` : `It didn't go through: ${outcome.failed}`;
       const list = events.get(r.session) ?? [];
-      list.push({ session: r.session, run: r.id, seq: list.length + 1, time: now().toISOString(), kind: "answered", body: { id: card, type: "result", answer: outcome, words, answered_by: "tafs cloud" } });
+      list.push({ session: r.session, run: r.id, seq: list.length + 1, time: now().toISOString(), kind: "answered", body: { id: card, type: (q.input as { type?: string }).type, answer: outcome, words, answered_by: "tafs cloud" } });
       events.set(r.session, list);
       return r;
     },

@@ -49,6 +49,7 @@ export const hy: Partial<Words> = {
   home_discard_yes: "Մերժել",
   home_discard_no: "Պահել",
   home_setting_up_theirs: "Ուրիշն է սա կարգավորում։ Միայն նա կարող է այն ավարտել կամ մերժել։",
+  home_setting_up_now: "Կարգավորվում է։",
   home_setting_up_managers: "Միայն նա, ով կարող է կառավարել դրա Card-երը, կարող է այն մերժել։",
   home_discard_text_kept: "Դրա Card-ը հետ է կանչվում։ Ոչինչ չի աշխատում։",
   home_needs_you_none: "Ոչինչ ձեր կարիքը չունի։",
@@ -103,6 +104,7 @@ export const hy: Partial<Words> = {
   approval_delivery_differs: "Այս Card-ը առաքում է ոչ թե ձեր, այլ մեկ ուրիշ հասցեով։ Ոչինչ չի հաստատվել։ Coach-ը այն նորից է կազմում։",
   made_try_failed: (taf: string) => `${taf}-ը կարգավորված է, բայց իր հավելվածում առաջին փորձը չստացվեց։ Coach-ը այս զրույցում ասում է՝ ինչու։`,
   made_not_tried: (taf: string) => `${taf}-ը կարգավորված է։ Նրա առաջին գործարկումն է առաջինը, որ օգտագործում է իր հավելվածը։`,
+  made_set_up: (taf: string) => `${taf}-ը կարգավորված է։`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "Բոլորը",
   act_f_done: "Պատրաստ է",
@@ -206,6 +208,7 @@ export const hy: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `${vendor}-ի հետ կապը չաշխատեց, ուստի ոչինչ չի միացվել։ Կարող եք փորձել նորից կամ հարցնել Coach-ին՝ ինչու։`,
   approval_failed_default: "այն չանցավ",
   approval_answer_approved: "Հաստատված է",
+  approval_answer_approved_by_colleague: "Հաստատել է թիմի մեկ այլ անդամ",
   approval_answer_declined: "Մերժված է",
   approval_no_not_kept: "Ձեր «ոչ»-ը դեռ պահված չէ, ուստի սա դեռ կարող է հաստատվել։ Փորձեք նորից մի փոքր ուշ։",
   approval_said_no: "Դուք «ոչ» ասացիք սրան, ուստի այն այլևս չի կարող հաստատվել։ Խնդրեք Coach-ից նորը։",

@@ -49,6 +49,7 @@ export const sq: Partial<Words> = {
   home_discard_yes: "Hiqe",
   home_discard_no: "Mbaje",
   home_setting_up_theirs: "Këtë po e konfiguron dikush tjetër. Vetëm ai mund ta përfundojë ose ta heqë.",
+  home_setting_up_now: "Po konfigurohet.",
   home_setting_up_managers: "Vetëm dikush që mund të menaxhojë Card-et e tij mund ta heqë.",
   home_discard_text_kept: "Card-i i tij revokohet. Asgjë nuk ekzekutohet.",
   home_needs_you_none: "Asgjë nuk ka nevojë për ju.",
@@ -103,6 +104,7 @@ export const sq: Partial<Words> = {
   approval_delivery_differs: "Ky Card dorëzon në një adresë tjetër, jo në tuajën. Asgjë nuk u miratua. Coach e harton përsëri.",
   made_try_failed: (taf: string) => `${taf} është konfiguruar, por prova e tij e parë në aplikacionin e tij nuk funksionoi. Coach thotë pse në këtë bisedë.`,
   made_not_tried: (taf: string) => `${taf} është konfiguruar. Ekzekutimi i tij i parë është i pari që përdor aplikacionin e tij.`,
+  made_set_up: (taf: string) => `${taf} është konfiguruar.`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "Të gjitha",
   act_f_done: "U krye",
@@ -206,6 +208,7 @@ export const sq: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `Lidhja me ${vendor} nuk funksionoi, ndaj asgjë nuk u lidh. Mund të provoni përsëri ose ta pyesni Coach pse.`,
   approval_failed_default: "nuk kaloi",
   approval_answer_approved: "Miratuar",
+  approval_answer_approved_by_colleague: "Miratuar nga dikush tjetër i ekipit",
   approval_answer_declined: "Refuzuar",
   approval_no_not_kept: "„Jo“-ja juaj nuk është ruajtur ende, ndaj kjo mund të miratohet ende. Provoni përsëri pas pak.",
   approval_said_no: "Këtij i thatë „jo“, ndaj nuk mund të miratohet më. Kërkojini Coach një të ri.",

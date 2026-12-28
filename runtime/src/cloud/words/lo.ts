@@ -48,6 +48,7 @@ export const lo: Partial<Words> = {
   home_discard_yes: "ຍົກເລີກ",
   home_discard_no: "ເກັບໄວ້",
   home_setting_up_theirs: "ຄົນອື່ນກຳລັງຕັ້ງອັນນີ້. ມີແຕ່ລາວທີ່ຕັ້ງໃຫ້ສຳເລັດ ຫຼື ຍົກເລີກໄດ້.",
+  home_setting_up_now: "ກຳລັງຕັ້ງຄ່າ.",
   home_setting_up_managers: "ມີແຕ່ຄົນທີ່ຈັດການ Card ຂອງມັນໄດ້ ທີ່ຍົກເລີກມັນໄດ້.",
   home_discard_text_kept: "Card ຂອງມັນຖືກຖອນຄືນ. ບໍ່ມີຫຍັງເຮັດວຽກ.",
   home_needs_you_none: "ບໍ່ມີຫຍັງຕ້ອງການທ່ານ.",
@@ -102,6 +103,7 @@ export const lo: Partial<Words> = {
   approval_delivery_differs: "Card ນີ້ສົ່ງໄປທີ່ຢູ່ອື່ນທີ່ບໍ່ແມ່ນຂອງເຈົ້າ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ. Coach ຮ່າງມັນໃໝ່.",
   made_try_failed: (taf: string) => `${taf} ຕັ້ງຄ່າແລ້ວ ແຕ່ການລອງຄັ້ງທຳອິດກັບແອັບຂອງມັນບໍ່ສຳເລັດ. Coach ບອກເຫດຜົນໃນການສົນທະນານີ້.`,
   made_not_tried: (taf: string) => `${taf} ຕັ້ງຄ່າແລ້ວ. ການແລ່ນຄັ້ງທຳອິດຂອງມັນ ແມ່ນຄັ້ງທຳອິດທີ່ໃຊ້ແອັບຂອງມັນ.`,
+  made_set_up: (taf: string) => `${taf} ຕັ້ງຄ່າແລ້ວ.`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "ທັງໝົດ",
   act_f_done: "ສຳເລັດ",
@@ -205,6 +207,7 @@ export const lo: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `ການເຊື່ອມຕໍ່ກັບ ${vendor} ບໍ່ໄດ້ຜົນ, ສະນັ້ນບໍ່ມີຫຍັງຖືກເຊື່ອມຕໍ່. ທ່ານສາມາດລອງອີກ, ຫຼືຖາມ Coach ວ່າເປັນຫຍັງ.`,
   approval_failed_default: "ມັນບໍ່ສຳເລັດ",
   approval_answer_approved: "ອະນຸມັດແລ້ວ",
+  approval_answer_approved_by_colleague: "ເພື່ອນຮ່ວມງານອະນຸມັດແລ້ວ",
   approval_answer_declined: "ປະຕິເສດແລ້ວ",
   approval_no_not_kept: "ຄຳວ່າ \"ບໍ່\" ຂອງທ່ານຍັງບໍ່ທັນຖືກເກັບໄວ້, ສະນັ້ນອັນນີ້ຍັງອາດຖືກອະນຸມັດໄດ້. ກະລຸນາລອງອີກໃນອີກບໍ່ດົນ.",
   approval_said_no: "ທ່ານໄດ້ບອກວ່າ \"ບໍ່\" ກັບອັນນີ້, ສະນັ້ນມັນບໍ່ສາມາດອະນຸມັດໄດ້ອີກແລ້ວ. ກະລຸນາຂໍອັນໃໝ່ຈາກ Coach.",

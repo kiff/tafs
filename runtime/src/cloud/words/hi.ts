@@ -48,6 +48,7 @@ export const hi: Partial<Words> = {
   home_discard_yes: "छोड़ें",
   home_discard_no: "रखें",
   home_setting_up_theirs: "कोई और इसे सेट कर रहा है। सिर्फ़ वही इसे पूरा कर सकता है या छोड़ सकता है।",
+  home_setting_up_now: "इसे सेट किया जा रहा है।",
   home_setting_up_managers: "सिर्फ़ वही इसे छोड़ सकता है जो इसके Card संभाल सकता है।",
   home_discard_text_kept: "इसका Card वापस ले लिया जाता है। कुछ नहीं चलता।",
   home_needs_you_none: "किसी को आपकी ज़रूरत नहीं है।",
@@ -102,6 +103,7 @@ export const hi: Partial<Words> = {
   approval_delivery_differs: "यह Card आपके पते के बजाय किसी और पते पर पहुँचाता है। कुछ भी मंज़ूर नहीं हुआ। Coach इसे फिर से तैयार करता है।",
   made_try_failed: (taf: string) => `${taf} सेट हो गया है, लेकिन उसके ऐप पर उसकी पहली कोशिश काम नहीं आई। क्यों, यह Coach इस चैट में बताता है।`,
   made_not_tried: (taf: string) => `${taf} सेट हो गया है। उसका पहला रन ही पहली बार उसके ऐप का इस्तेमाल करेगा।`,
+  made_set_up: (taf: string) => `${taf} सेट हो गया है।`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "सभी",
   act_f_done: "हो गया",
@@ -205,6 +207,7 @@ export const hi: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `${vendor} से कनेक्शन काम नहीं किया, इसलिए कुछ भी नहीं जुड़ा। आप फिर से कोशिश कर सकते हैं, या Coach से वजह पूछ सकते हैं।`,
   approval_failed_default: "यह पूरा नहीं हुआ",
   approval_answer_approved: "मंज़ूर",
+  approval_answer_approved_by_colleague: "किसी सहकर्मी ने मंज़ूर किया",
   approval_answer_declined: "अस्वीकार",
   approval_no_not_kept: "आपकी \"नहीं\" अभी रखी नहीं गई है, इसलिए यह अब भी मंज़ूर हो सकता है। थोड़ी देर में फिर से कोशिश करें।",
   approval_said_no: "आपने इसे \"नहीं\" कहा, इसलिए यह अब मंज़ूर नहीं हो सकता। Coach से नया माँगें।",

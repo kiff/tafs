@@ -16,6 +16,16 @@
     "cards": [],
     "category_lines": [
       {
+        "category": "more",
+        "group": "goes_ahead",
+        "words": "Lets refund charge go by itself, where each over €80 asked you first: €200 in total a day"
+      },
+      {
+        "category": "more",
+        "group": "goes_ahead",
+        "words": "Removes KIFF's own stop on a taf that loops"
+      },
+      {
         "category": "no_longer",
         "group": "cant",
         "words": "No longer: list files"
@@ -38,7 +48,7 @@
     "holds": [
       {
         "action": "read_charge",
-        "ceiling": false,
+        "ceiling": true,
         "each_call": "runs",
         "limits": [
           {

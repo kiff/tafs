@@ -48,6 +48,7 @@ export const km: Partial<Words> = {
   home_discard_yes: "បោះបង់",
   home_discard_no: "រក្សាទុក",
   home_setting_up_theirs: "អ្នកផ្សេងកំពុងរៀបចំវា។ មានតែគាត់ទេដែលអាចបញ្ចប់ ឬបោះបង់វាបាន។",
+  home_setting_up_now: "កំពុងរៀបចំ។",
   home_setting_up_managers: "មានតែអ្នកដែលអាចគ្រប់គ្រង Card របស់វាប៉ុណ្ណោះ ដែលអាចបោះបង់វាបាន។",
   home_discard_text_kept: "Card របស់វាត្រូវបានដកហូត។ គ្មានអ្វីដំណើរការទេ។",
   home_needs_you_none: "គ្មានអ្វីត្រូវការអ្នកទេ។",
@@ -102,6 +103,7 @@ export const km: Partial<Words> = {
   approval_delivery_differs: "Card នេះដឹកជញ្ជូនទៅអាសយដ្ឋានផ្សេង មិនមែនរបស់អ្នកទេ។ គ្មានអ្វីត្រូវបានអនុម័តទេ។ Coach រៀបចំវាម្ដងទៀត។",
   made_try_failed: (taf: string) => `${taf} ត្រូវបានរៀបចំហើយ ប៉ុន្តែការសាកល្បងលើកដំបូងរបស់វាលើកម្មវិធីរបស់វាមិនដំណើរការទេ។ Coach ប្រាប់មូលហេតុនៅក្នុងការជជែកនេះ។`,
   made_not_tried: (taf: string) => `${taf} ត្រូវបានរៀបចំហើយ។ ការដំណើរការលើកដំបូងរបស់វា គឺជាលើកដំបូងដែលប្រើកម្មវិធីរបស់វា។`,
+  made_set_up: (taf: string) => `${taf} ត្រូវបានរៀបចំហើយ។`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "ទាំងអស់",
   act_f_done: "រួចរាល់",
@@ -205,6 +207,7 @@ export const km: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `ការតភ្ជាប់ទៅ ${vendor} មិនដំណើរការទេ ដូច្នេះគ្មានអ្វីត្រូវបានតភ្ជាប់ទេ។ អ្នកអាចព្យាយាមម្តងទៀត ឬសួរ Coach ពីមូលហេតុ។`,
   approval_failed_default: "វាមិនបានសម្រេចទេ",
   approval_answer_approved: "បានអនុម័ត",
+  approval_answer_approved_by_colleague: "បានអនុម័តដោយមិត្តរួមការងារ",
   approval_answer_declined: "បានបដិសេធ",
   approval_no_not_kept: "ចម្លើយ \"ទេ\" របស់អ្នកមិនទាន់ត្រូវបានរក្សាទុកនៅឡើយទេ ដូច្នេះវានៅតែអាចត្រូវបានអនុម័ត។ សូមព្យាយាមម្តងទៀតបន្តិចទៀត។",
   approval_said_no: "អ្នកបាននិយាយថា \"ទេ\" ចំពោះវា ដូច្នេះវាមិនអាចអនុម័តបានទៀតទេ។ សូមស្នើ Coach រកថ្មីមួយ។",

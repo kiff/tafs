@@ -49,6 +49,7 @@ export const ca: Partial<Words> = {
   home_discard_yes: "Descarta",
   home_discard_no: "Conserva-ho",
   home_setting_up_theirs: "Una altra persona ho està configurant. Només ella ho pot acabar o descartar.",
+  home_setting_up_now: "S'està configurant.",
   home_setting_up_managers: "Només qui pot gestionar els seus Cards ho pot descartar.",
   home_discard_text_kept: "El seu Card es revoca. No s'executa res.",
   home_needs_you_none: "Res no et necessita.",
@@ -103,6 +104,7 @@ export const ca: Partial<Words> = {
   approval_delivery_differs: "Aquest Card lliura en una altra adreça que no és la teva. No s'ha aprovat res. Coach el torna a redactar.",
   made_try_failed: (taf: string) => `${taf} està configurat, però el seu primer intent amb la seva app no ha funcionat. Coach diu per què en aquest xat.`,
   made_not_tried: (taf: string) => `${taf} està configurat. La seva primera execució és la primera que fa servir la seva app.`,
+  made_set_up: (taf: string) => `${taf} està configurat.`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "Tots",
   act_f_done: "Fet",
@@ -206,6 +208,7 @@ export const ca: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `La connexió amb ${vendor} no ha funcionat, així que no s'ha connectat res. Pots tornar-ho a provar o preguntar a Coach per què.`,
   approval_failed_default: "no s'ha completat",
   approval_answer_approved: "Aprovat",
+  approval_answer_approved_by_colleague: "Aprovat per una altra persona de l'equip",
   approval_answer_declined: "Rebutjat",
   approval_no_not_kept: "El teu no encara no s'ha desat, així que això encara es podria aprovar. Torna-ho a provar d'aquí a un moment.",
   approval_said_no: "Hi vas dir que no, així que ja no es pot aprovar. Demana'n un de nou a Coach.",

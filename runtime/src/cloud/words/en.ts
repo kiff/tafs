@@ -379,6 +379,7 @@ export const en = {
   approval_status: (status: string) => status.replace(/_/g, " "),
   // An approval card's answer in the thread, as the app words it (coach.answer.approve_failed).
   approval_answer_approved: "Approved",
+  approval_answer_approved_by_colleague: "Approved by a colleague",
   approval_answer_declined: "Declined",
   approval_no_not_kept: "Your no isn't kept yet, so this could still be approved. Try again in a moment.",
   approval_said_no: "You said no to this one, so it can't be approved any more. Ask Coach for a new one.",
@@ -504,6 +505,7 @@ export const en = {
   home_discard_yes: "Discard",
   home_discard_no: "Keep it",
   home_setting_up_theirs: "Someone else is setting this up. Only they can finish or discard it.",
+  home_setting_up_now: "It's being set up.",
   home_setting_up_managers: "Only someone who can manage its Cards can discard it.",
   home_discard_text_kept: "Its Card is revoked. Nothing runs.",
   home_needs_you_none: "Nothing needs you.",
@@ -1356,6 +1358,8 @@ export const en = {
   made_try_failed: (taf: string) => `${taf} is set up, but its first try on its app didn't work. Coach says why in this chat.`,
   /** The same card when nothing was tried on its app before Coach handed it over. */
   made_not_tried: (taf: string) => `${taf} is set up. Its first run is the first that uses its app.`,
+  /** Coach's card for a new taf that tafs cloud made at its yes, with nothing left to say of its first try. */
+  made_set_up: (taf: string) => `${taf} is set up.`,
   /** A result Coach handed over that a field of its own kept from being made, past the hand-over's hold: after "{name} wasn't set up:". */
   handover_not_finished: "Coach's hand-over wasn't finished",
   cts_title: "Give Coach its tools",

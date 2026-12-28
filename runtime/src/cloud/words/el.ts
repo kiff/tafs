@@ -48,6 +48,7 @@ export const el: Partial<Words> = {
   home_discard_yes: "Απόρριψη",
   home_discard_no: "Κράτησέ το",
   home_setting_up_theirs: "Κάποιος άλλος το ρυθμίζει. Μόνο αυτός μπορεί να το ολοκληρώσει ή να το απορρίψει.",
+  home_setting_up_now: "Ρυθμίζεται τώρα.",
   home_setting_up_managers: "Μόνο όποιος μπορεί να διαχειρίζεται τις Cards του μπορεί να το απορρίψει.",
   home_discard_text_kept: "Η Card του ανακαλείται. Τίποτα δεν εκτελείται.",
   home_needs_you_none: "Τίποτα δεν σε χρειάζεται.",
@@ -102,6 +103,7 @@ export const el: Partial<Words> = {
   approval_delivery_differs: "Αυτή η Card παραδίδει σε άλλη διεύθυνση από τη δική σου. Δεν εγκρίθηκε τίποτα. Ο Coach τη συντάσσει ξανά.",
   made_try_failed: (taf: string) => `Το ${taf} ρυθμίστηκε, αλλά η πρώτη του δοκιμή στην εφαρμογή του δεν πέτυχε. Ο Coach λέει γιατί σε αυτή τη συνομιλία.`,
   made_not_tried: (taf: string) => `Το ${taf} ρυθμίστηκε. Η πρώτη του εκτέλεση είναι η πρώτη που χρησιμοποιεί την εφαρμογή του.`,
+  made_set_up: (taf: string) => `Το ${taf} ρυθμίστηκε.`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "Όλα",
   act_f_done: "Έγινε",
@@ -205,6 +207,7 @@ export const el: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `Η σύνδεση με το ${vendor} δεν λειτούργησε, οπότε δεν συνδέθηκε τίποτα. Μπορείς να δοκιμάσεις ξανά ή να ρωτήσεις τον Coach γιατί.`,
   approval_failed_default: "δεν ολοκληρώθηκε",
   approval_answer_approved: "Εγκρίθηκε",
+  approval_answer_approved_by_colleague: "Εγκρίθηκε από άλλο μέλος της ομάδας",
   approval_answer_declined: "Απορρίφθηκε",
   approval_no_not_kept: "Το «όχι» σου δεν έχει κρατηθεί ακόμα, οπότε αυτό θα μπορούσε ακόμα να εγκριθεί. Δοκίμασε ξανά σε λίγο.",
   approval_said_no: "Είπες όχι σε αυτό, οπότε δεν μπορεί πια να εγκριθεί. Ζήτα από τον Coach ένα καινούργιο.",

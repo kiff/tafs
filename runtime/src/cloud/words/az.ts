@@ -49,6 +49,7 @@ export const az: Partial<Words> = {
   home_discard_yes: "Ləğv edin",
   home_discard_no: "Saxlayın",
   home_setting_up_theirs: "Bunu başqası qurur. Yalnız o bitirə və ya ləğv edə bilər.",
+  home_setting_up_now: "Qurulur.",
   home_setting_up_managers: "Onu yalnız Card-larını idarə edə bilən biri ləğv edə bilər.",
   home_discard_text_kept: "Onun Card-ı geri götürülür. Heç nə işləmir.",
   home_needs_you_none: "Sizə heç nə lazım deyil.",
@@ -103,6 +104,7 @@ export const az: Partial<Words> = {
   approval_delivery_differs: "Bu Card sizinkindən başqa ünvana çatdırır. Heç nə təsdiqlənmədi. Coach onu yenidən hazırlayır.",
   made_try_failed: (taf: string) => `${taf} quruldu, lakin onun tətbiqdəki ilk cəhdi alınmadı. Coach səbəbini bu çatda deyir.`,
   made_not_tried: (taf: string) => `${taf} quruldu. Onun tətbiqdən istifadə edən ilk işi ilk işə salınmasıdır.`,
+  made_set_up: (taf: string) => `${taf} quruldu.`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "Hamısı",
   act_f_done: "Tamamlandı",
@@ -206,6 +208,7 @@ export const az: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `${vendor} ilə bağlantı işləmədi, ona görə də heç nə qoşulmadı. Yenidən cəhd edə və ya Coach-dan səbəbini soruşa bilərsiniz.`,
   approval_failed_default: "keçmədi",
   approval_answer_approved: "Təsdiq edildi",
+  approval_answer_approved_by_colleague: "Komandadan biri təsdiq etdi",
   approval_answer_declined: "Rədd edildi",
   approval_no_not_kept: "\"Xeyr\" cavabınız hələ saxlanılmayıb, ona görə də bu hələ təsdiq edilə bilər. Bir az sonra yenidən cəhd edin.",
   approval_said_no: "Buna \"xeyr\" dediniz, ona görə də artıq təsdiq edilə bilməz. Coach-dan yenisini istəyin.",

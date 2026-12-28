@@ -48,6 +48,7 @@ export const ka: Partial<Words> = {
   home_discard_yes: "გაუქმება",
   home_discard_no: "დატოვება",
   home_setting_up_theirs: "ამას სხვა ამზადებს. მხოლოდ მას შეუძლია მისი დასრულება ან გაუქმება.",
+  home_setting_up_now: "მზადდება.",
   home_setting_up_managers: "მისი გაუქმება მხოლოდ მას შეუძლია, ვისაც მისი Card-ების მართვა შეუძლია.",
   home_discard_text_kept: "მისი Card უქმდება. არაფერი ეშვება.",
   home_needs_you_none: "არაფერი გელოდებათ.",
@@ -102,6 +103,7 @@ export const ka: Partial<Words> = {
   approval_delivery_differs: "ეს Card სხვა მისამართზე აგზავნის და არა თქვენსაზე. არაფერი დამტკიცებულა. Coach მას თავიდან ადგენს.",
   made_try_failed: (taf: string) => `${taf} მომზადებულია, მაგრამ მისი პირველი ცდა მის აპში არ გამოვიდა. Coach ამ ჩატში ამბობს, რატომ.`,
   made_not_tried: (taf: string) => `${taf} მომზადებულია. მისი პირველი გაშვება იქნება პირველი, რომელიც მის აპს გამოიყენებს.`,
+  made_set_up: (taf: string) => `${taf} მომზადებულია.`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "ყველა",
   act_f_done: "მზადაა",
@@ -205,6 +207,7 @@ export const ka: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `${vendor}-თან კავშირი არ იმუშავა, ამიტომ არაფერი დაკავშირებულა. შეგიძლიათ სცადოთ ხელახლა ან ჰკითხოთ Coach-ს მიზეზი.`,
   approval_failed_default: "ვერ შესრულდა",
   approval_answer_approved: "დამტკიცებულია",
+  approval_answer_approved_by_colleague: "დაამტკიცა კოლეგამ",
   approval_answer_declined: "უარყოფილია",
   approval_no_not_kept: "თქვენი „არა“ ჯერ არ არის შენახული, ამიტომ ეს ჯერ კიდევ შეიძლება დამტკიცდეს. სცადეთ ხელახლა ცოტა ხანში.",
   approval_said_no: "ამაზე „არა“ თქვით, ამიტომ მისი დამტკიცება აღარ შეიძლება. სთხოვეთ Coach-ს ახალი.",

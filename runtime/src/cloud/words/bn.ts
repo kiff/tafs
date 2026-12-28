@@ -48,6 +48,7 @@ export const bn: Partial<Words> = {
   home_discard_yes: "বাতিল করুন",
   home_discard_no: "রেখে দিন",
   home_setting_up_theirs: "অন্য কেউ এটি সেট আপ করছেন। শুধু তিনিই এটি শেষ বা বাতিল করতে পারেন।",
+  home_setting_up_now: "এটি সেট আপ হচ্ছে।",
   home_setting_up_managers: "এর Card পরিচালনা করতে পারেন এমন কেউই শুধু এটি বাতিল করতে পারেন।",
   home_discard_text_kept: "এর Card প্রত্যাহার করা হয়। কিছুই চলে না।",
   home_needs_you_none: "কিছুই আপনার অপেক্ষায় নেই।",
@@ -102,6 +103,7 @@ export const bn: Partial<Words> = {
   approval_delivery_differs: "এই Card আপনার ঠিকানার বদলে অন্য ঠিকানায় পৌঁছায়। কিছুই অনুমোদিত হয়নি। Coach এটি আবার তৈরি করে।",
   made_try_failed: (taf: string) => `${taf} সেট আপ হয়েছে, কিন্তু তার অ্যাপে প্রথম চেষ্টা কাজ করেনি। কেন, তা Coach এই চ্যাটে বলছে।`,
   made_not_tried: (taf: string) => `${taf} সেট আপ হয়েছে। এর প্রথম রানই প্রথমবার এর অ্যাপ ব্যবহার করবে।`,
+  made_set_up: (taf: string) => `${taf} সেট আপ হয়েছে।`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "সব",
   act_f_done: "সম্পন্ন",
@@ -205,6 +207,7 @@ export const bn: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `${vendor}-এর সঙ্গে সংযোগ কাজ করেনি, তাই কিছুই সংযুক্ত হয়নি। আপনি আবার চেষ্টা করতে পারেন, বা Coach-কে কারণ জিজ্ঞেস করতে পারেন।`,
   approval_failed_default: "এটি সম্পন্ন হয়নি",
   approval_answer_approved: "অনুমোদিত",
+  approval_answer_approved_by_colleague: "একজন সহকর্মী অনুমোদন করেছেন",
   approval_answer_declined: "প্রত্যাখ্যাত",
   approval_no_not_kept: "আপনার \"না\" এখনও রাখা হয়নি, তাই এটি এখনও অনুমোদিত হতে পারে। একটু পরে আবার চেষ্টা করুন।",
   approval_said_no: "আপনি এটিকে \"না\" বলেছেন, তাই এটি আর অনুমোদন করা যায় না। Coach-এর কাছে নতুন একটি চান।",

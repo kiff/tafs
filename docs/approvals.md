@@ -501,6 +501,44 @@ now**. One that couldn't be shown has its line and **OK**.
    "Done within the Card", the same as KIFF's own trail on its receipt (Android:
    `KiffMapping.record`).
 
+A draft's yes is told by KIFF's server too, with every app closed (`POST /v1/kiff-yes`, `approvedstep.ts`). The word is a
+signed step for one account and one draft, and orders nothing: tafs cloud reads back from KIFF what was approved. It's
+answered as taken where nothing waits for it here, as for a taf that's made already. One that couldn't be read, or whose
+Cards aren't in force yet, comes again from KIFF.
+
+**A card that holds its taf whole** (a new taf's approval with `taf` on it) has that word as the one thing that makes its
+taf: from what the card held for that draft at that version, with no turn of Coach's, once. Before anybody can say yes,
+tafs cloud checks that the taf can be made as it's written, and Coach gets every fault of it at once. From the yes on, the
+card reads approved wherever it was given, with nothing to press, until its taf is made and the card shows it. An app that
+reports the yes answers its person alone: it connects nothing and tells Coach nothing, so nobody writes the taf a second
+time. KIFF tells a yes for a day. Where no taf came of it by then, the yes is spent (`YES_TOLD_MS`): Coach asks again with a
+new draft, and a later word of the old one makes nothing.
+
+**One version of a draft belongs to one such card,** since a yes names the draft and not the card. A second card over it that
+would set up something else (another hour, name or instructions) goes back to Coach before anybody can say yes, and the first
+one's yes makes the first one's taf. The same card shown again takes the first one's place, and the yes answers that one.
+
+**Whose yes counts is KIFF's to say.** Whoever may approve on the account can say yes to a card that a colleague asked for.
+The taf is made for the person who asked, and the card says "Approved by a colleague", never that its reader said yes.
+
+**A yes that comes in after the person wrote under the card** has their message as the card's answer, so what came of the yes
+is drawn beneath it in the chat, made or not, and Coach reads it with their next message. Where no taf was made, also because
+the day ended (`lateYeses`), the chat stands in Needs you and the brief until Coach has been told, or it's set aside.
+
+**The apps that such a card names** are connected as the taf's key is claimed (`claimTafDraft` with `connect`): kiff/agents asks
+planque with that key, and planque connects what KIFF says was approved. No taf is made before all of them are connected:
+
+- **One that failed, or that couldn't be read,** is asked for again with KIFF's next word of the same yes, a minute later. Past
+  the first hour (`HANDOVER_FIRST_HOUR_MS`) the next failing try is the last: Coach is told which app it is and that this yes is
+  spent, and asks again with a new draft.
+- **One that isn't as its card said any more, or a yes that connects none,** goes back to Coach at once: only a new approval helps.
+
+A yes that made nothing leaves its name in the list for its Discard, since its key may be claimed by then.
+
+**Nobody is waited for meanwhile.** From the first word of such a yes, KIFF's or the app's own report, the chat leaves Needs
+you and the brief, and the taf's row on Home says that it's being set up, also once its key is claimed. tafs cloud keeps that
+the yes came (`approvedYesKey`: the draft, and its agent once KIFF has named it) for the day KIFF tells it, and no longer.
+
 ## Alerts while tafs is closed
 
 KIFF tells tafs cloud when a call is held, and tafs cloud tells the account's phones

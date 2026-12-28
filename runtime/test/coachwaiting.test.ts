@@ -95,6 +95,19 @@ describe("a Coach chat that handed a taf over", () => {
   });
 });
 
+describe("a yes that came to nothing after a message", () => {
+  const LATE = { session: "s9", run: "r9", name: "Refunds", since: "2026-11-14T09:00:00Z" };
+  const waiting = (runs: Run[]) => coachWaitingOf(runs, "coach", "u_ana", now, "en", "UTC", new Map(), [LATE]);
+
+  it("waits in its chat, by its taf's name", () => {
+    expect(waiting([]).map((w) => [w.session, w.words.line])).toEqual([["s9", "Refunds: Coach has been waiting for your answer since 09:00."]]);
+  });
+
+  it("stands once where its chat waits for something else already", () => {
+    expect(waiting([{ ...run({ type: "approval" }), session: "s9" }]).map((w) => w.session)).toEqual(["s9"]);
+  });
+});
+
 // 11 Dec, the Android emulator: "Create this taf: Coach is waiting for your answer since 11 Dec." about a draft made a minute
 // earlier. Today reads as a time, in each language's own words for a time; an earlier day as its date, where the person is.
 describe("since when a line waits", () => {

@@ -49,6 +49,7 @@ export const srLatn: Partial<Words> = {
   home_discard_yes: "Odbaci",
   home_discard_no: "Zadrži",
   home_setting_up_theirs: "Ovo podešava neko drugi. Samo on može da ga završi ili odbaci.",
+  home_setting_up_now: "Upravo se podešava.",
   home_setting_up_managers: "Samo neko ko može da upravlja njegovim Cards može da ga odbaci.",
   home_discard_text_kept: "Njegov Card se opoziva. Ništa se ne pokreće.",
   home_needs_you_none: "Ništa vas ne čeka.",
@@ -103,6 +104,7 @@ export const srLatn: Partial<Words> = {
   approval_delivery_differs: "Ovaj Card dostavlja na drugu adresu, a ne na vašu. Ništa nije odobreno. Coach ga ponovo sastavlja.",
   made_try_failed: (taf: string) => `${taf} je podešen, ali njegov prvi pokušaj u njegovoj aplikaciji nije uspeo. Coach u ovom četu kaže zašto.`,
   made_not_tried: (taf: string) => `${taf} je podešen. Njegovo prvo pokretanje je prvo koje koristi njegovu aplikaciju.`,
+  made_set_up: (taf: string) => `${taf} je podešen.`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "Sve",
   act_f_done: "Gotovo",
@@ -206,6 +208,7 @@ export const srLatn: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `Veza sa ${vendor} nije uspela, pa ništa nije povezano. Možete pokušati ponovo ili pitati Coach-a zašto.`,
   approval_failed_default: "nije prošlo",
   approval_answer_approved: "Odobreno",
+  approval_answer_approved_by_colleague: "Odobrio je neko drugi iz tima",
   approval_answer_declined: "Odbijeno",
   approval_no_not_kept: "Vaše „ne“ još nije sačuvano, pa ovo još može biti odobreno. Pokušajte ponovo za trenutak.",
   approval_said_no: "Na ovo ste rekli „ne“, pa više ne može da se odobri. Zatražite od Coach-a novi.",

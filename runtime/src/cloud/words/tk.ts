@@ -49,6 +49,7 @@ export const tk: Partial<Words> = {
   home_discard_yes: "Taşla",
   home_discard_no: "Galdyr",
   home_setting_up_theirs: "Muny başga biri gurnaýar. Ony diňe şol tamamlap ýa-da taşlap biler.",
+  home_setting_up_now: "Gurnalýar.",
   home_setting_up_managers: "Ony diňe onuň Card-laryny dolandyryp bilýän biri taşlap biler.",
   home_discard_text_kept: "Onuň Card-y yzyna alynýar. Hiç zat işlemeýär.",
   home_needs_you_none: "Size garaşýan hiç zat ýok.",
@@ -103,6 +104,7 @@ export const tk: Partial<Words> = {
   approval_delivery_differs: "Bu Card siziňkiden başga salga eltýär. Hiç zat tassyklanmady. Coach ony täzeden taýýarlaýar.",
   made_try_failed: (taf: string) => `${taf} sazlandy, emma onuň programmasyndaky ilkinji synanyşygy başartmady. Coach munuň sebäbini şu söhbetdeşlikde aýdýar.`,
   made_not_tried: (taf: string) => `${taf} sazlandy. Onuň ilkinji işledilişi programmasyny ulanýan ilkinjisidir.`,
+  made_set_up: (taf: string) => `${taf} sazlandy.`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "Hemmesi",
   act_f_done: "Taýýar",
@@ -206,6 +208,7 @@ export const tk: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `${vendor} bilen birikme işlemedi, şonuň üçin hiç zat birikdirilmedi. Täzeden synanyşyp ýa-da Coach-dan sebäbini sorap bilersiňiz.`,
   approval_failed_default: "geçmedi",
   approval_answer_approved: "Tassyklandy",
+  approval_answer_approved_by_colleague: "Toparyň başga agzasy tassyklady",
   approval_answer_declined: "Ret edildi",
   approval_no_not_kept: "Siziň \"ýok\" jogabyňyz entek saklanmady, şonuň üçin muny henizem tassyklap bolar. Birazdan täzeden synanyşyň.",
   approval_said_no: "Siz muňa \"ýok\" diýdiňiz, şonuň üçin indi tassyklap bolmaýar. Coach-dan täzesini soraň.",

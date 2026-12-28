@@ -49,6 +49,7 @@ export const mk: Partial<Words> = {
   home_discard_yes: "Отфрли",
   home_discard_no: "Задржи",
   home_setting_up_theirs: "Ова го поставува некој друг. Само тој може да го заврши или отфрли.",
+  home_setting_up_now: "Се поставува.",
   home_setting_up_managers: "Само некој што може да управува со неговите Cards може да го отфрли.",
   home_discard_text_kept: "Неговиот Card се повлекува. Ништо не работи.",
   home_needs_you_none: "Ништо не те чека.",
@@ -103,6 +104,7 @@ export const mk: Partial<Words> = {
   approval_delivery_differs: "Овој Card доставува на друга адреса, а не на твојата. Ништо не е одобрено. Coach повторно го составува.",
   made_try_failed: (taf: string) => `${taf} е поставен, но неговиот прв обид со неговата апликација не успеа. Coach кажува зошто во овој разговор.`,
   made_not_tried: (taf: string) => `${taf} е поставен. Неговото прво извршување е првото што ја користи неговата апликација.`,
+  made_set_up: (taf: string) => `${taf} е поставен.`,
   // The Activity screen (en.ts act_), as the apps' catalog words it (app/strings).
   act_f_all: "Сите",
   act_f_done: "Готово",
@@ -206,6 +208,7 @@ export const mk: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `Врската со ${vendor} не успеа, па ништо не е поврзано. Можеш да се обидеш повторно или да го прашаш Coach зошто.`,
   approval_failed_default: "не помина",
   approval_answer_approved: "Одобрено",
+  approval_answer_approved_by_colleague: "Одобрено од друг член на тимот",
   approval_answer_declined: "Одбиено",
   approval_no_not_kept: "Твоето „не“ сè уште не е зачувано, па ова сè уште може да се одобри. Обиди се повторно за малку.",
   approval_said_no: "На ова му рече „не“, па веќе не може да се одобри. Побарај нов од Coach.",

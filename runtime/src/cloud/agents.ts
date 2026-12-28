@@ -66,7 +66,7 @@ export interface Look { tool: string; arguments?: Record<string, unknown>; items
  */
 export interface Looked { looked?: boolean; holds?: string; reason?: string; refused?: true; vendor?: string; check?: string; checked?: false }
 
-export type ResultOutcome = { taf_id: string; check?: string; look?: string; first_run?: string; waits_for_start?: true } | { version: number; hours?: string } | { failed: string };
+export type ResultOutcome = { taf_id: string; check?: string; look?: string; first_run?: string; waits_for_start?: true; by_colleague?: true } | { version: number; hours?: string } | { failed: string; by_colleague?: true };
 
 /** A run that keeps a switch from beginning, as kiff/agents names it in the 409 (kiff/tafs#206). */
 export interface BlockingRun {
@@ -460,6 +460,13 @@ export interface Session {
   archived?: boolean;
   /** Held to what it was opened with (RunAt.only): a watch request's conversation, never one of the phone's chats. */
   only?: { skills?: boolean; tools?: string[] };
+}
+
+/** What claiming a draft's key answers. `connect` and `connections` are there only where its apps were to be connected: "answered" says what became of each. */
+export interface TafDraftClaim {
+  agent_id: string; waits_for_start?: boolean;
+  connect?: "answered" | "none" | "refused" | "unread";
+  connections?: Array<{ grant: string; app: string; status: "connected" | "changed" | "failed" }>;
 }
 
 /** Who asks for a run: a member of the account, by their KIFF subject, a door's sender, or an agent asking on its own. */
@@ -1134,8 +1141,10 @@ export class Agents {
   /**
    * Answers a `result` card in tafs cloud's own name (`answered_by`), never the
    * person's: what came of handing the owner over to the taf, `{taf_id}`,
-   * `{version}` or `{failed}`. Only a result takes it, and only tafs cloud sends it;
-   * a person's answer never carries it. The run goes on in the background.
+   * `{version}` or `{failed}`. A result takes it, and so does an approval that holds
+   * its taf whole, whose yes made it: there `by_colleague` says that somebody other
+   * than the run's own person gave that yes. Only tafs cloud sends it; a person's
+   * answer never carries it. The run goes on in the background.
    */
   answerResult(tenant: string, agent: string, run: string, card: string, outcome: ResultOutcome): Promise<Run> {
     return this.call("POST", tenant, ["agents", agent, "runs", run, "cards", card, "answer"], { answer: outcome, answered_by: ANSWERED_BY, background: true });
@@ -1195,9 +1204,12 @@ export class Agents {
    * under keyRef, where the taf's definition will name it. The key never comes here.
    * The same keyRef again answers the same; another is 409. `waits_for_start` is the mark the person signed on the
    * draft (kiff/cloud): the taf is made, and does no real work until their Start. A kiff/agents from before it says none.
+   *
+   * With `connect`, the apps that the draft's one approval names are connected too, by the key just claimed, and the answer says
+   * what became of each. The claim stands whatever came of them: sent again under the same key, it asks for them again.
    */
-  claimTafDraft(tenant: string, draftID: string, keyRef: string): Promise<{ agent_id: string; waits_for_start?: boolean }> {
-    return this.call("POST", tenant, ["drafts", draftID, "claim"], { key_ref: keyRef });
+  claimTafDraft(tenant: string, draftID: string, keyRef: string, connect?: boolean): Promise<TafDraftClaim> {
+    return this.call("POST", tenant, ["drafts", draftID, "claim"], { key_ref: keyRef, ...(connect ? { connect: true } : {}) });
   }
 
   /**
