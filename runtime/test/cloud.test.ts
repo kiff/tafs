@@ -1352,6 +1352,56 @@ describe("tafs cloud", () => {
     }
   });
 
+  // Home asked its servers one after the other, and planque's list alone took over a second of everybody's wait.
+  it("asks for the tafs' own reads while planque's lists are still on their way, and answers with both", async () => {
+    const w = world();
+    const runs = w.agents.api.runs.bind(w.agents.api), halted = w.agents.api.halted.bind(w.agents.api);
+    const asked: string[] = [];
+    w.agents.api.runs = async (...a) => { asked.push("runs"); return runs(...a); };
+    w.agents.api.halted = async (...a) => { asked.push("halted"); return halted(...a); };
+    const at = (hours: number) => new Date(w.now.getTime() + hours * 3600_000).toISOString();
+    let answer = () => {};
+    const slow = new Promise<void>((r) => { answer = r; });
+    const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
+      if (!url.startsWith("https://planque.test/")) return depsOf(w).fetch!(url, init);
+      asked.push(url.split("/").pop()!);
+      await slow;
+      return new Response(JSON.stringify(url.endsWith("/hands")
+        ? { hands: [{ grant: "g_web", agent: "rae", hand: "hd_turn", site: "shop.example.com", words: "Sign in to the shop", since: at(-1), expires: at(1) }] }
+        : { connections: [] }), { status: 200 });
+    }) as Deps["fetch"] } as Deps;
+    let done = false;
+    const home = call(w, "GET", "/v1/home", { token: "ana", deps }).then((r) => { done = true; return r; });
+    await vi.waitFor(() => expect(asked).toEqual(expect.arrayContaining(["connections", "hands", "runs", "halted"])));
+    // Nothing of planque's is said before it's read: an answer without it would tell a slow list and an empty one alike.
+    await new Promise((r) => setTimeout(r, 20));
+    expect(done).toBe(false);
+    answer();
+    const got = await home;
+    expect(got.status).toBe(200);
+    expect(got.body.tafs.map((t: { id: string }) => t.id)).toContain(RAE);
+    expect(got.body.your_turns).toEqual([expect.objectContaining({ taf: expect.objectContaining({ id: RAE }) })]);
+  });
+
+  it("asks for what Needs you lists beside each taf's own view, and not after it", async () => {
+    const w = world();
+    const api = w.agents.api, asked: string[] = [];
+    let answer = () => {};
+    const slow = new Promise<void>((r) => { answer = r; });
+    const getSchedule = api.getSchedule.bind(api), listSchedules = api.listSchedules.bind(api);
+    api.getSchedule = async (...a) => { asked.push("a view's schedule"); await slow; return getSchedule(...a); };
+    api.listSchedules = async (...a) => { asked.push("the sign-ins' schedules"); return listSchedules(...a); };
+    const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) =>
+      url.startsWith("https://planque.test/") ? new Response(JSON.stringify({ connections: [], hands: [] }), { status: 200 }) : depsOf(w).fetch!(url, init)) as Deps["fetch"] } as Deps;
+    const home = call(w, "GET", "/v1/home", { token: "ana", deps });
+    try {
+      await vi.waitFor(() => expect(asked).toEqual(expect.arrayContaining(["a view's schedule", "the sign-ins' schedules"])));
+    } finally {
+      answer();
+    }
+    expect((await home).status).toBe(200);
+  });
+
   it("lists the tafs with planque down", async () => {
     const w = world();
     const up = await call(w, "GET", "/v1/home", { token: "ana" });
@@ -1362,6 +1412,28 @@ describe("tafs cloud", () => {
     const down = await call(w, "GET", "/v1/home", { token: "ana", deps });
     expect(down.status).toBe(200);
     expect(down.body.tafs).toEqual(up.body.tafs);
+  });
+
+  it("asks for no more than forty of the tafs' reads at once, however many tafs there are", async () => {
+    const w = world();
+    const one = w.tafs.held.get(`t_acme#${RAE}`)!;
+    for (let n = 0; n < 50; n++) {
+      const id = `taf-${String(n).padStart(20, "0")}`;
+      w.tafs.held.set(`t_acme#${id}`, { ...one, id, name: `Rae ${n}`, nameClaim: `claim-${id}` });
+    }
+    let underWay = 0, most = 0;
+    const counted = <A extends unknown[], R>(read: (...a: A) => Promise<R>) => async (...a: A): Promise<R> => {
+      most = Math.max(most, ++underWay);
+      try { await new Promise((r) => setImmediate(r)); return await read(...a); } finally { underWay--; }
+    };
+    const api = w.agents.api;
+    api.runs = counted(api.runs.bind(api));
+    api.halted = counted(api.halted.bind(api));
+    api.openedTrial = counted(api.openedTrial.bind(api));
+    api.versions = counted(api.versions.bind(api));
+    const home = await call(w, "GET", "/v1/home", { token: "ana" });
+    expect(home.body.tafs.length).toBeGreaterThan(50);
+    expect(most).toBe(40);
   });
 
   it("lists only the caller's account's tafs, as the app reads them", async () => {
