@@ -3174,7 +3174,6 @@ describe("the door reply's disclosure line", () => {
   });
 });
 
-
 /** Home as the person reads it, with KIFF's "Did this happen?" list read as empty, so Needs you is counted. */
 async function homeOf(w: World): Promise<Record<string, any>> {
   const base = depsOf(w);
@@ -4954,6 +4953,23 @@ describe("a door's cases", () => {
       "two\nlines\u2028and\u2029more", "ben@partner.example wrote", "x".repeat(250)];
     contract("door-case-reason", "The taf's one-line reason as every app receives it (cases.ts reasonText): each input as the taf wrote it, and the text tafs cloud serves. Apps draw it as given, as plain text under its label, nothing tappable.",
       inputs.map((input) => ({ input, text: reasonText(input) })));
+  });
+
+  it("names a case beside several replies only where all of them are on it", async () => {
+    const w = world();
+    await emailDoor(w, "ask");
+    await pairBen(w);
+    const first = await answered(w, "Refunded the duplicate $180 on order 4471.");
+    await emailHook(w, mail(w, { from: BEN, text: "And order 4472." }));
+    await finish(w, w.agents.runs.find((x) => x.agent === REFUNDS && x.id !== first.id)!, "Refunded order 4472 too.");
+    const email = async () => (await send(w, "GET", "/v1/home", { token: "ana" })).body.tafs.find((t: { id: string }) => t.id === REFUNDS).doors[0];
+    const { runs } = (await w.store.get(doorKeys.heldReplies("t_acme", REFUNDS))) as { runs: string[] };
+    const held = await Promise.all(runs.map(async (r) => (await w.store.get(doorKeys.heldReply("t_acme", REFUNDS, r))) as { reply: { case?: string } }));
+    expect(new Set(held.map((h) => h.reply.case)).size).toBe(2);
+    expect(await email()).toMatchObject({ replies: 2 });
+    expect(await email()).not.toHaveProperty("reply_case");
+    await w.store.put(doorKeys.heldReply("t_acme", REFUNDS, runs[0]!), { ...held[0], reply: { ...held[0]!.reply, case: held[1]!.reply.case } });
+    expect((await email()).reply_case).toBe(held[1]!.reply.case);
   });
 
   it("a case whose reply was given up on waits on you, never handled, until Send again sends it", async () => {
@@ -6757,6 +6773,96 @@ describe("a held reply set aside", () => {
 
   // A held mail stays in Needs you until the owner acts, and gets Set aside (the 15 Dec ruling): it leaves Needs you and the
   // door's light, stays in the doors list, and can still be sent from there, exactly as read. Setting it aside sends nothing.
+  describe("several replies of one taf", () => {
+    const ANN = "ann@partner.example";
+    /** A mail to the taf's door, answered: the reply waits. */
+    const answered = async (w: World, from: string) => {
+      const before = w.agents.runs.map((x) => x.id);
+      await emailHook(w, mail(w, { from }));
+      const run = w.agents.runs.find((x) => x.agent === REFUNDS && !before.includes(x.id))!;
+      await finish(w, run, "Refunded the duplicate $180 on order 4471.");
+      return run;
+    };
+    const twoWait = async () => {
+      const w = world();
+      await emailDoor(w, "ask");
+      await pairBen(w);
+      await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/email/keys`, { token: "ana", body: { id: ANN, name: "Ann" } });
+      return { w, first: await answered(w, BEN), second: await answered(w, ANN) };
+    };
+    const lights = async (w: World, lang = "en") => ((await send(w, "GET", "/v1/home", { token: "ana", headers: { "Accept-Language": lang } })).body)
+      .tafs.find((t: { id: string }) => t.id === REFUNDS).doors as { app: string; replies: number; reply_line?: string; reply_run?: string }[];
+    const aside = (w: World, run: string) => send(w, "POST", `/v1/tafs/${REFUNDS}/doors/replies/${encodeURIComponent(run)}`, { token: "ana", body: { action: "set_aside" } });
+
+    it("stand on its one row by their number, in the person's language, and Set aside there sets them all aside", async () => {
+      const { w } = await twoWait();
+      const [email] = await lights(w);
+      expect(email).toMatchObject({ replies: 2, reply_line: "Refunds wrote 2 replies. They wait for you to send them.", reply_set_aside: "Set aside" });
+      expect((await lights(w, "fr"))[0]!.reply_line).toContain("2 réponses");
+      expect((await aside(w, email!.reply_run!)).body).toEqual({ run: email!.reply_run, state: "set_aside" });
+      expect(w.outbox).toHaveLength(0);
+      expect((await lights(w))[0]).not.toHaveProperty("reply_line");
+      expect((await homeOf(w)).needs_you).toMatchObject({ count: 0 });
+      const kept = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies;
+      expect(kept.map((r: { set_aside?: boolean }) => r.set_aside)).toEqual([true, true]);
+    });
+
+    it("are counted over all its doors, and each door with one says the same", async () => {
+      const { w } = await twoWait();
+      const doors = (await w.store.get(doorKeys.doors("t_acme", REFUNDS))) as { doors: { id: string; app: string }[] };
+      await w.store.put(doorKeys.doors("t_acme", REFUNDS), { ...doors, doors: [...doors.doors, { ...doors.doors[0]!, id: "door_2", app: "whatsapp" }] });
+      const { runs } = (await w.store.get(doorKeys.heldReplies("t_acme", REFUNDS))) as { runs: string[] };
+      const key = doorKeys.heldReply("t_acme", REFUNDS, runs[1]!);
+      const held = (await w.store.get(key)) as { reply: object };
+      await w.store.put(key, { ...held, reply: { ...held.reply, door: "door_2" } });
+      const now = await lights(w);
+      expect(now.map((d) => d.replies)).toEqual([1, 1]);
+      expect(new Set(now.map((d) => `${d.reply_line} ${d.reply_run}`)).size).toBe(1);
+      expect(now[0]!.reply_line).toContain("2 replies");
+    });
+
+    it("sets aside only what the row stood for: a later one stays, one sent or gone isn't brought back", async () => {
+      const { w, first } = await twoWait();
+      const row = (await lights(w))[0]!.reply_run!;
+      const third = await answered(w, BEN);
+      await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/replies/${first.id}`, { token: "ana", body: { action: "discard" } });
+      expect((await aside(w, row)).status).toBe(200);
+      expect((await lights(w))[0]).toMatchObject({ replies: 1, reply_run: third.id, reply_line: "Refunds wrote a reply to Ben. It waits for you to send it." });
+      const kept = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies;
+      expect(kept.map((r: { run: string }) => r.run)).not.toContain(first.id);
+      // The row's own way sends nothing, and a row whose newest is gone is asked for again.
+      expect((await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/replies/${encodeURIComponent(row)}`, { token: "ana", body: { action: "discard" } })).status).toBe(404);
+      await send(w, "POST", `/v1/tafs/${REFUNDS}/doors/replies/${third.id}`, { token: "ana", body: { action: "discard" } });
+      expect((await aside(w, `${third.id}~and-earlier`)).status).toBe(404);
+    });
+
+    it("leaves a message nobody has answered where it is, and one that's sent meanwhile stays gone", async () => {
+      const { w, first } = await twoWait();
+      const third = await answered(w, BEN);
+      const row = (await lights(w))[0]!.reply_run!, at = doorKeys.heldReply("t_acme", REFUNDS, first.id);
+      const held = await w.store.get(at) as object;
+      await w.store.put(at, { ...held, cant_do: "other" }, new Date("2026-12-24T09:00:00Z"));
+      expect((await lights(w))[0]).toMatchObject({ replies: 2 });
+      expect((await aside(w, row)).status).toBe(200);
+      expect(await w.store.get(at)).toEqual({ ...held, cant_do: "other" });
+
+      const again = await answered(w, ANN), last = await answered(w, BEN), gone = doorKeys.heldReply("t_acme", REFUNDS, again.id);
+      const swap = w.store.swap.bind(w.store);
+      w.store.swap = async (key, ...rest) => { if (key === gone) await w.store.remove(key); return swap(key, ...rest); };
+      expect((await aside(w, `${last.id}~and-earlier`)).status).toBe(200);
+      const kept = (await send(w, "GET", `/v1/tafs/${REFUNDS}/doors`, { token: "ana" })).body.replies;
+      expect(kept.map((r: { run: string }) => r.run)).toEqual(expect.arrayContaining([third.id, last.id]));
+      expect(kept.map((r: { run: string }) => r.run)).not.toContain(again.id);
+    });
+
+    it("says the newest one's line where the person's language hasn't the counted one, and never English", async () => {
+      const { w, second } = await twoWait();
+      const [email] = await lights(w, "el");
+      expect(email).toMatchObject({ replies: 2, reply_run: second.id });
+      expect(email!.reply_line).toBe(wordsIn("el").door_reply_waiting(ANN, "Refunds"));
+    });
+  });
+
   it("sets a held reply aside: it leaves Needs you and stays to send", async () => {
     const w = world();
     await emailDoor(w, "ask");

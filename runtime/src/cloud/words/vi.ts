@@ -732,6 +732,7 @@ export const vi: Words = {
   door_reply_not_sent: (who: string, taf: string) => `Câu trả lời của bạn cho ${who} chưa được gửi. Bạn có thể gửi lại từ ${taf}.`,
   door_reply_holding: (who: string, taf: string) => `${taf} đã tạm dừng việc này cho đến khi bạn trả lời trong "Đang chờ bạn". ${who} vẫn chưa được trả lời.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} đã viết thư trả lời cho ${who}. Thư đang chờ bạn gửi.`,
+  door_replies_waiting: (n, _form, taf) => `${taf} đã viết ${n} thư trả lời. Các thư đang chờ bạn gửi.`,
   door_reply_send: "Gửi",
   door_reply_discard: "Không gửi",
   door_reply_prompt: (who: string) => `Gửi thư trả lời này cho ${who}`,

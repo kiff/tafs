@@ -740,6 +740,7 @@ export const ja: Words = {
   door_reply_not_sent: (who: string, taf: string) => `${who}への返信は送信されませんでした。${taf}からもう一度送信できます。`,
   door_reply_holding: (who: string, taf: string) => `${taf}は、「要確認」であなたが回答するまでこれを一時停止しています。${who}にはまだ返信していません。`,
   door_reply_waiting: (who: string, taf: string) => `${taf}が${who}への返信を書きました。送信を待っています。`,
+  door_replies_waiting: (n, _form, taf) => `${taf}が返信を${n}件書きました。送信を待っています。`,
   door_reply_send: "送信",
   door_reply_discard: "送信しない",
   door_reply_prompt: (who: string) => `${who}にこの返信を送信`,

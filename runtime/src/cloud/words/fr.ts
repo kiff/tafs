@@ -739,6 +739,7 @@ export const fr: Words = {
   door_reply_not_sent: (who, taf) => `Votre réponse à ${who} n'a pas été envoyée. Vous pouvez la renvoyer depuis ${taf}.`,
   door_reply_holding: (who, taf) => `${taf} a mis ceci en pause jusqu'à ce que vous répondiez dans « Vous attend ». ${who} n'a pas encore reçu de réponse.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} a rédigé une réponse à ${who}. Elle attend que vous l'envoyiez.`,
+  door_replies_waiting: (n, form, taf) => (form === "one" ? `${taf} a rédigé ${n} réponse. Elle attend que vous l'envoyiez.` : `${taf} a rédigé ${n} réponses. Elles attendent que vous les envoyiez.`),
   door_reply_send: "Envoyer",
   door_reply_discard: "Ne pas envoyer",
   door_reply_prompt: (who: string) => `Envoyer cette réponse à ${who}`,
