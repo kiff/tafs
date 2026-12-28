@@ -9430,6 +9430,22 @@ describe("a request that Coach changed: the older card ends, and only the newer 
     expect(s.drafts.drf_2!.status).toBe("draft");
   });
 
+  // Attack: words said just before the tap bring a newer card while the phone asks for the finger, and a computer reads the chat
+  it("a read of the chat ends no card whose yes is being given on another device, and ends it once that came to nothing", async () => {
+    const s = waits();
+    const w = await world(s, { draft: "drf_1" });
+    const asked = await w.call("POST", ASK, YES);
+    expect(asked.body.outcome).toBe("sign");
+    writes(w);
+    w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_2", draft: "drf_2" });
+    await drawn(w, "a1");
+    expect(s.withdrawn).toBeUndefined();
+    expect(s.drafts.drf_1!.status).toBe("draft");
+    w.at(new Date(NOW.getTime() + 21 * 60_000));
+    await drawn(w, "a1");
+    expect(s.withdrawn).toEqual(["ana drf_1 draft"]);
+  });
+
   it("ends the older draft as the chat is read, so no yes given elsewhere can count for it, and leaves the newer card to approve", async () => {
     const s = waits();
     const w = await changed(s);

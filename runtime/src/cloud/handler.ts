@@ -6570,7 +6570,10 @@ async function wholeCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, componen
   // A request that Coach changed is over before anything else is said of its card. One its person answered stays drawn as they did.
   const asks = new Map(components.flatMap((c) => { const a = askedBy(c); return a ? [[c, a] as const] : []; }));
   const read = readOnce(event, deps);
+  // A yes that its person is giving on another device isn't taken from under their finger by a read: its card ends once that's settled.
+  const signing = asks.size > 1 && taf.job === SETUP_JOB ? await approvalUnderWay(me, taf, deps) : undefined;
   if (asks.size > 1 && taf.job === SETUP_JOB) await Promise.all([...asks].map(async ([c, a]) => {
+    if (signing && signing.session === c.session && signing.run === c.run && signing.component === str((c.component as { id?: unknown }).id)) return;
     const chat = [...asks].filter(([n]) => n.session === c.session).map(([, n]) => n);
     const since = askedSince(a, chat), again = shownAgain(a, chat);
     // One shown again keeps its draft, which its last card asks for. While that one waits, a yes given already was this card's.
@@ -9077,13 +9080,19 @@ const approvalWaitKey = (tenant: string, taf: string, person: string) => `${tena
 /** The approval a person is in the middle of: the chat and the run its card waits in. */
 interface ApprovalWaiting { session: string; run: string; component: string }
 
+/** The approval this person is in the middle of with this taf, in whichever chat, if any. */
+async function approvalUnderWay(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<ApprovalWaiting | undefined> {
+  const w = (await deps.coach?.get(approvalWaitKey(me.tenantID, taf.id, me.subject)).catch(() => undefined)) as ApprovalWaiting | undefined;
+  return w && typeof w.run === "string" && typeof w.session === "string" ? w : undefined;
+}
+
 /** The approval this person is in the middle of in the chat a message goes to, if any. A new chat waits for none. */
 async function approvalWaiting(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): Promise<ApprovalWaiting | undefined> {
   if (!deps.coach || files(event).length) return undefined;
   const body = parseBody(event);
   if (body.new_chat === true) return undefined;
-  const w = (await deps.coach.get(approvalWaitKey(me.tenantID, taf.id, me.subject)).catch(() => undefined)) as ApprovalWaiting | undefined;
-  if (!w || typeof w.run !== "string" || typeof w.session !== "string") return undefined;
+  const w = await approvalUnderWay(me, taf, deps);
+  if (!w) return undefined;
   const session = str(body.session).trim();
   return !session || session === w.session ? w : undefined;
 }
