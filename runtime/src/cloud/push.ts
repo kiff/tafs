@@ -498,13 +498,14 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
     const a = body.ask, name = (v: unknown) => (typeof v === "string" ? shownName(v) : "");
     const askID = typeof a?.id === "string" ? a.id : "", subject = typeof a?.subject === "string" ? a.subject : "";
     const phone = typeof a?.phone === "string" ? a.phone : "";
+    // Its time first: a refusal is sent again until then and no longer, so one that can't be told never costs the account its alerts.
+    const expires = new Date(typeof a?.expires_at === "string" ? a.expires_at : "");
+    if (!(expires > deps.now)) return { ignored: `${outcome}: past its time` };
     const computer = name(a?.computer_name), picked = name(a?.phone_name), added = new Date(typeof a?.phone_added_at === "string" ? a.phone_added_at : "");
     if (!eventID || !askID || !subject || !phone || !computer || !picked || Number.isNaN(added.getTime())) {
       throw new PushError(400, "a request sent on names its event, its id, its person, its computer and the phone picked, with the day that one was added");
     }
-    const expires = new Date(typeof a?.expires_at === "string" ? a.expires_at : "");
-    if (expires <= deps.now) return { ignored: `${outcome}: past its time` };
-    build = (lang) => askPassedNotification(askID, computer, picked, added, Number.isNaN(expires.getTime()) ? undefined : expires, lang);
+    build = (lang) => askPassedNotification(askID, computer, picked, added, expires, lang);
     to = (d) => d.subject === subject && d.kiffDevice !== phone;
   } else if (outcome === ASK_WAITING || outcome === ASK_ENDED) {
     const askID = typeof body.ask?.id === "string" ? body.ask.id : "";
@@ -603,8 +604,8 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
   if (sending > 0) throw new PushError(503, `the alert is still being sent to ${sending} phone${sending === 1 ? "" : "s"}; try again`);
   if (already > 0 && sent === 0) return { duplicate: true };
   // What a computer may say of its request: `sent` less `quiet` is how many phones showed it, and where the phone asked isn't
-  // known here, the ones told may not be it.
-  return outcome === ASK_WAITING ? { sent, quiet, phone: asked ? "known" : "not_known" } : { sent };
+  // known here, the ones told may not be it. After a try that told some of them already, this one's count isn't the whole, and says neither.
+  return outcome === ASK_WAITING && !already ? { sent, quiet, phone: asked ? "known" : "not_known" } : { sent };
 }
 
 function heldNotification(body: AlertBody, holdID: string, now: Date, lang: Lang = "en"): Notification {
@@ -843,13 +844,13 @@ export function computerAskNotification(askID: string, expires?: Date, now?: Dat
  * picked one was added, since a device calls itself what it likes, and nothing of what was asked. It's about their account, not
  * a taf's work, so no kind of alert turned off hides it. A tap opens tafs and does nothing more; it goes when the ask does.
  */
-export function askPassedNotification(askID: string, computer: string, phone: string, added: Date, expires: Date | undefined, lang: Lang): Notification {
+export function askPassedNotification(askID: string, computer: string, phone: string, added: Date, expires: Date, lang: Lang): Notification {
   const day = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { timeZone: "UTC", day: "numeric", month: "long" }).format(added);
   return {
     kind: "alert",
     payload: { aps: { alert: { body: wordsIn(lang).push_ask_passed(computer, phone, day) }, "thread-id": "computer_ask", ...apsFor(levelOf("hold", false)) }, computer_ask: askID },
     collapseID: askID.slice(0, 64),
-    ...(expires ? { expiresAt: expires } : {}),
+    expiresAt: expires,
   };
 }
 

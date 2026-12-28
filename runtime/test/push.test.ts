@@ -613,6 +613,9 @@ describe("KIFF's alerts", () => {
     expect(Object.keys(n.payload).sort()).toEqual(["aps", "computer_ask"]);
     expect((await alert(passed("ask_1"), push, { apns, slots })).body).toEqual({ duplicate: true });
     expect((await alert(passed("ask_2", { expires_at: NOW.toISOString() }), push, { apns, slots })).body).toEqual({ ignored: "ask_passed: past its time" });
+    // Nor one with nothing to say when it ends, nor one that lacks a name once it's over: refused for ever, it would cost the account its alerts.
+    expect((await alert(passed("ask_3", { expires_at: undefined }), push, { apns, slots })).body).toEqual({ ignored: "ask_passed: past its time" });
+    expect((await alert(passed("ask_4", { computer_name: "", expires_at: NOW.toISOString() }), push, { apns, slots })).body).toEqual({ ignored: "ask_passed: past its time" });
     for (const gone of ["phone", "computer_name", "phone_name", "phone_added_at", "subject", "id"]) expect((await alert(passed(`no_${gone}`, { [gone]: undefined }), push, { apns, slots })).status, gone).toBe(400);
     expect(apns.sent).toHaveLength(3);
     // Its end takes it off each of the person's phones, and an ordinary one's off the phone it waited on alone.
@@ -628,6 +631,13 @@ describe("KIFF's alerts", () => {
     const ask = (phone: string) => JSON.stringify({ tenant_id: "t_acme", outcome: "ask_waiting", event_id: `ask-waiting:${phone}`, ask: { id: phone, phone, subject: "u_bo" } });
     expect((await alert(ask("dev_phone"), push, { apns: fakeAPNs() })).body).toEqual({ sent: 1, quiet: 1, phone: "known" });
     expect((await alert(ask("dev_new"), push, { apns: fakeAPNs() })).body).toEqual({ sent: 1, quiet: 0, phone: "not_known" });
+    // One phone showed it and another failed: the next try counts what's left alone, so it says no more than that.
+    push.devices.set("t_acme", ["1", "2"].map((n) => ({ token: TOKEN_C + n, environment: "production" as const, subject: "u_bo", answers: true, kiffDevice: "dev_two", ...(n === "2" ? { kinds: { needs_you: false } } : {}), at: "" })));
+    const slots = memorySlots(), apns = fakeAPNs(), send = apns.send;
+    apns.send = async (d, n) => (d.token === TOKEN_C + "2" ? "failed" : send(d, n));
+    expect((await alert(ask("dev_two"), push, { apns, slots })).status).toBe(502);
+    apns.send = send;
+    expect((await alert(ask("dev_two"), push, { apns, slots })).body).toEqual({ sent: 1 });
   });
 
   it("keeps KIFF's id for a phone, read with its own session when it registers, never the app's word, and keeps it when KIFF can't be read", async () => {
