@@ -1382,6 +1382,25 @@ describe("tafs cloud", () => {
     expect(got.body.your_turns).toEqual([expect.objectContaining({ taf: expect.objectContaining({ id: RAE }) })]);
   });
 
+  it("asks for what Needs you lists beside each taf's own view, and not after it", async () => {
+    const w = world();
+    const api = w.agents.api, asked: string[] = [];
+    let answer = () => {};
+    const slow = new Promise<void>((r) => { answer = r; });
+    const getSchedule = api.getSchedule.bind(api), listSchedules = api.listSchedules.bind(api);
+    api.getSchedule = async (...a) => { asked.push("a view's schedule"); await slow; return getSchedule(...a); };
+    api.listSchedules = async (...a) => { asked.push("the sign-ins' schedules"); return listSchedules(...a); };
+    const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) =>
+      url.startsWith("https://planque.test/") ? new Response(JSON.stringify({ connections: [], hands: [] }), { status: 200 }) : depsOf(w).fetch!(url, init)) as Deps["fetch"] } as Deps;
+    const home = call(w, "GET", "/v1/home", { token: "ana", deps });
+    try {
+      await vi.waitFor(() => expect(asked).toEqual(expect.arrayContaining(["a view's schedule", "the sign-ins' schedules"])));
+    } finally {
+      answer();
+    }
+    expect((await home).status).toBe(200);
+  });
+
   it("lists the tafs with planque down", async () => {
     const w = world();
     const up = await call(w, "GET", "/v1/home", { token: "ana" });
