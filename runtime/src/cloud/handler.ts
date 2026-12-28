@@ -36,7 +36,7 @@ import { definition, digest, keyRef, ownerNotesIn } from "./tafdef.js";
 import { answered, CHROME_CHOICES_VERSION, chromeChoicesOf, chromeChoicesView, chromeIdOk, keepChromeChoices, parseChoices, widens } from "./chrome-choices.js";
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
 import { type Access, type Held, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, MASCOT_MOTION, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readRanOut, readKIFF, readThisDevice, readUnsure, relevantNow, stateOf, summary } from "./home.js";
-import { AGENTS_MAX_INPUT, heldCards, improveContext, resignCards, resignOnce, figuresCards, figuresOnce, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
+import { AGENTS_MAX_INPUT, heldCards, improveContext, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
 import { endedLine, failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { cardDayLine, isoIn, offsetIn, placeOfZone } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
@@ -13283,7 +13283,6 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
       const t = triggerOf(s, zone);
       return { when: t ? triggerWords(t, "en", deps.now?.()) : `cron "${s.cron ?? ""}"`, zone, on: s.enabled, ...(s.next ? { next: s.next } : {}) };
     }), () => "unread" as const);
-  const card = summary(byHolder(kiff.mandates, kiff.held).cards.get(taf.kiffAgent) ?? []);
   const versions = state?.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => ({ n: v.n, note: v.note, live: v.live, ...(isDeclined(taf, v.n) ? { declined: true } : {}) }));
   const trying = trial && !taf.withdrawn?.includes(trial.n) ? trial.n : undefined;
   // The versions made since the live one and not live, the last NEWER_SHOWN, each with its own job instructions and
@@ -13298,58 +13297,37 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
     ...(taf.job === CUSTOM && taf.howBy?.[String(v.n)] ? { how: taf.howBy[String(v.n)] } : {}),
     ...(typeof got.definition.instructions === "string" && ownerNotesIn(got.definition.instructions) ? { notes: ownerNotesIn(got.definition.instructions) } : {}),
   }), () => undefined)))).filter((v): v is NonNullable<typeof v> => !!v && !!(v.how || v.notes));
-  // Cards KIFF says ask on money calls only because they were signed before within: offered once to sign again, until one
-  // of them changes (resignOnce); with no store to keep that, not offered.
   const held = heldCards(kiff.mandates, taf.kiffAgent);
-  const before = new Set(resignCards(kiff.mandates, taf.kiffAgent));
-  // The claim stands only once a run started with the offer in it: a start refused after it gives the claim back.
-  const offer = before.size && deps.coach ? await resignOnce(deps.coach, me.tenantID, taf.kiffAgent, held.filter((c) => before.has(c.id)), nowOf(deps)) : { ids: [] };
-  const resign = offer.ids;
-  // Cards KIFF says ask on money calls for want of the owner's own limits: offered once, the same way, under their own key.
-  const missing = figuresCards(kiff.mandates, taf.kiffAgent);
-  const want = new Map(missing.map((c) => [c.id, c]));
-  const figuresOffer = want.size && deps.coach ? await figuresOnce(deps.coach, me.tenantID, taf.kiffAgent, held.filter((c) => want.has(c.id)), nowOf(deps)) : { ids: [] };
-  const figures = figuresOffer.ids.map((id) => want.get(id)!).filter(Boolean);
-  // The Cards the context sent leaves out to fit: an offer that named one is given back, so a later start makes it whole.
-  const cut = { cards: [] as string[], versions: [] as number[] };
+  const cut = { versions: [] as number[] };
   const context = (max?: number) => improveContext({ id: taf.id, name: taf.name, job: taf.job, kiffAgent: taf.kiffAgent, ownerNotes: taf.ownerNotes,
     ...(taf.job === CUSTOM && taf.work?.instructions ? { how: taf.work.instructions } : {}), ...(versions ? { versions } : {}), ...(trying ? { trying } : {}),
-    ...(newer.length ? { newer } : {}), schedule, ...(taf.waits ? { waits: true } : {}), ...(resign.length ? { resign } : {}), ...(figures.length ? { figures } : {}) }, card, calls, text, held, max, cut);
-  try {
-    const input = context();
-    const ai = await aiBound(event, deps);
-    const at = await granted(event, setup.kiffAgent, { requester: member(me), ...(await deliveredTo(me.tenantID, setup, deps)) }, deps);
-    let { text: sent } = await withCoachSkills(me, setup, at, input, event, deps);
-    // kiff/agents refuses a start past its bound (a taf with long Cards and vendor messages: Overdue, 20 Nov): the context
-    // gives up what Coach's own lines around it leave no room for, never the owner's words.
-    // Coach's own lines go in after the context's first line ("[improve taf …]") and before the owner's words, both the same
-    // either way: what lies between them is swapped.
-    const over = Buffer.byteLength(sent, "utf8") - START_TARGET;
-    const owner = `\n\nThe owner says: ${text}`;
-    const between = (t: string) => t.slice(t.indexOf("\n"), t.length - owner.length);
-    if (over > 0 && input.endsWith(owner) && sent.includes(between(input))) {
-      const fit = context(Buffer.byteLength(input, "utf8") - over);
-      sent = sent.replace(between(input), () => between(fit));
-    }
-    // Still past kiff/agents' bound once everything that gives way has: said here, in words, never its bare 400.
-    if (Buffer.byteLength(sent, "utf8") > AGENTS_MAX_INPUT) {
-      console.log(JSON.stringify({ event: "improve_too_long", taf: taf.id, input_bytes: Buffer.byteLength(sent, "utf8") }));
-      throw new HTTPError(413, "This taf's details are too long to start a Coach chat about it: write a shorter message, or start a new Coach chat and name the taf.", { code: "too_long" });
-    }
-    for (const o of [{ ids: resign, key: offer.key }, { ids: figures.map((c) => c.id), key: figuresOffer.key }]) {
-      if (o.key && o.ids.some((id) => cut.cards.includes(id))) await deps.coach?.remove(o.key).catch(() => undefined);
-    }
-    // Its note, as every Coach run's: the result is handed over when the run pauses on it, never at an app's next read.
-    const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai, coachNotify(me.tenantID, deps)), { tenant: me.tenantID, route: "improve", input_bytes: Buffer.byteLength(sent, "utf8") });
-    await keepChatZone(me, run.session, deps);
-    // This chat was given what the taf is told: a change it makes is written from that, when it's what a change builds on.
-    if (told && (told.live || cut.versions.includes(told.version))) await keepSetupRead(me.tenantID, run.session, taf.id, told, deps);
-    return { setup: setup.id, session: run.session, new_session: true };
-  } catch (err) {
-    if (offer.key) await deps.coach?.remove(offer.key).catch(() => undefined);
-    if (figuresOffer.key) await deps.coach?.remove(figuresOffer.key).catch(() => undefined);
-    throw err;
+    ...(newer.length ? { newer } : {}), schedule, ...(taf.waits ? { waits: true } : {}) }, calls, text, held, max, cut);
+  const input = context();
+  const ai = await aiBound(event, deps);
+  const at = await granted(event, setup.kiffAgent, { requester: member(me), ...(await deliveredTo(me.tenantID, setup, deps)) }, deps);
+  let { text: sent } = await withCoachSkills(me, setup, at, input, event, deps);
+  // kiff/agents refuses a start past its bound (a taf with long Cards and vendor messages: Overdue, 20 Nov): the context
+  // gives up what Coach's own lines around it leave no room for, never the owner's words.
+  // Coach's own lines go in after the context's first line ("[improve taf …]") and before the owner's words, both the same
+  // either way: what lies between them is swapped.
+  const over = Buffer.byteLength(sent, "utf8") - START_TARGET;
+  const owner = `\n\nThe owner says: ${text}`;
+  const between = (t: string) => t.slice(t.indexOf("\n"), t.length - owner.length);
+  if (over > 0 && input.endsWith(owner) && sent.includes(between(input))) {
+    const fit = context(Buffer.byteLength(input, "utf8") - over);
+    sent = sent.replace(between(input), () => between(fit));
   }
+  // Still past kiff/agents' bound once everything that gives way has: said here, in words, never its bare 400.
+  if (Buffer.byteLength(sent, "utf8") > AGENTS_MAX_INPUT) {
+    console.log(JSON.stringify({ event: "improve_too_long", taf: taf.id, input_bytes: Buffer.byteLength(sent, "utf8") }));
+    throw new HTTPError(413, "This taf's details are too long to start a Coach chat about it: write a shorter message, or start a new Coach chat and name the taf.", { code: "too_long" });
+  }
+  // Its note, as every Coach run's: the result is handed over when the run pauses on it, never at an app's next read.
+  const run = await agentsCall(() => deps.agents.startRun(me.tenantID, setup.id, sent, at, ai, coachNotify(me.tenantID, deps)), { tenant: me.tenantID, route: "improve", input_bytes: Buffer.byteLength(sent, "utf8") });
+  await keepChatZone(me, run.session, deps);
+  // This chat was given what the taf is told: a change it makes is written from that, when it's what a change builds on.
+  if (told && (told.live || cut.versions.includes(told.version))) await keepSetupRead(me.tenantID, run.session, taf.id, told, deps);
+  return { setup: setup.id, session: run.session, new_session: true };
 }
 
 /**

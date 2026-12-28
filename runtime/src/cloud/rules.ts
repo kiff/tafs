@@ -34,7 +34,7 @@ import { CARD_WINDOWS, defaultMeasure, isHoldExpiry, KIFF_GUARD, ON_EXCEED, ON_E
 import { type Way, WAYS } from "./buy-route.js";
 import { showsWords } from "./plain.js";
 import { digits } from "./allow.js";
-import { ownerWords, signedCards } from "./improve.js";
+import { ownerWords, signedLines } from "./improve.js";
 
 /**
  * `suggested`: Coach's own idea, as Coach marked it, so the notice says so before the person signs ("Coach's suggestion: …").
@@ -292,7 +292,7 @@ const figureKey = (quantity: string, limit: number) => `${isAmount(quantity) ? "
  * digits (`wrote`: one with its currency is an amount; one without is an amount or a count, since "up to 50 each" is
  * money and doesn't say so), and those on a Card they signed (`signed`),
  * either one they approved here (an approval with a draft: an app's connection alone signs no rule) or one their taf holds
- * already, as a change to it opens with (improve.ts signedCards). Digits against digits, never a word read for what it
+ * already, in KIFF's words, as a change to it opens with (improve.ts signedLines). Digits against digits, never a word read for what it
  * means, so it's the same in every language: a figure the person said in words reads as Coach's, which only adds a label.
  */
 function figuresGiven(events: readonly Event[]): { wrote: Set<string>; signed: Set<string>; typed: string[]; tools: Set<string> } {
@@ -312,20 +312,18 @@ function figuresGiven(events: readonly Event[]): { wrote: Set<string>; signed: S
     const text = e.kind === "owner_message" ? body.text : e.kind === "answered" && !body.answered_by ? body.wrote : undefined;
     if (typeof text !== "string") continue;
     typed.push(ownerWords(text.trim()));
-    for (const n of numbersWritten(ownerWords(text.trim()))) for (const v of n.values) {
-      wrote.add(`sum|${v}`);
-      if (n.money !== "money") wrote.add(`count|${v}`);
-    }
-    for (const card of signedCards(text)) for (const f of figuresOnCard(card)) signed.add(figureKey(f.quantity, f.limit));
+    addFigures(wrote, ownerWords(text.trim()));
+    for (const line of signedLines(text)) addFigures(signed, line);
   }
   return { wrote, signed, typed, tools };
 }
 
-/** Every figure a Card as KIFF holds it carries, on any tool: each call's and each total. */
-function figuresOnCard(card: Record<string, unknown>): Array<{ quantity: string; limit: number }> {
-  const list = (v: unknown) => (Array.isArray(v) ? v : []) as Array<Record<string, unknown> | null>;
-  return [...list(card.grants).flatMap((g) => list(g?.per_action_max)).map((c) => ({ quantity: c?.quantity, limit: c?.max })), ...list(card.aggregates).map((a) => ({ quantity: a?.quantity, limit: a?.limit }))]
-    .filter((f): f is { quantity: string; limit: number } => typeof f.quantity === "string" && typeof f.limit === "number");
+/** Every number `said` writes, as figures: one with its currency is an amount, one without is an amount or a count. */
+function addFigures(to: Set<string>, said: string): void {
+  for (const n of numbersWritten(said)) for (const v of n.values) {
+    to.add(`sum|${v}`);
+    if (n.money !== "money") to.add(`count|${v}`);
+  }
 }
 
 /**
