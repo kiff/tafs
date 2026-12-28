@@ -465,19 +465,28 @@ describe("a draft's money Cards as KIFF shows them are compared on their terms a
     expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map((c) => ({ ...gated(c), gate: "limits" }))], agreed, AGENT)).toMatchObject({ action: "create_refund" });
   });
 
-  // What a person said of a tool that nobody reviewed, as KIFF is to show it: read as terms, each would refuse every payment's
-  // Card. The kind they signed is what widens a grant, and it's no such field: a payment's Card that carries one is refused.
-  it("a payment's Card still equals its draft where KIFF shows what a person said of a tool", () => {
+  // What KIFF shows beside a tool that nobody reviewed: whether its person may say something of it, and whether what they
+  // said still holds. Read as terms, each would refuse every payment's Card.
+  it("a payment's Card still equals its draft where KIFF shows what may be said of a tool", () => {
     const said = (more: Record<string, unknown>) => built().map(shown).map((c) => ({ ...c, grants: (c as { grants: Array<Record<string, unknown>> }).grants.map((g) => ({ ...g, ...more })) }));
-    const all = { said_of: "create_refund_k3f9", may_say_alone: true, said_stands: false };
+    const all = { may_say_alone: true, said_stands: false };
     for (const [f, v] of [...Object.entries(all), ["all", undefined] as const]) {
       const cards = said(v === undefined ? all : { [f]: v });
       expect(moneyCardsOff([stripe], [shown(readsCard), ...cards], agreed, AGENT), f).toBeUndefined();
       expect(unreadFields(cards), f).toEqual([]);
     }
-    expect(moneyCardsOff([stripe], [shown(readsCard), ...said({ ...all, kind: "write" })], agreed, AGENT)).toMatchObject({ action: "create_refund" });
     // On the Card itself KIFF writes none of them, so there each is a term, and refused.
     for (const f of Object.keys(all)) expect(moneyCardsOff([stripe], [shown(readsCard), ...built().map(shown).map((c) => ({ ...c, [f]: true }))], agreed, AGENT), f).toMatchObject({ action: "create_refund" });
+  });
+
+  // What the person did say is signed, and lets the tool's calls run. So it's compared, alone or beside its kind, and a
+  // payment's Card that differs from its draft on it alone is refused.
+  it("a payment's Card that differs on what its person said of a tool is refused", () => {
+    for (const more of [{ said_of: "create_refund_k3f9" }, { kind: "write" }, { kind: "write", said_of: "create_refund_k3f9" }, { said_of: "create_refund_k3f9", may_say_alone: true, said_stands: true }]) {
+      const cards = built().map(shown).map((c) => ({ ...c, grants: (c as { grants: Array<Record<string, unknown>> }).grants.map((g) => ({ ...g, ...more })) }));
+      expect(moneyCardsOff([stripe], [shown(readsCard), ...cards], agreed, AGENT), JSON.stringify(more)).toMatchObject({ action: "create_refund" });
+      expect(unreadFields(cards), JSON.stringify(more)).toEqual(["kind", "said_of"].filter((f) => f in more));
+    }
   });
 
   // Since kiff/cloud#935 KIFF writes how long a question waits on each new Card that asks. Read as a field of its own kind, it
