@@ -28,7 +28,7 @@
  */
 import { type MoneyMark, moneyAround } from "./currency.js";
 import type { ApprovalGrant } from "./approval.js";
-import { BUYS_WINDOW, cardRulesOf, type CardRule, inCardShape, marksOn, type RuleLimit, type RuleMark, theirWords, withMarks } from "./agreed-rules.js";
+import { type Agreed, BUYS_WINDOW, cardRulesOf, type CardRule, inCardShape, marksOn, type RuleLimit, type RuleMark, staysOn, theirWords, withMarks } from "./agreed-rules.js";
 import { HIDDEN } from "./brand.js";
 import { CARD_WINDOWS, defaultMeasure, isHoldExpiry, KIFF_GUARD, ON_EXCEED, ON_EXCEED_OWNER, QUANTITY } from "./card-grammar.js";
 import { type Way, WAYS } from "./buy-route.js";
@@ -111,7 +111,7 @@ export type RulesAgreement =
   /** `body`: the notice as Coach wrote it. `text`: its words as the person was served them, for the tap to be held to. */
   | { state: "agreed"; notice: string; body: Record<string, unknown>; rules: AgreedRule[]; text: string;
       /** On a notice in the shape KIFF writes the Cards from: its rules, and what of them wasn't the person's idea. `rules` is then empty: a draft Coach wrote as Cards isn't what they agreed. */
-      given?: { rules: CardRule[]; marks: RuleMark[]; /** Where what it buys is delivered, as they said it for this taf: it stands over the one they saved. */ deliver_to?: CardAddress } };
+      given?: Agreed & { /** Where what it buys is delivered, as they said it for this taf: it stands over the one they saved. */ deliver_to?: CardAddress } };
 
 /**
  * A clock time as a rules notice writes when a taf runs: hours 0-23, then a colon (or the full-width one), minutes and
@@ -387,7 +387,7 @@ function suggestionsOn(body: Record<string, unknown>, events: readonly Event[], 
  * Coach's text as stored.
  */
 export function rulesAgreement(events: readonly Event[], served?: (body: Record<string, unknown>) => Record<string, unknown>): RulesAgreement {
-  let newest: { id: string; body: Record<string, unknown>; rules: AgreedRule[]; given?: { rules: CardRule[]; marks: RuleMark[]; deliver_to?: CardAddress }; unread?: "rules" | "address" } | undefined;
+  let newest: { id: string; body: Record<string, unknown>; rules: AgreedRule[]; given?: Agreed & { deliver_to?: CardAddress }; unread?: "rules" | "address" } | undefined;
   for (const e of drawn(events)) {
     const body = (e.body ?? {}) as Record<string, unknown>;
     const id = typeof body.id === "string" ? body.id : "";
@@ -396,10 +396,10 @@ export function rulesAgreement(events: readonly Event[], served?: (body: Record<
     const rules = rulesOf(marked);
     if (rules) newest = { id, body: marked, rules };
     else if (inCardShape(marked)) {
-      const own = cardRulesOf(marked);
+      const own = cardRulesOf(marked), stays = staysOn(marked);
       const named = own?.some((r) => r.purchase) ? marked.deliver_to : undefined;
       const to = addressOf(named);
-      newest = { id, body: marked, rules: [], ...(!own ? { unread: "rules" } : named !== undefined && !to ? { unread: "address" } : { given: { rules: own, marks, ...(to ? { deliver_to: to } : {}) } }) };
+      newest = { id, body: marked, rules: [], ...(!own ? { unread: "rules" } : named !== undefined && !to ? { unread: "address" } : { given: { rules: own, marks, ...(stays.length ? { stays } : {}), ...(to ? { deliver_to: to } : {}) } }) };
     }
     else if (body.type === "notice" && newest?.id === id) newest = undefined;
   }

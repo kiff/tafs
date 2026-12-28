@@ -3,7 +3,7 @@
  * phone sends its KIFF session, and KIFF answers who that is and what they
  * may do on which account.
  */
-import { cardRulesOf, type CardRule, heldTools, type HeldTool, type RuleMark } from "./agreed-rules.js";
+import { cardRulesOf, type CardRule, heldTools, type HeldTool, keptByKIFF, type RuleMark } from "./agreed-rules.js";
 import { WRITES_FOR_MAX_BYTES } from "../jobs.js";
 
 export interface KIFFIdentity {
@@ -267,7 +267,7 @@ export interface DraftRead {
    * given, what it still lacks from the person's own session (`missing`), and what its Cards hold. No `holds` when KIFF
    * couldn't say it, or said it in a shape this doesn't know: then no yes is taken on it.
    */
-  made?: { digest: string; rules: CardRule[]; missing: string[]; holds?: HeldTool[] };
+  made?: { digest: string; rules: CardRule[]; missing: string[]; holds?: HeldTool[]; /** What a change left as its owner signed it (keptByKIFF): not there where it couldn't be read. */ stays?: RuleMark[] };
   /** The Cards in force that its yes ends, by id. */
   retires?: string[];
   /** Once KIFF confirmed it: who gave its yes, when, and the Cards that yes put in force, by id. */
@@ -277,11 +277,11 @@ export interface DraftRead {
 }
 
 /** A draft's rules as KIFF serves them (DraftRead.made): none on a draft of Cards. */
-function madeOf(d: { rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown }): Pick<DraftRead, "made"> {
+function madeOf(d: { rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown; actions?: unknown }): Pick<DraftRead, "made"> {
   if (d.rules === undefined || d.rules === null) return {};
-  const holds = heldTools(d.holds);
-  return { made: { digest: typeof d.rules_digest === "string" ? d.rules_digest : "", rules: cardRulesOf({ type: "notice", rules: d.rules }) ?? [],
-    missing: Array.isArray(d.missing) ? d.missing.map(String) : [], ...(holds ? { holds } : {}) } };
+  const holds = heldTools(d.holds), rules = cardRulesOf({ type: "notice", rules: d.rules }) ?? [], stays = keptByKIFF(rules, d.actions);
+  return { made: { digest: typeof d.rules_digest === "string" ? d.rules_digest : "", rules,
+    missing: Array.isArray(d.missing) ? d.missing.map(String) : [], ...(holds ? { holds } : {}), ...(stays ? { stays } : {}) } };
 }
 
 /** At most this many connections on one draft, as KIFF takes them. */
@@ -327,7 +327,7 @@ export async function draftInfo(token: string, draftID: string, doFetch: Fetch =
 }
 
 /** What KIFF serves of a draft, as far as it's read here. */
-interface KIFFDraft { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; connections?: unknown; category_lines?: unknown; terms?: unknown; rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown; retires?: unknown; widens?: unknown; confirmed_by?: unknown; confirmed_at?: unknown; card_ids?: unknown }
+interface KIFFDraft { status?: string; expires_at?: string; agent_id?: string; version?: string; cards?: unknown; confirm_key?: unknown; label?: unknown; connections?: unknown; category_lines?: unknown; terms?: unknown; rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown; actions?: unknown; retires?: unknown; widens?: unknown; confirmed_by?: unknown; confirmed_at?: unknown; card_ids?: unknown }
 
 function draftAs(d: KIFFDraft, now: Date): DraftRead {
   const expired = d.status === "draft" && d.expires_at && new Date(d.expires_at).getTime() <= now.getTime();

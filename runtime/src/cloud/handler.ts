@@ -7,7 +7,7 @@ import { type Browse, browseOf, browsingOf, wayOf, waysView } from "./browse.js"
 import { type Health as SignInHealth, healthOf as signInHealthOf, readHealth, type SiteVerdict } from "./sign-in-health.js";
 import { heldSignIn, laterKey, type SignInItem, signInItems } from "./sign-ins.js";
 import { checkMisfitSeen } from "./checkseen.js";
-import { type CardRule, type RuleMark, rulesDigest } from "./agreed-rules.js";
+import { type Agreed, type CardRule, rulesDigest, staysAgree } from "./agreed-rules.js";
 import { type EachCall, eachCallOf, limitsADay, anotherConnectionsTool, asDrawn, type CardAddress, asksEachTime, type RulesAgreement, twinnedName, connectionsOfJob, connectionTail, grantSuffix, isCheckoutPay, payShapeOff, rulesAgreement, rulesSince, sameJobElsewhere, waysQuestionOf, withSuggestions } from "./rules.js";
 import { payWayWords } from "./pay-way-words.js";
 import type { Way } from "./buy-route.js";
@@ -8857,7 +8857,7 @@ interface MadeIn { chat: string; by: string }
 const MADE_IN_KEPT = 10;
 
 /** What a person agreed for a version, kept with it (Taf.agreedBy). */
-interface AgreedFor { by: string; rules: CardRule[]; marks: RuleMark[]; /** Where what it buys is delivered, where they gave one for this taf. */ deliver_to?: CardAddress }
+interface AgreedFor extends Agreed { by: string; /** Where what it buys is delivered, where they gave one for this taf. */ deliver_to?: CardAddress }
 
 /**
  * How many versions keep what was agreed for them: the newest three, as each may still be installed. One takes about 3.5 KB
@@ -12764,7 +12764,7 @@ function whyNotTheirs(me: KIFFIdentity, taf: Taf, n: number, draft: DraftRead): 
   if (draft.status !== "draft" || !draft.made?.missing.length) return undefined;
   const kept = taf.agreedBy?.[String(n)];
   if (!kept) return "not_kept";
-  if (rulesDigest(kept.rules) !== draft.made.digest) return "other_rules";
+  if (rulesDigest(kept.rules) !== draft.made.digest || !staysAgree(draft.made, kept)) return "other_rules";
   return kept.by === me.subject ? undefined : "another_person";
 }
 

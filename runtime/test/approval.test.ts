@@ -9118,6 +9118,51 @@ describe("a draft KIFF made from the rules", () => {
       expect(await tap("v4")).toMatchObject({ outcome: "sign" });
     });
 
+    // A change of the day's total, said in a new chat: the look and the 50 each were signed weeks ago, and nobody typed them here.
+    describe("a change that leaves the rest as it was signed", () => {
+      const kept = { ...refund.limits![0], stays: true }, daily = { ...refund.limits![1], asked: "never more than €200 a day" };
+      const CHANGED = [{ ...refund, stays: true, limits: [kept, daily] }, { ...read, stays: true }];
+      /** KIFF's own word on it, in its rules' order. */
+      const actions = (refunds: object | undefined, reads: object | undefined) => [{ tool: "refund_charge", action: "refund_charge_k3", ...(refunds ? { stays: refunds } : {}) }, { tool: "list_charges", action: "list_charges_k3", ...(reads ? { stays: reads } : {}) }];
+      const STAYS = actions({ each_call: true, limits: [0] }, { each_call: true, limits: [] });
+      const SAID = "Refunds: never more than €200 a day.";
+
+      it("asks whose idea it was of the new figure alone, and nothing kept reads as Coach's suggestion", async () => {
+        const { s, w, tap } = await opened({ missing: ["suggested"], actions: STAYS }, { said: SAID, rules: CHANGED });
+        const asked: Completing[] = [];
+        kiff(s, asked);
+        const chat = JSON.stringify((await read1(w)).body);
+        expect(asked).toEqual([{ version: "v3", suggested: [{ tool: "refund_charge", limit: 1, words: "never more than €200 a day" }] }]);
+        expect(chat).not.toContain("Coach's suggestion");
+        expect(await tap("v4")).toMatchObject({ outcome: "sign" });
+      });
+
+      it("still says Coach's of a new figure that nobody typed", async () => {
+        const { s, w } = await opened({ missing: ["suggested"], actions: STAYS }, { said: "Fewer refunds, please.", rules: CHANGED });
+        const asked: Completing[] = [];
+        kiff(s, asked);
+        await read1(w);
+        expect(asked[0]!.suggested).toEqual([{ tool: "refund_charge", limit: 1 }]);
+      });
+
+      it.each([
+        ["the notice says a rule stays that KIFF says was put", CHANGED, actions({ each_call: true, limits: [0] }, { each_call: false, limits: [] })],
+        ["the notice says a limit stays that KIFF says was put", CHANGED, actions({ each_call: true, limits: [] }, { each_call: true, limits: [] })],
+        ["the notice says that something stays, and KIFF nothing of it", CHANGED, actions(undefined, undefined)],
+        ["KIFF says that a rule stays, and the notice nothing of it", RULES, STAYS],
+        ["KIFF says it in a shape nobody here knows", CHANGED, actions({ each_call: "yes", limits: [0] }, { each_call: true, limits: [] })],
+      ])("refuses it as unreadable, finished or not, with nothing said to KIFF: %s", async (_why, rules, acts) => {
+        for (const missing of [["suggested"], undefined]) {
+          const { s, w, tap } = await opened({ missing, actions: acts }, { said: SAID, rules });
+          const asked: Completing[] = [];
+          kiff(s, asked);
+          expect(await tap()).toMatchObject({ outcome: "answered", note: WORDS.rulesRequired, answer: expect.stringContaining("can't read whole") });
+          await read1(w);
+          expect(asked).toEqual([]);
+        }
+      });
+    });
+
     it("tells KIFF which tool a look of Coach's was chosen for, and signs the draft that KIFF finishes with it", async () => {
       const { s, w, tap } = await opened({ missing: ["suggested"] }, { rules: [RULES[0], { ...read, for: { tool: "refund_charge" } }] });
       const asked: Completing[] = [];

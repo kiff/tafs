@@ -1,4 +1,4 @@
-import { type CardRule, type HeldOff, heldOff, marksIn, sameMark, type RuleFor, type RuleMark, rulesDigest } from "./agreed-rules.js";
+import { type Agreed, type CardRule, type HeldOff, heldOff, marksIn, sameMark, type RuleFor, type RuleMark, rulesDigest, staysAgree } from "./agreed-rules.js";
 import { HIDDEN } from "./brand.js";
 import { ITEM_ACTIONS } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
@@ -465,7 +465,7 @@ const refusedAs = (answer: string, note: string, code: string): Refused => ({ ou
 
 type ApprovalWords = ReturnType<typeof approvalWords>;
 type Made = NonNullable<DraftRead["made"]>;
-type Given = { rules: CardRule[]; marks: RuleMark[]; deliver_to?: CardAddress };
+type Given = Agreed & { deliver_to?: CardAddress };
 
 /** The rules a draft was made from, as its person agreed them in this conversation, or why no yes can be taken on it. */
 async function rulesGiven(draft: DraftRead, ctx: Pick<DecideContext, "rulesAgreement">, W: ApprovalWords): Promise<Unsigned | { made: Made; given: Given }> {
@@ -477,6 +477,8 @@ async function rulesGiven(draft: DraftRead, ctx: Pick<DecideContext, "rulesAgree
   if (!made) return refusedAs("the owner agreed rules that KIFF writes the Cards from, and this draft has Cards written by hand. Draft it again from the notice.", W.rulesRequired, "rules_not_made");
   if (!given) return refusedAs("this draft was made from rules, and no notice in this conversation shows them. Show the rules as a notice, then draft from it and show the approval.", W.rulesRequired, "rules_required");
   if (made.digest !== rulesDigest(given.rules)) return refusedAs("this draft was made from other rules than the ones on the newest notice. Draft it again from that notice, and show its approval under a new id.", W.rulesRequired, "rules_differ");
+  // What a change leaves was signed before, and only KIFF has that Card: a notice that says otherwise isn't the one to agree to.
+  if (!staysAgree(made, given)) return refusedAs(RULES_UNREAD, W.rulesRequired, "rules_unreadable");
   return { made, given };
 }
 
@@ -581,7 +583,7 @@ export async function draftFinished(draft: DraftRead, draftID: string, given: Gi
   ctx: Pick<DecideContext, "token" | "fetch" | "kiffBase" | "now" | "store" | "tenant" | "lang" | "sleep">): Promise<FinishedDraft> {
   const { made, version } = draft;
   // Marks are said of the rules their person read, and of no others.
-  if (!draftUnfinished(draft) || !made || !version || rulesDigest(given.rules) !== made.digest) return { draft };
+  if (!draftUnfinished(draft) || !made || !version || rulesDigest(given.rules) !== made.digest || !staysAgree(made, given)) return { draft };
   const lacks = made.missing.includes("deliver_to");
   const where = lacks || given.deliver_to ? await deliveredTo(made, given, ctx) : {};
   if (!where) return { draft };
