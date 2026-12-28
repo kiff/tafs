@@ -1,0 +1,5 @@
+Neu:
+• tafs bleibt nicht mehr hängen, wenn du ein Fenster schließt: Zurück, die Tastatur und das Tippen funktionieren wieder.
+• Eine Version, die dein Computer dir zum Bestätigen schickt, kannst du jetzt zusammen mit ihrer Card mit einem Fingerabdruck bestätigen.
+• Solange tafs offen ist, findet es eine Anfrage deines Computers von selbst.
+• Die Anmeldung öffnet sich im privaten Tab deines Browsers, wenn er einen hat.

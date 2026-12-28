@@ -29,6 +29,11 @@
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
+        <!-- An app's sign-in opens in a private tab where the browser offers one: Android 11 and up show no browser's
+             tab service to an app that doesn't ask, so without this the sign-in always opened in an ordinary tab. -->
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
     </queries>
 
     <application
