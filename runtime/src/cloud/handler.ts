@@ -12040,11 +12040,11 @@ async function setupPage(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
     .then(([records, access]) => new Set(records.filter((t) => !t.removing && listable(access, t.kiffAgent)).map((t) => t.name)), () => new Set<string>()) : new Set<string>();
   const shownTafs = againTafs.filter((n) => seen.has(n));
   await syncSignIn(me, [taf], grants.grants, deps);
-  // Each site of a connected hosted-browser connection says how its saved sign-in held at planque's last check.
+  // Each site of a connected hosted-browser connection says how its saved sign-in holds, where somebody signed in.
   const health = await cloudHealth(event, me, grants.grants.filter((g) => g.request.agent === taf.kiffAgent), deps);
   const withHealth = health.size ? setup.connections.map((c) => {
     const bySite = health.get(c.id);
-    return bySite && c.sites ? { ...c, sites: c.sites.map((x) => (bySite.has(x.site) ? { ...x, health: bySite.get(x.site)! } : x)) } : c;
+    return bySite && c.sites ? { ...c, sites: c.sites.map((x) => (bySite.get(x.site) ? { ...x, health: bySite.get(x.site)! } : x)) } : c;
   }) : setup.connections;
   // A connection no version uses (four stale Qonto grants once blocked an approval): offered to the owner to remove, with
   // planque's own revoke, for someone who manages the taf. Nothing is removed here, and a read that fails offers none.
@@ -17336,8 +17336,8 @@ async function homeSignIns(event: HTTPEvent, me: KIFFIdentity, tafs: Taf[], fire
 }
 
 /**
- * Later on a sign-in that needs the owner soon: hidden for everyone on the account until planque's next check of that
- * site, kept on each taf whose schedule names the connection. Answers the check it was put off at.
+ * Later on a sign-in that needs the owner soon: hidden for everyone on the account until somebody signs in there again or
+ * it ends, kept on each taf whose schedule names the connection. Answers the sign-in it was put off for, by its time.
  */
 async function signInLater(grant: string, site: string, event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<unknown> {
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(grant) || !site || site.length > 253) throw new HTTPError(400, "name a connection and one of its sites");
@@ -17345,15 +17345,15 @@ async function signInLater(grant: string, site: string, event: HTTPEvent, me: KI
   const verdict = (await readHealth(deps.fetch ?? fetch, deps.planqueBase, me.tenantID, bearer(event), grant).catch(() => {
     throw new HTTPError(502, "planque couldn't say how that sign-in is; try again");
   })).find((v) => v.site === site.toLowerCase());
-  if (!verdict?.checked_at) throw new HTTPError(404, "that site has no check to put off");
+  if (!verdict?.checked_at) throw new HTTPError(404, "that site has no sign-in to put off");
   const schedules = await agentsCall(() => deps.agents.listSchedules(me.tenantID));
   const tafIDs = new Set(schedules.filter((s) => s.sign_in?.grant === grant).map((s) => s.agent));
   const tafs = (await deps.tafs.list(me.tenantID)).filter((t) => tafIDs.has(t.id) && !t.removing);
   if (!tafs.length) throw new HTTPError(404, "no taf of this account uses that connection");
   const key = laterKey(grant, verdict.site);
-  // As Home compares it: the check's time as healthOf writes it.
+  // As Home compares it: the time as healthOf writes it.
   const at = new Date(verdict.checked_at);
-  if (Number.isNaN(at.getTime())) throw new HTTPError(502, "planque's check has no readable time");
+  if (Number.isNaN(at.getTime())) throw new HTTPError(502, "planque's answer has no readable time");
   const checked = at.toISOString();
   // Every taf is checked before any is written, so a person who manages one but not another changes none.
   for (const t of tafs) await needTaf(event, me, t, deps);
@@ -17379,16 +17379,16 @@ async function changeTaf(tenant: string, id: string, change: (cur: Taf) => Taf, 
   throw new HTTPError(503, "the taf kept changing: try again");
 }
 
-/** How long a read waits for planque's kept sign-in checks before it's drawn without them. */
+/** How long a read waits for what planque keeps of the sign-ins before it's drawn without it. */
 const SIGN_IN_HEALTH_MS = 2500;
 
 /**
  * The health of each site of the given grants' connected hosted-browser connections, by grant then site, from what planque
- * keeps (`GET …/health`, the person's own session, which runs no check). A connection planque can't answer for in time is
- * left out, so it's drawn with no health rather than a guess. Days and times in the account's zone.
+ * saw (`GET …/health`, the person's own session). A site where nobody signed in is null: it has no sign-in to say anything
+ * of. A connection planque can't answer for in time is left out, so it's drawn with no health rather than a guess. Days and times in the account's zone.
  */
-async function cloudHealth(event: HTTPEvent, me: KIFFIdentity, grants: ReadonlyArray<GrantView>, deps: Deps): Promise<Map<string, Map<string, SignInHealth>>> {
-  const out = new Map<string, Map<string, SignInHealth>>();
+async function cloudHealth(event: HTTPEvent, me: KIFFIdentity, grants: ReadonlyArray<GrantView>, deps: Deps): Promise<Map<string, Map<string, SignInHealth | null>>> {
+  const out = new Map<string, Map<string, SignInHealth | null>>();
   if (!deps.planqueBase) return out;
   const cloud = grants.filter((g) => wayOf(g) === "cloud" && g.status === "connected");
   const now = deps.now?.() ?? new Date();
@@ -17398,15 +17398,15 @@ async function cloudHealth(event: HTTPEvent, me: KIFFIdentity, grants: ReadonlyA
       console.warn(JSON.stringify({ msg: "sign-in health unread", grant: g.id, why: errorKind(err) }));
       return undefined;
     }), SIGN_IN_HEALTH_MS);
-    if (read) out.set(g.id, new Map(read.map((v) => [v.site, signInHealthOf(v, now, me.timeZone ?? "UTC", lang)])));
+    if (read) out.set(g.id, new Map(read.map((v) => [v.site, v.kept === false ? null : signInHealthOf(v, now, me.timeZone ?? "UTC", lang)])));
   }));
   return out;
 }
 
 /**
  * Connect apps' saved sign-ins (docs/api.md, "Sign-in health"): one row per connected hosted-browser connection and site,
- * with the tafs that use it, its health from planque's last check, and Sign in again (planque's live view). A connection in
- * the owner's Chrome keeps no sign-in at tafs, so it has none.
+ * with the tafs that use it, its health as planque saw it, and Sign in again (planque's live view). A site where nobody
+ * signed in has no row, and neither has a connection in the owner's Chrome, which keeps no sign-in at tafs.
  */
 async function savedSignIns(event: HTTPEvent, me: KIFFIdentity, grants: ReadonlyArray<GrantView>, deps: Deps): Promise<Array<{ grant: string; site: string; used_by: string[]; used_by_words?: string; health?: SignInHealth; sign_in: { title: string; words: string } }>> {
   const cloud = grants.filter((g) => wayOf(g) === "cloud" && g.status === "connected");
@@ -17414,12 +17414,13 @@ async function savedSignIns(event: HTTPEvent, me: KIFFIdentity, grants: Readonly
   const health = await cloudHealth(event, me, cloud, deps);
   const signIn = siteSignIn(langOf(event));
   const w = wordsIn(langOf(event));
-  return cloud.flatMap((g) => (g.request.browser?.sites ?? []).map((site) => {
+  return cloud.flatMap((g) => (g.request.browser?.sites ?? []).flatMap((site) => {
     const h = health.get(g.id)?.get(site);
+    if (h === null) return [];
     const usedBy = (g.used_by ?? []).filter((n): n is string => typeof n === "string" && n.trim() !== "").map((n) => n.trim());
     // Its tafs joined in tafs cloud's words ("Used by Month end and Payroll"), so the app adds none of its own.
-    return { grant: g.id, site, used_by: usedBy, ...(usedBy.length ? { used_by_words: w.saved_sign_in_used_by(usedBy) } : {}),
-      ...(h ? { health: h } : {}), sign_in: signIn };
+    return [{ grant: g.id, site, used_by: usedBy, ...(usedBy.length ? { used_by_words: w.saved_sign_in_used_by(usedBy) } : {}),
+      ...(h ? { health: h } : {}), sign_in: signIn }];
   }));
 }
 

@@ -49,14 +49,8 @@ export function signInItems(input: {
     const held = heldSignIn(input.fired[i] ?? [], t);
     if (!held) return;
     stopped.add(laterKey(held.grant, held.site));
-    // How tafs knows it stopped, from planque's last check of that site: Why? beside Skip. Only when that check found it
-    // stopped; a "soon" check's reason beside "stopped" would be untrue, so then none, as with no check.
-    const verdict = input.health.get(held.grant)?.find((v) => v.site === held.site);
-    const health = verdict ? healthOf(verdict, input.now, input.timeZone, lang) : undefined;
-    const why = health?.state === "stopped" ? health.words.why : undefined;
     out.push({ kind: "sign_in_stopped", grant: held.grant, site: held.site, taf: { id: t.id, name: t.name }, run_at: held.due,
-      words: { eyebrow: w.browse_sign_in_eyebrow_stopped, title: w.browse_sign_in_title(held.site), line: w.browse_sign_in_held(t.name, time(held.due)), sign_in: w.browse_sign_in_again, skip: w.browse_sign_in_skip,
-        ...(why ? { why, why_title: w.browse_why_title } : {}) } });
+      words: { eyebrow: w.browse_sign_in_eyebrow_stopped, title: w.browse_sign_in_title(held.site), line: w.browse_sign_in_held(t.name, time(held.due)), sign_in: w.browse_sign_in_again, skip: w.browse_sign_in_skip } });
   });
   const seen = new Set<string>();
   for (const t of input.tafs) {

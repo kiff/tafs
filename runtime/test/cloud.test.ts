@@ -1815,13 +1815,14 @@ describe("tafs cloud", () => {
     const healthAsked: Array<{ url: string; auth: string }> = [];
     let healthStatus = 200;
     const browser = (id: string, extra: Record<string, unknown> = {}) => ({ id, status: "connected", provider: "browser", vendor: "Browser", used_by: ["Rae"],
-      request: { agent: "rae", browser: { sites: ["portal.example", "shop.example"], ...extra }, tools: [{ tool: "browse_open", title: "Open a page" }] } });
+      request: { agent: "rae", browser: { sites: ["portal.example", "shop.example", "news.example"], ...extra }, tools: [{ tool: "browse_open", title: "Open a page" }] } });
     const deps = { ...depsOf(w), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) => {
       if (url.endsWith("/health")) {
         healthAsked.push({ url, auth: String((init?.headers as Record<string, string>)?.authorization ?? "") });
         return new Response(JSON.stringify({ grant: "grt_cloud", sites: [
           { site: "portal.example", verdict: "signed_in", checked_at: "2026-11-28T06:00:00Z", expires_at: "2026-11-30T06:00:00Z" },
           { site: "shop.example", verdict: "signed_out", checked_at: "2026-11-28T06:55:00Z", page: "never kept" },
+          { site: "news.example", verdict: "unknown", kept: false },
         ] }), { status: healthStatus });
       }
       // An account that keeps sign-ins in the hosted browser is one it's offered to: planque lists it.
@@ -1834,7 +1835,7 @@ describe("tafs cloud", () => {
       headers: { Authorization: "Bearer ana", "planque-device-signature": "t=1,v1=s,d=dev" } }, deps)).body);
     const setup = await get(`/v1/tafs/${RAE}/setup`) as { connections: Array<{ id: string; sites?: Array<{ site: string; health?: { state: string; needs_you_by?: string; words: { line: string } } }> }> };
     const cloud = setup.connections.find((c) => c.id === "grt_cloud")!;
-    expect(cloud.sites?.map((x) => [x.site, x.health?.state])).toEqual([["portal.example", "needs_you_soon"], ["shop.example", "stopped"]]);
+    expect(cloud.sites?.map((x) => [x.site, x.health?.state])).toEqual([["portal.example", "needs_you_soon"], ["shop.example", "stopped"], ["news.example", undefined]]);
     expect(cloud.sites?.[0].health?.needs_you_by).toBe("2026-11-30T06:00:00.000Z");
     // The owner's Chrome keeps no sign-in at tafs: no health, and planque isn't asked for it.
     expect(setup.connections.find((c) => c.id === "grt_chrome")!.sites?.every((x) => x.health === undefined)).toBe(true);
@@ -1846,6 +1847,7 @@ describe("tafs cloud", () => {
     // Its schedule now names the connection, so kiff/agents checks the sign-in before a firing starts a run.
     expect(w.agents.schedules.get(`t_acme|${RAE}`)?.sign_in).toEqual({ grant: "grt_cloud" });
     const apps = await get("/v1/connect/apps") as { saved_sign_ins?: Array<{ grant: string; site: string; used_by: string[]; health?: { state: string }; sign_in: { title: string } }> };
+    // Nobody signed in at news.example, so nothing there says "Sign in again".
     expect(apps.saved_sign_ins?.map((r) => [r.grant, r.site, r.used_by, r.health?.state])).toEqual([
       ["grt_cloud", "portal.example", ["Rae"], "needs_you_soon"], ["grt_cloud", "shop.example", ["Rae"], "stopped"]]);
     expect(apps.saved_sign_ins?.[0].sign_in.title).toBeTruthy();
@@ -1855,7 +1857,7 @@ describe("tafs cloud", () => {
     // planque can't say: the rows stay, with no health rather than a guess.
     healthStatus = 503;
     const unread = await get("/v1/connect/apps") as { saved_sign_ins?: Array<{ health?: unknown }> };
-    expect(unread.saved_sign_ins?.length).toBe(2);
+    expect(unread.saved_sign_ins?.length).toBe(3);
     expect(unread.saved_sign_ins?.every((r) => r.health === undefined)).toBe(true);
     expect((await get(`/v1/tafs/${RAE}/setup`) as typeof setup).connections.find((c) => c.id === "grt_cloud")!.sites?.every((x) => x.health === undefined)).toBe(true);
   });
@@ -2260,15 +2262,15 @@ describe("tafs cloud", () => {
     expect([wordsOf(0).eyebrow, wordsOf(1).eyebrow]).toEqual(["Sign-in · stopped working", "Sign-in · needs you soon"]);
     expect(wordsOf(1).why).toBeTruthy();
     expect(wordsOf(1).why_title).toBe("Why?");
-    // The stopped item says how tafs knows too, from planque's last check of that site: Why? beside Skip.
-    expect(wordsOf(0).why).toBe("At 05:59, tafs opened one page of the site with your saved sign-in, without clicking anything. The site asked to sign in again.");
-    expect(wordsOf(0).why_title).toBe("Why?");
-    contract("home-sign-ins", "GET /v1/home for someone who manages the tafs, with sign_ins: a run a stopped sign-in holds (Skip this run, and Why?) and a sign-in that needs the owner soon (Later, and Why?), each in tafs cloud's words.", before);
+    // The stopped item says that the run waits; nobody saw why the site ended the sign-in.
+    expect(wordsOf(0)).not.toHaveProperty("why");
+    expect(wordsOf(0)).not.toHaveProperty("why_title");
+    contract("home-sign-ins", "GET /v1/home for someone who manages the tafs, with sign_ins: a run a stopped sign-in holds (Skip this run) and a sign-in that needs the owner soon (Later, and Why?), each in tafs cloud's words.", before);
     const count = before.needs_you!.count;
-    // Later: hidden until planque's next check of that site.
+    // Later: hidden until somebody signs in there again or it ends.
     const later = await req("POST", "/v1/needs-you/sign-in/grt_cloud/portal.example/later");
     expect(later.statusCode).toBe(200);
-    contract("needs-you-sign-in-later", "POST /v1/needs-you/sign-in/{grant}/{site}/later, 200: the item is hidden until planque's next check of that site.", JSON.parse(later.body));
+    contract("needs-you-sign-in-later", "POST /v1/needs-you/sign-in/{grant}/{site}/later, 200: the item is hidden until somebody signs in there again or it ends.", JSON.parse(later.body));
     // Skip this run: that held run's item goes.
     const skipped = await req("POST", `/v1/tafs/${RAE}/held-sign-in/skip`);
     expect(skipped.statusCode).toBe(200);
