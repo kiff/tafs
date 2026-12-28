@@ -10,11 +10,28 @@ final class FastTypingUITests: TafsUITestCase {
                              "Tell me when a new order comes in.", "Answer each support mail before noon.",
                              "What did the shop sell yesterday?"]
 
-    /// The field's words, and the box emptied for the next one, by the keyboard as a person does.
+    /// The field's words once they've stopped changing, and the box emptied for the next one, by the keyboard as a person does.
+    /// Read as soon as the typing call returned, a slower machine had its last keys still on their way: in run 52198211950 the
+    /// box held "…this morn" at 24.25 s and the whole sentence, each letter in its place, from 24.60 s. So it's read until it
+    /// stays the same three times in a row, a fifth of a second apart, for five seconds at most. A letter in the wrong place
+    /// stays wrong, so it still fails.
     private func readAndEmpty(_ field: XCUIElement, typed: String) -> String {
-        let got = field.value as? String ?? ""
+        let got = settled(field)
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: max(got.count, typed.count) + 2))
         return got
+    }
+
+    /// What the field holds once it has read the same three times in a row, a fifth of a second apart; five seconds at most.
+    private func settled(_ field: XCUIElement) -> String {
+        var last = field.value as? String ?? ""
+        var same = 0
+        let end = Date().addingTimeInterval(5)
+        while same < 3, Date() < end {
+            Thread.sleep(forTimeInterval: 0.2)
+            let now = field.value as? String ?? ""
+            if now == last { same += 1 } else { same = 0; last = now }
+        }
+        return last
     }
 
     /// Ten sentences, each typed right after the one before is sent, while the sample's answer to it thinks, works and
