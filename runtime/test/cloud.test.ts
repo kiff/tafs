@@ -15,7 +15,7 @@ import { confirmBody, confirmPath, kiffMessage } from "../src/cloud/signed-toget
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { jobOf, SETUP_JOB, withDisclose } from "../src/cloud/definition-of.js";
 import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, WHOLE_MAX, WHOLE_SAID, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepInstalls, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
-import { runUpgrade, UPGRADE_ROOM_MS, upgradeAfter, type UpgradeAsked, type UpgradeOutcome, upgradePass, upgradeTenants } from "../src/cloud/upgrade.js";
+import { runUpgrade, UPGRADE_ROOM_MS, upgradeAfter, upgradeAskedBy, type UpgradeAsked, type UpgradeOutcome, upgradePass, upgradeTenants } from "../src/cloud/upgrade.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, COACH_WITH_JOB, coachConnect, keys as coachKeys, listed as toolListed, TOOLS } from "../src/cloud/coach.js";
@@ -5970,12 +5970,12 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
         w.tafs.held.set(`${t}#${SETUP}`, { id: SETUP, name: "Setup", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z", definition: digest(def) });
         await w.agents.api.putAgent(t, SETUP, def);
       }
-      const run = (asked: UpgradeAsked) => runUpgrade({ dry_run: false, ...asked }, () => depsOf(w), skillStores, inTime).then((p) => p.upgraded);
+      const run = ({ back, ...asked }: UpgradeAsked & { back?: true }) => runUpgrade({ dry_run: false, ...asked }, () => depsOf(w), skillStores, inTime, back).then((p) => p.upgraded);
       const live = async (t = "t_acme") => digest((await w.agents.api.getAgent(t, SETUP))!);
       const record = async (t = "t_acme") => (await w.tafs.get(t, SETUP))!;
       return { w, run, live, record };
     };
-    const back = { back: true, tenants: ["t_acme"] }, now = digest(setupDefinition(SETUP)), was = digest(older);
+    const back = { back: true as const, tenants: ["t_acme"] }, now = digest(setupDefinition(SETUP)), was = digest(older);
 
     it("keeps the one an account has as its version 1 before the first write, where none was kept yet", async () => {
       const { w, run, live } = await setUp();
@@ -6039,10 +6039,18 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
 
     it("is never every account's, and says when there's nothing to go back to", async () => {
       const { w, run } = await setUp(setupDefinition(SETUP));
-      for (const asked of [{ back: true }, { back: false, tenants: ["t_acme"] }, { back: "yes", tenants: ["t_acme"] }]) await expect(run(asked), JSON.stringify(asked)).rejects.toThrow(/names the accounts/);
+      await expect(run({ back: true })).rejects.toThrow(/names the accounts/);
       await expect(run({ back: true, tenants: [] })).rejects.toThrow(/one or more ids/);
       await expect(upgradePass(depsOf(w), { dryRun: false, back: true }, skillStores)).rejects.toThrow(/names the accounts/);
       expect((await run(back))[0]).toMatchObject({ outcome: "failed", error: "it has no version before this one" });
+    });
+
+    it("is asked for by a request of its own, which a server from before it doesn't take for an upgrade", () => {
+      const asked = { dry_run: false, tenants: ["t_acme"] };
+      expect([upgradeAskedBy({ upgrade: asked }), upgradeAskedBy({ go_back: asked })]).toEqual([{ asked, back: false }, { asked, back: true }]);
+      // Through the function's URL it's neither, and both at once is refused.
+      for (const event of [{ requestContext: {}, upgrade: asked }, { requestContext: {}, go_back: asked }, { sweep: "tick-1" }, null]) expect(upgradeAskedBy(event)).toBeUndefined();
+      expect(() => upgradeAskedBy({ upgrade: asked, go_back: asked })).toThrow(/never both/);
     });
 
     it("isn't kept from the new one by an older one that kiff/agents wouldn't take today", async () => {

@@ -224,13 +224,26 @@ async function goBack(tenant: string, taf: Taf, deps: Deps, dryRun: boolean): Pr
   return "back";
 }
 
-const BACK_NAMES = "upgrade.back names the accounts to put back: a list of one or more ids";
+const BACK_NAMES = "go_back names the accounts to put back: a list of one or more ids";
 
 /**
  * What the upgrade workflow asks for. `tenants` names the accounts to write; without it, every account. `after` is the last
- * pass's `next`. `back` puts the named accounts' Coaches back to the one before, and is never every account's.
+ * pass's `next`.
  */
-export interface UpgradeAsked { dry_run?: boolean; tenants?: unknown; after?: unknown; back?: unknown }
+export interface UpgradeAsked { dry_run?: boolean; tenants?: unknown; after?: unknown }
+
+/**
+ * Which of the two an event asks for: `upgrade`, or `go_back` for the way back of the accounts it names. The way back is a
+ * request of its own and no field of an upgrade: a server from before it answers it with nothing, where it would have read
+ * past a field and written those accounts forward.
+ */
+export function upgradeAskedBy(event: unknown): { asked: UpgradeAsked; back: boolean } | undefined {
+  if (typeof event !== "object" || event === null || "requestContext" in event) return undefined;
+  const { upgrade, go_back } = event as { upgrade?: unknown; go_back?: unknown };
+  if (upgrade !== undefined && go_back !== undefined) throw new Error("an upgrade or a way back, never both");
+  const asked = upgrade ?? go_back;
+  return typeof asked === "object" && asked !== null ? { asked, back: upgrade === undefined } : undefined;
+}
 
 /** Where the last pass stopped, when the event says so. Anything else there is an error, never read as the beginning. */
 export function upgradeAfter(asked: { after?: unknown }): UpgradeMark | undefined {
@@ -241,10 +254,10 @@ export function upgradeAfter(asked: { after?: unknown }): UpgradeMark | undefine
 }
 
 /** One pass of the upgrade as the workflow asked for it, ended before the time is up. It writes only when told `dry_run: false`. */
-export async function runUpgrade(asked: UpgradeAsked, deps: () => Deps, stores: SkillStores, remaining: () => number): Promise<UpgradePass> {
+export async function runUpgrade(asked: UpgradeAsked, deps: () => Deps, stores: SkillStores, remaining: () => number, back = false): Promise<UpgradePass> {
   // Checked before anything is read: a malformed list or mark is refused, never taken as every account or the beginning.
-  const tenants = upgradeTenants(asked), after = upgradeAfter(asked), back = "back" in asked;
-  if (back && (asked.back !== true || !tenants)) throw new Error(BACK_NAMES);
+  const tenants = upgradeTenants(asked), after = upgradeAfter(asked);
+  if (back && !tenants) throw new Error(BACK_NAMES);
   try {
     return await upgradePass(deps(), {
       dryRun: asked.dry_run !== false, ...(tenants ? { tenants } : {}), ...(back ? { back } : {}), ...(after ? { after } : {}), enough: () => remaining() < UPGRADE_ROOM_MS,

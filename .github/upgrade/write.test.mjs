@@ -35,10 +35,12 @@ test("a list that names no account, or an unknown word, calls nothing", () => {
 test("only the accounts named to go back do, each of them, and none of them is said", () => {
   const gone = { upgraded: [{ tenant: "t_one", taf: "taf-abc", job: "setup", outcome: "back" }] };
   const one = write(["back", "real"], { answer: gone, back: " t_one ," });
-  assert.deepEqual([one.code, one.payload], [0, { upgrade: { dry_run: false, back: true, tenants: ["t_one"] } }]);
+  assert.deepEqual([one.code, one.payload], [0, { go_back: { dry_run: false, tenants: ["t_one"] } }]);
   assert.match(one.said, /accounts named to go back: 1\n[^]*back: 1 \(setup 1\)/);
   assert.doesNotMatch(one.said, /t_one|taf-abc/);
-  assert.equal(write(["back", "dry"], { answer: gone, back: "t_one" }).payload.upgrade.dry_run, true);
+  assert.equal(write(["back", "dry"], { answer: gone, back: "t_one" }).payload.go_back.dry_run, true);
+  // A server from before it has nothing to count: said, with nothing taken for an upgrade.
+  assert.equal(write(["back", "real"], { answer: { statusCode: 404 }, back: "t_one" }).code, 1);
   // Our five are never taken for them, and one that has no Coach is said.
   assert.deepEqual([write(["back", "real"]).code, write(["back", "real"]).payload], [1, undefined]);
   assert.equal(write(["back", "real"], { answer: gone, back: "t_one,t_two" }).code, 1);

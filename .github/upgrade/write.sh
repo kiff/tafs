@@ -10,14 +10,16 @@ case "${2:-}" in dry) dry=true ;; real) dry=false ;; *) echo "::error::write.sh:
 fn=${3:-tafs-cloud}
 summary=${GITHUB_STEP_SUMMARY:-/dev/null}
 out=$(mktemp); all=$(mktemp); trap 'rm -f "$out" "$all"' EXIT
-payload=$(jq -cn --argjson dry "$dry" '{upgrade: {dry_run: $dry}}')
+# The way back is a request of its own: a server that doesn't know it yet answers with nothing to count, and writes nothing.
+if [ "$who" = back ]; then ask=go_back; else ask=upgrade; fi
+payload=$(jq -cn --arg ask "$ask" --argjson dry "$dry" '{($ask): {dry_run: $dry}}')
 if [ "$who" != every ]; then
   if [ "$who" = five ]; then names=${TEST_TENANTS:-} secret=UPGRADE_TEST_TENANTS says="our accounts only"
-  else names=${BACK_TENANTS:-} secret=UPGRADE_BACK_TENANTS says="accounts named to go back"; payload=$(jq -c '.upgrade.back = true' <<<"$payload"); fi
+  else names=${BACK_TENANTS:-} secret=UPGRADE_BACK_TENANTS says="accounts named to go back"; fi
   tenants=$(jq -cn --arg s "$names" '$s | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0)) | unique')
   n=$(jq length <<<"$tenants")
   [ "$n" -gt 0 ] || { echo "::error::$says, but the $secret secret names no account"; exit 1; }
-  payload=$(jq -c --argjson tenants "$tenants" '.upgrade.tenants = $tenants' <<<"$payload")
+  payload=$(jq -c --arg ask "$ask" --argjson tenants "$tenants" '.[$ask].tenants = $tenants' <<<"$payload")
   echo "$says: $n" | tee -a "$summary"
 fi
 passes=0; after=null
@@ -35,7 +37,7 @@ while :; do
   [ "$next" != null ] || break
   [ "$next" != "$after" ] || { echo "::error::pass $passes stopped where the one before it did"; exit 1; }
   after=$next
-  payload=$(jq -c --argjson after "$after" '.upgrade.after = $after' <<<"$payload")
+  payload=$(jq -c --arg ask "$ask" --argjson after "$after" '.[$ask].after = $after' <<<"$payload")
 done
 jq -s '{upgraded: add}' "$all" > "$out"
 echo "dry run: $dry, passes: $passes" | tee -a "$summary"
