@@ -125,6 +125,8 @@ export const lt: Words = {
   approval_words_unread: "KIFF formuluotės šiam ryšiui dar neperskaitytos. Perskaitykite dar kartą ir tada patvirtinkite.",
   approval_already: "Jau patvirtinta",
   approval_gone: "Ši užklausa nebėra atvira, todėl čia nėra ką patvirtinti. Jei vis dar jos norite, paprašykite Coach dar kartą.",
+  request_ask_again: "Prašyti dar kartą",
+  request_ask_again_ask: (app) => `Vis dar noriu prijungti ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} jau prijungta. Nėra nieko naujo patvirtinti, todėl niekas nebuvo patvirtinta.`,
   approval_digest_mismatch: "Ši užklausa neatitinka to, ko ji prašo. Niekas nebuvo patvirtinta.",
   approval_no_grant: "Ryšio su tokiu ID nėra.",
@@ -158,6 +160,7 @@ export const lt: Words = {
     return `${app} vėl prijungta kaip ${account}. ${all === 1 ? "Šis taf ją naudoja" : "Šie taf ją naudoja"} dabar: ${items}. Jei tai ne ta paskyra, pašalinkite jos prieigą skiltyje Prijungti programėles ir prijunkite teisingą.`;
   },
   connect_not_needed: (taf: string) => `Taf ${taf} šios programėlės nenaudoja. Coach gali ją nustatyti taf ${taf}.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `Kad taf ${taf} veiktų, turite prisijungti` : `Kad ${n} taf veiktų, turite prisijungti`),
   connect_tafs_unread: "Jūsų taf šiuo metu nepavyko perskaityti, todėl nieko neprijungta. Bandykite dar kartą po akimirkos.",
   check_key_not_ready: "jo raktas dar nebuvo paruoštas; jis tikrina dar kartą kitą kartą",
   check_dropped: "Jo patikra negalėjo perskaityti programėlės, todėl jis dabar vykdomas nustatytu laiku be patikros. Coach gali patikrą pataisyti.",

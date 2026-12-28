@@ -132,6 +132,8 @@ export const de: Words = {
   approval_words_unread: "KIFFs Text zu dieser Verbindung ist noch nicht gelesen. Lies sie noch einmal, dann genehmige.",
   approval_already: "Bereits genehmigt",
   approval_gone: "Diese Anfrage ist nicht mehr offen, hier gibt es also nichts zu genehmigen. Frag Coach erneut, wenn du sie noch willst.",
+  request_ask_again: "Erneut anfragen",
+  request_ask_again_ask: (app) => `Ich möchte ${app} weiterhin verbinden.`,
   approval_nothing_new: (vendor: string) => `${vendor} ist bereits verbunden. Es gibt nichts Neues zu genehmigen, also wurde nichts genehmigt.`,
   approval_digest_mismatch: "Diese Anfrage passt nicht zu dem, worum sie bittet. Es wurde nichts genehmigt.",
   approval_no_grant: "Es gibt keine Verbindung mit dieser ID.",
@@ -165,6 +167,7 @@ export const de: Words = {
     return `${app} ist wieder verbunden als ${account}. ${all === 1 ? "Dieser taf nutzt" : "Diese tafs nutzen"} es jetzt: ${items}. Ist das nicht das richtige Konto, entferne den Zugriff unter „Apps verbinden“ und verbinde das richtige.`;
   },
   connect_not_needed: (taf: string) => `${taf} nutzt diese App nicht. Coach kann sie für ${taf} einrichten.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} braucht deine Anmeldung` : `${n} tafs brauchen deine Anmeldung`),
   connect_tafs_unread: "Deine tafs konnten gerade nicht gelesen werden, daher wurde nichts verbunden. Versuche es gleich noch einmal.",
   check_key_not_ready: "sein Schlüssel war noch nicht bereit; es prüft beim nächsten Mal erneut",
   check_dropped: "Seine Prüfung konnte die App nicht lesen, daher läuft er vorerst zu seinen Zeiten ohne Prüfung. Coach kann die Prüfung reparieren.",

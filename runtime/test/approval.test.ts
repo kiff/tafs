@@ -4142,6 +4142,88 @@ describe("each waiting approval card says what its fingerprint signs", () => {
     expect(await card()).toMatchObject({ grant: "g_0" });
   }, 20_000);
 
+  // A request that ended is one state and one that couldn't be read is another: the card says which, on a device with no Approve too.
+  describe("a card whose request ended", () => {
+    const AT = "2026-12-28T13:05:00.000Z";
+    const NO_PROOF = { "planque-device-signature": "" };
+    const over = (more: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => ({ ...grant({ status: "failed", vendor: "Stripe" }, request), events: [{ at: "2026-12-20T09:00:00Z" }, { at: AT }], ...more });
+    const cardOf = async (w: Awaited<ReturnType<typeof world>>, id = "a1", headers: Record<string, string> = {}) =>
+      ((await w.call("GET", CHAT, undefined, headers)).body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === id)!.component as { ended?: { at?: string; words: string; again?: { words: { button: string }; ask: string } }; signs?: unknown };
+    const days = (n: number) => new Date(NOW.getTime() + n * 24 * 3600_000);
+
+    it("says that it's over, since when, and offers to ask anew in the same chat, with a device's proof or without", async () => {
+      for (const headers of [{}, NO_PROOF]) {
+        const s = services();
+        s.grants = [over()] as unknown as typeof s.grants;
+        const w = await world(s);
+        w.at(days(2));
+        const card = await cardOf(w, "a1", headers);
+        expect(card.ended).toEqual({ at: AT, words: en.approval_gone, again: { words: { button: "Ask again" }, ask: expect.stringMatching(/^I still want to connect .+\.$/) } });
+        // The apps already out draw this line, in place of "couldn't be read".
+        expect(card.signs).toEqual({ card: false, takes: "none", words: en.approval_gone });
+        expect(w.told()).toBeUndefined();
+        // Kept: an old chat read again asks planque for it no more.
+        const reads = s.readByID?.length;
+        expect((await cardOf(w, "a1", headers)).ended?.at).toBe(AT);
+        expect(s.readByID?.length).toBe(reads);
+      }
+    });
+
+    it("says that a newer one took its place, at once, and offers nothing twice; one turned down isn't offered either", async () => {
+      const s = services();
+      s.grants = [over({ status: "disconnected" }), { ...grant({ status: "pending", vendor: "Stripe" }), id: "g_2" }] as unknown as typeof s.grants;
+      const w = await world(s);
+      w.agents.show(w.stored, { type: "sign_in", id: "s2", grant: "g_2" });
+      expect((await cardOf(w)).ended).toEqual({ at: AT, words: en.approval_replaced });
+      expect(await cardOf(w, "s2")).not.toHaveProperty("ended");
+      const no = services();
+      no.grants = [over({ failed_cause: "declined" })] as unknown as typeof no.grants;
+      const w2 = await world(no);
+      w2.at(days(2));
+      expect((await cardOf(w2)).ended).toEqual({ at: AT, words: en.approval_gone });
+    });
+
+    it("offers nothing more once its person asked again, though it was kept as over before", async () => {
+      const s = services();
+      s.grants = [over()] as unknown as typeof s.grants;
+      const w = await world(s);
+      w.at(days(2));
+      expect((await cardOf(w)).ended).toHaveProperty("again");
+      // Another app's request after it takes nobody's place, and is read for it once.
+      s.grants = [over(), { ...grant({ status: "pending", vendor: "Gmail" }), id: "g_2" }, { ...grant({ status: "pending", vendor: "Stripe" }), id: "g_3" }] as unknown as typeof s.grants;
+      w.agents.show(w.stored, { type: "sign_in", id: "s2", grant: "g_2" });
+      expect((await cardOf(w)).ended).toHaveProperty("again");
+      expect((await cardOf(w)).ended).toHaveProperty("again");
+      expect(s.readByID).toEqual(["g_1", "g_2"]);
+      // The new one for the same app, not read at first: the card stays as it was, and is settled at the next read.
+      w.agents.show(w.stored, { type: "sign_in", id: "s3", grant: "g_3" });
+      s.grantsByID = { g_3: { status: 502 } };
+      expect((await cardOf(w)).ended).toHaveProperty("again");
+      s.grantsByID = {};
+      expect((await cardOf(w)).ended).toEqual({ at: AT, words: en.approval_replaced });
+      expect((await cardOf(w)).ended).toEqual({ at: AT, words: en.approval_replaced });
+      expect(s.readByID?.filter((id) => id === "g_1")).toHaveLength(1);
+    });
+
+    it("stays as it was while it waits, when it wasn't read, and before it may have ended", async () => {
+      const s = services();
+      s.grants = [grant({ status: "pending" })];
+      const w = await world(s);
+      expect(await cardOf(w, "a1", NO_PROOF)).not.toHaveProperty("ended");
+      expect(s.readByID).toBeUndefined();
+      w.at(days(2));
+      expect(await cardOf(w, "a1", NO_PROOF)).not.toHaveProperty("ended");
+      expect(s.readByID).toEqual(["g_1"]);
+      s.grants = [over()] as unknown as typeof s.grants;
+      for (const how of [{ status: 502 }, { status: 404 }]) {
+        s.grantsByID = { g_1: how };
+        expect(await cardOf(w, "a1", NO_PROOF), String(how.status)).not.toHaveProperty("ended");
+      }
+      s.grantsByID = {};
+      expect(await cardOf(w, "a1", NO_PROOF)).toHaveProperty("ended");
+    });
+  });
+
   it("takes no other connection's answer for the one it asked for", async () => {
     const answers = (id: string) => (async () => new Response(JSON.stringify({ ...grant({ status: "connected" }), id }), { status: 200 })) as unknown as typeof fetch;
     expect(await readGrant("https://planque.test", "t_acme", "ana", "g_1", answers("g_1"))).toMatchObject({ id: "g_1" });

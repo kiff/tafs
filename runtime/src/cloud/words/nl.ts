@@ -132,6 +132,8 @@ export const nl: Words = {
   approval_words_unread: "De tekst van KIFF voor deze koppeling is nog niet gelezen. Lees hem opnieuw en keur hem dan goed.",
   approval_already: "Al goedgekeurd",
   approval_gone: "Dit verzoek staat niet meer open, dus hier valt niets goed te keuren. Vraag het Coach opnieuw als je het nog wilt.",
+  request_ask_again: "Opnieuw vragen",
+  request_ask_again_ask: (app) => `Ik wil ${app} nog steeds verbinden.`,
   approval_nothing_new: (vendor: string) => `${vendor} is al gekoppeld. Er is niets nieuws om goed te keuren, dus er is niets goedgekeurd.`,
   approval_digest_mismatch: "Dit verzoek klopt niet met wat het vraagt. Er is niets goedgekeurd.",
   approval_no_grant: "Er is geen koppeling met die id.",
@@ -165,6 +167,7 @@ export const nl: Words = {
     return `${app} is weer verbonden als ${account}. ${all === 1 ? "Dit taf gebruikt" : "Deze tafs gebruiken"} het nu: ${items}. Is dit niet het juiste account, trek dan de toegang in bij ‘Apps koppelen’ en koppel het juiste.`;
   },
   connect_not_needed: (taf: string) => `${taf} gebruikt deze app niet. Coach kan hem voor ${taf} instellen.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `Voor ${taf} moet je inloggen` : `Voor ${n} tafs moet je inloggen`),
   connect_tafs_unread: "Je tafs konden nu niet worden gelezen, dus er is niets verbonden. Probeer het zo opnieuw.",
   check_key_not_ready: "de sleutel was nog niet klaar; het controleert de volgende keer opnieuw",
   check_dropped: "De controle kon de app niet lezen, dus hij draait voorlopig op zijn tijden zonder controle. Coach kan de controle herstellen.",

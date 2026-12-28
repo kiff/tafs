@@ -125,6 +125,8 @@ export const ro: Words = {
   approval_words_unread: "Formularea KIFF pentru această conexiune nu a fost încă citită. Citiți din nou, apoi aprobați.",
   approval_already: "Deja aprobat",
   approval_gone: "Această solicitare nu mai este deschisă, așa că aici nu este nimic de aprobat. Cereți-i din nou lui Coach dacă o mai doriți.",
+  request_ask_again: "Cere din nou",
+  request_ask_again_ask: (app) => `Vreau în continuare să conectez ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} este deja conectat. Nu e nimic nou de aprobat, așa că nu s-a aprobat nimic.`,
   approval_digest_mismatch: "Această cerere nu corespunde cu ceea ce solicită. Nu s-a aprobat nimic.",
   approval_no_grant: "Nu există nicio conexiune cu acest ID.",
@@ -158,6 +160,7 @@ export const ro: Words = {
     return `${app} este conectat din nou ca ${account}. ${all === 1 ? "Acest taf îl folosește acum" : "Aceste tafuri îl folosesc acum"}: ${items}. Dacă nu este contul potrivit, eliminați-i accesul din Conectează aplicații și conectați-l pe cel potrivit.`;
   },
   connect_not_needed: (taf: string) => `Taful ${taf} nu folosește această aplicație. Coach o poate configura pentru taful ${taf}.`,
+  connect_needs_you: (n, form, taf) => (n === 1 ? `${taf} are nevoie să vă autentificați` : form === "few" ? `${n} tafuri au nevoie să vă autentificați` : `${n} de tafuri au nevoie să vă autentificați`),
   connect_tafs_unread: "Tafurile dvs. nu au putut fi citite acum, așa că nu s-a conectat nimic. Încercați din nou peste puțin timp.",
   check_key_not_ready: "cheia lui nu era încă pregătită; se încearcă din nou data viitoare",
   check_dropped: "Verificarea lui nu a putut citi aplicația, așa că acum rulează la orele fixate, fără verificare. Coach poate repara verificarea.",

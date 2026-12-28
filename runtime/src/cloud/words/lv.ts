@@ -125,6 +125,8 @@ export const lv: Words = {
   approval_words_unread: "KIFF formulējums šim savienojumam vēl nav izlasīts. Izlasi to vēlreiz un tad apstiprini.",
   approval_already: "Jau apstiprināts",
   approval_gone: "Šis pieprasījums vairs nav atvērts, tāpēc šeit nav ko apstiprināt. Ja tas tev joprojām vajadzīgs, palūdz Coach vēlreiz.",
+  request_ask_again: "Pieprasīt vēlreiz",
+  request_ask_again_ask: (app) => `Es joprojām vēlos savienot ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} jau ir pievienots. Nav nekā jauna, ko apstiprināt, tāpēc nekas netika apstiprināts.`,
   approval_digest_mismatch: "Šis pieprasījums neatbilst tam, ko tas lūdz. Nekas netika apstiprināts.",
   approval_no_grant: "Savienojuma ar šādu ID nav.",
@@ -158,6 +160,7 @@ export const lv: Words = {
     return `${app} ir pievienots vēlreiz kā ${account}. ${all === 1 ? "Šis taf to izmanto" : "Šie taf to izmanto"} tagad: ${items}. Ja tas nav īstais konts, noņem tā piekļuvi sadaļā Pievienot lietotnes un pievieno īsto.`;
   },
   connect_not_needed: (taf: string) => `Taf ${taf} šo lietotni neizmanto. Coach var to iestatīt taf ${taf}.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `Lai taf ${taf} darbotos, tev jāpierakstās` : `Lai ${n} taf darbotos, tev jāpierakstās`),
   connect_tafs_unread: "Tavus taf šobrīd nevarēja nolasīt, tāpēc nekas netika pievienots. Mēģini vēlreiz pēc brīža.",
   check_key_not_ready: "tā atslēga vēl nebija gatava; tas pārbauda vēlreiz nākamreiz",
   check_dropped: "Tā pārbaude nevarēja nolasīt lietotni, tāpēc tas pašlaik darbojas noteiktajos laikos bez pārbaudes. Coach var pārbaudi salabot.",

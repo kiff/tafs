@@ -51,6 +51,8 @@ export const he: Partial<Words> = {
   approval_words_unread: "המילים של KIFF לחיבור הזה עוד לא נקראו. יש לקרוא שוב ואז לאשר.",
   approval_already: "כבר אושר",
   approval_gone: "הבקשה הזו כבר לא פתוחה, כך שאין כאן מה לאשר. אפשר לבקש שוב מ-Coach אם עדיין רוצים בה.",
+  request_ask_again: "לבקש שוב",
+  request_ask_again_ask: (app) => `אני עדיין רוצה לחבר את ${app}.`,
   approval_nothing_new: (vendor) => `${vendor} כבר מחובר. אין שום דבר חדש לאשר, ולכן שום דבר לא אושר.`,
   approval_digest_mismatch: "הבקשה הזו לא תואמת את מה שהיא מבקשת. שום דבר לא אושר.",
   approval_no_grant: "אין חיבור עם המזהה הזה.",
@@ -350,6 +352,7 @@ export const he: Partial<Words> = {
     return `${app} מחובר שוב בתור ${account}. ${all === 1 ? "ה-taf הזה משתמש" : "ה-tafs האלה משתמשים"} בו עכשיו: ${items}. אם זה לא החשבון הנכון, אפשר להסיר את הגישה שלו בחיבור אפליקציות ולחבר את הנכון.`;
   },
   connect_not_needed: (taf) => `${taf} לא משתמש באפליקציה הזו. Coach יכול להגדיר אותה בשביל ${taf}.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `צריך להתחבר בשביל ${taf}` : `צריך להתחבר בשביל ${n} tafs`),
   connect_tafs_unread: "לא ניתן היה לקרוא עכשיו את ה-tafs שלך, ולכן שום דבר לא חובר. יש לנסות שוב בעוד רגע.",
   check_key_not_ready: "המפתח שלו עוד לא היה מוכן; הוא בודק שוב בזמן הבא שלו",
   check_dropped: "הבדיקה שלו לא הצליחה לקרוא את האפליקציה, ולכן הוא פועל בזמנים שנקבעו בלי הבדיקה בינתיים. Coach יכול לתקן את הבדיקה.",
