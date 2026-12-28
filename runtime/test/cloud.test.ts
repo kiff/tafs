@@ -14770,6 +14770,17 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(await goesOn()).toBe(false);
   });
 
+  it("keeps a chat that handed a taf over open while a change made in it still has to be signed in its taf's Versions", async () => {
+    const { w, happened, goesOn } = await handedOverBefore();
+    const n = (await call(w, "POST", `/v1/tafs/${RAE}/versions`, { token: "ana", body: { note: "Later", instructions: "Read the sent mail at 07:30.", tools: [] } })).body.version as number;
+    const versions = w.agents.versions.get(`t_acme|${RAE}`)!;
+    versions.find((v) => v.n === n)!.draft = "drf_9";
+    happened("tool_result", { tool: "taf_dial", text: JSON.stringify({ taf_id: RAE, version: n }) });
+    expect(await goesOn()).toBe(true);
+    for (const v of versions) v.live = v.n === n;
+    expect(await goesOn()).toBe(false);
+  });
+
   it("leaves a message in the chat it was written in while what waits there can't be read", async () => {
     const { w, goesOn } = await handedOverBefore();
     const read = w.agents.api.pausedRuns;

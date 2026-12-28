@@ -6022,15 +6022,28 @@ function pendingVersion(taf: Taf, versions: AgentVersion[] | undefined): number 
   return all.filter((n) => n > back && waitsForYes(taf, versions, n)).sort((a, b) => b - a)[0];
 }
 
+/**
+ * The newest version whose Cards still have to be signed for it to run: its yes is given in its taf's Versions, and installs
+ * all it changes. A change that puts everything back doesn't end that, since it signs nothing and installs nothing.
+ */
+function versionToSign(taf: Taf, versions: AgentVersion[] | undefined): number | undefined {
+  const live = versions?.find((v) => v.live)?.n;
+  if (live === undefined) return undefined;
+  return versions!.filter((v) => v.n > live && versionDraft(taf, v) && !taf.withdrawn?.includes(v.n) && !isDeclined(taf, v.n) && !ranBefore(taf, v))
+    .map((v) => v.n).sort((a, b) => b - a)[0];
+}
+
 /** What Coach does with a version whose yes is on its card: shows the card. Nothing of Coach's installs it, so no call of its own waits beside it. */
 const showItsCard = (taf: Taf, n: number) => `show {type: "knob", version: ${n}, taf_id: "${taf.id}"}: its yes is on that card, and installs it. ` +
   "That yes is all it takes: call nothing more for it, and ask them to open or allow nothing. tafs tells you once it's live, and names any card still to show";
 
-/** What Coach does with a version that puts back what runs: nothing, and it says which changes wait no more. */
+/** What Coach does with a version that puts back what runs: nothing, and it says which changes wait no more, and which one still does. */
 function runsSoAlready(taf: Taf, versions: AgentVersion[], n: number): string {
   const over = versions.map((v) => v.n).filter((k) => k < n && waitsForYes(taf, versions, k));
-  return `nothing waits for a yes: ${taf.name} runs so already. Say so, show no card and call nothing more for it` +
-    (over.length ? `. What waited before is over, and nothing of it was installed: version ${over.join(", ")}` : "");
+  const signs = versionToSign(taf, versions);
+  return `version ${n} waits for no yes: ${taf.name} runs so already. Say so, show no card and call nothing more for it` +
+    (over.length ? `. What waited before is over, and nothing of it was installed: version ${over.join(", ")}` : "") +
+    (signs !== undefined ? `. Version ${signs} isn't over: it brings something new to sign, so it waits in the Versions of ${taf.name}, and a yes there installs all that it changes. Say that too` : "");
 }
 
 /**
@@ -14383,7 +14396,7 @@ async function finishedChat(me: KIFFIdentity, session: string, deps: Deps): Prom
 /**
  * Whether something in a Coach chat waits for its person, by what kiff/agents and the taf's versions say and never by the
  * words: a card or a held call that a run of the chat is paused on, not yet run out, or a change made there whose yes is
- * still asked. A change made since in another chat takes that yes with it.
+ * still asked, on its card or in its taf's Versions. A change made since in another chat takes that yes with it.
  */
 async function waitsInChat(me: KIFFIdentity, session: string, events: SessionEvent[], deps: Deps): Promise<boolean> {
   const { runs, whole } = await deps.agents.pausedRuns(me.tenantID);
@@ -14395,7 +14408,9 @@ async function waitsInChat(me: KIFFIdentity, session: string, events: SessionEve
   const tafs = await deps.tafs.list(me.tenantID);
   return (await Promise.all(made.map(async ({ of, version }) => {
     const taf = tafs.find((t) => t.id === of || t.kiffAgent === of);
-    return !!taf && pendingVersion(taf, (await deps.agents.versions(me.tenantID, taf.id)).versions) === version;
+    if (!taf) return false;
+    const { versions } = await deps.agents.versions(me.tenantID, taf.id);
+    return pendingVersion(taf, versions) === version || versionToSign(taf, versions) === version;
   }))).includes(true);
 }
 
