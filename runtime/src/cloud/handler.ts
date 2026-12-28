@@ -3953,7 +3953,14 @@ async function setupDraftKey(me: Pick<KIFFIdentity, "tenantID">, name: string, d
   }
   let claimed: TafDraftClaim;
   try {
-    claimed = await deps.agents.claimTafDraft(me.tenantID, draftID, keyRef(tafID), connect);
+    claimed = await deps.agents.claimTafDraft(me.tenantID, draftID, keyRef(tafID), connect).catch(async (err: unknown) => {
+      // Claimed at its yes, with nothing on record of where: it's in the one place that a yes claims into, or it's lost.
+      const atYes = tafOfDraft(me.tenantID, draftID);
+      if (!refused(err, "draft_claimed") || tafID === atYes) throw err;
+      const found = await deps.agents.claimTafDraft(me.tenantID, draftID, keyRef(atYes), connect);
+      tafID = atYes;
+      return found;
+    });
   } catch (err) {
     if (err instanceof AgentsError && err.status === 404) {
       // Not Setup's: nothing was claimed, so the record goes and can't stand in the draft's own claim.
@@ -3961,7 +3968,7 @@ async function setupDraftKey(me: Pick<KIFFIdentity, "tenantID">, name: string, d
       throw new HTTPError(404, "Setup submitted no draft by that id on this account");
     }
     if (refused(err, "draft_not_ready") && err.code) throw new HTTPError(409, WAITING_FOR_CONFIRMATION, { code: "draft_not_ready" });
-    if (err instanceof AgentsError && err.status === 409) throw new HTTPError(409, err.message);
+    if (err instanceof AgentsError && err.status === 409) throw new HTTPError(409, err.message, { code: "claim_refused" });
     throw new HTTPError(502, `the taf's key couldn't be claimed: ${(err as Error).message}`);
   }
   const agentID = claimed.agent_id;
@@ -3989,6 +3996,9 @@ function allConnected(claimed: TafDraftClaim): void {
 
 /** A taf's id on kiff/agents. */
 const TAF_ID = /^taf-[0-9a-f]{20}$/;
+
+/** The id of the taf to come, where a draft's key is claimed at its yes, before anybody makes its taf (connectAtYes). */
+const tafOfDraft = (tenant: string, draft: string): string => `taf-${createHash("sha256").update(`${tenant}#${draft}`).digest("hex").slice(0, 20)}`;
 
 function newTafID(): string {
   return `taf-${randomBytes(10).toString("hex")}`;
@@ -5842,7 +5852,7 @@ export const COACH_FIXES = "Fix this and show the result again: ";
 export const APPROVAL_FIXES = "Fix this and show the approval again, with a new draft: ";
 
 /** A result sent back to Coach to fix, with why in the log as a code: without it, a try that ended there can't be told apart. */
-function sentBack(run: string, why: "check_misfit" | "undisclosed" | "line_misplaced" | "setup_unread" | "made_before" | "another_agent" | "apps_changed" | "apps_not_connected" | "field", words: string): { failed: string } {
+function sentBack(run: string, why: "check_misfit" | "undisclosed" | "line_misplaced" | "setup_unread" | "made_before" | "another_agent" | "apps_changed" | "apps_not_connected" | "claim_refused" | "field", words: string): { failed: string } {
   console.log(JSON.stringify({ event: "handover_sent_back", run, why }));
   return { failed: COACH_FIXES + words };
 }
@@ -5873,6 +5883,8 @@ export function oneHandOver(components: ThreadComponent[], now: Date, lang: Lang
     const same = (later?: { agent: string; improves: string }) => !!later && ((!!taf.agent && later.agent === taf.agent) || (!!taf.improves && later.improves === taf.improves));
     if (components.slice(i + 1).some((later) => same(tafOf(later)))) return false;
     if (taf.improves && said.some((m) => m.from === "taf" && m.kind === "message" && m.session === c.session && Date.parse(m.at) > Date.parse(c.answer!.at))) return false;
+    // What Coach is told to fix stands in the answer's own line too.
+    c.answer!.words = "";
     if (now.getTime() - Date.parse(c.answer!.at) < HANDOVER_HELD_MS) delete c.answer!.outcome;
     else c.answer!.outcome = { failed: wordsIn(lang).handover_not_finished };
     return true;
@@ -20536,8 +20548,7 @@ async function connectAtYes(tenant: string, draft: string, approved: ApprovedDra
   const named = (await deps.agents.unclaimedDrafts(tenant)).find((d) => d.draft_id === draft);
   if (named) await keepUnmade(tenant, approved.agent, named.name, deps);
   try {
-    // Its id comes from the draft: a yes that's told twice at once claims the key into one place, and not one of them into another.
-    await setupDraftKey({ tenantID: tenant }, "", draft, `taf-${createHash("sha256").update(`${tenant}#${draft}`).digest("hex").slice(0, 20)}`, deps, true);
+    await setupDraftKey({ tenantID: tenant }, "", draft, tafOfDraft(tenant, draft), deps, true);
   } catch (err) {
     const code = err instanceof HTTPError ? err.extra?.code : undefined;
     const spent = code === "apps_not_connected" && now.getTime() - Date.parse(approved.at ?? "") >= HANDOVER_FIRST_HOUR_MS;
@@ -21111,6 +21122,8 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
       // By its code, never its words: a reworded line still waits (#773).
       if (err.status === 409 && err.extra?.code === "draft_not_ready") throw new CardNotApproved();
       if (err.extra?.code === "apps_changed") return sentBack(r.id, "apps_changed", err.message);
+      // kiff/agents' own words are for Coach alone: its person reads tafs cloud's (oneHandOver).
+      if (err.extra?.code === "claim_refused") return sentBack(r.id, "claim_refused", err.message);
       // A field Coach wrote that tafs cloud refused (a 400: the check, the schedule, the kickoff…) is Coach's to fix, and
       // the owner never reads it (oneHandOver).
       return err.status === 400 ? sentBack(r.id, "field", err.message) : { failed: err.message };

@@ -18239,6 +18239,30 @@ describe("KIFF's word that a person approved a draft", () => {
         expect(taf()).toMatchObject([{ name: "Refunds" }]);
       });
 
+      it("makes it where nothing says any more into which place its yes claimed the key", async () => {
+        const { w, yes, result, taf, said } = await alone("connected");
+        await yes();
+        w.claims.held.clear();
+        await result();
+        expect(taf()).toMatchObject([{ name: "Refunds" }]);
+        expect(said()).toMatchObject({ answer: { taf_id: taf()[0]!.id } });
+      });
+
+      it("has Coach hand it over again where its key is lost, and none of the engine's words reach its person", async () => {
+        const { w, deps, yes, draft, result, taf, said } = await alone("connected");
+        await yes();
+        w.claims.held.clear();
+        draft.keyRef = "kiff/taf-elsewhere";
+        await result();
+        expect(taf()).toEqual([]);
+        expect(said()!.answer!.failed).toMatch(/^Fix this and show the result again: .*already claimed into another key_ref/);
+        const drawn = () => chat(w, deps).then((rows) => JSON.stringify(rows));
+        expect(await drawn()).not.toMatch(/key_ref|Fix this/);
+        w.now = new Date(w.now.getTime() + 11 * 60_000);
+        expect(await drawn()).toContain("Coach's hand-over wasn't finished");
+        expect(await drawn()).not.toMatch(/key_ref|Fix this/);
+      });
+
       it("claims the key into one place where KIFF tells the same yes twice at once", async () => {
         const { w, yes, taf, result, claims } = await alone("connected");
         const get = w.claims.get.bind(w.claims);
