@@ -133,7 +133,7 @@ export const lt: Words = {
   approval_look_not_consented: "Šis ryšys siųstų DI svetainių vaizdus, o jūsų paskyra to neleido. Leiskite tai skiltyje Paskyra › Jūsų duomenys ir dirbtinis intelektas, tada patvirtinkite dar kartą.",
   approval_removed_tafs_connection: (app: string) => `Šis ${app} ryšys priklauso pašalintam taf, todėl jis čia nenaudojamas. Coach vietoj to prijungia ${app} šiam taf.`,
   approval_other_tafs_connection: (app: string) => `Šis Card skirtas kitam taf, ne šiam ${app} ryšiui. Coach dar kartą parodo patvirtinimą su šio taf paties ryšiu.`,
-  approval_earlier_connection: (app: string) => `Šis ${app} ryšys buvo pradėtas ankstesniame pokalbyje, todėl čia jis neatnaujinamas. Coach dar kartą paprašo ${app} šiam taf.`,
+  approval_earlier_connection: (app: string) => `Šis ${app} ryšys buvo pradėtas ankstesniame pokalbyje, todėl čia jis neatnaujinamas.`,
   approval_cards_not_issued: (why: string) => `KIFF neišdavė taf Card: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} prijungta. Toliau jos Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} dar laukia savo patvirtinimo. Pirmiausia patvirtinkite ${vendor}; šis Card ateina su paskutine programėle.`,

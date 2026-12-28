@@ -145,7 +145,7 @@ export const ka: Partial<Words> = {
   approval_no_grant: "ამ იდენტიფიკატორით კავშირი არ არსებობს.",
   approval_removed_tafs_connection: (app: string) => `ეს ${app}-ის კავშირი ეკუთვნის taf-ს, რომელიც წაიშალა, ამიტომ ამისთვის არ გამოიყენება. Coach ამის ნაცვლად ამ taf-ისთვის აკავშირებს ${app}-ს.`,
   approval_other_tafs_connection: (app: string) => `ეს Card სხვა taf-ისთვისაა, ვიდრე ეს ${app}-ის კავშირი. Coach დამტკიცებას ხელახლა აჩვენებს ამ taf-ის საკუთარი კავშირით.`,
-  approval_earlier_connection: (app: string) => `ეს ${app}-ის კავშირი ადრინდელ საუბარში დაიწყო, ამიტომ აქ არ გრძელდება. Coach ამ taf-ისთვის ხელახლა ითხოვს ${app}-ს.`,
+  approval_earlier_connection: (app: string) => `ეს ${app}-ის კავშირი ადრინდელ საუბარში დაიწყო, ამიტომ აქ არ გრძელდება.`,
   approval_cards_not_issued: (why: string) => `KIFF-მა არ გასცა taf-ის Card-ები: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} დაკავშირებულია. შემდეგი — მისი Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} ჯერ კიდევ ელოდება საკუთარ დამტკიცებას. ჯერ დაამტკიცეთ ${vendor}; ეს Card ბოლო აპთან ერთად მოდის.`,

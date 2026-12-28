@@ -2164,7 +2164,8 @@ describe("while the account's tafs wait for credits", () => {
     expect(await sweepHeld(depsOf(w))).toEqual([{ tenant: "t_acme", started: 1, unanswered: 1, waiting: false }]);
     expect(started(w)).toHaveLength(1);
     expect(started(w)[0]).toContain("Good one.");
-    expect(w.pushed.map((p) => (p.payload.aps as { alert: { body: string } }).alert.body))
+    // Beside the quiet word that the taf changed, which goes or not by how lately another went.
+    expect(w.pushed.flatMap((p) => (p.payload.aps as { alert?: { body: string } }).alert?.body ?? []))
       .toEqual(["A message by email from Ben went unanswered: your tafs waited for credits."]);
   });
 

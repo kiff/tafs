@@ -141,7 +141,7 @@ export const ja: Words = {
   approval_look_not_consented: "この接続はAIにウェブサイトの画像を送りますが、あなたのアカウントではそれが許可されていません。「アカウント › あなたのデータとAI」で許可してから、もう一度承認してください。",
   approval_removed_tafs_connection: (app: string) => `この${app}の接続は削除されたtafのものなので、このtafには使用しません。代わりに、Coachがこのtaf用に${app}を接続します。`,
   approval_other_tafs_connection: (app: string) => `このCardは、この${app}の接続とは別のtaf用です。Coachがこのtaf自身の接続で承認をもう一度表示します。`,
-  approval_earlier_connection: (app: string) => `この${app}の接続は以前のチャットで始められたため、ここでは再開しません。Coachがこのtaf用に${app}をもう一度依頼します。`,
+  approval_earlier_connection: (app: string) => `この${app}の接続は以前のチャットで始められたため、ここでは再開しません。`,
   approval_cards_not_issued: (why: string) => `KIFFはtafのCardを発行しませんでした：${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor}を接続しました。次はCardです。`,
   approval_other_app_first: (vendor: string) => `${vendor}はまだ自身の承認を待っています。先に${vendor}を承認してください。このCardは最後のアプリと一緒に表示されます。`,

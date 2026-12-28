@@ -133,7 +133,7 @@ export const vi: Words = {
   approval_look_not_consented: "Kết nối này sẽ gửi cho AI hình ảnh của các trang web, và tài khoản của bạn chưa cho phép điều đó. Hãy cho phép trong Tài khoản › Dữ liệu của bạn và AI, rồi duyệt lại.",
   approval_removed_tafs_connection: (app: string) => `Kết nối ${app} này thuộc về một taf đã bị xóa, nên không được dùng ở đây. Thay vào đó, Coach kết nối ${app} cho taf này.`,
   approval_other_tafs_connection: (app: string) => `Card này dành cho một taf khác với kết nối ${app} này. Coach hiển thị lại phê duyệt với kết nối riêng của taf này.`,
-  approval_earlier_connection: (app: string) => `Kết nối ${app} này được bắt đầu trong một cuộc trò chuyện trước, nên không được tiếp tục ở đây. Coach yêu cầu ${app} lại, cho taf này.`,
+  approval_earlier_connection: (app: string) => `Kết nối ${app} này được bắt đầu trong một cuộc trò chuyện trước, nên không được tiếp tục ở đây.`,
   approval_cards_not_issued: (why: string) => `KIFF đã không cấp Card của taf: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} đã được kết nối. Tiếp theo là Card của nó.`,
   approval_other_app_first: (vendor: string) => `${vendor} vẫn đang chờ phê duyệt riêng. Hãy phê duyệt ${vendor} trước; Card này đi cùng ứng dụng cuối cùng.`,

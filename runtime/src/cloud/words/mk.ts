@@ -146,7 +146,7 @@ export const mk: Partial<Words> = {
   approval_no_grant: "Нема врска со таа ознака.",
   approval_removed_tafs_connection: (app: string) => `Оваа врска со ${app} припаѓа на taf што е отстранет, па не се користи за овој. Coach наместо тоа поврзува ${app} за овој taf.`,
   approval_other_tafs_connection: (app: string) => `Овој Card е за друг taf, а не за taf-от на оваа врска со ${app}. Coach повторно го прикажува одобрувањето со сопствената врска на овој taf.`,
-  approval_earlier_connection: (app: string) => `Оваа врска со ${app} е започната во претходен разговор, па тука не продолжува. Coach повторно бара ${app} за овој taf.`,
+  approval_earlier_connection: (app: string) => `Оваа врска со ${app} е започната во претходен разговор, па тука не продолжува.`,
   approval_cards_not_issued: (why: string) => `KIFF не ги издаде Cards на taf-от: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} е поврзан. Следно, неговиот Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} сè уште го чека своето одобрување. Прво одобри го ${vendor}; овој Card доаѓа со последната апликација.`,

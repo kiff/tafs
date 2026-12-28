@@ -133,7 +133,7 @@ export const et: Words = {
   approval_look_not_consented: "See ühendus saadaks tehisintellektile veebisaitide pilte, kuid sinu konto pole seda lubanud. Luba see jaotises Konto › Sinu andmed ja tehisintellekt ning kinnita uuesti.",
   approval_removed_tafs_connection: (app: string) => `See ${app} ühendus kuulub eemaldatud tafile, seega seda siin ei kasutata. Coach ühendab selle tafi jaoks ${app} hoopis uuesti.`,
   approval_other_tafs_connection: (app: string) => `See Card on mõeldud teisele tafile kui see ${app} ühendus. Coach näitab kinnitust uuesti selle tafi enda ühendusega.`,
-  approval_earlier_connection: (app: string) => `See ${app} ühendus alustati varasemas vestluses, seega seda siin ei jätkata. Coach küsib selle tafi jaoks ${app} uuesti.`,
+  approval_earlier_connection: (app: string) => `See ${app} ühendus alustati varasemas vestluses, seega seda siin ei jätkata.`,
   approval_cards_not_issued: (why: string) => `KIFF ei väljastanud tafi Carde: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} on ühendatud. Järgmisena selle Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} ootab veel oma kinnitust. Kinnita esmalt ${vendor}; see Card tuleb koos viimase rakendusega.`,

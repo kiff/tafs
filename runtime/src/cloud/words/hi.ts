@@ -145,7 +145,7 @@ export const hi: Partial<Words> = {
   approval_no_grant: "उस आईडी का कोई कनेक्शन नहीं है।",
   approval_removed_tafs_connection: (app: string) => `यह ${app} कनेक्शन एक ऐसे taf का है जिसे हटा दिया गया, इसलिए इसका उपयोग इसके लिए नहीं होता। Coach इसके बजाय इस taf के लिए ${app} जोड़ता है।`,
   approval_other_tafs_connection: (app: string) => `यह Card इस ${app} कनेक्शन वाले taf के बजाय किसी दूसरे taf के लिए है। Coach इस taf के अपने कनेक्शन के साथ मंज़ूरी फिर से दिखाता है।`,
-  approval_earlier_connection: (app: string) => `यह ${app} कनेक्शन पिछली चैट में शुरू हुआ था, इसलिए यहाँ फिर से शुरू नहीं होता। Coach इस taf के लिए फिर से ${app} माँगता है।`,
+  approval_earlier_connection: (app: string) => `यह ${app} कनेक्शन पिछली चैट में शुरू हुआ था, इसलिए यहाँ फिर से शुरू नहीं होता।`,
   approval_cards_not_issued: (why: string) => `KIFF ने taf के Card जारी नहीं किए: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} जुड़ गया। अगला, उसका Card।`,
   approval_other_app_first: (vendor: string) => `${vendor} अब भी अपनी मंज़ूरी की प्रतीक्षा में है। पहले ${vendor} मंज़ूर करें; यह Card आख़िरी ऐप के साथ आता है।`,

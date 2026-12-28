@@ -145,7 +145,7 @@ export const km: Partial<Words> = {
   approval_no_grant: "គ្មានការតភ្ជាប់ដែលមានលេខសម្គាល់នោះទេ។",
   approval_removed_tafs_connection: (app: string) => `ការតភ្ជាប់ ${app} នេះជារបស់ taf មួយដែលត្រូវបានលុបចោល ដូច្នេះវាមិនត្រូវបានប្រើសម្រាប់ taf នេះទេ។ Coach តភ្ជាប់ ${app} សម្រាប់ taf នេះជំនួសវិញ។`,
   approval_other_tafs_connection: (app: string) => `Card នេះសម្រាប់ taf ផ្សេងទៀត មិនមែន taf នៃការតភ្ជាប់ ${app} នេះទេ។ Coach បង្ហាញការអនុម័តម្តងទៀត ជាមួយការតភ្ជាប់ផ្ទាល់របស់ taf នេះ។`,
-  approval_earlier_connection: (app: string) => `ការតភ្ជាប់ ${app} នេះត្រូវបានចាប់ផ្តើមក្នុងការសន្ទនាមុន ដូច្នេះវាមិនបន្តនៅទីនេះទេ។ Coach ស្នើសុំ ${app} ម្តងទៀតសម្រាប់ taf នេះ។`,
+  approval_earlier_connection: (app: string) => `ការតភ្ជាប់ ${app} នេះត្រូវបានចាប់ផ្តើមក្នុងការសន្ទនាមុន ដូច្នេះវាមិនបន្តនៅទីនេះទេ។`,
   approval_cards_not_issued: (why: string) => `KIFF មិនបានចេញ Card របស់ taf ទេ៖ ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} បានតភ្ជាប់ហើយ។ បន្ទាប់មក Card របស់វា។`,
   approval_other_app_first: (vendor: string) => `${vendor} នៅតែរង់ចាំការអនុម័តផ្ទាល់របស់វា។ សូមអនុម័ត ${vendor} ជាមុនសិន; Card នេះមកជាមួយកម្មវិធីចុងក្រោយ។`,
