@@ -121,6 +121,7 @@ export const ro: Words = {
   gate_each: "per utilizare",
   signin_no: "Nu acum",
   approval_out_of_date: "Ceea ce vi se cere să aprobați s-a schimbat de când a fost afișat. Nu s-a aprobat nimic. Citiți din nou, apoi aprobați.",
+  approval_replaced: "Un card mai nou l-a înlocuit pe acesta.",
   approval_time_passed: "Ziua și ora de pe acest card au trecut. Nu s-a aprobat nimic. Coach vă va cere alt moment.",
   approval_words_unread: "Formularea KIFF pentru această conexiune nu a fost încă citită. Citiți din nou, apoi aprobați.",
   approval_already: "Deja aprobat",

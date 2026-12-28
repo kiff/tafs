@@ -129,6 +129,7 @@ export const ja: Words = {
   gate_each: "1回あたり",
   signin_no: "今はしない",
   approval_out_of_date: "承認を求められている内容が、表示後に変更されました。何も承認されていません。もう一度読んでから承認してください。",
+  approval_replaced: "新しいカードに置き換えられました。",
   approval_time_passed: "このカードの日時はすでに過ぎています。何も承認されていません。Coach が別の日時をおたずねします。",
   approval_words_unread: "この接続に関するKIFFの説明をまだ読み込めていません。もう一度読んでから承認してください。",
   approval_already: "承認済み",

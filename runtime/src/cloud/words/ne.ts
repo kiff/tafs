@@ -136,6 +136,7 @@ export const ne: Partial<Words> = {
   act_end: "यो दृश्यमा योभन्दा पुरानो केही छैन",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "तपाईंलाई स्वीकृत गर्न भनिएको कुरा देखाइएपछि बदलिएको छ। केही पनि स्वीकृत भएन। यसलाई फेरि पढ्नुहोस्, अनि स्वीकृत गर्नुहोस्।",
+  approval_replaced: "नयाँ कार्डले यसको ठाउँ लियो।",
   approval_time_passed: "यो कार्डको दिन र समय बितिसकेको छ। केही पनि स्वीकृत भएन। Coach ले तपाईंलाई अर्को समय सोध्नेछ।",
   approval_words_unread: "यो जडानका लागि KIFF का शब्दहरू अझै पढिएका छैनन्। यसलाई फेरि पढ्नुहोस्, अनि स्वीकृत गर्नुहोस्।",
   approval_already: "पहिले नै स्वीकृत",

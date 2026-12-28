@@ -2108,6 +2108,28 @@ async function resumedRefusal(ask: ApprovalAsk, grant: ApprovalGrant, vendor: st
   return undefined;
 }
 
+/** What Coach hears of an approval card that a newer one took the place of. Nothing failed, and nothing is to be shown again. */
+export const REPLACED_ANSWER = "failed: a newer approval card for the same thing stands below this one, so this one is over and nothing was signed by it. There's nothing to show again: the newer one waits for the person.";
+export const replacedAnswer = (answer: unknown): boolean => answer === REPLACED_ANSWER;
+
+/** What an approval card asks a yes to: a connection, a draft, or both. */
+export interface Approves { grant?: string; draft?: string }
+
+/**
+ * Whether `newer`, shown after `older`, asks for the same yes, so that `older` is over: the same connection, or, where
+ * one of them names none, the same draft or another draft of the same agent (`agentOf`). A card for the connection alone never ends the one
+ * that carries the draft as well, and two connections of one draft are two approvals. A draft whose agent can't be read
+ * ends nothing: Approve reads it again.
+ */
+export async function replacesApproval(newer: Approves, older: Approves, agentOf: (draft: string) => Promise<string | undefined>): Promise<boolean> {
+  if (older.draft && !newer.draft) return false;
+  if (older.grant && newer.grant) return older.grant === newer.grant;
+  if (!older.draft || !newer.draft) return false;
+  if (older.draft === newer.draft) return true;
+  const [was, now] = await Promise.all([agentOf(older.draft), agentOf(newer.draft)]);
+  return !!was && was === now;
+}
+
 /**
  * Whether an approval's answer is the earlier-connection refusal (resumedRefusal): the grant was asked in an earlier
  * conversation, or for another taf, and isn't resumed here. Nothing was approved and nothing failed: Coach asks for the app

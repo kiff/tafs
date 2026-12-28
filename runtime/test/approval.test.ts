@@ -6,7 +6,7 @@ import { en } from "../src/cloud/words/en.js";
 import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
-import { SAID_NO, CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, AT_SETUP_ON_MAX, CARD_TIME_APPROVED, CARD_TIME_FIXED, cardTimeLong, FIRST_RUN_UNAPPROVED, FIRST_RUN_UNDRAWN, CARD_TIME_PASSED, cardTimeOf, handsOffShownKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
+import { SAID_NO, replacesApproval, CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, AT_SETUP_ON_MAX, CARD_TIME_APPROVED, CARD_TIME_FIXED, cardTimeLong, FIRST_RUN_UNAPPROVED, FIRST_RUN_UNDRAWN, CARD_TIME_PASSED, cardTimeOf, handsOffShownKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, handle, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
@@ -8895,6 +8895,55 @@ describe("a draft KIFF made from the rules", () => {
     return { s, w, tap };
   };
 
+  describe("and shown again by Coach, ends the card before it", () => {
+    const REPLACED = "A newer card replaced this one.";
+    const drawn = async (w: Awaited<ReturnType<typeof world>>) => Object.fromEntries(((await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined)).body.components as Array<{ component: { id: string }; answer?: { answer?: string; words: string } }>)
+      .map((c) => [c.component.id, c.answer]));
+    const tap = async (w: Awaited<ReturnType<typeof world>>, id: string, card: Record<string, unknown> = { grant: "g_1", draft: "drf_1" }) =>
+      (await w.call("POST", `/v1/tafs/${COACH}/components/${id}/approval`, { ...card, shown_draft: "v3" })).body;
+
+    it("on every device that reads the chat, while the newer one waits; Coach hears it once", async () => {
+      const { w } = await opened();
+      const before = w.agents.calls.length;
+      for (const device of ["the first", "the second"]) {
+        const cards = await drawn(w);
+        expect(cards.a1, device).toMatchObject({ answer: "asked again", words: REPLACED });
+        expect(cards.a2, device).toBeUndefined();
+      }
+      expect(w.agents.calls.slice(before).filter((c) => /^answerCard .* a1 /.test(c))).toHaveLength(1);
+      expect(await tap(w, "a2")).toMatchObject({ outcome: "sign" });
+    });
+
+    it("and a yes to the older one signs nothing and says so, before the chat is read again", async () => {
+      const { w } = await opened();
+      w.agents.ask(w.stored, { type: "approval", id: "a3", grant: "g_1", draft: "drf_1" });
+      expect(await tap(w, "a2")).toEqual({ outcome: "read_again", note: REPLACED });
+      expect(await tap(w, "a3")).toMatchObject({ outcome: "sign" });
+    });
+
+    it("in the words the apps have for it, in every language they ship", () => {
+      for (const lang of LANGUAGES) {
+        const file = new URL(`../../app/strings/${lang}/knob.json`, import.meta.url);
+        const own = (JSON.parse(readFileSync(file, "utf8")) as Record<string, string>)["knob.replaced"];
+        // Brazil's pack holds only what differs from Portugal's.
+        if (own !== undefined) expect(wordsIn(lang).approval_replaced, lang).toBe(own);
+        else expect(lang).toBe("pt-BR");
+      }
+    });
+
+    it("also where it's another draft of the same agent, and never where the agent differs or can't be read", async () => {
+      const agents: Record<string, string | undefined> = { drf_1: "refunds-x", drf_2: "refunds-x", drf_3: "other" };
+      const same = (newer: object, older: object) => replacesApproval(newer, older, async (d) => agents[d]);
+      expect(await same({ draft: "drf_2" }, { draft: "drf_1" })).toBe(true);
+      expect(await same({ draft: "drf_3" }, { draft: "drf_1" })).toBe(false);
+      expect(await same({ draft: "drf_unread" }, { draft: "drf_also_unread" })).toBe(false);
+      expect(await same({ draft: "drf_1", grant: "g_1" }, { draft: "drf_1" })).toBe(true);
+      expect(await same({ draft: "drf_1", grant: "g_2" }, { draft: "drf_1", grant: "g_1" })).toBe(false);
+      expect(await same({ grant: "g_1" }, { draft: "drf_1", grant: "g_1" })).toBe(false);
+      expect(await same({ grant: "g_1" }, { grant: "g_1" })).toBe(true);
+    });
+  });
+
   it("takes no yes where KIFF doesn't say what its Cards hold, or says it in a shape nobody here knows", async () => {
     for (const holds of [undefined, null, [], [{ action: "refund_charge_k3", each_call: "runs" }]]) {
       const { tap } = await opened({ holds });
@@ -9181,11 +9230,11 @@ describe("a draft KIFF made from the rules", () => {
       expect(await mine.tap()).toMatchObject({ outcome: "read_again" });
     });
 
-    /** The approval cards a read of the chat draws, by id: a draft's version, its answer, and what the app reads on for. */
+    /** The approval cards a read of the chat draws, by id, but for the chat's first (a1), which a2 took the place of: a draft's version, its answer, and what the app reads on for. */
     type Drawn = { component: { type: string; id: string; draft_version?: string; signs?: unknown }; answer?: { state: string; answer?: string; words: string } };
     const cards = async (w: Awaited<ReturnType<typeof world>>, headers: Record<string, string> = {}, token = "ana") => {
       const { body } = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, headers, undefined, token);
-      const drawn = (body.components as Drawn[]).filter((c) => c.component.type === "approval");
+      const drawn = (body.components as Drawn[]).filter((c) => c.component.type === "approval" && c.component.id !== "a1");
       return { drawn, a2: drawn.findLast((c) => c.component.id === "a2"), working: body.working as { session: string; run: string } | null };
     };
     /** What Coach was told on card a2: its answer. */

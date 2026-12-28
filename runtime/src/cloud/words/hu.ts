@@ -121,6 +121,7 @@ export const hu: Words = {
   gate_each: "használatonként",
   signin_no: "Most nem",
   approval_out_of_date: "Ami jóváhagyásra vár, megváltozott a megjelenítése óta. Semmi sem lett jóváhagyva. Olvasd el újra, majd hagyd jóvá.",
+  approval_replaced: "Egy újabb kártya váltotta fel ezt.",
   approval_time_passed: "A kártyán szereplő nap és óra már elmúlt. Semmi sem lett jóváhagyva. Coach megkérdez egy másik időpontot.",
   approval_words_unread: "A KIFF megfogalmazását ehhez a kapcsolathoz még nem olvasta be a rendszer. Olvasd el újra, majd hagyd jóvá.",
   approval_already: "Már jóváhagyva",

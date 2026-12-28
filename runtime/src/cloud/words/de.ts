@@ -128,6 +128,7 @@ export const de: Words = {
   signin_no: "Nicht jetzt",
   // An approval card's notes (approval.ts), from the approving request's Accept-Language.
   approval_out_of_date: "Was du genehmigen sollst, hat sich geändert, seit es angezeigt wurde. Nichts wurde genehmigt. Lies es noch einmal, dann genehmige.",
+  approval_replaced: "Eine neuere Karte hat diese ersetzt.",
   approval_time_passed: "Tag und Uhrzeit auf dieser Karte sind vorbei. Nichts wurde genehmigt. Coach fragt dich nach einem anderen Termin.",
   approval_words_unread: "KIFFs Text zu dieser Verbindung ist noch nicht gelesen. Lies sie noch einmal, dann genehmige.",
   approval_already: "Bereits genehmigt",

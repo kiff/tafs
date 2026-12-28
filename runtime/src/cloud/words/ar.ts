@@ -49,6 +49,7 @@ export const ar: Partial<Words> = {
   setup_not_approved_unnamed: "لم يُعدّ الـ taf بعد: لم تتم الموافقة عليه. وافق عليه لإكمال الإعداد.",
   approval_no_app_old_iphone: "لا يمكن لهذا الإصدار من tafs على iPhone الموافقة على taf بلا تطبيق. وافق عليه في tafs على Android.",
   approval_out_of_date: "تغيّر ما يُطلب منك الموافقة عليه منذ عرضه. لم تتم الموافقة على شيء. اقرأه مرة أخرى، ثم وافق.",
+  approval_replaced: "حلّت بطاقة أحدث محل هذه.",
   approval_time_passed: "مضى اليوم والساعة المذكوران في هذه البطاقة. لم تتم الموافقة على شيء. سيسألك Coach عن موعد آخر.",
   approval_words_unread: "لم تُقرأ كلمات KIFF لهذا الاتصال بعد. اقرأه مرة أخرى، ثم وافق.",
   approval_already: "تمت الموافقة مسبقًا",

@@ -140,7 +140,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { ANSWER_MAX, saidNoAnswer, toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, type CardTime, cardTimeOf, firstRunUndrawn, sameTime, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished, draftUnfinished, draftWhole, type FinishedDraft, notTheirsToApprove, unfinishedInTime } from "./approval.js";
+import { ANSWER_MAX, REPLACED_ANSWER, replacedAnswer, replacesApproval, type Approves, saidNoAnswer, toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, type CardTime, cardTimeOf, firstRunUndrawn, sameTime, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished, draftUnfinished, draftWhole, type FinishedDraft, notTheirsToApprove, unfinishedInTime } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -5775,7 +5775,8 @@ export function settledApprovalAnswer(answer: unknown): string | undefined {
     // A connection from an earlier chat or another taf, not resumed here: Coach asks for the app again. Never a failure.
     // So is an app signed in to with no actions given yet: its tools are the next approval, and nothing was approved here.
     // And one whose taf couldn't be made as written: Coach puts it right and asks with a new draft.
-    return earlierConnectionAnswer(answer) || toolsNextAnswer(answer) || why.startsWith(APPROVAL_FIXES) ? "asked again" : answer;
+    // One that a newer card took the place of is over the same way: that one asks.
+    return replacedAnswer(answer) || earlierConnectionAnswer(answer) || toolsNextAnswer(answer) || why.startsWith(APPROVAL_FIXES) ? "asked again" : answer;
   }
   return undefined;
 }
@@ -5795,6 +5796,7 @@ export function approvalAnswerWords(b: { type?: unknown; answer?: unknown; note?
     // A re-ask whose reads Setup's read Card can't open, answered as the chat was read: no tap was made, so the owner
     // reads tafs cloud's note alone, never "it didn't go through".
     if (nothingOpensAnswer(b.answer) && typeof b.note === "string" && b.note) return b.note;
+    if (replacedAnswer(b.answer)) return w.approval_replaced;
     // A connection from an earlier chat or another taf: tafs cloud's own note says Coach asks for the app again, and
     // nothing more. Nothing failed, so it never reads "it didn't go through".
     if (earlierConnectionAnswer(b.answer)) {
@@ -6455,6 +6457,38 @@ async function secondCard(me: KIFFIdentity, card: unknown, id: string, version: 
     ? { outcome: "answered", answer: `failed: ${APPROVAL_FIXES}${SECOND_CARD}`, note: "", code: "second_card" } : undefined;
 }
 
+/** What an approval card names, as Coach wrote it: undefined for any other card. */
+function approvesOf(card: unknown): Approves | undefined {
+  const c = card as { type?: unknown; grant?: unknown; draft?: unknown } | undefined;
+  if (c?.type !== "approval") return undefined;
+  return { ...(typeof c.grant === "string" && c.grant ? { grant: c.grant } : {}), ...(typeof c.draft === "string" && c.draft ? { draft: c.draft } : {}) };
+}
+
+/** The agent a draft is for, each read once; undefined when KIFF doesn't say in time. */
+function draftAgents(event: HTTPEvent, deps: Deps): (draft: string) => Promise<string | undefined> {
+  const read = new Map<string, Promise<string | undefined>>();
+  return (id) => read.get(id) ?? read.set(id, within(draftInfo(bearer(event), id, deps.fetch, deps.kiffBase), SIGNS_READ_MS).then((d) => d?.agent || undefined, () => undefined)).get(id)!;
+}
+
+/**
+ * An approval that Coach showed again ends the card before it, for whoever reads the chat on any device: drawn answered, with
+ * why, and Coach hears it once (`tell`), or its run would go on waiting for a card nobody should press. The newer one counts
+ * however it ended itself: a no to it, or a yes, was the person's word on the same thing.
+ */
+async function endReplaced(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, tell: boolean): Promise<void> {
+  const shown = components.flatMap((c) => { const approves = approvesOf(c.component); return approves ? [{ c, approves }] : []; });
+  const agentOf = draftAgents(event, deps);
+  const after = (a: ThreadComponent, b: ThreadComponent) => a.session === b.session && (a.at > b.at || (a.at === b.at && a.seq > b.seq));
+  await Promise.all(shown.filter(({ c }) => !c.answer).map(async ({ c, approves }) => {
+    const newer = await Promise.all(shown.filter((o) => after(o.c, c)).map((o) => replacesApproval(o.approves, approves, agentOf)));
+    if (!newer.includes(true)) return;
+    const component = str((c.component as { id?: unknown }).id), key = `${me.tenantID}#approval-replaced#${c.session}#${c.run}#${component}`;
+    const told = tell && deps.coach && me.capabilities.includes("cards.manage") && component
+      ? await tellOnce(event, me, taf, c, component, { claim: `${key}#claim`, told: key }, deps, async () => ({ answer: REPLACED_ANSWER }), () => console.log("approval precheck: replaced")) : undefined;
+    c.answer = told ?? toldAnswer({ answer: REPLACED_ANSWER, at: nowOf(deps).toISOString() }, langOf(event));
+  }));
+}
+
 /**
  * An approval card is served once its draft is whole, and names that version. A draft KIFF made from the rules is finished
  * here, on its person's own session (draftWhole): what of them wasn't their idea, and where a purchase goes. A phone
@@ -6470,6 +6504,7 @@ async function secondCard(me: KIFFIdentity, card: unknown, id: string, version: 
  * A draft that couldn't be read says nothing of itself, and its card is left as it was: the tap reads it again.
  */
 async function wholeCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, tell = true): Promise<{ drafts: DraftsRead; makes: Map<ThreadComponent, string>; waits?: { session: string; run: string } }> {
+  await endReplaced(event, me, taf, components, deps, tell);
   const lang = langOf(event), now = nowOf(deps);
   const draftOfCard = (c: ThreadComponent) => {
     const card = c.component as { type?: unknown; draft?: unknown } | undefined;
@@ -8931,6 +8966,14 @@ async function approvalAskRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, co
     console.log(approvalAskLine(component, kind, ask, { outcome: "error", code: errorCode(err) }));
     return approvalFailure(err);
   });
+  // What would be signed, on a card that a newer one took the place of: nothing is, and it says so. The chat's next read ends it (endReplaced).
+  if (approval?.later && coded.outcome === "sign") {
+    const agentOf = draftAgents(event, deps);
+    if ((await Promise.all(approval.later.map((newer) => replacesApproval(newer, approval, agentOf)))).includes(true)) {
+      console.log(approvalAskLine(component, kind, ask, { outcome: "read_again", code: "replaced" }));
+      return { outcome: "read_again", note: wordsIn(langOf(event)).approval_replaced };
+    }
+  }
   console.log(approvalAskLine(component, kind, ask, coded));
   // The reason code is the log's, but for the one an app acts on (withoutCode).
   const decision = withoutCode(coded);
@@ -9270,12 +9313,14 @@ async function chatsToAnswer(me: KIFFIdentity, taf: Taf, session: string, deps: 
  * The card a person's chat showed with this id (and type, when given): the latest, in the
  * chat named, else in the chats the thread shows. Only their own chats are read.
  */
-async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; works?: CardTime; first_run_undrawn?: true; whole?: true; stop?: AppEventStop; starts?: string; answered?: true; declined?: true } | undefined> {
+async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; seq: number; later?: Approves[]; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; works?: CardTime; first_run_undrawn?: true; whole?: true; stop?: AppEventStop; starts?: string; answered?: true; declined?: true } | undefined> {
   if (!id) return undefined;
   const picked = await chatsToAnswer(me, taf, session, deps);
   let found: { session: string; run: string; time: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; works?: CardTime; first_run_undrawn?: true; whole?: true; stop?: AppEventStop; starts?: string } | undefined;
   // Each card's answer as kiff/agents recorded it (an answered event, by run and id), so a card already answered reads so.
   const answeredAt = new Map<string, { seq: number; no: boolean }>();
+  // The approvals each chat showed: a tap on one asks whether a newer one took its place (later).
+  const approvals: Array<{ session: string; time: string; seq: number; approves: Approves }> = [];
   for (const s of picked) {
     const read = await deps.agents.session(me.tenantID, s.id, ownerKey(me)).catch(() => undefined);
     for (const e of read?.events ?? []) {
@@ -9283,6 +9328,8 @@ async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | 
         if (e.seq > (answeredAt.get(e.run)?.seq ?? -1)) answeredAt.set(e.run, { seq: e.seq, no: (e.body as { answer?: unknown }).answer === "declined" });
       }
       const c = (e.kind === "component" ? e.body : undefined) as { id?: unknown; type?: unknown; agrees?: unknown; draft?: unknown; grant?: unknown; hands_off?: unknown } | undefined;
+      const approves = approvesOf(c);
+      if (approves) approvals.push({ session: s.id, time: e.time, seq: e.seq, approves });
       if (c?.id !== id || (type && c.type !== type)) continue;
       // The latest showing; inside one chat, its order (seq) breaks a tie, so a re-read in another order picks the same one.
       if (!found || e.time > found.time || (e.time === found.time && found.session === s.id && e.seq > found.seq)) {
@@ -9299,7 +9346,8 @@ async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | 
   // Answered after it was shown, in its run's order (seq; a run lives in one chat): a card shown again after an answer waits again.
   const last = found ? answeredAt.get(found.run) : undefined;
   const answered = found && last !== undefined && last.seq > found.seq;
-  return found && { session: found.session, run: found.run, seq: found.seq, ...(found.type ? { type: found.type } : {}), ...(found.agrees ? { agrees: found.agrees } : {}),
+  const later = found ? approvals.filter((a) => a.session === found!.session && (a.time > found!.time || (a.time === found!.time && a.seq > found!.seq))).map((a) => a.approves) : [];
+  return found && { session: found.session, run: found.run, seq: found.seq, ...(later.length ? { later } : {}), ...(found.type ? { type: found.type } : {}), ...(found.agrees ? { agrees: found.agrees } : {}),
     ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}), ...(found.hands_off?.length ? { hands_off: found.hands_off } : {}), ...(found.works ? { works: found.works } : {}), ...(found.whole ? { whole: true as const } : {}), ...(found.first_run_undrawn ? { first_run_undrawn: found.first_run_undrawn } : {}), ...(found.stop ? { stop: found.stop } : {}), ...(found.starts ? { starts: found.starts } : {}),
     ...(answered ? { answered: true as const, ...(last.no ? { declined: true as const } : {}) } : {}) };
 }

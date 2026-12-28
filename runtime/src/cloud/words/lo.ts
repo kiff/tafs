@@ -136,6 +136,7 @@ export const lo: Partial<Words> = {
   act_end: "ບໍ່ມີຫຍັງເກົ່າກວ່ານີ້ໃນມຸມມອງນີ້",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "ສິ່ງທີ່ທ່ານຖືກຂໍໃຫ້ອະນຸມັດໄດ້ປ່ຽນໄປ ນັບຕັ້ງແຕ່ມັນຖືກສະແດງ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ. ກະລຸນາອ່ານມັນອີກ ແລ້ວອະນຸມັດ.",
+  approval_replaced: "ບັດທີ່ໃໝ່ກວ່າໄດ້ແທນບັດນີ້ແລ້ວ.",
   approval_time_passed: "ມື້ ແລະ ເວລາໃນບັດນີ້ໄດ້ຜ່ານໄປແລ້ວ. ບໍ່ມີຫຍັງຖືກອະນຸມັດ. Coach ຈະຖາມທ່ານເຖິງເວລາອື່ນ.",
   approval_words_unread: "ຖ້ອຍຄຳຂອງ KIFF ສຳລັບການເຊື່ອມຕໍ່ນີ້ ຍັງບໍ່ທັນຖືກອ່ານ. ກະລຸນາອ່ານມັນອີກ ແລ້ວອະນຸມັດ.",
   approval_already: "ອະນຸມັດແລ້ວ",

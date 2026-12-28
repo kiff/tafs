@@ -137,6 +137,7 @@ export const tk: Partial<Words> = {
   act_end: "Bu görnüşde mundan köne zat ýok",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "Sizden tassyklamagyňyz soralan zat görkezilenden soň üýtgedi. Hiç zat tassyklanmady. Ony täzeden okaň, soňra tassyklaň.",
+  approval_replaced: "Has täze kart muny çalşyrdy.",
   approval_time_passed: "Bu kartdaky gün we sagat geçdi. Hiç zat tassyklanmady. Coach sizden başga wagt sorar.",
   approval_words_unread: "KIFF-iň bu birikme üçin sözleri entek okalmady. Ony täzeden okaň, soňra tassyklaň.",
   approval_already: "Eýýäm tassyklandy",

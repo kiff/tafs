@@ -47,6 +47,7 @@ export const he: Partial<Words> = {
   setup_not_approved_unnamed: "ה-taf עדיין לא הוגדר: הוא לא אושר. יש לאשר אותו כדי לסיים.",
   approval_no_app_old_iphone: "גרסה זו של tafs ל-iPhone לא יכולה לאשר taf בלי אפליקציה. יש לאשר אותו ב-tafs ב-Android.",
   approval_out_of_date: "מה שמבקשים ממך לאשר השתנה מאז שהוצג. שום דבר לא אושר. יש לקרוא שוב ואז לאשר.",
+  approval_replaced: "כרטיס חדש יותר החליף את זה.",
   approval_time_passed: "היום והשעה שבכרטיס הזה כבר עברו. שום דבר לא אושר. Coach ישאל על מועד אחר.",
   approval_words_unread: "המילים של KIFF לחיבור הזה עוד לא נקראו. יש לקרוא שוב ואז לאשר.",
   approval_already: "כבר אושר",

@@ -151,6 +151,7 @@ export const en = {
   signin_no: "Not now",
   // An approval card's notes (approval.ts), from the approving request's Accept-Language.
   approval_out_of_date: "What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve.",
+  approval_replaced: "A newer card replaced this one.",
   approval_time_passed: "The day and hour on this card have passed. Nothing was approved. Coach will ask you for another.",
   approval_words_unread: "KIFF's words for this connection aren't read yet. Read it again, then approve.",
   approval_already: "Already approved",

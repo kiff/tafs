@@ -128,6 +128,7 @@ export const es: Words = {
   signin_no: "Ahora no",
   // An approval card's notes (approval.ts), from the approving request's Accept-Language.
   approval_out_of_date: "Lo que debes aprobar cambió desde que se mostró. No se aprobó nada. Vuelve a leerlo y luego apruébalo.",
+  approval_replaced: "Una tarjeta más reciente sustituyó a esta.",
   approval_time_passed: "El día y la hora de esta tarjeta ya pasaron. No se aprobó nada. Coach te preguntará por otro momento.",
   approval_words_unread: "El texto de KIFF para esta conexión aún no se ha leído. Vuelve a leerla y luego apruébala.",
   approval_already: "Ya aprobado",

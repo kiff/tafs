@@ -121,6 +121,7 @@ export const hr: Words = {
   gate_each: "po upotrebi",
   signin_no: "Ne sada",
   approval_out_of_date: "Ono što se od vas traži da odobrite promijenilo se otkad je prikazano. Ništa nije odobreno. Pročitajte ponovno, pa odobrite.",
+  approval_replaced: "Novija kartica zamijenila je ovu.",
   approval_time_passed: "Dan i sat na ovoj kartici su prošli. Ništa nije odobreno. Coach će vas pitati za drugi termin.",
   approval_words_unread: "KIFF-ov tekst za ovu vezu još nije pročitan. Pročitajte ponovno, pa odobrite.",
   approval_already: "Već odobreno",

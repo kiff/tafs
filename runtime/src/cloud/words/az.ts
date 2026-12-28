@@ -137,6 +137,7 @@ export const az: Partial<Words> = {
   act_end: "Bu görünüşdə daha köhnə heç nə yoxdur",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "Təsdiq etməyiniz istənilən şey göstərildikdən sonra dəyişib. Heç nə təsdiqlənmədi. Onu yenidən oxuyun, sonra təsdiq edin.",
+  approval_replaced: "Daha yeni kart bunu əvəz etdi.",
   approval_time_passed: "Bu kartdakı gün və saat artıq keçib. Heç nə təsdiqlənmədi. Coach sizdən başqa vaxt soruşacaq.",
   approval_words_unread: "KIFF-in bu bağlantı üçün sözləri hələ oxunmayıb. Onu yenidən oxuyun, sonra təsdiq edin.",
   approval_already: "Artıq təsdiqlənib",

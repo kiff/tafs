@@ -137,6 +137,7 @@ export const mk: Partial<Words> = {
   act_end: "Нема ништо постаро во овој приказ",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "Она што се бара да го одобриш се промени откако беше прикажано. Ништо не е одобрено. Прочитај го повторно, па одобри.",
+  approval_replaced: "Понова картичка ја замени оваа.",
   approval_time_passed: "Денот и часот на оваа картичка поминаа. Ништо не е одобрено. Coach ќе те праша за друг термин.",
   approval_words_unread: "Зборовите на KIFF за оваа врска сè уште не се прочитани. Прочитај го повторно, па одобри.",
   approval_already: "Веќе одобрено",

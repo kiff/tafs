@@ -136,6 +136,7 @@ export const bn: Partial<Words> = {
   act_end: "এই ভিউতে আর পুরোনো কিছু নেই",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "যা অনুমোদন করতে বলা হয়েছে তা দেখানোর পর বদলে গেছে। কিছুই অনুমোদিত হয়নি। আবার পড়ুন, তারপর অনুমোদন করুন।",
+  approval_replaced: "একটি নতুন কার্ড এটির জায়গা নিয়েছে।",
   approval_time_passed: "এই কার্ডের দিন ও সময় পেরিয়ে গেছে। কিছুই অনুমোদিত হয়নি। Coach আপনাকে অন্য একটি সময় জিজ্ঞেস করবে।",
   approval_words_unread: "এই সংযোগের জন্য KIFF-এর লেখা এখনও পড়া হয়নি। আবার পড়ুন, তারপর অনুমোদন করুন।",
   approval_already: "ইতিমধ্যে অনুমোদিত",

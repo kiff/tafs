@@ -136,6 +136,7 @@ export const mn: Partial<Words> = {
   act_end: "Энэ харагдацад үүнээс хуучин юм алга",
   // Approvals and their refusals (en.ts approval_), in the words of the app's own approval screens.
   approval_out_of_date: "Таныг зөвшөөрөхийг хүссэн зүйл харуулсны дараа өөрчлөгдсөн байна. Юу ч зөвшөөрөгдөөгүй. Дахин уншаад, дараа нь зөвшөөрнө үү.",
+  approval_replaced: "Илүү шинэ карт үүнийг орлосон.",
   approval_time_passed: "Энэ картын өдөр, цаг өнгөрсөн байна. Юу ч зөвшөөрөгдөөгүй. Coach танаас өөр цаг асууна.",
   approval_words_unread: "Энэ холболтод зориулсан KIFF-ийн үгсийг хараахан уншаагүй байна. Дахин уншаад, дараа нь зөвшөөрнө үү.",
   approval_already: "Аль хэдийн зөвшөөрсөн",

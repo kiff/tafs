@@ -121,6 +121,7 @@ export const zhHant: Words = {
   gate_each: "每次",
   signin_no: "現在不要",
   approval_out_of_date: "要您核准的內容在顯示後已變更。未核准任何項目。請重新閱讀，再核准。",
+  approval_replaced: "較新的卡片已取代這張。",
   approval_time_passed: "這張卡片上的日期和時間已經過了。未核准任何項目。Coach 會再請您選一個時間。",
   approval_words_unread: "KIFF 對此連線的說明尚未讀取。請重新閱讀，再核准。",
   approval_already: "已核准",

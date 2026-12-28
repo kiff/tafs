@@ -121,6 +121,7 @@ export const lv: Words = {
   gate_each: "par lietošanas reizi",
   signin_no: "Ne tagad",
   approval_out_of_date: "Tas, ko tev lūdz apstiprināt, ir mainījies kopš tā parādīšanas. Nekas netika apstiprināts. Izlasi to vēlreiz un tad apstiprini.",
+  approval_replaced: "Jaunāka karte aizstāja šo.",
   approval_time_passed: "Šīs kartītes diena un stunda jau ir pagājusi. Nekas netika apstiprināts. Coach tev pajautās citu laiku.",
   approval_words_unread: "KIFF formulējums šim savienojumam vēl nav izlasīts. Izlasi to vēlreiz un tad apstiprini.",
   approval_already: "Jau apstiprināts",
