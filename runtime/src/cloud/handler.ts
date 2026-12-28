@@ -20041,7 +20041,9 @@ async function firingsFor(deps: Deps, tenant: string, taf: Taf): Promise<Fired[]
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<undefined>((resolve) => { timer = setTimeout(() => resolve(undefined), HEALTH_READ_MS); });
   try {
-    return await Promise.race([deps.agents.scheduleFirings(tenant, taf.id, HEALTH_FIRINGS).catch(() => undefined), late]);
+    // No such schedule is an answer, and not a read that failed: nothing has fired.
+    return await Promise.race([deps.agents.scheduleFirings(tenant, taf.id, HEALTH_FIRINGS)
+      .catch((err: unknown) => (err instanceof AgentsError && err.status === 404 ? [] : undefined)), late]);
   } finally {
     clearTimeout(timer);
   }
