@@ -132,6 +132,8 @@ export const fr: Words = {
   approval_words_unread: "Le texte de KIFF pour cette connexion n'est pas encore lu. Relisez-la, puis approuvez.",
   approval_already: "Déjà approuvé",
   approval_gone: "Cette demande n'est plus ouverte, il n'y a donc rien à approuver ici. Redemandez à Coach si vous la voulez toujours.",
+  request_ask_again: "Redemander",
+  request_ask_again_ask: (app) => `Je veux toujours connecter ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} est déjà connecté. Il n'y a rien de nouveau à approuver, donc rien n'a été approuvé.`,
   approval_digest_mismatch: "Cette demande ne correspond pas à ce qu'elle demande. Rien n'a été approuvé.",
   approval_no_grant: "Aucune connexion ne porte cet identifiant.",
@@ -165,6 +167,7 @@ export const fr: Words = {
     return `${app} est de nouveau connecté en tant que ${account}. ${all === 1 ? "Ce taf l'utilise" : "Ces tafs l'utilisent"} désormais : ${items}. Si ce n'est pas le bon compte, retirez son accès dans « Connecter des apps » et connectez le bon.`;
   },
   connect_not_needed: (taf: string) => `${taf} n'utilise pas cette app. Coach peut la configurer pour ${taf}.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} a besoin que vous vous connectiez` : `${n} tafs ont besoin que vous vous connectiez`),
   connect_tafs_unread: "Vos tafs n'ont pas pu être lus pour l'instant, donc rien n'a été connecté. Réessayez dans un instant.",
   check_key_not_ready: "sa clé n'était pas encore prête ; il vérifie de nouveau la prochaine fois",
   check_dropped: "Sa vérification n'a pas pu lire l'app, il tourne donc à ses heures sans vérification pour l'instant. Coach peut corriger la vérification.",

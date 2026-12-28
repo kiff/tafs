@@ -300,6 +300,11 @@ describe("Connect apps", () => {
       // With nothing connected planque names one itself: it stands where it's a taf's, and gives way where it's a removed one's.
       expect(row({ ...stripe, state: "needs_reconnect", grant: "g3" }, two, three)).toMatchObject({ state: "needs_reconnect", grant: "g3" });
       expect(row({ ...stripe, state: "needs_reconnect", grant: "g0" }, removed, three, two)).toMatchObject({ grant: "g2" });
+      // On an account of several people, one whose taf this person manages comes before one that only somebody else may sign in for.
+      const mine = (...ids: string[]) => signedOutEntries([{ ...stripe, state: "needs_reconnect", grant: "g2" }], [two, three, four] as Grants, tafOf, (agent) => ids.includes(agent))[0]!.grant;
+      expect(mine("leo")).toBe("g4");
+      expect(mine("max", "leo")).toBe("g2");
+      expect(mine()).toBe("g2");
       // One whose id wasn't read is passed over for one that has it.
       expect(row(stripe, { ...two, id: undefined }, three)).toMatchObject({ grant: "g3" });
     });

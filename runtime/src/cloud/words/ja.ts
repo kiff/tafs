@@ -133,6 +133,8 @@ export const ja: Words = {
   approval_words_unread: "この接続に関するKIFFの説明をまだ読み込めていません。もう一度読んでから承認してください。",
   approval_already: "承認済み",
   approval_gone: "このリクエストはもう受け付けていないため、ここで承認するものはありません。まだ必要なら、もう一度Coachに頼んでください。",
+  request_ask_again: "もう一度頼む",
+  request_ask_again_ask: (app) => `${app}の接続をまだ希望しています。`,
   approval_nothing_new: (vendor: string) => `${vendor}はすでに接続されています。新たに承認するものがないため、何も承認されていません。`,
   approval_digest_mismatch: "このリクエストは、求めている内容と一致しません。何も承認されていません。",
   approval_no_grant: "そのIDの接続はありません。",
@@ -166,6 +168,7 @@ export const ja: Words = {
     return `${app}を${account}として再接続しました。現在、${all === 1 ? "このtaf" : "これらのtaf"}が使用しています：${items}。正しいアカウントでない場合は、「アプリを接続」でそのアクセスを削除し、正しいアカウントを接続してください。`;
   },
   connect_not_needed: (taf: string) => `${taf}はこのアプリを使用しません。Coachが${taf}用に設定できます。`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf}にはサインインが必要です` : `taf${n}件にサインインが必要です`),
   connect_tafs_unread: "現在tafsを読み込めなかったため、何も接続されていません。少し待ってからもう一度お試しください。",
   check_key_not_ready: "キーの準備がまだできていませんでした。次の予定時刻にもう一度チェックします",
   check_dropped: "チェックでアプリを読み込めなかったため、当面はチェックなしで設定時刻に実行します。Coachがチェックを修正できます。",
