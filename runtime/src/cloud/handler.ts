@@ -16281,12 +16281,13 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // Coach's paused chats, read once: for a taf whose setup stopped partway, and for the cards Coach waits on its person with.
   // A read that fails shows neither, and both are said to be unread.
   const coach = records.find((t) => t.job === SETUP_JOB && !t.removing);
-  const [recent, fired, trials, halts, dead, lights, replies, versionsOf, open, ranOut, phoneLines] = await Promise.all([
+  // Its schedule's last firings too, for its health and a sign-in that stopped its run. Outside the count: their limit in
+  // time runs from their start, so a slow one never holds the place of another read. They may take as long as the reads
+  // beside them do, since Home waits for those anyway: one that came in by then isn't late.
+  const besideIn = signal();
+  const firing = Promise.all(tafs.map((t) => firingsFor(deps, me.tenantID, t, besideIn.done)));
+  const [recent, trials, halts, dead, lights, replies, versionsOf, open, ranOut, phoneLines] = await Promise.all([
     ofEach((t) => deps.agents.runs(me.tenantID, t.id, false, 20).catch(orMiss(undefined, "your_steps", "replies_waiting", ...(managed(t) ? ["refusals"] : [])))),
-    // Its schedule's last firings too, for its health: read beside its runs, and never waited for long. A read
-    // that fails or is slow leaves the health out, and the taf shows as it did before. Outside the count: its limit in time
-    // runs from its start, so a slow one never holds the place of another read.
-    Promise.all(tafs.map((t) => firingsFor(deps, me.tenantID, t))),
     // Each taf's open trial, its own entry in the app's menu (kiff/tafs#173). One that can't
     // be read leaves that entry out, never the list.
     ofEach((t) => deps.agents.openedTrial(me.tenantID, t.id).then((tr) => trialFor(me, t, tr, deps, lang)).catch(() => null)),
@@ -16317,7 +16318,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
       const claimed = phoneLineClaimed(await doorsOf(deps.doors!.store, me.tenantID, t.id).catch(orMiss([], "phone_lines")), last4);
       return { taf: { id: t.id, name: t.name }, last4, until: p.until, claimed };
     }))).then((all) => phoneLinesWaiting(all.filter((x): x is NonNullable<typeof x> => x !== undefined), now, lang)) : [],
-  ]);
+  ]).finally(besideIn.fire);
+  const fired = await firing;
   // A door reply waiting for the owner to send it: one line in Needs you each. Each taf's door light carries its
   // newest reply's line, in the person's language, so Needs you shows it as the notification says it.
   // Held replies the apps can send (a writer the taf couldn't answer isn't counted until the apps draw it).
@@ -20032,14 +20034,23 @@ function noFirings(taf: Taf): boolean {
   return taf.unscheduled === true || taf.untimed === true;
 }
 
+/** Something that happens once, and what waits for it. */
+function signal(): { done: Promise<void>; fire: () => void } {
+  let fire = () => {};
+  const done = new Promise<void>((resolve) => { fire = resolve; });
+  return { done, fire };
+}
+
 /**
- * A taf's schedule's last firings, for its health: none for a taf with no schedule, and undefined when the
- * read fails or takes longer than HEALTH_READ_MS, so a slow kiff/agents never holds the list.
+ * A taf's schedule's last firings, for its health: none for a taf with no schedule, and undefined when the read fails or
+ * is late. Late is longer than HEALTH_READ_MS, and, where other reads run beside it, not in when they are (`beside`): so a
+ * slow kiff/agents holds no answer longer than that.
  */
-async function firingsFor(deps: Deps, tenant: string, taf: Taf): Promise<Fired[] | undefined> {
+async function firingsFor(deps: Deps, tenant: string, taf: Taf, beside?: Promise<void>): Promise<Fired[] | undefined> {
   if (noFirings(taf)) return [];
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const late = new Promise<undefined>((resolve) => { timer = setTimeout(() => resolve(undefined), HEALTH_READ_MS); });
+  const limit = new Promise<void>((resolve) => { timer = setTimeout(resolve, HEALTH_READ_MS); });
+  const late = Promise.all([limit, beside]).then(() => undefined);
   try {
     // No such schedule is an answer, and not a read that failed: nothing has fired.
     return await Promise.race([deps.agents.scheduleFirings(tenant, taf.id, HEALTH_FIRINGS)

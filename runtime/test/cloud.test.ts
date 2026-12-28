@@ -1562,6 +1562,34 @@ describe("tafs cloud", () => {
       expect(Object.keys(log[0].fields).sort()).toEqual(fields);
     });
 
+    it("takes no schedule for an answer: nothing has fired, and nothing is unread", async () => {
+      const { home, log } = await homeOf({ api: (w) => { w.agents.api.scheduleFirings = async () => { throw new AgentsError(404, "not found"); }; } });
+      expect([home.unread, home.needs_you?.count, log]).toEqual([undefined, 0, []]);
+    });
+
+    it("gives the firings as long as the reads beside them take, and no longer", async () => {
+      const after = (ms: number) => new Promise<void>((r) => { setTimeout(r, ms); });
+      // How long the runs and the firings take, and what Home says of the firings.
+      const said = async (runs: number, firings: number) => {
+        const asked = homeOf({ api: (w) => {
+          const read = w.agents.api.runs.bind(w.agents.api);
+          w.agents.api.runs = async (...a) => { await after(runs); return read(...a); };
+          w.agents.api.scheduleFirings = async () => { await after(firings); return []; };
+        } });
+        await vi.advanceTimersByTimeAsync(9000);
+        return (await asked).home.unread;
+      };
+      vi.useFakeTimers();
+      try {
+        expect(await said(0, 1400)).toBeUndefined();
+        expect(await said(0, 1600)).toEqual(["needs_you", "sign_ins"]);
+        expect(await said(4000, 3900)).toBeUndefined();
+        expect(await said(4000, 4100)).toEqual(["needs_you", "sign_ins"]);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it("says so of Coach's paused chats when their list was cut before its end", async () => {
       const { home } = await homeOf({ api: (w) => {
         withCoach(w);
