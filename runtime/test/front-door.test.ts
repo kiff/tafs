@@ -104,7 +104,7 @@ describe("infra/aws.sh", () => {
     const script = readFileSync(new URL("../../infra/aws.sh", import.meta.url), "utf8");
     expect(script).toMatch(/FRONT_DOOR_ARN=\$\([^\n]*describe-secret --secret-id "\$FRONT_DOOR_SECRET_ID"/);
     expect(script).toMatch(/\\"Action\\": \\"secretsmanager:GetSecretValue\\", \\"Resource\\": \[\\"\$FRONT_DOOR_ARN\\"\]/);
-    expect(script).toMatch(/\$SEALED_CLAIM_READ\$FRONT_DOOR_READ,/);
+    expect(script).toMatch(/\$SEALED_CLAIM_READ\$FRONT_DOOR_READ\$/);
     expect(script).toContain("$SEALED_CLAIM_ENV$FRONT_DOOR_ENV$KEPT_ENV");
   });
 });
