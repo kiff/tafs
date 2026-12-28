@@ -2602,7 +2602,8 @@ function need(me: KIFFIdentity, capability: string): void {
 
 async function start(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<unknown> {
   const zone = personZone(event, me);
-  return makeTaf(parseBody(event), zone ? { ...me, timeZone: zone } : me, deps, langOf(event), bearer(event));
+  const body = parseBody(event);
+  return oneStartOf(me.tenantID, body.from_setup === true ? str(body.draft_id).trim() : "", deps, () => makeTaf(body, zone ? { ...me, timeZone: zone } : me, deps, langOf(event), bearer(event)));
 }
 
 /** POST /v1/tafs's work, for the person me: from their request, or from a result tafs cloud hands over for them. */
@@ -2871,7 +2872,9 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     // A failed write may still have landed, the record's included: all of it
     // is undone, and the name is freed only if every part is gone.
     const recordGone = await deps.tafs.remove(me.tenantID, tafID).then(() => true, () => false);
-    const agentGone = await deps.agents.deleteAgent(me.tenantID, tafID).then(() => true, () => false);
+    // Removing an agent revokes its key in KIFF for good, and the one of Coach's draft is what a retry resumes with: there the
+    // schedule goes, so nothing runs by itself, and the definition waits for the retry, which writes it again.
+    const agentGone = await (fromSetup ? deps.agents.deleteSchedule(me.tenantID, tafID).catch((e: unknown) => { if (!(e instanceof AgentsError && e.status === 404)) throw e; }) : deps.agents.deleteAgent(me.tenantID, tafID)).then(() => true, () => false);
     const undone = recordGone && agentGone;
     // A draft's key stays kept, so a retry resumes with it; an agent_key is the caller's to send again.
     if (undone && !draftID) await deps.keys.remove(me.tenantID, tafID).catch(() => undefined);
@@ -3192,15 +3195,16 @@ const SETUP_NAMES = 10;
 
 /**
  * The names a Setup start tries, in order: the one this draft's start began
- * with alone, or name and "<name> 2", "<name> 3"… that no other taf has. The
+ * with alone, when it's the same one again, or name and "<name> 2", "<name> 3"… that no other taf has. The
  * start claims the first it can; a name claimed with no taf behind it (an
  * earlier start whose outcome isn't known) moves it on to the next.
  */
 async function setupNames(me: KIFFIdentity, name: string, draftID: string, deps: Deps): Promise<string[]> {
   const held = await deps.claims.get(me.tenantID, draftID);
-  // Its key may be claimed before its taf is named (connectAtYes): that start hasn't named it.
-  if (held?.name) return [held.name];
   const used = new Set((await deps.tafs.list(me.tenantID)).filter((t) => t.job !== SETUP_JOB).map((t) => t.name));
+  // The same start again, or one still under way: under its name alone. A later name counts, and so does another free one
+  // where a taf took this one since: what's the same twice is the place of the key (setupDraftKey).
+  if (held && held.name === name && !used.has(name)) return [name];
   const out: string[] = [];
   for (let n = 1; n < 100 && out.length < SETUP_NAMES; n++) {
     const suffix = n === 1 ? "" : ` ${n}`;
@@ -3955,6 +3959,20 @@ async function startSetup(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promi
   return { setup: await view(setup, me, deps) };
 }
 
+/** How long one start of a draft keeps another out, where it never said that it's over. */
+const START_HELD_MS = 2 * 60_000;
+
+/**
+ * One start of a draft of Coach's at a time, whoever sends it: two at once write one place, and the later would make the
+ * first's taf over. The other is told to come again, and then finds the taf that stands (setupDraftKey).
+ */
+async function oneStartOf<T>(tenant: string, draft: string, deps: Deps, start: () => Promise<T>): Promise<T> {
+  if (!draft || !deps.coach) return start();
+  const key = `${tenant}#starting#${draft}`;
+  if (!(await deps.coach.once(key, new Date(nowOf(deps).getTime() + START_HELD_MS)))) throw new HTTPError(503, "this draft's taf is being made right now; try again in a moment");
+  try { return await start(); } finally { await deps.coach.remove(key).catch(() => undefined); }
+}
+
 /**
  * A taf's key from a draft Setup submitted (kiff/agents#94): kiff/agents claims it into
  * the taf's key reference, so it never reaches tafs cloud, the phone or the model. A
@@ -3968,7 +3986,6 @@ async function setupDraftKey(me: Pick<KIFFIdentity, "tenantID">, name: string, d
   connect ||= !!await deps.coach?.get(appsWaitKey(me.tenantID, draftID));
   const held = await deps.claims.get(me.tenantID, draftID);
   if (held) {
-    if (held.name && name && held.name !== name) throw new HTTPError(409, `this draft is starting the taf ${held.name}; start it with that name`);
     tafID = held.tafID;
   } else {
     // On record before the claim: kiff/agents claims a draft into one key
@@ -3976,17 +3993,32 @@ async function setupDraftKey(me: Pick<KIFFIdentity, "tenantID">, name: string, d
     await deps.claims.put(me.tenantID, draftID, { secret: "", name, agentID: "", tafID })
       .catch((err) => { throw new HTTPError(502, (err as Error).message); });
   }
+  // The engine answers the same place the same for ever, so it's this that keeps a taf that's made from being made over.
+  const standing = async (id: string) => {
+    const made = await deps.tafs.get(me.tenantID, id);
+    if (made) throw new HTTPError(409, `${made.name} is made of this draft already`, { code: "claim_refused" });
+  };
   let claimed: TafDraftClaim;
   try {
-    claimed = await deps.agents.claimTafDraft(me.tenantID, draftID, keyRef(tafID), connect);
+    if (held) await standing(tafID);
+    claimed = await deps.agents.claimTafDraft(me.tenantID, draftID, keyRef(tafID), connect).catch(async (err: unknown) => {
+      // Claimed at its yes, with nothing on record of where: it's in the one place that a yes claims into, or it's lost.
+      const atYes = tafOfDraft(me.tenantID, draftID);
+      if (!refused(err, "draft_claimed") || tafID === atYes) throw err;
+      await standing(atYes);
+      const found = await deps.agents.claimTafDraft(me.tenantID, draftID, keyRef(atYes), connect);
+      tafID = atYes;
+      return found;
+    });
   } catch (err) {
+    if (err instanceof HTTPError) throw err;
     if (err instanceof AgentsError && err.status === 404) {
       // Not Setup's: nothing was claimed, so the record goes and can't stand in the draft's own claim.
       if (!held) await deps.claims.remove(me.tenantID, draftID).catch(() => undefined);
       throw new HTTPError(404, "Setup submitted no draft by that id on this account");
     }
     if (refused(err, "draft_not_ready") && err.code) throw new HTTPError(409, WAITING_FOR_CONFIRMATION, { code: "draft_not_ready" });
-    if (err instanceof AgentsError && err.status === 409) throw new HTTPError(409, err.message);
+    if (err instanceof AgentsError && err.status === 409) throw new HTTPError(409, err.message, { code: "claim_refused" });
     throw new HTTPError(502, `the taf's key couldn't be claimed: ${(err as Error).message}`);
   }
   const agentID = claimed.agent_id;
@@ -4014,6 +4046,9 @@ function allConnected(claimed: TafDraftClaim): void {
 
 /** A taf's id on kiff/agents. */
 const TAF_ID = /^taf-[0-9a-f]{20}$/;
+
+/** The id of the taf to come, where a draft's key is claimed at its yes, before anybody makes its taf (connectAtYes). */
+const tafOfDraft = (tenant: string, draft: string): string => `taf-${createHash("sha256").update(`${tenant}#${draft}`).digest("hex").slice(0, 20)}`;
 
 function newTafID(): string {
   return `taf-${randomBytes(10).toString("hex")}`;
@@ -5870,7 +5905,7 @@ export const COACH_FIXES = "Fix this and show the result again: ";
 export const APPROVAL_FIXES = "Fix this and show the approval again, with a new draft: ";
 
 /** A result sent back to Coach to fix, with why in the log as a code: without it, a try that ended there can't be told apart. */
-function sentBack(run: string, why: "check_misfit" | "undisclosed" | "line_misplaced" | "setup_unread" | "made_before" | "another_agent" | "apps_changed" | "apps_not_connected" | "field", words: string): { failed: string } {
+function sentBack(run: string, why: "check_misfit" | "undisclosed" | "line_misplaced" | "setup_unread" | "made_before" | "another_agent" | "apps_changed" | "apps_not_connected" | "claim_refused" | "field", words: string): { failed: string } {
   console.log(JSON.stringify({ event: "handover_sent_back", run, why }));
   return { failed: COACH_FIXES + words };
 }
@@ -5901,6 +5936,8 @@ export function oneHandOver(components: ThreadComponent[], now: Date, lang: Lang
     const same = (later?: { agent: string; improves: string }) => !!later && ((!!taf.agent && later.agent === taf.agent) || (!!taf.improves && later.improves === taf.improves));
     if (components.slice(i + 1).some((later) => same(tafOf(later)))) return false;
     if (taf.improves && said.some((m) => m.from === "taf" && m.kind === "message" && m.session === c.session && Date.parse(m.at) > Date.parse(c.answer!.at))) return false;
+    // What Coach is told to fix stands in the answer's own line too.
+    c.answer!.words = "";
     if (now.getTime() - Date.parse(c.answer!.at) < HANDOVER_HELD_MS) delete c.answer!.outcome;
     else c.answer!.outcome = { failed: wordsIn(lang).handover_not_finished };
     return true;
@@ -20566,8 +20603,7 @@ async function connectAtYes(tenant: string, draft: string, approved: ApprovedDra
   const named = (await deps.agents.unclaimedDrafts(tenant)).find((d) => d.draft_id === draft);
   if (named) await keepUnmade(tenant, approved.agent, named.name, deps);
   try {
-    // Its id comes from the draft: a yes that's told twice at once claims the key into one place, and not one of them into another.
-    await setupDraftKey({ tenantID: tenant }, "", draft, `taf-${createHash("sha256").update(`${tenant}#${draft}`).digest("hex").slice(0, 20)}`, deps, true);
+    await setupDraftKey({ tenantID: tenant }, "", draft, tafOfDraft(tenant, draft), deps, true);
   } catch (err) {
     const code = err instanceof HTTPError ? err.extra?.code : undefined;
     const spent = code === "apps_not_connected" && now.getTime() - Date.parse(approved.at ?? "") >= HANDOVER_FIRST_HOUR_MS;
@@ -21108,7 +21144,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
     const reads = (taf.check as { tool?: unknown } | undefined)?.tool ?? lookOf(taf.look)?.tool;
     const first = typeof reads === "string" ? reads : "";
     const each = first ? await eachCallIn(me, r.session, first, typeof taf.agent === "string" ? taf.agent : "", deps) ?? "free" : "free";
-    const out = await makeTaf(resultBody(taf), me, deps, undefined, undefined, words, each, r.id, undefined, connect);
+    const out = await oneStartOf(tenant, str(taf.draft).trim(), deps, () => makeTaf(resultBody(taf), me, deps, undefined, undefined, words, each, r.id, undefined, connect));
     const id = (out.taf as { id: string }).id;
     // Its name was kept for a setup that had stopped partway: the taf says it now.
     if (taf.agent) await deps.coach?.remove(halfMadeKey(tenant, taf.agent)).catch(() => undefined);
@@ -21141,6 +21177,8 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
       // By its code, never its words: a reworded line still waits (#773).
       if (err.status === 409 && err.extra?.code === "draft_not_ready") throw new CardNotApproved();
       if (err.extra?.code === "apps_changed") return sentBack(r.id, "apps_changed", err.message);
+      // kiff/agents' own words are for Coach alone: its person reads tafs cloud's (oneHandOver).
+      if (err.extra?.code === "claim_refused") return sentBack(r.id, "claim_refused", err.message);
       // A field Coach wrote that tafs cloud refused (a 400: the check, the schedule, the kickoff…) is Coach's to fix, and
       // the owner never reads it (oneHandOver).
       return err.status === 400 ? sentBack(r.id, "field", err.message) : { failed: err.message };
