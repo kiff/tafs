@@ -1432,6 +1432,7 @@
     <string name="connect_v2_browsers">Brauzerler</string>
     <string name="connect_v2_browsers_subtitle">taf-laryňyzyň gezýän ýerleri.</string>
     <string name="connect_v2_checking">Elýeterliligiň aýrylandygy barlanýar…</string>
+    <string name="connect_v2_chrome_card_line">Her taf diňe öz baglanyşygynyň sanawyndaky saýtlary açýar we öz Card-ynyň rugsat berýän zadyny edýär.</string>
     <string name="connect_v2_cloud_browser">Bulut brauzeri</string>
     <string name="connect_v2_cloud_browser_body">taf üçin saýtlary açýar</string>
     <string name="connect_v2_connect_for_another">%1$s-y başga taf üçin birikdiriň</string>
@@ -1444,6 +1445,8 @@
     <string name="connect_v2_full_chrome_no">Chrome-yňyz saýt sanawyny ulanýar. Doly elýeterlilik diňe bulut brauzeri üçin.</string>
     <string name="connect_v2_full_pays">Diňe siziň sanawa goşan saýtlaryňyzda töleýär.</string>
     <string name="connect_v2_full_private_no">Doly elýeterlilik diňe e-poçtaňyzy, faýllaryňyzy, bankyňyzy ýa-da beýleki programmalaryňyzy okamaýan taf üçin.</string>
+    <string name="connect_v2_go_on">Dowam ediň</string>
+    <string name="connect_v2_its_tafs">Onuň taf-lary</string>
     <string name="connect_v2_key">Açar</string>
     <string name="connect_v2_key_kept">tafs açaryňyzy şifrlenen görnüşde saklaýar. Ony diňe şu birikmäni ulanýan taf-lar ulanyp biler. Açary %1$s-da döredýärsiňiz we ony şol ýerde islän wagtyňyz pozup bilersiňiz.</string>
     <string name="connect_v2_limited">Çäkli</string>
@@ -1453,7 +1456,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Täze taf</string>
     <string name="connect_v2_not_confirmed">Entek tassyklanmady</string>
+    <string name="connect_v2_not_finished">Tamamlanmadyk</string>
     <string name="connect_v2_other_ways">Beýleki ýollar</string>
+    <string name="connect_v2_pair_another_chrome">Başga bir Chrome-y jübütläň</string>
     <string name="connect_v2_pair_on_phone">Telefonyňyzda goşalaň</string>
     <string name="connect_v2_pair_path">Telefonyňyzdaky tafs › Programmalary birikdiriň › Chrome goşalaň</string>
     <string name="connect_v2_paired_on">Goşalanan: %1$s</string>
@@ -1461,12 +1466,21 @@
     <string name="connect_v2_pay_sites_hint">Her setirde bir saýt. Boş goýsaňyz, töläp bilmez.</string>
     <string name="connect_v2_pick">Saýtlaryny we taf-laryny görmek üçin bir baglanyşyk saýlaň.</string>
     <string name="connect_v2_pick_taf">taf-y saýlaň, soňra giriň.</string>
+    <string name="connect_v2_remove">Aýyryň</string>
     <string name="connect_v2_removed">Elýeterlilik aýryldy</string>
     <string name="connect_v2_save_key">Açary ýatda saklaň</string>
     <string name="connect_v2_sign_in_to">%1$s-a giriň</string>
+    <string name="connect_v2_signed_out">Çykyldy</string>
+    <string name="connect_v2_since">%1$s senesinden bäri</string>
     <string name="connect_v2_site_access">Saýt elýeterliligi</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s saýt</item>
+        <item quantity="other">%1$s saýt</item>
+    </plurals>
+    <string name="connect_v2_sites">Saýtlar</string>
     <string name="connect_v2_sites_hint">Her setirde bir saýt. Saýt öz subdomenlerini hem öz içine alýar; *.example.com hem işleýär.</string>
     <string name="connect_v2_sites_pending">%1$s täzesini tassyklaýançaňyz köne sanawyny saklaýar.</string>
+    <string name="connect_v2_unfinished_for">%1$s üçin</string>
     <string name="connect_v2_unpair_chrome">Bu Chrome-yň goşalamasyny aýyryň</string>
     <string name="connect_v2_use_it">Ulanyň</string>
     <string name="connect_v2_use_key">Açar ulanyň</string>

@@ -1386,6 +1386,7 @@
     <string name="connect_v2_browsers">Browser</string>
     <string name="connect_v2_browsers_subtitle">Tempat taf Anda menjelajah.</string>
     <string name="connect_v2_checking">Memeriksa apakah akses sudah dihapus…</string>
+    <string name="connect_v2_chrome_card_line">Setiap taf hanya membuka situs yang tercantum di koneksinya, dan melakukan apa yang diizinkan Card-nya.</string>
     <string name="connect_v2_cloud_browser">Browser cloud</string>
     <string name="connect_v2_cloud_browser_body">Membuka situs untuk taf</string>
     <string name="connect_v2_connect_for_another">Hubungkan %1$s untuk taf lain</string>
@@ -1398,6 +1399,8 @@
     <string name="connect_v2_full_chrome_no">Chrome Anda memakai daftar situs. Akses penuh hanya untuk browser cloud.</string>
     <string name="connect_v2_full_pays">Ia hanya membayar di situs yang Anda cantumkan.</string>
     <string name="connect_v2_full_private_no">Akses penuh hanya untuk taf yang tidak membaca email, file, bank, atau aplikasi lain Anda.</string>
+    <string name="connect_v2_go_on">Lanjutkan</string>
+    <string name="connect_v2_its_tafs">Taf-nya</string>
     <string name="connect_v2_key">Kunci</string>
     <string name="connect_v2_key_kept">tafs menyimpan kunci Anda secara terenkripsi. Hanya taf yang memakai koneksi ini yang dapat memakainya. Anda membuatnya di %1$s, dan dapat menghapusnya di sana kapan saja.</string>
     <string name="connect_v2_limited">Terbatas</string>
@@ -1406,7 +1409,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Taf baru</string>
     <string name="connect_v2_not_confirmed">Belum dikonfirmasi</string>
+    <string name="connect_v2_not_finished">Belum selesai</string>
     <string name="connect_v2_other_ways">Cara lain</string>
+    <string name="connect_v2_pair_another_chrome">Pasangkan Chrome lain</string>
     <string name="connect_v2_pair_on_phone">Pasangkan di ponsel Anda</string>
     <string name="connect_v2_pair_path">tafs di ponsel Anda › Hubungkan aplikasi › Pasangkan Chrome</string>
     <string name="connect_v2_paired_on">Dipasangkan %1$s</string>
@@ -1414,12 +1419,20 @@
     <string name="connect_v2_pay_sites_hint">Satu situs per baris. Biarkan kosong dan ia tidak dapat membayar.</string>
     <string name="connect_v2_pick">Pilih koneksi untuk melihat situs dan tafs-nya.</string>
     <string name="connect_v2_pick_taf">Pilih taf, lalu masuk.</string>
+    <string name="connect_v2_remove">Hapus</string>
     <string name="connect_v2_removed">Akses dihapus</string>
     <string name="connect_v2_save_key">Simpan kunci</string>
     <string name="connect_v2_sign_in_to">Masuk ke %1$s</string>
+    <string name="connect_v2_signed_out">Telah keluar</string>
+    <string name="connect_v2_since">sejak %1$s</string>
     <string name="connect_v2_site_access">Akses situs</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="other">%1$s situs</item>
+    </plurals>
+    <string name="connect_v2_sites">Situs</string>
     <string name="connect_v2_sites_hint">Satu situs per baris. Situs mencakup subdomainnya; *.example.com juga bisa.</string>
     <string name="connect_v2_sites_pending">%1$s tetap memakai daftar lamanya sampai Anda menyetujui yang baru.</string>
+    <string name="connect_v2_unfinished_for">Untuk %1$s</string>
     <string name="connect_v2_unpair_chrome">Lepas pasangan Chrome ini</string>
     <string name="connect_v2_use_it">Gunakan</string>
     <string name="connect_v2_use_key">Gunakan kunci</string>

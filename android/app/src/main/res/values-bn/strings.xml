@@ -1432,6 +1432,7 @@
     <string name="connect_v2_browsers">ব্রাউজার</string>
     <string name="connect_v2_browsers_subtitle">আপনার tafs কোথায় ব্রাউজ করে।</string>
     <string name="connect_v2_checking">অ্যাক্সেস সরানো হয়েছে কি না দেখা হচ্ছে…</string>
+    <string name="connect_v2_chrome_card_line">প্রতিটি taf শুধু সেই সাইটগুলো খোলে যা তার সংযোগে তালিকাভুক্ত, এবং তার Card যা অনুমতি দেয় তা-ই করে।</string>
     <string name="connect_v2_cloud_browser">ক্লাউড ব্রাউজার</string>
     <string name="connect_v2_cloud_browser_body">একটি taf-এর জন্য সাইট খোলে</string>
     <string name="connect_v2_connect_for_another">অন্য একটি taf-এর জন্য %1$s সংযুক্ত করুন</string>
@@ -1444,6 +1445,8 @@
     <string name="connect_v2_full_chrome_no">আপনার Chrome একটি সাইট তালিকা ব্যবহার করে। সম্পূর্ণ প্রবেশাধিকার শুধু ক্লাউড ব্রাউজারের জন্য।</string>
     <string name="connect_v2_full_pays">এটি শুধু আপনার তালিকার সাইটে পেমেন্ট করে।</string>
     <string name="connect_v2_full_private_no">সম্পূর্ণ প্রবেশাধিকার শুধু এমন taf-এর জন্য যা আপনার মেল, ফাইল, ব্যাংক বা অন্য অ্যাপ পড়ে না।</string>
+    <string name="connect_v2_go_on">চালিয়ে যান</string>
+    <string name="connect_v2_its_tafs">এর tafs</string>
     <string name="connect_v2_key">কী</string>
     <string name="connect_v2_key_kept">tafs আপনার কী এনক্রিপ্ট করে রাখে। শুধু যে tafs এই সংযোগ ব্যবহার করে তারাই এটি ব্যবহার করতে পারে। আপনি এটি %1$s-এ তৈরি করেন, এবং যেকোনো সময় সেখানে মুছে ফেলতে পারেন।</string>
     <string name="connect_v2_limited">সীমিত</string>
@@ -1453,7 +1456,9 @@
     </plurals>
     <string name="connect_v2_new_taf">একটি নতুন taf</string>
     <string name="connect_v2_not_confirmed">এখনো নিশ্চিত হয়নি</string>
+    <string name="connect_v2_not_finished">শেষ হয়নি</string>
     <string name="connect_v2_other_ways">অন্য উপায়</string>
+    <string name="connect_v2_pair_another_chrome">আরেকটি Chrome যুক্ত করুন</string>
     <string name="connect_v2_pair_on_phone">আপনার ফোনে জোড়া লাগান</string>
     <string name="connect_v2_pair_path">আপনার ফোনে tafs › অ্যাপ সংযুক্ত করুন › একটি Chrome জোড়া লাগান</string>
     <string name="connect_v2_paired_on">%1$s-এ জোড়া লাগানো</string>
@@ -1461,12 +1466,21 @@
     <string name="connect_v2_pay_sites_hint">প্রতি লাইনে একটি সাইট। খালি রাখলে এটি পেমেন্ট করতে পারবে না।</string>
     <string name="connect_v2_pick">একটি সংযোগ বেছে নিন, তার সাইট ও taf দেখতে।</string>
     <string name="connect_v2_pick_taf">taf বেছে নিন, তারপর সাইন ইন করুন।</string>
+    <string name="connect_v2_remove">সরান</string>
     <string name="connect_v2_removed">অ্যাক্সেস সরানো হয়েছে</string>
     <string name="connect_v2_save_key">কী সংরক্ষণ করুন</string>
     <string name="connect_v2_sign_in_to">%1$s-এ সাইন ইন করুন</string>
+    <string name="connect_v2_signed_out">সাইন আউট হয়েছে</string>
+    <string name="connect_v2_since">%1$s থেকে</string>
     <string name="connect_v2_site_access">সাইটে প্রবেশাধিকার</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$sটি সাইট</item>
+        <item quantity="other">%1$sটি সাইট</item>
+    </plurals>
+    <string name="connect_v2_sites">সাইট</string>
     <string name="connect_v2_sites_hint">প্রতি লাইনে একটি সাইট। একটি সাইটে তার সাবডোমেইনও থাকে; *.example.com-ও চলে।</string>
     <string name="connect_v2_sites_pending">আপনি নতুন তালিকা অনুমোদন না করা পর্যন্ত %1$s তার পুরোনো তালিকা রাখে।</string>
+    <string name="connect_v2_unfinished_for">%1$s-এর জন্য</string>
     <string name="connect_v2_unpair_chrome">এই Chrome-এর জোড়া ছাড়ান</string>
     <string name="connect_v2_use_it">ব্যবহার করুন</string>
     <string name="connect_v2_use_key">একটি কী ব্যবহার করুন</string>

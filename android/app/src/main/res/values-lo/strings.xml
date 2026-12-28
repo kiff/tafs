@@ -1386,6 +1386,7 @@
     <string name="connect_v2_browsers">ໂປຣແກຣມທ່ອງເວັບ</string>
     <string name="connect_v2_browsers_subtitle">ບ່ອນທີ່ taf ຂອງທ່ານທ່ອງເວັບ.</string>
     <string name="connect_v2_checking">ກຳລັງກວດວ່າສິດເຂົ້າເຖິງຖືກລຶບແລ້ວບໍ່…</string>
+    <string name="connect_v2_chrome_card_line">taf ແຕ່ລະອັນເປີດສະເພາະເວັບໄຊທີ່ການເຊື່ອມຕໍ່ຂອງມັນລະບຸ ແລະເຮັດສິ່ງທີ່ Card ຂອງມັນອະນຸຍາດ.</string>
     <string name="connect_v2_cloud_browser">ໂປຣແກຣມທ່ອງເວັບຄລາວ</string>
     <string name="connect_v2_cloud_browser_body">ເປີດເວັບໄຊໃຫ້ taf</string>
     <string name="connect_v2_connect_for_another">ເຊື່ອມຕໍ່ %1$s ສຳລັບ taf ອື່ນ</string>
@@ -1398,6 +1399,8 @@
     <string name="connect_v2_full_chrome_no">Chrome ຂອງທ່ານໃຊ້ລາຍການເວັບໄຊ. ການເຂົ້າເຖິງເຕັມທີ່ມີສະເພາະໂປຣແກຣມທ່ອງເວັບຄລາວ.</string>
     <string name="connect_v2_full_pays">ມັນຈ່າຍເງິນສະເພາະເວັບໄຊທີ່ທ່ານລະບຸ.</string>
     <string name="connect_v2_full_private_no">ການເຂົ້າເຖິງເຕັມທີ່ມີສະເພາະ taf ທີ່ບໍ່ອ່ານອີເມວ, ໄຟລ໌, ທະນາຄານ ຫຼື ແອັບອື່ນຂອງທ່ານ.</string>
+    <string name="connect_v2_go_on">ສືບຕໍ່</string>
+    <string name="connect_v2_its_tafs">taf ຂອງມັນ</string>
     <string name="connect_v2_key">ກຸນແຈ</string>
     <string name="connect_v2_key_kept">tafs ເກັບກຸນແຈຂອງທ່ານແບບເຂົ້າລະຫັດ. ມີແຕ່ taf ທີ່ໃຊ້ການເຊື່ອມຕໍ່ນີ້ເທົ່ານັ້ນທີ່ໃຊ້ມັນໄດ້. ທ່ານສ້າງມັນຢູ່ %1$s ແລະ ລຶບມັນຢູ່ທີ່ນັ້ນໄດ້ທຸກເວລາ.</string>
     <string name="connect_v2_limited">ຈຳກັດ</string>
@@ -1406,7 +1409,9 @@
     </plurals>
     <string name="connect_v2_new_taf">taf ໃໝ່</string>
     <string name="connect_v2_not_confirmed">ຍັງບໍ່ທັນຢືນຢັນ</string>
+    <string name="connect_v2_not_finished">ຍັງບໍ່ສຳເລັດ</string>
     <string name="connect_v2_other_ways">ວິທີອື່ນ</string>
+    <string name="connect_v2_pair_another_chrome">ຈັບຄູ່ Chrome ອື່ນ</string>
     <string name="connect_v2_pair_on_phone">ຈັບຄູ່ຢູ່ໂທລະສັບຂອງທ່ານ</string>
     <string name="connect_v2_pair_path">tafs ຢູ່ໂທລະສັບຂອງທ່ານ › ເຊື່ອມຕໍ່ແອັບ › ຈັບຄູ່ Chrome</string>
     <string name="connect_v2_paired_on">ຈັບຄູ່ເມື່ອ %1$s</string>
@@ -1414,12 +1419,20 @@
     <string name="connect_v2_pay_sites_hint">ໜຶ່ງເວັບໄຊຕໍ່ແຖວ. ປ່ອຍຫວ່າງໄວ້ ແລ້ວມັນຈະຈ່າຍເງິນບໍ່ໄດ້.</string>
     <string name="connect_v2_pick">ເລືອກການເຊື່ອມຕໍ່ ເພື່ອເບິ່ງເວັບໄຊ ແລະ taf ຂອງມັນ.</string>
     <string name="connect_v2_pick_taf">ເລືອກ taf ແລ້ວເຂົ້າສູ່ລະບົບ.</string>
+    <string name="connect_v2_remove">ເອົາອອກ</string>
     <string name="connect_v2_removed">ລຶບສິດເຂົ້າເຖິງແລ້ວ</string>
     <string name="connect_v2_save_key">ບັນທຶກກຸນແຈ</string>
     <string name="connect_v2_sign_in_to">ເຂົ້າສູ່ລະບົບ %1$s</string>
+    <string name="connect_v2_signed_out">ອອກຈາກລະບົບແລ້ວ</string>
+    <string name="connect_v2_since">ຕັ້ງແຕ່ %1$s</string>
     <string name="connect_v2_site_access">ການເຂົ້າເຖິງເວັບໄຊ</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="other">%1$s ເວັບໄຊ</item>
+    </plurals>
+    <string name="connect_v2_sites">ເວັບໄຊ</string>
     <string name="connect_v2_sites_hint">ໜຶ່ງເວັບໄຊຕໍ່ແຖວ. ເວັບໄຊລວມໂດເມນຍ່ອຍຂອງມັນ; *.example.com ກໍໃຊ້ໄດ້.</string>
     <string name="connect_v2_sites_pending">%1$s ຮັກສາລາຍການເກົ່າໄວ້ ຈົນກວ່າທ່ານຈະອະນຸມັດລາຍການໃໝ່.</string>
+    <string name="connect_v2_unfinished_for">ສຳລັບ %1$s</string>
     <string name="connect_v2_unpair_chrome">ເຊົາຈັບຄູ່ Chrome ນີ້</string>
     <string name="connect_v2_use_it">ໃຊ້</string>
     <string name="connect_v2_use_key">ໃຊ້ກຸນແຈ</string>

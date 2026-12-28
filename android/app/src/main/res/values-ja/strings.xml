@@ -1386,6 +1386,7 @@
     <string name="connect_v2_browsers">ブラウザ</string>
     <string name="connect_v2_browsers_subtitle">tafがブラウズする場所。</string>
     <string name="connect_v2_checking">アクセスが削除されたか確認しています…</string>
+    <string name="connect_v2_chrome_card_line">各tafは接続に記載されたサイトだけを開き、Cardで許可されたことだけを行います。</string>
     <string name="connect_v2_cloud_browser">クラウドブラウザ</string>
     <string name="connect_v2_cloud_browser_body">tafのためにサイトを開きます</string>
     <string name="connect_v2_connect_for_another">別のtaf用に%1$sを接続</string>
@@ -1398,6 +1399,8 @@
     <string name="connect_v2_full_chrome_no">お使いのChromeはサイトリストを使います。フルアクセスはクラウドブラウザ専用です。</string>
     <string name="connect_v2_full_pays">支払いはリストにあるサイトでのみ行います。</string>
     <string name="connect_v2_full_private_no">フルアクセスは、メール、ファイル、銀行、その他のアプリを読まないtafに限られます。</string>
+    <string name="connect_v2_go_on">続ける</string>
+    <string name="connect_v2_its_tafs">この接続のtaf</string>
     <string name="connect_v2_key">キー</string>
     <string name="connect_v2_key_kept">tafsはキーを暗号化して保管します。この接続を使うtafだけがキーを使えます。キーは%1$sで作成し、いつでもそこで削除できます。</string>
     <string name="connect_v2_limited">制限あり</string>
@@ -1406,7 +1409,9 @@
     </plurals>
     <string name="connect_v2_new_taf">新しいtaf</string>
     <string name="connect_v2_not_confirmed">まだ確認できていません</string>
+    <string name="connect_v2_not_finished">未完了</string>
     <string name="connect_v2_other_ways">その他の方法</string>
+    <string name="connect_v2_pair_another_chrome">別のChromeをペアリング</string>
     <string name="connect_v2_pair_on_phone">スマートフォンでペアリング</string>
     <string name="connect_v2_pair_path">スマートフォンのtafs › アプリを接続 › Chromeをペアリング</string>
     <string name="connect_v2_paired_on">%1$sにペアリング</string>
@@ -1414,12 +1419,20 @@
     <string name="connect_v2_pay_sites_hint">1行に1サイト。空欄のままだと支払いできません。</string>
     <string name="connect_v2_pick">接続を選ぶと、そのサイトとtafが表示されます。</string>
     <string name="connect_v2_pick_taf">tafを選んでから、サインインしてください。</string>
+    <string name="connect_v2_remove">削除</string>
     <string name="connect_v2_removed">アクセスを削除しました</string>
     <string name="connect_v2_save_key">キーを保存</string>
     <string name="connect_v2_sign_in_to">%1$sにサインイン</string>
+    <string name="connect_v2_signed_out">サインアウト済み</string>
+    <string name="connect_v2_since">%1$sから</string>
     <string name="connect_v2_site_access">サイトへのアクセス</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="other">%1$s件のサイト</item>
+    </plurals>
+    <string name="connect_v2_sites">サイト</string>
     <string name="connect_v2_sites_hint">1行に1サイト。サイトにはサブドメインも含まれます。*.example.comも使えます。</string>
     <string name="connect_v2_sites_pending">新しいリストを承認するまで、%1$sは以前のリストを使います。</string>
+    <string name="connect_v2_unfinished_for">%1$s用</string>
     <string name="connect_v2_unpair_chrome">このChromeのペアリングを解除</string>
     <string name="connect_v2_use_it">使う</string>
     <string name="connect_v2_use_key">キーを使う</string>

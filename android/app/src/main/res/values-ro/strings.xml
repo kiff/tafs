@@ -1478,6 +1478,7 @@
     <string name="connect_v2_browsers">Browsere</string>
     <string name="connect_v2_browsers_subtitle">Unde navighează tafurile dumneavoastră.</string>
     <string name="connect_v2_checking">Se verifică dacă accesul a fost eliminat…</string>
+    <string name="connect_v2_chrome_card_line">Fiecare taf deschide doar site-urile pe care le enumeră conexiunea sa și face ce îi permite Cardul său.</string>
     <string name="connect_v2_cloud_browser">Browser în cloud</string>
     <string name="connect_v2_cloud_browser_body">Deschide site-uri pentru un taf</string>
     <string name="connect_v2_connect_for_another">Conectați %1$s pentru alt taf</string>
@@ -1490,6 +1491,8 @@
     <string name="connect_v2_full_chrome_no">Chrome-ul dumneavoastră folosește o listă de site-uri. Accesul complet este doar pentru browserul în cloud.</string>
     <string name="connect_v2_full_pays">Plătește doar pe site-urile pe care le indicați.</string>
     <string name="connect_v2_full_private_no">Accesul complet este doar pentru un taf care nu vă citește e-mailul, fișierele, banca sau alte aplicații.</string>
+    <string name="connect_v2_go_on">Continuați</string>
+    <string name="connect_v2_its_tafs">Tafurile sale</string>
     <string name="connect_v2_key">Cheie</string>
     <string name="connect_v2_key_kept">tafs vă păstrează cheia criptată. Doar tafurile care folosesc această conexiune o pot folosi. O creați în %1$s și o puteți șterge acolo oricând.</string>
     <string name="connect_v2_limited">Limitat</string>
@@ -1500,7 +1503,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Un taf nou</string>
     <string name="connect_v2_not_confirmed">Încă neconfirmat</string>
+    <string name="connect_v2_not_finished">Neterminat</string>
     <string name="connect_v2_other_ways">Alte moduri</string>
+    <string name="connect_v2_pair_another_chrome">Asociați alt Chrome</string>
     <string name="connect_v2_pair_on_phone">Asociați pe telefon</string>
     <string name="connect_v2_pair_path">tafs pe telefon › Conectați aplicații › Asociați un Chrome</string>
     <string name="connect_v2_paired_on">Asociat pe %1$s</string>
@@ -1508,12 +1513,22 @@
     <string name="connect_v2_pay_sites_hint">Un site pe rând. Lăsați gol și nu va putea plăti.</string>
     <string name="connect_v2_pick">Alegeți o conexiune pentru a vedea site-urile și tafurile ei.</string>
     <string name="connect_v2_pick_taf">Alegeți taful, apoi conectați-vă.</string>
+    <string name="connect_v2_remove">Eliminați</string>
     <string name="connect_v2_removed">Acces eliminat</string>
     <string name="connect_v2_save_key">Salvați cheia</string>
     <string name="connect_v2_sign_in_to">Conectați-vă la %1$s</string>
+    <string name="connect_v2_signed_out">Deconectat</string>
+    <string name="connect_v2_since">din %1$s</string>
     <string name="connect_v2_site_access">Acces la site-uri</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s site</item>
+        <item quantity="few">%1$s site-uri</item>
+        <item quantity="other">%1$s de site-uri</item>
+    </plurals>
+    <string name="connect_v2_sites">Site-uri</string>
     <string name="connect_v2_sites_hint">Un site pe rând. Un site include subdomeniile sale; merge și *.example.com.</string>
     <string name="connect_v2_sites_pending">%1$s își păstrează lista veche până aprobați lista nouă.</string>
+    <string name="connect_v2_unfinished_for">Pentru %1$s</string>
     <string name="connect_v2_unpair_chrome">Disociați acest Chrome</string>
     <string name="connect_v2_use_it">Folosiți-l</string>
     <string name="connect_v2_use_key">Folosiți o cheie</string>

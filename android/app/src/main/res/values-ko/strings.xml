@@ -1386,6 +1386,7 @@
     <string name="connect_v2_browsers">브라우저</string>
     <string name="connect_v2_browsers_subtitle">taf가 탐색하는 곳.</string>
     <string name="connect_v2_checking">액세스가 삭제되었는지 확인하는 중…</string>
+    <string name="connect_v2_chrome_card_line">각 taf는 연결에 나열된 사이트만 열고, Card가 허용하는 일만 합니다.</string>
     <string name="connect_v2_cloud_browser">클라우드 브라우저</string>
     <string name="connect_v2_cloud_browser_body">taf를 위해 사이트를 엽니다</string>
     <string name="connect_v2_connect_for_another">다른 taf용으로 %1$s 연결</string>
@@ -1398,6 +1399,8 @@
     <string name="connect_v2_full_chrome_no">사용 중인 Chrome은 사이트 목록을 사용합니다. 전체 접근은 클라우드 브라우저 전용입니다.</string>
     <string name="connect_v2_full_pays">목록에 있는 사이트에서만 결제합니다.</string>
     <string name="connect_v2_full_private_no">전체 접근은 메일, 파일, 은행 또는 다른 앱을 읽지 않는 taf에만 허용됩니다.</string>
+    <string name="connect_v2_go_on">계속</string>
+    <string name="connect_v2_its_tafs">이 연결의 taf</string>
     <string name="connect_v2_key">키</string>
     <string name="connect_v2_key_kept">tafs는 키를 암호화해 보관합니다. 이 연결을 사용하는 taf만 키를 사용할 수 있습니다. 키는 %1$s에서 만들며, 언제든지 그곳에서 삭제할 수 있습니다.</string>
     <string name="connect_v2_limited">제한</string>
@@ -1406,7 +1409,9 @@
     </plurals>
     <string name="connect_v2_new_taf">새 taf</string>
     <string name="connect_v2_not_confirmed">아직 확인되지 않음</string>
+    <string name="connect_v2_not_finished">완료되지 않음</string>
     <string name="connect_v2_other_ways">다른 방법</string>
+    <string name="connect_v2_pair_another_chrome">다른 Chrome 페어링</string>
     <string name="connect_v2_pair_on_phone">휴대폰에서 페어링</string>
     <string name="connect_v2_pair_path">휴대폰의 tafs › 앱 연결 › Chrome 페어링</string>
     <string name="connect_v2_paired_on">%1$s에 페어링됨</string>
@@ -1414,12 +1419,20 @@
     <string name="connect_v2_pay_sites_hint">한 줄에 사이트 하나. 비워 두면 결제할 수 없습니다.</string>
     <string name="connect_v2_pick">연결을 선택하면 해당 사이트와 taf가 표시됩니다.</string>
     <string name="connect_v2_pick_taf">taf를 선택한 다음 로그인하세요.</string>
+    <string name="connect_v2_remove">삭제</string>
     <string name="connect_v2_removed">액세스가 삭제되었습니다</string>
     <string name="connect_v2_save_key">키 저장</string>
     <string name="connect_v2_sign_in_to">%1$s에 로그인</string>
+    <string name="connect_v2_signed_out">로그아웃됨</string>
+    <string name="connect_v2_since">%1$s부터</string>
     <string name="connect_v2_site_access">사이트 접근</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="other">사이트 %1$s개</item>
+    </plurals>
+    <string name="connect_v2_sites">사이트</string>
     <string name="connect_v2_sites_hint">한 줄에 사이트 하나. 사이트에는 하위 도메인이 포함되며, *.example.com도 됩니다.</string>
     <string name="connect_v2_sites_pending">새 목록을 승인할 때까지 %1$s는 이전 목록을 유지합니다.</string>
+    <string name="connect_v2_unfinished_for">%1$s용</string>
     <string name="connect_v2_unpair_chrome">이 Chrome 페어링 해제</string>
     <string name="connect_v2_use_it">사용</string>
     <string name="connect_v2_use_key">키 사용</string>

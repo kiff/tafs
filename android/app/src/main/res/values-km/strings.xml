@@ -1386,6 +1386,7 @@
     <string name="connect_v2_browsers">កម្មវិធីរុករក</string>
     <string name="connect_v2_browsers_subtitle">កន្លែងដែល taf របស់អ្នករុករក។</string>
     <string name="connect_v2_checking">កំពុងពិនិត្យថាតើសិទ្ធិចូលប្រើត្រូវបានដកហើយឬនៅ…</string>
+    <string name="connect_v2_chrome_card_line">taf នីមួយៗបើកតែគេហទំព័រដែលការតភ្ជាប់របស់វារាយ ហើយធ្វើតែអ្វីដែល Card របស់វាអនុញ្ញាត។</string>
     <string name="connect_v2_cloud_browser">កម្មវិធីរុករកលើពពក</string>
     <string name="connect_v2_cloud_browser_body">បើកគេហទំព័រសម្រាប់ taf</string>
     <string name="connect_v2_connect_for_another">ភ្ជាប់ %1$s សម្រាប់ taf ផ្សេងទៀត</string>
@@ -1398,6 +1399,8 @@
     <string name="connect_v2_full_chrome_no">Chrome របស់អ្នកប្រើបញ្ជីគេហទំព័រ។ ការចូលប្រើពេញលេញគឺសម្រាប់តែកម្មវិធីរុករកលើពពកប៉ុណ្ណោះ។</string>
     <string name="connect_v2_full_pays">វាទូទាត់តែលើគេហទំព័រដែលអ្នករាយប៉ុណ្ណោះ។</string>
     <string name="connect_v2_full_private_no">ការចូលប្រើពេញលេញគឺសម្រាប់តែ taf ដែលមិនអានសំបុត្រ ឯកសារ ធនាគារ ឬកម្មវិធីផ្សេងទៀតរបស់អ្នក។</string>
+    <string name="connect_v2_go_on">បន្ត</string>
+    <string name="connect_v2_its_tafs">taf របស់វា</string>
     <string name="connect_v2_key">កូនសោ</string>
     <string name="connect_v2_key_kept">tafs រក្សាកូនសោរបស់អ្នកជាទម្រង់អ៊ិនគ្រីប។ មានតែ taf ដែលប្រើការតភ្ជាប់នេះប៉ុណ្ណោះដែលអាចប្រើវាបាន។ អ្នកបង្កើតវានៅលើ %1$s ហើយអាចលុបវានៅទីនោះបានគ្រប់ពេល។</string>
     <string name="connect_v2_limited">មានកំណត់</string>
@@ -1406,7 +1409,9 @@
     </plurals>
     <string name="connect_v2_new_taf">taf ថ្មី</string>
     <string name="connect_v2_not_confirmed">មិនទាន់បានបញ្ជាក់នៅឡើយ</string>
+    <string name="connect_v2_not_finished">មិនទាន់ចប់</string>
     <string name="connect_v2_other_ways">វិធីផ្សេងទៀត</string>
+    <string name="connect_v2_pair_another_chrome">ផ្គូផ្គង Chrome ផ្សេងទៀត</string>
     <string name="connect_v2_pair_on_phone">ផ្គូផ្គងនៅលើទូរសព្ទរបស់អ្នក</string>
     <string name="connect_v2_pair_path">tafs នៅលើទូរសព្ទរបស់អ្នក › ភ្ជាប់កម្មវិធី › ផ្គូផ្គង Chrome</string>
     <string name="connect_v2_paired_on">បានផ្គូផ្គង %1$s</string>
@@ -1414,12 +1419,20 @@
     <string name="connect_v2_pay_sites_hint">គេហទំព័រមួយក្នុងមួយបន្ទាត់។ ទុកទទេ វានឹងមិនអាចទូទាត់បានទេ។</string>
     <string name="connect_v2_pick">ជ្រើសរើសការតភ្ជាប់មួយ ដើម្បីមើលគេហទំព័រ និង taf របស់វា។</string>
     <string name="connect_v2_pick_taf">ជ្រើស taf រួចចូល។</string>
+    <string name="connect_v2_remove">ដកចេញ</string>
     <string name="connect_v2_removed">បានដកសិទ្ធិចូលប្រើហើយ</string>
     <string name="connect_v2_save_key">រក្សាទុកកូនសោ</string>
     <string name="connect_v2_sign_in_to">ចូល %1$s</string>
+    <string name="connect_v2_signed_out">បានចាកចេញ</string>
+    <string name="connect_v2_since">តាំងពី %1$s</string>
     <string name="connect_v2_site_access">ការចូលប្រើគេហទំព័រ</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="other">គេហទំព័រ %1$s</item>
+    </plurals>
+    <string name="connect_v2_sites">គេហទំព័រ</string>
     <string name="connect_v2_sites_hint">គេហទំព័រមួយក្នុងមួយបន្ទាត់។ គេហទំព័ររួមបញ្ចូលដែនរងរបស់វា; *.example.com ក៏ប្រើបានដែរ។</string>
     <string name="connect_v2_sites_pending">%1$s រក្សាបញ្ជីចាស់របស់វារហូតដល់អ្នកអនុម័តបញ្ជីថ្មី។</string>
+    <string name="connect_v2_unfinished_for">សម្រាប់ %1$s</string>
     <string name="connect_v2_unpair_chrome">ឈប់ផ្គូផ្គង Chrome នេះ</string>
     <string name="connect_v2_use_it">ប្រើ</string>
     <string name="connect_v2_use_key">ប្រើកូនសោ</string>

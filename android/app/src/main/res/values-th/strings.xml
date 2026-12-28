@@ -1386,6 +1386,7 @@
     <string name="connect_v2_browsers">เบราว์เซอร์</string>
     <string name="connect_v2_browsers_subtitle">ที่ที่ taf ของคุณท่องเว็บ</string>
     <string name="connect_v2_checking">กำลังตรวจสอบว่านำสิทธิ์เข้าถึงออกแล้วหรือไม่…</string>
+    <string name="connect_v2_chrome_card_line">taf แต่ละตัวเปิดเฉพาะเว็บไซต์ที่การเชื่อมต่อระบุ และทำเฉพาะสิ่งที่ Card อนุญาต</string>
     <string name="connect_v2_cloud_browser">เบราว์เซอร์บนคลาวด์</string>
     <string name="connect_v2_cloud_browser_body">เปิดเว็บไซต์ให้ taf</string>
     <string name="connect_v2_connect_for_another">เชื่อมต่อ %1$s สำหรับ taf อื่น</string>
@@ -1398,6 +1399,8 @@
     <string name="connect_v2_full_chrome_no">Chrome ของคุณใช้รายการเว็บไซต์ การเข้าถึงเต็มรูปแบบมีเฉพาะเบราว์เซอร์บนคลาวด์</string>
     <string name="connect_v2_full_pays">ชำระเงินเฉพาะในเว็บไซต์ที่คุณระบุ</string>
     <string name="connect_v2_full_private_no">การเข้าถึงเต็มรูปแบบมีเฉพาะ taf ที่ไม่อ่านอีเมล ไฟล์ ธนาคาร หรือแอปอื่นของคุณ</string>
+    <string name="connect_v2_go_on">ทำต่อ</string>
+    <string name="connect_v2_its_tafs">taf ของการเชื่อมต่อนี้</string>
     <string name="connect_v2_key">กุญแจ</string>
     <string name="connect_v2_key_kept">tafs เก็บกุญแจของคุณแบบเข้ารหัส เฉพาะ taf ที่ใช้การเชื่อมต่อนี้เท่านั้นที่ใช้ได้ คุณสร้างกุญแจใน %1$s และลบได้ที่นั่นทุกเมื่อ</string>
     <string name="connect_v2_limited">จำกัด</string>
@@ -1406,7 +1409,9 @@
     </plurals>
     <string name="connect_v2_new_taf">taf ใหม่</string>
     <string name="connect_v2_not_confirmed">ยังไม่ได้รับการยืนยัน</string>
+    <string name="connect_v2_not_finished">ยังไม่เสร็จ</string>
     <string name="connect_v2_other_ways">วิธีอื่น</string>
+    <string name="connect_v2_pair_another_chrome">จับคู่ Chrome อีกเครื่อง</string>
     <string name="connect_v2_pair_on_phone">จับคู่บนโทรศัพท์ของคุณ</string>
     <string name="connect_v2_pair_path">tafs บนโทรศัพท์ของคุณ › เชื่อมต่อแอป › จับคู่ Chrome</string>
     <string name="connect_v2_paired_on">จับคู่เมื่อ %1$s</string>
@@ -1414,12 +1419,20 @@
     <string name="connect_v2_pay_sites_hint">หนึ่งเว็บไซต์ต่อบรรทัด เว้นว่างไว้แล้วจะชำระเงินไม่ได้</string>
     <string name="connect_v2_pick">เลือกการเชื่อมต่อเพื่อดูเว็บไซต์และ taf ของการเชื่อมต่อนั้น</string>
     <string name="connect_v2_pick_taf">เลือก taf แล้วเข้าสู่ระบบ</string>
+    <string name="connect_v2_remove">นำออก</string>
     <string name="connect_v2_removed">นำสิทธิ์เข้าถึงออกแล้ว</string>
     <string name="connect_v2_save_key">บันทึกกุญแจ</string>
     <string name="connect_v2_sign_in_to">เข้าสู่ระบบ %1$s</string>
+    <string name="connect_v2_signed_out">ออกจากระบบแล้ว</string>
+    <string name="connect_v2_since">ตั้งแต่ %1$s</string>
     <string name="connect_v2_site_access">การเข้าถึงเว็บไซต์</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="other">%1$s เว็บไซต์</item>
+    </plurals>
+    <string name="connect_v2_sites">เว็บไซต์</string>
     <string name="connect_v2_sites_hint">หนึ่งเว็บไซต์ต่อบรรทัด เว็บไซต์รวมโดเมนย่อยด้วย ใช้ *.example.com ก็ได้</string>
     <string name="connect_v2_sites_pending">%1$s ใช้รายการเดิมจนกว่าคุณจะอนุมัติรายการใหม่</string>
+    <string name="connect_v2_unfinished_for">สำหรับ %1$s</string>
     <string name="connect_v2_unpair_chrome">ยกเลิกการจับคู่ Chrome นี้</string>
     <string name="connect_v2_use_it">ใช้</string>
     <string name="connect_v2_use_key">ใช้กุญแจ</string>

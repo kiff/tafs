@@ -1386,6 +1386,7 @@
     <string name="connect_v2_browsers">瀏覽器</string>
     <string name="connect_v2_browsers_subtitle">您的 taf 瀏覽的地方。</string>
     <string name="connect_v2_checking">正在確認存取權是否已移除…</string>
+    <string name="connect_v2_chrome_card_line">每個 taf 只開啟其連線列出的網站，並只做其 Card 允許的事。</string>
     <string name="connect_v2_cloud_browser">雲端瀏覽器</string>
     <string name="connect_v2_cloud_browser_body">為 taf 開啟網站</string>
     <string name="connect_v2_connect_for_another">為另一個 taf 連接 %1$s</string>
@@ -1398,6 +1399,8 @@
     <string name="connect_v2_full_chrome_no">您的 Chrome 使用網站清單。完整存取權僅適用於雲端瀏覽器。</string>
     <string name="connect_v2_full_pays">它只會在您列出的網站上付款。</string>
     <string name="connect_v2_full_private_no">完整存取權僅適用於不讀取您的郵件、檔案、銀行或其他 App 的 taf。</string>
+    <string name="connect_v2_go_on">繼續</string>
+    <string name="connect_v2_its_tafs">它的 taf</string>
     <string name="connect_v2_key">金鑰</string>
     <string name="connect_v2_key_kept">tafs 會將您的金鑰加密保管。只有使用此連線的 taf 能使用它。您在 %1$s 建立金鑰，也可以隨時在那裡刪除。</string>
     <string name="connect_v2_limited">有限</string>
@@ -1406,7 +1409,9 @@
     </plurals>
     <string name="connect_v2_new_taf">新的 taf</string>
     <string name="connect_v2_not_confirmed">尚未確認</string>
+    <string name="connect_v2_not_finished">未完成</string>
     <string name="connect_v2_other_ways">其他方式</string>
+    <string name="connect_v2_pair_another_chrome">配對另一個 Chrome</string>
     <string name="connect_v2_pair_on_phone">在手機上配對</string>
     <string name="connect_v2_pair_path">手機上的 tafs › 連接 App › 配對 Chrome</string>
     <string name="connect_v2_paired_on">配對於 %1$s</string>
@@ -1414,12 +1419,20 @@
     <string name="connect_v2_pay_sites_hint">每行一個網站。留空則無法付款。</string>
     <string name="connect_v2_pick">選擇一個連線，即可查看它的網站和 taf。</string>
     <string name="connect_v2_pick_taf">選擇 taf，再登入。</string>
+    <string name="connect_v2_remove">移除</string>
     <string name="connect_v2_removed">已移除存取權</string>
     <string name="connect_v2_save_key">儲存金鑰</string>
     <string name="connect_v2_sign_in_to">登入 %1$s</string>
+    <string name="connect_v2_signed_out">已登出</string>
+    <string name="connect_v2_since">自 %1$s 起</string>
     <string name="connect_v2_site_access">網站存取權</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="other">%1$s 個網站</item>
+    </plurals>
+    <string name="connect_v2_sites">網站</string>
     <string name="connect_v2_sites_hint">每行一個網站。網站包含其子網域；*.example.com 也可以。</string>
     <string name="connect_v2_sites_pending">在您核准新清單前，%1$s 會沿用舊清單。</string>
+    <string name="connect_v2_unfinished_for">用於 %1$s</string>
     <string name="connect_v2_unpair_chrome">取消配對此 Chrome</string>
     <string name="connect_v2_use_it">使用</string>
     <string name="connect_v2_use_key">使用金鑰</string>

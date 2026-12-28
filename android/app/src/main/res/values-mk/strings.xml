@@ -1432,6 +1432,7 @@
     <string name="connect_v2_browsers">Прелистувачи</string>
     <string name="connect_v2_browsers_subtitle">Каде прелистуваат твоите tafs.</string>
     <string name="connect_v2_checking">Се проверува дали пристапот е отстранет…</string>
+    <string name="connect_v2_chrome_card_line">Секој taf ги отвора само сајтовите што ги наведува неговата врска и го прави она што го дозволува неговиот Card.</string>
     <string name="connect_v2_cloud_browser">Прелистувач во облак</string>
     <string name="connect_v2_cloud_browser_body">Отвора страници за taf</string>
     <string name="connect_v2_connect_for_another">Поврзи %1$s за друг taf</string>
@@ -1444,6 +1445,8 @@
     <string name="connect_v2_full_chrome_no">Твојот Chrome користи список на страници. Целосниот пристап е само за прелистувачот во облак.</string>
     <string name="connect_v2_full_pays">Плаќа само на страниците што ги наведуваш.</string>
     <string name="connect_v2_full_private_no">Целосниот пристап е само за taf што не ја чита твојата пошта, датотеки, банка или други апликации.</string>
+    <string name="connect_v2_go_on">Продолжи</string>
+    <string name="connect_v2_its_tafs">Неговите tafs</string>
     <string name="connect_v2_key">Клуч</string>
     <string name="connect_v2_key_kept">tafs го чува твојот клуч шифриран. Само tafs што ја користат оваа врска можат да го користат. Го креираш на %1$s и таму можеш да го избришеш во секое време.</string>
     <string name="connect_v2_limited">Ограничен</string>
@@ -1453,7 +1456,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Нов taf</string>
     <string name="connect_v2_not_confirmed">Сè уште не е потврдено</string>
+    <string name="connect_v2_not_finished">Недовршено</string>
     <string name="connect_v2_other_ways">Други начини</string>
+    <string name="connect_v2_pair_another_chrome">Спари уште еден Chrome</string>
     <string name="connect_v2_pair_on_phone">Спари на телефонот</string>
     <string name="connect_v2_pair_path">tafs на телефонот › Поврзи апликации › Спари Chrome</string>
     <string name="connect_v2_paired_on">Спарено на %1$s</string>
@@ -1461,12 +1466,21 @@
     <string name="connect_v2_pay_sites_hint">Една страница по ред. Остави празно и нема да може да плаќа.</string>
     <string name="connect_v2_pick">Избери врска за да ги видиш нејзините сајтови и tafs.</string>
     <string name="connect_v2_pick_taf">Избери го taf-от, па најави се.</string>
+    <string name="connect_v2_remove">Отстрани</string>
     <string name="connect_v2_removed">Пристапот е отстранет</string>
     <string name="connect_v2_save_key">Зачувај клуч</string>
     <string name="connect_v2_sign_in_to">Најави се на %1$s</string>
+    <string name="connect_v2_signed_out">Одјавен</string>
+    <string name="connect_v2_since">од %1$s</string>
     <string name="connect_v2_site_access">Пристап до страници</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s сајт</item>
+        <item quantity="other">%1$s сајтови</item>
+    </plurals>
+    <string name="connect_v2_sites">Сајтови</string>
     <string name="connect_v2_sites_hint">Една страница по ред. Страницата ги вклучува своите поддомени; работи и *.example.com.</string>
     <string name="connect_v2_sites_pending">%1$s го задржува стариот список додека не го одобриш новиот.</string>
+    <string name="connect_v2_unfinished_for">За %1$s</string>
     <string name="connect_v2_unpair_chrome">Раздвои го овој Chrome</string>
     <string name="connect_v2_use_it">Користи го</string>
     <string name="connect_v2_use_key">Користи клуч</string>

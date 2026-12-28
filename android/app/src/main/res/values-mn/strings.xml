@@ -1432,6 +1432,7 @@
     <string name="connect_v2_browsers">Хөтчүүд</string>
     <string name="connect_v2_browsers_subtitle">Таны taf-ууд хаана хөтөчилдөг.</string>
     <string name="connect_v2_checking">Хандалт хасагдсан эсэхийг шалгаж байна…</string>
+    <string name="connect_v2_chrome_card_line">Taf бүр зөвхөн холболтод нь заасан сайтуудыг нээж, Card-ынх нь зөвшөөрснийг л хийнэ.</string>
     <string name="connect_v2_cloud_browser">Үүлэн хөтөч</string>
     <string name="connect_v2_cloud_browser_body">taf-д зориулж сайт нээдэг</string>
     <string name="connect_v2_connect_for_another">%1$s-ийг өөр taf-д холбох</string>
@@ -1444,6 +1445,8 @@
     <string name="connect_v2_full_chrome_no">Таны Chrome сайтын жагсаалт ашигладаг. Бүрэн хандалт зөвхөн үүлэн хөтөчид зориулагдсан.</string>
     <string name="connect_v2_full_pays">Зөвхөн таны жагсаасан сайтуудад төлбөр хийнэ.</string>
     <string name="connect_v2_full_private_no">Бүрэн хандалт зөвхөн таны мэйл, файл, банк, бусад аппыг уншдаггүй taf-д зориулагдсан.</string>
+    <string name="connect_v2_go_on">Үргэлжлүүлэх</string>
+    <string name="connect_v2_its_tafs">Түүний taf-ууд</string>
     <string name="connect_v2_key">Түлхүүр</string>
     <string name="connect_v2_key_kept">tafs таны түлхүүрийг шифрлэн хадгална. Үүнийг зөвхөн энэ холболтыг ашигладаг taf-ууд ашиглаж чадна. Та үүнийг %1$s дээр үүсгэдэг бөгөөд тэндээ хүссэн үедээ устгаж болно.</string>
     <string name="connect_v2_limited">Хязгаарлагдмал</string>
@@ -1453,7 +1456,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Шинэ taf</string>
     <string name="connect_v2_not_confirmed">Хараахан баталгаажаагүй</string>
+    <string name="connect_v2_not_finished">Дуусаагүй</string>
     <string name="connect_v2_other_ways">Бусад арга</string>
+    <string name="connect_v2_pair_another_chrome">Өөр Chrome хослуулах</string>
     <string name="connect_v2_pair_on_phone">Утсан дээрээ хослуулах</string>
     <string name="connect_v2_pair_path">Таны утсан дээрх tafs › Апп холбох › Chrome хослуулах</string>
     <string name="connect_v2_paired_on">%1$s-нд хослуулсан</string>
@@ -1461,12 +1466,21 @@
     <string name="connect_v2_pay_sites_hint">Мөр бүрт нэг сайт. Хоосон орхивол төлбөр хийж чадахгүй.</string>
     <string name="connect_v2_pick">Холболтын сайт болон taf-уудыг харахын тулд нэгийг сонгоно уу.</string>
     <string name="connect_v2_pick_taf">taf-аа сонгоод нэвтэрнэ үү.</string>
+    <string name="connect_v2_remove">Хасах</string>
     <string name="connect_v2_removed">Хандалтыг хассан</string>
     <string name="connect_v2_save_key">Түлхүүр хадгалах</string>
     <string name="connect_v2_sign_in_to">%1$s-д нэвтрэх</string>
+    <string name="connect_v2_signed_out">Гарсан</string>
+    <string name="connect_v2_since">%1$s-с хойш</string>
     <string name="connect_v2_site_access">Сайтын хандалт</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s сайт</item>
+        <item quantity="other">%1$s сайт</item>
+    </plurals>
+    <string name="connect_v2_sites">Сайтууд</string>
     <string name="connect_v2_sites_hint">Мөр бүрт нэг сайт. Сайт нь дэд домэйнуудаа агуулна; *.example.com ч болно.</string>
     <string name="connect_v2_sites_pending">Та шинийг батлах хүртэл %1$s хуучин жагсаалтаа хадгална.</string>
+    <string name="connect_v2_unfinished_for">%1$s-д</string>
     <string name="connect_v2_unpair_chrome">Энэ Chrome-ийн хослолыг салгах</string>
     <string name="connect_v2_use_it">Ашиглах</string>
     <string name="connect_v2_use_key">Түлхүүр ашиглах</string>

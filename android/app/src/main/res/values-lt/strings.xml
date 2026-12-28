@@ -1524,6 +1524,7 @@
     <string name="connect_v2_browsers">Naršyklės</string>
     <string name="connect_v2_browsers_subtitle">Kur naršo jūsų taf.</string>
     <string name="connect_v2_checking">Tikrinama, ar prieiga pašalinta…</string>
+    <string name="connect_v2_chrome_card_line">Kiekvienas taf atidaro tik tas svetaines, kurias nurodo jo ryšys, ir daro tai, ką leidžia jo Card.</string>
     <string name="connect_v2_cloud_browser">Debesies naršyklė</string>
     <string name="connect_v2_cloud_browser_body">Atidaro svetaines taf</string>
     <string name="connect_v2_connect_for_another">Prijungti %1$s kitam taf</string>
@@ -1536,6 +1537,8 @@
     <string name="connect_v2_full_chrome_no">Jūsų Chrome naudoja svetainių sąrašą. Visiška prieiga skirta tik debesies naršyklei.</string>
     <string name="connect_v2_full_pays">Moka tik jūsų nurodytose svetainėse.</string>
     <string name="connect_v2_full_private_no">Visiška prieiga skirta tik taf, kuris neskaito jūsų pašto, failų, banko ar kitų programėlių.</string>
+    <string name="connect_v2_go_on">Tęsti</string>
+    <string name="connect_v2_its_tafs">Jo taf</string>
     <string name="connect_v2_key">Raktas</string>
     <string name="connect_v2_key_kept">tafs saugo jūsų raktą užšifruotą. Jį gali naudoti tik taf, kurie naudoja šį ryšį. Jį sukuriate %1$s ir ten galite bet kada ištrinti.</string>
     <string name="connect_v2_limited">Ribota</string>
@@ -1547,7 +1550,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Naujas taf</string>
     <string name="connect_v2_not_confirmed">Dar nepatvirtinta</string>
+    <string name="connect_v2_not_finished">Nebaigta</string>
     <string name="connect_v2_other_ways">Kiti būdai</string>
+    <string name="connect_v2_pair_another_chrome">Susieti dar vieną Chrome</string>
     <string name="connect_v2_pair_on_phone">Susieti telefone</string>
     <string name="connect_v2_pair_path">tafs jūsų telefone › Prijungti programėles › Susieti Chrome</string>
     <string name="connect_v2_paired_on">Susieta %1$s</string>
@@ -1555,12 +1560,23 @@
     <string name="connect_v2_pay_sites_hint">Viena svetainė eilutėje. Palikite tuščią ir jis negalės mokėti.</string>
     <string name="connect_v2_pick">Pasirinkite ryšį, kad matytumėte jo svetaines ir taf.</string>
     <string name="connect_v2_pick_taf">Pasirinkite taf, tada prisijunkite.</string>
+    <string name="connect_v2_remove">Pašalinti</string>
     <string name="connect_v2_removed">Prieiga pašalinta</string>
     <string name="connect_v2_save_key">Išsaugoti raktą</string>
     <string name="connect_v2_sign_in_to">Prisijungti prie %1$s</string>
+    <string name="connect_v2_signed_out">Atjungta</string>
+    <string name="connect_v2_since">nuo %1$s</string>
     <string name="connect_v2_site_access">Prieiga prie svetainių</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s svetainė</item>
+        <item quantity="few">%1$s svetainės</item>
+        <item quantity="many">%1$s svetainės</item>
+        <item quantity="other">%1$s svetainių</item>
+    </plurals>
+    <string name="connect_v2_sites">Svetainės</string>
     <string name="connect_v2_sites_hint">Viena svetainė eilutėje. Svetainė apima savo subdomenus; tinka ir *.example.com.</string>
     <string name="connect_v2_sites_pending">%1$s išlaiko seną sąrašą, kol patvirtinsite naują.</string>
+    <string name="connect_v2_unfinished_for">Taf %1$s</string>
     <string name="connect_v2_unpair_chrome">Atsieti šį Chrome</string>
     <string name="connect_v2_use_it">Naudoti</string>
     <string name="connect_v2_use_key">Naudoti raktą</string>

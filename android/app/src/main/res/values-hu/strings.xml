@@ -1432,6 +1432,7 @@
     <string name="connect_v2_browsers">Böngészők</string>
     <string name="connect_v2_browsers_subtitle">Ahol a tafjai böngésznek.</string>
     <string name="connect_v2_checking">Ellenőrzés, hogy a hozzáférés eltávolításra került-e…</string>
+    <string name="connect_v2_chrome_card_line">Minden taf csak azokat a webhelyeket nyitja meg, amelyeket a kapcsolata felsorol, és azt teszi, amit a Cardja megenged.</string>
     <string name="connect_v2_cloud_browser">Felhőböngésző</string>
     <string name="connect_v2_cloud_browser_body">Webhelyeket nyit meg egy tafnak</string>
     <string name="connect_v2_connect_for_another">%1$s csatlakoztatása egy másik tafhoz</string>
@@ -1444,6 +1445,8 @@
     <string name="connect_v2_full_chrome_no">Az Ön Chrome-ja webhelylistát használ. A teljes hozzáférés csak a felhőböngészőé.</string>
     <string name="connect_v2_full_pays">Csak az Ön által felsorolt webhelyeken fizet.</string>
     <string name="connect_v2_full_private_no">A teljes hozzáférés csak olyan tafé, amely nem olvassa az Ön leveleit, fájljait, bankját vagy más alkalmazásait.</string>
+    <string name="connect_v2_go_on">Folytatás</string>
+    <string name="connect_v2_its_tafs">A tafjai</string>
     <string name="connect_v2_key">Kulcs</string>
     <string name="connect_v2_key_kept">A tafs titkosítva őrzi a kulcsát. Csak az ezt a kapcsolatot használó tafok használhatják. A kulcsot a(z) %1$s oldalán hozza létre, és ott bármikor törölheti.</string>
     <string name="connect_v2_limited">Korlátozott</string>
@@ -1453,7 +1456,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Új taf</string>
     <string name="connect_v2_not_confirmed">Még nincs megerősítve</string>
+    <string name="connect_v2_not_finished">Nincs befejezve</string>
     <string name="connect_v2_other_ways">Más módok</string>
+    <string name="connect_v2_pair_another_chrome">Másik Chrome párosítása</string>
     <string name="connect_v2_pair_on_phone">Párosítás a telefonján</string>
     <string name="connect_v2_pair_path">tafs a telefonján › Alkalmazások csatlakoztatása › Chrome párosítása</string>
     <string name="connect_v2_paired_on">Párosítva: %1$s</string>
@@ -1461,12 +1466,21 @@
     <string name="connect_v2_pay_sites_hint">Soronként egy webhely. Ha üresen hagyja, nem tud fizetni.</string>
     <string name="connect_v2_pick">Válassz egy kapcsolatot a webhelyei és tafjai megtekintéséhez.</string>
     <string name="connect_v2_pick_taf">Válassza ki a tafot, majd jelentkezzen be.</string>
+    <string name="connect_v2_remove">Eltávolítás</string>
     <string name="connect_v2_removed">Hozzáférés eltávolítva</string>
     <string name="connect_v2_save_key">Kulcs mentése</string>
     <string name="connect_v2_sign_in_to">Bejelentkezés: %1$s</string>
+    <string name="connect_v2_signed_out">Kijelentkeztetve</string>
+    <string name="connect_v2_since">%1$s óta</string>
     <string name="connect_v2_site_access">Webhely-hozzáférés</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s webhely</item>
+        <item quantity="other">%1$s webhely</item>
+    </plurals>
+    <string name="connect_v2_sites">Webhelyek</string>
     <string name="connect_v2_sites_hint">Soronként egy webhely. A webhely az aldomainjeit is magában foglalja; a *.example.com is működik.</string>
     <string name="connect_v2_sites_pending">%1$s megtartja a régi listáját, amíg Ön jóvá nem hagyja az újat.</string>
+    <string name="connect_v2_unfinished_for">Ehhez: %1$s</string>
     <string name="connect_v2_unpair_chrome">A Chrome párosításának megszüntetése</string>
     <string name="connect_v2_use_it">Használat</string>
     <string name="connect_v2_use_key">Kulcs használata</string>

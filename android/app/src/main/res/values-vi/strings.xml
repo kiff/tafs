@@ -1386,6 +1386,7 @@
     <string name="connect_v2_browsers">Trình duyệt</string>
     <string name="connect_v2_browsers_subtitle">Nơi các taf của bạn duyệt web.</string>
     <string name="connect_v2_checking">Đang kiểm tra xem quyền truy cập đã được gỡ chưa…</string>
+    <string name="connect_v2_chrome_card_line">Mỗi taf chỉ mở các trang mà kết nối của nó liệt kê, và chỉ làm những gì Card của nó cho phép.</string>
     <string name="connect_v2_cloud_browser">Trình duyệt đám mây</string>
     <string name="connect_v2_cloud_browser_body">Mở trang web cho một taf</string>
     <string name="connect_v2_connect_for_another">Kết nối %1$s cho một taf khác</string>
@@ -1398,6 +1399,8 @@
     <string name="connect_v2_full_chrome_no">Chrome của bạn dùng danh sách trang web. Quyền truy cập toàn bộ chỉ dành cho trình duyệt đám mây.</string>
     <string name="connect_v2_full_pays">Nó chỉ thanh toán trên các trang bạn liệt kê.</string>
     <string name="connect_v2_full_private_no">Quyền truy cập toàn bộ chỉ dành cho taf không đọc thư, tệp, ngân hàng hay ứng dụng khác của bạn.</string>
+    <string name="connect_v2_go_on">Tiếp tục</string>
+    <string name="connect_v2_its_tafs">Các taf của kết nối này</string>
     <string name="connect_v2_key">Khóa</string>
     <string name="connect_v2_key_kept">tafs giữ khóa của bạn ở dạng mã hóa. Chỉ các taf dùng kết nối này mới dùng được khóa. Bạn tạo khóa trên %1$s và có thể xóa khóa ở đó bất cứ lúc nào.</string>
     <string name="connect_v2_limited">Giới hạn</string>
@@ -1406,7 +1409,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Một taf mới</string>
     <string name="connect_v2_not_confirmed">Chưa xác nhận</string>
+    <string name="connect_v2_not_finished">Chưa xong</string>
     <string name="connect_v2_other_ways">Cách khác</string>
+    <string name="connect_v2_pair_another_chrome">Ghép nối một Chrome khác</string>
     <string name="connect_v2_pair_on_phone">Ghép đôi trên điện thoại</string>
     <string name="connect_v2_pair_path">tafs trên điện thoại của bạn › Kết nối ứng dụng › Ghép đôi một Chrome</string>
     <string name="connect_v2_paired_on">Đã ghép đôi %1$s</string>
@@ -1414,12 +1419,20 @@
     <string name="connect_v2_pay_sites_hint">Mỗi dòng một trang. Để trống thì nó không thể thanh toán.</string>
     <string name="connect_v2_pick">Chọn một kết nối để xem các trang web và taf của nó.</string>
     <string name="connect_v2_pick_taf">Chọn taf, rồi đăng nhập.</string>
+    <string name="connect_v2_remove">Gỡ</string>
     <string name="connect_v2_removed">Đã gỡ quyền truy cập</string>
     <string name="connect_v2_save_key">Lưu khóa</string>
     <string name="connect_v2_sign_in_to">Đăng nhập vào %1$s</string>
+    <string name="connect_v2_signed_out">Đã đăng xuất</string>
+    <string name="connect_v2_since">từ %1$s</string>
     <string name="connect_v2_site_access">Quyền truy cập trang web</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="other">%1$s trang web</item>
+    </plurals>
+    <string name="connect_v2_sites">Trang web</string>
     <string name="connect_v2_sites_hint">Mỗi dòng một trang. Một trang bao gồm các tên miền phụ của nó; *.example.com cũng được.</string>
     <string name="connect_v2_sites_pending">%1$s giữ danh sách cũ cho đến khi bạn phê duyệt danh sách mới.</string>
+    <string name="connect_v2_unfinished_for">Cho %1$s</string>
     <string name="connect_v2_unpair_chrome">Hủy ghép đôi Chrome này</string>
     <string name="connect_v2_use_it">Dùng</string>
     <string name="connect_v2_use_key">Dùng khóa</string>

@@ -1432,6 +1432,7 @@
     <string name="connect_v2_browsers">Browsers</string>
     <string name="connect_v2_browsers_subtitle">Waar je tafs browsen.</string>
     <string name="connect_v2_checking">Controleren of de toegang is verwijderd…</string>
+    <string name="connect_v2_chrome_card_line">Elk taf opent alleen de sites die zijn koppeling noemt, en doet wat zijn Card toestaat.</string>
     <string name="connect_v2_cloud_browser">Cloudbrowser</string>
     <string name="connect_v2_cloud_browser_body">Opent sites voor een taf</string>
     <string name="connect_v2_connect_for_another">%1$s koppelen voor een ander taf</string>
@@ -1444,6 +1445,8 @@
     <string name="connect_v2_full_chrome_no">Je Chrome gebruikt een sitelijst. Volledige toegang is alleen voor de cloudbrowser.</string>
     <string name="connect_v2_full_pays">Het betaalt alleen op sites die je opgeeft.</string>
     <string name="connect_v2_full_private_no">Volledige toegang is alleen voor een taf dat je mail, bestanden, bank of andere apps niet leest.</string>
+    <string name="connect_v2_go_on">Verder</string>
+    <string name="connect_v2_its_tafs">De tafs ervan</string>
     <string name="connect_v2_key">Sleutel</string>
     <string name="connect_v2_key_kept">tafs bewaart je sleutel versleuteld. Alleen de tafs die deze koppeling gebruiken, kunnen hem gebruiken. Je maakt hem aan bij %1$s en kunt hem daar altijd verwijderen.</string>
     <string name="connect_v2_limited">Beperkt</string>
@@ -1453,7 +1456,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Een nieuw taf</string>
     <string name="connect_v2_not_confirmed">Nog niet bevestigd</string>
+    <string name="connect_v2_not_finished">Niet afgemaakt</string>
     <string name="connect_v2_other_ways">Andere manieren</string>
+    <string name="connect_v2_pair_another_chrome">Nog een Chrome koppelen</string>
     <string name="connect_v2_pair_on_phone">Koppelen op je telefoon</string>
     <string name="connect_v2_pair_path">tafs op je telefoon › Apps koppelen › Een Chrome koppelen</string>
     <string name="connect_v2_paired_on">Gekoppeld op %1$s</string>
@@ -1461,12 +1466,21 @@
     <string name="connect_v2_pay_sites_hint">Eén site per regel. Laat het leeg en het kan niet betalen.</string>
     <string name="connect_v2_pick">Kies een verbinding om de sites en tafs ervan te zien.</string>
     <string name="connect_v2_pick_taf">Kies het taf en log dan in.</string>
+    <string name="connect_v2_remove">Verwijderen</string>
     <string name="connect_v2_removed">Toegang verwijderd</string>
     <string name="connect_v2_save_key">Sleutel opslaan</string>
     <string name="connect_v2_sign_in_to">Inloggen bij %1$s</string>
+    <string name="connect_v2_signed_out">Afgemeld</string>
+    <string name="connect_v2_since">sinds %1$s</string>
     <string name="connect_v2_site_access">Sitetoegang</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s site</item>
+        <item quantity="other">%1$s sites</item>
+    </plurals>
+    <string name="connect_v2_sites">Sites</string>
     <string name="connect_v2_sites_hint">Eén site per regel. Een site omvat zijn subdomeinen; *.example.com werkt ook.</string>
     <string name="connect_v2_sites_pending">%1$s houdt zijn oude lijst tot je de nieuwe goedkeurt.</string>
+    <string name="connect_v2_unfinished_for">Voor %1$s</string>
     <string name="connect_v2_unpair_chrome">Deze Chrome ontkoppelen</string>
     <string name="connect_v2_use_it">Gebruiken</string>
     <string name="connect_v2_use_key">Een sleutel gebruiken</string>

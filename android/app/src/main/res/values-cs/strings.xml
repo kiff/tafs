@@ -1524,6 +1524,7 @@
     <string name="connect_v2_browsers">Prohlížeče</string>
     <string name="connect_v2_browsers_subtitle">Kde vaše tafy procházejí web.</string>
     <string name="connect_v2_checking">Ověřuje se, zda byl přístup odebrán…</string>
+    <string name="connect_v2_chrome_card_line">Každý taf otevírá jen weby, které uvádí jeho připojení, a dělá, co mu dovoluje jeho Card.</string>
     <string name="connect_v2_cloud_browser">Cloudový prohlížeč</string>
     <string name="connect_v2_cloud_browser_body">Otevírá weby pro taf</string>
     <string name="connect_v2_connect_for_another">Připojit %1$s pro jiný taf</string>
@@ -1536,6 +1537,8 @@
     <string name="connect_v2_full_chrome_no">Váš Chrome používá seznam webů. Úplný přístup je jen pro cloudový prohlížeč.</string>
     <string name="connect_v2_full_pays">Platí jen na webech, které uvedete.</string>
     <string name="connect_v2_full_private_no">Úplný přístup je jen pro taf, který nečte vaši poštu, soubory, banku ani jiné aplikace.</string>
+    <string name="connect_v2_go_on">Pokračovat</string>
+    <string name="connect_v2_its_tafs">Jeho tafy</string>
     <string name="connect_v2_key">Klíč</string>
     <string name="connect_v2_key_kept">tafs uchovává váš klíč šifrovaný. Mohou ho používat jen tafy, které používají toto připojení. Vytvoříte ho v %1$s a můžete ho tam kdykoli smazat.</string>
     <string name="connect_v2_limited">Omezený</string>
@@ -1547,7 +1550,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Nový taf</string>
     <string name="connect_v2_not_confirmed">Zatím nepotvrzeno</string>
+    <string name="connect_v2_not_finished">Nedokončené</string>
     <string name="connect_v2_other_ways">Jiné způsoby</string>
+    <string name="connect_v2_pair_another_chrome">Spárovat další Chrome</string>
     <string name="connect_v2_pair_on_phone">Spárovat v telefonu</string>
     <string name="connect_v2_pair_path">tafs v telefonu › Připojit aplikace › Spárovat Chrome</string>
     <string name="connect_v2_paired_on">Spárováno %1$s</string>
@@ -1555,12 +1560,23 @@
     <string name="connect_v2_pay_sites_hint">Jeden web na řádek. Nechte prázdné a nebude moct platit.</string>
     <string name="connect_v2_pick">Vyberte připojení a uvidíte jeho weby a tafy.</string>
     <string name="connect_v2_pick_taf">Vyberte taf a pak se přihlaste.</string>
+    <string name="connect_v2_remove">Odebrat</string>
     <string name="connect_v2_removed">Přístup odebrán</string>
     <string name="connect_v2_save_key">Uložit klíč</string>
     <string name="connect_v2_sign_in_to">Přihlásit se do %1$s</string>
+    <string name="connect_v2_signed_out">Odhlášeno</string>
+    <string name="connect_v2_since">od %1$s</string>
     <string name="connect_v2_site_access">Přístup k webům</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s web</item>
+        <item quantity="few">%1$s weby</item>
+        <item quantity="many">%1$s webu</item>
+        <item quantity="other">%1$s webů</item>
+    </plurals>
+    <string name="connect_v2_sites">Weby</string>
     <string name="connect_v2_sites_hint">Jeden web na řádek. Web zahrnuje své subdomény; funguje i *.example.com.</string>
     <string name="connect_v2_sites_pending">%1$s si ponechá starý seznam, dokud neschválíte nový.</string>
+    <string name="connect_v2_unfinished_for">Pro %1$s</string>
     <string name="connect_v2_unpair_chrome">Zrušit spárování tohoto Chromu</string>
     <string name="connect_v2_use_it">Použít</string>
     <string name="connect_v2_use_key">Použít klíč</string>

@@ -1432,6 +1432,7 @@
     <string name="connect_v2_browsers">ბრაუზერები</string>
     <string name="connect_v2_browsers_subtitle">სად ათვალიერებენ თქვენი taf-ები.</string>
     <string name="connect_v2_checking">მოწმდება, მოიხსნა თუ არა წვდომა…</string>
+    <string name="connect_v2_chrome_card_line">ყოველი taf ხსნის მხოლოდ იმ საიტებს, რომლებსაც მისი კავშირი ასახელებს, და აკეთებს იმას, რასაც მისი Card ნებას რთავს.</string>
     <string name="connect_v2_cloud_browser">ღრუბლოვანი ბრაუზერი</string>
     <string name="connect_v2_cloud_browser_body">ხსნის საიტებს taf-ისთვის</string>
     <string name="connect_v2_connect_for_another">დააკავშირეთ %1$s სხვა taf-ისთვის</string>
@@ -1444,6 +1445,8 @@
     <string name="connect_v2_full_chrome_no">თქვენი Chrome საიტების სიას იყენებს. სრული წვდომა მხოლოდ ღრუბლოვანი ბრაუზერისთვისაა.</string>
     <string name="connect_v2_full_pays">იხდის მხოლოდ თქვენ მიერ ჩამოთვლილ საიტებზე.</string>
     <string name="connect_v2_full_private_no">სრული წვდომა მხოლოდ იმ taf-ისთვისაა, რომელიც არ კითხულობს თქვენს ფოსტას, ფაილებს, ბანკს ან სხვა აპებს.</string>
+    <string name="connect_v2_go_on">გაგრძელება</string>
+    <string name="connect_v2_its_tafs">მისი taf-ები</string>
     <string name="connect_v2_key">გასაღები</string>
     <string name="connect_v2_key_kept">tafs თქვენს გასაღებს დაშიფრულად ინახავს. მისი გამოყენება მხოლოდ იმ taf-ებს შეუძლიათ, რომლებიც ამ კავშირს იყენებენ. მას %1$s-ში ქმნით და იქ ნებისმიერ დროს შეგიძლიათ წაშალოთ.</string>
     <string name="connect_v2_limited">შეზღუდული</string>
@@ -1453,7 +1456,9 @@
     </plurals>
     <string name="connect_v2_new_taf">ახალი taf</string>
     <string name="connect_v2_not_confirmed">ჯერ არ დადასტურებულა</string>
+    <string name="connect_v2_not_finished">დაუსრულებელი</string>
     <string name="connect_v2_other_ways">სხვა გზები</string>
+    <string name="connect_v2_pair_another_chrome">სხვა Chrome-ის დაწყვილება</string>
     <string name="connect_v2_pair_on_phone">დააწყვილეთ ტელეფონში</string>
     <string name="connect_v2_pair_path">tafs თქვენს ტელეფონში › აპების დაკავშირება › დააწყვილეთ Chrome</string>
     <string name="connect_v2_paired_on">დაწყვილდა %1$s</string>
@@ -1461,12 +1466,21 @@
     <string name="connect_v2_pay_sites_hint">ერთი საიტი თითო ხაზზე. დატოვეთ ცარიელი და ვეღარ გადაიხდის.</string>
     <string name="connect_v2_pick">აირჩიეთ კავშირი, რომ ნახოთ მისი საიტები და tafs.</string>
     <string name="connect_v2_pick_taf">აირჩიეთ taf, შემდეგ შედით.</string>
+    <string name="connect_v2_remove">ამოღება</string>
     <string name="connect_v2_removed">წვდომა მოხსნილია</string>
     <string name="connect_v2_save_key">გასაღების შენახვა</string>
     <string name="connect_v2_sign_in_to">შესვლა %1$s-ში</string>
+    <string name="connect_v2_signed_out">გამოსულია</string>
+    <string name="connect_v2_since">%1$s-დან</string>
     <string name="connect_v2_site_access">საიტებზე წვდომა</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s საიტი</item>
+        <item quantity="other">%1$s საიტი</item>
+    </plurals>
+    <string name="connect_v2_sites">საიტები</string>
     <string name="connect_v2_sites_hint">ერთი საიტი თითო ხაზზე. საიტი მოიცავს თავის ქვედომენებს; *.example.com-იც მუშაობს.</string>
     <string name="connect_v2_sites_pending">%1$s ინარჩუნებს ძველ სიას, სანამ ახალს არ დაამტკიცებთ.</string>
+    <string name="connect_v2_unfinished_for">%1$s-ისთვის</string>
     <string name="connect_v2_unpair_chrome">ამ Chrome-ის დაწყვილების გაუქმება</string>
     <string name="connect_v2_use_it">გამოყენება</string>
     <string name="connect_v2_use_key">გამოიყენეთ გასაღები</string>

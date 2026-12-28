@@ -1524,6 +1524,7 @@
     <string name="connect_v2_browsers">Przeglądarki</string>
     <string name="connect_v2_browsers_subtitle">Gdzie przeglądają Twoje tafy.</string>
     <string name="connect_v2_checking">Sprawdzanie, czy dostęp został usunięty…</string>
+    <string name="connect_v2_chrome_card_line">Każdy taf otwiera tylko strony, które wymienia jego połączenie, i robi to, na co pozwala jego Card.</string>
     <string name="connect_v2_cloud_browser">Przeglądarka w chmurze</string>
     <string name="connect_v2_cloud_browser_body">Otwiera strony dla tafa</string>
     <string name="connect_v2_connect_for_another">Połącz %1$s dla innego tafa</string>
@@ -1536,6 +1537,8 @@
     <string name="connect_v2_full_chrome_no">Twój Chrome używa listy stron. Pełny dostęp jest tylko dla przeglądarki w chmurze.</string>
     <string name="connect_v2_full_pays">Płaci tylko na stronach z Twojej listy.</string>
     <string name="connect_v2_full_private_no">Pełny dostęp jest tylko dla tafa, który nie czyta Twojej poczty, plików, banku ani innych aplikacji.</string>
+    <string name="connect_v2_go_on">Kontynuuj</string>
+    <string name="connect_v2_its_tafs">Jego tafy</string>
     <string name="connect_v2_key">Klucz</string>
     <string name="connect_v2_key_kept">tafs przechowuje Twój klucz w postaci zaszyfrowanej. Mogą go używać tylko tafy korzystające z tego połączenia. Tworzysz go w %1$s i możesz go tam w każdej chwili usunąć.</string>
     <string name="connect_v2_limited">Ograniczony</string>
@@ -1547,7 +1550,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Nowy taf</string>
     <string name="connect_v2_not_confirmed">Jeszcze niepotwierdzone</string>
+    <string name="connect_v2_not_finished">Niedokończone</string>
     <string name="connect_v2_other_ways">Inne sposoby</string>
+    <string name="connect_v2_pair_another_chrome">Sparuj kolejny Chrome</string>
     <string name="connect_v2_pair_on_phone">Powiąż na telefonie</string>
     <string name="connect_v2_pair_path">tafs na telefonie › Połącz aplikacje › Powiąż Chrome</string>
     <string name="connect_v2_paired_on">Powiązano %1$s</string>
@@ -1555,12 +1560,23 @@
     <string name="connect_v2_pay_sites_hint">Jedna strona w wierszu. Zostaw puste, a nie będzie mógł płacić.</string>
     <string name="connect_v2_pick">Wybierz połączenie, aby zobaczyć jego witryny i tafs.</string>
     <string name="connect_v2_pick_taf">Wybierz tafa, a potem się zaloguj.</string>
+    <string name="connect_v2_remove">Usuń</string>
     <string name="connect_v2_removed">Dostęp usunięty</string>
     <string name="connect_v2_save_key">Zapisz klucz</string>
     <string name="connect_v2_sign_in_to">Zaloguj się do %1$s</string>
+    <string name="connect_v2_signed_out">Wylogowano</string>
+    <string name="connect_v2_since">od %1$s</string>
     <string name="connect_v2_site_access">Dostęp do stron</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s strona</item>
+        <item quantity="few">%1$s strony</item>
+        <item quantity="many">%1$s stron</item>
+        <item quantity="other">%1$s strony</item>
+    </plurals>
+    <string name="connect_v2_sites">Strony</string>
     <string name="connect_v2_sites_hint">Jedna strona w wierszu. Strona obejmuje swoje subdomeny; *.example.com też działa.</string>
     <string name="connect_v2_sites_pending">%1$s zachowuje starą listę, dopóki nie zatwierdzisz nowej.</string>
+    <string name="connect_v2_unfinished_for">Dla %1$s</string>
     <string name="connect_v2_unpair_chrome">Usuń powiązanie z tym Chrome</string>
     <string name="connect_v2_use_it">Użyj</string>
     <string name="connect_v2_use_key">Użyj klucza</string>

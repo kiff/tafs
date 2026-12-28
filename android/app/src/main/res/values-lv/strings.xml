@@ -1478,6 +1478,7 @@
     <string name="connect_v2_browsers">Pārlūki</string>
     <string name="connect_v2_browsers_subtitle">Kur tavi taf pārlūko.</string>
     <string name="connect_v2_checking">Pārbauda, vai piekļuve tika noņemta…</string>
+    <string name="connect_v2_chrome_card_line">Katrs taf atver tikai tās vietnes, ko norāda tā savienojums, un dara to, ko atļauj tā Card.</string>
     <string name="connect_v2_cloud_browser">Mākoņpārlūks</string>
     <string name="connect_v2_cloud_browser_body">Atver vietnes taf</string>
     <string name="connect_v2_connect_for_another">Pievienot %1$s citam taf</string>
@@ -1490,6 +1491,8 @@
     <string name="connect_v2_full_chrome_no">Tavs Chrome izmanto vietņu sarakstu. Pilna piekļuve ir tikai mākoņpārlūkam.</string>
     <string name="connect_v2_full_pays">Tas maksā tikai vietnēs, kuras norādi.</string>
     <string name="connect_v2_full_private_no">Pilna piekļuve ir tikai taf, kas nelasa tavu e-pastu, failus, banku vai citas lietotnes.</string>
+    <string name="connect_v2_go_on">Turpināt</string>
+    <string name="connect_v2_its_tafs">Tā taf</string>
     <string name="connect_v2_key">Atslēga</string>
     <string name="connect_v2_key_kept">tafs glabā tavu atslēgu šifrētu. To var izmantot tikai taf, kas izmanto šo savienojumu. Tu to izveido %1$s un vari to tur jebkurā laikā izdzēst.</string>
     <string name="connect_v2_limited">Ierobežota</string>
@@ -1500,7 +1503,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Jauns taf</string>
     <string name="connect_v2_not_confirmed">Vēl nav apstiprināts</string>
+    <string name="connect_v2_not_finished">Nepabeigts</string>
     <string name="connect_v2_other_ways">Citi veidi</string>
+    <string name="connect_v2_pair_another_chrome">Savienot vēl vienu Chrome</string>
     <string name="connect_v2_pair_on_phone">Savienot pārī tālrunī</string>
     <string name="connect_v2_pair_path">tafs tavā tālrunī › Pievienot lietotnes › Savienot Chrome pārī</string>
     <string name="connect_v2_paired_on">Savienots pārī %1$s</string>
@@ -1508,12 +1513,22 @@
     <string name="connect_v2_pay_sites_hint">Viena vietne katrā rindā. Atstāj tukšu, un tas nevarēs maksāt.</string>
     <string name="connect_v2_pick">Izvēlies savienojumu, lai redzētu tā vietnes un taf.</string>
     <string name="connect_v2_pick_taf">Izvēlies taf, pēc tam pieraksties.</string>
+    <string name="connect_v2_remove">Noņemt</string>
     <string name="connect_v2_removed">Piekļuve noņemta</string>
     <string name="connect_v2_save_key">Saglabāt atslēgu</string>
     <string name="connect_v2_sign_in_to">Pierakstīties %1$s</string>
+    <string name="connect_v2_signed_out">Izrakstīts</string>
+    <string name="connect_v2_since">kopš %1$s</string>
     <string name="connect_v2_site_access">Piekļuve vietnēm</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="zero">%1$s vietņu</item>
+        <item quantity="one">%1$s vietne</item>
+        <item quantity="other">%1$s vietnes</item>
+    </plurals>
+    <string name="connect_v2_sites">Vietnes</string>
     <string name="connect_v2_sites_hint">Viena vietne katrā rindā. Vietne ietver savus apakšdomēnus; der arī *.example.com.</string>
     <string name="connect_v2_sites_pending">%1$s patur veco sarakstu, līdz tu apstiprini jauno.</string>
+    <string name="connect_v2_unfinished_for">Taf %1$s</string>
     <string name="connect_v2_unpair_chrome">Atvienot šo Chrome</string>
     <string name="connect_v2_use_it">Izmantot</string>
     <string name="connect_v2_use_key">Izmantot atslēgu</string>

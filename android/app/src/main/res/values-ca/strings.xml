@@ -1432,6 +1432,7 @@
     <string name="connect_v2_browsers">Navegadors</string>
     <string name="connect_v2_browsers_subtitle">On naveguen els teus taf.</string>
     <string name="connect_v2_checking">S\'està comprovant si s\'ha eliminat l\'accés…</string>
+    <string name="connect_v2_chrome_card_line">Cada taf obre només els llocs que indica la seva connexió i fa el que permet el seu Card.</string>
     <string name="connect_v2_cloud_browser">Navegador al núvol</string>
     <string name="connect_v2_cloud_browser_body">Obre llocs per a un taf</string>
     <string name="connect_v2_connect_for_another">Connecta %1$s per a un altre taf</string>
@@ -1444,6 +1445,8 @@
     <string name="connect_v2_full_chrome_no">El teu Chrome fa servir una llista de llocs. L\'accés complet només és per al navegador al núvol.</string>
     <string name="connect_v2_full_pays">Només paga als llocs que indiqueu.</string>
     <string name="connect_v2_full_private_no">L\'accés complet només és per a un taf que no llegeix el teu correu, fitxers, banc ni altres aplicacions.</string>
+    <string name="connect_v2_go_on">Continua</string>
+    <string name="connect_v2_its_tafs">Els seus taf</string>
     <string name="connect_v2_key">Clau</string>
     <string name="connect_v2_key_kept">tafs guarda la teva clau xifrada. Només els taf que fan servir aquesta connexió la poden fer servir. La crees a %1$s i allà la pots esborrar en qualsevol moment.</string>
     <string name="connect_v2_limited">Limitat</string>
@@ -1453,7 +1456,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Un taf nou</string>
     <string name="connect_v2_not_confirmed">Encara no confirmat</string>
+    <string name="connect_v2_not_finished">Sense acabar</string>
     <string name="connect_v2_other_ways">Altres maneres</string>
+    <string name="connect_v2_pair_another_chrome">Vincula un altre Chrome</string>
     <string name="connect_v2_pair_on_phone">Aparella al telèfon</string>
     <string name="connect_v2_pair_path">tafs al telèfon › Connecta aplicacions › Aparella un Chrome</string>
     <string name="connect_v2_paired_on">Aparellat el %1$s</string>
@@ -1461,12 +1466,22 @@
     <string name="connect_v2_pay_sites_hint">Un lloc per línia. Deixa-ho buit i no podrà pagar.</string>
     <string name="connect_v2_pick">Tria una connexió per veure\'n els llocs i els taf.</string>
     <string name="connect_v2_pick_taf">Tria el taf i després inicia la sessió.</string>
+    <string name="connect_v2_remove">Treu</string>
     <string name="connect_v2_removed">Accés eliminat</string>
     <string name="connect_v2_save_key">Desa la clau</string>
     <string name="connect_v2_sign_in_to">Inicia la sessió a %1$s</string>
+    <string name="connect_v2_signed_out">Sessió tancada</string>
+    <string name="connect_v2_since">des del %1$s</string>
     <string name="connect_v2_site_access">Accés als llocs</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s lloc</item>
+        <item quantity="many">%1$s de llocs</item>
+        <item quantity="other">%1$s llocs</item>
+    </plurals>
+    <string name="connect_v2_sites">Llocs</string>
     <string name="connect_v2_sites_hint">Un lloc per línia. Un lloc inclou els seus subdominis; *.example.com també funciona.</string>
     <string name="connect_v2_sites_pending">%1$s manté la llista antiga fins que aprovis la nova.</string>
+    <string name="connect_v2_unfinished_for">Per a %1$s</string>
     <string name="connect_v2_unpair_chrome">Desaparella aquest Chrome</string>
     <string name="connect_v2_use_it">Fes-lo servir</string>
     <string name="connect_v2_use_key">Fes servir una clau</string>

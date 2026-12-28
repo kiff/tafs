@@ -1432,6 +1432,7 @@
     <string name="connect_v2_browsers">Brauzerlər</string>
     <string name="connect_v2_browsers_subtitle">taf-larınızın gəzdiyi yerlər.</string>
     <string name="connect_v2_checking">Girişin silinib-silinmədiyi yoxlanılır…</string>
+    <string name="connect_v2_chrome_card_line">Hər taf yalnız bağlantısının sadaladığı saytları açır və Card-ının icazə verdiyini edir.</string>
     <string name="connect_v2_cloud_browser">Bulud brauzeri</string>
     <string name="connect_v2_cloud_browser_body">taf üçün saytları açır</string>
     <string name="connect_v2_connect_for_another">%1$s tətbiqini başqa taf üçün qoşun</string>
@@ -1444,6 +1445,8 @@
     <string name="connect_v2_full_chrome_no">Chrome-unuz sayt siyahısından istifadə edir. Tam giriş yalnız bulud brauzeri üçündür.</string>
     <string name="connect_v2_full_pays">Yalnız sizin göstərdiyiniz saytlarda ödəyir.</string>
     <string name="connect_v2_full_private_no">Tam giriş yalnız e-poçtunuzu, fayllarınızı, bankınızı və ya digər tətbiqlərinizi oxumayan taf üçündür.</string>
+    <string name="connect_v2_go_on">Davam edin</string>
+    <string name="connect_v2_its_tafs">Onun taf-ları</string>
     <string name="connect_v2_key">Açar</string>
     <string name="connect_v2_key_kept">tafs açarınızı şifrələnmiş saxlayır. Onu yalnız bu qoşulmadan istifadə edən taf-lar istifadə edə bilər. Açarı %1$s tətbiqində yaradırsınız və orada istənilən vaxt silə bilərsiniz.</string>
     <string name="connect_v2_limited">Məhdud</string>
@@ -1453,7 +1456,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Yeni taf</string>
     <string name="connect_v2_not_confirmed">Hələ təsdiqlənməyib</string>
+    <string name="connect_v2_not_finished">Tamamlanmayıb</string>
     <string name="connect_v2_other_ways">Digər yollar</string>
+    <string name="connect_v2_pair_another_chrome">Başqa Chrome-u qoşun</string>
     <string name="connect_v2_pair_on_phone">Telefonunuzda cütləşdirin</string>
     <string name="connect_v2_pair_path">Telefonunuzdakı tafs › Tətbiqləri qoşun › Chrome cütləşdirin</string>
     <string name="connect_v2_paired_on">Cütləşdirilib: %1$s</string>
@@ -1461,12 +1466,21 @@
     <string name="connect_v2_pay_sites_hint">Hər sətirdə bir sayt. Boş buraxın, ödəyə bilməyəcək.</string>
     <string name="connect_v2_pick">Saytlarını və taf-larını görmək üçün bir bağlantı seçin.</string>
     <string name="connect_v2_pick_taf">taf-ı seçin, sonra daxil olun.</string>
+    <string name="connect_v2_remove">Silin</string>
     <string name="connect_v2_removed">Giriş silindi</string>
     <string name="connect_v2_save_key">Açarı saxlayın</string>
     <string name="connect_v2_sign_in_to">%1$s tətbiqinə daxil olun</string>
+    <string name="connect_v2_signed_out">Çıxış edilib</string>
+    <string name="connect_v2_since">%1$s tarixindən</string>
     <string name="connect_v2_site_access">Sayt girişi</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s sayt</item>
+        <item quantity="other">%1$s sayt</item>
+    </plurals>
+    <string name="connect_v2_sites">Saytlar</string>
     <string name="connect_v2_sites_hint">Hər sətirdə bir sayt. Sayt öz subdomenlərini də əhatə edir; *.example.com da işləyir.</string>
     <string name="connect_v2_sites_pending">%1$s siz yenisini təsdiqləyənə qədər köhnə siyahısını saxlayır.</string>
+    <string name="connect_v2_unfinished_for">%1$s üçün</string>
     <string name="connect_v2_unpair_chrome">Bu Chrome-un cütləşməsini ləğv edin</string>
     <string name="connect_v2_use_it">İstifadə edin</string>
     <string name="connect_v2_use_key">Açardan istifadə edin</string>

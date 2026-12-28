@@ -1478,6 +1478,7 @@
     <string name="connect_v2_browsers">דפדפנים</string>
     <string name="connect_v2_browsers_subtitle">איפה ה-tafs שלך גולשים.</string>
     <string name="connect_v2_checking">בודק אם הגישה הוסרה…</string>
+    <string name="connect_v2_chrome_card_line">כל taf פותח רק את האתרים שהחיבור שלו מפרט, ועושה מה שה-Card שלו מתיר.</string>
     <string name="connect_v2_cloud_browser">דפדפן ענן</string>
     <string name="connect_v2_cloud_browser_body">פותח אתרים בשביל taf</string>
     <string name="connect_v2_connect_for_another">חיבור %1$s בשביל taf אחר</string>
@@ -1490,6 +1491,8 @@
     <string name="connect_v2_full_chrome_no">ה-Chrome שלך משתמש ברשימת אתרים. גישה מלאה היא רק לדפדפן הענן.</string>
     <string name="connect_v2_full_pays">הוא משלם רק באתרים שרשמת.</string>
     <string name="connect_v2_full_private_no">גישה מלאה היא רק ל-taf שלא קורא את הדואר, הקבצים, הבנק או אפליקציות אחרות שלך.</string>
+    <string name="connect_v2_go_on">המשך</string>
+    <string name="connect_v2_its_tafs">ה-tafs שלו</string>
     <string name="connect_v2_key">מפתח</string>
     <string name="connect_v2_key_kept">tafs שומרת את המפתח שלך מוצפן. רק ה-tafs שמשתמשים בחיבור הזה יכולים להשתמש בו. יוצרים אותו ב-%1$s, ואפשר למחוק אותו שם בכל עת.</string>
     <string name="connect_v2_limited">מוגבלת</string>
@@ -1500,7 +1503,9 @@
     </plurals>
     <string name="connect_v2_new_taf">taf חדש</string>
     <string name="connect_v2_not_confirmed">עדיין לא אושר</string>
+    <string name="connect_v2_not_finished">לא הושלם</string>
     <string name="connect_v2_other_ways">דרכים אחרות</string>
+    <string name="connect_v2_pair_another_chrome">צימוד Chrome נוסף</string>
     <string name="connect_v2_pair_on_phone">צימוד בטלפון</string>
     <string name="connect_v2_pair_path">tafs בטלפון › חיבור אפליקציות › צימוד Chrome</string>
     <string name="connect_v2_paired_on">צומד ב-%1$s</string>
@@ -1508,12 +1513,22 @@
     <string name="connect_v2_pay_sites_hint">אתר אחד בכל שורה. אם תשאיר ריק, הוא לא יוכל לשלם.</string>
     <string name="connect_v2_pick">יש לבחור חיבור כדי לראות את האתרים וה-tafs שלו.</string>
     <string name="connect_v2_pick_taf">יש לבחור את ה-taf, ואז להיכנס.</string>
+    <string name="connect_v2_remove">הסרה</string>
     <string name="connect_v2_removed">הגישה הוסרה</string>
     <string name="connect_v2_save_key">שמירת המפתח</string>
     <string name="connect_v2_sign_in_to">כניסה ל-%1$s</string>
+    <string name="connect_v2_signed_out">נותק</string>
+    <string name="connect_v2_since">מאז %1$s</string>
     <string name="connect_v2_site_access">גישה לאתרים</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">אתר אחד</item>
+        <item quantity="two">שני אתרים</item>
+        <item quantity="other">%1$s אתרים</item>
+    </plurals>
+    <string name="connect_v2_sites">אתרים</string>
     <string name="connect_v2_sites_hint">אתר אחד בכל שורה. אתר כולל את תת-הדומיינים שלו; גם ‎*.example.com עובד.</string>
     <string name="connect_v2_sites_pending">%1$s שומר את הרשימה הישנה שלו עד לאישור החדשה.</string>
+    <string name="connect_v2_unfinished_for">בשביל %1$s</string>
     <string name="connect_v2_unpair_chrome">ביטול הצימוד של ה-Chrome הזה</string>
     <string name="connect_v2_use_it">שימוש</string>
     <string name="connect_v2_use_key">שימוש במפתח</string>

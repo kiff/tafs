@@ -1524,6 +1524,7 @@
     <string name="connect_v2_browsers">Brskalniki</string>
     <string name="connect_v2_browsers_subtitle">Kje brskajo vaši tafi.</string>
     <string name="connect_v2_checking">Preverjanje, ali je bil dostop odstranjen…</string>
+    <string name="connect_v2_chrome_card_line">Vsak taf odpre le spletna mesta, ki jih navaja njegova povezava, in počne, kar mu dovoljuje njegov Card.</string>
     <string name="connect_v2_cloud_browser">Brskalnik v oblaku</string>
     <string name="connect_v2_cloud_browser_body">Odpira spletna mesta za taf</string>
     <string name="connect_v2_connect_for_another">Poveži %1$s za drug taf</string>
@@ -1536,6 +1537,8 @@
     <string name="connect_v2_full_chrome_no">Vaš Chrome uporablja seznam spletnih mest. Poln dostop je le za brskalnik v oblaku.</string>
     <string name="connect_v2_full_pays">Plačuje le na spletnih mestih, ki jih navedete.</string>
     <string name="connect_v2_full_private_no">Poln dostop je le za taf, ki ne bere vaše pošte, datotek, banke ali drugih aplikacij.</string>
+    <string name="connect_v2_go_on">Nadaljuj</string>
+    <string name="connect_v2_its_tafs">Njegovi tafi</string>
     <string name="connect_v2_key">Ključ</string>
     <string name="connect_v2_key_kept">tafs hrani vaš ključ šifriran. Uporabljajo ga lahko le tafi, ki uporabljajo to povezavo. Ustvarite ga v %1$s in ga lahko tam kadar koli izbrišete.</string>
     <string name="connect_v2_limited">Omejen</string>
@@ -1547,7 +1550,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Nov taf</string>
     <string name="connect_v2_not_confirmed">Še ni potrjeno</string>
+    <string name="connect_v2_not_finished">Nedokončano</string>
     <string name="connect_v2_other_ways">Drugi načini</string>
+    <string name="connect_v2_pair_another_chrome">Seznani še en Chrome</string>
     <string name="connect_v2_pair_on_phone">Seznani v telefonu</string>
     <string name="connect_v2_pair_path">tafs v telefonu › Poveži aplikacije › Seznani Chrome</string>
     <string name="connect_v2_paired_on">Seznanjeno %1$s</string>
@@ -1555,12 +1560,23 @@
     <string name="connect_v2_pay_sites_hint">Eno spletno mesto na vrstico. Pustite prazno in ne bo mogel plačevati.</string>
     <string name="connect_v2_pick">Izberite povezavo, da vidite njena spletna mesta in tafe.</string>
     <string name="connect_v2_pick_taf">Izberite taf, nato se prijavite.</string>
+    <string name="connect_v2_remove">Odstrani</string>
     <string name="connect_v2_removed">Dostop odstranjen</string>
     <string name="connect_v2_save_key">Shrani ključ</string>
     <string name="connect_v2_sign_in_to">Prijava v %1$s</string>
+    <string name="connect_v2_signed_out">Odjavljeno</string>
+    <string name="connect_v2_since">od %1$s</string>
     <string name="connect_v2_site_access">Dostop do spletnih mest</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s spletno mesto</item>
+        <item quantity="two">%1$s spletni mesti</item>
+        <item quantity="few">%1$s spletna mesta</item>
+        <item quantity="other">%1$s spletnih mest</item>
+    </plurals>
+    <string name="connect_v2_sites">Spletna mesta</string>
     <string name="connect_v2_sites_hint">Eno spletno mesto na vrstico. Spletno mesto vključuje svoje poddomene; deluje tudi *.example.com.</string>
     <string name="connect_v2_sites_pending">%1$s obdrži stari seznam, dokler ne odobrite novega.</string>
+    <string name="connect_v2_unfinished_for">Za %1$s</string>
     <string name="connect_v2_unpair_chrome">Prekini seznanitev tega Chroma</string>
     <string name="connect_v2_use_it">Uporabi</string>
     <string name="connect_v2_use_key">Uporabi ključ</string>

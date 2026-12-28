@@ -1432,6 +1432,7 @@
     <string name="connect_v2_browsers">Shfletuesit</string>
     <string name="connect_v2_browsers_subtitle">Ku shfletojnë taf-et tuaja.</string>
     <string name="connect_v2_checking">Po kontrollohet nëse qasja u hoq…</string>
+    <string name="connect_v2_chrome_card_line">Çdo taf hap vetëm sajtet që rendit lidhja e tij dhe bën atë që i lejon Card-i i tij.</string>
     <string name="connect_v2_cloud_browser">Shfletues në re</string>
     <string name="connect_v2_cloud_browser_body">Hap sajte për një taf</string>
     <string name="connect_v2_connect_for_another">Lidhni %1$s për një taf tjetër</string>
@@ -1444,6 +1445,8 @@
     <string name="connect_v2_full_chrome_no">Chrome-i juaj përdor një listë sajtesh. Qasja e plotë është vetëm për shfletuesin në re.</string>
     <string name="connect_v2_full_pays">Paguan vetëm në sajtet që listoni.</string>
     <string name="connect_v2_full_private_no">Qasja e plotë është vetëm për një taf që nuk lexon postën, skedarët, bankën ose aplikacionet e tjera tuaja.</string>
+    <string name="connect_v2_go_on">Vazhdoni</string>
+    <string name="connect_v2_its_tafs">Taf-et e saj</string>
     <string name="connect_v2_key">Çelës</string>
     <string name="connect_v2_key_kept">tafs e ruan çelësin tuaj të enkriptuar. Vetëm taf-et që përdorin këtë lidhje mund ta përdorin. E krijoni në %1$s dhe mund ta fshini atje në çdo kohë.</string>
     <string name="connect_v2_limited">E kufizuar</string>
@@ -1453,7 +1456,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Një taf i ri</string>
     <string name="connect_v2_not_confirmed">Ende e pakonfirmuar</string>
+    <string name="connect_v2_not_finished">E papërfunduar</string>
     <string name="connect_v2_other_ways">Mënyra të tjera</string>
+    <string name="connect_v2_pair_another_chrome">Çiftoni një Chrome tjetër</string>
     <string name="connect_v2_pair_on_phone">Çiftoni në telefon</string>
     <string name="connect_v2_pair_path">tafs në telefonin tuaj › Lidhni aplikacione › Çiftoni një Chrome</string>
     <string name="connect_v2_paired_on">Çiftuar më %1$s</string>
@@ -1461,12 +1466,21 @@
     <string name="connect_v2_pay_sites_hint">Një sajt për rresht. Lëreni bosh dhe nuk do të mund të paguajë.</string>
     <string name="connect_v2_pick">Zgjidhni një lidhje për të parë sajtet dhe tafs-et e saj.</string>
     <string name="connect_v2_pick_taf">Zgjidhni taf-in, pastaj hyni.</string>
+    <string name="connect_v2_remove">Hiqni</string>
     <string name="connect_v2_removed">Qasja u hoq</string>
     <string name="connect_v2_save_key">Ruani çelësin</string>
     <string name="connect_v2_sign_in_to">Hyni në %1$s</string>
+    <string name="connect_v2_signed_out">Doli nga llogaria</string>
+    <string name="connect_v2_since">që nga %1$s</string>
     <string name="connect_v2_site_access">Qasja te sajtet</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s sajt</item>
+        <item quantity="other">%1$s sajte</item>
+    </plurals>
+    <string name="connect_v2_sites">Sajtet</string>
     <string name="connect_v2_sites_hint">Një sajt për rresht. Një sajt përfshin nëndomenet e tij; funksionon edhe *.example.com.</string>
     <string name="connect_v2_sites_pending">%1$s mban listën e vjetër derisa të miratoni të renë.</string>
+    <string name="connect_v2_unfinished_for">Për %1$s</string>
     <string name="connect_v2_unpair_chrome">Hiqni çiftimin e këtij Chrome</string>
     <string name="connect_v2_use_it">Përdoreni</string>
     <string name="connect_v2_use_key">Përdorni një çelës</string>
