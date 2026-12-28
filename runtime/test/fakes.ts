@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { digest } from "../src/cloud/tafdef.js";
-import { AgentsError, type AIBound, type AttachmentRef, type DeliveredFile, type Notify, type AgentDefinition, type AgentVersion, type TafDraftClaim, type Fired, type Look, type Looked, type Note, type Requester, type Run, type RunAt, type Schedule, type Session, type SessionEvent, type Switching, type Trial, type TrialSummary, type TrialWrite } from "../src/cloud/agents.js";
+import { AgentsError, type AgentOverview, OVERVIEW_PARTS, type AIBound, type AttachmentRef, type DeliveredFile, type Notify, type AgentDefinition, type AgentVersion, type TafDraftClaim, type Fired, type Look, type Looked, type Note, type Requester, type Run, type RunAt, type Schedule, type Session, type SessionEvent, type Switching, type Trial, type TrialSummary, type TrialWrite } from "../src/cloud/agents.js";
 import type { CoachStore } from "../src/cloud/coach.js";
 
 import type { DoorStore } from "../src/cloud/doors/model.js";
@@ -965,6 +965,30 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     async scheduleFirings(tenant, id, limit = 20) {
       if (!schedules.has(k(tenant, id))) throw gone();
       return (firings.get(k(tenant, id)) ?? []).slice(0, limit);
+    },
+    // Each part as its own route answers it, so a test that breaks one route has that part unread here too (kiff/agents'
+    // server/overview.go): no schedule is no schedule and no firings, never something unread.
+    async overview(tenant, ids, limits) {
+      const none = (err: unknown) => { if (err instanceof AgentsError && err.status === 404) return undefined; throw err; };
+      return new Map(await Promise.all(ids.map(async (id): Promise<[string, AgentOverview]> => {
+        const out: AgentOverview = {}, unread: NonNullable<AgentOverview["unread"]> = [];
+        const part = async (name: (typeof OVERVIEW_PARTS)[number], one: () => Promise<void>) => { try { await one(); } catch { unread.push(name); } };
+        await Promise.all([
+          part("runs", async () => { out.runs = await api.runs(tenant, id, false, limits.runs); }),
+          part("versions", async () => { out.versions = (await api.versions(tenant, id)).versions; }),
+          part("trial", async () => { out.trial = await api.openedTrial(tenant, id); }),
+          part("halt", async () => { out.halt = await api.halted(tenant, id); }),
+          part("schedule", async () => { out.schedule = await api.getSchedule(tenant, id).catch(none); }),
+          part("firings", async () => { out.firings = (await api.scheduleFirings(tenant, id, limits.firings).catch(none)) ?? []; }),
+        ]);
+        if (out.schedule && out.runs && out.runs.length >= limits.runs && !out.runs.some((r) => r.trigger === "schedule" && r.source === id)) {
+          await part("last_job", async () => {
+            const own = await api.scheduleRuns(tenant, id, limits.runs);
+            out.last_job = own.find((r) => r.session) ?? own[0];
+          });
+        }
+        return [id, { ...out, ...(unread.length ? { unread } : {}) }];
+      })));
     },
   };
 

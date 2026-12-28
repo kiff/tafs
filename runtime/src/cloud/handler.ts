@@ -20,7 +20,7 @@ import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
 import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
-import { type AgentDefinition, type TafDraftClaim, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState, servedSwitch, waitsForDraft } from "./agents.js";
+import { type AgentDefinition, type AgentOverview, OVERVIEW_PARTS, type TafDraftClaim, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState, servedSwitch, waitsForDraft } from "./agents.js";
 import { withoutRows } from "./notice-rows.js";
 import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
 import { type ApprovedDraft, onlyMember, actionsInForce, activeCards, approvedByStep, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, nameAgent, type DraftRead } from "./kiff.js";
@@ -353,7 +353,7 @@ export type AgentsAPI = Pick<Agents,
   "createSchedule" | "getSchedule" | "updateSchedule" | "switchSchedule" | "listSchedules" | "deleteSchedule" | "trigger" | "scheduleRuns" | "scheduleFirings" | "cancelRun" | "continueRun" | "continueHeld" | "answerCard" | "answerResult" | "answerWait" | "requesterAccess" | "claimTafDraft" | "tafDraft" | "unclaimedDrafts" | "getRun" | "runByKey" | "streamRun" | "resumeRun" | "steerRun" | "getAgent" |
   "versions" | "switchVersion" | "checkTool" | "look" | "startTrial" | "trial" | "beginSwitch" | "replaceSwitchDraft" | "cancelSwitch" | "createVersion" | "getVersion" |
   "createAttachment" | "readAttachment" | "listFiles" | "readDeliveredFile" | "downloadDeliveredFile" | "deleteDeliveredFile" |
-  "halt" | "resume" | "halted" | "eraseTenant" | "aiSpent" | "runs" | "pausedRuns" |
+  "halt" | "resume" | "halted" | "eraseTenant" | "aiSpent" | "runs" | "overview" | "pausedRuns" |
   "openTrial" | "openedTrial" | "trialMessage" | "endTrial"> & Partial<Pick<Agents, "aiSource" | "payOf" | "createExport" | "exportDownload" | "appendTurns">>;
 
 export interface Deps {
@@ -3483,24 +3483,6 @@ async function zoneFromPhone(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Pr
   }
 }
 
-/** A taf's versions, read at most once a minute per taf: Home asks on every open, and they change rarely. */
-const versionsSeen = new WeakMap<object, Map<string, { at: number; state: VersionState | undefined }>>();
-const VERSIONS_KEPT_MS = 60_000;
-
-async function keptVersions(deps: Deps, tenant: string, taf: string, now: Date): Promise<VersionState | undefined> {
-  // Kept per kiff/agents client: one for the running service, and never shared between two worlds.
-  let kept = versionsSeen.get(deps.agents);
-  if (!kept) { kept = new Map(); versionsSeen.set(deps.agents, kept); }
-  const key = `${tenant}|${taf}`;
-  const seen = kept.get(key);
-  if (seen && now.getTime() - seen.at < VERSIONS_KEPT_MS) return seen.state;
-  // A read that fails leaves the Cards apart and no last change, as before.
-  const state = await deps.agents.versions(tenant, taf).catch(() => undefined);
-  kept.set(key, { at: now.getTime(), state });
-  if (kept.size > 5000) kept.delete(kept.keys().next().value!);
-  return state;
-}
-
 /** Where tafs cloud keeps the account's zone, as KIFF last answered someone who manages its Cards. */
 const accountZoneKey = (tenant: string) => `${tenant}#account-zone`;
 
@@ -4927,6 +4909,38 @@ function report(run: Run, lang: Lang = "en") {
   const status = run.status === "COMPLETED" ? "idle" : run.status === "ERROR" || run.status === "CANCELLED" ? "terminated" : "running";
   const counted = countedLine(run, lang);
   return { status, text: run.output ?? "", ...(counted ? { counted } : {}) };
+}
+
+/** How many of each taf's latest runs Home reads. */
+const HOME_RUNS = 20;
+
+/** How long a taf's last result can be on Home, in characters: one line of a list. */
+const LAST_RESULT_MAX = 200;
+
+/** The first line a report says something in, as a list shows it: its heading, quote and list marks and its bold ones off. */
+function reportLine(text: string): string {
+  for (const l of text.split("\n")) {
+    const line = summaryLine(l.replace(/^\s*(?:(?:#+|>|[*-])\s+)+/, "").replace(/\*\*/g, ""), LAST_RESULT_MAX);
+    if (/[\p{L}\p{N}]/u.test(line)) return line;
+  }
+  return "";
+}
+
+/**
+ * What came of a taf's job the last time it ran, as Home's list says it: the newest run its schedule started, by the
+ * clock or by hand, that opened a session, with its report's first line, or why it stopped where it wrote none; with
+ * none started, the newest one's error. `null`: its job hasn't run yet. Undefined: that couldn't be read, which is never
+ * said as "none". From what Home already read, so an app asks for no taf's runs one by one: kiff/agents says the job's
+ * newest run beside a taf's last runs where all of those are another's, a busy chat's or a door's.
+ */
+function lastResultOf(me: KIFFIdentity, taf: Taf, held: AgentOverview, lang: Lang, now: Date) {
+  if (!held.runs || held.unread?.includes("last_job")) return undefined;
+  const runs = held.runs.filter((r) => r.trigger === "schedule" && r.source === taf.id);
+  const run = runs.find((r) => r.session) ?? runs[0] ?? held.last_job;
+  if (!run) return null;
+  const line = run.session ? reportLine(run.output ?? "") : "";
+  const error = run.error ? runFailure(run, lang, { zone: me.timeZone ?? "UTC", now })?.words ?? oneLine(run.error, LAST_RESULT_MAX) : "";
+  return { session: run.session, at: iso(run.created), status: report(run, lang).status, ...(line ? { line } : {}), ...(error ? { error } : {}) };
 }
 
 /** A message in a taf's thread. A run's opening instruction is the owner's, of kind "kickoff". */
@@ -16011,11 +16025,11 @@ async function forget(me: KIFFIdentity, taf: Taf, escapedName: string, deps: Dep
  * A taf as the app shows it: paused when its schedule is off, with its next and last runs. Its last run is any of its own,
  * scheduled or from its chat, never a trial's: a taf that works from its chat has run once it has.
  */
-async function view(taf: Taf, me: KIFFIdentity, deps: Deps, schedule?: Schedule, read?: { runs: Run[] | undefined }, lang: Lang = "en") {
-  // The taf's recent runs when the caller read them already (the home list): never read twice.
+async function view(taf: Taf, me: KIFFIdentity, deps: Deps, schedule?: Schedule, read?: { runs: Run[] | undefined; schedule: Schedule | undefined }, lang: Lang = "en") {
+  // The taf's recent runs and its schedule when the caller read them already (the home list): never read twice.
   const runs = read ? Promise.resolve(read.runs) : deps.agents.runs(me.tenantID, taf.id, false, LAST_RUN_LOOK).catch(() => undefined);
   let [s, last] = await Promise.all([
-    schedule ? Promise.resolve(schedule) : deps.agents.getSchedule(me.tenantID, taf.id).catch(() => undefined),
+    schedule || read ? Promise.resolve(schedule ?? read?.schedule) : deps.agents.getSchedule(me.tenantID, taf.id).catch(() => undefined),
     runs.then((r) => r?.find((x) => x.trigger !== "trial")),
   ]);
   // Its hours are in the schedule's own zone, where they were agreed: said there, with the place when it isn't the account's.
@@ -16204,7 +16218,7 @@ async function ready(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<Re
 /** Home's fields that its count of what needs its person is made of: with one of them unread the count would be short. */
 const NEEDS_YOU_PARTS = ["your_steps", "your_turns", "held_sends", "coach_waiting", "sign_ins", "refusals", "replies_waiting", "phone_lines", "reconnects"];
 
-/** How many of Home's reads for each taf are under way at once: an account with 45 tafs asks for each of them eight times. */
+/** How many of Home's reads for each taf are under way at once, beside the one ask for all that kiff/agents holds of them. */
 const HOME_READS = 40;
 
 async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
@@ -16281,19 +16295,15 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // Coach's paused chats, read once: for a taf whose setup stopped partway, and for the cards Coach waits on its person with.
   // A read that fails shows neither, and both are said to be unread.
   const coach = records.find((t) => t.job === SETUP_JOB && !t.removing);
-  // Its schedule's last firings too, for its health and a sign-in that stopped its run. Outside the count: their limit in
-  // time runs from their start, so a slow one never holds the place of another read. They may take as long as the reads
-  // beside them do, since Home waits for those anyway: one that came in by then isn't late.
-  const besideIn = signal();
-  const firing = Promise.all(tafs.map((t) => firingsFor(deps, me.tenantID, t, besideIn.done)));
-  const [recent, trials, halts, dead, lights, replies, versionsOf, open, ranOut, phoneLines] = await Promise.all([
-    ofEach((t) => deps.agents.runs(me.tenantID, t.id, false, 20).catch(orMiss(undefined, "your_steps", "replies_waiting", ...(managed(t) ? ["refusals"] : [])))),
+  // What kiff/agents holds of each taf, in one ask for all of them: its last runs, versions, open trial, halt, schedule and
+  // firings. A part it couldn't read is named, for that taf alone, and what rests on it is said to be unread.
+  const asked = deps.agents.overview(me.tenantID, tafs.map((t) => t.id), { runs: HOME_RUNS, firings: HEALTH_FIRINGS })
+    .then((all) => tafs.map((t) => all.get(t.id) ?? { unread: [...OVERVIEW_PARTS] }));
+  const [engine, trials, dead, lights, replies, open, ranOut, phoneLines] = await Promise.all([
+    asked,
     // Each taf's open trial, its own entry in the app's menu (kiff/tafs#173). One that can't
     // be read leaves that entry out, never the list.
-    ofEach((t) => deps.agents.openedTrial(me.tenantID, t.id).then((tr) => trialFor(me, t, tr, deps, lang)).catch(() => null)),
-    // A halted taf reads halted everywhere (kiff/tafs#236, item 13): kiff/agents holds it, on
-    // its own or with its account. A read that fails leaves its state as the rest says, and its row names it.
-    ofEach((t) => deps.agents.halted(me.tenantID, t.id).then((h) => h.halted, orMissOn(false, t, "state"))),
+    asked.then((all) => Promise.all(tafs.map((t, i) => read(() => trialFor(me, t, all[i]!.trial, deps, lang)).catch(() => null)))),
     // Each taf's hand-offs the receiving taf didn't finish (delivery.ts): they count in its Needs you. One read each.
     ofEach((t) => deadOf(deps, me.tenantID, t.id, now)),
     // Each taf's doors, for its avatar's rim: a read that fails shows none, and its row names it.
@@ -16302,8 +16312,6 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
         (await onCases(doorContext(deps), me.tenantID, t.id).catch(() => undefined))?.ids, wordsIn(lang).coach_waiting_set_aside).catch(orMissOn([], t, "doors"))
       : []),
     ofEach(async (t) => deps.doors ? heldRepliesOf(deps.doors.store, me.tenantID, t.id).catch((err: unknown) => { orMissOn([], t, "doors")(); return orMiss([], "needs_you")(err); }) : []),
-    // Each taf's versions, kept a minute: the Cards its live version was approved with show as one Card, and its last change.
-    ofEach((t) => keptVersions(deps, me.tenantID, t.id, now)),
     // A run tafs cloud ended (set aside, stale or discarded) that kiff/agents keeps PAUSED waits on no one.
     coach ? read(() => coachPaused(deps, me.tenantID, coach.id)).catch(orMiss(UNREAD, "coach_waiting")) : NONE_PAUSED,
     // The questions that ran out (ranout.ts), only to an app that says it draws them. They count in no number: nothing waits.
@@ -16318,15 +16326,24 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
       const claimed = phoneLineClaimed(await doorsOf(deps.doors!.store, me.tenantID, t.id).catch(orMiss([], "phone_lines")), last4);
       return { taf: { id: t.id, name: t.name }, last4, until: p.until, claimed };
     }))).then((all) => phoneLinesWaiting(all.filter((x): x is NonNullable<typeof x> => x !== undefined), now, lang)) : [],
-  ]).finally(besideIn.fire);
-  const fired = await firing;
+  ]);
+  // Each part of it, taf by taf, with what a part that wasn't read leaves unsaid.
+  const part = <T>(name: (typeof OVERVIEW_PARTS)[number], value: (o: AgentOverview) => T, unsaid: (t: Taf) => T): T[] =>
+    tafs.map((t, i) => (engine[i]!.unread?.includes(name) ? unsaid(t) : value(engine[i]!)));
+  const recent = part("runs", (o) => o.runs, (t) => { missed("not_read", "your_steps", "replies_waiting", ...(managed(t) ? ["refusals"] : [])); return undefined; });
+  // A halted taf reads halted everywhere (kiff/tafs#236, item 13): kiff/agents holds it, on
+  // its own or with its account. One that couldn't be read leaves its state as the rest says, and its row names it.
+  const halts = part("halt", (o) => o.halt?.halted === true, (t) => orMissOn(false, t, "state")());
+  // Its schedule's last firings, for its health and a sign-in that stopped its run: none for a taf with no schedule.
+  const firings = part<Fired[] | undefined>("firings", (o) => o.firings ?? [], () => undefined);
+  const fired = tafs.map((t, i) => (noFirings(t) ? [] : firings[i]));
   // A door reply waiting for the owner to send it: one line in Needs you each. Each taf's door light carries its
   // newest reply's line, in the person's language, so Needs you shows it as the notification says it.
   // Held replies the apps can send (a writer the taf couldn't answer isn't counted until the apps draw it).
   const heldReplies = replies.flat().filter((h) => !h.cant_do && !h.set_aside);
   const [withGrants, hands] = await Promise.all([connecting, handing]);
   const accountConns: AccountConnection[] = (withGrants ?? []).map(({ grant: _grant, ...c }) => c);
-  if (ranOut === undefined) missed("not read", "ran_out");
+  if (ranOut === undefined) missed("not_read", "ran_out");
   const checkConns = fired.some((f) => f?.some((x) => x.outcome === "failed_check")) ? accountConns : [];
   // Setup's agent and a taf being removed are tafs cloud's too: never another agent.
   // Another agent's colour isn't kept: it can change when a taf is added.
@@ -16342,10 +16359,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // Each names its chat as Coach's history does: one read of each waiting chat, few at most. One that can't be read is unnamed.
   const waitingChats = coach ? waitingRuns(coachOpen, coach.id, me.subject, now) : [];
   // The third round: what needs the tafs' runs, Coach's paused chats or planque's connections, and nothing of each other.
-  const [views, checkTools, halfMade, titled, late, stepsOf, signIns, refusals] = await Promise.all([
-    Promise.all(tafs.map((t, i) => read(() => view(t, me, deps, undefined, { runs: recent[i] }, lang)))),
-    // The read a failing check names, only for a check whose tool is on none of the taf's connections now: its line names it.
-    Promise.all(tafs.map((t, i) => read(() => checkToolOf(recent[i] && fired[i] ? healthOf(recent[i]!, fired[i]!, now) : undefined, me.tenantID, t, deps)))),
+  const [views, halfMade, titled, late, stepsOf, signIns, refusals] = await Promise.all([
+    Promise.all(tafs.map((t, i) => read(() => view(t, me, deps, undefined, { runs: recent[i], schedule: engine[i]!.schedule }, lang)))),
     // Home lists tafs only. An agent made through KIFF's API isn't one: it's KIFF's, and KIFF shows it, never the
     // tafs app. The one exception is a taf whose setup stopped partway (Coach drafted it, its Card is signed, and no
     // taf was made): it's listed as being set up, by the name Coach gave it, with the way back to the chat where it
@@ -16383,7 +16398,8 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   const listed = tafs.map((t, i) => {
     const v = views[i]!;
     const trial = trials[i];
-    const versions = versionsOf[i]?.versions ?? [];
+    // The Cards its live version was approved with show as one Card, and its newest version is its last change.
+    const versions = engine[i]!.versions ?? [];
     const together = versions.filter((x) => x.live).map((x) => (x.cards ?? []).map((c) => c.id));
     // Whether it ever had a Card, so an app never draws a taf with no Card at all as a revoked one.
     const card = { ...summary(cards.get(t.kiffAgent) ?? [], langOf(event), together), issued: everCarded.has(t.kiffAgent) };
@@ -16401,7 +16417,9 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
     const day = v.schedule_time_zone_words && limitsADay((cards.get(t.kiffAgent) ?? []).filter((c) => c.active))
       ? { schedule_time_zone_words: `${v.schedule_time_zone_words} \u00b7 ${cardDayLine(me.timeZone ?? "UTC", langOf(event))}` } : {};
     const rowMissed = rowUnread.get(t.id);
-    return { ...v, ...(rowMissed ? { unread: [...rowMissed].sort() } : {}), ...day, ...(words ? { job_summary: words } : {}), ...(labelsOf.get(t.id)!.length ? { labels: labelsOf.get(t.id) } : {}), ...(trial ? { trial } : {}), ...(lastChange ? { last_change: lastChange } : {}), color: t.color ?? colors.get(t.id) ?? 0, state, waiting: held, card, ...(lights[i]!.length ? { doors: lights[i], avatar_rim: avatarRim(lights[i]!) } : {}), ...(work ? { work } : {}), ...(health ? { health: healthView(health, langOf(event), { billing: me.capabilities.includes("billing.manage") }, me.timeZone ?? "UTC", now, undefined, checkTools[i]) } : {}),
+    // What its job came to the last time it ran.
+    const lastResult = lastResultOf(me, t, engine[i]!, langOf(event), now);
+    return { ...v, ...(rowMissed ? { unread: [...rowMissed].sort() } : {}), ...day, ...(words ? { job_summary: words } : {}), ...(labelsOf.get(t.id)!.length ? { labels: labelsOf.get(t.id) } : {}), ...(trial ? { trial } : {}), ...(lastChange ? { last_change: lastChange } : {}), ...(lastResult !== undefined ? { last_result: lastResult } : {}), color: t.color ?? colors.get(t.id) ?? 0, state, waiting: held, card, ...(lights[i]!.length ? { doors: lights[i], avatar_rim: avatarRim(lights[i]!) } : {}), ...(work ? { work } : {}), ...(health ? { health: healthView(health, langOf(event), { billing: me.capabilities.includes("billing.manage") }, me.timeZone ?? "UTC", now, undefined, engine[i]!.schedule?.check?.tool) } : {}),
       // The promise is a setting: said even when the runs couldn't be read, so the apps' "Answer within" holds.
       ...(runs ? waitingOf(runs, fired[i], t, now, langOf(event)) : (t.respondWithin ? { promise: { hours: t.respondWithin } } : {})) };
   });
@@ -20012,7 +20030,7 @@ const FAILING_ALONE_MS = 6 * 3600_000;
 /** How long a run of failures is remembered as said. */
 const FAILING_KEPT_MS = 30 * 24 * 3600_000;
 
-/** How long Home waits for a taf's firings before it shows the taf without its health. */
+/** How long an answer waits for a taf's firings before it goes without what they say. Home has them with its one ask. */
 const HEALTH_READ_MS = 1500;
 
 /**
@@ -20034,23 +20052,14 @@ function noFirings(taf: Taf): boolean {
   return taf.unscheduled === true || taf.untimed === true;
 }
 
-/** Something that happens once, and what waits for it. */
-function signal(): { done: Promise<void>; fire: () => void } {
-  let fire = () => {};
-  const done = new Promise<void>((resolve) => { fire = resolve; });
-  return { done, fire };
-}
-
 /**
  * A taf's schedule's last firings, for its health: none for a taf with no schedule, and undefined when the read fails or
- * is late. Late is longer than HEALTH_READ_MS, and, where other reads run beside it, not in when they are (`beside`): so a
- * slow kiff/agents holds no answer longer than that.
+ * is late, which is longer than HEALTH_READ_MS: so a slow kiff/agents holds no answer longer than that.
  */
-async function firingsFor(deps: Deps, tenant: string, taf: Taf, beside?: Promise<void>): Promise<Fired[] | undefined> {
+async function firingsFor(deps: Deps, tenant: string, taf: Taf): Promise<Fired[] | undefined> {
   if (noFirings(taf)) return [];
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const limit = new Promise<void>((resolve) => { timer = setTimeout(resolve, HEALTH_READ_MS); });
-  const late = Promise.all([limit, beside]).then(() => undefined);
+  const late = new Promise<undefined>((resolve) => { timer = setTimeout(() => resolve(undefined), HEALTH_READ_MS); });
   try {
     // No such schedule is an answer, and not a read that failed: nothing has fired.
     return await Promise.race([deps.agents.scheduleFirings(tenant, taf.id, HEALTH_FIRINGS)
