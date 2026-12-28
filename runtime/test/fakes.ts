@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { digest } from "../src/cloud/tafdef.js";
 import { AgentsError, type AIBound, type AttachmentRef, type DeliveredFile, type Notify, type AgentDefinition, type AgentVersion, type TafDraftClaim, type Fired, type Look, type Looked, type Note, type Requester, type Run, type RunAt, type Schedule, type Session, type SessionEvent, type Switching, type Trial, type TrialSummary, type TrialWrite } from "../src/cloud/agents.js";
+import { claimItem, claimOf } from "../src/cloud/claim-item.js";
 import type { CoachStore } from "../src/cloud/coach.js";
 
 import type { DoorStore } from "../src/cloud/doors/model.js";
@@ -819,7 +820,7 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       failing("claimTafDraft");
       const d = setupDrafts.get(draftID);
       if (!d || d.tenant !== tenant) throw gone();
-      if (d.keyRef && d.keyRef !== keyRef) throw new AgentsError(409, "this draft's key was already claimed into another key_ref");
+      if (d.keyRef && d.keyRef !== keyRef) throw new AgentsError(409, "this draft's key was already claimed into another key_ref", undefined, "draft_claimed");
       d.keyRef = keyRef;
       return { agent_id: d.agent, ...(d.waits ? { waits_for_start: true } : {}), ...(connect ? d.connects ?? { connect: "none" } : {}) };
     },
@@ -1016,7 +1017,8 @@ export function memoryClaims(): Claims & { held: Map<string, Claim> } {
   const held = new Map<string, Claim>();
   return {
     held,
-    async get(t, d) { return held.get(`${t}#${d}`); },
+    // Kept and read as the table does (claim-item.ts).
+    async get(t, d) { const c = held.get(`${t}#${d}`); return c && claimOf(claimItem(c)); },
     async put(t, d, c) { held.set(`${t}#${d}`, c); },
     async remove(t, d) { held.delete(`${t}#${d}`); },
   };

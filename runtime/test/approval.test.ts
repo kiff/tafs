@@ -8420,9 +8420,12 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     const { s, w, tap, report, issue } = await job();
     const r = await tap();
     issue();
+    await w.coach.put("t_acme#apps-wait#drf_1", { at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
     s.connectFails = ["grt_sheets"];
     expect((await report(askID(r))).body).toMatchObject({ code: "sign_in_not_confirmed", error: en.approval_connecting("Google Sheets") });
     expect(w.told()).toBeUndefined();
+    // One that's only out of reach goes on waiting, and no taf is made of the draft meanwhile.
+    expect(await w.coach.get("t_acme#apps-wait#drf_1")).toBeDefined();
     s.connectFails = undefined;
     expect((await report(askID(r))).body.answer).toBe("approved");
     expect(w.told()?.answer).toBe("approved");
@@ -8434,10 +8437,14 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
       const r = await tap();
       issue();
       s.connectDown = status;
+      // KIFF's word of the yes came first, and couldn't connect them.
+      await w.coach.put("t_acme#apps-wait#drf_1", { at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
       const out = await report(askID(r));
       expect(out.body.answer, String(status)).toMatch(/^failed: the job's rules are approved, but that approval no longer connects Gmail \(grant grt_gmail\), Google Sheets \(grant grt_sheets\)/);
       expect(out.body.note, String(status)).toBe(en.approval_app_not_yet("Gmail and Google Sheets"));
       expect(String(w.told()?.answer)).toMatch(/^failed: /);
+      // Each has its own approval from here, so the hand-over asks the first yes for none of them.
+      expect(await w.coach.get("t_acme#apps-wait#drf_1"), String(status)).toBeUndefined();
     }
   });
 
