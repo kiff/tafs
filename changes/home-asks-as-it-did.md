@@ -1,0 +1,1 @@
+- **Home asks its servers in the order it had before.** Asking for everything side by side made nothing quicker: it's as many questions, at the same width, and on an account with many tafs Home took a little longer. Reading an account's tafs with one question each time is what comes next.
