@@ -1,7 +1,7 @@
 import { waitsForConsent } from "../consent.js";
 import { randomBytes } from "node:crypto";
 import { AgentsError } from "../agents.js";
-import { deviceLang, type Notification, sendNotification } from "../push.js";
+import { deviceLang, type Notification, phonesToTell, sendNotification } from "../push.js";
 import { type Lang, plural, type Words, wordsIn } from "../words/index.js";
 import { apsFor, levelOf } from "../levels.js";
 import type { Taf } from "../handler.js";
@@ -346,7 +346,7 @@ async function tellUnanswered(ctx: DoorsContext, tenant: string, taf: Taf, items
 // Each phone in its own language, the alert built once per language.
 async function tellAnswerers(ctx: DoorsContext, tenant: string, build: (lang: Lang) => Notification): Promise<void> {
   try {
-    const { devices } = await ctx.push.get(tenant);
+    const devices = await phonesToTell(tenant, { push: ctx.push, changed: ctx.pushAudience?.changed });
     const built = new Map<Lang, Notification>();
     const of = (lang: Lang) => built.get(lang) ?? built.set(lang, build(lang)).get(lang)!;
     await Promise.all(devices.filter((d) => d.answers).map((d) => sendNotification(ctx.apns, d, of(deviceLang(d))).catch(() => "failed")));

@@ -26,7 +26,7 @@ import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.j
 import { type ApprovedDraft, onlyMember, actionsInForce, activeCards, approvedByStep, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, nameAgent, type DraftRead } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { changedMark, markChanged } from "./changed.js";
-import { alertTarget, changeNotification, MEMBER_JOINED, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
+import { alertTarget, changeNotification, MEMBER_JOINED, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, phonesToTell, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
 import { setupDefinition } from "./setupdef.js";
 import { definitionOf, jobOf, SETUP_JOB, withDisclose } from "./definition-of.js";
@@ -2000,6 +2000,8 @@ async function alert(event: HTTPEvent, deps: Deps): Promise<unknown> {
   // phone with an older target, hasn't handed it yet.
   const signer = signature ? secrets.find((secret) => signedByKIFF(signature, raw, [secret], now)) : undefined;
   if (!signer) throw new HTTPError(401, "not signed by KIFF");
+  // Whatever KIFF tells the phones, an open computer hears too (changed.ts): also a held call that waits for the brief, and rings none.
+  if (deps.coach) await markChanged(deps.coach, tenant, undefined, now);
   if (str(parsed.outcome) === MEMBER_JOINED) return memberJoined(tenant, now, deps);
 
   let handedOn = true;
@@ -16904,7 +16906,7 @@ export async function sweepBriefs(deps: Deps): Promise<Array<{ tenant: string; a
     const due = briefDue(now, kept.zone);
     if (!due) continue;
     if (!(await deps.coach.once(`${tenant}#brief-sent#${due.at.toISOString()}`, new Date(now.getTime() + 24 * 3600_000)).catch(() => false))) continue;
-    const { devices } = await deps.push.get(tenant).catch(() => ({ devices: [] as Device[] }));
+    const devices = await phonesToTell(tenant, { push: deps.push, changed: pushAudienceOf(deps)?.changed }).catch(() => [] as Device[]);
     let sent = 0;
     for (const d of devices.filter((x) => x.answers)) {
       const r = await sendNotification(deps.apns, d, briefNotification(due.at, due.next_at, due.hm, deviceLang(d))).catch(() => "failed" as const);
@@ -21062,7 +21064,7 @@ function endedWords(stop: string | undefined, w: ReturnType<typeof wordsIn>): st
  */
 async function tellPhones(deps: Deps, tenant: string, n: Notification | ((lang: Lang) => Notification)): Promise<void> {
   try {
-    const { devices } = await deps.push.get(tenant);
+    const devices = await phonesToTell(tenant, { push: deps.push, changed: pushAudienceOf(deps)?.changed });
     await Promise.all(devices.filter((d) => d.answers).map(async (d) => {
       // Each phone in the language it registered with (docs/languages.md).
       const r = await sendNotification(deps.apns, d, typeof n === "function" ? n(deviceLang(d)) : n).catch(() => "failed" as const);

@@ -728,8 +728,9 @@ again when it comes to the front, which covers a push that came late or not at a
 that stands open also looks again by itself each minute while the app is in front, for a phone that
 hears no live update (no push address, or alerts said no).
 
-A computer has no push, so it asks. Each time that a phone would be told, tafs cloud also writes a mark
-(`runtime/src/cloud/changed.ts`): the account's in `tellChange`, the person's own in `tellPersonsPhones`. It's written
+A computer has no push, so it asks. Each time that a phone would be told, by a silent push or by an alert, tafs cloud also
+writes a mark (`runtime/src/cloud/changed.ts`): the account's in `tellChange`, in `phonesToTell`, where every alert of tafs
+cloud's own takes its phones, and as an alert of KIFF's arrives; the person's own in `tellPersonsPhones`. It's written
 before anything of the push, so an account with no phone has it, and two changes in a second move it twice.
 `GET /v1/home/changed` gives a person both as one word. It says that something changed, and never what: no taf, no kind
 and no time. The account's part moves for everybody on the account, also for a change to a taf that isn't shared

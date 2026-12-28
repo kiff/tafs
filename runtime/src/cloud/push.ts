@@ -896,6 +896,16 @@ export function alertTarget(t: unknown): { id: string; secret: string } {
   return { id, secret };
 }
 
+/**
+ * The account's phones, for whoever has something to tell them: every sender but this file's own takes them here, and never
+ * from the store. Its open computers have no push, so the mark they ask for (changed.ts) moves first, also where the account
+ * has no phone, or none that wants this alert.
+ */
+export async function phonesToTell(tenant: string, deps: { push: PushStore; changed?: (tenant: string) => Promise<void> }): Promise<Device[]> {
+  await deps.changed?.(tenant);
+  return (await deps.push.get(tenant)).devices;
+}
+
 /** Changes told to an account's phones in the last few seconds, by account, kind and taf: told once. */
 const told = new Map<string, number>();
 const TELL_EVERY_MS = 3000;

@@ -10232,6 +10232,20 @@ describe("a schedule whose runs keep failing to start", () => {
     expect(w.pushed).toHaveLength(2);
   });
 
+  it("moves an open computer's mark with the alert, also on an account with no phone, and not while nothing new is said", async () => {
+    for (const phones of [2, 0]) {
+      const { w, deps } = await setUp({ since: SINCE, firings: 2, run: "run_2" });
+      w.phones.length = phones;
+      const mark = async () => (await call(w, "GET", "/v1/home/changed", { token: "ana", deps })).body.changed as string;
+      const before = await mark();
+      expect(await sweepFailingSchedules(deps)).toHaveLength(1);
+      const told = await mark();
+      expect(told, `${phones} phones`).not.toBe(before);
+      expect(await sweepFailingSchedules(deps)).toEqual([]);
+      expect(await mark()).toBe(told);
+    }
+  });
+
   it("waits for a second firing, unless a lone failure is six hours old with none working since", async () => {
     const { w, deps } = await setUp({ since: SINCE, firings: 1 });
     expect(await sweepFailingSchedules(deps)).toEqual([]);
@@ -20961,6 +20975,26 @@ describe("an open computer hears that something changed", () => {
     expect(home.status).toBe(200);
     expect(home.body).not.toHaveProperty("changed");
     expect(home.body.tafs.length).toBeGreaterThan(0);
+  });
+
+  it("moves with what KIFF tells the phones, also a held call that waits for the brief and rings none, and with nothing that KIFF didn't sign", async () => {
+    const t = setup();
+    t.deps.push = { ...t.deps.push, get: async () => ({ devices: [], secrets: ["whsec_1"] }) };
+    const alert = async (event: string, outcome: string, secret = "whsec_1") => {
+      const body = JSON.stringify({ tenant_id: "t_acme", event_id: event, outcome, hold: { id: "hold_1", title: "Read one email" } }), at = Math.floor(t.w.now.getTime() / 1000);
+      const sig = `t=${at},v1=${createHmac("sha256", secret).update(`${at}.${body}`).digest("hex")}`;
+      return (await handle({ rawPath: "/v1/kiff/alerts", requestContext: { http: { method: "POST" } }, headers: { "KIFF-Signature": sig }, body }, t.deps)).statusCode;
+    };
+    const mark = async () => (await t.changed()).body.changed as string;
+    const before = await mark();
+    expect(await alert("evt_0", "held", "whsec_2")).toBe(401);
+    expect(await mark()).toBe(before);
+    const seen = [before];
+    for (const [event, outcome] of [["evt_1", "held"], ["evt_2", "approved"]] as const) {
+      await alert(event, outcome);
+      seen.push(await mark());
+    }
+    expect(new Set(seen).size).toBe(3);
   });
 
   it("goes on with the change where the mark can't be written", async () => {

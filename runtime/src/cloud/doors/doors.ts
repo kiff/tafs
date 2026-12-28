@@ -2,7 +2,7 @@ import type { PhoneLines } from "./phone.js";
 import { createHash, randomBytes } from "node:crypto";
 import { AgentsError, type AIBound, type Run } from "../agents.js";
 import { refTenant, type Note } from "../coach.js";
-import { type PushAudience, type Device, deviceLang, type PushStore, type Sender, sendNotification, tellChange } from "../push.js";
+import { type PushAudience, type Device, deviceLang, type PushStore, type Sender, phonesToTell, sendNotification, tellChange } from "../push.js";
 import { hasOwnWords, LANGUAGE_NAMES, type Lang, type Words, wordsIn } from "../words/index.js";
 import type { AgentsAPI, ResultPlace, Taf, Tafs } from "../handler.js";
 import { APPS, type DoorApp } from "./apps.js";
@@ -731,7 +731,7 @@ async function countDropped(ctx: DoorsContext, tenant: string, taf: Taf, door: D
 // Each phone hears it in its own language (deviceLang), worded once per language.
 async function tellOwner(ctx: DoorsContext, tenant: string, taf: Taf, words: (w: Words) => string, knock: string, about: "knock" | "reply" | "not_sent" = "knock"): Promise<void> {
   try {
-    const { devices } = await ctx.push.get(tenant);
+    const devices = await phonesToTell(tenant, { push: ctx.push, changed: ctx.pushAudience?.changed });
     const bodies = new Map<Lang, string>();
     const bodyFor = (d: Device) => {
       const lang = deviceLang(d);
