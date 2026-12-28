@@ -386,14 +386,15 @@ struct HeldCallCard: View {
             // A call read only in part is refused, nothing else (`HeldCall.offersRefuse`).
             // The other choices: side by side, stacked at the accessibility text sizes, so Refuse stays in the card.
             (dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))) {
-                if call.offersNextSteps {
+                // A call whose taf isn't named here is refused, nothing else (`AppModel.answer` sends no other answer for it).
+                if call.offersNextSteps, model.holderName(call.tafID) != nil {
                     ForEach(call.nextSteps, id: \.self) { step in
                         Button(step) { send(.nextStep(step)) }
                             .buttonStyle(OutlineButtonStyle())
                     }
                 }
                 // A held mail send: Change refuses it with the person's words for the taf, which drafts again.
-                if call.offersChange {
+                if call.offersChange, model.holderName(call.tafID) != nil {
                     Button(Words.NeedsYou.change) { changing = true }
                         .buttonStyle(OutlineButtonStyle())
                         .accessibilityIdentifier("held.change")
