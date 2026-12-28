@@ -327,7 +327,7 @@ export const zhHant: Words = {
   approval_answer_approved_by_colleague: "已由同事核准",
   approval_answer_declined: "已拒絕",
   approval_no_not_kept: "你的拒絕尚未儲存，因此這仍可能被核准。請稍後再試。",
-  approval_changed: "Coach 已變更此請求：請見下方",
+  approval_replaced: "較新的卡片已取代這張。",
   approval_said_no: "你已拒絕這一項，因此無法再核准。請向 Coach 要求新的。",
   approval_not_waiting: "這一項已不再等待回覆。請重新閱讀聊天以了解目前狀況。",
   version_decline_in_use: "這個版本已在使用中，因此無法拒絕。若要停止，請暫停 taf，或回到較早的版本。",

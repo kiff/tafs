@@ -334,7 +334,7 @@ export const nl: Words = {
   approval_answer_approved_by_colleague: "Goedgekeurd door een collega",
   approval_answer_declined: "Geweigerd",
   approval_no_not_kept: "Je nee is nog niet bewaard, dus dit kan nog worden goedgekeurd. Probeer het zo opnieuw.",
-  approval_changed: "Coach heeft dit verzoek gewijzigd: zie hieronder",
+  approval_replaced: "Een nieuwere kaart heeft deze vervangen.",
   approval_said_no: "Je hebt hier nee op gezegd, dus het kan niet meer worden goedgekeurd. Vraag Coach om een nieuwe.",
   approval_not_waiting: "Hier wordt geen antwoord meer verwacht. Lees de chat opnieuw om te zien hoe het ervoor staat.",
   version_decline_in_use: "Deze versie is al in gebruik, dus je kunt hem niet afwijzen. Pauzeer het taf of ga terug naar een eerdere versie om hem te stoppen.",

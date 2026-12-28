@@ -6,7 +6,7 @@ import { en } from "../src/cloud/words/en.js";
 import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
-import { SAID_NO, CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, AT_SETUP_ON_MAX, CARD_TIME_APPROVED, CARD_TIME_FIXED, cardTimeLong, FIRST_RUN_UNAPPROVED, FIRST_RUN_UNDRAWN, CARD_TIME_PASSED, cardTimeOf, handsOffShownKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
+import { SAID_NO, REPLACED_ANSWER, CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, AT_SETUP_ON_MAX, CARD_TIME_APPROVED, CARD_TIME_FIXED, cardTimeLong, FIRST_RUN_UNAPPROVED, FIRST_RUN_UNDRAWN, CARD_TIME_PASSED, cardTimeOf, handsOffShownKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, handle, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
@@ -9203,11 +9203,11 @@ describe("a draft KIFF made from the rules", () => {
       expect(await mine.tap()).toMatchObject({ outcome: "read_again" });
     });
 
-    /** The approval cards a read of the chat draws, by id: a draft's version, its answer, and what the app reads on for. */
+    /** The approval cards a read of the chat draws, by id, but for the chat's first (a1), which a2 took the place of: a draft's version, its answer, and what the app reads on for. */
     type Drawn = { component: { type: string; id: string; draft_version?: string; signs?: unknown }; answer?: { state: string; answer?: string; words: string } };
     const cards = async (w: Awaited<ReturnType<typeof world>>, headers: Record<string, string> = {}, token = "ana") => {
       const { body } = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, headers, undefined, token);
-      const drawn = (body.components as Drawn[]).filter((c) => c.component.type === "approval");
+      const drawn = (body.components as Drawn[]).filter((c) => c.component.type === "approval" && c.component.id !== "a1");
       return { drawn, a2: drawn.findLast((c) => c.component.id === "a2"), working: body.working as { session: string; run: string } | null };
     };
     /** What Coach was told on card a2: its answer. */
@@ -9416,7 +9416,7 @@ describe("a request that Coach changed: the older card ends, and only the newer 
     w.neverRead();
     const r = await w.call("POST", ASK, YES);
     expect([r.status, r.body.code]).toEqual([409, "card_replaced"]);
-    expect(r.body.words).toBe("Coach changed this request: see below");
+    expect(r.body.words).toBe("A newer card replaced this one.");
     expect(s.withdrawn).toEqual(["ana drf_1 draft"]);
     expect(s.drafts.drf_2!.status).toBe("draft");
   });
@@ -9444,9 +9444,68 @@ describe("a request that Coach changed: the older card ends, and only the newer 
     const w = await world(s, { draft: "drf_1" });
     const next = await w.agents.api.startRun("t_acme", COACH, "Only 50 a day", { requester: { kind: "member", id: "u_ana" }, session: w.stored.session } as never);
     w.agents.ask(w.agents.runs.find((r) => r.id === next.id)!, { type: "approval", id: "a2", grant: "g_2", draft: "drf_2" });
-    expect((await drawn(w, "a1"))?.answer).toMatchObject({ state: "answered", answer: "asked again", words: "Coach changed this request: see below" });
+    expect((await drawn(w, "a1"))?.answer).toMatchObject({ state: "answered", answer: "asked again", words: "A newer card replaced this one." });
     expect((await drawn(w, "a2"))?.answer).toBeUndefined();
     expect(s.drafts.drf_1!.status).toBe("discarded");
+  });
+
+  /** Coach shows the first card's draft once more, in a turn of its own: both cards stand there with their Approve. */
+  const again = async (s: Services, card: Record<string, unknown> = { grant: "g_1", draft: "drf_1" }) => {
+    const w = await world(s, { draft: "drf_1" });
+    const next = await w.agents.api.startRun("t_acme", COACH, "Where's the card?", { requester: { kind: "member", id: "u_ana" }, session: w.stored.session } as never);
+    w.agents.ask(w.agents.runs.find((r) => r.id === next.id)!, { type: "approval", id: "a2", ...card });
+    return w;
+  };
+  const heard = (w: World, id: string) => w.agents.calls.filter((c) => new RegExp(`^answerCard .* ${id} `).test(c));
+
+  it("the same draft shown again ends the card before it on every device, and keeps its draft for the newer one", async () => {
+    const s = waits();
+    const w = await again(s);
+    for (const device of ["the first", "the second"]) {
+      expect((await drawn(w, "a1"))?.answer, device).toMatchObject({ state: "answered", answer: "asked again", words: "A newer card replaced this one." });
+      expect((await drawn(w, "a2"))?.answer, device).toBeUndefined();
+    }
+    expect(s.withdrawn).toBeUndefined();
+    expect(s.drafts.drf_1!.status).toBe("draft");
+  });
+
+  it("the same draft shown again: a yes to the older card signs nothing, before the chat is read again too", async () => {
+    const w = await again(waits());
+    const r = await w.call("POST", ASK, YES);
+    expect([r.status, r.body.code, r.body.words]).toEqual([409, "card_replaced", "A newer card replaced this one."]);
+    expect((await w.call("POST", ASK.replace("/a1/", "/a2/"), YES)).body.outcome).toBe("sign");
+  });
+
+  it("two connections of one draft are two approvals, and a yes that the draft had already isn't said to be replaced", async () => {
+    const two = await again(waits(), { grant: "g_2", draft: "drf_1" });
+    expect((await drawn(two, "a1"))?.answer).toBeUndefined();
+    expect((await two.call("POST", ASK, YES)).body.outcome).toBe("sign");
+    const s = waits();
+    s.drafts.drf_1!.status = "confirmed";
+    const given = await again(s);
+    expect((await drawn(given, "a1"))?.answer?.words).not.toBe("A newer card replaced this one.");
+    expect(heard(given, "a1").join()).not.toContain("a newer approval card");
+  });
+
+  it("Coach hears once that the older card is over, for a draft shown again and for one that it changed", async () => {
+    const same = await again(waits()), other = await again(waits(), { grant: "g_2", draft: "drf_2" });
+    for (const [w, what] of [[same, "the same draft"], [other, "a changed one"]] as const) {
+      await drawn(w, "a1");
+      await drawn(w, "a1");
+      expect(heard(w, "a1"), what).toHaveLength(1);
+      expect(heard(w, "a1")[0], what).toContain(REPLACED_ANSWER);
+      expect(heard(w, "a2"), what).toHaveLength(0);
+      expect((await drawn(w, "a1"))?.answer, what).toMatchObject({ answer: "asked again", words: "A newer card replaced this one." });
+    }
+  });
+
+  it("says it in the words the apps have for it, in every language they ship", () => {
+    for (const lang of LANGUAGES) {
+      const own = (JSON.parse(readFileSync(new URL(`../../app/strings/${lang}/knob.json`, import.meta.url), "utf8")) as Record<string, string>)["knob.replaced"];
+      // Brazil's holds only what differs from Portugal's.
+      if (own !== undefined) expect(wordsIn(lang).approval_replaced, lang).toBe(own);
+      else expect(lang).toBe("pt-BR");
+    }
   });
 
   it("leaves two requests for two tafs, each with its own yes", async () => {

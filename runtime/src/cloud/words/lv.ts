@@ -327,7 +327,7 @@ export const lv: Words = {
   approval_answer_approved_by_colleague: "Apstiprināja cits komandas dalībnieks",
   approval_answer_declined: "Atteikts",
   approval_no_not_kept: "Tavs atteikums vēl nav saglabāts, tāpēc šo joprojām var apstiprināt. Mēģini vēlreiz pēc brīža.",
-  approval_changed: "Coach mainīja šo pieprasījumu: skaties zemāk",
+  approval_replaced: "Jaunāka karte aizstāja šo.",
   approval_said_no: "Tu no šī atteicies, tāpēc to vairs nevar apstiprināt. Palūdz Coach jaunu.",
   approval_not_waiting: "Šis vairs negaida atbildi. Izlasi tērzēšanu vēlreiz, lai redzētu, kā ir.",
   version_decline_in_use: "Šī versija jau tiek izmantota, tāpēc to nevar noraidīt. Lai to apturētu, pauzējiet taf vai atgriezieties pie iepriekšējās versijas.",

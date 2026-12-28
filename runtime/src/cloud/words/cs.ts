@@ -327,7 +327,7 @@ export const cs: Words = {
   approval_answer_approved_by_colleague: "Schválil někdo jiný z týmu",
   approval_answer_declined: "Odmítnuto",
   approval_no_not_kept: "Vaše odmítnutí ještě není uložené, takže to stále může být schváleno. Zkuste to za chvíli znovu.",
-  approval_changed: "Coach tuto žádost změnil: viz níže",
+  approval_replaced: "Novější karta nahradila tuto.",
   approval_said_no: "Tohle jste odmítli, takže to už nelze schválit. Požádejte Coache o nové.",
   approval_not_waiting: "Tohle už na odpověď nečeká. Přečtěte si chat znovu a uvidíte, jak to vypadá.",
   version_decline_in_use: "Tato verze se už používá, takže ji nelze odmítnout. Chcete-li ji zastavit, pozastavte taf nebo se vraťte k dřívější verzi.",

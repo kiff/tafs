@@ -335,7 +335,7 @@ export const ja: Words = {
   approval_answer_approved_by_colleague: "同僚が承認済み",
   approval_answer_declined: "辞退",
   approval_no_not_kept: "「いいえ」はまだ保存されていないため、これはまだ承認される可能性があります。少し待ってからもう一度お試しください。",
-  approval_changed: "Coachがこのリクエストを変更しました：下を参照",
+  approval_replaced: "新しいカードに置き換えられました。",
   approval_said_no: "これには「いいえ」と答えたため、もう承認できません。新しいものをCoachに頼んでください。",
   approval_not_waiting: "これはもう回答を待っていません。チャットをもう一度読んで、状況を確認してください。",
   version_decline_in_use: "このバージョンはすでに使われているため、断ることはできません。止めるには、taf を一時停止するか、以前のバージョンに戻してください。",

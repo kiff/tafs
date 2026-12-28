@@ -327,7 +327,7 @@ export const ro: Words = {
   approval_answer_approved_by_colleague: "Aprobat de altcineva din echipă",
   approval_answer_declined: "Refuzat",
   approval_no_not_kept: "Refuzul dvs. nu este încă salvat, așa că acest lucru mai poate fi aprobat. Încercați din nou peste o clipă.",
-  approval_changed: "Coach a schimbat această solicitare: vedeți mai jos",
+  approval_replaced: "Un card mai nou l-a înlocuit pe acesta.",
   approval_said_no: "Ați refuzat acest lucru, așa că nu mai poate fi aprobat. Cereți unul nou de la Coach.",
   approval_not_waiting: "Aici nu se mai așteaptă un răspuns. Citiți din nou conversația ca să vedeți cum stau lucrurile.",
   version_decline_in_use: "Această versiune este deja folosită, deci nu poate fi refuzată. Pentru a o opri, pune taf-ul pe pauză sau revino la o versiune anterioară.",

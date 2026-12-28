@@ -140,7 +140,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { ANSWER_MAX, saidNoAnswer, toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, type CardTime, cardTimeOf, firstRunUndrawn, sameTime, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished, draftUnfinished, draftWhole, type FinishedDraft, notTheirsToApprove, unfinishedInTime } from "./approval.js";
+import { ANSWER_MAX, REPLACED_ANSWER, replacedAnswer, PHONE_ONLY, saidNoAnswer, toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, type CardTime, cardTimeOf, firstRunUndrawn, sameTime, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished, draftUnfinished, draftWhole, type FinishedDraft, notTheirsToApprove, unfinishedInTime } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -5775,7 +5775,8 @@ export function settledApprovalAnswer(answer: unknown): string | undefined {
     // A connection from an earlier chat or another taf, not resumed here: Coach asks for the app again. Never a failure.
     // So is an app signed in to with no actions given yet: its tools are the next approval, and nothing was approved here.
     // And one whose taf couldn't be made as written: Coach puts it right and asks with a new draft.
-    return earlierConnectionAnswer(answer) || toolsNextAnswer(answer) || why.startsWith(APPROVAL_FIXES) ? "asked again" : answer;
+    // And one that a newer card took the place of: that one asks.
+    return replacedAnswer(answer) || earlierConnectionAnswer(answer) || toolsNextAnswer(answer) || why.startsWith(APPROVAL_FIXES) ? "asked again" : answer;
   }
   return undefined;
 }
@@ -5790,6 +5791,7 @@ export function approvalAnswerWords(b: { type?: unknown; answer?: unknown; note?
     // A connect step that worked by design, its Card next: never "it didn't go through".
     const next = why.endsWith(`; ${CARD_NEXT}`) ? / is connected$/.exec(why.slice(0, -`; ${CARD_NEXT}`.length)) : null;
     if (next) return w.approval_connected_card_next(why.slice(0, next.index));
+    if (replacedAnswer(b.answer)) return w.approval_replaced;
     // Coach's re-ask for the rules, before the owner agreed to them: a step, never "it didn't go through".
     if (rulesFirstAnswer(b.answer)) return w.approval_rules_first;
     // A re-ask whose reads Setup's read Card can't open, answered as the chat was read: no tap was made, so the owner
@@ -6426,12 +6428,17 @@ interface AskedFor { draft: string; grant: string; run: string; seq: number; at:
 
 /**
  * The cards that may be this request, changed: shown after it in its chat, for another draft, once Coach had gone on from it.
- * Two that Coach drew in one turn wait for a yes each, and a draft shown again is asked by its last card.
+ * Two that Coach drew in one turn wait for a yes each, and a draft shown again is no change of itself (shownAgain).
  */
 function askedSince(card: AskedFor, chat: AskedFor[]): AskedFor[] {
   const later = chat.filter((n) => n.seq > card.seq);
   if (later.some((n) => n.draft === card.draft)) return [];
   return later.filter((n) => n.run !== card.run || (card.answeredAt !== undefined && Date.parse(n.at) >= Date.parse(card.answeredAt)));
+}
+
+/** The last card of the chat that asks for the same yes as this one: the same draft, but for one connection of it each. */
+function shownAgain(card: AskedFor, chat: AskedFor[]): AskedFor | undefined {
+  return chat.findLast((n) => n.seq > card.seq && n.draft === card.draft && (!card.grant || !n.grant || n.grant === card.grant));
 }
 
 /** A chat's approval cards that hold a draft, as its events have them, each with when it was answered. */
@@ -6564,10 +6571,17 @@ async function wholeCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, componen
   const asks = new Map(components.flatMap((c) => { const a = askedBy(c); return a ? [[c, a] as const] : []; }));
   const read = readOnce(event, deps);
   if (asks.size > 1 && taf.job === SETUP_JOB) await Promise.all([...asks].map(async ([c, a]) => {
-    const since = askedSince(a, [...asks].filter(([n]) => n.session === c.session).map(([, n]) => n));
-    if (await changedSince(event, me, a, since, deps, read) && !c.answer) {
-      c.answer = { state: "answered", answer: "asked again", words: wordsIn(lang).approval_changed, at: since[0]!.at };
-    }
+    const chat = [...asks].filter(([n]) => n.session === c.session).map(([, n]) => n);
+    const since = askedSince(a, chat), again = shownAgain(a, chat);
+    // One shown again keeps its draft, which its last card asks for. While that one waits, a yes given already was this card's.
+    const known = again && !c.answer && !again.answeredAt ? await read(a.draft) : undefined;
+    const newer = await changedSince(event, me, a, since, deps, read) ? since[0] : again?.answeredAt || (known && !issued(known.draft?.status ?? "")) ? again : undefined;
+    if (!newer || c.answer) return;
+    // Coach hears it once, or its run would wait on for a card that nobody should press.
+    const component = str((c.component as { id?: unknown }).id), key = `${me.tenantID}#approval-replaced#${c.session}#${c.run}#${component}`;
+    const told = tell && deps.coach && me.capabilities.includes("cards.manage") && component
+      ? await tellOnce(event, me, taf, c, component, { claim: `${key}#claim`, told: key }, deps, async () => ({ answer: REPLACED_ANSWER }), () => console.log("approval precheck: replaced")) : undefined;
+    c.answer = told ?? toldAnswer({ answer: REPLACED_ANSWER, at: newer.at }, lang);
   }));
   const open = components.filter((c) => draftOfCard(c));
   // As Coach wrote each card, before any mark of ours is put on it.
@@ -8219,7 +8233,7 @@ function saidNoAlready(event: HTTPEvent): HTTPError {
 
 /** A yes to a request that Coach changed since: another device may draw the older card still. */
 function changedAlready(event: HTTPEvent): HTTPError {
-  return new HTTPError(409, "Coach changed this request: the newer card takes the yes", { code: "card_replaced", words: wordsIn(langOf(event)).approval_changed });
+  return new HTTPError(409, "a newer card took this one's place: that one takes the yes", { code: "card_replaced", words: wordsIn(langOf(event)).approval_replaced });
 }
 
 /** A card that waits for no answer any more, said so to the person: an app that draws no words of its own shows these. */
@@ -9030,6 +9044,11 @@ async function approvalAskRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, co
     console.log(approvalAskLine(component, kind, ask, { outcome: "error", code: errorCode(err) }));
     return approvalFailure(err);
   });
+  // Shown again since: what's left to sign is asked by the newer card. A yes that was given already is said as it is.
+  if (approval?.again && (coded.outcome === "sign" || (coded.outcome === "read_again" && coded.code === PHONE_ONLY))) {
+    console.log(approvalAskLine(component, kind, ask, { outcome: "error", code: "card_replaced" }));
+    throw changedAlready(event);
+  }
   console.log(approvalAskLine(component, kind, ask, coded));
   // The reason code is the log's, but for the one an app acts on (withoutCode).
   const decision = withoutCode(coded);
@@ -9369,7 +9388,7 @@ async function chatsToAnswer(me: KIFFIdentity, taf: Taf, session: string, deps: 
  * The card a person's chat showed with this id (and type, when given): the latest, in the
  * chat named, else in the chats the thread shows. Only their own chats are read.
  */
-async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; works?: CardTime; first_run_undrawn?: true; whole?: true; stop?: AppEventStop; starts?: string; answered?: true; declined?: true; changed?: { card: AskedFor; since: AskedFor[] } } | undefined> {
+async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; works?: CardTime; first_run_undrawn?: true; whole?: true; stop?: AppEventStop; starts?: string; answered?: true; declined?: true; changed?: { card: AskedFor; since: AskedFor[] }; again?: true } | undefined> {
   if (!id) return undefined;
   const picked = await chatsToAnswer(me, taf, session, deps);
   let found: { session: string; run: string; time: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; works?: CardTime; first_run_undrawn?: true; whole?: true; stop?: AppEventStop; starts?: string } | undefined;
@@ -9405,7 +9424,7 @@ async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | 
   return found && { session: found.session, run: found.run, seq: found.seq, ...(found.type ? { type: found.type } : {}), ...(found.agrees ? { agrees: found.agrees } : {}),
     ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}), ...(found.hands_off?.length ? { hands_off: found.hands_off } : {}), ...(found.works ? { works: found.works } : {}), ...(found.whole ? { whole: true as const } : {}), ...(found.first_run_undrawn ? { first_run_undrawn: found.first_run_undrawn } : {}), ...(found.stop ? { stop: found.stop } : {}), ...(found.starts ? { starts: found.starts } : {}),
     ...(answered ? { answered: true as const, ...(last.no ? { declined: true as const } : {}) } : {}),
-    ...(card && since.length ? { changed: { card, since } } : {}) };
+    ...(card && since.length ? { changed: { card, since } } : {}), ...(card && shownAgain(card, asks) ? { again: true as const } : {}) };
 }
 
 /**

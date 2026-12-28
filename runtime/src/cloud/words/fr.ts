@@ -334,7 +334,7 @@ export const fr: Words = {
   approval_answer_approved_by_colleague: "Approuvé par un autre membre de l'équipe",
   approval_answer_declined: "Refusé",
   approval_no_not_kept: "Votre refus n'est pas encore enregistré, ceci pourrait donc encore être approuvé. Réessayez dans un instant.",
-  approval_changed: "Coach a modifié cette demande : voir ci-dessous",
+  approval_replaced: "Une carte plus récente a remplacé celle-ci.",
   approval_said_no: "Vous avez refusé cette demande, elle ne peut donc plus être approuvée. Demandez-en une nouvelle à Coach.",
   approval_not_waiting: "Aucune réponse n'est plus attendue ici. Relisez la discussion pour voir où cela en est.",
   version_decline_in_use: "Cette version est déjà utilisée, elle ne peut donc pas être refusée. Pour l'arrêter, mettez le taf en pause ou revenez à une version précédente.",

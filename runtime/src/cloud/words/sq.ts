@@ -211,7 +211,7 @@ export const sq: Partial<Words> = {
   approval_answer_approved_by_colleague: "Miratuar nga dikush tjetër i ekipit",
   approval_answer_declined: "Refuzuar",
   approval_no_not_kept: "„Jo“-ja juaj nuk është ruajtur ende, ndaj kjo mund të miratohet ende. Provoni përsëri pas pak.",
-  approval_changed: "Coach e ndryshoi këtë kërkesë: shihni më poshtë",
+  approval_replaced: "Një kartë më e re e zëvendësoi këtë.",
   approval_said_no: "Këtij i thatë „jo“, ndaj nuk mund të miratohet më. Kërkojini Coach një të ri.",
   approval_not_waiting: "Kjo nuk pret më përgjigje. Lexojeni përsëri bisedën për të parë ku është.",
   version_decline_in_use: "Ky version është tashmë në përdorim, ndaj nuk mund të refuzohet. Për ta ndalur, vendoseni taf-in në pauzë ose kthehuni te një version i mëparshëm.",

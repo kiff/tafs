@@ -327,7 +327,7 @@ export const sk: Words = {
   approval_answer_approved_by_colleague: "Schválil niekto iný z tímu",
   approval_answer_declined: "Odmietnuté",
   approval_no_not_kept: "Vaše odmietnutie ešte nie je uložené, takže to stále môže byť schválené. Skúste to o chvíľu znova.",
-  approval_changed: "Coach túto žiadosť zmenil: pozrite nižšie",
+  approval_replaced: "Novšia karta nahradila túto.",
   approval_said_no: "Toto ste odmietli, takže to už nemožno schváliť. Požiadajte Coacha o nové.",
   approval_not_waiting: "Toto už na odpoveď nečaká. Prečítajte si chat znova a uvidíte, ako to vyzerá.",
   version_decline_in_use: "Táto verzia sa už používa, takže ju nemožno odmietnuť. Ak ju chcete zastaviť, pozastavte taf alebo sa vráťte k staršej verzii.",

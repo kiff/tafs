@@ -211,7 +211,7 @@ export const az: Partial<Words> = {
   approval_answer_approved_by_colleague: "Komandadan biri təsdiq etdi",
   approval_answer_declined: "Rədd edildi",
   approval_no_not_kept: "\"Xeyr\" cavabınız hələ saxlanılmayıb, ona görə də bu hələ təsdiq edilə bilər. Bir az sonra yenidən cəhd edin.",
-  approval_changed: "Coach bu sorğunu dəyişdi: aşağıya baxın",
+  approval_replaced: "Daha yeni kart bunu əvəz etdi.",
   approval_said_no: "Buna \"xeyr\" dediniz, ona görə də artıq təsdiq edilə bilməz. Coach-dan yenisini istəyin.",
   approval_not_waiting: "Bu artıq cavab gözləmir. Vəziyyətini görmək üçün çatı yenidən oxuyun.",
   version_decline_in_use: "Bu versiya artıq istifadədədir, ona görə də rədd edilə bilməz. Onu dayandırmaq üçün taf-ı fasilə verin və ya əvvəlki versiyaya qayıdın.",

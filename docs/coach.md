@@ -882,9 +882,13 @@ was first found unfinished, and why a card ended, are kept 24 hours.
 
 **A request that Coach changed ends** (`changedSince`). When a later card of the same chat asks for the same taf, by its agent, or by the
 same connection, the older card's draft is withdrawn at KIFF as the chat is read, and at a tap on the older card. So no card
-of it takes a yes, on any device. A tap on it is refused with `409`, `code: "card_replaced"`, and `words` that say that Coach changed
-the request. Two cards that Coach drew in one turn aren't a change of each other, and one that was approved before stays approved. A draft that
+of it takes a yes, on any device. A tap on it is refused with `409`, `code: "card_replaced"`, and `words` that say that a newer card
+replaced it. Two cards that Coach drew in one turn aren't a change of each other, and one that was approved before stays approved. A draft that
 can't be read ends nothing: the next read looks again.
+
+**A draft that Coach shows again is asked by its last card** (`shownAgain`). The card before it ends the same way, and the draft stays, since
+the newer card asks for it. Two connections of one draft are two approvals, and neither ends the other. For both, Coach hears once that the
+older card is over and that nothing is to be shown again (`REPLACED_ANSWER`), so its run doesn't wait on for it.
 
 ## Connections
 

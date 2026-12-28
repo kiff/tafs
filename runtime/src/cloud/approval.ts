@@ -173,6 +173,10 @@ function connectionOver(reason: string | undefined): `failed: ${string}` {
  * nothing broke. planque's code says so (`failed_cause`), never its reason's words.
  */
 export const SAID_NO = "nothing was connected and this request is over: they had said no to it before. Ask for the app again only if they still want it, and show its new approval.";
+/** What Coach hears of an approval card that a newer one took the place of. Nothing failed, and nothing is to be shown again. */
+export const REPLACED_ANSWER = "failed: a newer approval card for the same thing stands below this one, so this one is over and nothing was signed by it. There's nothing to show again: the newer one waits for the person.";
+export const replacedAnswer = (answer: unknown): boolean => answer === REPLACED_ANSWER;
+
 /** Whether an approval's answer is a request that its person had said no to (SAID_NO). */
 export function saidNoAnswer(answer: string): boolean {
   return answer === `failed: ${SAID_NO}`;
