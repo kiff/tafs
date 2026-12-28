@@ -26,7 +26,7 @@ import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.j
 import { type ApprovedDraft, onlyMember, actionsInForce, activeCards, approvedByStep, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, nameAgent, type DraftRead } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
 import { changedMark, markChanged } from "./changed.js";
-import { alertTarget, changeNotification, MEMBER_JOINED, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, phonesToTell, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
+import { alertTarget, changeNotification, MEMBER_JOINED, ASK_ENDED, ASK_PASSED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, phonesToTell, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
 import { setupDefinition } from "./setupdef.js";
 import { definitionOf, jobOf, SETUP_JOB, withDisclose } from "./definition-of.js";
@@ -2006,7 +2006,7 @@ async function alert(event: HTTPEvent, deps: Deps): Promise<unknown> {
   // A member's request for a pack or a raise, a vendor signing a connection out, a credits warning, a refund
   // notice and a computer's ask are the phones' alone: no run waits on them.
   if (str(parsed.outcome) === PACK_REQUESTED || str(parsed.outcome) === CONNECTION_SIGNED_OUT || str(parsed.outcome) === CREDITS_WARNING ||
-    str(parsed.outcome) === REFUND_NOTICE || str(parsed.outcome) === ASK_WAITING || str(parsed.outcome) === ASK_ENDED) {
+    str(parsed.outcome) === REFUND_NOTICE || str(parsed.outcome) === ASK_WAITING || str(parsed.outcome) === ASK_ENDED || str(parsed.outcome) === ASK_PASSED) {
     return receiveAlert(signature, raw, {
       push: deps.push,
       apns: deps.apns,

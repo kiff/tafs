@@ -671,6 +671,7 @@ export const pt: Words = {
   push_held_title: "Um taf precisa de si",
   push_held_body: (action) => `${action} aguarda a sua resposta. Nada é enviado até aprovar.`,
   push_ask_body: "O seu computador pede a sua aprovação. Abra a tafs para ver do que se trata.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `Um pedido de ${computer} foi enviado para ${phone}, adicionado a ${day}. Foi escolhido nesse computador. Se não foi você, abra o tafs e termine a sessão desse computador.`,
   push_a_call: "Uma chamada",
   push_signed_out: (who, taf) => `${who} terminou a sessão de ${taf} · inicie sessão novamente`,
   push_a_provider: "Um fornecedor",

@@ -4,6 +4,7 @@ import { apsFor, levelOf } from "./levels.js";
 import { parseKinds, type AlertKind, type AlertKinds } from "./alert-preferences.js";
 import { briefTimes } from "./brief.js";
 import { errorKind } from "./logsafe.js";
+import { shownName } from "./doors/text.js";
 import bidiRAl from "../../../contracts/unicode/bidi-r-al.json" with { type: "json" };
 
 /**
@@ -121,10 +122,14 @@ export function silencing(sender: Sender): Sender {
   return { send: (device, n) => sendNotification(sender, device, n) };
 }
 
+/** Whether a phone shows this alert at all: one whose person turned its kind off, or that takes background pushes alone, hears of it unseen. */
+const showsAlert = (device: Device, n: Notification): boolean =>
+  n.kind === "alert" && device.alerts !== false && !(n.preference && device.kinds?.[n.preference] === false);
+
 /** An opted-out kind is handled successfully, so delivery retries cannot send it later. */
 export function sendNotification(sender: Sender, device: Device, n: Notification): Promise<"sent" | "gone" | "failed"> {
   // Nothing shows on a phone that turned the kind off, or registered for background pushes only.
-  if (n.kind === "alert" && (device.alerts === false || (n.preference && device.kinds?.[n.preference] === false))) {
+  if (n.kind === "alert" && !showsAlert(device, n)) {
     return n.quietly ? sendNotification(sender, device, n.quietly) : Promise.resolve("sent");
   }
   return sender.send(device, inDirectionFor(device, quietFor(device, n)));
@@ -328,6 +333,11 @@ export const MEMBER_JOINED = "member_joined";
 export const ASK_WAITING = "ask_waiting";
 /** KIFF's event that the computer cancelled its ask: the phone it waited on takes its alert away. */
 export const ASK_ENDED = "ask_ended";
+/**
+ * KIFF's event that somebody at a computer sent a request on to another of their phones: `ask` names that phone and that
+ * computer. The person's other phones hear of it, so a phone that isn't theirs is never picked unseen.
+ */
+export const ASK_PASSED = "ask_passed";
 /** The account's tafs used 80% of what the period has, or all of it and wait: once each a period. */
 export const CREDITS_WARNING = "credits_warning";
 /**
@@ -373,7 +383,7 @@ interface AlertBody {
    */
   hold?: { id?: unknown; expires_at?: unknown; title?: unknown; money_out?: unknown; can_wait?: unknown } | null;
   /** On an ask's alert: its id, KIFF's id for the phone it waits on, and the person (their sign-in subject). */
-  ask?: { id?: unknown; phone?: unknown; subject?: unknown; expires_at?: unknown } | null;
+  ask?: { id?: unknown; phone?: unknown; subject?: unknown; expires_at?: unknown; computer_name?: unknown; phone_name?: unknown; phone_added_at?: unknown } | null;
   /** On a pack request's alerts: the request, who asked (their sign-in subject) and an admin's note. */
   request?: { id?: unknown; kind?: unknown; pack?: unknown; status?: unknown; asked_by?: unknown; note?: unknown } | null;
   /** On a credits warning: the share ("80" or "100") and, at 100, why the tafs wait. */
@@ -459,11 +469,13 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
     return { removed: gone.length };
   }
   if (outcome !== HELD && outcome !== ANSWERED && outcome !== PACK_REQUESTED && outcome !== PACK_REQUEST_ANSWERED && outcome !== CONNECTION_SIGNED_OUT &&
-    outcome !== CREDITS_WARNING && outcome !== REFUND_NOTICE && outcome !== ASK_WAITING && outcome !== ASK_ENDED) return { ignored: outcome };
+    outcome !== CREDITS_WARNING && outcome !== REFUND_NOTICE && outcome !== ASK_WAITING && outcome !== ASK_ENDED && outcome !== ASK_PASSED) return { ignored: outcome };
   const eventID = typeof body.event_id === "string" ? body.event_id : "";
   // Built per language, once each: every phone hears it in its own (docs/languages.md).
   let build: (lang: Lang) => Notification | undefined;
   let to: (d: Device) => boolean;
+  // Whether a row of the person's knows KIFF's id for the phone a request waits on.
+  let asked = false;
   if (outcome === CREDITS_WARNING) {
     const reasons = Array.isArray(body.reasons) ? body.reasons.filter((r: unknown): r is string => typeof r === "string") : [];
     const period = typeof body.entity_id === "string" ? body.entity_id : "";
@@ -482,6 +494,18 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
     build = (lang) => signedOutNotification(taf, typeof c?.vendor === "string" ? c.vendor : "", grant, lang);
     // The people who may answer for the account's tafs: they sign in again.
     to = (d) => d.answers;
+  } else if (outcome === ASK_PASSED) {
+    const a = body.ask, name = (v: unknown) => (typeof v === "string" ? shownName(v) : "");
+    const askID = typeof a?.id === "string" ? a.id : "", subject = typeof a?.subject === "string" ? a.subject : "";
+    const phone = typeof a?.phone === "string" ? a.phone : "";
+    const computer = name(a?.computer_name), picked = name(a?.phone_name), added = new Date(typeof a?.phone_added_at === "string" ? a.phone_added_at : "");
+    if (!eventID || !askID || !subject || !phone || !computer || !picked || Number.isNaN(added.getTime())) {
+      throw new PushError(400, "a request sent on names its event, its id, its person, its computer and the phone picked, with the day that one was added");
+    }
+    const expires = new Date(typeof a?.expires_at === "string" ? a.expires_at : "");
+    if (expires <= deps.now) return { ignored: `${outcome}: past its time` };
+    build = (lang) => askPassedNotification(askID, computer, picked, added, Number.isNaN(expires.getTime()) ? undefined : expires, lang);
+    to = (d) => d.subject === subject && d.kiffDevice !== phone;
   } else if (outcome === ASK_WAITING || outcome === ASK_ENDED) {
     const askID = typeof body.ask?.id === "string" ? body.ask.id : "";
     const subject = typeof body.ask?.subject === "string" ? body.ask.subject : "";
@@ -492,8 +516,10 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
     // The phone the ask waits on, when a row of the person's knows KIFF's id for it. Otherwise the person's phones whose
     // id isn't known yet: each reads its asks with its own session, and only the one the ask waits on finds it. A phone
     // known to be another device never hears of it.
-    const known = phone !== "" && devices.some((d) => d.subject === subject && d.kiffDevice === phone);
-    to = known ? (d) => d.subject === subject && d.kiffDevice === phone : (d) => d.subject === subject && !d.kiffDevice;
+    asked = phone !== "" && devices.some((d) => d.subject === subject && d.kiffDevice === phone);
+    // One that was sent on told the others too, so it's taken away on each.
+    const everywhere = outcome === ASK_ENDED && (body.ask as { passed?: unknown }).passed === true;
+    to = everywhere ? (d) => d.subject === subject : asked ? (d) => d.subject === subject && d.kiffDevice === phone : (d) => d.subject === subject && !d.kiffDevice;
   } else if (outcome === REFUND_NOTICE) {
     const reasons = Array.isArray(body.reasons) ? body.reasons.filter((r: unknown): r is string => typeof r === "string") : [];
     const kind = reasons[0] ?? "", agent = reasons[1] ?? "";
@@ -539,7 +565,7 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
   }
   const inFlight = new Date(deps.now.getTime() + IN_FLIGHT_SECONDS * 1000);
   const done = new Date(deps.now.getTime() + DEDUPE_HOURS * 3600_000);
-  let sent = 0, failed = 0, sending = 0, already = 0;
+  let sent = 0, quiet = 0, failed = 0, sending = 0, already = 0;
   const built = new Map<Lang, Notification>();
   const notificationFor = (d: Device): Notification => {
     const lang = deviceLang(d);
@@ -564,15 +590,21 @@ export async function receiveAlert(signature: string, raw: string, deps: AlertDe
       continue;
     }
     if (r === "gone") { await deps.push.removeDevice(tenant, device.token); gone++; }
-    else sent++;
+    else {
+      sent++;
+      if (!showsAlert(device, notificationFor(device))) quiet++;
+    }
     await deps.keep(delivered, done);
     await deps.release(key);
   }
   // A computer waits on its person here, five minutes at most: how many of their phones were told, which can be none.
-  if (outcome === ASK_WAITING) console.log(JSON.stringify({ event: "ask_told", tenant, phones: phones.length, sent, gone, failed, sending, already }));
+  if (outcome === ASK_WAITING) console.log(JSON.stringify({ event: "ask_told", tenant, phones: phones.length, sent, quiet, gone, failed, sending, already }));
   if (failed > 0) throw new PushError(502, `Apple push didn't take the alert for ${failed} phone${failed === 1 ? "" : "s"}; try again`);
   if (sending > 0) throw new PushError(503, `the alert is still being sent to ${sending} phone${sending === 1 ? "" : "s"}; try again`);
-  return already > 0 && sent === 0 ? { duplicate: true } : { sent };
+  if (already > 0 && sent === 0) return { duplicate: true };
+  // What a computer may say of its request: `sent` less `quiet` is how many phones showed it, and where the phone asked isn't
+  // known here, the ones told may not be it.
+  return outcome === ASK_WAITING ? { sent, quiet, phone: asked ? "known" : "not_known" } : { sent };
 }
 
 function heldNotification(body: AlertBody, holdID: string, now: Date, lang: Lang = "en"): Notification {
@@ -803,6 +835,21 @@ export function computerAskNotification(askID: string, expires?: Date, now?: Dat
     collapseID: askID.slice(0, 64),
     expiresAt: until,
     quietly: silent,
+  };
+}
+
+/**
+ * A request that somebody at a computer sent on to another phone, told to the person's others: the two names and the day the
+ * picked one was added, since a device calls itself what it likes, and nothing of what was asked. It's about their account, not
+ * a taf's work, so no kind of alert turned off hides it. A tap opens tafs and does nothing more; it goes when the ask does.
+ */
+export function askPassedNotification(askID: string, computer: string, phone: string, added: Date, expires: Date | undefined, lang: Lang): Notification {
+  const day = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { timeZone: "UTC", day: "numeric", month: "long" }).format(added);
+  return {
+    kind: "alert",
+    payload: { aps: { alert: { body: wordsIn(lang).push_ask_passed(computer, phone, day) }, "thread-id": "computer_ask", ...apsFor(levelOf("hold", false)) }, computer_ask: askID },
+    collapseID: askID.slice(0, 64),
+    ...(expires ? { expiresAt: expires } : {}),
   };
 }
 

@@ -664,6 +664,7 @@ export const vi: Words = {
   push_held_title: "Một taf cần bạn",
   push_held_body: (action: string) => `${action} đang chờ câu trả lời của bạn. Không có gì được gửi cho đến khi bạn phê duyệt.`,
   push_ask_body: "Máy tính của bạn đang xin bạn phê duyệt. Hãy mở tafs để xem nội dung.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `Một yêu cầu từ ${computer} đã được gửi tới ${phone}, được thêm vào ${day}. Điện thoại này được chọn trên máy tính đó. Nếu đó không phải là bạn, hãy mở tafs và đăng xuất máy tính đó.`,
   push_a_call: "Một lượt gọi",
   push_signed_out: (who: string, taf: string) => `${who} đã đăng xuất ${taf} · hãy đăng nhập lại`,
   push_a_provider: "Một nhà cung cấp",

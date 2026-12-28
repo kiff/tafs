@@ -669,6 +669,7 @@ export const ko: Words = {
   push_held_title: "taf 확인 필요",
   push_held_body: (action: string) => `${action}이(가) 내 답변을 기다립니다. 승인할 때까지 아무것도 보내지 않습니다.`,
   push_ask_body: "컴퓨터에서 승인을 요청합니다. tafs를 열어 내용을 확인하세요.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `${computer}의 요청이 ${phone}(${day}에 추가됨)(으)로 전송되었습니다. 해당 컴퓨터에서 선택되었습니다. 본인이 아니라면 tafs를 열고 그 컴퓨터를 로그아웃하세요.`,
   push_a_call: "호출",
   push_signed_out: (who: string, taf: string) => `${who}에서 ${taf}을(를) 로그아웃시켰습니다 · 다시 로그인하세요`,
   push_a_provider: "제공업체",

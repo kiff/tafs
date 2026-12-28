@@ -671,6 +671,7 @@ export const nl: Words = {
   push_held_title: "Een taf wacht op jou",
   push_held_body: (action) => `${action} wacht op je antwoord. Er wordt niets verzonden tot je goedkeurt.`,
   push_ask_body: "Je computer vraagt om je goedkeuring. Open tafs om te zien waarvoor.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `Een verzoek van ${computer} is naar ${phone} gestuurd, toegevoegd op ${day}. Die is op die computer gekozen. Was jij dat niet, open dan tafs en meld die computer af.`,
   push_a_call: "Een aanroep",
   push_signed_out: (who, taf) => `${who} heeft ${taf} uitgelogd · log opnieuw in`,
   push_a_provider: "Een provider",
