@@ -46,6 +46,14 @@ export function routePattern(path: string): RegExp {
 const WEB_ROUTES: Array<[RegExp, string]> = webRoutes.routes.map((r) => [routePattern(r.path), r.methods.join(", ")]);
 
 /**
+ * The one route the web may send this browser's planque proof on: a taf's setup, read with GET, which forwards it to
+ * planque's grants read alone (`setupGrants`). The proof is signed over that GET of planque's and nothing broader, so it
+ * can't stand for a write; and no other route, nor any write, lets the header through from the web's origin.
+ */
+const WEB_PROOF_ROUTE = routePattern("/v1/tafs/{taf}/setup");
+const WEB_PROOF_HEADER = "planque-device-signature";
+
+/**
  * Each browser client: whose origin it is, its routes with the methods allowed on each, and the request headers its preflight
  * allows. The extension's routes take GET and POST, as they always have.
  */
@@ -77,7 +85,9 @@ function clientOf(event: HTTPEvent): { origin: string; headers: string; methods:
   for (const c of CLIENTS) {
     if (!c.origin(o)) continue;
     const route = c.routes.find(([r]) => r.test(event.rawPath));
-    if (route && route[1].split(", ").includes(asked)) return { origin: o, headers: c.headers, methods: route[1] };
+    if (!route || !route[1].split(", ").includes(asked)) continue;
+    const proof = o === WEB_ORIGIN && asked === "GET" && WEB_PROOF_ROUTE.test(event.rawPath);
+    return { origin: o, headers: proof ? `${c.headers}, ${WEB_PROOF_HEADER}` : c.headers, methods: route[1] };
   }
   return undefined;
 }

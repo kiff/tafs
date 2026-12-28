@@ -41,6 +41,16 @@ jobs:
         working-directory: web
         env:
           TAFS_WEB_ROUTES_LOG: ${{ runner.temp }}/web-routes
+          # Each main screen at an iPad's size, light and dark, for the owner to set beside the iPad's (e2e/captures).
+          TAFS_WEB_CAPTURES: ${{ runner.temp }}/web-captures
         run: |
           node --test e2e/*.e2e.test.js
           node scripts/routes-called.mjs "$TAFS_WEB_ROUTES_LOG"
+      - name: The web's captures, beside the iPad's
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-captures
+          path: ${{ runner.temp }}/web-captures
+          if-no-files-found: ignore
+          retention-days: 14

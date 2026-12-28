@@ -1,114 +1,238 @@
 /* tafs on the web: the apps' look (dark ground, one amber accent for "needs you"), with sides named by start and end. */
-:root { color-scheme: dark; --ground: #0e0f13; --raised: #181a21; --ink: #f2f2f4; --soft: #a3a6b1; --amber: #ffb020; --no: #ff6b6b; }
+/* The iPad's Theme (ios/Tafs/Design/Theme.swift), name for name: light, and dark where the system asks for it. */
+:root {
+  color-scheme: light dark;
+  --ground: #FBF7EE; --panel: #FFFFFF; --raised: #F3ECDF; --ink: #1B1726; --soft: #4F4A5E; --dim: #736D7F;
+  --line: rgb(27 23 38 / .10); --amber: #FF8A1F; --amber-text: #B35500; --amber-ink: #FFFFFF; --on-fill: #FFFFFF;
+  --ok: #198056; --no: #DB1F25; --coach: #2A64F5; --coach-wash: #EEF3FF; --coach-panel: #E3EBFF;
+}
+/* Dark where the system asks, unless Account's Theme says Light; always, when it says Dark (ui/theme.js). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #141311; --panel: #1F1E1B; --raised: #2A2824; --ink: #F2EFE9; --soft: #A8A49C; --dim: #96918A;
+    --line: rgb(242 239 233 / .12); --amber-text: #F0A45A; --on-fill: #141311;
+    --ok: #4CC38A; --no: #FF8A73; --coach: #7FA2FF; --coach-wash: #1A2033; --coach-panel: #232B42;
+  }
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+    --ground: #141311; --panel: #1F1E1B; --raised: #2A2824; --ink: #F2EFE9; --soft: #A8A49C; --dim: #96918A;
+    --line: rgb(242 239 233 / .12); --amber-text: #F0A45A; --on-fill: #141311;
+    --ok: #4CC38A; --no: #FF8A73; --coach: #7FA2FF; --coach-wash: #1A2033; --coach-panel: #232B42;
+}
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
 main { max-width: 960px; margin: 0 auto; padding: 32px 24px; }
 h1 { font-size: 28px; margin: 0 0 4px; }
+/* Theme.display: the iPad's screen titles, bold and rounded. */
+h1.display { font: 700 30px/1.2 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+.dim { color: var(--dim); }
+.subtitle { margin: 0; font-size: 14px; }
 a { color: var(--ink); }
 button { background: var(--ink); color: var(--ground); border: 0; border-radius: 10px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; }
-button.quiet { background: transparent; color: var(--soft); border: 1px solid #2a2d38; }
+button.quiet { background: transparent; color: var(--soft); border: 1px solid var(--line); }
 .soft { color: var(--soft); }
 .small { font-size: 13px; }
 .no { color: var(--no); }
 .sign-in { display: grid; gap: 24px; max-width: 520px; }
+/* The welcome, as the iPad's: Board 1, "tafs" at 48 rounded, the lead at 16, three points each with its dot (9), the terms
+   and Continue at the foot, full width; Continue on the brand's sweep once the terms are agreed, grey until then. */
+.sign-in.welcome { max-width: none; min-height: 100vh; gap: 14px; grid-template-rows: auto auto auto auto 1fr; padding: 40px 24px 28px; }
+.welcome .first-run-art { max-width: 200px; margin: 0 auto 10px; }
+h1.display.welcome-title { font-size: 48px; margin: 0; }
+.welcome .age { font-size: 12px; }
+.welcome-lead { margin: 0; font-size: 16px; }
+.welcome .points { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 10px; font-size: 15px; }
+.welcome .point { display: flex; align-items: baseline; gap: 10px; }
+.welcome .point .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; align-self: center; }
+.welcome .point.ok .dot { background: var(--ok); }
+.welcome .point.amber .dot { background: var(--amber); }
+.welcome .point.no .dot { background: var(--no); }
+.welcome .point strong { color: var(--ink); }
+.welcome-foot { align-self: end; display: grid; gap: 10px; }
+.welcome-foot p { margin: 0; }
+.welcome .consent { display: grid; gap: 8px; }
+.welcome .consent .tick { font-size: 14px; color: var(--ink); }
+.welcome .consent .soft.small { font-size: 13px; }
+.welcome .consent a { color: var(--amber-text); text-decoration: none; }
+.welcome #continue { width: 100%; min-height: 52px; border-radius: 999px; font-size: 17px; }
+.welcome #continue:disabled { background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--soft); }
 .consent .tick { display: flex; gap: 10px; align-items: flex-start; }
 .half { display: grid; gap: 14px; justify-items: center; text-align: center; background: var(--raised); border-radius: 16px; padding: 28px; }
 .qr { width: 232px; height: 232px; border-radius: 8px; }
 .code-panel { display: grid; gap: 4px; }
-.eyebrow { font: 600 11px/1 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+/* The iPad's Eyebrow: 12, monospaced, tracked 0.7, dim. Korean, Japanese, Chinese, Arabic and the scripts with headstrokes
+   keep the plain face with no tracking (Components.swift, Eyebrow.ideographic); Georgian stays as written (never Mtavruli). */
+.eyebrow { font: 400 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .7px; text-transform: uppercase; color: var(--dim); }
+:is(:lang(ko), :lang(ja), :lang(zh), :lang(ar), :lang(fa), :lang(ur), :lang(hi), :lang(ne), :lang(bn), :lang(th), :lang(lo), :lang(km)) .eyebrow { font-family: inherit; letter-spacing: 0; }
+:lang(ka) .eyebrow { text-transform: none; }
 .check { font: 700 30px/1.2 ui-monospace, monospace; letter-spacing: 3px; user-select: all; }
 .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
 .headline { font-size: 18px; }
-.needs-you { color: var(--amber); font: 600 12px/1.4 ui-monospace, monospace; }
+.needs-you { color: var(--amber-text); font-size: 12px; font-weight: 600; line-height: 1.4; }
 table.overview { width: 100%; border-collapse: collapse; }
 .overview th { text-align: start; font: 700 11px/1 system-ui; color: var(--soft); padding: 8px; }
-.overview td { padding: 12px 8px; vertical-align: middle; border-top: 1px solid #22252f; }
-.overview td.warn { color: var(--amber); }
+.overview td { padding: 12px 8px; vertical-align: middle; border-top: 1px solid var(--line); }
+/* The iPad's sizes (ShareViews' Overview): a taf's name 15 semibold, what it's doing, its Card and its last result 13; a
+   held row's deadline and the line under the table 12. The body's 15 had made the whole table a size larger. */
+.overview td { font-size: 13px; }
+.overview .taf-cell .name { font-size: 15px; font-weight: 600; }
+.needs-row .soft.small, .overview-foot { font-size: 12px; }
+.overview td.warn { color: var(--amber-text); }
 .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-inline-end: 10px; vertical-align: middle; }
-.c0 { background: #ffb020; } .c1 { background: #4f9dff; } .c2 { background: #2ecc8f; } .c3 { background: #ff6b9a; }
-.c4 { background: #a77bff; } .c5 { background: #22c3d6; } .c6 { background: #ff8a3d; } .c7 { background: #c7d14b; }
+.c0 { background: #C25100; } .c1 { background: #E51255; } .c2 { background: #7B4DFF; }
+.c3 { background: #2A64F5; } .c4 { background: #0B7DA4; } .c5 { background: #128462; }
 .actions { display: flex; gap: 10px; }
 tr.opens { cursor: pointer; }
 tr.opens:hover td, tr.opens:focus td { background: var(--raised); }
 .chat { display: grid; gap: 14px; }
-.chat-title { font-size: 22px; }
+/* Coach's chat, as the iPad's: its title inline in the bar (17 semibold, centred), on Coach mode's own wash. */
+.chat-bar { justify-content: center; }
+.chat-title { margin: 0; font-size: 17px; font-weight: 600; text-align: center; }
+.detail:has(> main.coach-chat) { background: var(--coach-wash); }
 .messages { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.msg .body { padding: 10px 14px; border-radius: 14px; max-width: 72ch; }
-.msg.theirs .body { background: var(--raised); }
-.msg.mine { justify-self: end; }
-.msg.mine .body { background: #2a2d38; }
+/* Messages, as the iPad's `ChatBubble`: the person's in the brand's sweep, white, rounded 18, 48 kept clear beside it;
+   Coach's and a taf's full width, with no bubble, at 16 (#58). */
+.msg .body { max-width: 72ch; }
+.msg.theirs .body { padding: 2px 0; font-size: 16px; color: var(--ink); max-width: none; }
+.msg.mine { justify-self: end; margin-inline-start: 48px; }
+.msg.mine .body { padding: 10px 14px; border-radius: 18px; font-size: 15px; color: #fff; background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); }
+.msg.mine .body a { color: #fff; }
 .msg .body p { margin: 0 0 6px; }
 .question { background: var(--raised); border-radius: 14px; padding: 14px; display: grid; gap: 8px; }
 .choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .composer { display: flex; gap: 10px; align-items: flex-end; }
-.composer textarea { flex: 1; background: var(--raised); color: var(--ink); border: 1px solid #2a2d38; border-radius: 12px; padding: 10px; font: inherit; line-height: 1.45; resize: none; overflow-y: auto; }
-.consent-screen { position: fixed; inset: 0; margin: auto; max-width: 560px; height: fit-content; max-height: 90vh; overflow: auto; background: var(--raised); border: 1px solid #2a2d38; border-radius: 16px; padding: 24px; display: grid; gap: 10px; box-shadow: 0 20px 60px #000a; }
+.composer textarea { flex: 1; background: var(--raised); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 10px; font: inherit; line-height: 1.45; resize: none; overflow-y: auto; }
+.consent-screen { position: fixed; inset: 0; margin: auto; max-width: 560px; height: fit-content; max-height: 90vh; overflow: auto; background: var(--raised); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: grid; gap: 10px; box-shadow: 0 20px 60px #000a; }
 .consent-screen h2 { margin: 0; font-size: 20px; }
 .consent-screen p { margin: 0; color: var(--soft); }
 .consent-screen .whats-new { color: var(--ink, inherit); font-weight: 600; }
 .needs-you.opens { cursor: pointer; }
-.hold { border: 1px solid var(--amber); border-radius: 18px; padding: 18px; display: grid; gap: 8px; margin-bottom: 14px; }
-.hold-top { display: flex; justify-content: space-between; gap: 12px; }
-.clock { font: 600 13px/1 ui-monospace, monospace; color: var(--amber); }
-.amount { font-size: 30px; font-weight: 700; }
-.hold-title { font-weight: 600; }
-.pill { justify-self: start; background: #3a2c0a; color: var(--amber); border-radius: 999px; padding: 4px 10px; font-size: 13px; }
-.taf-says { background: var(--ground); border-radius: 12px; padding: 10px 12px; }
-.taf-says p { margin: 4px 0 0; }
+/* The iPad's held card (`HeldCallCard` in a `Panel`): the panel's ground, an amber edge at 40%, rounded 18, padded 16, its
+   parts 12 apart. */
+.hold { background: var(--panel); border: 1px solid color-mix(in srgb, var(--amber) 40%, transparent); border-radius: 18px; padding: 16px; display: grid; gap: 12px; }
+.hold-top { display: flex; align-items: center; gap: 10px; }
+.hold-taf { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.clock { font: 400 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--amber-text); }
+.amount { font: 700 44px/1.1 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+.moves-unread { margin: 0; font-size: 16px; font-weight: 600; color: var(--amber-text); }
+.hold-title { font-size: 16px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.hold-title.leads { font-size: 22px; font-weight: 700; }
+/* Why it's held: its own amber band, every line, right above the answers (book page 3). */
+.hold[data-hold] > .why { white-space: pre-line; font-size: 14px; font-weight: 500; color: var(--amber-text); background: color-mix(in srgb, var(--amber) 14%, transparent); border-radius: 999px; padding: 6px 12px; justify-self: start; max-width: 100%; }
+/* As the iPhone's: KIFF's ask is a pill on one line, a rounded box over several (NeedsYouView). */
+.hold[data-hold] > .why.lines { border-radius: 10px; padding: 8px 12px; }
+.hold[data-hold] > .nothing-sent { margin: 0; font-size: 14px; }
+.pill { justify-self: start; background: color-mix(in srgb, var(--amber) 14%, transparent); color: var(--amber-text); border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+/* The taf's own words, in their box: soft at 8%, rounded 10, padded 10; its heading 12 semibold soft, what it's about 15
+   semibold, its reason 14. */
+.taf-says { background: color-mix(in srgb, var(--soft) 8%, transparent); border-radius: 10px; padding: 10px; display: grid; gap: 4px; }
+.taf-says-head { font-size: 12px; font-weight: 600; color: var(--soft); }
+.taf-says p { margin: 0; font-size: 14px; color: var(--ink); }
+.taf-says p.about { font-size: 15px; font-weight: 600; }
 button.refuse { background: transparent; color: var(--no); border: 1px solid var(--no); width: 100%; }
 /* Account: grouped panels, as the Mac's. */
-.settings .group { margin: 18px 0; }
-.settings .group h2 { font-size: 17px; color: var(--soft); margin: 0 0 6px; }
-.settings .panel { background: var(--raised); border-radius: 12px; padding: 0 16px; }
-.settings .row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; margin: 0; border-bottom: 1px solid #2a2d38; width: 100%; text-align: start; }
+/* Account as the iPad's inset-grouped form (iPadOS 26): a large title; each section's header plain and soft; its rows
+   in a white group rounded 26, 17 points, the label in ink and the value soft at the end, hairlines between them; a row
+   that opens a screen ends in a chevron, an action is tinted, and nothing is underlined. */
+h1.large-title { margin: 0; font: 700 34px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+.settings .group { margin: 22px 0; }
+/* A section's header, as the iPad's inset-grouped List draws it: 17 semibold, the system's secondary grey. */
+.settings .group h2 { font-size: 17px; font-weight: 600; color: #888787; margin: 0 0 8px; padding-inline-start: 20px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .settings .group h2 { color: #98989F; } }
+:root[data-theme="dark"] .settings .group h2 { color: #98989F; }
+.settings .panel { background: var(--panel); border-radius: 26px; padding: 0 20px; }
+.settings .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; padding: 12px 0; margin: 0; font-size: 17px; border-bottom: 1px solid var(--line); width: 100%; text-align: start; }
+.settings .row .value { color: var(--soft); }
+.settings button.row.link, .settings a.row.link { text-decoration: none; font-weight: 400; color: var(--ink); }
+.settings button.row.link.amber, .settings a.row.link.amber { color: var(--amber-text); }
+.settings button.row.link.no { color: var(--no); }
+.settings .row.link:not(.amber):not(.no)::after { content: "›"; color: var(--dim); font-size: 22px; line-height: 1; margin-inline-start: 10px; }
+/* A row that opens a screen keeps its value at the end, beside its chevron, and every row is 17 points, a button's too. */
+.settings .row.link:not(.amber):not(.no) { justify-content: flex-start; }
+.settings .row.link .value { margin-inline-start: auto; }
+/* A link row with no value keeps its chevron at the row's end, as the iPad's rows do. */
+.settings .row.link:not(:has(.value))::after { margin-inline-start: auto; }
+/* Change language, as the iPad's link row: the list is the browser's own, opened from the whole row, its value said once above. */
+.settings label.row.lang { position: relative; cursor: pointer; }
+.settings label.row.lang::after { content: "›"; color: var(--dim); font-size: 22px; line-height: 1; margin-inline-start: auto; }
+.settings label.row.lang select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.settings label.row.lang:focus-within { outline: 2px solid var(--amber-text); outline-offset: 2px; border-radius: 8px; }
+/* Theme: the segmented picker inside its card, with the card's own space around it, as the iPad's. */
+.settings .panel > .seg { margin: 14px 0; }
+.settings button.row, .settings a.row { font-size: 17px; }
+.settings .row select { background: transparent; border: 0; color: var(--soft); font: inherit; }
 .settings .row:last-child { border-bottom: 0; }
 .settings button.row { background: none; border-radius: 0; color: inherit; font: inherit; }
-.settings .amber { color: var(--amber); }
+.settings .amber { color: var(--amber-text); }
 .settings .no { color: var(--no); }
 .apps .row.app { align-items: center; }
-.apps .status.amber { color: var(--amber); font-weight: 600; }
-.apps .status.ok { color: #4ccf8a; font-weight: 600; }
+.apps .status.amber { color: var(--amber-text); font-weight: 600; }
+.apps .status.ok { color: var(--ok); font-weight: 600; }
 .apps .usage { font-size: 12px; }
-.apps .search input { background: var(--raised); color: var(--ink); border: 1px solid #2a2d38; border-radius: 18px; padding: 8px 14px; }
+.apps .search input { background: var(--raised); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 8px 14px; }
 /* The signed-in page, as the iPad's split view: a 300 wide sidebar on the raised ground that stays, the screen beside. */
-.shell { display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
-.sidebar { background: var(--raised); display: flex; flex-direction: column; padding: 0 28px 16px; position: sticky; top: 0; height: 100vh; overflow: hidden; }
+/* The iPad's split view (iPadOS 26): the sidebar floats, inset from the window's edges, rounded, lifted by a soft shadow,
+   beside the screen chosen. */
+.shell { display: grid; grid-template-columns: 340px 1fr; min-height: 100vh; }
+.sidebar { background: var(--raised); display: flex; flex-direction: column; padding: 28px 14px 14px; margin: 12px 0 12px 12px; border-radius: 26px; box-shadow: 0 10px 30px rgb(0 0 0 / .08), 0 1px 3px rgb(0 0 0 / .05); position: sticky; top: 12px; height: calc(100vh - 24px); overflow: hidden; }
 .detail { min-width: 0; }
 .layer { display: contents; }
 .sidebar button { background: none; color: var(--ink); border-radius: 10px; padding: 0; text-align: start; width: 100%; }
 .sidebar button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .sidebar ul { list-style: none; margin: 0; padding: 0; }
-.sidebar .mark { display: flex; align-items: center; gap: 10px; padding: 34px 0 22px; font: 700 22px/1 system-ui; }
-.sidebar .mascot { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); }
-.sidebar .item { display: flex; align-items: center; gap: 12px; height: 46px; padding: 0 12px; margin: 0 -12px; width: calc(100% + 24px); font-size: 15px; font-weight: 600; }
+/* The sidebar's header, as the iPad's `brand`: the mascot at 34 and the app's name, 22 bold rounded, 10 apart. */
+.sidebar .mark { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 4px 18px; border-radius: 999px; font: 700 22px/1 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+.mascot-img, .taf-mascot { flex: none; display: block; object-fit: contain; }
+/* The apps' line icons (ui/brand.js), in the text's colour, as a Label's symbol beside its title. */
+.icon { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.icon .icon-fill { fill: currentColor; stroke: none; }
+.sidebar .item .icon { color: var(--ink); }
+/* The account at the very foot, as the iPad's: the person at 20, soft (amber text once chosen), beside its two lines. */
+.sidebar .account .icon { width: 20px; height: 20px; color: var(--soft); }
+.sidebar .account[aria-current="page"] .icon { color: var(--amber-text); }
+/* Halt all's hand stays red, whatever the row's colour. */
+.sidebar .icon.hand, .icon.hand { color: var(--no); }
+/* A screen's row, as the iPad's sidebar `Label`: its symbol and title, 15 semibold, about 52 high; the chosen one a
+   capsule. Its count at the far end, soft, amber once chosen. */
+.sidebar .item { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 18px; border-radius: 999px; font-size: 15px; font-weight: 600; }
+.sidebar .item .icon { width: 22px; height: 22px; }
 .sidebar .item .title { flex: 1; }
-.sidebar .count { color: var(--soft); font-weight: 400; }
-.sidebar .item[aria-current="page"], .sidebar .row[aria-current="page"] { background: rgba(242, 239, 233, .10); }
-.sidebar .list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-top: 26px; }
-.sidebar .eyebrow { margin: 10px 0 0; }
-.sidebar .eyebrow.amber { color: var(--amber); }
-.sidebar .row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; margin: 0 -10px; width: calc(100% + 20px); border-radius: 16px; font-weight: 400; }
+.sidebar .count { color: var(--soft); font-weight: 400; font-size: 15px; }
+.sidebar .item[aria-current="page"] .count { color: var(--amber-text); }
+.sidebar .item[aria-current="page"], .sidebar .row[aria-current="page"], .sidebar .mark[aria-current="page"] { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+/* min-height 0: a flex child is at least its content's height otherwise, so on a short screen the list ran under the foot,
+   clipped, where the Mac's and the iPad's scroll above it. */
+.sidebar .list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-top: 22px; }
+.sidebar .eyebrow { margin: 12px 0 0; padding-inline-start: 18px; }
+.sidebar .eyebrow.amber { color: var(--amber-text); }
+.sidebar .row { display: flex; align-items: center; gap: 12px; padding: 8px 18px; border-radius: 22px; font-weight: 400; }
 .sidebar .lines { display: grid; gap: 2px; min-width: 0; }
 .sidebar .lines .title { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sidebar .lines .line { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sidebar .amber { color: var(--amber); }
+.sidebar .amber { color: var(--amber-text); }
 .sidebar .no { color: var(--no); }
-.sidebar .avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; }
 .sidebar .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
-.sidebar .job .bar { flex: none; width: 4px; height: 28px; border-radius: 2px; background: #2a2d38; }
+/* A held call's row under NEEDS YOU, as the iPad's: "Taf: what it asks" 14 semibold, its line 12 soft. */
+.sidebar .held-row .lines .title { font-size: 14px; }
+.sidebar .held-row .lines .line { font-size: 12px; color: var(--soft); }
+.sidebar .job .bar { flex: none; width: 4px; height: 28px; border-radius: 2px; background: var(--line); }
 .sidebar .job .title { font-size: 14px; }
-.sidebar .foot { display: grid; gap: 8px; padding-top: 12px; }
-.sidebar .foot-button { padding: 10px 14px; border-radius: 12px; font-weight: 600; font-size: 14px; }
-.sidebar .foot-button.new { background: linear-gradient(90deg, #b35c00, #e8003a, #2a64f5); color: #fff; }
+.sidebar .foot { display: grid; gap: 10px; padding: 12px 4px 0; }
+/* + New and Coach, as the iPad's foot: capsules, 15 semibold, 44 high; Coach in ink with its sparkle. */
+.sidebar .foot-button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; font-weight: 600; font-size: 15px; }
+.sidebar .foot-button.new { background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); color: #fff; }
 .sidebar .foot-button.coach { background: var(--ink); color: var(--ground); }
 .sidebar .plan-line { display: grid; gap: 2px; font-size: 12px; }
-.sidebar .plan-line .title { color: var(--amber); font-weight: 600; }
+.sidebar .plan-line .title { color: var(--amber-text); font-weight: 600; }
 .sidebar .plan-line.no .line { color: var(--no); }
-.sidebar .plan-line.amber .line { color: var(--amber); }
+.sidebar .plan-line.amber .line { color: var(--amber-text); }
 .sidebar .unreachable { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--soft); margin: 0; }
-.sidebar .account { display: grid; gap: 1px; padding-top: 8px; }
+.sidebar .account { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 14px 0; text-align: start; }
+.sidebar .account .lines { display: grid; gap: 1px; min-width: 0; }
 .sidebar .account .title { font-size: 14px; font-weight: 600; }
-.sidebar .account .line { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar .account .line { font-size: 12px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* A narrow window: the sidebar above the screen, as long as it needs. */
 @media (max-width: 760px) {
   .shell { grid-template-columns: 1fr; }
@@ -116,23 +240,50 @@ button.refuse { background: transparent; color: var(--no); border: 1px solid var
   .sidebar .list { overflow: visible; }
 }
 /* The Overview, as the iPad's: NEEDS YOU's rows on the raised ground, the labels' chips, a taf's square and labels. */
-.amber { color: var(--amber); }
+.amber { color: var(--amber-text); }
 .strong { font-weight: 600; margin: 0; }
 .panel { background: var(--raised); border-radius: 18px; padding: 16px; }
 .panel p { margin: 0 0 6px; }
 .needs { margin: 0 0 20px; }
 .needs .eyebrow { margin: 0 0 8px; }
-.needs .eyebrow.amber { color: var(--amber); }
+.needs .eyebrow.amber { color: var(--amber-text); }
 .needs ul, .setting-up-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .needs-row { display: flex; align-items: center; gap: 10px; width: 100%; background: var(--raised); color: var(--ink); border-radius: 12px; padding: 12px; text-align: start; font-size: 14px; }
-.needs-row .title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.needs-row .title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.needs-row .chev { color: var(--soft); font-size: 12px; font-weight: 600; }
+/* The iPad's illustrations (ui/illustration.js): Board 10 shows at an iPad's width only, at most 340 wide, centred. */
+.art { display: block; width: 100%; max-width: 340px; margin: 0 auto 20px; }
+@media (max-width: 699px) { .overview-art { display: none; } }
+.art-sheet { fill: var(--panel); filter: drop-shadow(0 14px 17px rgb(0 0 0 / .14)); }
+.art-ink { fill: var(--ink); }
+.art-stroke-ink { stroke: var(--ink); }
+.art-amber { fill: var(--amber); }
+.art-stroke-amber { stroke: var(--amber); }
+.art-amber-text { fill: var(--amber-text); }
+.art-ok { fill: var(--ok); }
+.art-coach { fill: var(--coach); }
+.art-pink { fill: #FF4F7B; }
+.art-stroke-on-fill { stroke: var(--on-fill); }
+.art-ok-glow { filter: drop-shadow(0 12px 14px color-mix(in srgb, var(--ok) 35%, transparent)); }
+.nothing-art { max-width: 200px; margin-bottom: 0; }
+/* The iPad's Panel: raised, rounded 16, its words stacked; an amber edge where a count still waits (`needs-you.held-unread`). */
+.panel-ipad { display: grid; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+.panel-ipad.amber-edge { border-color: color-mix(in srgb, var(--amber) 40%, transparent); }
+.panel-ipad .strong { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.panel-ipad .soft { margin: 0; font-size: 14px; }
+.panel-ipad .ink { margin: 0; font-size: 14px; color: var(--ink); }
+/* Needs you's title, as the iPad's: 34 bold rounded, and the screen's parts 14 apart. */
+h1.display.s34 { font-size: 34px; }
+.needs-you-screen { display: grid; gap: 14px; align-content: start; }
 .needs-row .dot, .chip .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
-.chip { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 12px; border-radius: 999px; background: var(--raised); color: var(--ink); border: 1px solid #2a2d38; font-size: 13px; font-weight: 500; }
+.chip { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 12px; border-radius: 999px; background: var(--raised); color: var(--ink); border: 1px solid var(--line); font-size: 13px; font-weight: 500; }
 .chip .n { font-size: 12px; opacity: .7; }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
 .taf-cell { display: flex; align-items: center; gap: 10px; }
-.square { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: #fff; font-weight: 700; }
+/* A taf's initial on its colour (`TafAvatar`): a rounded square, 0.3 of its side, the initial in the display face at half. */
+.taf-avatar { flex: none; display: inline-grid; place-items: center; color: #fff; font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 700; line-height: 1; }
+.taf-avatar { width: 40px; height: 40px; border-radius: 12px; font-size: 20px; }
 .overview .name { font-weight: 600; }
 .overview .used-by { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tags { display: flex; gap: 4px; margin-top: 2px; }
@@ -157,25 +308,38 @@ button.refuse { background: transparent; color: var(--no); border: 1px solid var
 .recipe-sheet .sheet-top { display: flex; justify-content: flex-end; }
 .recipe-sheet h2 { font-size: 24px; }
 .recipe-sheet .zone, .recipe-sheet .sample { display: grid; gap: 6px; background: var(--ground); }
-button.brand { background: linear-gradient(90deg, #b35c00, #e8003a, #2a64f5); color: #fff; min-height: 44px; }
+button.brand { background: linear-gradient(135deg, #b35c00, #e8003a, #2a64f5); color: #fff; min-height: 44px; }
 
 /* A taf's page (docs/web.md, "A taf's page"): head, share line, tabs, and the Card beside the chat or on its own tab. */
 .taf-page { display: grid; gap: 12px; align-content: start; }
 .taf-head { display: flex; align-items: center; gap: 10px; padding-top: 8px; }
-.taf-head .avatar { flex: none; width: 34px; height: 34px; border-radius: 50%; }
-.taf-name { font-size: 20px; margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.taf-name { font: 700 20px/1.2 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .state-chip { font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 999px; }
-.state-chip.ok { color: #2ecc8f; background: rgba(46, 204, 143, .15); }
-.state-chip.amber { color: var(--amber); background: rgba(255, 176, 32, .15); }
-.state-chip.no { color: var(--no); background: rgba(255, 107, 107, .15); }
-.state-chip.soft { color: var(--soft); background: rgba(163, 166, 177, .15); }
+.state-chip.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 15%, transparent); }
+.state-chip.amber { color: var(--amber-text); background: color-mix(in srgb, var(--amber) 15%, transparent); }
+.state-chip.no { color: var(--no); background: color-mix(in srgb, var(--no) 15%, transparent); }
+.state-chip.soft { color: var(--soft); background: color-mix(in srgb, var(--soft) 15%, transparent); }
 .work-line { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 50%; }
 .share-line { display: grid; gap: 6px; }
 .share-row { display: flex; align-items: center; gap: 10px; }
 .share-button { color: var(--ink); border-radius: 999px; padding: 7px 12px; }
-.taf-tabs { display: flex; background: var(--raised); border-radius: 999px; padding: 2px; }
+/* Chat, Activity and Card as the iPad's segmented picker: the system's grey track, the chosen one on its thumb (white with
+   a soft shadow; in dark, the system's grey), 13 and semibold once chosen. */
+.taf-tabs { display: flex; background: rgb(118 118 128 / .12); border-radius: 999px; padding: 2px; }
 .taf-tabs [role="tab"] { flex: 1; background: transparent; color: var(--ink); font-weight: 400; font-size: 13px; padding: 7px; border-radius: 999px; }
-.taf-tabs [role="tab"][aria-selected="true"] { background: #23262f; font-weight: 600; }
+.taf-tabs [role="tab"][aria-selected="true"] { background: #FFFFFF; box-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04); font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.taf-tabs, .seg) { background: rgb(118 118 128 / .24); }
+  :root:not([data-theme="light"]) :is(.taf-tabs [role="tab"], .seg button):is([aria-selected="true"], [aria-checked="true"], [aria-pressed="true"]) { background: #636366; box-shadow: none; }
+}
+:root[data-theme="dark"] :is(.taf-tabs, .seg) { background: rgb(118 118 128 / .24); }
+:root[data-theme="dark"] :is(.taf-tabs [role="tab"], .seg button):is([aria-selected="true"], [aria-checked="true"], [aria-pressed="true"]) { background: #636366; box-shadow: none; }
+/* Account's Theme, as the iPad's segmented picker: Light, Dark, System. */
+.seg { display: flex; width: 100%; background: rgb(118 118 128 / .12); border-radius: 999px; padding: 2px; margin: 12px 0; }
+.seg button { flex: 1; background: transparent; color: var(--ink); font-weight: 400; font-size: 13px; padding: 7px; border-radius: 999px; }
+/* The chosen one, a tab or a radio (Starts when's "if still working", shown and not changeable here). */
+.seg button:disabled { opacity: 1; cursor: default; color: var(--ink); }
+.seg button:is([aria-selected="true"], [aria-checked="true"], [aria-pressed="true"]) { background: #FFFFFF; box-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 3px 1px rgb(0 0 0 / .04); font-weight: 600; }
 .taf-tabs [role="tab"]:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
 .taf-chat-row { display: flex; gap: 20px; align-items: flex-start; }
 .taf-chat-row > .chat { flex: 1; min-width: 0; }
@@ -193,18 +357,148 @@ button.brand { background: linear-gradient(90deg, #b35c00, #e8003a, #2a64f5); co
 .card-face.faded { opacity: .4; }
 .card-face .mono, .card-title { font: 12px/1.3 ui-monospace, monospace; }
 .card-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: auto; }
-.card-face .small { font-size: 10px; opacity: .8; }
+.card-face .small { font-size: 10px; font-weight: 400; opacity: .75; }
 .card-face .strong { font-size: 12px; font-weight: 600; }
 .card-figure { font-size: 34px; font-weight: 700; line-height: 1.1; }
-.card-figure-line { font-size: 13px; }
+.card-figure-line { font-size: 12px; font-weight: 500; opacity: .9; }
+.card-face .card-title { font-weight: 600; }
+.card-face .mono.small { font-size: 11px; opacity: .92; }
 .card-foot { display: flex; justify-content: space-between; align-items: flex-end; margin-top: auto; }
 .card-foot .issued, .card-foot .ends { display: grid; }
 .card-foot .ends { text-align: end; }
-.card-tab { display: grid; gap: 16px; max-width: 640px; }
-.card-tab .panel { background: var(--raised); border: 1px solid #2a2d38; border-radius: 12px; padding: 16px; display: grid; gap: 12px; }
+/* The Card tab, as the iPad's: the Card face centred, then its rules in a Panel (the panel's ground, its line, rounded 18,
+   padded 16, 12 apart), the full width of the page. */
+.card-tab { display: grid; gap: 16px; }
+/* The Setup tab, as the iPad's: each part a Panel (the panel's ground, its line, rounded 18, padded 16) under its eyebrow; the
+   job at 15 in ink; the notes' count at 15 semibold, the latest at 14 soft, two lines at most. */
+.setup-tab { display: grid; gap: 16px; }
+.setup-tab .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 8px; }
+.setup-tab .panel p { margin: 0; }
+.setup-tab .job { font-size: 15px; color: var(--ink); white-space: pre-line; }
+.setup-tab .memory-title { font-size: 15px; font-weight: 600; }
+.setup-tab .notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.setup-tab .note { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.setup-tab .note > div { display: grid; gap: 3px; }
+.setup-tab .forget { flex: none; min-height: 44px; padding: 0 4px; background: none; border: 0; font-size: 14px; font-weight: 600; color: var(--soft); }
+.forget-body { white-space: pre-line; }
+.setup-tab .note-content { font-size: 15px; color: var(--ink); }
+.setup-tab .note-meta, .setup-tab .explains { font-size: 12px; }
+/* See all, as the iPad's NavigationLink: amber text, no fill. */
+.setup-tab #memory-see-all { justify-self: start; background: none; border: 0; padding: 4px 0; min-height: 0; font-size: 15px; font-weight: 600; color: var(--amber-text); }
+/* Starts when's row, as the iPad's PanelLink: a panel row, its clock and title at 15 semibold in amber, the caret at its end. */
+.setup-tab .setup-link { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 0 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; font-size: 15px; font-weight: 600; color: var(--amber-text); text-align: start; }
+.setup-tab .setup-link span { flex: 1; }
+.setup-tab .setup-link svg { width: 18px; height: 18px; flex: none; }
+.setup-tab .setup-link svg:last-child { width: 14px; height: 14px; color: var(--dim); }
+.setup-tab .setup-back { justify-self: start; display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; padding: 4px 0; min-height: 0; font-size: 17px; color: var(--amber-text); }
+.setup-tab .setup-back svg { width: 18px; height: 18px; }
+.setup-tab .setup-title { margin: 0; font-size: 22px; font-weight: 700; }
+.setup-tab .start-words { font-size: 15px; font-weight: 600; color: var(--ink); }
+.setup-tab .start-none { font-size: 15px; }
+.setup-tab .next-run { font-size: 13px; }
+.setup-tab .start-event { display: grid; gap: 2px; }
+.setup-tab .follow-up { display: grid; gap: 2px; }
+.setup-tab .follow-words { font-size: 15px; color: var(--ink); }
+.setup-tab .follow-at { font-size: 12px; }
+.setup-tab .event-words { font-size: 13px; }
+.setup-tab .if-busy { display: grid; gap: 6px; }
+.setup-tab .if-busy p { font-size: 13px; }
+/* Results go to: each place a row, its switch the iPad's (51 by 31, green when on), shown and not changeable here. */
+.setup-tab .at-least-one { font-size: 13px; }
+.setup-tab .place-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.setup-tab .place-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+.setup-tab .place-line { font-size: 13px; }
+.setup-tab .switch { flex: none; position: relative; width: 51px; height: 31px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 16%, transparent); opacity: .6; }
+.setup-tab .switch::after { content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+.setup-tab .switch[aria-checked="true"] { background: var(--ok); }
+.setup-tab .switch[aria-checked="true"]::after { inset-inline-start: 22px; }
+/* The connected apps' ring, as the iPad's: 280 high, the taf's tile in the middle, each app a panel 78 wide on the ring,
+   joined by a dashed line; its workflow under it, opening to its steps. */
+.setup-tab .ring { position: relative; height: 280px; }
+.setup-tab .ring-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.setup-tab .ring-line { stroke: var(--line); stroke-width: 1; stroke-dasharray: 4 4; }
+.setup-tab .ring-app { position: absolute; transform: translate(-50%, -50%); width: 88px; padding: 5px; display: grid; gap: 4px; text-align: center; background: var(--panel); border-radius: 14px; }
+.setup-tab .ring-name { font-size: 13px; font-weight: 600; color: var(--ink); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.setup-tab .ring-words { font-size: 11px; color: var(--soft); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.setup-tab .ring-running { fill: none; stroke: var(--ok); stroke-width: 3; stroke-linecap: round; }
+.setup-tab .ring-app.running .ring-words { color: var(--ok); }
+.setup-tab .ring-centre { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.setup-tab .workflow summary { display: grid; gap: 2px; cursor: pointer; }
+.setup-tab .wf-summary, .setup-tab .wf-words { font-size: 13px; }
+.setup-tab .wf-steps { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.setup-tab .wf-steps li { display: flex; gap: 10px; align-items: baseline; }
+.setup-tab .wf-num { flex: none; min-width: 18px; font: 600 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--soft); }
+.setup-tab .wf-steps li.running .wf-num { color: var(--ok); }
+.setup-tab .wf-label { font-size: 15px; font-weight: 600; }
+.setup-tab .wf-app { font-size: 12px; color: var(--amber-text); }
+.setup-tab .setup-improve { justify-self: start; background: none; border: 0; padding: 4px 0; min-height: 0; font-size: 15px; font-weight: 600; color: var(--amber-text); }
+/* Improve's start in Coach, as the iPad's: "Improve {taf}" at 26 rounded bold, its line at 15 soft, then the three ways to
+   start, each a panel row that sends it. */
+.improve-start { display: grid; gap: 12px; padding: 16px 0; }
+.improve-title { margin: 0; font: 700 26px/1.2 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; color: var(--ink); }
+.improve-line { margin: 0; font-size: 15px; }
+.improve-example { text-align: start; padding: 12px 14px; font-size: 15px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+/* Your brief, as the iPad's: 34 rounded, its when line at 13 soft, the label chips (13 medium, 32 high, ink when chosen);
+   two columns on a wide screen, decisions beside what got done, the next move and the rest; the credits line at 12. */
+main.brief { max-width: 1100px; display: grid; gap: 16px; }
+.brief-header { display: grid; gap: 8px; }
+.brief-header h1 { margin: 0; font-size: 34px; }
+.brief-when { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: var(--soft); }
+.brief-when svg, .brief-cant-wait svg { width: 14px; height: 14px; }
+.brief-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.brief-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--ink); background: var(--panel); border: 1px solid var(--line); }
+.brief-chip[aria-pressed="true"] { background: var(--ink); color: var(--on-fill); border-color: transparent; }
+.brief-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+.brief-chip-count { font-size: 12px; opacity: .7; }
+.brief-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+@media (max-width: 900px) { .brief-columns { grid-template-columns: 1fr; } }
+.brief-col { display: grid; gap: 14px; align-content: start; }
+.brief-col > .eyebrow { margin: 0; }
+.brief .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+.brief-decision { display: grid; gap: 12px; }
+.brief-decision.urgent { border-color: color-mix(in srgb, var(--no) 50%, transparent); }
+.brief-head { display: flex; align-items: center; gap: 8px; }
+.brief-taf { flex: 1; font-size: 14px; font-weight: 600; color: var(--ink); }
+.brief-urgent { padding: 4px 7px; border-radius: 999px; background: var(--no); color: var(--on-fill); font-size: 11px; font-weight: 600; }
+.brief-deadline { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--amber-text); }
+.brief-question { margin: 0; font-size: 17px; font-weight: 600; color: var(--ink); }
+.brief-moves { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.brief-moves.unread { color: var(--amber-text); }
+.brief-recommends { display: grid; gap: 4px; padding: 12px; border-radius: 12px; background: var(--coach-wash); }
+.brief-recommends p { margin: 0; font-size: 14px; color: var(--ink); }
+.brief-pick { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--coach) !important; font-size: 13px !important; }
+.brief-pick svg, .brief-answer svg, .brief-next-head svg { width: 14px; height: 14px; }
+.brief-meanwhile { margin: 0; font-size: 14px; color: var(--ink); }
+.brief-cant-wait { display: flex; align-items: center; gap: 6px; margin: 0; padding: 10px; border-radius: 10px; font-size: 13px; color: var(--no); background: color-mix(in srgb, var(--no) 8%, transparent); }
+.brief-answer { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border-radius: 999px; font-size: 17px; font-weight: 500; }
+.brief-answer.brand { width: 100%; }
+.brief-answer.outline { background: none; color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent); }
+.brief-answer.outline.decline { color: var(--no); border-color: color-mix(in srgb, var(--no) 50%, transparent); }
+.brief-answer.outline.amber { color: var(--amber-text); border-color: color-mix(in srgb, var(--amber) 50%, transparent); }
+.brief-answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.brief-note { margin: 0; font-size: 12px; color: var(--dim); }
+.brief-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: start; font-size: 14px; color: var(--ink); }
+.brief-link svg { width: 14px; height: 14px; color: var(--dim); flex: none; }
+.brief-done ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.brief-done hr { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
+.brief-case { display: flex; gap: 10px; align-items: baseline; }
+.brief-case .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
+.brief-case.closed .dot { background: var(--ok); } .brief-case.waiting .dot { background: var(--amber); }
+.brief-case p { margin: 0; }
+.brief-case-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+.brief-case-words { font-size: 13px; color: var(--soft); }
+.brief-case.closed .brief-case-words { color: var(--ok); }
+.brief-value { margin: 10px 0 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.brief-next { display: grid; gap: 10px; border-color: color-mix(in srgb, var(--amber) 35%, transparent); }
+.brief-next-head { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--amber-text); }
+.brief-next-words { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.brief-credits { margin: 0; text-align: center; font-size: 12px; color: var(--dim); }
+.setup-tab .memory-latest { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card-tab .wallet { justify-self: center; width: 100%; }
+.card-tab .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 12px; }
 /* A taf's Activity (the Mac's TafActivityTab): its parts in a column beside the Cards; every line as tafs cloud sent it. */
 .taf-chat-row > .activity { flex: 1; min-width: 0; display: grid; gap: 16px; }
-.dim { color: #7c7f8a; }
+.dim { color: var(--dim); }
 .activity .panel { display: grid; gap: 8px; }
 .activity .panel p { margin: 0; }
 .activity .eyebrow { margin: 0 0 2px; }
@@ -213,46 +507,59 @@ button.brand { background: linear-gradient(90deg, #b35c00, #e8003a, #2a64f5); co
 .health-line { font-size: 14px; }
 .promise { display: grid; gap: 2px; }
 .promise-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.promise-row select { background: transparent; color: var(--amber); font: inherit; font-weight: 600; border: 1px solid #2a2d38; border-radius: 8px; padding: 4px 8px; }
+.promise-row select { background: transparent; color: var(--amber-text); font: inherit; font-weight: 600; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; }
 .work-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .work-rows .request { display: grid; gap: 2px; }
 .work-rows button, .runs .run-now, .next-step { justify-self: start; padding: 6px 14px; }
 .calls { display: grid; gap: 12px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
-.pill.why { white-space: pre-line; border-radius: 12px; }
-.filters .pill { background: transparent; color: var(--soft); border: 1px solid #2a2d38; border-radius: 999px; padding: 4px 12px; font-weight: 500; }
-.filters .pill.on { background: #23262f; color: var(--ink); }
+/* A taf's Activity, as the iPad draws it on a KIFF account (`TafActivityList`, the web's data): its filters `.bordered`
+   buttons, tinted amber text when chosen, soft otherwise. */
+.filters { gap: 8px; }
+.filters .pill { background: color-mix(in srgb, var(--soft) 15%, transparent); color: var(--soft); border: 0; border-radius: 999px; padding: 7px 14px; font-size: 15px; font-weight: 500; }
+.filters .pill.on { background: color-mix(in srgb, var(--amber-text) 15%, transparent); color: var(--amber-text); }
 .day { display: grid; gap: 4px; }
-.day-title { font-size: 12px; font-weight: 600; color: #7c7f8a; margin: 8px 0 0; }
-.call-rows { list-style: none; margin: 0; padding: 0; }
-.call-row { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid #23262f; }
+.day-title { font-size: 12px; font-weight: 600; color: var(--dim); margin: 8px 0 0; }
+/* Its rows (`SourceActivityRow`): no panel and no dot; the title 15 semibold over its line 13 soft, the time 12 dim and
+   the amount 13 semibold at the end; 14 apart. Its day titles 12 semibold dim. */
+.call-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.call-row { display: flex; gap: 12px; align-items: flex-start; padding: 5px 0; }
+.call-row .dot { display: none; }
+.calls .day-title { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--dim); text-transform: none; letter-spacing: 0; font-family: inherit; }
 .call-row .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; background: var(--amber); }
-.call-row .dot.ok { background: #3ecf8e; }
+.call-row .dot.ok { background: var(--ok); }
 .call-row .dot.no { background: var(--no); }
 .call-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .call-main p, .call-when p { margin: 0; }
 .call-title { font-size: 15px; font-weight: 600; }
 .call-when { text-align: end; }
+.call-main { gap: 4px; }
+.call-main .soft.small { font-size: 13px; }
+.call-when .dim.small { font-size: 12px; }
+.call-when p:not(.dim) { font-size: 13px; font-weight: 600; }
 /* A call that opens its sheet: the whole row is one button, its next step under it. */
 .call-row.opens { display: block; }
 .call-open { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .call-open:hover .call-title { text-decoration: underline; }
 .call-open:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; border-radius: 6px; }
 .call-row.opens .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; background: var(--amber); }
-.call-row.opens .dot.ok { background: #3ecf8e; }
+.call-row.opens .dot.ok { background: var(--ok); }
 .call-row.opens .dot.no { background: var(--no); }
-.call-step { padding-inline-start: 18px; }
+/* No dot on a KIFF account (`SourceActivityRow`), so the step sits under the title. */
+.call-step { padding-inline-start: 0; }
 .card-tab .rule { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
 .card-tab .rule p, .card-tab .kiff-lines p, .card-tab .unit-words p { margin: 0; }
-.card-tab .rule-label { font-weight: 600; }
+.card-tab .rule-label { font-size: 15px; font-weight: 600; color: var(--ink); }
+.card-tab .rule .soft.small { font-size: 12px; color: var(--dim); }
 .card-tab .rule > div:first-child { flex: 0 0 auto; min-width: 140px; max-width: 40%; }
-.card-tab .rule-summary { font: 12px/1.4 ui-monospace, monospace; text-align: end; }
+.card-tab .rule-summary { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); text-align: end; }
 .card-tab .small { font-size: 12px; }
-.card-tab .kiff-lines { display: grid; gap: 4px; font-size: 13px; }
-.panel-link { background: var(--raised); color: var(--amber); text-align: start; border-radius: 12px; padding: 16px; }
-.amber-text { color: var(--amber); }
+.card-tab .kiff-signed { display: grid; gap: 12px; }
+.card-tab .kiff-lines { display: grid; gap: 4px; font-size: 14px; color: var(--ink); }
+.panel-link { background: var(--raised); color: var(--amber-text); text-align: start; border-radius: 12px; padding: 16px; }
+.amber-text { color: var(--amber-text); }
 .sheet-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); display: grid; place-items: center; z-index: 10; }
-.sheet.counted { background: var(--ground); border: 1px solid #2a2d38; border-radius: 16px; padding: 20px; width: min(480px, 92vw); max-height: 80vh; overflow-y: auto; display: grid; gap: 16px; }
+.sheet.counted { background: var(--ground); border: 1px solid var(--line); border-radius: 16px; padding: 20px; width: min(480px, 92vw); max-height: 80vh; overflow-y: auto; display: grid; gap: 16px; }
 .sheet-head { display: flex; justify-content: space-between; align-items: center; }
 .sheet-head h2 { margin: 0; font-size: 22px; }
 .counted-tool { display: grid; gap: 6px; }
@@ -260,23 +567,24 @@ button.brand { background: linear-gradient(90deg, #b35c00, #e8003a, #2a64f5); co
 .counted-tool p { margin: 0; }
 /* A held call in a taf's chat (the Mac's TafChatHeldCard): its amount, what it is, KIFF's reason, and Needs you's line. */
 .messages .held-call { list-style: none; }
-.held-card { display: grid; gap: 8px; background: var(--raised); border: 1px solid rgba(255, 176, 32, .5); border-radius: 18px; padding: 14px; justify-items: start; }
+.held-card { display: grid; gap: 8px; background: var(--raised); border: 1px solid color-mix(in srgb, var(--amber) 50%, transparent); border-radius: 18px; padding: 14px; justify-items: start; }
 .held-card p, .held-needs { margin: 0; }
 .held-amount { font-size: 24px; font-weight: 700; }
 .held-title { font-size: 15px; font-weight: 600; }
-.held-why { white-space: pre-line; font-size: 12px; font-weight: 500; color: var(--amber); background: rgba(255, 176, 32, .14); border-radius: 999px; padding: 5px 10px; }
-.held-needs { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--amber); }
+.held-why { white-space: pre-line; font-size: 12px; font-weight: 500; color: var(--amber-text); background: color-mix(in srgb, var(--amber) 14%, transparent); border-radius: 999px; padding: 5px 10px; }
+.held-needs { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--amber-text); }
 .held-needs .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
 /* Halt (the Mac's HaltRow, HaltAllItem and HaltView): the red hand, filled once halted or halting; the halt's sheet. */
-.hand { width: 18px; height: 18px; border: 2px solid var(--no); border-radius: 6px 6px 8px 8px; flex: none; }
-.hand.held { background: var(--no); }
-.halt-row { display: flex; align-items: center; gap: 12px; background: var(--raised); border: 1px solid #2a2d38; border-radius: 18px; padding: 16px; text-align: start; color: var(--ink); width: 100%; }
+/* Halt all's hand: the apps' raised hand in red, filled once halted or halting (`hand.raised`, `hand.raised.fill`). */
+.icon.hand { color: var(--no); }
+.icon.hand.held path { fill: currentColor; }
+.halt-row { display: flex; align-items: center; gap: 12px; background: var(--raised); border: 1px solid var(--line); border-radius: 18px; padding: 16px; text-align: start; color: var(--ink); width: 100%; }
 .halt-row .lines, .item.halt-all .lines { display: grid; gap: 2px; flex: 1; }
 .halt-row .title, .item.halt-all .title { font-size: 15px; font-weight: 600; }
 .halt-row .line, .item.halt-all .line { font-size: 13px; }
-.halt-row .chevron::after { content: "›"; color: #7c7f8a; font-size: 18px; }
+.halt-row .chevron::after { content: "›"; color: var(--dim); font-size: 18px; }
 .item.halt-all { display: flex; align-items: center; gap: 12px; min-height: 46px; }
-.sheet.halt { background: var(--ground); border: 1px solid #2a2d38; border-radius: 16px; padding: 24px; width: min(520px, 92vw); max-height: 88vh; overflow-y: auto; display: grid; gap: 16px; }
+.sheet.halt { background: var(--ground); border: 1px solid var(--line); border-radius: 16px; padding: 24px; width: min(520px, 92vw); max-height: 88vh; overflow-y: auto; display: grid; gap: 16px; }
 .sheet.halt .sheet-head { gap: 8px; }
 .sheet.halt .sheet-head h2 { flex: 1; font-size: 15px; }
 .sheet.halt .panel { background: var(--raised); border-radius: 18px; padding: 16px; display: grid; gap: 10px; }
@@ -286,13 +594,13 @@ button.brand { background: linear-gradient(90deg, #b35c00, #e8003a, #2a64f5); co
 .halt-parts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .halt-part { display: flex; align-items: center; gap: 10px; }
 .halt-part > span:nth-child(2) { flex: 1; }
-.halt-part .tick { width: 14px; height: 14px; border-radius: 50%; border: 2px dotted #7c7f8a; }
-.halt-part .tick.ok { border: none; background: #3ecf8e; }
+.halt-part .tick { width: 14px; height: 14px; border-radius: 50%; border: 2px dotted var(--dim); }
+.halt-part .tick.ok { border: none; background: var(--ok); }
 button.outline.no { background: transparent; color: var(--no); border: 1px solid var(--no); border-radius: 12px; padding: 12px; font-weight: 600; }
 button.outline.no:disabled { opacity: .6; }
 /* An open trial over its own chat (the iPad's TrialScreen bar): amber at 8%, "not live" in an amber capsule; its guide. */
 .trial-chat { display: grid; gap: 10px; align-content: start; min-width: 0; }
-.trial-bar { display: grid; gap: 8px; background: rgba(255, 176, 32, .08); border-radius: 14px; padding: 10px 16px; }
+.trial-bar { display: grid; gap: 8px; background: color-mix(in srgb, var(--amber) 8%, transparent); border-radius: 14px; padding: 10px 16px; }
 .trial-bar p { margin: 0; }
 .trial-head { display: flex; align-items: center; gap: 8px; }
 .trial-title { font-size: 15px; font-weight: 600; }
@@ -305,71 +613,75 @@ button.outline.no:disabled { opacity: .6; }
 .record { display: grid; gap: 12px; align-content: start; }
 .record .lead { margin: 0; }
 .record .top { margin-bottom: 0; }
-.record .search input { box-sizing: border-box; width: 100%; height: 40px; padding: 0 14px; font-size: 15px; background: var(--raised); color: var(--ink); border: 1px solid #2a2d38; border-radius: 10px; }
-.record .chips { margin: 0; }
+.record .search input { box-sizing: border-box; width: 100%; height: 40px; padding: 0 14px; font-size: 15px; background: var(--raised); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; }
+.record .chips { margin: 0; gap: 6px; }
+/* Its chips, as the iPad's: 13, soft on the panel with a line; the chosen one inverts, ink with the background's colour. */
+.record .chip { font-size: 13px; font-weight: 400; padding: 5px 11px; color: var(--soft); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; }
+.record .chip[aria-pressed="true"] { color: var(--on-fill); background: var(--ink); border-color: var(--ink); }
 .record .tafdot { flex: none; display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
 .record .tafdot.none { background: var(--soft); }
 .record-day, .record-group { display: grid; gap: 8px; }
-.record .day-title { margin: 6px 0 0; font: 500 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: #6d717c; letter-spacing: .02em; }
-.record .group-title { margin: 4px 0 0; font-size: 12px; font-weight: 600; color: #6d717c; }
-.record-row { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; }
+.record .day-title { margin: 6px 0 0; font: 500 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--dim); letter-spacing: .02em; }
+.record .group-title { margin: 4px 0 0; font-size: 12px; font-weight: 600; color: var(--dim); }
+/* A Record entry, as the iPad's: a panel with its line, rounded 14. */
+.record-row { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
 .record-row .kind-dot { flex: none; width: 9px; height: 9px; margin-top: 6px; border-radius: 50%; background: var(--amber); }
-.record-row .kind-dot.ok { background: #2ecc8f; }
+.record-row .kind-dot.ok { background: var(--ok); }
 .record-row .kind-dot.no { background: var(--no); }
-.record-row .kind-dot.dim { background: #6d717c; }
+.record-row .kind-dot.dim { background: var(--dim); }
 .record-text { flex: 1; min-width: 0; display: grid; gap: 4px; }
 .record-head { display: flex; gap: 6px; align-items: baseline; }
 .record-head strong { flex: 1; font-size: 14px; overflow-wrap: anywhere; }
-.record-head .time { flex: none; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: #6d717c; }
+.record-head .time { flex: none; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--dim); }
 .record-line { font-size: 13px; overflow-wrap: anywhere; white-space: pre-line; }
-.record .reads { justify-self: start; padding: 0 4px; border: 0; background: none; color: #2ecc8f; font-size: 13px; }
-.record .dim { color: #6d717c; }
+.record .reads { justify-self: start; padding: 0 4px; border: 0; background: none; color: var(--ok); font-size: 13px; }
+.record .dim { color: var(--dim); }
 /* A search's hits and a case's steps, as the Mac's RecordStepRow; a case in its sheet. */
 .record-step { display: grid; gap: 2px; }
-.record-step .step-taf { margin: 0; font: 500 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: #6d717c; }
+.record-step .step-taf { margin: 0; font: 500 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--dim); }
 .record-step .step-face { display: flex; gap: 12px; align-items: flex-start; padding: 5px 0; }
 .record-step .step-text { flex: 1; min-width: 0; display: grid; gap: 4px; overflow-wrap: anywhere; }
 .record-step .step-text strong { font-size: 15px; }
 .record-step .step-text .soft, .record-step .next { font-size: 13px; }
 .record-step .step-side { flex: none; display: grid; justify-items: end; gap: 2px; font-size: 13px; }
-.record-step .time { font-size: 12px; color: #6d717c; }
+.record-step .time { font-size: 12px; color: var(--dim); }
 .record-step .next { margin: 0; }
-.record-step .overseen { display: grid; gap: 4px; border: 1px solid #2a2d38; overflow-wrap: anywhere; }
-.record-step .about { justify-self: start; padding: 0; border: 0; background: none; color: var(--amber); font-size: 14px; font-weight: 600; }
-.sheet.record-case { background: var(--ground); border: 1px solid #2a2d38; border-radius: 16px; padding: 20px; width: min(560px, 92vw); max-height: 80vh; overflow-y: auto; display: grid; gap: 10px; align-content: start; }
+.record-step .overseen { display: grid; gap: 4px; border: 1px solid var(--line); overflow-wrap: anywhere; }
+.record-step .about { justify-self: start; padding: 0; border: 0; background: none; color: var(--amber-text); font-size: 14px; font-weight: 600; }
+.sheet.record-case { background: var(--ground); border: 1px solid var(--line); border-radius: 16px; padding: 20px; width: min(560px, 92vw); max-height: 80vh; overflow-y: auto; display: grid; gap: 10px; align-content: start; }
 .sheet.record-case .sheet-head h2 { font-size: 24px; overflow-wrap: anywhere; }
 .sheet.record-case .strong { font-weight: 600; font-size: 15px; margin: 0; }
 /* A line that opens its sheet is a button, drawn as the row it is. */
 button.record-row, .record-step .step-open { width: 100%; text-align: start; color: var(--ink); font: inherit; font-weight: 400; cursor: pointer; }
-button.record-row { background: var(--raised); border: 0; }
+button.record-row { background: var(--panel); border: 1px solid var(--line); }
 .record-step .step-open { padding: 0; border: 0; border-radius: 0; background: none; }
 button.record-row:focus-visible, .record-step .step-open:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
-.record-row .kiff-receipt { font-size: 12px; color: #2ecc8f; }
+.record-row .kiff-receipt { font-size: 12px; color: var(--ok); }
 /* One line's sheet, as the Mac's ReceiptSheet: the facts, Open in the taf's chat, what happened, the check, the report. */
-.sheet.record-receipt { background: var(--ground); border: 1px solid #2a2d38; border-radius: 16px; padding: 20px; width: min(600px, 92vw); max-height: 86vh; overflow-y: auto; display: grid; gap: 14px; align-content: start; }
+.sheet.record-receipt { background: var(--ground); border: 1px solid var(--line); border-radius: 16px; padding: 20px; width: min(600px, 92vw); max-height: 86vh; overflow-y: auto; display: grid; gap: 14px; align-content: start; }
 .record-receipt p { margin: 0; }
-.record-receipt .receipt-label { display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 600; color: var(--amber); }
-.record-receipt .receipt-label.ok { color: #2ecc8f; }
+.record-receipt .receipt-label { display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 600; color: var(--amber-text); }
+.record-receipt .receipt-label.ok { color: var(--ok); }
 .record-receipt .receipt-label.no { color: var(--no); }
-.record-receipt .receipt-label.dim { color: #6d717c; }
+.record-receipt .receipt-label.dim { color: var(--dim); }
 .record-receipt .kind-dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
 .record-receipt #receipt-title { margin: 0; font-size: 24px; overflow-wrap: anywhere; }
-.record-receipt .facts { display: grid; gap: 12px; border: 1px solid #2a2d38; }
+.record-receipt .facts { display: grid; gap: 12px; border: 1px solid var(--line); }
 .record-receipt .fact { display: grid; grid-template-columns: 90px 1fr; gap: 8px; align-items: baseline; font-size: 14px; overflow-wrap: anywhere; }
-.record-receipt .fact .dim { font-size: 13px; color: #6d717c; }
+.record-receipt .fact .dim { font-size: 13px; color: var(--dim); }
 .record-receipt .eyebrow { margin: 0 0 6px; }
 .record-receipt .what-happened { display: grid; gap: 8px; }
 .record-receipt .receipt-step { display: grid; gap: 2px; font-size: 14px; overflow-wrap: anywhere; }
-.record-receipt .mono { font: 11.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: #6d717c; overflow-wrap: anywhere; }
+.record-receipt .mono { font: 11.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--dim); overflow-wrap: anywhere; }
 .record-receipt .strong { font-weight: 600; font-size: 14px; }
-.record-receipt .ok { color: #2ecc8f; }
-.record-receipt .receipt-check { display: grid; gap: 8px; border: 1px solid #2a2d38; border-radius: 14px; }
-.record-receipt .receipt-check.check-ok { border-color: rgba(46, 204, 143, .5); }
-.record-receipt .receipt-check.check-no { border-color: rgba(255, 107, 107, .5); }
+.record-receipt .ok { color: var(--ok); }
+.record-receipt .receipt-check { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 14px; }
+.record-receipt .receipt-check.check-ok { border-color: color-mix(in srgb, var(--ok) 50%, transparent); }
+.record-receipt .receipt-check.check-no { border-color: color-mix(in srgb, var(--no) 50%, transparent); }
 .record-receipt .receipt-check .soft { font-size: 13px; }
-.record-receipt .full-receipt summary { cursor: pointer; font-size: 13px; font-weight: 600; color: #6ab7ff; }
+.record-receipt .full-receipt summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--coach); }
 .record-receipt .full-receipt pre { margin: 8px 0 0; white-space: pre-wrap; }
-.record-receipt button.outline { justify-self: start; background: transparent; color: var(--ink); border: 1px solid #2a2d38; }
+.record-receipt button.outline { justify-self: start; background: transparent; color: var(--ink); border: 1px solid var(--line); }
 .record-receipt button.outline.no { color: var(--no); border-color: var(--no); padding: 10px 18px; }
 .record-receipt .report-payment { display: grid; gap: 10px; }
 
@@ -378,14 +690,19 @@ button.record-row:focus-visible, .record-step .step-open:focus-visible { outline
 main.calendar { max-width: 1200px; }
 .cal-wide { display: grid; grid-template-columns: 280px 1fr; gap: 24px; align-items: start; }
 @media (max-width: 900px) { .cal-wide { grid-template-columns: 1fr; } }
-.cal-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.cal-arrow { padding: 4px 12px; font-size: 18px; line-height: 1; }
+/* The Calendar as the iPad's: the month's card a panel (rounded 14, padded 14) with its name at 15 semibold and its chevrons
+   in amber; each day rounded 8, the chosen one on amber at 18% and bold, today ringed in amber (1.5); marks 5 wide. */
+.cal-month:not(.large) { background: var(--panel); border-radius: 14px; padding: 14px; }
+.cal-card-head { display: flex; align-items: center; gap: 4px; margin-bottom: 10px; }
+.cal-card-title { flex: 1; font-size: 15px; font-weight: 600; color: var(--ink); }
+.cal-arrow { display: inline-flex; align-items: center; justify-content: center; padding: 4px 8px; min-height: 0; background: none; border: 0; color: var(--amber-text); }
+.cal-arrow svg { width: 18px; height: 18px; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
-.cal-weekday { font: 700 11px/1.6 system-ui; color: var(--soft); text-align: center; }
-.cal-cell { min-height: 38px; padding: 4px 2px; display: grid; justify-items: center; align-content: start; gap: 2px; background: transparent; color: var(--ink); border: 1px solid transparent; border-radius: 8px; font-weight: 500; font-size: 13px; }
+.cal-weekday { font: 700 11px/1.6 system-ui; color: var(--dim); text-align: center; }
+.cal-cell { min-height: 38px; padding: 4px 2px; display: grid; justify-items: center; align-content: start; gap: 2px; background: transparent; color: var(--ink); border: 1.5px solid transparent; border-radius: 8px; font-size: 13px; font-weight: 400; }
 .cal-cell.out { color: var(--soft); opacity: .55; }
 .cal-cell.today { border-color: var(--amber); }
-.cal-cell.chosen { background: var(--amber); color: var(--ground); }
+.cal-cell.chosen { background: color-mix(in srgb, var(--amber) 18%, transparent); color: var(--ink); font-weight: 700; }
 .cal-cell:focus-visible, .cal-chip:focus-visible, .cal-event:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
 .cal-marks { display: flex; gap: 2px; min-height: 5px; }
 .cal-mark { width: 5px; height: 5px; border-radius: 50%; }
@@ -393,54 +710,71 @@ main.calendar { max-width: 1200px; }
 .cal-count { font-size: 11px; color: var(--soft); }
 .cal-cell.chosen .cal-count { color: var(--ground); }
 .cal-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
-.cal-today { padding: 6px 14px; border-radius: 999px; white-space: nowrap; }
-.cal-today.shown { opacity: .6; }
-.cal-title { font-size: 18px; margin: 0 8px 0 4px; flex: 1 1 auto; }
+/* Today as the iPad's pill: 15 medium, 40 high, padded 16, its outline the ink at 40%; while today is shown, soft and 20%. */
+.cal-today { padding: 0 16px; min-height: 40px; border-radius: 999px; white-space: nowrap; font-size: 15px; font-weight: 500; color: var(--ink); background: none; border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent); }
+.cal-today.shown { color: var(--soft); border-color: color-mix(in srgb, var(--ink) 20%, transparent); }
+.cal-title { margin: 0 8px 0 4px; flex: 1 1 auto; font: 700 20px/1.2 ui-rounded, "SF Pro Rounded", system-ui, sans-serif; color: var(--ink); }
 .cal-date { display: inline-flex; align-items: center; gap: 8px; background: var(--raised); border-radius: 999px; padding: 4px 12px; font-size: 14px; }
-.cal-date input { background: transparent; color: var(--ink); border: 0; font: inherit; color-scheme: dark; }
-.cal-modes { max-width: 320px; }
+.cal-date input { background: transparent; color: var(--ink); border: 0; font: inherit; }
+.cal-modes { max-width: 320px; margin: 0 0 14px; }
 .cal-line { margin: 0 0 10px; }
 .cal-times-grid { display: grid; gap: 2px; align-items: stretch; }
 .cal-times-grid.days-1 { grid-template-columns: 56px 1fr; }
 .cal-times-grid.days-7 { grid-template-columns: 56px repeat(7, minmax(0, 1fr)); }
 .cal-col-head { display: grid; justify-items: center; font-size: 12px; color: var(--soft); padding-bottom: 4px; }
-.cal-col-head.today strong { color: var(--amber); }
-.cal-hour { font: 12px/1 ui-monospace, monospace; color: var(--soft); padding-top: 4px; }
-.cal-slot { min-height: 44px; border-top: 1px solid #22252f; display: grid; align-content: start; gap: 2px; padding: 2px; }
-.cal-chip { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 2px 6px; border-radius: 6px; background: #20232c; color: var(--ink); border: 0; font: 500 12px/1.4 system-ui; text-align: start; }
+.cal-col-head.today strong { color: var(--amber-text); }
+.cal-hour { font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--dim); padding-top: 4px; }
+.cal-slot { min-height: 44px; border-top: 1px solid var(--line); display: grid; align-content: start; gap: 2px; padding: 2px; }
+.cal-chip { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 2px 6px; border-radius: 6px; background: var(--raised); color: var(--ink); border: 0; font: 500 12px/1.4 system-ui; text-align: start; }
+/* An event, as the iPad's: its taf's colour at 16% behind it, rounded 6, its name at 12 semibold, its dot 7 wide. */
+.cal-chip { border-radius: 6px; font: 600 12px/1.4 system-ui; }
+.cal-chip.t0 { background: color-mix(in srgb, #C25100 16%, transparent); } .cal-chip.t1 { background: color-mix(in srgb, #E51255 16%, transparent); }
+.cal-chip.t2 { background: color-mix(in srgb, #7B4DFF 16%, transparent); } .cal-chip.t3 { background: color-mix(in srgb, #2A64F5 16%, transparent); }
+.cal-chip.t4 { background: color-mix(in srgb, #0B7DA4 16%, transparent); } .cal-chip.t5 { background: color-mix(in srgb, #128462 16%, transparent); }
 .cal-chip .cal-name { min-width: 34px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; }
 .cal-chip .cal-times { flex: none; color: var(--soft); }
 .cal-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; }
-.cal-chip .cal-dot { width: 6px; height: 6px; }
+.cal-chip .cal-dot { width: 7px; height: 7px; }
 .cal-none { text-align: center; margin-top: 12px; }
 .cal-agenda { margin-top: 24px; display: grid; gap: 8px; }
 .cal-agenda h2 { font-size: 18px; margin: 0; }
-.cal-agenda h3 { font-size: 14px; font-weight: 600; margin: 8px 0 4px; }
-.cal-event { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; width: 100%; color: var(--ink); text-align: start; font-weight: 400; margin-bottom: 6px; }
+.cal-agenda h3 { font-size: 14px; font-weight: 600; margin: 8px 0 4px; color: var(--ink); }
+.cal-event { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; background: var(--panel); width: 100%; color: var(--ink); text-align: start; font-weight: 400; margin-bottom: 6px; }
 .cal-time { font: 13px/1 ui-monospace, monospace; width: 46px; flex: none; }
 .cal-agenda-text { display: grid; }
 .cal-agenda-text strong { font-size: 14px; }
-.cal-agenda-text .soft { font-size: 12px; }
-/* Plan & usage, as the Mac's: panels, the balance edged by its tone, its meter a thin capsule. */
-main.usage section.panel, main.usage .panel { margin-bottom: 10px; }
+.cal-agenda-text .soft { font-size: 12px; color: var(--dim); }
+.cal-agenda .cal-time { flex: none; width: 46px; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--soft); }
+.cal-agenda .cal-dot { width: 9px; height: 9px; }
+/* Plan & usage, as the iPad's: its title in the bar; panels on the card colour with a hairline, 18 round, 10 apart; the
+   balance edged by its tone, its meter a thin capsule; the credits' eyebrow, segmented switch and total at 17 semibold. */
+main.usage { max-width: 760px; }
+main.usage section.panel, main.usage .panel { margin-bottom: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+main.usage .panel p { margin: 0; font-size: 15px; color: var(--ink); }
+main.usage .panel p + p { margin-top: 6px; }
+main.usage .panel p.soft { font-size: 14px; color: var(--soft); }
+.usage-credits .usage-heading { margin: 0; }
+.usage-credits .seg { margin: 10px 0 12px; }
+main.usage .usage-total { font-size: 17px; font-weight: 600; }
+main.usage #usage-words { font-size: 17px; font-weight: 600; }
+main.usage #usage-meter { margin: 10px 0 8px; }
 .usage-balance.bad { border: 1px solid var(--no); }
 .usage-balance.amber { border: 1px solid var(--amber); }
 .strong { font-weight: 600; }
-progress.meter { appearance: none; width: 100%; height: 5px; border: 0; border-radius: 999px; background: rgba(242, 242, 244, .1); overflow: hidden; }
-progress.meter::-webkit-progress-bar { background: rgba(242, 242, 244, .1); border-radius: 999px; }
-progress.meter.ok::-webkit-progress-value { background: #2ecc8f; border-radius: 999px; }
+progress.meter { appearance: none; width: 100%; height: 5px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; }
+progress.meter::-webkit-progress-bar { background: color-mix(in srgb, var(--ink) 10%, transparent); border-radius: 999px; }
+progress.meter.ok::-webkit-progress-value { background: var(--ok); border-radius: 999px; }
 progress.meter.amber::-webkit-progress-value { background: var(--amber); border-radius: 999px; }
-progress.meter.ok::-moz-progress-bar { background: #2ecc8f; }
+progress.meter.ok::-moz-progress-bar { background: var(--ok); }
 progress.meter.amber::-moz-progress-bar { background: var(--amber); }
-.usage-heading { font-size: 18px; margin: 20px 0 8px; }
 .usage-billing .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 a.button { display: inline-block; text-decoration: none; border-radius: 10px; padding: 8px 14px; font-weight: 600; white-space: nowrap; }
-a.button.quiet { color: var(--soft); border: 1px solid #2a2d38; }
+a.button.quiet { color: var(--soft); border: 1px solid var(--line); }
 /* Account › KIFF account: a group's footnote, Download my data's head and its ready line. */
 .settings .foot-note { margin: -10px 4px 18px; font-size: 13px; }
 .settings .download-head { display: block; }
 .settings .download-head p { margin: 4px 0 0; font-size: 13px; }
-.settings .row.ok { color: #2ecc8f; font-weight: 600; }
+.settings .row.ok { color: var(--ok); font-weight: 600; }
 .settings a.row { text-decoration: none; }
 /* + New's and Explore's gallery: the jobs as the Overview lists them, in a wider sheet. */
 .gallery-sheet { max-width: 760px; }
@@ -450,20 +784,20 @@ a.button.quiet { color: var(--soft); border: 1px solid #2a2d38; }
 .messages .coach-card-slot { list-style: none; }
 .coach-card { display: grid; gap: 8px; background: var(--raised); border: 1px solid transparent; border-radius: 18px; padding: 14px; justify-items: start; max-width: 72ch; }
 .coach-card p { margin: 0; }
-.coach-card.good { border-color: rgba(46, 204, 143, .6); }
-.coach-card.amber { border-color: rgba(255, 176, 32, .6); }
-.coach-card.bad { border-color: rgba(255, 107, 107, .6); }
+.coach-card.good { border-color: color-mix(in srgb, var(--ok) 60%, transparent); }
+.coach-card.amber { border-color: color-mix(in srgb, var(--amber) 60%, transparent); }
+.coach-card.bad { border-color: color-mix(in srgb, var(--no) 60%, transparent); }
 .coach-card.asking { background: transparent; padding: 0; }
 .coach-card .eyebrow { font: 600 12px/1.4 ui-monospace, monospace; color: var(--soft); }
-.coach-card .eyebrow.good, .coach-card.notice.good .cc-title { color: #2ecc8f; }
-.coach-card .eyebrow.amber, .coach-card .amber, .coach-card.notice.amber .cc-title { color: var(--amber); }
+.coach-card .eyebrow.good, .coach-card.notice.good .cc-title { color: var(--ok); }
+.coach-card .eyebrow.amber, .coach-card .amber, .coach-card.notice.amber .cc-title { color: var(--amber-text); }
 .coach-card .eyebrow.bad, .coach-card.notice.bad .cc-title, .coach-card .bad { color: var(--no); }
 .coach-card .cc-title { font-size: 15px; font-weight: 600; }
 .coach-card .cc-big { font-size: 20px; font-weight: 700; }
 .coach-card .small { font-size: 12px; }
 .card-outcome { display: flex; align-items: flex-start; gap: 8px; background: var(--raised); border-radius: 12px; padding: 10px 12px; color: var(--soft); font-size: 14px; max-width: 72ch; }
 .card-outcome .mark { flex: none; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: var(--soft); }
-.card-outcome.good .mark { background: #2ecc8f; }
+.card-outcome.good .mark { background: var(--ok); }
 .card-outcome.bad .mark { background: var(--no); }
 .coach-card.plan { justify-items: stretch; }
 /* A questions card (the Mac's QuestionsCard): Coach's options as pills that wrap, the picked one filled, and the own field. */
@@ -473,13 +807,13 @@ a.button.quiet { color: var(--soft); border: 1px solid #2a2d38; }
 .coach-card .q-question { border: 0; margin: 0; padding: 0; display: grid; gap: 10px; min-width: 0; }
 .coach-card .q-text { padding: 0; font-size: 16px; font-weight: 600; }
 .coach-card .q-options { display: flex; flex-wrap: wrap; gap: 8px; }
-button.q-option { display: grid; gap: 2px; min-height: 44px; padding: 10px 16px; border-radius: 22px; background: var(--raised); color: var(--ink); border: 1px solid #3a3d48; font-weight: 400; text-align: start; }
+button.q-option { display: grid; gap: 2px; min-height: 44px; padding: 10px 16px; border-radius: 22px; background: var(--raised); color: var(--ink); border: 1px solid var(--line); font-weight: 400; text-align: start; }
 button.q-option[aria-pressed="true"] { background: var(--ink); color: var(--ground); border-color: var(--ink); font-weight: 600; }
 button.q-option:disabled, .coach-card.questions button:disabled { opacity: .6; cursor: default; }
 button.q-option:focus-visible, .coach-card.questions button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .q-option .q-detail { font-size: 12px; opacity: .8; }
 .coach-card .q-own { background: var(--ground); color: var(--ink); border: 1px solid var(--ink); border-radius: 12px; padding: 12px 14px; font: inherit; }
-.coach-card .q-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; border-top: 1px solid #2a2d38; padding-top: 14px; }
+.coach-card .q-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; border-top: 1px solid var(--line); padding-top: 14px; }
 button.link { background: transparent; color: var(--ink); padding: 0; border: 0; font-weight: 600; text-decoration: underline; }
 .plan-head { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; background: transparent; border: 0; padding: 0; color: var(--ink); }
 .plan-words { display: grid; gap: 2px; }
@@ -489,8 +823,8 @@ button.link { background: transparent; color: var(--ink); padding: 0; border: 0;
 .plan-steps .step.active { font-weight: 600; }
 .plan-steps .step.pending, .plan-steps .step.skipped { color: var(--soft); }
 .plan-steps .step.skipped { text-decoration: line-through; }
-.step-mark { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(163, 166, 177, .5); }
-.step-mark.done { background: #2ecc8f; border-color: #2ecc8f; }
+.step-mark { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--soft) 50%, transparent); }
+.step-mark.done { background: var(--ok); border-color: var(--ok); }
 .step-mark.failed { background: var(--no); border-color: var(--no); }
 .step-mark.active { border: 2px solid var(--amber); }
 /* "Taking shape" beside Coach's chat (the Mac's SetupShapePanel), 420 wide, at 780 across or wider; the plan is then the panel's. */
@@ -500,34 +834,33 @@ button.link { background: transparent; color: var(--ink); padding: 0; border: 0;
 .shape-panel { display: none; }
 @container (min-width: 780px) {
   .coach-split { grid-template-columns: minmax(0, 1fr) 420px; align-items: start; }
-  .shape-panel { display: grid; gap: 22px; align-content: start; position: sticky; top: 0; background: #141a2b; border-radius: 18px; padding: 20px; }
+  .shape-panel { display: grid; gap: 22px; align-content: start; position: sticky; top: 0; background: var(--coach-panel); border-radius: 18px; padding: 20px; }
   .messages .coach-card-slot:has(> .coach-card.plan) { display: none; }
 }
 .shape-panel p { margin: 0; }
-.shape-panel .eyebrow { font: 600 12px/1.4 ui-monospace, monospace; color: var(--soft); }
-.shape-name { margin: 0; font-size: 26px; }
+.shape-name { margin: 0; font: 700 26px/1.2 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
 .shape-plan { display: grid; gap: 10px; }
 .shape-panel .step { align-items: flex-start; }
 .step-words { display: grid; gap: 2px; }
 .step.needs_you .step-label, .step.now .step-label { font-weight: 600; }
 .step.to_do .step-label, .step.skipped .step-label { color: var(--soft); }
 .step.skipped .step-label { text-decoration: line-through; }
-.step-needs { font-size: 12px; font-weight: 600; color: var(--amber); }
+.step-needs { font-size: 12px; font-weight: 600; color: var(--amber-text); }
 .shape-tools { display: grid; gap: 10px; }
 .shape-tool-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.shape-tool { display: grid; gap: 3px; padding: 12px; border-radius: 14px; background: var(--raised); border: 1px solid #2a2d38; }
+.shape-tool { display: grid; gap: 3px; padding: 12px; border-radius: 14px; background: var(--raised); border: 1px solid var(--line); }
 .shape-tool-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .shape-tool-vendor { font-size: 15px; font-weight: 600; }
 .shape-tool-status { font-size: 12px; font-weight: 600; }
-.shape-tool-status.good, .coach-card .cc-held.good { color: #2ecc8f; }
-.shape-tool-status.amber { color: var(--amber); }
+.shape-tool-status.good, .coach-card .cc-held.good { color: var(--ok); }
+.shape-tool-status.amber { color: var(--amber-text); }
 .shape-tool-status.no { color: var(--no); }
 .shape-tool-actions { font: 12px/1.4 ui-monospace, monospace; color: var(--soft); overflow-wrap: anywhere; }
 .coach-card .cc-held { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; font-weight: 600; }
-.coach-card .cc-held .mark { flex: none; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: #2ecc8f; }
+.coach-card .cc-held .mark { flex: none; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: var(--ok); }
 .shape-card { display: grid; gap: 10px; }
-.shape-card-face { display: grid; gap: 6px; padding: 14px; border-radius: 14px; background: var(--raised); border: 1px dashed rgba(242, 242, 244, .25); font: 12px/1.4 ui-monospace, monospace; }
-.shape-card-face.confirmed { border: 1px solid #2ecc8f; }
+.shape-card-face { display: grid; gap: 6px; padding: 14px; border-radius: 14px; background: var(--raised); border: 1px dashed color-mix(in srgb, var(--ink) 25%, transparent); font: 12px/1.4 ui-monospace, monospace; }
+.shape-card-face.confirmed { border: 1px solid var(--ok); }
 .shape-card-title { font-size: 13px; font-weight: 600; }
 .shape-panel .small { font-size: 12px; }
 
@@ -539,7 +872,7 @@ button.link { background: transparent; color: var(--ink); padding: 0; border: 0;
 .onboarding .ob-words h1 { margin: 0; font-size: 30px; line-height: 1.15; }
 .onboarding .ob-words p { margin: 0; font-size: 16px; }
 .onboarding .ob-dots { display: flex; justify-content: center; gap: 8px; }
-.onboarding .ob-dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(163, 166, 177, .4); }
+.onboarding .ob-dots span { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--soft) 40%, transparent); }
 .onboarding .ob-dots span.on { background: var(--amber); }
 #onboarding-next { width: 100%; }
 .ob-picture { display: grid; gap: 10px; width: 100%; max-width: 420px; }
@@ -555,4 +888,45 @@ button.link { background: transparent; color: var(--ink); padding: 0; border: 0;
 .ob-held { margin: 0; }
 .ob-held .approve { justify-self: start; background: var(--ink); color: var(--ground); border-radius: 10px; padding: 10px 18px; font-weight: 600; }
 .ob-credits { display: grid; gap: 10px; }
-.no-taf .actions button.outline { background: transparent; color: var(--ink); border: 1px solid #2a2d38; }
+.no-taf .actions button.outline { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+
+/* Connect apps, as the iPad's: the title at 34 with the search field beside it, the why line on a card, each section a table
+   on a card (App, How it connects, Whose, Status, then the row's end), the app's name at 16 semibold over what it is at 13. */
+main.apps { max-width: 980px; display: grid; gap: 14px; }
+.apps-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.apps-head h1 { margin: 0; font-size: 34px; }
+.apps-head .search input { min-width: 240px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 15px; }
+main.apps .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+.apps-why { margin: 0; font-size: 13px; color: var(--soft); }
+main.apps .group h2 { margin: 6px 0 8px 16px; font-size: 17px; font-weight: 500; color: var(--soft); }
+/* The table owns the columns and every row shares them (subgrid), so a column stands at one place down the table, as the
+   iPad's: a row with a wide button doesn't narrow its own columns. The last is as wide as the widest of its buttons. */
+.apps-table { display: grid; grid-template-columns: minmax(130px, 2fr) minmax(64px, 1fr) minmax(64px, 0.9fr) minmax(110px, 1.7fr) auto; column-gap: 12px; padding: 4px 16px; }
+.apps-table > * { grid-column: 1 / -1; }
+.apps-table .row { display: grid; grid-template-columns: subgrid; align-items: center; row-gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+.apps-table .row:first-child, .apps-table .apps-make-one + .row { border-top: 0; }
+.apps-columns { font-size: 12px; font-weight: 600; color: var(--dim); padding: 10px 0 !important; line-height: 1.25; }
+/* A heading wraps in its own column rather than running into the next ("How it connects" over "Whose" on a narrow page). */
+.apps-columns > * { min-width: 0; overflow-wrap: anywhere; }
+.app-name { display: grid; gap: 2px; min-width: 0; }
+.app-name strong { font-size: 16px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-name .soft, .app-how, .app-whose { font-size: 13px; color: var(--soft); }
+.app-how, .app-whose { font-size: 14px; }
+.app-status { display: grid; gap: 2px; }
+.app-status .status { font-size: 14px; font-weight: 600; }
+.app-status .status.ok { color: var(--ok); } .app-status .status.amber { color: var(--amber-text); } .app-status .status.soft { color: var(--soft); font-weight: 400; font-size: 13px; }
+.app-status .usage { font-size: 12px; color: var(--dim); }
+.app-end { display: flex; justify-content: flex-end; align-items: center; min-width: 40px; }
+.app-end .ok svg { width: 20px; height: 20px; color: var(--ok); }
+.app-end .ask { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: none; color: var(--ink); font-size: 15px; font-weight: 500; white-space: nowrap; }
+.apps-make-one { margin: 0; padding: 12px 0; font-size: 13px; color: var(--dim); }
+.apps-not-listed { padding: 16px; }
+.apps-not-listed button { font-size: 16px; color: var(--amber-text); padding: 0; background: none; border: 0; }
+@media (max-width: 760px) { .apps-table { grid-template-columns: minmax(0, 1fr) auto; } .app-how, .app-whose, .apps-columns { display: none; } .app-status { grid-column: 1; } }
+/* Account › Brand (ui/brandkit.js), as the iPad's BrandView: a colour's swatch beside its value, a link's host under its
+   name, the logo at most 96 high. */
+.brand-page .colour { display: inline-flex; align-items: center; }
+.brand-page .colour .swatch { width: 20px; height: 20px; margin-inline-end: 8px; border: 1px solid var(--line); }
+.brand-page .two-line { display: grid; gap: 2px; justify-items: start; }
+.brand-page code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+.brand-page .brand-logo img { max-height: 96px; max-width: 100%; object-fit: contain; }

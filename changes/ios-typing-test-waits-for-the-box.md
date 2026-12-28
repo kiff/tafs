@@ -1,0 +1,1 @@
+- **iPhone and iPad, tests:** the fast-typing UI tests judge the chat's box once it has stopped changing, so a slower machine whose last keys are still arriving doesn't fail a box that ends up right; a letter in the wrong place still fails.

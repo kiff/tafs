@@ -49,7 +49,7 @@ test("a taf's page: its head, who it's shared with, Chat with its Card beside it
   assert.equal(await p.locator("#taf-state").count(), 0);
   assert.equal(await p.locator("#back").count(), 0);
   assert.equal(await p.getAttribute("#tab-chat", "aria-selected"), "true");
-  assert.deepEqual(await p.$$eval("[role=tab]", (els) => els.map((e) => e.textContent)), ["Chat", "Activity", "Card"]);
+  assert.deepEqual(await p.$$eval("[role=tab]", (els) => els.map((e) => e.textContent)), ["Chat", "Activity", "Card", "Setup"]);
   await p.waitForSelector("#message");
   await p.waitForFunction(() => document.querySelector("#taf-shared-with")?.textContent !== "Sharing…");
   assert.equal(await p.textContent("#taf-shared-with"), "Shared with Support and ana@example.com");

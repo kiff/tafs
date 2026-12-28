@@ -14,12 +14,14 @@ import { coachCardView, setupShapeView } from "./coachcards.js";
  * `held(exception)`, on a taf's page: a held call's card where the taf made it, from Needs you's list; null for one Needs you
  * no longer lists (answered), and undefined, before Needs you is read, for its line alone.
  */
-export function chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start, embedded = false, held, coachCards }) {
+export function chatView({ w, title, thread, note, sending, onBack, onSend, onAnswer, start, embedded = false, held, coachCards, intro }) {
   const screen = direction(w.lang);
-  // On a taf's page the chat is its first tab: the page draws the taf's name, and there is no Back, as on the Mac.
-  const top = embedded ? null : h("header", { class: "top" }, h("button", { class: "quiet", id: "back", onclick: onBack }, w("common.back")), h("h1", { class: "chat-title" }, title));
-  if (!thread && start) return h(embedded ? "div" : "main", { class: "chat" }, top, startAskView(w, start));
-  if (!thread) return h(embedded ? "div" : "main", { class: "chat" }, top, h("p", { class: "soft" }, note ?? w("common.loading")));
+  // On a taf's page the chat is its first tab: the page draws the taf's name. Alone, it's Coach's, as the iPad's: its
+  // title in the bar, inline, on Coach's own wash; no Back, since the sidebar stays beside it (the iPad's split view).
+  const top = embedded ? null : h("header", { class: "top chat-bar" }, h("h1", { class: "chat-title" }, title));
+  const page = embedded ? "chat" : "chat coach-chat";
+  if (!thread && start) return h(embedded ? "div" : "main", { class: page }, top, startAskView(w, start));
+  if (!thread) return h(embedded ? "div" : "main", { class: page }, top, h("p", { class: "soft" }, note ?? w("common.loading")));
   const list = h("ol", { class: "messages", "aria-live": "polite" });
   // Coach's chat draws its cards where tafs cloud placed them (docs/web.md, "Coach's cards"); a taf's, its held calls.
   const cards = coachCards ? readCards(thread.cards) : [];
@@ -42,7 +44,8 @@ export function chatView({ w, title, thread, note, sending, onBack, onSend, onAn
     else setWords(document, body, m.text, screen);
     list.append(h("li", { class: `msg ${m.from === "owner" ? "mine" : "theirs"}`, "data-message": m.id }, body));
   }
-  const parts = [top, list];
+  // An empty chat with an intro (Improve's, as the iPad's) shows the intro in the list's place until the first message.
+  const parts = [top, intro && !thread.messages.length && !extras.length ? intro : list];
   if (thread.working) parts.push(h("p", { class: "soft working" }, w("chat.working")));
   if (thread.failed?.words) parts.push(h("p", { class: "no", role: "alert" }, thread.failed.words));
   // Each card says itself where Coach's cards are drawn; elsewhere one line says a card waits on the phone.
@@ -71,8 +74,8 @@ export function chatView({ w, title, thread, note, sending, onBack, onSend, onAn
   parts.push(form);
   // Coach's chat on a wide Coach: "Taking shape" beside it, as the Mac's and the iPad's, at 780 across or wider (a container
   // query in app.css); there the plan is the panel's, and narrower the panel is gone and the plan is in the chat.
-  if (coachCards) return h("main", { class: "chat coach-shaped" }, h("div", { class: "coach-split" }, h("div", { class: "coach-thread" }, parts), setupShapeView(w, cards, coachCards.drafts, coachCards.grants)));
-  return h(embedded ? "div" : "main", { class: "chat" }, parts);
+  if (coachCards) return h("main", { class: "chat coach-chat coach-shaped" }, h("div", { class: "coach-split" }, h("div", { class: "coach-thread" }, parts), setupShapeView(w, cards, coachCards.drafts, coachCards.grants)));
+  return h(embedded ? "div" : "main", { class: page }, parts);
 }
 
 /** Needs you's line: a held call is answered in Needs you, never in the chat. */

@@ -4,12 +4,13 @@
 // you. The screens, Coach and Account are the sidebar's.
 
 import { h } from "./dom.js";
+import { overviewArt } from "./illustration.js";
+import { tafAvatar } from "./brand.js";
 import { nowLine } from "../home.js";
 import { cardLine, labelsOf, filtered, lastRanLine } from "../overview.js";
 import { appendParagraphs } from "../../../chrome/src/paragraphs.js";
 import { direction } from "../../../chrome/src/direction.js";
 
-const COLORS = 8;
 
 /**
  * `held`: the sidebar's held rows; `chosen`: the label chip chosen (undefined for All) and whether the chips are all
@@ -22,11 +23,13 @@ export function homeView({ w, home, time, held = [], chosen = {}, lastResult = (
     appendParagraphs(document, el, words, screen);
     return el;
   };
-  const top = h("header", { class: "top" }, h("div", {}, h("h1", {}, w("home.overview.title")), h("p", { class: "soft" }, w("home.overview.subtitle"))));
+  // The iPad's header: the title in its rounded face, its line dimmed under it (`OverviewView`).
+  const top = h("header", { class: "top" }, h("div", {}, h("h1", { class: "display" }, w("home.overview.title")), h("p", { class: "dim subtitle" }, w("home.overview.subtitle"))));
   if (!home) return h("main", {}, top, h("p", { class: "soft" }, w("common.loading")));
   if (home.unreadable) return h("main", {}, top, h("p", { role: "alert", class: "no" }, w("home.couldnt_load_tafs")), h("button", { onclick: onRetry }, w("common.try_again")));
-  const parts = [top];
-  if (home.headline) parts.push(text("p", { class: "headline" }, home.headline));
+  // Board 10 under the header, at an iPad's width only (app.css). The iPad's Overview draws no headline: that's
+  // the iPhone's Home.
+  const parts = [top, overviewArt()];
 
   // NEEDS YOU, when something waits: everything Needs you counts, not only the held calls. A row per held call ("Taf ·
   // what it asks", answer by), then tafs cloud's words for the rest, with a chevron. Every row opens Needs you.
@@ -39,7 +42,7 @@ export function homeView({ w, home, time, held = [], chosen = {}, lastResult = (
       h("ul", {},
         held.map((r) => row({ "data-needs-hold": r.id }, r.taf ? `${r.taf.name} · ${r.asks}` : r.asks,
           r.expiresAt && Number.isFinite(Date.parse(r.expiresAt)) ? h("span", { class: "soft small" }, w("needs_you.answer_by", { time: time(r.expiresAt) })) : null)),
-        count > held.length && home.needsYou?.words ? row({ id: "needs-rest" }, home.needsYou.words, h("span", { class: "soft", "aria-hidden": "true" }, "›")) : null)));
+        count > held.length && home.needsYou?.words ? row({ id: "needs-rest" }, home.needsYou.words, h("span", { class: "chev", "aria-hidden": "true" }, "›")) : null)));
   }
 
   // The labels' chips: All, two labels, then "+N", which shows the rest. The chosen one is pressed; pressed again, All.
@@ -67,7 +70,7 @@ export function homeView({ w, home, time, held = [], chosen = {}, lastResult = (
       const used = usedBy(t);
       return h("tr", { "data-taf": t.id, tabindex: "0", class: "opens", onclick: open, onkeydown: (e) => { if (e.key === "Enter") open(); } },
         h("td", {}, h("div", { class: "taf-cell" },
-          h("span", { class: `square c${t.color % COLORS}`, "aria-hidden": "true" }, (t.name.trim()[0] ?? "").toUpperCase()),
+          tafAvatar(t, 30),
           h("div", {}, text("div", { class: "name" }, t.name),
             used ? h("div", { class: "soft small used-by" }, used) : null,
             tagged.length ? h("div", { class: "tags" }, tagged.slice(0, 2).map((l) => h("span", { class: "tag" }, l.name)), tagged.length > 2 ? h("span", { class: "tag" }, `+${tagged.length - 2}`) : null) : null))),
@@ -81,9 +84,9 @@ export function homeView({ w, home, time, held = [], chosen = {}, lastResult = (
   // The tafs being set up, as Home lists them apart: each by name, with where it stopped.
   if (home.settingUp?.length) {
     parts.push(h("ul", { class: "setting-up-list" }, home.settingUp.map((s) => h("li", { class: "panel setting-up", "data-setting-up": s.agent },
-      h("span", { class: `square c${s.color % COLORS}`, "aria-hidden": "true" }, (s.name.trim()[0] ?? "").toUpperCase()),
+      tafAvatar(s, 30),
       h("div", {}, h("div", { class: "name" }, s.name), s.finishWords ? h("div", { class: "amber small" }, s.finishWords) : null)))));
   }
-  if (home.tafs.length) parts.push(h("p", { class: "soft small" }, w("home.overview.each_line_opens")));
+  if (home.tafs.length) parts.push(h("p", { class: "soft small overview-foot" }, w("home.overview.each_line_opens")));
   return h("main", {}, parts);
 }

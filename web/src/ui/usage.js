@@ -28,19 +28,21 @@ function failed(id, line, again, w) {
     h("button", { class: "quiet", type: "button", id: `${id}-again`, onclick: again }, w("usage.read_again")));
 }
 
-/** The credits: the heading, Last period and This period, the total, then each taf's line, Coach's, what wasn't counted, the note. */
+/**
+ * The credits, as the iPad's `CreditsPanel`: one panel with its eyebrow, the Last period / This period segmented switch and
+ * the total at 17 semibold; then each taf's line, Coach's, what wasn't counted, each on its own panel, and the note.
+ */
 function creditsParts(x, { w }) {
-  const switcher = h("div", { class: "chips usage-periods", role: "group", "aria-label": w("usage.credits"), id: "usage-periods" },
+  const switcher = h("div", { class: "seg usage-periods", role: "group", "aria-label": w("usage.credits"), id: "usage-periods" },
     // The iPad's two-part switch: the last period first, as it reads left to right.
-    [...PERIODS].reverse().map((p) => h("button", { class: "chip", type: "button", "data-period": p, "aria-pressed": x.period === p ? "true" : "false", onclick: () => x.on.period(p) },
+    [...PERIODS].reverse().map((p) => h("button", { type: "button", "data-period": p, "aria-pressed": x.period === p ? "true" : "false", onclick: () => x.on.period(p) },
       w(p === "previous" ? "usage.last_period" : "usage.this_period"))));
-  const head = h("h2", { class: "usage-heading" }, w("usage.credits"));
-  if (x.creditsWhy) return [head, switcher, failed("usage-credits", w("usage.credits_not_read", { why: x.creditsWhy }), x.on.credits, w)];
+  const panel = (...body) => h("section", { class: "panel usage-credits", id: "usage-credits" }, h("h2", { class: "eyebrow usage-heading" }, w("usage.credits")), switcher, ...body);
+  if (x.creditsWhy) return [panel(failed("usage-credits", w("usage.credits_not_read", { why: x.creditsWhy }), x.on.credits, w))];
   const c = x.credits;
-  if (!c) return [head, switcher, h("p", { class: "soft", id: "usage-credits-reading" }, w("usage.reading"))];
+  if (!c) return [panel(h("p", { class: "soft", id: "usage-credits-reading" }, w("usage.reading")))];
   return [
-    head, switcher,
-    h("section", { class: "panel", id: "usage-total" }, h("p", { class: "strong" }, c.words)),
+    panel(h("p", { class: "usage-total", id: "usage-total" }, c.words)),
     ...c.rows.map((r, i) => h("section", { class: "panel usage-taf", "data-row": String(i), "data-taf": r.taf ?? "" },
       h("p", {}, r.words), r.pace ? h("p", { class: "soft" }, r.pace) : null)),
     c.coach ? h("section", { class: "panel", id: "usage-coach" }, h("p", {}, c.coach)) : null,
@@ -73,7 +75,8 @@ function billingPanel(x, { w, longDate }) {
  */
 export function usageView({ w, x, phone, longDate }) {
   return h("main", { class: "usage" },
-    h("header", { class: "top" }, h("h1", {}, w("usage.title"))),
+    // The title in the bar, as the iPad's `navigationTitle`.
+    h("header", { class: "top chat-bar" }, h("h1", { class: "chat-title" }, w("usage.title"))),
     balancePanel(x, { w, phone }),
     x.balance?.creditsPanel === false ? null : creditsParts(x, { w }),
     billingPanel(x, { w, longDate }));
