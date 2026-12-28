@@ -7399,7 +7399,8 @@ async function earlierFirst(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Thr
   if (!component) return undefined;
   const keys = { claim: earlierFirstKeys.claim(me.tenantID, c.session, component), told: earlierFirstKeys.told(me.tenantID, c.session, component) };
   const before = await toldBefore(keys.told, deps);
-  if (before && before.told !== false) return toldAnswer(before, langOf(event));
+  // What was found then is what Coach hears, however the look would end now.
+  if (before) return tellOnce(event, me, taf, c, component, keys, deps, async () => before, () => console.log("approval precheck: left untold"));
   const ctx = withRules(checkContext(event, me, deps), me, c.session, deps);
   let out: Awaited<ReturnType<typeof earlierConnectionOnRead>>;
   try {
@@ -7436,7 +7437,8 @@ async function reaskNothingOpens(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c
   const showing = showingOf(component, c);
   const keys = { claim: reaskNothingKeys.claim(me.tenantID, c.session, showing), told: reaskNothingKeys.told(me.tenantID, c.session, showing) };
   const before = await toldBefore(keys.told, deps);
-  if (before && before.told !== false) return toldAnswer(before, langOf(event));
+  // What was found then is what Coach hears, however the look would end now.
+  if (before) return tellOnce(event, me, taf, c, component, keys, deps, async () => before, () => console.log("approval precheck: left untold"));
   let out: Awaited<ReturnType<typeof reaskNothingOpensOnRead>>;
   try {
     out = await within(reaskNothingOpensOnRead(grant, checkContext(event, me, deps)), SIGNS_READ_MS);
