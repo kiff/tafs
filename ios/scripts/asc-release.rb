@@ -55,6 +55,7 @@ require "json"
 require "base64"
 require "net/http"
 require "uri"
+require_relative "asc_state"
 
 module AscRelease
   BUNDLE_ID = "bot.tafs.app"
@@ -99,7 +100,7 @@ module AscRelease
     return write_listing(api, app_id, platform, version, listing, whats_new, versions.first, out) if action == "listing"
     return write_listing(api, app_id, platform, version, listing, whats_new, versions.first, out, version_only: true) if action == "version-listing"
     v = versions.first or raise Failure, "no #{PLATFORMS[platform]} version #{version} in App Store Connect"
-    state = v.dig("attributes", "appStoreState").to_s
+    state = AscState.of(v["attributes"])
     label = "#{PLATFORMS[platform]} #{version}"
 
     if action == "release"
@@ -163,8 +164,8 @@ module AscRelease
         raise Failure, "#{label} was submitted, but #{missed.join(", ")} #{missed.size == 1 ? "isn't" : "aren't"} in review (#{IN_REVIEW.join(" or ")}): look at them in App Store Connect" unless missed.empty?
       end
     end
-    now = api.("get", "/v1/appStoreVersions/#{v["id"]}", "the state after")[1].dig("data", "attributes", "appStoreState")
-    out.puts "#{label}: now #{now || "unknown"}"
+    now = AscState.of(api.("get", "/v1/appStoreVersions/#{v["id"]}", "the state after")[1].dig("data", "attributes"))
+    out.puts "#{label}: now #{now.empty? ? "unknown" : now}"
   end
 
   # The language whose support and privacy policy URLs every other language takes.
@@ -288,7 +289,7 @@ module AscRelease
     end
     raise Failure, "#{problems.join("; ")}: nothing was written" unless problems.empty?
     raise Failure, "no #{label} in App Store Connect: nothing was written" unless existing
-    state = existing.dig("attributes", "appStoreState").to_s
+    state = AscState.of(existing["attributes"])
     raise Failure, "#{label} is #{state}, not #{SUBMITTABLE.join(" or ")}: nothing was written" unless SUBMITTABLE.include?(state)
     vid = existing["id"]
     infos = api.("get", "/v1/apps/#{app_id}/appInfos", "the app info")[1]["data"] || []
@@ -502,7 +503,7 @@ module AscRelease
     raise Failure, "withdraw needs the version it becomes, like 1.3.4: nothing was withdrawn" unless rename_to.to_s.match?(/\A\d+(\.\d+){1,2}\z/)
     raise Failure, "#{rename_to} doesn't come after #{version}: nothing was withdrawn" unless Gem::Version.new(rename_to) > Gem::Version.new(version)
     v = existing or raise Failure, "no #{label} in App Store Connect: nothing was withdrawn"
-    state = v.dig("attributes", "appStoreState").to_s
+    state = AscState.of(v["attributes"])
     raise Failure, "#{label} is #{state}, not WAITING_FOR_REVIEW: nothing was withdrawn" unless state == "WAITING_FOR_REVIEW"
     taken = api.("get", "/v1/apps/#{app_id}/appStoreVersions?filter[platform]=#{platform}&filter[versionString]=#{rename_to}", "the new version")[1]["data"] || []
     raise Failure, "#{PLATFORMS[platform]} #{rename_to} already exists: nothing was withdrawn" unless taken.empty?
@@ -516,11 +517,11 @@ module AscRelease
     out.puts "#{label}: withdrawn from review"
     now = nil
     1.upto(WITHDRAW_READS) do |n|
-      now = api.("get", "/v1/appStoreVersions/#{v["id"]}", "the state after")[1].dig("data", "attributes", "appStoreState")
+      now = AscState.of(api.("get", "/v1/appStoreVersions/#{v["id"]}", "the state after")[1].dig("data", "attributes"))
       break if now == "DEVELOPER_REJECTED"
       wait.(n) if n < WITHDRAW_READS
     end
-    raise Failure, "#{label} reads #{now || "unknown"}, not DEVELOPER_REJECTED: not renamed (look at it in App Store Connect)" unless now == "DEVELOPER_REJECTED"
+    raise Failure, "#{label} reads #{now.empty? ? "unknown" : now}, not DEVELOPER_REJECTED: not renamed (look at it in App Store Connect)" unless now == "DEVELOPER_REJECTED"
     api.("patch", "/v1/appStoreVersions/#{v["id"]}", "renaming",
          { data: { type: "appStoreVersions", id: v["id"], attributes: { versionString: rename_to } } })
     back = api.("get", "/v1/appStoreVersions/#{v["id"]}", "the name after")[1].dig("data", "attributes", "versionString")
@@ -533,7 +534,7 @@ module AscRelease
     raise Failure, "the build is its number, like 4792" unless build.to_s.match?(/\A\d{1,9}\z/)
     raise Failure, "no What's New for #{version}: nothing was prepared" if whats_new.empty?
     if existing
-      state = existing.dig("attributes", "appStoreState").to_s
+      state = AscState.of(existing["attributes"])
       raise Failure, "#{label} is #{state}, not #{SUBMITTABLE.join(" or ")}: nothing was changed" unless SUBMITTABLE.include?(state)
       vid = existing["id"]
       api.("patch", "/v1/appStoreVersions/#{vid}", "setting manual release",
@@ -570,7 +571,7 @@ module AscRelease
     wrong = whats_new.keys.reject { |l| now[l].to_s.strip == whats_new[l].strip }
     raise Failure, "What's New reads differently in #{wrong.sort.join(", ")}" unless wrong.empty?
     out.puts "#{label} (build #{build}): prepared, release type MANUAL, What's New in #{whats_new.keys.sort.join(", ")}"
-    out.puts "#{label}: now #{back["appStoreState"] || "unknown"}"
+    out.puts "#{label}: now #{AscState.of(back).empty? ? "unknown" : AscState.of(back)}"
   end
 
   # The screenshots a run sends, read from <folder>/<locale>/<device>/*.png: {locale => {device => [[name, bytes], …]}}, by
@@ -611,7 +612,7 @@ module AscRelease
     types = SHOT_TYPES.fetch(platform)
     raise Failure, "no locale named: nothing was uploaded" if shots.empty?
     v = existing or raise Failure, "no #{label} in App Store Connect: nothing was uploaded"
-    state = v.dig("attributes", "appStoreState").to_s
+    state = AscState.of(v["attributes"])
     raise Failure, "#{label} is #{state}, not #{SUBMITTABLE.join(" or ")}: nothing was uploaded" unless SUBMITTABLE.include?(state)
     shots.each do |locale, devices|
       raise Failure, "#{locale} has no screenshots for #{label}: nothing was uploaded" if devices.empty?
