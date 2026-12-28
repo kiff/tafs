@@ -2,4 +2,3 @@ Nieuw:
 • tafs reageert weer nadat je een paneel sluit: Terug, het toetsenbord en typen werken weer.
 • Zolang tafs open is, vindt het zelf een verzoek van je computer.
 • Inloggen opent in het privétabblad van je browser, als die er een heeft.
-• "Opnieuw inloggen" opent nu de verbindingen van de app die het nodig heeft, ook als twee van je tafs daar zijn uitgelogd.

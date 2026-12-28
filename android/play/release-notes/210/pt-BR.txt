@@ -2,4 +2,3 @@ Novidades:
 • O tafs não para mais de responder depois que você fecha um painel: Voltar, o teclado e a digitação funcionam de novo.
 • Enquanto o tafs está aberto, ele encontra sozinho um pedido do seu computador.
 • O login abre na aba privada do seu navegador, quando ele tem uma.
-• "Entrar novamente" agora abre as conexões do app que precisa disso, mesmo quando dois dos seus tafs saíram dele.
