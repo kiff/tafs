@@ -195,7 +195,7 @@ const CREDENTIAL_PARAMS = /^(token|access_token|id_token|refresh_token|auth|auth
 // And one whose name carries a credential word anywhere in it (reset_token, jwt, x_api_key, client_secret,
 // code_verifier, SAMLResponse): planque's `credentialInName` (internal/browser) matches the same.
 const CREDENTIAL_IN_NAME = /((?:^|[_-])key(?:$|[_-])|magic|bearer|refresh|hmac|hash|token|secret|passw(or)?d|jwt|api[_-]?key|auth[_-]?(key|code)|private[_-]?key|verifier|ticket|saml|credential|nonce|login[_-]?hash|signature|session|otp)/i;
-// A fragment that carries a token is dropped whole.
+// A sign-in's token or code among a fragment's parameters: that pair's value is masked, at the end of any name.
 const CREDENTIAL_FRAGMENT = /(access_token|id_token|token|code)=/i;
 
 /** Whether a parameter's name is a credential's: the whole name, or any one of its words (client.key, data[key], accessKey,
@@ -338,10 +338,43 @@ function maskPath(raw: string): string {
     .join("/");
 }
 
+/** What stands after an address's #, read value by value as the rest of the address is: a route (#/reset/<key>,
+ *  #!/reset/<key>) as a path, parameters (#state=…, and after a ? of its own) as a query, and a plain piece that reads as a
+ *  key (a file share's #<key>, #!<id>!<key>) masked whole, so #reviews and #area_type=offices stay. planque's `maskFragment`
+ *  answers the same. */
+function maskFragment(frag: string): string {
+  const q = frag.indexOf("?");
+  let route = q < 0 ? frag : frag.slice(0, q);
+  // A whole key comes first: its = padding or a / in it would otherwise send it down the parameter or route path.
+  if (fragmentWholeKey(route)) route = encodeURIComponent(SECRET_MASK);
+  else route = route.includes("=") ? maskFragmentPairs(route) : maskPlace(route);
+  return q < 0 ? route : route + "?" + maskFragmentPairs(frag.slice(q + 1));
+}
+
+/** maskQuery on a fragment's parameters, where a name can stand at a route's end (#/cb/code=…), a piece with no value can
+ *  be a route, and each pair with a sign-in's token or code in it has its value masked. */
+function maskFragmentPairs(raw: string): string {
+  return raw
+    .split(/([&;])/)
+    .map((pair, i) => {
+      if (i % 2 === 1) return pair;
+      const eq = pair.indexOf("=");
+      const masked = CREDENTIAL_FRAGMENT.test(pair) ? pair.slice(0, eq + 1) + encodeURIComponent(SECRET_MASK) : maskQuery(pair);
+      const at = masked.indexOf("=");
+      return at < 0 ? maskPlace(masked) : maskPlace(masked.slice(0, at)) + masked.slice(at);
+    })
+    .join("");
+}
+
+/** A fragment's piece that holds no value: a path where it has a /, and else each part between ! or &. */
+function maskPlace(piece: string): string {
+  if (piece.includes("/")) return piece.startsWith("!") ? "!" + maskPath(piece.slice(1)) : maskPath(piece);
+  return piece.split(/([!&])/).map((p, i) => (i % 2 === 0 && fragmentKey(p) ? encodeURIComponent(SECRET_MASK) : p)).join("");
+}
+
 /** A link's URL with any user info removed and each credential parameter's value masked, in the query and in a
  *  fragment that holds parameters (`#/reset?key=…`, `#state=…`); a plain fragment's pieces that read as keys are masked
- *  (`#<key>`, `#!<id>!<key>`); a fragment carrying a token is dropped. "" when it
- *  isn't https. planque's `MaskURL` answers the same, case for case (vectors/url-mask.json). */
+ *  (`#<key>`, `#!<id>!<key>`). "" when it isn't https. planque's `MaskURL` answers the same, case for case (vectors/url-mask.json). */
 export function maskURL(raw: string): string {
   const cut = String(raw).indexOf("#");
   const base = cut < 0 ? String(raw) : String(raw).slice(0, cut);
@@ -354,24 +387,7 @@ export function maskURL(raw: string): string {
   }
   if (u.protocol !== "https:") return "";
   let out = `${u.protocol}//${u.host}${maskPath(u.pathname)}${u.search ? "?" + maskQuery(u.search.slice(1)) : ""}`;
-  if (frag && !CREDENTIAL_FRAGMENT.test(frag)) {
-    // A fragment route (#/reset/<key>, #!/reset/<key>, #reset/<key>?x=…) is masked as a path, and its query as a query.
-    const q = frag.indexOf("?");
-    let route = q < 0 ? frag : frag.slice(0, q);
-    // A whole key comes first: its = padding or a / in it would otherwise send it down the parameter or route path.
-    if (fragmentWholeKey(route)) {
-      out += "#" + encodeURIComponent(SECRET_MASK) + (q < 0 ? "" : "?" + maskQuery(frag.slice(q + 1)));
-      return out;
-    }
-    const isRoute = route.includes("/") && !route.includes("=");
-    if (isRoute) route = route.startsWith("!") ? "!" + maskPath(route.slice(1)) : maskPath(route);
-    // A plain fragment (no route, no parameters): each piece between ! or & that reads as a key is masked whole, so a file
-    // share's #<key> or #!<id>!<key> never reaches the taf, and #reviews stays.
-    else if (!route.includes("=")) route = route.split(/([!&])/).map((p, i) => (i % 2 === 0 && fragmentKey(p) ? encodeURIComponent(SECRET_MASK) : p)).join("");
-    if (q >= 0) out += "#" + route + "?" + maskQuery(frag.slice(q + 1));
-    else if (frag.includes("=") && !isRoute) out += "#" + maskQuery(frag);
-    else out += "#" + route;
-  }
+  if (frag) out += "#" + maskFragment(frag);
   return out;
 }
 
@@ -385,9 +401,8 @@ function addressMasked(raw: string): string | null {
   }
   const plain = u.protocol === "http:";
   const masked = maskURL(plain ? "https" + raw.slice(4) : raw);
-  // It carries a credential when maskURL masks a piece of it, or drops a fragment carrying a token.
-  const dropped = CREDENTIAL_FRAGMENT.test(u.hash.slice(1));
-  if (!masked || (!u.username && !u.password && !dropped && !masked.includes(encodeURIComponent(SECRET_MASK)))) return null;
+  // It carries a credential when maskURL masks a piece of it.
+  if (!masked || (!u.username && !u.password && !masked.includes(encodeURIComponent(SECRET_MASK)))) return null;
   return plain ? "http" + masked.slice(5) : masked;
 }
 
