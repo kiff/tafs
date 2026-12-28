@@ -21198,9 +21198,9 @@ describe("an open computer hears that something changed", () => {
     const t = setup();
     const agents = t.deps.agents;
     let once = true;
-    const during: Deps = { ...t.deps, agents: { ...agents, runs: async (...a: Parameters<typeof agents.runs>) => {
+    const during: Deps = { ...t.deps, agents: { ...agents, overview: async (...a: Parameters<typeof agents.overview>) => {
       if (once) { once = false; await t.phonePromises(9); }
-      return agents.runs(...a);
+      return agents.overview(...a);
     } } };
     const held = (await call(t.w, "GET", "/v1/home", { token: "ana", deps: during })).body.changed;
     expect(once).toBe(false);
