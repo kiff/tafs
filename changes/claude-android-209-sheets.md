@@ -1,0 +1,1 @@
+- Android 209: tafs no longer stands still after a sheet closes: Back, a keyboard and typing reach the app again, where Android had said it wasn't responding ([android-app.md](docs/android-app.md)).

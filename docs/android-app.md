@@ -3627,6 +3627,15 @@ overshoots, and on a tall sheet the overshoot moved it under the status bar, cha
 bouncing on its own: Account did after a fast swipe to Sign out, never after a slow one (Android 111). A pull downwards at a
 list's top still reaches the sheet and closes it.
 
+**Keys reach the app after a sheet has closed.** On Android 14, once Material's bottom sheet had closed its own window, the
+window manager gave the activity its focus back but never told the input system so: every key, Back, a keyboard or a
+typed letter, waited for a window that had gone, and after five seconds Android said tafs wasn't responding. Taps still
+worked. `DriveSheet` now hands the focus back itself: 400 ms after a sheet leaves, it makes the activity's window
+unfocusable and focusable again (`SheetFocus.giveBack`), which has the window manager say whose the focus is anew. A
+window made unfocusable on purpose is left alone, and so is an activity that is finishing. Seen on our emulator after a
+sheet closed by a swipe and by Done. Tests: `SheetFocusTest.aSheetThatClosesGivesTheFocusBack`,
+`aWindowUnfocusableOnPurposeStaysSo`.
+
 `SettingsSheet` exposes source-defined phone alerts and time zones. Alert
 choices are saved for this device and account and sent on registration; Off
 unregisters this phone. Account › Time zone shows the account's zone, Choose a time zone, and "Use this phone's: ‹zone›"
