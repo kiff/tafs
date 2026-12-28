@@ -3656,22 +3656,25 @@ async function chatLangSaid(me: KIFFIdentity, session: string | undefined, owner
   return {};
 }
 
-/** The language each chat's cards are worded in on this request, once read (readCardLangs). */
-const cardLangs = new WeakMap<HTTPEvent, Map<string, Lang>>();
+/** The language each chat told for its cards on this request, once read (readCardLangs); undefined where it told none that tafs has whole. */
+const cardLangs = new WeakMap<HTTPEvent, Map<string, Lang | undefined>>();
 
 /**
  * Reads what these chats' cards are worded in: one card, one language, the one its chat is in (docs/languages.md). A language
  * that isn't told for sure, or that tafs cloud hasn't all its words in, leaves the app's.
  */
 async function readCardLangs(event: HTTPEvent, me: KIFFIdentity, sessions: string[], deps: Deps): Promise<void> {
-  const app = langOf(event), read = cardLangs.get(event) ?? new Map<string, Lang>();
+  const app = langOf(event), read = cardLangs.get(event) ?? new Map<string, Lang | undefined>();
   cardLangs.set(event, read);
   await Promise.all([...new Set(sessions)].filter((id) => id && !read.has(id)).map(async (id) => {
     const kept = await deps.coach?.get(chatLangKey(me.tenantID, id)).catch(() => undefined) as { lang?: unknown } | undefined;
     // The app's own, where it's that language as a country or a script writes it: a chat tells neither.
-    read.set(id, toldCodeOf(app) === kept?.lang ? app : [...FULL_LANGUAGES, ...WHOLE_PARTIAL_LANGUAGES].find((l) => l === kept?.lang) ?? app);
+    read.set(id, toldCodeOf(app) === kept?.lang ? app : [...FULL_LANGUAGES, ...WHOLE_PARTIAL_LANGUAGES].find((l) => l === kept?.lang));
   }));
 }
+
+/** What the chat told of a card's language, for KIFF, whose own lines on it go by it as well: nothing where it isn't sure. */
+const toldCardLang = (event: HTTPEvent, session: string): Lang | undefined => cardLangs.get(event)?.get(session);
 
 /** What a card of this chat is worded in, as readCardLangs read it: the app's, where nothing was. */
 const cardLang = (event: HTTPEvent, session: string): Lang => cardLangs.get(event)?.get(session) ?? langOf(event);
@@ -6741,7 +6744,7 @@ async function wholeCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, componen
     const draft = read?.draft;
     if (!draft || !cards || !draftUnfinished(draft)) return draft && { draft };
     if (!keysToo) return { draft, said: notTheirsToApprove(cardLang(event, c.session)) };
-    const ctx = { ...withRules({ ...checkContext(event, me, deps), taf: taf.id, session: c.session }, me, c.session, deps), lang: cardLang(event, c.session) };
+    const ctx = { ...withRules({ ...checkContext(event, me, deps), taf: taf.id, session: c.session }, me, c.session, deps), lang: cardLang(event, c.session), chatLang: toldCardLang(event, c.session) };
     const done = await within(draftWhole(draft, id, ctx), Math.max(1, SIGNS_READ_MS - (Date.now() - began))).catch(() => undefined) ?? { draft };
     drafts.set(id, { draft: done.draft });
     return done;
