@@ -901,6 +901,12 @@ what the report would have told it: approved, or that the connection is connecte
 declined stays connected by the approval before, so it's never taken for a yes. A draft or a connection that can't be read settles nothing, nor
 does a Card that still waits within 15 seconds of the yes, since the same tap may be signing it. The read needs the device's own proof and the
 right to manage Cards, as the report does, and a report that comes later hears the same answer.
+What a card asked for isn't held against what was approved since: where the same connection was asked for anew with other tools, in another
+chat, the older card hears "approved" too. Nothing opens by that, since a tool that isn't there is refused when it's called.
+
+**What Coach is to be told is kept first, and says that it's untold** (`told: false`) until Coach has it (`tellOnce`, `connectOnRead`). A server
+that stops in between leaves a card that's drawn answered and a Coach that waits, so an answer still untold after 60 seconds, longer than such a
+request lasts, is told by the next read, one read at a time.
 
 ## Connections
 

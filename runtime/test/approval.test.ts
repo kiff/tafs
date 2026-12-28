@@ -466,6 +466,10 @@ async function codeSaid(tap: () => Promise<unknown>): Promise<unknown> {
   return lines.filter((l) => l.includes('"event":"approval_ask"')).map((l) => (JSON.parse(l) as { code?: unknown }).code).at(-1);
 }
 
+/** How many answers are kept that Coach wasn't told. */
+const untold = (coach: { held: Map<string, { value?: unknown }> }): number =>
+  [...coach.held.values()].filter((v) => (v.value as { told?: unknown } | undefined)?.told === false).length;
+
 describe("an approval card: tafs cloud decides what needs signing", () => {
   it("a new connection: one message for the device's key, and planque's approve body as the phone must send it", async () => {
     const s = services();
@@ -2279,6 +2283,27 @@ describe("a half-made connection from an earlier conversation: resumed only for 
     // With no note kept (past its time), the same words, never "it didn't go through".
     expect(approvalAnswerWords({ type: "approval", answer: String(told?.answer) }, "en")).toBe(wordsIn("en").approval_earlier_connection("Stripe"));
     expect(settledApprovalAnswer(String(told?.answer))).toBe("asked again");
+  });
+
+  it("the server stops as Coach is told, and the look ends otherwise by then: a read a minute later tells what was found, once", async () => {
+    const CHAT = `/v1/tafs/${COACH}/conversation`;
+    const s = services();
+    s.grants = [resumed()];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "another-taf-a1b2c3d4", cards: CARD("refund") };
+    const w = await world(s, { draft: "drf_1" });
+    const answerCard = w.agents.api.answerCard;
+    let asked = 0;
+    w.agents.api.answerCard = () => { asked++; return new Promise(() => undefined); };
+    void w.call("GET", CHAT, undefined);
+    await vi.waitFor(() => expect(asked).toBe(1));
+    w.agents.api.answerCard = async (...args: Parameters<typeof answerCard>) => { asked++; return answerCard(...args); };
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: CARD("refund") };
+    w.at(new Date(NOW.getTime() + 60_000));
+    const read = await w.call("GET", CHAT, undefined);
+    expect((read.body.components as Array<{ component: { id?: string }; answer?: { answer?: string } }>).find((c) => c.component.id === "a1")?.answer?.answer).toBe("asked again");
+    expect(asked).toBe(2);
+    expect(String(w.told()?.answer)).toMatch(/^failed: this Stripe connection was started in an earlier conversation, /);
+    expect(untold(w.coach)).toBe(0);
   });
 
   it("a card whose conversation start can't be read is drawn with nothing to sign, and nothing is told", async () => {
@@ -8169,6 +8194,32 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     }
   });
 
+  it("a read that connects an approved job stops as it tells Coach: a read a minute later tells it, once, and connects nothing again", async () => {
+    const { s, w, read, issue, heard } = await job();
+    await read();
+    issue();
+    const answerCard = w.agents.api.answerCard;
+    let asked = 0;
+    w.agents.api.answerCard = () => { asked++; return new Promise(() => undefined); };
+    void read();
+    await vi.waitFor(() => expect(asked).toBe(1));
+    expect(untold(w.coach)).toBe(1);
+    w.agents.api.answerCard = answerCard;
+    w.at(new Date(NOW.getTime() + 30_000));
+    expect((await read()).answer).toMatchObject({ state: "answered", answer: "approved" });
+    expect(heard()).toBe(0);
+    s.grants = (s.grants as G[]).map((g) => ({ ...g, status: "approved" }));
+    w.at(new Date(NOW.getTime() + 60_000));
+    expect((await read()).answer).toMatchObject({ state: "answered", answer: "approved" });
+    expect(heard()).toBe(1);
+    expect(w.told()?.answer).toBe("approved");
+    expect((s.grants as G[]).map((g) => g.status)).toEqual(["approved", "approved"]);
+    expect(untold(w.coach)).toBe(0);
+    w.at(new Date(NOW.getTime() + 600_000));
+    await read();
+    expect(heard()).toBe(1);
+  });
+
   it("a card with nothing to sign yet always says why: a draft on its way through KIFF, and a connection that isn't planque's", async () => {
     // Being confirmed somewhere else.
     const moving = await job();
@@ -8533,6 +8584,12 @@ describe("a connection approved elsewhere is told to Coach as the chat is read, 
     expect(w.told()).toBeUndefined();
   });
 
+  it("signed in with no tools given yet, and a Card still to sign: Coach is told nothing", async () => {
+    const w = await waiting({ grants: [yes({ status: "listed" })], drafts: { drf_1: { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD } } }, { draft: "drf_1" });
+    expect(a1(await w.call("GET", CHAT, undefined))).toBeDefined();
+    expect(w.told()).toBeUndefined();
+  });
+
   it("its Card issued too: Coach hears approved", async () => {
     const w = await waiting({ grants: [yes()], drafts: { drf_1: { status: "confirmed", version: "v3", agent_id: "refunds-x", cards: ONE_CARD } } }, { draft: "drf_1" });
     await w.call("GET", CHAT, undefined);
@@ -8576,6 +8633,30 @@ describe("a connection approved elsewhere is told to Coach as the chat is read, 
     const read = await w.call("GET", CHAT, undefined);
     expect(w.told()?.answer).toBe("approved");
     expect(a1(read)?.answer).toMatchObject({ state: "answered", answer: "approved" });
+  });
+
+  it("the server stops as Coach is told: the card stands answered, and a read a minute later tells Coach, once", async () => {
+    const w = await waiting({ grants: [yes()] });
+    const answerCard = w.agents.api.answerCard;
+    let asked = 0;
+    w.agents.api.answerCard = () => { asked++; return new Promise(() => undefined); };
+    void w.call("GET", CHAT, undefined);
+    await vi.waitFor(() => expect(asked).toBe(1));
+    expect(untold(w.coach)).toBe(1);
+    w.agents.api.answerCard = async (...args: Parameters<typeof answerCard>) => { asked++; return answerCard(...args); };
+    // Still within that request's time: it may be telling Coach yet.
+    w.at(later(150));
+    expect(a1(await w.call("GET", CHAT, undefined))?.answer).toMatchObject({ state: "answered", answer: "approved" });
+    expect(asked).toBe(1);
+    w.at(later(180));
+    const reads = await Promise.all([w.call("GET", CHAT, undefined), w.call("GET", CHAT, undefined)]);
+    for (const read of reads) expect(a1(read)?.answer).toMatchObject({ state: "answered", answer: "approved" });
+    expect(w.told()?.answer).toBe("approved");
+    expect(asked).toBe(2);
+    expect(untold(w.coach)).toBe(0);
+    w.at(later(600));
+    await w.call("GET", CHAT, undefined);
+    expect(asked).toBe(2);
   });
 
   // Tools asked for on a connection that was there, and declined: planque leaves it connected with what it had.
@@ -8651,6 +8732,27 @@ describe("a re-ask of Setup's reads that opens nothing is answered as the chat i
     const again = await w.call("GET", CHAT, undefined);
     expect(a1(again)?.answer?.words).toBe(WORDS.readsNotSetUpAlone("Stripe"));
     expect(w.told()).toBe(first);
+  });
+
+  it("the server stops as Coach is told, and the view can't be read by then: a read a minute later tells what was found, once", async () => {
+    const s = services();
+    s.grants = [reask()];
+    s.setupReadsView = { id: "setup-reads-g_1", grants: [closed("stripe_api_details")] };
+    const w = await world(s);
+    const answerCard = w.agents.api.answerCard;
+    let asked = 0;
+    w.agents.api.answerCard = () => { asked++; return new Promise(() => undefined); };
+    void w.call("GET", CHAT, undefined);
+    await vi.waitFor(() => expect(asked).toBe(1));
+    w.agents.api.answerCard = async (...args: Parameters<typeof answerCard>) => { asked++; return answerCard(...args); };
+    s.setupReadsView = 500;
+    for (const [seconds, times] of [[30, 1], [60, 2], [600, 2]] as const) {
+      w.at(new Date(NOW.getTime() + seconds * 1000));
+      expect(a1(await w.call("GET", CHAT, undefined))?.answer?.words, String(seconds)).toBe(WORDS.readsNotSetUpAlone("Stripe"));
+      expect(asked, String(seconds)).toBe(times);
+    }
+    expect(String(w.told()?.answer)).toContain("Setup can't read stripe_api_details on Stripe");
+    expect(untold(w.coach)).toBe(0);
   });
 
   it("any read KIFF opens or offers \"It only reads\" on is the owner's to approve: the card is drawn as before", async () => {
