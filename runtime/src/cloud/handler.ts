@@ -2602,7 +2602,8 @@ function need(me: KIFFIdentity, capability: string): void {
 
 async function start(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<unknown> {
   const zone = personZone(event, me);
-  return makeTaf(parseBody(event), zone ? { ...me, timeZone: zone } : me, deps, langOf(event), bearer(event));
+  const body = parseBody(event);
+  return oneStartOf(me.tenantID, body.from_setup === true ? str(body.draft_id).trim() : "", deps, () => makeTaf(body, zone ? { ...me, timeZone: zone } : me, deps, langOf(event), bearer(event)));
 }
 
 /** POST /v1/tafs's work, for the person me: from their request, or from a result tafs cloud hands over for them. */
@@ -3933,6 +3934,20 @@ async function startSetup(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promi
   return { setup: await view(setup, me, deps) };
 }
 
+/** How long one start of a draft keeps another out, where it never said that it's over. */
+const START_HELD_MS = 2 * 60_000;
+
+/**
+ * One start of a draft of Coach's at a time, whoever sends it: two at once write one place, and the later would make the
+ * first's taf over. The other is told to come again, and then finds the taf that stands (setupDraftKey).
+ */
+async function oneStartOf<T>(tenant: string, draft: string, deps: Deps, start: () => Promise<T>): Promise<T> {
+  if (!draft || !deps.coach) return start();
+  const key = `${tenant}#starting#${draft}`;
+  if (!(await deps.coach.once(key, new Date(nowOf(deps).getTime() + START_HELD_MS)))) throw new HTTPError(503, "this draft's taf is being made right now; try again in a moment");
+  try { return await start(); } finally { await deps.coach.remove(key).catch(() => undefined); }
+}
+
 /**
  * A taf's key from a draft Setup submitted (kiff/agents#94): kiff/agents claims it into
  * the taf's key reference, so it never reaches tafs cloud, the phone or the model. A
@@ -3954,7 +3969,10 @@ async function setupDraftKey(me: Pick<KIFFIdentity, "tenantID">, name: string, d
       .catch((err) => { throw new HTTPError(502, (err as Error).message); });
   }
   // The engine answers the same place the same for ever, so it's this that keeps a taf that's made from being made over.
-  const standing = async (id: string) => { if (await deps.tafs.get(me.tenantID, id)) throw new HTTPError(409, "its taf is made already", { code: "claim_refused" }); };
+  const standing = async (id: string) => {
+    const made = await deps.tafs.get(me.tenantID, id);
+    if (made) throw new HTTPError(409, `${made.name} is made of this draft already`, { code: "claim_refused" });
+  };
   let claimed: TafDraftClaim;
   try {
     if (held) await standing(tafID);
@@ -21096,7 +21114,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
     const reads = (taf.check as { tool?: unknown } | undefined)?.tool ?? lookOf(taf.look)?.tool;
     const first = typeof reads === "string" ? reads : "";
     const each = first ? await eachCallIn(me, r.session, first, typeof taf.agent === "string" ? taf.agent : "", deps) ?? "free" : "free";
-    const out = await makeTaf(resultBody(taf), me, deps, undefined, undefined, words, each, r.id, undefined, connect);
+    const out = await oneStartOf(tenant, str(taf.draft).trim(), deps, () => makeTaf(resultBody(taf), me, deps, undefined, undefined, words, each, r.id, undefined, connect));
     const id = (out.taf as { id: string }).id;
     // Its name was kept for a setup that had stopped partway: the taf says it now.
     if (taf.agent) await deps.coach?.remove(halfMadeKey(tenant, taf.agent)).catch(() => undefined);

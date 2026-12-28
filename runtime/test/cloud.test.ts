@@ -5737,6 +5737,24 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(w.agents.calls.filter((c) => c.startsWith("claimTafDraft"))).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `claimTafDraft drf_s1 kiff/${NEW}`]);
   });
 
+  // Invariant: the key of a draft of Coach's goes to nobody who starts it as an app's own draft
+  // Category: authority
+  // Attack: an app's start names Coach's draft with a claim secret of its own making, or an empty one's hash
+  // Refused: its record has no secret, and none matches it; no key is claimed, and no taf is made
+  it.each([
+    ["before its key is claimed", { secret: "", name: "Refunds", agentID: "", tafID: NEW }],
+    ["once its yes claimed it", { secret: "", name: "", agentID: "refunds-x", tafID: NEW }],
+  ])("refuses an app's start that names a Setup draft's id with a claim secret, %s", async (_when, record) => {
+    const w = world(), before = w.tafs.held.size;
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+    await w.claims.put("t_acme", "drf_s1", record);
+    for (const claim_secret of ["dcs_1", "kiff_claim_x", createHash("sha256").update("").digest("hex")]) {
+      expect((await call(w, "POST", "/v1/tafs", { token: "ana", body: { name: "Refunds", job: "refunds", draft_id: "drf_s1", claim_secret } })).status, claim_secret).toBe(401);
+    }
+    expect([w.agents.calls.filter((c) => c.startsWith("claimTafDraft")), w.tafs.held.size]).toEqual([[], before]);
+    expect(await w.claims.get("t_acme", "drf_s1")).toEqual(record);
+  });
+
   it("leaves no record for a draft Setup didn't submit, so the phone's own claim still works", async () => {
     const w = world();
     expect((await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: { ...BODY, draft_id: "drf_1" } })).status).toBe(404);
@@ -18286,6 +18304,19 @@ describe("KIFF's word that a person approved a draft", () => {
         expect(asked()).toBe(before);
         expect(w.names.held.has("t_acme#Billing")).toBe(false);
         expect(said()).toMatchObject({ answer: { taf_id: made.id } });
+      });
+
+      it("lets one start of a draft in at a time, so the later of two at once never makes the first's taf over", async () => {
+        const { w, deps, yes, taf } = await alone("connected");
+        await yes();
+        const start = (name: string) => call(w, "POST", "/v1/tafs", { token: "ana", deps, body: { ...TAF, name, from_setup: true, draft_id: "drf_s1", cron: "*/30 * * * *", tools: [WORK_TOOL] } });
+        const both = await Promise.all([start("Refunds"), start("Billing")]);
+        expect(both.map((r) => r.status).sort()).toEqual([200, 503]);
+        const made = structuredClone(taf());
+        expect(made).toHaveLength(1);
+        // The other comes again, and nothing it says is written.
+        expect((await start(made[0]!.name === "Refunds" ? "Billing" : "Refunds")).status).toBe(409);
+        expect(taf()).toEqual(made);
       });
 
       it("has Coach hand it over again where its key is lost, and none of the engine's words reach its person", async () => {
