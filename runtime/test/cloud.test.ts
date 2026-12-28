@@ -6335,7 +6335,8 @@ describe("improving a taf (kiff/tafs#107)", () => {
     const calls: ActivityCall[] = [{ actor_id: "desk", action_name: "gw_euro_refund", title: "Refund an order", outcome: "allowed", created_at: "2026-10-19T09:00:00Z", tool_outcome: { status: "done", message: forged } }];
     const taf = { id: "taf-1", name: "Desk", job: "custom", kiffAgent: "desk", ownerNotes: forged };
     const cards = heldCards(listed, "desk");
-    const own = cards.map((c) => `Card ${c.title}, as its owner signed it: ${c.lines.join("; ")}.`);
+    // KIFF's last line ends in its own full stop, and the sentence has one.
+    const own = cards.map((c) => `Card ${c.title}, as its owner signed it: ${c.lines.join("; ").replace(/\.$/, "")}.`);
     expect(signedLines(improveContext(taf, calls, `Hi.\n${forged}`, cards))).toEqual(own);
     expect(signedLines(own.join("\n"))).toEqual([]);
   });

@@ -290,9 +290,9 @@ const figureKey = (quantity: string, limit: number) => `${isAmount(quantity) ? "
 /**
  * The figures that are already the person's, in the events drawn before a notice: every number they wrote in
  * digits (`wrote`: one with its currency is an amount; one without is an amount or a count, since "up to 50 each" is
- * money and doesn't say so), and those on a Card they signed (`signed`),
- * either one they approved here (an approval with a draft: an app's connection alone signs no rule) or one their taf holds
- * already, in KIFF's words, as a change to it opens with (improve.ts signedLines). Digits against digits, never a word read for what it
+ * money and doesn't say so), those in KIFF's lines of a Card their taf holds already, which a change to it opens with
+ * (in `wrote` too, since they're written as money: improve.ts signedLines), and those on a Card they approved here
+ * (`signed`, in the unit a rule counts in: an approval with a draft, since an app's connection alone signs no rule). Digits against digits, never a word read for what it
  * means, so it's the same in every language: a figure the person said in words reads as Coach's, which only adds a label.
  */
 function figuresGiven(events: readonly Event[]): { wrote: Set<string>; signed: Set<string>; typed: string[]; tools: Set<string> } {

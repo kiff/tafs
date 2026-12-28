@@ -123,7 +123,7 @@ export function heldCards(mandates: unknown[], agent: string): HeldCard[] {
 const CARDS_SAID = "What it may do, in KIFF's words:";
 
 /** A Card as KIFF's gateway says one to an agent (kiff_card), which kiff/agents reads the signed sums from: one form for both. */
-const signedLine = (c: HeldCard) => `Card ${c.title}, as its owner signed it: ${c.lines.join("; ")}.`;
+const signedLine = (c: HeldCard) => `Card ${c.title}, as its owner signed it: ${c.lines.map((l) => l.replace(/\.$/, "")).join("; ")}.`;
 
 function call(c: ActivityCall): string {
   const what = flat(c.title) || c.action_name;
