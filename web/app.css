@@ -24,6 +24,10 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
 main { max-width: 960px; margin: 0 auto; padding: 32px 24px; }
+/* A list or a table (Overview, Activity, Connect apps, Needs you, Calendar, Usage) begins beside the sidebar and takes the
+   window's width, up to 1680px; what's read or written (a chat, settings, a sheet) keeps main's line. The iPad says what
+   stands on a page; how wide it stands is the web's own. */
+main.wide { max-width: 1680px; margin: 0; padding: 32px clamp(24px, 3vw, 56px); }
 h1 { font-size: 28px; margin: 0 0 4px; }
 /* Theme.display: the iPad's screen titles, bold and rounded. */
 h1.display { font: 700 30px/1.2 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
@@ -78,6 +82,14 @@ table.overview { width: 100%; border-collapse: collapse; }
    held row's deadline and the line under the table 12. The body's 15 had made the whole table a size larger. */
 .overview td { font-size: 13px; }
 .overview .taf-cell .name { font-size: 15px; font-weight: 600; }
+/* A taf's name stands on one line, its column as wide as its longest name; the Card's line keeps room enough not to break
+   into four; the last result takes what's left. Narrower, a column goes before a name breaks: the last result first,
+   then the Card's line. */
+.overview th:first-child, .overview td:first-child { width: 1%; }
+.overview .taf-cell .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40ch; }
+.overview td:nth-child(3) { min-width: 22ch; }
+@media (max-width: 1180px) { .overview th:nth-child(4), .overview td:nth-child(4) { display: none; } }
+@media (max-width: 560px) { .overview th:nth-child(3), .overview td:nth-child(3) { display: none; } }
 .needs-row .soft.small, .overview-foot { font-size: 12px; }
 .overview td.warn { color: var(--amber-text); }
 .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-inline-end: 10px; vertical-align: middle; }
