@@ -95,6 +95,8 @@ export interface ApprovalGrant {
   declared?: boolean;
   /** The connection as its taf's draft names it, whole (JobConnect): there only while it's signed in and waits for nothing but the yes. */
   job_connection?: JobConnect;
+  /** The approval planque holds of its request, and when it was given: a request declined leaves the one before. */
+  approval?: { approved_at?: string };
 }
 
 /**
@@ -3245,6 +3247,54 @@ async function settledBefore(key: string, ctx: ReportContext): Promise<{ outcome
   return { outcome: { answer: kept.answer as Outcome["answer"], ...(typeof kept.note === "string" ? { note: kept.note } : {}), again: true, ...(kept.told === false ? { untold: true as const } : {}) }, key: signedWith, ...(kept.tap === true ? { tap: true as const } : {}) };
 }
 
+/**
+ * What an approval is answered with once planque holds its connection connected, or signed in: by the device's report
+ * (settleAsk), and by a read of the chat where no device reported (connectedOnRead). `card` is the draft it carried, as KIFF
+ * has it now, and the version it showed, when it showed one.
+ */
+function connectedOutcome(grant: ApprovalGrant, vendor: string, all: ApprovalGrant[], card: { read: DraftRead | undefined; version?: string } | undefined, W: ReturnType<typeof approvalWords>): Outcome {
+  if (card) {
+    const draft = card.read;
+    // Issued at the version the card showed, when it showed one: another version isn't the Card the owner read.
+    const other = !!draft && !!card.version && !!draft.version && draft.version !== card.version;
+    // By design (connect now, the Card next, as the card said): the connection is connected and its Card is still the
+    // draft the card showed. That never reads as a failure: Coach hears to show the Card alone, and the person reads
+    // "Gmail is connected. Next, its Card." (CARD_NEXT, approvalAnswerWords).
+    if (grant.status === "connected" && draft && draft.status === "draft" && !other) {
+      return { answer: `failed: ${vendor} is connected; ${CARD_NEXT}`, note: W.connectedCardNext(vendor) };
+    }
+    if (!draft || !issued(draft.status) || other) {
+      const why = !draft ? W.noDraft : other ? W.outOfDate : W.draftIs(draft.status);
+      const done = grant.status === "connected" ? "is connected" : "is signed in";
+      return { answer: `failed: ${vendor} ${done}; ${W.cardsNotIssued(why)}; show the approval again for its Card alone`, note: W.cardsNotIssued(why) };
+    }
+    // Its Card issued, but another app it covers still waits: never approved until that app's tools are too.
+    const waiting = draft.cards ? appsWaiting(grant, sameTafOf(grant, all), draft.cards) : [];
+    if (waiting.length) return { answer: `failed: ${vendor} is connected and its Card is issued, but ${waitsLine(waiting[0]!)}`, note: W.otherAppFirst(waiting[0]!.name) };
+  }
+  // Signed in, with no Card on the approval and no tools given: a true step, and no approval of anything.
+  if (grant.status === "listed" && !card) return { answer: toolsNext(vendor), note: W.signedInNext(vendor), ...connectionOf(grant) };
+  return { answer: "approved", ...connectionOf(grant) };
+}
+
+/** A yes this young may be signing the Card with the same tap (key_and_cards, tools_and_cards): KIFF is read again before "its Card is next" is said. */
+const SAME_TAP_MS = 15_000;
+
+/**
+ * A connection's approval that no device reported to the chat, settled as the chat is read: its person gave the yes from
+ * another device's list, or closed tafs before the report. Said from planque's own word alone: the connection is connected,
+ * or signed in, and its approval was given after this card was shown. A request that was declined leaves the connection as
+ * it was, with the approval before, so it's never taken for a yes; nor is one that still waits, or Setup's reads asked again.
+ * Its answer is the one its report would have made. None, and the card stays as it was.
+ */
+export function connectedOnRead(grant: ApprovalGrant, all: ApprovalGrant[], shownAt: string, card: { read: DraftRead } | undefined, ctx: { now: Date; lang?: ReportContext["lang"] }): Outcome | undefined {
+  if (grant.setup_reads_ask || !(grant.status === "connected" || (grant.status === "listed" && !card))) return undefined;
+  const approved = Date.parse(grant.approval?.approved_at ?? "");
+  if (!(approved > Date.parse(shownAt))) return undefined;
+  if (card?.read.status === "draft" && ctx.now.getTime() - approved < SAME_TAP_MS) return undefined;
+  return connectedOutcome(grant, vendorOf(grant), all, card, approvalWords(ctx.lang));
+}
+
 async function settleAsk(askID: string, report: Report, ctx: ReportContext): Promise<Outcome> {
   const W = approvalWords(ctx.lang);
   if (!ID.test(askID)) throw new ApprovalError(404, "no approval waits for that answer");
@@ -3394,26 +3444,9 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
         await wait(DRAFT_SETTLE.ms);
         draft = (await draftInfo(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now)) ?? draft;
       }
-      // Issued at the version the card showed, when it showed one: another version isn't the Card the owner read.
-      const other = !!draft && !!pending.version && !!draft.version && draft.version !== pending.version;
-      // By design (connect now, the Card next, as the card said): the connection is connected and its Card is still the
-      // draft the card showed. That never reads as a failure: Coach hears to show the Card alone, and the person reads
-      // "Gmail is connected. Next, its Card." (CARD_NEXT, approvalAnswerWords).
-      if (grant.status === "connected" && draft && draft.status === "draft" && !other) {
-        return { answer: `failed: ${pending.vendor} is connected; ${CARD_NEXT}`, note: W.connectedCardNext(pending.vendor) };
-      }
-      if (!draft || !issued(draft.status) || other) {
-        const why = !draft ? W.noDraft : other ? W.outOfDate : W.draftIs(draft.status);
-        const done = grant.status === "connected" ? "is connected" : "is signed in";
-        return { answer: `failed: ${pending.vendor} ${done}; ${W.cardsNotIssued(why)}; show the approval again for its Card alone`, note: W.cardsNotIssued(why) };
-      }
-      // Its Card issued, but another app it covers still waits: never approved until that app's tools are too.
-      const waiting = draft.cards ? appsWaiting(grant, sameTafOf(grant, all), draft.cards) : [];
-      if (waiting.length) return { answer: `failed: ${pending.vendor} is connected and its Card is issued, but ${waitsLine(waiting[0]!)}`, note: W.otherAppFirst(waiting[0]!.name) };
+      return connectedOutcome(grant, pending.vendor, all, { read: draft, ...(pending.version ? { version: pending.version } : {}) }, W);
     }
-    // Signed in, with no Card on the approval and no tools given: a true step, and no approval of anything.
-    if (grant.status === "listed" && !pending.draft) return { answer: toolsNext(pending.vendor), note: W.signedInNext(pending.vendor), ...connectionOf(grant) };
-    return { answer: "approved", ...connectionOf(grant) };
+    return connectedOutcome(grant, pending.vendor, all, undefined, W);
   }
   const vendor = pending.vendor;
   // planque ended it for good, whatever the device saw of it: Coach hears why, and the person one plain sentence.
