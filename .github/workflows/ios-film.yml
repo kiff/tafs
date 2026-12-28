@@ -1,0 +1,94 @@
+name: iOS film
+
+# A film of chosen UI tests, on an iPhone and an iPad simulator, each recorded while its tests run: what a screen does,
+# seen whole, beside the tests that hold it. It builds and runs on GitHub's own macOS runner, signs nothing and uploads
+# nothing but the films. A pull request that changes its tests films them; by hand, any UI test class.
+on:
+  pull_request:
+    paths:
+      - ios/TafsUITests/SampleAsksUITests.swift
+      - .github/workflows/ios-film.yml
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: "The UI tests to film, as -only-testing names them after TafsUITests/ (a class, or a class/test), separated by spaces"
+        type: string
+        default: SampleAsksUITests
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-film-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  film:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      TESTS: ${{ github.event_name == 'workflow_dispatch' && inputs.tests || 'SampleAsksUITests' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Generate the Xcode project
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+
+      # The App Store sizes: an iPhone Pro Max and the largest iPad, on the newest runtime that has both.
+      - name: Pick the simulators and build for testing
+        run: |
+          cd ios
+          xcodebuild -version
+          read -r IPHONE IPAD < <(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          for k in sorted((k for k in devices if "iOS" in k), reverse=True):
+              phones = [d for d in devices[k] if d["name"].startswith("iPhone") and "Duo" not in d["name"]]
+              pads = [d for d in devices[k] if d["name"].startswith("iPad")]
+              if phones and pads:
+                  phone = next((d for d in phones if "Pro Max" in d["name"]), phones[0])
+                  pad = next((d for d in pads if "Pro" in d["name"] and "13" in d["name"]), pads[0])
+                  print(phone["udid"], pad["udid"])
+                  break
+          else:
+              sys.exit("no runtime with both an iPhone and an iPad simulator")
+          ')
+          echo "IPHONE=$IPHONE" >> "$GITHUB_ENV"
+          echo "IPAD=$IPAD" >> "$GITHUB_ENV"
+          xcodebuild build-for-testing -project Tafs.xcodeproj -scheme Tafs -destination "id=$IPHONE" CODE_SIGNING_ALLOWED=NO
+
+      # Each device boots, then records while only the chosen tests run on it; the recording stops with an interrupt, so
+      # its film is whole. A test that fails still leaves its film, and fails the step after the film is saved.
+      - name: Film on the iPhone and the iPad
+        run: |
+          cd ios
+          only=()
+          for t in $TESTS; do only+=("-only-testing:TafsUITests/$t"); done
+          mkdir -p "$RUNNER_TEMP/films"
+          failed=0
+          for device in iphone ipad; do
+            id=$([ "$device" = iphone ] && echo "$IPHONE" || echo "$IPAD")
+            xcrun simctl bootstatus "$id" -b
+            xcrun simctl io "$id" recordVideo --codec=h264 --force "$RUNNER_TEMP/films/$device.mp4" &
+            recorder=$!
+            sleep 3
+            xcodebuild test-without-building -project Tafs.xcodeproj -scheme Tafs -destination "id=$id" "${only[@]}" \
+              -resultBundlePath "$RUNNER_TEMP/films/$device.xcresult" CODE_SIGNING_ALLOWED=NO || failed=1
+            kill -INT "$recorder"
+            wait "$recorder" || true
+            xcrun simctl shutdown "$id" || true
+          done
+          ls -l "$RUNNER_TEMP/films"
+          exit $failed
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ios-film
+          path: ${{ runner.temp }}/films
+          if-no-files-found: warn
