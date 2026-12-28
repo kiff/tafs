@@ -8566,6 +8566,18 @@ describe("a connection approved elsewhere is told to Coach as the chat is read, 
     expect(kept).toBe(1);
   });
 
+  it("telling Coach fails: nothing is kept or drawn as answered, and the next read tells it", async () => {
+    const w = await waiting({ grants: [yes()] });
+    w.agents.fail.set("answerCard", new AgentsError(502, "away"));
+    const failed = await w.call("GET", CHAT, undefined);
+    expect(a1(failed)?.answer).toBeUndefined();
+    expect([...w.coach.held.keys()].filter((k) => k.includes("#job-connect"))).toEqual([]);
+    w.agents.fail.delete("answerCard");
+    const read = await w.call("GET", CHAT, undefined);
+    expect(w.told()?.answer).toBe("approved");
+    expect(a1(read)?.answer).toMatchObject({ state: "answered", answer: "approved" });
+  });
+
   // Tools asked for on a connection that was there, and declined: planque leaves it connected with what it had.
   for (const [name, g] of [
     ["connected before the card was shown, as a declined addition leaves it", yes({}, -600)],
