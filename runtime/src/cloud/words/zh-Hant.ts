@@ -376,6 +376,7 @@ export const zhHant: Words = {
   work_provider_refused: "提供者未接受",
   work_skipped_busy: (t: When) => `已略過 ${at(t)} 的執行：上一次仍在進行`,
   work_skipped_late: (t: When) => `已略過 ${at(t)} 的執行：它來得太晚而無法執行`,
+  work_skipped_not_begun: (t: When) => `已略過 ${at(t)} 的執行：tafs 無法準時開始，之後已經太遲`,
   work_skipped_too_large: (t: When) => `已略過 ${at(t)} 的執行：它的工作量對單次執行而言太大`,
   work_skipped_credits: (t: When) => `已略過 ${at(t)} 的執行：您帳號的 taf 正在等待點數`,
   work_skipped_sign_in: (t: When) => `已暫停 ${at(t)} 的執行：網站上儲存的登入已失效`,

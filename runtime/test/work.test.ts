@@ -398,6 +398,33 @@ describe("a check that found nothing", () => {
   });
 });
 
+// A firing that came at its hour and that a server of ours couldn't begin in time (kiff/agents' reason not_begun) is
+// ours, and says so: it isn't told as one that came late.
+describe("a firing that tafs couldn't begin", () => {
+  it("says that tafs couldn't start it, and one that came late still says it came late", () => {
+    const fired = [
+      { due: "2026-10-30T11:30:00Z", at: "2026-10-30T12:40:00Z", outcome: "skipped_missed", reason: "not_begun" },
+      { due: "2026-10-30T11:15:00Z", at: "2026-10-30T12:20:00Z", outcome: "skipped_missed" },
+    ];
+    const [ours, late] = skippedOf(fired, "UTC", NOW);
+    expect(ours.why).toBe("missed");
+    expect(ours.words).toMatch(/^Skipped .* run: tafs couldn't start it at its hour, and later was too late$/);
+    expect(late.words).toMatch(/^Skipped .* run: it came too late to run$/);
+  });
+
+  it("has its own line in every catalog that has the late one, never the late one's words", async () => {
+    const { wordsIn } = await import("../src/cloud/words/index.js");
+    const fired = [{ due: "2026-10-30T11:30:00Z", at: "2026-10-30T12:40:00Z", outcome: "skipped_missed", reason: "not_begun" }];
+    for (const lang of ["ar", "bg", "cs", "de", "es", "et", "fr", "he", "hr", "hu", "id", "it", "ja", "ko", "lt", "lv", "nl", "pl", "pt", "ro", "sk", "sl", "th", "tr", "ur", "vi", "zh-Hant"] as const) {
+      const w = wordsIn(lang);
+      const [ours] = skippedOf(fired, "UTC", NOW, lang);
+      expect(ours.words, lang).not.toBe(w.work_skipped_late({ day: "", hm: "11:30" } as never));
+      expect(ours.words, lang).toContain("tafs");
+      expect(w.work_skipped_not_begun, lang).not.toBe(wordsIn("en").work_skipped_not_begun);
+    }
+  });
+});
+
 describe("a run's credits on its row", () => {
   it("says the counted credits from KIFF's usage record, or why a run used none, ready to draw", async () => {
     const { runCredits } = await import("../src/cloud/credits.js");

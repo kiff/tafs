@@ -383,6 +383,7 @@ export const it: Words = {
   work_provider_refused: "il fornitore non l'ha accettata",
   work_skipped_busy: (t) => `Esecuzione prevista ${at(t)} saltata: la precedente era ancora in corso`,
   work_skipped_late: (t) => `Esecuzione prevista ${at(t)} saltata: è arrivata troppo tardi`,
+  work_skipped_not_begun: (t) => `Esecuzione prevista ${at(t)} saltata: tafs non è riuscito ad avviarla in orario, e dopo era troppo tardi`,
   work_skipped_too_large: (t) => `Esecuzione prevista ${at(t)} saltata: il suo lavoro era troppo grande per un'esecuzione`,
   work_skipped_credits: (t) => `Esecuzione prevista ${at(t)} saltata: i tafs del tuo account aspettano crediti`,
   work_skipped_sign_in: (t) => `Esecuzione prevista ${at(t)} trattenuta: l'accesso salvato a un sito non funziona più`,

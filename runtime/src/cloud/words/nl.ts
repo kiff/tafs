@@ -383,6 +383,7 @@ export const nl: Words = {
   work_provider_refused: "de provider nam het niet aan",
   work_skipped_busy: (t) => `Run ${at(t)} overgeslagen: de vorige liep nog`,
   work_skipped_late: (t) => `Run ${at(t)} overgeslagen: die kwam te laat`,
+  work_skipped_not_begun: (t) => `Run ${at(t)} overgeslagen: tafs kon hem niet op tijd starten, en daarna was het te laat`,
   work_skipped_too_large: (t) => `Run ${at(t)} overgeslagen: het werk was te groot voor één run`,
   work_skipped_credits: (t) => `Run ${at(t)} overgeslagen: de tafs van je account wachten op credits`,
   work_skipped_sign_in: (t) => `Run ${at(t)} vastgehouden: de bewaarde login bij een site werkt niet meer`,

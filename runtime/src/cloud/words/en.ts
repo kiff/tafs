@@ -438,6 +438,8 @@ export const en = {
   work_provider_refused: "the provider didn't take it",
   work_skipped_busy: (t: When) => `Skipped ${the(t)} run: the last one was still working`,
   work_skipped_late: (t: When) => `Skipped ${the(t)} run: it came too late to run`,
+  // A firing that came at its hour, and that our own server couldn't begin before it was too late (kiff/agents' reason not_begun).
+  work_skipped_not_begun: (t: When) => `Skipped ${the(t)} run: tafs couldn't start it at its hour, and later was too late`,
   work_skipped_too_large: (t: When) => `Skipped ${the(t)} run: its work was too big for one run`,
   work_skipped_credits: (t: When) => `Skipped ${the(t)} run: your account's tafs wait for credits`,
   work_skipped_sign_in: (t: When) => `Held ${the(t)} run: its saved sign-in at a site stopped working`,

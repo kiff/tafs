@@ -376,6 +376,7 @@ export const id: Words = {
   work_provider_refused: "penyedia tidak menerimanya",
   work_skipped_busy: (t: When) => `Proses ${at(t)} dilewati: proses sebelumnya masih berjalan`,
   work_skipped_late: (t: When) => `Proses ${at(t)} dilewati: datang terlalu terlambat untuk dijalankan`,
+  work_skipped_not_begun: (t: When) => `Proses ${at(t)} dilewati: tafs tidak dapat memulainya tepat waktu, dan setelahnya sudah terlambat`,
   work_skipped_too_large: (t: When) => `Proses ${at(t)} dilewati: pekerjaannya terlalu besar untuk satu proses`,
   work_skipped_credits: (t: When) => `Proses ${at(t)} dilewati: taf di akun Anda menunggu kredit`,
   work_skipped_sign_in: (t: When) => `Proses ${at(t)} ditahan: login tersimpan di sebuah situs berhenti berfungsi`,

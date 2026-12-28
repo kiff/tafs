@@ -376,6 +376,7 @@ export const th: Words = {
   work_provider_refused: "ผู้ให้บริการไม่รับ",
   work_skipped_busy: (t: When) => `ข้ามการรัน${at(t)}: ครั้งก่อนยังทำงานอยู่`,
   work_skipped_late: (t: When) => `ข้ามการรัน${at(t)}: มาถึงช้าเกินกว่าจะรัน`,
+  work_skipped_not_begun: (t: When) => `ข้ามการรัน${at(t)}: tafs เริ่มการรันตามเวลาไม่ได้ และหลังจากนั้นก็สายเกินไปแล้ว`,
   work_skipped_too_large: (t: When) => `ข้ามการรัน${at(t)}: งานของมันใหญ่เกินไปสำหรับการรันหนึ่งครั้ง`,
   work_skipped_credits: (t: When) => `ข้ามการรัน${at(t)}: taf ของบัญชีคุณกำลังรอเครดิต`,
   work_skipped_sign_in: (t: When) => `พักการรัน${at(t)}: การลงชื่อเข้าใช้ที่บันทึกไว้ของเว็บไซต์ใช้ไม่ได้แล้ว`,
