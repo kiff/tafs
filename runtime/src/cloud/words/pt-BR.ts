@@ -321,6 +321,7 @@ export const ptBR: Partial<Words> = {
   version_by_you: "Por você",
   version_by_someone: "Por alguém da sua conta",
   version_first_note: "Como foi configurado",
+  version_ours_note: "O próprio tafs foi atualizado. O que este taf pode fazer continua como antes.",
   version_rewords: "As instruções dele mudam nesta versão.",
   version_hours: (when) => `Quando ele trabalha: ${when}.`,
   version_hours_stay: "Os horários dele continuam como estão agora.",

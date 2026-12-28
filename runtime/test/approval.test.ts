@@ -6,7 +6,7 @@ import { en } from "../src/cloud/words/en.js";
 import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
-import { SAID_NO, CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, AT_SETUP_ON_MAX, CARD_TIME_APPROVED, CARD_TIME_FIXED, cardTimeLong, FIRST_RUN_UNAPPROVED, FIRST_RUN_UNDRAWN, CARD_TIME_PASSED, cardTimeOf, handsOffShownKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
+import { SAID_NO, REPLACED_ANSWER, CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, AT_SETUP_ON_MAX, CARD_TIME_APPROVED, CARD_TIME_FIXED, cardTimeLong, FIRST_RUN_UNAPPROVED, FIRST_RUN_UNDRAWN, CARD_TIME_PASSED, cardTimeOf, handsOffShownKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, handle, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
@@ -64,7 +64,7 @@ interface Services {
   /** KIFF's gateway list can't be read (a 503): a check that needs the classes reads again. */
   connectionsDown?: boolean;
   grants: unknown[];
-  drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string; replaced_by?: string; connections?: unknown; category_lines?: unknown; terms?: unknown }>;
+  drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string; connections?: unknown; category_lines?: unknown; terms?: unknown }>;
   /** What a job's yes gave Coach that KIFF hasn't connected yet (GET /v1/me/coach-given), or a status; none is a KIFF with no such list. */
   coachSigned?: string[] | number;
   /** KIFF going on with it (POST /v1/connections/coach): its answer, -1 for a call that fails, or "never" for one still open. */
@@ -8007,21 +8007,6 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     expect(String(w.told()?.answer)).toContain("the Card also covers Google Sheets's tools (grant grt_sheets)");
   });
 
-  it("a redraft in between: the replaced draft signs nothing, and the new one's card takes one signature over its own version", async () => {
-    const { s, w, read, tap } = await job();
-    expect((await read()).component.signs?.card).toBe(true);
-    s.drafts.drf_1 = { ...s.drafts.drf_1!, status: "replaced", replaced_by: "drf_2" };
-    s.drafts.drf_2 = draftOver([gmail(), sheets()], ["read_mail", "read_rows"], { version: "v3" }) as never;
-    // Even at the same version as the card showed.
-    expect((await tap()).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
-    expect(await codeSaid(tap)).toBe("draft_replaced");
-    // The old card says why it has nothing to sign: it was replaced.
-    expect((await read()).component.signs).toEqual({ card: false, takes: "none", words: WORDS.outOfDate });
-    expect(w.told()).toBeUndefined();
-    const again = await job(undefined, { card: { draft: "drf_2" }, set: { drafts: { drf_2: draftOver([gmail(), sheets()], ["read_mail", "read_rows"], { version: "v4" }) as never } } });
-    expect((await again.tap({ draft: "drf_2", shown_draft: "v4" })).body).toMatchObject({ outcome: "sign", ask: { message: "tafs.cards.v1|t_acme|drf_2|v4" } });
-  });
-
   it("an old card's tap: neither a newer draft's id nor an older version is signed on it", async () => {
     const { s, tap, w } = await job();
     expect((await tap({ shown_draft: "v2" })).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
@@ -8418,14 +8403,6 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
         older.issue();
         await older.tap();
         expect(String(older.w.told()?.answer), JSON.stringify(said)).toMatch(/^failed: /);
-        // Drawn before, on a draft that another replaced: the yes was the other's.
-        const other = await job(undefined, { card: said });
-        await other.read();
-        other.s.drafts.drf_2 = { ...other.s.drafts.drf_1!, status: "confirmed" };
-        other.s.drafts.drf_1 = { ...other.s.drafts.drf_1!, status: "replaced", replaced_by: "drf_2" } as never;
-        await other.tap();
-        expect(String(other.w.told()?.answer), JSON.stringify(said)).toMatch(/^failed: /);
-        expect(await approvedWith(other.w), JSON.stringify(said)).toBeUndefined();
       }
     });
 
@@ -9141,6 +9118,60 @@ describe("a draft KIFF made from the rules", () => {
       expect(await tap("v4")).toMatchObject({ outcome: "sign" });
     });
 
+    // A change of the day's total, said in a new chat: the look and the 50 each were signed weeks ago, and nobody typed them here.
+    describe("a change that leaves the rest as it was signed", () => {
+      const kept = { ...refund.limits![0], stays: true }, daily = { ...refund.limits![1], asked: "never more than €200 a day" };
+      const CHANGED = [{ ...refund, stays: true, limits: [kept, daily] }, { ...read, stays: true }];
+      /** KIFF's own word on it, in its rules' order. */
+      const STAYS = [{ each_call: true, limits: [0] }, { each_call: true, limits: [] }];
+      const SAID = "Refunds: never more than €200 a day.";
+
+      it("asks whose idea it was of the new figure alone, and nothing kept reads as Coach's suggestion", async () => {
+        const { s, w, tap } = await opened({ missing: ["suggested"], stays: STAYS }, { said: SAID, rules: CHANGED });
+        const asked: Completing[] = [];
+        kiff(s, asked);
+        const chat = JSON.stringify((await read1(w)).body);
+        expect(asked).toEqual([{ version: "v3", suggested: [{ tool: "refund_charge", limit: 1, words: "never more than €200 a day" }] }]);
+        expect(chat).not.toContain("Coach's suggestion");
+        expect(await tap("v4")).toMatchObject({ outcome: "sign" });
+      });
+
+      // Every Coach that people have writes such a notice: KIFF says what stays, and the notice nothing of it.
+      it("takes a notice that says nothing of what stays, and calls none of that Coach's", async () => {
+        const { s, w, tap } = await opened({ missing: ["suggested"], stays: STAYS }, { said: SAID, rules: [{ ...refund, limits: [refund.limits![0], daily] }, read] });
+        const asked: Completing[] = [];
+        kiff(s, asked);
+        await read1(w);
+        expect(asked).toEqual([{ version: "v3", suggested: [{ tool: "refund_charge", limit: 1, words: "never more than €200 a day" }] }]);
+        expect(await tap("v4")).toMatchObject({ outcome: "sign" });
+      });
+
+      it("still says Coach's of a new figure that nobody typed", async () => {
+        const { s, w } = await opened({ missing: ["suggested"], stays: STAYS }, { said: "Fewer refunds, please.", rules: CHANGED });
+        const asked: Completing[] = [];
+        kiff(s, asked);
+        await read1(w);
+        expect(asked[0]!.suggested).toEqual([{ tool: "refund_charge", limit: 1 }]);
+      });
+
+      it.each([
+        ["the notice says a rule stays that KIFF says was put", CHANGED, [STAYS[0], { each_call: false, limits: [] }]],
+        ["the notice says a limit stays that KIFF says was put", CHANGED, [{ each_call: true, limits: [] }, STAYS[1]]],
+        ["the notice says that something stays, and KIFF nothing of it", CHANGED, undefined],
+        ["the notice says half of what KIFF says stays", [CHANGED[0], read], STAYS],
+        ["KIFF says it in a shape nobody here knows", CHANGED, [{ each_call: "yes", limits: [0] }, STAYS[1]]],
+      ])("refuses it as unreadable, finished or not, with nothing said to KIFF: %s", async (_why, rules, stays) => {
+        for (const missing of [["suggested"], undefined]) {
+          const { s, w, tap } = await opened({ missing, ...(stays ? { stays } : {}) }, { said: SAID, rules });
+          const asked: Completing[] = [];
+          kiff(s, asked);
+          expect(await tap()).toMatchObject({ outcome: "answered", note: WORDS.rulesRequired, answer: expect.stringContaining("can't read whole") });
+          await read1(w);
+          expect(asked).toEqual([]);
+        }
+      });
+    });
+
     it("tells KIFF which tool a look of Coach's was chosen for, and signs the draft that KIFF finishes with it", async () => {
       const { s, w, tap } = await opened({ missing: ["suggested"] }, { rules: [RULES[0], { ...read, for: { tool: "refund_charge" } }] });
       const asked: Completing[] = [];
@@ -9181,11 +9212,11 @@ describe("a draft KIFF made from the rules", () => {
       expect(await mine.tap()).toMatchObject({ outcome: "read_again" });
     });
 
-    /** The approval cards a read of the chat draws, by id: a draft's version, its answer, and what the app reads on for. */
+    /** The approval cards a read of the chat draws, by id, but for the chat's first (a1), which a2 took the place of: a draft's version, its answer, and what the app reads on for. */
     type Drawn = { component: { type: string; id: string; draft_version?: string; signs?: unknown }; answer?: { state: string; answer?: string; words: string } };
     const cards = async (w: Awaited<ReturnType<typeof world>>, headers: Record<string, string> = {}, token = "ana") => {
       const { body } = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, headers, undefined, token);
-      const drawn = (body.components as Drawn[]).filter((c) => c.component.type === "approval");
+      const drawn = (body.components as Drawn[]).filter((c) => c.component.type === "approval" && c.component.id !== "a1");
       return { drawn, a2: drawn.findLast((c) => c.component.id === "a2"), working: body.working as { session: string; run: string } | null };
     };
     /** What Coach was told on card a2: its answer. */
@@ -9359,6 +9390,185 @@ describe("a draft KIFF made from the rules", () => {
   });
 });
 
+describe("a request that Coach changed: the older card ends, and only the newer one takes a yes", () => {
+  const CHAT = `/v1/tafs/${COACH}/conversation`;
+  const YES = { grant: "g_1", draft: "drf_1", shown_digest: sha256(grant().request) };
+  /** Two drafts for one taf: the older may do what its person has narrowed since. */
+  const waits = (newer: Services["drafts"][string] = {} as never, over: Partial<Services> = {}) => ({ ...services(), drafts: {
+    drf_1: { status: "draft", version: "v1", agent_id: "refunds-x", cards: ONE_CARD },
+    drf_2: { status: "draft", version: "v1", agent_id: "refunds-x", cards: ONE_CARD, ...newer },
+  }, ...over }) as Services;
+  type World = Awaited<ReturnType<typeof world>>;
+  /** The person writes under the waiting card, as kiff/agents keeps it (their words are its answer), and the run goes on. */
+  const writes = (w: World, text = "No, only 50 a day") => {
+    const q = w.stored.requirements!.find((x) => (x.input as { id?: string }).id === "a1")!;
+    q.answered = NOW.toISOString();
+    q.result = { answer: null, words: `In your words: “${text}”`, wrote: text };
+    w.stored.status = "RUNNING";
+    const list = w.agents.events.get(w.stored.session)!;
+    list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "a1", type: "approval", answer: null, words: q.result.words, wrote: text } } as never);
+  };
+  const changed = async (s: Services, newer: Record<string, unknown> = {}) => {
+    const w = await world(s, { draft: "drf_1" });
+    writes(w);
+    w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_2", draft: "drf_2", ...newer });
+    return w;
+  };
+  const drawn = async (w: World, id: string) => {
+    const read = await w.call("GET", CHAT, undefined);
+    return (read.body.components as Array<{ component: { id: string }; answer?: { state: string; answer?: string; words: string } }>).findLast((c) => c.component.id === id);
+  };
+
+  it("refuses a yes to the older card from a device that still shows it, says why, and withdraws its draft", async () => {
+    const s = waits();
+    const w = await changed(s);
+    w.neverRead();
+    const r = await w.call("POST", ASK, YES);
+    expect([r.status, r.body.code]).toEqual([409, "card_replaced"]);
+    expect(r.body.words).toBe("A newer card replaced this one.");
+    expect(s.withdrawn).toEqual(["ana drf_1 draft"]);
+    expect(s.drafts.drf_2!.status).toBe("draft");
+  });
+
+  // Attack: words said just before the tap bring a newer card while the phone asks for the finger, and a computer reads the chat
+  it("a read of the chat ends no card whose yes is being given on another device, and ends it once that came to nothing", async () => {
+    const s = waits();
+    const w = await world(s, { draft: "drf_1" });
+    const asked = await w.call("POST", ASK, YES);
+    expect(asked.body.outcome).toBe("sign");
+    writes(w);
+    w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_2", draft: "drf_2" });
+    await drawn(w, "a1");
+    expect(s.withdrawn).toBeUndefined();
+    expect(s.drafts.drf_1!.status).toBe("draft");
+    w.at(new Date(NOW.getTime() + 21 * 60_000));
+    await drawn(w, "a1");
+    expect(s.withdrawn).toEqual(["ana drf_1 draft"]);
+  });
+
+  it("ends the older draft as the chat is read, so no yes given elsewhere can count for it, and leaves the newer card to approve", async () => {
+    const s = waits();
+    const w = await changed(s);
+    expect((await drawn(w, "a2"))?.answer).toBeUndefined();
+    expect(s.withdrawn).toEqual(["ana drf_1 draft"]);
+    expect([s.drafts.drf_1!.status, s.drafts.drf_2!.status]).toEqual(["discarded", "draft"]);
+    // Read again, on this device or another: it's ended once.
+    await drawn(w, "a2");
+    expect(s.withdrawn).toHaveLength(1);
+  });
+
+  it("knows the request by its connection too, where the newer draft is written for another agent", async () => {
+    const s = waits({ status: "draft", version: "v1", agent_id: "refunds-y" });
+    const w = await changed(s, { grant: "g_1" });
+    w.neverRead();
+    expect((await w.call("POST", ASK, YES)).body.code).toBe("card_replaced");
+  });
+
+  it("an older card still open in a run of its own is drawn as asked again, in the person's words, and never as a failure", async () => {
+    const s = waits();
+    const w = await world(s, { draft: "drf_1" });
+    const next = await w.agents.api.startRun("t_acme", COACH, "Only 50 a day", { requester: { kind: "member", id: "u_ana" }, session: w.stored.session } as never);
+    w.agents.ask(w.agents.runs.find((r) => r.id === next.id)!, { type: "approval", id: "a2", grant: "g_2", draft: "drf_2" });
+    expect((await drawn(w, "a1"))?.answer).toMatchObject({ state: "answered", answer: "asked again", words: "A newer card replaced this one." });
+    expect((await drawn(w, "a2"))?.answer).toBeUndefined();
+    expect(s.drafts.drf_1!.status).toBe("discarded");
+  });
+
+  /** Coach shows the first card's draft once more, in a turn of its own: both cards stand there with their Approve. */
+  const again = async (s: Services, card: Record<string, unknown> = { grant: "g_1", draft: "drf_1" }) => {
+    const w = await world(s, { draft: "drf_1" });
+    const next = await w.agents.api.startRun("t_acme", COACH, "Where's the card?", { requester: { kind: "member", id: "u_ana" }, session: w.stored.session } as never);
+    w.agents.ask(w.agents.runs.find((r) => r.id === next.id)!, { type: "approval", id: "a2", ...card });
+    return w;
+  };
+  const heard = (w: World, id: string) => w.agents.calls.filter((c) => new RegExp(`^answerCard .* ${id} `).test(c));
+
+  it("the same draft shown again ends the card before it on every device, and keeps its draft for the newer one", async () => {
+    const s = waits();
+    const w = await again(s);
+    for (const device of ["the first", "the second"]) {
+      expect((await drawn(w, "a1"))?.answer, device).toMatchObject({ state: "answered", answer: "asked again", words: "A newer card replaced this one." });
+      expect((await drawn(w, "a2"))?.answer, device).toBeUndefined();
+    }
+    expect(s.withdrawn).toBeUndefined();
+    expect(s.drafts.drf_1!.status).toBe("draft");
+  });
+
+  it("the same draft shown again: a yes to the older card signs nothing, before the chat is read again too", async () => {
+    const w = await again(waits());
+    const r = await w.call("POST", ASK, YES);
+    expect([r.status, r.body.code, r.body.words]).toEqual([409, "card_replaced", "A newer card replaced this one."]);
+    expect((await w.call("POST", ASK.replace("/a1/", "/a2/"), YES)).body.outcome).toBe("sign");
+  });
+
+  it("two connections of one draft are two approvals, and a yes that the draft had already isn't said to be replaced", async () => {
+    const two = await again(waits(), { grant: "g_2", draft: "drf_1" });
+    expect((await drawn(two, "a1"))?.answer).toBeUndefined();
+    expect((await two.call("POST", ASK, YES)).body.outcome).toBe("sign");
+    const s = waits();
+    s.drafts.drf_1!.status = "confirmed";
+    const given = await again(s);
+    expect((await drawn(given, "a1"))?.answer?.words).not.toBe("A newer card replaced this one.");
+    expect(heard(given, "a1").join()).not.toContain("a newer approval card");
+  });
+
+  it("Coach hears once that the older card is over, for a draft shown again and for one that it changed", async () => {
+    const same = await again(waits()), other = await again(waits(), { grant: "g_2", draft: "drf_2" });
+    for (const [w, what] of [[same, "the same draft"], [other, "a changed one"]] as const) {
+      await drawn(w, "a1");
+      await drawn(w, "a1");
+      expect(heard(w, "a1"), what).toHaveLength(1);
+      expect(heard(w, "a1")[0], what).toContain(REPLACED_ANSWER);
+      expect(heard(w, "a2"), what).toHaveLength(0);
+      expect((await drawn(w, "a1"))?.answer, what).toMatchObject({ answer: "asked again", words: "A newer card replaced this one." });
+    }
+  });
+
+  it("says it in the words the apps have for it, in every language they ship", () => {
+    for (const lang of LANGUAGES) {
+      const own = (JSON.parse(readFileSync(new URL(`../../app/strings/${lang}/knob.json`, import.meta.url), "utf8")) as Record<string, string>)["knob.replaced"];
+      // Brazil's holds only what differs from Portugal's.
+      if (own !== undefined) expect(wordsIn(lang).approval_replaced, lang).toBe(own);
+      else expect(lang).toBe("pt-BR");
+    }
+  });
+
+  it("leaves two requests for two tafs, each with its own yes", async () => {
+    const s = waits({ status: "draft", version: "v1", agent_id: "invoices-y" });
+    const w = await changed(s);
+    expect((await w.call("POST", ASK, YES)).body.code).not.toBe("card_replaced");
+    await drawn(w, "a2");
+    expect(s.withdrawn).toBeUndefined();
+  });
+
+  it("leaves two cards that Coach drew in one turn: neither is a change of the other", async () => {
+    const s = waits();
+    const w = await world(s, { draft: "drf_1" });
+    w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_2", draft: "drf_2" });
+    expect((await w.call("POST", ASK, YES)).body.code).not.toBe("card_replaced");
+    expect((await drawn(w, "a1"))?.answer).toBeUndefined();
+    expect(s.withdrawn).toBeUndefined();
+  });
+
+  it("a yes given before the change stays given: nothing is withdrawn, and nothing says it was replaced", async () => {
+    const s = waits({} as never);
+    s.drafts.drf_1!.status = "confirmed";
+    const w = await changed(s);
+    await drawn(w, "a2");
+    expect((await w.call("POST", ASK, YES)).body.code).not.toBe("card_replaced");
+    expect(s.withdrawn).toBeUndefined();
+  });
+
+  it("a newer draft that can't be read ends nothing", async () => {
+    const s = waits();
+    delete s.drafts.drf_2;
+    const w = await changed(s);
+    await drawn(w, "a2");
+    expect((await w.call("POST", ASK, YES)).body.code).not.toBe("card_replaced");
+    expect(s.withdrawn).toBeUndefined();
+  });
+});
+
 describe("a no to an approval card ends the approval, not only its card", () => {
   const CHAT = `/v1/tafs/${COACH}/conversation`;
   const ANSWER = `/v1/tafs/${COACH}/components/a1/answer`;
@@ -9446,21 +9656,14 @@ describe("a no to an approval card ends the approval, not only its card", () => 
     }
   });
 
-  it("withdraws the draft that took the card's place, not the one that's gone", async () => {
-    const s = waits({ drafts: { drf_1: { status: "replaced", replaced_by: "drf_2" }, drf_2: { status: "draft", version: "v2", cards: ONE_CARD } } });
-    const w = await world(s, { draft: "drf_1" });
-    await w.call("POST", ANSWER, { answer: "declined" });
-    expect(s.withdrawn).toEqual(["ana drf_2 draft"]);
-  });
-
   it("a no to a card that's settled ends nothing: the new card that took its place waits as before", async () => {
-    // The card's draft was replaced, its card closed for it, and Coach shows a new one: another device still draws the old.
+    // The card's draft was withdrawn, its card closed for it, and Coach shows a new one: another device still draws the old.
     for (const later of [undefined, "q1"]) {
       const s = waits();
       const w = await (later ? two(s) : world(s, { draft: "drf_1" }));
-      s.drafts.drf_1 = { status: "replaced", replaced_by: "drf_2" };
+      s.drafts.drf_1 = { status: "discarded" };
       s.drafts.drf_2 = { status: "draft", version: "v2", cards: ONE_CARD };
-      await w.call("POST", ANSWER, { answer: "failed: the Card draft is replaced" });
+      await w.call("POST", ANSWER, { answer: "failed: the Card draft is discarded" });
       // Settled in the chat, or in the run alone while the question beside it waits.
       expect(w.agents.events.get(w.stored.session)!.some((e) => e.kind === "answered" && (e.body as { id?: string }).id === "a1")).toBe(!later);
       w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_1", draft: "drf_2" });
@@ -9483,18 +9686,18 @@ describe("a no to an approval card ends the approval, not only its card", () => 
   });
 
   it("a no to a card whose run is over ends its own draft, and never the one that took its place", async () => {
-    for (const replaced of [false, true]) {
+    for (const gone of [false, true]) {
       const s = waits();
       const w = await world(s, { draft: "drf_1" });
       s.drafts.drf_2 = { status: "draft", version: "v2", cards: ONE_CARD };
-      if (replaced) s.drafts.drf_1 = { status: "replaced", replaced_by: "drf_2" };
+      if (gone) s.drafts.drf_1 = { status: "discarded" };
       w.agents.runs.find((x) => x.id === w.stored.id)!.status = "COMPLETED";
       w.phones.push({ token: "ana-1", environment: "production", subject: "u_ana", answers: true, at: "" });
       const r = await w.call("POST", ANSWER, { answer: "declined" });
-      expect([r.status, r.body.code]).toEqual([409, replaced ? "card_not_waiting" : "said_no"]);
+      expect([r.status, r.body.code]).toEqual([409, gone ? "card_not_waiting" : "said_no"]);
       // The no ended this one, and her other screens hear so; one that ended nothing tells nobody.
-      expect(w.screens.map((x) => x.payload)).toEqual(replaced ? [] : [{ aps: { "content-available": 1 }, change: "taf", taf_id: COACH }]);
-      expect(s.withdrawn).toEqual(replaced ? undefined : ["ana drf_1 draft"]);
+      expect(w.screens.map((x) => x.payload)).toEqual(gone ? [] : [{ aps: { "content-available": 1 }, change: "taf", taf_id: COACH }]);
+      expect(s.withdrawn).toEqual(gone ? undefined : ["ana drf_1 draft"]);
       expect(s.drafts.drf_2!.status).toBe("draft");
     }
   });

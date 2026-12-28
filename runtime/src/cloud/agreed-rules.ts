@@ -40,8 +40,11 @@ const ofTool = (m: RuleMark) => m.limit === undefined && !m.kinds && m.kind === 
 /** Whether two marks are of one thing: the same tool on the same connection, and there the tool, its kinds of shop, one of them or one figure. */
 export const sameMark = (a: RuleMark, b: RuleMark) => a.tool === b.tool && (a.on ?? "") === (b.on ?? "") && a.limit === b.limit && !!a.kinds === !!b.kinds && a.kind === b.kind;
 
+/** What a person agreed: the rules, whose idea they were, and what of them only stays as they signed it before (staysOn). */
+export interface Agreed { rules: CardRule[]; marks: RuleMark[]; stays?: RuleMark[] }
+
 /** A rule on a notice: the rule, and beside it what is no part of it (the person's words it and its limits are for, and Coach's own marks). */
-interface NoticeRule { rule: CardRule; asked?: string; for?: RuleName; suggested: boolean; marked: boolean[]; said: Array<string | undefined>; /** On a purchase, what Coach says of its kinds of shop: that they were its pick, or the words each is from. */ kinds?: { suggested: boolean; asked: Array<Record<string, unknown> | undefined> } }
+interface NoticeRule { rule: CardRule; asked?: string; for?: RuleName; suggested: boolean; stays: boolean; marked: boolean[]; kept: boolean[]; said: Array<string | undefined>; /** On a purchase, what Coach says of its kinds of shop: that they were its pick, or the words each is from. */ kinds?: { suggested: boolean; asked: Array<Record<string, unknown> | undefined> } }
 
 const RULES_MAX = 64;
 /** The most of what somebody typed that KIFF takes beside a limit, in characters. */
@@ -82,16 +85,19 @@ function nameOf(v: unknown): RuleName | undefined {
   return o && only(o, "tool", "on") && text(o.tool) && (o.on === undefined || text(o.on)) ? { tool: o.tool, ...(o.on ? { on: o.on } : {}) } : undefined;
 }
 
+/** Whether `stays` says something else than that this only stays, or says it of what's marked as Coach's idea beside it: what stays was signed as it is. */
+const staysUnread = (stays: unknown, ...suggested: unknown[]) => stays !== undefined && (stays !== true || suggested.some((s) => s !== undefined));
+
 function limitOf(v: unknown, buys: boolean): RuleLimit | undefined {
-  const { with: others, ...l } = object(v) ?? {};
-  const figure = figureOf(l, buys);
+  const { with: others, stays, ...l } = object(v) ?? {};
+  const figure = staysUnread(stays, l.suggested) ? undefined : figureOf(l, buys);
   const and = figure && counted(others, figure.window, nameOf);
   return and && { ...figure, ...and };
 }
 
 function noticeRule(v: unknown): NoticeRule | undefined {
   const r = object(v);
-  if (!r || !only(r, "tool", "on", "each_call", "limits", "wait", "purchase", "asked", "suggested", "for")) return undefined;
+  if (!r || !only(r, "tool", "on", "each_call", "limits", "wait", "purchase", "asked", "suggested", "for", "stays") || staysUnread(r.stays, r.suggested, object(r.purchase)?.suggested)) return undefined;
   const chosenFor = r.for === undefined ? undefined : nameOf(r.for);
   if (r.for !== undefined && !chosenFor) return undefined;
   if (!text(r.tool) || (r.on !== undefined && !text(r.on)) || (r.each_call !== "runs" && r.each_call !== "asks") || (r.wait !== undefined && !text(r.wait, 16))) return undefined;
@@ -107,6 +113,8 @@ function noticeRule(v: unknown): NoticeRule | undefined {
     ...(typeof r.asked === "string" ? { asked: r.asked } : {}),
     ...(chosenFor ? { for: chosenFor } : {}),
     suggested: r.suggested === true,
+    stays: r.stays === true,
+    kept: given.map((l) => object(l)?.stays === true),
     marked: given.map((l) => object(l)?.suggested === true),
     said: given.map((l) => { const a = object(l)?.asked; return typeof a === "string" ? a : undefined; }),
     ...(p ? { kinds: { suggested: p.suggested === true, asked: Array.isArray(p.asked) ? p.asked.map(object) : [] } } : {}),
@@ -202,21 +210,69 @@ function kindsNamed(kinds: readonly string[], asked: ReadonlyArray<Record<string
  * tools where they asked for one. A limit that Coach says is from words of theirs is
  * said with those words where they typed them, its figure found or not: "never more than €410 a day" had stood on a card that
  * asked past it, with nothing beside it to hold it against. A figure that isn't found, with no such words, is Coach's. Coach's own mark only ever adds
- * one: that it's missing proves nothing. A tool or figure they signed before is theirs (`signed`). Kinds of shop are theirs
+ * one: that it's missing proves nothing. What only stays at a change is asked of nobody: its person signed it as it is, in
+ * whatever chat that was (staysOn). A tool or figure they signed before is theirs (`signed`). Kinds of shop are theirs
  * only where each has words of its own among what they typed (`kindsNamed`), and Coach's in every other case.
  */
 export function marksOn(notice: Record<string, unknown>, typed: readonly string[], figure: (l: RuleLimit) => boolean, signed: ReadonlySet<string> = new Set()): RuleMark[] {
-  return (noticeRules(notice) ?? []).flatMap(({ rule, asked, for: chosenFor, suggested, marked, said, kinds }): RuleMark[] => {
+  return (noticeRules(notice) ?? []).flatMap(({ rule, asked, for: chosenFor, suggested, stays, marked, kept, said, kinds }): RuleMark[] => {
     const of = { tool: rule.tool, ...(rule.on ? { on: rule.on } : {}) };
-    const own = !suggested && (signed.has(rule.tool) || theirWords(asked, typed) !== undefined);
-    const quoted = kinds && !kinds.suggested ? kindsNamed(rule.purchase!.categories, kinds.asked, typed) : undefined;
-    return [...(own ? [] : [{ ...of, ...(chosenFor ? { for: chosenFor } : {}) }]), ...(quoted ? quoted.map((k) => ({ ...of, ...k })) : kinds ? [{ ...of, kinds: true as const }] : []), ...(rule.limits ?? []).flatMap((l, limit) => {
+    const own = stays || !suggested && (signed.has(rule.tool) || theirWords(asked, typed) !== undefined);
+    const quoted = kinds && !stays && !kinds.suggested ? kindsNamed(rule.purchase!.categories, kinds.asked, typed) : undefined;
+    return [...(own ? [] : [{ ...of, ...(chosenFor ? { for: chosenFor } : {}) }]), ...(quoted ? quoted.map((k) => ({ ...of, ...k })) : kinds && !stays ? [{ ...of, kinds: true as const }] : []), ...(rule.limits ?? []).flatMap((l, limit) => {
+      if (kept[limit]) return [];
       const quote = marked[limit] ? undefined : theirWords(said[limit], typed);
       const words = quote && [...quote].length <= QUOTE_MAX ? { words: quote } : undefined;
       // A figure of their own needs no mark. With the words it's from beside it, they see where the rule says something else.
       return !marked[limit] && figure(l) && !words ? [] : [{ ...of, limit, ...words }];
     })];
   });
+}
+
+/** What of a notice's rules it says only stays, each as a mark names it: the rule but for its limits, and each limit by its place. */
+export function staysOn(notice: Record<string, unknown>): RuleMark[] {
+  return (noticeRules(notice) ?? []).flatMap(({ rule, stays, kept }) => keptOf(rule, stays, kept.flatMap((k, i) => (k ? [i] : []))));
+}
+
+const keptOf = (rule: CardRule, whole: boolean, limits: number[]): RuleMark[] => {
+  const of = { tool: rule.tool, ...(rule.on ? { on: rule.on } : {}) };
+  return [...(whole ? [of] : []), ...limits.map((limit) => ({ ...of, limit }))];
+};
+
+/**
+ * What a change left as its owner signed it, by KIFF's own draft: `stays`, one for each of its rules and in their order. KIFF has
+ * the Cards in force, and nobody else can say it. None where KIFF says nothing of it; undefined where it can't be read, and then
+ * no yes is taken.
+ */
+export function keptByKIFF(rules: readonly CardRule[], said: unknown): RuleMark[] | undefined {
+  if (said === undefined || said === null) return [];
+  if (!Array.isArray(said) || said.length !== rules.length) return undefined;
+  const out: RuleMark[] = [];
+  for (const [i, s] of said.entries()) {
+    const stay = object(s), rule = rules[i]!, limits = stay?.limits;
+    if (!stay || typeof stay.each_call !== "boolean" || !Array.isArray(limits) || !limits.every((l): l is number => Number.isInteger(l) && l >= 0 && l < (rule.limits?.length ?? 0)) || new Set(limits).size !== limits.length) return undefined;
+    out.push(...keptOf(rule, stay.each_call, limits));
+  }
+  return out;
+}
+
+/**
+ * Whether the notice says nothing against what KIFF's draft says stays. A notice that says so has to say the same, all of it:
+ * it's believed only from KIFF. One that says nothing of it is as every notice was before, and hides nothing.
+ */
+export function staysAgree(made: { rules: readonly CardRule[]; stays?: readonly RuleMark[] }, given: Agreed): boolean {
+  if (!made.stays) return false;
+  const theirs = given.stays ?? [], here = marksIn(made.rules, { rules: given.rules, marks: theirs });
+  return !theirs.length || (here.length === theirs.length && here.length === made.stays.length && made.stays.every((m) => here.some((h) => sameMark(h, m))));
+}
+
+/**
+ * The marks of `given` that hold for this draft: whose idea something was is no question where KIFF says that it only stays, since
+ * its person signed it before. Whoever finishes the draft says these to KIFF, and whoever takes the yes looks for these on its Cards.
+ */
+export function marksOfDraft(made: { rules: readonly CardRule[]; stays?: readonly RuleMark[] }, given: Agreed): RuleMark[] {
+  const stays = marksIn(given.rules, { rules: made.rules, marks: made.stays ?? [] });
+  return given.marks.filter((m) => m.words !== undefined || !stays.some((s) => s.tool === m.tool && (s.on ?? "") === (m.on ?? "") && s.limit === m.limit));
 }
 
 /** A notice as it's shown, with each of `marks` that says an idea was Coach's on it, so that whoever reads it next finds them there. */
