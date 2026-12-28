@@ -728,6 +728,13 @@ again when it comes to the front, which covers a push that came late or not at a
 that stands open also looks again by itself each minute while the app is in front, for a phone that
 hears no live update (no push address, or alerts said no).
 
+A computer has no push, so it asks. Each time that a phone would be told, tafs cloud also writes a mark
+(`runtime/src/cloud/changed.ts`): the account's in `tellChange`, the person's own in `tellPersonsPhones`. It's written
+before anything of the push, so an account with no phone has it, and two changes in a second move it twice.
+`GET /v1/home/changed` gives a person both as one word. It says that something changed, and never what: no taf, no kind
+and no time. The account's part moves for everybody on the account, also for a change to a taf that isn't shared
+with them; all that they learn is to read their own Home again.
+
 A chat is one person's, so what ends in it is told to that person's phones alone (`tellOwnChange` in
 `runtime/src/cloud/handler.ts`), and each time: two cards that end in the same second are told twice.
 The `taf_id` is the taf whose chat it is, which is Coach's own id for a card in Coach's chat. The app

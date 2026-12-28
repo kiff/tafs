@@ -41,6 +41,7 @@
     {"path": "/v1/files/{file}/download", "files": ["files-download.json"]},
     {"path": "/v1/halt", "owed": ["iphone", "android", "mac", "windows", "linux", "web"], "acts": ["DELETE", "POST"]},
     {"path": "/v1/home", "files": ["home-paused.json", "home-ran-out.json", "home-refusals.json", "home-sign-ins.json", "home.json"]},
+    {"path": "/v1/home/changed", "none": "one word that an app only compares with the one Home gave it"},
     {"path": "/v1/home/coach-waiting/set-aside", "acts": ["POST"]},
     {"path": "/v1/home/coach-waiting/{id}/set-aside", "acts": ["POST"]},
     {"path": "/v1/home/setting-up/{draft}/discard", "acts": ["POST"]},

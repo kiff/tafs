@@ -1405,6 +1405,7 @@ describe("a change push names a taf only to the phones whose person may see it",
   const audience: PushAudience = {
     agentOf: async (_t, taf) => (taf === "taf-rae" ? "rae" : undefined),
     audience: async (_t, subject) => audiences[subject],
+    changed: async () => undefined,
   };
   const sent = () => {
     const out: Array<{ to: string; payload: Record<string, unknown> }> = [];

@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { isAccountItem } from "../src/cloud/account.js";
 import { TAF_SKILLS } from "../src/taf-skills.js";
 import { createHmac, createHash, generateKeyPairSync, sign } from "node:crypto";
 import { fcmMessage } from "../src/cloud/fcm.js";
@@ -20864,5 +20865,87 @@ describe("the Start card: a new taf's work begins with its person's tap", () => 
     expect((await consent("POST")).status).toBe(200);
     expect(await consentPauseOf(t.coach, "t_acme", t.BO)).toBeUndefined();
     t.nothing();
+  });
+});
+
+describe("an open computer hears that something changed", () => {
+  const setup = () => {
+    const w = world();
+    const coach = memoryCoach(() => w.now);
+    const deps = { ...depsOf(w), coach };
+    // The computer reads, and the phone acts: two devices of one person, each its own request.
+    const home = async () => (await call(w, "GET", "/v1/home", { token: "ana", deps })).body as { changed?: string; tafs: Array<{ id: string }> };
+    const changed = (token = "ana") => call(w, "GET", "/v1/home/changed", { token, deps });
+    const phonePromises = (hours: number) => call(w, "PUT", `/v1/tafs/${RAE}/promise`, { token: "ana", body: { hours }, deps });
+    return { w, coach, deps, home, changed, phonePromises };
+  };
+
+  it("answers Home's own mark until something changes on another device, and then another one, which the next Home has", async () => {
+    const t = setup();
+    const held = (await t.home()).changed;
+    expect(held).toEqual(expect.any(String));
+    expect((await t.changed()).body).toEqual({ changed: held });
+    expect((await t.changed()).body).toEqual({ changed: held });
+    expect((await t.phonePromises(4)).status).toBe(200);
+    const moved = (await t.changed()).body.changed;
+    expect(moved).not.toBe(held);
+    expect((await t.home()).changed).toBe(moved);
+  });
+
+  it("moves at each change, also at two in one second that are one push, and with no phone on the account", async () => {
+    const t = setup();
+    expect(t.w.phones).toEqual([]);
+    const seen = [(await t.home()).changed];
+    for (const hours of [5, 6, 7]) {
+      expect((await t.phonePromises(hours)).status).toBe(200);
+      seen.push((await t.changed()).body.changed);
+    }
+    expect(new Set(seen).size).toBe(4);
+  });
+
+  it("says nothing of what changed, and nothing to another account", async () => {
+    const t = setup();
+    await t.home();
+    const own = t.coach.held.size;
+    await t.phonePromises(8);
+    const answer = (await t.changed()).body;
+    expect(Object.keys(answer)).toEqual(["changed"]);
+    expect(JSON.stringify(answer)).not.toMatch(/taf-|t_acme|u_ana|promise/);
+    const marks = [...t.coach.held.keys()].filter((k) => k.includes("#changed"));
+    expect(marks).toEqual(["t_acme#changed"]);
+    // Deleting the account erases it with the rest.
+    expect(marks.every((k) => isAccountItem(k, "t_acme"))).toBe(true);
+    expect(t.coach.held.size).toBeGreaterThanOrEqual(own);
+  });
+
+  it("gives Home the mark from before its reads, so a change that comes in between is read at the next look", async () => {
+    const t = setup();
+    const agents = t.deps.agents;
+    let once = true;
+    const during: Deps = { ...t.deps, agents: { ...agents, runs: async (...a: Parameters<typeof agents.runs>) => {
+      if (once) { once = false; await t.phonePromises(9); }
+      return agents.runs(...a);
+    } } };
+    const held = (await call(t.w, "GET", "/v1/home", { token: "ana", deps: during })).body.changed;
+    expect(once).toBe(false);
+    expect((await t.changed()).body.changed).not.toBe(held);
+  });
+
+  it("tells one that couldn't be read from nothing changed, and Home stands without it", async () => {
+    const t = setup();
+    const down: Deps = { ...t.deps, coach: { ...t.coach, get: async (k: string) => { if (k.includes("#changed")) throw new Error("down"); return t.coach.get(k); } } };
+    const r = await call(t.w, "GET", "/v1/home/changed", { token: "ana", deps: down });
+    expect([r.status, r.body.code, r.body.changed]).toEqual([503, "changed_unread", undefined]);
+    const home = await call(t.w, "GET", "/v1/home", { token: "ana", deps: down });
+    expect(home.status).toBe(200);
+    expect(home.body).not.toHaveProperty("changed");
+    expect(home.body.tafs.length).toBeGreaterThan(0);
+  });
+
+  it("goes on with the change where the mark can't be written", async () => {
+    const t = setup();
+    const down: Deps = { ...t.deps, coach: { ...t.coach, put: async (k: string, v: unknown, u: Date) => { if (k.includes("#changed")) throw new Error("down"); return t.coach.put(k, v, u); } } };
+    const r = await call(t.w, "PUT", `/v1/tafs/${RAE}/promise`, { token: "ana", body: { hours: 3 }, deps: down });
+    expect([r.status, r.body.promise]).toEqual([200, { hours: 3 }]);
   });
 });
