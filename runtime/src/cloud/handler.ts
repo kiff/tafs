@@ -1,6 +1,6 @@
 import type { AccessRecords } from "./access-record.js";
 import { atMost } from "./at-most.js";
-import { cameBy, FRONT_DOOR_HEADER, type CameBy, type FrontDoor } from "./front-door.js";
+import { cameBy, FRONT_DOOR_HEADER, sayLeftOut, VIEWER_HEADERS, type CameBy, type FrontDoor } from "./front-door.js";
 import { reconnectsOf } from "./reconnects.js";
 import { type HaltAccounts, haltLine, kindOfAccount, watchReviewHalts } from "./haltwatch.js";
 import { SECTION_KINDS, type SectionKind, SectionCursorError, sectionPage, sectionTitle } from "./record-sections.js";
@@ -961,6 +961,7 @@ export async function handle(given: HTTPEvent, deps: Deps): Promise<HTTPResult> 
 async function atTheDoor(event: HTTPEvent, deps: Deps): Promise<HTTPEvent> {
   if (!deps.frontDoor) return event;
   const { by, header: key } = await cameBy(header(event, FRONT_DOOR_HEADER), deps.frontDoor);
+  if (by === "through") sayLeftOut(deps.frontDoor, (name) => header(event, name));
   if (by === "past") {
     console.log(JSON.stringify({ event: "past_front_door", method: event.requestContext.http.method.toUpperCase(), route: maskedRoute(event), header: key,
       by: /\(CloudFront\)/.test(header(event, "via")) ? "cloudfront" : "another" }));
@@ -2151,7 +2152,7 @@ async function person(event: HTTPEvent, deps: Deps, deleting = false): Promise<K
   // taken: where it can't be told whose word it is, the record has a gap and no address.
   if (event.cameBy === "through" || event.cameBy === "unread") {
     await deps.access?.({ account: me.tenantID, person: me.subject },
-      { country: header(event, "cloudfront-viewer-country"), address: header(event, "cloudfront-viewer-address"), told: event.cameBy === "through" });
+      { country: header(event, VIEWER_HEADERS.country), address: header(event, VIEWER_HEADERS.address), told: event.cameBy === "through" });
   }
   // A Chrome's side panel calls only its own routes (chrome-chats.ts): any other is closed to it, here, for every route.
   if (chromeOf(me) && !chromeMayCall(event.requestContext.http.method.toUpperCase(), event.rawPath)) throw new HTTPError(404, "not found");

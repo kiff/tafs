@@ -1,0 +1,5 @@
+Novidades:
+• O tafs não para mais de responder depois que você fecha um painel: Voltar, o teclado e a digitação funcionam de novo.
+• Uma versão que o seu computador pede para você aprovar agora pode ser aprovada junto com o Card dela, com uma só digital.
+• Enquanto o tafs está aberto, ele encontra sozinho um pedido do seu computador.
+• O login abre na aba privada do seu navegador, quando ele tem uma.
