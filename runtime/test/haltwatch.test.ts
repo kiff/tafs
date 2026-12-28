@@ -72,21 +72,23 @@ describe("a review account left halted is seen within the hour", () => {
 
   // The alarm counts lines by the event's name (infra/review-halt-alarm.sh): a name changed here and not there would leave
   // the alarm silent, so both are read from their sources.
-  it("alarms on exactly the events the sweep logs and a turn of Coach's that was refused, and on nothing a customer's halt logs", () => {
+  it("alarms on exactly the events the sweep logs, a turn of Coach's that was refused and a use from Brazil that wasn't kept, and on nothing a customer's halt logs", () => {
     const script = readFileSync(new URL("../../infra/review-halt-alarm.sh", import.meta.url), "utf8");
     const source = readFileSync(new URL("../src/cloud/haltwatch.ts", import.meta.url), "utf8");
     const alarmed = [...script.matchAll(/^\s+"([a-z_]+) [A-Za-z]+ [a-z-]+"$/gm)].map((m) => m[1]);
     const logged = [...source.matchAll(/event: "(review_[a-z_]+)"/g)].map((m) => m[1]);
-    expect(alarmed).toEqual(["review_account_halted", "review_halt_unread", "coach_turn_refused"]);
+    expect(alarmed).toEqual(["review_account_halted", "review_halt_unread", "coach_turn_refused", "access_record_failed", "front_door_left_out"]);
     expect([...new Set(logged)].sort()).toEqual(alarmed.filter((e) => e!.startsWith("review_")).sort());
-    expect(readFileSync(new URL("../src/cloud/handler.ts", import.meta.url), "utf8")).toContain('event: "coach_turn_refused"');
+    for (const [file, event] of [["handler", "coach_turn_refused"], ["access-record", "access_record_failed"], ["front-door", "front_door_left_out"]]) {
+      expect(readFileSync(new URL(`../src/cloud/${file}.ts`, import.meta.url), "utf8"), event).toContain(`event: "${event}"`);
+    }
     expect(alarmed).not.toContain("halt_set");
   });
 
   it("puts its filters on production's own log group", () => {
     const said = execFileSync("bash", [fileURLToPath(new URL("../../infra/review-halt-alarm.sh", import.meta.url)), "--dry-run"], { encoding: "utf8" });
     const groups = said.trim().split("\n").map((l) => / on (\S+): /.exec(l)?.[1]);
-    expect(groups).toHaveLength(3);
+    expect(groups).toHaveLength(5);
     // The function's whole name, and none of aws.sh's own text: a filter on a log group that isn't there counts nothing.
     for (const group of groups) expect(group).toMatch(/^\/aws\/lambda\/[a-z]+(-[a-z]+)*$/);
   });
