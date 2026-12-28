@@ -1411,6 +1411,7 @@ describe("tafs cloud", () => {
     const down = await call(w, "GET", "/v1/home", { token: "ana", deps });
     expect(down.status).toBe(200);
     expect(down.body.tafs).toEqual(up.body.tafs);
+    expect([down.body.unread, down.body.needs_you]).toEqual([["held_sends", "needs_you", "your_turns"], undefined]);
   });
 
   it("asks for no more than forty of the tafs' reads at once, however many tafs there are", async () => {
@@ -1575,6 +1576,14 @@ describe("tafs cloud", () => {
       const { home } = await homeOf({ deps: () => ({ doors: { store, config: async () => ({}) } as unknown as Deps["doors"] }) });
       expect([home.unread, home.needs_you]).toEqual([["needs_you"], undefined]);
       expect(home.tafs.every((t: { unread?: string[] }) => t.unread?.join() === "doors")).toBe(true);
+    });
+
+    it("serves both to the apps: a part of Home, and a taf's own", async () => {
+      const { home } = await homeOf({ api: (w) => { refuse("runs")(w); refuse("halted")(w); } });
+      contract("home-unread", "GET /v1/home where a read failed: `unread` names the parts of Home it couldn't read, `needs_you` is left out while one that counts in it is among them, and a taf's own `unread` names its `state` or its `doors`. An app says there that it couldn't be read, and never that nothing waits.",
+        { unread: home.unread, tafs: home.tafs.map((t: { id: string; name: string; unread?: string[] }) => ({ id: t.id, name: t.name, unread: t.unread })) });
+      expect(home.unread).toEqual(["needs_you", "refusals", "replies_waiting", "your_steps"]);
+      expect(home.tafs.map((t: { unread?: string[] }) => t.unread)).toEqual(home.tafs.map(() => ["state"]));
     });
 
     it("doesn't say so of what the app draws nothing of, or of a connection that planque says is gone", async () => {
@@ -19051,6 +19060,8 @@ describe("Needs you: a fill and click closed on the taf's Card", () => {
       }) as Deps["fetch"] };
       const home = await call(w, "GET", "/v1/home", { token: "ana", deps });
       expect([home.status, home.body.refusals], String(status)).toEqual([200, undefined]);
+      // A run has a refusal to show here, so the list it needs is said to be unread, and an empty one isn't.
+      expect(home.body.unread ?? [], String(status)).toEqual(status === 503 ? ["held_sends", "needs_you", "refusals", "your_turns"] : []);
       expect(read.filter((p) => p.endsWith("/connections")), String(status)).toEqual(["/v1/accounts/t_acme/connections"]);
     }
   });
