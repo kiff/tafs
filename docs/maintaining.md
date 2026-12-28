@@ -180,6 +180,10 @@ refuses, logs `{event: "coach_turn_refused", turn: "go_on" | "watch", status, co
 it. The person loses nothing kept (the line waits for their next message, or the watch gets tafs cloud's own plain line), so
 nobody would write to us: the same script puts its alarm. An account out of credits, or a halt, is no fault and logs none.
 
+The record of a use from Brazil ([data.md](data.md)) has two alarms from the same script, since its law asks for the record and
+no person would see it missing: `{event: "access_record_failed", error}`, a use that wasn't kept, and `{event:
+"front_door_left_out", header}`, a call that the front door passed on without saying where it came from.
+
 The groups run side by side, so **no two groups write the same items**. What each sweep writes, read from its code and its
 helpers' (a new sweep goes in the group of any sweep that writes what it does):
 

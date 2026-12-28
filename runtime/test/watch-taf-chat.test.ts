@@ -102,6 +102,18 @@ function world(opts: { signed?: boolean } = {}) {
 const MSG = { client_id: "c_watch_0001", text: "Anything new on the Brio account?", taf_id: CAL };
 
 describe("chatting with a taf from the watch", () => {
+  it("moves the mark of the person whose chat it is, for their open computer, and nobody else's", async () => {
+    const w = world();
+    const mark = async (who: string) => (await w.call("GET", "/v1/home/changed", undefined, who, {})).body.changed as string;
+    const [ana, bo] = [await mark("ana"), await mark("bo")];
+    const sent = await w.send(MSG);
+    const begun = await mark("ana");
+    await w.end(sent.body.ask.id as string, "COMPLETED", "Nothing new.");
+    expect(ana).toEqual(expect.any(String));
+    expect(await mark("ana")).not.toBe(begun);
+    expect(await mark("bo")).toBe(bo);
+  });
+
   it("takes {client_id, text, reply_to?, taf_id?} with a taf's id, and nothing else", async () => {
     const w = world();
     for (const body of [{ ...MSG, taf_id: "Calendar" }, { ...MSG, taf_id: "" }, { ...MSG, entry: "watch" }, { ...MSG, text: "" }]) {
