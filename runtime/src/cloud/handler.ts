@@ -6429,11 +6429,11 @@ interface AskedFor { draft: string; grant: string; run: string; seq: number; at:
 /**
  * The cards that may be this request, changed: shown after it in its chat, for another draft, once Coach had gone on from it.
  * Two that Coach drew in one turn wait for a yes each, and a draft shown again is no change of itself (shownAgain).
+ * A draft's cards, one for each connection it makes, end together: it's read from the last of them.
  */
 function askedSince(card: AskedFor, chat: AskedFor[]): AskedFor[] {
-  const later = chat.filter((n) => n.seq > card.seq);
-  if (later.some((n) => n.draft === card.draft)) return [];
-  return later.filter((n) => n.run !== card.run || (card.answeredAt !== undefined && Date.parse(n.at) >= Date.parse(card.answeredAt)));
+  const last = chat.findLast((n) => n.seq > card.seq && n.draft === card.draft) ?? card;
+  return chat.filter((n) => n.seq > last.seq && (n.run !== last.run || (last.answeredAt !== undefined && Date.parse(n.at) >= Date.parse(last.answeredAt))));
 }
 
 /** The last card of the chat that asks for the same yes as this one: the same draft, but for one connection of it each. */
