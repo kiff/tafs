@@ -901,7 +901,9 @@ export function handler(state) {
     // The repository's files the page reads, and nothing else.
     const rel = decodeURIComponent(p.replace(/^\/+/, ""));
     const file = path.resolve(ROOT, rel.endsWith("/") ? rel + "index.html" : rel);
-    if (!file.startsWith(ROOT + path.sep) || !SERVED.some((s) => path.relative(ROOT, file).startsWith(s))) return json(res, 404, {});
+    // SERVED is written with "/"; on Windows path.relative answers with "\\", so it's read in the same form first.
+    const served = path.relative(ROOT, file).split(path.sep).join("/");
+    if (!file.startsWith(ROOT + path.sep) || !SERVED.some((s) => served.startsWith(s))) return json(res, 404, {});
     try {
       const data = await readFile(file);
       res.writeHead(200, { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream" });
