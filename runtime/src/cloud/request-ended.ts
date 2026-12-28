@@ -13,19 +13,28 @@ export const MAY_HAVE_ENDED_MS = 24 * 3600_000;
 export const ENDED_KEPT_MS = 30 * 24 * 3600_000;
 export const endedKey = (tenant: string, grant: string) => `${tenant}#request-ended#${grant}`;
 
-/** What's known of an ended request, in no language: when, the app by its name, and whether it can be asked for anew. */
-export interface EndedRequest { at?: string; app: string; why: "over" | "declined" | "replaced" }
+/**
+ * What's known of an ended request, in no language: when, the app by its name, and whether it can be asked for anew. That it
+ * ended never changes; whether a newer one took its place does, so `looked` has the later requests held against it already.
+ */
+export interface EndedRequest { at?: string; app: string; why: "over" | "declined" | "replaced"; of: Asked; looked: string[] }
+interface Asked { app?: string; agent?: string }
 
 type Read = ApprovalGrant & { entry?: string; events?: Array<{ at?: unknown }> };
+const asked = (g: Read): Asked => ({ app: g.entry || g.vendor || g.request.server, agent: g.request.agent });
 
-/** Whether this request ended, by planque's own state for it; undefined while it's open, in use or signed out. `later` are the ones asked for after it in the chat. */
-export function requestEnded(grant: ApprovalGrant, later: ReadonlyArray<ApprovalGrant>): EndedRequest | undefined {
+/** Whether this request ended, by planque's own state for it; undefined while it's open, in use or signed out. */
+export function requestEnded(grant: ApprovalGrant): EndedRequest | undefined {
   if (grant.status !== "failed" && grant.status !== "disconnected") return undefined;
-  const g = grant as Read, app = (x: Read) => x.entry || x.vendor || x.request.server;
-  const replaced = later.some((l) => l.id !== g.id && app(l) !== undefined && app(l) === app(g) && l.request.agent === g.request.agent);
-  const at = g.events?.at(-1)?.at;
-  return { app: appLabel(g), why: replaced ? "replaced" : g.failed_cause === "declined" ? "declined" : "over",
+  const g = grant as Read, at = g.events?.at(-1)?.at;
+  return { app: appLabel(g), why: g.failed_cause === "declined" ? "declined" : "over", of: asked(g), looked: [],
     ...(typeof at === "string" && !Number.isNaN(Date.parse(at)) ? { at: new Date(at).toISOString() } : {}) };
+}
+
+/** An ended request beside those asked for after it in the chat: a newer one for the same app and taf took its place. */
+export function besideLater(e: EndedRequest, later: ReadonlyArray<ApprovalGrant>): EndedRequest {
+  const same = (g: Read) => e.of.app !== undefined && asked(g).app === e.of.app && asked(g).agent === e.of.agent;
+  return { ...e, ...(later.some(same) ? { why: "replaced" as const } : {}), looked: [...e.looked, ...later.map((g) => g.id)] };
 }
 
 /**

@@ -4,6 +4,7 @@ import type { Health } from "../src/cloud/sign-in-health.js";
 
 const TAFS: Record<string, { id: string; name: string }> = { a1: { id: "t1", name: "Rae" }, a2: { id: "t2", name: "Office pens" }, a3: { id: "t3", name: "Bills" } };
 const tafOf = (agent: string) => TAFS[agent];
+const all = () => true;
 const health = (state: Health["state"]): Health => ({ state, words: { line: state } });
 
 describe("the line for tafs that need their person", () => {
@@ -20,10 +21,14 @@ describe("an app's page", () => {
   const conn = (grant: string, agent: string, status: string) => ({ grant, taf: TAFS[agent]!, health: { status } });
 
   it("puts the connections signed out first, marks them, and leaves the others as they came", () => {
-    const got = needingFirst([conn("g1", "a3", "connected"), conn("g2", "a2", "needs_reconnect"), conn("g3", "a1", "connected"), conn("g4", "a1", "needs_reconnect")]);
+    const got = needingFirst([conn("g1", "a3", "connected"), conn("g2", "a2", "needs_reconnect"), conn("g3", "a1", "connected"), conn("g4", "a1", "needs_reconnect")], all);
     expect(got.connections.map((c) => [c.grant, c.needs_you])).toEqual([["g2", true], ["g4", true], ["g1", undefined], ["g3", undefined]]);
     expect(got.needs).toEqual({ n: 2, words: "2 tafs need you to sign in" });
-    expect(needingFirst([conn("g1", "a3", "connected")])).not.toHaveProperty("needs");
+    expect(needingFirst([conn("g1", "a3", "connected")], all)).not.toHaveProperty("needs");
+    // One that only somebody else may sign in for asks this person nothing, and stays in the list.
+    const theirs = needingFirst([conn("g1", "a3", "connected"), conn("g2", "a2", "needs_reconnect"), conn("g4", "a1", "needs_reconnect")], (t) => t.id === "t1");
+    expect(theirs.connections.map((c) => [c.grant, c.needs_you])).toEqual([["g4", true], ["g1", undefined], ["g2", undefined]]);
+    expect(theirs.needs).toEqual({ n: 1, words: "Rae needs you to sign in" });
   });
 
   it("lists the requests nobody finished, each with its taf, and none that ended, works or isn't theirs to see", () => {
@@ -48,18 +53,21 @@ describe("the cloud browser's sites", () => {
     ], new Map([
       ["g1", new Map([["shop.example", health("stopped")], ["portal.example", health("unknown")]])],
       ["g2", new Map([["shop.example", health("signed_in")]])],
-    ]), tafOf);
+    ]), tafOf, all);
     expect(got.map((s) => [s.site, s.tafs.map((t) => [t.name, t.grant, t.health?.state]), s.needs?.words])).toEqual([
       ["shop.example", [["Rae", "g1", "stopped"], ["Bills", "g3", undefined], ["Office pens", "g2", "signed_in"]], "Rae needs you to sign in"],
       ["atlas.example", [["Bills", "g3", undefined]], undefined],
       ["portal.example", [["Rae", "g1", undefined]], undefined],
     ]);
+    const [shared] = cloudSites([grant("g1", "a1", ["shop.example"]), grant("g2", "a2", ["shop.example"])], new Map([["g1", new Map([["shop.example", health("stopped")]])]]), tafOf, (t) => t.id !== "t1");
+    expect(shared).not.toHaveProperty("needs");
+    expect(shared!.tafs.map((t) => [t.name, t.health?.state])).toEqual([["Office pens", undefined], ["Rae", "stopped"]]);
     expect(got[0]!.tafs_words).toBe("Rae, Bills, and Office pens");
   });
 
   it("leaves out the person's own Chrome, what isn't connected, and a site that only a taf they can't see opens", () => {
     expect(cloudSites([
       grant("g1", "a1", ["mine.example"], { driver: "extension" }), { ...grant("g2", "a1", ["old.example"]), status: "disconnected" }, grant("g3", "hidden", ["secret.example"]),
-    ], new Map(), tafOf)).toEqual([]);
+    ], new Map(), tafOf, all)).toEqual([]);
   });
 });

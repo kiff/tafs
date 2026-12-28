@@ -4183,6 +4183,28 @@ describe("each waiting approval card says what its fingerprint signs", () => {
       expect((await cardOf(w2)).ended).toEqual({ at: AT, words: en.approval_gone });
     });
 
+    it("offers nothing more once its person asked again, though it was kept as over before", async () => {
+      const s = services();
+      s.grants = [over()] as unknown as typeof s.grants;
+      const w = await world(s);
+      w.at(days(2));
+      expect((await cardOf(w)).ended).toHaveProperty("again");
+      // Another app's request after it takes nobody's place, and is read for it once.
+      s.grants = [over(), { ...grant({ status: "pending", vendor: "Gmail" }), id: "g_2" }, { ...grant({ status: "pending", vendor: "Stripe" }), id: "g_3" }] as unknown as typeof s.grants;
+      w.agents.show(w.stored, { type: "sign_in", id: "s2", grant: "g_2" });
+      expect((await cardOf(w)).ended).toHaveProperty("again");
+      expect((await cardOf(w)).ended).toHaveProperty("again");
+      expect(s.readByID).toEqual(["g_1", "g_2"]);
+      // The new one for the same app, not read at first: the card stays as it was, and is settled at the next read.
+      w.agents.show(w.stored, { type: "sign_in", id: "s3", grant: "g_3" });
+      s.grantsByID = { g_3: { status: 502 } };
+      expect((await cardOf(w)).ended).toHaveProperty("again");
+      s.grantsByID = {};
+      expect((await cardOf(w)).ended).toEqual({ at: AT, words: en.approval_replaced });
+      expect((await cardOf(w)).ended).toEqual({ at: AT, words: en.approval_replaced });
+      expect(s.readByID?.filter((id) => id === "g_1")).toHaveLength(1);
+    });
+
     it("stays as it was while it waits, when it wasn't read, and before it may have ended", async () => {
       const s = services();
       s.grants = [grant({ status: "pending" })];

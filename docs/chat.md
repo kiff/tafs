@@ -886,7 +886,8 @@ to the same chat as the person's own words ("I still want to connect Stripe."). 
 approval card also has `signs: {"card": false, "takes": "none", "words"}`, which the apps already out draw. A request that
 couldn't be read isn't one that ended: that card stays as it was, with Try again.
 It's read with the person's session, so a computer that can't approve hears it too, and only for a card that may have ended:
-one that another request follows in the chat, or one that has waited a day. An ended one is kept for 30 days and not read again.
+one that another request follows in the chat, or one that has waited a day. That one ended is kept for 30 days and not read again;
+each later request in the chat is held against it once, so the button goes when a newer one takes its place.
 
 ### The Start card
 

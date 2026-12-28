@@ -19,9 +19,9 @@ export function needsOf(tafs: ReadonlyArray<ConnectionTaf>, lang: Lang = "en"): 
   return { n: by.size, words: wordsIn(lang).connect_needs_you(by.size, plural(lang, by.size), [...by.values()][0]!) };
 }
 
-/** An app's connections, those signed out first and marked `needs_you`, the rest in the order they came; and the row's line. */
-export function needingFirst<C extends Pick<AppConnection, "taf" | "health">>(connections: ReadonlyArray<C>, lang: Lang = "en"): { connections: Array<C & { needs_you?: true }>; needs?: Needs } {
-  const out = connections.filter((c) => c.health.status === "needs_reconnect");
+/** An app's connections: those signed out whose taf this person manages come first, marked `needs_you`; the rest in the order they came; and the row's line. */
+export function needingFirst<C extends Pick<AppConnection, "taf" | "health">>(connections: ReadonlyArray<C>, manages: (taf: ConnectionTaf) => boolean, lang: Lang = "en"): { connections: Array<C & { needs_you?: true }>; needs?: Needs } {
+  const out = connections.filter((c) => c.health.status === "needs_reconnect" && manages(c.taf));
   const needs = needsOf(out.map((c) => c.taf), lang);
   return { connections: [...out.map((c) => ({ ...c, needs_you: true as const })), ...connections.filter((c) => !out.includes(c))], ...(needs ? { needs } : {}) };
 }
@@ -53,12 +53,13 @@ const byTaf = (a: { taf: ConnectionTaf }, b: { taf: ConnectionTaf }) => a.taf.na
 /**
  * The cloud browser's sites, each once, with the tafs that open it. A taf keeps a sign-in of its own at a site, so its
  * health is said for each taf, and only where a check said something: a site nobody could check says nothing. Sites and
- * tafs that need their person come first, then by name. A taf this person can't see isn't named, nor a site only it opens.
+ * tafs that need this person come first, then by name: one that somebody else manages keeps its health and asks them nothing. A taf this person can't see isn't named, nor a site only it opens.
  */
 export function cloudSites(
   grants: ReadonlyArray<Pick<GrantView, "id" | "provider" | "status" | "request">>,
   health: ReadonlyMap<string, ReadonlyMap<string, Health>>,
   tafOf: (agent: string) => ConnectionTaf | undefined,
+  manages: (taf: ConnectionTaf) => boolean,
   lang: Lang = "en",
 ): CloudSite[] {
   const sites = new Map<string, SiteTaf[]>();
@@ -71,7 +72,7 @@ export function cloudSites(
       sites.set(site, [...(sites.get(site) ?? []), { ...taf, grant: g.id, ...(h && h.state !== "unknown" ? { health: h } : {}) }]);
     }
   }
-  const needy = (t: SiteTaf) => t.health !== undefined && NEEDS.has(t.health.state);
+  const needy = (t: SiteTaf) => t.health !== undefined && NEEDS.has(t.health.state) && manages(t);
   const first = (a: boolean, b: boolean) => Number(b) - Number(a);
   return [...sites].map(([site, all]) => {
     const tafs = all.sort((a, b) => first(needy(a), needy(b)) || byTaf({ taf: a }, { taf: b }));

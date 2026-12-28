@@ -138,7 +138,7 @@ import { activityPage, ActivityError, representationTag, nextForCalled, type Nex
 import { caseView, receiptsExport, recordPage, type RecordTaf, REMOVED_KEPT_MS, removedRecordTafs, removedTafsKey, type RemovedTaf } from "./record.js";
 import { JOB_INSTRUCTIONS_MAX, sitesMismatch } from "./instruction-sites.js";
 import { cloudSites, needingFirst, unfinishedOf } from "./connect-rows.js";
-import { ENDED_KEPT_MS, endedKey, type EndedRequest, endedView, MAY_HAVE_ENDED_MS, requestEnded } from "./request-ended.js";
+import { besideLater, ENDED_KEPT_MS, endedKey, type EndedRequest, endedView, MAY_HAVE_ENDED_MS, requestEnded } from "./request-ended.js";
 import { appCalls, appDisplayName, type GrantView, removalStops, runningTool, setupGrants, setupView, siteSignIn, unusedGrants } from "./taf-setup.js";
 import { knownPurpose, tafPurpose } from "./taf-purpose.js";
 import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
@@ -6327,15 +6327,16 @@ async function endedRequests(event: HTTPEvent, me: KIFFIdentity, components: Thr
   await Promise.all(mayHave.map(async ({ c, grant }) => {
     const key = endedKey(me.tenantID, grant);
     const kept = await deps.coach?.get(key).catch(() => undefined) as EndedRequest | undefined;
-    if (kept) return void out.set(c, kept);
-    const one = await read(grant);
-    if (!one || !requestEnded(one, [])) return;
-    const later = [...new Set(asks.slice(asks.findIndex((a) => a.c === c) + 1).map((a) => a.grant))].filter((id) => id !== grant).slice(-3);
-    const newer = await Promise.all(later.map(read));
-    const e = requestEnded(one, newer.filter((g) => g !== undefined))!;
+    const one = kept ? undefined : await read(grant);
+    const ended = kept ?? (one && requestEnded(one));
+    if (!ended) return;
+    // A newer request may stand since it was kept: each later one is held against it once, and one that wasn't read, at the next read.
+    const later = ended.why === "replaced" ? [] : [...new Set(asks.slice(asks.findIndex((a) => a.c === c) + 1).map((a) => a.grant))]
+      .filter((id) => id !== grant && !ended.looked.includes(id)).slice(-3);
+    const newer = (await Promise.all(later.map(read))).filter((g) => g !== undefined);
+    const e = newer.length ? besideLater(ended, newer) : ended;
     out.set(c, e);
-    // Kept only once every later request was read: which of them took its place decides whether it's offered anew.
-    if (newer.every((g) => g !== undefined)) await deps.coach?.put(key, e, new Date(now.getTime() + ENDED_KEPT_MS)).catch(() => undefined);
+    if (!kept || newer.length) await deps.coach?.put(key, e, new Date(now.getTime() + ENDED_KEPT_MS)).catch(() => undefined);
   }));
   return out;
 }
@@ -21751,13 +21752,15 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
       const w = wordsIn(langOf(event));
       const tafOf = connectionTafs(needs);
       const holderWords = (holder: string | undefined) => holder === undefined ? {} : { holder_words: holder === TAFS_KEEPER ? w.apps_kept_encrypted : w.apps_held_by(holder) };
+      // Only who manages a taf can sign in for it: nobody is told that somebody else's needs them.
+      const manages = (taf: ConnectionTaf) => needs?.tafs.find((t) => t.id === taf.id)?.manage === true;
       // Those that need their person first, how many they are for the row, and the requests nobody finished (connect-rows.ts).
       const connectionRows = (app: Parameters<typeof appConnections>[0], grants: GrantView[], taf: (agent: string) => ConnectionTaf | undefined) => {
         const unfinished = unfinishedOf(app, grants, taf);
-        return { ...needingFirst(appConnections(app, grants, taf).map((c) => ({ ...c, route: { ...c.route, ...holderWords(c.route.holder) } })), langOf(event)),
+        return { ...needingFirst(appConnections(app, grants, taf).map((c) => ({ ...c, route: { ...c.route, ...holderWords(c.route.holder) } })), manages, langOf(event)),
           ...(unfinished.length ? { unfinished } : {}) };
       };
-      const apps = oneRowPerApp(signedOutEntries(page.apps, needs?.grants, tafOf, (agent) => needs?.tafs.find((t) => t.id === tafOf?.(agent)?.id)?.manage === true)).map(({ icon, proved: _proof, ...app }) => ({
+      const apps = oneRowPerApp(signedOutEntries(page.apps, needs?.grants, tafOf, (agent) => { const taf = tafOf?.(agent); return taf !== undefined && manages(taf); })).map(({ icon, proved: _proof, ...app }) => ({
         ...(icon && logos.has(icon) ? { ...app, logo: logos.get(icon)! } : app),
         routes: app.routes.map((r) => ({ ...r, ...holderWords(r.holder) })),
         ...appRow(app, me, uses, langOf(event)), ...needFields(app, needs),
@@ -21768,7 +21771,7 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
       // its hosted browser on every page it's offered on; a search that left it out says nothing either way.
       const cloudOffered = page.browser ? true : (query.get("q") ?? "").trim() ? undefined : false;
       const ways = waysView((await reads())?.grants, langOf(event), cloudOffered);
-      const sites = needs?.grants && tafOf ? cloudSites(needs.grants, health, tafOf, langOf(event)) : [];
+      const sites = needs?.grants && tafOf ? cloudSites(needs.grants, health, tafOf, manages, langOf(event)) : [];
       return { ...listed, apps, ways, ...(saved.length ? { saved_sign_ins: saved } : {}), ...(sites.length ? { cloud_sites: sites, cloud_sign_in: siteSignIn(langOf(event)) } : {}), removed_tafs: removed.removed, ...(removed.unread ? { removed_tafs_unread: true, removed_tafs_note: wordsIn(langOf(event)).connect_removed_unread } : {}) };
     }
     if (parts.length === 4 && method === "POST") {
