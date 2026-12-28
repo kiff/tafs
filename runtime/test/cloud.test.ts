@@ -14051,6 +14051,35 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(again.components.find((c) => c.component.id === "done")?.answer).toMatchObject({ state: "answered", words: "Refunds is set up", by: "tafs cloud", outcome: { taf_id: NEW } });
   });
 
+  it("shows what a taf said before a yes and what it said after it, each with its own work, at every moment of the run", async () => {
+    const w = world();
+    const start = Date.parse("2026-12-28T19:31:37Z");
+    w.now = new Date(start);
+    const run = await w.agents.api.startRun("t_acme", RAE, "Make this week's page now.", { requester: { kind: "member", id: "u_ana" } });
+    const stored = w.agents.runs.find((r) => r.id === run.id)!, list = w.agents.events.get(stored.session)!;
+    list[0]!.time = w.now.toISOString();
+    const push = (s: number, kind: string, body: object) => list.push({ session: stored.session, run: run.id, seq: list.length + 1, time: new Date(start + s * 1000).toISOString(), kind, body } as SessionEvent);
+    const said = async (status: string) => {
+      Object.assign(stored, { status });
+      const r = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" });
+      return (r.body.messages as Array<{ from: string; text: string; work?: { ms: number; steps: unknown[] } }>).filter((m) => m.from === "taf").map((m) => [m.text, m.work?.ms, m.work?.steps.length]);
+    };
+    const asked = ["It waits for your yes.", 5000, 1], look = { tool: "list_notebooks_k3f9" };
+    push(3, "tool_call", { ...look, call_id: "c1", input: {} });
+    push(3, "called", { ...look, outcome: "held by KIFF for the owner" });
+    push(5, "agent_message", { text: "It waits for your yes." });
+    list.splice(3, 0, { ...list[2]!, kind: "usage", body: { cost_micro_usd: 1, timing: { ms: 900, waited: [look] } } } as SessionEvent);
+    expect(await said("PAUSED")).toEqual([asked]);
+    push(77, "called", { ...look, outcome: "approved by the owner, done" });
+    expect(await said("RUNNING")).toEqual([asked]);
+    push(80, "usage", { cost_micro_usd: 1, timing: { ms: 3000, resumed: true, waited: [look] } });
+    push(80, "agent_message", { text: "It isn't there yet." });
+    for (const status of ["RUNNING", "COMPLETED"]) expect(await said(status), status).toEqual([asked, ["It isn't there yet.", 3000, 1]]);
+    // Its calls' own events go as the run ends.
+    list.splice(1, 1);
+    expect(await said("COMPLETED")).toEqual([asked, ["It isn't there yet.", 3000, 1]]);
+  });
+
   // What the desktops' Coach conversation reads: Coach in GET /v1/setup, its chats, and one chat with a
   // message that has work, one refused, the owner's words answering a card, the three card kinds, and Coach's lines.
   it("keeps Coach's setup, its chats and one chat as contracts, for the desktops' Coach conversation", async () => {
