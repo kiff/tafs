@@ -1292,6 +1292,25 @@ describe("Coach's tools (kiff/tafs#206)", () => {
     expect(await marked()).toEqual([live + 3]);
   });
 
+  // Something new to sign, then hours put back to what runs: the first still waits in the taf's Versions, and Coach says so.
+  it("a change put back to what runs doesn't end one that still has to be signed, and Coach is told where that one waits", async () => {
+    const w = world(), key = `${T}|${RAE}`, on = async (day: string) => (await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "weekly", days: [day], at: "09:00" }] })).json;
+    const live = (await on("mon")).version as number;
+    const held = () => w.tafs.held.get(`${T}#${RAE}`)!;
+    w.agents.versions.set(key, w.agents.versions.get(key)!.map((v) => ({ ...v, live: v.n === live })));
+    w.tafs.held.set(`${T}#${RAE}`, { ...held(), knobApplied: live });
+    const signs = (await on("tue")).version as number;
+    w.agents.versions.get(key)!.find((v) => v.n === signs)!.draft = "drf_9";
+    const back = await on("mon");
+    expect(back).not.toHaveProperty("version");
+    expect(back.next).toContain("runs so already. Say so, show no card");
+    expect(back.next).toContain(`Version ${signs} isn't over: it brings something new to sign, so it waits in the Versions of Refunds`);
+    expect(back.next).not.toContain("nothing of it was installed");
+    // Turned down, it waits no more.
+    w.tafs.held.set(`${T}#${RAE}`, { ...held(), withdrawn: [signs] });
+    expect((await w.tool("version_install", { taf: RAE, n: signs + 1 })).json.next).not.toContain("isn't over");
+  });
+
   it("says when it can't tell yet whether a change waits: what runs wasn't read, or another version is being installed", async () => {
     const w = world(), key = `${T}|${RAE}`, on = async (day: string) => (await w.tool("taf_dial", { taf: RAE, wakes: [{ kind: "schedule", form: "weekly", days: [day], at: "09:00" }] })).json;
     const live = (await on("mon")).version as number;

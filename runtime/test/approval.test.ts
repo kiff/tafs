@@ -9512,6 +9512,39 @@ describe("a request that Coach changed: the older card ends, and only the newer 
     expect(heard(given, "a1").join()).not.toContain("a newer approval card");
   });
 
+  /** One draft that makes two connections, a card for each in one turn; then Coach goes on with `later`, in a turn of its own. */
+  const twoCards = async (s: Services, ...later: Array<Record<string, unknown>>) => {
+    const w = await world(s, { draft: "drf_1" });
+    w.agents.ask(w.stored, { type: "approval", id: "b1", grant: "g_2", draft: "drf_1" });
+    const next = await w.agents.api.startRun("t_acme", COACH, "Only 50 a day", { requester: { kind: "member", id: "u_ana" }, session: w.stored.session } as never);
+    for (const card of later) w.agents.ask(w.agents.runs.find((r) => r.id === next.id)!, { type: "approval", ...card });
+    return w;
+  };
+  const CHANGE = { id: "a2", grant: "g_2", draft: "drf_2" };
+
+  it("a change ends each card of a draft that makes two connections, and not the last one alone", async () => {
+    const s = waits();
+    const w = await twoCards(s, CHANGE);
+    for (const id of ["a1", "b1"]) expect((await drawn(w, id))?.answer, id).toMatchObject({ answer: "asked again", words: "A newer card replaced this one." });
+    expect((await drawn(w, "a2"))?.answer).toBeUndefined();
+    expect(s.drafts.drf_1!.status).toBe("discarded");
+  });
+
+  it("a yes to the first of two cards signs nothing once Coach changed them, before the chat is read again too", async () => {
+    const s = waits();
+    const r = await (await twoCards(s, CHANGE)).call("POST", ASK, YES);
+    expect([r.status, r.body.code]).toEqual([409, "card_replaced"]);
+    expect(s.drafts.drf_1!.status).toBe("discarded");
+  });
+
+  it("a draft shown again beside another one, in one turn, is no change: its last card goes on waiting", async () => {
+    const s = waits();
+    const w = await twoCards(s, { id: "a3", grant: "g_1", draft: "drf_1" }, CHANGE);
+    expect((await drawn(w, "a1"))?.answer).toMatchObject({ answer: "asked again" });
+    for (const id of ["a3", "a2"]) expect((await drawn(w, id))?.answer, id).toBeUndefined();
+    expect(s.drafts.drf_1!.status).toBe("draft");
+  });
+
   it("Coach hears once that the older card is over, for a draft shown again and for one that it changed", async () => {
     const same = await again(waits()), other = await again(waits(), { grant: "g_2", draft: "drf_2" });
     for (const [w, what] of [[same, "the same draft"], [other, "a changed one"]] as const) {
