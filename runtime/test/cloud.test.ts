@@ -6402,9 +6402,10 @@ describe("improving a taf (kiff/tafs#107)", () => {
   it("keeps each of a call's fields, a tool's name and a Card's line to one line of the opening", () => {
     const two = "one\ntwo";
     const c: ActivityCall = { actor_id: "desk", action_name: two, outcome: two, created_at: two, tool_outcome: { status: two, message: two } };
-    const card = { ...listed[0]!, title: two, lines: [two, two], grants: [{ action: two, title: two }] };
+    const card = { ...listed[0]!, title: two, lines: [two, two], grants: [{ action: two, title: two }, { action: two }] };
     const text = improveContext({ id: "taf-1", name: two, job: two, kiffAgent: "desk" }, [c, { ...c, title: two }], "Hi.", heldCards([card], "desk"));
     expect(text).toContain("one two");
+    expect(text).toContain("one two (one two), one two.");
     expect(text.split("\n").filter((l) => l.startsWith("two"))).toEqual([]);
   });
 
