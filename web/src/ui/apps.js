@@ -18,7 +18,7 @@ export function appsView({ w, page, note, loading, query, hasTafs = true, onSear
   if (note) parts.push(h("p", { role: "alert" }, note), h("button", { onclick: onRetry }, w("common.try_again")));
   if (!page) {
     if (loading) parts.push(h("p", { class: "soft" }, w("common.loading")));
-    return h("main", { class: "apps" }, parts);
+    return h("main", { class: "apps wide" }, parts);
   }
   // A row: the app's name and what it is, how it connects, whose it is, where it stands (with who uses it), and its end:
   // the tick for a connected app, else Coach's button; an app set up first says tafs cloud's line and has no button.
@@ -51,5 +51,5 @@ export function appsView({ w, page, note, loading, query, hasTafs = true, onSear
   // Only when Coach can connect an app that isn't listed, as the iPad's: its own card, the button in amber.
   if (page.byKey) parts.push(h("div", { class: "panel apps-not-listed" }, h("button", { class: "quiet amber", id: "not-listed", onclick: () => onAsk(null) }, w("connect.apps.not_listed"))),
     h("p", { class: "soft" }, w("connect.apps.not_listed_why")));
-  return h("main", { class: "apps" }, parts);
+  return h("main", { class: "apps wide" }, parts);
 }

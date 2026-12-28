@@ -82,8 +82,8 @@ export function needsYouView({ w, list, home, tafs, note, now = Date.now(), devi
   const top = h("header", { class: "top" }, h("h1", { class: "display s34" }, w("needs_you.title")),
     // A browser with no phone to ask can be added with one, as a view-only Mac is ("Add this Mac").
     !asksPhone && onPair ? h("button", { class: "quiet", id: "pair", onclick: onPair }, w("pair.title", { device })) : null);
-  if (!list) return h("main", {}, top, h("p", { class: "soft" }, w("common.loading")));
-  if (list.unreadable) return h("main", {}, top, h("p", { role: "alert" }, w("common.could_not_read_why", { what: w("needs_you.title"), why: list.why ?? "" })));
+  if (!list) return h("main", { class: "wide" }, top, h("p", { class: "soft" }, w("common.loading")));
+  if (list.unreadable) return h("main", { class: "wide" }, top, h("p", { role: "alert" }, w("common.could_not_read_why", { what: w("needs_you.title"), why: list.why ?? "" })));
   const parts = [top];
   if (note) parts.push(h("p", { class: "no", role: "alert" }, note));
   // Home's parts first, as the Mac lists them before held calls.
@@ -97,7 +97,7 @@ export function needsYouView({ w, list, home, tafs, note, now = Date.now(), devi
     if (unread) parts.push(unread);
     else parts.push(nothingWaitingArt(), h("section", { class: "panel-ipad", id: "nothing-waiting" },
       h("p", { class: "strong" }, w("needs_you.nothing_waiting")), h("p", { class: "soft" }, w("needs_you.empty_hint_here"))));
-    return h("main", { class: "needs-you-screen" }, parts);
+    return h("main", { class: "needs-you-screen wide" }, parts);
   }
   for (const hold of list.holds) {
     const taf = tafs.find((t) => t.agent && t.agent === hold.agent);
@@ -122,7 +122,7 @@ export function needsYouView({ w, list, home, tafs, note, now = Date.now(), devi
       !refusable(hold) ? null : h("button", { class: "refuse", onclick: () => onRefuse(hold) }, w("needs_you.refuse"))));
   }
   if (unread) parts.push(unread);
-  return h("main", { class: "needs-you-screen" }, parts);
+  return h("main", { class: "needs-you-screen wide" }, parts);
 }
 
 /** Refuse asks first, as every app does before the device key signs: the hold's name, Refuse and Cancel. */
