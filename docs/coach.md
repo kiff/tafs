@@ -891,6 +891,8 @@ can't be read ends nothing: the next read looks again.
 **A draft that Coach shows again is asked by its last card** (`shownAgain`). The card before it ends the same way, and the draft stays, since
 the newer card asks for it. Two connections of one draft are two approvals, and neither ends the other. For both, Coach hears once that the
 older card is over and that nothing is to be shown again (`REPLACED_ANSWER`), so its run doesn't wait on for it.
+A read of the chat ends no card whose yes its person is giving on another device at that moment: it ends once that yes is settled,
+or its time is up (`approvalUnderWay`).
 
 ## Connections
 
