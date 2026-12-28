@@ -8486,6 +8486,108 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
 // know is closed ("unknown is closed"), and only "It only reads" opens it, which KIFF offers where it puts kind_floor
 // read. A re-ask whose every read is closed with no such offer opens nothing, whatever the owner taps: the chat's read
 // answers it to Coach before Approve exists, from KIFF's own view of that Card, and the owner reads why.
+// 28 Dec: a computer asked for a connection, its person approved it on the phone from the list of what needs them, and no
+// device reported it to the chat: the card read "is connected" and Coach went on waiting.
+describe("a connection approved elsewhere is told to Coach as the chat is read, as its report would have told it", () => {
+  const CHAT = `/v1/tafs/${COACH}/conversation`;
+  const later = (s: number) => new Date(NOW.getTime() + s * 1000);
+  const yes = (over: Record<string, unknown> = {}, seconds = 60) => grant({ status: "connected", approval: { approved_at: later(seconds).toISOString() }, ...over });
+  const cards = [{ domain: "gateway", grants: [{ action: "refund" }] }];
+  type Read = { body: Record<string, unknown> };
+  const a1 = (r: Read) =>
+    (r.body.components as Array<{ component: { id?: string; signs?: unknown }; answer?: { state: string; words: string; answer?: string } }>).find((c) => c.component.id === "a1");
+  /** A chat whose card was shown at NOW, read two minutes later, with whatever planque and KIFF hold by then. */
+  const waiting = async (over: Partial<Services>, card: Record<string, unknown> = {}) => {
+    const s = services();
+    Object.assign(s, over);
+    const w = await world(s, card);
+    w.at(later(120));
+    return { ...w, s };
+  };
+
+  it("connected since the card was shown, and no report: Coach hears approved once, and the card is drawn answered", async () => {
+    const w = await waiting({ grants: [yes()] });
+    const read = await w.call("GET", CHAT, undefined);
+    expect(w.told()?.answer).toBe("approved");
+    expect(a1(read)?.answer).toMatchObject({ state: "answered", answer: "approved" });
+    const first = w.told();
+    const again = await w.call("GET", CHAT, undefined);
+    expect(a1(again)?.answer).toMatchObject({ state: "answered", answer: "approved" });
+    expect(w.told()).toBe(first);
+  });
+
+  it("signed in with no tools given yet: Coach hears that, and never approved", async () => {
+    const w = await waiting({ grants: [yes({ status: "listed" })] });
+    await w.call("GET", CHAT, undefined);
+    expect(w.told()?.answer).toMatch(/^failed: Stripe is signed in; /);
+  });
+
+  it("its Card still waits: Coach hears that it's connected and its Card is next, never approved", async () => {
+    const w = await waiting({ grants: [yes()], drafts: { drf_1: { status: "draft", version: "v3", agent_id: "refunds-x", cards } } }, { draft: "drf_1" });
+    await w.call("GET", CHAT, undefined);
+    expect(w.told()?.answer).toBe("failed: Stripe is connected; its Card is next: show the approval again for its Card alone");
+  });
+
+  it("its Card still waits seconds after the yes: the same tap may be signing it, so nothing is said yet", async () => {
+    const w = await waiting({ grants: [yes({}, 115)], drafts: { drf_1: { status: "draft", version: "v3", agent_id: "refunds-x", cards } } }, { draft: "drf_1" });
+    await w.call("GET", CHAT, undefined);
+    expect(w.told()).toBeUndefined();
+  });
+
+  it("its Card issued too: Coach hears approved", async () => {
+    const w = await waiting({ grants: [yes()], drafts: { drf_1: { status: "confirmed", version: "v3", agent_id: "refunds-x", cards } } }, { draft: "drf_1" });
+    await w.call("GET", CHAT, undefined);
+    expect(w.told()?.answer).toBe("approved");
+  });
+
+  it("its Card not read: nothing is said, and the next read asks again", async () => {
+    const w = await waiting({ grants: [yes()], drafts: {} }, { draft: "drf_1" });
+    await w.call("GET", CHAT, undefined);
+    expect(w.told()).toBeUndefined();
+  });
+
+  // Tools asked for on a connection that was there, and declined: planque leaves it connected with what it had.
+  for (const [name, g] of [
+    ["connected before the card was shown, as a declined addition leaves it", yes({}, -600)],
+    ["connected with no word of when it was approved", grant({ status: "connected" })],
+    ["tools asked for and still waiting", yes({ status: "pending" })],
+    ["its tools still being registered", yes({ status: "connecting" })],
+    ["Setup's reads asked again and still waiting", yes({ setup_reads_ask: { tools: ["get_charge"], digest: "sha256:reask-1" } })],
+  ] as const) {
+    it(`${name}: Coach is told nothing`, async () => {
+      const w = await waiting({ grants: [g], setupReadsView: { id: "setup-reads-g_1", grants: [{ action: "get_charge", gate: "open", tool_class: "read" }] } });
+      const read = await w.call("GET", CHAT, undefined);
+      expect(a1(read)).toBeDefined();
+      expect(w.told()).toBeUndefined();
+    });
+  }
+
+  it("a read with no proof of the device's, or by someone who can't manage Cards: Coach is told nothing", async () => {
+    const w = await waiting({ grants: [yes()] });
+    await w.call("GET", CHAT, undefined, { "planque-device-signature": "" });
+    expect(w.told()).toBeUndefined();
+    w.agents.access.set("u_ana", { cards_manage: false });
+    await w.call("GET", CHAT, undefined);
+    expect(w.told()).toBeUndefined();
+  });
+
+  it("the report that comes after the read hears the same, and Coach isn't told twice", async () => {
+    const s = services();
+    const w = await world(s);
+    const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
+    expect(r.body.outcome).toBe("sign");
+    s.grants = [yes()];
+    w.at(later(120));
+    await w.call("GET", CHAT, undefined);
+    const first = w.told();
+    expect(first?.answer).toBe("approved");
+    const late = await w.call("POST", `${ASK}/${(r.body.ask as { id: string }).id}`, { result: "connected" }, { "kiff-device-signature": "t=2026-10-16T12:02:00Z,v1=sig" });
+    expect(late.body).toMatchObject({ outcome: "answered", answer: "approved" });
+    expect(w.told()).toBe(first);
+    expect(JSON.stringify([...w.agents.runs])).not.toContain("settled after their message");
+  });
+});
+
 describe("a re-ask of Setup's reads that opens nothing is answered as the chat is read", () => {
   const CHAT = `/v1/tafs/${COACH}/conversation`;
   const reask = (tools = ["stripe_api_details"]) => grant({ status: "connected", setup_reads_ask: { tools, digest: "sha256:reask-1" } });
