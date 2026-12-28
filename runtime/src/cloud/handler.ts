@@ -6489,8 +6489,8 @@ async function changedSince(event: HTTPEvent, me: KIFFIdentity, card: AskedFor, 
 async function endChanged(event: HTTPEvent, me: KIFFIdentity, card: AskedFor, since: AskedFor[], deps: Deps, read: ReadOnce): Promise<"changed" | "stands" | "over" | undefined> {
   const [older, ...newer] = await Promise.all([card, ...since].map(async (a) => ({ a, read: await read(a.draft) })));
   if (!older?.read) return undefined;
-  // Approved, or kept by KIFF no more: nothing is left to end.
-  if (!older.read.draft || issued(older.read.draft.status)) return "over";
+  // Kept by KIFF no more: nothing is left to end. One that has its yes is left as it is by the withdrawal itself.
+  if (!older.read.draft) return "over";
   const grants = (x: { a: AskedFor; read?: { draft?: DraftRead } | undefined }) => [x.a.grant, ...(x.read?.draft?.job?.connects.map((c) => c.grant) ?? [])].filter(Boolean);
   const own = grants(older), agent = older.read.draft.agent;
   if (!newer.some((n) => n.read && (grants(n).some((g) => own.includes(g)) || (agent && n.read.draft?.agent === agent)))) {
