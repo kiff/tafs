@@ -101,13 +101,13 @@ esac
 
   it("takes a switch that's on for a list of accounts as off for everybody, and says so", () => {
     const listed = { TAFS_CHAT_STATE_LINES: "on", TAFS_CHAT_STATE_LINES_TENANTS: "one-tenant" };
-    expect(run("", "server", listed, {})).toContain("TAFS_CHAT_STATE_LINES is on here for a list of accounts alone");
+    expect(run("", "tafs-cloud", listed, {})).toContain("TAFS_CHAT_STATE_LINES is on here for a list of accounts alone");
     // Off for people there, so a server without it is alike, and one with it on for everybody isn't.
-    expect(run("test", "server-test", {}, {}).match(/alike beside production/g)).toHaveLength(2);
-    const out = run("test", "server-test", { TAFS_CHAT_STATE_LINES: "on" }, {});
+    expect(run("test", "tafs-cloud-test", {}, {}).match(/alike beside production/g)).toHaveLength(2);
+    const out = run("test", "tafs-cloud-test", { TAFS_CHAT_STATE_LINES: "on" }, {});
     expect(out).toContain("TAFS_CHAT_STATE_LINES: missing there, beside production");
     expect(out).not.toMatch(/for a list|one-tenant/);
-    expect(run("", "server", listed, {})).toContain("TAFS_CHAT_STATE_LINES: missing here, beside test");
+    expect(run("", "tafs-cloud", listed, {})).toContain("TAFS_CHAT_STATE_LINES: missing here, beside test");
   });
 
   it("is read by a run of infra/aws.sh once both functions have what it wrote", () => {
