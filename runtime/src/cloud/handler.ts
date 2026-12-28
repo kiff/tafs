@@ -145,7 +145,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { appsSaid, appsWaitKey, ANSWER_MAX, REPLACED_ANSWER, replacedAnswer, PHONE_ONLY, saidNoAnswer, toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, type CardTime, cardTimeOf, firstRunUndrawn, sameTime, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, connectedOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished, draftUnfinished, draftWhole, type FinishedDraft, notTheirsToApprove, unfinishedInTime } from "./approval.js";
+import { ANSWER_MAX, REPLACED_ANSWER, replacedAnswer, PHONE_ONLY, saidNoAnswer, toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, type CardTime, cardTimeOf, firstRunUndrawn, sameTime, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, connectedOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished, draftUnfinished, draftWhole, type FinishedDraft, notTheirsToApprove, unfinishedInTime } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -3198,8 +3198,7 @@ const SETUP_NAMES = 10;
  */
 async function setupNames(me: KIFFIdentity, name: string, draftID: string, deps: Deps): Promise<string[]> {
   const held = await deps.claims.get(me.tenantID, draftID);
-  // Its key may be claimed before its taf is named (connectAtYes): that start hasn't named it.
-  if (held?.name) return [held.name];
+  if (held) return [held.name];
   const used = new Set((await deps.tafs.list(me.tenantID)).filter((t) => t.job !== SETUP_JOB).map((t) => t.name));
   const out: string[] = [];
   for (let n = 1; n < 100 && out.length < SETUP_NAMES; n++) {
@@ -3934,16 +3933,12 @@ async function startSetup(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promi
  * A taf's key from a draft Setup submitted (kiff/agents#94): kiff/agents claims it into
  * the taf's key reference, so it never reaches tafs cloud, the phone or the model. A
  * retry resumes with the same taf id, which kiff/agents answers the same.
- *
- * Every way of making a taf from a setup ends here, so none is made while an app that its yes names waits: `connect` where the
- * caller knows of one, or what's kept while one waits (appsWaitKey). `name` is empty where the key is claimed before its taf is named.
  */
-async function setupDraftKey(me: Pick<KIFFIdentity, "tenantID">, name: string, draftID: string, tafID: string,
+async function setupDraftKey(me: KIFFIdentity, name: string, draftID: string, tafID: string,
   deps: Deps, connect?: boolean): Promise<{ agentID: string; tafID: string; waits: boolean }> {
-  connect ||= !!await deps.coach?.get(appsWaitKey(me.tenantID, draftID));
   const held = await deps.claims.get(me.tenantID, draftID);
   if (held) {
-    if (held.name && name && held.name !== name) throw new HTTPError(409, `this draft is starting the taf ${held.name}; start it with that name`);
+    if (held.name !== name) throw new HTTPError(409, `this draft is starting the taf ${held.name}; start it with that name`);
     tafID = held.tafID;
   } else {
     // On record before the claim: kiff/agents claims a draft into one key
@@ -3967,7 +3962,7 @@ async function setupDraftKey(me: Pick<KIFFIdentity, "tenantID">, name: string, d
   const agentID = claimed.agent_id;
   if (!agentID) throw new HTTPError(502, "kiff/agents claimed the key but named no agent");
   // The taf id is already on record, so losing this write only loses the agent id there.
-  await deps.claims.put(me.tenantID, draftID, { secret: "", name: name || held?.name || "", agentID, tafID }).catch(() => undefined);
+  await deps.claims.put(me.tenantID, draftID, { secret: "", name, agentID, tafID }).catch(() => undefined);
   if (connect) allConnected(claimed);
   return { agentID, tafID, waits: claimed.waits_for_start === true };
 }
@@ -3978,13 +3973,13 @@ async function setupDraftKey(me: Pick<KIFFIdentity, "tenantID">, name: string, d
  * changes nothing. Any other is asked for again with the next word of the same yes (`apps_not_connected`).
  */
 function allConnected(claimed: TafDraftClaim): void {
-  const apps = claimed.connections ?? [], quoted = (names: string[]) => names.map((a) => `"${a}"`).join(", ");
-  const changed = apps.filter((a) => a.status === "changed").map((a) => a.app);
-  if (changed.length) throw new HTTPError(409, `${quoted(changed)} isn't as its card said any more`, { code: "apps_changed", apps: changed });
+  const apps = claimed.connections ?? [], named = (status: string) => apps.filter((a) => a.status === status).map((a) => `"${a.app}"`).join(", ");
+  const changed = named("changed");
+  if (changed) throw new HTTPError(409, `${changed} isn't as its card said any more`, { code: "apps_changed" });
   if (claimed.connect === "refused" || claimed.connect === "none") throw new HTTPError(409, "its yes doesn't connect the apps its card named", { code: "apps_changed" });
   if (claimed.connect === "answered" && apps.length && apps.every((a) => a.status === "connected")) return;
-  const missing = apps.filter((a) => a.status !== "connected").map((a) => a.app);
-  throw new HTTPError(503, `${quoted(missing) || "its apps"} couldn't be connected`, { code: "apps_not_connected", apps: missing });
+  const missing = apps.filter((a) => a.status !== "connected").map((a) => `"${a.app}"`).join(", ");
+  throw new HTTPError(503, `${missing || "its apps"} couldn't be connected`, { code: "apps_not_connected" });
 }
 
 /** A taf's id on kiff/agents. */
@@ -6209,10 +6204,8 @@ async function approvedWith(tenant: string, draft: string, deps: Deps): Promise<
  * drew has none here, and nothing is made by it. What the card says is kiff/agents' own record of the chat, and isn't copied.
  */
 const approvedCardKey = (tenant: string, draft: string, version: string) => `${tenant}#approved-card#${draft}#${version}`;
-/** What Coach reads of a yes whose app couldn't be connected in its first hour: which one, for its person. */
-const spentUnconnected = (run: string, err: HTTPError) => sentBack(run, "apps_not_connected", `${err.message} for an hour after the yes, so that yes is spent. Tell your person so`);
 /**
- * `connects`: that version of its draft names apps, so its yes connects them too, whether or not the card names one. `makes`: what
+ * `connects`: the card holds its taf whole and that version of its draft names apps, so its yes connects them too. `makes`: what
  * a yes to a card that holds its taf sets up (whatItMakes).
  */
 interface CardAt { session: string; run: string; seq: number; component: string; connects?: true; makes?: string }
@@ -6370,13 +6363,13 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
       const asked = drafts.get(str(card.draft))?.draft;
       if (asked?.status === "draft" && asked.version) {
         const place = approvedCardKey(me.tenantID, str(card.draft), asked.version), until = new Date(nowOf(deps).getTime() + APPROVED_DRAFT_KEPT_MS), whole = makes.get(c);
-        const at: CardAt = { session: c.session, run: c.run, seq: c.seq, component: card.id, ...(whole ? { makes: whole } : {}), ...(asked.job?.connects.length ? { connects: true as const } : {}) };
+        const at: CardAt = { session: c.session, run: c.run, seq: c.seq, component: card.id, ...(whole ? { makes: whole } : {}), ...(whole && asked.job?.connects.length ? { connects: true as const } : {}) };
         try {
           if (!(await deps.coach.putAt(place, at, until, 0))) {
             const kept = await deps.coach.get(place) as CardAt | undefined;
             // Two cards over one draft may be drawn in one read: its yes is the one's that stands there, and the other goes back (cardFault).
             if (anothersCard(kept, whole)) delete card.signs;
-            else if (!kept || kept.session !== at.session || kept.run !== at.run || kept.seq !== at.seq || kept.connects !== at.connects) await deps.coach.put(place, at, until);
+            else if (!kept || kept.session !== at.session || kept.run !== at.run || kept.seq !== at.seq) await deps.coach.put(place, at, until);
           }
         } catch (err) {
           console.error("approval card's place not kept:", errorKind(err));
@@ -19850,7 +19843,6 @@ async function handOver(tenant: string, agent: string, run: string, deps: Deps, 
         // owner and can hand over again, never a wait that only an app's read or a week ends.
         if (giveUp) {
           console.log(JSON.stringify({ event: "handover_gave_up", run: r.id, card: card.id }));
-          if (err instanceof HTTPError && err.extra?.code === "apps_not_connected") return spentUnconnected(r.id, err);
           return { failed: wordsIn(await languageKept(tenant, deps)).handover_not_finished };
         }
       }
@@ -20499,55 +20491,23 @@ async function finishApproved(tenant: string, draft: string, approved: ApprovedD
   if (holdsTaf(shown)) return makeApproved(tenant, coach.id, r, at, shown, draft, approved, events, tafs, deps, !!waits);
   const toldKey = jobKeys.told(tenant, at.session, `${at.component}#${at.run}#${at.seq}`);
   if (await deps.coach.get(toldKey)) return "already";
-  // No app of its person's need be open, nor be the one that asked: what the yes names is connected here, before anybody hears
-  // that it's approved, and until it is no taf is made of it.
-  // A taf that's made already has its key: a change of it is connected as its chat is read (connectOnRead), and said there.
-  if (at.connects && tafs.some((t) => t.kiffAgent === approved.agent)) return "theirs";
-  const unconnected = at.connects ? await connectAtYes(tenant, draft, approved, r.id, deps) : undefined;
   if (!waits) return "already";
-  // A card for one connection alone is finished by whoever connects it.
-  if (!at.connects && (waits.input as { grant?: unknown }).grant) return "theirs";
+  const card = waits.input as { grant?: unknown };
+  // One that connects its apps is finished by whoever connects them (connectOnRead).
+  if (card.grant) return "theirs";
   // kiff/agents takes an answer from the person who asked alone: another manager's yes is never said as theirs.
   if (!r.requester || r.requester.id !== approved.by) return "theirs";
   await keepAsDrawn(tenant, coach.id, at.component, draft, deps);
   const now = nowOf(deps);
   // Kept before Coach is told, as a read that connects does, so an app's own report of this yes isn't said to it twice.
-  const told: PrecheckTold = { ...(unconnected ?? { answer: "approved" }), at: now.toISOString() };
-  await deps.coach.put(toldKey, told, new Date(now.getTime() + PRECHECK_KEPT_MS));
-  try { await deps.agents.answerCard(tenant, coach.id, r.id, at.component, told.answer, r.requester); } catch (err) {
+  await deps.coach.put(toldKey, { answer: "approved", at: now.toISOString() } satisfies PrecheckTold, new Date(now.getTime() + PRECHECK_KEPT_MS));
+  try { await deps.agents.answerCard(tenant, coach.id, r.id, at.component, "approved", r.requester); } catch (err) {
     if (err instanceof AgentsError && err.status === 409) return "already";
     await deps.coach.remove(toldKey).catch(() => undefined);
     throw err;
   }
-  await keepApprovalNote(deps, tenant, at.session, at.component, told.answer, told.note);
   await tellOwnChange(tenant, r.requester.id, coach.id, deps);
   return "told";
-}
-
-/**
- * Connects what a yes names, with the key of the taf it's for: claimed now, into the place that taf will name. Nothing comes
- * back once every app is in. One that can't be reached throws, and KIFF tells the yes again each minute; past the yes's first
- * hour, or where the app isn't as its card said, what comes back is the card's answer, with the app's name for its person.
- */
-async function connectAtYes(tenant: string, draft: string, approved: ApprovedDraft, run: string, deps: Deps): Promise<{ answer: string; note?: string } | undefined> {
-  const store = deps.coach!, now = nowOf(deps);
-  await store.put(appsWaitKey(tenant, draft), { at: now.toISOString() }, new Date(now.getTime() + APPROVED_DRAFT_KEPT_MS));
-  // Claimed, it's in no list of what's being set up any more: its name stays there by this.
-  const named = (await deps.agents.unclaimedDrafts(tenant)).find((d) => d.draft_id === draft);
-  if (named) await keepUnmade(tenant, approved.agent, named.name, deps);
-  try {
-    // Its id comes from the draft: a yes that's told twice at once claims the key into one place, and not one of them into another.
-    await setupDraftKey({ tenantID: tenant }, "", draft, `taf-${createHash("sha256").update(`${tenant}#${draft}`).digest("hex").slice(0, 20)}`, deps, true);
-  } catch (err) {
-    const code = err instanceof HTTPError ? err.extra?.code : undefined;
-    const spent = code === "apps_not_connected" && now.getTime() - Date.parse(approved.at ?? "") >= HANDOVER_FIRST_HOUR_MS;
-    if (code !== "apps_changed" && !spent) throw err;
-    const lang = await languageKept(tenant, deps), w = wordsIn(lang), why = err as HTTPError, apps = Array.isArray(why.extra?.apps) ? why.extra.apps as string[] : [];
-    const { failed } = askedAgain(spent ? spentUnconnected(run, why) : sentBack(run, "apps_changed", why.message)) as { failed: string };
-    return { answer: answerWithin(`failed: ${failed}`), ...(apps.length ? { note: appsSaid(spent ? w.approval_app_not_yet : w.approval_app_changed, apps, lang) } : {}) };
-  }
-  await store.remove(appsWaitKey(tenant, draft));
-  return undefined;
 }
 
 /** An approval card that holds its new taf whole: everything a result's `taf` says, but for what the approval says itself (its draft, its hour, its hand-off). */
@@ -20651,7 +20611,7 @@ async function makeApproved(tenant: string, coach: string, r: Run, at: CardAt, c
         // KIFF tells the yes again each minute, which connects an app that was down for a moment. Past its first hour the next
         // failing try is its last, as a hand-over's is: its person is told which app, and asked again.
         if (!(err instanceof HTTPError && err.extra?.code === "apps_not_connected" && now.getTime() - Date.parse(approved.at ?? "") >= HANDOVER_FIRST_HOUR_MS)) throw err;
-        return spentUnconnected(r.id, err);
+        return sentBack(r.id, "apps_not_connected", `${err.message} for an hour after the yes, so that yes is spent. Tell your person so`);
       }));
     // kiff/agents refuses a longer reason than an answer may be, and then nobody would hear of this yes.
     const outcome: ResultOutcome = "failed" in came ? { failed: [...came.failed].slice(0, ANSWER_MAX).join(""), ...colleague } : "taf_id" in came ? { ...came, ...colleague } : came;
