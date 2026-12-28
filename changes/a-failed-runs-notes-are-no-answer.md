@@ -1,0 +1,1 @@
+- **When a taf's work breaks off, its notes no longer stand as its answer.** A taf that stopped on an error in the middle of a long list left its last working note in the chat, where it read like the result. Now the chat says that it stopped, and why, and nothing else stands there as its answer (tafs cloud, for every app; [docs/chat.md](../docs/chat.md)).

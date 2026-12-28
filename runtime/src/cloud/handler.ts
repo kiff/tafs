@@ -15083,7 +15083,8 @@ export function heldLine(text: string): boolean {
  * and kiff/agents records it as the turn's text. Only a run's final words reach the chat: a note is never a
  * message, whatever follows its calls (the run writing again, a card, the owner's answer to one, a pause), so a
  * retry or a self-correction before a card never reaches the person. One exception: a run that ends with no
- * words after its tools keeps its last note as its message, and never an earlier one.
+ * words after its tools keeps its last note as its message, and never an earlier one. A run that ended in an error
+ * keeps none: its note breaks off in the middle of the work, and `failed` says that there's no answer, and why.
  * The live stream does the same (relay).
  *
  * A call is its `tool_call` while the run goes, and its `called` line once it ended: kiff/agents keeps a run's
@@ -15112,6 +15113,12 @@ export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; k
       const id = pending.get(e.run);
       if (id) called.set(e.run, [...(called.get(e.run) ?? []), id]);
       pending.delete(e.run);
+      continue;
+    }
+    if (e.kind === "error") {
+      // The model never answered, so what its calls followed were notes, and no answer: the run's failure says the rest.
+      for (const id of called.get(e.run) ?? []) out.add(id);
+      called.delete(e.run);
       continue;
     }
     if (e.kind !== "agent_message" && e.kind !== "report" && e.kind !== "owner_message" && e.kind !== "component" && e.kind !== "answered") continue;
@@ -15631,7 +15638,10 @@ async function* relay(run: AsyncGenerator<RunStreamEvent>, first: IteratorResult
     const d = (e.data ?? {}) as Record<string, unknown>;
     const as = (): string => (out(e) ?? "") + (line(e) ?? "");
     if (!at || (e.event !== "delta" && e.event !== "end")) return as();
-    if (e.event === "end") return release() + as();
+    if (e.event === "end") {
+      if (d.status === "ERROR") stash = []; // it broke off after its calls, so its note is no answer
+      return release() + as();
+    }
     if (d.kind === "text" && typeof d.text === "string") {
       stash = []; // the run wrote again after its tools: what it kept were lines
       if (!holding) return as();
