@@ -15454,8 +15454,11 @@ export function heldLine(text: string): boolean {
  * after its end leaves its notes out too (24 Nov: "Follow the English link first." reached the chat). A call to the agent's
  * own tools leaves neither once the run ended, so a turn that wrote words and called says so itself, `before_calls`: that
  * is as good as its call. The gap before a card, below, is read for what was recorded without it.
+ *
+ * And words without it were its turn's last (NOTES_SAID_SINCE), so no call after them makes them a note: a call held for the
+ * person is recorded again once they answered, after the words that asked them, and those are what they said yes to.
  */
-export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; kind: string; body?: unknown }>, going: ReadonlySet<string> = new Set()): Set<string> {
+export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; kind: string; time?: string; body?: unknown }>, going: ReadonlySet<string> = new Set()): Set<string> {
   const out = new Set<string>();
   const pending = new Map<string, string>(); // run → its latest message, while nothing has followed it
   const called = new Map<string, string[]>(); // run → messages its calls followed, nothing shown since
@@ -15491,7 +15494,7 @@ export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; k
     const text = (e.body as { text?: unknown } | undefined)?.text;
     if (e.kind !== "agent_message" || typeof text !== "string" || !text.trim()) continue;
     if ((e.body as { before_calls?: unknown }).before_calls === true) called.set(e.run, [`${e.run}.${e.seq}`]);
-    else pending.set(e.run, `${e.run}.${e.seq}`);
+    else if (!(Date.parse(e.time ?? "") >= NOTES_SAID_SINCE)) pending.set(e.run, `${e.run}.${e.seq}`);
   }
   // Nothing after the calls: the last note is the run's message (an earlier one was followed by that note, so it's out),
   // once the run has ended or waits on the person (paused on a held call, whose note says what it waits for). A run
@@ -15500,6 +15503,12 @@ export function preToolLines(events: ReadonlyArray<{ run: string; seq: number; k
   for (const [run, ids] of called) if (going.has(run)) for (const id of ids) out.add(id);
   return out;
 }
+
+/**
+ * From when every message kiff/agents records says whether its turn also called a tool (`before_calls`, omitted when it
+ * didn't). One before is read by what follows it. A later time costs nothing.
+ */
+export const NOTES_SAID_SINCE = Date.parse("2026-12-25T00:00:00Z");
 
 /** How many runs one thread read asks kiff/agents about, across every session it reads: the newest that may still be going. */
 export const NOTE_STATUS_READS = 5;

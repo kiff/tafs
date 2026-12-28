@@ -307,6 +307,22 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect([...preToolLines([ev("r10", 1, "agent_message", "Aquí tienes la tarjeta."), ev("r10", 4, "component")])]).toEqual(["r10.1"]);
   });
 
+  // 28 Dec: a taf looked, asked for a yes, got it and answered. The approved look was recorded again after the words that
+  // asked, so those went as a note, and the answer stood in their place: its person read nothing new after their yes.
+  it("keeps the words that asked for a yes once the call they asked for is recorded as done", () => {
+    const at = (time: string) => {
+      const ev = (seq: number, kind: string, body: unknown) => ({ run: "r1", seq, kind, time, body });
+      return [ev(1, "owner_message", { text: "Make this week's page now." }), ev(2, "agent_message", { text: "I look first.", before_calls: true }),
+        ev(3, "called", { tool: "list_notebooks", outcome: "held by KIFF for the owner" }), ev(4, "usage", { timing: { ms: 900, waited: [{ tool: "list_notebooks" }] } }),
+        ev(5, "agent_message", { text: "It waits for your yes." }), ev(6, "called", { tool: "list_notebooks", outcome: "approved by the owner, done" }),
+        ev(7, "usage", { timing: { ms: 900, resumed: true, waited: [{ tool: "list_notebooks" }] } }), ev(8, "agent_message", { text: "It isn't there yet." })];
+    };
+    expect([...preToolLines(at("2026-12-28T19:32:57Z"))]).toEqual(["r1.2"]);
+    expect([...preToolLines(at("2026-12-28T19:32:57Z").slice(0, 6), new Set(["r1"]))]).toEqual(["r1.2"]);
+    // Before kiff/agents said which words came with a call, what follows them is all there is to read.
+    expect([...preToolLines(at("2026-12-20T19:32:57Z"))]).toEqual(["r1.2", "r1.5"]);
+  });
+
   // Coach's self-talk reached the person before an approval card ("Wait — the owner wrote in English…", "…so I'm
   // asking again with each one marked read only"): a note before a card is a note, as the stream showed it.
   it("leaves a note out before a card, a pause, or the owner's answer: only the run's final words reach the chat", () => {

@@ -1249,7 +1249,9 @@ note: it's dropped if the run writes again after its tools or shows a card (the 
 itself), and goes out as `text` only if the run ends first, and then only the last one. In the
 stored thread a message its run's tool calls follow (`preToolLines`) is a note too, however long:
 it isn't a message when anything follows those calls (the run writing again, a card, the owner's
-answer to one, a pause). Only a run's final words reach the chat, so a retry or a self-correction
+answer to one, a pause). kiff/agents marks such a message `before_calls`, and one without the mark was its turn's last
+(`NOTES_SAID_SINCE`), so it stays whatever comes after: the words that asked for an approval stand above what the run said
+once it was given, though the approved call is recorded again between them. Only a run's final words reach the chat, so a retry or a self-correction
 Coach wrote before a card never does. A run that ends with no words after its tools keeps its last
 note as its message. One that ended in an error (`ERROR`, its `error` event) keeps none: the note breaks off in the
 middle of the work, and `failed` says that there's no answer, and why. Read while the run is still going (kiff/agents says `RUNNING` or `PENDING`), that last note
