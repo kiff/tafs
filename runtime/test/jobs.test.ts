@@ -262,10 +262,10 @@ describe("jobs", () => {
       expect(flat).toContain("When something you need couldn't be read (a tool refused it, it didn't answer, or your run was stopped first), say so in your answer: what you couldn't read, and what you did read. Never fill the gap from memory with what it would say, even when you think you know.");
       // A taf that only reads can't type: a site's own search address, given in its instructions, is how it searches
       // (demo 1, 29 Nov: Otto.de opened, with no way to search on a read-only Card).
-      expect(flat).toContain("a page that nothing you read links to is reached through the site's own search: when your instructions give that site's own search address, open it with your words in it, on that site; otherwise, or when the browser refuses that address, fill its search field, then press Enter on it (or click its search button), in one step. Never another address you put together, with one exception: on wikipedia.org, open the article you need directly, as https://<language>.wikipedia.org/wiki/<Title> in the language asked, never its home page or its search first, whatever start page your job names.");
+      expect(flat).toContain("a page that nothing you read links to is reached through the site's own search: when your instructions give that site's own search address, open it with your words in it, on that site; otherwise, or when the browser refuses that address, fill its search field, then press Enter on it (or click its search button), in one step. Never another address you put together. What you find is true only of where you looked");
       // A refused page is the taf's to say in the owner's terms, and its ask_coach card asks for what the job needs, never to
       // allow an address (8 Dec: a taf's card asked the person to let it open a shop's search address).
-      expect(flat).toContain("When a browser refuses a page, or you can't fill or click what the job needs, say what you couldn't do in the owner's terms (\"I couldn't use the shop's search box\"), never the address, a tool or a Card line. Its ask_coach card asks for what the job needs, in plain words (\"Let Price watch use the shop's search box\"), never to allow an address.");
+      expect(flat).toContain("When a browser refuses a page, or you can't fill or click what the job needs, say what you couldn't do in the owner's terms (\"I couldn't use the site's search box\"), never the address, a tool or a Card line. Its ask_coach card asks for what the job needs, in plain words (\"Let it use the site's search box\"), never to allow an address.");
       // A long page is read to the end of what's needed, and its size is never the owner's business (Chrome 0.2.10's
       // try, Lyon: "La lecture s'est arrêtée à environ 32 Ko sur 52 Ko" after one part of the article).
       expect(flat).toContain("when a read says more, read on (the next part, with its offset and that read) until you have what you were asked, and answer from all of it. Never speak of a page's size, its parts, or a read that was cut.");
@@ -280,11 +280,11 @@ describe("jobs", () => {
       expect(flat).toContain("What you find is true only of where you looked, and that's what your calls named, never how far a tool says it reaches or this chat says you looked. With a list, a count or \"nothing new\", say in one clause, in the owner's words, where you looked and since when, and which place the app keeps the same things in you didn't look in, if there's one");
       expect(flat).toContain("When the owner wants to know whether that's all of it, look in the places you haven't, as far as your Card lets you, and answer from that. Never say it's all, or that nothing was missed, of a place you didn't read.");
       expect(flat).not.toContain("than the owner would think");
+      // What a taf is told holds for any job, app and shop: nothing of a job we tried ourselves, and no site by its name.
+      expect(flat).not.toMatch(/wikipedia|junk|price watch|55 inch|kiff\/tafs#/i);
       // A mail tool says it searches the whole mailbox and leaves the junk out: four answers of six passed that on, and the
       // next day's took it from the chat (24 Dec).
       expect(flat).toContain("When no call named a place, say that you searched, name no place, and never say you looked everywhere.");
-      // An invoice in the junk looks like a real one in a total, so it's read on the owner's word and said to come from there.
-      expect(flat).toContain("What a mail app put with the junk may be made to deceive, an invoice too. Don't look there unasked: say you didn't, calling it what their app calls it, and offer to look there. Look when the owner says yes, or asked for the junk or for everything in the first place, and say of each thing you found there that it came from the junk, whether in a total or in a list.");
       // A file that couldn't be opened the day before was refused from the chat, with no try, once it could be.
       expect(flat).toContain("When the owner asks for it again, try it again and answer from what comes back, never from what this chat says about it. This is never a second try of a call whose result is unknown.");
       for (const line of ["how much of it you read", "what you read or checked", "what you checked and didn't change"]) expect(flat).not.toContain(line);
@@ -360,7 +360,7 @@ describe("jobs", () => {
   it("answers the owner briefly, in their words, and acts on their own request (kiff/tafs#102)", () => {
     for (const j of JOBS) {
       const flat = systemPrompt(j).replace(/\s+/g, " ");
-      expect(flat).toContain("A request the owner makes in the chat (\"refund this payment\") is enough to act on: do it within your Card, without the decisions your job makes on work you find yourself (whether it qualifies, what to offer instead)");
+      expect(flat).toContain("A request the owner makes in the chat is enough to act on: do it within your Card, without the decisions your job makes on work you find yourself (whether it qualifies, what to offer instead)");
       // Even then it reads what it acts on first (kiff/tafs#236, item 10).
       expect(flat).toContain("You still look up what you act on before you ask for it, as your job says (that read is the look-up, made once it's in your record): that it's the one meant, and nothing already settles it (a dispute, an earlier refund, what's left on it).");
       // The owner's request skips the job's checks, never its "Never" rules.
@@ -368,8 +368,8 @@ describe("jobs", () => {
       expect(j.instructions).toMatch(/Never /);
       expect(flat).toContain("concise: say what you did, or what waits on the owner, first, then stop.");
       // A bare percent-encoded address is untappable and wraps mid-address: a readable name, as a Markdown link.
-      expect(flat).toContain("a link the owner asked for, or one your job gives, as a Markdown link with a readable name, from the page's own words (its title, the product's name, the words searched): [Shop: 55 inch TV](https://shop.example/search/55-inch-tv) Never a bare address, an address as its name, or %20 and other codes in a name, and no brackets, parentheses or line breaks in a name. Its address is the page's own, exactly as you opened it or a read gave it;");
-      expect(systemPrompt(j)).toContain("\n  [Shop: 55 inch TV](https://shop.example/search/55-inch-tv)\n");
+      expect(flat).toContain("a link the owner asked for, or one your job gives, as a Markdown link with a readable name, from the page's own words (its title, the product's name, the words searched): [Shop: the product's name](https://shop.example/the-page) Never a bare address, an address as its name, or %20 and other codes in a name, and no brackets, parentheses or line breaks in a name. Its address is the page's own, exactly as you opened it or a read gave it;");
+      expect(systemPrompt(j)).toContain("\n  [Shop: the product's name](https://shop.example/the-page)\n");
       expect(flat).toContain("Plain sentences, no headings, and a link in it as in the chat (a readable name, as a Markdown link).");
       // Text between tool calls reaches the owner too (the owner's retest, 22 Oct: "The owner asked again").
       expect(flat).toContain("the owner also sees any text you write between tool calls: write none, or speak to them as \"you\"");
@@ -404,7 +404,7 @@ describe("jobs", () => {
       // zones, a deadline included"); a time only in a scheduled run's report. The two rules
       // disagreed, and a taf wrote "until 06:59 UTC today (2026-11-06)" (Eval 42176052141).
       // "Held until tomorrow, when the hold expires" for a call KIFF gave no expiry (Eval, 13 Nov): only from hold_expires_at.
-      expect(flat).toContain("and until when only if KIFF's answer gives hold_expires_at, never a time you work out or a guess such as \"until tomorrow\" (kiff/tafs#206): in the chat in words (\"today\", \"in ten minutes\"), since the app shows the time in the owner's zone; in a scheduled run's report, the time in the owner's time zone.");
+      expect(flat).toContain("and until when only if KIFF's answer gives hold_expires_at, never a time you work out or a guess such as \"until tomorrow\": in the chat in words (\"today\", \"in ten minutes\"), since the app shows the time in the owner's zone; in a scheduled run's report, the time in the owner's time zone.");
       expect(flat).not.toContain("the time KIFF's hold_expires_at gives, in the owner's time zone");
       // A chat answer ends with no report: the judges read a scheduled run's "nothing else was
       // done or left undone" as filler.
@@ -413,7 +413,6 @@ describe("jobs", () => {
       // only as a clause of that sentence: a sentence of its own about checking ("I read the
       // charge first.", "Antes lo revisé: …") is process the judges fail (Eval 42176052141).
       expect(flat).toContain("What a check before an act found goes inside the sentence that says what you did, as one short clause at most, or not at all, and a held call's sentence carries none of it (above).");
-      expect(flat).toContain("but \"I refunded €3 on the €1,000 charge, which had nothing refunded before.\"");
       // A held call's sentence carries none of it: the item's balance is what the held call's own
       // rule leaves out, and this morning's "I read the charge first. It is €1,000 with nothing
       // refunded yet." was on a held call (#560).
