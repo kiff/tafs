@@ -133,7 +133,7 @@ export const id: Words = {
   approval_look_not_consented: "Koneksi ini akan mengirim gambar situs web ke AI, dan akun Anda belum mengizinkannya. Izinkan di Akun › Data Anda dan AI, lalu setujui lagi.",
   approval_removed_tafs_connection: (app: string) => `Koneksi ${app} ini milik taf yang telah dihapus, jadi tidak dipakai di sini. Coach menghubungkan ${app} untuk taf ini sebagai gantinya.`,
   approval_other_tafs_connection: (app: string) => `Card ini untuk taf lain, bukan untuk koneksi ${app} ini. Coach menampilkan persetujuan lagi dengan koneksi milik taf ini sendiri.`,
-  approval_earlier_connection: (app: string) => `Koneksi ${app} ini dimulai di obrolan sebelumnya, jadi tidak dilanjutkan di sini. Coach meminta ${app} lagi, untuk taf ini.`,
+  approval_earlier_connection: (app: string) => `Koneksi ${app} ini dimulai di obrolan sebelumnya, jadi tidak dilanjutkan di sini.`,
   approval_cards_not_issued: (why: string) => `KIFF tidak menerbitkan Card milik taf: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} terhubung. Berikutnya, Card-nya.`,
   approval_other_app_first: (vendor: string) => `${vendor} masih menunggu persetujuannya sendiri. Setujui ${vendor} dulu; Card ini datang bersama aplikasi terakhir.`,

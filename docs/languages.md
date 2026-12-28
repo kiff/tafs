@@ -66,10 +66,12 @@ the terms below, so a word on a button is the word in a notification, an email a
 - **With no request** (an email, an alert for a scheduled run, Coach's line once a task ends), a server
   uses the person's last language, kept from their signed-in requests. English until one is seen.
 - **A taf's own language** (`ownerLang`, what it writes for its owner on a run nobody wrote to: a schedule, a door,
-  a tap) is the language Coach answered them in, which Coach names on its result (`owner_lang`). It's the taf's alone: a
-  model's word never changes the account's setting. Without one, or with a code tafs doesn't have, the account's. The phone's language alone made a Spanish chat's taf report in English.
-  It's kept on the taf's record in every language, English too, while its instructions name every one but English. One that
-  isn't the account's is marked as its owner's own: a new version and an Upgrade leave it.
+  a tap) is settled once, when it's made: the one Coach names on its result (`owner_lang`), which is the one its person asked for or
+  is answered in, else the one their own words told in that chat (`toldIn`), else the account's. It's the taf's alone, and never changes the
+  account's setting. The account's is one slot, written by whichever device last opened Coach, so no Upgrade writes it into a
+  taf: a French computer turned an English taf's evening list French. A new version may bring another, as its person asked.
+  It's on the taf's record and in its instructions, English too, since a taf that reads French mail has nothing else that
+  says who it writes to. A taf from before this keeps the language and the instructions it has.
 
 ## The voice
 
@@ -1699,9 +1701,8 @@ screen is **"Conta"**.
   writes (a cron, an at, a time in a message) is in it, as they say it, and that an hour is said with
   its place: kiff/agents' own date line is in UTC, and a cron converted to it ran an hour early.
 - **A taf** follows the person writing in its chat. Its reports and alerts to its owner go in the
-  account's language, as tafs cloud keeps it from the person's Coach chats: its instructions say so
-  from its build, or its next Upgrade once the language changes. A message to a customer keeps the
-  customer's language, as the disclosure does. English adds nothing to either.
+  language it was made in, which its instructions name (above). A message to a customer keeps the
+  customer's language, as the disclosure does.
 - **Stays English on purpose:** the words a delivery note opens Coach with (`coach_words`), which
   tafs cloud reads to start Coach's delivery skill; Coach still answers in the person's language. A
   version's note, and the titles kept in the account's event log, are written once when they happen

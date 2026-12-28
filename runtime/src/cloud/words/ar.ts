@@ -61,7 +61,7 @@ export const ar: Partial<Words> = {
   approval_look_not_consented: "سيرسل هذا الاتصال صورًا لمواقع الويب إلى الذكاء الاصطناعي، ولم يسمح حسابك بذلك. اسمح به في الحساب › بياناتك والذكاء الاصطناعي، ثم وافق مرة أخرى.",
   approval_removed_tafs_connection: (app) => `اتصال ${app} هذا يخص taf تمت إزالته، لذا لا يُستخدم لهذا الـ taf. يوصل Coach ‏${app} لهذا الـ taf بدلًا منه.`,
   approval_other_tafs_connection: (app) => `هذه الـ Card تخص taf غير الذي يخصه اتصال ${app} هذا. يعرض Coach الموافقة مرة أخرى باتصال هذا الـ taf نفسه.`,
-  approval_earlier_connection: (app) => `بدأ اتصال ${app} هذا في محادثة سابقة، لذا لا يُستأنف هنا. يطلب Coach ‏${app} مرة أخرى، لهذا الـ taf.`,
+  approval_earlier_connection: (app) => `بدأ اتصال ${app} هذا في محادثة سابقة، لذا لا يُستأنف هنا.`,
   approval_cards_not_issued: (why) => `لم يُصدر KIFF بطاقات Card الخاصة بالـ taf: ${why}`,
   approval_connected_card_next: (vendor) => `${vendor} متصل. التالي: الـ Card الخاصة به.`,
   approval_other_app_first: (vendor) => `${vendor} لا يزال ينتظر موافقته الخاصة. وافق على ${vendor} أولًا؛ تأتي هذه الـ Card مع آخر تطبيق.`,

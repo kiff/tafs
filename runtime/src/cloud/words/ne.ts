@@ -145,7 +145,7 @@ export const ne: Partial<Words> = {
   approval_no_grant: "त्यो आईडी भएको कुनै जडान छैन।",
   approval_removed_tafs_connection: (app: string) => `यो ${app} जडान हटाइएको taf को हो, त्यसैले यो यसका लागि प्रयोग हुँदैन। Coach यसको सट्टा यो taf का लागि ${app} जोड्छ।`,
   approval_other_tafs_connection: (app: string) => `यो Card यो ${app} जडानको भन्दा अर्कै taf का लागि हो। Coach यो taf को आफ्नै जडानसहित स्वीकृति फेरि देखाउँछ।`,
-  approval_earlier_connection: (app: string) => `यो ${app} जडान अघिल्लो च्याटमा सुरु भएको थियो, त्यसैले यहाँ जारी हुँदैन। Coach यो taf का लागि फेरि ${app} माग्छ।`,
+  approval_earlier_connection: (app: string) => `यो ${app} जडान अघिल्लो च्याटमा सुरु भएको थियो, त्यसैले यहाँ जारी हुँदैन।`,
   approval_cards_not_issued: (why: string) => `KIFF ले taf का Card हरू जारी गरेन: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} जोडियो। अब, यसको Card।`,
   approval_other_app_first: (vendor: string) => `${vendor} अझै आफ्नै स्वीकृति कुरिरहेको छ। पहिले ${vendor} स्वीकृत गर्नुहोस्; यो Card अन्तिम एपसँगै आउँछ।`,

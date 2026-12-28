@@ -144,12 +144,6 @@ export async function upgradePass(deps: Deps, opts: { dryRun: boolean; tenants?:
             record = { ...rest, writesForFrom: "account" };
           }
         }
-        // What's for its owner goes in the account's language as kept now: a change reaches each taf at its next Upgrade.
-        // Not a taf whose owner wrote to Coach in another language (ownerLangFrom): that one is theirs, and stays.
-        if (record.job !== SETUP_JOB && record.ownerLangFrom !== "owner") {
-          const lang = await languageKept(tenant, deps);
-          if ((record.ownerLang ?? "en") !== lang) record = { ...record, ownerLang: lang };
-        }
         let want: AgentDefinition;
         try {
           want = definitionOf(record);

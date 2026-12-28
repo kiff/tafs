@@ -133,7 +133,7 @@ export const ro: Words = {
   approval_look_not_consented: "Această conexiune ar trimite IA imagini ale site-urilor web, iar contul dvs. nu a permis acest lucru. Permiteți-l în Cont › Datele dvs. și IA, apoi aprobați din nou.",
   approval_removed_tafs_connection: (app: string) => `Această conexiune ${app} aparține unui taf care a fost eliminat, așa că nu este folosită aici. Coach conectează în schimb ${app} pentru acest taf.`,
   approval_other_tafs_connection: (app: string) => `Acest Card este pentru alt taf decât această conexiune ${app}. Coach arată din nou aprobarea cu conexiunea proprie a acestui taf.`,
-  approval_earlier_connection: (app: string) => `Această conexiune ${app} a fost începută într-o conversație anterioară, așa că nu este reluată aici. Coach solicită din nou ${app}, pentru acest taf.`,
+  approval_earlier_connection: (app: string) => `Această conexiune ${app} a fost începută într-o conversație anterioară, așa că nu este reluată aici.`,
   approval_cards_not_issued: (why: string) => `KIFF nu a emis Cardurile tafului: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} este conectat. Urmează Cardul lui.`,
   approval_other_app_first: (vendor: string) => `${vendor} așteaptă încă propria aprobare. Aprobați mai întâi ${vendor}; acest Card vine cu ultima aplicație.`,

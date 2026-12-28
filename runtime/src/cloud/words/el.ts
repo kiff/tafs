@@ -145,7 +145,7 @@ export const el: Partial<Words> = {
   approval_no_grant: "Δεν υπάρχει σύνδεση με αυτό το αναγνωριστικό.",
   approval_removed_tafs_connection: (app: string) => `Αυτή η σύνδεση ${app} ανήκει σε ένα taf που αφαιρέθηκε, οπότε δεν χρησιμοποιείται για αυτό. Ο Coach συνδέει το ${app} για αυτό το taf.`,
   approval_other_tafs_connection: (app: string) => `Αυτή η Card είναι για άλλο taf από αυτό της σύνδεσης ${app}. Ο Coach δείχνει ξανά την έγκριση με τη σύνδεση αυτού του taf.`,
-  approval_earlier_connection: (app: string) => `Αυτή η σύνδεση ${app} ξεκίνησε σε προηγούμενη συνομιλία, οπότε δεν συνεχίζεται εδώ. Ο Coach ζητά ξανά το ${app} για αυτό το taf.`,
+  approval_earlier_connection: (app: string) => `Αυτή η σύνδεση ${app} ξεκίνησε σε προηγούμενη συνομιλία, οπότε δεν συνεχίζεται εδώ.`,
   approval_cards_not_issued: (why: string) => `Το KIFF δεν εξέδωσε τις Cards του taf: ${why}`,
   approval_connected_card_next: (vendor: string) => `Το ${vendor} συνδέθηκε. Στη συνέχεια, η Card του.`,
   approval_other_app_first: (vendor: string) => `Το ${vendor} περιμένει ακόμα τη δική του έγκριση. Ενέκρινε πρώτα το ${vendor}· αυτή η Card έρχεται με την τελευταία εφαρμογή.`,

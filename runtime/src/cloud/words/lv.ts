@@ -133,7 +133,7 @@ export const lv: Words = {
   approval_look_not_consented: "Šis savienojums sūtītu MI tīmekļa vietņu attēlus, bet tavs konts to nav atļāvis. Atļauj to sadaļā Konts › Tavi dati un mākslīgais intelekts un tad apstiprini vēlreiz.",
   approval_removed_tafs_connection: (app: string) => `Šis ${app} savienojums pieder noņemtam taf, tāpēc to šeit neizmanto. Coach tā vietā pievieno ${app} šim taf.`,
   approval_other_tafs_connection: (app: string) => `Šī Card ir paredzēta citam taf, nevis šim ${app} savienojumam. Coach vēlreiz parāda apstiprinājumu ar šī taf paša savienojumu.`,
-  approval_earlier_connection: (app: string) => `Šis ${app} savienojums tika sākts iepriekšējā tērzēšanā, tāpēc to šeit neatsāk. Coach vēlreiz lūgs ${app} šim taf.`,
+  approval_earlier_connection: (app: string) => `Šis ${app} savienojums tika sākts iepriekšējā tērzēšanā, tāpēc to šeit neatsāk.`,
   approval_cards_not_issued: (why: string) => `KIFF neizsniedza taf Card: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} ir pievienots. Tālāk tā Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} vēl gaida savu apstiprinājumu. Vispirms apstiprini ${vendor}; šī Card nāk kopā ar pēdējo lietotni.`,

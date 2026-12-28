@@ -133,7 +133,7 @@ export const cs: Words = {
   approval_look_not_consented: "Toto připojení by posílalo AI obrázky webů a váš účet to nepovolil. Povolte to v části Účet › Vaše data a AI a pak to schvalte znovu.",
   approval_removed_tafs_connection: (app: string) => `Toto připojení ${app} patří tafu, který byl odstraněn, takže se zde nepoužije. Coach místo toho připojí ${app} pro tento taf.`,
   approval_other_tafs_connection: (app: string) => `Tato Card je pro jiný taf než toto připojení ${app}. Coach ukáže schválení znovu s vlastním připojením tohoto tafu.`,
-  approval_earlier_connection: (app: string) => `Toto připojení ${app} bylo zahájeno v dřívějším chatu, takže se zde nepokračuje. Coach požádá o ${app} znovu, pro tento taf.`,
+  approval_earlier_connection: (app: string) => `Toto připojení ${app} bylo zahájeno v dřívějším chatu, takže se zde nepokračuje.`,
   approval_cards_not_issued: (why: string) => `KIFF nevystavil Card tafu: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} je připojeno. Dále jeho Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} ještě čeká na vlastní schválení. Nejdřív schvalte ${vendor}; tato Card přijde s poslední aplikací.`,

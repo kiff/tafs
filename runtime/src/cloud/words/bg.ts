@@ -133,7 +133,7 @@ export const bg: Words = {
   approval_look_not_consented: "Тази връзка би изпращала на ИИ снимки на уебсайтове, а акаунтът ви не е разрешил това. Разрешете го в Акаунт › Вашите данни и ИИ, след което одобрете отново.",
   approval_removed_tafs_connection: (app: string) => `Тази връзка с ${app} принадлежи на taf, който е премахнат, затова не се използва тук. Coach свързва ${app} за този taf вместо това.`,
   approval_other_tafs_connection: (app: string) => `Тази Card е за друг taf, а не за тази връзка с ${app}. Coach показва одобрението отново със собствената връзка на този taf.`,
-  approval_earlier_connection: (app: string) => `Тази връзка с ${app} е започната в по-ранен чат, затова не се възобновява тук. Coach иска ${app} отново, за този taf.`,
+  approval_earlier_connection: (app: string) => `Тази връзка с ${app} е започната в по-ранен чат, затова не се възобновява тук.`,
   approval_cards_not_issued: (why: string) => `KIFF не издаде Card на taf: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} е свързан. Следва неговата Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} още чака собственото си одобрение. Първо одобрете ${vendor}; тази Card идва с последното приложение.`,

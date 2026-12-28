@@ -133,7 +133,7 @@ export const sl: Words = {
   approval_look_not_consented: "Ta povezava bi UI pošiljala slike spletnih mest, vaš račun pa tega ni dovolil. Dovolite to v razdelku Račun › Vaši podatki in UI, nato znova odobrite.",
   approval_removed_tafs_connection: (app: string) => `Ta povezava ${app} pripada tafu, ki je bil odstranjen, zato se tu ne uporablja. Coach namesto tega poveže ${app} za ta taf.`,
   approval_other_tafs_connection: (app: string) => `Ta Card je za drug taf kot ta povezava ${app}. Coach znova pokaže odobritev z lastno povezavo tega tafa.`,
-  approval_earlier_connection: (app: string) => `Ta povezava ${app} je bila začeta v prejšnjem klepetu, zato se tu ne nadaljuje. Coach znova zaprosi za ${app}, za ta taf.`,
+  approval_earlier_connection: (app: string) => `Ta povezava ${app} je bila začeta v prejšnjem klepetu, zato se tu ne nadaljuje.`,
   approval_cards_not_issued: (why: string) => `KIFF ni izdal Card tafa: ${why}`,
   approval_connected_card_next: (vendor: string) => `${vendor} je povezan. Naprej njegov Card.`,
   approval_other_app_first: (vendor: string) => `${vendor} še čaka na svojo odobritev. Najprej odobrite ${vendor}; ta Card pride z zadnjo aplikacijo.`,

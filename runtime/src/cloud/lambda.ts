@@ -442,7 +442,8 @@ const tafs: Tafs = {
 
 /**
  * Claimed drafts, in the same table: the taf whose key each one's is (never
- * the key), kept 30 days so a failed start can resume; removed once its taf starts.
+ * the key), kept 30 days so a failed start can resume. An app's goes once its taf starts; a draft of
+ * Coach's stays and says that its taf was made (`made`), so for those 30 days no old start makes it again.
  */
 const claims: Claims = {
   async get(tenant, draftID) {
