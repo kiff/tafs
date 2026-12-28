@@ -11196,6 +11196,12 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(unmade.answer.check).toMatch(/couldn't be made: KIFF makes this one only once it's started\..*never that it's ready/);
     expect(unmade.kept).not.toHaveProperty("lookRefused");
 
+    // Its connection's own no is never told as the app's: the app was perhaps never asked.
+    const kept = await made([{ looked: false, reason: "read_not_made", connection: "waits_for_approval" }]);
+    expect(kept.w.agents.looks.made).toHaveLength(1);
+    expect(kept.answer.check).toMatch(/^its first look, cal__list, couldn't be made: its app's connection answered in the app's place \(waits_for_approval\), so the app itself said nothing, and refused nothing\. Say it hasn't been tried on its app yet/);
+    expect(kept.kept).not.toHaveProperty("lookRefused");
+
     // Seconds after the yes that named the tool, a name nobody has yet is waited for as well, and said as not there so far at the last.
     const noTool = () => new AgentsError(409, "the look asks for cal__list, which none of the agent's connections has now", undefined, "no_tool");
     const late = await made([noTool(), noTool(), { looked: true }]);

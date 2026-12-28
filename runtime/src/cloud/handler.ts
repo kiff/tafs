@@ -2969,10 +2969,11 @@ async function firstLook(tenant: string, id: string, look: Look, deps: Deps, tri
         : code === "not_a_read" ? { refused: false, gone: true, why: "that tool isn't one that only reads" } : { refused: false, why: "it couldn't be made just now" } };
     }
     if (r.checked === false && i < tries) { await wait(FIRST_CHECK_WAIT_MS * i); continue; }
-    console.log(JSON.stringify({ event: "first_look", taf: id, looked: r.looked === true, ...(r.refused ? { refused: true } : {}), ...(r.vendor ? { vendor: r.vendor } : {}) }));
+    console.log(JSON.stringify({ event: "first_look", taf: id, looked: r.looked === true, ...(r.refused ? { refused: true } : {}), ...(r.vendor ? { vendor: r.vendor } : {}), ...(r.connection ? { connection: r.connection } : {}) }));
     if (r.looked) return r.holds ? { holds: r.holds } : {};
     if (r.check) return { fault: { refused: false, misfit: true, why: r.check } };
     if (r.refused) return { fault: { refused: true, why: r.vendor ?? "an error with no code" } };
+    if (r.connection) return { fault: { refused: false, why: `its app's connection answered in the app's place (${r.connection}), so the app itself said nothing, and refused nothing` } };
     return { fault: { refused: false, why: r.reason === "not_looked" ? "KIFF makes this one only once it's started" : "it couldn't be made just now" } };
   }
 }
