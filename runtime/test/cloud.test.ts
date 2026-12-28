@@ -1514,6 +1514,88 @@ describe("tafs cloud", () => {
     expect(r.status).toBe(200); expect(r.body.needs_you).toBeUndefined();
   });
 
+  // "Nothing there" and "couldn't be read" were one answer, so an app said "Nothing needs you." when nobody knew.
+  describe("names what Home couldn't read", () => {
+    type Broken = { api?: (w: World) => void; planque?: (url: string) => Response | undefined; deps?: (deps: Deps) => Partial<Deps> };
+    const down = () => new Response("{}", { status: 503 });
+    const homeOf = async (broken: Broken, query = "") => {
+      const w = world();
+      w.agents.schedules.set(`t_acme|${RAE}`, { tenant: "t_acme", id: RAE, agent: RAE, cron: "0 7 * * *", input: "Go", enabled: true, sign_in: { grant: "grt_cloud" } });
+      broken.api?.(w);
+      const base = { ...depsOf(w), coach: memoryCoach(() => w.now), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) =>
+        url.startsWith("https://planque.test/") ? broken.planque?.(url) ?? new Response(JSON.stringify({ connections: [], hands: [], sites: [] }), { status: 200 }) : depsOf(w).fetch!(url, init)) as Deps["fetch"] } as Deps;
+      const said = vi.spyOn(console, "error").mockImplementation(() => {});
+      try {
+        const r = await call(w, "GET", "/v1/home", { token: "ana", query, deps: { ...base, ...broken.deps?.(base) } as Deps });
+        expect(r.status).toBe(200);
+        return { home: r.body, log: said.mock.calls.map((c) => String(c[0])).filter((l) => l.includes("home_unread")).map((l) => JSON.parse(l)) };
+      } finally {
+        said.mockRestore();
+      }
+    };
+    const refuse = (name: "runs" | "halted" | "scheduleFirings" | "listSchedules" | "pausedRuns") => (w: World) => { (w.agents.api as unknown as Record<string, unknown>)[name] = async () => { throw new Error("down"); }; };
+
+    const withCoach = (w: World) => w.tafs.held.set("t_acme#taf-22222222222222222222", { id: "taf-22222222222222222222", name: "Setup", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+
+    it("names nothing, and counts, when all of it was read", async () => {
+      const { home, log } = await homeOf({ api: withCoach }, "can=reconnect,ran_out,phone_line");
+      expect([home.unread, home.needs_you?.count, log]).toEqual([undefined, 0, []]);
+    });
+
+    it.each<[string, Broken, string, string[]]>([
+      ["the tafs' runs", { api: refuse("runs") }, "", ["needs_you", "refusals", "replies_waiting", "your_steps"]],
+      ["the schedules' firings", { api: refuse("scheduleFirings") }, "", ["needs_you", "sign_ins"]],
+      ["the schedules", { api: refuse("listSchedules") }, "", ["needs_you", "sign_ins"]],
+      ["Coach's paused chats", { api: refuse("pausedRuns") }, "", ["coach_waiting", "needs_you"]],
+      ["KIFF's \"Did this happen?\"", { api: (w) => { w.account.unsure = "down"; } }, "", ["needs_you"]],
+      ["planque's hand-overs", { planque: (url) => url.endsWith("/hands") ? down() : undefined }, "", ["held_sends", "needs_you", "your_turns"]],
+      ["planque's connections, for an app that draws a reconnect", { planque: (url) => url.endsWith("/connections") ? down() : undefined }, "can=reconnect", ["needs_you", "reconnects"]],
+      ["a sign-in's checks", { planque: (url) => url.endsWith("/health") ? down() : undefined }, "", ["needs_you", "sign_ins"]],
+    ])("%s", async (_, broken, query, fields) => {
+      const { home, log } = await homeOf({ ...broken, api: (w) => { withCoach(w); broken.api?.(w); } }, query);
+      expect(home.unread).toEqual(fields);
+      // A number that's short is worse than none.
+      expect(home).not.toHaveProperty("needs_you");
+      expect(home.tafs.length).toBeGreaterThan(0);
+      expect(log).toHaveLength(1);
+      expect(Object.keys(log[0].fields).sort()).toEqual(fields);
+    });
+
+    it("says so of Coach's paused chats when their list was cut before its end", async () => {
+      const { home } = await homeOf({ api: (w) => {
+        withCoach(w);
+        const read = w.agents.api.pausedRuns.bind(w.agents.api);
+        w.agents.api.pausedRuns = async (...a) => ({ ...(await read(...a)), whole: false });
+      } });
+      expect([home.unread, home.needs_you]).toEqual([["coach_waiting", "needs_you"], undefined]);
+    });
+
+    it("says so of the replies that wait at a taf's doors, on its row too", async () => {
+      const store = { get: async () => { throw new Error("down"); } };
+      const { home } = await homeOf({ deps: () => ({ doors: { store, config: async () => ({}) } as unknown as Deps["doors"] }) });
+      expect([home.unread, home.needs_you]).toEqual([["needs_you"], undefined]);
+      expect(home.tafs.every((t: { unread?: string[] }) => t.unread?.join() === "doors")).toBe(true);
+    });
+
+    it("doesn't say so of what the app draws nothing of, or of a connection that planque says is gone", async () => {
+      const list = await homeOf({ planque: (url) => url.endsWith("/connections") ? down() : undefined });
+      expect([list.home.unread, list.home.needs_you?.count]).toEqual([undefined, 0]);
+      for (const status of [400, 403, 404]) {
+        const gone = await homeOf({ planque: (url) => url.endsWith("/health") ? new Response("{}", { status }) : undefined });
+        expect([status, gone.home.unread, gone.home.needs_you?.count]).toEqual([status, undefined, 0]);
+      }
+    });
+
+    it("says on a taf's own row that its state couldn't be read, and still counts", async () => {
+      const { home, log } = await homeOf({ api: (w) => {
+        const halted = w.agents.api.halted.bind(w.agents.api);
+        w.agents.api.halted = async (tenant, agent) => { if (agent === RAE) throw new Error("down"); return halted(tenant, agent); };
+      } });
+      expect(home.tafs.map((t: { id: string; unread?: string[] }) => [t.id, t.unread])).toEqual(home.tafs.map((t: { id: string }) => [t.id, t.id === RAE ? ["state"] : undefined]));
+      expect([home.unread, home.needs_you?.count, log]).toEqual([undefined, 0, []]);
+    });
+  });
+
   it("sends Home's first line, counted from the tafs it lists, so the apps count nothing", async () => {
     const w = world();
     const home = (await call(w, "GET", "/v1/home", { token: "ana" })).body;
@@ -2243,7 +2325,7 @@ describe("tafs cloud", () => {
         { site: "portal.example", verdict: "signed_in", checked_at: "2026-11-28T06:00:00Z", expires_at: "2026-11-30T06:00:00Z" },
         { site: "shop.example", verdict: "signed_out", checked_at: "2026-11-28T05:59:00Z" },
       ] }), { status: 200 });
-      if (url.startsWith("https://planque.test/")) return new Response("{}", { status: 500 });
+      if (url.startsWith("https://planque.test/")) return new Response(JSON.stringify({ connections: [], hands: [] }), { status: 200 });
       return depsOf(w).fetch!(url, init);
     }) as Deps["fetch"] } as Deps;
     const req = (method: string, path: string) => handle({ rawPath: path, requestContext: { http: { method: method } }, headers: { Authorization: "Bearer ana", ...removalSig(method, path) } }, deps);
@@ -17291,7 +17373,9 @@ describe("GET /v1/brief and Later", () => {
     // Not read is its own answer, and Home stands.
     answer = () => new Response("{}", { status: 503 });
     const unread = await home();
-    expect([unread.ran_out, unread.ran_out_unread, unread.tafs.length > 0]).toEqual([undefined, true, true]);
+    expect([unread.ran_out, unread.ran_out_unread, unread.unread, unread.tafs.length > 0]).toEqual([undefined, true, ["ran_out"], true]);
+    // Nothing waits in them, so the count stands.
+    expect(unread.needs_you).toEqual((await home("")).needs_you);
   });
 
   // 26 Dec: the brief said "Nothing else." while a question that nobody had answered in time stood in the list behind it.
