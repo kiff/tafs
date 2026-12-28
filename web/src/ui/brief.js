@@ -59,7 +59,8 @@ export function briefView({ w, b, x, tafOf, on }) {
       h("p", { class: "eyebrow brief-next-head" }, icon("sparkle"), words.nextMove),
       h("p", { class: "brief-next-words" }, b.nextMove.words),
       h("div", { class: "brief-answers" },
-        h("button", { class: "brief-answer outline amber", id: "brief-next-start", onclick: () => on.startMove(b.nextMove) }, b.nextMove.start),
+        // Start opens Coach with the move written in: offered only to somebody who may use Coach, so it never does nothing.
+        x.mayCoach ? h("button", { class: "brief-answer outline amber", id: "brief-next-start", onclick: () => on.startMove(b.nextMove) }, b.nextMove.start) : null,
         h("button", { class: "brief-answer outline", id: "brief-next-dismiss", onclick: () => on.dismissMove() }, b.nextMove.dismiss))) : null,
     b.rest ? h("button", { class: "panel brief-link", id: "brief-rest", onclick: () => on.needsYou() }, h("span", {}, b.rest.words), icon("chevron")) : null,
   ];

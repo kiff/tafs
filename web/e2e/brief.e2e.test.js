@@ -96,3 +96,34 @@ test("an answer opens where it lives (a sign-in, Connect apps) and the rest open
     fake.state.brief = undefined;
   }
 });
+
+test("the next move's Start is offered only to somebody who may use Coach, and opens Coach with the move written in", async () => {
+  const access = fake.state.access;
+  fake.state.brief = { ...BRIEF(), next_move: { words: "Draft a follow-up to Nord Atelier?", start: "Start", dismiss: "Dismiss" } };
+  try {
+    // Nobody gave this person Coach: the move is there, with Dismiss alone, so no button does nothing.
+    let { ctx, p, problems } = await signIn();
+    await p.click("#side-needsYou");
+    await p.waitForSelector("#brief-next");
+    assert.equal(await p.locator("#brief-next-start").count(), 0);
+    assert.equal(await p.textContent("#brief-next-dismiss"), "Dismiss");
+    assert.deepEqual(problems, []);
+    await ctx.close();
+    // Somebody who may: Start opens a new Coach chat with the move in the box, theirs to change or send.
+    fake.state.access = { ...access, setup: { use: true } };
+    ({ ctx, p, problems } = await signIn());
+    try {
+      await p.click("#side-needsYou");
+      await p.click("#brief-next-start");
+      await p.waitForSelector("#message");
+      assert.equal(await p.inputValue("#message"), "Draft a follow-up to Nord Atelier?");
+      assert.equal(await p.isEnabled("#send"), true);
+      assert.deepEqual(problems, []);
+    } finally {
+      await ctx.close();
+    }
+  } finally {
+    fake.state.access = access;
+    fake.state.brief = undefined;
+  }
+});

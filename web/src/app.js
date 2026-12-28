@@ -1237,6 +1237,7 @@ async function showBrief() {
   const redraw = () => {
     if (left || !b) return;
     const focused = document.activeElement?.id;
+    x.mayCoach = mayUseCoach(side.access, side.capabilities);
     draw(briefView({ w, b, x, tafOf, on }));
     if (focused) document.getElementById(focused)?.focus();
   };
@@ -1271,7 +1272,7 @@ async function showBrief() {
       else x.note = r.status ? refusalWords(r.status, r.data, w) : w("error.offline");
       redraw();
     },
-    startMove: (move) => { x.moveDismissed = true; if (mayUseCoach(side.access, side.capabilities)) showChat(null, { fresh: true, draft: move.words }); else redraw(); },
+    startMove: (move) => { x.moveDismissed = true; showChat(null, { fresh: true, draft: move.words }); },
     dismissMove: () => { x.moveDismissed = true; redraw(); },
     needsYou: () => showNeedsYou(),
   };
