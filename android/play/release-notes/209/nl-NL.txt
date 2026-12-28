@@ -1,0 +1,5 @@
+Nieuw:
+• tafs reageert weer nadat je een paneel sluit: Terug, het toetsenbord en typen werken weer.
+• Een versie die je computer je laat goedkeuren, kun je nu samen met de Card ervan met één vingerafdruk goedkeuren.
+• Zolang tafs open is, vindt het zelf een verzoek van je computer.
+• Inloggen opent in het privétabblad van je browser, als die er een heeft.

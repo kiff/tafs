@@ -23,6 +23,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
 import bot.tafs.app.design.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import bot.tafs.app.drive.DriveAlert
@@ -514,14 +516,16 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
       }
     }
   }
-  // Counted down every second wherever the card is; it turns to "expired" at the end.
-  val now by produceState(Instant.now(), call.id) {
+  // Counted down every second wherever the card is; it turns to "expired" at the end. Only the countdown's own text reads the
+  // second ([Countdown]): the rest of the card is drawn again when it turns to expired, not every second.
+  val now = produceState(Instant.now(), call.id) {
     while (true) {
       value = Instant.now()
       delay(1000)
     }
   }
-  val expired = now >= call.expiresAt
+  val expired by remember(call.expiresAt) { derivedStateOf { now.value >= call.expiresAt } }
+  androidx.compose.runtime.SideEffect { HeldCardDraws.onDraw?.invoke(call.id) }
   // A held purchase: KIFF's words for its case, every line as it came (docs/purchases.md). Approve once sends the case drawn.
   val purchase = call.purchase
   val approvePurchase = LocalApprovePurchase.current
@@ -542,7 +546,7 @@ fun HeldCallCard(call: HeldCall, state: AppState, onAnswer: suspend (HeldCall, A
       Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (taf != null) TafAvatar(taf, 32.dp)
         Text(taf?.name ?: Words.NeedsYou.aTaf, style = scaled(14, FontWeight.SemiBold, Theme.ink), modifier = Modifier.weight(1f))
-        Text(remaining(call, now), style = scaled(12, color = Theme.amberText, mono = true))
+        Countdown(call, now)
       }
       if (purchase != null) {
         PurchaseFace(purchase)
@@ -1359,4 +1363,15 @@ internal fun PhoneLinePanel(line: bot.tafs.app.kiff.HomePhoneLine, onOpenRoute: 
     Text(bot.tafs.app.kiff.KiffMapping.visible(line.words.line), style = scaled(14, color = Theme.soft))
     bot.tafs.app.design.PrimaryButton(bot.tafs.app.kiff.KiffMapping.visible(line.words.open), { onOpenRoute(line.route) }, Modifier.testTag("phone-line-open-" + line.last4))
   }
+}
+
+/** A held call's time left, the one part of its card that reads the second: so the second draws this text again, not the card. */
+@Composable
+private fun Countdown(call: HeldCall, now: State<Instant>) {
+  Text(remaining(call, now.value), style = scaled(12, color = Theme.amberText, mono = true))
+}
+
+/** For tests: told each time a held call's card is drawn again, so a test can see that the second redraws only [Countdown]. */
+internal object HeldCardDraws {
+  var onDraw: ((String) -> Unit)? = null
 }

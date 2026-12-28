@@ -1,0 +1,5 @@
+Nowości:
+• tafs nie przestaje już odpowiadać po zamknięciu panelu: Wstecz, klawiatura i pisanie znów działają.
+• Wersję, o której zatwierdzenie prosi Twój komputer, możesz teraz zatwierdzić razem z jej Card jednym odciskiem palca.
+• Gdy tafs jest otwarty, sam znajduje prośbę z Twojego komputera.
+• Logowanie otwiera się w prywatnej karcie przeglądarki, jeśli ją ma.

@@ -3376,7 +3376,7 @@ money limit, and `CardCheckTest` plays each script. After its two opening rounds
 Deploys' migration (`AppModelTest`). Support replies opens with 12 of its 40 replies used today, 28 left: ten counted
 before the sample opens (`TafTemplate.countedEarlier`) and its two opening replies, so its Card, its Activity bar and the
 Overview show one number, the one the Store's frames show. Support replies' promise plays third on purpose: the sample's morning chat is that taf's,
-and a held call's card counts down every second (minutes and seconds under an hour, hours from an hour up: `leftClock`, `LeftClockTest`), which a chat on a tablet's tests can't wait out. iOS plays the promise second,
+and a held call's card counts down every second (minutes and seconds under an hour, hours from an hour up: `leftClock`, `LeftClockTest`), which a chat on a tablet's tests can't wait out. Only that countdown's text is drawn again each second; the rest of the card is drawn again when the call runs out, and then says so (`HeldCountdownTest`). iOS plays the promise second,
 so its sample loads with three waiting. Account's Alerts examples speak of the same samples (`alert.*_example`). The
 images are written only when asked:
 
@@ -3626,6 +3626,15 @@ going up past its end (`KeepUpwardLeftovers`). Material's sheet would otherwise 
 overshoots, and on a tall sheet the overshoot moved it under the status bar, changed its insets and its height, and set it
 bouncing on its own: Account did after a fast swipe to Sign out, never after a slow one (Android 111). A pull downwards at a
 list's top still reaches the sheet and closes it.
+
+**Keys reach the app after a sheet has closed.** On Android 14, once Material's bottom sheet had closed its own window, the
+window manager gave the activity its focus back but never told the input system so: every key, Back, a keyboard or a
+typed letter, waited for a window that had gone, and after five seconds Android said tafs wasn't responding. Taps still
+worked. `DriveSheet` now hands the focus back itself: 400 ms after a sheet leaves, it makes the activity's window
+unfocusable and focusable again (`SheetFocus.giveBack`), which has the window manager say whose the focus is anew. A
+window made unfocusable on purpose is left alone, and so is an activity that is finishing. Seen on our emulator after a
+sheet closed by a swipe and by Done. Tests: `SheetFocusTest.aSheetThatClosesGivesTheFocusBack`,
+`aWindowUnfocusableOnPurposeStaysSo`.
 
 `SettingsSheet` exposes source-defined phone alerts and time zones. Alert
 choices are saved for this device and account and sent on registration; Off
