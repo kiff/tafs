@@ -49,7 +49,8 @@ class DriveAppTest {
   @Test fun leavingTheAppEndsTheDrive() {
     val m = drive()
     instrumentation.uiAutomation.executeShellCommand("input keyevent KEYCODE_HOME").close()
-    rule.waitUntil(5_000) { m.endedFor() != null }
+    // The flag follows the drive's state one hop of the main thread later (AppModel.watchDrive): both are waited for.
+    rule.waitUntil(5_000) { m.endedFor() != null && !DriveInput.driving }
     assertEquals("left_app", m.endedFor())
     assertFalse(DriveInput.driving)
   }
