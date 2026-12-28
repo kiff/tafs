@@ -603,10 +603,10 @@ export async function listCases(ctx: DoorsContext, owner: Owner, taf: Taf) {
 /**
  * The taf's cases for the running list beside its chat (handling.ts): each one's id, status and time, and its door's
  * channel in the person's language, as the case's source line names it ("email", "WhatsApp"), none for one it can't
- * name. Activity's rows are unchanged: the channel is the running list's alone.
+ * name, with the runs it stands for. Activity's rows are unchanged: the channel is the running list's alone.
  */
-export async function openCasesOf(ctx: DoorsContext, owner: Owner, taf: Taf): Promise<Array<{ id: string; status: CaseStatus; at: string; channel?: string }>> {
-  return (await listed(ctx, owner, taf)).map(({ row, channel }) => ({ id: row.id, status: row.status, at: row.at, ...(channel ? { channel } : {}) }));
+export async function openCasesOf(ctx: DoorsContext, owner: Owner, taf: Taf): Promise<Array<{ id: string; status: CaseStatus; at: string; runs: string[]; channel?: string }>> {
+  return (await listed(ctx, owner, taf)).map(({ row, channel, runs }) => ({ id: row.id, status: row.status, at: row.at, runs, ...(channel ? { channel } : {}) }));
 }
 
 async function listed(ctx: DoorsContext, owner: Owner, taf: Taf) {
@@ -614,7 +614,7 @@ async function listed(ctx: DoorsContext, owner: Owner, taf: Taf) {
   const all = await casesOf(ctx, owner.tenant, taf.id);
   const d = await doorStateOf(ctx, owner.tenant, taf.id, all);
   const states = all.map((c) => stateOf(d, c));
-  const rows = states.map((s) => ({ row: rowOf(s, w, taf, ctx.now, ctx.lang ?? "en", ctx.zone ?? "UTC"), channel: channelOf(s, w) }));
+  const rows = states.map((s) => ({ row: rowOf(s, w, taf, ctx.now, ctx.lang ?? "en", ctx.zone ?? "UTC"), channel: channelOf(s, w), runs: s.c.runs }));
   const order: Record<CaseStatus, number> = { waiting_on_you: 0, working: 1, waiting_on_them: 2, handled: 3, closed: 4 };
   rows.sort((a, b) => order[a.row.status] - order[b.row.status] || b.row.at.localeCompare(a.row.at));
   return rows;

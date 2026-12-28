@@ -116,7 +116,7 @@ import { attachWhys, CHROME_OFFLINE, CONNECTION_TOOL, trialWouldAsk, OWN_CARD_TO
 import { heldCount, replayHeld, type Unanswered, unansweredOf, unansweredWhy, unansweredWords, waitsForCredits, waitsToStart, START_CODE } from "./doors/hold.js";
 import { plain, showsWords, UNSEEN, withoutMarks } from "./plain.js";
 import { actOnCase, caseRecords, knockRecords, type CaseStatus, doorCaseView, type ExportedCase, exportedCases, listCases, onCases, openCasesOf, SIGNED_ACTIONS } from "./doors/cases.js";
-import { type ChatHandlingAccess, type Handling, handlingCountOf, HandlingCursorError, handlingFor, handlingOf, handlingPage } from "./handling.js";
+import { type HandlingCount, handlingCountOf, HandlingCursorError, handlingPage } from "./handling.js";
 import { type ChatLine, type ChatLinesAccess, keepLines, linesFor, seenFrom, servedLines } from "./chatlines.js";
 import { checkPair, doorPairOf, type DoorPair, forwardSubscribe, linkAfterCheck, memberNow, PairError, subscribeOf } from "./doors/install-door.js";
 import { checkTogether, CONFIRM_SIGNATURE, type DraftAt, sendConfirm, TogetherError } from "./signed-together.js";
@@ -462,12 +462,6 @@ export interface Deps {
   doors?: DoorsDeps;
   /** Voice calls with a taf (voice.ts): the switch, the relay, and the calls' records. None: no call starts. */
   voice?: VoiceDeps;
-  /**
-   * "What I'm handling" beside the taf's chat (handling.ts: TAFS_CHAT_HANDLING, and TAFS_CHAT_HANDLING_TENANTS for some
-   * accounts only). Off, missing, or an account not in the list: the conversation read serves no `handling` field, and
-   * nothing else in the chat changes. `true` is on for every account.
-   */
-  chatHandling?: boolean | ChatHandlingAccess;
   /**
    * State lines in the taf's chat (chatlines.ts: TAFS_CHAT_STATE_LINES, and TAFS_CHAT_STATE_LINES_TENANTS for some
    * accounts only). Off, missing, or an account not in the list: the conversation read serves no `chat_lines` field,
@@ -1839,9 +1833,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     return { session, report: report(run, langOf(event)) };
   }
   if (parts.length === 4 && method === "GET" && action === "handling") {
-    // The running list's full page (handling.ts handlingPage): there only while the list is on for the account, and
-    // read as the chat's list is, for someone who manages the taf.
-    if (!handlingFor(deps.chatHandling, me.tenantID)) throw new HTTPError(404, "not found");
+    // The running list's full page (handling.ts handlingPage), for someone who manages the taf, as the chat's line is.
     if (taf.job === SETUP_JOB || !(await managesTaf(event, me, taf, deps))) return { groups: [] };
     const { cases, caseRuns, runs } = await openWork(event, me, taf, deps)();
     if (!cases || !caseRuns) throw new HTTPError(503, "the list can't be read now");
@@ -1872,6 +1864,9 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     if (deps.doors) await settlePending(doorContext(deps), me.tenantID, taf.id).catch(() => undefined);
     // What the person wrote that waits for the taf to be done goes now, in each chat where it's done (docs/chat.md).
     await settleChats(event, me, taf, deps).catch(() => undefined);
+    // Read beside the thread, so the chat opens no later for it.
+    const work = openWork(event, me, taf, deps);
+    const handled = managing.then((m) => chatHandling(event, taf, m, work)).catch(() => ({}));
     const [doors, titles, posted] = await Promise.all([managing, titlesOf(event, me, taf, deps), weekOne]);
     const { messages, components, held, drives, sessions, drawn, usage, results } = await conversation(me, posted ? { ...taf, weekOne: posted } : taf, deps, undefined, doors, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event));
     await handOverShown(me.tenantID, taf, components, deps);
@@ -1882,10 +1877,9 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     await fillApprovalNotes(event, me, components, deps);
     const latest = await latestRun(me, taf, sessions, drawn, deps, langOf(event));
     const voice = await chatVoice(event, me, taf, access, deps);
-    const work = openWork(event, me, taf, deps);
-    const handling = await chatHandling(event, me, taf, doors, deps, work);
+    const handling = await handled;
     const lines = await chatLines(event, me, taf, doors, deps, work);
-    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working ?? waits ?? null, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(latest.ended ? { ended: latest.ended } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, [...drawn.keys()], deps)), ...(doors ? await openKnocks(me, taf, deps) : {}), ...(handling ?? {}), ...(lines ? { chat_lines: lines } : {}) };
+    return { messages, components, ...(results.length ? { results } : {}), items: threadItems(messages, components, held, drives), working: latest.working ?? waits ?? null, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(latest.ended ? { ended: latest.ended } : {}), ...(usage ? { usage } : {}), voice, ...(await coachLines(me, taf, [...drawn.keys()], deps)), ...(doors ? await openKnocks(me, taf, deps) : {}), ...handling, ...(lines ? { chat_lines: lines } : {}) };
   }
   if (parts.length === 5 && method === "GET" && action === "conversation") {
     // What waits in this chat goes now, if the taf is done in it: only this chat's.
@@ -4855,13 +4849,6 @@ export async function sweepDeletions(deps: Deps): Promise<Array<{ tenant: string
 }
 
 /**
- * "What I'm handling" for the taf's chat (handling.ts): only while TAFS_CHAT_HANDLING is on for this account (all of
- * them, or those TAFS_CHAT_HANDLING_TENANTS lists), and only for someone who
- * manages the taf, who can open its cases. Its open cases and its scheduled runs paused on
- * the person (jobRuns), read on each read. Off, there's no field. A runs read that fails leaves the runs out; a cases read
- * that fails gives an empty list, never a failed chat.
- */
-/**
  * The taf's cases and runs, read once for the blocks beside its chat (the running list and the state lines), each block
  * taking what it needs and neither reading the other's output. Read only when a block asks; a store that fails to read
  * comes back undefined, so a block can tell "none" from "not read".
@@ -4875,33 +4862,29 @@ interface OpenWork {
 function openWork(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): () => Promise<OpenWork> {
   let read: Promise<OpenWork> | undefined;
   return () => read ??= (async () => {
-    const [cases, caseRuns, runs] = await Promise.all([
+    const [cases, runs] = await Promise.all([
       deps.doors ? openCasesOf({ ...doorContext(deps), lang: langOf(event), zone: me.timeZone ?? "UTC" },
         { tenant: me.tenantID, say: () => Promise.reject(new Error("the list starts nothing")) }, taf).catch(() => undefined) : Promise.resolve([]),
-      deps.doors ? onCases(doorContext(deps), me.tenantID, taf.id).then((o) => new Set(o.runs.keys()), () => undefined) : Promise.resolve(new Set<string>()),
       // The paused runs on their own: a taf whose runs can't be read still lists its cases.
       jobRuns(me, taf, deps).catch(() => undefined),
     ]);
-    return { ...(cases ? { cases } : {}), ...(caseRuns ? { caseRuns } : {}), ...(runs ? { runs } : {}) };
+    // Read once: a case gives the runs it stands for too.
+    return { ...(cases ? { cases, caseRuns: new Set(cases.flatMap((c) => c.runs)) } : {}), ...(runs ? { runs } : {}) };
   })();
 }
 
-async function chatHandling(event: HTTPEvent, me: KIFFIdentity, taf: Taf, manages: boolean, deps: Deps, work: () => Promise<OpenWork>): Promise<Handling | undefined> {
-  if (!handlingFor(deps.chatHandling, me.tenantID)) return undefined;
-  const none: Handling = { handling: [], more: 0 };
-  if (!manages || taf.job === SETUP_JOB) return none;
-  try {
-    const w = wordsIn(langOf(event));
-    const { cases, caseRuns, runs } = await work();
-    // A runs read that fails leaves the runs out; anything else that fails gives an empty list.
-    if (!cases || !caseRuns) return none;
-    // The chat's line, whole, from every open item (never the first HANDLING_MAX): none when nothing is open.
-    const count = handlingCountOf(cases, runs ?? [], caseRuns), lang = langOf(event);
-    const line = w.handling_line(count.open, count.need_you, plural(lang, count.open), plural(lang, count.need_you));
-    return { ...handlingOf(cases, runs ?? [], caseRuns, w), ...(count.open ? { handling_count: { ...count, line } } : {}) };
-  } catch {
-    return none;
-  }
+/**
+ * "What I'm handling" for the taf's chat (handling.ts): one line, from every open case and every scheduled run paused on the
+ * person or the other side, for someone who manages the taf. None with nothing open, and none when the cases can't be read:
+ * never a failed chat. A runs read that fails leaves the runs out.
+ */
+async function chatHandling(event: HTTPEvent, taf: Taf, manages: boolean, work: () => Promise<OpenWork>): Promise<{ handling_count?: HandlingCount }> {
+  if (!manages || taf.job === SETUP_JOB) return {};
+  const { cases, caseRuns, runs } = await work();
+  if (!cases || !caseRuns) return {};
+  const count = handlingCountOf(cases, runs ?? [], caseRuns), lang = langOf(event);
+  if (!count.open) return {};
+  return { handling_count: { ...count, line: wordsIn(lang).handling_line(count.open, count.need_you, plural(lang, count.open), plural(lang, count.need_you)) } };
 }
 
 /**
