@@ -17387,6 +17387,22 @@ describe("GET /v1/brief and Later", () => {
     expect(await rest()).toEqual({ count: 2, words: "2 other tafs need nothing from you." });
   });
 
+  it("gives two tafs signed out of one app a row each, and the brief a decision for the same row", async () => {
+    const w = world(), base = depsOf(w);
+    await w.tafs.put("t_acme", { id: NEW, name: "Bo", job: "refunds", kiffAgent: "bo", nameClaim: "c", created: "2026-10-16T09:00:00Z" });
+    const out = { vendor: "Outlook", kind: "provider", entry: "microsoft-outlook", status: "needs_reconnect" };
+    const conns = [{ ...out, agent: "rae", grant: "grt_rae0000001" }, { ...out, agent: "bo" }];
+    const deps = { ...base, coach: memoryCoach(() => w.now), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) =>
+      url.startsWith("https://planque.test/") ? new Response(JSON.stringify({ connections: conns }), { status: 200 }) : base.fetch!(url, init)) as Deps["fetch"] };
+    const get = async (path: string, query = "") =>
+      JSON.parse((await handle({ rawPath: path, rawQueryString: query, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris" } }, deps)).body);
+    const { reconnects } = await get("/v1/home", "can=reconnect");
+    const decisions = ((await get("/v1/brief")).decisions as Array<{ id: string; ref: { kind: string; grant?: string } }>).filter((d) => d.ref.kind === "connection");
+    expect(reconnects.map((r: { id: string; grant?: string }) => [r.id, r.grant])).toEqual([[`connection:${RAE}:Outlook`, "grt_rae0000001"], [`connection:${NEW}:Outlook`, undefined]]);
+    expect(decisions.map((d) => [d.id, d.ref.grant]).sort()).toEqual(reconnects.map((r: { id: string; grant?: string }) => [r.id, r.grant]).sort());
+    contract("home-reconnects", "Two tafs signed out of one app: Home's `reconnects` (GET /v1/home?can=reconnect), a row for each taf, one with the connection's `grant` and one without, and the brief's decisions (GET /v1/brief) for the same rows, by the same `id`.", { reconnects, decisions });
+  });
+
   it("lists a connection that needs signing in again in Needs you as well, for an app that draws it, with its sign-in's entry", async () => {
     const w = world();
     const conns = [

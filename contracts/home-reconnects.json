@@ -1,0 +1,79 @@
+{
+  "about": "Two tafs signed out of one app: Home's `reconnects` (GET /v1/home?can=reconnect), a row for each taf, one with the connection's `grant` and one without, and the brief's decisions (GET /v1/brief) for the same rows, by the same `id`. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "reconnects": [
+      {
+        "kind": "reconnect",
+        "id": "connection:taf-aaaa0000000000000000:Outlook",
+        "taf": {
+          "id": "taf-aaaa0000000000000000",
+          "name": "Rae"
+        },
+        "vendor": "Outlook",
+        "entry": "microsoft-outlook",
+        "grant": "grt_rae0000001",
+        "words": {
+          "title": "Outlook needs you to sign in again",
+          "line": "Rae can't reach Outlook until then.",
+          "sign_in": "Sign in again"
+        }
+      },
+      {
+        "kind": "reconnect",
+        "id": "connection:taf-cccc0000000000000000:Outlook",
+        "taf": {
+          "id": "taf-cccc0000000000000000",
+          "name": "Bo"
+        },
+        "vendor": "Outlook",
+        "entry": "microsoft-outlook",
+        "words": {
+          "title": "Outlook needs you to sign in again",
+          "line": "Bo can't reach Outlook until then.",
+          "sign_in": "Sign in again"
+        }
+      }
+    ],
+    "decisions": [
+      {
+        "id": "connection:taf-aaaa0000000000000000:Outlook",
+        "question": "Outlook needs you to sign in again",
+        "answers": [
+          {
+            "words": "Sign in again",
+            "answer": "sign_in",
+            "recommended": false
+          }
+        ],
+        "meanwhile": "Rae can't reach Outlook until then.",
+        "urgent": true,
+        "ref": {
+          "kind": "connection",
+          "id": "Outlook",
+          "taf": "taf-aaaa0000000000000000",
+          "entry": "microsoft-outlook",
+          "grant": "grt_rae0000001"
+        }
+      },
+      {
+        "id": "connection:taf-cccc0000000000000000:Outlook",
+        "question": "Outlook needs you to sign in again",
+        "answers": [
+          {
+            "words": "Sign in again",
+            "answer": "sign_in",
+            "recommended": false
+          }
+        ],
+        "meanwhile": "Bo can't reach Outlook until then.",
+        "urgent": true,
+        "ref": {
+          "kind": "connection",
+          "id": "Outlook",
+          "taf": "taf-cccc0000000000000000",
+          "entry": "microsoft-outlook"
+        }
+      }
+    ]
+  }
+}

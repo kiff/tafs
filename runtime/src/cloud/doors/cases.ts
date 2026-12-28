@@ -606,18 +606,26 @@ export async function listCases(ctx: DoorsContext, owner: Owner, taf: Taf) {
  * name, with the runs it stands for. Activity's rows are unchanged: the channel is the running list's alone.
  */
 export async function openCasesOf(ctx: DoorsContext, owner: Owner, taf: Taf): Promise<Array<{ id: string; status: CaseStatus; at: string; runs: string[]; channel?: string }>> {
-  return (await listed(ctx, owner, taf)).map(({ row, channel, runs }) => ({ id: row.id, status: row.status, at: row.at, runs, ...(channel ? { channel } : {}) }));
+  const w = wordsIn(ctx.lang ?? "en");
+  // No row is worded here: a hundred of them, each with its dates, is a tenth of a second of a chat's opening.
+  return (await statesOf(ctx, owner, taf)).map(({ s, status }) => {
+    const channel = channelOf(s, w);
+    return { id: s.c.id, status, at: s.c.at, runs: s.c.runs, ...(channel ? { channel } : {}) };
+  });
+}
+
+/** The taf's cases with where each stands, the person's first, then newest first. */
+async function statesOf(ctx: DoorsContext, owner: Owner, taf: Taf): Promise<Array<{ s: CaseState; status: CaseStatus }>> {
+  const all = await casesOf(ctx, owner.tenant, taf.id);
+  const d = await doorStateOf(ctx, owner.tenant, taf.id, all);
+  const order: Record<CaseStatus, number> = { waiting_on_you: 0, working: 1, waiting_on_them: 2, handled: 3, closed: 4 };
+  return all.map((c) => stateOf(d, c)).map((s) => ({ s, status: statusOf(s) }))
+    .sort((a, b) => order[a.status] - order[b.status] || b.s.c.at.localeCompare(a.s.c.at));
 }
 
 async function listed(ctx: DoorsContext, owner: Owner, taf: Taf) {
   const w = wordsIn(ctx.lang ?? "en");
-  const all = await casesOf(ctx, owner.tenant, taf.id);
-  const d = await doorStateOf(ctx, owner.tenant, taf.id, all);
-  const states = all.map((c) => stateOf(d, c));
-  const rows = states.map((s) => ({ row: rowOf(s, w, taf, ctx.now, ctx.lang ?? "en", ctx.zone ?? "UTC"), channel: channelOf(s, w), runs: s.c.runs }));
-  const order: Record<CaseStatus, number> = { waiting_on_you: 0, working: 1, waiting_on_them: 2, handled: 3, closed: 4 };
-  rows.sort((a, b) => order[a.row.status] - order[b.row.status] || b.row.at.localeCompare(a.row.at));
-  return rows;
+  return (await statesOf(ctx, owner, taf)).map(({ s }) => ({ row: rowOf(s, w, taf, ctx.now, ctx.lang ?? "en", ctx.zone ?? "UTC") }));
 }
 
 /** A case as the account export gives it: what a case keeps, flattened as its view is, and none of tafs cloud's own ids. */

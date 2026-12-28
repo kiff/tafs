@@ -1325,7 +1325,7 @@ has it, and no other block reads it.
   for their answer, or a call KIFF holds for them) waits on them; one that waits on nothing but a vendor's event waits on
   the other side.
 - **Computed on each read, never stored:** a case that's handled or closed leaves the count on the next read. It's read
-  beside the thread, so the chat waits no longer for it.
+  beside the thread, each case once and none of them worded, so the chat waits no longer for it, however many there are.
 - **Who sees it:** someone who manages the taf. A runs read that fails leaves the runs out; anything else that fails
   serves no line, never a failed chat.
 - **The rows that stood in the chat** (`handling` and `more`, at most 20) aren't served any more: the page holds them. An

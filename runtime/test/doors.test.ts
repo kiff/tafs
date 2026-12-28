@@ -6660,10 +6660,12 @@ describe("the taf's running list", () => {
       return typeof v === "function" ? v.bind(t) : v;
     } }) };
     const id = ((await handle({ rawPath: `/v1/tafs/${REFUNDS}/cases`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps)).body.match(/"id":"([^"]+)"/))![1]!;
-    asked.length = 0;
-    const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/handling`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
-    expect(r.body).toContain(id);
-    expect(asked.filter((k) => k.endsWith(id))).toHaveLength(1);
+    for (const [path, said] of [["handling", id], ["conversation", "Handling 1 "]]) {
+      asked.length = 0;
+      const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/${path}`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+      expect(r.body).toContain(said);
+      expect(asked.filter((k) => k.endsWith(id)), path).toHaveLength(1);
+    }
   });
 
   it("counts a paused run once, as the case it's for, and one that's no case's beside it", async () => {

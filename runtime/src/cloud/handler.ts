@@ -22487,10 +22487,12 @@ async function logoRoute(key: string, deps: Deps): Promise<PageResponse> {
 /** The taf's open knocks, for its thread: someone without a key wrote, and waits for the owner. */
 async function openKnocks(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<{ knocks?: unknown[] }> {
   if (!deps.doors) return {};
-  // A knock a case covers is marked with its case, as in the doors read (doors.ts withCase).
+  const open = (await knocksOf(deps.doors.store, me.tenantID, taf.id).catch(() => [])).filter((k) => k.state === "open");
+  if (!open.length) return {};
+  // A knock a case covers is marked with its case, as in the doors read (doors.ts withCase): a read for each case kept, so
+  // only where a knock waits.
   const covered = await onCases(doorContext(deps), me.tenantID, taf.id).catch(() => ({ knocks: new Map<string, string>() }));
-  const knocks = (await knocksOf(deps.doors.store, me.tenantID, taf.id).catch(() => [])).filter((k) => k.state === "open").map((k) => withCase(k, covered.knocks.get(k.id)));
-  return knocks.length ? { knocks } : {};
+  return { knocks: open.map((k) => withCase(k, covered.knocks.get(k.id))) };
 }
 
 /**
