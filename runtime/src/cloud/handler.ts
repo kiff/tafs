@@ -1117,7 +1117,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   if (parts[1] === "push") return push(event, method, parts, deps);
   if (parts[1] === "voice" || (parts[1] === "me" && parts[2] === "voice")) return voiceRoutes(event, method, parts, deps);
   if (parts[1] === "alerts" && parts.length === 2) return alerts(event, method, await person(event, deps), deps);
-  if (parts[1] === "home" && parts.length === 2 && method === "GET") return home(event, await person(event, deps), deps);
+  if (parts[1] === "home" && parts.length === 2 && method === "GET") return markedHome(event, await person(event, deps), deps);
   if (parts[1] === "home" && parts[2] === "changed" && parts.length === 3 && method === "GET") return homeChanged(await person(event, deps), deps);
   if (parts[1] === "ready" && parts.length === 2 && method === "GET") return ready(event, await person(event, deps), deps);
   if (parts[1] === "brief" && parts.length === 2 && method === "GET") return brief(event, await person(event, deps), deps);
@@ -16202,10 +16202,17 @@ async function homeChanged(me: KIFFIdentity, deps: Deps): Promise<{ changed: str
   }
 }
 
-async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
-  // Read before anything Home says, and waited for: a change that comes in between then moves the mark past this one, and the
-  // app reads Home once more. Read beside the rest, it could stand for a change that this answer doesn't have.
+/**
+ * GET /v1/home: Home, with the mark that GET /v1/home/changed answers while nothing has changed since. It's read before anything
+ * Home says, and waited for: a change that comes in between then moves the mark past this one, and the app reads Home once more.
+ * Read beside the rest, it could stand for a change that this answer doesn't have. One that can't be read is left out.
+ */
+async function markedHome(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   const changed = deps.coach ? await changedMark(deps.coach, me.tenantID, me.subject).catch((err) => { console.error(`changed not read: ${errorKind(err)}`); return undefined; }) : undefined;
+  return { ...await home(event, me, deps), ...(changed === undefined ? {} : { changed }) };
+}
+
+async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // planque's two lists need the account alone and are read last, so they're asked first, and nothing waits for them before
   // the tafs' own reads are in. Each keeps its own way to fail.
   // The account's connections, read once: a taf whose app needs signing in again says so (signedOutApp),
@@ -16472,8 +16479,6 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // The filter row's labels, with no taf labelled none: the apps then draw no row, and Home is as before.
   const labels = labelSet ? labelsView(labelSet, listed, labelsOf, langOf(event)) : [];
   return { tafs: withRelevance, headline, setting_up: settingUp, others, removing, limits,
-    // What GET /v1/home/changed answers while nothing has changed since; left out where it couldn't be read.
-    ...(changed === undefined ? {} : { changed }),
     // How every app moves the mascot, so it changes without an app release.
     look: { mascot_motion: MASCOT_MOTION },
     ...(labels.length ? { labels, labels_words: { all: wordsIn(langOf(event)).labels_all } } : {}), ...(doors.length ? { doors_offered: doors } : {}),
