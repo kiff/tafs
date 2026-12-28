@@ -1,5 +1,4 @@
 import { type AttributeValue, ConditionalCheckFailedException, PutItemCommand } from "@aws-sdk/client-dynamodb";
-import { randomUUID } from "node:crypto";
 import { isIP } from "node:net";
 import { errorKind } from "./logsafe.js";
 
@@ -17,7 +16,7 @@ const WRITE_MS = 1_000;
 /** The rows this copy knows to be written, at most: the oldest go first, and each hour begins anew. */
 const KNOWN_MAX = 10_000;
 
-/** One item of the table. A gap (`gap#…`) says that a row couldn't be written at that second, and names nobody. */
+/** One item of the table. A gap (`gap#…`) says that a row couldn't be written at that second, and names nobody: one a second, whoever calls. */
 export interface AccessItem { pk: string; sk: string; edge: string; ttl: number; person?: string; at?: string; ip?: string; port?: number }
 
 export interface AccessStore {
@@ -46,9 +45,9 @@ const within = <T>(p: Promise<T>): Promise<T> => {
  * copies of tafs cloud ask, and the first time stands. It never fails its caller: a row that couldn't be written is said in the
  * log by its kind alone, leaves a gap that names nobody, and is tried again at the person's next call.
  */
-export function accessRecords(store: AccessStore): AccessRecords {
+export function accessRecords(store: AccessStore, knownMax = KNOWN_MAX): AccessRecords {
   const known = new Set<string>();
-  let hour = "";
+  let hour = "", gap = "";
   return async (who, from) => {
     if (!ASKED_IN.has(from.country)) return;
     const at = `${(store.now?.() ?? new Date()).toISOString().slice(0, 19)}Z`;
@@ -62,14 +61,17 @@ export function accessRecords(store: AccessStore): AccessRecords {
       if (known.has(key)) return;
       try {
         await within(store.put({ pk, sk, person: who.person, at, ip: read.ip, port: read.port, edge: EDGE, ttl }));
-        if (known.size >= KNOWN_MAX) known.delete(known.values().next().value!);
+        if (known.size >= knownMax) known.delete(known.values().next().value!);
         known.add(key);
         return;
       } catch (err) { error = errorKind(err); }
     }
     console.error(JSON.stringify({ event: "access_record_failed", edge: EDGE, error }));
-    await within(store.put({ pk: `gap#${EDGE}`, sk: `${at}#${randomUUID()}`, edge: EDGE, ttl })).catch((err: unknown) =>
-      console.error(JSON.stringify({ event: "access_gap_failed", edge: EDGE, error: errorKind(err) })));
+    if (gap === at) return;
+    try {
+      await within(store.put({ pk: `gap#${EDGE}`, sk: at, edge: EDGE, ttl }));
+      gap = at;
+    } catch (err) { console.error(JSON.stringify({ event: "access_gap_failed", edge: EDGE, error: errorKind(err) })); }
   };
 }
 

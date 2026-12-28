@@ -15,12 +15,12 @@ afterEach(() => { vi.restoreAllMocks(); });
 
 const ana = { tenant_id: "t_acme", subject: "u_ana", capabilities: ["cards.manage"], time_zone: "America/Sao_Paulo" };
 /** tafs cloud with its front door, and a table that keeps one item for each key, as DynamoDB does under the writer's condition. */
-function world(opts: { put?: (item: AccessItem) => Promise<"kept" | "there">; me?: Record<string, unknown> } = {}) {
+function world(opts: { put?: (item: AccessItem) => Promise<"kept" | "there">; me?: Record<string, unknown>; knownMax?: number } = {}) {
   const clock = { at: new Date("2026-12-28T06:59:30.250Z") };
   const items = new Map<string, AccessItem>();
   const tried: AccessItem[] = [];
   const put = opts.put ?? (async (i: AccessItem) => { const k = `${i.pk}|${i.sk}`; if (items.has(k)) return "there" as const; items.set(k, i); return "kept" as const; });
-  const instance = () => accessRecords({ put: async (i) => { tried.push(i); return put(i); }, now: () => clock.at });
+  const instance = () => accessRecords({ put: async (i) => { tried.push(i); return put(i); }, now: () => clock.at }, opts.knownMax);
   const deps = (access = instance()) => ({
     fetch: async () => new Response(JSON.stringify(opts.me ?? ana)), frontDoor: { keys: async () => [KEY], only: false }, access,
   }) as unknown as Deps;
@@ -81,6 +81,42 @@ describe("the record of a person's use from Brazil, which its law asks for", () 
     for (const never of [IP, PORT, "u_ana", "t_acme", KEY]) expect(said.join("\n") + JSON.stringify(w.tried)).not.toContain(never);
   });
 
+  it("leaves one gap a second at most, however many call, and over every copy of tafs cloud", async () => {
+    const w = world();
+    const untold = () => ({ ...w.deps(), frontDoor: { keys: async () => undefined, only: true } }) as unknown as Deps;
+    const one = untold(), another = untold();
+    for (const d of [one, one, one, another]) await handle(call(), d);
+    // Each copy asks the table once for that second, and the table keeps one.
+    expect(w.tried).toHaveLength(2);
+    expect([...w.items.keys()]).toEqual(["gap#tafs|2026-12-28T06:59:30Z"]);
+    w.clock.at = new Date("2026-12-28T06:59:31Z");
+    await handle(call(), one);
+    expect(w.items.size).toBe(2);
+  });
+
+  it("tries a gap again in its second where it couldn't be written", async () => {
+    let broken = true;
+    const w = world({ put: async () => { if (broken) throw new Error("no table"); return "kept"; } });
+    const d = { ...w.deps(), frontDoor: { keys: async () => undefined, only: true } } as unknown as Deps;
+    await handle(call(), d);
+    expect(said.join("\n")).toContain("access_gap_failed");
+    broken = false;
+    for (let i = 0; i < 2; i++) await handle(call(), d);
+    expect(w.tried).toHaveLength(2);
+  });
+
+  it("knows so many of its rows and no more, the oldest going first", async () => {
+    const w = world({ knownMax: 2 });
+    const d = w.deps();
+    const from = async (port: number) => { const before = w.tried.length; await handle(call({ "cloudfront-viewer-address": `${IP}:${port}` }), d); return w.tried.length - before; };
+    for (const port of [1001, 1002, 1003]) expect(await from(port)).toBe(1);
+    expect(await from(1003)).toBe(0);
+    expect(await from(1002)).toBe(0);
+    // The first went for the third, so the table is asked for it again, and keeps the one it has.
+    expect(await from(1001)).toBe(1);
+    expect(w.items.size).toBe(3);
+  });
+
   it("isn't kept of somebody who isn't signed in as a person", async () => {
     const w = world({ me: { ...ana, api_key: true, api_key_id: "key_1" } });
     const r = await handle(call(), w.deps());
@@ -101,7 +137,7 @@ describe("the record of a person's use from Brazil, which its law asks for", () 
         expect((await answer).statusCode).toBe(200);
         const gap = w.tried.find((i) => i.pk.startsWith("gap#"))!;
         expect(Object.keys(gap).sort()).toEqual(["edge", "pk", "sk", "ttl"]);
-        expect(gap).toMatchObject({ pk: "gap#tafs", edge: "tafs", sk: expect.stringMatching(/^2026-12-28T06:59:30Z#[0-9a-f-]{36}$/) });
+        expect(gap).toMatchObject({ pk: "gap#tafs", edge: "tafs", sk: "2026-12-28T06:59:30Z" });
         expect(said.join("\n")).toContain("access_record_failed");
         for (const never of [IP, PORT, "u_ana", "t_acme"]) expect(said.join("\n") + JSON.stringify(gap)).not.toContain(never);
         broken = false;
@@ -128,6 +164,8 @@ describe("the record of a person's use from Brazil, which its law asks for", () 
     expect(grant.match(/dynamodb:[A-Za-z]+/g)).toEqual(["dynamodb:PutItem", "dynamodb:ReturnValues"]);
     expect(grant).toContain('\\"Resource\\": \\"$ACCESS_RECORDS_ARN\\"');
     expect(script).toContain("$FRONT_DOOR_READ$ACCESS_RECORDS_PUT,");
+    // It's looked for where the function writes: in the data's own region.
+    expect(script).toContain('ACCESS_RECORDS_ARN=$(data dynamodb describe-table --table-name "$ACCESS_RECORDS_TABLE"');
     // Its name goes with the front door's own settings, which the stream's function is given none of.
     expect(script).toContain("for v in FRONT_DOOR_SECRET_ID FRONT_DOOR_SECRET_REGION ACCESS_RECORDS_TABLE; do");
     expect(script).toContain('STREAM_ENV=${ENV/"$FRONT_DOOR_ENV"/}');
