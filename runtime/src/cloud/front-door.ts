@@ -30,6 +30,22 @@ export async function cameBy(sent: string, door: FrontDoor): Promise<{ by: CameB
   return found ? { by: "through" } : { by: "past", header: sent ? "wrong" : "none" };
 }
 
+/** What CloudFront itself says of a call that it passes on: where it came from. */
+export const VIEWER_HEADERS = { country: "cloudfront-viewer-country", address: "cloudfront-viewer-address" } as const;
+
+const saidOf = new WeakMap<FrontDoor, string>();
+/**
+ * Says which of those the front door left out of a call that came through it, by the header's name and once an hour. The record
+ * of a use from Brazil rests on them: with no country no call counts as from there, and it would look as if nobody had come.
+ */
+export function sayLeftOut(door: FrontDoor, sent: (name: string) => string): void {
+  const headers = Object.values(VIEWER_HEADERS).filter((name) => !sent(name));
+  const now = `${new Date().toISOString().slice(0, 13)} ${headers}`;
+  if (!headers.length || saidOf.get(door) === now) return;
+  saidOf.set(door, now);
+  console.error(JSON.stringify({ event: "front_door_left_out", headers }));
+}
+
 /** How long the keys are kept once read, so that a change of key reaches a running function by itself. */
 export const FRONT_DOOR_KEPT_MS = 5 * 60_000;
 /** How long after a read that failed the next one is made: never by each call. */

@@ -28,6 +28,24 @@ describe("a call that came through the front door", () => {
     expect(past()).toEqual([]);
   });
 
+  it("says once an hour which of CloudFront's own headers it came without, and never what one held", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-28T10:59:00Z"), toFake: ["Date"] });
+    try {
+      const d = deps(door([NOW])), left = () => lines.filter((l) => l.event === "front_door_left_out").map((l) => l.headers);
+      const from = async (country: string, address: string, key = NOW) => { await handle(call({ "x-kiff-origin": key, "cloudfront-viewer-country": country, "cloudfront-viewer-address": address }), d); return left(); };
+      expect(await from("FR", "203.0.113.9:4711")).toEqual([]);
+      // Past the front door anybody writes them, so one that's missing there says nothing of it.
+      expect(await from("", "", "x".repeat(40))).toEqual([]);
+      const country = ["cloudfront-viewer-country"], both = [...country, "cloudfront-viewer-address"];
+      expect(await from("", "203.0.113.9:4711")).toEqual([country]);
+      expect(await from("", "203.0.113.9:4711")).toEqual([country]);
+      expect(await from("", "")).toEqual([country, both]);
+      vi.setSystemTime(new Date("2026-12-28T11:00:00Z"));
+      expect(await from("", "")).toEqual([country, both, both]);
+      expect(JSON.stringify(lines)).not.toContain("203.0.113");
+    } finally { vi.useRealTimers(); }
+  });
+
   it("is counted without the header, or with another: by its route with the caller's own parts left out, and goes on", async () => {
     const address = "203.0.113.9:4711";
     for (const headers of [{}, { "x-kiff-origin": "x".repeat(40) }] as Record<string, string>[]) {

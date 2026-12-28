@@ -71,24 +71,6 @@ describe("the record of a person's use from Brazil, which its law asks for", () 
     expect(w.tried.filter((i) => i.pk.startsWith("acct#"))).toEqual([]);
   });
 
-  it("says once an hour which header the front door left out, since no country would look like nobody from there", async () => {
-    const w = world(), d = w.deps(), unsaid = () => said.filter((l) => l.includes("front_door_left_out")).length;
-    const from = async (country: string) => { await handle(call({ "cloudfront-viewer-country": country }), d); return unsaid(); };
-    expect(await from("FR")).toBe(0);
-    expect(await from("")).toBe(1);
-    expect(await from("")).toBe(1);
-    w.clock.at = new Date("2026-12-28T07:00:00Z");
-    expect(await from("")).toBe(2);
-    expect(said.filter((l) => l.includes("left_out"))[0]).toBe(JSON.stringify({ event: "front_door_left_out", edge: "tafs", headers: ["cloudfront-viewer-country"] }));
-    expect(w.tried).toEqual([]);
-    await handle(call({ "cloudfront-viewer-country": "FR", "cloudfront-viewer-address": "" }), d);
-    expect(said.filter((l) => l.includes("left_out")).at(-1)).toBe(JSON.stringify({ event: "front_door_left_out", edge: "tafs", headers: ["cloudfront-viewer-address"] }));
-    // Where it can't be told whose word a header is, one that's missing says nothing of the front door.
-    const other = world();
-    await handle(call({ "cloudfront-viewer-country": "" }), { ...other.deps(), frontDoor: { keys: async () => undefined, only: false } } as unknown as Deps);
-    expect(unsaid()).toBe(3);
-  });
-
   it("leaves a gap, and a line in the log, where it can't be told that the front door said the address", async () => {
     const w = world();
     const d = { ...w.deps(), frontDoor: { keys: async () => undefined, only: true } } as unknown as Deps;
