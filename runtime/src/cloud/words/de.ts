@@ -331,6 +331,7 @@ export const de: Words = {
   approval_failed_default: "es hat nicht geklappt",
   approval_status: (status: string) => ({ pending: "ausstehend", approved: "genehmigt", signed_in: "angemeldet", needs_reconnect: "wartet auf erneute Anmeldung", listed: "gelistet", connected: "verbunden", failed: "fehlgeschlagen", revoked: "getrennt", unknown: "unbekannt" } as Record<string, string>)[status] ?? status.replace(/_/g, " "),
   approval_answer_approved: "Genehmigt",
+  approval_answer_approved_by_colleague: "Von jemandem aus dem Team genehmigt",
   approval_answer_declined: "Abgelehnt",
   approval_no_not_kept: "Dein Nein ist noch nicht gespeichert, dies könnte also noch genehmigt werden. Versuche es gleich noch einmal.",
   approval_said_no: "Du hast hierzu Nein gesagt, es kann also nicht mehr genehmigt werden. Bitte Coach um eine neue Karte.",

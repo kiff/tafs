@@ -324,6 +324,7 @@ export const bg: Words = {
   approval_failed_default: "не стана",
   approval_status: (status: string) => ({ pending: "изчаква", approved: "одобрено", signed_in: "влязло", needs_reconnect: "чака нов вход", listed: "в списъка", connected: "свързано", failed: "неуспешно", revoked: "оттеглено", unknown: "неизвестно" } as Record<string, string>)[status] ?? status.replace(/_/g, " "),
   approval_answer_approved: "Одобрено",
+  approval_answer_approved_by_colleague: "Одобрено от друг човек от екипа",
   approval_answer_declined: "Отказано",
   approval_no_not_kept: "Вашият отказ още не е запазен, така че това все още може да бъде одобрено. Опитайте отново след малко.",
   approval_said_no: "Вие отказахте това, така че то вече не може да бъде одобрено. Поискайте ново от Coach.",

@@ -324,6 +324,7 @@ export const lt: Words = {
   approval_failed_default: "nepavyko",
   approval_status: (status: string) => ({ pending: "laukiama", approved: "patvirtinta", signed_in: "prisijungta", needs_reconnect: "laukia pakartotinio prisijungimo", listed: "įtraukta į sąrašą", connected: "prijungta", failed: "nepavyko", revoked: "atšaukta", unknown: "nežinoma" } as Record<string, string>)[status] ?? status.replace(/_/g, " "),
   approval_answer_approved: "Patvirtinta",
+  approval_answer_approved_by_colleague: "Patvirtino kitas komandos narys",
   approval_answer_declined: "Atmesta",
   approval_no_not_kept: "Jūsų atsisakymas dar neišsaugotas, todėl tai vis dar gali būti patvirtinta. Bandykite dar kartą po akimirkos.",
   approval_said_no: "Jūs to atsisakėte, todėl to patvirtinti nebegalima. Paprašykite Coach naujo.",

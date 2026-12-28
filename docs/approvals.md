@@ -514,6 +514,17 @@ reports the yes answers its person alone: it connects nothing and tells Coach no
 time. KIFF tells a yes for a day. Where no taf came of it by then, the yes is spent (`YES_TOLD_MS`): Coach asks again with a
 new draft, and a later word of the old one makes nothing.
 
+**One version of a draft belongs to one such card,** since a yes names the draft and not the card. A second card over it that
+would set up something else (another hour, name or instructions) goes back to Coach before anybody can say yes, and the first
+one's yes makes the first one's taf. The same card shown again takes the first one's place, and the yes answers that one.
+
+**Whose yes counts is KIFF's to say.** Whoever may approve on the account can say yes to a card that a colleague asked for.
+The taf is made for the person who asked, and the card says "Approved by a colleague", never that its reader said yes.
+
+**A yes that comes in after the person wrote under the card** has their message as the card's answer, so what came of the yes
+is drawn beneath it in the chat, made or not, and Coach reads it with their next message. Where no taf was made, also because
+the day ended (`lateYeses`), the chat stands in Needs you and the brief until Coach has been told, or it's set aside.
+
 **The apps that such a card names** are connected as the taf's key is claimed (`claimTafDraft` with `connect`): kiff/agents asks
 planque with that key, and planque connects what KIFF says was approved. No taf is made before all of them are connected:
 

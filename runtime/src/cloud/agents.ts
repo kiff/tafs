@@ -66,7 +66,7 @@ export interface Look { tool: string; arguments?: Record<string, unknown>; items
  */
 export interface Looked { looked?: boolean; holds?: string; reason?: string; refused?: true; vendor?: string; check?: string; checked?: false }
 
-export type ResultOutcome = { taf_id: string; check?: string; look?: string; first_run?: string; waits_for_start?: true } | { version: number; hours?: string } | { failed: string };
+export type ResultOutcome = { taf_id: string; check?: string; look?: string; first_run?: string; waits_for_start?: true; by_colleague?: true } | { version: number; hours?: string } | { failed: string; by_colleague?: true };
 
 /** A run that keeps a switch from beginning, as kiff/agents names it in the 409 (kiff/tafs#206). */
 export interface BlockingRun {
@@ -1141,8 +1141,10 @@ export class Agents {
   /**
    * Answers a `result` card in tafs cloud's own name (`answered_by`), never the
    * person's: what came of handing the owner over to the taf, `{taf_id}`,
-   * `{version}` or `{failed}`. Only a result takes it, and only tafs cloud sends it;
-   * a person's answer never carries it. The run goes on in the background.
+   * `{version}` or `{failed}`. A result takes it, and so does an approval that holds
+   * its taf whole, whose yes made it: there `by_colleague` says that somebody other
+   * than the run's own person gave that yes. Only tafs cloud sends it; a person's
+   * answer never carries it. The run goes on in the background.
    */
   answerResult(tenant: string, agent: string, run: string, card: string, outcome: ResultOutcome): Promise<Run> {
     return this.call("POST", tenant, ["agents", agent, "runs", run, "cards", card, "answer"], { answer: outcome, answered_by: ANSWERED_BY, background: true });

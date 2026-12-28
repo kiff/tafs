@@ -207,6 +207,7 @@ export const hi: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `${vendor} से कनेक्शन काम नहीं किया, इसलिए कुछ भी नहीं जुड़ा। आप फिर से कोशिश कर सकते हैं, या Coach से वजह पूछ सकते हैं।`,
   approval_failed_default: "यह पूरा नहीं हुआ",
   approval_answer_approved: "मंज़ूर",
+  approval_answer_approved_by_colleague: "किसी सहकर्मी ने मंज़ूर किया",
   approval_answer_declined: "अस्वीकार",
   approval_no_not_kept: "आपकी \"नहीं\" अभी रखी नहीं गई है, इसलिए यह अब भी मंज़ूर हो सकता है। थोड़ी देर में फिर से कोशिश करें।",
   approval_said_no: "आपने इसे \"नहीं\" कहा, इसलिए यह अब मंज़ूर नहीं हो सकता। Coach से नया माँगें।",

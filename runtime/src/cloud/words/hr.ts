@@ -324,6 +324,7 @@ export const hr: Words = {
   approval_failed_default: "nije uspjelo",
   approval_status: (status: string) => ({ pending: "na čekanju", approved: "odobreno", signed_in: "prijavljeno", needs_reconnect: "čeka ponovnu prijavu", listed: "navedeno", connected: "povezano", failed: "neuspjelo", revoked: "opozvano", unknown: "nepoznato" } as Record<string, string>)[status] ?? status.replace(/_/g, " "),
   approval_answer_approved: "Odobreno",
+  approval_answer_approved_by_colleague: "Odobrio je netko drugi iz tima",
   approval_answer_declined: "Odbijeno",
   approval_no_not_kept: "Vaše odbijanje još nije spremljeno, pa bi se ovo još moglo odobriti. Pokušajte ponovno za trenutak.",
   approval_said_no: "Ovo ste odbili, pa se više ne može odobriti. Zatražite novo od Coacha.",

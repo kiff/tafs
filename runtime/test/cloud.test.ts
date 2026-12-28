@@ -18092,6 +18092,152 @@ describe("KIFF's word that a person approved a draft", () => {
       });
     });
 
+    it("makes it for the person who asked where a colleague may approve, and says that a colleague did", async () => {
+      const { w, deps, yes, taf, answer } = await drawn();
+      expect(await yes({ confirmed_by: "u_max" })).toEqual([200, true]);
+      expect(answer()).toEqual({ answer: { taf_id: taf()[0]!.id, by_colleague: true }, answered_by: "tafs cloud" });
+      expect((await chat(w, deps))[0]).toEqual(["approval", "ask", undefined, "approved", "Approved by a colleague", undefined]);
+    });
+
+    it("says that a colleague approved it also where it can't be made", async () => {
+      const { yes, answer } = await drawn({ ...CARD, taf: { ...TAF, sources: [{ kind: "form", name: "Leads" }] } });
+      await yes({ confirmed_by: "u_max" });
+      expect(answer()!.answer).toMatchObject({ failed: expect.stringContaining('the form "Leads" has no id'), by_colleague: true });
+    });
+
+    it("tells Coach of a colleague's yes after a message as the colleague's, and never as the asker's", async () => {
+      const { w, run, deps, yes } = await drawn();
+      Object.assign(run.requirements![0]!, { answered: w.now.toISOString(), result: { wrote: "and thank you" } });
+      run.status = "RUNNING";
+      expect(await yes({ confirmed_by: "u_max" })).toEqual([200, true]);
+      expect(await deps.coach!.get(coachKeys.chatNotes("t_acme", "u_ana", run.session))).toMatchObject([{ text: expect.stringContaining("A colleague who may approve on this account approved it after their message") }]);
+    });
+
+    it("lets the name go that a yes which came to nothing left, once the taf is made", async () => {
+      const { deps, w, yes } = await drawn();
+      await deps.coach!.put("t_acme#half-made#refunds-x", { name: "Refunds" }, new Date(w.now.getTime() + 86_400_000));
+      expect(await yes()).toEqual([200, true]);
+      expect(await deps.coach!.get("t_acme#half-made#refunds-x")).toBeUndefined();
+    });
+
+    // A message sets Coach going again, so the card waits no more: a yes that then comes to nothing has no card left to say it.
+    describe("and comes to nothing after a message of theirs", () => {
+      const FAILED = ["result", "made-ask", "", undefined, "", { failed: "Coach's hand-over wasn't finished" }];
+      const BAD = { ...CARD, taf: { ...TAF, sources: [{ kind: "form", name: "Leads" }] } };
+      const NOTES = (session: string) => coachKeys.chatNotes("t_acme", "u_ana", session);
+      const LATE = "t_acme#late-yes#u_ana";
+      type Drawn = Awaited<ReturnType<typeof drawn>>;
+      const wrote = ({ w, run }: Drawn) => {
+        Object.assign(run.requirements![0]!, { answered: w.now.toISOString(), result: { wrote: "and thank you" } });
+        run.status = "RUNNING";
+      };
+      const ago = (d: Drawn, minutes: number) => d.yes({ confirmed_at: new Date(d.w.now.getTime() - minutes * 60_000).toISOString() });
+      const ask = async (d: Drawn, method: string, path: string, token = "ana") => {
+        const r = await handle({ rawPath: path, requestContext: { http: { method } }, headers: { Authorization: `Bearer ${token}`, ...removalSig(method, path) } } as HTTPEvent, d.deps);
+        return { status: r.statusCode, body: JSON.parse(r.body) };
+      };
+      const waits = async (d: Drawn, token?: string) => ((await ask(d, "GET", "/v1/home", token)).body.coach_waiting ?? []) as Array<{ session: string; words: { line: string } }>;
+      /** Its apps named by its draft, one of them failing. */
+      const failing = async (d: Drawn) => {
+        const place = "t_acme#approved-card#drf_s1#1";
+        await d.deps.coach!.put(place, { ...await d.deps.coach!.get(place) as object, connects: true }, new Date(d.w.now.getTime() + 7 * 24 * 3600_000));
+        d.w.agents.setupDrafts.get("drf_s1")!.connects = { connect: "answered", connections: [{ grant: "grt_0", app: "Outlook", status: "failed" }] };
+      };
+      const ENDS: Array<[string, Record<string, unknown>, RegExp, (d: Drawn) => Promise<void>]> = [
+        ["a taf that can't be made as written", BAD, /the form "Leads" has no id/, async (d) => { expect(await d.yes()).toEqual([200, false]); }],
+        ["an app that isn't connected within the hour", CARD, /"Outlook" couldn't be connected/, async (d) => {
+          await failing(d);
+          expect(await ago(d, 1)).toEqual([503, "yes_unread"]);
+          expect(await waits(d)).toEqual([]);
+          expect(await ago(d, 60)).toEqual([200, false]);
+        }],
+        ["a day in which nothing was made", CARD, /over a day ago/, async (d) => {
+          await failing(d);
+          expect(await ago(d, 1)).toEqual([503, "yes_unread"]);
+          d.w.now = new Date(d.w.now.getTime() + 25 * 3600_000);
+        }],
+      ];
+
+      it.each(ENDS)("is told in its chat and waits in Needs you, for %s", async (_what, card, why, end) => {
+        const d = await drawn(card);
+        wrote(d);
+        await end(d);
+        expect((await waits(d)).map((r) => [r.session, r.words.line])).toEqual([[d.run.session, expect.stringMatching(/^Refunds: /)]]);
+        expect((await ask(d, "GET", "/v1/brief")).body.coach_waiting).toMatchObject({ count: 1 });
+        const [approval, made] = await chat(d.w, d.deps);
+        expect([approval![1], approval![5]]).toEqual(["ask", undefined]);
+        expect(made).toEqual(FAILED);
+        expect(await d.deps.coach!.get(NOTES(d.run.session))).toMatchObject([{ text: expect.stringMatching(why), draft: "drf_s1" }]);
+        expect([d.taf(), d.asked("answerResult")]).toEqual([[], []]);
+        // Read again, or told again by KIFF: once is enough.
+        await d.yes();
+        await waits(d);
+        expect(await d.deps.coach!.get(NOTES(d.run.session))).toHaveLength(1);
+      });
+
+      it.each(ENDS)("ends in its chat's own read too, with nobody at Home, for %s", async (_what, card, _why, end) => {
+        const d = await drawn(card);
+        wrote(d);
+        await end(d);
+        expect((await chat(d.w, d.deps))[1]).toEqual(FAILED);
+      });
+
+      it("waits no more once Coach has been told, and its chat says it still", async () => {
+        const d = await drawn(BAD);
+        wrote(d);
+        await d.yes();
+        expect(await waits(d)).toHaveLength(1);
+        await d.deps.coach!.take(NOTES(d.run.session));
+        expect(await waits(d)).toEqual([]);
+        expect(await d.deps.coach!.get(LATE) ?? []).toEqual([]);
+        expect((await chat(d.w, d.deps))[1]).toEqual(FAILED);
+      });
+
+      it("waits no more once Coach has been told, also where its chat has a word on another draft left", async () => {
+        const d = await drawn(BAD);
+        wrote(d);
+        await d.yes();
+        await d.deps.coach!.take(NOTES(d.run.session));
+        await d.deps.coach!.append(NOTES(d.run.session), { at: d.w.now.toISOString(), text: "[approval ask] another's", draft: "drf_s2" }, new Date(d.w.now.getTime() + 24 * 3600_000));
+        expect(await waits(d)).toEqual([]);
+      });
+
+      it("is nobody else's to see", async () => {
+        const d = await drawn(BAD);
+        wrote(d);
+        await d.yes();
+        expect(await waits(d, "owner")).toEqual([]);
+        expect(await waits(d)).toHaveLength(1);
+      });
+
+      it.each(["/v1/home/coach-waiting/set-aside", "one"])("is let go by its person, with %s", async (path) => {
+        const d = await drawn(BAD);
+        wrote(d);
+        await d.yes();
+        const r = await ask(d, "POST", path === "one" ? `/v1/home/coach-waiting/${d.run.session}/set-aside` : path);
+        expect(r.status).toBe(200);
+        expect(await waits(d)).toEqual([]);
+      });
+
+      it("leaves nothing to wait for where the taf is made", async () => {
+        const d = await drawn();
+        wrote(d);
+        expect(await d.yes()).toEqual([200, true]);
+        expect(await waits(d)).toEqual([]);
+        expect(await d.deps.coach!.get(LATE) ?? []).toEqual([]);
+      });
+
+      it("goes with its chat, and leaves another chat's", async () => {
+        const d = await drawn(BAD);
+        wrote(d);
+        await d.yes();
+        await d.deps.coach!.appendKept(LATE, { draft: "drf_other", session: "ses_other", run: "run_other", seq: 1, component: "x", agent: "other-x", name: "Other", at: d.w.now.toISOString() }, new Date(d.w.now.getTime() + 86_400_000));
+        d.run.status = "COMPLETED";
+        expect((await ask(d, "DELETE", `/v1/tafs/${COACH}/chats/${d.run.session}`)).status).toBe(200);
+        expect(await d.deps.coach!.get(LATE)).toMatchObject([{ draft: "drf_other" }]);
+      });
+    });
+
     it("sends a taf that can't be made as written back to Coach, once", async () => {
       const { yes, taf, asked, answer } = await drawn({ ...CARD, taf: { ...TAF, sources: [{ kind: "form", name: "Leads" }] } });
       expect([await yes(), await yes()]).toEqual([[200, false], [200, false]]);
@@ -18103,6 +18249,16 @@ describe("KIFF's word that a person approved a draft", () => {
       const { w, yes, taf } = await drawn({ ...CARD, taf: { ...TAF, cron: "0 3 * * *" } });
       expect(await yes()).toEqual([200, true]);
       expect(w.agents.calls.filter((c) => c.startsWith("createSchedule "))).toEqual([expect.stringContaining(`${taf()[0]!.id} */30 * * * *`)]);
+    });
+
+    it.each([
+      ["for one date", { cron: undefined, once: "2027-01-14T09:00", taf: { ...TAF, check: undefined, cron: "0 3 * * *" } }],
+      ["from its chat alone", { cron: undefined, unscheduled: true, taf: { ...TAF, check: undefined, cron: "0 3 * * *" } }],
+    ])("works %s where its card said so, and never at an hour of the taf's own words", async (_what, over) => {
+      const { w, yes, taf, answer } = await drawn({ ...CARD, taf: { ...TAF, cron: "0 3 * * *" }, ...over });
+      expect([await yes(), answer()?.answer]).toEqual([[200, true], { taf_id: taf()[0]?.id }]);
+      expect(taf()).toHaveLength(1);
+      expect(w.agents.calls.filter((c) => c.startsWith("createSchedule ")).join()).not.toContain("0 3 * * *");
     });
   });
 });

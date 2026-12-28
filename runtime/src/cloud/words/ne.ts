@@ -207,6 +207,7 @@ export const ne: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `${vendor} सँगको जडानले काम गरेन, त्यसैले केही पनि जोडिएन। तपाईं फेरि प्रयास गर्न, वा Coach लाई कारण सोध्न सक्नुहुन्छ।`,
   approval_failed_default: "यो पूरा भएन",
   approval_answer_approved: "स्वीकृत",
+  approval_answer_approved_by_colleague: "एक सहकर्मीले स्वीकृत गर्नुभयो",
   approval_answer_declined: "अस्वीकृत",
   approval_no_not_kept: "तपाईंको \"होइन\" अझै राखिएको छैन, त्यसैले यो अझै स्वीकृत हुन सक्छ। केही बेरमा फेरि प्रयास गर्नुहोस्।",
   approval_said_no: "तपाईंले यसलाई \"होइन\" भन्नुभयो, त्यसैले यो अब स्वीकृत गर्न सकिँदैन। Coach सँग नयाँ माग्नुहोस्।",

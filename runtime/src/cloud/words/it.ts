@@ -331,6 +331,7 @@ export const it: Words = {
   approval_failed_default: "non è andata a buon fine",
   approval_status: (status: string) => ({ pending: "in attesa", approved: "approvato", signed_in: "con accesso eseguito", needs_reconnect: "in attesa di un nuovo accesso", listed: "elencato", connected: "collegato", failed: "non riuscito", revoked: "scollegato", unknown: "sconosciuto" } as Record<string, string>)[status] ?? status.replace(/_/g, " "),
   approval_answer_approved: "Approvato",
+  approval_answer_approved_by_colleague: "Approvato da un'altra persona del team",
   approval_answer_declined: "Rifiutato",
   approval_no_not_kept: "Il tuo no non è ancora stato salvato, quindi questo potrebbe ancora essere approvato. Riprova tra un attimo.",
   approval_said_no: "Hai detto di no a questa richiesta, quindi non può più essere approvata. Chiedine una nuova a Coach.",

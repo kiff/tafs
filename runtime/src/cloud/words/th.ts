@@ -324,6 +324,7 @@ export const th: Words = {
   approval_failed_default: "ไม่สำเร็จ",
   approval_status: (status: string) => ({ pending: "รอดำเนินการ", approved: "อนุมัติแล้ว", signed_in: "เข้าสู่ระบบแล้ว", needs_reconnect: "รอเข้าสู่ระบบใหม่", listed: "อยู่ในรายการ", connected: "เชื่อมต่อแล้ว", failed: "ล้มเหลว", revoked: "เพิกถอนแล้ว", unknown: "ไม่ทราบ" } as Record<string, string>)[status] ?? status.replace(/_/g, " "),
   approval_answer_approved: "อนุมัติแล้ว",
+  approval_answer_approved_by_colleague: "เพื่อนร่วมงานอนุมัติแล้ว",
   approval_answer_declined: "ปฏิเสธแล้ว",
   approval_no_not_kept: "การปฏิเสธของคุณยังไม่ถูกบันทึก รายการนี้จึงยังอาจได้รับการอนุมัติ ลองอีกครั้งในอีกสักครู่",
   approval_said_no: "คุณปฏิเสธรายการนี้แล้ว จึงอนุมัติไม่ได้อีก ขอรายการใหม่จาก Coach",

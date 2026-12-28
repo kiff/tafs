@@ -324,6 +324,7 @@ export const tr: Words = {
   approval_failed_default: "olmadı",
   approval_status: (status: string) => ({ pending: "bekliyor", approved: "onaylandı", signed_in: "oturum açıldı", needs_reconnect: "yeniden oturum açmayı bekliyor", listed: "listelendi", connected: "bağlandı", failed: "başarısız", revoked: "iptal edildi", unknown: "bilinmiyor" } as Record<string, string>)[status] ?? status.replace(/_/g, " "),
   approval_answer_approved: "Onaylandı",
+  approval_answer_approved_by_colleague: "Ekipten başka biri onayladı",
   approval_answer_declined: "Reddedildi",
   approval_no_not_kept: "Reddiniz henüz kaydedilmedi, bu yüzden bu hâlâ onaylanabilir. Birazdan tekrar deneyin.",
   approval_said_no: "Buna hayır dediniz, bu yüzden artık onaylanamaz. Coach'tan yenisini isteyin.",

@@ -208,6 +208,7 @@ export const hy: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `${vendor}-ի հետ կապը չաշխատեց, ուստի ոչինչ չի միացվել։ Կարող եք փորձել նորից կամ հարցնել Coach-ին՝ ինչու։`,
   approval_failed_default: "այն չանցավ",
   approval_answer_approved: "Հաստատված է",
+  approval_answer_approved_by_colleague: "Հաստատել է թիմի մեկ այլ անդամ",
   approval_answer_declined: "Մերժված է",
   approval_no_not_kept: "Ձեր «ոչ»-ը դեռ պահված չէ, ուստի սա դեռ կարող է հաստատվել։ Փորձեք նորից մի փոքր ուշ։",
   approval_said_no: "Դուք «ոչ» ասացիք սրան, ուստի այն այլևս չի կարող հաստատվել։ Խնդրեք Coach-ից նորը։",

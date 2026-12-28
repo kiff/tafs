@@ -331,6 +331,7 @@ export const fr: Words = {
   approval_failed_default: "cela n'a pas abouti",
   approval_status: (status: string) => ({ pending: "en attente", approved: "approuvée", signed_in: "identifiée", needs_reconnect: "en attente d'une reconnexion", listed: "listée", connected: "connectée", failed: "en échec", revoked: "déconnectée", unknown: "inconnu" } as Record<string, string>)[status] ?? status.replace(/_/g, " "),
   approval_answer_approved: "Approuvé",
+  approval_answer_approved_by_colleague: "Approuvé par un autre membre de l'équipe",
   approval_answer_declined: "Refusé",
   approval_no_not_kept: "Votre refus n'est pas encore enregistré, ceci pourrait donc encore être approuvé. Réessayez dans un instant.",
   approval_said_no: "Vous avez refusé cette demande, elle ne peut donc plus être approuvée. Demandez-en une nouvelle à Coach.",

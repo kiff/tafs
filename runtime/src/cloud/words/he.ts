@@ -129,6 +129,7 @@ export const he: Partial<Words> = {
   approval_failed_default: "זה לא עבר",
   approval_status: (status) => ({ pending: "ממתין", approved: "אושר", signed_in: "מחובר", needs_reconnect: "ממתין להתחברות מחדש", listed: "ברשימה", connected: "מחובר", failed: "נכשל", revoked: "נותק", unknown: "לא ידוע" } as Record<string, string>)[status] ?? status.replace(/_/g, " "),
   approval_answer_approved: "אושר",
+  approval_answer_approved_by_colleague: "אושר על ידי מישהו אחר בצוות",
   approval_answer_declined: "נדחה",
   approval_no_not_kept: "הסירוב שלך עדיין לא נשמר, ולכן עדיין אפשר לאשר את זה. יש לנסות שוב בעוד רגע.",
   approval_said_no: "סירבת לזה, ולכן כבר אי אפשר לאשר את זה. אפשר לבקש חדש מ־Coach.",

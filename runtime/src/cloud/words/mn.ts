@@ -207,6 +207,7 @@ export const mn: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `${vendor}-той холболт ажилласангүй тул юу ч холбогдоогүй. Та дахин оролдох эсвэл Coach-оос шалтгааныг асууж болно.`,
   approval_failed_default: "амжилтгүй болсон",
   approval_answer_approved: "Зөвшөөрсөн",
+  approval_answer_approved_by_colleague: "Багийн өөр гишүүн зөвшөөрсөн",
   approval_answer_declined: "Татгалзсан",
   approval_no_not_kept: "Таны \"үгүй\" хараахан хадгалагдаагүй тул үүнийг одоо ч зөвшөөрч болзошгүй. Хэсэг хугацааны дараа дахин оролдоно уу.",
   approval_said_no: "Та үүнд \"үгүй\" гэж хариулсан тул цаашид зөвшөөрөх боломжгүй. Coach-оос шинийг хүснэ үү.",

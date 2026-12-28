@@ -207,6 +207,7 @@ export const el: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `Η σύνδεση με το ${vendor} δεν λειτούργησε, οπότε δεν συνδέθηκε τίποτα. Μπορείς να δοκιμάσεις ξανά ή να ρωτήσεις τον Coach γιατί.`,
   approval_failed_default: "δεν ολοκληρώθηκε",
   approval_answer_approved: "Εγκρίθηκε",
+  approval_answer_approved_by_colleague: "Εγκρίθηκε από άλλο μέλος της ομάδας",
   approval_answer_declined: "Απορρίφθηκε",
   approval_no_not_kept: "Το «όχι» σου δεν έχει κρατηθεί ακόμα, οπότε αυτό θα μπορούσε ακόμα να εγκριθεί. Δοκίμασε ξανά σε λίγο.",
   approval_said_no: "Είπες όχι σε αυτό, οπότε δεν μπορεί πια να εγκριθεί. Ζήτα από τον Coach ένα καινούργιο.",

@@ -207,6 +207,7 @@ export const ka: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `${vendor}-თან კავშირი არ იმუშავა, ამიტომ არაფერი დაკავშირებულა. შეგიძლიათ სცადოთ ხელახლა ან ჰკითხოთ Coach-ს მიზეზი.`,
   approval_failed_default: "ვერ შესრულდა",
   approval_answer_approved: "დამტკიცებულია",
+  approval_answer_approved_by_colleague: "დაამტკიცა კოლეგამ",
   approval_answer_declined: "უარყოფილია",
   approval_no_not_kept: "თქვენი „არა“ ჯერ არ არის შენახული, ამიტომ ეს ჯერ კიდევ შეიძლება დამტკიცდეს. სცადეთ ხელახლა ცოტა ხანში.",
   approval_said_no: "ამაზე „არა“ თქვით, ამიტომ მისი დამტკიცება აღარ შეიძლება. სთხოვეთ Coach-ს ახალი.",

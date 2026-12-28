@@ -324,6 +324,7 @@ export const cs: Words = {
   approval_failed_default: "nepodařilo se",
   approval_status: (status: string) => ({ pending: "čeká", approved: "schváleno", signed_in: "přihlášeno", needs_reconnect: "čeká na nové přihlášení", listed: "uvedeno", connected: "připojeno", failed: "selhalo", revoked: "odvoláno", unknown: "neznámé" } as Record<string, string>)[status] ?? status.replace(/_/g, " "),
   approval_answer_approved: "Schváleno",
+  approval_answer_approved_by_colleague: "Schválil někdo jiný z týmu",
   approval_answer_declined: "Odmítnuto",
   approval_no_not_kept: "Vaše odmítnutí ještě není uložené, takže to stále může být schváleno. Zkuste to za chvíli znovu.",
   approval_said_no: "Tohle jste odmítli, takže to už nelze schválit. Požádejte Coache o nové.",

@@ -129,6 +129,7 @@ export const ur: Partial<Words> = {
   approval_failed_default: "یہ مکمل نہیں ہوا",
   approval_status: (status) => ({ pending: "زیرِ التوا", approved: "منظور شدہ", signed_in: "سائن ان", needs_reconnect: "دوبارہ سائن ان کا منتظر", listed: "فہرست میں", connected: "منسلک", failed: "ناکام", revoked: "منقطع", unknown: "نامعلوم" } as Record<string, string>)[status] ?? status.replace(/_/g, " "),
   approval_answer_approved: "منظور شدہ",
+  approval_answer_approved_by_colleague: "ایک ساتھی نے منظور کیا",
   approval_answer_declined: "مسترد",
   approval_no_not_kept: "آپ کا انکار ابھی محفوظ نہیں ہوا، اس لیے اس کی منظوری اب بھی ہو سکتی ہے۔ تھوڑی دیر میں دوبارہ کوشش کریں۔",
   approval_said_no: "آپ نے اس سے انکار کر دیا، اس لیے اب اس کی منظوری نہیں ہو سکتی۔ Coach سے نیا مانگیں۔",

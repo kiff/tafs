@@ -207,6 +207,7 @@ export const km: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `ការតភ្ជាប់ទៅ ${vendor} មិនដំណើរការទេ ដូច្នេះគ្មានអ្វីត្រូវបានតភ្ជាប់ទេ។ អ្នកអាចព្យាយាមម្តងទៀត ឬសួរ Coach ពីមូលហេតុ។`,
   approval_failed_default: "វាមិនបានសម្រេចទេ",
   approval_answer_approved: "បានអនុម័ត",
+  approval_answer_approved_by_colleague: "បានអនុម័តដោយមិត្តរួមការងារ",
   approval_answer_declined: "បានបដិសេធ",
   approval_no_not_kept: "ចម្លើយ \"ទេ\" របស់អ្នកមិនទាន់ត្រូវបានរក្សាទុកនៅឡើយទេ ដូច្នេះវានៅតែអាចត្រូវបានអនុម័ត។ សូមព្យាយាមម្តងទៀតបន្តិចទៀត។",
   approval_said_no: "អ្នកបាននិយាយថា \"ទេ\" ចំពោះវា ដូច្នេះវាមិនអាចអនុម័តបានទៀតទេ។ សូមស្នើ Coach រកថ្មីមួយ។",

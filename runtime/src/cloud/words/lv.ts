@@ -324,6 +324,7 @@ export const lv: Words = {
   approval_failed_default: "tas neizdevās",
   approval_status: (status: string) => ({ pending: "gaida", approved: "apstiprināts", signed_in: "pierakstījies", needs_reconnect: "gaida atkārtotu pierakstīšanos", listed: "sarakstā", connected: "pievienots", failed: "neizdevās", revoked: "atsaukts", unknown: "nezināms" } as Record<string, string>)[status] ?? status.replace(/_/g, " "),
   approval_answer_approved: "Apstiprināts",
+  approval_answer_approved_by_colleague: "Apstiprināja cits komandas dalībnieks",
   approval_answer_declined: "Atteikts",
   approval_no_not_kept: "Tavs atteikums vēl nav saglabāts, tāpēc šo joprojām var apstiprināt. Mēģini vēlreiz pēc brīža.",
   approval_said_no: "Tu no šī atteicies, tāpēc to vairs nevar apstiprināt. Palūdz Coach jaunu.",

@@ -208,6 +208,7 @@ export const sq: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `Lidhja me ${vendor} nuk funksionoi, ndaj asgjë nuk u lidh. Mund të provoni përsëri ose ta pyesni Coach pse.`,
   approval_failed_default: "nuk kaloi",
   approval_answer_approved: "Miratuar",
+  approval_answer_approved_by_colleague: "Miratuar nga dikush tjetër i ekipit",
   approval_answer_declined: "Refuzuar",
   approval_no_not_kept: "„Jo“-ja juaj nuk është ruajtur ende, ndaj kjo mund të miratohet ende. Provoni përsëri pas pak.",
   approval_said_no: "Këtij i thatë „jo“, ndaj nuk mund të miratohet më. Kërkojini Coach një të ri.",

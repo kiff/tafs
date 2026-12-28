@@ -329,6 +329,7 @@ export const ko: Words = {
   approval_failed_default: "처리되지 않았습니다",
   approval_status: (status: string) => ({ pending: "대기 중", approved: "승인됨", signed_in: "로그인됨", needs_reconnect: "다시 로그인 필요", listed: "목록에 있음", connected: "연결됨", failed: "실패", revoked: "취소됨", unknown: "알 수 없음" } as Record<string, string>)[status] ?? status.replace(/_/g, " "),
   approval_answer_approved: "승인됨",
+  approval_answer_approved_by_colleague: "동료가 승인함",
   approval_answer_declined: "거부됨",
   approval_no_not_kept: "거부가 아직 저장되지 않아 이 항목은 여전히 승인될 수 있습니다. 잠시 후 다시 시도하세요.",
   approval_said_no: "이 항목은 거부하셨으므로 더 이상 승인할 수 없습니다. Coach에게 새로 요청하세요.",

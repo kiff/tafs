@@ -379,6 +379,7 @@ export const en = {
   approval_status: (status: string) => status.replace(/_/g, " "),
   // An approval card's answer in the thread, as the app words it (coach.answer.approve_failed).
   approval_answer_approved: "Approved",
+  approval_answer_approved_by_colleague: "Approved by a colleague",
   approval_answer_declined: "Declined",
   approval_no_not_kept: "Your no isn't kept yet, so this could still be approved. Try again in a moment.",
   approval_said_no: "You said no to this one, so it can't be approved any more. Ask Coach for a new one.",

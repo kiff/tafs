@@ -324,6 +324,7 @@ export const ro: Words = {
   approval_failed_default: "nu a reușit",
   approval_status: (status: string) => ({ pending: "în așteptare", approved: "aprobat", signed_in: "conectat", needs_reconnect: "așteaptă o nouă conectare", listed: "listat", connected: "conectat", failed: "eșuat", revoked: "revocat", unknown: "necunoscut" } as Record<string, string>)[status] ?? status.replace(/_/g, " "),
   approval_answer_approved: "Aprobat",
+  approval_answer_approved_by_colleague: "Aprobat de altcineva din echipă",
   approval_answer_declined: "Refuzat",
   approval_no_not_kept: "Refuzul dvs. nu este încă salvat, așa că acest lucru mai poate fi aprobat. Încercați din nou peste o clipă.",
   approval_said_no: "Ați refuzat acest lucru, așa că nu mai poate fi aprobat. Cereți unul nou de la Coach.",

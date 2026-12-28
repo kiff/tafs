@@ -324,6 +324,7 @@ export const et: Words = {
   approval_failed_default: "see ei läinud läbi",
   approval_status: (status: string) => ({ pending: "ootel", approved: "kinnitatud", signed_in: "sisse logitud", needs_reconnect: "ootab uuesti sisselogimist", listed: "loetletud", connected: "ühendatud", failed: "ebaõnnestus", revoked: "tühistatud", unknown: "teadmata" } as Record<string, string>)[status] ?? status.replace(/_/g, " "),
   approval_answer_approved: "Kinnitatud",
+  approval_answer_approved_by_colleague: "Kinnitas kolleeg",
   approval_answer_declined: "Keeldutud",
   approval_no_not_kept: "Sinu keeldumine pole veel salvestatud, seega saab selle endiselt heaks kiita. Proovi hetke pärast uuesti.",
   approval_said_no: "Sa keeldusid sellest, seega ei saa seda enam heaks kiita. Palu Coachilt uus.",

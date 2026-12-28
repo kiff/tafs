@@ -208,6 +208,7 @@ export const srLatn: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `Veza sa ${vendor} nije uspela, pa ništa nije povezano. Možete pokušati ponovo ili pitati Coach-a zašto.`,
   approval_failed_default: "nije prošlo",
   approval_answer_approved: "Odobreno",
+  approval_answer_approved_by_colleague: "Odobrio je neko drugi iz tima",
   approval_answer_declined: "Odbijeno",
   approval_no_not_kept: "Vaše „ne“ još nije sačuvano, pa ovo još može biti odobreno. Pokušajte ponovo za trenutak.",
   approval_said_no: "Na ovo ste rekli „ne“, pa više ne može da se odobri. Zatražite od Coach-a novi.",

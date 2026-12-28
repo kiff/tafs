@@ -324,6 +324,7 @@ export const hu: Words = {
   approval_failed_default: "nem sikerült",
   approval_status: (status: string) => ({ pending: "függőben", approved: "jóváhagyva", signed_in: "bejelentkezve", needs_reconnect: "újabb bejelentkezésre vár", listed: "listázva", connected: "csatlakoztatva", failed: "sikertelen", revoked: "visszavonva", unknown: "ismeretlen" } as Record<string, string>)[status] ?? status.replace(/_/g, " "),
   approval_answer_approved: "Jóváhagyva",
+  approval_answer_approved_by_colleague: "Egy munkatárs jóváhagyta",
   approval_answer_declined: "Elutasítva",
   approval_no_not_kept: "Az elutasításod még nincs elmentve, így ezt még jóvá lehet hagyni. Próbáld újra egy pillanat múlva.",
   approval_said_no: "Erre nemet mondtál, így már nem lehet jóváhagyni. Kérd meg a Coachot, hogy készítsen újat.",

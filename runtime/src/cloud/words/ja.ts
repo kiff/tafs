@@ -332,6 +332,7 @@ export const ja: Words = {
   approval_failed_default: "完了しませんでした",
   approval_status: (status: string) => ({ pending: "保留中", approved: "承認済み", signed_in: "サインイン済み", needs_reconnect: "再サインインが必要", listed: "一覧に登録済み", connected: "接続済み", failed: "失敗", revoked: "取り消し済み", unknown: "不明" } as Record<string, string>)[status] ?? status.replace(/_/g, " "),
   approval_answer_approved: "承認済み",
+  approval_answer_approved_by_colleague: "同僚が承認済み",
   approval_answer_declined: "辞退",
   approval_no_not_kept: "「いいえ」はまだ保存されていないため、これはまだ承認される可能性があります。少し待ってからもう一度お試しください。",
   approval_said_no: "これには「いいえ」と答えたため、もう承認できません。新しいものをCoachに頼んでください。",

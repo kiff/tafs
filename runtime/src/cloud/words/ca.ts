@@ -208,6 +208,7 @@ export const ca: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `La connexió amb ${vendor} no ha funcionat, així que no s'ha connectat res. Pots tornar-ho a provar o preguntar a Coach per què.`,
   approval_failed_default: "no s'ha completat",
   approval_answer_approved: "Aprovat",
+  approval_answer_approved_by_colleague: "Aprovat per una altra persona de l'equip",
   approval_answer_declined: "Rebutjat",
   approval_no_not_kept: "El teu no encara no s'ha desat, així que això encara es podria aprovar. Torna-ho a provar d'aquí a un moment.",
   approval_said_no: "Hi vas dir que no, així que ja no es pot aprovar. Demana'n un de nou a Coach.",

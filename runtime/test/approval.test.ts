@@ -7404,6 +7404,127 @@ describe("a yes that KIFF tells of answers the card it was given to", () => {
       j.w.coach.putAt = putAt;
       expect((await card(j)).component).toMatchObject({ signs: { card: true } });
     });
+
+    /** The card drawn again under the first, which its person answered with a message: over the same draft unless `over` names another. */
+    const again = (j: Awaited<ReturnType<typeof setup>>, over: Record<string, unknown> = {}, id = "a2") => {
+      for (const q of j.w.stored.requirements!) Object.assign(q, { answered: j.w.agents.runs[0]!.updated, result: { wrote: "Later, please" } });
+      j.w.agents.ask(j.w.stored, { type: "approval", id, ...CARD, ...WHOLE, ...over });
+    };
+    const place = (j: Awaited<ReturnType<typeof setup>>) => j.w.coach.get("t_acme#approved-card#drf_items#v1");
+    const heard = (j: Awaited<ReturnType<typeof setup>>) => (j.w.stored.requirements!.find((q) => (q.input as { id: string }).id === "a2")!.result as { answer?: unknown } | undefined)?.answer;
+    const EARLIER = /^failed: Fix this and show the approval again, with a new draft: that draft stands on an earlier card already/;
+
+    // A yes names its draft and not its card: over one draft, two cards that differ would share one yes, and it made the first one's taf.
+    it.each([
+      ["another hour, another name and other instructions", { cron: "0 7 * * *", taf: { ...TAF, name: "Returns", kickoff: "Remind the team to send the returns." } }],
+      ["another hour alone", { cron: "0 7 * * *" }],
+      ["another name alone", { taf: { ...TAF, name: "Returns" } }],
+      ["other instructions alone", { taf: { ...TAF, kickoff: "Remind the team to send the returns." } }],
+      ["another tool alone", { tools: ["send_mail"] }],
+      ["another taf to hand off to", { hands_off: [{ id: "taf-rrrr0000000000000000" }] }],
+      ["a first run of its own", { at_setup: { runs: true, on: "yesterday's rota", asked: true } }],
+      ["no taf at all", { taf: undefined, cron: undefined, tools: undefined }],
+    ])("goes back over a draft that stands on an earlier card, where it has %s", async (_what, over) => {
+      const j = await setup(WHOLE);
+      expect((await card(j)).component).toMatchObject({ signs: { card: true } });
+      const kept = await place(j);
+      again(j, over);
+      for (const c of [await card(j), await card(j)]) {
+        expect(c.component).toMatchObject({ id: "a2" });
+        expect(c.component.signs).toBeUndefined();
+        expect(c.answer).toMatchObject({ state: "answered", answer: "asked again" });
+      }
+      expect(heard(j)).toMatch(EARLIER);
+      expect(j.answers()).toBe(1);
+      expect(await place(j)).toEqual(kept);
+    });
+
+    it("is what its yes makes, and nothing of a second one over the same draft", async () => {
+      const j = await setup(WHOLE);
+      await card(j);
+      again(j, { cron: "0 7 * * *", taf: { ...TAF, name: "Returns", kickoff: "Remind the team to send the returns." } });
+      await card(j);
+      j.w.agents.setupDrafts.set("drf_items", { tenant: "t_acme", agent: "cleaning-x" });
+      j.w.tafs.held.delete("t_acme#taf-rrrr0000000000000000");
+      expect((await j.yes())[0]).toBe(200);
+      expect([...j.w.tafs.held.values()].filter((t) => t.kiffAgent === "cleaning-x")).toMatchObject([{ name: "Cleaning" }]);
+      expect(j.w.agents.calls.filter((c) => c.startsWith("createSchedule "))).toEqual([expect.stringContaining("0 9 * * 1-5")]);
+    });
+
+    it("goes back over a draft that a card with no taf on it asked for", async () => {
+      const j = await setup();
+      expect((await card(j)).component).toMatchObject({ signs: { card: true } });
+      again(j);
+      expect((await card(j)).answer).toMatchObject({ answer: "asked again" });
+      expect(heard(j)).toMatch(EARLIER);
+    });
+
+    it("may be shown again as it was, and its yes answers the one that waits", async () => {
+      const j = await setup(WHOLE);
+      const first = await card(j);
+      again(j, { title: "Once more", tools: [] });
+      const second = await card(j);
+      expect(second.component).toMatchObject({ id: "a2", signs: { card: true } });
+      expect(second.answer).toBeUndefined();
+      expect(await place(j)).toMatchObject({ component: "a2", seq: second.seq });
+      expect(second.seq).toBeGreaterThan(first.seq);
+      j.w.agents.setupDrafts.set("drf_items", { tenant: "t_acme", agent: "cleaning-x" });
+      j.w.tafs.held.delete("t_acme#taf-rrrr0000000000000000");
+      expect(await j.yes()).toEqual([200, { done: true, made: true }]);
+      expect(heard(j)).toMatchObject({ taf_id: expect.stringMatching(/^taf-/) });
+    });
+
+    it("stands with a new draft of its own beside an earlier card", async () => {
+      const j = await setup(WHOLE);
+      await card(j);
+      j.s.drafts.drf_two = { ...j.s.drafts.drf_items! };
+      again(j, { draft: "drf_two", cron: "0 7 * * *" });
+      expect((await card(j)).component).toMatchObject({ id: "a2", signs: { card: true } });
+      expect(heard(j)).toBeUndefined();
+    });
+
+    it("has a yes for one alone where two that differ are drawn in one read", async () => {
+      const j = await setup(WHOLE);
+      j.w.agents.ask(j.w.stored, { type: "approval", id: "a2", ...CARD, ...WHOLE, cron: "0 7 * * *" });
+      const cards = (await j.read()).body.components as Array<{ component: { id: string; signs?: unknown } }>;
+      expect(cards.filter((c) => c.component.signs)).toHaveLength(1);
+      const kept = await place(j) as { component: string };
+      expect(cards.find((c) => c.component.signs)!.component.id).toBe(kept.component);
+    });
+
+    it("isn't drawn as approved by a yes that was the earlier card's", async () => {
+      const j = await setup(WHOLE);
+      await card(j);
+      again(j, { cron: "0 7 * * *" });
+      issue(j);
+      expect((await card(j)).answer).toMatchObject({ answer: "asked again" });
+      expect(heard(j)).toMatch(EARLIER);
+    });
+
+    it("says that a colleague approved it where they did, and never that its reader said yes", async () => {
+      const j = await setup(WHOLE);
+      await j.read();
+      issue(j);
+      expect((await card(j)).answer).toMatchObject({ answer: "approved", words: "Approved" });
+      j.s.drafts.drf_items = { ...j.s.drafts.drf_items!, confirmed_by: "u_max" };
+      expect((await card(j)).answer).toMatchObject({ answer: "approved", words: "Approved by a colleague" });
+      j.s.drafts.drf_items = { ...j.s.drafts.drf_items!, confirmed_by: "u_ana" };
+      expect((await card(j)).answer).toMatchObject({ words: "Approved" });
+    });
+
+    it("says each fault whole, as many as one answer holds, and how many are left", async () => {
+      const faulty = async (names: number) => {
+        const tools = Array.from({ length: names }, (_, n) => `tool_${n}_${"x".repeat(100)}`);
+        const j = await setup({ ...WHOLE, tools, taf: { ...TAF, instructions: "Clean. ".repeat(3000), disclose: [{ tool: "send_mail", fields: ["body"] }], check: { tool: "x" } } });
+        await card(j);
+        return String(j.w.told()?.answer);
+      };
+      const few = await faulty(2), many = await faulty(17);
+      expect(few).toMatch(/keep the job's instructions to .*leave check out\. disclose names send_mail, which .* as the result's tools do$/);
+      expect(few).not.toMatch(/more to fix/);
+      expect([...many].length).toBeLessThanOrEqual(2000);
+      expect(many).toMatch(/keep the job's instructions to .*leave check out\. 1 more to fix after these$/);
+    });
   });
 
   it("is told again where Coach couldn't be reached, and then answers it", async () => {

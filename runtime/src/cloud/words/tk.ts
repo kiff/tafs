@@ -208,6 +208,7 @@ export const tk: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `${vendor} bilen birikme işlemedi, şonuň üçin hiç zat birikdirilmedi. Täzeden synanyşyp ýa-da Coach-dan sebäbini sorap bilersiňiz.`,
   approval_failed_default: "geçmedi",
   approval_answer_approved: "Tassyklandy",
+  approval_answer_approved_by_colleague: "Toparyň başga agzasy tassyklady",
   approval_answer_declined: "Ret edildi",
   approval_no_not_kept: "Siziň \"ýok\" jogabyňyz entek saklanmady, şonuň üçin muny henizem tassyklap bolar. Birazdan täzeden synanyşyň.",
   approval_said_no: "Siz muňa \"ýok\" diýdiňiz, şonuň üçin indi tassyklap bolmaýar. Coach-dan täzesini soraň.",

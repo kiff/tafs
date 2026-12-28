@@ -324,6 +324,7 @@ export const zhHant: Words = {
   approval_failed_default: "未成功",
   approval_status: (status: string) => ({ pending: "待處理", approved: "已核准", signed_in: "已登入", needs_reconnect: "等待重新登入", listed: "已列出", connected: "已連線", failed: "失敗", revoked: "已撤銷", unknown: "未知" } as Record<string, string>)[status] ?? status.replace(/_/g, " "),
   approval_answer_approved: "已核准",
+  approval_answer_approved_by_colleague: "已由同事核准",
   approval_answer_declined: "已拒絕",
   approval_no_not_kept: "你的拒絕尚未儲存，因此這仍可能被核准。請稍後再試。",
   approval_said_no: "你已拒絕這一項，因此無法再核准。請向 Coach 要求新的。",

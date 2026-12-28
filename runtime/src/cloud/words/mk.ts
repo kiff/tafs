@@ -208,6 +208,7 @@ export const mk: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `Врската со ${vendor} не успеа, па ништо не е поврзано. Можеш да се обидеш повторно или да го прашаш Coach зошто.`,
   approval_failed_default: "не помина",
   approval_answer_approved: "Одобрено",
+  approval_answer_approved_by_colleague: "Одобрено од друг член на тимот",
   approval_answer_declined: "Одбиено",
   approval_no_not_kept: "Твоето „не“ сè уште не е зачувано, па ова сè уште може да се одобри. Обиди се повторно за малку.",
   approval_said_no: "На ова му рече „не“, па веќе не може да се одобри. Побарај нов од Coach.",

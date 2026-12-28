@@ -207,6 +207,7 @@ export const bn: Partial<Words> = {
   approval_connect_failed: (vendor: string) => `${vendor}-এর সঙ্গে সংযোগ কাজ করেনি, তাই কিছুই সংযুক্ত হয়নি। আপনি আবার চেষ্টা করতে পারেন, বা Coach-কে কারণ জিজ্ঞেস করতে পারেন।`,
   approval_failed_default: "এটি সম্পন্ন হয়নি",
   approval_answer_approved: "অনুমোদিত",
+  approval_answer_approved_by_colleague: "একজন সহকর্মী অনুমোদন করেছেন",
   approval_answer_declined: "প্রত্যাখ্যাত",
   approval_no_not_kept: "আপনার \"না\" এখনও রাখা হয়নি, তাই এটি এখনও অনুমোদিত হতে পারে। একটু পরে আবার চেষ্টা করুন।",
   approval_said_no: "আপনি এটিকে \"না\" বলেছেন, তাই এটি আর অনুমোদন করা যায় না। Coach-এর কাছে নতুন একটি চান।",
