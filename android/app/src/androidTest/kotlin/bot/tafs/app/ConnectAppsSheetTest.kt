@@ -227,10 +227,11 @@ class ConnectAppsSheetTest {
     rule.onNodeWithTag(bot.tafs.app.views.CONNECT_ROUTE_FIRST).performClick()
     rule.waitForIdle()
     assertEquals("the picked taf", listOf("notion@1>refunds-1"), started)
-    // Sign in again keeps its grant's taf, with no question.
+    // An app to sign in again starts nothing from its row: the row opens its connections, each with its own Sign in again.
     rule.onNodeWithText(ConnectAppsWords.SIGN_IN_AGAIN).performClick()
     rule.waitForIdle()
-    assertEquals(listOf("notion@1>refunds-1", "google>null"), started)
+    assertEquals("nothing more started", listOf("notion@1>refunds-1"), started)
+    rule.onNodeWithText(ConnectAppsWords.yourConnections("Google Sheets")).assertIsDisplayed()
   }
 
   @Test fun theAccountsOwnAppsComeFirstUnderYoursThenDiscover() {
