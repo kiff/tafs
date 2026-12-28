@@ -1,0 +1,1 @@
+- **What a taf is handling stands in its chat, for everybody** (tafs cloud, no app update): one line above the chat says how much is open and how much needs you, and a tap opens the list ([docs/chat.md](../docs/chat.md#what-im-handling)).

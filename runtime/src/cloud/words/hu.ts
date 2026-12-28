@@ -125,6 +125,8 @@ export const hu: Words = {
   approval_words_unread: "A KIFF megfogalmazását ehhez a kapcsolathoz még nem olvasta be a rendszer. Olvasd el újra, majd hagyd jóvá.",
   approval_already: "Már jóváhagyva",
   approval_gone: "Ez a kérés már nincs nyitva, így itt nincs mit jóváhagyni. Ha még szeretnéd, kérd újra a Coachtól.",
+  request_ask_again: "Kérés újra",
+  request_ask_again_ask: (app) => `Még mindig szeretném csatlakoztatni: ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} már csatlakoztatva van. Nincs mit újat jóváhagyni, így semmi sem lett jóváhagyva.`,
   approval_digest_mismatch: "Ez a kérés nem egyezik azzal, amit kér. Semmi sem lett jóváhagyva.",
   approval_no_grant: "Nincs ilyen azonosítójú kapcsolat.",
@@ -158,6 +160,7 @@ export const hu: Words = {
     return `A(z) ${app} újra csatlakoztatva ${account} néven. ${all === 1 ? "Ez a taf használja most" : "Ezek a tafok használják most"}: ${items}. Ha nem ez a megfelelő fiók, vedd el a hozzáférését az Alkalmazások csatlakoztatása részben, és csatlakoztasd a megfelelőt.`;
   },
   connect_not_needed: (taf: string) => `A(z) ${taf} taf nem használja ezt az alkalmazást. A Coach beállíthatja a(z) ${taf} tafhoz.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} azt kéri, hogy jelentkezz be` : `${n} taf azt kéri, hogy jelentkezz be`),
   connect_tafs_unread: "A tafjaidat most nem sikerült beolvasni, ezért semmi sem lett csatlakoztatva. Próbáld újra egy pillanat múlva.",
   check_key_not_ready: "a kulcsa még nem volt kész; legközelebb újra megpróbálja",
   check_dropped: "Az ellenőrzése nem tudta beolvasni az alkalmazást, ezért most a megadott időpontokban fut ellenőrzés nélkül. A Coach megjavíthatja az ellenőrzést.",

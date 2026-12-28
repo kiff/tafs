@@ -155,6 +155,9 @@ export const en = {
   approval_words_unread: "KIFF's words for this connection aren't read yet. Read it again, then approve.",
   approval_already: "Already approved",
   approval_gone: "This request is no longer open, so there's nothing to approve here. If you still want it, tell Coach.",
+  /** A request that ended: its button, and the person's words that it sends to the same chat for Coach to ask anew. */
+  request_ask_again: "Ask again",
+  request_ask_again_ask: (app: string) => `I still want to connect ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} is already connected. There's nothing new to approve, so nothing was approved.`,
   approval_digest_mismatch: "This request doesn't match what it asks for. Nothing was approved.",
   approval_no_grant: "There's no connection with that id.",
@@ -195,6 +198,8 @@ export const en = {
   },
   /** Connect apps: a connection started for a taf that doesn't use the app (not_needed), and the tafs unread (tafs_unread). */
   connect_not_needed: (taf: string) => `${taf} doesn't use this app. Coach can set it up for ${taf}.`,
+  /** Connect apps: an app's or a site's tafs whose sign-in ended, or ends soon: the one by its name, several by their number. */
+  connect_needs_you: (n: number, _form: Intl.LDMLPluralRule, taf: string) => (n === 1 ? `${taf} needs you to sign in` : `${n} tafs need you to sign in`),
   connect_tafs_unread: "Your tafs couldn't be read just now, so nothing was connected. Try again in a moment.",
   /** A first check that ran before the taf's key was stored: said in place of the store's own words. */
   check_key_not_ready: "its key wasn't ready yet; it checks again at its next time",

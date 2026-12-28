@@ -125,6 +125,8 @@ export const vi: Words = {
   approval_words_unread: "Cách diễn đạt của KIFF cho kết nối này chưa được đọc. Hãy đọc lại, rồi phê duyệt.",
   approval_already: "Đã phê duyệt",
   approval_gone: "Yêu cầu này không còn mở nữa, nên ở đây không có gì để phê duyệt. Nếu bạn vẫn muốn, hãy nhờ Coach lại.",
+  request_ask_again: "Yêu cầu lại",
+  request_ask_again_ask: (app) => `Tôi vẫn muốn kết nối ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} đã được kết nối. Không có gì mới để phê duyệt, nên chưa có gì được phê duyệt.`,
   approval_digest_mismatch: "Yêu cầu này không khớp với nội dung nó đề nghị. Chưa có gì được phê duyệt.",
   approval_no_grant: "Không có kết nối nào với mã đó.",
@@ -158,6 +160,7 @@ export const vi: Words = {
     return `${app} đã được kết nối lại với tư cách ${account}. ${all === 1 ? "Taf này đang dùng nó" : "Các taf này đang dùng nó"}: ${items}. Nếu đó không phải tài khoản đúng, hãy gỡ quyền truy cập của nó trong Kết nối ứng dụng và kết nối tài khoản đúng.`;
   },
   connect_not_needed: (taf: string) => `${taf} không dùng ứng dụng này. Coach có thể thiết lập nó cho ${taf}.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} cần bạn đăng nhập` : `${n} taf cần bạn đăng nhập`),
   connect_tafs_unread: "Hiện không đọc được các taf của bạn nên chưa kết nối gì. Hãy thử lại sau một lát.",
   check_key_not_ready: "khóa của nó chưa sẵn sàng; lần sau nó sẽ thử lại",
   check_dropped: "Bước kiểm tra của nó không đọc được ứng dụng nên hiện nó chạy vào các giờ đã định mà không kiểm tra. Coach có thể sửa bước kiểm tra.",

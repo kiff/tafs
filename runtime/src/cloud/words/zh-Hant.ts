@@ -125,6 +125,8 @@ export const zhHant: Words = {
   approval_words_unread: "KIFF 對此連線的說明尚未讀取。請重新閱讀，再核准。",
   approval_already: "已核准",
   approval_gone: "此請求已不再開放，因此這裡沒有需要核准的內容。如果您仍需要，請再請 Coach 處理一次。",
+  request_ask_again: "再次請求",
+  request_ask_again_ask: (app) => `我仍然想連接 ${app}。`,
   approval_nothing_new: (vendor: string) => `${vendor} 已連接。沒有新的內容需要核准，因此未核准任何內容。`,
   approval_digest_mismatch: "此請求與它所要求的內容不符。未核准任何內容。",
   approval_no_grant: "沒有該識別碼的連線。",
@@ -158,6 +160,7 @@ export const zhHant: Words = {
     return `${app} 已重新連接為 ${account}。${all === 1 ? "這個 taf 現在使用它" : "這些 taf 現在使用它"}：${items}。如果這不是正確的帳號，請在「連接應用程式」中移除它的存取權，再連接正確的帳號。`;
   },
   connect_not_needed: (taf: string) => `${taf} 沒有使用這個應用程式。Coach 可以為 ${taf} 設定它。`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} 需要您登入` : `${n} 個 taf 需要您登入`),
   connect_tafs_unread: "目前讀取不到您的 taf，所以沒有連接任何東西。請稍後再試。",
   check_key_not_ready: "它的金鑰還沒準備好；下次會再試一次",
   check_dropped: "它的檢查讀取不到這個應用程式，所以它現在在固定時間不經檢查就執行。Coach 可以修復這項檢查。",

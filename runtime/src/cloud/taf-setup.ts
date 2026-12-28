@@ -226,7 +226,8 @@ export function setupView(input: { agent: string; grants: GrantView[]; knob: Kno
       // A live view of the taf's browser is planque's hosted browser: the owner's own Chrome keeps its own sign-ins.
       ...(g.provider === "browser" && g.status === "connected" && wayOf(g) === "cloud" ? { site_sign_in: siteSignIn(lang) } : {}),
       ...wayFields(g, lang),
-      action_words: actions.length ? w.setup_actions(actions.length, plural(lang, actions.length)) : w.setup_choose_actions,
+      // The one line that every app draws under the name: an app that waits says so there, and never reads as in.
+      action_words: actions.length ? w.setup_actions(actions.length, plural(lang, actions.length)) : g.status === "pending" ? w.setup_status_pending : w.setup_choose_actions,
       actions, steps: steps.filter((s) => s.grant === g.id).map((s) => s.number), workflow_steps: steps.filter((s) => s.grant === g.id),
       running: Boolean(input.running && tools.has(input.running)),
       stats: { calls: ownCalls.length, done, held, complete: input.statsComplete,

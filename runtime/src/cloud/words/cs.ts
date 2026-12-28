@@ -125,6 +125,8 @@ export const cs: Words = {
   approval_words_unread: "Znění KIFF pro toto připojení ještě nebylo přečteno. Přečtěte si to znovu a pak schvalte.",
   approval_already: "Už schváleno",
   approval_gone: "Tato žádost už není otevřená, takže tu není co schválit. Pokud ji stále chcete, požádejte Coache znovu.",
+  request_ask_again: "Požádat znovu",
+  request_ask_again_ask: (app) => `Pořád chci připojit ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} je už připojeno. Není co nového schvalovat, takže nic nebylo schváleno.`,
   approval_digest_mismatch: "Tato žádost neodpovídá tomu, o co žádá. Nic nebylo schváleno.",
   approval_no_grant: "Připojení s tímto ID neexistuje.",
@@ -158,6 +160,7 @@ export const cs: Words = {
     return `${app} je znovu připojen jako ${account}. ${all === 1 ? "Tento taf ho teď používá" : "Tyto tafy ho teď používají"}: ${items}. Pokud to není správný účet, odeberte jeho přístup v části Připojit aplikace a připojte ten správný.`;
   },
   connect_not_needed: (taf: string) => `Taf ${taf} tuto aplikaci nepoužívá. Coach ji může pro taf ${taf} nastavit.`,
+  connect_needs_you: (n, form, taf) => (n === 1 ? `Taf ${taf} potřebuje, abyste se přihlásili` : form === "few" ? `${n} tafy potřebují, abyste se přihlásili` : `${n} tafů potřebuje, abyste se přihlásili`),
   connect_tafs_unread: "Vaše tafy se teď nepodařilo načíst, takže se nic nepřipojilo. Zkuste to za chvíli znovu.",
   check_key_not_ready: "jeho klíč ještě nebyl připraven; příště to zkusí znovu",
   check_dropped: "Jeho kontrola nemohla aplikaci načíst, takže teď běží v pevných časech bez kontroly. Coach může kontrolu opravit.",

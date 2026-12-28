@@ -132,6 +132,8 @@ export const pt: Words = {
   approval_words_unread: "O texto do KIFF para esta ligação ainda não foi lido. Leia-a novamente e depois aprove.",
   approval_already: "Já aprovado",
   approval_gone: "Este pedido já não está aberto, por isso não há nada para aprovar aqui. Peça novamente ao Coach se ainda o quiser.",
+  request_ask_again: "Pedir novamente",
+  request_ask_again_ask: (app) => `Ainda quero ligar ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} já está ligado. Não há nada de novo para aprovar, por isso nada foi aprovado.`,
   approval_digest_mismatch: "Este pedido não corresponde ao que pede. Nada foi aprovado.",
   approval_no_grant: "Não existe nenhuma ligação com esse id.",
@@ -165,6 +167,7 @@ export const pt: Words = {
     return `O ${app} voltou a estar ligado como ${account}. ${all === 1 ? "Este taf usa-o" : "Estes tafs usam-no"} agora: ${items}. Se não for a conta certa, remova o acesso em «Ligar apps» e ligue a conta certa.`;
   },
   connect_not_needed: (taf: string) => `${taf} não usa esta app. O Coach pode configurá-la para ${taf}.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} precisa que inicie sessão` : `${n} tafs precisam que inicie sessão`),
   connect_tafs_unread: "Não foi possível ler os seus tafs agora, por isso nada foi ligado. Tente novamente daqui a pouco.",
   check_key_not_ready: "a sua chave ainda não estava pronta; volta a verificar da próxima vez",
   check_dropped: "A verificação não conseguiu ler a app, por isso, por agora, corre nas horas definidas sem verificação. O Coach pode corrigi-la.",

@@ -112,12 +112,12 @@ describe("a taf's server-composed setup", () => {
     const lines = (lang: (typeof FULL_LANGUAGES)[number]) => {
       const set = setupView({ agent: "agent-example", grants: [grant], knob, rules: [], versions: { versions: [{ n: 1 }, { n: 2, live: true }] } as VersionState,
         notes: [{ content: "A note" }, { content: "Another" }], now, calls: [], statsComplete: true, lang });
-      const unset = setupView({ agent: "agent-example", grants: [grant, { ...grant, id: "held", status: "pending", signed_in: true }], knob: none, rules: [],
+      const unset = setupView({ agent: "agent-example", grants: [grant, { ...grant, id: "listed", status: "listed" }, { ...grant, id: "held", status: "pending", signed_in: true }], knob: none, rules: [],
         versions: { versions: [] }, notes: [], now, calls: [], statsComplete: false, lang });
       return [set.workflow.title, set.workflow.summary, set.memory.title, set.connections[0]!.action_words, set.connections[0]!.status_words,
         set.connections[0]!.stats.words, set.versions.title, set.versions.summary,
         unset.workflow.summary, unset.connections[0]!.workflow_words!, unset.memory.title, unset.connections[1]!.action_words,
-        unset.connections[1]!.status_words, unset.connections[0]!.stats.words, unset.versions.summary];
+        unset.connections[2]!.action_words, unset.connections[0]!.stats.words, unset.versions.summary];
     };
     const en = lines("en");
     expect(en).toEqual(["Workflow", "1 step · Example", "2 notes", "1 action", "Connected", "0 calls · 0 done · 0 held in the last 7 days",
@@ -170,7 +170,10 @@ describe("a taf's server-composed setup", () => {
     const args = { agent: "agent-example", knob, rules: [], versions: { versions: [] } as VersionState, notes: [], now, calls: [], statsComplete: true };
     const view = setupView({ ...args, grants: [{ ...grant, status: "pending", signed_in: true }, { ...grant, id: "failed", status: "failed" }] });
     expect(view.connections).toHaveLength(1);
-    expect(view.connections[0]).toMatchObject({ action_count: 0, action_words: "Choose actions", actions: [] });
+    expect(view.connections[0]).toMatchObject({ action_count: 0, action_words: "Signed in · actions waiting for approval", actions: [] });
+    // One whose sign-in is done and whose actions are the person's to pick still asks them to.
+    const listed = setupView({ ...args, grants: [{ ...grant, status: "listed" }] });
+    expect(listed.connections[0]).toMatchObject({ action_words: "Choose actions" });
     expect(view.workflow.steps[0]?.grant).toBeUndefined();
     const reconnect = setupView({ ...args, grants: [{ ...grant, status: "needs_reconnect", status_words: "Signed out by the app" }] });
     expect(reconnect.connections[0]).toMatchObject({ reconnect: true, status_words: "Signed out by the app" });

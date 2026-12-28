@@ -132,6 +132,8 @@ export const pl: Words = {
   approval_words_unread: "Tekst KIFF dla tego połączenia nie został jeszcze odczytany. Przeczytaj ponownie, a potem zatwierdź.",
   approval_already: "Już zatwierdzone",
   approval_gone: "Ta prośba nie jest już otwarta, więc nie ma tu nic do zatwierdzenia. Jeśli nadal tego chcesz, poproś Coacha ponownie.",
+  request_ask_again: "Poproś ponownie",
+  request_ask_again_ask: (app) => `Nadal chcę połączyć ${app}.`,
   approval_nothing_new: (vendor: string) => `Połączenie z ${vendor} już istnieje. Nie ma nic nowego do zatwierdzenia, więc nic nie zostało zatwierdzone.`,
   approval_digest_mismatch: "Ta prośba nie zgadza się z tym, o co prosi. Nic nie zostało zatwierdzone.",
   approval_no_grant: "Nie ma połączenia o tym identyfikatorze.",
@@ -165,6 +167,7 @@ export const pl: Words = {
     return `Połączenie z ${app} znów działa na koncie ${account}. ${all === 1 ? "Korzysta z niego teraz ten taf" : "Korzystają z niego teraz te tafy"}: ${items}. Jeśli to nie to konto, usuń jego dostęp w „Połącz aplikacje” i połącz właściwe.`;
   },
   connect_not_needed: (taf: string) => `${taf} nie używa tej aplikacji. Coach może ją skonfigurować.`,
+  connect_needs_you: (n, form, taf) => (n === 1 ? `${taf} czeka, aż się zalogujesz` : form === "few" ? `${n} tafy czekają, aż się zalogujesz` : `${n} tafów czeka, aż się zalogujesz`),
   connect_tafs_unread: "Nie udało się teraz odczytać Twoich tafs, więc nic nie zostało połączone. Spróbuj ponownie za chwilę.",
   check_key_not_ready: "jego klucz nie był jeszcze gotowy; sprawdzi ponownie następnym razem",
   check_dropped: "Sprawdzenie nie mogło odczytać aplikacji, więc na razie działa o ustalonych porach bez sprawdzenia. Coach może naprawić sprawdzenie.",

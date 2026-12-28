@@ -4142,6 +4142,101 @@ describe("each waiting approval card says what its fingerprint signs", () => {
     expect(await card()).toMatchObject({ grant: "g_0" });
   }, 20_000);
 
+  // A request that ended is one state and one that couldn't be read is another: the card says which, on a device with no Approve too.
+  describe("a card whose request ended", () => {
+    const AT = "2026-12-28T13:05:00.000Z";
+    const NO_PROOF = { "planque-device-signature": "" };
+    const over = (more: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => ({ ...grant({ status: "failed", vendor: "Stripe" }, request), events: [{ at: "2026-12-20T09:00:00Z" }, { at: AT }], ...more });
+    const cardOf = async (w: Awaited<ReturnType<typeof world>>, id = "a1", headers: Record<string, string> = {}) =>
+      ((await w.call("GET", CHAT, undefined, headers)).body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === id)!.component as { ended?: { at?: string; words: string; again?: { words: { button: string }; ask: string } }; signs?: unknown };
+    const days = (n: number) => new Date(NOW.getTime() + n * 24 * 3600_000);
+
+    it("says that it's over, since when, and offers to ask anew in the same chat, with a device's proof or without", async () => {
+      for (const headers of [{}, NO_PROOF]) {
+        const s = services();
+        s.grants = [over()] as unknown as typeof s.grants;
+        const w = await world(s);
+        w.at(days(2));
+        const card = await cardOf(w, "a1", headers);
+        expect(card.ended).toEqual({ at: AT, words: en.approval_gone, again: { words: { button: "Ask again" }, ask: expect.stringMatching(/^I still want to connect .+\.$/) } });
+        // The apps already out draw this line, in place of "couldn't be read".
+        expect(card.signs).toEqual({ card: false, takes: "none", words: en.approval_gone });
+        expect(w.told()).toBeUndefined();
+        // Kept: an old chat read again asks planque for it no more.
+        const reads = s.readByID?.length;
+        expect((await cardOf(w, "a1", headers)).ended?.at).toBe(AT);
+        expect(s.readByID?.length).toBe(reads);
+      }
+    });
+
+    it("says that a newer one took its place, at once, and offers nothing twice; one turned down isn't offered either", async () => {
+      const s = services();
+      s.grants = [over({ status: "disconnected" }), { ...grant({ status: "pending", vendor: "Stripe" }), id: "g_2" }] as unknown as typeof s.grants;
+      const w = await world(s);
+      w.agents.show(w.stored, { type: "sign_in", id: "s2", grant: "g_2" });
+      expect((await cardOf(w)).ended).toEqual({ at: AT, words: en.approval_replaced });
+      expect(await cardOf(w, "s2")).not.toHaveProperty("ended");
+      const no = services();
+      no.grants = [over({ failed_cause: "declined" })] as unknown as typeof no.grants;
+      const w2 = await world(no);
+      w2.at(days(2));
+      expect((await cardOf(w2)).ended).toEqual({ at: AT, words: en.approval_gone });
+    });
+
+    it("says it on each kind of card, in the shape that every app reads", async () => {
+      const s = services();
+      const of = (id: string, vendor: string, more = {}) => ({ ...grant({ status: "failed", vendor }, { server: `mcp.${vendor.toLowerCase()}.example` }), events: over().events, id, ...more });
+      s.grants = [of("g_1", "Stripe"), of("g_2", "Gmail"), of("g_3", "Notion", { failed_cause: "declined" })] as unknown as typeof s.grants;
+      const w = await world(s);
+      w.agents.show(w.stored, { type: "sign_in", id: "s2", grant: "g_2" });
+      w.agents.show(w.stored, { type: "sign_in", id: "s3", grant: "g_3" });
+      w.at(days(2));
+      const cards = (await w.call("GET", CHAT)).body.components as Array<{ component: { id: string; type: string; ended?: { again?: unknown } } }>;
+      expect(cards.map(({ component: c }) => [c.type, !!c.ended, !!c.ended?.again])).toEqual([["approval", true, true], ["sign_in", true, true], ["sign_in", true, false]]);
+      contract("conversation-ended", "GET /v1/tafs/{id}/conversation, three cards whose request ended: an approval, a sign-in card that can be asked anew (`again`: its button, and the message it sends), and one that its person turned down, with no `again`.", { components: cards });
+    });
+
+    it("offers nothing more once its person asked again, though it was kept as over before", async () => {
+      const s = services();
+      s.grants = [over()] as unknown as typeof s.grants;
+      const w = await world(s);
+      w.at(days(2));
+      expect((await cardOf(w)).ended).toHaveProperty("again");
+      // Another app's request after it takes nobody's place, and is read for it once.
+      s.grants = [over(), { ...grant({ status: "pending", vendor: "Gmail" }), id: "g_2" }, { ...grant({ status: "pending", vendor: "Stripe" }), id: "g_3" }] as unknown as typeof s.grants;
+      w.agents.show(w.stored, { type: "sign_in", id: "s2", grant: "g_2" });
+      expect((await cardOf(w)).ended).toHaveProperty("again");
+      expect((await cardOf(w)).ended).toHaveProperty("again");
+      expect(s.readByID).toEqual(["g_1", "g_2"]);
+      // The new one for the same app, not read at first: the card stays as it was, and is settled at the next read.
+      w.agents.show(w.stored, { type: "sign_in", id: "s3", grant: "g_3" });
+      s.grantsByID = { g_3: { status: 502 } };
+      expect((await cardOf(w)).ended).toHaveProperty("again");
+      s.grantsByID = {};
+      expect((await cardOf(w)).ended).toEqual({ at: AT, words: en.approval_replaced });
+      expect((await cardOf(w)).ended).toEqual({ at: AT, words: en.approval_replaced });
+      expect(s.readByID?.filter((id) => id === "g_1")).toHaveLength(1);
+    });
+
+    it("stays as it was while it waits, when it wasn't read, and before it may have ended", async () => {
+      const s = services();
+      s.grants = [grant({ status: "pending" })];
+      const w = await world(s);
+      expect(await cardOf(w, "a1", NO_PROOF)).not.toHaveProperty("ended");
+      expect(s.readByID).toBeUndefined();
+      w.at(days(2));
+      expect(await cardOf(w, "a1", NO_PROOF)).not.toHaveProperty("ended");
+      expect(s.readByID).toEqual(["g_1"]);
+      s.grants = [over()] as unknown as typeof s.grants;
+      for (const how of [{ status: 502 }, { status: 404 }]) {
+        s.grantsByID = { g_1: how };
+        expect(await cardOf(w, "a1", NO_PROOF), String(how.status)).not.toHaveProperty("ended");
+      }
+      s.grantsByID = {};
+      expect(await cardOf(w, "a1", NO_PROOF)).toHaveProperty("ended");
+    });
+  });
+
   it("takes no other connection's answer for the one it asked for", async () => {
     const answers = (id: string) => (async () => new Response(JSON.stringify({ ...grant({ status: "connected" }), id }), { status: 200 })) as unknown as typeof fetch;
     expect(await readGrant("https://planque.test", "t_acme", "ana", "g_1", answers("g_1"))).toMatchObject({ id: "g_1" });
@@ -7925,7 +8020,7 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     expect((await (await job()).read()).component).toMatchObject({ draft: "drf_1", draft_version: "v3", signs: { card: true } });
   });
 
-  it("a card that holds its taf whole is kept with whether its draft names apps, for its yes to connect them", async () => {
+  it("a card is kept with whether its draft names apps, for its yes to connect them, whoever carries it and wherever its taf stands", async () => {
     const place = async (card: Record<string, unknown>) => {
       const j = await job([gmail()], { card: { tools: ["read_mail"], ...card } });
       j.w.tafs.held.delete("t_acme#taf-rrrr0000000000000000");
@@ -7934,8 +8029,16 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     };
     const whole = { cron: "0 9 * * 1-5", taf: { name: "Refunds", kickoff: "Read the new mail and list the refunds asked for.", timed: true } };
     expect(await place(whole)).toMatchObject({ component: "a1", connects: true });
-    // One that doesn't hold it has its apps connected as before, by the app that carries its yes.
-    expect(await place({})).not.toHaveProperty("connects");
+    expect(await place({})).toMatchObject({ component: "a1", connects: true });
+  });
+
+  it("a card's place says it again where a first read hadn't seen the apps of its draft", async () => {
+    const j = await job([gmail()], { card: { tools: ["read_mail"] } }), key = "t_acme#approved-card#drf_1#v3";
+    await j.read();
+    const { connects: _connects, ...before } = await j.w.coach.get(key) as Record<string, unknown>;
+    await j.w.coach.put(key, before, new Date(NOW.getTime() + 86_400_000));
+    await j.read();
+    expect(await j.w.coach.get(key)).toEqual({ ...before, connects: true });
   });
 
   it("a job's one yes isn't asked while a figure of its Card isn't among the lines drawn", async () => {
@@ -7951,6 +8054,8 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
 
   it("two apps: one card, one signature over the draft at its version, and approved once planque connected both", async () => {
     const { s, w, read, tap, report, issue, kept } = await job();
+    // KIFF's word of the yes came first, and couldn't connect them.
+    await w.coach.put("t_acme#apps-wait#drf_1", { at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
     const shown = await read();
     // The card carries the draft's own first grant, behind the fingerprint, and none of Coach's words.
     expect(shown.component).toMatchObject({ grant: "grt_gmail", signs: { card: true, takes: "fingerprint", words: "Gmail · Google Sheets" } });
@@ -7968,6 +8073,8 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     // Asked once, for the draft, with the person's session and not their proof, which planque takes once.
     expect(s.connects).toEqual([{ path: "/v1/accounts/t_acme/drafts/drf_1/connect", session: "Bearer ana", proof: undefined }]);
     expect((s.grants as G[]).map((g) => g.status)).toEqual(["connected", "connected"]);
+    // Both are in, so nothing of that draft waits for an app any more.
+    expect(await w.coach.get("t_acme#apps-wait#drf_1")).toBeUndefined();
   });
 
   it("says first whether the money it moves is real, of the apps it connects and of one connected already", async () => {
@@ -8313,9 +8420,12 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     const { s, w, tap, report, issue } = await job();
     const r = await tap();
     issue();
+    await w.coach.put("t_acme#apps-wait#drf_1", { at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
     s.connectFails = ["grt_sheets"];
     expect((await report(askID(r))).body).toMatchObject({ code: "sign_in_not_confirmed", error: en.approval_connecting("Google Sheets") });
     expect(w.told()).toBeUndefined();
+    // One that's only out of reach goes on waiting, and no taf is made of the draft meanwhile.
+    expect(await w.coach.get("t_acme#apps-wait#drf_1")).toBeDefined();
     s.connectFails = undefined;
     expect((await report(askID(r))).body.answer).toBe("approved");
     expect(w.told()?.answer).toBe("approved");
@@ -8327,11 +8437,68 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
       const r = await tap();
       issue();
       s.connectDown = status;
+      // KIFF's word of the yes came first, and couldn't connect them.
+      await w.coach.put("t_acme#apps-wait#drf_1", { at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
       const out = await report(askID(r));
       expect(out.body.answer, String(status)).toMatch(/^failed: the job's rules are approved, but that approval no longer connects Gmail \(grant grt_gmail\), Google Sheets \(grant grt_sheets\)/);
       expect(out.body.note, String(status)).toBe(en.approval_app_not_yet("Gmail and Google Sheets"));
       expect(String(w.told()?.answer)).toMatch(/^failed: /);
+      // Each has its own approval from here, so the hand-over asks the first yes for none of them.
+      expect(await w.coach.get("t_acme#apps-wait#drf_1"), String(status)).toBeUndefined();
     }
+  });
+
+  describe("a card's words are in its chat's language", () => {
+    const FR = { "accept-language": "fr-FR" }, DE = { "accept-language": "de-DE" };
+    /** A job's card in a chat whose person's own words told `lang`. */
+    const chatIn = async (lang?: string) => {
+      const j = await job([gmail()]);
+      if (lang) await j.w.coach.put(`t_acme#chat-lang#${j.w.stored.session}`, { lang, at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
+      const shown = async (on: Record<string, string>) => (((await j.w.call("GET", CHAT, undefined, on)).body.components) as Shown[]).find((c) => c.component.id === "a1")!;
+      return { ...j, shown };
+    };
+
+    // By hand on 28 December: a Dutch chat whose app was signed in again from a French computer kept a French line.
+    it("whichever device it's answered on, and read from", async () => {
+      const { s, w, tap, issue, shown } = await chatIn("nl");
+      const r = await tap();
+      issue();
+      s.connectDown = 403;
+      const out = await w.call("POST", `${ASK}/${askID(r)}`, { result: "confirmed" }, { ...SIGNED, ...FR });
+      const line = wordsIn("nl").approval_app_not_yet("Gmail");
+      expect(out.body.note).toBe(line);
+      for (const on of [FR, DE]) expect((await shown(on)).answer!.words).toContain(line);
+    });
+
+    it("answered with a yes, and while it says what's being connected", async () => {
+      const { s, w, tap, issue, shown } = await chatIn("nl");
+      const r = await tap();
+      issue();
+      s.connectFails = ["grt_gmail"];
+      expect((await shown(FR)).component.signs).toMatchObject({ card: false, words: wordsIn("nl").approval_connecting("Gmail") });
+      s.connectFails = undefined;
+      w.now = new Date(NOW.getTime() + 60_000);
+      await w.call("POST", `${ASK}/${askID(r)}`, { result: "confirmed" }, { ...SIGNED, ...FR });
+      expect((await shown(FR)).answer!.words).toBe(wordsIn("nl").approval_answer_approved);
+    });
+
+    // Told nothing, Chinese whose script isn't told, a language that tafs cloud hasn't its words in, and the app's own.
+    it.each([[undefined], ["zh"], ["el"], ["fr"]])("in the app's where the chat told %s", async (lang) => {
+      const { s, tap, issue, shown } = await chatIn(lang);
+      await tap();
+      issue();
+      s.connectFails = ["grt_gmail"];
+      expect((await shown(FR)).component.signs).toMatchObject({ words: wordsIn("fr").approval_connecting("Gmail") });
+    });
+
+    it("keeps Brazil's Portuguese for an app that's in it", async () => {
+      const { s, tap, issue, shown } = await chatIn("pt");
+      await tap();
+      issue();
+      s.connectFails = ["grt_gmail"];
+      expect((await shown({ "accept-language": "pt-BR" })).component.signs).toMatchObject({ words: wordsIn("pt-BR").approval_connecting("Gmail") });
+      expect((await shown(FR)).component.signs).toMatchObject({ words: wordsIn("pt").approval_connecting("Gmail") });
+    });
   });
 
   it("KIFF never issued the draft: planque is asked for nothing", async () => {

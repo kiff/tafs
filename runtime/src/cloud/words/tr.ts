@@ -125,6 +125,8 @@ export const tr: Words = {
   approval_words_unread: "KIFF'in bu bağlantı için ifadesi henüz okunmadı. Tekrar okuyun, sonra onaylayın.",
   approval_already: "Zaten onaylandı",
   approval_gone: "Bu istek artık açık değil, bu yüzden burada onaylanacak bir şey yok. Hâlâ istiyorsanız Coach'tan yeniden isteyin.",
+  request_ask_again: "Yeniden iste",
+  request_ask_again_ask: (app) => `${app} uygulamasını hâlâ bağlamak istiyorum.`,
   approval_nothing_new: (vendor: string) => `${vendor} zaten bağlı. Onaylanacak yeni bir şey yok, bu yüzden hiçbir şey onaylanmadı.`,
   approval_digest_mismatch: "Bu istek, istediği şeyle uyuşmuyor. Hiçbir şey onaylanmadı.",
   approval_no_grant: "Bu kimliğe sahip bir bağlantı yok.",
@@ -158,6 +160,7 @@ export const tr: Words = {
     return `${app}, ${account} olarak yeniden bağlandı. ${all === 1 ? "Bu taf onu şimdi kullanıyor" : "Bu taf'lar onu şimdi kullanıyor"}: ${items}. Doğru hesap değilse, Uygulamaları bağla bölümünden erişimini kaldırın ve doğru olanı bağlayın.`;
   },
   connect_not_needed: (taf: string) => `${taf} taf'ı bu uygulamayı kullanmıyor. Coach onu ${taf} taf'ı için kurabilir.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} için oturum açmanız gerekiyor` : `${n} taf için oturum açmanız gerekiyor`),
   connect_tafs_unread: "Taf'larınız şu an okunamadı, bu yüzden hiçbir şey bağlanmadı. Biraz sonra yeniden deneyin.",
   check_key_not_ready: "anahtarı henüz hazır değildi; bir sonraki sefer yeniden dener",
   check_dropped: "Kontrolü uygulamayı okuyamadı, bu yüzden şu an kontrol olmadan belirlenen saatlerde çalışıyor. Coach kontrolü düzeltebilir.",

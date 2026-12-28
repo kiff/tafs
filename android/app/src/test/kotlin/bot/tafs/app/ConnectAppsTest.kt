@@ -179,11 +179,14 @@ class ConnectAppsTest {
     assertTrue(m.state.value.connectAppsError!!.contains("Refunds doesn't use this app: ask Coach to set it up"))
   }
 
-  @Test fun signingInAgainOpensTheGrantItHasWithNoNewOne() = runTest {
+  // The row names one connection however many of the app's are signed out: it opens them, each with its own Sign in again, and
+  // starts none by itself (Stripe, 28 Dec).
+  @Test fun signingInAgainOpensTheAppsConnectionsWithNoNewOne() = runTest {
     val m = model()
     m.startConnectApp(bot.tafs.app.kiff.ConnectApps.App("google", "Google", "Google Sheets", state = "needs_reconnect", grant = "g2"))
     assertTrue(transport.requests.none { it.method == "POST" && it.url.contains("/connect/apps") })
-    assertEquals("g2", m.state.value.listApproval)
+    assertNull("nothing starts from the row", m.state.value.listApproval)
+    assertEquals("its connections open", "google", m.connectionsToOpen.value)
   }
 
   @Test fun aTafsDialIsReadFromTafsCloudByItsCloudId() = runTest {

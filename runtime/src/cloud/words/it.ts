@@ -132,6 +132,8 @@ export const it: Words = {
   approval_words_unread: "Il testo di KIFF per questo collegamento non è ancora stato letto. Rileggilo, poi approva.",
   approval_already: "Già approvato",
   approval_gone: "Questa richiesta non è più aperta, quindi qui non c'è nulla da approvare. Chiedi di nuovo a Coach se la vuoi ancora.",
+  request_ask_again: "Chiedi di nuovo",
+  request_ask_again_ask: (app) => `Voglio ancora collegare ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} è già collegato. Non c'è niente di nuovo da approvare, quindi non è stato approvato nulla.`,
   approval_digest_mismatch: "Questa richiesta non corrisponde a ciò che chiede. Non è stato approvato nulla.",
   approval_no_grant: "Non c'è nessun collegamento con quell'id.",
@@ -165,6 +167,7 @@ export const it: Words = {
     return `${app} è di nuovo connesso come ${account}. ${all === 1 ? "Questo taf lo usa" : "Questi taf lo usano"} ora: ${items}. Se non è l'account giusto, rimuovi il suo accesso in «Collega app» e collega quello giusto.`;
   },
   connect_not_needed: (taf: string) => `${taf} non usa questa app. Coach può configurarla per ${taf}.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} ha bisogno che tu acceda` : `${n} tafs hanno bisogno che tu acceda`),
   connect_tafs_unread: "Non è stato possibile leggere i tuoi taf in questo momento, quindi non è stato collegato nulla. Riprova tra poco.",
   check_key_not_ready: "la sua chiave non era ancora pronta; ricontrolla la prossima volta",
   check_dropped: "Il suo controllo non è riuscito a leggere l'app, quindi per ora gira ai suoi orari senza controllo. Coach può correggerlo.",

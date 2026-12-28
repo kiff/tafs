@@ -132,6 +132,8 @@ export const es: Words = {
   approval_words_unread: "El texto de KIFF para esta conexión aún no se ha leído. Vuelve a leerla y luego apruébala.",
   approval_already: "Ya aprobado",
   approval_gone: "Esta solicitud ya no está abierta, así que aquí no hay nada que aprobar. Vuelve a pedírselo a Coach si aún lo quieres.",
+  request_ask_again: "Pedir de nuevo",
+  request_ask_again_ask: (app) => `Todavía quiero conectar ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} ya está conectado. No hay nada nuevo que aprobar, así que no se aprobó nada.`,
   approval_digest_mismatch: "Esta solicitud no coincide con lo que pide. No se aprobó nada.",
   approval_no_grant: "No hay ninguna conexión con ese id.",
@@ -165,6 +167,7 @@ export const es: Words = {
     return `${app} vuelve a estar conectado como ${account}. ${all === 1 ? "Este taf lo usa" : "Estos tafs lo usan"} ahora: ${items}. Si no es la cuenta correcta, quita su acceso en «Conectar apps» y conecta la correcta.`;
   },
   connect_not_needed: (taf: string) => `${taf} no usa esta app. Coach puede configurarla para ${taf}.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} necesita que inicies sesión` : `${n} tafs necesitan que inicies sesión`),
   connect_tafs_unread: "No se pudieron leer tus tafs ahora mismo, así que no se conectó nada. Puedes reintentar en un momento.",
   check_key_not_ready: "su clave aún no estaba lista; vuelve a comprobarlo la próxima vez",
   check_dropped: "Su comprobación no pudo leer la app, así que por ahora se ejecuta a sus horas sin comprobación. Coach puede arreglarla.",
