@@ -15,7 +15,7 @@ import { confirmBody, confirmPath, kiffMessage } from "../src/cloud/signed-toget
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { jobOf, SETUP_JOB, withDisclose } from "../src/cloud/definition-of.js";
 import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, WHOLE_MAX, WHOLE_SAID, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepInstalls, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
-import { runUpgrade, UPGRADE_ROOM_MS, upgradeAfter, type UpgradeOutcome, upgradePass, upgradeTenants } from "../src/cloud/upgrade.js";
+import { runUpgrade, UPGRADE_ROOM_MS, upgradeAfter, type UpgradeAsked, type UpgradeOutcome, upgradePass, upgradeTenants } from "../src/cloud/upgrade.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
 import { COACH_CARDS, COACH_WITH_JOB, coachConnect, keys as coachKeys, listed as toolListed, TOOLS } from "../src/cloud/coach.js";
@@ -5958,6 +5958,99 @@ describe("upgrading running tafs (kiff/tafs#69)", () => {
     expect(out.find((o) => o.taf === "taf-odd000000000000000000")).toMatchObject({ outcome: "failed", error: expect.stringContaining("payroll") });
     // Rae's world definition is empty ({}): no budget to read back, so it fails rather than guess.
     expect(out.find((o) => o.taf === RAE)).toMatchObject({ outcome: "failed", error: "its stored definition has no budget or instructions to keep" });
+  });
+
+  describe("a Coach put back to the one before", () => {
+    const SETUP = "taf-5e70000000000000000a";
+    const older = { ...setupDefinition(SETUP), model: "claude-older", instructions: "an older Setup", skills: [{ name: "a-page-of-then", version: "3" }] };
+    const setUp = async (def: AgentDefinition = older) => {
+      const w = world();
+      w.tafs.held.clear();
+      for (const t of ["t_acme", "t_other"]) {
+        w.tafs.held.set(`${t}#${SETUP}`, { id: SETUP, name: "Setup", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z", definition: digest(def) });
+        await w.agents.api.putAgent(t, SETUP, def);
+      }
+      const run = (asked: UpgradeAsked) => runUpgrade({ dry_run: false, ...asked }, () => depsOf(w), skillStores, inTime).then((p) => p.upgraded);
+      const live = async (t = "t_acme") => digest((await w.agents.api.getAgent(t, SETUP))!);
+      const record = async (t = "t_acme") => (await w.tafs.get(t, SETUP))!;
+      return { w, run, live, record };
+    };
+    const back = { back: true, tenants: ["t_acme"] }, now = digest(setupDefinition(SETUP)), was = digest(older);
+
+    it("keeps the one an account has as its version 1 before the first write, where none was kept yet", async () => {
+      const { w, run, live } = await setUp();
+      expect((await w.agents.api.versions("t_acme", SETUP)).versions).toEqual([]);
+      expect((await run({})).map((o) => o.outcome)).toEqual(["written", "written"]);
+      const { versions } = await w.agents.api.versions("t_acme", SETUP);
+      expect(versions.map((v) => [v.n, v.digest, v.live])).toEqual([[1, was, false], [2, was, false], [3, now, true]]);
+      expect(await live()).toBe(now);
+    });
+
+    it("puts the named account's back and on again, its record with it, and leaves every other account's", async () => {
+      const { w, run, live, record } = await setUp();
+      await run({});
+      w.agents.calls.length = 0;
+      expect((await run({ ...back, dry_run: true })).map((o) => o.outcome)).toEqual(["would go back"]);
+      expect(await live()).toBe(now);
+      expect(await run(back)).toEqual([{ tenant: "t_acme", taf: SETUP, job: SETUP_JOB, outcome: "back" }]);
+      // The page of then is still named, at its version, and none was stored for it.
+      expect(await live()).toBe(was);
+      expect((await w.agents.api.getAgent("t_acme", SETUP))!.skills).toEqual(older.skills);
+      expect(w.agents.calls.filter((c) => c.startsWith("putSkill"))).toEqual([]);
+      expect((await record()).definition).toBe(was);
+      expect([await live("t_other"), (await record("t_other")).definition]).toEqual([now, now]);
+      // Asked for again, it stays back.
+      expect((await run(back)).map((o) => o.outcome)).toEqual(["current"]);
+      expect(await live()).toBe(was);
+      // The next Upgrade that covers it ends that, and says so.
+      const on = await run({});
+      expect(on.map((o) => [o.tenant, o.outcome, o.hadGoneBack])).toEqual([["t_acme", "written", true], ["t_other", "current", undefined]]);
+      expect([await live(), (await record()).definition, (await record()).wentBack]).toEqual([now, now, undefined]);
+      expect((await run(back)).map((o) => o.outcome)).toEqual(["back"]);
+      expect(await live()).toBe(was);
+    });
+
+    it("goes to the new one and back while a run waits for its person, and leaves that run as it is", async () => {
+      const { w, run, live } = await setUp();
+      const at = "2026-10-20T09:00:00Z";
+      const waiting = { tenant: "t_acme", id: "run_waits", agent: SETUP, session: "sess_c", trigger: "owner", status: "PAUSED" as const, cost_micro_usd: 0, turns: 1, created: at, updated: at };
+      w.agents.runs.unshift({ ...waiting });
+      await run({});
+      expect((await run(back)).map((o) => o.outcome)).toEqual(["back"]);
+      expect(await live()).toBe(was);
+      expect(w.agents.calls.filter((c) => /^(beginSwitch|switchVersion|cancelRun)/.test(c))).toEqual([]);
+      expect(w.agents.runs.find((r) => r.id === waiting.id)).toEqual(waiting);
+    });
+
+    it("tries again after a write that failed half way, and never puts the account forward", async () => {
+      const { w, run, live, record } = await setUp();
+      await run({});
+      w.agents.fail.set("putAgent", new AgentsError(500, "down"));
+      expect((await run(back))[0]).toMatchObject({ outcome: "failed", error: "kiff/agents answered 500" });
+      // The record says what was meant, so the next Upgrade writes it whatever became of the write.
+      expect([await live(), (await record()).definition]).toEqual([now, was]);
+      expect((await run(back)).map((o) => o.outcome)).toEqual(["back"]);
+      expect(await live()).toBe(was);
+    });
+
+    it("is never every account's, and says when there's nothing to go back to", async () => {
+      const { w, run } = await setUp(setupDefinition(SETUP));
+      for (const asked of [{ back: true }, { back: false, tenants: ["t_acme"] }, { back: "yes", tenants: ["t_acme"] }]) await expect(run(asked), JSON.stringify(asked)).rejects.toThrow(/names the accounts/);
+      await expect(run({ back: true, tenants: [] })).rejects.toThrow(/one or more ids/);
+      await expect(upgradePass(depsOf(w), { dryRun: false, back: true }, skillStores)).rejects.toThrow(/names the accounts/);
+      expect((await run(back))[0]).toMatchObject({ outcome: "failed", error: "it has no version before this one" });
+    });
+
+    it("isn't kept from the new one by an older one that kiff/agents wouldn't take today", async () => {
+      const { w, run, live } = await setUp();
+      w.agents.fail.set("createVersion", new AgentsError(400, "no such page"));
+      expect((await run({}))[0]!.outcome).toBe("written");
+      expect(await live()).toBe(now);
+      const { w: w2, run: run2, live: live2 } = await setUp();
+      w2.agents.fail.set("createVersion", new AgentsError(500, "down"));
+      expect((await run2({}))[0]!.outcome).toBe("failed");
+      expect(await live2()).toBe(was);
+    });
   });
 
   it("says why one failed by kind only: an AWS or kiff/agents message can name the account or tenant", async () => {

@@ -259,10 +259,10 @@ export function ownerNotesIn(text: string): string | undefined {
 /**
  * A short digest of a definition as kiff/agents stores it (kiff/tafs#69): equal
  * for equal definitions, so a taf is rewritten only when its definition
- * changed. The fields kiff/agents adds (tenant, id) are left out.
+ * changed. The fields kiff/agents adds (tenant, id, version) are left out.
  */
 export function digest(def: AgentDefinition): string {
-  const { tenant: _tenant, id: _id, ...rest } = def;
+  const { tenant: _tenant, id: _id, version: _version, ...rest } = def;
   return createHash("sha256").update(JSON.stringify(sorted(rest))).digest("hex").slice(0, 32);
 }
 

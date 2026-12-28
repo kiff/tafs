@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { digest } from "../src/cloud/tafdef.js";
 import { AgentsError, type AIBound, type AttachmentRef, type DeliveredFile, type Notify, type AgentDefinition, type AgentVersion, type TafDraftClaim, type Fired, type Look, type Looked, type Note, type Requester, type Run, type RunAt, type Schedule, type Session, type SessionEvent, type Switching, type Trial, type TrialSummary, type TrialWrite } from "../src/cloud/agents.js";
 import type { CoachStore } from "../src/cloud/coach.js";
 
@@ -312,17 +313,19 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
     },
     async createVersion(tenant, id, v) {
       calls.push(`createVersion ${id}`);
+      failing("createVersion");
       const live = agents.get(k(tenant, id));
       if (!live) throw gone();
       const list = versions.get(k(tenant, id)) ?? [];
       if (list.length === 0) { // stored before versions: what's live is version 1
-        list.push({ n: 1, note: "As it was set up", by: "", created: now().toISOString(), digest: "d1", live: true });
-        versionDefs.set(`${k(tenant, id)}|1`, { ...live });
+        list.push({ n: 1, note: "As it was set up", by: "", created: now().toISOString(), digest: digest(live), live: true });
+        versionDefs.set(`${k(tenant, id)}|1`, { ...live, version: 1 });
+        agents.set(k(tenant, id), { ...live, version: 1 });
       }
       const n = list.length + 1;
-      list.push({ n, note: v.note, by: v.by, created: now().toISOString(), digest: `d${n}`, live: false, ...(v.draft ? { draft: v.draft } : {}) });
+      list.push({ n, note: v.note, by: v.by, created: now().toISOString(), digest: digest(v.definition), live: false, ...(v.draft ? { draft: v.draft } : {}) });
       versions.set(k(tenant, id), list);
-      versionDefs.set(`${k(tenant, id)}|${n}`, { ...v.definition, tenant, id });
+      versionDefs.set(`${k(tenant, id)}|${n}`, { ...v.definition, tenant, id, version: n });
       return n;
     },
     async getVersion(tenant, id, n) {
@@ -463,7 +466,15 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
       failing("putAgent");
       // As kiff/agents checks it (skill.CheckRefs): a definition names at most 32 skills (16 until the two domain skills).
       if ((def.skills?.length ?? 0) > 32) throw new AgentsError(400, "registry: skill: at most 32 skills an agent");
-      agents.set(k(tenant, id), { ...def, tenant, id });
+      // As the engine: with versions kept, a write is the next one, live at once; without, it leaves none. A list that a
+      // test wrote by hand has no version 1 with a definition of its own, and stays as it was written.
+      const list = versionDefs.has(`${k(tenant, id)}|1`) ? versions.get(k(tenant, id)) ?? [] : [], n = list.length + 1;
+      agents.set(k(tenant, id), { ...def, tenant, id, ...(list.length ? { version: n } : {}) });
+      if (list.length) {
+        for (const v of list) v.live = false;
+        list.push({ n, note: "Its rules were updated", by: "", created: now().toISOString(), digest: digest(def), live: true });
+        versionDefs.set(`${k(tenant, id)}|${n}`, { ...def, tenant, id, version: n });
+      }
       return { ...def, tenant, id };
     },
     async getAgent(tenant, id) {

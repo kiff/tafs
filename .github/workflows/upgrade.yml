@@ -14,6 +14,9 @@ name: Upgrade
 # approved with a picture, and ends. The second takes the owner's words, given
 # after that look, and writes every account. Nothing runs by the clock.
 #
+# And a way back (back): the Coaches of the accounts a secret names go to the one they had before, and nobody else's. It asks
+# none of the questions above, since those are about what's new, and an account that went back had its older one already.
+#
 # The log is public: it shows counts per outcome and job, and failures by kind
 # (tafs cloud keeps the full messages in its own log), never an account or a
 # taf.
@@ -26,6 +29,10 @@ on:
         default: true
       test_accounts_only:
         description: "The first run: our five accounts, then wait for a look. Off, every account, with the three below"
+        type: boolean
+        default: false
+      back:
+        description: "Instead of all that: put the Coaches of the accounts in the UPGRADE_BACK_TENANTS secret back to the one before"
         type: boolean
         default: false
       owner_go:
@@ -55,7 +62,7 @@ jobs:
   # Every question, and the counts a write would give. The jobs that write ask again themselves, since a deploy can land in between.
   check:
     name: check
-    if: github.ref == 'refs/heads/main' && vars.TAFS_CLOUD == 'on'
+    if: github.ref == 'refs/heads/main' && vars.TAFS_CLOUD == 'on' && !inputs.back
     # Its own environment and role: the role may only invoke tafs cloud, never deploy its code, and trusts this
     # environment alone (main only).
     environment: upgrade
@@ -143,6 +150,35 @@ jobs:
           # Comma-separated account ids, kept out of this public repository and its log.
           TEST_TENANTS: ${{ secrets.UPGRADE_TEST_TENANTS }}
         run: bash .github/upgrade/write.sh five real
+
+  back:
+    name: back
+    if: github.ref == 'refs/heads/main' && vars.TAFS_CLOUD == 'on' && inputs.back
+    environment: upgrade
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: upgrade-writes
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          # The account id stays out of this public repository.
+          role-to-assume: ${{ secrets.AWS_UPGRADE_ROLE }}
+          aws-region: eu-west-1
+          mask-aws-account-id: true
+      - name: Put the named accounts' Coaches back
+        env:
+          # Comma-separated account ids, kept out of this public repository and its log.
+          BACK_TENANTS: ${{ secrets.UPGRADE_BACK_TENANTS }}
+          MODE: ${{ inputs.dry_run && 'dry' || 'real' }}
+        run: bash .github/upgrade/write.sh back "$MODE"
 
   # Held by its environment until one of the two who look approves, their picture linked in the comment. It has no secret and
   # no role, and writes nobody: the owner's words come after it, in a run of their own.

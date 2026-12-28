@@ -151,6 +151,13 @@ and in no other way, so nobody's Coach changes while somebody is trying it.
 tafs cloud upgrades exactly the accounts the run names (`upgrade.tenants`). A list that
 names none is refused, never read as every account.
 
+**The way back.** A run with `back` puts the Coaches of the accounts in the `UPGRADE_BACK_TENANTS` secret back to the
+one they had before, model, words and pages (`goBack` in `upgrade.ts`), and touches nobody else's and no taf. A run that names
+none is refused. Before a Coach's first write, the one it has is kept as its version 1 in kiff/agents, so every account that an
+Upgrade wrote has one to go back to. It's a write like any other, so a run that waits for its person goes on. A dry run says
+who would go back; one asked for twice leaves them back. It holds until the next Upgrade that covers the account, which says
+how many had gone back. A Coach made new since the deploy has none before it, and the run says so.
+
 **Pass by pass.** One call of the function lasts 60 seconds, which is about a hundred written
 tafs. So a call is one pass (`upgradePass`): it takes accounts and tafs in the order of their
 ids, begins no taf in its last 15 seconds, and answers with where it stopped (`next`).

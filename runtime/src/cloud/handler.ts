@@ -558,6 +558,8 @@ export interface Taf {
   ownWordsBy?: Record<string, KeptWords>;
   /** The digest of the definition kiff/agents holds for it, as last written (`digest`). */
   definition?: string;
+  /** A Coach that an Upgrade put back to the one before: the digest kiff/agents gives the version it left. The next Upgrade ends it. */
+  wentBack?: string;
   /**
    * Its tools can't find its work by themselves (kiff/tafs#138): it has no
    * running schedule, and works on what the owner tells it in its chat.
