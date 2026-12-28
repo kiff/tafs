@@ -894,6 +894,20 @@ older card is over and that nothing is to be shown again (`REPLACED_ANSWER`), so
 A read of the chat ends no card whose yes its person is giving on another device at that moment: it ends once that yes is settled,
 or its time is up (`approvalUnderWay`).
 
+**A connection approved on another device** (`connectedOnRead`). The device that shows a card reports what its Approve came to. A yes given
+elsewhere, from a phone's own list, or one whose report never came, has nobody to report it, so the read of the chat settles it: planque says the
+connection is connected (or signed in, with no Card on the approval), and that its approval was given after the card was shown. Coach hears once
+what the report would have told it: approved, or that the connection is connected and its Card is next. A connection whose added tools were
+declined stays connected by the approval before, so it's never taken for a yes. A draft or a connection that can't be read settles nothing, nor
+does a Card that still waits within 15 seconds of the yes, since the same tap may be signing it. The read needs the device's own proof and the
+right to manage Cards, as the report does, and a report that comes later hears the same answer.
+What a card asked for isn't held against what was approved since: where the same connection was asked for anew with other tools, in another
+chat, the older card hears "approved" too. Nothing opens by that, since a tool that isn't there is refused when it's called.
+
+**What Coach is to be told is kept first, and says that it's untold** (`told: false`) until Coach has it (`tellOnce`, `connectOnRead`). A server
+that stops in between leaves a card that's drawn answered and a Coach that waits, so an answer still untold after 60 seconds, longer than such a
+request lasts, is told by the next read, one read at a time.
+
 ## Connections
 
 Signed in, a taf's connections are tafs cloud's ring on its page (`ConnectedToolsRing`, both phones); the

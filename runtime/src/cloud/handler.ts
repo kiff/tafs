@@ -142,7 +142,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { ANSWER_MAX, REPLACED_ANSWER, replacedAnswer, PHONE_ONLY, saidNoAnswer, toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, type CardTime, cardTimeOf, firstRunUndrawn, sameTime, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished, draftUnfinished, draftWhole, type FinishedDraft, notTheirsToApprove, unfinishedInTime } from "./approval.js";
+import { ANSWER_MAX, REPLACED_ANSWER, replacedAnswer, PHONE_ONLY, saidNoAnswer, toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, type CardTime, cardTimeOf, firstRunUndrawn, sameTime, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, connectedOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished, draftUnfinished, draftWhole, type FinishedDraft, notTheirsToApprove, unfinishedInTime } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -6817,6 +6817,11 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     }
     const asked = grant && stepFor(grant, { draft, can });
     if (!asked) {
+      const connected = grant && await connectedElsewhere(event, me, taf, c, grant, read, draft ? { read: await draftOf(draft) } : undefined, deps);
+      if (connected) {
+        c.answer = connected;
+        continue;
+      }
       // Approve signs nothing here: decide answers it (already approved, nothing new, past approving). The card says so,
       // so no app names the fingerprint over a tap that asks for none. An app that doesn't know "none" draws it as before.
       if (grant) c.component = { ...card, signs: { card: false, takes: "none" } };
@@ -6853,6 +6858,12 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
         c.answer = refused;
         continue;
       }
+    }
+    // Its connection was approved on another device, and its Card still waits: Coach hears so, as the report would have said.
+    const connected = info ? await connectedElsewhere(event, me, taf, c, grant, read, { read: info }, deps) : undefined;
+    if (connected) {
+      c.answer = connected;
+      continue;
     }
     const takes = takesOf(step, confirmKey);
     // A Card over two apps names both above its lines, whichever connection the approval carries.
@@ -6962,8 +6973,8 @@ async function connectOnRead(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Th
   const shown = (t: PrecheckTold): { answer: CardAnswer } => ({ answer: { state: "answered", words: approvalAnswerWords({ type: "approval", answer: t.answer, note: t.note }, lang) ?? "", at: t.at,
     ...(settledApprovalAnswer(t.answer) ? { answer: settledApprovalAnswer(t.answer) } : {}) } });
   const toldKey = jobKeys.told(me.tenantID, c.session, showingOf(component, c));
-  const before = (await deps.coach.get(toldKey).catch(() => undefined)) as PrecheckTold | undefined;
-  if (before && typeof before.answer === "string" && typeof before.at === "string") return shown(before);
+  const before = await toldBefore(toldKey, deps);
+  if (before && !leftUntold(before, now)) return shown(before);
   try {
     await requireAIConsent(event, me, deps);
   } catch {
@@ -6971,7 +6982,23 @@ async function connectOnRead(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Th
   }
   if (!(await deps.coach.once(jobKeys.claim(me.tenantID, c.session, showingOf(component, c)), new Date(now.getTime() + JOB_CONNECT_CLAIM_MS)).catch(() => false))) return waits;
   const ctx = { ...checkContext(event, me, deps), taf: taf.id, component, session: c.session };
+  const tell = async (told: PrecheckTold): Promise<{ answer: CardAnswer }> => {
+    const kept = new Date(now.getTime() + PRECHECK_KEPT_MS);
+    // Kept before Coach is told, so the phone's own report of the same approval, landing now, isn't said to it twice.
+    await deps.coach!.put(toldKey, { ...told, told: false } satisfies PrecheckTold, kept);
+    try {
+      await tellCoach(event, me, taf, { session: c.session, run: c.run }, component, told.answer, deps);
+    } catch (err) {
+      await deps.coach!.remove(toldKey).catch(() => undefined);
+      throw err;
+    }
+    await deps.coach!.put(toldKey, told, kept).catch(() => undefined);
+    await keepApprovalNote(deps, me.tenantID, c.session, component, told.answer, told.note);
+    return shown(told);
+  };
   try {
+    // What an earlier read did, and stopped before Coach heard it: told now, and nothing is connected again.
+    if (before) return await tell({ answer: before.answer, at: now.toISOString(), ...(before.note ? { note: before.note } : {}) });
     const got = await connectApproved(card.draft, draft, draft.job.connects, grants, ctx, JOB_CONNECT_READ_MS);
     console.log(`job connect: ${got.state}`);
     if (got.state === "connecting") return got;
@@ -6980,17 +7007,7 @@ async function connectOnRead(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Th
     const said = got.state === "failed" ? got : await keepHandsOff({ draft: card.draft, card: { draft: card.draft, hands_off: handsOffOf(card.hands_off), works: cardTimeOf(card), first_run_undrawn: firstRunUndrawn(card) } }, ctx, { outcome: "answered", answer: "approved", note: "", code: "already_approved" });
     const answer = "answer" in said ? said.answer : "approved";
     const note = "note" in said && said.note ? said.note : undefined;
-    const told: PrecheckTold = { answer, at: now.toISOString(), ...(note ? { note } : {}) };
-    // Kept before Coach is told, so the phone's own report of the same approval, landing now, isn't said to it twice.
-    await deps.coach.put(toldKey, told, new Date(now.getTime() + PRECHECK_KEPT_MS));
-    try {
-      await tellCoach(event, me, taf, { session: c.session, run: c.run }, component, answer, deps);
-    } catch (err) {
-      await deps.coach.remove(toldKey).catch(() => undefined);
-      throw err;
-    }
-    await keepApprovalNote(deps, me.tenantID, c.session, component, answer, note);
-    return shown(told);
+    return await tell({ answer, at: now.toISOString(), ...(note ? { note } : {}) });
   } catch (err) {
     // The card was answered meanwhile (the phone's report), or something couldn't be reached: the next read goes on.
     console.error(`job connect: ${errorKind(err)}`);
@@ -7223,7 +7240,11 @@ const precheckKeys = {
   told: (tenant: string, draft: string, version: string, session: string, showing: string) => `${tenant}#draft-precheck-told#${draft}#${version}#${session}#${showing}`,
 };
 /** A refusal Coach was told on a chat's read: its answer, so every phone draws the card as answered. */
-interface PrecheckTold { answer: string; at: string; note?: string }
+/** `told` is false from when an answer is kept until Coach has it; absent on one kept once Coach had it. */
+interface PrecheckTold { answer: string; at: string; note?: string; told?: false }
+
+/** An answer kept and still untold after this long was left by a request that stopped: none lasts longer. */
+const TELLING_MS = 60_000;
 
 /** A card whose refusal Coach was told, as every phone draws it: answered. */
 function toldAnswer(t: PrecheckTold, lang: Lang): CardAnswer {
@@ -7231,10 +7252,13 @@ function toldAnswer(t: PrecheckTold, lang: Lang): CardAnswer {
   return { state: "answered", words: approvalAnswerWords({ type: "approval", answer: t.answer, note: t.note }, lang) ?? "", at: t.at, ...(answer ? { answer } : {}) };
 }
 
-/** What an earlier read told Coach of a card, kept under `key`; undefined when nothing was, or the store can't say. */
-async function toldBefore(key: string, deps: Deps, lang: Lang): Promise<CardAnswer | undefined> {
+/** An answer that a request kept, and stopped before Coach heard it. */
+const leftUntold = (t: PrecheckTold, now: Date): boolean => t.told === false && now.getTime() - Date.parse(t.at) >= TELLING_MS;
+
+/** What an earlier read kept of a card under `key`; undefined when nothing was, or the store can't say. */
+async function toldBefore(key: string, deps: Deps): Promise<PrecheckTold | undefined> {
   const told = (await deps.coach!.get(key).catch(() => undefined)) as PrecheckTold | undefined;
-  return told && typeof told.answer === "string" && typeof told.at === "string" ? toldAnswer(told, lang) : undefined;
+  return told && typeof told.answer === "string" && typeof told.at === "string" ? told : undefined;
 }
 
 /**
@@ -7242,33 +7266,45 @@ async function toldBefore(key: string, deps: Deps, lang: Lang): Promise<CardAnsw
  * answer to it, as a tap would have given it. The card is drawn answered from then on. `check` says what to tell, once this
  * read holds the claim; nothing, and the card is drawn as before; or "again", when it couldn't be read in time or whole, and
  * the next read asks. Nothing is told for a person who hasn't agreed to AI use: Coach would take a turn on the answer.
+ *
+ * A server can stop between keeping the answer and telling it. The card would then stand answered, and Coach never hear: so
+ * an answer still untold after TELLING_MS is told by the next read, one read at a time.
  */
 async function tellOnce(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadComponent, component: string, keys: { claim: string; told: string }, deps: Deps,
   check: () => Promise<{ answer: string; note?: string } | "again" | undefined>, log?: () => void): Promise<CardAnswer | undefined> {
   const now = nowOf(deps);
   const kept = new Date(now.getTime() + PRECHECK_KEPT_MS);
-  // Claimed already (another phone, an earlier read): drawn answered once Coach was told.
-  if (!(await deps.coach!.once(keys.claim, kept).catch(() => false))) return toldBefore(keys.told, deps, langOf(event));
-  const release = () => deps.coach!.remove(keys.claim).catch(() => undefined);
+  const again = `${keys.claim}#again`;
+  let before: PrecheckTold | undefined;
+  // Claimed already (another phone, an earlier read): drawn answered once its answer is kept.
+  if (!(await deps.coach!.once(keys.claim, kept).catch(() => false))) {
+    before = await toldBefore(keys.told, deps);
+    if (!before) return undefined;
+    if (!leftUntold(before, now) || !(await deps.coach!.once(again, new Date(now.getTime() + TELLING_MS)).catch(() => false))) return toldAnswer(before, langOf(event));
+  }
+  const release = async () => { for (const key of [keys.told, again, keys.claim]) await deps.coach!.remove(key).catch(() => undefined); };
   try {
     await requireAIConsent(event, me, deps);
   } catch {
     await release();
     return undefined;
   }
-  const out = await check();
+  const out = before ?? await check();
   if (out === "again") await release();
   if (!out || out === "again") return undefined;
+  // Kept before Coach is told: a report that comes in between finds it, and says nothing twice.
+  const told: PrecheckTold = { answer: out.answer, at: before?.at ?? now.toISOString(), ...(out.note ? { note: out.note } : {}) };
+  if (!before) await deps.coach!.put(keys.told, { ...told, told: false } satisfies PrecheckTold, kept).catch(() => undefined);
   try {
     await tellCoach(event, me, taf, { session: c.session, run: c.run }, component, out.answer, deps);
   } catch (err) {
+    await deps.coach!.remove(keys.told).catch(() => undefined);
     // The card stopped waiting (answered meanwhile, or its run went on): nothing to tell. Anything else, the next read tries again.
     if (!(err instanceof HTTPError && err.status === 409)) await release();
     return undefined;
   }
-  log?.();
-  const told: PrecheckTold = { answer: out.answer, at: now.toISOString(), ...(out.note ? { note: out.note } : {}) };
   await deps.coach!.put(keys.told, told, kept).catch(() => undefined);
+  log?.();
   await keepApprovalNote(deps, me.tenantID, c.session, component, out.answer, out.note);
   return toldAnswer(told, langOf(event));
 }
@@ -7362,8 +7398,9 @@ async function earlierFirst(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Thr
   const component = String((c.component as { id?: unknown })?.id ?? "");
   if (!component) return undefined;
   const keys = { claim: earlierFirstKeys.claim(me.tenantID, c.session, component), told: earlierFirstKeys.told(me.tenantID, c.session, component) };
-  const before = await toldBefore(keys.told, deps, langOf(event));
-  if (before) return before;
+  const before = await toldBefore(keys.told, deps);
+  // What was found then is what Coach hears, however the look would end now.
+  if (before) return tellOnce(event, me, taf, c, component, keys, deps, async () => before, () => console.log("approval precheck: left untold"));
   const ctx = withRules(checkContext(event, me, deps), me, c.session, deps);
   let out: Awaited<ReturnType<typeof earlierConnectionOnRead>>;
   try {
@@ -7399,8 +7436,9 @@ async function reaskNothingOpens(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c
   if (!component) return undefined;
   const showing = showingOf(component, c);
   const keys = { claim: reaskNothingKeys.claim(me.tenantID, c.session, showing), told: reaskNothingKeys.told(me.tenantID, c.session, showing) };
-  const before = await toldBefore(keys.told, deps, langOf(event));
-  if (before) return before;
+  const before = await toldBefore(keys.told, deps);
+  // What was found then is what Coach hears, however the look would end now.
+  if (before) return tellOnce(event, me, taf, c, component, keys, deps, async () => before, () => console.log("approval precheck: left untold"));
   let out: Awaited<ReturnType<typeof reaskNothingOpensOnRead>>;
   try {
     out = await within(reaskNothingOpensOnRead(grant, checkContext(event, me, deps)), SIGNS_READ_MS);
@@ -7410,6 +7448,28 @@ async function reaskNothingOpens(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c
   if (!out) return undefined;
   const said = out;
   return tellOnce(event, me, taf, c, component, keys, deps, async () => said, () => console.log(`approval precheck: ${said.code}`));
+}
+
+/**
+ * An approval whose connection was approved where no device reported it to the chat (connectedOnRead), answered as the chat is
+ * read: Coach hears what the report would have told it, and what follows a report follows here (approvalReportRoute). Once
+ * per showing, kept under the key that a late report looks up, so it's never said twice.
+ */
+async function connectedElsewhere(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadComponent, grant: ApprovalGrant, all: MarksRead, card: { read: DraftRead | undefined } | undefined, deps: Deps): Promise<CardAnswer | undefined> {
+  if (!deps.coach || !me.capabilities.includes("cards.manage")) return undefined;
+  // A Card's draft, or another app's connection, that wasn't read: the next read of the chat settles it.
+  if (card && (!card.read || all.some)) return undefined;
+  const component = String((c.component as { id?: unknown })?.id ?? "");
+  const outcome = component ? connectedOnRead(grant, all.grants, c.at, card as { read: DraftRead } | undefined, { now: nowOf(deps), lang: langOf(event) }) : undefined;
+  if (!outcome) return undefined;
+  const showing = showingOf(component, c);
+  const keys = { claim: jobKeys.claim(me.tenantID, c.session, showing), told: jobKeys.told(me.tenantID, c.session, showing) };
+  return tellOnce(event, me, taf, c, component, keys, deps, async () => {
+    await deps.coach!.remove(approvalWaitKey(me.tenantID, taf.id, me.subject)).catch(() => undefined);
+    if (outcome.connection) await keepApprovedConnection(event, me, outcome.connection, deps);
+    if (outcome.answer === "approved") await within(coachToolsGoOn(bearer(event), me, deps), COACH_GOES_ON_MS);
+    return outcome;
+  }, () => console.log("approval settled as the chat was read"));
 }
 
 /** The answer of an approval that holds its taf whole, once its yes was carried out: approved, or asked for again. Its `outcome` goes to the card of what was made (drawMade). */
