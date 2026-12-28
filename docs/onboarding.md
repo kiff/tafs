@@ -111,7 +111,8 @@ debug build are gone.
   their code as KIFF's `error` (`invalid_grant`, `terms_outdated`); `appTerms` reads the version in force.
 - **The tab** (`AppModel.signInInApp`): KIFF's page opens in a Custom Tab from tafs's own screen, in its task, the
   way a vendor's sign-in does (`BrowserVendorSignIn`, `appSignInTab`). It's a **private browsing session** where the browser offers one
-  (`isEphemeralBrowsingSupported`, opened in that browser), as iOS's private sheet: no cookie or earlier sign-in
+  (`isEphemeralBrowsingSupported`, opened in that browser), as iOS's private sheet. The browser is found by its tab service, which Android 11 and up show only to an app whose manifest asks to
+  see it (`<queries>`, `SignInTabQueryTest`); before Android 209 the app didn't ask, and a browser hidden that way opens an ordinary tab. No cookie or earlier sign-in
   comes in, so every authorize goes through KIFF's form. A vendor's tab stays shared. A browser without private tabs
   shares its cookies, and KIFF's server is the guard there (kiff/cloud#23). So leaving the tab for another app
   and coming back from the launcher returns to the tab. A tab closed with no link is left, with Open again and
