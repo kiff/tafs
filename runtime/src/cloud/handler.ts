@@ -4862,14 +4862,14 @@ interface OpenWork {
 function openWork(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps): () => Promise<OpenWork> {
   let read: Promise<OpenWork> | undefined;
   return () => read ??= (async () => {
-    const [cases, caseRuns, runs] = await Promise.all([
+    const [cases, runs] = await Promise.all([
       deps.doors ? openCasesOf({ ...doorContext(deps), lang: langOf(event), zone: me.timeZone ?? "UTC" },
         { tenant: me.tenantID, say: () => Promise.reject(new Error("the list starts nothing")) }, taf).catch(() => undefined) : Promise.resolve([]),
-      deps.doors ? onCases(doorContext(deps), me.tenantID, taf.id).then((o) => new Set(o.runs.keys()), () => undefined) : Promise.resolve(new Set<string>()),
       // The paused runs on their own: a taf whose runs can't be read still lists its cases.
       jobRuns(me, taf, deps).catch(() => undefined),
     ]);
-    return { ...(cases ? { cases } : {}), ...(caseRuns ? { caseRuns } : {}), ...(runs ? { runs } : {}) };
+    // Read once: a case gives the runs it stands for too.
+    return { ...(cases ? { cases, caseRuns: new Set(cases.flatMap((c) => c.runs)) } : {}), ...(runs ? { runs } : {}) };
   })();
 }
 

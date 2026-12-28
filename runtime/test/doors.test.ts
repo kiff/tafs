@@ -6651,6 +6651,34 @@ describe("the taf's running list", () => {
     expect(await read(w, "viewer")).not.toHaveProperty("handling_count");
   });
 
+  it("reads each case once for the line, however busy the taf", async () => {
+    const deps = depsOf(await heldCase()), store = deps.doors!.store, get = store.get.bind(store);
+    const asked: string[] = [];
+    deps.doors = { ...deps.doors!, store: new Proxy(store, { get: (t, k) => {
+      if (k === "get") return (key: string) => { asked.push(key); return get(key); };
+      const v = Reflect.get(t, k);
+      return typeof v === "function" ? v.bind(t) : v;
+    } }) };
+    const id = ((await handle({ rawPath: `/v1/tafs/${REFUNDS}/cases`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps)).body.match(/"id":"([^"]+)"/))![1]!;
+    asked.length = 0;
+    const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/handling`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+    expect(r.body).toContain(id);
+    expect(asked.filter((k) => k.endsWith(id))).toHaveLength(1);
+  });
+
+  it("counts a paused run once, as the case it's for, and one that's no case's beside it", async () => {
+    const w = await heldCase(), deps = depsOf(w);
+    const own = w.agents.runs.filter((x) => x.agent === REFUNDS).at(-1)!;
+    const paused = [{ ...own, status: "PAUSED" as const }, { ...own, id: "run_of_no_case", status: "PAUSED" as const }];
+    deps.agents = new Proxy(deps.agents, { get: (t, k) => {
+      if (k === "scheduleRuns") return async () => paused;
+      const v = Reflect.get(t, k);
+      return typeof v === "function" ? v.bind(t) : v;
+    } });
+    const r = await handle({ rawPath: `/v1/tafs/${REFUNDS}/conversation`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana" } }, deps);
+    expect(JSON.parse(r.body).handling_count).toMatchObject({ open: 2, need_you: 2 });
+  });
+
   it("still counts the cases when the taf's runs can't be read", async () => {
     const deps = depsOf(await heldCase());
     let refused = 0;
