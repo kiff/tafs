@@ -11754,12 +11754,11 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // The 25 each was signed with the version before, so it's nobody's suggestion now, whoever typed what in this chat.
     it.each(WAYS)("says nothing of what only stays, on the word of KIFF's own draft and never of the notice alone: %s", async (_way, draft, go) => {
       const notice = { ...NOTICE, rules: [{ ...rule, stays: true, limits: [{ ...each, stays: true }, { ...day, asked: SAID }] }] };
-      const actions = (stays?: object) => [{ tool: "refund_charge", action: "refund_charge_k3", ...(stays ? { stays } : {}) }];
-      const t = await handed({ notice, draft: { actions: actions({ each_call: true, limits: [0] }) } });
+      const t = await handed({ notice, draft: { stays: [{ each_call: true, limits: [0] }] } });
       expect(await go(t)).toMatchObject({ status: 200 });
       expect(t.w.account.completed).toEqual([{ id: draft, suggested: [{ tool: "refund_charge", limit: 1, words: SAID.replace(/\.$/, "") + "." }] }]);
       for (const stays of [undefined, { each_call: true, limits: [] }]) {
-        const other = await handed({ notice, draft: { actions: actions(stays) } });
+        const other = await handed({ notice, draft: stays ? { stays: [stays] } : {} });
         expect(await go(other)).toMatchObject({ status: 409, body: { code: "whose_rules" } });
         expect(other.w.account.completed ?? []).toEqual([]);
         expect(began(other.w)).toEqual([]);

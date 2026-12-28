@@ -657,10 +657,12 @@ things (`runtime/src/cloud/approval.ts`):
   (`suggested` on its rule), and by tafs cloud where Coach gave with it no words that they typed. A limit's words count for
   the limit alone: the same ones can stand behind two tools, and only one of them was asked for. It's a label only: signing
   it is a yes like any other, and nothing is refused for it.
-  **What only stays isn't asked about.** A change is mostly said in a new chat, where nothing of the older rules was typed. The
-  notice says `stays` on each rule and limit that the change leaves as it was signed, and those carry no mark. Only KIFF has the
-  Card in force, so the draft's own `actions[].stays` has to say the same things, or no yes is taken and Coach shows the rules
-  again (`staysOn`, `keptByKIFF`, `staysAgree`). Kept with a version, it's held to that version's draft the same way.
+  **What only stays isn't asked about.** A change is mostly said in a new chat, where nothing of the older rules was typed. Only
+  KIFF has the Card in force, so its draft says what stays, one entry for each rule (`stays`, read by `keptByKIFF`), and that
+  carries no mark: neither where the draft is finished nor where the yes is taken (`marksOfDraft`). A notice may say `stays` on
+  its rules and limits too (`staysOn`). It then has to say the same as the draft, all of it, or no yes is taken and Coach shows
+  the rules again (`staysAgree`). A notice that says nothing of it is taken as before. Kept with a version, it's held to that
+  version's draft the same way.
   A tool of Coach's can be one that the asked-for one can't do without: the look that finds the payment to refund. Coach says
   which tool it's for (`for` on its rule), tafs cloud passes that on with the mark, and KIFF alone says what the person reads:
   "Needed for what you asked: …" where the tool only looks and the one it's for is on the same card and is no idea of Coach's,

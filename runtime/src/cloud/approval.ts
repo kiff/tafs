@@ -1,4 +1,4 @@
-import { type Agreed, type CardRule, type HeldOff, heldOff, marksIn, sameMark, type RuleFor, type RuleMark, rulesDigest, staysAgree } from "./agreed-rules.js";
+import { type Agreed, type CardRule, type HeldOff, heldOff, marksIn, marksOfDraft, sameMark, type RuleFor, type RuleMark, rulesDigest, staysAgree } from "./agreed-rules.js";
 import { HIDDEN } from "./brand.js";
 import { ITEM_ACTIONS } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
@@ -529,7 +529,7 @@ async function rulesMade(draft: DraftRead, grant: ApprovalGrant, others: Approva
   });
   const bare = given.rules.find((r) => !pairs.some((p) => p.rule === r));
   if (bare) return answered(`the rule for "${bare.tool}"${bare.on ? ` on "${bare.on}"` : ""} is for no tool this taf's connections give it. Show the rules again over the tools it has.`, W.rulesFigures(bare.tool), "rule_no_tool");
-  const off = heldOff(pairs, made.holds, given.marks);
+  const off = heldOff(pairs, made.holds, marksOfDraft(made, given));
   if (off.length) {
     const first = off[0]!;
     const asks = off.some((o) => o.what === "asks");
@@ -595,7 +595,7 @@ export async function draftFinished(draft: DraftRead, draftID: string, given: Gi
   if (lacks && !to) return { draft, said: deliveryUnsaid(approvalWords(ctx.lang)) };
   const base = ctx.kiffBase ?? KIFF_API;
   const say = (marks: readonly RuleMark[]) => completeDraft(ctx.token, draftID, version, marks, to, ctx.fetch, base, ctx.now);
-  const marks = marksIn(made.rules, given);
+  const marks = marksIn(made.rules, { rules: given.rules, marks: marksOfDraft(made, given) });
   let done = await say(marks);
   if (done && "unheld" in done) {
     const { unheld } = done;

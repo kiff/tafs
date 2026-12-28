@@ -1,0 +1,72 @@
+{
+  "_about": "What KIFF says stays at a change, from its own shared answer of GET /v1/me/agent-drafts/{id} (kiff/cloud 90d4129, agent-draft-change.json): the look at Stripe and a refund's day stay, and what was taken away is on no rule. Ids made up; no tenant read.",
+  "id": "drf_fixed",
+  "agent_id": "rae",
+  "version": "a11216950e45dde9e43f1814fdceb410dcb8d840275f0e95e7243cd3db0c22be",
+  "status": "draft",
+  "rules": [
+    {
+      "each_call": "runs",
+      "limits": [
+        {
+          "most": 5,
+          "of": "count",
+          "past": "asks",
+          "window": "calendar_day"
+        }
+      ],
+      "tool": "read_charge"
+    },
+    {
+      "each_call": "runs",
+      "limits": [
+        {
+          "currency": "EUR",
+          "most": 20000,
+          "of": "sum(amount)",
+          "past": "refused",
+          "window": "calendar_day"
+        }
+      ],
+      "tool": "refund_charge"
+    }
+  ],
+  "rules_digest": "8b67340c539980d1fc9992e32e9ce0dd437ad314383ff7dfd33fd0329e317ba8",
+  "actions": [
+    {
+      "action": "read_charge",
+      "stays": {
+        "each_call": true,
+        "limits": [
+          0
+        ]
+      },
+      "tool": "read_charge"
+    },
+    {
+      "action": "refund_charge",
+      "stays": {
+        "each_call": true,
+        "limits": [
+          0
+        ]
+      },
+      "tool": "refund_charge"
+    }
+  ],
+  "stays": [
+    {
+      "each_call": true,
+      "limits": [
+        0
+      ]
+    },
+    {
+      "each_call": true,
+      "limits": [
+        0
+      ]
+    }
+  ],
+  "suggested": []
+}

@@ -240,18 +240,15 @@ const keptOf = (rule: CardRule, whole: boolean, limits: number[]): RuleMark[] =>
 };
 
 /**
- * What a change left as its owner signed it, by KIFF's own draft: `actions`, in its rules' order. KIFF has the Cards in force,
- * and nobody else can say it. None on a draft of whole rules; undefined where one can't be read, and then no yes is taken.
+ * What a change left as its owner signed it, by KIFF's own draft: `stays`, one for each of its rules and in their order. KIFF has
+ * the Cards in force, and nobody else can say it. None where KIFF says nothing of it; undefined where it can't be read, and then
+ * no yes is taken.
  */
-export function keptByKIFF(rules: readonly CardRule[], actions: unknown): RuleMark[] | undefined {
-  if (actions === undefined || actions === null) return [];
-  if (!Array.isArray(actions)) return undefined;
-  const said = actions.map((a) => object(a)?.stays);
-  if (said.every((s) => s === undefined)) return [];
-  if (said.length !== rules.length) return undefined;
+export function keptByKIFF(rules: readonly CardRule[], said: unknown): RuleMark[] | undefined {
+  if (said === undefined || said === null) return [];
+  if (!Array.isArray(said) || said.length !== rules.length) return undefined;
   const out: RuleMark[] = [];
   for (const [i, s] of said.entries()) {
-    if (s === undefined) continue;
     const stay = object(s), rule = rules[i]!, limits = stay?.limits;
     if (!stay || typeof stay.each_call !== "boolean" || !Array.isArray(limits) || !limits.every((l): l is number => Number.isInteger(l) && l >= 0 && l < (rule.limits?.length ?? 0)) || new Set(limits).size !== limits.length) return undefined;
     out.push(...keptOf(rule, stay.each_call, limits));
@@ -259,10 +256,23 @@ export function keptByKIFF(rules: readonly CardRule[], actions: unknown): RuleMa
   return out;
 }
 
-/** Whether the notice says that the same things stay as KIFF's draft does. It's believed only from KIFF, and both have to say it. */
+/**
+ * Whether the notice says nothing against what KIFF's draft says stays. A notice that says so has to say the same, all of it:
+ * it's believed only from KIFF. One that says nothing of it is as every notice was before, and hides nothing.
+ */
 export function staysAgree(made: { rules: readonly CardRule[]; stays?: readonly RuleMark[] }, given: Agreed): boolean {
+  if (!made.stays) return false;
   const theirs = given.stays ?? [], here = marksIn(made.rules, { rules: given.rules, marks: theirs });
-  return !!made.stays && here.length === theirs.length && here.length === made.stays.length && made.stays.every((m) => here.some((h) => sameMark(h, m)));
+  return !theirs.length || (here.length === theirs.length && here.length === made.stays.length && made.stays.every((m) => here.some((h) => sameMark(h, m))));
+}
+
+/**
+ * The marks of `given` that hold for this draft: whose idea something was is no question where KIFF says that it only stays, since
+ * its person signed it before. Whoever finishes the draft says these to KIFF, and whoever takes the yes looks for these on its Cards.
+ */
+export function marksOfDraft(made: { rules: readonly CardRule[]; stays?: readonly RuleMark[] }, given: Agreed): RuleMark[] {
+  const stays = marksIn(given.rules, { rules: made.rules, marks: made.stays ?? [] });
+  return given.marks.filter((m) => m.words !== undefined || !stays.some((s) => s.tool === m.tool && (s.on ?? "") === (m.on ?? "") && s.limit === m.limit));
 }
 
 /** A notice as it's shown, with each of `marks` that says an idea was Coach's on it, so that whoever reads it next finds them there. */

@@ -277,9 +277,9 @@ export interface DraftRead {
 }
 
 /** A draft's rules as KIFF serves them (DraftRead.made): none on a draft of Cards. */
-function madeOf(d: { rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown; actions?: unknown }): Pick<DraftRead, "made"> {
+function madeOf(d: { rules?: unknown; rules_digest?: unknown; missing?: unknown; holds?: unknown; stays?: unknown }): Pick<DraftRead, "made"> {
   if (d.rules === undefined || d.rules === null) return {};
-  const holds = heldTools(d.holds), rules = cardRulesOf({ type: "notice", rules: d.rules }) ?? [], stays = keptByKIFF(rules, d.actions);
+  const holds = heldTools(d.holds), rules = cardRulesOf({ type: "notice", rules: d.rules }) ?? [], stays = keptByKIFF(rules, d.stays);
   return { made: { digest: typeof d.rules_digest === "string" ? d.rules_digest : "", rules,
     missing: Array.isArray(d.missing) ? d.missing.map(String) : [], ...(holds ? { holds } : {}), ...(stays ? { stays } : {}) } };
 }
