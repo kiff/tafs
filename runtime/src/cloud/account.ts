@@ -8,12 +8,13 @@
 
 /** The ids of the items there is one of per account. */
 export function accountItems(tenant: string): string[] {
-  return [`tafs#${tenant}`, `push#${tenant}`, `removing#${tenant}`, `account#${tenant}`];
+  return [`tafs#${tenant}`, `push#${tenant}`, `removing#${tenant}`, `account#${tenant}`, `present#${tenant}`];
 }
 
-/** The prefixes of the account's other items: archives, claimed drafts, flood slots, delivered alerts and taf names. */
+/** The prefixes of the account's other items: archives, claimed drafts, flood slots, delivered alerts, what each person's phones may hear of, results handed over, and taf names. */
 export function accountPrefixes(tenant: string): string[] {
-  return [`archived#${tenant}#`, `draft#${tenant}#`, `rate#${tenant}#`, `alert#${tenant}#`, `sending#${tenant}#`, `${tenant}#`];
+  return [`archived#${tenant}#`, `draft#${tenant}#`, `rate#${tenant}#`, `alert#${tenant}#`, `sending#${tenant}#`, `push-audience#${tenant}#`,
+    `handover#${tenant}#`, `handover-card#${tenant}#`, `${tenant}#`];
 }
 
 /** Whether the item with this id is the account's. */
