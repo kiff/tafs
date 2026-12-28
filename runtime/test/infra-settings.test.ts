@@ -78,11 +78,11 @@ esac
   };
 
   it("says what isn't alike, each function beside its own, by name, and shows and keeps no value", () => {
-    const main = { TAFS_CHAT_HANDLING: "on", TAFS_DOOR_STEER: "on", NAMES_TABLE: "one-table", TAFS_TEST_TENANTS: "one-tenant" };
-    const stream = { TAFS_CHAT_HANDLING: "on", NAMES_TABLE: "one-table" };
+    const main = { TAFS_CHAT_STATE_LINES: "on", TAFS_DOOR_STEER: "on", NAMES_TABLE: "one-table", TAFS_TEST_TENANTS: "one-tenant" };
+    const stream = { TAFS_CHAT_STATE_LINES: "on", NAMES_TABLE: "one-table" };
     expect(run("", "tafs-cloud", main, stream).match(/when the other server is read/g)).toHaveLength(2);
     const out = run("test", "tafs-cloud-test", { TAFS_DOOR_STEER: "off", NAMES_TABLE: "two-table", TAFS_NEW: "x" }, stream);
-    expect(out).toContain("TAFS_CHAT_HANDLING: missing here, beside production");
+    expect(out).toContain("TAFS_CHAT_STATE_LINES: missing here, beside production");
     expect(out).toContain("TAFS_DOOR_STEER: another value, beside production");
     expect(out).toContain("TAFS_NEW is set here");
     expect(out.match(/alike beside production/g)).toHaveLength(1);
@@ -100,14 +100,14 @@ esac
   });
 
   it("takes a switch that's on for a list of accounts as off for everybody, and says so", () => {
-    const listed = { TAFS_CHAT_HANDLING: "on", TAFS_CHAT_HANDLING_TENANTS: "one-tenant" };
-    expect(run("", "tafs-cloud", listed, {})).toContain("TAFS_CHAT_HANDLING is on here for a list of accounts alone");
+    const listed = { TAFS_CHAT_STATE_LINES: "on", TAFS_CHAT_STATE_LINES_TENANTS: "one-tenant" };
+    expect(run("", "tafs-cloud", listed, {})).toContain("TAFS_CHAT_STATE_LINES is on here for a list of accounts alone");
     // Off for people there, so a server without it is alike, and one with it on for everybody isn't.
     expect(run("test", "tafs-cloud-test", {}, {}).match(/alike beside production/g)).toHaveLength(2);
-    const out = run("test", "tafs-cloud-test", { TAFS_CHAT_HANDLING: "on" }, {});
-    expect(out).toContain("TAFS_CHAT_HANDLING: missing there, beside production");
+    const out = run("test", "tafs-cloud-test", { TAFS_CHAT_STATE_LINES: "on" }, {});
+    expect(out).toContain("TAFS_CHAT_STATE_LINES: missing there, beside production");
     expect(out).not.toMatch(/for a list|one-tenant/);
-    expect(run("", "tafs-cloud", listed, {})).toContain("TAFS_CHAT_HANDLING: missing here, beside test");
+    expect(run("", "tafs-cloud", listed, {})).toContain("TAFS_CHAT_STATE_LINES: missing here, beside test");
   });
 
   it("is read by a run of infra/aws.sh once both functions have what it wrote", () => {

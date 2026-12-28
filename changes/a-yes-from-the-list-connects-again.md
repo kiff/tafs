@@ -1,0 +1,1 @@
+- **Your yes from the phone's list connects a new taf's apps again** (tafs cloud, no app update): wherever you asked for it, the taf begins with every app that you approved, or its card says which one is missing. When a taf couldn't be made, its card says so in your language, and never in a server's own words ([docs/approvals.md](../docs/approvals.md#after-the-answer)).

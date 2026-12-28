@@ -266,6 +266,12 @@ fun ConnectAppsSheet(
   onChangePicked: ((bot.tafs.app.kiff.Grant) -> Unit)? = null,
   /** A change of picked files under way, and why one didn't go through. */
   pickedFiles: bot.tafs.app.app.PickedFilesState = bot.tafs.app.app.PickedFilesState(),
+  /**
+   * The app whose connections open as Connect apps lists it, by its entry: a Sign in again that named the app and not which of
+   * its connections (AppModel.signInAgainOnConnectApps); [onConnectionsOpened] once they opened.
+   */
+  connectionsToOpen: String? = null,
+  onConnectionsOpened: () -> Unit = {},
 ) {
   val readScope = androidx.compose.runtime.rememberCoroutineScope()
   var query by rememberSaveable { mutableStateOf("") }
@@ -276,6 +282,15 @@ fun ConnectAppsSheet(
   val startFor: (ConnectApps.App, String) -> Unit = { app, taf -> if (app.login) askingLogin = app to taf else onConnect?.invoke(app, taf, null) }
   // A connected app's connections, each with the taf it serves (or none, once its taf was removed) and Disconnect.
   var managing by androidx.compose.runtime.remember { mutableStateOf<ConnectApps.App?>(null) }
+  // A Sign in again that named an app and not which of its connections: that app's connections open, those signed out first,
+  // each with its own Sign in again; read first when the phone holds none of them.
+  LaunchedEffect(connectionsToOpen, state.connectApps) {
+    val entry = connectionsToOpen ?: return@LaunchedEffect
+    val app = state.connectApps?.apps?.firstOrNull { entry in it.entries } ?: return@LaunchedEffect
+    if (connectionsOf(state, app).isEmpty()) onReadConnections()
+    managing = app
+    onConnectionsOpened()
+  }
   var confirmingDisconnect by androidx.compose.runtime.remember { mutableStateOf<bot.tafs.app.kiff.Grant?>(null) }
   var confirmingCancel by androidx.compose.runtime.remember { mutableStateOf<bot.tafs.app.kiff.Grant?>(null) }
   var confirmingClear by androidx.compose.runtime.remember { mutableStateOf<List<String>?>(null) }
@@ -288,10 +303,9 @@ fun ConnectAppsSheet(
   val tafs = state.connectableTafs
   val connect: ((ConnectApps.App) -> Unit)? = onConnect?.takeIf { tafs.isNotEmpty() }?.let { start ->
     { app ->
-      // Signing in again keeps its grant's taf; a new connection goes to the taf the person picks, among those tafs cloud says
-      // need the app, asked even with one.
-      if (app.needsReconnect) start(app, null, null)
-      else when (val to = connectFor(openedFrom = null, connectable = tafsFor(app, tafs).map { it.id })) {
+      // A new connection goes to the taf the person picks, among those tafs cloud says need the app, asked even with one. Signing
+      // in again isn't here: an app to sign in again opens its connections, each with its own Sign in again (AppRow).
+      when (val to = connectFor(openedFrom = null, connectable = tafsFor(app, tafs).map { it.id })) {
         is ConnectFor.Taf -> startFor(app, to.id)
         ConnectFor.Ask -> picking = app
         ConnectFor.NoTaf -> onAskCoach(app)
@@ -424,7 +438,8 @@ fun ConnectAppsSheet(
             state.clearNote?.let { Text(it, style = scaled(13, color = Theme.ink), modifier = Modifier.semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }) }
             // Another taf's connection to the same app: Connect's own flow, "Which taf?" with nothing picked, as from Discover.
             // Only for someone who may connect here and has a taf tafs cloud says needs the app.
-            if (connect != null && tafsFor(app, tafs).isNotEmpty() && !app.needsSetup) Text(
+            // Not while the app waits to be signed in again: its signed-out connections, above, come first.
+            if (connect != null && tafsFor(app, tafs).isNotEmpty() && !app.needsSetup && !app.needsReconnect) Text(
               Words.Connect.V2.connectForAnother(app.displayName),
               style = scaled(15, FontWeight.SemiBold, Theme.amber),
               modifier = Modifier.heightIn(min = 44.dp).testTag(CONNECT_FOR_ANOTHER).tapping { managing = null; connect(app) }.padding(top = 10.dp),
@@ -679,7 +694,7 @@ fun ConnectAppsSheet(
           // A connected row always opens: with none of its connections on the phone, they're read again first (Android 85 and iPad
           // 2239 left the row dead when the read had failed), and the sheet then says why when there are still none.
           // An app no taf needs (tafs cloud's `needed_by` empty) offers Ask Coach, which sets one up, in place of Connect.
-          val connectHere = connect?.takeIf { app.needsReconnect || tafsFor(app, tafs).isNotEmpty() }
+          val connectHere = connect?.takeIf { tafsFor(app, tafs).isNotEmpty() }
           AppRow(app, connectHere, onChooseActions, opens = opensConnections(state, app), onManage = { a: ConnectApps.App ->
             if (connectionsOf(state, a).isNotEmpty()) managing = a else readScope.launch { onReadConnections(); managing = a }
           }, usedBy = usedBy(state, app), onAskCoach = { onAskCoach(app) }.takeIf { onConnect != null && connectHere == null },
@@ -884,7 +899,10 @@ private fun AppRow(
   // row and nothing happened"); so does one whose connection the phone holds though it isn't connected, a declined sign-in's,
   // which only that sheet can end (the owner's phone, 16 Nov).
   // An app to connect: its whole row opens the Connect screen too, as its Connect does (a row's body opened nothing before).
-  val opensRow = if (opens && onManage != null) Modifier.tapping(onClickLabel = Words.Connect.Apps.manage) { onManage(app) }
+  // An app to sign in again: one thing to tap, the row itself, which opens its connections with the signed-out ones first, each
+  // with its own Sign in again that names its taf. The row names one connection however many are signed out, so a button of its
+  // own couldn't know which (28 Dec: two tafs signed out of Stripe, and the row's button did nothing).
+  val opensRow = if ((opens || app.needsReconnect) && onManage != null) Modifier.tapping(onClickLabel = Words.Connect.Apps.manage) { onManage(app) }
     else if (!opens && onConnect != null && !app.needsSetup && !app.signedIn && !app.needsReconnect)
       Modifier.tapping(onClickLabel = ConnectAppsWords.CONNECT) { onConnect(app) }
     else Modifier
@@ -931,12 +949,17 @@ private fun AppRow(
           style = scaled(14, FontWeight.SemiBold, Theme.amber),
           modifier = Modifier.heightIn(min = 44.dp).tapping { onChooseActions(app) }.padding(top = 10.dp),
         )
+        // To sign in again: said, and the whole row opens its connections (opensRow); no button of its own.
+        app.needsReconnect -> Text(
+          ConnectAppsWords.SIGN_IN_AGAIN,
+          style = scaled(15, FontWeight.SemiBold, Theme.amberText),
+          modifier = Modifier.heightIn(min = 44.dp).padding(top = 10.dp),
+        )
         onConnect != null -> Text(
-          if (app.needsReconnect) ConnectAppsWords.SIGN_IN_AGAIN else ConnectAppsWords.CONNECT,
-          style = scaled(15, FontWeight.SemiBold, if (app.needsReconnect) Theme.amberText else Theme.amber),
+          ConnectAppsWords.CONNECT,
+          style = scaled(15, FontWeight.SemiBold, Theme.amber),
           modifier = Modifier.heightIn(min = 44.dp).tapping { onConnect(app) }.padding(top = 10.dp),
         )
-        app.needsReconnect -> Text(ConnectAppsWords.SIGN_IN_AGAIN, style = scaled(14, color = Theme.amberText))
         // No taf to connect it for: the way to make one, in Coach (an audit found every such row dead).
         onAskCoach != null -> Text(
           Words.Coach.ask,

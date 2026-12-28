@@ -1,7 +1,6 @@
 import { accessRecords, accessTable, type AccessRecords } from "./access-record.js";
 import { frontDoorKeys, type FrontDoor } from "./front-door.js";
 import { connectLines, connectLinesConfig } from "./doors/connect.js";
-import { chatHandlingAccess } from "./handling.js";
 import { chatLinesAccess } from "./chatlines.js";
 import { withCommit } from "./commit.js";
 import { type DataExportPayload, isDataExportJob, runDataExport } from "./data-export-job.js";
@@ -18,6 +17,7 @@ import { GROUPS, SWEEPS, sweepsFor, tick } from "./tick.js";
 import { accountItems, accountPrefixes, isAccountItem } from "./account.js";
 import { type AccountStore, agentAlertSecrets, keepAccount } from "./accounts.js";
 import { agentKeys } from "./agentkeys.js";
+import { claimItem, claimOf } from "./claim-item.js";
 import { Agents, envCredentials } from "./agents.js";
 import { apnsSender, type ProviderToken, type TokenStore } from "./apns.js";
 import { type Deletion, type Deletions, httpPeer } from "./deletion.js";
@@ -451,16 +451,14 @@ const claims: Claims = {
       Key: { id: { S: `draft#${tenant}#${draftID}` } },
       ConsistentRead: true,
     }));
-    const i = out.Item;
-    if (!i?.secret?.S || !i.name?.S || !i.agent?.S || !i.taf?.S) return undefined;
-    return { secret: i.secret.S, name: i.name.S, agentID: i.agent.S, tafID: i.taf.S, ...(i.waits?.BOOL ? { waits: true } : {}) };
+    return claimOf(out.Item);
   },
   async put(tenant, draftID, c) {
     await dynamo.send(new PutItemCommand({
       TableName: process.env.NAMES_TABLE ?? "tafs-cloud-names",
       Item: {
         id: { S: `draft#${tenant}#${draftID}` },
-        secret: { S: c.secret }, name: { S: c.name }, agent: { S: c.agentID }, taf: { S: c.tafID }, ...(c.waits ? { waits: { BOOL: true } } : {}),
+        ...claimItem(c),
         ttl: { N: String(Math.floor(Date.now() / 1000) + 30 * 24 * 3600) },
       },
     }));
@@ -915,7 +913,7 @@ function deps(): Deps {
   // The control transport KIFF's gateway sends (ownKeys part `control_transport`): required on POST /v1/mcp and
   // /v1/doors/mcp once the part holds one; read once, again after a failed read.
   const controlTransport = ownKeys.configured("control_transport") ? async () => (await ownKeys.text("control_transport"))?.trim() || undefined : undefined;
-  return { ...(controlTransport ? { controlTransport } : {}), ...(frontDoor ? { frontDoor } : {}), ...(access ? { access } : {}), agents: agents(), aiConsent: true, offerUnused: true, haltAccounts: haltAccountsFrom(process.env), keys, accounts, tafs, forward, ...(forwardHandTo ? { forwardHand: forwardHandTo } : {}), names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, ...(sealedClaimSecret ? { sealedClaim: { key: sealedClaimSecret, open: hpkeOpen } } : {}), events, reports, planqueBase: planqueURL(), planquePicturesKeys, planqueProductsKey, ...(doors ? { doors } : {}), voice, chatHandling: chatHandlingAccess(process.env), chatLines: chatLinesAccess(process.env), dataExport: { invoke: invokeDataExport }, ...(publicURL ? { publicURL } : {}) };
+  return { ...(controlTransport ? { controlTransport } : {}), ...(frontDoor ? { frontDoor } : {}), ...(access ? { access } : {}), agents: agents(), aiConsent: true, offerUnused: true, haltAccounts: haltAccountsFrom(process.env), keys, accounts, tafs, forward, ...(forwardHandTo ? { forwardHand: forwardHandTo } : {}), names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, ...(sealedClaimSecret ? { sealedClaim: { key: sealedClaimSecret, open: hpkeOpen } } : {}), events, reports, planqueBase: planqueURL(), planquePicturesKeys, planqueProductsKey, ...(doors ? { doors } : {}), voice, chatLines: chatLinesAccess(process.env), dataExport: { invoke: invokeDataExport }, ...(publicURL ? { publicURL } : {}) };
 }
 
 /** The deletion sweep, invoked by its schedule: every deletion not finished, and every hand-over a server error left undone, tried again. */

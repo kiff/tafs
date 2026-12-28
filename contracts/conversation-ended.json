@@ -1,0 +1,79 @@
+{
+  "about": "GET /v1/tafs/{id}/conversation, three cards whose request ended: an approval, a sign-in card that can be asked anew (`again`: its button, and the message it sends), and one that its person turned down, with no `again`. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "components": [
+      {
+        "at": "2026-10-16T12:00:00.000Z",
+        "session": "sess1",
+        "run": "run2",
+        "seq": 2,
+        "component": {
+          "type": "approval",
+          "id": "a1",
+          "grant": "g_1",
+          "waits": "owner",
+          "ended": {
+            "at": "2026-12-28T13:05:00.000Z",
+            "words": "This request is no longer open, so there's nothing to approve here. If you still want it, tell Coach.",
+            "again": {
+              "words": {
+                "button": "Ask again"
+              },
+              "ask": "I still want to connect Stripe."
+            }
+          },
+          "signs": {
+            "card": false,
+            "takes": "none",
+            "words": "This request is no longer open, so there's nothing to approve here. If you still want it, tell Coach."
+          }
+        },
+        "key": "sess1#a1"
+      },
+      {
+        "at": "2026-10-16T12:00:00.000Z",
+        "session": "sess1",
+        "run": "run2",
+        "seq": 3,
+        "component": {
+          "type": "sign_in",
+          "id": "s2",
+          "grant": "g_2",
+          "waits": "owner",
+          "yes": "Sign in",
+          "no": "Not now",
+          "ended": {
+            "at": "2026-12-28T13:05:00.000Z",
+            "words": "This request is no longer open, so there's nothing to approve here. If you still want it, tell Coach.",
+            "again": {
+              "words": {
+                "button": "Ask again"
+              },
+              "ask": "I still want to connect Gmail."
+            }
+          }
+        },
+        "key": "sess1#s2"
+      },
+      {
+        "at": "2026-10-16T12:00:00.000Z",
+        "session": "sess1",
+        "run": "run2",
+        "seq": 4,
+        "component": {
+          "type": "sign_in",
+          "id": "s3",
+          "grant": "g_3",
+          "waits": "owner",
+          "yes": "Sign in",
+          "no": "Not now",
+          "ended": {
+            "at": "2026-12-28T13:05:00.000Z",
+            "words": "This request is no longer open, so there's nothing to approve here. If you still want it, tell Coach."
+          }
+        },
+        "key": "sess1#s3"
+      }
+    ]
+  }
+}

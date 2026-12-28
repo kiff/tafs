@@ -1,0 +1,1 @@
+- **On the web, the first page fits a short window:** in a small laptop's browser its drawing is smaller and the room between its parts less, so Continue stands in view in the longest language without a scroll (web, not yet served).

@@ -4937,7 +4937,8 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(w.keys.held.has(`t_acme#${NEW}`)).toBe(false);
     expect(w.agents.agents.get(`t_acme|${NEW}`)).toMatchObject({ key_ref: `kiff/${NEW}` });
     expect(w.agents.calls).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `putAgent ${NEW}`, `createSchedule ${NEW} */30 * * * * UTC`, `trigger ${NEW}`]);
-    expect(w.claims.held.size).toBe(0);
+    // Its record stays, and says that this draft has made its taf.
+    expect([...w.claims.held.values()]).toEqual([{ secret: "", name: "Refunds", agentID: "refunds-x", tafID: NEW, made: true }]);
   });
 
   // The person signed the taf to wait for their Start (KIFF's mark, as kiff/agents answers it with the claim).
@@ -5698,20 +5699,61 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(w.agents.calls.filter((c) => c.startsWith("claimTafDraft"))).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `claimTafDraft drf_s1 kiff/${NEW}`]);
   });
 
-  it("resumes a Setup draft's start only under the name it was starting, never as a second taf", async () => {
+  // Removing an agent revokes its key in KIFF: a start tried again would make a taf that no app answers.
+  it("keeps the key of a start that failed once its taf was defined, with nothing left that runs, and a retry makes it", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+    const put = w.tafs.put.bind(w.tafs);
+    w.tafs.put = async () => { throw new Error("boom"); };
+    expect((await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: BODY })).status).toBe(502);
+    expect(w.agents.calls.filter((c) => c.startsWith("deleteAgent"))).toEqual([]);
+    expect(w.agents.schedules.has(`t_acme|${NEW}`)).toBe(false);
+    w.tafs.put = put;
+    const again = await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: BODY });
+    expect([again.status, again.body.taf.id, again.body.taf.name]).toEqual([200, NEW, "Refunds"]);
+    expect(w.agents.schedules.has(`t_acme|${NEW}`)).toBe(true);
+  });
+
+  it("takes the next free name for a start tried again where another taf took its name since", async () => {
     const w = world();
     w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
     w.agents.fail.set("putAgent", new Error("boom"));
-    w.agents.fail.set("deleteAgent", new Error("boom"));
+    expect((await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: BODY })).status).toBe(502);
+    w.tafs.held.set("t_acme#taf-eeee0000000000000000", { ...RAE, id: "taf-eeee0000000000000000", name: "Refunds", kiffAgent: "other-x" });
+    const again = await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: BODY });
+    expect([again.status, again.body.taf.id, again.body.taf.name]).toEqual([200, NEW, "Refunds 2"]);
+  });
+
+  it("resumes a Setup draft's start in the one place of its key under a later name, never as a second taf", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+    w.agents.fail.set("putAgent", new Error("boom"));
     expect((await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: BODY })).status).toBe(502);
     w.agents.fail.clear();
-    w.names.held.delete("t_acme#Refunds"); // the earlier start's outcome is known: its name came free
     const again = await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: { ...BODY, name: "Billing" } });
     expect(again.status).toBe(200);
-    expect(again.body.taf).toMatchObject({ id: NEW, name: "Refunds" });
-    expect([...w.tafs.held.values()].map((t) => t.name)).not.toContain("Billing");
+    expect(again.body.taf).toMatchObject({ id: NEW, name: "Billing" });
+    expect([...w.tafs.held.values()].filter((t) => t.kiffAgent === "refunds-x")).toHaveLength(1);
     // Both attempts claim into the one key reference, so the draft's key stays with that taf alone.
     expect(w.agents.calls.filter((c) => c.startsWith("claimTafDraft"))).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `claimTafDraft drf_s1 kiff/${NEW}`]);
+  });
+
+  // Invariant: the key of a draft of Coach's goes to nobody who starts it as an app's own draft
+  // Category: authority
+  // Attack: an app's start names Coach's draft with a claim secret of its own making, or an empty one's hash
+  // Refused: its record has no secret, and none matches it; no key is claimed, and no taf is made
+  it.each([
+    ["before its key is claimed", { secret: "", name: "Refunds", agentID: "", tafID: NEW }],
+    ["once its yes claimed it", { secret: "", name: "", agentID: "refunds-x", tafID: NEW }],
+  ])("refuses an app's start that names a Setup draft's id with a claim secret, %s", async (_when, record) => {
+    const w = world(), before = w.tafs.held.size;
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+    await w.claims.put("t_acme", "drf_s1", record);
+    for (const claim_secret of ["dcs_1", "kiff_claim_x", createHash("sha256").update("").digest("hex")]) {
+      expect((await call(w, "POST", "/v1/tafs", { token: "ana", body: { name: "Refunds", job: "refunds", draft_id: "drf_s1", claim_secret } })).status, claim_secret).toBe(401);
+    }
+    expect([w.agents.calls.filter((c) => c.startsWith("claimTafDraft")), w.tafs.held.size]).toEqual([[], before]);
+    expect(await w.claims.get("t_acme", "drf_s1")).toEqual(record);
   });
 
   it("leaves no record for a draft Setup didn't submit, so the phone's own claim still works", async () => {
@@ -11703,7 +11745,8 @@ describe("Coach's result, handed over by tafs cloud", () => {
       expect(to.held().knobs![String(to.made()[0]!.n)]!.wakes).toEqual([{ kind: "schedule", form: "once", date: "2026-12-14T09:00" }]);
       const gone = await said({ once: "2026-01-14T09:00" });
       await gone.note();
-      expect(gone.answer()!.answer).toEqual({ failed: expect.stringContaining("2026-01-14T09:00 in Europe/Paris has passed") });
+      // Said to Coach to mend, so its person reads no server's words (oneHandOver).
+      expect(gone.answer()!.answer).toEqual({ failed: expect.stringMatching(/^Fix this and show the result again: .*2026-01-14T09:00 in Europe\/Paris has passed/) });
       expect(gone.made()).toEqual([]);
     });
 
@@ -14008,6 +14051,35 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const again = JSON.parse((await handle({ rawPath: `/v1/tafs/${COACH}/conversation`, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana", ...removalSig("GET", `/v1/tafs/${COACH}/conversation`) } },
       { ...depsOf(w), coach })).body) as { components: Array<{ component: { id: string }; answer?: unknown }> };
     expect(again.components.find((c) => c.component.id === "done")?.answer).toMatchObject({ state: "answered", words: "Refunds is set up", by: "tafs cloud", outcome: { taf_id: NEW } });
+  });
+
+  it("shows what a taf said before a yes and what it said after it, each with its own work, at every moment of the run", async () => {
+    const w = world();
+    const start = Date.parse("2026-12-28T19:31:37Z");
+    w.now = new Date(start);
+    const run = await w.agents.api.startRun("t_acme", RAE, "Make this week's page now.", { requester: { kind: "member", id: "u_ana" } });
+    const stored = w.agents.runs.find((r) => r.id === run.id)!, list = w.agents.events.get(stored.session)!;
+    list[0]!.time = w.now.toISOString();
+    const push = (s: number, kind: string, body: object) => list.push({ session: stored.session, run: run.id, seq: list.length + 1, time: new Date(start + s * 1000).toISOString(), kind, body } as SessionEvent);
+    const said = async (status: string) => {
+      Object.assign(stored, { status });
+      const r = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" });
+      return (r.body.messages as Array<{ from: string; text: string; work?: { ms: number; steps: unknown[] } }>).filter((m) => m.from === "taf").map((m) => [m.text, m.work?.ms, m.work?.steps.length]);
+    };
+    const asked = ["It waits for your yes.", 5000, 1], look = { tool: "list_notebooks_k3f9" };
+    push(3, "tool_call", { ...look, call_id: "c1", input: {} });
+    push(3, "called", { ...look, outcome: "held by KIFF for the owner" });
+    push(5, "agent_message", { text: "It waits for your yes." });
+    list.splice(3, 0, { ...list[2]!, kind: "usage", body: { cost_micro_usd: 1, timing: { ms: 900, waited: [look] } } } as SessionEvent);
+    expect(await said("PAUSED")).toEqual([asked]);
+    push(77, "called", { ...look, outcome: "approved by the owner, done" });
+    expect(await said("RUNNING")).toEqual([asked]);
+    push(80, "usage", { cost_micro_usd: 1, timing: { ms: 3000, resumed: true, waited: [look] } });
+    push(80, "agent_message", { text: "It isn't there yet." });
+    for (const status of ["RUNNING", "COMPLETED"]) expect(await said(status), status).toEqual([asked, ["It isn't there yet.", 3000, 1]]);
+    // Its calls' own events go as the run ends.
+    list.splice(1, 1);
+    expect(await said("COMPLETED")).toEqual([asked, ["It isn't there yet.", 3000, 1]]);
   });
 
   // What the desktops' Coach conversation reads: Coach in GET /v1/setup, its chats, and one chat with a
@@ -17322,6 +17394,22 @@ describe("GET /v1/brief and Later", () => {
     expect(await rest()).toEqual({ count: 2, words: "2 other tafs need nothing from you." });
   });
 
+  it("gives two tafs signed out of one app a row each, and the brief a decision for the same row", async () => {
+    const w = world(), base = depsOf(w);
+    await w.tafs.put("t_acme", { id: NEW, name: "Bo", job: "refunds", kiffAgent: "bo", nameClaim: "c", created: "2026-10-16T09:00:00Z" });
+    const out = { vendor: "Outlook", kind: "provider", entry: "microsoft-outlook", status: "needs_reconnect" };
+    const conns = [{ ...out, agent: "rae", grant: "grt_rae0000001" }, { ...out, agent: "bo" }];
+    const deps = { ...base, coach: memoryCoach(() => w.now), planqueBase: "https://planque.test", fetch: (async (url: string, init?: RequestInit) =>
+      url.startsWith("https://planque.test/") ? new Response(JSON.stringify({ connections: conns }), { status: 200 }) : base.fetch!(url, init)) as Deps["fetch"] };
+    const get = async (path: string, query = "") =>
+      JSON.parse((await handle({ rawPath: path, rawQueryString: query, requestContext: { http: { method: "GET" } }, headers: { Authorization: "Bearer ana_paris" } }, deps)).body);
+    const { reconnects } = await get("/v1/home", "can=reconnect");
+    const decisions = ((await get("/v1/brief")).decisions as Array<{ id: string; ref: { kind: string; grant?: string } }>).filter((d) => d.ref.kind === "connection");
+    expect(reconnects.map((r: { id: string; grant?: string }) => [r.id, r.grant])).toEqual([[`connection:${RAE}:Outlook`, "grt_rae0000001"], [`connection:${NEW}:Outlook`, undefined]]);
+    expect(decisions.map((d) => [d.id, d.ref.grant]).sort()).toEqual(reconnects.map((r: { id: string; grant?: string }) => [r.id, r.grant]).sort());
+    contract("home-reconnects", "Two tafs signed out of one app: Home's `reconnects` (GET /v1/home?can=reconnect), a row for each taf, one with the connection's `grant` and one without, and the brief's decisions (GET /v1/brief) for the same rows, by the same `id`.", { reconnects, decisions });
+  });
+
   it("lists a connection that needs signing in again in Needs you as well, for an app that draws it, with its sign-in's entry", async () => {
     const w = world();
     const conns = [
@@ -18177,6 +18265,237 @@ describe("KIFF's word that a person approved a draft", () => {
           h.deps.coach!.get = async (key) => { if (key.includes("#approved-yes#")) throw new Error("throttled"); return get(key); };
           expect((await h.read()).waits).toBe(1);
         });
+      });
+    });
+
+    // Invariant: a yes connects the apps that its draft names before anybody hears of it, and no taf is made while one waits,
+    //            wherever that yes was given and however its taf is handed over
+    // Category: authority
+    // Attack: a yes given away from the chat (from a list, on another device than the one that asked, with every app closed) is
+    //         said to Coach at once, whose result then makes a taf that has none of its apps
+    // Refused: its key is claimed with the apps first; one that can't be reached is tried again, and Coach hears nothing until then
+    describe("and only its draft names the apps, its taf coming as a result of its own", () => {
+      const CARD_ALONE = { type: "approval", id: "ask", draft: "drf_s1", cron: "*/30 * * * *" };
+      const RESULT = { type: "result", id: "made", tools: [WORK_TOOL], taf: { ...TAF, draft: "drf_s1", cron: "*/30 * * * *" } };
+      const answer = (status: "connected" | "failed" | "changed") => ({ connect: "answered" as const, connections: [{ grant: "grt_0", app: "Outlook", status }] });
+      async function alone(status?: "connected" | "failed" | "changed", card: Record<string, unknown> = CARD_ALONE) {
+        const d = await drawn(card), place = "t_acme#approved-card#drf_s1#1", draft = d.w.agents.setupDrafts.get("drf_s1")!;
+        if (status) {
+          await d.deps.coach!.put(place, { ...await d.deps.coach!.get(place) as object, connects: true }, new Date(d.w.now.getTime() + 86_400_000));
+          draft.connects = answer(status);
+        }
+        /** Coach's result comes next, and its chat is read. */
+        const result = async () => {
+          d.w.agents.show(d.run, RESULT);
+          Object.assign(d.run, { status: "PAUSED", requirements: [{ call_id: "s2", tool: "show", input: RESULT, operation: "", expires: "2026-11-05T12:00:00Z", kind: "card" }] });
+          await chat(d.w, d.deps);
+        };
+        const after = (minutes: number, over: Record<string, unknown> = {}) => d.yes({ confirmed_at: new Date(d.w.now.getTime() - minutes * 60_000).toISOString(), ...over });
+        /** Each time the draft's key was asked for, and whether with its apps. */
+        const claims = () => d.asked("claimTafDraft").map((c) => c.endsWith(" connect"));
+        return { ...d, draft, result, after, claims, heard: () => d.answer() as unknown, said: () => d.run.requirements!.at(-1)!.result as { answer?: { taf_id?: string; failed?: string } } | undefined };
+      }
+
+      it.each([["its draft alone", CARD_ALONE], ["one of the apps too", { ...CARD_ALONE, grant: "grt_0" }]])("connects them, and Coach hears of the yes after it, for a card that names %s", async (_what, card) => {
+        const { w, yes, after, result, taf, claims, heard, said } = await alone("connected", card);
+        expect(await yes()).toEqual([200, false]);
+        expect(heard()).toMatchObject({ answer: "approved" });
+        const order = w.agents.calls.filter((c) => /^(claimTafDraft|answerCard) /.test(c)).map((c) => c.split(" ")[0]);
+        expect(order).toEqual(["claimTafDraft", "answerCard"]);
+        // Told again: neither asked again nor said again.
+        await after(2);
+        expect([claims(), w.agents.calls.filter((c) => c.startsWith("answerCard ")).length]).toEqual([[true], 1]);
+        // The key was claimed for the taf that comes, and is never claimed into another place.
+        await result();
+        expect(said()).toMatchObject({ answer: { taf_id: taf()[0]!.id } });
+        expect(new Set(w.agents.calls.filter((c) => c.startsWith("claimTafDraft ")).map((c) => c.split(" ")[2])).size).toBe(1);
+        await yes();
+        expect(taf()).toMatchObject([{ name: "Refunds" }]);
+      });
+
+      it("makes it where nothing says any more into which place its yes claimed the key", async () => {
+        const { w, yes, result, taf, said } = await alone("connected");
+        await yes();
+        w.claims.held.clear();
+        await result();
+        expect(taf()).toMatchObject([{ name: "Refunds" }]);
+        expect(said()).toMatchObject({ answer: { taf_id: taf()[0]!.id } });
+      });
+
+      // As the hand-over that was refused on 28 December left it: its yes claimed the key into one place, and the record names another.
+      it("has its person read no server's own words, whatever refused the hand-over", async () => {
+        const { w, deps, yes, result, taf, said } = await alone();
+        await yes();
+        w.agents.setupDrafts.delete("drf_s1");
+        await result();
+        expect(said()!.answer!.failed).toBe("Fix this and show the result again: Setup submitted no draft by that id on this account");
+        w.now = new Date(w.now.getTime() + 11 * 60_000);
+        const rows = JSON.stringify(await chat(w, deps));
+        expect(rows).toContain("Coach's hand-over wasn't finished");
+        expect(rows).not.toMatch(/Setup submitted|Fix this/);
+        expect(taf()).toEqual([]);
+      });
+
+      it("makes it where the record names another place than its yes claimed the key into", async () => {
+        const { w, yes, result, taf, said } = await alone("connected");
+        await yes();
+        const place = (await w.claims.get("t_acme", "drf_s1"))!.tafID;
+        await w.claims.put("t_acme", "drf_s1", { secret: "", name: "Refunds", agentID: "", tafID: "taf-dddd0000000000000000" });
+        await result();
+        expect(taf()).toMatchObject([{ id: place, name: "Refunds" }]);
+        expect(said()).toMatchObject({ answer: { taf_id: place } });
+      });
+
+      it("leaves the taf as it was made where the same start comes again after it, from an app or a hand-over", async () => {
+        const { w, deps, yes, result, taf, said } = await alone("connected");
+        await yes();
+        await result();
+        const made = structuredClone(taf()[0]!), asked = () => w.agents.calls.filter((c) => /^(putAgent|deleteAgent|deleteSchedule) /.test(c)).length, before = asked();
+        const again = { ...TAF, name: "Billing", from_setup: true, draft_id: "drf_s1", cron: "*/30 * * * *", kickoff: "Do something else.", summary: "Another job", tools: [WORK_TOOL] };
+        // By the record that says so, with none, and with one that never came to say it.
+        for (const record of ["made", "none", "left"]) {
+          if (record === "none") w.claims.held.clear();
+          if (record === "left") await w.claims.put("t_acme", "drf_s1", { secret: "", name: "Refunds", agentID: "refunds-x", tafID: made.id });
+          expect((await call(w, "POST", "/v1/tafs", { token: "ana", deps, body: again })).status).toBe(409);
+          expect(taf()).toEqual([made]);
+        }
+        expect(asked()).toBe(before);
+        expect(w.names.held.has("t_acme#Billing")).toBe(false);
+        expect(said()).toMatchObject({ answer: { taf_id: made.id } });
+      });
+
+      it("makes none again of a draft whose taf its person removed", async () => {
+        const { w, deps, yes, result, taf } = await alone("connected");
+        await yes();
+        await result();
+        w.tafs.held.delete(`t_acme#${taf()[0]!.id}`);
+        w.names.held.clear();
+        const again = await call(w, "POST", "/v1/tafs", { token: "ana", deps, body: { ...TAF, from_setup: true, draft_id: "drf_s1", cron: "*/30 * * * *", tools: [WORK_TOOL] } });
+        expect([again.status, again.body.error]).toEqual([409, "Refunds was made of this draft already: another taf needs a draft of its own"]);
+        expect(taf()).toEqual([]);
+      });
+
+      it("lets one start of a draft in at a time, so the later of two at once never makes the first's taf over", async () => {
+        const { w, deps, yes, taf } = await alone("connected");
+        await yes();
+        const start = (name: string) => call(w, "POST", "/v1/tafs", { token: "ana", deps, body: { ...TAF, name, from_setup: true, draft_id: "drf_s1", cron: "*/30 * * * *", tools: [WORK_TOOL] } });
+        const both = await Promise.all([start("Refunds"), start("Billing")]);
+        expect(both.map((r) => r.status).sort()).toEqual([200, 503]);
+        const made = structuredClone(taf());
+        expect(made).toHaveLength(1);
+        // The other comes again, and nothing it says is written.
+        expect((await start(made[0]!.name === "Refunds" ? "Billing" : "Refunds")).status).toBe(409);
+        expect(taf()).toEqual(made);
+      });
+
+      it("has Coach hand it over again where its key is lost, and none of the engine's words reach its person", async () => {
+        const { w, deps, yes, draft, result, taf, said } = await alone("connected");
+        await yes();
+        w.claims.held.clear();
+        draft.keyRef = "kiff/taf-elsewhere";
+        await result();
+        expect(taf()).toEqual([]);
+        expect(said()!.answer!.failed).toMatch(/^Fix this and show the result again: .*already claimed into another key_ref/);
+        const drawn = () => chat(w, deps).then((rows) => JSON.stringify(rows));
+        expect(await drawn()).not.toMatch(/key_ref|Fix this/);
+        w.now = new Date(w.now.getTime() + 11 * 60_000);
+        expect(await drawn()).toContain("Coach's hand-over wasn't finished");
+        expect(await drawn()).not.toMatch(/key_ref|Fix this/);
+      });
+
+      it("claims the key into one place where KIFF tells the same yes twice at once", async () => {
+        const { w, yes, taf, result, claims } = await alone("connected");
+        const get = w.claims.get.bind(w.claims);
+        // Neither has written where it goes when the other reads it.
+        let reads = 0, both = () => {};
+        const met = new Promise<void>((r) => { both = r; });
+        w.claims.get = async (...a) => { const held = await get(...a); if (++reads === 2) both(); if (reads <= 2) await met; return held; };
+        expect(await Promise.all([yes(), yes()])).toEqual([[200, false], [200, false]]);
+        expect(claims()).toEqual([true, true]);
+        await result();
+        expect(taf()).toMatchObject([{ name: "Refunds" }]);
+      });
+
+      it("says nothing to Coach while one can't be reached, and says it once it's in", async () => {
+        const { draft, after, heard, claims, w, deps } = await alone("failed");
+        expect(await after(1)).toEqual([503, "yes_unread"]);
+        expect(await after(2)).toEqual([503, "yes_unread"]);
+        expect(heard()).toBeUndefined();
+        draft.connects = answer("connected");
+        expect(await after(3)).toEqual([200, false]);
+        expect(heard()).toMatchObject({ answer: "approved" });
+        expect(claims()).toEqual([true, true, true]);
+        expect((await chat(w, deps))[0]!.slice(0, 5)).toEqual(["approval", "ask", undefined, "approved", "Approved"]);
+      });
+
+      it("makes no taf of a result that comes while one waits, and makes it by itself once the app answers", async () => {
+        const { w, deps, draft, after, result, taf, said } = await alone("failed");
+        await after(1);
+        await result();
+        expect([taf(), said()]).toEqual([[], undefined]);
+        draft.connects = answer("connected");
+        w.now = new Date(w.now.getTime() + 60_000);
+        await sweepHandOvers(deps);
+        expect(taf()).toMatchObject([{ name: "Refunds" }]);
+        expect(said()).toMatchObject({ answer: { taf_id: taf()[0]!.id } });
+      });
+
+      it("gives it the next free name where another taf has its own", async () => {
+        const { w, yes, result, taf } = await alone("connected");
+        w.tafs.held.set("t_acme#taf-eeee0000000000000000", { ...RAE, id: "taf-eeee0000000000000000", name: "Refunds", kiffAgent: "other-x" });
+        await yes();
+        await result();
+        expect(taf()).toMatchObject([{ name: "Refunds 2" }]);
+      });
+
+      it("says which app of a result's it was once an hour went by, and makes nothing", async () => {
+        const { w, deps, after, result, taf, said } = await alone("failed");
+        await after(1);
+        await result();
+        w.now = new Date(w.now.getTime() + 61 * 60_000);
+        await sweepHandOvers(deps);
+        expect(taf()).toEqual([]);
+        expect(said()!.answer!.failed).toContain('"Outlook" couldn\'t be connected for an hour after the yes');
+      });
+
+      it.each([
+        ["one that isn't reached within the hour", "failed" as const, 60, /"Outlook" couldn't be connected for an hour after the yes/, "Not connected yet: Outlook. Coach asks for your approval again."],
+        ["one that isn't as the card said", "changed" as const, 1, /"Outlook" isn't as its card said any more/, "Outlook changed since you read it, so it isn't connected. Coach shows it again."],
+      ])("has Coach ask for the approval again, and its person reads which app, for %s", async (_what, status, minutes, why, words) => {
+        const { w, deps, after, heard, taf } = await alone(status);
+        expect(await after(minutes)).toEqual([200, false]);
+        expect((heard() as { answer: string }).answer).toMatch(/^failed: Fix this and show the approval again, with a new draft: /);
+        expect((heard() as { answer: string }).answer).toMatch(why);
+        expect((await chat(w, deps))[0]![4]).toContain(words);
+        expect(taf()).toEqual([]);
+      });
+
+      it("connects them on a colleague's yes too, and leaves the word on it to the chat of the person who asked", async () => {
+        const { after, heard, claims } = await alone("connected");
+        expect(await after(1, { confirmed_by: "u_max" })).toEqual([200, false]);
+        expect([claims(), heard()]).toEqual([[true], undefined]);
+      });
+
+      it("claims nothing for a change of a taf that's made already, and leaves it to its chat", async () => {
+        const { w, yes, heard, claims } = await alone("connected");
+        w.tafs.held.set("t_acme#taf-eeee0000000000000000", { ...RAE, id: "taf-eeee0000000000000000", name: "Refunds", kiffAgent: "refunds-x" });
+        expect(await yes()).toEqual([200, false]);
+        expect([claims(), heard()]).toEqual([[], undefined]);
+      });
+
+      it("keeps its name in the list of what's being set up, though its key is claimed", async () => {
+        const { deps, w, yes } = await alone("connected");
+        w.agents.setupDrafts.get("drf_s1")!.name = "Refunds";
+        await yes();
+        expect(await deps.coach!.get("t_acme#half-made#refunds-x")).toEqual({ name: "Refunds" });
+      });
+
+      it("claims no key before the result where its draft names none", async () => {
+        const { yes, result, taf, claims } = await alone();
+        await yes();
+        expect(claims()).toEqual([]);
+        await result();
+        expect([taf().length, claims()]).toEqual([1, [false]]);
       });
     });
 

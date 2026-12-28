@@ -1408,6 +1408,17 @@ class AppModel(
   val reconnects: StateFlow<List<bot.tafs.app.kiff.HomeReconnect>> = _reconnects
 
   /**
+   * The app whose connections Connect apps opens on, by its entry ([signInAgainOnConnectApps]): set when a Sign in again names
+   * an app but not which of its connections, and cleared once the sheet opened ([connectionsOpened]). Apart from AppState, at its
+   * size limit.
+   */
+  private val _connectionsToOpen = MutableStateFlow<String?>(null)
+  val connectionsToOpen: StateFlow<String?> = _connectionsToOpen
+
+  /** Connect apps opened [connectionsToOpen]'s connections, or closed: it isn't opened again. */
+  fun connectionsOpened() { _connectionsToOpen.value = null }
+
+  /**
    * After an approval went back to the chat that asked (design/approve-back-to-chat-mockup): how many more need you, for "{n} more
    * need you" at that chat's top, once; null when none or once it's tapped or the chat closes. Apart from AppState, at its size limit.
    */
@@ -7221,10 +7232,11 @@ class AppModel(
    */
   suspend fun startConnectApp(app: bot.tafs.app.kiff.ConnectApps.App, tafId: String? = null, login: String? = null) {
     if (_state.value.mode != Mode.kiff || _state.value.startingApp != null) return
-    if (app.needsReconnect && app.grant != null) {
-      refreshConnections()
-      _state.update { it.copy(listApproval = app.grant, listApprovalNeedsKey = false, listApprovalAgain = false) }
-      followListApproval()
+    // An app to sign in again opens its connections, the signed-out ones first, each with its own Sign in again that names its
+    // taf: its row names one connection however many are signed out, so nothing starts from the row itself (28 Dec:
+    // two tafs signed out of Stripe, and the row's button couldn't know which).
+    if (app.needsReconnect) {
+      _connectionsToOpen.value = app.entry
       return
     }
     // The taf it's for, by its tafs cloud id: the one the person named, never a guess (not even the only one they manage).
@@ -9360,51 +9372,64 @@ class AppModel(
   }
 
   /**
-   * Sign in again, from the brief's `connection` decision or Needs you's reconnect row: Connect apps opens, and when tafs cloud
-   * names the sign-in's [entry], that app's own sign-in starts there, on Connect apps' path ([startConnectApp]), for the taf
-   * tafs cloud names by its id ([tafCloudId]). It reads tafs cloud's list afresh for this tap (never one kept from earlier,
-   * which may be stale), at most [SIGN_IN_AGAIN_WAIT_MS], and starts it only if that read lists the entry as one that needs
-   * signing in again on the very [grant] tafs cloud names for that taf: never a new connection from a Sign in again (a row signed
-   * in again elsewhere isn't one), and never another taf's connection on the same app. With no entry, no grant named, or a
-   * read that doesn't hold it that way,
-   * Connect apps stays open as it is, where the app's row says what it is. Nothing is answered or sent from the brief or Needs
-   * you. A second tap replaces the wait, and closing Connect apps ends it ([endConnectAppsSignIn]).
+   * Sign in again, from the brief's `connection` decision or Needs you's reconnect row: Connect apps opens, and the very connection
+   * tafs cloud names for the taf ([grant]) is signed in again there, as that connection's own Sign in again on the app's sheet does
+   * ([startReconnect]): never another taf's connection, and never a new one. It's never looked for on the app's row, which names
+   * one connection however many of the app's are signed out (on 28 Dec, with two tafs signed out of Stripe, this button
+   * did nothing). planque's grants are read afresh for this tap (never a list kept from earlier, which may be stale), at most
+   * [SIGN_IN_AGAIN_WAIT_MS], and it starts only while planque says that very connection needs signing in again. No tap ends on
+   * nothing:
+   *  - planque says it's signed in again already: that app's connections open, and its row says so (`coach.nothing_to_approve`);
+   *  - no connection named, planque doesn't list it as that app's, or its read failed or was slow: that app's connections open on Connect apps
+   *    ([connectionsToOpen]), the signed-out ones first, each with its own Sign in again, and the sheet says why when it can't
+   *    list them;
+   *  - no app named at all, or the sample: Connect apps opens as it is, each app's row opening its own connections.
+   * Nothing is answered or sent from the brief or Needs you. A second tap replaces the wait, and closing Connect apps ends it
+   * ([endConnectAppsSignIn]). [tafCloudId] is the taf tafs cloud names; the connection names its own taf, so it isn't read here.
    */
+  @Suppress("UNUSED_PARAMETER")
   fun signInAgainOnConnectApps(entry: String?, tafCloudId: String?, grant: String? = null) {
     open(AppRoute.AccountApps)
     connectAppsSignInJob?.cancel()
     val wanted = entry?.takeIf(String::isNotBlank) ?: return
-    // Only the signed-out connection tafs cloud names for this taf: with two tafs on one app, the app's row may carry the other
-    // taf's grant, so with no grant named nothing opens over Connect apps, and the person picks the row.
-    val named = grant?.takeIf(String::isNotBlank) ?: return
     if (_state.value.mode != Mode.kiff) return
+    val named = grant?.takeIf(String::isNotBlank)
+    if (named == null) {
+      _connectionsToOpen.value = wanted
+      return
+    }
     val generation = accountGeneration
     connectAppsSignInJob = scope.launch {
-      val app = withTimeoutOrNull(SIGN_IN_AGAIN_WAIT_MS) {
-        try {
-          cloud.connectApps(null, proof = connectAppsProof()).apps.firstOrNull { it.signsInAgain(wanted) && it.grant == named }
-        } catch (e: CancellationException) {
-          throw e
-        } catch (e: Exception) {
-          null
-        }
-      } ?: return@launch
+      val read = withTimeoutOrNull(SIGN_IN_AGAIN_WAIT_MS) { refreshConnections(); true } == true
       if (generation != accountGeneration) return@launch
-      startConnectApp(app, tafCloudId?.let(::tafIdForCloud))
+      // Held to the app the brief names too: a connection of another app opens this app's connections, and starts nothing.
+      val entries = _state.value.connectApps?.apps?.firstOrNull { wanted in it.entries }?.entries ?: setOf(wanted)
+      val connection = _state.value.grants.firstOrNull { it.id == named }?.takeIf { read && _state.value.connectionsError == null && it.entry in entries }
+      if (connection?.status == "needs_reconnect") {
+        // A provider's connection isn't signed in again in place: its row on the app's sheet says how (startReconnect's note).
+        if (connection.signsInThroughProvider) _connectionsToOpen.value = wanted
+        startReconnect(connection)
+        return@launch
+      }
+      // Signed in again already: said on that connection's own row, where the sheet opens.
+      connection?.let { c ->
+        val vendor = c.vendorName?.takeIf(String::isNotBlank)
+          ?: _state.value.connectApps?.apps?.firstOrNull { wanted in it.entries }?.displayName ?: wanted
+        note(c.id, Words.Coach.nothingToApprove(vendor = vendor))
+      }
+      _connectionsToOpen.value = wanted
     }
   }
 
   /** The wait [signInAgainOnConnectApps] runs for Connect apps' list, while it runs. */
   private var connectAppsSignInJob: Job? = null
 
-  /** Connect apps closed: a sign-in still waited for isn't started later, over another screen. */
+  /** Connect apps closed: a sign-in still waited for isn't started later, over another screen, and no app's connections open. */
   fun endConnectAppsSignIn() {
     connectAppsSignInJob?.cancel()
     connectAppsSignInJob = null
+    _connectionsToOpen.value = null
   }
-
-  /** Connect apps' row for [entry] as one to sign in again: it needs reconnecting, on the grant it has. */
-  private fun bot.tafs.app.kiff.ConnectApps.App.signsInAgain(entry: String) = this.entry == entry && needsReconnect && grant != null
 
   /** Needs you's list, opened from the brief's line for it, or from a held call's alert: over the brief, when there is one. */
   fun openNeedsYouFromBrief() = _state.update { if (it.brief == null) it else it.copy(briefOpen = BriefRoutes.NEEDS_YOU) }

@@ -533,6 +533,14 @@ planque with that key, and planque connects what KIFF says was approved. No taf 
   spent, and asks again with a new draft.
 - **One that isn't as its card said any more, or a yes that connects none,** goes back to Coach at once: only a new approval helps.
 
+**A card that names only a draft** (its taf comes later, as a result of Coach's) has its apps connected on that word too, the
+same way and before Coach hears that it's approved (`connectAtYes`). The yes may be given from a list, or on another device
+than the one that asked, with no app there to connect anything. The key is claimed for the taf that's to come, and where it
+went is kept on record (`claim-item.ts`), so the hand-over asks for that place and no other. While an
+app waits (`appsWaitKey`) no taf is made of that draft, whoever hands it over. What fails is told as above, and the card
+names the app. An app that reports the yes from its own chat connects them as before, and whichever comes first does it. A
+change of a taf that's made already is connected as its chat is read.
+
 A yes that made nothing leaves its name in the list for its Discard, since its key may be claimed by then.
 
 **Nobody is waited for meanwhile.** From the first word of such a yes, KIFF's or the app's own report, the chat leaves Needs

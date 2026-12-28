@@ -1785,17 +1785,24 @@ and tafs cloud then lists `reconnects` ([api.md](api.md), Home), one per taf and
 (`ReconnectPanel`, `views/NeedsYouView.kt`) is tafs cloud's words alone (`title`, `line`, `sign_in`, the brief's own), drawn
 only whole, with its taf (`HomeReconnect.drawable`), one per id; the sample has none.
 
-**Sign in again**, from the row or from the brief, is `AppModel.signInAgainOnConnectApps`: Connect apps opens at once, and when tafs cloud
-names both the sign-in's `entry` and the taf's own signed-out connection (`grant`, on the brief's `ref` and on the row), that
-connection's sign-in starts there as its row's would (`startConnectApp`: the approval sheet on that grant, over Connect apps).
-It reads tafs cloud's list afresh for the tap, never one kept from earlier, at most 15 seconds (`SIGN_IN_AGAIN_WAIT_MS`), and
-starts only if that read lists the entry as one that needs signing in again **on the named grant**: a row signed in again
-elsewhere is no longer one, so Sign in again never starts a new connection, and with two tafs on one app a row carrying the
-other taf's grant never opens. With no grant named, nothing opens over Connect apps: the person picks the row. A
-second tap replaces the wait, and closing Connect apps ends it (`endConnectAppsSignIn`), so nothing opens later over another
-screen. With no entry, no grant, or none the list holds that way, Connect apps stays as it is, where the app's row says what it is. Nothing is
-answered, signed or sent from the brief or Needs you: the sheet asks for the approval as Connect apps always does
-(`ReconnectTest`).
+**Sign in again**, from the row or from the brief, is `AppModel.signInAgainOnConnectApps`: Connect apps opens at once, and the
+very connection tafs cloud names for the taf (`grant`, on the brief's `ref` and on the row) is signed in again there, as that
+connection's own **Sign in again** on its app's sheet does (`startReconnect`: the approval sheet, which names its taf, over
+Connect apps). It's never looked for on the app's row, which names one connection however many of the app's are signed out:
+on 28 December two tafs on one account were signed out of Stripe, the row named the other one, and the brief's button did
+nothing. planque's grants are read afresh for the tap, never a list kept from earlier, at most 15 seconds
+(`SIGN_IN_AGAIN_WAIT_MS`), and it starts only while planque says that very connection needs signing in again
+(`needs_reconnect`), so Sign in again never starts a new connection or another taf's. **No tap ends on nothing:**
+- planque says it's signed in again already: that app's connections open, and its row says so
+  (`coach.nothing_to_approve`, "Stripe is already connected. There's nothing new to approve, so nothing was approved.");
+- no connection named, planque doesn't list it as that app's, or its read failed or was slow: that app's connections open
+  (`AppModel.connectionsToOpen`, as soon as Connect apps lists the app), the signed-out ones first, each with its own
+  **Sign in again**, and the sheet says why when it can't list them;
+- no app named at all, or the sample: Connect apps opens as it is.
+
+A second tap replaces the wait, and closing Connect apps ends it (`endConnectAppsSignIn`), so nothing opens later over another
+screen. Nothing is answered, signed or sent from the brief or Needs you: the sheet asks for the approval as Connect apps always
+does (`ReconnectTest`).
 
 ## Coach waiting
 
@@ -2151,7 +2158,12 @@ planque that doesn't offer Chromes (404) clears that why. With neither field sen
     **With a key**), `whose` as sent, where it stands (**Connected**, or **Sign in again**), and, for an app that's
     yours, **Used by** the tafs that use it, as a list in the app's language. iPhone and iPad put it together the same way.
   - "Used by" is tafs cloud's `used_by` when sent, else this phone's own read of its connections, by taf (`usedBy`).
-- **The trailing button is compact:** **Connect**, **Sign in again**, or for one signed in, **Signed in · choose its actions**.
+- **The trailing button is compact:** **Connect**, or for one signed in, **Signed in · choose its actions**.
+  **An app to sign in again has one thing to tap, its row** (28 Dec, with two tafs signed out of Stripe): its
+  **Sign in again** says what it needs and is no button of its own, and the row opens its connections, those that need their
+  person first, each with its own **Sign in again** that names its taf (`ConnectAppsSignInAgainTest`). tafs cloud's row names
+  one connection however many are signed out, so a button on the row couldn't know which. Nothing starts from the row, and
+  **Connect for another taf** waits until the app is signed in again.
   With no taf yet, an app to connect offers **Ask Coach** instead, which opens Coach, where a taf is made; "Make a taf first"
   sits above Discover only, never above Yours (Android 1.27.1).
   A connected app opens its connections, each with Disconnect, from anywhere on its row (Android 1.27.1; before, only its
