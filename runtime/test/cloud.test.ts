@@ -18307,6 +18307,19 @@ describe("KIFF's word that a person approved a draft", () => {
       });
 
       // As the hand-over that was refused on 28 December left it: its yes claimed the key into one place, and the record names another.
+      it("has its person read no server's own words, whatever refused the hand-over", async () => {
+        const { w, deps, yes, result, taf, said } = await alone();
+        await yes();
+        w.agents.setupDrafts.delete("drf_s1");
+        await result();
+        expect(said()!.answer!.failed).toBe("Fix this and show the result again: Setup submitted no draft by that id on this account");
+        w.now = new Date(w.now.getTime() + 11 * 60_000);
+        const rows = JSON.stringify(await chat(w, deps));
+        expect(rows).toContain("Coach's hand-over wasn't finished");
+        expect(rows).not.toMatch(/Setup submitted|Fix this/);
+        expect(taf()).toEqual([]);
+      });
+
       it("makes it where the record names another place than its yes claimed the key into", async () => {
         const { w, yes, result, taf, said } = await alone("connected");
         await yes();

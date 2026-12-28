@@ -5909,7 +5909,7 @@ export const COACH_FIXES = "Fix this and show the result again: ";
 export const APPROVAL_FIXES = "Fix this and show the approval again, with a new draft: ";
 
 /** A result sent back to Coach to fix, with why in the log as a code: without it, a try that ended there can't be told apart. */
-function sentBack(run: string, why: "check_misfit" | "undisclosed" | "line_misplaced" | "setup_unread" | "made_before" | "another_agent" | "apps_changed" | "apps_not_connected" | "claim_refused" | "field", words: string): { failed: string } {
+function sentBack(run: string, why: "check_misfit" | "undisclosed" | "line_misplaced" | "setup_unread" | "made_before" | "another_agent" | "apps_changed" | "apps_not_connected" | "claim_refused" | "field" | "refused", words: string): { failed: string } {
   console.log(JSON.stringify({ event: "handover_sent_back", run, why }));
   return { failed: COACH_FIXES + words };
 }
@@ -21185,7 +21185,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
       if (err.extra?.code === "claim_refused") return sentBack(r.id, "claim_refused", err.message);
       // A field Coach wrote that tafs cloud refused (a 400: the check, the schedule, the kickoff…) is Coach's to fix, and
       // the owner never reads it (oneHandOver).
-      return err.status === 400 ? sentBack(r.id, "field", err.message) : { failed: err.message };
+      return sentBack(r.id, err.status === 400 ? "field" : "refused", err.message);
     }
     throw err;
   }
