@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ConditionalCheckFailedException, type PutItemCommand } from "@aws-sdk/client-dynamodb";
 import { ACCESS_KEPT_DAYS, accessRecords, accessTable, type AccessItem } from "../src/cloud/access-record.js";
@@ -70,6 +71,16 @@ describe("the record of a person's use from Brazil, which its law asks for", () 
     expect(w.tried.filter((i) => i.pk.startsWith("acct#"))).toEqual([]);
   });
 
+  it("leaves a gap, and a line in the log, where it can't be told that the front door said the address", async () => {
+    const w = world();
+    const d = { ...w.deps(), frontDoor: { keys: async () => undefined, only: true } } as unknown as Deps;
+    expect((await handle(call(), d)).statusCode).toBe(200);
+    expect(w.tried.map((i) => i.pk)).toEqual(["gap#tafs"]);
+    expect(said.map((l) => { try { return JSON.parse(l) as unknown; } catch { return l; } })).toEqual(expect.arrayContaining([
+      { event: "front_door_untold", method: "POST", route: "/v1/account/time-zone" }, { event: "access_record_failed", edge: "tafs", error: "front_door_unread" }]));
+    for (const never of [IP, PORT, "u_ana", "t_acme", KEY]) expect(said.join("\n") + JSON.stringify(w.tried)).not.toContain(never);
+  });
+
   it("isn't kept of somebody who isn't signed in as a person", async () => {
     const w = world({ me: { ...ana, api_key: true, api_key_id: "key_1" } });
     const r = await handle(call(), w.deps());
@@ -109,6 +120,17 @@ describe("the record of a person's use from Brazil, which its law asks for", () 
     expect(sent[0]!.input.Item).toEqual({ pk: { S: "acct#t" }, sk: { S: "h#p" }, person: { S: "p" }, at: { S: "a" }, ip: { S: IP }, port: { N: "4711" }, edge: { S: "tafs" }, ttl: { N: "9" } });
     const refusing = accessTable("records", async () => { throw new ConditionalCheckFailedException({ message: "there", $metadata: {} }); });
     expect(await refusing.put({ pk: "a", sk: "b", edge: "tafs", ttl: 9 })).toBe("there");
+  });
+
+  it("is a table its function may put to and do nothing else with, and the stream is told nothing of it", () => {
+    const script = readFileSync(new URL("../../infra/aws.sh", import.meta.url), "utf8");
+    const grant = script.slice(script.indexOf('ACCESS_RECORDS_PUT=",'), script.indexOf("# tafs cloud may read that one secret"));
+    expect(grant.match(/dynamodb:[A-Za-z]+/g)).toEqual(["dynamodb:PutItem", "dynamodb:ReturnValues"]);
+    expect(grant).toContain('\\"Resource\\": \\"$ACCESS_RECORDS_ARN\\"');
+    expect(script).toContain("$FRONT_DOOR_READ$ACCESS_RECORDS_PUT,");
+    // Its name goes with the front door's own settings, which the stream's function is given none of.
+    expect(script).toContain("for v in FRONT_DOOR_SECRET_ID FRONT_DOOR_SECRET_REGION ACCESS_RECORDS_TABLE; do");
+    expect(script).toContain('STREAM_ENV=${ENV/"$FRONT_DOOR_ENV"/}');
   });
 
   it("is nothing where it isn't on", async () => {

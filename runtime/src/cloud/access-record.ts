@@ -26,8 +26,8 @@ export interface AccessStore {
   now?: () => Date;
 }
 
-/** Where a call came from, as the front door says it. */
-export interface CameFrom { country: string; address: string }
+/** Where a call came from, and whether it's told that the front door said so (`told`): if not, anybody may have written it. */
+export interface CameFrom { country: string; address: string; told: boolean }
 export type AccessRecords = (who: { account: string; person: string }, from: CameFrom) => Promise<void>;
 
 /** `<ip>:<port>`, as CloudFront-Viewer-Address has it, an IPv6 address without brackets. Undefined for anything else. */
@@ -53,8 +53,8 @@ export function accessRecords(store: AccessStore): AccessRecords {
     if (!ASKED_IN.has(from.country)) return;
     const at = `${(store.now?.() ?? new Date()).toISOString().slice(0, 19)}Z`;
     const ttl = Date.parse(at) / 1000 + ACCESS_KEPT_DAYS * 86400;
-    let error = "address_unread";
-    const read = addressOf(from.address);
+    let error = from.told ? "address_unread" : "front_door_unread";
+    const read = from.told ? addressOf(from.address) : undefined;
     if (read) {
       const pk = `acct#${who.account}`, sk = `${at.slice(0, 13)}#${who.person}#${EDGE}#${read.ip}:${read.port}`;
       if (hour !== at.slice(0, 13)) { hour = at.slice(0, 13); known.clear(); }
