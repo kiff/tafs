@@ -30,3 +30,9 @@ test("on the Overview a taf's name stays on one line, and narrower, a column goe
   assert.match(css, /@media \(max-width: 1180px\) \{ \.overview th:nth-child\(4\), \.overview td:nth-child\(4\) \{ display: none; \} \}/);
   assert.match(css, /@media \(max-width: 560px\) \{ \.overview th:nth-child\(3\), \.overview td:nth-child\(3\) \{ display: none; \} \}/);
 });
+
+test("the first page keeps one column, centred, whatever the window's width", () => {
+  const welcome = css.match(/\.sign-in\.welcome \{([^}]*)\}/)?.[1] ?? "";
+  assert.match(welcome, /max-width: 560px/);
+  assert.match(welcome, /margin: 0 auto/);
+});
