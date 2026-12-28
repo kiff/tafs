@@ -147,7 +147,7 @@ describe("conversation", () => {
     expect(read.messages.map((m: { at: string }) => m.at)).toEqual(read.messages.map((m: { at: string }) => m.at).sort());
     expect(read.messages.findIndex((m: { text: string }) => m.text === "Two refunds.")).toBe(2);
     expect(read.items.filter((i: { message?: { note?: boolean } }) => i.message?.note).map((i: { message: { id: string } }) => i.message.id)).toEqual(shown.map((m: { id: string }) => m.id));
-    expect((await thread("de")).messages.at(-2).text).toMatch(/^Lauf .* übersprungen: tafs konnte ihn nicht zur Zeit starten/);
+    expect((await thread("de")).messages.at(-2).text).toMatch(/^Lauf .* übersprungen: tafs konnte ihn nicht rechtzeitig starten/);
     // One chat of it is that chat alone.
     const one = await call(w, "GET", `/v1/tafs/${RAE}/conversation/${chat}`, { token: "ana" });
     expect(one.body.messages.map((m: { text: string }) => m.text)).toEqual(["Any news?"]);
