@@ -2569,7 +2569,7 @@ export type JobDraft = DraftRead & { job: NonNullable<DraftRead["job"]> };
 export const isJob = (draft: DraftRead | undefined): draft is JobDraft => !!draft?.job;
 
 /** The words an app draws on an approval card take this many characters (HANDS_OFF_WORDS_MAX): names past it are counted. */
-export function appsSaid(say: (apps: string) => string, apps: string[], lang?: Lang): string {
+function appsSaid(say: (apps: string) => string, apps: string[], lang?: Lang): string {
   const all = say(new Intl.ListFormat(lang ?? "en", { type: "conjunction" }).format(apps));
   return all.length <= HANDS_OFF_WORDS_MAX || apps.length < 2 ? all : say(`${apps[0]} +${apps.length - 1}`);
 }
@@ -2723,7 +2723,6 @@ export async function connectApproved(draftID: string, draft: DraftRead, connect
     const g = grants.find((x) => x.id === c.grant);
     if (g) await noteConnected(ctx.store, ctx.tenant, { ...g, status: "connected" }, ctx.now);
   }
-  if (connected.length === connects.length) await ctx.store.remove(appsWaitKey(ctx.tenant, draftID));
   // Its Card is approved for every app of the job, so this conversation approves no other draft over any (redraftRefusal).
   if (ctx.session) {
     for (const c of connects) {
@@ -3016,8 +3015,6 @@ export const sameTime = (a: CardTime | undefined, b: CardTime | undefined): bool
  * What a draft was put to the phone's signature with (keepHandsOff): its hand-off, none included, and when its card said the
  * taf works, when it said so. `{hands_off, once | cron, at_setup, zone, at}`.
  */
-/** Kept from KIFF's word of a yes until every app that it names is in: a taf of that draft is made only with them (setupDraftKey). */
-export const appsWaitKey = (tenant: string, draft: string) => `${tenant}#apps-wait#${draft}`;
 export const approvedHandsOffKey = (tenant: string, draft: string) => `${tenant}#approved-hands-off#${draft}`;
 
 /** Whether two hand-offs name the same tafs, in any order. */
