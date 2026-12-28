@@ -193,7 +193,8 @@ set_trust() {
 
 # Whether a role's boundary has each thing a policy is about to grant it. A role does only what both allow, so a grant the
 # boundary doesn't have leaves a setting on that nothing can use, and says so nowhere. What's missing is said by its name
-# alone, with no account, since the workflow's log is public.
+# alone, with no account, since the workflow's log is public. It reads what the boundary allows, by one statement at a time,
+# and neither a Deny nor a condition in it: whoever adds a Deny there reads it here too.
 within_boundary() {
   local boundary version missing
   boundary=$(aws iam get-role --role-name "$1" --query Role.PermissionsBoundary.PermissionsBoundaryArn --output text)

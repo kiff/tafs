@@ -31,17 +31,18 @@ describe("a call that came through the front door", () => {
   it("says once an hour which of CloudFront's own headers it came without, and never what one held", async () => {
     vi.useFakeTimers({ now: new Date("2026-12-28T10:59:00Z"), toFake: ["Date"] });
     try {
-      const d = deps(door([NOW])), left = () => lines.filter((l) => l.event === "front_door_left_out").map((l) => l.headers);
+      const d = deps(door([NOW])), left = () => lines.filter((l) => l.event === "front_door_left_out").map((l) => l.header);
       const from = async (country: string, address: string, key = NOW) => { await handle(call({ "x-kiff-origin": key, "cloudfront-viewer-country": country, "cloudfront-viewer-address": address }), d); return left(); };
       expect(await from("FR", "203.0.113.9:4711")).toEqual([]);
       // Past the front door anybody writes them, so one that's missing there says nothing of it.
       expect(await from("", "", "x".repeat(40))).toEqual([]);
-      const country = ["cloudfront-viewer-country"], both = [...country, "cloudfront-viewer-address"];
+      const country = "cloudfront-viewer-country", address = "cloudfront-viewer-address";
       expect(await from("", "203.0.113.9:4711")).toEqual([country]);
-      expect(await from("", "203.0.113.9:4711")).toEqual([country]);
-      expect(await from("", "")).toEqual([country, both]);
+      expect(await from("FR", "")).toEqual([country, address]);
+      // One and then the other, over again: each has been said this hour.
+      for (const [c, a] of [["", "203.0.113.9:4711"], ["FR", ""], ["", ""]] as const) expect(await from(c, a)).toEqual([country, address]);
       vi.setSystemTime(new Date("2026-12-28T11:00:00Z"));
-      expect(await from("", "")).toEqual([country, both, both]);
+      expect(await from("", "")).toEqual([country, address, country, address]);
       expect(JSON.stringify(lines)).not.toContain("203.0.113");
     } finally { vi.useRealTimers(); }
   });
