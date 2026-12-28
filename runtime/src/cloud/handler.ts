@@ -2945,7 +2945,13 @@ function lookOf(raw: unknown): Look | undefined {
 }
 
 /** What came of a first look that isn't known to work (firstLook). */
-interface LookFault { refused: boolean; gone?: true; misfit?: true; why: string }
+interface LookFault { refused: boolean; gone?: true; misfit?: true; asked?: true; why: string }
+
+/**
+ * An app's answer to a request it can't take as it's written, and nothing more: 400 or 422, with no word of what else is wrong
+ * ("400 FAILED_PRECONDITION" is one, about the account).
+ */
+const ASKED_WRONG = /^(400|422)( INVALID_ARGUMENT)?$/;
 
 /** What a first look came to: why its app isn't known to work, or, when it answered, what the answer holds, by its fields' names (none from a kiff/agents that doesn't say it). */
 interface FirstLook { fault?: LookFault; holds?: string }
@@ -2953,7 +2959,7 @@ interface FirstLook { fault?: LookFault; holds?: string }
 /**
  * A new taf's first look: one read, through its own Card and without the model. No fault when its app answered, whatever
  * it answered: an empty list is a good answer. Otherwise why it isn't known to work: `refused`, its app's side answered with
- * an error; `misfit`, its app answered, and its check can't find its work in that; `gone`, the taf has no such read; or no look could be made. Tried again while the taf's tools can't be listed, as its first check is, and while none has
+ * an error; `asked`, its app couldn't take the request, which Coach wrote for this one look and the taf never sends; `misfit`, its app answered, and its check can't find its work in that; `gone`, the taf has no such read; or no look could be made. Tried again while the taf's tools can't be listed, as its first check is, and while none has
  * this name: its key may only just have been claimed, and its tools come seconds after the yes that named them.
  */
 async function firstLook(tenant: string, id: string, look: Look, deps: Deps, tries = FIRST_CHECK_TRIES): Promise<FirstLook> {
@@ -2971,6 +2977,8 @@ async function firstLook(tenant: string, id: string, look: Look, deps: Deps, tri
     console.log(JSON.stringify({ event: "first_look", taf: id, looked: r.looked === true, ...(r.refused ? { refused: true } : {}), ...(r.vendor ? { vendor: r.vendor } : {}) }));
     if (r.looked) return r.holds ? { holds: r.holds } : {};
     if (r.check) return { fault: { refused: false, misfit: true, why: r.check } };
+    // A check's read is the taf's own, sent again at each look: asked wrongly, it's the taf's.
+    if (r.refused && !look.cursor && ASKED_WRONG.test(r.vendor ?? "")) return { fault: { refused: false, asked: true, why: r.vendor! } };
     if (r.refused) return { fault: { refused: true, why: r.vendor ?? "an error with no code" } };
     return { fault: { refused: false, why: r.reason === "not_looked" ? "KIFF makes this one only once it's started" : "it couldn't be made just now" } };
   }
@@ -2989,6 +2997,8 @@ const notReady = (tool: string, l: LookFault, waits: boolean): string => l.misfi
   ? `its app answered its first look, ${tool}, but its check can't find its work in the answer: ${l.why}. The app is fine and its person has nothing to do: put the check right in a new version before you say it's ready.`
   : l.refused
   ? `its app refused its first look, ${tool}: ${l.why}. It isn't ready${waits ? ", and its card has no Start until the app answers" : ""}. planque's guide for the app says what that answer means: tell its person that, and what to do. When it means the read asked for something that isn't there, it's the taf that's put right, not their app: a new version with the right one ${waits ? "brings its Start back" : "mends it"}.`
+  : l.asked
+  ? `its app couldn't take the one look you wrote for it, ${tool}: ${l.why}. That's about how that look was asked: it says nothing of the taf, which writes each request itself, nor of its app or their sign-in. Say that it's set up and hasn't been tried on its app yet, never that it's ready or needs putting right, and offer to have it try its job now.`
   : `its first look, ${tool}, couldn't be made: ${l.why}. Say it hasn't been tried on its app yet, and never that it's ready.`;
 
 /** What Coach reads of a look its app answered: what the answer holds, for Coach to hold against the job. Only Coach knows the job. */
@@ -3026,7 +3036,7 @@ async function stillRefused(tenant: string, taf: Taf, version: number, deps: Dep
   const same = version === was.version;
   if (same && now.getTime() - Date.parse(was.at) < LOOK_AGAIN_MS) return true;
   const seen = same ? (await firstLook(tenant, taf.id, was.look, deps, 1)).fault : undefined;
-  const refused = seen !== undefined && !seen.gone && !seen.misfit;
+  const refused = seen !== undefined && !seen.gone && !seen.misfit && !seen.asked;
   await changeTaf(tenant, taf.id, ({ lookRefused: _was, firstLook, ...cur }) => refused
     ? { ...cur, ...(firstLook ? { firstLook } : {}), lookRefused: { ...was, at: now.toISOString(), ...(seen.refused ? { why: seen.why } : {}) } }
     : { ...cur, ...(seen ? { firstLook } : {}) }, deps)
