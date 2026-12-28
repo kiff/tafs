@@ -55,7 +55,7 @@ export function refused(err: unknown, ...codes: string[]): err is AgentsError {
 export const ANSWERED_BY = "tafs cloud";
 
 /** What came of handing the owner over to a taf: exactly one is set. */
-/** A result's answer: the new taf (with `check`, why its first check couldn't read, or `waits_for_start`, when it works only from its person's Start), its new version, or why neither. */
+/** A result's answer: the new taf (with `check`, why its first check couldn't read, `look`, what its first look's answer holds, or `waits_for_start`, when it works only from its person's Start), its new version, or why neither. */
 /** The read a new taf makes once when it's set up: the one its job begins with. A check's read has the check's `items` and `cursor`: its answer has to hold the check's list. */
 export interface Look { tool: string; arguments?: Record<string, unknown>; items?: string; cursor?: string }
 
@@ -64,9 +64,9 @@ export interface Look { tool: string; arguments?: Record<string, unknown>; items
  * and `vendor` which ("400 FAILED_PRECONDITION"). `check`: the app answered, and what its answer lacks for the taf's check, in
  * kiff/agents' own words. `checked: false`: the taf's tools couldn't be listed, so none was made.
  */
-export interface Looked { looked?: boolean; reason?: string; refused?: true; vendor?: string; check?: string; checked?: false }
+export interface Looked { looked?: boolean; holds?: string; reason?: string; refused?: true; vendor?: string; check?: string; checked?: false }
 
-export type ResultOutcome = { taf_id: string; check?: string; waits_for_start?: true } | { version: number } | { failed: string };
+export type ResultOutcome = { taf_id: string; check?: string; look?: string; first_run?: string; waits_for_start?: true; by_colleague?: true } | { version: number; hours?: string } | { failed: string; by_colleague?: true };
 
 /** A run that keeps a switch from beginning, as kiff/agents names it in the 409 (kiff/tafs#206). */
 export interface BlockingRun {
@@ -117,10 +117,11 @@ export interface AgentDefinition {
   instructions: string;
   /**
    * A line saying an AI agent wrote it, put by kiff/agents at the top of each call of `in`'s tools,
-   * in the first of their free-text fields the call carries, whatever the model wrote (kiff/agents#352),
+   * in each of their free-text fields the call carries words in, whatever the model wrote (kiff/agents#352), in one of
+   * `fallback` (a mail's subject) only when it carries none of those,
    * and in the message's language when `lines` has it (kiff/agents#363).
    */
-  disclose?: { line: string; lines?: Record<string, string>; in: Array<{ tool: string; fields: string[] }> };
+  disclose?: { line: string; lines?: Record<string, string>; in: Array<{ tool: string; fields: string[]; fallback?: string[] }> };
   model: string;
   price: Price;
   max_tokens: number;
@@ -252,6 +253,12 @@ export interface Fired {
   grant?: string;
   site?: string;
 }
+
+/** An account's paused runs, newest first, and whether that's all of them: what isn't in a list that isn't whole may still wait. */
+export interface PausedRuns { runs: Run[]; whole: boolean }
+
+/** The most pages of the paused list one read takes. Past them the older runs are left out, and the answer says so. */
+const PAUSED_PAGES = 20;
 
 export interface Run {
   id: string;
@@ -385,9 +392,23 @@ export interface CardRevision {
 /** A switch to version n under way (kiff/agents#137): nothing of the agent runs until it ends. */
 export interface Switching {
   n: number;
-  /** The KIFF draft the switch waits for. */
+  /** The KIFF draft the switch waits for; on a plain one, only the one the version was made with. */
   draft?: string;
+  /** Nothing has to be confirmed first, so it waits for nobody and ends by itself when left halfway. */
+  plain?: boolean;
   at: string;
+  /** Why it hasn't ended, in the reader's words: tafs cloud's, on the read of the versions. */
+  words?: string;
+}
+
+/** The KIFF draft a switch still waits for, if any. */
+export const waitsForDraft = (sw: Switching): string | undefined => (sw.plain ? undefined : sw.draft);
+
+/** A switch as the apps are served it: each takes `draft` for a Card to confirm, so it's there only while one waits. */
+export function servedSwitch(sw: Switching): Switching {
+  const { draft: _made, ...rest } = sw;
+  const waits = waitsForDraft(sw);
+  return waits ? { ...rest, draft: waits } : rest;
 }
 
 /**
@@ -401,6 +422,11 @@ export interface AgentsHalt {
   own: boolean;
   tenant: boolean;
   halted_at?: string;
+  /** When the agent's own halt and the account's were each last pressed: what a resume's hour is held against. */
+  own_last_halted_at?: string;
+  tenant_last_halted_at?: string;
+  /** On a resume: whether that call ended the halt it names. */
+  lifted?: boolean;
   stopped?: number;
   unstopped?: number;
 }
@@ -434,6 +460,13 @@ export interface Session {
   archived?: boolean;
   /** Held to what it was opened with (RunAt.only): a watch request's conversation, never one of the phone's chats. */
   only?: { skills?: boolean; tools?: string[] };
+}
+
+/** What claiming a draft's key answers. `connect` and `connections` are there only where its apps were to be connected: "answered" says what became of each. */
+export interface TafDraftClaim {
+  agent_id: string; waits_for_start?: boolean;
+  connect?: "answered" | "none" | "refused" | "unread";
+  connections?: Array<{ grant: string; app: string; status: "connected" | "changed" | "failed" }>;
 }
 
 /** Who asks for a run: a member of the account, by their KIFF subject, a door's sender, or an agent asking on its own. */
@@ -532,6 +565,12 @@ export interface PayView {
    * page's words); absent for none. payViewOf keeps it only on a refused pay and only from the list.
    */
   ended?: string;
+  /**
+   * What was paid, beside a captured pay (KIFF's word, passed on whole or not at all by kiff/agents): the amount in the
+   * currency's smallest unit, its decimals, the currency and the shop's name as its order was drawn. payViewOf keeps it
+   * only beside `money: "captured"`; paidLine says it, in the chat alone.
+   */
+  paid?: { amount: number; scale: number; currency: string; shop: string };
 }
 
 /** What a dedup key named in kiff/agents (runByKey). */
@@ -666,8 +705,8 @@ export interface Schedule {
   tenant?: string;
   id: string;
   agent: string;
-  /** Five-field cron, read in time_zone (IANA; empty is UTC). */
-  cron: string;
+  /** Five-field cron, read in time_zone (IANA; empty is UTC). A schedule for one date has none, and kiff/agents leaves the field out. */
+  cron?: string;
   time_zone?: string;
   input: string;
   enabled: boolean;
@@ -991,11 +1030,20 @@ export class Agents {
 
   /**
    * The account's PAUSED runs across its agents, newest first, from kiff/agents' per-tenant paused list (GET
-   * /runs/paused): one read for a whole account. `tool` keeps the runs waiting on a call of that tool.
+   * /runs/paused), read to its end: one read for nearly every account, and one more while an answer says `next`. `tool`
+   * keeps the runs waiting on a call of that tool. A read that fails fails the whole list, never a part of it.
    */
-  async pausedRuns(tenant: string, tool?: string, limit = 100): Promise<Run[]> {
-    const out = await this.call<{ runs: Run[] }>("GET", tenant, ["runs", "paused"], undefined, { limit: String(limit), ...(tool ? { tool } : {}), ...AS_SERVICE });
-    return out.runs;
+  async pausedRuns(tenant: string, tool?: string): Promise<PausedRuns> {
+    const runs: Run[] = [];
+    let after: string | undefined;
+    for (let page = 0; page < PAUSED_PAGES; page++) {
+      const out: { runs: Run[]; next?: string } = await this.call("GET", tenant, ["runs", "paused"], undefined, { limit: "100", ...(tool ? { tool } : {}), ...(after ? { after } : {}), ...AS_SERVICE });
+      runs.push(...out.runs);
+      if (!out.next) return { runs, whole: true };
+      after = out.next;
+    }
+    console.warn(JSON.stringify({ event: "paused_runs_cut", tenant, read: runs.length }));
+    return { runs, whole: false };
   }
 
   /**
@@ -1093,8 +1141,10 @@ export class Agents {
   /**
    * Answers a `result` card in tafs cloud's own name (`answered_by`), never the
    * person's: what came of handing the owner over to the taf, `{taf_id}`,
-   * `{version}` or `{failed}`. Only a result takes it, and only tafs cloud sends it;
-   * a person's answer never carries it. The run goes on in the background.
+   * `{version}` or `{failed}`. A result takes it, and so does an approval that holds
+   * its taf whole, whose yes made it: there `by_colleague` says that somebody other
+   * than the run's own person gave that yes. Only tafs cloud sends it; a person's
+   * answer never carries it. The run goes on in the background.
    */
   answerResult(tenant: string, agent: string, run: string, card: string, outcome: ResultOutcome): Promise<Run> {
     return this.call("POST", tenant, ["agents", agent, "runs", run, "cards", card, "answer"], { answer: outcome, answered_by: ANSWERED_BY, background: true });
@@ -1154,9 +1204,12 @@ export class Agents {
    * under keyRef, where the taf's definition will name it. The key never comes here.
    * The same keyRef again answers the same; another is 409. `waits_for_start` is the mark the person signed on the
    * draft (kiff/cloud): the taf is made, and does no real work until their Start. A kiff/agents from before it says none.
+   *
+   * With `connect`, the apps that the draft's one approval names are connected too, by the key just claimed, and the answer says
+   * what became of each. The claim stands whatever came of them: sent again under the same key, it asks for them again.
    */
-  claimTafDraft(tenant: string, draftID: string, keyRef: string): Promise<{ agent_id: string; waits_for_start?: boolean }> {
-    return this.call("POST", tenant, ["drafts", draftID, "claim"], { key_ref: keyRef });
+  claimTafDraft(tenant: string, draftID: string, keyRef: string, connect?: boolean): Promise<TafDraftClaim> {
+    return this.call("POST", tenant, ["drafts", draftID, "claim"], { key_ref: keyRef, ...(connect ? { connect: true } : {}) });
   }
 
   /**
@@ -1228,9 +1281,12 @@ export class Agents {
     return this.call("POST", tenant, agent ? ["agents", agent, "halt"] : ["halt"]);
   }
 
-  /** Ends the agent's halt, or the account's; what came before it still never runs. */
-  resume(tenant: string, agent?: string): Promise<AgentsHalt> {
-    return this.call("POST", tenant, agent ? ["agents", agent, "resume"] : ["resume"]);
+  /**
+   * Ends the agent's halt, or the account's; what came before it still never runs. With `before`, only one last pressed
+   * earlier than that hour, checked as it's lifted: a halt pressed since stands.
+   */
+  resume(tenant: string, agent?: string, before?: string): Promise<AgentsHalt> {
+    return this.call("POST", tenant, agent ? ["agents", agent, "resume"] : ["resume"], before ? { before } : undefined);
   }
 
   /** The agent's halt over its account's, or the account's own. */

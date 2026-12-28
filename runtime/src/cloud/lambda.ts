@@ -1,3 +1,4 @@
+import { frontDoorKeys, type FrontDoor } from "./front-door.js";
 import { connectLines, connectLinesConfig } from "./doors/connect.js";
 import { chatHandlingAccess } from "./handling.js";
 import { chatLinesAccess } from "./chatlines.js";
@@ -25,7 +26,7 @@ import { KIFF_API } from "./kiff.js";
 import { planqueURL } from "./setupdef.js";
 import { forwardAlert, forwardHand, handsAddress, type ReadyRun } from "./forward.js";
 import { type AccountData, type Accounts, dataExportDeps, type Archived, type Claims, type Deps, handle, handleStream, sweepConsent, type HTTPEvent, type HTTPResult, type Keys, type Names, type Removals, type Slots, type Taf, type Tafs, skillStores } from "./handler.js";
-import { runUpgrade, type UpgradeAsked, type UpgradeOutcome } from "./upgrade.js";
+import { runUpgrade, type UpgradeAsked, type UpgradePass } from "./upgrade.js";
 import { routing, silencing, type Device, type PushStore } from "./push.js";
 import { appendKeptPut, appendKeptUpdate, appendKeptWrites, type CoachStore, extendUpdate } from "./coach.js";
 import { type DoorsConfig, type DoorsDeps, loadedDoors } from "./doors/doors.js";
@@ -38,6 +39,10 @@ import { type JsonWebKey, type VoiceConfig, type VoiceDeps, voiceAccess } from "
 import { eventLog } from "./events.js";
 import type { ReportsDeps } from "./reports.js";
 import { errorKind } from "./logsafe.js";
+import { loadReaders } from "./words/told.js";
+
+// Before the first call is taken: nobody's message waits for the language libraries (words/told.ts).
+await loadReaders();
 
 /**
  * kiff/agents, where every taf runs: its API (AWS_IAM function URL, signed
@@ -78,6 +83,19 @@ const ownKeys = appSecret(
 const sealedClaimSecret = process.env.SEALED_CLAIM_SECRET_ID
   ? sealedClaimKey(async () => (await new SecretsManagerClient({ region: process.env.SEALED_CLAIM_SECRET_REGION || AGENTS_REGION })
     .send(new GetSecretValueCommand({ SecretId: process.env.SEALED_CLAIM_SECRET_ID }))).SecretString?.trim() || undefined)
+  : undefined;
+
+/**
+ * What tells a call that came through CloudFront from one that came past it (front-door.ts): the front door's key, in its own
+ * secret, FRONT_DOOR_SECRET_ID (FRONT_DOOR_SECRET_REGION for another region). Unset: nothing is asked. TAFS_FRONT_DOOR_ONLY
+ * "on" has a person's routes refuse what came past it; until then it's counted.
+ */
+const frontDoor: FrontDoor | undefined = process.env.FRONT_DOOR_SECRET_ID
+  ? {
+    keys: frontDoorKeys(async () => (await new SecretsManagerClient({ region: process.env.FRONT_DOOR_SECRET_REGION || AGENTS_REGION })
+      .send(new GetSecretValueCommand({ SecretId: process.env.FRONT_DOOR_SECRET_ID }))).SecretString),
+    only: process.env.TAFS_FRONT_DOOR_ONLY === "on",
+  }
   : undefined;
 
 /**
@@ -861,6 +879,19 @@ const deletionHalts: DeletionHalts = {
       if (!(err instanceof ConditionalCheckFailedException)) throw err;
     }
   },
+  async resumed(tenant) {
+    const h = await deletionHalts.get(tenant);
+    if (!h?.was_halted) return;
+    try {
+      // Only over the record as read: one that a restore took away, or a later deletion's, stays as it is.
+      await dynamo.send(new PutItemCommand({
+        TableName: TABLE, Item: { ...deletionHaltKey(tenant), halt: { S: JSON.stringify({ ...h, was_halted: false }) } },
+        ConditionExpression: "halt = :was", ExpressionAttributeValues: { ":was": { S: JSON.stringify(h) } },
+      }));
+    } catch (err) {
+      if (!(err instanceof ConditionalCheckFailedException)) throw err;
+    }
+  },
   async remove(tenant) {
     await dynamo.send(new DeleteItemCommand({ TableName: TABLE, Key: deletionHaltKey(tenant) }));
   },
@@ -879,7 +910,7 @@ function deps(): Deps {
   // The control transport KIFF's gateway sends (ownKeys part `control_transport`): required on POST /v1/mcp and
   // /v1/doors/mcp once the part holds one; read once, again after a failed read.
   const controlTransport = ownKeys.configured("control_transport") ? async () => (await ownKeys.text("control_transport"))?.trim() || undefined : undefined;
-  return { ...(controlTransport ? { controlTransport } : {}), agents: agents(), aiConsent: true, offerUnused: true, haltAccounts: haltAccountsFrom(process.env), keys, accounts, tafs, forward, ...(forwardHandTo ? { forwardHand: forwardHandTo } : {}), names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, ...(sealedClaimSecret ? { sealedClaim: { key: sealedClaimSecret, open: hpkeOpen } } : {}), events, reports, planqueBase: planqueURL(), planquePicturesKeys, planqueProductsKey, ...(doors ? { doors } : {}), voice, chatHandling: chatHandlingAccess(process.env), chatLines: chatLinesAccess(process.env), dataExport: { invoke: invokeDataExport }, ...(publicURL ? { publicURL } : {}) };
+  return { ...(controlTransport ? { controlTransport } : {}), ...(frontDoor ? { frontDoor } : {}), agents: agents(), aiConsent: true, offerUnused: true, haltAccounts: haltAccountsFrom(process.env), keys, accounts, tafs, forward, ...(forwardHandTo ? { forwardHand: forwardHandTo } : {}), names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, ...(sealedClaimSecret ? { sealedClaim: { key: sealedClaimSecret, open: hpkeOpen } } : {}), events, reports, planqueBase: planqueURL(), planquePicturesKeys, planqueProductsKey, ...(doors ? { doors } : {}), voice, chatHandling: chatHandlingAccess(process.env), chatLines: chatLinesAccess(process.env), dataExport: { invoke: invokeDataExport }, ...(publicURL ? { publicURL } : {}) };
 }
 
 /**
@@ -923,7 +954,7 @@ const invokeDataExport = (payload: DataExportPayload) => invokeSelf({
   fn: need("AWS_LAMBDA_FUNCTION_NAME"), region: process.env.AWS_REGION ?? AGENTS_REGION, credentials: envCredentials,
 }, payload);
 
-export async function handler(event: HTTPEvent | UpgradeEvent | SweepEvent | DataExportPayload): Promise<{ done: true } | { refused: string } | { failed: string } | HTTPResult | { upgraded: UpgradeOutcome[] } | { swept: unknown[]; handovers?: unknown[]; replies?: unknown[]; deliveries?: unknown[]; failing?: unknown[]; health?: unknown[]; held?: unknown[]; late?: unknown[]; your_steps?: unknown[]; consent?: unknown[]; stale_coach?: unknown[]; mission_log?: number; briefs?: unknown[] }> {
+export async function handler(event: HTTPEvent | UpgradeEvent | SweepEvent | DataExportPayload, context: { getRemainingTimeInMillis(): number }): Promise<{ done: true } | { refused: string } | { failed: string } | HTTPResult | UpgradePass | { swept: unknown[]; handovers?: unknown[]; replies?: unknown[]; deliveries?: unknown[]; failing?: unknown[]; health?: unknown[]; held?: unknown[]; late?: unknown[]; your_steps?: unknown[]; consent?: unknown[]; stale_coach?: unknown[]; mission_log?: number; briefs?: unknown[] }> {
   // Checked first, and only ever from Lambda's own invoke: an event from the function URL has requestContext and is refused.
   if (isDataExportJob(event)) {
     const job = dataExportDeps(deps());
@@ -938,7 +969,7 @@ export async function handler(event: HTTPEvent | UpgradeEvent | SweepEvent | Dat
     const { deletions, ...rest } = await tick(deps(), sweepsFor(event.sweep, SWEEPS));
     return { swept: (deletions ?? []) as unknown[], ...rest };
   }
-  if (isUpgrade(event)) return { upgraded: await runUpgrade(event.upgrade, deps, skillStores) };
+  if (isUpgrade(event)) return runUpgrade(event.upgrade, deps, skillStores, () => context.getRemainingTimeInMillis());
   return withCommit(await handle(event, deps()));
 }
 

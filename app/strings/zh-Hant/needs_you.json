@@ -45,6 +45,7 @@
   "needs_you.extra_room": "增加額度",
   "needs_you.extra_room_with": "用{biometry}增加額度",
   "needs_you.get_alert_when_call_waits": "當有呼叫等待您回覆時收到通知，即使 tafs 已關閉。",
+  "needs_you.held_unnamed": "這次已保留的呼叫所屬的 taf 尚未在此顯示名稱，因此無法核准。您仍可拒絕。",
   "needs_you.held_unread": {
     "other": "無法在此顯示的已保留呼叫：{count} 次。已保留的內容未經您核准不會執行。"
   },

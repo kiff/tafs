@@ -49,6 +49,13 @@ class AscStatusTest < Minitest::Test
     assert_includes report(routes(rejected: true)), "Apple has asked for something: yes"
   end
 
+  def test_the_board_reads_apples_newer_field_too
+    r = routes(rejected: true)
+    r["/v1/apps/SECRET-APP-ID/appStoreVersions?limit=30"][1]["data"].each { |v| v["attributes"]["appVersionState"] = v["attributes"].delete("appStoreState") }
+    assert_includes report(r), "iPhone and iPad 1.0: REJECTED (build 170)\n"
+    assert_includes report(r), "Apple has asked for something: yes"
+  end
+
   def test_a_build_number_of_another_shape_is_not_printed
     r = routes
     r["/v1/appStoreVersions/SECRET-V-IOS/build"] = [200, { "data" => { "attributes" => { "version" => "170 SECRET" } } }]
@@ -104,9 +111,64 @@ class AscStatusTest < Minitest::Test
     ] }]
     calls = []
     out = AscStatus.store(api(r, calls))
-    assert_equal({ "iphone" => { "live" => true, "version" => "1.3" }, "mac" => { "live" => false } }, out)
+    assert_equal({ "iphone" => { "live" => true, "version" => "1.3", "next" => { "version" => "1.3.1", "state" => "in_review" } },
+                   "mac" => { "live" => false, "next" => { "version" => "1.0", "state" => "in_review" } } }, out)
     refute_includes JSON.generate(out), "SECRET"
     assert(calls.all? { |m, _| m == "get" })
+  end
+
+  # The newest version, with one on sale before it: what each of Apple's states says of it.
+  def next_of(state, version: "1.3.5")
+    r = routes
+    r["/v1/apps/SECRET-APP-ID/appStoreVersions?limit=30"] = [200, { "data" => [
+      { "attributes" => { "platform" => "IOS", "versionString" => version, "appStoreState" => state, "createdDate" => "2026-12-18T10:00:00Z" } },
+      { "attributes" => { "platform" => "IOS", "versionString" => "1.3.1", "appStoreState" => "READY_FOR_SALE", "createdDate" => "2026-12-12T10:00:00Z" } },
+    ] }]
+    AscStatus.store(api(r))["iphone"]["next"]
+  end
+
+  def test_store_says_what_the_next_version_waits_for
+    { "WAITING_FOR_REVIEW" => "in_review", "IN_REVIEW" => "in_review", "PENDING_DEVELOPER_RELEASE" => "approved",
+      "REJECTED" => "refused", "METADATA_REJECTED" => "refused", "INVALID_BINARY" => "refused",
+      "A_STATE_OF_TOMORROW" => "unknown", nil => "unknown" }.each do |state, said|
+      assert_equal({ "version" => "1.3.5", "state" => said }, next_of(state), state.inspect)
+    end
+  end
+
+  def test_store_says_nothing_of_a_next_version_that_waits_for_nobody
+    AscStatus::IDLE.each { |state| assert_nil next_of(state), state }
+  end
+
+  # Apple's newer field alone, with every name its documentation lists.
+  def test_a_version_is_read_by_apples_newer_field_too
+    r = routes
+    { "ACCEPTED" => "unknown", "DEVELOPER_REJECTED" => nil, "IN_REVIEW" => "in_review", "INVALID_BINARY" => "refused",
+      "METADATA_REJECTED" => "refused", "PENDING_APPLE_RELEASE" => nil, "PENDING_DEVELOPER_RELEASE" => "approved",
+      "PREPARE_FOR_SUBMISSION" => nil, "PROCESSING_FOR_DISTRIBUTION" => nil, "READY_FOR_REVIEW" => nil,
+      "REJECTED" => "refused", "REPLACED_WITH_NEW_VERSION" => nil, "WAITING_FOR_EXPORT_COMPLIANCE" => "in_review",
+      "WAITING_FOR_REVIEW" => "in_review" }.each do |state, said|
+      r["/v1/apps/SECRET-APP-ID/appStoreVersions?limit=30"] = [200, { "data" => [
+        { "attributes" => { "platform" => "IOS", "versionString" => "1.3.5", "appVersionState" => state, "createdDate" => "2026-12-18T10:00:00Z" } },
+        { "attributes" => { "platform" => "IOS", "versionString" => "1.3.1", "appVersionState" => "READY_FOR_DISTRIBUTION", "createdDate" => "2026-12-12T10:00:00Z" } },
+      ] }]
+      want = { "live" => true, "version" => "1.3.1" }
+      want["next"] = { "version" => "1.3.5", "state" => said } if said
+      assert_equal want, AscStatus.store(api(r))["iphone"], state
+    end
+  end
+
+  # The newer field can't say that a version was removed from sale, so the older one is believed while it's there.
+  def test_a_version_removed_from_sale_isnt_said_to_be_on_sale
+    r = routes
+    r["/v1/apps/SECRET-APP-ID/appStoreVersions?limit=30"] = [200, { "data" => [
+      { "attributes" => { "platform" => "IOS", "versionString" => "1.3.1", "appStoreState" => "DEVELOPER_REMOVED_FROM_SALE",
+                          "appVersionState" => "READY_FOR_DISTRIBUTION", "createdDate" => "2026-12-12T10:00:00Z" } },
+    ] }]
+    assert_equal({ "live" => false }, AscStatus.store(api(r))["iphone"])
+  end
+
+  def test_store_refuses_a_next_version_that_isnt_a_plain_string
+    assert_raises(AscStatus::Failure) { next_of("IN_REVIEW", version: "<b>1</b>") }
   end
 
   def test_store_refuses_a_version_string_that_isnt_one

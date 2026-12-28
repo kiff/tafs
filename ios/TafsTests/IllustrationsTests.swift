@@ -62,6 +62,6 @@ final class IllustrationsTests: XCTestCase {
         XCTAssertEqual(coach.components(separatedBy: "if sizeClass == .regular { Illustration.coachStarting").count - 1, 3,
                        "each of Coach's starts (before tafs cloud's words, with them, and the Card step), at a regular width only")
         XCTAssertTrue(coach.contains("if model.tafs.count <= 1 { Illustration.coachFirst }"))
-        XCTAssertTrue(try source("Views/HaltScreen.swift").contains("if tafID == nil, h.state == .halted {"))
+        XCTAssertTrue(try source("Views/HaltScreen.swift").contains("if tafID == nil, h?.state == .halted {"))
     }
 }

@@ -46,6 +46,7 @@
   "needs_you.extra_room": "Goşmaça ýer",
   "needs_you.extra_room_with": "{biometry} bilen goşmaça ýer",
   "needs_you.get_alert_when_call_waits": "Çagyryş jogabyňyza garaşanda, tafs ýapyk wagty hem duýduryş alyň.",
+  "needs_you.held_unnamed": "Bu saklanan çagyryşyň taf-y bu ýerde entek ady bilen görkezilmeýär, şonuň üçin ony tassyklap bolmaýar. Ony henizem ret edip bilersiňiz.",
   "needs_you.held_unread": {
     "one": "Bu ýerde görkezip bolmaýan saklanan çagyryşlar: {count}. Saklanan hiç zat siziň tassyklamaňyz bolmasa dowam etmeýär.",
     "other": "Bu ýerde görkezip bolmaýan saklanan çagyryşlar: {count}. Saklanan hiç zat siziň tassyklamaňyz bolmasa dowam etmeýär."

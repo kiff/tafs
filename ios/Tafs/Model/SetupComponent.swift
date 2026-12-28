@@ -53,6 +53,23 @@ struct SetupComponent: Decodable, Equatable {
         /// Several may be picked.
         var multi: Bool?
         var note: String?
+
+        init(id: String, text: String, options: [Choice], multi: Bool? = nil, note: String? = nil) {
+            (self.id, self.text, self.options, self.multi, self.note) = (id, text, options, multi, note)
+        }
+
+        enum CodingKeys: String, CodingKey { case id, text, options, multi, note }
+
+        // A question with no choice (what only its person can type) may come with `options` empty, null or left out: each
+        // is no choice, and its box stands open. Choices of another shape still fail, as before.
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            id = try c.decode(String.self, forKey: .id)
+            text = try c.decode(String.self, forKey: .text)
+            options = try c.decodeIfPresent([Choice].self, forKey: .options) ?? []
+            multi = try c.decodeIfPresent(Bool.self, forKey: .multi)
+            note = try c.decodeIfPresent(String.self, forKey: .note)
+        }
     }
 
     struct Taf: Decodable, Equatable {
@@ -309,7 +326,9 @@ struct SetupComponent: Decodable, Equatable {
     /// A card with no text of tafs cloud's is approved only over KIFF's lines. None, and no Approve.
     func noAppApprovable(draft: KIFFClient.AgentDraft?) -> NoAppWords? {
         guard let words = noAppWords, let draft, draft.id == self.draft, !draft.signed,
-              draft.version == words.draftVersion, Self.cardsRefusal(draft) == nil else { return nil }
+              draft.version == words.draftVersion, Self.cardsRefusal(draft) == nil,
+              // A job signed with it that KIFF's title can't carry here: nothing signed unread.
+              !draft.jobUnshown else { return nil }
         // No text: only Cards in KIFF's lines say what's approved. With no Card, the lines sign nothing.
         if words.text == nil && !Self.cardsInLines(draft) { return nil }
         // tafs cloud's text is said of a draft with no Card: beside Cards it isn't so, and nothing is approved over it.

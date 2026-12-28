@@ -3,6 +3,7 @@
   "halt.all_now": "Apturēt visus tūlīt",
   "halt.explain.halted": "Apturēts. Turpinot sākas tikai jauns darbs.",
   "halt.explain.halted_since": "Kopš {time}. Turpinot sākas tikai jauns darbs.",
+  "halt.explain.halted_since_day": "Kopš {date} {time}. Turpinot sākas tikai jauns darbs.",
   "halt.explain.halting": "Nekas jauns nesākas. “Apturēts” parādās, kad to apstiprina gan KIFF, gan savienojums.",
   "halt.explain.running_all": "Apturēšana aptur tavus taf, līdz tu tos turpini. Jau nosūtīts izsaukums var tomēr pienākt.",
   "halt.explain.running_one": "Apturēšana to aptur, līdz tu to turpini. Jau nosūtīts izsaukums var tomēr pienākt.",

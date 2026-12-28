@@ -62,7 +62,7 @@ class SwitchErrorTest {
 
   private val actions = VersionActions(
     load = {}, prepare = { _, _, _, _ -> null }, card = { _, _ -> null }, use = { _, _, _ -> false }, cancel = {},
-    loadTrial = {}, trialCard = { _, _ -> null }, startTrying = { _, _, _ -> null }, installTrial = { false }, goBack = { false },
+    loadTrial = {}, trialCard = { _, _ -> null }, startTrying = { _, _, _ -> null }, installTrial = { _, _ -> false }, goBack = { false },
   )
 
   /** A version live whose check didn't move: tafs cloud's words and its button, which asks the model to move only the check. */
@@ -71,7 +71,7 @@ class SwitchErrorTest {
     val asked = mutableListOf<String>()
     val moving = VersionActions(
       load = {}, prepare = { _, _, _, _ -> null }, card = { _, _ -> null }, use = { _, _, _ -> false }, cancel = {},
-      loadTrial = {}, trialCard = { _, _ -> null }, startTrying = { _, _, _ -> null }, installTrial = { false }, goBack = { false },
+      loadTrial = {}, trialCard = { _, _ -> null }, startTrying = { _, _, _ -> null }, installTrial = { _, _ -> false }, goBack = { false },
       moveCheck = { asked += it; true },
     )
     val versions = (1..2).map { Version(n = it, created = Instant.parse("2026-11-2${it}T09:00:00Z")) }

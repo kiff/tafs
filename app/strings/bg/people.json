@@ -28,6 +28,7 @@
   "people.group_uses": "{taf} · използва го {group}: {people}.",
   "people.groups": "Групи",
   "people.last_ran": "Последно изпълнение в {time}",
+  "people.last_ran_day": "Последно изпълнение на {date} в {time}",
   "people.make_manager": "Задаване като мениджър",
   "people.make_member": "Задаване като член",
   "people.make_role_manager": "Задаване на {who} като мениджър на {group}",

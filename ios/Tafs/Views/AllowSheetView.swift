@@ -48,8 +48,9 @@ struct AllowSheetView: View {
             }
             .accessibilityElement(children: .combine)
         }
-        // KIFF's own lines for each Card that changes, as it keeps them: what's signed.
+        // KIFF's own lines for each Card that changes, as it keeps them: what's signed, under the job where one is signed too.
         if let draft = open.draft {
+            DraftJobLine(draft: draft)
             let lines = zip(draft.cards ?? [], draft.cardLines).filter { !$0.0.isUnchanged }.flatMap { $0.1 }
             ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                 Text(line).scaledFont(13, relativeTo: .footnote).foregroundColor(Theme.dim).fixedSize(horizontal: false, vertical: true)
@@ -87,7 +88,8 @@ struct AllowSheetView: View {
                         Task { await model.confirmAllow() }
                     }
                     .buttonStyle(PrimaryButtonStyle())
-                    .disabled(open.busy)
+                    // A job signed with the draft that can't be drawn: nothing signed unread (`DraftJobLine` says why).
+                    .disabled(open.busy || (open.draft?.jobUnshown ?? false))
                     .accessibilityIdentifier("allow.confirm")
                 }
             }

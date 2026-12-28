@@ -1,0 +1,327 @@
+{
+  "about": "GET /v1/tafs/{id}/knob, a taf's dial: what wakes it, with one follow-up it set itself. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "does": {
+      "label": "Refund",
+      "line": "Ask Coach to describe this taf's job"
+    },
+    "wakes": [
+      {
+        "id": "trg_schedule",
+        "kind": "schedule",
+        "label": "Every 30 min",
+        "words": "Every 30 minutes, next Fri 16 Oct 12:30",
+        "on": true,
+        "state": "Every 30 min",
+        "trigger": {
+          "kind": "schedule",
+          "form": "every",
+          "every_minutes": 30
+        },
+        "size": {
+          "label": "How often",
+          "index": 1,
+          "choices": [
+            {
+              "label": "Every 15 minutes",
+              "setting": {
+                "wakes": [
+                  {
+                    "kind": "schedule",
+                    "form": "every",
+                    "every_minutes": 15
+                  }
+                ],
+                "busy": "skip",
+                "results": [
+                  "door_reply"
+                ]
+              }
+            },
+            {
+              "label": "Every 30 minutes",
+              "setting": {
+                "wakes": [
+                  {
+                    "kind": "schedule",
+                    "form": "every",
+                    "every_minutes": 30
+                  }
+                ],
+                "busy": "skip",
+                "results": [
+                  "door_reply"
+                ]
+              }
+            },
+            {
+              "label": "Every hour",
+              "setting": {
+                "wakes": [
+                  {
+                    "kind": "schedule",
+                    "form": "every",
+                    "every_minutes": 60
+                  }
+                ],
+                "busy": "skip",
+                "results": [
+                  "door_reply"
+                ]
+              }
+            },
+            {
+              "label": "Every 2 hours",
+              "setting": {
+                "wakes": [
+                  {
+                    "kind": "schedule",
+                    "form": "every",
+                    "every_minutes": 120
+                  }
+                ],
+                "busy": "skip",
+                "results": [
+                  "door_reply"
+                ]
+              }
+            },
+            {
+              "label": "Every 4 hours",
+              "setting": {
+                "wakes": [
+                  {
+                    "kind": "schedule",
+                    "form": "every",
+                    "every_minutes": 240
+                  }
+                ],
+                "busy": "skip",
+                "results": [
+                  "door_reply"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "trg_fu-1",
+        "kind": "follow_up",
+        "follow_up": "fu-1",
+        "expires": "2099-01-01T09:00:00Z",
+        "label": "Follow-up",
+        "on": true,
+        "state": "Thu, 1 Jan 2099 09:00",
+        "words": "Checks again Thu, 1 Jan 2099 09:00: Check it again",
+        "tap": "Tap to remove this follow-up",
+        "ok": "remove_follow_up"
+      },
+      {
+        "id": "run_now",
+        "kind": "run_now",
+        "label": "Run now",
+        "words": "Runs it once, now",
+        "on": true,
+        "state": "Now",
+        "tap": "Tap to run once",
+        "ok": "run"
+      }
+    ],
+    "when": [
+      {
+        "id": "when_missed",
+        "kind": "missed",
+        "label": "If missed",
+        "words": "A run missed by under an hour runs once; later, it's skipped",
+        "on": true,
+        "state": "Once"
+      },
+      {
+        "id": "when_busy",
+        "kind": "busy",
+        "label": "If busy",
+        "words": "Skips a run while it's working",
+        "on": true,
+        "state": "Skip",
+        "tap": "Turn to run the latest once it's free"
+      }
+    ],
+    "results": [
+      {
+        "id": "res_door_reply",
+        "place": "door_reply",
+        "label": "Sender",
+        "words": "Its results are in its chat in tafs.",
+        "on": true,
+        "state": "On"
+      },
+      {
+        "id": "res_app",
+        "place": "app",
+        "label": "You",
+        "words": "Shows each result in the app",
+        "on": false,
+        "state": "Off",
+        "tap": "Turn on: shows each result in the app",
+        "size": {
+          "label": "On or off",
+          "index": 0,
+          "choices": [
+            {
+              "label": "Off",
+              "setting": {
+                "wakes": [
+                  {
+                    "kind": "schedule",
+                    "form": "every",
+                    "every_minutes": 30
+                  }
+                ],
+                "busy": "skip",
+                "results": [
+                  "door_reply"
+                ]
+              }
+            },
+            {
+              "label": "On",
+              "setting": {
+                "wakes": [
+                  {
+                    "kind": "schedule",
+                    "form": "every",
+                    "every_minutes": 30
+                  }
+                ],
+                "busy": "skip",
+                "results": [
+                  "door_reply",
+                  "app"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "res_owner_email",
+        "place": "owner_email",
+        "label": "Email",
+        "words": "Emails you each result",
+        "on": false,
+        "state": "Off",
+        "tap": "Turn on: emails you each result",
+        "size": {
+          "label": "On or off",
+          "index": 0,
+          "choices": [
+            {
+              "label": "Off",
+              "setting": {
+                "wakes": [
+                  {
+                    "kind": "schedule",
+                    "form": "every",
+                    "every_minutes": 30
+                  }
+                ],
+                "busy": "skip",
+                "results": [
+                  "door_reply"
+                ]
+              }
+            },
+            {
+              "label": "On",
+              "setting": {
+                "wakes": [
+                  {
+                    "kind": "schedule",
+                    "form": "every",
+                    "every_minutes": 30
+                  }
+                ],
+                "busy": "skip",
+                "results": [
+                  "door_reply",
+                  "owner_email"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "why": "Refund",
+    "rings": [
+      {
+        "key": "wakes",
+        "name": "When"
+      },
+      {
+        "key": "what",
+        "name": "What"
+      },
+      {
+        "key": "results",
+        "name": "Where"
+      }
+    ],
+    "what": [
+      {
+        "id": "what_ask",
+        "kind": "step",
+        "step": 1,
+        "label": "Ask Coach",
+        "words": "Ask Coach to set what it does",
+        "on": true,
+        "state": "Ask",
+        "tap": "Tap to ask Coach",
+        "ok": "coach"
+      }
+    ],
+    "rim": {
+      "done": 0,
+      "working": 0,
+      "retrying": 0,
+      "needs_you": 0,
+      "line": "0 done today"
+    },
+    "can_pause": true,
+    "pause_sheet": {
+      "title": "Pause every start",
+      "sections": [
+        {
+          "heading": "What it does",
+          "text": "Stops what starts Rae on its own: its schedule, follow-ups still to come and app events. Runs already going finish. Resume brings them back. An app's event that arrives meanwhile is let go, not kept for later."
+        },
+        {
+          "heading": "What it doesn't stop",
+          "text": "Mail to its door still starts it. To stop mail, close its door."
+        },
+        {
+          "heading": "When to use it",
+          "text": "When Rae starts when it shouldn't. To stop every taf at once, use Halt all."
+        }
+      ]
+    },
+    "connections": [],
+    "waits_on_owner": [],
+    "draft": null,
+    "setting": {
+      "wakes": [
+        {
+          "kind": "schedule",
+          "form": "every",
+          "every_minutes": 30
+        }
+      ],
+      "busy": "skip",
+      "results": [
+        "door_reply"
+      ]
+    },
+    "pending": null
+  }
+}

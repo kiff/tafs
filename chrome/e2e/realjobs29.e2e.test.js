@@ -1,7 +1,7 @@
 // Real jobs, batch 29: what a form sends beside what the person typed, and the forms the read can't say. A hidden
 // `_charset_` sends UTF-8, a range and a colour field send their own values, and a button's `formenctype` on a GET form
-// still sends a query. A button's `formtarget="_blank"` goes in the run's own tab. A form with its own `accept-charset` takes
-// no mark, so a step that names one is refused before the press. A page's `formdata` listener that adds an entry is held at
+// still sends a query. A button's `formtarget="_blank"` goes in the run's own tab. A form with its own `accept-charset` says
+// its site alone, so a step that says it sends a GET is refused before the press. A page's `formdata` listener that adds an entry is held at
 // the submit, and a required field left empty is refused as the page's own: nothing goes. Each checks the extension's own
 // half, whatever planque sent.
 import { test, before, after } from "node:test";
@@ -143,14 +143,14 @@ test("a button with formtarget=_blank goes in the run's own tab: no new tab open
   assert.equal(h.context.pages().length, tabs, "the submit opened another tab");
 });
 
-test("a form with its own accept-charset takes no mark, and a step that names one is refused before the press", { skip }, async () => {
+test("a form with its own accept-charset says its site alone, and a step that says it sends a GET is refused before the press", { skip }, async () => {
   const run = newRun("latin");
   asked.length = 0;
   let p = await open(run, "/latin");
   p = await fill(run, p, "Search the shop", "green tea");
   const b = the(p, "Search", "controls");
   assert.equal(b.submits, true);
-  assert.equal(b.form, undefined, "a form that sends in its own charset was marked");
+  assert.deepEqual(b.form, { host: new URL(h.sites.url("shop.test")).origin }, "its bytes can't be said, so its site alone is");
   const r = await act(run, p, { kind: "click", ref: b.ref, label: b.label, submits: true, form: { method: "get", action: h.sites.url("shop.test", "/find") } });
   assert.equal(r.ok, false, "a step naming a mark the read never gave was let go");
   assert.equal(r.error.code, "form_mismatch");

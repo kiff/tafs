@@ -25,6 +25,7 @@ import { Panels, joinFront } from "./panels.js";
 import { firstRunDue } from "./firstrun.js";
 import { askNoSaleOf, goOnAfterUseOf } from "./choices.js";
 import { keptSealKey } from "./seal.js";
+import { keptSendsKey } from "./sends.js";
 import { installTrace } from "./trace.js";
 
 // Every request from here to our own services carries a fresh trace, and no other carries one (trace.js).
@@ -106,7 +107,7 @@ const askNoSaleHere = askNoSaleOf({ pairing: () => kept.pairing, choices: async 
 // The sealed fill, behind this build's switch (config `sealedFill`, off): the runner gets the pairing's seal key, and the releases'
 // nonces kept in `chrome.storage.session` (never on disk), so a worker that starts again still refuses a replayed release.
 const sealNonces = new Nonces(Date.now, { get: async () => (await chrome.storage.session.get("sealNonces")).sealNonces, set: (sealNonces) => chrome.storage.session.set({ sealNonces }) });
-const runner = new Runner({ chrome, onChange: (runs) => publish({ runs }), paired: () => kept.pairing, doneStore, drawnStore, shots, looks, panel, onHandAnswer: (a) => handAnswers.add(a).then(() => sendHands(a.hand)).catch(() => {}), onRunState: (s) => runStates.add(s).then((added) => added && sendRunStates(s.run)).catch(() => {}), waitsOnPerson, askNoSale: askNoSaleHere, sealedFill: config().sealedFill, sealKey: () => kept.sealKey, sealNonces, goOnAfterUse: goOnHere });
+const runner = new Runner({ chrome, onChange: (runs) => publish({ runs }), paired: () => kept.pairing, doneStore, drawnStore, shots, looks, panel, onHandAnswer: (a) => handAnswers.add(a).then(() => sendHands(a.hand)).catch(() => {}), onRunState: (s) => runStates.add(s).then((added) => added && sendRunStates(s.run)).catch(() => {}), waitsOnPerson, askNoSale: askNoSaleHere, sealedFill: config().sealedFill, sealKey: () => kept.sealKey, sendsKey: () => kept.sendsKey, sealNonces, goOnAfterUse: goOnHere });
 // A session cookie set on a run's sites while the person uses its tab: they may have signed in, so a pause their use caused
 // waits for Resume (condition 4, docs/chrome.md "When you use its tab"). Only the cookie's name, site and flags are read, never its value.
 if (chrome.cookies && chrome.cookies.onChanged) chrome.cookies.onChanged.addListener((change) => runner.cookieChanged(change));
@@ -123,7 +124,7 @@ function publish(extra = {}) {
   chrome.action.setTitle({ title: actionTitle(live, (key, sub) => chrome.i18n.getMessage(key, sub)) }).catch(() => {});
 }
 
-const kept = { keys: null, pairing: null, sealKey: null };
+const kept = { keys: null, pairing: null, sealKey: null, sendsKey: null };
 
 async function load() {
   // The extension keeps no sign-in (docs/chrome.md, "What's kept"): what an earlier version saved is deleted on every start.
@@ -135,6 +136,7 @@ async function load() {
   // The encryption key a phone seals a fill to (docs/chrome.md, "Release v2 and the seal"): made once per pairing, kept with
   // it and wiped with it, and sent beside every hello under its own signature. Nothing opens with it while sealed fills are off.
   kept.sealKey = kept.keys && kept.pairing ? await keptSealKey(indexedStore, { signingKey: kept.keys.privateKey, chromeId: kept.pairing.chromeId }).catch(() => null) : null;
+  kept.sendsKey = kept.pairing ? await keptSendsKey(indexedStore).catch(() => null) : null;
 }
 
 async function manifestHash() {
@@ -154,6 +156,7 @@ async function wipe() {
   kept.keys = null;
   kept.pairing = null;
   kept.sealKey = null;
+  kept.sendsKey = null;
   publish();
 }
 

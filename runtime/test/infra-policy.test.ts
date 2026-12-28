@@ -116,7 +116,9 @@ describe("each role's boundary", () => {
 describe("the function's own policy (infra/aws.sh, tafs-cloud-access)", () => {
   it("assumes the phone door's claim role alone: one sts statement, one action, one role", () => {
     const script = readFileSync(new URL("../../infra/aws.sh", import.meta.url), "utf8");
-    const start = script.indexOf("--policy-name tafs-cloud-access");
+    const start = script.indexOf('\nLAMBDA_POLICY="{\n');
+    expect(start).toBeGreaterThan(0);
+    expect(script).toContain('--role-name "$LAMBDA_ROLE" --policy-name tafs-cloud-access --policy-document "$LAMBDA_POLICY"\n');
     const body = script.slice(start, script.indexOf('\n}"', start));
     const sts = body.split("\n").filter((l) => /sts:|\\"\*\\"/.test(l) && !l.includes("Principal"));
     expect(sts).toEqual(['    {\\"Effect\\": \\"Allow\\", \\"Action\\": \\"sts:AssumeRole\\", \\"Resource\\": \\"arn:aws:iam::$ACCOUNT:role/kiff-phone-claim\\"}']);
@@ -133,6 +135,11 @@ describe("the Infra workflow", () => {
     expect(workflow).toContain("role-to-assume: ${{ secrets.AWS_INFRA_ROLE }}");
     expect(workflow).toContain("infra/aws.sh live.zip");
     expect(workflow).not.toMatch(/npm (ci|run)/);
+  });
+  it("reads production's function by its own name out of infra/aws.sh, as a shell reads it", () => {
+    const line = workflow.split("\n").map((l) => l.trim()).find((l) => l.startsWith("fn=$("));
+    const said = execFileSync("bash", ["-euo", "pipefail", "-c", `${line}\nprintf %s "$fn"`], { cwd: new URL("../..", import.meta.url), encoding: "utf8" });
+    expect(said).toBe("tafs-cloud");
   });
   it("adds a function's permission only when it's missing, so a missing one is a person's run", () => {
     const script = readFileSync(new URL("../../infra/aws.sh", import.meta.url), "utf8");

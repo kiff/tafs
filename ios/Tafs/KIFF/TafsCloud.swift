@@ -491,6 +491,11 @@ final class TafsCloud {
         /// Apps whose sign-in ended, for a taf this person manages (`reconnects`, read with `can=reconnect`); absent from
         /// a tafs cloud before them, or with none.
         var reconnects: Reconnects? = nil
+        /// Questions that ran out, of the last week (`ran_out`, read with `can=ran_out`, docs/api.md): absent from a tafs cloud
+        /// before them, with none, or for somebody who answers no held calls.
+        var ranOut: RanOuts? = nil
+        /// tafs cloud couldn't read them (`ran_out_unread`): never the same as none.
+        var ranOutUnread: RanOutUnread? = nil
         /// How the apps move the mascot (`look.mascot_motion`), the same for every account: absent from a tafs cloud before
         /// it, and the app moves it `simple`.
         var look: Look? = nil
@@ -591,6 +596,8 @@ final class TafsCloud {
             case labelsWords = "labels_words"
             case signIns = "sign_ins"
             case reconnects
+            case ranOut = "ran_out"
+            case ranOutUnread = "ran_out_unread"
             case look
         }
     }
@@ -601,8 +608,9 @@ final class TafsCloud {
     }
 
     func home() async throws -> Home {
-        // `can=reconnect`: this app draws Needs you's reconnects, so tafs cloud lists and counts them.
-        try await send("GET", "/v1/home?can=reconnect")
+        // `can=reconnect`: this app draws Needs you's reconnects, so tafs cloud lists and counts them. `ran_out`: it draws the
+        // questions that ran out too. One `can`, its values by commas, as tafs cloud reads it.
+        try await send("GET", "/v1/home?can=reconnect,ran_out")
     }
 
     /// What happened in tafs itself (kiff/tafs#236, items 15 and 19): a halt or resume, a
@@ -1610,6 +1618,11 @@ final class TafsCloud {
 
         /// The run is over: what it didn't read, it never will.
         var over: Bool { ["COMPLETED", "ERROR", "CANCELLED"].contains(status) }
+
+        /// Something the owner wrote still waits on the run: one held to go next, or one unread while the run isn't over.
+        /// Its answer comes later, so the chat goes on reading (as Windows' `ChatFollow`): the app's own copy of the message
+        /// is gone by then (`SentMessages.merge`), so it can't be what keeps the chat read.
+        var waits: Bool { held != nil || !untaken.isEmpty && !over }
     }
 
     /// A taf's chat, with a call's turns (`?spoken_turns=1`): this app draws them (`SpokenTurn`).
@@ -1965,6 +1978,68 @@ final class TafsCloud {
         var headers = ["KIFF-Device-Signature": "t=\(signedAt),v1=\(signature)"]
         if let proof { headers["Planque-Device-Signature"] = proof }
         return try KIFFClient.decoder.decode(ApprovalDecision.self, from: try await sendData("POST", path, body: KIFFClient.RawJSON(data: payload), headers: headers))
+    }
+
+    /// Version n's Card made ready for its yes, before it's drawn (`POST /v1/tafs/{id}/versions/{n}/ready`, docs/api.md):
+    /// `together` when one signature takes the switch and this draft at this version.
+    struct VersionReady: Decodable, Equatable {
+        let together: Bool
+        let draft: String?
+        let version: String?
+    }
+
+    /// What a no to a version answers (`POST /v1/tafs/{id}/versions/{n}/decline`, contracts/version-declined.json): the versions
+    /// it ended, newest first, and tafs cloud's word for it.
+    struct VersionDeclined: Decodable, Equatable {
+        let declined: [Int]
+        let words: String?
+    }
+
+    /// Decline on a change's card: version n ends, with every older one that still waits with it; asked again, it answers the
+    /// same. Nothing is signed: a no takes nothing a yes would.
+    func declineVersion(_ id: String, version n: Int) async throws -> VersionDeclined {
+        try await send("POST", "/v1/tafs/\(escaped(id))/versions/\(n)/decline", body: [String: String](), headers: [:])
+    }
+
+    func versionReady(_ id: String, version n: Int) async throws -> VersionReady {
+        try await send("POST", "/v1/tafs/\(escaped(id))/versions/\(n)/ready", body: [String: String](), headers: [:])
+    }
+
+    /// The draft path as tafs cloud writes it for the confirm (`encodeURIComponent`): a hash over another spelling would
+    /// refuse the yes.
+    nonisolated static func confirmPath(_ draft: String) -> String {
+        // encodeURIComponent's own: ASCII letters and digits, and these nine marks.
+        var kept = CharacterSet(charactersIn: Unicode.Scalar(65)...Unicode.Scalar(90))
+        kept.insert(charactersIn: Unicode.Scalar(97)...Unicode.Scalar(122))
+        kept.insert(charactersIn: Unicode.Scalar(48)...Unicode.Scalar(57))
+        kept.insert(charactersIn: "-_.!~*'()")
+        return "/v1/me/agent-drafts/\(draft.addingPercentEncoding(withAllowedCharacters: kept) ?? draft)/confirm"
+    }
+
+    /// KIFF's confirm of the draft at `version`, to the byte as tafs cloud writes it (`confirmBody`): it counts only after the
+    /// switch it was signed with (`after_with`).
+    nonisolated static func confirmBody(version: String) -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .withoutEscapingSlashes
+        let quoted = (try? encoder.encode(version)).flatMap { String(data: $0, encoding: .utf8) } ?? "\"\""
+        return Data("{\"version\":\(quoted),\"after_with\":true}".utf8)
+    }
+
+    /// A computer's ask for a switch, answered with its version's Card in one signature (`kiff.requests.v1`,
+    /// docs/secure-connection.md): the switch as the computer asked it, and KIFF's confirm of `draft` at `version`. Each half
+    /// names the other's hash; KIFF's half goes beside the switch (`KIFF-Confirm-Signature`), and tafs cloud writes the confirm
+    /// itself from the draft as KIFF serves it.
+    func answerAskTogether(path: String, body: Data, ask: String, tenant: String, draft: String, version: String,
+                           signedBy sign: (Data) throws -> String) async throws {
+        let signedAt = SigningTime.next()
+        let own = RequestsTogether.hash(KIFFClient.requestMessage(tenant: tenant, method: "POST", uri: path, body: body, signedAt: signedAt))
+        let card = RequestsTogether.hash(KIFFClient.requestMessage(tenant: tenant, method: "POST", uri: Self.confirmPath(draft),
+                                                                   body: Self.confirmBody(version: version), signedAt: signedAt))
+        let signature = try sign(RequestsTogether.message(tenant: tenant, signedAt: signedAt, own, card))
+        let headers = ["KIFF-Device-Signature": RequestsTogether.header(signedAt: signedAt, signature: signature, with: card),
+                       "KIFF-Confirm-Signature": RequestsTogether.header(signedAt: signedAt, signature: signature, with: own),
+                       Asks.header: ask]
+        _ = try await sendData("POST", path, body: KIFFClient.RawJSON(data: body), headers: headers)
     }
 
     /// Answers a computer's ask on one of tafs cloud's routes (`path`, from `Asks.act`: a version's switch, go-back or live,
@@ -3478,8 +3553,12 @@ final class TafsCloud {
         let draft: String?
         /// Its trials that ended, oldest first (kiff/tafs#173).
         var trials: [TrialSummary]? = nil
+        /// Its person said no to it (Decline on its card, or to Coach): it takes no yes any more, and `declinedWords` says so, in
+        /// tafs cloud's words (contracts/taf-versions-declined.json).
+        var declined: Bool? = nil
+        var declinedWords: String? = nil
         var id: Int { n }
-        enum CodingKeys: String, CodingKey { case n, note, by, created, live, draft, trials, byWords = "by_words" }
+        enum CodingKeys: String, CodingKey { case n, note, by, created, live, draft, trials, declined, byWords = "by_words", declinedWords = "declined_words" }
     }
 
     /// A switch to version n under way (kiff/tafs#107): nothing of the taf runs until it

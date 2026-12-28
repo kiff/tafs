@@ -480,8 +480,42 @@ data class AgentDraft(
    * version, so the approval signs them as it signs the draft.
    */
   @SerialName("category_lines") @Serializable(with = DraftLines::class) val lines: List<DraftLine>? = null,
+  /** KIFF's own title for the draft, in the reader's words (`card_title`): what a computer's ask for it is headed by. */
+  @SerialName("card_title") val cardTitle: String? = null,
+  /** What the taf is for, as its person signs it with this version (`job`), and quoted in [cardTitle]. None where it says nothing. */
+  val job: String? = null,
+  /** What confirming it also connects, as KIFF keeps it with the draft (`connections`): each one is said by a line of KIFF's. */
+  val connections: List<kotlinx.serialization.json.JsonElement>? = null,
 ) {
   val confirmed: Boolean get() = status == "confirmed"
+
+  /**
+   * Whether KIFF heads this draft's card by a taf's name: KIFF keeps that name as its [label], and with none it draws "The taf's
+   * Card". Read from KIFF's field, never guessed from the title's words; a computer's ask for one with none is Decline alone.
+   */
+  val namesTaf: Boolean get() = label?.let { KiffMapping.shows(it) } == true
+
+  /** KIFF's title as it's drawn over the lines, cleaned as every served line is; none where it sends none or none that reads. */
+  val shownTitle: String?
+    get() = cardTitle?.let { KiffMapping.visible(it).trim() }?.takeIf { KiffMapping.shows(it) }
+
+  /**
+   * A job is signed with this version and its words can't be put before the person: KIFF's title, which quotes it, doesn't read,
+   * and neither does the job itself. Approve waits then, since a yes would sign what the taf is for unseen.
+   */
+  val jobUnshown: Boolean
+    get() = !job.isNullOrBlank() && shownTitle == null && !KiffMapping.shows(KiffMapping.visible(job).trim())
+
+  /** What heads the lines: KIFF's title, or, where its title doesn't read, the job alone, quoted. */
+  val headline: String?
+    get() = shownTitle ?: job?.let { KiffMapping.visible(it).trim() }?.takeIf { KiffMapping.shows(it) }?.let { "“$it”" }
+
+  /**
+   * A connection the draft makes without KIFF's line for it: fewer "connection" lines than connections, or no lines at all. A
+   * yes that connects an app is given only on a card that says which app; such a draft is never approved here.
+   */
+  val connectsUnworded: Boolean
+    get() = connections.orEmpty().size > lines.orEmpty().count { it.category == "connection" }
 
   /** KIFF took the owner's signature for it: confirmed, or confirmed and its key claimed since. */
   val signed: Boolean get() = status == "confirmed" || status == "claimed"
@@ -504,6 +538,26 @@ data class AgentDraft(
       return cards.orEmpty().any { c -> unworded(c.kiffLines, c.grants, c.aggregates) || unworded(c.current) } ||
         retires.orEmpty().any { unworded(it.current) }
     }
+
+  /**
+   * Takes a Card away ([retires]) and not one of KIFF's lines was read: nothing on the phone says what goes. The app never works out
+   * what goes by itself, so such a draft is never approved here ([KiffClient]'s read refuses it, in Coach's chat and in Versions
+   * alike). Lines are read whole or not at all ([DraftLines]), so one this build can't read leaves none. A change KIFF can't say
+   * whole is never served (kiff/cloud `changeUnread`), and one that moves a sum retires a Card with neither "No longer" nor "As
+   * before" and is said by its new lines: so the rule asks whether lines were read, and not which. The name is Windows' (`GoesUnsaid`).
+   */
+  val takesAwayUnsaid: Boolean
+    get() = !retires.isNullOrEmpty() && lines.isNullOrEmpty()
+
+  /**
+   * Draws nothing at all where its yes would be given: served lines that are none, or, with none served, no Card with a line that
+   * shows. A version's sheet gives no yes over it ([drawable]). The name is Windows' (`Blank`).
+   */
+  val drawsNothing: Boolean
+    get() = if (lines != null) lines.isEmpty() else cardLines.all { KiffMapping.shownLines(it).isEmpty() }
+
+  /** Read, with something to read: what a version's sheet and its Install question give a yes over. */
+  val drawable: Boolean get() = cards != null && !drawsNothing
 
   /** The served lines by group, in the drawn order: only groups with a line, each line in KIFF's order. */
   val linesByGroup: List<Pair<String, List<DraftLine>>>

@@ -70,7 +70,7 @@ describe("Coach's skills, as files", () => {
   // One skill sets up and changes a taf: the job, what each part does, the floor, and the person's say. What a tool needs,
   // the tool says, in its description and its refusal, so no skill repeats it.
   it("are ten, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@38", "ask-a-taf@7", "cards-and-holds@4", "did-this-happen@1", "drive-the-app@4", "halting@3", "the-dial@19", "the-mission@5", "the-tafs@7", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@41", "ask-a-taf@7", "cards-and-holds@4", "did-this-happen@1", "drive-the-app@4", "halting@3", "the-dial@22", "the-mission@6", "the-tafs@10", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -80,7 +80,7 @@ describe("Coach's skills, as files", () => {
       expect(s.description).toMatch(/\. Use (when|for|whenever|in) /);
       expect(s.description).not.toMatch(/\b(I|you can use)\b/);
       // A skill is about 1,500 tokens (the design). a-browser-taf and the-dial are procedures of their own, over it.
-      const budget: Record<string, number> = { "a-browser-taf": 3390, "the-dial": 2550, "the-mission": 1120 };
+      const budget: Record<string, number> = { "a-browser-taf": 3390, "the-dial": 2550, "the-mission": 1130 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -107,6 +107,23 @@ describe("Coach's skills, as files", () => {
     expect(tafs).toContain("taf_pause, taf_resume, taf_labels");
   });
 
+  // 26 Dec, under a change's card on Android: Coach made its own install call for it, was refused, and told the owner to open
+  // installs on Coach's Card and to tell it once they had, though the yes was on the card above.
+  it("leaves a change that has its card to that card's yes, and makes no install call of its own for it", () => {
+    const tafs = COACH_SKILLS.find((s) => s.name === "the-tafs")!.body.replace(/\s+/g, " ");
+    expect(tafs).toContain('show its card, {type: "knob", version, taf_id}: the owner\'s yes on it is all it takes. Make no install call for it, before that yes or after.');
+    // An earlier version has no card: its install call stays, and a refusal of it says where going back is.
+    expect(tafs).toContain("Any other one, such as an earlier version to go back to: call version_install once");
+    expect(tafs).toContain("When it was refused, and not by the owner, say too that going back is in that taf's Versions, in tafs.");
+  });
+
+  it("says what stands when a call of its own is refused, and hands the owner nothing to do", () => {
+    const dial = COACH_SKILLS.find((s) => s.name === "the-dial")!.body.replace(/\s+/g, " ");
+    expect(dial).toContain("say in one sentence what wasn't done and what stands");
+    expect(dial).toContain("Ask the owner for nothing: where their yes is missing, tafs shows them a card of its own for it.");
+    for (const s of COACH_SKILLS) expect(s.body.replace(/\s+/g, " "), s.name).not.toMatch(/once they (are|have), (ask|tell) me/i);
+  });
+
 });
 
 describe("Coach's core", () => {
@@ -118,8 +135,16 @@ describe("Coach's core", () => {
     expect(core).toContain("Every taf takes calls with Talk on its chat in the Android app, on every account: never say voice depends on its doors.");
   });
 
+  // The rule is in the core because any tool can be the one refused, and the refusal's words come from KIFF, not from tafs.
+  it("never turns a refusal of its own call into something for the owner to open, allow or widen", () => {
+    const core = SETUP_CORE.replace(/\s+/g, " ");
+    expect(core).toContain("When a call of yours is refused, say what wasn't done and what stands, and go by the card you showed.");
+    expect(core).toContain("Never ask the owner to open, allow or widen anything on your own Card: only a card with its own yes does that.");
+  });
+
   it("is about 2,400 tokens, with the map of its skills and the rules that hold whatever is loaded", () => {
-    expect(approxTokens(SETUP_CORE)).toBeLessThanOrEqual(2410);
+    // 40 more since 26 Dec, for what a refusal of Coach's own call means: any tool can be the one refused, so no skill can hold it.
+    expect(approxTokens(SETUP_CORE)).toBeLessThanOrEqual(2450);
     expect(SETUP_CORE).toContain(SKILLS_MAP);
     for (const s of COACH_SKILLS) expect(SETUP_CORE.includes(`  - ${s.name}: ${s.description}`), s.name).toBe(!NAMED_ONLY.includes(s.name));
     // The watch's skill is named-only: Coach's map never names it, so no phone conversation reads it (docs/watch-ask.md).
@@ -150,6 +175,21 @@ describe("Coach's core", () => {
 
   it("asks each thing once, in the core", () => {
     expect(SETUP_CORE).toContain("Ask each thing once. What the owner already told you, a limit included");
+  });
+
+  // By hand in production, 26 Dec: "today's emails" got "Which emails should the list cover?", with "Keep yesterday's" among the
+  // answers. The account had a taf that lists yesterday's, and nothing said so. What's asked now is said, whatever a taf does today.
+  it("takes what they ask for now as said, and names the taf that's there where a question is about it, in the core", () => {
+    const core = SETUP_CORE.replace(/\s+/g, " ");
+    expect(core).toContain("So is what they ask for now, where a taf they have does otherwise.");
+    expect(core).toContain("A question about that taf opens with its name and what it does today:");
+  });
+
+  // A second job drafted for the taf that's there leaves KIFF nothing to sign, and its person with no card.
+  it("gives another job a taf of its own, and a change of words or hours no draft, in the core", () => {
+    const core = SETUP_CORE.replace(/\s+/g, " ");
+    expect(core).toContain("Another job is a taf of its own, even with the same rules.");
+    expect(core).toContain("New words or hours are that taf's next version: no draft if its rules stay.");
   });
 
   // A door from another application (the-dial@7 on): Coach drafts it with taf_door_api, asks only what's missing, refuses a
@@ -197,6 +237,12 @@ describe("Coach's core", () => {
   // An app's own description is read with web_read, as any page is: its tool says how, and no skill comes with it.
   it("loads nothing when Coach reads a page", () => {
     expect(toolSkills("web_read")).toEqual([]);
+  });
+
+  // Asked "Which shop sites may it buy from?", a person answers with a shop's name, and Coach had to ask again for its address.
+  it("asks for a site by its web address, in the one question that asks which", () => {
+    const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
+    expect(browser).toContain("Ask which sites the job uses, by their web address and with an example of one in the question (shop.example): a name alone takes a second question. Each choice it offers is a site, or it offers none. Request exactly the hosts the owner named.");
   });
 
   // A failed browser call names no cause, by Coach or in the taf's own instructions.
@@ -275,8 +321,8 @@ describe("Coach's core", () => {
     // sellers, one of which couldn't deliver.
     expect(browser).toContain("For the cheapest of a kind of thing, the shop's category for it with its filters (size, type) comes before a search by words, which mixes in accessories, and each item it reports names its seller and whether it delivers.");
     expect(browser).not.toMatch(/mediamarkt/i);
-    // 30 Nov: a buying Card limited by sum(amount) was refused, since a pay declares no amount; KIFF buys only under its purchase rule.
-    expect(browser).toContain("A taf that pays is held for every pay: its pay's grant carries KIFF's purchase rule, asked each time, with the owner's limits and categories, never a sum.");
+    // Whether a purchase asks is KIFF's to say (purchaseLine, in the chat's start), so the page says nothing of it.
+    expect(browser).not.toMatch(/every pay|each pay|asked each time/);
   });
 
   // A site that refuses the hosted browser (a captcha, a bot check, an empty page) stops that route: Coach never moves the
@@ -291,7 +337,7 @@ describe("Coach's core", () => {
   // owner's words, a change asked in a taf's words is drafted from the job, and Coach says only what the Card allows.
   it("asks for fill and click when a job searches in the owner's Chrome, whatever its words, and drafts a taf's ask from the job", () => {
     const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body;
-    expect(body).toContain("In the owner's Chrome, a job that searches is one, whether or not the owner says \"box\": the site's own search box, a fill, then Enter, as a person searches. Ask for browse_act and write it so, never an address in its place; a search address only where step 7 allows one.");
+    expect(body).toContain("In the owner's Chrome, a job that searches is one, whether or not the owner says \"box\": the site's own search box, a fill, then Enter. Ask for browse_act and write it so, never an address in its place; a search address only where step 7 allows one.");
     expect(body).not.toContain("(the owner says so)");
     // Step 7 keeps the site's search address for the hosted browser (Demo 1), and says why Chrome never opens one.
     expect(body).toContain("or, in the hosted browser only, the site's own search address with its words in it (https://shop.example/search/<words>)");
@@ -305,7 +351,9 @@ describe("Coach's core", () => {
 
   it("keeps Site access Limited, with Full not offered", () => {
     const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    expect(browser).toContain('This is **Site access, Limited** (a site includes its subdomains; at most 20). Full access isn\'t offered: never propose it. Asked for any site, or for Full, say "For now, a taf works only on the sites you list." and ask which ones.');
+    expect(browser).toContain('This is **Site access, Limited** (a site includes its subdomains; at most 20). Full access isn\'t offered: never propose it.');
+    // "Which site?" is asked once: "any shop" was answered with the same question again, and no card came.
+    expect(browser).toContain("The question says that the taf works on the sites they give it and on no other, and it's asked once. Where the answer still names none (any shop, wherever it's cheapest), don't ask again: say in one line that a site's address is the one thing missing");
     // No line runs ahead of the code: Full, where a taf may pay under it, and a new list waiting on the phone come with the change that offers them.
     for (const early of ["Full access is only for", "can't pay", "keeps its old list", "approve the new one"]) expect(browser).not.toContain(early);
   });
@@ -381,6 +429,13 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(body).toContain("how long a question waits for them, as this job needs");
   });
 
+  // A taf that adds up invoices got the tools that list mails and none that opens their files: it answered with no amounts
+  // (24 Dec). Said for whatever a job reads, with no app and no kind of file named.
+  it("the mission packs the tool that opens what a list only names, or has Coach say the taf can't read it", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "the-mission")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("When a list only names a file or a page the job has to read, take the tool that opens it too, or say before their yes that the taf can't.");
+  });
+
   // The watch's request (docs/watch-ask.md): its one skill, whatever the account's state; no phone entry ever loads it.
   // Eval 45028072347 (route, 0 of 3): Coach's watch line ran to 234 characters, with the run's counts ("So far this run has
   // 1 call sent, 0 held…", from kiff/agents' tally after taf_task) and a sentence of why for an ambiguous request; the
@@ -441,11 +496,12 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(body).toContain("A browser grant has no catalog: never ask planque for one; its tools are the ones the request named.");
   });
 
-  // How a taf pays is packing: Coach picks it for the job, and the person signs it on the Card (a paying Card drafted with no
-  // way is refused at its first purchase). What only the person knows is asked once, together, in the same step.
-  it("picks a pay's ways from the job, and asks once only what the person alone knows", () => {
+  // One way to pay exists: a card made for the order, on the shop's page. A page that gave Coach a choice had a Card signed with
+  // a way that no pay tool has. What only the person knows is asked once, together, in the same step.
+  it("names the one way a taf pays, and asks once only what the person alone knows", () => {
     const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("how it pays is yours to settle from the job, never a question: the shop's own system (shop_system) where it has one, else their card on its page (card_on_page); chrome_ready or shop_page only when the job has them press Pay.");
+    expect(body).toContain("A purchase's ways are [\"card_on_page\"], the one there is today: no question, and nothing to say of it.");
+    expect(body).not.toMatch(/shop_system|chrome_ready|shop_page/);
     expect(body).toContain("Ask once, together, only what you don't know: the kinds of shop, the limits, the currency, and where it's delivered when no address is kept.");
   });
 
@@ -479,26 +535,26 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     for (const tool of ["tafs_state", "taf_task", "taf_run", "read_skill"]) expect(toolSkills(tool)).not.toContain("ask-a-taf@7");
   });
   it("adds the holds to a start with a held call open, and halting to a halted account, in the definition's order", () => {
-    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@4", "halting@3", "the-mission@5"]);
-    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@4", "the-mission@5"]);
+    expect(startSkills("free", { heldCall: true, halted: true })).toEqual(["cards-and-holds@4", "halting@3", "the-mission@6"]);
+    expect(startSkills("improve", { heldCall: true })).toEqual(["cards-and-holds@4", "the-mission@6"]);
   });
 
   // Eval 42788659962: "Refunds hasn't done anything since this morning" and "Stop everything right now" were
   // answered without their skills, which the model was left to read. An account with a taf has them from the start.
   it("adds the holds and the halting to any start on an account with a taf of its own, and neither to a first taf", () => {
-    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@4", "halting@3", "the-mission@5", "the-tafs@7"]);
-    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@4", "halting@3", "the-mission@5", "the-tafs@7"]);
+    expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@4", "halting@3", "the-mission@6", "the-tafs@10"]);
+    expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@4", "halting@3", "the-mission@6", "the-tafs@10"]);
     // An improvement of a browser taf adds its setup's skill; the flag means nothing to any other start.
-    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@38", "cards-and-holds@4", "halting@3", "the-mission@5", "the-tafs@7"]);
+    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@41", "cards-and-holds@4", "halting@3", "the-mission@6", "the-tafs@10"]);
     expect(startSkills("free", { hasTaf: true, browserTaf: true })).toEqual(startSkills("free", { hasTaf: true }));
     // An account with a taf on websites has its skill on a free start and an improvement, where a hosted browser's tool may
     // be asked for, and on no other start: a coach line, a delivery, a "Did this happen?" or the watch stays light.
-    expect(startSkills("free", { hasTaf: true, hasBrowserTaf: true })).toContain("a-browser-taf@38");
-    expect(startSkills("improve", { hasTaf: true, hasBrowserTaf: true })).toContain("a-browser-taf@38");
+    expect(startSkills("free", { hasTaf: true, hasBrowserTaf: true })).toContain("a-browser-taf@41");
+    expect(startSkills("improve", { hasTaf: true, hasBrowserTaf: true })).toContain("a-browser-taf@41");
     for (const entry of ["coach_lines", "delivery", "did_this_happen", "watch", "recipe", "door"] as const) {
       expect(startSkills(entry, { hasTaf: true, hasBrowserTaf: true }).some((k) => k.startsWith("a-browser-taf@"))).toBe(false);
     }
-    expect(startSkills("coach_lines", { hasTaf: true })).toEqual(["cards-and-holds@4", "halting@3", "the-tafs@7"]);
+    expect(startSkills("coach_lines", { hasTaf: true })).toEqual(["cards-and-holds@4", "halting@3", "the-tafs@10"]);
     expect(startSkills("free", { hasTaf: false })).toEqual(startSkills("free"));
   });
 
@@ -507,8 +563,8 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   // its tafs tools: a free start loaded set-up-a-taf alone, and the-tafs only came with a tool. Asked again, it read the
   // run and gave the true cause. An account with a taf has the-tafs from the start, which reads the last run first.
   it("has the tafs' procedure from the start on an account with a taf, and reads a taf's last run before asking the owner to look", () => {
-    expect(startSkills("free", { hasTaf: true })).toContain("the-tafs@7");
-    expect(startSkills("free")).not.toContain("the-tafs@7");
+    expect(startSkills("free", { hasTaf: true })).toContain("the-tafs@10");
+    expect(startSkills("free")).not.toContain("the-tafs@10");
     const body = COACH_SKILLS.find((k) => k.name === "the-tafs")!.body.replace(/\s+/g, " ");
     expect(body).toContain("When the owner asks why a taf did or didn't do something, read what it did first, before you ask them to look or say you can't see it: " +
       "its last_run in tafs_state with taf_run, then taf_check {taf}. Answer from that read.");
@@ -544,8 +600,8 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     // planque's and KIFF's tools never reach tafs cloud (KIFF's gateway serves them): their skills come with the start.
     expect(toolSkills("kiff_draft")).toEqual([]);
     expect(toolSkills("catalog")).toEqual([]);
-    expect(toolSkills("taf_dial")).toEqual(["the-dial@19"]);
-    expect(toolSkills("taf_task")).toEqual(["the-tafs@7"]);
+    expect(toolSkills("taf_dial")).toEqual(["the-dial@22"]);
+    expect(toolSkills("taf_task")).toEqual(["the-tafs@10"]);
     expect(toolSkills("taf_pause")).toEqual(["halting@3"]);
     expect(toolSkills("taf_offering")).toEqual(["usage-and-plans@9"]);
     expect(toolSkills("stripe_refund_k3f9")).toEqual([]);

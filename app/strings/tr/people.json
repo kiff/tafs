@@ -28,6 +28,7 @@
   "people.group_uses": "{group} grubu {taf} taf'ını kullanıyor: {people}.",
   "people.groups": "Gruplar",
   "people.last_ran": "Son çalışma: {time}",
+  "people.last_ran_day": "Son çalışma: {date} {time}",
   "people.make_manager": "Yönetici yap",
   "people.make_member": "Üye yap",
   "people.make_role_manager": "{who} kişisini {group} grubunun yöneticisi yap",

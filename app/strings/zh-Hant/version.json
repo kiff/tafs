@@ -3,6 +3,7 @@
   "version.brings_new_card": "帶來新的 Card",
   "version.cant_any_more": "您的 taf 無法再執行此操作。",
   "version.cant_go_live": "版本 {n} 目前無法生效。{why}",
+  "version.card_comes_next": "此版本的 Card 隨後顯示，連同它允許的內容，需另行核准。",
   "version.card_not_read": "無法讀取此版本的 Card。{why}",
   "version.card_note.issues": "切換期間，您的 taf 不會執行。確認一次會在 KIFF 中發出這些 Card，然後此版本即生效。",
   "version.card_note.issues_biometry": "切換期間，您的 taf 不會執行。用{biometry}確認一次會在 KIFF 中發出這些 Card，然後此版本即生效。",

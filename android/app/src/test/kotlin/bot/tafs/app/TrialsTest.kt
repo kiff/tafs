@@ -300,7 +300,7 @@ class TrialsTest {
     transport.answer(install, 200, """{"live":2,"ended":$summary}""")
     transport.answer("GET /v1/tafs/taf_1/trial/conversation", 200, """{"messages":[{"at":"2026-10-28T09:01:00Z","from":"taf","text":"Hi","session":"s9"}]}""")
     m.loadChat(chat)
-    assertTrue(m.installTrial("refunds-1"))
+    assertTrue(m.installTrial("refunds-1", "v3"))
     assertEquals(listOf("Install version 2 of Refunds, with its Card"), auth.asked)
     assertEquals("v3", body(confirm).getValue("version").jsonPrimitive.content)
     assertNull("a plain confirm, not as a trial", body(confirm)["as"])
@@ -316,7 +316,7 @@ class TrialsTest {
     val m = trying()
     transport.answer(draftGet, 200, draft("confirmed"))
     transport.answer(install, 200, """{"live":2,"ended":$summary}""")
-    assertTrue(m.installTrial("refunds-1"))
+    assertTrue(m.installTrial("refunds-1", "v3"))
     assertTrue(auth.asked.isEmpty())
     assertTrue(sent(confirm).isEmpty())
   }
@@ -328,7 +328,7 @@ class TrialsTest {
     m.loadVersions("refunds-1")
     // Installed: version 2 is live when the versions are read again.
     transport.answer(versions, 200, """{"versions":[{"n":1,"created":"2026-10-20T09:00:00Z","live":false},{"n":2,"created":"2026-10-27T09:00:00Z","live":true}],"switching":null}""")
-    assertTrue(m.installTrial("refunds-1"))
+    assertTrue(m.installTrial("refunds-1", "v3"))
     val (n, kept) = m.state.value.checkNotMoved("refunds-1")!!
     assertEquals(2, n)
     assertEquals("Move the check", kept.label)
@@ -343,7 +343,7 @@ class TrialsTest {
     transport.answer(install, 200, """{"live":2,"ended":$summary}""")
     m.trialCard(version2, "refunds-1")
     assertEquals("Check: List client invoices", m.state.value.movedCheck("refunds-1", 2)?.words)
-    assertTrue(m.installTrial("refunds-1"))
+    assertTrue(m.installTrial("refunds-1", "v3"))
     val check = body(install).getValue("check").jsonObject
     assertEquals("list_client_invoices_ccc3", check.getValue("tool").jsonPrimitive.content)
     assertEquals("grt_ddd4x", check.getValue("grant").jsonPrimitive.content)
@@ -356,7 +356,7 @@ class TrialsTest {
     transport.answer(draftGet, 200, draft("confirmed"))
     transport.answer(install, 200, """{"live":2,"ended":$summary}""")
     m.trialCard(version2, "refunds-1")
-    assertTrue(m.installTrial("refunds-1"))
+    assertTrue(m.installTrial("refunds-1", "v3"))
     assertNull(body(install)["check"])
   }
 
@@ -364,10 +364,39 @@ class TrialsTest {
     val m = trying()
     auth.confirms = false
     transport.answer(draftGet, 200, draft())
-    assertFalse(m.installTrial("refunds-1"))
+    assertFalse(m.installTrial("refunds-1", "v3"))
     assertTrue(sent(confirm).isEmpty())
     assertTrue(sent(install).isEmpty())
     assertNotNull(m.state.value.openTrials["refunds-1"])
+  }
+
+  @Test fun anInstallSignsOnlyTheTrialCardItShowedAndDrawsOneThatChanged() = runTest {
+    val m = trying()
+    transport.answer(draftGet, 200, draft())
+    // The question showed v2's lines; KIFF has v3 now: nothing is asked or signed, and v3 is what's shown next.
+    assertFalse(m.installTrial("refunds-1", "v2"))
+    assertTrue("no prompt", auth.asked.isEmpty())
+    assertTrue(sent(confirm).isEmpty())
+    assertTrue(sent(install).isEmpty())
+    assertEquals("v3", m.state.value.changedVersionCards["refunds-1"]?.version)
+    assertNotNull(m.state.value.trialErrors["refunds-1"])
+    assertNotNull(m.state.value.openTrials["refunds-1"])
+  }
+
+  @Test fun anInstallWhoseCardWasNeverShownSignsNothing() = runTest {
+    val m = trying()
+    transport.answer(draftGet, 200, draft())
+    assertFalse(m.installTrial("refunds-1", ""))
+    assertTrue(auth.asked.isEmpty())
+    assertTrue(sent(confirm).isEmpty())
+    assertTrue(sent(install).isEmpty())
+  }
+
+  @Test fun theInstallQuestionReadsTheTrialsCardAndNoneForATrialWithNoCard() = runTest {
+    val m = trying()
+    transport.answer(draftGet, 200, draft())
+    assertEquals("v3", m.trialDraft("refunds-1")?.version)
+    assertNull(m.trialDraft("nobody"))
   }
 
   @Test fun anInstallKiffOrTafsCloudRefusesSaysSoAndLeavesTheTrialOpen() = runTest {
@@ -375,7 +404,7 @@ class TrialsTest {
     transport.answer(draftGet, 200, draft())
     transport.answer(confirm, 200, draft("confirmed"))
     transport.answer(install, 409, """{"error":"KIFF hasn't confirmed it"}""")
-    assertFalse(m.installTrial("refunds-1"))
+    assertFalse(m.installTrial("refunds-1", "v3"))
     assertEquals("Installing version 2 didn't finish. It changed in the meantime. What's shown now is how it is.", m.state.value.trialErrors["refunds-1"])
     assertNotNull(m.state.value.openTrials["refunds-1"])
   }
@@ -434,7 +463,7 @@ class TrialsTest {
     val m = model()
     m.loadTrial("refunds-1")
     transport.answer(install, 200, """{"live":2,"ended":$summary}""")
-    assertTrue(m.installTrial("refunds-1"))
+    assertTrue(m.installTrial("refunds-1", "v3"))
     assertEquals(listOf("Use version 2 of Refunds"), auth.asked)
     // Signed as `…/live` is for a version with no Card draft: the approval key over the install request and its exact body.
     val request = sent(install).single()
@@ -451,7 +480,7 @@ class TrialsTest {
     val m = model()
     m.loadTrial("refunds-1")
     auth.confirms = false
-    assertFalse(m.installTrial("refunds-1"))
+    assertFalse(m.installTrial("refunds-1", "v3"))
     assertTrue(sent(install).isEmpty())
     assertNotNull(m.state.value.openTrials["refunds-1"])
   }
@@ -505,7 +534,7 @@ class TrialsTest {
   @Test fun withNoTrialOpenThereIsNothingToInstallOrEnd() = runTest {
     reads()
     val m = model()
-    assertFalse(m.installTrial("refunds-1"))
+    assertFalse(m.installTrial("refunds-1", "v3"))
     assertFalse(m.goBackFromTrial("refunds-1"))
     assertTrue(transport.requests.none { it.url.contains("/trial") })
   }

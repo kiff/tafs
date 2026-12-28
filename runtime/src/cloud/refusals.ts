@@ -12,7 +12,7 @@ import type { Run, SessionEvent } from "./agents.js";
 import type { AccountConnection } from "./connections.js";
 import { tafPageSites } from "./connections.js";
 import { onSites } from "./page-sites.js";
-import { hasOwnWords, type Lang, wordsIn } from "./words/index.js";
+import { hasOwnWords, type Lang, sentence, sentenceEnd, wordsIn } from "./words/index.js";
 
 /** KIFF's code for a call its Card covers but holds closed until the owner opens its class (kiff/cloud gateway result.go). */
 export const CLOSED_CODE = "mandate_category_closed";
@@ -89,16 +89,13 @@ export function signedSiteOf(url: string | undefined, sites: readonly string[]):
   return [...sites].filter((s) => onSites(host, [s])).sort((a, b) => b.length - a.length)[0];
 }
 
-/** A sentence's end, in the languages that don't end one with a full stop. */
-const STOP: Partial<Record<Lang, string>> = { ja: "。", "zh-Hant": "。", th: " ", hi: "। ", bn: "। ", ne: "। ", hy: "։ ", km: "។ ", ur: "۔ " };
-
 /**
  * The message the card's button writes in Coach for the owner to send: the taf, the card's own title and its button's
  * words, so it reads in the person's language with no line of its own. Coach drafts the Card change from it; nothing
  * changes until the owner approves that Card.
  */
 export function askOf(taf: string, title: string, add: string, lang: Lang): string {
-  return `${taf}: ${title}${STOP[lang] ?? ". "}${add}${(STOP[lang] ?? ".").trim()}`;
+  return sentence(`${taf}: ${title}${sentenceEnd(lang)}${add}`, lang);
 }
 
 /**

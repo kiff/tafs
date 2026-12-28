@@ -34,8 +34,9 @@ export interface Hold {
   subject?: string;
   kind?: string;
   status?: string;
-  action?: string;
   title?: string;
+  /** The call in KIFF's words, there also where its tool has no title. */
+  summary?: string;
   accounting_version?: number;
   breaches?: Breach[];
 }
@@ -277,7 +278,7 @@ export async function allowOffer(exception: string, round: boolean, d: AllowDeps
   const ours = round ? undefined : roundOffer(breaches, d.lang);
   // KIFF's rounding must agree with tafs cloud's, or the button would name a figure the draft won't carry.
   if (draft.round?.after !== undefined && draft.round.after !== ours?.after) return refuse(`round ${draft.round.after}, not ${ours?.after ?? "none"}`);
-  const action = hold.title || hold.action || "";
+  const action = hold.title || hold.summary || "";
   const changes = draft.changes.map((c) => {
     const b = breaches.find((x) => x.mandate_id === c.mandate_id && kindFor(x) === c.kind)!;
     return { ...c, ...changeWords(c, b, action, d.lang) };

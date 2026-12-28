@@ -18,8 +18,8 @@ relay are in [watch-wear.md](watch-wear.md).
 4. **Coach** reads the tafs (`tafs_state`) with what each **can** do: its own words and the tools it holds. It hands the
    request to the one taf that can do it (`taf_task`), or, when none can or more than one could, hands it to none and
    says so in one sentence.
-5. **The taf's run** pauses (a call held for the owner) or ends, and Coach's watch conversation gets one more turn to say how
-   it went in one line.
+5. **The taf's run** pauses (a call held for the owner) or ends, and Coach's watch conversation gets one more turn, offered
+   no tool, to say how it went in one line. Where that turn may not begin or is refused, tafs cloud's own line says how it ended.
 6. **tafs cloud checks the line** and keeps it on the request. Each change of state is a background push to the person's
    phones, Android and iPhone, with the request's id alone; the relay reads the request and passes it to the watch.
 
@@ -48,7 +48,8 @@ message carries.
 - **Under the taf's own Cards.** `taf_task` is Coach's, under `coach-taf-task` (`{limit: 50, asks: true}`), and the taf's
   run is under its own Cards. Nothing on this path creates a grant, approves a Card, widens one or signs anything. A
   call the taf's Cards hold waits for the owner on the phone, and the watch's line says so.
-- **Only the tafs the person may use.** `tafs_state` in a watch conversation lists only those KIFF says they may use.
+- **Only the tafs the person may use.** `tafs_state` in a watch conversation lists only those KIFF says they may use. A long
+  list says how many it leaves out ([coach.md](coach.md#a-long-list-of-tafs)), and Coach then never says that no taf can do it.
 - **No guessing.** A request no taf can do, or more than one could, is never handed to a taf: it ends `done`, with Coach's
   sentence saying so (`no_taf` only when Coach said nothing). One taf can do it when its `can` names the request's own
   job (renewing a domain is the taf that manages domains, not one that pays bills); one whose job is only near it

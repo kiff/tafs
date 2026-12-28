@@ -21,6 +21,8 @@ NOWOŚCI W WERSJI 1.3.9
 • Prośba o zatwierdzenie z komputera jest widoczna w całości na tym urządzeniu: połączenie lub taf, w języku, w którym o nie poproszono. Jeśli wygasła albo „tak” przyszło za późno, jest to napisane, a nic nie zostało zatwierdzone.
 • Logowanie zaczyna się w jednym miejscu: na ekranie powitalnym, po zaakceptowaniu warunków.
 • Zdjęcie w czacie widać jako obraz. Po dotknięciu otwiera się w dużym widoku, do powiększenia, zapisania w Zdjęciach lub udostępnienia.
+• Możesz odrzucić zmianę, którą Coach proponuje dla tafa: na jej karcie jest przycisk „Odrzuć”, a po jego naciśnięciu ta wersja jest oznaczona jako odrzucona.
+• „Twój przegląd” zostaje taki, jak go czytasz: dopóki jest otwarty, nic nowego nie zajmuje jego miejsca, a gdy odświeżenie się nie uda, zostaje to, co widać.
 
 NOWOŚCI W WERSJI 1.3.8
 • Czat każdego tafa też ma własne pole: wpisany tekst i załączniki czekają tam, gdy otworzysz inną rozmowę, i nadal tam są, gdy wrócisz.

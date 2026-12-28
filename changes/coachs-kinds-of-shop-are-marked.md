@@ -1,0 +1,1 @@
+- **Kinds of shop that Coach picked say so on the card.** Where somebody buys and names no kind of shop, Coach picks every kind that sells the thing, and the line reads as its suggestion, as a figure of its own does. The person strikes one, or signs them as they are.

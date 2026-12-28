@@ -117,7 +117,7 @@ describe("Coach's pick of the way", () => {
   it("words each reason in tafs cloud's words", () => {
     expect(reasonWords({ way: "cloud", reason: "schedule", time: "08:00" }, "File invoices")).toBe("Coach chose the cloud browser because File invoices runs at 08:00, when you may be away.");
     expect(reasonWords({ way: "chrome", reason: "occasional" }, "Month end")).toBe("Coach chose your Chrome because Month end runs only when you ask.");
-    expect(reasonWords({ way: "cloud", reason: "pays" }, "Test shop buyer")).toBe("Coach chose the cloud browser because Test shop buyer pays at checkouts for you, after you approve each purchase. In your Chrome, you'd pay yourself.");
+    expect(reasonWords({ way: "cloud", reason: "pays" }, "Test shop buyer")).toBe("Coach chose the cloud browser because Test shop buyer pays at checkouts for you, within what its Card allows. In your Chrome, you'd pay yourself.");
   });
 
   it("shows the reason on the taf's setup only while it's for the way its grant has", () => {

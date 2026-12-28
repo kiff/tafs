@@ -1,0 +1,1 @@
+- **A new version of a taf and its Card can take one yes:** a phone that signs both together installs them with one fingerprint, and the taf stops only while that's done ([secure-connection.md](docs/secure-connection.md)).

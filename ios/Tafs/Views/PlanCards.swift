@@ -9,7 +9,8 @@ struct PlanCards: View {
     @EnvironmentObject private var model: AppModel
     @ObservedObject var purchases: Purchases
     let offering: Offering
-    /// After a plan is bought and KIFF reads it.
+    /// Once the App Store took a plan, whether or not KIFF has added it yet: the confirmation (`AppModel.purchaseConfirm`)
+    /// says which.
     let bought: () -> Void
 
     var body: some View {

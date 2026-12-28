@@ -113,6 +113,26 @@ final class ChatTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(chats, 2, "Coach's chat and a taf's are walked")
     }
 
+    /// The chat field's insertion point is told by the field and never given back to it: over a state, the field was handed
+    /// back the last place it had told, and with a key between the two each letter after it went before the one just typed
+    /// ("Whch refunds went out this morning?i", the chat pin test). Fails with the selection bound to a state again, or read
+    /// back as anything but nil. The chat pin screen test types into it for real.
+    func testTheChatFieldsCursorIsToldAndNeverGivenBack() throws {
+        let source = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/Drive/DriveFields.swift"), encoding: .utf8)
+        let field = try XCTUnwrap(source.components(separatedBy: "private struct SelectingField: View {").dropFirst().first)
+        XCTAssertTrue(field.contains("TextField(title, text: $text, selection: told, axis: .vertical)"), "the field's selection is the told one")
+        XCTAssertTrue(field.contains("Binding(get: { nil }, set: { now in"), "it reads nothing back")
+        XCTAssertFalse(field.contains("@State private var selection"), "no state hands an older place back")
+        // A taf's chat and Coach's both type into it, with a cursor for dictation: the box the screen test types into is Coach's too.
+        let views = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Tafs/Views")
+        for (file, bound) in [("TafChatView.swift", "text: draftBinding, cursor: { model.dictation.cursor = $0 })"),
+                              ("SetupChatView.swift", "text: $model.setupDraft, cursor: { model.dictation.cursor = $0 })")] {
+            let view = try String(contentsOf: views.appendingPathComponent(file), encoding: .utf8)
+            XCTAssertTrue(view.contains(bound), "\(file) types into ChatField with its cursor")
+        }
+    }
+
     func testASampleTafSaysHelloAndAnswers() async throws {
         let model = AppModel(signer: StubSigner())
         model.sampleReplyDelay = 0

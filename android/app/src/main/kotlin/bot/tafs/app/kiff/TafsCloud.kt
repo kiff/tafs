@@ -19,6 +19,10 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 
+/** tafs cloud's answer to a version's `ready`: [draft] is what its yes signs, absent where the Cards in force stay. */
+@kotlinx.serialization.Serializable
+data class VersionReady(val together: Boolean = false, val draft: String? = null, val version: String? = null)
+
 /** tafs cloud's refusal: its words. */
 /** [words]: tafs cloud's own words for what's in the way, where it sends them (a switch a run blocks). */
 class CloudError(
@@ -1441,6 +1445,28 @@ class TafsCloud(
   suspend fun answerAsk(path: String, body: ByteArray, ask: String, tenant: String, sign: suspend (() -> ByteArray) -> String): ByteArray =
     send("POST", path, body, signedRequest(tenant, "POST", path, body, sign) + (Asks.HEADER to ask))
 
+  /**
+   * A computer's ask for a switch answered with its version's Card in one signature (`kiff.requests.v1`, docs/secure-connection.md):
+   * the switch as the computer asked it, and KIFF's confirm of [draft] at [version]. Each half names the other's hash; KIFF's half
+   * goes beside the switch (`KIFF-Confirm-Signature`), and tafs cloud writes the confirm itself, to the byte as [confirmBody].
+   */
+  suspend fun answerAskTogether(path: String, body: ByteArray, ask: String, tenant: String, draft: String, version: String, sign: suspend (() -> ByteArray) -> String): ByteArray {
+    var signedAt = ""
+    var own = ""
+    var card = ""
+    val signature = sign {
+      signedAt = signingTime.next()
+      own = KiffClient.messageHash(KiffClient.requestMessage(tenant, "POST", path, body, signedAt))
+      card = KiffClient.messageHash(KiffClient.requestMessage(tenant, "POST", confirmPath(draft), confirmBody(version), signedAt))
+      KiffClient.requestsMessage(tenant, signedAt, own, card)
+    }
+    return send("POST", path, body, mapOf(
+      "KIFF-Device-Signature" to "t=$signedAt,v3=$signature,with=sha256:$card",
+      "KIFF-Confirm-Signature" to "t=$signedAt,v3=$signature,with=sha256:$own",
+      Asks.HEADER to ask,
+    ))
+  }
+
   /** `KIFF-Device-Signature` over [method] [path] and its exact [body]: [sign] builds the message only once the person confirmed. */
   private suspend fun signedRequest(tenant: String, method: String, path: String, body: ByteArray, sign: suspend (() -> ByteArray) -> String): Map<String, String> {
     var signedAt = ""
@@ -1450,6 +1476,13 @@ class TafsCloud(
     }
     return mapOf("KIFF-Device-Signature" to "t=$signedAt,v1=$signature")
   }
+
+  /**
+   * Version [n] of [id] made ready for its yes, before this phone draws a computer's ask for it (`POST …/versions/{n}/ready`): the
+   * draft its yes signs, or none where the Cards in force are the ones it runs under. Asked again and again, it changes nothing.
+   */
+  suspend fun versionReady(id: String, n: Int): VersionReady =
+    KiffClient.json.decodeFromString(String(send("POST", "/v1/tafs/${escaped(id)}/versions/$n/ready", "{}".toByteArray())))
 
   /** Go back: KIFF ends the trial Cards, the trial's chat is deleted, and the live version stays as it was. */
   suspend fun endTrial(id: String): TrialSummary =
@@ -1742,6 +1775,16 @@ class TafsCloud(
   override suspend fun readDrive(): bot.tafs.app.drive.DriveRead = get("/v1/coach/drive")
 
   companion object {
+    /** KIFF's path for a draft's confirm, as tafs cloud writes it beside a switch. */
+    fun confirmPath(draft: String): String = "/v1/me/agent-drafts/" + java.net.URLEncoder.encode(draft, "UTF-8").replace("+", "%20") + "/confirm"
+
+    /** The confirm's body, to the byte as tafs cloud writes it: `after_with` has KIFF take it only after the switch's own signature. */
+    fun confirmBody(version: String): ByteArray =
+      KiffClient.json.encodeToString(kotlinx.serialization.json.JsonObject.serializer(), kotlinx.serialization.json.buildJsonObject {
+        put("version", kotlinx.serialization.json.JsonPrimitive(version))
+        put("after_with", kotlinx.serialization.json.JsonPrimitive(true))
+      }).toByteArray()
+
     /** tafs cloud's preview route for an item's picture, as `preview.src` names it: nothing else is asked for one. */
 
     const val DEFAULT_URL = "https://cloud.tafs.kiff.dev"

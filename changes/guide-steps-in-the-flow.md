@@ -1,0 +1,1 @@
+- **The guide "Add your phone, once" has its steps in the one file every app draws the first screens from** (`contracts/flows/welcome.json`, `pages.guide`): their order, their words by key, and each way out. No app draws it yet.

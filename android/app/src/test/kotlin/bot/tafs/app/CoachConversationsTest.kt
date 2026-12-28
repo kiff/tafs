@@ -95,6 +95,22 @@ class CoachConversationsTest {
     assertEquals(listOf("Invoicing day test"), m.state.value.chats[COACH_CHAT].orEmpty().map { it.text })
   }
 
+  // A card answered on another device, or a line the server wrote in Coach's chat, is "this taf changed" for Coach's own id
+  // (docs/approvals.md): its open chat reads again by itself, as a taf's does, and a taf's change never reads Coach's chat.
+  @Test fun aChangeForCoachReadsItsOpenChatAgainAndATafsChangeDoesNot() = runTest {
+    reads()
+    val thread = "GET /v1/tafs/setup_1/conversation/s4"
+    transport.answer(thread, 200, """{"messages":[{"at":"2026-10-27T09:00:00Z","from":"owner","text":"A weekly summary","session":"s4"}]}""")
+    val m = model()
+    m.openCoachChat("s4")
+    val reads = transport.requestsTo(thread).size
+    m.readChange("taf", "setup_1")
+    assertEquals("Coach's open chat is read again", reads + 1, transport.requestsTo(thread).size)
+    m.readChange("taf", "taf_1")
+    m.readChange("halted", "setup_1")
+    assertEquals("nor by a taf's change, nor by another kind", reads + 1, transport.requestsTo(thread).size)
+  }
+
   // A new job asked in a finished Coach chat went on under the last one's plan: tafs cloud starts a new chat for it, and the app
   // follows it, with the message on its way and nothing of the finished chat.
   @Test fun aNewChatTafsCloudStartsAfterAHandOverIsTheOneShown() = runTest {

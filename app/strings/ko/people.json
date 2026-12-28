@@ -27,6 +27,7 @@
   "people.group_uses": "{group}이(가) {taf}을(를) 사용합니다: {people}.",
   "people.groups": "그룹",
   "people.last_ran": "마지막 실행: {time}",
+  "people.last_ran_day": "마지막 실행: {date} {time}",
   "people.make_manager": "관리자로 지정",
   "people.make_member": "멤버로 지정",
   "people.make_role_manager": "{who}을(를) {group}의 관리자로 지정",

@@ -137,12 +137,13 @@ jobs:
           name: tafs-cloud-lambda
           path: runtime/lambda.zip
           retention-days: 7
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         if: steps.newest.outputs.deploy == 'true'
         with:
           # The test account's role, from the `test` environment's secret: the account id stays out of this public repository.
           role-to-assume: ${{ secrets.AWS_TEST_DEPLOY_ROLE }}
           aws-region: eu-west-1
+          mask-aws-account-id: true
       # The test stack's two functions, in eu-west-1. Its function URL, read back for the commit, is the `test`
       # environment's variable TAFS_TEST_URL: unset, the script refuses, so nothing deploys to the test stack and
       # nothing reaches production either.
@@ -152,6 +153,38 @@ jobs:
           TEST_URL: ${{ vars.TAFS_TEST_URL }}
         # The job runs in runtime/, where lambda.zip is built.
         run: bash ../.github/runtime-deploy.sh eu-west-1 "tafs-cloud-test tafs-cloud-test-stream" "$TEST_URL"
+
+  # A deploy brings Coach's pages to the test stack, and each Coach there goes on reading those its own definition names
+  # until an Upgrade: a sentence tried after a merge would be answered from the pages before it. The stack holds our own
+  # test accounts alone, so every account there has it. Beside production's deploy, never in front of it. Its role is its
+  # own environment's and may call the one function: what deploys never invokes, and what upgrades never puts code.
+  upgrade-test:
+    name: the test stack's Coaches read this commit's pages
+    needs: deploy-test
+    if: needs.deploy-test.outputs.deployed == 'true'
+    environment: test-upgrade
+    concurrency:
+      group: tafs-cloud-upgrade-test
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      id-token: write
+      contents: read
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_TEST_UPGRADE_ROLE }}
+          aws-region: eu-west-1
+          mask-aws-account-id: true
+      - run: bash .github/upgrade/write.sh every real tafs-cloud-test
 
   deploy-production:
     needs: deploy-test
@@ -194,11 +227,12 @@ jobs:
         with:
           name: tafs-cloud-lambda
           path: runtime
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         if: steps.newest.outputs.deploy == 'true'
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE }}
           aws-region: us-east-1
+          mask-aws-account-id: true
       - name: Deploy tafs cloud to production, check it live, and put the old code back on a 5xx
         if: steps.newest.outputs.deploy == 'true'
         run: |

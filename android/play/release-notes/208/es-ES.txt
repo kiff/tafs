@@ -1,0 +1,3 @@
+Novedades:
+• Una versión que tu ordenador te pide aprobar ahora indica su taf y muestra cada línea de lo que ese taf puede hacer.
+• Lo que has respondido desaparece de la pantalla al momento.

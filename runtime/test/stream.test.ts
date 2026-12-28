@@ -148,6 +148,29 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(await waiting({ type: "notice", id: "n1", text: "Connected" })).toBe(false);
   });
 
+  // A phone reads a card's lines from KIFF by its draft's id: one streamed before the draft was whole drew the first writing,
+  // and offered a yes to it (26 Dec). The chat's read, which the app makes as the stream ends, draws it once it is.
+  it("streams an approval card once its draft is whole, with its version, and leaves out one that isn't", async () => {
+    const card = { type: "approval", id: "a1", grant: "g_1", draft: "drf_1", waits: "owner" };
+    const rules = [{ tool: "read_mail", kind: "reads" }];
+    const draft = { status: "draft", agent_id: "refunds-x", version: "v4", cards: [], rules, rules_digest: "d" };
+    const streamed = async (answers: () => Response) => {
+      const me = kiff({ ana: ME });
+      const w = world();
+      w.agents.streamed.push({ event: "delta", data: { kind: "component", component: card } });
+      const r = await stream(w, PATH, { token: "ana", body: { text: "Set up refunds" }, fetch: (async (url: string, init?: RequestInit) =>
+        /\/v1\/me\/agent-drafts\/drf_1$/.test(String(url)) ? answers() : me(url, init)) as typeof fetch });
+      return { cards: r.events.filter((e) => e.event === "component").map((e) => e.data.component), waits: r.states.some((s) => s.state === "waiting_for_you") };
+    };
+    const served = (d: object) => () => new Response(JSON.stringify(d), { status: 200 });
+    expect(await streamed(served(draft))).toEqual({ cards: [expect.objectContaining({ ...card, draft_version: "v4" })], waits: true });
+    expect(await streamed(served({ ...draft, version: "v3", missing: ["suggested"] }))).toEqual({ cards: [], waits: false });
+    // One that couldn't be read says nothing of its draft: the card comes as it did, with no version.
+    const unread = await streamed(() => new Response("{}", { status: 503 }));
+    expect(unread).toEqual({ cards: [expect.objectContaining(card)], waits: true });
+    expect(unread.cards[0]).not.toHaveProperty("draft_version");
+  });
+
   // A run's result (result.ts) streams as its own event, checked again, keyed as the thread keys it: the app replaces
   // its card in place. One that doesn't check is never streamed.
   it("streams a run's result, checked again, under the id its thread item has", async () => {
@@ -469,7 +492,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
       { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "{\"id\":\"grt_Stripe123456\",\"status\":\"reads_pending\"}" } } },
       // Control: a read refused for another reason, on a grant this run never saw connected, still says so.
       { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "planque", input: { action: "read", grant: "grt_Other1234567", tool: "list_x", arguments: {} } } },
-      { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "the sign-in was left", is_error: true } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "the sign-in was left", is_error: true, code: "signed_out" } } },
     );
     const r = await stream(w, PATH, { token: "ana", body: { text: "Refund charges up to 50 euros" } });
     const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
@@ -503,7 +526,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
       { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "status", grant: "grt_First12345" } } },
       { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "{\"id\":\"grt_First12345\",\"vendor\":\"Gmail\",\"status\":\"signed_in\"}" } } },
       { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "status", grant: "grt_Second1234" } } },
-      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 409: the sign-in was left", is_error: true } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 409: the sign-in was left", is_error: true, code: "signed_out" } } },
     );
     const r = await stream(w, PATH, { token: "ana", body: { text: "Summarize my unread email every weekday" } });
     const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
@@ -518,7 +541,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
       { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "planque", input: { action: "status", grant: "grt_Live1234567" } } },
       { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "planque answered 503: the provider is unavailable", is_error: true } } },
       { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "status", grant: "grt_Old12345678" } } },
-      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 409: the sign-in expired", is_error: true } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 409: the sign-in expired", is_error: true, code: "signed_out" } } },
     );
     const r = await stream(w, PATH, { token: "ana", body: { text: "Summarize my unread email every weekday" } });
     const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
@@ -536,7 +559,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
       { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "planque", input: { action: "tools", grant: "grt_Fresh123456", tools: ["LIST"] } } },
       { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "planque answered 503: the provider is unavailable", is_error: true } } },
       { event: "delta", data: { kind: "tool_call", call_id: "c4", tool: "planque", input: { action: "tools", grant: "grt_Expired1234", tools: ["LIST"] } } },
-      { event: "delta", data: { kind: "tool_result", call_id: "c4", result: { text: "planque answered 409: the sign-in expired", is_error: true } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c4", result: { text: "planque answered 409: the sign-in expired", is_error: true, code: "signed_out" } } },
     );
     const r = await stream(w, PATH, { token: "ana", body: { text: "Summarize my unread email every weekday" } });
     const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
@@ -571,7 +594,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
       { event: "delta", data: { kind: "tool_call", call_id: "c3", tool: "planque", input: { action: "describe", grant: "grt_Stripe12345", operation: "GetCharges" } } },
       { event: "delta", data: { kind: "tool_result", call_id: "c3", result: { text: "planque answered 400: no such operation", is_error: true } } },
       { event: "delta", data: { kind: "tool_call", call_id: "c4", tool: "planque", input: { action: "status", grant: "grt_Other123456" } } },
-      { event: "delta", data: { kind: "tool_result", call_id: "c4", result: { text: "planque answered 409: the sign-in was left", is_error: true } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c4", result: { text: "planque answered 409: the sign-in was left", is_error: true, code: "signed_out" } } },
     );
     const r = await stream(w, PATH, { token: "ana", body: { text: "Refund the duplicate charges every morning" } });
     const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
@@ -640,7 +663,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
       { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "request", server: "https://mcp.example.com/mcp", name: "replies" } } },
       { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "{\"grant\":{\"id\":\"grt_Example1234\",\"status\":\"pending\"}}" } } },
       { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "status", grant: "grt_Example1234" } } },
-      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 409: the sign-in was left", is_error: true } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "planque answered 409: the sign-in was left", is_error: true, code: "signed_out" } } },
     );
     const r = await stream(w, PATH, { token: "ana", body: { text: "Draft replies" } });
     const steps = r.events.filter((e) => e.event === "step").map((e) => e.data);
@@ -877,7 +900,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
     expect(r.events.filter((e) => e.event === "step").map((e) => e.data)).toEqual([{ call_id: "c1", status: "not_made" }, { call_id: "c2", status: "not_made" }, { call_id: "c3", status: "done" }]);
     expect(r.raw).not.toContain("documented fields");
     // One the person has a part in says so in tafs cloud's words, naming the app by its host when that's all it has.
-    const left = { text: "planque answered 409: the sign-in was left before it finished", is_error: true };
+    const left = { text: "planque answered 409: the sign-in was left before it finished", is_error: true, code: "signed_out" };
     const w2 = world();
     w2.agents.streamed.push(
       { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "request", api, name: "overdue" } } },
@@ -903,7 +926,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
 
   it("tells Coach a refusal for now is no answer for later, so a new ask makes a new request; one the app can't do stays as said", async () => {
     // 14 Nov: a new chat's "try again" for Gmail was answered from the earlier refusal's note, and nothing was asked.
-    const later = { text: "planque answered 503: Gmail can't be connected right now without asking for personal data this taf doesn't use. Try again later.", is_error: true };
+    const later = { text: "planque answered 503: Gmail can't be connected right now without asking for personal data this taf doesn't use. Try again later.", is_error: true, code: "vendor_unreachable" };
     const cant = { text: "planque answered 403: the app's sign-in lacks the scope this action needs", is_error: true };
     for (const [result, again] of [[later, true], [cant, false]] as const) {
       const w = world();
@@ -922,7 +945,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
 
   it("marks a refused connection past once a request for the same app goes through in the run, and not for another app", async () => {
     const w = world();
-    const refused = { text: "planque answered 409: managed sign-in isn't set up for this app", is_error: true };
+    const refused = { text: "planque answered 409: managed sign-in isn't set up for this app", is_error: true, code: "signed_out" };
     const github = { url: "https://thirdparty.github.com/openapi.json" };
     const shippo = { url: "https://api.goshippo.com/openapi.yaml" };
     w.agents.streamed.push(
@@ -948,7 +971,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
   it("marks a refused tools call past once Coach's corrected tools call on the same grant goes through, pending the owner's approval (14 Nov, 13:13)", async () => {
     const w = world();
     // A refusal the person has a part in (Coach's own end not made at once, never red).
-    const refused = { text: "planque answered 409: the sign-in expired", is_error: true };
+    const refused = { text: "planque answered 409: the sign-in expired", is_error: true, code: "signed_out" };
     w.agents.streamed.push(
       { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "tools", grant: "grt_Gmail12345", tools: [{ tool: "GMAIL_LIST", setup_reads: true }] } } },
       { event: "delta", data: { kind: "tool_result", call_id: "c1", result: refused } },
@@ -980,7 +1003,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
       { event: "delta", data: { kind: "tool_call", call_id: "c0", tool: "planque", input: { action: "catalog" } } },
       { event: "delta", data: { kind: "tool_result", call_id: "c0", result: { text: "{\"entries\":[{\"entry\":\"connector:composio:gmail@1\",\"vendor\":\"gmail\",\"title\":\"Gmail\"}]}" } } },
       { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "request", entry: "connector:composio:gmail", name: "replies", taf_name: "Replies", setup_reads: ["GMAIL_LIST"] } } },
-      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "planque answered 409: the sign-in was left", is_error: true } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "planque answered 409: the sign-in was left", is_error: true, code: "signed_out" } } },
       { event: "delta", data: { kind: "tool_call", call_id: "c2", tool: "planque", input: { action: "request", entry: "connector:composio:gmail", name: "replies", taf_name: "Replies", uses: ["GMAIL_LIST"] } } },
       { event: "delta", data: { kind: "tool_result", call_id: "c2", result: { text: "{\"grant\":{\"id\":\"grt_Gmail12345\",\"status\":\"pending\"}}" } } },
     );
@@ -997,7 +1020,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
       { event: "delta", data: { kind: "tool_call", call_id: "c0", tool: "planque", input: { action: "status", grant: "grt_Held123456" } } },
       { event: "delta", data: { kind: "tool_result", call_id: "c0", result: { text: "{\"id\":\"grt_Held123456\",\"vendor\":\"Gmail\",\"status\":\"connected\"}" } } },
       { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "request", reuse: "grt_Held123456", name: "digest", taf_name: "Daily digest", tools: [] } } },
-      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "planque answered 409: managed sign-in isn't set up for this app", is_error: true } } },
+      { event: "delta", data: { kind: "tool_result", call_id: "c1", result: { text: "planque answered 409: managed sign-in isn't set up for this app", is_error: true, code: "signed_out" } } },
     );
     const r = await stream(w, PATH, { token: "ana", body: { text: "A daily digest of my inbox" } });
     await new Promise((f) => setTimeout(f, 0));
@@ -1007,7 +1030,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
 
   it("keys a refused reuse to the grant it reuses, so a reuse of it that goes through clears it", async () => {
     const w = world();
-    const refused = { text: "planque answered 409: managed sign-in isn't set up for this app", is_error: true };
+    const refused = { text: "planque answered 409: managed sign-in isn't set up for this app", is_error: true, code: "signed_out" };
     w.agents.streamed.push(
       { event: "delta", data: { kind: "tool_call", call_id: "c1", tool: "planque", input: { action: "request", reuse: "grt_Held123456", name: "digest", taf_name: "Daily digest", tools: [] } } },
       { event: "delta", data: { kind: "tool_result", call_id: "c1", result: refused } },
@@ -1022,7 +1045,7 @@ describe("a message streamed (kiff/tafs#60)", () => {
 
   it("tells two refused apps apart by what they connect when neither name is known: one going through clears only its own", async () => {
     const w = world();
-    const refused = { text: "planque answered 409: managed sign-in isn't set up for this app", is_error: true };
+    const refused = { text: "planque answered 409: managed sign-in isn't set up for this app", is_error: true, code: "signed_out" };
     // Hosts that name no vendor (a cloud function's): both requests' vendor is "".
     const one = { url: "https://abc.execute-api.eu-west-1.amazonaws.com/openapi.json" };
     const two = { url: "https://xyz.execute-api.eu-west-1.amazonaws.com/openapi.json" };

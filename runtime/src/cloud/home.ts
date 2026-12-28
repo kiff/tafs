@@ -8,6 +8,7 @@
  * An amount carries the unit and decimal places KIFF declares for it, or none:
  * nothing here guesses a currency or a scale from a parameter's name.
  */
+import type { LapsedHeld } from "./ranout.js";
 import { type Lang, plural, wordsIn } from "./words/index.js";
 import { amountWords } from "./activity.js";
 import { type Fetch, KIFF_API, KIFFError, sessionRefusal } from "./kiff.js";
@@ -221,13 +222,15 @@ export interface Held {
   breaches?: Array<{ outcome?: string; unit?: string; card_unit?: string }>;
   /** For a held money call, what it moves, as KIFF read it (brief.ts heldMoves reads it). */
   moves?: unknown;
+  /** Its amount in KIFF's words, what the taf said of the call, and what it would be sent with, while KIFF has it. */
+  amount_text?: string; taf_about?: unknown; arguments?: unknown;
 }
 
 /** The colours the app has for tafs (`Theme.tafColors`). */
 export const COLORS = 6;
 
-async function read<T>(path: string, token: string, doFetch: Fetch, base: string, what = "the Cards"): Promise<T> {
-  const res = await doFetch(`${base}${path}`, { headers: { authorization: `Bearer ${token}`, accept: "application/json" } });
+async function read<T>(path: string, token: string, doFetch: Fetch, base: string, what = "the Cards", more: Record<string, string> = {}): Promise<T> {
+  const res = await doFetch(`${base}${path}`, { headers: { authorization: `Bearer ${token}`, accept: "application/json", ...more } });
   { const refused = await sessionRefusal(res); if (refused) throw refused; }
   if (!res.ok) throw new KIFFError(502, `KIFF answered ${res.status} for ${what}`);
   return (await res.json()) as T;
@@ -252,6 +255,13 @@ export async function readMandates(token: string, doFetch: Fetch = fetch, base =
 export async function readExceptions(token: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<Held[]> {
   const result = await read<{ exceptions?: Held[] }>("/v1/me/card-exceptions?status=held", token, doFetch, base, "the waiting calls");
   if (!Array.isArray(result.exceptions)) throw new KIFFError(502, "KIFF's waiting calls could not be read");
+  return result.exceptions;
+}
+
+/** The questions that ran out since `since`, as this person may see them: KIFF closed each, and nothing was done. */
+export async function readRanOut(token: string, since: Date, lang: string, doFetch: Fetch = fetch, base = KIFF_API): Promise<LapsedHeld[]> {
+  const result = await read<{ exceptions?: LapsedHeld[] }>(`/v1/me/card-exceptions?status=expired&since=${encodeURIComponent(since.toISOString())}`, token, doFetch, base, "the questions that ran out", { "accept-language": lang });
+  if (!Array.isArray(result.exceptions)) throw new KIFFError(502, "KIFF's questions that ran out could not be read");
   return result.exceptions;
 }
 
@@ -349,7 +359,8 @@ function window(raw: string | null | undefined, lang: Lang = "en"): { window: st
   return { window: w, window_words: windowWords(w, lang) };
 }
 
-const label = (action: string, title?: string | null) => title?.trim() || action;
+/** A tool as people read it: its title, else what it does in words. Never its raw name. */
+const label = (action: string, title?: string | null) => title?.trim() || toolWords(action);
 
 /**
  * Lines that would read the same get what tells them apart (kiff/tafs#138, item 53): two
@@ -360,7 +371,7 @@ const label = (action: string, title?: string | null) => title?.trim() || action
 export function distinct(rules: Rule[]): Rule[] {
   const tools = new Map<string, Set<string>>();
   for (const r of rules) tools.set(r.label, (tools.get(r.label) ?? new Set<string>()).add(r.action));
-  return rules.map((r) => ((tools.get(r.label)?.size ?? 0) > 1 ? { ...r, label: `${r.label} · ${toolWords(r.action)}` } : r));
+  return rules.map((r) => ((tools.get(r.label)?.size ?? 0) > 1 && r.label !== toolWords(r.action) ? { ...r, label: `${r.label} · ${toolWords(r.action)}` } : r));
 }
 
 /**
@@ -503,7 +514,7 @@ export function cardView(m: Mandate, lang: Lang = "en"): CardView {
   const counted = (m.counted ?? []).flatMap((c) => {
     const lines = (c.lines ?? []).filter((l): l is string => typeof l === "string" && showsWords(l));
     if (typeof c.tool !== "string" || !c.tool || lines.length === 0) return [];
-    const title = (m.grants ?? []).find((g) => g.action === c.tool)?.title?.trim() || c.tool;
+    const title = label(c.tool, (m.grants ?? []).find((g) => g.action === c.tool)?.title);
     return [{ tool: c.tool, title, lines }];
   });
   const each_item = (m.aggregates ?? []).filter((a) => a.per).map((a) => eachItemWords(a, lang));

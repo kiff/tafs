@@ -111,5 +111,31 @@ final class KnobTests: XCTestCase {
         let draft = try XCTUnwrap(k.draft)
         XCTAssertEqual(draft.rings.map { $0.0 }, [.wakes, .what], "an empty ring is left out")
         XCTAssertEqual(draft.rings.first?.1, ["Weekdays at 09:00"])
+        XCTAssertNil(draft.against, "a first dial is no change")
+        XCTAssertFalse(draft.isChange)
+    }
+
+    /// A change to a taf that runs, as tafs cloud serves it (`against`, the live version it was compared with): the card is
+    /// headed "A change to {taf}", its one group isn't headed again, and two versions that couldn't be compared offer no yes.
+    func testAChangeToATafThatRunsIsHeadedSoAndUncomparedTakesNoYes() throws {
+        let k = try JSONDecoder().decode(TafsCloud.Knob.self, from: Data(#"""
+        {"version":1,"draft":{"version":2,"against":1,"words":["A change to Morning list","New · Weekdays at 08:00"],
+         "groups":[{"name":"A change to Morning list","wakes":["New · Weekdays at 08:00"],"what":[],"results":[]}]}}
+        """#.utf8))
+        let draft = try XCTUnwrap(k.draft)
+        XCTAssertEqual(draft.against, 1)
+        XCTAssertTrue(draft.isChange)
+        XCTAssertFalse(draft.unchecked)
+        let unchecked = try XCTUnwrap(JSONDecoder().decode(TafsCloud.Knob.self, from: Data(#"""
+        {"version":1,"draft":{"version":2,"unchecked":true,"words":["A change to Morning list","We couldn't check what changes. Try again."]}}
+        """#.utf8)).draft)
+        XCTAssertTrue(unchecked.unchecked)
+        XCTAssertTrue(unchecked.isChange)
+        let view = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/Views/SetupChatView.swift"), encoding: .utf8)
+        XCTAssertTrue(view.contains("Eyebrow(text: draft?.isChange == true ? Words.Knob.changeTitle(taf: taf.name) : taf.name + Words.Coach.willWorkLike)"))
+        XCTAssertTrue(view.contains("if !(draft.isChange && draft.groups.count == 1) {"), "the change isn't headed twice")
+        XCTAssertTrue(view.contains("if let tafID, model.manages(tafID), !draft.unchecked {"), "no yes on what couldn't be compared")
+        XCTAssertFalse(Words.Knob.changeTitle(taf: "Morning list").isEmpty)
     }
 }

@@ -10,7 +10,7 @@ Read only, always. Play's API reads tracks and listings only inside an edit, so 
 the edit unsaved: nothing is uploaded, changed or sent for review, and managed publishing never sees it. This file never names
 Play's save call, and the workflow fails if it ever does (`.github/workflows/play-status.yml`).
 
-  play_status.py           prints the tracks, one line per release
+  play_status.py           prints the tracks, one line per release, then each production release's own state
   play_status.py --states  prints each production track's releases with Play's lifecycle state (PUBLISHED, IN_REVIEW...)
   play_status.py --store [--kept-countries N]
                            prints, as JSON, what the site's download pages show: whether the phone and the watch are
@@ -78,22 +78,7 @@ def lines(tracks: list) -> list:
         for r in releases:
             codes = ", ".join(str(c) for c in r.get("versionCodes") or []) or "-"
             out.append(f"{t.get('track', '?')}: {r.get('name') or '(no name)'} · {r.get('status', '?')}{share(r)} · {codes}")
-    if any(production(t) and any(r.get("status") == "completed" for r in t.get("releases") or []) for t in tracks):
-        out.append(IN_REVIEW_NOTE)
     return out
-
-
-# Play's tracks API shows a production release that was sent for review as completed, the same as one that passed review
-# and is live: Wear 0.4.0 read "completed" here from 22 to 26 Nov while Google reviewed it, then rejected it. Only Play
-# Console's Publishing overview says which, so the board says so under any completed production release.
-IN_REVIEW_NOTE = ("note: a completed production release may still be in Google's review or rejected; Play's API reads them the "
-                  "same as live. Publishing overview in Play Console says which.")
-
-
-def production(track: dict) -> bool:
-    """The phone's production track or another form factor's (wear:production)."""
-    name = track.get("track", "")
-    return name == "production" or name.endswith(":production")
 
 
 def languages(listings: list) -> str:
@@ -173,9 +158,10 @@ def version_of(name: str) -> str:
 
 
 def top_code(r: dict) -> int:
-    """A release's highest version code, from its active artifacts: 0 when it says none."""
+    """A release's highest version code, from its active artifacts, else from its name ("185 (1.2.6)" is 185): 0 with neither."""
     codes = [a.get("versionCode") for a in r.get("activeArtifacts") or [] if isinstance(a, dict)]
-    return max([int(c) for c in codes if isinstance(c, (int, str)) and str(c).isdigit()], default=0)
+    named = re.match(r"([0-9]{1,10}) \(", str(r.get("releaseName", "")))
+    return max([int(c) for c in codes if isinstance(c, (int, str)) and str(c).isdigit()], default=int(named[1]) if named else 0)
 
 
 def published(rs: list) -> dict:
@@ -190,6 +176,33 @@ def published(rs: list) -> dict:
     if not v:
         sys.exit("a published release has no plain version in its name")
     return {"live": True, "version": v}
+
+
+# What a release newer than the published one waits for, by Play's own state for it (all seven of its states are here or
+# in IDLE): Google's review, or our Publish once Google said yes, or us since Google said no.
+WAITS = {
+    "RELEASE_LIFECYCLE_STATE_IN_REVIEW": "in_review",
+    "RELEASE_LIFECYCLE_STATE_APPROVED_NOT_PUBLISHED": "approved",
+    "RELEASE_LIFECYCLE_STATE_NOT_APPROVED": "refused",
+}
+IDLE = {PUBLISHED, "RELEASE_LIFECYCLE_STATE_DRAFT", "RELEASE_LIFECYCLE_STATE_NOT_SENT_FOR_REVIEW"}
+
+
+def waiting(rs: list) -> dict | None:
+    """What the track's newest release waits for, or None where it waits for nobody or people have it."""
+    newest = max(rs, key=top_code, default=None)
+    if newest is None or newest.get("releaseLifecycleState") in IDLE:
+        return None
+    v = version_of(str(newest.get("releaseName", "")))
+    if not v:
+        sys.exit("a release that waits has no plain version in its name")
+    return {"version": v, "state": WAITS.get(newest.get("releaseLifecycleState"), "unknown")}
+
+
+def app_of(rs: list) -> dict:
+    """One app as stores.json has it: what's published, and what waits beside it, in "next"."""
+    said, newer = published(rs), waiting(rs)
+    return {**said, "next": newer} if newer else said
 
 
 def countries(token: str) -> int:
@@ -207,7 +220,7 @@ def countries(token: str) -> int:
 
 def store(token: str, kept_countries=None) -> dict:
     """What stores.json says of Google Play."""
-    out = {key: published(releases(token, track)) for key, track in STORE_TRACKS.items()}
+    out = {key: app_of(releases(token, track)) for key, track in STORE_TRACKS.items()}
     if not out["phone"]["live"]:
         out["countries"] = 0
     elif kept_countries is not None:
@@ -230,6 +243,20 @@ def states(token: str) -> list:
     return out
 
 
+def board(token: str) -> list:
+    """The whole board. Play's tracks read a production release that waits for review, or that waits for us to publish it,
+    as completed, the same as a live one: Wear 0.4.0 read so for four days before Google rejected it. So each production
+    release's own state stands under the tracks, and one that Google approved says so while it waits for us."""
+    # Asked before the edit is opened, as the download pages' read does: asked after one, Play answered 403.
+    try:
+        own = states(token)
+    except SystemExit as e:
+        # Said as not read, never left out: with no line here, "completed" above would read as live.
+        own = [f"not read: {e}"]
+    tracks, listings = read(token)
+    return lines(tracks) + ["review: " + line for line in own] + [languages(listings)] + read_subscriptions(token)
+
+
 def main() -> None:
     token = os.environ.get("PLAY_ACCESS_TOKEN", "")
     if not token:
@@ -247,11 +274,7 @@ def main() -> None:
             sys.exit("usage: play_status.py --store [--kept-countries N]")
         print(json.dumps(store(token, kept)))
         return
-    tracks, listings = read(token)
-    for line in lines(tracks):
-        print(line)
-    print(languages(listings))
-    for line in read_subscriptions(token):
+    for line in board(token):
         print(line)
 
 

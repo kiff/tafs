@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { HIDDEN } from "../src/cloud/brand.js";
 import { type BuyingProfile, BuyingRefusal, buyingKey, closeLine, type Closing, documentsPlaceUnsigned, keptInFilesLine, moneyOf, profileOf, sentLine } from "../src/cloud/buying.js";
 import type { VendorPlace } from "../src/cloud/places.js";
-import { buyingTafs, coachTool, type Deps, handle, type HTTPEvent, SEVERAL_ADDRESSES, type Taf } from "../src/cloud/handler.js";
+import { buyingTafs, coachTool, type Deps, handle, type HTTPEvent, NO_ADDRESS, SEVERAL_ADDRESSES, type Taf, UNREAD_ADDRESS } from "../src/cloud/handler.js";
 import { contract } from "./contract.js";
 import { fakeAgents, memoryAccounts, memoryArchived, memoryClaims, memoryCoach, memoryKeys, memoryNames, memoryRemovals, memorySlots, memoryTafs } from "./fakes.js";
 
@@ -112,8 +112,7 @@ describe("Coach reads only whether a buying profile is kept", () => {
     const state = async () => (await coachTool("tafs_state", {}, coachCall, deps)) as { buying: { kept: boolean; ask?: string } };
     const before = await state();
     expect(before.buying.kept).toBe(false);
-    expect(before.buying.ask).toMatch(/^Before drafting a taf that buys, ask for the buying profile/);
-    expect(before.buying.ask).toContain("Settings → Buying");
+    expect(before.buying.ask).toBe(NO_ADDRESS);
     expect((await call("PUT", { profile: COMPANY_PROFILE, version: 0 })).status).toBe(200);
     const after = await state();
     expect(after.buying).toEqual({ kept: true });
@@ -154,15 +153,25 @@ describe("a run's log says how many addresses the account keeps", () => {
   });
 });
 
-describe("Coach hears to ask which address when several are kept", () => {
+describe("Coach hears to ask where a purchase goes when none is kept, or several", () => {
   // 16: tafs cloud fills a purchase's address only where one is kept (approval.ts savedAddress), so with several the
   // person names which, once. Coach hears that by count alone, never an address.
-  it("asks which one in tafs_state, with no address in it; one address asks nothing", async () => {
+  it("asks where in tafs_state, for this taf alone and with no address or page in it; one address asks nothing", async () => {
     const { call, deps } = world(BILLING);
     const coachCall = { tenant: T, coach: "setup-acme", notify: () => ({ url: "https://tafs.test/v1/runs/ended", ref: "r" }) };
     const state = async () => (await coachTool("tafs_state", {}, coachCall, deps)) as { buying: { kept: boolean; ask?: string } };
     const base = COMPANY_PROFILE as { deliver_to: Array<Record<string, string>> };
     const second = { ...base.deliver_to[0], line1: "9 quai de Bercy", postal_code: "75012" };
+    const none = await state();
+    expect(none.buying).toEqual({ kept: false, ask: NO_ADDRESS });
+    // Kept somewhere it can't be read from: Coach asks all the same, and never says that none is kept.
+    const down = { ...deps, coach: { ...deps.coach!, get: (key: string) => key === buyingKey(T) ? Promise.reject(new Error("busy")) : deps.coach!.get(key) } } as Deps;
+    expect(((await coachTool("tafs_state", {}, coachCall, down)) as { buying: unknown }).buying).toEqual({ kept: false, ask: UNREAD_ADDRESS });
+    expect(UNREAD_ADDRESS).not.toMatch(/no delivery address is kept/i);
+    for (const said of [NO_ADDRESS, SEVERAL_ADDRESSES, UNREAD_ADDRESS]) {
+      expect(said).toContain("ask the person where what it buys is delivered");
+      expect(said).not.toMatch(/Settings|profile/);
+    }
     expect((await call("PUT", { profile: { ...base, deliver_to: [base.deliver_to[0], second] }, version: 0 })).status).toBe(200);
     const several = await state();
     expect(several.buying).toEqual({ kept: true, ask: SEVERAL_ADDRESSES });

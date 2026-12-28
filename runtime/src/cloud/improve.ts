@@ -9,6 +9,9 @@ import { createHash } from "node:crypto";
 import type { CardSummary, Money, Rule } from "./home.js";
 import { type Fetch, KIFF_API, KIFFError, sessionRefusal } from "./kiff.js";
 import { TAFS_LINES } from "./words/index.js";
+import { COACH_LINES } from "./coach.js";
+import { CONNECTIONS_LINES } from "./connections.js";
+import { RAN_OUT_NOTE } from "./ranout.js";
 
 /** One call of the account's, as KIFF's activity records it, as much as Setup reads. */
 export interface ActivityCall {
@@ -50,7 +53,7 @@ export interface ImprovedTaf {
   /** A taf with its own job: that job's instructions as its live version has them (written at setup, or by a version's `how`). */
   how?: string;
   /** Its versions, oldest first, without the ones Coach withdrew; undefined when they couldn't be read. */
-  versions?: ReadonlyArray<{ n: number; note: string; live: boolean }>;
+  versions?: ReadonlyArray<{ n: number; note: string; live: boolean; declined?: boolean }>;
   /** The version the owner is trying now (its open trial), if any. */
   trying?: number;
   /** Its Cards KIFF says ask on money calls only because they were signed before within (resignCards). */
@@ -80,7 +83,7 @@ function versionLines(taf: ImprovedTaf): string[] {
   if (!taf.versions?.length) return taf.trying ? [trying(taf.trying)] : [];
   return [
     "Its versions, oldest first:",
-    ...taf.versions.map((v) => `- version ${v.n}${v.live ? " (live)" : ""}${v.n === taf.trying ? " (the owner is trying it now)" : ""}: ${v.note.replace(/\s+/g, " ").trim()}`),
+    ...taf.versions.map((v) => `- version ${v.n}${v.live ? " (live)" : ""}${v.n === taf.trying ? " (the owner is trying it now)" : ""}${v.declined ? " (the owner said no to it: never build on it)" : ""}: ${v.note.replace(/\s+/g, " ").trim()}`),
     ...(taf.trying ? [trying(taf.trying)] : []),
   ];
 }
@@ -409,6 +412,15 @@ export function signedCards(text: string): HeldCard[] {
   });
 }
 
+/** Opens the owner's answer to a door's knock (doors.ts knockInstruction): their words first, then the message it's about. */
+const KNOCK = "[door knock ";
+
+/**
+ * How each message begins that tafs cloud writes something into. kiff/agents reads the person's part of one by the same list
+ * (test/fixtures/message-openings.json, the same file there), so a new opening goes in both.
+ */
+export const MESSAGE_OPENINGS: readonly string[] = [KNOCK, "[improve taf ", COACH_LINES, "[did this happen ", CONNECTIONS_LINES, RAN_OUT_NOTE, ...TAFS_LINES];
+
 /**
  * What the owner wrote, as the app shows it: an improvement's first message
  * carries the taf's context in front (improveContext), which is Setup's to
@@ -418,11 +430,11 @@ export function signedCards(text: string): HeldCard[] {
 export function ownerWords(text: string): string {
   // An envelope with no owner part (an attachment alone: "The owner says:" ends it, trimmed of its space) is all
   // tafs cloud's, never the owner's: nothing of it is shown (the coach-lines leak, 13 Nov).
-  if (text.startsWith("[door knock ")) {
+  if (text.startsWith(KNOCK)) {
     const m = text.match(/^\[door knock [^\]\n]*\] The owner says:[ \t]*([\s\S]*?)(?:\n\n|$)/);
     return m?.[1]?.trim() ?? "";
   }
-  if (!text.startsWith("[improve taf ") && !text.startsWith("[tafs coach lines]") && !text.startsWith("[did this happen ") && !text.startsWith("[tafs connections]") && !TAFS_LINES.some((l) => text.startsWith(l))) return withoutChatNotes(text);
+  if (!MESSAGE_OPENINGS.some((o) => text.startsWith(o))) return withoutChatNotes(text);
   const at = text.lastIndexOf("\nThe owner says:");
   return at < 0 ? "" : withoutChatNotes(text.slice(at + "\nThe owner says:".length).trim());
 }

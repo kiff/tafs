@@ -28,6 +28,7 @@
   "people.group_uses": "{group} {taf} का उपयोग करता है: {people}।",
   "people.groups": "समूह",
   "people.last_ran": "आखिरी बार {time} पर चला",
+  "people.last_ran_day": "आखिरी बार {date} को {time} पर चला",
   "people.make_manager": "प्रबंधक बनाएँ",
   "people.make_member": "सदस्य बनाएँ",
   "people.make_role_manager": "{who} को {group} का प्रबंधक बनाएँ",

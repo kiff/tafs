@@ -1,0 +1,1 @@
+- **Going back to a version is signed for as any install is:** the yes to that version's own Card counts for its first install alone, so a plain tap is enough only where going back gives the taf nothing more ([api.md](docs/api.md)).

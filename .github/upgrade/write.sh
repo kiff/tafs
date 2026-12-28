@@ -1,27 +1,41 @@
 #!/usr/bin/env bash
-# One pass of tafs cloud's upgradeDefinitions, after the gate (run.mjs): which accounts, and whether it writes or only counts.
+# tafs cloud's upgradePass, called until none is left: which accounts, and whether it writes or only counts. In production it
+# comes after the gate (run.mjs); on the test stack, which holds our own test accounts alone, behind each deploy (runtime.yml).
 # Says its counts per outcome and job, and fails on any failed write. The log is public: never an account or a taf.
-#   write.sh five|every dry|real        TEST_TENANTS: our five accounts' ids, comma-separated, from a secret
+#   write.sh five|every dry|real [function]        TEST_TENANTS: our five accounts' ids, comma-separated, from a secret
 set -euo pipefail
 case "${1:-}" in five | every) who=$1 ;; *) echo "::error::write.sh: five or every"; exit 1 ;; esac
 case "${2:-}" in dry) dry=true ;; real) dry=false ;; *) echo "::error::write.sh: dry or real"; exit 1 ;; esac
+fn=${3:-tafs-cloud}
 summary=${GITHUB_STEP_SUMMARY:-/dev/null}
-out=$(mktemp); trap 'rm -f "$out"' EXIT
+out=$(mktemp); all=$(mktemp); trap 'rm -f "$out" "$all"' EXIT
 payload=$(jq -cn --argjson dry "$dry" '{upgrade: {dry_run: $dry}}')
 if [ "$who" = five ]; then
   tenants=$(jq -cn --arg s "${TEST_TENANTS:-}" '$s | split(",") | map(gsub("^\\s+|\\s+$"; "")) | map(select(length > 0)) | unique')
   n=$(jq length <<<"$tenants")
   [ "$n" -gt 0 ] || { echo "::error::our five accounts only, but the UPGRADE_TEST_TENANTS secret names no account"; exit 1; }
-  payload=$(jq -cn --argjson dry "$dry" --argjson tenants "$tenants" '{upgrade: {dry_run: $dry, tenants: $tenants}}')
+  payload=$(jq -c --argjson tenants "$tenants" '.upgrade.tenants = $tenants' <<<"$payload")
   echo "our accounts only: $n" | tee -a "$summary"
 fi
-aws lambda invoke --function-name tafs-cloud --cli-binary-format raw-in-base64-out \
-  --payload "$payload" "$out" >/dev/null
-if jq -e '.errorMessage' "$out" >/dev/null; then
-  echo "::error::$(jq -r .errorMessage "$out")"
-  exit 1
-fi
-echo "dry run: $dry" | tee -a "$summary"
+passes=0; after=null
+while :; do
+  # A pass ends before the function's 60 seconds, so 90 is an answer that isn't coming. The CLI never asks a second time by itself.
+  AWS_MAX_ATTEMPTS=1 aws lambda invoke --function-name "$fn" --cli-binary-format raw-in-base64-out --cli-read-timeout 90 \
+    --payload "$payload" "$out" >/dev/null
+  if jq -e '.errorMessage' "$out" >/dev/null; then
+    echo "::error::pass $((passes + 1)): $(jq -r .errorMessage "$out")"
+    exit 1
+  fi
+  jq -ce '.upgraded | arrays' "$out" >> "$all" || { echo "::error::pass $((passes + 1)) gave nothing to count"; exit 1; }
+  passes=$((passes + 1))
+  next=$(jq -c '.next' "$out")
+  [ "$next" != null ] || break
+  [ "$next" != "$after" ] || { echo "::error::pass $passes stopped where the one before it did"; exit 1; }
+  after=$next
+  payload=$(jq -c --argjson after "$after" '.upgrade.after = $after' <<<"$payload")
+done
+jq -s '{upgraded: add}' "$all" > "$out"
+echo "dry run: $dry, passes: $passes" | tee -a "$summary"
 jq -r '.upgraded | group_by(.outcome) | map("\(.[0].outcome): \(length)" + (if .[0].outcome == "current" then "" else " (" + (group_by(.job) | map("\(.[0].job) \(length)") | join(", ")) + ")" end)) | .[]' "$out" | tee -a "$summary"
 jq -r '.upgraded | map(select(.outcome == "failed")) | group_by(.error) | map("failed (\(length)), \(.[0].job): \(.[0].error | gsub("taf-[A-Za-z0-9]+"; "taf-…"))") | .[]' "$out"
 if jq -e '.upgraded | any(.outcome == "failed")' "$out" >/dev/null; then exit 1; fi

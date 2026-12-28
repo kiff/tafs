@@ -41,6 +41,27 @@ final class SetupShapeTests: XCTestCase {
     }
 
     /// No plan shown: what Setup asked of the owner, and where each stands.
+    /// A second taf begun in the same chat isn't headed by the first one's name: from its card on, KIFF's name for it (its draft's
+    /// label), and the first one's again after a no to it. Before any taf is made, none, as before. As Windows' v1.2.55.
+    func testASecondTafInTheSameChatIsHeadedByItsOwnName() throws {
+        var thread = SetupThread()
+        thread.components = [
+            try shown(#"{"type":"approval","id":"first","draft":"drf_1"}"#, 1),
+        ]
+        let second = try JSONDecoder().decode(KIFFClient.AgentDraft.self, from: Data(
+            #"{"id":"drf_2","agent_id":"invoices-y","status":"draft","version":"v1","label":"Invoices","cards":[]}"#.utf8))
+        let drafts = ["drf_1": try draft("draft"), "drf_2": second]
+        XCTAssertNil(SetupShape(thread: thread, grants: [], drafts: drafts, waiting: "first", states: ["first": .needsYou]).name,
+                     "no taf made yet: none, as before")
+        thread.components.append(try shown(#"{"type":"result","id":"done","taf":{"agent":"refunds-x","name":"Refunds","job":"refunds","draft":"drf_1"},"text":"Done."}"#, 2))
+        XCTAssertEqual(SetupShape(thread: thread, grants: [], drafts: drafts, waiting: nil, states: ["first": .done]).name, "Refunds")
+        thread.components.append(try shown(#"{"type":"approval","id":"second","draft":"drf_2"}"#, 3))
+        XCTAssertEqual(SetupShape(thread: thread, grants: [], drafts: drafts, waiting: "second", states: ["first": .done, "second": .needsYou]).name,
+                       "Invoices", "the second taf's card: KIFF's name for it, never the first one's")
+        XCTAssertEqual(SetupShape(thread: thread, grants: [], drafts: drafts, waiting: nil, states: ["first": .done, "second": .declined]).name,
+                       "Refunds", "after a no to it: the one made before")
+    }
+
     func testWithoutAPlanTheAsks() throws {
         var thread = SetupThread()
         thread.messages = [
@@ -63,6 +84,31 @@ final class SetupShapeTests: XCTestCase {
         XCTAssertEqual(declined.steps.last?.state, .skipped)
         let failed = SetupShape(thread: thread, grants: grants, drafts: [:], waiting: nil, states: ["connect": .failed("planque is down")])
         XCTAssertEqual(failed.steps.last?.state, .failed)
+    }
+
+    /// A card Coach drew again for the same connection is history, not a step: the newer card is the step, one that had its yes
+    /// before it stays, done, and a ready taf never reads "1 of 2" for good. The four ways it goes (as Windows has them).
+    func testACardCoachDrewAgainIsNoStepOfItsOwn() throws {
+        var thread = SetupThread()
+        thread.messages = [TafsCloud.ChatMessage(at: at(0), from: .owner, text: "Refunds, please", session: "s1")]
+        thread.components = [
+            try shown(#"{"type":"approval","id":"first","grant":"g_01"}"#, 2),
+            try shown(#"{"type":"approval","id":"again","grant":"g_01"}"#, 9),
+        ]
+        XCTAssertTrue(thread.replaced("first"))
+        let grants = [try grant("pending")]
+        func steps(_ states: [String: AppModel.CardState], waiting: String?) -> [SetupShape.Step.State] {
+            SetupShape(thread: thread, grants: grants, drafts: [:], waiting: waiting, states: states).steps.map(\.state)
+        }
+        XCTAssertEqual(steps(["first": .needsYou, "again": .needsYou], waiting: "again"), [.needsYou], "nobody answered: one step, the newer")
+        XCTAssertEqual(steps(["first": .needsYou, "again": .done], waiting: nil), [.done], "only the newer approved: 1 of 1, done")
+        XCTAssertEqual(steps(["first": .declined, "again": .done], waiting: nil), [.done], "declined, then approved: the no is history")
+        XCTAssertEqual(steps(["first": .done, "again": .needsYou], waiting: "again"), [.done, .needsYou],
+                       "approved, then asked for more: the yes stays, done, and the newer needs them")
+        let model = try String(contentsOf: URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Tafs/App/AppModel.swift"), encoding: .utf8)
+        XCTAssertTrue(model.contains("return setupCardState(c) == .needsYou && !setupThread.replaced(c.id)"),
+                      "a card drawn again is never the one waiting for its person")
     }
 
     /// The tools: each grant the conversation names, once, with where it stands; a

@@ -202,7 +202,9 @@ class NoAppCardTest {
     draw(card(""","title":"$title","text":"$text","draft_version":"v7""""),
       state(read(cards = """[{"grants":[{"action":"create_refund_repg","title":"Refund a payment"}]}]""")))
     compose.onAllNodesWithTag("no-app-approve-ap1").assertCountEquals(0)
-    compose.onNodeWithTag(bot.tafs.app.views.NO_APP_DRAFT_DIFFERS).assertExists()
+    // tafs cloud's "no Card" text isn't so beside a Card: it isn't drawn, and the card says it can't be read, with Try again.
+    compose.onAllNodesWithTag(bot.tafs.app.views.NO_APP_TEXT).assertCountEquals(0)
+    compose.onNodeWithTag(bot.tafs.app.views.NO_APP_TEXT_BESIDE_CARDS).assertExists()
   }
 
   @Test fun aDraftAtAnotherVersionIsNeverApproved() {

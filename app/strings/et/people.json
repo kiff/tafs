@@ -28,6 +28,7 @@
   "people.group_uses": "Tafi {taf} kasutab grupp {group}: {people}.",
   "people.groups": "Grupid",
   "people.last_ran": "Viimati käivitus {time}",
+  "people.last_ran_day": "Viimati käivitus {date} kell {time}",
   "people.make_manager": "Tee halduriks",
   "people.make_member": "Tee liikmeks",
   "people.make_role_manager": "Tee {who} grupi {group} halduriks",

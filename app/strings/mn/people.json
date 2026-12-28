@@ -28,6 +28,7 @@
   "people.group_uses": "{group} {taf}-ыг ашигладаг: {people}.",
   "people.groups": "Бүлгүүд",
   "people.last_ran": "Сүүлд {time}-д ажилласан",
+  "people.last_ran_day": "Сүүлд {date}, {time}-д ажилласан",
   "people.make_manager": "Менежер болгох",
   "people.make_member": "Гишүүн болгох",
   "people.make_role_manager": "{who}-ийг {group}-ийн менежер болгох",

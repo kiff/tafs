@@ -29,6 +29,39 @@ struct ComputerAsks: View {
     }
 }
 
+/// How far a list is read. An empty one says "nothing" only once it was.
+enum ListRead {
+    case reading, unread, read
+
+    /// What an empty list says in place of "nothing"; nil once it's read.
+    var words: String? {
+        switch self {
+        case .reading: return Words.Common.loading
+        case .unread: return Words.Home.couldntLoadFromKiff
+        case .read: return nil
+        }
+    }
+}
+
+/// In an empty list's place until it's read: that it's being read, or that it couldn't be, with Try again.
+struct NotRead: View {
+    @EnvironmentObject private var model: AppModel
+    let list: ListRead
+
+    var body: some View {
+        if let words = list.words {
+            Panel {
+                Text(words).scaledFont(15, weight: .semibold).foregroundColor(list == .reading ? Theme.dim : Theme.ink)
+                if list == .unread {
+                    Button(Words.Common.tryAgain) { Task { await model.refresh() } }
+                        .buttonStyle(OutlineButtonStyle())
+                        .accessibilityIdentifier("list.unread.again")
+                }
+            }
+        }
+    }
+}
+
 extension View {
     /// A computer's requests read as the screen opens, and every 30 seconds while it's open, as Android does: a request lives
     /// five minutes, and somebody is looking at this page for it. On the screen, never on `ComputerAsks`, which draws nothing
@@ -72,14 +105,30 @@ struct NeedsYouView: View {
                     // An app a taf uses whose sign-in ended (the brief's "Sign in again"), in tafs cloud's words, as on Android.
                     ForEach(model.reconnects) { r in ReconnectCard(reconnect: r).id("reconnect|" + r.id) }
                 }
+                // Questions that ran out, of the last week (docs/api.md): nothing was done; Do it now or Leave it. tafs cloud's word
+                // on one that was over already stands above them; a list it couldn't read says so, never none.
+                if let note = model.ranOutNote {
+                    Text(note).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                }
+                ForEach(model.ranOut) { r in RanOutCard(item: r).id("ran-out|" + r.id) }
+                if model.ranOutUnread {
+                    Panel {
+                        Text(Words.Common.couldNotReadWhy(what: Words.NeedsYou.RanOut.label, why: PlainError.words(status: 502)))
+                            .scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityIdentifier("needs-you.ran-out-unread")
+                }
                 // A reply its taf wrote that waits for the owner to send it, listed in its newest reply's line (tafs cloud's).
                 // A knock waits on nothing of the owner's: it stays on the door's light and in its doors (`Taf.waitsInNeedsYou`).
                 let replying = model.tafs.filter(\.waitsInNeedsYou)
                 // A money call whose outcome KIFF can't prove: the owner says whether it happened.
                 ForEach(model.unproven) { call in DidThisHappenCard(call: call) }
                 ForEach(model.cardUnitExceptions) { ask in CardUnitExceptionPanel(ask: ask).id(ask.id) }
-                // A held call that couldn't be read still waits: never "Nothing is waiting" while one does.
-                if model.held.isEmpty && model.heldUnread == 0 && replying.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.asks.isEmpty && !model.asksUnread && model.signInNeeds.isEmpty && model.reconnects.isEmpty && model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty {
+                // A held call that couldn't be read still waits: never "Nothing is waiting" while one does, nor before the
+                // held calls are read, whatever else is listed above.
+                if model.heldRead != .read {
+                    NotRead(list: model.heldRead)
+                } else if model.held.isEmpty && model.heldUnread == 0 && replying.isEmpty && model.unproven.isEmpty && model.cardUnitExceptions.isEmpty && model.yourSteps.isEmpty && model.asks.isEmpty && !model.asksUnread && model.signInNeeds.isEmpty && model.reconnects.isEmpty && model.ranOut.isEmpty && !model.ranOutUnread && model.coachWaiting.isEmpty && model.repliesWaiting.isEmpty {
                     // Board 6, nothing waiting (docs/ios-app.md › Illustrations), above its words.
                     Illustration.nothingWaiting.frame(maxWidth: .infinity)
                     Panel {
@@ -248,6 +297,13 @@ struct HeldCallCard: View {
                     .scaledFont(13).foregroundColor(Theme.soft)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("held.unreadable")
+            } else if model.holderName(call.tafID) == nil {
+                // Its taf isn't named here ("A taf"): a yes to nobody its person can tell, so Refuse only, below, until the name
+                // is read, the rule on every app.
+                Text(Words.NeedsYou.heldUnnamed)
+                    .scaledFont(13).foregroundColor(Theme.soft)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("held.unnamed")
             } else if model.showsApprovalKeyLost, call.kiffID != nil {
                 // Approving or extra room would fail: the way out instead. Refuse stays below.
                 ApprovalKeyLostLine()
@@ -330,14 +386,15 @@ struct HeldCallCard: View {
             // A call read only in part is refused, nothing else (`HeldCall.offersRefuse`).
             // The other choices: side by side, stacked at the accessibility text sizes, so Refuse stays in the card.
             (dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))) {
-                if call.offersNextSteps {
+                // A call whose taf isn't named here is refused, nothing else (`AppModel.answer` sends no other answer for it).
+                if call.offersNextSteps, model.holderName(call.tafID) != nil {
                     ForEach(call.nextSteps, id: \.self) { step in
                         Button(step) { send(.nextStep(step)) }
                             .buttonStyle(OutlineButtonStyle())
                     }
                 }
                 // A held mail send: Change refuses it with the person's words for the taf, which drafts again.
-                if call.offersChange {
+                if call.offersChange, model.holderName(call.tafID) != nil {
                     Button(Words.NeedsYou.change) { changing = true }
                         .buttonStyle(OutlineButtonStyle())
                         .accessibilityIdentifier("held.change")

@@ -1,0 +1,1 @@
+- **A computer hears what its person's yes on the phone came to:** taken, or refused where installing was refused after it ([api.md](docs/api.md)).

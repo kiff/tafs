@@ -28,6 +28,7 @@
   "people.group_uses": "{group} uses {taf}: {people}.",
   "people.groups": "Groups",
   "people.last_ran": "Last ran at {time}",
+  "people.last_ran_day": "Last ran on {date} at {time}",
   "people.make_manager": "Make the manager",
   "people.make_member": "Make a member",
   "people.make_role_manager": "Make {who} a manager of {group}",

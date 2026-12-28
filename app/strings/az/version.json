@@ -3,6 +3,7 @@
   "version.brings_new_card": "yeni Card gətirir",
   "version.cant_any_more": "Taf-ınız artıq bunu edə bilmir.",
   "version.cant_go_live": "{n} versiyası indi işə düşə bilmir. {why}",
+  "version.card_comes_next": "Bu versiyanın Card-ı sonra gəlir: icazə verdikləri ilə, ayrıca təsdiq üçün.",
   "version.card_not_read": "Bu versiyanın Card-ı oxuna bilmədi. {why}",
   "version.card_note.issues": "Keçid zamanı taf-ınız işləmir. Bir dəfə təsdiq etmək bu Card-ları KIFF-də verir, sonra bu versiya işə düşür.",
   "version.card_note.issues_biometry": "Keçid zamanı taf-ınız işləmir. {biometry} ilə bir dəfə təsdiq etmək bu Card-ları KIFF-də verir, sonra bu versiya işə düşür.",

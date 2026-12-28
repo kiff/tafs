@@ -61,10 +61,11 @@ type PartialLang = (typeof PARTIAL_LANGUAGES)[number];
 
 /**
  * The lines a partial language writes first, by key prefix: the AI consent's, Home's, push titles, Activity's details, the
- * approval card's, and Coach's pause at the day's ceiling, which is all a person reads when it stops them. The consent
- * comes first of all: a language that writes nothing else still asks for it in its own words.
+ * approval card's, what a new taf's card says of its first try, and Coach's pause at the day's ceiling, which is all a
+ * person reads when it stops them. The consent comes first of all: a language that writes nothing else still asks for it
+ * in its own words.
  */
-export const PRIORITY_PREFIXES = ["ai_consent_", "home_", "push_", "act_", "approval_", "refusal_making_paused"] as const;
+export const PRIORITY_PREFIXES = ["ai_consent_", "home_", "push_", "act_", "approval_", "made_", "refusal_making_paused"] as const;
 
 /** A region's own lines over its base language's. Pure, so a build that shows no words (the Upgrade gate's) leaves them all out. */
 function over(base: Words, own: Partial<Words>): Words {
@@ -97,6 +98,9 @@ export function coverage(lang: Lang): number {
 export function hasOwnWords(lang: Lang, key: keyof Words): boolean {
   return !isPartial(lang) || PARTIAL[lang][key] !== undefined;
 }
+
+/** The language a line is said in, whole: the person's where it's written in theirs, else English, so a day or a zone put in it is English too. */
+export const lineLang = (lang: Lang, key: keyof Words): Lang => (hasOwnWords(lang, key) ? lang : "en");
 
 /** A partial language's own lines, as written (the coverage test reads them). */
 export function writtenIn(lang: Lang): Partial<Words> {
@@ -265,6 +269,13 @@ export function withLanguage(text: string, last: Lang, said?: LangSaid): string 
 export function withReplyLanguage(text: string, last: Lang, said?: LangSaid): string {
   return withLine(text, `${LANGUAGE_LINE} ${replyRule(last, said)} A message to a customer keeps the customer's language. taf, Coach and Card stay as names.`);
 }
+
+/** A sentence's end, in the languages that don't end one with a full stop, with the space that parts it from the next. */
+const STOP: Partial<Record<Lang, string>> = { ja: "。", "zh-Hant": "。", th: " ", hi: "। ", bn: "। ", ne: "। ", hy: "։ ", km: "។ ", ur: "۔ " };
+export const sentenceEnd = (lang: Lang): string => STOP[lang] ?? ". ";
+
+/** A line as a sentence of its own, ended as its language ends one. */
+export const sentence = (line: string, lang: Lang): string => `${line}${sentenceEnd(lang).trim()}`;
 
 /** The line tafs cloud puts in a message with the person's own zone and time. */
 export const ZONE_LINE = "[tafs time zone]";

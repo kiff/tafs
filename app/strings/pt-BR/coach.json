@@ -77,7 +77,7 @@
   "coach.taken.unnamed": "O Coach ainda não pode ter as ferramentas dele: outra ferramenta no KIFF tem o nome de uma delas. Renomeie ou remova essa ferramenta no KIFF.",
   "coach.tools.give_elsewhere": "Dê-as pelo seu celular",
   "coach.tools.giving": "Dando…",
-  "coach.unknown_answer": "A Configuração respondeu algo que este app não lê. Atualize o app.",
+  "coach.unknown_answer": "O Coach respondeu algo que este app não lê. Atualize o app.",
   "coach.waiting_for_app": "Se a página de login de {app} abriu, conclua-o lá e volte.",
   "coach.waiting_for_vendor": "Se a página de login do fornecedor abriu, conclua-o lá e volte."
 }

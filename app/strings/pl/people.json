@@ -30,6 +30,7 @@
   "people.group_uses": "{group} używa {taf}: {people}.",
   "people.groups": "Grupy",
   "people.last_ran": "Ostatnio działał {time}",
+  "people.last_ran_day": "Ostatnio działał {date} o {time}",
   "people.make_manager": "Ustaw jako menedżera",
   "people.make_member": "Ustaw jako członka",
   "people.make_role_manager": "Ustaw {who} jako menedżera grupy {group}",

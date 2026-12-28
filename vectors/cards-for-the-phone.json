@@ -3663,7 +3663,7 @@
               "May move money",
               "1 call in total, then it asks you",
               "so at most 2,000 credits in total",
-              "A call that asks you is refused if you don't answer within 1 day"
+              "If you don't answer within 1 day, nothing is done"
             ],
             "on_exceed": "owner",
             "subject": "agt_desk",
@@ -3710,7 +3710,7 @@
               "Giving +5716011234 back asks you each time, and can't be undone.",
               "May move money",
               "Each call asks you first",
-              "A call that asks you is refused if you don't answer within 1 day"
+              "If you don't answer within 1 day, nothing is done"
             ],
             "on_exceed": "owner",
             "subject": "agt_desk"
@@ -3750,7 +3750,7 @@
           {
             "category": "limit",
             "group": "asks_first",
-            "words": "A call that asks you is refused if you don't answer within 1 day"
+            "words": "If you don't answer within 1 day, nothing is done"
           },
           {
             "category": "limit",
@@ -3765,7 +3765,7 @@
           {
             "category": "closed",
             "group": "cant",
-            "words": "Anything else that changes something, sends or shares data: can't"
+            "words": "It can't send, change or share anything else."
           }
         ]
       },
@@ -3857,7 +3857,7 @@
               "May move money",
               "1 call in total, then it asks you",
               "so at most 2,000 credits in total",
-              "A call that asks you is refused if you don't answer within 1 day"
+              "If you don't answer within 1 day, nothing is done"
             ],
             "on_exceed": "owner",
             "subject": "agt_desk",
@@ -3904,7 +3904,7 @@
               "Giving +5716011234 back asks you each time, and can't be undone.",
               "May move money",
               "Each call asks you first",
-              "A call that asks you is refused if you don't answer within 1 day"
+              "If you don't answer within 1 day, nothing is done"
             ],
             "on_exceed": "owner",
             "subject": "agt_desk"
@@ -3944,7 +3944,7 @@
           {
             "category": "limit",
             "group": "asks_first",
-            "words": "A call that asks you is refused if you don't answer within 1 day"
+            "words": "If you don't answer within 1 day, nothing is done"
           },
           {
             "category": "limit",
@@ -3959,7 +3959,7 @@
           {
             "category": "closed",
             "group": "cant",
-            "words": "Anything else that changes something, sends or shares data: can't"
+            "words": "It can't send, change or share anything else."
           }
         ]
       },
@@ -4223,7 +4223,7 @@
           {
             "category": "limit",
             "group": "asks_first",
-            "words": "A call that asks you is refused if you don't answer within 1 day"
+            "words": "If you don't answer within 1 day, nothing is done"
           },
           {
             "category": "limit",
@@ -4238,7 +4238,7 @@
           {
             "category": "closed",
             "group": "cant",
-            "words": "Anything else that changes something, sends or shares data: can't"
+            "words": "It can't send, change or share anything else."
           }
         ]
       },

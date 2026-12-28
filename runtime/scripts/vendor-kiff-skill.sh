@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Pins KIFF's own `kiff` skill (kiff/kiff-plugins) for every taf.
+# Pins KIFF's own `kiff` skill (kiff/cloud, what kiff.dev serves) for every taf:
+# the source itself, since the plugins' copy of it can be behind.
 # Writes skills/kiff/SKILL.md, for people to read, and src/kiff-skill.ts, which
 # goes into each taf's definition (src/cloud/tafdef.ts).
 # Usage: scripts/vendor-kiff-skill.sh [commit]  (default: latest on main)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-REPO=kiff/kiff-plugins
-SRC=plugins/kiff-cards/skills/kiff/SKILL.md
+REPO=kiff/cloud
+SRC=web/internal/content/skills/kiff.md
 COMMIT=${1:-$(gh api "repos/$REPO/commits?path=$SRC&per_page=1" --jq '.[0].sha')}
 gh api "repos/$REPO/contents/$SRC?ref=$COMMIT" --jq .content | base64 -d > skills/kiff/SKILL.md
 node -e '

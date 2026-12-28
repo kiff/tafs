@@ -46,6 +46,7 @@
   "needs_you.extra_room": "Əlavə yer",
   "needs_you.extra_room_with": "Əlavə yer: {biometry}",
   "needs_you.get_alert_when_call_waits": "Çağırış cavabınızı gözləyəndə, tafs bağlı olsa belə, bildiriş alın.",
+  "needs_you.held_unnamed": "Bu saxlanılan çağırışın taf-ı burada hələ adlandırılmayıb, ona görə təsdiqlənə bilməz. Yenə də onu rədd edə bilərsiniz.",
   "needs_you.held_unread": {
     "one": "Burada göstərilə bilməyən saxlanılan çağırışlar: {count}. Saxlanılan heç nə sizin təsdiqiniz olmadan davam etmir.",
     "other": "Burada göstərilə bilməyən saxlanılan çağırışlar: {count}. Saxlanılan heç nə sizin təsdiqiniz olmadan davam etmir."

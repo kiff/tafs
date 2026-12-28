@@ -92,6 +92,7 @@ describe("infra/aws.sh TAFS_STACK=test", () => {
       [{ TAFS_VOICE_RELAY_URL: "https://relay-test.example.net" }, /TAFS_VOICE_RELAY_URL must start with wss:\/\//],
       [{ TAFS_VOICE_RELAY_KEYS_URL: "https://10.1.2.3/keys" }, /TAFS_VOICE_RELAY_KEYS_URL is an address by number/],
       [{ TAFS_WELCOME_VIDEO_URL: "https://kiff.dev/tafs/video" }, /TAFS_WELCOME_VIDEO_URL is production's/],
+      [{ AGENTS_HANDS_URL: "https://agents.kiff.dev/hands" }, /AGENTS_HANDS_URL is production's/],
       [{ DOORS_EMAIL_DOMAIN: "mail.kiff.dev." }, /DOORS_EMAIL_DOMAIN is production's/],
       [{ DOORS_OWN_MAIL_DOMAINS: "test.example.net;kiff.dev" }, /DOORS_OWN_MAIL_DOMAINS is production's/],
       [{ PLANQUE_URL: "https://plаnque-test.example.net" }, /PLANQUE_URL has no plain host name/],

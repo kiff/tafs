@@ -1,0 +1,1 @@
+- A computer can be named after itself when it pairs: `pair.device_name_of`, "tafs on {name}" with the name its system gives it, in every language, for each app's next version. "tafs on this PC" read on a phone points at nothing.

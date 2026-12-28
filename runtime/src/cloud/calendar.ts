@@ -6,7 +6,8 @@
  * itself, or a run's next try. Nothing past, nothing invented: a paused taf's schedules are off, so they're not here.
  */
 import type { Run, Schedule } from "./agents.js";
-import { hasHour, instantIn, placedWords, triggerOf, triggerWords } from "./triggers.js";
+import { parseCron } from "./cron.js";
+import { hasHour, hoursLang, instantIn, placedWords, schedulesOf, TriggerError, triggerOf, triggerWords } from "./triggers.js";
 import { type Lang, wordsIn } from "./words/index.js";
 import { placeOfZone } from "./zonetime.js";
 
@@ -70,6 +71,14 @@ function formatter(zone: string): Intl.DateTimeFormat {
   return f;
 }
 
+/** The moment a day and hour are in a zone, passed or not; refused where that day or that hour never comes there. */
+export function momentOf(once: string, zone: string): string {
+  schedulesOf({ kind: "schedule", form: "once", date: once }, "skip");
+  const at = instantIn(once, zone);
+  if (localOf(at, zone).day !== once.slice(0, 10) || localOf(at, zone).time !== once.slice(11)) throw new TriggerError(`there is no ${once} in ${zone}: give a day and an hour that exist there`);
+  return at;
+}
+
 /** The date an instant falls on, and its time of day, in zone. */
 export function localOf(at: string | Date | number, zone: string): { day: string; time: string; minute: number } {
   const p: Record<string, string> = {};
@@ -85,39 +94,6 @@ function offsetAt(at: number, zone: string): number {
 }
 
 const iso = (t: number) => new Date(t).toISOString().replace(/\.000Z$/, "Z");
-
-/** A cron's five fields as sets, as kiff/agents parses them (schedule/cron.go): "*", lists, ranges and steps. */
-export interface Cron { minute: Set<number>; hour: Set<number>; dom: Set<number>; month: Set<number>; dow: Set<number> }
-
-const FIELDS: Array<[keyof Cron, number, number]> = [["minute", 0, 59], ["hour", 0, 23], ["dom", 1, 31], ["month", 1, 12], ["dow", 0, 7]];
-
-function field(s: string, min: number, max: number): Set<number> | undefined {
-  const out = new Set<number>();
-  for (const part of s.split(",")) {
-    const m = /^(\*|\d{1,2}(?:-\d{1,2})?)(?:\/(\d{1,2}))?$/.exec(part);
-    if (!m) return undefined;
-    let lo = min, hi = max;
-    if (m[1] !== "*") {
-      const [a, b] = m[1]!.split("-").map(Number) as [number, number | undefined];
-      lo = a; hi = b ?? (m[2] ? max : a);
-    }
-    const step = m[2] ? Number(m[2]) : 1;
-    if (lo < min || hi > max || lo > hi || step < 1) return undefined;
-    for (let v = lo; v <= hi; v += step) out.add(v);
-  }
-  return out;
-}
-
-/** The cron parsed, or undefined for one kiff/agents wouldn't keep. */
-export function parseCron(expr: string): Cron | undefined {
-  const parts = expr.trim().split(/\s+/);
-  if (parts.length !== 5) return undefined;
-  const sets = FIELDS.map(([, min, max], i) => field(parts[i]!, min, max));
-  if (sets.some((s) => !s)) return undefined;
-  const c = { minute: sets[0]!, hour: sets[1]!, dom: sets[2]!, month: sets[3]!, dow: sets[4]! };
-  if (c.dow.has(7)) { c.dow.delete(7); c.dow.add(0); }
-  return c;
-}
 
 /** The day of the week of a date (0 is Sunday), and whether it's its month's last day. */
 function dayFacts(date: string): { dow: number; dom: number; month: number; last: boolean } {
@@ -139,7 +115,7 @@ export function firings(s: Schedule, from: string, to: string, zone: string, now
   const upper = Date.parse(instantIn(`${plusDays(to, 1)}T00:00`, zone));
   const within = (at: string) => { const t = Date.parse(at); return t > lower && t < upper; };
   if (s.kind === "once") return s.at && within(s.at) ? [new Date(s.at).toISOString().replace(/\.000Z$/, "Z")] : [];
-  const cron = parseCron(s.cron);
+  const cron = parseCron(s.cron ?? "");
   if (!cron) return [];
   const sz = s.time_zone || "UTC";
   const skip = new Set((s.skip ?? []).map((x) => Date.parse(x)));
@@ -177,19 +153,19 @@ export function firings(s: Schedule, from: string, to: string, zone: string, now
 export interface CalendarTaf { id: string; name: string; color: number }
 
 /** The schedule's words for its occurrences: the dial's form in words with its own zone's place, or "On a schedule". */
-function scheduleWords(s: Schedule, zone: string, lang: Lang = "en"): string {
+function scheduleWords(s: Schedule, zone: string, lang: Lang, now: Date): string {
   const w = wordsIn(lang);
   if (s.follow_up) return w.cal_follow_up;
   const t = triggerOf(s, zone);
-  return t ? placedWords(t, s.time_zone || "UTC", lang) : w.dial_on_schedule;
+  return t ? placedWords(t, s.time_zone || "UTC", lang, now) : w.dial_on_schedule;
 }
 
 /** Several schedules' words on one line, with the place their hours are in said once when it's one: "Every day at 09:00 · Friday at 17:00 · Central European Time". */
-export function timesWords(times: Schedule[], lang: Lang = "en"): string {
+export function timesWords(times: Schedule[], lang: Lang = "en", now: Date = new Date()): string {
   const zone = times[0]?.time_zone || "UTC";
-  if (times.some((s) => (s.time_zone || "UTC") !== zone)) return times.map((s) => scheduleWords(s, s.time_zone || "UTC", lang)).join(" · ");
+  if (times.some((s) => (s.time_zone || "UTC") !== zone)) return times.map((s) => scheduleWords(s, s.time_zone || "UTC", lang, now)).join(" · ");
   const read = times.map((s) => triggerOf(s, zone));
-  return [...read.map((t) => (t ? triggerWords(t, lang) : wordsIn(lang).dial_on_schedule)), ...(read.some((t) => t && hasHour(t)) ? [placeOfZone(zone, lang)] : [])].join(" · ");
+  return [...read.map((t) => (t ? triggerWords(t, lang, now) : wordsIn(lang).dial_on_schedule)), ...(read.some((t) => t && hasHour(t)) ? [placeOfZone(zone, hoursLang(lang))] : [])].join(" · ");
 }
 
 /** A range's events for one taf: its schedules' firings, its follow-ups and its runs' next tries, after now. */
@@ -201,7 +177,7 @@ export function eventsOf(taf: CalendarTaf, schedules: Schedule[], runs: Run[], f
     const kind = s.follow_up ? "follow_up" : "schedule";
     // The place is said when it isn't where the calendar is read.
     const own = s.time_zone || "UTC", t = triggerOf(s, zone);
-    const words = own === zone && !s.follow_up && t ? triggerWords(t, lang) : scheduleWords(s, zone, lang);
+    const words = own === zone && !s.follow_up && t ? triggerWords(t, lang, now) : scheduleWords(s, zone, lang, now);
     // By the day it falls on in the account's zone: a day with more than FOLD_AT firings is one event, at its first.
     const byDay = new Map<string, string[]>();
     for (const at of firings(s, from, to, zone, now)) {

@@ -1,0 +1,1 @@
+- In Vietnamese, a connection's sheet said a taf "can change everything" in an app, as far as its Card allows. It now says it can make changes there, as its Card allows, which is what the English says.

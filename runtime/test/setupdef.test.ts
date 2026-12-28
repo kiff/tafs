@@ -27,7 +27,7 @@ describe("Setup's definition on kiff/agents", () => {
   // The owner's first words came after every tool turn, about 22 s on 5 Nov: one short line first.
   it("says what it's doing in one short line before its first tool, then nothing until its message", () => {
     const core = SETUP_CORE.replace(/\s+/g, " ");
-    expect(core).toContain("When a reply will use tools, first write one short line in their language saying what you're doing now");
+    expect(core).toContain("Before you read or change something, write one short line in their language saying what you're doing now");
     expect(core).toContain("then write nothing more until your message.");
     expect(core).toContain("never the names of your tools or KIFF's and planque's parts");
     expect(core).not.toContain("write none, or write it in their language");
@@ -113,6 +113,15 @@ describe("Setup's definition on kiff/agents", () => {
     expect(COACH_TEXT).toContain("your message doesn't say it too");
   });
 
+  // By hand in production, 26 Dec: under a question stood a second line that said Coach waits for the choice. The core asked for
+  // a line before any tool, and a card is shown with one. Under a card that was on by then stood what stays as it is until the yes.
+  it("writes no line with a card: neither that it waits for the answer, nor what stays as it is until then", () => {
+    const core = SETUP_CORE.replace(/\s+/g, " ");
+    expect(core).toContain("then write nothing more until your message. A card needs no such line.");
+    expect(core).toContain("never that you wait for its answer, nor what stays till then.");
+    expect(core).not.toContain("When a reply will use tools");
+  });
+
   it("calls taf_results and lets it be held, never reading its 0 a day as forbidden", () => {
     const flat = COACH_TEXT.replace(/\s+/g, " ");
     expect(flat).toContain("version_install, taf_results and taf_dial tools see and act on them");
@@ -130,15 +139,19 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).toContain("tafs cloud hands one piece of work on twice at most, and never to a taf that already had it");
     expect(flat).toContain("A taf with nothing for the next one says so in its result, and nothing is handed.");
     expect(flat).toContain("When the why is that the work was already handed on twice, nothing is broken");
-    expect(flat).toContain("Draft it with taf_dial (results carries every place; the rest stays as it is), show the knob, then version_install");
+    expect(flat).toContain("Draft it with taf_dial (results carries every place; the rest stays as it is), and show the knob. Its yes is on that card, and installs it: it's one ask, and you call nothing more.");
+    // Under a card that waited for one yes, Coach's own call for the same install was held, and it said that KIFF had refused
+    // it. No guide sends it to that call for a version whose card holds the yes; going back to an earlier one still does.
+    expect(flat).toContain("To install a version that tafs_state marks yes_on_its_card, show its card");
+    expect(flat).toContain("such as an earlier version to go back to: call version_install once");
+    expect(flat.match(/version_install/g)).toHaveLength(2);
     // 17 Dec: the owner installed from the card, KIFF's hold on version_install lapsed, and Coach said the install didn't happen.
-    // The knob's Confirm answers the held install (every app does): one ask, and Needs you lists the held install.
-    expect(flat).toContain("The knob's Confirm answers that install: it's one ask.");
-    expect(flat).toContain("read tafs_state for its live version first, and say what runs from that, never \"the install didn't happen\"");
+    expect(flat).toContain('read tafs_state for the taf\'s live version before saying what runs, never "the install didn\'t happen"');
+    expect(flat).toContain("A version whose card had no yes yet waits: say so, never that it was refused.");
     // Opened from a delivery note: diagnose, propose a version, never retry.
     expect(flat).toContain("read the taf's last request (taf_run) for why");
     expect(flat).toContain("Never retry the delivery yourself: Send again is the owner's, on the taf's page.");
-    expect(flat).toContain("allow 0 calls a day and ask the owner: that means every call waits for the owner's approval, never that it's forbidden. So make the call");
+    expect(flat).toContain("allows 0 calls a day and asks the owner: that means every call waits for the owner's approval, never that it's forbidden. So make the call");
   });
 
   // 21 Nov (the emulator's Moneybird pass): "Use none_until_approved for the draft." reached the owner as a Coach line.
@@ -186,9 +199,8 @@ describe("Setup's definition on kiff/agents", () => {
     // The result carries the job Coach drafted, any job, never one of a fixed list (kiff/tafs#476), and its draft.
     expect(COACH_TEXT).not.toContain("refunds, billpay, access, deploys, chargebacks");
     // On an account from before Coach's dial tool, its Card isn't given yet: Coach says so and stops (kiff/tafs#476, gap 5).
-    expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("the owner hasn't given you that tool yet: say so in one sentence");
-    expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("Coach's tools aren't given on this account. Once they are, ask me again");
-    expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("naming no button or screen, since each app shows its own");
+    expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("you don't have that tool yet: say in one sentence what wasn't done and what stands");
+    expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("Ask the owner for nothing: where their yes is missing, tafs shows them a card of its own for it.");
     // From the owner's phone test (kiff/tafs#73): their language, briefly, choices
     // as taps, and never an id asked of them.
     expect(COACH_TEXT).toContain("In the owner's language: every message, and every component's title");
@@ -206,7 +218,7 @@ describe("Setup's definition on kiff/agents", () => {
     // No closing offer of more help (Eval 41024236766: "if you want to change them, tell me here").
     expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("End when it's said: no offer of more help");
     expect(COACH_TEXT).not.toMatch(/\d+ words/);
-    expect(COACH_TEXT).toContain("Don't ask for a choice in a paragraph");
+    expect(COACH_TEXT).toContain("When you need the owner to choose, show it to tap.");
     expect(COACH_TEXT).toContain("The owner also sees any text you write between tool calls");
     expect(COACH_TEXT).not.toContain("a new agent id for the taf");
     // The owner's phone test (#82): no planque to the owner, a failed approval is
@@ -223,16 +235,14 @@ describe("Setup's definition on kiff/agents", () => {
     expect(flat).not.toContain("approves with Face ID");
     expect(flat).toContain("Don't name how the owner approves (Face ID, Touch ID or a passcode), where a card, the plan or anything else is on the screen (above, below, beside, in the panel) or a button's words");
     expect(flat).not.toContain("Each has a short title saying what it approves");
-    // Option values are ids, the words go in the label: show refuses "EUR" (kiff/tafs#323).
-    expect(flat).toContain(`An option's value is a lower-case id (a-z 0-9 - _) and its label carries the words: value eur, label "EUR".`);
     expect(flat).not.toContain("A taf can't move to a new version yet");
     // The question is asked once, by the confirm (item 39).
-    expect(flat).toContain("Not \"Should I make this change?\" in the message and \"Make this change?\" in the confirm");
+    expect(flat).toContain("The question is in the card's text alone.");
     // A second choice beside a confirm went into prose (measure of #138): it goes in the card.
     expect(flat).toContain("While a card asks something, the message asks nothing else, and a choice among a few options (by email, a form or support) goes in the card, never written out beside it");
     // Several questions at once (kiff/tafs#138, item 57): independent ones in one questions
     // card; one that depends on an earlier answer, or agreeing to the rules, on its own.
-    expect(flat).toContain("When you have several questions and none depends on another's answer (such as test or live, which account, and a limit they didn't give), ask them together in one questions card (kiff/tafs#138): one to four questions");
+    expect(flat).toContain("When you have several questions and none depends on another's answer (such as test or live, which account, and a limit they didn't give), ask them together in one questions card: one to four questions");
     expect(flat).not.toContain("One question at a time");
     expect(flat).not.toContain("one or two questions at a time");
     // In roles, not one vendor's nouns (kiff/agents#293); a REST vendor is connected by its key,

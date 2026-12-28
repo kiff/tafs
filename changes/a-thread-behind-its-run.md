@@ -1,0 +1,1 @@
+- **A chat that's read while its run ends no longer stops without the answer:** the read said that nothing was at work and didn't hold the answer yet, so an app stood on the person's message until the chat was opened again. It now says "at work" until the answer is there, and the apps that are already out read on for it ([chat.md](docs/chat.md)).

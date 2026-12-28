@@ -3,6 +3,7 @@
   "version.brings_new_card": "wprowadza nową Card",
   "version.cant_any_more": "Twój taf nie może już tego robić.",
   "version.cant_go_live": "Wersja {n} nie może teraz zacząć działać na żywo. {why}",
+  "version.card_comes_next": "Card tej wersji pojawi się potem, z tym, na co pozwala, do osobnej zgody.",
   "version.card_not_read": "Nie udało się odczytać Card tej wersji. {why}",
   "version.card_note.issues": "Podczas przełączania Twój taf nie działa. Jedno potwierdzenie wydaje te Card w KIFF, a potem ta wersja zaczyna działać na żywo.",
   "version.card_note.issues_biometry": "Podczas przełączania Twój taf nie działa. Jedno potwierdzenie przez {biometry} wydaje te Card w KIFF, a potem ta wersja zaczyna działać na żywo.",

@@ -27,6 +27,7 @@
   "people.group_uses": "{group}が{taf}を使用：{people}。",
   "people.groups": "グループ",
   "people.last_ran": "最終実行：{time}",
+  "people.last_ran_day": "最終実行：{date} {time}",
   "people.make_manager": "管理者にする",
   "people.make_member": "メンバーにする",
   "people.make_role_manager": "{who}を{group}の管理者にする",

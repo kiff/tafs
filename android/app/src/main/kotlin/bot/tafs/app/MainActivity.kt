@@ -3,6 +3,7 @@ package bot.tafs.app
 import bot.tafs.app.kiff.displayName
 import bot.tafs.app.design.tapping
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import bot.tafs.app.model.Words
 import bot.tafs.app.drive.DriveAlert
 import bot.tafs.app.drive.confirms
@@ -152,6 +153,10 @@ class MainActivity : FragmentActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    // A computer's ask is looked for by itself while this screen is in front, and never in the background.
+    lifecycleScope.launch {
+      repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { app.model.lookForAsksWhileInFront() }
+    }
     // The words in this screen's language, which follows the app's own when the person picked one: a language changed while
     // the app was away recreates the screen, and with it this (docs/languages.md).
     words = bot.tafs.app.model.ServedSource.over(bot.tafs.app.design.AndroidWords.of(this))
@@ -671,6 +676,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       cardlessTry = { taf, n -> model.cardlessTry(taf, n) },
       startTrying = { version, taf, shown -> model.startTrying(version, taf, shown) },
       installTrial = model::installTrial,
+      trialDraft = model::trialDraft,
       goBack = model::goBackFromTrial,
       moveCheck = model::moveCheck,
     )
@@ -836,6 +842,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       loadMemory = model::loadMemory,
       forget = model::forget,
       loadChat = model::loadChat,
+      lookAgain = model::lookAgain,
       loadVersions = model::loadVersions,
       sendChat = { text, tafId, withFiles, onNotSent -> model.sendChat(text, tafId, withFiles, onNotSent) },
       issuer = model.issuer,
@@ -892,6 +899,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         openVersions = { coachOpen = false; openTaf = it; versionsTaf = it },
         loadProfileWords = { model.readProfileWords(it) },
         loadDraft = model::loadDraft,
+        draftsChanged = model.draftsChanged,
         retryCards = model::retryCards,
         rereadThread = model::retryCards,
         loadKnob = model::loadKnob,
@@ -1257,7 +1265,14 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
         }
         // "Your brief" in Needs you's place once tafs cloud sends one (Missions design v2.1); Needs you, as today, otherwise.
         // Approved on Needs you: back to the chat that asked (back = true), once tafs cloud names it.
-        Tab.NeedsYou -> BriefTab(state, briefActions, onAnswerHold = { call, answer -> model.answer(call, answer, back = true) }) {
+        // A computer's open asks stand first on the tab whatever it shows, the brief or Needs you, drawn once above it.
+        Tab.NeedsYou -> bot.tafs.app.views.ComputerAsks(
+          state, asks, model::askAct, askFrame = { askFrames[it.id] }, askUnchecked = { it.id in askUnchecked }, askError = askError,
+          // A computer's ask: Approve sends its stored request behind the fingerprint; Decline is signed too.
+          onAsk = if (state.mode == Mode.kiff) ({ ask, approve, reason -> scope.launch { if (approve) model.approveAsk(ask, reason) else model.declineAsk(ask, reason) } }) else null,
+          // A read of the asks that failed is said, with Try again: never drawn as nothing asked.
+          asksUnread = asksUnread, onRetryAsks = { scope.launch { model.loadAsks() } },
+        ) { first -> BriefTab(state, briefActions, onAnswerHold = { call, answer -> model.answer(call, answer, back = true) }, first = first) {
           NeedsYouView(state, onAnswer = { call, answer -> model.answer(call, answer, back = true) }, onRefresh = { model.refresh() }, heldUnread = heldUnread, onAnswerUnsure = { call, happened -> model.answerDidThisHappen(call, happened) }, onCheckUnsure = { model.checkDidThisHappen(it) }, onOpenCoach = if (state.mode == Mode.kiff && state.mayUseCoach) ({ w -> scope.launch { model.openWaitingCoach(w) } }) else null, onSetAside = if (state.mode == Mode.kiff) model::startSetAsideCoach else null,
             // A taf with knocks opens on Activity, where they're answered, as a knock's alert opens it.
             onOpenKnocks = if (state.mode == Mode.kiff) ({ id -> tab = Tab.Tafs; showingSettings = false; coachOpen = false; openTaf = id; if (!model.open(AppRoute.TafSetupStartsWhen, mapOf("taf" to id))) openOnSetup = id }) else null,
@@ -1282,16 +1297,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
             onSignInAgain = if (state.mode == Mode.kiff) ({ item -> model.signInAgainOnConnectApps(item.entry, item.taf?.id, item.grant) }) else null,
             // A taf's question: the row opens the taf on its chat, where the question waits and a reply typed answers it.
             repliesWaiting = repliesWaiting,
-            asks = asks,
-            askAct = model::askAct,
-            askFrame = { askFrames[it.id] },
-            askUnchecked = { it.id in askUnchecked },
-            askError = askError,
-            // A computer's ask: Approve sends its stored request behind the fingerprint; Decline is signed too.
-            onAsk = if (state.mode == Mode.kiff) ({ ask, approve, reason -> scope.launch { if (approve) model.approveAsk(ask, reason) else model.declineAsk(ask, reason) } }) else null,
-            // A read of the asks that failed is said, with Try again: never drawn as nothing asked.
-            asksUnread = asksUnread,
-            onRetryAsks = { scope.launch { model.loadAsks() } },
+            first = first,
             onReplyWaiting = if (state.mode == Mode.kiff) ({ item ->
               state.tafs.firstOrNull { it.cloudId == item.taf.id }?.let { taf ->
                 tab = Tab.Tafs; showingSettings = false; coachOpen = false; trialTaf = null; calendarOpen = false; overviewOpen = false
@@ -1299,7 +1305,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
               }
             }) else null,
             onRefusal = if (state.mode == Mode.kiff && state.mayUseCoach) ({ item -> model.askCoachAbout(item.ask.taf, item.ask.message) }) else null)
-        }
+        } }
         Tab.Record -> RecordView(
           state,
           record = recordActions,

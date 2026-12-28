@@ -1,0 +1,1 @@
+- **A no to a card that asks for a connection ends its request too:** it waited for seven days after the no, and Coach went on calling it pending. What's connected or signed for stays ([coach.md](docs/coach.md)).

@@ -4,6 +4,9 @@
  * such chat once in `needs_you` and lists it in `coach_waiting`, so Home never says "Nothing needs you." while
  * Coach waits for them. Only the person who started the chat sees it: it opens their own chat.
  *
+ * A chat whose yes came in after its person had written, and came to nothing, waits as well until Coach has been told: no
+ * card is left there that could say it (handler.ts, lateYeses).
+ *
  * A setup's result card isn't one: a taf whose setup stopped partway is Home's `setting_up`, with its own way back.
  *
  * The person can set one aside, or all of them: a "not now" tafs cloud answers, never an approval. Nothing is signed or
@@ -33,17 +36,18 @@ export interface CoachWaiting {
   words: { line: string; open: string; set_aside: string };
 }
 
-/** The cards of a run that wait on its person now, with the connection or draft each names. */
-export function waitingCards(r: Run, now: Date): Array<{ id: string; type: string; grant?: string; draft?: string }> {
+/** The cards of a run that wait on its person now, with the connection or draft each names, and `whole` on an approval that holds its new taf. */
+export function waitingCards(r: Run, now: Date): Array<{ id: string; type: string; grant?: string; draft?: string; whole?: true }> {
   return (r.requirements ?? []).flatMap((q) => {
     if (q.kind !== "card" || q.answered) return [];
-    const card = (q.input ?? {}) as { id?: unknown; type?: unknown; grant?: unknown; draft?: unknown };
+    const card = (q.input ?? {}) as { id?: unknown; type?: unknown; grant?: unknown; draft?: unknown; taf?: unknown };
     if (typeof card.type !== "string" || !WAITS_ON_YOU.has(card.type)) return [];
     const expires = Date.parse(q.expires);
     if (!Number.isNaN(expires) && expires <= now.getTime()) return [];
     return [{ id: typeof card.id === "string" ? card.id : q.call_id, type: card.type,
       ...(typeof card.grant === "string" && card.grant ? { grant: card.grant } : {}),
-      ...(typeof card.draft === "string" && card.draft ? { draft: card.draft } : {}) }];
+      ...(typeof card.draft === "string" && card.draft ? { draft: card.draft } : {}),
+      ...(card.type === "approval" && card.taf && typeof card.taf === "object" ? { whole: true as const } : {}) }];
   });
 }
 
@@ -113,21 +117,27 @@ export function waitedSince(since: string, now: Date, lang: Lang, zone: string):
   return { day: new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { timeZone: zone, day: "numeric", month: "short" }).format(when) };
 }
 
+/**
+ * `late`: chats whose yes came in after a message of their person's and came to nothing, which Coach hasn't been told yet. They
+ * wait as a question does, one line a chat, and none where the chat waits already.
+ */
 export function coachWaitingOf(paused: Run[], coach: string, subject: string, now: Date, lang: Lang = "en", zone = "UTC",
-  titles: Map<string, string> = new Map()): CoachWaiting[] {
+  titles: Map<string, string> = new Map(), late: Array<{ session: string; run: string; name: string; since: string }> = []): CoachWaiting[] {
   const w = wordsIn(lang);
-  return waitingRuns(paused, coach, subject, now).map((r) => {
-    const approves = waitingCards(r, now).some((c) => APPROVES.has(c.type));
-    const since = r.updated || r.created;
-    const titled = titles.get(r.session)?.trim();
-    const title = waitingOn(r, now) ?? (titled ? nameOf(titled) || undefined : undefined);
+  const row = (session: string, run: string, since: string, approves: boolean, on: string | undefined): CoachWaiting => {
+    const titled = titles.get(session)?.trim();
+    const title = on ?? (titled ? nameOf(titled) || undefined : undefined);
     const when = waitedSince(since, now, lang, zone);
     const named = (t: string) => "at" in when
       ? (approves ? w.coach_waiting_named_approval_at(t, when.at) : w.coach_waiting_named_answer_at(t, when.at))
       : (approves ? w.coach_waiting_named_approval(t, when.day) : w.coach_waiting_named_answer(t, when.day));
     const line = title ? endSentence(named(title)) : (approves ? w.coach_waiting_approval : w.coach_waiting_answer);
-    return { taf: coach, session: r.session, run: r.id, since, words: { line, open: w.coach_waiting_open, set_aside: w.coach_waiting_set_aside } };
-  }).sort(newestFirst);
+    return { taf: coach, session, run, since, words: { line, open: w.coach_waiting_open, set_aside: w.coach_waiting_set_aside } };
+  };
+  const rows = waitingRuns(paused, coach, subject, now).map((r) =>
+    row(r.session, r.id, r.updated || r.created, waitingCards(r, now).some((c) => APPROVES.has(c.type)), waitingOn(r, now)));
+  for (const y of late) if (!rows.some((r) => r.session === y.session)) rows.push(row(y.session, y.run, y.since, false, nameOf(y.name) || undefined));
+  return rows.sort(newestFirst);
 }
 
 /** Home's "Set all aside", naming the count it ends, with the one ask: only for two or more. */

@@ -35,7 +35,8 @@ the phone never does.
   taf: it runs alone on a schedule, a held call pauses its run until the owner
   answers, what tools return is data, and every run ends with a report.
 
-**Moving the skill's pin.** The skill is vendored at one commit:
+**Moving the skill's pin.** The skill is vendored at one commit of KIFF's own
+source (kiff/cloud, what kiff.dev serves), never from a copy of it:
 `runtime/skills/kiff/SKILL.md` to read, `runtime/src/kiff-skill.ts` for the
 definitions. To move it, run `runtime/scripts/vendor-kiff-skill.sh [commit]`
 (latest on main by default), read the diff of `SKILL.md`, and merge. The

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DISCLOSURE_LINE, disclosureLines, JOBS, jobById, SHARED_INSTRUCTIONS, systemPrompt } from "../src/jobs.js";
+import { DISCLOSURE_LINE, discloseOf, disclosureLines, JOBS, jobById, SHARED_INSTRUCTIONS, systemPrompt } from "../src/jobs.js";
 import { KIFF_SKILL } from "../src/kiff-skill.js";
 import {
   BOT_POSTS,
@@ -90,6 +90,17 @@ describe("a taf's definition on kiff/agents", () => {
     // A job that names one of them itself keeps its own fields, and the shared entry isn't added twice.
     const own = discloseIn({ disclose: [{ tool: "SLACK_SEND_MESSAGE", fields: ["markdown_text", "blocks"] }] });
     expect(own.filter((d) => d.tool === "SLACK_SEND_MESSAGE")).toEqual([{ tool: "SLACK_SEND_MESSAGE", fields: ["markdown_text", "blocks"] }]);
+  });
+
+  // The line stood before a subject that its person had read and approved, wherever Coach named the subject beside the body.
+  it("sends a mail's subject apart from its body, as Coach's result names it", () => {
+    const disclose = discloseOf([{ tool: "send_mail_k3", fields: ["body.content"], fallback: ["subject"] }]);
+    expect(disclose).toEqual([{ tool: "send_mail_k3", fields: ["body.content"], fallback: ["subject"] }]);
+    expect(definition(ID, { ...jobById("chargebacks"), disclose }).disclose?.in[0]).toEqual({ tool: "send_mail_k3", fields: ["body.content"], fallback: ["subject"] });
+    expect(discloseOf([{ tool: "send_mail_k3", fields: ["body"], fallback: [] }])).toEqual([{ tool: "send_mail_k3", fields: ["body"] }]);
+    expect(() => discloseOf([{ tool: "send_mail_k3", fields: ["body", "subject"], fallback: ["subject"] }])).toThrow("disclose has subject of send_mail_k3 in fields and in fallback");
+    expect(() => discloseOf([{ tool: "send_mail_k3", fields: ["body"], fallback: "subject" }])).toThrow("in fallback");
+    expect(() => discloseOf([{ tool: "send_mail_k3", fields: ["body"], fallback: ["a..b"] }])).toThrow("dotted path");
   });
 
   // Eval 42193895936: a dispute's evidence reached the card network with no word that an AI agent wrote it.
@@ -213,7 +224,7 @@ describe("a taf's definition on kiff/agents", () => {
     expect(CHECK_INSTRUCTIONS).toContain("read just them through the app");
     expect(d.instructions).toContain(CALL_INSTRUCTIONS);
     expect(d.instructions).toContain("Ask before refunding Acme.");
-    expect(d.instructions).toContain(`kiff/kiff-plugins@${KIFF_SKILL.commit.slice(0, 12)}`);
+    expect(d.instructions).toContain(`kiff/cloud@${KIFF_SKILL.commit.slice(0, 12)}`);
     expect(definition(ID, jobById("refunds")).instructions).not.toContain("What the owner said");
   });
 
@@ -225,6 +236,8 @@ describe("a taf's definition on kiff/agents", () => {
     expect(instructions).not.toContain("You will be in one of three situations");
     expect(instructions).toContain("**Never route around the Card.**");
     expect(instructions).toContain("`answer: withdrawn`");
+    // A held call's own reason, by the field that carries it: the copy of 19 October named none, and a taf made one up.
+    expect(instructions).toContain("which limit it went over (`why`)");
     for (const setup of ["## Connect an agent", "## Propose a Card", "## Where things are"]) {
       expect(KIFF_SKILL.content).toContain(setup);
       expect(instructions).not.toContain(setup);
@@ -309,6 +322,19 @@ describe("a section of the kiff skill", () => {
     const call = CALL_INSTRUCTIONS.replace(/\s+/g, " ");
     expect(call).toContain("the note is the owner asking for a change: make the call again as the note says, as a new call with a new kiff_operation_id");
     expect(call).toContain("Never make the refused call again as it was.");
+  });
+
+  // Asked which mails wanted something, a taf searched for five English words, read nothing and said there were none,
+  // beside one in Spanish. What's asked by meaning is listed by place and time, and read; a name is still searched for.
+  it("tells every taf to read what a request asks for by meaning, and to say how many it read", () => {
+    const flat = FIND_INSTRUCTIONS.replace(/\s+/g, " ");
+    const byName = flat.indexOf("- Find by name, then act by id: search with the names and words the owner gave");
+    const byMeaning = flat.indexOf("- When the request asks by what things say or mean and names none of them");
+    expect(byName).toBeGreaterThan(-1);
+    expect(byMeaning).toBeGreaterThan(byName);
+    expect(flat).toContain("don't search for words: that finds only the words you typed, in the language you typed them, and never shows that there is nothing.");
+    expect(flat).toContain("List what's in the place and time asked about, by what the app itself keeps (a date, a folder, who it's from), read on to the end of that list, and judge each one by reading it, in whatever language it's written.");
+    expect(flat).toContain('Say how many you read. If you read only some, say how many and since when, and never "none" of the rest.');
   });
 
   // Chargebacks: a taf typed a dispute's id wrong, the app said there was no such dispute, and the taf left that dispute

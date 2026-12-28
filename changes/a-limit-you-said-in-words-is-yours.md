@@ -1,0 +1,1 @@
+- **A limit you gave in words is no longer called Coach's suggestion.** When you say "never more than three times a day", the approval can show your own words beside the limit they became, so you can check one against the other before you approve. What you didn't say still reads "Coach's suggestion". ([docs/coach.md](../docs/coach.md))

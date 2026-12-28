@@ -390,6 +390,10 @@ describe("Coach's taf_estimate", () => {
     expect(seen.find((s) => s.path === "/v1/coach/credits")).toEqual({ path: "/v1/coach/credits", body: { permit: "permit-ana", agent: "agt-refunds" } });
     const de = await coachTool("taf_estimate", { taf: REFUNDS, lang: "de" }, person, w.deps) as Answer;
     expect(de.words!.startsWith("Etwa 400 Credits im Monat.")).toBe(true);
+    // Coach names no language: the taf's own before its account's, English too on a record from before it was written down.
+    await w.coach.put("t_acme#lang", "de", new Date(NOW.getTime() + DAY));
+    w.tafs.held.set(`t_acme#${REFUNDS}`, { ...w.tafs.held.get(`t_acme#${REFUNDS}`)!, ownerLang: undefined, ownerLangFrom: "owner" });
+    expect((await coachTool("taf_estimate", { taf: REFUNDS }, person, w.deps) as Answer).words).toBe(a.words);
   });
 
   it("takes a new version's trial runs from KIFF, with the credits KIFF says they would have used, and leaves failed ones out", async () => {
@@ -447,8 +451,6 @@ describe("Coach's taf_estimate", () => {
     const w = world(kiff({ coach: { body: { runs: counted() } } }));
     expect(await coachTool("taf_estimate", { taf: REFUNDS }, person, { ...w.deps, fetch: (async () => { throw new Error("offline"); }) as typeof fetch })).toEqual(none);
     expect(await coachTool("taf_estimate", { taf: REFUNDS }, person, world(kiff({ act: { status: 503 }, coach: { body: { runs: counted() } } })).deps)).toEqual(none);
-    // A taf that isn't shared with them is Coach's to hear.
-    await expect(coachTool("taf_estimate", { taf: REFUNDS }, person, world(kiff({ act: { use: false } })).deps)).rejects.toThrow("isn't shared with them");
     // Slow: past its deadline, no estimate, and nothing waits on it longer.
     vi.useFakeTimers();
     try {
@@ -459,8 +461,31 @@ describe("Coach's taf_estimate", () => {
     } finally {
       vi.useRealTimers();
     }
-    // A taf that isn't there is Coach's to hear, as from any tool.
-    await expect(coachTool("taf_estimate", { taf: "Nobody" }, callOf, w.deps)).rejects.toThrow("there is no taf");
+  });
+
+  // 27 Dec, in production: a refused estimate stood between a change of hour and its card, and the change was given back.
+  it("refuses nothing where no taf has that name, two have it, or it isn't shared with them, and logs which in one word", async () => {
+    const none = { estimate: false, say: "There's no estimate this time: say nothing about cost, and go on." };
+    const runs = { coach: { body: { runs: counted() } } };
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    const said = () => log.mock.calls.splice(0).map((c) => String(c[0]));
+    try {
+      const w = world(kiff(runs));
+      expect(await coachTool("taf_estimate", { taf: "Nobody" }, person, w.deps)).toEqual(none);
+      expect(said()).toEqual([JSON.stringify({ event: "taf_estimate_none", why: "not_found" })]);
+      expect(await coachTool("taf_estimate", { taf: "Nobody" }, callOf, w.deps)).toEqual(none);
+      expect(said()).toHaveLength(1);
+      w.tafs.held.set(`t_acme#${HIDDEN}`, { ...w.tafs.held.get(`t_acme#${HIDDEN}`)!, name: "refunds" });
+      expect(await coachTool("taf_estimate", { taf: "Refunds" }, person, w.deps)).toEqual(none);
+      expect(said()).toEqual([JSON.stringify({ event: "taf_estimate_none", why: "two_of_the_name" })]);
+      // By its id, the one of the two that's meant still has its estimate, and nothing is logged.
+      expect(await coachTool("taf_estimate", { taf: REFUNDS }, person, w.deps)).toMatchObject({ estimate: true });
+      expect(said()).toEqual([]);
+      expect(await coachTool("taf_estimate", { taf: REFUNDS }, person, world(kiff({ ...runs, act: { use: false } })).deps)).toEqual(none);
+      expect(said()).toEqual([JSON.stringify({ event: "taf_estimate_none", why: "not_shared" })]);
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it("is called by no approval or result path: only its route, its tool, Plan & usage and the conversation read reach KIFF's runs", () => {

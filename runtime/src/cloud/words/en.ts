@@ -18,6 +18,8 @@ const code = (c: string) => Math.max(0, ["sun", "mon", "tue", "wed", "thu", "fri
 
 /** English: the source of every line (docs/languages.md). Another language has these keys, each in its own words. */
 export const en = {
+  /** In Coach's chat once a change's yes is in: the taf by its name, and no version number. */
+  change_is_on: (taf: string) => `The change to ${taf} is on.`,
   // A taf's work (work.ts): a request's line, the list's summary, and the firings it skipped.
   work_working: "Working on it",
   work_waiting_approval: "Waiting for your approval",
@@ -127,6 +129,7 @@ export const en = {
   doing_run: "Checking the taf's run…",
   doing_check: "Checking what's wrong with the taf…",
   doing_estimate: "Working out what it will likely use…",
+  doing_work_out: "Working out the figures…",
   doing_offering: "Reading the plans and packs…",
   doing_web_read: "Reading a public page…",
   doing_labels: "Labelling the tafs…",
@@ -148,8 +151,10 @@ export const en = {
   signin_no: "Not now",
   // An approval card's notes (approval.ts), from the approving request's Accept-Language.
   approval_out_of_date: "What you're asked to approve changed since it was shown. Nothing was approved. Read it again, then approve.",
+  approval_time_passed: "The day and hour on this card have passed. Nothing was approved. Coach will ask you for another.",
   approval_words_unread: "KIFF's words for this connection aren't read yet. Read it again, then approve.",
   approval_already: "Already approved",
+  approval_gone: "This request is no longer open, so there's nothing to approve here. If you still want it, tell Coach.",
   approval_nothing_new: (vendor: string) => `${vendor} is already connected. There's nothing new to approve, so nothing was approved.`,
   approval_digest_mismatch: "This request doesn't match what it asks for. Nothing was approved.",
   approval_no_grant: "There's no connection with that id.",
@@ -205,6 +210,10 @@ export const en = {
   approval_browse_act_opens: (tool: string) => `This Card wouldn't say that "${tool}" asks you on your phone before each fill or click, as KIFF does. Nothing was approved. Coach drafts it again.`,
   approval_no_card: `This Card draft has no Card, so it covers none of the taf's tools. Nothing was approved. Coach drafts it again.`,
   approval_card_unworded: "KIFF can't put everything in this Card into words for you to read and agree to. Nothing was approved. Coach drafts it again.",
+  approval_draft_unfinished: "KIFF couldn't finish this Card. Nothing was approved. Coach drafts it again.",
+  approval_draft_unfinished_untold: "KIFF couldn't finish this Card. Nothing was approved.",
+  approval_draft_admin: "An admin of your account has to approve this Card. Nothing was approved.",
+  approval_draft_nothing: "There's nothing to approve: this Card is already in force.",
   approval_registered_name: (tool: string) => `This Card names "${tool}" by another connection's name, not the one this taf's connection gives it. Nothing was approved. Coach drafts it again.`,
   approval_rules_on_exceed: (tool: string) => `This Card would decide past the limit of "${tool}" differently from the rules you agreed. Nothing was approved. Coach drafts it again.`,
   approval_hands_off: (names: string[]) => names.length > 1 ? `When it's done, it hands its result to "${names[0]}" and "${names[1]}", which each act under their own Card.` : `When it's done, it hands its result to "${names[0]}", which acts under its own Card.`,
@@ -213,6 +222,8 @@ export const en = {
   approval_gate_closed: (tool: string) => `This Card would refuse every call of "${tool}", but under the rules you agreed to, it goes ahead or asks you first. Nothing was approved. Coach drafts it again.`,
   approval_rules_missing: (tool: string) => `The rules you agreed say nothing of what "${tool}" does past its limit. Nothing was approved. Coach shows you the rules again.`,
   approval_rules_figures: (tool: string) => `This Card has a limit for "${tool}" that isn't the one in the rules you agreed. Nothing was approved. Coach drafts it again.`,
+  approval_delivery_unsaid: "It isn't said yet where what this taf buys is delivered. Nothing was approved. Tell Coach the address.",
+  approval_delivery_differs: "This Card delivers to another address than yours. Nothing was approved. Coach drafts it again.",
   // A version that can't go live (try, switch, install: payShapeHolds, lookupsHold), as its owner reads it; Coach
   // reads the 409's `error`, which says how to draft it again.
   version_lookups_own_card: "This version can't be used yet: its charge lookups need a Card of their own. Coach can draft its Card again. Nothing was changed.",
@@ -270,7 +281,7 @@ export const en = {
   browse_switch_ask_cloud: (taf: string, site: string) => `Change ${taf} to use the cloud browser for ${site}.`,
   browse_reason_schedule: (taf: string, time: string) => `Coach chose the cloud browser because ${taf} runs at ${time}, when you may be away.`,
   browse_reason_door: (taf: string) => `Coach chose the cloud browser because ${taf} works on messages as they come, when you may be away.`,
-  browse_reason_pays: (taf: string) => `Coach chose the cloud browser because ${taf} pays at checkouts for you, after you approve each purchase. In your Chrome, you'd pay yourself.`,
+  browse_reason_pays_within_card: (taf: string) => `Coach chose the cloud browser because ${taf} pays at checkouts for you, within what its Card allows. In your Chrome, you'd pay yourself.`,
   browse_reason_signed_in: (taf: string) => `Coach chose your Chrome because ${taf} needs the sign-ins already in it.`,
   browse_reason_occasional: (taf: string) => `Coach chose your Chrome because ${taf} runs only when you ask.`,
   browse_health_signed_in_today: (time: string) => `Signed in · checked today ${time}`,
@@ -311,6 +322,12 @@ export const en = {
   version_card_not_prepared: (n: number) => `KIFF couldn't prepare a Card for version ${n}. Ask Coach to look at it.`,
   version_no_cards_to_try: (n: number) => `This taf has no Card to try version ${n} under.`,
   version_card_draft_gone: (n: number) => `Version ${n}'s Card draft is gone. Ask Coach to improve the taf again.`,
+  // Its Card can't be finished for a yes, or its install waits: said on the refusal, and on the switch while the taf stands stopped.
+  version_card_whose_rules: (n: number) => `Version ${n}'s Card can't be signed: KIFF can't tell which of its limits you asked for and which Coach suggested. Nothing was signed. Ask Coach to make the change again.`,
+  switch_waits_for_yes: (n: number) => `Version ${n} waits for your yes on its Card. This taf does nothing until you finish the install or cancel it.`,
+  switch_cant_go_live: (n: number) => `Version ${n} can't be installed as it is. Cancel it, and ask Coach to look at it.`,
+  switch_refused: (n: number) => `Version ${n} can't be installed as it is. Nothing has changed. Ask Coach to look at it.`,
+  version_agreed_by_another: (n: number) => `Version ${n} was agreed by somebody else in your account, so only they can sign its Card. You can also ask Coach to make the change again.`,
   version_own_words: (n: number) => `Version ${n} holds what somebody else wrote to Coach, so only they can try it. Ask Coach for the same change yourself.`,
   cards_unread: "This taf's Cards couldn't be read just now. Try again in a moment.",
   approval_window_closed: "Your approval window has ended. Nothing was approved; approve it again with your fingerprint.",
@@ -362,10 +379,12 @@ export const en = {
   approval_status: (status: string) => status.replace(/_/g, " "),
   // An approval card's answer in the thread, as the app words it (coach.answer.approve_failed).
   approval_answer_approved: "Approved",
+  approval_answer_approved_by_colleague: "Approved by a colleague",
   approval_answer_declined: "Declined",
   approval_no_not_kept: "Your no isn't kept yet, so this could still be approved. Try again in a moment.",
   approval_said_no: "You said no to this one, so it can't be approved any more. Ask Coach for a new one.",
   approval_not_waiting: "This isn't waiting for an answer any more. Read the chat again to see where it stands.",
+  version_decline_in_use: "This version is already in use, so it can't be declined. To stop it, pause the taf or go back to an earlier version.",
   approval_answer_failed: (why?: string) => why ? `Approve · it didn't go through: ${why}` : `Approve · it didn't go through`,
   /** The phone's Face ID or Touch ID line for signing a connection, and a Card: the app and the taf by name, never a slug or an agent id. */
   approval_reason_connect: (vendor: string, taf: string) => `Connect ${vendor} to ${taf}`,
@@ -486,6 +505,7 @@ export const en = {
   home_discard_yes: "Discard",
   home_discard_no: "Keep it",
   home_setting_up_theirs: "Someone else is setting this up. Only they can finish or discard it.",
+  home_setting_up_now: "It's being set up.",
   home_setting_up_managers: "Only someone who can manage its Cards can discard it.",
   home_discard_text_kept: "Its Card is revoked. Nothing runs.",
   home_needs_you_none: "Nothing needs you.",
@@ -502,6 +522,8 @@ export const en = {
   brief_more: (n: number, _form: Intl.LDMLPluralRule) => `${n} more`,
   brief_rest_line: (n: number, _form: Intl.LDMLPluralRule) => (n === 0 ? "Nothing else." : n === 1 ? "1 other taf needs nothing from you." : `${n} other tafs need nothing from you.`),
   brief_coach_line: (n: number, _form: Intl.LDMLPluralRule) => (n === 1 ? "1 Coach chat waits for your answer." : `${n} Coach chats wait for your answer.`),
+  /** The brief's line for questions that ran out, in Needs you for a week: the apps' own label for them, and how many. */
+  brief_ran_out_line: (n: number, form: Intl.LDMLPluralRule) => (form === "one" ? `Not answered in time: ${n}. It stays a week in Needs you.` : `Not answered in time: ${n}. They stay a week in Needs you.`),
   brief_hold_question: (taf: string) => `${taf} waits for your approval`,
   brief_hold_meanwhile: "Nothing is done until you answer.",
   brief_step_meanwhile: "Its run waits for this step.",
@@ -582,6 +604,10 @@ export const en = {
   version_first_note: "As it was set up",
   // Beside Coach's note of a version whose instructions aren't the live one's: said from comparing the two, never from the note.
   version_rewords: "Its instructions change in this version.",
+  /** When a version works once it's installed: its own hours, that they stay, or that it has none (hoursLine). */
+  version_hours: (when: string) => `When it works: ${when}.`,
+  version_hours_stay: "Its hours stay as they are now.",
+  version_hours_none: "It has no hours of its own.",
   // What a version was built on (Versions): the version, and the changes it doesn't carry from versions between.
   version_built_on: (n: number) => `From version ${n}`,
   version_built_on_missing: (n: number, missing: number[]) => `From version ${n}: doesn't include ${missing.length === 1 ? `version ${missing[0]}'s change` : `the changes from versions ${new Intl.ListFormat("en", { type: "conjunction" }).format(missing.map(String))}`}`,
@@ -610,6 +636,7 @@ export const en = {
   start_changed: (name: string) => `${name} has changed since the card you tapped. Read this one before you start it.`,
   start_by_manager: "Only someone who can manage it can start it.",
   start_look_refused: "Its app refused the first thing it tried to read, so it isn't ready yet. Coach can tell you what to do.",
+  start_time_passed: "That time has passed. Coach can give it a new one.",
   start_failed: "It couldn't start just now. Try again in a moment, or ask Coach to look at it.",
   start_on_phone: "This device can only view. Start it on your phone.",
   work_from_chat: "Works from its chat",
@@ -1060,7 +1087,8 @@ export const en = {
   // `every` is everyWords (words/index.ts): "Every 15 minutes", "Every 4 hours".
   dial_every_on: (every: string, between: { from: string; to: string } | undefined, codes: string[]) =>
     `${every}${between ? ` from ${between.from} to ${between.to}` : ""}${codes.length ? ` on ${list(codes.map((c) => day(code(c))))}` : ""}`,
-  dial_once_on: (date: string) => `Once, on ${date.replace("T", " at ")}`,
+  dial_once_on: (day: string, time: string) => `Once, on ${day} at ${time}`,
+  dial_at_setup: (on: string) => `Once as soon as it's set up: ${on}`,
   dial_wakes_door: "Wakes on its door",
   dial_wakes_vendor: "Wakes on a vendor's event",
   // `every` is everyWords as it reads mid-line: "every 15 minutes", "every 4 hours".
@@ -1083,6 +1111,15 @@ export const en = {
   dial_once: "Once",
   dial_place_sender: "Sender",
   dial_place_sender_words: "Replies to whoever wrote",
+  // Where a taf with no door says its results: its own chat, nobody wrote to it.
+  dial_place_chat_words: "Its results are in its chat in tafs.",
+  // The card of a change to a taf that runs, above its yes (knob.ts): the change first, each line marked, what stood before.
+  knob_change_title: (taf: string) => `A change to ${taf}`,
+  knob_mark_new: "New",
+  knob_mark_more: "More than before",
+  knob_before: (before: string) => `Before: ${before}`,
+  knob_allowed_same: "What it's allowed to do doesn't change.",
+  knob_change_unchecked: "We couldn't check what changes. Try again.",
   dial_place_you: "You",
   dial_place_you_words: "Shows each result in the app",
   dial_place_email: "Email",
@@ -1237,6 +1274,7 @@ export const en = {
   cal_halted: "Halted: nothing runs until it's resumed",
   cal_to_come: (n: number, more: boolean) => `${n} to come${more ? ", and more" : ""}`,
   cal_nothing: "Nothing scheduled in these days",
+  cal_unread: (names: string) => `${names}: the times couldn't be read just now`,
   cal_follow_up: "Checks again, as it set itself",
   // A trial, a taf's runs page, and the account's time zone.
   trial_label: "Trial",
@@ -1253,16 +1291,19 @@ export const en = {
   runs_title: "Its runs",
   install_no_tool: (n: number) => `Version ${n} isn't installed: its scheduled check reads something none of this taf's connections reaches now. Ask Coach to change the check to something the taf can read, then install that version.`,
   install_check_changed: (n: number) => `Version ${n} isn't installed: what its check would read changed after you saw it. Look at the version again, then install it.`,
-  check_not_moved: (n: number) => `Version ${n} is live, but its check still reads the connection you removed, so its scheduled runs can't start. Move the check to try again.`,
-  check_not_moved_retry: "Move the check",
   check_not_live: (n: number) => `Version ${n} isn't live any more, so its check wasn't moved and nothing changed. Look at the versions again.`,
   install_not_a_read: (n: number) => `Version ${n} isn't installed: its scheduled check would change something, and a check may only read. Ask Coach to change the check to one that only reads, then install that version.`,
+  install_once_passed: (n: number, when: string) => `Version ${n} isn't installed: the one time it runs has passed (${when}). Ask Coach for another day or hour, then install that version.`,
   coach_line_answered: "It finished: open its run to see its answer.",
   runs_more: "Show all runs",
   runs_end: "Nothing older in the retained runs",
   tz_words: (zone: string) => `Times in ${zone}`,
   // Said where a Card limits a day and the taf's hours are in another place: the day is KIFF's, by the account's zone.
   card_day: (place: string) => `A day on its Card starts at midnight (${place}).`,
+  /** Whether the money a connection moves is real, on a card's head: planque's own sentences (its `mode`). */
+  approval_money_real: "This is real money.",
+  approval_money_test: "This is test money: nobody is charged or paid.",
+  approval_money_unknown: "It isn't known whether this is real money: take it as real.",
   // A card's steps (handler.ts withLine): where they stand.
   steps_done: (n: number) => `Done · ${n} of ${n}`,
   steps_at: (i: number, n: number, label: string) => `Step ${i} of ${n}${label ? ` · ${label}` : ""}`,
@@ -1313,6 +1354,12 @@ export const en = {
   // True on both paths: there, the button starts Coach, not the first message.
   start_first_send: "Coach asks for your fingerprint, face or passkey before it starts, to give Coach its Card, so it can act only within what you approve.",
   plan_needed: "Choose a plan to start it.",
+  /** Coach's card for a new taf, in place of its own words, when the taf's first try on its app failed: Coach's message says why. */
+  made_try_failed: (taf: string) => `${taf} is set up, but its first try on its app didn't work. Coach says why in this chat.`,
+  /** The same card when nothing was tried on its app before Coach handed it over. */
+  made_not_tried: (taf: string) => `${taf} is set up. Its first run is the first that uses its app.`,
+  /** Coach's card for a new taf that tafs cloud made at its yes, with nothing left to say of its first try. */
+  made_set_up: (taf: string) => `${taf} is set up.`,
   /** A result Coach handed over that a field of its own kept from being made, past the hand-over's hold: after "{name} wasn't set up:". */
   handover_not_finished: "Coach's hand-over wasn't finished",
   cts_title: "Give Coach its tools",

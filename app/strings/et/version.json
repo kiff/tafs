@@ -3,6 +3,7 @@
   "version.brings_new_card": "toob uue Cardi",
   "version.cant_any_more": "Sinu taf ei saa seda enam teha.",
   "version.cant_go_live": "Versiooni {n} ei saa praegu kasutusele võtta. {why}",
+  "version.card_comes_next": "Selle versiooni Card tuleb järgmisena koos sellega, mida see lubab, eraldi nõusoleku jaoks.",
   "version.card_not_read": "Selle versiooni Cardi ei õnnestunud lugeda. {why}",
   "version.card_note.issues": "Vahetuse ajal sinu taf ei tööta. Üks kinnitus väljastab need Cardid KIFFis, siis võetakse see versioon kasutusele.",
   "version.card_note.issues_biometry": "Vahetuse ajal sinu taf ei tööta. Üks kinnitus {biometry} abil väljastab need Cardid KIFFis, siis võetakse see versioon kasutusele.",

@@ -1,0 +1,1 @@
+- **Our App Store scripts read Apple's newer name for a version's state** where an answer no longer carries the older one, so the download pages and a store release go on working when Apple takes that one away ([docs/ios-app.md](../docs/ios-app.md)).

@@ -47,6 +47,7 @@
   "needs_you.extra_room": "Viac priestoru",
   "needs_you.extra_room_with": "Viac priestoru cez {biometry}",
   "needs_you.get_alert_when_call_waits": "Dostávajte upozornenie, keď volanie čaká na vašu odpoveď, aj keď je tafs zatvorený.",
+  "needs_you.held_unnamed": "Taf tohto pozdržaného volania tu zatiaľ nie je uvedený menom, preto ho nemožno schváliť. Stále ho môžete odmietnuť.",
   "needs_you.held_unread": {
     "few": "Pozdržané volania, ktoré tu nemožno zobraziť: {count}. Nič pozdržané neprebehne bez vášho súhlasu.",
     "one": "Pozdržané volania, ktoré tu nemožno zobraziť: {count}. Nič pozdržané neprebehne bez vášho súhlasu.",

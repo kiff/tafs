@@ -3,7 +3,7 @@
  * (.github/upgrade/) always asks about this file, so what prepares a record, or keeps a run to the accounts it names,
  * belongs here and not in handler.ts, which is only a type here.
  */
-import { type AgentDefinition, AgentsError } from "./agents.js";
+import { type AgentDefinition, AgentsError, refused } from "./agents.js";
 import { definitionOf, SETUP_JOB } from "./definition-of.js";
 import type { Deps } from "./handler.js";
 import { type Lang, LANGUAGES } from "./languages.js";
@@ -12,16 +12,25 @@ import { digest, ownerNotesIn } from "./tafdef.js";
 
 /**
  * What an upgrade did with one taf (kiff/tafs#69): its definition was current,
- * written (or, in a dry run, would be), or the upgrade failed for it, with why.
+ * written (or, in a dry run, would be), left as it is since it's switching versions, or the upgrade failed for it, with why.
  */
 export interface UpgradeOutcome {
   tenant: string;
   taf: string;
   job: string;
-  outcome: "current" | "written" | "would write" | "failed";
+  outcome: "current" | "written" | "would write" | "switching" | "failed";
   /** Why it failed, by kind only (`upgradeFailure`): the full message goes to the function's own log. */
   error?: string;
 }
+
+/** Where a pass stopped: the last taf it did. The next pass does those behind it. */
+export interface UpgradeMark { tenant: string; taf: string }
+
+/** What one pass did, and its mark when some are left (`next`). */
+export interface UpgradePass { upgraded: UpgradeOutcome[]; next?: UpgradeMark }
+
+/** How long before the function's end a pass begins no other taf: one can take kiff/agents several requests. */
+export const UPGRADE_ROOM_MS = 15_000;
 
 /** A reason this code gives for not upgrading a taf: its words name no account and no taf. */
 class UpgradeError extends Error {}
@@ -78,15 +87,23 @@ export function upgradeTenants(upgrade: { tenants?: unknown }): string[] | undef
  * With tenants, only those accounts: the workflow's first run and its daily one
  * (their list from a repository secret), which never reach any other account.
  * An empty list upgrades nothing, never every account.
+ *
+ * One call of the function can't hold any number of tafs, so this is one pass: in the order of their ids, from behind
+ * `after`, until `enough` says that the time is up. It always does one taf, so passes come to an end; the last names no `next`.
  */
-export async function upgradeDefinitions(deps: Deps, opts: { dryRun: boolean; tenants?: readonly string[] }, stores: SkillStores): Promise<UpgradeOutcome[]> {
+export async function upgradePass(deps: Deps, opts: { dryRun: boolean; tenants?: readonly string[]; after?: UpgradeMark; enough?: () => boolean }, stores: SkillStores): Promise<UpgradePass> {
   const out: UpgradeOutcome[] = [];
   const only = opts.tenants ? new Set(opts.tenants) : undefined;
-  if (only && only.size === 0) return out;
-  for (const tenant of await deps.tafs.tenants()) {
+  if (only && only.size === 0) return { upgraded: out };
+  const { after } = opts;
+  for (const tenant of [...await deps.tafs.tenants()].sort()) {
     if (only && !only.has(tenant)) continue;
-    for (const taf of await deps.tafs.list(tenant)) {
+    if (after && tenant < after.tenant) continue;
+    for (const taf of [...await deps.tafs.list(tenant)].sort((a, b) => (a.id < b.id ? -1 : 1))) {
       if (taf.removing) continue;
+      if (after && tenant === after.tenant && taf.id <= after.taf) continue;
+      const last = out.at(-1);
+      if (last && opts.enough?.()) return { upgraded: out, next: { tenant: last.tenant, taf: last.taf } };
       const one: UpgradeOutcome = { tenant, taf: taf.id, job: taf.job, outcome: "current" };
       try {
         let record = taf;
@@ -115,10 +132,7 @@ export async function upgradeDefinitions(deps: Deps, opts: { dryRun: boolean; te
         // Not a taf whose owner wrote to Coach in another language (ownerLangFrom): that one is theirs, and stays.
         if (record.job !== SETUP_JOB && record.ownerLangFrom !== "owner") {
           const lang = await languageKept(tenant, deps);
-          if ((record.ownerLang ?? "en") !== lang) {
-            const { ownerLang: _was, ...rest } = record;
-            record = lang === "en" ? rest : { ...rest, ownerLang: lang };
-          }
+          if ((record.ownerLang ?? "en") !== lang) record = { ...record, ownerLang: lang };
         }
         let want: AgentDefinition;
         try {
@@ -144,25 +158,39 @@ export async function upgradeDefinitions(deps: Deps, opts: { dryRun: boolean; te
         }
         if (!opts.dryRun && JSON.stringify(record) !== JSON.stringify(taf)) await deps.tafs.put(tenant, record);
       } catch (err) {
-        one.outcome = "failed";
-        one.error = upgradeFailure(err);
-        console.error(`upgrade: ${tenant} ${taf.id}:`, errorKind(err)); // the function's own log, which is private
+        // kiff/agents keeps a switching taf's definition as it is until the switch ends: it's for a later Upgrade.
+        if (refused(err, "switching") && err.code) one.outcome = "switching";
+        else {
+          one.outcome = "failed";
+          one.error = upgradeFailure(err);
+          console.error(`upgrade: ${tenant} ${taf.id}:`, errorKind(err)); // the function's own log, which is private
+        }
       }
       out.push(one);
     }
   }
-  return out;
+  return { upgraded: out };
 }
 
-/** What the upgrade workflow asks for. `tenants` names the accounts to write; without it, every account. */
-export interface UpgradeAsked { dry_run?: boolean; tenants?: unknown }
+/** What the upgrade workflow asks for. `tenants` names the accounts to write; without it, every account. `after` is the last pass's `next`. */
+export interface UpgradeAsked { dry_run?: boolean; tenants?: unknown; after?: unknown }
 
-/** One upgrade as the workflow asked for it. It writes only when told `dry_run: false`. */
-export async function runUpgrade(asked: UpgradeAsked, deps: () => Deps, stores: SkillStores): Promise<UpgradeOutcome[]> {
-  // Checked before anything is read: a malformed list is refused, never taken as every account.
-  const tenants = upgradeTenants(asked);
+/** Where the last pass stopped, when the event says so. Anything else there is an error, never read as the beginning. */
+export function upgradeAfter(asked: { after?: unknown }): UpgradeMark | undefined {
+  if (!("after" in asked)) return undefined;
+  const { tenant, taf } = (asked.after ?? {}) as Partial<Record<keyof UpgradeMark, unknown>>;
+  if (typeof tenant !== "string" || !tenant || typeof taf !== "string" || !taf) throw new Error("upgrade.after is where the last pass stopped, as it said it");
+  return { tenant, taf };
+}
+
+/** One pass of the upgrade as the workflow asked for it, ended before the time is up. It writes only when told `dry_run: false`. */
+export async function runUpgrade(asked: UpgradeAsked, deps: () => Deps, stores: SkillStores, remaining: () => number): Promise<UpgradePass> {
+  // Checked before anything is read: a malformed list or mark is refused, never taken as every account or the beginning.
+  const tenants = upgradeTenants(asked), after = upgradeAfter(asked);
   try {
-    return await upgradeDefinitions(deps(), { dryRun: asked.dry_run !== false, ...(tenants ? { tenants } : {}) }, stores);
+    return await upgradePass(deps(), {
+      dryRun: asked.dry_run !== false, ...(tenants ? { tenants } : {}), ...(after ? { after } : {}), enough: () => remaining() < UPGRADE_ROOM_MS,
+    }, stores);
   } catch (err) {
     // Listing the accounts failed. The caller's log is public: it gets the kind, and CloudWatch the rest.
     console.error("upgrade:", errorKind(err));

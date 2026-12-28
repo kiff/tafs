@@ -28,6 +28,7 @@
   "people.group_uses": "{group}-ը օգտագործում է {taf}-ը՝ {people}։",
   "people.groups": "Խմբեր",
   "people.last_ran": "Վերջին անգամ գործարկվեց {time}",
+  "people.last_ran_day": "Վերջին անգամ գործարկվեց {date}, {time}-ին",
   "people.make_manager": "Դարձրեք կառավարիչ",
   "people.make_member": "Դարձրեք անդամ",
   "people.make_role_manager": "Դարձրեք {who}-ին {group}-ի կառավարիչ",

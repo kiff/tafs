@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Run, Schedule } from "../src/cloud/agents.js";
-import { calendarOf, dateOf, eventsOf, firings, FOLD_AT, localOf, MAX_EVENTS, parseCron, plusDays } from "../src/cloud/calendar.js";
+import { calendarOf, dateOf, eventsOf, firings, FOLD_AT, localOf, MAX_EVENTS, plusDays } from "../src/cloud/calendar.js";
+import { parseCron } from "../src/cloud/cron.js";
 
 const NOW = new Date("2026-11-05T10:00:00Z");
 const base: Schedule = { id: "s1", agent: "rae", cron: "0 9 * * *", time_zone: "Europe/Paris", input: "", enabled: true };

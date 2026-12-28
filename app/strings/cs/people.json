@@ -29,6 +29,7 @@
   "people.group_uses": "{group} používá {taf}: {people}.",
   "people.groups": "Skupiny",
   "people.last_ran": "Naposledy běžel v {time}",
+  "people.last_ran_day": "Naposledy běžel {date} v {time}",
   "people.make_manager": "Udělat správcem",
   "people.make_member": "Udělat členem",
   "people.make_role_manager": "Udělat {who} správcem skupiny {group}",

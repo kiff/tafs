@@ -220,11 +220,17 @@ data class Unsent(
 object SentMessages {
   val KEPT: java.time.Duration = java.time.Duration.ofSeconds(120)
 
-  /** The thread's messages with the sent ones it doesn't have yet, and those still waiting. */
-  fun merge(messages: List<ChatMessage>, sent: List<ChatMessage>, now: Instant): Pair<List<ChatMessage>, List<ChatMessage>> {
+  /**
+   * The thread's messages with the sent ones it doesn't have yet, and those still waiting. [steered] is the words of the thread's own
+   * `steering`: a message written to a run at work can come back there (not read yet, held, or not sent) and not among the messages.
+   * The chat draws it there, so it's had too, one copy for each, and never shown twice (as iOS's `SentMessages`).
+   */
+  fun merge(messages: List<ChatMessage>, sent: List<ChatMessage>, now: Instant, steered: List<String> = emptyList()): Pair<List<ChatMessage>, List<ChatMessage>> {
     val taken = mutableSetOf<Int>()
+    val drawnThere = steered.toMutableList()
     val waiting = sent.filter { s ->
       if (java.time.Duration.between(s.at, now) > KEPT) return@filter false
+      if (drawnThere.remove(s.text)) return@filter false
       val copy = messages.indices.firstOrNull { i ->
         val m = messages[i]
         // By tafs cloud's id where the send has one; by its words only where it hasn't (a steer, or an older tafs cloud).

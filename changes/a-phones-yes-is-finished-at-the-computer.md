@@ -1,0 +1,1 @@
+- **An install you approve on your phone finishes on the computer that asked for it.** A version you tried, or picked from the list, goes live on your phone's own yes, for that version and for a day; it's refused if its Card changed since you approved it. ([docs/api.md](../docs/api.md))

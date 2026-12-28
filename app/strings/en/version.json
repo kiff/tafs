@@ -3,6 +3,7 @@
   "version.brings_new_card": "brings a new Card",
   "version.cant_any_more": "Your taf can't do this any more.",
   "version.cant_go_live": "Version {n} can't go live now. {why}",
+  "version.card_comes_next": "This version's Card comes next, with what it allows, for a yes of its own.",
   "version.card_not_read": "Couldn't read this version's Card. {why}",
   "version.card_note.issues": "While it switches, your taf doesn't run. Confirming once issues these Cards in KIFF, then this version goes live.",
   "version.card_note.issues_biometry": "While it switches, your taf doesn't run. Confirming with {biometry} once issues these Cards in KIFF, then this version goes live.",

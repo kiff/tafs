@@ -1,0 +1,138 @@
+{
+  "about": "GET /v1/record searched for a word: two calls, a payment that can be reported and one that can't. Written by tafs cloud's tests (runtime/test/contract.ts); write it again with UPDATE_CONTRACTS=1, never by hand.",
+  "answer": {
+    "q": "checkout",
+    "hint": "Search by order, invoice, amount or action",
+    "entries": [
+      {
+        "id": "67b23043-8972-5347-8335-70ea3e87b106",
+        "at": "2026-11-05T08:00:00.000Z",
+        "kind": "unknown",
+        "title": "Pay at the checkout",
+        "detail": "The app's answer wasn't recorded; check its records",
+        "time": "08:00",
+        "day": "2026-11-05",
+        "day_title": "Today",
+        "amount_text": "€42.00",
+        "call": {
+          "proposal_id": "p-pay",
+          "actor_id": "rae",
+          "action_name": "browse_pay",
+          "title": "Pay at the checkout",
+          "outcome": "allowed",
+          "created_at": "2026-11-05T08:00:00.000Z",
+          "made_at": "2026-11-05T09:00:00.000Z",
+          "amount": {
+            "value": "42.00",
+            "unit": "EUR"
+          },
+          "payment": true,
+          "receipt": {
+            "trace_id": "tr-pay",
+            "status": "anchored"
+          }
+        },
+        "report": {
+          "trace_id": "tr-pay",
+          "at": "2026-11-05T09:00:00.000Z"
+        },
+        "taf": {
+          "id": "taf-aaaa0000000000000000",
+          "name": "Rae"
+        }
+      },
+      {
+        "id": "9dd6827e-0c8b-5dde-89e7-89ff152009cf",
+        "at": "2026-11-05T06:00:00.000Z",
+        "kind": "unknown",
+        "title": "Pay at the checkout",
+        "detail": "The app's answer wasn't recorded; check its records",
+        "time": "06:00",
+        "day": "2026-11-05",
+        "day_title": "Today",
+        "call": {
+          "proposal_id": "p-unsigned",
+          "actor_id": "rae",
+          "action_name": "browse_pay",
+          "title": "Pay at the checkout",
+          "outcome": "allowed",
+          "created_at": "2026-11-05T06:00:00.000Z",
+          "payment": true
+        },
+        "taf": {
+          "id": "taf-aaaa0000000000000000",
+          "name": "Rae"
+        }
+      }
+    ],
+    "groups": [
+      {
+        "id": "2026-11-05",
+        "title": "Today",
+        "entries": [
+          {
+            "id": "67b23043-8972-5347-8335-70ea3e87b106",
+            "at": "2026-11-05T08:00:00.000Z",
+            "kind": "unknown",
+            "title": "Pay at the checkout",
+            "detail": "The app's answer wasn't recorded; check its records",
+            "time": "08:00",
+            "day": "2026-11-05",
+            "day_title": "Today",
+            "amount_text": "€42.00",
+            "call": {
+              "proposal_id": "p-pay",
+              "actor_id": "rae",
+              "action_name": "browse_pay",
+              "title": "Pay at the checkout",
+              "outcome": "allowed",
+              "created_at": "2026-11-05T08:00:00.000Z",
+              "made_at": "2026-11-05T09:00:00.000Z",
+              "amount": {
+                "value": "42.00",
+                "unit": "EUR"
+              },
+              "payment": true,
+              "receipt": {
+                "trace_id": "tr-pay",
+                "status": "anchored"
+              }
+            },
+            "report": {
+              "trace_id": "tr-pay",
+              "at": "2026-11-05T09:00:00.000Z"
+            },
+            "taf": {
+              "id": "taf-aaaa0000000000000000",
+              "name": "Rae"
+            }
+          },
+          {
+            "id": "9dd6827e-0c8b-5dde-89e7-89ff152009cf",
+            "at": "2026-11-05T06:00:00.000Z",
+            "kind": "unknown",
+            "title": "Pay at the checkout",
+            "detail": "The app's answer wasn't recorded; check its records",
+            "time": "06:00",
+            "day": "2026-11-05",
+            "day_title": "Today",
+            "call": {
+              "proposal_id": "p-unsigned",
+              "actor_id": "rae",
+              "action_name": "browse_pay",
+              "title": "Pay at the checkout",
+              "outcome": "allowed",
+              "created_at": "2026-11-05T06:00:00.000Z",
+              "payment": true
+            },
+            "taf": {
+              "id": "taf-aaaa0000000000000000",
+              "name": "Rae"
+            }
+          }
+        ]
+      }
+    ],
+    "end_words": "Nothing older in this view"
+  }
+}

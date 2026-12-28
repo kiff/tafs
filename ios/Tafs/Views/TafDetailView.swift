@@ -308,7 +308,9 @@ struct TafDetailView: View {
             }
         }
         let entries = model.entries(for: taf.id).filter(activityFilter.keeps)
-        if entries.isEmpty {
+        if entries.isEmpty, model.recordRead != .read {
+            NotRead(list: model.recordRead)
+        } else if entries.isEmpty {
             Text(activityFilter == .all ? Words.Common.nothingYet : Words.Record.nothingHere).foregroundColor(Theme.dim)
         }
         let calendar = AccountTime.calendar
@@ -1116,7 +1118,8 @@ struct VersionCardSheet: View {
                         Task { await model.useVersion(version, of: tafID, shownDraft: shown, approving: approving) }
                     }
                     .confirming()
-                    .disabled(draft?.cards == nil || model.approvalBlocked)
+                    // A job this version signs that can't be drawn: no install (`DraftJobLine` says why above its Cards).
+                    .disabled(draft?.cards == nil || model.approvalBlocked || (draft?.jobUnshown ?? false))
                 }
             }
         }
@@ -1163,6 +1166,8 @@ struct DraftCardsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            // The job this version signs, above its Cards, or why it can't be approved here.
+            DraftJobLine(draft: draft)
             ForEach(Array(Self.shown(draft).enumerated()), id: \.offset) { _, shown in
                 switch shown {
                 case .new(let lines): newCardsView(lines)

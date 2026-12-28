@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
 import { CHAT, chatTitle, forgetOwnCredits, handle, HELD_FULL_WORDS, type HTTPEvent, knobCardOf, MEMORY, NOT_SENT_WORDS, oldFormCard, RESUMED_SINCE, type Taf } from "../src/cloud/handler.js";
 import { stepWhyKey } from "../src/cloud/steps.js";
@@ -52,7 +52,7 @@ function world() {
 }
 type World = ReturnType<typeof world>;
 
-async function call(w: World, method: string, path: string, opts: { token?: string; body?: unknown; fetch?: typeof fetch; headers?: Record<string, string>; now?: Date; planqueBase?: string } = {}) {
+async function call(w: World, method: string, path: string, opts: { token?: string; body?: unknown; fetch?: typeof fetch; headers?: Record<string, string>; now?: Date; told?: string[]; planqueBase?: string } = {}) {
   const event: HTTPEvent = {
     rawPath: path,
     requestContext: { http: { method } },
@@ -62,8 +62,9 @@ async function call(w: World, method: string, path: string, opts: { token?: stri
   const r = await handle(event, {
     agents: w.agents.api, keys: memoryKeys(), accounts: memoryAccounts(), tafs: w.tafs,
     names: memoryNames(), slots: w.slots, claims: memoryClaims(), removals: memoryRemovals(), archived: w.archived, coach: w.coach,
-    push: { get: async () => ({ devices: [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
-    apns: { send: async () => "sent" as const },
+    // With `told`, tafs is open on Ana's phone, on Bo's and on a colleague's, and each word that a taf changed is kept there.
+    push: { get: async () => ({ devices: opts.told ? ["u_ana", "u_bo", "u_cy"].map((subject) => ({ token: subject, environment: "production" as const, subject, answers: true, at: "" })) : [], secrets: [] }), addDevice: async () => undefined, removeDevice: async () => undefined, addSecret: async () => undefined },
+    apns: { send: async (d, n) => { opts.told?.push(`${d.token} ${n.payload.change} ${n.payload.taf_id}`); return "sent" as const; } },
     forward: async () => undefined,
     fetch: opts.fetch ?? kiff({ ana: ME, viewer: VIEWER, approver: APPROVER, editor: EDITOR }),
     now: () => opts.now ?? NOW,
@@ -340,6 +341,75 @@ describe("conversation", () => {
     run.requirements = [{ call_id: "c1", tool: "app_look", input: {}, kind: "event", answered: NOW.toISOString(), wait: { grant: "coach-drive", event: "drive.continue", key: "t_acme:d1" } }];
     r = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" });
     expect(r.body.working).toBeNull();
+  });
+
+  it("says a run is at work while its answer isn't in the thread that's served, whenever it ended", async () => {
+    // The run answers and ends in the middle of one read of its chat: after the nth time the chat is read.
+    const endsAfter = async (path: (session: string) => string, nth: number, end: (w: ReturnType<typeof world>, chat: { id: string; session: string }) => void) => {
+      const w = world();
+      w.at(new Date(NOW.getTime() - 60_000));
+      const chat = await w.agents.api.startRun("t_acme", RAE, "What's still unpaid?", ANA);
+      const real = w.agents.api.session.bind(w.agents.api);
+      const runs = w.agents.api.getRun.bind(w.agents.api);
+      // What's read stays as it was read, as over the network.
+      w.agents.api.getRun = async (...a: Parameters<typeof runs>) => structuredClone(await runs(...a));
+      let reads = 0;
+      w.agents.api.session = async (...a: Parameters<typeof real>) => {
+        const got = structuredClone(await real(...a));
+        if (a[1] === chat.session && ++reads === nth) end(w, chat);
+        return got;
+      };
+      const read = () => call(w, "GET", path(chat.session), { token: "ana" });
+      const first = await read();
+      await read(); // a read that needs fewer than nth sees the end here
+      return { chat, first, next: await read() };
+    };
+    const has = (r: { body: { messages: Array<{ text: string }> } }) => r.body.messages.some((m) => m.text === "Two invoices.");
+    for (const path of [() => `/v1/tafs/${RAE}/conversation`, (s: string) => `/v1/tafs/${RAE}/conversation/${s}`]) {
+      for (const [status, stop] of [["COMPLETED"], ["COMPLETED", "turn_cap"], ["PAUSED"], ["ERROR"]]) {
+        const without: number[] = [];
+        for (const nth of [1, 2, 3]) {
+          const { chat, first, next } = await endsAfter(path, nth, (w, c) => {
+            w.agents.say(c as never, "Two invoices.");
+            Object.assign(c, { status, ...(stop ? { stop } : {}) });
+          });
+          if (!has(first)) {
+            without.push(nth);
+            // What it came to isn't said before its answer is there.
+            expect({ nth, status, working: first.body.working, stopped: first.body.stopped, failed: first.body.failed, ended: first.body.ended })
+              .toEqual({ nth, status, working: { session: chat.session, run: chat.id } });
+          }
+          expect(has(next)).toBe(true);
+          expect(next.body.working).toBeNull();
+        }
+        expect(without.length).toBeGreaterThan(1);
+      }
+    }
+  });
+
+  it("says a run is at work that began and ended while its chat was being read", async () => {
+    const w = world();
+    w.at(new Date(NOW.getTime() - 60_000));
+    const chat = await w.agents.api.startRun("t_acme", RAE, "What's still unpaid?", ANA);
+    w.agents.say(chat, "Two invoices.");
+    (chat as { status: string }).status = "COMPLETED";
+    const real = w.agents.api.session.bind(w.agents.api);
+    let second: { id: string } | undefined;
+    w.agents.api.session = async (...a: Parameters<typeof real>) => {
+      const got = structuredClone(await real(...a));
+      if (!second) {
+        second = await w.agents.api.startRun("t_acme", RAE, "And who owes them?", { ...ANA, session: chat.session } as typeof ANA);
+        w.agents.say(second as never, "Lumen and Aster.");
+        (second as { status?: string }).status = "COMPLETED";
+      }
+      return got;
+    };
+    const first = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" });
+    expect(first.body.messages.map((m: { text: string }) => m.text)).not.toContain("Lumen and Aster.");
+    expect(first.body.working).toEqual({ session: chat.session, run: second!.id });
+    const next = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" });
+    expect(next.body.messages.map((m: { text: string }) => m.text)).toContain("Lumen and Aster.");
+    expect(next.body.working).toBeNull();
   });
 
   it("says whether the taf is at work in its latest chat, for the app's thinking and Stop", async () => {
@@ -619,7 +689,8 @@ describe("components (kiff/agents#91)", () => {
     await w.coach.put("t_acme#connected#g_q", { vendor: "GitHub", read_only: true }, new Date(NOW.getTime() + 86400_000));
     const r = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana", headers: { "Accept-Language": "fr" } });
     const cards = r.body.components.map((c: { component: Record<string, unknown> }) => c.component);
-    expect(cards[0].connection).toEqual({ done: true, words: "GitHub est connecté (lecture seule)" });
+    // Not that it only reads, though the note says so: that was so at an earlier yes, and nothing here read the connection.
+    expect(cards[0].connection).toEqual({ done: true, words: "GitHub est connecté" });
     expect(cards[1]).toMatchObject({ draft: "drf_1", connection: { done: true } });
     expect(cards[2].connection).toBeUndefined();
   });
@@ -734,6 +805,21 @@ describe("steer with hold: tafs cloud holds what the run doesn't take (docs/chat
   const started = (w: ReturnType<typeof world>) => w.agents.calls.filter((x) => x.startsWith("startRun"));
   /** The runs of one chat, as kiff/agents keeps them. */
   const runsIn = (w: ReturnType<typeof world>, session: string) => w.agents.runs.filter((x) => x.session === session);
+
+  // A run that waits for its owner's yes reads nothing until it goes on, and the chat is neither at work nor over: an app that
+  // reads a chat only while its run is at work would show the message, and never the answer that comes after the yes.
+  it("says what the owner wrote to a run that waits for their approval, which hasn't read it", async () => {
+    const w = world();
+    w.at(new Date(NOW.getTime() - 60_000));
+    const chat = await w.agents.api.startRun("t_acme", RAE, "Refund the last order", ANA);
+    Object.assign(w.agents.runs.find((x) => x.id === chat.id)!, { status: "PAUSED", requirements: [{ call_id: "c1", tool: "refund", input: {}, kind: "hold", exception: "exc_1" }] });
+    w.at(NOW);
+    expect((await steer(w, chat.id, "And tell them it's on its way")).status).toBe(200);
+    const { body } = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" });
+    expect(body.working).toBeNull();
+    expect(body.steering).toEqual({ run: chat.id, status: "PAUSED", untaken: [{ text: "And tell them it's on its way", at: expect.any(String) }] });
+    contract("conversation-waiting-unread", "GET /v1/tafs/{id}/conversation while its run waits for its owner's approval and hasn't read what they wrote meanwhile: `steering` with the run PAUSED and the message in `untaken`, and `working` null. The answer comes once the run goes on, so an app goes on reading this chat.", body);
+  });
 
   it("sends a message the run didn't take as the next message at once, when the run is over", async () => {
     const w = world();
@@ -1125,6 +1211,126 @@ describe("steer with hold: tafs cloud holds what the run doesn't take (docs/chat
     expect(r.status).toBe(409);
     expect(started(w)).toEqual([]);
     expect((await conversation(w)).body.steering).toBeNull();
+  });
+});
+
+describe("A question that ran out: Do it now and Leave it", () => {
+  const BO = { ...APPROVER }, LATE = { id: "exc_1", subject: "rae", kind: "hold", action: "refund", status: "expired", title: "Refund a payment", moves: { read: true, minor: 12000, currency: "EUR", scale: 2, text: "€120.00" }, amount_text: "€120.00",
+    arguments: { amount: 12000 }, created_at: "2026-10-16T06:01:00Z", expires_at: "2026-10-16T06:11:00Z" };
+  const started = (w: World) => w.agents.calls.filter((x) => x.startsWith("startRun"));
+  /** The people's KIFF, with its closed and its waiting questions. */
+  function withLapsed(lapsed: object[] | number, held: object[] = [], asked: string[] = []) {
+    const people = kiff({ ana: ME, viewer: VIEWER, approver: BO, both: { ...ME, subject: "u_di", capabilities: ["read", "holds.answer"] }, key: { ...BO, api_key: true } });
+    return (async (url: string, init?: RequestInit) => {
+      const at = new URL(String(url));
+      asked.push(`${init?.method ?? "GET"} ${at.pathname}${at.search}`);
+      if (at.pathname !== "/v1/me/card-exceptions") return people(url, init);
+      const list = at.searchParams.get("status") === "expired" ? lapsed : held;
+      return typeof list === "number" ? new Response("{}", { status: list }) : new Response(JSON.stringify({ exceptions: list }));
+    }) as typeof fetch;
+  }
+  const press = (w: World, does: string, token = "approver", fetch = withLapsed([LATE]), id = "exc_1") => call(w, "POST", `/v1/tafs/${RAE}/holds/${id}/${does}`, { token, body: {}, fetch });
+
+  // Conditions 2 and 3: no yes is sent; that taf alone, as its person, with the work by name and none of the old call's arguments.
+  it("starts that taf with that one piece of work, as the person who pressed, and sends no yes", async () => {
+    const w = world(), asked: string[] = [];
+    const r = await press(w, "again", "approver", withLapsed([LATE], [], asked));
+    expect(r.status).toBe(200);
+    expect(started(w)).toHaveLength(1);
+    const run = w.agents.runs.at(-1)!, input = w.agents.saids.at(-1)!.text;
+    expect(r.body).toEqual({ session: run.session, run: run.id });
+    expect(run).toMatchObject({ agent: RAE, requester: { kind: "member", id: "u_bo" } });
+    expect(input).toContain('"Refund a payment"');
+    expect(input).not.toMatch(/120|12000|exc_1/);
+    expect(ownerWords(input)).toBe("Do it now: Refund a payment");
+    // KIFF is asked who the run acts for, as for any message, and told nothing about the question.
+    expect(asked.filter((x) => !x.startsWith("GET "))).toEqual(["POST /v1/me/run-grants"]);
+  });
+
+  // Attack: another card waits in the person's chat with that taf. Said there, "Do it now" is kept as that card's answer, sets it
+  // aside, and starts nothing of its own; and with a run at work there, it joins that one.
+  it("begins its own turn, in a chat of its own, whichever chat the app names", async () => {
+    const w = world();
+    const chat = (await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "approver", body: { text: "Hello" }, fetch: withLapsed([LATE]) })).body.session;
+    const waiting = w.agents.runs.at(-1)!;
+    w.agents.cardWaits.run = waiting;
+    for (const [id, body] of [["exc_1", {}], ["exc_2", { session: chat, attachments: ["att_1"], text: "Yes" }]] as const) {
+      const r = await call(w, "POST", `/v1/tafs/${RAE}/holds/${id}/again`, { token: "approver", body, fetch: withLapsed([{ ...LATE, id }]) });
+      expect(r.status).toBe(200);
+      expect(started(w).at(-1)).toMatch(new RegExp(`^startRun ${RAE} new`));
+      expect(r.body.session).not.toBe(chat);
+      expect(r.body.run).not.toBe(waiting.id);
+      expect(ownerWords(w.agents.saids.at(-1)!.text)).toBe("Do it now: Refund a payment");
+    }
+  });
+
+  // Condition 5: once, whoever presses and however often, and each button ends it.
+  it("starts one run at most, and either button ends the question", async () => {
+    const w = world();
+    const both = await Promise.all([press(w, "again"), press(w, "again", "both"), press(w, "again")]);
+    expect(both.map((r) => r.status).sort()).toEqual([200, 409, 409]);
+    expect(started(w)).toHaveLength(1);
+    expect((await press(w, "leave")).body.code).toBe("ran_out_over");
+    // The two at once: one of them holds, and never both.
+    const race = world(), ends = await Promise.all([press(race, "again"), press(race, "leave", "both")]);
+    expect(ends.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(started(race)).toHaveLength(ends[0].status === 200 ? 1 : 0);
+    const left = world();
+    expect((await press(left, "leave")).body).toEqual({ left: true });
+    expect((await press(left, "again")).status).toBe(409);
+    expect(started(left)).toEqual([]);
+  });
+
+  // It stands on the list of everybody who may see the taf: each reads it again once one of them has answered. A phone whose
+  // person's access isn't kept hears that something changed, and not in which taf.
+  it("tells every open screen that the question ended, whichever button ended it", async () => {
+    // One change of a taf is told once in a few seconds: each press here comes a minute after the one before.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      for (const does of ["again", "leave"]) {
+        vi.setSystemTime(Date.now() + 60_000);
+        const w = world(), told: string[] = [];
+        const r = await call(w, "POST", `/v1/tafs/${RAE}/holds/exc_1/${does}`, { token: "approver", body: {}, fetch: withLapsed([LATE]), told });
+        expect(r.status, does).toBe(200);
+        expect(told.filter((x) => x.includes(" taf ")), does).toEqual(["u_ana taf undefined", `u_bo taf ${RAE}`, "u_cy taf undefined"]);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  // Condition 4: only somebody who may answer held calls, and a person; condition 6: only one they see, which KIFF says.
+  it("is pressed only by a person who answers held calls, on a question of this taf that they see", async () => {
+    const w = world();
+    for (const token of ["viewer", "ana", "key"]) for (const does of ["again", "leave"]) expect((await press(w, does, token)).status, `${token} ${does}`).toBe(403);
+    expect((await press(w, "again", "approver", withLapsed([]))).status).toBe(409);
+    expect((await press(w, "again", "approver", withLapsed([{ ...LATE, subject: "other" }]))).status).toBe(409);
+    expect((await press(w, "again", "approver", withLapsed([LATE]), "exc_9")).status).toBe(409);
+    expect(started(w)).toEqual([]);
+    expect((await press(w, "again")).status).toBe(200);
+  });
+
+  // Conditions 1 and 5: nothing starts from one that waits, was asked again, or is a week old; and none when KIFF can't be read.
+  it("starts nothing from a question that isn't over, or is gone, or couldn't be read", async () => {
+    const w = world();
+    const cases: Array<[string, object[] | number, object[]?]> = [["waits", [{ ...LATE, status: "held", expires_at: "2026-10-16T13:00:00Z" }]], ["asked again", [LATE], [{ ...LATE, id: "exc_2", status: "held" }]],
+      ["a week old", [{ ...LATE, created_at: "2026-10-09T11:00:00Z", expires_at: "2026-10-09T12:00:00Z" }]], ["unread", 503]];
+    for (const [what, lapsed, held] of cases) {
+      const r = await press(w, "again", "approver", withLapsed(lapsed, held));
+      expect(r.status, what).toBe(what === "unread" ? 502 : 409);
+    }
+    expect(started(w)).toEqual([]);
+    // None of them used it up.
+    expect((await press(w, "again")).status).toBe(200);
+  });
+
+  it("gives the question back when the taf couldn't be started, and a second try starts one run", async () => {
+    const w = world();
+    w.agents.fail.set("startRun", new AgentsError(503, "try again"));
+    expect((await press(w, "again")).status).toBeGreaterThanOrEqual(500);
+    w.agents.fail.clear();
+    expect((await press(w, "again")).status).toBe(200);
+    expect(w.agents.runs).toHaveLength(1);
   });
 });
 
@@ -1540,10 +1746,13 @@ describe("a card answered as data (kiff/agents' cards wait for their answer)", (
   it("takes the app's old form of an answer as the card's answer, not as a message", async () => {
     const w = world();
     const run = await waiting(w);
-    const r = await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "[confirm which] test" } });
+    const told: string[] = [];
+    const r = await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "[confirm which] test" }, told });
     expect(r.status).toBe(200);
     expect(r.body).toEqual({ session: run.session, new_session: false, run: run.id });
     expect(w.agents.calls).toEqual([`answerCard ${RAE} ${run.id} which "test"`]);
+    // Its card ended, and her phones alone hear it, as after a tap.
+    expect(told).toEqual([`u_ana taf ${RAE}`]);
   });
 
   it("maps each old form to the answer its card takes", () => {
@@ -1664,10 +1873,10 @@ describe("a card answered as data (kiff/agents' cards wait for their answer)", (
       ["approved", "Zatwierdzone"],
       ["declined", "Odrzucone"],
       ["failed: Nic nie zostało połączone.", "Zatwierdź · nie powiodło się"],
-      ["already approved: Stripe is connected", "Approve · already approved"],
+      ["already approved: Stripe is connected", "Zatwierdzone"],
     ];
     const runs: string[] = [];
-    // Only the three answers tafs cloud words are rewritten: any other keeps kiff/agents' words as recorded.
+    // Each is in tafs cloud's words, whatever kiff/agents recorded.
     for (const [answer] of answers) {
       const recorded = answer.startsWith("already") ? "Approve · already approved" : "as kiff/agents recorded it";
       const run = await w.agents.api.startRun("t_acme", RAE, "Connect Stripe", ANA);
@@ -1683,12 +1892,57 @@ describe("a card answered as data (kiff/agents' cards wait for their answer)", (
     };
     expect(await read("pl-PL")).toEqual(answers.map(([, want]) => want));
     // English reads as kiff/agents' words always read: tafs cloud's English is the same.
-    expect(await read()).toEqual(["Approved", "Declined", "Approve · it didn't go through", "Approve · already approved"]);
+    expect(await read()).toEqual(["Approved", "Declined", "Approve · it didn't go through", "Approved"]);
     // And each carries its answer settled, in no language, so the apps never read the words to decide (17 Nov: a French
     // owner's Reject read "Approved" on Windows).
     const settled = await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana", headers: { "Accept-Language": "fr-FR" } });
     const cards = (settled.body.items as Array<{ type: string; card?: { run: string; answer?: { answer?: string } } }>).filter((i) => i.type === "card").map((i) => i.card!);
-    expect(runs.map((id) => cards.find((c) => c.run === id)?.answer?.answer)).toEqual(["approved", "declined", "failed: Nic nie zostało połączone.", "already approved"]);
+    expect(runs.map((id) => cards.find((c) => c.run === id)?.answer?.answer)).toEqual(["approved", "declined", "failed: Nic nie zostało połączone.", "approved"]);
+  });
+
+  // 24 Dec: KIFF refused four tries of Coach's, each under its rules shown again, so the person read one sentence five times.
+  describe("Coach's rules shown again: a try that came to nothing isn't read twice", () => {
+    const chat = async () => {
+      const w = world();
+      const run = await w.agents.api.startRun("t_acme", RAE, "Refund what I tell you", ANA);
+      const push = (kind: string, body: unknown) => {
+        const list = w.agents.events.get(run.session)!;
+        list.push({ session: run.session, run: run.id, seq: list.length + 1, time: NOW.toISOString(), kind, body } as never);
+      };
+      const card = (c: object) => push("component", c);
+      const rules = (id: string) => card({ type: "notice", id, tone: "info", text: "Refunds what you tell it.", rules: [{ tool: "create_refund", each_call: "runs" }] });
+      const read = async () => ((await call(w, "GET", `/v1/tafs/${RAE}/conversation`, { token: "ana" })).body.components as Array<{ component: { id?: string; type: string } }>).map((c) => c.component.type === "phone_line" ? "phone_line" : c.component.id);
+      return { push, card, rules, read };
+    };
+
+    it("keeps the earlier one where the person wrote, spoke or answered between, or something there waited for them", async () => {
+      const line = JSON.stringify({ taf: "Refunds", taf_id: RAE, line: { last4: "0142", credits_a_month: 200 }, until: "2099-10-17T12:00:00Z" });
+      const between: Array<[string, (c: Awaited<ReturnType<typeof chat>>) => void, string[]]> = [
+        ["they wrote", (c) => c.push("owner_message", { text: "At most 20 euros." }), ["r1", "r2"]],
+        ["they spoke", (c) => c.push("spoken_turn", { by: "person", text: "At most 20 euros." }), ["r1", "r2"]],
+        ["they answered", (c) => c.push("answered", { id: "before", type: "confirm", answer: "yes" }), ["r1", "r2"]],
+        ["a question", (c) => c.card({ type: "confirm", id: "between", text: "Which shop?", options: [{ value: "a", label: "A" }] }), ["r1", "between", "r2"]],
+        ["an approval", (c) => c.card({ type: "approval", id: "between", grant: "g_1", draft: "drf_1", text: "Approve" }), ["r1", "between", "r2"]],
+        ["a phone line", (c) => c.push("tool_result", { tool: "taf_phone_line", call_id: "c9", text: line }), ["r1", "phone_line", "r2"]],
+      ];
+      for (const [name, act, want] of between) {
+        const c = await chat();
+        c.rules("r1");
+        act(c);
+        c.rules("r2");
+        expect(await c.read(), name).toEqual(want);
+      }
+    });
+
+    it("serves the last alone, past what only tells and past the voice", async () => {
+      const c = await chat();
+      c.rules("r1");
+      c.card({ type: "notice", id: "between", tone: "info", text: "One more word is needed." });
+      c.rules("r2");
+      c.push("spoken_turn", { by: "voice", text: "One moment." });
+      c.rules("r3");
+      expect(await c.read()).toEqual(["between", "r3"]);
+    });
   });
 
   it("shows each card's answer in the conversation: chosen, written instead, or none", async () => {

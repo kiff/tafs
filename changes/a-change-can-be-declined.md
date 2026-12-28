@@ -1,0 +1,1 @@
+- **A no to a change ends it,** on its card or said to Coach: nothing of it is installed, its card says Declined on every screen, it can't be approved later, and the next change you ask for is built on the version that runs. ([docs/api.md](../docs/api.md))

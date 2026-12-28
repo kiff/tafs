@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { AgentsError, type PayView, type Run } from "../src/cloud/agents.js";
 import { type Deps, sweepPays, type Taf } from "../src/cloud/handler.js";
 import { ownerWords } from "../src/cloud/improve.js";
-import { PAY_ENDED, PAY_ENDED_CHANGED, PAY_FIRST_MS, PAY_LAST_MS, PAY_LINE_KINDS, PAY_LINES, PAY_LOOK_MS, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, payViewOf, readsNow, shopOf } from "../src/cloud/payoutcome.js";
-import { FULL_LANGUAGES } from "../src/cloud/words/index.js";
+import { PAY_ENDED, PAY_ENDED_CHANGED, PAY_FIRST_MS, PAY_LAST_MS, PAY_LINE_KINDS, PAY_LINES, PAY_LOOK_MS, PAY_PAID_LINES, paidLine, payInput, payKeys, payLine, payLineIn, payProposalIn, paysOf, paySource, payStep, payViewOf, readsNow, shopOf } from "../src/cloud/payoutcome.js";
+import { FULL_LANGUAGES, LANGUAGES } from "../src/cloud/words/index.js";
 import { memoryCoach, runSourceOK } from "./fakes.js";
 
 const MIN = 60_000;
@@ -109,9 +109,10 @@ describe("a pay's outcome: when it's read, and what's said", () => {
     expect(payLine("captured", "shop.example", "en")).toContain("Bought: shop.example took the order");
   });
 
-  it("has its own nine lines in every full language, each naming the shop once, and the words for an unnamed one", () => {
+  it("has its own nine lines in every language tafs speaks, each naming the shop once, and the words for an unnamed one", () => {
+    // A partial language too: nobody is told in English whether their purchase went through.
     const kinds = PAY_LINE_KINDS;
-    for (const lang of FULL_LANGUAGES) {
+    for (const lang of LANGUAGES) {
       const own = PAY_LINES[lang];
       expect(own, lang).toBeDefined();
       expect(Object.keys(own!.lines).sort(), lang).toEqual([...kinds].sort());
@@ -170,6 +171,9 @@ function sweepWorld(o: { ended?: number; status?: string; taf?: Partial<Taf>; ha
   const started: Array<{ input: string; at: unknown }> = [];
   const startFails: Error[] = [];
   const pushed: unknown[] = [];
+  /** The silent word to the open screens that this taf changed. */
+  const quiet: Array<{ token: string; payload: unknown }> = [];
+  const phones: Array<{ token: string; subject?: string; answers: boolean }> = [{ token: "a".repeat(64), answers: true }];
   const listed: string[] = [];
   const recent = { runs: [run] as Run[] };
   const coach = memoryCoach(() => NOW);
@@ -197,11 +201,11 @@ function sweepWorld(o: { ended?: number; status?: string; taf?: Partial<Taf>; ha
         return { id: "run_2" };
       },
     },
-    push: { get: async () => ({ devices: [{ token: "a".repeat(64), answers: true }], secrets: [] }), removeDevice: async () => undefined },
-    apns: { send: async (_d: unknown, n: unknown) => { pushed.push(n); return "sent" as const; } },
+    push: { get: async () => ({ devices: phones, secrets: [] }), removeDevice: async () => undefined },
+    apns: { send: async (d: { token: string }, n: { kind?: string; payload: unknown }) => { if (n.kind === "background") quiet.push({ token: d.token, payload: n.payload }); else pushed.push(n); return "sent" as const; } },
   } as unknown as Deps;
   const at = (m: number) => { Object.assign(run, { updated: new Date(NOW.getTime() - m * MIN).toISOString() }); };
-  return { deps, pays, read, started, startFails, pushed, run, coach, at, taf, listed, recent };
+  return { deps, pays, read, started, startFails, pushed, quiet, phones, run, coach, at, taf, listed, recent };
 }
 
 describe("the pays sweep", () => {
@@ -210,6 +214,43 @@ describe("the pays sweep", () => {
     w.pays.set("inv_1", view({ status: "done", money: "captured" }));
     expect(await sweepPays(w.deps)).toEqual([]);
     expect([w.read, w.started, w.pushed]).toEqual([[], [], []]);
+  });
+
+  it("says what was paid, the shop and the sum, in the chat alone, where KIFF says it whole beside a captured pay", async () => {
+    const paid = { amount: 250, scale: 2, currency: "EUR", shop: "Test Pens" };
+    const w = sweepWorld({ taf: { ownerLang: "de" } });
+    w.pays.set("inv_1", { ...view({ status: "done", money: "captured" }), paid });
+    expect((await sweepPays(w.deps)).map((s) => s.line)).toEqual(["captured"]);
+    expect(payLineIn(w.started[0]!.input)).toBe("Gekauft: \u2068Test Pens\u2069 hat die Bestellung angenommen, und die Zahlung ist durchgegangen. Betrag: 2,50\u00a0€.");
+    // The push names neither: it's the same as with no paid at all.
+    const body = JSON.stringify(w.pushed);
+    expect(body).not.toContain("Test Pens");
+    expect(body).not.toMatch(/2,50|2\.50|€/);
+  });
+
+  it("says today's line where KIFF's paid isn't whole, and never what was paid beside a pay only authorized", async () => {
+    const half = sweepWorld();
+    half.pays.set("inv_1", { ...view({ status: "done", money: "captured" }), paid: { amount: 250, scale: 2, currency: "EUR", shop: "" } });
+    await sweepPays(half.deps);
+    expect(payLineIn(half.started[0]!.input)).toBe(payLine("captured", "shop.example", "en"));
+    const auth = sweepWorld();
+    auth.pays.set("inv_1", { ...view({ status: "done", money: "authorized" }), paid: { amount: 250, scale: 2, currency: "EUR", shop: "Test Pens" } });
+    expect((await sweepPays(auth.deps)).map((s) => s.line)).toEqual(["authorized"]);
+    expect(payLineIn(auth.started[0]!.input)).toBe(payLine("authorized", "shop.example", "en"));
+    expect(payViewOf({ ...view({ status: "done", money: "authorized" }), paid: { amount: 1, scale: 0, currency: "EUR", shop: "x" } })?.paid).toBeUndefined();
+  });
+
+  it("tells the open screens of whoever the run was for that the line stands in its chat, and nobody else's", async () => {
+    const w = sweepWorld();
+    Object.assign(w.run, { requester: { kind: "member", id: "u_ana" } });
+    w.phones.splice(0, 1, { token: "ana-1", subject: "u_ana", answers: true }, { token: "ana-2", subject: "u_ana", answers: true }, { token: "bo", subject: "u_bo", answers: true });
+    w.pays.set("inv_1", view({ status: "done", money: "captured" }));
+    expect(await sweepPays(w.deps)).toMatchObject([{ said: true }]);
+    const word = { aps: { "content-available": 1 }, change: "taf", taf_id: RAE };
+    expect(w.quiet).toEqual([{ token: "ana-1", payload: word }, { token: "ana-2", payload: word }]);
+    // Said once: the next sweep tells nothing.
+    await sweepPays(w.deps);
+    expect(w.quiet).toHaveLength(2);
   });
 
   it("says a done pay once, in its own chat with no tool, with a push that names no amount and no shop", async () => {
@@ -452,5 +493,55 @@ describe("the pays sweep", () => {
     removed.pays.set("inv_1", view({ status: "done", money: "captured" }));
     expect(await sweepPays(removed.deps)).toEqual([]);
     expect(removed.read).toEqual([]);
+  });
+});
+
+describe("a captured pay's lines with what was paid", () => {
+  it("every language with pay lines has both, each its own line with the amount for the Record's sentence", () => {
+    for (const [lang, own] of Object.entries(PAY_LINES)) {
+      const paid = PAY_PAID_LINES[lang as keyof typeof PAY_PAID_LINES];
+      expect(paid, lang).toBeDefined();
+      for (const kind of ["captured", "settled"] as const) {
+        const line = paid![kind];
+        expect(line.split("{s}").length - 1, `${lang} ${kind} {s}`).toBe(1);
+        expect(line.split("{a}").length - 1, `${lang} ${kind} {a}`).toBe(1);
+        // The line of today up to a sentence's end, word for word: only the last sentence, where the amount is said, changes.
+        const today = own!.lines[kind]("{s}");
+        let i = 0;
+        while (i < line.length && line[i] === today[i]) i++;
+        const kept = line.slice(0, i).trimEnd();
+        expect(/[.:。։।។۔]$|[\p{L}\p{M}]$/u.test(kept) && i > line.length / 2, `${lang} ${kind}: ${line}`).toBe(true);
+        expect(line.length - i, `${lang} ${kind}: one short sentence`).toBeLessThan(24);
+      }
+    }
+  });
+});
+
+describe("paidLine: what was paid, said in the person's language", () => {
+  const paid = { amount: 250, scale: 2, currency: "EUR", shop: "Test Pens" };
+  it("names the shop set apart in its direction and the amount as the language writes money", () => {
+    expect(paidLine("en", "captured", paid)).toBe("Bought: \u2068Test Pens\u2069 took the order, and the payment went through. Amount: €2.50.");
+    expect(paidLine("de", "settled", paid)).toBe("Zahlung durchgegangen: \u2068Test Pens\u2069 hat sie erhalten. Betrag: 2,50\u00a0€.");
+  });
+  it("says the sum paid with KIFF's decimals, never the format's own: forints, yen and dinars as KIFF counts them", () => {
+    const at = (amount: number, scale: number, currency: string) => paidLine("en", "captured", { amount, scale, currency, shop: "Test Pens" })!;
+    // KIFF counts forints in hundredths; the format would round them away (1,251).
+    expect(at(125050, 2, "HUF")).toContain("Amount: HUF\u00a01,250.50.");
+    expect(at(1250, 0, "JPY")).toContain("Amount: ¥1,250.");
+    expect(at(1250, 3, "KWD")).toContain("Amount: KWD\u00a01.250.");
+  });
+
+  it("keeps a shop's full stop inside its isolate in Hebrew", () => {
+    const line = paidLine("he", "captured", { ...paid, shop: "Pens & Co." })!;
+    expect(line).toContain("\u2068Pens & Co.\u2069");
+    expect(line.split("\u2068").length - 1).toBe(1);
+  });
+  it("says nothing where KIFF's word can't be said whole, so today's line stands", () => {
+    for (const bad of [undefined, { ...paid, shop: " " }, { ...paid, shop: "Pens\u2069 & Co" }, { ...paid, shop: "Pens\u200b" }, { ...paid, shop: "Pens\nCo" }, { ...paid, currency: "eur" }, { ...paid, amount: -1 }, { ...paid, amount: 0 }, { ...paid, amount: 2.5 }, { ...paid, scale: 9 }]) {
+      expect(paidLine("en", "captured", bad as never), JSON.stringify(bad)).toBeUndefined();
+    }
+  });
+  it("a language without its own lines reads English's", () => {
+    expect(paidLine("dv" as never, "captured", paid)).toMatch(/^Bought: /);
   });
 });

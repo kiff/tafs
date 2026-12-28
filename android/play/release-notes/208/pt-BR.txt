@@ -1,0 +1,3 @@
+Novidades:
+• Uma versão que o seu computador pede para você aprovar agora indica o seu taf e mostra cada linha do que esse taf pode fazer.
+• O que você respondeu sai da tela na hora.

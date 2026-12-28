@@ -83,7 +83,7 @@ export function subscribePath(tenant: string, grant: string): string {
 }
 
 /** A signature header's parts: t, the signature (v3), and `with` (sha256:<hex>). Undefined when it isn't a v3. */
-function v3Of(header: string): { at: string; signature: string; with: string } | undefined {
+export function v3Of(header: string): { at: string; signature: string; with: string } | undefined {
   let at = "", signature = "", w = "", v3 = 0, other = false;
   for (const part of header.split(",")) {
     const i = part.indexOf("=");

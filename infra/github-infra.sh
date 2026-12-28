@@ -13,7 +13,11 @@
 # carries its own boundary, never its own role, a role's trust, a boundary, or GitHub's
 # OIDC provider.
 #
-#   infra/github-infra.sh
+# A secret the function is to read from now on is named here first, since infra/aws.sh
+# grants nothing its boundary doesn't have. It's looked up before anything is written,
+# and only a secret that exists is taken.
+#
+#   infra/github-infra.sh [SECRET ...]     a name in eu-west-1, or a whole ARN
 set -euo pipefail
 
 REGION=eu-west-1
@@ -35,10 +39,39 @@ live_reads() {
     jq -c '[.Statement[] | select(.Effect == "Allow") | select((.Action | if type == "array" then . else [.] end) | index("secretsmanager:GetSecretValue"))
       | (.Resource | if type == "array" then .[] else . end)] | unique'
 }
+# secret_arn SECRET: the whole ARN of one that exists, looked up in its own region.
+secret_arn() {
+  local region=$REGION
+  case $1 in arn:*) region=$(cut -d: -f4 <<<"$1") ;; esac
+  "$AWS_BIN" --region "$region" --output text secretsmanager describe-secret --secret-id "$1" --query ARN 2>/dev/null ||
+    { echo "no secret $(sed 's/.*:secret://' <<<"$1") in ${region:-no region}: nothing was changed" >&2; return 1; }
+}
 READS=$(live_reads tafs-cloud-lambda tafs-cloud-access)
+for name in "$@"; do
+  found=$(secret_arn "$name")
+  READS=$(jq -c --arg s "$found" '. + [$s] | unique' <<<"$READS")
+done
 UPLOAD_KEY=$(live_reads tafs-android-release read-upload-key | jq -r 'if length == 1 then .[0] else error("the release role reads \(length) secrets, not one") end')
 DESCRIBES=$(jq -c --arg k "$UPLOAD_KEY" '. + [$k] | unique' <<<"$READS")
-echo "the function's role reads $(jq length <<<"$READS") secrets; the release role reads the upload key" >&2
+echo "the function's role may read $(jq length <<<"$READS") secrets; the release role reads the upload key" >&2
+
+# The most each role may do, written below.
+LAMBDA_BOUNDARY=$(tafs_lambda_boundary "$REGION" "$ACCOUNT" "$READS")
+DEPLOY_BOUNDARY=$(tafs_deploy_boundary "$REGION" "$ACCOUNT")
+RELEASE_BOUNDARY=$(tafs_release_boundary "$REGION" "$ACCOUNT" "$UPLOAD_KEY")
+
+# The secrets a boundary's document lets a role read, by name, without the account.
+reads_of() {
+  jq -r '[.Statement[]? | select(.Sid == "TheSecretsItReadsToday") | (.Resource | if type == "array" then .[] else . end) | sub("^.*:secret:"; "")] | unique[]'
+}
+# Which secrets the function's boundary gains and loses, said before it's written. A secret it loses is one the live
+# policy doesn't read and nobody named here.
+say_the_change() {
+  local before after line
+  before=$(reads_of <<<"$1") after=$(reads_of <<<"$2")
+  while read -r line; do echo "  the function's boundary gains $line" >&2; done < <(comm -13 <(sort -u <<<"$before") <(sort -u <<<"$after") | sed '/^$/d')
+  while read -r line; do echo "  the function's boundary loses $line (name it to keep it)" >&2; done < <(comm -23 <(sort -u <<<"$before") <(sort -u <<<"$after") | sed '/^$/d')
+}
 
 # Each boundary: made, or given a new default version when it differs (the oldest goes
 # when IAM's five are kept).
@@ -47,6 +80,7 @@ boundary() {
   if current=$(aws iam get-policy --policy-arn "$arn" --query Policy.DefaultVersionId 2>/dev/null); then
     live=$(aws iam get-policy-version --policy-arn "$arn" --version-id "$current" --query PolicyVersion.Document --output json)
     if [ "$(jq -S -c . <<<"$live")" != "$(jq -S -c . <<<"$doc")" ]; then
+      if [ "$name" = tafs-lambda-boundary ]; then say_the_change "$live" "$doc"; fi
       if [ "$(aws iam list-policy-versions --policy-arn "$arn" --query 'length(Versions)')" -ge 5 ]; then
         aws iam delete-policy-version --policy-arn "$arn" \
           --version-id "$(aws iam list-policy-versions --policy-arn "$arn" --query 'sort_by(Versions[?!IsDefaultVersion], &CreateDate)[0].VersionId')"
@@ -59,36 +93,44 @@ boundary() {
       --description "The most this tafs role may do (infra/github-infra-policy.sh)" >/dev/null
     echo "created the boundary $name" >&2
   fi
-  # Each role carries its own, from now on.
 }
-boundary tafs-lambda-boundary "$(tafs_lambda_boundary "$REGION" "$ACCOUNT" "$READS")"
-boundary tafs-deploy-boundary "$(tafs_deploy_boundary "$REGION" "$ACCOUNT")"
-boundary tafs-release-boundary "$(tafs_release_boundary "$REGION" "$ACCOUNT" "$UPLOAD_KEY")"
 # Every action a role's live policies allow, inline and attached (the function's role has AWS's basic execution role).
+# What can't be read stops the script: it never counts as a role that uses nothing.
 live_actions() {
-  local r=$1 p v
+  local r=$1 p v inline attached
+  inline=$(aws iam list-role-policies --role-name "$r" --query 'PolicyNames[]') || return 1
+  attached=$(aws iam list-attached-role-policies --role-name "$r" --query 'AttachedPolicies[].PolicyArn') || return 1
   {
-    for p in $(aws iam list-role-policies --role-name "$r" --query 'PolicyNames[]'); do
-      aws iam get-role-policy --role-name "$r" --policy-name "$p" --query PolicyDocument --output json
+    for p in $inline; do
+      aws iam get-role-policy --role-name "$r" --policy-name "$p" --query PolicyDocument --output json || exit 1
     done
-    for p in $(aws iam list-attached-role-policies --role-name "$r" --query 'AttachedPolicies[].PolicyArn'); do
-      v=$(aws iam get-policy --policy-arn "$p" --query Policy.DefaultVersionId)
-      aws iam get-policy-version --policy-arn "$p" --version-id "$v" --query PolicyVersion.Document --output json
+    for p in $attached; do
+      v=$(aws iam get-policy --policy-arn "$p" --query Policy.DefaultVersionId) || exit 1
+      aws iam get-policy-version --policy-arn "$p" --version-id "$v" --query PolicyVersion.Document --output json || exit 1
     done
   } | jq -s -r '[.[].Statement[] | select(.Effect == "Allow") | (.Action | if type == "array" then .[] else . end)] | unique[]'
 }
-# A boundary that would take away an action the role uses today breaks it at once: refused, with what's missing.
+# A boundary that would take away an action the role uses today breaks it at once: refused before anything is written,
+# with what's missing.
 for pair in tafs-cloud-lambda:tafs-lambda-boundary tafs-github-deploy:tafs-deploy-boundary tafs-android-release:tafs-release-boundary; do
-  r=${pair%%:*} b="arn:aws:iam::$ACCOUNT:policy/${pair#*:}"
-  v=$(aws iam get-policy --policy-arn "$b" --query Policy.DefaultVersionId)
-  covered=$(aws iam get-policy-version --policy-arn "$b" --version-id "$v" --query PolicyVersion.Document --output json |
-    jq -r '[.Statement[] | select(.Effect == "Allow") | (.Action | if type == "array" then .[] else . end)] | unique[]')
-  missing=$(comm -23 <(live_actions "$r" | sort -u) <(sort -u <<<"$covered"))
+  r=${pair%%:*}
+  case ${pair#*:} in
+    tafs-lambda-boundary) doc=$LAMBDA_BOUNDARY ;;
+    tafs-deploy-boundary) doc=$DEPLOY_BOUNDARY ;;
+    tafs-release-boundary) doc=$RELEASE_BOUNDARY ;;
+  esac
+  live=$(live_actions "$r")
+  covered=$(jq -r '[.Statement[] | select(.Effect == "Allow") | (.Action | if type == "array" then .[] else . end)] | unique[]' <<<"$doc")
+  missing=$(comm -23 <(sort -u <<<"$live") <(sort -u <<<"$covered"))
   if [ -n "$missing" ]; then
-    echo "role $r uses actions ${pair#*:} doesn't allow, so it isn't put on: $(tr '\n' ' ' <<<"$missing")" >&2
+    echo "role $r uses actions ${pair#*:} wouldn't allow, so nothing was changed: $(tr '\n' ' ' <<<"$missing")" >&2
     exit 1
   fi
 done
+boundary tafs-lambda-boundary "$LAMBDA_BOUNDARY"
+boundary tafs-deploy-boundary "$DEPLOY_BOUNDARY"
+boundary tafs-release-boundary "$RELEASE_BOUNDARY"
+# Each role carries its own, from now on.
 for pair in tafs-cloud-lambda:tafs-lambda-boundary tafs-github-deploy:tafs-deploy-boundary tafs-android-release:tafs-release-boundary; do
   r=${pair%%:*} b="arn:aws:iam::$ACCOUNT:policy/${pair#*:}"
   if [ "$(aws iam get-role --role-name "$r" --query Role.PermissionsBoundary.PermissionsBoundaryArn)" != "$b" ]; then

@@ -1,0 +1,1 @@
+- **Approve pressed on a request that was already declined says "Declined".** It said that the connection didn't work, where somebody had said no to it on another device or to Coach. Coach hears that they had said no, and asks for the app again only if they still want it.

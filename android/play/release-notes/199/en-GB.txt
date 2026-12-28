@@ -1,8 +1,0 @@
-New:
-• A money approval shows the amount KIFF read, or says KIFF couldn't read it.
-• In Needs you, a held reply can be set aside without sending anything.
-• A taf shows Working only during a run, and otherwise when it runs next.
-• Anything from Coach that this version can't show now says so.
-
-Fixes:
-• In Your brief and in Needs you, an app whose sign-in ended opens Connect apps to sign in again.

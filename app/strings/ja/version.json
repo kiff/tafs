@@ -3,6 +3,7 @@
   "version.brings_new_card": "新しいCardを伴います",
   "version.cant_any_more": "tafはこれをもうできません。",
   "version.cant_go_live": "バージョン{n}は現在適用できません。{why}",
+  "version.card_comes_next": "このバージョンのCardは、許可する内容とともに、この後に別の承認として表示されます。",
   "version.card_not_read": "このバージョンのCardを読み込めませんでした。{why}",
   "version.card_note.issues": "切り替え中、tafは動きません。一度確認するとKIFFでこれらのCardが発行され、このバージョンが適用されます。",
   "version.card_note.issues_biometry": "切り替え中、tafは動きません。{biometry}で一度確認するとKIFFでこれらのCardが発行され、このバージョンが適用されます。",

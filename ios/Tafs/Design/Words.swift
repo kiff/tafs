@@ -179,10 +179,22 @@ enum Words {
         static func approvingNeedsPasscodeSetPasscode(either: String, kind: String, either2: String) -> String { Words.line("approval.approving_needs_passcode_set_passcode", either, kind, either2) }
         /// Ask again
         static var askAgain: String { Words.line("approval.ask_again") }
+        /// Approved on {device}. Finishing…
+        static func askApprovedFinishing(device: String) -> String { Words.line("approval.ask_approved_finishing", device) }
+        /// Approved on your phone. Finishing…
+        static var askApprovedFinishingUnnamed: String { Words.line("approval.ask_approved_finishing_unnamed") }
+        /// Approved on {device}. It wasn't done: open it to see why.
+        static func askApprovedNotDone(device: String) -> String { Words.line("approval.ask_approved_not_done", device) }
+        /// Approved on your phone. It wasn't done: open it to see why.
+        static var askApprovedNotDoneUnnamed: String { Words.line("approval.ask_approved_not_done_unnamed") }
         /// Approved on {device}.
         static func askApprovedOn(device: String) -> String { Words.line("approval.ask_approved_on", device) }
         /// Approved on your phone.
         static var askApprovedOnUnnamed: String { Words.line("approval.ask_approved_on_unnamed") }
+        /// Approved on {device}. Whether it was done isn't known: look at it before you ask again.
+        static func askApprovedUnknown(device: String) -> String { Words.line("approval.ask_approved_unknown", device) }
+        /// Approved on your phone. Whether it was done isn't known: look at it before you ask again.
+        static var askApprovedUnknownUnnamed: String { Words.line("approval.ask_approved_unknown_unnamed") }
         /// This request can't be approved here. You can decline it.
         static var askCantApproveHere: String { Words.line("approval.ask_cant_approve_here") }
         /// Declines the request from {device}. Nothing is approved.
@@ -195,6 +207,10 @@ enum Words {
         static func askForTaf(taf: String) -> String { Words.line("approval.ask_for_taf", taf) }
         /// No answer from {device}. Nothing was approved.
         static func askNoAnswer(device: String) -> String { Words.line("approval.ask_no_answer", device) }
+        /// No answer from {device} yet. The card is still in the chat there, and you can answer it.
+        static func askNoAnswerInChat(device: String) -> String { Words.line("approval.ask_no_answer_in_chat", device) }
+        /// No answer from your phone yet. The card is still in the chat there, and you can answer it.
+        static var askNoAnswerInChatUnnamed: String { Words.line("approval.ask_no_answer_in_chat_unnamed") }
         /// No answer from your phone. Nothing was approved.
         static var askNoAnswerUnnamed: String { Words.line("approval.ask_no_answer_unnamed") }
         /// This computer can't ask {device} for now.
@@ -213,6 +229,8 @@ enum Words {
         static var askStaleUnnamed: String { Words.line("approval.ask_stale_unnamed") }
         /// Too late: the request from {device} had already run out. Nothing was approved: ask again from {device}.
         static func askTooLate(device: String) -> String { Words.line("approval.ask_too_late", device) }
+        /// Your phone was asked a moment ago. You can ask again at {time}.
+        static func askTooSoon(time: String) -> String { Words.line("approval.ask_too_soon", time) }
         /// Confirm it with your face or fingerprint. {time} left.
         static func askWaitLeft(time: String) -> String { Words.line("approval.ask_wait_left", time) }
         /// {device} is waiting for your approval.
@@ -327,6 +345,10 @@ enum Words {
         static var onMyPhone: String { Words.line("approval.on_my_phone") }
         /// Open settings
         static var openSettings: String { Words.line("approval.open_settings") }
+        /// Your phone “{device}” is signed out. Sign in there again, then ask again.
+        static func phoneSignedOut(device: String) -> String { Words.line("approval.phone_signed_out", device) }
+        /// You're signed out of tafs on your phone. Sign in there again, then ask again.
+        static var phoneSignedOutUnnamed: String { Words.line("approval.phone_signed_out_unnamed") }
         enum Prompt {
             /// Approve on KIFF
             static var approveOnKiff: String { Words.line("approval.prompt.approve_on_kiff") }
@@ -407,9 +429,9 @@ enum Words {
             /// Wrong PIN. Try again.
             static var wrongPinNoCount: String { Words.line("approval.security_key.wrong_pin_no_count") }
         }
-        /// Sent to {device}. Approve it there.
+        /// Sent to {device}. Open tafs there to answer it.
         static func sentToDevice(device: String) -> String { Words.line("approval.sent_to_device", device) }
-        /// Sent to your phone. Approve it there.
+        /// Sent to your phone. Open tafs there to answer it.
         static var sentToDeviceUnnamed: String { Words.line("approval.sent_to_device_unnamed") }
         /// Set a screen lock on this phone to approve
         static var setAScreenLock: String { Words.line("approval.set_a_screen_lock") }
@@ -1410,8 +1432,24 @@ enum Words {
         enum Offline {
             /// Approve works again when the internet is back.
             static var approve: String { Words.line("chat.offline.approve") }
+            /// Change anyway
+            static var changeAnyway: String { Words.line("chat.offline.change_anyway") }
+            /// Close anyway
+            static var closeAnyway: String { Words.line("chat.offline.close_anyway") }
+            /// What you wrote hasn't been sent yet. If you close tafs now, it won't be sent.
+            static var closeWaiting: String { Words.line("chat.offline.close_waiting") }
+            /// Keep this language
+            static var keepLanguage: String { Words.line("chat.offline.keep_language") }
+            /// Keep open
+            static var keepOpen: String { Words.line("chat.offline.keep_open") }
+            /// What you wrote hasn't been sent yet. If you change the language now, it won't be sent.
+            static var languageWaiting: String { Words.line("chat.offline.language_waiting") }
             /// No internet. You can keep writing.
             static var line: String { Words.line("chat.offline.line") }
+            /// What you wrote hasn't been sent yet. If you sign out now, it won't be sent.
+            static var signoutWaiting: String { Words.line("chat.offline.signout_waiting") }
+            /// Stay signed in
+            static var staySignedIn: String { Words.line("chat.offline.stay_signed_in") }
             /// No internet. Your messages go by themselves when it's back.
             static var waiting: String { Words.line("chat.offline.waiting") }
         }
@@ -1782,7 +1820,7 @@ enum Words {
             static var approveFailed: String { Words.line("coach.answer.approve_failed") }
             /// Approved · {vendor} is connected
             static func approvedConnected(vendor: String) -> String { Words.line("coach.answer.approved_connected", vendor) }
-            /// Approved · Setup asked for more below
+            /// Approved · Coach asked for more below
             static var approvedMoreBelow: String { Words.line("coach.answer.approved_more_below") }
             /// Approved
             static var approvedShort: String { Words.line("coach.answer.approved_short") }
@@ -1790,7 +1828,7 @@ enum Words {
             static func approvedTitle(title: String) -> String { Words.line("coach.answer.approved_title", title) }
             /// Decline
             static var decline: String { Words.line("coach.answer.decline") }
-            /// Declined · Setup asked again below
+            /// Declined · Coach asked again below
             static var declinedAgainBelow: String { Words.line("coach.answer.declined_again_below") }
             /// Declined
             static var declinedShort: String { Words.line("coach.answer.declined_short") }
@@ -1819,9 +1857,9 @@ enum Words {
             /// You answered in your own words.
             static var wrote: String { Words.line("coach.answer.wrote") }
         }
-        /// Your answer didn't reach Setup. Tap it again.
+        /// Your answer didn't reach Coach. Tap it again.
         static var answerDidNotReachSetup: String { Words.line("coach.answer_did_not_reach_setup") }
-        /// Your answer didn't reach Setup. {why}
+        /// Your answer didn't reach Coach. {why}
         static func answerNotReached(why: String) -> String { Words.line("coach.answer_not_reached", why) }
         /// Answered.
         static var answered: String { Words.line("coach.answered") }
@@ -1845,7 +1883,7 @@ enum Words {
         static var askAnything: String { Words.line("coach.ask_anything") }
         /// Set up a new taf, connect an app, or change how one works.
         static var askAnythingLine: String { Words.line("coach.ask_anything_line") }
-        /// Setup asked this phone to sign something that isn't this card's. Nothing was signed.
+        /// Coach asked this phone to sign something that isn't this card's. Nothing was signed.
         static var askNotThisCards: String { Words.line("coach.ask_not_this_cards") }
         /// While you were away
         static var away: String { Words.line("coach.away") }
@@ -2091,9 +2129,9 @@ enum Words {
         static var sendWhenAnswerDone: String { Words.line("coach.send_when_answer_done") }
         /// Setting up {name}…
         static func settingUp(name: String) -> String { Words.line("coach.setting_up", name) }
-        /// Setup changed this request: see below
+        /// Coach changed this request: see below
         static var setupChangedRequestSeeBelow: String { Words.line("coach.setup_changed_request_see_below") }
-        /// Setup needs
+        /// Coach needs
         static var setupNeeds: String { Words.line("coach.setup_needs") }
         enum Shape {
             /// Approve {vendor}
@@ -2179,7 +2217,7 @@ enum Words {
         static func toolsNotRead(why: String) -> String { Words.line("coach.tools_not_read", why) }
         /// KIFF didn't answer about Coach's tools. Try again in a moment.
         static var toolsUnknown: String { Words.line("coach.tools_unknown") }
-        /// Setup answered something this app doesn't read. Update the app.
+        /// Coach answered something this app doesn't read. Update the app.
         static var unknownAnswer: String { Words.line("coach.unknown_answer") }
         /// If {app}'s sign-in page opened, finish it there and come back.
         static func waitingForApp(app: String) -> String { Words.line("coach.waiting_for_app", app) }
@@ -2981,7 +3019,7 @@ enum Words {
         }
         /// Do it
         static var doItButton: String { Words.line("door.do_it_button") }
-        /// Door dial
+        /// Doors
         static var doorDial: String { Words.line("door.door_dial") }
         /// This door was removed.
         static var doorRemoved: String { Words.line("door.door_removed") }
@@ -3522,6 +3560,8 @@ enum Words {
             static var halted: String { Words.line("halt.explain.halted") }
             /// Since {time}. Resuming starts only new work.
             static func haltedSince(time: String) -> String { Words.line("halt.explain.halted_since", time) }
+            /// Since {date} at {time}. Resuming starts only new work.
+            static func haltedSinceDay(date: String, time: String) -> String { Words.line("halt.explain.halted_since_day", date, time) }
             /// Nothing new starts. Halted shows once KIFF and the connection both confirm.
             static var halting: String { Words.line("halt.explain.halting") }
             /// Halting stops your tafs until you resume. A call already sent may still arrive.
@@ -3691,6 +3731,8 @@ enum Words {
     enum Knob {
         /// All services
         static var allServices: String { Words.line("knob.all_services") }
+        /// What it's allowed to do doesn't change.
+        static var allowedSame: String { Words.line("knob.allowed_same") }
         /// Approve event
         static var approveEvent: String { Words.line("knob.approve_event") }
         /// Tap to approve once
@@ -3699,27 +3741,33 @@ enum Words {
         static var askCoachToChange: String { Words.line("knob.ask_coach_to_change") }
         /// ‹ Why
         static var backToWhy: String { Words.line("knob.back_to_why") }
+        /// Before: {before}
+        static func before(before: String) -> String { Words.line("knob.before", before) }
         /// When starts it, What it does in order, Where the result goes.
         static var caption: String { Words.line("knob.caption") }
         /// Change
         static var change: String { Words.line("knob.change") }
+        /// A change to {taf}
+        static func changeTitle(taf: String) -> String { Words.line("knob.change_title", taf) }
+        /// We couldn't check what changes. Try again.
+        static var changeUnchecked: String { Words.line("knob.change_unchecked") }
         /// Confirm with {biometry}
         static func confirmWith(biometry: String) -> String { Words.line("knob.confirm_with", biometry) }
         /// Connect this app for the taf before approving its event.
         static var connectFirst: String { Words.line("knob.connect_first") }
-        /// The dial couldn't be read: {why}
+        /// The settings couldn't be read: {why}
         static func dialCouldNotRead(why: String) -> String { Words.line("knob.dial_could_not_read", why) }
-        /// The dial didn't change: {why}
+        /// The settings didn't change: {why}
         static func dialDidNotChange(why: String) -> String { Words.line("knob.dial_did_not_change", why) }
         /// {done} done today
         static func doneToday(done: String) -> String { Words.line("knob.done_today", done) }
-        /// The dial Coach drafted
+        /// What Coach drafted
         static var draft: String { Words.line("knob.draft") }
         /// {taf} will work like this
         static func draftTitle(taf: String) -> String { Words.line("knob.draft_title", taf) }
         /// This event changed. It's shown again as it is now: approve that one.
         static var eventChanged: String { Words.line("knob.event_changed") }
-        /// This event changed. Read the dial again before approving it.
+        /// This event changed. Read the settings again before you approve them.
         static var eventChangedReadDialAgain: String { Words.line("knob.event_changed_read_dial_again") }
         /// It listens for
         static var eventFilters: String { Words.line("knob.event_filters") }
@@ -3727,31 +3775,39 @@ enum Words {
         static func followUpNotRemoved(why: String) -> String { Words.line("knob.follow_up_not_removed", why) }
         /// Listen only for events matching these filters.
         static var listenOnlyEventsMatchingFilters: String { Words.line("knob.listen_only_events_matching_filters") }
-        /// This dial is live.
+        /// It's on.
         static var live: String { Words.line("knob.live") }
         /// Lower
         static var lower: String { Words.line("knob.lower") }
         /// Make {count} changes live with {biometry}
         static func makeLive(count: Int, biometry: String) -> String { Words.count("knob.make_live", count, biometry) }
+        /// Make a new taf instead
+        static var makeNewInstead: String { Words.line("knob.make_new_instead") }
+        /// More than before
+        static var markMore: String { Words.line("knob.mark_more") }
+        /// New
+        static var markNew: String { Words.line("knob.mark_new") }
         /// No requests yet.
         static var noRequests: String { Words.line("knob.no_requests") }
         /// , no stops
         static var noStops: String { Words.line("knob.no_stops") }
         /// DRAFT · V{version} · NOT LIVE
         static func notLive(version: String) -> String { Words.line("knob.not_live", version) }
-        /// The change was made but couldn't be read back. Tap to read the dial again.
+        /// The change was made but couldn't be read back. Tap to read it again.
         static var notReadBack: String { Words.line("knob.not_read_back") }
-        /// The connection is listening, but the dial hasn't recorded it yet. Approve again to record it.
+        /// The connection is listening, but it isn't recorded yet. Approve again to record it.
         static var notRecorded: String { Words.line("knob.not_recorded") }
-        /// One confirmation sets all three rings.
+        /// It's on from {when}.
+        static func onFrom(when: String) -> String { Words.line("knob.on_from", when) }
+        /// One yes covers everything on this card.
         static var oneConfirmation: String { Words.line("knob.one_confirmation") }
         /// Pause
         static var pause: String { Words.line("knob.pause") }
         /// Raise
         static var raise: String { Words.line("knob.raise") }
-        /// Reading the dial Coach drafted…
+        /// Reading what Coach drafted…
         static var readingDraft: String { Words.line("knob.reading_draft") }
-        /// A newer dial replaced this one.
+        /// A newer card replaced this one.
         static var replaced: String { Words.line("knob.replaced") }
         /// Request
         static var requestTitle: String { Words.line("knob.request_title") }
@@ -3773,9 +3829,9 @@ enum Words {
         static func showingFilter(filter: String) -> String { Words.line("knob.showing_filter", filter) }
         /// Showing, {filter}
         static func showingFilterLabel(filter: String) -> String { Words.line("knob.showing_filter_label", filter) }
-        /// The subscription was made, but the dial hasn't recorded it yet. Try again.
+        /// The subscription was made, but it isn't recorded yet. Try again.
         static var subscriptionMadeDialHasNot: String { Words.line("knob.subscription_made_dial_has_not") }
-        /// Tap a ring
+        /// Tap one to see more
         static var tapARing: String { Words.line("knob.tap_a_ring") }
         /// This taf
         static var thisTaf: String { Words.line("knob.this_taf") }
@@ -4001,6 +4057,8 @@ enum Words {
         static func extraRoomWith(biometry: String) -> String { Words.line("needs_you.extra_room_with", biometry) }
         /// Get an alert when a call waits for your answer, even with tafs closed.
         static var getAlertWhenCallWaits: String { Words.line("needs_you.get_alert_when_call_waits") }
+        /// This held call's taf isn't named here yet, so it can't be approved. You can still refuse it.
+        static var heldUnnamed: String { Words.line("needs_you.held_unnamed") }
         /// {count} held calls can't be shown here. None of them goes ahead without your approval.
         static func heldUnread(count: Int) -> String { Words.count("needs_you.held_unread", count) }
         /// This held call can't be read, so it can't be approved. You can still refuse it.
@@ -4221,12 +4279,16 @@ enum Words {
         static func addedPasskey(device: String) -> String { Words.line("pair.added_passkey", device, Words.demonstrative(device, capital: true)) }
         /// This computer is already connected to your account.
         static var alreadyConnected: String { Words.line("pair.already_connected") }
+        /// This {device} can't sign approvals itself. Approve on your phone.
+        static func asksPhoneOnly(device: String) -> String { Words.line("pair.asks_phone_only", device, Words.demonstrative(device, capital: true)) }
         /// Your phone asks if your {device} shows this code:
         static func checkCodeLead(device: String) -> String { Words.line("pair.check_code_lead", device) }
         /// This code expired.
         static var codeExpired: String { Words.line("pair.code_expired") }
         /// tafs on this {device}
         static func deviceName(device: String) -> String { Words.line("pair.device_name", device, Words.demonstrative(device)) }
+        /// tafs on {name}
+        static func deviceNameOf(name: String) -> String { Words.line("pair.device_name_of", name) }
         /// This {device} wasn't added: {why}. Show a new code and try again.
         static func failed(device: String, why: String) -> String { Words.line("pair.failed", device, why, Words.demonstrative(device, capital: true)) }
         /// Already use tafs on your phone? Add this {device} with it.
@@ -4245,6 +4307,10 @@ enum Words {
         static func passkeyWhyOptional(device: String) -> String { Words.line("pair.passkey_why_optional", device, Words.demonstrative(device)) }
         /// Make a passkey for this {device}
         static func passkeyWhyTitle(device: String) -> String { Words.line("pair.passkey_why_title", device, Words.demonstrative(device)) }
+        enum Phone {
+            /// This {device} comes to your account, {account}.
+            static func comesTo(device: String, account: String) -> String { Words.line("pair.phone.comes_to", device, account, Words.demonstrative(device)) }
+        }
         /// Your phone says this {device} is already paired with your account. Show a new code and scan it again.
         static func refusedKeyRegistered(device: String) -> String { Words.line("pair.refused_key_registered", device, Words.demonstrative(device)) }
         /// Your phone couldn't add this {device}. Show a new code and scan it again.
@@ -4325,6 +4391,8 @@ enum Words {
         static var groups: String { Words.line("people.groups") }
         /// Last ran at {time}
         static func lastRan(time: String) -> String { Words.line("people.last_ran", time) }
+        /// Last ran on {date} at {time}
+        static func lastRanDay(date: String, time: String) -> String { Words.line("people.last_ran_day", date, time) }
         /// Make the manager
         static var makeManager: String { Words.line("people.make_manager") }
         /// Make a member
@@ -6625,6 +6693,8 @@ enum Words {
         static var cantAnyMore: String { Words.line("version.cant_any_more") }
         /// Version {n} can't go live now. {why}
         static func cantGoLive(n: String, why: String) -> String { Words.line("version.cant_go_live", n, why) }
+        /// This version's Card comes next, with what it allows, for a yes of its own.
+        static var cardComesNext: String { Words.line("version.card_comes_next") }
         /// Couldn't read this version's Card. {why}
         static func cardNotRead(why: String) -> String { Words.line("version.card_not_read", why) }
         enum CardNote {

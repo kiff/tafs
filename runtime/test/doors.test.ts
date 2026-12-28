@@ -5897,6 +5897,7 @@ describe("a Slack door made at install (install-door.ts)", () => {
     const logs: string[] = [];
     const subscribes: Array<{ url: string; body: string; sig: string | null }> = [];
     const kiffAsked: unknown[] = [];
+    const cameTo: unknown[] = [];
     let made = opts.refuse ? 1 : 0;
     let refusedOnce = false;
     // planque's channel list for the bot, as Check again reads it.
@@ -5909,7 +5910,8 @@ describe("a Slack door made at install (install-door.ts)", () => {
     ];
     const deps: Deps = { ...base, planqueBase: PLANQUE, fetch: (async (url: string, init?: RequestInit) => {
       const u = String(url);
-      if (u.endsWith("/v1/me/device-signature")) { kiffAsked.push(JSON.parse(String(init?.body))); return new Response(JSON.stringify({ signed: true, key: "critical" }), { status: 200 }); }
+      if (u.endsWith("/v1/me/device-signature")) { const b = JSON.parse(String(init?.body)); kiffAsked.push(b); return new Response(JSON.stringify({ signed: true, key: "critical", ...(b.says ? { ask: "done", slip: "slip_door" } : {}) }), { status: 200 }); }
+      if (u.includes("/v1/asks/")) { cameTo.push({ path: new URL(u).pathname, body: JSON.parse(String(init?.body)) }); return new Response(null, { status: 204 }); }
       if (u === `${PLANQUE}/v1/accounts/t_acme/grants`) return new Response(JSON.stringify({ grants }), { status: 200 });
       if (u === `${PLANQUE}/v1/accounts/t_acme/grants/grt_bot/channels`) {
         channelReads.push({ sig: new Headers(init?.headers).get("planque-device-signature"), redirect: init?.redirect });
@@ -5950,7 +5952,7 @@ describe("a Slack door made at install (install-door.ts)", () => {
         return { status: r.statusCode, body: JSON.parse(r.body) as Record<string, any> };
       } finally { spy.mockRestore(); }
     };
-    return { w, deps, logs, subscribes, kiffAsked, install, pairHeaders, check, channels, channelReads };
+    return { w, deps, logs, subscribes, kiffAsked, cameTo, install, pairHeaders, check, channels, channelReads };
   }
 
   // Add this Mac: a computer asked the phone, and the phone sends the door's install with the ask's id. The install's own
@@ -5965,6 +5967,8 @@ describe("a Slack door made at install (install-door.ts)", () => {
     const r = await t.install({ grant: "grt_bot", channel: "C0REFUNDS", subscribe: body() }, { ...t.pairHeaders(body()), "kiff-ask": "ask_03" });
     expect(r).toMatchObject({ status: 200, body: { live: 2, door: { id: "slack" } } });
     expect(t.kiffAsked).toEqual([expect.objectContaining({ method: "POST", uri: `/v1/tafs/${REFUNDS}/versions/2/live`, ask: "ask_03" })]);
+    // And what it came to is said once, as of any asked request.
+    expect(t.cameTo).toEqual([{ path: "/v1/asks/ask_03/came-to", body: { slip: "slip_door", status: 200 } }]);
   });
 
   it("makes the door with planque's trigger, from one fingerprint over the install and exactly that subscription", async () => {
@@ -6826,11 +6830,13 @@ describe("a door's switch sheets", () => {
     const de = await words("de");
     expect(de.pair_sheet.title).not.toBe("Pair someone");
     expect(de.proven_senders.sheet).toBeDefined();
+    // The fifteen languages added since have the sheets in their own words now, never English's.
     for (const lang of ["az", "el", "hi"]) {
       const v = await words(lang);
-      expect(v.pair_sheet, lang).toBeUndefined();
-      expect(v.proven_senders?.sheet, lang).toBeUndefined();
-      expect(v.replies?.sheet, lang).toBeUndefined();
+      expect(v.pair_sheet?.title, lang).toBe(wordsIn(lang).sheet_pair_title);
+      expect(v.pair_sheet?.title, lang).not.toBe("Pair someone");
+      expect(v.proven_senders?.sheet, lang).toBeDefined();
+      expect(v.replies?.sheet, lang).toBeDefined();
     }
     // Halt all's sheet and Resume's line, the same.
     w.agents.halts.set("t_acme|", { on: true, at: NOW.toISOString() });
@@ -6838,8 +6844,8 @@ describe("a door's switch sheets", () => {
     const haltIn = async (lang: string) => (await send(w, "GET", "/v1/halt", { token: "ana", headers: { "Accept-Language": lang } })).body;
     expect((await haltIn("de")).sheet).toBeDefined();
     const az = await haltIn("az");
-    expect(az.sheet).toBeUndefined();
-    expect(az.held_line).toBeUndefined();
+    expect(az.sheet?.title).toBe(wordsIn("az").sheet_halt_title);
+    expect(az.sheet?.title).not.toBe("Halt all");
   });
 
   it("serves a sheet for each setting and for pairing, with the taf's name and the door's limits", async () => {

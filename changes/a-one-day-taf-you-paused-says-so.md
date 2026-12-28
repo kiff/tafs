@@ -1,0 +1,1 @@
+- **A taf for one date that you paused says "Paused" everywhere.** Once its day had passed, the tafs list said "Paused" and its own dial said "Once". Both say "Paused" now, until you resume it. ([docs/tafs.md](../docs/tafs.md#its-job))

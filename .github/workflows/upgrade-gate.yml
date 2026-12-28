@@ -5,8 +5,8 @@ on:
   pull_request:
     paths:
       - .github/upgrade/**
-      - .github/workflows/upgrade.yml
-      - .github/workflows/upgrade-gate.yml
+      # Both Upgrades, and every sign-in to AWS, whose log is public.
+      - .github/workflows/**
       # What the build of a definition starts from, and what it's built with.
       - runtime/src/cloud/definition-of.ts
       - runtime/src/cloud/upgrade.ts

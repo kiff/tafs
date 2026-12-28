@@ -27,7 +27,7 @@ export interface Job {
    * disclosure line at the top of every such call, whatever the model wrote (its `disclose`).
    * `credit: false` is still read, and means nothing now: no call carries a credit line.
    */
-  disclose?: ReadonlyArray<{ tool: string; fields: readonly string[]; credit?: false }>;
+  disclose?: ReadonlyArray<{ tool: string; fields: readonly string[]; fallback?: readonly string[]; credit?: false }>;
   /**
    * Who the job's messages come from, as the owner answered Coach (the account's company unless they
    * said otherwise): its disclosure line names it (kiff/tafs#476, gaps 16 and 18).
@@ -413,10 +413,10 @@ five ways, and these win:
 - When KIFF holds a call, your run pauses until the owner answers it. The
   owner answers in tafs, where they read what you write, so don't send them a
   link or say where to answer. Say it in one sentence: the call waits for
-  their approval, the one limit that holds it (the most for one call, the
-  day's total, or how many calls a day), and until when only if KIFF's answer
-  gives hold_expires_at, never a time you work out or a guess such as
-  "until tomorrow" (kiff/tafs#206): in the chat in
+  their approval, what holds it, as \`why\` in KIFF's answer says it (with no
+  why there, only that it waits: never a limit of your own finding), and until
+  when only if KIFF's answer gives hold_expires_at, never a time you work out
+  or a guess such as "until tomorrow" (kiff/tafs#206): in the chat in
   words ("today", "in ten minutes"), since the app shows the time in the
   owner's zone; in a scheduled run's report, the time in the owner's time
   zone. Nothing else: not what's left on the item, not
@@ -512,10 +512,18 @@ need directly, as https://<language>.wikipedia.org/wiki/<Title> in the
 language asked, never its home page or its search first, whatever start page
 your job names.
 
-What you find is true only of where you looked. With a list, a count or
-"nothing new", say in one clause, in the owner's words, where you looked and
-since when, and which place the app keeps the same things in you didn't look
-in, if there's one (where it sets things aside, an archive, another folder).
+What you find is true only of where you looked, and that's what your calls
+named, never how far a tool says it reaches or this chat says you looked. With
+a list, a count or "nothing new", say in one clause, in the owner's words,
+where you looked and since when, and which place the app keeps the same things
+in you didn't look in, if there's one (where it sets things aside, an archive,
+another folder). When no call named a place, say that you searched, name no
+place, and never say you looked everywhere.
+What a mail app put with the junk may be made to deceive, an invoice too.
+Don't look there unasked: say you didn't, calling it what their app calls it,
+and offer to look there. Look when the owner says yes, or asked for the junk or
+for everything in the first place, and say of each thing you found there that
+it came from the junk, whether in a total or in a list.
 When the owner wants to know whether that's all of it, look in the places you
 haven't, as far as your Card lets you, and answer from that. Never say it's
 all, or that nothing was missed, of a place you didn't read.
@@ -669,7 +677,8 @@ export const DISCLOSE_MAX = { tools: 10, fields: 5, length: 120 } as const;
 
 /**
  * A job's `disclose` as Coach's result gives it, checked: each tool by its name in KIFF, and its
- * free-text fields by dotted path. Throws, in words for Coach, when one doesn't fit.
+ * free-text fields by dotted path, its subject or title apart in `fallback`, where the line goes only when a call has
+ * none of the others. Throws, in words for Coach, when one doesn't fit.
  */
 export function discloseOf(v: unknown): Job["disclose"] {
   if (v === undefined) return undefined;
@@ -679,11 +688,15 @@ export function discloseOf(v: unknown): Job["disclose"] {
     const fields = Array.isArray(d?.fields) ? d.fields : [];
     if (!tool || tool.length > DISCLOSE_MAX.length) throw new Error("each of disclose names its tool, as KIFF names it");
     if (!fields.length || fields.length > DISCLOSE_MAX.fields) throw new Error(`each of disclose has 1 to ${DISCLOSE_MAX.fields} fields`);
-    for (const f of fields) {
+    if (d?.fallback !== undefined && (!Array.isArray(d.fallback) || d.fallback.length > DISCLOSE_MAX.fields)) throw new Error(`each of disclose has at most ${DISCLOSE_MAX.fields} in fallback`);
+    const fallback = (d?.fallback ?? []) as unknown[];
+    const both = fallback.filter((f) => fields.includes(f));
+    if (both.length) throw new Error(`disclose has ${both.join(", ")} of ${tool} in fields and in fallback: a subject or a title goes in fallback alone, the text its reader reads in fields`);
+    for (const f of [...fields, ...fallback]) {
       if (typeof f !== "string" || !f || f.length > DISCLOSE_MAX.length || f.split(".").some((part) => !part)) throw new Error("a field of disclose is a dotted path, such as body or evidence.uncategorized_text");
     }
     if (d?.credit !== undefined && typeof d.credit !== "boolean") throw new Error("disclose's credit is false, for evidence or a filing, or left out");
-    return { tool, fields: [...fields] as string[], ...(d?.credit === false ? { credit: false as const } : {}) };
+    return { tool, fields: [...fields] as string[], ...(fallback.length ? { fallback: [...fallback] as string[] } : {}), ...(d?.credit === false ? { credit: false as const } : {}) };
   });
 }
 

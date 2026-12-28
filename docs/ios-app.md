@@ -1003,7 +1003,8 @@ where it moves (`check_moved: {tool, grant, words}`) at the switch and at the tr
 the Card sheet (`VersionCardSheet`) and in the trial's Install dialog, before Face ID, and carries `{tool, grant}` back
 on `…/live` and `/trial/install`; tafs cloud compares it before it moves anything. A switch answer, or a versions read,
 that names none keeps the one an earlier answer named for the same version (`AppModel.keepingCheck`). A version live
-whose check couldn't be moved after its switch (`check_not_moved`) shows tafs cloud's words in Versions with its
+whose check couldn't be moved after its switch (`check_not_moved`; tafs cloud no longer answers it, since a version's
+check now moves with its install or the install doesn't happen) shows tafs cloud's words in Versions with its
 **Move the check** button, which sends the same read back to the live version (`moveCheck`). As on Android (tafs#2358).
 The offer lasts only while its version is the live one: a read of the versions that shows another version live, or a
 switch under way, drops it, so a button left on screen sends nothing. A refusal (409: `check_changed`, or
@@ -2043,6 +2044,8 @@ state (`WAITING_FOR_REVIEW`, `IN_REVIEW`, `READY_FOR_SALE`, `REJECTED`, …) and
 (`(build N)`, from `GET /v1/appStoreVersions/{id}/build`; a number of another shape isn't printed), whether Apple has asked for something (a rejected
 version), and the latest TestFlight builds with their processing, internal and external states. It's `ios/scripts/asc-status.rb`,
 tested against canned answers (`test_asc_status.rb`, in `ios.yml`'s tests).
+A state is read from Apple's `appStoreState`, and from `appVersionState`, which takes its place, once an answer carries that one
+alone (`ios/scripts/asc_state.rb`, for the store release below too). The newer field can't say that a version was removed from sale.
 
 - **Read only:** it calls only `GET`; it uploads, marks and submits nothing, and has no way to.
 - **Prints only versions, build numbers and states:** no id, key, token, email or account detail, because the repository and
@@ -2050,7 +2053,8 @@ tested against canned answers (`test_asc_status.rb`, in `ios.yml`'s tests).
 - **The key** is the `apple-release` environment's `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8`, which a run from `main` can read
   (the scheduled and manual runs both are). It is written to the runner's temporary folder and removed at the end.
 - **For kiff.dev's download pages:** `asc-status.rb --json` prints only, for the iPhone and iPad app and the Mac App Store's,
-  whether a version is `READY_FOR_SALE` and which. `store-state.yml` writes it into `stores.json` with Play's
+  whether a version is `READY_FOR_SALE` and which, and in `next` the newest version where that's another one, with what it
+  waits for: `in_review`, `approved` (it waits for our release), `refused` or `unknown`. `store-state.yml` writes it into `stores.json` with Play's
   ([android-app.md](android-app.md)), so the pages say what's on sale without anyone typing it.
 
 ## Store release: releasing or submitting without App Store Connect

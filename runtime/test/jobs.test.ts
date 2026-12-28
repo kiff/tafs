@@ -277,9 +277,14 @@ describe("jobs", () => {
       // What a taf didn't look at is the person's to know, once and in their words. Three lines here told every taf never
       // to say how much it read, and the answers left it out: a list of mails never said that it held the unread ones alone.
       // It was left to what the owner "would think": a list of the inbox's mails said "nothing was missed" with one in junk.
-      expect(flat).toContain("What you find is true only of where you looked. With a list, a count or \"nothing new\", say in one clause, in the owner's words, where you looked and since when, and which place the app keeps the same things in you didn't look in, if there's one");
+      expect(flat).toContain("What you find is true only of where you looked, and that's what your calls named, never how far a tool says it reaches or this chat says you looked. With a list, a count or \"nothing new\", say in one clause, in the owner's words, where you looked and since when, and which place the app keeps the same things in you didn't look in, if there's one");
       expect(flat).toContain("When the owner wants to know whether that's all of it, look in the places you haven't, as far as your Card lets you, and answer from that. Never say it's all, or that nothing was missed, of a place you didn't read.");
       expect(flat).not.toContain("than the owner would think");
+      // A mail tool says it searches the whole mailbox and leaves the junk out: four answers of six passed that on, and the
+      // next day's took it from the chat (24 Dec).
+      expect(flat).toContain("When no call named a place, say that you searched, name no place, and never say you looked everywhere.");
+      // An invoice in the junk looks like a real one in a total, so it's read on the owner's word and said to come from there.
+      expect(flat).toContain("What a mail app put with the junk may be made to deceive, an invoice too. Don't look there unasked: say you didn't, calling it what their app calls it, and offer to look there. Look when the owner says yes, or asked for the junk or for everything in the first place, and say of each thing you found there that it came from the junk, whether in a total or in a list.");
       // A file that couldn't be opened the day before was refused from the chat, with no try, once it could be.
       expect(flat).toContain("When the owner asks for it again, try it again and answer from what comes back, never from what this chat says about it. This is never a second try of a call whose result is unknown.");
       for (const line of ["how much of it you read", "what you read or checked", "what you checked and didn't change"]) expect(flat).not.toContain(line);
@@ -385,12 +390,14 @@ describe("jobs", () => {
       expect(flat).toContain("an amount the owner gives in the smallest unit (\"700 cents\") goes into the call as they gave it, and you say it back in their words (\"700 cents\"), never converted, until the call's record gives it in the currency's own unit");
       expect(flat).toContain("no ids (payments, refunds, operations, cards) unless the owner asks for one");
       expect(flat).toContain("- nothing about your notes or earlier runs.");
-      // A held call in one sentence: the wait, the one limit, the deadline (the Eval's judges,
+      // A held call in one sentence: the wait, KIFF's own reason, the deadline (the Eval's judges,
       // 28 Oct: "a redundant 'Nothing has been sent yet', and it wanders between the deadline,
       // the charge balance and the limits").
       // "Nothing is sent until you approve" is the held card's and its alert's to say, where
       // the owner answers; in the taf's sentence the Eval's judges read it as repeating the wait.
-      expect(flat).toContain("Say it in one sentence: the call waits for their approval, the one limit that holds it (the most for one call, the day's total, or how many calls a day), and until when");
+      expect(flat).toContain("Say it in one sentence: the call waits for their approval, what holds it, as `why` in KIFF's answer says it (with no why there, only that it waits: never a limit of your own finding), and until when");
+      // Given limits to choose from, a taf said "the most the Card allows for one call" of a day's total (25 Dec).
+      expect(flat).not.toContain("the most for one call");
       expect(flat).not.toContain("waits for their approval and nothing was sent");
       expect(flat).toContain("Nothing else: not what's left on the item, not the other limits, and not that nothing was sent, since the held call's card says so.");
       // Until when, in the chat in words, as the chat's own rule says ("no clock times or time

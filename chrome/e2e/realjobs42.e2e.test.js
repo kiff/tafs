@@ -411,14 +411,15 @@ test(
 );
 
 // A GET form of only radios or tick boxes shows nothing to type in or choose from as page.js counts it (`shownField`), so it
-// takes no mark and its submit stays the owner's irreversible one: what it sends isn't held to the read (b-dp-chrome-choice-mark).
+// says its site alone and its submit stays the owner's irreversible one: what it sends isn't held to the read.
 test(
-  "a T-shirt form of only radios takes no form mark, so its submit is the owner's irreversible one",
+  "a T-shirt form of only radios says its site alone, so its submit is the owner's irreversible one",
   { skip },
   async () => {
     const { p } = await go("teeswap", "/t-shirt-swap");
-    assert.equal(the(p, "Add the T-shirt", "controls").form, undefined);
-    assert.equal(the(p, "Large", "fields").form, undefined);
+    assert.deepEqual(the(p, "Add the T-shirt", "controls").form, { host: new URL(h.sites.url("shop.test")).origin });
+    // Enter on a choice sends the form too, so the field says the same.
+    assert.deepEqual(the(p, "Large", "fields").form, { host: new URL(h.sites.url("shop.test")).origin });
   },
 );
 

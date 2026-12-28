@@ -30,6 +30,7 @@
   "people.group_uses": "{group} uporablja {taf}: {people}.",
   "people.groups": "Skupine",
   "people.last_ran": "Nazadnje zagnan ob {time}",
+  "people.last_ran_day": "Nazadnje zagnan {date} ob {time}",
   "people.make_manager": "Naredi za upravitelja",
   "people.make_member": "Naredi za člana",
   "people.make_role_manager": "{who} naj bo upravitelj skupine {group}",

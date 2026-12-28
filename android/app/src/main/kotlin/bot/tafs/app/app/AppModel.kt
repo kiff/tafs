@@ -1369,6 +1369,15 @@ class AppModel(
   val draftChecks: StateFlow<Map<String, bot.tafs.app.kiff.SignCheck.Out>> = _draftChecks
 
   /**
+   * The drafts whose Cards changed on a card already drawn ([loadDraft] read a newer version with other lines): for
+   * [CARD_CHANGED_HOLD_MS] the card's Approve is held and it says that it changed, so nobody signs lines they saw for less than a
+   * moment. Each change is stamped, and only its own end lifts the hold. Apart from [AppState], at its size limit.
+   */
+  private val _draftsChanged = MutableStateFlow<Map<String, Long>>(emptyMap())
+  val draftsChanged: StateFlow<Map<String, Long>> = _draftsChanged
+  private var draftChangeStamp = 0L
+
+  /**
    * Checks [body], a draft a step offers to sign for [agent], against KIFF's own preview of its exact bytes
    * (`POST /v1/me/agent-drafts/preview`, over the connections KIFF has stored), and keeps the result by those bytes.
    */
@@ -1654,6 +1663,42 @@ class AppModel(
 
   /** What each open ask shows before it's signed, by its id ([loadAsks]); one with none is drawn with Decline only. */
   val askFrames: StateFlow<Map<String, bot.tafs.app.kiff.AskFrame>> = _askFrames
+
+  /**
+   * The open asks whose yes a server refused: each is drawn with Decline alone from then on, and only a new request, drawn whole,
+   * has a yes again. A yes that never reached a server (no network, the fingerprint cancelled) keeps its Approve.
+   */
+  private val askRefused = MutableStateFlow<Set<String>>(emptySet())
+
+  /**
+   * A computer's requests answered here that a server took, by id: off Needs you at once, and kept off while a read still lists them
+   * (KIFF closes a request a moment after its answer, and a read can fail meanwhile), so an answered card never stands again with
+   * its Approve under it.
+   */
+  private val askAnswered = MutableStateFlow<Set<String>>(emptySet())
+
+  /** [ask] was answered, and a server took it: it leaves the list and its frame now, before anything is drawn again. */
+  private fun answeredAsk(ask: String) {
+    askAnswered.update { it + ask }
+    _asks.update { list -> list.filterNot { it.id == ask } }
+    _askFrames.update { it - ask }
+  }
+
+  /**
+   * Held calls answered here, by KIFF's id, whose decision tafs cloud's brief may still list for a moment: kept off the brief until
+   * a read of it no longer lists them, so an answered card never stands there again with its answers.
+   */
+  private val briefAnswered = MutableStateFlow<Set<String>>(emptySet())
+
+  /** [brief] without the decisions on held calls answered here ([briefAnswered]). */
+  private fun withoutAnswered(brief: bot.tafs.app.kiff.Brief?): bot.tafs.app.kiff.Brief? =
+    brief?.copy(decisions = brief.decisions.filterNot { it.ref.kind == "hold" && it.ref.id in briefAnswered.value })
+
+  /** A held call KIFF took an answer for: its card leaves the brief at once, before anything is drawn again. */
+  private fun answeredOnBrief(kiffId: String) {
+    briefAnswered.update { it + kiffId }
+    _state.update { s -> withoutAnswered(s.brief)?.takeIf { it.drawable }.let { b -> s.copy(brief = b, briefOpen = if (b == null) null else s.briefOpen) } }
+  }
 
   /** Why the last answer to an ask didn't go through, in the app's words; null when it did. */
   private val _askError = MutableStateFlow<String?>(null)
@@ -3832,6 +3877,16 @@ class AppModel(
     say(tafId, ChatMessage.From.taf, Chat.hello(taf))
   }
 
+  /**
+   * An open chat's own look ([bot.tafs.app.views.OPEN_CHAT_LOOK_MS]): a phone with no push address hears no live update, so
+   * the chat on screen is read again as one would have read it. Only while the app is in front, only for a chat this phone has
+   * open, and only signed in.
+   */
+  suspend fun lookAgain(tafId: String) {
+    if (_state.value.mode != Mode.kiff || !foreground.value || tafId !in _state.value.chats) return
+    readThread(tafId)
+  }
+
   /** planque's read proof for Coach's thread, signed with the device's key and no prompt; none where planque isn't set up here. */
   private suspend fun coachReadProof(): String? {
     val tenant = kiffTenant ?: return null
@@ -3977,7 +4032,9 @@ class AppModel(
     _state.update { read ->
       val s = alongside?.invoke(read) ?: read
       // What the owner sent stays on screen until the thread has it (kiff/tafs#138, 48).
-      val (messages, waiting) = SentMessages.merge(thread.messages, s.chatSent[tafId].orEmpty(), now)
+      // What the thread's `steering` draws (not read yet, held, not sent) is had there, never shown twice.
+      val steered = thread.steering?.let { st -> (st.unread + listOfNotNull(st.held) + st.notSent).map { it.text } }.orEmpty()
+      val (messages, waiting) = SentMessages.merge(thread.messages, s.chatSent[tafId].orEmpty(), now, steered)
       // The wait ends once tafs cloud says the taf is at work, once it answered after the owner wrote, or after
       // two minutes with no sign.
       val since = s.chatAwaiting[tafId]
@@ -4001,7 +4058,7 @@ class AppModel(
         chatFailed = thread.failed?.let { s.chatFailed + (tafId to it) } ?: (s.chatFailed - tafId),
         chatWorking = thread.working?.let { s.chatWorking + (tafId to ChatRun(it, thread.workingRun)) } ?: (s.chatWorking - tafId),
         chatAwaiting = if (settled || handedOver || quiet) s.chatAwaiting - tafId else s.chatAwaiting,
-        chatSteering = thread.steering?.takeIf { it.held != null }?.let { s.chatSteering + (tafId to it) } ?: (s.chatSteering - tafId),
+        chatSteering = thread.steering?.takeIf { it.held != null || it.unread.isNotEmpty() }?.let { s.chatSteering + (tafId to it) } ?: (s.chatSteering - tafId),
         chatUnsent = s.chatUnsent[s.chatKey(tafId)].orEmpty().let { kept ->
           // One already on screen isn't added again.
           val fresh = notSent.filter { (_, key) -> kept.none { it.notSentKey == key } }
@@ -4312,6 +4369,11 @@ class AppModel(
       }
     }
     if ((change == "taf" || change == "knock") && tafId != null && tafId in _state.value.chats) readThread(tafId)
+    // Coach's own id, held beside the tafs and not among them: a card answered or ended in its chat, from any device or by written
+    // words, and a line the server wrote there, are "taf" for it too, and its open chat reads again as a taf's does.
+    if (change == "taf" && tafId == null && cloudId != null && cloudId == _state.value.coachCloudId && COACH_CHAT in _state.value.chats) {
+      readThread(COACH_CHAT)
+    }
     // Its work too, where its page has read it.
     if (change == "taf" && tafId != null && tafId in _state.value.works) loadWork(tafId)
   }
@@ -5462,16 +5524,42 @@ class AppModel(
       if (_state.value.setupDrafts[id]?.confirmed == true) continue
       loadDraft(id)
     }
-    // A card whose draft KIFF didn't give: read again while it waits, as for planque's grants (CARD_GRANT_READ_DELAYS), so a
-    // read that failed once doesn't leave the card on "Reading KIFF's words…" with Approve waiting until the chat is read again.
-    val unreadDrafts = draftsCardsWaitOn(_state.value.coachComponents, _state.value.setupDrafts.keys).filter { draftsFollowed.add(it) }
-    if (unreadDrafts.isNotEmpty()) scope.launch {
-      for (wait in CARD_GRANT_READ_DELAYS) {
-        delay(wait)
-        if (generation != accountGeneration) return@launch
-        val still = draftsCardsWaitOn(_state.value.coachComponents, _state.value.setupDrafts.keys).filter { it in unreadDrafts }
-        if (still.isEmpty()) return@launch
-        still.forEach { loadDraft(it) }
+    // A card's draft, read again while the card waits, whether this phone read it or not, as for planque's grants
+    // (CARD_GRANT_READ_DELAYS): a read that failed once doesn't leave the card on "Reading KIFF's words…", and a draft read before
+    // Coach had written all of it (its Card's lines, under the same id) is replaced by what KIFF holds now. On 26 Dec a money tool's
+    // card showed neither of its person's figures until the chat was opened again. Approve signs the version drawn (draft?.version).
+    // Past those ten minutes, every two minutes for as long as the card waits (CARD_WAITING_READ_MS), as the iPhone does; a follow
+    // ends when its card is answered, leaves the chat or the account changes, and its ids are let go, so a card met again is
+    // followed again.
+    val waitedDrafts = draftsCardsWaitOn(_state.value.coachComponents, emptySet()).filter { draftsFollowed.add(it) }
+    if (waitedDrafts.isNotEmpty()) scope.launch {
+      try {
+        for (wait in cardWaitingReads()) {
+          delay(wait)
+          if (generation != accountGeneration) return@launch
+          val still = draftsCardsWaitOn(_state.value.coachComponents, emptySet())
+            .filter { it in waitedDrafts && _state.value.setupDrafts[it]?.confirmed != true }
+          if (still.isEmpty()) return@launch
+          still.forEach { loadDraft(it) }
+        }
+      } finally {
+        draftsFollowed.removeAll(waitedDrafts.toSet())
+      }
+    }
+    // KIFF's words for a waiting card's connection, read again while they're missing and KIFF gave no reason: Approve waits on
+    // them, and on 26 Dec a card said "Reading KIFF's words for this connection…" for minutes, until the chat was opened again.
+    val waitedWords = profilesCardsWaitOn(_state.value).filter { profilesFollowed.add(it) }
+    if (waitedWords.isNotEmpty()) scope.launch {
+      try {
+        for (wait in cardWaitingReads()) {
+          delay(wait)
+          if (generation != accountGeneration) return@launch
+          val still = profilesCardsWaitOn(_state.value).filter { it in waitedWords }
+          if (still.isEmpty()) return@launch
+          still.forEach(::readProfileWords)
+        }
+      } finally {
+        profilesFollowed.removeAll(waitedWords.toSet())
       }
     }
   }
@@ -5492,7 +5580,16 @@ class AppModel(
     }
     if (generation != accountGeneration) return
     result.onSuccess { d ->
+      val before = _state.value.setupDrafts[id]
       _state.update { it.copy(setupDrafts = it.setupDrafts + (id to d), draftErrors = it.draftErrors - id) }
+      if (before != null && before.version != d.version && before.cards != d.cards) {
+        val stamp = ++draftChangeStamp
+        _draftsChanged.update { it + (id to stamp) }
+        scope.launch {
+          delay(CARD_CHANGED_HOLD_MS)
+          _draftsChanged.update { m -> if (m[id] == stamp) m - id else m }
+        }
+      }
       // Once per card and draft version: why a no-app card with tafs cloud's words offers no Approve, so a test account's
       // "changed since it was shown" is read from the diagnostics, never guessed.
       _state.value.coachComponents.map { it.component }.filter { isNoAppCard(it) && it.draft == id }.forEach { c ->
@@ -6198,6 +6295,18 @@ class AppModel(
    * Reads this phone's open asks again (KIFF's `GET /v1/me/asks?for=me`). One that won't load leaves the list as it was and says
    * so ([asksUnread]), never as nothing asked; the log keeps the read's outcome, its status and never its content.
    */
+  /**
+   * While tafs is in front, a computer's ask is looked for by itself, every [every] ms: a phone that's open and left alone needs
+   * no alert, pull or return to show one. Signed out, it reads nothing ([loadAsks]). It runs until its caller's scope ends: the
+   * screen's while it's resumed, so nothing is read in the background.
+   */
+  suspend fun lookForAsksWhileInFront(every: Long = ASKS_LOOK_MS) {
+    while (true) {
+      kotlinx.coroutines.delay(every)
+      loadAsks()
+    }
+  }
+
   suspend fun loadAsks() {
     if (_state.value.mode != Mode.kiff) return
     val generation = accountGeneration
@@ -6207,12 +6316,18 @@ class AppModel(
       return
     }
     val unchecked = mutableSetOf<String>()
-    val frames = asks.mapNotNull { ask -> askFrame(ask, unchecked)?.let { ask.id to it } }.toMap()
+    // One answered here stays off while KIFF still lists it; once a read leaves it out, it's forgotten.
+    val answered = askAnswered.value.filterTo(mutableSetOf()) { id -> asks.any { it.id == id } }
+    val open = asks.filter { it.id !in answered }
+    val refused = askRefused.value.filterTo(mutableSetOf()) { id -> open.any { it.id == id } }
+    val frames = open.filter { it.id !in refused }.mapNotNull { ask -> askFrame(ask, unchecked)?.let { ask.id to it } }.toMap()
     if (generation != accountGeneration) return
-    runCatching { android.util.Log.i(ASKS_LOG, "asks read: ${asks.size} open, ${frames.size} drawn") }
+    askAnswered.value = answered
+    askRefused.value = refused
+    runCatching { android.util.Log.i(ASKS_LOG, "asks read: ${asks.size} open, ${frames.size} ready") }
     _askFrames.value = frames
     _askUnchecked.value = unchecked
-    _asks.value = asks
+    _asks.value = open
     _asksUnread.value = false
   }
 
@@ -6241,6 +6356,8 @@ class AppModel(
           val draft = kiff.draft(act.draft)
           when {
             draft.version != named -> null
+            // A card that names no taf is Decline alone, whatever it holds: the phone is the last screen before the fingerprint.
+            !draft.cards.isNullOrEmpty() && !draft.namesTaf -> null
             !draft.cards.isNullOrEmpty() -> bot.tafs.app.kiff.AskFrame.Draft(draft)
             // A taf with no app: its Cards read and none, by the draft half of the phone's own no-app rule. Unread is never none.
             noAppDraft(draft, act.draft, named) -> bot.tafs.app.kiff.AskFrame.NoApp(draft)
@@ -6307,10 +6424,43 @@ class AppModel(
 
   private suspend fun versionFrame(taf: String, n: Int): bot.tafs.app.kiff.AskFrame? {
     val version = cloud.versionState(taf).versions.firstOrNull { it.n == n } ?: return null
-    val draft = version.draft?.let { id -> kiff.draft(id).takeIf { !it.cards.isNullOrEmpty() } ?: return null }
+    // The version's note is drawn above a yes, so it's drawn as KIFF's lines are: marks that turn text out, and words that show
+    // nothing are no note.
+    val note = version.note?.let(bot.tafs.app.kiff.KiffMapping::visibleLines)?.takeIf(bot.tafs.app.kiff.KiffMapping::shows)
+    // What its yes signs, asked of tafs cloud as this phone's person: the draft it makes ready, none where the Cards in force stay,
+    // or its words for why it can't be. Unread, it's no frame: Decline only.
+    val ready = try {
+      cloud.versionReady(taf, n)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: bot.tafs.app.kiff.CloudError) {
+      // tafs cloud saying it can't be made ready is a 409 with its words; anything else is no frame, and the next look asks again.
+      val words = e.words?.takeIf { e.status == 409 && it.isNotBlank() } ?: return null
+      return bot.tafs.app.kiff.AskFrame.Version(note, null, refused = words)
+    } catch (e: Exception) {
+      return null
+    }
+    // One fingerprint for the version and its Card, where tafs cloud says one signature takes both: the draft it named, as KIFF
+    // serves it, open at that version, with Cards to read and a job it can draw. Then the yes signs both.
+    val together = ready.draft?.takeIf { ready.together && it.isNotBlank() && !ready.version.isNullOrBlank() }?.let { id ->
+      kiff.draft(id).takeIf { d -> d.version == ready.version && d.status == "draft" && !d.cards.isNullOrEmpty() && !d.jobUnshown }
+    }
+    if (together != null) return bot.tafs.app.kiff.AskFrame.Version(note, together, together = ready)
+    ready.draft?.let { id ->
+      val draft = kiff.draft(id).takeIf { !it.cards.isNullOrEmpty() } ?: return null
+      // Signed already: its lines are the Card in force, drawn as they are. Otherwise this yes signs the version alone, and the
+      // Card comes next for a yes of its own, so none of its lines stand above this one.
+      return if (draft.signed) bot.tafs.app.kiff.AskFrame.Version(note, draft) else bot.tafs.app.kiff.AskFrame.Version(note, null, cardNext = true)
+    }
+    // No draft: the taf's Cards in force stay, every one KIFF holds for its agent, each drawn in KIFF's own lines, read from KIFF
+    // here and never from another's list of them. One that can't be read, or has none, leaves nothing drawn, and so no yes
+    // (versionAskDrawable).
+    val agent = _state.value.tafs.firstOrNull { it.cloudId == taf }?.id?.takeIf { it.isNotBlank() }
+    val inForce = agent?.let { a -> try { kiff.cardLinesInForce(a) } catch (e: CancellationException) { throw e } catch (e: Exception) { null } }
+    val kept = inForce?.takeIf { it.isNotEmpty() && it.none(List<String>::isEmpty) }
     // Nothing to draw (no note, no Cards): the title alone is no frame, so it offers Decline only.
-    if (draft == null && version.note.isNullOrBlank()) return null
-    return bot.tafs.app.kiff.AskFrame.Version(version.note, draft)
+    if (kept == null && note == null) return null
+    return bot.tafs.app.kiff.AskFrame.Version(note, null, kept = kept)
   }
 
   /** What [ask] asks for, when this phone has a screen for it; null draws it as one a phone can't approve. */
@@ -6374,7 +6524,9 @@ class AppModel(
   suspend fun approveAsk(ask: bot.tafs.app.kiff.Ask, reason: String): Boolean {
     val act = askAct(ask) ?: return false
     // Signed only as drawn: an ask with no frame shown offers Decline only, and is never sent from here either.
-    if (_askFrames.value[ask.id] == null) return false
+    val frame = _askFrames.value[ask.id] ?: return false
+    // A version whose Card isn't drawn whole is Decline alone here, and never sent from here either.
+    if (frame is bot.tafs.app.kiff.AskFrame.Version && !bot.tafs.app.views.versionAskDrawable(frame)) return false
     val tenant = kiffTenant ?: return false
     if (act is bot.tafs.app.kiff.AskAct.ApproveOnce) return approveHeldAsk(ask, act)
     if (act is bot.tafs.app.kiff.AskAct.PlanqueGrant) return approvePlanqueAsk(ask, act)
@@ -6391,7 +6543,7 @@ class AppModel(
       _askError.value = null
       val done = if (_state.value.coachCloudId != null) giveCoachTools(asked = ask)
         else _state.value.coachStart?.let { startCoachTogether(it, asked = ask) } ?: false
-      if (!done) _askError.value = _state.value.coachToolsError ?: Words.Common.notSentUnconfirmed
+      if (!done) _askError.value = _state.value.coachToolsError ?: Words.Common.notSentUnconfirmed else answeredAsk(ask.id)
       loadAsks()
       return done
     }
@@ -6409,7 +6561,18 @@ class AppModel(
           kiff.setupSigner = { signer.signConfirmed(it) }
           try { kiff.answerAsk(path, body, ask.id) } finally { kiff.setupSigner = null; approvalReason = Words.Approval.Prompt.approveOnKiff }
         }
-        else -> cloud.answerAsk(path, body, ask.id, tenant) { built -> signer.signCritical(reason) { built() } }
+        else -> {
+          // The pair as drawn when Approve was pressed: the switch and that draft at that version, under one fingerprint. The
+          // confirm is written from what was drawn, never from tafs cloud's answer; anything else signs the switch alone.
+          val shown = frame as? bot.tafs.app.kiff.AskFrame.Version
+          val pair = shown?.together
+          val drawn = shown?.draft
+          if (act is bot.tafs.app.kiff.AskAct.Switch && pair != null && drawn != null && drawn.id == pair.draft && drawn.version == pair.version) {
+            cloud.answerAskTogether(path, body, ask.id, tenant, drawn.id, drawn.version) { built -> signer.signCritical(reason) { built() } }
+          } else {
+            cloud.answerAsk(path, body, ask.id, tenant) { built -> signer.signCritical(reason) { built() } }
+          }
+        }
       }
     } catch (e: CancellationException) {
       throw e
@@ -6418,8 +6581,14 @@ class AppModel(
       return false
     } catch (e: Exception) {
       _askError.value = Words.Common.didntGoThrough(what = reason, why = ErrorWords.of(e))
+      // Refused by KIFF or tafs cloud: this request has no yes here any more, only Decline.
+      if (e is bot.tafs.app.kiff.KiffError.Server || e is bot.tafs.app.kiff.CloudError) {
+        askRefused.update { it + ask.id }
+        _askFrames.update { it - ask.id }
+      }
       return false
     }
+    answeredAsk(ask.id)
     loadAsks()
     refresh()
     return true
@@ -6442,6 +6611,7 @@ class AppModel(
       Connected.Stopped -> { _askError.value = _state.value.coachNotes[key]; false }
     }
     _state.update { it.copy(coachNotes = it.coachNotes - key) }
+    if (done) answeredAsk(ask.id)
     loadAsks()
     return done
   }
@@ -6457,7 +6627,7 @@ class AppModel(
     _askError.value = null
     val before = _state.value.lastError
     val done = answer(call, Answer.ApproveOnce, ask = ask.id)
-    if (!done) _askError.value = _state.value.lastError?.takeIf { it != before } ?: Words.Common.notSentUnconfirmed
+    if (!done) _askError.value = _state.value.lastError?.takeIf { it != before } ?: Words.Common.notSentUnconfirmed else answeredAsk(ask.id)
     loadAsks()
     return done
   }
@@ -6482,6 +6652,7 @@ class AppModel(
       _askError.value = Words.Common.didntGoThrough(what = reason, why = ErrorWords.of(e))
       return false
     }
+    answeredAsk(ask.id)
     loadAsks()
     return true
   }
@@ -8805,8 +8976,11 @@ class AppModel(
     scope.launch { readThread(COACH_CHAT) }
   }
 
-  /** The drafts an open approval card names that KIFF didn't give yet, read again for once each. */
+  /** The drafts an open approval card names, each followed once: read again while its card waits. */
   private val draftsFollowed = mutableSetOf<String>()
+
+  /** The grants whose KIFF words an open approval card waits on, each followed once: read again while they're missing. */
+  private val profilesFollowed = mutableSetOf<String>()
 
   /** The versions tafs cloud said it made from an improvement, by taf and number, that the taf's Versions were read again for. */
   private val versionsRead = mutableSetOf<String>()
@@ -9145,7 +9319,9 @@ class AppModel(
     val read = attempt { cloud.brief(label) }
     // Another account, or another label chosen meanwhile: that read is the one that shows.
     if (generation != accountGeneration || _state.value.briefLabel != label) return
-    val brief = read?.takeIf { it.drawable }
+    // A held call answered here stays off it while tafs cloud still lists it; once a read leaves it out, it's forgotten.
+    read?.let { r -> briefAnswered.update { ids -> ids.filterTo(mutableSetOf()) { id -> r.decisions.any { it.ref.kind == "hold" && it.ref.id == id } } } }
+    val brief = withoutAnswered(read)?.takeIf { it.drawable }
     // With no brief, nothing stays open over it.
     _state.update { it.copy(brief = brief, briefOpen = if (brief == null) null else it.briefOpen) }
   }
@@ -10275,7 +10451,7 @@ class AppModel(
         val now = clock()
         val rule = taf.card.rules.firstOrNull { it.action == proposed.action }
         val call = HeldCall(tafId = tafId, proposed = proposed, reason = decision.reason, heldAt = now,
-          expiresAt = now.plus(Duration.ofMinutes(10)), nextSteps = rule?.nextSteps ?: emptyList())
+          expiresAt = now.plus(Duration.ofDays(1)), nextSteps = rule?.nextSteps ?: emptyList())
         _state.update { it.copy(held = listOf(call) + it.held) }
         update(taf.copy(state = TafState.waiting, now = Words.Taf.Now.waitingOn(summary = proposed.summary)))
         log(tafId, RecordEntry.Kind.held, Words.Record.held(summary = proposed.summary), decision.reason, proposed)
@@ -10365,6 +10541,7 @@ class AppModel(
     }
     if (approvedWithCard && kiffId != null) {
       // KIFF holds the answer already: the Record says so, and the paused run goes on.
+      answeredOnBrief(kiffId)
       applyAnswer(call, answer, null)
       goOn(call.tafId, kiffId, backAfter)
       refresh()
@@ -10439,6 +10616,8 @@ class AppModel(
         return false
       }
     }
+    // KIFF took it: its card leaves Your brief now, and the brief is read again with the refresh below.
+    if (kiffId != null) answeredOnBrief(kiffId)
     // Gone from the list meanwhile (a read of KIFF while the prompt was up, or KIFF's own news of the answer, landed first): nothing
     // to apply here. A call KIFF took this answer for still goes on, or its run waits for a continue nobody sends.
     if (_state.value.held.none { it.id == call.id }) {
@@ -12002,11 +12181,26 @@ class AppModel(
     }
   }
 
+  /** The trial's Card draft as KIFF has it now, for the Install question to draw; null for a trial with no Card or one not read. */
+  suspend fun trialDraft(tafId: String): bot.tafs.app.kiff.AgentDraft? {
+    val open = _state.value.openTrials[tafId]?.takeIf { !it.cardless } ?: return null
+    if (_state.value.mode != Mode.kiff || kiffTenant == null) return null
+    return try {
+      kiff.tenant = kiffTenant
+      kiff.draft(open.draft)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      null
+    }
+  }
+
   /**
    * Install: one confirmation confirms the trial's Card live in KIFF, then the version goes live and the trial ends, its
-   * chat deleted.
+   * chat deleted. [shownDraft] is the version of the trial's Card that stood on the question: what the confirmation signs. A
+   * Card that changed since is drawn again and nothing is signed (docs/versions.md).
    */
-  suspend fun installTrial(tafId: String): Boolean {
+  suspend fun installTrial(tafId: String, shownDraft: String): Boolean {
     val s = _state.value
     val tenant = kiffTenant
     val taf = s.taf(tafId)
@@ -12043,6 +12237,12 @@ class AppModel(
       } else try {
         val draft = kiff.draft(open.draft)
         if (generation != accountGeneration) return false
+        // What the owner read is what the confirmation signs: changed since, or never shown, it's read again.
+        if (draft.version != shownDraft) {
+          _state.update { it.copy(changedVersionCards = it.changedVersionCards + (tafId to draft)) }
+          trialError(tafId, Words.Version.Trial.changed)
+          return false
+        }
         if (!draft.confirmed) {
           if (!_state.value.sessionHasKey) {
             trialError(tafId, Words.SignIn.againToSignDevice(bot.tafs.app.model.ThisDevice.word))
@@ -13593,6 +13793,9 @@ class AppModel(
   }
 
   companion object {
+    /** How often an open phone looks for a computer's ask by itself, while tafs is in front. */
+    const val ASKS_LOOK_MS = 30_000L
+
     /**
      * The grant planque answered for an ask's [digest], only where this phone worked that same digest out again over the words
      * that came ([Grant.digestMatches]): never one whose words it couldn't check, nor another digest than the ask's. As the iPhone's.
@@ -13739,7 +13942,8 @@ class AppModel(
     fun noAppApprovable(c: SetupComponent, draft: bot.tafs.app.kiff.AgentDraft?): NoAppWords? {
       val words = noAppWords(c) ?: return null
       if (!noAppDraft(draft, c.draft, words.draftVersion)) return null
-      return words.takeIf { it.text != null || !draft?.cards.isNullOrEmpty() }
+      // tafs cloud's text is what it says of a draft with no Card; beside Cards it isn't so, and nobody signs over it.
+      return words.takeIf { if (draft?.cards.isNullOrEmpty()) it.text != null else it.text == null }
     }
 
     /**
@@ -13770,6 +13974,7 @@ class AppModel(
         draft.version.isBlank() || draft.version != words.draftVersion -> "version"
         draft.cards == null -> "cards_not_read"
         draft.cards.isEmpty() -> if (words.text == null) "no_text_no_card" else null
+        words.text != null -> "text_beside_cards"
         draft.lines == null -> "lines_not_read"
         draft.opensUnworded -> "card_words_missing"
         else -> null
@@ -13839,6 +14044,26 @@ class AppModel(
      */
     val CARD_GRANT_READ_DELAYS: List<Long> = List(20) { 3_000L } + List(54) { 10_000L }
 
+    /** How often a card that still waits is read once [CARD_GRANT_READ_DELAYS] are over: every two minutes, as on the iPhone. */
+    const val CARD_WAITING_READ_MS = 120_000L
+
+    /** A waiting card's reads: [CARD_GRANT_READ_DELAYS], then every [CARD_WAITING_READ_MS] for as long as it waits. */
+    fun cardWaitingReads(): Sequence<Long> = CARD_GRANT_READ_DELAYS.asSequence() + generateSequence { CARD_WAITING_READ_MS }
+
+    /** How long a card whose lines changed while it was shown holds its Approve and says so ([draftsChanged]). */
+    const val CARD_CHANGED_HOLD_MS = 3_000L
+
+    /**
+     * Whether an approval card's Approve waits: for KIFF's words, where its connection has a profile; for a re-ask, until its Card is
+     * read; otherwise for the draft the card names, whatever tafs cloud marks it (`signs`), until it's read, and for a moment after
+     * its lines changed under the person's eyes. A yes is given only to lines that stand on the screen.
+     */
+    fun approveWaits(
+      c: SetupComponent, draftRead: Boolean, profiled: Boolean, wordsRead: Boolean,
+      reask: Boolean = false, reaskRead: Boolean = false, changed: Boolean = false,
+    ): Boolean =
+      (profiled && !wordsRead) || (if (reask) !reaskRead else c.draft != null && (!draftRead || changed))
+
     /** How long an open card may wait before it says it couldn't be read, with Try again: the first minute's reads. */
     const val CARD_NOT_READ_MS = 60_000L
 
@@ -13865,6 +14090,20 @@ class AppModel(
         .filter { it.answer == null && it.component.type == "approval" }
         .mapNotNull { it.component.draft?.takeIf { d -> d.isNotEmpty() } }
         .filter { it !in read }
+        .toSet()
+
+    /**
+     * The grants whose KIFF words an unanswered approval card waits on ([AppState.profileWordsFor]): its connection has a profile,
+     * its words aren't read, and no reason was given for that ([AppState.profileWordsErrors], said on the card). Read again while so.
+     */
+    fun profilesCardsWaitOn(s: AppState): Set<String> =
+      s.coachComponents.asSequence()
+        .filter { it.answer == null && it.component.type == "approval" }
+        .mapNotNull { it.component.grant }
+        .filter { id ->
+          s.profileWordsErrors[id] == null &&
+            s.grants.firstOrNull { it.id == id }?.let { g -> g.request.profile != null && s.profileWordsFor(g) == null } == true
+        }
         .toSet()
 
     /** The stops of the run's own: it ends with no words for it. */

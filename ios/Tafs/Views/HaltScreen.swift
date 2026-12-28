@@ -14,27 +14,41 @@ struct HaltScreen: View {
 
     var body: some View {
         let h = model.haltState(tafID)
+        let unread = model.haltUnread(tafID)
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 // Board 4, every taf halted (docs/ios-app.md › Illustrations): Halt all, once it holds.
-                if tafID == nil, h.state == .halted {
+                if tafID == nil, h?.state == .halted {
                     Illustration.allHalted.frame(maxWidth: .infinity)
                 }
                 Panel {
-                    Eyebrow(text: name, color: h.state == .running ? Theme.dim : Theme.no)
-                    Text(Self.headline(h)).scaledFont(26, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
-                    Text(Self.explanation(h, all: tafID == nil))
+                    Eyebrow(text: name, color: (h?.state ?? .running) == .running ? Theme.dim : Theme.no)
+                    if let h {
+                        Text(Self.headline(h)).scaledFont(26, weight: .bold, design: .rounded, relativeTo: .title).foregroundColor(Theme.ink)
+                    }
+                    // Before it's read, and when its latest read failed: never "Running" for want of a read.
+                    if h == nil || unread != nil {
+                        Text(Self.notRead(tafID, unread))
+                            .scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if unread != nil {
+                        Button(Words.Common.tryAgain) { Task { await model.refreshHalt(tafID) } }
+                            .buttonStyle(OutlineButtonStyle())
+                            .accessibilityIdentifier("halt.unread.again")
+                    }
+                    Text(Self.explanation(h ?? .running, all: tafID == nil))
                         .scaledFont(15).foregroundColor(Theme.soft)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // Siri's own tip, so turning it on isn't a question asked in an emergency
                 // (kiff/tafs#236, item 28). Not on the Mac, which has no such tip (docs/mac-app.md).
                 #if !targetEnvironment(macCatalyst)
-                if tafID == nil, h.state == .running {
+                if tafID == nil, h?.state == .running {
                     SiriTipView(intent: HaltAllTafsIntent())
                 }
                 #endif
-                if h.state != .running {
+                if let h, h.state != .running {
                     Panel {
                         Eyebrow(text: Words.Taf.Halt.whoHolds)
                         HoldRow(text: Words.Taf.Halt.noRunStarts, held: h.runtime)
@@ -47,9 +61,10 @@ struct HaltScreen: View {
                     }
                 }
                 // Halt all's sheet, in tafs cloud's words, when it sends one (`GET /v1/halt` `sheet`).
-                if let sheet = h.sheet { HStack { Spacer(); InfoSheetButton(sheet: sheet) } }
-                switch h.state {
-                case .running:
+                if let sheet = h?.sheet { HStack { Spacer(); InfoSheetButton(sheet: sheet) } }
+                switch h?.state {
+                // Halting only takes authority away, so it's offered before the halt is read too.
+                case .running, nil:
                     Button(busy ? Words.Taf.Halt.halting : (tafID == nil ? Words.Halt.allNow : Words.Halt.now)) { halt() }
                         .buttonStyle(OutlineButtonStyle(color: Theme.no))
                         .confirming()
@@ -65,7 +80,7 @@ struct HaltScreen: View {
                         .confirming()
                         .disabled(busy)
                 case .halted:
-                    if !(h.account && tafID != nil) {
+                    if let h, !(h.account && tafID != nil) {
                         Button(busy ? Words.Taf.Halt.resuming : Words.Taf.Halt.resumeWith(biometry: "\(Biometry.name)")) {
                             busy = true
                             Task { await model.resumeHalt(tafID); busy = false }
@@ -92,7 +107,7 @@ struct HaltScreen: View {
         // Read now, then again every 2 seconds while it is halting, for up to 2 minutes.
         .task(id: tafID) {
             await model.refreshHalt(tafID)
-            for _ in 0..<60 where model.haltState(tafID).state == .halting {
+            for _ in 0..<60 where model.haltState(tafID)?.state == .halting {
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
                 await model.refreshHalt(tafID)
             }
@@ -104,11 +119,16 @@ struct HaltScreen: View {
         Task {
             await model.halt(tafID)
             busy = false
-            for _ in 0..<60 where model.haltState(tafID).state == .halting {
+            for _ in 0..<60 where model.haltState(tafID)?.state == .halting {
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
                 await model.refreshHalt(tafID)
             }
         }
+    }
+
+    /// What stands in a halt's place until it's read: that it's being read, or why it couldn't be.
+    static func notRead(_ tafID: UUID?, _ why: String?) -> String {
+        why.map { Words.Common.couldNotReadWhy(what: tafID == nil ? Words.Taf.Halt.titleAll : Words.Taf.Halt.title, why: $0) } ?? Words.Common.loading
     }
 
     static func headline(_ h: TafsCloud.Halt) -> String {
@@ -169,13 +189,14 @@ struct HaltRow: View {
 
     private var row: some View {
         let h = model.haltState(tafID)
+        let runs = (h?.state ?? .running) == .running
         return HStack(spacing: 12) {
-            Image(systemName: h.state == .running ? "hand.raised" : "hand.raised.fill")
+            Image(systemName: runs ? "hand.raised" : "hand.raised.fill")
                 .scaledFont(16, weight: .semibold).foregroundColor(Theme.no)
             VStack(alignment: .leading, spacing: 2) {
                 Text(tafID == nil ? Words.Taf.Halt.titleAll : Words.Taf.Halt.title).scaledFont(15, weight: .semibold).foregroundColor(Theme.ink)
-                Text(h.state == .running ? Words.Halt.rowRunning : HaltScreen.headline(h))
-                    .scaledFont(13).foregroundColor(h.state == .running ? Theme.dim : Theme.no)
+                Text(h.map { runs ? Words.Halt.rowRunning : HaltScreen.headline($0) } ?? HaltScreen.notRead(tafID, model.haltUnread(tafID)))
+                    .scaledFont(13).foregroundColor(runs ? Theme.dim : Theme.no)
             }
             Spacer()
             Image(systemName: "chevron.forward").scaledFont(13, weight: .semibold).foregroundColor(Theme.dim)

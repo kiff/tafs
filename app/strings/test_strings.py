@@ -184,6 +184,31 @@ class SharedWords(unittest.TestCase):
         # Every language and each regional variant as the apps read it: its base's lines with its own on top.
         self.lines = generate.load_lines()
 
+    def test_coachs_own_lines_name_coach(self):
+        # Eight lines said "Setup" where the person reads "Coach", on Windows on 25 December: what asked, changed or
+        # answered in the chat is Coach, by its name, in every language.
+        keys = ["coach.answer.approved_more_below", "coach.answer.declined_again_below", "coach.answer_did_not_reach_setup",
+                "coach.answer_not_reached", "coach.ask_not_this_cards", "coach.setup_changed_request_see_below",
+                "coach.setup_needs", "coach.unknown_answer"]
+        for lang, lines in self.lines.items():
+            for key in keys:
+                if key in lines:
+                    with self.subTest(lang=lang, key=key):
+                        self.assertIn("Coach", lines[key])
+
+    def test_a_signed_out_phone_is_named_once(self):
+        # A phone's own name is "tafs on Android phone" (pair.device_name_of), and the computer's refusal names it:
+        # "You're signed out of tafs on {device}" read "tafs on tafs on Android phone" on Windows on 25 December. So the
+        # line says the name once, as a name, and says "tafs" no more than the name does.
+        for lang, lines in self.lines.items():
+            said = lines.get("approval.phone_signed_out")
+            name = lines.get("pair.device_name_of")
+            if said is None or name is None:
+                continue
+            with self.subTest(lang=lang):
+                own = name.replace("{name}", "Android")
+                self.assertEqual(said.replace("{device}", own).count("tafs"), own.count("tafs"), said)
+
     def test_answer_by_reads_with_a_day_as_well_as_a_time(self):
         # "Answer by" gets the time alone today, and the day with the time on any other day
         # (b-li-answer-by-day). So its words can't be ones that only fit a time: Italian's
@@ -350,6 +375,16 @@ class SharedWords(unittest.TestCase):
     def test_a_shipped_language_has_every_key(self):
         for lang in self.langs["shipped"]:
             self.assertEqual(sorted(set(self.source) - set(self.lines[lang])), [], lang)
+
+    def test_a_language_not_yet_shipped_lacks_only_the_keys_waits_json_names(self):
+        # A language in all and not shipped (Greek) is drawn nowhere yet, so a key written in every shipped language
+        # and not in it passes every other check: waits.json names what it lacks, and only that.
+        with open(os.path.join(HERE, "waits.json"), encoding="utf-8") as f:
+            waits = json.load(f)
+        pending = [lang for lang in self.langs["all"] if lang not in self.langs["shipped"]]
+        self.assertEqual(sorted(k for k in waits if k != "about"), sorted(lang for lang in pending if waits.get(lang)))
+        for lang in pending:
+            self.assertEqual(sorted(set(self.source) - set(self.lines[lang])), sorted(waits.get(lang, [])), lang)
 
     def test_a_call_turns_labels_name_no_taf_in_any_language(self):
         # A call's turns in the chat (docs/voice.md, What is kept): the voice's turn is labelled as the voice's, never with the

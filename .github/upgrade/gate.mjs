@@ -17,8 +17,8 @@ const ASKED = {
 };
 const short = (sha) => sha.slice(0, 12);
 
-/** A run of this workflow itself, on main, started by its schedule or by hand. */
-const ours = (r, flow) => r.workflow_id === flow && r.head_branch === "main" && ["schedule", "workflow_dispatch"].includes(r.event);
+/** A run of this workflow itself, on main, started by hand: nothing else starts one. */
+const ours = (r, flow) => r.workflow_id === flow && r.head_branch === "main" && r.event === "workflow_dispatch";
 const jobGreen = (jobs, name) => jobs.some((j) => j.name === name && j.conclusion === "success");
 
 /** The commit the last write of every account ran at, newest run first. One that failed half way has no green job, so it isn't one. */
@@ -96,7 +96,7 @@ export async function ask(run, { git, github, servers, sourcesAt, now }) {
       if (!/^[0-9a-f]{7,40}$/.test(runs ?? "")) throw new Error(`${name} names no commit`);
       if (!git.holds(runs)) throw new Error(`${name} runs ${short(runs)}, which this checkout doesn't hold`);
       const differs = git.changed(runs, run.sha, files);
-      if (differs.length) miss(4, `${name} runs ${short(runs)}, and its definitions aren't this commit's (${differs.length} files differ)`, { behind: server });
+      if (differs.length) miss(4, `${name} runs ${short(runs)}, and its definitions aren't this commit's (${differs.length} files differ)`);
       else says.push(`${name} runs ${short(runs)}: this commit's definitions.`);
     });
   }
@@ -170,13 +170,11 @@ async function lookOf(run, { git, github, files, miss, says }) {
 
 /**
  * What the run does with its answers: `go` is "five", "every" or "none", and `red` when it ends there as a failure. A dry run
- * writes nothing and is red only when a question had no answer. A day's run that finds production not deployed yet is green.
+ * writes nothing and is red only when a question had no answer.
  */
-export function decide({ dry, every, scheduled }, missing) {
+export function decide({ dry, every }, missing) {
   if (!missing.length) return { go: dry ? "none" : every ? "every" : "five", red: false };
-  if (dry) return { go: "none", red: missing.some((m) => m.unknown) };
-  const deploying = missing.every((m) => m.behind) && missing.some((m) => m.behind === "production");
-  return { go: "none", red: !(scheduled && deploying) };
+  return { go: "none", red: !dry || missing.some((m) => m.unknown) };
 }
 
 /** One missing thing, as the log says it. */

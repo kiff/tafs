@@ -1,0 +1,4 @@
+Novedades:
+• Un mensaje que escribes mientras un taf trabaja se queda en el chat hasta que se lee.
+• Después de una prueba, Instalar muestra la Card que firma tu sí.
+• Una versión que quita algo dice qué se va y qué se queda.

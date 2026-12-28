@@ -1,0 +1,1 @@
+- Android 207 (1.107.0): a message you write while a taf is at work stays in the chat until it's read; after a try, Install shows the Card your yes signs; a version that takes something away says what goes and what stays; a request from your computer shows what its taf is for.

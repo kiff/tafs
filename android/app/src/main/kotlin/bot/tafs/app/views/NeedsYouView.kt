@@ -83,7 +83,83 @@ val NOTHING_SENT get() = Words.NeedsYou.nothingSent
 internal const val HELD_UNREAD = "needs-you-held-unread"
 internal const val HELD_UNREADABLE = "needs-you-held-unreadable"
 
-/** The tag on Needs you's line for asks it couldn't read. */
+/** The tag on the asks drawn above the Needs you tab ([ComputerAsks]). */
+internal const val COMPUTER_ASKS = "computer-asks"
+
+/**
+ * A computer's open asks, made once for the Needs you tab whatever it shows, tafs cloud's brief or Needs you's list, and handed
+ * to that screen as the first thing in its own scroll ([content]'s `first`): an ask runs out in minutes, and the person comes
+ * from their computer's "approve it on your phone" to this tab. Its card is drawn whole, Approve and Decline last, and scrolls
+ * with the screen, so they're always in reach. Then the line that the asks couldn't be read, with Try again (never drawn as
+ * nothing asked), and a yes that didn't go through for an ask gone since. With none of these, `first` is null.
+ */
+@Composable
+fun ComputerAsks(
+  state: AppState,
+  /** A computer's open asks this phone answers (AppModel.asks), each drawn by [askAct]. */
+  asks: List<bot.tafs.app.kiff.Ask>,
+  askAct: (bot.tafs.app.kiff.Ask) -> bot.tafs.app.kiff.AskAct?,
+  /** What each ask shows before it's signed (AppModel.askFrames); none draws it with Decline only. */
+  askFrame: (bot.tafs.app.kiff.Ask) -> bot.tafs.app.kiff.AskFrame?,
+  /** Whether an ask's digest couldn't be worked out here over planque's own words (AppModel.askUnchecked): its card says so. */
+  askUnchecked: (bot.tafs.app.kiff.Ask) -> Boolean = { false },
+  /** Why the last answer to an ask didn't go through, or null. */
+  askError: String? = null,
+  /** Approve (true) or Decline (false), with the fingerprint's words. Null in the sample: nothing is drawn. */
+  onAsk: ((bot.tafs.app.kiff.Ask, Boolean, String) -> Unit)?,
+  /** The last read of the asks failed (AppModel.asksUnread). */
+  asksUnread: Boolean = false,
+  /** Reads the asks again, from the failed read's Try again. */
+  onRetryAsks: (() -> Unit)? = null,
+  content: @Composable (first: (@Composable () -> Unit)?) -> Unit,
+) {
+  val asked = if (onAsk == null) emptyList() else asks
+  val unread = asksUnread && onAsk != null
+  val gone = askError != null && asked.isEmpty() && onAsk != null
+  if (asked.isEmpty() && !unread && !gone) return content(null)
+  content {
+    Column(Modifier.testTag(COMPUTER_ASKS).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+      if (askError != null && asked.isNotEmpty()) Text(askError, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("ask-error"))
+      asked.forEach { ask ->
+        androidx.compose.runtime.key("ask-" + ask.id) {
+          val act = askAct(ask)
+          val frame = askFrame(ask)
+          // A held call's Approve once: the held call as this phone reads it from KIFF, titled by its own summary.
+          val held = (frame as? bot.tafs.app.kiff.AskFrame.Held)?.let { f -> state.heldAskable(f.exception, java.time.Instant.now()) }
+          val title = if (frame == null) null
+            else if (act is bot.tafs.app.kiff.AskAct.ApproveOnce) held?.proposed?.summary?.takeIf { it.isNotBlank() }
+            // A draft that connects an app KIFF's lines don't name is never approved here, whatever else it is: Decline alone,
+            // nothing drawn.
+            else if ((frame as? bot.tafs.app.kiff.AskFrame.Draft)?.draft?.connectsUnworded == true ||
+              (frame as? bot.tafs.app.kiff.AskFrame.NoApp)?.draft?.connectsUnworded == true) null
+            // What the taf is for is signed with its draft: one that can't be shown here is never approved here, a taf with
+            // no app's included.
+            else if (askFrameDraft(frame)?.jobUnshown == true) null
+            // A version is signed with its Card: one whose Card isn't here, can't be drawn whole, or takes away what KIFF's lines
+            // don't say is never approved here, whatever its note says. Decline alone.
+            else if (frame is bot.tafs.app.kiff.AskFrame.Version && !versionAskDrawable(frame)) null
+            // A taf with no app's confirm isn't a new Card: titled as what it sets up.
+            else if (frame is bot.tafs.app.kiff.AskFrame.NoApp) Words.Approval.NoApp.title
+            // A draft is headed by KIFF's own title for it, which names its taf, known to this phone or not.
+            else if (frame is bot.tafs.app.kiff.AskFrame.Draft) draftAskTitle(frame.draft)
+            else act?.let { a -> askTitle(a) { cloudId -> state.tafs.firstOrNull { it.cloudId == cloudId }?.name } }
+          AskPanel(ask, title, if (title == null) null else frame, askError, held = held, state = state, unchecked = askUnchecked(ask),
+            refused = (frame as? bot.tafs.app.kiff.AskFrame.Version)?.refused) { approve, reason -> onAsk?.invoke(ask, approve, reason) }
+        }
+      }
+      // A computer's ask this phone couldn't read is said, with the way to read again: never drawn as nothing asked.
+      if (unread) Column(Modifier.testTag(ASKS_UNREAD), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(Words.NeedsYou.asksUnread, style = scaled(14, color = Theme.amberText))
+        onRetryAsks?.let { OutlineButton(Words.Common.tryAgain, it, Modifier.fillMaxWidth()) }
+      }
+      // A yes that didn't go through, for an ask that has left since (it ran out while the fingerprint was asked): said here,
+      // above the rest, so the person reads why, never a tab that moved on as if it went through.
+      if (gone) Text(askError!!, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(ASK_ERROR_GONE))
+    }
+  }
+}
+
+/** The tag on the line for asks this phone couldn't read. */
 internal const val ASKS_UNREAD = "needs-you-asks-unread"
 
 /** Where a held call is answered in KIFF today, for a call KIFF holds; null for the sample's, which this phone answers. */
@@ -233,23 +309,12 @@ fun NeedsYouView(
   repliesWaiting: List<bot.tafs.app.kiff.ReplyWaiting> = emptyList(),
   /** Opens the taf whose chat the question waits in, where a reply answers it. Null in the sample: no such rows. */
   onReplyWaiting: ((bot.tafs.app.kiff.ReplyWaiting) -> Unit)? = null,
-  /** A computer's open asks this phone answers (AppModel.asks), each drawn by [askAct]. */
-  asks: List<bot.tafs.app.kiff.Ask> = emptyList(),
-  askAct: (bot.tafs.app.kiff.Ask) -> bot.tafs.app.kiff.AskAct? = { null },
-  /** What each ask shows before it's signed (AppModel.askFrames); none draws it with Decline only. */
-  askFrame: (bot.tafs.app.kiff.Ask) -> bot.tafs.app.kiff.AskFrame? = { null },
-  /** Whether an ask's digest couldn't be worked out here over planque's own words (AppModel.askUnchecked): its card says so. */
-  askUnchecked: (bot.tafs.app.kiff.Ask) -> Boolean = { false },
-  /** Why the last answer to an ask didn't go through, or null. */
-  askError: String? = null,
-  /** Approve (true) or Decline (false), with the fingerprint's words. Null in the sample: no such rows. */
-  onAsk: ((bot.tafs.app.kiff.Ask, Boolean, String) -> Unit)? = null,
-  /** The last read of the asks failed (AppModel.asksUnread): said, never drawn as nothing asked. */
-  asksUnread: Boolean = false,
-  /** Reads the asks again, from the failed read's Try again. */
-  onRetryAsks: (() -> Unit)? = null,
+  /**
+   * A computer's open asks ([ComputerAsks]), the first thing in this list's own scroll; while they stand, the list never says
+   * nothing waits.
+   */
+  first: (@Composable () -> Unit)? = null,
 ) {
-  val asked = if (onAsk == null) emptyList() else asks
   val turns = if (onYourTurn == null) emptyList() else state.yourTurns
   val refused = if (onRefusal == null) emptyList() else refusals
   val questions = if (onReplyWaiting == null) emptyList() else repliesWaiting
@@ -290,23 +355,11 @@ fun NeedsYouView(
     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
     verticalArrangement = Arrangement.spacedBy(10.dp),
   ) {
+    // A computer's ask, which runs out in minutes, stands first, above everything, so it's seen while it can still be answered.
+    first?.let { asks -> item(key = "computer-asks") { asks() } }
     item { ScreenTitle(Words.NeedsYou.title) }
     // After a set-aside, where the chat went, in tafs cloud's words: the owner went looking for it in Coach.
     state.setAsideNote?.let { note -> item(key = "cw|done") { Text(note, style = scaled(14, color = Theme.soft)) } }
-    // A computer's ask, which runs out in minutes, stands first: before every older card, so it's seen while it can still be answered.
-    if (askError != null && asked.isNotEmpty()) item { Text(askError, style = scaled(13, color = Theme.no), modifier = Modifier.testTag("ask-error")) }
-    items(asked, key = { "ask-" + it.id }) { ask ->
-      val act = askAct(ask)
-      val frame = askFrame(ask)
-      // A held call's Approve once: the held call as this phone reads it from KIFF, titled by its own summary.
-      val held = (frame as? bot.tafs.app.kiff.AskFrame.Held)?.let { f -> state.heldAskable(f.exception, java.time.Instant.now()) }
-      val title = if (frame == null) null
-        else if (act is bot.tafs.app.kiff.AskAct.ApproveOnce) held?.proposed?.summary?.takeIf { it.isNotBlank() }
-        // A taf with no app's confirm isn't a new Card: titled as what it sets up.
-        else if (frame is bot.tafs.app.kiff.AskFrame.NoApp) Words.Approval.NoApp.title
-        else act?.let { a -> askTitle(a) { cloudId -> state.tafs.firstOrNull { it.cloudId == cloudId }?.name } }
-      AskPanel(ask, title, if (title == null) null else frame, askError, held = held, state = state, unchecked = askUnchecked(ask)) { approve, reason -> onAsk?.invoke(ask, approve, reason) }
-    }
     // Steps a taf handed its owner, oldest first, as tafs cloud lists them: before the held calls, as each is the owner's to do.
     items(state.yourSteps, key = { "ys|" + it.handoff }) { step -> YourStepPanel(step, state) }
     // Coach's chats waiting on this person, in tafs cloud's words: the button opens that chat, where the card is answered.
@@ -328,20 +381,8 @@ fun NeedsYouView(
     if (heldUnread > 0) item(key = "held-unread") {
       Text(Words.NeedsYou.heldUnread(heldUnread), style = scaled(14, color = Theme.amberText), modifier = Modifier.testTag(HELD_UNREAD).padding(bottom = 8.dp))
     }
-    // A computer's ask this phone couldn't read is said, with the way to read again: never drawn as nothing asked.
-    if (asksUnread && onAsk != null) item(key = "asks-unread") {
-      Column(Modifier.testTag(ASKS_UNREAD).padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(Words.NeedsYou.asksUnread, style = scaled(14, color = Theme.amberText))
-        onRetryAsks?.let { OutlineButton(Words.Common.tryAgain, it, Modifier.fillMaxWidth()) }
-      }
-    }
-    // A yes that didn't go through, for an ask that has left the list since (it ran out while the fingerprint was asked): said
-    // here, above the rest, so the person reads why, never a list that moved on as if it went through.
-    if (askError != null && asked.isEmpty() && onAsk != null) item(key = "ask-error-gone") {
-      Text(askError, style = scaled(13, color = Theme.no), modifier = Modifier.testTag(ASK_ERROR_GONE).padding(bottom = 8.dp))
-    }
     // A refusal or a sign-in alone still waits on the owner: tafs cloud counts both, so the screen never says nothing does.
-    if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty() && phoneLines.isEmpty() && (onSignInAgain == null || reconnects.isEmpty()) && signIns.isEmpty() && refused.isEmpty() && questions.isEmpty() && asked.isEmpty() && !(asksUnread && onAsk != null)) {
+    if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty() && phoneLines.isEmpty() && (onSignInAgain == null || reconnects.isEmpty()) && signIns.isEmpty() && refused.isEmpty() && questions.isEmpty() && first == null) {
       // Nothing waiting: the owner's board 6, above the screen's own line.
       item { bot.tafs.app.design.Illustrated(Modifier.padding(bottom = 12.dp)) { bot.tafs.app.design.NeedsYouClearArt(it) } }
       item {
@@ -954,6 +995,8 @@ internal fun AskPanel(
   state: AppState? = null,
   /** Its digest couldn't be worked out here over planque's own words: it says so in place of "can't be approved here". */
   unchecked: Boolean = false,
+  /** tafs cloud's words for why a version can't be made ready, drawn under "can't be approved here". */
+  refused: String? = null,
   answer: (Boolean, String) -> Unit,
 ) {
   val biometry = LocalBiometry.current
@@ -967,8 +1010,8 @@ internal fun AskPanel(
     if (heldFrame) Text(Words.Approval.askedFromDevice(device = askComputer(ask)), style = scaled(14, color = Theme.soft))
     if (title != null) Text(title, style = scaled(15, FontWeight.SemiBold, Theme.ink))
     else Text(Words.Approval.askCantApproveHere, style = scaled(15, FontWeight.SemiBold, Theme.ink))
-    // An ask for a Card says whose it is, by the taf its draft is for, as this phone lists it; nothing when the phone doesn't list it.
-    askTafName(frame, state)?.let { Text(Words.Approval.askForTaf(it), style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(ASK_FOR_TAF + ask.id)) }
+    // tafs cloud's own words for why the version can't be made ready, as it sent them.
+    refused?.takeIf { title == null && it.isNotBlank() }?.let { Text(it, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(ASK_REFUSED + ask.id)) }
     // Its digest couldn't be worked out here over planque's own words: nothing is shown, and nothing approved.
     if (frame == null && unchecked) Text(Words.Approval.digestUnchecked, style = scaled(14, color = Theme.soft), modifier = Modifier.testTag(ASK_UNCHECKED + ask.id))
     // What's signed, drawn as the phone's own screen for that act draws it: never a title alone.
@@ -976,15 +1019,31 @@ internal fun AskPanel(
       is bot.tafs.app.kiff.AskFrame.Lines -> Column(Modifier.testTag(ASK_FRAME + ask.id)) {
         frame.lines.forEach { Text(it, style = scaled(14, FontWeight.SemiBold, Theme.ink)) }
       }
-      is bot.tafs.app.kiff.AskFrame.Draft -> Box(Modifier.testTag(ASK_FRAME + ask.id)) { DraftCardsView(frame.draft) }
+      // What the taf is for heads its lines wherever the ask's own title doesn't say it already: it's signed with them.
+      is bot.tafs.app.kiff.AskFrame.Draft -> Column(Modifier.testTag(ASK_FRAME + ask.id)) {
+        AskJob(frame.draft, title)
+        DraftCardsView(frame.draft, titled = false)
+      }
       // No Card to draw: the phone's own line says what a taf with no app can't do.
       is bot.tafs.app.kiff.AskFrame.NoApp -> Column(Modifier.testTag(ASK_FRAME + ask.id)) {
         // Its Cards in KIFF's own lines when it holds some (a phone line's), else the phone's own line for a taf with no app.
-        if (frame.draft.cards.isNullOrEmpty()) Text(Words.Approval.NoApp.text, style = scaled(14, color = Theme.ink)) else DraftCardsView(frame.draft)
+        if (frame.draft.cards.isNullOrEmpty()) {
+          AskJob(frame.draft, title)
+          Text(Words.Approval.NoApp.text, style = scaled(14, color = Theme.ink))
+        } else {
+          AskJob(frame.draft, title)
+          DraftCardsView(frame.draft, titled = false)
+        }
       }
       is bot.tafs.app.kiff.AskFrame.Version -> Column(Modifier.testTag(ASK_FRAME + ask.id)) {
         frame.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = scaled(14, color = Theme.ink)) }
-        frame.draft?.let { DraftCardsView(it) }
+        if (frame.cardNext) Text(Words.Version.cardComesNext, style = scaled(13, color = Theme.soft), modifier = Modifier.testTag(ASK_CARD_NEXT + ask.id))
+        frame.draft?.let { AskJob(it, title); DraftCardsView(it, titled = false) }
+        // No draft: what the yes leaves as it is, each Card in force in KIFF's own lines.
+        frame.kept?.takeIf { frame.draft == null }?.let { kept ->
+          Text(Words.Version.unchanged, style = scaled(13, FontWeight.SemiBold, Theme.soft), modifier = Modifier.testTag(ASK_KEPT + ask.id))
+          kept.forEach { card -> card.forEach { Text(it, style = scaled(14, color = Theme.ink)) } }
+        }
       }
       is bot.tafs.app.kiff.AskFrame.Held -> if (held != null) Box(Modifier.testTag(ASK_FRAME + ask.id)) { HeldAskFace(held, state) }
       // planque's own words for the request, from this phone's own read: what the fingerprint approves.
@@ -1008,6 +1067,13 @@ internal fun AskPanel(
 
 /** The tag on what an ask shows before it's signed, with the ask's id after it. */
 const val ASK_FRAME = "ask-frame-"
+
+/** The tag on the Cards in force that a version's yes leaves as they are, with the ask's id after it. */
+const val ASK_KEPT = "ask-kept-"
+const val ASK_CARD_NEXT = "ask-card-next-"
+
+/** The tag on tafs cloud's words for why a version can't be made ready, with the ask's id after it. */
+const val ASK_REFUSED = "ask-refused-"
 
 /** The tag on why the last yes to an ask didn't go through, once that ask has left the list. */
 const val ASK_ERROR_GONE = "ask-error-gone"
@@ -1035,12 +1101,56 @@ internal fun askComputer(ask: bot.tafs.app.kiff.Ask): String =
 /** The most of a computer's name an ask draws. */
 internal const val ASK_COMPUTER_MAX = 64
 
-/** The taf a computer's ask for a Card is for: its draft's agent, as this phone lists it; none for any other ask. */
-internal fun askTafName(frame: bot.tafs.app.kiff.AskFrame?, state: AppState?): String? =
-  (frame as? bot.tafs.app.kiff.AskFrame.Draft)?.draft?.agentId?.takeIf { it.isNotBlank() }?.let { agent -> state?.tafs?.firstOrNull { it.id == agent }?.name }
-    ?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }?.takeIf { it.isNotBlank() }
+/** The draft an ask signs, where its frame has one: a new Card, a taf with no app's, or a version's. */
+/**
+ * Whether a computer's ask for a version draws what its yes signs: tafs cloud made it ready, and either its draft is there,
+ * drawable and saying all it takes away, or with no draft every Card in force that the yes leaves as it is is drawn in KIFF's lines.
+ */
+internal fun versionAskDrawable(frame: bot.tafs.app.kiff.AskFrame.Version): Boolean = when {
+  frame.refused != null -> false
+  // The version alone, its Card next: what this yes signs is the version, drawn in its note.
+  frame.cardNext -> frame.draft == null && frame.note != null
+  frame.draft != null -> frame.draft.drawable && !frame.draft.takesAwayUnsaid
+  else -> frame.kept?.let { kept -> kept.isNotEmpty() && kept.none { it.isEmpty() } } == true
+}
 
-internal const val ASK_FOR_TAF = "ask-for-taf-"
+internal fun askFrameDraft(frame: bot.tafs.app.kiff.AskFrame?): bot.tafs.app.kiff.AgentDraft? = when (frame) {
+  is bot.tafs.app.kiff.AskFrame.Draft -> frame.draft
+  is bot.tafs.app.kiff.AskFrame.NoApp -> frame.draft
+  is bot.tafs.app.kiff.AskFrame.Version -> frame.draft
+  else -> null
+}
+
+/** Whether [draft]'s headline is drawn over what an ask shows: it carries what the taf is for, and [title] isn't already it. */
+internal fun drawsJob(draft: bot.tafs.app.kiff.AgentDraft, title: String?): Boolean = askJobLine(draft, title) != null
+
+/**
+ * What a computer's ask draws of what its taf is for, above its lines: the job as KIFF keeps it with the draft, quoted, wherever
+ * the ask's own title doesn't hold it word for word. KIFF's title names the taf, and isn't taken to say its job.
+ */
+internal fun askJobLine(draft: bot.tafs.app.kiff.AgentDraft, title: String?): String? {
+  val job = shownJob(draft) ?: return null
+  return if (title?.contains(job) == true) null else "\u201C$job\u201D"
+}
+
+/** The job KIFF keeps with [draft], as it can be drawn; null where there's none, or it wouldn't read. */
+internal fun shownJob(draft: bot.tafs.app.kiff.AgentDraft): String? =
+  draft.job?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }?.takeIf { bot.tafs.app.kiff.KiffMapping.shows(it) }
+
+
+/** The job line of a computer's ask ([askJobLine]), where there is one. */
+@Composable
+private fun AskJob(draft: bot.tafs.app.kiff.AgentDraft, title: String?) {
+  askJobLine(draft, title)?.let { Text(it, style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag(DRAFT_HEADLINE)) }
+}
+
+/**
+ * A computer's ask for a draft, headed by KIFF's own title for it (`card_title`, in the reader's words, naming its taf), whole and
+ * cleaned as every served line is; the phone's own "A new Card" only where KIFF sends none. Never looked up in this phone's list,
+ * which a taf nobody has approved yet isn't in.
+ */
+internal fun draftAskTitle(draft: bot.tafs.app.kiff.AgentDraft): String =
+  draft.cardTitle?.let { bot.tafs.app.kiff.KiffMapping.visible(it).trim() }?.takeIf { bot.tafs.app.kiff.KiffMapping.shows(it) } ?: Words.Version.newCard
 
 /**
  * A held call as a computer's ask draws it: what Needs you's own card shows of it, from this phone's read of KIFF's record
@@ -1180,8 +1290,16 @@ fun pendingOf(card: bot.tafs.app.model.TafCard): List<String> = listOfNotNull(ca
 private fun remaining(call: HeldCall, now: Instant): String {
   val seconds = Duration.between(now, call.expiresAt).seconds
   if (seconds < 1) return Words.NeedsYou.expired
-  return Words.NeedsYou.left("%d:%02d".format(seconds / 60, seconds % 60))
+  return Words.NeedsYou.left(leftClock(seconds))
 }
+
+/**
+ * A held call's time left as a clock: minutes and seconds under an hour ("9:59"), and hours from an hour up ("23:59:59"), so
+ * a question that waits a day, as a new Card's does, never reads "1439:59". Digits only, so no language has words to add.
+ */
+internal fun leftClock(seconds: Long): String =
+  if (seconds >= 3600) "%d:%02d:%02d".format(seconds / 3600, seconds % 3600 / 60, seconds % 60)
+  else "%d:%02d".format(seconds / 60, seconds % 60)
 
 /** The line where an approval can't be given here: a fingerprint to add, KIFF's view-only session, or the approval key renewed. */
 internal fun viewOnlyLine(viewOnly: Boolean, noApprovalKeyHere: Boolean): String = when {

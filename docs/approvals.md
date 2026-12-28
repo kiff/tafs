@@ -226,6 +226,9 @@ against the phone's key (`ApprovalSigner`). A server never vouches for an owner'
   **Sign in again** alone (no Approve again, which KIFF would refuse), keep Refuse, and ask KIFF
   nothing more until a new sign-in (`approvalViewOnly`). Pairing the phone from the other one is the
   way to approve on it (KIFF's pairing contract §5.8).
+  **What its person approved on their phone, it finishes:** an install the phone said yes to goes on from the computer
+  that asked for it, because KIFF's confirmed draft is the yes and the session only carries it home
+  ([api.md](api.md), `POST …/versions/{n}/live`).
   A view-only session isn't offered **Revoke** either, on any device: where it would be, a taf's
   Card tab says "To revoke this Card, use a device that can approve." (`taf.revoke_needs_approver`).
   Revoking only takes authority away, but a session that can stop every Card shouldn't be one that
@@ -498,6 +501,44 @@ now**. One that couldn't be shown has its line and **OK**.
    "Done within the Card", the same as KIFF's own trail on its receipt (Android:
    `KiffMapping.record`).
 
+A draft's yes is told by KIFF's server too, with every app closed (`POST /v1/kiff-yes`, `approvedstep.ts`). The word is a
+signed step for one account and one draft, and orders nothing: tafs cloud reads back from KIFF what was approved. It's
+answered as taken where nothing waits for it here, as for a taf that's made already. One that couldn't be read, or whose
+Cards aren't in force yet, comes again from KIFF.
+
+**A card that holds its taf whole** (a new taf's approval with `taf` on it) has that word as the one thing that makes its
+taf: from what the card held for that draft at that version, with no turn of Coach's, once. Before anybody can say yes,
+tafs cloud checks that the taf can be made as it's written, and Coach gets every fault of it at once. From the yes on, the
+card reads approved wherever it was given, with nothing to press, until its taf is made and the card shows it. An app that
+reports the yes answers its person alone: it connects nothing and tells Coach nothing, so nobody writes the taf a second
+time. KIFF tells a yes for a day. Where no taf came of it by then, the yes is spent (`YES_TOLD_MS`): Coach asks again with a
+new draft, and a later word of the old one makes nothing.
+
+**One version of a draft belongs to one such card,** since a yes names the draft and not the card. A second card over it that
+would set up something else (another hour, name or instructions) goes back to Coach before anybody can say yes, and the first
+one's yes makes the first one's taf. The same card shown again takes the first one's place, and the yes answers that one.
+
+**Whose yes counts is KIFF's to say.** Whoever may approve on the account can say yes to a card that a colleague asked for.
+The taf is made for the person who asked, and the card says "Approved by a colleague", never that its reader said yes.
+
+**A yes that comes in after the person wrote under the card** has their message as the card's answer, so what came of the yes
+is drawn beneath it in the chat, made or not, and Coach reads it with their next message. Where no taf was made, also because
+the day ended (`lateYeses`), the chat stands in Needs you and the brief until Coach has been told, or it's set aside.
+
+**The apps that such a card names** are connected as the taf's key is claimed (`claimTafDraft` with `connect`): kiff/agents asks
+planque with that key, and planque connects what KIFF says was approved. No taf is made before all of them are connected:
+
+- **One that failed, or that couldn't be read,** is asked for again with KIFF's next word of the same yes, a minute later. Past
+  the first hour (`HANDOVER_FIRST_HOUR_MS`) the next failing try is the last: Coach is told which app it is and that this yes is
+  spent, and asks again with a new draft.
+- **One that isn't as its card said any more, or a yes that connects none,** goes back to Coach at once: only a new approval helps.
+
+A yes that made nothing leaves its name in the list for its Discard, since its key may be claimed by then.
+
+**Nobody is waited for meanwhile.** From the first word of such a yes, KIFF's or the app's own report, the chat leaves Needs
+you and the brief, and the taf's row on Home says that it's being set up, also once its key is claimed. tafs cloud keeps that
+the yes came (`approvedYesKey`: the draft, and its agent once KIFF has named it) for the day KIFF tells it, and no longer.
+
 ## Alerts while tafs is closed
 
 KIFF tells tafs cloud when a call is held, and tafs cloud tells the account's phones
@@ -566,7 +607,9 @@ where `FCM_PROJECT_ID` and `FCM_SECRET_ID` are set (the Firebase project's servi
 key in Secrets Manager); without them an Android phone's registration is refused (503).
 
 **What an alert says.** KIFF's alert carries no request parameters, so the push says only
-"A taf needs you" and the action. On the phone, the notification service extension reads
+"A taf needs you" and what people call the tool, its title as KIFF sends it ("Draft an email waits
+for your answer"), or "A call" when KIFF sends none: never the tool's name in KIFF, and never the
+name its person signed, which can hold an account's. On an iPhone, the notification service extension reads
 the hold from KIFF with the session the app keeps and fills in the taf, the amount and on
 what, and when it lapses, in the account's time zone (`HoldNotification`). Whatever it
 can't read leaves the push as sent. iOS's Show Previews setting applies as usual.
@@ -643,8 +686,14 @@ app's taps on that device (`Haptics.enabled`).
 - tafs cloud halts it in KIFF and kiff/agents together, and every phone that answers
   hears it through a Focus. It reads **Halted** only once kiff/agents, KIFF's gateway and
   planque all hold it, **Halting…** until then.
-- **Resume** is signed with Face ID in KIFF first; tafs cloud resumes kiff/agents only once
-  KIFF says it runs again. What the taf was doing before the halt doesn't come back.
+- **Resume** is signed with Face ID in KIFF. KIFF keeps the halt; kiff/agents holds a copy, so
+  that no run starts, and tafs cloud lifts the copy only by a resume that KIFF took a signature
+  for, later than the halt's last press (`settlehalt.ts`). KIFF's server says so by itself
+  (`POST /v1/kiff-halt`), so a resume holds with no app open; opening the halt settles it too.
+  "Running" with no such resume lifts nothing: a halt pressed while KIFF didn't answer is brought
+  to KIFF by the next person who opens it and may halt, and waits for the signature like any other.
+  An account being deleted stays stopped whatever is resumed. What the taf was doing before the halt
+  doesn't come back.
 - **A message or Run now refused for a halt** answers 409 with `{code: "halted", halted: "account" | "taf",
   words}`: `halted` says what is halted, so the app offers that Resume on the refusal itself, and the words
   name no screen to resume from. When the account's halt can't be read, the words are the taf's and there's
@@ -664,10 +713,30 @@ When something on the account changes, tafs cloud sends every phone of the accou
 (`tellChange` in `runtime/src/cloud/push.ts`), on APNs and FCM alike. It carries only `change` and
 the taf's id (`taf_id`), never words, names or amounts:
 - `taf`: a taf was made, changed (its version, where its results go, its schedule) or removed;
+- `taf` too, for what ended or was added in a chat: a card was answered, approved, declined or put
+  aside, on a phone or a computer, by its button or in words; a line came there that nobody wrote
+  (how a task of Coach's ended, how a payment ended); a question that ran out was pressed;
 - `halted` and `resumed`: a halt, of one taf or the account;
 - `knock`: someone unpaired wrote to a door.
 
 A held call and its answer already arrive this way (`hold_id`, `answered`). The phone reads again
 what the kind names, with its own session, so a person who may not see the taf learns nothing from
-the push. The same change is told at most once every few seconds. While the app is open it also reads
-again when it comes to the front, which covers a push that came late or not at all.
+the push. Coach's own id counts as a taf's here: on Android a `taf` change for it reads Coach's open
+chat again, as a taf's open chat is read; the iPhone and iPad read only the list for it so far. The
+same change is told at most once every few seconds. While the app is open it also reads
+again when it comes to the front, which covers a push that came late or not at all. On Android a chat
+that stands open also looks again by itself each minute while the app is in front, for a phone that
+hears no live update (no push address, or alerts said no).
+
+A chat is one person's, so what ends in it is told to that person's phones alone (`tellOwnChange` in
+`runtime/src/cloud/handler.ts`), and each time: two cards that end in the same second are told twice.
+The `taf_id` is the taf whose chat it is, which is Coach's own id for a card in Coach's chat. The app
+reads that chat again and draws what stands. It is said once the card's end or the line is kept, so
+that read has it. A question that ran out stands in the list of everybody who may see the taf, so all
+of the account's phones hear of it. A card that runs out by itself sends nothing: it carries its own
+end, and the app takes its buttons away then.
+
+Coach isn't in Home's list, so on iPhone and iPad a `taf` or `taf_chat` naming Coach's own id reads
+Coach's chat again where it has been read, and the dial of each change card waiting there: a card
+answered on another device loses its buttons at once. The brief is asked with `can=ran_out`, as
+Home is, so its last line counts the questions that ran out.

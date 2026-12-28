@@ -1,4 +1,0 @@
-New:
-• A taf’s Activity shows its record in sections, and loads more as you scroll.
-• A card Coach sends again in a chat can be answered.
-• Once you resume your tafs, none stays shown as halted.

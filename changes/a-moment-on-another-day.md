@@ -1,0 +1,1 @@
+- A moment that may be days old can be said with its day: `halt.explain.halted_since_day` ("Since {date} at {time}. Resuming starts only new work.") and `people.last_ran_day` ("Last ran on {date} at {time}"), in every language, beside the lines for today, which take an hour alone. Each app uses the one for today and the new one for any other day, with its next pin.

@@ -27,6 +27,7 @@
   "people.group_uses": "{group} dùng {taf}: {people}.",
   "people.groups": "Nhóm",
   "people.last_ran": "Chạy lần cuối lúc {time}",
+  "people.last_ran_day": "Chạy lần cuối lúc {time} ngày {date}",
   "people.make_manager": "Đặt làm quản lý",
   "people.make_member": "Đặt làm thành viên",
   "people.make_role_manager": "Đặt {who} làm quản lý của {group}",

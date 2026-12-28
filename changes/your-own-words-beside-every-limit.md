@@ -1,0 +1,1 @@
+- **Your own words can stand beside every limit you gave,** in figures too. When you say "never more than €410 a day", the approval can show that beside what happens past it, so you see at once where the two don't say the same. ([docs/coach.md](../docs/coach.md))

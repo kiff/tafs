@@ -80,7 +80,7 @@
   "door.do_it.title": "ບອກ {taf} ວ່າຄວນເຮັດຫຍັງ",
   "door.do_it.title_your_taf": "ບອກ taf ຂອງທ່ານວ່າຄວນເຮັດຫຍັງ",
   "door.do_it_button": "ເຮັດເລີຍ",
-  "door.door_dial": "ແປ້ນໝຸນປະຕູ",
+  "door.door_dial": "ປະຕູ",
   "door.door_removed": "ປະຕູນີ້ຖືກເອົາອອກແລ້ວ.",
   "door.doors_turn_pick_press_open": "ປະຕູ · ໝຸນເພື່ອເລືອກ, ກົດເພື່ອເປີດ",
   "door.footer": "ທຸກຄົນຂຽນຫາປະຕູໄດ້. ມີແຕ່ຄົນທີ່ທ່ານຈັບຄູ່ທີ່ມອບວຽກໃຫ້ {taf} ໄດ້, ແລະ Card ຂອງມັນຕັດສິນສ່ວນທີ່ເຫຼືອ.",

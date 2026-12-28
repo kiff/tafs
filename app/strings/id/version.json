@@ -3,6 +3,7 @@
   "version.brings_new_card": "membawa Card baru",
   "version.cant_any_more": "Taf Anda tidak dapat melakukan ini lagi.",
   "version.cant_go_live": "Versi {n} tidak dapat diaktifkan sekarang. {why}",
+  "version.card_comes_next": "Card versi ini menyusul, dengan apa yang diizinkannya, untuk persetujuan tersendiri.",
   "version.card_not_read": "Card versi ini tidak dapat dibaca. {why}",
   "version.card_note.issues": "Selama peralihan, taf Anda tidak berjalan. Mengonfirmasi sekali menerbitkan Card ini di KIFF, lalu versi ini aktif.",
   "version.card_note.issues_biometry": "Selama peralihan, taf Anda tidak berjalan. Mengonfirmasi dengan {biometry} sekali menerbitkan Card ini di KIFF, lalu versi ini aktif.",

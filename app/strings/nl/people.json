@@ -28,6 +28,7 @@
   "people.group_uses": "{group} gebruikt {taf}: {people}.",
   "people.groups": "Groepen",
   "people.last_ran": "Laatst gedraaid: {time}",
+  "people.last_ran_day": "Laatst gedraaid op {date} om {time}",
   "people.make_manager": "Manager maken",
   "people.make_member": "Lid maken",
   "people.make_role_manager": "{who} manager van {group} maken",

@@ -1,0 +1,61 @@
+# Every setting tafs cloud's two functions have, and whether the two servers, the one people use and the one tries are made
+# on, have it alike: a try is worth what the two have in common. infra/settings.sh says which ones aren't as this file has
+# them, by name.
+#   same  set to the same value on both, or set on neither
+#   each  set on both, each to its own, or set on neither
+#   own   one may have it without the other, and the third column says why
+AGENTS_ALERTS_URL	each	its own kiff/agents
+AGENTS_HANDS_URL	each	its own kiff/agents
+AGENTS_REGION	same
+AGENTS_SECRETS_PREFIX	own	where its kiff/agents reads a taf's key; production goes by the code's own
+AGENTS_URL	each	its own kiff/agents
+APNS_KEY_ID	own	the test server sends no phone an alert
+APNS_MAC_TOPIC	own	the test server sends no phone an alert
+APNS_SECRET_ID	own	the test server sends no phone an alert
+APNS_TEAM_ID	own	the test server sends no phone an alert
+APNS_TOPIC	own	the test server sends no phone an alert
+DATA_REGION	same
+DOORS_EMAIL_DOMAIN	own	the test server has no address for mail and forms, so no try there reaches a taf by one
+DOORS_OWN_MAIL_DOMAINS	own	the addresses our own mail leaves from
+DOORS_PUBLIC_URL	own	the test server has no address for mail and forms, so no try there reaches a taf by one
+DOORS_SECRETS_PREFIX	own	its own secrets, by where they're kept
+DOORS_SECRET_ID	own	only where there's no one secret
+DOORS_WHATSAPP_REGION	same
+FCM_PROJECT_ID	own	the test server sends no phone an alert
+FCM_SECRET_ID	own	the test server sends no phone an alert
+FRONT_DOOR_SECRET_ID	own	the test server has no front door
+FRONT_DOOR_SECRET_REGION	own	the test server has no front door
+KIFF_ACCOUNTS_PREFIX	own	where its kiff/agents reads an account's secret; production goes by the code's own
+KIFF_API_URL	same
+NAMES_TABLE	each	its own table
+NODE_OPTIONS	same
+PLANQUE_URL	own	its own planque; production goes by the code's own
+SEALED_CLAIM_SECRET_ID	each	its own secrets, by where they're kept
+SEALED_CLAIM_SECRET_REGION	same
+TAFS_CHAT_HANDLING	same
+TAFS_CHAT_HANDLING_TENANTS	own	accounts, by name
+TAFS_CHAT_STATE_LINES	same
+TAFS_CHAT_STATE_LINES_TENANTS	own	accounts, by name
+TAFS_DOOR_STEER	same
+TAFS_DOOR_STEER_TENANTS	own	accounts, by name
+TAFS_FRONT_DOOR_ONLY	own	the test server has no front door
+TAFS_PHONE_LIVE	own	accounts, by name
+TAFS_PHONE_ONE_APPROVAL	own	accounts, by name
+TAFS_PHONE_TENANTS	own	accounts, by name
+TAFS_PUBLIC_URL	each	its own address
+TAFS_SECRET_ID	own	its own secrets, by where they're kept
+TAFS_SECRET_REGION	own	its own secrets, by where they're kept
+TAFS_TEST_TENANTS	own	accounts, by name
+TAFS_VOICE	own	its calls go through one relay, which speaks to the server people use
+TAFS_VOICE_KINDS	own	its calls go through one relay, which speaks to the server people use
+TAFS_VOICE_MIN_BUILDS	own	its calls go through one relay, which speaks to the server people use
+TAFS_VOICE_RELAY_AUDIENCE	own	its calls go through one relay, which speaks to the server people use
+TAFS_VOICE_RELAY_ISSUERS	own	its calls go through one relay, which speaks to the server people use
+TAFS_VOICE_RELAY_KEYS_URL	own	its calls go through one relay, which speaks to the server people use
+TAFS_VOICE_RELAY_OBJECT_ID	own	its calls go through one relay, which speaks to the server people use
+TAFS_VOICE_RELAY_URL	own	its calls go through one relay, which speaks to the server people use
+TAFS_VOICE_REVIEW	own	accounts, by name
+TAFS_VOICE_TENANTS	own	accounts, by name
+TAFS_VOICE_TURNS	own	its calls go through one relay, which speaks to the server people use
+TAFS_VOICE_TURN_BUILDS	own	its calls go through one relay, which speaks to the server people use
+TAFS_WELCOME_VIDEO_URL	own	the video is on the site, and the test server names nothing of production's

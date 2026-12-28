@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ConnectError, isQonto, listApps, QONTO_NOT_OFFERED, startApp } from "../src/cloud/connect.js";
-import { qontoLine } from "../src/cloud/connections.js";
+import { bankLine } from "../src/cloud/connections.js";
 import { CONNECTS_TODAY, connectsFor, connectsToday } from "../src/cloud/recipes.js";
 
 /*
@@ -75,7 +75,11 @@ describe("Qonto, offered to no account", () => {
   });
 
   it("tells Coach it isn't available, nor a bank's data in its place", () => {
-    expect(qontoLine()).toEqual(["- Qonto: not available on tafs: never propose it or a sign-in to it, nor a bank's transactions or statement in its place."]);
-    expect(qontoLine().join(" ")).not.toContain("exports a statement");
+    const line = bankLine().join(" ");
+    expect(line).toContain("(Qonto, Wise): tafs connects to none, so never propose one, a sign-in to it, or its transactions or a statement in its place.");
+    expect(line).not.toContain("exports a statement");
+    // Asked for one, it says what's so (24 Dec: "another bank that tafs supports", and that a statement can't be read).
+    expect(line).toContain("say plainly that tafs connects to none of them, never that it takes another.");
+    expect(line).toContain("A file they put in the chat themselves is read as any other: never say it can't be.");
   });
 });

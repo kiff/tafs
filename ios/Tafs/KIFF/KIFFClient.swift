@@ -1567,6 +1567,49 @@ final class KIFFClient {
         let _: Empty = try await send("POST", "/v1/me/mandates/\(escaped(cardID))/revoke", body: [String: String]())
     }
 
+    /// Every Card in force that `agent` holds, from KIFF's own list (`GET /v1/me/mandates`, held by `subject` or among
+    /// `subjects`), each as its lines in KIFF's own words, read beside the account's other Cards as a call is decided. In force is
+    /// KIFF's word for it (`active`), never this app's: a Card past its end or revoked isn't there, and one of the agent's that
+    /// doesn't say makes the whole read one that can't be trusted (`CardsUnread`). One KIFF gives no lines for is there with
+    /// none, so nothing stands in for it. As Android's `cardLinesInForce`.
+    func cardLinesInForce(agent: String) async throws -> [[String]] {
+        let list: CardsInForce = try await send("GET", "/v1/me/mandates")
+        let theirs = list.mandates.filter { $0.holders.contains(agent) }
+        guard !theirs.contains(where: { $0.active == nil }) else { throw CardsUnread() }
+        return theirs.filter { $0.active == true }.map { card in
+            card.lines.map(KIFFMapping.shownText).filter { !$0.isEmpty }
+        }
+    }
+
+    /// A Card of the agent's whose being in force KIFF didn't say (`active`): nothing of the list is drawn as staying.
+    struct CardsUnread: Error {}
+
+    /// KIFF's list of Cards, as `cardLinesInForce` reads it: each read on its own, one that isn't an object left out.
+    private struct CardsInForce: Decodable {
+        let mandates: [Card]
+        struct Card: Decodable {
+            let holders: [String]
+            let lines: [String]
+            /// KIFF's own word that it's in force now (`mandateView`'s `active`); nil where it didn't say.
+            let active: Bool?
+            enum CodingKeys: String, CodingKey { case subject, subjects, lines, active }
+            init(from decoder: Decoder) throws {
+                let c = try decoder.container(keyedBy: CodingKeys.self)
+                let one = (try? c.decodeIfPresent(String.self, forKey: .subject)) ?? nil
+                let many = (try? c.decodeIfPresent([String].self, forKey: .subjects)) ?? nil
+                holders = [one].compactMap { $0 } + (many ?? [])
+                lines = ((try? c.decodeIfPresent([String].self, forKey: .lines)) ?? nil) ?? []
+                active = (try? c.decodeIfPresent(Bool.self, forKey: .active)) ?? nil
+            }
+        }
+        enum CodingKeys: String, CodingKey { case mandates }
+        struct One: Decodable { let card: Card?; init(from decoder: Decoder) throws { card = try? Card(from: decoder) } }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            mandates = try c.decode([One].self, forKey: .mandates).compactMap(\.card)
+        }
+    }
+
     // MARK: Drafts
 
     /// A new agent and its Cards, submitted as one draft. Submitted
@@ -1610,8 +1653,11 @@ final class KIFFClient {
         var kiffCardTitle: String? = nil
         /// What its one approval also connects, as KIFF serves it (`connections`): read for whether there's any, never drawn.
         var connects: [JSONValue]? = nil
+        /// The taf's job as its person said it (`job`, design/the-job-on-the-card.md): part of what's signed, and drawn only
+        /// inside KIFF's own title, quoted under KIFF's label, never by this app.
+        var job: String? = nil
         enum CodingKeys: String, CodingKey {
-            case id, status, version, reason, cards, label, retires
+            case id, status, version, reason, cards, label, retires, job
             case agentID = "agent_id", claimSecret = "claim_secret", cardIDs = "card_ids", noTools = "no_tools", fromHold = "from_hold"
             case mayDo = "category_lines", kiffCardTitle = "card_title", connects = "connections"
         }
@@ -1621,12 +1667,32 @@ final class KIFFClient {
         /// still reads. Groups come in the order the approval draws them (design/card-lines-apple-mockup).
         struct MayDoLines: Decodable, Equatable {
             enum Group: String, CaseIterable { case goesAhead = "goes_ahead", asksFirst = "asks_first", handsToYou = "hands_to_you", cant }
-            struct Line: Equatable { let group: Group; let category: String; let words: String }
+            /// One term of a line that buys, as KIFF sends it beside the line (kiff/cloud#1028): its kind, its words, and whether it
+            /// goes under Details. The line is always the join of exactly these words.
+            struct Term: Equatable { let kind: String; let words: String; var folded = false }
+            /// A line, and what KIFF says of it: `folded` puts it under Details on the same card (the owner's shorter card,
+            /// design/card-before-the-yes); `terms` lets a line that buys be drawn term by term.
+            struct Line: Equatable { let group: Group; let category: String; let words: String; var folded = false; var terms: [Term] = [] }
+            /// A term as KIFF sends it, before it's read (`terms(_:joinedAs:)`).
+            struct RawTermShape: Decodable { let kind: String?; let words: String?; let folded: Bool? }
             var lines: [Line] = []
 
             init(_ lines: [Line]) { self.lines = lines }
             init(from decoder: Decoder) throws {
-                struct Raw: Decodable { let group: String?; let category: String?; let words: String? }
+                struct Raw: Decodable {
+                    let group: String?; let category: String?; let words: String?; let folded: Bool?
+                    let terms: [RawTermShape]?
+                    enum CodingKeys: String, CodingKey { case group, category, words, folded, terms }
+                    init(from decoder: Decoder) throws {
+                        let c = try decoder.container(keyedBy: CodingKeys.self)
+                        group = try c.decodeIfPresent(String.self, forKey: .group)
+                        category = try c.decodeIfPresent(String.self, forKey: .category)
+                        words = try c.decodeIfPresent(String.self, forKey: .words)
+                        // Anything but true keeps a line on top; terms of another shape are no terms, and the line is drawn whole.
+                        folded = (try? c.decodeIfPresent(Bool.self, forKey: .folded)) ?? nil
+                        terms = (try? c.decodeIfPresent([RawTermShape].self, forKey: .terms)) ?? nil
+                    }
+                }
                 struct Lenient: Decodable {
                     let raw: Raw?
                     init(from decoder: Decoder) throws { raw = try? Raw(from: decoder) }
@@ -1636,10 +1702,25 @@ final class KIFFClient {
                     guard let raw = item.raw, let group = raw.group.flatMap(Group.init(rawValue:)),
                           let category = raw.category?.trimmingCharacters(in: .whitespaces), !KIFFMapping.showsNothing(category),
                           let words = raw.words?.trimmingCharacters(in: .whitespacesAndNewlines), !KIFFMapping.showsNothing(words) else { return nil }
-                    return Line(group: group, category: category, words: words)
+                    return Line(group: group, category: category, words: words, folded: raw.folded == true,
+                                terms: Self.terms(raw.terms, joinedAs: words))
                 }
                 // One line that doesn't read and none are kept: never a list with a permission missing.
                 lines = read.contains { $0 == nil } ? [] : read.compactMap { $0 }
+            }
+
+            /// A line's terms, only where every one reads and their words joined with " · " are exactly the line's: else none, and
+            /// the line is drawn whole, so a term is never drawn that the signed line doesn't say.
+            static func terms(_ raw: [RawTermShape]?, joinedAs line: String) -> [Term] {
+                guard let raw, !raw.isEmpty else { return [] }
+                let read: [Term?] = raw.map { t in
+                    guard let kind = t.kind?.trimmingCharacters(in: .whitespaces), !kind.isEmpty,
+                          let words = t.words, !KIFFMapping.showsNothing(words) else { return nil }
+                    return Term(kind: kind, words: words, folded: t.folded == true)
+                }
+                guard !read.contains(where: { $0 == nil }) else { return [] }
+                let terms = read.compactMap { $0 }
+                return terms.map(\.words).joined(separator: " · ") == line ? terms : []
             }
 
             /// The groups that have a line, in the approval's order, each with its lines as served.
@@ -1648,6 +1729,43 @@ final class KIFFClient {
                 return ls.isEmpty ? nil : (g, ls)
             } }
             var isEmpty: Bool { lines.isEmpty }
+
+            /// A row the card draws on top: a line's words, or one term of a line that buys.
+            struct Row: Equatable { let words: String; let category: String }
+            /// The categories whose name says more than their line does, as Linux has them; "unclear" and "closed" only repeat
+            /// their line, and an id KIFF adds later has no name.
+            static let namedCategories = ["read", "search", "change", "send", "identity", "data_out", "money"]
+            /// The one kind of term that may go under Details: how it buys (design/card-before-the-yes, B7). A figure, a total, a
+            /// way to pay, the shops, the address, whom the order names and what asks stay on top whatever their mark, so a fault
+            /// that folds a sum away never reaches the screen; a kind KIFF adds later stays on top too.
+            static let foldableTerms: Set<String> = ["fills_in"]
+
+            /// What the card draws before the yes (the owner's shorter card, design/card-before-the-yes): on top, by group, each
+            /// line that isn't folded, a line that buys term by term with its folded terms left out; under Details, on the same
+            /// card and word for word, every folded line and term, then the names of the categories drawn on top, once each and
+            /// none of what it can't do. Were every line folded, none is; a line whose every term is folded is drawn whole.
+            func layout() -> (top: [(Group, [Row])], folded: [String], categories: [String]) {
+                let fold = lines.contains { !$0.folded }
+                var folded: [String] = [], categories: [String] = []
+                let top: [(Group, [Row])] = Group.allCases.compactMap { g in
+                    var rows: [Row] = []
+                    for l in lines where l.group == g {
+                        if fold && l.folded { folded.append(l.words); continue }
+                        let folds = { (t: Term) in t.folded && Self.foldableTerms.contains(t.kind) }
+                        let terms = l.terms.contains { !folds($0) } ? l.terms : []
+                        if terms.isEmpty {
+                            rows.append(Row(words: l.words, category: l.category))
+                        } else {
+                            for t in terms {
+                                if folds(t) { folded.append(t.words) } else { rows.append(Row(words: t.words, category: l.category)) }
+                            }
+                        }
+                        if g != .cant, Self.namedCategories.contains(l.category), !categories.contains(l.category) { categories.append(l.category) }
+                    }
+                    return rows.isEmpty ? nil : (g, rows)
+                }
+                return (top, folded, categories)
+            }
         }
         struct Retired: Decodable, Equatable {
             let id: String
@@ -1682,6 +1800,48 @@ final class KIFFClient {
             let name = (label ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             // "Stripe refunds' Card", not "Stripe refunds's" (kiff/tafs#138, item 54).
             return name.isEmpty ? Words.Card.theTafsCard : Words.Coach.cardOf(owner: name)
+        }
+
+        /// KIFF's own title where it draws (`card_title`), which carries the job quoted: nil where KIFF sent none, or none that
+        /// shows.
+        var kiffTitleShown: String? {
+            kiffCardTitle.map(KIFFMapping.visible).flatMap { KIFFMapping.showsNothing($0) ? nil : $0 }
+        }
+
+        /// The job's own words as they draw, quoted: nil where there's no job, or none that shows.
+        private var jobShown: String? {
+            job.map { KIFFMapping.visible($0).trimmingCharacters(in: .whitespacesAndNewlines) }
+                .flatMap { $0.isEmpty || KIFFMapping.showsNothing($0) ? nil : "\u{201C}\($0)\u{201D}" }
+        }
+
+        /// What heads a card with Approve, never in capitals: KIFF's own title, which quotes the job; where it doesn't read, the
+        /// job alone, quoted (as Android); before KIFF served either, the Card by its name.
+        var shownTitle: String { titleWithJob ?? jobShown ?? kiffTitleShown ?? cardTitle }
+
+        /// Whether what heads this draft names no taf: KIFF sent no title that shows, it carries no job that draws, and it has no
+        /// label, so it reads "The taf's Card". A yes under it is a yes to nobody its person can tell: no Approve (the rule on every
+        /// phone, as the last screen before Face ID).
+        var namesNoTaf: Bool { titleWithJob == nil && jobShown == nil && kiffTitleShown == nil && (label ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+        /// KIFF's title where it draws and holds the job's own words, or where there's no job: a title that leaves a signed job
+        /// out heads nothing over it (as Windows).
+        private var titleWithJob: String? {
+            guard let title = kiffTitleShown else { return nil }
+            guard let job = job?.trimmingCharacters(in: .whitespacesAndNewlines), !job.isEmpty else { return title }
+            return title.contains(job) ? title : nil
+        }
+
+        /// The heading that carries the job, for a screen that heads the draft its own way ("Its Card", "A new Card", a taf with
+        /// no app): nil where there's no job, or none that draws (`jobUnshown` says so then).
+        var jobHeading: String? {
+            guard let job = job?.trimmingCharacters(in: .whitespacesAndNewlines), !job.isEmpty else { return nil }
+            return titleWithJob ?? jobShown
+        }
+
+        /// A job is signed with this draft and neither KIFF's title nor the job itself can be put before its person: no Approve,
+        /// since nobody signs words they couldn't read (design/the-job-on-the-card.md).
+        var jobUnshown: Bool {
+            !(job ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && titleWithJob == nil && jobShown == nil
         }
     }
 

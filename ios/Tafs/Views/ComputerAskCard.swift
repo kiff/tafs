@@ -30,7 +30,9 @@ struct ComputerAskCard: View {
                         // approval card draws them: what Face ID approves here is what it approves there.
                         MayDoLinesView(lines: mayDo).accessibilityIdentifier("ask.frame." + ask.id)
                     } else if Self.noApp(draft) {
-                        // No app and no Card: what's approved is said in words, as the phone's own no-app card says it.
+                        // No app and no Card: what's approved is said in words, as the phone's own no-app card says it, under
+                        // the job where one is signed with it.
+                        DraftJobLine(draft: draft)
                         Text(Words.Approval.NoApp.text).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("ask.frame." + ask.id)
                     } else {
@@ -41,9 +43,35 @@ struct ComputerAskCard: View {
                     Text(call.reason).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
                 case .version(let note, let draft):
                     if let note, !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        Text(note).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                        Text(KIFFMapping.visibleLines(note)).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                     }
-                    if let draft { lines(draft.lines) }
+                    if let draft {
+                        // The job, where this version signs one, above what it allows.
+                        DraftJobLine(draft: draft)
+                        lines(draft.lines)
+                    }
+                case .versionCardNext(let note):
+                    // Signed alone: none of its Card's lines above this yes, which doesn't sign them.
+                    if let note, !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        Text(KIFFMapping.visibleLines(note)).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text(Words.Version.cardComesNext).scaledFont(13).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("ask.card-next." + ask.id)
+                case .versionKept(let note, let kept):
+                    if let note, !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        Text(KIFFMapping.visibleLines(note)).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    }
+                    // What the yes leaves as it is: every Card in force KIFF holds for the taf, in KIFF's own lines.
+                    Text(Words.Version.unchanged).scaledFont(13, weight: .semibold).foregroundColor(Theme.soft)
+                        .accessibilityIdentifier("ask.kept." + ask.id)
+                    ForEach(Array(kept.enumerated()), id: \.offset) { _, card in lines(card) }
+                case .versionRefused(let note, let words):
+                    if let note, !note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        Text(KIFFMapping.visibleLines(note)).scaledFont(14).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    }
+                    // tafs cloud's own words for why this version can't be made ready, as it sent them.
+                    Text(words).scaledFont(14).foregroundColor(Theme.soft).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("ask.refused." + ask.id)
                 case .lines(let shown):
                     lines(shown)
                 case .grant(let grant):
@@ -127,13 +155,16 @@ struct ComputerAskCard: View {
     /// many of KIFF's `connection` lines as it has connections, each naming its app: fewer, no Approve, since a yes that connects
     /// an app is given only on a card that names it (the one rule on both phones).
     static func heading(_ frame: AppModel.AskFrame, act: AskAct?, model: AppModel) -> String? {
+        // A job signed with the draft that can't be drawn: no Approve, whatever the frame (`DraftJobLine` says why).
+        // What the model never sends has no heading either (`AppModel.askSignable`): a job that can't be drawn, a card that names
+        // no taf, a version tafs cloud can't make ready.
+        if !AppModel.askSignable(frame) { return nil }
         if case .draft(let draft) = frame {
             // Whatever card it is, a no-app one included: each connection named, or no Approve.
             if !connectionsNamed(draft) { return nil }
             if noApp(draft) { return Words.Approval.NoApp.title }
-            if let kiff = draft.kiffCardTitle.map(KIFFMapping.visible), !KIFFMapping.showsNothing(kiff) { return kiff }
-            // Before KIFF served its own, or where it draws nothing: the Card by the name the draft was submitted with.
-            return draft.cardTitle
+            // KIFF's own title, or before KIFF served its own, or where it draws nothing: the Card by the name it was submitted with.
+            return draft.shownTitle
         }
         return act.flatMap(title(model: model))
     }

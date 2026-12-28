@@ -3,6 +3,7 @@
   "version.brings_new_card": "يأتي بـ Card جديدة",
   "version.cant_any_more": "لم يعد الـ taf لديك يستطيع فعل هذا.",
   "version.cant_go_live": "لا يمكن تفعيل النسخة {n} الآن. {why}",
+  "version.card_comes_next": "تأتي Card هذه النسخة بعد ذلك، بما تسمح به، لموافقة مستقلة.",
   "version.card_not_read": "تعذّرت قراءة Card هذه النسخة. {why}",
   "version.card_note.issues": "أثناء التبديل لا يعمل الـ taf لديك. التأكيد مرة واحدة يصدر هذه الـ Cards في KIFF، ثم تصبح هذه النسخة فعّالة.",
   "version.card_note.issues_biometry": "أثناء التبديل لا يعمل الـ taf لديك. التأكيد بـ {biometry} مرة واحدة يصدر هذه الـ Cards في KIFF، ثم تصبح هذه النسخة فعّالة.",

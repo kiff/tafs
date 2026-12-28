@@ -41,12 +41,26 @@ struct SetupShape: Equatable {
 
     var isEmpty: Bool { name == nil && steps.isEmpty && tools.isEmpty && card == nil }
 
+    /// The name heading "Taking shape": the taf the chat made last, until a card for another comes after it; from that card on,
+    /// KIFF's name for that one (its draft's label), and the one made before again after a no to it, or once it's drawn again.
+    /// Before any taf is made, none. As Windows' v1.2.55: a second taf begun in the same chat stood under the first one's name.
+    static func name(shown: [SetupComponent], thread: SetupThread, drafts: [String: KIFFClient.AgentDraft],
+                     states: [String: AppModel.CardState]) -> String? {
+        guard let made = shown.lastIndex(where: { $0.type == .result && $0.taf != nil }) else { return nil }
+        let next = shown[(made + 1)...].last { c in
+            c.type == .approval && c.draft != nil && states[c.id] != .declined && !thread.replaced(c.id)
+        }
+        let named = next.flatMap { c in c.draft.flatMap { drafts[$0]?.label }?.trimmingCharacters(in: .whitespacesAndNewlines) }
+        if let named, !named.isEmpty { return named }
+        return shown[made].taf?.name
+    }
+
     /// `waiting` is the card waiting for the owner; `states` each card's state, by id, as
     /// `AppModel.setupCardState` says.
     init(thread: SetupThread, grants: [PlanqueClient.Grant], drafts: [String: KIFFClient.AgentDraft],
          waiting: String?, states: [String: AppModel.CardState]) {
         let shown = thread.components.map(\.component)
-        name = shown.last { $0.type == .result && $0.taf != nil }?.taf?.name
+        name = Self.name(shown: shown, thread: thread, drafts: drafts, states: states)
 
         // The plan, as Setup keeps it. Its step at work waits for the owner when a card does.
         if let plan = thread.plan?.component {
@@ -65,9 +79,11 @@ struct SetupShape: Equatable {
                 }
             }
         } else {
-            // No plan shown: what Setup asked of the owner, and where each stands.
-            steps = thread.asks.map { ask in
+            // No plan shown: what Setup asked of the owner, and where each stands. A card Coach drew again is history, not a
+            // step: the newer one is the step, and one that had its yes before it stays, done.
+            steps = thread.asks.compactMap { ask -> Step? in
                 let c = ask.component
+                if thread.replaced(c.id), states[c.id] != .done { return nil }
                 let vendor = grants.first { $0.id == c.grant }?.vendor ?? c.service
                 let label: String
                 switch c.type {

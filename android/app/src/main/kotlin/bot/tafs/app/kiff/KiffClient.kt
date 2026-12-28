@@ -11,6 +11,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.jsonObject
@@ -658,6 +659,8 @@ class KiffClient(
    */
   private fun worded(draft: AgentDraft): AgentDraft {
     if (!draft.signed && draft.opensUnworded) throw bot.tafs.app.model.OwnWords(Words.Approval.cardWordsMissing)
+    // A version that takes something away and doesn't say so: nothing here says what goes, so it needs a newer app, or another device.
+    if (!draft.signed && draft.takesAwayUnsaid) throw bot.tafs.app.model.OwnWords(Words.Coach.cardOtherDevice)
     return draft
   }
 
@@ -880,6 +883,26 @@ class KiffClient(
 
   /** KIFF's usage read: the plan, its period, the store, who bills it, and requests. */
   suspend fun usage(): Usage = call("GET", "/v1/me/usage")
+
+  /**
+   * Every Card in force that [agent] holds, from KIFF's own list (`GET /v1/me/mandates`, by `subject` or `subjects`), each as its
+   * lines in KIFF's own words, read beside the account's other Cards as a call is decided. A revoked Card isn't there; one KIFF
+   * gives no lines for is there with none, so nothing stands in for it.
+   */
+  suspend fun cardLinesInForce(agent: String): List<List<String>> {
+    val cards = call<JsonObject>("GET", "/v1/me/mandates")["mandates"] as? kotlinx.serialization.json.JsonArray
+      ?: throw IllegalStateException("/v1/me/mandates has no mandates list")
+    fun text(e: kotlinx.serialization.json.JsonElement?) = (e as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull
+    return cards.mapNotNull { c ->
+      val o = c as? JsonObject ?: return@mapNotNull null
+      // In force by KIFF's own word, which counts its dates as well as a revocation: a Card that ended last week, or one that
+      // says nothing of it, isn't drawn as what stays.
+      if ((o["active"] as? kotlinx.serialization.json.JsonPrimitive)?.booleanOrNull != true) return@mapNotNull null
+      val holders = listOfNotNull(text(o["subject"])) + (o["subjects"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { text(it) }.orEmpty()
+      if (agent !in holders) return@mapNotNull null
+      KiffMapping.shownLines((o["lines"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { text(it)?.takeIf(String::isNotBlank) })
+    }
+  }
 
   /**
    * What KIFF sells this account on Google Play, in display order, in KIFF's words ([Offering]); no price is in it. [country] is

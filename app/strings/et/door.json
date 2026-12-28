@@ -87,7 +87,7 @@
   "door.do_it.title": "Ütle tafile {taf}, mida teha",
   "door.do_it.title_your_taf": "Ütle oma tafile, mida teha",
   "door.do_it_button": "Tee ära",
-  "door.door_dial": "Uste valikuketas",
+  "door.door_dial": "Uksed",
   "door.door_removed": "See uks eemaldati.",
   "door.doors_turn_pick_press_open": "Uksed · keera valimiseks, vajuta avamiseks",
   "door.footer": "Uksele võib kirjutada igaüks. Tafile {taf} saavad tööd anda ainult inimesed, kelle sa seod, ja ülejäänu otsustab selle Card.",

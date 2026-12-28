@@ -21,6 +21,8 @@ CÓ GÌ MỚI TRONG 1.3.9
 • Yêu cầu phê duyệt từ máy tính hiển thị đầy đủ trên thiết bị này: một kết nối hoặc một taf, bằng ngôn ngữ đã dùng khi yêu cầu. Nếu yêu cầu đã hết hạn, hoặc lời đồng ý đến quá muộn, điều đó được ghi rõ và không có gì được phê duyệt.
 • Việc đăng nhập bắt đầu ở một nơi: màn hình chào mừng, sau khi đồng ý với các điều khoản.
 • Ảnh trong cuộc trò chuyện hiển thị thành hình. Chạm một lần để mở lớn, phóng to, lưu vào Ảnh hoặc chia sẻ.
+• Bạn có thể từ chối một thay đổi mà Coach đề xuất cho taf: thẻ của nó có nút “Từ chối”, và sau khi bạn nhấn, phiên bản đó hiện là đã từ chối.
+• “Bản tóm tắt của bạn” giữ nguyên như khi bạn đang đọc: khi còn mở, không có gì mới thay chỗ nó, và nếu làm mới không thành công, những gì đang hiện vẫn được giữ.
 
 CÓ GÌ MỚI TRONG 1.3.8
 • Cuộc trò chuyện của mỗi taf cũng có ô nhập riêng: những gì bạn đã gõ và đính kèm vẫn chờ ở đó khi bạn mở cuộc trò chuyện khác, và vẫn còn khi bạn quay lại.

@@ -78,10 +78,50 @@ final class BriefTests: XCTestCase {
         await model.useSession("kiff_dev_x")
         XCTAssertNotNil(model.brief, "read with the sign-in's refresh")
         XCTAssertTrue(StubProtocol.sent.contains { $0.url?.path == "/v1/brief" })
+        // This app lists the questions that ran out in Needs you, so the brief is asked as Home is, and counts them in its last line.
+        XCTAssertTrue(StubProtocol.sent.contains { $0.url?.path == "/v1/brief" && $0.url?.query?.hasPrefix("can=ran_out") == true },
+                      "the brief asks with can=ran_out")
+        // A read that fails keeps it; an answer that there's none (404) drops it.
+        StubProtocol.responses["GET /v1/brief"] = (500, #"{"error":"down"}"#)
+        await model.refresh()
+        XCTAssertNotNil(model.brief, "a failed read says nothing of the brief")
         StubProtocol.responses["GET /v1/brief"] = (404, #"{"error":"not found"}"#)
         await model.refresh()
         XCTAssertNil(model.brief, "and dropped when tafs cloud stops serving it")
         XCTAssertEqual(model.needsYouTabTitle, Words.NeedsYou.title)
+    }
+
+    /// Narrowed to a label that has nothing left in it, the whole brief is read and shown, as Windows' does: never Needs you in
+    /// its place, and the label is let go.
+    func testALabelThatRunsEmptyShowsTheWholeBrief() async {
+        let model = await kiffModel()
+        StubProtocol.responses["GET /v1/brief"] = (200, Self.liveBrief)
+        StubProtocol.responses["GET /v1/brief?can=ran_out&label=refunds"] = (200, #"{"decisions":[]}"#)
+        StubProtocol.sent = []
+        await model.filterBrief("refunds")
+        XCTAssertNotNil(model.brief, "the whole brief, not Needs you")
+        XCTAssertNil(model.briefLabel, "the label let go")
+        XCTAssertEqual(StubProtocol.sent.filter { $0.url?.path == "/v1/brief" }.compactMap { $0.url?.query },
+                       ["can=ran_out&label=refunds", "can=ran_out"], "the label's read, then the whole one")
+        // A read that fails says nothing about the label or the brief: what was shown stays.
+        StubProtocol.responses["GET /v1/brief?can=ran_out&label=refunds"] = (500, #"{"error":"down"}"#)
+        await model.filterBrief("refunds")
+        XCTAssertEqual(model.briefLabel, "refunds")
+        XCTAssertNotNil(model.brief, "one dropped read takes no page away")
+        // The label's read answers empty and the whole one fails: the label stays, and so does the brief.
+        StubProtocol.responses["GET /v1/brief?can=ran_out&label=refunds"] = (200, #"{"decisions":[]}"#)
+        StubProtocol.responses["GET /v1/brief"] = (500, #"{"error":"down"}"#)
+        await model.filterBrief("refunds")
+        XCTAssertEqual(model.briefLabel, "refunds")
+        XCTAssertNotNil(model.brief)
+    }
+
+    /// Needs you open when a first brief comes in stays, as if opened from the brief, until the screen is left (Windows'
+    /// `BriefPlace`); with no brief, Needs you is the page anyway.
+    func testAPageSomebodyReadsIsntSwappedForTheBrief() {
+        XCTAssertTrue(BriefView.needsYouStays(wasNeedsYou: true, hasBriefNow: true), "a first brief while Needs you is read")
+        XCTAssertFalse(BriefView.needsYouStays(wasNeedsYou: false, hasBriefNow: true), "the brief that was open stays the brief")
+        XCTAssertFalse(BriefView.needsYouStays(wasNeedsYou: true, hasBriefNow: false), "no brief: Needs you as the page, no flag needed")
     }
 
     func testNoRouteYetMeansNoBriefAndNeedsYouAsToday() async {
@@ -169,6 +209,12 @@ final class BriefTests: XCTestCase {
         XCTAssertEqual(AppModel.needsYouBeyondBrief(items: ["hold:ce_1", "step:h1"], others: 0, brief: brief), 0, "the brief shows it all")
         XCTAssertEqual(AppModel.needsYouBeyondBrief(items: ["hold:ce_1"], others: 2, brief: brief), 2, "what the brief can't carry counts")
         XCTAssertEqual(AppModel.needsYouBeyondBrief(items: ["step:ce_1"], others: 0, brief: brief), 1, "matched by kind too")
+        // With tafs cloud's count, the line is that count less what the brief shows of it: 25 waiting, two of them in the brief,
+        // says 23, though the app itself lists only three kinds of them.
+        XCTAssertEqual(AppModel.needsYouBeyondBrief(total: 25, items: ["hold:ce_1", "step:h1", "hold:ce_9"], others: 0, brief: brief), 23,
+                       "tafs cloud's count, less what the brief shows")
+        XCTAssertEqual(AppModel.needsYouBeyondBrief(total: 2, items: ["hold:ce_1", "step:h1"], others: 0, brief: brief), 0, "the brief shows it all")
+        XCTAssertEqual(AppModel.needsYouBeyondBrief(total: 0, items: ["hold:ce_1", "step:h1"], others: 0, brief: brief), 0, "never under nothing")
     }
 
     func testLaterMovesItOnlyOnceTafsCloudHas() async throws {
@@ -232,10 +278,10 @@ final class BriefTests: XCTestCase {
         {"at":"2026-11-14T08:00:00+01:00","next_at":"2026-11-14T18:00:00+01:00",
          "decisions":[{"id":"d1","question":"Pay 3 supplier bills due Friday, €1,240?",
                        "answers":[{"words":"Pay the 3","answer":"approve","recommended":true},{"words":"Not now","answer":"reject","decline":true}],
-                       "why":"All three match their orders.","meanwhile":"these three wait.","deadline":"by Fri 12:00","urgent":false,
+                       "why":"All three match their orders.","meanwhile":"these three wait.","deadline":"2026-11-14T12:00:00Z","deadline_words":"by Fri 12:00","urgent":false,
                        "later":{"words":"Later"},"ref":{"kind":"hold","id":"h1","taf":"t1"}},
                       {"id":"d2","question":"Pay Mercier €2,100 before 12:00?","answers":[{"words":"Pay €2,100","answer":"approve","recommended":true}],
-                       "why":"It matches order 0388.","meanwhile":"held.","urgent":true,"cant_wait":"This can't wait: it expires at 12:00.","ref":{"kind":"hold","id":"h2","taf":"t1"}},
+                       "why":"It matches order 0388.","meanwhile":"held.","deadline":"2026-11-14T11:00:00Z","urgent":true,"cant_wait":"This can't wait: it expires at 12:00.","ref":{"kind":"hold","id":"h2","taf":"t1"}},
                       {"id":"d3","question":"","answers":[]}, 7],
          "more":{"count":2,"words":"2 more decisions"},
          "done":[{"mission":"Money","cases":[{"name":"Brio Bikes, invoice 0139","words":"paid Thursday · closed","state":"closed"},{"words":"x","state":"waiting","next_check":"Friday"}],"value":"€3,400 due back","log":"m1"},{"cases":[]}],
@@ -250,10 +296,12 @@ final class BriefTests: XCTestCase {
         XCTAssertEqual(d1.recommended?.words, "Pay the 3")
         XCTAssertEqual(d1.answers.last?.decline, true)
         XCTAssertEqual(d1.later, "Later")
+        XCTAssertEqual(d1.deadline, "by Fri 12:00", "tafs cloud's words for it, never the time it is")
         XCTAssertEqual(d1.ref, .init(kind: "hold", id: "h1", taf: "t1"))
         let d2 = b.decisions[1]
         XCTAssertTrue(d2.urgent)
         XCTAssertNil(d2.later, "it can't be put off")
+        XCTAssertNil(d2.deadline, "a time with no words for it draws no deadline line, never the raw time")
         XCTAssertEqual(d2.cantWait, "This can't wait: it expires at 12:00.")
         XCTAssertEqual(b.more?.words, "2 more decisions")
         XCTAssertEqual(b.done.count, 1, "a group with no cases: left out")
