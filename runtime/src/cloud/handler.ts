@@ -601,7 +601,7 @@ export interface Taf {
    */
   writesForFrom?: "account";
   /**
-   * Its owner's language (docs/languages.md), settled when it's made: the one its chat was told in, else Coach's word for it,
+   * Its owner's language (docs/languages.md), settled when it's made: Coach's word for it, else the one its chat was told in,
    * else the account's. No Upgrade and no other device changes it; a new version may, as anything else of the taf.
    */
   ownerLang?: Lang;
@@ -10087,12 +10087,12 @@ function saidLang(v: unknown): Lang | undefined {
 }
 
 /**
- * The language a new taf is set up in: the one its person's own words told in that chat, and Coach's word for it where they
- * told none, or where Coach's is that language as a country or a script writes it.
+ * The language a new taf is set up in: Coach's word for it, which heard the person ask for one ("write me the list in
+ * English", in a Spanish chat), and the one their own words told in that chat where Coach named none that tafs has.
  */
 async function toldIn(tenant: string, session: string, said: string | undefined, deps: Deps): Promise<string | undefined> {
-  const kept = (await deps.coach?.get(chatLangKey(tenant, session)).catch(() => undefined) as { lang?: unknown } | undefined)?.lang;
-  return typeof said === "string" && toldCodeOf(said) === kept ? said : saidLang(kept) ?? said;
+  if (saidLang(said)) return said;
+  return saidLang((await deps.coach?.get(chatLangKey(tenant, session)).catch(() => undefined) as { lang?: unknown } | undefined)?.lang);
 }
 
 /**

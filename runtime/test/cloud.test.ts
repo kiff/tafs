@@ -18374,7 +18374,9 @@ describe("KIFF's word that a person approved a draft", () => {
 
       // 28 Dec: a taf set up in English gave its evening's list in French, once a French computer had opened Coach.
       it.each([
-        ["its chat's, whatever Coach and the account say", "en", "fr", "en"],
+        ["the one its person asked for, in a chat in another", "es", "en", "en"],
+        ["its chat's, where Coach named none", "en", undefined, "en"],
+        ["its chat's, where tafs hasn't the one Coach named", "en", "xx", "en"],
         ["Coach's, where it's its chat's language as a country writes it", "pt", "pt-BR", "pt-BR"],
         ["Coach's, where its chat told none", undefined, "es", "es"],
         ["Coach's, where tafs hasn't its chat's", "tl", "es", "es"],

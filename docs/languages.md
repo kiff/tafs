@@ -66,8 +66,8 @@ the terms below, so a word on a button is the word in a notification, an email a
 - **With no request** (an email, an alert for a scheduled run, Coach's line once a task ends), a server
   uses the person's last language, kept from their signed-in requests. English until one is seen.
 - **A taf's own language** (`ownerLang`, what it writes for its owner on a run nobody wrote to: a schedule, a door,
-  a tap) is settled once, when it's made: the language its person's own words told in the chat it's made in (`toldIn`), else
-  the one Coach names on its result (`owner_lang`), else the account's. It's the taf's alone, and never changes the
+  a tap) is settled once, when it's made: the one Coach names on its result (`owner_lang`), which is the one its person asked for or
+  is answered in, else the one their own words told in that chat (`toldIn`), else the account's. It's the taf's alone, and never changes the
   account's setting. The account's is one slot, written by whichever device last opened Coach, so no Upgrade writes it into a
   taf: a French computer turned an English taf's evening list French. A new version may bring another, as its person asked.
   It's on the taf's record and in its instructions, English too, since a taf that reads French mail has nothing else that
