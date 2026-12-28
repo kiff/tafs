@@ -110,7 +110,7 @@ test("the next move's Start is offered only to somebody who may use Coach, and o
     assert.deepEqual(problems, []);
     await ctx.close();
     // Somebody who may: Start opens a new Coach chat with the move in the box, theirs to change or send.
-    fake.state.access = { ...access, setup: { use: true } };
+    fake.state.access = { agents: { ...access?.agents, setup: { use: true, oversee: false, manage: false } } };
     ({ ctx, p, problems } = await signIn());
     try {
       await p.click("#side-needsYou");

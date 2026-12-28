@@ -227,6 +227,17 @@ test("Setup's connected apps read with this browser's planque proof, drawn as th
     assert.equal(await p.locator("#setup-ring .ring-centre").count(), 1);
     assert.equal(await p.locator("#setup-ring .ring-line").count(), 1);
     assert.match(await p.textContent("#setup-workflow summary"), /Workflow/);
+    // Opened, it stays open when the page is drawn again, here by going to Chat and back, until the person closes it.
+    await p.click("#setup-workflow summary");
+    await p.click("#tab-chat");
+    await p.click("#tab-setup");
+    await p.waitForSelector("#setup-workflow");
+    assert.equal(await p.$eval("#setup-workflow", (d) => d.open), true);
+    await p.click("#setup-workflow summary");
+    await p.click("#tab-chat");
+    await p.click("#tab-setup");
+    await p.waitForSelector("#setup-workflow");
+    assert.equal(await p.$eval("#setup-workflow", (d) => d.open), false);
     // The setup read carried a proof, and tafs cloud answered with the connections it reads with it.
     assert.deepEqual(fake.state.sent.filter((s) => s.route === "setup-proof").map((s) => s.proved), [true]);
     assert.deepEqual(problems, []);

@@ -454,6 +454,9 @@ function resultsGoTo({ w, setup, on }) {
  * wide, green while it's running; then its workflow, its title and summary, opening to its steps. When tafs cloud couldn't
  * read them, its words and Try again.
  */
+/** The tafs whose workflow the person opened on this page. */
+const workflowsOpen = new Set();
+
 function connectedRing({ w, taf, view, on }) {
   const head = h("p", { class: "eyebrow" }, w("connect.connected_tools"));
   if (view.connectionsError) {
@@ -498,7 +501,9 @@ function connectedRing({ w, taf, view, on }) {
   requestAnimationFrame(place);
   new ResizeObserver(place).observe(ring);
   const wf = view.workflow;
-  const workflow = h("details", { class: "workflow", id: "setup-workflow" },
+  // Opened, it stays open while the page is drawn again (its 30-second read), until the person closes it: by the taf.
+  const workflow = h("details", { class: "workflow", id: "setup-workflow", open: workflowsOpen.has(taf?.id),
+    ontoggle: (e) => { if (e.currentTarget.open) workflowsOpen.add(taf?.id); else workflowsOpen.delete(taf?.id); } },
     h("summary", {}, h("span", { class: "wf-title" }, wf.title || w("taf.workflow.title")), wf.summary ? h("span", { class: "soft wf-summary" }, wf.summary) : null),
     // Each step with its number, green on the step that's running, as the iPad's.
     h("ol", { class: "wf-steps" }, wf.steps.map((s, i) => h("li", { class: s.running ? "running" : "" },

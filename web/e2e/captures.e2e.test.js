@@ -72,7 +72,7 @@ let browser, fake;
 before(async () => {
   fake = await serve(0);
   // The iPad's sample is its account's owner, who may use Coach: so is this one, or Your brief's next move has no Start.
-  fake.state.access = { ...fake.state.access, setup: { use: true } };
+  fake.state.access = { agents: { ...fake.state.access?.agents, setup: { use: true, oversee: false, manage: false } } };
   fake.state.homeNeeds = { tafs: sampleTafs(), needs_you: { count: 3, words: "3 need you." } };
   fake.state.holds = sampleHolds();
   // Connect apps as the iPad's capture shows it: tafs cloud's own sample answer (Gmail and Zendesk connected and used by
