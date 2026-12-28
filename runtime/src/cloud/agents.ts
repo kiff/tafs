@@ -114,6 +114,8 @@ export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 export interface AgentDefinition {
   tenant?: string;
   id?: string;
+  /** Which of the agent's versions this is, as kiff/agents says it: none where its versions aren't kept yet. */
+  version?: number;
   instructions: string;
   /**
    * A line saying an AI agent wrote it, put by kiff/agents at the top of each call of `in`'s tools,

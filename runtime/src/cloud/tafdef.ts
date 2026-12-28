@@ -15,7 +15,7 @@ import { TAF_WORDING } from "./taf-wording.js";
 
 /**
  * A taf's model: Sonnet 5.5, the owner's choice of 5 Nov 2026 after measuring it beside Opus 5.5
- * (the same work at about half the cost). Coach runs on it too since 21 Nov (setupdef's SETUP_MODEL).
+ * (the same work at about half the cost). Coach has a model of its own (setupdef's SETUP_MODEL).
  */
 export const MODEL = "claude-sonnet-5-5";
 /**
@@ -103,10 +103,9 @@ export const CALL_INSTRUCTIONS = `How you make a call under your Card:
   says so.
 - When a call that moves money doesn't name the customer it's for (a coupon,
   a credit note), put who it's for in a field the customer doesn't see, when
-  the call has one, such as metadata: {customer: "Lumen Design Co",
-  subscription: "sub_123", reason: "cancel request"}. The owner sees it when
-  the call waits for them. A name or description the customer sees stays fit
-  for the customer: what it is ("One free month"), never an internal id or why.
+  the call has one, such as metadata: the customer and the reason. The owner
+  sees it when the call waits for them. A name or description the customer
+  sees stays fit for the customer: what it is ("One free month"), never an internal id or why.
   When the call has no such field, say who it's for in your message.
 - A held call isn't done: it "waits for your approval", never "submitted",
   "sent" or "done", until KIFF says it ran. Name a date or a day only when you
@@ -260,10 +259,10 @@ export function ownerNotesIn(text: string): string | undefined {
 /**
  * A short digest of a definition as kiff/agents stores it (kiff/tafs#69): equal
  * for equal definitions, so a taf is rewritten only when its definition
- * changed. The fields kiff/agents adds (tenant, id) are left out.
+ * changed. The fields kiff/agents adds (tenant, id, version) are left out.
  */
 export function digest(def: AgentDefinition): string {
-  const { tenant: _tenant, id: _id, ...rest } = def;
+  const { tenant: _tenant, id: _id, version: _version, ...rest } = def;
   return createHash("sha256").update(JSON.stringify(sorted(rest))).digest("hex").slice(0, 32);
 }
 

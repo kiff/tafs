@@ -5,22 +5,24 @@
  */
 import { type AgentDefinition, AgentsError, refused } from "./agents.js";
 import { definitionOf, SETUP_JOB } from "./definition-of.js";
-import type { Deps } from "./handler.js";
+import type { Deps, Taf } from "./handler.js";
 import { type Lang, LANGUAGES } from "./languages.js";
 import { errorKind } from "./logsafe.js";
 import { digest, ownerNotesIn } from "./tafdef.js";
 
 /**
  * What an upgrade did with one taf (kiff/tafs#69): its definition was current,
- * written (or, in a dry run, would be), left as it is since it's switching versions, or the upgrade failed for it, with why.
+ * written (or, in a dry run, would be), left as it is since it's switching versions, put back to the one before (or would be), or it failed, with why.
  */
 export interface UpgradeOutcome {
   tenant: string;
   taf: string;
   job: string;
-  outcome: "current" | "written" | "would write" | "switching" | "failed";
+  outcome: "current" | "written" | "would write" | "switching" | "back" | "would go back" | "failed";
   /** Why it failed, by kind only (`upgradeFailure`): the full message goes to the function's own log. */
   error?: string;
+  /** Its Coach had been put back to the one before, and this Upgrade ended that. */
+  hadGoneBack?: true;
 }
 
 /** Where a pass stopped: the last taf it did. The next pass does those behind it. */
@@ -88,25 +90,39 @@ export function upgradeTenants(upgrade: { tenants?: unknown }): string[] | undef
  * (their list from a repository secret), which never reach any other account.
  * An empty list upgrades nothing, never every account.
  *
+ * With `back`, the named accounts' Coaches go to the one they had before (`goBack`), and nothing else is touched. It
+ * holds until an Upgrade that covers the account.
+ *
  * One call of the function can't hold any number of tafs, so this is one pass: in the order of their ids, from behind
  * `after`, until `enough` says that the time is up. It always does one taf, so passes come to an end; the last names no `next`.
  */
-export async function upgradePass(deps: Deps, opts: { dryRun: boolean; tenants?: readonly string[]; after?: UpgradeMark; enough?: () => boolean }, stores: SkillStores): Promise<UpgradePass> {
+export async function upgradePass(deps: Deps, opts: { dryRun: boolean; tenants?: readonly string[]; back?: boolean; after?: UpgradeMark; enough?: () => boolean }, stores: SkillStores): Promise<UpgradePass> {
   const out: UpgradeOutcome[] = [];
   const only = opts.tenants ? new Set(opts.tenants) : undefined;
+  if (opts.back && !only) throw new Error(BACK_NAMES);
   if (only && only.size === 0) return { upgraded: out };
   const { after } = opts;
   for (const tenant of [...await deps.tafs.tenants()].sort()) {
     if (only && !only.has(tenant)) continue;
     if (after && tenant < after.tenant) continue;
     for (const taf of [...await deps.tafs.list(tenant)].sort((a, b) => (a.id < b.id ? -1 : 1))) {
-      if (taf.removing) continue;
+      if (taf.removing || (opts.back && taf.job !== SETUP_JOB)) continue;
       if (after && tenant === after.tenant && taf.id <= after.taf) continue;
       const last = out.at(-1);
       if (last && opts.enough?.()) return { upgraded: out, next: { tenant: last.tenant, taf: last.taf } };
       const one: UpgradeOutcome = { tenant, taf: taf.id, job: taf.job, outcome: "current" };
       try {
+        if (opts.back) {
+          one.outcome = await goBack(tenant, taf, deps, opts.dryRun);
+          out.push(one);
+          continue;
+        }
         let record = taf;
+        if (record.wentBack) {
+          const { wentBack: _was, ...rest } = record;
+          record = rest;
+          one.hadGoneBack = true;
+        }
         let stored: AgentDefinition | undefined;
         if (taf.job !== SETUP_JOB && taf.budgetCents === undefined) {
           stored = await deps.agents.getAgent(tenant, taf.id);
@@ -150,8 +166,10 @@ export async function upgradePass(deps: Deps, opts: { dryRun: boolean; tenants?:
         if (record.definition !== wanted) {
           one.outcome = opts.dryRun ? "would write" : "written";
           if (!opts.dryRun) {
-            if (record.job === SETUP_JOB) await stores.coach(tenant, deps);
-            else await stores.taf(tenant, want.skills ?? [], deps);
+            if (record.job === SETUP_JOB) {
+              await stores.coach(tenant, deps);
+              await keepTheOneBefore(tenant, taf.id, deps);
+            } else await stores.taf(tenant, want.skills ?? [], deps);
             await deps.agents.putAgent(tenant, taf.id, want);
             record = { ...record, definition: wanted };
           }
@@ -172,8 +190,60 @@ export async function upgradePass(deps: Deps, opts: { dryRun: boolean; tenants?:
   return { upgraded: out };
 }
 
-/** What the upgrade workflow asks for. `tenants` names the accounts to write; without it, every account. `after` is the last pass's `next`. */
+/**
+ * A Coach from before its versions were kept has none, and a write would leave nothing to go back to. So what it is now is
+ * stored first: as its version 1, and as the next one, which nothing else asks for. From then on each write adds its own.
+ */
+async function keepTheOneBefore(tenant: string, id: string, deps: Deps): Promise<void> {
+  const now = await deps.agents.getAgent(tenant, id);
+  if (!now || now.version) return;
+  await deps.agents.createVersion(tenant, id, { definition: now, note: "As it was", by: "upgrade" }).catch((err: unknown) => {
+    // One that kiff/agents wouldn't take today, such as one naming a page that's gone, is nothing to go back to, and no reason to stay on it.
+    if (!(err instanceof AgentsError && err.status === 400)) throw err;
+    console.error(`upgrade: ${tenant} ${id}: the one before isn't kept:`, errorKind(err));
+  });
+}
+
+/**
+ * Puts an account's Coach back to the last one it had that wasn't this one, as a new version: a write, so a run that waits
+ * for its person goes on and is answered under it, where a switch of versions would wait for that run to end.
+ *
+ * The record goes first. It names the version left, so a second try after a failure knows whether the write came through,
+ * and one asked for again never puts the account forward.
+ */
+async function goBack(tenant: string, taf: Taf, deps: Deps, dryRun: boolean): Promise<UpgradeOutcome["outcome"]> {
+  const { versions } = await deps.agents.versions(tenant, taf.id);
+  const live = versions.find((v) => v.live);
+  if (live && taf.wentBack && live.digest !== taf.wentBack) return "current";
+  const before = live && versions.filter((v) => v.n < live.n && v.digest !== live.digest).at(-1);
+  if (!live || !before) throw new UpgradeError("it has no version before this one");
+  if (dryRun) return "would go back";
+  const { version: _n, ...definition } = (await deps.agents.getVersion(tenant, taf.id, before.n)).definition;
+  await deps.tafs.put(tenant, { ...taf, definition: digest(definition), wentBack: live.digest });
+  await deps.agents.putAgent(tenant, taf.id, definition);
+  return "back";
+}
+
+const BACK_NAMES = "go_back names the accounts to put back: a list of one or more ids";
+
+/**
+ * What the upgrade workflow asks for. `tenants` names the accounts to write; without it, every account. `after` is the last
+ * pass's `next`.
+ */
 export interface UpgradeAsked { dry_run?: boolean; tenants?: unknown; after?: unknown }
+
+/**
+ * Which of the two an event asks for: `upgrade`, or `go_back` for the way back of the accounts it names. The way back is a
+ * request of its own and no field of an upgrade: a server from before it answers it with nothing, where it would have read
+ * past a field and written those accounts forward.
+ */
+export function upgradeAskedBy(event: unknown): { asked: UpgradeAsked; back: boolean } | undefined {
+  if (typeof event !== "object" || event === null || "requestContext" in event) return undefined;
+  const { upgrade, go_back } = event as { upgrade?: unknown; go_back?: unknown };
+  if (upgrade !== undefined && go_back !== undefined) throw new Error("an upgrade or a way back, never both");
+  const asked = upgrade ?? go_back;
+  return typeof asked === "object" && asked !== null ? { asked, back: upgrade === undefined } : undefined;
+}
 
 /** Where the last pass stopped, when the event says so. Anything else there is an error, never read as the beginning. */
 export function upgradeAfter(asked: { after?: unknown }): UpgradeMark | undefined {
@@ -184,12 +254,13 @@ export function upgradeAfter(asked: { after?: unknown }): UpgradeMark | undefine
 }
 
 /** One pass of the upgrade as the workflow asked for it, ended before the time is up. It writes only when told `dry_run: false`. */
-export async function runUpgrade(asked: UpgradeAsked, deps: () => Deps, stores: SkillStores, remaining: () => number): Promise<UpgradePass> {
+export async function runUpgrade(asked: UpgradeAsked, deps: () => Deps, stores: SkillStores, remaining: () => number, back = false): Promise<UpgradePass> {
   // Checked before anything is read: a malformed list or mark is refused, never taken as every account or the beginning.
   const tenants = upgradeTenants(asked), after = upgradeAfter(asked);
+  if (back && !tenants) throw new Error(BACK_NAMES);
   try {
     return await upgradePass(deps(), {
-      dryRun: asked.dry_run !== false, ...(tenants ? { tenants } : {}), ...(after ? { after } : {}), enough: () => remaining() < UPGRADE_ROOM_MS,
+      dryRun: asked.dry_run !== false, ...(tenants ? { tenants } : {}), ...(back ? { back } : {}), ...(after ? { after } : {}), enough: () => remaining() < UPGRADE_ROOM_MS,
     }, stores);
   } catch (err) {
     // Listing the accounts failed. The caller's log is public: it gets the kind, and CloudWatch the rest.

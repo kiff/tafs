@@ -16,9 +16,9 @@ n=$(wc -l < "$DIR/payloads"); printf '%s' "$ANSWERS" | jq -c --argjson i "$((n -
 chmodSync(join(dir, "aws"), 0o755);
 const script = fileURLToPath(new URL("write.sh", import.meta.url));
 const CURRENT = { upgraded: [{ tenant: "t_one", taf: "taf-abc", job: "setup", outcome: "current" }] };
-function write(args, { answer = CURRENT, answers = [answer], tenants = " t_one,t_two ,,t_one" } = {}) {
+function write(args, { answer = CURRENT, answers = [answer], tenants = " t_one,t_two ,,t_one", back = "" } = {}) {
   rmSync(join(dir, "payloads"), { force: true });
-  const r = spawnSync("bash", [script, ...args], { encoding: "utf8", env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, DIR: dir, ANSWERS: JSON.stringify(answers), TEST_TENANTS: tenants, GITHUB_STEP_SUMMARY: join(dir, "summary") } });
+  const r = spawnSync("bash", [script, ...args], { encoding: "utf8", env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, DIR: dir, ANSWERS: JSON.stringify(answers), TEST_TENANTS: tenants, BACK_TENANTS: back, GITHUB_STEP_SUMMARY: join(dir, "summary") } });
   const payloads = existsSync(join(dir, "payloads")) ? readFileSync(join(dir, "payloads"), "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
   return { code: r.status, said: r.stdout + r.stderr, payload: payloads[0], payloads, fn: payloads.length ? readFileSync(join(dir, "fn"), "utf8") : undefined };
 }
@@ -31,6 +31,22 @@ test("our five are named, every account names none, and only a real pass writes"
 });
 test("a list that names no account, or an unknown word, calls nothing", () => {
   for (const got of [write(["five", "real"], { tenants: " , " }), write(["", "real"]), write(["five"]), write(["all", "real"])]) assert.deepEqual([got.code, got.payload], [1, undefined]);
+});
+test("only the accounts named to go back do, each of them, and none of them is said", () => {
+  const gone = { upgraded: [{ tenant: "t_one", taf: "taf-abc", job: "setup", outcome: "back" }] };
+  const one = write(["back", "real"], { answer: gone, back: " t_one ," });
+  assert.deepEqual([one.code, one.payload], [0, { go_back: { dry_run: false, tenants: ["t_one"] } }]);
+  assert.match(one.said, /accounts named to go back: 1\n[^]*back: 1 \(setup 1\)/);
+  assert.doesNotMatch(one.said, /t_one|taf-abc/);
+  assert.equal(write(["back", "dry"], { answer: gone, back: "t_one" }).payload.go_back.dry_run, true);
+  // A server from before it has nothing to count: said, with nothing taken for an upgrade.
+  assert.equal(write(["back", "real"], { answer: { statusCode: 404 }, back: "t_one" }).code, 1);
+  // Our five are never taken for them, and one that has no Coach is said.
+  assert.deepEqual([write(["back", "real"]).code, write(["back", "real"]).payload], [1, undefined]);
+  assert.equal(write(["back", "real"], { answer: gone, back: "t_one,t_two" }).code, 1);
+  // An Upgrade says how many it brought forward again.
+  assert.match(write(["every", "real"], { answer: { upgraded: [{ ...CURRENT.upgraded[0], outcome: "written", hadGoneBack: true }] } }).said, /had gone back to the one before: 1/);
+  assert.doesNotMatch(write(["every", "real"]).said, /had gone back/);
 });
 test("one failed write, an error, or no answer to count fails the pass, and no account or taf is said", () => {
   const failed = write(["every", "real"], { answer: { upgraded: [...CURRENT.upgraded, { tenant: "t_two", taf: "taf-xyz", job: "refunds", outcome: "failed", error: "taf-xyz: kiff/agents answered 500" }] } });

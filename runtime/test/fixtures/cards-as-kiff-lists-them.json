@@ -1,0 +1,212 @@
+[
+ {
+  "active": true,
+  "aggregates": [
+   {
+    "limit": 10050,
+    "measure": "effects",
+    "quantity": "sum(amount)",
+    "quantity_of": {
+     "kind": "sum",
+     "parameter": "amount"
+    },
+    "room_grants": null,
+    "scale": 2,
+    "unit": "EUR",
+    "window": "calendar_day"
+   }
+  ],
+  "changeable": true,
+  "domain": "gateway",
+  "environment": "",
+  "grants": [
+   {
+    "action": "gw_euro_refund",
+    "entity_states": null,
+    "gate": "unknown",
+    "kind_choices": [
+     "money"
+    ],
+    "kind_floor": "money",
+    "kind_known": true,
+    "opens": [
+     {
+      "class": "money",
+      "within": true
+     }
+    ],
+    "per_action_max": [
+     {
+      "max": 5000,
+      "quantity": "sum(amount)",
+      "quantity_of": {
+       "kind": "sum",
+       "parameter": "amount"
+      },
+      "scale": 2,
+      "unit": "EUR"
+     }
+    ],
+    "title": "Refund an order",
+    "tool_class": "money"
+   }
+  ],
+  "hold_expiry_seconds": 600,
+  "id": "mdt_eur",
+  "lines": [
+   "Refund an order: up to €50 each; more asks you first",
+   "May move money",
+   "€100.50 in total a day, UTC, then it asks you",
+   "If you don't answer within 10 minutes, nothing is done."
+  ],
+  "location": "",
+  "on_exceed": "owner",
+  "revision": 0,
+  "subject": "desk",
+  "subjects": [
+   "desk"
+  ],
+  "title": "Refunds in EUR",
+  "valid_from": "2026-12-28T02:00:00Z"
+ },
+ {
+  "active": true,
+  "aggregates": [
+   {
+    "limit": 60500,
+    "measure": "effects",
+    "quantity": "sum(amount)",
+    "quantity_of": {
+     "kind": "sum",
+     "parameter": "amount"
+    },
+    "room_grants": null,
+    "scale": 0,
+    "unit": "JPY",
+    "window": "calendar_day"
+   }
+  ],
+  "changeable": true,
+  "domain": "gateway",
+  "environment": "",
+  "grants": [
+   {
+    "action": "gw_yen_refund",
+    "entity_states": null,
+    "gate": "unknown",
+    "kind_choices": [
+     "money"
+    ],
+    "kind_floor": "money",
+    "kind_known": true,
+    "opens": [
+     {
+      "class": "money",
+      "within": true
+     }
+    ],
+    "per_action_max": [
+     {
+      "max": 5000,
+      "quantity": "sum(amount)",
+      "quantity_of": {
+       "kind": "sum",
+       "parameter": "amount"
+      },
+      "scale": 0,
+      "unit": "JPY"
+     }
+    ],
+    "title": "Refund a booking",
+    "tool_class": "money"
+   }
+  ],
+  "hold_expiry_seconds": 600,
+  "id": "mdt_jpy",
+  "lines": [
+   "Refund a booking: up to ¥5,000 each; more asks you first",
+   "May move money",
+   "¥60,500 in total a day, UTC, then it asks you",
+   "If you don't answer within 10 minutes, nothing is done."
+  ],
+  "location": "",
+  "on_exceed": "owner",
+  "revision": 0,
+  "subject": "desk",
+  "subjects": [
+   "desk"
+  ],
+  "title": "Refunds in JPY",
+  "valid_from": "2026-12-28T02:00:00Z"
+ },
+ {
+  "active": true,
+  "aggregates": [
+   {
+    "limit": 12750,
+    "measure": "effects",
+    "quantity": "sum(amount)",
+    "quantity_of": {
+     "kind": "sum",
+     "parameter": "amount"
+    },
+    "room_grants": null,
+    "scale": 3,
+    "unit": "KWD",
+    "window": "calendar_day"
+   }
+  ],
+  "changeable": true,
+  "domain": "gateway",
+  "environment": "",
+  "grants": [
+   {
+    "action": "gw_dinar_refund",
+    "entity_states": null,
+    "gate": "unknown",
+    "kind_choices": [
+     "money"
+    ],
+    "kind_floor": "money",
+    "kind_known": true,
+    "opens": [
+     {
+      "class": "money",
+      "within": true
+     }
+    ],
+    "per_action_max": [
+     {
+      "max": 5000,
+      "quantity": "sum(amount)",
+      "quantity_of": {
+       "kind": "sum",
+       "parameter": "amount"
+      },
+      "scale": 3,
+      "unit": "KWD"
+     }
+    ],
+    "title": "Refund a ticket",
+    "tool_class": "money"
+   }
+  ],
+  "hold_expiry_seconds": 600,
+  "id": "mdt_kwd",
+  "lines": [
+   "Refund a ticket: up to KWD 5 each; more asks you first",
+   "May move money",
+   "KWD 12.750 in total a day, UTC, then it asks you",
+   "If you don't answer within 10 minutes, nothing is done."
+  ],
+  "location": "",
+  "on_exceed": "owner",
+  "revision": 0,
+  "subject": "desk",
+  "subjects": [
+   "desk"
+  ],
+  "title": "Refunds in KWD",
+  "valid_from": "2026-12-28T02:00:00Z"
+ }
+]
