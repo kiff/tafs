@@ -383,6 +383,7 @@ export const pl: Words = {
   work_provider_refused: "dostawca jej nie przyjął",
   work_skipped_busy: (t) => `Pominięto uruchomienie ${at(t)}: poprzednie jeszcze trwało`,
   work_skipped_late: (t) => `Pominięto uruchomienie ${at(t)}: przyszło za późno`,
+  work_skipped_not_begun: (t) => `Pominięto uruchomienie ${at(t)}: tafs nie mógł go uruchomić o czasie, a potem było już za późno`,
   work_skipped_too_large: (t) => `Pominięto uruchomienie ${at(t)}: praca była zbyt duża na jedno uruchomienie`,
   work_skipped_credits: (t) => `Pominięto uruchomienie ${at(t)}: tafs na Twoim koncie czekają na kredyty`,
   work_skipped_sign_in: (t) => `Uruchomienie ${at(t)} oczekujące: zapisane logowanie w witrynie przestało działać`,

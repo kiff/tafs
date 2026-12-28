@@ -383,6 +383,7 @@ export const es: Words = {
   work_provider_refused: "el proveedor no la aceptó",
   work_skipped_busy: (t) => `Se omitió la ejecución prevista ${at(t)}: la anterior seguía en marcha`,
   work_skipped_late: (t) => `Se omitió la ejecución prevista ${at(t)}: llegó demasiado tarde`,
+  work_skipped_not_begun: (t) => `Se omitió la ejecución prevista ${at(t)}: tafs no pudo iniciarla a su hora, y después ya era tarde`,
   work_skipped_too_large: (t) => `Se omitió la ejecución prevista ${at(t)}: su trabajo era demasiado grande para una ejecución`,
   work_skipped_credits: (t) => `Se omitió la ejecución prevista ${at(t)}: los tafs de tu cuenta esperan créditos`,
   work_skipped_sign_in: (t) => `Ejecución prevista ${at(t)} retenida: la sesión guardada en un sitio dejó de funcionar`,

@@ -101,7 +101,8 @@ export function skippedOf(fired: Fired[], zone: string, now: Date, lang: Lang = 
       const why = SKIPPED_WHY[f.outcome]!;
       const when = whenIn(f.due, zone, now, lang);
       const words = {
-        missed: w.work_skipped_late, busy: w.work_skipped_busy, switching: w.work_skipped_switching,
+        // One that came on time and that a server of ours couldn't begin says so, and not that it came late.
+        missed: f.reason === "not_begun" ? w.work_skipped_not_begun : w.work_skipped_late, busy: w.work_skipped_busy, switching: w.work_skipped_switching,
         // A check of its own cause (health.ts checkCause) failed, the app wasn't unreadable.
         check_failed: checkCause(f.reason) ? w.work_check_stuck : w.work_check_failed, retrying: w.work_run_retrying, unfinished: w.work_run_unfinished,
         too_large: w.work_skipped_too_large, credits: w.work_skipped_credits, sign_in: w.work_skipped_sign_in,

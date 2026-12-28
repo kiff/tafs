@@ -376,6 +376,7 @@ export const hr: Words = {
   work_provider_refused: "pružatelj ga nije prihvatio",
   work_skipped_busy: (t: When) => `Preskočeno izvođenje ${at(t)}: prethodno je još radilo`,
   work_skipped_late: (t: When) => `Preskočeno izvođenje ${at(t)}: stiglo je prekasno za izvođenje`,
+  work_skipped_not_begun: (t: When) => `Preskočeno izvođenje ${at(t)}: tafs ga nije mogao pokrenuti na vrijeme, a kasnije je bilo prekasno`,
   work_skipped_too_large: (t: When) => `Preskočeno izvođenje ${at(t)}: njegov posao bio je prevelik za jedno izvođenje`,
   work_skipped_credits: (t: When) => `Preskočeno izvođenje ${at(t)}: tafovi vašeg računa čekaju kredite`,
   work_skipped_sign_in: (t: When) => `Zadržano izvođenje ${at(t)}: spremljena prijava na stranici prestala je raditi`,

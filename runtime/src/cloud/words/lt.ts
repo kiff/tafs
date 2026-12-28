@@ -376,6 +376,7 @@ export const lt: Words = {
   work_provider_refused: "teikėjas jo nepriėmė",
   work_skipped_busy: (t: When) => `Praleistas vykdymas ${at(t)}: ankstesnis dar dirbo`,
   work_skipped_late: (t: When) => `Praleistas vykdymas ${at(t)}: jis atėjo per vėlai, kad būtų vykdomas`,
+  work_skipped_not_begun: (t: When) => `Praleistas vykdymas ${at(t)}: tafs nepavyko jo pradėti laiku, o vėliau jau buvo per vėlu`,
   work_skipped_too_large: (t: When) => `Praleistas vykdymas ${at(t)}: jo darbas buvo per didelis vienam vykdymui`,
   work_skipped_credits: (t: When) => `Praleistas vykdymas ${at(t)}: jūsų paskyros taf laukia kreditų`,
   work_skipped_sign_in: (t: When) => `Sulaikytas vykdymas ${at(t)}: išsaugotas prisijungimas prie svetainės nebeveikia`,

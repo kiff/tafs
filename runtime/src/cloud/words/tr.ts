@@ -376,6 +376,7 @@ export const tr: Words = {
   work_provider_refused: "sağlayıcı kabul etmedi",
   work_skipped_busy: (t: When) => `${at(t)} çalıştırması atlandı: önceki hâlâ çalışıyordu`,
   work_skipped_late: (t: When) => `${at(t)} çalıştırması atlandı: çalıştırmak için çok geç geldi`,
+  work_skipped_not_begun: (t: When) => `${at(t)} çalıştırması atlandı: tafs onu zamanında başlatamadı ve sonrasında çok geçti`,
   work_skipped_too_large: (t: When) => `${at(t)} çalıştırması atlandı: işi tek bir çalıştırma için çok büyüktü`,
   work_skipped_credits: (t: When) => `${at(t)} çalıştırması atlandı: hesabınızın taf'ları kredi bekliyor`,
   work_skipped_sign_in: (t: When) => `${at(t)} çalıştırması bekletildi: bir sitedeki kayıtlı oturum çalışmayı durdurdu`,

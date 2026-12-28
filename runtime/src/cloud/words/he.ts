@@ -490,6 +490,7 @@ export const he: Partial<Words> = {
   work_provider_refused: "הספק לא קיבל אותה",
   work_skipped_busy: (t) => `דילג על ההפעלה של ${bare(t)}: הקודמת עדיין עבדה`,
   work_skipped_late: (t) => `דילג על ההפעלה של ${bare(t)}: היא הגיעה מאוחר מדי`,
+  work_skipped_not_begun: (t) => `דילג על ההפעלה של ${bare(t)}: tafs לא הצליח להפעיל אותה בזמן, ואחר כך כבר היה מאוחר מדי`,
   work_skipped_too_large: (t) => `דילג על ההפעלה של ${bare(t)}: העבודה שלה הייתה גדולה מדי להפעלה אחת`,
   work_skipped_credits: (t) => `דילג על ההפעלה של ${bare(t)}: ה-tafs בחשבון שלך ממתינים לקרדיטים`,
   work_skipped_sign_in: (t) => `החזיק את ההפעלה של ${bare(t)}: ההתחברות השמורה שלו באתר הפסיקה לעבוד`,
