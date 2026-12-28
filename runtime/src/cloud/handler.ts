@@ -1867,8 +1867,11 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     if (deps.doors) await settlePending(doorContext(deps), me.tenantID, taf.id).catch(() => undefined);
     // What the person wrote that waits for the taf to be done goes now, in each chat where it's done (docs/chat.md).
     await settleChats(event, me, taf, deps).catch(() => undefined);
+    // Asked beside the rest: a job that a server of ours couldn't begin is said here too. Not read, it says nothing.
+    const firings = taf.job === SETUP_JOB ? Promise.resolve([] as Fired[]) : firingsFor(deps, me.tenantID, taf);
     const [doors, titles, posted] = await Promise.all([managing, titlesOf(event, me, taf, deps), weekOne]);
     const { messages, components, held, drives, sessions, drawn, usage, results } = await conversation(me, posted ? { ...taf, weekOne: posted } : taf, deps, undefined, doors, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event));
+    sayNotBegun(messages, await firings ?? [], me, sessions, deps.now?.() ?? new Date(), langOf(event));
     await handOverShown(me.tenantID, taf, components, deps);
     const waits = await markSigns(event, me, taf, components, deps, messages);
     await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
@@ -5604,6 +5607,23 @@ const servedRules = new WeakSet<object>();
 /** Whether a card is a rules notice: one whose record in the chat carries rules, none among them for a taf with no tools (rules.ts). */
 function rulesNotice(component: unknown): component is { id?: unknown; type: "notice"; text?: unknown } {
   return typeof component === "object" && component !== null && servedRules.has(component);
+}
+
+/**
+ * A job that came at its hour and that a server of ours couldn't begin in time is said in its taf's chat too, once for each,
+ * when it was given up, in the words its page has: tafs cloud's line, never the taf's. Its person may have the chat open and
+ * never the page.
+ */
+function sayNotBegun(messages: ThreadMessage[], fired: Fired[], me: KIFFIdentity, sessions: Session[], now: Date, lang: Lang): void {
+  const lost = fired.filter((f) => f.outcome === "skipped_missed" && f.reason === "not_begun");
+  const newest = [...sessions].sort((a, b) => b.updated.localeCompare(a.updated))[0];
+  for (const f of lost) {
+    const [said] = skippedOf([f], me.timeZone ?? "UTC", now, lang);
+    if (!said) continue; // longer ago than its page says
+    messages.push({ id: `not-begun.${Date.parse(said.due)}`, at: new Date(f.at).toISOString(), from: "taf", kind: "message", text: said.words, session: newest?.id ?? "", note: true });
+  }
+  messages.sort((a, b) => a.at.localeCompare(b.at));
+  messages.splice(0, messages.length - CHAT.maxThread);
 }
 
 /**
