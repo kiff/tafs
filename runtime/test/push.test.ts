@@ -734,6 +734,25 @@ describe("KIFF's alerts", () => {
     expect(apns.sent).toHaveLength(2);
   });
 
+  it("two sites of one connection that sign out together are two notices on the phone, and the same site's next one replaces its own", async () => {
+    const apns = fakeAPNs();
+    const tafs = [{ id: "taf_1", name: "Refunds", kiffAgent: "refunds-1" }];
+    const push = account(), slots = memorySlots();
+    const seen: (string | undefined)[] = [];
+    for (const [event, vendor] of [["1", "supplier.example"], ["2", "bank.example"], ["3", "supplier.example"]] as const) {
+      const body = JSON.stringify({
+        schema_version: "1", type: "kiff.connection", tenant_id: "t_acme", action: "", outcome: "connection_signed_out",
+        entity_type: "connection", entity_id: "grt_1", decided_at: "2026-10-15T09:00:00Z", event_id: `conn-out:grt_1:${vendor}:${event}`,
+        connection: { grant: "grt_1", agent: "refunds-1", vendor, reason: "site_signed_out", signed_out_at: "2026-10-15T09:00:00Z" },
+      });
+      await call("POST", "/v1/kiff/alerts", { body, headers: { "KIFF-Signature": sig(body) }, push, apns, slots, tafs });
+      seen.push(apns.sent.at(-1)!.n.collapseID);
+    }
+    expect(seen[0]).not.toBe(seen[1]);
+    expect(seen[2]).toBe(seen[0]);
+    expect(seen.every((id) => id!.length <= 64)).toBe(true);
+  });
+
   it("tells the people who answer when a taf's refund failed, its charge was also refunded outside KIFF, or a refund the owner said didn't happen went through, once each, and opens that taf", async () => {
     const push = account();
     const apns = fakeAPNs();
