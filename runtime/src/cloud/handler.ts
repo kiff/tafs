@@ -16378,6 +16378,9 @@ async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // A halted taf reads halted everywhere (kiff/tafs#236, item 13): kiff/agents holds it, on
   // its own or with its account. One that couldn't be read leaves its state as the rest says, and its row names it.
   const halts = part("halt", (o) => o.halt?.halted === true, (t) => orMissOn(false, t, "state")());
+  // Nor is it known whether its person paused it, or when it next runs, where its schedule wasn't read: `view` takes both from
+  // it, but for a taf that has no hours of its own, whose pause stands on its own record.
+  part("schedule", () => undefined, (t) => (t.untimed || t.unscheduled || t.waits ? undefined : orMissOn(undefined, t, "state")()));
   // Its schedule's last firings, for its health and a sign-in that stopped its run: none for a taf with no schedule.
   const firings = part<Fired[] | undefined>("firings", (o) => o.firings ?? [], () => undefined);
   const fired = tafs.map((t, i) => (noFirings(t) ? [] : firings[i]));

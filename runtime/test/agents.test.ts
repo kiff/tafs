@@ -384,6 +384,13 @@ describe("kiff/agents client", () => {
       const stuck = server((s) => new Response(JSON.stringify({ agents: [], rest: s.url.searchParams.get("agents")!.split(",") }), { status: 200 }));
       expect((await stuck.agents.overview("t1", ["a1", "a2"], { runs: 20, firings: 20 })).get("a1")!.unread).toContain("halt");
       expect(stuck.sent).toHaveLength(1);
+      // Nor does it wait for ever: an ask that isn't answered leaves its own agents unread, and what came in is kept.
+      said.mockClear();
+      const silent = server((s) => s.url.searchParams.get("agents") === "a50" ? new Promise<Response>(() => {})
+        : new Response(JSON.stringify({ agents: ids.slice(0, 50).map((agent) => ({ agent, runs: [] })) }), { status: 200 }));
+      const waited = await silent.agents.overview("t1", ids, { runs: 20, firings: 20, ms: 50 });
+      expect([waited.get("a0"), waited.get("a50")!.unread!.includes("runs")]).toEqual([{ runs: [] }, true]);
+      expect(said.mock.calls.map((c) => JSON.parse(String(c[0])))).toEqual([{ event: "overview_not_read", tenant: "t1", agents: 1, status: 504 }]);
     } finally {
       said.mockRestore();
     }

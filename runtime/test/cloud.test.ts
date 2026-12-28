@@ -1508,7 +1508,7 @@ describe("tafs cloud", () => {
         said.mockRestore();
       }
     };
-    const refuse = (name: "runs" | "halted" | "scheduleFirings" | "listSchedules" | "pausedRuns") => (w: World) => { (w.agents.api as unknown as Record<string, unknown>)[name] = async () => { throw new Error("down"); }; };
+    const refuse = (name: "runs" | "halted" | "scheduleFirings" | "getSchedule" | "listSchedules" | "pausedRuns") => (w: World) => { (w.agents.api as unknown as Record<string, unknown>)[name] = async () => { throw new Error("down"); }; };
 
     const withCoach = (w: World) => w.tafs.held.set("t_acme#taf-22222222222222222222", { id: "taf-22222222222222222222", name: "Setup", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
 
@@ -1576,6 +1576,21 @@ describe("tafs cloud", () => {
       const rows = home.tafs as { id: string; unread?: string[] }[];
       expect(rows.length).toBeGreaterThan(1);
       expect(rows.filter((t) => t.unread).map((t) => [t.id, t.unread])).toEqual([[RAE, ["state"]]]);
+    });
+
+    it("names a taf's state where its schedule wasn't read, since its pause stands there, and not where the pause is its own", async () => {
+      const paused = (w: World) => { w.agents.schedules.set(`t_acme|${RAE}`, { ...w.agents.schedules.get(`t_acme|${RAE}`)!, enabled: false }); };
+      const row = async (api: (w: World) => void) => {
+        const rows = (await homeOf({ api })).home.tafs as { id: string; state: string; status: string; unread?: string[] }[];
+        return rows.find((t) => t.id === RAE)!;
+      };
+      expect(await row(paused)).toMatchObject({ state: "paused", status: "paused" });
+      expect((await row(paused)).unread).toBeUndefined();
+      expect((await row((w) => { paused(w); refuse("getSchedule")(w); })).unread).toEqual(["state"]);
+      for (const own of [{ unscheduled: true }, { untimed: true }, { waits: true }]) {
+        const mine = await row((w) => { Object.assign(w.tafs.held.get(`t_acme#${RAE}`)!, own, { paused: true }); refuse("getSchedule")(w); });
+        expect([own, mine.unread, mine.status]).toEqual([own, undefined, "paused"]);
+      }
     });
 
     it("doesn't say so of what the app draws nothing of, or of a connection that planque says is gone", async () => {
@@ -19195,6 +19210,29 @@ describe("Needs you: a fill and click closed on the taf's Card", () => {
     expect((await call(w, "GET", "/v1/home", { token: "ana" })).body.refusals).toBeUndefined();
     await refusedRun(w, { browse_act: { sent: 1 } });
     expect((await call(w, "GET", "/v1/home", { token: "ana", deps: withBrowser(w, ["decathlon.fr"]) })).body.refusals).toBeUndefined();
+  });
+
+  it("says that it couldn't read them where the run's session wasn't read, and not where that session is gone", async () => {
+    for (const status of [503, 404]) {
+      const w = world();
+      await refusedRun(w);
+      const deps = withBrowser(w, ["decathlon.fr"]);
+      const agents = { ...deps.agents, session: async () => { throw new AgentsError(status, "no"); } };
+      const home = await call(w, "GET", "/v1/home", { token: "ana", deps: { ...deps, agents } });
+      expect([status, home.status, home.body.refusals]).toEqual([status, 200, undefined]);
+      expect((home.body.unread ?? []).includes("refusals"), String(status)).toBe(status === 503);
+      expect(home.body.needs_you === undefined, String(status)).toBe(status === 503);
+    }
+  });
+
+  it("draws one from the person's own chat alone, and says nothing of another person's: no card, and nothing unread", async () => {
+    for (const [owner, drawn] of [["member:u_ana", 1], ["member:u_bob", undefined]] as const) {
+      const w = world();
+      const run = await refusedRun(w);
+      Object.assign(w.agents.sessions.find((x) => x.id === run.session)!, { kind: "chat", owner });
+      const home = (await call(w, "GET", "/v1/home", { token: "ana", deps: withBrowser(w, ["decathlon.fr"]) })).body;
+      expect([owner, home.refusals?.length, home.unread ?? []]).toEqual([owner, drawn, []]);
+    }
   });
 
   it("reads no session, and the connection list only once, Home's own, when no taf's newest fill and click was refused", async () => {
