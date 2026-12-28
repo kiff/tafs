@@ -866,6 +866,8 @@ export interface Claim {
   tafID: string;
   /** Its draft's signed mark: the taf waits for its person's Start (Taf.waits), on a resume too. */
   waits?: boolean;
+  /** Its taf was made: a draft of Coach's makes one, and none after that one is removed. */
+  made?: true;
 }
 
 /** What a new taf's key answered KIFF: its agent, and whether it waits for its person's Start. */
@@ -2881,7 +2883,8 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     if (undone) await deps.names.release(me.tenantID, name, nameClaim);
     throw new HTTPError(err instanceof AgentsError && err.status < 500 ? 400 : 502, `the taf couldn't be started: ${(err as Error).message}`);
   }
-  if (draftID) await deps.claims.remove(me.tenantID, draftID).catch(() => undefined);
+  if (fromSetup) await deps.claims.put(me.tenantID, draftID, { secret: "", name, agentID, tafID, made: true }).catch(() => undefined);
+  else if (draftID) await deps.claims.remove(me.tenantID, draftID).catch(() => undefined);
 
   // Its first look, by its check's read or the one Coach names, so its person hears whether its app answers, and with what,
   // before they rely on it: none where it would be a call they count or are asked for (`looks`). An app that makes a taf
@@ -4000,6 +4003,7 @@ async function setupDraftKey(me: Pick<KIFFIdentity, "tenantID">, name: string, d
   };
   let claimed: TafDraftClaim;
   try {
+    if (held?.made) throw new HTTPError(409, `${held.name} was made of this draft already: another taf needs a draft of its own`, { code: "claim_refused" });
     if (held) await standing(tafID);
     claimed = await deps.agents.claimTafDraft(me.tenantID, draftID, keyRef(tafID), connect).catch(async (err: unknown) => {
       // Claimed at its yes, with nothing on record of where: it's in the one place that a yes claims into, or it's lost.

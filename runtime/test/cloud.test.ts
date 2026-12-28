@@ -4937,7 +4937,8 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(w.keys.held.has(`t_acme#${NEW}`)).toBe(false);
     expect(w.agents.agents.get(`t_acme|${NEW}`)).toMatchObject({ key_ref: `kiff/${NEW}` });
     expect(w.agents.calls).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `putAgent ${NEW}`, `createSchedule ${NEW} */30 * * * * UTC`, `trigger ${NEW}`]);
-    expect(w.claims.held.size).toBe(0);
+    // Its record stays, and says that this draft has made its taf.
+    expect([...w.claims.held.values()]).toEqual([{ secret: "", name: "Refunds", agentID: "refunds-x", tafID: NEW, made: true }]);
   });
 
   // The person signed the taf to wait for their Start (KIFF's mark, as kiff/agents answers it with the claim).
@@ -18311,15 +18312,27 @@ describe("KIFF's word that a person approved a draft", () => {
         await result();
         const made = structuredClone(taf()[0]!), asked = () => w.agents.calls.filter((c) => /^(putAgent|deleteAgent|deleteSchedule) /.test(c)).length, before = asked();
         const again = { ...TAF, name: "Billing", from_setup: true, draft_id: "drf_s1", cron: "*/30 * * * *", kickoff: "Do something else.", summary: "Another job", tools: [WORK_TOOL] };
-        for (const record of [false, true]) {
-          // With its record gone, as it is once the taf stands, and with one that was never taken away.
-          if (record) await w.claims.put("t_acme", "drf_s1", { secret: "", name: "Refunds", agentID: "refunds-x", tafID: made.id });
+        // By the record that says so, with none, and with one that never came to say it.
+        for (const record of ["made", "none", "left"]) {
+          if (record === "none") w.claims.held.clear();
+          if (record === "left") await w.claims.put("t_acme", "drf_s1", { secret: "", name: "Refunds", agentID: "refunds-x", tafID: made.id });
           expect((await call(w, "POST", "/v1/tafs", { token: "ana", deps, body: again })).status).toBe(409);
           expect(taf()).toEqual([made]);
         }
         expect(asked()).toBe(before);
         expect(w.names.held.has("t_acme#Billing")).toBe(false);
         expect(said()).toMatchObject({ answer: { taf_id: made.id } });
+      });
+
+      it("makes none again of a draft whose taf its person removed", async () => {
+        const { w, deps, yes, result, taf } = await alone("connected");
+        await yes();
+        await result();
+        w.tafs.held.delete(`t_acme#${taf()[0]!.id}`);
+        w.names.held.clear();
+        const again = await call(w, "POST", "/v1/tafs", { token: "ana", deps, body: { ...TAF, from_setup: true, draft_id: "drf_s1", cron: "*/30 * * * *", tools: [WORK_TOOL] } });
+        expect([again.status, again.body.error]).toEqual([409, "Refunds was made of this draft already: another taf needs a draft of its own"]);
+        expect(taf()).toEqual([]);
       });
 
       it("lets one start of a draft in at a time, so the later of two at once never makes the first's taf over", async () => {

@@ -1,1 +1,0 @@
-- **A new taf that uses an app is made at your yes again** (tafs cloud, no app update): for a while its yes was taken and no taf came of it. For now, answer a request from a computer with its chat open on your phone, and its apps are connected with it ([docs/approvals.md](../docs/approvals.md#after-the-answer)).
