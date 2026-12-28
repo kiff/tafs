@@ -1244,7 +1244,8 @@ async function showBrief() {
   const read = async () => {
     const r = await cloudGet({ ...ctx, path: briefPath(x.label) }).catch(() => ({ status: 0 }));
     if (left) return false;
-    if (r.status === 401 && (await watch.read(401, session.token))) return false;
+    // The session ended at KIFF: the welcome is drawn, and nothing of this page is drawn behind it (null, not false).
+    if (r.status === 401 && (await watch.read(401, session.token))) return null;
     const read = r.status === 200 ? readBrief(r.data, shared) : undefined;
     // The sidebar's row takes the brief's word (or loses it), drawn again only when it changes.
     const tab = read?.words.title;
@@ -1266,6 +1267,7 @@ async function showBrief() {
       x.busy.add(d.id); x.note = undefined; redraw();
       const r = await cloudSend({ ...ctx, method: "POST", path: `/v1/brief/decisions/${escaped(d.id)}/later`, body: {} }).catch(() => ({ status: 0 }));
       if (left) return;
+      if (r.status === 401 && (await watch.read(401, session.token))) return;
       x.busy.delete(d.id);
       // Set aside only once tafs cloud has moved it; else it stays, to answer or try again.
       if (r.status === 200) x.setAside.add(d.id);
@@ -1276,7 +1278,8 @@ async function showBrief() {
     dismissMove: () => { x.moveDismissed = true; redraw(); },
     needsYou: () => showNeedsYou(),
   };
-  if (!(await read())) { if (!left) showNeedsYou(); }
+  // No brief, or one that doesn't read: Needs you, as the iPad's fallback. A session that ended draws nothing more here.
+  if ((await read()) === false && !left) showNeedsYou();
 }
 
 async function showNeedsYou() {

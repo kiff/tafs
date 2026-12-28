@@ -496,6 +496,8 @@ export function handler(state) {
     // (`POST …/decisions/{id}/later`) is kept in `sent`, refused 409 for an urgent one.
     if (p === "/fake/cloud/v1/brief" && req.method === "GET") {
       state.sent?.push({ route: "brief", label: url.searchParams.get("label") });
+      // A session KIFF ended while the brief was read, where a test asks for it.
+      if (state.briefEnded) return json(res, 401, { error: "invalid_token" });
       return state.brief ? json(res, 200, state.brief) : json(res, 404, { error: "not_found" });
     }
     const laterOf = /^\/fake\/cloud\/v1\/brief\/decisions\/([^/]+)\/later$/.exec(p);

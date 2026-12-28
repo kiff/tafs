@@ -127,3 +127,20 @@ test("the next move's Start is offered only to somebody who may use Coach, and o
     fake.state.brief = undefined;
   }
 });
+
+test("a session that ends while the brief is read brings the welcome, with nothing of Needs you behind it", async () => {
+  fake.state.briefEnded = true;
+  const { ctx, p, problems } = await signIn();
+  try {
+    await p.click("#side-needsYou");
+    await p.waitForSelector("#consent");
+    // A moment for anything late to draw, then the welcome stands alone.
+    await p.waitForTimeout(500);
+    assert.equal(await p.locator(".needs-you-screen, main.brief, h1.display.s34, [role=alert]").count(), 0);
+    assert.equal(await p.locator("#consent").count(), 1);
+    assert.deepEqual(problems, []);
+  } finally {
+    await ctx.close();
+    fake.state.briefEnded = undefined;
+  }
+});
