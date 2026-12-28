@@ -1621,7 +1621,7 @@ inbox of the taf's own, from a mail app made for agents, stays an option.
 - **A kind is the person's to lower.** A draft that signs a tool a kind below its class is KIFF's to refuse, on every draft
   path (kiff/cloud `card_kind_floor.go`); only the person lowers a kind, on their phone, and tafs cloud ranks none.
 - **An improvement starts from what's in force, in KIFF's words.** It opens with each Card its taf holds as KIFF's own lines say
-  it, sums in their currency, and the names of its tools (`improve.ts`, `heldCards`, `signedLines`). A Card's bare fields aren't
+  it, sums in their currency, and the names of its tools (`improve.ts`, `heldCards`, `signedFigures`). The limits its person signed are read from the Cards' own fields and stand on the opening's first line, the one place that counts for whose figure a rule's is. A Card's bare fields aren't
   given: their sums are in cents and don't say so. Coach sends the rules that change, and KIFF writes the Cards. A version's Cards meet the same money check at try,
   switch and going live, from KIFF's connection list (409 `money_lookup`, `money_write_closed`), since an improve's version
   reaches the owner with no Approve. Cards KIFF wrote from the rules the person agreed skip it, as they do at Approve: KIFF

@@ -135,9 +135,13 @@ describe("marks a figure the person didn't give, whether Coach marked it or not"
     const connected = [{ kind: "component", body: shown([day(50000)]) }, { kind: "component", body: { type: "approval", id: "g", grant: "grt_1" } }, { kind: "answered", body: { id: "g", type: "approval", answer: "approved" } }];
     expect(marks(connected, [day(50000)])).toEqual([true]);
     // A Card's sums as KIFF says them: 5000 and 50000 cents are its person's 50 and 500 euros, and nothing else on it is.
-    const card = { id: "c1", title: "Pays suppliers", tools: [], lines: ["Pay a supplier: up to €50 each; more asks you first", "€500 in total a day, UTC, then it asks you"] };
+    const card = { id: "c1", title: "Pays suppliers", tools: [], lines: ["Pay a supplier: up to €50 each; more asks you first", "€500 in total a day, UTC, then it asks you"], limits: ["50.00 EUR", "500.00 EUR"] };
     const change = improveContext({ id: "t1", name: "Pays", job: "pays", kiffAgent: "pay" }, [], "Also email me", [card]);
     expect(marks([said(change)], [each(5000), day(50000), { ...day(70000), window: "rolling_7d" }])).toEqual([false, false, true]);
+    // Its lines alone make no figure theirs: a window's days and a title's digits stand there too.
+    const worded = improveContext({ id: "t1", name: "Pays", job: "pays", kiffAgent: "pay" }, [], "Also email me", [{ ...card, title: "Pays up to €900", lines: ["€500 in total over any 30 days, then it asks you"], limits: ["500.00 EUR"] }]);
+    expect([50000, 3000, 90000].map((sum) => marks([said(worded)], [day(sum)]))).toEqual([[false], [true], [true]]);
+    expect(marks([said(worded)], [{ quantity: "count", window: "calendar_day", limit: 30 }])).toEqual([true]);
   });
 
   it("leaves a 0 and KIFF's own count unmarked, keeps Coach's own mark, and changes nothing else", () => {

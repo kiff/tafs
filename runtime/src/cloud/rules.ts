@@ -34,7 +34,7 @@ import { CARD_WINDOWS, defaultMeasure, isHoldExpiry, KIFF_GUARD, ON_EXCEED, ON_E
 import { type Way, WAYS } from "./buy-route.js";
 import { showsWords } from "./plain.js";
 import { digits } from "./allow.js";
-import { ownerWords, signedLines } from "./improve.js";
+import { ownerWords, signedFigures } from "./improve.js";
 
 /**
  * `suggested`: Coach's own idea, as Coach marked it, so the notice says so before the person signs ("Coach's suggestion: …").
@@ -290,8 +290,8 @@ const figureKey = (quantity: string, limit: number) => `${isAmount(quantity) ? "
 /**
  * The figures that are already the person's, in the events drawn before a notice: every number they wrote in
  * digits (`wrote`: one with its currency is an amount; one without is an amount or a count, since "up to 50 each" is
- * money and doesn't say so), those in KIFF's lines of a Card their taf holds already, which a change to it opens with
- * (in `wrote` too, since they're written as money: improve.ts signedLines), and those on a Card they approved here
+ * money and doesn't say so), the limits on a Card their taf holds already, which a change to it opens with
+ * (in `wrote` too, in their currency's own unit: improve.ts signedFigures), and those on a Card they approved here
  * (`signed`, in the unit a rule counts in: an approval with a draft, since an app's connection alone signs no rule). Digits against digits, never a word read for what it
  * means, so it's the same in every language: a figure the person said in words reads as Coach's, which only adds a label.
  */
@@ -313,7 +313,7 @@ function figuresGiven(events: readonly Event[]): { wrote: Set<string>; signed: S
     if (typeof text !== "string") continue;
     typed.push(ownerWords(text.trim()));
     addFigures(wrote, ownerWords(text.trim()));
-    for (const line of signedLines(text)) addFigures(wrote, line);
+    for (const f of signedFigures(text)) wrote.add(`${f.of}|${f.value}`);
   }
   return { wrote, signed, typed, tools };
 }
