@@ -325,7 +325,7 @@ describe("Coach's core", () => {
 
 describe("which skills a conversation loads: tafs cloud's decision, never the model's", () => {
   it("reads the entry point from the first message", () => {
-    expect(entryOf(improveContext({ id: "taf-1", name: "Rae", job: "refunds", kiffAgent: "rae" }, { tools: [], rules: [] }, [], "add disputes"))).toBe("improve");
+    expect(entryOf(improveContext({ id: "taf-1", name: "Rae", job: "refunds", kiffAgent: "rae" }, [], "add disputes"))).toBe("improve");
     expect(entryOf("[door knock dk_1] The owner says: yes\n\nhello")).toBe("door");
     expect(entryOf("[tafs coach lines]\n[taf Rae task t1 ended] answer: done\nThe owner says: thanks")).toBe("coach_lines");
     expect(entryOf(DELIVERY_WORDS.coach("Rae", "Google Sheets · Refunds 2026", "the app didn't take it"))).toBe("delivery");

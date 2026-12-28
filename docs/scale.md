@@ -97,6 +97,11 @@ slow fallback that **backs off and jitters**. It is the same on every device (pa
   the five things on different schedules (held calls often, Home and brief rarely). Windows reads `/v1/me` once a session and on F5, adds ±10 s jitter, and
   stops when the window has lost focus for some minutes, not only when minimised.
 
+- **The mark (`GET /v1/home/changed`, for the desktops to take up one by one):** two reads of one small item each, beside the held calls of each minute and only while
+  the window is in front. **At 10,000** computers with the window in front: about 170 req/s, 330 item reads a second, and one item written at each change. What it takes away is
+  Home, which asks KIFF, planque and kiff/agents and, on an account with 45 tafs, some 360 reads: an app reads it where something moved, and no longer because a window came back.
+  A mark that can't be read is asked again at the next minute, with no retry of its own.
+
 ### 5. A card waiting on its grant
 
 Android `CARD_GRANT_READ_DELAYS`: 3 s for the first minute, then 10 s, for ten minutes: 74 signed reads. **At 10,000** with a card each open: 120 to 330 req/s, each a

@@ -6,7 +6,7 @@ import { en } from "../src/cloud/words/en.js";
 import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AgentsError } from "../src/cloud/agents.js";
-import { SAID_NO, CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, AT_SETUP_ON_MAX, CARD_TIME_APPROVED, CARD_TIME_FIXED, cardTimeLong, FIRST_RUN_UNAPPROVED, FIRST_RUN_UNDRAWN, CARD_TIME_PASSED, cardTimeOf, handsOffShownKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
+import { SAID_NO, REPLACED_ANSWER, CONNECT_AGAIN, TOOLS_NEXT, readGrant, answerWithin, checkNoApp, sentencesWithin, approvedHandsOffKey, AT_SETUP_ON_MAX, CARD_TIME_APPROVED, CARD_TIME_FIXED, cardTimeLong, FIRST_RUN_UNAPPROVED, FIRST_RUN_UNDRAWN, CARD_TIME_PASSED, cardTimeOf, handsOffShownKey, HANDS_OFF_APPROVED, HANDS_OFF_FIXED, unwordedCard, LOOKUP_CARD_WHOLE, RULES_AGAIN, ANSWER_MAX, ASK_REFUSED, ASK_REFUSED_PAY, GATE_CLOSED, OPENS_UNNEEDED, ASK_REFUSED_BY_RULES, BROWSE_OPENS_OFF, MONEY_LOOKUP_OFF, UNASKED_SAID, LOOKUPS_STILL_ASK, cardGrantOf, refreshConnected, askedInSession, toolsAddedInSession, checkDraft, type DecideContext, connectedKey, SHOW_NOW, approvalWords, ASK_KEPT_MS, DRAW_AGAIN, KEEP_THE_REST, NOT_FINISHED, rulesFirstAnswer, MONEY_NEVER_CANT, MONEY_CARDS_AS_GIVEN, MONEY_UNBUILT, READS_A_DAY, REFUSAL_CLOSED, splitApproval, reportOf, WAITING_DRAFT_KEPT_MS, waitingDraftKey, WORDS, type ApprovalGrant, stepFor, titledWords, ASK_UNHELD, MONEY_UNOPENED } from "../src/cloud/approval.js";
 import { CARD_WINDOWS } from "../src/cloud/card-grammar.js";
 import { askUnheld, cardsFromRules, cardsKeepRule, covers, isGuard, type AgreedLimit, type AgreedRule, type MoneyCard, grantSuffix } from "../src/cloud/rules.js";
 import { approvalAnswerWords, checkedOnReadFor, handle, settledApprovalAnswer, type Deps, type HTTPEvent, type Taf } from "../src/cloud/handler.js";
@@ -64,7 +64,7 @@ interface Services {
   /** KIFF's gateway list can't be read (a 503): a check that needs the classes reads again. */
   connectionsDown?: boolean;
   grants: unknown[];
-  drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string; replaced_by?: string; connections?: unknown; category_lines?: unknown; terms?: unknown }>;
+  drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string; connections?: unknown; category_lines?: unknown; terms?: unknown }>;
   /** What a job's yes gave Coach that KIFF hasn't connected yet (GET /v1/me/coach-given), or a status; none is a KIFF with no such list. */
   coachSigned?: string[] | number;
   /** KIFF going on with it (POST /v1/connections/coach): its answer, -1 for a call that fails, or "never" for one still open. */
@@ -465,6 +465,10 @@ async function codeSaid(tap: () => Promise<unknown>): Promise<unknown> {
   }
   return lines.filter((l) => l.includes('"event":"approval_ask"')).map((l) => (JSON.parse(l) as { code?: unknown }).code).at(-1);
 }
+
+/** How many answers are kept that Coach wasn't told. */
+const untold = (coach: { held: Map<string, { value?: unknown }> }): number =>
+  [...coach.held.values()].filter((v) => (v.value as { told?: unknown } | undefined)?.told === false).length;
 
 describe("an approval card: tafs cloud decides what needs signing", () => {
   it("a new connection: one message for the device's key, and planque's approve body as the phone must send it", async () => {
@@ -2279,6 +2283,27 @@ describe("a half-made connection from an earlier conversation: resumed only for 
     // With no note kept (past its time), the same words, never "it didn't go through".
     expect(approvalAnswerWords({ type: "approval", answer: String(told?.answer) }, "en")).toBe(wordsIn("en").approval_earlier_connection("Stripe"));
     expect(settledApprovalAnswer(String(told?.answer))).toBe("asked again");
+  });
+
+  it("the server stops as Coach is told, and the look ends otherwise by then: a read a minute later tells what was found, once", async () => {
+    const CHAT = `/v1/tafs/${COACH}/conversation`;
+    const s = services();
+    s.grants = [resumed()];
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "another-taf-a1b2c3d4", cards: CARD("refund") };
+    const w = await world(s, { draft: "drf_1" });
+    const answerCard = w.agents.api.answerCard;
+    let asked = 0;
+    w.agents.api.answerCard = () => { asked++; return new Promise(() => undefined); };
+    void w.call("GET", CHAT, undefined);
+    await vi.waitFor(() => expect(asked).toBe(1));
+    w.agents.api.answerCard = async (...args: Parameters<typeof answerCard>) => { asked++; return answerCard(...args); };
+    s.drafts.drf_1 = { status: "draft", version: "v3", agent_id: "refunds-x", cards: CARD("refund") };
+    w.at(new Date(NOW.getTime() + 60_000));
+    const read = await w.call("GET", CHAT, undefined);
+    expect((read.body.components as Array<{ component: { id?: string }; answer?: { answer?: string } }>).find((c) => c.component.id === "a1")?.answer?.answer).toBe("asked again");
+    expect(asked).toBe(2);
+    expect(String(w.told()?.answer)).toMatch(/^failed: this Stripe connection was started in an earlier conversation, /);
+    expect(untold(w.coach)).toBe(0);
   });
 
   it("a card whose conversation start can't be read is drawn with nothing to sign, and nothing is told", async () => {
@@ -4116,6 +4141,88 @@ describe("each waiting approval card says what its fingerprint signs", () => {
     s.grantsDelayMs = 0;
     expect(await card()).toMatchObject({ grant: "g_0" });
   }, 20_000);
+
+  // A request that ended is one state and one that couldn't be read is another: the card says which, on a device with no Approve too.
+  describe("a card whose request ended", () => {
+    const AT = "2026-12-28T13:05:00.000Z";
+    const NO_PROOF = { "planque-device-signature": "" };
+    const over = (more: Record<string, unknown> = {}, request: Record<string, unknown> = {}) => ({ ...grant({ status: "failed", vendor: "Stripe" }, request), events: [{ at: "2026-12-20T09:00:00Z" }, { at: AT }], ...more });
+    const cardOf = async (w: Awaited<ReturnType<typeof world>>, id = "a1", headers: Record<string, string> = {}) =>
+      ((await w.call("GET", CHAT, undefined, headers)).body.components as Array<{ component: Record<string, unknown> }>).find((c) => c.component.id === id)!.component as { ended?: { at?: string; words: string; again?: { words: { button: string }; ask: string } }; signs?: unknown };
+    const days = (n: number) => new Date(NOW.getTime() + n * 24 * 3600_000);
+
+    it("says that it's over, since when, and offers to ask anew in the same chat, with a device's proof or without", async () => {
+      for (const headers of [{}, NO_PROOF]) {
+        const s = services();
+        s.grants = [over()] as unknown as typeof s.grants;
+        const w = await world(s);
+        w.at(days(2));
+        const card = await cardOf(w, "a1", headers);
+        expect(card.ended).toEqual({ at: AT, words: en.approval_gone, again: { words: { button: "Ask again" }, ask: expect.stringMatching(/^I still want to connect .+\.$/) } });
+        // The apps already out draw this line, in place of "couldn't be read".
+        expect(card.signs).toEqual({ card: false, takes: "none", words: en.approval_gone });
+        expect(w.told()).toBeUndefined();
+        // Kept: an old chat read again asks planque for it no more.
+        const reads = s.readByID?.length;
+        expect((await cardOf(w, "a1", headers)).ended?.at).toBe(AT);
+        expect(s.readByID?.length).toBe(reads);
+      }
+    });
+
+    it("says that a newer one took its place, at once, and offers nothing twice; one turned down isn't offered either", async () => {
+      const s = services();
+      s.grants = [over({ status: "disconnected" }), { ...grant({ status: "pending", vendor: "Stripe" }), id: "g_2" }] as unknown as typeof s.grants;
+      const w = await world(s);
+      w.agents.show(w.stored, { type: "sign_in", id: "s2", grant: "g_2" });
+      expect((await cardOf(w)).ended).toEqual({ at: AT, words: en.approval_replaced });
+      expect(await cardOf(w, "s2")).not.toHaveProperty("ended");
+      const no = services();
+      no.grants = [over({ failed_cause: "declined" })] as unknown as typeof no.grants;
+      const w2 = await world(no);
+      w2.at(days(2));
+      expect((await cardOf(w2)).ended).toEqual({ at: AT, words: en.approval_gone });
+    });
+
+    it("offers nothing more once its person asked again, though it was kept as over before", async () => {
+      const s = services();
+      s.grants = [over()] as unknown as typeof s.grants;
+      const w = await world(s);
+      w.at(days(2));
+      expect((await cardOf(w)).ended).toHaveProperty("again");
+      // Another app's request after it takes nobody's place, and is read for it once.
+      s.grants = [over(), { ...grant({ status: "pending", vendor: "Gmail" }), id: "g_2" }, { ...grant({ status: "pending", vendor: "Stripe" }), id: "g_3" }] as unknown as typeof s.grants;
+      w.agents.show(w.stored, { type: "sign_in", id: "s2", grant: "g_2" });
+      expect((await cardOf(w)).ended).toHaveProperty("again");
+      expect((await cardOf(w)).ended).toHaveProperty("again");
+      expect(s.readByID).toEqual(["g_1", "g_2"]);
+      // The new one for the same app, not read at first: the card stays as it was, and is settled at the next read.
+      w.agents.show(w.stored, { type: "sign_in", id: "s3", grant: "g_3" });
+      s.grantsByID = { g_3: { status: 502 } };
+      expect((await cardOf(w)).ended).toHaveProperty("again");
+      s.grantsByID = {};
+      expect((await cardOf(w)).ended).toEqual({ at: AT, words: en.approval_replaced });
+      expect((await cardOf(w)).ended).toEqual({ at: AT, words: en.approval_replaced });
+      expect(s.readByID?.filter((id) => id === "g_1")).toHaveLength(1);
+    });
+
+    it("stays as it was while it waits, when it wasn't read, and before it may have ended", async () => {
+      const s = services();
+      s.grants = [grant({ status: "pending" })];
+      const w = await world(s);
+      expect(await cardOf(w, "a1", NO_PROOF)).not.toHaveProperty("ended");
+      expect(s.readByID).toBeUndefined();
+      w.at(days(2));
+      expect(await cardOf(w, "a1", NO_PROOF)).not.toHaveProperty("ended");
+      expect(s.readByID).toEqual(["g_1"]);
+      s.grants = [over()] as unknown as typeof s.grants;
+      for (const how of [{ status: 502 }, { status: 404 }]) {
+        s.grantsByID = { g_1: how };
+        expect(await cardOf(w, "a1", NO_PROOF), String(how.status)).not.toHaveProperty("ended");
+      }
+      s.grantsByID = {};
+      expect(await cardOf(w, "a1", NO_PROOF)).toHaveProperty("ended");
+    });
+  });
 
   it("takes no other connection's answer for the one it asked for", async () => {
     const answers = (id: string) => (async () => new Response(JSON.stringify({ ...grant({ status: "connected" }), id }), { status: 200 })) as unknown as typeof fetch;
@@ -8007,21 +8114,6 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     expect(String(w.told()?.answer)).toContain("the Card also covers Google Sheets's tools (grant grt_sheets)");
   });
 
-  it("a redraft in between: the replaced draft signs nothing, and the new one's card takes one signature over its own version", async () => {
-    const { s, w, read, tap } = await job();
-    expect((await read()).component.signs?.card).toBe(true);
-    s.drafts.drf_1 = { ...s.drafts.drf_1!, status: "replaced", replaced_by: "drf_2" };
-    s.drafts.drf_2 = draftOver([gmail(), sheets()], ["read_mail", "read_rows"], { version: "v3" }) as never;
-    // Even at the same version as the card showed.
-    expect((await tap()).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
-    expect(await codeSaid(tap)).toBe("draft_replaced");
-    // The old card says why it has nothing to sign: it was replaced.
-    expect((await read()).component.signs).toEqual({ card: false, takes: "none", words: WORDS.outOfDate });
-    expect(w.told()).toBeUndefined();
-    const again = await job(undefined, { card: { draft: "drf_2" }, set: { drafts: { drf_2: draftOver([gmail(), sheets()], ["read_mail", "read_rows"], { version: "v4" }) as never } } });
-    expect((await again.tap({ draft: "drf_2", shown_draft: "v4" })).body).toMatchObject({ outcome: "sign", ask: { message: "tafs.cards.v1|t_acme|drf_2|v4" } });
-  });
-
   it("an old card's tap: neither a newer draft's id nor an older version is signed on it", async () => {
     const { s, tap, w } = await job();
     expect((await tap({ shown_draft: "v2" })).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
@@ -8182,6 +8274,32 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
       expect((await read()).answer?.state, first).toBe("answered");
       expect(notes(), first).toBe(0);
     }
+  });
+
+  it("a read that connects an approved job stops as it tells Coach: a read a minute later tells it, once, and connects nothing again", async () => {
+    const { s, w, read, issue, heard } = await job();
+    await read();
+    issue();
+    const answerCard = w.agents.api.answerCard;
+    let asked = 0;
+    w.agents.api.answerCard = () => { asked++; return new Promise(() => undefined); };
+    void read();
+    await vi.waitFor(() => expect(asked).toBe(1));
+    expect(untold(w.coach)).toBe(1);
+    w.agents.api.answerCard = answerCard;
+    w.at(new Date(NOW.getTime() + 30_000));
+    expect((await read()).answer).toMatchObject({ state: "answered", answer: "approved" });
+    expect(heard()).toBe(0);
+    s.grants = (s.grants as G[]).map((g) => ({ ...g, status: "approved" }));
+    w.at(new Date(NOW.getTime() + 60_000));
+    expect((await read()).answer).toMatchObject({ state: "answered", answer: "approved" });
+    expect(heard()).toBe(1);
+    expect(w.told()?.answer).toBe("approved");
+    expect((s.grants as G[]).map((g) => g.status)).toEqual(["approved", "approved"]);
+    expect(untold(w.coach)).toBe(0);
+    w.at(new Date(NOW.getTime() + 600_000));
+    await read();
+    expect(heard()).toBe(1);
   });
 
   it("a card with nothing to sign yet always says why: a draft on its way through KIFF, and a connection that isn't planque's", async () => {
@@ -8418,14 +8536,6 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
         older.issue();
         await older.tap();
         expect(String(older.w.told()?.answer), JSON.stringify(said)).toMatch(/^failed: /);
-        // Drawn before, on a draft that another replaced: the yes was the other's.
-        const other = await job(undefined, { card: said });
-        await other.read();
-        other.s.drafts.drf_2 = { ...other.s.drafts.drf_1!, status: "confirmed" };
-        other.s.drafts.drf_1 = { ...other.s.drafts.drf_1!, status: "replaced", replaced_by: "drf_2" } as never;
-        await other.tap();
-        expect(String(other.w.told()?.answer), JSON.stringify(said)).toMatch(/^failed: /);
-        expect(await approvedWith(other.w), JSON.stringify(said)).toBeUndefined();
       }
     });
 
@@ -8509,6 +8619,169 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
 // know is closed ("unknown is closed"), and only "It only reads" opens it, which KIFF offers where it puts kind_floor
 // read. A re-ask whose every read is closed with no such offer opens nothing, whatever the owner taps: the chat's read
 // answers it to Coach before Approve exists, from KIFF's own view of that Card, and the owner reads why.
+// 28 Dec: a computer asked for a connection, its person approved it on the phone from the list of what needs them, and no
+// device reported it to the chat: the card read "is connected" and Coach went on waiting.
+describe("a connection approved elsewhere is told to Coach as the chat is read, as its report would have told it", () => {
+  const CHAT = `/v1/tafs/${COACH}/conversation`;
+  const later = (s: number) => new Date(NOW.getTime() + s * 1000);
+  const yes = (over: Record<string, unknown> = {}, seconds = 60) => grant({ status: "connected", approval: { approved_at: later(seconds).toISOString() }, ...over });
+  type Read = { body: Record<string, unknown> };
+  const a1 = (r: Read) =>
+    (r.body.components as Array<{ component: { id?: string; signs?: unknown }; answer?: { state: string; words: string; answer?: string } }>).find((c) => c.component.id === "a1");
+  /** A chat whose card was shown at NOW, read two minutes later, with whatever planque and KIFF hold by then. */
+  const waiting = async (over: Partial<Services>, card: Record<string, unknown> = {}) => {
+    const s = services();
+    Object.assign(s, over);
+    const w = await world(s, card);
+    w.at(later(120));
+    return { ...w, s };
+  };
+
+  it("connected since the card was shown, and no report: Coach hears approved once, and the card is drawn answered", async () => {
+    const w = await waiting({ grants: [yes()] });
+    const read = await w.call("GET", CHAT, undefined);
+    expect(w.told()?.answer).toBe("approved");
+    expect(a1(read)?.answer).toMatchObject({ state: "answered", answer: "approved" });
+    const first = w.told();
+    const again = await w.call("GET", CHAT, undefined);
+    expect(a1(again)?.answer).toMatchObject({ state: "answered", answer: "approved" });
+    expect(w.told()).toBe(first);
+  });
+
+  it("signed in with no tools given yet: Coach hears that, and never approved", async () => {
+    const w = await waiting({ grants: [yes({ status: "listed" })] });
+    await w.call("GET", CHAT, undefined);
+    expect(w.told()?.answer).toMatch(/^failed: Stripe is signed in; /);
+  });
+
+  it("its Card still waits: Coach hears that it's connected and its Card is next, never approved", async () => {
+    const w = await waiting({ grants: [yes()], drafts: { drf_1: { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD } } }, { draft: "drf_1" });
+    await w.call("GET", CHAT, undefined);
+    expect(w.told()?.answer).toBe("failed: Stripe is connected; its Card is next: show the approval again for its Card alone");
+  });
+
+  it("its Card still waits seconds after the yes: the same tap may be signing it, so nothing is said yet", async () => {
+    const w = await waiting({ grants: [yes({}, 115)], drafts: { drf_1: { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD } } }, { draft: "drf_1" });
+    await w.call("GET", CHAT, undefined);
+    expect(w.told()).toBeUndefined();
+  });
+
+  it("signed in with no tools given yet, and a Card still to sign: Coach is told nothing", async () => {
+    const w = await waiting({ grants: [yes({ status: "listed" })], drafts: { drf_1: { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD } } }, { draft: "drf_1" });
+    expect(a1(await w.call("GET", CHAT, undefined))).toBeDefined();
+    expect(w.told()).toBeUndefined();
+  });
+
+  it("its Card issued too: Coach hears approved", async () => {
+    const w = await waiting({ grants: [yes()], drafts: { drf_1: { status: "confirmed", version: "v3", agent_id: "refunds-x", cards: ONE_CARD } } }, { draft: "drf_1" });
+    await w.call("GET", CHAT, undefined);
+    expect(w.told()?.answer).toBe("approved");
+  });
+
+  it("its Card not read: nothing is said, and the next read asks again", async () => {
+    const w = await waiting({ grants: [yes()], drafts: {} }, { draft: "drf_1" });
+    await w.call("GET", CHAT, undefined);
+    expect(w.told()).toBeUndefined();
+  });
+
+  it("its Card issued while planque's list is late: another app of it may still wait, so nothing is said", async () => {
+    const w = await waiting({ grants: [yes()], grantsDelayMs: 2500, drafts: { drf_1: { status: "confirmed", version: "v3", agent_id: "refunds-x", cards: ONE_CARD } } }, { draft: "drf_1" });
+    await w.call("GET", CHAT, undefined);
+    expect(w.s.readByID).toContain("g_1");
+    expect(w.told()).toBeUndefined();
+    w.s.grantsDelayMs = 0;
+    await w.call("GET", CHAT, undefined);
+    expect(w.told()?.answer).toBe("approved");
+  });
+
+  it("what Coach is told is kept before Coach hears it, so a report that comes in between says nothing twice", async () => {
+    const w = await waiting({ grants: [yes()] });
+    const told = () => [...w.coach.held.keys()].filter((k) => k.includes("#job-connect-told#")).length;
+    const answerCard = w.agents.api.answerCard;
+    let kept = -1;
+    w.agents.api.answerCard = async (...args: Parameters<typeof answerCard>) => { kept = told(); return answerCard(...args); };
+    await w.call("GET", CHAT, undefined);
+    expect(w.told()?.answer).toBe("approved");
+    expect(kept).toBe(1);
+  });
+
+  it("telling Coach fails: nothing is kept or drawn as answered, and the next read tells it", async () => {
+    const w = await waiting({ grants: [yes()] });
+    w.agents.fail.set("answerCard", new AgentsError(502, "away"));
+    const failed = await w.call("GET", CHAT, undefined);
+    expect(a1(failed)?.answer).toBeUndefined();
+    expect([...w.coach.held.keys()].filter((k) => k.includes("#job-connect"))).toEqual([]);
+    w.agents.fail.delete("answerCard");
+    const read = await w.call("GET", CHAT, undefined);
+    expect(w.told()?.answer).toBe("approved");
+    expect(a1(read)?.answer).toMatchObject({ state: "answered", answer: "approved" });
+  });
+
+  it("the server stops as Coach is told: the card stands answered, and a read a minute later tells Coach, once", async () => {
+    const w = await waiting({ grants: [yes()] });
+    const answerCard = w.agents.api.answerCard;
+    let asked = 0;
+    w.agents.api.answerCard = () => { asked++; return new Promise(() => undefined); };
+    void w.call("GET", CHAT, undefined);
+    await vi.waitFor(() => expect(asked).toBe(1));
+    expect(untold(w.coach)).toBe(1);
+    w.agents.api.answerCard = async (...args: Parameters<typeof answerCard>) => { asked++; return answerCard(...args); };
+    // Still within that request's time: it may be telling Coach yet.
+    w.at(later(150));
+    expect(a1(await w.call("GET", CHAT, undefined))?.answer).toMatchObject({ state: "answered", answer: "approved" });
+    expect(asked).toBe(1);
+    w.at(later(180));
+    const reads = await Promise.all([w.call("GET", CHAT, undefined), w.call("GET", CHAT, undefined)]);
+    for (const read of reads) expect(a1(read)?.answer).toMatchObject({ state: "answered", answer: "approved" });
+    expect(w.told()?.answer).toBe("approved");
+    expect(asked).toBe(2);
+    expect(untold(w.coach)).toBe(0);
+    w.at(later(600));
+    await w.call("GET", CHAT, undefined);
+    expect(asked).toBe(2);
+  });
+
+  // Tools asked for on a connection that was there, and declined: planque leaves it connected with what it had.
+  for (const [name, g] of [
+    ["connected before the card was shown, as a declined addition leaves it", yes({}, -600)],
+    ["connected with no word of when it was approved", grant({ status: "connected" })],
+    ["tools asked for and still waiting", yes({ status: "pending" })],
+    ["its tools still being registered", yes({ status: "connecting" })],
+    ["Setup's reads asked again and still waiting", yes({ setup_reads_ask: { tools: ["get_charge"], digest: "sha256:reask-1" } })],
+  ] as const) {
+    it(`${name}: Coach is told nothing`, async () => {
+      const w = await waiting({ grants: [g], setupReadsView: { id: "setup-reads-g_1", grants: [{ action: "get_charge", gate: "open", tool_class: "read" }] } });
+      const read = await w.call("GET", CHAT, undefined);
+      expect(a1(read)).toBeDefined();
+      expect(w.told()).toBeUndefined();
+    });
+  }
+
+  it("a read with no proof of the device's, or by someone who can't manage Cards: Coach is told nothing", async () => {
+    const w = await waiting({ grants: [yes()] });
+    await w.call("GET", CHAT, undefined, { "planque-device-signature": "" });
+    expect(w.told()).toBeUndefined();
+    await w.call("GET", CHAT, undefined, {}, undefined, "ana-ro");
+    expect(w.told()).toBeUndefined();
+  });
+
+  it("the report that comes after the read hears the same, and Coach isn't told twice", async () => {
+    const s = services();
+    const w = await world(s);
+    const r = await w.call("POST", ASK, { grant: "g_1", shown_digest: sha256(grant().request) });
+    expect(r.body.outcome).toBe("sign");
+    s.grants = [yes()];
+    w.at(later(120));
+    await w.call("GET", CHAT, undefined);
+    const first = w.told();
+    expect(first?.answer).toBe("approved");
+    const late = await w.call("POST", `${ASK}/${(r.body.ask as { id: string }).id}`, { result: "connected" }, { "kiff-device-signature": "t=2026-10-16T12:02:00Z,v1=sig" });
+    expect(late.body).toMatchObject({ outcome: "answered", answer: "approved" });
+    expect(w.told()).toBe(first);
+    expect(JSON.stringify([...w.agents.runs])).not.toContain("settled after their message");
+  });
+});
+
 describe("a re-ask of Setup's reads that opens nothing is answered as the chat is read", () => {
   const CHAT = `/v1/tafs/${COACH}/conversation`;
   const reask = (tools = ["stripe_api_details"]) => grant({ status: "connected", setup_reads_ask: { tools, digest: "sha256:reask-1" } });
@@ -8541,6 +8814,27 @@ describe("a re-ask of Setup's reads that opens nothing is answered as the chat i
     const again = await w.call("GET", CHAT, undefined);
     expect(a1(again)?.answer?.words).toBe(WORDS.readsNotSetUpAlone("Stripe"));
     expect(w.told()).toBe(first);
+  });
+
+  it("the server stops as Coach is told, and the view can't be read by then: a read a minute later tells what was found, once", async () => {
+    const s = services();
+    s.grants = [reask()];
+    s.setupReadsView = { id: "setup-reads-g_1", grants: [closed("stripe_api_details")] };
+    const w = await world(s);
+    const answerCard = w.agents.api.answerCard;
+    let asked = 0;
+    w.agents.api.answerCard = () => { asked++; return new Promise(() => undefined); };
+    void w.call("GET", CHAT, undefined);
+    await vi.waitFor(() => expect(asked).toBe(1));
+    w.agents.api.answerCard = async (...args: Parameters<typeof answerCard>) => { asked++; return answerCard(...args); };
+    s.setupReadsView = 500;
+    for (const [seconds, times] of [[30, 1], [60, 2], [600, 2]] as const) {
+      w.at(new Date(NOW.getTime() + seconds * 1000));
+      expect(a1(await w.call("GET", CHAT, undefined))?.answer?.words, String(seconds)).toBe(WORDS.readsNotSetUpAlone("Stripe"));
+      expect(asked, String(seconds)).toBe(times);
+    }
+    expect(String(w.told()?.answer)).toContain("Setup can't read stripe_api_details on Stripe");
+    expect(untold(w.coach)).toBe(0);
   });
 
   it("any read KIFF opens or offers \"It only reads\" on is the owner's to approve: the card is drawn as before", async () => {
@@ -9141,6 +9435,60 @@ describe("a draft KIFF made from the rules", () => {
       expect(await tap("v4")).toMatchObject({ outcome: "sign" });
     });
 
+    // A change of the day's total, said in a new chat: the look and the 50 each were signed weeks ago, and nobody typed them here.
+    describe("a change that leaves the rest as it was signed", () => {
+      const kept = { ...refund.limits![0], stays: true }, daily = { ...refund.limits![1], asked: "never more than €200 a day" };
+      const CHANGED = [{ ...refund, stays: true, limits: [kept, daily] }, { ...read, stays: true }];
+      /** KIFF's own word on it, in its rules' order. */
+      const STAYS = [{ each_call: true, limits: [0] }, { each_call: true, limits: [] }];
+      const SAID = "Refunds: never more than €200 a day.";
+
+      it("asks whose idea it was of the new figure alone, and nothing kept reads as Coach's suggestion", async () => {
+        const { s, w, tap } = await opened({ missing: ["suggested"], stays: STAYS }, { said: SAID, rules: CHANGED });
+        const asked: Completing[] = [];
+        kiff(s, asked);
+        const chat = JSON.stringify((await read1(w)).body);
+        expect(asked).toEqual([{ version: "v3", suggested: [{ tool: "refund_charge", limit: 1, words: "never more than €200 a day" }] }]);
+        expect(chat).not.toContain("Coach's suggestion");
+        expect(await tap("v4")).toMatchObject({ outcome: "sign" });
+      });
+
+      // Every Coach that people have writes such a notice: KIFF says what stays, and the notice nothing of it.
+      it("takes a notice that says nothing of what stays, and calls none of that Coach's", async () => {
+        const { s, w, tap } = await opened({ missing: ["suggested"], stays: STAYS }, { said: SAID, rules: [{ ...refund, limits: [refund.limits![0], daily] }, read] });
+        const asked: Completing[] = [];
+        kiff(s, asked);
+        await read1(w);
+        expect(asked).toEqual([{ version: "v3", suggested: [{ tool: "refund_charge", limit: 1, words: "never more than €200 a day" }] }]);
+        expect(await tap("v4")).toMatchObject({ outcome: "sign" });
+      });
+
+      it("still says Coach's of a new figure that nobody typed", async () => {
+        const { s, w } = await opened({ missing: ["suggested"], stays: STAYS }, { said: "Fewer refunds, please.", rules: CHANGED });
+        const asked: Completing[] = [];
+        kiff(s, asked);
+        await read1(w);
+        expect(asked[0]!.suggested).toEqual([{ tool: "refund_charge", limit: 1 }]);
+      });
+
+      it.each([
+        ["the notice says a rule stays that KIFF says was put", CHANGED, [STAYS[0], { each_call: false, limits: [] }]],
+        ["the notice says a limit stays that KIFF says was put", CHANGED, [{ each_call: true, limits: [] }, STAYS[1]]],
+        ["the notice says that something stays, and KIFF nothing of it", CHANGED, undefined],
+        ["the notice says half of what KIFF says stays", [CHANGED[0], read], STAYS],
+        ["KIFF says it in a shape nobody here knows", CHANGED, [{ each_call: "yes", limits: [0] }, STAYS[1]]],
+      ])("refuses it as unreadable, finished or not, with nothing said to KIFF: %s", async (_why, rules, stays) => {
+        for (const missing of [["suggested"], undefined]) {
+          const { s, w, tap } = await opened({ missing, ...(stays ? { stays } : {}) }, { said: SAID, rules });
+          const asked: Completing[] = [];
+          kiff(s, asked);
+          expect(await tap()).toMatchObject({ outcome: "answered", note: WORDS.rulesRequired, answer: expect.stringContaining("can't read whole") });
+          await read1(w);
+          expect(asked).toEqual([]);
+        }
+      });
+    });
+
     it("tells KIFF which tool a look of Coach's was chosen for, and signs the draft that KIFF finishes with it", async () => {
       const { s, w, tap } = await opened({ missing: ["suggested"] }, { rules: [RULES[0], { ...read, for: { tool: "refund_charge" } }] });
       const asked: Completing[] = [];
@@ -9181,11 +9529,11 @@ describe("a draft KIFF made from the rules", () => {
       expect(await mine.tap()).toMatchObject({ outcome: "read_again" });
     });
 
-    /** The approval cards a read of the chat draws, by id: a draft's version, its answer, and what the app reads on for. */
+    /** The approval cards a read of the chat draws, by id, but for the chat's first (a1), which a2 took the place of: a draft's version, its answer, and what the app reads on for. */
     type Drawn = { component: { type: string; id: string; draft_version?: string; signs?: unknown }; answer?: { state: string; answer?: string; words: string } };
     const cards = async (w: Awaited<ReturnType<typeof world>>, headers: Record<string, string> = {}, token = "ana") => {
       const { body } = await w.call("GET", `/v1/tafs/${COACH}/conversation`, undefined, headers, undefined, token);
-      const drawn = (body.components as Drawn[]).filter((c) => c.component.type === "approval");
+      const drawn = (body.components as Drawn[]).filter((c) => c.component.type === "approval" && c.component.id !== "a1");
       return { drawn, a2: drawn.findLast((c) => c.component.id === "a2"), working: body.working as { session: string; run: string } | null };
     };
     /** What Coach was told on card a2: its answer. */
@@ -9359,6 +9707,218 @@ describe("a draft KIFF made from the rules", () => {
   });
 });
 
+describe("a request that Coach changed: the older card ends, and only the newer one takes a yes", () => {
+  const CHAT = `/v1/tafs/${COACH}/conversation`;
+  const YES = { grant: "g_1", draft: "drf_1", shown_digest: sha256(grant().request) };
+  /** Two drafts for one taf: the older may do what its person has narrowed since. */
+  const waits = (newer: Services["drafts"][string] = {} as never, over: Partial<Services> = {}) => ({ ...services(), drafts: {
+    drf_1: { status: "draft", version: "v1", agent_id: "refunds-x", cards: ONE_CARD },
+    drf_2: { status: "draft", version: "v1", agent_id: "refunds-x", cards: ONE_CARD, ...newer },
+  }, ...over }) as Services;
+  type World = Awaited<ReturnType<typeof world>>;
+  /** The person writes under the waiting card, as kiff/agents keeps it (their words are its answer), and the run goes on. */
+  const writes = (w: World, text = "No, only 50 a day") => {
+    const q = w.stored.requirements!.find((x) => (x.input as { id?: string }).id === "a1")!;
+    q.answered = NOW.toISOString();
+    q.result = { answer: null, words: `In your words: “${text}”`, wrote: text };
+    w.stored.status = "RUNNING";
+    const list = w.agents.events.get(w.stored.session)!;
+    list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "a1", type: "approval", answer: null, words: q.result.words, wrote: text } } as never);
+  };
+  const changed = async (s: Services, newer: Record<string, unknown> = {}) => {
+    const w = await world(s, { draft: "drf_1" });
+    writes(w);
+    w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_2", draft: "drf_2", ...newer });
+    return w;
+  };
+  const drawn = async (w: World, id: string) => {
+    const read = await w.call("GET", CHAT, undefined);
+    return (read.body.components as Array<{ component: { id: string }; answer?: { state: string; answer?: string; words: string } }>).findLast((c) => c.component.id === id);
+  };
+
+  it("refuses a yes to the older card from a device that still shows it, says why, and withdraws its draft", async () => {
+    const s = waits();
+    const w = await changed(s);
+    w.neverRead();
+    const r = await w.call("POST", ASK, YES);
+    expect([r.status, r.body.code]).toEqual([409, "card_replaced"]);
+    expect(r.body.words).toBe("A newer card replaced this one.");
+    expect(s.withdrawn).toEqual(["ana drf_1 draft"]);
+    expect(s.drafts.drf_2!.status).toBe("draft");
+  });
+
+  // Attack: words said just before the tap bring a newer card while the phone asks for the finger, and a computer reads the chat
+  it("a read of the chat ends no card whose yes is being given on another device, and ends it once that came to nothing", async () => {
+    const s = waits();
+    const w = await world(s, { draft: "drf_1" });
+    const asked = await w.call("POST", ASK, YES);
+    expect(asked.body.outcome).toBe("sign");
+    writes(w);
+    w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_2", draft: "drf_2" });
+    await drawn(w, "a1");
+    expect(s.withdrawn).toBeUndefined();
+    expect(s.drafts.drf_1!.status).toBe("draft");
+    w.at(new Date(NOW.getTime() + 21 * 60_000));
+    await drawn(w, "a1");
+    expect(s.withdrawn).toEqual(["ana drf_1 draft"]);
+  });
+
+  it("ends the older draft as the chat is read, so no yes given elsewhere can count for it, and leaves the newer card to approve", async () => {
+    const s = waits();
+    const w = await changed(s);
+    expect((await drawn(w, "a2"))?.answer).toBeUndefined();
+    expect(s.withdrawn).toEqual(["ana drf_1 draft"]);
+    expect([s.drafts.drf_1!.status, s.drafts.drf_2!.status]).toEqual(["discarded", "draft"]);
+    // Read again, on this device or another: it's ended once.
+    await drawn(w, "a2");
+    expect(s.withdrawn).toHaveLength(1);
+  });
+
+  it("knows the request by its connection too, where the newer draft is written for another agent", async () => {
+    const s = waits({ status: "draft", version: "v1", agent_id: "refunds-y" });
+    const w = await changed(s, { grant: "g_1" });
+    w.neverRead();
+    expect((await w.call("POST", ASK, YES)).body.code).toBe("card_replaced");
+  });
+
+  it("an older card still open in a run of its own is drawn as asked again, in the person's words, and never as a failure", async () => {
+    const s = waits();
+    const w = await world(s, { draft: "drf_1" });
+    const next = await w.agents.api.startRun("t_acme", COACH, "Only 50 a day", { requester: { kind: "member", id: "u_ana" }, session: w.stored.session } as never);
+    w.agents.ask(w.agents.runs.find((r) => r.id === next.id)!, { type: "approval", id: "a2", grant: "g_2", draft: "drf_2" });
+    expect((await drawn(w, "a1"))?.answer).toMatchObject({ state: "answered", answer: "asked again", words: "A newer card replaced this one." });
+    expect((await drawn(w, "a2"))?.answer).toBeUndefined();
+    expect(s.drafts.drf_1!.status).toBe("discarded");
+  });
+
+  /** Coach shows the first card's draft once more, in a turn of its own: both cards stand there with their Approve. */
+  const again = async (s: Services, card: Record<string, unknown> = { grant: "g_1", draft: "drf_1" }) => {
+    const w = await world(s, { draft: "drf_1" });
+    const next = await w.agents.api.startRun("t_acme", COACH, "Where's the card?", { requester: { kind: "member", id: "u_ana" }, session: w.stored.session } as never);
+    w.agents.ask(w.agents.runs.find((r) => r.id === next.id)!, { type: "approval", id: "a2", ...card });
+    return w;
+  };
+  const heard = (w: World, id: string) => w.agents.calls.filter((c) => new RegExp(`^answerCard .* ${id} `).test(c));
+
+  it("the same draft shown again ends the card before it on every device, and keeps its draft for the newer one", async () => {
+    const s = waits();
+    const w = await again(s);
+    for (const device of ["the first", "the second"]) {
+      expect((await drawn(w, "a1"))?.answer, device).toMatchObject({ state: "answered", answer: "asked again", words: "A newer card replaced this one." });
+      expect((await drawn(w, "a2"))?.answer, device).toBeUndefined();
+    }
+    expect(s.withdrawn).toBeUndefined();
+    expect(s.drafts.drf_1!.status).toBe("draft");
+  });
+
+  it("the same draft shown again: a yes to the older card signs nothing, before the chat is read again too", async () => {
+    const w = await again(waits());
+    const r = await w.call("POST", ASK, YES);
+    expect([r.status, r.body.code, r.body.words]).toEqual([409, "card_replaced", "A newer card replaced this one."]);
+    expect((await w.call("POST", ASK.replace("/a1/", "/a2/"), YES)).body.outcome).toBe("sign");
+  });
+
+  it("two connections of one draft are two approvals, and a yes that the draft had already isn't said to be replaced", async () => {
+    const two = await again(waits(), { grant: "g_2", draft: "drf_1" });
+    expect((await drawn(two, "a1"))?.answer).toBeUndefined();
+    expect((await two.call("POST", ASK, YES)).body.outcome).toBe("sign");
+    const s = waits();
+    s.drafts.drf_1!.status = "confirmed";
+    const given = await again(s);
+    expect((await drawn(given, "a1"))?.answer?.words).not.toBe("A newer card replaced this one.");
+    expect(heard(given, "a1").join()).not.toContain("a newer approval card");
+  });
+
+  /** One draft that makes two connections, a card for each in one turn; then Coach goes on with `later`, in a turn of its own. */
+  const twoCards = async (s: Services, ...later: Array<Record<string, unknown>>) => {
+    const w = await world(s, { draft: "drf_1" });
+    w.agents.ask(w.stored, { type: "approval", id: "b1", grant: "g_2", draft: "drf_1" });
+    const next = await w.agents.api.startRun("t_acme", COACH, "Only 50 a day", { requester: { kind: "member", id: "u_ana" }, session: w.stored.session } as never);
+    for (const card of later) w.agents.ask(w.agents.runs.find((r) => r.id === next.id)!, { type: "approval", ...card });
+    return w;
+  };
+  const CHANGE = { id: "a2", grant: "g_2", draft: "drf_2" };
+
+  it("a change ends each card of a draft that makes two connections, and not the last one alone", async () => {
+    const s = waits();
+    const w = await twoCards(s, CHANGE);
+    for (const id of ["a1", "b1"]) expect((await drawn(w, id))?.answer, id).toMatchObject({ answer: "asked again", words: "A newer card replaced this one." });
+    expect((await drawn(w, "a2"))?.answer).toBeUndefined();
+    expect(s.drafts.drf_1!.status).toBe("discarded");
+  });
+
+  it("a yes to the first of two cards signs nothing once Coach changed them, before the chat is read again too", async () => {
+    const s = waits();
+    const r = await (await twoCards(s, CHANGE)).call("POST", ASK, YES);
+    expect([r.status, r.body.code]).toEqual([409, "card_replaced"]);
+    expect(s.drafts.drf_1!.status).toBe("discarded");
+  });
+
+  it("a draft shown again beside another one, in one turn, is no change: its last card goes on waiting", async () => {
+    const s = waits();
+    const w = await twoCards(s, { id: "a3", grant: "g_1", draft: "drf_1" }, CHANGE);
+    expect((await drawn(w, "a1"))?.answer).toMatchObject({ answer: "asked again" });
+    for (const id of ["a3", "a2"]) expect((await drawn(w, id))?.answer, id).toBeUndefined();
+    expect(s.drafts.drf_1!.status).toBe("draft");
+  });
+
+  it("Coach hears once that the older card is over, for a draft shown again and for one that it changed", async () => {
+    const same = await again(waits()), other = await again(waits(), { grant: "g_2", draft: "drf_2" });
+    for (const [w, what] of [[same, "the same draft"], [other, "a changed one"]] as const) {
+      await drawn(w, "a1");
+      await drawn(w, "a1");
+      expect(heard(w, "a1"), what).toHaveLength(1);
+      expect(heard(w, "a1")[0], what).toContain(REPLACED_ANSWER);
+      expect(heard(w, "a2"), what).toHaveLength(0);
+      expect((await drawn(w, "a1"))?.answer, what).toMatchObject({ answer: "asked again", words: "A newer card replaced this one." });
+    }
+  });
+
+  it("says it in the words the apps have for it, in every language they ship", () => {
+    for (const lang of LANGUAGES) {
+      const own = (JSON.parse(readFileSync(new URL(`../../app/strings/${lang}/knob.json`, import.meta.url), "utf8")) as Record<string, string>)["knob.replaced"];
+      // Brazil's holds only what differs from Portugal's.
+      if (own !== undefined) expect(wordsIn(lang).approval_replaced, lang).toBe(own);
+      else expect(lang).toBe("pt-BR");
+    }
+  });
+
+  it("leaves two requests for two tafs, each with its own yes", async () => {
+    const s = waits({ status: "draft", version: "v1", agent_id: "invoices-y" });
+    const w = await changed(s);
+    expect((await w.call("POST", ASK, YES)).body.code).not.toBe("card_replaced");
+    await drawn(w, "a2");
+    expect(s.withdrawn).toBeUndefined();
+  });
+
+  it("leaves two cards that Coach drew in one turn: neither is a change of the other", async () => {
+    const s = waits();
+    const w = await world(s, { draft: "drf_1" });
+    w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_2", draft: "drf_2" });
+    expect((await w.call("POST", ASK, YES)).body.code).not.toBe("card_replaced");
+    expect((await drawn(w, "a1"))?.answer).toBeUndefined();
+    expect(s.withdrawn).toBeUndefined();
+  });
+
+  it("a yes given before the change stays given: nothing is withdrawn, and nothing says it was replaced", async () => {
+    const s = waits({} as never);
+    s.drafts.drf_1!.status = "confirmed";
+    const w = await changed(s);
+    await drawn(w, "a2");
+    expect((await w.call("POST", ASK, YES)).body.code).not.toBe("card_replaced");
+    expect(s.withdrawn).toBeUndefined();
+  });
+
+  it("a newer draft that can't be read ends nothing", async () => {
+    const s = waits();
+    delete s.drafts.drf_2;
+    const w = await changed(s);
+    await drawn(w, "a2");
+    expect((await w.call("POST", ASK, YES)).body.code).not.toBe("card_replaced");
+    expect(s.withdrawn).toBeUndefined();
+  });
+});
+
 describe("a no to an approval card ends the approval, not only its card", () => {
   const CHAT = `/v1/tafs/${COACH}/conversation`;
   const ANSWER = `/v1/tafs/${COACH}/components/a1/answer`;
@@ -9446,21 +10006,14 @@ describe("a no to an approval card ends the approval, not only its card", () => 
     }
   });
 
-  it("withdraws the draft that took the card's place, not the one that's gone", async () => {
-    const s = waits({ drafts: { drf_1: { status: "replaced", replaced_by: "drf_2" }, drf_2: { status: "draft", version: "v2", cards: ONE_CARD } } });
-    const w = await world(s, { draft: "drf_1" });
-    await w.call("POST", ANSWER, { answer: "declined" });
-    expect(s.withdrawn).toEqual(["ana drf_2 draft"]);
-  });
-
   it("a no to a card that's settled ends nothing: the new card that took its place waits as before", async () => {
-    // The card's draft was replaced, its card closed for it, and Coach shows a new one: another device still draws the old.
+    // The card's draft was withdrawn, its card closed for it, and Coach shows a new one: another device still draws the old.
     for (const later of [undefined, "q1"]) {
       const s = waits();
       const w = await (later ? two(s) : world(s, { draft: "drf_1" }));
-      s.drafts.drf_1 = { status: "replaced", replaced_by: "drf_2" };
+      s.drafts.drf_1 = { status: "discarded" };
       s.drafts.drf_2 = { status: "draft", version: "v2", cards: ONE_CARD };
-      await w.call("POST", ANSWER, { answer: "failed: the Card draft is replaced" });
+      await w.call("POST", ANSWER, { answer: "failed: the Card draft is discarded" });
       // Settled in the chat, or in the run alone while the question beside it waits.
       expect(w.agents.events.get(w.stored.session)!.some((e) => e.kind === "answered" && (e.body as { id?: string }).id === "a1")).toBe(!later);
       w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_1", draft: "drf_2" });
@@ -9483,18 +10036,18 @@ describe("a no to an approval card ends the approval, not only its card", () => 
   });
 
   it("a no to a card whose run is over ends its own draft, and never the one that took its place", async () => {
-    for (const replaced of [false, true]) {
+    for (const gone of [false, true]) {
       const s = waits();
       const w = await world(s, { draft: "drf_1" });
       s.drafts.drf_2 = { status: "draft", version: "v2", cards: ONE_CARD };
-      if (replaced) s.drafts.drf_1 = { status: "replaced", replaced_by: "drf_2" };
+      if (gone) s.drafts.drf_1 = { status: "discarded" };
       w.agents.runs.find((x) => x.id === w.stored.id)!.status = "COMPLETED";
       w.phones.push({ token: "ana-1", environment: "production", subject: "u_ana", answers: true, at: "" });
       const r = await w.call("POST", ANSWER, { answer: "declined" });
-      expect([r.status, r.body.code]).toEqual([409, replaced ? "card_not_waiting" : "said_no"]);
+      expect([r.status, r.body.code]).toEqual([409, gone ? "card_not_waiting" : "said_no"]);
       // The no ended this one, and her other screens hear so; one that ended nothing tells nobody.
-      expect(w.screens.map((x) => x.payload)).toEqual(replaced ? [] : [{ aps: { "content-available": 1 }, change: "taf", taf_id: COACH }]);
-      expect(s.withdrawn).toEqual(replaced ? undefined : ["ana drf_1 draft"]);
+      expect(w.screens.map((x) => x.payload)).toEqual(gone ? [] : [{ aps: { "content-available": 1 }, change: "taf", taf_id: COACH }]);
+      expect(s.withdrawn).toEqual(gone ? undefined : ["ana drf_1 draft"]);
       expect(s.drafts.drf_2!.status).toBe("draft");
     }
   });

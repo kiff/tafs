@@ -76,7 +76,51 @@ fun DriveSheet(
     }
     return
   }
+  FocusBackAfterSheet()
   ModalSheet(onDismissRequest, sheetState, containerColor, modifier, sheetGesturesEnabled, secure, maxWidth, content)
+}
+
+/**
+ * Material's bottom sheet, once its window is gone, can leave the input system with no focused window: the window manager gives
+ * the focus back to the activity's window, and the input system never hears it. Every key after it, Back or a keyboard's, then
+ * waits for nobody, and after 5 s Android says the app isn't responding (seen on Android 14, 28 Dec, by opening and closing
+ * Account; a plain dialog of ours gave the focus back, so did a system app's). Once a sheet has left, the activity's window is made
+ * unfocusable and focusable again, which has the window manager say its focus anew.
+ */
+@Composable
+private fun FocusBackAfterSheet() {
+  val activity = androidx.compose.ui.platform.LocalContext.current.activity()
+  androidx.compose.runtime.DisposableEffect(activity) {
+    onDispose { activity?.let(SheetFocus::giveBack) }
+  }
+}
+
+private tailrec fun android.content.Context.activity(): android.app.Activity? = when (this) {
+  is android.app.Activity -> this
+  is android.content.ContextWrapper -> baseContext.activity()
+  else -> null
+}
+
+object SheetFocus {
+  /** After a sheet leaves the composition, how long until its window is surely gone: its exit is drawn within it. */
+  const val AFTER_MS = 400L
+
+  /** For tests: each window whose focus was said anew. */
+  internal var onGiveBack: ((android.view.Window) -> Unit)? = null
+
+  fun giveBack(activity: android.app.Activity) {
+    val view = activity.window?.decorView ?: return
+    view.postDelayed({
+      if (activity.isFinishing || activity.isDestroyed) return@postDelayed
+      val window = activity.window
+      val unfocusable = android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+      // A window that is unfocusable on purpose stays so.
+      if (window.attributes.flags and unfocusable != 0) return@postDelayed
+      window.addFlags(unfocusable)
+      window.clearFlags(unfocusable)
+      onGiveBack?.invoke(window)
+    }, AFTER_MS)
+  }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

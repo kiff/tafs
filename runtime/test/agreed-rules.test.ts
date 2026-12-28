@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cardRulesOf, type CardRule, heldOff, heldTools, type HeldTool, inCardShape, marksIn, marksOn, type RuleLimit, rulesDigest, sameMark, theirWords, withMarks } from "../src/cloud/agreed-rules.js";
+import { cardRulesOf, type CardRule, heldOff, heldTools, type HeldTool, inCardShape, keptByKIFF, marksIn, marksOfDraft, marksOn, type RuleLimit, type RuleMark, rulesDigest, sameMark, staysOn, theirWords, withMarks } from "../src/cloud/agreed-rules.js";
 
 const KIFF = JSON.parse(readFileSync(new URL("./fixtures/kiff-rules.json", import.meta.url), "utf8")) as { cases: Array<{ name: string; rules: CardRule[]; digest: string }> };
 const REFUND: CardRule = { tool: "refund_charge", each_call: "runs", limits: [
@@ -80,6 +80,58 @@ describe("whose idea it was", () => {
     expect(marksOn(notice(limited("refund_charge") as never), typed, () => true)).toEqual(of("refund_charge"));
     expect(marksOn(notice(limited("refund_charge") as never, limited("send_payout") as never), typed, () => true)).toEqual([...of("refund_charge"), ...of("send_payout")]);
     expect(marksOn(notice({ ...limited("refund_charge"), asked: "refund customers" } as never), typed, () => true)).toEqual([of("refund_charge")[1]]);
+  });
+
+  // Invariant: what a change leaves as its person signed it is theirs, in whatever chat the change is said
+  // Category: truth
+  // Attack: whose idea a rule was is worked out from one chat's words, and a change is mostly said in a new one
+  it("asks whose idea it was of what a change puts, and never of what only stays, and each of the two is said for itself", () => {
+    const [each, daily] = REFUND.limits!, nobody = () => false, new_chat: string[] = ["At most 200 a day"];
+    const marks = (...rules: unknown[]) => marksOn(notice(...rules), new_chat, nobody);
+    expect(marks({ ...READ, stays: true }, { ...REFUND, stays: true, limits: [{ ...each, stays: true }, { ...daily, stays: true }] })).toEqual([]);
+    expect(marks({ ...REFUND, stays: true, limits: [{ ...each, stays: true }, daily] })).toEqual([{ tool: "refund_charge", limit: 1 }]);
+    expect(marks({ ...REFUND, limits: [{ ...each, stays: true }, { ...daily, asked: "at most 200 a day" }] })).toEqual([{ tool: "refund_charge" }, { tool: "refund_charge", limit: 1, words: "At most 200 a day" }]);
+    const buys = { ...READ, purchase: { currency: "EUR", categories: ["book_stores"] } };
+    expect([marks({ ...buys, stays: true }), marks(buys)]).toEqual([[], [{ tool: "read_charge" }, { tool: "read_charge", kinds: true }]]);
+  });
+
+  it("reads what stays off a notice beside the rules, so they're the same rules, and in no other shape", () => {
+    const [each, daily] = REFUND.limits!;
+    const kept = notice({ ...READ, stays: true }, { ...REFUND, limits: [{ ...each, stays: true }, daily] });
+    expect(rulesDigest(cardRulesOf(kept)!)).toBe(rulesDigest([REFUND, READ]));
+    expect(staysOn(kept)).toEqual([{ tool: "read_charge" }, { tool: "refund_charge", limit: 0 }]);
+    expect(staysOn(notice(READ, REFUND))).toEqual([]);
+    for (const stays of [false, "true", 1, null, { each_call: true }]) {
+      expect([stays, cardRulesOf(notice({ ...READ, stays }))]).toEqual([stays, undefined]);
+      expect([stays, cardRulesOf(notice({ ...REFUND, limits: [{ ...each, stays }] }))]).toEqual([stays, undefined]);
+    }
+    // What stays was signed as it is: nobody says anew that it was Coach's idea.
+    for (const both of [{ ...READ, stays: true, suggested: true }, { ...REFUND, limits: [{ ...each, stays: true, suggested: true }] }, { ...READ, stays: true, purchase: { currency: "EUR", categories: ["book_stores"], suggested: true } }]) expect(cardRulesOf(notice(both))).toBeUndefined();
+  });
+
+  it("reads what stays off KIFF's draft by the rules' places, and nothing at all where one can't be read", () => {
+    const rules = [READ, REFUND], none = { each_call: false, limits: [] }, whole = { each_call: true, limits: [] };
+    expect([keptByKIFF(rules, undefined), keptByKIFF(rules, null), keptByKIFF(rules, [none, none])]).toEqual([[], [], []]);
+    expect(keptByKIFF(rules, [{ ...whole, kept: true }, { each_call: false, limits: [1] }])).toEqual([{ tool: "read_charge" }, { tool: "refund_charge", limit: 1 }]);
+    for (const bad of [[whole], [whole, none, none], [{ each_call: true, limits: [0] }, none], [none, { each_call: true, limits: [2] }], [none, { each_call: true, limits: [-1] }], [none, { each_call: "yes", limits: [] }], [none, { each_call: true }], [none, { each_call: true, limits: [0, 0] }], [none, true], [none, undefined], {}, "stays"]) {
+      expect([bad, keptByKIFF(rules, bad)]).toEqual([bad, undefined]);
+    }
+  });
+
+  // Attack: this reader and KIFF drift apart, and each is right by a test of its own
+  it("reads what stays off KIFF's own answer, whose rules are the ones it says it of", () => {
+    const served = JSON.parse(readFileSync(new URL("./fixtures/kiff-change-draft-served.json", import.meta.url), "utf8")) as { rules: unknown[]; rules_digest: string; stays: unknown };
+    const rules = cardRulesOf(notice(...served.rules))!;
+    expect(rulesDigest(rules)).toBe(served.rules_digest);
+    expect(keptByKIFF(rules, served.stays)).toEqual([{ tool: "read_charge" }, { tool: "read_charge", limit: 0 }, { tool: "refund_charge" }, { tool: "refund_charge", limit: 0 }]);
+  });
+
+  it("says nobody's idea of what stays, by the limit's own figure and not its place, and keeps every other mark", () => {
+    const [each, daily] = REFUND.limits!, given = { rules: [{ ...REFUND, limits: [daily!, each!] }, READ], marks: [{ tool: "refund_charge" }, { tool: "refund_charge", limit: 0 }, { tool: "refund_charge", limit: 1 }, { tool: "read_charge", words: "look it up" }] };
+    const of = (...stays: RuleMark[]) => marksOfDraft({ rules: [READ, REFUND], stays }, given);
+    expect(of()).toEqual(given.marks);
+    expect(of({ tool: "refund_charge", limit: 0 })).toEqual([{ tool: "refund_charge" }, { tool: "refund_charge", limit: 0 }, { tool: "read_charge", words: "look it up" }]);
+    expect(of({ tool: "refund_charge" }, { tool: "read_charge" })).toEqual([{ tool: "refund_charge", limit: 0 }, { tool: "refund_charge", limit: 1 }, { tool: "read_charge", words: "look it up" }]);
   });
 
   it("marks each figure that isn't theirs, by its place in the rule", () => {

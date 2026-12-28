@@ -72,7 +72,7 @@ test("every screen: each control named, one main landmark, a heading, no tabinde
   await p.click("#side-coach");
   await p.waitForSelector("#message");
   await check("Coach's chat");
-  await p.click("#back");
+  await p.click("#side-overview");
   await p.waitForSelector("#side-needsYou");
   await p.click("#side-needsYou");
   await p.waitForSelector("[data-hold]");

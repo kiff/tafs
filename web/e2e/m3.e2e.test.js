@@ -32,7 +32,8 @@ test("Needs you draws KIFF's holds; Refuse asks first, signs with the device key
   await p.click("#side-needsYou");
   await p.waitForSelector("[data-hold=exc_refund_1]");
   const card = p.locator("[data-hold=exc_refund_1]");
-  assert.match(await card.textContent(), /Rae.*€640\.00.*Refund a payment.*Over the €500.*The taf says.*Order 1042.*Nothing is sent until you approve/s);
+  // The iPad's order (book page 3): the taf, KIFF's amount, the action, the taf's own words, then why it's held right above the answers.
+  assert.match(await card.textContent(), /Rae.*€640\.00.*Refund a payment.*The taf says.*Order 1042.*Over the €500.*Nothing is sent until you approve/s);
   assert.match(await p.textContent("main"), /1 held call can't be shown here/);
   assert.equal(await p.locator("[data-hold=exc_buy_1] button.refuse").count(), 0, "a purchase isn't refused from here");
   const first = await card.locator(".clock").textContent();
@@ -139,12 +140,15 @@ test("declined on the phone offers Ask again; Cancel withdraws the ask; a paused
   assert.ok(fake.state.calls.some((c) => c.startsWith("cancelled ")));
   fake.state.holds = defaultHolds();
   fake.state.askRefusal = "asks_paused";
-  await p.click("#back");
+  await p.click("#side-overview");
   await p.click("#side-needsYou");
   await p.waitForSelector("[data-ask=exc_refund_1]");
   await p.click("[data-ask=exc_refund_1]");
   await p.waitForFunction(() => /can't ask Ana's iPhone for now/.test(document.querySelector("[data-hold=exc_refund_1] .ask")?.textContent ?? ""));
-  assert.equal(await p.locator("[data-hold=exc_refund_1] [data-ask]").count(), 0, "no Ask again while paused");
+  // A paused computer says where on the phone the pause ends, and offers Ask again for once it has: KIFF says paused again
+  // if it hasn't, so the button is never a dead end (as the Mac's HeldAsk, `asksAgain` for paused).
+  assert.match(await p.locator("[data-hold=exc_refund_1] .ask").textContent(), /open Devices in tafs on your phone/, "says how the pause ends");
+  assert.equal(await p.locator("[data-hold=exc_refund_1] [data-ask]").count(), 1, "Ask again while paused");
   fake.state.askRefusal = undefined;
   await ctx.close();
 });
@@ -235,14 +239,14 @@ test("Needs you lists Home's parts before the held calls, in the Mac's order, ea
   await ctx.close();
 });
 
-test("with no held call, Home's parts still show, and never \"Nothing needs you\"", async () => {
+test("with no held call, Home's parts still show, and never \"Nothing is waiting\"", async () => {
   const { PARTS } = await import("../test/needsparts.test.js");
   fake.state.holds = [];
   fake.state.homeNeeds = { coach_waiting: PARTS.coach_waiting };
   const { ctx, p } = await signedIn();
   await p.click("#side-needsYou");
   await p.waitForSelector("[data-coach]");
-  assert.doesNotMatch(await p.textContent("main"), /Nothing needs you/);
+  assert.doesNotMatch(await p.textContent("main"), /Nothing is waiting/);
   await p.click("[data-coach] button");
   await p.waitForSelector(".chat-title");
   assert.equal(await p.textContent(".chat-title"), "Coach");
@@ -293,14 +297,14 @@ test("Coach's waiting chats: Set aside ends one; Set all aside asks first in taf
   assert.deepEqual(fake.state.setAside, ["s9"], "No sends nothing");
   // With two left, tafs cloud still sends its clear words in this fake.
   fake.state.homeNeeds.coach_waiting_clear = { words: { button: "Set all aside", title: "Set both aside?", yes: "Set all aside", no: "Not now" } };
-  await p.click("#back");
+  await p.click("#side-overview");
   await p.click("#side-needsYou");
   await p.waitForSelector("#set-all-aside");
   await p.click("#set-all-aside");
   await p.click("#set-all-yes");
   await p.waitForFunction(() => !document.querySelector("[data-coach]"));
   assert.deepEqual(fake.state.setAside, ["s9", "s10", "s11"]);
-  assert.match(await p.textContent("main"), /Nothing needs you/);
+  assert.match(await p.textContent("main"), /Nothing is waiting\./);
   fake.state.homeNeeds = undefined;
   fake.state.holds = defaultHolds();
   await ctx.close();
@@ -402,7 +406,7 @@ test("Coach's start on a browser that asks its phone: Start asks for the first s
   fake.state.askRefusal = undefined;
   const { ctx, p } = await pairedOnNeedsYou();
   fake.state.noCoach = true;
-  await p.click("#back");
+  await p.click("#side-overview");
   await p.click("#side-coach");
   await p.waitForSelector("#coach-start-ask");
   assert.match(await p.textContent("#coach-start"), /This device can't approve.*Start/s);
@@ -412,7 +416,7 @@ test("Coach's start on a browser that asks its phone: Start asks for the first s
   await p.waitForFunction(() => !document.querySelector("#coach-start-ask")?.disabled);
   assert.equal((await p.textContent("#coach-start")).split("This device can't approve").length - 1, 1);
   fake.state.askRefusal = undefined;
-  await p.click("#back");
+  await p.click("#side-overview");
   await p.click("#side-coach");
   await p.waitForSelector("#coach-start-ask");
   await p.click("#coach-start-ask");

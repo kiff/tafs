@@ -13,7 +13,7 @@ test("a run starts by hand and in no other way", () => {
   assert.deepEqual(/^on:\n((?: .*\n|\n)*)/m.exec(code)[1].match(/^ {2}\S+:/gm), ["  workflow_dispatch:"]);
   assert.doesNotMatch(code, /schedule|cron/);
 });
-test("the jobs have the names the gate looks for", () => assert.deepEqual(Object.keys(jobs), ["check", FIVE, LOOK, EVERY]));
+test("the jobs have the names the gate looks for", () => assert.deepEqual(Object.keys(jobs), ["check", FIVE, "back", LOOK, EVERY]));
 test("only the look waits on its environment, with no secret, no role and nothing it could write with", () => {
   assert.deepEqual(Object.entries(jobs).filter(([, j]) => environment(j) === LOOK_FIRST).map(([n]) => n), [LOOK]);
   assert.match(jobs[LOOK], /^ {4}permissions: \{\}$/m);
@@ -23,6 +23,7 @@ test("only the look waits on its environment, with no secret, no role and nothin
 test("a job writes only its own accounts, once the check says so and after asking again, one at a time", () => {
   const writes = Object.entries(jobs).filter(([, j]) => /write\.sh .*real/.test(j));
   assert.deepEqual(writes.map(([n]) => n), [FIVE, EVERY]);
+  assert.match(jobs.back, /^ {4}concurrency:\n {6}group: upgrade-writes\n {6}cancel-in-progress: false$/m);
   for (const [name, who] of [[FIVE, "five"], [EVERY, "every"]]) {
     const j = jobs[name];
     assert.deepEqual(j.match(/write\.sh .*/g), [`write.sh ${who} real`]);
@@ -45,11 +46,21 @@ test("every job that calls tafs cloud has the upgrade environment and its own ro
     assert.ok(jobs[name].includes("role-to-assume: ${{ secrets.AWS_UPGRADE_ROLE }}") && jobs[name].includes("TEST_URL: ${{ vars.TAFS_TEST_URL }}"));
   }
   assert.doesNotMatch(text, /AWS_DEPLOY_ROLE/);
-  assert.match(jobs.check, /^ {4}if: github\.ref == 'refs\/heads\/main' && vars\.TAFS_CLOUD == 'on'$/m);
+  assert.match(jobs.check, /^ {4}if: github\.ref == 'refs\/heads\/main' && vars\.TAFS_CLOUD == 'on' && !inputs\.back$/m);
+});
+test("a way back is a run of its own: the accounts a secret names, dry unless told, and no other job beside it", () => {
+  const j = jobs.back;
+  assert.match(j, /^ {4}if: github\.ref == 'refs\/heads\/main' && vars\.TAFS_CLOUD == 'on' && inputs\.back$/m);
+  assert.equal(environment(j), "upgrade");
+  assert.ok(j.includes("role-to-assume: ${{ secrets.AWS_UPGRADE_ROLE }}") && j.includes("BACK_TENANTS: ${{ secrets.UPGRADE_BACK_TENANTS }}"));
+  assert.ok(j.includes("MODE: ${{ inputs.dry_run && 'dry' || 'real' }}"));
+  assert.deepEqual(j.match(/write\.sh .*/g), ['write.sh back "$MODE"']);
+  // The others start from the check, which such a run leaves out.
+  for (const name of [FIVE, EVERY]) assert.match(jobs[name], /^ {4}needs: check$/m);
 });
 test("it takes these inputs and no other, dry unless told, and none goes into a script but by its environment", () => {
   const inputs = head.slice(head.indexOf("    inputs:"), head.indexOf("\npermissions:"));
-  assert.deepEqual([...inputs.matchAll(/^ {6}(\w+):$/gm)].map((m) => m[1]), ["dry_run", "test_accounts_only", "owner_go", "owner_go_commit", "look_run"]);
+  assert.deepEqual([...inputs.matchAll(/^ {6}(\w+):$/gm)].map((m) => m[1]), ["dry_run", "test_accounts_only", "back", "owner_go", "owner_go_commit", "look_run"]);
   assert.match(inputs, /dry_run:\n.*\n.*\n {8}default: true/);
   for (const run of code.match(/^ +(- )?run: .*$/gm)) assert.doesNotMatch(run, /\$\{\{|run: [|>]/);
 });

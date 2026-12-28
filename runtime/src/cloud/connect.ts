@@ -269,29 +269,34 @@ function routeRank(a: CatalogApp): number[] {
  * taf (a removed one's) changes nothing. Without the grants read, the entries are as planque gives them.
  * An entry lifted so names the signed-out grant as its `grant` (Sign in again starts that one), never the entry's first,
  * which may be another taf's still connected (19 Dec, the Android 200 read-back: Sign in again for one taf opened another
- * taf's send-capable connection); with no id read, or two tafs' signed out on it, it names none, and the app opens
- * Connect apps with no sheet.
+ * taf's send-capable connection), nor a removed taf's. With several signed out it names one, and the next once that one is
+ * back: the sheet says which taf it's for, and a row that named none did nothing at the tap (28 Dec). With no id read, it
+ * names none, and the app opens Connect apps with no sheet.
  */
 export function signedOutEntries(
   apps: CatalogApp[],
   grants: ReadonlyArray<Pick<GrantView, "entry" | "status" | "request"> & { id?: string }> | undefined,
   tafOf: ((agent: string) => unknown) | undefined,
+  manages: (agent: string) => boolean = () => true,
 ): CatalogApp[] {
   if (!grants || !tafOf) return apps;
-  // Each entry to sign in again, and the signed-out grant of a live taf on it: "" when its id wasn't read, or when more than
-  // one taf's is signed out there, since the row can't say whose it would start (the app then opens Connect apps with no
-  // sheet; each taf's own Sign in again names its grant, brief.ts and reconnects.ts).
-  const out = new Map<string, string>();
+  // Each entry to sign in again, and the signed-out grants of live tafs on it, by id; and those of tafs this person manages.
+  const out = new Map<string, string[]>(), theirs = new Set<string>();
   for (const g of grants) {
     const agent = g.request?.agent;
     if (g.status !== "needs_reconnect" || !g.entry || typeof agent !== "string" || tafOf(agent) === undefined) continue;
-    const id = typeof g.id === "string" ? g.id : "";
-    out.set(g.entry, out.has(g.entry) && out.get(g.entry) !== id ? "" : id);
+    if (g.id && manages(agent)) theirs.add(g.id);
+    out.set(g.entry, [...(out.get(g.entry) ?? []), ...(typeof g.id === "string" && g.id ? [g.id] : [])]);
   }
   return apps.map((a) => {
-    const id = out.get(a.entry);
-    if (id === undefined || a.state === "needs_reconnect" || a.state === "needs_setup") return a;
-    const { grant: _theirs, ...rest } = a;
+    const all = out.get(a.entry);
+    if (!all || a.state === "needs_setup") return a;
+    // Those they may sign in for come first: on an account of several, one that only somebody else may would hide their own.
+    const own = all.filter((id) => theirs.has(id)), ids = own.length ? own : all;
+    const { grant: named, ...rest } = a;
+    // The one planque's own entry names, when it's one of them: else the first by id, the same at every read, as planque picks.
+    const id = named && ids.includes(named) ? named : [...ids].sort()[0];
+    if (!id && a.state === "needs_reconnect") return a;
     return { ...rest, state: "needs_reconnect", ...(id ? { grant: id } : {}) };
   });
 }

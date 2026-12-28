@@ -104,11 +104,11 @@ describe("tafs on the web's routes (extension-cors.ts)", () => {
     // Each write names its one method: a route the web only writes to is never read from it, and the other way.
     const writes = Object.fromEntries(webRoutes.routes.filter((r) => r.methods.some((m) => m !== "GET")).map((r) => [r.path, r.methods.join(", ")]));
     expect(writes).toEqual({
-      "/v1/home/coach-waiting/set-aside": "POST", "/v1/home/coach-waiting/{session}/set-aside": "POST",
+      "/v1/brief/decisions/{decision}/later": "POST", "/v1/home/coach-waiting/set-aside": "POST", "/v1/home/coach-waiting/{session}/set-aside": "POST",
       "/v1/halt": "GET, POST", "/v1/me/ai-consent": "GET, POST, DELETE", "/v1/me/ai-consent/upgrade-seen": "POST",
       "/v1/me/data-export": "GET, POST", "/v1/needs-you/sign-in/{grant}/{site}/later": "POST", "/v1/record/{id}/report": "POST",
       "/v1/tafs/{taf}/messages": "POST", "/v1/tafs/{taf}/steer": "POST", "/v1/tafs/{taf}/components/{component}/answer": "POST",
-      "/v1/tafs/{taf}/halt": "GET, POST", "/v1/tafs/{taf}/held-sign-in/skip": "POST", "/v1/tafs/{taf}/promise": "PUT",
+      "/v1/tafs/{taf}/halt": "GET, POST", "/v1/tafs/{taf}/held-sign-in/skip": "POST", "/v1/tafs/{taf}/improve": "POST", "/v1/tafs/{taf}/memory/{note}": "DELETE", "/v1/tafs/{taf}/promise": "PUT",
       "/v1/tafs/{taf}/requests/{request}/deliveries/{delivery}/send": "POST", "/v1/tafs/{taf}/run": "POST", "/v1/tafs/{taf}/trial/messages": "POST",
     });
   });
@@ -131,7 +131,9 @@ describe("tafs on the web's routes (extension-cors.ts)", () => {
           statusCode: 204,
           headers: {
             "access-control-allow-origin": WEB, "access-control-allow-methods": methods,
-            "access-control-allow-headers": "authorization, content-type, x-time-zone, x-tafs-app", "access-control-max-age": "600", vary: "Origin",
+            // The browser's planque proof on a taf's setup read alone (GET), the plain list everywhere else.
+            "access-control-allow-headers": `authorization, content-type, x-time-zone, x-tafs-app${m === "GET" && /^\/v1\/tafs\/[^/]+\/setup$/.test(path) ? ", planque-device-signature" : ""}`,
+            "access-control-max-age": "600", vary: "Origin",
           },
           body: "",
         });
@@ -153,6 +155,22 @@ describe("tafs on the web's routes (extension-cors.ts)", () => {
     expect(extensionPreflight(pre("/v1/setup", "POST"))).toBeUndefined();
   });
 
+  it("lets the browser's planque proof through on a taf's setup read alone: never another route, a write, or another origin", () => {
+    const allowed = (path: string, m: string, o = WEB) => extensionPreflight(pre(path, m, o))?.headers["access-control-allow-headers"] ?? "";
+    expect(allowed("/v1/tafs/taf-1/setup", "GET")).toContain("planque-device-signature");
+    expect(extensionPreflight(pre("/v1/tafs/taf-1/setup", "GET"))?.headers["access-control-allow-origin"]).toBe(WEB);
+    // Every other route the web calls, each of its methods (its writes too): the header isn't allowed, so the browser can't send it.
+    for (const [path, methods] of webRoutes.routes.map((r) => [r.path.replace(/\{[a-z_]+\}/g, "x"), r.methods] as const)) {
+      for (const m of methods) {
+        if (path === "/v1/tafs/x/setup" && m === "GET") continue;
+        expect(allowed(path, m), `${m} ${path}`).not.toContain("planque-device-signature");
+      }
+    }
+    // A POST or DELETE on the setup route gets no answer at all from the web's origin, and the extension never gets the header.
+    for (const m of ["POST", "PUT", "DELETE"]) expect(extensionPreflight(pre("/v1/tafs/taf-1/setup", m)), m).toBeUndefined();
+    expect(allowed("/v1/tafs/taf-1/messages", "POST", EXT)).not.toContain("planque-device-signature");
+  });
+
   it("never for another address, on any of its routes: a look-alike, http, a port, a subdomain, the parent, null, none", () => {
     for (const o of ["https://tafs.kiff.dev.evil.test", "https://tafs.kiff.dev.evil.example", "http://tafs.kiff.dev", "https://tafs.kiff.dev:8443",
       "https://x.tafs.kiff.dev", "https://kiff.dev", "https://TAFS.KIFF.DEV", "https://tafs.kiff.dev/", "null", "", "*"]) {
@@ -167,7 +185,7 @@ describe("tafs on the web's routes (extension-cors.ts)", () => {
   it("never on a route it doesn't call, nor under one it does, and it isn't the extension", () => {
     // Nor a route the web doesn't call (the change that first calls it adds it), nor a route under one of its own: Home's
     // discard and a taf's archive are the apps' (each pattern is anchored at both ends).
-    for (const path of ["/v1/tafs", "/v1/tafs/taf-1", "/v1/tafs/taf-1/chats", "/v1/tafs/taf-1/attachments", "/v1/tafs/taf-1/versions/3/live",
+    for (const path of ["/v1/tafs/taf-1", "/v1/tafs/taf-1/chats", "/v1/tafs/taf-1/attachments", "/v1/tafs/taf-1/versions/3/live",
       "/v1/tafs/taf-1/trial/install", "/v1/tafs/taf-1/chats/s-1/archive", "/v1/connect/grants/g/check", "/v1/me/ai-consent/x", "/v1/home/coach-waiting",
       "/v1/home/setting-up/t-1/discard", "/v1/home/", "/x/v1/home", "/v1/setup/claim", "/v1/tafs/taf-1/steer/x", "/v1/files", "/v1/logos/abc",
       "/v1/me/data-export/x", "/v1/record/r-1/report/x", "/v1/halt/x"]) {
@@ -175,6 +193,11 @@ describe("tafs on the web's routes (extension-cors.ts)", () => {
         expect(extensionPreflight(pre(path, m)), `${m} ${path}`).toBeUndefined();
         expect(withExtensionCORS(call(path, m), answer()).headers["access-control-allow-origin"], `${m} ${path}`).toBeUndefined();
       }
+    }
+    // The account's tafs, which the web only reads (a taf's whole job, its next run): never made, changed or removed from it.
+    for (const m of ["POST", "PUT", "DELETE"]) {
+      expect(extensionPreflight(pre("/v1/tafs", m)), `${m} /v1/tafs`).toBeUndefined();
+      expect(withExtensionCORS(call("/v1/tafs", m), answer()).headers["access-control-allow-origin"], `${m} /v1/tafs`).toBeUndefined();
     }
     // The language rule for a request from the extension (its browser's language says nothing) isn't the web's.
     expect(extensionOrigin(ev("GET", "/v1/setup", WEB))).toBeUndefined();

@@ -878,6 +878,17 @@ line is the card's `title` too, since Android draws no `words` over a Card KIFF 
 is dropped. This same read asks planque to connect the apps, one read at a time and for at most 5 s, for a person who can manage
 Cards and has agreed to AI use.
 
+**A card whose request ended** says so once, for every app (`endedRequests`, `request-ended.ts`): nobody answered the request
+in time, it was turned down on another device, or a newer one for the same app took its place. The card carries
+`ended: {at?, words, again?: {words: {button}, ask}}`: when the connection service ended it, the line ("This request is no longer
+open…", or "A newer card replaced this one."), and, unless a newer one stands or its person said no, a button that sends `ask`
+to the same chat as the person's own words ("I still want to connect Stripe."). It opens and connects nothing by itself. An
+approval card also has `signs: {"card": false, "takes": "none", "words"}`, which the apps already out draw. A request that
+couldn't be read isn't one that ended: that card stays as it was, with Try again.
+It's read with the person's session, so a computer that can't approve hears it too, and only for a card that may have ended:
+one that another request follows in the chat, or one that has waited a day. That one ended is kept for 30 days and not read again;
+each later request in the chat is held against it once, so the button goes when a newer one takes its place.
+
 ### The Start card
 
 A new taf waits for its person's Start ([tafs.md](tafs.md)). Coach shows the card, a `confirm` with `starts` (the taf's
@@ -1240,7 +1251,8 @@ stored thread a message its run's tool calls follow (`preToolLines`) is a note t
 it isn't a message when anything follows those calls (the run writing again, a card, the owner's
 answer to one, a pause). Only a run's final words reach the chat, so a retry or a self-correction
 Coach wrote before a card never does. A run that ends with no words after its tools keeps its last
-note as its message. Read while the run is still going (kiff/agents says `RUNNING` or `PENDING`), that last note
+note as its message. One that ended in an error (`ERROR`, its `error` event) keeps none: the note breaks off in the
+middle of the work, and `failed` says that there's no answer, and why. Read while the run is still going (kiff/agents says `RUNNING` or `PENDING`), that last note
 is still a note: it isn't the run's message until the run ends (`trailingNoteRuns`, then `preToolLines` with the runs
 still going). A run that waits on the owner (`PAUSED`) keeps it, as it would when ended. Only a run whose calls are
 still `tool_call` events may be going (kiff/agents turns them into `called` when the run ends), and one thread read

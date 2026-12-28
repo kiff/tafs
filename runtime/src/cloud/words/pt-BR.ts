@@ -12,6 +12,8 @@ const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
  * age) aren't: they read as pt's until the language reviewer writes them (docs/languages.md, Regional variants).
  */
 export const ptBR: Partial<Words> = {
+  // Under an approval that somebody else on the account answered.
+  approval_answer_approved_by_colleague: "Aprovado por outra pessoa da equipe",
   // Needs you's refusal card (refusals.ts): a fill and click closed on the taf's Card, with Coach to open it.
   refusal_closed_title: (site: string) => `Ele precisa preencher e clicar em ${site}`,
   refusal_closed_body: "O Card dele ainda não permite. O Coach redige a mudança para você assinar.",
@@ -26,6 +28,7 @@ export const ptBR: Partial<Words> = {
   door_need_file: "um arquivo",
   door_need_link: "um link",
   door_reply_waiting: (who: string, taf: string) => `${taf} escreveu uma resposta para ${who}. Ela está esperando você enviar.`,
+  door_replies_waiting: (n, form, taf) => (form === "one" ? `${taf} escreveu ${n} resposta. Ela está esperando você enviar.` : `${taf} escreveu ${n} respostas. Elas estão esperando você enviar.`),
   door_reply_prompt: (who: string) => `Enviar esta resposta para ${who}`,
   door_reply_changed: "Esta resposta mudou desde que você a leu. Leia de novo antes de enviar.",
   case_undo: "Desfazer",
@@ -137,6 +140,9 @@ export const ptBR: Partial<Words> = {
     return `O ${app} voltou a estar conectado como ${account}. ${all === 1 ? "Este taf o usa" : "Estes tafs o usam"} agora: ${items}. Se não for a conta certa, remova o acesso em «Conectar apps» e conecte a conta certa.`;
   },
   connect_not_needed: (taf: string) => `${taf} não usa este app. O Coach pode configurá-lo para ${taf}.`,
+  request_ask_again: "Pedir de novo",
+  request_ask_again_ask: (app) => `Ainda quero conectar ${app}.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} precisa que você entre` : `${n} tafs precisam que você entre`),
   version_lookups_own_card: "Esta versão ainda não pode ser usada: as consultas de pagamentos precisam de um Card próprio. O Coach pode redigir o Card de novo. Nada foi alterado.",
   version_pay_limits: "Esta versão ainda não pode ser usada: o Card limita um pagamento de um jeito que o KIFF não consegue aplicar. O Coach pode redigir o Card de novo. Nada foi alterado.",
   version_money_write_closed: "Esta versão ainda não pode ser usada: uma das ferramentas movimenta dinheiro, mas o Card não permite isso. O Coach pode redigir o Card de novo. Nada foi alterado.",
@@ -321,6 +327,7 @@ export const ptBR: Partial<Words> = {
   version_by_you: "Por você",
   version_by_someone: "Por alguém da sua conta",
   version_first_note: "Como foi configurado",
+  version_ours_note: "O próprio tafs foi atualizado. O que este taf pode fazer continua como antes.",
   version_rewords: "As instruções dele mudam nesta versão.",
   version_hours: (when) => `Quando ele trabalha: ${when}.`,
   version_hours_stay: "Os horários dele continuam como estão agora.",

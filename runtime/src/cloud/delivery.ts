@@ -15,11 +15,12 @@
  */
 import { randomBytes } from "node:crypto";
 import { type Agents, AgentsError, type Run, type SessionEvent } from "./agents.js";
+import { markChanged } from "./changed.js";
 import type { CoachStore } from "./coach.js";
 import type { Taf, Tafs } from "./handler.js";
 import { apsFor, levelOf } from "./levels.js";
 import { HANDOFF_HEADING, NOTHING_TO_HAND, type VendorPlace } from "./places.js";
-import { type Device, deviceLang, type PushStore, type Sender, sendNotification } from "./push.js";
+import { type Device, deviceLang, type PushStore, type Sender, phonesToTell, sendNotification } from "./push.js";
 import { stepWhyKey, type StepWhys, whyOf } from "./steps.js";
 import { requestOf, whenIn } from "./work.js";
 import { PAY_SOURCE_KIND } from "./payoutcome.js";
@@ -714,7 +715,7 @@ async function settleRetry(ctx: DeliveryContext, tenant: string, taf: Taf, r: Ru
 async function noteManagers(ctx: DeliveryContext, tenant: string, taf: Taf, d: Delivery, said?: (lang: Lang) => string): Promise<void> {
   if (!(await ctx.store.once(deliveryKeys.note(tenant, taf.id, d.key), kept(ctx)))) return;
   try {
-    const { devices } = await ctx.push.get(tenant);
+    const devices = await phonesToTell(tenant, { push: ctx.push, changed: (t) => markChanged(ctx.store, t, undefined, ctx.now) });
     // Each phone in its own language.
     const body = said ?? ((lang: Lang) => { const why = whyIn(d.why, lang); return wordsIn(lang).delivery_note(taf.name, d.name, why && clause(why)); });
     await Promise.all(devices.filter((x: Device) => (x.manages ?? x.answers) === true).map((x: Device) => sendNotification(ctx.apns, x, {

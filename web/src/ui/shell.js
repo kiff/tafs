@@ -4,10 +4,10 @@
 
 import { haltAllItem, haltSheet } from "./halt.js";
 import { h } from "./dom.js";
+import { mascot, tafMascot, icon } from "./brand.js";
 import { nowLine, healthNow } from "../home.js";
 import { SCREENS, heldRows, heldLine, STATUS_PAGE } from "../sidebar.js";
 
-const COLORS = 8;
 
 // The job's category colour bar: set through the element's style object, which the page's CSP (`style-src 'self'`) allows
 // where a style attribute it would refuse; the colour is a `#RRGGBB` the reader checked, else the line's grey.
@@ -44,13 +44,14 @@ export function sidebarView({ w, time, side, chosen, on }) {
 
   // The app's own mark at the top: it opens the Overview, as on the iPad.
   parts.push(h("button", { class: "mark", id: "side-overview", "aria-label": w("home.overview.title"), "aria-current": current(isChosen("overview")), onclick: on.overview },
-    h("span", { class: "mascot", "aria-hidden": "true" }), h("span", { class: "name" }, w("app.name"))));
+    mascot(34), h("span", { class: "name" }, w("app.name"))));
 
   // The screens, in the iPad's order; Needs you with tafs cloud's count at the row's end.
   const count = side.home?.needsYou?.count ?? 0;
   const screens = SCREENS.filter((s) => on.screen?.[s.id]).map((s) => h("li", {},
     h("button", { class: "item", id: `side-${s.id}`, "aria-current": current(isChosen(s.id)), onclick: on.screen[s.id] },
-      h("span", { class: "title" }, w(s.key)),
+      // Needs you's row reads "Your brief" (tafs cloud's word) once a brief has been served, as the iPad's sidebar.
+      icon(s.icon), h("span", { class: "title" }, s.id === "needsYou" && side.briefTab ? side.briefTab : w(s.key)),
       s.id === "needsYou" && count > 0 ? h("span", { class: "count", "aria-label": w.count("needs_you.count", count) }, new Intl.NumberFormat(w.lang).format(count)) : null)));
   parts.push(h("ul", { class: "screens" }, screens));
   // Halt all, where the iPad shows it (`haltAllShown`): its sheet opens over the screen chosen (`sidebarLayer`).
@@ -79,7 +80,7 @@ export function sidebarView({ w, time, side, chosen, on }) {
       ? h("span", { class: `line ${t.healthLevel === "failing" ? "no" : "amber"}` }, wrong)
       : t.finishWords ? h("span", { class: "line amber" }, t.finishWords) : h("span", { class: "line soft" }, nowLine(t, w, time));
     return h("li", {}, h("button", { class: "row taf-row", "data-side-taf": t.id, "aria-current": current(chosen?.taf === t.id), onclick: () => on.taf?.(t) },
-      h("span", { class: `avatar c${t.color % COLORS}`, "aria-hidden": "true" }),
+      tafMascot(t, 34),
       h("span", { class: "lines" }, h("span", { class: "title" }, t.name), line)));
   };
   if (own.length || settingUp.length || side.home?.tafs?.length === 0) {
@@ -87,7 +88,7 @@ export function sidebarView({ w, time, side, chosen, on }) {
     if (tafs.length === 0 && side.noTafsLine) list.push(h("p", { class: "soft small" }, side.noTafsLine));
     list.push(h("ul", { class: "tafs", id: "side-own" }, own.map(tafRow), settingUp.map((s) => h("li", {},
       h("div", { class: "row setting-up", "data-side-setting-up": s.agent },
-        h("span", { class: `avatar c${s.color % COLORS}`, "aria-hidden": "true" }),
+        tafMascot(s, 34),
         h("span", { class: "lines" }, h("span", { class: "title" }, s.name), s.finishWords ? h("span", { class: "line amber" }, s.finishWords) : null))))));
   }
   if (shared.length) {
@@ -120,9 +121,9 @@ export function sidebarView({ w, time, side, chosen, on }) {
     foot.push(h("button", { class: `plan-line ${side.plan.tone === "waiting" ? "no" : "amber"}`, id: "side-plan", title: w("home.opens_plan", { title: w("usage.title") }), onclick: on.screen.usage },
       h("span", { class: "line" }, side.plan.line), h("span", { class: "title" }, w("usage.title"))));
   }
-  foot.push(h("button", { class: "foot-button coach", id: "side-coach", "aria-current": current(isChosen("coach")), onclick: on.coach }, w("coach.title")));
+  foot.push(h("button", { class: "foot-button coach", id: "side-coach", "aria-current": current(isChosen("coach")), onclick: on.coach }, icon("sparkle"), w("coach.title")));
   foot.push(h("button", { class: "account", id: "side-account", "aria-current": current(isChosen("account")), onclick: on.account },
-    h("span", { class: "title" }, w("settings.title")), side.account ? h("span", { class: "line soft" }, side.account) : null));
+    icon("person"), h("span", { class: "lines" }, h("span", { class: "title" }, w("settings.title")), side.account ? h("span", { class: "line" }, side.account) : null)));
   parts.push(h("div", { class: "foot" }, foot));
   return parts;
 }

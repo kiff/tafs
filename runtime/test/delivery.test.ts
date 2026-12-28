@@ -198,6 +198,26 @@ describe("a taf's results reach their destination, checked by tafs cloud (result
     expect(w.pushed).toHaveLength(1);
   });
 
+  it("moves an open computer's mark as the managers' phones get the note, and not again while it stands", async () => {
+    const w = world();
+    const mark = async () => (await w.call("GET", "/v1/home/changed")).body.changed as string;
+    const run = await w.ran(RAE, "Refunded.", [{ tool: "sheets_append_k3", is_error: true }]);
+    await w.call("GET", `/v1/tafs/${RAE}/work`);
+    w.at(new Date(NOW.getTime() + 11 * 60_000));
+    await sweepDeliveries(w.deps);
+    const retry = w.agents.runs.find((r) => r.source === retrySource(run.id, "grt_g:sheets_append_k3"))!;
+    w.ended(retry.id, "Still refused.", [{ tool: "sheets_append_k3", is_error: true }]);
+    const before = await mark();
+    expect(w.pushed).toHaveLength(0);
+    await w.call("GET", `/v1/tafs/${RAE}/work`);
+    expect(w.pushed).toHaveLength(1);
+    const told = await mark();
+    expect(told).not.toBe(before);
+    await w.call("GET", `/v1/tafs/${RAE}/work`);
+    expect(w.pushed).toHaveLength(1);
+    expect(await mark()).toBe(told);
+  });
+
   it("keeps a Send again due when its start fails, so the sweep starts it", async () => {
     const w = world();
     const run = await w.ran(RAE, "Refunded.", [{ tool: "sheets_append_k3", is_error: true }]);

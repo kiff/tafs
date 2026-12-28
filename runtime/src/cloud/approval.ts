@@ -1,4 +1,4 @@
-import { type CardRule, type HeldOff, heldOff, marksIn, sameMark, type RuleFor, type RuleMark, rulesDigest } from "./agreed-rules.js";
+import { type Agreed, type CardRule, type HeldOff, heldOff, marksIn, marksOfDraft, sameMark, type RuleFor, type RuleMark, rulesDigest, staysAgree } from "./agreed-rules.js";
 import { HIDDEN } from "./brand.js";
 import { ITEM_ACTIONS } from "./items-mcp.js";
 import { coveredDoorTool } from "./doors/send.js";
@@ -95,6 +95,8 @@ export interface ApprovalGrant {
   declared?: boolean;
   /** The connection as its taf's draft names it, whole (JobConnect): there only while it's signed in and waits for nothing but the yes. */
   job_connection?: JobConnect;
+  /** The approval planque holds of its request, and when it was given: a request declined leaves the one before. */
+  approval?: { approved_at?: string };
 }
 
 /**
@@ -173,6 +175,10 @@ function connectionOver(reason: string | undefined): `failed: ${string}` {
  * nothing broke. planque's code says so (`failed_cause`), never its reason's words.
  */
 export const SAID_NO = "nothing was connected and this request is over: they had said no to it before. Ask for the app again only if they still want it, and show its new approval.";
+/** What Coach hears of an approval card that a newer one took the place of. Nothing failed, and nothing is to be shown again. */
+export const REPLACED_ANSWER = "failed: a newer approval card for the same thing stands below this one, so this one is over and nothing was signed by it. There's nothing to show again: the newer one waits for the person.";
+export const replacedAnswer = (answer: unknown): boolean => answer === REPLACED_ANSWER;
+
 /** Whether an approval's answer is a request that its person had said no to (SAID_NO). */
 export function saidNoAnswer(answer: string): boolean {
   return answer === `failed: ${SAID_NO}`;
@@ -465,7 +471,7 @@ const refusedAs = (answer: string, note: string, code: string): Refused => ({ ou
 
 type ApprovalWords = ReturnType<typeof approvalWords>;
 type Made = NonNullable<DraftRead["made"]>;
-type Given = { rules: CardRule[]; marks: RuleMark[]; deliver_to?: CardAddress };
+type Given = Agreed & { deliver_to?: CardAddress };
 
 /** The rules a draft was made from, as its person agreed them in this conversation, or why no yes can be taken on it. */
 async function rulesGiven(draft: DraftRead, ctx: Pick<DecideContext, "rulesAgreement">, W: ApprovalWords): Promise<Unsigned | { made: Made; given: Given }> {
@@ -477,6 +483,8 @@ async function rulesGiven(draft: DraftRead, ctx: Pick<DecideContext, "rulesAgree
   if (!made) return refusedAs("the owner agreed rules that KIFF writes the Cards from, and this draft has Cards written by hand. Draft it again from the notice.", W.rulesRequired, "rules_not_made");
   if (!given) return refusedAs("this draft was made from rules, and no notice in this conversation shows them. Show the rules as a notice, then draft from it and show the approval.", W.rulesRequired, "rules_required");
   if (made.digest !== rulesDigest(given.rules)) return refusedAs("this draft was made from other rules than the ones on the newest notice. Draft it again from that notice, and show its approval under a new id.", W.rulesRequired, "rules_differ");
+  // What a change leaves was signed before, and only KIFF has that Card: a notice that says otherwise isn't the one to agree to.
+  if (!staysAgree(made, given)) return refusedAs(RULES_UNREAD, W.rulesRequired, "rules_unreadable");
   return { made, given };
 }
 
@@ -523,7 +531,7 @@ async function rulesMade(draft: DraftRead, grant: ApprovalGrant, others: Approva
   });
   const bare = given.rules.find((r) => !pairs.some((p) => p.rule === r));
   if (bare) return answered(`the rule for "${bare.tool}"${bare.on ? ` on "${bare.on}"` : ""} is for no tool this taf's connections give it. Show the rules again over the tools it has.`, W.rulesFigures(bare.tool), "rule_no_tool");
-  const off = heldOff(pairs, made.holds, given.marks);
+  const off = heldOff(pairs, made.holds, marksOfDraft(made, given));
   if (off.length) {
     const first = off[0]!;
     const asks = off.some((o) => o.what === "asks");
@@ -581,7 +589,7 @@ export async function draftFinished(draft: DraftRead, draftID: string, given: Gi
   ctx: Pick<DecideContext, "token" | "fetch" | "kiffBase" | "now" | "store" | "tenant" | "lang" | "sleep">): Promise<FinishedDraft> {
   const { made, version } = draft;
   // Marks are said of the rules their person read, and of no others.
-  if (!draftUnfinished(draft) || !made || !version || rulesDigest(given.rules) !== made.digest) return { draft };
+  if (!draftUnfinished(draft) || !made || !version || rulesDigest(given.rules) !== made.digest || !staysAgree(made, given)) return { draft };
   const lacks = made.missing.includes("deliver_to");
   const where = lacks || given.deliver_to ? await deliveredTo(made, given, ctx) : {};
   if (!where) return { draft };
@@ -589,7 +597,7 @@ export async function draftFinished(draft: DraftRead, draftID: string, given: Gi
   if (lacks && !to) return { draft, said: deliveryUnsaid(approvalWords(ctx.lang)) };
   const base = ctx.kiffBase ?? KIFF_API;
   const say = (marks: readonly RuleMark[]) => completeDraft(ctx.token, draftID, version, marks, to, ctx.fetch, base, ctx.now);
-  const marks = marksIn(made.rules, given);
+  const marks = marksIn(made.rules, { rules: given.rules, marks: marksOfDraft(made, given) });
   let done = await say(marks);
   if (done && "unheld" in done) {
     const { unheld } = done;
@@ -2601,8 +2609,6 @@ async function jobChecks(ask: ApprovalAsk, draft: JobDraft, grants: ApprovalGran
   const again = (note: string, code: string): Unsigned => ({ outcome: "read_again", note, code });
   const past = draftPast(draft.status, W);
   if (past) return past;
-  // Replaced by a newer draft: KIFF takes no yes under this id, and the newer one has its own card.
-  if (draft.replacedBy) return again(W.outOfDate, "draft_replaced");
   const { connects, worded } = draft.job;
   if (!connects.length || !worded || !draft.cards) return again(W.cardsUnread, "connects_unread");
   if (!draft.version || draft.version !== ask.shown_draft) return again(W.outOfDate, "draft_version");
@@ -2698,7 +2704,7 @@ export async function connectApproved(draftID: string, draft: DraftRead, connect
   const W = approvalWords(ctx.lang);
   // Connections nobody can read aren't known to be all in, whatever planque connects.
   if (!connects.length) return { state: "connecting", note: W.cardsUnread, open: [] };
-  const got = await connectJob(ctx.fetch, ctx.planqueBase, ctx.tenant, draft.replacedBy ?? draftID, ctx.token, timeoutMs);
+  const got = await connectJob(ctx.fetch, ctx.planqueBase, ctx.tenant, draftID, ctx.token, timeoutMs);
   const holds = (c: JobConnect) => grants.some((g) => g.id === c.grant && g.status === "connected");
   const statusOf = (c: JobConnect) => {
     if (got.outcome === "again") return "failed";
@@ -3129,10 +3135,8 @@ export async function keepHandsOff(ask: Pick<ApprovalAsk, "draft" | "card">, ctx
   const asDrawn = ask.card.first_run_undrawn ? already(FIRST_RUN_UNAPPROVED, "first_run_undrawn") : decision;
   let kept = (await ctx.store.get(key)) as { hands_off?: unknown } | undefined;
   // Approved with nothing kept: its yes came from a device that never passed here, as a computer that asks the phone at once.
-  // What this card had drawn while the draft waited (Drawn) is what was approved. A draft that another replaced was never
-  // itself signed, so nothing its card said was.
-  if (!signs && !kept && shown?.draft === ask.draft && drew && (!time || drawn)
-    && !(await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now))?.replacedBy) {
+  // What this card had drawn while the draft waited (Drawn) is what was approved.
+  if (!signs && !kept && shown?.draft === ask.draft && drew && (!time || drawn)) {
     if (await ctx.store.putAt(key, { hands_off: named, ...drawn, at: ctx.now.toISOString() }, until, 0)) return asDrawn;
     kept = (await ctx.store.get(key)) as { hands_off?: unknown } | undefined;
   }
@@ -3241,6 +3245,54 @@ async function settledBefore(key: string, ctx: ReportContext): Promise<{ outcome
   if (typeof kept?.answer !== "string" || !(kept.answer === "approved" || kept.answer.startsWith("failed: "))) return undefined;
   const signedWith = kept.key === "critical" || kept.key === "approval" ? kept.key : "window";
   return { outcome: { answer: kept.answer as Outcome["answer"], ...(typeof kept.note === "string" ? { note: kept.note } : {}), again: true, ...(kept.told === false ? { untold: true as const } : {}) }, key: signedWith, ...(kept.tap === true ? { tap: true as const } : {}) };
+}
+
+/**
+ * What an approval is answered with once planque holds its connection connected, or signed in: by the device's report
+ * (settleAsk), and by a read of the chat where no device reported (connectedOnRead). `card` is the draft it carried, as KIFF
+ * has it now, and the version it showed, when it showed one.
+ */
+function connectedOutcome(grant: ApprovalGrant, vendor: string, all: ApprovalGrant[], card: { read: DraftRead | undefined; version?: string } | undefined, W: ReturnType<typeof approvalWords>): Outcome {
+  if (card) {
+    const draft = card.read;
+    // Issued at the version the card showed, when it showed one: another version isn't the Card the owner read.
+    const other = !!draft && !!card.version && !!draft.version && draft.version !== card.version;
+    // By design (connect now, the Card next, as the card said): the connection is connected and its Card is still the
+    // draft the card showed. That never reads as a failure: Coach hears to show the Card alone, and the person reads
+    // "Gmail is connected. Next, its Card." (CARD_NEXT, approvalAnswerWords).
+    if (grant.status === "connected" && draft && draft.status === "draft" && !other) {
+      return { answer: `failed: ${vendor} is connected; ${CARD_NEXT}`, note: W.connectedCardNext(vendor) };
+    }
+    if (!draft || !issued(draft.status) || other) {
+      const why = !draft ? W.noDraft : other ? W.outOfDate : W.draftIs(draft.status);
+      const done = grant.status === "connected" ? "is connected" : "is signed in";
+      return { answer: `failed: ${vendor} ${done}; ${W.cardsNotIssued(why)}; show the approval again for its Card alone`, note: W.cardsNotIssued(why) };
+    }
+    // Its Card issued, but another app it covers still waits: never approved until that app's tools are too.
+    const waiting = draft.cards ? appsWaiting(grant, sameTafOf(grant, all), draft.cards) : [];
+    if (waiting.length) return { answer: `failed: ${vendor} is connected and its Card is issued, but ${waitsLine(waiting[0]!)}`, note: W.otherAppFirst(waiting[0]!.name) };
+  }
+  // Signed in, with no Card on the approval and no tools given: a true step, and no approval of anything.
+  if (grant.status === "listed" && !card) return { answer: toolsNext(vendor), note: W.signedInNext(vendor), ...connectionOf(grant) };
+  return { answer: "approved", ...connectionOf(grant) };
+}
+
+/** A yes this young may be signing the Card with the same tap (key_and_cards, tools_and_cards): KIFF is read again before "its Card is next" is said. */
+const SAME_TAP_MS = 15_000;
+
+/**
+ * A connection's approval that no device reported to the chat, settled as the chat is read: its person gave the yes from
+ * another device's list, or closed tafs before the report. Said from planque's own word alone: the connection is connected,
+ * or signed in, and its approval was given after this card was shown. A request that was declined leaves the connection as
+ * it was, with the approval before, so it's never taken for a yes; nor is one that still waits, or Setup's reads asked again.
+ * Its answer is the one its report would have made. None, and the card stays as it was.
+ */
+export function connectedOnRead(grant: ApprovalGrant, all: ApprovalGrant[], shownAt: string, card: { read: DraftRead } | undefined, ctx: { now: Date; lang?: ReportContext["lang"] }): Outcome | undefined {
+  if (grant.setup_reads_ask || !(grant.status === "connected" || (grant.status === "listed" && !card))) return undefined;
+  const approved = Date.parse(grant.approval?.approved_at ?? "");
+  if (!(approved > Date.parse(shownAt))) return undefined;
+  if (card?.read.status === "draft" && ctx.now.getTime() - approved < SAME_TAP_MS) return undefined;
+  return connectedOutcome(grant, vendorOf(grant), all, card, approvalWords(ctx.lang));
 }
 
 async function settleAsk(askID: string, report: Report, ctx: ReportContext): Promise<Outcome> {
@@ -3392,26 +3444,9 @@ async function settleAsk(askID: string, report: Report, ctx: ReportContext): Pro
         await wait(DRAFT_SETTLE.ms);
         draft = (await draftInfo(ctx.token, pending.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now)) ?? draft;
       }
-      // Issued at the version the card showed, when it showed one: another version isn't the Card the owner read.
-      const other = !!draft && !!pending.version && !!draft.version && draft.version !== pending.version;
-      // By design (connect now, the Card next, as the card said): the connection is connected and its Card is still the
-      // draft the card showed. That never reads as a failure: Coach hears to show the Card alone, and the person reads
-      // "Gmail is connected. Next, its Card." (CARD_NEXT, approvalAnswerWords).
-      if (grant.status === "connected" && draft && draft.status === "draft" && !other) {
-        return { answer: `failed: ${pending.vendor} is connected; ${CARD_NEXT}`, note: W.connectedCardNext(pending.vendor) };
-      }
-      if (!draft || !issued(draft.status) || other) {
-        const why = !draft ? W.noDraft : other ? W.outOfDate : W.draftIs(draft.status);
-        const done = grant.status === "connected" ? "is connected" : "is signed in";
-        return { answer: `failed: ${pending.vendor} ${done}; ${W.cardsNotIssued(why)}; show the approval again for its Card alone`, note: W.cardsNotIssued(why) };
-      }
-      // Its Card issued, but another app it covers still waits: never approved until that app's tools are too.
-      const waiting = draft.cards ? appsWaiting(grant, sameTafOf(grant, all), draft.cards) : [];
-      if (waiting.length) return { answer: `failed: ${pending.vendor} is connected and its Card is issued, but ${waitsLine(waiting[0]!)}`, note: W.otherAppFirst(waiting[0]!.name) };
+      return connectedOutcome(grant, pending.vendor, all, { read: draft, ...(pending.version ? { version: pending.version } : {}) }, W);
     }
-    // Signed in, with no Card on the approval and no tools given: a true step, and no approval of anything.
-    if (grant.status === "listed" && !pending.draft) return { answer: toolsNext(pending.vendor), note: W.signedInNext(pending.vendor), ...connectionOf(grant) };
-    return { answer: "approved", ...connectionOf(grant) };
+    return connectedOutcome(grant, pending.vendor, all, undefined, W);
   }
   const vendor = pending.vendor;
   // planque ended it for good, whatever the device saw of it: Coach hears why, and the person one plain sentence.

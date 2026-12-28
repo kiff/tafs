@@ -48,6 +48,10 @@
 #                              (FRONT_DOOR_SECRET_REGION for another). The front door sends
 #                              it before this is set. Kept from the function on a rerun, as is
 #                              TAFS_FRONT_DOOR_ONLY, "on" once nothing comes past it.
+#   ACCESS_RECORDS_TABLE       the table of uses from Brazil (docs/data.md), made by hand as
+#                              tafs-access-records, the one name that the function's
+#                              boundary has. Unset: no record is kept.
+#                              Needs the front door's key. Kept from the function on a rerun.
 #
 # Everything is named tafs-* and touches nothing of KIFF's own. The functions run in
 # eu-west-1 since 26 Oct 2026, with their data (the table and the push key), which
@@ -187,19 +191,22 @@ set_trust() {
   aws iam update-assume-role-policy --role-name "$1" --policy-document "$2"
 }
 
-# Whether a role's boundary lets it read each secret a policy is about to grant it. A role reads only what both allow, so a
-# grant the boundary doesn't have leaves a setting on that nothing can use, and says so nowhere. By the secret's name alone,
-# since the workflow's log is public.
+# Whether a role's boundary has each thing a policy is about to grant it. A role does only what both allow, so a grant the
+# boundary doesn't have leaves a setting on that nothing can use, and says so nowhere. What's missing is said by its name
+# alone, with no account, since the workflow's log is public. It reads what the boundary allows, by one statement at a time,
+# and neither a Deny nor a condition in it: whoever adds a Deny there reads it here too.
 within_boundary() {
   local boundary version missing
   boundary=$(aws iam get-role --role-name "$1" --query Role.PermissionsBoundary.PermissionsBoundaryArn --output text)
   [ "$boundary" = None ] && return
   version=$(aws iam get-policy --policy-arn "$boundary" --query Policy.DefaultVersionId --output text)
   missing=$(aws iam get-policy-version --policy-arn "$boundary" --version-id "$version" --query PolicyVersion.Document --output json |
-    jq -r --argjson policy "$2" 'def reads: [.Statement[] | select(.Effect == "Allow") | select([.Action] | flatten | index("secretsmanager:GetSecretValue")) | [.Resource] | flatten[]];
-      (($policy | reads) - reads)[] | sub(".*:secret:"; "")')
+    jq -r --argjson policy "$2" 'def grants: [.Statement[] | select(.Effect == "Allow") | {a: ([.Action] | flatten[]), r: ([.Resource] | flatten[])}];
+      def covers($asked): . as $has | $asked | test("^" + ($has | split("*") | map(gsub("(?<c>[^A-Za-z0-9])"; "[" + .c + "]")) | join(".*")) + "$");
+      grants as $most | $policy | grants[] | . as $g | select(any($most[]; (.a | covers($g.a)) and (.r | covers($g.r))) | not)
+      | "\(.a) \(.r | sub("^arn:([^:]*:){4}"; ""))"')
   [ -z "$missing" ] && return
-  echo "$1's boundary, ${boundary##*/}, doesn't let it read: $(xargs <<<"$missing"). A person adds that first: nothing of the role or the functions changed" >&2
+  echo "$1's boundary, ${boundary##*/}, doesn't have: $(paste -sd, - <<<"$missing" | sed 's/,/, /g'). A person adds that first: nothing of the role or the functions changed" >&2
   exit 1
 }
 
@@ -254,7 +261,8 @@ done
 
 # The front door's key, in its own secret (runtime/src/cloud/front-door.ts), kept from the live function on a rerun the same way.
 FRONT_DOOR_ENV=""
-for v in FRONT_DOOR_SECRET_ID FRONT_DOOR_SECRET_REGION; do
+# ACCESS_RECORDS_TABLE goes with it: the record of a use from Brazil (runtime/src/cloud/access-record.ts) rests on the door's word.
+for v in FRONT_DOOR_SECRET_ID FRONT_DOOR_SECRET_REGION ACCESS_RECORDS_TABLE; do
   if [ -z "${!v:-}" ]; then
     kept=$(aws lambda get-function-configuration --function-name "$FN" --query "Environment.Variables.$v" --output text 2>/dev/null || true)
     [ "$kept" = None ] && kept=""
@@ -428,6 +436,14 @@ if [ -n "$FRONT_DOOR_SECRET_ID" ]; then
   FRONT_DOOR_READ=",
     {\"Effect\": \"Allow\", \"Action\": \"secretsmanager:GetSecretValue\", \"Resource\": [\"$FRONT_DOOR_ARN\"]}"
 fi
+# The record of a use from Brazil: put, and nothing else, and never with what stood there as its answer. No read, no change, no removal.
+ACCESS_RECORDS_PUT=""
+if [ -n "$ACCESS_RECORDS_TABLE" ]; then
+  ACCESS_RECORDS_ARN=$(data dynamodb describe-table --table-name "$ACCESS_RECORDS_TABLE" --query Table.TableArn --output text)
+  ACCESS_RECORDS_PUT=",
+    {\"Effect\": \"Allow\", \"Action\": \"dynamodb:PutItem\", \"Resource\": \"$ACCESS_RECORDS_ARN\",
+     \"Condition\": {\"StringEqualsIfExists\": {\"dynamodb:ReturnValues\": \"NONE\"}}}"
+fi
 # tafs cloud may read that one secret, nothing more.
 FCM_READ=""
 if [ -n "$FCM_SECRET_ID" ]; then
@@ -447,7 +463,7 @@ LAMBDA_POLICY="{
      \"Condition\": {\"Bool\": {\"lambda:InvokedViaFunctionUrl\": \"true\"}}},
     {\"Effect\": \"Allow\", \"Action\": \"lambda:InvokeFunction\", \"Resource\": \"arn:aws:lambda:$REGION:$ACCOUNT:function:$FN\"},
     {\"Effect\": \"Allow\", \"Action\": [\"secretsmanager:CreateSecret\", \"secretsmanager:PutSecretValue\", \"secretsmanager:DeleteSecret\", \"secretsmanager:DescribeSecret\"],
-     \"Resource\": [\"$AGENTS_SECRETS:agents$S/*\", \"$AGENTS_SECRETS:agents$S-accounts/*\"]}$DOORS_READ$FCM_READ$TAFS_SECRET_READ$SEALED_CLAIM_READ$FRONT_DOOR_READ,
+     \"Resource\": [\"$AGENTS_SECRETS:agents$S/*\", \"$AGENTS_SECRETS:agents$S-accounts/*\"]}$DOORS_READ$FCM_READ$TAFS_SECRET_READ$SEALED_CLAIM_READ$FRONT_DOOR_READ$ACCESS_RECORDS_PUT,
     {\"Effect\": \"Allow\", \"Action\": \"sts:AssumeRole\", \"Resource\": \"arn:aws:iam::$ACCOUNT:role/kiff-phone-claim\"}
   ]
 }"

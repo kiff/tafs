@@ -1,3 +1,4 @@
+import { accessRecords, accessTable, type AccessRecords } from "./access-record.js";
 import { frontDoorKeys, type FrontDoor } from "./front-door.js";
 import { connectLines, connectLinesConfig } from "./doors/connect.js";
 import { chatHandlingAccess } from "./handling.js";
@@ -26,7 +27,7 @@ import { KIFF_API } from "./kiff.js";
 import { planqueURL } from "./setupdef.js";
 import { forwardAlert, forwardHand, handsAddress, type ReadyRun } from "./forward.js";
 import { type AccountData, type Accounts, dataExportDeps, type Archived, type Claims, type Deps, handle, handleStream, sweepConsent, type HTTPEvent, type HTTPResult, type Keys, type Names, type Removals, type Slots, type Taf, type Tafs, skillStores } from "./handler.js";
-import { runUpgrade, type UpgradeAsked, type UpgradePass } from "./upgrade.js";
+import { runUpgrade, type UpgradePass, upgradeAskedBy } from "./upgrade.js";
 import { routing, silencing, type Device, type PushStore } from "./push.js";
 import { appendKeptPut, appendKeptUpdate, appendKeptWrites, type CoachStore, extendUpdate } from "./coach.js";
 import { type DoorsConfig, type DoorsDeps, loadedDoors } from "./doors/doors.js";
@@ -194,6 +195,10 @@ const DATA_REGION = process.env.DATA_REGION || undefined;
 
 /** Taf names per account, claimed with a conditional write so only one request wins. */
 const dynamo = new DynamoDBClient({ region: DATA_REGION });
+/** The record of a person's use from Brazil, in its own table (ACCESS_RECORDS_TABLE). Unset: none is kept. */
+const access: AccessRecords | undefined = process.env.ACCESS_RECORDS_TABLE
+  ? accessRecords(accessTable(process.env.ACCESS_RECORDS_TABLE, (put) => dynamo.send(put)))
+  : undefined;
 const names: Names = {
   async claim(tenant, name, owner) {
     try {
@@ -910,22 +915,8 @@ function deps(): Deps {
   // The control transport KIFF's gateway sends (ownKeys part `control_transport`): required on POST /v1/mcp and
   // /v1/doors/mcp once the part holds one; read once, again after a failed read.
   const controlTransport = ownKeys.configured("control_transport") ? async () => (await ownKeys.text("control_transport"))?.trim() || undefined : undefined;
-  return { ...(controlTransport ? { controlTransport } : {}), ...(frontDoor ? { frontDoor } : {}), agents: agents(), aiConsent: true, offerUnused: true, haltAccounts: haltAccountsFrom(process.env), keys, accounts, tafs, forward, ...(forwardHandTo ? { forwardHand: forwardHandTo } : {}), names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, ...(sealedClaimSecret ? { sealedClaim: { key: sealedClaimSecret, open: hpkeOpen } } : {}), events, reports, planqueBase: planqueURL(), planquePicturesKeys, planqueProductsKey, ...(doors ? { doors } : {}), voice, chatHandling: chatHandlingAccess(process.env), chatLines: chatLinesAccess(process.env), dataExport: { invoke: invokeDataExport }, ...(publicURL ? { publicURL } : {}) };
+  return { ...(controlTransport ? { controlTransport } : {}), ...(frontDoor ? { frontDoor } : {}), ...(access ? { access } : {}), agents: agents(), aiConsent: true, offerUnused: true, haltAccounts: haltAccountsFrom(process.env), keys, accounts, tafs, forward, ...(forwardHandTo ? { forwardHand: forwardHandTo } : {}), names, slots, claims, push, apns, androidPush: Boolean(fcm), removals, archived, accountData, deletions, deletionPeers, deletionHalts, coach, ...(sealedClaimSecret ? { sealedClaim: { key: sealedClaimSecret, open: hpkeOpen } } : {}), events, reports, planqueBase: planqueURL(), planquePicturesKeys, planqueProductsKey, ...(doors ? { doors } : {}), voice, chatHandling: chatHandlingAccess(process.env), chatLines: chatLinesAccess(process.env), dataExport: { invoke: invokeDataExport }, ...(publicURL ? { publicURL } : {}) };
 }
-
-/**
- * An upgrade (kiff/tafs#69), invoked directly by the upgrade workflow's role,
- * never through the function's URL: a URL request always arrives as an HTTP
- * event, with requestContext, so it can't take this shape.
- */
-interface UpgradeEvent {
-  /**
-   * tenants: the test-account upgrade, those accounts only (upgrade.yml's test_accounts_only, from a secret). Present, it
-   * must list at least one account: never read as every account.
-   */
-  upgrade: UpgradeAsked;
-}
-
 
 /** The deletion sweep, invoked by its schedule: every deletion not finished, and every hand-over a server error left undone, tried again. */
 interface SweepEvent {
@@ -942,10 +933,6 @@ function isSweep(event: unknown): event is SweepEvent {
   return typeof event === "object" && event !== null && !("requestContext" in event) && ["deletions", "consent", ...Object.keys(GROUPS)].includes((event as { sweep?: unknown }).sweep as string);
 }
 
-function isUpgrade(event: unknown): event is UpgradeEvent {
-  return typeof event === "object" && event !== null && !("requestContext" in event) && "upgrade" in event;
-}
-
 /**
  * "Download my data"'s job starting: this same function, once more, by Lambda's own invoke (infra/aws.sh lets its role
  * invoke itself and nothing else).
@@ -954,7 +941,7 @@ const invokeDataExport = (payload: DataExportPayload) => invokeSelf({
   fn: need("AWS_LAMBDA_FUNCTION_NAME"), region: process.env.AWS_REGION ?? AGENTS_REGION, credentials: envCredentials,
 }, payload);
 
-export async function handler(event: HTTPEvent | UpgradeEvent | SweepEvent | DataExportPayload, context: { getRemainingTimeInMillis(): number }): Promise<{ done: true } | { refused: string } | { failed: string } | HTTPResult | UpgradePass | { swept: unknown[]; handovers?: unknown[]; replies?: unknown[]; deliveries?: unknown[]; failing?: unknown[]; health?: unknown[]; held?: unknown[]; late?: unknown[]; your_steps?: unknown[]; consent?: unknown[]; stale_coach?: unknown[]; mission_log?: number; briefs?: unknown[] }> {
+export async function handler(event: HTTPEvent | SweepEvent | DataExportPayload, context: { getRemainingTimeInMillis(): number }): Promise<{ done: true } | { refused: string } | { failed: string } | HTTPResult | UpgradePass | { swept: unknown[]; handovers?: unknown[]; replies?: unknown[]; deliveries?: unknown[]; failing?: unknown[]; health?: unknown[]; held?: unknown[]; late?: unknown[]; your_steps?: unknown[]; consent?: unknown[]; stale_coach?: unknown[]; mission_log?: number; briefs?: unknown[] }> {
   // Checked first, and only ever from Lambda's own invoke: an event from the function URL has requestContext and is refused.
   if (isDataExportJob(event)) {
     const job = dataExportDeps(deps());
@@ -969,7 +956,10 @@ export async function handler(event: HTTPEvent | UpgradeEvent | SweepEvent | Dat
     const { deletions, ...rest } = await tick(deps(), sweepsFor(event.sweep, SWEEPS));
     return { swept: (deletions ?? []) as unknown[], ...rest };
   }
-  if (isUpgrade(event)) return runUpgrade(event.upgrade, deps, skillStores, () => context.getRemainingTimeInMillis());
+  // An upgrade (kiff/tafs#69) or its way back, invoked directly by the upgrade workflow's role, and never through the
+  // function's URL: a URL request arrives with requestContext, so it can't take either shape.
+  const upgrade = upgradeAskedBy(event);
+  if (upgrade) return runUpgrade(upgrade.asked, deps, skillStores, () => context.getRemainingTimeInMillis(), upgrade.back);
   return withCommit(await handle(event, deps()));
 }
 

@@ -3,7 +3,9 @@
 # (runtime/src/cloud/haltwatch.ts): tafs cloud's tick logs `review_account_halted` once a tick while a review account, or
 # one of its tafs, has been halted an hour or more, and `review_halt_unread` when it can't read one. A turn of Coach's that
 # tafs cloud begins by itself and that was refused (runtime/src/cloud/handler.ts): `coach_turn_refused`, never for an
-# account's own wait (credits, a halt). Each line becomes a count in CloudWatch (a metric filter on the function's
+# account's own wait (credits, a halt). The record of a use from Brazil (runtime/src/cloud/access-record.ts and
+# front-door.ts), which its law asks for: `access_record_failed`, a use that wasn't kept, and `front_door_left_out`, a call
+# that the front door passed on without saying where it came from. Each line becomes a count in CloudWatch (a metric filter on the function's
 # log group), and an alarm on each publishes to the ops alert topic at one or more in an hour, and again when it's back
 # to none. Run by a person with the account's own credentials, once; a rerun puts the same filters and alarms back.
 # Not part of infra/aws.sh: the Infra workflow's role has no CloudWatch or SNS reach, and only a person widens it.
@@ -28,6 +30,8 @@ ALARMS=(
   "review_account_halted ReviewAccountHalted tafs-cloud-review-account-halted"
   "review_halt_unread ReviewHaltUnread tafs-cloud-review-halt-unread"
   "coach_turn_refused CoachTurnRefused tafs-cloud-coach-turn-refused"
+  "access_record_failed AccessRecordFailed tafs-cloud-access-record-failed"
+  "front_door_left_out FrontDoorLeftOut tafs-cloud-front-door-left-out"
 )
 
 if $DRY; then

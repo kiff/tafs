@@ -16,7 +16,8 @@ import type { GrantView } from "./taf-setup.js";
 import type { Mandate } from "./home.js";
 
 /** A taf as this decision reads it: its id, its name for people, its KIFF agent, and the recipe it was built from. */
-export interface NeedTaf { id: string; name: string; kiffAgent: string; recipe?: string }
+/** One of the person's tafs; `manage` where they may change it, by KIFF. */
+export interface NeedTaf { id: string; name: string; kiffAgent: string; recipe?: string; manage?: true }
 
 /** A recipe as this decision reads it: its id, and each connection it needs as the vendors that would do. */
 export interface NeedRecipe { id: string; connections: readonly (readonly string[])[] }

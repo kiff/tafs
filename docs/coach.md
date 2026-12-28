@@ -413,8 +413,9 @@ Then, each step behind the owner's yes:
 holds it to what a new taf's hour is held to, in the time zone of the person who asked, and refuses by name one that has
 passed, one that comes too often, and one hour for a taf with several timetables (those change with `taf_dial`). The hour is
 kept with the version, so:
-- the change's card and Versions say it after Coach's note ("When it works: Every Friday at 18:00"), or that its hours stay
-  as they are now. That's worked out from the hours kept, at each read, never from the note's words;
+- the change's card and Versions say it after Coach's note ("When it works: Every Friday at 18:00."). Where nothing moves them, the
+  hours the taf runs at are said just the same, and then that they stay as they are now; where those can't be read, that
+  alone. It's worked out from the hours kept, at each read, never from the note's words;
 - Coach hears that same line in the answer to its result, before it writes to the person;
 - installing the version puts its hours and its words in place, or neither ([api.md](api.md));
 - going back to a version brings back the hours it worked with. A version from before hours were kept leaves them as they are.
@@ -657,6 +658,12 @@ things (`runtime/src/cloud/approval.ts`):
   (`suggested` on its rule), and by tafs cloud where Coach gave with it no words that they typed. A limit's words count for
   the limit alone: the same ones can stand behind two tools, and only one of them was asked for. It's a label only: signing
   it is a yes like any other, and nothing is refused for it.
+  **What only stays isn't asked about.** A change is mostly said in a new chat, where nothing of the older rules was typed. Only
+  KIFF has the Card in force, so its draft says what stays, one entry for each rule (`stays`, read by `keptByKIFF`), and that
+  carries no mark: neither where the draft is finished nor where the yes is taken (`marksOfDraft`). A notice may say `stays` on
+  its rules and limits too (`staysOn`). It then has to say the same as the draft, all of it, or no yes is taken and Coach shows
+  the rules again (`staysAgree`). A notice that says nothing of it is taken as before. Kept with a version, it's held to that
+  version's draft the same way.
   A tool of Coach's can be one that the asked-for one can't do without: the look that finds the payment to refund. Coach says
   which tool it's for (`for` on its rule), tafs cloud passes that on with the mark, and KIFF alone says what the person reads:
   "Needed for what you asked: …" where the tool only looks and the one it's for is on the same card and is no idea of Coach's,
@@ -752,7 +759,7 @@ things (`runtime/src/cloud/approval.ts`):
 - **read_again**: the card is out of date (its terms or its draft changed since it was shown)
   or KIFF's words for the connection aren't on the phone yet. Nothing is told to Coach; the
   card shows the note, and the app reads the connections and the draft again. The person reads one sentence, and the log's
-  `approval_ask` line says which cause it was: `draft_version`, `draft_replaced`, `draft_has_apps`, `connection_digest`,
+  `approval_ask` line says which cause it was: `draft_version`, `draft_has_apps`, `connection_digest`,
   `setup_digest`, `other_connection`, `other_draft`, `rules_unserved` (the newest rules were last served in other words, or never),
   `rules_newer_approval` or `rules_shown_after` (rules came after the tapped card), `check_signs`, `cards_unchecked`.
   What a chat's read served is kept once for each notice, its last words, so rules shown twice under one id stand.
@@ -875,6 +882,32 @@ Two such cards have no fault, so Coach is told not to draft them again:
 A reader who can't manage Cards finishes no draft, and Coach hears nothing from their read. A draft that couldn't be read
 says nothing of itself: its card is served as before, with no version, and Approve reads the draft again. The time a draft
 was first found unfinished, and why a card ended, are kept 24 hours.
+
+**A request that Coach changed ends** (`changedSince`). When a later card of the same chat asks for the same taf, by its agent, or by the
+same connection, the older card's draft is withdrawn at KIFF as the chat is read, and at a tap on the older card. So no card
+of it takes a yes, on any device. A tap on it is refused with `409`, `code: "card_replaced"`, and `words` that say that a newer card
+replaced it. Two cards that Coach drew in one turn aren't a change of each other, and one that was approved before stays approved. A draft that
+can't be read ends nothing: the next read looks again.
+
+**A draft that Coach shows again is asked by its last card** (`shownAgain`). The card before it ends the same way, and the draft stays, since
+the newer card asks for it. Two connections of one draft are two approvals, and neither ends the other. For both, Coach hears once that the
+older card is over and that nothing is to be shown again (`REPLACED_ANSWER`), so its run doesn't wait on for it.
+A read of the chat ends no card whose yes its person is giving on another device at that moment: it ends once that yes is settled,
+or its time is up (`approvalUnderWay`).
+
+**A connection approved on another device** (`connectedOnRead`). The device that shows a card reports what its Approve came to. A yes given
+elsewhere, from a phone's own list, or one whose report never came, has nobody to report it, so the read of the chat settles it: planque says the
+connection is connected (or signed in, with no Card on the approval), and that its approval was given after the card was shown. Coach hears once
+what the report would have told it: approved, or that the connection is connected and its Card is next. A connection whose added tools were
+declined stays connected by the approval before, so it's never taken for a yes. A draft or a connection that can't be read settles nothing, nor
+does a Card that still waits within 15 seconds of the yes, since the same tap may be signing it. The read needs the device's own proof and the
+right to manage Cards, as the report does, and a report that comes later hears the same answer.
+What a card asked for isn't held against what was approved since: where the same connection was asked for anew with other tools, in another
+chat, the older card hears "approved" too. Nothing opens by that, since a tool that isn't there is refused when it's called.
+
+**What Coach is to be told is kept first, and says that it's untold** (`told: false`) until Coach has it (`tellOnce`, `connectOnRead`). A server
+that stops in between leaves a card that's drawn answered and a Coach that waits, so an answer still untold after 60 seconds, longer than such a
+request lasts, is told by the next read, one read at a time.
 
 ## Connections
 
@@ -1615,9 +1648,9 @@ inbox of the taf's own, from a mail app made for agents, stays an option.
   another conversation, such as a later Improve, drafts as its own.
 - **A kind is the person's to lower.** A draft that signs a tool a kind below its class is KIFF's to refuse, on every draft
   path (kiff/cloud `card_kind_floor.go`); only the person lowers a kind, on their phone, and tafs cloud ranks none.
-- **An improvement keeps what's in force.** Improve's copy of a Card in force keeps each grant's openings and purchase rule and
-  a total's mark, as KIFF lists them (`improve.ts`, `heldCards`): a revision drafted without them takes them off. A kind the
-  person lowered on the phone is left out, so the person picks again. A version's Cards meet the same money check at try,
+- **An improvement starts from what's in force, in KIFF's words.** It opens with each Card its taf holds as KIFF's own lines say
+  it, sums in their currency, and the names of its tools (`improve.ts`, `heldCards`, `signedFigures`). The limits its person signed are read from the Cards' own fields and stand on the opening's first line, the one place that counts for whose figure a rule's is. A Card's bare fields aren't
+  given: their sums are in cents and don't say so. Coach sends the rules that change, and KIFF writes the Cards. A version's Cards meet the same money check at try,
   switch and going live, from KIFF's connection list (409 `money_lookup`, `money_write_closed`), since an improve's version
   reaches the owner with no Approve. Cards KIFF wrote from the rules the person agreed skip it, as they do at Approve: KIFF
   shapes them, and only their lines are looked at (409 `card_unworded`).

@@ -28,13 +28,13 @@
  */
 import { type MoneyMark, moneyAround } from "./currency.js";
 import type { ApprovalGrant } from "./approval.js";
-import { BUYS_WINDOW, cardRulesOf, type CardRule, inCardShape, marksOn, type RuleLimit, type RuleMark, theirWords, withMarks } from "./agreed-rules.js";
+import { type Agreed, BUYS_WINDOW, cardRulesOf, type CardRule, inCardShape, marksOn, type RuleLimit, type RuleMark, staysOn, theirWords, withMarks } from "./agreed-rules.js";
 import { HIDDEN } from "./brand.js";
 import { CARD_WINDOWS, defaultMeasure, isHoldExpiry, KIFF_GUARD, ON_EXCEED, ON_EXCEED_OWNER, QUANTITY } from "./card-grammar.js";
 import { type Way, WAYS } from "./buy-route.js";
 import { showsWords } from "./plain.js";
 import { digits } from "./allow.js";
-import { ownerWords, signedCards } from "./improve.js";
+import { ownerWords, signedFigures } from "./improve.js";
 
 /**
  * `suggested`: Coach's own idea, as Coach marked it, so the notice says so before the person signs ("Coach's suggestion: …").
@@ -111,7 +111,7 @@ export type RulesAgreement =
   /** `body`: the notice as Coach wrote it. `text`: its words as the person was served them, for the tap to be held to. */
   | { state: "agreed"; notice: string; body: Record<string, unknown>; rules: AgreedRule[]; text: string;
       /** On a notice in the shape KIFF writes the Cards from: its rules, and what of them wasn't the person's idea. `rules` is then empty: a draft Coach wrote as Cards isn't what they agreed. */
-      given?: { rules: CardRule[]; marks: RuleMark[]; /** Where what it buys is delivered, as they said it for this taf: it stands over the one they saved. */ deliver_to?: CardAddress } };
+      given?: Agreed & { /** Where what it buys is delivered, as they said it for this taf: it stands over the one they saved. */ deliver_to?: CardAddress } };
 
 /**
  * A clock time as a rules notice writes when a taf runs: hours 0-23, then a colon (or the full-width one), minutes and
@@ -290,9 +290,9 @@ const figureKey = (quantity: string, limit: number) => `${isAmount(quantity) ? "
 /**
  * The figures that are already the person's, in the events drawn before a notice: every number they wrote in
  * digits (`wrote`: one with its currency is an amount; one without is an amount or a count, since "up to 50 each" is
- * money and doesn't say so), and those on a Card they signed (`signed`),
- * either one they approved here (an approval with a draft: an app's connection alone signs no rule) or one their taf holds
- * already, as a change to it opens with (improve.ts signedCards). Digits against digits, never a word read for what it
+ * money and doesn't say so), the limits on a Card their taf holds already, which a change to it opens with
+ * (in `wrote` too, in their currency's own unit: improve.ts signedFigures), and those on a Card they approved here
+ * (`signed`, in the unit a rule counts in: an approval with a draft, since an app's connection alone signs no rule). Digits against digits, never a word read for what it
  * means, so it's the same in every language: a figure the person said in words reads as Coach's, which only adds a label.
  */
 function figuresGiven(events: readonly Event[]): { wrote: Set<string>; signed: Set<string>; typed: string[]; tools: Set<string> } {
@@ -312,20 +312,18 @@ function figuresGiven(events: readonly Event[]): { wrote: Set<string>; signed: S
     const text = e.kind === "owner_message" ? body.text : e.kind === "answered" && !body.answered_by ? body.wrote : undefined;
     if (typeof text !== "string") continue;
     typed.push(ownerWords(text.trim()));
-    for (const n of numbersWritten(ownerWords(text.trim()))) for (const v of n.values) {
-      wrote.add(`sum|${v}`);
-      if (n.money !== "money") wrote.add(`count|${v}`);
-    }
-    for (const card of signedCards(text)) for (const f of figuresOnCard(card)) signed.add(figureKey(f.quantity, f.limit));
+    addFigures(wrote, ownerWords(text.trim()));
+    for (const f of signedFigures(text)) wrote.add(`${f.of}|${f.value}`);
   }
   return { wrote, signed, typed, tools };
 }
 
-/** Every figure a Card as KIFF holds it carries, on any tool: each call's and each total. */
-function figuresOnCard(card: Record<string, unknown>): Array<{ quantity: string; limit: number }> {
-  const list = (v: unknown) => (Array.isArray(v) ? v : []) as Array<Record<string, unknown> | null>;
-  return [...list(card.grants).flatMap((g) => list(g?.per_action_max)).map((c) => ({ quantity: c?.quantity, limit: c?.max })), ...list(card.aggregates).map((a) => ({ quantity: a?.quantity, limit: a?.limit }))]
-    .filter((f): f is { quantity: string; limit: number } => typeof f.quantity === "string" && typeof f.limit === "number");
+/** Every number `said` writes, as figures: one with its currency is an amount, one without is an amount or a count. */
+function addFigures(to: Set<string>, said: string): void {
+  for (const n of numbersWritten(said)) for (const v of n.values) {
+    to.add(`sum|${v}`);
+    if (n.money !== "money") to.add(`count|${v}`);
+  }
 }
 
 /**
@@ -389,7 +387,7 @@ function suggestionsOn(body: Record<string, unknown>, events: readonly Event[], 
  * Coach's text as stored.
  */
 export function rulesAgreement(events: readonly Event[], served?: (body: Record<string, unknown>) => Record<string, unknown>): RulesAgreement {
-  let newest: { id: string; body: Record<string, unknown>; rules: AgreedRule[]; given?: { rules: CardRule[]; marks: RuleMark[]; deliver_to?: CardAddress }; unread?: "rules" | "address" } | undefined;
+  let newest: { id: string; body: Record<string, unknown>; rules: AgreedRule[]; given?: Agreed & { deliver_to?: CardAddress }; unread?: "rules" | "address" } | undefined;
   for (const e of drawn(events)) {
     const body = (e.body ?? {}) as Record<string, unknown>;
     const id = typeof body.id === "string" ? body.id : "";
@@ -398,10 +396,10 @@ export function rulesAgreement(events: readonly Event[], served?: (body: Record<
     const rules = rulesOf(marked);
     if (rules) newest = { id, body: marked, rules };
     else if (inCardShape(marked)) {
-      const own = cardRulesOf(marked);
+      const own = cardRulesOf(marked), stays = staysOn(marked);
       const named = own?.some((r) => r.purchase) ? marked.deliver_to : undefined;
       const to = addressOf(named);
-      newest = { id, body: marked, rules: [], ...(!own ? { unread: "rules" } : named !== undefined && !to ? { unread: "address" } : { given: { rules: own, marks, ...(to ? { deliver_to: to } : {}) } }) };
+      newest = { id, body: marked, rules: [], ...(!own ? { unread: "rules" } : named !== undefined && !to ? { unread: "address" } : { given: { rules: own, marks, ...(stays.length ? { stays } : {}), ...(to ? { deliver_to: to } : {}) } }) };
     }
     else if (body.type === "notice" && newest?.id === id) newest = undefined;
   }
@@ -1143,9 +1141,11 @@ export function moneyCardsOff(grants: readonly ApprovalGrant[], cards: readonly 
 // gate_else, gate_when, gate_from, gate_limit: KIFF's inForceGrantKeys, pinned there by its own test): read only, and missed here, they made every money draft money_cards again (the
 // Eval's Setup chat over the refunds taf, agents run 49720116756). KIFF also writes which of a money grant's openings run
 // within the Cards' figures while its gate asks (gate_within), read only, for the Card's lines. And the kinds the person
-// may sign it as (kind_choices), from its floor up, for the apps' kind choice: KIFF refuses a draft that carries it.
+// may sign it as (kind_choices), from its floor up, for the apps' kind choice: KIFF refuses a draft that carries it. And of a
+// tool nobody reviewed, whether its person may say that nobody else sees what it does (may_say_alone), and whether what they
+// said still holds (said_stands). What they said (kind, said_of) is signed and lets calls run, so it stays read as a term.
 export const KIFF_SHOWN_ON_CARD = ["lines", "revises", "current", "unchanged", "kinds_said"];
-export const KIFF_SHOWN_ON_GRANT = ["title", "tool_class", "kind_floor", "kind_choices", "kind_known", "app", "kind_unknown", "gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit", "gate_within"];
+export const KIFF_SHOWN_ON_GRANT = ["title", "tool_class", "kind_floor", "kind_choices", "kind_known", "app", "kind_unknown", "gate", "gate_why", "gate_else", "gate_when", "gate_from", "gate_limit", "gate_within", "may_say_alone", "said_stands"];
 export const KIFF_SHOWN_ON_LINE = ["quantity_of", "unit", "scale", "pending_text", "unit_missing", "unit_words"];
 
 /** A drafted Card without what KIFF writes on it as it shows it (KIFF_SHOWN_*), each where KIFF writes it; anything else as it is. */

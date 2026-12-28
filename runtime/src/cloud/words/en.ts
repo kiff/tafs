@@ -155,6 +155,9 @@ export const en = {
   approval_words_unread: "KIFF's words for this connection aren't read yet. Read it again, then approve.",
   approval_already: "Already approved",
   approval_gone: "This request is no longer open, so there's nothing to approve here. If you still want it, tell Coach.",
+  /** A request that ended: its button, and the person's words that it sends to the same chat for Coach to ask anew. */
+  request_ask_again: "Ask again",
+  request_ask_again_ask: (app: string) => `I still want to connect ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} is already connected. There's nothing new to approve, so nothing was approved.`,
   approval_digest_mismatch: "This request doesn't match what it asks for. Nothing was approved.",
   approval_no_grant: "There's no connection with that id.",
@@ -195,6 +198,8 @@ export const en = {
   },
   /** Connect apps: a connection started for a taf that doesn't use the app (not_needed), and the tafs unread (tafs_unread). */
   connect_not_needed: (taf: string) => `${taf} doesn't use this app. Coach can set it up for ${taf}.`,
+  /** Connect apps: an app's or a site's tafs whose sign-in ended, or ends soon: the one by its name, several by their number. */
+  connect_needs_you: (n: number, _form: Intl.LDMLPluralRule, taf: string) => (n === 1 ? `${taf} needs you to sign in` : `${n} tafs need you to sign in`),
   connect_tafs_unread: "Your tafs couldn't be read just now, so nothing was connected. Try again in a moment.",
   /** A first check that ran before the taf's key was stored: said in place of the store's own words. */
   check_key_not_ready: "its key wasn't ready yet; it checks again at its next time",
@@ -382,6 +387,7 @@ export const en = {
   approval_answer_approved_by_colleague: "Approved by a colleague",
   approval_answer_declined: "Declined",
   approval_no_not_kept: "Your no isn't kept yet, so this could still be approved. Try again in a moment.",
+  approval_replaced: "A newer card replaced this one.",
   approval_said_no: "You said no to this one, so it can't be approved any more. Ask Coach for a new one.",
   approval_not_waiting: "This isn't waiting for an answer any more. Read the chat again to see where it stands.",
   version_decline_in_use: "This version is already in use, so it can't be declined. To stop it, pause the taf or go back to an earlier version.",
@@ -602,6 +608,8 @@ export const en = {
   version_by_you: "By you",
   version_by_someone: "By someone on your account",
   version_first_note: "As it was set up",
+  // A version that an update of ours wrote, and nobody made: no rule of its person's moved.
+  version_ours_note: "tafs itself was updated. What this taf may do is as before.",
   // Beside Coach's note of a version whose instructions aren't the live one's: said from comparing the two, never from the note.
   version_rewords: "Its instructions change in this version.",
   /** When a version works once it's installed: its own hours, that they stay, or that it has none (hoursLine). */
@@ -835,6 +843,8 @@ export const en = {
   // A case whose run is paused on a call KIFF holds for the owner (cases.ts holding): where the answer goes.
   door_reply_holding: (who: string, taf: string) => `${taf} paused this until you answer it in Needs you. ${who} hasn't been answered yet.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} wrote a reply to ${who}. It waits for you to send it.`,
+  /** Needs you's row where one taf has several replies waiting: how many, by the taf's name (a single one names who it's for). */
+  door_replies_waiting: (n: number, form: Intl.LDMLPluralRule, taf: string) => (form === "one" ? `${taf} wrote ${n} reply. It waits for you to send it.` : `${taf} wrote ${n} replies. They wait for you to send them.`),
   door_reply_send: "Send",
   door_reply_discard: "Don't send",
   door_reply_prompt: (who: string) => `Send this reply to ${who}`,

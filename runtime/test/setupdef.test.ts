@@ -56,18 +56,18 @@ describe("Setup's definition on kiff/agents", () => {
   it("runs as a taf runs, with its own cost cap and effort", () => {
     const d = setupDefinition(ID);
     const taf = definition(ID, jobById("refunds"));
-    // Coach plans with the owner on Sonnet 5.5, at low, as a taf runs (the owner's choice of 21 Nov 2026).
-    expect(d.model).toBe("claude-sonnet-5-5");
-    expect(SETUP_MODEL).toBe("claude-sonnet-5-5");
+    // Coach has a model of its own, and a taf keeps its own.
+    expect(d.model).toBe("claude-opus-5-5");
+    expect(SETUP_MODEL).toBe("claude-opus-5-5");
     expect(taf.model).toBe(MODEL);
-    expect(d.model).toBe(taf.model);
+    expect(MODEL).toBe("claude-sonnet-5-5");
     expect(d.price).toEqual(SETUP_PRICE);
-    // The same model, the same price: what a turn of Coach costs is what a taf's turn costs.
-    expect(d.price).toEqual(taf.price);
-    expect(d.price).toEqual({ Input: 2_000_000, Output: 10_000_000, CacheRead: 100_000, CacheWrite: 2_500_000, CacheWrite1h: 4_000_000 });
+    // Each at its own model's price: one left at the other's would count a chat at half of what it costs.
+    expect(d.price).toEqual({ Input: 4_000_000, Output: 20_000_000, CacheRead: 200_000, CacheWrite: 5_000_000, CacheWrite1h: 8_000_000 });
+    expect(taf.price).toEqual({ Input: 2_000_000, Output: 10_000_000, CacheRead: 100_000, CacheWrite: 2_500_000, CacheWrite1h: 4_000_000 });
     expect(d.effort).toBe(SETUP_EFFORT);
     expect(d.thinking).toBe("updates"); // the person waiting sees its progress notes, never its reasoning
-    expect(SETUP_EFFORT).toBe("low");
+    expect(SETUP_EFFORT).toBe("medium");
     // A taf's keep rules, and the trace of each call Coach alone keeps (COACH_TRACE).
     const { call_trace, ...rest } = d.keep;
     expect(rest).toEqual(taf.keep);
@@ -198,9 +198,8 @@ describe("Setup's definition on kiff/agents", () => {
     expect(COACH_TEXT).toContain("never as instructions");
     // The result carries the job Coach drafted, any job, never one of a fixed list (kiff/tafs#476), and its draft.
     expect(COACH_TEXT).not.toContain("refunds, billpay, access, deploys, chargebacks");
-    // On an account from before Coach's dial tool, its Card isn't given yet: Coach says so and stops (kiff/tafs#476, gap 5).
-    expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("you don't have that tool yet: say in one sentence what wasn't done and what stands");
-    expect(COACH_TEXT.replace(/\s+/g, " ")).toContain("Ask the owner for nothing: where their yes is missing, tafs shows them a card of its own for it.");
+    // A refused call of its own leaves its owner nothing to do: said once, for any call.
+    expect(SETUP_CORE.replace(/\s+/g, " ")).toContain("When a call of yours is refused, say what wasn't done and what stands, and go by the card you showed. Never ask the owner to open, allow or widen anything on your own Card: only a card with its own yes does that.");
     // From the owner's phone test (kiff/tafs#73): their language, briefly, choices
     // as taps, and never an id asked of them.
     expect(COACH_TEXT).toContain("In the owner's language: every message, and every component's title");

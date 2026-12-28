@@ -70,8 +70,8 @@ tafs cloud stores one agent definition per taf in kiff/agents
 (`runtime/src/cloud/tafdef.ts`):
 
 - **Model:** `claude-sonnet-5-5`, at medium effort, at standard output (Sonnet 5.5 has no fast
-  output), at most 16,000 tokens a turn. Coach runs on `claude-sonnet-5-5` too, at low effort
-  (`setupdef.ts`; on `claude-opus-5-5` from 5 Nov until the owner's choice of 21 Nov 2026, for cost).
+  output), at most 16,000 tokens a turn. Coach runs on `claude-opus-5-5`, at medium effort
+  (`setupdef.ts`).
   The taf's model is the owner's choice of 5 Nov 2026, measured through kiff/agents' Eval. The
   model's short progress notes stream to the owner on the live line while it works
   (`thinking: "updates"`, docs/chat.md); its reasoning never does.
@@ -150,6 +150,15 @@ and in no other way, so nobody's Coach changes while somebody is trying it.
 
 tafs cloud upgrades exactly the accounts the run names (`upgrade.tenants`). A list that
 names none is refused, never read as every account.
+
+**The way back.** A run with `back` puts the Coaches of the accounts in the `UPGRADE_BACK_TENANTS` secret back
+to the one they had before, model, words and pages (`goBack` in `upgrade.ts`), and touches nobody else's and no
+taf. The workflow asks for it by a request of its own (`go_back`), so a server from before it does nothing. A
+run that names none is refused. Before a Coach's first write, the one it has is kept as its version 1 in
+kiff/agents, so every account that an Upgrade wrote has one to go back to. It's a write like any other, so a run
+that waits for its person goes on. A dry run says who would go back; one asked for twice leaves them back. It
+holds until the next Upgrade that covers the account, which says how many had gone back. A Coach made new since
+the deploy has none before it, and the run says so.
 
 **Pass by pass.** One call of the function lasts 60 seconds, which is about a hundred written
 tafs. So a call is one pass (`upgradePass`): it takes accounts and tafs in the order of their
