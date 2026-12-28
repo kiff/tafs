@@ -1,4 +1,3 @@
 Novidades:
 • O tafs já não deixa de responder depois de fechar um painel: Voltar, o teclado e a escrita voltam a funcionar.
 • Enquanto o tafs está aberto, encontra sozinho um pedido do seu computador.
-• O início de sessão abre no separador privado do seu navegador, quando este tem um.

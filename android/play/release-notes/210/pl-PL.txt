@@ -1,4 +1,3 @@
 Nowości:
 • tafs nie przestaje już odpowiadać po zamknięciu panelu: Wstecz, klawiatura i pisanie znów działają.
 • Gdy tafs jest otwarty, sam znajduje prośbę z Twojego komputera.
-• Logowanie otwiera się w prywatnej karcie przeglądarki, jeśli ją ma.

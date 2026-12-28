@@ -1,4 +1,3 @@
 New:
 • tafs no longer stops responding after you close a panel: Back, the keyboard and typing work again.
 • While tafs is open, it finds a request from your computer by itself.
-• Signing in opens in your browser's private tab, where your browser has one.
