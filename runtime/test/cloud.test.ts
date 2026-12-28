@@ -14750,24 +14750,14 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=cards-and-holds@5,halting@3,the-mission@7,the-tafs@11`);
     // An improvement of a taf that works on websites brings the browser setup's rules, read from tafs cloud's record.
     const raeHeld = w.tafs.held.get(`t_acme#${RAE}`)!;
-    // An account with another taf on websites has the skill too, on an improvement and on a new conversation, where a hosted
-    // browser's tool may be asked for (13 Dec: "The hosted browser has no tool called browse_product", from a new conversation);
-    // never on a taf's own chat or a coach line.
+    // Another taf's website is no part of this one's job: Coach reads that guide itself once a job turns to a website.
     w.tafs.held.set("t_acme#taf-shop", { ...raeHeld, id: "taf-shop", name: "Shop", browse: { way: "chrome", reason: "occasional" } });
     await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add refunds" } });
-    expect(w.agents.calls.at(-1)).toContain("a-browser-taf@41");
-    await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "add browse_product to Shop", new_chat: true } });
-    expect(w.agents.calls.at(-1)).toContain("a-browser-taf@41");
-    w.tafs.held.delete("t_acme#taf-shop");
-    // With no taf on websites, neither start has it.
-    await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "add browse_product to Rae", new_chat: true } });
     expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
+    w.tafs.held.delete("t_acme#taf-shop");
     w.tafs.held.set(`t_acme#${RAE}`, { ...raeHeld, browse: { way: "chrome", reason: "occasional" } });
     await call(w, "POST", `/v1/tafs/${RAE}/improve`, { token: "ana", body: { text: "add a second shop" } });
-    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@41,cards-and-holds@5,halting@3,the-mission@7,the-tafs@11`);
-    // A new conversation on an account whose taf works on websites has the skill too, whatever its words name.
-    await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: `can ${RAE} visit another shop?`, new_chat: true } });
-    expect(w.agents.calls.at(-1)).toContain("a-browser-taf@41");
+    expect(w.agents.calls.at(-1)).toBe(`startRun ${COACH} new skills=a-browser-taf@42,cards-and-holds@5,halting@3,the-mission@7,the-tafs@11`);
     w.tafs.held.set(`t_acme#${RAE}`, raeHeld);
     // A taf's own chat loads nothing: the skills are Coach's.
     await call(w, "POST", `/v1/tafs/${RAE}/messages`, { token: "ana", body: { text: "refund ch_1", new_chat: true } });
@@ -15866,20 +15856,17 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(said).not.toContain("Chrome");
   });
 
-  it("starts a setup with the browser taf's rules when the hosted browser is offered, before the account has a taf on websites", async () => {
-    // A first shopping taf was drafted with Open a page and Read a page only: a-browser-taf, which names browse_product, came
-    // only with a taf on websites already on the account. The start's own Hosted browser line now brings it.
+  // Most jobs never turn to a website, so the guide isn't in every chat's start: its line in the core's map says when to read it.
+  it("starts a setup without the websites' guide, hosted browser offered or not, and names the guide in the core", async () => {
     const w = setUp();
     await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
-    expect([...w.tafs.held.values()].some((t) => t.browse !== undefined)).toBe(false);
-    const hosted = planque(w, () => new Response(JSON.stringify({ connections, browser: { pay: false } }), { status: 200 }));
-    await send(hosted, `/v1/tafs/${COACH}/messages`, { text: "find products on shop.example under 20 euros", new_chat: true });
-    expect(w.agents.calls.at(-1)).toContain("a-browser-taf@");
-    // Without the hosted browser, the same start doesn't load it.
-    const none = planque(w, () => new Response(JSON.stringify({ connections }), { status: 200 }));
-    await send(none, `/v1/tafs/${COACH}/messages`, { text: "find products on shop.example under 20 euros", new_chat: true });
-    expect(w.agents.calls.at(-1)).toContain("skills=");
-    expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
+    for (const browser of [{ browser: { pay: false } }, {}]) {
+      const deps = planque(w, () => new Response(JSON.stringify({ connections, ...browser }), { status: 200 }));
+      await send(deps, `/v1/tafs/${COACH}/messages`, { text: "find products on shop.example under 20 euros", new_chat: true });
+      expect(w.agents.calls.at(-1)).toContain("skills=");
+      expect(w.agents.calls.at(-1)).not.toContain("a-browser-taf");
+    }
+    expect(setupDefinition(COACH).instructions).toContain("a-browser-taf: Sets up or changes a taf on websites");
   });
 
   it("says planque's hosted browser after the connections, and that it never pays while paying is off (kiff/tafs#2238)", async () => {
@@ -15893,20 +15880,9 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(ownerWords(said)).toBe("a taf that can pay for orders on shop.example");
     // Coach's browser skill says what the line means: no payment line in the rules, and "this browser", never "your Chrome".
     const skill = COACH_SKILLS.find((s) => s.name === "a-browser-taf")!.body;
-    // The paying-off rule comes before the sentence for browsers that pay, which says whose it is.
-    const off = skill.indexOf("**Hosted browser, paying off,** first: no browse_pay and no currency, whatever the owner asks; don't ask for browse_checkout");
-    const pays = skill.indexOf("In the owner's Chrome, or a hosted browser that pays: browse_checkout and browse_pay only when the owner asks the taf to pay");
-    expect(off).toBeGreaterThan(-1);
-    expect(pays).toBeGreaterThan(off);
-    expect(skill).toContain("Its rules carry no payment line: nothing waits for a pay approval, no amount limit.");
+    expect(skill).toContain("**Hosted browser, paying off:** no browse_pay, browse_checkout or currency, whatever the owner asks, and rules with no payment line.");
     // Its live view is for signing in alone: no hand-over, which planque refuses off the owner's Chrome.
-    expect(skill).toContain('The owner signs in to a site in this browser\'s live view in the app: say "this browser", never "your Chrome". It hands no other step over');
-    expect(skill).not.toMatch(/has no browse_checkout|step that's the owner's is done in this browser's live view/);
-    // Picking a paired Chrome is the owner's Chrome only.
-    expect(skill).toContain("In the hosted browser, the request names no driver and the owner approves its sites on the phone.");
-    // A product read is asked for by name, beside the page reads, in the hosted browser only: planque never offers it unasked.
-    expect(skill).toContain("browse_product_data and browse_product only in the hosted browser, whenever the job reports products with their prices (finds, lists, compares or picks them): they keep a product page's own facts");
-    expect(skill).toContain("Ask for both beside browse_open and browse_read, never instead of them");
+    expect(skill).toContain('The owner signs in to a site in its live view in the app: say "this browser", never "your Chrome". It hands no other step over');
     const paying = planque(w, () => new Response(JSON.stringify({ connections, browser: { pay: true } }), { status: 200 }));
     expect((await firstMessage(w, (await send(paying, `/v1/tafs/${COACH}/messages`, { text: "a taf that can pay", new_chat: true })).session))!)
       .toContain("- Hosted browser: offered; it pays\n");

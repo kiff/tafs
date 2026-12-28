@@ -58,7 +58,7 @@ describe("Coach's skills, as files", () => {
   // One skill sets up and changes a taf: the job, what each part does, the floor, and the person's say. What a tool needs,
   // the tool says, in its description and its refusal, so no skill repeats it.
   it("are ten, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@41", "ask-a-taf@7", "cards-and-holds@5", "did-this-happen@1", "drive-the-app@5", "halting@3", "the-dial@23", "the-mission@7", "the-tafs@11", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@42", "ask-a-taf@7", "cards-and-holds@5", "did-this-happen@1", "drive-the-app@5", "halting@3", "the-dial@23", "the-mission@7", "the-tafs@11", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -67,8 +67,8 @@ describe("Coach's skills, as files", () => {
       expect(s.body).toContain("## Verification");
       expect(s.description).toMatch(/\. Use (when|for|whenever|in) /);
       expect(s.description).not.toMatch(/\b(I|you can use)\b/);
-      // A skill is about 1,500 tokens (the design). a-browser-taf is over it.
-      const budget: Record<string, number> = { "a-browser-taf": 3390, "the-mission": 1040 };
+      // A skill is about 1,500 tokens (the design).
+      const budget: Record<string, number> = { "the-mission": 1040 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -217,30 +217,26 @@ describe("Coach's core", () => {
     expect(toolSkills("web_read")).toEqual([]);
   });
 
-  // Asked "Which shop sites may it buy from?", a person answers with a shop's name, and Coach had to ask again for its address.
-  it("asks for a site by its web address, in the one question that asks which", () => {
-    const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    expect(browser).toContain("Ask which sites the job uses, by their web address and with an example of one in the question (shop.example): a name alone takes a second question. Each choice it offers is a site, or it offers none. Request exactly the hosts the owner named.");
+  // A taf on websites: the sites are its person's, and what it may do there is what they gave it.
+  it("asks once which sites a job uses, by their address, and never adds one", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("Ask once which sites the job uses, by their web address, with an example (shop.example): the taf works on those and on no other. Request exactly the hosts they named, and never add one yourself, however helpful.");
+    expect(body).toContain("This is Site access, Limited; Full isn't offered: never propose it. Where they name none, don't ask again: say in one line that a site's address is the one thing missing");
+    expect(body).toContain("A bank, wallet, health or government site stays blocked until the owner allows it by name on the phone: say so, never work around it.");
+    expect(body).toContain("Name only the hosts the job writes on, from the owner's words and your plan");
+    expect(body).toContain("Never name another host, and never ask for or send Full or a scope.");
   });
 
-  // A failed browser call names no cause, by Coach or in the taf's own instructions.
-  it("never guesses why a browser call failed, and leaves a consent banner to the person", () => {
-    const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    expect(browser).toContain("A failed browser call is said as its error says, never a guess why (closed, asleep, offline).");
-    // The taf's own words, in the instructions Coach writes for it (Chrome T1, 7 Dec: a pause in the extension came back as
-    // "Chrome didn't answer", then a guessed cause): the taf, not only Coach, names no cause and says a pause as a pause.
-    expect(browser).toContain("its instructions say a failed browser call is told as its answer says, never a guessed cause (busy, stuck, closed, asleep), and a pause because the owner used its tab is told as that: resume it in Chrome's tafs panel; never as \"didn't answer\".");
-    // A banner is refused as an act in both browsers and handed over (consent_wall): the taf's instructions promise no
-    // step it can't take, and Coach names no cookie setting that no app shows yet (a-browser-taf@32).
-    expect(browser).toContain("A cookie or consent banner is the owner's to answer, never the taf's. In their Chrome a taf that can hand a step over hands it to them. Otherwise, and in this browser, it tells them and goes no further on that site.");
-    expect(browser).not.toContain("least consent");
-    expect(browser).toContain("Reading the page they're on, going on after they use its tab: those are in Settings");
-    expect(browser).not.toMatch(/cookie banners[^.]*in Settings/);
+  it("tells a step that didn't go as its answer says, and leaves a consent banner to the person", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("A step that didn't go is told as its answer says, never a guessed cause (busy, stuck, closed, asleep), in the owner's terms, with one way on: never an address, a tool or a Card line for them to allow.");
+    expect(body).toContain("A pause because the owner used its tab is said as that: resume it in Chrome's tafs panel.");
+    expect(body).toContain("A cookie or consent banner is the owner's to answer. In their Chrome a taf that can hand a step over hands it to them; otherwise it tells them and goes no further on that site.");
   });
 
   it("offers a taf on websites only in a way the start says is offered", () => {
     const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    expect(browser).toContain("Read the Hosted browser and Chrome lines after [tafs connections]. With neither, never propose a taf on websites");
+    expect(browser).toContain("Read the Hosted browser and Chrome lines after [tafs connections]. With neither, never propose a taf on websites.");
   });
 
   // What a sign-in allows is the card's to show: no skill calls it harmless or wide.
@@ -268,87 +264,46 @@ describe("Coach's core", () => {
     expect(dial).toContain("A check moved to another app moves the runs' reads too: a new version of the taf that reads there.");
   });
 
-  it("has a browser taf's rules, titles, links and pace say what happens on a site, as planque does it", () => {
-    const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    // A browser taf's Card said it "reads only" while browse_open is classed a write: opening a URL can act on a shop.
-    expect(browser).toContain("Its rules name the sites and what the taf does there: it opens pages on them and reads them, never that it only reads, since opening a page can act on a site.");
-    expect(browser).toContain("A title says what the tool does, in the owner's language, as plainly as planque's own: \"Open a page\", \"Read a page\". Never a screenshot or a picture: reading a page keeps none.");
-    expect(browser).toContain("Nothing it writes promises a screenshot or a picture of a page: reading a page keeps none; the taf opens a page and reads it.");
-    expect(browser).not.toMatch(/take a screenshot|takes a screenshot|with a screenshot/i);
-    // A taf gave its links bare and percent-encoded, which no chat taps: its instructions name each link, as Markdown.
-    expect(browser).toContain("**The links it gives:** a job that reports a page (a price and where it is) says, in its instructions, to give each link with a readable name, from the page's own words (its title, the product's name, the words searched), as a Markdown link: [Shop: 55 inch TV](https://shop.example/search/55-inch-tv). Never a bare address, an address as its name, or %20 and other codes in a name, and no brackets, parentheses or line breaks in a name. The address is the page's own, exactly as the taf opened it or a read gave it.");
-    // A browser request marked browse_open read_only, and asked again it copied the old grant's "take a screenshot" title:
-    // no browser tool is read_only (each opens its page's address), and every request writes its tools anew.
-    expect(browser).toContain("No browser tool is read_only, browse_read included: each opens the page at its address, and opening a page can act on a site.");
-    expect(browser).not.toMatch(/browse_read is read_only/);
-    expect(browser).toContain("A request again for a browser taf (its sites changed, or asked again unchanged) writes every tool and title from this step, never copied from the grant it replaces.");
-    expect(browser).toContain("A version that changes its sites writes every list of them and every start page again, in how and notes: each list names all its sites and no other, or tafs cloud sends the result back.");
-    // Demo 1, 29 Nov: Otto.de opened, but a taf that only reads had no way to search: its instructions give the site's own
-    // search address, in the hosted browser only (the owner's Chrome opens only the start page and the links a read gives).
-    expect(browser).toContain("or, in the hosted browser only, the site's own search address with its words in it (https://shop.example/search/<words>), on one of its sites, when the job searches: write that address into its instructions, as the site uses it. No other address. The owner's Chrome opens only the start page and the links a read gives, never a search address: there it searches in the box (step 3).");
-    // 29 Nov: a Chrome taf's first Card named browse_open, and KIFF refused it ("not declared in this domain"): the grant's tools were browse_open_4vxj.
-    expect(browser).toContain("Its actions are the grant's own tool names, as its answer lists them (browse_open_4vxj), never the plain browse_open: KIFF refuses a tool its connection doesn't declare.");
-    // 29 Nov: seven pages opened at once in the owner's Chrome stalled it; a shop is owed the same pace either way.
-    // A skill states only what's live: planque spaces the opens today; a site's crawl-delay comes with its Web Bot Auth batch.
-    expect(browser).toContain("One page at a time,** either way: its instructions have it open a page, read it, then the next, never several at once. planque spaces them: never name a delay.");
-    expect(browser).not.toContain("crawl-delay");
-    // Otto, 29 Nov: a TV category read to its 20,000-character cap showed no prices; sorted by price, the cheapest come first.
-    expect(browser).toContain("**A list of items** (the cheapest, the newest, the best rated): its instructions use the shop's own sort and filters, as its search address (hosted browser only) or the sort and filter links its read gives (price, lowest first, for the cheapest), never a whole list page read through: a long page comes in parts, and what's sorted first lands in the first part.");
-    expect(browser).not.toMatch(/otto/i);
-    // 29 Nov: a words search for 55-inch TVs mixed in mounts and cables, and two of the three cheapest were marketplace
-    // sellers, one of which couldn't deliver.
-    expect(browser).toContain("For the cheapest of a kind of thing, the shop's category for it with its filters (size, type) comes before a search by words, which mixes in accessories, and each item it reports names its seller and whether it delivers.");
-    expect(browser).not.toMatch(/mediamarkt/i);
-    // Whether a purchase asks is KIFF's to say (purchaseLine, in the chat's start), so the page says nothing of it.
-    expect(browser).not.toMatch(/every pay|each pay|asked each time/);
+  it("says what a taf on websites does as it is: it opens pages, one at a time, from the start page it was granted", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
+    // Opening an address can act on a site, so no browser tool is a read and no Card says that it only reads.
+    expect(body).toContain("it opens pages and reads them, never that it only reads. Nothing promises a picture of a page: reading keeps none.");
+    expect(body).toContain("No browser tool is read_only: opening a page can act on a site.");
+    // KIFF refuses a tool its connection doesn't declare, and planque an address the taf was never given.
+    expect(body).toContain("**The Card** names the grant's own tools, as its answer lists them (browse_open_4vxj)");
+    expect(body).toContain("It opens a site at the exact start page it was granted (https://shop.example/), never a name in front or a path of your own.");
+    expect(body).toContain("or, in the hosted browser only, the site's own search address with its words in it (https://shop.example/search/<words>), which you write in when the job searches. No other address.");
+    expect(body).toContain("One page at a time: open, read, then the next. planque spaces them: never name a delay, a page's size, or how much to read.");
+    // No chat taps a bare address, and tafs cloud sends back a version whose lists of sites differ.
+    expect(body).toContain("Each link it gives has a readable name from the page's own words, as a Markdown link, [Shop: the page's title](https://shop.example/the-page), with the page's own address");
+    expect(body).toContain("each naming all its sites and no other, or tafs cloud sends the result back");
   });
 
-  // A site that refuses the hosted browser (a captcha, a bot check, an empty page) stops that route: Coach never moves the
-  // taf to the owner's Chrome to get past it, nor proposes to, and a robots.txt allow isn't the site's permission.
-  // 5 Dec, the owner approved the Connect apps screens (work#297): Coach says a fact the screens show in the screens' own
-  // string, or not at all (connect-an-app@42, a-browser-taf@28).
-  // Customer zero T1 (8 Dec, the test buyer's account): "search decathlon.fr with its own box" got rules with only open and
-  // read, so the instructions built a search address in place of the box the owner asked for.
-  // Then (a-browser-taf@28): Ask Coach on the taf's refusal card ("Let the taf open https://shop.example/search?q=<words>
-  // in my Chrome") drafted that address again, said "Its Chrome access to shop.example is already in place", and summed
-  // the version up as opening it. In Chrome a search is the box whatever the
-  // owner's words, a change asked in a taf's words is drafted from the job, and Coach says only what the Card allows.
-  it("asks for fill and click when a job searches in the owner's Chrome, whatever its words, and drafts a taf's ask from the job", () => {
-    const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body;
-    expect(body).toContain("In the owner's Chrome, a job that searches is one, whether or not the owner says \"box\": the site's own search box, a fill, then Enter. Ask for browse_act and write it so, never an address in its place; a search address only where step 7 allows one.");
-    expect(body).not.toContain("(the owner says so)");
-    // Step 7 keeps the site's search address for the hosted browser (Demo 1), and says why Chrome never opens one.
-    expect(body).toContain("or, in the hosted browser only, the site's own search address with its words in it (https://shop.example/search/<words>)");
-    // A list of items (the cheapest) in Chrome uses the sort and filter links its read gives, never a sorted search address.
-    expect(body).toContain("its instructions use the shop's own sort and filters, as its search address (hosted browser only) or the sort and filter links its read gives");
-    expect(body).toContain("A change asked in a taf's words (its card's text, \"let it open <address>\") is drafted from the job by these steps, never from those words: a search in their Chrome is the box (step 3).");
-    expect(body).toContain("Say what the taf can do only as its Card, with this version's changes, allows (taf_check): never \"already in place\" for what it doesn't open, and a version's summary says only what that version can do.");
-    // The taf's own refusal never asks the person to allow an address, a tool or a Card line.
-    expect(body).toContain("A refused page is told as what it couldn't do, in the owner's terms (\"I couldn't use the shop's search box\"), with one way on: never an address, a tool or a Card line for them to allow.");
+  // The guide says what matters and why, for any job: no site by its name, no thing we once looked for, and no way through a list.
+  it("names no site, product or kind of job of ours", () => {
+    expect(COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.skill_md).not.toMatch(/wikipedia|otto|mediamarkt|55 inch|cheapest|accessories|sort and filter/i);
   });
 
-  it("keeps Site access Limited, with Full not offered", () => {
-    const browser = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    expect(browser).toContain('This is **Site access, Limited** (a site includes its subdomains; at most 20). Full access isn\'t offered: never propose it.');
-    // "Which site?" is asked once: "any shop" was answered with the same question again, and no card came.
-    expect(browser).toContain("The question says that the taf works on the sites they give it and on no other, and it's asked once. Where the answer still names none (any shop, wherever it's cheapest), don't ask again: say in one line that a site's address is the one thing missing");
-    // No line runs ahead of the code: Full, where a taf may pay under it, and a new list waiting on the phone come with the change that offers them.
-    for (const early of ["Full access is only for", "can't pay", "keeps its old list", "approve the new one"]) expect(browser).not.toContain(early);
+  it("searches in the site's own box in the owner's Chrome, and drafts a change from the job, never from a taf's words", () => {
+    const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
+    expect(body).toContain("In the owner's Chrome a search is one: the site's own search box, a fill, then Enter.");
+    expect(body).toContain('drafted from the job and never from a taf\'s own words ("let it open <address>")');
+    expect(body).toContain("Say what the taf can do only as its Card, with this version, allows (taf_check).");
   });
 
   it("stops at a site that refuses the hosted browser, and never moves the taf to the owner's Chrome to get past it", () => {
     const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("**A site that refuses it** (a captcha, a bot check, an access-denied or empty page) stops that route");
+    expect(body).toContain("**A site that refuses the hosted browser** (a captcha, a bot check, an access-denied or empty page) stops that route: say so.");
     expect(body).toContain("Never move it, or propose moving it, to the owner's Chrome to get past a refusal, and never retry the site another way.");
-    expect(body).toContain("Asked to anyway, say the site refused automated browsing and switching to their Chrome doesn't change that; the ways forward are the site's own permission, or the owner doing it by hand.");
-    expect(body).toContain("A site's robots.txt allowing it is not the site's permission.");
+    expect(body).toContain("Asked to anyway, say that switching doesn't change the refusal: the ways forward are the site's own permission, or the owner doing it by hand.");
+    expect(body).toContain("A site's robots.txt allowing it is not that permission.");
   });
 
   // 30 Nov, a test purchase: a taf the owner asks in its chat, which pays at checkouts in the hosted browser, had no
   // reason that fit, and Coach gave door. A taf that pays runs in the hosted browser, with the reason pays.
   it("puts a taf that pays in the hosted browser, with the reason pays", () => {
     const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("a taf that runs on a schedule or from a door, while the owner may be away, or pays at checkouts, runs in the hosted browser;");
+    expect(body).toContain("on a schedule, from a door, while the owner may be away, or paying at checkouts, it's the hosted browser;");
     expect(body).toContain("reason: schedule, door or pays (cloud), signed_in or occasional (chrome),");
   });
 
@@ -461,26 +416,17 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   // reports products with their prices asks for the product read, whatever verb the owner used.
   it("asks for the product read whenever the job reports products with their prices, a search too", () => {
     const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("browse_product_data and browse_product only in the hosted browser, whenever the job reports products with their prices (finds, lists, compares or picks them):");
+    expect(body).toContain("browse_product_data and browse_product only in the hosted browser, beside the page reads, whenever the job reports products with their prices:");
     // Step 5, 16 Dec: a price taf drafted with browse_product only never reached a Shopify shop's catalog (every variant in
     // one plain read): 0 of 3 answered, 187 credits. A results address the taf builds is input on the site, so it isn't a read.
-    expect(body).toContain("its instructions read each product with browse_product_data first, with catalog: true (every variant, where the shop publishes its catalog), and with browse_product only when that answer gives none.");
+    expect(body).toContain("Its instructions read each product with browse_product_data first, with catalog: true, and with browse_product only when that gives none.");
   });
 
   // Try 4 (15 Dec, 18:42Z): Coach made the browser grant, then asked planque for its catalog, which a browser grant never
   // has (planque answers 409), and the setup stopped at "The sign-in didn't finish" before the phone's site approval.
   it("never asks planque for a browser grant's catalog: its tools are the ones its request named", () => {
     const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("A browser grant has no catalog: never ask planque for one; its tools are the ones the request named.");
-  });
-
-  // One way to pay exists: a card made for the order, on the shop's page. A page that gave Coach a choice had a Card signed with
-  // a way that no pay tool has. What only the person knows is asked once, together, in the same step.
-  it("names the one way a taf pays, and asks once only what the person alone knows", () => {
-    const body = COACH_SKILLS.find((k) => k.name === "a-browser-taf")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("A purchase's ways are [\"card_on_page\"], the one there is today: no question, and nothing to say of it.");
-    expect(body).not.toMatch(/shop_system|chrome_ready|shop_page/);
-    expect(body).toContain("Ask once, together, only what you don't know: the kinds of shop, the limits, the currency, and where it's delivered when no address is kept.");
+    expect(body).toContain("A browser grant has no catalog: its tools are the ones the request named.");
   });
 
   it("a taf that only pays at a checkout asks for no page filling", () => {
@@ -523,15 +469,8 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     expect(startSkills("free", { hasTaf: true })).toEqual(["cards-and-holds@5", "halting@3", "the-mission@7", "the-tafs@11"]);
     expect(startSkills("improve", { hasTaf: true })).toEqual(["cards-and-holds@5", "halting@3", "the-mission@7", "the-tafs@11"]);
     // An improvement of a browser taf adds its setup's skill; the flag means nothing to any other start.
-    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@41", "cards-and-holds@5", "halting@3", "the-mission@7", "the-tafs@11"]);
+    expect(startSkills("improve", { hasTaf: true, browserTaf: true })).toEqual(["a-browser-taf@42", "cards-and-holds@5", "halting@3", "the-mission@7", "the-tafs@11"]);
     expect(startSkills("free", { hasTaf: true, browserTaf: true })).toEqual(startSkills("free", { hasTaf: true }));
-    // An account with a taf on websites has its skill on a free start and an improvement, where a hosted browser's tool may
-    // be asked for, and on no other start: a coach line, a delivery, a "Did this happen?" or the watch stays light.
-    expect(startSkills("free", { hasTaf: true, hasBrowserTaf: true })).toContain("a-browser-taf@41");
-    expect(startSkills("improve", { hasTaf: true, hasBrowserTaf: true })).toContain("a-browser-taf@41");
-    for (const entry of ["coach_lines", "delivery", "did_this_happen", "watch", "recipe", "door"] as const) {
-      expect(startSkills(entry, { hasTaf: true, hasBrowserTaf: true }).some((k) => k.startsWith("a-browser-taf@"))).toBe(false);
-    }
     expect(startSkills("coach_lines", { hasTaf: true })).toEqual(["cards-and-holds@5", "halting@3", "the-tafs@11"]);
     expect(startSkills("free", { hasTaf: false })).toEqual(startSkills("free"));
   });
