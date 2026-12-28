@@ -1,2 +1,3 @@
 - **Several replies that wait are one row, with how many.** Needs you counts a taf's waiting replies in one line, and Set aside puts aside all that it counted. One that comes later still shows. ([docs/doors.md](../docs/doors.md#cases))
 - **A change's card says the hours themselves.** Where a change leaves a taf's hours alone, its card says which they are, "Every day at 08:00", and that they stay, so you don't have to look them up before your yes. ([docs/coach.md](../docs/coach.md#the-next-version-coach-drafts))
+- **Sign in again answers where several tafs are signed out of one app.** Connect apps names one of them, the approval says which taf it's for, and the next has its turn once that one is back. Before, the row named none of them and nothing opened.

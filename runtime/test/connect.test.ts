@@ -275,14 +275,33 @@ describe("Connect apps", () => {
       const unnamed = signedOutEntries([outlook], grants.map((g) => ({ ...g, id: undefined })), tafOf);
       expect(unnamed[0]).toMatchObject({ state: "needs_reconnect" });
       expect(unnamed[0]!.grant).toBeUndefined();
-      // Two tafs' signed out on one entry: the row can't say whose, so it names none (each taf's Sign in again names its own).
-      const both = signedOutEntries([outlook], [...grants, { id: "g7", entry: "connector:p:outlook", status: "needs_reconnect", request: { agent: "rae" } }], tafOf);
-      expect(both[0]).toMatchObject({ state: "needs_reconnect" });
-      expect(both[0]!.grant).toBeUndefined();
       // Without the grants read, the entries are planque's.
       expect(signedOutEntries([outlook, gmail], undefined, tafOf)).toEqual([outlook, gmail]);
       // An app an operator has to set up stays so.
       expect(signedOutEntries([{ ...outlook, state: "needs_setup" }], grants, tafOf)[0]!.state).toBe("needs_setup");
+    });
+
+    // 28 Dec, by hand: two tafs signed out of Stripe, the row named neither, and Sign in again did nothing at all.
+    it("names one connection where several tafs are signed out of an app, and the next once that one is back", () => {
+      const stripe = app("connector:p:stripe", "stripe", "Stripe", { state: "connected", grant: "g1" });
+      const tafOf = (agent: string) => (agent === "gone" ? undefined : { id: agent, name: agent });
+      const of = (id: string, agent: string, status = "needs_reconnect") => ({ id, entry: "connector:p:stripe", status, request: { agent } });
+      type Grants = Parameters<typeof signedOutEntries>[1];
+      const row = (a: CatalogApp, ...grants: object[]) => signedOutEntries([a], grants as Grants, tafOf)[0]!;
+      const works = of("g1", "rae", "connected"), removed = of("g0", "gone");
+      const [two, three, four] = [of("g2", "max"), of("g3", "ana"), of("g4", "leo")];
+      expect(row(stripe, works, removed, three, two)).toMatchObject({ state: "needs_reconnect", grant: "g2" });
+      expect(row(stripe, works, removed, two, three)).toMatchObject({ grant: "g2" });
+      // One by one, each is named in its turn, never one that works and never a removed taf's.
+      expect(row(stripe, works, four, three, two)).toMatchObject({ grant: "g2" });
+      expect(row(stripe, works, four, three, { ...two, status: "connected" })).toMatchObject({ grant: "g3" });
+      expect(row(stripe, works, four, { ...three, status: "connected" }, { ...two, status: "connected" })).toMatchObject({ grant: "g4" });
+      expect(row(stripe, works, removed)).toEqual(stripe);
+      // With nothing connected planque names one itself: it stands where it's a taf's, and gives way where it's a removed one's.
+      expect(row({ ...stripe, state: "needs_reconnect", grant: "g3" }, two, three)).toMatchObject({ state: "needs_reconnect", grant: "g3" });
+      expect(row({ ...stripe, state: "needs_reconnect", grant: "g0" }, removed, three, two)).toMatchObject({ grant: "g2" });
+      // One whose id wasn't read is passed over for one that has it.
+      expect(row(stripe, { ...two, id: undefined }, three)).toMatchObject({ grant: "g3" });
     });
 
     it("offers a sign-in first, before a key, whether or not a check proved the key", () => {
