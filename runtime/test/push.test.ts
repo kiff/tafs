@@ -1341,6 +1341,19 @@ describe("a phone registered for background pushes only (alerts: false)", () => 
       /\b(apns|sender|senders\.(ios|android))\.send\(/.test(line) ? [`${f.slice(root.pathname.length)}:${i + 1}`] : []));
     expect(sends.map((s) => s.split(":")[0])).toEqual(["push.ts", "push.ts", "push.ts", "push.ts"]);
   });
+
+  // An open computer has no push: whoever tells the phones moves its mark, or it says nothing of what they were told.
+  it("is reached outside push.ts by nobody who doesn't move the open computers' mark first", () => {
+    const root = new URL("../src/cloud/", import.meta.url);
+    const files = (dir: URL): URL[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? files(new URL(`${e.name}/`, dir)) : e.name.endsWith(".ts") && e.name !== "push.ts" ? [new URL(e.name, dir)] : []);
+    const tellers = files(root).flatMap((f) => readFileSync(f, "utf8").split(/^(?=(?:export )?(?:async )?function )/m).filter((body) => body.includes("sendNotification(")).map((body) => {
+      const name = /function (\w+)/.exec(body)?.[1] ?? "?", mark = body.search(/phonesToTell\(|markChanged\(/);
+      return { name, marks: mark >= 0 && mark < body.indexOf("sendNotification(") };
+    }));
+    expect(tellers.map((t) => t.name).sort()).toEqual(["noteManagers", "sweepBriefs", "tellAnswerers", "tellOwner", "tellPersonsPhones", "tellPhones"]);
+    expect(tellers.filter((t) => !t.marks)).toEqual([]);
+  });
 });
 
 describe("an alert on a right-to-left Apple device", () => {
@@ -1405,6 +1418,7 @@ describe("a change push names a taf only to the phones whose person may see it",
   const audience: PushAudience = {
     agentOf: async (_t, taf) => (taf === "taf-rae" ? "rae" : undefined),
     audience: async (_t, subject) => audiences[subject],
+    changed: async () => undefined,
   };
   const sent = () => {
     const out: Array<{ to: string; payload: Record<string, unknown> }> = [];

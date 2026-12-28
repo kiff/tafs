@@ -1,0 +1,1 @@
+- **Deleting your account also takes along what is kept for a short while.** Which tafs a person's phone may hear of, that the app was open, and when a result of Coach's was being made into a taf: these went by themselves after ten minutes to seven days, and now go with the account. No app needs an update. ([docs/data.md](../docs/data.md))

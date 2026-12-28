@@ -896,6 +896,16 @@ export function alertTarget(t: unknown): { id: string; secret: string } {
   return { id, secret };
 }
 
+/**
+ * The account's phones, for whoever has something to tell them: every sender but this file's own takes them here, and never
+ * from the store. Its open computers have no push, so the mark they ask for (changed.ts) moves first, also where the account
+ * has no phone, or none that wants this alert.
+ */
+export async function phonesToTell(tenant: string, deps: { push: PushStore; changed?: (tenant: string) => Promise<void> }): Promise<Device[]> {
+  await deps.changed?.(tenant);
+  return (await deps.push.get(tenant)).devices;
+}
+
 /** Changes told to an account's phones in the last few seconds, by account, kind and taf: told once. */
 const told = new Map<string, number>();
 const TELL_EVERY_MS = 3000;
@@ -918,6 +928,8 @@ export interface PushAudience {
   /** The taf's KIFF agent; undefined for the account's own (Coach's, one being set up, or one no longer kept); throws when it can't be read. */
   agentOf(tenant: string, taf: string): Promise<string | undefined>;
   audience(tenant: string, subject: string): Promise<readonly string[] | undefined>;
+  /** Marks for the account's open computers, which have no push, that something changed (changed.ts). Never throws. */
+  changed(tenant: string): Promise<void>;
 }
 
 /**
@@ -925,9 +937,11 @@ export interface PushAudience {
  * again with its own session. A taf's id goes only to the phones of people who may see the taf (their push audience);
  * a person who may not gets nothing for it, and a phone whose person's audience isn't kept, or a taf that can't be read,
  * gets the change without its taf. Told at most once every few seconds per account, kind and taf. A push that fails is
- * logged, never in the way of the change itself.
+ * logged, never in the way of the change itself. The computers' mark is written each time, and first: a second change inside
+ * those seconds is one push, and would leave no mark, and an account with no phone gets no push at all.
  */
 export async function tellChange(tenant: string, change: Change, taf: string | undefined, deps: { push: PushStore; apns: Sender; pushAudience?: PushAudience }): Promise<void> {
+  await deps.pushAudience?.changed(tenant);
   const key = `${tenant}|${change}|${taf ?? ""}`;
   const now = Date.now();
   if ((told.get(key) ?? 0) > now - TELL_EVERY_MS) return;

@@ -25,7 +25,8 @@ import { withoutRows } from "./notice-rows.js";
 import { ownWordsIn, TOLD_NAMES, toldCodeOf, toldLanguage } from "./words/told.js";
 import { type ApprovedDraft, onlyMember, actionsInForce, activeCards, approvedByStep, cardNumbersInForce, cardRevisions, cardsInForce, cardsListed, claimDraft, draftInfo, draftStatus, dropped, waitingDrafts, withdrawDraft, endTrialIn, type Fetch, haltedInKIFF, haltByStep, haltInKIFF, issued, type KIFFReport, reportInKIFF, KIFF_API, KIFFError, type KIFFHalt, NoRevision, type KIFFIdentity, redraft, restoreDraft, gatewayConnections, connectCoachListed, coachGiven, goOnWithCoach, previewBatchDraft, previewDraft, runGrant, signedDraft, toolTitles, trialOf, whoIs, setTimeZoneInKIFF, activeMembers, membersOf, startAgent, nameAgent, type DraftRead } from "./kiff.js";
 import { type HandOutcome, NotPausedYet, type ReadyRun } from "./forward.js";
-import { alertTarget, changeNotification, MEMBER_JOINED, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
+import { changedMark, markChanged } from "./changed.js";
+import { alertTarget, changeNotification, MEMBER_JOINED, ASK_ENDED, ASK_WAITING, briefNotification, type Change, heldWaitsForBrief, CONNECTION_SIGNED_OUT, CREDITS_WARNING, REFUND_NOTICE, type Device, deviceLang, MAX_DEVICES, phonesToTell, tellChange as tellChangeTo, type Notification, PUSH_AUDIENCE_MS, pushAudienceKey, type PushAudience, PACK_REQUESTED, PushError, type PushStore, receiveAlert, registration, sendNotification, type Sender, signedByKIFF, tafChatNotification, watchAskNotification, watchInboxNotification, reconcileDevices, ALERT_CAPABILITIES } from "./push.js";
 import { backoffMs, checkIntent, type Deletion, type DeletionPeer, type Deletions, IntentError, parseIntent, PeerError, STEPS, type Step } from "./deletion.js";
 import { setupDefinition } from "./setupdef.js";
 import { definitionOf, jobOf, SETUP_JOB, withDisclose } from "./definition-of.js";
@@ -166,6 +167,7 @@ import { errorKind } from "./logsafe.js";
  *
  *   GET  /v1/jobs
  *   GET  /v1/home                       the app's list: each taf's state, colour, Card summary, doors and open trial, Home's first line (`headline`), and the account's other agents with Cards
+ *   GET  /v1/home/changed               the person's mark, which moves when something changed (changed.ts): an open computer reads Home only then
  *   POST /v1/home/coach-waiting/{session}/set-aside   the person's own waiting Coach chat set aside ("not now"): its run ends, nothing approved
  *   POST /v1/home/coach-waiting/set-aside             every one of them at once ("Set all aside")
  *   GET  /v1/brief?label=               Your brief (docs/missions.md): the decisions from held calls and steps, urgent first, at most 5 more, the labels' counts
@@ -1022,7 +1024,7 @@ async function answer(event: HTTPEvent, deps: Deps): Promise<HTTPResult> {
 const ROUTE_WORDS = new Set(("v1 actions account ai alerts answer apps archive archived attachments calls chats coach components connect continue conversation drive " +
   "activity api decline delete deletions deliveries doors door email whatsapp ended estimate events follow-ups halt holds home improve install jobs keys kiff knob knocks live mcp " +
   "logos gallery recipes memory messages time-zones pause push requests results resume run runs send setup steer stop stream switch switching tafs trial trials try " +
-  "unarchive usage versions work webhooks app words test record cases receipts brief decisions later files download ready planque pictures hands kiff-halt kiff-yes kiff-deletion erase voice redeem session check end consent " +
+  "unarchive usage versions work webhooks app words test record cases changed receipts brief decisions later files download ready planque pictures hands kiff-halt kiff-yes kiff-deletion erase voice redeem session check end consent " +
   "again ai-consent allow approval asks available balance brand business buying calendar call check-call choices chromes claim coach-waiting connections credits credits.csv " +
   "data-export days discard disconnect-check drafts export gpc grants handling held-sign-in hosted inbox items leave log logo me missions needs-you notice page-consent phone " +
   "places preview promise removal replies report sections set-aside setting-up sheet sign-in skip subscriptions suggestions time-zone turns upgrade-seen watch welcome").split(" "));
@@ -1115,7 +1117,8 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
   if (parts[1] === "push") return push(event, method, parts, deps);
   if (parts[1] === "voice" || (parts[1] === "me" && parts[2] === "voice")) return voiceRoutes(event, method, parts, deps);
   if (parts[1] === "alerts" && parts.length === 2) return alerts(event, method, await person(event, deps), deps);
-  if (parts[1] === "home" && parts.length === 2 && method === "GET") return home(event, await person(event, deps), deps);
+  if (parts[1] === "home" && parts.length === 2 && method === "GET") return markedHome(event, await person(event, deps), deps);
+  if (parts[1] === "home" && parts[2] === "changed" && parts.length === 3 && method === "GET") return homeChanged(await person(event, deps), deps);
   if (parts[1] === "ready" && parts.length === 2 && method === "GET") return ready(event, await person(event, deps), deps);
   if (parts[1] === "brief" && parts.length === 2 && method === "GET") return brief(event, await person(event, deps), deps);
   if (parts[1] === "brief" && parts.length === 5 && parts[2] === "decisions" && parts[4] === "later" && method === "POST") {
@@ -1997,6 +2000,8 @@ async function alert(event: HTTPEvent, deps: Deps): Promise<unknown> {
   // phone with an older target, hasn't handed it yet.
   const signer = signature ? secrets.find((secret) => signedByKIFF(signature, raw, [secret], now)) : undefined;
   if (!signer) throw new HTTPError(401, "not signed by KIFF");
+  // Whatever KIFF tells the phones, an open computer hears too (changed.ts): also a held call that waits for the brief, and rings none.
+  if (deps.coach) await markChanged(deps.coach, tenant, undefined, now);
   if (str(parsed.outcome) === MEMBER_JOINED) return memberJoined(tenant, now, deps);
 
   let handedOn = true;
@@ -4012,6 +4017,7 @@ function pushAudienceOf(deps: Deps): PushAudience | undefined {
       if (!v || !Array.isArray(v.agents) || typeof v.at !== "number" || now - v.at > PUSH_AUDIENCE_MS) return undefined;
       return v.agents.filter((a): a is string => typeof a === "string");
     },
+    changed: (tenant) => markChanged(store, tenant, undefined, deps.now?.() ?? new Date()),
   };
 }
 
@@ -16194,6 +16200,30 @@ async function ready(event: HTTPEvent, me: KIFFIdentity, deps: Deps): Promise<Re
 /** How many of Home's reads for each taf are under way at once: an account with 45 tafs asks for each of them eight times. */
 const HOME_READS = 40;
 
+/**
+ * GET /v1/home/changed: `{changed}`, the mark that Home carries too. An app keeps the one of the Home it holds and compares:
+ * another one, and it reads Home again. One that can't be read is a 503 of its own, never the same mark.
+ */
+async function homeChanged(me: KIFFIdentity, deps: Deps): Promise<{ changed: string }> {
+  if (!deps.coach) throw new HTTPError(404, "not found");
+  try {
+    return { changed: await changedMark(deps.coach, me.tenantID, me.subject) };
+  } catch (err) {
+    console.error(`changed not read: ${errorKind(err)}`);
+    throw new HTTPError(503, "whether something changed can't be read now", { code: "changed_unread" });
+  }
+}
+
+/**
+ * GET /v1/home: Home, with the mark that GET /v1/home/changed answers while nothing has changed since. It's read before anything
+ * Home says, and waited for: a change that comes in between then moves the mark past this one, and the app reads Home once more.
+ * Read beside the rest, it could stand for a change that this answer doesn't have. One that can't be read is left out.
+ */
+async function markedHome(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
+  const changed = deps.coach ? await changedMark(deps.coach, me.tenantID, me.subject).catch((err) => { console.error(`changed not read: ${errorKind(err)}`); return undefined; }) : undefined;
+  return { ...await home(event, me, deps), ...(changed === undefined ? {} : { changed }) };
+}
+
 async function home(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // planque's two lists need the account alone and are read last, so they're asked first, and nothing waits for them before
   // the tafs' own reads are in. Each keeps its own way to fail.
@@ -16890,7 +16920,7 @@ export async function sweepBriefs(deps: Deps): Promise<Array<{ tenant: string; a
     const due = briefDue(now, kept.zone);
     if (!due) continue;
     if (!(await deps.coach.once(`${tenant}#brief-sent#${due.at.toISOString()}`, new Date(now.getTime() + 24 * 3600_000)).catch(() => false))) continue;
-    const { devices } = await deps.push.get(tenant).catch(() => ({ devices: [] as Device[] }));
+    const devices = await phonesToTell(tenant, { push: deps.push, changed: pushAudienceOf(deps)?.changed }).catch(() => [] as Device[]);
     let sent = 0;
     for (const d of devices.filter((x) => x.answers)) {
       const r = await sendNotification(deps.apns, d, briefNotification(due.at, due.next_at, due.hm, deviceLang(d))).catch(() => "failed" as const);
@@ -21049,7 +21079,7 @@ function endedWords(stop: string | undefined, w: ReturnType<typeof wordsIn>): st
  */
 async function tellPhones(deps: Deps, tenant: string, n: Notification | ((lang: Lang) => Notification)): Promise<void> {
   try {
-    const { devices } = await deps.push.get(tenant);
+    const devices = await phonesToTell(tenant, { push: deps.push, changed: pushAudienceOf(deps)?.changed });
     await Promise.all(devices.filter((d) => d.answers).map(async (d) => {
       // Each phone in the language it registered with (docs/languages.md).
       const r = await sendNotification(deps.apns, d, typeof n === "function" ? n(deviceLang(d)) : n).catch(() => "failed" as const);
@@ -22674,16 +22704,10 @@ function tellOwnChange(tenant: string, person: string, tafID: string, deps: Deps
 
 /** A silent push to one person's phones, never in the way: what waits on it goes on after a second and a half. */
 async function tellOwnPhones(tenant: string, person: string, tafID: string, n: Notification, deps: Deps): Promise<void> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    await Promise.race([
-      tellPersonsPhones(tenant, person, n, deps),
-      new Promise((done) => { timer = setTimeout(done, 1500); }),
-    ]);
+    await tellPersonsPhones(tenant, person, n, deps, 1500);
   } catch (err) {
     console.error(`taf chat ${tafID} not told: ${errorKind(err)}`);
-  } finally {
-    clearTimeout(timer);
   }
 }
 
@@ -22736,15 +22760,27 @@ async function watchChanged(tenant: string, ask: Ask, deps: Deps): Promise<void>
  * A silent push to one person's phones alone, never the account's others; a phone its push service has forgotten is forgotten
  * here. Each push is logged with what changed, the phone's platform and how it went (sent, gone or failed), so a push a phone
  * never acted on can be told from one that never left: never a token, an id, the person or the account.
+ * Their computer has no push, so the mark it asks for (changed.ts) moves here, for whatever a phone is told, and first: somebody
+ * with no phone has it too. With `waitMs`, the pushes alone are waited for no longer than that.
  */
-async function tellPersonsPhones(tenant: string, subject: string, n: Notification, deps: Deps): Promise<void> {
-  const { devices } = await deps.push.get(tenant);
-  const change = typeof n.payload.change === "string" ? n.payload.change : "other";
-  await Promise.all(devices.filter((d) => d.subject === subject).map(async (d) => {
-    const r = await sendNotification(deps.apns, d, n).catch(() => "failed" as const);
-    console.log(`phone push ${change}: ${r} (${d.platform ?? "ios"})`);
-    if (r === "gone") await deps.push.removeDevice(tenant, d.token);
-  }));
+async function tellPersonsPhones(tenant: string, subject: string, n: Notification, deps: Deps, waitMs?: number): Promise<void> {
+  if (deps.coach) await markChanged(deps.coach, tenant, subject, deps.now?.() ?? new Date());
+  const pushes = async () => {
+    const { devices } = await deps.push.get(tenant);
+    const change = typeof n.payload.change === "string" ? n.payload.change : "other";
+    await Promise.all(devices.filter((d) => d.subject === subject).map(async (d) => {
+      const r = await sendNotification(deps.apns, d, n).catch(() => "failed" as const);
+      console.log(`phone push ${change}: ${r} (${d.platform ?? "ios"})`);
+      if (r === "gone") await deps.push.removeDevice(tenant, d.token);
+    }));
+  };
+  if (waitMs === undefined) return pushes();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([pushes(), new Promise<void>((done) => { timer = setTimeout(done, waitMs); })]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /**
