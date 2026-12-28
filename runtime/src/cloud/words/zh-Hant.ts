@@ -125,6 +125,8 @@ export const zhHant: Words = {
   approval_words_unread: "KIFF 對此連線的說明尚未讀取。請重新閱讀，再核准。",
   approval_already: "已核准",
   approval_gone: "此請求已不再開放，因此這裡沒有需要核准的內容。如果您仍需要，請再請 Coach 處理一次。",
+  request_ask_again: "再次請求",
+  request_ask_again_ask: (app) => `我仍然想連接 ${app}。`,
   approval_nothing_new: (vendor: string) => `${vendor} 已連接。沒有新的內容需要核准，因此未核准任何內容。`,
   approval_digest_mismatch: "此請求與它所要求的內容不符。未核准任何內容。",
   approval_no_grant: "沒有該識別碼的連線。",

@@ -138,6 +138,7 @@ import { activityPage, ActivityError, representationTag, nextForCalled, type Nex
 import { caseView, receiptsExport, recordPage, type RecordTaf, REMOVED_KEPT_MS, removedRecordTafs, removedTafsKey, type RemovedTaf } from "./record.js";
 import { JOB_INSTRUCTIONS_MAX, sitesMismatch } from "./instruction-sites.js";
 import { cloudSites, needingFirst, unfinishedOf } from "./connect-rows.js";
+import { ENDED_KEPT_MS, endedKey, type EndedRequest, endedView, MAY_HAVE_ENDED_MS, requestEnded } from "./request-ended.js";
 import { appCalls, appDisplayName, type GrantView, removalStops, runningTool, setupGrants, setupView, siteSignIn, unusedGrants } from "./taf-setup.js";
 import { knownPurpose, tafPurpose } from "./taf-purpose.js";
 import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
@@ -6306,6 +6307,39 @@ async function hoursOfCards(event: HTTPEvent, me: KIFFIdentity, components: Thre
   return out;
 }
 
+/**
+ * The chat's unanswered cards whose request for a connection ended (request-ended.ts), read with the person's own session, so
+ * a computer that can't approve hears it as a phone does. Only a card that may have ended is read: one that another request
+ * follows, or one that waited a day. One that wasn't read stays as it was. An ended one is kept, and not read again.
+ */
+async function endedRequests(event: HTTPEvent, me: KIFFIdentity, components: ThreadComponent[], deps: Deps): Promise<Map<ThreadComponent, EndedRequest>> {
+  const out = new Map<ThreadComponent, EndedRequest>(), base = deps.planqueBase;
+  if (!base) return out;
+  const now = nowOf(deps);
+  const asks = components.flatMap((c) => {
+    const card = c.component as { type?: unknown; grant?: unknown; draft?: unknown } | undefined;
+    return (card?.type === "approval" || card?.type === "sign_in") && typeof card.grant === "string" && card.grant ? [{ c, grant: card.grant }] : [];
+  });
+  const mayHave = asks.filter(({ c, grant }, i) => !c.answer &&
+    (asks.slice(i + 1).some((l) => l.grant !== grant) || now.getTime() - Date.parse(c.at) >= MAY_HAVE_ENDED_MS)).slice(-OWN_GRANTS_MAX);
+  const reads = new Map<string, Promise<ApprovalGrant | undefined>>();
+  const read = (id: string) => reads.get(id) ?? reads.set(id, within(readGrant(base, me.tenantID, bearer(event), id, deps.fetch ?? fetch), SIGNS_READ_MS).catch(() => undefined)).get(id)!;
+  await Promise.all(mayHave.map(async ({ c, grant }) => {
+    const key = endedKey(me.tenantID, grant);
+    const kept = await deps.coach?.get(key).catch(() => undefined) as EndedRequest | undefined;
+    if (kept) return void out.set(c, kept);
+    const one = await read(grant);
+    if (!one || !requestEnded(one, [])) return;
+    const later = [...new Set(asks.slice(asks.findIndex((a) => a.c === c) + 1).map((a) => a.grant))].filter((id) => id !== grant).slice(-3);
+    const newer = await Promise.all(later.map(read));
+    const e = requestEnded(one, newer.filter((g) => g !== undefined))!;
+    out.set(c, e);
+    // Kept only once every later request was read: which of them took its place decides whether it's offered anew.
+    if (newer.every((g) => g !== undefined)) await deps.coach?.put(key, e, new Date(now.getTime() + ENDED_KEPT_MS)).catch(() => undefined);
+  }));
+  return out;
+}
+
 /** The cards of a chat as this reader is served them. Answers where Coach is still at work on one that was left out (wholeCards). */
 async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, messages: ThreadMessage[] = []): Promise<{ session: string; run: string } | undefined> {
   // A no-app approval card draws only tafs cloud's checked words (markNoApp): whatever it came with goes on every read,
@@ -6316,7 +6350,15 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     const { title: _title, text: _text, ...rest } = card;
     c.component = rest as ThreadComponent["component"];
   }
+  // Read beside the cards' drafts, and marked before anything is said of what they'd sign.
+  const ended = endedRequests(event, me, components, deps);
   const { drafts, makes, waits } = await wholeCards(event, me, taf, components, deps);
+  for (const [c, e] of await ended) {
+    if (c.answer) continue;
+    const card = c.component as Record<string, unknown>, view = endedView(e, langOf(event));
+    // `signs` says it to the apps already out: nothing to sign, and why, where they said the request couldn't be read.
+    c.component = { ...card, ended: view, ...(card.type === "approval" ? { signs: { card: false, takes: "none", words: view.words } } : {}) };
+  }
   const when = await hoursOfCards(event, me, components, deps);
   await markHandsOff(event, me, components, deps, langOf(event), when);
   await markSteps(event, me, taf, components, deps, messages, drafts);
@@ -6718,7 +6760,8 @@ async function wholeTimeOver(key: string, shownAt: string, now: Date, deps: Deps
 async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, messages: ThreadMessage[] = [], known: DraftsRead = new Map()): Promise<void> {
   const proof = event.headers?.["planque-device-signature"] ?? "";
   if (!proof || !deps.planqueBase) return;
-  const naming = (type: string) => components.filter((c) => !c.answer && (c.component as { type?: unknown; grant?: unknown } | undefined)?.type === type &&
+  // One whose request ended has said so already (endedRequests): nothing of it is signed, and Coach hears nothing of it here.
+  const naming = (type: string) => components.filter((c) => !c.answer && !(c.component as { ended?: unknown } | undefined)?.ended && (c.component as { type?: unknown; grant?: unknown } | undefined)?.type === type &&
     typeof (c.component as { grant?: unknown }).grant === "string");
   const waiting = naming("approval");
   const signIns = naming("sign_in");
@@ -21714,7 +21757,7 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
         return { ...needingFirst(appConnections(app, grants, taf).map((c) => ({ ...c, route: { ...c.route, ...holderWords(c.route.holder) } })), langOf(event)),
           ...(unfinished.length ? { unfinished } : {}) };
       };
-      const apps = oneRowPerApp(signedOutEntries(page.apps, needs?.grants, tafOf)).map(({ icon, proved: _proof, ...app }) => ({
+      const apps = oneRowPerApp(signedOutEntries(page.apps, needs?.grants, tafOf, (agent) => needs?.tafs.find((t) => t.id === tafOf?.(agent)?.id)?.manage === true)).map(({ icon, proved: _proof, ...app }) => ({
         ...(icon && logos.has(icon) ? { ...app, logo: logos.get(icon)! } : app),
         routes: app.routes.map((r) => ({ ...r, ...holderWords(r.holder) })),
         ...appRow(app, me, uses, langOf(event)), ...needFields(app, needs),
@@ -21787,7 +21830,7 @@ async function needContext(event: HTTPEvent, me: KIFFIdentity, deps: Deps, reads
   try {
     const [records, access] = await Promise.all([deps.tafs.list(me.tenantID), readAccess(token, deps.fetch, deps.kiffBase)]);
     tafs = records.filter((t) => !t.removing && t.job !== SETUP_JOB && t.kiffAgent && listable(access, t.kiffAgent))
-      .map((t) => ({ id: t.id, name: t.name, kiffAgent: t.kiffAgent, ...(t.recipe ? { recipe: t.recipe } : {}) }));
+      .map((t) => ({ id: t.id, name: t.name, kiffAgent: t.kiffAgent, ...(access.get(t.kiffAgent)?.manage === true ? { manage: true as const } : {}), ...(t.recipe ? { recipe: t.recipe } : {}) }));
   } catch (err) {
     console.warn(`connect apps: tafs unread for ${me.tenantID} (${errorKind(err)})`);
     return undefined;

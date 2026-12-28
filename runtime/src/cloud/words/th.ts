@@ -125,6 +125,8 @@ export const th: Words = {
   approval_words_unread: "ถ้อยคำของ KIFF สำหรับการเชื่อมต่อนี้ยังไม่ได้อ่าน โปรดอ่านอีกครั้ง แล้วจึงอนุมัติ",
   approval_already: "อนุมัติแล้ว",
   approval_gone: "คำขอนี้ไม่ได้เปิดอยู่แล้ว จึงไม่มีอะไรให้อนุมัติที่นี่ หากยังต้องการ ให้ขอ Coach อีกครั้ง",
+  request_ask_again: "ขออีกครั้ง",
+  request_ask_again_ask: (app) => `ยังต้องการเชื่อมต่อ ${app}`,
   approval_nothing_new: (vendor: string) => `${vendor} เชื่อมต่อแล้ว ไม่มีอะไรใหม่ให้อนุมัติ จึงไม่มีสิ่งใดถูกอนุมัติ`,
   approval_digest_mismatch: "คำขอนี้ไม่ตรงกับสิ่งที่ขอ ไม่มีสิ่งใดถูกอนุมัติ",
   approval_no_grant: "ไม่มีการเชื่อมต่อที่มีรหัสนั้น",

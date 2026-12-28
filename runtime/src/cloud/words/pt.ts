@@ -132,6 +132,8 @@ export const pt: Words = {
   approval_words_unread: "O texto do KIFF para esta ligação ainda não foi lido. Leia-a novamente e depois aprove.",
   approval_already: "Já aprovado",
   approval_gone: "Este pedido já não está aberto, por isso não há nada para aprovar aqui. Peça novamente ao Coach se ainda o quiser.",
+  request_ask_again: "Pedir novamente",
+  request_ask_again_ask: (app) => `Ainda quero ligar ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} já está ligado. Não há nada de novo para aprovar, por isso nada foi aprovado.`,
   approval_digest_mismatch: "Este pedido não corresponde ao que pede. Nada foi aprovado.",
   approval_no_grant: "Não existe nenhuma ligação com esse id.",

@@ -132,6 +132,8 @@ export const es: Words = {
   approval_words_unread: "El texto de KIFF para esta conexión aún no se ha leído. Vuelve a leerla y luego apruébala.",
   approval_already: "Ya aprobado",
   approval_gone: "Esta solicitud ya no está abierta, así que aquí no hay nada que aprobar. Vuelve a pedírselo a Coach si aún lo quieres.",
+  request_ask_again: "Pedir de nuevo",
+  request_ask_again_ask: (app) => `Todavía quiero conectar ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} ya está conectado. No hay nada nuevo que aprobar, así que no se aprobó nada.`,
   approval_digest_mismatch: "Esta solicitud no coincide con lo que pide. No se aprobó nada.",
   approval_no_grant: "No hay ninguna conexión con ese id.",

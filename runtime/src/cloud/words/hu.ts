@@ -125,6 +125,8 @@ export const hu: Words = {
   approval_words_unread: "A KIFF megfogalmazását ehhez a kapcsolathoz még nem olvasta be a rendszer. Olvasd el újra, majd hagyd jóvá.",
   approval_already: "Már jóváhagyva",
   approval_gone: "Ez a kérés már nincs nyitva, így itt nincs mit jóváhagyni. Ha még szeretnéd, kérd újra a Coachtól.",
+  request_ask_again: "Kérés újra",
+  request_ask_again_ask: (app) => `Még mindig szeretném csatlakoztatni: ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} már csatlakoztatva van. Nincs mit újat jóváhagyni, így semmi sem lett jóváhagyva.`,
   approval_digest_mismatch: "Ez a kérés nem egyezik azzal, amit kér. Semmi sem lett jóváhagyva.",
   approval_no_grant: "Nincs ilyen azonosítójú kapcsolat.",

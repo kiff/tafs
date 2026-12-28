@@ -125,6 +125,8 @@ export const tr: Words = {
   approval_words_unread: "KIFF'in bu bağlantı için ifadesi henüz okunmadı. Tekrar okuyun, sonra onaylayın.",
   approval_already: "Zaten onaylandı",
   approval_gone: "Bu istek artık açık değil, bu yüzden burada onaylanacak bir şey yok. Hâlâ istiyorsanız Coach'tan yeniden isteyin.",
+  request_ask_again: "Yeniden iste",
+  request_ask_again_ask: (app) => `${app} uygulamasını hâlâ bağlamak istiyorum.`,
   approval_nothing_new: (vendor: string) => `${vendor} zaten bağlı. Onaylanacak yeni bir şey yok, bu yüzden hiçbir şey onaylanmadı.`,
   approval_digest_mismatch: "Bu istek, istediği şeyle uyuşmuyor. Hiçbir şey onaylanmadı.",
   approval_no_grant: "Bu kimliğe sahip bir bağlantı yok.",

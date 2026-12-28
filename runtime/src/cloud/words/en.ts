@@ -155,6 +155,9 @@ export const en = {
   approval_words_unread: "KIFF's words for this connection aren't read yet. Read it again, then approve.",
   approval_already: "Already approved",
   approval_gone: "This request is no longer open, so there's nothing to approve here. If you still want it, tell Coach.",
+  /** A request that ended: its button, and the person's words that it sends to the same chat for Coach to ask anew. */
+  request_ask_again: "Ask again",
+  request_ask_again_ask: (app: string) => `I still want to connect ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} is already connected. There's nothing new to approve, so nothing was approved.`,
   approval_digest_mismatch: "This request doesn't match what it asks for. Nothing was approved.",
   approval_no_grant: "There's no connection with that id.",

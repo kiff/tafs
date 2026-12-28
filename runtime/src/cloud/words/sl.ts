@@ -125,6 +125,8 @@ export const sl: Words = {
   approval_words_unread: "Besedilo KIFF za to povezavo še ni prebrano. Preberite znova in nato odobrite.",
   approval_already: "Že odobreno",
   approval_gone: "Ta zahteva ni več odprta, zato tu ni ničesar za odobritev. Če jo še želite, znova prosite Coacha.",
+  request_ask_again: "Zahtevaj znova",
+  request_ask_again_ask: (app) => `Še vedno želim povezati ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} je že povezan. Ni nič novega za odobritev, zato ni bilo nič odobreno.`,
   approval_digest_mismatch: "Ta zahteva ne ustreza temu, kar zahteva. Nič ni bilo odobreno.",
   approval_no_grant: "Povezave s tem ID-jem ni.",

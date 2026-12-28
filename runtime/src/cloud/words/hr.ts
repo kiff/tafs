@@ -125,6 +125,8 @@ export const hr: Words = {
   approval_words_unread: "KIFF-ov tekst za ovu vezu još nije pročitan. Pročitajte ponovno, pa odobrite.",
   approval_already: "Već odobreno",
   approval_gone: "Ovaj zahtjev više nije otvoren, pa ovdje nema što odobriti. Ako ga još želite, zamolite Coacha ponovno.",
+  request_ask_again: "Zatraži ponovno",
+  request_ask_again_ask: (app) => `I dalje želim povezati ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} je već povezan. Nema ničega novog za odobriti, pa ništa nije odobreno.`,
   approval_digest_mismatch: "Ovaj zahtjev ne odgovara onome što traži. Ništa nije odobreno.",
   approval_no_grant: "Ne postoji veza s tim ID-jem.",

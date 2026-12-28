@@ -125,6 +125,8 @@ export const et: Words = {
   approval_words_unread: "KIFFi sõnastust sellele ühendusele pole veel loetud. Loe see uuesti läbi ja kinnita siis.",
   approval_already: "Juba kinnitatud",
   approval_gone: "See päring pole enam avatud, nii et siin pole midagi kinnitada. Kui soovid seda endiselt, palu Coachilt uuesti.",
+  request_ask_again: "Küsi uuesti",
+  request_ask_again_ask: (app) => `Ma soovin endiselt ühendada: ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} on juba ühendatud. Pole midagi uut kinnitada, seega midagi ei kinnitatud.`,
   approval_digest_mismatch: "See taotlus ei vasta sellele, mida see küsib. Midagi ei kinnitatud.",
   approval_no_grant: "Sellise ID-ga ühendust pole.",

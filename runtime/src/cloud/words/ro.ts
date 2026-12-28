@@ -125,6 +125,8 @@ export const ro: Words = {
   approval_words_unread: "Formularea KIFF pentru această conexiune nu a fost încă citită. Citiți din nou, apoi aprobați.",
   approval_already: "Deja aprobat",
   approval_gone: "Această solicitare nu mai este deschisă, așa că aici nu este nimic de aprobat. Cereți-i din nou lui Coach dacă o mai doriți.",
+  request_ask_again: "Cere din nou",
+  request_ask_again_ask: (app) => `Vreau în continuare să conectez ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} este deja conectat. Nu e nimic nou de aprobat, așa că nu s-a aprobat nimic.`,
   approval_digest_mismatch: "Această cerere nu corespunde cu ceea ce solicită. Nu s-a aprobat nimic.",
   approval_no_grant: "Nu există nicio conexiune cu acest ID.",

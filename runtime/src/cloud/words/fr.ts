@@ -132,6 +132,8 @@ export const fr: Words = {
   approval_words_unread: "Le texte de KIFF pour cette connexion n'est pas encore lu. Relisez-la, puis approuvez.",
   approval_already: "Déjà approuvé",
   approval_gone: "Cette demande n'est plus ouverte, il n'y a donc rien à approuver ici. Redemandez à Coach si vous la voulez toujours.",
+  request_ask_again: "Redemander",
+  request_ask_again_ask: (app) => `Je veux toujours connecter ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} est déjà connecté. Il n'y a rien de nouveau à approuver, donc rien n'a été approuvé.`,
   approval_digest_mismatch: "Cette demande ne correspond pas à ce qu'elle demande. Rien n'a été approuvé.",
   approval_no_grant: "Aucune connexion ne porte cet identifiant.",

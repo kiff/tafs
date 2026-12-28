@@ -125,6 +125,8 @@ export const id: Words = {
   approval_words_unread: "Kata-kata KIFF untuk koneksi ini belum dibaca. Baca lagi, lalu setujui.",
   approval_already: "Sudah disetujui",
   approval_gone: "Permintaan ini sudah tidak terbuka, jadi tidak ada yang perlu disetujui di sini. Minta lagi ke Coach jika Anda masih menginginkannya.",
+  request_ask_again: "Minta lagi",
+  request_ask_again_ask: (app) => `Saya masih ingin menghubungkan ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} sudah terhubung. Tidak ada yang baru untuk disetujui, jadi tidak ada yang disetujui.`,
   approval_digest_mismatch: "Permintaan ini tidak cocok dengan yang diminta. Tidak ada yang disetujui.",
   approval_no_grant: "Tidak ada koneksi dengan ID itu.",

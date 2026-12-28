@@ -125,6 +125,8 @@ export const cs: Words = {
   approval_words_unread: "Znění KIFF pro toto připojení ještě nebylo přečteno. Přečtěte si to znovu a pak schvalte.",
   approval_already: "Už schváleno",
   approval_gone: "Tato žádost už není otevřená, takže tu není co schválit. Pokud ji stále chcete, požádejte Coache znovu.",
+  request_ask_again: "Požádat znovu",
+  request_ask_again_ask: (app) => `Pořád chci připojit ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} je už připojeno. Není co nového schvalovat, takže nic nebylo schváleno.`,
   approval_digest_mismatch: "Tato žádost neodpovídá tomu, o co žádá. Nic nebylo schváleno.",
   approval_no_grant: "Připojení s tímto ID neexistuje.",

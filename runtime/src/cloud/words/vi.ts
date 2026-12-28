@@ -125,6 +125,8 @@ export const vi: Words = {
   approval_words_unread: "Cách diễn đạt của KIFF cho kết nối này chưa được đọc. Hãy đọc lại, rồi phê duyệt.",
   approval_already: "Đã phê duyệt",
   approval_gone: "Yêu cầu này không còn mở nữa, nên ở đây không có gì để phê duyệt. Nếu bạn vẫn muốn, hãy nhờ Coach lại.",
+  request_ask_again: "Yêu cầu lại",
+  request_ask_again_ask: (app) => `Tôi vẫn muốn kết nối ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} đã được kết nối. Không có gì mới để phê duyệt, nên chưa có gì được phê duyệt.`,
   approval_digest_mismatch: "Yêu cầu này không khớp với nội dung nó đề nghị. Chưa có gì được phê duyệt.",
   approval_no_grant: "Không có kết nối nào với mã đó.",

@@ -125,6 +125,8 @@ export const lt: Words = {
   approval_words_unread: "KIFF formuluotės šiam ryšiui dar neperskaitytos. Perskaitykite dar kartą ir tada patvirtinkite.",
   approval_already: "Jau patvirtinta",
   approval_gone: "Ši užklausa nebėra atvira, todėl čia nėra ką patvirtinti. Jei vis dar jos norite, paprašykite Coach dar kartą.",
+  request_ask_again: "Prašyti dar kartą",
+  request_ask_again_ask: (app) => `Vis dar noriu prijungti ${app}.`,
   approval_nothing_new: (vendor: string) => `${vendor} jau prijungta. Nėra nieko naujo patvirtinti, todėl niekas nebuvo patvirtinta.`,
   approval_digest_mismatch: "Ši užklausa neatitinka to, ko ji prašo. Niekas nebuvo patvirtinta.",
   approval_no_grant: "Ryšio su tokiu ID nėra.",

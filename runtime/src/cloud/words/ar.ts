@@ -53,6 +53,8 @@ export const ar: Partial<Words> = {
   approval_words_unread: "لم تُقرأ كلمات KIFF لهذا الاتصال بعد. اقرأه مرة أخرى، ثم وافق.",
   approval_already: "تمت الموافقة مسبقًا",
   approval_gone: "لم يعد هذا الطلب مفتوحًا، لذا لا يوجد ما توافق عليه هنا. اطلب من Coach مرة أخرى إن كنت لا تزال تريده.",
+  request_ask_again: "اطلب مرة أخرى",
+  request_ask_again_ask: (app) => `ما زلت أريد توصيل ${app}.`,
   approval_nothing_new: (vendor) => `${vendor} متصل مسبقًا. لا يوجد شيء جديد للموافقة عليه، لذا لم تتم الموافقة على أي شيء.`,
   approval_digest_mismatch: "هذا الطلب لا يطابق ما يطلبه. لم تتم الموافقة على أي شيء.",
   approval_no_grant: "لا يوجد اتصال بهذا المعرّف.",

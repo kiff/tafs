@@ -138,6 +138,8 @@ export const ptBR: Partial<Words> = {
     return `O ${app} voltou a estar conectado como ${account}. ${all === 1 ? "Este taf o usa" : "Estes tafs o usam"} agora: ${items}. Se não for a conta certa, remova o acesso em «Conectar apps» e conecte a conta certa.`;
   },
   connect_not_needed: (taf: string) => `${taf} não usa este app. O Coach pode configurá-lo para ${taf}.`,
+  request_ask_again: "Pedir de novo",
+  request_ask_again_ask: (app) => `Ainda quero conectar ${app}.`,
   connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} precisa que você entre` : `${n} tafs precisam que você entre`),
   version_lookups_own_card: "Esta versão ainda não pode ser usada: as consultas de pagamentos precisam de um Card próprio. O Coach pode redigir o Card de novo. Nada foi alterado.",
   version_pay_limits: "Esta versão ainda não pode ser usada: o Card limita um pagamento de um jeito que o KIFF não consegue aplicar. O Coach pode redigir o Card de novo. Nada foi alterado.",

@@ -51,6 +51,8 @@ export const ur: Partial<Words> = {
   approval_words_unread: "اس کنکشن کے لیے KIFF کے الفاظ ابھی پڑھے نہیں گئے۔ اسے دوبارہ پڑھیں، پھر منظور کریں۔",
   approval_already: "پہلے ہی منظور ہو چکا",
   approval_gone: "یہ درخواست اب کھلی نہیں، اس لیے یہاں منظور کرنے کو کچھ نہیں۔ اگر آپ اب بھی چاہتے ہیں تو Coach سے دوبارہ کہیں۔",
+  request_ask_again: "دوبارہ مانگیں",
+  request_ask_again_ask: (app) => `مجھے اب بھی ${app} کو جوڑنا ہے۔`,
   approval_nothing_new: (vendor) => `${vendor} پہلے سے منسلک ہے۔ منظور کرنے کو کچھ نیا نہیں، اس لیے کچھ منظور نہیں ہوا۔`,
   approval_digest_mismatch: "یہ درخواست اس سے میل نہیں کھاتی جو یہ مانگتی ہے۔ کچھ منظور نہیں ہوا۔",
   approval_no_grant: "اس شناخت کا کوئی کنکشن نہیں۔",

@@ -133,6 +133,8 @@ export const ja: Words = {
   approval_words_unread: "この接続に関するKIFFの説明をまだ読み込めていません。もう一度読んでから承認してください。",
   approval_already: "承認済み",
   approval_gone: "このリクエストはもう受け付けていないため、ここで承認するものはありません。まだ必要なら、もう一度Coachに頼んでください。",
+  request_ask_again: "もう一度頼む",
+  request_ask_again_ask: (app) => `${app}の接続をまだ希望しています。`,
   approval_nothing_new: (vendor: string) => `${vendor}はすでに接続されています。新たに承認するものがないため、何も承認されていません。`,
   approval_digest_mismatch: "このリクエストは、求めている内容と一致しません。何も承認されていません。",
   approval_no_grant: "そのIDの接続はありません。",

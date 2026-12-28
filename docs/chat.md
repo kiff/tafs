@@ -878,6 +878,16 @@ line is the card's `title` too, since Android draws no `words` over a Card KIFF 
 is dropped. This same read asks planque to connect the apps, one read at a time and for at most 5 s, for a person who can manage
 Cards and has agreed to AI use.
 
+**A card whose request ended** says so once, for every app (`endedRequests`, `request-ended.ts`): nobody answered the request
+in time, it was turned down on another device, or a newer one for the same app took its place. The card carries
+`ended: {at?, words, again?: {words: {button}, ask}}`: when the connection service ended it, the line ("This request is no longer
+open…", or "A newer card replaced this one."), and, unless a newer one stands or its person said no, a button that sends `ask`
+to the same chat as the person's own words ("I still want to connect Stripe."). It opens and connects nothing by itself. An
+approval card also has `signs: {"card": false, "takes": "none", "words"}`, which the apps already out draw. A request that
+couldn't be read isn't one that ended: that card stays as it was, with Try again.
+It's read with the person's session, so a computer that can't approve hears it too, and only for a card that may have ended:
+one that another request follows in the chat, or one that has waited a day. An ended one is kept for 30 days and not read again.
+
 ### The Start card
 
 A new taf waits for its person's Start ([tafs.md](tafs.md)). Coach shows the card, a `confirm` with `starts` (the taf's
