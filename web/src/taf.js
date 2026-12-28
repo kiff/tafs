@@ -212,3 +212,115 @@ export function stacked(cards, chosen) {
 
 /** How much darker a Card sits for its depth behind the front one, so Cards of one colour read apart (the Mac's `shade`). */
 export const shade = (depth) => (depth <= 0 ? 0 : Math.min(0.12 + 0.08 * (depth - 1), 0.32));
+
+/**
+ * A taf's whole job from `GET /v1/tafs` (`{tafs: [{id, job}]}`), as the iPad's Setup reads `CloudTaf.job`; undefined when the
+ * answer doesn't hold this taf or its job, so the tab says it couldn't load rather than show an empty job.
+ */
+export function jobOf(data, id) {
+  const t = Array.isArray(data?.tafs) ? data.tafs.find((x) => x?.id === id) : undefined;
+  return typeof t?.job === "string" && t.job.trim() ? t.job : undefined;
+}
+
+/**
+ * What the Setup tab draws from `GET /v1/tafs/{id}/setup` (`TafsCloud.SetupView`), so far its notes' summary, in tafs cloud's
+ * words: `{memory: {count, title, latest?}}`; undefined for an answer without it.
+ */
+export function readTafSetup(data) {
+  const m = data?.memory;
+  if (!m || typeof m.title !== "string" || !Number.isInteger(m.count)) return undefined;
+  const steps = Array.isArray(data.workflow?.steps) ? data.workflow.steps.flatMap((s) => (typeof s?.label === "string"
+    ? [{ number: Number.isInteger(s.number) ? s.number : undefined, label: s.label, words: typeof s.words === "string" ? s.words : "",
+      running: s.running === true, ...(typeof s.app === "string" && s.app ? { app: s.app } : {}) }] : [])) : [];
+  return {
+    memory: { count: m.count, title: m.title, ...(typeof m.latest === "string" && m.latest ? { latest: m.latest } : {}) },
+    connections: ringNodes(Array.isArray(data.connections) ? data.connections : []),
+    ...(typeof data.connections_error === "string" && data.connections_error ? { connectionsError: data.connections_error } : {}),
+    workflow: { title: typeof data.workflow?.title === "string" ? data.workflow.title : "", summary: typeof data.workflow?.summary === "string" ? data.workflow.summary : "", steps },
+  };
+}
+
+/**
+ * The ring's apps, as the iPad's `ConnectedToolsRing.nodes`: one per app name, in the order first seen, drawn as the sign-in
+ * with actions, else one to sign in again, else the first; each its name, tafs cloud's action words, and whether it's running.
+ */
+export function ringNodes(connections) {
+  const order = [], byName = new Map();
+  for (const c of connections) {
+    if (typeof c?.id !== "string" || typeof c.name !== "string") continue;
+    if (!byName.has(c.name)) { order.push(c.name); byName.set(c.name, []); }
+    byName.get(c.name).push(c);
+  }
+  return order.map((name) => {
+    const all = byName.get(name);
+    const main = all.find((c) => c.action_count > 0) ?? all.find((c) => c.reconnect) ?? all[0];
+    return { id: main.id, name, actionWords: typeof main.action_words === "string" ? main.action_words : "", running: main.running === true };
+  });
+}
+
+/** A note's name from its path, as the iPad's `Note.title`: "/customers/acme-co.md" reads "customers · acme co". */
+export function noteTitle(path) {
+  return String(path).split("/").filter(Boolean).map((p) => p.replace(/\.md/g, "").replace(/-/g, " ")).join(" · ");
+}
+
+/** Every note from `GET /v1/tafs/{id}/memory?all=true` (`{notes: [{id, path, content, updated_at}]}`), newest first as sent. */
+export function readNotes(data) {
+  if (!Array.isArray(data?.notes)) return undefined;
+  return data.notes.flatMap((n) => (typeof n?.id === "string" && typeof n.content === "string" && typeof n.path === "string"
+    && !Number.isNaN(Date.parse(n.updated_at)) ? [{ id: n.id, content: n.content, title: noteTitle(n.path), at: n.updated_at }] : []));
+}
+
+/** The taf's line in `GET /v1/tafs` for Starts when: its next run in tafs cloud's words, whether it works from its chat (`unscheduled`, the iPad's `worksFromChat`), paused. */
+export function tafRowOf(data, id) {
+  const t = Array.isArray(data?.tafs) ? data.tafs.find((x) => x?.id === id) : undefined;
+  if (!t) return undefined;
+  return { ...(typeof t.next_run_words === "string" && t.next_run_words ? { nextRunWords: t.next_run_words } : {}),
+    ...(typeof t.time_zone === "string" && t.time_zone ? { timeZone: t.time_zone } : {}),
+    ...(Array.isArray(t.results) ? { liveResults: t.results.flatMap((r) => (typeof r === "string" ? [r] : typeof r?.place === "string" ? [r.place] : [])) } : {}),
+    worksFromChat: t.unscheduled === true, paused: t.paused === true || t.status === "paused" };
+}
+
+/**
+ * What starts a taf, from `GET /v1/tafs/{id}/knob` as the iPad's `StartsWhenView` reads it: its schedules and its app events
+ * (`wakes` by `kind`, each in tafs cloud's `words`, else its `label`), and what it does when it's still working at the next
+ * start (`setting.busy`: `skip` or `latest`). Undefined without `wakes`.
+ */
+export function readKnob(data) {
+  if (!Array.isArray(data?.wakes)) return undefined;
+  // Each stop with its label and its words: a schedule draws its words, else its label; an app event its label, its words under.
+  const items = (kind) => data.wakes.filter((x) => x?.kind === kind).flatMap((x) => {
+    const label = typeof x.label === "string" ? x.label.trim() : "", said = typeof x.words === "string" ? x.words.trim() : "";
+    return typeof x.id === "string" && (label || said) ? [{ id: x.id, label: label || said, words: said || label }] : [];
+  });
+  const busy = data.setting?.busy;
+  // Where results go (`results`): each place with its label, its words and whether it's on.
+  const results = (Array.isArray(data.results) ? data.results : []).flatMap((x) => (typeof x?.id === "string" && typeof x.label === "string"
+    ? [{ id: x.id, place: typeof x.place === "string" ? x.place : "", label: x.label, words: typeof x.words === "string" ? x.words : "", on: x.on === true }] : []));
+  // Follow-ups it set itself: each in its words, with when it's due (`expires`).
+  const followUps = data.wakes.filter((x) => x?.kind === "follow_up").flatMap((x) => {
+    const words = typeof x.words === "string" && x.words.trim() ? x.words : typeof x.label === "string" ? x.label : "";
+    return typeof x.id === "string" && words ? [{ id: x.id, words, ...(typeof x.expires === "string" && !Number.isNaN(Date.parse(x.expires)) ? { at: x.expires } : {}) }] : [];
+  });
+  return { schedules: items("schedule"), events: items("app_event"), followUps, results, ...(busy === "skip" || busy === "latest" ? { busy } : {}),
+    // A version waiting to go live (`pending`): its places aren't the live taf's.
+    ...(data.pending ? { pending: true } : {}) };
+}
+
+/** tafs' own places, in the iPad's order (`ResultsGoToView.builtInOrder`). */
+export const BUILT_IN_PLACES = Object.freeze(["door_reply", "app", "owner_email"]);
+
+/**
+ * tafs' own places on, as the live taf has them (the iPad's `liveBuiltIns`): its `results` from `GET /v1/tafs`; without them,
+ * the knob's own places that are on. In the built-in order.
+ */
+export function liveBuiltIns(row, knob) {
+  // Without the live taf's, the knob's own only when no version waits to go live: else none shows as on.
+  const on = new Set(row?.liveResults ?? (knob?.pending ? [] : (knob?.results ?? []).filter((r) => r.on).map((r) => r.place)));
+  return BUILT_IN_PLACES.filter((p) => on.has(p));
+}
+
+/**
+ * Under attention, as the iPad's `Taf.underAttention`: a working or ready taf that needs looking at, its work line drawn in
+ * place of its state. Its next run isn't drawn then (`showsNextRun`).
+ */
+export const underAttention = (taf) => Boolean(taf?.attention) && Boolean(str(taf.workLine)?.trim()) && ["working", "idle"].includes(taf.state);
