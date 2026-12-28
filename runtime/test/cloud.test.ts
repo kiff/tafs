@@ -1595,6 +1595,69 @@ describe("tafs cloud", () => {
       }
     });
 
+    /** A store that answers, but for the one kind of record whose key holds `part`. */
+    const but = <T extends object>(store: T, part: string): T => new Proxy(store, { get: (t, name) => name === "get"
+      ? async (key: string) => { if (key.includes(part)) throw new Error("down"); return (t as unknown as { get(k: string): Promise<unknown> }).get(key); }
+      : Reflect.get(t, name, t) });
+    const doorsBut = (part: string): Broken => ({ deps: () => ({ doors: { store: but({ get: async () => undefined }, part), config: async () => ({}) } as unknown as Deps["doors"] }) });
+
+    it("keeps a taf's doors and the replies that wait there apart: each names the row, and only a reply is waited for", async () => {
+      const lights = (await homeOf(doorsBut("#doors#"))).home;
+      expect([lights.unread, lights.needs_you?.count]).toEqual([undefined, 0]);
+      const replies = (await homeOf(doorsBut("#door-held-replies#"))).home;
+      expect([replies.unread, replies.needs_you]).toEqual([["needs_you"], undefined]);
+      for (const h of [lights, replies]) expect(h.tafs.map((t: { unread?: string[] }) => t.unread)).toEqual(h.tafs.map(() => ["doors"]));
+    });
+
+    it("names a phone line that couldn't be read, by its proposal or by the doors that say it's claimed", async () => {
+      const proposal = await homeOf({ deps: (d) => ({ coach: but(d.coach!, "#phone#proposal#"), doors: { store: { get: async () => undefined }, config: async () => ({}) } as unknown as Deps["doors"] }) }, "can=phone_line");
+      expect([proposal.home.unread, proposal.home.needs_you]).toEqual([["needs_you", "phone_lines"], undefined]);
+      const claimed = await homeOf({ deps: (d) => {
+        const offered = Object.assign(Object.create(d.coach!) as object, { get: async (key: string) => key.endsWith(`#phone#proposal#${RAE}`) ? { number: "+15550100123", until: "2099-01-01T00:00:00Z" } : d.coach!.get(key) });
+        return { coach: offered as Deps["coach"], ...doorsBut("#doors#").deps!(d) };
+      } }, "can=phone_line");
+      expect([claimed.home.unread, claimed.home.needs_you]).toEqual([["needs_you", "phone_lines"], undefined]);
+    });
+
+    it("names the questions that ran out, which count in nothing, only for an app that draws them", async () => {
+      const broken: Broken = { deps: (d) => ({ fetch: (async (url: string, init?: RequestInit) => {
+        if (url.includes("status=expired")) return down();
+        const r = await d.fetch!(url, init);
+        // Only somebody who may answer a held call is told of one that ran out.
+        if (!url.endsWith("/v1/me")) return r;
+        const me = await r.json() as { capabilities?: string[] };
+        return new Response(JSON.stringify({ ...me, capabilities: [...(me.capabilities ?? []), "holds.answer"] }), { status: r.status });
+      }) as Deps["fetch"] }) };
+      const { home } = await homeOf(broken, "can=ran_out");
+      expect([home.unread, home.needs_you?.count]).toEqual([["ran_out"], 0]);
+      expect((await homeOf(broken)).home.unread).toBeUndefined();
+    });
+
+    it("names the yeses that nobody was told of, with Coach's chats", async () => {
+      const { home } = await homeOf({ api: withCoach, deps: (d) => ({ coach: but(d.coach!, "#late-yes#") }) });
+      expect([home.unread, home.needs_you]).toEqual([["coach_waiting", "needs_you"], undefined]);
+    });
+
+    it("names what's being set up when Coach's paused chats were cut and KIFF has an agent that no taf explains", async () => {
+      const { home, log } = await homeOf({ api: (w) => {
+        withCoach(w);
+        w.account.mandates = [{ id: "card_refunds", subject: "refunds-x", active: true, grants: [{ action: "lookup" }], aggregates: [] }];
+        refuse("pausedRuns")(w);
+      } });
+      expect(home.unread).toEqual(["coach_waiting", "needs_you", "setting_up"]);
+      // Our log says why the list is missing: a read that failed, and not one that was cut.
+      expect(log[0].fields.coach_waiting).not.toBe("cut");
+    });
+
+    it("doesn't name a refusal of a taf that this person doesn't manage: they'd get no card of it", async () => {
+      const { home } = await homeOf({ api: (w) => {
+        w.account.access = { rae: { use: true, oversee: true, manage: false } };
+        const runs = w.agents.api.runs.bind(w.agents.api);
+        w.agents.api.runs = async (tenant, agent, ...rest) => { if (agent === RAE) throw new Error("down"); return runs(tenant, agent, ...rest); };
+      } });
+      expect(home.unread).toEqual(["needs_you", "replies_waiting", "your_steps"]);
+    });
+
     it("says on a taf's own row that its state couldn't be read, and still counts", async () => {
       const { home, log } = await homeOf({ api: (w) => {
         const halted = w.agents.api.halted.bind(w.agents.api);
