@@ -47,10 +47,17 @@ const within = <T>(p: Promise<T>): Promise<T> => {
  */
 export function accessRecords(store: AccessStore, knownMax = KNOWN_MAX): AccessRecords {
   const known = new Set<string>();
-  let hour = "", gap = "";
+  let hour = "", gap = "", unsaid = "";
   return async (who, from) => {
-    if (!ASKED_IN.has(from.country)) return;
     const at = `${(store.now?.() ?? new Date()).toISOString().slice(0, 19)}Z`;
+    // The front door passes a call on and leaves out where it came from: with no country nothing would be kept of anybody, and
+    // it would look like an hour with nobody from there. Said by the header's name, once an hour.
+    const missing = from.told ? [...(from.country ? [] : ["cloudfront-viewer-country"]), ...(from.address ? [] : ["cloudfront-viewer-address"])] : [];
+    if (missing.length > 0 && unsaid !== `${at.slice(0, 13)} ${missing}`) {
+      unsaid = `${at.slice(0, 13)} ${missing}`;
+      console.error(JSON.stringify({ event: "front_door_left_out", edge: EDGE, headers: missing }));
+    }
+    if (!ASKED_IN.has(from.country)) return;
     const ttl = Date.parse(at) / 1000 + ACCESS_KEPT_DAYS * 86400;
     let error = from.told ? "address_unread" : "front_door_unread";
     const read = from.told ? addressOf(from.address) : undefined;
