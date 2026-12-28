@@ -1,0 +1,3 @@
+Novidades:
+• O tafs não para mais de responder depois que você fecha um painel: Voltar, o teclado e a digitação funcionam de novo.
+• Enquanto o tafs está aberto, ele encontra sozinho um pedido do seu computador.

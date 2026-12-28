@@ -1,0 +1,1 @@
+- **What a taf told you before your approval stays in its chat** (tafs cloud, no app update): its next answer comes under it. It took the first one's place, so after your yes the chat looked as if nothing more had been said ([docs/chat.md](../docs/chat.md)).
