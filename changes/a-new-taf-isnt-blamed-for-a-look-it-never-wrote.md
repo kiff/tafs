@@ -1,0 +1,1 @@
+- **A new taf is no longer said to need fixing when nobody has tried it yet** (tafs cloud, no app update): the first look at its app is one that Coach writes, and one that the app couldn't take was told as the taf's fault. It's "not tried yet" now, and Coach offers to have it try its job ([docs/coach.md](../docs/coach.md)).
