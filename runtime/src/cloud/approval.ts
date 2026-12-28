@@ -2723,7 +2723,8 @@ export async function connectApproved(draftID: string, draft: DraftRead, connect
     const g = grants.find((x) => x.id === c.grant);
     if (g) await noteConnected(ctx.store, ctx.tenant, { ...g, status: "connected" }, ctx.now);
   }
-  if (connected.length === connects.length) await ctx.store.remove(appsWaitKey(ctx.tenant, draftID));
+  // Nothing of this yes waits any more: one that changed or closed has its own approval, and the first yes can't connect it.
+  await ctx.store.remove(appsWaitKey(ctx.tenant, draftID));
   // Its Card is approved for every app of the job, so this conversation approves no other draft over any (redraftRefusal).
   if (ctx.session) {
     for (const c of connects) {
@@ -3013,11 +3014,15 @@ export const sameTime = (a: CardTime | undefined, b: CardTime | undefined): bool
   a?.once === b?.once && a?.cron === b?.cron && a?.at_setup?.on === b?.at_setup?.on;
 
 /**
+ * Kept from KIFF's word of a yes until each app that it names is in, or is known to need an approval of its own: a taf of that
+ * draft is made only with them (setupDraftKey).
+ */
+export const appsWaitKey = (tenant: string, draft: string) => `${tenant}#apps-wait#${draft}`;
+
+/**
  * What a draft was put to the phone's signature with (keepHandsOff): its hand-off, none included, and when its card said the
  * taf works, when it said so. `{hands_off, once | cron, at_setup, zone, at}`.
  */
-/** Kept from KIFF's word of a yes until every app that it names is in: a taf of that draft is made only with them (setupDraftKey). */
-export const appsWaitKey = (tenant: string, draft: string) => `${tenant}#apps-wait#${draft}`;
 export const approvedHandsOffKey = (tenant: string, draft: string) => `${tenant}#approved-hands-off#${draft}`;
 
 /** Whether two hand-offs name the same tafs, in any order. */
