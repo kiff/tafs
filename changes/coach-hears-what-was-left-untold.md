@@ -1,0 +1,1 @@
+- **A card that says "Approved" has told Coach.** Where the server stopped just as it was telling Coach what a card came to, the card stood answered and Coach went on waiting, with no way on. Now the next time the chat is read, a minute later or more, Coach is told, once. No app needs an update. ([docs/coach.md](../docs/coach.md#connections))
