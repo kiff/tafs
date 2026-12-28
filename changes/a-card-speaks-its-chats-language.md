@@ -1,0 +1,1 @@
+- **A card speaks its chat's language** (tafs cloud, no app update): what an approval says, what it waits for and what came of it are in the language you write in, on whichever device you answer it. A line in a Dutch chat stayed French when a French computer had answered ([docs/languages.md](../docs/languages.md)).
