@@ -8173,6 +8173,20 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     expect(String(w.told()?.answer)).toMatch(/^already approved: /);
   });
 
+  it("a job of one read that Coach looked with first is signed like any other, alone or beside another app", async () => {
+    const looked = () => gmail({}, { tools: [{ tool: "read_mail", name: "read_mail", read_only: true, setup_reads: true }] });
+    for (const grants of [[looked()], [looked(), sheets()]]) {
+      const { s, tap, report, issue, w, read } = await job(grants);
+      expect((await read()).answer).toBeUndefined();
+      const r = await tap();
+      expect(r.body.ask, JSON.stringify(r.body)).toBeDefined();
+      issue();
+      await report((r.body.ask as { id: string }).id);
+      expect(String(w.told()?.answer)).not.toMatch(/^failed/);
+      expect((s.grants as G[]).map((g) => g.status)).toEqual(grants.map(() => "connected"));
+    }
+  });
+
   it("a connection that isn't, value by value, what planque holds is never signed, and the person hears which app", async () => {
     const stated = (over: Record<string, unknown>): G => ({ ...sheets(), job_connection: { ...named(sheets()), ...over } });
     const cases: Array<[string, G[]]> = [
