@@ -327,6 +327,7 @@ export const hu: Words = {
   approval_answer_approved_by_colleague: "Egy munkatárs jóváhagyta",
   approval_answer_declined: "Elutasítva",
   approval_no_not_kept: "Az elutasításod még nincs elmentve, így ezt még jóvá lehet hagyni. Próbáld újra egy pillanat múlva.",
+  approval_changed: "A Coach módosította ezt a kérést: lásd lent",
   approval_said_no: "Erre nemet mondtál, így már nem lehet jóváhagyni. Kérd meg a Coachot, hogy készítsen újat.",
   approval_not_waiting: "Ez már nem vár válaszra. Olvasd el újra a csevegést, hogy lásd, hol tart.",
   version_decline_in_use: "Ez a verzió már használatban van, ezért nem utasítható el. A leállításához szüneteltesd a tafot, vagy térj vissza egy korábbi verzióhoz.",

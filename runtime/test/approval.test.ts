@@ -64,7 +64,7 @@ interface Services {
   /** KIFF's gateway list can't be read (a 503): a check that needs the classes reads again. */
   connectionsDown?: boolean;
   grants: unknown[];
-  drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string; replaced_by?: string; connections?: unknown; category_lines?: unknown; terms?: unknown }>;
+  drafts: Record<string, { status: string; version?: string; agent_id?: string; expires_at?: string; cards?: unknown[]; confirm_key?: string; label?: string; connections?: unknown; category_lines?: unknown; terms?: unknown }>;
   /** What a job's yes gave Coach that KIFF hasn't connected yet (GET /v1/me/coach-given), or a status; none is a KIFF with no such list. */
   coachSigned?: string[] | number;
   /** KIFF going on with it (POST /v1/connections/coach): its answer, -1 for a call that fails, or "never" for one still open. */
@@ -8007,21 +8007,6 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     expect(String(w.told()?.answer)).toContain("the Card also covers Google Sheets's tools (grant grt_sheets)");
   });
 
-  it("a redraft in between: the replaced draft signs nothing, and the new one's card takes one signature over its own version", async () => {
-    const { s, w, read, tap } = await job();
-    expect((await read()).component.signs?.card).toBe(true);
-    s.drafts.drf_1 = { ...s.drafts.drf_1!, status: "replaced", replaced_by: "drf_2" };
-    s.drafts.drf_2 = draftOver([gmail(), sheets()], ["read_mail", "read_rows"], { version: "v3" }) as never;
-    // Even at the same version as the card showed.
-    expect((await tap()).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
-    expect(await codeSaid(tap)).toBe("draft_replaced");
-    // The old card says why it has nothing to sign: it was replaced.
-    expect((await read()).component.signs).toEqual({ card: false, takes: "none", words: WORDS.outOfDate });
-    expect(w.told()).toBeUndefined();
-    const again = await job(undefined, { card: { draft: "drf_2" }, set: { drafts: { drf_2: draftOver([gmail(), sheets()], ["read_mail", "read_rows"], { version: "v4" }) as never } } });
-    expect((await again.tap({ draft: "drf_2", shown_draft: "v4" })).body).toMatchObject({ outcome: "sign", ask: { message: "tafs.cards.v1|t_acme|drf_2|v4" } });
-  });
-
   it("an old card's tap: neither a newer draft's id nor an older version is signed on it", async () => {
     const { s, tap, w } = await job();
     expect((await tap({ shown_draft: "v2" })).body).toEqual({ outcome: "read_again", note: WORDS.outOfDate });
@@ -8418,14 +8403,6 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
         older.issue();
         await older.tap();
         expect(String(older.w.told()?.answer), JSON.stringify(said)).toMatch(/^failed: /);
-        // Drawn before, on a draft that another replaced: the yes was the other's.
-        const other = await job(undefined, { card: said });
-        await other.read();
-        other.s.drafts.drf_2 = { ...other.s.drafts.drf_1!, status: "confirmed" };
-        other.s.drafts.drf_1 = { ...other.s.drafts.drf_1!, status: "replaced", replaced_by: "drf_2" } as never;
-        await other.tap();
-        expect(String(other.w.told()?.answer), JSON.stringify(said)).toMatch(/^failed: /);
-        expect(await approvedWith(other.w), JSON.stringify(said)).toBeUndefined();
       }
     });
 
@@ -9394,7 +9371,7 @@ describe("a request that Coach changed: the older card ends, and only the newer 
     w.neverRead();
     const r = await w.call("POST", ASK, YES);
     expect([r.status, r.body.code]).toEqual([409, "card_replaced"]);
-    expect(r.body.words).toBe("Coach changed this request, so nothing was approved here. Read the newer one below.");
+    expect(r.body.words).toBe("Coach changed this request: see below");
     expect(s.withdrawn).toEqual(["ana drf_1 draft"]);
     expect(s.drafts.drf_2!.status).toBe("draft");
   });
@@ -9422,7 +9399,7 @@ describe("a request that Coach changed: the older card ends, and only the newer 
     const w = await world(s, { draft: "drf_1" });
     const next = await w.agents.api.startRun("t_acme", COACH, "Only 50 a day", { requester: { kind: "member", id: "u_ana" }, session: w.stored.session } as never);
     w.agents.ask(w.agents.runs.find((r) => r.id === next.id)!, { type: "approval", id: "a2", grant: "g_2", draft: "drf_2" });
-    expect((await drawn(w, "a1"))?.answer).toMatchObject({ state: "answered", answer: "asked again", words: "Coach changed this request, so nothing was approved here. Read the newer one below." });
+    expect((await drawn(w, "a1"))?.answer).toMatchObject({ state: "answered", answer: "asked again", words: "Coach changed this request: see below" });
     expect((await drawn(w, "a2"))?.answer).toBeUndefined();
     expect(s.drafts.drf_1!.status).toBe("discarded");
   });
@@ -9550,21 +9527,14 @@ describe("a no to an approval card ends the approval, not only its card", () => 
     }
   });
 
-  it("withdraws the draft that took the card's place, not the one that's gone", async () => {
-    const s = waits({ drafts: { drf_1: { status: "replaced", replaced_by: "drf_2" }, drf_2: { status: "draft", version: "v2", cards: ONE_CARD } } });
-    const w = await world(s, { draft: "drf_1" });
-    await w.call("POST", ANSWER, { answer: "declined" });
-    expect(s.withdrawn).toEqual(["ana drf_2 draft"]);
-  });
-
   it("a no to a card that's settled ends nothing: the new card that took its place waits as before", async () => {
-    // The card's draft was replaced, its card closed for it, and Coach shows a new one: another device still draws the old.
+    // The card's draft was withdrawn, its card closed for it, and Coach shows a new one: another device still draws the old.
     for (const later of [undefined, "q1"]) {
       const s = waits();
       const w = await (later ? two(s) : world(s, { draft: "drf_1" }));
-      s.drafts.drf_1 = { status: "replaced", replaced_by: "drf_2" };
+      s.drafts.drf_1 = { status: "discarded" };
       s.drafts.drf_2 = { status: "draft", version: "v2", cards: ONE_CARD };
-      await w.call("POST", ANSWER, { answer: "failed: the Card draft is replaced" });
+      await w.call("POST", ANSWER, { answer: "failed: the Card draft is discarded" });
       // Settled in the chat, or in the run alone while the question beside it waits.
       expect(w.agents.events.get(w.stored.session)!.some((e) => e.kind === "answered" && (e.body as { id?: string }).id === "a1")).toBe(!later);
       w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_1", draft: "drf_2" });
@@ -9587,18 +9557,18 @@ describe("a no to an approval card ends the approval, not only its card", () => 
   });
 
   it("a no to a card whose run is over ends its own draft, and never the one that took its place", async () => {
-    for (const replaced of [false, true]) {
+    for (const gone of [false, true]) {
       const s = waits();
       const w = await world(s, { draft: "drf_1" });
       s.drafts.drf_2 = { status: "draft", version: "v2", cards: ONE_CARD };
-      if (replaced) s.drafts.drf_1 = { status: "replaced", replaced_by: "drf_2" };
+      if (gone) s.drafts.drf_1 = { status: "discarded" };
       w.agents.runs.find((x) => x.id === w.stored.id)!.status = "COMPLETED";
       w.phones.push({ token: "ana-1", environment: "production", subject: "u_ana", answers: true, at: "" });
       const r = await w.call("POST", ANSWER, { answer: "declined" });
-      expect([r.status, r.body.code]).toEqual([409, replaced ? "card_not_waiting" : "said_no"]);
+      expect([r.status, r.body.code]).toEqual([409, gone ? "card_not_waiting" : "said_no"]);
       // The no ended this one, and her other screens hear so; one that ended nothing tells nobody.
-      expect(w.screens.map((x) => x.payload)).toEqual(replaced ? [] : [{ aps: { "content-available": 1 }, change: "taf", taf_id: COACH }]);
-      expect(s.withdrawn).toEqual(replaced ? undefined : ["ana drf_1 draft"]);
+      expect(w.screens.map((x) => x.payload)).toEqual(gone ? [] : [{ aps: { "content-available": 1 }, change: "taf", taf_id: COACH }]);
+      expect(s.withdrawn).toEqual(gone ? undefined : ["ana drf_1 draft"]);
       expect(s.drafts.drf_2!.status).toBe("draft");
     }
   });

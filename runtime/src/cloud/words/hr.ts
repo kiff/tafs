@@ -327,6 +327,7 @@ export const hr: Words = {
   approval_answer_approved_by_colleague: "Odobrio je netko drugi iz tima",
   approval_answer_declined: "Odbijeno",
   approval_no_not_kept: "Vaše odbijanje još nije spremljeno, pa bi se ovo još moglo odobriti. Pokušajte ponovno za trenutak.",
+  approval_changed: "Coach je promijenio ovaj zahtjev: vidi ispod",
   approval_said_no: "Ovo ste odbili, pa se više ne može odobriti. Zatražite novo od Coacha.",
   approval_not_waiting: "Ovo više ne čeka odgovor. Ponovno pročitajte razgovor da vidite kako stoji.",
   version_decline_in_use: "Ova se verzija već koristi pa se ne može odbiti. Da biste je zaustavili, pauzirajte taf ili se vratite na raniju verziju.",

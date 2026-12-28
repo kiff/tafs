@@ -132,6 +132,7 @@ export const he: Partial<Words> = {
   approval_answer_approved_by_colleague: "אושר על ידי מישהו אחר בצוות",
   approval_answer_declined: "נדחה",
   approval_no_not_kept: "הסירוב שלך עדיין לא נשמר, ולכן עדיין אפשר לאשר את זה. יש לנסות שוב בעוד רגע.",
+  approval_changed: "Coach שינה את הבקשה הזו: ראו למטה",
   approval_said_no: "סירבת לזה, ולכן כבר אי אפשר לאשר את זה. אפשר לבקש חדש מ־Coach.",
   approval_not_waiting: "זה כבר לא מחכה לתשובה. כדאי לקרוא שוב את הצ'אט כדי לראות מה המצב.",
   version_decline_in_use: "הגרסה הזו כבר בשימוש, ולכן אי אפשר לדחות אותה. כדי לעצור אותה, השהו את ה-taf או חזרו לגרסה קודמת.",

@@ -382,6 +382,7 @@ export const en = {
   approval_answer_approved_by_colleague: "Approved by a colleague",
   approval_answer_declined: "Declined",
   approval_no_not_kept: "Your no isn't kept yet, so this could still be approved. Try again in a moment.",
+  approval_changed: "Coach changed this request: see below",
   approval_said_no: "You said no to this one, so it can't be approved any more. Ask Coach for a new one.",
   approval_not_waiting: "This isn't waiting for an answer any more. Read the chat again to see where it stands.",
   version_decline_in_use: "This version is already in use, so it can't be declined. To stop it, pause the taf or go back to an earlier version.",

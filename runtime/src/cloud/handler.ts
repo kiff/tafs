@@ -6421,6 +6421,84 @@ async function grantsForMarks(me: KIFFIdentity, proof: string, token: string, ow
   return (await within(list, SIGNS_READ_MS) ?? await Promise.race([list, byID().then((read) => ({ read }))])).read;
 }
 
+/** An approval card as a chat showed it, with the draft its yes signs: what tells a request from the one it was changed to. */
+interface AskedFor { draft: string; grant: string; run: string; seq: number; at: string; answeredAt?: string }
+
+/**
+ * The cards that may be this request, changed: shown after it in its chat, for another draft, once Coach had gone on from it.
+ * Two that Coach drew in one turn wait for a yes each, and a draft shown again is asked by its last card.
+ */
+function askedSince(card: AskedFor, chat: AskedFor[]): AskedFor[] {
+  const later = chat.filter((n) => n.seq > card.seq);
+  if (later.some((n) => n.draft === card.draft)) return [];
+  return later.filter((n) => n.run !== card.run || (card.answeredAt !== undefined && Date.parse(n.at) >= Date.parse(card.answeredAt)));
+}
+
+/** A chat's approval cards that hold a draft, as its events have them, each with when it was answered. */
+function asksOf(events: SessionEvent[]): AskedFor[] {
+  const asks: Array<AskedFor & { id: unknown }> = [];
+  for (const e of events) {
+    const b = e.body as { id?: unknown; type?: unknown; draft?: unknown; grant?: unknown } | undefined;
+    const at = String(e.time);
+    if (e.kind === "component" && b?.type === "approval" && str(b.draft)) asks.push({ id: b.id, draft: str(b.draft), grant: str(b.grant), run: e.run, seq: e.seq, at });
+    if (e.kind === "answered") { const card = asks.findLast((a) => a.run === e.run && a.id === b?.id); if (card) card.answeredAt = at; }
+  }
+  return asks;
+}
+
+/** How long what a request's draft came to is remembered, so that a chat's next reads ask KIFF nothing of it. */
+const CHANGED_KEPT_MS = 30 * 24 * 60 * 60_000;
+/** One draft as KIFF answers for it, none where it has none by that id; undefined where it couldn't be read, or not in time. */
+type ReadOnce = (id: string) => Promise<{ draft?: DraftRead } | undefined>;
+
+/** Each draft read once for all the requests that are held against it. */
+function readOnce(event: HTTPEvent, deps: Deps): ReadOnce {
+  const reads = new Map<string, ReturnType<ReadOnce>>();
+  return (id) => reads.get(id) ?? reads.set(id, within(draftInfo(bearer(event), id, deps.fetch, deps.kiffBase, deps.now?.())
+    .then((draft) => (draft ? { draft } : {})), SIGNS_READ_MS).catch(() => undefined)).get(id)!;
+}
+
+/**
+ * Whether Coach changed this request: a later card of its chat asks for the same taf, by its agent, or by the same connection,
+ * and never by its words. The older draft is withdrawn at KIFF then, so no card of it takes a yes, on any device, and the
+ * requests for connections that it alone made end at planque. One approved before stays approved. Undefined where a draft
+ * couldn't be read, or is being approved now: nothing is ended on a guess, and the next read looks again.
+ */
+async function changedSince(event: HTTPEvent, me: KIFFIdentity, card: AskedFor, since: AskedFor[], deps: Deps, read = readOnce(event, deps)): Promise<boolean | undefined> {
+  if (!since.length || !deps.coach || !me.capabilities.includes("cards.manage")) return undefined;
+  const key = `${me.tenantID}#draft-changed#${card.draft}`, last = since.at(-1)!.draft;
+  // Its end is its end; that it stood is known only against the cards it was held to.
+  const known = (await deps.coach.get(key).catch(() => undefined)) as { changed?: unknown; stood_to?: unknown } | undefined;
+  if (typeof known?.changed === "boolean" && (known.stood_to === undefined || known.stood_to === last)) return known.changed;
+  const end = await endChanged(event, me, card, since, deps, read).catch((err) => {
+    console.error("a changed request not ended:", errorKind(err));
+    return undefined;
+  });
+  if (end) await deps.coach.put(key, { changed: end === "changed", ...(end === "stands" ? { stood_to: last } : {}) },
+    new Date(nowOf(deps).getTime() + CHANGED_KEPT_MS)).catch(() => undefined);
+  return end && end === "changed";
+}
+
+async function endChanged(event: HTTPEvent, me: KIFFIdentity, card: AskedFor, since: AskedFor[], deps: Deps, read: ReadOnce): Promise<"changed" | "stands" | "over" | undefined> {
+  const [older, ...newer] = await Promise.all([card, ...since].map(async (a) => ({ a, read: await read(a.draft) })));
+  if (!older?.read) return undefined;
+  // Approved, or kept by KIFF no more: nothing is left to end.
+  if (!older.read.draft || issued(older.read.draft.status)) return "over";
+  const grants = (x: { a: AskedFor; read?: { draft?: DraftRead } | undefined }) => [x.a.grant, ...(x.read?.draft?.job?.connects.map((c) => c.grant) ?? [])].filter(Boolean);
+  const own = grants(older), agent = older.read.draft.agent;
+  if (!newer.some((n) => n.read && (grants(n).some((g) => own.includes(g)) || (agent && n.read.draft?.agent === agent)))) {
+    return newer.every((n) => n.read) ? "stands" : undefined;
+  }
+  const { out } = await withdrawDraft(bearer(event), card.draft, deps.fetch, deps.kiffBase, deps.now?.());
+  if (out === "approved") return "over";
+  if (out === "moving") return undefined;
+  const asked = new Set(newer.flatMap(grants));
+  if (out === "withdrawn") await Promise.all([...new Set(own)].filter((g) => !asked.has(g)).map((g) => declinedRequest(event, me, g, deps)
+    .catch((err) => { console.error("a changed request's connection not ended:", errorKind(err)); return false; })));
+  console.log(JSON.stringify({ event: "approval_changed", out }));
+  return "changed";
+}
+
 /** The drafts one read of a chat has read, by id: undefined for one that couldn't be read, or not in time. */
 type DraftsRead = Map<string, { draft?: DraftRead } | undefined>;
 
@@ -6455,6 +6533,13 @@ async function secondCard(me: KIFFIdentity, card: unknown, id: string, version: 
     ? { outcome: "answered", answer: `failed: ${APPROVAL_FIXES}${SECOND_CARD}`, note: "", code: "second_card" } : undefined;
 }
 
+/** An approval card of a chat with the draft that its yes signs, answered or not; undefined for any other card. */
+function askedBy(c: ThreadComponent): AskedFor | undefined {
+  const card = c.component as { type?: unknown; draft?: unknown; grant?: unknown } | undefined;
+  if (card?.type !== "approval" || typeof card.draft !== "string" || !card.draft) return undefined;
+  return { draft: card.draft, grant: str(card.grant), run: c.run, seq: c.seq, at: c.at, ...(c.answer ? { answeredAt: c.answer.at } : {}) };
+}
+
 /**
  * An approval card is served once its draft is whole, and names that version. A draft KIFF made from the rules is finished
  * here, on its person's own session (draftWhole): what of them wasn't their idea, and where a purchase goes. A phone
@@ -6475,6 +6560,15 @@ async function wholeCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, componen
     const card = c.component as { type?: unknown; draft?: unknown } | undefined;
     return !c.answer && card?.type === "approval" && typeof card.draft === "string" ? card.draft : "";
   };
+  // A request that Coach changed is over before anything else is said of its card. One its person answered stays drawn as they did.
+  const asks = new Map(components.flatMap((c) => { const a = askedBy(c); return a ? [[c, a] as const] : []; }));
+  const read = readOnce(event, deps);
+  if (asks.size > 1 && taf.job === SETUP_JOB) await Promise.all([...asks].map(async ([c, a]) => {
+    const since = askedSince(a, [...asks].filter(([n]) => n.session === c.session).map(([, n]) => n));
+    if (await changedSince(event, me, a, since, deps, read) && !c.answer) {
+      c.answer = { state: "answered", answer: "asked again", words: wordsIn(lang).approval_changed, at: since[0]!.at };
+    }
+  }));
   const open = components.filter((c) => draftOfCard(c));
   // As Coach wrote each card, before any mark of ours is put on it.
   const makes = new Map(open.flatMap((c) => { const m = whatItMakes(c.component); return m ? [[c, m] as const] : []; }));
@@ -6491,7 +6585,7 @@ async function wholeCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, componen
     if (!draft || !cards || !draftUnfinished(draft)) return draft && { draft };
     if (!keysToo) return { draft, said: notTheirsToApprove(lang) };
     const ctx = withRules({ ...checkContext(event, me, deps), taf: taf.id, session: c.session }, me, c.session, deps);
-    const done = await within(draftWhole(draft, draft.replacedBy ?? id, ctx), Math.max(1, SIGNS_READ_MS - (Date.now() - began))).catch(() => undefined) ?? { draft };
+    const done = await within(draftWhole(draft, id, ctx), Math.max(1, SIGNS_READ_MS - (Date.now() - began))).catch(() => undefined) ?? { draft };
     drafts.set(id, { draft: done.draft });
     return done;
   };
@@ -6783,7 +6877,6 @@ async function markJob(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadCo
     const open = connects.filter((x) => connecting.open?.includes(x.grant));
     return mark({ card: false, takes: "none", words: connecting.note }, open.length ? open : connects, connecting.note);
   }
-  if (draft.replacedBy) return unsigned(w.approval_out_of_date, "draft_replaced");
   if (!worded || !draft.cards || !draft.version) return unsigned(w.approval_cards_unread, "job_unread");
   const changed = !!jobChange(draft, grants);
   if (!some) {
@@ -7975,7 +8068,7 @@ async function withdrawRefused(event: HTTPEvent, me: KIFFIdentity, taf: Taf, id:
       throw new HTTPError(503, "the no isn't kept: the request wasn't ended, try again", { code: "no_not_kept", words: w.approval_no_not_kept });
     });
   }
-  const said = await withdrawDraft(bearer(event), card.draft, !waits, deps.fetch, deps.kiffBase, deps.now?.()).catch((err) => {
+  const said = await withdrawDraft(bearer(event), card.draft, deps.fetch, deps.kiffBase, deps.now?.()).catch((err) => {
     if (err instanceof KIFFError && (err.status === 401 || err.status === 403)) return approvalFailure(err);
     console.error("a no's draft not withdrawn:", errorKind(err));
     return { out: "unread" as const };
@@ -8104,7 +8197,7 @@ async function declineOf(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf: Ta
 
 /** Decline pressed on a change's card: the person's own no, with their session to withdraw its draft at KIFF. */
 async function declineVersion(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: number, deps: Deps): Promise<unknown> {
-  const out = await declineOf(me, taf, n, deps, langOf(event), (draft) => withdrawDraft(bearer(event), draft, true, deps.fetch, deps.kiffBase, deps.now?.()),
+  const out = await declineOf(me, taf, n, deps, langOf(event), (draft) => withdrawDraft(bearer(event), draft, deps.fetch, deps.kiffBase, deps.now?.()),
     (draft) => endTrialIn(bearer(event), draft, deps.fetch, deps.kiffBase));
   return { ...out, words: wordsIn(langOf(event)).approval_answer_declined };
 }
@@ -8122,6 +8215,11 @@ async function tellCoachDeclined(me: Pick<KIFFIdentity, "tenantID" | "subject">,
 
 function saidNoAlready(event: HTTPEvent): HTTPError {
   return new HTTPError(409, "the person said no to this card: it can't be approved any more", { code: "said_no", words: wordsIn(langOf(event)).approval_said_no });
+}
+
+/** A yes to a request that Coach changed since: another device may draw the older card still. */
+function changedAlready(event: HTTPEvent): HTTPError {
+  return new HTTPError(409, "Coach changed this request: the newer card takes the yes", { code: "card_replaced", words: wordsIn(langOf(event)).approval_changed });
 }
 
 /** A card that waits for no answer any more, said so to the person: an app that draws no words of its own shows these. */
@@ -8926,6 +9024,7 @@ async function approvalAskRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, co
   // and Approve refuses it with the tafs listed (handsOffRefused).
   const handsOff = approval?.hands_off?.length ? handsOffIds(approval.hands_off, await handOffTafs(event, me, deps).catch(() => [])) ?? approval.hands_off : undefined;
   if (approval && await saidNo(me, taf, component, approval, deps)) throw saidNoAlready(event);
+  if (approval?.changed && await changedSince(event, me, approval.changed.card, approval.changed.since, deps)) throw changedAlready(event);
   if (approval) ask.card = { ...(approval.draft ? { draft: approval.draft } : {}), ...(approval.grant ? { grant: approval.grant } : {}), ...(handsOff?.length ? { hands_off: handsOff } : {}), ...(approval.works ? { works: approval.works } : {}), ...(approval.first_run_undrawn ? { first_run_undrawn: true } : {}) };
   const coded = await decideCoded(ask, withRules({ ...ctx, session: card.session, ...(approval?.whole ? { whole: true as const } : {}) }, me, card.session, deps)).catch((err) => {
     console.log(approvalAskLine(component, kind, ask, { outcome: "error", code: errorCode(err) }));
@@ -9270,14 +9369,16 @@ async function chatsToAnswer(me: KIFFIdentity, taf: Taf, session: string, deps: 
  * The card a person's chat showed with this id (and type, when given): the latest, in the
  * chat named, else in the chats the thread shows. Only their own chats are read.
  */
-async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; works?: CardTime; first_run_undrawn?: true; whole?: true; stop?: AppEventStop; starts?: string; answered?: true; declined?: true } | undefined> {
+async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | undefined, session: string, deps: Deps): Promise<{ session: string; run: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; works?: CardTime; first_run_undrawn?: true; whole?: true; stop?: AppEventStop; starts?: string; answered?: true; declined?: true; changed?: { card: AskedFor; since: AskedFor[] } } | undefined> {
   if (!id) return undefined;
   const picked = await chatsToAnswer(me, taf, session, deps);
   let found: { session: string; run: string; time: string; seq: number; type?: string; agrees?: string; draft?: string; grant?: string; hands_off?: string[]; works?: CardTime; first_run_undrawn?: true; whole?: true; stop?: AppEventStop; starts?: string } | undefined;
   // Each card's answer as kiff/agents recorded it (an answered event, by run and id), so a card already answered reads so.
   const answeredAt = new Map<string, { seq: number; no: boolean }>();
+  const chats = new Map<string, SessionEvent[]>();
   for (const s of picked) {
     const read = await deps.agents.session(me.tenantID, s.id, ownerKey(me)).catch(() => undefined);
+    chats.set(s.id, read?.events ?? []);
     for (const e of read?.events ?? []) {
       if (e.kind === "answered" && (e.body as { id?: unknown } | undefined)?.id === id) {
         if (e.seq > (answeredAt.get(e.run)?.seq ?? -1)) answeredAt.set(e.run, { seq: e.seq, no: (e.body as { answer?: unknown }).answer === "declined" });
@@ -9299,9 +9400,12 @@ async function shownCard(me: KIFFIdentity, taf: Taf, id: string, type: string | 
   // Answered after it was shown, in its run's order (seq; a run lives in one chat): a card shown again after an answer waits again.
   const last = found ? answeredAt.get(found.run) : undefined;
   const answered = found && last !== undefined && last.seq > found.seq;
+  const asks = found?.type === "approval" && found.draft ? asksOf(chats.get(found.session) ?? []) : [];
+  const card = asks.find((a) => a.run === found?.run && a.seq === found.seq), since = card ? askedSince(card, asks) : [];
   return found && { session: found.session, run: found.run, seq: found.seq, ...(found.type ? { type: found.type } : {}), ...(found.agrees ? { agrees: found.agrees } : {}),
     ...(found.draft ? { draft: found.draft } : {}), ...(found.grant ? { grant: found.grant } : {}), ...(found.hands_off?.length ? { hands_off: found.hands_off } : {}), ...(found.works ? { works: found.works } : {}), ...(found.whole ? { whole: true as const } : {}), ...(found.first_run_undrawn ? { first_run_undrawn: found.first_run_undrawn } : {}), ...(found.stop ? { stop: found.stop } : {}), ...(found.starts ? { starts: found.starts } : {}),
-    ...(answered ? { answered: true as const, ...(last.no ? { declined: true as const } : {}) } : {}) };
+    ...(answered ? { answered: true as const, ...(last.no ? { declined: true as const } : {}) } : {}),
+    ...(card && since.length ? { changed: { card, since } } : {}) };
 }
 
 /**
@@ -10427,8 +10531,7 @@ async function yesInForce(event: HTTPEvent, taf: Taf, version: AgentVersion, dra
   if (!d.cardIDs?.length || version.live || (version.cards?.length && draft === versionDraft(taf, version))) return;
   const w = wordsIn(langOf(event));
   const cards = await readMandates(bearer(event), deps.fetch, deps.kiffBase).catch((err: unknown) => { throw cardsUnread(w, taf, version.n, err); });
-  const signed = d.replacedBy ?? draft;
-  if (d.cardIDs.every((id) => cards.some((c) => c.id === id && c.active !== false && c.draft_id === signed))) return;
+  if (d.cardIDs.every((id) => cards.some((c) => c.id === id && c.active !== false && c.draft_id === draft))) return;
   throw new HTTPError(409, `the Card that version ${version.n}'s yes put in force changed or ended since: improve the taf again`,
     { code: "card_replaced", words: w.version_card_draft_gone(version.n) });
 }
@@ -12641,7 +12744,7 @@ async function draftReady(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: numbe
   if (heading !== "own") {
     // Made again once KIFF has the name, for KIFF heads a draft as it's made. One that still names another isn't drawn. Nor is
     // one that names none, for a computer: its phone draws the card alone, where the phone's own page of the taf names it.
-    if (!again && await tellName(bearer(event), me, taf, deps)) return draftAgain(event, me, taf, n, draft.replacedBy ?? draftID, deps);
+    if (!again && await tellName(bearer(event), me, taf, deps)) return draftAgain(event, me, taf, n, draftID, deps);
     if (heading === "another") throw namesAnother(event, taf, n);
     if (!approves(me)) throw namesNone(event, taf, n);
   }
@@ -12649,7 +12752,7 @@ async function draftReady(event: HTTPEvent, me: KIFFIdentity, taf: Taf, n: numbe
   // Whose idea each rule was comes from what's kept with the version, never from who asks. So a computer that can't approve
   // has it finished too, and shows the card its phone will.
   const { by: _by, ...given } = taf.agreedBy![String(n)]!;
-  const { draft: done } = await draftFinished(draft, draft.replacedBy ?? draftID, given, checkContext(event, me, deps));
+  const { draft: done } = await draftFinished(draft, draftID, given, checkContext(event, me, deps));
   if (!done.made?.missing.length) return draftID;
   console.log(JSON.stringify({ event: "version_card_unfinished", taf: taf.id, n, why: "still_unfinished", suggested: done.made.missing.includes("suggested"), deliver_to: done.made.missing.includes("deliver_to") }));
   throw new HTTPError(409, `KIFF can't take a yes on version ${n}'s Card yet: it still lacks ${done.made.missing.join(", ")}`,
@@ -12752,7 +12855,7 @@ async function readyForItsYes(event: HTTPEvent, me: KIFFIdentity, taf: Taf, vers
   await checkedForSwitch(event, me, taf, version, id, deps);
   const why = await whyNotTogether(event, me, taf, n, id, draft, deps);
   if (why) console.log(JSON.stringify({ event: "version_not_together", taf: taf.id, n, code: why }));
-  return { together: !why, draft: draft.replacedBy ?? id, ...(draft.version ? { version: draft.version } : {}) };
+  return { together: !why, draft: id, ...(draft.version ? { version: draft.version } : {}) };
 }
 
 /** Why one signature can't take a version and this draft together, or undefined when it can: then the Card's yes comes after. */
@@ -12861,7 +12964,7 @@ async function draftSignedWith(own: { signature: string; method: string; uri: st
   for (const asked of ids) {
     const read = await draftInfo(bearer(event), asked, deps.fetch, deps.kiffBase, (deps.now ?? (() => new Date()))());
     if (read?.status !== "draft" || !read.version || read.agent !== taf.kiffAgent) continue;
-    const at = { id: read.replacedBy ?? asked, version: read.version };
+    const at = { id: asked, version: read.version };
     try {
       checkTogether(own, confirm, at, me.tenantID);
       return { ...at, read };
@@ -12925,7 +13028,7 @@ async function draftFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, version: A
   const kept = again ? undefined : taf.wayBack;
   if (kept && kept.n === version.n && kept.of === of) {
     const d = await draftInfo(token, kept.draft, deps.fetch, deps.kiffBase, now);
-    if (d?.status === "draft" && d.agent === taf.kiffAgent) return draftReady(event, me, taf, version.n, d.replacedBy ?? kept.draft, deps, d);
+    if (d?.status === "draft" && d.agent === taf.kiffAgent) return draftReady(event, me, taf, version.n, kept.draft, deps, d);
   }
   return wayBackDraft(event, me, taf, version.n, version.cards, `${taf.name}, version ${version.n}`, of, deps);
 }

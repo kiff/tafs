@@ -334,6 +334,7 @@ export const de: Words = {
   approval_answer_approved_by_colleague: "Von jemandem aus dem Team genehmigt",
   approval_answer_declined: "Abgelehnt",
   approval_no_not_kept: "Dein Nein ist noch nicht gespeichert, dies könnte also noch genehmigt werden. Versuche es gleich noch einmal.",
+  approval_changed: "Coach hat diese Anfrage geändert: siehe unten",
   approval_said_no: "Du hast hierzu Nein gesagt, es kann also nicht mehr genehmigt werden. Bitte Coach um eine neue Karte.",
   approval_not_waiting: "Hier wird keine Antwort mehr erwartet. Lies den Chat noch einmal, um den Stand zu sehen.",
   version_decline_in_use: "Diese Version ist schon in Gebrauch, daher kann sie nicht abgelehnt werden. Um sie zu stoppen, pausiere den taf oder geh zu einer früheren Version zurück.",

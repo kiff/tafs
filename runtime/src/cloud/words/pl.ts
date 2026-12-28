@@ -334,6 +334,7 @@ export const pl: Words = {
   approval_answer_approved_by_colleague: "Zatwierdzone przez inną osobę z zespołu",
   approval_answer_declined: "Odrzucone",
   approval_no_not_kept: "Twoja odmowa nie jest jeszcze zapisana, więc nadal można to zatwierdzić. Spróbuj ponownie za chwilę.",
+  approval_changed: "Coach zmienił tę prośbę: zobacz poniżej",
   approval_said_no: "Ta prośba została przez Ciebie odrzucona, więc nie można jej już zatwierdzić. Poproś Coacha o nową.",
   approval_not_waiting: "Ta prośba nie czeka już na odpowiedź. Przeczytaj czat ponownie, aby zobaczyć, jak to wygląda.",
   version_decline_in_use: "Ta wersja jest już używana, więc nie można jej odrzucić. Aby ją zatrzymać, wstrzymaj taf lub wróć do wcześniejszej wersji.",

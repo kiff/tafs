@@ -134,6 +134,7 @@ export const ar: Partial<Words> = {
   approval_answer_approved_by_colleague: "تمت الموافقة من زميل",
   approval_answer_declined: "مرفوض",
   approval_no_not_kept: "لم يُحفظ رفضك بعد، لذا قد تتم الموافقة على هذا. حاول مرة أخرى بعد قليل.",
+  approval_changed: "غيّر Coach هذا الطلب: انظر أدناه",
   approval_said_no: "لقد رفضت هذا، لذا لم يعد من الممكن الموافقة عليه. اطلب واحدًا جديدًا من Coach.",
   approval_not_waiting: "لم يعد هذا ينتظر إجابة. اقرأ الدردشة مرة أخرى لمعرفة الوضع.",
   version_decline_in_use: "هذا الإصدار قيد الاستخدام بالفعل، لذا لا يمكن رفضه. لإيقافه، أوقف taf مؤقتًا أو ارجع إلى إصدار سابق.",

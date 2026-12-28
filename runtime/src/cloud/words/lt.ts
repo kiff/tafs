@@ -327,6 +327,7 @@ export const lt: Words = {
   approval_answer_approved_by_colleague: "Patvirtino kitas komandos narys",
   approval_answer_declined: "Atmesta",
   approval_no_not_kept: "Jūsų atsisakymas dar neišsaugotas, todėl tai vis dar gali būti patvirtinta. Bandykite dar kartą po akimirkos.",
+  approval_changed: "Coach pakeitė šią užklausą: žr. žemiau",
   approval_said_no: "Jūs to atsisakėte, todėl to patvirtinti nebegalima. Paprašykite Coach naujo.",
   approval_not_waiting: "Čia atsakymo nebelaukiama. Perskaitykite pokalbį dar kartą, kad pamatytumėte, kaip yra.",
   version_decline_in_use: "Ši versija jau naudojama, todėl jos atmesti negalima. Norėdami ją sustabdyti, pristabdykite taf arba grįžkite prie ankstesnės versijos.",

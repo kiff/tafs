@@ -334,6 +334,7 @@ export const it: Words = {
   approval_answer_approved_by_colleague: "Approvato da un'altra persona del team",
   approval_answer_declined: "Rifiutato",
   approval_no_not_kept: "Il tuo no non è ancora stato salvato, quindi questo potrebbe ancora essere approvato. Riprova tra un attimo.",
+  approval_changed: "Coach ha modificato questa richiesta: vedi qui sotto",
   approval_said_no: "Hai detto di no a questa richiesta, quindi non può più essere approvata. Chiedine una nuova a Coach.",
   approval_not_waiting: "Qui non si attende più una risposta. Rileggi la chat per vedere a che punto è.",
   version_decline_in_use: "Questa versione è già in uso, quindi non può essere rifiutata. Per fermarla, metti in pausa il taf o torna a una versione precedente.",

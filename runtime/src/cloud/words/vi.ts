@@ -327,6 +327,7 @@ export const vi: Words = {
   approval_answer_approved_by_colleague: "Đồng nghiệp đã phê duyệt",
   approval_answer_declined: "Đã từ chối",
   approval_no_not_kept: "Lời từ chối của bạn chưa được lưu, nên mục này vẫn có thể được phê duyệt. Hãy thử lại sau giây lát.",
+  approval_changed: "Coach đã sửa yêu cầu này: xem bên dưới",
   approval_said_no: "Bạn đã từ chối mục này, nên không thể phê duyệt nữa. Hãy yêu cầu Coach tạo mục mới.",
   approval_not_waiting: "Mục này không còn chờ câu trả lời. Hãy đọc lại cuộc trò chuyện để xem tình trạng.",
   version_decline_in_use: "Phiên bản này đang được dùng, nên không thể từ chối. Để dừng nó, hãy tạm dừng taf hoặc quay lại một phiên bản trước.",

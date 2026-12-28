@@ -752,7 +752,7 @@ things (`runtime/src/cloud/approval.ts`):
 - **read_again**: the card is out of date (its terms or its draft changed since it was shown)
   or KIFF's words for the connection aren't on the phone yet. Nothing is told to Coach; the
   card shows the note, and the app reads the connections and the draft again. The person reads one sentence, and the log's
-  `approval_ask` line says which cause it was: `draft_version`, `draft_replaced`, `draft_has_apps`, `connection_digest`,
+  `approval_ask` line says which cause it was: `draft_version`, `draft_has_apps`, `connection_digest`,
   `setup_digest`, `other_connection`, `other_draft`, `rules_unserved` (the newest rules were last served in other words, or never),
   `rules_newer_approval` or `rules_shown_after` (rules came after the tapped card), `check_signs`, `cards_unchecked`.
   What a chat's read served is kept once for each notice, its last words, so rules shown twice under one id stand.
@@ -875,6 +875,12 @@ Two such cards have no fault, so Coach is told not to draft them again:
 A reader who can't manage Cards finishes no draft, and Coach hears nothing from their read. A draft that couldn't be read
 says nothing of itself: its card is served as before, with no version, and Approve reads the draft again. The time a draft
 was first found unfinished, and why a card ended, are kept 24 hours.
+
+**A request that Coach changed ends** (`changedSince`). When a later card of the same chat asks for the same taf, by its agent, or by the
+same connection, the older card's draft is withdrawn at KIFF as the chat is read, and at a tap on the older card. So no card
+of it takes a yes, on any device. A tap on it is refused with `409`, `code: "card_replaced"`, and `words` that say that Coach changed
+the request. Two cards that Coach drew in one turn aren't a change of each other, and one that was approved before stays approved. A draft that
+can't be read ends nothing: the next read looks again.
 
 ## Connections
 

@@ -327,6 +327,7 @@ export const et: Words = {
   approval_answer_approved_by_colleague: "Kinnitas kolleeg",
   approval_answer_declined: "Keeldutud",
   approval_no_not_kept: "Sinu keeldumine pole veel salvestatud, seega saab selle endiselt heaks kiita. Proovi hetke pärast uuesti.",
+  approval_changed: "Coach muutis seda päringut: vaata allpool",
   approval_said_no: "Sa keeldusid sellest, seega ei saa seda enam heaks kiita. Palu Coachilt uus.",
   approval_not_waiting: "See ei oota enam vastust. Loe vestlust uuesti, et näha, mis seis on.",
   version_decline_in_use: "See versioon on juba kasutusel, seega ei saa seda tagasi lükata. Selle peatamiseks peata taf või mine tagasi varasema versiooni juurde.",

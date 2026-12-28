@@ -327,6 +327,7 @@ export const id: Words = {
   approval_answer_approved_by_colleague: "Disetujui oleh rekan kerja",
   approval_answer_declined: "Ditolak",
   approval_no_not_kept: "Penolakan Anda belum tersimpan, jadi ini masih bisa disetujui. Coba lagi sebentar lagi.",
+  approval_changed: "Coach mengubah permintaan ini: lihat di bawah",
   approval_said_no: "Anda menolak ini, jadi tidak bisa disetujui lagi. Minta yang baru kepada Coach.",
   approval_not_waiting: "Ini tidak lagi menunggu jawaban. Baca obrolan lagi untuk melihat keadaannya.",
   version_decline_in_use: "Versi ini sudah dipakai, jadi tidak bisa ditolak. Untuk menghentikannya, jeda taf atau kembali ke versi sebelumnya.",

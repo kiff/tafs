@@ -2601,8 +2601,6 @@ async function jobChecks(ask: ApprovalAsk, draft: JobDraft, grants: ApprovalGran
   const again = (note: string, code: string): Unsigned => ({ outcome: "read_again", note, code });
   const past = draftPast(draft.status, W);
   if (past) return past;
-  // Replaced by a newer draft: KIFF takes no yes under this id, and the newer one has its own card.
-  if (draft.replacedBy) return again(W.outOfDate, "draft_replaced");
   const { connects, worded } = draft.job;
   if (!connects.length || !worded || !draft.cards) return again(W.cardsUnread, "connects_unread");
   if (!draft.version || draft.version !== ask.shown_draft) return again(W.outOfDate, "draft_version");
@@ -2698,7 +2696,7 @@ export async function connectApproved(draftID: string, draft: DraftRead, connect
   const W = approvalWords(ctx.lang);
   // Connections nobody can read aren't known to be all in, whatever planque connects.
   if (!connects.length) return { state: "connecting", note: W.cardsUnread, open: [] };
-  const got = await connectJob(ctx.fetch, ctx.planqueBase, ctx.tenant, draft.replacedBy ?? draftID, ctx.token, timeoutMs);
+  const got = await connectJob(ctx.fetch, ctx.planqueBase, ctx.tenant, draftID, ctx.token, timeoutMs);
   const holds = (c: JobConnect) => grants.some((g) => g.id === c.grant && g.status === "connected");
   const statusOf = (c: JobConnect) => {
     if (got.outcome === "again") return "failed";
@@ -3129,10 +3127,8 @@ export async function keepHandsOff(ask: Pick<ApprovalAsk, "draft" | "card">, ctx
   const asDrawn = ask.card.first_run_undrawn ? already(FIRST_RUN_UNAPPROVED, "first_run_undrawn") : decision;
   let kept = (await ctx.store.get(key)) as { hands_off?: unknown } | undefined;
   // Approved with nothing kept: its yes came from a device that never passed here, as a computer that asks the phone at once.
-  // What this card had drawn while the draft waited (Drawn) is what was approved. A draft that another replaced was never
-  // itself signed, so nothing its card said was.
-  if (!signs && !kept && shown?.draft === ask.draft && drew && (!time || drawn)
-    && !(await draftInfo(ctx.token, ask.draft, ctx.fetch, ctx.kiffBase ?? KIFF_API, ctx.now))?.replacedBy) {
+  // What this card had drawn while the draft waited (Drawn) is what was approved.
+  if (!signs && !kept && shown?.draft === ask.draft && drew && (!time || drawn)) {
     if (await ctx.store.putAt(key, { hands_off: named, ...drawn, at: ctx.now.toISOString() }, until, 0)) return asDrawn;
     kept = (await ctx.store.get(key)) as { hands_off?: unknown } | undefined;
   }

@@ -327,6 +327,7 @@ export const sl: Words = {
   approval_answer_approved_by_colleague: "Odobril je nekdo drug iz ekipe",
   approval_answer_declined: "Zavrnjeno",
   approval_no_not_kept: "Vaša zavrnitev še ni shranjena, zato je to še mogoče odobriti. Poskusite znova čez trenutek.",
+  approval_changed: "Coach je spremenil to zahtevo: glejte spodaj",
   approval_said_no: "To ste zavrnili, zato tega ni več mogoče odobriti. Prosite Coacha za novo.",
   approval_not_waiting: "To ne čaka več na odgovor. Znova preberite klepet, da vidite, kako je.",
   version_decline_in_use: "Ta različica se že uporablja, zato je ni mogoče zavrniti. Če jo želite ustaviti, zaustavite taf ali se vrnite na prejšnjo različico.",
