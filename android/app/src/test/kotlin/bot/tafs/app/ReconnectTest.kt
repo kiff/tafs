@@ -101,7 +101,7 @@ class ReconnectTest {
   }
 
   // planque's grants, as the phone reads them: each connection by its id, with its state.
-  private fun grants(vararg g: Pair<String, String>) = """{"grants":[${g.joinToString(",") { (id, status) -> """{"id":"$id","status":"$status","entry":"outlook@1","vendor":"Outlook"}""" }}]}"""
+  private fun grants(vararg g: Pair<String, String>, entry: String = "outlook@1") = """{"grants":[${g.joinToString(",") { (id, status) -> """{"id":"$id","status":"$status","entry":"$entry","vendor":"Outlook"}""" }}]}"""
   private val planqueGrants = "GET /v1/accounts/t_01/grants"
 
   @Test fun signInAgainStartsTheVeryConnectionTheBriefNames() = runTest {
@@ -174,6 +174,16 @@ class ReconnectTest {
     runCurrent()
     assertNull("a read that failed starts nothing", m.state.value.listApproval)
     assertEquals("and the connections open, where the read's failure is said", "outlook@1", m.connectionsToOpen.value)
+  }
+
+  // A connection named for another app than the brief's: nothing starts, and the brief's app's connections open.
+  @Test fun aConnectionOfAnotherAppStartsNothingAndOpensTheBriefsApp() = runTest {
+    val m = model(backgroundScope)
+    transport.answer(planqueGrants, 200, grants("g_out" to "needs_reconnect", entry = "gmail@1"))
+    m.signInAgainOnConnectApps("outlook@1", "taf_1", "g_out")
+    runCurrent()
+    assertNull("another app's connection never starts from Outlook's line", m.state.value.listApproval)
+    assertEquals("outlook@1", m.connectionsToOpen.value)
   }
 
   // Signed in again elsewhere, with Home not read again yet: planque says that connection works, so nothing starts, never a new

@@ -9380,7 +9380,7 @@ class AppModel(
    * [SIGN_IN_AGAIN_WAIT_MS], and it starts only while planque says that very connection needs signing in again. No tap ends on
    * nothing:
    *  - planque says it's signed in again already: that app's connections open, and its row says so (`coach.nothing_to_approve`);
-   *  - no connection named, planque doesn't list it, or its read failed or was slow: that app's connections open on Connect apps
+   *  - no connection named, planque doesn't list it as that app's, or its read failed or was slow: that app's connections open on Connect apps
    *    ([connectionsToOpen]), the signed-out ones first, each with its own Sign in again, and the sheet says why when it can't
    *    list them;
    *  - no app named at all, or the sample: Connect apps opens as it is, each app's row opening its own connections.
@@ -9402,7 +9402,9 @@ class AppModel(
     connectAppsSignInJob = scope.launch {
       val read = withTimeoutOrNull(SIGN_IN_AGAIN_WAIT_MS) { refreshConnections(); true } == true
       if (generation != accountGeneration) return@launch
-      val connection = _state.value.grants.firstOrNull { it.id == named }?.takeIf { read && _state.value.connectionsError == null }
+      // Held to the app the brief names too: a connection of another app opens this app's connections, and starts nothing.
+      val entries = _state.value.connectApps?.apps?.firstOrNull { wanted in it.entries }?.entries ?: setOf(wanted)
+      val connection = _state.value.grants.firstOrNull { it.id == named }?.takeIf { read && _state.value.connectionsError == null && it.entry in entries }
       if (connection?.status == "needs_reconnect") {
         // A provider's connection isn't signed in again in place: its row on the app's sheet says how (startReconnect's note).
         if (connection.signsInThroughProvider) _connectionsToOpen.value = wanted

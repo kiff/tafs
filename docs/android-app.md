@@ -1795,7 +1795,7 @@ nothing. planque's grants are read afresh for the tap, never a list kept from ea
 (`needs_reconnect`), so Sign in again never starts a new connection or another taf's. **No tap ends on nothing:**
 - planque says it's signed in again already: that app's connections open, and its row says so
   (`coach.nothing_to_approve`, "Stripe is already connected. There's nothing new to approve, so nothing was approved.");
-- no connection named, planque doesn't list it, or its read failed or was slow: that app's connections open
+- no connection named, planque doesn't list it as that app's, or its read failed or was slow: that app's connections open
   (`AppModel.connectionsToOpen`, as soon as Connect apps lists the app), the signed-out ones first, each with its own
   **Sign in again**, and the sheet says why when it can't list them;
 - no app named at all, or the sample: Connect apps opens as it is.
