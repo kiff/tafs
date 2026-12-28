@@ -10,7 +10,8 @@
 
 # tafs_lambda_boundary REGION ACCOUNT READS: the function's role (tafs-cloud-lambda). Its
 # own policy (tafs-cloud-access), and the logs of AWS's AWSLambdaBasicExecutionRole,
-# which infra/aws.sh attaches: the names table's items; kiff/agents' API, by its
+# which infra/aws.sh attaches: the names table's items; a row put in the record of uses
+# from Brazil, and nothing else there; kiff/agents' API, by its
 # function URL alone; the function invoking itself (a person's data download);
 # kiff/agents' key and alert secrets, made, set, described and deleted (never read);
 # and reading exactly the secrets its live policy reads today, and those named to
@@ -28,6 +29,8 @@ tafs_lambda_boundary() {
    "arn:aws:logs:$region:$account:log-group:/aws/lambda/tafs-cloud-stream","arn:aws:logs:$region:$account:log-group:/aws/lambda/tafs-cloud-stream:*"]},
  {"Sid":"NamesTable","Effect":"Allow","Action":["dynamodb:GetItem","dynamodb:PutItem","dynamodb:UpdateItem","dynamodb:DeleteItem","dynamodb:Scan"],
   "Resource":"arn:aws:dynamodb:$region:$account:table/tafs-cloud-names"},
+ {"Sid":"ARowOfTheRecord","Effect":"Allow","Action":"dynamodb:PutItem","Resource":"arn:aws:dynamodb:$region:$account:table/tafs-access-records",
+  "Condition":{"StringEqualsIfExists":{"dynamodb:ReturnValues":"NONE"}}},
  {"Sid":"AgentsByItsUrl","Effect":"Allow","Action":"lambda:InvokeFunctionUrl","Resource":"arn:aws:lambda:$region:$account:function:agents",
   "Condition":{"StringEquals":{"lambda:FunctionUrlAuthType":"AWS_IAM"}}},
  {"Sid":"AgentsThroughItsUrl","Effect":"Allow","Action":"lambda:InvokeFunction","Resource":"arn:aws:lambda:$region:$account:function:agents",
@@ -124,6 +127,7 @@ infra_role_policy() {
  {"Sid":"TheNamesTable","Effect":"Allow","Action":["dynamodb:DescribeTable","dynamodb:CreateTable","dynamodb:TagResource","dynamodb:UpdateTimeToLive",
    "dynamodb:DescribeTimeToLive","dynamodb:UpdateContinuousBackups","dynamodb:DescribeContinuousBackups"],
   "Resource":"arn:aws:dynamodb:$region:$account:table/tafs-cloud-names"},
+ {"Sid":"TheRecordsTableIsThere","Effect":"Allow","Action":"dynamodb:DescribeTable","Resource":"arn:aws:dynamodb:$region:$account:table/tafs-access-records"},
  {"Sid":"DescribeTheSecretsItGrants","Effect":"Allow","Action":"secretsmanager:DescribeSecret","Resource":$describes},
  {"Sid":"ThePushKeyPlaceholder","Effect":"Allow","Action":["secretsmanager:CreateSecret","secretsmanager:TagResource","secretsmanager:ReplicateSecretToRegions"],
   "Resource":"$secret:tafs/apns-key-*"},
