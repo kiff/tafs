@@ -20975,7 +20975,8 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
     const hours = made && hoursLine(made, version, saidLang(want.owner_lang) ?? made.ownerLang ?? "en", deps.now?.() ?? new Date(), await hoursNow(me, made, live, deps));
     return { version, ...(hours ? { hours } : {}) };
   } catch (err) {
-    if (err instanceof HTTPError && err.status >= 400 && err.status < 500) return { failed: err.message };
+    // As a new taf's: the refusal is Coach's to mend, and its person never reads a server's words (oneHandOver).
+    if (err instanceof HTTPError && err.status >= 400 && err.status < 500) return sentBack(r.id, err.status === 400 ? "field" : "refused", err.message);
     throw err;
   }
 }

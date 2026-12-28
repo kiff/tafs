@@ -11746,7 +11746,8 @@ describe("Coach's result, handed over by tafs cloud", () => {
       expect(to.held().knobs![String(to.made()[0]!.n)]!.wakes).toEqual([{ kind: "schedule", form: "once", date: "2026-12-14T09:00" }]);
       const gone = await said({ once: "2026-01-14T09:00" });
       await gone.note();
-      expect(gone.answer()!.answer).toEqual({ failed: expect.stringContaining("2026-01-14T09:00 in Europe/Paris has passed") });
+      // Said to Coach to mend, so its person reads no server's words (oneHandOver).
+      expect(gone.answer()!.answer).toEqual({ failed: expect.stringMatching(/^Fix this and show the result again: .*2026-01-14T09:00 in Europe\/Paris has passed/) });
       expect(gone.made()).toEqual([]);
     });
 
