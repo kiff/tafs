@@ -1,0 +1,1 @@
+- **A taf keeps the language you made it in** (tafs cloud, no app update): what it writes to you by itself, such as an evening's list, stays in that language whatever your other devices are set to. Ask Coach when you want another ([docs/languages.md](../docs/languages.md)).

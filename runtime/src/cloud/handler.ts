@@ -601,13 +601,12 @@ export interface Taf {
    */
   writesForFrom?: "account";
   /**
-   * Its owner's language (docs/languages.md): the one Coach answered them in, else the account's as kept when it was built
-   * or upgraded. English too: its instructions leave English out, so this is where it's known (setUpLang).
+   * Its owner's language (docs/languages.md), settled when it's made: the one its chat was told in, else Coach's word for it,
+   * else the account's. No Upgrade and no other device changes it; a new version may, as anything else of the taf.
    */
   ownerLang?: Lang;
   /**
-   * "owner": its language is the one its owner wrote to Coach in, not the account's (the result's owner_lang), so an
-   * Upgrade leaves it as it is. Absent: it's the account's, and an Upgrade takes the account's as kept then.
+   * "owner": it was settled as above. Absent on a taf from before that, whose language may be the one an Upgrade gave it.
    */
   ownerLangFrom?: "owner";
   /** What it does in one word, for its dial's face ("Refund"), as Coach's result said it. */
@@ -2828,10 +2827,8 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
   // What's for its owner goes in the language Coach answered them in (the result's owner_lang), else the account's as
   // kept: a Spanish chat on an English phone made an English taf (docs/languages.md). It's the taf's alone: a model's
   // word never changes the account's setting.
-  const accountLanguage = await languageKept(me.tenantID, deps);
-  const ownerLang = saidLang(body.owner_lang) ?? accountLanguage;
-  const ownerLangFrom = ownerLang !== accountLanguage ? "owner" as const : undefined;
-  if (ownerLang !== "en") job = { ...job, ownerLang };
+  const ownerLang = saidLang(body.owner_lang) ?? await languageKept(me.tenantID, deps);
+  job = { ...job, ownerLang };
   // Its approved tools: the setup's connection, approved before the taf was made, kept by its agent until now.
   const approvedTools = await approvedForLater(me.tenantID, agentID, deps);
   const skills = tafSkills(factsOf(approvedTools));
@@ -2843,7 +2840,7 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     id: tafID, name, job: job.id, kiffAgent: agentID, nameClaim, created: (deps.now?.() ?? new Date()).toISOString(),
     budgetCents: def.max_cost_micro_usd / 10_000, ...(notesText ? { ownerNotes: notesText } : {}), ...(ownWords ? { ownWords } : {}), definition: digest(def), color,
     ...(waits ? { waits: true } : {}), ...(unscheduled ? { unscheduled: true } : {}), ...(timed ? { timed: true } : {}), ...(summary ? { summary } : {}), ...(work ? { work } : {}), ...(disclose?.length ? { disclose } : {}),
-    ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ownerLang, ...(ownerLangFrom ? { ownerLangFrom } : {}), ...(workCheck ? { check: workCheck } : {}),
+    ...(writesFor ? { writesFor } : {}), ...(writesForFrom ? { writesForFrom } : {}), ownerLang, ownerLangFrom: "owner", ...(workCheck ? { check: workCheck } : {}),
     ...(asked ? { checkDropped: { at: (deps.now?.() ?? new Date()).toISOString(), why: "its person is asked for each call of it", check: asked, asks: true as const } } : {}),
     ...(tools.length ? { tools } : {}), ...(approvedTools.length ? { approvedTools } : {}), ...(recipe ? { recipe } : {}), ...(browse ? { browse } : {}),
     ...(handsOff.length ? { actionResults: handsOff } : {}), zone: timezone,
@@ -10085,6 +10082,15 @@ function saidLang(v: unknown): Lang | undefined {
 }
 
 /**
+ * The language a new taf is set up in: the one its person's own words told in that chat, and Coach's word for it where they
+ * told none, or where Coach's is that language as a country or a script writes it.
+ */
+async function toldIn(tenant: string, session: string, said: string | undefined, deps: Deps): Promise<string | undefined> {
+  const kept = (await deps.coach?.get(chatLangKey(tenant, session)).catch(() => undefined) as { lang?: unknown } | undefined)?.lang;
+  return typeof said === "string" && toldCodeOf(said) === kept ? said : saidLang(kept) ?? said;
+}
+
+/**
  * The language a taf was set up in, where it's known: undefined when it isn't. Until 25 Dec English was left off the
  * record; one with no language that says it's its owner's own (ownerLangFrom) can only be English.
  */
@@ -11318,9 +11324,10 @@ async function makeVersion(body: Record<string, unknown>, me: KIFFIdentity, taf:
   let def: AgentDefinition;
   try {
     // An improvement's sender name is this version's: the live taf takes it once it's installed (keepNotes).
-    // A new version speaks the account's language as kept now, or its owner's own where that's the taf's (ownerLangFrom), as
-    // the Upgrade leaves it; the live taf takes it once it's installed (keepNotes).
-    def = definition(taf.id, { ...jobOf({ ...built, ownerLang: saidLang(body.owner_lang) ?? (taf.ownerLangFrom === "owner" ? setUpLang(taf) : undefined) ?? await languageKept(me.tenantID, deps) }), ...(writesFor ? { writesFor } : {}) }, { budgetCents: taf.budgetCents, ownerNotes: notes === undefined ? taf.ownerNotes : notes || undefined, actionResults, ownWords: ownWords?.text, skills: tafSkills(factsOf(taf.approvedTools)) });
+    // A new version speaks the taf's own language, or the one it was changed to; the live taf takes it once it's installed
+    // (keepNotes).
+    const changedTo = saidLang(body.owner_lang);
+    def = definition(taf.id, { ...jobOf({ ...built, ownerLang: changedTo ?? setUpLang(taf) ?? await languageKept(me.tenantID, deps), ...(changedTo ? { ownerLangFrom: "owner" as const } : {}) }), ...(writesFor ? { writesFor } : {}) }, { budgetCents: taf.budgetCents, ownerNotes: notes === undefined ? taf.ownerNotes : notes || undefined, actionResults, ownWords: ownWords?.text, skills: tafSkills(factsOf(taf.approvedTools)) });
   } catch (err) {
     throw new HTTPError(409, `its definition can't be built: ${(err as Error).message}`);
   }
@@ -13426,11 +13433,11 @@ async function keepNotes(me: Pick<KIFFIdentity, "tenantID" | "subject">, id: str
     // What it does now is the live version's, when Coach said so for it: before its definition is built, which opens with it.
     const said = taf.summaries?.[String(n)];
     if (said) named.summary = said; else if (said === "") delete named.summary;
-    // Its owner's language is the live version's, as its instructions say it: they say nothing of English alone.
-    const ownerLang = typeof live.instructions === "string" ? ownerLanguageIn(live.instructions) ?? "en" : undefined;
-    if (ownerLang) named.ownerLang = ownerLang; else delete named.ownerLang;
-    // One that isn't the account's is its owner's own, as Coach heard it: an Upgrade leaves it be.
-    if ((ownerLang ?? "en") !== await languageKept(me.tenantID, deps)) named.ownerLangFrom = "owner"; else delete named.ownerLangFrom;
+    // Its owner's language is the live version's, as its instructions say it. One from before English was said in them says
+    // nothing, and is in English.
+    const spoken = typeof live.instructions === "string" ? ownerLanguageIn(live.instructions) : undefined;
+    if (spoken) Object.assign(named, { ownerLang: spoken, ownerLangFrom: "owner" });
+    else if (typeof live.instructions === "string") named.ownerLang = "en"; else delete named.ownerLang;
     // What it works from is the live version's, when an improvement set it ("add this to the setup").
     const sources = taf.sourcesBy?.[String(n)];
     if (sources && named.work) named.work = { ...named.work, ...(sources.length ? { sources } : { sources: undefined }) };
@@ -21148,7 +21155,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
     const reads = (taf.check as { tool?: unknown } | undefined)?.tool ?? lookOf(taf.look)?.tool;
     const first = typeof reads === "string" ? reads : "";
     const each = first ? await eachCallIn(me, r.session, first, typeof taf.agent === "string" ? taf.agent : "", deps) ?? "free" : "free";
-    const out = await oneStartOf(tenant, str(taf.draft).trim(), deps, () => makeTaf(resultBody(taf), me, deps, undefined, undefined, words, each, r.id, undefined, connect));
+    const out = await oneStartOf(tenant, str(taf.draft).trim(), deps, async () => makeTaf(resultBody({ ...taf, owner_lang: await toldIn(tenant, r.session, taf.owner_lang, deps) }), me, deps, undefined, undefined, words, each, r.id, undefined, connect));
     const id = (out.taf as { id: string }).id;
     // Its name was kept for a setup that had stopped partway: the taf says it now.
     if (taf.agent) await deps.coach?.remove(halfMadeKey(tenant, taf.agent)).catch(() => undefined);

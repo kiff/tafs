@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { ownerLanguageLine } from "../src/cloud/languages.js";
 import { isAccountItem } from "../src/cloud/account.js";
 import { TAF_SKILLS } from "../src/taf-skills.js";
 import { createHmac, createHash, generateKeyPairSync, sign } from "node:crypto";
@@ -5563,7 +5564,7 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     const def = w.agents.agents.get(`t_acme|${NEW}`)!;
     const others = Object.entries(disclosureLines({})).map(([lang, line]) => `${lang} "${line}"`).join(", ");
     expect(others.startsWith('es "Escrito por un agente de IA.", fr "Rédigé par un agent d\'IA.", de "Von einem KI-Agenten geschrieben.", pt "Escrito por um agente de IA.", it "Scritto da un agente di IA."')).toBe(true);
-    expect(def.instructions).toContain(`Your job: Invoices.\n\nYour disclosure line: "Written by an AI agent."\nIn other languages: ${others}\n\nWhat this job does: Reminds customers of overdue invoices.\n\nNever change an invoice or offer a discount.`);
+    expect(def.instructions).toContain(`Your job: Invoices.\n\nYour disclosure line: "Written by an AI agent."\nIn other languages: ${others}\n\n${ownerLanguageLine("en")}\n\nWhat this job does: Reminds customers of overdue invoices.\n\nNever change an invoice or offer a discount.`);
     expect(w.agents.schedules.get(`t_acme|${NEW}`)).toMatchObject({ cron: "0 9 * * 1-5", input: own.kickoff, enabled: true });
     expect(w.agents.calls).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `putAgent ${NEW}`, `createSchedule ${NEW} 0 9 * * 1-5 UTC`, `trigger ${NEW}`]);
     // Its job line is what Coach said it does, and its dial's face names it.
@@ -16167,11 +16168,11 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(w.agents.agents.get(`t_acme|${id}`)!.instructions).toContain("Your owner reads German (de): write what's for them in it");
     expect((await w.tafs.get("t_acme", id))!.ownerLang).toBe("de");
     expect(await upgradeDefinitions(deps, { dryRun: false }, skillStores).then((o) => o.find((x) => x.taf === id)?.outcome)).toBe("current");
-    // The account's language changed: the taf takes it at its next Upgrade, and its instructions say nothing of English.
+    // Another device opened Coach, in English: the taf stays in its own language, through each Upgrade.
     await coach.put("t_acme#lang", "en", new Date(w.now.getTime() + 86_400_000));
-    expect(await upgradeDefinitions(deps, { dryRun: false }, skillStores).then((o) => o.find((x) => x.taf === id)?.outcome)).toBe("written");
-    expect(w.agents.agents.get(`t_acme|${id}`)!.instructions).not.toContain("Your owner reads");
-    expect((await w.tafs.get("t_acme", id))!.ownerLang).toBe("en");
+    expect(await upgradeDefinitions(deps, { dryRun: false }, skillStores).then((o) => o.find((x) => x.taf === id)?.outcome)).toBe("current");
+    expect(w.agents.agents.get(`t_acme|${id}`)!.instructions).toContain("Your owner reads German (de)");
+    expect(await w.tafs.get("t_acme", id)).toMatchObject({ ownerLang: "de", ownerLangFrom: "owner" });
   });
 
   // b-tc-run-report-language: a Spanish chat on an English phone kept English as the account's language, so the
@@ -16205,8 +16206,17 @@ describe("the account's connections a Coach conversation starts with", () => {
     expect(other.statusCode, other.body).toBe(200);
     const otherID = JSON.parse(other.body).taf.id as string;
     expect((await w.tafs.get("t_acme", otherID))!.ownerLang).toBe("en");
-    // That one is the account's, so it still follows the account's language at the next Upgrade.
-    expect((await w.tafs.get("t_acme", otherID))!.ownerLangFrom).toBeUndefined();
+    // That one took the account's as it was then, and keeps it.
+    await coach.put("t_acme#lang", "fr", new Date(w.now.getTime() + 86_400_000));
+    await upgradeDefinitions(deps, { dryRun: false }, skillStores);
+    expect(await w.tafs.get("t_acme", otherID)).toMatchObject({ ownerLang: "en", ownerLangFrom: "owner" });
+    expect(w.agents.agents.get(`t_acme|${otherID}`)!.instructions).toContain("Your owner reads English (en)");
+    // One from before its language was settled keeps the one it has, and its instructions as they are.
+    const { ownerLangFrom: _from, ...older } = (await w.tafs.get("t_acme", otherID))!;
+    await w.tafs.put("t_acme", older);
+    await upgradeDefinitions(deps, { dryRun: false }, skillStores);
+    expect((await w.tafs.get("t_acme", otherID))!.ownerLang).toBe("en");
+    expect(w.agents.agents.get(`t_acme|${otherID}`)!.instructions).not.toContain("Your owner reads");
   });
 
   // 25 Dec: a taf set up in English, on an app in French, was told "Do it now" and answered in French. English was the
@@ -16243,7 +16253,7 @@ describe("the account's connections a Coach conversation starts with", () => {
     const v = await post(`/v1/tafs/${id}/versions`, { note: "Also counts the lines" });
     expect(v.statusCode, v.body).toBe(200);
     const n = JSON.parse(v.body).version as number;
-    expect((await w.agents.api.getVersion("t_acme", id, n)).definition.instructions).not.toContain("Your owner reads");
+    expect((await w.agents.api.getVersion("t_acme", id, n)).definition.instructions).toContain("Your owner reads English (en)");
     const live = `/v1/tafs/${id}/versions/${n}/live`;
     // kiff/agents puts no version live over a run that goes: the messages above are answered first.
     for (const r of w.agents.runs) Object.assign(r, { status: "COMPLETED" });
@@ -18262,7 +18272,8 @@ describe("KIFF's word that a person approved a draft", () => {
       const CARD_ALONE = { type: "approval", id: "ask", draft: "drf_s1", cron: "*/30 * * * *" };
       const RESULT = { type: "result", id: "made", tools: [WORK_TOOL], taf: { ...TAF, draft: "drf_s1", cron: "*/30 * * * *" } };
       const answer = (status: "connected" | "failed" | "changed") => ({ connect: "answered" as const, connections: [{ grant: "grt_0", app: "Outlook", status }] });
-      async function alone(status?: "connected" | "failed" | "changed", card: Record<string, unknown> = CARD_ALONE) {
+      async function alone(status?: "connected" | "failed" | "changed", card: Record<string, unknown> = CARD_ALONE, owner_lang?: string) {
+        const shown = owner_lang ? { ...RESULT, taf: { ...RESULT.taf, owner_lang } } : RESULT;
         const d = await drawn(card), place = "t_acme#approved-card#drf_s1#1", draft = d.w.agents.setupDrafts.get("drf_s1")!;
         if (status) {
           await d.deps.coach!.put(place, { ...await d.deps.coach!.get(place) as object, connects: true }, new Date(d.w.now.getTime() + 86_400_000));
@@ -18270,8 +18281,8 @@ describe("KIFF's word that a person approved a draft", () => {
         }
         /** Coach's result comes next, and its chat is read. */
         const result = async () => {
-          d.w.agents.show(d.run, RESULT);
-          Object.assign(d.run, { status: "PAUSED", requirements: [{ call_id: "s2", tool: "show", input: RESULT, operation: "", expires: "2026-11-05T12:00:00Z", kind: "card" }] });
+          d.w.agents.show(d.run, shown);
+          Object.assign(d.run, { status: "PAUSED", requirements: [{ call_id: "s2", tool: "show", input: shown, operation: "", expires: "2026-11-05T12:00:00Z", kind: "card" }] });
           await chat(d.w, d.deps);
         };
         const after = (minutes: number, over: Record<string, unknown> = {}) => d.yes({ confirmed_at: new Date(d.w.now.getTime() - minutes * 60_000).toISOString(), ...over });
@@ -18318,6 +18329,24 @@ describe("KIFF's word that a person approved a draft", () => {
         expect(rows).toContain("Coach's hand-over wasn't finished");
         expect(rows).not.toMatch(/Setup submitted|Fix this/);
         expect(taf()).toEqual([]);
+      });
+
+      // 28 Dec: a taf set up in English gave its evening's list in French, once a French computer had opened Coach.
+      it.each([
+        ["its chat's, whatever Coach and the account say", "en", "fr", "en"],
+        ["Coach's, where it's its chat's language as a country writes it", "pt", "pt-BR", "pt-BR"],
+        ["Coach's, where its chat told none", undefined, "es", "es"],
+        ["Coach's, where tafs hasn't its chat's", "tl", "es", "es"],
+        ["the account's, where neither said one", undefined, undefined, "fr"],
+      ])("is made in one language for good: %s", async (_what, told, said, want) => {
+        const { w, deps, run, yes, result, taf } = await alone("connected", CARD_ALONE, said);
+        const until = new Date(w.now.getTime() + 90 * 86_400_000);
+        await deps.coach!.put("t_acme#lang", "fr", until);
+        if (told) await deps.coach!.put(`t_acme#chat-lang#${run.session}`, { lang: told, at: w.now.toISOString() }, until);
+        await yes();
+        await result();
+        expect(taf()).toMatchObject([{ ownerLang: want, ownerLangFrom: "owner" }]);
+        expect(w.agents.agents.get(`t_acme|${taf()[0]!.id}`)!.instructions).toContain(`(${want}): write what's for them in it`);
       });
 
       it("makes it where the record names another place than its yes claimed the key into", async () => {
