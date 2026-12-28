@@ -158,6 +158,7 @@ export const zhHant: Words = {
     return `${app} 已重新連接為 ${account}。${all === 1 ? "這個 taf 現在使用它" : "這些 taf 現在使用它"}：${items}。如果這不是正確的帳號，請在「連接應用程式」中移除它的存取權，再連接正確的帳號。`;
   },
   connect_not_needed: (taf: string) => `${taf} 沒有使用這個應用程式。Coach 可以為 ${taf} 設定它。`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} 需要您登入` : `${n} 個 taf 需要您登入`),
   connect_tafs_unread: "目前讀取不到您的 taf，所以沒有連接任何東西。請稍後再試。",
   check_key_not_ready: "它的金鑰還沒準備好；下次會再試一次",
   check_dropped: "它的檢查讀取不到這個應用程式，所以它現在在固定時間不經檢查就執行。Coach 可以修復這項檢查。",

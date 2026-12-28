@@ -165,6 +165,7 @@ export const nl: Words = {
     return `${app} is weer verbonden als ${account}. ${all === 1 ? "Dit taf gebruikt" : "Deze tafs gebruiken"} het nu: ${items}. Is dit niet het juiste account, trek dan de toegang in bij ‘Apps koppelen’ en koppel het juiste.`;
   },
   connect_not_needed: (taf: string) => `${taf} gebruikt deze app niet. Coach kan hem voor ${taf} instellen.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} heeft nodig dat je inlogt` : `${n} tafs hebben nodig dat je inlogt`),
   connect_tafs_unread: "Je tafs konden nu niet worden gelezen, dus er is niets verbonden. Probeer het zo opnieuw.",
   check_key_not_ready: "de sleutel was nog niet klaar; het controleert de volgende keer opnieuw",
   check_dropped: "De controle kon de app niet lezen, dus hij draait voorlopig op zijn tijden zonder controle. Coach kan de controle herstellen.",

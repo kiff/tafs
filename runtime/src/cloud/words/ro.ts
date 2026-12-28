@@ -158,6 +158,7 @@ export const ro: Words = {
     return `${app} este conectat din nou ca ${account}. ${all === 1 ? "Acest taf îl folosește acum" : "Aceste tafuri îl folosesc acum"}: ${items}. Dacă nu este contul potrivit, eliminați-i accesul din Conectează aplicații și conectați-l pe cel potrivit.`;
   },
   connect_not_needed: (taf: string) => `Taful ${taf} nu folosește această aplicație. Coach o poate configura pentru taful ${taf}.`,
+  connect_needs_you: (n, form, taf) => (n === 1 ? `${taf} are nevoie să vă autentificați` : form === "few" ? `${n} tafuri au nevoie să vă autentificați` : `${n} de tafuri au nevoie să vă autentificați`),
   connect_tafs_unread: "Tafurile dvs. nu au putut fi citite acum, așa că nu s-a conectat nimic. Încercați din nou peste puțin timp.",
   check_key_not_ready: "cheia lui nu era încă pregătită; se încearcă din nou data viitoare",
   check_dropped: "Verificarea lui nu a putut citi aplicația, așa că acum rulează la orele fixate, fără verificare. Coach poate repara verificarea.",

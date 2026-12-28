@@ -1851,6 +1851,11 @@ describe("tafs cloud", () => {
     expect(apps.saved_sign_ins?.[0].sign_in.title).toBeTruthy();
     // Its tafs joined in tafs cloud's words, for the line beside its health.
     expect((apps.saved_sign_ins?.[0] as { used_by_words?: string }).used_by_words).toBe("used by Rae");
+    // The same page grouped by site, for the apps that draw it: each site once, the one that needs its person first.
+    const grouped = apps as unknown as { cloud_sites?: Array<{ site: string; tafs: Array<{ name: string; grant: string }>; needs?: { words: string } }>; cloud_sign_in?: { title: string } };
+    expect(grouped.cloud_sites?.map((r) => [r.site, r.tafs.map((t) => [t.name, t.grant]), r.needs?.words])).toEqual([
+      ["portal.example", [["Rae", "grt_cloud"]], "Rae needs you to sign in"], ["shop.example", [["Rae", "grt_cloud"]], "Rae needs you to sign in"]]);
+    expect(grouped.cloud_sign_in?.title).toBeTruthy();
     contract("connect-apps-saved-sign-ins", "GET /v1/connect/apps for someone who manages the account's Cards, with saved_sign_ins: one row per site a tafs browser connection keeps a sign-in for, with the tafs that use it and its health (one needs the owner soon, one stopped).", apps);
     // planque can't say: the rows stay, with no health rather than a guess.
     healthStatus = 503;

@@ -158,6 +158,7 @@ export const sk: Words = {
     return `${app} je znova pripojený ako ${account}. ${all === 1 ? "Tento taf ho teraz používa" : "Tieto tafy ho teraz používajú"}: ${items}. Ak to nie je správny účet, odstráňte jeho prístup v časti Pripojiť aplikácie a pripojte ten správny.`;
   },
   connect_not_needed: (taf: string) => `Taf ${taf} túto aplikáciu nepoužíva. Coach ju môže pre taf ${taf} nastaviť.`,
+  connect_needs_you: (n, form, taf) => (n === 1 ? `${taf} potrebuje, aby ste sa prihlásili` : form === "few" ? `${n} tafy potrebujú, aby ste sa prihlásili` : `${n} tafov potrebuje, aby ste sa prihlásili`),
   connect_tafs_unread: "Vaše tafy sa teraz nepodarilo načítať, takže sa nič nepripojilo. Skúste to o chvíľu znova.",
   check_key_not_ready: "jeho kľúč ešte nebol pripravený; nabudúce to skúsi znova",
   check_dropped: "Jeho kontrola nemohla načítať aplikáciu, takže teraz beží v pevných časoch bez kontroly. Coach môže kontrolu opraviť.",

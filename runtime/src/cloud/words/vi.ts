@@ -158,6 +158,7 @@ export const vi: Words = {
     return `${app} đã được kết nối lại với tư cách ${account}. ${all === 1 ? "Taf này đang dùng nó" : "Các taf này đang dùng nó"}: ${items}. Nếu đó không phải tài khoản đúng, hãy gỡ quyền truy cập của nó trong Kết nối ứng dụng và kết nối tài khoản đúng.`;
   },
   connect_not_needed: (taf: string) => `${taf} không dùng ứng dụng này. Coach có thể thiết lập nó cho ${taf}.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} cần bạn đăng nhập` : `${n} taf cần bạn đăng nhập`),
   connect_tafs_unread: "Hiện không đọc được các taf của bạn nên chưa kết nối gì. Hãy thử lại sau một lát.",
   check_key_not_ready: "khóa của nó chưa sẵn sàng; lần sau nó sẽ thử lại",
   check_dropped: "Bước kiểm tra của nó không đọc được ứng dụng nên hiện nó chạy vào các giờ đã định mà không kiểm tra. Coach có thể sửa bước kiểm tra.",

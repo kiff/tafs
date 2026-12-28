@@ -163,6 +163,7 @@ export const ko: Words = {
     return `${app}이(가) ${account} 계정으로 다시 연결되었습니다. 이제 ${all === 1 ? "이 taf가" : "이 tafs가"} 사용합니다: ${items}. 올바른 계정이 아니라면 앱 연결에서 접근 권한을 제거하고 올바른 계정을 연결하세요.`;
   },
   connect_not_needed: (taf: string) => `${taf}은(는) 이 앱을 사용하지 않습니다. Coach가 ${taf}에 맞게 설정할 수 있습니다.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf}에 로그인이 필요합니다` : `taf ${n}개에 로그인이 필요합니다`),
   connect_tafs_unread: "지금 내 tafs를 읽지 못해 아무것도 연결하지 않았습니다. 잠시 후 다시 시도하세요.",
   check_key_not_ready: "키가 아직 준비되지 않았습니다. 다음 시간에 다시 확인합니다",
   check_dropped: "확인 단계에서 앱을 읽지 못해, 당분간 확인 없이 정해진 시간에 실행합니다. Coach가 확인을 고칠 수 있습니다.",

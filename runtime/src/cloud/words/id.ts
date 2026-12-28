@@ -158,6 +158,7 @@ export const id: Words = {
     return `${app} terhubung lagi sebagai ${account}. ${all === 1 ? "Taf ini menggunakannya sekarang" : "Taf-taf ini menggunakannya sekarang"}: ${items}. Jika itu bukan akun yang benar, hapus aksesnya di Hubungkan aplikasi dan hubungkan yang benar.`;
   },
   connect_not_needed: (taf: string) => `${taf} tidak menggunakan aplikasi ini. Coach bisa menyiapkannya untuk ${taf}.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} meminta Anda masuk` : `${n} taf meminta Anda masuk`),
   connect_tafs_unread: "Taf Anda tidak bisa dibaca sekarang, jadi tidak ada yang dihubungkan. Coba lagi sebentar lagi.",
   check_key_not_ready: "kuncinya belum siap; ia mencoba lagi lain kali",
   check_dropped: "Pemeriksaannya tidak bisa membaca aplikasi, jadi sekarang berjalan pada waktu yang ditetapkan tanpa pemeriksaan. Coach bisa memperbaiki pemeriksaan itu.",

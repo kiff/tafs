@@ -158,6 +158,7 @@ export const lt: Words = {
     return `${app} vėl prijungta kaip ${account}. ${all === 1 ? "Šis taf ją naudoja" : "Šie taf ją naudoja"} dabar: ${items}. Jei tai ne ta paskyra, pašalinkite jos prieigą skiltyje Prijungti programėles ir prijunkite teisingą.`;
   },
   connect_not_needed: (taf: string) => `Taf ${taf} šios programėlės nenaudoja. Coach gali ją nustatyti taf ${taf}.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} reikia, kad prisijungtumėte` : `${n} taf reikia, kad prisijungtumėte`),
   connect_tafs_unread: "Jūsų taf šiuo metu nepavyko perskaityti, todėl nieko neprijungta. Bandykite dar kartą po akimirkos.",
   check_key_not_ready: "jo raktas dar nebuvo paruoštas; jis tikrina dar kartą kitą kartą",
   check_dropped: "Jo patikra negalėjo perskaityti programėlės, todėl jis dabar vykdomas nustatytu laiku be patikros. Coach gali patikrą pataisyti.",

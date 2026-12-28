@@ -158,6 +158,7 @@ export const hu: Words = {
     return `A(z) ${app} újra csatlakoztatva ${account} néven. ${all === 1 ? "Ez a taf használja most" : "Ezek a tafok használják most"}: ${items}. Ha nem ez a megfelelő fiók, vedd el a hozzáférését az Alkalmazások csatlakoztatása részben, és csatlakoztasd a megfelelőt.`;
   },
   connect_not_needed: (taf: string) => `A(z) ${taf} taf nem használja ezt az alkalmazást. A Coach beállíthatja a(z) ${taf} tafhoz.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} azt kéri, hogy jelentkezz be` : `${n} taf azt kéri, hogy jelentkezz be`),
   connect_tafs_unread: "A tafjaidat most nem sikerült beolvasni, ezért semmi sem lett csatlakoztatva. Próbáld újra egy pillanat múlva.",
   check_key_not_ready: "a kulcsa még nem volt kész; legközelebb újra megpróbálja",
   check_dropped: "Az ellenőrzése nem tudta beolvasni az alkalmazást, ezért most a megadott időpontokban fut ellenőrzés nélkül. A Coach megjavíthatja az ellenőrzést.",

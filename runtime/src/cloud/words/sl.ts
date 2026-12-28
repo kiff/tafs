@@ -158,6 +158,7 @@ export const sl: Words = {
     return `${app} je spet povezan kot ${account}. ${all === 1 ? "Ta taf ga zdaj uporablja" : "Ti tafi ga zdaj uporabljajo"}: ${items}. Če to ni pravi račun, odstranite njegov dostop v razdelku Poveži aplikacije in povežite pravega.`;
   },
   connect_not_needed: (taf: string) => `Taf ${taf} te aplikacije ne uporablja. Coach jo lahko nastavi za taf ${taf}.`,
+  connect_needs_you: (n, form, taf) => (n === 1 ? `${taf} potrebuje, da se prijavite` : form === "two" ? `${n} tafa potrebujeta, da se prijavite` : form === "few" ? `${n} tafi potrebujejo, da se prijavite` : `${n} tafov potrebuje, da se prijavite`),
   connect_tafs_unread: "Vaših tafov zdaj ni bilo mogoče prebrati, zato ni bilo nič povezano. Poskusite znova čez trenutek.",
   check_key_not_ready: "njegov ključ še ni bil pripravljen; naslednjič poskusi znova",
   check_dropped: "Njegovo preverjanje ni moglo prebrati aplikacije, zato zdaj teče ob določenih urah brez preverjanja. Coach lahko preverjanje popravi.",

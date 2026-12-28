@@ -165,6 +165,7 @@ export const pl: Words = {
     return `Połączenie z ${app} znów działa na koncie ${account}. ${all === 1 ? "Korzysta z niego teraz ten taf" : "Korzystają z niego teraz te tafy"}: ${items}. Jeśli to nie to konto, usuń jego dostęp w „Połącz aplikacje” i połącz właściwe.`;
   },
   connect_not_needed: (taf: string) => `${taf} nie używa tej aplikacji. Coach może ją skonfigurować.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} potrzebuje, żebyś się zalogował(a)` : `${n} tafs potrzebuje, żebyś się zalogował(a)`),
   connect_tafs_unread: "Nie udało się teraz odczytać Twoich tafs, więc nic nie zostało połączone. Spróbuj ponownie za chwilę.",
   check_key_not_ready: "jego klucz nie był jeszcze gotowy; sprawdzi ponownie następnym razem",
   check_dropped: "Sprawdzenie nie mogło odczytać aplikacji, więc na razie działa o ustalonych porach bez sprawdzenia. Coach może naprawić sprawdzenie.",

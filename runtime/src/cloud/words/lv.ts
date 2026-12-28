@@ -158,6 +158,7 @@ export const lv: Words = {
     return `${app} ir pievienots vēlreiz kā ${account}. ${all === 1 ? "Šis taf to izmanto" : "Šie taf to izmanto"} tagad: ${items}. Ja tas nav īstais konts, noņem tā piekļuvi sadaļā Pievienot lietotnes un pievieno īsto.`;
   },
   connect_not_needed: (taf: string) => `Taf ${taf} šo lietotni neizmanto. Coach var to iestatīt taf ${taf}.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} vajag, lai tu pierakstītos` : `${n} taf vajag, lai tu pierakstītos`),
   connect_tafs_unread: "Tavus taf šobrīd nevarēja nolasīt, tāpēc nekas netika pievienots. Mēģini vēlreiz pēc brīža.",
   check_key_not_ready: "tā atslēga vēl nebija gatava; tas pārbauda vēlreiz nākamreiz",
   check_dropped: "Tā pārbaude nevarēja nolasīt lietotni, tāpēc tas pašlaik darbojas noteiktajos laikos bez pārbaudes. Coach var pārbaudi salabot.",

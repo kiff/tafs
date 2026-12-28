@@ -165,6 +165,7 @@ export const es: Words = {
     return `${app} vuelve a estar conectado como ${account}. ${all === 1 ? "Este taf lo usa" : "Estos tafs lo usan"} ahora: ${items}. Si no es la cuenta correcta, quita su acceso en «Conectar apps» y conecta la correcta.`;
   },
   connect_not_needed: (taf: string) => `${taf} no usa esta app. Coach puede configurarla para ${taf}.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} necesita que inicies sesión` : `${n} tafs necesitan que inicies sesión`),
   connect_tafs_unread: "No se pudieron leer tus tafs ahora mismo, así que no se conectó nada. Puedes reintentar en un momento.",
   check_key_not_ready: "su clave aún no estaba lista; vuelve a comprobarlo la próxima vez",
   check_dropped: "Su comprobación no pudo leer la app, así que por ahora se ejecuta a sus horas sin comprobación. Coach puede arreglarla.",

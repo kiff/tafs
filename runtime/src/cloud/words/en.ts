@@ -195,6 +195,8 @@ export const en = {
   },
   /** Connect apps: a connection started for a taf that doesn't use the app (not_needed), and the tafs unread (tafs_unread). */
   connect_not_needed: (taf: string) => `${taf} doesn't use this app. Coach can set it up for ${taf}.`,
+  /** Connect apps: an app's or a site's tafs whose sign-in ended, or ends soon: the one by its name, several by their number. */
+  connect_needs_you: (n: number, _form: Intl.LDMLPluralRule, taf: string) => (n === 1 ? `${taf} needs you to sign in` : `${n} tafs need you to sign in`),
   connect_tafs_unread: "Your tafs couldn't be read just now, so nothing was connected. Try again in a moment.",
   /** A first check that ran before the taf's key was stored: said in place of the store's own words. */
   check_key_not_ready: "its key wasn't ready yet; it checks again at its next time",

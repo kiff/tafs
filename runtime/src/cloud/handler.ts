@@ -137,6 +137,7 @@ import { fileReport, reportInput, reportKey, type ReportsDeps } from "./reports.
 import { activityPage, ActivityError, representationTag, nextForCalled, type NextStep } from "./activity.js";
 import { caseView, receiptsExport, recordPage, type RecordTaf, REMOVED_KEPT_MS, removedRecordTafs, removedTafsKey, type RemovedTaf } from "./record.js";
 import { JOB_INSTRUCTIONS_MAX, sitesMismatch } from "./instruction-sites.js";
+import { cloudSites, needingFirst, unfinishedOf } from "./connect-rows.js";
 import { appCalls, appDisplayName, type GrantView, removalStops, runningTool, setupGrants, setupView, siteSignIn, unusedGrants } from "./taf-setup.js";
 import { knownPurpose, tafPurpose } from "./taf-purpose.js";
 import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
@@ -17408,10 +17409,9 @@ async function cloudHealth(event: HTTPEvent, me: KIFFIdentity, grants: ReadonlyA
  * with the tafs that use it, its health from planque's last check, and Sign in again (planque's live view). A connection in
  * the owner's Chrome keeps no sign-in at tafs, so it has none.
  */
-async function savedSignIns(event: HTTPEvent, me: KIFFIdentity, grants: ReadonlyArray<GrantView>, deps: Deps): Promise<Array<{ grant: string; site: string; used_by: string[]; used_by_words?: string; health?: SignInHealth; sign_in: { title: string; words: string } }>> {
+function savedSignIns(event: HTTPEvent, grants: ReadonlyArray<GrantView>, health: ReadonlyMap<string, ReadonlyMap<string, SignInHealth>>): Array<{ grant: string; site: string; used_by: string[]; used_by_words?: string; health?: SignInHealth; sign_in: { title: string; words: string } }> {
   const cloud = grants.filter((g) => wayOf(g) === "cloud" && g.status === "connected");
   if (!cloud.length) return [];
-  const health = await cloudHealth(event, me, cloud, deps);
   const signIn = siteSignIn(langOf(event));
   const w = wordsIn(langOf(event));
   return cloud.flatMap((g) => (g.request.browser?.sites ?? []).map((site) => {
@@ -21686,11 +21686,11 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
         { cursor: query.get("cursor") ?? undefined, provider: query.get("provider") ?? undefined, lang: langOf(event) }));
       const signIns = timed("sign_ins", reads().then(async (got) => {
         const granted = got?.grants;
-        const [saved] = await Promise.all([savedSignIns(event, me, granted ?? [], once),
+        const [health] = await Promise.all([cloudHealth(event, me, granted ?? [], once),
           granted && me.capabilities.includes("cards.manage") ? syncSignIn(me, await tafList().catch(() => []), granted, once) : undefined]);
-        return saved;
+        return { health, saved: savedSignIns(event, granted ?? [], health) };
       }));
-      const [page, removed, logos, uses, needs, saved] = await Promise.all([
+      const [page, removed, logos, uses, needs, { health, saved }] = await Promise.all([
         pageRead,
         timed("removed", removedTafs(event, me, once, reads)),
         timed("logos", firstPage
@@ -21708,18 +21708,25 @@ async function connectApps(event: HTTPEvent, method: string, parts: string[], me
       const w = wordsIn(langOf(event));
       const tafOf = connectionTafs(needs);
       const holderWords = (holder: string | undefined) => holder === undefined ? {} : { holder_words: holder === TAFS_KEEPER ? w.apps_kept_encrypted : w.apps_held_by(holder) };
+      // Those that need their person first, how many they are for the row, and the requests nobody finished (connect-rows.ts).
+      const connectionRows = (app: Parameters<typeof appConnections>[0], grants: GrantView[], taf: (agent: string) => ConnectionTaf | undefined) => {
+        const unfinished = unfinishedOf(app, grants, taf);
+        return { ...needingFirst(appConnections(app, grants, taf).map((c) => ({ ...c, route: { ...c.route, ...holderWords(c.route.holder) } })), langOf(event)),
+          ...(unfinished.length ? { unfinished } : {}) };
+      };
       const apps = oneRowPerApp(signedOutEntries(page.apps, needs?.grants, tafOf)).map(({ icon, proved: _proof, ...app }) => ({
         ...(icon && logos.has(icon) ? { ...app, logo: logos.get(icon)! } : app),
         routes: app.routes.map((r) => ({ ...r, ...holderWords(r.holder) })),
         ...appRow(app, me, uses, langOf(event)), ...needFields(app, needs),
-        ...(needs?.grants && tafOf ? { connections: appConnections(app, needs.grants, tafOf).map((c) => ({ ...c, route: { ...c.route, ...holderWords(c.route.holder) } })) } : {}),
+        ...(needs?.grants && tafOf ? connectionRows(app, needs.grants, tafOf) : {}),
       }));
       const { proved: _proved, browser: _browser, ...listed } = page;
       // The two ways a taf browses, at the account level, with or without a browser connection (browse.ts). planque lists
       // its hosted browser on every page it's offered on; a search that left it out says nothing either way.
       const cloudOffered = page.browser ? true : (query.get("q") ?? "").trim() ? undefined : false;
       const ways = waysView((await reads())?.grants, langOf(event), cloudOffered);
-      return { ...listed, apps, ways, ...(saved.length ? { saved_sign_ins: saved } : {}), removed_tafs: removed.removed, ...(removed.unread ? { removed_tafs_unread: true, removed_tafs_note: wordsIn(langOf(event)).connect_removed_unread } : {}) };
+      const sites = needs?.grants && tafOf ? cloudSites(needs.grants, health, tafOf, langOf(event)) : [];
+      return { ...listed, apps, ways, ...(saved.length ? { saved_sign_ins: saved } : {}), ...(sites.length ? { cloud_sites: sites, cloud_sign_in: siteSignIn(langOf(event)) } : {}), removed_tafs: removed.removed, ...(removed.unread ? { removed_tafs_unread: true, removed_tafs_note: wordsIn(langOf(event)).connect_removed_unread } : {}) };
     }
     if (parts.length === 4 && method === "POST") {
       need(me, "cards.manage");

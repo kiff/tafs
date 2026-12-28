@@ -166,6 +166,7 @@ export const ja: Words = {
     return `${app}を${account}として再接続しました。現在、${all === 1 ? "このtaf" : "これらのtaf"}が使用しています：${items}。正しいアカウントでない場合は、「アプリを接続」でそのアクセスを削除し、正しいアカウントを接続してください。`;
   },
   connect_not_needed: (taf: string) => `${taf}はこのアプリを使用しません。Coachが${taf}用に設定できます。`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf}にはサインインが必要です` : `taf${n}件にサインインが必要です`),
   connect_tafs_unread: "現在tafsを読み込めなかったため、何も接続されていません。少し待ってからもう一度お試しください。",
   check_key_not_ready: "キーの準備がまだできていませんでした。次の予定時刻にもう一度チェックします",
   check_dropped: "チェックでアプリを読み込めなかったため、当面はチェックなしで設定時刻に実行します。Coachがチェックを修正できます。",

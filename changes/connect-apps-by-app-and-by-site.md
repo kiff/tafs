@@ -1,0 +1,1 @@
+- **Connect apps says which tafs need you, and lists each site once.** An app's row says how many of its tafs need you to sign in, and its page lists those first, then the requests that were never finished. The cloud browser's sites come once each, with the tafs that open them. The apps draw it from their next version. ([docs/api.md](../docs/api.md#sign-in-health))

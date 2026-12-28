@@ -158,6 +158,7 @@ export const et: Words = {
     return `${app} on uuesti ühendatud kontoga ${account}. ${all === 1 ? "Seda taf kasutab" : "Neid tafe kasutavad"} nüüd: ${items}. Kui see pole õige konto, eemalda selle juurdepääs jaotises Ühenda rakendused ja ühenda õige.`;
   },
   connect_not_needed: (taf: string) => `Taf ${taf} ei kasuta seda rakendust. Coach saab selle tafile ${taf} seadistada.`,
+  connect_needs_you: (n, _form, taf) => (n === 1 ? `${taf} vajab, et logiksid sisse` : `${n} tafi vajab, et logiksid sisse`),
   connect_tafs_unread: "Sinu tafe ei saanud praegu lugeda, seega midagi ei ühendatud. Proovi hetke pärast uuesti.",
   check_key_not_ready: "selle võti polnud veel valmis; see kontrollib uuesti järgmisel korral",
   check_dropped: "Selle kontroll ei saanud rakendust lugeda, seega see käivitub praegu oma kindlatel aegadel ilma kontrollita. Coach saab kontrolli parandada.",
