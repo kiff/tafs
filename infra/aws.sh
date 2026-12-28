@@ -435,7 +435,7 @@ fi
 # The record of a use from Brazil: put, and nothing else, and never with what stood there as its answer. No read, no change, no removal.
 ACCESS_RECORDS_PUT=""
 if [ -n "$ACCESS_RECORDS_TABLE" ]; then
-  ACCESS_RECORDS_ARN=$(aws dynamodb describe-table --table-name "$ACCESS_RECORDS_TABLE" --query Table.TableArn --output text)
+  ACCESS_RECORDS_ARN=$(data dynamodb describe-table --table-name "$ACCESS_RECORDS_TABLE" --query Table.TableArn --output text)
   ACCESS_RECORDS_PUT=",
     {\"Effect\": \"Allow\", \"Action\": \"dynamodb:PutItem\", \"Resource\": \"$ACCESS_RECORDS_ARN\",
      \"Condition\": {\"StringEqualsIfExists\": {\"dynamodb:ReturnValues\": \"NONE\"}}}"
