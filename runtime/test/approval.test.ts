@@ -8448,6 +8448,59 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     }
   });
 
+  describe("a card's words are in its chat's language", () => {
+    const FR = { "accept-language": "fr-FR" }, DE = { "accept-language": "de-DE" };
+    /** A job's card in a chat whose person's own words told `lang`. */
+    const chatIn = async (lang?: string) => {
+      const j = await job([gmail()]);
+      if (lang) await j.w.coach.put(`t_acme#chat-lang#${j.w.stored.session}`, { lang, at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
+      const shown = async (on: Record<string, string>) => (((await j.w.call("GET", CHAT, undefined, on)).body.components) as Shown[]).find((c) => c.component.id === "a1")!;
+      return { ...j, shown };
+    };
+
+    // By hand on 28 December: a Dutch chat whose app was signed in again from a French computer kept a French line.
+    it("whichever device it's answered on, and read from", async () => {
+      const { s, w, tap, issue, shown } = await chatIn("nl");
+      const r = await tap();
+      issue();
+      s.connectDown = 403;
+      const out = await w.call("POST", `${ASK}/${askID(r)}`, { result: "confirmed" }, { ...SIGNED, ...FR });
+      const line = wordsIn("nl").approval_app_not_yet("Gmail");
+      expect(out.body.note).toBe(line);
+      for (const on of [FR, DE]) expect((await shown(on)).answer!.words).toContain(line);
+    });
+
+    it("answered with a yes, and while it says what's being connected", async () => {
+      const { s, w, tap, issue, shown } = await chatIn("nl");
+      const r = await tap();
+      issue();
+      s.connectFails = ["grt_gmail"];
+      expect((await shown(FR)).component.signs).toMatchObject({ card: false, words: wordsIn("nl").approval_connecting("Gmail") });
+      s.connectFails = undefined;
+      w.now = new Date(NOW.getTime() + 60_000);
+      await w.call("POST", `${ASK}/${askID(r)}`, { result: "confirmed" }, { ...SIGNED, ...FR });
+      expect((await shown(FR)).answer!.words).toBe(wordsIn("nl").approval_answer_approved);
+    });
+
+    // Told nothing, Chinese whose script isn't told, a language that tafs cloud hasn't its words in, and the app's own.
+    it.each([[undefined], ["zh"], ["el"], ["fr"]])("in the app's where the chat told %s", async (lang) => {
+      const { s, tap, issue, shown } = await chatIn(lang);
+      await tap();
+      issue();
+      s.connectFails = ["grt_gmail"];
+      expect((await shown(FR)).component.signs).toMatchObject({ words: wordsIn("fr").approval_connecting("Gmail") });
+    });
+
+    it("keeps Brazil's Portuguese for an app that's in it", async () => {
+      const { s, tap, issue, shown } = await chatIn("pt");
+      await tap();
+      issue();
+      s.connectFails = ["grt_gmail"];
+      expect((await shown({ "accept-language": "pt-BR" })).component.signs).toMatchObject({ words: wordsIn("pt-BR").approval_connecting("Gmail") });
+      expect((await shown(FR)).component.signs).toMatchObject({ words: wordsIn("pt").approval_connecting("Gmail") });
+    });
+  });
+
   it("KIFF never issued the draft: planque is asked for nothing", async () => {
     const { s, w, tap, report } = await job();
     const r = await tap();

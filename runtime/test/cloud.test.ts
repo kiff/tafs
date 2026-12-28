@@ -4937,7 +4937,8 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(w.keys.held.has(`t_acme#${NEW}`)).toBe(false);
     expect(w.agents.agents.get(`t_acme|${NEW}`)).toMatchObject({ key_ref: `kiff/${NEW}` });
     expect(w.agents.calls).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `putAgent ${NEW}`, `createSchedule ${NEW} */30 * * * * UTC`, `trigger ${NEW}`]);
-    expect(w.claims.held.size).toBe(0);
+    // Its record stays, and says that this draft has made its taf.
+    expect([...w.claims.held.values()]).toEqual([{ secret: "", name: "Refunds", agentID: "refunds-x", tafID: NEW, made: true }]);
   });
 
   // The person signed the taf to wait for their Start (KIFF's mark, as kiff/agents answers it with the claim).
@@ -11744,7 +11745,8 @@ describe("Coach's result, handed over by tafs cloud", () => {
       expect(to.held().knobs![String(to.made()[0]!.n)]!.wakes).toEqual([{ kind: "schedule", form: "once", date: "2026-12-14T09:00" }]);
       const gone = await said({ once: "2026-01-14T09:00" });
       await gone.note();
-      expect(gone.answer()!.answer).toEqual({ failed: expect.stringContaining("2026-01-14T09:00 in Europe/Paris has passed") });
+      // Said to Coach to mend, so its person reads no server's words (oneHandOver).
+      expect(gone.answer()!.answer).toEqual({ failed: expect.stringMatching(/^Fix this and show the result again: .*2026-01-14T09:00 in Europe\/Paris has passed/) });
       expect(gone.made()).toEqual([]);
     });
 
@@ -18334,21 +18336,57 @@ describe("KIFF's word that a person approved a draft", () => {
         expect(said()).toMatchObject({ answer: { taf_id: taf()[0]!.id } });
       });
 
+      // As the hand-over that was refused on 28 December left it: its yes claimed the key into one place, and the record names another.
+      it("has its person read no server's own words, whatever refused the hand-over", async () => {
+        const { w, deps, yes, result, taf, said } = await alone();
+        await yes();
+        w.agents.setupDrafts.delete("drf_s1");
+        await result();
+        expect(said()!.answer!.failed).toBe("Fix this and show the result again: Setup submitted no draft by that id on this account");
+        w.now = new Date(w.now.getTime() + 11 * 60_000);
+        const rows = JSON.stringify(await chat(w, deps));
+        expect(rows).toContain("Coach's hand-over wasn't finished");
+        expect(rows).not.toMatch(/Setup submitted|Fix this/);
+        expect(taf()).toEqual([]);
+      });
+
+      it("makes it where the record names another place than its yes claimed the key into", async () => {
+        const { w, yes, result, taf, said } = await alone("connected");
+        await yes();
+        const place = (await w.claims.get("t_acme", "drf_s1"))!.tafID;
+        await w.claims.put("t_acme", "drf_s1", { secret: "", name: "Refunds", agentID: "", tafID: "taf-dddd0000000000000000" });
+        await result();
+        expect(taf()).toMatchObject([{ id: place, name: "Refunds" }]);
+        expect(said()).toMatchObject({ answer: { taf_id: place } });
+      });
+
       it("leaves the taf as it was made where the same start comes again after it, from an app or a hand-over", async () => {
         const { w, deps, yes, result, taf, said } = await alone("connected");
         await yes();
         await result();
         const made = structuredClone(taf()[0]!), asked = () => w.agents.calls.filter((c) => /^(putAgent|deleteAgent|deleteSchedule) /.test(c)).length, before = asked();
         const again = { ...TAF, name: "Billing", from_setup: true, draft_id: "drf_s1", cron: "*/30 * * * *", kickoff: "Do something else.", summary: "Another job", tools: [WORK_TOOL] };
-        for (const record of [false, true]) {
-          // With its record gone, as it is once the taf stands, and with one that was never taken away.
-          if (record) await w.claims.put("t_acme", "drf_s1", { secret: "", name: "Refunds", agentID: "refunds-x", tafID: made.id });
+        // By the record that says so, with none, and with one that never came to say it.
+        for (const record of ["made", "none", "left"]) {
+          if (record === "none") w.claims.held.clear();
+          if (record === "left") await w.claims.put("t_acme", "drf_s1", { secret: "", name: "Refunds", agentID: "refunds-x", tafID: made.id });
           expect((await call(w, "POST", "/v1/tafs", { token: "ana", deps, body: again })).status).toBe(409);
           expect(taf()).toEqual([made]);
         }
         expect(asked()).toBe(before);
         expect(w.names.held.has("t_acme#Billing")).toBe(false);
         expect(said()).toMatchObject({ answer: { taf_id: made.id } });
+      });
+
+      it("makes none again of a draft whose taf its person removed", async () => {
+        const { w, deps, yes, result, taf } = await alone("connected");
+        await yes();
+        await result();
+        w.tafs.held.delete(`t_acme#${taf()[0]!.id}`);
+        w.names.held.clear();
+        const again = await call(w, "POST", "/v1/tafs", { token: "ana", deps, body: { ...TAF, from_setup: true, draft_id: "drf_s1", cron: "*/30 * * * *", tools: [WORK_TOOL] } });
+        expect([again.status, again.body.error]).toEqual([409, "Refunds was made of this draft already: another taf needs a draft of its own"]);
+        expect(taf()).toEqual([]);
       });
 
       it("lets one start of a draft in at a time, so the later of two at once never makes the first's taf over", async () => {

@@ -51,7 +51,7 @@ import { repliesWaitingOf } from "./replies.js";
 import { type Health, HEALTH_FIRINGS, healthLine, healthOf, healthView } from "./health.js";
 import { ownerMail, replyMail } from "./mail.js";
 import { cameAfter, LATER, type MadeTaf, madeIn, ownStartID, ownStartOf, START, startCard, startDigest, type StartNeed, type Starting, startsOf, tappedStart, VIEW_ONLY } from "./start.js";
-import { baseLanguage, brandWordsIn, hasOwnWords, type ConnectRoute, LANGUAGES, type Lang, type LangSaid, languageFrom, lineLang, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withStart, withReplyLanguage, withZone, sentence, wordsIn } from "./words/index.js";
+import { baseLanguage, brandWordsIn, FULL_LANGUAGES, hasOwnWords, WHOLE_PARTIAL_LANGUAGES, type ConnectRoute, LANGUAGES, type Lang, type LangSaid, languageFrom, lineLang, plural, withLanguage, withoutTafsLines, withPageRead, withPersonTime, withOwnCredits, withStart, withReplyLanguage, withZone, sentence, wordsIn } from "./words/index.js";
 import { lineWhereNoWordsAre, NOTE_UNREAD, notedNames, notedSendingOutside, undisclosedSending } from "./sends-outside.js";
 import { keepLiveSites, keptLiveSites } from "./live-sites.js";
 import { cardsHoldEveryWrite, definitionChanges, versionChange, type VersionChange } from "./version-change.js";
@@ -866,6 +866,8 @@ export interface Claim {
   tafID: string;
   /** Its draft's signed mark: the taf waits for its person's Start (Taf.waits), on a resume too. */
   waits?: boolean;
+  /** Its taf was made: a draft of Coach's makes one, and none after that one is removed. */
+  made?: true;
 }
 
 /** What a new taf's key answered KIFF: its agent, and whether it waits for its person's Start. */
@@ -1546,7 +1548,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
       if (seen.runs) {
         // Only the turns of the runs that worked here: the message that started each, its steps and its answer.
         const [only, titles] = await Promise.all([ownChat(me, taf, id, deps), titlesOf(event, me, taf, deps)]);
-        const { messages, components, held, drives, sessions, drawn } = await conversation(me, taf, deps, only, false, titles, langOf(event), seen.runs, bearer(event), drawsChangeCard(event));
+        const { messages, components, held, drives, sessions, drawn } = await conversation(me, taf, deps, only, false, titles, langOf(event), seen.runs, bearer(event), drawsChangeCard(event), (id) => cardLangIn(event, me, id, deps));
         const waits = await markSigns(event, me, taf, components, deps, messages);
         await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
         lineForOldIPhones(event, components, messages);
@@ -1868,7 +1870,7 @@ async function route(event: HTTPEvent, deps: Deps): Promise<unknown> {
     const work = openWork(event, me, taf, deps);
     const handled = managing.then((m) => chatHandling(event, taf, m, work)).catch(() => ({}));
     const [doors, titles, posted] = await Promise.all([managing, titlesOf(event, me, taf, deps), weekOne]);
-    const { messages, components, held, drives, sessions, drawn, usage, results } = await conversation(me, posted ? { ...taf, weekOne: posted } : taf, deps, undefined, doors, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event));
+    const { messages, components, held, drives, sessions, drawn, usage, results } = await conversation(me, posted ? { ...taf, weekOne: posted } : taf, deps, undefined, doors, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event), (id) => cardLangIn(event, me, id, deps));
     await handOverShown(me.tenantID, taf, components, deps);
     const waits = await markSigns(event, me, taf, components, deps, messages);
     await attachReadItems(event, me, taf, deps, messages, access).catch(() => undefined);
@@ -2881,7 +2883,8 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     if (undone) await deps.names.release(me.tenantID, name, nameClaim);
     throw new HTTPError(err instanceof AgentsError && err.status < 500 ? 400 : 502, `the taf couldn't be started: ${(err as Error).message}`);
   }
-  if (draftID) await deps.claims.remove(me.tenantID, draftID).catch(() => undefined);
+  if (fromSetup) await deps.claims.put(me.tenantID, draftID, { secret: "", name, agentID, tafID, made: true }).catch(() => undefined);
+  else if (draftID) await deps.claims.remove(me.tenantID, draftID).catch(() => undefined);
 
   // Its first look, by its check's read or the one Coach names, so its person hears whether its app answers, and with what,
   // before they rely on it: none where it would be a call they count or are asked for (`looks`). An app that makes a taf
@@ -3656,6 +3659,31 @@ async function chatLangSaid(me: KIFFIdentity, session: string | undefined, owner
   return {};
 }
 
+/** The language each chat's cards are worded in on this request, once read (readCardLangs). */
+const cardLangs = new WeakMap<HTTPEvent, Map<string, Lang>>();
+
+/**
+ * Reads what these chats' cards are worded in: one card, one language, the one its chat is in (docs/languages.md). A language
+ * that isn't told for sure, or that tafs cloud hasn't all its words in, leaves the app's.
+ */
+async function readCardLangs(event: HTTPEvent, me: KIFFIdentity, sessions: string[], deps: Deps): Promise<void> {
+  const app = langOf(event), read = cardLangs.get(event) ?? new Map<string, Lang>();
+  cardLangs.set(event, read);
+  await Promise.all([...new Set(sessions)].filter((id) => id && !read.has(id)).map(async (id) => {
+    const kept = await deps.coach?.get(chatLangKey(me.tenantID, id)).catch(() => undefined) as { lang?: unknown } | undefined;
+    // The app's own, where it's that language as a country or a script writes it: a chat tells neither.
+    read.set(id, toldCodeOf(app) === kept?.lang ? app : [...FULL_LANGUAGES, ...WHOLE_PARTIAL_LANGUAGES].find((l) => l === kept?.lang) ?? app);
+  }));
+}
+
+/** What a card of this chat is worded in, as readCardLangs read it: the app's, where nothing was. */
+const cardLang = (event: HTTPEvent, session: string): Lang => cardLangs.get(event)?.get(session) ?? langOf(event);
+
+async function cardLangIn(event: HTTPEvent, me: KIFFIdentity, session: string, deps: Deps): Promise<Lang> {
+  await readCardLangs(event, me, [session], deps);
+  return cardLang(event, session);
+}
+
 /** Keeps the language a chat's own words told with it, for its next short message (chatLangSaid). */
 async function keepChatLang(me: KIFFIdentity, session: unknown, deps: Deps): Promise<void> {
   const lang = langTold.get(me);
@@ -3975,6 +4003,7 @@ async function setupDraftKey(me: Pick<KIFFIdentity, "tenantID">, name: string, d
   };
   let claimed: TafDraftClaim;
   try {
+    if (held?.made) throw new HTTPError(409, `${held.name} was made of this draft already: another taf needs a draft of its own`, { code: "claim_refused" });
     if (held) await standing(tafID);
     claimed = await deps.agents.claimTafDraft(me.tenantID, draftID, keyRef(tafID), connect).catch(async (err: unknown) => {
       // Claimed at its yes, with nothing on record of where: it's in the one place that a yes claims into, or it's lost.
@@ -5181,7 +5210,8 @@ function openCardRuns(read: ReadonlyArray<{ events: ReadonlyArray<{ kind: string
 /** Each chat of a thread by the last of its events the thread was drawn from: what latestRun holds a run's status against. */
 type Drawn = ReadonlyMap<string, SessionEvent | undefined>;
 
-async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Session, doors = false, titles: ToolTitles = new Map(), lang: Lang = "en", runs?: ReadonlySet<string>, token?: string, changeCard = false): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; drawn: Drawn; usage?: ThreadUsage; results: ThreadResult[] }> {
+async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Session, doors = false, titles: ToolTitles = new Map(), lang: Lang = "en", runs?: ReadonlySet<string>, token?: string, changeCard = false,
+  cardLangOf?: (session: string) => Promise<Lang>): Promise<{ messages: ThreadMessage[]; components: ThreadComponent[]; held: ThreadHeld[]; drives: ThreadDrive[]; sessions: Session[]; drawn: Drawn; usage?: ThreadUsage; results: ThreadResult[] }> {
   /** Each rules notice as this read last serves it, by its chat and id: kept once each, before the read answers (noteServed). */
   const servedNotes = new Map<string, { session: string; notice: unknown }>();
   // The language every rules notice here is served and recorded in (agreed-text.ts): the account's, never this reader's.
@@ -5260,6 +5290,8 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
       }
     }
     const seenRun = new Set<string>();
+    // A card's own words are in its chat's language, and everything around it in the app's.
+    const cardIn = await cardLangOf?.(r.session.id) ?? lang;
     // A pay's outcome turns (payoutcome.ts), by run, with their fixed line: only those the sweep started, whose run carries
     // the pay's source, which only the sweep sets. Any other input that opens like one (Coach's ask, a person's message)
     // shows as itself. The chat shows the line alone in the turn's place, once.
@@ -5360,7 +5392,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         const given = withSuggestions(e.body as Record<string, unknown>, r.events, e);
         const starts = startsIn(taf, given);
         const start = starts === undefined ? undefined : starting.get(starts);
-        const shown = starts === undefined ? withLine(given, lang, titles, (g) => steps.appOf(g), account)
+        const shown = starts === undefined ? withLine(given, cardIn, titles, (g) => steps.appOf(g), account)
           : startCard(given, lang, start && answeredCard([r], e.run, given.id) ? { name: start.name } : start);
         if (rulesNotice(shown)) servedNotes.set(JSON.stringify([r.session.id, given.id]), { session: r.session.id, notice: shown });
         // A separate Agree is taken nowhere (agreeChecks), and the confirm says so: no app draws one.
@@ -5382,7 +5414,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
         // The card's answer as kiff/agents recorded it: on the run's latest card with its id.
         const b = (e.body ?? {}) as { id?: unknown; type?: unknown; answer?: unknown; words?: unknown; wrote?: unknown; unanswered?: unknown; answered_by?: unknown };
         const card = components.findLast((c) => c.run === e.run && (c.component as { id?: unknown })?.id === b.id);
-        if (card) card.answer = cardAnswer(b, iso(e.time), lang);
+        if (card) card.answer = cardAnswer(b, iso(e.time), cardIn);
         // Words the owner wrote while the card waited answered it: they show as their message, as sent. kiff/agents records
         // the whole turn Coach was given ([tafs coach lines], [tafs time zone]… then "The owner says: …"): only the owner's
         // words are theirs, the same as an owner_message's (go-to-market job 3, 13 Nov: the envelope showed as the owner's).
@@ -5471,7 +5503,7 @@ async function conversation(me: KIFFIdentity, taf: Taf, deps: Deps, only?: Sessi
       const shown = c.component as { id?: unknown; type?: unknown };
       if (c.session !== r.session.id || c.answer) continue;
       const q = cardAsked(kept.get(c.run), shown.id);
-      if (q?.answered && q.result && typeof q.result === "object") c.answer = cardAnswer({ ...q.result, type: shown.type }, iso(q.answered), lang);
+      if (q?.answered && q.result && typeof q.result === "object") c.answer = cardAnswer({ ...q.result, type: shown.type }, iso(q.answered), cardIn);
     }
     // The reasons the run's failed steps had, kept while it streamed (gap 9), each to the first
     // failed step of its tool in the run's order; a step with none says only that it failed.
@@ -5877,7 +5909,7 @@ export const COACH_FIXES = "Fix this and show the result again: ";
 export const APPROVAL_FIXES = "Fix this and show the approval again, with a new draft: ";
 
 /** A result sent back to Coach to fix, with why in the log as a code: without it, a try that ended there can't be told apart. */
-function sentBack(run: string, why: "check_misfit" | "undisclosed" | "line_misplaced" | "setup_unread" | "made_before" | "another_agent" | "apps_changed" | "apps_not_connected" | "claim_refused" | "field", words: string): { failed: string } {
+function sentBack(run: string, why: "check_misfit" | "undisclosed" | "line_misplaced" | "setup_unread" | "made_before" | "another_agent" | "apps_changed" | "apps_not_connected" | "claim_refused" | "field" | "refused", words: string): { failed: string } {
   console.log(JSON.stringify({ event: "handover_sent_back", run, why }));
   return { failed: COACH_FIXES + words };
 }
@@ -6198,11 +6230,12 @@ const SIGNS_READ_MS = 1500;
  * this person can't give work to gets no line, so its name never reaches them, and Approve refuses it (handsOffRefused).
  * Whatever line it came with goes.
  */
-async function markHandsOff(event: HTTPEvent, me: KIFFIdentity, components: ThreadComponent[], deps: Deps, lang: Lang, when: Map<ThreadComponent, CardHour>): Promise<void> {
+async function markHandsOff(event: HTTPEvent, me: KIFFIdentity, components: ThreadComponent[], deps: Deps, when: Map<ThreadComponent, CardHour>): Promise<void> {
   const cards = components.filter((c) => (c.component as { type?: unknown } | undefined)?.type === "approval");
   if (!cards.length) return;
   let live: Array<{ id: string; name: string }> | undefined;
   for (const c of cards) {
+    const lang = cardLang(event, c.session);
     const { hands_off_words: _said, ...card } = c.component as { hands_off?: unknown; hands_off_words?: unknown };
     c.component = card as ThreadComponent["component"];
     const said = handsOffOf(card.hands_off);
@@ -6312,11 +6345,12 @@ interface CardHour { time: CardTime; zone: string; line: string; short?: string 
  * and is answered back at the yes (keepHandsOff).
  */
 async function hoursOfCards(event: HTTPEvent, me: KIFFIdentity, components: ThreadComponent[], deps: Deps): Promise<Map<ThreadComponent, CardHour>> {
-  const lang = langOf(event), now = nowOf(deps), zones = new Map<string, string>(), out = new Map<ThreadComponent, CardHour>();
+  const now = nowOf(deps), zones = new Map<string, string>(), out = new Map<ThreadComponent, CardHour>();
   for (const c of components) {
     const card = c.component as { type?: unknown; draft?: unknown; suggested?: unknown; at_setup?: unknown } | undefined;
     const time = card?.type === "approval" && typeof card.draft === "string" && card.draft && !c.answer ? cardTimeOf(card) : undefined;
     if (!time) continue;
+    const lang = cardLang(event, c.session);
     const theirs = zones.get(c.session) ?? await keptPersonZone(me.tenantID, me.subject, deps, c.session) ?? me.timeZone;
     const zone = theirs ?? "UTC";
     if (theirs) zones.set(c.session, theirs);
@@ -6378,17 +6412,18 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     const { title: _title, text: _text, ...rest } = card;
     c.component = rest as ThreadComponent["component"];
   }
+  await readCardLangs(event, me, components.map((c) => c.session), deps);
   // Read beside the cards' drafts, and marked before anything is said of what they'd sign.
   const ended = endedRequests(event, me, components, deps);
   const { drafts, makes, waits } = await wholeCards(event, me, taf, components, deps);
   for (const [c, e] of await ended) {
     if (c.answer) continue;
-    const card = c.component as Record<string, unknown>, view = endedView(e, langOf(event));
+    const card = c.component as Record<string, unknown>, view = endedView(e, cardLang(event, c.session));
     // `signs` says it to the apps already out: nothing to sign, and why, where they said the request couldn't be read.
     c.component = { ...card, ended: view, ...(card.type === "approval" ? { signs: { card: false, takes: "none", words: view.words } } : {}) };
   }
   const when = await hoursOfCards(event, me, components, deps);
-  await markHandsOff(event, me, components, deps, langOf(event), when);
+  await markHandsOff(event, me, components, deps, when);
   await markSteps(event, me, taf, components, deps, messages, drafts);
   // After the marks: a precheck on this read may have kept a waiting app's note (other_app_first), and that app's card,
   // shown without the draft, is answered on this same read rather than the next (two cards drawn in one second).
@@ -6432,7 +6467,7 @@ async function markSigns(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
       continue;
     }
     const line = [hour?.line, handsOff].filter(Boolean).join(" ");
-    const after = sentencesWithin(rest.signs.words ?? "", HANDS_OFF_WORDS_MAX - line.length - 1, langOf(event));
+    const after = sentencesWithin(rest.signs.words ?? "", HANDS_OFF_WORDS_MAX - line.length - 1, cardLang(event, c.session));
     c.component = { ...rest, signs: { ...rest.signs, words: [line, after].filter(Boolean).join(" ") } } as ThreadComponent["component"];
     if (key && (!draft || status === "draft")) await deps.coach!.put(key, { hands_off: handsOff ? handsOffOf(rest.hands_off) : [], ...(hour ? { ...hour.time, zone: hour.zone, words: hour.line } : {}), ...(draft ? { draft } : {}), at: nowOf(deps).toISOString() }, new Date(nowOf(deps).getTime() + APPROVED_DRAFT_KEPT_MS)).catch(() => undefined);
   }
@@ -6665,7 +6700,7 @@ function askedBy(c: ThreadComponent): AskedFor | undefined {
  * A draft that couldn't be read says nothing of itself, and its card is left as it was: the tap reads it again.
  */
 async function wholeCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps, tell = true): Promise<{ drafts: DraftsRead; makes: Map<ThreadComponent, string>; waits?: { session: string; run: string } }> {
-  const lang = langOf(event), now = nowOf(deps);
+  const now = nowOf(deps);
   const draftOfCard = (c: ThreadComponent) => {
     const card = c.component as { type?: unknown; draft?: unknown } | undefined;
     return !c.answer && card?.type === "approval" && typeof card.draft === "string" ? card.draft : "";
@@ -6687,7 +6722,7 @@ async function wholeCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, componen
     const component = str((c.component as { id?: unknown }).id), key = `${me.tenantID}#approval-replaced#${c.session}#${c.run}#${component}`;
     const told = tell && deps.coach && me.capabilities.includes("cards.manage") && component
       ? await tellOnce(event, me, taf, c, component, { claim: `${key}#claim`, told: key }, deps, async () => ({ answer: REPLACED_ANSWER }), () => console.log("approval precheck: replaced")) : undefined;
-    c.answer = told ?? toldAnswer({ answer: REPLACED_ANSWER, at: newer.at }, lang);
+    c.answer = told ?? toldAnswer({ answer: REPLACED_ANSWER, at: newer.at }, cardLang(event, c.session));
   }));
   const open = components.filter((c) => draftOfCard(c));
   // As Coach wrote each card, before any mark of ours is put on it.
@@ -6703,8 +6738,8 @@ async function wholeCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, componen
     drafts.set(id, read);
     const draft = read?.draft;
     if (!draft || !cards || !draftUnfinished(draft)) return draft && { draft };
-    if (!keysToo) return { draft, said: notTheirsToApprove(lang) };
-    const ctx = withRules({ ...checkContext(event, me, deps), taf: taf.id, session: c.session }, me, c.session, deps);
+    if (!keysToo) return { draft, said: notTheirsToApprove(cardLang(event, c.session)) };
+    const ctx = { ...withRules({ ...checkContext(event, me, deps), taf: taf.id, session: c.session }, me, c.session, deps), lang: cardLang(event, c.session) };
     const done = await within(draftWhole(draft, id, ctx), Math.max(1, SIGNS_READ_MS - (Date.now() - began))).catch(() => undefined) ?? { draft };
     drafts.set(id, { draft: done.draft });
     return done;
@@ -6738,7 +6773,7 @@ async function wholeCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, componen
       }
       if (fault !== "unread") said = fault;
     }
-    said ??= draftUnfinished(draft) && await wholeTimeOver(wholeKeys.since(me.tenantID, id, c.session, showing), c.at, now, deps) ? unfinishedInTime(draft, lang) : undefined;
+    said ??= draftUnfinished(draft) && await wholeTimeOver(wholeKeys.since(me.tenantID, id, c.session, showing), c.at, now, deps) ? unfinishedInTime(draft, cardLang(event, c.session)) : undefined;
     if (!said) {
       components.splice(components.indexOf(c), 1);
       waits = { session: c.session, run: c.run };
@@ -6746,7 +6781,7 @@ async function wholeCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, componen
     }
     const keys = { claim: wholeKeys.claim(me.tenantID, id, c.session, showing), told: wholeKeys.told(me.tenantID, id, c.session, showing) };
     const told = cards && tell && component ? await tellOnce(event, me, taf, c, component, keys, deps, async () => said, () => console.log(`approval precheck: ${said.code}`)) : undefined;
-    c.answer = told ?? toldAnswer({ answer: said.answer, at: now.toISOString(), note: said.untold ?? said.note }, lang);
+    c.answer = told ?? toldAnswer({ answer: said.answer, at: now.toISOString(), note: said.untold ?? said.note }, cardLang(event, c.session));
   }));
   return { drafts, makes, ...(waits ? { waits } : {}) };
 }
@@ -6758,9 +6793,9 @@ async function wholeCards(event: HTTPEvent, me: KIFFIdentity, taf: Taf, componen
  * the taf, so a yes has one end.
  */
 async function yesUnderWay(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadComponent, component: string, id: string, draft: DraftRead, tell: boolean, deps: Deps): Promise<CardAnswer> {
-  const now = nowOf(deps), showing = showingOf(component, c);
-  const approved = toldAnswer({ answer: "approved", at: draft.confirmedAt ?? now.toISOString() }, langOf(event));
-  if (draft.confirmedBy && draft.confirmedBy !== me.subject) approved.words = wordsIn(langOf(event)).approval_answer_approved_by_colleague;
+  const lang = cardLang(event, c.session), now = nowOf(deps), showing = showingOf(component, c);
+  const approved = toldAnswer({ answer: "approved", at: draft.confirmedAt ?? now.toISOString() }, lang);
+  if (draft.confirmedBy && draft.confirmedBy !== me.subject) approved.words = wordsIn(lang).approval_answer_approved_by_colleague;
   if (!tell || !(now.getTime() - Date.parse(draft.confirmedAt ?? "") >= YES_TOLD_MS)) return approved;
   const store = deps.coach!, held = approvedMadeKey(me.tenantID, id);
   if (!(await store.once(held, new Date(now.getTime() + HANDOVER_HELD_MS)).catch(() => false))) return approved;
@@ -6839,12 +6874,12 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
   const seen = new Set([...[...waiting, ...signIns].map((c) => (c.component as { grant: string }).grant), ...[...jobs.values()].flatMap((d) => d.job.connects.map((x) => x.grant))]);
   if (deps.coach) await refreshConnected(deps.coach, me.tenantID, grants.filter((g) => seen.has(g.id)), deps.now?.() ?? new Date());
   await markNoApp(event, me, taf, noApp, read, draftOf, unread, deps);
-  markWider([...waiting, ...signIns], grants, langOf(event));
+  markWider(event, [...waiting, ...signIns], grants);
   const can = (new URLSearchParams(event.rawQueryString ?? "").get("can") ?? "").split(",").map((x) => x.trim()).filter(Boolean);
-  const lang = langOf(event);
   // What a waiting card says of its connection is read from it as it is now: whether it only reads, and whether the money it
   // moves is real, where the person signs. One that wasn't read keeps the words markConnected gave it, which claim neither.
   for (const c of waiting) {
+    const lang = cardLang(event, c.session);
     const { connection: _kept, ...card } = c.component as { grant: string; draft?: unknown; connection?: unknown };
     const grant = grants.find((g) => g.id === card.grant);
     if (!grant) continue;
@@ -6859,6 +6894,7 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     c.component = { ...card, connection: { done: true, words } } as ThreadComponent["component"];
   }
   for (const c of waiting) {
+    const lang = cardLang(event, c.session);
     const card = c.component as { grant: string; draft?: unknown };
     const grant = grants.find((g) => g.id === card.grant);
     const unsigned = (why: string) => {
@@ -6976,7 +7012,7 @@ async function cardWords(me: KIFFIdentity, session: string, cards: readonly unkn
  * some of its list. Once KIFF issued the draft, this read goes on connecting its apps.
  */
 async function markJob(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadComponent, draft: JobDraft, read: MarksRead, deps: Deps): Promise<void> {
-  const lang = langOf(event);
+  const lang = cardLang(event, c.session);
   const { grants, some } = read;
   const { connects, worded } = draft.job;
   // Its grant is the draft's, and "connected" drawn of one app says nothing of the job: neither is kept from before.
@@ -6985,7 +7021,7 @@ async function markJob(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadCo
   const mark = (signs: { card: boolean; takes: string; words?: string }, over = connects, title?: string) => {
     const grant = over.find((x) => grants.some((g) => g.id === x.grant)) ?? over[0];
     c.component = { ...card, ...(grant ? { grant: grant.grant } : {}), ...(title ? { title } : {}), signs } as ThreadComponent["component"];
-    if (grant) markWider([c], grants, lang);
+    if (grant) markWider(event, [c], grants);
   };
   /** Nothing to sign here now, and why, in the person's words. */
   const unsigned = (words: string, why: string) => {
@@ -7042,7 +7078,7 @@ const jobKeys = {
  * the card is drawn answered; one closed for good, it hears why. Until then the card says what's being connected.
  */
 async function connectOnRead(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadComponent, draft: JobDraft, grants: ApprovalGrant[], deps: Deps): Promise<{ note: string; open?: string[] } | { answer: CardAnswer }> {
-  const lang = langOf(event);
+  const lang = cardLang(event, c.session);
   const card = c.component as { id?: unknown; draft: string; hands_off?: unknown };
   const component = String(card.id ?? "");
   const waits = { note: connectingNote(draft.job.connects, grants, lang) };
@@ -7059,7 +7095,7 @@ async function connectOnRead(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Th
     return waits;
   }
   if (!(await deps.coach.once(jobKeys.claim(me.tenantID, c.session, showingOf(component, c)), new Date(now.getTime() + JOB_CONNECT_CLAIM_MS)).catch(() => false))) return waits;
-  const ctx = { ...checkContext(event, me, deps), taf: taf.id, component, session: c.session };
+  const ctx = { ...checkContext(event, me, deps), taf: taf.id, component, session: c.session, lang };
   const tell = async (told: PrecheckTold): Promise<{ answer: CardAnswer }> => {
     const kept = new Date(now.getTime() + PRECHECK_KEPT_MS);
     // Kept before Coach is told, so the phone's own report of the same approval, landing now, isn't said to it twice.
@@ -7105,9 +7141,8 @@ async function connectOnRead(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Th
  * answer the tap (precheck), so Coach drafts again and the person never meets a card with no way on.
  */
 async function markNoApp(event: HTTPEvent, me: KIFFIdentity, taf: Taf, cards: ThreadComponent[], { grants, some }: MarksRead, draftOf: ReadDraft, unread: ReadonlySet<string>, deps: Deps): Promise<void> {
-  const lang = langOf(event);
-  const w = wordsIn(lang);
   for (const c of cards) {
+    const lang = cardLang(event, c.session), w = wordsIn(lang);
     const { title: _title, text: _text, ...card } = c.component as { draft: string; title?: unknown; text?: unknown };
     const info = await draftOf(card.draft);
     const base = !!info && info.status === "draft" && !!info.version && !!info.agent && Array.isArray(info.cards) &&
@@ -7219,14 +7254,14 @@ export function typedKey(tenant: string, taf: string): string {
   return `${tenant}#typed#${taf}`;
 }
 
-function markWider(cards: ThreadComponent[], grants: ApprovalGrant[], lang: Lang): void {
+function markWider(event: HTTPEvent, cards: ThreadComponent[], grants: ApprovalGrant[]): void {
   for (const c of cards) {
     const card = c.component as { grant: string };
     const grant = grants.find((g) => g.id === card.grant);
     // planque keeps it on the connector's request, never at the grant's top level (grantView).
     if (grant?.request.connector?.usual_access !== true) continue;
     const vendor = grant.vendor || vendorName(grant.request.server) || "";
-    c.component = { ...card, wider: { words: wordsIn(lang).card_wider(vendor || undefined, connectRoute(grant)) } };
+    c.component = { ...card, wider: { words: wordsIn(cardLang(event, c.session)).card_wider(vendor || undefined, connectRoute(grant)) } };
   }
 }
 
@@ -7264,8 +7299,7 @@ const splitKeys = {
  */
 async function refuseSplitApprovals(event: HTTPEvent, me: KIFFIdentity, taf: Taf, components: ThreadComponent[], deps: Deps): Promise<void> {
   if (!deps.coach || !me.capabilities.includes("cards.manage")) return;
-  const lang = langOf(event);
-  const shown = (t: PrecheckTold): CardAnswer => ({ state: "answered", words: approvalAnswerWords({ type: "approval", answer: t.answer, note: t.note }, lang) ?? "", at: t.at,
+  const shown = (t: PrecheckTold, lang: Lang): CardAnswer => ({ state: "answered", words: approvalAnswerWords({ type: "approval", answer: t.answer, note: t.note }, lang) ?? "", at: t.at,
     ...(settledApprovalAnswer(t.answer) ? { answer: settledApprovalAnswer(t.answer) } : {}) });
   for (const c of components) {
     const card = c.component as { type?: unknown; grant?: unknown; draft?: unknown; id?: unknown } | undefined;
@@ -7281,7 +7315,7 @@ async function refuseSplitApprovals(event: HTTPEvent, me: KIFFIdentity, taf: Taf
     const kept = new Date(now.getTime() + WAITING_DRAFT_KEPT_MS);
     if (!(await deps.coach.once(claim, kept).catch(() => false))) {
       const told = (await deps.coach.get(toldKey).catch(() => undefined)) as PrecheckTold | undefined;
-      if (told && typeof told.answer === "string" && typeof told.at === "string") { c.answer = shown(told); unmark(c); }
+      if (told && typeof told.answer === "string" && typeof told.at === "string") { c.answer = shown(told, cardLang(event, c.session)); unmark(c); }
       continue;
     }
     const release = () => deps.coach!.remove(claim).catch(() => undefined);
@@ -7296,7 +7330,7 @@ async function refuseSplitApprovals(event: HTTPEvent, me: KIFFIdentity, taf: Taf
     console.log("approval shown without its waiting draft: answered");
     const told: PrecheckTold = { answer, at: now.toISOString() };
     await deps.coach.put(toldKey, told, kept).catch(() => undefined);
-    c.answer = shown(told);
+    c.answer = shown(told, cardLang(event, c.session));
     unmark(c);
   }
 }
@@ -7358,7 +7392,7 @@ async function tellOnce(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadC
   if (!(await deps.coach!.once(keys.claim, kept).catch(() => false))) {
     before = await toldBefore(keys.told, deps);
     if (!before) return undefined;
-    if (!leftUntold(before, now) || !(await deps.coach!.once(again, new Date(now.getTime() + TELLING_MS)).catch(() => false))) return toldAnswer(before, langOf(event));
+    if (!leftUntold(before, now) || !(await deps.coach!.once(again, new Date(now.getTime() + TELLING_MS)).catch(() => false))) return toldAnswer(before, cardLang(event, c.session));
   }
   const release = async () => { for (const key of [keys.told, again, keys.claim]) await deps.coach!.remove(key).catch(() => undefined); };
   try {
@@ -7384,7 +7418,7 @@ async function tellOnce(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadC
   await deps.coach!.put(keys.told, told, kept).catch(() => undefined);
   log?.();
   await keepApprovalNote(deps, me.tenantID, c.session, component, out.answer, out.note);
-  return toldAnswer(told, langOf(event));
+  return toldAnswer(told, cardLang(event, c.session));
 }
 
 /** How long the owner's reason for an approval tafs cloud answered in their place is kept, to show beside its card. */
@@ -7410,7 +7444,7 @@ async function keepApprovalNote(deps: Deps, tenant: string, session: string, com
  */
 async function fillApprovalNotes(event: HTTPEvent, me: KIFFIdentity, components: ThreadComponent[], deps: Deps): Promise<void> {
   if (!deps.coach) return;
-  const lang = langOf(event);
+  await readCardLangs(event, me, components.map((c) => c.session), deps);
   await Promise.all(components.map(async (c) => {
     const card = c.component as { type?: unknown; id?: unknown } | undefined;
     const settled = c.answer?.answer;
@@ -7421,7 +7455,7 @@ async function fillApprovalNotes(event: HTTPEvent, me: KIFFIdentity, components:
     if (!id) return;
     const kept = (await deps.coach!.get(approvalNoteKey(me.tenantID, c.session, id)).catch(() => undefined)) as { note?: unknown } | undefined;
     if (typeof kept?.note !== "string" || !kept.note) return;
-    c.answer = { ...c.answer, words: again ? kept.note : approvalAnswerWords({ type: "approval", answer: settled, note: kept.note }, lang) ?? c.answer.words };
+    c.answer = { ...c.answer, words: again ? kept.note : approvalAnswerWords({ type: "approval", answer: settled, note: kept.note }, cardLang(event, c.session)) ?? c.answer.words };
   }));
 }
 
@@ -7446,7 +7480,7 @@ async function precheck(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadC
   const showing = `${showingOf(component, c)}${ask.step === "connect" ? "#connect" : ""}${ask.changed ? "#changed" : ""}`;
   const keys = { claim: precheckKeys.claim(me.tenantID, ask.draft, ask.version, c.session, showing), told: precheckKeys.told(me.tenantID, ask.draft, ask.version, c.session, showing) };
   // A taf with no app's card (no grant) is checked as Approve checks it (decideNoApp's checks), else as a Card's approval.
-  const ctx = withRules({ ...checkContext(event, me, deps), taf: taf.id, session: c.session }, me, c.session, deps);
+  const ctx = { ...withRules({ ...checkContext(event, me, deps), taf: taf.id, session: c.session }, me, c.session, deps), lang: cardLang(event, c.session) };
   return tellOnce(event, me, taf, c, component, keys, deps, async () => {
     const out = await within(!ask.grant ? checkNoApp({ draft: ask.draft, shown_draft: ask.version, card: { draft: ask.draft } }, ctx)
       : checkDraft({ grant: ask.grant, draft: ask.draft, shown_draft: ask.version }, ctx, grants), PRECHECK_MS).catch(() => undefined);
@@ -7479,7 +7513,7 @@ async function earlierFirst(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: Thr
   const before = await toldBefore(keys.told, deps);
   // What was found then is what Coach hears, however the look would end now.
   if (before) return tellOnce(event, me, taf, c, component, keys, deps, async () => before, () => console.log("approval precheck: left untold"));
-  const ctx = withRules(checkContext(event, me, deps), me, c.session, deps);
+  const ctx = { ...withRules(checkContext(event, me, deps), me, c.session, deps), lang: cardLang(event, c.session) };
   let out: Awaited<ReturnType<typeof earlierConnectionOnRead>>;
   try {
     out = await within(earlierConnectionOnRead({ grant: grant.id, ...(draft ? { draft } : {}) }, grant, ctx), SIGNS_READ_MS);
@@ -7519,7 +7553,7 @@ async function reaskNothingOpens(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c
   if (before) return tellOnce(event, me, taf, c, component, keys, deps, async () => before, () => console.log("approval precheck: left untold"));
   let out: Awaited<ReturnType<typeof reaskNothingOpensOnRead>>;
   try {
-    out = await within(reaskNothingOpensOnRead(grant, checkContext(event, me, deps)), SIGNS_READ_MS);
+    out = await within(reaskNothingOpensOnRead(grant, { ...checkContext(event, me, deps), lang: cardLang(event, c.session) }), SIGNS_READ_MS);
   } catch {
     return undefined;
   }
@@ -7538,7 +7572,7 @@ async function connectedElsewhere(event: HTTPEvent, me: KIFFIdentity, taf: Taf, 
   // A Card's draft, or another app's connection, that wasn't read: the next read of the chat settles it.
   if (card && (!card.read || all.some)) return undefined;
   const component = String((c.component as { id?: unknown })?.id ?? "");
-  const outcome = component ? connectedOnRead(grant, all.grants, c.at, card as { read: DraftRead } | undefined, { now: nowOf(deps), lang: langOf(event) }) : undefined;
+  const outcome = component ? connectedOnRead(grant, all.grants, c.at, card as { read: DraftRead } | undefined, { now: nowOf(deps), lang: cardLang(event, c.session) }) : undefined;
   if (!outcome) return undefined;
   const showing = showingOf(component, c);
   const keys = { claim: jobKeys.claim(me.tenantID, c.session, showing), told: jobKeys.told(me.tenantID, c.session, showing) };
@@ -9207,7 +9241,7 @@ async function approvalAskRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, co
   if (approval && await saidNo(me, taf, component, approval, deps)) throw saidNoAlready(event);
   if (approval?.changed && await changedSince(event, me, approval.changed.card, approval.changed.since, deps)) throw changedAlready(event);
   if (approval) ask.card = { ...(approval.draft ? { draft: approval.draft } : {}), ...(approval.grant ? { grant: approval.grant } : {}), ...(handsOff?.length ? { hands_off: handsOff } : {}), ...(approval.works ? { works: approval.works } : {}), ...(approval.first_run_undrawn ? { first_run_undrawn: true } : {}) };
-  const coded = await decideCoded(ask, withRules({ ...ctx, session: card.session, ...(approval?.whole ? { whole: true as const } : {}) }, me, card.session, deps)).catch((err) => {
+  const coded = await decideCoded(ask, { ...withRules({ ...ctx, session: card.session, ...(approval?.whole ? { whole: true as const } : {}) }, me, card.session, deps), lang: await cardLangIn(event, me, card.session, deps) }).catch((err) => {
     console.log(approvalAskLine(component, kind, ask, { outcome: "error", code: errorCode(err) }));
     return approvalFailure(err);
   });
@@ -9304,7 +9338,7 @@ async function approvalReportRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf,
   if (!card) throw new HTTPError(404, "no card of yours by that id");
   const uri = event.rawPath + (event.rawQueryString ? `?${event.rawQueryString}` : "");
   const signed = { method: "POST", uri, body: rawBody(event), ...signedBy(event) };
-  const outcome = await settleApproval(askID, report, { ...ctx, signed, session: card.session, ...(card.whole ? { whole: true as const } : {}) }).catch(approvalFailure);
+  const outcome = await settleApproval(askID, report, { ...ctx, signed, session: card.session, ...(card.whole ? { whole: true as const } : {}), lang: await cardLangIn(event, me, card.session, deps) }).catch(approvalFailure);
   // Settled by an earlier report of it (the sign-in's return, then the fingerprint): the phone hears that outcome again,
   // as "Already approved" reads, and Coach isn't told twice. One Coach never got (telling it failed) is told now.
   const said = { outcome: "answered", answer: outcome.answer, ...(outcome.note ? { note: outcome.note } : {}), session: card.session };
@@ -9544,7 +9578,7 @@ function agreeChecks(card: { type?: string }, answer: unknown): void {
  */
 async function chatThread(event: HTTPEvent, me: KIFFIdentity, taf: Taf, session: string, deps: Deps) {
   const [only, titles] = await Promise.all([ownChat(me, taf, session, deps), titlesOf(event, me, taf, deps)]);
-  const read = await conversation(me, taf, deps, only, false, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event));
+  const read = await conversation(me, taf, deps, only, false, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event), (id) => cardLangIn(event, me, id, deps));
   await handOverShown(me.tenantID, taf, read.components, deps);
   const waits = await markSigns(event, me, taf, read.components, deps, read.messages);
   return { ...read, waits };
@@ -10827,7 +10861,7 @@ async function trialRoute(event: HTTPEvent, method: string, parts: string[], me:
     const open = await openTrialOf(me, taf, deps);
     if (!open.session) return { messages: [], components: [], working: false, steering: [] };
     const [only, titles] = await Promise.all([ownChat(me, taf, open.session, deps, "trial"), titlesOf(event, me, taf, deps)]);
-    const { messages, components, held, drives, sessions, drawn } = await conversation(me, taf, deps, only, false, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event));
+    const { messages, components, held, drives, sessions, drawn } = await conversation(me, taf, deps, only, false, titles, langOf(event), undefined, bearer(event), drawsChangeCard(event), (id) => cardLangIn(event, me, id, deps));
     const latest = await latestRun(me, taf, sessions, drawn, deps, langOf(event));
     return { messages, components, items: threadItems(messages, components, held, drives), working: latest.working, steering: latest.steering, ...(latest.capped ? { capped: latest.capped } : {}), ...(latest.stopped ? { stopped: latest.stopped } : {}), ...(latest.failed ? { failed: latest.failed } : {}), ...(latest.ended ? { ended: latest.ended } : {}) };
   }
@@ -20943,7 +20977,8 @@ async function improvedVersionFor(tenant: string, coach: string, r: Run, cardID:
     const hours = made && hoursLine(made, version, saidLang(want.owner_lang) ?? made.ownerLang ?? "en", deps.now?.() ?? new Date(), await hoursNow(me, made, live, deps));
     return { version, ...(hours ? { hours } : {}) };
   } catch (err) {
-    if (err instanceof HTTPError && err.status >= 400 && err.status < 500) return { failed: err.message };
+    // As a new taf's: the refusal is Coach's to mend, and its person never reads a server's words (oneHandOver).
+    if (err instanceof HTTPError && err.status >= 400 && err.status < 500) return sentBack(r.id, err.status === 400 ? "field" : "refused", err.message);
     throw err;
   }
 }
@@ -21160,7 +21195,7 @@ async function newTafFor(tenant: string, coach: string, r: Run, taf: NewTaf, taf
       if (err.extra?.code === "claim_refused") return sentBack(r.id, "claim_refused", err.message);
       // A field Coach wrote that tafs cloud refused (a 400: the check, the schedule, the kickoff…) is Coach's to fix, and
       // the owner never reads it (oneHandOver).
-      return err.status === 400 ? sentBack(r.id, "field", err.message) : { failed: err.message };
+      return sentBack(r.id, err.status === 400 ? "field" : "refused", err.message);
     }
     throw err;
   }
