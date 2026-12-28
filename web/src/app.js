@@ -368,7 +368,7 @@ async function loadSide() {
 /** The welcome: tick, then Continue goes to KIFF's page with a fresh trip. */
 function signIn(note) {
   let ticked = false;
-  const redraw = (n = note) => drawBare(signInView({ w, device, ticked, note: n, onTick, onContinue }));
+  const redraw = (n = note) => drawBare(signInView({ w, ticked, note: n, onTick, onContinue }));
   const onTick = (on) => { ticked = on; redraw(); };
   const onContinue = async () => {
     try {

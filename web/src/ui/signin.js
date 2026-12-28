@@ -24,9 +24,10 @@ export function consentView({ w, ticked, onTick }) {
 /**
  * The welcome, as the iPad's (`OnboardingView`): Board 1, "tafs", what a taf does, and the three things a Card means, each
  * with its colour; then the terms to agree to and Continue, which signs in with KIFF. The iPad's "Sign in with your phone"
- * and "Try it with sample data" aren't here: a browser adds itself from Account, and the web has no sample.
+ * and "Try it with sample data" aren't here: a browser adds itself from Account, and the web has no sample. Nor is the
+ * old line on approving this device in KIFF, which the iPad's welcome hasn't drawn since the Terms tick became the one way in.
  */
-export function signInView({ w, device, ticked, note, onTick, onContinue }) {
+export function signInView({ w, ticked, note, onTick, onContinue }) {
   const point = (lead, rest, tone) => h("li", { class: `point ${tone}` }, h("span", { class: "dot", "aria-hidden": "true" }),
     h("span", {}, h("strong", {}, w(lead)), " ", h("span", { class: "soft" }, w(rest))));
   return h("main", { class: "sign-in welcome" },
@@ -41,7 +42,6 @@ export function signInView({ w, device, ticked, note, onTick, onContinue }) {
       consentView({ w, ticked, onTick }),
       // The age line, as the iPad's (`Onboarding.ageLine`), 12 dim.
       h("p", { class: "dim age" }, w("onboarding.age")),
-      h("p", { class: "dim small" }, w("sign_in.lead", { device })),
       note ? h("p", { class: "no", role: "alert" }, note) : null,
       h("button", { id: "continue", class: "brand", disabled: !ticked, onclick: onContinue }, w("common.continue"))));
 }
