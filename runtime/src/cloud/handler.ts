@@ -36,7 +36,7 @@ import { definition, digest, keyRef, ownerNotesIn } from "./tafdef.js";
 import { answered, CHROME_CHOICES_VERSION, chromeChoicesOf, chromeChoicesView, chromeIdOk, keepChromeChoices, parseChoices, widens } from "./chrome-choices.js";
 import { COMPUTER_PLATFORMS, readDevicePlatforms, type ReadyAnswer, readyAnswer, settle } from "./ready.js";
 import { type Access, type Held, avatarRim, byHolder, freeColor, headlineOf, listable, type Mandate, MASCOT_MOTION, readAccess, readArchived, readDidThisHappen, readMandates, readExceptions, readRanOut, readKIFF, readThisDevice, readUnsure, relevantNow, stateOf, summary } from "./home.js";
-import { AGENTS_MAX_INPUT, heldCards, improveContext, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownerWords, recentCalls } from "./improve.js";
+import { AGENTS_MAX_INPUT, heldCards, improveContext, type ImprovedTaf as ImproveInput, NEWER_SHOWN, ownCards, ownerWords, recentCalls } from "./improve.js";
 import { endedLine, failedLine, failureCode, requestOf, retryOffered, runFailure, skippedOf, summaryOf, whenIn, workOf } from "./work.js";
 import { cardDayLine, isoIn, offsetIn, placeOfZone } from "./zonetime.js";
 import { vendorReach, YOUR_STEP_TOOL, yourStepsOf } from "./yourstep.js";
@@ -11289,7 +11289,7 @@ function readLiveCards(event: HTTPEvent, taf: Taf, deps: Deps): Promise<CardRevi
 /** readLiveCards, for a read that holds its session's token and no request. */
 async function cardsNow(token: string, taf: Taf, deps: Deps): Promise<CardRevision[]> {
   const mandates = await readMandates(token, deps.fetch, deps.kiffBase);
-  return cardRevisions(token, heldCards(mandates, taf.kiffAgent).map((c) => c.id), deps.fetch, deps.kiffBase);
+  return cardRevisions(token, ownCards(mandates, taf.kiffAgent).map((c) => c.id), deps.fetch, deps.kiffBase);
 }
 
 /**
@@ -12007,7 +12007,7 @@ async function knobRoute(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Dep
   const { counts } = workOf(today, zone, now, []);
   const job = jobMaybe(taf);
   // Its Cards are read only when its hours are in another place than the account's days: nothing to say otherwise.
-  const daily = !!schedule && (schedule.time_zone || "UTC") !== zone && limitsADay(await readMandates(bearer(event), deps.fetch, deps.kiffBase).then((all) => heldCards(all, taf.kiffAgent), () => []));
+  const daily = !!schedule && (schedule.time_zone || "UTC") !== zone && limitsADay(await readMandates(bearer(event), deps.fetch, deps.kiffBase).then((all) => ownCards(all, taf.kiffAgent), () => []));
   // What the waiting change does to the taf that runs, beside its dial, drawn above its yes (draftOf).
   const read = pending !== undefined ? await draftChangeOf(bearer(event), lang, me, taf, versions, pending, deps) : undefined;
   // A change made of words says when it works too: Coach's own sentence may have named another hour.

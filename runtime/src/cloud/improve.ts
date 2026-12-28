@@ -95,27 +95,28 @@ function list(v: unknown): unknown[] {
 /** One line of text: what's written beside it can't begin a line of its own. */
 const flat = (v: unknown) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "");
 
+/** The active Cards that `agent` alone holds, as KIFF lists them: for code to read, never for a model. */
+export function ownCards(mandates: unknown[], agent: string): Array<Record<string, unknown> & { id: string }> {
+  return (mandates as Array<Record<string, unknown> & { id: string }>).filter((m) => {
+    const holders = Array.isArray(m.subjects) ? (m.subjects as unknown[]) : [m.subject];
+    return typeof m.id === "string" && m.active !== false && holders.length === 1 && holders[0] === agent;
+  });
+}
+
 /**
  * The taf's active Cards, each in KIFF's own words. A Card's fields aren't given: a limit there is in its currency's
- * smallest unit with nothing beside it that says so, and 10000 was read as ten thousand euros where 100 were signed.
+ * smallest unit, with nothing beside it that says so.
  */
 export function heldCards(mandates: unknown[], agent: string): HeldCard[] {
-  const out: HeldCard[] = [];
-  for (const raw of mandates) {
-    const m = raw as Record<string, unknown>;
-    const holders = Array.isArray(m.subjects) ? (m.subjects as unknown[]) : [m.subject];
-    if (typeof m.id !== "string" || m.active === false || holders.length !== 1 || holders[0] !== agent) continue;
-    out.push({
-      id: m.id,
-      title: flat(m.title) || m.id,
-      lines: list(m.lines).map(flat).filter(Boolean),
-      tools: list(m.grants).flatMap((g) => {
-        const { action, title } = g as { action?: unknown; title?: unknown };
-        return typeof action === "string" && action ? [{ name: action, ...(flat(title) ? { title: flat(title) } : {}) }] : [];
-      }),
-    });
-  }
-  return out;
+  return ownCards(mandates, agent).map((m) => ({
+    id: m.id,
+    title: flat(m.title) || m.id,
+    lines: list(m.lines).map(flat).filter(Boolean),
+    tools: list(m.grants).flatMap((g) => {
+      const { action, title } = g as { action?: unknown; title?: unknown };
+      return typeof action === "string" && action ? [{ name: action, ...(flat(title) ? { title: flat(title) } : {}) }] : [];
+    }),
+  }));
 }
 
 /** What stands above the taf's Cards in an improvement's opening. */

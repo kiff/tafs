@@ -313,7 +313,7 @@ function figuresGiven(events: readonly Event[]): { wrote: Set<string>; signed: S
     if (typeof text !== "string") continue;
     typed.push(ownerWords(text.trim()));
     addFigures(wrote, ownerWords(text.trim()));
-    for (const line of signedLines(text)) addFigures(signed, line);
+    for (const line of signedLines(text)) addFigures(wrote, line);
   }
   return { wrote, signed, typed, tools };
 }

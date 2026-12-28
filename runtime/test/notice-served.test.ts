@@ -134,8 +134,9 @@ describe("marks a figure the person didn't give, whether Coach marked it or not"
     // An app's connection approved alone signs no rule: so its figures are still Coach's.
     const connected = [{ kind: "component", body: shown([day(50000)]) }, { kind: "component", body: { type: "approval", id: "g", grant: "grt_1" } }, { kind: "answered", body: { id: "g", type: "approval", answer: "approved" } }];
     expect(marks(connected, [day(50000)])).toEqual([true]);
-    const card = { id: "c1", subject: "pay", on_exceed: "refuse", grants: [{ action: "pay_supplier", per_action_max: [{ quantity: "sum(amount)", max: 5000 }] }], aggregates: [{ quantity: "sum(amount)", limit: 50000, window: "calendar_day" }] };
-    const change = improveContext({ id: "t1", name: "Pays", job: "pays", kiffAgent: "pay" }, { tools: [], rules: [] }, [], "Also email me", [card as never]);
+    // A Card's sums as KIFF says them: 5000 and 50000 cents are its person's 50 and 500 euros, and nothing else on it is.
+    const card = { id: "c1", title: "Pays suppliers", tools: [], lines: ["Pay a supplier: up to €50 each; more asks you first", "€500 in total a day, UTC, then it asks you"] };
+    const change = improveContext({ id: "t1", name: "Pays", job: "pays", kiffAgent: "pay" }, [], "Also email me", [card]);
     expect(marks([said(change)], [each(5000), day(50000), { ...day(70000), window: "rolling_7d" }])).toEqual([false, false, true]);
   });
 
