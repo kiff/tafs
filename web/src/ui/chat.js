@@ -62,15 +62,19 @@ export function chatView({ w, title, thread, note, sending, onBack, onSend, onAn
   // The box wraps and grows to six lines, then scrolls; Return sends, Shift-Return or Option-Return adds a line, as the
   // Mac's composer (tafs-macos#493). A key that finishes an input method's composition never sends.
   const grow = () => { box.style.height = "auto"; box.style.height = Math.min(box.scrollHeight, sixLines(box)) + "px"; };
-  const box = h("textarea", { id: "message", rows: 1, maxlength: 2000, placeholder: w("chat.write_next"), "aria-label": w("chat.write_next"),
-    oninput: () => grow(),
+  // As the iPad's: "Message <the taf>", and "Write the next message" while it's working on one.
+  const hint = sending || !title ? w("chat.write_next") : w("chat.message_taf", { taf: title });
+  const box = h("textarea", { id: "message", rows: 1, maxlength: 2000, placeholder: hint, "aria-label": hint,
+    oninput: () => { grow(); send.disabled = sending || !box.value.trim(); },
     onkeydown: (e) => {
       if (e.key !== "Enter" || e.shiftKey || e.altKey || e.isComposing || e.keyCode === 229) return;
       e.preventDefault();
       form.requestSubmit();
     } });
-  const form = h("form", { class: "composer", onsubmit: (e) => { e.preventDefault(); if (box.value.trim()) onSend(box.value); } },
-    box, h("button", { id: "send", type: "submit", disabled: sending }, sending ? w("common.sending") : w("common.send")));
+  // Send is the iPad's round brand button with its arrow, named for a screen reader, and off while the box is empty.
+  const send = h("button", { id: "send", class: "send-round", type: "submit", disabled: true, "aria-label": sending ? w("common.sending") : w("common.send"),
+    title: w("common.send") }, h("span", { "aria-hidden": "true" }, "↑"));
+  const form = h("form", { class: "composer", onsubmit: (e) => { e.preventDefault(); if (box.value.trim()) onSend(box.value); } }, box, send);
   parts.push(form);
   // Coach's chat on a wide Coach: "Taking shape" beside it, as the Mac's and the iPad's, at 780 across or wider (a container
   // query in app.css); there the plan is the panel's, and narrower the panel is gone and the plan is in the chat.
