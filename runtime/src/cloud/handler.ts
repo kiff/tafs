@@ -2871,7 +2871,9 @@ async function makeTaf(body: Record<string, unknown>, me: KIFFIdentity, deps: De
     // A failed write may still have landed, the record's included: all of it
     // is undone, and the name is freed only if every part is gone.
     const recordGone = await deps.tafs.remove(me.tenantID, tafID).then(() => true, () => false);
-    const agentGone = await deps.agents.deleteAgent(me.tenantID, tafID).then(() => true, () => false);
+    // Removing an agent revokes its key in KIFF for good, and the one of Coach's draft is what a retry resumes with: there the
+    // schedule goes, so nothing runs by itself, and the definition waits for the retry, which writes it again.
+    const agentGone = await (fromSetup ? deps.agents.deleteSchedule(me.tenantID, tafID).catch((e: unknown) => { if (!(e instanceof AgentsError && e.status === 404)) throw e; }) : deps.agents.deleteAgent(me.tenantID, tafID)).then(() => true, () => false);
     const undone = recordGone && agentGone;
     // A draft's key stays kept, so a retry resumes with it; an agent_key is the caller's to send again.
     if (undone && !draftID) await deps.keys.remove(me.tenantID, tafID).catch(() => undefined);
@@ -3192,15 +3194,16 @@ const SETUP_NAMES = 10;
 
 /**
  * The names a Setup start tries, in order: the one this draft's start began
- * with alone, or name and "<name> 2", "<name> 3"… that no other taf has. The
+ * with alone, when it's the same one again, or name and "<name> 2", "<name> 3"… that no other taf has. The
  * start claims the first it can; a name claimed with no taf behind it (an
  * earlier start whose outcome isn't known) moves it on to the next.
  */
 async function setupNames(me: KIFFIdentity, name: string, draftID: string, deps: Deps): Promise<string[]> {
   const held = await deps.claims.get(me.tenantID, draftID);
-  // Its key may be claimed before its taf is named (connectAtYes): that start hasn't named it.
-  if (held?.name) return [held.name];
   const used = new Set((await deps.tafs.list(me.tenantID)).filter((t) => t.job !== SETUP_JOB).map((t) => t.name));
+  // The same start again, or one still under way: under its name alone. A later name counts, and so does another free one
+  // where a taf took this one since: what's the same twice is the place of the key (setupDraftKey).
+  if (held && held.name === name && !used.has(name)) return [name];
   const out: string[] = [];
   for (let n = 1; n < 100 && out.length < SETUP_NAMES; n++) {
     const suffix = n === 1 ? "" : ` ${n}`;
@@ -3943,7 +3946,6 @@ async function setupDraftKey(me: Pick<KIFFIdentity, "tenantID">, name: string, d
   connect ||= !!await deps.coach?.get(appsWaitKey(me.tenantID, draftID));
   const held = await deps.claims.get(me.tenantID, draftID);
   if (held) {
-    if (held.name && name && held.name !== name) throw new HTTPError(409, `this draft is starting the taf ${held.name}; start it with that name`);
     tafID = held.tafID;
   } else {
     // On record before the claim: kiff/agents claims a draft into one key
@@ -3951,17 +3953,22 @@ async function setupDraftKey(me: Pick<KIFFIdentity, "tenantID">, name: string, d
     await deps.claims.put(me.tenantID, draftID, { secret: "", name, agentID: "", tafID })
       .catch((err) => { throw new HTTPError(502, (err as Error).message); });
   }
+  // The engine answers the same place the same for ever, so it's this that keeps a taf that's made from being made over.
+  const standing = async (id: string) => { if (await deps.tafs.get(me.tenantID, id)) throw new HTTPError(409, "its taf is made already", { code: "claim_refused" }); };
   let claimed: TafDraftClaim;
   try {
+    if (held) await standing(tafID);
     claimed = await deps.agents.claimTafDraft(me.tenantID, draftID, keyRef(tafID), connect).catch(async (err: unknown) => {
       // Claimed at its yes, with nothing on record of where: it's in the one place that a yes claims into, or it's lost.
       const atYes = tafOfDraft(me.tenantID, draftID);
       if (!refused(err, "draft_claimed") || tafID === atYes) throw err;
+      await standing(atYes);
       const found = await deps.agents.claimTafDraft(me.tenantID, draftID, keyRef(atYes), connect);
       tafID = atYes;
       return found;
     });
   } catch (err) {
+    if (err instanceof HTTPError) throw err;
     if (err instanceof AgentsError && err.status === 404) {
       // Not Setup's: nothing was claimed, so the record goes and can't stand in the draft's own claim.
       if (!held) await deps.claims.remove(me.tenantID, draftID).catch(() => undefined);

@@ -5698,18 +5698,41 @@ describe("a taf Setup made (kiff/agents#91, #94)", () => {
     expect(w.agents.calls.filter((c) => c.startsWith("claimTafDraft"))).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `claimTafDraft drf_s1 kiff/${NEW}`]);
   });
 
-  it("resumes a Setup draft's start only under the name it was starting, never as a second taf", async () => {
+  // Removing an agent revokes its key in KIFF: a start tried again would make a taf that no app answers.
+  it("keeps the key of a start that failed once its taf was defined, with nothing left that runs, and a retry makes it", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+    const put = w.tafs.put.bind(w.tafs);
+    w.tafs.put = async () => { throw new Error("boom"); };
+    expect((await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: BODY })).status).toBe(502);
+    expect(w.agents.calls.filter((c) => c.startsWith("deleteAgent"))).toEqual([]);
+    expect(w.agents.schedules.has(`t_acme|${NEW}`)).toBe(false);
+    w.tafs.put = put;
+    const again = await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: BODY });
+    expect([again.status, again.body.taf.id, again.body.taf.name]).toEqual([200, NEW, "Refunds"]);
+    expect(w.agents.schedules.has(`t_acme|${NEW}`)).toBe(true);
+  });
+
+  it("takes the next free name for a start tried again where another taf took its name since", async () => {
     const w = world();
     w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
     w.agents.fail.set("putAgent", new Error("boom"));
-    w.agents.fail.set("deleteAgent", new Error("boom"));
+    expect((await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: BODY })).status).toBe(502);
+    w.tafs.held.set("t_acme#taf-eeee0000000000000000", { ...RAE, id: "taf-eeee0000000000000000", name: "Refunds", kiffAgent: "other-x" });
+    const again = await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: BODY });
+    expect([again.status, again.body.taf.id, again.body.taf.name]).toEqual([200, NEW, "Refunds 2"]);
+  });
+
+  it("resumes a Setup draft's start in the one place of its key under a later name, never as a second taf", async () => {
+    const w = world();
+    w.agents.setupDrafts.set("drf_s1", { tenant: "t_acme", agent: "refunds-x" });
+    w.agents.fail.set("putAgent", new Error("boom"));
     expect((await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: BODY })).status).toBe(502);
     w.agents.fail.clear();
-    w.names.held.delete("t_acme#Refunds"); // the earlier start's outcome is known: its name came free
     const again = await callSigned(w, "POST", "/v1/tafs", { token: "ana", body: { ...BODY, name: "Billing" } });
     expect(again.status).toBe(200);
-    expect(again.body.taf).toMatchObject({ id: NEW, name: "Refunds" });
-    expect([...w.tafs.held.values()].map((t) => t.name)).not.toContain("Billing");
+    expect(again.body.taf).toMatchObject({ id: NEW, name: "Billing" });
+    expect([...w.tafs.held.values()].filter((t) => t.kiffAgent === "refunds-x")).toHaveLength(1);
     // Both attempts claim into the one key reference, so the draft's key stays with that taf alone.
     expect(w.agents.calls.filter((c) => c.startsWith("claimTafDraft"))).toEqual([`claimTafDraft drf_s1 kiff/${NEW}`, `claimTafDraft drf_s1 kiff/${NEW}`]);
   });
@@ -18246,6 +18269,23 @@ describe("KIFF's word that a person approved a draft", () => {
         await result();
         expect(taf()).toMatchObject([{ name: "Refunds" }]);
         expect(said()).toMatchObject({ answer: { taf_id: taf()[0]!.id } });
+      });
+
+      it("leaves the taf as it was made where the same start comes again after it, from an app or a hand-over", async () => {
+        const { w, deps, yes, result, taf, said } = await alone("connected");
+        await yes();
+        await result();
+        const made = structuredClone(taf()[0]!), asked = () => w.agents.calls.filter((c) => /^(putAgent|deleteAgent|deleteSchedule) /.test(c)).length, before = asked();
+        const again = { ...TAF, name: "Billing", from_setup: true, draft_id: "drf_s1", cron: "*/30 * * * *", kickoff: "Do something else.", summary: "Another job", tools: [WORK_TOOL] };
+        for (const record of [false, true]) {
+          // With its record gone, as it is once the taf stands, and with one that was never taken away.
+          if (record) await w.claims.put("t_acme", "drf_s1", { secret: "", name: "Refunds", agentID: "refunds-x", tafID: made.id });
+          expect((await call(w, "POST", "/v1/tafs", { token: "ana", deps, body: again })).status).toBe(409);
+          expect(taf()).toEqual([made]);
+        }
+        expect(asked()).toBe(before);
+        expect(w.names.held.has("t_acme#Billing")).toBe(false);
+        expect(said()).toMatchObject({ answer: { taf_id: made.id } });
       });
 
       it("has Coach hand it over again where its key is lost, and none of the engine's words reach its person", async () => {
