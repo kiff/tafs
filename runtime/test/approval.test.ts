@@ -4183,6 +4183,19 @@ describe("each waiting approval card says what its fingerprint signs", () => {
       expect((await cardOf(w2)).ended).toEqual({ at: AT, words: en.approval_gone });
     });
 
+    it("says it on each kind of card, in the shape that every app reads", async () => {
+      const s = services();
+      const of = (id: string, vendor: string, more = {}) => ({ ...grant({ status: "failed", vendor }, { server: `mcp.${vendor.toLowerCase()}.example` }), events: over().events, id, ...more });
+      s.grants = [of("g_1", "Stripe"), of("g_2", "Gmail"), of("g_3", "Notion", { failed_cause: "declined" })] as unknown as typeof s.grants;
+      const w = await world(s);
+      w.agents.show(w.stored, { type: "sign_in", id: "s2", grant: "g_2" });
+      w.agents.show(w.stored, { type: "sign_in", id: "s3", grant: "g_3" });
+      w.at(days(2));
+      const cards = (await w.call("GET", CHAT)).body.components as Array<{ component: { id: string; type: string; ended?: { again?: unknown } } }>;
+      expect(cards.map(({ component: c }) => [c.type, !!c.ended, !!c.ended?.again])).toEqual([["approval", true, true], ["sign_in", true, true], ["sign_in", true, false]]);
+      contract("conversation-ended", "GET /v1/tafs/{id}/conversation, three cards whose request ended: an approval, a sign-in card that can be asked anew (`again`: its button, and the message it sends), and one that its person turned down, with no `again`.", { components: cards });
+    });
+
     it("offers nothing more once its person asked again, though it was kept as over before", async () => {
       const s = services();
       s.grants = [over()] as unknown as typeof s.grants;
