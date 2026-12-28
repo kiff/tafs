@@ -7439,8 +7439,6 @@ async function connectedElsewhere(event: HTTPEvent, me: KIFFIdentity, taf: Taf, 
   if (!outcome) return undefined;
   const showing = showingOf(component, c);
   const keys = { claim: jobKeys.claim(me.tenantID, c.session, showing), told: jobKeys.told(me.tenantID, c.session, showing) };
-  const before = await toldBefore(keys.told, deps, langOf(event));
-  if (before) return before;
   return tellOnce(event, me, taf, c, component, keys, deps, async () => {
     await deps.coach!.remove(approvalWaitKey(me.tenantID, taf.id, me.subject)).catch(() => undefined);
     if (outcome.connection) await keepApprovedConnection(event, me, outcome.connection, deps);

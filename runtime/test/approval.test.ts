@@ -8545,6 +8545,27 @@ describe("a connection approved elsewhere is told to Coach as the chat is read, 
     expect(w.told()).toBeUndefined();
   });
 
+  it("its Card issued while planque's list is late: another app of it may still wait, so nothing is said", async () => {
+    const w = await waiting({ grants: [yes()], grantsDelayMs: 2500, drafts: { drf_1: { status: "confirmed", version: "v3", agent_id: "refunds-x", cards: ONE_CARD } } }, { draft: "drf_1" });
+    await w.call("GET", CHAT, undefined);
+    expect(w.s.readByID).toContain("g_1");
+    expect(w.told()).toBeUndefined();
+    w.s.grantsDelayMs = 0;
+    await w.call("GET", CHAT, undefined);
+    expect(w.told()?.answer).toBe("approved");
+  });
+
+  it("what Coach is told is kept before Coach hears it, so a report that comes in between says nothing twice", async () => {
+    const w = await waiting({ grants: [yes()] });
+    const told = () => [...w.coach.held.keys()].filter((k) => k.includes("#job-connect-told#")).length;
+    const answerCard = w.agents.api.answerCard;
+    let kept = -1;
+    w.agents.api.answerCard = async (...args: Parameters<typeof answerCard>) => { kept = told(); return answerCard(...args); };
+    await w.call("GET", CHAT, undefined);
+    expect(w.told()?.answer).toBe("approved");
+    expect(kept).toBe(1);
+  });
+
   // Tools asked for on a connection that was there, and declined: planque leaves it connected with what it had.
   for (const [name, g] of [
     ["connected before the card was shown, as a declined addition leaves it", yes({}, -600)],
