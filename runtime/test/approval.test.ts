@@ -8007,7 +8007,7 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     expect((await (await job()).read()).component).toMatchObject({ draft: "drf_1", draft_version: "v3", signs: { card: true } });
   });
 
-  it("a card that holds its taf whole is kept with whether its draft names apps, for its yes to connect them", async () => {
+  it("a card is kept with whether its draft names apps, for its yes to connect them, whoever carries it and wherever its taf stands", async () => {
     const place = async (card: Record<string, unknown>) => {
       const j = await job([gmail()], { card: { tools: ["read_mail"], ...card } });
       j.w.tafs.held.delete("t_acme#taf-rrrr0000000000000000");
@@ -8016,8 +8016,16 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     };
     const whole = { cron: "0 9 * * 1-5", taf: { name: "Refunds", kickoff: "Read the new mail and list the refunds asked for.", timed: true } };
     expect(await place(whole)).toMatchObject({ component: "a1", connects: true });
-    // One that doesn't hold it has its apps connected as before, by the app that carries its yes.
-    expect(await place({})).not.toHaveProperty("connects");
+    expect(await place({})).toMatchObject({ component: "a1", connects: true });
+  });
+
+  it("a card's place says it again where a first read hadn't seen the apps of its draft", async () => {
+    const j = await job([gmail()], { card: { tools: ["read_mail"] } }), key = "t_acme#approved-card#drf_1#v3";
+    await j.read();
+    const { connects: _connects, ...before } = await j.w.coach.get(key) as Record<string, unknown>;
+    await j.w.coach.put(key, before, new Date(NOW.getTime() + 86_400_000));
+    await j.read();
+    expect(await j.w.coach.get(key)).toEqual({ ...before, connects: true });
   });
 
   it("a job's one yes isn't asked while a figure of its Card isn't among the lines drawn", async () => {
@@ -8033,6 +8041,8 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
 
   it("two apps: one card, one signature over the draft at its version, and approved once planque connected both", async () => {
     const { s, w, read, tap, report, issue, kept } = await job();
+    // KIFF's word of the yes came first, and couldn't connect them.
+    await w.coach.put("t_acme#apps-wait#drf_1", { at: NOW.toISOString() }, new Date(NOW.getTime() + 86_400_000));
     const shown = await read();
     // The card carries the draft's own first grant, behind the fingerprint, and none of Coach's words.
     expect(shown.component).toMatchObject({ grant: "grt_gmail", signs: { card: true, takes: "fingerprint", words: "Gmail · Google Sheets" } });
@@ -8050,6 +8060,8 @@ describe("one yes for a whole job: its rules and every app it connects", () => {
     // Asked once, for the draft, with the person's session and not their proof, which planque takes once.
     expect(s.connects).toEqual([{ path: "/v1/accounts/t_acme/drafts/drf_1/connect", session: "Bearer ana", proof: undefined }]);
     expect((s.grants as G[]).map((g) => g.status)).toEqual(["connected", "connected"]);
+    // Both are in, so nothing of that draft waits for an app any more.
+    expect(await w.coach.get("t_acme#apps-wait#drf_1")).toBeUndefined();
   });
 
   it("says first whether the money it moves is real, of the apps it connects and of one connected already", async () => {

@@ -1,0 +1,1 @@
+- **A yes on your phone connects the apps too, wherever you asked** (tafs cloud, no app update): a new taf that you asked for on a computer, or approved from a list, starts with every app that you approved. If one can't be connected, no taf is made without it, and its card says which one ([docs/approvals.md](../docs/approvals.md#after-the-answer)).
