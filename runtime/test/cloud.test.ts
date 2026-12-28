@@ -14,7 +14,7 @@ import { AgentsError, type Looked, type SessionEvent } from "../src/cloud/agents
 import { confirmBody, confirmPath, kiffMessage } from "../src/cloud/signed-together.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { jobOf, SETUP_JOB, withDisclose } from "../src/cloud/definition-of.js";
-import { EXPORT, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, WHOLE_MAX, WHOLE_SAID, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepInstalls, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
+import { EXPORT, noteOf, START_TARGET, appRow, sweepBriefs, approvalWaits, draftAsked, cardNeverApproved, COACH_FIXES, oneHandOver, type ThreadComponent, type ThreadMessage, atMostHourly, WHOLE_MAX, WHOLE_SAID, calmEnough, firingsADay, TIMED_FIRINGS_A_DAY, checklessCap, coachTool, countedLine, type Deps, FAILING_WORDS, WAITED_WORDS, handle, type HTTPEvent, oneLine, sweepDeletions, sweepFailingSchedules, sweepHandOvers, sweepHealth, sweepInstalls, sweepLate, sweepYourSteps, sweepStaleCoach, type Taf, trialView, skillStores, versionBy, blockedWords } from "../src/cloud/handler.js";
 import { runUpgrade, UPGRADE_ROOM_MS, upgradeAfter, upgradeAskedBy, type UpgradeAsked, type UpgradeOutcome, upgradePass, upgradeTenants } from "../src/cloud/upgrade.js";
 import { type Deletion, PeerError } from "../src/cloud/deletion.js";
 import { setupDefinition } from "../src/cloud/setupdef.js";
@@ -6799,6 +6799,33 @@ describe("a taf's versions (kiff/tafs#107)", () => {
     contract("taf-versions", "GET /v1/tafs/{id}/versions, oldest first: the live one, and one ready to install.", r.body);
   });
 
+  // After an Upgrade of ours, "Version 3 · Live now · Its rules were updated" stood on a taf whose rules nobody had moved.
+  it("says of a version that an update of ours wrote that tafs changed, and never that the person's rules did", async () => {
+    const theirs = "Its rules were updated";
+    for (const lang of ["en", "fr", "de", "ja", "ar", "pt-BR", "ka"]) {
+      const w = world(), words = wordsIn(lang as Lang);
+      w.agents.versions.set(`t_acme|${RAE}`, [
+        { n: 1, note: "As it was set up", by: "", created: "2026-10-18T09:00:00Z", digest: "d1", live: false },
+        { n: 2, note: theirs, by: "setup", created: "2026-10-20T09:00:00Z", digest: "d2", live: false },
+        { n: 3, note: theirs, by: "", created: "2026-12-28T05:04:00Z", digest: "d3", live: true },
+      ]);
+      const r = await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", headers: { "Accept-Language": lang } });
+      const [first, second, third] = r.body.versions as Array<{ note: string; by_words?: string }>;
+      expect(third!.note, lang).toBe(words.version_ours_note);
+      expect(third!.by_words, lang).toBeUndefined();
+      expect(first!.note, lang).toContain(words.version_first_note);
+      // The same words that Coach wrote itself are Coach's, and stay: what tells them apart is who made the version.
+      expect(second!.note, lang).toContain(theirs);
+    }
+    expect(wordsIn("en").version_ours_note).toBe("tafs itself was updated. What this taf may do is as before.");
+  });
+
+  it("tells Coach the same of it", () => {
+    expect(noteOf({ n: 3, note: "Its rules were updated", by: "" })).toBe("tafs itself was updated. What this taf may do is as before.");
+    expect(noteOf({ n: 1, note: "As kiff/agents words it", by: "" })).toBe("As it was set up");
+    expect(noteOf({ n: 3, note: "Offers a free month first", by: "setup" })).toBe("Offers a free month first");
+  });
+
   // On an Arabic screen the versions sheet read "As it was set up" and "By Coach mode" in English: tafs cloud served
   // its own English words, and version 1's line was the text kiff/agents stored with it. Each is now tafs cloud's line in the
   // person's language, and version 1 that kiff/agents wrote itself is worded here, whatever text it was stored with.
@@ -11724,6 +11751,20 @@ describe("Coach's result, handed over by tafs cloud", () => {
       expect(t.w.account.drafts![draft]).toMatchObject({ status: "draft", version: "v4", missing: undefined });
     });
 
+    // The 25 each was signed with the version before, so it's nobody's suggestion now, whoever typed what in this chat.
+    it.each(WAYS)("says nothing of what only stays, on the word of KIFF's own draft and never of the notice alone: %s", async (_way, draft, go) => {
+      const notice = { ...NOTICE, rules: [{ ...rule, stays: true, limits: [{ ...each, stays: true }, { ...day, asked: SAID }] }] };
+      const t = await handed({ notice, draft: { stays: [{ each_call: true, limits: [0] }] } });
+      expect(await go(t)).toMatchObject({ status: 200 });
+      expect(t.w.account.completed).toEqual([{ id: draft, suggested: [{ tool: "refund_charge", limit: 1, words: SAID.replace(/\.$/, "") + "." }] }]);
+      for (const stays of [undefined, { each_call: true, limits: [] }]) {
+        const other = await handed({ notice, draft: stays ? { stays: [stays] } : {} });
+        expect(await go(other)).toMatchObject({ status: 409, body: { code: "whose_rules" } });
+        expect(other.w.account.completed ?? []).toEqual([]);
+        expect(began(other.w)).toEqual([]);
+      }
+    });
+
     it.each(WAYS)("never guesses it: refused in words, with the taf at work and nothing said to KIFF, where nobody can say: %s", async (way, _draft, go) => {
       const other: CardRule = { ...rule, limits: [each, { ...day, most: 9000 }] };
       const cases: Array<[string, (t: Handed) => void, object]> = [
@@ -13483,12 +13524,12 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(said[0]).toMatchObject({ taf: "Rae" });
     expect(said[0]!.text).toBe(`[taf Rae version ${n} live] The owner installed version ${n}, the one you made; it runs now. It does: "Offers a free month to customers who cancel."`);
     // Version 1 wasn't Coach's: going back says so, with that version's own note, so Coach never reads the last one it made as live.
-    w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.n === 1)!.note = "Its rules were updated";
+    w.agents.versions.get(`t_acme|${RAE}`)!.find((v) => v.n === 1)!.note = "As kiff/agents words it";
     expect(await send(`/v1/tafs/${RAE}/versions/1/live`)).toEqual({ live: 1 });
     const back = await lines();
     expect(back).toHaveLength(2);
     expect(back[1]).toMatchObject({ taf: "Rae" });
-    expect(back[1]!.text).toBe(`[taf Rae version 1 live] The owner installed version 1, which you didn't make (its note: "Its rules were updated"); it runs now.`);
+    expect(back[1]!.text).toBe(`[taf Rae version 1 live] The owner installed version 1, which you didn't make (its note: "As it was set up"); it runs now.`);
   });
 
   // 26 Dec: "The change to … is on." stood in a chat where its person had just said no to another change.

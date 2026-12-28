@@ -657,6 +657,12 @@ things (`runtime/src/cloud/approval.ts`):
   (`suggested` on its rule), and by tafs cloud where Coach gave with it no words that they typed. A limit's words count for
   the limit alone: the same ones can stand behind two tools, and only one of them was asked for. It's a label only: signing
   it is a yes like any other, and nothing is refused for it.
+  **What only stays isn't asked about.** A change is mostly said in a new chat, where nothing of the older rules was typed. Only
+  KIFF has the Card in force, so its draft says what stays, one entry for each rule (`stays`, read by `keptByKIFF`), and that
+  carries no mark: neither where the draft is finished nor where the yes is taken (`marksOfDraft`). A notice may say `stays` on
+  its rules and limits too (`staysOn`). It then has to say the same as the draft, all of it, or no yes is taken and Coach shows
+  the rules again (`staysAgree`). A notice that says nothing of it is taken as before. Kept with a version, it's held to that
+  version's draft the same way.
   A tool of Coach's can be one that the asked-for one can't do without: the look that finds the payment to refund. Coach says
   which tool it's for (`for` on its rule), tafs cloud passes that on with the mark, and KIFF alone says what the person reads:
   "Needed for what you asked: …" where the tool only looks and the one it's for is on the same card and is no idea of Coach's,
@@ -752,7 +758,7 @@ things (`runtime/src/cloud/approval.ts`):
 - **read_again**: the card is out of date (its terms or its draft changed since it was shown)
   or KIFF's words for the connection aren't on the phone yet. Nothing is told to Coach; the
   card shows the note, and the app reads the connections and the draft again. The person reads one sentence, and the log's
-  `approval_ask` line says which cause it was: `draft_version`, `draft_replaced`, `draft_has_apps`, `connection_digest`,
+  `approval_ask` line says which cause it was: `draft_version`, `draft_has_apps`, `connection_digest`,
   `setup_digest`, `other_connection`, `other_draft`, `rules_unserved` (the newest rules were last served in other words, or never),
   `rules_newer_approval` or `rules_shown_after` (rules came after the tapped card), `check_signs`, `cards_unchecked`.
   What a chat's read served is kept once for each notice, its last words, so rules shown twice under one id stand.
@@ -875,6 +881,18 @@ Two such cards have no fault, so Coach is told not to draft them again:
 A reader who can't manage Cards finishes no draft, and Coach hears nothing from their read. A draft that couldn't be read
 says nothing of itself: its card is served as before, with no version, and Approve reads the draft again. The time a draft
 was first found unfinished, and why a card ended, are kept 24 hours.
+
+**A request that Coach changed ends** (`changedSince`). When a later card of the same chat asks for the same taf, by its agent, or by the
+same connection, the older card's draft is withdrawn at KIFF as the chat is read, and at a tap on the older card. So no card
+of it takes a yes, on any device. A tap on it is refused with `409`, `code: "card_replaced"`, and `words` that say that a newer card
+replaced it. Two cards that Coach drew in one turn aren't a change of each other, and one that was approved before stays approved. A draft that
+can't be read ends nothing: the next read looks again.
+
+**A draft that Coach shows again is asked by its last card** (`shownAgain`). The card before it ends the same way, and the draft stays, since
+the newer card asks for it. Two connections of one draft are two approvals, and neither ends the other. For both, Coach hears once that the
+older card is over and that nothing is to be shown again (`REPLACED_ANSWER`), so its run doesn't wait on for it.
+A read of the chat ends no card whose yes its person is giving on another device at that moment: it ends once that yes is settled,
+or its time is up (`approvalUnderWay`).
 
 ## Connections
 

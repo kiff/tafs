@@ -211,6 +211,7 @@ export const tk: Partial<Words> = {
   approval_answer_approved_by_colleague: "Toparyň başga agzasy tassyklady",
   approval_answer_declined: "Ret edildi",
   approval_no_not_kept: "Siziň \"ýok\" jogabyňyz entek saklanmady, şonuň üçin muny henizem tassyklap bolar. Birazdan täzeden synanyşyň.",
+  approval_replaced: "Has täze kart muny çalşyrdy.",
   approval_said_no: "Siz muňa \"ýok\" diýdiňiz, şonuň üçin indi tassyklap bolmaýar. Coach-dan täzesini soraň.",
   approval_not_waiting: "Bu indi jogaba garaşmaýar. Onuň nirededigini görmek üçin söhbetdeşligi täzeden okaň.",
   version_decline_in_use: "Bu wersiýa eýýäm ulanylýar, şonuň üçin ony ret edip bolmaýar. Ony saklamak üçin taf-y wagtlaýyn saklaň ýa-da öňki wersiýa gaýdyp geliň.",
