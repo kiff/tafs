@@ -1,0 +1,5 @@
+Novedades:
+• tafs ya no deja de responder al cerrar un panel: Atrás, el teclado y la escritura vuelven a funcionar.
+• Mientras tafs está abierto, encuentra por sí mismo una solicitud de tu ordenador.
+• El inicio de sesión se abre en la pestaña privada de tu navegador, si tiene una.
+• «Volver a iniciar sesión» abre ahora las conexiones de la app que lo necesita, también cuando dos de tus tafs han cerrado sesión en ella.

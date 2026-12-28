@@ -1,0 +1,5 @@
+Nouveautés :
+• tafs ne cesse plus de répondre après la fermeture d'un panneau : Retour, le clavier et la saisie fonctionnent à nouveau.
+• Tant que tafs est ouvert, il trouve tout seul une demande de votre ordinateur.
+• La connexion s'ouvre dans l'onglet privé de votre navigateur, s'il en propose un.
+• « Se reconnecter » ouvre maintenant les connexions de l’app concernée, même quand deux de vos tafs y sont déconnectés.

@@ -1,0 +1,5 @@
+Novità:
+• tafs non smette più di rispondere dopo che chiudi un pannello: Indietro, la tastiera e la digitazione funzionano di nuovo.
+• Mentre tafs è aperto, trova da solo una richiesta del tuo computer.
+• L'accesso si apre nella scheda privata del tuo browser, se ne ha una.
+• «Accedi di nuovo» ora apre le connessioni dell’app che ne ha bisogno, anche quando due dei tuoi tafs ne sono disconnessi.
