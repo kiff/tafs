@@ -1044,7 +1044,8 @@ line, not the taf's words (the week-one note; "Continued after a break: …" whe
 draws it as a quiet centred line, whole, with no bubble and no actions, whatever its `kind`, and never counts it as the taf's
 answer (`ChatMessage.Kind.note`). An owner's message is never a note. It may carry `counted` too: the run's count
 from its record (kiff/agents' `tally`, summed over its tools), in tafs cloud's words, "From the Record —
-done: 5 · waiting for you: 1 · refused: 2", each part at 0 left out (`countedLine`). The taf gives no
+done: 5 · waiting for you: 1 · refused: 2", each part at 0 left out (`countedLine`). The tally leaves out what a run still
+waits for, so "waiting for you" is each call KIFF holds with no answer yet, from the run's `requirements`. The taf gives no
 totals of its own (kiff/agents#421), so this is where the owner reads them, never the model's
 numbers. None for a run that counted nothing. `GET /v1/tafs/{id}/runs/{session}` gives the same line
 on its `report`.

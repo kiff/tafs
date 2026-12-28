@@ -12,7 +12,7 @@ import { triggerWords, wakeOf } from "../src/cloud/triggers.js";
 import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { type CardRule, type RuleLimit, rulesDigest } from "../src/cloud/agreed-rules.js";
-import { AgentsError, type Looked, type SessionEvent } from "../src/cloud/agents.js";
+import { AgentsError, type Looked, type Requirement, type SessionEvent } from "../src/cloud/agents.js";
 import { confirmBody, confirmPath, kiffMessage } from "../src/cloud/signed-together.js";
 import { liveSitesKey, liveSitesOf } from "../src/cloud/live-sites.js";
 import { jobOf, SETUP_JOB, withDisclose } from "../src/cloud/definition-of.js";
@@ -2783,6 +2783,12 @@ describe("countedLine", () => {
     expect(countedLine({})).toBeUndefined();
     // Only whole counts above 0, whatever a reply holds.
     expect(countedLine({ tally: { a: { sent: -3, refused: Number.NaN, held: 1.7 } } })).toBe("From the Record — waiting for you: 1");
+    // What a run waits for isn't in its count: a call KIFF holds is said to wait, until it's answered. A card's question and
+    // an app's event are no call that waits for a yes.
+    const q = (over: Partial<Requirement>): Requirement => ({ call_id: "c1_end", tool: "gmail_send", input: {}, operation: "op", expires: "2026-12-29T00:00:00Z", ...over });
+    expect(countedLine({ requirements: [q({ exception: "exc_1" })] })).toBe("From the Record — waiting for you: 1");
+    expect(countedLine({ tally: { sheet_add: { sent: 1 } }, requirements: [q({ exception: "exc_1" })] })).toBe("From the Record — done: 1 · waiting for you: 1");
+    expect(countedLine({ requirements: [q({ exception: "exc_1", answered: "2026-12-28T10:00:00Z", answer: "approved" }), q({ kind: "card" }), q({ kind: "event" })] })).toBeUndefined();
   });
 });
 
