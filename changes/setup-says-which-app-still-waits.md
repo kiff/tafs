@@ -1,0 +1,1 @@
+- **A taf's Setup says which app still waits** (tafs cloud, no app update): an app whose actions wait for your approval reads "actions waiting for approval" under its name, in your language. It read as if it were ready.
