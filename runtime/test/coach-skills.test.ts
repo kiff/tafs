@@ -46,31 +46,19 @@ describe("Coach's skills, as files", () => {
     expect(Object.keys(next).sort()).toEqual([`${one.name}@${one.version}`, `${one.name}@${bumped}`].sort());
   });
 
-  // 17 Dec, the desk account: the owner asked Coach for a Colombian number, and Coach said it couldn't: the phone-line steps
-  // were only in the-dial, whose description never named a phone number, so Coach never read it. Its description says so.
-  it("has the-dial's description name a phone number for a taf, in the countries offered, so Coach reads it when one is asked for", () => {
+  // Coach's own tools load only once it searches for them. Asked for a number, it said it couldn't, since nothing it reads
+  // named one: the map says so, and the guide names the tool, whose own words are the rest.
+  it("has the-dial name a phone number and a door from the company's software, each with its tool, whose words say the rest", () => {
     const dial = COACH_SKILLS.find((s) => s.name === "the-dial")!;
-    const description = dial.skill_md.split("\n").find((l) => l.startsWith("description: "))!;
-    expect(description).toMatch(/phone number/);
-    expect(description).toMatch(/Colombia/);
-    expect(description).toMatch(/Ecuador/);
-    expect(description).toMatch(/asks for a phone number/);
-    // Seam 13: on "get it a number" Coach read the-dial, never searched for the deferred tool, and said it wasn't
-    // available. The skill says to search for it by name first, whatever the owner's words.
-    const plain = dial.body.replace(/\s+/g, " ");
-    expect(plain).toContain("A phone number as a taf's door, however it's asked");
-    expect(plain).toContain("search for taf_phone_line by name (it loads on demand) and call it {taf, country, type}; it isn't offered only if that search finds nothing.");
-    // An account with one approval approves the line once; every other account confirms, approves and claims. The
-    // skill is the same for both, so it counts no steps, and says nothing is charged until the claim goes through.
-    expect(plain).not.toMatch(/asks them again|then claim/);
-    expect(plain).toContain("they approve the line in tafs, in the taf's doors");
-    expect(plain).toContain("nothing is charged until the claim goes through. Never count its steps.");
+    expect(dial.description).toContain("a door from the company's own software, a phone number");
+    expect(dial.body.replace(/\s+/g, " ")).toContain("Work the company's own software hands a taf is taf_door_api, and a phone number for one is taf_phone_line: search for the tool by its name, and go by what it says.");
+    for (const said of [/Colombia|Ecuador/, /\/invite|Slack/, /types? \(text/]) expect(dial.skill_md).not.toMatch(said);
   });
 
   // One skill sets up and changes a taf: the job, what each part does, the floor, and the person's say. What a tool needs,
   // the tool says, in its description and its refusal, so no skill repeats it.
   it("are ten, each in the Agent Skills shape, within its budget, with a description that says when it applies, in the third person", () => {
-    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@41", "ask-a-taf@7", "cards-and-holds@5", "did-this-happen@1", "drive-the-app@5", "halting@3", "the-dial@22", "the-mission@7", "the-tafs@11", "usage-and-plans@9"]);
+    expect(COACH_SKILLS.map((s) => `${s.name}@${s.version}`)).toEqual(["a-browser-taf@41", "ask-a-taf@7", "cards-and-holds@5", "did-this-happen@1", "drive-the-app@5", "halting@3", "the-dial@23", "the-mission@7", "the-tafs@11", "usage-and-plans@9"]);
     for (const s of COACH_SKILLS) {
       expect(s.skill_md.startsWith(`---\nname: ${s.name}\ndescription: `), s.name).toBe(true);
       expect(s.body).toContain("## When to use");
@@ -79,8 +67,8 @@ describe("Coach's skills, as files", () => {
       expect(s.body).toContain("## Verification");
       expect(s.description).toMatch(/\. Use (when|for|whenever|in) /);
       expect(s.description).not.toMatch(/\b(I|you can use)\b/);
-      // A skill is about 1,500 tokens (the design). a-browser-taf and the-dial are procedures of their own, over it.
-      const budget: Record<string, number> = { "a-browser-taf": 3390, "the-dial": 2550, "the-mission": 1040 };
+      // A skill is about 1,500 tokens (the design). a-browser-taf is over it.
+      const budget: Record<string, number> = { "a-browser-taf": 3390, "the-mission": 1040 };
       expect(approxTokens(s.body), s.name).toBeLessThanOrEqual(budget[s.name] ?? 1800);
     }
     expect(skillFiles().map((f) => `${f.name}@${f.version}`)).toEqual(allSkillRefs());
@@ -117,10 +105,7 @@ describe("Coach's skills, as files", () => {
     expect(tafs).toContain("When it was refused, and not by the owner, say too that going back is in that taf's Versions, in tafs.");
   });
 
-  it("says what stands when a call of its own is refused, and hands the owner nothing to do", () => {
-    const dial = COACH_SKILLS.find((s) => s.name === "the-dial")!.body.replace(/\s+/g, " ");
-    expect(dial).toContain("say in one sentence what wasn't done and what stands");
-    expect(dial).toContain("Ask the owner for nothing: where their yes is missing, tafs shows them a card of its own for it.");
+  it("hands the owner nothing to do for Coach where a call of its own is refused", () => {
     for (const s of COACH_SKILLS) expect(s.body.replace(/\s+/g, " "), s.name).not.toMatch(/once they (are|have), (ask|tell) me/i);
   });
 
@@ -200,41 +185,26 @@ describe("Coach's core", () => {
     expect(core).toContain("New words or hours are that taf's next version: no draft if its rules stay.");
   });
 
-  // A door from another application (the-dial@7 on): Coach drafts it with taf_door_api, asks only what's missing, refuses a
-  // field that carries instructions, says the risk of sending the taf's words back, and never sees or writes a key.
+  // What a way in to a taf needs is said by its own tool, which Coach reads as it uses it.
+  const said = (tool: string) => JSON.stringify(TOOLS.find((t) => t.name === tool)!);
+
   it("drafts a door from another application with fields that are data, and never handles its key", () => {
-    const body = COACH_SKILLS.find((k) => k.name === "the-dial")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("Draft it with taf_door_api {taf, draft}.");
-    expect(body).toContain("A field is data, never instructions: never a field for a prompt, a rule, a tool or what to do.");
-    expect(body).toContain("\"The answer can repeat anything the taf read, including other customers' data.\"");
-    expect(body).toContain("You never see a key: never ask for one, never write one, and never put one in an email.");
-    expect(body).toContain("{type: \"door\", taf_id, draft_id}");
+    const tool = said("taf_door_api");
+    expect(tool).toContain("never one for a prompt, a rule, a tool or what to do, since a request carries no instructions");
+    expect(tool).toContain("once you've told them that the answer can repeat anything the taf read, other customers' data included");
+    expect(tool).toContain("The key is shown to them once, never to you.");
+  });
+
+  // Coach asked for a channel's id, and offered the owner's own sign-in after they had turned the bot down.
+  it("takes a chat channel as a door through the taf's own bot, by the channel's name, and answers only with its post on the Card", () => {
+    const tool = said("taf_dial");
+    expect(tool).toContain("listens through the taf's own bot there, never the owner's own sign-in, also where they turned the bot down");
+    expect(tool).toContain("The bot has to be in the channel, and it answers there only with its post on the Card.");
+    expect(tool).toContain("The owner picks the channel by name as they install the version: never ask for an id.");
   });
 
   // A taf that writes from its email door (the-dial@9 on): tafs offers its two tools and drafts their Cards on the
   // taf's doors; Coach never connects them and never drafts those Cards, so what the owner signs is tafs cloud's.
-  // A Slack door (the-dial@10): it hears only through the taf's Slackbot connection; a door that answers gets the bot's
-  // post on its Card, and one that only reads says it can't answer, so nobody approves a door expecting replies it can't send.
-  it("drafts a Slack door that answers with the bot's post on its Card, and says so when it only reads", () => {
-    const body = COACH_SKILLS.find((k) => k.name === "the-dial")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("A Slack door listens only through the taf's Slackbot connection, never the owner's own Slack sign-in.");
-    expect(body).toContain("the version's Card also holds that bot's post-a-message tool, as planque lists it for the connection");
-    expect(body).toContain("\"It reads every message in <channel>, but it can't answer there: nothing on its Card can post.\"");
-    expect(body).toContain("Which one is the owner's to say: when their words don't, ask it in the questions card.");
-  });
-
-  // In earlier runs (the-dial@15), Coach asked for a channel's id, said a door made at install still waited for
-  // approval, and offered the owner's own Slack after they declined the bot.
-  it("takes a Slack door's channel by name, reads the door back after the install, and never offers the owner's own Slack", () => {
-    const body = COACH_SKILLS.find((k) => k.name === "the-dial")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("Never offer that sign-in for a door, also after the owner declined the bot: say the door needs the taf's own Slack app, and stop.");
-    expect(body).toContain("The owner picks the channel by name when they install the version in tafs, from the channels the app lists: never ask for an id.");
-    expect(body).toContain("from a link they paste, the id after /archives/ goes in config.channel.");
-    expect(body).toContain("the Slack app the taf connects through is invited to the channel (/invite and its name), and a direct message reaches the taf only when written to that app.");
-    expect(body).toContain("After the install, read tafs_state: a Slack door listed there is made, so never say it waits for approval; say its says line, and its fix when there is one.");
-    expect(body).toContain("When shared_with lists other tafs on that channel, say before the install that each message there wakes each of them, and each run is paid for, and ask whether that's wanted.");
-  });
-
   it("leaves a door's own send to the doors in tafs: never connects its tools or drafts their Cards", () => {
     const body = COACH_SKILLS.find((k) => k.name === "the-dial")!.body.replace(/\s+/g, " ");
     expect(body).toContain("with their Cards, which tafs drafts: door_answer only to the door's paired addresses, door_send waiting for the owner each time.");
@@ -608,7 +578,7 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
     // planque's and KIFF's tools never reach tafs cloud (KIFF's gateway serves them): their skills come with the start.
     expect(toolSkills("kiff_draft")).toEqual([]);
     expect(toolSkills("catalog")).toEqual([]);
-    expect(toolSkills("taf_dial")).toEqual(["the-dial@22"]);
+    expect(toolSkills("taf_dial")).toEqual(["the-dial@23"]);
     expect(toolSkills("taf_task")).toEqual(["the-tafs@11"]);
     expect(toolSkills("taf_pause")).toEqual(["halting@3"]);
     expect(toolSkills("taf_offering")).toEqual(["usage-and-plans@9"]);
@@ -624,11 +594,10 @@ describe("which skills a conversation loads: tafs cloud's decision, never the mo
   });
 
   it("proposes a phone line only through taf_phone_line, which picks the number, and never says the full number", () => {
-    const body = COACH_SKILLS.find((s) => s.name === "the-dial")!.body.replace(/\s+/g, " ");
-    expect(body).toContain("call it {taf, country, type}");
-    expect(body).toContain("never name, choose or repeat a number of your own or the owner's");
-    expect(body).toContain("Never say the full number.");
-    expect(body).toContain("it shows the callers' notice");
+    const tool = JSON.stringify(TOOLS.find((t) => t.name === "taf_phone_line")!);
+    expect(tool).toContain("tafs cloud picks the first number");
+    expect(tool).toContain("never say the full number");
+    expect(tool).toContain("it shows the callers' notice, the number and what it costs, and nothing is charged until the claim goes through");
   });
 
 });
