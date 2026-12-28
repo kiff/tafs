@@ -17,6 +17,7 @@ import { GROUPS, SWEEPS, sweepsFor, tick } from "./tick.js";
 import { accountItems, accountPrefixes, isAccountItem } from "./account.js";
 import { type AccountStore, agentAlertSecrets, keepAccount } from "./accounts.js";
 import { agentKeys } from "./agentkeys.js";
+import { claimItem, claimOf } from "./claim-item.js";
 import { Agents, envCredentials } from "./agents.js";
 import { apnsSender, type ProviderToken, type TokenStore } from "./apns.js";
 import { type Deletion, type Deletions, httpPeer } from "./deletion.js";
@@ -450,16 +451,14 @@ const claims: Claims = {
       Key: { id: { S: `draft#${tenant}#${draftID}` } },
       ConsistentRead: true,
     }));
-    const i = out.Item;
-    if (!i?.secret?.S || !i.name?.S || !i.agent?.S || !i.taf?.S) return undefined;
-    return { secret: i.secret.S, name: i.name.S, agentID: i.agent.S, tafID: i.taf.S, ...(i.waits?.BOOL ? { waits: true } : {}) };
+    return claimOf(out.Item);
   },
   async put(tenant, draftID, c) {
     await dynamo.send(new PutItemCommand({
       TableName: process.env.NAMES_TABLE ?? "tafs-cloud-names",
       Item: {
         id: { S: `draft#${tenant}#${draftID}` },
-        secret: { S: c.secret }, name: { S: c.name }, agent: { S: c.agentID }, taf: { S: c.tafID }, ...(c.waits ? { waits: { BOOL: true } } : {}),
+        ...claimItem(c),
         ttl: { N: String(Math.floor(Date.now() / 1000) + 30 * 24 * 3600) },
       },
     }));
