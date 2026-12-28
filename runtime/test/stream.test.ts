@@ -319,6 +319,14 @@ describe("a message streamed (kiff/tafs#60)", () => {
     const resumed = ev(3, "usage", { timing: { ms: 900, resumed: true } });
     expect([...preToolLines([say(1, "Falta que lo apruebes para seguir."), ev(2, "tool_call"), resumed, say(4, "Conectado.")])]).toEqual(["r1.1"]);
     expect([...preToolLines([say(1, "Miro la cuenta…"), ev(2, "tool_call"), ev(3, "usage", { timing: { ms: 900 } }), say(4, "Conectado.")])]).toEqual(["r1.1"]);
+    // It ended in an error after its calls: its notes read like an answer, and there is none. What it said with no call
+    // after it stays, and so does what another run said.
+    const error = ev(5, "error", { message: "the model call failed" });
+    const looks = [say(1, "Notes so far: 40 payments."), ev(2, "called"), say(3, "Notes so far: 80 payments."), ev(4, "called")];
+    expect([...preToolLines([...looks, error])]).toEqual(["r1.1", "r1.3"]);
+    expect([...preToolLines(looks)]).toEqual(["r1.1"]);
+    expect([...preToolLines([say(1, "Hola."), error])]).toEqual([]);
+    expect([...preToolLines([...looks, { ...error, run: "r2" }])]).toEqual(["r1.1"]);
     // A run still working may yet answer: read mid-run, its note before its calls is a note, never its message. Once the
     // run has ended, or while it waits on the person (paused), the same events keep it as the run's message.
     const midRun = [say(1, "Monday is 2026-12-14."), ev(2, "tool_call")];
@@ -1399,6 +1407,23 @@ describe("reading kiff/agents' run stream", () => {
       { event: "delta", data: { kind: "text", text: "a\nb" } },
       { event: "end", data: { status: "COMPLETED" } },
     ]);
+  });
+});
+
+describe("a run that breaks off after its calls", () => {
+  it("never sends its last note as its answer, and one that ended well still does", async () => {
+    for (const status of ["ERROR", "COMPLETED"]) {
+      const w = world();
+      w.agents.streamed.push(
+        { event: "delta", data: { kind: "text", text: "Notes so far: 40 payments." } },
+        { event: "delta", data: { kind: "tool_call", tool: "list_charges" } },
+        { event: "end", data: { status } },
+      );
+      const r = await stream(w, PATH, { token: "ana", body: { text: "Which payments came in?" } });
+      const said = r.events.filter((e) => e.event === "text").map((e) => e.data.text);
+      expect(said, status).toEqual(status === "ERROR" ? [] : ["Notes so far: 40 payments."]);
+      expect(r.events.find((e) => e.event === "end")!.data.status).toBe(status);
+    }
   });
 });
 
