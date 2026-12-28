@@ -8492,7 +8492,6 @@ describe("a connection approved elsewhere is told to Coach as the chat is read, 
   const CHAT = `/v1/tafs/${COACH}/conversation`;
   const later = (s: number) => new Date(NOW.getTime() + s * 1000);
   const yes = (over: Record<string, unknown> = {}, seconds = 60) => grant({ status: "connected", approval: { approved_at: later(seconds).toISOString() }, ...over });
-  const cards = [{ domain: "gateway", grants: [{ action: "refund" }] }];
   type Read = { body: Record<string, unknown> };
   const a1 = (r: Read) =>
     (r.body.components as Array<{ component: { id?: string; signs?: unknown }; answer?: { state: string; words: string; answer?: string } }>).find((c) => c.component.id === "a1");
@@ -8523,19 +8522,19 @@ describe("a connection approved elsewhere is told to Coach as the chat is read, 
   });
 
   it("its Card still waits: Coach hears that it's connected and its Card is next, never approved", async () => {
-    const w = await waiting({ grants: [yes()], drafts: { drf_1: { status: "draft", version: "v3", agent_id: "refunds-x", cards } } }, { draft: "drf_1" });
+    const w = await waiting({ grants: [yes()], drafts: { drf_1: { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD } } }, { draft: "drf_1" });
     await w.call("GET", CHAT, undefined);
     expect(w.told()?.answer).toBe("failed: Stripe is connected; its Card is next: show the approval again for its Card alone");
   });
 
   it("its Card still waits seconds after the yes: the same tap may be signing it, so nothing is said yet", async () => {
-    const w = await waiting({ grants: [yes({}, 115)], drafts: { drf_1: { status: "draft", version: "v3", agent_id: "refunds-x", cards } } }, { draft: "drf_1" });
+    const w = await waiting({ grants: [yes({}, 115)], drafts: { drf_1: { status: "draft", version: "v3", agent_id: "refunds-x", cards: ONE_CARD } } }, { draft: "drf_1" });
     await w.call("GET", CHAT, undefined);
     expect(w.told()).toBeUndefined();
   });
 
   it("its Card issued too: Coach hears approved", async () => {
-    const w = await waiting({ grants: [yes()], drafts: { drf_1: { status: "confirmed", version: "v3", agent_id: "refunds-x", cards } } }, { draft: "drf_1" });
+    const w = await waiting({ grants: [yes()], drafts: { drf_1: { status: "confirmed", version: "v3", agent_id: "refunds-x", cards: ONE_CARD } } }, { draft: "drf_1" });
     await w.call("GET", CHAT, undefined);
     expect(w.told()?.answer).toBe("approved");
   });
@@ -8566,8 +8565,7 @@ describe("a connection approved elsewhere is told to Coach as the chat is read, 
     const w = await waiting({ grants: [yes()] });
     await w.call("GET", CHAT, undefined, { "planque-device-signature": "" });
     expect(w.told()).toBeUndefined();
-    w.agents.access.set("u_ana", { cards_manage: false });
-    await w.call("GET", CHAT, undefined);
+    await w.call("GET", CHAT, undefined, {}, undefined, "ana-ro");
     expect(w.told()).toBeUndefined();
   });
 

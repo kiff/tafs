@@ -142,7 +142,7 @@ import { inboxMarks, inboxState, markInbox } from "./watch-inbox.js";
 import { type Ask, ASK_DAYS_KEPT_MS, ASK_FINAL, ASK_KEPT_MS, askDay, askOfSession, type AskState, checkedLine, CLIENT_ID, dayTurns, fullAnswer, keepAsk, MAX_ASK_TEXT, newAskID, ownAsk, ownAsks, recentAsks, ROUTING_MS, shownAsk, SINCE_DEFAULT_MS, tafLine, WATCH_TOOLS, watchCoachLine, watchDaysOf, watchKeys } from "./watch-ask.js";
 import { cardUnitExceptions, cardUnitNotice } from "./card-unit.js";
 import { type HPKEOpen, openingKeyOf, openSealedClaim, SealedClaimRefused } from "./sealed_claim.js";
-import { ANSWER_MAX, REPLACED_ANSWER, replacedAnswer, PHONE_ONLY, saidNoAnswer, toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, type CardTime, cardTimeOf, firstRunUndrawn, sameTime, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished, draftUnfinished, draftWhole, type FinishedDraft, notTheirsToApprove, unfinishedInTime } from "./approval.js";
+import { ANSWER_MAX, REPLACED_ANSWER, replacedAnswer, PHONE_ONLY, saidNoAnswer, toolsNextAnswer, savedAddress, answerWithin, approvalTold, approvalWasTold, appLabel, appsOnCards, grantsOnCards, moneyWords, CARD_NEXT, ApprovalError, unwordedCard, HANDS_OFF_MAX, HANDS_OFF_WORDS_MAX, sentencesWithin, approvedHandsOffKey, handsOffShownKey, sameHandsOff, type CardTime, cardTimeOf, firstRunUndrawn, sameTime, APPROVED_DRAFT_KEPT_MS, LOOKUP_CARD_WHOLE, LOOKUP_FAULTS, MONEY_LOOKUP_OFF, moneyLookupFaults, moneyLookupsOff, moneyWriteClosed, classesOf, cardGrantOf, earlierConnectionAnswer, earlierConnectionOnRead, nothingOpensAnswer, reaskNothingOpensOnRead, connectedOnRead, rulesFirstAnswer, type ApprovalGrant, toldOnRead, type DraftCheck, type SignStep, askOf, askedInSession, toolsAddedInSession, checkDraft, checkNoApp, checkSigned, type Connected, connectedKey, refreshConnected, decideCoded, coversMore, ListFailed, readGrant, readGrants, withoutCode, connectApproved, connectingNote, isJob, jobChange, type JobDraft, keepHandsOff, opensByTap, reportOf, settle as settleApproval, liveWaitingDraft, signsOf, splitApproval, stepFor, stepWithWaiting, takesOf, WAITING_DRAFT_KEPT_MS, draftFinished, draftUnfinished, draftWhole, type FinishedDraft, notTheirsToApprove, unfinishedInTime } from "./approval.js";
 import { type Estimate, estimate, type Own, paceLine, type Plan, planOf, samplesFromKIFF, testsFor, trialsFromKIFF, WINDOW_DAYS, type WeekOne, weekOneOf, weekOneWords } from "./estimate.js";
 import { RECIPES } from "../recipes.js";
 import { misplaced, neededBy, type NeedApp, type NeedTaf } from "./needed.js";
@@ -6817,6 +6817,11 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
     }
     const asked = grant && stepFor(grant, { draft, can });
     if (!asked) {
+      const connected = grant && await connectedElsewhere(event, me, taf, c, grant, read, draft ? { read: await draftOf(draft) } : undefined, deps);
+      if (connected) {
+        c.answer = connected;
+        continue;
+      }
       // Approve signs nothing here: decide answers it (already approved, nothing new, past approving). The card says so,
       // so no app names the fingerprint over a tap that asks for none. An app that doesn't know "none" draws it as before.
       if (grant) c.component = { ...card, signs: { card: false, takes: "none" } };
@@ -6853,6 +6858,12 @@ async function markSteps(event: HTTPEvent, me: KIFFIdentity, taf: Taf, component
         c.answer = refused;
         continue;
       }
+    }
+    // Its connection was approved on another device, and its Card still waits: Coach hears so, as the report would have said.
+    const connected = info ? await connectedElsewhere(event, me, taf, c, grant, read, { read: info }, deps) : undefined;
+    if (connected) {
+      c.answer = connected;
+      continue;
     }
     const takes = takesOf(step, confirmKey);
     // A Card over two apps names both above its lines, whichever connection the approval carries.
@@ -7259,16 +7270,18 @@ async function tellOnce(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadC
   const out = await check();
   if (out === "again") await release();
   if (!out || out === "again") return undefined;
+  // Kept before Coach is told: a report that comes in between finds it, and says nothing twice.
+  const told: PrecheckTold = { answer: out.answer, at: now.toISOString(), ...(out.note ? { note: out.note } : {}) };
+  await deps.coach!.put(keys.told, told, kept).catch(() => undefined);
   try {
     await tellCoach(event, me, taf, { session: c.session, run: c.run }, component, out.answer, deps);
   } catch (err) {
+    await deps.coach!.remove(keys.told).catch(() => undefined);
     // The card stopped waiting (answered meanwhile, or its run went on): nothing to tell. Anything else, the next read tries again.
     if (!(err instanceof HTTPError && err.status === 409)) await release();
     return undefined;
   }
   log?.();
-  const told: PrecheckTold = { answer: out.answer, at: now.toISOString(), ...(out.note ? { note: out.note } : {}) };
-  await deps.coach!.put(keys.told, told, kept).catch(() => undefined);
   await keepApprovalNote(deps, me.tenantID, c.session, component, out.answer, out.note);
   return toldAnswer(told, langOf(event));
 }
@@ -7410,6 +7423,30 @@ async function reaskNothingOpens(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c
   if (!out) return undefined;
   const said = out;
   return tellOnce(event, me, taf, c, component, keys, deps, async () => said, () => console.log(`approval precheck: ${said.code}`));
+}
+
+/**
+ * An approval whose connection was approved where no device reported it to the chat (connectedOnRead), answered as the chat is
+ * read: Coach hears what the report would have told it, and what follows a report follows here (approvalReportRoute). Once
+ * per showing, kept under the key that a late report looks up, so it's never said twice.
+ */
+async function connectedElsewhere(event: HTTPEvent, me: KIFFIdentity, taf: Taf, c: ThreadComponent, grant: ApprovalGrant, all: MarksRead, card: { read: DraftRead | undefined } | undefined, deps: Deps): Promise<CardAnswer | undefined> {
+  if (!deps.coach || !me.capabilities.includes("cards.manage")) return undefined;
+  // A Card's draft, or another app's connection, that wasn't read: the next read of the chat settles it.
+  if (card && (!card.read || all.some)) return undefined;
+  const component = String((c.component as { id?: unknown })?.id ?? "");
+  const outcome = component ? connectedOnRead(grant, all.grants, c.at, card as { read: DraftRead } | undefined, { now: nowOf(deps), lang: langOf(event) }) : undefined;
+  if (!outcome) return undefined;
+  const showing = showingOf(component, c);
+  const keys = { claim: jobKeys.claim(me.tenantID, c.session, showing), told: jobKeys.told(me.tenantID, c.session, showing) };
+  const before = await toldBefore(keys.told, deps, langOf(event));
+  if (before) return before;
+  return tellOnce(event, me, taf, c, component, keys, deps, async () => {
+    await deps.coach!.remove(approvalWaitKey(me.tenantID, taf.id, me.subject)).catch(() => undefined);
+    if (outcome.connection) await keepApprovedConnection(event, me, outcome.connection, deps);
+    if (outcome.answer === "approved") await within(coachToolsGoOn(bearer(event), me, deps), COACH_GOES_ON_MS);
+    return outcome;
+  }, () => console.log("approval settled as the chat was read"));
 }
 
 /** The answer of an approval that holds its taf whole, once its yes was carried out: approved, or asked for again. Its `outcome` goes to the card of what was made (drawMade). */
