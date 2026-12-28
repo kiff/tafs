@@ -1,3 +1,4 @@
+import type { AccessRecords } from "./access-record.js";
 import { atMost } from "./at-most.js";
 import { cameBy, FRONT_DOOR_HEADER, type CameBy, type FrontDoor } from "./front-door.js";
 import { reconnectsOf } from "./reconnects.js";
@@ -359,6 +360,8 @@ export interface Deps {
   agents: AgentsAPI;
   /** What tells a call that came through CloudFront from one that came past it (front-door.ts). Unset: none is asked. */
   frontDoor?: FrontDoor;
+  /** The record of a person's use from Brazil (access-record.ts). Unset: none is kept. */
+  access?: AccessRecords;
   /**
    * Offer a connection no version uses for removal (docs/api.md, "A connection no version uses"). On in production
    * (lambda.ts). Off, the setup sends no `unused`, and the check at the tap answers 409 in_use, so no app, whatever its
@@ -962,6 +965,8 @@ async function atTheDoor(event: HTTPEvent, deps: Deps): Promise<HTTPEvent> {
     console.log(JSON.stringify({ event: "past_front_door", method: event.requestContext.http.method.toUpperCase(), route: maskedRoute(event), header: key,
       by: /\(CloudFront\)/.test(header(event, "via")) ? "cloudfront" : "another" }));
   }
+  // Neither counted as past nor known to have come through: said in a line of its own, or a count of the others hides it.
+  if (by === "unread") console.log(JSON.stringify({ event: "front_door_untold", method: event.requestContext.http.method.toUpperCase(), route: maskedRoute(event) }));
   return { ...event, cameBy: by };
 }
 
@@ -2142,6 +2147,12 @@ async function person(event: HTTPEvent, deps: Deps, deleting = false): Promise<K
   if (event.cameBy === "past" && deps.frontDoor?.only) throw new HTTPError(403, "this address isn't tafs cloud's: use the one the app has", { code: "front_door" });
   const me = await whoIs(bearer(event), deps.fetch, deps.kiffBase);
   if (me.apiKey) throw new HTTPError(403, "sign in as a person, not with a key");
+  // Each use counts, whatever its route, so it's kept here and no route names it. Only the front door's word of an address is
+  // taken: where it can't be told whose word it is, the record has a gap and no address.
+  if (event.cameBy === "through" || event.cameBy === "unread") {
+    await deps.access?.({ account: me.tenantID, person: me.subject },
+      { country: header(event, "cloudfront-viewer-country"), address: header(event, "cloudfront-viewer-address"), told: event.cameBy === "through" });
+  }
   // A Chrome's side panel calls only its own routes (chrome-chats.ts): any other is closed to it, here, for every route.
   if (chromeOf(me) && !chromeMayCall(event.requestContext.http.method.toUpperCase(), event.rawPath)) throw new HTTPError(404, "not found");
   // From a deletion's acceptance on, the account can't be used: only the deletion itself goes on.
