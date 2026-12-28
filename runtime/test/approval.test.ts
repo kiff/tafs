@@ -9359,6 +9359,110 @@ describe("a draft KIFF made from the rules", () => {
   });
 });
 
+describe("a request that Coach changed: the older card ends, and only the newer one takes a yes", () => {
+  const CHAT = `/v1/tafs/${COACH}/conversation`;
+  const YES = { grant: "g_1", draft: "drf_1", shown_digest: sha256(grant().request) };
+  /** Two drafts for one taf: the older may do what its person has narrowed since. */
+  const waits = (newer: Services["drafts"][string] = {} as never, over: Partial<Services> = {}) => ({ ...services(), drafts: {
+    drf_1: { status: "draft", version: "v1", agent_id: "refunds-x", cards: ONE_CARD },
+    drf_2: { status: "draft", version: "v1", agent_id: "refunds-x", cards: ONE_CARD, ...newer },
+  }, ...over }) as Services;
+  type World = Awaited<ReturnType<typeof world>>;
+  /** The person writes under the waiting card, as kiff/agents keeps it (their words are its answer), and the run goes on. */
+  const writes = (w: World, text = "No, only 50 a day") => {
+    const q = w.stored.requirements!.find((x) => (x.input as { id?: string }).id === "a1")!;
+    q.answered = NOW.toISOString();
+    q.result = { answer: null, words: `In your words: “${text}”`, wrote: text };
+    w.stored.status = "RUNNING";
+    const list = w.agents.events.get(w.stored.session)!;
+    list.push({ session: w.stored.session, run: w.stored.id, seq: list.length + 1, time: NOW.toISOString(), kind: "answered", body: { id: "a1", type: "approval", answer: null, words: q.result.words, wrote: text } } as never);
+  };
+  const changed = async (s: Services, newer: Record<string, unknown> = {}) => {
+    const w = await world(s, { draft: "drf_1" });
+    writes(w);
+    w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_2", draft: "drf_2", ...newer });
+    return w;
+  };
+  const drawn = async (w: World, id: string) => {
+    const read = await w.call("GET", CHAT, undefined);
+    return (read.body.components as Array<{ component: { id: string }; answer?: { state: string; answer?: string; words: string } }>).findLast((c) => c.component.id === id);
+  };
+
+  it("refuses a yes to the older card from a device that still shows it, says why, and withdraws its draft", async () => {
+    const s = waits();
+    const w = await changed(s);
+    w.neverRead();
+    const r = await w.call("POST", ASK, YES);
+    expect([r.status, r.body.code]).toEqual([409, "card_replaced"]);
+    expect(r.body.words).toBe("Coach changed this request, so nothing was approved here. Read the newer one below.");
+    expect(s.withdrawn).toEqual(["ana drf_1 draft"]);
+    expect(s.drafts.drf_2!.status).toBe("draft");
+  });
+
+  it("ends the older draft as the chat is read, so no yes given elsewhere can count for it, and leaves the newer card to approve", async () => {
+    const s = waits();
+    const w = await changed(s);
+    expect((await drawn(w, "a2"))?.answer).toBeUndefined();
+    expect(s.withdrawn).toEqual(["ana drf_1 draft"]);
+    expect([s.drafts.drf_1!.status, s.drafts.drf_2!.status]).toEqual(["discarded", "draft"]);
+    // Read again, on this device or another: it's ended once.
+    await drawn(w, "a2");
+    expect(s.withdrawn).toHaveLength(1);
+  });
+
+  it("knows the request by its connection too, where the newer draft is written for another agent", async () => {
+    const s = waits({ status: "draft", version: "v1", agent_id: "refunds-y" });
+    const w = await changed(s, { grant: "g_1" });
+    w.neverRead();
+    expect((await w.call("POST", ASK, YES)).body.code).toBe("card_replaced");
+  });
+
+  it("an older card still open in a run of its own is drawn as asked again, in the person's words, and never as a failure", async () => {
+    const s = waits();
+    const w = await world(s, { draft: "drf_1" });
+    const next = await w.agents.api.startRun("t_acme", COACH, "Only 50 a day", { requester: { kind: "member", id: "u_ana" }, session: w.stored.session } as never);
+    w.agents.ask(w.agents.runs.find((r) => r.id === next.id)!, { type: "approval", id: "a2", grant: "g_2", draft: "drf_2" });
+    expect((await drawn(w, "a1"))?.answer).toMatchObject({ state: "answered", answer: "asked again", words: "Coach changed this request, so nothing was approved here. Read the newer one below." });
+    expect((await drawn(w, "a2"))?.answer).toBeUndefined();
+    expect(s.drafts.drf_1!.status).toBe("discarded");
+  });
+
+  it("leaves two requests for two tafs, each with its own yes", async () => {
+    const s = waits({ status: "draft", version: "v1", agent_id: "invoices-y" });
+    const w = await changed(s);
+    expect((await w.call("POST", ASK, YES)).body.code).not.toBe("card_replaced");
+    await drawn(w, "a2");
+    expect(s.withdrawn).toBeUndefined();
+  });
+
+  it("leaves two cards that Coach drew in one turn: neither is a change of the other", async () => {
+    const s = waits();
+    const w = await world(s, { draft: "drf_1" });
+    w.agents.ask(w.stored, { type: "approval", id: "a2", grant: "g_2", draft: "drf_2" });
+    expect((await w.call("POST", ASK, YES)).body.code).not.toBe("card_replaced");
+    expect((await drawn(w, "a1"))?.answer).toBeUndefined();
+    expect(s.withdrawn).toBeUndefined();
+  });
+
+  it("a yes given before the change stays given: nothing is withdrawn, and nothing says it was replaced", async () => {
+    const s = waits({} as never);
+    s.drafts.drf_1!.status = "confirmed";
+    const w = await changed(s);
+    await drawn(w, "a2");
+    expect((await w.call("POST", ASK, YES)).body.code).not.toBe("card_replaced");
+    expect(s.withdrawn).toBeUndefined();
+  });
+
+  it("a newer draft that can't be read ends nothing", async () => {
+    const s = waits();
+    delete s.drafts.drf_2;
+    const w = await changed(s);
+    await drawn(w, "a2");
+    expect((await w.call("POST", ASK, YES)).body.code).not.toBe("card_replaced");
+    expect(s.withdrawn).toBeUndefined();
+  });
+});
+
 describe("a no to an approval card ends the approval, not only its card", () => {
   const CHAT = `/v1/tafs/${COACH}/conversation`;
   const ANSWER = `/v1/tafs/${COACH}/components/a1/answer`;
