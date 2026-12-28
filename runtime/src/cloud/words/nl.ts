@@ -738,6 +738,7 @@ export const nl: Words = {
   door_reply_not_sent: (who, taf) => `Je antwoord aan ${who} is niet verzonden. Je kunt het opnieuw verzenden vanuit ${taf}.`,
   door_reply_holding: (who, taf) => `${taf} heeft dit gepauzeerd tot je antwoordt in 'Wacht op jou'. ${who} heeft nog geen antwoord gekregen.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} schreef een antwoord aan ${who}. Het wacht tot je het verstuurt.`,
+  door_replies_waiting: (n, form, taf) => (form === "one" ? `${taf} schreef ${n} antwoord. Het wacht tot je het verstuurt.` : `${taf} schreef ${n} antwoorden. Ze wachten tot je ze verstuurt.`),
   door_reply_send: "Versturen",
   door_reply_discard: "Niet versturen",
   door_reply_prompt: (who: string) => `Dit antwoord naar ${who} versturen`,

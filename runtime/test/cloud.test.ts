@@ -8,6 +8,7 @@ import { balanceView } from "../src/cloud/credits.js";
 import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
 import { approvedHandsOffKey } from "../src/cloud/approval.js";
 import { FULL_LANGUAGES, type Lang, LANGUAGES, withLanguage, withZone, wordsIn } from "../src/cloud/words/index.js";
+import { triggerWords, wakeOf } from "../src/cloud/triggers.js";
 import { ja } from "../src/cloud/words/ja.js";
 import { ko } from "../src/cloud/words/ko.js";
 import { type CardRule, type RuleLimit, rulesDigest } from "../src/cloud/agreed-rules.js";
@@ -6928,7 +6929,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       expect(first!.note, lang).toBe(wordsIn(lang as Lang).version_first_note);
       expect(second!.by_words, lang).not.toBe(en.by);
       // A note someone wrote stays theirs: only version 1 that kiff/agents wrote itself is worded here.
-      expect(second!.note, lang).toBe(`Reads a charge before refunding it · ${wordsIn(lang as Lang).version_hours_stay}`);
+      expect(second!.note, lang).toBe(`Reads a charge before refunding it · ${wordsIn(lang as Lang).version_hours(triggerWords(wakeOf({ cron: "*/30 * * * *" }), lang as Lang))} ${wordsIn(lang as Lang).version_hours_stay}`);
       w.account.drafts = { drf_v2: "draft" };
       w.agents.runs.unshift({ tenant: "t_acme", id: "run_p", agent: RAE, session: "sess_p", trigger: "owner", status: "PAUSED", cost_micro_usd: 0, turns: 1, created: "2026-10-20T09:00:00Z", updated: "2026-10-20T09:00:00Z" });
       const blocked = await call(w, "POST", `/v1/tafs/${RAE}/versions/2/switch`, { token: "ana", headers: { "Accept-Language": lang } });
@@ -8829,7 +8830,7 @@ describe("a taf's versions (kiff/tafs#107)", () => {
       const { [String(old.body.version)]: _none, ...knobs } = taf.knobs ?? {};
       w.tafs.held.set(`t_acme#${RAE}`, { ...taf, knobs });
       const said = (await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana" })).body.versions as Array<{ n: number; note: string }>;
-      expect(said.find((v) => v.n === old.body.version)!.note).toBe("Says the total first · Its hours stay as they are now.");
+      expect(said.find((v) => v.n === old.body.version)!.note).toBe("Says the total first · When it works: Every day at 18:00 · UTC. Its hours stay as they are now.");
       await live(old.body.version);
       expect(cron()).toBe("0 18 * * *");
     });
@@ -11652,7 +11653,7 @@ describe("Coach's result, handed over by tafs cloud", () => {
     const made = (w.agents.versions.get(`t_acme|${RAE}`) ?? []).filter((v) => v.note === "Reads a charge before refunding it");
     expect(made).toHaveLength(1);
     expect(made[0]).toMatchObject({ by: "setup", draft: "drf_v9", live: false });
-    expect(answer()).toEqual({ answer: { version: made[0]!.n, hours: "Its hours stay as they are now." }, answered_by: "tafs cloud" });
+    expect(answer()).toEqual({ answer: { version: made[0]!.n, hours: "When it works: Every 30 minutes. Its hours stay as they are now." }, answered_by: "tafs cloud" });
     // Under the key the apps use, so an app making it too gets this version back.
     expect(w.tafs.held.get(`t_acme#${RAE}`)?.versionsFrom?.["better|drf_v9"]).toBe(made[0]!.n);
     await note();
@@ -19504,10 +19505,10 @@ describe("Coach's improve builds on the newest version", () => {
       result(REWRITTEN);
       await note();
       const v = made();
-      expect(answer()!.answer).toEqual({ version: v.n, hours: "Its hours stay as they are now." });
+      expect(answer()!.answer).toEqual({ version: v.n, hours: "When it works: Every 30 minutes. Its hours stay as they are now." });
       expect(w.tafs.held.get(`t_acme#${RAE}`)?.rewords).toEqual([v.n]);
-      expect(await said(v.n)).toBe("Says who sent each one. Everything else stays the same. Its instructions change in this version. Its hours stay as they are now.");
-      expect(await said(v.n, "de")).toBe("Says who sent each one. Everything else stays the same. In dieser Version ändern sich seine Anweisungen. Seine Zeiten bleiben, wie sie jetzt sind.");
+      expect(await said(v.n)).toBe("Says who sent each one. Everything else stays the same. Its instructions change in this version. When it works: Every 30 minutes. Its hours stay as they are now.");
+      expect(await said(v.n, "de")).toBe("Says who sent each one. Everything else stays the same. In dieser Version ändern sich seine Anweisungen. Wann er arbeitet: Alle 30 Minuten. Seine Zeiten bleiben, wie sie jetzt sind.");
     });
 
     it("says where the change is made only in a chat that was told Coach has no such tool, by what it was told last", async () => {
@@ -19783,7 +19784,7 @@ describe("Coach's improve builds on the newest version", () => {
         result({ note: "Up to €200.", ...more });
         await note();
         expect(ownerNotesIn(w.agents.versionDefs.get(`t_acme|${RAE}|${made().n}`)!.instructions as string)).toBe(NEWEST);
-        expect(await said(made().n)).toBe("Up to €200. Its hours stay as they are now.");
+        expect(await said(made().n)).toBe("Up to €200. When it works: Every 30 minutes. Its hours stay as they are now.");
       }
     });
 
@@ -19791,7 +19792,7 @@ describe("Coach's improve builds on the newest version", () => {
       const { result, note, made, said } = await withNewer();
       result({ note: "Up to €200." });
       await note();
-      expect(await said(made().n)).toBe("Up to €200. Its instructions change in this version. Its hours stay as they are now.");
+      expect(await said(made().n)).toBe("Up to €200. Its instructions change in this version. When it works: Every 30 minutes. Its hours stay as they are now.");
     });
 
     it("counts no other chat's read, and lets the chat that wrote a version change it again", async () => {
@@ -19950,8 +19951,8 @@ describe("Coach's improve builds on the newest version", () => {
       expect(answer()!.answer.version).toBeDefined();
       const card = async (lang: string) => ((await call(w, "GET", `/v1/tafs/${COACH}/conversation`, { token: "ana", headers: { "Accept-Language": lang }, deps })).body.components as Array<{ component: { id: string; taf: { note: string } } }>).find((c) => c.component.id === "v")!.component.taf.note;
       // What tafs cloud finds different stands first, the new instructions whole, and that its hours stay; Coach's own sentence after it, never in its place.
-      expect(await card("en")).toBe(`A change to Rae\nIts instructions change in this version.\n${REWRITTEN.notes}\nIts hours stay as they are now.\n\n${REWRITTEN.note}`);
-      expect(await card("fr")).toBe(`${wordsIn("fr").knob_change_title("Rae")}\nSes instructions changent dans cette version.\n${REWRITTEN.notes}\nSes heures restent comme elles sont maintenant.\n\n${REWRITTEN.note}`);
+      expect(await card("en")).toBe(`A change to Rae\nIts instructions change in this version.\n${REWRITTEN.notes}\nWhen it works: Every 30 minutes. Its hours stay as they are now.\n\n${REWRITTEN.note}`);
+      expect(await card("fr")).toBe(`${wordsIn("fr").knob_change_title("Rae")}\nSes instructions changent dans cette version.\n${REWRITTEN.notes}\nQuand il travaille : Toutes les 30 minutes. Ses heures restent comme elles sont maintenant.\n\n${REWRITTEN.note}`);
       expect(JSON.stringify(w.agents.events.get(run.session))).not.toContain("instructions change");
       // The pair its yes is held to can't be kept: the card says it couldn't be compared, as one with no yes.
       const store = deps.coach!, put = store.put;
@@ -20037,10 +20038,20 @@ describe("Coach's improve builds on the newest version", () => {
         const lines = ["Its instructions change in this version.", REWRITTEN.notes];
         const read = await dial();
         expect(read).toMatchObject({ version: 1, pending: { version: n, changes: 1 } });
-        expect(read.draft).toMatchObject({ version: n, against: 1, wakes: [], when: ["Its hours stay as they are now."], results: [] });
+        expect(read.draft).toMatchObject({ version: n, against: 1, wakes: [], when: ["When it works: Every 30 minutes. Its hours stay as they are now."], results: [] });
         expect(read.draft.what.slice(0, 2)).toEqual(lines);
         expect(read.draft.groups).toEqual([{ name: "A change to Rae", wakes: read.draft.when, what: read.draft.what, results: [] }]);
         expect(read.draft.unchecked).toBeUndefined();
+        // The hours as they stand now, wherever they were set; where they can't be read, only that they stay.
+        const at = w.agents.schedules.get(`t_acme|${RAE}`)!;
+        w.agents.schedules.set(`t_acme|${RAE}`, { ...at, cron: "0 8 * * 1-5", time_zone: "Europe/Paris" });
+        expect((await dial()).draft.when).toEqual(["When it works: Weekdays at 08:00 · Central European Time. Its hours stay as they are now."]);
+        const schedule = w.agents.api.getSchedule;
+        w.agents.api.getSchedule = async () => { throw new AgentsError(503, "try again"); };
+        const listed = (await call(w, "GET", `/v1/tafs/${RAE}/versions`, { token: "ana", deps })).body.versions as Array<{ n: number; note: string }>;
+        expect(listed.find((v) => v.n === n)!.note).toMatch(/version\. Its hours stay as they are now\.$/);
+        w.agents.api.getSchedule = schedule;
+        w.agents.schedules.set(`t_acme|${RAE}`, at);
         // The version the card names is the one its yes installs, with nothing of Coach's answered.
         expect((await call(w, "POST", `/v1/tafs/${RAE}/versions/${n}/live`, { token: "ana", deps, body: { against: read.draft.against } })).status).toBe(200);
         expect((await chat("android/209")).component).toEqual(card);

@@ -731,6 +731,7 @@ export const et: Words = {
   door_reply_not_sent: (who: string, taf: string) => `Sinu vastust kasutajale ${who} ei saadetud. Saad selle uuesti saata tafist ${taf}.`,
   door_reply_holding: (who: string, taf: string) => `${taf} peatas selle, kuni vastad jaotises „Vajab sind“. ${who} pole veel vastust saanud.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} kirjutas vastuse saajale ${who}. See ootab, et sa selle saadaksid.`,
+  door_replies_waiting: (n, form, taf) => (form === "one" ? `${taf} kirjutas ${n} vastuse. See ootab, et sa selle saadaksid.` : `${taf} kirjutas ${n} vastust. Need ootavad, et sa need saadaksid.`),
   door_reply_send: "Saada",
   door_reply_discard: "Ära saada",
   door_reply_prompt: (who: string) => `Saada see vastus saajale ${who}`,

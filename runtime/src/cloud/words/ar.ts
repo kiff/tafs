@@ -786,6 +786,7 @@ export const ar: Partial<Words> = {
   door_reply_not_sent: (who, taf) => `لم يُرسل ردّك إلى ${who}. يمكنك إرساله مرة أخرى من ${taf}.`,
   door_reply_holding: (who, taf) => `أوقف ${taf} هذا مؤقتًا حتى تجيب عنه في يحتاجك. لم يُرد على ${who} بعد.`,
   door_reply_waiting: (who, taf) => `كتب ${taf} ردًا إلى ${who}. ينتظرك لإرساله.`,
+  door_replies_waiting: (n, form, taf) => (form === "two" ? `كتب ${taf} ردّين. ينتظران أن ترسلهما.` : form === "few" ? `كتب ${taf} ${n} ردود. تنتظر أن ترسلها.` : form === "many" ? `كتب ${taf} ${n} ردًا. تنتظر أن ترسلها.` : form === "one" ? `كتب ${taf} ردًا واحدًا. ينتظرك لإرساله.` : `كتب ${taf} ${n} رد. تنتظر أن ترسلها.`),
   door_mail_about: (subject: string) => ` بخصوص «${subject}»`,
   door_mail_answered_subject: (taf: string, who: string) => `${taf}: تم الرد على ${who}`,
   door_mail_answered_body: (taf: string, who: string, about: string) => `ردّ ${taf} على ${who}${about}:`,

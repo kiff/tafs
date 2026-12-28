@@ -949,7 +949,8 @@ reads `{cases: []}`.
   which draw nothing and can spell words no person sees: `HIDDEN_IN_NAMES`) as they arrive, before a knock, case, prompt or reply's `Re:` takes
   them, so `receipt\u202Efdp.exe` reads `receiptfdp.exe`. A name left empty is dropped. A writer's name keeps its own rule (above).
 - **Needs you opens the case:** while cases are kept, Home's door light carries `reply_case` beside `reply_line` when
-  the newest held reply is on a case, so the row opens that case rather than the doors list.
+  the newest held reply is on a case, so the row opens that case rather than the doors list. Where several replies wait,
+  it's there only when all of them are on that one case.
 - **A knock isn't in Needs you:** a message from someone not paired waits on nothing of the owner's (15 Dec). It stays on
   the door's light (`knocks`) and in the doors list, where Do it, Pair and Ignore are, and it never counts in Needs you
   or makes its taf relevant now.
@@ -957,6 +958,11 @@ reads `{cases: []}`.
   and keeps the reply. It leaves Needs you and the door's light (`replies`, `reply_line`), and stays in the doors list,
   marked `set_aside: true`, to send or answer from there as before. Home's door light carries `reply_run` and
   `reply_set_aside` (the button's words) beside `reply_line`, so Needs you's row sets it aside.
+- **Several held replies are one row, with their number:** where more than one of a taf's replies waits, `reply_line` says
+  how many and the taf's name, the same on each door that has one, and the row's Set aside sets aside every reply it
+  counted. One that came after the row was drawn stays in Needs you, and one sent or discarded meanwhile isn't brought
+  back. `reply_run` then stands for all of them: an app sends it back as it came and reads nothing in it. A language
+  that has no words for the number yet says the newest reply alone, and its Set aside is that one's.
 - **One place for each item:** while cases are kept, the doors read (`GET /v1/tafs/{id}/doors`) and the taf's chat
   (`GET /v1/tafs/{id}/conversation`, its `knocks`) still list a held reply, a writer the taf couldn't answer or a knock
   that a case covers, marked with that case's id (`case`, `contracts/doors-covered.json`). An app that draws cases

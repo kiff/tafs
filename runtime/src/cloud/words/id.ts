@@ -731,6 +731,7 @@ export const id: Words = {
   door_reply_not_sent: (who: string, taf: string) => `Balasan Anda untuk ${who} tidak terkirim. Anda bisa mengirimnya lagi dari ${taf}.`,
   door_reply_holding: (who: string, taf: string) => `${taf} menjeda ini sampai Anda menjawabnya di "Menunggu Anda". ${who} belum dibalas.`,
   door_reply_waiting: (who: string, taf: string) => `${taf} menulis balasan untuk ${who}. Balasan itu menunggu Anda mengirimnya.`,
+  door_replies_waiting: (n, _form, taf) => `${taf} menulis ${n} balasan. Balasan itu menunggu Anda mengirimnya.`,
   door_reply_send: "Kirim",
   door_reply_discard: "Jangan kirim",
   door_reply_prompt: (who: string) => `Kirim balasan ini ke ${who}`,

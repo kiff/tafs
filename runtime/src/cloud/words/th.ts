@@ -731,6 +731,7 @@ export const th: Words = {
   door_reply_not_sent: (who: string, taf: string) => `คำตอบของคุณถึง ${who} ไม่ได้ถูกส่ง คุณส่งอีกครั้งได้จาก ${taf}`,
   door_reply_holding: (who: string, taf: string) => `${taf} หยุดเรื่องนี้ไว้จนกว่าคุณจะตอบใน "รอคุณอยู่" ยังไม่ได้ตอบกลับ ${who}`,
   door_reply_waiting: (who: string, taf: string) => `${taf} เขียนคำตอบถึง ${who} แล้ว รอให้คุณส่ง`,
+  door_replies_waiting: (n, _form, taf) => `${taf} เขียนคำตอบ ${n} ฉบับแล้ว รอให้คุณส่ง`,
   door_reply_send: "ส่ง",
   door_reply_discard: "ไม่ส่ง",
   door_reply_prompt: (who: string) => `ส่งคำตอบนี้ถึง ${who}`,
