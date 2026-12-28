@@ -531,6 +531,7 @@ export const zhHant: Words = {
   version_by_you: "由您建立",
   version_by_someone: "由您帳號中的成員建立",
   version_first_note: "設定時的樣子",
+  version_ours_note: "tafs 本身已更新。這個 taf 可以做的事和以前一樣。",
   version_rewords: "這個版本會變更它的指示。",
   version_hours: (when) => `運作時間：${when}。`,
   version_hours_stay: "它的時間維持現在這樣。",

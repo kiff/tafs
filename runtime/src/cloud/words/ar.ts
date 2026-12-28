@@ -632,6 +632,7 @@ export const ar: Partial<Words> = {
   version_by_you: "منك",
   version_by_someone: "من شخص في حسابك",
   version_first_note: "كما أُعدّ",
+  version_ours_note: "تم تحديث tafs نفسه. ما يُسمح لهذا الـ taf بفعله كما كان من قبل.",
   version_rewords: "تتغيّر تعليماته في هذا الإصدار.",
   version_hours: (when) => `أوقات عمله: ${when}.`,
   version_hours_stay: "تبقى أوقات عمله كما هي الآن.",

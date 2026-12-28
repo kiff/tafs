@@ -531,6 +531,7 @@ export const sl: Words = {
   version_by_you: "Ustvarili ste vi",
   version_by_someone: "Ustvaril nekdo v vašem računu",
   version_first_note: "Kot je bil nastavljen",
+  version_ours_note: "Posodobljen je bil sam tafs. To, kar ta taf sme početi, je enako kot prej.",
   version_rewords: "V tej različici se spremenijo njegova navodila.",
   version_hours: (when) => `Kdaj dela: ${when}.`,
   version_hours_stay: "Njegovi časi ostanejo, kot so zdaj.",

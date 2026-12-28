@@ -531,6 +531,7 @@ export const lv: Words = {
   version_by_you: "Izveidoji tu",
   version_by_someone: "Izveidoja kāds no tava konta",
   version_first_note: "Kā tika iestatīts",
+  version_ours_note: "Tika atjaunināts pats tafs. Tas, ko šis taf drīkst darīt, ir tāpat kā iepriekš.",
   version_rewords: "Šajā versijā mainās tā norādījumi.",
   version_hours: (when) => `Kad tas strādā: ${when}.`,
   version_hours_stay: "Tā laiki paliek tādi, kādi ir tagad.",

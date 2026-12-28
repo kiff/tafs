@@ -538,6 +538,7 @@ export const fr: Words = {
   version_by_you: "Par vous",
   version_by_someone: "Par quelqu'un de votre compte",
   version_first_note: "Tel qu'il a été configuré",
+  version_ours_note: "tafs lui-même a été mis à jour. Ce que ce taf peut faire reste comme avant.",
   version_rewords: "Ses instructions changent dans cette version.",
   version_hours: (when) => `Quand il travaille : ${when}.`,
   version_hours_stay: "Ses heures restent comme elles sont maintenant.",

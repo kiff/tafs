@@ -536,6 +536,7 @@ export const ko: Words = {
   version_by_you: "내가 만듦",
   version_by_someone: "계정의 다른 사람이 만듦",
   version_first_note: "설정했을 때 그대로",
+  version_ours_note: "tafs 자체가 업데이트되었습니다. 이 taf가 할 수 있는 일은 이전과 같습니다.",
   version_rewords: "이 버전에서는 지침이 바뀝니다.",
   version_hours: (when) => `일하는 시간: ${when}.`,
   version_hours_stay: "일하는 시간은 지금 그대로입니다.",

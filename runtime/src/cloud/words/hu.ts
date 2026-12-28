@@ -531,6 +531,7 @@ export const hu: Words = {
   version_by_you: "Tőled",
   version_by_someone: "Valakitől a fiókodban",
   version_first_note: "Ahogy beállították",
+  version_ours_note: "Maga a tafs frissült. Amit ez a taf megtehet, ugyanaz, mint korábban.",
   version_rewords: "Ebben a verzióban változnak az utasításai.",
   version_hours: (when) => `Mikor dolgozik: ${when}.`,
   version_hours_stay: "Az időpontjai maradnak, ahogy most vannak.",

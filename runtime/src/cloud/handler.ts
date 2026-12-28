@@ -10301,15 +10301,14 @@ async function versionRoute(event: HTTPEvent, method: string, parts: string[], m
     // Who made each, in words: the apps show them, never their own copy. Version 1 is the
     // taf as it was set up: kiff/agents records it only when a second is made, so it says
     // when the taf was set up, not when that record was written.
-    // Version 1 that kiff/agents wrote itself (no `by`) is the taf as it was set up: its line is tafs cloud's, in the
-    // person's language, never the text kiff/agents stored with it.
+    // One that nobody made has tafs cloud's line, in the person's language (noteOf).
     const w = wordsIn(langOf(event));
     const listedNs = state.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => v.n);
     const versions = state.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => {
       const by = versionBy(v, me, w);
       const created = v.n === 1 && taf.created && Date.parse(taf.created) < Date.parse(v.created) ? taf.created : v.created;
       const built = builtOnOf(v.n, taf, listedNs, w);
-      return { ...v, created, ...(v.n === 1 && !v.by ? { note: versionNote(w.version_first_note, 1, taf, v.live === true, langOf(event), deps) } : { note: versionNote(v.note, v.n, taf, v.live === true, langOf(event), deps) }), ...(by ? { by_words: by } : {}), ...(built ? { built_on: built } : {}),
+      return { ...v, created, note: versionNote(noteOf(v, w), v.n, taf, v.live === true, langOf(event), deps), ...(by ? { by_words: by } : {}), ...(built ? { built_on: built } : {}),
         // Turned down by its person: listed, with the word, and never offered to install.
         ...(isDeclined(taf, v.n) ? { declined: true, declined_words: w.approval_answer_declined } : {}) };
     });
@@ -10770,8 +10769,8 @@ export function trialView(t: Trial, taf: Taf, note: string | undefined, lang: La
 /** The trial of a taf as the app shows it, or null: one read of its versions for the note. */
 async function trialFor(me: KIFFIdentity, taf: Taf, t: Trial | undefined, deps: Deps, lang: Lang = "en") {
   if (!t) return null;
-  const note = (await deps.agents.versions(me.tenantID, taf.id).catch(() => undefined))?.versions.find((v) => v.n === t.n)?.note;
-  return trialView(t, taf, note, lang);
+  const tried = (await deps.agents.versions(me.tenantID, taf.id).catch(() => undefined))?.versions.find((v) => v.n === t.n);
+  return trialView(t, taf, tried && noteOf(tried, wordsIn(lang)), lang);
 }
 
 async function openTrialOf(me: KIFFIdentity, taf: Taf, deps: Deps): Promise<Trial> {
@@ -10921,6 +10920,16 @@ async function trialDraftFor(event: HTTPEvent, me: KIFFIdentity, taf: Taf, versi
  */
 function cardNotPrepared(w: ReturnType<typeof wordsIn>, n: number, err: KIFFError): HTTPError {
   return new HTTPError(409, `KIFF can't prepare this version's Card: ${err.message}`, { code: "card_not_prepared", words: w.version_card_not_prepared(n) });
+}
+
+/**
+ * What a version changed. kiff/agents writes two itself, and says who made neither: version 1, the taf as it was set up, and each
+ * write of ours over the live one, such as an Upgrade. Its own text for those calls the second a change of rules, where none moved,
+ * so both are said here.
+ */
+export function noteOf(v: { n: number; note?: string; by?: string }, w = wordsIn("en")): string {
+  if (v.by) return v.note ?? "";
+  return v.n === 1 ? w.version_first_note : w.version_ours_note;
 }
 
 /**
@@ -12582,7 +12591,7 @@ async function tellCoachLive(me: Pick<KIFFIdentity, "tenantID" | "subject">, taf
   let whose = ", the one you made";
   const made = taf.madeIn?.[String(n)];
   if (!made && !Object.values(taf.versionsFrom ?? {}).includes(n)) {
-    const note = await deps.agents.getVersion(me.tenantID, taf.id, n).then((v) => oneLine(v.version.note ?? "", LIVE_NOTE_MAX), () => "");
+    const note = await deps.agents.getVersion(me.tenantID, taf.id, n).then((v) => oneLine(noteOf(v.version), LIVE_NOTE_MAX), () => "");
     whose = `, which you didn't make${note ? ` (its note: ${JSON.stringify(note)})` : ""}`;
   }
   const waits = await afterInstall(me.tenantID, taf, n, deps);
@@ -13388,7 +13397,7 @@ async function improve(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: Deps)
       const t = triggerOf(s, zone);
       return { when: t ? triggerWords(t, "en", deps.now?.()) : `cron "${s.cron ?? ""}"`, zone, on: s.enabled, ...(s.next ? { next: s.next } : {}) };
     }), () => "unread" as const);
-  const versions = state?.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => ({ n: v.n, note: v.note, live: v.live, ...(isDeclined(taf, v.n) ? { declined: true } : {}) }));
+  const versions = state?.versions.filter((v) => !taf.withdrawn?.includes(v.n)).map((v) => ({ n: v.n, note: noteOf(v), live: v.live, ...(isDeclined(taf, v.n) ? { declined: true } : {}) }));
   const trying = trial && !taf.withdrawn?.includes(trial.n) ? trial.n : undefined;
   // The versions made since the live one and not live, the last NEWER_SHOWN, each with its own job instructions and
   // owner's instructions, so Coach builds on the one the owner names, never only on the live one, nor on the newest when
@@ -18352,7 +18361,7 @@ async function coachToolOf(name: string, args: Record<string, unknown>, call: Co
         // In the list, those a change needs, and how many there are; for one taf, the older ones too, the newest first to stay.
         ...(shownVersions.length < made.length ? { versions_made: made.length } : {}),
         versions: shownVersions
-          .map((v) => ({ n: v.n, note: v.note, live: v.live, created: zoned(v.created, zone), ...(v.n === pending ? { yes_on_its_card: true } : {}), ...(trial?.n === v.n ? { trying: true } : {}),
+          .map((v) => ({ n: v.n, note: noteOf(v), live: v.live, created: zoned(v.created, zone), ...(v.n === pending ? { yes_on_its_card: true } : {}), ...(trial?.n === v.n ? { trying: true } : {}),
             ...(isDeclined(t, v.n) ? { declined: "the owner said no to it: nothing of it is installed, and the next change is built on the live version" } : {}) })),
         ...(trial && !t.withdrawn?.includes(trial.n) ? { trying: trial.n } : {}),
         ...(state.switching ? { switching: { to: state.switching.n, waiting_for: waitsForDraft(state.switching) ? "the owner to confirm its Card in tafs" : "its runs to stop" } } : {}),

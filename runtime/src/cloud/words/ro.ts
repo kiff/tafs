@@ -531,6 +531,7 @@ export const ro: Words = {
   version_by_you: "De dvs.",
   version_by_someone: "De cineva din contul dvs.",
   version_first_note: "Așa cum a fost configurat",
+  version_ours_note: "tafs în sine a fost actualizat. Ce poate face acest taf este ca înainte.",
   version_rewords: "Instrucțiunile lui se schimbă în această versiune.",
   version_hours: (when) => `Când lucrează: ${when}.`,
   version_hours_stay: "Orele lui rămân cum sunt acum.",

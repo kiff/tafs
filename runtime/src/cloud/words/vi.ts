@@ -531,6 +531,7 @@ export const vi: Words = {
   version_by_you: "Bởi bạn",
   version_by_someone: "Bởi một người trong tài khoản của bạn",
   version_first_note: "Như lúc thiết lập",
+  version_ours_note: "Chính tafs đã được cập nhật. Những gì taf này được phép làm vẫn như trước.",
   version_rewords: "Chỉ dẫn của nó thay đổi trong phiên bản này.",
   version_hours: (when) => `Khi nào nó làm việc: ${when}.`,
   version_hours_stay: "Giờ làm việc của nó giữ nguyên như bây giờ.",

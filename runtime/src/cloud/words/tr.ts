@@ -531,6 +531,7 @@ export const tr: Words = {
   version_by_you: "Sizin tarafınızdan",
   version_by_someone: "Hesabınızdaki biri tarafından",
   version_first_note: "Kurulduğu haliyle",
+  version_ours_note: "tafs'ın kendisi güncellendi. Bu taf'ın yapabilecekleri öncekiyle aynı.",
   version_rewords: "Bu sürümde talimatları değişiyor.",
   version_hours: (when) => `Ne zaman çalışır: ${when}.`,
   version_hours_stay: "Saatleri şu anki gibi kalır.",

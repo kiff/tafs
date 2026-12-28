@@ -630,6 +630,7 @@ export const ur: Partial<Words> = {
   version_by_you: "آپ کی طرف سے",
   version_by_someone: "آپ کے اکاؤنٹ میں کسی کی طرف سے",
   version_first_note: "جیسا سیٹ اپ کیا گیا تھا",
+  version_ours_note: "خود tafs کو اپ ڈیٹ کیا گیا۔ یہ taf جو کچھ کر سکتا ہے وہ پہلے جیسا ہی ہے۔",
   version_rewords: "اس ورژن میں اس کی ہدایات بدلتی ہیں۔",
   version_hours: (when) => `یہ کب کام کرتا ہے: ${when}۔`,
   version_hours_stay: "اس کے اوقات وہی رہیں گے جو ابھی ہیں۔",

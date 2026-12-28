@@ -531,6 +531,7 @@ export const cs: Words = {
   version_by_you: "Od vás",
   version_by_someone: "Od někoho z vašeho účtu",
   version_first_note: "Jak byl nastaven",
+  version_ours_note: "Aktualizoval se samotný tafs. To, co tento taf smí dělat, je jako dřív.",
   version_rewords: "V této verzi se mění jeho pokyny.",
   version_hours: (when) => `Kdy pracuje: ${when}.`,
   version_hours_stay: "Jeho časy zůstávají, jak jsou teď.",

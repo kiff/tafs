@@ -531,6 +531,7 @@ export const id: Words = {
   version_by_you: "Oleh Anda",
   version_by_someone: "Oleh seseorang di akun Anda",
   version_first_note: "Seperti saat disiapkan",
+  version_ours_note: "tafs sendiri diperbarui. Yang boleh dilakukan taf ini sama seperti sebelumnya.",
   version_rewords: "Instruksinya berubah di versi ini.",
   version_hours: (when) => `Kapan ia bekerja: ${when}.`,
   version_hours_stay: "Jamnya tetap seperti sekarang.",

@@ -531,6 +531,7 @@ export const sk: Words = {
   version_by_you: "Od vás",
   version_by_someone: "Od niekoho z vášho účtu",
   version_first_note: "Ako bol nastavený",
+  version_ours_note: "Aktualizoval sa samotný tafs. To, čo tento taf smie robiť, je ako predtým.",
   version_rewords: "V tejto verzii sa menia jeho pokyny.",
   version_hours: (when) => `Kedy pracuje: ${when}.`,
   version_hours_stay: "Jeho časy zostávajú, ako sú teraz.",

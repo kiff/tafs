@@ -603,6 +603,8 @@ export const en = {
   version_by_you: "By you",
   version_by_someone: "By someone on your account",
   version_first_note: "As it was set up",
+  // A version that an update of ours wrote, and nobody made: no rule of its person's moved.
+  version_ours_note: "tafs itself was updated. What this taf may do is as before.",
   // Beside Coach's note of a version whose instructions aren't the live one's: said from comparing the two, never from the note.
   version_rewords: "Its instructions change in this version.",
   /** When a version works once it's installed: its own hours, that they stay, or that it has none (hoursLine). */

@@ -531,6 +531,7 @@ export const th: Words = {
   version_by_you: "โดยคุณ",
   version_by_someone: "โดยคนในบัญชีของคุณ",
   version_first_note: "ตามที่ตั้งค่าไว้",
+  version_ours_note: "ตัว tafs เองได้รับการอัปเดต สิ่งที่ taf นี้ทำได้ยังเหมือนเดิม",
   version_rewords: "คำสั่งของมันเปลี่ยนไปในเวอร์ชันนี้",
   version_hours: (when) => `เวลาที่ทำงาน: ${when}`,
   version_hours_stay: "เวลาทำงานของมันยังคงเหมือนตอนนี้",

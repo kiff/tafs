@@ -538,6 +538,7 @@ export const nl: Words = {
   version_by_you: "Door jou",
   version_by_someone: "Door iemand in je account",
   version_first_note: "Zoals hij werd ingesteld",
+  version_ours_note: "tafs zelf is bijgewerkt. Wat dit taf mag doen, is zoals voorheen.",
   version_rewords: "In deze versie veranderen zijn instructies.",
   version_hours: (when) => `Wanneer hij werkt: ${when}.`,
   version_hours_stay: "Zijn tijden blijven zoals ze nu zijn.",

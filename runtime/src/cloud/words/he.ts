@@ -630,6 +630,7 @@ export const he: Partial<Words> = {
   version_by_you: "על ידך",
   version_by_someone: "על ידי מישהו בחשבון שלך",
   version_first_note: "כפי שהוגדר",
+  version_ours_note: "tafs עצמו עודכן. מה שמותר ל-taf הזה לעשות נשאר כפי שהיה.",
   version_rewords: "ההוראות שלו משתנות בגרסה הזאת.",
   version_hours: (when) => `מתי הוא עובד: ${when}.`,
   version_hours_stay: "השעות שלו נשארות כפי שהן עכשיו.",

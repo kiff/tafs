@@ -531,6 +531,7 @@ export const lt: Words = {
   version_by_you: "Sukūrėte jūs",
   version_by_someone: "Sukūrė kažkas iš jūsų paskyros",
   version_first_note: "Kaip buvo nustatytas",
+  version_ours_note: "Atnaujintas pats tafs. Tai, ką šis taf gali daryti, yra kaip anksčiau.",
   version_rewords: "Šioje versijoje keičiasi jo nurodymai.",
   version_hours: (when) => `Kada jis dirba: ${when}.`,
   version_hours_stay: "Jo laikai lieka tokie, kokie yra dabar.",

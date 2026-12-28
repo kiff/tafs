@@ -539,6 +539,7 @@ export const ja: Words = {
   version_by_you: "あなたによる",
   version_by_someone: "アカウントの別のメンバーによる",
   version_first_note: "セットアップ時のまま",
+  version_ours_note: "tafs自体が更新されました。このtafができることは以前と同じです。",
   version_rewords: "このバージョンでは指示が変わります。",
   version_hours: (when) => `動く時間: ${when}`,
   version_hours_stay: "動く時間は今のままです。",

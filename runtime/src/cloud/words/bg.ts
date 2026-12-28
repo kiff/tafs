@@ -531,6 +531,7 @@ export const bg: Words = {
   version_by_you: "От вас",
   version_by_someone: "От човек във вашия акаунт",
   version_first_note: "Както е настроен",
+  version_ours_note: "Самият tafs беше обновен. Това, което този taf може да прави, е както преди.",
   version_rewords: "В тази версия инструкциите му се променят.",
   version_hours: (when) => `Кога работи: ${when}.`,
   version_hours_stay: "Часовете му остават както са сега.",

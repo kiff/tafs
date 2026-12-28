@@ -531,6 +531,7 @@ export const et: Words = {
   version_by_you: "Sinult",
   version_by_someone: "Kelleltki sinu kontol",
   version_first_note: "Nagu see seadistati",
+  version_ours_note: "Uuendati tafsi ennast. See, mida see taf teha tohib, on sama mis enne.",
   version_rewords: "Selles versioonis muutuvad selle juhised.",
   version_hours: (when) => `Millal see töötab: ${when}.`,
   version_hours_stay: "Selle ajad jäävad nii, nagu need praegu on.",
