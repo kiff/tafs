@@ -981,7 +981,10 @@ export function fakeAgents(now: () => Date = () => new Date("2026-10-16T12:00:00
           part("schedule", async () => { out.schedule = await api.getSchedule(tenant, id).catch(none); }),
           part("firings", async () => { out.firings = (await api.scheduleFirings(tenant, id, limits.firings).catch(none)) ?? []; }),
         ]);
-        if (out.schedule && out.runs && out.runs.length >= limits.runs && !out.runs.some((r) => r.trigger === "schedule" && r.source === id)) {
+        const hidden = out.runs && out.runs.length >= limits.runs && !out.runs.some((r) => r.trigger === "schedule" && r.source === id);
+        // Whether it has a job isn't known where its schedule wasn't read.
+        if (hidden && unread.includes("schedule")) unread.push("last_job");
+        else if (hidden && out.schedule) {
           await part("last_job", async () => {
             const own = await api.scheduleRuns(tenant, id, limits.runs);
             out.last_job = own.find((r) => r.session) ?? own[0];

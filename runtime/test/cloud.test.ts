@@ -1563,6 +1563,19 @@ describe("tafs cloud", () => {
       expect(home.tafs.map((t: { unread?: string[] }) => t.unread)).toEqual(home.tafs.map(() => ["state"]));
     });
 
+    it("names a taf's own part on that taf's row alone", async () => {
+      const { home } = await homeOf({ api: (w) => {
+        const id = "taf-00000000000000000001";
+        w.tafs.held.set(`t_acme#${id}`, { ...w.tafs.held.get(`t_acme#${RAE}`)!, id, name: "Bo", nameClaim: `claim-${id}` });
+        w.agents.agents.set(`t_acme|${id}`, w.agents.agents.get(`t_acme|${RAE}`)!);
+        const read = w.agents.api.halted.bind(w.agents.api);
+        w.agents.api.halted = async (tenant, agent) => { if (agent === RAE) throw new AgentsError(503, "down"); return read(tenant, agent); };
+      } });
+      const rows = home.tafs as { id: string; unread?: string[] }[];
+      expect(rows.length).toBeGreaterThan(1);
+      expect(rows.filter((t) => t.unread).map((t) => [t.id, t.unread])).toEqual([[RAE, ["state"]]]);
+    });
+
     it("doesn't say so of what the app draws nothing of, or of a connection that planque says is gone", async () => {
       const list = await homeOf({ planque: (url) => url.endsWith("/connections") ? down() : undefined });
       expect([list.home.unread, list.home.needs_you?.count]).toEqual([undefined, 0]);
@@ -2635,6 +2648,9 @@ describe("tafs cloud", () => {
       expect((await listed(w)).last_result?.session).toBe(run.session);
       run.source = "another";
       expect((await listed(w)).last_result).toBeNull();
+      // Whatever carries the schedule's id, only what the schedule started is its job's.
+      Object.assign(run, { source: RAE, trigger: "event" });
+      expect((await listed(w)).last_result).toBeNull();
     });
 
     it("is left out where its runs couldn't be read, never said as none", async () => {
@@ -2655,6 +2671,9 @@ describe("tafs cloud", () => {
       expect((await listed(w)).last_result?.session).toBe(run.session);
       expect(own).toHaveBeenCalledTimes(1);
       own.mockRejectedValueOnce(new AgentsError(503, "down"));
+      expect(await listed(w)).not.toHaveProperty("last_result");
+      // Whether it has a job isn't known.
+      vi.spyOn(w.agents.api, "getSchedule").mockRejectedValueOnce(new AgentsError(503, "down"));
       expect(await listed(w)).not.toHaveProperty("last_result");
       // It has no schedule, so its job never ran.
       w.agents.schedules.delete(`t_acme|${RAE}`);
