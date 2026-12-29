@@ -562,16 +562,22 @@ class PlanqueClient(
    * when it checks the signature. Signed by [approval], the approval key behind its own fingerprint, as a `planque.request.v1`:
    * never inside an approval window, since KIFF closes an ask only on the approval key's signature.
    */
-  suspend fun approveAsked(grant: Grant, ask: String, words: ProfileWords?, approval: suspend (built: () -> ByteArray) -> String): Approved {
-    if (!grant.digestMatches || askedApproveBody(grant) == null) throw PlanqueError.DigestMismatch
+  suspend fun approveAsked(
+    grant: Grant, ask: String, words: ProfileWords?, withSha256: String? = null, approval: suspend (built: () -> ByteArray) -> String,
+  ): Approved {
+    // [withSha256]: a computer's ask for a new sign-in (`connect-fresh`), signed over the list this phone drew, by its own hash.
+    val asked = if (withSha256 == null) askedApproveBody(grant) else askedFreshBody(grant, withSha256)
+    if (!grant.digestMatches || asked == null) throw PlanqueError.DigestMismatch
     // A profile is approved only with KIFF's words for exactly it, as the person read them.
     if (grant.request.profile != null && words == null) throw PlanqueError.DigestMismatch
     val fields = buildMap<String, kotlinx.serialization.json.JsonElement> {
       put("digest", kotlinx.serialization.json.JsonPrimitive(grant.digest))
       words?.let { put("kiff_profile", it.approval()) }
+      withSha256?.let { put("with_sha256", kotlinx.serialization.json.JsonPrimitive(it)) }
     }
     val body = Jcs.canonical(JsonObject(fields)).toByteArray()
-    return decode(raw("POST", "grants/${escaped(grant.id)}/approve", body, headers = mapOf(Asks.HEADER to ask), approval = approval))
+    val step = if (withSha256 == null) "approve" else "connect-fresh"
+    return decode(raw("POST", "grants/${escaped(grant.id)}/$step", body, headers = mapOf(Asks.HEADER to ask), approval = approval))
   }
 
   /**
@@ -1105,6 +1111,21 @@ class PlanqueClient(
       val fields = buildMap<String, kotlinx.serialization.json.JsonElement> {
         put("digest", kotlinx.serialization.json.JsonPrimitive(grant.digest))
         grant.request.profile?.let { put("kiff_profile", JsonObject(mapOf("profile_sha256" to kotlinx.serialization.json.JsonPrimitive(ProfileWords.digest(it))))) }
+      }
+      return Jcs.canonical(JsonObject(fields)).toByteArray()
+    }
+
+    /**
+     * The body of a computer's ask for a new sign-in on [grant] (`connect-fresh`), as this phone builds it: the approve's, with
+     * [withSha256], the hash of the list it brings back as this phone drew it ([FreshMoves.sha256]). The ask is drawn only when its
+     * bytes are these.
+     */
+    fun askedFreshBody(grant: Grant, withSha256: String): ByteArray? {
+      if (grant.request.usesOwnChrome) return null
+      val fields = buildMap<String, kotlinx.serialization.json.JsonElement> {
+        put("digest", kotlinx.serialization.json.JsonPrimitive(grant.digest))
+        grant.request.profile?.let { put("kiff_profile", JsonObject(mapOf("profile_sha256" to kotlinx.serialization.json.JsonPrimitive(ProfileWords.digest(it))))) }
+        put("with_sha256", kotlinx.serialization.json.JsonPrimitive(withSha256))
       }
       return Jcs.canonical(JsonObject(fields)).toByteArray()
     }

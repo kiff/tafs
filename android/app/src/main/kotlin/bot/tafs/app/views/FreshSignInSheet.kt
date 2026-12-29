@@ -30,16 +30,21 @@ fun FreshSignInSheet(moves: List<FreshMove>, onAnswer: (Boolean) -> Unit) {
     onDismissRequest = { onAnswer(false) },
     modifier = Modifier.testTag(FRESH_SIGN_IN),
     title = { Text(Words.Connect.signInAgain, style = scaled(18, FontWeight.Bold, Theme.ink)) },
-    text = {
-      Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(Words.Connect.freshBringsBack, style = scaled(14, color = Theme.ink))
-        moves.forEach { move ->
-          Text("• " + move.taf.ifBlank { Words.Connect.freshNoTaf }, style = scaled(14, FontWeight.SemiBold, Theme.ink))
-        }
-        Text(Words.Connect.freshNotCompared, style = scaled(13, color = Theme.soft))
-      }
-    },
+    text = { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { FreshMovesLines(moves) } },
     confirmButton = { TextButton(onClick = { onAnswer(true) }) { Text(Words.Connect.signInAgain) } },
     dismissButton = { TextButton(onClick = { onAnswer(false) }) { Text(Words.Common.notNow) } },
   )
+}
+
+/**
+ * What a new sign-in brings back, in planque's order: each connection by its taf's name ("A connection no taf uses" for one with
+ * none), and that the account signed in to can't be compared with the one before. On the phone's own sheet and on a computer's ask.
+ */
+@Composable
+fun FreshMovesLines(moves: List<FreshMove>) {
+  Text(Words.Connect.freshBringsBack, style = scaled(14, color = Theme.ink))
+  moves.forEach { move ->
+    Text("• " + move.taf.ifBlank { Words.Connect.freshNoTaf }, style = scaled(14, FontWeight.SemiBold, Theme.ink))
+  }
+  Text(Words.Connect.freshNotCompared, style = scaled(13, color = Theme.soft))
 }

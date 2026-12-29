@@ -504,7 +504,7 @@ class KiffClient(
    * The asks waiting on this phone, each with the computer's name: KIFF lists only this phone's, and none for a phone that
    * approves nothing. What the phone draws of one is [Asks.act]'s, never the ask's own words.
    */
-  suspend fun asksForMe(): List<Ask> = call<AsksAnswer>("GET", "/v1/me/asks?for=me&says=who_asks").asks
+  suspend fun asksForMe(): List<Ask> = call<AsksAnswer>("GET", "/v1/me/asks?for=me&says=who_asks&says=connect_fresh").asks
 
   /**
    * KIFF's lines for a Card as [body] would issue it, issuing nothing (`POST /v1/me/mandates/preview`): a computer's ask for a

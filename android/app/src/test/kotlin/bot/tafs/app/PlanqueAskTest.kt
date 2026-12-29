@@ -107,6 +107,65 @@ class PlanqueAskTest {
     assertNull(m.askError.value)
   }
 
+  private val freshUrl = "https://planque.kiff.dev/v1/accounts/t_01/grants/g1/connect-fresh"
+  private val connectFresh = "POST /v1/accounts/t_01/grants/g1/connect-fresh"
+  private val alone = "GET /v1/accounts/t_01/grants/g1"
+  private val moves = listOf(bot.tafs.app.kiff.FreshMove("g1", "Mail"), bot.tafs.app.kiff.FreshMove("g2", ""))
+  private val movesJson = """[{"id":"g1","taf":"Mail"},{"id":"g2","taf":""}]"""
+  private fun freshBody(sha: String) = """{"digest":"${digestOf(request)}","with_sha256":"$sha"}"""
+
+  /**
+   * A computer's ask for a new sign-in (`connect-fresh`): this phone reads the grant alone for the list it brings back, draws the
+   * ask only where its own hash of that list is the ask's, and signs planque's connect-fresh with that hash, naming the ask. Fails
+   * when the phone signs the ask's hash in place of its own, or draws a list it didn't hash (plants in the PR).
+   */
+  @Test fun aNewSignInsAskIsDrawnWithTheListItBringsBackAndSignedOverThisPhonesOwnHash() = runTest {
+    val sha = bot.tafs.app.kiff.FreshMoves.sha256(moves)
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(freshBody(sha), freshUrl)))
+    transport.answer(alone, 200, grant("needs_reconnect").dropLast(1) + ""","fresh_moves":$movesJson}""")
+    transport.answer(connectFresh, 200, """{"status":"approved","sign_in_url":"https://accounts.example/oauth?x=1"}""")
+    transport.answer(confirm, 200, grant("connected"))
+    val m = model(status = "needs_reconnect")
+    m.loadAsks()
+    assertEquals(AskAct.PlanqueGrant("t_01", "g1", fresh = true), m.askAct(m.asks.value.single()))
+    val frame = m.askFrames.value["ask_1"] as AskFrame.Grant
+    assertEquals("the list as this phone read it, in planque's order", moves, frame.freshMoves)
+    transport.answer("GET /v1/me/asks", 200, """{"asks":[]}""")
+    assertTrue("askError: ${m.askError.value}", m.approveAsk(m.asks.value.single(), Words.Connect.signInAgain))
+    val sent = transport.requestsTo(connectFresh).single()
+    assertArrayEquals("the ask's own bytes, this phone's hash in them", freshBody(sha).toByteArray(), sent.body)
+    assertEquals("ask_1", sent.headers[Asks.HEADER])
+    assertTrue("never an approve", transport.requestsTo(approve).isEmpty())
+    assertEquals(1, transport.requestsTo(confirm).size)
+  }
+
+  /** The list planque gives this phone isn't the one the computer hashed: the ask isn't drawn, and its tap sends nothing. */
+  @Test fun aNewSignInsAskOverAnotherListIsNotDrawn() = runTest {
+    val other = bot.tafs.app.kiff.FreshMoves.sha256(listOf(bot.tafs.app.kiff.FreshMove("g1", "Mail")))
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(freshBody(other), freshUrl)))
+    transport.answer(alone, 200, grant("needs_reconnect").dropLast(1) + ""","fresh_moves":$movesJson}""")
+    val m = model(status = "needs_reconnect")
+    m.loadAsks()
+    assertFalse(m.askFrames.value["ask_1"] is AskFrame.Grant)
+    assertFalse(m.approveAsk(m.asks.value.single(), Words.Connect.signInAgain))
+    assertTrue(transport.requestsTo(connectFresh).isEmpty())
+  }
+
+  /**
+   * The list can't be read here: the ask isn't drawn, never drawn over a list nobody saw. The ask carries the hash of an empty
+   * list, so a list that couldn't be read, taken as empty, would match it: only the read's own failure keeps it from drawing.
+   */
+  @Test fun aNewSignInsAskWhoseListCantBeReadIsNotDrawn() = runTest {
+    val sha = bot.tafs.app.kiff.FreshMoves.sha256(emptyList())
+    transport.answer("GET /v1/me/asks", 200, asksJson(ask(freshBody(sha), freshUrl)))
+    transport.answer(alone, 503, """{"error":"unavailable"}""")
+    val m = model(status = "needs_reconnect")
+    m.loadAsks()
+    assertFalse(m.askFrames.value["ask_1"] is AskFrame.Grant)
+    assertFalse(m.approveAsk(m.asks.value.single(), Words.Connect.signInAgain))
+    assertTrue(transport.requestsTo(connectFresh).isEmpty())
+  }
+
   /**
    * The body a profile grant's ask carries: its digest and its profile's own hash alone, never KIFF's words (a computer can't know
    * them in the phone's language). A grant in the owner's own Chrome gives none: its approve carries this phone's sites signature.

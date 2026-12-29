@@ -5612,7 +5612,7 @@ class AppModel(
       planque.deviceLoader = { kiff.thisDeviceId() }
       val signer = signer
       planque.signer = { signer.signConfirmed(it) }
-      planque.grantAlone(grantId)
+      try { planque.grantAlone(grantId) } finally { planque.signer = null }
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
@@ -6711,14 +6711,53 @@ class AppModel(
       return notDrawn(act, "digest_not_this")
     }
     val grant = askedGrant(read, digest) ?: run { unchecked?.add(ask.id); return notDrawn(act, "digest_unchecked") }
-    if (grant.status != "pending") return notDrawn(act, "grant_not_waiting")
-    val mine = bot.tafs.app.kiff.PlanqueClient.askedApproveBody(grant) ?: return notDrawn(act, "no_body_here")
-    if (!mine.contentEquals(ask.body.toByteArray())) return notDrawn(act, "body_differs")
+    if (!askWaits(act.fresh, grant)) return notDrawn(act, "grant_not_waiting")
+    // A new sign-in's ask: this phone reads, alone, the list it brings back, and draws the ask only where its own hash of that
+    // list is the ask's: what the person reads is what the computer drew, and what this phone signs.
+    val moves = if (act.fresh) freshMovesOf(grant.id) ?: return notDrawn(act, "fresh_list_unread") else null
+    val mine = (if (moves != null) bot.tafs.app.kiff.PlanqueClient.askedFreshBody(grant, bot.tafs.app.kiff.FreshMoves.sha256(moves))
+      else bot.tafs.app.kiff.PlanqueClient.askedApproveBody(grant)) ?: return notDrawn(act, "no_body_here")
+    if (!mine.contentEquals(ask.body.toByteArray())) return notDrawn(act, if (moves != null) "fresh_list_differs" else "body_differs")
     // A profile is drawn, and signed, only with KIFF's words for exactly it: unread, the ask offers Decline only.
-    if (grant.request.profile == null) return bot.tafs.app.kiff.AskFrame.Grant(grant)
+    if (grant.request.profile == null) return bot.tafs.app.kiff.AskFrame.Grant(grant, freshMoves = moves)
     loadProfileWords(grant.id)
     val words = _state.value.profileWordsFor(grant) ?: return notDrawn(act, "profile_words_unread")
-    return bot.tafs.app.kiff.AskFrame.Grant(grant, words)
+    return bot.tafs.app.kiff.AskFrame.Grant(grant, words, moves)
+  }
+
+  /**
+   * Whether a computer's ask can still be answered for [grant]: an approve, while the request waits; a new sign-in, while planque
+   * takes one, signed out (`needs_reconnect`) or marked to sign in afresh. A connection answered or removed since isn't drawn.
+   */
+  private fun askWaits(fresh: Boolean, grant: Grant): Boolean =
+    if (fresh) grant.status == "needs_reconnect" || grant.reconnectsFresh else grant.status == "pending"
+
+  /**
+   * Whether [ask] no longer matches what this phone would send for [grant]: never once asked again. An approve: the body this phone
+   * builds, on a request still pending. A new sign-in: its body with this phone's own hash of the list it drew ([freshListSigned]).
+   * Kept out of [connect], whose code is at the size the JVM allows a method.
+   */
+  private fun askedOut(ask: bot.tafs.app.kiff.Ask, grant: Grant, fresh: Boolean, again: Boolean): Boolean {
+    if (again || !askWaits(fresh, grant)) return true
+    val mine = if (fresh) freshListSigned[grant.id]?.let { bot.tafs.app.kiff.PlanqueClient.askedFreshBody(grant, it) }
+      else if (grant.reconnectsFresh) null else bot.tafs.app.kiff.PlanqueClient.askedApproveBody(grant)
+    return mine?.contentEquals(ask.body.toByteArray()) != true
+  }
+
+  /** The connections a new sign-in on [grantId] brings back, read alone, signed by this device; null where they couldn't be read. */
+  private suspend fun freshMovesOf(grantId: String): List<bot.tafs.app.kiff.FreshMove>? {
+    val tenant = kiffTenant ?: return null
+    return try {
+      planque.tenant = tenant
+      planque.deviceLoader = { kiff.thisDeviceId() }
+      val signer = signer
+      planque.signer = { signer.signConfirmed(it) }
+      try { planque.grantAlone(grantId)?.freshMoves } finally { planque.signer = null }
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      null
+    }
   }
 
   /** The digest a connection's ask approves, from its body (`digest`), or null. */
@@ -6825,7 +6864,13 @@ class AppModel(
     _askOutcome.value = null
     // The ask's own key for what the connection would say on a card: read back here, then dropped.
     val key = "ask:" + ask.id
-    val done = when (val c = connect(key, act.grant, drawn.digest, ask = ask)) {
+    // A new sign-in: signed over the list drawn, by this phone's own hash of it, never the ask's.
+    val moves = (_askFrames.value[ask.id] as? bot.tafs.app.kiff.AskFrame.Grant)?.freshMoves
+    if (act.fresh && moves == null) return false
+    val sha = moves?.let(bot.tafs.app.kiff.FreshMoves::sha256)
+    if (sha != null) freshListSigned[act.grant] = sha
+    val result = try { connect(key, act.grant, drawn.digest, ask = ask, fresh = act.fresh) } finally { if (sha != null) freshListSigned.remove(act.grant, sha) }
+    val done = when (val c = result) {
       is Connected.Done, is Connected.AlreadyApproved -> true
       is Connected.Failed -> { _askError.value = c.why; false }
       // Stopped says what stopped it on the card's note, when there is one; no line of the app's own stands in for it.
@@ -8035,7 +8080,7 @@ class AppModel(
       }
       // A computer's ask approves a pending grant only: one answered or connected by the tap says it can't be approved here, before
       // any other step (the connected path's re-ask or Card confirm is never taken for an ask).
-      if (ask != null && grant.status != "pending") {
+      if (ask != null && !askWaits(fresh, grant)) {
         note(cardId, Words.Approval.askCantApproveHere)
         return Connected.Stopped
       }
@@ -8090,8 +8135,7 @@ class AppModel(
       }
       if (!grant.digestMatches) return Connected.Failed(PlanqueError.DigestMismatch.message!!)
       // Asked by a computer: only the approve this phone would send itself, byte for byte, on a request nobody answered yet.
-      val askedOut = ask != null && (fresh || again || grant.reconnectsFresh || grant.status != "pending" ||
-        bot.tafs.app.kiff.PlanqueClient.askedApproveBody(grant)?.contentEquals(ask.body.toByteArray()) != true)
+      val askedOut = ask != null && askedOut(ask, grant, fresh, again)
       if (grant.digest != shownDigest || askedOut) {
         _state.update { s -> s.copy(grants = if (s.grants.any { it.id == grant.id }) s.grants.map { if (it.id == grant.id) grant else it } else s.grants + grant) }
         // An ask can't be approved again from here once it no longer matches: it says so, never "read it again, then approve".
@@ -8156,7 +8200,7 @@ class AppModel(
         // A connection planque can't sign in again on its old account starts a new sign-in instead, which brings back every
         // connection signed out on it: never a reconnect it would refuse first.
         val approved = if (ask != null) {
-          planque.approveAsked(grant, ask.id, words) { built -> signer.signCritical(prompt, built) }
+          planque.approveAsked(grant, ask.id, words, freshListSigned[grant.id]) { built -> signer.signCritical(prompt, built) }
         } else {
           inWindow { if (fresh || grant.reconnectsFresh) planque.connectFresh(grant, words, sitesSig, freshListSigned[grant.id]) else planque.approve(grant, words, sitesSig) }
         } ?: return Connected.Stopped
