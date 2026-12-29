@@ -82,6 +82,7 @@
     <string name="approval_approving_needs_none_set_up">منظور کرنے کے لیے %1$s چاہیے، اور کوئی سیٹ نہیں ہے۔ اسے %2$s میں سیٹ کریں۔</string>
     <string name="approval_approving_needs_passcode_set_passcode">منظور کرنے کے لیے پاس کوڈ اور %1$s چاہییں۔ %2$s میں پاس کوڈ سیٹ کریں، پھر %3$s شامل کریں۔</string>
     <string name="approval_ask_again">دوبارہ مانگیں</string>
+    <string name="approval_ask_another_phone">دوسرے فون سے مانگیں</string>
     <string name="approval_ask_approved_finishing">%1$s پر منظور کیا گیا۔ مکمل کیا جا رہا ہے…</string>
     <string name="approval_ask_approved_finishing_unnamed">آپ کے فون پر منظور کیا گیا۔ مکمل کیا جا رہا ہے…</string>
     <string name="approval_ask_approved_not_done">%1$s پر منظور کیا گیا۔ یہ نہیں ہوا: وجہ دیکھنے کے لیے اسے کھولا جا سکتا ہے۔</string>
@@ -155,12 +156,14 @@
     <string name="approval_no_app_title">بغیر ایپ کے taf سیٹ اپ کریں</string>
     <string name="approval_no_fingerprint">اس سے منظور کرنے کے لیے اس فون میں فنگر پرنٹ شامل کریں۔ مسترد کرنا پھر بھی کام کرتا ہے۔</string>
     <string name="approval_no_key">دستخط کرنے کے لیے کوئی کلید نہیں</string>
+    <string name="approval_no_phone_told">اس درخواست کی کسی فون کو اطلاع نہیں دی گئی۔</string>
     <string name="approval_not_confirmed">تصدیق نہیں ہوئی</string>
     <string name="approval_not_recognized">دوبارہ کوشش کریں، یا اگر آپ کے فنگر پرنٹ بدلے ہیں تو دوبارہ سائن اِن کریں۔</string>
     <string name="approval_not_recognized_biometry">دوبارہ کوشش کریں، یا اگر آپ کا %1$s بدلا ہے تو دوبارہ سائن اِن کریں۔</string>
     <string name="approval_nothing_approved_request_kept_approve">کچھ منظور نہیں ہوا۔ درخواست رکھی ہے: تیار ہونے پر دوبارہ منظور کریں۔</string>
     <string name="approval_on_my_phone">میرے فون پر منظور کریں</string>
     <string name="approval_open_settings">سیٹنگز کھولیں</string>
+    <string name="approval_phone_added">%1$s کو شامل کیا گیا</string>
     <string name="approval_phone_signed_out">آپ کا فون “%1$s” سائن آؤٹ ہے۔ وہاں دوبارہ سائن ان کریں، پھر دوبارہ مانگیں۔</string>
     <string name="approval_phone_signed_out_unnamed">آپ کے فون پر آپ tafs سے سائن آؤٹ ہیں۔ وہاں دوبارہ سائن ان کریں، پھر دوبارہ مانگیں۔</string>
     <string name="approval_prompt_approve_on_kiff">KIFF پر منظور کریں</string>
@@ -3170,6 +3173,7 @@
     <string name="taf_activity_reading_notes">اس کے نوٹس پڑھے جا رہے ہیں…</string>
     <string name="taf_app_add_actions">Coach کے ساتھ اعمال شامل کریں</string>
     <string name="taf_app_what_it_may_do">یہ کیا کر سکتا ہے</string>
+    <string name="taf_change_with_coach">Coach سے بدلیں</string>
     <string name="taf_gone">یہ taf ختم ہو گیا۔</string>
     <string name="taf_halt_all_tafs">آپ کے تمام tafs</string>
     <string name="taf_halt_cloud_not_resumed">KIFF نے %1$s دوبارہ چلایا، مگر tafs cloud نے ابھی نہیں۔ %2$s</string>
@@ -3194,6 +3198,7 @@
     <string name="taf_halt_title">Halt</string>
     <string name="taf_halt_title_all">سب کو Halt کریں</string>
     <string name="taf_halt_who_holds">halt کون رکھتا ہے</string>
+    <string name="taf_halt_any_time_below">آپ اسے نیچے کسی بھی وقت روک سکتے ہیں۔</string>
     <string name="taf_its_work">اس کا کام</string>
     <string name="taf_job_label">%1$s کا کام</string>
     <string name="taf_keys_kept_sealed">کوئی taf اس کی کلیدیں نہیں دیکھتا</string>

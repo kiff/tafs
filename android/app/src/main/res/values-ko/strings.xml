@@ -81,6 +81,7 @@
     <string name="approval_approving_needs_none_set_up">승인하려면 %1$s이(가) 필요한데, 설정되어 있지 않습니다. %2$s에서 설정하세요.</string>
     <string name="approval_approving_needs_passcode_set_passcode">승인하려면 암호와 %1$s이(가) 필요합니다. %2$s에서 암호를 설정한 뒤 %3$s을(를) 추가하세요.</string>
     <string name="approval_ask_again">다시 요청</string>
+    <string name="approval_ask_another_phone">다른 휴대폰에 요청</string>
     <string name="approval_ask_approved_finishing">%1$s에서 승인했습니다. 마무리하는 중…</string>
     <string name="approval_ask_approved_finishing_unnamed">휴대폰에서 승인했습니다. 마무리하는 중…</string>
     <string name="approval_ask_approved_not_done">%1$s에서 승인했습니다. 완료되지 않았습니다. 열어서 이유를 확인하세요.</string>
@@ -154,12 +155,14 @@
     <string name="approval_no_app_title">앱 없는 taf 설정</string>
     <string name="approval_no_fingerprint">이 휴대폰에서 승인하려면 지문을 추가하세요. 거절은 계속 할 수 있습니다.</string>
     <string name="approval_no_key">서명할 키가 없습니다</string>
+    <string name="approval_no_phone_told">이 요청을 알린 휴대폰이 없습니다.</string>
     <string name="approval_not_confirmed">확인되지 않음</string>
     <string name="approval_not_recognized">다시 시도하거나, 지문이 바뀌었다면 다시 로그인하세요.</string>
     <string name="approval_not_recognized_biometry">다시 시도하거나, %1$s이(가) 바뀌었다면 다시 로그인하세요.</string>
     <string name="approval_nothing_approved_request_kept_approve">승인된 것은 없습니다. 요청은 남아 있으니 준비되면 다시 승인하세요.</string>
     <string name="approval_on_my_phone">내 휴대폰에서 승인</string>
     <string name="approval_open_settings">설정 열기</string>
+    <string name="approval_phone_added">%1$s에 추가됨</string>
     <string name="approval_phone_signed_out">‘%1$s’ 휴대폰에서 로그아웃되었습니다. 그곳에서 다시 로그인한 다음 다시 요청하세요.</string>
     <string name="approval_phone_signed_out_unnamed">휴대폰에서 tafs에서 로그아웃되었습니다. 그곳에서 다시 로그인한 다음 다시 요청하세요.</string>
     <string name="approval_prompt_approve_on_kiff">KIFF에서 승인</string>
@@ -3084,6 +3087,7 @@
     <string name="taf_activity_reading_notes">메모를 읽는 중…</string>
     <string name="taf_app_add_actions">Coach와 행동 추가</string>
     <string name="taf_app_what_it_may_do">할 수 있는 일</string>
+    <string name="taf_change_with_coach">Coach로 변경</string>
     <string name="taf_gone">이 taf는 없어졌습니다.</string>
     <string name="taf_halt_all_tafs">내 모든 tafs</string>
     <string name="taf_halt_cloud_not_resumed">KIFF는 %1$s을(를) 재개했지만 tafs cloud는 아직 재개하지 않았습니다. %2$s</string>
@@ -3108,6 +3112,7 @@
     <string name="taf_halt_title">차단</string>
     <string name="taf_halt_title_all">모두 차단</string>
     <string name="taf_halt_who_holds">차단을 유지하는 곳</string>
+    <string name="taf_halt_any_time_below">아래에서 언제든 차단할 수 있습니다.</string>
     <string name="taf_its_work">하는 일</string>
     <string name="taf_job_label">%1$s의 할 일</string>
     <string name="taf_keys_kept_sealed">어떤 taf도 키를 볼 수 없습니다</string>

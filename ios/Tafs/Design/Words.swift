@@ -179,6 +179,8 @@ enum Words {
         static func approvingNeedsPasscodeSetPasscode(either: String, kind: String, either2: String) -> String { Words.line("approval.approving_needs_passcode_set_passcode", either, kind, either2) }
         /// Ask again
         static var askAgain: String { Words.line("approval.ask_again") }
+        /// Ask another phone
+        static var askAnotherPhone: String { Words.line("approval.ask_another_phone") }
         /// Approved on {device}. Finishing…
         static func askApprovedFinishing(device: String) -> String { Words.line("approval.ask_approved_finishing", device) }
         /// Approved on your phone. Finishing…
@@ -333,6 +335,8 @@ enum Words {
         static var noFingerprint: String { Words.line("approval.no_fingerprint") }
         /// No key to sign with
         static var noKey: String { Words.line("approval.no_key") }
+        /// No phone was told of this request.
+        static var noPhoneTold: String { Words.line("approval.no_phone_told") }
         /// Not confirmed
         static var notConfirmed: String { Words.line("approval.not_confirmed") }
         /// Try again, or sign in again if your fingerprints changed.
@@ -345,6 +349,8 @@ enum Words {
         static var onMyPhone: String { Words.line("approval.on_my_phone") }
         /// Open settings
         static var openSettings: String { Words.line("approval.open_settings") }
+        /// Added {date}
+        static func phoneAdded(date: String) -> String { Words.line("approval.phone_added", date) }
         /// Your phone “{device}” is signed out. Sign in there again, then ask again.
         static func phoneSignedOut(device: String) -> String { Words.line("approval.phone_signed_out", device) }
         /// You're signed out of tafs on your phone. Sign in there again, then ask again.
@@ -6297,6 +6303,8 @@ enum Words {
             /// What it may do
             static var whatItMayDo: String { Words.line("taf.app.what_it_may_do") }
         }
+        /// Change it with Coach
+        static var changeWithCoach: String { Words.line("taf.change_with_coach") }
         /// This taf is gone.
         static var gone: String { Words.line("taf.gone") }
         enum Halt {
@@ -6347,6 +6355,8 @@ enum Words {
             /// Who holds the halt
             static var whoHolds: String { Words.line("taf.halt.who_holds") }
         }
+        /// Halt it any time below.
+        static var haltAnyTimeBelow: String { Words.line("taf.halt_any_time_below") }
         /// Its work
         static var itsWork: String { Words.line("taf.its_work") }
         /// {taf|possessive} job

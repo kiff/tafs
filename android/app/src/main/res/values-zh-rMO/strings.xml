@@ -81,6 +81,7 @@
     <string name="approval_approving_needs_none_set_up">核准需要%1$s，但尚未設定。請在%2$s中設定。</string>
     <string name="approval_approving_needs_passcode_set_passcode">核准需要密碼和%1$s。請在%2$s中設定密碼，然後新增%3$s。</string>
     <string name="approval_ask_again">再次請求</string>
+    <string name="approval_ask_another_phone">改請另一支手機</string>
     <string name="approval_ask_approved_finishing">已在 %1$s 上核准。正在完成…</string>
     <string name="approval_ask_approved_finishing_unnamed">已在您的手機上核准。正在完成…</string>
     <string name="approval_ask_approved_not_done">已在 %1$s 上核准。未執行：請開啟查看原因。</string>
@@ -154,12 +155,14 @@
     <string name="approval_no_app_title">設定一個不使用 App 的 taf</string>
     <string name="approval_no_fingerprint">請在這部手機上新增指紋，才能用它核准。拒絕仍可使用。</string>
     <string name="approval_no_key">沒有可用來簽署的金鑰</string>
+    <string name="approval_no_phone_told">沒有任何手機收到這項請求的通知。</string>
     <string name="approval_not_confirmed">尚未確認</string>
     <string name="approval_not_recognized">請再試一次；若您的指紋已變更，請重新登入。</string>
     <string name="approval_not_recognized_biometry">請再試一次；若您的%1$s已變更，請重新登入。</string>
     <string name="approval_nothing_approved_request_kept_approve">未核准任何項目。請求仍保留：準備好時再次核准。</string>
     <string name="approval_on_my_phone">在我的手機上核准</string>
     <string name="approval_open_settings">開啟設定</string>
+    <string name="approval_phone_added">%1$s 新增</string>
     <string name="approval_phone_signed_out">您的手機「%1$s」已登出。請在那裡重新登入，然後再次請求。</string>
     <string name="approval_phone_signed_out_unnamed">您已在手機上登出 tafs。請在那裡重新登入，然後再次請求。</string>
     <string name="approval_prompt_approve_on_kiff">在 KIFF 上核准</string>
@@ -3084,6 +3087,7 @@
     <string name="taf_activity_reading_notes">正在讀取它的備註…</string>
     <string name="taf_app_add_actions">用 Coach 新增動作</string>
     <string name="taf_app_what_it_may_do">它可以做什麼</string>
+    <string name="taf_change_with_coach">用 Coach 變更</string>
     <string name="taf_gone">這個 taf 已不存在。</string>
     <string name="taf_halt_all_tafs">您的所有 taf</string>
     <string name="taf_halt_cloud_not_resumed">KIFF 已繼續 %1$s，但 tafs cloud 尚未繼續。%2$s</string>
@@ -3108,6 +3112,7 @@
     <string name="taf_halt_title">凍結</string>
     <string name="taf_halt_title_all">全部凍結</string>
     <string name="taf_halt_who_holds">誰持有凍結</string>
+    <string name="taf_halt_any_time_below">隨時可在下方凍結。</string>
     <string name="taf_its_work">它的工作</string>
     <string name="taf_job_label">%1$s 的工作</string>
     <string name="taf_keys_kept_sealed">沒有任何 taf 看得到它的金鑰</string>

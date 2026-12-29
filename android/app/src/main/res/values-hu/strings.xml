@@ -82,6 +82,7 @@
     <string name="approval_approving_needs_none_set_up">A jóváhagyáshoz ez kell: %1$s, de egyik sincs beállítva. Állítsd be itt: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">A jóváhagyáshoz jelkód és ez kell: %1$s. Állíts be jelkódot itt: %2$s, majd add hozzá ezt: %3$s.</string>
     <string name="approval_ask_again">Kérd újra</string>
+    <string name="approval_ask_another_phone">Kérj egy másik telefont</string>
     <string name="approval_ask_approved_finishing">Jóváhagyva ezen: %1$s. Befejezés…</string>
     <string name="approval_ask_approved_finishing_unnamed">Jóváhagyva a telefonodon. Befejezés…</string>
     <string name="approval_ask_approved_not_done">Jóváhagyva ezen: %1$s. Nem történt meg: nyissa meg, hogy lássa, miért.</string>
@@ -155,12 +156,14 @@
     <string name="approval_no_app_title">Taf beállítása app nélkül</string>
     <string name="approval_no_fingerprint">Adj hozzá ujjlenyomatot ehhez a telefonhoz, hogy jóváhagyhass róla. Az elutasítás továbbra is működik.</string>
     <string name="approval_no_key">Nincs kulcs az aláíráshoz</string>
+    <string name="approval_no_phone_told">Erről a kérésről egyik telefon sem kapott értesítést.</string>
     <string name="approval_not_confirmed">Nincs megerősítve</string>
     <string name="approval_not_recognized">Próbáld újra, vagy jelentkezz be újra, ha az ujjlenyomataid megváltoztak.</string>
     <string name="approval_not_recognized_biometry">Próbáld újra, vagy jelentkezz be újra, ha ez megváltozott: %1$s.</string>
     <string name="approval_nothing_approved_request_kept_approve">Semmi sem lett jóváhagyva. A kérés megmarad: hagyd jóvá újra, ha készen állsz.</string>
     <string name="approval_on_my_phone">Jóváhagyás a telefonomon</string>
     <string name="approval_open_settings">Beállítások megnyitása</string>
+    <string name="approval_phone_added">Hozzáadva: %1$s</string>
     <string name="approval_phone_signed_out">Ki vagy jelentkezve ezen a telefonon: „%1$s”. Jelentkezz be ott újra, aztán kérd újra.</string>
     <string name="approval_phone_signed_out_unnamed">A telefonodon ki vagy jelentkezve a tafsból. Jelentkezz be ott újra, aztán kérd újra.</string>
     <string name="approval_prompt_approve_on_kiff">Jóváhagyás a KIFF-en</string>
@@ -3170,6 +3173,7 @@
     <string name="taf_activity_reading_notes">A jegyzetei beolvasása…</string>
     <string name="taf_app_add_actions">Műveletek hozzáadása a Coach-csal</string>
     <string name="taf_app_what_it_may_do">Mit tehet</string>
+    <string name="taf_change_with_coach">Módosítás a Coachcsal</string>
     <string name="taf_gone">Ez a taf már nincs meg.</string>
     <string name="taf_halt_all_tafs">Összes tafod</string>
     <string name="taf_halt_cloud_not_resumed">A KIFF folytatta ezt: %1$s, de a tafs cloud még nem. %2$s</string>
@@ -3194,6 +3198,7 @@
     <string name="taf_halt_title">Leállítás</string>
     <string name="taf_halt_title_all">Összes leállítása</string>
     <string name="taf_halt_who_holds">Ki tartja a leállítást</string>
+    <string name="taf_halt_any_time_below">Lent bármikor leállíthatod.</string>
     <string name="taf_its_work">A munkája</string>
     <string name="taf_job_label">%1$s munkája</string>
     <string name="taf_keys_kept_sealed">Egyetlen taf sem látja a kulcsait</string>

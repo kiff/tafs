@@ -82,6 +82,7 @@
     <string name="approval_approving_needs_none_set_up">অনুমোদনের জন্য %1$s লাগে, আর কোনোটিই সেট আপ করা নেই। %2$s-এ সেট আপ করুন।</string>
     <string name="approval_approving_needs_passcode_set_passcode">অনুমোদনের জন্য পাসকোড ও %1$s লাগে। %2$s-এ পাসকোড সেট করুন, তারপর %3$s যোগ করুন।</string>
     <string name="approval_ask_again">আবার চান</string>
+    <string name="approval_ask_another_phone">অন্য ফোনে চান</string>
     <string name="approval_ask_approved_finishing">%1$s-এ অনুমোদিত। শেষ করা হচ্ছে…</string>
     <string name="approval_ask_approved_finishing_unnamed">আপনার ফোনে অনুমোদিত। শেষ করা হচ্ছে…</string>
     <string name="approval_ask_approved_not_done">%1$s-এ অনুমোদিত। এটি করা হয়নি: কারণ দেখতে এটি খুলুন।</string>
@@ -155,12 +156,14 @@
     <string name="approval_no_app_title">অ্যাপ ছাড়া একটি taf সেট আপ করুন</string>
     <string name="approval_no_fingerprint">এই ফোন থেকে অনুমোদন করতে এতে একটি আঙুলের ছাপ যোগ করুন। প্রত্যাখ্যান তবু কাজ করে।</string>
     <string name="approval_no_key">সই করার মতো কী নেই</string>
+    <string name="approval_no_phone_told">এই অনুরোধের কথা কোনো ফোনকে জানানো হয়নি।</string>
     <string name="approval_not_confirmed">নিশ্চিত হয়নি</string>
     <string name="approval_not_recognized">আবার চেষ্টা করুন, অথবা আঙুলের ছাপ বদলে থাকলে আবার সাইন ইন করুন।</string>
     <string name="approval_not_recognized_biometry">আবার চেষ্টা করুন, অথবা আপনার %1$s বদলে থাকলে আবার সাইন ইন করুন।</string>
     <string name="approval_nothing_approved_request_kept_approve">কিছু অনুমোদিত হয়নি। অনুরোধটি রাখা আছে: প্রস্তুত হলে আবার অনুমোদন করুন।</string>
     <string name="approval_on_my_phone">আমার ফোনে অনুমোদন করুন</string>
     <string name="approval_open_settings">সেটিংস খুলুন</string>
+    <string name="approval_phone_added">যোগ হয়েছে %1$s</string>
     <string name="approval_phone_signed_out">আপনার ফোন “%1$s” সাইন আউট হয়ে আছে। সেখানে আবার সাইন ইন করুন, তারপর আবার চান।</string>
     <string name="approval_phone_signed_out_unnamed">আপনার ফোনে আপনি tafs থেকে সাইন আউট হয়ে গেছেন। সেখানে আবার সাইন ইন করুন, তারপর আবার চান।</string>
     <string name="approval_prompt_approve_on_kiff">KIFF-এ অনুমোদন করুন</string>
@@ -3170,6 +3173,7 @@
     <string name="taf_activity_reading_notes">এর নোট পড়া হচ্ছে…</string>
     <string name="taf_app_add_actions">Coach দিয়ে কাজ যোগ করুন</string>
     <string name="taf_app_what_it_may_do">এটি কী করতে পারে</string>
+    <string name="taf_change_with_coach">Coach দিয়ে বদলান</string>
     <string name="taf_gone">এই taf আর নেই।</string>
     <string name="taf_halt_all_tafs">আপনার সব taf</string>
     <string name="taf_halt_cloud_not_resumed">KIFF %1$s আবার চালু করেছে, কিন্তু tafs cloud এখনও করেনি। %2$s</string>
@@ -3194,6 +3198,7 @@
     <string name="taf_halt_title">থামান</string>
     <string name="taf_halt_title_all">সব থামান</string>
     <string name="taf_halt_who_holds">থামানো কে ধরে রাখে</string>
+    <string name="taf_halt_any_time_below">নিচে যেকোনো সময় থামাতে পারেন।</string>
     <string name="taf_its_work">এর কাজ</string>
     <string name="taf_job_label">%1$s-এর কাজ</string>
     <string name="taf_keys_kept_sealed">কোনো taf এর কী দেখে না</string>

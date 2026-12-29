@@ -82,6 +82,7 @@
     <string name="approval_approving_needs_none_set_up">Para aprobar se necesita %1$s, y no hay nada configurado. Configúralo en %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Para aprobar se necesita un código y %1$s. Establece un código en %2$s y luego añade %3$s.</string>
     <string name="approval_ask_again">Volver a pedir</string>
+    <string name="approval_ask_another_phone">Pedir a otro teléfono</string>
     <string name="approval_ask_approved_finishing">Aprobado en %1$s. Finalizando…</string>
     <string name="approval_ask_approved_finishing_unnamed">Aprobado en tu teléfono. Finalizando…</string>
     <string name="approval_ask_approved_not_done">Aprobado en %1$s. No se hizo: ábrelo para ver por qué.</string>
@@ -155,12 +156,14 @@
     <string name="approval_no_app_title">Configurar un taf sin app</string>
     <string name="approval_no_fingerprint">Añade una huella a este teléfono para aprobar desde él. Rechazar sigue funcionando.</string>
     <string name="approval_no_key">No hay clave con la que firmar</string>
+    <string name="approval_no_phone_told">No se avisó a ningún teléfono de esta solicitud.</string>
     <string name="approval_not_confirmed">No confirmado</string>
     <string name="approval_not_recognized">Vuelve a intentarlo, o vuelve a iniciar sesión si tus huellas cambiaron.</string>
     <string name="approval_not_recognized_biometry">Vuelve a intentarlo, o vuelve a iniciar sesión si tu %1$s cambió.</string>
     <string name="approval_nothing_approved_request_kept_approve">No se aprobó nada. La solicitud se conserva: vuelve a aprobar cuando quieras.</string>
     <string name="approval_on_my_phone">Aprobar en mi teléfono</string>
     <string name="approval_open_settings">Abrir ajustes</string>
+    <string name="approval_phone_added">Añadido el %1$s</string>
     <string name="approval_phone_signed_out">Tu teléfono «%1$s» tiene la sesión cerrada. Vuelve a iniciar sesión allí y luego vuelve a pedirlo.</string>
     <string name="approval_phone_signed_out_unnamed">Has cerrado sesión en tafs en tu teléfono. Vuelve a iniciar sesión allí y luego vuelve a pedirlo.</string>
     <string name="approval_prompt_approve_on_kiff">Aprobar en KIFF</string>
@@ -3171,6 +3174,7 @@
     <string name="taf_activity_reading_notes">Leyendo sus notas…</string>
     <string name="taf_app_add_actions">Añadir acciones con Coach</string>
     <string name="taf_app_what_it_may_do">Lo que puede hacer</string>
+    <string name="taf_change_with_coach">Cambiarlo con Coach</string>
     <string name="taf_gone">Este taf ya no existe.</string>
     <string name="taf_halt_all_tafs">Todos tus tafs</string>
     <string name="taf_halt_cloud_not_resumed">KIFF reanudó %1$s, pero tafs cloud aún no. %2$s</string>
@@ -3195,6 +3199,7 @@
     <string name="taf_halt_title">Bloquear</string>
     <string name="taf_halt_title_all">Bloquear todo</string>
     <string name="taf_halt_who_holds">Quién mantiene el bloqueo</string>
+    <string name="taf_halt_any_time_below">Puedes bloquearlo cuando quieras aquí abajo.</string>
     <string name="taf_its_work">Su trabajo</string>
     <string name="taf_job_label">El trabajo de %1$s</string>
     <string name="taf_keys_kept_sealed">Ningún taf ve sus claves</string>

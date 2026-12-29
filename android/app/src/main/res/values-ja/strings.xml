@@ -81,6 +81,7 @@
     <string name="approval_approving_needs_none_set_up">承認には%1$sが必要ですが、設定されていません。%2$sで設定してください。</string>
     <string name="approval_approving_needs_passcode_set_passcode">承認にはパスコードと%1$sが必要です。%2$sでパスコードを設定してから、%3$sを追加してください。</string>
     <string name="approval_ask_again">もう一度依頼</string>
+    <string name="approval_ask_another_phone">別のスマートフォンに依頼</string>
     <string name="approval_ask_approved_finishing">%1$s で承認されました。完了処理中…</string>
     <string name="approval_ask_approved_finishing_unnamed">スマートフォンで承認されました。完了処理中…</string>
     <string name="approval_ask_approved_not_done">%1$s で承認されました。実行されませんでした。開いて理由を確認してください。</string>
@@ -154,12 +155,14 @@
     <string name="approval_no_app_title">アプリなしのtafを設定</string>
     <string name="approval_no_fingerprint">このスマートフォンから承認するには、指紋を追加してください。拒否は引き続きできます。</string>
     <string name="approval_no_key">署名するキーがありません</string>
+    <string name="approval_no_phone_told">この依頼はどのスマートフォンにも通知されていません。</string>
     <string name="approval_not_confirmed">確認されていません</string>
     <string name="approval_not_recognized">もう一度試すか、指紋が変更された場合はもう一度サインインしてください。</string>
     <string name="approval_not_recognized_biometry">もう一度試すか、%1$sが変更された場合はもう一度サインインしてください。</string>
     <string name="approval_nothing_approved_request_kept_approve">何も承認されていません。リクエストは保持されています。準備ができたらもう一度承認してください。</string>
     <string name="approval_on_my_phone">自分のスマートフォンで承認</string>
     <string name="approval_open_settings">設定を開く</string>
+    <string name="approval_phone_added">%1$sに追加</string>
     <string name="approval_phone_signed_out">スマートフォン「%1$s」はサインアウトしています。そこでもう一度サインインしてから、もう一度依頼してください。</string>
     <string name="approval_phone_signed_out_unnamed">スマートフォンで tafs からサインアウトしています。そこでもう一度サインインしてから、もう一度依頼してください。</string>
     <string name="approval_prompt_approve_on_kiff">KIFFで承認</string>
@@ -3084,6 +3087,7 @@
     <string name="taf_activity_reading_notes">メモを読んでいます…</string>
     <string name="taf_app_add_actions">Coachで操作を追加</string>
     <string name="taf_app_what_it_may_do">できること</string>
+    <string name="taf_change_with_coach">Coachで変更</string>
     <string name="taf_gone">このtafはもうありません。</string>
     <string name="taf_halt_all_tafs">すべてのtaf</string>
     <string name="taf_halt_cloud_not_resumed">KIFFは%1$sを再開しましたが、tafsクラウドはまだ再開していません。%2$s</string>
@@ -3108,6 +3112,7 @@
     <string name="taf_halt_title">遮断</string>
     <string name="taf_halt_title_all">すべて遮断</string>
     <string name="taf_halt_who_holds">遮断を保持している箇所</string>
+    <string name="taf_halt_any_time_below">下からいつでも遮断できます。</string>
     <string name="taf_its_work">作業</string>
     <string name="taf_job_label">%1$sの仕事</string>
     <string name="taf_keys_kept_sealed">tafがキーを見ることはありません</string>

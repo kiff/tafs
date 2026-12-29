@@ -83,6 +83,7 @@
     <string name="approval_approving_needs_none_set_up">Odobravanje traži: %1$s, a ništa od toga nije podešeno. Podesite u: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Odobravanje traži šifru uređaja i: %1$s. Podesite šifru u: %2$s, pa dodajte: %3$s.</string>
     <string name="approval_ask_again">Zatražite ponovo</string>
+    <string name="approval_ask_another_phone">Zatražite drugi telefon</string>
     <string name="approval_ask_approved_finishing">Odobreno na uređaju %1$s. Završava se…</string>
     <string name="approval_ask_approved_finishing_unnamed">Odobreno na vašem telefonu. Završava se…</string>
     <string name="approval_ask_approved_not_done">Odobreno na uređaju %1$s. Nije izvršeno: otvorite da vidite zašto.</string>
@@ -156,12 +157,14 @@
     <string name="approval_no_app_title">Podesi taf bez aplikacije</string>
     <string name="approval_no_fingerprint">Dodajte otisak prsta na ovaj telefon da biste odobravali sa njega. Odbijanje i dalje radi.</string>
     <string name="approval_no_key">Nema ključa za potpisivanje</string>
+    <string name="approval_no_phone_told">Nijedan telefon nije obavešten o ovom zahtevu.</string>
     <string name="approval_not_confirmed">Nije potvrđeno</string>
     <string name="approval_not_recognized">Pokušajte ponovo ili se ponovo prijavite ako su se otisci prstiju promenili.</string>
     <string name="approval_not_recognized_biometry">Pokušajte ponovo ili se ponovo prijavite ako se promenilo: %1$s.</string>
     <string name="approval_nothing_approved_request_kept_approve">Ništa nije odobreno. Zahtev je sačuvan: odobrite ponovo kad god želite.</string>
     <string name="approval_on_my_phone">Odobri na mom telefonu</string>
     <string name="approval_open_settings">Otvorite podešavanja</string>
+    <string name="approval_phone_added">Dodat %1$s</string>
     <string name="approval_phone_signed_out">Telefon „%1$s“ je odjavljen. Tamo se ponovo prijavite, pa zatražite ponovo.</string>
     <string name="approval_phone_signed_out_unnamed">Na vašem telefonu ste odjavljeni iz tafs-a. Tamo se ponovo prijavite, pa zatražite ponovo.</string>
     <string name="approval_prompt_approve_on_kiff">Odobrite na KIFF-u</string>
@@ -3256,6 +3259,7 @@
     <string name="taf_activity_reading_notes">Čitanje njegovih beleški…</string>
     <string name="taf_app_add_actions">Dodajte radnje uz Coacha</string>
     <string name="taf_app_what_it_may_do">Šta sme raditi</string>
+    <string name="taf_change_with_coach">Promenite uz Coacha</string>
     <string name="taf_gone">Ovog tafa više nema.</string>
     <string name="taf_halt_all_tafs">Svi vaši tafovi</string>
     <string name="taf_halt_cloud_not_resumed">KIFF je nastavio taf %1$s, ali tafs cloud još nije. %2$s</string>
@@ -3280,6 +3284,7 @@
     <string name="taf_halt_title">Blokirajte</string>
     <string name="taf_halt_title_all">Blokirajte sve</string>
     <string name="taf_halt_who_holds">Ko drži blokadu</string>
+    <string name="taf_halt_any_time_below">U bilo kom trenutku možete ga blokirati ispod.</string>
     <string name="taf_its_work">Njegov rad</string>
     <string name="taf_job_label">Posao tafa %1$s</string>
     <string name="taf_keys_kept_sealed">Nijedan taf ne vidi njegove ključeve</string>

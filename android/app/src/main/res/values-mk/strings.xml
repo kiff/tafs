@@ -82,6 +82,7 @@
     <string name="approval_approving_needs_none_set_up">Одобрувањето бара %1$s, а ниту едно не е поставено. Постави го во %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Одобрувањето бара лозинка за уредот и %1$s. Постави лозинка во %2$s, па додај %3$s.</string>
     <string name="approval_ask_again">Побарај повторно</string>
+    <string name="approval_ask_another_phone">Побарај од друг телефон</string>
     <string name="approval_ask_approved_finishing">Одобрено на %1$s. Се завршува…</string>
     <string name="approval_ask_approved_finishing_unnamed">Одобрено на твојот телефон. Се завршува…</string>
     <string name="approval_ask_approved_not_done">Одобрено на %1$s. Не е направено: отвори за да видиш зошто.</string>
@@ -155,12 +156,14 @@
     <string name="approval_no_app_title">Постави taf без апликација</string>
     <string name="approval_no_fingerprint">Додај отисок на овој телефон за да одобруваш од него. Одбивањето сè уште работи.</string>
     <string name="approval_no_key">Нема клуч за потпишување</string>
+    <string name="approval_no_phone_told">Ниеден телефон не беше известен за ова барање.</string>
     <string name="approval_not_confirmed">Не е потврдено</string>
     <string name="approval_not_recognized">Обиди се повторно, или најави се повторно ако твоите отисоци се променија.</string>
     <string name="approval_not_recognized_biometry">Обиди се повторно, или најави се повторно ако твојот %1$s се променил.</string>
     <string name="approval_nothing_approved_request_kept_approve">Ништо не е одобрено. Барањето се чува: одобри повторно кога ќе сакаш.</string>
     <string name="approval_on_my_phone">Одобри на мојот телефон</string>
     <string name="approval_open_settings">Отвори поставки</string>
+    <string name="approval_phone_added">Додаден на %1$s</string>
     <string name="approval_phone_signed_out">Телефонот „%1$s“ е одјавен. Најави се таму повторно, а потоа побарај повторно.</string>
     <string name="approval_phone_signed_out_unnamed">Сесијата на tafs на твојот телефон е затворена. Најави се таму повторно, а потоа побарај повторно.</string>
     <string name="approval_prompt_approve_on_kiff">Одобри на KIFF</string>
@@ -3170,6 +3173,7 @@
     <string name="taf_activity_reading_notes">Ги читам неговите белешки…</string>
     <string name="taf_app_add_actions">Додај дејства со Coach</string>
     <string name="taf_app_what_it_may_do">Што смее да прави</string>
+    <string name="taf_change_with_coach">Промени со Coach</string>
     <string name="taf_gone">Овој taf го нема.</string>
     <string name="taf_halt_all_tafs">Сите твои tafови</string>
     <string name="taf_halt_cloud_not_resumed">KIFF го продолжи %1$s, но tafs cloud сè уште не. %2$s</string>
@@ -3194,6 +3198,7 @@
     <string name="taf_halt_title">Запри</string>
     <string name="taf_halt_title_all">Запри ги сите</string>
     <string name="taf_halt_who_holds">Кој го држи запирањето</string>
+    <string name="taf_halt_any_time_below">Можете да го запрете во секое време подолу.</string>
     <string name="taf_its_work">Неговата работа</string>
     <string name="taf_job_label">Работата на %1$s</string>
     <string name="taf_keys_kept_sealed">Ниеден taf не ги гледа неговите клучеви</string>

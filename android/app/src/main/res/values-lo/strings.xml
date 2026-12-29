@@ -81,6 +81,7 @@
     <string name="approval_approving_needs_none_set_up">ການອະນຸມັດຕ້ອງການ %1$s ແລະ ຍັງບໍ່ໄດ້ຕັ້ງ. ຕັ້ງມັນໃນ %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">ການອະນຸມັດຕ້ອງການລະຫັດຜ່ານ ແລະ %1$s. ຕັ້ງລະຫັດຜ່ານໃນ %2$s ແລ້ວເພີ່ມ %3$s.</string>
     <string name="approval_ask_again">ຂໍອີກຄັ້ງ</string>
+    <string name="approval_ask_another_phone">ຂໍຈາກໂທລະສັບເຄື່ອງອື່ນ</string>
     <string name="approval_ask_approved_finishing">ອະນຸມັດໃນ %1$s ແລ້ວ. ກຳລັງສຳເລັດ…</string>
     <string name="approval_ask_approved_finishing_unnamed">ອະນຸມັດໃນໂທລະສັບຂອງທ່ານແລ້ວ. ກຳລັງສຳເລັດ…</string>
     <string name="approval_ask_approved_not_done">ອະນຸມັດໃນ %1$s ແລ້ວ. ບໍ່ໄດ້ເຮັດ: ເປີດເບິ່ງເພື່ອຮູ້ເຫດຜົນ.</string>
@@ -154,12 +155,14 @@
     <string name="approval_no_app_title">ຕັ້ງຄ່າ taf ທີ່ບໍ່ມີແອັບ</string>
     <string name="approval_no_fingerprint">ເພີ່ມລາຍນິ້ວມືໃນໂທລະສັບນີ້ເພື່ອອະນຸມັດຈາກມັນ. ການປະຕິເສດຍັງໃຊ້ໄດ້.</string>
     <string name="approval_no_key">ບໍ່ມີກຸນແຈສຳລັບລົງລາຍເຊັນ</string>
+    <string name="approval_no_phone_told">ບໍ່ມີໂທລະສັບເຄື່ອງໃດໄດ້ຮັບແຈ້ງຄຳຂໍນີ້.</string>
     <string name="approval_not_confirmed">ບໍ່ໄດ້ຢືນຢັນ</string>
     <string name="approval_not_recognized">ລອງໃໝ່ ຫຼື ເຂົ້າສູ່ລະບົບອີກຖ້າລາຍນິ້ວມືຂອງທ່ານປ່ຽນ.</string>
     <string name="approval_not_recognized_biometry">ລອງໃໝ່ ຫຼື ເຂົ້າສູ່ລະບົບອີກຖ້າ %1$s ຂອງທ່ານປ່ຽນ.</string>
     <string name="approval_nothing_approved_request_kept_approve">ບໍ່ມີຫຍັງຖືກອະນຸມັດ. ຄຳຂໍຖືກເກັບໄວ້: ອະນຸມັດອີກເມື່ອທ່ານພ້ອມ.</string>
     <string name="approval_on_my_phone">ອະນຸມັດໃນໂທລະສັບຂອງຂ້ອຍ</string>
     <string name="approval_open_settings">ເປີດການຕັ້ງຄ່າ</string>
+    <string name="approval_phone_added">ເພີ່ມເມື່ອ %1$s</string>
     <string name="approval_phone_signed_out">ໂທລະສັບ “%1$s” ຂອງທ່ານອອກຈາກລະບົບແລ້ວ. ເຂົ້າສູ່ລະບົບຢູ່ບ່ອນນັ້ນອີກຄັ້ງ, ແລ້ວຂໍອີກຄັ້ງ.</string>
     <string name="approval_phone_signed_out_unnamed">ທ່ານອອກຈາກ tafs ໃນໂທລະສັບຂອງທ່ານແລ້ວ. ເຂົ້າສູ່ລະບົບຢູ່ບ່ອນນັ້ນອີກຄັ້ງ, ແລ້ວຂໍອີກຄັ້ງ.</string>
     <string name="approval_prompt_approve_on_kiff">ອະນຸມັດໃນ KIFF</string>
@@ -3084,6 +3087,7 @@
     <string name="taf_activity_reading_notes">ກຳລັງອ່ານບັນທຶກຂອງມັນ…</string>
     <string name="taf_app_add_actions">ເພີ່ມການກະທຳດ້ວຍ Coach</string>
     <string name="taf_app_what_it_may_do">ສິ່ງທີ່ມັນເຮັດໄດ້</string>
+    <string name="taf_change_with_coach">ປ່ຽນກັບ Coach</string>
     <string name="taf_gone">taf ນີ້ຫາຍໄປແລ້ວ.</string>
     <string name="taf_halt_all_tafs">ທຸກ taf ຂອງທ່ານ</string>
     <string name="taf_halt_cloud_not_resumed">KIFF ສືບຕໍ່ %1$s ແລ້ວ ແຕ່ tafs cloud ຍັງບໍ່ໄດ້. %2$s</string>
@@ -3108,6 +3112,7 @@
     <string name="taf_halt_title">ຢຸດ</string>
     <string name="taf_halt_title_all">ຢຸດທັງໝົດ</string>
     <string name="taf_halt_who_holds">ໃຜຖືການຢຸດ</string>
+    <string name="taf_halt_any_time_below">ທ່ານສາມາດຢຸດມັນໄດ້ທຸກເວລາຢູ່ດ້ານລຸ່ມ.</string>
     <string name="taf_its_work">ວຽກຂອງມັນ</string>
     <string name="taf_job_label">ວຽກຂອງ %1$s</string>
     <string name="taf_keys_kept_sealed">ບໍ່ມີ taf ເຫັນກຸນແຈຂອງມັນ</string>

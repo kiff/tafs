@@ -82,6 +82,7 @@
     <string name="approval_approving_needs_none_set_up">Goedkeuren vereist %1$s, en dat is niet ingesteld. Stel het in via %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Goedkeuren vereist een toegangscode en %1$s. Stel een toegangscode in via %2$s en voeg daarna %3$s toe.</string>
     <string name="approval_ask_again">Opnieuw vragen</string>
+    <string name="approval_ask_another_phone">Een andere telefoon vragen</string>
     <string name="approval_ask_approved_finishing">Goedgekeurd op %1$s. Wordt afgerond…</string>
     <string name="approval_ask_approved_finishing_unnamed">Goedgekeurd op je telefoon. Wordt afgerond…</string>
     <string name="approval_ask_approved_not_done">Goedgekeurd op %1$s. Het is niet gedaan: open het om te zien waarom.</string>
@@ -155,12 +156,14 @@
     <string name="approval_no_app_title">Een taf zonder app instellen</string>
     <string name="approval_no_fingerprint">Voeg een vingerafdruk toe aan deze telefoon om ermee goed te keuren. Weigeren werkt nog steeds.</string>
     <string name="approval_no_key">Geen sleutel om mee te ondertekenen</string>
+    <string name="approval_no_phone_told">Geen enkele telefoon kreeg dit verzoek te horen.</string>
     <string name="approval_not_confirmed">Niet bevestigd</string>
     <string name="approval_not_recognized">Probeer het opnieuw, of log opnieuw in als je vingerafdrukken zijn gewijzigd.</string>
     <string name="approval_not_recognized_biometry">Probeer het opnieuw, of log opnieuw in als je %1$s is gewijzigd.</string>
     <string name="approval_nothing_approved_request_kept_approve">Er is niets goedgekeurd. Het verzoek blijft bewaard: keur het goed wanneer je klaar bent.</string>
     <string name="approval_on_my_phone">Goedkeuren op mijn telefoon</string>
     <string name="approval_open_settings">Instellingen openen</string>
+    <string name="approval_phone_added">Toegevoegd op %1$s</string>
     <string name="approval_phone_signed_out">Je telefoon ‘%1$s’ is afgemeld. Meld je daar opnieuw aan en vraag het dan opnieuw.</string>
     <string name="approval_phone_signed_out_unnamed">Je bent afgemeld bij tafs op je telefoon. Meld je daar opnieuw aan en vraag het dan opnieuw.</string>
     <string name="approval_prompt_approve_on_kiff">Goedkeuren op KIFF</string>
@@ -3170,6 +3173,7 @@
     <string name="taf_activity_reading_notes">Notities lezen…</string>
     <string name="taf_app_add_actions">Acties toevoegen met Coach</string>
     <string name="taf_app_what_it_may_do">Wat het mag doen</string>
+    <string name="taf_change_with_coach">Wijzigen met Coach</string>
     <string name="taf_gone">Dit taf bestaat niet meer.</string>
     <string name="taf_halt_all_tafs">Al je tafs</string>
     <string name="taf_halt_cloud_not_resumed">KIFF heeft %1$s hervat, maar tafs cloud nog niet. %2$s</string>
@@ -3194,6 +3198,7 @@
     <string name="taf_halt_title">Stilzetten</string>
     <string name="taf_halt_title_all">Alles stilzetten</string>
     <string name="taf_halt_who_holds">Wie het stilzetten uitvoert</string>
+    <string name="taf_halt_any_time_below">Je kunt hem hieronder altijd stilzetten.</string>
     <string name="taf_its_work">Zijn werk</string>
     <string name="taf_job_label">Taak van %1$s</string>
     <string name="taf_keys_kept_sealed">Geen enkel taf ziet de sleutels</string>

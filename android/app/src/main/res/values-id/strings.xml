@@ -81,6 +81,7 @@
     <string name="approval_approving_needs_none_set_up">Persetujuan memerlukan %1$s, dan belum ada yang disiapkan. Siapkan di %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Persetujuan memerlukan kode sandi dan %1$s. Atur kode sandi di %2$s, lalu tambahkan %3$s.</string>
     <string name="approval_ask_again">Minta lagi</string>
+    <string name="approval_ask_another_phone">Minta ke ponsel lain</string>
     <string name="approval_ask_approved_finishing">Disetujui di %1$s. Menyelesaikan…</string>
     <string name="approval_ask_approved_finishing_unnamed">Disetujui di ponsel Anda. Menyelesaikan…</string>
     <string name="approval_ask_approved_not_done">Disetujui di %1$s. Tidak dilakukan: buka untuk melihat alasannya.</string>
@@ -154,12 +155,14 @@
     <string name="approval_no_app_title">Siapkan taf tanpa aplikasi</string>
     <string name="approval_no_fingerprint">Tambahkan sidik jari ke ponsel ini untuk menyetujui darinya. Menolak tetap berfungsi.</string>
     <string name="approval_no_key">Tidak ada kunci untuk menandatangani</string>
+    <string name="approval_no_phone_told">Tidak ada ponsel yang diberi tahu tentang permintaan ini.</string>
     <string name="approval_not_confirmed">Belum dikonfirmasi</string>
     <string name="approval_not_recognized">Coba lagi, atau masuk lagi jika sidik jari Anda berubah.</string>
     <string name="approval_not_recognized_biometry">Coba lagi, atau masuk lagi jika %1$s Anda berubah.</string>
     <string name="approval_nothing_approved_request_kept_approve">Tidak ada yang disetujui. Permintaan tetap disimpan: setujui lagi saat Anda siap.</string>
     <string name="approval_on_my_phone">Setujui di ponsel saya</string>
     <string name="approval_open_settings">Buka pengaturan</string>
+    <string name="approval_phone_added">Ditambahkan %1$s</string>
     <string name="approval_phone_signed_out">Ponsel “%1$s” Anda sudah keluar. Masuk lagi di sana, lalu minta lagi.</string>
     <string name="approval_phone_signed_out_unnamed">Anda sudah keluar dari tafs di ponsel Anda. Masuk lagi di sana, lalu minta lagi.</string>
     <string name="approval_prompt_approve_on_kiff">Setujui di KIFF</string>
@@ -3084,6 +3087,7 @@
     <string name="taf_activity_reading_notes">Membaca catatannya…</string>
     <string name="taf_app_add_actions">Tambahkan tindakan dengan Coach</string>
     <string name="taf_app_what_it_may_do">Yang boleh dilakukannya</string>
+    <string name="taf_change_with_coach">Ubah dengan Coach</string>
     <string name="taf_gone">Taf ini sudah tidak ada.</string>
     <string name="taf_halt_all_tafs">Semua tafs Anda</string>
     <string name="taf_halt_cloud_not_resumed">KIFF melanjutkan %1$s, tetapi tafs cloud belum. %2$s</string>
@@ -3108,6 +3112,7 @@
     <string name="taf_halt_title">Bekukan</string>
     <string name="taf_halt_title_all">Bekukan semua</string>
     <string name="taf_halt_who_holds">Siapa yang menahan pembekuan</string>
+    <string name="taf_halt_any_time_below">Anda dapat membekukannya kapan saja di bawah.</string>
     <string name="taf_its_work">Pekerjaannya</string>
     <string name="taf_job_label">Tugas %1$s</string>
     <string name="taf_keys_kept_sealed">Tidak ada taf yang melihat kuncinya</string>

@@ -84,6 +84,7 @@
     <string name="approval_approving_needs_none_set_up">Schválenie potrebuje %1$s a nič z toho nie je nastavené. Nastavte to v %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Schválenie potrebuje kód a %1$s. Nastavte kód v %2$s a potom pridajte %3$s.</string>
     <string name="approval_ask_again">Požiadať znova</string>
+    <string name="approval_ask_another_phone">Požiadať iný telefón</string>
     <string name="approval_ask_approved_finishing">Schválené v zariadení %1$s. Dokončuje sa…</string>
     <string name="approval_ask_approved_finishing_unnamed">Schválené vo vašom telefóne. Dokončuje sa…</string>
     <string name="approval_ask_approved_not_done">Schválené v zariadení %1$s. Nevykonalo sa to: otvorte to a uvidíte prečo.</string>
@@ -157,12 +158,14 @@
     <string name="approval_no_app_title">Nastaviť taf bez aplikácie</string>
     <string name="approval_no_fingerprint">Ak chcete z tohto telefónu schvaľovať, pridajte doň odtlačok prsta. Odmietať sa dá aj tak.</string>
     <string name="approval_no_key">Nie je čím podpísať</string>
+    <string name="approval_no_phone_told">O tejto žiadosti nebol informovaný žiadny telefón.</string>
     <string name="approval_not_confirmed">Nepotvrdené</string>
     <string name="approval_not_recognized">Skúste to znova, alebo sa znova prihláste, ak sa vaše odtlačky prstov zmenili.</string>
     <string name="approval_not_recognized_biometry">Skúste to znova, alebo sa znova prihláste, ak sa %1$s zmenilo.</string>
     <string name="approval_nothing_approved_request_kept_approve">Nič sa neschválilo. Žiadosť zostáva: schváľte znova, kedykoľvek budete chcieť.</string>
     <string name="approval_on_my_phone">Schváliť v mojom telefóne</string>
     <string name="approval_open_settings">Otvoriť nastavenia</string>
+    <string name="approval_phone_added">Pridaný %1$s</string>
     <string name="approval_phone_signed_out">Telefón „%1$s“ je odhlásený. Prihláste sa tam znova a potom požiadajte znova.</string>
     <string name="approval_phone_signed_out_unnamed">Vo vašom telefóne ste odhlásení z tafs. Prihláste sa tam znova a potom požiadajte znova.</string>
     <string name="approval_prompt_approve_on_kiff">Schváliť v KIFF</string>
@@ -3342,6 +3345,7 @@
     <string name="taf_activity_reading_notes">Načítavam jeho poznámky…</string>
     <string name="taf_app_add_actions">Pridať akcie s Coachom</string>
     <string name="taf_app_what_it_may_do">Čo smie robiť</string>
+    <string name="taf_change_with_coach">Zmeniť s Coachom</string>
     <string name="taf_gone">Tento taf už neexistuje.</string>
     <string name="taf_halt_all_tafs">Všetky vaše tafy</string>
     <string name="taf_halt_cloud_not_resumed">KIFF obnovil %1$s, ale tafs cloud zatiaľ nie. %2$s</string>
@@ -3366,6 +3370,7 @@
     <string name="taf_halt_title">Zastaviť</string>
     <string name="taf_halt_title_all">Zastaviť všetko</string>
     <string name="taf_halt_who_holds">Kto drží zastavenie</string>
+    <string name="taf_halt_any_time_below">Nižšie ho môžete kedykoľvek zastaviť.</string>
     <string name="taf_its_work">Jeho práca</string>
     <string name="taf_job_label">Práca tafu %1$s</string>
     <string name="taf_keys_kept_sealed">Žiadny taf nevidí svoje kľúče</string>

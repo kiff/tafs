@@ -105,6 +105,7 @@ object Words {
     fun approvingNeedsNoneSetUp(either: String, kind: String): String = Res.s(R.string.approval_approving_needs_none_set_up, either, kind)
     fun approvingNeedsPasscodeSetPasscode(either: String, kind: String, either2: String): String = Res.s(R.string.approval_approving_needs_passcode_set_passcode, either, kind, either2)
     val askAgain: String get() = Res.s(R.string.approval_ask_again)
+    val askAnotherPhone: String get() = Res.s(R.string.approval_ask_another_phone)
     fun askApprovedFinishing(device: String): String = Res.s(R.string.approval_ask_approved_finishing, device)
     val askApprovedFinishingUnnamed: String get() = Res.s(R.string.approval_ask_approved_finishing_unnamed)
     fun askApprovedNotDone(device: String): String = Res.s(R.string.approval_ask_approved_not_done, device)
@@ -186,12 +187,14 @@ object Words {
     }
     val noFingerprint: String get() = Res.s(R.string.approval_no_fingerprint)
     val noKey: String get() = Res.s(R.string.approval_no_key)
+    val noPhoneTold: String get() = Res.s(R.string.approval_no_phone_told)
     val notConfirmed: String get() = Res.s(R.string.approval_not_confirmed)
     val notRecognized: String get() = Res.s(R.string.approval_not_recognized)
     fun notRecognizedBiometry(biometry: String): String = Res.s(R.string.approval_not_recognized_biometry, biometry)
     val nothingApprovedRequestKeptApprove: String get() = Res.s(R.string.approval_nothing_approved_request_kept_approve)
     val onMyPhone: String get() = Res.s(R.string.approval_on_my_phone)
     val openSettings: String get() = Res.s(R.string.approval_open_settings)
+    fun phoneAdded(date: String): String = Res.s(R.string.approval_phone_added, date)
     fun phoneSignedOut(device: String): String = Res.s(R.string.approval_phone_signed_out, device)
     val phoneSignedOutUnnamed: String get() = Res.s(R.string.approval_phone_signed_out_unnamed)
     object Prompt {
@@ -3390,6 +3393,7 @@ object Words {
       val addActions: String get() = Res.s(R.string.taf_app_add_actions)
       val whatItMayDo: String get() = Res.s(R.string.taf_app_what_it_may_do)
     }
+    val changeWithCoach: String get() = Res.s(R.string.taf_change_with_coach)
     val gone: String get() = Res.s(R.string.taf_gone)
     object Halt {
       val allTafs: String get() = Res.s(R.string.taf_halt_all_tafs)
@@ -3416,6 +3420,7 @@ object Words {
       val titleAll: String get() = Res.s(R.string.taf_halt_title_all)
       val whoHolds: String get() = Res.s(R.string.taf_halt_who_holds)
     }
+    val haltAnyTimeBelow: String get() = Res.s(R.string.taf_halt_any_time_below)
     val itsWork: String get() = Res.s(R.string.taf_its_work)
     fun jobLabel(taf: String): String = Res.s(R.string.taf_job_label, taf, Words.possessive(taf))
     val keysKeptSealed: String get() = Res.s(R.string.taf_keys_kept_sealed)

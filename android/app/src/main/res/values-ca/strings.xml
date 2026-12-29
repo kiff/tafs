@@ -82,6 +82,7 @@
     <string name="approval_approving_needs_none_set_up">Aprovar necessita %1$s, i no n\'hi ha cap de configurat. Configura-ho a %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Aprovar necessita un codi d\'accés i %1$s. Configura un codi d\'accés a %2$s i després afegeix %3$s.</string>
     <string name="approval_ask_again">Torna a demanar</string>
+    <string name="approval_ask_another_phone">Demana a un altre telèfon</string>
     <string name="approval_ask_approved_finishing">Aprovat a %1$s. S\'està acabant…</string>
     <string name="approval_ask_approved_finishing_unnamed">Aprovat al teu telèfon. S\'està acabant…</string>
     <string name="approval_ask_approved_not_done">Aprovat a %1$s. No s\'ha fet: obre-ho per veure per què.</string>
@@ -155,12 +156,14 @@
     <string name="approval_no_app_title">Configura un taf sense app</string>
     <string name="approval_no_fingerprint">Afegeix una empremta a aquest telèfon per aprovar des d\'ell. Rebutjar continua funcionant.</string>
     <string name="approval_no_key">No hi ha cap clau per signar</string>
+    <string name="approval_no_phone_told">No s\'ha avisat cap telèfon d\'aquesta sol·licitud.</string>
     <string name="approval_not_confirmed">No confirmat</string>
     <string name="approval_not_recognized">Torna-ho a provar o torna a iniciar la sessió si les empremtes han canviat.</string>
     <string name="approval_not_recognized_biometry">Torna-ho a provar o torna a iniciar la sessió si la teva %1$s ha canviat.</string>
     <string name="approval_nothing_approved_request_kept_approve">No s\'ha aprovat res. La sol·licitud es conserva: torna a aprovar quan estiguis a punt.</string>
     <string name="approval_on_my_phone">Aprova-ho al meu telèfon</string>
     <string name="approval_open_settings">Obre els ajustos</string>
+    <string name="approval_phone_added">Afegit el %1$s</string>
     <string name="approval_phone_signed_out">El teu telèfon «%1$s» té la sessió tancada. Torna-hi a iniciar la sessió i després torna a demanar.</string>
     <string name="approval_phone_signed_out_unnamed">Has tancat la sessió de tafs al teu telèfon. Torna-hi a iniciar la sessió i després torna a demanar.</string>
     <string name="approval_prompt_approve_on_kiff">Aprova a KIFF</string>
@@ -3171,6 +3174,7 @@
     <string name="taf_activity_reading_notes">Llegint les seves notes…</string>
     <string name="taf_app_add_actions">Afegeix accions amb Coach</string>
     <string name="taf_app_what_it_may_do">El que pot fer</string>
+    <string name="taf_change_with_coach">Canvia-ho amb Coach</string>
     <string name="taf_gone">Aquest taf ja no hi és.</string>
     <string name="taf_halt_all_tafs">Tots els teus taf</string>
     <string name="taf_halt_cloud_not_resumed">KIFF ha reprès %1$s, però tafs cloud encara no. %2$s</string>
@@ -3195,6 +3199,7 @@
     <string name="taf_halt_title">Bloqueja</string>
     <string name="taf_halt_title_all">Bloqueja-ho tot</string>
     <string name="taf_halt_who_holds">Qui manté el bloqueig</string>
+    <string name="taf_halt_any_time_below">Pots bloquejar-lo quan vulguis aquí sota.</string>
     <string name="taf_its_work">La seva feina</string>
     <string name="taf_job_label">Feina de %1$s</string>
     <string name="taf_keys_kept_sealed">Cap taf no veu les seves claus</string>

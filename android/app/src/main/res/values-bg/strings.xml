@@ -82,6 +82,7 @@
     <string name="approval_approving_needs_none_set_up">Одобрението изисква %1$s, а няма настроено. Настройте го в %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Одобрението изисква код за достъп и %1$s. Задайте код за достъп в %2$s, после добавете %3$s.</string>
     <string name="approval_ask_again">Поискайте отново</string>
+    <string name="approval_ask_another_phone">Поискайте от друг телефон</string>
     <string name="approval_ask_approved_finishing">Одобрено на %1$s. Завършва се…</string>
     <string name="approval_ask_approved_finishing_unnamed">Одобрено на телефона ви. Завършва се…</string>
     <string name="approval_ask_approved_not_done">Одобрено на %1$s. Не беше изпълнено: отворете, за да видите защо.</string>
@@ -155,12 +156,14 @@
     <string name="approval_no_app_title">Настройване на taf без приложение</string>
     <string name="approval_no_fingerprint">Добавете пръстов отпечатък на този телефон, за да одобрявате от него. Отказването продължава да работи.</string>
     <string name="approval_no_key">Няма ключ за подписване</string>
+    <string name="approval_no_phone_told">Нито един телефон не е уведомен за тази заявка.</string>
     <string name="approval_not_confirmed">Не е потвърдено</string>
     <string name="approval_not_recognized">Опитайте отново или влезте отново, ако пръстовите ви отпечатъци са се променили.</string>
     <string name="approval_not_recognized_biometry">Опитайте отново или влезте отново, ако %1$s се е променил.</string>
     <string name="approval_nothing_approved_request_kept_approve">Нищо не беше одобрено. Заявката се запазва: одобрете отново, когато сте готови.</string>
     <string name="approval_on_my_phone">Одобри на моя телефон</string>
     <string name="approval_open_settings">Отваряне на Настройки</string>
+    <string name="approval_phone_added">Добавен на %1$s</string>
     <string name="approval_phone_signed_out">На телефона „%1$s“ сте излезли от профила си. Влезте отново там, после поискайте отново.</string>
     <string name="approval_phone_signed_out_unnamed">Излезли сте от tafs на телефона си. Влезте отново там, после поискайте отново.</string>
     <string name="approval_prompt_approve_on_kiff">Одобряване в KIFF</string>
@@ -3170,6 +3173,7 @@
     <string name="taf_activity_reading_notes">Четене на бележките му…</string>
     <string name="taf_app_add_actions">Добавяне на действия с Coach</string>
     <string name="taf_app_what_it_may_do">Какво може да прави</string>
+    <string name="taf_change_with_coach">Промяна с Coach</string>
     <string name="taf_gone">Този taf вече го няма.</string>
     <string name="taf_halt_all_tafs">Всички ваши tafs</string>
     <string name="taf_halt_cloud_not_resumed">KIFF възобнови %1$s, но tafs cloud още не. %2$s</string>
@@ -3194,6 +3198,7 @@
     <string name="taf_halt_title">Спиране</string>
     <string name="taf_halt_title_all">Спиране на всичко</string>
     <string name="taf_halt_who_holds">Кой държи спирането</string>
+    <string name="taf_halt_any_time_below">Можете да го спрете по всяко време по-долу.</string>
     <string name="taf_its_work">Работата му</string>
     <string name="taf_job_label">Задачата на %1$s</string>
     <string name="taf_keys_kept_sealed">Никой taf не вижда ключовете му</string>

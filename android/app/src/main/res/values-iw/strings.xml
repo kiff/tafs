@@ -83,6 +83,7 @@
     <string name="approval_approving_needs_none_set_up">האישור דורש %1$s, ולא הוגדר אף אחד מהם. יש להגדיר ב%2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">האישור דורש קוד גישה ו-%1$s. יש להגדיר קוד גישה ב%2$s ואז להוסיף %3$s.</string>
     <string name="approval_ask_again">לבקש שוב</string>
+    <string name="approval_ask_another_phone">לבקש מטלפון אחר</string>
     <string name="approval_ask_approved_finishing">אושר ב-%1$s. מסתיים…</string>
     <string name="approval_ask_approved_finishing_unnamed">אושר בטלפון שלך. מסתיים…</string>
     <string name="approval_ask_approved_not_done">אושר ב-%1$s. זה לא בוצע: אפשר לפתוח כדי לראות למה.</string>
@@ -156,12 +157,14 @@
     <string name="approval_no_app_title">הגדרת taf בלי אפליקציה</string>
     <string name="approval_no_fingerprint">כדי לאשר מהטלפון הזה יש להוסיף לו טביעת אצבע. דחייה עדיין עובדת.</string>
     <string name="approval_no_key">אין מפתח לחתימה</string>
+    <string name="approval_no_phone_told">אף טלפון לא קיבל הודעה על הבקשה הזו.</string>
     <string name="approval_not_confirmed">לא אושר</string>
     <string name="approval_not_recognized">יש לנסות שוב, או להיכנס שוב אם טביעות האצבע השתנו.</string>
     <string name="approval_not_recognized_biometry">יש לנסות שוב, או להיכנס שוב אם %1$s השתנה.</string>
     <string name="approval_nothing_approved_request_kept_approve">שום דבר לא אושר. הבקשה נשמרה: אפשר לאשר שוב בכל עת.</string>
     <string name="approval_on_my_phone">אישור בטלפון שלי</string>
     <string name="approval_open_settings">פתיחת ההגדרות</string>
+    <string name="approval_phone_added">נוסף ב-%1$s</string>
     <string name="approval_phone_signed_out">בטלפון ״%1$s״ אין חיבור. יש להתחבר שם שוב, ואז לבקש שוב.</string>
     <string name="approval_phone_signed_out_unnamed">אין חיבור ל-tafs בטלפון שלך. יש להתחבר שם שוב, ואז לבקש שוב.</string>
     <string name="approval_prompt_approve_on_kiff">אישור ב-KIFF</string>
@@ -3256,6 +3259,7 @@
     <string name="taf_activity_reading_notes">קורא את ההערות שלו…</string>
     <string name="taf_app_add_actions">הוספת פעולות עם Coach</string>
     <string name="taf_app_what_it_may_do">מה מותר לו לעשות</string>
+    <string name="taf_change_with_coach">שינוי עם Coach</string>
     <string name="taf_gone">ה-taf הזה כבר לא קיים.</string>
     <string name="taf_halt_all_tafs">כל ה-taf שלך</string>
     <string name="taf_halt_cloud_not_resumed">KIFF חידש את %1$s, אבל tafs cloud עדיין לא. %2$s</string>
@@ -3280,6 +3284,7 @@
     <string name="taf_halt_title">עצירה</string>
     <string name="taf_halt_title_all">עצירת הכול</string>
     <string name="taf_halt_who_holds">מי מחזיק בעצירה</string>
+    <string name="taf_halt_any_time_below">אפשר לעצור אותו בכל עת למטה.</string>
     <string name="taf_its_work">העבודה שלו</string>
     <string name="taf_job_label">העבודה של %1$s</string>
     <string name="taf_keys_kept_sealed">אף taf לא רואה את המפתחות שלו</string>

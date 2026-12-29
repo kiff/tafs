@@ -82,6 +82,7 @@
     <string name="approval_approving_needs_none_set_up">Onaylamak için şu gerekir: %1$s. Hiçbiri kurulu değil. Şuradan kurun: %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Onaylamak için bir parola ve şu gerekir: %1$s. Şuradan bir parola belirleyin: %2$s, sonra ekleyin: %3$s.</string>
     <string name="approval_ask_again">Yeniden iste</string>
+    <string name="approval_ask_another_phone">Başka bir telefona sor</string>
     <string name="approval_ask_approved_finishing">%1$s cihazında onaylandı. Tamamlanıyor…</string>
     <string name="approval_ask_approved_finishing_unnamed">Telefonunuzda onaylandı. Tamamlanıyor…</string>
     <string name="approval_ask_approved_not_done">%1$s cihazında onaylandı. Yapılmadı: nedenini görmek için açın.</string>
@@ -155,12 +156,14 @@
     <string name="approval_no_app_title">Uygulamasız bir taf kur</string>
     <string name="approval_no_fingerprint">Bu telefondan onaylamak için telefona bir parmak izi ekleyin. Reddetmek yine çalışır.</string>
     <string name="approval_no_key">İmzalamak için anahtar yok</string>
+    <string name="approval_no_phone_told">Bu istekten hiçbir telefona haber verilmedi.</string>
     <string name="approval_not_confirmed">Onaylanmadı</string>
     <string name="approval_not_recognized">Tekrar deneyin veya parmak izleriniz değiştiyse tekrar oturum açın.</string>
     <string name="approval_not_recognized_biometry">Tekrar deneyin veya şu değiştiyse tekrar oturum açın: %1$s.</string>
     <string name="approval_nothing_approved_request_kept_approve">Hiçbir şey onaylanmadı. İstek korunuyor: hazır olduğunuzda tekrar onaylayın.</string>
     <string name="approval_on_my_phone">Telefonumda onayla</string>
     <string name="approval_open_settings">Ayarları aç</string>
+    <string name="approval_phone_added">%1$s tarihinde eklendi</string>
     <string name="approval_phone_signed_out">“%1$s” telefonunuzda oturum kapalı. Orada yeniden oturum açın, sonra yeniden isteyin.</string>
     <string name="approval_phone_signed_out_unnamed">Telefonunuzda tafs oturumunuz kapalı. Orada yeniden oturum açın, sonra yeniden isteyin.</string>
     <string name="approval_prompt_approve_on_kiff">KIFF\'te onayla</string>
@@ -3170,6 +3173,7 @@
     <string name="taf_activity_reading_notes">Notları okunuyor…</string>
     <string name="taf_app_add_actions">Coach ile eylem ekle</string>
     <string name="taf_app_what_it_may_do">Neler yapabilir</string>
+    <string name="taf_change_with_coach">Coach ile değiştir</string>
     <string name="taf_gone">Bu taf artık yok.</string>
     <string name="taf_halt_all_tafs">Tüm tafs\'larınız</string>
     <string name="taf_halt_cloud_not_resumed">KIFF %1$s taf\'ını sürdürdü ama tafs cloud henüz sürdürmedi. %2$s</string>
@@ -3194,6 +3198,7 @@
     <string name="taf_halt_title">Dondur</string>
     <string name="taf_halt_title_all">Hepsini dondur</string>
     <string name="taf_halt_who_holds">Dondurmayı kim tutuyor</string>
+    <string name="taf_halt_any_time_below">Aşağıdan istediğin zaman dondurabilirsin.</string>
     <string name="taf_its_work">İşi</string>
     <string name="taf_job_label">%1$s taf\'ının işi</string>
     <string name="taf_keys_kept_sealed">Hiçbir taf anahtarlarını görmez</string>
