@@ -1,1 +1,0 @@
-- **Coach no longer asks for a limit nobody gave:** when the rules a person agreed leave out a plain write, Approve now tells Coach that its rule needs no figure, so Coach adds the line as they said it, in place of asking how many the taf may do by itself (tafs cloud, no app update).

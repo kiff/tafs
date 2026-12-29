@@ -1,1 +1,0 @@
-- **A Card's lines are in the chat's language also where the draft came whole:** a taf with no app, or a change said whole, had nothing for tafs cloud to finish, so KIFF's lines on its card stayed in English for a Dutch chat; tafs cloud now tells KIFF the chat's language once all the same (tafs cloud, no app update) ([docs/languages.md](../docs/languages.md)).

@@ -1,2 +1,0 @@
-- **An app's page lists every connection of it:** those no taf keeps, like a request for a taf that was never made, stand under the app with who asked for them and Remove access, where some apps showed raw ids or the same one twice (tafs cloud; each app draws it in its next version) ([docs/api.md](../docs/api.md)).
-- **"Setups with Coach aren't finished"** says five and more as Croatian and Lithuanian do (tafs cloud, no app update).
