@@ -152,11 +152,12 @@
     <string name="approval_locked_after_too_many_tries">%1$s е заклучен по премногу обиди. Заклучи го овој %2$s, отклучи го со неговата лозинка, па провери повторно.</string>
     <string name="approval_locked_unlock_device">%1$s е заклучен по премногу обиди. Отклучи го овој уред со неговата лозинка, па обиди се повторно.</string>
     <string name="approval_new_fingerprint">Ако подоцна додадеш друг отисок, одобрувањето на овој телефон запира додека не го одобриш повторно.</string>
+    <string name="approval_no_alert_open_there">Твојот телефон не доби известување. Отвори го tafs таму за да одговориш.</string>
     <string name="approval_no_app_text">Ниедна апликација не е поврзана и нема Card, па не може да дејствува во ниедна апликација ниту да префрла пари. Одобри за да го поставиш.</string>
     <string name="approval_no_app_title">Постави taf без апликација</string>
     <string name="approval_no_fingerprint">Додај отисок на овој телефон за да одобруваш од него. Одбивањето сè уште работи.</string>
     <string name="approval_no_key">Нема клуч за потпишување</string>
-    <string name="approval_no_phone_told">Ниеден телефон не беше известен за ова барање.</string>
+    <string name="approval_no_phone_told">Твојот телефон не доби известување за ова барање.</string>
     <string name="approval_not_confirmed">Не е потврдено</string>
     <string name="approval_not_recognized">Обиди се повторно, или најави се повторно ако твоите отисоци се променија.</string>
     <string name="approval_not_recognized_biometry">Обиди се повторно, или најави се повторно ако твојот %1$s се променил.</string>

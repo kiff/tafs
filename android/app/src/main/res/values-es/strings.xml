@@ -152,11 +152,12 @@
     <string name="approval_locked_after_too_many_tries">%1$s está bloqueado tras demasiados intentos. Bloquea este %2$s, desbloquéalo con su código y vuelve a comprobarlo.</string>
     <string name="approval_locked_unlock_device">%1$s está bloqueado tras demasiados intentos. Desbloquea este dispositivo con su código y vuelve a intentarlo.</string>
     <string name="approval_new_fingerprint">Si más adelante añades otra huella, aprobar en este teléfono deja de funcionar hasta que lo vuelvas a aprobar.</string>
+    <string name="approval_no_alert_open_there">Tu teléfono no recibió ninguna alerta. Abre tafs allí para responder.</string>
     <string name="approval_no_app_text">No hay ninguna app conectada y no tiene Card, así que no puede actuar en ninguna app ni mover dinero. Aprueba para configurarlo.</string>
     <string name="approval_no_app_title">Configurar un taf sin app</string>
     <string name="approval_no_fingerprint">Añade una huella a este teléfono para aprobar desde él. Rechazar sigue funcionando.</string>
     <string name="approval_no_key">No hay clave con la que firmar</string>
-    <string name="approval_no_phone_told">No se avisó a ningún teléfono de esta solicitud.</string>
+    <string name="approval_no_phone_told">Tu teléfono no recibió ninguna alerta de esta solicitud.</string>
     <string name="approval_not_confirmed">No confirmado</string>
     <string name="approval_not_recognized">Vuelve a intentarlo, o vuelve a iniciar sesión si tus huellas cambiaron.</string>
     <string name="approval_not_recognized_biometry">Vuelve a intentarlo, o vuelve a iniciar sesión si tu %1$s cambió.</string>

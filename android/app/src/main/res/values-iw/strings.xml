@@ -153,11 +153,12 @@
     <string name="approval_locked_after_too_many_tries">%1$s ננעל אחרי יותר מדי ניסיונות. יש לנעול את ההתקן הזה (%2$s), לפתוח אותו עם קוד הגישה ולבדוק שוב.</string>
     <string name="approval_locked_unlock_device">%1$s ננעל אחרי יותר מדי ניסיונות. יש לפתוח את ההתקן הזה עם קוד הגישה ולנסות שוב.</string>
     <string name="approval_new_fingerprint">הוספת טביעת אצבע נוספת מאוחר יותר עוצרת את האישור בטלפון הזה, עד שמאשרים אותו שוב.</string>
+    <string name="approval_no_alert_open_there">לטלפון שלך לא הגיעה התראה. יש לפתוח שם את tafs כדי להשיב.</string>
     <string name="approval_no_app_text">אין אפליקציה מחוברת ואין לו Card, ולכן הוא לא יכול לפעול באף אפליקציה או להזיז כסף. יש לאשר כדי להגדיר אותו.</string>
     <string name="approval_no_app_title">הגדרת taf בלי אפליקציה</string>
     <string name="approval_no_fingerprint">כדי לאשר מהטלפון הזה יש להוסיף לו טביעת אצבע. דחייה עדיין עובדת.</string>
     <string name="approval_no_key">אין מפתח לחתימה</string>
-    <string name="approval_no_phone_told">אף טלפון לא קיבל הודעה על הבקשה הזו.</string>
+    <string name="approval_no_phone_told">לטלפון שלך לא הגיעה התראה על הבקשה הזו.</string>
     <string name="approval_not_confirmed">לא אושר</string>
     <string name="approval_not_recognized">יש לנסות שוב, או להיכנס שוב אם טביעות האצבע השתנו.</string>
     <string name="approval_not_recognized_biometry">יש לנסות שוב, או להיכנס שוב אם %1$s השתנה.</string>

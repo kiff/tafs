@@ -152,11 +152,12 @@
     <string name="approval_locked_after_too_many_tries">%1$s-ը կողպվեց չափազանց շատ փորձերից հետո։ Կողպեք այս սարքը (%2$s), ապակողպեք իր կոդով, ապա նորից ստուգեք։</string>
     <string name="approval_locked_unlock_device">%1$s-ը կողպվեց չափազանց շատ փորձերից հետո։ Ապակողպեք այս սարքը իր կոդով, ապա նորից փորձեք։</string>
     <string name="approval_new_fingerprint">Եթե հետագայում ավելացնեք ևս մեկ մատնահետք, այս հեռախոսով հաստատումը կդադարի, մինչև նորից չհաստատեք։</string>
+    <string name="approval_no_alert_open_there">Ձեր հեռախոսը ծանուցում չի ստացել։ Պատասխանելու համար բացեք tafs-ն այնտեղ։</string>
     <string name="approval_no_app_text">Ոչ մի հավելված միացված չէ, և այն Card չունի, ուստի չի կարող գործել որևէ հավելվածում կամ գումար տեղափոխել։ Հաստատեք՝ այն կարգավորելու համար։</string>
     <string name="approval_no_app_title">Կարգավորել taf առանց հավելվածի</string>
     <string name="approval_no_fingerprint">Ավելացրեք մատնահետք այս հեռախոսում՝ դրանից հաստատելու համար։ Մերժելը շարունակում է աշխատել։</string>
     <string name="approval_no_key">Չկա ստորագրելու բանալի</string>
-    <string name="approval_no_phone_told">Այս խնդրանքի մասին ոչ մի հեռախոսի չի տեղեկացվել։</string>
+    <string name="approval_no_phone_told">Ձեր հեռախոսն այս խնդրանքի մասին ծանուցում չի ստացել։</string>
     <string name="approval_not_confirmed">Չհաստատվեց</string>
     <string name="approval_not_recognized">Փորձեք նորից կամ նորից մուտք գործեք, եթե մատնահետքերը փոխվել են։</string>
     <string name="approval_not_recognized_biometry">Փորձեք նորից կամ նորից մուտք գործեք, եթե փոխվել է՝ %1$s։</string>

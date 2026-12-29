@@ -325,6 +325,8 @@ enum Words {
         static func lockedUnlockDevice(either: String) -> String { Words.line("approval.locked_unlock_device", either) }
         /// If you add another fingerprint later, approving on this phone stops until you approve it again.
         static var newFingerprint: String { Words.line("approval.new_fingerprint") }
+        /// Your phone got no alert. Open tafs there to answer it.
+        static var noAlertOpenThere: String { Words.line("approval.no_alert_open_there") }
         enum NoApp {
             /// No app is connected and it has no Card, so it can't act in any app or move money. Approve to set it up.
             static var text: String { Words.line("approval.no_app.text") }
@@ -335,7 +337,7 @@ enum Words {
         static var noFingerprint: String { Words.line("approval.no_fingerprint") }
         /// No key to sign with
         static var noKey: String { Words.line("approval.no_key") }
-        /// No phone was told of this request.
+        /// Your phone got no alert for this request.
         static var noPhoneTold: String { Words.line("approval.no_phone_told") }
         /// Not confirmed
         static var notConfirmed: String { Words.line("approval.not_confirmed") }

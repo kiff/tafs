@@ -40083,6 +40083,269 @@
         }
       }
     },
+    "approval.no_alert_open_there": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يصل إلى هاتفك أي تنبيه. يلزم فتح tafs هناك للرد عليه."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuz bildiriş almayıb. Cavab vermək üçün orada tafs-ı açın."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Телефонът ви не получи известие. Отворете tafs там, за да отговорите."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ফোনে কোনো অ্যালার্ট আসেনি। উত্তর দিতে সেখানে tafs খুলুন।"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El teu telèfon no ha rebut cap alerta. Obre tafs allà per respondre."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš telefon nedostal žádné upozornění. Otevřete tam tafs a odpovězte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Telefon hat keine Benachrichtigung bekommen. Öffne dort tafs, um zu antworten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your phone got no alert. Open tafs there to answer it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu teléfono no recibió ninguna alerta. Abre tafs allí para responder."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinu telefon ei saanud teavitust. Ava seal tafs, et vastata."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre téléphone n'a reçu aucune alerte. Ouvrez tafs là-bas pour répondre."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לטלפון שלך לא הגיעה התראה. יש לפתוח שם את tafs כדי להשיב."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके फ़ोन पर कोई अलर्ट नहीं आया। जवाब देने के लिए वहाँ tafs खोलें।"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaš telefon nije primio obavijest. Otvorite tamo tafs da biste odgovorili."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A telefonod nem kapott riasztást. Nyisd meg ott a tafs-t, és válaszolj."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ձեր հեռախոսը ծանուցում չի ստացել։ Պատասխանելու համար բացեք tafs-ն այնտեղ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ponsel Anda tidak menerima peringatan. Buka tafs di sana untuk menjawab."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo telefono non ha ricevuto alcun avviso. Apri tafs lì per rispondere."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマートフォンに通知が届いていません。そちらで tafs を開いて応答してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "თქვენს ტელეფონს შეტყობინება არ მისვლია. საპასუხოდ გახსენით tafs იქ."
+          }
+        },
+        "km": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ទូរសព្ទរបស់អ្នកមិនបានទទួលការជូនដំណឹងទេ។ សូមបើក tafs នៅទីនោះ ដើម្បីឆ្លើយ។"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대폰에 알림이 가지 않았습니다. 그곳에서 tafs를 열어 응답하세요."
+          }
+        },
+        "lo": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ໂທລະສັບຂອງທ່ານບໍ່ໄດ້ຮັບການແຈ້ງເຕືອນ. ເປີດ tafs ຢູ່ທີ່ນັ້ນເພື່ອຕອບ."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jūsų telefonas negavo pranešimo. Atidarykite ten tafs ir atsakykite."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tavs tālrunis nesaņēma paziņojumu. Atver tur tafs, lai atbildētu."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Твојот телефон не доби известување. Отвори го tafs таму за да одговориш."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таны утсанд мэдэгдэл ирээгүй. Хариулахын тулд тэнд tafs-ийг нээнэ үү."
+          }
+        },
+        "ne": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तपाईंको फोनमा सूचना आएन। जवाफ दिन त्यहीँ tafs खोल्नुहोस्।"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je telefoon kreeg geen melding. Open daar tafs om te antwoorden."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój telefon nie dostał alertu. Otwórz tam tafs, aby odpowiedzieć."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O seu telemóvel não recebeu nenhum alerta. Abra o tafs lá para responder."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu celular não recebeu nenhum alerta. Abra o tafs lá para responder."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonul dumneavoastră nu a primit nicio alertă. Deschideți tafs acolo pentru a răspunde."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Váš telefón nedostal žiadne upozornenie. Otvorte tam tafs a odpovedzte."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaš telefon ni prejel opozorila. Tam odprite tafs, da odgovorite."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefoni juaj nuk mori njoftim. Hapeni tafs atje për t'u përgjigjur."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaš telefon nije primio obaveštenje. Otvorite tamo tafs da biste odgovorili."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โทรศัพท์ของคุณไม่ได้รับการแจ้งเตือน เปิด tafs ที่นั่นเพื่อตอบ"
+          }
+        },
+        "tk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonyňyz duýduryş almady. Jogap bermek üçin şol ýerde tafs-y açyň."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Telefonunuza uyarı gelmedi. Yanıtlamak için orada tafs'ı açın."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ کے فون پر کوئی الرٹ نہیں آیا۔ جواب دینے کے لیے وہیں tafs کھولیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điện thoại của bạn không nhận được cảnh báo. Hãy mở tafs ở đó để trả lời."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的手機沒有收到通知。請在那裡開啟 tafs 來回覆。"
+          }
+        }
+      }
+    },
     "approval.no_app.text": {
       "extractionState": "manual",
       "localizations": {
@@ -41141,259 +41404,259 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يُبلَّغ أي هاتف بهذا الطلب."
+            "value": "لم يصل إلى هاتفك أي تنبيه بهذا الطلب."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu sorğu barədə heç bir telefona xəbər verilməyib."
+            "value": "Telefonunuz bu sorğu barədə bildiriş almayıb."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нито един телефон не е уведомен за тази заявка."
+            "value": "Телефонът ви не получи известие за тази заявка."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই অনুরোধের কথা কোনো ফোনকে জানানো হয়নি।"
+            "value": "আপনার ফোনে এই অনুরোধের কোনো অ্যালার্ট আসেনি।"
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "No s'ha avisat cap telèfon d'aquesta sol·licitud."
+            "value": "El teu telèfon no ha rebut cap alerta d'aquesta sol·licitud."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "O této žádosti nebyl informován žádný telefon."
+            "value": "Váš telefon o této žádosti nedostal žádné upozornění."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kein Handy wurde über diese Anfrage informiert."
+            "value": "Dein Telefon hat zu dieser Anfrage keine Benachrichtigung bekommen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No phone was told of this request."
+            "value": "Your phone got no alert for this request."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se avisó a ningún teléfono de esta solicitud."
+            "value": "Tu teléfono no recibió ninguna alerta de esta solicitud."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ükski telefon ei saanud sellest taotlusest teadet."
+            "value": "Sinu telefon ei saanud selle taotluse kohta teavitust."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun téléphone n'a été prévenu de cette demande."
+            "value": "Votre téléphone n'a reçu aucune alerte pour cette demande."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "אף טלפון לא קיבל הודעה על הבקשה הזו."
+            "value": "לטלפון שלך לא הגיעה התראה על הבקשה הזו."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस अनुरोध के बारे में किसी फ़ोन को नहीं बताया गया।"
+            "value": "आपके फ़ोन पर इस अनुरोध का कोई अलर्ट नहीं आया।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nijedan telefon nije obaviješten o ovom zahtjevu."
+            "value": "Vaš telefon nije primio obavijest o ovom zahtjevu."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erről a kérésről egyik telefon sem kapott értesítést."
+            "value": "A telefonod nem kapott riasztást erről a kérésről."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Այս խնդրանքի մասին ոչ մի հեռախոսի չի տեղեկացվել։"
+            "value": "Ձեր հեռախոսն այս խնդրանքի մասին ծանուցում չի ստացել։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidak ada ponsel yang diberi tahu tentang permintaan ini."
+            "value": "Ponsel Anda tidak menerima peringatan untuk permintaan ini."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessun telefono è stato avvisato di questa richiesta."
+            "value": "Il tuo telefono non ha ricevuto alcun avviso per questa richiesta."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この依頼はどのスマートフォンにも通知されていません。"
+            "value": "この依頼の通知はスマートフォンに届いていません。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ამ თხოვნის შესახებ არცერთ ტელეფონს არ ეცნობა."
+            "value": "თქვენს ტელეფონს ამ თხოვნის შესახებ შეტყობინება არ მისვლია."
           }
         },
         "km": {
           "stringUnit": {
             "state": "translated",
-            "value": "គ្មានទូរសព្ទណាមួយត្រូវបានជូនដំណឹងអំពីសំណើនេះទេ។"
+            "value": "ទូរសព្ទរបស់អ្នកមិនបានទទួលការជូនដំណឹងអំពីសំណើនេះទេ។"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 요청을 알린 휴대폰이 없습니다."
+            "value": "이 요청의 알림이 휴대폰에 가지 않았습니다."
           }
         },
         "lo": {
           "stringUnit": {
             "state": "translated",
-            "value": "ບໍ່ມີໂທລະສັບເຄື່ອງໃດໄດ້ຮັບແຈ້ງຄຳຂໍນີ້."
+            "value": "ໂທລະສັບຂອງທ່ານບໍ່ໄດ້ຮັບການແຈ້ງເຕືອນຄຳຂໍນີ້."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apie šį prašymą nepranešta jokiam telefonui."
+            "value": "Jūsų telefonas negavo pranešimo apie šį prašymą."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neviens tālrunis par šo pieprasījumu netika informēts."
+            "value": "Tavs tālrunis par šo pieprasījumu nesaņēma paziņojumu."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ниеден телефон не беше известен за ова барање."
+            "value": "Твојот телефон не доби известување за ова барање."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Энэ хүсэлтийн талаар ямар ч утсанд мэдэгдээгүй."
+            "value": "Таны утсанд энэ хүсэлтийн мэдэгдэл ирээгүй."
           }
         },
         "ne": {
           "stringUnit": {
             "state": "translated",
-            "value": "यो अनुरोधबारे कुनै फोनलाई जानकारी दिइएन।"
+            "value": "तपाईंको फोनमा यो अनुरोधको सूचना आएन।"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geen enkele telefoon kreeg dit verzoek te horen."
+            "value": "Je telefoon kreeg geen melding van dit verzoek."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Żaden telefon nie został powiadomiony o tej prośbie."
+            "value": "Twój telefon nie dostał alertu o tej prośbie."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nenhum telemóvel foi avisado deste pedido."
+            "value": "O seu telemóvel não recebeu nenhum alerta deste pedido."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nenhum celular foi avisado desta solicitação."
+            "value": "Seu celular não recebeu nenhum alerta desta solicitação."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Niciun telefon nu a fost anunțat despre această cerere."
+            "value": "Telefonul dumneavoastră nu a primit nicio alertă pentru această cerere."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "O tejto žiadosti nebol informovaný žiadny telefón."
+            "value": "Váš telefón o tejto žiadosti nedostal žiadne upozornenie."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "O tej prošnji ni bil obveščen noben telefon."
+            "value": "Vaš telefon o tej prošnji ni prejel opozorila."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Asnjë telefon nuk u njoftua për këtë kërkesë."
+            "value": "Telefoni juaj nuk mori njoftim për këtë kërkesë."
           }
         },
         "sr-Latn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nijedan telefon nije obavešten o ovom zahtevu."
+            "value": "Vaš telefon nije primio obaveštenje o ovom zahtevu."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ไม่มีโทรศัพท์เครื่องใดได้รับแจ้งคำขอนี้"
+            "value": "โทรศัพท์ของคุณไม่ได้รับการแจ้งเตือนคำขอนี้"
           }
         },
         "tk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu haýyş barada hiç bir telefona habar berilmedi."
+            "value": "Telefonyňyz bu haýyş barada duýduryş almady."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu istekten hiçbir telefona haber verilmedi."
+            "value": "Telefonunuza bu istek için uyarı gelmedi."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اس درخواست کی کسی فون کو اطلاع نہیں دی گئی۔"
+            "value": "آپ کے فون پر اس درخواست کا کوئی الرٹ نہیں آیا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không điện thoại nào được báo về yêu cầu này."
+            "value": "Điện thoại của bạn không nhận được cảnh báo về yêu cầu này."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "沒有任何手機收到這項請求的通知。"
+            "value": "您的手機沒有收到這項請求的通知。"
           }
         }
       }
