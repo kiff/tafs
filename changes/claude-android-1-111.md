@@ -1,0 +1,5 @@
+- On Android, a Coach card for a taf made on another device, or just made by a yes, reads the list of tafs again and is drawn whole, in place of staying at "Reading what Coach drafted…"; and a card whose taf's settings couldn't be read says so, with Try again.
+- On Android, a version you said no to says so in Versions, and offers no Try it or Install this version any more.
+- On Android, a question that ran out stays a week in its taf's chat: what it was, that nothing was done, when it was asked and when it ran out, with Do it now and Leave it.
+- On Android, a computer signed in to your account that no phone let in can ask this phone, which says so, with the computer's name and since when; This wasn't me declines it, asks for that computer to be signed out, and says whether it was.
+- On Android, Needs you says it's reading until its list is read, and that it couldn't be read when it couldn't, with Try again, never "Nothing is waiting" of a list not read yet; and the bell tab opens on the page it will show, Your brief or Needs you's list, and keeps it until you move it, so Your brief is never drawn over the list by itself.

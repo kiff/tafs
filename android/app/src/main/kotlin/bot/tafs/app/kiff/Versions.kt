@@ -41,6 +41,10 @@ data class Version(
   val trials: List<TrialSummary>? = null,
   /** Who made it, in tafs cloud's words ("By Coach mode", "By you"); none for one kiff/agents wrote itself. */
   @SerialName("by_words") val byWords: String? = null,
+  /** Its person said no to it (tafs cloud's `declined`): listed, and never tried or installed from here. */
+  val declined: Boolean = false,
+  /** tafs cloud's words for that no, in the person's language; none from an older tafs cloud. */
+  @SerialName("declined_words") val declinedWords: String? = null,
 )
 
 /** A switch to version n under way: nothing of the taf runs until it ends, with that version live, or is dropped. */

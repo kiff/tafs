@@ -69,7 +69,7 @@ class NeedsYouKnocksTest {
   }
 
   @Test fun noKnocksNoRowAndTheSampleHasNone() {
-    draw(AppState(mode = Mode.kiff, tafs = listOf(taf(null))), mutableListOf())
+    draw(AppState(mode = Mode.kiff, listLoaded = true, tafs = listOf(taf(null))), mutableListOf())
     compose.onNodeWithText(Words.NeedsYou.nothingWaiting).assertExists()
     compose.onAllNodesWithTag("knocked-${taf(null).id}").assertCountEquals(0)
   }

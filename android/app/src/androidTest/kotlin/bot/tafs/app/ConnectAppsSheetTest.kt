@@ -1,6 +1,7 @@
 package bot.tafs.app
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithTag
@@ -61,6 +62,9 @@ class ConnectAppsSheetTest {
   }
 
   private fun count(text: String) = rule.onAllNodes(hasText(text)).fetchSemanticsNodes().size
+
+  /** A detail's Sign in again, planque's action, apart from a signed-out row's own under its words. */
+  private val detailSignInAgain = hasText("Sign in again") and !hasTestTag(bot.tafs.app.views.DESCRIBED_FIX)
 
   /** Stripe connected for Refunds, and Disconnect wired: what reached it. */
   private val disconnected = mutableListOf<String>()
@@ -157,7 +161,10 @@ class ConnectAppsSheetTest {
     }
   }
 
-  /** The owner's bar: each row is planque's title, who uses it and its health; no id, and no button beside it. */
+  /**
+   * Each row is planque's title, who uses it and its health; no id, and Remove never beside it. One that's signed out has its own
+   * Sign in again under its words, as an app's page is drawn (those that need their person first, each with its own button).
+   */
   @Test fun aDescribedConnectionShowsPlanquesWordsAndNoButtonBesideIt() {
     showDescribed()
     rule.onNodeWithText(ConnectAppsWords.CONNECTED).performClick()
@@ -167,7 +174,8 @@ class ConnectAppsSheetTest {
     assertEquals("no id", 0, count("g7"))
     assertEquals("Remove is never beside the row", 0, count("Remove access"))
     assertEquals(0, count(ConnectAppsWords.DISCONNECT))
-    assertEquals(0, count("Sign in again"))
+    assertEquals("the signed-out one's own, and no other", 1, count("Sign in again"))
+    rule.onNodeWithTag(bot.tafs.app.views.DESCRIBED_FIX).assertIsDisplayed()
   }
 
   /** Tapping opens the detail first: health, who depends on it, then planque's actions alone; Remove asks again with what stops. */
@@ -175,13 +183,13 @@ class ConnectAppsSheetTest {
     showDescribed()
     rule.onNodeWithText(ConnectAppsWords.CONNECTED).performClick()
     rule.onNodeWithText("Gmail's sign-in expired on 14 Nov").performClick()
-    rule.onNodeWithText("Sign in again").assertIsDisplayed()
+    rule.onNode(detailSignInAgain).assertIsDisplayed()
     rule.onNodeWithText("Remove access").performClick()
     rule.onNodeWithText("Unanswered customer emails will stop using Gmail.").assertIsDisplayed()
     rule.onNodeWithText("Cancel").performClick()
     rule.waitForIdle()
     assertEquals("Cancel sends nothing", emptyList<String>(), disconnected)
-    rule.onNodeWithText("Sign in again").performClick()
+    rule.onNode(detailSignInAgain).performClick()
     rule.waitForIdle()
     assertEquals(listOf("g1"), signedIn)
   }
@@ -191,7 +199,7 @@ class ConnectAppsSheetTest {
     showDescribed()
     rule.onNodeWithText(ConnectAppsWords.CONNECTED).performClick()
     rule.onNodeWithText("Unfinished · signed in on 13 Nov, no tools chosen, no taf uses it").performClick()
-    assertEquals(0, count("Sign in again"))
+    assertEquals(0, rule.onAllNodes(detailSignInAgain).fetchSemanticsNodes().size)
     assertEquals(0, count("Something newer"))
     rule.onNodeWithText("Remove unfinished connection").performClick()
     rule.onNodeWithText("No taf uses it, so nothing stops.").assertIsDisplayed()

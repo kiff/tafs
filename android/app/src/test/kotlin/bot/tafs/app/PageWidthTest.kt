@@ -45,7 +45,8 @@ class PageWidthTest {
     // The Needs you tab draws the brief when it's on: the brief at its cap, a card opened from it as a reading page.
     val brief = source("views/BriefView.kt")
     assertTrue(brief.contains(".pageColumn(PageWidth.Brief)"))
-    assertEquals(2, Regex(Regex.escape(".pageColumn(PageWidth.Reading)")).findAll(brief).count())
+    // Two cards opened from it, and the tab's reading line before it knows its page (BellReading).
+    assertEquals(3, Regex(Regex.escape(".pageColumn(PageWidth.Reading)")).findAll(brief).count())
     assertTrue(source("views/TafChatView.kt").contains("private val Readable = bot.tafs.app.design.PageWidth.Reading"))
   }
 

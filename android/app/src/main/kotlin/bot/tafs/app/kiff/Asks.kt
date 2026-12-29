@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * An ask (design/add-this-mac.md): a computer the phone paired as `phone` can't approve, so it sends KIFF the exact request it
- * would send, and the phone decides. The phone reads its open asks (`GET /v1/me/asks?for=me`); approving sends [method] on [url]
+ * would send, and the phone decides. The phone reads its open asks (`GET /v1/me/asks?for=me&says=who_asks`, so a computer no phone paired may ask it too); approving sends [method] on [url]
  * with [body] itself, signed with its approval key behind the fingerprint, with the ask's id in `Kiff-Ask`; declining is
  * `POST /v1/me/asks/{id}/decline`, signed the same way. Only the computer's name ([computerName]) is drawn beside the act.
  */
@@ -22,10 +22,25 @@ data class Ask(
   val body: String = "",
   @SerialName("body_sha256") val bodySha256: String = "",
   @SerialName("expires_at") val expiresAt: String = "",
+  /**
+   * A computer this phone never let in (signed in through the browser, no phone paired it), with since when, from KIFF's own
+   * record of the sign-in: drawn as such, with "This wasn't me". Only on a read that says who asks (`says=who_asks`).
+   */
+  val unpaired: AskUnpaired? = null,
 )
+
+/** When the computer that asks signed in ([Ask.unpaired]). */
+@Serializable
+data class AskUnpaired(val since: String = "") {
+  val sinceAt: java.time.Instant? get() = runCatching { java.time.Instant.parse(since) }.getOrNull()
+}
 
 @Serializable
 internal data class AsksAnswer(val asks: List<Ask> = emptyList())
+
+/** KIFF's answer to a decline: `signed_out` only when "This wasn't me" removed the computer and its sessions ended. */
+@Serializable
+internal data class AskDeclined(@SerialName("signed_out") val signedOut: Boolean = false)
 
 /**
  * The act an ask asks for, when the phone has an approval screen for it. Only these, on the host the phone already talks to for
