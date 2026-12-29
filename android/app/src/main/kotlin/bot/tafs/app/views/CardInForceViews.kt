@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -39,6 +40,9 @@ import bot.tafs.app.kiff.KiffMapping
 import bot.tafs.app.model.Taf
 import bot.tafs.app.model.Words
 import bot.tafs.app.model.shownDate
+
+/** Each taf's Card tab as KIFF said it (AppModel.cardsInForce): asked with nothing to draw is null, not asked yet isn't there. */
+val LocalCardsInForce = compositionLocalOf<Map<String, CardInForce?>> { emptyMap() }
 
 internal const val CARD_BAND = "card-band"
 internal const val CARD_METER = "card-meter"

@@ -1064,6 +1064,15 @@ to say, in `status_words`. On the taf's Card tab its
 connection says the same, with **Sign in again**: one approval, then the vendor's own page
 (`AppModel.reconnect`), and "Connected" only once planque answers connected.
 
+**The Card tab** asks KIFF what the taf may do by all its Cards in force (`GET /v1/me/agents/{agent}/card-lines?include=use`,
+`CardInForce`) and draws it as it came, in this order: the job and what starts it; one band with what asks its person first and what's
+left of each limit, a meter only where KIFF read the use; what goes ahead, four lines and the rest behind "N more"; then, small, what
+it can't, its accounts and who issued it; and "Change it with Coach". The band is calm where KIFF says that nothing asks
+(`asks_none`), with KIFF's own stop small under it, and where the lines couldn't be read it holds KIFF's reason alone. The app works
+out none of these sentences: one that KIFF didn't send isn't drawn. A failed read later keeps the lines and drops what was left.
+From 640 dp the band and the list stand side by side. Where KIFF has no such answer (one from before, no Card, a line this build
+doesn't know), and for a revoked taf, the tab is the Card and its lines as below.
+
 **A Card in force in KIFF's own words** (tafs cloud's `CardView.lines`, from KIFF's mandates read): the Card tab draws the
 front Card's limits from KIFF's lines when it sends them, as its owner signed it: what it opens and its purchase rule
 ("Buys: asks you each time · up to €5.00 a purchase · …"). They're drawn as sent (`KiffCardLines`), each line `visible`, in

@@ -36,6 +36,7 @@ import bot.tafs.app.views.CARD_READING
 import bot.tafs.app.views.CoachActions
 import bot.tafs.app.views.ConnectionActions
 import bot.tafs.app.views.DoorActions
+import bot.tafs.app.views.LocalCardsInForce
 import bot.tafs.app.views.LocalImproveInCoach
 import bot.tafs.app.views.TafActions
 import bot.tafs.app.views.TafDetailView
@@ -161,7 +162,7 @@ class CardInForceTest {
     transport.answer(asked, 200, CardAnswers.limited)
     val m = model()
     m.loadCardInForce("refunds-1")
-    assertEquals("€278 of €408 left today", m.state.value.cardsInForce["refunds-1"]!!.left.single().words)
+    assertEquals("€278 of €408 left today", m.cardsInForce.value["refunds-1"]!!.left.single().words)
     assertTrue(transport.requestsTo(asked).single().url.endsWith("?include=use"))
   }
 
@@ -172,15 +173,24 @@ class CardInForceTest {
       transport.answer(asked, status, """{"error":"no"}""")
       val m = model()
       m.loadCardInForce("refunds-1")
-      assertTrue("$status", "refunds-1" in m.state.value.cardsInForce)
-      assertNull("$status", m.state.value.cardsInForce["refunds-1"])
+      assertTrue("$status", "refunds-1" in m.cardsInForce.value)
+      assertNull("$status", m.cardsInForce.value["refunds-1"])
     }
     transport.reset()
     transport.drop(asked)
     val m = model()
     m.loadCardInForce("refunds-1")
-    assertTrue("refunds-1" in m.state.value.cardsInForce)
-    assertNull(m.state.value.cardsInForce["refunds-1"])
+    assertTrue("refunds-1" in m.cardsInForce.value)
+    assertNull(m.cardsInForce.value["refunds-1"])
+  }
+
+  /** Signed out, nothing of it is left for the next session. */
+  @Test fun signingOutTakesItAway() = runTest {
+    transport.answer(asked, 200, CardAnswers.limited)
+    val m = model()
+    m.loadCardInForce("refunds-1")
+    m.signOut()
+    assertTrue(m.cardsInForce.value.isEmpty())
   }
 
   /** Read once and not again: what it may do stands, and what was left today isn't said any more. */
@@ -190,7 +200,7 @@ class CardInForceTest {
     val m = model()
     m.loadCardInForce("refunds-1")
     m.loadCardInForce("refunds-1")
-    val card = m.state.value.cardsInForce["refunds-1"]!!
+    val card = m.cardsInForce.value["refunds-1"]!!
     assertEquals(2, card.lines("goes_ahead").size)
     assertTrue(card.left.isEmpty())
   }
@@ -304,11 +314,11 @@ internal class CardPage {
       mode = Mode.kiff, ready = true, tafs = listOf(taf), kiffAccount = Account("t_01", "acme", capabilities = listOf("cards.manage")),
       access = mapOf("refunds-1" to Access(use = true, oversee = true, manage = manage)), knobs = mapOf("refunds-1" to KnobWire()),
       grants = listOf(Grant(id = "g1", status = "connected", title = "Shop · owner@example.com", request = GrantRequest(agent = "refunds-1"))),
-      cardsInForce = if (answered) mapOf("refunds-1" to answer?.let { CardAnswers.read(it)!! }) else emptyMap(),
     )
+    val inForce = if (answered) mapOf("refunds-1" to answer?.let { CardAnswers.read(it)!! }) else emptyMap()
     compose.setContent {
       TafsTheme {
-        CompositionLocalProvider(LocalBiometry provides "your fingerprint", LocalImproveInCoach provides { improved += it }) {
+        CompositionLocalProvider(LocalBiometry provides "your fingerprint", LocalImproveInCoach provides { improved += it }, LocalCardsInForce provides inForce) {
           TafDetailView("refunds-1", state, actions, onBack = {}, onHalt = {}, onUsage = {}, onVersions = {}, showBack = true)
         }
       }

@@ -357,9 +357,10 @@ fun TafDetailView(
             // As KIFF says it of the Cards in force; the sample's, a revoked taf's, and where KIFF has nothing of it to draw, as before.
             val asks = state.mode == Mode.kiff && taf.cloudId != null && taf.state != TafState.revoked
             if (asks) LaunchedEffect(taf.id, taf.kiffCards) { actions.loadCardInForce(taf.id) }
-            val inForce = if (asks) state.cardsInForce[taf.id] else null
+            val cardsInForce = LocalCardsInForce.current
+            val inForce = if (asks) cardsInForce[taf.id] else null
             if (inForce != null) CardInForceTab(taf, state, actions, inForce, manages = managesHere)
-            else if (asks && taf.id !in state.cardsInForce) CircularProgressIndicator(Modifier.size(24.dp).testTag(CARD_READING), color = Theme.amber, strokeWidth = 2.dp)
+            else if (asks && taf.id !in cardsInForce) CircularProgressIndicator(Modifier.size(24.dp).testTag(CARD_READING), color = Theme.amber, strokeWidth = 2.dp)
             else CardTab(taf, state.issuer(taf), actions, frontCard, { frontCard = it }, manages = managesHere)
             // Halting is a job of its own: its row opens its screen. Its usage is the account's Usage, with this taf's count.
             // Only what this person manages, as KIFF says: a Viewer sees no Halt, refused only once tapped.
