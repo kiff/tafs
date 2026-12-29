@@ -10606,7 +10606,8 @@ final class AppModel: ObservableObject {
         let gen = accountGeneration
         guard let read = try? await cloud.aiConsent(), gen == accountGeneration else { return }
         aiConsent = read
-        if !read.given, read.drawable, !aiConsentPutOff, aiConsentAsked == nil { aiConsentAsked = read }
+        // What's new for a yes still counted at an earlier version is asked once, as a yes not given is (Android's `loadAIConsent`).
+        if (!read.given && read.drawable || read.upgradeDrawable), !aiConsentPutOff, aiConsentAsked == nil { aiConsentAsked = read }
     }
 
     /// Allow, for the version of the words on the screen. An older screen's yes is refused by tafs
@@ -10637,11 +10638,19 @@ final class AppModel: ObservableObject {
         }
     }
 
-    /// Not now: the screen closes, and nothing is sent to the model. Trying Coach or a chat asks again.
+    /// Not now: the screen closes, and nothing is sent to the model. Trying Coach or a chat asks again. On what's new for a yes
+    /// still counted, the yes stays as it is, and tafs cloud keeps the Not now, so what's new isn't served again for that version.
     func notNowAI() {
+        let upgrade = aiConsentAsked.flatMap { $0.upgradeDrawable ? $0 : nil }
         aiConsentPutOff = true
         aiConsentAsked = nil
         aiConsentError = nil
+        guard let upgrade, mode == .kiff else { return }
+        let gen = accountGeneration
+        Task { [weak self] in
+            guard let self, let now = try? await self.cloud.aiConsentUpgradeSeen(version: upgrade.version), gen == self.accountGeneration else { return }
+            self.aiConsent = now
+        }
     }
 
     /// Withdraw, from Account: from then on, nothing this person writes reaches the model.

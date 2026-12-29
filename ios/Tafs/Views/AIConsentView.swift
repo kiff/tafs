@@ -19,8 +19,14 @@ struct AIConsentView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                         .accessibilityIdentifier("consent.title")
+                    // A yes still counted, at an earlier version: tafs cloud's what's new, then the current version's lines that Allow
+                    // answers.
+                    if consent.upgradeDrawable, let new = consent.upgrade?.whatsNew {
+                        Text(new).scaledFont(16, weight: .semibold).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("consent.whats-new")
+                    }
                     VStack(alignment: .leading, spacing: 12) {
-                        ForEach(Array(consent.words.lines.enumerated()), id: \.offset) { _, line in
+                        ForEach(Array(consent.shownLines.enumerated()), id: \.offset) { _, line in
                             Text(line).scaledFont(16).foregroundColor(Theme.ink).fixedSize(horizontal: false, vertical: true)
                         }
                     }
