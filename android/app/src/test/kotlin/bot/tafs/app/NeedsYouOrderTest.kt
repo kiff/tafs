@@ -61,7 +61,7 @@ class NeedsYouOrderTest {
 
   private data class Row(val name: String, val refs: List<NeedsYouRef>)
 
-  @Test fun theRowsStandWhereTheOrderNamesThemAndTheRestAfterAsTheyCame() {
+  @Test fun theRowsStandWhereTheOrderNamesThemANewerOneFirstAndAKnockLast() {
     val rows = listOf(
       Row("step", listOf(ref("your_steps", "h1"))),
       Row("held", listOf(ref("kiff_held", "ce_1"))),
@@ -70,7 +70,8 @@ class NeedsYouOrderTest {
       Row("coach", listOf(ref("coach_waiting", "s1"))),
     )
     val order = listOf(ref("sign_ins", "si_1"), ref("kiff_held", "ce_1"), ref("your_steps", "h1"))
-    assertEquals(listOf("signIn", "held", "step", "knock", "coach"), inNeedsYouOrder(rows, order) { it.refs }.map { it.name })
+    // The Coach chat has a name the order doesn't hold yet: it came after Home was read, so it's the newest. The knock has none.
+    assertEquals(listOf("coach", "signIn", "held", "step", "knock"), inNeedsYouOrder(rows, order) { it.refs }.map { it.name })
   }
 
   @Test fun aRowNamedInEitherOfTwoListsTakesItsFirstPlace() {

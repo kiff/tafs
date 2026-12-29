@@ -1,0 +1,4 @@
+Novidades:
+• “Precisa de você” mostra em uma só lista o que espera, o mais recente primeiro, e avisa quando não foi possível lê-la, com “Tentar novamente”.
+• Um cartão mostra primeiro o que decide; o resto fica em “Detalhes”.
+• Uma pergunta cujo prazo acabou fica na conversa dela.

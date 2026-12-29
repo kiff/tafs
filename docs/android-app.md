@@ -247,11 +247,17 @@ decision, nothing done and no next move is no brief (`AppModel.loadBrief`, read 
 - **Needs you's list says "Nothing is waiting" only once it's read** (`needsYouRead`, from `listLoaded` and `listUnread`): until
   this account's first read ends it says `common.loading`; a first read that failed says `home.couldnt_load_from_kiff`, with
   Try again, which reads again. As iPhone and iPad's `NotRead`, in the same words.
+- **Needs you says when its last read failed** (`NEEDS_YOU_READ_FAILED`, `NeedsYouReadFailedTest`): a refresh fails whole when
+  tafs cloud's Home or KIFF's held list fails, and keeps what was drawn; Needs you then says so under its title, in the words
+  the Tafs tab says it in ("Can't reach KIFF" or "Couldn't load from KIFF"), with Try again, above the rows of the read before,
+  never those rows as if now. Which of the two reads failed, its error's class and how long it took go to the device's log under
+  `tafs.refresh` (`timedRead`), numbers only.
 - **Needs you in tafs cloud's one order** (`needs_you_order` on Home, `NeedsYouRef`, `inNeedsYouOrder`, `NeedsYouOrderTest`):
   every row that waits (a step, a phone line, a sign-in to renew, a Coach chat, a currency request, a held call, a step in the
   hosted browser or a held send, a saved sign-in, a refusal, a taf's question, a held reply) is one list, drawn where the order
-  names it by its list and its id there, newest first as tafs cloud made it; the app sorts nothing. A row it doesn't name, a knock
-  among them, follows in its usual place; with no order sent, the rows draw as before. A part of the order that doesn't read is
+  names it by its list and its id there, newest first as tafs cloud made it; the app sorts nothing. A row with a name the order
+  doesn't hold yet came after Home was read, so it's the newest and stands first, as Windows draws it; a row with no name in it,
+  a knock, follows the rest; with no order sent, the rows draw as before. A part of the order that doesn't read is
   left out alone. A saved sign-in is named by tafs cloud's `id`. A computer's asks stay first, above the list.
 - **Later** (`POST /v1/brief/decisions/{id}/later`) moves a card to the next brief only once tafs cloud took it; refused, the
   card stays and the alert says why. Never on an urgent decision, whatever was sent (`Decision.laterShown`, and the model

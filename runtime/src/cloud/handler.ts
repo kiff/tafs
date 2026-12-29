@@ -17,7 +17,7 @@ import { PAY_LAST_MS, PAY_SEEN_KEPT_MS, type PayLine, payInput, payKeys, paidLin
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { appBuildOf, voiceTurnsRead, checkCall as checkVoiceCall, endCall as endVoiceCall, giveVoiceConsent, keepCallChat, mintCall, redeemTicket, relayCall, spokenTurns, takeTurns, VOICE_CALL_HEADER, type VoiceCall, type VoiceDeps, voiceFlag, voiceGate, voiceOn, VoiceRefusal, voiceStatus, withdrawVoiceConsent, endOwnVoiceCall } from "./voice.js";
 import { isPicturesKey, picturesTenant } from "./planque-pictures.js";
-import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, ownJob, type Source, sourcesOf, writesForIn, writesForOf } from "../jobs.js";
+import { CUSTOM, DISCLOSE_MAX, discloseOf, disclosureLine, disclosureLines, ID_PLACEHOLDER, type Job, JOBS, jobById, neverAName, ownJob, saysNoName, type Source, sourcesOf, withSender, writesForIn, writesForOf } from "../jobs.js";
 import { type AIView, view as aiView } from "./aiuse.js";
 import { type BalanceView, balanceView, type CreditRun, CreditsError, runCreditsOf, type CreditsView, creditsView, readBalance, readBalanceAndRuns, readCoachCredits, readCoachOffering, creditsCSV, creditsExportOffer, readCreditDays, readCreditRuns, readCredits, ownCreditsLine, type TafCreditsView, tafCreditsView, UNREADABLE, waitingWords } from "./credits.js";
 import { type AgentDefinition, type AgentOverview, OVERVIEW_PARTS, type TafDraftClaim, type AgentVersion, type Agents, type AISource, AgentsError, refused, type PausedRuns, type AttachmentRef, type DeliveredFile, type FileQuery, type BlockingRun, type Switching, type AIBound, type AgentsHalt, type CardRevision, type Fired, type Firing, type Look, type Looked, type Notify, type KeyedRun, type Requester, type Requirement, type ResultOutcome, type Run, type RunAt, type RunStreamEvent, type SessionEvent, type Schedule, type Session, type Trial, type VersionState, servedSwitch, waitsForDraft } from "./agents.js";
@@ -10182,8 +10182,8 @@ async function keepAccountNames(me: KIFFIdentity, deps: Deps): Promise<void> {
 
 /**
  * Gives each of the account's tafs whose sender is the account's (writesForFrom "account") the account's name as kept
- * now: only its line, in its record and in its live definition's `disclose` (line and languages), nothing else of the
- * definition, so it's never an Upgrade. A name its owner gave it is never touched.
+ * now: only its line, in its record and in its live definition (its `disclose`, line and languages, and the same lines in
+ * its instructions), nothing else of the definition, so it's never an Upgrade. A name its owner gave it is never touched.
  */
 export async function renameAccountSenders(tenant: string, deps: Deps): Promise<number> {
   const name = await accountNameKept(tenant, deps);
@@ -10194,16 +10194,72 @@ export async function renameAccountSenders(tenant: string, deps: Deps): Promise<
     if (taf.removing || taf.job === SETUP_JOB || !accounts || taf.writesFor === name) continue;
     const stored = await deps.agents.getAgent(tenant, taf.id);
     if (!stored?.disclose) continue;
-    const lines = disclosureLines({ writesFor: name });
-    const { lines: _old, ...kept } = stored.disclose;
-    const def: AgentDefinition = { ...stored, disclose: { ...kept, line: disclosureLine({ writesFor: name }), ...(Object.keys(lines).length ? { lines } : {}) } };
-    await deps.agents.putAgent(tenant, taf.id, def);
-    // Cleared, it names no one but stays the account's, so a name set again reaches it.
-    const { writesFor: _was, ...rest } = taf;
-    await deps.tafs.put(tenant, { ...rest, ...(name ? { writesFor: name } : {}), writesForFrom: "account", definition: digest(def) });
+    await giveSender(tenant, taf.id, stored, name, "account", deps);
     renamed++;
   }
   return renamed;
+}
+
+/** A stored definition whose messages come from `name`, or from no one named, written over it: its lines alone change. */
+async function putSender(tenant: string, id: string, stored: AgentDefinition, name: string | undefined, deps: Deps): Promise<AgentDefinition> {
+  const { tenant: _t, id: _i, ...def } = stored as AgentDefinition & { tenant?: string; id?: string };
+  const lines = disclosureLines({ writesFor: name });
+  const { lines: _old, ...kept } = def.disclose!;
+  const next: AgentDefinition = { ...def, instructions: withSender(def.instructions, { writesFor: name }),
+    disclose: { ...kept, line: disclosureLine({ writesFor: name }), ...(Object.keys(lines).length ? { lines } : {}) } };
+  await deps.agents.putAgent(tenant, id, next);
+  return next;
+}
+
+/**
+ * Who a taf writes for, in its live definition and on its record, and whether that's the account's name. The account's,
+ * cleared, names no one but stays the account's, so a name set again reaches it.
+ */
+async function giveSender(tenant: string, id: string, stored: AgentDefinition, name: string | undefined, from: Taf["writesForFrom"], deps: Deps): Promise<void> {
+  const def = await putSender(tenant, id, stored, name, deps);
+  await changeTaf(tenant, id, ({ writesFor: _was, writesForFrom: _from, ...rest }) =>
+    ({ ...rest, ...(name ? { writesFor: name } : {}), ...(from ? { writesForFrom: from } : {}), definition: digest(def) }), deps);
+}
+
+/** Where sweepSenders keeps that every account was passed, and for how long. */
+const SENDERS_PASSED = "senders-passed";
+const SENDERS_PASSED_MS = 365 * 24 * 3600_000;
+
+/**
+ * Takes what never was a name (neverAName: somebody's address, KIFF's label for an account nobody named) from who a taf
+ * writes for, where it was kept as one: the account's kept names, and each taf's record and live definition. Such a taf
+ * writes for the account from then on, by its name if somebody gave one, else for no one. A taf on a timetable writes with
+ * nobody looking, so this waits for no look. One pass over every account, and then one read a tick: nothing keeps such a
+ * name any more. An account that couldn't be read or written is passed again with the next tick.
+ */
+export async function sweepSenders(deps: Deps): Promise<number> {
+  const store = deps.coach;
+  if (!store || await store.get(SENDERS_PASSED) !== undefined) return 0;
+  let mended = 0, failed = 0;
+  for (const tenant of await deps.tafs.tenants()) {
+    try {
+      for (const key of [companyKey(tenant), shownNameKey(tenant)]) {
+        const kept = await store.get(key);
+        if (typeof kept === "string" && neverAName(kept)) await store.remove(key);
+      }
+      const name = await accountNameKept(tenant, deps);
+      for (const taf of await deps.tafs.list(tenant)) {
+        if (taf.removing || taf.job === SETUP_JOB) continue;
+        const stored = await deps.agents.getAgent(tenant, taf.id);
+        if (!stored?.disclose || !(saysNoName(stored) || neverAName(taf.writesFor ?? ""))) continue;
+        // One whose line names somebody since keeps that name: what's old is in its instructions alone.
+        const said = writesForIn(stored.disclose.line);
+        await giveSender(tenant, taf.id, stored, said ?? name, said ? taf.writesForFrom : "account", deps);
+        mended++;
+      }
+    } catch (err) {
+      console.error("senders not passed:", errorKind(err));
+      failed++;
+    }
+  }
+  if (!failed) await store.put(SENDERS_PASSED, true, new Date((deps.now?.() ?? new Date()).getTime() + SENDERS_PASSED_MS));
+  console.log(JSON.stringify({ event: "senders", mended, failed }));
+  return mended;
 }
 
 /**
@@ -13576,12 +13632,16 @@ async function keepNotes(me: Pick<KIFFIdentity, "tenantID" | "subject">, id: str
     const notes = typeof live.instructions === "string" ? ownerNotesIn(live.instructions) : undefined;
     const dial = taf.knobs?.[String(n)];
     const actionResults = dial ? dial.results.filter((p): p is VendorPlace => typeof p !== "string") : taf.actionResults;
+    // One built while an address stood for its sender's name writes for the account from here on, by its name if it has one.
+    const theirs = writesForIn(live.disclose?.line);
+    const mended = live.disclose !== undefined && saysNoName(live);
+    if (mended) live = await putSender(me.tenantID, taf.id, live, theirs ?? await accountNameKept(me.tenantID, deps), deps);
     // Who it writes for is the live version's, as its disclosure line names it (an improvement's, once installed).
     const writesFor = live.disclose ? writesForIn(live.disclose.line) : taf.writesFor;
     const named: Taf = { ...taf };
     if (writesFor) named.writesFor = writesFor; else delete named.writesFor;
     // A name the installed version brings that isn't the account's is the owner's own now: tafs cloud leaves it be.
-    if (writesFor !== taf.writesFor) delete named.writesForFrom;
+    if (mended && !theirs) named.writesForFrom = "account"; else if (writesFor !== taf.writesFor) delete named.writesForFrom;
     // What it does now is the live version's, when Coach said so for it: before its definition is built, which opens with it.
     const said = taf.summaries?.[String(n)];
     if (said) named.summary = said; else if (said === "") delete named.summary;
@@ -17187,7 +17247,26 @@ async function briefInputs(event: HTTPEvent, me: KIFFIdentity, deps: Deps, now: 
       return r ? [checkDecision(tafOf(t), healthLine(r, lang, zone, now, checkAppOf(conns, t.kiffAgent)), r.since, dw)] : [];
     }),
   ];
-  return { lang, w, tafs: tafs.map(tafOf), decisions, labelSet, ranOut, later: laterOf(kept, now), coach: records.find((t) => t.job === SETUP_JOB && !t.removing) };
+  // How many of KIFF's held calls it read, and how many had no taf of this person's to be shown on (the brief's log line).
+  const holds = kiff.held.filter((h) => (h.kind ?? "hold") === "hold");
+  const heldRead = { read: holds.length, no_taf: holds.filter((h) => !byAgent.has(h.subject)).length };
+  return { lang, w, tafs: tafs.map(tafOf), decisions, labelSet, ranOut, later: laterOf(kept, now), coach: records.find((t) => t.job === SETUP_JOB && !t.removing), heldRead };
+}
+
+/**
+ * What Your brief did with KIFF's held calls, by count alone, so a hold that Needs you lists and the brief doesn't is read from
+ * the log: read (KIFF's held calls), no_taf (none of the person's tafs to show it on), made (decisions), drawn, later (put off
+ * by this person until its time), more (past the brief's room). No id, title or word of a call.
+ */
+export function briefHeldLine(tenant: string, held: { read: number; no_taf: number }, made: readonly BriefDecisionIn[], drawn: readonly { id: string }[],
+  later: ReadonlyMap<string, string>, now: Date, label?: string): string {
+  const holds = made.filter((d) => d.ref.kind === "hold");
+  const shown = new Set(drawn.map((d) => d.id));
+  const hidden = holds.filter((d) => !shown.has(d.id));
+  // Put off and not drawn: an urgent one put off is still drawn, and counted there.
+  const putOff = hidden.filter((d) => { const until = later.get(d.id); return !!until && Date.parse(until) > now.getTime(); }).length;
+  return JSON.stringify({ event: "brief_held", tenant, ...(label ? { label: true } : {}), read: held.read, no_taf: held.no_taf, made: holds.length,
+    drawn: holds.length - hidden.length, later: putOff, more: hidden.length - putOff });
 }
 
 /** GET /v1/brief?label=: Your brief, built here (brief.ts), so the apps count and cut nothing. */
@@ -17198,7 +17277,7 @@ async function brief(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   const paused = label ? Promise.resolve(NONE_PAUSED) : deps.agents.pausedRuns(me.tenantID).catch(() => UNREAD);
   // The account's credits line, as Settings says it (credits.ts balanceView), read beside the rest: a balance that can't
   // be read leaves the line out, never the brief.
-  const [{ lang, w, tafs, decisions, labelSet, ranOut, later, coach }, balance] = await Promise.all([
+  const [{ lang, w, tafs, decisions, labelSet, ranOut, later, coach, heldRead }, balance] = await Promise.all([
     briefInputs(event, me, deps, now, true),
     within(readBalance(bearer(event), deps.fetch, deps.kiffBase), SIGNS_READ_MS).catch(() => undefined),
   ]);
@@ -17234,6 +17313,7 @@ async function brief(event: HTTPEvent, me: KIFFIdentity, deps: Deps) {
   // 12:00", in the account's zone and the person's language), beside the time itself, so the apps never draw the time raw.
   const zone = me.timeZone ?? "UTC";
   const decisionsOut = b.decisions.map((d) => (d.deadline && !Number.isNaN(Date.parse(d.deadline)) ? { ...d, deadline_words: w.brief_by(whenIn(d.deadline, zone, now, lang)) } : d));
+  console.log(briefHeldLine(me.tenantID, heldRead, decisions, b.decisions, later, now, label));
   return { ...b, decisions: decisionsOut, words: { title: w.brief_title, ...b.words } };
 }
 
