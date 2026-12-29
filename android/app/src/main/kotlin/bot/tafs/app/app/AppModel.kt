@@ -1804,6 +1804,13 @@ class AppModel(
   val tafItems: StateFlow<Map<String, TafItems>> = _tafItems
 
   /**
+   * Each taf's Card tab as KIFF said it last ([loadCardInForce]); null once it was asked and there's nothing of it to draw. Not an
+   * [AppState] field, for the same reason as a taf's items.
+   */
+  private val _cardsInForce = MutableStateFlow<Map<String, bot.tafs.app.kiff.CardInForce?>>(emptyMap())
+  val cardsInForce: StateFlow<Map<String, bot.tafs.app.kiff.CardInForce?>> = _cardsInForce
+
+  /**
    * The way back from a version Coach installed itself (install line B), by the taf's id in tafs cloud: kept when its alert's Go
    * back was tapped, until it's used, refused or ends, and dropped with the session. Kept beside [state], not in it: AppState's
    * constructor is at the JVM's limit on arguments.
@@ -2163,6 +2170,7 @@ class AppModel(
     // Another session's run results and items are never shown to this one.
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()
+    _cardsInForce.value = emptyMap()
     _dataExport.value = null
     _dataExportWhy.value = null
     _kindPicks.value = emptyMap()
@@ -2896,6 +2904,7 @@ class AppModel(
     talksFirstServed = false; _coachTalksFirst.value = false
     _chatResults.value = emptyMap()
     _tafItems.value = emptyMap()
+    _cardsInForce.value = emptyMap()
     _dataExport.value = null
     _dataExportWhy.value = null
     _kindPicks.value = emptyMap()
@@ -3591,6 +3600,24 @@ class AppModel(
       return
     }
     if (generation == shownGeneration()) _state.update { it.copy(works = it.works + (tafId to work), workErrors = it.workErrors - tafId) }
+  }
+
+  /**
+   * Reads what a taf may do by its Cards in force, for its Card tab. One that can't be read now leaves the lines drawn before and
+   * takes what was left of each limit away, since that's no longer known; with none before, the tab is as it was without them.
+   */
+  suspend fun loadCardInForce(tafId: String) {
+    val taf = _state.value.taf(tafId)?.takeIf { it.cloudId != null } ?: return
+    if (_state.value.mode != Mode.kiff) return
+    val generation = shownGeneration()
+    val read = try {
+      kiff.cardInForce(taf.id)
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: Exception) {
+      _cardsInForce.value[tafId]?.copy(left = emptyList())
+    }
+    if (generation == shownGeneration()) _cardsInForce.update { it + (tafId to read) }
   }
 
   /**

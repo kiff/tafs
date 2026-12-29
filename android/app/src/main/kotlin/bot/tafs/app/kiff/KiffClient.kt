@@ -905,6 +905,16 @@ class KiffClient(
   }
 
   /**
+   * What [agent] may do by all its Cards in force, with what's left of each limit ([CardInForce]). Null from a KIFF that doesn't
+   * have it, or whose answer this build can't draw whole.
+   */
+  suspend fun cardInForce(agent: String): CardInForce? = try {
+    CardInForce.of(call<JsonObject>("GET", "/v1/me/agents/${escaped(agent)}/card-lines?include=use"))
+  } catch (e: KiffError.Server) {
+    if (e.status == 404) null else throw e
+  }
+
+  /**
    * What KIFF sells this account on Google Play, in display order, in KIFF's words ([Offering]); no price is in it. [country] is
    * Play's billing country, for KIFF's words only (whether "VAT included" is true); it never changes what's sold or charged.
    */

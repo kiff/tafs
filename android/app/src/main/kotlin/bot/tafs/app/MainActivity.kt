@@ -864,6 +864,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
       routeLeft = model::routeLeft,
       loadReport = model::loadReport,
       loadWork = model::loadWork,
+      loadCardInForce = model::loadCardInForce,
       loadItems = model::loadItems,
       setDraft = model::setDraft,
       sendAgain = model::sendAgain,
@@ -1083,6 +1084,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val chatResults by model.chatResults.collectAsState()
   // A taf's items reach its Activity through LocalTafItems.
   val tafItems by model.tafItems.collectAsState()
+  val cardsInForce by model.cardsInForce.collectAsState()
   val dataExport by model.dataExport.collectAsState()
   val refusals by model.refusals.collectAsState()
   val phoneLines by model.phoneLines.collectAsState()
@@ -1098,6 +1100,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
     bot.tafs.app.views.LocalFiles provides files, bot.tafs.app.views.LocalWatchDays provides watchDays,
     bot.tafs.app.views.LocalChatResults provides chatResults, bot.tafs.app.views.LocalReadAloud provides readAloud,
     bot.tafs.app.views.LocalTafItems provides tafItems,
+    bot.tafs.app.views.LocalCardsInForce provides cardsInForce,
     bot.tafs.app.views.LocalItemPicture provides { src: String -> model.itemPicture(src) },
   ) {
   Box(Modifier.fillMaxSize()) {

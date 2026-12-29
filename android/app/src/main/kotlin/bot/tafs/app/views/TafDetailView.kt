@@ -66,6 +66,7 @@ import bot.tafs.app.model.RunReport
 import bot.tafs.app.model.ChatMessage
 import bot.tafs.app.model.ReportResult
 import bot.tafs.app.model.Taf
+import bot.tafs.app.model.TafCard
 import bot.tafs.app.model.TafState
 import bot.tafs.app.model.shortTime
 import kotlinx.coroutines.launch
@@ -122,6 +123,8 @@ class TafActions(
   val setDraft: (String, String) -> Unit = { _, _ -> },
   /** Reads where its work stands (docs/reliability.md), and sends a delivery again by its run and place. */
   val loadWork: suspend (String) -> Unit = {},
+  /** Reads what it may do by its Cards in force, in KIFF's words, for its Card tab. */
+  val loadCardInForce: suspend (String) -> Unit = {},
   /** Reads what it made (its items): the first page, or with true the next. */
   val loadItems: suspend (String, Boolean) -> Unit = { _, _ -> },
   /**
@@ -351,7 +354,14 @@ fun TafDetailView(
             // The clock its limits' days and its times are in, in tafs cloud's words: above the Card, as the iPad's.
             taf.timeZoneWords?.let { Text(it, style = scaled(13, color = Theme.soft), modifier = Modifier.padding(horizontal = 4.dp)) }
             taf.scheduleTimeZoneWords?.let { Text(it, style = scaled(13, color = Theme.amberText), modifier = Modifier.padding(horizontal = 4.dp)) }
-            CardTab(taf, state.issuer(taf), actions, frontCard, { frontCard = it }, manages = managesHere)
+            // As KIFF says it of the Cards in force; the sample's, a revoked taf's, and where KIFF has nothing of it to draw, as before.
+            val asks = state.mode == Mode.kiff && taf.cloudId != null && taf.state != TafState.revoked
+            if (asks) LaunchedEffect(taf.id, taf.kiffCards) { actions.loadCardInForce(taf.id) }
+            val cardsInForce = LocalCardsInForce.current
+            val inForce = if (asks) cardsInForce[taf.id] else null
+            if (inForce != null) CardInForceTab(taf, state, actions, inForce, manages = managesHere)
+            else if (asks && taf.id !in cardsInForce) CircularProgressIndicator(Modifier.size(24.dp).testTag(CARD_READING), color = Theme.amber, strokeWidth = 2.dp)
+            else CardTab(taf, state.issuer(taf), actions, frontCard, { frontCard = it }, manages = managesHere)
             // Halting is a job of its own: its row opens its screen. Its usage is the account's Usage, with this taf's count.
             // Only what this person manages, as KIFF says: a Viewer sees no Halt, refused only once tapped.
             // In the iPad's order: Halt, Changes to how it runs, Usage, then Revoke last.
@@ -499,6 +509,9 @@ private fun Activity(taf: Taf, state: AppState, actions: TafActions) {
   ActivityRecord(state.entries(taf.id), state)
 }
 
+/** The Card tab before KIFF has answered for it. */
+internal const val CARD_READING = "card-reading"
+
 /** The line a view-only session gets where Revoke would be. */
 internal const val REVOKE_NEEDS_APPROVER = "taf.revoke_needs_approver"
 
@@ -515,12 +528,18 @@ private fun CardTab(taf: Taf, issuer: String, actions: TafActions, front: String
   if (kiff.isNotEmpty()) KiffCardLines(kiff) else if (shown != null) CardLines(shown.rules)
   // Its totals for each item apart ("1 call in any 7 days for each invoice id"), as tafs cloud says them.
   shown?.eachItem?.forEach { Text(it, style = scaled(14, color = Theme.ink), modifier = Modifier.fillMaxWidth()) }
+  if (shown != null) CardNotes(taf, shown, manages)
+}
+
+/** What a Card says beside its lines: how it's counted, what a refused call still counts, and why an amount has no currency. */
+@Composable
+internal fun CardNotes(taf: Taf, shown: TafCard, manages: Boolean) {
   // How this is counted: KIFF's lines for each tool's profile, as approved, under its limits.
-  shown?.counted?.takeIf { it.isNotEmpty() }?.let { HowCounted(it) }
+  shown.counted.takeIf { it.isNotEmpty() }?.let { HowCounted(it) }
   // How much of its totals is from calls the tool refused, in KIFF's words: for a live, active Card only.
-  shown?.takeIf(::countsForReal)?.let(::pendingOf)?.forEach { Text(it, style = scaled(13, color = Theme.soft)) }
+  shown.takeIf(::countsForReal)?.let(::pendingOf)?.forEach { Text(it, style = scaled(13, color = Theme.soft)) }
   // Why its amount has no currency, in KIFF's words, and where to fix it: Coach, for whoever manages the taf.
-  shown?.total?.unitWords?.let { words ->
+  shown.total?.unitWords?.let { words ->
     Text(words, style = scaled(13, color = Theme.soft), modifier = Modifier.fillMaxWidth())
     LocalImproveInCoach.current?.takeIf { manages }?.let { improve ->
       Text(
