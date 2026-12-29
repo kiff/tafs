@@ -1,0 +1,4 @@
+Novità:
+• «Ti aspetta» mostra in un unico elenco ciò che attende, dal più recente, e dice quando non è stato possibile leggerlo, con «Riprova».
+• Una scheda mostra prima ciò che decide; il resto è in «Dettagli».
+• Una domanda scaduta resta nella sua chat.

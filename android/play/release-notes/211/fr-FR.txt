@@ -1,0 +1,4 @@
+Nouveautés :
+• « Vous attend » montre dans une seule liste ce qui attend, le plus récent en premier, et dit quand elle n'a pas pu être lue, avec « Réessayer ».
+• Une carte montre d'abord ce qui décide ; le reste est sous « Détails ».
+• Une question dont le délai est passé reste dans sa conversation.

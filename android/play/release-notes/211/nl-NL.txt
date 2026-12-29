@@ -1,0 +1,4 @@
+Nieuw:
+• „Wacht op jou” toont in één lijst wat wacht, het nieuwste eerst, en zegt het als die niet gelezen kon worden, met „Opnieuw proberen”.
+• Een kaart toont eerst wat beslist; de rest staat onder „Details”.
+• Een vraag waarvan de tijd om is, blijft in zijn chat.
