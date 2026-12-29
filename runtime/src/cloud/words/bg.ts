@@ -665,6 +665,7 @@ export const bg: Words = {
   push_held_title: "taf ви чака",
   push_held_body: (action: string) => `${action} чака вашия отговор. Нищо не се изпраща, докато не одобрите.`,
   push_ask_body: "Компютърът ви иска вашето одобрение. Отворете tafs, за да видите за какво става дума.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `Заявка от ${computer} беше изпратена до ${phone}, добавен на ${day}. Той беше избран на този компютър. Ако не сте били вие, отворете tafs и изкарайте този компютър от профила.`,
   push_a_call: "Заявка",
   push_signed_out: (who: string, taf: string) => `${who} изкара taf ${taf} от профила · влезте отново`,
   push_a_provider: "Доставчик",

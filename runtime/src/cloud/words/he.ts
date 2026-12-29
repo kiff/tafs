@@ -171,6 +171,7 @@ export const he: Partial<Words> = {
   push_held_title: "taf ממתין לך",
   push_held_body: (action) => `${action} ממתין לתשובה שלך. שום דבר לא נשלח עד לאישור.`,
   push_ask_body: "המחשב שלך מבקש אישור. אפשר לפתוח את tafs כדי לראות במה מדובר.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `בקשה מ-${computer} נשלחה אל ${phone}, שנוסף ב-${day}. הוא נבחר במחשב ההוא. אם הבקשה לא הייתה שלך, יש לפתוח את tafs ולנתק את המחשב ההוא.`,
   push_a_call: "קריאה",
   push_signed_out: (who, taf) => `${who} ניתק את ${taf} · יש להתחבר שוב`,
   push_a_provider: "ספק",

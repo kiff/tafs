@@ -11498,6 +11498,18 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(refused.answer).toMatchObject({ taf_id: NEW, waits_for_start: true, check: expect.stringMatching(/its app refused its first look, cal__list: 400 FAILED_PRECONDITION\. It isn't ready/) });
     expect(refused.kept).toMatchObject({ waits: true, lookRefused: { look: { tool: "cal__list" }, why: "400 FAILED_PRECONDITION" } });
 
+    // A look that Coach asked in a form its app can't take says nothing of the taf, which writes its own requests: not tried, and its Start stands.
+    for (const vendor of ["400", "422", "400 INVALID_ARGUMENT"]) {
+      const wrong = await made([{ looked: false, reason: "read_not_made", refused: true, vendor }]);
+      expect(wrong.answer.check).toMatch(new RegExp(`couldn't take the one look you wrote for it, cal__list: ${vendor}\\..*hasn't been tried on its app yet, never that it's ready or needs putting right`));
+      expect(wrong.kept).toMatchObject({ waits: true, firstLook: "none" });
+      expect(wrong.kept).not.toHaveProperty("lookRefused");
+    }
+    // Its check's read is the taf's own, sent at each look: asked wrongly, it's the taf's to put right.
+    const checks = await made([{ looked: false, reason: "read_not_made", refused: true, vendor: "400" }], { timed: undefined, look: undefined, check: { tool: "cal__list", items: "items", cursor: "id" } });
+    expect(checks.answer.check).toMatch(/its app refused its first look, cal__list: 400\. It isn't ready/);
+    expect(checks.kept).toMatchObject({ firstLook: "failed" });
+
     // Not made is not refused: said, and its Start stands. A key only just claimed is waited for.
     const unmade = await made([{ checked: false }, { looked: false, reason: "not_looked" }]);
     expect(unmade.w.agents.looks.made).toHaveLength(2);

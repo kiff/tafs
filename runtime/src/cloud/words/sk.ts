@@ -665,6 +665,7 @@ export const sk: Words = {
   push_held_title: "Taf vás potrebuje",
   push_held_body: (action: string) => `${action} čaká na vašu odpoveď. Nič sa neodošle, kým neschválite.`,
   push_ask_body: "Váš počítač žiada o vaše schválenie. Otvorte tafs a pozrite sa, o čo ide.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `Žiadosť z ${computer} bola odoslaná na ${phone}, pridaný ${day}. Bol vybraný na tom počítači. Ak ste to neboli vy, otvorte tafs a ten počítač odhláste.`,
   push_a_call: "Volanie",
   push_signed_out: (who: string, taf: string) => `${who} odhlásil taf ${taf} · prihláste sa znova`,
   push_a_provider: "Poskytovateľ",

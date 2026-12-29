@@ -665,6 +665,7 @@ export const th: Words = {
   push_held_title: "taf ต้องการคุณ",
   push_held_body: (action: string) => `${action} รอคำตอบของคุณ จะไม่มีการส่งอะไรจนกว่าคุณจะอนุมัติ`,
   push_ask_body: "คอมพิวเตอร์ของคุณขอการอนุมัติจากคุณ เปิด tafs เพื่อดูรายละเอียด",
+  push_ask_passed: (computer: string, phone: string, day: string) => `คำขอจาก ${computer} ถูกส่งไปที่ ${phone} ซึ่งเพิ่มเมื่อ ${day} โดยเลือกจากคอมพิวเตอร์เครื่องนั้น หากไม่ใช่คุณ ให้เปิด tafs แล้วนำคอมพิวเตอร์เครื่องนั้นออกจากระบบ`,
   push_a_call: "การเรียก",
   push_signed_out: (who: string, taf: string) => `${who} ให้ ${taf} ออกจากระบบ · เข้าสู่ระบบอีกครั้ง`,
   push_a_provider: "ผู้ให้บริการ",

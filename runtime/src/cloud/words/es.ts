@@ -672,6 +672,7 @@ export const es: Words = {
   push_held_title: "Un taf te necesita",
   push_held_body: (action) => `${action} espera tu respuesta. No se envía nada hasta que apruebes.`,
   push_ask_body: "Tu ordenador pide tu aprobación. Abre tafs para ver de qué se trata.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `Una solicitud de ${computer} se envió a ${phone}, añadido el ${day}. Se eligió en ese ordenador. Si no fuiste tú, abre tafs y cierra la sesión de ese ordenador.`,
   push_a_call: "Una llamada",
   push_signed_out: (who, taf) => `${who} cerró la sesión de ${taf} · vuelve a iniciar sesión`,
   push_a_provider: "Un proveedor",

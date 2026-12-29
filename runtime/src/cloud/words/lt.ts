@@ -665,6 +665,7 @@ export const lt: Words = {
   push_held_title: "taf laukia jūsų",
   push_held_body: (action: string) => `${action} laukia jūsų atsakymo. Nieko nesiunčiama, kol nepatvirtinsite.`,
   push_ask_body: "Jūsų kompiuteris prašo jūsų patvirtinimo. Atidarykite tafs ir pažiūrėkite, ko prašoma.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `Užklausa iš ${computer} išsiųsta į ${phone} (pridėtas: ${day}). Jis buvo pasirinktas tame kompiuteryje. Jei tai buvote ne jūs, atidarykite tafs ir atjunkite tą kompiuterį.`,
   push_a_call: "Iškvietimas",
   push_signed_out: (who: string, taf: string) => `${who} atjungė taf ${taf} · prisijunkite iš naujo`,
   push_a_provider: "Teikėjas",

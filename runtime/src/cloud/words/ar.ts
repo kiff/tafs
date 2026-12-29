@@ -173,6 +173,7 @@ export const ar: Partial<Words> = {
   push_held_title: "taf يحتاجك",
   push_held_body: (action) => `${action} بانتظار ردّك. لا يُرسل أي شيء حتى توافق.`,
   push_ask_body: "يطلب جهاز الكمبيوتر موافقتك. افتح tafs لترى الطلب.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `أُرسل طلب من ${computer} إلى ${phone}، المُضاف في ${day}. اختير ذلك على ذلك الكمبيوتر. إن لم تكن أنت، فافتح tafs وسجّل خروج ذلك الكمبيوتر.`,
   push_a_call: "استدعاء",
   push_signed_out: (who, taf) => `سجّل ${who} خروج ${taf} · سجّل الدخول مرة أخرى`,
   push_a_provider: "مزوّد",

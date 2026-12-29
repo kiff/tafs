@@ -665,6 +665,7 @@ export const tr: Words = {
   push_held_title: "Bir taf'ın size ihtiyacı var",
   push_held_body: (action: string) => `${action} yanıtınızı bekliyor. Siz onaylayana kadar hiçbir şey gönderilmez.`,
   push_ask_body: "Bilgisayarınız onayınızı istiyor. Ne olduğunu görmek için tafs'ı açın.",
+  push_ask_passed: (computer: string, phone: string, day: string) => `${computer} bilgisayarından gelen bir istek, ${day} tarihinde eklenen ${phone} cihazına gönderildi. Bu cihaz o bilgisayarda seçildi. Bu siz değilseniz tafs'ı açın ve o bilgisayarın oturumunu kapatın.`,
   push_a_call: "Bir çağrı",
   push_signed_out: (who: string, taf: string) => `${who}, ${taf} taf'ının oturumunu kapattı · yeniden oturum açın`,
   push_a_provider: "Bir sağlayıcı",
