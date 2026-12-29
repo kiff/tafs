@@ -360,9 +360,10 @@ fun TafDetailView(
             taf.timeZoneWords?.let { Text(it, style = scaled(13, color = Theme.soft), modifier = Modifier.padding(horizontal = 4.dp)) }
             taf.scheduleTimeZoneWords?.let { Text(it, style = scaled(13, color = Theme.amberText), modifier = Modifier.padding(horizontal = 4.dp)) }
             // As KIFF says it of the Cards in force; the sample's, a revoked taf's, and where KIFF has nothing of it to draw, as before.
-            val asks = state.mode == Mode.kiff && taf.cloudId != null && taf.state != TafState.revoked
+            // Only where the app keeps KIFF's answers: with nothing to keep them in, nothing could end the wait.
+            val cardsInForce = LocalCardsInForce.current.orEmpty()
+            val asks = LocalCardsInForce.current != null && state.mode == Mode.kiff && taf.cloudId != null && taf.state != TafState.revoked
             if (asks) LaunchedEffect(taf.id, taf.kiffCards) { actions.loadCardInForce(taf.id) }
-            val cardsInForce = LocalCardsInForce.current
             val inForce = if (asks) cardsInForce[taf.id] else null
             if (inForce != null) CardInForceTab(taf, state, actions, inForce, manages = managesHere)
             else if (asks && taf.id !in cardsInForce) CircularProgressIndicator(Modifier.size(24.dp).testTag(CARD_READING), color = Theme.amber, strokeWidth = 2.dp)

@@ -283,6 +283,17 @@ class CardInForceTabTest {
     assertEquals(listOf("refunds-1"), page.asked.distinct())
   }
 
+  /**
+   * Where nothing keeps KIFF's answers (a screen drawn alone, as the UI tests draw a taf's page), nothing could end the wait: the
+   * tab is drawn as before, never the reading wheel for ever, and KIFF isn't asked.
+   */
+  @Test fun withNowhereToKeepKiffsAnswerTheTabIsAsItWasAndNothingIsAsked() {
+    page.show(compose, null, answered = false, provided = false)
+    compose.onNodeWithTag(CARD_READING).assertDoesNotExist()
+    shown(Words.Card.issuedBy).assertExists()
+    assertEquals(emptyList<String>(), page.asked)
+  }
+
   @Test fun beforeKiffHasAnsweredItReads() {
     page.show(compose, null, answered = false)
     compose.onNodeWithTag(CARD_READING).assertExists()
@@ -307,6 +318,8 @@ internal class CardPage {
   fun show(
     compose: androidx.compose.ui.test.junit4.ComposeContentTestRule, answer: String?, manage: Boolean = true, answered: Boolean = true,
     qualifiers: String = "en-w400dp-h1100dp-port-xhdpi", dark: Boolean = false, name: String = "Refunds",
+    /** Whether the screen keeps KIFF's answers at all ([LocalCardsInForce] provided), as the app does and a screen drawn alone does not. */
+    provided: Boolean = true,
     job: String = "Refunds a customer's payment when they ask for it, within its limits.", starts: String = "When a request comes in.",
   ) {
     // Night stands before the density: Android takes its qualifiers in one order.
@@ -324,7 +337,7 @@ internal class CardPage {
     val inForce = if (answered) mapOf("refunds-1" to answer?.let { CardAnswers.read(it)!! }) else emptyMap()
     compose.setContent {
       TafsTheme {
-        CompositionLocalProvider(LocalBiometry provides "your fingerprint", LocalImproveInCoach provides { improved += it }, LocalCardsInForce provides inForce) {
+        CompositionLocalProvider(LocalBiometry provides "your fingerprint", LocalImproveInCoach provides { improved += it }, LocalCardsInForce provides inForce.takeIf { provided }) {
           Box(Modifier.fillMaxSize().background(Theme.background)) {
             TafDetailView("refunds-1", state, actions, onBack = {}, onHalt = {}, onUsage = {}, onVersions = {}, showBack = true)
           }

@@ -45,8 +45,11 @@ import bot.tafs.app.model.Taf
 import bot.tafs.app.model.Words
 import bot.tafs.app.model.shownDate
 
-/** Each taf's Card tab as KIFF said it (AppModel.cardsInForce): asked with nothing to draw is null, not asked yet isn't there. */
-val LocalCardsInForce = compositionLocalOf<Map<String, CardInForce?>> { emptyMap() }
+/**
+ * Each taf's Card tab as KIFF said it (AppModel.cardsInForce): asked with nothing to draw is null, not asked yet isn't there. Null
+ * where nothing provides it (a screen drawn alone, as in a test): there's nobody to ask, so the tab draws as before, and never waits.
+ */
+val LocalCardsInForce = compositionLocalOf<Map<String, CardInForce?>?> { null }
 
 internal const val CARD_BAND = "card-band"
 internal const val CARD_METER = "card-meter"
