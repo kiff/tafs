@@ -15166,6 +15166,35 @@ describe("Coach's result, handed over by tafs cloud", () => {
     expect(w.agents.calls.at(-1)).toMatch(new RegExp(`^startRun ${COACH} new`));
   });
 
+  // 29 December, the hive job: after its first run Coach asked in the chat, by itself, whether to change how the taf reads
+  // the forecast. The person's "Yes please." went to a new chat, twice, where Coach couldn't see what it was for.
+  it("keeps a handed-over Coach chat going where Coach has spoken to its person since, in a run of its own, until they answer", async () => {
+    const w = world();
+    w.tafs.held.set(`t_acme#${COACH}`, { id: COACH, name: "Coach", job: SETUP_JOB, kiffAgent: "setup-acme", nameClaim: "c", created: "2026-10-17T09:00:00Z" });
+    await w.agents.api.putAgent("t_acme", COACH, setupDefinition(COACH));
+    const first = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text: "Pick a dry day for the hives", new_chat: true } });
+    const chat = first.body.session as string;
+    const add = (run: string, kind: string, body: unknown) => {
+      const list = w.agents.events.get(chat) ?? [];
+      list.push({ session: chat, run, seq: list.length + 1, time: w.now.toISOString(), kind, body } as never);
+      w.agents.events.set(chat, list);
+    };
+    const send = async (text: string) => {
+      const r = await call(w, "POST", `/v1/tafs/${COACH}/messages`, { token: "ana", body: { text, session: chat, new_chat_after_handover: true } });
+      return r.body.session === chat;
+    };
+    // Handed over, and Coach's closing words in that same run: a new job written here gets a chat of its own.
+    add("r_made", "answered", { id: "res1", type: "result", answer: { taf_id: "taf_9" }, answered_by: "tafs cloud" });
+    add("r_made", "agent_message", { text: "It's set up." });
+    expect(await send("Another job: count my invoices")).toBe(false);
+    // Coach speaks again in a run of its own, after the taf's first run, and asks: the answer goes where it was asked.
+    add("r_after", "agent_message", { text: "Shall I change how it reads the forecast?" });
+    expect(await send("Yes please.")).toBe(true);
+    // Once the person has answered there, a new job opens a new chat again.
+    add("r_reply", "owner_message", { text: "Yes please." });
+    expect(await send("Another job: count my invoices")).toBe(false);
+  });
+
   /** A Coach chat that made a taf before, and a message to it from an app that follows the new chat: where it went. */
   async function handedOverBefore() {
     const w = world(), said: string[] = [];

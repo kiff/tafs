@@ -37,7 +37,9 @@ On Android, Coach opens from ✦ Coach on the home list, as a screen of its own
   about a taf ("Improve Refunds") included, it opens a plain new one (Android `CoachWords.newChatStays`,
   1.27.6; iOS's New conversation button keeps an empty one, `coachChatIsEmpty`, and follows). A message to a chat that
   already handed a taf over goes to a new chat tafs cloud starts (`new_chat_after_handover`, [api.md](api.md)), once no
-  card and no change made there waits for the person; while one does, it stays where that card is. Android
+  card and no change made there waits for the person, and Coach hasn't spoken to them there since in a run of its own
+  (`spokeSinceHandover`: telling of the taf's first run, say, and asking); while one does, or it's their turn, it stays
+  there. Coach's closing words in the run that handed the taf over don't count. Android
   sends the flag and shows that chat from then on, with the message on its way (`AppModel.coachSession`, 1.27.7); iOS
   follows. Under it, the plan in tafs cloud's one line
   (`line`, [The plan in one line](#the-plan-in-one-line)); tapped, it opens to the steps. The

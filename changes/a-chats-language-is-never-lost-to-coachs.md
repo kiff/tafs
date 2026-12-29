@@ -8,3 +8,4 @@
 - **A page that met a burst of requests says to try again in a moment,** in place of an error (tafs cloud, no app update).
 - **A new sign-in on an app that had one** is never taken as failed before its confirm (tafs cloud, no app update).
 - **Your brief lists what waits newest first,** in one simple order: an urgent one is marked where it stands, and a taf's failing check no longer shows beside the sign-in it's waiting for (tafs cloud, no app update) ([docs/missions.md](../docs/missions.md#your-brief)).
+- **An answer to Coach goes where Coach asked it:** after a taf was made, a question Coach asked about its first run was answered in a new chat, where Coach couldn't see what the yes was for (tafs cloud, no app update) ([docs/coach.md](../docs/coach.md)).

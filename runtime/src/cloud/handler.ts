@@ -14710,11 +14710,12 @@ async function chatChosen(event: HTTPEvent, me: KIFFIdentity, taf: Taf, deps: De
 
 /**
  * Whether a Coach chat is finished: it handed a taf over (a result card tafs cloud answered with the taf it made), and
- * nothing in it waits for its person any more. A read that fails says no, and the chat goes on.
+ * nothing in it waits for its person any more: no card, no held call, no change to sign, and Coach hasn't spoken to them
+ * since (spokeSinceHandover). A read that fails says no, and the chat goes on.
  */
 async function finishedChat(me: KIFFIdentity, session: string, deps: Deps): Promise<boolean> {
   const read = await deps.agents.session(me.tenantID, session, ownerKey(me)).catch(() => undefined);
-  if (!read || !handedOver(read.events)) return false;
+  if (!read || !handedOver(read.events) || spokeSinceHandover(read.events)) return false;
   try {
     return !(await waitsInChat(me, session, read.events, deps));
   } catch (err) {
@@ -14759,6 +14760,19 @@ function changesMadeIn(events: SessionEvent[]): Array<{ of: string; version: num
 }
 
 /** A chat's events show a hand-over: an answered result card whose answer names the taf made. */
+/**
+ * Whether Coach spoke to its person in a chat after it handed a taf over, in a run of its own (telling of the taf's first
+ * run, say, and asking about it), and they haven't spoken since: it's their turn, and their answer goes in that chat. By
+ * whose turn it is and never by the words. Coach's closing words in the run that handed the taf over don't count, so a new
+ * job written in a finished chat still opens a new one.
+ */
+export function spokeSinceHandover(events: ReadonlyArray<{ kind: string; run?: string; body?: unknown }>): boolean {
+  const at = events.findLastIndex((e) => handedOver([e]));
+  if (at < 0) return false;
+  const last = events.slice(at + 1).findLast((e) => e.kind === "owner_message" || e.kind === "agent_message" || e.kind === "report");
+  return !!last && last.kind !== "owner_message" && last.run !== events[at]!.run;
+}
+
 export function handedOver(events: Array<{ kind: string; body?: unknown }>): boolean {
   return events.some((e) => {
     if (e.kind !== "answered") return false;
