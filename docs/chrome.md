@@ -1377,10 +1377,14 @@ pattern within a small memory that a sentence of fifty letters, or sixteen accen
 set up again keeps the rules, and they go with the tab's fence.
 
 **Never typed unheld:** a tab holds sixteen values. A fill of a new one past them is refused (`browser_unavailable`), and so is
-one whose rule Chrome won't take: it types nothing, and no value held is let go while its run lives.
+one whose rule Chrome won't take, or one on a page whose host can't be read, which leaves nowhere to hold it to: it types
+nothing, and no value held is let go while its run lives.
 
 **Its price:** a page whose own script sends a person's detail to another host as it's typed, such as a lookup of an address,
-gets nothing back for it, and the form is sent as typed. It's widened only when a job by hand meets it.
+gets nothing back for it, and the form is sent as typed. It's widened only when a job by hand meets it. A site that sends the
+browser on to another host after its form with the detail in the address (a thank-you page with `?email=`, say) has that page
+stopped, and the tab shows Chrome's blocked page. The form went all the same, so the step answers `sent_page_stopped`, which
+planque reads as a step that may have run and tells as one whose form went, never as a refusal that sent nothing.
 
 **The limit:** a value a script encodes otherwise, or sends a part of, isn't seen. A value of fewer than three characters isn't
 held, since it stands in too many an address by chance.
