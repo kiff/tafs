@@ -15,7 +15,7 @@ struct MayDoLinesView: View {
             ForEach(layout.top, id: \.0) { group, ls in
                 HStack(spacing: 6) {
                     Circle().fill(Self.color(group)).frame(width: 7, height: 7)
-                    Text(Self.title(group).uppercased()).scaledFont(11, weight: .semibold, relativeTo: .caption2)
+                    Text(Self.title(group, from: ls).uppercased()).scaledFont(11, weight: .semibold, relativeTo: .caption2)
                         .foregroundColor(Self.color(group))
                 }
                 .padding(.top, 8)
@@ -53,6 +53,12 @@ struct MayDoLinesView: View {
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
                 .accessibilityIdentifier("may-do.one-approval")
         }
+    }
+
+    /// A group's heading: KIFF's own words for it (`group_words`), from its first line that has them, else the shared words, as
+    /// Android draws it.
+    static func title(_ g: KIFFClient.AgentDraft.MayDoLines.Group, from lines: [KIFFClient.AgentDraft.MayDoLines.Line]) -> String {
+        lines.lazy.compactMap(\.groupWords).first ?? title(g)
     }
 
     static func title(_ g: KIFFClient.AgentDraft.MayDoLines.Group) -> String {

@@ -1672,7 +1672,11 @@ final class KIFFClient {
             struct Term: Equatable { let kind: String; let words: String; var folded = false }
             /// A line, and what KIFF says of it: `folded` puts it under Details on the same card (the owner's shorter card,
             /// design/card-before-the-yes); `terms` lets a line that buys be drawn term by term.
-            struct Line: Equatable { let group: Group; let category: String; let words: String; var folded = false; var terms: [Term] = [] }
+            /// `groupWords`: KIFF's own heading for the line's group (`group_words`), drawn in place of the shared words where it came.
+            struct Line: Equatable {
+                let group: Group; let category: String; let words: String; var folded = false; var terms: [Term] = []
+                var groupWords: String? = nil
+            }
             /// A term as KIFF sends it, before it's read (`terms(_:joinedAs:)`).
             struct RawTermShape: Decodable { let kind: String?; let words: String?; let folded: Bool? }
             var lines: [Line] = []
@@ -1682,7 +1686,8 @@ final class KIFFClient {
                 struct Raw: Decodable {
                     let group: String?; let category: String?; let words: String?; let folded: Bool?
                     let terms: [RawTermShape]?
-                    enum CodingKeys: String, CodingKey { case group, category, words, folded, terms }
+                    let groupWords: String?
+                    enum CodingKeys: String, CodingKey { case group, category, words, folded, terms, groupWords = "group_words" }
                     init(from decoder: Decoder) throws {
                         let c = try decoder.container(keyedBy: CodingKeys.self)
                         group = try c.decodeIfPresent(String.self, forKey: .group)
@@ -1691,6 +1696,9 @@ final class KIFFClient {
                         // Anything but true keeps a line on top; terms of another shape are no terms, and the line is drawn whole.
                         folded = (try? c.decodeIfPresent(Bool.self, forKey: .folded)) ?? nil
                         terms = (try? c.decodeIfPresent([RawTermShape].self, forKey: .terms)) ?? nil
+                        // KIFF's heading for the group, where it sent one: of another shape, or showing nothing, it's none, and the
+                        // shared words stand.
+                        groupWords = ((try? c.decodeIfPresent(String.self, forKey: .groupWords)) ?? nil).map(KIFFMapping.shownText).flatMap { $0.isEmpty ? nil : $0 }
                     }
                 }
                 struct Lenient: Decodable {
@@ -1703,7 +1711,7 @@ final class KIFFClient {
                           let category = raw.category?.trimmingCharacters(in: .whitespaces), !KIFFMapping.showsNothing(category),
                           let words = raw.words?.trimmingCharacters(in: .whitespacesAndNewlines), !KIFFMapping.showsNothing(words) else { return nil }
                     return Line(group: group, category: category, words: words, folded: raw.folded == true,
-                                terms: Self.terms(raw.terms, joinedAs: words))
+                                terms: Self.terms(raw.terms, joinedAs: words), groupWords: raw.groupWords)
                 }
                 // One line that doesn't read and none are kept: never a list with a permission missing.
                 lines = read.contains { $0 == nil } ? [] : read.compactMap { $0 }
