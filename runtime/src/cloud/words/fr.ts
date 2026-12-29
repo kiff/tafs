@@ -227,7 +227,7 @@ export const fr: Words = {
   setup_versions_title: "Changements de son fonctionnement",
   setup_versions_live: (live, earlier) => `v${live} en service · antérieures : ${earlier}`,
   setup_versions_original: "Fonctionne avec sa définition d'origine",
-  setup_custody_provider: "Votre connexion est conservée par notre partenaire de connexion ; le taf ne la voit jamais.",
+  setup_custody_provider: "Votre connexion est conservée par Composio, notre partenaire de connexion ; le taf ne la voit jamais.",
   setup_custody_planque: "Votre connexion est conservée scellée par tafs ; le taf ne la voit jamais.",
   setup_custody_chrome: "Votre connexion reste dans votre propre Chrome ; tafs ne la conserve pas.",
   setup_site_sign_in_title: "Se connecter à un site",

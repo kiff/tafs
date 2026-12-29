@@ -220,7 +220,7 @@ export const id: Words = {
   setup_versions_title: "Perubahan pada cara kerjanya",
   setup_versions_live: (live: number, earlier: number) => `v${live} aktif · ${earlier} sebelumnya`,
   setup_versions_original: "Berjalan dengan definisi aslinya",
-  setup_custody_provider: "Login Anda disimpan oleh mitra login kami; taf tidak pernah melihatnya.",
+  setup_custody_provider: "Login Anda disimpan oleh Composio, mitra login kami; taf tidak pernah melihatnya.",
   setup_custody_planque: "Login Anda disimpan tersegel oleh tafs; taf tidak pernah melihatnya.",
   setup_custody_chrome: "Login Anda tetap di Chrome Anda sendiri; tafs tidak menyimpannya.",
   setup_site_sign_in_title: "Masuk ke sebuah situs",

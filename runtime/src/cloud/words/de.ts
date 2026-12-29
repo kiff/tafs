@@ -227,7 +227,7 @@ export const de: Words = {
   setup_versions_title: "Änderungen daran, wie er arbeitet",
   setup_versions_live: (live, earlier) => `v${live} live · ${earlier} frühere`,
   setup_versions_original: "Läuft mit seiner ursprünglichen Definition",
-  setup_custody_provider: "Deine Anmeldung wird von unserem Anmeldepartner aufbewahrt; der taf sieht sie nie.",
+  setup_custody_provider: "Deine Anmeldung wird von Composio, unserem Anmeldepartner, aufbewahrt; der taf sieht sie nie.",
   setup_custody_planque: "Deine Anmeldung wird von tafs versiegelt aufbewahrt; der taf sieht sie nie.",
   setup_custody_chrome: "Deine Anmeldung bleibt in deinem eigenen Chrome; tafs bewahrt sie nicht auf.",
   setup_site_sign_in_title: "Bei einer Website anmelden",

@@ -159,7 +159,7 @@ describe("a taf's server-composed setup", () => {
       return [provider.custody_words!, planque.custody_words!, browser.site_sign_in!.title, browser.site_sign_in!.words, appDisplayName({ ...grant, vendor: undefined }, lang)];
     };
     const en = lines("en");
-    expect(en).toEqual(["Your sign-in is kept by our sign-in partner; the taf never sees it.", "Your sign-in is kept sealed by tafs; the taf never sees it.",
+    expect(en).toEqual(["Your sign-in is kept by Composio, our sign-in partner; the taf never sees it.", "Your sign-in is kept sealed by tafs; the taf never sees it.",
       "Sign in to a site", "You sign in yourself, in a live view of the taf's browser. What you type goes to the site, never to the taf. Tap Done when you're in.", "Connected app"]);
     for (const lang of FULL_LANGUAGES.filter((l) => l !== "en")) {
       const said = lines(lang);
@@ -194,7 +194,7 @@ describe("a taf's server-composed setup", () => {
     expect(reconnect.connections[0]).toMatchObject({ reconnect: true, status_words: "Signed out by the app" });
     // Who holds the sign-in, in one line as planque says it, and whether the app was set up on the owner's pick (kiff/planque#87).
     const managed = setupView({ ...args, grants: [{ ...grant, custody: "provider", on_demand: true }] });
-    expect(managed.connections[0]).toMatchObject({ custody_words: "Your sign-in is kept by our sign-in partner; the taf never sees it.", on_demand: true });
+    expect(managed.connections[0]).toMatchObject({ custody_words: "Your sign-in is kept by Composio, our sign-in partner; the taf never sees it.", on_demand: true });
     const own = setupView({ ...args, grants: [{ ...grant, custody: "planque" }] });
     expect(own.connections[0]).toMatchObject({ custody_words: "Your sign-in is kept sealed by tafs; the taf never sees it." });
     expect(own.connections[0]).not.toHaveProperty("on_demand");

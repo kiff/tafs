@@ -220,7 +220,7 @@ export const zhHant: Words = {
   setup_versions_title: "它執行方式的變更",
   setup_versions_live: (live: number, earlier: number) => `v${live} 使用中 · 先前 ${earlier} 個`,
   setup_versions_original: "依原始定義執行",
-  setup_custody_provider: "您的登入由我們的登入夥伴保管；taf 永遠看不到。",
+  setup_custody_provider: "您的登入由我們的登入夥伴 Composio 保管；taf 永遠看不到。",
   setup_custody_planque: "您的登入由 tafs 密封保管；taf 永遠看不到。",
   setup_custody_chrome: "您的登入留在您自己的 Chrome 中；tafs 不會保管。",
   setup_site_sign_in_title: "登入網站",

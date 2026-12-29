@@ -220,7 +220,7 @@ export const sl: Words = {
   setup_versions_title: "Spremembe v tem, kako deluje",
   setup_versions_live: (live: number, earlier: number) => `v${live} deluje · ${earlier} prejšnjih`,
   setup_versions_original: "Deluje po prvotni opredelitvi",
-  setup_custody_provider: "Vašo prijavo hrani naš partner za prijavo; taf je nikoli ne vidi.",
+  setup_custody_provider: "Vašo prijavo hrani Composio, naš partner za prijavo; taf je nikoli ne vidi.",
   setup_custody_planque: "Vašo prijavo zapečateno hrani tafs; taf je nikoli ne vidi.",
   setup_custody_chrome: "Vaša prijava ostane v vašem Chromu; tafs je ne hrani.",
   setup_site_sign_in_title: "Prijava na spletno mesto",

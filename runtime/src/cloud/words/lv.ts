@@ -220,7 +220,7 @@ export const lv: Words = {
   setup_versions_title: "Izmaiņas tajā, kā tas darbojas",
   setup_versions_live: (live: number, earlier: number) => `v${live} darbojas · ${earlier} iepriekšējas`,
   setup_versions_original: "Darbojas pēc sākotnējās definīcijas",
-  setup_custody_provider: "Tavu pierakstīšanos glabā mūsu pierakstīšanās partneris; taf to nekad neredz.",
+  setup_custody_provider: "Tavu pierakstīšanos glabā Composio, mūsu pierakstīšanās partneris; taf to nekad neredz.",
   setup_custody_planque: "Tavu pierakstīšanos noslēgtu glabā tafs; taf to nekad neredz.",
   setup_custody_chrome: "Tava pierakstīšanās paliek tavā Chrome; tafs to neglabā.",
   setup_site_sign_in_title: "Pierakstīties vietnē",

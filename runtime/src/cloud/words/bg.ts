@@ -220,7 +220,7 @@ export const bg: Words = {
   setup_versions_title: "Промени в начина, по който работи",
   setup_versions_live: (live: number, earlier: number) => `v${live} активна · ${earlier} по-ранни`,
   setup_versions_original: "Работи по първоначалното си определение",
-  setup_custody_provider: "Вашият вход се пази от нашия партньор за вход; taf никога не го вижда.",
+  setup_custody_provider: "Вашият вход се пази от Composio, нашия партньор за вход; taf никога не го вижда.",
   setup_custody_planque: "Вашият вход се пази запечатан от tafs; taf никога не го вижда.",
   setup_custody_chrome: "Вашият вход остава във вашия собствен Chrome; tafs не го пази.",
   setup_site_sign_in_title: "Вход в сайт",

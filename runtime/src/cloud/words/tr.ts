@@ -220,7 +220,7 @@ export const tr: Words = {
   setup_versions_title: "Nasıl çalıştığındaki değişiklikler",
   setup_versions_live: (live: number, earlier: number) => `v${live} yayında · ${earlier} önceki`,
   setup_versions_original: "İlk tanımıyla çalışıyor",
-  setup_custody_provider: "Oturumunuzu oturum açma ortağımız saklar; taf onu asla görmez.",
+  setup_custody_provider: "Oturumunuzu oturum açma ortağımız Composio saklar; taf onu asla görmez.",
   setup_custody_planque: "Oturumunuzu tafs mühürlü olarak saklar; taf onu asla görmez.",
   setup_custody_chrome: "Oturumunuz kendi Chrome'unuzda kalır; tafs onu saklamaz.",
   setup_site_sign_in_title: "Bir sitede oturum açın",
