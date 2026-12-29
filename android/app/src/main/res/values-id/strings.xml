@@ -81,6 +81,7 @@
     <string name="approval_approving_needs_none_set_up">Persetujuan memerlukan %1$s, dan belum ada yang disiapkan. Siapkan di %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Persetujuan memerlukan kode sandi dan %1$s. Atur kode sandi di %2$s, lalu tambahkan %3$s.</string>
     <string name="approval_ask_again">Minta lagi</string>
+    <string name="approval_ask_another_phone">Minta ke ponsel lain</string>
     <string name="approval_ask_approved_finishing">Disetujui di %1$s. Menyelesaikan…</string>
     <string name="approval_ask_approved_finishing_unnamed">Disetujui di ponsel Anda. Menyelesaikan…</string>
     <string name="approval_ask_approved_not_done">Disetujui di %1$s. Tidak dilakukan: buka untuk melihat alasannya.</string>
@@ -154,12 +155,14 @@
     <string name="approval_no_app_title">Siapkan taf tanpa aplikasi</string>
     <string name="approval_no_fingerprint">Tambahkan sidik jari ke ponsel ini untuk menyetujui darinya. Menolak tetap berfungsi.</string>
     <string name="approval_no_key">Tidak ada kunci untuk menandatangani</string>
+    <string name="approval_no_phone_told">Tidak ada ponsel yang diberi tahu tentang permintaan ini.</string>
     <string name="approval_not_confirmed">Belum dikonfirmasi</string>
     <string name="approval_not_recognized">Coba lagi, atau masuk lagi jika sidik jari Anda berubah.</string>
     <string name="approval_not_recognized_biometry">Coba lagi, atau masuk lagi jika %1$s Anda berubah.</string>
     <string name="approval_nothing_approved_request_kept_approve">Tidak ada yang disetujui. Permintaan tetap disimpan: setujui lagi saat Anda siap.</string>
     <string name="approval_on_my_phone">Setujui di ponsel saya</string>
     <string name="approval_open_settings">Buka pengaturan</string>
+    <string name="approval_phone_added">Ditambahkan %1$s</string>
     <string name="approval_phone_signed_out">Ponsel “%1$s” Anda sudah keluar. Masuk lagi di sana, lalu minta lagi.</string>
     <string name="approval_phone_signed_out_unnamed">Anda sudah keluar dari tafs di ponsel Anda. Masuk lagi di sana, lalu minta lagi.</string>
     <string name="approval_prompt_approve_on_kiff">Setujui di KIFF</string>
@@ -1386,6 +1389,7 @@
     <string name="connect_v2_browsers">Browser</string>
     <string name="connect_v2_browsers_subtitle">Tempat taf Anda menjelajah.</string>
     <string name="connect_v2_checking">Memeriksa apakah akses sudah dihapus…</string>
+    <string name="connect_v2_chrome_card_line">Setiap taf hanya membuka situs yang tercantum di koneksinya, dan melakukan apa yang diizinkan Card-nya.</string>
     <string name="connect_v2_cloud_browser">Browser cloud</string>
     <string name="connect_v2_cloud_browser_body">Membuka situs untuk taf</string>
     <string name="connect_v2_connect_for_another">Hubungkan %1$s untuk taf lain</string>
@@ -1398,6 +1402,8 @@
     <string name="connect_v2_full_chrome_no">Chrome Anda memakai daftar situs. Akses penuh hanya untuk browser cloud.</string>
     <string name="connect_v2_full_pays">Ia hanya membayar di situs yang Anda cantumkan.</string>
     <string name="connect_v2_full_private_no">Akses penuh hanya untuk taf yang tidak membaca email, file, bank, atau aplikasi lain Anda.</string>
+    <string name="connect_v2_go_on">Lanjutkan</string>
+    <string name="connect_v2_its_tafs">Taf-nya</string>
     <string name="connect_v2_key">Kunci</string>
     <string name="connect_v2_key_kept">tafs menyimpan kunci Anda secara terenkripsi. Hanya taf yang memakai koneksi ini yang dapat memakainya. Anda membuatnya di %1$s, dan dapat menghapusnya di sana kapan saja.</string>
     <string name="connect_v2_limited">Terbatas</string>
@@ -1406,7 +1412,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Taf baru</string>
     <string name="connect_v2_not_confirmed">Belum dikonfirmasi</string>
+    <string name="connect_v2_not_finished">Belum selesai</string>
     <string name="connect_v2_other_ways">Cara lain</string>
+    <string name="connect_v2_pair_another_chrome">Pasangkan Chrome lain</string>
     <string name="connect_v2_pair_on_phone">Pasangkan di ponsel Anda</string>
     <string name="connect_v2_pair_path">tafs di ponsel Anda › Hubungkan aplikasi › Pasangkan Chrome</string>
     <string name="connect_v2_paired_on">Dipasangkan %1$s</string>
@@ -1414,12 +1422,20 @@
     <string name="connect_v2_pay_sites_hint">Satu situs per baris. Biarkan kosong dan ia tidak dapat membayar.</string>
     <string name="connect_v2_pick">Pilih koneksi untuk melihat situs dan tafs-nya.</string>
     <string name="connect_v2_pick_taf">Pilih taf, lalu masuk.</string>
+    <string name="connect_v2_remove">Hapus</string>
     <string name="connect_v2_removed">Akses dihapus</string>
     <string name="connect_v2_save_key">Simpan kunci</string>
     <string name="connect_v2_sign_in_to">Masuk ke %1$s</string>
+    <string name="connect_v2_signed_out">Telah keluar</string>
+    <string name="connect_v2_since">sejak %1$s</string>
     <string name="connect_v2_site_access">Akses situs</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="other">%1$s situs</item>
+    </plurals>
+    <string name="connect_v2_sites">Situs</string>
     <string name="connect_v2_sites_hint">Satu situs per baris. Situs mencakup subdomainnya; *.example.com juga bisa.</string>
     <string name="connect_v2_sites_pending">%1$s tetap memakai daftar lamanya sampai Anda menyetujui yang baru.</string>
+    <string name="connect_v2_unfinished_for">Untuk %1$s</string>
     <string name="connect_v2_unpair_chrome">Lepas pasangan Chrome ini</string>
     <string name="connect_v2_use_it">Gunakan</string>
     <string name="connect_v2_use_key">Gunakan kunci</string>
@@ -3071,6 +3087,7 @@
     <string name="taf_activity_reading_notes">Membaca catatannya…</string>
     <string name="taf_app_add_actions">Tambahkan tindakan dengan Coach</string>
     <string name="taf_app_what_it_may_do">Yang boleh dilakukannya</string>
+    <string name="taf_change_with_coach">Ubah dengan Coach</string>
     <string name="taf_gone">Taf ini sudah tidak ada.</string>
     <string name="taf_halt_all_tafs">Semua tafs Anda</string>
     <string name="taf_halt_cloud_not_resumed">KIFF melanjutkan %1$s, tetapi tafs cloud belum. %2$s</string>
@@ -3095,6 +3112,7 @@
     <string name="taf_halt_title">Bekukan</string>
     <string name="taf_halt_title_all">Bekukan semua</string>
     <string name="taf_halt_who_holds">Siapa yang menahan pembekuan</string>
+    <string name="taf_halt_any_time_below">Anda dapat membekukannya kapan saja di bawah.</string>
     <string name="taf_its_work">Pekerjaannya</string>
     <string name="taf_job_label">Tugas %1$s</string>
     <string name="taf_keys_kept_sealed">Tidak ada taf yang melihat kuncinya</string>

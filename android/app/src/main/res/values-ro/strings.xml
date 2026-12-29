@@ -83,6 +83,7 @@
     <string name="approval_approving_needs_none_set_up">Aprobarea are nevoie de %1$s și niciuna nu este configurată. Configurați-o în %2$s.</string>
     <string name="approval_approving_needs_passcode_set_passcode">Aprobarea are nevoie de un cod de acces și de %1$s. Setați un cod de acces în %2$s, apoi adăugați %3$s.</string>
     <string name="approval_ask_again">Cereți din nou</string>
+    <string name="approval_ask_another_phone">Cereți altui telefon</string>
     <string name="approval_ask_approved_finishing">Aprobat pe %1$s. Se finalizează…</string>
     <string name="approval_ask_approved_finishing_unnamed">Aprobat pe telefonul dumneavoastră. Se finalizează…</string>
     <string name="approval_ask_approved_not_done">Aprobat pe %1$s. Nu s-a făcut: deschideți pentru a vedea de ce.</string>
@@ -156,12 +157,14 @@
     <string name="approval_no_app_title">Configurează un taf fără aplicație</string>
     <string name="approval_no_fingerprint">Adăugați o amprentă pe acest telefon pentru a aproba de pe el. Refuzul funcționează în continuare.</string>
     <string name="approval_no_key">Nicio cheie cu care să se semneze</string>
+    <string name="approval_no_phone_told">Niciun telefon nu a fost anunțat despre această cerere.</string>
     <string name="approval_not_confirmed">Neconfirmat</string>
     <string name="approval_not_recognized">Încercați din nou sau conectați-vă din nou dacă amprentele s-au schimbat.</string>
     <string name="approval_not_recognized_biometry">Încercați din nou sau conectați-vă din nou dacă %1$s s-a schimbat.</string>
     <string name="approval_nothing_approved_request_kept_approve">Nu s-a aprobat nimic. Solicitarea se păstrează: aprobați din nou când sunteți gata.</string>
     <string name="approval_on_my_phone">Aprobă pe telefonul meu</string>
     <string name="approval_open_settings">Deschideți Configurări</string>
+    <string name="approval_phone_added">Adăugat pe %1$s</string>
     <string name="approval_phone_signed_out">Telefonul „%1$s” este deconectat. Conectați-vă din nou acolo, apoi cereți din nou.</string>
     <string name="approval_phone_signed_out_unnamed">Sesiunea tafs de pe telefonul dumneavoastră s-a încheiat. Conectați-vă din nou acolo, apoi cereți din nou.</string>
     <string name="approval_prompt_approve_on_kiff">Aprobați în KIFF</string>
@@ -1478,6 +1481,7 @@
     <string name="connect_v2_browsers">Browsere</string>
     <string name="connect_v2_browsers_subtitle">Unde navighează tafurile dumneavoastră.</string>
     <string name="connect_v2_checking">Se verifică dacă accesul a fost eliminat…</string>
+    <string name="connect_v2_chrome_card_line">Fiecare taf deschide doar site-urile pe care le enumeră conexiunea sa și face ce îi permite Cardul său.</string>
     <string name="connect_v2_cloud_browser">Browser în cloud</string>
     <string name="connect_v2_cloud_browser_body">Deschide site-uri pentru un taf</string>
     <string name="connect_v2_connect_for_another">Conectați %1$s pentru alt taf</string>
@@ -1490,6 +1494,8 @@
     <string name="connect_v2_full_chrome_no">Chrome-ul dumneavoastră folosește o listă de site-uri. Accesul complet este doar pentru browserul în cloud.</string>
     <string name="connect_v2_full_pays">Plătește doar pe site-urile pe care le indicați.</string>
     <string name="connect_v2_full_private_no">Accesul complet este doar pentru un taf care nu vă citește e-mailul, fișierele, banca sau alte aplicații.</string>
+    <string name="connect_v2_go_on">Continuați</string>
+    <string name="connect_v2_its_tafs">Tafurile sale</string>
     <string name="connect_v2_key">Cheie</string>
     <string name="connect_v2_key_kept">tafs vă păstrează cheia criptată. Doar tafurile care folosesc această conexiune o pot folosi. O creați în %1$s și o puteți șterge acolo oricând.</string>
     <string name="connect_v2_limited">Limitat</string>
@@ -1500,7 +1506,9 @@
     </plurals>
     <string name="connect_v2_new_taf">Un taf nou</string>
     <string name="connect_v2_not_confirmed">Încă neconfirmat</string>
+    <string name="connect_v2_not_finished">Neterminat</string>
     <string name="connect_v2_other_ways">Alte moduri</string>
+    <string name="connect_v2_pair_another_chrome">Asociați alt Chrome</string>
     <string name="connect_v2_pair_on_phone">Asociați pe telefon</string>
     <string name="connect_v2_pair_path">tafs pe telefon › Conectați aplicații › Asociați un Chrome</string>
     <string name="connect_v2_paired_on">Asociat pe %1$s</string>
@@ -1508,12 +1516,22 @@
     <string name="connect_v2_pay_sites_hint">Un site pe rând. Lăsați gol și nu va putea plăti.</string>
     <string name="connect_v2_pick">Alegeți o conexiune pentru a vedea site-urile și tafurile ei.</string>
     <string name="connect_v2_pick_taf">Alegeți taful, apoi conectați-vă.</string>
+    <string name="connect_v2_remove">Eliminați</string>
     <string name="connect_v2_removed">Acces eliminat</string>
     <string name="connect_v2_save_key">Salvați cheia</string>
     <string name="connect_v2_sign_in_to">Conectați-vă la %1$s</string>
+    <string name="connect_v2_signed_out">Deconectat</string>
+    <string name="connect_v2_since">din %1$s</string>
     <string name="connect_v2_site_access">Acces la site-uri</string>
+    <plurals name="connect_v2_site_count">
+        <item quantity="one">%1$s site</item>
+        <item quantity="few">%1$s site-uri</item>
+        <item quantity="other">%1$s de site-uri</item>
+    </plurals>
+    <string name="connect_v2_sites">Site-uri</string>
     <string name="connect_v2_sites_hint">Un site pe rând. Un site include subdomeniile sale; merge și *.example.com.</string>
     <string name="connect_v2_sites_pending">%1$s își păstrează lista veche până aprobați lista nouă.</string>
+    <string name="connect_v2_unfinished_for">Pentru %1$s</string>
     <string name="connect_v2_unpair_chrome">Disociați acest Chrome</string>
     <string name="connect_v2_use_it">Folosiți-l</string>
     <string name="connect_v2_use_key">Folosiți o cheie</string>
@@ -3241,6 +3259,7 @@
     <string name="taf_activity_reading_notes">Se citesc notițele sale…</string>
     <string name="taf_app_add_actions">Adăugați acțiuni cu Coach</string>
     <string name="taf_app_what_it_may_do">Ce poate face</string>
+    <string name="taf_change_with_coach">Schimbați cu Coach</string>
     <string name="taf_gone">Acest taf nu mai există.</string>
     <string name="taf_halt_all_tafs">Toate tafurile dvs.</string>
     <string name="taf_halt_cloud_not_resumed">KIFF a reluat %1$s, dar tafs cloud încă nu. %2$s</string>
@@ -3265,6 +3284,7 @@
     <string name="taf_halt_title">Opriți</string>
     <string name="taf_halt_title_all">Opriți tot</string>
     <string name="taf_halt_who_holds">Cine ține oprirea</string>
+    <string name="taf_halt_any_time_below">Îl puteți opri oricând mai jos.</string>
     <string name="taf_its_work">Lucrul său</string>
     <string name="taf_job_label">Sarcina pentru %1$s</string>
     <string name="taf_keys_kept_sealed">Niciun taf nu îi vede cheile</string>

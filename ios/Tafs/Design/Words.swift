@@ -179,6 +179,8 @@ enum Words {
         static func approvingNeedsPasscodeSetPasscode(either: String, kind: String, either2: String) -> String { Words.line("approval.approving_needs_passcode_set_passcode", either, kind, either2) }
         /// Ask again
         static var askAgain: String { Words.line("approval.ask_again") }
+        /// Ask another phone
+        static var askAnotherPhone: String { Words.line("approval.ask_another_phone") }
         /// Approved on {device}. Finishing…
         static func askApprovedFinishing(device: String) -> String { Words.line("approval.ask_approved_finishing", device) }
         /// Approved on your phone. Finishing…
@@ -333,6 +335,8 @@ enum Words {
         static var noFingerprint: String { Words.line("approval.no_fingerprint") }
         /// No key to sign with
         static var noKey: String { Words.line("approval.no_key") }
+        /// No phone was told of this request.
+        static var noPhoneTold: String { Words.line("approval.no_phone_told") }
         /// Not confirmed
         static var notConfirmed: String { Words.line("approval.not_confirmed") }
         /// Try again, or sign in again if your fingerprints changed.
@@ -345,6 +349,8 @@ enum Words {
         static var onMyPhone: String { Words.line("approval.on_my_phone") }
         /// Open settings
         static var openSettings: String { Words.line("approval.open_settings") }
+        /// Added {date}
+        static func phoneAdded(date: String) -> String { Words.line("approval.phone_added", date) }
         /// Your phone “{device}” is signed out. Sign in there again, then ask again.
         static func phoneSignedOut(device: String) -> String { Words.line("approval.phone_signed_out", device) }
         /// You're signed out of tafs on your phone. Sign in there again, then ask again.
@@ -2782,6 +2788,8 @@ enum Words {
             static var browsersSubtitle: String { Words.line("connect.v2.browsers_subtitle") }
             /// Checking whether access was removed…
             static var checking: String { Words.line("connect.v2.checking") }
+            /// Each taf opens only the sites its connection lists, and does what its Card allows.
+            static var chromeCardLine: String { Words.line("connect.v2.chrome_card_line") }
             /// Cloud browser
             static var cloudBrowser: String { Words.line("connect.v2.cloud_browser") }
             /// Opens sites for a taf
@@ -2806,6 +2814,10 @@ enum Words {
             static var fullPays: String { Words.line("connect.v2.full_pays") }
             /// Full access is only for a taf that doesn't read your mail, files, bank or other apps.
             static var fullPrivateNo: String { Words.line("connect.v2.full_private_no") }
+            /// Go on
+            static var goOn: String { Words.line("connect.v2.go_on") }
+            /// Its tafs
+            static var itsTafs: String { Words.line("connect.v2.its_tafs") }
             /// Key
             static var key: String { Words.line("connect.v2.key") }
             /// tafs keeps your key encrypted. Only the tafs that use this connection can use it. You make it on {app}, and you can delete it there at any time.
@@ -2818,8 +2830,12 @@ enum Words {
             static var newTaf: String { Words.line("connect.v2.new_taf") }
             /// Not confirmed yet
             static var notConfirmed: String { Words.line("connect.v2.not_confirmed") }
+            /// Not finished
+            static var notFinished: String { Words.line("connect.v2.not_finished") }
             /// Other ways
             static var otherWays: String { Words.line("connect.v2.other_ways") }
+            /// Pair another Chrome
+            static var pairAnotherChrome: String { Words.line("connect.v2.pair_another_chrome") }
             /// Pair on your phone
             static var pairOnPhone: String { Words.line("connect.v2.pair_on_phone") }
             /// tafs on your phone › Connect apps › Pair a Chrome
@@ -2834,18 +2850,30 @@ enum Words {
             static var pick: String { Words.line("connect.v2.pick") }
             /// Pick the taf, then sign in.
             static var pickTaf: String { Words.line("connect.v2.pick_taf") }
+            /// Remove
+            static var remove: String { Words.line("connect.v2.remove") }
             /// Access removed
             static var removed: String { Words.line("connect.v2.removed") }
             /// Save key
             static var saveKey: String { Words.line("connect.v2.save_key") }
             /// Sign in to {app}
             static func signInTo(app: String) -> String { Words.line("connect.v2.sign_in_to", app) }
+            /// Signed out
+            static var signedOut: String { Words.line("connect.v2.signed_out") }
+            /// since {date}
+            static func since(date: String) -> String { Words.line("connect.v2.since", date) }
             /// Site access
             static var siteAccess: String { Words.line("connect.v2.site_access") }
+            /// {count} sites
+            static func siteCount(count: Int) -> String { Words.count("connect.v2.site_count", count) }
+            /// Sites
+            static var sites: String { Words.line("connect.v2.sites") }
             /// One site per line. A site includes its subdomains; *.example.com works too.
             static var sitesHint: String { Words.line("connect.v2.sites_hint") }
             /// {taf} keeps its old list until you approve the new one.
             static func sitesPending(taf: String) -> String { Words.line("connect.v2.sites_pending", taf) }
+            /// For {taf}
+            static func unfinishedFor(taf: String) -> String { Words.line("connect.v2.unfinished_for", taf) }
             /// Unpair this Chrome
             static var unpairChrome: String { Words.line("connect.v2.unpair_chrome") }
             /// Use it
@@ -6275,6 +6303,8 @@ enum Words {
             /// What it may do
             static var whatItMayDo: String { Words.line("taf.app.what_it_may_do") }
         }
+        /// Change it with Coach
+        static var changeWithCoach: String { Words.line("taf.change_with_coach") }
         /// This taf is gone.
         static var gone: String { Words.line("taf.gone") }
         enum Halt {
@@ -6325,6 +6355,8 @@ enum Words {
             /// Who holds the halt
             static var whoHolds: String { Words.line("taf.halt.who_holds") }
         }
+        /// Halt it any time below.
+        static var haltAnyTimeBelow: String { Words.line("taf.halt_any_time_below") }
         /// Its work
         static var itsWork: String { Words.line("taf.its_work") }
         /// {taf|possessive} job
