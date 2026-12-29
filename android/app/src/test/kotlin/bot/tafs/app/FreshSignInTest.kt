@@ -111,6 +111,19 @@ class FreshSignInTest {
     assertNull(m.freshAsk.value)
   }
 
+  /** Signed out with the list open: the sign-in ends as Not now does, nothing sent. */
+  @Test fun aListLeftOpenAtSignOutSendsNothing() = runTest {
+    reads()
+    transport.answer(alone, 200, grant("needs_reconnect", ""","fresh_moves":$movesJson"""))
+    val m = model()
+    val going = launch { m.connectAgain("mail-1") }
+    sheetOf(m)
+    m.signOut(tellKiff = false)
+    going.join()
+    assertTrue(transport.requestsTo(connectFresh).isEmpty())
+    assertNull(m.freshAsk.value)
+  }
+
   /** The list that comes back can't be read: nothing is asked or sent, never a yes over a list nobody saw. */
   @Test fun aListThatCantBeReadSendsNothing() = runTest {
     reads()

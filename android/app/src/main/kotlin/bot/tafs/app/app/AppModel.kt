@@ -2235,6 +2235,8 @@ class AppModel(
     _briefRead.value = false
     _askOutcome.value = null
     _needsYouOrder.value = emptyList()
+    // What this phone looked for, and a new sign-in's list left open, are the account's that's gone.
+    forgetLookedFor()
     _reconnects.value = emptyList()
     _ranOut.value = emptyList()
     _ranOutErrors.value = emptyMap()
@@ -3002,6 +3004,8 @@ class AppModel(
     _briefRead.value = false
     _askOutcome.value = null
     _needsYouOrder.value = emptyList()
+    // What this phone looked for, and a new sign-in's list left open, are the account's that's gone.
+    forgetLookedFor()
     _reconnects.value = emptyList()
     _ranOut.value = emptyList()
     _ranOutErrors.value = emptyMap()
@@ -7378,6 +7382,13 @@ class AppModel(
 
   /** The taf ids a card named that this phone's list didn't hold, each looked for once ([readTafsFor]). */
   private val tafsLookedFor = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+  /** At an account's change: the tafs this phone looked for and couldn't find, and a new sign-in's list left open (Not now). */
+  private fun forgetLookedFor() {
+    tafsLookedFor.clear()
+    _tafsMissing.value = emptyMap()
+    _freshAsk.value?.let { answerFreshAsk(false) }
+  }
 
   /**
    * The taf ids a card named that the list still didn't hold once it was looked for, with the line the card says in place of
