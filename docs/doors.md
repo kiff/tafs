@@ -21,20 +21,24 @@ deployment offers a door; WhatsApp is offered only once it's set up.
   - **Slack**: Slack gives the sender's member ID (such as `U012AB3CD`), which is what the owner pairs.
   - **Telegram**: Telegram gives the sender's user id, a number, which is what the owner pairs; a
     @username can change, so it's never a key.
-- **The owner's own sign-in email, proven, is the owner writing** (kiff/tafs#423). It's taken
-  as their message, in their own live chat, as if they'd typed it in the app: it shows there as
-  theirs, marked as by email, and an open chat reads it at the next change. The answer also goes
-  back to them by email. Their chat busy, a new chat of theirs takes it. The key keeps the owner's
-  KIFF subject, set when the door is made, or the first time the owner reads the doors of an
-  older door. A spoofed From is never the owner's: it's a knock.
+- **The owner's own sign-in email, proven, is the owner writing** (kiff/tafs#423). The taf takes it
+  as their message, and its answer goes back to them by email. It runs as a door's run does: by the
+  service and as nobody, on the taf's own Card, with none of the owner's own sign-ins, grants or
+  Coach's tools, since nobody is at an app to give a person's run its grant (kiff/agents refuses
+  one with none). So nothing it may do is more than a paired writer's message may. It's the
+  owner's only where DMARC passes for the address on file: a From that only says so, or fails, is
+  a knock. Its answer goes to that address alone, never to a Reply-To the mail names; one message
+  is one run, and a follow-up goes on in the door's thread with them, never in their own chat in
+  the app. The key keeps the owner's KIFF subject, set when the door is made, or the first time the
+  owner reads the doors of an older door.
 - **The owner writing while a run of theirs works goes to that run** (Tafs Live, `doors/steer.ts`,
   behind `TAFS_DOOR_STEER`, with `TAFS_DOOR_STEER_TENANTS` for some accounts only, off by default).
   When the owner's newest run of the taf is still at work (pending or running, never paused for
   them), their door message is written to it, as a message typed in the app's chat while the taf
   works (`POST /v1/tafs/{id}/steer`, [chat.md](chat.md#writing-while-the-taf-works)): it reads it at
   its next step, and no run starts beside it. Once that run ends, its answer goes back by the door,
-  as a reply to their message. If it ended without reading it, the message starts its own run in
-  their chat, as it would have with nothing at work, and that run's answer goes back instead. If
+  as a reply to their message. If it ended without reading it, the message starts its own run, the
+  door's, as it would have with nothing at work, and that run's answer goes back instead. If
   they stopped the run first, nothing goes and nothing starts: they stopped it before it read their
   message, and their chat shows it under `not_sent` with the stopped words, never as waiting for the
   run's next step. A run that won't take it (it ended meanwhile, or holds as many messages as it takes)
