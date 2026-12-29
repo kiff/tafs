@@ -102,7 +102,7 @@ class ComputerAsksTest {
     val main = File("src/main/kotlin/bot/tafs/app/MainActivity.kt").readText()
     val wrap = main.indexOf("Tab.NeedsYou -> bot.tafs.app.views.ComputerAsks(")
     assertTrue("the tab makes the asks first", wrap > 0)
-    assertTrue("the brief gets them", main.indexOf("BriefTab(state, briefActions, onAnswerHold = { call, answer -> model.answer(call, answer, back = true) }, first = first)", wrap) > wrap)
+    assertTrue("the brief gets them", main.indexOf("BriefTab(state, briefActions, onAnswerHold = { call, answer -> model.answer(call, answer, back = true) }, first = first,", wrap) > wrap)
     assertTrue("Needs you's list gets them", main.indexOf("first = first,", wrap) > wrap)
     val brief = File("src/main/kotlin/bot/tafs/app/views/BriefView.kt").readText().replace("\r\n", "\n")
     val screen = brief.substringAfter("private fun BriefScreen(")

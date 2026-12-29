@@ -624,6 +624,11 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   val setAsideErrors by model.setAsideErrors.collectAsState()
   // Needs you is read again each time it opens, so a call KIFF held since the last read shows there (docs/approvals.md).
   LaunchedEffect(tab) { if (tab == Tab.NeedsYou && model.state.value.mode == Mode.kiff) model.refresh() }
+  // The page the bell tab opened on (bot.tafs.app.views.bellPage), kept while it's open so only the person moves it; the tab's
+  // name follows it. Leaving the tab, or tapping it again, lets it choose anew.
+  var bellKept by remember { mutableStateOf<bot.tafs.app.views.BellPage?>(null) }
+  LaunchedEffect(tab) { if (tab != Tab.NeedsYou) bellKept = null }
+  val briefRead by model.briefRead.collectAsState()
   // The taf open on the Tafs tab: the screens inside a tab keep its bar, as a navigation stack does.
   var openTaf by rememberSaveable { mutableStateOf<String?>(null) }
   // On a tablet with nothing picked, the taf being removed: the pane beside the list stays on it, rather than following the list's
@@ -941,8 +946,9 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
     val cloudId = AlertPayload.tafOf(open)
     when {
       // A held call's alert opens Needs you's own list, over the brief when there is one; the brief's alert, the brief itself.
-      open == AlertPayload.NEEDS_YOU -> { tab = Tab.NeedsYou; showingSettings = false; if (state.brief != null) model.openNeedsYouFromBrief() }
-      open == AlertPayload.BRIEF -> { tab = Tab.NeedsYou; showingSettings = false; model.closeBriefOpen() }
+      // With no brief read yet, the list is kept as the tab's page, so a brief read after it never covers it.
+      open == AlertPayload.NEEDS_YOU -> { tab = Tab.NeedsYou; showingSettings = false; if (state.brief != null) model.openNeedsYouFromBrief() else bellKept = bot.tafs.app.views.BellPage.NeedsYou }
+      open == AlertPayload.BRIEF -> { tab = Tab.NeedsYou; showingSettings = false; model.closeBriefOpen(); bellKept = null }
       AlertPayload.opensUsage(open) -> { usageAt = AlertPayload.usageAt(open); usageOpen = true }
       cloudId != null -> {
         // The list may not be read yet: the taf opens once it's there, and an alert for a taf no longer listed opens the list.
@@ -1047,8 +1053,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
     if (tappedAgainGoesToStart(tab, t)) {
       openTaf = null; trialTaf = null; calendarOpen = false; overviewOpen = false; coachOpen = false
     }
-    // Your brief's tab tapped again goes back to the brief from what an answer opened.
-    if (tab == Tab.NeedsYou && t == Tab.NeedsYou) model.closeBriefOpen()
+    // Your brief's tab tapped again goes back to the brief from what an answer opened, and its page is chosen anew.
+    if (tab == Tab.NeedsYou && t == Tab.NeedsYou) { model.closeBriefOpen(); bellKept = null }
     tab = t
   }
   val coachChats = remember(model) { CoachChatActions(
@@ -1282,7 +1288,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
           onNotMe = if (state.mode == Mode.kiff) ({ ask -> scope.launch { model.declineAsk(ask, Words.Approval.Unpaired.notMe, notMe = true) } }) else null,
           // A read of the asks that failed is said, with Try again: never drawn as nothing asked.
           asksUnread = asksUnread, onRetryAsks = { scope.launch { model.loadAsks() } },
-        ) { first -> BriefTab(state, briefActions, onAnswerHold = { call, answer -> model.answer(call, answer, back = true) }, first = first) {
+        ) { first -> BriefTab(state, briefActions, onAnswerHold = { call, answer -> model.answer(call, answer, back = true) }, first = first, briefRead = briefRead || state.mode != Mode.kiff, kept = bellKept, onKept = { bellKept = it }) {
           NeedsYouView(state, onAnswer = { call, answer -> model.answer(call, answer, back = true) }, onRefresh = { model.refresh() }, heldUnread = heldUnread, onAnswerUnsure = { call, happened -> model.answerDidThisHappen(call, happened) }, onCheckUnsure = { model.checkDidThisHappen(it) }, onOpenCoach = if (state.mode == Mode.kiff && state.mayUseCoach) ({ w -> scope.launch { model.openWaitingCoach(w) } }) else null, onSetAside = if (state.mode == Mode.kiff) model::startSetAsideCoach else null,
             // A taf with knocks opens on Activity, where they're answered, as a knock's alert opens it.
             onOpenKnocks = if (state.mode == Mode.kiff) ({ id -> tab = Tab.Tafs; showingSettings = false; coachOpen = false; openTaf = id; if (!model.open(AppRoute.TafSetupStartsWhen, mapOf("taf" to id))) openOnSetup = id }) else null,
@@ -1566,7 +1572,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
     state.tafCredits?.let { CreditsRunsSheet(it, state, account, onClose = model::closeTafCredits) }
     if (!keyboardUp && !wide) {
       HorizontalDivider(color = Theme.line)
-      TabBar(tab, state, onTab = onTab, onAccount = openAccount, onCoach = openCoach)
+      TabBar(tab, state, onTab = onTab, onAccount = openAccount, onCoach = openCoach, bell = bellKept)
     }
   }
   }
@@ -1609,7 +1615,7 @@ internal const val ONBOARDING_FILE = "tafs.onboarding"
 
 /** The bar under every screen: Account, the three tabs, and Coach. 56 dp, above the system's gesture bar, as iOS's tab bar. */
 @Composable
-internal fun TabBar(tab: Tab, state: bot.tafs.app.app.AppState, onTab: (Tab) -> Unit, onAccount: () -> Unit, onCoach: (() -> Unit)?) {
+internal fun TabBar(tab: Tab, state: bot.tafs.app.app.AppState, onTab: (Tab) -> Unit, onAccount: () -> Unit, onCoach: (() -> Unit)?, bell: bot.tafs.app.views.BellPage? = null) {
   NavigationBar(
     Modifier.navigationBarsPadding().height(56.dp),
     containerColor = Theme.background,
@@ -1628,7 +1634,7 @@ internal fun TabBar(tab: Tab, state: bot.tafs.app.app.AppState, onTab: (Tab) -> 
         selected = tab == t,
         onClick = { bot.tafs.app.design.Haptics.tap(); onTab(t) },
         icon = { TabIcon(t, state) },
-        label = { Text(tabTitle(t, state), style = scaled(11), maxLines = 1, softWrap = false) },
+        label = { Text(tabTitle(t, state, bell), style = scaled(11), maxLines = 1, softWrap = false) },
         colors = barColors(),
       )
     }
@@ -1697,8 +1703,15 @@ private fun barColors() = NavigationBarItemDefaults.colors(
 
 
 /** Whether tapping [tapped] while on [current] goes back to its start: Tafs tapped again closes the taf on screen. */
-/** A tab's name: Needs you's place says tafs cloud's "Your brief" once there is one. */
-internal fun tabTitle(t: Tab, state: bot.tafs.app.app.AppState): String = if (t == Tab.NeedsYou) state.needsYouTabTitle else t.title
+/**
+ * A tab's name: Needs you's place says tafs cloud's "Your brief" once there is one, and Needs you while the tab keeps Needs you's list
+ * in front ([bell], its kept page): a brief read meanwhile renames it no more than it covers the list.
+ */
+internal fun tabTitle(t: Tab, state: bot.tafs.app.app.AppState, bell: bot.tafs.app.views.BellPage? = null): String = when {
+  t != Tab.NeedsYou -> t.title
+  bell == bot.tafs.app.views.BellPage.NeedsYou -> Words.NeedsYou.title
+  else -> state.needsYouTabTitle
+}
 
 internal fun tappedAgainGoesToStart(current: Tab, tapped: Tab): Boolean = current == tapped && tapped == Tab.Tafs
 

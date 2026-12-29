@@ -238,6 +238,15 @@ decision, nothing done and no next move is no brief (`AppModel.loadBrief`, read 
   doesn't show, that count shows there too, with the same link, even when tafs cloud sent no `rest`
   (`AppState.briefNeedsYouLine`). It's matched by item, never by count: held calls by KIFF's id and steps by their hand-off
   against the brief's `ref`, so a brief showing as many decisions as Needs you holds, but different ones, still shows the line. A held call's alert opens Needs you's list over the brief.
+- **The tab opens on the page it will show, and only the person moves it** (`bellPage`, `NeedsYouPageTest`). The brief is read
+  after the list, so until it's read, or tried (`AppModel.briefRead`, a refresh that failed counts as tried), the tab says
+  `common.loading` under a computer's asks, and draws neither page. Then it opens on the brief, or on Needs you's list, and keeps
+  that page while it's open: a brief read once the list is in front doesn't cover it, and the tab stays named Needs you
+  (`tabTitle`'s kept page). A held call's alert, before any brief is read, keeps the list. Leaving the tab, or tapping it again,
+  lets it choose anew. A kept brief whose last decision was answered gives way to the list.
+- **Needs you's list says "Nothing is waiting" only once it's read** (`needsYouRead`, from `listLoaded` and `listUnread`): until
+  this account's first read ends it says `common.loading`; a first read that failed says `home.couldnt_load_from_kiff`, with
+  Try again, which reads again. As iPhone and iPad's `NotRead`, in the same words.
 - **Later** (`POST /v1/brief/decisions/{id}/later`) moves a card to the next brief only once tafs cloud took it; refused, the
   card stays and the alert says why. Never on an urgent decision, whatever was sent (`Decision.laterShown`, and the model
   refuses it too).

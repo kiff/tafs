@@ -85,6 +85,25 @@ val NOTHING_SENT get() = Words.NeedsYou.nothingSent
 internal const val HELD_UNREAD = "needs-you-held-unread"
 internal const val HELD_UNREADABLE = "needs-you-held-unreadable"
 
+/** Needs you's line in place of "Nothing is waiting" before its lists are read, and when they couldn't be. */
+internal const val NEEDS_YOU_READING = "needs-you-reading"
+internal const val NEEDS_YOU_UNREAD = "needs-you-unread"
+
+/** Whether Needs you's lists were read: each way the read can end has its own words, as on iPhone and iPad (`ListRead`). */
+enum class ListRead { Reading, Unread, Read }
+
+/**
+ * Where this account's lists stand ([AppState.listLoaded], [AppState.listUnread]): reading until the first read ends, unread when
+ * it failed with nothing kept. Only a list that was read can say "Nothing is waiting": said of a list still being read, it
+ * sends away somebody whose answer is waiting. Outside KIFF the lists are the app's own, and read.
+ */
+internal fun needsYouRead(state: AppState): ListRead = when {
+  state.mode != Mode.kiff -> ListRead.Read
+  !state.listLoaded -> ListRead.Reading
+  state.listUnread -> ListRead.Unread
+  else -> ListRead.Read
+}
+
 /** The tag on the asks drawn above the Needs you tab ([ComputerAsks]). */
 internal const val COMPUTER_ASKS = "computer-asks"
 
@@ -387,9 +406,14 @@ fun NeedsYouView(
     }
     // A refusal or a sign-in alone still waits on the owner: tafs cloud counts both, so the screen never says nothing does.
     if (heldUnread == 0 && state.held.isEmpty() && knocked.isEmpty() && turns.isEmpty() && replying.isEmpty() && state.unsure.isEmpty() && state.cardUnitExceptions.isEmpty() && state.yourSteps.isEmpty() && state.coachWaiting.isEmpty() && phoneLines.isEmpty() && (onSignInAgain == null || reconnects.isEmpty()) && signIns.isEmpty() && refused.isEmpty() && questions.isEmpty() && first == null) {
+      // Before the lists are read, or when they couldn't be, that's what it says: never "Nothing is waiting" of a list not read.
+      val listRead = needsYouRead(state)
+      if (listRead != ListRead.Read) item(key = "list-not-read") {
+        ListNotRead(listRead) { pullScope.launch { refreshing = true; try { onRefresh() } finally { refreshing = false } } }
+      }
       // Nothing waiting: the owner's board 6, above the screen's own line.
-      item { bot.tafs.app.design.Illustrated(Modifier.padding(bottom = 12.dp)) { bot.tafs.app.design.NeedsYouClearArt(it) } }
-      item {
+      if (listRead == ListRead.Read) item { bot.tafs.app.design.Illustrated(Modifier.padding(bottom = 12.dp)) { bot.tafs.app.design.NeedsYouClearArt(it) } }
+      if (listRead == ListRead.Read) item {
         Panel {
           Text(Words.NeedsYou.nothingWaiting, style = scaled(15, FontWeight.SemiBold, Theme.ink))
           Text(
@@ -440,6 +464,19 @@ internal const val HELD_APPROVE = "held-approve"
 
 /** The held card's other choices: next steps, Change, Refuse. */
 internal const val HELD_CHOICES = "held-choices"
+
+/** In "Nothing is waiting"'s place: that the lists are being read, or that they couldn't be, with Try again (as iPhone's `NotRead`). */
+@Composable
+private fun ListNotRead(read: ListRead, onRetry: () -> Unit) {
+  Panel {
+    if (read == ListRead.Reading) {
+      Text(Words.Common.loading, style = scaled(15, FontWeight.SemiBold, Theme.dim), modifier = Modifier.testTag(NEEDS_YOU_READING))
+    } else {
+      Text(Words.Home.couldntLoadFromKiff, style = scaled(15, FontWeight.SemiBold, Theme.ink), modifier = Modifier.testTag(NEEDS_YOU_UNREAD))
+      OutlineButton(Words.Common.tryAgain, onRetry, Modifier.fillMaxWidth())
+    }
+  }
+}
 
 /**
  * Approve once's words: with the strong biometric this phone will ask for, or plain "Approve once" when it would be the screen

@@ -1403,6 +1403,14 @@ class AppModel(
   private val _phoneLines = MutableStateFlow<List<bot.tafs.app.kiff.HomePhoneLine>>(emptyList())
   val phoneLines: StateFlow<List<bot.tafs.app.kiff.HomePhoneLine>> = _phoneLines
 
+  /**
+   * Whether tafs cloud's brief was read for this account, or tried: until then the bell tab can't know which page it opens on,
+   * so it says it's reading, never draws Needs you's list for the brief to cover a moment later ([bot.tafs.app.views.bellPage]).
+   * Apart from [AppState], at its size limit.
+   */
+  private val _briefRead = MutableStateFlow(false)
+  val briefRead: StateFlow<Boolean> = _briefRead
+
   /** Questions that ran out (Home's `ran_out`, `can=ran_out`), drawn in each taf's chat and counted nowhere; apart from [AppState]. */
   private val _ranOut = MutableStateFlow<List<bot.tafs.app.kiff.RanOut>>(emptyList())
   val ranOut: StateFlow<List<bot.tafs.app.kiff.RanOut>> = _ranOut
@@ -2196,6 +2204,7 @@ class AppModel(
     // Another session's refusal cards are never shown to this one.
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
+    _briefRead.value = false
     _reconnects.value = emptyList()
     _ranOut.value = emptyList()
     _ranOutErrors.value = emptyMap()
@@ -2469,7 +2478,12 @@ class AppModel(
       _state.update { if (it.listLoaded) it else it.copy(listUnread = true) }
     } finally {
       // Read or not, this account's list is no longer loading (KIFF's error shows).
-      if (!cancelled && generation == accountGeneration && _state.value.mode == Mode.kiff) _state.update { it.copy(listLoaded = true) }
+      if (!cancelled && generation == accountGeneration && _state.value.mode == Mode.kiff) {
+        _state.update { it.copy(listLoaded = true) }
+        // A refresh that failed before the brief was read has tried it all the same: the bell tab opens on Needs you's list,
+        // which says it couldn't be read, never on a page that waits forever.
+        _briefRead.value = true
+      }
       // What Coach waits on after a pull to refresh, while it drives (docs/drive.md).
       if (!cancelled) bot.tafs.app.drive.DriveSignals.emit("refreshed")
     }
@@ -2937,6 +2951,7 @@ class AppModel(
     _welcome.value = Welcome.Unread
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
+    _briefRead.value = false
     _reconnects.value = emptyList()
     _ranOut.value = emptyList()
     _ranOutErrors.value = emptyMap()
@@ -9441,6 +9456,8 @@ class AppModel(
     val brief = withoutAnswered(read)?.takeIf { it.drawable }
     // With no brief, nothing stays open over it.
     _state.update { it.copy(brief = brief, briefOpen = if (brief == null) null else it.briefOpen) }
+    // Read, with a brief or none: the bell tab knows its page now.
+    _briefRead.value = true
   }
 
   /** The brief filtered to [label] (null is All), as tafs cloud filters it. */
