@@ -629,6 +629,7 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
   var bellKept by remember { mutableStateOf<bot.tafs.app.views.BellPage?>(null) }
   LaunchedEffect(tab) { if (tab != Tab.NeedsYou) bellKept = null }
   val briefRead by model.briefRead.collectAsState()
+  val needsYouOrder by model.needsYouOrder.collectAsState()
   // The taf open on the Tafs tab: the screens inside a tab keep its bar, as a navigation stack does.
   var openTaf by rememberSaveable { mutableStateOf<String?>(null) }
   // On a tablet with nothing picked, the taf being removed: the pane beside the list stays on it, rather than following the list's
@@ -1314,6 +1315,8 @@ internal fun SignedInView(model: AppModel, onSignIn: () -> Unit, celebrating: Bo
             // A taf's question: the row opens the taf on its chat, where the question waits and a reply typed answers it.
             repliesWaiting = repliesWaiting,
             first = first,
+            // What waits, in tafs cloud's one order (needs_you_order).
+            order = needsYouOrder,
             onReplyWaiting = if (state.mode == Mode.kiff) ({ item ->
               state.tafs.firstOrNull { it.cloudId == item.taf.id }?.let { taf ->
                 tab = Tab.Tafs; showingSettings = false; coachOpen = false; trialTaf = null; calendarOpen = false; overviewOpen = false

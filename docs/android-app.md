@@ -247,6 +247,12 @@ decision, nothing done and no next move is no brief (`AppModel.loadBrief`, read 
 - **Needs you's list says "Nothing is waiting" only once it's read** (`needsYouRead`, from `listLoaded` and `listUnread`): until
   this account's first read ends it says `common.loading`; a first read that failed says `home.couldnt_load_from_kiff`, with
   Try again, which reads again. As iPhone and iPad's `NotRead`, in the same words.
+- **Needs you in tafs cloud's one order** (`needs_you_order` on Home, `NeedsYouRef`, `inNeedsYouOrder`, `NeedsYouOrderTest`):
+  every row that waits (a step, a phone line, a sign-in to renew, a Coach chat, a currency request, a held call, a step in the
+  hosted browser or a held send, a saved sign-in, a refusal, a taf's question, a held reply) is one list, drawn where the order
+  names it by its list and its id there, newest first as tafs cloud made it; the app sorts nothing. A row it doesn't name, a knock
+  among them, follows in its usual place; with no order sent, the rows draw as before. A part of the order that doesn't read is
+  left out alone. A saved sign-in is named by tafs cloud's `id`. A computer's asks stay first, above the list.
 - **Later** (`POST /v1/brief/decisions/{id}/later`) moves a card to the next brief only once tafs cloud took it; refused, the
   card stays and the alert says why. Never on an urgent decision, whatever was sent (`Decision.laterShown`, and the model
   refuses it too).

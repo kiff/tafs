@@ -1411,6 +1411,10 @@ class AppModel(
   private val _briefRead = MutableStateFlow(false)
   val briefRead: StateFlow<Boolean> = _briefRead
 
+  /** Needs you's one order as Home last sent it (`needs_you_order`, [bot.tafs.app.kiff.NeedsYouRef]); apart from [AppState]. */
+  private val _needsYouOrder = MutableStateFlow<List<bot.tafs.app.kiff.NeedsYouRef>>(emptyList())
+  val needsYouOrder: StateFlow<List<bot.tafs.app.kiff.NeedsYouRef>> = _needsYouOrder
+
   /** Questions that ran out (Home's `ran_out`, `can=ran_out`), drawn in each taf's chat and counted nowhere; apart from [AppState]. */
   private val _ranOut = MutableStateFlow<List<bot.tafs.app.kiff.RanOut>>(emptyList())
   val ranOut: StateFlow<List<bot.tafs.app.kiff.RanOut>> = _ranOut
@@ -2205,6 +2209,7 @@ class AppModel(
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
     _briefRead.value = false
+    _needsYouOrder.value = emptyList()
     _reconnects.value = emptyList()
     _ranOut.value = emptyList()
     _ranOutErrors.value = emptyMap()
@@ -2531,6 +2536,8 @@ class AppModel(
     // KIFF unread: what was shown stays, never "nothing ran out".
     if (!read.home.ranOutUnread) _ranOut.value = read.home.ranOut.orEmpty()
     _repliesWaiting.value = read.home.repliesWaiting.orEmpty()
+    // Needs you's one order, tafs cloud's: the rows are drawn in it, and none where it sent none.
+    _needsYouOrder.value = read.home.needsYouOrder
     _state.update { s ->
       s.copy(
         tafs = tafs,
@@ -2952,6 +2959,7 @@ class AppModel(
     _refusals.value = emptyList()
     _phoneLines.value = emptyList()
     _briefRead.value = false
+    _needsYouOrder.value = emptyList()
     _reconnects.value = emptyList()
     _ranOut.value = emptyList()
     _ranOutErrors.value = emptyMap()
