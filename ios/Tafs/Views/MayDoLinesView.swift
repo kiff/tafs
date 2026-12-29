@@ -15,7 +15,7 @@ struct MayDoLinesView: View {
             ForEach(layout.top, id: \.0) { group, ls in
                 HStack(spacing: 6) {
                     Circle().fill(Self.color(group)).frame(width: 7, height: 7)
-                    Text(Self.title(group, from: ls).uppercased()).scaledFont(11, weight: .semibold, relativeTo: .caption2)
+                    Text(Self.title(group, from: lines.lines.filter { $0.group == group }).uppercased()).scaledFont(11, weight: .semibold, relativeTo: .caption2)
                         .foregroundColor(Self.color(group))
                 }
                 .padding(.top, 8)
