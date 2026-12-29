@@ -227,7 +227,7 @@ export const it: Words = {
   setup_versions_title: "Modifiche al suo funzionamento",
   setup_versions_live: (live, earlier) => `v${live} attiva · precedenti: ${earlier}`,
   setup_versions_original: "Funziona con la sua definizione originale",
-  setup_custody_provider: "Il tuo accesso è custodito dal nostro partner per l'accesso; il taf non lo vede mai.",
+  setup_custody_provider: "Il tuo accesso è custodito da Composio, il nostro partner per l'accesso; il taf non lo vede mai.",
   setup_custody_planque: "Il tuo accesso è custodito sigillato da tafs; il taf non lo vede mai.",
   setup_custody_chrome: "Il tuo accesso resta nel tuo Chrome; tafs non lo custodisce.",
   setup_site_sign_in_title: "Accedi a un sito",

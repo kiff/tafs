@@ -220,7 +220,7 @@ export const hu: Words = {
   setup_versions_title: "A működésének változásai",
   setup_versions_live: (live: number, earlier: number) => `v${live} él · ${earlier} korábbi`,
   setup_versions_original: "Az eredeti meghatározás szerint fut",
-  setup_custody_provider: "A bejelentkezésedet a bejelentkezési partnerünk őrzi; a taf soha nem látja.",
+  setup_custody_provider: "A bejelentkezésedet a Composio, a bejelentkezési partnerünk őrzi; a taf soha nem látja.",
   setup_custody_planque: "A bejelentkezésedet a tafs lezárva őrzi; a taf soha nem látja.",
   setup_custody_chrome: "A bejelentkezésed a saját Chrome-odban marad; a tafs nem őrzi.",
   setup_site_sign_in_title: "Bejelentkezés egy oldalra",

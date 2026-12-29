@@ -220,7 +220,7 @@ export const th: Words = {
   setup_versions_title: "การเปลี่ยนแปลงวิธีที่มันทำงาน",
   setup_versions_live: (live: number, earlier: number) => `v${live} ใช้งานอยู่ · ก่อนหน้า ${earlier}`,
   setup_versions_original: "ทำงานตามคำนิยามเดิม",
-  setup_custody_provider: "การลงชื่อเข้าใช้ของคุณถูกเก็บโดยพาร์ตเนอร์การลงชื่อเข้าใช้ของเรา taf ไม่เคยเห็นมัน",
+  setup_custody_provider: "การลงชื่อเข้าใช้ของคุณถูกเก็บโดย Composio พาร์ตเนอร์การลงชื่อเข้าใช้ของเรา taf ไม่เคยเห็นมัน",
   setup_custody_planque: "การลงชื่อเข้าใช้ของคุณถูก tafs เก็บแบบปิดผนึก taf ไม่เคยเห็นมัน",
   setup_custody_chrome: "การลงชื่อเข้าใช้ของคุณอยู่ใน Chrome ของคุณเอง tafs ไม่ได้เก็บไว้",
   setup_site_sign_in_title: "ลงชื่อเข้าใช้เว็บไซต์",

@@ -1,0 +1,1 @@
+- **The card to connect an app names who keeps the sign-in:** "Your sign-in is kept by Composio, our sign-in partner; the taf never sees it.", in every language tafs cloud speaks, where it said "our sign-in partner" and named nobody, as the privacy pages and Connect apps already do (tafs cloud, no app update).

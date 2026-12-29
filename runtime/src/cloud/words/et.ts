@@ -220,7 +220,7 @@ export const et: Words = {
   setup_versions_title: "Muudatused selles, kuidas see töötab",
   setup_versions_live: (live: number, earlier: number) => `v${live} töös · ${earlier} varasemat`,
   setup_versions_original: "Töötab algse määratluse järgi",
-  setup_custody_provider: "Sinu sisselogimist hoiab meie sisselogimispartner; taf ei näe seda kunagi.",
+  setup_custody_provider: "Sinu sisselogimist hoiab Composio, meie sisselogimispartner; taf ei näe seda kunagi.",
   setup_custody_planque: "Sinu sisselogimist hoiab tafs suletuna; taf ei näe seda kunagi.",
   setup_custody_chrome: "Sinu sisselogimine jääb sinu enda Chrome'i; tafs seda ei hoia.",
   setup_site_sign_in_title: "Logi saiti sisse",

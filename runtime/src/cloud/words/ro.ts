@@ -220,7 +220,7 @@ export const ro: Words = {
   setup_versions_title: "Modificări ale modului în care rulează",
   setup_versions_live: (live: number, earlier: number) => `v${live} activă · ${earlier} anterioare`,
   setup_versions_original: "Rulează definiția sa inițială",
-  setup_custody_provider: "Conectarea dvs. este păstrată de partenerul nostru de conectare; taful nu o vede niciodată.",
+  setup_custody_provider: "Conectarea dvs. este păstrată de Composio, partenerul nostru de conectare; taful nu o vede niciodată.",
   setup_custody_planque: "Conectarea dvs. este păstrată sigilat de tafs; taful nu o vede niciodată.",
   setup_custody_chrome: "Conectarea dvs. rămâne în propriul Chrome; tafs nu o păstrează.",
   setup_site_sign_in_title: "Conectați-vă la un site",
