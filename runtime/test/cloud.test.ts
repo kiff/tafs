@@ -15190,8 +15190,9 @@ describe("Coach's result, handed over by tafs cloud", () => {
     // Coach speaks again in a run of its own, after the taf's first run, and asks: the answer goes where it was asked.
     add("r_after", "agent_message", { text: "Shall I change how it reads the forecast?" });
     expect(await send("Yes please.")).toBe(true);
-    // Once the person has answered there, a new job opens a new chat again.
+    // Once the person has answered there, and Coach answered them in that run of theirs, a new job opens a new chat again.
     add("r_reply", "owner_message", { text: "Yes please." });
+    add("r_reply", "agent_message", { text: "Done: it reads the forecast by the site's links now." });
     expect(await send("Another job: count my invoices")).toBe(false);
   });
 

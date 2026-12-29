@@ -14760,19 +14760,6 @@ function changesMadeIn(events: SessionEvent[]): Array<{ of: string; version: num
 }
 
 /** A chat's events show a hand-over: an answered result card whose answer names the taf made. */
-/**
- * Whether Coach spoke to its person in a chat after it handed a taf over, in a run of its own (telling of the taf's first
- * run, say, and asking about it), and they haven't spoken since: it's their turn, and their answer goes in that chat. By
- * whose turn it is and never by the words. Coach's closing words in the run that handed the taf over don't count, so a new
- * job written in a finished chat still opens a new one.
- */
-export function spokeSinceHandover(events: ReadonlyArray<{ kind: string; run?: string; body?: unknown }>): boolean {
-  const at = events.findLastIndex((e) => handedOver([e]));
-  if (at < 0) return false;
-  const last = events.slice(at + 1).findLast((e) => e.kind === "owner_message" || e.kind === "agent_message" || e.kind === "report");
-  return !!last && last.kind !== "owner_message" && last.run !== events[at]!.run;
-}
-
 export function handedOver(events: Array<{ kind: string; body?: unknown }>): boolean {
   return events.some((e) => {
     if (e.kind !== "answered") return false;
@@ -14780,6 +14767,22 @@ export function handedOver(events: Array<{ kind: string; body?: unknown }>): boo
     const a = b.answer as { taf_id?: unknown } | null | undefined;
     return b.type === "result" && !!a && typeof a === "object" && typeof a.taf_id === "string" && a.taf_id !== "";
   });
+}
+
+/**
+ * Whether Coach spoke to its person in a chat after it handed a taf over, in a run of its own (telling of the taf's first
+ * run, say, and asking about it), and they haven't spoken since: it's their turn, and their answer goes in that chat. By
+ * whose turn it is and never by the words. A run of Coach's own holds no message of the person's: Coach's reply in a run
+ * they started doesn't count, nor do its closing words in the run that handed the taf over, so a new job written there
+ * still opens a new chat.
+ */
+export function spokeSinceHandover(events: ReadonlyArray<{ kind: string; run?: string; body?: unknown }>): boolean {
+  const at = events.findLastIndex((e) => handedOver([e]));
+  if (at < 0) return false;
+  const after = events.slice(at + 1);
+  const last = after.findLast((e) => e.kind === "owner_message" || e.kind === "agent_message" || e.kind === "report");
+  if (!last || last.kind === "owner_message" || last.run === events[at]!.run) return false;
+  return !events.some((e) => e.kind === "owner_message" && e.run === last.run);
 }
 
 /**
