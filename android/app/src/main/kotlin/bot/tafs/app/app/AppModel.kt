@@ -7336,7 +7336,7 @@ class AppModel(
     }
     // The list couldn't be read: why, as the app says it. Read, with the taf not on it: this taf isn't there.
     val line = _state.value.unreachable?.let { Words.Knob.dialCouldNotRead(why = it) } ?: Words.Taf.gone
-    _tafsMissing.update { it + (id to line) }
+    if (line.isEmpty()) _tafsMissing.update { it + (id to line) }
   }
 
   /** Try again on a card whose taf was missing ([tafsMissing]): the list is looked at for it once more. */
